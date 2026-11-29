@@ -117,7 +117,7 @@ export function EmojiTabs(props: {
           onPress={() => props.onPress(g.id)}
           accessibilityLabel={g.label}
           tooltip={platform.desktop ? g.label : undefined}
-          class={`hover:bg-surface focus-visible:outline-ring items-center justify-center rounded-(--radius-md) focus-visible:outline-2 ${platform.desktop ? "h-8 w-8" : "h-11 flex-1"}`}
+          class={`hover:bg-surface focus-visible:outline-ring items-center justify-center rounded-(--radius-md) focus-visible:outline-2 ${platform.desktop ? "h-8 w-8 shrink" : "h-11 flex-1"}`}
         >
           {terminal ? (
             <Text>{g.emoji}</Text>
@@ -295,8 +295,9 @@ export function EmojiPanel(props: {
       {...rest}
       ref={(r) => (picker = r)}
       // In the terminal as wide as its grid: twelve cells of three columns and the rows' padding.
+      // Elsewhere 342 points, or the container's width when that is narrower: the cells share it.
       class={joinClass(
-        props.fill ? "flex-1" : terminal ? "h-[392px] w-[304px]" : "h-[392px] w-[342px]",
+        props.fill ? "flex-1" : terminal ? "h-[392px] w-[304px]" : "h-[392px] w-[342px] max-w-full",
         props.class,
       )}
       classList={props.classList}
@@ -398,7 +399,7 @@ const emojiPickerClasses = {
   item: terminal
     ? "w-6 h-4 items-center justify-center focus:bg-surface"
     : platform.desktop
-      ? "size-9 items-center justify-center rounded-(--radius-md) text-[22px] transition-colors duration-100 motion-reduce:transition-none hover:bg-surface focus:bg-surface active:scale-90"
+      ? "h-9 flex-1 items-center justify-center rounded-(--radius-md) text-[22px] transition-colors duration-100 motion-reduce:transition-none hover:bg-surface focus:bg-surface active:scale-90"
       : "h-12 flex-1 items-center justify-center rounded-(--radius-md) text-[28px] active:bg-surface",
 };
 

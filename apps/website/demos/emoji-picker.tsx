@@ -1,5 +1,5 @@
-// The emoji picker's scenes with this library's parts: the panel on its own (342 points wide in a
-// wide window, the card's width on a phone), a composer whose smile opens the panel in a popover
+// The emoji picker's scenes with this library's parts: the panel on its own (342 points wide, or
+// the card's width when the card is narrower), a composer whose smile opens the panel in a popover
 // and puts the choice at the end of the message, and a message with quick reactions and a picker
 // that adds one. The inspector says what is typed, what was chosen and who reacted.
 import { alpha, colors } from "@shadcn-nsh/theme";
@@ -119,7 +119,8 @@ function App() {
             <View
               style={{
                 ...sectionSurface(),
-                width: 342,
+                width: "100%",
+                maxWidth: 342,
                 height: desktop ? 400 : 440,
                 alignSelf: "center",
                 overflow: "hidden",
