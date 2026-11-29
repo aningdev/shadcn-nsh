@@ -152,7 +152,7 @@ export function ColorFields(props: ColorFieldsProps) {
         align="start"
         offset={4}
         margin={8}
-        // As wide as the longest preview (an HSL with its opacity), which it grows past rather than cutting one short.
+        // fixed: as wide as the longest preview (an HSL with its opacity), which it grows past rather than cutting one short.
         {...menuPopup({ minWidth: 264 })}
         // The menu's root holds the trigger in a column: centered down the well's height, level with the fields' text.
         style={{ justifyContent: "center" }}

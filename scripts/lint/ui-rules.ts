@@ -4,9 +4,10 @@
  * not a theme role, and never writes a state's colour into a Tailwind class; an import stays inside
  * the layer it is written in; and every export says with a doc comment what it is for. A font family
  * is `font.sans` / `font.mono` (or a `font-sans` / `font-mono` class), never a `fontFamily` string,
- * and a caller's `class` is appended with `joinClass`, never written over by hand. The markers
- * `// color: <why>`, `// state: <why>` and `// font: <why>` say why one line departs (on the line or
- * the line above); an import or an export that departs is on `allowlist` with its reason.
+ * and a caller's `class` is appended with `joinClass`, never written over by hand. A width is the
+ * container's to cap: a fixed one of 120 points or more carries a max width on its line. The markers
+ * `// color: <why>`, `// state: <why>`, `// font: <why>` and `// fixed: <why>` say why one line
+ * departs (on the line or the line above); an import or an export that departs is on `allowlist` with its reason.
  *
  * Pure: no `node:fs`, so the unit test reads it and the script walks the files.
  */
@@ -21,7 +22,15 @@ export interface Violation {
   /** 1-based column. */
   column: number;
   /** Which rule failed. */
-  rule: "theme-name" | "colour" | "state" | "font-literal" | "class-merge" | "layer" | "jsdoc";
+  rule:
+    | "theme-name"
+    | "colour"
+    | "state"
+    | "font-literal"
+    | "class-merge"
+    | "fixed-width"
+    | "layer"
+    | "jsdoc";
   /** The line's text, trimmed. */
   text: string;
   /** What an `Allowance` names to excuse this line: an import's specifier, or an export's name. */
@@ -82,6 +91,28 @@ const fontLiteral = /fontFamily\s*:\s*["']/;
  * is the one spelling. `props.class?.` is a read, and `props.itemClass ??` replaces a different prop.
  */
 const classMerge = /(?:props|mine)\.class\s*\?(?:\?(?!\.)|\s*`)|(?:props|mine)\.\w*Class\s*\?\s*`/g;
+
+/** The narrowest width the rule looks at: under it a box fits any container a 320-point window leaves. */
+const FIXED_WIDTH_FLOOR = 120;
+
+/**
+ * A width or a least width written as a number: `width: 342`, `minWidth: 200`, `w-[342px]`,
+ * `min-w-[200px]`, `w-80` (Tailwind's four points a step), or a constant named `…Width = 260`.
+ * `max-w-40` is a cap, not a width, and is left alone.
+ */
+const fixedWidth =
+  /(?<![\w-])(min-)?w-\[(\d+)px\]|(?<![\w-])(min-)?w-(\d+)\b|\b(minWidth|width)\s*:\s*(\d+)\b|\b\w*Width\s*=\s*(\d+)\b/g;
+
+/** A cap on the line: what lets a fixed width give way to a narrower container. */
+const widthCap = /maxWidth|(?<![\w-])max-w-/;
+
+/** The points a `fixedWidth` hit pins, and whether it is a least width (which no cap undoes). */
+const pinned = (hit: RegExpMatchArray): { points: number; least: boolean } => {
+  if (hit[2]) return { points: Number(hit[2]), least: !!hit[1] };
+  if (hit[4]) return { points: Number(hit[4]) * 4, least: !!hit[3] };
+  if (hit[6]) return { points: Number(hit[6]), least: hit[5] === "minWidth" };
+  return { points: Number(hit[7]), least: false };
+};
 
 const colourLiteral = [
   /#[0-9a-fA-F]{3,8}\b/,
@@ -273,6 +304,15 @@ export function violations(
           report("colour", hit.index + 1);
           break;
         }
+      }
+    }
+    if (!marked(lines, index, "// fixed:")) {
+      for (const hit of code.matchAll(fixedWidth)) {
+        const { points, least } = pinned(hit);
+        if (points < FIXED_WIDTH_FLOOR) continue;
+        if (!least && widthCap.test(code)) continue;
+        report("fixed-width", (hit.index ?? 0) + 1);
+        break;
       }
     }
     if (!marked(lines, index, "// font:")) {

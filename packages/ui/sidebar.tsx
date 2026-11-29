@@ -1030,7 +1030,7 @@ const RAIL_LINE = 2;
  * it is the theme's row height.
  */
 const sidebarSize = {
-  width: 256,
+  width: 256, // fixed: the column's frame; a phone gets the sheet instead
   icon: 48,
   mobile: 288,
   frame: 8,

@@ -262,6 +262,7 @@ export function AttachmentTrigger(props: AttachmentTriggerProps) {
 /** The gaps and sizes of an attachment, by `size`. Its corners are not here: a theme is read where
  * the frame is drawn (`corners`), never into a module's constant. */
 const sizes = {
+  // fixed: a card's least width at the default size, inside what a 320-point window leaves.
   default: { gap: 8, padX: 10, padY: 8, media: 40, glyph: 16, title: density.body, minWidth: 160 },
   sm: { gap: 10, padX: 8, padY: 6, media: 32, glyph: 16, title: density.note, minWidth: 0 },
   xs: { gap: 6, padX: 6, padY: 4, media: 28, glyph: 14, title: density.note, minWidth: 0 },
@@ -278,7 +279,7 @@ export const attachmentGlyph = (size: AttachmentSize, orientation: AttachmentOri
 const corners = (size: AttachmentSize): number => (size === "xs" ? shape.control : shape.container);
 
 /** The width of a vertical attachment, and of the row that groups attachments. */
-const verticalWidth = 120;
+const verticalWidth = 120; // fixed: a tile, a third of a phone's row
 const groupGap = 12;
 
 /** The axes an `Attachment` hands down to its parts: how it is doing, how big it is, which way it
