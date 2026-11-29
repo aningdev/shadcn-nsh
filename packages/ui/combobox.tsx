@@ -619,8 +619,8 @@ interface ComboboxLookOptions {
 const pointer = platform.desktop;
 
 /** As wide as a select's trigger with a pointer, and no narrower than its rows. */
-const fieldWidth = 260;
-const fieldMinWidth = 160;
+const fieldWidth = 260; // fixed: a pointer's width; a narrow window stretches the field
+const fieldMinWidth = 160; // fixed: the least width beside a row's label, in a wide window
 
 /**
  * A combobox's field, shadcn's input group (spread it on `Combobox`): the root draws the well, its edge

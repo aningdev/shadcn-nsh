@@ -468,7 +468,7 @@ export function Picker(props: PickerProps) {
 const pointer = platform.desktop;
 
 /** A trigger's least width with a pointer: room for the list's rows, which are as wide as it. */
-const minTriggerWidth = 180;
+const minTriggerWidth = 180; // fixed: a pointer's least width; touch has none
 
 /** The space between a trigger's icon, its title and the chevron. */
 const triggerGap = 8;

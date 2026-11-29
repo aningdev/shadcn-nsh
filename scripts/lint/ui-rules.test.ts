@@ -58,6 +58,28 @@ const btn = control("button");`),
     expect(rules(`// the material theme's 32×4`)).toEqual([]);
   });
 
+  test("flags a fixed width the container cannot cap, and takes the marker", () => {
+    expect(rules(`style={{ width: 342 }}`)).toEqual(["fixed-width"]);
+    expect(rules(`class="h-[392px] w-[342px]"`)).toEqual(["fixed-width"]);
+    expect(rules(`class="w-80"`)).toEqual(["fixed-width"]);
+    expect(rules(`const fieldWidth = 260;`)).toEqual(["fixed-width"]);
+    // A least width holds even under a cap.
+    expect(rules(`style={{ minWidth: 200, maxWidth: "100%" }}`)).toEqual(["fixed-width"]);
+    expect(rules(`class="min-w-[200px] max-w-full"`)).toEqual(["fixed-width"]);
+  });
+
+  test("leaves a capped width, a narrow one, a cap, and a marked one", () => {
+    expect(rules(`style={{ width: 340, maxWidth: "100%" }}`)).toEqual([]);
+    expect(rules(`class="h-[392px] w-[342px] max-w-full"`)).toEqual([]);
+    expect(rules(`style={{ width: 100, minWidth: 0 }}`)).toEqual([]);
+    expect(rules(`class="w-8 max-w-40 w-[42px]"`)).toEqual([]);
+    expect(rules(`style={{ width: "100%" }}`)).toEqual([]);
+    expect(
+      rules(`// fixed: the sidebar's column, a phone gets the sheet\nconst size = { width: 256 };`),
+    ).toEqual([]);
+    expect(rules(`const size = { width: 256 }; // fixed: the column`)).toEqual([]);
+  });
+
   test("flags a font family written out, and takes the marker", () => {
     expect(rules(`style={{ fontFamily: "monospace" }}`)).toEqual(["font-literal"]);
     expect(rules(`style={{ fontFamily: 'ui-monospace' }}`)).toEqual(["font-literal"]);
