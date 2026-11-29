@@ -3,7 +3,8 @@
 // with a word, a field in error; the checkboxes under a `variant="label"` legend (each one
 // carrying its own label, so the whole row is the target); a switch beside its description
 // (`horizontal`); and a field that stacks on a phone and sits in a row on the desktop
-// (`responsive`). A wide window holds the two halves side by side.
+// (`responsive`). A disabled field dims its parts and its input, and an invalid field draws
+// the danger tone on its OTP cells. A wide window holds the two halves side by side.
 import type { JSX } from "nsh";
 import { mount, View } from "nsh";
 
@@ -22,6 +23,7 @@ import {
 } from "@/packages/ui/field";
 import { Input } from "@/packages/ui/input";
 import { listRow } from "@/packages/ui/lib/surface";
+import { OtpInput } from "@/packages/ui/otp-input";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/packages/ui/select";
 import { Switch } from "@/packages/ui/switch";
 
@@ -85,10 +87,10 @@ function App() {
             </FieldGroup>
           </FieldSet>
           <FieldSeparator>Billing address</FieldSeparator>
-          <Field orientation="horizontal">
+          <Field orientation="horizontal" invalid>
             <FieldLabel>Email</FieldLabel>
             <FieldContent>
-              <Input value="evil@rabbit" invalid />
+              <Input value="evil@rabbit" />
               <FieldError
                 errors={[
                   { message: "Enter an email address like name@example.com." },
@@ -119,12 +121,16 @@ function App() {
             <Switch />
           </Field>
           <FieldSeparator />
-          <Field orientation="responsive">
+          <Field orientation="responsive" disabled>
             <FieldContent>
               <FieldTitle>Full name</FieldTitle>
               <FieldDescription>Provide your full name for identification.</FieldDescription>
             </FieldContent>
             <Input placeholder="Evil Rabbit" />
+          </Field>
+          <Field invalid>
+            <FieldLabel>One-time code</FieldLabel>
+            <OtpInput length={6} />
           </Field>
         </Column>
       </View>

@@ -18,6 +18,7 @@ import {
   fieldLook as fieldWellLook,
   fieldSize,
 } from "./lib/field-look";
+import { joinFieldState } from "./lib/field-state";
 import { ChevronDown, ChevronUp, Icon, Minus, Plus, type IconNode } from "./lib/icons";
 import { joinClass, type Live } from "./lib/utils";
 
@@ -30,12 +31,17 @@ export type NumberInputProps = BaseNumberInputProps & {
    * @default "pair"
    */
   steps?: "split" | "pair";
+  /** Edged in the danger tone, its focus edge too. A wrapping `Field` is invalid too.
+   * @default false
+   */
+  invalid?: boolean;
 };
 
 /** A number field with step buttons. */
 export function NumberInput(props: NumberInputProps) {
   const [, rest] = split(props, [
     "steps",
+    "invalid",
     "class",
     "style",
     "hoverStyle",
@@ -52,8 +58,11 @@ export function NumberInput(props: NumberInputProps) {
     "incrementButton",
   ]);
   const focused = signal(false);
+  const field = joinFieldState({ invalid: props.invalid, disabled: props.disabled });
+  const invalid = field.invalid;
   const look = numberInputLook({
-    disabled: () => !!props.disabled,
+    invalid,
+    disabled: field.disabled,
     focused: () => focused(),
   });
   const kind = props.steps ?? "pair";
@@ -67,6 +76,7 @@ export function NumberInput(props: NumberInputProps) {
   return (
     <BaseNumberInput
       {...rest}
+      disabled={field.disabled()}
       onFocus={() => {
         focused.set(true);
         props.onFocus?.();
@@ -75,7 +85,10 @@ export function NumberInput(props: NumberInputProps) {
         focused.set(false);
         props.onBlur?.();
       }}
-      class={joinClass(look.class, props.class)}
+      class={joinClass(
+        joinClass(look.class, invalid() ? numberInputInvalidClass() : null),
+        props.class,
+      )}
       style={[look.style ?? null, props.style ?? null]}
       hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
       focusWithinStyle={[look.focusWithinStyle ?? null, props.focusWithinStyle ?? null]}
@@ -112,7 +125,7 @@ const press = terminal
 export const numberInputClasses = {
   /** The well: its corners and edge are the theme's field, read where it is drawn. */
   get frame(): string {
-    if (terminal) return "h-4 flex-row items-stretch pl-2 disabled:opacity-50";
+    if (terminal) return numberInputInvalidFrame(true);
     const field = fieldDrawn(control("field"));
     return [
       pointer ? "h-8" : "h-11",
@@ -121,6 +134,10 @@ export const numberInputClasses = {
       fieldEdgeClass(field),
       edgeClass({ rest: "border-input", hover: "border-faint", hoverVariant: "enabled:hover" }),
     ].join(" ");
+  },
+  /** The well while a `Field` rejects its value: the danger edge and focus ring. */
+  get invalidFrame(): string {
+    return numberInputInvalidFrame(false);
   },
   press,
   stepBefore: (width: string) => `${width} ${press} border-r border-line`,
@@ -136,13 +153,30 @@ export const numberInputClasses = {
  * `class` in a terminal): aligns the well with the field's recipe so step buttons share the theme's
  * field fill, corners, edge widths, and smooth focus halo.
  */
-function numberInputLook(o?: { disabled?: Live<boolean>; focused?: Live<boolean> }) {
+function numberInputLook(o?: {
+  invalid?: Live<boolean>;
+  disabled?: Live<boolean>;
+  focused?: Live<boolean>;
+}) {
   if (terminal) return terminalNumberLook();
   return fieldWellLook({
+    invalid: o?.invalid,
     disabled: o?.disabled,
     focused: o?.focused,
     style: () => ({ height: fieldSize.height, alignItems: "stretch", overflow: "hidden" }),
   });
+}
+
+/** A number input's danger frame: its rest edge in the theme's destructive role, its focus ring destructive too. */
+function numberInputInvalidFrame(term: boolean): string {
+  return term
+    ? "h-4 flex-row items-stretch pl-2 border-destructive disabled:opacity-50"
+    : edgeClass({ rest: "border-destructive", invalid: true });
+}
+
+/** The danger frame appended to a number input's own classes (the terminal draws the whole frame). */
+function numberInputInvalidClass(): string {
+  return terminal ? numberInputInvalidFrame(true) : numberInputInvalidFrame(false);
 }
 
 /** A number input's field (`inputStyle`): the label size, tabular figures; at the end of a terminal's band, as a column of numbers reads. */

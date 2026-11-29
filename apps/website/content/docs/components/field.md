@@ -75,6 +75,27 @@ FieldSet
 
 ## Examples
 
+### Invalid and disabled
+
+`Field invalid` marks the label, title and description in the danger tone and makes its controls
+invalid. `Field disabled` dims those parts and disables its controls. A control stays on its own
+state too — a control's `invalid` or `disabled` still applies outside a `Field`.
+
+```tsx
+<Field invalid>
+  <FieldLabel>Email</FieldLabel>
+  <FieldDescription>Enter an address like name@example.com.</FieldDescription>
+  <Input defaultValue="evil@rabbit" />
+  <FieldError errors={[{ message: "Enter a valid email address." }]} />
+</Field>
+
+<Field disabled>
+  <FieldLabel>Plan</FieldLabel>
+  <FieldDescription>Available after checkout.</FieldDescription>
+  <Input defaultValue="Team" />
+</Field>
+```
+
 ### Vertical and horizontal
 
 `orientation` defaults to `vertical`: the label over the control. `horizontal` puts them on one
@@ -89,7 +110,7 @@ row, the label as wide as its text and the control taking the rest.
 <Field orientation="horizontal">
   <FieldLabel>Email</FieldLabel>
   <FieldContent>
-    <Input invalid />
+    <Input />
     <FieldError errors={[{ message: "Enter an email address like name@example.com." }]} />
   </FieldContent>
 </Field>
@@ -149,9 +170,9 @@ A `FieldSeparator` is a hairline between fields; with children it is a hairline 
 `children` when they say more. With neither it draws nothing.
 
 ```tsx
-<Field>
+<Field invalid={!valid()}>
   <FieldLabel>Email</FieldLabel>
-  <Input value={email()} onChange={({ value }) => email.set(value)} invalid={!valid()} />
+  <Input value={email()} onChange={({ value }) => email.set(value)} />
   <FieldError errors={[{ message: "Enter an email address like name@example.com." }]} />
 </Field>
 ```
@@ -160,24 +181,24 @@ An error is announced where the platform does it by itself. `FieldError` is a vi
 `role="alert"` (macOS and the web read it when it appears) and TalkBack's live region
 (`accessibilityLiveRegion: "assertive"` on Android). iOS has no live region: `UIAccessibility`'s
 announcement is the app's call, and NSH does not expose it — put the message in the control's
-`accessibilityHint` there as well if it must be heard the moment it appears. Mark the control
-invalid, not just the field: pass `invalid` to the control (an `Input`, a `Select`'s trigger),
-because `role="alert"` tells a reader that something is wrong, not which field.
+`accessibilityHint` there as well if it must be heard the moment it appears. Put `invalid` on
+`Field`: the label, title and description take the danger tone and every control in it joins the
+field's state with its own, so a control that is already invalid stays invalid.
 
 ## API
 
-| Part               | Props                                                                          | Description                                               |
-| ------------------ | ------------------------------------------------------------------------------ | --------------------------------------------------------- |
-| `FieldSet`         | every view prop                                                                | `role="group"`, named by its legend                       |
-| `FieldLegend`      | `variant`: `"legend"` (default) or `"label"`; every text prop                  | The set's legend, one step smaller as a label             |
-| `FieldGroup`       | every view prop                                                                | A column of fields, 16 points apart                       |
-| `Field`            | `orientation`: `"vertical"`, `"horizontal"` or `"responsive"`; every view prop | One label and its control, `role="group"`                 |
-| `FieldContent`     | every view prop                                                                | A column that takes the room left                         |
-| `FieldLabel`       | every text prop                                                                | The control's visible name, in a row, as wide as its text |
-| `FieldTitle`       | every text prop                                                                | A label over a group of choices                           |
-| `FieldDescription` | every text prop                                                                | The word under the label (`density.note`, muted)          |
-| `FieldSeparator`   | `children`: the word between the hairlines; every view prop                    | A hairline between fields                                 |
-| `FieldError`       | `errors`, `role="alert"`; every view prop                                      | The messages, read out where the platform does it         |
+| Part               | Props                                                         | Description                                               |
+| ------------------ | ------------------------------------------------------------- | --------------------------------------------------------- |
+| `FieldSet`         | every view prop                                               | `role="group"`, named by its legend                       |
+| `FieldLegend`      | `variant`: `"legend"` (default) or `"label"`; every text prop | The set's legend, one step smaller as a label             |
+| `FieldGroup`       | every view prop                                               | A column of fields, 16 points apart                       |
+| `Field`            | `orientation`, `invalid`, `disabled`; every view prop         | One label and its control, `role="group"`                 |
+| `FieldContent`     | every view prop                                               | A column that takes the room left                         |
+| `FieldLabel`       | every text prop                                               | The control's visible name, in a row, as wide as its text |
+| `FieldTitle`       | every text prop                                               | A label over a group of choices                           |
+| `FieldDescription` | every text prop                                               | The word under the label (`density.note`, muted)          |
+| `FieldSeparator`   | `children`: the word between the hairlines; every view prop   | A hairline between fields                                 |
+| `FieldError`       | `errors`, `role="alert"`; every view prop                     | The messages, read out where the platform does it         |
 
 ### FieldLegend
 
@@ -196,6 +217,8 @@ because `role="alert"` tells a reader that something is wrong, not which field.
 | Prop          | Type                                         | Default      |
 | ------------- | -------------------------------------------- | ------------ |
 | `orientation` | `"vertical" \| "horizontal" \| "responsive"` | `"vertical"` |
+| `invalid`     | `boolean`                                    | `false`      |
+| `disabled`    | `boolean`                                    | `false`      |
 
 <!-- /api -->
 

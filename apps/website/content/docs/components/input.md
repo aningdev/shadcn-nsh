@@ -65,7 +65,7 @@ A ghost input is the field itself: it keeps its own focus edge and ring, so it i
 <Input multiline value={notes()} onChange={({ value }) => notes.set(value)} />
 ```
 
-`invalid`, `readonly` and `disabled` are the single-line field's, and a multiline one takes them the same way. A composer that sends on Return takes `submitBehavior="submit"` and keeps Shift + Return for a break:
+`invalid`, `readonly` and `disabled` are the single-line field's, and a multiline one takes them the same way. Inside a [Field](/docs/components/field), the field's `invalid` and `disabled` join the input's own state. A composer that sends on Return takes `submitBehavior="submit"` and keeps Shift + Return for a break:
 
 ```tsx
 <Input multiline submitBehavior="submit" onSubmit={() => send()} />
@@ -215,7 +215,7 @@ keeps a column at the end, so the meter does not reflow as the word changes from
 | Prop      | Type                | Default     |
 | --------- | ------------------- | ----------- |
 | `variant` | `InputVariant`      | `"default"` |
-| `invalid` | `boolean`           |             |
+| `invalid` | `boolean`           | `false`     |
 | `grow`    | `boolean \| number` |             |
 | `reject`  | `number`            |             |
 

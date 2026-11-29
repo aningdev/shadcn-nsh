@@ -4,6 +4,7 @@ import type { JSX, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { split, View } from "nsh";
 
 import { colors, dimmed, font } from "../theme";
+import { joinFieldState } from "./lib/field-state";
 import { controlSize } from "./lib/surface";
 import { AsText } from "./lib/utils";
 
@@ -16,8 +17,7 @@ export type LabelProps = Omit<ViewProps, "children"> & {
   children?: string | JSX.Element;
   /**
    * The control beside it is off: the label dims to half, as it does in shadcn where a disabled
-   * peer dims it. This library's own prop — nsh has no sibling selector to read the control's
-   * state — so set it wherever the control's own `disabled` is set.
+   * peer dims it. A wrapping `Field` that is disabled dims it too.
    * @default false
    */
   disabled?: boolean;
@@ -34,7 +34,8 @@ export type LabelProps = Omit<ViewProps, "children"> & {
  */
 export function Label(props: LabelProps) {
   const [, rest] = split(props, ["children", "disabled", "class", "classList", "style"]);
-  const look = labelLook({ disabled: props.disabled });
+  const field = joinFieldState({ disabled: props.disabled });
+  const look = labelLook({ disabled: field.disabled() });
   return (
     <View
       {...rest}

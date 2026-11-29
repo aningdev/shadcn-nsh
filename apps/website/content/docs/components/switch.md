@@ -129,6 +129,7 @@ Every prop of [`nsh/base` Switch](https://nsh.dev/elements/switch) passes throug
 | ---------- | ----------------------- | ----------- |
 | `size`     | `"sm" \| "default"`     | `"default"` |
 | `children` | `string \| JSX.Element` |             |
+| `invalid`  | `boolean`               | `false`     |
 
 <!-- /api -->
 

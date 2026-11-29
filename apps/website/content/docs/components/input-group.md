@@ -354,7 +354,7 @@ let search: InputRef | undefined;
 
 | Prop      | Type      | Default |
 | --------- | --------- | ------- |
-| `invalid` | `boolean` |         |
+| `invalid` | `boolean` | `false` |
 
 <!-- /api -->
 

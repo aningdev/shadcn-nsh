@@ -101,6 +101,16 @@ Every prop of [`nsh/base` Radio](https://nsh.dev/elements/radio) and [`RadioGrou
 | `RadioGroup`     |                                                                                                                                                                            | Every prop of `nsh/base` RadioGroup passes through      |
 | `RadioGroupItem` |                                                                                                                                                                            | An alias of `Radio`                                     |
 
+### RadioGroup
+
+<!-- api:RadioGroup -->
+
+| Prop      | Type      | Default |
+| --------- | --------- | ------- |
+| `invalid` | `boolean` | `false` |
+
+<!-- /api -->
+
 ### Radio
 
 <!-- api:Radio -->
@@ -111,6 +121,7 @@ Every prop of [`nsh/base` Radio](https://nsh.dev/elements/radio) and [`RadioGrou
 | `indicator` | `boolean`               |             |
 | `size`      | `ChoiceSize`            | `"default"` |
 | `children`  | `string \| JSX.Element` |             |
+| `invalid`   | `boolean`               | `false`     |
 
 <!-- /api -->
 

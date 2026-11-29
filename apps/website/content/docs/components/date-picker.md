@@ -140,7 +140,7 @@ Without a value the trigger shows `placeholder` (default "Pick a date") muted.
 | -------------------- | ---------------------- | ------- |
 | `title`              | `string`               |         |
 | `placeholder`        | `boolean`              |         |
-| `invalid`            | `boolean`              |         |
+| `invalid`            | `boolean`              | `false` |
 | `clearable`          | `boolean`              |         |
 | `style`              | `StyleProp<ViewStyle>` |         |
 | `testID`             | `string`               |         |

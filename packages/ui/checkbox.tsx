@@ -27,7 +27,9 @@ import {
   choiceSink,
   choiceWell,
   type ChoiceSize,
+  choiceInvalidFocus,
 } from "./lib/choice";
+import { joinFieldState } from "./lib/field-state";
 import { Check, Icon, Minus, type IconNode } from "./lib/icons";
 import { cssMotion } from "./lib/motion";
 import { AsText, joinClass, type Live, read } from "./lib/utils";
@@ -62,18 +64,25 @@ export function Checkbox(props: CheckboxProps) {
     "indicator",
   ]);
   const scale = choiceScales[props.size ?? "default"];
+  const field = joinFieldState({ invalid: props.invalid, disabled: props.disabled });
   const options: ChoiceOptions = {
     scale,
     round: props.round,
-    disabled: () => !!props.disabled,
+    disabled: field.disabled,
     lit: () => !!markOf(props),
+    invalid: field.invalid,
   };
   const look = checkboxLook(options);
   return (
     <BaseCheckbox
       {...rest}
+      disabled={field.disabled()}
+      invalid={field.invalid()}
       class={joinClass("group", props.class)}
-      focusVisibleStyle={[focusRing(), props.focusVisibleStyle ?? null]}
+      focusVisibleStyle={[
+        choiceInvalidFocus(field.invalid(), focusRing()),
+        props.focusVisibleStyle ?? null,
+      ]}
       disabledStyle={props.disabledStyle ?? { opacity: feedback.disabled.contentOpacity }}
       indicatorClass={joinClass(look.indicatorClass, props.indicatorClass)}
       indicatorStyle={[look.indicatorStyle, props.indicatorStyle ?? null]}
@@ -166,6 +175,8 @@ interface ChoiceOptions {
   disabled?: Live<boolean>;
   /** True while checked or indeterminate, so the resting unchecked border does not bleed around `ChoiceLight`. */
   lit?: Live<boolean>;
+  /** Rejected by the app: the box takes the danger edge and focus ring. */
+  invalid?: Live<boolean>;
 }
 
 /** A box's or ring's size: `scale` times the page's; one row high in the
@@ -223,6 +234,7 @@ function checkboxLook(o?: ChoiceOptions): CheckboxLook {
         justifyContent: "center",
         borderWidth: choiceEdge(look),
         ...choiceWell({ look, disabled: !!read(o?.disabled) }),
+        ...(read(o?.invalid) ? { borderColor: colors.destructive } : {}),
         ...(lit() && !read(o?.disabled) && look.checkedStyle !== null
           ? { borderColor: "transparent" }
           : {}),
