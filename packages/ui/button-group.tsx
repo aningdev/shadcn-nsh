@@ -32,7 +32,9 @@ export type ButtonGroupPosition = "first" | "middle" | "last";
  * `style` goes over the group's row or column.
  */
 export type ButtonGroupProps = ViewProps & {
-  /** Default `horizontal`: a row. `vertical` stacks the buttons into a column. */
+  /** Default `horizontal`: a row. `vertical` stacks the buttons into a column.
+   * @default "horizontal"
+   */
   orientation?: ButtonGroupOrientation;
 };
 
@@ -45,7 +47,9 @@ export type ButtonGroupTextProps = ViewProps;
  * (down a row, across a column), as `Separator` is. Decorative, so a reader skips it.
  */
 export type ButtonGroupSeparatorProps = Omit<ViewProps, "children"> & {
-  /** Default: perpendicular to the group. `vertical` runs down a row, `horizontal` across a column. */
+  /** Default: perpendicular to the group. `vertical` runs down a row, `horizontal` across a column.
+   * @note (perpendicular to the group's orientation by default)
+   */
   orientation?: ButtonGroupOrientation;
 };
 

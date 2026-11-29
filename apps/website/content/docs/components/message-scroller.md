@@ -342,6 +342,54 @@ is a mark at the button's top-end corner (an arrival dot); the arrow stays.
 | `MessageScrollerItem`     |                                                                             | Renders `View`: the box one turn sits in                          |
 | `MessageScrollerButton`   | `direction`, `variant`, `size`, `indicator`                                 | Renders `Button`, floating 16 points from the edge it points past |
 
+### MessageScroller
+
+<!-- api:MessageScroller -->
+
+| Prop            | Type               | Default |
+| --------------- | ------------------ | ------- |
+| `initialScroll` | `"start" \| "end"` | `"end"` |
+
+<!-- /api -->
+
+### MessageScrollerProvider
+
+<!-- api:MessageScrollerProvider -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `ViewProps["children"]` |         |
+
+<!-- /api -->
+
+### MessageScrollerViewport
+
+<!-- api:MessageScrollerViewport -->
+
+| Prop       | Type                                                  | Default |
+| ---------- | ----------------------------------------------------- | ------- |
+| `each`     | `readonly T[]`                                        |         |
+| `children` | `(item: () => T, index: () => number) => JSX.Element` |         |
+| `onScroll` | `(e: ScrollEvent) => void`                            |         |
+| `style`    | `StyleProp<ViewStyle>`                                |         |
+| `ref`      | `(node: ListRef) => void`                             |         |
+
+<!-- /api -->
+
+### MessageScrollerButton
+
+<!-- api:MessageScrollerButton -->
+
+| Prop        | Type                                                                | Default       |
+| ----------- | ------------------------------------------------------------------- | ------------- |
+| `variant`   | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"secondary"` |
+| `size`      | `"sm" \| "default" \| "lg"`                                         | `"sm"`        |
+| `direction` | `"start" \| "end"`                                                  | `"end"`       |
+| `children`  | `ButtonProps["children"]`                                           |               |
+| `indicator` | `JSX.Element`                                                       |               |
+
+<!-- /api -->
+
 | Prop            | On                        | Type                                                  | Default       |
 | --------------- | ------------------------- | ----------------------------------------------------- | ------------- |
 | `initialScroll` | `MessageScroller`         | `"start" \| "end"`                                    | `end`         |

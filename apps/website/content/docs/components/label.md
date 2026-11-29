@@ -91,12 +91,18 @@ draws — the string child `AsText` hands to a `Text`.
 | ------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
 | `Label` | `disabled`: `boolean` (default `false`), `children`: `string \| JSX.Element`; every `nsh` View prop; `style` over the look's | The visible name of a control |
 
-Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through (`style`, `role`, …); `style` goes over the look's.
+### Label
+
+<!-- api:Label -->
 
 | Prop       | Type                    | Default |
 | ---------- | ----------------------- | ------- |
-| `disabled` | `boolean`               | `false` |
 | `children` | `string \| JSX.Element` |         |
+| `disabled` | `boolean`               | `false` |
+
+<!-- /api -->
+
+Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through (`style`, `role`, …); `style` goes over the look's.
 
 There is no other axis: the text is `controlSize.label` (14 points with a pointer, 15 on a touch
 screen) and medium, in the theme's text color, a row with a gap of 8. `disabled` dims that row to

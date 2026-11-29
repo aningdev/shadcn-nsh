@@ -26,11 +26,17 @@ export type AttachmentMediaVariant = "icon" | "image";
 
 /** An attachment's props. Every `nsh` view prop passes through; `style` goes over the look's. */
 export type AttachmentProps = ViewProps & {
-  /** Default `done`. */
+  /** Default `done`.
+   * @default "done"
+   */
   state?: AttachmentState;
-  /** Default `default`. */
+  /** Default `default`.
+   * @default "default"
+   */
   size?: AttachmentSize;
-  /** Default `horizontal`. */
+  /** Default `horizontal`.
+   * @default "horizontal"
+   */
   orientation?: AttachmentOrientation;
 };
 
@@ -39,7 +45,9 @@ export type AttachmentGroupProps = Omit<ViewProps, "ref">;
 
 /** The media's props: an `Icon` (size it with `attachmentGlyph`) or a picture. */
 export type AttachmentMediaProps = ViewProps & {
-  /** Default `icon`. */
+  /** Default `icon`.
+   * @default "icon"
+   */
   variant?: AttachmentMediaVariant;
 };
 

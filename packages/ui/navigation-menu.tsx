@@ -47,11 +47,15 @@ export type NavigationMenuProps = ViewProps & {
    * press outside, `"cancel"` (Escape, back) — or `"hover"`, the pointer's rest. */
   onValueChange?: (event: { value: string | null; reason: NavigationMenuOpenChangeReason }) => void;
   /** Milliseconds the pointer rests on a trigger before its panel opens (default 200).
-   * `Infinity`: only a press or the keyboard opens it. */
+   * `Infinity`: only a press or the keyboard opens it.
+   * @default 200
+   */
   delayDuration?: number;
   /** Milliseconds the pointer is away from both the trigger and its panel before the panel closes
    * (default 300): time to move from one to the other. `Infinity`: only Escape, a press outside, a
-   * press on the trigger or the app close it. */
+   * press on the trigger or the app close it.
+   * @default 300
+   */
   closeDelay?: number;
 };
 

@@ -33,9 +33,13 @@ export type BadgeProps = Omit<ViewProps, "children"> & {
   children: string;
   /** The tone of the word and its fill, `neutral` unless set; a function is read where the badge is drawn. */
   tone?: Live<Tone>;
-  /** `default`: the tone's fill; `outline`: an edge in the tone's color under the word. */
+  /** `default`: the tone's fill; `outline`: an edge in the tone's color under the word.
+   * @default "default"
+   */
   variant?: BadgeVariant;
-  /** `default`: 20 points tall; `sm`: 18, to sit beside a smaller row (a tool card's 32 pt tile). */
+  /** `default`: 20 points tall; `sm`: 18, to sit beside a smaller row (a tool card's 32 pt tile).
+   * @default "default"
+   */
   size?: BadgeSize;
 };
 

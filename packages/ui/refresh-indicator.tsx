@@ -16,6 +16,8 @@ export type RefreshIndicatorProps = Omit<ViewProps, "children"> & {
   /**
    * The same height the scroll view is given in `refreshIndicator={{ height }}`: the pull at which
    * the chip is home and the arrow has turned. Read once, when the indicator is made. 72 by default.
+
+    * @default 72
    */
   height?: number;
 };

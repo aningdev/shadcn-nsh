@@ -18,7 +18,9 @@ export type MarkerVariant = "default" | "border" | "separator";
  * over the look's.
  */
 export type MarkerProps = ViewProps & {
-  /** Default `default`. See `MarkerVariant`. */
+  /** Default `default`. See `MarkerVariant`.
+   * @default "default"
+   */
   variant?: MarkerVariant;
 };
 

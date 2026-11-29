@@ -131,3 +131,43 @@ Row and popup looks come from Menu. Items, separators, labels and submenus are r
 | `ContextMenuTrigger` | `children`, `style`                                                                                                                                      | Secondary click or long press; wraps its children, in a `View` when it takes a `style` |
 | `ContextMenuContent` | every `nsh/base` ContextMenu prop but open state, `disabled`, `trigger` and the lifecycle callbacks; `offset` (default 4), `popupStyle`, `backdropStyle` | The popup or sheet                                                                     |
 | `ContextMenuItem` …  | as the Menu counterparts                                                                                                                                 | Rows, labels, separators and submenus                                                  |
+
+### ContextMenu
+
+<!-- api:ContextMenu -->
+
+| Prop           | Type                                                                      | Default |
+| -------------- | ------------------------------------------------------------------------- | ------- |
+| `open`         | `boolean \| null`                                                         |         |
+| `defaultOpen`  | `boolean`                                                                 |         |
+| `disabled`     | `boolean`                                                                 |         |
+| `children`     | `JSX.Element`                                                             |         |
+| `onOpenChange` | `(event: { open: boolean; reason: ContextMenuOpenChangeReason }) => void` |         |
+| `onOpen`       | `() => void`                                                              |         |
+| `onClose`      | `() => void`                                                              |         |
+| `onCancel`     | `() => void`                                                              |         |
+
+<!-- /api -->
+
+### ContextMenuContent
+
+<!-- api:ContextMenuContent -->
+
+| Prop       | Type          | Default |
+| ---------- | ------------- | ------- |
+| `children` | `JSX.Element` |         |
+
+<!-- /api -->
+
+### ContextMenuTrigger
+
+<!-- api:ContextMenuTrigger -->
+
+| Prop        | Type                                           | Default |
+| ----------- | ---------------------------------------------- | ------- |
+| `children`  | `JSX.Element`                                  |         |
+| `style`     | `StyleProp<ViewStyle>`                         |         |
+| `class`     | `string`                                       |         |
+| `classList` | `Record<string, boolean \| null \| undefined>` |         |
+
+<!-- /api -->

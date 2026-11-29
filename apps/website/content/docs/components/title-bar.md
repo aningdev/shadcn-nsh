@@ -131,12 +131,27 @@ A bar of the app's own takes `desktop={{ windowDrag: true }}` to drag the window
 | `WindowControls`    | `variant`; every `nsh` View prop; `style` over the controls                                                                         | The window's own buttons                    |
 | `WindowResizeEdges` |                                                                                                                                     | The edges and corners of a frameless window |
 
-`TitleBar` wraps [`nsh/base` TitleBar](https://nsh.dev/elements/title-bar); pass inner padding on `contentStyle` rather than `style` so the automatic window-control padding is preserved. Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `WindowControls` and `WindowResizeEdges`, and `style` goes over the look's on `WindowControls`.
+### TitleBar
 
-| Prop           | Type                            | Default          |
-| -------------- | ------------------------------- | ---------------- |
-| `contentStyle` | `StyleProp<ViewStyle>`          | `undefined`      |
-| `variant`      | `"traffic-lights" \| "caption"` | `traffic-lights` |
+<!-- api:TitleBar -->
+
+| Prop           | Type                   | Default     |
+| -------------- | ---------------------- | ----------- |
+| `contentStyle` | `StyleProp<ViewStyle>` | `undefined` |
+
+<!-- /api -->
+
+### WindowControls
+
+<!-- api:WindowControls -->
+
+| Prop      | Type                            | Default            |
+| --------- | ------------------------------- | ------------------ |
+| `variant` | `"traffic-lights" \| "caption"` | `"traffic-lights"` |
+
+<!-- /api -->
+
+`TitleBar` wraps [`nsh/base` TitleBar](https://nsh.dev/elements/title-bar); pass inner padding on `contentStyle` rather than `style` so the automatic window-control padding is preserved. Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `WindowControls` and `WindowResizeEdges`, and `style` goes over the look's on `WindowControls`.
 
 `TitleBar` is at least `TITLE_BAR_HEIGHT` (40 points) tall, or the height the system's title bar has, on
 the inset fill with a hairline under it; its children start `12` points after the system's buttons.

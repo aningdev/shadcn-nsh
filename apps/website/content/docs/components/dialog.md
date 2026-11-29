@@ -172,4 +172,76 @@ Escape, a backdrop press and a downward swipe close the dialog; turn any of them
 | `DialogFooter`      | `children`, `style`                                                                                                                                                   | The row of actions at the card's end, under the scrolling body |
 | `DialogClose`       | As `DialogTrigger`, plus `onPress` before it closes                                                                                                                   | What closes the dialog                                         |
 
+### Dialog
+
+<!-- api:Dialog -->
+
+| Prop           | Type                                                             | Default |
+| -------------- | ---------------------------------------------------------------- | ------- |
+| `open`         | `boolean \| null`                                                |         |
+| `defaultOpen`  | `boolean`                                                        |         |
+| `children`     | `JSX.Element`                                                    |         |
+| `onOpenChange` | `(event: { open: boolean; reason: DialogChangeReason }) => void` |         |
+| `onOpen`       | `() => void`                                                     |         |
+| `onClose`      | `() => void`                                                     |         |
+| `onCancel`     | `() => void`                                                     |         |
+
+<!-- /api -->
+
+### DialogContent
+
+<!-- api:DialogContent -->
+
+| Prop     | Type      | Default |
+| -------- | --------- | ------- |
+| `width`  | `number`  | `360`   |
+| `scroll` | `boolean` |         |
+
+<!-- /api -->
+
+### DialogTrigger
+
+<!-- api:DialogTrigger -->
+
+| Prop       | Type                                                                | Default       |
+| ---------- | ------------------------------------------------------------------- | ------------- |
+| `children` | `string \| JSX.Element`                                             |               |
+| `variant`  | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"secondary"` |
+| `disabled` | `boolean`                                                           |               |
+| `style`    | `StyleProp<ViewStyle>`                                              |               |
+
+<!-- /api -->
+
+### DialogClose
+
+<!-- api:DialogClose -->
+
+| Prop      | Type         | Default |
+| --------- | ------------ | ------- |
+| `onPress` | `() => void` |         |
+
+<!-- /api -->
+
+### DialogText
+
+<!-- api:DialogText -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
+| `style`    | `StyleProp<TextStyle>`  |         |
+
+<!-- /api -->
+
+### DialogFooter
+
+<!-- api:DialogFooter -->
+
+| Prop       | Type                   | Default |
+| ---------- | ---------------------- | ------- |
+| `children` | `JSX.Element`          |         |
+| `style`    | `StyleProp<ViewStyle>` |         |
+
+<!-- /api -->
+
 A string child of `DialogTrigger` or `DialogClose` is a `Button`; `variant` picks its look (`secondary` by default). Anything else is drawn as given.

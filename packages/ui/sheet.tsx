@@ -52,7 +52,9 @@ export type SheetContentProps = Omit<
   BaseSheetProps,
   "open" | "onOpenChange" | "onOpen" | "onClose" | "onCancel"
 > & {
-  /** The edge it comes from (default `bottom`). */
+  /** The edge it comes from (default `bottom`).
+   * @default "bottom"
+   */
   side?: SheetSide;
   children?: JSX.Element;
 };

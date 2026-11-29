@@ -299,5 +299,135 @@ library's `Sheet`). Every `nsh` view prop passes through; a row is an `nsh/base`
 | `SidebarMenuSkeleton`  | `showIcon`, `width`                                                                                                             | The skeleton's blocks where an icon and a name will be                                                                          |
 | `useSidebar()`         | —                                                                                                                               | What the parts read inside the provider: `state`, `open`, `openMobile`, `isMobile`, `setOpen`, `setOpenMobile`, `toggleSidebar` |
 
+### SidebarProvider
+
+<!-- api:SidebarProvider -->
+
+| Prop           | Type                                                                  | Default  |
+| -------------- | --------------------------------------------------------------------- | -------- |
+| `defaultOpen`  | `boolean`                                                             | `"true"` |
+| `open`         | `boolean`                                                             |          |
+| `onOpenChange` | `(event: { open: boolean; reason: SidebarOpenChangeReason }) => void` |          |
+
+<!-- /api -->
+
+### Sidebar
+
+<!-- api:Sidebar -->
+
+| Prop          | Type                                 | Default       |
+| ------------- | ------------------------------------ | ------------- |
+| `side`        | `"left" \| "right"`                  | `"left"`      |
+| `variant`     | `"sidebar" \| "floating" \| "inset"` | `"sidebar"`   |
+| `collapsible` | `"offcanvas" \| "icon" \| "none"`    | `"offcanvas"` |
+
+<!-- /api -->
+
+### SidebarGroupLabel
+
+<!-- api:SidebarGroupLabel -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
+
+<!-- /api -->
+
+### SidebarGroupAction
+
+<!-- api:SidebarGroupAction -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
+| `style`    | `StyleProp<ViewStyle>`  |         |
+
+<!-- /api -->
+
+### SidebarMenuButton
+
+<!-- api:SidebarMenuButton -->
+
+| Prop                 | Type                        | Default     |
+| -------------------- | --------------------------- | ----------- |
+| `isActive`           | `boolean`                   |             |
+| `size`               | `"sm" \| "default" \| "lg"` | `"default"` |
+| `variant`            | `"default" \| "outline"`    | `"default"` |
+| `tooltip`            | `SidebarMenuButtonTooltip`  |             |
+| `children`           | `string \| JSX.Element`     |             |
+| `accessibilityLabel` | `string \| null`            |             |
+
+<!-- /api -->
+
+### SidebarMenuAction
+
+<!-- api:SidebarMenuAction -->
+
+| Prop                 | Type                    | Default |
+| -------------------- | ----------------------- | ------- |
+| `children`           | `string \| JSX.Element` |         |
+| `accessibilityLabel` | `string \| null`        |         |
+| `style`              | `StyleProp<ViewStyle>`  |         |
+
+<!-- /api -->
+
+### SidebarMenuBadge
+
+<!-- api:SidebarMenuBadge -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
+
+<!-- /api -->
+
+### SidebarMenuSkeleton
+
+<!-- api:SidebarMenuSkeleton -->
+
+| Prop       | Type      | Default   |
+| ---------- | --------- | --------- |
+| `showIcon` | `boolean` | `"false"` |
+| `width`    | `number`  | `70`      |
+
+<!-- /api -->
+
+### SidebarMenuSubButton
+
+<!-- api:SidebarMenuSubButton -->
+
+| Prop                 | Type                    | Default     |
+| -------------------- | ----------------------- | ----------- |
+| `isActive`           | `boolean`               |             |
+| `size`               | `"sm" \| "default"`     | `"default"` |
+| `children`           | `string \| JSX.Element` |             |
+| `accessibilityLabel` | `string \| null`        |             |
+
+<!-- /api -->
+
+### SidebarTrigger
+
+<!-- api:SidebarTrigger -->
+
+| Prop                 | Type          | Default            |
+| -------------------- | ------------- | ------------------ |
+| `children`           | `JSX.Element` |                    |
+| `accessibilityLabel` | `string`      | `"Toggle Sidebar"` |
+
+<!-- /api -->
+
+### SidebarRail
+
+<!-- api:SidebarRail -->
+
+| Prop                 | Type                                           | Default            |
+| -------------------- | ---------------------------------------------- | ------------------ |
+| `accessibilityLabel` | `string`                                       | `"Toggle Sidebar"` |
+| `class`              | `string`                                       |                    |
+| `classList`          | `Record<string, boolean \| null \| undefined>` |                    |
+| `style`              | `StyleProp<ViewStyle>`                         |                    |
+
+<!-- /api -->
+
 `sidebarMenuButtonLook({ size, variant, active, trailing })` is exported for a row the app draws
 itself: its `label` and its `glyph` (`size`, `tint`). The other looks stay with the parts.

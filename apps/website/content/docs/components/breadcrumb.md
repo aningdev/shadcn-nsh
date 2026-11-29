@@ -143,6 +143,46 @@ its items reads worse than a plain row, and `ItemGroup` makes the same call.
 | `BreadcrumbSeparator` | `children`                             | The mark between steps, a chevron unless given children: `breadcrumbLook().separator`.                        |
 | `BreadcrumbEllipsis`  | `accessibilityLabel`                   | The steps a long trail leaves out, named `"More"`: `breadcrumbLook().ellipsis`.                               |
 
+### Breadcrumb
+
+<!-- api:Breadcrumb -->
+
+| Prop                 | Type     | Default        |
+| -------------------- | -------- | -------------- |
+| `accessibilityLabel` | `string` | `"Breadcrumb"` |
+
+<!-- /api -->
+
+### BreadcrumbLink
+
+<!-- api:BreadcrumbLink -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
+
+<!-- /api -->
+
+### BreadcrumbSeparator
+
+<!-- api:BreadcrumbSeparator -->
+
+| Prop       | Type          | Default |
+| ---------- | ------------- | ------- |
+| `children` | `JSX.Element` |         |
+
+<!-- /api -->
+
+### BreadcrumbEllipsis
+
+<!-- api:BreadcrumbEllipsis -->
+
+| Prop                 | Type     | Default  |
+| -------------------- | -------- | -------- |
+| `accessibilityLabel` | `string` | `"More"` |
+
+<!-- /api -->
+
 | Prop                 | On                    | Type                    | Default        |
 | -------------------- | --------------------- | ----------------------- | -------------- |
 | `accessibilityLabel` | `Breadcrumb`          | `string`                | `"Breadcrumb"` |

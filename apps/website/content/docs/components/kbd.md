@@ -106,11 +106,17 @@ and no edge.
 | `Kbd`      | `children`: `string \| JSX.Element`; every `nsh` View prop | A key of a shortcut |
 | `KbdGroup` | every `nsh` View prop                                      | Keys side by side   |
 
-Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on both parts (`style`, `accessibilityLabel`, …); `style` goes over the look's.
+### Kbd
+
+<!-- api:Kbd -->
 
 | Prop       | Type                    | Default |
 | ---------- | ----------------------- | ------- |
 | `children` | `string \| JSX.Element` |         |
+
+<!-- /api -->
+
+Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on both parts (`style`, `accessibilityLabel`, …); `style` goes over the look's.
 
 A `Kbd` is one line high with a minimum width (20 points with a pointer, one Cell row in the
 terminal), a hairline edge and the `muted` fill; its name is small type in the muted ink. There is

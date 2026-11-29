@@ -83,7 +83,9 @@ export type SidebarMenuTrailing = "action" | "badge" | "both";
 
 /** The root: it owns whether the column is open, the phone's sheet's state, and ⌘B / Ctrl+B. */
 export type SidebarProviderProps = ViewProps & {
-  /** Open at first, while `open` is not set (default true). */
+  /** Open at first, while `open` is not set (default true).
+   * @default "true"
+   */
   defaultOpen?: boolean;
   /** Open (controlled); leave it out and the provider keeps the state. */
   open?: boolean;
@@ -154,11 +156,17 @@ export function SidebarProvider(props: SidebarProviderProps) {
 
 /** The column's props: its axes, and every `nsh` view prop (which reach the column's box). */
 export type SidebarProps = ViewProps & {
-  /** Which edge it stands on (default `left`). */
+  /** Which edge it stands on (default `left`).
+   * @default "left"
+   */
   side?: SidebarSide;
-  /** How it meets the page (default `sidebar`). */
+  /** How it meets the page (default `sidebar`).
+   * @default "sidebar"
+   */
   variant?: SidebarVariant;
-  /** What it does when it closes (default `offcanvas`). */
+  /** What it does when it closes (default `offcanvas`).
+   * @default "offcanvas"
+   */
   collapsible?: SidebarCollapsible;
 };
 
@@ -457,9 +465,13 @@ export type SidebarMenuButtonProps = Omit<
 > & {
   /** The page the app is on: the chosen fill under it. */
   isActive?: boolean;
-  /** Default `default`: the theme's row (`controlSize.row`). */
+  /** Default `default`: the theme's row (`controlSize.row`).
+   * @default "default"
+   */
   size?: SidebarMenuButtonSize;
-  /** Default `default`: bare until the pointer is over it. `outline` is a card of its own. */
+  /** Default `default`: bare until the pointer is over it. `outline` is a card of its own.
+   * @default "default"
+   */
   variant?: SidebarMenuButtonVariant;
   /**
    * The name it shows when the column is folded to its icons — `nsh/base`'s element `tooltip` is
@@ -622,12 +634,16 @@ export function SidebarMenuBadge(props: SidebarMenuBadgeProps) {
 
 /** A loading row: an icon's box and a line of text, breathing. */
 export type SidebarMenuSkeletonProps = Omit<ViewProps, "children"> & {
-  /** An icon's box before the line (default false). */
+  /** An icon's box before the line (default false).
+   * @default "false"
+   */
   showIcon?: boolean;
   /**
    * How much of the row the line takes, as a percentage — 70 by default, shadcn's upper end. shadcn
    * makes a length up between 50 and 90 so a group of rows looks uneven; a page that has to be the
    * same every run (a screenshot comparison, a demo) says one, and so does a variation of it.
+
+    * @default 70
    */
   width?: number;
 };
@@ -687,7 +703,9 @@ export type SidebarMenuSubButtonProps = Omit<
 > & {
   /** The page the app is on: the chosen fill under it. */
   isActive?: boolean;
-  /** Default `default`: the height step under the row; `sm` a step under that. */
+  /** Default `default`: the height step under the row; `sm` a step under that.
+   * @default "default"
+   */
   size?: SidebarMenuSubButtonSize;
   children?: string | JSX.Element;
   accessibilityLabel?: string | null;
@@ -756,7 +774,9 @@ export function SidebarInset(props: SidebarInsetProps) {
 export type SidebarTriggerProps = Omit<IconButtonProps, "children" | "accessibilityLabel"> & {
   /** Its icon, instead of the panel's (a `PanelLeft`). */
   children?: JSX.Element;
-  /** What screen readers say. Default `"Toggle Sidebar"`. */
+  /** What screen readers say. Default `"Toggle Sidebar"`.
+   * @default "Toggle Sidebar"
+   */
   accessibilityLabel?: string;
 };
 
@@ -792,7 +812,9 @@ export function SidebarTrigger(props: SidebarTriggerProps) {
 
 /** The rail: a strip down the column's inner edge that takes a press. */
 export type SidebarRailProps = {
-  /** What screen readers say. Default `"Toggle Sidebar"`. */
+  /** What screen readers say. Default `"Toggle Sidebar"`.
+   * @default "Toggle Sidebar"
+   */
   accessibilityLabel?: string;
   /** Over the rail's `group` class. */
   class?: string;

@@ -103,3 +103,13 @@ const at = (db + 12) / 24;
 | `sliderLook()`       | `vertical`, `value`                                                                                                                           | The parts to spread on a slider of your own: `class`, `trackClass`, `indicatorClass` / `indicatorStyle`, `rangeClass`, `thumbClass` / `thumbStyle`  |
 | `sliderFill()`       | `from`, `to`, `vertical`                                                                                                                      | The accent between `from` and `to` when `from` is past the rail's start. A `from` of 0 or less leaves placement to nsh, so a thumb can drag the run |
 | `sliderValueStyle()` | —                                                                                                                                             | The value label's color. A horizontal column is `w-[42px] text-right font-mono text-[11px] leading-none`; a vertical readout is a centered line     |
+
+### Slider
+
+<!-- api:Slider -->
+
+| Prop        | Type      | Default |
+| ----------- | --------- | ------- |
+| `showValue` | `boolean` |         |
+
+<!-- /api -->

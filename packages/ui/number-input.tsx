@@ -26,7 +26,9 @@ import { joinClass, type Live } from "./lib/utils";
  * prop passes through; `class`, `inputStyle` and the step props go over the look's.
  */
 export type NumberInputProps = BaseNumberInputProps & {
-  /** Default `pair`: chevrons at the end. `split`: − before the field and + after it. */
+  /** Default `pair`: chevrons at the end. `split`: − before the field and + after it.
+   * @default "pair"
+   */
   steps?: "split" | "pair";
 };
 

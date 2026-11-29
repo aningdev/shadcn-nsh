@@ -74,4 +74,16 @@ Every prop of [`nsh/base` Toast](https://nsh.dev/elements/toast) passes through.
 | `toast.dismiss` | `(id?)`                                                                                   | Closes one toast, or every toast when `id` is omitted                                  |
 | `Toaster`       |                                                                                           | The stack at the foot of the window. Mount it once                                     |
 
+### Toast
+
+<!-- api:Toast -->
+
+| Prop          | Type          | Default |
+| ------------- | ------------- | ------- |
+| `title`       | `string`      |         |
+| `description` | `string`      |         |
+| `children`    | `JSX.Element` |         |
+
+<!-- /api -->
+
 Without `children`, `Toast` draws `title` and `description`. An action and a close button are `toast`'s `action` and `closeButton`.

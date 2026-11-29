@@ -39,9 +39,13 @@ export type ToolbarProps = BaseToolbarProps;
 
 /** A named run of items along the toolbar's axis. */
 export type ToolbarGroupProps = BaseToolbarGroupProps & {
-  /** Higher values stay visible on the bar longer (default 0). */
+  /** Higher values stay visible on the bar longer (default 0).
+   * @default 0
+   */
   priority?: number;
-  /** `"unit"` (default): the whole group folds at once; `"none"`: its `ToolbarButton`s fold individually by their own priority. */
+  /** `"unit"` (default): the whole group folds at once; `"none"`: its `ToolbarButton`s fold individually by their own priority.
+   * @default "unit"
+   */
   fold?: ToolbarGroupFold;
 };
 
@@ -52,9 +56,13 @@ export type ToolbarSeparatorProps = BaseToolbarSeparatorProps;
 export type ToolbarButtonProps = {
   /** How this tool appears in `ToolbarOverflow` when folded (a `MenuItem`, `MenuCheckboxItem`, `MenuRadioItem`, …). */
   menu?: JSX.Element;
-  /** Higher values stay visible on the bar longer; defaults to the enclosing `ToolbarGroup`'s priority (0 outside a group). */
+  /** Higher values stay visible on the bar longer; defaults to the enclosing `ToolbarGroup`'s priority (0 outside a group).
+   * @default 0
+   */
   priority?: number;
-  /** Whether this tool may fold into `ToolbarOverflow` (default true). */
+  /** Whether this tool may fold into `ToolbarOverflow` (default true).
+   * @default "true"
+   */
   foldable?: boolean;
   /** Classes for the box the tool stands in (see `style`). */
   class?: string;
@@ -74,7 +82,9 @@ export type ToolbarOverflowProps = {
   defaultOpen?: boolean;
   /** Called when the overflow menu opens or closes. */
   onOpenChange?: (event: { open: boolean; reason: MenuOpenChangeReason }) => void;
-  /** Screen-reader name of the "⋯" trigger (default `"More"`). */
+  /** Screen-reader name of the "⋯" trigger (default `"More"`).
+   * @default "More"
+   */
   accessibilityLabel?: string;
   /** Optional heading shown at the top of the overflow menu. */
   label?: string;
@@ -84,11 +94,17 @@ export type ToolbarOverflowProps = {
   testID?: string;
   /** Disables the "⋯" trigger. */
   disabled?: boolean;
-  /** Alignment of the overflow menu relative to the trigger (default `"end"`). */
+  /** Alignment of the overflow menu relative to the trigger (default `"end"`).
+   * @default "end"
+   */
   align?: "start" | "center" | "end";
-  /** Gap between the trigger and the menu popup (default 6). */
+  /** Gap between the trigger and the menu popup (default 6).
+   * @default 6
+   */
   offset?: number;
-  /** Safe-area margin of the menu popup (default 8). */
+  /** Safe-area margin of the menu popup (default 8).
+   * @default 8
+   */
   margin?: number;
   /** Extra style for the "⋯" trigger. */
   style?: StyleProp<ViewStyle>;

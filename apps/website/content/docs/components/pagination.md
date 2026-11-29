@@ -114,5 +114,15 @@ Uses `paginationItemClass` and `paginationArrows` by default. Every prop of [`ns
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Pagination` | `variant` (`PaginationVariant`; `default`, or `outline` on the ends), `compact` (`boolean`; label slot between ends), `page` (`number`; current page, 1-based) | Uses `paginationItemClass` and `paginationArrows` by default; `renderItem` draws every item, an ellipsis' `start` and `end` the run it hides |
 
+### Pagination
+
+<!-- api:Pagination -->
+
+| Prop      | Type                     | Default     |
+| --------- | ------------------------ | ----------- |
+| `variant` | `"default" \| "outline"` | `"default"` |
+
+<!-- /api -->
+
 `PaginationVariant` is `"default" | "outline"`; `paginationItemClass` takes the same word, as
 `PaginationItemClassOptions`' `variant`.

@@ -39,9 +39,13 @@ export type BubbleGroupProps = ViewProps;
  * what came in.
  */
 export type BubbleProps = ViewProps & {
-  /** Default `default`. See `BubbleVariant`. */
+  /** Default `default`. See `BubbleVariant`.
+   * @default "default"
+   */
   variant?: BubbleVariant;
-  /** Default `start`. */
+  /** Default `start`.
+   * @default "start"
+   */
   align?: BubbleAlign;
 };
 
@@ -57,9 +61,13 @@ export type BubbleTextProps = TextProps;
 
 /** A bubble's reactions. */
 export type BubbleReactionsProps = ViewProps & {
-  /** Default `bottom`: the row hangs off the bubble's lower edge. `top` hangs it off the upper one. */
+  /** Default `bottom`: the row hangs off the bubble's lower edge. `top` hangs it off the upper one.
+   * @default "bottom"
+   */
   side?: BubbleSide;
-  /** Default `end`: the row sits 12 points in from the bubble's aligned end. */
+  /** Default `end`: the row sits 12 points in from the bubble's aligned end.
+   * @default "end"
+   */
   align?: BubbleAlign;
 };
 

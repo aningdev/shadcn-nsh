@@ -73,4 +73,19 @@ A string child is the link's name for screen readers too, so `<Link href="/docs"
 | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
 | `Link` | `quiet`: `boolean` (muted footer style), `current`: `boolean` (current page), `visited`: `boolean` (muted once opened), `inline`: `boolean` (in a paragraph), `icon`: `boolean` (external arrow); every `nsh/base` Link prop | A text link with the underline motion |
 
+### Link
+
+<!-- api:Link -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `quiet`    | `boolean`               |         |
+| `current`  | `boolean`               |         |
+| `visited`  | `boolean`               |         |
+| `inline`   | `boolean`               |         |
+| `icon`     | `boolean`               |         |
+| `children` | `string \| JSX.Element` |         |
+
+<!-- /api -->
+
 Every prop of [`nsh/base` Link](https://nsh.dev/elements/link) passes through.

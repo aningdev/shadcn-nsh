@@ -42,7 +42,9 @@ export type DatePickerProps = {
   disabled?: boolean;
   /** A clear button while there is a value. */
   cleanable?: boolean;
-  /** The trigger's words while there is no value (default "Pick a date"). */
+  /** The trigger's words while there is no value (default "Pick a date").
+   * @default "Pick a date"
+   */
   placeholder?: string;
   children?: JSX.Element;
   onChange?: (event: { value: DatePickerValue }) => void;

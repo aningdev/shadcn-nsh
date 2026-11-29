@@ -138,14 +138,20 @@ actions, the title and the description as plain text.
 | `EmptyDescription` | every `nsh` Text prop            | The line under the title, a step quieter         |
 | `EmptyContent`     | every `nsh` View prop            | What the reader can do about it                  |
 
+### EmptyMedia
+
+<!-- api:EmptyMedia -->
+
+| Prop      | Type                  | Default     |
+| --------- | --------------------- | ----------- |
+| `variant` | `"default" \| "icon"` | `"default"` |
+
+<!-- /api -->
+
 Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `Empty`,
 `EmptyHeader`, `EmptyMedia` and `EmptyContent`, and every prop of
 [`nsh` Text](https://nsh.dev/elements/text) on `EmptyTitle` and `EmptyDescription`; `style` goes
 over the look's on each.
-
-| Prop      | Type                  | Default   |
-| --------- | --------------------- | --------- |
-| `variant` | `"default" \| "icon"` | `default` |
 
 The block is a centered column padded 24, its header a step of 8 apart from its content, the words
 and the actions no wider than 384 points. The title is medium at `body + 2` (15 points with a

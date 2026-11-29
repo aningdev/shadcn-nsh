@@ -50,7 +50,9 @@ export type DialogContentProps = Omit<
   BaseDialogProps,
   "open" | "onOpenChange" | "onOpen" | "onClose" | "onCancel"
 > & {
-  /** The card's width, never wider than 90% of the window (default 360 with a pointer, 320 on a touch screen). */
+  /** The card's width, never wider than 90% of the window (default 360 with a pointer, 320 on a touch screen).
+   * @default 360
+   */
   width?: number;
   /**
    * The body scrolls inside the card's height cap (default), a `DialogFooter` staying at its end.
@@ -63,7 +65,9 @@ export type DialogContentProps = Omit<
 /** What opens the dialog: a string is a `Button`'s label, anything else a pressable of its own. */
 export type DialogTriggerProps = {
   children?: string | JSX.Element;
-  /** The button's variant, for a string child (default `secondary`). */
+  /** The button's variant, for a string child (default `secondary`).
+   * @default "secondary"
+   */
   variant?: ButtonVariant;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;

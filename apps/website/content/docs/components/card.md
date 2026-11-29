@@ -153,6 +153,16 @@ the part's own.
 | `CardContent`     | `flush` | What the card is about. `flush` meets the card's side and bottom edges.      |
 | `CardFooter`      | —       | A wrapping row, centred, 8 apart.                                            |
 
+### CardContent
+
+<!-- api:CardContent -->
+
+| Prop    | Type      | Default |
+| ------- | --------- | ------- |
+| `flush` | `boolean` |         |
+
+<!-- /api -->
+
 `CardTitle` and `CardDescription` are `Text`, so they take text props (`numberOfLines`, `role`).
 `CardHeader` is a grid of two columns: the title over the description in the first and the action
 at the trailing edge of the first row, whichever order the three are written in.

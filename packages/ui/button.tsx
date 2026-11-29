@@ -46,16 +46,23 @@ import { Spinner } from "./spinner";
  * props (`style`, `hoverStyle`, `activeStyle`, `focusVisibleStyle`, `disabledStyle`) go over the look's.
  */
 export type ButtonProps = Omit<BaseButtonProps, "children"> & {
-  /** Default `default`, the citrus fill: the main action. */
+  /** Default `default`, the citrus fill: the main action.
+   * @default "default"
+   */
   variant?: ButtonVariant;
-  /** Default `default`. */
+  /** Default `default`.
+   * @default "default"
+   */
   size?: ButtonSize;
   /**
    * The icon before the label (a lucide `IconNode`, such as `Plus`), sized and
    * tinted by the variant, the size and the state (`buttonGlyph`). The terminal draws none.
+   * @note (lucide)
    */
   icon?: IconNode;
-  /** Work started by it is going on: a spinner in the icon's place, no presses, not dimmed. */
+  /** Work started by it is going on: a spinner in the icon's place, no presses, not dimmed.
+   * @default false
+   */
   busy?: boolean;
   /**
    * Each string among the children is the label, in `buttonLabel`'s type (an icon before it
@@ -133,19 +140,25 @@ export function Button(props: ButtonProps) {
  * (`iconButtonGlyph`); for anything else, pass it as `children` and spread `iconButtonGlyph` on it.
  */
 export type IconButtonProps = Omit<BaseButtonProps, "children" | "accessibilityLabel"> & {
-  /** Default `ghost`: bare until the pointer is over it; `secondary`: raised; `outline`: bare with a `border` edge; `destructive`: a dangerous action's. */
+  /** Default `ghost`: bare until the pointer is over it; `secondary`: raised; `outline`: bare with a `border` edge; `destructive`: a dangerous action's.
+   * @default "ghost"
+   */
   variant?: IconButtonVariant;
-  /** Default `default`: 28 points across with a pointer, 40 on a touch screen (`xs` 20, `sm` 24, `lg` 32 with a pointer). */
+  /** Default `default`: 28 points across with a pointer, 40 on a touch screen (`xs` 20, `sm` 24, `lg` 32 with a pointer).
+   * @default "default"
+   */
   size?: IconButtonSize;
   /**
    * What screen readers say. Required: an icon alone has no text to name it, so there is no
    * name to derive.
+   * @note (required: an icon names nothing)
    */
   accessibilityLabel: string;
   /**
    * The icon (a lucide node), in `iconButtonGlyph`'s size and tint: `button.selected.ink` while
    * selected, the danger tone as `destructive`. In the terminal, which draws no icons,
    * `accessibilityLabel` is its text.
+   * @note (lucide)
    */
   icon?: IconNode;
   /** Drawn after `icon`, as given: an icon of your own, a badge. */
@@ -190,20 +203,26 @@ export function IconButton(props: IconButtonProps) {
  * (`roundButtonGlyph`); pass an icon as `children` for anything custom (such as `fill`).
  */
 export type RoundButtonProps = Omit<BaseButtonProps, "children" | "accessibilityLabel"> & {
-  /** Default `default`, the citrus fill; `secondary` raised. */
+  /** Default `default`, the citrus fill; `secondary` raised.
+   * @default "default"
+   */
   variant?: RoundButtonVariant;
-  /** Default `default`: the diameter is a button's height at that size (28 with a pointer, 40 on a touch screen). */
+  /** Default `default`: the diameter is a button's height at that size (28 with a pointer, 40 on a touch screen).
+   * @default "default"
+   */
   size?: ButtonSize;
   /** The diameter in points, over the scale. */
   side?: number;
   /**
    * The icon (a lucide node), in `roundButtonGlyph`'s size and tint. In the terminal, which draws
    * no icons, `accessibilityLabel` is its text.
+   * @note (lucide)
    */
   icon?: IconNode;
   /**
    * What screen readers say. Required: an icon alone has no text to name it, so there is no
    * name to derive.
+   * @note (required: an icon names nothing)
    */
   accessibilityLabel: string;
   /** Drawn after `icon`, as given: a filled icon (`<Icon fill ... />`) or custom glyph. */
@@ -248,7 +267,9 @@ export function RoundButton(props: RoundButtonProps) {
  */
 export type ActionProps = Omit<ViewProps, "children" | "onPress" | "onPressDown" | "onPressUp"> & {
   children?: string | JSX.Element;
-  /** The button's variant, for a string child (default `secondary`). */
+  /** The button's variant, for a string child (default `secondary`).
+   * @default "secondary"
+   */
   variant?: ButtonVariant;
   disabled?: boolean;
   /** Runs when it is pressed; a disabled one does not. */

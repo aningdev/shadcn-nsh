@@ -31,7 +31,9 @@ export interface CalendarItemProps {
   item: CalendarEntry;
   /** Months side by side (`numberOfMonths`): each month's title over its month. */
   months?: number;
-  /** The calendar's `firstDayOfWeek` (`0` Sunday, the default): a range's band rounds at its weeks' ends. */
+  /** The calendar's `firstDayOfWeek` (`0` Sunday, the default): a range's band rounds at its weeks' ends.
+   * @default 0
+   */
   firstDayOfWeek?: number;
 }
 

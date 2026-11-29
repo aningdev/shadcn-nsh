@@ -37,7 +37,9 @@ import { AsText, joinClass, type Live, read } from "./lib/utils";
  * indicator props go over the look's. A string child is the label; anything else is drawn as given.
  */
 export type CheckboxProps = Omit<BaseCheckboxProps, "children"> & {
-  /** `sm` (0.8), `default` (1) or `lg` (1.25) times the page's control size. */
+  /** `sm` (0.8), `default` (1) or `lg` (1.25) times the page's control size.
+   * @default "default"
+   */
   size?: ChoiceSize;
   /** A round box (a task's, as reminders draw it). */
   round?: boolean;

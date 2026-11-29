@@ -67,3 +67,15 @@ Every prop of [`nsh/base` OtpInput](https://nsh.dev/elements/otp-input) passes t
 | Part       | Props                                                                                                     | Description                                                                                                                     |
 | ---------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `OtpInput` | `cells` (`string`, default `otpCells`), `tone` (`Tone \| (() => Tone \| undefined)`), `reject` (`number`) | Cell and caret props go over the look's. `reject` shakes the cells each time it becomes a new number; less motion plays nothing |
+
+### OtpInput
+
+<!-- api:OtpInput -->
+
+| Prop     | Type                      | Default    |
+| -------- | ------------------------- | ---------- |
+| `cells`  | `string`                  | `otpCells` |
+| `tone`   | `Live<Tone \| undefined>` |            |
+| `reject` | `number`                  |            |
+
+<!-- /api -->

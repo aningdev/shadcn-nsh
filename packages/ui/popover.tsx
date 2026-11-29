@@ -72,7 +72,9 @@ export type PopoverContentProps = Omit<
  */
 export type PopoverTriggerProps = {
   children?: string | JSX.Element;
-  /** The button's variant, for a string child (default `secondary`). */
+  /** The button's variant, for a string child (default `secondary`).
+   * @default "secondary"
+   */
   variant?: ButtonVariant;
   /** No press, for a string child; an element carries its own `disabled`. */
   disabled?: boolean;

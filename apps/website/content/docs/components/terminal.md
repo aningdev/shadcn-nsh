@@ -90,3 +90,13 @@ The 16 ANSI colors are NSH's own palette; text a program leaves uncolored is the
 | Part       | Props                                                                                                      | Description                                                                                |
 | ---------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `Terminal` | `variant`, and every `nsh/base` Terminal prop (`onData`, `onResize`, `style`, …); the ref is `TerminalRef` | A program's output on the theme's field surface; `variant="ghost"` draws no surface at all |
+
+### Terminal
+
+<!-- api:Terminal -->
+
+| Prop      | Type                   | Default     |
+| --------- | ---------------------- | ----------- |
+| `variant` | `"default" \| "ghost"` | `"default"` |
+
+<!-- /api -->

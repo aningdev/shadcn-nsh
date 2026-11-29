@@ -166,3 +166,45 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on ever
 | `TraceCollapsible`        | `open`: `boolean`; `defaultOpen`: `boolean`; `onOpenChange`: `(event: { open, reason }) => void`   | A line and what it opens onto; owns whether it is open.                                                         |
 | `TraceCollapsibleTrigger` | `disabled`: `boolean`; `accessibilityLabel`; `style`, `hoverStyle`, `focusVisibleStyle`            | The pressable row: a `TraceLine` and a chevron that turns a quarter as it opens.                                |
 | `TraceCollapsibleContent` | `children`: `string \| JSX.Element` (a string is muted text); `reveal`: `boolean` (default `true`) | The panel under the line.                                                                                       |
+
+### TraceLine
+
+<!-- api:TraceLine -->
+
+| Prop                 | Type                                | Default  |
+| -------------------- | ----------------------------------- | -------- |
+| `status`             | `"running" \| "pending" \| "error"` | `"none"` |
+| `onPress`            | `() => void`                        |          |
+| `hoverStyle`         | `StyleProp<ViewStyle>`              |          |
+| `accessibilityLabel` | `string \| null`                    |          |
+
+<!-- /api -->
+
+### TraceCollapsibleTrigger
+
+<!-- api:TraceCollapsibleTrigger -->
+
+| Prop                 | Type                                           | Default |
+| -------------------- | ---------------------------------------------- | ------- |
+| `children`           | `JSX.Element`                                  |         |
+| `disabled`           | `boolean`                                      |         |
+| `class`              | `string \| null`                               |         |
+| `classList`          | `Record<string, boolean \| null \| undefined>` |         |
+| `style`              | `StyleProp<ViewStyle>`                         |         |
+| `hoverStyle`         | `StyleProp<ViewStyle>`                         |         |
+| `activeStyle`        | `StyleProp<ViewStyle>`                         |         |
+| `focusVisibleStyle`  | `StyleProp<ViewStyle>`                         |         |
+| `disabledStyle`      | `StyleProp<ViewStyle>`                         |         |
+| `accessibilityLabel` | `string \| null`                               |         |
+
+<!-- /api -->
+
+### TraceCollapsibleContent
+
+<!-- api:TraceCollapsibleContent -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
+
+<!-- /api -->

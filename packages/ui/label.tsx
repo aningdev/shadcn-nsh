@@ -18,6 +18,7 @@ export type LabelProps = Omit<ViewProps, "children"> & {
    * The control beside it is off: the label dims to half, as it does in shadcn where a disabled
    * peer dims it. This library's own prop — nsh has no sibling selector to read the control's
    * state — so set it wherever the control's own `disabled` is set.
+   * @default false
    */
   disabled?: boolean;
 };

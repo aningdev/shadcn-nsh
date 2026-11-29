@@ -151,6 +151,42 @@ except the trigger, the open state and the lifecycle callbacks, which the root o
 | `MenubarSubTrigger`   |                                               | The row that opens it (a chevron with a string)        |
 | `MenubarSubContent`   |                                               | Its popup; a back row on a touch screen                |
 
+### MenubarMenu
+
+<!-- api:MenubarMenu -->
+
+| Prop           | Type                                                                  | Default |
+| -------------- | --------------------------------------------------------------------- | ------- |
+| `open`         | `boolean \| null`                                                     |         |
+| `defaultOpen`  | `boolean`                                                             |         |
+| `children`     | `JSX.Element`                                                         |         |
+| `onOpenChange` | `(event: { open: boolean; reason: MenubarOpenChangeReason }) => void` |         |
+| `onOpen`       | `() => void`                                                          |         |
+| `onClose`      | `() => void`                                                          |         |
+| `onCancel`     | `() => void`                                                          |         |
+
+<!-- /api -->
+
+### MenubarContent
+
+<!-- api:MenubarContent -->
+
+| Prop       | Type          | Default |
+| ---------- | ------------- | ------- |
+| `children` | `JSX.Element` |         |
+
+<!-- /api -->
+
+### MenubarTrigger
+
+<!-- api:MenubarTrigger -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
+
+<!-- /api -->
+
 The bar and its triggers spread the view props they are given on the row they draw, after the look
 (`style` included), and merge a given `hoverStyle`, `activeStyle`, `expandedStyle` or `disabledStyle`
 after the look's own. The rows, labels, notes and groups are `menu.tsx`'s, so they take what a menu's

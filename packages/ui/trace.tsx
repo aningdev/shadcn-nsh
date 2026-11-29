@@ -32,7 +32,9 @@ export type TraceProps = ViewProps;
 
 /** One step of a trace. */
 export type TraceLineProps = ViewProps & {
-  /** `running` spins the icon and pulses the title, `pending` dims the line, `error` takes the destructive role. Default none: a step that is done. */
+  /** `running` spins the icon and pulses the title, `pending` dims the line, `error` takes the destructive role. Default none: a step that is done.
+   * @default "none"
+   */
   status?: TraceStatus;
   /** A line that is not a `TraceCollapsibleTrigger` becomes a pressable with this. */
   onPress?: () => void;

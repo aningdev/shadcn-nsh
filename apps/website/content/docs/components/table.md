@@ -92,4 +92,44 @@ Table
 | `TableCell`    | `children`                     | A body or footer cell; a string is drawn in the body text                      |
 | `TableCaption` | `children`                     | The caption under the rows; a string is drawn muted                            |
 
+### TableRow
+
+<!-- api:TableRow -->
+
+| Prop       | Type      | Default |
+| ---------- | --------- | ------- |
+| `selected` | `boolean` |         |
+
+<!-- /api -->
+
+### TableHead
+
+<!-- api:TableHead -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
+
+<!-- /api -->
+
+### TableCell
+
+<!-- api:TableCell -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
+
+<!-- /api -->
+
+### TableCaption
+
+<!-- api:TableCaption -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
+
+<!-- /api -->
+
 `tableRowClass` is the row's color transition, for a row of your own.

@@ -158,7 +158,9 @@ export type ComboboxContentProps = Omit<
 export type ComboboxTriggerProps = {
   /** A string is a `Button`'s label; anything else is drawn as given (the default is a `ComboToggle`). */
   children?: string | JSX.Element;
-  /** The button's variant, for a string child (default `secondary`). */
+  /** The button's variant, for a string child (default `secondary`).
+   * @default "secondary"
+   */
   variant?: ButtonVariant;
   disabled?: boolean;
   /** The id UI tests find the toggle by. */
@@ -183,7 +185,9 @@ export type ComboboxChipProps = {
   children?: string;
   /** A mark at its start (an avatar, a dot). */
   lead?: JSX.Element;
-  /** The remove button (default `true`). */
+  /** The remove button (default `true`).
+   * @default "true"
+   */
   showRemove?: boolean;
   /** Tailwind classes on the chip. The look is style, so these stand alone. */
   class?: string;

@@ -164,6 +164,30 @@ Every prop of [`nsh/base` Toggle](https://nsh.dev/elements/toggle) and ToggleGro
 | `Toggle`      | `variant`, `size`, `children`, and every `nsh/base` Toggle prop (`pressed`, `onChange`, `disabled`) | A two-state button; a string child is its name for screen readers        |
 | `ToggleGroup` | `vertical`, `inset`, and every `nsh/base` ToggleGroup prop                                          | The inset track of `toolbarTrack` holding a row (or column) of `Toggle`s |
 
+### Toggle
+
+<!-- api:Toggle -->
+
+| Prop       | Type                        | Default     |
+| ---------- | --------------------------- | ----------- |
+| `variant`  | `"default" \| "outline"`    | `"default"` |
+| `size`     | `"sm" \| "default" \| "lg"` | `"default"` |
+| `text`     | `boolean`                   |             |
+| `children` | `string \| JSX.Element`     |             |
+
+<!-- /api -->
+
+### ToggleGroup
+
+<!-- api:ToggleGroup -->
+
+| Prop       | Type      | Default  |
+| ---------- | --------- | -------- |
+| `vertical` | `boolean` |          |
+| `inset`    | `boolean` | `"true"` |
+
+<!-- /api -->
+
 `toggleLook`, `toggleLabel` and `toggleGlyph` are the look's parts, for a pressable of your own.
 `toggleSizes` is the table a size reads — `side`, `icon` and `text` from the theme's height, icon and
 type scales, its `pad` the toggle's own (compact with a pointer, roomier on a touch screen) — so a

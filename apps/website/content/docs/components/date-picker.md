@@ -100,6 +100,54 @@ Without a value the trigger shows `placeholder` (default "Pick a date") muted.
 | `DatePickerTrigger` | `title` (default the value), `placeholder`, `invalid`, `clearable`, `style`, `testID`, `accessibilityLabel`                                           | A `DateTrigger`, the pressed field that opens the calendar |
 | `DatePickerContent` | `range`, `timePrecision`, `presets`, `numberOfMonths`, `firstDayOfWeek`, …                                                                            | The calendar in the popup                                  |
 
+### DatePicker
+
+<!-- api:DatePicker -->
+
+| Prop           | Type                                                                     | Default         |
+| -------------- | ------------------------------------------------------------------------ | --------------- |
+| `value`        | `DatePickerValue`                                                        |                 |
+| `defaultValue` | `DatePickerValue`                                                        |                 |
+| `open`         | `boolean \| null`                                                        |                 |
+| `defaultOpen`  | `boolean`                                                                |                 |
+| `disabled`     | `boolean`                                                                |                 |
+| `cleanable`    | `boolean`                                                                |                 |
+| `placeholder`  | `string`                                                                 | `"Pick a date"` |
+| `children`     | `JSX.Element`                                                            |                 |
+| `onChange`     | `(event: { value: DatePickerValue }) => void`                            |                 |
+| `onOpenChange` | `(event: { open: boolean; reason: DatePickerOpenChangeReason }) => void` |                 |
+| `onOpen`       | `() => void`                                                             |                 |
+| `onClose`      | `() => void`                                                             |                 |
+| `onCancel`     | `() => void`                                                             |                 |
+
+<!-- /api -->
+
+### DatePickerContent
+
+<!-- api:DatePickerContent -->
+
+| Prop       | Type          | Default |
+| ---------- | ------------- | ------- |
+| `children` | `JSX.Element` |         |
+
+<!-- /api -->
+
+### DatePickerTrigger
+
+<!-- api:DatePickerTrigger -->
+
+| Prop                 | Type                   | Default |
+| -------------------- | ---------------------- | ------- |
+| `title`              | `string`               |         |
+| `placeholder`        | `boolean`              |         |
+| `invalid`            | `boolean`              |         |
+| `clearable`          | `boolean`              |         |
+| `style`              | `StyleProp<ViewStyle>` |         |
+| `testID`             | `string`               |         |
+| `accessibilityLabel` | `string`               |         |
+
+<!-- /api -->
+
 `testID` finds the trigger in UI tests, and `accessibilityLabel` names it when the
 content does not name the field. The root owns the open flag and the value;
 `DatePickerContent` mounts [`nsh/base` DatePicker](https://nsh.dev/elements/date-picker)

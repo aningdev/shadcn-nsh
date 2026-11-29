@@ -339,14 +339,55 @@ let search: InputRef | undefined;
 
 ## API
 
-| Part                 | Props                                                                                                                                                                         | Description                                    |
-| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
-| `InputGroup`         | `invalid`; every `View` prop; `class`, `style` and `disabledStyle` over the look's                                                                                            | The field's frame around its parts             |
-| `InputGroupAddon`    | `align`: `"inline-start" \| "inline-end" \| "block-start" \| "block-end"` (default `"inline-start"`); every `View` prop                                                       | An icon, a word or a button beside the control |
-| `InputGroupText`     | `children`; every `View` prop                                                                                                                                                 | A word or an icon in the field's type          |
-| `InputGroupButton`   | `size`: `"xs" \| "sm" \| "icon-xs" \| "icon-sm"` (default `"xs"`), `variant`: `"default" \| "secondary" \| "ghost" \| "destructive"` (default `"ghost"`); every `Button` prop | A button sized for a group                     |
-| `InputGroupInput`    | every `nsh/base` Input prop, `ref` included                                                                                                                                   | The group's single-line control                |
-| `InputGroupTextarea` | every `nsh/base` Input prop, `ref` included                                                                                                                                   | The group's multiline control                  |
+| Part                 | Props                                                                                                                                                                                      | Description                                    |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| `InputGroup`         | `invalid`; every `View` prop; `class`, `style` and `disabledStyle` over the look's                                                                                                         | The field's frame around its parts             |
+| `InputGroupAddon`    | `align`: `"inline-start" \| "inline-end" \| "block-start" \| "block-end"` (default `"inline-start"`); every `View` prop                                                                    | An icon, a word or a button beside the control |
+| `InputGroupText`     | `children`; every `View` prop                                                                                                                                                              | A word or an icon in the field's type          |
+| `InputGroupButton`   | `size`: `"xs" \| "sm" \| "icon-xs" \| "icon-sm"` (default `"xs"`), `variant`: `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` (default `"ghost"`); every `Button` prop | A button sized for a group                     |
+| `InputGroupInput`    | every `nsh/base` Input prop, `ref` included                                                                                                                                                | The group's single-line control                |
+| `InputGroupTextarea` | every `nsh/base` Input prop, `ref` included                                                                                                                                                | The group's multiline control                  |
+
+### InputGroup
+
+<!-- api:InputGroup -->
+
+| Prop      | Type      | Default |
+| --------- | --------- | ------- |
+| `invalid` | `boolean` |         |
+
+<!-- /api -->
+
+### InputGroupAddon
+
+<!-- api:InputGroupAddon -->
+
+| Prop    | Type                                                             | Default          |
+| ------- | ---------------------------------------------------------------- | ---------------- |
+| `align` | `"inline-start" \| "inline-end" \| "block-start" \| "block-end"` | `"inline-start"` |
+
+<!-- /api -->
+
+### InputGroupText
+
+<!-- api:InputGroupText -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
+
+<!-- /api -->
+
+### InputGroupButton
+
+<!-- api:InputGroupButton -->
+
+| Prop      | Type                                                                | Default   |
+| --------- | ------------------------------------------------------------------- | --------- |
+| `size`    | `"xs" \| "sm" \| "icon-xs" \| "icon-sm"`                            | `"xs"`    |
+| `variant` | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"ghost"` |
+
+<!-- /api -->
 
 `InputGroup` is a view: every `View` prop passes through. `class`, `style` and `disabledStyle` go over its look's.
 

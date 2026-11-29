@@ -78,4 +78,44 @@ Uses `segmentedLook`. Composition: `Segmented`, `SegmentedList`, `SegmentedItem`
 | `SegmentedList` | `size` (`SegmentedSize`, default `"default"`), `fill` (`boolean`) | `size` is `"default"` or `"sm"`                       |
 | `SegmentedItem` |                                                                   | Composition, with `Segmented` and `SegmentedList`     |
 
+### Segmented
+
+<!-- api:Segmented -->
+
+| Prop            | Type                                           | Default |
+| --------------- | ---------------------------------------------- | ------- |
+| `value`         | `string`                                       |         |
+| `defaultValue`  | `string`                                       |         |
+| `onValueChange` | `(value: string) => void`                      |         |
+| `children`      | `JSX.Element`                                  |         |
+| `class`         | `string \| null`                               |         |
+| `classList`     | `Record<string, boolean \| null \| undefined>` |         |
+| `style`         | `StyleProp<ViewStyle>`                         |         |
+
+<!-- /api -->
+
+### SegmentedList
+
+<!-- api:SegmentedList -->
+
+| Prop       | Type                | Default     |
+| ---------- | ------------------- | ----------- |
+| `size`     | `"sm" \| "default"` | `"default"` |
+| `fill`     | `boolean`           |             |
+| `children` | `JSX.Element`       |             |
+
+<!-- /api -->
+
+### SegmentedItem
+
+<!-- api:SegmentedItem -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `value`    | `string`                |         |
+| `count`    | `number`                |         |
+| `children` | `string \| JSX.Element` |         |
+
+<!-- /api -->
+
 `SegmentedSize` is `"sm" | "default"`.

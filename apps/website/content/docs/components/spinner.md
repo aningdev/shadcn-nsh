@@ -65,3 +65,18 @@ A groove behind the arc is the theme's track form to say: under the sunk form th
 | Part      | Props                  | Description                                                                                                                                                            |
 | --------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Spinner` | `size`, `side`, `tint` | The ring: `size` the icon tier (`sm`, `default`, `lg`) or `side` its side in points; `tint` its arc (under a sunk track form, the rest of it that color at a quarter). |
+
+### Spinner
+
+<!-- api:Spinner -->
+
+| Prop        | Type                                           | Default     |
+| ----------- | ---------------------------------------------- | ----------- |
+| `size`      | `"sm" \| "default" \| "lg"`                    | `"default"` |
+| `side`      | `number`                                       |             |
+| `tint`      | `string`                                       |             |
+| `class`     | `string`                                       |             |
+| `classList` | `Record<string, boolean \| null \| undefined>` |             |
+| `style`     | `StyleProp<ViewStyle>`                         |             |
+
+<!-- /api -->

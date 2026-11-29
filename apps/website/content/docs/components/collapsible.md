@@ -87,3 +87,49 @@ Uses `disclosureTriggerLook`, `DisclosureChevron`, and `disclosurePanel` from ac
 | `Collapsible`        | `open`, `defaultOpen`, `onOpenChange({ open, reason })`, `children`                     | A disclosure row that reveals a panel beneath it.                                   |
 | `CollapsibleTrigger` | `children`, `first`, `start`, `chevron` (`"along"` by default, or `"down"`), `disabled` | The title row; `first` drops its top divider, `start` lines it past a leading icon. |
 | `CollapsibleContent` | `children`, `panel` (`start`, `end`, `gap`)                                             | The panel beneath, in `disclosurePanel` padding.                                    |
+
+### Collapsible
+
+<!-- api:Collapsible -->
+
+| Prop           | Type                                                                      | Default |
+| -------------- | ------------------------------------------------------------------------- | ------- |
+| `open`         | `boolean \| null`                                                         |         |
+| `defaultOpen`  | `boolean`                                                                 |         |
+| `children`     | `JSX.Element`                                                             |         |
+| `onOpenChange` | `(event: { open: boolean; reason: CollapsibleOpenChangeReason }) => void` |         |
+
+<!-- /api -->
+
+### CollapsibleContent
+
+<!-- api:CollapsibleContent -->
+
+| Prop       | Type                     | Default |
+| ---------- | ------------------------ | ------- |
+| `children` | `JSX.Element`            |         |
+| `panel`    | `DisclosurePanelOptions` |         |
+
+<!-- /api -->
+
+### CollapsibleTrigger
+
+<!-- api:CollapsibleTrigger -->
+
+| Prop                 | Type                                                 | Default   |
+| -------------------- | ---------------------------------------------------- | --------- |
+| `children`           | `string \| JSX.Element \| (string \| JSX.Element)[]` |           |
+| `chevron`            | `"along" \| "down"`                                  | `"along"` |
+| `disabled`           | `boolean`                                            |           |
+| `class`              | `string \| null`                                     |           |
+| `classList`          | `Record<string, boolean \| null \| undefined>`       |           |
+| `style`              | `StyleProp<ViewStyle>`                               |           |
+| `hoverStyle`         | `StyleProp<ViewStyle>`                               |           |
+| `activeStyle`        | `StyleProp<ViewStyle>`                               |           |
+| `focusVisibleStyle`  | `StyleProp<ViewStyle>`                               |           |
+| `disabledStyle`      | `StyleProp<ViewStyle>`                               |           |
+| `accessibilityLabel` | `string \| null`                                     |           |
+| `first`              | `boolean`                                            |           |
+| `start`              | `number`                                             |           |
+
+<!-- /api -->

@@ -112,6 +112,9 @@ jobs:
       - name: Docs pages
         run: bun run check:pages
 
+      - name: Component API tables
+        run: bun run check:api
+
       - name: Check the docs site
         run: bun run check:docs
 

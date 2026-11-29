@@ -121,6 +121,17 @@ Every prop of [`nsh/base` Switch](https://nsh.dev/elements/switch) passes throug
 | -------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
 | `Switch` | `checked`, `onChange`, `size`, `disabled`, `children`, `accessibilityLabel`, `hitSlop`, and every `nsh/base` Switch prop | An on / off switch; alone it fills the touch target's height with a hit slop, with children it is a row whose label is the target |
 
+### Switch
+
+<!-- api:Switch -->
+
+| Prop       | Type                    | Default     |
+| ---------- | ----------------------- | ----------- |
+| `size`     | `"sm" \| "default"`     | `"default"` |
+| `children` | `string \| JSX.Element` |             |
+
+<!-- /api -->
+
 ### Where the numbers come from
 
 The track, border (`switch.edge.off`, `switch.edge.on`, `switch.edge.color`), knob dimensions (`switch.track`, `switch.knob.*`), and derived press feedback all read `control("switch")` (`@shadcn-nsh/theme`) so switching themes updates geometry and motion on the next frame:

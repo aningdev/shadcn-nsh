@@ -77,6 +77,19 @@ Gallery atom: no `nsh/base` counterpart. The children are the label, and the var
 | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | `Badge` | `children` (a string, required); `tone`: `Tone \| (() => Tone)` (default `"neutral"`); `variant`: `BadgeVariant` (default `"default"`); `size`: `BadgeSize` (default `"default"`); every `nsh` view prop | A small capsule label in a neutral, toned, or outline style. |
 
+### Badge
+
+<!-- api:Badge -->
+
+| Prop       | Type                     | Default     |
+| ---------- | ------------------------ | ----------- |
+| `children` | `string`                 |             |
+| `tone`     | `Live<Tone>`             |             |
+| `variant`  | `"default" \| "outline"` | `"default"` |
+| `size`     | `"sm" \| "default"`      | `"default"` |
+
+<!-- /api -->
+
 The view props (`style`, `class`, `testID`, `role`, the accessibility ones) are spread on the capsule after the badge's own, so an app can name it to a screen reader or take it out of the layout without a wrapper.
 
 `BadgeVariant` is `"default" | "outline"`: the two the capsule's look has. `BadgeSize` is `"sm" | "default"`: 18 points tall, or 20.

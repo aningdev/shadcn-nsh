@@ -22,9 +22,13 @@ export type CodeBlockLineVariant = "default" | "highlighted" | "added" | "remove
 
 /** A code block: the surface, with the header, the code and the footer inside it. */
 export type CodeBlockProps = ViewProps & {
-  /** Default `default`; `destructive` for errors and failed output. */
+  /** Default `default`; `destructive` for errors and failed output.
+   * @default "default"
+   */
   variant?: CodeBlockVariant;
-  /** Default `default`; `sm` has tighter padding and smaller code, for a tool's output. */
+  /** Default `default`; `sm` has tighter padding and smaller code, for a tool's output.
+   * @default "default"
+   */
   size?: CodeBlockSize;
 };
 
@@ -44,7 +48,9 @@ export type CodeBlockCopyButtonProps = Omit<
 > & {
   /** The text to copy. */
   value: string;
-  /** Default `sm` (24 points with a pointer); the `IconButton` scale. */
+  /** Default `sm` (24 points with a pointer); the `IconButton` scale.
+   * @default "sm"
+   */
   size?: IconButtonProps["size"];
 };
 
@@ -58,17 +64,25 @@ export type CodeBlockContentProps = Omit<
    * `CodeBlockLine`s of your own for lines that are called out or highlighted by another tool.
    */
   children?: string | JSX.Element;
-  /** Number each line. Default `false`. */
+  /** Number each line. Default `false`.
+   * @default "false"
+   */
   lineNumbers?: boolean;
-  /** The number of the first line, with `lineNumbers`: a snippet from the middle of a file. Default `1`. */
+  /** The number of the first line, with `lineNumbers`: a snippet from the middle of a file. Default `1`.
+   * @default 1
+   */
   startLine?: number;
-  /** Wrap long lines instead of scrolling them sideways. Default `false`. */
+  /** Wrap long lines instead of scrolling them sideways. Default `false`.
+   * @default "false"
+   */
   wrap?: boolean;
 };
 
 /** One line of code. */
 export type CodeBlockLineProps = ViewProps & {
-  /** Default `default`; `highlighted` calls the line out, `added` and `removed` mark a diff with a `+` or `−`. */
+  /** Default `default`; `highlighted` calls the line out, `added` and `removed` mark a diff with a `+` or `−`.
+   * @default "default"
+   */
   variant?: CodeBlockLineVariant;
   /** The number in the gutter, when the block numbers its lines: a line of your own says which. */
   lineNumber?: number;

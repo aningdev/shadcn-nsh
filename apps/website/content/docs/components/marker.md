@@ -117,6 +117,37 @@ hand.
 | `MarkerIcon`    | `icon`, `children`; every `nsh` View prop | The icon beside the line                       |
 | `MarkerContent` | `children`; every `nsh` Text prop         | The line's words                               |
 
+### Marker
+
+<!-- api:Marker -->
+
+| Prop      | Type                                   | Default     |
+| --------- | -------------------------------------- | ----------- |
+| `variant` | `"default" \| "border" \| "separator"` | `"default"` |
+
+<!-- /api -->
+
+### MarkerIcon
+
+<!-- api:MarkerIcon -->
+
+| Prop       | Type          | Default |
+| ---------- | ------------- | ------- |
+| `icon`     | `IconNode`    |         |
+| `children` | `JSX.Element` |         |
+
+<!-- /api -->
+
+### MarkerContent
+
+<!-- api:MarkerContent -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
+
+<!-- /api -->
+
 Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `Marker` and
 `MarkerIcon` (`role`, `onPress`, `accessibilityLabel`, …), and every prop of
 [`nsh` Text](https://nsh.dev/elements/text) on `MarkerContent`. Style props go over the look's:

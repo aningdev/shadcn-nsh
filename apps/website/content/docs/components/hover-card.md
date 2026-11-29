@@ -93,6 +93,48 @@ the card closed.
 | `HoverCardTrigger` | `children`, `variant` (a string child's `Button`), `disabled`, `style`                 | What the card previews; an element is the trigger |
 | `HoverCardContent` | `compact`, `width`, and base's `placement`, `align`, `offset`, `margin`                | The preview card                                  |
 
+### HoverCard
+
+<!-- api:HoverCard -->
+
+| Prop           | Type                                                                    | Default |
+| -------------- | ----------------------------------------------------------------------- | ------- |
+| `open`         | `boolean \| null`                                                       |         |
+| `defaultOpen`  | `boolean`                                                               |         |
+| `openDelay`    | `number`                                                                | `600`   |
+| `closeDelay`   | `number`                                                                | `300`   |
+| `children`     | `JSX.Element`                                                           |         |
+| `onOpenChange` | `(event: { open: boolean; reason: HoverCardOpenChangeReason }) => void` |         |
+| `onOpen`       | `() => void`                                                            |         |
+| `onClose`      | `() => void`                                                            |         |
+
+<!-- /api -->
+
+### HoverCardContent
+
+<!-- api:HoverCardContent -->
+
+| Prop       | Type          | Default |
+| ---------- | ------------- | ------- |
+| `compact`  | `boolean`     |         |
+| `width`    | `number`      |         |
+| `children` | `JSX.Element` |         |
+
+<!-- /api -->
+
+### HoverCardTrigger
+
+<!-- api:HoverCardTrigger -->
+
+| Prop       | Type                                                                | Default       |
+| ---------- | ------------------------------------------------------------------- | ------------- |
+| `children` | `string \| JSX.Element`                                             |               |
+| `variant`  | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"secondary"` |
+| `disabled` | `boolean`                                                           |               |
+| `style`    | `StyleProp<ViewStyle>`                                              |               |
+
+<!-- /api -->
+
 The root owns the open flag and the two delays (`openDelay`, 600 ms by default; `closeDelay`, 300):
 `Infinity` in either makes the card wait for the app, which is how a card a press opens keeps still
 under the pointer. `HoverCardContent` mounts

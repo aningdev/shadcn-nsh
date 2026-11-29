@@ -82,4 +82,16 @@ Every prop of [`nsh/base` Checkbox](https://nsh.dev/elements/checkbox) passes th
 | `Checkbox`     | `size`: `ChoiceSize` (default `"default"`), `round` (default `false`), `children`: `string \| JSX.Element` | The box of the theme's choice recipe, filling as it is checked; the row is the group it sinks with. |
 | `CheckboxMark` | `mark`: `"check" \| "dash" \| null`, `scale`, `round`                                                      | The check or the dash that springs in, drawn into the look's `indicator`.                           |
 
+### Checkbox
+
+<!-- api:Checkbox -->
+
+| Prop       | Type                    | Default     |
+| ---------- | ----------------------- | ----------- |
+| `size`     | `ChoiceSize`            | `"default"` |
+| `round`    | `boolean`               |             |
+| `children` | `string \| JSX.Element` |             |
+
+<!-- /api -->
+
 `ChoiceSize` is `"sm" | "default" | "lg"`: 0.8, 1 or 1.25 times the page's control size, shared with `Radio`. The table is `choiceScales` in `lib/choice`.

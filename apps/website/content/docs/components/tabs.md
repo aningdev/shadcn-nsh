@@ -83,4 +83,57 @@ Tabs
 | `TabsContent` | `value`                                                     | The panel for one value, hidden (not unmounted) while another is selected                                           |
 | `TabTitle`    | `name`, `selected`, `count`, `icon`, `underline`, `onWidth` | The label to pair with a tab: the icon's two tints crossing over, a count in a capsule                              |
 
+### Tabs
+
+<!-- api:Tabs -->
+
+| Prop            | Type                                           | Default |
+| --------------- | ---------------------------------------------- | ------- |
+| `value`         | `string`                                       |         |
+| `defaultValue`  | `string`                                       |         |
+| `onValueChange` | `(value: string) => void`                      |         |
+| `orientation`   | `"horizontal" \| "vertical"`                   |         |
+| `children`      | `JSX.Element`                                  |         |
+| `class`         | `string \| null`                               |         |
+| `classList`     | `Record<string, boolean \| null \| undefined>` |         |
+| `style`         | `StyleProp<ViewStyle>`                         |         |
+
+<!-- /api -->
+
+### TabsList
+
+<!-- api:TabsList -->
+
+| Prop      | Type                  | Default |
+| --------- | --------------------- | ------- |
+| `variant` | `"default" \| "line"` |         |
+| `fill`    | `Live<boolean>`       |         |
+
+<!-- /api -->
+
+### TabsTrigger
+
+<!-- api:TabsTrigger -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `value`    | `string`                |         |
+| `children` | `string \| JSX.Element` |         |
+
+<!-- /api -->
+
+### TabsContent
+
+<!-- api:TabsContent -->
+
+| Prop        | Type                                           | Default |
+| ----------- | ---------------------------------------------- | ------- |
+| `value`     | `string`                                       |         |
+| `children`  | `JSX.Element`                                  |         |
+| `class`     | `string \| null`                               |         |
+| `classList` | `Record<string, boolean \| null \| undefined>` |         |
+| `style`     | `StyleProp<ViewStyle>`                         |         |
+
+<!-- /api -->
+
 Every prop of [`nsh/base` Tabs / `Tab`](https://nsh.dev/elements/tabs) passes through on the list and triggers.

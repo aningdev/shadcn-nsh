@@ -35,6 +35,7 @@ export type SegmentedProps = {
 
 /** The sink the segments sit in (`nsh/base`'s `Tabs`): the track and its thumb. */
 export type SegmentedListProps = Omit<BaseTabsProps, "children"> & {
+  /** @default "default" */
   size?: SegmentedSize;
   fill?: boolean;
   children?: JSX.Element;

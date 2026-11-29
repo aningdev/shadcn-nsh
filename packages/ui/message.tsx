@@ -20,7 +20,9 @@ export type MessageGroupProps = ViewProps;
  * `align="end"` mirrors the row for what you sent.
  */
 export type MessageProps = ViewProps & {
-  /** Default `start`. */
+  /** Default `start`.
+   * @default "start"
+   */
   align?: MessageAlign;
 };
 

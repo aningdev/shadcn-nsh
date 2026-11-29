@@ -208,6 +208,19 @@ keeps a column at the end, so the meter does not reflow as the word changes from
 | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
 | `Input` | `variant`: `"default" \| "ghost"` (default `"default"`), `invalid`: `boolean`, `multiline`: `boolean`; every `nsh/base` Input prop; `class`, `style` and `disabledStyle` over the look's | A text field — `default` or `ghost`, single-line or multiline |
 
+### Input
+
+<!-- api:Input -->
+
+| Prop      | Type                | Default     |
+| --------- | ------------------- | ----------- |
+| `variant` | `InputVariant`      | `"default"` |
+| `invalid` | `boolean`           |             |
+| `grow`    | `boolean \| number` |             |
+| `reject`  | `number`            |             |
+
+<!-- /api -->
+
 Every prop of [`nsh/base` Input](https://nsh.dev/elements/input) passes through. `class`, `style` and `disabledStyle` go over the look's. Focus and hover edges are classes on the look.
 
 | Prop        | Type                | Default     | What it does                                                                                                               |

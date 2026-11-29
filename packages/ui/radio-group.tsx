@@ -37,7 +37,9 @@ export type RadioVariant = "default" | "tile";
  * Every base prop passes through; the style props go over the look's. A string child is the label.
  */
 export type RadioProps = Omit<BaseRadioProps, "children"> & {
-  /** Default `default`: a sunk ring beside the label. `tile`: the whole surface is the control. */
+  /** Default `default`: a sunk ring beside the label. `tile`: the whole surface is the control.
+   * @default "default"
+   */
   variant?: RadioVariant;
   /**
    * Its ring ahead of the label (the default). `false` draws only what the radio's props
@@ -46,7 +48,9 @@ export type RadioProps = Omit<BaseRadioProps, "children"> & {
    * the track and the thumb are the control.
    */
   indicator?: boolean;
-  /** `sm` (0.8), `default` (1) or `lg` (1.25) times the page's control size. */
+  /** `sm` (0.8), `default` (1) or `lg` (1.25) times the page's control size.
+   * @default "default"
+   */
   size?: ChoiceSize;
   /** A string is the label; anything else is drawn as given. A string label is also the
    * radio's name for screen readers, unless `accessibilityLabel` says otherwise. */

@@ -59,3 +59,15 @@ Defaults from `calendarLook` / `CalendarItem`. Every prop of [`nsh/base` Calenda
 | -------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------- |
 | `Calendar`     | `value`, `defaultValue`, `onChange`, `range`           | A month of days to pick a date or a range, on the shared calendar look.                |
 | `CalendarItem` | `item` (a `CalendarEntry`), `months`, `firstDayOfWeek` | One day of the grid (a square in `shape.control`); what `renderItem` draws by default. |
+
+### CalendarItem
+
+<!-- api:CalendarItem -->
+
+| Prop             | Type            | Default |
+| ---------------- | --------------- | ------- |
+| `item`           | `CalendarEntry` |         |
+| `months`         | `number`        |         |
+| `firstDayOfWeek` | `number`        | `0`     |
+
+<!-- /api -->

@@ -222,3 +222,94 @@ rebuilds its children does — stacks nothing, and the answer belongs to the app
 | `AlertDialogCancel`      | `id` (default `"cancel"`), `children`                                                               | The same button with `role="cancel"`.                                                                       |
 | `AlertDialogHeader`      | `children`                                                                                          | A group that draws nothing.                                                                                 |
 | `AlertDialogFooter`      | `children`                                                                                          | A group that draws nothing; the buttons keep the order they are written in.                                 |
+
+### AlertDialog
+
+<!-- api:AlertDialog -->
+
+| Prop           | Type                                                                  | Default |
+| -------------- | --------------------------------------------------------------------- | ------- |
+| `open`         | `boolean \| null`                                                     |         |
+| `defaultOpen`  | `boolean`                                                             |         |
+| `children`     | `JSX.Element`                                                         |         |
+| `onOpenChange` | `(event: { open: boolean; reason: AlertDialogChangeReason }) => void` |         |
+| `onAction`     | `(event: { action: string \| null; value: string \| null }) => void`  |         |
+
+<!-- /api -->
+
+### AlertDialogContent
+
+<!-- api:AlertDialogContent -->
+
+| Prop                   | Type                       | Default |
+| ---------------------- | -------------------------- | ------- |
+| `presentation`         | `AlertDialogPresentation`  |         |
+| `closeOnEscape`        | `boolean \| null`          |         |
+| `closeOnBackdropPress` | `boolean \| null`          |         |
+| `input`                | `AlertDialogInput \| null` |         |
+| `children`             | `JSX.Element`              |         |
+
+<!-- /api -->
+
+### AlertDialogAction
+
+<!-- api:AlertDialogAction -->
+
+| Prop       | Type              | Default |
+| ---------- | ----------------- | ------- |
+| `id`       | `string`          |         |
+| `role`     | `AlertDialogRole` |         |
+| `children` | `string`          |         |
+
+<!-- /api -->
+
+### AlertDialogCancel
+
+<!-- api:AlertDialogCancel -->
+
+| Prop       | Type     | Default |
+| ---------- | -------- | ------- |
+| `id`       | `string` |         |
+| `children` | `string` |         |
+
+<!-- /api -->
+
+### AlertDialogHeader
+
+<!-- api:AlertDialogHeader -->
+
+| Prop       | Type          | Default |
+| ---------- | ------------- | ------- |
+| `children` | `JSX.Element` |         |
+
+<!-- /api -->
+
+### AlertDialogFooter
+
+<!-- api:AlertDialogFooter -->
+
+| Prop       | Type          | Default |
+| ---------- | ------------- | ------- |
+| `children` | `JSX.Element` |         |
+
+<!-- /api -->
+
+### AlertDialogTitle
+
+<!-- api:AlertDialogTitle -->
+
+| Prop       | Type     | Default |
+| ---------- | -------- | ------- |
+| `children` | `string` |         |
+
+<!-- /api -->
+
+### AlertDialogDescription
+
+<!-- api:AlertDialogDescription -->
+
+| Prop       | Type     | Default |
+| ---------- | -------- | ------- |
+| `children` | `string` |         |
+
+<!-- /api -->

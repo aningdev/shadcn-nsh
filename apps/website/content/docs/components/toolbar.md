@@ -282,6 +282,55 @@ Every prop of [`nsh/base` Toolbar](https://nsh.dev/elements/toolbar), `ToolbarGr
 | `ToolbarButton`    | `menu`, `priority`, `foldable`, `class`, `style`                                                                                              | Wraps one tool so a bar with `ToolbarOverflow` can measure its width and fold it into `"⋯"` when space runs out                                |
 | `ToolbarOverflow`  | `accessibilityLabel`, `label`, `open`, `defaultOpen`, `onOpenChange`, `tooltip`, `disabled`, `align`, `offset`, `margin`, `style`, `children` | The `"⋯"` trigger and menu showing folded tools in bar order (grouped under each `ToolbarGroup`'s `accessibilityLabel`), before any `children` |
 
+### ToolbarGroup
+
+<!-- api:ToolbarGroup -->
+
+| Prop       | Type               | Default  |
+| ---------- | ------------------ | -------- |
+| `priority` | `number`           | `0`      |
+| `fold`     | `"unit" \| "none"` | `"unit"` |
+
+<!-- /api -->
+
+### ToolbarButton
+
+<!-- api:ToolbarButton -->
+
+| Prop        | Type                                           | Default  |
+| ----------- | ---------------------------------------------- | -------- |
+| `menu`      | `JSX.Element`                                  |          |
+| `priority`  | `number`                                       | `0`      |
+| `foldable`  | `boolean`                                      | `"true"` |
+| `class`     | `string`                                       |          |
+| `classList` | `Record<string, boolean \| null \| undefined>` |          |
+| `style`     | `StyleProp<ViewStyle>`                         |          |
+| `children`  | `JSX.Element`                                  |          |
+
+<!-- /api -->
+
+### ToolbarOverflow
+
+<!-- api:ToolbarOverflow -->
+
+| Prop                 | Type                                                               | Default  |
+| -------------------- | ------------------------------------------------------------------ | -------- |
+| `open`               | `boolean \| null`                                                  |          |
+| `defaultOpen`        | `boolean`                                                          |          |
+| `onOpenChange`       | `(event: { open: boolean; reason: MenuOpenChangeReason }) => void` |          |
+| `accessibilityLabel` | `string`                                                           | `"More"` |
+| `label`              | `string`                                                           |          |
+| `tooltip`            | `JSX.Element`                                                      |          |
+| `testID`             | `string`                                                           |          |
+| `disabled`           | `boolean`                                                          |          |
+| `align`              | `"start" \| "center" \| "end"`                                     | `"end"`  |
+| `offset`             | `number`                                                           | `6`      |
+| `margin`             | `number`                                                           | `8`      |
+| `style`              | `StyleProp<ViewStyle>`                                             |          |
+| `children`           | `JSX.Element`                                                      |          |
+
+<!-- /api -->
+
 A bar without `ToolbarOverflow` behaves identically to a static bar. In a bar with `ToolbarOverflow`
 on a horizontal non-terminal surface, unmeasured items stay visible rather than blocking folding.
 Because `nsh/base`'s `Button`, `Toggle` and `Link` do not forward `onFocus`/`onBlur`, `Toolbar` does

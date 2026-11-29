@@ -109,4 +109,21 @@ import { DiffView, diffViewStyles, DiffHunkActions, diffHunkTone } from "@/compo
 | `DiffView`        | every `nsh/base` DiffView prop; `styles` over `diffViewStyles()` | Two texts, or a patch       |
 | `DiffHunkActions` | `index`, `iconOnly`, `tone`, `onRevert`, `onKeep`                | Revert and Keep on a change |
 
+### DiffHunkActions
+
+<!-- api:DiffHunkActions -->
+
+| Prop        | Type                                           | Default |
+| ----------- | ---------------------------------------------- | ------- |
+| `index`     | `number`                                       |         |
+| `iconOnly`  | `boolean`                                      |         |
+| `tone`      | `Live<Tone>`                                   |         |
+| `onRevert`  | `() => void`                                   |         |
+| `onKeep`    | `() => void`                                   |         |
+| `class`     | `string`                                       |         |
+| `classList` | `Record<string, boolean \| null \| undefined>` |         |
+| `style`     | `StyleProp<ViewStyle>`                         |         |
+
+<!-- /api -->
+
 Every prop of [`nsh/base` DiffView](https://nsh.dev/elements/diff-view) passes through.

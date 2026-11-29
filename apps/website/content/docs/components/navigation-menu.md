@@ -156,6 +156,64 @@ and every base prop passes through except the trigger, the open state and the li
 | `NavigationMenuContent` | `width`, `placement`, `align`, `offset`, `margin`, `closeOnEscape`      | The panel; `margin` and `closeOnEscape` are base's, and more pass through |
 | `NavigationMenuLink`    | `href`, `openWith`, `onPress`, `active`, `disabled`, `style`            | A link                                                                    |
 
+### NavigationMenu
+
+<!-- api:NavigationMenu -->
+
+| Prop            | Type                                                                                 | Default |
+| --------------- | ------------------------------------------------------------------------------------ | ------- |
+| `value`         | `string \| null`                                                                     |         |
+| `defaultValue`  | `string \| null`                                                                     |         |
+| `onValueChange` | `(event: { value: string \| null; reason: NavigationMenuOpenChangeReason }) => void` |         |
+| `delayDuration` | `number`                                                                             | `200`   |
+| `closeDelay`    | `number`                                                                             | `300`   |
+
+<!-- /api -->
+
+### NavigationMenuItem
+
+<!-- api:NavigationMenuItem -->
+
+| Prop       | Type          | Default |
+| ---------- | ------------- | ------- |
+| `value`    | `string`      |         |
+| `children` | `JSX.Element` |         |
+
+<!-- /api -->
+
+### NavigationMenuTrigger
+
+<!-- api:NavigationMenuTrigger -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
+| `disabled` | `boolean`               |         |
+
+<!-- /api -->
+
+### NavigationMenuContent
+
+<!-- api:NavigationMenuContent -->
+
+| Prop       | Type          | Default |
+| ---------- | ------------- | ------- |
+| `children` | `JSX.Element` |         |
+| `width`    | `number`      |         |
+
+<!-- /api -->
+
+### NavigationMenuLink
+
+<!-- api:NavigationMenuLink -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
+| `active`   | `boolean`               |         |
+
+<!-- /api -->
+
 `NavigationMenuItem` and `NavigationMenuTrigger` spread the view props they are given on their own
 view, after the look (`style` included), and merge a given `hoverStyle`, `activeStyle`,
 `focusVisibleStyle` or `disabledStyle` after the look's own; the trigger keeps the pointer's enter

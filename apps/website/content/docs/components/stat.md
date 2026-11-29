@@ -133,3 +133,22 @@ Gallery atom: no `nsh/base` counterpart. shadcn/ui has no stat either.
 | ----------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | `Stat`      | `label`, `value`, `unit`, `note`, `tone`, `width`, `truncate` | A muted label over a larger value; `tone` colors the value, `truncate` keeps it to one line. |
 | `StatGroup` | —                                                             | A wrapping row of stats, 12 points apart.                                                    |
+
+### Stat
+
+<!-- api:Stat -->
+
+| Prop        | Type                                           | Default |
+| ----------- | ---------------------------------------------- | ------- |
+| `label`     | `string`                                       |         |
+| `value`     | `string`                                       |         |
+| `unit`      | `string`                                       |         |
+| `note`      | `string`                                       |         |
+| `tone`      | `Live<Tone>`                                   |         |
+| `width`     | `${number}%`                                   |         |
+| `truncate`  | `boolean`                                      |         |
+| `class`     | `string`                                       |         |
+| `classList` | `Record<string, boolean \| null \| undefined>` |         |
+| `style`     | `StyleProp<ViewStyle>`                         |         |
+
+<!-- /api -->

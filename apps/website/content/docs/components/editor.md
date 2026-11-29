@@ -244,4 +244,21 @@ const source = signal(SAMPLE);
 | `EditorFindBar`      | `EditorFindBarProps`                                            | The find bar: the query with its count, its modes, and replace.              |
 | `EditorFindBarProps` | —                                                               | `editor`, `search`, `onSearchChange`, `result`, `onClose`, `class`, `style`. |
 
+### EditorFindBar
+
+<!-- api:EditorFindBar -->
+
+| Prop             | Type                                           | Default |
+| ---------------- | ---------------------------------------------- | ------- |
+| `editor`         | `EditorRef \| null`                            |         |
+| `search`         | `EditorSearch \| null`                         |         |
+| `onSearchChange` | `(search: EditorSearch) => void`               |         |
+| `result`         | `EditorSearchResult \| null`                   |         |
+| `onClose`        | `() => void`                                   |         |
+| `class`          | `string`                                       |         |
+| `classList`      | `Record<string, boolean \| null \| undefined>` |         |
+| `style`          | `StyleProp<ViewStyle>`                         |         |
+
+<!-- /api -->
+
 The session types the props name are re-exported from this file, so an app does not import them from `nsh/base`: `EditorRef`, `EditorDecoration`, `EditorDiagnostic`, `EditorPosition`, `EditorRange`, `EditorSelection`, `EditorSearchResult`, `EditorCommand`, `EditorCompletionItem`, and the rest of the editor's value types.

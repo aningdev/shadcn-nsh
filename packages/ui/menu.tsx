@@ -150,7 +150,9 @@ export type MenuTriggerProps = Omit<ButtonProps, "children"> & {
 
 /** A menu row: a string child is its label (`menuItemLabel`), anything else is drawn as given. */
 export type MenuItemProps = Omit<BaseMenuItemProps, "children"> & {
-  /** `default`, the row as it is; `destructive`, its label in the danger tone. */
+  /** `default`, the row as it is; `destructive`, its label in the danger tone.
+   * @default "default"
+   */
   variant?: MenuItemVariant;
   /** A string is the label; anything else is drawn as given. A string label is also the
    * row's name for screen readers, unless `accessibilityLabel` says otherwise. */
@@ -223,9 +225,13 @@ export type MenuSubContentProps = Omit<BaseSubmenuProps, "trigger" | "children">
  * else is the app's own content, drawn as given (a chip, a row of an icon and a value).
  */
 export type MenuButtonProps = Omit<BaseMenuButtonProps, "children"> & {
-  /** The look a string child wears; default `ghost`, a bare row that shows its fill under the pointer. */
+  /** The look a string child wears; default `ghost`, a bare row that shows its fill under the pointer.
+   * @default "ghost"
+   */
   variant?: ButtonVariant;
-  /** Default `default`. */
+  /** Default `default`.
+   * @default "default"
+   */
   size?: ButtonSize;
   /** A string is a button's label; anything else is the app's own content. */
   children?: string | JSX.Element;
