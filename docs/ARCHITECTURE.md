@@ -86,6 +86,7 @@ flowchart TD
 | **侧向随阅读方向**    | 不对称的 left/right 用 `start`/`end`。两侧同值，或标了 `// physical: <原因>` 的，除外。`check:ui -- --only rtl`                                                                                                              |
 | **不点名主题**        | 不写 `controls()`，不与主题 id 比较，不写 `fontFamily` 字面量（读 `font.sans` / `font.mono`，例外标 `// font: <原因>`）。带颜色的状态 class 标 `// state: <原因>`。自带 `class` 用 `joinClass(own, props.class)`。`check:ui` |
 | **宽度随容器**        | 120 点及以上的固定宽度（`width` / `minWidth`、`w-[Npx]`、`w-N`、`…Width = N` 常量）在同一行带 `maxWidth` / `max-w-`，或标 `// fixed: <原因>`。最小宽度不因上限豁免。`check:ui`                                               |
+| **props 不解构**      | 不写 `const { … } = props`，组件函数的首参不写对象模式：解构只读一次 getter，之后不再跟着变。在用处读 `props.x`，要分组用 `split()`。例外标 `// props: <原因>`。`check:ui`                                                   |
 | **分层与导出说明**    | `lib` 不 import 组件；`packages/ui` 不 import `apps/**`、`scripts/**`，不直接读主题文件。每个导出上方有 `/** … */`。例外在 `scripts/lint/ui-rules.ts` 的 `allowlist`。`check:ui`                                             |
 
 **`class` 与 `style`。** `style` 优先于 `class`。根节点透传 `class` 与 `classList`。布局和静态微调用 `class`；要盖过主题或跟着状态走的，用 `style`。

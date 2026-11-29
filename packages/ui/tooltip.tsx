@@ -294,25 +294,24 @@ function TooltipAnchor() {
 }
 
 function AnchorBubble(props: { content: TooltipContentProps; ctx: TooltipContextValue }) {
-  const { content, ctx } = props;
   return (
     <Bubble
-      {...content}
-      open={ctx.open()}
-      placement={content.placement ?? ctx.placement}
-      align={content.align ?? ctx.align}
-      offset={content.offset ?? ctx.offset}
-      margin={content.margin ?? ctx.margin}
-      delay={content.delay ?? ctx.delay}
-      disabled={content.disabled ?? ctx.disabled}
+      {...props.content}
+      open={props.ctx.open()}
+      placement={props.content.placement ?? props.ctx.placement}
+      align={props.content.align ?? props.ctx.align}
+      offset={props.content.offset ?? props.ctx.offset}
+      margin={props.content.margin ?? props.ctx.margin}
+      delay={props.content.delay ?? props.ctx.delay}
+      disabled={props.content.disabled ?? props.ctx.disabled}
       onOpenChange={(event) => {
-        ctx.setOpen(event.open, event.reason);
-        content.onOpenChange?.(event);
+        props.ctx.setOpen(event.open, event.reason);
+        props.content.onOpenChange?.(event);
       }}
-      onOpen={content.onOpen ?? ctx.onOpen}
-      onClose={content.onClose ?? ctx.onClose}
+      onOpen={props.content.onOpen ?? props.ctx.onOpen}
+      onClose={props.content.onClose ?? props.ctx.onClose}
     >
-      {content.children}
+      {props.content.children}
     </Bubble>
   );
 }
