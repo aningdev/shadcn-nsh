@@ -2,8 +2,12 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { StyleProp, ViewStyle } from "nsh";
-import { platform, split } from "nsh";
-import { OtpInput as BaseOtpInput, type OtpInputProps as BaseOtpInputProps } from "nsh/base";
+import { platform, signal, split } from "nsh";
+import {
+  OtpInput as BaseOtpInput,
+  type OtpInputProps as BaseOtpInputProps,
+  type OtpInputRef,
+} from "nsh/base";
 
 import { colors, control, terminal, type Tone, toneColor, toneTint } from "../theme";
 import {
@@ -14,6 +18,7 @@ import {
   insetShade,
 } from "./lib/field-look";
 import { joinFieldState } from "./lib/field-state";
+import { useLabelTarget } from "./lib/label-target";
 import { createRejectShake } from "./lib/motion";
 import { joinClass, type Live, read } from "./lib/utils";
 
@@ -22,6 +27,8 @@ import { joinClass, type Live, read } from "./lib/utils";
  * and caret props go over the look's.
  */
 export type OtpInputProps = BaseOtpInputProps & {
+  /** The id a `Label htmlFor` or a `FieldLabel` uses to focus this code field. */
+  id?: string;
   /** A cell's size classes (`otpCells` by default).
    * @default otpCells
    */
@@ -42,6 +49,8 @@ export type OtpInputProps = BaseOtpInputProps & {
 /** A one-time code's cells. */
 export function OtpInput(props: OtpInputProps) {
   const [, rest] = split(props, [
+    "id",
+    "ref",
     "class",
     "groupClass",
     "cells",
@@ -55,6 +64,12 @@ export function OtpInput(props: OtpInputProps) {
     "caretStyle",
   ]);
   const field = joinFieldState({ invalid: props.invalid, disabled: props.disabled });
+  const fieldRef = signal<OtpInputRef | undefined>(undefined);
+  useLabelTarget(() => props.id, {
+    focus: () => {
+      if (!field.disabled()) fieldRef()?.focus();
+    },
+  });
   const look = otpCellLook({
     cells: props.cells,
     invalid: field.invalid,
@@ -70,6 +85,10 @@ export function OtpInput(props: OtpInputProps) {
   return (
     <BaseOtpInput
       {...rest}
+      ref={(otp) => {
+        fieldRef.set(otp);
+        if (typeof props.ref === "function") props.ref(otp);
+      }}
       disabled={field.disabled()}
       style={fieldStyle()}
       class={joinClass(fit, props.class)}

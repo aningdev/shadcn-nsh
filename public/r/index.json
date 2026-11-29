@@ -238,6 +238,19 @@
       ]
     },
     {
+      "name": "label-target",
+      "type": "registry:lib",
+      "title": "Label targets",
+      "description": "Registration of a control's focus or toggle under its `id`, so a Label or a FieldLabel can activate it.",
+      "files": [
+        {
+          "path": "packages/ui/lib/label-target.tsx",
+          "type": "registry:lib",
+          "target": "lib/ui/label-target.tsx"
+        }
+      ]
+    },
+    {
       "name": "state",
       "type": "registry:lib",
       "title": "Composition state",

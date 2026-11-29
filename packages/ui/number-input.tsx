@@ -7,6 +7,7 @@ import { platform, signal, split, Text } from "nsh";
 import {
   NumberInput as BaseNumberInput,
   type NumberInputProps as BaseNumberInputProps,
+  type NumberInputRef,
 } from "nsh/base";
 
 import { colors, control, terminal } from "../theme";
@@ -20,6 +21,7 @@ import {
 } from "./lib/field-look";
 import { joinFieldState } from "./lib/field-state";
 import { ChevronDown, ChevronUp, Icon, Minus, Plus, type IconNode } from "./lib/icons";
+import { useLabelTarget } from "./lib/label-target";
 import { joinClass, type Live } from "./lib/utils";
 
 /**
@@ -27,6 +29,8 @@ import { joinClass, type Live } from "./lib/utils";
  * prop passes through; `class`, `inputStyle` and the step props go over the look's.
  */
 export type NumberInputProps = BaseNumberInputProps & {
+  /** The id a `Label htmlFor` or a `FieldLabel` uses to focus this number field. */
+  id?: string;
   /** Default `pair`: chevrons at the end. `split`: − before the field and + after it.
    * @default "pair"
    */
@@ -40,6 +44,8 @@ export type NumberInputProps = BaseNumberInputProps & {
 /** A number field with step buttons. */
 export function NumberInput(props: NumberInputProps) {
   const [, rest] = split(props, [
+    "id",
+    "ref",
     "steps",
     "invalid",
     "class",
@@ -59,6 +65,12 @@ export function NumberInput(props: NumberInputProps) {
   ]);
   const focused = signal(false);
   const field = joinFieldState({ invalid: props.invalid, disabled: props.disabled });
+  const fieldRef = signal<NumberInputRef | undefined>(undefined);
+  useLabelTarget(() => props.id, {
+    focus: () => {
+      if (!field.disabled()) fieldRef()?.focus();
+    },
+  });
   const invalid = field.invalid;
   const look = numberInputLook({
     invalid,
@@ -76,6 +88,10 @@ export function NumberInput(props: NumberInputProps) {
   return (
     <BaseNumberInput
       {...rest}
+      ref={(number) => {
+        fieldRef.set(number);
+        if (typeof props.ref === "function") props.ref(number);
+      }}
       disabled={field.disabled()}
       onFocus={() => {
         focused.set(true);

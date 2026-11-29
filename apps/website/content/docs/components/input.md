@@ -31,6 +31,9 @@ import { Input } from "@/components/ui/input";
 <Input value={name()} onChange={({ value }) => name.set(value)} placeholder="Ada Lovelace" />
 ```
 
+Give the input an `id` so a [Label](/docs/components/label) with `htmlFor` or a `FieldLabel` can
+focus it on press.
+
 ## Examples
 
 ### Variant
@@ -204,9 +207,9 @@ keeps a column at the end, so the meter does not reflow as the word changes from
 
 ## API
 
-| Part    | Props                                                                                                                                                                                    | Description                                                   |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| `Input` | `variant`: `"default" \| "ghost"` (default `"default"`), `invalid`: `boolean`, `multiline`: `boolean`; every `nsh/base` Input prop; `class`, `style` and `disabledStyle` over the look's | A text field — `default` or `ghost`, single-line or multiline |
+| Part    | Props                                                                                                                                                                                                    | Description                                                   |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `Input` | `id`: `string`, `variant`: `"default" \| "ghost"` (default `"default"`), `invalid`: `boolean`, `multiline`: `boolean`; every `nsh/base` Input prop; `class`, `style` and `disabledStyle` over the look's | A text field — `default` or `ghost`, single-line or multiline |
 
 ### Input
 
@@ -214,6 +217,7 @@ keeps a column at the end, so the meter does not reflow as the word changes from
 
 | Prop      | Type                | Default     |
 | --------- | ------------------- | ----------- |
+| `id`      | `string`            |             |
 | `variant` | `InputVariant`      | `"default"` |
 | `invalid` | `boolean`           | `false`     |
 | `grow`    | `boolean \| number` |             |

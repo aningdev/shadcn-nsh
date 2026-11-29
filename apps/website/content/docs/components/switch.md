@@ -33,6 +33,9 @@ import { Switch } from "@/components/ui/switch";
 </Switch>
 ```
 
+Give the switch an `id` so a [Label](/docs/components/label) with `htmlFor` or a `FieldLabel` can
+toggle it on press through its own change handler.
+
 ## Examples
 
 ### Size
@@ -117,9 +120,9 @@ is already at least that wide, so the hit slop only fills the height.
 
 Every prop of [`nsh/base` Switch](https://nsh.dev/elements/switch) passes through. `trackClass`, `trackStyle` and `thumbStyle` go over the look's.
 
-| Part     | Props                                                                                                                    | Description                                                                                                                       |
-| -------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| `Switch` | `checked`, `onChange`, `size`, `disabled`, `children`, `accessibilityLabel`, `hitSlop`, and every `nsh/base` Switch prop | An on / off switch; alone it fills the touch target's height with a hit slop, with children it is a row whose label is the target |
+| Part     | Props                                                                                                                                    | Description                                                                                                                       |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `Switch` | `id`: `string`, `checked`, `onChange`, `size`, `disabled`, `children`, `accessibilityLabel`, `hitSlop`, and every `nsh/base` Switch prop | An on / off switch; alone it fills the touch target's height with a hit slop, with children it is a row whose label is the target |
 
 ### Switch
 
@@ -127,6 +130,7 @@ Every prop of [`nsh/base` Switch](https://nsh.dev/elements/switch) passes throug
 
 | Prop       | Type                    | Default     |
 | ---------- | ----------------------- | ----------- |
+| `id`       | `string`                |             |
 | `size`     | `"sm" \| "default"`     | `"default"` |
 | `children` | `string \| JSX.Element` |             |
 | `invalid`  | `boolean`               | `false`     |

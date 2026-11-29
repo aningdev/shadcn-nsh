@@ -1,6 +1,6 @@
 // A label has no official example of its own, so this page is the library's own: shadcn's pair of
 // a checkbox and its label, a caption over a group of choices, and the pair with the choice off.
-// The label is text: it does not press the control beside it (a row that does is `listRow`).
+// `htmlFor` lets a press activate the control with that `id`.
 import { mount, signal, Text, View } from "nsh";
 
 import { Checkbox } from "@/packages/ui/checkbox";
@@ -16,18 +16,21 @@ function App() {
   return (
     <DemoPage title="Label">
       <Text style={{ color: ui().muted }}>
-        {"The visible name of a control: it names nothing for a screen reader by itself."}
+        {
+          "The visible name of a control: press it to activate the control it names; give that control an accessibilityLabel for screen readers."
+        }
       </Text>
 
       <DemoCard>
         <DemoSection title="Beside a choice">
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
             <Checkbox
+              id="terms"
               accessibilityLabel="Accept terms and conditions"
               checked={terms()}
               onChange={({ checked }) => terms.set(checked)}
             />
-            <Label>Accept terms and conditions</Label>
+            <Label htmlFor="terms">Accept terms and conditions</Label>
           </View>
         </DemoSection>
 
@@ -36,19 +39,21 @@ function App() {
             <Label>Notify me about</Label>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               <Checkbox
+                id="comments"
                 accessibilityLabel="Comments"
                 checked={comments()}
                 onChange={({ checked }) => comments.set(checked)}
               />
-              <Label>Comments on my posts</Label>
+              <Label htmlFor="comments">Comments on my posts</Label>
             </View>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
               <Checkbox
+                id="mentions"
                 accessibilityLabel="Mentions"
                 checked={mentions()}
                 onChange={({ checked }) => mentions.set(checked)}
               />
-              <Label>Mentions of my name</Label>
+              <Label htmlFor="mentions">Mentions of my name</Label>
             </View>
           </View>
         </DemoSection>
@@ -59,8 +64,9 @@ function App() {
             <Label disabled>Weekly digest</Label>
           </View>
           <Text style={{ fontSize: 12, color: ui().muted }}>
-            A disabled label dims to half, as it does in shadcn where a disabled peer dims it: set
-            `disabled` on both, since nsh has no sibling selector to read the control's state.
+            A disabled label dims to half and leaves its control alone, as it does in shadcn where a
+            disabled peer dims it: set `disabled` on both, since nsh has no sibling selector to read
+            the control's state.
           </Text>
         </DemoSection>
       </DemoCard>

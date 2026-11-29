@@ -35,6 +35,9 @@ import { Radio, RadioGroup } from "@/components/ui/radio-group";
 </RadioGroup>
 ```
 
+Give a radio an `id` so a [Label](/docs/components/label) with `htmlFor` or a `FieldLabel` can
+select it on press through its own change handler.
+
 ## Composition
 
 Use the following composition to build a `RadioGroup`:
@@ -95,11 +98,11 @@ A string child is the row's label and its name for screen readers; `accessibilit
 
 Every prop of [`nsh/base` Radio](https://nsh.dev/elements/radio) and [`RadioGroup`](https://nsh.dev/elements/radio) passes through. Style props go over the look's. The row is the `group` the ring sinks with while pressed. `RadioGroupItem` is an alias of `Radio`.
 
-| Part             | Props                                                                                                                                                                      | Description                                             |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `Radio`          | `variant` (`RadioVariant`, default `"default"`), `indicator` (`boolean`, default `true`), `size` (`ChoiceSize`, default `"default"`), `children` (`string \| JSX.Element`) | The ring of the theme's choice recipe, or a choice tile |
-| `RadioGroup`     |                                                                                                                                                                            | Every prop of `nsh/base` RadioGroup passes through      |
-| `RadioGroupItem` |                                                                                                                                                                            | An alias of `Radio`                                     |
+| Part             | Props                                                                                                                                                                                      | Description                                             |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| `Radio`          | `id`: `string`, `variant` (`RadioVariant`, default `"default"`), `indicator` (`boolean`, default `true`), `size` (`ChoiceSize`, default `"default"`), `children` (`string \| JSX.Element`) | The ring of the theme's choice recipe, or a choice tile |
+| `RadioGroup`     |                                                                                                                                                                                            | Every prop of `nsh/base` RadioGroup passes through      |
+| `RadioGroupItem` |                                                                                                                                                                                            | An alias of `Radio`                                     |
 
 ### RadioGroup
 
@@ -117,6 +120,7 @@ Every prop of [`nsh/base` Radio](https://nsh.dev/elements/radio) and [`RadioGrou
 
 | Prop        | Type                    | Default     |
 | ----------- | ----------------------- | ----------- |
+| `id`        | `string`                |             |
 | `variant`   | `"default" \| "tile"`   | `"default"` |
 | `indicator` | `boolean`               |             |
 | `size`      | `ChoiceSize`            | `"default"` |

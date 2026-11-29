@@ -10,6 +10,7 @@ import {
   joinFieldState,
   useFieldState,
 } from "./lib/field-state";
+import { pressLabelTarget } from "./lib/label-target";
 import { controlSize, density, narrowWindow } from "./lib/surface";
 
 /**
@@ -60,11 +61,14 @@ export type FieldProps = ViewProps & {
 export type FieldContentProps = ViewProps;
 
 /**
- * A field's label, for the control it names. It is text, not a `<label>`: NSH
- * has no label association, so a screen reader hears the control's own
- * `accessibilityLabel` (see the page).
+ * A field's label. Its press activates the control `htmlFor` names, or the field's one control
+ * when `htmlFor` is left out. It is text, not a `<label>`: NSH has no way to make another view's
+ * text the control's accessible name, so give the control an `accessibilityLabel`.
  */
-export type FieldLabelProps = TextProps;
+export type FieldLabelProps = TextProps & {
+  /** The `id` of the control this label activates. Without one, a field with exactly one control is targeted. */
+  htmlFor?: string;
+};
 
 /** A title over a group of choices, where the label is not one control's. */
 export type FieldTitleProps = TextProps;
@@ -173,6 +177,7 @@ export function FieldContent(props: FieldContentProps) {
       horizontal={() => false}
       invalid={() => field.invalid()}
       disabled={() => field.disabled()}
+      target={field.target}
     >
       <View
         {...rest}
@@ -188,12 +193,22 @@ export function FieldContent(props: FieldContentProps) {
 
 /** A field's label: it takes the room the control leaves in a horizontal field. */
 export function FieldLabel(props: FieldLabelProps) {
-  const [, rest] = split(props, ["class", "classList", "style", "children"]);
+  const [, rest] = split(props, ["class", "classList", "style", "children", "htmlFor", "onPress"]);
   // Read here, where the label is drawn: a window that crosses 600 points moves it.
   const field = joinFieldState({});
+  const activate = () => {
+    const named = props.htmlFor;
+    const ids = field.target?.ids() ?? [];
+    const target = named ?? (ids.length === 1 ? ids[0] : undefined);
+    if (target) pressLabelTarget(target);
+  };
   return (
     <Text
       {...rest}
+      onPress={(event) => {
+        activate();
+        props.onPress?.(event);
+      }}
       class={props.class}
       classList={props.classList}
       style={[

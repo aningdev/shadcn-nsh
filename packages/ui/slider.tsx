@@ -1,8 +1,8 @@
 // A slider: `Slider`, wearing `sliderLook`, `sliderFill` and `sliderValueStyle`.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { TextStyle, ViewStyle } from "nsh";
-import { split, Text } from "nsh";
+import type { TextStyle, ViewRef, ViewStyle } from "nsh";
+import { signal, split, Text } from "nsh";
 import { Slider as BaseSlider, type SliderProps as BaseSliderProps } from "nsh/base";
 
 import {
@@ -16,6 +16,8 @@ import {
   surface,
   tier,
 } from "../theme";
+import { joinFieldState } from "./lib/field-state";
+import { useLabelTarget } from "./lib/label-target";
 import { joinClass } from "./lib/utils";
 
 /** Options of `sliderLook`. */
@@ -31,6 +33,8 @@ export interface SliderLookOptions {
  * look classes / styles are defaults the caller can override.
  */
 export type SliderProps = BaseSliderProps & {
+  /** The id a `Label htmlFor` or a `FieldLabel` uses to focus this slider. */
+  id?: string;
   /** Lay the value beside a horizontal rail, or above a vertical one (`children`, or a formatted number). */
   showValue?: boolean;
 };
@@ -38,8 +42,10 @@ export type SliderProps = BaseSliderProps & {
 /** A slider on the shared rail and citrus fill. */
 export function Slider(props: SliderProps) {
   const [, rest] = split(props, [
+    "id",
     "showValue",
     "axis",
+    "ref",
     "class",
     "trackClass",
     "indicatorClass",
@@ -51,6 +57,13 @@ export function Slider(props: SliderProps) {
     "children",
   ]);
   const vertical = props.axis === "vertical";
+  const field = joinFieldState({ disabled: props.disabled });
+  const fieldRef = signal<ViewRef | undefined>(undefined);
+  useLabelTarget(() => props.id, {
+    focus: () => {
+      if (!field.disabled()) fieldRef()?.focus();
+    },
+  });
   const look = sliderLook({ vertical, value: props.showValue });
   // The horizontal column keeps its 42-point width. A vertical readout is only as wide as
   // its digits and sits centered over the rail.
@@ -66,6 +79,10 @@ export function Slider(props: SliderProps) {
   return (
     <BaseSlider
       {...rest}
+      ref={(slider) => {
+        fieldRef.set(slider);
+        if (typeof props.ref === "function") props.ref(slider);
+      }}
       axis={props.axis}
       class={joinClass(look.class, props.class)}
       trackClass={joinClass(look.trackClass, props.trackClass)}

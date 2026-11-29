@@ -55,8 +55,13 @@ caller's own view, a gap of the caller's `style` apart.
 </View>
 ```
 
-The label does not press the control: nsh has no `for` to hang the pair on. A row that toggles its
-control is a `listRow` of the app's, as the `Checkbox` page shows.
+Give the control an `id` and the label an `htmlFor`: pressing the label asks that control for its
+next value through its own change handler, so a disabled control still stays put.
+
+```tsx
+<Checkbox id="terms" checked={terms()} onChange={({ checked }) => terms.set(checked)} />
+<Label htmlFor="terms">Accept terms and conditions</Label>
+```
 
 ### Over a group
 
@@ -72,9 +77,8 @@ The caption of a set of choices, a column's first line.
 
 ### Naming the control
 
-This `Label` is the visible name, and nothing more: it names nothing for a screen reader. nsh has
-no `htmlFor` and no `labelledBy`, so the control's own `accessibilityLabel` is its name — the same
-words, said twice:
+`htmlFor` activates a control on press; it does not name it for a screen reader. nsh has no
+`labelledBy`, so the control's own `accessibilityLabel` is its name — the same words, said twice:
 
 ```tsx
 <Checkbox accessibilityLabel="Accept terms and conditions" />
@@ -87,9 +91,9 @@ draws — the string child `AsText` hands to a `Text`.
 
 ## API
 
-| Part    | Props                                                                                                                        | Description                   |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| `Label` | `disabled`: `boolean` (default `false`), `children`: `string \| JSX.Element`; every `nsh` View prop; `style` over the look's | The visible name of a control |
+| Part    | Props                                                                                                                                             | Description                                                |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `Label` | `disabled`: `boolean` (default `false`), `htmlFor`: `string`, `children`: `string \| JSX.Element`; every `nsh` View prop; `style` over the look's | The visible name of a control; a press activates `htmlFor` |
 
 ### Label
 
@@ -99,6 +103,7 @@ draws — the string child `AsText` hands to a `Text`.
 | ---------- | ----------------------- | ------- |
 | `children` | `string \| JSX.Element` |         |
 | `disabled` | `boolean`               | `false` |
+| `htmlFor`  | `string`                |         |
 
 <!-- /api -->
 

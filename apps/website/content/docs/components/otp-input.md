@@ -31,6 +31,9 @@ import { OtpInput } from "@/components/ui/otp-input";
 <OtpInput length={6} value={code()} onChange={({ value }) => code.set(value)} />
 ```
 
+Give the code field an `id` so a [Label](/docs/components/label) with `htmlFor` or a `FieldLabel`
+can focus it on press.
+
 ## Examples
 
 ### Tone
@@ -64,9 +67,9 @@ A verdict tints every cell of the whole code.
 
 Every prop of [`nsh/base` OtpInput](https://nsh.dev/elements/otp-input) passes through. Cell and caret props go over the look's.
 
-| Part       | Props                                                                                                     | Description                                                                                                                     |
-| ---------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `OtpInput` | `cells` (`string`, default `otpCells`), `tone` (`Tone \| (() => Tone \| undefined)`), `reject` (`number`) | Cell and caret props go over the look's. `reject` shakes the cells each time it becomes a new number; less motion plays nothing |
+| Part       | Props                                                                                                                     | Description                                                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `OtpInput` | `id`: `string`, `cells` (`string`, default `otpCells`), `tone` (`Tone \| (() => Tone \| undefined)`), `reject` (`number`) | Cell and caret props go over the look's. `reject` shakes the cells each time it becomes a new number; less motion plays nothing |
 
 ### OtpInput
 
@@ -74,6 +77,7 @@ Every prop of [`nsh/base` OtpInput](https://nsh.dev/elements/otp-input) passes t
 
 | Prop      | Type                      | Default    |
 | --------- | ------------------------- | ---------- |
+| `id`      | `string`                  |            |
 | `cells`   | `string`                  | `otpCells` |
 | `invalid` | `boolean`                 | `false`    |
 | `tone`    | `Live<Tone \| undefined>` |            |

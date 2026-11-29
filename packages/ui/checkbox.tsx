@@ -31,6 +31,7 @@ import {
 } from "./lib/choice";
 import { joinFieldState } from "./lib/field-state";
 import { Check, Icon, Minus, type IconNode } from "./lib/icons";
+import { useLabelTarget } from "./lib/label-target";
 import { cssMotion } from "./lib/motion";
 import { AsText, joinClass, type Live, read } from "./lib/utils";
 
@@ -39,6 +40,8 @@ import { AsText, joinClass, type Live, read } from "./lib/utils";
  * indicator props go over the look's. A string child is the label; anything else is drawn as given.
  */
 export type CheckboxProps = Omit<BaseCheckboxProps, "children"> & {
+  /** The id a `Label htmlFor` or a `FieldLabel` uses to activate this checkbox. */
+  id?: string;
   /** `sm` (0.8), `default` (1) or `lg` (1.25) times the page's control size.
    * @default "default"
    */
@@ -53,6 +56,7 @@ export type CheckboxProps = Omit<BaseCheckboxProps, "children"> & {
 /** A checkbox. The row is the `group` the box sinks with while pressed. */
 export function Checkbox(props: CheckboxProps) {
   const [, rest] = split(props, [
+    "id",
     "size",
     "round",
     "children",
@@ -65,6 +69,12 @@ export function Checkbox(props: CheckboxProps) {
   ]);
   const scale = choiceScales[props.size ?? "default"];
   const field = joinFieldState({ invalid: props.invalid, disabled: props.disabled });
+  useLabelTarget(() => props.id, {
+    press: () => {
+      if (field.disabled()) return;
+      props.onChange?.({ checked: props.indeterminate ? true : !props.checked });
+    },
+  });
   const options: ChoiceOptions = {
     scale,
     round: props.round,
