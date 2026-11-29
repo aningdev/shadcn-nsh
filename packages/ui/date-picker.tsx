@@ -1,15 +1,17 @@
 // A date picker: `DatePicker` and its parts. `datePickerLook` is private.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, StyleProp, ViewStyle } from "nsh";
+import type { JSX, Signal, StyleProp, ViewStyle } from "nsh";
 import { context, platform, signal, split, View } from "nsh";
 import {
   DatePicker as BaseDatePicker,
   type CalendarEntry,
+  type DateMatcher,
   type DatePickerProps as BaseDatePickerProps,
   type DatePickerValue,
   type OpenChangeReason,
 } from "nsh/base";
+import { DateTimePicker as SystemDateTimePicker } from "nsh/mobile";
 
 /** Which days a rule picks (`disabled`, `modifiers`), from `nsh/base`. */
 export type { DateMatcher } from "nsh/base";
@@ -20,7 +22,7 @@ export type { DateRangePreset } from "nsh/base";
 /** A 12- or 24-hour clock (`hourCycle`), from `nsh/base`. */
 export type { HourCycle } from "nsh/base";
 
-import { terminal } from "../theme";
+import { systemControls, terminal } from "../theme";
 import { CalendarItem, calendarLook, TimeSegment } from "./calendar";
 import { timeFieldClass } from "./lib/field-look";
 import { joinFieldState } from "./lib/field-state";
@@ -112,6 +114,7 @@ export type DatePickerTriggerProps = {
 export function DatePicker(props: DatePickerProps) {
   const state = createOpenState<OpenChangeReason>(props);
   const trigger = createSlot<JSX.Element>();
+  const triggerInfo = signal<TriggerInfo | null>(null);
   const picked = signal(false);
   const chosen = signal<DatePickerValue>(null);
   const value = () => {
@@ -129,6 +132,7 @@ export function DatePicker(props: DatePickerProps) {
   const ctx: DatePickerContextValue = {
     ...state,
     trigger,
+    triggerInfo,
     value,
     change,
     root: props,
@@ -143,6 +147,18 @@ export function DatePickerTrigger(props: DatePickerTriggerProps) {
   // The trigger is an element, as an app hands one to `nsh/base` (`trigger={<View …>}`, the shape
   // upstream's demos use): built once, here, and placed by the field without building it again —
   // not a thunk the field would call on every layout.
+  // Whether the part is a plain trigger the system can draw itself, plus the few props that
+  // carry over to it. The content cannot inspect a child it does not own; the part says so here.
+  ctx.triggerInfo.set({
+    plain:
+      props.title == null &&
+      props.placeholder == null &&
+      !props.invalid &&
+      props.clearable == null &&
+      props.style == null,
+    accessibilityLabel: props.accessibilityLabel,
+    testID: props.testID,
+  });
   ctx.trigger.set(
     <DateTrigger
       title={props.title ?? titleOf(ctx)}
@@ -162,6 +178,7 @@ export function DatePickerTrigger(props: DatePickerTriggerProps) {
 /** The calendar in its popup, opened by the `DatePickerTrigger` above it. */
 export function DatePickerContent(props: DatePickerContentProps) {
   const ctx = useDatePicker();
+  const children = props.children;
   const [, rest] = split(props, [
     "children",
     "numberOfMonths",
@@ -190,7 +207,7 @@ export function DatePickerContent(props: DatePickerContentProps) {
   ]);
   return (
     <View>
-      {props.children}
+      {children}
       {() => {
         const look = datePickerLook({
           months: () => props.numberOfMonths ?? 1,
@@ -198,7 +215,7 @@ export function DatePickerContent(props: DatePickerContentProps) {
         });
         // The clear button of a cleanable trigger: over its end, where the chevron would be.
         const clear = clearButtonLook({ over: true });
-        return (
+        const drawn = (
           <BaseDatePicker
             {...rest}
             value={ctx.value()}
@@ -236,6 +253,22 @@ export function DatePickerContent(props: DatePickerContentProps) {
             onCancel={ctx.root.onCancel}
           />
         );
+        return (
+          <If when={systemControls() ? systemDatePlan(ctx, rest, children) : null} else={drawn}>
+            {(plan) => (
+              <SystemDateTimePicker
+                mode="date"
+                value={plan().day ?? undefined}
+                min={plan().min}
+                max={plan().max}
+                disabled={!!ctx.root.disabled}
+                accessibilityLabel={plan().accessibilityLabel}
+                testID={plan().testID}
+                onChange={({ value }) => ctx.change({ value })}
+              />
+            )}
+          </If>
+        );
       }}
     </View>
   );
@@ -254,8 +287,16 @@ export function DateTrigger(props: Omit<PickerProps, "icon" | "chevron" | "lead"
 
 // Private helpers
 
+/** What the trigger tells the content: whether the system can draw it, and its own labels. */
+type TriggerInfo = {
+  plain: boolean;
+  accessibilityLabel?: string;
+  testID?: string;
+};
+
 type DatePickerContextValue = OpenState & {
   trigger: Slot<JSX.Element>;
+  triggerInfo: Signal<TriggerInfo | null>;
   value: () => DatePickerValue;
   change: (event: { value: DatePickerValue }) => void;
   root: DatePickerProps;
@@ -275,6 +316,53 @@ function titleOf(ctx: DatePickerContextValue): string {
   if (typeof value === "string") return value.replace("T", " ");
   if (Array.isArray(value)) return `${value[0] ?? "…"} – ${value[1] ?? "…"}`;
   return ctx.root.placeholder ?? "Pick a date";
+}
+
+/** The system picker's value and bounds when the compound picker fits it, else `null`. Every
+ * prop the popup got is checked: one the system cannot express keeps the drawn calendar. */
+type SystemDatePlan = {
+  day: string | null;
+  min?: string;
+  max?: string;
+  accessibilityLabel?: string;
+  testID?: string;
+};
+
+function systemDatePlan<
+  T extends { disabledMatcher?: DateMatcher | null; accessibilityLabel?: string | null },
+>(ctx: DatePickerContextValue, rest: T, children: JSX.Element | undefined): SystemDatePlan | null {
+  if (children != null) return null;
+  if (Object.entries(rest).some(([key, value]) => key !== "accessibilityLabel" && value != null)) {
+    return null;
+  }
+  const root = ctx.root;
+  if (
+    root.open != null ||
+    root.defaultOpen ||
+    root.cleanable ||
+    root.placeholder != null ||
+    root.onOpenChange ||
+    root.onOpen ||
+    root.onClose ||
+    root.onCancel
+  ) {
+    return null;
+  }
+  // Read the root's value inside this `when` expression, not into a local of the drawing
+  // closure: `nsh` tracks a value signal read by a JSX prop, and a second read in the closure
+  // rebuilds the base picker each time it changes (a row-height change then loses the popup).
+  const value = ctx.value();
+  if (value !== null && systemDay(value) == null) return null;
+  const info = ctx.triggerInfo();
+  if (info && !info.plain) return null;
+  const bounds = systemBounds(rest.disabledMatcher);
+  if (!bounds) return null;
+  return {
+    day: systemDay(value),
+    ...bounds,
+    accessibilityLabel: info?.accessibilityLabel ?? rest.accessibilityLabel ?? undefined,
+    testID: info?.testID,
+  };
 }
 
 /** The trigger the base root draws: the app's `DatePickerTrigger`, or a `DateTrigger` of the value. */
@@ -362,4 +450,26 @@ function datePickerLook(o?: DatePickerLookOptions) {
 /** The gap between months. A terminal calendar has no extra gap between its rows. */
 function datePickerBodyStyle(): ViewStyle | undefined {
   return terminal ? undefined : { gap: calendarLook.monthGap };
+}
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** A wall-clock `YYYY-MM-DD` day, as `nsh/mobile`'s `DateTimePicker` takes it. A time, a range or
+ * no value has no single-day form. */
+function systemDay(value: DatePickerValue): string | null {
+  return typeof value === "string" && DAY.test(value) ? value : null;
+}
+
+/** The bounds a `disabledMatcher` gives the system picker, or `null` when it says more than a bare
+ * earliest / latest day. `before` is the earliest allowed day; `after` the latest. */
+function systemBounds(
+  matcher: DateMatcher | null | undefined,
+): { min?: string; max?: string } | null {
+  if (matcher == null) return {};
+  if (Array.isArray(matcher) || typeof matcher === "function") return null;
+  if (!("before" in matcher) && !("after" in matcher)) return null;
+  const { before, after } = matcher;
+  if (before != null && (typeof before !== "string" || !DAY.test(before))) return null;
+  if (after != null && (typeof after !== "string" || !DAY.test(after))) return null;
+  return { min: before ?? undefined, max: after ?? undefined };
 }

@@ -92,6 +92,14 @@ Without a value the trigger shows `placeholder` (default "Pick a date") muted.
 </DatePicker>
 ```
 
+On iOS the Apple theme hands a plain single-day `DatePicker` to the system (`systemControls`, see
+the theme contract): it is a compact `UIDatePicker` with the system's calendar, motion, haptics and
+VoiceOver, and none of the numbers above apply. Its value maps to a local `YYYY-MM-DD` day and a
+`disabledMatcher` with only `before` / `after` maps to the system's bounds. A range, a time,
+presets, a custom trigger or content, a controlled open state or a part-styled picker stays drawn
+there, as do other themes, macOS and the web; what the native control looks like is in the theme's
+difference table (`packages/theme/themes/apple/README.md`).
+
 ## API
 
 | Part                | Props                                                                                                                                                 | Description                                                |
