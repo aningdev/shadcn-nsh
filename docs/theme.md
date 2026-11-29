@@ -84,6 +84,14 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 | `menubar`  | 条用 `card` 还是 `"none"`                                      |
 | `well`     | 井的边，或 `"none"`                                            |
 
+**加槽的门槛。** 槽是契约里最贵的键：每加一个，六套主题都要给值，组件按值画的分支也多一路。新槽三条都满足才加：
+
+1. 差异写不成已有层角色或槽上的值（`surface()`、`field`、`choice`、`list`、`popup` 等）。先复用最近的槽：分段控件读 `tabs`，标签式的小块读 `badge`。
+2. 至少两套平台主题（`apple`、`material`、`winui`）在这里取不同的值，依据写在各自的 README。
+3. 是值，不是结构：组件按值画同一种画法，不因槽值换一套布局。
+
+新槽按它服务的层或角色命名，不按组件命名。过不了第 1 条、只属于一个组件的差异，留在该组件的 look 里，从已有的值推出来。
+
 每套主题今天的值在 [`theme-values.md`](theme-values.md)。平台有意不做的原生差异写在 `themes/apple`、`themes/material`、`themes/winui` 的 README，不在组件里加分支。
 
 ## 作者工作流
