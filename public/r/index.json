@@ -225,6 +225,19 @@
       ]
     },
     {
+      "name": "field-state",
+      "type": "registry:lib",
+      "title": "Field state",
+      "description": "Shared reactive field state, joined with a control's own invalid and disabled state.",
+      "files": [
+        {
+          "path": "packages/ui/lib/field-state.tsx",
+          "type": "registry:lib",
+          "target": "lib/ui/field-state.tsx"
+        }
+      ]
+    },
+    {
       "name": "state",
       "type": "registry:lib",
       "title": "Composition state",

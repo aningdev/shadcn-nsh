@@ -1,9 +1,15 @@
 // A field: the look (`fieldFamilyLook`) and the ten parts that wear it.
 
 import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
-import { context, split, Text, View } from "nsh";
+import { split, Text, View } from "nsh";
 
-import { colors, controlHeight, font, stroke, terminal } from "../theme";
+import { colors, controlHeight, dimmed, font, stroke, terminal } from "../theme";
+import {
+  FieldStateProvider,
+  type JoinedFieldState,
+  joinFieldState,
+  useFieldState,
+} from "./lib/field-state";
 import { controlSize, density, narrowWindow } from "./lib/surface";
 
 /**
@@ -40,6 +46,14 @@ export type FieldProps = ViewProps & {
    * @default "vertical"
    */
   orientation?: FieldOrientation;
+  /** The field's value does not pass the app's checks: its label, title and description take the danger tone, and its controls become invalid.
+   * @default false
+   */
+  invalid?: boolean;
+  /** The field cannot be used: its label, title and description dim, and its controls become disabled.
+   * @default false
+   */
+  disabled?: boolean;
 };
 
 /** A label and its description, beside a control in a horizontal field. */
@@ -115,14 +129,26 @@ export function FieldGroup(props: FieldGroupProps) {
 
 /** A field: a label and its control, `vertical` unless `orientation` says otherwise. */
 export function Field(props: FieldProps) {
-  const [, rest] = split(props, ["orientation", "class", "classList", "style", "children"]);
+  const [, rest] = split(props, [
+    "orientation",
+    "invalid",
+    "disabled",
+    "class",
+    "classList",
+    "style",
+    "children",
+  ]);
   // Read where it is drawn, so a field that turns horizontal follows `orientation`.
   const horizontal = () => {
     const orientation = props.orientation ?? "vertical";
     return orientation === "horizontal" || (orientation === "responsive" && !narrowWindow());
   };
   return (
-    <FieldContext.Provider value={{ horizontal }}>
+    <FieldStateProvider
+      horizontal={horizontal}
+      invalid={() => !!props.invalid}
+      disabled={() => !!props.disabled}
+    >
       <View
         {...rest}
         role="group"
@@ -132,17 +158,22 @@ export function Field(props: FieldProps) {
       >
         {props.children}
       </View>
-    </FieldContext.Provider>
+    </FieldStateProvider>
   );
 }
 
 /** A label and its description, beside the control in a horizontal field. */
 export function FieldContent(props: FieldContentProps) {
   const [, rest] = split(props, ["class", "classList", "style", "children"]);
+  // A label inside the content is already in a column: it takes the width it
+  // is given, not the room a control leaves.
+  const field = useFieldState();
   return (
-    // A label inside the content is already in a column: it takes the width it
-    // is given, not the room a control leaves.
-    <FieldContext.Provider value={{ horizontal: () => false }}>
+    <FieldStateProvider
+      horizontal={() => false}
+      invalid={() => field.invalid()}
+      disabled={() => field.disabled()}
+    >
       <View
         {...rest}
         class={props.class}
@@ -151,7 +182,7 @@ export function FieldContent(props: FieldContentProps) {
       >
         {props.children}
       </View>
-    </FieldContext.Provider>
+    </FieldStateProvider>
   );
 }
 
@@ -159,14 +190,15 @@ export function FieldContent(props: FieldContentProps) {
 export function FieldLabel(props: FieldLabelProps) {
   const [, rest] = split(props, ["class", "classList", "style", "children"]);
   // Read here, where the label is drawn: a window that crosses 600 points moves it.
-  const horizontal = () => FieldContext()?.horizontal() ?? false;
+  const field = joinFieldState({});
   return (
     <Text
       {...rest}
       class={props.class}
       classList={props.classList}
       style={[
-        horizontal() ? fieldFamilyLook().labelInRow : fieldFamilyLook().title,
+        field.horizontal() ? fieldFamilyLook().labelInRow : fieldFamilyLook().title,
+        fieldStateStyle(field),
         props.style ?? null,
       ]}
     >
@@ -183,7 +215,7 @@ export function FieldTitle(props: FieldTitleProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[fieldFamilyLook().title, props.style ?? null]}
+      style={[fieldFamilyLook().title, fieldStateStyle(useFieldState()), props.style ?? null]}
     >
       {props.children}
     </Text>
@@ -198,7 +230,7 @@ export function FieldDescription(props: FieldDescriptionProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[fieldFamilyLook().description, props.style ?? null]}
+      style={[fieldFamilyLook().description, fieldStateStyle(useFieldState()), props.style ?? null]}
     >
       {props.children}
     </Text>
@@ -273,6 +305,38 @@ export function FieldError(props: FieldErrorProps) {
 // Shared field primitives
 // Gallery wears `fieldFamilyLook`.
 
+/** The field's state a text part wears: the danger tone when invalid, dimmed when disabled. */
+export function fieldStateStyle(state?: JoinedFieldState): TextStyle {
+  // No context (a look kept in a `const`) still follows the scheme, as the family's other styles do.
+  if (!state) return {};
+  if (state.invalid()) return { color: colors.destructive };
+  if (state.disabled()) return { opacity: dimmed.disabled };
+  return {};
+}
+
+/** A look's text style that reads the field's state where it is drawn. */
+function fieldStateStyleGetter(
+  make: (state: JoinedFieldState | undefined) => TextStyle,
+): TextStyle {
+  return make(useFieldState());
+}
+
+/** The label style a look wears, reading a wrapping field's state when there is one. */
+function fieldStateTextLabel(): TextStyle {
+  const state = useFieldState();
+  const color = state.invalid()
+    ? colors.destructive
+    : state.disabled()
+      ? undefined
+      : colors.foreground;
+  return {
+    fontSize: controlSize.label,
+    fontWeight: font.weight("label"),
+    ...(color ? { color } : {}),
+    ...(state.disabled() && !state.invalid() ? { opacity: dimmed.disabled } : {}),
+  };
+}
+
 /** A `Field`'s parts as the styles they wear: spread each one. */
 export interface FieldFamilyLook {
   /** The set of fields: a column, 16 points apart (one row in the terminal). */
@@ -316,11 +380,16 @@ export interface FieldFamilyLook {
  */
 export function fieldFamilyLook(): FieldFamilyLook {
   // Read where it is drawn, as every part below: a look kept in a `const` follows the scheme.
-  const label = (): TextStyle => ({
-    fontSize: controlSize.label,
-    fontWeight: font.weight("label"),
-    color: colors.foreground,
-  });
+  const label = (state?: JoinedFieldState): TextStyle => {
+    // A look kept in a `const` has no field: leave the colour to the text's own role.
+    const ink = state ? (state.invalid() ? colors.destructive : colors.foreground) : undefined;
+    return {
+      fontSize: controlSize.label,
+      fontWeight: font.weight("label"),
+      color: ink ?? colors.foreground,
+      ...(state?.disabled() && !state.invalid() ? { opacity: dimmed.disabled } : {}),
+    };
+  };
   return {
     get set(): ViewStyle {
       return {
@@ -359,14 +428,16 @@ export function fieldFamilyLook(): FieldFamilyLook {
       fontSize: variant === "legend" ? controlSize.label + 1 : controlSize.label,
     }),
     get title(): TextStyle {
-      return { ...label(), alignSelf: "flex-start" };
+      return { ...fieldStateTextLabel(), alignSelf: "flex-start" };
     },
     get labelInRow(): TextStyle {
-      return { ...label(), flexShrink: 0 };
+      return { ...fieldStateTextLabel(), flexShrink: 0 };
     },
-    get description(): TextStyle {
-      return { fontSize: density.note, color: colors.mutedForeground };
-    },
+    description: fieldStateStyleGetter((state) => ({
+      fontSize: density.note,
+      color: state?.invalid() ? colors.destructive : colors.mutedForeground,
+      opacity: state?.disabled() ? dimmed.disabled : 1,
+    })),
     get separator(): ViewStyle {
       return {
         flexDirection: "row",
@@ -397,12 +468,6 @@ export function fieldFamilyLook(): FieldFamilyLook {
 }
 
 // Private helpers & looks
-
-/** What `Field` tells its parts: whether the row is horizontal right now (reactive). */
-type FieldContextValue = { horizontal: () => boolean };
-
-/** The `Field` a part is in, or none (a `FieldLabel` outside one takes the vertical look). */
-const FieldContext = context<FieldContextValue | null>(null);
 
 /** The gap between a label and the control beside it. */
 const rowGap = 12;

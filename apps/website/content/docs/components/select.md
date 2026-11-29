@@ -205,7 +205,7 @@ The root owns the open flag and the value; `SelectContent` mounts [`nsh/base` Se
 | `children`           | `string \| JSX.Element`  |         |
 | `icon`               | `IconNode`               |         |
 | `lead`               | `JSX.Element`            |         |
-| `invalid`            | `boolean`                |         |
+| `invalid`            | `boolean`                | `false` |
 | `clearable`          | `boolean`                |         |
 | `variant`            | `"default" \| "outline"` |         |
 | `chevron`            | `boolean`                |         |

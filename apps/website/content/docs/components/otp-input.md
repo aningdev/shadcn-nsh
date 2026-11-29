@@ -72,10 +72,11 @@ Every prop of [`nsh/base` OtpInput](https://nsh.dev/elements/otp-input) passes t
 
 <!-- api:OtpInput -->
 
-| Prop     | Type                      | Default    |
-| -------- | ------------------------- | ---------- |
-| `cells`  | `string`                  | `otpCells` |
-| `tone`   | `Live<Tone \| undefined>` |            |
-| `reject` | `number`                  |            |
+| Prop      | Type                      | Default    |
+| --------- | ------------------------- | ---------- |
+| `cells`   | `string`                  | `otpCells` |
+| `invalid` | `boolean`                 | `false`    |
+| `tone`    | `Live<Tone \| undefined>` |            |
+| `reject`  | `number`                  |            |
 
 <!-- /api -->

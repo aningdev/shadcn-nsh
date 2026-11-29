@@ -18,6 +18,8 @@ import {
   TERMINAL_ROW,
   stroke,
 } from "../theme";
+import { choiceInvalidFocus } from "./lib/choice";
+import { joinFieldState } from "./lib/field-state";
 import { cssMotion } from "./lib/motion";
 import { AsText, joinClass, type Live, read } from "./lib/utils";
 
@@ -38,6 +40,10 @@ export type SwitchProps = Omit<BaseSwitchProps, "children"> & {
   size?: SwitchSize;
   /** A string is the label; anything else is drawn as given. */
   children?: string | JSX.Element;
+  /** Rejected by the app, or by a wrapping `Field`: the track's edge and focus ring take the danger tone.
+   * @default false
+   */
+  invalid?: boolean;
 };
 
 /**
@@ -47,6 +53,7 @@ export type SwitchProps = Omit<BaseSwitchProps, "children"> & {
 export function Switch(props: SwitchProps) {
   const [, rest] = split(props, [
     "size",
+    "invalid",
     "children",
     "trackClass",
     "trackStyle",
@@ -59,17 +66,23 @@ export function Switch(props: SwitchProps) {
   const children = props.children;
   const alone = children == null;
   const size = () => props.size ?? "default";
+  const field = joinFieldState({ invalid: props.invalid, disabled: props.disabled });
   const look = switchLook(() => props.checked ?? false, {
     size: () => props.size,
-    disabled: () => !!props.disabled,
+    disabled: field.disabled,
     disabledSurface: props.disabledStyle == null,
+    invalid: field.invalid,
   });
   return (
     <BaseSwitch
       {...rest}
+      disabled={field.disabled()}
       hitSlop={props.hitSlop ?? (alone ? switchHitSlop(size()) : undefined)}
       focusVisibleStyle={[
-        alone ? switchFocusStyle(size()) : feedback.focusRing(),
+        choiceInvalidFocus(
+          field.invalid(),
+          alone ? switchFocusStyle(size()) : feedback.focusRing(),
+        ),
         props.focusVisibleStyle ?? null,
       ]}
       disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
@@ -144,6 +157,8 @@ interface SwitchLookOptions {
    * whole row.
    */
   disabledSurface?: boolean;
+  /** Rejected by the app: the track's edge takes the danger tone. */
+  invalid?: Live<boolean>;
 }
 
 /** The props `switchLook` gives a `Switch`. */
@@ -282,6 +297,7 @@ function switchLook(
       const look = control("switch");
       const off = feedback.disabled;
       const offSurface = disabledSurface && isDisabled() && off.replaceFace;
+      const invalid = !!read(options.invalid) && !offSurface;
       const disabledEdge = off.style.borderColor;
       const disabledBorder = offSurface
         ? alpha(
@@ -304,9 +320,11 @@ function switchLook(
         borderWidth: offSurface ? g.border : checked ? g.onBorder : g.border,
         borderColor: offSurface
           ? disabledBorder
-          : checked
-            ? surface("fill").style.borderColor
-            : (look.edgeColor ?? "transparent"),
+          : invalid
+            ? colors.destructive
+            : checked
+              ? surface("fill").style.borderColor
+              : (look.edgeColor ?? "transparent"),
         boxShadow: offSurface
           ? "none"
           : checked

@@ -14,6 +14,7 @@ import {
   type ButtonVariant,
 } from "./button";
 import { fieldLook, fieldSize, fieldText } from "./lib/field-look";
+import { joinFieldState } from "./lib/field-state";
 import { AsText, joinClass, type Live, read } from "./lib/utils";
 
 /**
@@ -32,7 +33,9 @@ export type InputGroupButtonSize = "xs" | "sm" | "icon-xs" | "icon-sm";
  * view prop passes through; `class`, `style` and `disabledStyle` go over the look's.
  */
 export type InputGroupProps = ViewProps & {
-  /** Edged in the danger tone, its focus edge too (a field the app rejects). */
+  /** Edged in the danger tone, its focus edge too (a field the app rejects). A wrapping `Field` is invalid too.
+   * @default false
+   */
   invalid?: boolean;
 };
 
@@ -109,9 +112,10 @@ export function InputGroup(props: InputGroupProps) {
     "children",
   ]);
   const input = signal<InputRef | undefined>(undefined);
+  const field = joinFieldState({ invalid: props.invalid, disabled: props.disabled });
   const look = inputGroupLook({
-    invalid: () => !!props.invalid,
-    disabled: () => !!props.disabled,
+    invalid: field.invalid,
+    disabled: field.disabled,
   });
   return (
     <InputGroupContext.Provider value={{ input }}>
@@ -119,6 +123,7 @@ export function InputGroup(props: InputGroupProps) {
           a line of its own, above or below the control's (`inputGroupLook`). */}
       <View
         role="group"
+        accessibilityState={{ invalid: field.invalid(), disabled: field.disabled() }}
         {...rest}
         class={joinClass(look.class, props.class)}
         classList={props.classList}

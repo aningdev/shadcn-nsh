@@ -1,0 +1,16 @@
+{
+  "name": "field-state",
+  "type": "registry:lib",
+  "title": "Field state",
+  "description": "Shared reactive field state, joined with a control's own invalid and disabled state.",
+  "dependencies": [],
+  "registryDependencies": ["utils"],
+  "files": [
+    {
+      "path": "packages/ui/lib/field-state.tsx",
+      "type": "registry:lib",
+      "target": "lib/ui/field-state.tsx",
+      "content": "// Shared field state: the state a `Field` gives its label, title, description and controls.\n// A control joins this with its own state, so the same check reads both.\n\nimport type { JSX } from \"nsh\";\nimport { context } from \"nsh\";\n\nimport type { Live } from \"./utils\";\nimport { read } from \"./utils\";\n\n/** The state a wrapping `Field` contributes to its parts and controls. */\nexport interface FieldState {\n  /** The field lays its label out beside the control. */\n  horizontal: Live<boolean>;\n  /** The field's value does not pass the app's checks. */\n  invalid: Live<boolean>;\n  /** The field cannot be used. */\n  disabled: Live<boolean>;\n}\n\n/** The state a control reads from a wrapping `Field`, with its own state joined in. */\nexport interface JoinedFieldState {\n  horizontal(): boolean;\n  invalid(): boolean;\n  disabled(): boolean;\n}\n\n/** `FieldStateProvider`'s props: the state and the field's parts. */\nexport interface FieldStateProviderProps extends FieldState {\n  /** The field's parts and controls. */\n  children?: JSX.Element;\n}\n\nconst FieldContext = context<FieldState | null>(null);\n\n/** Provides a field's state to its parts and controls. Each value stays live. */\nexport function FieldStateProvider(props: FieldStateProviderProps): JSX.Element {\n  const state: FieldState = {\n    horizontal: () => !!read(props.horizontal),\n    invalid: () => !!read(props.invalid),\n    disabled: () => !!read(props.disabled),\n  };\n  return <FieldContext.Provider value={state}>{props.children}</FieldContext.Provider>;\n}\n\n/**\n * Reads the wrapping field's state, or the state of a field that is not there: a control used on\n * its own keeps its own state alone.\n */\nexport function useFieldState(): JoinedFieldState {\n  const field = FieldContext();\n  return {\n    horizontal: () => !!read(field?.horizontal ?? false),\n    invalid: () => !!read(field?.invalid ?? false),\n    disabled: () => !!read(field?.disabled ?? false),\n  };\n}\n\n/** Joins a control's own state with the field's: either one marks it. */\nexport function joinFieldState(own: { invalid?: Live<boolean>; disabled?: Live<boolean> }) {\n  const field = useFieldState();\n  return {\n    horizontal: () => field.horizontal(),\n    invalid: () => !!read(own.invalid) || field.invalid(),\n    disabled: () => !!read(own.disabled) || field.disabled(),\n  };\n}\n"
+    }
+  ]
+}

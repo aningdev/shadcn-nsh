@@ -133,10 +133,22 @@ export type ChoiceSize = "sm" | "default" | "lg";
 /** What a `ChoiceSize` multiplies the page's control size by: 0.8, 1, 1.25. */
 export const choiceScales: Record<ChoiceSize, number> = { sm: 0.8, default: 1, lg: 1.25 };
 
-/** Options of `choiceTileLook`. */
+/** A choice's ring in the danger tone while it is rejected. */
+export function choiceInvalidFocus(invalid: boolean, ring: ViewStyle): ViewStyle {
+  if (!invalid) return ring;
+  return {
+    ...ring,
+    borderColor: colors.destructive,
+    outlineColor: colors.destructive,
+  };
+}
+
+/** Options of `choiceTileLook`: the card's disabled state and extra style. */
 export interface ChoiceTileOptions {
   /** No hover and no press; dimmed to half. Pass the same value to the control's `disabled`. */
   disabled?: Live<boolean | undefined>;
+  /** Rejected by the app: the card's edge and focus ring take the danger tone. */
+  invalid?: Live<boolean>;
   /** More style (a width, a gap), over the card's. */
   style?: Live<ViewStyle | undefined>;
 }
@@ -180,7 +192,7 @@ export function choiceTileLook(on: Live<boolean>, o?: ChoiceTileOptions): Choice
         paddingTop: 14,
         ...rounded(shape.control),
         borderWidth: stroke.control,
-        borderColor: on ? colors.brand : colors.border,
+        borderColor: read(o?.invalid) ? colors.destructive : on ? colors.brand : colors.border,
         backgroundColor: on ? tints.brand : colors.surface,
         boxShadow: on ? "none" : surface("raised").style.boxShadow,
         transitionProperty: "transform, border-color, background-color, box-shadow",
@@ -195,7 +207,7 @@ export function choiceTileLook(on: Live<boolean>, o?: ChoiceTileOptions): Choice
       return sink.activeStyle;
     },
     get focusVisibleStyle(): ViewStyle {
-      return focusRing();
+      return choiceInvalidFocus(!!read(o?.invalid), focusRing());
     },
     get disabledStyle(): ViewStyle {
       return { opacity: feedback.disabled.contentOpacity };

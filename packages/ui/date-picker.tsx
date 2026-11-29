@@ -14,6 +14,7 @@ import {
 import { terminal } from "../theme";
 import { CalendarItem, calendarLook, TimeSegment } from "./calendar";
 import { timeFieldClass } from "./lib/field-look";
+import { joinFieldState } from "./lib/field-state";
 import { Calendar } from "./lib/icons";
 import { clearButtonLook, listboxPopup, listboxPopupStarting } from "./lib/listbox";
 import { backdrop } from "./lib/popup";
@@ -84,7 +85,9 @@ export type DatePickerTriggerProps = {
   title?: string;
   /** Draw the title as a placeholder (muted), whatever the value. */
   placeholder?: boolean;
-  /** Edged in the danger tone. */
+  /** Edged in the danger tone. A wrapping `Field` is invalid too.
+   * @default false
+   */
   invalid?: boolean;
   /** The app's own clear button lies over the end: room for it (default: the root's `cleanable`). */
   clearable?: boolean;
@@ -127,6 +130,7 @@ export function DatePicker(props: DatePickerProps) {
 /** The pressed field: a `DateTrigger` that follows the root's open state, value and `disabled`. */
 export function DatePickerTrigger(props: DatePickerTriggerProps) {
   const ctx = useDatePicker();
+  const field = joinFieldState({ invalid: props.invalid, disabled: ctx.root.disabled });
   // The trigger is an element, as an app hands one to `nsh/base` (`trigger={<View …>}`, the shape
   // upstream's demos use): built once, here, and placed by the field without building it again —
   // not a thunk the field would call on every layout.
@@ -135,8 +139,8 @@ export function DatePickerTrigger(props: DatePickerTriggerProps) {
       title={props.title ?? titleOf(ctx)}
       placeholder={props.placeholder ?? ctx.value() == null}
       open={ctx.open()}
-      disabled={ctx.root.disabled}
-      invalid={props.invalid}
+      disabled={field.disabled()}
+      invalid={field.invalid()}
       clearable={props.clearable ?? (ctx.root.cleanable && ctx.value() != null)}
       style={props.style}
       testID={props.testID}
@@ -268,12 +272,14 @@ function titleOf(ctx: DatePickerContextValue): string {
 function triggerOf(ctx: DatePickerContextValue): JSX.Element {
   const trigger = ctx.trigger.get();
   if (trigger) return trigger;
+  const field = joinFieldState({ disabled: ctx.root.disabled });
   return (
     <DateTrigger
       title={titleOf(ctx)}
       placeholder={ctx.value() == null}
       open={ctx.open()}
-      disabled={ctx.root.disabled}
+      disabled={field.disabled()}
+      invalid={field.invalid()}
       // The clear button shows only while a value is chosen.
       clearable={ctx.root.cleanable && ctx.value() != null}
     />

@@ -13,6 +13,7 @@ import {
   type FieldLookOptions,
   type InputVariant,
 } from "./lib/field-look";
+import { joinFieldState } from "./lib/field-state";
 import { createRejectShake } from "./lib/motion";
 import { joinClass, read } from "./lib/utils";
 
@@ -29,7 +30,9 @@ export type InputProps = BaseInputProps & {
    * @default "default"
    */
   variant?: InputVariant;
-  /** Edged in the danger tone, its focus edge too. */
+  /** Edged in the danger tone, its focus edge too. A wrapping `Field` is invalid too.
+   * @default false
+   */
   invalid?: boolean;
   /**
    * Multiline only. `true` grows with the text up to five lines; a number is that cap. The height
@@ -62,11 +65,12 @@ export function Input(props: InputProps) {
     "onBlur",
   ]);
   const focused = signal(false);
+  const field = joinFieldState({ invalid: props.invalid, disabled: props.disabled });
   const look = inputLook({
     variant: () => props.variant,
-    invalid: () => !!props.invalid,
+    invalid: field.invalid,
     readonly: () => !!props.readonly,
-    disabled: () => !!props.disabled,
+    disabled: field.disabled,
     focused: () => focused(),
     multiline: () => !!props.multiline,
   });
@@ -81,6 +85,7 @@ export function Input(props: InputProps) {
   return (
     <BaseInput
       {...rest}
+      disabled={field.disabled()}
       onFocus={() => {
         focused.set(true);
         props.onFocus?.();

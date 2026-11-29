@@ -35,6 +35,7 @@ import {
   fieldSize,
   insetShade,
 } from "./lib/field-look";
+import { joinFieldState } from "./lib/field-state";
 import { Icon, type IconNode } from "./lib/icons";
 import {
   Chevron,
@@ -120,7 +121,9 @@ export type SelectTriggerProps = {
   icon?: IconNode;
   /** Content before the title (a flag, a status's dot). */
   lead?: JSX.Element;
-  /** Edged in the danger tone. */
+  /** Edged in the danger tone. A wrapping `Field` is invalid too.
+   * @default false
+   */
   invalid?: boolean;
   /** The app's own clear button lies over the end: room for it. */
   clearable?: boolean;
@@ -211,6 +214,7 @@ export function Select(props: SelectProps) {
  */
 export function SelectTrigger(props: SelectTriggerProps) {
   const ctx = useSelect();
+  const field = joinFieldState({ invalid: props.invalid, disabled: ctx.root.disabled });
   // The trigger is an element, as an app hands one to `nsh/base` (`trigger={<View …>}`, the shape
   // upstream's demos use): built once, here, and placed by the field without building it again —
   // not a thunk the field would call on every layout. What reads the props and the state stays
@@ -221,8 +225,8 @@ export function SelectTrigger(props: SelectTriggerProps) {
       title={titleOf(ctx)}
       placeholder={ctx.value() == null}
       open={ctx.open()}
-      disabled={ctx.root.disabled}
-      invalid={props.invalid}
+      disabled={field.disabled()}
+      invalid={field.invalid()}
       clearable={props.clearable ?? (ctx.root.cleanable && ctx.value() != null)}
       icon={props.icon}
       lead={props.lead}
@@ -693,12 +697,14 @@ function titleOf(ctx: SelectContextValue): string {
 function triggerOf(ctx: SelectContextValue): JSX.Element {
   const trigger = ctx.trigger.get();
   if (trigger) return trigger;
+  const field = joinFieldState({ disabled: ctx.root.disabled });
   return (
     <Picker
       title={titleOf(ctx)}
       placeholder={ctx.value() == null}
       open={ctx.open()}
-      disabled={ctx.root.disabled}
+      disabled={field.disabled()}
+      invalid={field.invalid()}
       // The clear button shows only while an item is chosen; until then the chevron stays.
       clearable={ctx.root.cleanable && ctx.value() != null}
     />

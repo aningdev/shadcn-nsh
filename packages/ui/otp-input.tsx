@@ -13,6 +13,7 @@ import {
   fieldEdgeClass,
   insetShade,
 } from "./lib/field-look";
+import { joinFieldState } from "./lib/field-state";
 import { createRejectShake } from "./lib/motion";
 import { joinClass, type Live, read } from "./lib/utils";
 
@@ -25,6 +26,10 @@ export type OtpInputProps = BaseOtpInputProps & {
    * @default otpCells
    */
   cells?: string;
+  /** Edged in the danger tone, its focus edge too. A wrapping `Field` is invalid too.
+   * @default false
+   */
+  invalid?: boolean;
   /** A verdict: every cell edged and tinted in its tone. */
   tone?: Live<Tone | undefined>;
   /**
@@ -40,6 +45,7 @@ export function OtpInput(props: OtpInputProps) {
     "class",
     "groupClass",
     "cells",
+    "invalid",
     "tone",
     "reject",
     "style",
@@ -48,7 +54,12 @@ export function OtpInput(props: OtpInputProps) {
     "caretClass",
     "caretStyle",
   ]);
-  const look = otpCellLook({ cells: props.cells, tone: props.tone });
+  const field = joinFieldState({ invalid: props.invalid, disabled: props.disabled });
+  const look = otpCellLook({
+    cells: props.cells,
+    invalid: field.invalid,
+    tone: props.tone,
+  });
   const shake = createRejectShake(() => props.reject);
   // An idle field passes no style of its own: an empty transform would be a different box to the
   // look spread on `nsh/base` in the reference page.
@@ -59,6 +70,7 @@ export function OtpInput(props: OtpInputProps) {
   return (
     <BaseOtpInput
       {...rest}
+      disabled={field.disabled()}
       style={fieldStyle()}
       class={joinClass(fit, props.class)}
       groupClass={joinClass(fit, props.groupClass)}
@@ -90,6 +102,8 @@ interface OtpCellOptions {
   cells?: string;
   /** A verdict: every cell edged and tinted in its tone (or a function reading it). */
   tone?: Live<Tone | undefined>;
+  /** The cells' edge and focus ring take the danger tone. */
+  invalid?: Live<boolean>;
 }
 
 const FILLED_FOCUS_CLASS = {
@@ -113,6 +127,10 @@ function otpCellLook(o?: OtpCellOptions) {
     // after the theme changed wears that theme's form (material's line, winui's box and line).
     get cellClass(): string {
       if (terminal) return terminalOtpCellClass();
+      if (read(o?.invalid)) {
+        const drawn = fieldDrawn(control("field"));
+        return `${cells} items-center justify-center ${fieldCornerClass(drawn)} font-semibold text-foreground ${fieldEdgeClass(drawn)} ${edgeClass({ rest: "border-destructive", invalid: true })} disabled:opacity-50`;
+      }
       const field = fieldDrawn(control("field"));
       const filledFocus = field.focusLine
         ? FILLED_FOCUS_CLASS.line
@@ -128,6 +146,7 @@ function otpCellLook(o?: OtpCellOptions) {
       // so a cell drawn after an appearance change wears that appearance (a shared object passed as
       // it is would keep the one of the render that made it).
       const shade = insetShade();
+      if (read(o?.invalid) && !terminal) return { ...shade, borderColor: colors.destructive };
       return tone
         ? { ...shade, backgroundColor: toneTint(tone), borderColor: toneColor(tone) }
         : shade;
@@ -149,7 +168,7 @@ const fit = terminal ? "" : "max-w-full shrink min-w-0";
 
 /** A terminal cell: a framed box, its line only. */
 function terminalOtpCellClass(): string {
-  return "w-10 h-12 items-center justify-center border border-line font-semibold text-foreground focus:border-brand disabled:opacity-50";
+  return "w-10 h-12 items-center justify-center border border-line font-semibold text-foreground focus:border-brand data-invalid:border-destructive disabled:opacity-50";
 }
 
 /** A verdict's edge on a terminal cell. No tint: the frame is the mark. */

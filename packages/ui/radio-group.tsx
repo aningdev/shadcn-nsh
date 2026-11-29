@@ -1,8 +1,10 @@
 // A radio group: the look (`RadioRing`) and the `Radio` / `RadioGroup` that wear it.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, ViewStyle } from "nsh";
-import { reduceMotion, split, View } from "nsh";
+import type { ViewStyle } from "nsh";
+import { reduceMotion, View } from "nsh";
+import type { JSX } from "nsh";
+import { context, split } from "nsh";
 import {
   Radio as BaseRadio,
   RadioGroup as BaseRadioGroup,
@@ -12,6 +14,7 @@ import {
 
 import { colors, feedback, follow, motion, press, terminal, TERMINAL_ROW } from "../theme";
 import {
+  choiceInvalidFocus,
   ChoiceLight,
   choiceEdge,
   choiceLook,
@@ -21,13 +24,19 @@ import {
   choiceWell,
   type ChoiceSize,
 } from "./lib/choice";
+import { joinFieldState } from "./lib/field-state";
 import { cssMotion } from "./lib/motion";
-import { AsText, joinClass } from "./lib/utils";
+import { AsText, joinClass, type Live, read } from "./lib/utils";
 
 /**
  * `nsh/base`'s RadioGroup. Every base prop passes through.
  */
-export type RadioGroupProps = BaseRadioGroupProps;
+export type RadioGroupProps = BaseRadioGroupProps & {
+  /** The group's value does not pass the app's checks: every item takes the danger edge and ring.
+   * @default false
+   */
+  invalid?: boolean;
+};
 
 /** A radio's variants: `default` a sunk ring, `tile` the whole surface the control. */
 export type RadioVariant = "default" | "tile";
@@ -55,17 +64,28 @@ export type RadioProps = Omit<BaseRadioProps, "children"> & {
   /** A string is the label; anything else is drawn as given. A string label is also the
    * radio's name for screen readers, unless `accessibilityLabel` says otherwise. */
   children?: string | JSX.Element;
+  /** Rejected by the app, or by a wrapping `Field`: the ring and focus ring take the danger tone.
+   * @default false
+   */
+  invalid?: boolean;
 };
 
 /** A radio group's root. The app owns which option is checked. */
 export function RadioGroup(props: RadioGroupProps) {
-  return <BaseRadioGroup {...props} />;
+  const [, rest] = split(props, ["invalid", "children"]);
+  const invalid = joinFieldState({ invalid: props.invalid }).invalid;
+  return (
+    <RadioInvalidContext.Provider value={() => invalid()}>
+      <BaseRadioGroup {...rest}>{props.children}</BaseRadioGroup>
+    </RadioInvalidContext.Provider>
+  );
 }
 
 /** One option in a `RadioGroup` (shadcn `RadioGroupItem`). The ring sits ahead of the label. */
 export function Radio(props: RadioProps) {
   const [, rest] = split(props, [
     "variant",
+    "invalid",
     "indicator",
     "size",
     "children",
@@ -78,18 +98,28 @@ export function Radio(props: RadioProps) {
   ]);
   const tile = props.variant === "tile";
   const scale = choiceScales[props.size ?? "default"];
+  const groupInvalid = () => !!read(RadioInvalidContext());
+  const field = joinFieldState({
+    invalid: () => !!read(props.invalid) || groupInvalid(),
+    disabled: props.disabled,
+  });
+  const invalid = field.invalid;
   const look = tile
-    ? choiceTileLook(() => !!props.checked, { disabled: () => !!props.disabled })
+    ? choiceTileLook(() => !!props.checked, {
+        disabled: field.disabled,
+        invalid,
+      })
     : undefined;
   return (
     <BaseRadio
       {...rest}
+      disabled={field.disabled()}
       class={joinClass("group", props.class)}
       style={[look?.style ?? null, props.style ?? null]}
       hoverStyle={[look?.hoverStyle ?? null, props.hoverStyle ?? null]}
       activeStyle={[look?.activeStyle ?? null, props.activeStyle ?? null]}
       focusVisibleStyle={[
-        look ? look.focusVisibleStyle : feedback.focusRing(),
+        look ? look.focusVisibleStyle : choiceInvalidFocus(invalid(), feedback.focusRing()),
         props.focusVisibleStyle ?? null,
       ]}
       disabledStyle={
@@ -99,7 +129,12 @@ export function Radio(props: RadioProps) {
       }
     >
       <If when={props.indicator ?? true}>
-        <RadioRing on={!!props.checked} scale={scale} disabled={!!props.disabled} />
+        <RadioRing
+          on={!!props.checked}
+          scale={scale}
+          disabled={field.disabled()}
+          invalid={invalid()}
+        />
       </If>
       {/* The page's ink, read here so it follows the appearance: a bare Text is nsh's black. */}
       <AsText style={{ color: colors.foreground }}>{props.children}</AsText>
@@ -116,7 +151,12 @@ export const RadioGroupItem = Radio;
  * face turns over or the ring stays a ring, and its mark all come from the theme's choice recipe
  * (`control("choice")`), read here so the ring follows `selectTheme`.
  */
-export function RadioRing(props: { on: boolean; scale?: number; disabled?: boolean }) {
+export function RadioRing(props: {
+  on: boolean;
+  scale?: number;
+  disabled?: boolean;
+  invalid?: boolean;
+}) {
   const scale = props.scale ?? 1;
   const look = () => choiceLook();
   const size = () => Math.round(look().box * scale);
@@ -128,6 +168,7 @@ export function RadioRing(props: { on: boolean; scale?: number; disabled?: boole
   const ringOnly = () => look().radioCheckedStyle === null;
   const wellStyle = () => choiceWell({ look: look(), disabled: props.disabled });
   const ringBorderColor = () => {
+    if (props.invalid) return colors.destructive;
     if (props.on && !ringOnly() && !props.disabled) return "transparent";
     if (ringOnly() && props.on) return colors.primary;
     return wellStyle().borderColor ?? colors.border;
@@ -176,6 +217,8 @@ export function RadioRing(props: { on: boolean; scale?: number; disabled?: boole
     </View>
   );
 }
+
+const RadioInvalidContext = context<Live<boolean> | null>(null);
 
 // Terminal
 
