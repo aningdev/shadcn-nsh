@@ -542,8 +542,17 @@ export interface ThemeSpec {
   readonly feedback: FeedbackSpec;
   readonly motion: MotionSpec;
   readonly controls: ControlsSpec;
+  /**
+   * The platforms (`platform.os`) where the system draws the controls it has one of (`nsh/mobile`'s
+   * `Switch`, `SegmentedControl`, `DateTimePicker`): a component with a system counterpart renders it
+   * there instead of its own look. Leave it out and every control is drawn by the library.
+   */
+  readonly systemControls?: readonly SystemControlsPlatform[];
   readonly meta?: ThemeMeta;
 }
+
+/** A platform whose system draws the controls (`ThemeSpec.systemControls`). */
+export type SystemControlsPlatform = "ios" | "android";
 
 /** Deep partial helper preserving atomic leaf unions/tuples while allowing sparse tiered/nested patches. */
 export type DeepPartial<T> = T extends readonly unknown[]
@@ -771,6 +780,7 @@ export function defineTheme(input: ThemeSpec | ThemePatch): AppTheme {
           feedback: deepMerge(base.feedback, input.feedback),
           motion: deepMerge(base.motion, input.motion),
           controls: deepMerge(base.controls, input.controls),
+          systemControls: "systemControls" in input ? input.systemControls : base.systemControls,
           meta: input.meta,
         }
       : (input as ThemeSpec);

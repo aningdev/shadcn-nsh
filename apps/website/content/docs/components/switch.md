@@ -146,6 +146,8 @@ The track, border (`switch.edge.off`, `switch.edge.on`, `switch.edge.color`), kn
 - **Material 3** draws a `40 × 24` (`52 × 32` touch; `sm`: `32 × 20` / `40 × 24`) track with an `outline` border when off and an expanding circle knob (`16 → 20 / 24` on, `22 / 28` pressed; `sm`: `12pt` rest).
 - **WinUI 3** draws a `40 × 20` (`44 × 22` touch; `sm`: `32 × 16` / `36 × 18` touch) track with a strong off border (`ControlStrongStrokeColorDefault`) and a `12pt` (`14pt` touch; `sm`: `10pt` / `12pt`) circle knob that enlarges on hover and stretches while pressed.
 
+On iOS the Apple theme hands a lone `default` switch to the system (`systemControls`, see the theme contract): it is a `UISwitch`, on in the theme's `primary`, with the system's size, motion, haptics and VoiceOver, and none of the numbers above apply. A `sm`, `invalid`, labeled or part-styled switch stays drawn there.
+
 A standalone switch adds `focusRing()` shaped to the capsule track and handles disabled appearance directly (dimming via `dimmed.disabled` when `controls.disabled.face` is `keep`, or switching to `disabled.*` surface/ink/edge on Material 3 and WinUI 3).
 
 ### Sizes

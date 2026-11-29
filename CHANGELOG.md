@@ -4,6 +4,7 @@
 
 ### Added
 
+- **The Apple theme uses the system's switch on iOS.** Themes gain `systemControls`, the platforms where the system draws the controls it has; `apple` lists `ios`, so a lone default-size `Switch` there is a `UISwitch` (Liquid Glass on iOS 26) with the system's motion, haptics and VoiceOver. A `sm`, invalid, labeled or part-styled switch, other themes, and macOS and the web keep the drawn switch. `Segmented`, `DatePicker` and `TimeField` follow.
 - **Components re-export the `nsh/base` types their props use.** `Sheet` (`SheetDetent`), `DatePicker` (`DateMatcher`, `DateRangePreset`, `HourCycle`), `DataTable` (`DataTableColumn`, `DataTableSort`, `DataTableSelection`, `DataTablePress`, `DataTableColumnPress`, `DataTableRef`), `Tree` (`TreeItem`, `TreeRef`), `DiffView` (`DiffStats`, `DiffViewRef`), `TextView` (`TextViewCustomNode`), `Slider` (`SliderValue`) and `Scrollbar` (`ScrollbarMode`): an app types its data from the component it copied, without importing `nsh/base`. The demos and the showcase now import them this way.
 
 ### Changed
