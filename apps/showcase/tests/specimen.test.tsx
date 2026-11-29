@@ -1,7 +1,7 @@
 // Theme Specimen: the page opens, and each theme button rewrites the contract readout.
 import { open, test } from "nsh/test";
 
-/** A desktop window: the sidebar column and the chosen demo beside it. */
+/** A desktop window: the navigation column and the chosen demo beside it. */
 const wide = { platform: "macos", width: 1024, height: 700, clock: {} } as const;
 
 test("Theme Specimen switches Apple, Material, WinUI 3, Editorial Paper, and back to NSH Gallery", async () => {

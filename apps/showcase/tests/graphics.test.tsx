@@ -1,16 +1,16 @@
-// Canvas, Shader and Photos: each official gallery scene opens from the sidebar, draws its first
+// Canvas, Shader and Photos: each official gallery scene opens from the navigation column, draws its first
 // card and answers its main interaction. The last tests check the phone push, both appearances and
 // the shadcn palette, so a scene that only works in one layout or theme is caught here.
 import { expect, open, test } from "nsh/test";
 
-/** A desktop window: the sidebar column and the chosen demo beside it. */
+/** A desktop window: the navigation column and the chosen demo beside it. */
 const wide = { platform: "macos", width: 1024, height: 700 } as const;
 /** A phone: the index, demos pushed onto its stack. */
 const phone = { platform: "ios", width: 390, height: 844 } as const;
 
 type App = Awaited<ReturnType<typeof open>>;
 
-/** Opens a demo by its sidebar entry and waits for a text only that demo draws. */
+/** Opens a demo by its navigation-row entry and waits for a text only that demo draws. */
 async function show(app: App, name: string, marker: string) {
   await app.press(`label:${name}`);
   await app.waitFor(`text:${marker}`);
@@ -76,7 +76,7 @@ test("Canvas and Photos push onto a phone's stack", async () => {
 test("every graphics scene draws in the dark and the shadcn palette", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("dark");
-  await app.press("text:NSH Gallery");
+  await app.press("label:Choose palette");
   await app.press("text:shadcn/ui");
   await app.wait(300);
   for (const [name, marker] of [

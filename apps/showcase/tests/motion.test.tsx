@@ -1,10 +1,10 @@
-// The Motion demos' behavior, one test per demo: each opens from the sidebar (a phone pushes it
+// The Motion demos' behavior, one test per demo: each opens from the navigation column (a phone pushes it
 // onto its stack) and its scenes work as the official gallery's do, built with this library's
 // parts. The app itself is the fixture (`../App.tsx`); the gallery's `animations` and `gestures`
 // tests are the pattern these follow.
 import { expect, open, test } from "nsh/test";
 
-/** A desktop window: the sidebar column and the chosen demo beside it. */
+/** A desktop window: the navigation column and the chosen demo beside it. */
 const wide = { platform: "macos", width: 1024, height: 700, clock: {} } as const;
 /** A phone: the index, demos pushed onto its stack. */
 const phone = { platform: "ios", clock: {} } as const;
@@ -98,7 +98,7 @@ test("the shadcn palette redraws an Animations caption", async () => {
   await app.press("label:Animations");
   await app.waitFor("text:Orbits, one turn in 3.2 s");
   const ink = app.spanStyle("text:Orbits, one turn in 3.2 s").color;
-  await app.press("text:NSH Gallery");
+  await app.press("label:Choose palette");
   await app.press("text:shadcn/ui");
   await app.wait(300);
   expect(app.storage()["palette"]).toBe("shadcn");

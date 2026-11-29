@@ -1,17 +1,17 @@
-// The Platform demos' behavior, one test per demo: each opens from the sidebar (a phone pushes it
+// The Platform demos' behavior, one test per demo: each opens from the navigation column (a phone pushes it
 // onto its stack), what only it draws is waited for, and each scene that works without a host
 // capability is exercised once. Host-dependent scenes (the tray icon, a global shortcut, a
 // notification, an update check) are only drawn: registering one would touch this machine.
 import { expect, open, test } from "nsh/test";
 
-/** A desktop window: the sidebar column and the chosen demo beside it. */
+/** A desktop window: the navigation column and the chosen demo beside it. */
 const wide = { platform: "macos", width: 1024, height: 700, clock: {} } as const;
 /** A phone: the index, demos pushed onto its stack. */
 const phone = { platform: "ios", clock: {} } as const;
 
 type App = Awaited<ReturnType<typeof open>>;
 
-/** Every demo of the group with a text only it draws: the sidebar name and the page's first mark. */
+/** Every demo of the group with a text only it draws: the navigation-row name and the page's first mark. */
 const TOURS: [name: string, marker: string][] = [
   ["System", "Environment"],
   ["Storage", "Stored keys"],
@@ -23,7 +23,7 @@ const TOURS: [name: string, marker: string][] = [
   ["Standard APIs", "Utilities"],
 ];
 
-/** Opens a demo by its sidebar entry and waits for `marker`, a text only that demo draws. */
+/** Opens a demo by its navigation-row entry and waits for `marker`, a text only that demo draws. */
 async function show(app: App, name: string, marker: string) {
   await app.press(`label:${name}`);
   await app.waitFor(`text:${marker}`);
@@ -94,7 +94,7 @@ test("Platform: a phone pushes the demos onto its stack", async () => {
 test("Platform: every demo draws in the dark and the shadcn palette", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("dark");
-  await app.press("text:NSH Gallery");
+  await app.press("label:Choose palette");
   await app.press("text:shadcn/ui");
   await app.wait(300);
   for (const [name, marker] of TOURS) {

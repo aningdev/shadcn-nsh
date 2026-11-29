@@ -8,17 +8,17 @@ import type { JSX, TextStyle, ViewStyle } from "nsh";
 
 import { Icon } from "@/packages/ui/lib/icons";
 
-/** The column the shell shows beside a demo on a desktop (`SidebarProvider`'s width). */
-const SIDEBAR = 256;
+/** The width of the desktop shell's navigation column beside a demo. */
+const NAVIGATION_WIDTH = 256;
 
 /**
- * A desktop: the shell shows its sidebar and a demo gets the rest. Read it where it decides a
- * layout, so a resize redraws.
+ * A desktop: the shell shows its navigation column and a demo gets the rest. Read it where it
+ * decides a layout, so a resize redraws.
  */
 export const desktop = computed(() => windowSize().width >= (platform.desktop ? 700 : 900));
 
-/** The width the demo draws into: the window less the sidebar while the shell shows one. */
-export const paneWidth = () => windowSize().width - (desktop() ? SIDEBAR : 0);
+/** The width the demo draws into: the window less the navigation column while the shell shows one. */
+export const paneWidth = () => windowSize().width - (desktop() ? NAVIGATION_WIDTH : 0);
 
 /** One device pixel, in points (reading it in a binding follows the screen). */
 export const hairline = () => 1 / pixelRatio();

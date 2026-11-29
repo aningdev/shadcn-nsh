@@ -28,7 +28,7 @@ const SITE_PALETTE_KEY = `nsh:${demos.id}:${PALETTE_KEY}`;
 /** The appearance the app is shown in: the system's, or light or dark whatever the system shows. */
 export type Appearance = "system" | "light" | "dark";
 
-/** The appearance chosen (the sidebar footer's control, the phone's theme menu). */
+/** The appearance chosen (the shell's icon menu, on a desktop or a phone). */
 export const appearance = signal<Appearance>("system");
 
 /** Shows the app in `next` and keeps the choice. */

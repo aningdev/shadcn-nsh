@@ -13,6 +13,11 @@
 - **Open anchored triggers keep their hover fill and report `aria-expanded` (#446).** `Button` takes `expanded`; Popover and Menu string triggers pass their open state to it, and `secondary`, `outline` and `ghost` stay lit until the popup closes, as in shadcn. An element trigger keeps its own look and gets the open state from `nsh/base` (`expandedStyle`).
 - **`Field` now carries `invalid` and `disabled` to its label, title, description and controls.** The controls join these with their own state, and Checkbox, Switch, RadioGroup, NumberInput and OtpInput accept `invalid` with the theme's danger edge and focus ring (#447).
 - **Every component page now lists each part's own props from its source.** Generated API tables show the shell's props, their types and their `@default` values; `bun run check` fails when a table lags the component, naming the page and part. The parts table, pass-through notes and examples stay handwritten.
+- **The showcase picks its palette and appearance from two icon menus.** The desktop header and the phone index carry palette and appearance icon buttons, each opening a menu with the current choice checked; the old selects and segmented control are gone.
+
+### Removed
+
+- `sidebar`: removed. Apps compose navigation from `split-view`, `title-bar` and TabBar.
 
 ### Fixed
 

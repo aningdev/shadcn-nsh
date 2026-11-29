@@ -1,8 +1,8 @@
-// The Overlays, Avatar and Progress demos: each opens from the sidebar, its main scene works, and
+// The Overlays, Avatar and Progress demos: each opens from the navigation column, its main scene works, and
 // its colors follow the scheme and the palette. The app is the fixture (`../App.tsx`).
 import { expect, open, test } from "nsh/test";
 
-/** A desktop window: the sidebar and the chosen demo beside it. */
+/** A desktop window: the navigation column and the chosen demo beside it. */
 const wide = { platform: "macos", width: 1024, height: 700, clock: {} } as const;
 /** A phone: the index, demos pushed onto its stack. */
 const phone = { platform: "ios", clock: {} } as const;
@@ -109,7 +109,7 @@ test("the shadcn palette redraws an overlay demo's themed color", async () => {
   await app.press("label:Popover");
   await app.waitFor("text:Share a document");
   const ink = app.spanStyle("text:Share a document").color;
-  await app.press("text:NSH Gallery");
+  await app.press("label:Choose palette");
   await app.press("text:shadcn/ui");
   await app.wait(300);
   expect(app.spanStyle("text:Share a document").color).not.toBe(ink);

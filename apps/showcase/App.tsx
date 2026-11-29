@@ -1,55 +1,35 @@
-import { activeTheme, colors, rounded, shape } from "@shadcn-nsh/theme";
+import { activeTheme, colors, hovered, rounded, shape } from "@shadcn-nsh/theme";
 // The showcase's shell, after the official NSH Gallery (`references/nsh/examples/gallery/App.tsx`):
-// a desktop gets a sidebar of the demos grouped by what each is for, beside the chosen demo under
-// a page header (its group, its name, one line of what it shows); a phone gets the index as one
-// list, and a press pushes the demo onto a nav stack. A search field filters the sidebar.
+// a desktop gets a navigation column of the demos grouped by what each is for, beside the chosen
+// demo under a header (its group, its name, one line of what it shows); a phone gets the index as
+// one list, and a press pushes the demo onto a nav stack. A search field filters the column.
 //
 // The parts are this library's (`packages/ui`) and the colors the theme's, never a literal; the
-// palette and the appearance are chosen in the app (`theme.ts`) and switch live. What is not here:
-// sounds, and the Gallery's own demo-adapter layer (`Stage`, `Split`, …), which belongs to the docs
-// demos alone.
-import { ChevronRight, Palette } from "lucide";
+// palette and the appearance are chosen from two icon menus (`theme.ts`) and switch live. What is
+// not here: sounds, and the Gallery's own demo-adapter layer (`Stage`, `Split`, …), which belongs
+// to the docs demos alone.
+import { ChevronRight, Monitor, Moon, Palette, Sun } from "lucide";
+import type { JSX } from "nsh";
 import { computed, mount, platform, Scroll, signal, Text, View, windowSize } from "nsh";
+import { isAvailable } from "nsh/desktop";
 
 import { PALETTES } from "@/apps/website/demos/palettes";
 import { IconButton } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
 import { Icon } from "@/packages/ui/lib/icons";
 import { ThemeTransition } from "@/packages/ui/lib/motion";
+import { Menu, MenuContent, MenuLabel, MenuRadioItem, MenuTrigger } from "@/packages/ui/menu";
 import { createNavStack, NavPage, NavStack } from "@/packages/ui/nav-stack";
-import {
-  Popover,
-  PopoverContent,
-  PopoverHeader,
-  PopoverTitle,
-  PopoverTrigger,
-} from "@/packages/ui/popover";
 import { Pressable } from "@/packages/ui/pressable";
-import { Segmented, SegmentedItem, SegmentedList } from "@/packages/ui/segmented";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/packages/ui/select";
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarGroupLabel,
-  SidebarHeader,
-  SidebarInset,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  sidebarMenuButtonLook,
-  SidebarProvider,
-  SidebarTrigger,
-  useSidebar,
-} from "@/packages/ui/sidebar";
+  SplitView,
+  SplitViewDetail,
+  SplitViewHeader,
+  SplitViewSidebar,
+  SplitViewTrigger,
+  type ColumnVisibility,
+} from "@/packages/ui/split-view";
+import { TitleBar, TITLE_BAR_HEIGHT } from "@/packages/ui/title-bar";
 
 import { actions } from "./groups/actions";
 import { apps } from "./groups/apps";
@@ -87,9 +67,16 @@ type Route = { name: "home" } | { name: "demo"; demo: DemoEntry };
 /** The phone's stack: the index at its bottom, a demo pushed onto it. */
 const nav = createNavStack<Route>([{ name: "home" }]);
 
-/** Whether the window takes the desktop layout: a sidebar of the demos and the chosen one beside
- * it. Desktops and the web from 700 pt wide, other platforms from 900 — the phone layout below. */
+/** The desktop's two columns: each is a stack of its own, with one page. */
+const sidebarNav = createNavStack(["sidebar"]);
+const detailNav = createNavStack(["detail"]);
+
+/** Whether the window takes the desktop layout: a column of demos and the chosen one beside it.
+ * Desktops and the web from 700 pt wide, other platforms from 900 — the phone layout below. */
 const desktop = computed(() => windowSize().width >= (platform.desktop ? 700 : 900));
+
+/** Which columns the desktop shows. The header's trigger owns the same value. */
+const columnVisibility = signal<ColumnVisibility>("all");
 
 /** The demo the desktop layout shows. */
 const selected = signal<DemoEntry>(groups[0].demos[0]);
@@ -97,7 +84,7 @@ const selected = signal<DemoEntry>(groups[0].demos[0]);
 /** Shows a demo in the desktop layout. */
 const select = (demo: DemoEntry) => selected.set(demo);
 
-/** What the sidebar's search field holds. */
+/** What the column's search field holds. */
 const query = signal("");
 
 /** The groups and demos whose name or group matches the search, groups left empty dropped. */
@@ -119,235 +106,284 @@ const groupOf = (demo: DemoEntry) =>
   groups.find((group) => group.demos.some((entry) => entry.name === demo.name))?.title ??
   "Showcase";
 
-/**
- * The theme controls, shared by the sidebar's footer and the phone's menu: the palette of
- * `palettes.ts` (the one list the docs site offers too) and the appearance.
- */
-function ThemeControls(props: { stacked?: boolean }) {
-  const choose = (value: string | null) => {
-    const chosen = PALETTES.find((p) => p.id === value);
-    if (chosen) choosePalette(chosen.id);
-  };
-  const selector = (
-    <Select value={palette()} onChange={({ value }) => choose(value)}>
-      <SelectTrigger icon={Palette}>
-        <SelectValue placeholder="NSH Gallery" />
-      </SelectTrigger>
-      <SelectContent style={props.stacked ? { width: 220 } : { width: 150 }}>
-        <Each of={PALETTES}>
-          {(entry) => <SelectItem value={entry().id}>{entry().label}</SelectItem>}
-        </Each>
-      </SelectContent>
-    </Select>
-  );
-  const appearanceControl = (
-    <Segmented
-      value={appearance()}
-      onValueChange={(next) =>
-        setAppearance((next === "light" || next === "dark" ? next : "system") as Appearance)
-      }
-    >
-      <SegmentedList size="sm" fill>
-        <SegmentedItem value="system">System</SegmentedItem>
-        <SegmentedItem value="light">Light</SegmentedItem>
-        <SegmentedItem value="dark">Dark</SegmentedItem>
-      </SegmentedList>
-    </Segmented>
-  );
-  return (
-    <View style={{ gap: 10 }}>
-      {selector}
-      {appearanceControl}
-    </View>
-  );
-}
+/** The appearance's icon: what is shown now, not the menu's open state. */
+const appearanceIcon = () =>
+  appearance() === "light" ? Sun : appearance() === "dark" ? Moon : Monitor;
 
-/** The phone's and folded rail's theme control: one button, the controls in its popover. */
-function ThemeMenu(props: {
-  placement?: "top" | "bottom" | "left" | "right";
-  align?: "start" | "center" | "end";
-  size?: "default" | "lg";
-}) {
+/** The palette picker: a palette icon opening a menu of `PALETTES`, the current one checked. */
+function PaletteMenu() {
   const open = signal(false);
   return (
-    <Popover open={open()} onOpenChange={({ open: next }) => open.set(next)}>
-      <PopoverTrigger>
-        <IconButton size={props.size} accessibilityLabel="Theme settings">
+    <Menu open={open()} onOpenChange={({ open: next }) => open.set(next)}>
+      <MenuTrigger>
+        <IconButton accessibilityLabel="Choose palette" selected={open()}>
           <Icon icon={Palette} size={17} tint={colors.foreground} />
         </IconButton>
-      </PopoverTrigger>
-      <PopoverContent
-        placement={props.placement ?? "bottom"}
-        align={props.align}
-        offset={8}
+      </MenuTrigger>
+      <MenuContent
+        placement="bottom"
+        align="end"
+        offset={4}
         margin={12}
-        width={240}
+        popupStyle={{ width: 220 }}
       >
-        <PopoverHeader>
-          <PopoverTitle style={{ fontSize: 14, fontWeight: "600", color: colors.foreground }}>
-            Theme
-          </PopoverTitle>
-        </PopoverHeader>
-        <ThemeControls stacked />
-      </PopoverContent>
-    </Popover>
-  );
-}
-
-/** A demo row of the sidebar: its icon, its name, the chosen fill under the one shown. */
-function SidebarRow(props: { demo: DemoEntry }) {
-  const sidebar = useSidebar();
-  const look = sidebarMenuButtonLook({
-    open: () => sidebar.open,
-    collapsible: () => "icon" as const,
-    size: () => "default" as const,
-    active: () => selected().name === props.demo.name,
-  });
-  return (
-    <SidebarMenuItem>
-      <SidebarMenuButton
-        isActive={selected().name === props.demo.name}
-        tooltip={props.demo.name}
-        accessibilityLabel={props.demo.name}
-        onPress={() => select(props.demo)}
-      >
-        <Icon icon={props.demo.icon} size={look.glyph.size} tint={look.glyph.tint} />
-        <Text style={look.label}>{props.demo.name}</Text>
-      </SidebarMenuButton>
-    </SidebarMenuItem>
-  );
-}
-
-/** The desktop layout's sidebar: the app's name and the search, the demos by group, the theme. */
-function SidebarColumn() {
-  const sidebar = useSidebar();
-  const folded = () => sidebar.state === "collapsed" && !sidebar.isMobile;
-  return (
-    <Sidebar collapsible="icon">
-      <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton size="lg" tooltip="Showcase">
-              <View
-                style={{
-                  width: 30,
-                  height: 30,
-                  alignItems: "center",
-                  justifyContent: "center",
-                  ...rounded(shape.control),
-                  backgroundColor: colors.muted,
-                }}
+        <>
+          <MenuLabel>Palette</MenuLabel>
+          <Each of={PALETTES}>
+            {(entry) => (
+              <MenuRadioItem
+                checked={palette() === entry().id}
+                onSelect={() => choosePalette(entry().id)}
               >
-                <Icon icon={Palette} size={15} tint={colors.mutedForeground} />
-              </View>
-              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-                <Text style={{ fontSize: 13, fontWeight: "600", color: colors.foreground }}>
-                  Showcase
-                </Text>
-                <Text style={{ fontSize: 11, color: colors.mutedForeground }}>
-                  shadcn-nsh · NSH's gallery
-                </Text>
-              </View>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
+                {entry().label}
+              </MenuRadioItem>
+            )}
+          </Each>
+        </>
+      </MenuContent>
+    </Menu>
+  );
+}
+
+/** The appearance picker: an icon of the current choice opening a menu of the three. */
+function AppearanceMenu() {
+  const open = signal(false);
+  const options: { id: Appearance; label: string; icon: typeof Monitor }[] = [
+    { id: "system", label: "System", icon: Monitor },
+    { id: "light", label: "Light", icon: Sun },
+    { id: "dark", label: "Dark", icon: Moon },
+  ];
+  return (
+    <Menu open={open()} onOpenChange={({ open: next }) => open.set(next)}>
+      <MenuTrigger>
+        <IconButton accessibilityLabel="Appearance" selected={open()}>
+          <Icon icon={appearanceIcon()} size={17} tint={colors.foreground} />
+        </IconButton>
+      </MenuTrigger>
+      <MenuContent
+        placement="bottom"
+        align="end"
+        offset={4}
+        margin={12}
+        popupStyle={{ width: 180 }}
+      >
+        <>
+          <MenuLabel>Appearance</MenuLabel>
+          <Each of={options}>
+            {(entry) => (
+              <MenuRadioItem
+                checked={appearance() === entry().id}
+                onSelect={() => setAppearance(entry().id)}
+              >
+                {entry().label}
+              </MenuRadioItem>
+            )}
+          </Each>
+        </>
+      </MenuContent>
+    </Menu>
+  );
+}
+
+/**
+ * A column's bar on a desktop window is `TitleBar`: the base keeps its content clear of the
+ * window controls where the bar meets them, including when the navigation column hides. The bar
+ * inside it is the split view's own; on the web and phones there is no window, so it stands alone.
+ */
+function ColumnHeader(props: {
+  column: "sidebar" | "content" | "detail";
+  title?: string;
+  leading?: JSX.Element;
+  trailing?: JSX.Element;
+}) {
+  const bar = (
+    <SplitViewHeader
+      column={props.column}
+      title={props.title}
+      leading={props.leading}
+      trailing={props.trailing}
+      style={
+        isAvailable
+          ? { height: TITLE_BAR_HEIGHT, borderBottomWidth: 0, paddingHorizontal: 0 }
+          : undefined
+      }
+    />
+  );
+  return isAvailable ? (
+    <TitleBar
+      style={{ backgroundColor: colors.background }}
+      contentStyle={{ paddingHorizontal: 0 }}
+    >
+      {bar}
+    </TitleBar>
+  ) : (
+    bar
+  );
+}
+
+/** The desktop's navigation column: the brand, a search field and the demos by group. */
+function SidebarColumn() {
+  const brand = (
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12 }}>
+      <View
+        style={{
+          width: 30,
+          height: 30,
+          alignItems: "center",
+          justifyContent: "center",
+          ...rounded(shape.control),
+          backgroundColor: colors.muted,
+        }}
+      >
+        <Icon icon={Palette} size={15} tint={colors.mutedForeground} />
+      </View>
+      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+        <Text style={{ fontSize: 13, fontWeight: "600", color: colors.foreground }}>Showcase</Text>
+        <Text style={{ fontSize: 11, color: colors.mutedForeground }}>
+          shadcn-nsh · NSH's gallery
+        </Text>
+      </View>
+    </View>
+  );
+  return (
+    <SplitViewSidebar header={<ColumnHeader column="sidebar" leading={brand} />}>
+      <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}>
         <Input
           value={query()}
           onChange={({ value }) => query.set(value)}
           placeholder="Search demos"
           accessibilityLabel="Search demos"
         />
-      </SidebarHeader>
-      <SidebarContent>
-        <Each of={found()}>
-          {(group) => (
-            <SidebarGroup>
-              <SidebarGroupLabel>{group().title}</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <Each of={group().demos}>{(demo) => <SidebarRow demo={demo()} />}</Each>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          )}
-        </Each>
-        <If when={found().length === 0}>
-          <Text
-            style={{
-              fontSize: 12,
-              color: colors.mutedForeground,
-              paddingHorizontal: 16,
-              paddingTop: 8,
-            }}
-          >
-            {`No demo matches “${query().trim()}”`}
-          </Text>
-        </If>
-      </SidebarContent>
-      <SidebarFooter>
-        <If when={folded()} else={<ThemeControls />}>
-          <ThemeMenu placement="right" align="end" size="lg" />
-        </If>
-      </SidebarFooter>
-    </Sidebar>
+      </View>
+      <Scroll style={{ flex: 1 }}>
+        <View style={{ paddingHorizontal: 8, paddingBottom: 20, gap: 12 }}>
+          <Each of={found()}>
+            {(group) => (
+              <View style={{ gap: 2 }}>
+                <Text
+                  style={{
+                    paddingHorizontal: 8,
+                    paddingTop: 4,
+                    fontSize: 11,
+                    fontWeight: "600",
+                    letterSpacing: 0.3,
+                    color: colors.mutedForeground,
+                  }}
+                >
+                  {group().title.toUpperCase()}
+                </Text>
+                <Each of={group().demos}>
+                  {(entry) => {
+                    const demo = entry();
+                    const active = () => selected().name === demo.name;
+                    return (
+                      <Pressable
+                        accessibilityLabel={demo.name}
+                        selected={active()}
+                        onPress={() => select(demo)}
+                        hoverStyle={active() ? undefined : hovered()}
+                        style={{
+                          minHeight: 34,
+                          flexDirection: "row",
+                          alignItems: "center",
+                          gap: 10,
+                          paddingHorizontal: 8,
+                          ...rounded(shape.control),
+                          backgroundColor: active() ? colors.accent : colors.background,
+                        }}
+                      >
+                        <Icon
+                          icon={demo.icon}
+                          size={16}
+                          tint={active() ? colors.brand : colors.mutedForeground}
+                        />
+                        <Text
+                          style={{
+                            flex: 1,
+                            numberOfLines: 1,
+                            fontSize: 13,
+                            color: active() ? colors.foreground : colors.mutedForeground,
+                          }}
+                        >
+                          {demo.name}
+                        </Text>
+                      </Pressable>
+                    );
+                  }}
+                </Each>
+              </View>
+            )}
+          </Each>
+          <If when={found().length === 0}>
+            <Text style={{ fontSize: 12, color: colors.mutedForeground, paddingHorizontal: 8 }}>
+              {`No demo matches “${query().trim()}”`}
+            </Text>
+          </If>
+        </View>
+      </Scroll>
+    </SplitViewSidebar>
   );
 }
 
-/** The chosen demo under its page header: where it is (its group and its name) and one line of
- * what it shows. The sidebar's trigger shows while the column is hidden. */
+/** The chosen demo's column: the trigger, its place in the index and the two theme menus above the
+ * screen. */
 function DemoPane() {
   const entry = () => selected();
+  const shown = () => columnVisibility() === "all" || columnVisibility() === "automatic";
+  const header = (
+    <ColumnHeader
+      column="detail"
+      leading={
+        <SplitViewTrigger
+          columnVisibility={columnVisibility()}
+          onColumnVisibilityChange={({ columnVisibility: next }) => columnVisibility.set(next)}
+          accessibilityLabel={shown() ? "Hide the sidebar" : "Show the sidebar"}
+        />
+      }
+      title={`${groupOf(entry())} › ${entry().name}`}
+      trailing={
+        <View style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 8 }}>
+          <Text
+            style={{
+              flex: 1,
+              minWidth: 0,
+              numberOfLines: 1,
+              fontSize: 12,
+              color: colors.mutedForeground,
+            }}
+          >
+            {entry().detail}
+          </Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
+            <PaletteMenu />
+            <AppearanceMenu />
+          </View>
+        </View>
+      }
+    />
+  );
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <View
-        style={{
-          height: 44,
-          flexShrink: 0,
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 8,
-          paddingHorizontal: 12,
-          borderBottomWidth: 1,
-          borderBottomColor: colors.border,
-        }}
-      >
-        <SidebarTrigger />
-        <Text style={{ fontSize: 13, color: colors.mutedForeground }}>{groupOf(entry())}</Text>
-        <Icon icon={ChevronRight} size={12} tint={colors.faint} />
-        <Text style={{ fontSize: 13, fontWeight: "600", color: colors.foreground, flexShrink: 0 }}>
-          {entry().name}
-        </Text>
-        <Text
-          style={{
-            flex: 1,
-            minWidth: 0,
-            numberOfLines: 1,
-            fontSize: 13,
-            color: colors.mutedForeground,
-          }}
-        >
-          {entry().detail}
-        </Text>
-      </View>
+    <SplitViewDetail header={header}>
       <View style={{ flex: 1 }}>
         {(() => {
           const Screen = entry().screen;
           return <Screen />;
         })()}
       </View>
-    </View>
+    </SplitViewDetail>
   );
 }
 
-/** The desktop layout: a sidebar of the demos and the chosen one beside it. */
+/** The desktop layout: a navigation column of demos and the chosen one beside it. */
 function Desktop() {
   return (
-    <SidebarProvider>
-      <SidebarColumn />
-      <SidebarInset>
-        <DemoPane />
-      </SidebarInset>
-    </SidebarProvider>
+    <SplitView
+      style={{ flex: 1, backgroundColor: colors.background }}
+      columnVisibility={columnVisibility()}
+      onColumnVisibilityChange={({ columnVisibility: next }) => columnVisibility.set(next)}
+      sidebar={<NavStack state={sidebarNav}>{() => <SidebarColumn />}</NavStack>}
+      detail={<NavStack state={detailNav}>{() => <DemoPane />}</NavStack>}
+    />
   );
 }
 
@@ -408,7 +444,15 @@ function IndexRow(props: { demo: DemoEntry; first: boolean }) {
 /** The phone's index: the demos by group, a card of rows per group. */
 function Index() {
   return (
-    <NavPage title="Showcase" headerRight={<ThemeMenu />}>
+    <NavPage
+      title="Showcase"
+      headerRight={
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
+          <PaletteMenu />
+          <AppearanceMenu />
+        </View>
+      }
+    >
       <Scroll style={{ flex: 1, backgroundColor: colors.background }}>
         <View style={{ paddingTop: 12, paddingBottom: 40, gap: 24 }}>
           <Each of={found()}>

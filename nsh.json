@@ -76,7 +76,6 @@
     "shadcn-nsh/select": "packages/ui/select.tsx",
     "shadcn-nsh/separator": "packages/ui/separator.tsx",
     "shadcn-nsh/sheet": "packages/ui/sheet.tsx",
-    "shadcn-nsh/sidebar": "packages/ui/sidebar.tsx",
     "shadcn-nsh/skeleton": "packages/ui/skeleton.tsx",
     "shadcn-nsh/slider": "packages/ui/slider.tsx",
     "shadcn-nsh/spinner": "packages/ui/spinner.tsx",

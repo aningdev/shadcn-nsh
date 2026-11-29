@@ -23,7 +23,7 @@ export const navigation: DemoEntry[] = [
   {
     name: "SplitView",
     detail:
-      "Mailboxes, messages and a message in columns: a sidebar that hides, one column at a time on a phone, each column's pages kept",
+      "Mailboxes, messages and a message in columns: a navigation column that hides, one column at a time on a phone, each column's pages kept",
     icon: Columns3,
     screen: lazy(() => import("../demos/split-view").then((m) => m.SplitViewDemo)),
   },
@@ -62,8 +62,7 @@ export const navigation: DemoEntry[] = [
   },
   {
     name: "Tree",
-    detail:
-      "A project explorer, a settings sidebar, 10 100 items that stay fast, a read-only outline",
+    detail: "A project explorer, a settings tree, 10 100 items that stay fast, a read-only outline",
     icon: FolderTree,
     screen: lazy(() => import("../demos/tree").then((m) => m.TreeDemo)),
   },

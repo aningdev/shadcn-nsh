@@ -70,7 +70,6 @@ export * from "./message";
 export * from "./attachment";
 export * from "./message-scroller";
 export * from "./navigation-menu";
-export * from "./sidebar";
 export * from "./terminal";
 export * from "./editor";
 export * from "./nav-stack";

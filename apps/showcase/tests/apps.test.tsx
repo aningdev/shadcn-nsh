@@ -4,20 +4,20 @@
 // so a scene that only works on a desktop or only in the light is caught here.
 import { expect, open, test } from "nsh/test";
 
-/** A desktop window: the sidebar column and the chosen demo beside it. */
+/** A desktop window: the navigation column and the chosen demo beside it. */
 const wide = { platform: "macos", width: 1024, height: 700 } as const;
 /** A phone: the index, demos pushed onto its stack. */
 const phone = { platform: "ios", width: 390, height: 844 } as const;
 
 type App = Awaited<ReturnType<typeof open>>;
 
-/** Every demo of the group with a text only it draws: the sidebar name and its first mark. */
+/** Every demo of the group with a text only it draws: the navigation-row name and its first mark. */
 const TOURS: [name: string, marker: string][] = [
   ["Stocks", "Composite"],
   ["AI Chat", "How can I help?"],
 ];
 
-/** Opens a demo by its sidebar entry and waits for `marker`, a text only that demo draws. */
+/** Opens a demo by its navigation-row entry and waits for `marker`, a text only that demo draws. */
 async function show(app: App, name: string, marker: string) {
   await app.press(`label:${name}`);
   await app.waitFor(`text:${marker}`);
@@ -165,7 +165,7 @@ test("a phone pushes both apps onto its stack", async () => {
 test("every App draws in the dark and the shadcn palette", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("dark");
-  await app.press("text:NSH Gallery");
+  await app.press("label:Choose palette");
   await app.press("text:shadcn/ui");
   await app.wait(300);
   for (const [name, marker] of TOURS) {

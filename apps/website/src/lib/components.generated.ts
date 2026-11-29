@@ -639,15 +639,6 @@ export const components: ComponentDoc[] = [
     description: "A hairline across the content, or down a row.",
   },
   {
-    slug: "sidebar",
-    title: "Sidebar",
-    kind: "own",
-    shadcn: "sidebar",
-    nshElement: null,
-    description:
-      "An app's navigation column beside its page — folded to a strip of icons, or sliding in as a sheet on a phone.",
-  },
-  {
     slug: "skeleton",
     title: "Skeleton",
     kind: "own",
