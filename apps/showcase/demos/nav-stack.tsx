@@ -54,7 +54,6 @@ import {
   UrlScheme,
   View,
 } from "nsh";
-import { type SheetDetent } from "nsh/base";
 import { BackHandler } from "nsh/mobile";
 
 import {
@@ -74,6 +73,7 @@ import { Icon } from "@/packages/ui/lib/icons";
 import { sectionSurface } from "@/packages/ui/lib/surface";
 import { createNavStack, NavPage, NavStack } from "@/packages/ui/nav-stack";
 import { Pressable } from "@/packages/ui/pressable";
+import type { SheetDetent } from "@/packages/ui/sheet";
 import { Stat } from "@/packages/ui/stat";
 
 import { hint, LabeledToggle, PageBar } from "./navigation-shared";

@@ -4,10 +4,9 @@
 // what the app heard from the drags beside them.
 import type { JSX } from "nsh";
 import { mount, signal, Text, View } from "nsh";
-import type { SliderValue } from "nsh/base";
 
 import { controlSize, plainRow, RowLabel, sectionSurface } from "@/packages/ui/lib/surface";
-import { Slider, sliderValueStyle } from "@/packages/ui/slider";
+import { Slider, sliderValueStyle, type SliderValue } from "@/packages/ui/slider";
 
 import { DemoPage } from "./kit";
 import { desktop, Log, Panel, Split, ui } from "./stage";

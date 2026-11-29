@@ -34,7 +34,7 @@ import {
   untracked,
   View,
 } from "nsh";
-import { type CommandItem, Input as BaseInput } from "nsh/base";
+import { Input as BaseInput } from "nsh/base";
 import {
   currentWindow,
   isAvailable,
@@ -47,7 +47,7 @@ import {
 
 import { Badge } from "@/packages/ui/badge";
 import { Button, IconButton, iconButtonLook } from "@/packages/ui/button";
-import { Command, CommandEmpty, CommandRow } from "@/packages/ui/command";
+import { Command, CommandEmpty, CommandRow, type CommandItem } from "@/packages/ui/command";
 import { Input } from "@/packages/ui/input";
 import { ItemMedia } from "@/packages/ui/item";
 import { Icon } from "@/packages/ui/lib/icons";

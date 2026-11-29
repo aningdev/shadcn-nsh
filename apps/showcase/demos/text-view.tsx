@@ -4,7 +4,6 @@ import { colors, rounded, tints, shape, font } from "@shadcn-nsh/theme";
 // that crosses views. Images open in this library's `ImageViewer`.
 import { Code, Play } from "lucide";
 import { cleanup, keymap, signal, Text, View } from "nsh";
-import type { TextViewCustomNode } from "nsh/base";
 
 import { Button } from "@/packages/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/packages/ui/card";
@@ -16,6 +15,7 @@ import {
   textViewCaretClass,
   type TextViewRef,
   type TextViewImage,
+  type TextViewCustomNode,
 } from "@/packages/ui/text-view";
 
 import { DemoPage } from "../kit";

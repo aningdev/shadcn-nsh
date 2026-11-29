@@ -5,6 +5,9 @@ import type { TextStyle, ViewRef, ViewStyle } from "nsh";
 import { signal, split, Text } from "nsh";
 import { Slider as BaseSlider, type SliderProps as BaseSliderProps } from "nsh/base";
 
+/** A slider's value: one number, or a range's two (`value`, `onChange`), from `nsh/base`. */
+export type { SliderValue } from "nsh/base";
+
 import {
   alpha,
   colors,

@@ -19,10 +19,9 @@ import {
   type IconNode,
 } from "lucide";
 import { platform, signal, Text, View } from "nsh";
-import type { TreeItem, TreeRef } from "nsh/base";
 
 import { Button } from "@/packages/ui/button";
-import { Tree, TreeRow, treeRowHeight } from "@/packages/ui/tree";
+import { Tree, TreeRow, treeRowHeight, type TreeItem, type TreeRef } from "@/packages/ui/tree";
 
 import { DemoCard, DemoPage } from "../kit";
 import { CaptionRow, LabeledToggle } from "./navigation-shared";

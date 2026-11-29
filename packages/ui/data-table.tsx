@@ -8,6 +8,24 @@ import {
   type DataTableProps as BaseDataTableProps,
 } from "nsh/base";
 
+/** A column of a table (`columns`), from `nsh/base`. */
+export type { DataTableColumn } from "nsh/base";
+
+/** The column a table is sorted by and its direction (`sort`, `onSortChange`), from `nsh/base`. */
+export type { DataTableSort } from "nsh/base";
+
+/** The rows a table has selected (`selection`, `onSelectionChange`), from `nsh/base`. */
+export type { DataTableSelection } from "nsh/base";
+
+/** A press on a cell (`onCellPress`), from `nsh/base`. */
+export type { DataTablePress } from "nsh/base";
+
+/** A press on a column header (`onColumnPress`), from `nsh/base`. */
+export type { DataTableColumnPress } from "nsh/base";
+
+/** A table's ref, from `nsh/base`. */
+export type { DataTableRef } from "nsh/base";
+
 import { terminal } from "../theme";
 import { mergeClasses } from "./lib/utils";
 

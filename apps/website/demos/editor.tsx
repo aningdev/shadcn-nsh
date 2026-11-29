@@ -2,7 +2,6 @@
 // `Editor`: a file per language, a linter's marks, the caret moved, the text reported, and an
 // inspector beside it that follows both.
 import { type Bounds, cleanup, keymap, mount, Overlay, signal, Text, View } from "nsh";
-import type { EditorDiagnostic, EditorRange } from "nsh/base";
 
 import { Button } from "@/packages/ui/button";
 import {
@@ -11,6 +10,8 @@ import {
   type EditorRef,
   type EditorSearch,
   type EditorSearchResult,
+  type EditorDiagnostic,
+  type EditorRange,
 } from "@/packages/ui/editor";
 import { popoverLook } from "@/packages/ui/popover";
 

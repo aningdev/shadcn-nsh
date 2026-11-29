@@ -3,10 +3,9 @@
 // its edge, and an inspector that switches when the bar shows and follows the list's offset.
 // The messages are a `List`: only the rows on screen mount, not all 60.
 import { List, mount, signal, Text, View, type ListRef } from "nsh";
-import type { ScrollbarMode } from "nsh/base";
 
 import { controlSize, sectionSurface } from "@/packages/ui/lib/surface";
-import { Scrollbar } from "@/packages/ui/scrollbar";
+import { Scrollbar, type ScrollbarMode } from "@/packages/ui/scrollbar";
 
 import { DemoPage } from "./kit";
 import { desktop, Panel, Segmented, Split, ui } from "./stage";

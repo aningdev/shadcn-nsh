@@ -4,9 +4,15 @@
 // clock the inspector picks; the values and every `onChange` beside them.
 import type { JSX } from "nsh";
 import { mount, signal, Text, View } from "nsh";
-import type { DatePickerValue, DateRangePreset, HourCycle } from "nsh/base";
 
-import { DatePicker, DatePickerContent, DatePickerTrigger } from "@/packages/ui/date-picker";
+import {
+  DatePicker,
+  DatePickerContent,
+  DatePickerTrigger,
+  type DatePickerValue,
+  type DateRangePreset,
+  type HourCycle,
+} from "@/packages/ui/date-picker";
 import { sectionSurface } from "@/packages/ui/lib/surface";
 
 import { DemoPage } from "./kit";

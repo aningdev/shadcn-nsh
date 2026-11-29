@@ -3,10 +3,9 @@
 // the layout, the inline style and the stats in the inspector. The chips over a change are the
 // shared look's, in the tone of the row they sit on.
 import { mount, signal, Text, View } from "nsh";
-import type { DiffViewRef } from "nsh/base";
 
 import { Button } from "@/packages/ui/button";
-import { DiffHunkActions, DiffView, diffHunkTone } from "@/packages/ui/diff-view";
+import { DiffHunkActions, DiffView, diffHunkTone, type DiffViewRef } from "@/packages/ui/diff-view";
 import { sectionSurface } from "@/packages/ui/lib/surface";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";

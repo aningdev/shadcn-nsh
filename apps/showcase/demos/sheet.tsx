@@ -18,7 +18,6 @@ import {
 } from "lucide";
 import type { JSX } from "nsh";
 import { safeArea, Scroll, signal, Text, token, View, windowSize } from "nsh";
-import type { SheetDetent } from "nsh/base";
 
 import { Avatar } from "@/packages/ui/avatar";
 import { Badge } from "@/packages/ui/badge";
@@ -29,6 +28,7 @@ import {
   SheetContent,
   type SheetOpenChangeReason,
   type SheetSide,
+  type SheetDetent,
 } from "@/packages/ui/sheet";
 import { Switch } from "@/packages/ui/switch";
 

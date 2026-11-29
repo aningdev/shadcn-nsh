@@ -3,9 +3,13 @@
 // scroll, a sort the app applies and reports, selection by row, cell or column that the app owns,
 // and an inspector beside it that follows both.
 import { mount, signal, Text, View } from "nsh";
-import type { DataTableColumn, DataTableSelection, DataTableSort } from "nsh/base";
 
-import { DataTable } from "@/packages/ui/data-table";
+import {
+  DataTable,
+  type DataTableColumn,
+  type DataTableSelection,
+  type DataTableSort,
+} from "@/packages/ui/data-table";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { Log, Segmented, Split, ui, wide } from "./stage";

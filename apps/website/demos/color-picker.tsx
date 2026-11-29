@@ -6,9 +6,9 @@
 // that reads over the overlay the user picks.
 import type { JSX } from "nsh";
 import { Image, mount, signal, Text, View } from "nsh";
-import { type ColorFormat, ColorPicker } from "nsh/base";
+import { ColorPicker } from "nsh/base";
 
-import { ColorPanel, ColorPopover, inkOn } from "@/packages/ui/color-picker";
+import { ColorPanel, ColorPopover, inkOn, type ColorFormat } from "@/packages/ui/color-picker";
 import { insetSurface, sectionSurface } from "@/packages/ui/lib/surface";
 
 import { DemoPage } from "./kit";
