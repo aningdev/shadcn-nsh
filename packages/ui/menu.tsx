@@ -352,7 +352,12 @@ export function MenuTrigger(props: MenuTriggerProps) {
   const kids = props.children;
   ctx.trigger.set(
     typeof kids === "string" ? (
-      <Button {...props} disabled={props.disabled} variant={props.variant ?? "secondary"} />
+      <Button
+        {...props}
+        disabled={props.disabled}
+        variant={props.variant ?? "secondary"}
+        expanded={ctx.open}
+      />
     ) : (
       (kids ?? <View />)
     ),

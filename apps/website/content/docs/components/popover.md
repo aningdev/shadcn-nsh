@@ -96,14 +96,16 @@ popover's.
 
 ### A trigger of your own
 
-A string child is a `Button` (`variant`, `secondary` by default). A single element child is
-the trigger itself, with no wrapper: its look, `testID`, name, own press, hover, active and
-focus styles all stay, and `nsh/base` adds the open state to it, so `expandedStyle` and
-`expanded:` classes answer the popup. `variant`, `disabled` and `style` shape a string
+A string child is a `Button` (`variant`, `secondary` by default) that reports `aria-expanded`
+while the popover is open: `secondary`, `outline` and `ghost` keep their hover fill until it
+closes, while `default` and `destructive` keep their rest look, as in shadcn. A single element
+child is the trigger itself, with no wrapper: its look, `testID`, name, own press, hover,
+active and focus styles all stay, and `nsh/base` adds the open state to it, so `expandedStyle`
+and `expanded:` classes answer the popup. `variant`, `disabled` and `style` shape a string
 child; an element brings its own (its `disabled` is the one that counts).
 
 ```tsx
-<PopoverTrigger variant="default">Filters</PopoverTrigger>
+<PopoverTrigger variant="outline">Filters</PopoverTrigger>
 <PopoverTrigger>
   <Badge>New</Badge>
 </PopoverTrigger>

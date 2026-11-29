@@ -72,6 +72,21 @@ A size is compact with a pointer (24 / 28 / 34 points) and roomier on a touch sc
 </Button>
 ```
 
+### Expanded
+
+A popup's trigger keeps the fill a pointer would add while the popup is open. `secondary`,
+`outline` and `ghost` light; `default` and `destructive` keep their rest look, as in shadcn.
+`PopoverTrigger` and `MenuTrigger` set this from their open state for a string child, and you
+can set it on a `Button` you use as a trigger yourself. Popover
+and Menu also put `aria-expanded` on the trigger element themselves; `expanded` on a `Button`
+alone only changes its look.
+
+```tsx
+<Button variant="outline" expanded={open()}>
+  Filters
+</Button>
+```
+
 ### With an icon
 
 `icon` takes a lucide node and draws it before the label, sized and tinted by the variant, the size and the state (a disabled filled button's icon dims with its label). The terminal draws no icons, so there it is the label alone.
@@ -168,11 +183,11 @@ it: the padding is the look's own.
 
 ## API
 
-| Part          | Props                                                               | Description                                                                     |
-| ------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `Button`      | `variant`, `size`, `icon`, `busy`, `accessibilityLabel`, `children` | A press that acts; a string child is the label and its name for screen readers. |
-| `IconButton`  | `variant`, `size`, `icon`, `accessibilityLabel`, `children`         | A square icon-only button; it will not compile without an `accessibilityLabel`. |
-| `RoundButton` | `variant`, `size`, `side`, `icon`, `accessibilityLabel`, `children` | A round icon-only button; `side` is an exact diameter where the scale is off.   |
+| Part          | Props                                                                           | Description                                                                     |
+| ------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `Button`      | `variant`, `size`, `icon`, `busy`, `expanded`, `accessibilityLabel`, `children` | A press that acts; a string child is the label and its name for screen readers. |
+| `IconButton`  | `variant`, `size`, `icon`, `accessibilityLabel`, `children`                     | A square icon-only button; it will not compile without an `accessibilityLabel`. |
+| `RoundButton` | `variant`, `size`, `side`, `icon`, `accessibilityLabel`, `children`             | A round icon-only button; `side` is an exact diameter where the scale is off.   |
 
 ### Button
 
@@ -184,6 +199,7 @@ it: the padding is the look's own.
 | `size`     | `"sm" \| "default" \| "lg"`                                         | `"default"` |
 | `icon`     | `IconNode` (lucide)                                                 |             |
 | `busy`     | `boolean`                                                           | `false`     |
+| `expanded` | `Live<boolean>`                                                     | `false`     |
 | `children` | `string \| JSX.Element`                                             |             |
 
 <!-- /api -->

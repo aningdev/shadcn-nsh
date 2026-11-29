@@ -54,7 +54,7 @@ function App() {
     <DemoPage title="Menu">
       <Text style={{ color: ui().muted }}>
         {desktop
-          ? "Click File; hover Share to open its submenu. View has settings and a choice of one. Right click the box below"
+          ? "Click File; its trigger stays lit while open. Hover Share for its submenu. View has settings; right click the box below"
           : "Tap File: a sheet; Share shows its items in place. View has settings and a choice of one"}
       </Text>
 

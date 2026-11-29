@@ -1,4 +1,4 @@
-import { mount, signal, Text, View } from "nsh";
+import { mount, signal, Text, token, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 
 import {
@@ -26,6 +26,7 @@ function App() {
     <View>
       <Text>picked {() => picked()}</Text>
       <Text>sidebar {() => (sidebar() ? "on" : "off")}</Text>
+      <Text>after</Text>
       <Text>sort {() => sort()}</Text>
       <Menu>
         <MenuTrigger>Open K</MenuTrigger>
@@ -109,7 +110,11 @@ function App() {
       </Menu>
       <Menu>
         <MenuTrigger>
-          <View role="button" accessibilityLabel="Open N">
+          <View
+            role="button"
+            accessibilityLabel="Open N"
+            expandedStyle={{ backgroundColor: token("accent") }}
+          >
             <Text>Open N</Text>
           </View>
         </MenuTrigger>

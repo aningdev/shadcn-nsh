@@ -138,9 +138,11 @@ without one (Android) draws `Menu` instead. On the web a menu is always the app'
 
 A string child is drawn as the button's label in the theme's look (`variant`, `ghost` by default;
 `size` as `Button`'s). It is not a `Button` inside: `nsh/base` makes the button's own view the
-pressable on the desktops, and a nested one would take the press. A single element child is the
-trigger itself, with no wrapper: its look, `testID`, name, own press and hover styles stay, and
-`nsh/base` adds the open state to it (`expandedStyle`, `expanded:` classes).
+pressable on the desktops, and a nested one would take the press. A `MenuTrigger` string child is a
+`Button` that reports `aria-expanded` while the menu is open and keeps its hover fill on
+`secondary`, `outline` and `ghost`. A single element child is the trigger itself, with no wrapper:
+its look, `testID`, name, own press and hover styles stay, and `nsh/base` adds the open state to it
+(`expandedStyle`, `expanded:` classes).
 
 ### Names for screen readers
 
