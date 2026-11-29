@@ -43,7 +43,7 @@ import { Spinner } from "./spinner";
 
 /**
  * `nsh/base`'s Button in the look of `buttonLook`. Every base prop passes through; the style
- * props (`style`, `hoverStyle`, `activeStyle`, `focusVisibleStyle`, `disabledStyle`) go over the look's.
+ * props (`style`, `hoverStyle`, `activeStyle`, `focusVisibleStyle`, `disabledStyle`, `expandedStyle`) go over the look's.
  */
 export type ButtonProps = Omit<BaseButtonProps, "children"> & {
   /** Default `default`, the citrus fill: the main action.
@@ -65,6 +65,15 @@ export type ButtonProps = Omit<BaseButtonProps, "children"> & {
    */
   busy?: boolean;
   /**
+   * The anchored popup this button opens is shown. On a quiet variant (`secondary`,
+   * `outline`, `ghost`) it keeps the hover fill until the popup closes (shadcn's
+   * `aria-expanded:`); other variants keep their rest look. Popover and Menu string
+   * triggers set this from their own state; a popup that puts `aria-expanded` on
+   * its trigger does so itself.
+   * @default false
+   */
+  expanded?: Live<boolean>;
+  /**
    * Each string among the children is the label, in `buttonLabel`'s type (an icon before it
    * stays an icon); anything else is drawn as given. What the button draws is its name for
    * screen readers, which `accessibilityLabel` says when the app gives one.
@@ -84,12 +93,15 @@ export function Button(props: ButtonProps) {
     "size",
     "icon",
     "busy",
+    "expanded",
     "children",
     "onPress",
     "onPressDown",
     "onPressUp",
   ]);
   const variant = () => props.variant ?? "default";
+  const trigger = props.expanded != null;
+  const isOpen = () => trigger && Boolean(read(props.expanded));
   const pressing = signal(false);
   const options: ButtonLookOptions = {
     size: () => props.size,
@@ -97,6 +109,7 @@ export function Button(props: ButtonProps) {
     disabled: () => props.disabled,
     busy: () => props.busy,
     pressed: pressing,
+    expanded: () => isOpen(),
   };
   const look = buttonLook(variant, options);
   const glyph = buttonGlyph(variant, options);
@@ -357,6 +370,8 @@ export interface ButtonLookOptions {
   busy?: Live<boolean | undefined>;
   /** Actively pressed down (managed by `Button` so pressed ink stays reactive). */
   pressed?: Live<boolean | undefined>;
+  /** The anchored popup this button opens is shown: a quiet variant takes its hover fill. */
+  expanded?: Live<boolean | undefined>;
   /** More style (a flex, a width, a margin), over the look's. */
   style?: Live<ViewStyle | undefined>;
 }
@@ -428,6 +443,7 @@ export function buttonLook(variant: Live<ButtonVariant> = "secondary", o?: Butto
   return {
     get style(): ViewStyle {
       const dims = dimensions(o);
+      const variant = v();
       return {
         height: dims.height,
         paddingHorizontal: terminal ? TERMINAL_COLUMN : dims.pad,
@@ -437,22 +453,15 @@ export function buttonLook(variant: Live<ButtonVariant> = "secondary", o?: Butto
         alignItems: "center",
         justifyContent: "center",
         gap: pointer ? 6 : 8,
-        ...restLook(v(), !!read(o?.selected), !!read(o?.disabled)),
+        ...restLook(variant, !!read(o?.selected), !!read(o?.disabled)),
+        ...(openFill(o, variant, idle()) ?? {}),
         ...transition,
         ...read(o?.style),
       };
     },
     get hoverStyle(): ViewStyle | undefined {
       if (idle() || read(o?.selected)) return undefined;
-      const variant = v();
-      if (feedback.hoverOverlay > 0) {
-        return feedback.hoverStyle(buttonInk(variant, !!read(o?.selected)));
-      }
-      if (filled(variant)) return { opacity: 0.94 };
-      if (variant === "destructive") return { backgroundColor: alpha(colors.destructive, 0.16) };
-      return variant === "ghost" || variant === "outline"
-        ? feedback.hoverStyle()
-        : secondaryHoverStyle();
+      return hoverFill(v());
     },
     get activeStyle(): ViewStyle | undefined {
       if (idle()) return undefined;
@@ -753,6 +762,30 @@ function secondaryStyle(): ViewStyle {
 /** The raised control's hover surface (`control("button").secondary` over `feedback.hoverSurface`). */
 function secondaryHoverStyle(): ViewStyle {
   return feedback.hoverSurface();
+}
+
+/** The fill a pointer would add to a variant, with no colour of its own. */
+function hoverFill(variant: ButtonVariant): ViewStyle | undefined {
+  if (feedback.hoverOverlay > 0) {
+    return feedback.hoverStyle(buttonInk(variant, false));
+  }
+  if (filled(variant)) return { opacity: 0.94 };
+  if (variant === "destructive") return { backgroundColor: alpha(colors.destructive, 0.16) };
+  return variant === "ghost" || variant === "outline"
+    ? feedback.hoverStyle()
+    : secondaryHoverStyle();
+}
+
+/**
+ * The fill of an open trigger: shadcn styles only `outline`, `ghost` and `secondary` with
+ * `aria-expanded:`, so a filled or destructive button keeps its rest look.
+ */
+function openFill(o: ButtonLookOptions | undefined, variant: ButtonVariant, idle: boolean) {
+  if (idle || read(o?.selected) || !read(o?.expanded)) return undefined;
+  if (variant !== "outline" && variant !== "ghost" && variant !== "secondary") {
+    return undefined;
+  }
+  return hoverFill(variant);
 }
 
 /** Opacity fade for disabled controls in themes without a dedicated disabled surface. */

@@ -1,4 +1,4 @@
-import { mount, signal, Text, View } from "nsh";
+import { mount, signal, Text, token, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 
 import { Popover, PopoverContent, PopoverTrigger } from "../../../packages/ui";
@@ -11,18 +11,24 @@ function App() {
     <View>
       <Text>{() => `changes ${changes()}`}</Text>
       <Text>{() => `custom pressed ${openB()}`}</Text>
+      <Text>after</Text>
       <BaseButton onPress={() => off.set(true)}>
         <Text>Flip</Text>
       </BaseButton>
       <Popover onOpenChange={() => changes.set(changes() + 1)}>
-        <PopoverTrigger>Open A</PopoverTrigger>
+        <PopoverTrigger variant="outline">Open A</PopoverTrigger>
         <PopoverContent>
           <Text>Body A</Text>
         </PopoverContent>
       </Popover>
       <Popover>
         <PopoverTrigger>
-          <View role="button" accessibilityLabel="Open B" onPress={() => openB.set(openB() + 1)}>
+          <View
+            role="button"
+            accessibilityLabel="Open B"
+            onPress={() => openB.set(openB() + 1)}
+            expandedStyle={{ backgroundColor: token("accent") }}
+          >
             <Text>Open B</Text>
           </View>
         </PopoverTrigger>

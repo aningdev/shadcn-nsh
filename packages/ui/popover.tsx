@@ -142,7 +142,7 @@ export function PopoverTrigger(props: PopoverTriggerProps) {
   const kids = props.children;
   ctx.trigger.set(
     typeof kids === "string" ? (
-      <Button {...props} variant={props.variant ?? "secondary"} />
+      <Button {...props} variant={props.variant ?? "secondary"} expanded={ctx.open} />
     ) : (
       (kids ?? <View />)
     ),

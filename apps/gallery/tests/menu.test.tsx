@@ -1,5 +1,7 @@
 import { expect, open, test } from "nsh/test";
 
+const desktop = { platform: "macos" as const };
+
 test("string trigger opens the menu and reports one change", async () => {
   const app = await open("./menu.fixture.tsx");
   await app.press("text:Open M");
@@ -118,4 +120,38 @@ test("MenuButton is the platform's own menu, with the items it is given", async 
   expect(menu?.map((entry) => entry.label)).toEqual(["By name", "By date", "Share > Mail", "None"]);
   expect(menu?.find((entry) => entry.label === "None")?.disabled).toBe(true);
   expect(menu?.find((entry) => entry.label === "By name")?.checked).toBe(true);
+});
+
+test("a string trigger keeps its open fill and reports expanded until it closes", async () => {
+  const app = await open("./menu.fixture.tsx", desktop);
+  await app.hover("text:after");
+  const resting = app.viewStyle("role:button[Open M]")?.backgroundColor ?? null;
+  await app.press("text:Open M");
+  await app.waitFor("text:Item A");
+  await app.hover("text:after");
+  expect(app.accessibility("role:button[Open M]")?.expanded).toBe(true);
+  const expanded = app.viewStyle("role:button[Open M]")?.backgroundColor ?? null;
+  expect(expanded).not.toBe(null);
+  expect(expanded).not.toBe(resting);
+  await app.keyboard.press("escape");
+  await app.wait(400);
+  expect(app.shows("Item A")).toBe(false);
+  expect(app.accessibility("role:button[Open M]")?.expanded).toBe(false);
+  expect(app.viewStyle("role:button[Open M]")?.backgroundColor ?? null).toBe(resting);
+});
+
+test("an element trigger receives the open state from the menu itself", async () => {
+  const app = await open("./menu.fixture.tsx", desktop);
+  await app.hover("text:after");
+  const resting = app.viewStyle("role:button[Open N]")?.backgroundColor ?? null;
+  await app.press("text:Open N");
+  await app.waitFor("text:Item N");
+  await app.hover("text:after");
+  expect(app.accessibility("role:button[Open N]")?.expanded).toBe(true);
+  const expanded = app.viewStyle("role:button[Open N]")?.backgroundColor ?? null;
+  expect(expanded).not.toBe(null);
+  expect(expanded).not.toBe(resting);
+  await app.keyboard.press("escape");
+  await app.wait(400);
+  expect(app.viewStyle("role:button[Open N]")?.backgroundColor ?? null).toBe(resting);
 });
