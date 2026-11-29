@@ -31,6 +31,9 @@ import { NumberInput } from "@/components/ui/number-input";
 <NumberInput value={n()} onChange={({ value }) => n.set(value)} min={0} max={10} />
 ```
 
+Give the number field an `id` so a [Label](/docs/components/label) with `htmlFor` or a `FieldLabel`
+can focus it on press.
+
 ## Examples
 
 ### Split steppers
@@ -63,9 +66,9 @@ import { Roll } from "@/lib/ui/motion";
 
 Every prop of [`nsh/base` NumberInput](https://nsh.dev/elements/number-input) passes through. `class`, `inputStyle` and the step props go over the look's.
 
-| Part          | Props                                           | Description                                         |
-| ------------- | ----------------------------------------------- | --------------------------------------------------- |
-| `NumberInput` | `steps` (`"split" \| "pair"`, default `"pair"`) | Every prop of `nsh/base` NumberInput passes through |
+| Part          | Props                                                           | Description                                         |
+| ------------- | --------------------------------------------------------------- | --------------------------------------------------- |
+| `NumberInput` | `id`: `string`, `steps` (`"split" \| "pair"`, default `"pair"`) | Every prop of `nsh/base` NumberInput passes through |
 
 ### NumberInput
 
@@ -73,6 +76,7 @@ Every prop of [`nsh/base` NumberInput](https://nsh.dev/elements/number-input) pa
 
 | Prop      | Type                | Default  |
 | --------- | ------------------- | -------- |
+| `id`      | `string`            |          |
 | `steps`   | `"split" \| "pair"` | `"pair"` |
 | `invalid` | `boolean`           | `false`  |
 

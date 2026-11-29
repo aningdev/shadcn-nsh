@@ -25,6 +25,7 @@ import {
   type ChoiceSize,
 } from "./lib/choice";
 import { joinFieldState } from "./lib/field-state";
+import { useLabelTarget } from "./lib/label-target";
 import { cssMotion } from "./lib/motion";
 import { AsText, joinClass, type Live, read } from "./lib/utils";
 
@@ -46,6 +47,8 @@ export type RadioVariant = "default" | "tile";
  * Every base prop passes through; the style props go over the look's. A string child is the label.
  */
 export type RadioProps = Omit<BaseRadioProps, "children"> & {
+  /** The id a `Label htmlFor` or a `FieldLabel` uses to select this radio. */
+  id?: string;
   /** Default `default`: a sunk ring beside the label. `tile`: the whole surface is the control.
    * @default "default"
    */
@@ -84,6 +87,7 @@ export function RadioGroup(props: RadioGroupProps) {
 /** One option in a `RadioGroup` (shadcn `RadioGroupItem`). The ring sits ahead of the label. */
 export function Radio(props: RadioProps) {
   const [, rest] = split(props, [
+    "id",
     "variant",
     "invalid",
     "indicator",
@@ -104,6 +108,12 @@ export function Radio(props: RadioProps) {
     disabled: props.disabled,
   });
   const invalid = field.invalid;
+  useLabelTarget(() => props.id, {
+    press: () => {
+      if (field.disabled() || props.checked) return;
+      props.onChange?.({ checked: true });
+    },
+  });
   const look = tile
     ? choiceTileLook(() => !!props.checked, {
         disabled: field.disabled,

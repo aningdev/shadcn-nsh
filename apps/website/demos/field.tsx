@@ -4,7 +4,8 @@
 // carrying its own label, so the whole row is the target); a switch beside its description
 // (`horizontal`); and a field that stacks on a phone and sits in a row on the desktop
 // (`responsive`). A disabled field dims its parts and its input, and an invalid field draws
-// the danger tone on its OTP cells. A wide window holds the two halves side by side.
+// the danger tone on its OTP cells. A wide window holds the two halves side by side. A FieldLabel
+// presses the field's one control without `htmlFor`.
 import type { JSX } from "nsh";
 import { mount, View } from "nsh";
 
@@ -57,7 +58,7 @@ function App() {
             <FieldGroup>
               <Field>
                 <FieldLabel>Name on card</FieldLabel>
-                <Input placeholder="Evil Rabbit" />
+                <Input id="card-name" placeholder="Evil Rabbit" />
               </Field>
               <Field>
                 <FieldLabel>Card number</FieldLabel>

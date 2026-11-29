@@ -40,6 +40,9 @@ const look = sliderLook();
 />;
 ```
 
+The `Slider` from this registry also takes an `id`, so a [Label](/docs/components/label) with
+`htmlFor` or a `FieldLabel` can focus it on press.
+
 ## Examples
 
 ### Disabled
@@ -97,12 +100,12 @@ const at = (db + 12) / 24;
 
 `Slider` is [`nsh/base` Slider](https://nsh.dev/elements/slider) wearing `sliderLook` and `sliderFill`: every base prop passes through, and the look's classes and styles are defaults the caller can override.
 
-| Part                 | Props                                                                                                                                         | Description                                                                                                                                         |
-| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Slider`             | `axis`, `showValue`, and every `nsh/base` Slider prop (`value`, `min`, `max`, `step`, `onChange`, `onChangeEnd`, `disabled`, `rangeStyle`, …) | The rail, the thumb and the fill. `showValue` lays the value beside a horizontal rail, or above a vertical one                                      |
-| `sliderLook()`       | `vertical`, `value`                                                                                                                           | The parts to spread on a slider of your own: `class`, `trackClass`, `indicatorClass` / `indicatorStyle`, `rangeClass`, `thumbClass` / `thumbStyle`  |
-| `sliderFill()`       | `from`, `to`, `vertical`                                                                                                                      | The accent between `from` and `to` when `from` is past the rail's start. A `from` of 0 or less leaves placement to nsh, so a thumb can drag the run |
-| `sliderValueStyle()` | —                                                                                                                                             | The value label's color. A horizontal column is `w-[42px] text-right font-mono text-[11px] leading-none`; a vertical readout is a centered line     |
+| Part                 | Props                                                                                                                                                         | Description                                                                                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Slider`             | `id`: `string`, `axis`, `showValue`, and every `nsh/base` Slider prop (`value`, `min`, `max`, `step`, `onChange`, `onChangeEnd`, `disabled`, `rangeStyle`, …) | The rail, the thumb and the fill. `showValue` lays the value beside a horizontal rail, or above a vertical one                                      |
+| `sliderLook()`       | `vertical`, `value`                                                                                                                                           | The parts to spread on a slider of your own: `class`, `trackClass`, `indicatorClass` / `indicatorStyle`, `rangeClass`, `thumbClass` / `thumbStyle`  |
+| `sliderFill()`       | `from`, `to`, `vertical`                                                                                                                                      | The accent between `from` and `to` when `from` is past the rail's start. A `from` of 0 or less leaves placement to nsh, so a thumb can drag the run |
+| `sliderValueStyle()` | —                                                                                                                                                             | The value label's color. A horizontal column is `w-[42px] text-right font-mono text-[11px] leading-none`; a vertical readout is a centered line     |
 
 ### Slider
 
@@ -110,6 +113,7 @@ const at = (db + 12) / 24;
 
 | Prop        | Type      | Default |
 | ----------- | --------- | ------- |
+| `id`        | `string`  |         |
 | `showValue` | `boolean` |         |
 
 <!-- /api -->

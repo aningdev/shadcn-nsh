@@ -2,7 +2,7 @@
 // `SelectTrigger`, `SelectContent`), which wear the shared listbox look.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, StyleProp, ViewStyle } from "nsh";
+import type { JSX, StyleProp, ViewRef, ViewStyle } from "nsh";
 import { cleanup, context, effect, platform, reduceMotion, signal, split, Text, View } from "nsh";
 import {
   Select as BaseSelect,
@@ -37,6 +37,7 @@ import {
 } from "./lib/field-look";
 import { joinFieldState } from "./lib/field-state";
 import { Icon, type IconNode } from "./lib/icons";
+import { useLabelTarget } from "./lib/label-target";
 import {
   Chevron,
   clearButtonLook,
@@ -115,6 +116,8 @@ export type SelectContentProps = Omit<
 
 /** The pressed row: a `Picker` whose title is the chosen title or the placeholder. */
 export type SelectTriggerProps = {
+  /** The id a `Label htmlFor` or a `FieldLabel` uses to focus this trigger. */
+  id?: string;
   /** A `SelectValue` (its placeholder); a string is the placeholder itself. */
   children?: string | JSX.Element;
   /** An icon before the title, in the muted color (none in the terminal). */
@@ -215,6 +218,12 @@ export function Select(props: SelectProps) {
 export function SelectTrigger(props: SelectTriggerProps) {
   const ctx = useSelect();
   const field = joinFieldState({ invalid: props.invalid, disabled: ctx.root.disabled });
+  const pickerRef = signal<ViewRef | undefined>(undefined);
+  useLabelTarget(() => props.id, {
+    focus: () => {
+      if (!field.disabled()) pickerRef()?.focus();
+    },
+  });
   // The trigger is an element, as an app hands one to `nsh/base` (`trigger={<View …>}`, the shape
   // upstream's demos use): built once, here, and placed by the field without building it again —
   // not a thunk the field would call on every layout. What reads the props and the state stays
@@ -233,6 +242,9 @@ export function SelectTrigger(props: SelectTriggerProps) {
       variant={props.variant}
       chevron={props.chevron}
       style={splitTriggerStyle(props.style).look}
+      ref={(picker) => {
+        pickerRef.set(picker);
+      }}
       testID={props.testID}
       accessibilityLabel={props.accessibilityLabel}
     />,
@@ -398,6 +410,8 @@ export interface PickerProps {
   style?: StyleProp<ViewStyle>;
   /** The id UI tests find the trigger by. */
   testID?: string;
+  /** The underlying view's ref, so a label can focus the trigger. */
+  ref?: ViewRef | ((view: ViewRef) => void);
   /** What screen readers call the trigger (a select says its title by itself). */
   accessibilityLabel?: string;
 }
@@ -416,6 +430,9 @@ export function Picker(props: PickerProps) {
       disabled={props.disabled}
       testID={props.testID}
       accessibilityLabel={props.accessibilityLabel}
+      ref={(view) => {
+        if (typeof props.ref === "function") props.ref(view);
+      }}
       {...pickerLook({
         open: () => props.open,
         invalid: () => !!props.invalid,

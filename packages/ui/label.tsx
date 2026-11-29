@@ -5,6 +5,7 @@ import { split, View } from "nsh";
 
 import { colors, dimmed, font } from "../theme";
 import { joinFieldState } from "./lib/field-state";
+import { pressLabelTarget } from "./lib/label-target";
 import { controlSize } from "./lib/surface";
 import { AsText } from "./lib/utils";
 
@@ -17,10 +18,13 @@ export type LabelProps = Omit<ViewProps, "children"> & {
   children?: string | JSX.Element;
   /**
    * The control beside it is off: the label dims to half, as it does in shadcn where a disabled
-   * peer dims it. A wrapping `Field` that is disabled dims it too.
+   * peer dims it. A wrapping `Field` that is disabled dims it too. A disabled label does not
+   * activate its control.
    * @default false
    */
   disabled?: boolean;
+  /** The `id` of the control to activate when the label is pressed: its focus, or its toggle. */
+  htmlFor?: string;
 };
 
 /**
@@ -28,17 +32,33 @@ export type LabelProps = Omit<ViewProps, "children"> & {
  * control labels' size, medium, in the text color, a row so a `Switch` or an `Icon` can sit before
  * it. Every `nsh` view prop passes through; `style` goes over the look's.
  *
- * It names nothing for screen readers: nsh has no `htmlFor` and no `labelledBy`, so give the
- * control beside it an `accessibilityLabel`, which it reads as its name — a `Checkbox` or a
- * `TextField` is also named by the texts it draws.
+ * A press on `htmlFor` activates the control with that `id`: a text field takes the focus, a
+ * choice asks for its next value through its own change handler. A control inside a `Field` is
+ * activated by a `FieldLabel` without `htmlFor` when it is the field's only control.
+ *
+ * nsh has no way to make this text an accessible name for another view (no `labelledBy`), so
+ * give the control beside it an `accessibilityLabel`, which it reads as its name — a `Checkbox`
+ * or an `Input` is also named by the texts it draws.
  */
 export function Label(props: LabelProps) {
-  const [, rest] = split(props, ["children", "disabled", "class", "classList", "style"]);
+  const [, rest] = split(props, [
+    "children",
+    "disabled",
+    "htmlFor",
+    "class",
+    "classList",
+    "style",
+    "onPress",
+  ]);
   const field = joinFieldState({ disabled: props.disabled });
   const look = labelLook({ disabled: field.disabled() });
   return (
     <View
       {...rest}
+      onPress={(event) => {
+        if (props.htmlFor && !field.disabled()) pressLabelTarget(props.htmlFor);
+        props.onPress?.(event);
+      }}
       class={props.class}
       classList={props.classList}
       style={[look.root, props.style ?? null]}

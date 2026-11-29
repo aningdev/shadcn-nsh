@@ -20,6 +20,7 @@ import {
 } from "../theme";
 import { choiceInvalidFocus } from "./lib/choice";
 import { joinFieldState } from "./lib/field-state";
+import { useLabelTarget } from "./lib/label-target";
 import { cssMotion } from "./lib/motion";
 import { AsText, joinClass, type Live, read } from "./lib/utils";
 
@@ -34,6 +35,8 @@ export type SwitchSize = "sm" | "default";
  * `trackStyle` and `thumbStyle` go over the look's. A string child is the label.
  */
 export type SwitchProps = Omit<BaseSwitchProps, "children"> & {
+  /** The id a `Label htmlFor` or a `FieldLabel` uses to activate this switch. */
+  id?: string;
   /** Compact (`sm`) or standard (`default`) geometry across both pointer and touch tiers.
    * @default "default"
    */
@@ -52,6 +55,7 @@ export type SwitchProps = Omit<BaseSwitchProps, "children"> & {
  */
 export function Switch(props: SwitchProps) {
   const [, rest] = split(props, [
+    "id",
     "size",
     "invalid",
     "children",
@@ -67,6 +71,12 @@ export function Switch(props: SwitchProps) {
   const alone = children == null;
   const size = () => props.size ?? "default";
   const field = joinFieldState({ invalid: props.invalid, disabled: props.disabled });
+  useLabelTarget(() => props.id, {
+    press: () => {
+      if (field.disabled()) return;
+      props.onChange?.({ checked: !props.checked });
+    },
+  });
   const look = switchLook(() => props.checked ?? false, {
     size: () => props.size,
     disabled: field.disabled,

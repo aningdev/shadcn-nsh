@@ -33,6 +33,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 </Checkbox>
 ```
 
+Give the box an `id` so a [Label](/docs/components/label) with `htmlFor` or a `FieldLabel` can
+toggle it on press through its own change handler.
+
 ## Examples
 
 ### Size
@@ -77,10 +80,10 @@ A string child is the row's label and its name for screen readers, so the box an
 
 Every prop of [`nsh/base` Checkbox](https://nsh.dev/elements/checkbox) passes through. `indicatorClass` and `indicatorStyle` go over the look's. The row is the `group` the box sinks with while pressed.
 
-| Part           | Props                                                                                                      | Description                                                                                         |
-| -------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `Checkbox`     | `size`: `ChoiceSize` (default `"default"`), `round` (default `false`), `children`: `string \| JSX.Element` | The box of the theme's choice recipe, filling as it is checked; the row is the group it sinks with. |
-| `CheckboxMark` | `mark`: `"check" \| "dash" \| null`, `scale`, `round`                                                      | The check or the dash that springs in, drawn into the look's `indicator`.                           |
+| Part           | Props                                                                                                                      | Description                                                                                         |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `Checkbox`     | `id`: `string`, `size`: `ChoiceSize` (default `"default"`), `round` (default `false`), `children`: `string \| JSX.Element` | The box of the theme's choice recipe, filling as it is checked; the row is the group it sinks with. |
+| `CheckboxMark` | `mark`: `"check" \| "dash" \| null`, `scale`, `round`                                                                      | The check or the dash that springs in, drawn into the look's `indicator`.                           |
 
 ### Checkbox
 
@@ -88,6 +91,7 @@ Every prop of [`nsh/base` Checkbox](https://nsh.dev/elements/checkbox) passes th
 
 | Prop       | Type                    | Default     |
 | ---------- | ----------------------- | ----------- |
+| `id`       | `string`                |             |
 | `size`     | `ChoiceSize`            | `"default"` |
 | `round`    | `boolean`               |             |
 | `children` | `string \| JSX.Element` |             |

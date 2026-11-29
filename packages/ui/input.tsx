@@ -1,7 +1,7 @@
 // A text field: `Input`, wearing the shared field well (`fieldLook` and `fieldText` in
 // `lib/field-look`) as a private `inputLook`.
 
-import type { InputStyle, ViewStyle } from "nsh";
+import type { InputRef, InputStyle, ViewStyle } from "nsh";
 import { signal, split } from "nsh";
 import { Input as BaseInput, type InputProps as BaseInputProps } from "nsh/base";
 
@@ -14,6 +14,7 @@ import {
   type InputVariant,
 } from "./lib/field-look";
 import { joinFieldState } from "./lib/field-state";
+import { useLabelTarget } from "./lib/label-target";
 import { createRejectShake } from "./lib/motion";
 import { joinClass, read } from "./lib/utils";
 
@@ -26,6 +27,8 @@ import { joinClass, read } from "./lib/utils";
  * (`grownFieldHeight`); without it, `fieldText` keeps only a least height and the app sets the rest.
  */
 export type InputProps = BaseInputProps & {
+  /** The id a `Label htmlFor` or a `FieldLabel` uses to focus this input. */
+  id?: string;
   /** Default `default`: the field's fill and edge. `ghost`: nothing at rest, the focus ring kept.
    * @default "default"
    */
@@ -50,6 +53,8 @@ export type InputProps = BaseInputProps & {
 /** A text field. The well and the text are `inputLook`. */
 export function Input(props: InputProps) {
   const [, rest] = split(props, [
+    "id",
+    "ref",
     "variant",
     "invalid",
     "class",
@@ -66,6 +71,12 @@ export function Input(props: InputProps) {
   ]);
   const focused = signal(false);
   const field = joinFieldState({ invalid: props.invalid, disabled: props.disabled });
+  const fieldRef = signal<InputRef | undefined>(undefined);
+  useLabelTarget(() => props.id, {
+    focus: () => {
+      if (!field.disabled()) fieldRef()?.focus();
+    },
+  });
   const look = inputLook({
     variant: () => props.variant,
     invalid: field.invalid,
@@ -85,6 +96,10 @@ export function Input(props: InputProps) {
   return (
     <BaseInput
       {...rest}
+      ref={(input) => {
+        fieldRef.set(input);
+        if (typeof props.ref === "function") props.ref(input);
+      }}
       disabled={field.disabled()}
       onFocus={() => {
         focused.set(true);

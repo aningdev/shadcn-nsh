@@ -4,6 +4,7 @@
 
 ### Changed
 
+- **A `Label` press now activates the control it names (#448).** `Label htmlFor` and a `FieldLabel`'s `htmlFor` (or, without one, a field's single control) focus a text field or ask a choice for its next value through its own change handler. `Input`, `NumberInput`, `OtpInput`, `SelectTrigger`, `Slider`, `Checkbox`, `Switch` and `Radio` take an `id`; a disabled label or field leaves the control alone. NSH still has no `labelledBy`, so controls keep their `accessibilityLabel`.
 - **Open anchored triggers keep their hover fill and report `aria-expanded` (#446).** `Button` takes `expanded`; Popover and Menu string triggers pass their open state to it, and `secondary`, `outline` and `ghost` stay lit until the popup closes, as in shadcn. An element trigger keeps its own look and gets the open state from `nsh/base` (`expandedStyle`).
 - **`Field` now carries `invalid` and `disabled` to its label, title, description and controls.** The controls join these with their own state, and Checkbox, Switch, RadioGroup, NumberInput and OtpInput accept `invalid` with the theme's danger edge and focus ring (#447).
 - **Every component page now lists each part's own props from its source.** Generated API tables show the shell's props, their types and their `@default` values; `bun run check` fails when a table lags the component, naming the page and part. The parts table, pass-through notes and examples stay handwritten.

@@ -45,6 +45,9 @@ import {
 </Select>
 ```
 
+Give `SelectTrigger` an `id` so a [Label](/docs/components/label) with `htmlFor` or a `FieldLabel`
+can focus it on press.
+
 ## Composition
 
 Use the following composition to build a `Select`:
@@ -155,7 +158,7 @@ The root owns the open flag and the value; `SelectContent` mounts [`nsh/base` Se
 | Part            | Props                                                                                                                                               | Description                                                                                                               |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `Select`        | `value`, `defaultValue`, `open`, `defaultOpen`, `disabled`, `cleanable`, `placeholder`, `onChange`, `onOpenChange`, `onOpen`, `onClose`, `onCancel` | The root owns the open flag and the value                                                                                 |
-| `SelectTrigger` | `icon`, `lead`, `invalid`, `variant`, `chevron`, `style`                                                                                            | A `Picker`. The layout keys on `style` place it where the app puts it; a `width` there also overrides the 180-point floor |
+| `SelectTrigger` | `id`: `string`, `icon`, `lead`, `invalid`, `variant`, `chevron`, `style`                                                                            | A `Picker`. The layout keys on `style` place it where the app puts it; a `width` there also overrides the 180-point floor |
 | `SelectValue`   | `placeholder`                                                                                                                                       | The placeholder while nothing is chosen                                                                                   |
 | `SelectContent` | `items`, `minWidth`                                                                                                                                 | The list; `items` instead of `SelectItem` children                                                                        |
 | `SelectItem`    | `value`, `disabled`, `group`                                                                                                                        | A string child is its title                                                                                               |
@@ -202,6 +205,7 @@ The root owns the open flag and the value; `SelectContent` mounts [`nsh/base` Se
 
 | Prop                 | Type                     | Default |
 | -------------------- | ------------------------ | ------- |
+| `id`                 | `string`                 |         |
 | `children`           | `string \| JSX.Element`  |         |
 | `icon`               | `IconNode`               |         |
 | `lead`               | `JSX.Element`            |         |
@@ -278,6 +282,7 @@ The root owns the open flag and the value; `SelectContent` mounts [`nsh/base` Se
 | `classList`          | `Record<string, boolean \| null \| undefined>` |         |
 | `style`              | `StyleProp<ViewStyle>`                         |         |
 | `testID`             | `string`                                       |         |
+| `ref`                | `ViewRef \| ((view: ViewRef) => void)`         |         |
 | `accessibilityLabel` | `string`                                       |         |
 
 <!-- /api -->

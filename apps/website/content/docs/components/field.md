@@ -120,9 +120,15 @@ row, the label as wide as its text and the control taking the rest.
 of a horizontal field. A label inside `FieldContent` keeps the label's width rather than the
 room left by the control, whatever the field's orientation.
 
-A label is not associated with its control: NSH has no `<label for>`, so a screen reader hears the
+A `FieldLabel` presses its control: set `htmlFor` to a control's `id`, or leave it out when the field
+has exactly one control, which then needs no `id`. In a field with two, a label without `htmlFor`
+does nothing. A text field takes the focus; a checkbox,
+switch or radio asks for its next value through its own change handler. A disabled control or field
+is left alone.
+
+That is a press target, not an accessible name: NSH has no `labelledBy`, so a screen reader hears the
 control's own `accessibilityLabel`, then the `FieldLabel` as separate text. Give the control the
-same words: `<Input accessibilityLabel="Email" />` beside `<FieldLabel>Email</FieldLabel>`. A
+same words: `<Input id="email" accessibilityLabel="Email" />` beside `<FieldLabel>Email</FieldLabel>`. A
 control that carries its own label (`<Checkbox>Hard disks</Checkbox>`) needs neither.
 
 ### Responsive
@@ -187,18 +193,28 @@ field's state with its own, so a control that is already invalid stays invalid.
 
 ## API
 
-| Part               | Props                                                         | Description                                               |
-| ------------------ | ------------------------------------------------------------- | --------------------------------------------------------- |
-| `FieldSet`         | every view prop                                               | `role="group"`, named by its legend                       |
-| `FieldLegend`      | `variant`: `"legend"` (default) or `"label"`; every text prop | The set's legend, one step smaller as a label             |
-| `FieldGroup`       | every view prop                                               | A column of fields, 16 points apart                       |
-| `Field`            | `orientation`, `invalid`, `disabled`; every view prop         | One label and its control, `role="group"`                 |
-| `FieldContent`     | every view prop                                               | A column that takes the room left                         |
-| `FieldLabel`       | every text prop                                               | The control's visible name, in a row, as wide as its text |
-| `FieldTitle`       | every text prop                                               | A label over a group of choices                           |
-| `FieldDescription` | every text prop                                               | The word under the label (`density.note`, muted)          |
-| `FieldSeparator`   | `children`: the word between the hairlines; every view prop   | A hairline between fields                                 |
-| `FieldError`       | `errors`, `role="alert"`; every view prop                     | The messages, read out where the platform does it         |
+| Part               | Props                                                         | Description                                       |
+| ------------------ | ------------------------------------------------------------- | ------------------------------------------------- |
+| `FieldSet`         | every view prop                                               | `role="group"`, named by its legend               |
+| `FieldLegend`      | `variant`: `"legend"` (default) or `"label"`; every text prop | The set's legend, one step smaller as a label     |
+| `FieldGroup`       | every view prop                                               | A column of fields, 16 points apart               |
+| `Field`            | `orientation`, `invalid`, `disabled`; every view prop         | One label and its control, `role="group"`         |
+| `FieldContent`     | every view prop                                               | A column that takes the room left                 |
+| `FieldLabel`       | `htmlFor`: `string`; every text prop                          | The control's visible name; a press activates it  |
+| `FieldTitle`       | every text prop                                               | A label over a group of choices                   |
+| `FieldDescription` | every text prop                                               | The word under the label (`density.note`, muted)  |
+| `FieldSeparator`   | `children`: the word between the hairlines; every view prop   | A hairline between fields                         |
+| `FieldError`       | `errors`, `role="alert"`; every view prop                     | The messages, read out where the platform does it |
+
+### FieldLabel
+
+<!-- api:FieldLabel -->
+
+| Prop      | Type     | Default |
+| --------- | -------- | ------- |
+| `htmlFor` | `string` |         |
+
+<!-- /api -->
 
 ### FieldLegend
 
