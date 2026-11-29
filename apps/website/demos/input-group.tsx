@@ -350,7 +350,7 @@ function App() {
                   </PopoverContent>
                 </Popover>
                 <View style={{ flex: 1 }} />
-                <Text style={{ fontSize: 11, color: ui().faint }}>
+                <Text style={{ flexShrink: 1, minWidth: 0, fontSize: 11, color: ui().faint }}>
                   {desktop
                     ? "Return sends · Shift-Return breaks the line"
                     : "Return breaks the line"}
