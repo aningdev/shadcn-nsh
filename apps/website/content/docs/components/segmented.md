@@ -54,10 +54,15 @@ library's themes, 40 on a touch screen) and `sm` its `height.sm` (24, 32).
 
 The track is the theme's `channel` and the thumb its `plate`, both read where they are drawn: a
 well holding a raised block. The thumb is always as big as a segment's own box, so the pointer's
-hover shade covers exactly the box the chosen block covers. Every theme draws this one form — the
-list reads no control dimension, so `apple`'s capsule-in-a-capsule and `material`'s connected
-cells are gone; what the native controls look like instead is in the theme's difference table
-(`packages/theme/themes/material/README.md` / `packages/theme/themes/apple/README.md`).
+hover shade covers exactly the box the chosen block covers. The list reads no control dimension, so
+`apple`'s capsule-in-a-capsule and `material`'s connected cells are gone from the drawn form.
+
+On iOS the Apple theme hands a plain `Segmented` to the system (`systemControls`, see the theme
+contract): it is a `UISegmentedControl` with the system's size, motion, haptics and VoiceOver, and
+none of the numbers above apply. A `sm`, counted, custom-child, labeled or part-styled control
+stays drawn there, as do other themes, macOS and the web; what the native controls look like is in
+the theme's difference table (`packages/theme/themes/material/README.md` /
+`packages/theme/themes/apple/README.md`).
 
 ```tsx
 <SegmentedList size="default" fill>

@@ -2,15 +2,26 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, StyleProp, TextStyle, ViewStyle } from "nsh";
-import { context, platform, signal, split, Text, View } from "nsh";
+import { cleanup, context, effect, platform, signal, split, Text, untracked, View } from "nsh";
 import {
   Tab as BaseTab,
   Tabs as BaseTabs,
   type TabProps as BaseTabProps,
   type TabsProps as BaseTabsProps,
 } from "nsh/base";
+import { SegmentedControl as SystemSegmentedControl } from "nsh/mobile";
 
-import { colors, controlHeight, feedback, font, rounded, shape, stroke, surface } from "../theme";
+import {
+  colors,
+  controlHeight,
+  feedback,
+  font,
+  rounded,
+  shape,
+  stroke,
+  surface,
+  systemControls,
+} from "../theme";
 import { joinClass, type Live, read } from "./lib/utils";
 import { hoverOf, type TabLook, type TabState } from "./tabs";
 
@@ -86,6 +97,7 @@ export function Segmented(props: SegmentedProps) {
 
 /** The track list. Pass `size` and `fill` here (they are read once per control). */
 export function SegmentedList(props: SegmentedListProps) {
+  const ctx = useSegmented();
   const [, rest] = split(props, [
     "size",
     "fill",
@@ -98,19 +110,92 @@ export function SegmentedList(props: SegmentedListProps) {
   const size = () => props.size ?? "default";
   const fill = () => !!props.fill;
   const look = segmentedLook({ size, fill });
-  const value: SegmentedListValue = { size, fill };
+
+  // The items register as they render. A value keeps the rank it first had, so an item that `If`
+  // takes away and brings back is not moved to the end of the control. The registry is a plain
+  // array: a signal written here and read here in the same render would loop the commit.
+  const registered: RegisteredSlot[] = [];
+  const ranks = new Map<string, number>();
+  const counters = { id: 0, rank: 0 };
+  const revision = signal(0);
+  const ready = signal(false);
+  const register = (segment: RegisteredSegment) =>
+    untracked(() => {
+      const value = segment.value();
+      const existing = ranks.get(value);
+      const rank = existing ?? counters.rank;
+      const id = ++counters.id;
+      if (existing === undefined) counters.rank += 1;
+      ranks.set(value, rank);
+      registered.push({ ...segment, id, rank });
+      revision.update((n) => n + 1);
+      return id;
+    });
+  const unregister = (id: number) =>
+    untracked(() => {
+      const at = registered.findIndex((slot) => slot.id === id);
+      if (at === -1) return;
+      registered.splice(at, 1);
+      revision.update((n) => n + 1);
+    });
+  const segments = () => [...registered].sort((a, b) => a.rank - b.rank);
+
+  // Decide after the commit, when every item has registered. `ready` is the only signal the tree
+  // reads; registration only bumps `revision`, which this effect and the system control follow.
+  effect(() => {
+    revision();
+    const next =
+      systemControls() &&
+      size() === "default" &&
+      props.accessibilityLabel == null &&
+      !hasLookOverride(props) &&
+      registered.every((segment) => segment.fits());
+    if (ready() !== next) ready.set(next);
+  });
+  const system = () => ready();
+  const items = () => {
+    revision();
+    return segments().map((segment) => ({ title: segment.title(), disabled: segment.disabled() }));
+  };
+  const selectedIndex = () => {
+    const current = ctx.value();
+    const slots = segments();
+    const index = slots.findIndex((slot) => slot.value() === current);
+    return index === -1 ? slots.length : index;
+  };
+  const hidden = (): ViewStyle | null => (system() ? { display: "none" } : null);
+  const value: SegmentedListValue = { size, fill, system, register, unregister };
 
   return (
     <SegmentedListContext.Provider value={value}>
-      <BaseTabs
-        {...rest}
-        class={props.class}
-        classList={props.classList}
-        indicatorStyle={[look.indicatorStyle, props.indicatorStyle ?? null]}
-        style={[look.style, props.style ?? null]}
-      >
-        {props.children}
-      </BaseTabs>
+      <>
+        <If when={system()}>
+          <SystemSegmentedControl
+            items={items()}
+            selectedIndex={selectedIndex()}
+            classList={props.classList}
+            testID={props.testID}
+            style={{ alignSelf: "stretch" }}
+            onChange={({ index }) => {
+              const segment = segments()[index];
+              if (!segment || segment.disabled()) return;
+              ctx.onValueChange(segment.value());
+              segment.onPress?.();
+            }}
+          />
+        </If>
+        {/* The tabs stay mounted while the system control shows: registration must not depend on
+            which branch is visible, or swapping the two would churn the items. */}
+        <BaseTabs
+          {...rest}
+          class={props.class}
+          classList={props.classList}
+          indicatorStyle={[look.indicatorStyle, props.indicatorStyle ?? null]}
+          style={[look.style, props.style ?? null, hidden()]}
+        >
+          {props.children}
+        </BaseTabs>
+      </>
     </SegmentedListContext.Provider>
   );
 }
@@ -119,6 +204,9 @@ export function SegmentedList(props: SegmentedListProps) {
 export function SegmentedItem(props: SegmentedItemProps) {
   const ctx = useSegmented();
   const list = SegmentedListContext();
+  // One read, here in the component body: the label is both the system segment's title and the
+  // drawn tab's child.
+  const kids = props.children;
   const [, rest] = split(props, [
     "value",
     "count",
@@ -144,7 +232,24 @@ export function SegmentedItem(props: SegmentedItemProps) {
     disabled: () => !!props.disabled,
   });
 
-  return (
+  if (list) {
+    // The system control needs the segments' names before its children can be drawn. Registration
+    // is by value, so a segment hidden by `If` keeps its place when it comes back.
+    const id = list.register({
+      value: () => props.value,
+      title: () => (typeof kids === "string" ? kids : ""),
+      disabled: () => !!props.disabled,
+      fits: () =>
+        typeof kids === "string" &&
+        props.count === undefined &&
+        props.accessibilityLabel == null &&
+        !hasLookOverride(props),
+      onPress: () => props.onPress?.(),
+    });
+    cleanup(() => list.unregister(id));
+  }
+
+  const drawn = (
     <BaseTab
       {...rest}
       selected={selected()}
@@ -161,23 +266,21 @@ export function SegmentedItem(props: SegmentedItemProps) {
       disabledStyle={[segment.disabledStyle, props.disabledStyle ?? null]}
       selectedStyle={props.selectedStyle}
     >
-      {(() => {
-        // Read once, here where the segment is drawn (`marker.tsx` reads in the same shape): a
-        // string is the label (with its count), anything else as it is.
-        const kids = props.children;
-        return typeof kids === "string" ? (
-          <View style={{ flexDirection: "row", alignItems: "center", gap: look.gap }}>
-            <Text style={look.label(selected())}>{kids}</Text>
-            <If when={props.count !== undefined}>
-              <Text style={look.count}>{props.count}</Text>
-            </If>
-          </View>
-        ) : (
-          kids
-        );
-      })()}
+      {typeof kids === "string" ? (
+        <View style={{ flexDirection: "row", alignItems: "center", gap: look.gap }}>
+          <Text style={look.label(selected())}>{kids}</Text>
+          <If when={props.count !== undefined}>
+            <Text style={look.count}>{props.count}</Text>
+          </If>
+        </View>
+      ) : (
+        kids
+      )}
     </BaseTab>
   );
+
+  // The drawn tab and the system segment are the same child rendered once: only one is visible.
+  return list ? <If when={!list.system()}>{drawn}</If> : drawn;
 }
 
 // Shared segmented primitives
@@ -312,12 +415,45 @@ type SegmentedContextValue = {
 const SegmentedContext = context<SegmentedContextValue | null>(null);
 
 /** What a segment reads from its list: the options the list was given, read where a segment is drawn. */
+type RegisteredSegment = {
+  value: () => string;
+  title: () => string;
+  disabled: () => boolean;
+  fits: () => boolean;
+  onPress?: () => void;
+};
+
+type RegisteredSlot = RegisteredSegment & { id: number; rank: number };
+
 type SegmentedListValue = {
   size: () => SegmentedSize;
   fill: () => boolean;
+  system: () => boolean;
+  register: (segment: RegisteredSegment) => number;
+  unregister: (id: number) => void;
 };
 
 const SegmentedListContext = context<SegmentedListValue | null>(null);
+
+/** A prop the system control cannot take: a look override, a platform look or an extra state. */
+function hasLookOverride(props: object): boolean {
+  const values = props as Record<string, unknown>;
+  return Object.keys(values).some((key) => {
+    const value = values[key];
+    return (
+      value != null &&
+      (key === "class" ||
+        key.endsWith("Class") ||
+        key === "classList" ||
+        key === "style" ||
+        key.endsWith("Style") ||
+        key === "ios" ||
+        key === "android" ||
+        key === "windows" ||
+        key === "web")
+    );
+  });
+}
 
 function useSegmented() {
   const ctx = SegmentedContext();
