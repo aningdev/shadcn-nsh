@@ -10,6 +10,9 @@ import {
   type SheetProps as BaseSheetProps,
 } from "nsh/base";
 
+/** A height the sheet rests at (`detents`, `detent`), from `nsh/base`. */
+export type { SheetDetent } from "nsh/base";
+
 import {
   alpha,
   colors,

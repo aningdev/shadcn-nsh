@@ -8,10 +8,16 @@
 // `diffHunkTone`), its `Segmented` for the source and the layout, and its `Button` for the tools.
 import { colors, terminal } from "@shadcn-nsh/theme";
 import { fontScale, platform, signal, Text, View } from "nsh";
-import { type DiffStats, type DiffViewRef } from "nsh/base";
 
 import { Button } from "@/packages/ui/button";
-import { DiffHunkActions, DiffView, diffHunkTone, diffViewStyles } from "@/packages/ui/diff-view";
+import {
+  DiffHunkActions,
+  DiffView,
+  diffHunkTone,
+  diffViewStyles,
+  type DiffStats,
+  type DiffViewRef,
+} from "@/packages/ui/diff-view";
 
 import { Choice } from "./data-shared";
 

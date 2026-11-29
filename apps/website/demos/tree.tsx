@@ -2,11 +2,10 @@
 // a project's files with their sizes, a folder the app keeps out of reach, a file revealed from
 // the toolbar, and an inspector with the selection, the open folders and the events.
 import { mount, signal, Text, View } from "nsh";
-import type { TreeItem, TreeRef } from "nsh/base";
 
 import { Button } from "@/packages/ui/button";
 import { sectionSurface } from "@/packages/ui/lib/surface";
-import { Tree, TreeRow } from "@/packages/ui/tree";
+import { Tree, TreeRow, type TreeItem, type TreeRef } from "@/packages/ui/tree";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { desktop, Log, Panel, Split, ui, wide } from "./stage";

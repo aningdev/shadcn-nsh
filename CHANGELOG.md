@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- **Components re-export the `nsh/base` types their props use.** `Sheet` (`SheetDetent`), `DatePicker` (`DateMatcher`, `DateRangePreset`, `HourCycle`), `DataTable` (`DataTableColumn`, `DataTableSort`, `DataTableSelection`, `DataTablePress`, `DataTableColumnPress`, `DataTableRef`), `Tree` (`TreeItem`, `TreeRef`), `DiffView` (`DiffStats`, `DiffViewRef`), `TextView` (`TextViewCustomNode`), `Slider` (`SliderValue`) and `Scrollbar` (`ScrollbarMode`): an app types its data from the component it copied, without importing `nsh/base`. The demos and the showcase now import them this way.
+
 ### Changed
 
 - **A `Label` press now activates the control it names (#448).** `Label htmlFor` and a `FieldLabel`'s `htmlFor` (or, without one, a field's single control) focus a text field or ask a choice for its next value through its own change handler. `Input`, `NumberInput`, `OtpInput`, `SelectTrigger`, `Slider`, `Checkbox`, `Switch` and `Radio` take an `id`; a disabled label or field leaves the control alone. NSH still has no `labelledBy`, so controls keep their `accessibilityLabel`.

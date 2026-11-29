@@ -21,9 +21,15 @@ import {
   type IconNode,
 } from "lucide";
 import { keymap, mount, signal, Text, View } from "nsh";
-import type { CommandItem, CommandRef } from "nsh/base";
 
-import { Command, CommandEmpty, CommandHeading, CommandRow } from "@/packages/ui/command";
+import {
+  Command,
+  CommandEmpty,
+  CommandHeading,
+  CommandRow,
+  type CommandItem,
+  type CommandRef,
+} from "@/packages/ui/command";
 import { Icon } from "@/packages/ui/lib/icons";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";

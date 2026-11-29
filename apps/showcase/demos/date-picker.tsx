@@ -6,7 +6,6 @@
 import { surface, colors, rounded, shape, type Tone } from "@shadcn-nsh/theme";
 import type { JSX } from "nsh";
 import { platform, signal, Text, View, windowSize } from "nsh";
-import type { DateMatcher, DateRangePreset } from "nsh/base";
 import { DateTimePicker, isAvailable } from "nsh/mobile";
 
 import { Badge } from "@/packages/ui/badge";
@@ -16,6 +15,8 @@ import {
   DatePickerContent,
   DatePickerTrigger,
   type DatePickerValue,
+  type DateMatcher,
+  type DateRangePreset,
 } from "@/packages/ui/date-picker";
 import {
   controlSize,

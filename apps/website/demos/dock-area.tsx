@@ -3,10 +3,17 @@
 // docks toggled from the inspector, the workspace locked, and every change logged.
 import { focusRing } from "@shadcn-nsh/theme";
 import { mount, signal, Text, View } from "nsh";
-import { Button as BareButton, type DockAreaLayout, type DockAreaRef } from "nsh/base";
+import { Button as BareButton } from "nsh/base";
 
 import { Button } from "@/packages/ui/button";
-import { DockArea, DockDragPreview, DockTab, dockTabCloseClass } from "@/packages/ui/dock-area";
+import {
+  DockArea,
+  DockDragPreview,
+  DockTab,
+  dockTabCloseClass,
+  type DockAreaLayout,
+  type DockAreaRef,
+} from "@/packages/ui/dock-area";
 import { sectionSurface } from "@/packages/ui/lib/surface";
 import { Toggle } from "@/packages/ui/toggle";
 

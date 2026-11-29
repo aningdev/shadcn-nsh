@@ -9,6 +9,12 @@ import {
   type DiffViewStyles,
 } from "nsh/base";
 
+/** A diff's added and removed line counts, from `nsh/base`. */
+export type { DiffStats } from "nsh/base";
+
+/** A diff view's ref, from `nsh/base`. */
+export type { DiffViewRef } from "nsh/base";
+
 import { alpha, colors, isDark, terminal, toneColor, type Tone } from "../theme";
 import { Button, buttonGlyph, buttonLabel, type ButtonVariant } from "./button";
 import { Check, Icon, Undo2, type IconNode } from "./lib/icons";

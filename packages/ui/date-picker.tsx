@@ -11,6 +11,15 @@ import {
   type OpenChangeReason,
 } from "nsh/base";
 
+/** Which days a rule picks (`disabled`, `modifiers`), from `nsh/base`. */
+export type { DateMatcher } from "nsh/base";
+
+/** A named range in the side list (`presets`), from `nsh/base`. */
+export type { DateRangePreset } from "nsh/base";
+
+/** A 12- or 24-hour clock (`hourCycle`), from `nsh/base`. */
+export type { HourCycle } from "nsh/base";
+
 import { terminal } from "../theme";
 import { CalendarItem, calendarLook, TimeSegment } from "./calendar";
 import { timeFieldClass } from "./lib/field-look";

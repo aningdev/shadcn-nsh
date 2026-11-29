@@ -5,6 +5,12 @@ import type { StyleProp, ViewStyle } from "nsh";
 import { platform, split, Text, View } from "nsh";
 import { Tree as BaseTree, type TreeEntry, type TreeProps as BaseTreeProps } from "nsh/base";
 
+/** An item of a tree (`items`), from `nsh/base`. */
+export type { TreeItem } from "nsh/base";
+
+/** A tree's ref, from `nsh/base`. */
+export type { TreeRef } from "nsh/base";
+
 import { colors, terminal, TERMINAL_COLUMN, TERMINAL_GAP, font } from "../theme";
 import { ChevronRight, File, Folder, FolderOpen, Icon, type IconNode } from "./lib/icons";
 import { controlSize } from "./lib/surface";

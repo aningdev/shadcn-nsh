@@ -12,17 +12,18 @@
 // `Button`. `several` keeps the app's own rows, cells or columns, so the table's selection stays off
 // and Shift and the command key are the app's.
 import { cleanup, platform, signal, Text, View } from "nsh";
+
+import { Button } from "@/packages/ui/button";
 import {
+  DataTable,
+  dataTableClasses,
   type DataTableColumn,
   type DataTableColumnPress,
   type DataTablePress,
   type DataTableRef,
   type DataTableSelection,
   type DataTableSort,
-} from "nsh/base";
-
-import { Button } from "@/packages/ui/button";
-import { DataTable, dataTableClasses } from "@/packages/ui/data-table";
+} from "@/packages/ui/data-table";
 
 import { Choice, ToggleButton, random } from "./data-shared";
 
