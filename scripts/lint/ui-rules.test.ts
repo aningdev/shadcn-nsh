@@ -290,4 +290,27 @@ describe("exported docs", () => {
       ]),
     ).toHaveLength(1);
   });
+
+  test("flags props destructured where they are bound", () => {
+    expect(rules(`function Card(props: P) {\n  const { title, size } = props;\n}`)).toEqual([
+      "props-destructure",
+    ]);
+    expect(rules(`const { class: _, ...rest } = props;`)).toEqual(["props-destructure"]);
+    expect(rules(`export function Card({ title }: P) { return title; }`)).toEqual([
+      "jsdoc",
+      "props-destructure",
+    ]);
+    expect(rules(`const Card = ({ title }: P) => title;`)).toEqual(["props-destructure"]);
+  });
+
+  test("leaves split props, non-component callbacks and marked lines", () => {
+    expect(rules(`const [local, rest] = split(props, ["title"]);`)).toEqual([]);
+    expect(rules(`items.map(({ id }) => id);`)).toEqual([]);
+    expect(rules(`function toLabel({ id }: Item) { return id; }`)).toEqual([]);
+    expect(rules(`const { a } = options;`)).toEqual([]);
+    expect(
+      rules(`// props: read once on purpose, the value is static\nconst { a } = props;`),
+    ).toEqual([]);
+    expect(rules(`const { a } = props; // props: static`)).toEqual([]);
+  });
 });

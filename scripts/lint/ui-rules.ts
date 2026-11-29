@@ -8,6 +8,8 @@
  * container's to cap: a fixed one of 120 points or more carries a max width on its line. The markers
  * `// color: <why>`, `// state: <why>`, `// font: <why>` and `// fixed: <why>` say why one line
  * departs (on the line or the line above); an import or an export that departs is on `allowlist` with its reason.
+ * Props stay an object: destructuring them reads each getter once and the binding stops following the
+ * owner, so a component reads `props.x` where it draws, or splits with `split()` (`// props: <why>` excuses one).
  *
  * Pure: no `node:fs`, so the unit test reads it and the script walks the files.
  */
@@ -29,6 +31,7 @@ export interface Violation {
     | "font-literal"
     | "class-merge"
     | "fixed-width"
+    | "props-destructure"
     | "layer"
     | "jsdoc";
   /** The line's text, trimmed. */
@@ -276,6 +279,71 @@ const docs = (source: string, file: string): Violation[] => {
   return found;
 };
 
+/** Every node under `node`, depth first: anything with a string `type`. */
+function* nodes(node: unknown): Generator<{ type: string; start: number; [key: string]: unknown }> {
+  if (Array.isArray(node)) {
+    for (const child of node) yield* nodes(child);
+    return;
+  }
+  if (node === null || typeof node !== "object") return;
+  const record = node as { type?: unknown; start?: unknown };
+  if (typeof record.type === "string" && typeof record.start === "number") {
+    yield record as { type: string; start: number };
+  }
+  for (const [key, value] of Object.entries(node)) {
+    if (key !== "parent" && value !== null && typeof value === "object") yield* nodes(value);
+  }
+}
+
+const pascal = (name: string | null): boolean => name !== null && /^[A-Z]/.test(name);
+
+/**
+ * Props destructured where they are bound: `const { a } = props`, or an object pattern as the first
+ * parameter of a component (a PascalCase function, or an arrow bound to a PascalCase name). Each read
+ * copies the getter's value once, so the binding no longer follows the owner.
+ */
+const propsDestructure = (source: string, file: string): Violation[] => {
+  const { program } = parseSync(file, source);
+  const lines = source.split("\n");
+  const found: Violation[] = [];
+  const report = (start: number) => {
+    const where = at(source, start);
+    if (marked(lines, where.line - 1, "// props:")) return;
+    found.push({
+      file,
+      ...where,
+      rule: "props-destructure",
+      text: lines[where.line - 1]?.trim() ?? "",
+    });
+  };
+  const firstParam = (fn: unknown): { type: string; start: number } | undefined =>
+    (fn as { params?: { type: string; start: number }[] }).params?.[0];
+  for (const node of nodes(program)) {
+    if (node.type === "VariableDeclarator") {
+      const id = node.id as { type: string; start: number };
+      const init = node.init as { type: string; name?: string; params?: unknown } | null;
+      if (id.type === "ObjectPattern" && init?.type === "Identifier" && init.name === "props") {
+        report(id.start);
+      } else if (
+        pascal(identifier(id as { type: string; name?: string })) &&
+        (init?.type === "ArrowFunctionExpression" || init?.type === "FunctionExpression")
+      ) {
+        const param = firstParam(init);
+        if (param?.type === "ObjectPattern") report(param.start);
+      }
+    } else if (node.type === "FunctionDeclaration") {
+      const param = firstParam(node);
+      if (
+        pascal(identifier(node.id as { type: string; name?: string })) &&
+        param?.type === "ObjectPattern"
+      ) {
+        report(param.start);
+      }
+    }
+  }
+  return found;
+};
+
 /** The violations of one file's source, in line order. */
 export function violations(
   source: string,
@@ -334,7 +402,7 @@ export function violations(
         entry.rule === violation.rule &&
         entry.match === (violation.match ?? violation.text),
     );
-  found.push(...imports(source, file), ...docs(source, file));
+  found.push(...imports(source, file), ...docs(source, file), ...propsDestructure(source, file));
   return found
     .filter((violation) => !excused(violation))
     .sort((a, b) => a.line - b.line || a.column - b.column);

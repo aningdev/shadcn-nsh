@@ -1,6 +1,6 @@
 /**
  * Unified UI static checks for `packages/ui` (`docs/ARCHITECTURE.md`):
- * - `rules`    (`scripts/lint/ui-rules.ts`): no theme name/preset, colour/state/font discipline, capped widths, layered imports, documented exports
+ * - `rules`    (`scripts/lint/ui-rules.ts`): no theme name/preset, colour/state/font discipline, capped widths, props never destructured, layered imports, documented exports
  * - `children` (`scripts/lint/children.ts`): each control reads `props.children` at most once in its body
  * - `rtl`      (`scripts/lint/rtl.ts`): asymmetric sides use logical `start`/`end` properties
  *
@@ -61,6 +61,8 @@ const UI_ADVICE: Record<ReturnType<typeof uiRuleViolations>[number]["rule"], str
   "class-merge": "append with `joinClass(own, props.class)` so the caller's class comes last",
   "fixed-width":
     'let the container cap it (`maxWidth: "100%"` / `max-w-full` on the line), or mark the line `// fixed: <why>`',
+  "props-destructure":
+    "read `props.x` where it draws, or split with `split()`; destructuring copies each getter once — or mark the line `// props: <why>`",
   layer:
     "import inside the layer: a relative path in `packages/ui` (never a component from `lib/`), " +
     "`nsh` / `nsh/base`, or the theme entry (`../theme` from a component, `../../theme` from `lib/`)",
@@ -92,7 +94,7 @@ function runUiRules(): string[] {
     console.log(
       "ui rules: OK — no theme preset or name in a component, colours from theme roles or marked " +
         "`// color:`, fonts from `font.sans` / `font.mono`, classes joined with `joinClass`, " +
-        "fixed widths capped by their container or marked `// fixed:`, " +
+        "fixed widths capped by their container or marked `// fixed:`, props read in place, " +
         "imports inside their layer, every export documented",
     );
   }
