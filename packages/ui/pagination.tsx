@@ -20,7 +20,9 @@ export type PaginationVariant = "default" | "outline";
  * Every base prop passes through.
  */
 export type PaginationProps = BasePaginationProps & {
-  /** `default`: quiet items; `outline`: an edge on Previous and Next (or every item on touch). */
+  /** `default`: quiet items; `outline`: an edge on Previous and Next (or every item on touch).
+   * @default "default"
+   */
   variant?: PaginationVariant;
 };
 

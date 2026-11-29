@@ -176,30 +176,39 @@ it: the padding is the look's own.
 
 ### Button
 
+<!-- api:Button -->
+
+| Prop       | Type                                                                | Default     |
+| ---------- | ------------------------------------------------------------------- | ----------- |
+| `variant`  | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"default"` |
+| `size`     | `"sm" \| "default" \| "lg"`                                         | `"default"` |
+| `icon`     | `IconNode` (lucide)                                                 |             |
+| `busy`     | `boolean`                                                           | `false`     |
+| `children` | `string \| JSX.Element`                                             |             |
+
+<!-- /api -->
+
 Every prop of [`nsh/base` Button](https://nsh.dev/elements/button) passes through. `style`, `hoverStyle`, `activeStyle`, `focusVisibleStyle` and `disabledStyle` go over the look's.
 
-| Prop                 | Type                                                                | Default     |
-| -------------------- | ------------------------------------------------------------------- | ----------- |
-| `variant`            | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"default"` |
-| `size`               | `"sm" \| "default" \| "lg"`                                         | `"default"` |
-| `icon`               | `IconNode` (lucide)                                                 |             |
-| `busy`               | `boolean`                                                           | `false`     |
-| `accessibilityLabel` | `string`                                                            |             |
-| `children`           | `string \| JSX.Element`                                             |             |
-
 ### IconButton
+
+<!-- api:IconButton -->
 
 | Prop                 | Type                                                   | Default     |
 | -------------------- | ------------------------------------------------------ | ----------- |
 | `variant`            | `"ghost" \| "secondary" \| "outline" \| "destructive"` | `"ghost"`   |
 | `size`               | `"xs" \| "sm" \| "default" \| "lg"`                    | `"default"` |
+| `accessibilityLabel` | `string` (required: an icon names nothing)             |             |
 | `icon`               | `IconNode` (lucide)                                    |             |
-| `accessibilityLabel` | `string` (required: an icon names nothing)             |
 | `children`           | `JSX.Element`                                          |             |
+
+<!-- /api -->
 
 `selected` (a base prop) shows it as chosen. The square is 20 / 24 / 28 / 32 points across with a pointer (32 / 36 / 40 / 44 on a touch screen), and the icon grows with it.
 
 ### RoundButton
+
+<!-- api:RoundButton -->
 
 | Prop                 | Type                                       | Default     |
 | -------------------- | ------------------------------------------ | ----------- |
@@ -207,5 +216,20 @@ Every prop of [`nsh/base` Button](https://nsh.dev/elements/button) passes throug
 | `size`               | `"sm" \| "default" \| "lg"`                | `"default"` |
 | `side`               | `number`                                   |             |
 | `icon`               | `IconNode` (lucide)                        |             |
-| `accessibilityLabel` | `string` (required: an icon names nothing) |
+| `accessibilityLabel` | `string` (required: an icon names nothing) |             |
 | `children`           | `JSX.Element`                              |             |
+
+<!-- /api -->
+
+### Action
+
+<!-- api:Action -->
+
+| Prop       | Type                                                                | Default       |
+| ---------- | ------------------------------------------------------------------- | ------------- |
+| `children` | `string \| JSX.Element`                                             |               |
+| `variant`  | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"secondary"` |
+| `disabled` | `boolean`                                                           |               |
+| `onPress`  | `() => void`                                                        |               |
+
+<!-- /api -->

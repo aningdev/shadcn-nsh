@@ -26,15 +26,25 @@ export type TooltipProps = {
   /** Shown (controlled); leave it out and the root keeps the state (`defaultOpen`). */
   open?: boolean | null;
   defaultOpen?: boolean;
-  /** The side of the trigger it goes on (default `top`). */
+  /** The side of the trigger it goes on (default `top`).
+   * @default "top"
+   */
   placement?: BaseTooltipProps["placement"];
-  /** How it lines up with the trigger (default `center`). */
+  /** How it lines up with the trigger (default `center`).
+   * @default "center"
+   */
   align?: BaseTooltipProps["align"];
-  /** The gap between the trigger and the hint (default 4). */
+  /** The gap between the trigger and the hint (default 4).
+   * @default 4
+   */
   offset?: number;
-  /** The distance it keeps from the edges of the safe area (default 4). */
+  /** The distance it keeps from the edges of the safe area (default 4).
+   * @default 4
+   */
   margin?: number;
-  /** Milliseconds the pointer rests on the trigger before it shows (default 500). */
+  /** Milliseconds the pointer rests on the trigger before it shows (default 500).
+   * @default 500
+   */
   delay?: number;
   /** No tooltip: it neither shows nor asks to. */
   disabled?: boolean;
@@ -59,7 +69,9 @@ export type TooltipProps = {
 /** The host that shows the hint: a string is a `Button`'s label, anything else the element itself. */
 export type TooltipTriggerProps = {
   children?: string | JSX.Element;
-  /** The button's variant, for a string child (default `secondary`). */
+  /** The button's variant, for a string child (default `secondary`).
+   * @default "secondary"
+   */
   variant?: ButtonVariant;
   /** The button takes no press (a string child). */
   disabled?: boolean;

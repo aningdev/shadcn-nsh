@@ -25,7 +25,9 @@ import { joinClass, read } from "./lib/utils";
  * (`grownFieldHeight`); without it, `fieldText` keeps only a least height and the app sets the rest.
  */
 export type InputProps = BaseInputProps & {
-  /** Default `default`: the field's fill and edge. `ghost`: nothing at rest, the focus ring kept. */
+  /** Default `default`: the field's fill and edge. `ghost`: nothing at rest, the focus ring kept.
+   * @default "default"
+   */
   variant?: InputVariant;
   /** Edged in the danger tone, its focus edge too. */
   invalid?: boolean;

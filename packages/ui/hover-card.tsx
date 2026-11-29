@@ -25,12 +25,16 @@ export type HoverCardProps = {
   /**
    * Milliseconds the pointer rests on the trigger before the card opens (default 600).
    * `Infinity`: never by itself, only when the app opens it (or a press on a touch screen).
+
+    * @default 600
    */
   openDelay?: number;
   /**
    * Milliseconds the pointer is away from both the trigger and the card before it closes
    * (default 300): time to move from one to the other. `Infinity`: only Escape, a press outside
    * or the app closes it.
+
+    * @default 300
    */
   closeDelay?: number;
   children?: JSX.Element;
@@ -69,7 +73,9 @@ export type HoverCardContentProps = Omit<
  */
 export type HoverCardTriggerProps = {
   children?: string | JSX.Element;
-  /** The button's variant, for a string child (default `secondary`). */
+  /** The button's variant, for a string child (default `secondary`).
+   * @default "secondary"
+   */
   variant?: ButtonVariant;
   /**
    * Keeps the card closed. For a string child it also disables its button; an element carries

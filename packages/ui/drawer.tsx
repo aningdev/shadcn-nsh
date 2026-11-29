@@ -43,7 +43,9 @@ export type DrawerContentProps = Omit<
   BaseSheetProps,
   "open" | "onOpenChange" | "onOpen" | "onClose" | "onCancel"
 > & {
-  /** The edge it comes from (default `"bottom"`). The grabber shows at the bottom one alone. */
+  /** The edge it comes from (default `"bottom"`). The grabber shows at the bottom one alone.
+   * @default "bottom"
+   */
   side?: SheetSide;
   children?: JSX.Element;
 };
@@ -51,7 +53,9 @@ export type DrawerContentProps = Omit<
 /** What opens the drawer: a string is a `Button`'s label, anything else a pressable of its own. */
 export type DrawerTriggerProps = {
   children?: string | JSX.Element;
-  /** The button's variant, for a string child (default `secondary`). */
+  /** The button's variant, for a string child (default `secondary`).
+   * @default "secondary"
+   */
   variant?: ButtonVariant;
   disabled?: boolean;
   /** Tailwind classes on the trigger. */

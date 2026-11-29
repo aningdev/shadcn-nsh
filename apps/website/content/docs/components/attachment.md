@@ -194,6 +194,48 @@ truncated.
 | `AttachmentTrigger`     | —                              | A pressable over the whole frame: press it to open the file.                                           |
 | `AttachmentAction`      | —                              | An action on the file, this library's `Button` ghost and small: `buttonLook("ghost", { size: "sm" })`. |
 
+### Attachment
+
+<!-- api:Attachment -->
+
+| Prop          | Type                                                         | Default        |
+| ------------- | ------------------------------------------------------------ | -------------- |
+| `state`       | `"idle" \| "uploading" \| "processing" \| "error" \| "done"` | `"done"`       |
+| `size`        | `"default" \| "sm" \| "xs"`                                  | `"default"`    |
+| `orientation` | `"horizontal" \| "vertical"`                                 | `"horizontal"` |
+
+<!-- /api -->
+
+### AttachmentMedia
+
+<!-- api:AttachmentMedia -->
+
+| Prop      | Type                | Default  |
+| --------- | ------------------- | -------- |
+| `variant` | `"icon" \| "image"` | `"icon"` |
+
+<!-- /api -->
+
+### AttachmentTitle
+
+<!-- api:AttachmentTitle -->
+
+| Prop       | Type     | Default |
+| ---------- | -------- | ------- |
+| `children` | `string` |         |
+
+<!-- /api -->
+
+### AttachmentDescription
+
+<!-- api:AttachmentDescription -->
+
+| Prop       | Type     | Default |
+| ---------- | -------- | ------- |
+| `children` | `string` |         |
+
+<!-- /api -->
+
 | Prop          | On                | Type                                                         | Default      |
 | ------------- | ----------------- | ------------------------------------------------------------ | ------------ |
 | `state`       | `Attachment`      | `"idle" \| "uploading" \| "processing" \| "error" \| "done"` | `done`       |

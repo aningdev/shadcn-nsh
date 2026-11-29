@@ -161,3 +161,123 @@ The root owns the open flag and the value; `SelectContent` mounts [`nsh/base` Se
 | `SelectItem`    | `value`, `disabled`, `group`                                                                                                                        | A string child is its title                                                                                               |
 | `SelectGroup`   |                                                                                                                                                     | A section                                                                                                                 |
 | `SelectLabel`   |                                                                                                                                                     | The section's name                                                                                                        |
+
+### Select
+
+<!-- api:Select -->
+
+| Prop           | Type                                                           | Default |
+| -------------- | -------------------------------------------------------------- | ------- |
+| `value`        | `string \| null`                                               |         |
+| `defaultValue` | `string \| null`                                               |         |
+| `open`         | `boolean \| null`                                              |         |
+| `defaultOpen`  | `boolean`                                                      |         |
+| `disabled`     | `boolean`                                                      |         |
+| `cleanable`    | `boolean`                                                      |         |
+| `placeholder`  | `string`                                                       |         |
+| `children`     | `JSX.Element`                                                  |         |
+| `onChange`     | `(event: { value: string \| null }) => void`                   |         |
+| `onOpenChange` | `(event: { open: boolean; reason: OpenChangeReason }) => void` |         |
+| `onOpen`       | `() => void`                                                   |         |
+| `onClose`      | `() => void`                                                   |         |
+| `onCancel`     | `() => void`                                                   |         |
+
+<!-- /api -->
+
+### SelectContent
+
+<!-- api:SelectContent -->
+
+| Prop       | Type               | Default |
+| ---------- | ------------------ | ------- |
+| `items`    | `SelectItemData[]` |         |
+| `minWidth` | `number`           |         |
+| `children` | `JSX.Element`      |         |
+
+<!-- /api -->
+
+### SelectTrigger
+
+<!-- api:SelectTrigger -->
+
+| Prop                 | Type                     | Default |
+| -------------------- | ------------------------ | ------- |
+| `children`           | `string \| JSX.Element`  |         |
+| `icon`               | `IconNode`               |         |
+| `lead`               | `JSX.Element`            |         |
+| `invalid`            | `boolean`                |         |
+| `clearable`          | `boolean`                |         |
+| `variant`            | `"default" \| "outline"` |         |
+| `chevron`            | `boolean`                |         |
+| `style`              | `StyleProp<ViewStyle>`   |         |
+| `testID`             | `string`                 |         |
+| `accessibilityLabel` | `string`                 |         |
+
+<!-- /api -->
+
+### SelectValue
+
+<!-- api:SelectValue -->
+
+| Prop          | Type     | Default |
+| ------------- | -------- | ------- |
+| `placeholder` | `string` |         |
+
+<!-- /api -->
+
+### SelectItem
+
+<!-- api:SelectItem -->
+
+| Prop       | Type      | Default |
+| ---------- | --------- | ------- |
+| `value`    | `string`  |         |
+| `disabled` | `boolean` |         |
+| `group`    | `string`  |         |
+| `children` | `string`  |         |
+
+<!-- /api -->
+
+### SelectGroup
+
+<!-- api:SelectGroup -->
+
+| Prop       | Type          | Default |
+| ---------- | ------------- | ------- |
+| `children` | `JSX.Element` |         |
+
+<!-- /api -->
+
+### SelectLabel
+
+<!-- api:SelectLabel -->
+
+| Prop       | Type     | Default |
+| ---------- | -------- | ------- |
+| `children` | `string` |         |
+
+<!-- /api -->
+
+### Picker
+
+<!-- api:Picker -->
+
+| Prop                 | Type                                           | Default |
+| -------------------- | ---------------------------------------------- | ------- |
+| `title`              | `string`                                       |         |
+| `open`               | `boolean`                                      |         |
+| `disabled`           | `boolean`                                      |         |
+| `placeholder`        | `boolean`                                      |         |
+| `clearable`          | `boolean`                                      |         |
+| `invalid`            | `boolean`                                      |         |
+| `icon`               | `IconNode`                                     |         |
+| `lead`               | `JSX.Element`                                  |         |
+| `chevron`            | `boolean`                                      |         |
+| `variant`            | `"default" \| "outline"`                       |         |
+| `class`              | `string`                                       |         |
+| `classList`          | `Record<string, boolean \| null \| undefined>` |         |
+| `style`              | `StyleProp<ViewStyle>`                         |         |
+| `testID`             | `string`                                       |         |
+| `accessibilityLabel` | `string`                                       |         |
+
+<!-- /api -->

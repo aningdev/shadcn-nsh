@@ -128,6 +128,97 @@ drawer and the rest of the library wear one surface.
 | `DrawerFooter`      | `children`, `style`                                                                                           | The actions, stacked, each as wide as the drawer               |
 | `DrawerClose`       | As `DrawerTrigger`, plus `onPress`                                                                            | Closes it after its own `onPress`                              |
 
+### Drawer
+
+<!-- api:Drawer -->
+
+| Prop           | Type                                                                 | Default |
+| -------------- | -------------------------------------------------------------------- | ------- |
+| `open`         | `boolean \| null`                                                    |         |
+| `defaultOpen`  | `boolean`                                                            |         |
+| `children`     | `JSX.Element`                                                        |         |
+| `onOpenChange` | `(event: { open: boolean; reason: DrawerOpenChangeReason }) => void` |         |
+| `onOpen`       | `() => void`                                                         |         |
+| `onClose`      | `() => void`                                                         |         |
+| `onCancel`     | `() => void`                                                         |         |
+
+<!-- /api -->
+
+### DrawerContent
+
+<!-- api:DrawerContent -->
+
+| Prop       | Type                                     | Default    |
+| ---------- | ---------------------------------------- | ---------- |
+| `side`     | `"bottom" \| "top" \| "left" \| "right"` | `"bottom"` |
+| `children` | `JSX.Element`                            |            |
+
+<!-- /api -->
+
+### DrawerTrigger
+
+<!-- api:DrawerTrigger -->
+
+| Prop        | Type                                                                | Default       |
+| ----------- | ------------------------------------------------------------------- | ------------- |
+| `children`  | `string \| JSX.Element`                                             |               |
+| `variant`   | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"secondary"` |
+| `disabled`  | `boolean`                                                           |               |
+| `class`     | `string`                                                            |               |
+| `classList` | `Record<string, boolean \| null \| undefined>`                      |               |
+| `style`     | `StyleProp<ViewStyle>`                                              |               |
+
+<!-- /api -->
+
+### DrawerClose
+
+<!-- api:DrawerClose -->
+
+| Prop      | Type         | Default |
+| --------- | ------------ | ------- |
+| `onPress` | `() => void` |         |
+
+<!-- /api -->
+
+### DrawerHeader
+
+<!-- api:DrawerHeader -->
+
+| Prop        | Type                                           | Default |
+| ----------- | ---------------------------------------------- | ------- |
+| `children`  | `JSX.Element`                                  |         |
+| `class`     | `string`                                       |         |
+| `classList` | `Record<string, boolean \| null \| undefined>` |         |
+| `style`     | `StyleProp<ViewStyle>`                         |         |
+
+<!-- /api -->
+
+### DrawerFooter
+
+<!-- api:DrawerFooter -->
+
+| Prop        | Type                                           | Default |
+| ----------- | ---------------------------------------------- | ------- |
+| `children`  | `JSX.Element`                                  |         |
+| `class`     | `string`                                       |         |
+| `classList` | `Record<string, boolean \| null \| undefined>` |         |
+| `style`     | `StyleProp<ViewStyle>`                         |         |
+
+<!-- /api -->
+
+### DrawerTitle
+
+<!-- api:DrawerTitle -->
+
+| Prop        | Type                                           | Default |
+| ----------- | ---------------------------------------------- | ------- |
+| `children`  | `string \| JSX.Element`                        |         |
+| `class`     | `string`                                       |         |
+| `classList` | `Record<string, boolean \| null \| undefined>` |         |
+| `style`     | `StyleProp<TextStyle>`                         |         |
+
+<!-- /api -->
+
 Every prop of [`nsh/base` Sheet](https://nsh.dev/elements/sheet) passes through on `DrawerContent`
 except open state and the lifecycle callbacks, which the root owns. `popupStyle` and `backdropStyle`
 go over the look's. Defaults: `side` `"bottom"`, `closeOnSwipe` `true`.

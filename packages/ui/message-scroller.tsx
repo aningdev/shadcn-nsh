@@ -16,7 +16,13 @@ import type {
 import { cleanup, context, List, signal, split, View } from "nsh";
 
 import { follow, motion } from "../theme";
-import { Button, buttonGlyph, type ButtonProps } from "./button";
+import {
+  Button,
+  buttonGlyph,
+  type ButtonProps,
+  type ButtonSize,
+  type ButtonVariant,
+} from "./button";
 import { ArrowDown, ArrowUp, Icon } from "./lib/icons";
 import { PILL_RADIUS } from "./lib/surface";
 
@@ -57,7 +63,9 @@ export interface MessageScrollerApi {
 /** A message scroller's props. Every `nsh` view prop passes through. */
 export type MessageScrollerProps = ViewProps & {
   /** Default `end`: the viewport opens at the newest message and follows new ones. `start` opens
-   * at the oldest and stays there until a button sends it. */
+   * at the oldest and stays there until a button sends it.
+   * @default "end"
+   */
   initialScroll?: MessageScrollerInitialScroll;
 };
 
@@ -105,8 +113,14 @@ export type MessageScrollerViewportProps<T> = Omit<
 export type MessageScrollerItemProps = ViewProps;
 
 /** The button's props: a button's, with the direction it points and what it says. */
-export type MessageScrollerButtonProps = Omit<ButtonProps, "children"> & {
-  /** Default `end`: above the newest message, pointing down. `start` goes to the oldest. */
+export type MessageScrollerButtonProps = Omit<ButtonProps, "children" | "variant" | "size"> & {
+  /** @default "secondary" */
+  variant?: ButtonVariant;
+  /** @default "sm" */
+  size?: ButtonSize;
+  /** Default `end`: above the newest message, pointing down. `start` goes to the oldest.
+   * @default "end"
+   */
   direction?: MessageScrollerDirection;
   /** Default: an arrow, and the button's name for screen readers ("Scroll to end"). */
   children?: ButtonProps["children"];

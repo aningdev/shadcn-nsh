@@ -178,6 +178,38 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `Bub
 | `BubbleText`      | —                  | A paragraph in the turn's type and the variant's ink.                                                      |
 | `BubbleReactions` | `side`, `align`    | The pill hung three quarters of its height off the bubble's edge; the bubble keeps that room on that side. |
 
+### Bubble
+
+<!-- api:Bubble -->
+
+| Prop      | Type                                                                                       | Default     |
+| --------- | ------------------------------------------------------------------------------------------ | ----------- |
+| `variant` | `"default" \| "secondary" \| "muted" \| "tinted" \| "outline" \| "ghost" \| "destructive"` | `"default"` |
+| `align`   | `"start" \| "end"`                                                                         | `"start"`   |
+
+<!-- /api -->
+
+### BubbleContent
+
+<!-- api:BubbleContent -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
+
+<!-- /api -->
+
+### BubbleReactions
+
+<!-- api:BubbleReactions -->
+
+| Prop    | Type                | Default    |
+| ------- | ------------------- | ---------- |
+| `side`  | `"top" \| "bottom"` | `"bottom"` |
+| `align` | `"start" \| "end"`  | `"end"`    |
+
+<!-- /api -->
+
 | Prop       | On                | Type                                                                                       | Default   |
 | ---------- | ----------------- | ------------------------------------------------------------------------------------------ | --------- |
 | `variant`  | `Bubble`          | `"default" \| "secondary" \| "muted" \| "tinted" \| "outline" \| "ghost" \| "destructive"` | `default` |

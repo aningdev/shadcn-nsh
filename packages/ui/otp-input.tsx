@@ -21,7 +21,9 @@ import { joinClass, type Live, read } from "./lib/utils";
  * and caret props go over the look's.
  */
 export type OtpInputProps = BaseOtpInputProps & {
-  /** A cell's size classes (`otpCells` by default). */
+  /** A cell's size classes (`otpCells` by default).
+   * @default otpCells
+   */
   cells?: string;
   /** A verdict: every cell edged and tinted in its tone. */
   tone?: Live<Tone | undefined>;

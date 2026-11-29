@@ -30,7 +30,9 @@ export interface PressableLookOptions {
 export type PressableProps = Omit<BaseButtonProps, "children"> & {
   /** A string is the label; anything else is drawn as given. */
   children?: string | JSX.Element;
-  /** How far a press sinks it: 98% by default, and none at 1. */
+  /** How far a press sinks it: 98% by default, and none at 1.
+   * @default 0.98
+   */
   scale?: number;
 };
 

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- **Every component page now lists each part's own props from its source.** Generated API tables show the shell's props, their types and their `@default` values; `bun run check` fails when a table lags the component, naming the page and part. The parts table, pass-through notes and examples stay handwritten.
+
 ## v0.12.3 — 2026-11-28
 
 ### Fixed

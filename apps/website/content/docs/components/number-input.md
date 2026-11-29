@@ -66,3 +66,13 @@ Every prop of [`nsh/base` NumberInput](https://nsh.dev/elements/number-input) pa
 | Part          | Props                                           | Description                                         |
 | ------------- | ----------------------------------------------- | --------------------------------------------------- |
 | `NumberInput` | `steps` (`"split" \| "pair"`, default `"pair"`) | Every prop of `nsh/base` NumberInput passes through |
+
+### NumberInput
+
+<!-- api:NumberInput -->
+
+| Prop    | Type                | Default  |
+| ------- | ------------------- | -------- |
+| `steps` | `"split" \| "pair"` | `"pair"` |
+
+<!-- /api -->

@@ -204,4 +204,51 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on ever
 | `CodeBlockLine`       | `variant`: `"default" \| "highlighted" \| "added" \| "removed"` (default `"default"`); `lineNumber`: `number` (over the order the lines are drawn in)     | One line of code you draw yourself.                                                             |
 | `CodeBlockFooter`     | —                                                                                                                                                         | A row below the code under a hairline: a result, a button. A string child is a muted note.      |
 
+### CodeBlock
+
+<!-- api:CodeBlock -->
+
+| Prop      | Type                         | Default     |
+| --------- | ---------------------------- | ----------- |
+| `variant` | `"default" \| "destructive"` | `"default"` |
+| `size`    | `"default" \| "sm"`          | `"default"` |
+
+<!-- /api -->
+
+### CodeBlockCopyButton
+
+<!-- api:CodeBlockCopyButton -->
+
+| Prop    | Type                      | Default |
+| ------- | ------------------------- | ------- |
+| `value` | `string`                  |         |
+| `size`  | `IconButtonProps["size"]` | `"sm"`  |
+
+<!-- /api -->
+
+### CodeBlockContent
+
+<!-- api:CodeBlockContent -->
+
+| Prop          | Type                    | Default   |
+| ------------- | ----------------------- | --------- |
+| `children`    | `string \| JSX.Element` |           |
+| `lineNumbers` | `boolean`               | `"false"` |
+| `startLine`   | `number`                | `1`       |
+| `wrap`        | `boolean`               | `"false"` |
+
+<!-- /api -->
+
+### CodeBlockLine
+
+<!-- api:CodeBlockLine -->
+
+| Prop         | Type                                                 | Default     |
+| ------------ | ---------------------------------------------------- | ----------- |
+| `variant`    | `"default" \| "highlighted" \| "added" \| "removed"` | `"default"` |
+| `lineNumber` | `number`                                             |             |
+| `children`   | `string \| JSX.Element`                              |             |
+
+<!-- /api -->
+
 `codeBlockLook()` is exported for a block the app draws itself: its parts as the styles they wear (`root`, `header`, `title`, `actions`, `content`, `code`, `line`, `gutter`, `marker`, `footer`, `footerText`).

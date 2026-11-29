@@ -86,6 +86,16 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through (`style
 | ------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | `AspectRatio` | `ratio`: `number`, a ratio string (`"16 / 9"`) or `"auto"` (default `1`); `children`: `JSX.Element` | A box as wide as its column and as tall as its ratio says. |
 
+### AspectRatio
+
+<!-- api:AspectRatio -->
+
+| Prop    | Type               | Default |
+| ------- | ------------------ | ------- |
+| `ratio` | `AspectRatioValue` | `1`     |
+
+<!-- /api -->
+
 The box is as wide as its column (`width: "100%"`) and its height is that width over the ratio; its
 content is clipped to it (`overflow: "hidden"`), so a picture fills the box rather than spilling out
 of it.

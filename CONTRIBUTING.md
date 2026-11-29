@@ -21,6 +21,8 @@ bun run prepare:types
 | `nsh run apps/website/demos/<id>.tsx`                   | Run a single component demo                                               |
 | `bun run new:component <id> --base <Symbol> [--family]` | Scaffold a component wrapping `nsh/base`                                  |
 | `bun run new:component <id> --view [--family]`          | Scaffold a layout/style component on `View`/`Text`                        |
+| `bun run docs:api`                                      | Regenerate component API prop tables from `packages/ui` types             |
+| `bun run check:api`                                     | Fail when a component API prop table is stale                             |
 | `bun run check`                                         | Format, lint, type-check, catalog, theme, UI rules, registry, demos, docs |
 | `bun run check:demos`                                   | Verify demos cover every declared axis value                              |
 | `bun run check:narrow`                                  | Verify 320pt narrow viewport layout                                       |
@@ -50,8 +52,9 @@ Before opening a PR, run `bun run check` and supplement based on scope:
 
 1. Run `bun run new:component <id> --base <Symbol>` (or `--view`), adding `--family` for multi-part components.
 2. Derive all colors and finishes from theme tokens (`docs/theme.md`); document intentional look decisions in the component's docs page.
-3. Add phone and desktop scenarios in `apps/website/demos/<id>.tsx` and register official parity in `apps/website/src/lib/official.ts` when applicable.
-4. Run `bun run catalog --check`, `bun run check:demos`, `bun run registry:build`, and `bun run check`.
+3. Add `@default` / `@note` JSDoc tags to the shell's exported `<Part>Props` so the API table can show them; see [`docs/component-authoring.md`](docs/component-authoring.md#文档页).
+4. Add phone and desktop scenarios in `apps/website/demos/<id>.tsx` and register official parity in `apps/website/src/lib/official.ts` when applicable.
+5. Run `bun run docs:api`, then `bun run catalog --check`, `bun run check:demos`, `bun run registry:build`, and `bun run check`.
 
 ## Releasing
 

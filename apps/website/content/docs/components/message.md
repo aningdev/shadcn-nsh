@@ -366,6 +366,46 @@ drawn as [`nsh` Text](https://nsh.dev/elements/text).
 | `MessageHeader`  | `children`                | Renders `View`: who sent it, at the start of the row                       |
 | `MessageFooter`  | `children`                | Renders `View`: what is under the turn, on the message's side              |
 
+### Message
+
+<!-- api:Message -->
+
+| Prop    | Type               | Default   |
+| ------- | ------------------ | --------- |
+| `align` | `"start" \| "end"` | `"start"` |
+
+<!-- /api -->
+
+### MessageAvatar
+
+<!-- api:MessageAvatar -->
+
+| Prop       | Type          | Default |
+| ---------- | ------------- | ------- |
+| `children` | `JSX.Element` |         |
+
+<!-- /api -->
+
+### MessageHeader
+
+<!-- api:MessageHeader -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
+
+<!-- /api -->
+
+### MessageFooter
+
+<!-- api:MessageFooter -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
+
+<!-- /api -->
+
 | Prop       | On              | Type                    | Default |
 | ---------- | --------------- | ----------------------- | ------- |
 | `align`    | `Message`       | `"start" \| "end"`      | `start` |

@@ -29,7 +29,9 @@ export type TerminalVariant = "default" | "ghost";
 
 /** Every prop of `nsh/base` Terminal, plus the look's `variant`. */
 export type TerminalProps = BaseTerminalProps & {
-  /** `default` (the well) unless `ghost` (the app's own surface). */
+  /** `default` (the well) unless `ghost` (the app's own surface).
+   * @default "default"
+   */
   variant?: TerminalVariant;
 };
 

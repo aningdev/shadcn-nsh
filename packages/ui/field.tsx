@@ -25,7 +25,9 @@ export type FieldSetProps = ViewProps;
  * `variant="label"` over a group of choices.
  */
 export type FieldLegendProps = TextProps & {
-  /** Default `legend`; `label` is one step smaller. */
+  /** Default `legend`; `label` is one step smaller.
+   * @default "legend"
+   */
   variant?: FieldLegendVariant;
 };
 
@@ -34,7 +36,9 @@ export type FieldGroupProps = ViewProps;
 
 /** A field: its label and its control. */
 export type FieldProps = ViewProps & {
-  /** Default `vertical`; `responsive` is vertical in a narrow window and horizontal in a wide one. */
+  /** Default `vertical`; `responsive` is vertical in a narrow window and horizontal in a wide one.
+   * @default "vertical"
+   */
   orientation?: FieldOrientation;
 };
 

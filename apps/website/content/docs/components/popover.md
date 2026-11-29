@@ -127,3 +127,73 @@ The root owns the open flag; `PopoverContent` mounts [`nsh/base` Popover](https:
 | `PopoverHeader`      | `style`, `class`                                                                                                       | A `View` around a title and its description                     |
 | `PopoverTitle`       | `style`, `class`                                                                                                       | A string is `Text`                                              |
 | `PopoverDescription` | `style`, `class`                                                                                                       | As `PopoverTitle`                                               |
+
+### Popover
+
+<!-- api:Popover -->
+
+| Prop           | Type                                                                  | Default |
+| -------------- | --------------------------------------------------------------------- | ------- |
+| `open`         | `boolean \| null`                                                     |         |
+| `defaultOpen`  | `boolean`                                                             |         |
+| `children`     | `JSX.Element`                                                         |         |
+| `onOpenChange` | `(event: { open: boolean; reason: PopoverOpenChangeReason }) => void` |         |
+| `onOpen`       | `() => void`                                                          |         |
+| `onClose`      | `() => void`                                                          |         |
+| `onCancel`     | `() => void`                                                          |         |
+
+<!-- /api -->
+
+### PopoverContent
+
+<!-- api:PopoverContent -->
+
+| Prop        | Type                                           | Default |
+| ----------- | ---------------------------------------------- | ------- |
+| `compact`   | `boolean`                                      |         |
+| `width`     | `number`                                       |         |
+| `class`     | `string`                                       |         |
+| `classList` | `Record<string, boolean \| null \| undefined>` |         |
+| `style`     | `StyleProp<ViewStyle>`                         |         |
+| `children`  | `JSX.Element`                                  |         |
+
+<!-- /api -->
+
+### PopoverTrigger
+
+<!-- api:PopoverTrigger -->
+
+| Prop       | Type                                                                | Default       |
+| ---------- | ------------------------------------------------------------------- | ------------- |
+| `children` | `string \| JSX.Element`                                             |               |
+| `variant`  | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"secondary"` |
+| `disabled` | `boolean`                                                           |               |
+| `style`    | `StyleProp<ViewStyle>`                                              |               |
+
+<!-- /api -->
+
+### PopoverHeader
+
+<!-- api:PopoverHeader -->
+
+| Prop        | Type                                           | Default |
+| ----------- | ---------------------------------------------- | ------- |
+| `children`  | `JSX.Element`                                  |         |
+| `class`     | `string \| null`                               |         |
+| `classList` | `Record<string, boolean \| null \| undefined>` |         |
+| `style`     | `StyleProp<ViewStyle>`                         |         |
+
+<!-- /api -->
+
+### PopoverTitle
+
+<!-- api:PopoverTitle -->
+
+| Prop        | Type                                           | Default |
+| ----------- | ---------------------------------------------- | ------- |
+| `children`  | `string \| JSX.Element`                        |         |
+| `class`     | `string \| null`                               |         |
+| `classList` | `Record<string, boolean \| null \| undefined>` |         |
+| `style`     | `StyleProp<TextStyle>`                         |         |
+
+<!-- /api -->

@@ -293,5 +293,31 @@ disappears the moment the text does.
 | `PageHeader`     | `title`, `right`, `back`, `above`                                      | The drawn header, for a `header` that adds to it; `above()` says whether a page is below |
 | `createNavStack` | `routes`, `push`, `pop`, `popToRoot`, `replace`, `setRoutes`, `remove` | `nsh/base`'s, re-exported                                                                |
 
+### PageHeader
+
+<!-- api:PageHeader -->
+
+| Prop        | Type                     | Default |
+| ----------- | ------------------------ | ------- |
+| `title`     | `string`                 |         |
+| `right`     | `JSX.Element`            |         |
+| `back`      | `() => void`             |         |
+| `above`     | `() => boolean`          |         |
+| `class`     | `ViewProps["class"]`     |         |
+| `classList` | `ViewProps["classList"]` |         |
+| `style`     | `ViewProps["style"]`     |         |
+
+<!-- /api -->
+
+### NavPage
+
+<!-- api:NavPage -->
+
+| Prop     | Type            | Default |
+| -------- | --------------- | ------- |
+| `header` | `NavPageHeader` |         |
+
+<!-- /api -->
+
 The page's look — spread it on the views it names, or read its words for content of your own:
 `navPageLook()` (`page`, `header`, `title`, `backGlyph`).

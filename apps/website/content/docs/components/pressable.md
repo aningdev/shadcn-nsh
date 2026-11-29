@@ -126,6 +126,17 @@ Every prop of [`nsh/base` Button](https://nsh.dev/elements/button) passes throug
 | ----------- | ------------------------------------ | --------------------------------------------------------------------------------- |
 | `Pressable` | `children` (`string \| JSX.Element`) | One look — the hover, the sink and the ring — and its appearance is its content's |
 
+### Pressable
+
+<!-- api:Pressable -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
+| `scale`    | `number`                | `0.98`  |
+
+<!-- /api -->
+
 There is no axis: a pressable has one look — the hover, the sink and the ring — and its appearance
 is its content's. `pressableLook` takes `disabled` (no hover or press feedback), `scale` (how far a
 press sinks it) and `style` (geometry over the look's), and is what the reference page spreads on

@@ -176,3 +176,127 @@ The root owns the open flag and the chosen values; `ComboboxContent` mounts [`ns
 | `ComboboxGroup`   | `children`                                                                                                                                                                                                          | A section of the list.                                                                                                                 |
 | `ComboboxLabel`   | `children` (a string)                                                                                                                                                                                               | A section's name.                                                                                                                      |
 | `ComboboxEmpty`   | `children` (the message)                                                                                                                                                                                            | What the list shows while the query matches nothing.                                                                                   |
+
+### ComboboxSingle
+
+<!-- api:ComboboxSingle -->
+
+| Prop           | Type                                         | Default |
+| -------------- | -------------------------------------------- | ------- |
+| `multiple`     | `false`                                      |         |
+| `value`        | `string \| null`                             |         |
+| `defaultValue` | `string \| null`                             |         |
+| `onChange`     | `(event: { value: string \| null }) => void` |         |
+
+<!-- /api -->
+
+### ComboboxMultiple
+
+<!-- api:ComboboxMultiple -->
+
+| Prop           | Type                                   | Default |
+| -------------- | -------------------------------------- | ------- |
+| `multiple`     | `true`                                 |         |
+| `value`        | `string[] \| null`                     |         |
+| `defaultValue` | `string[]`                             |         |
+| `onChange`     | `(event: { value: string[] }) => void` |         |
+
+<!-- /api -->
+
+### ComboboxContent
+
+<!-- api:ComboboxContent -->
+
+| Prop       | Type                   | Default |
+| ---------- | ---------------------- | ------- |
+| `items`    | `ComboboxSelectItem[]` |         |
+| `minWidth` | `number`               |         |
+| `children` | `JSX.Element`          |         |
+
+<!-- /api -->
+
+### ComboboxTrigger
+
+<!-- api:ComboboxTrigger -->
+
+| Prop                 | Type                                                                | Default       |
+| -------------------- | ------------------------------------------------------------------- | ------------- |
+| `children`           | `string \| JSX.Element`                                             |               |
+| `variant`            | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"secondary"` |
+| `disabled`           | `boolean`                                                           |               |
+| `testID`             | `string`                                                            |               |
+| `accessibilityLabel` | `string`                                                            |               |
+| `style`              | `StyleProp<ViewStyle>`                                              |               |
+
+<!-- /api -->
+
+### ComboboxChips
+
+<!-- api:ComboboxChips -->
+
+| Prop       | Type                             | Default |
+| ---------- | -------------------------------- | ------- |
+| `children` | `(value: string) => JSX.Element` |         |
+
+<!-- /api -->
+
+### ComboboxChip
+
+<!-- api:ComboboxChip -->
+
+| Prop         | Type                                           | Default  |
+| ------------ | ---------------------------------------------- | -------- |
+| `value`      | `string`                                       |          |
+| `children`   | `string`                                       |          |
+| `lead`       | `JSX.Element`                                  |          |
+| `showRemove` | `boolean`                                      | `"true"` |
+| `class`      | `string`                                       |          |
+| `classList`  | `Record<string, boolean \| null \| undefined>` |          |
+| `style`      | `StyleProp<ViewStyle>`                         |          |
+
+<!-- /api -->
+
+### ComboboxItem
+
+<!-- api:ComboboxItem -->
+
+| Prop       | Type      | Default |
+| ---------- | --------- | ------- |
+| `value`    | `string`  |         |
+| `disabled` | `boolean` |         |
+| `group`    | `string`  |         |
+| `children` | `string`  |         |
+
+<!-- /api -->
+
+### ComboboxEmpty
+
+<!-- api:ComboboxEmpty -->
+
+| Prop       | Type     | Default |
+| ---------- | -------- | ------- |
+| `children` | `string` |         |
+
+<!-- /api -->
+
+### ComboboxGroup
+
+<!-- api:ComboboxGroup -->
+
+| Prop        | Type                                           | Default |
+| ----------- | ---------------------------------------------- | ------- |
+| `children`  | `JSX.Element`                                  |         |
+| `class`     | `string`                                       |         |
+| `classList` | `Record<string, boolean \| null \| undefined>` |         |
+
+<!-- /api -->
+
+### ComboboxLabel
+
+<!-- api:ComboboxLabel -->
+
+| Prop       | Type     | Default |
+| ---------- | -------- | ------- |
+| `children` | `string` |         |
+
+<!-- /api -->

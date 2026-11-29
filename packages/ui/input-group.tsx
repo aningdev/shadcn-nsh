@@ -6,7 +6,13 @@ import { context, signal, split, View } from "nsh";
 import { Input as BaseInput, type InputProps as BaseInputProps } from "nsh/base";
 
 import { colors, metrics, terminal } from "../theme";
-import { Button, buttonSizes, type ButtonProps, type ButtonSize } from "./button";
+import {
+  Button,
+  buttonSizes,
+  type ButtonProps,
+  type ButtonSize,
+  type ButtonVariant,
+} from "./button";
 import { fieldLook, fieldSize, fieldText } from "./lib/field-look";
 import { AsText, joinClass, type Live, read } from "./lib/utils";
 
@@ -52,7 +58,9 @@ export type InputGroupTextareaProps = Omit<BaseInputProps, "multiline">;
  * view prop passes through; `style` goes over the look's.
  */
 export type InputGroupAddonProps = ViewProps & {
-  /** Default `inline-start`. */
+  /** Default `inline-start`.
+   * @default "inline-start"
+   */
   align?: InputGroupAddonAlign;
 };
 
@@ -74,9 +82,15 @@ export type InputGroupTextProps = Omit<ViewProps, "children"> & {
  * style props go over the look's. A string child is the label; an icon alone needs an
  * `accessibilityLabel`.
  */
-export type InputGroupButtonProps = Omit<ButtonProps, "size"> & {
-  /** Default `xs`. */
+export type InputGroupButtonProps = Omit<ButtonProps, "size" | "variant"> & {
+  /** Default `xs`.
+   * @default "xs"
+   */
   size?: InputGroupButtonSize;
+  /** Default `ghost`: the button sits inside the field's frame.
+   * @default "ghost"
+   */
+  variant?: ButtonVariant;
 };
 
 /**

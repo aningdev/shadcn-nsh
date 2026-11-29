@@ -32,7 +32,9 @@ export type SwitchSize = "sm" | "default";
  * `trackStyle` and `thumbStyle` go over the look's. A string child is the label.
  */
 export type SwitchProps = Omit<BaseSwitchProps, "children"> & {
-  /** Compact (`sm`) or standard (`default`) geometry across both pointer and touch tiers. */
+  /** Compact (`sm`) or standard (`default`) geometry across both pointer and touch tiers.
+   * @default "default"
+   */
   size?: SwitchSize;
   /** A string is the label; anything else is drawn as given. */
   children?: string | JSX.Element;

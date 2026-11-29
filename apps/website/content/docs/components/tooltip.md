@@ -118,3 +118,51 @@ part, which draws nothing for the hint's host to wrap.
 | `TooltipTrigger`                      | The host: `variant` (a string child's `Button`), `disabled`, `style`                                                                | The element the hint hangs on                                                          |
 | `TooltipContent`                      | The bubble: `rich`, and base's `placement`, `align`, `offset`, `margin`, `delay`, `disabled`; alone, it is a host's `tooltip`       | The hint itself, on the inverse surface                                                |
 | `tooltipTextStyle()`, `tooltipNote()` |                                                                                                                                     | The type of a string child, and of a shortcut or a note in a bubble of your own        |
+
+### Tooltip
+
+<!-- api:Tooltip -->
+
+| Prop           | Type                                                                  | Default    |
+| -------------- | --------------------------------------------------------------------- | ---------- |
+| `open`         | `boolean \| null`                                                     |            |
+| `defaultOpen`  | `boolean`                                                             |            |
+| `placement`    | `BaseTooltipProps["placement"]`                                       | `"top"`    |
+| `align`        | `BaseTooltipProps["align"]`                                           | `"center"` |
+| `offset`       | `number`                                                              | `4`        |
+| `margin`       | `number`                                                              | `4`        |
+| `delay`        | `number`                                                              | `500`      |
+| `disabled`     | `boolean`                                                             |            |
+| `style`        | `StyleProp<ViewStyle>`                                                |            |
+| `class`        | `string`                                                              |            |
+| `classList`    | `Record<string, boolean \| null \| undefined>`                        |            |
+| `children`     | `JSX.Element`                                                         |            |
+| `onOpenChange` | `(event: { open: boolean; reason: TooltipOpenChangeReason }) => void` |            |
+| `onOpen`       | `() => void`                                                          |            |
+| `onClose`      | `() => void`                                                          |            |
+
+<!-- /api -->
+
+### TooltipTrigger
+
+<!-- api:TooltipTrigger -->
+
+| Prop       | Type                                                                | Default       |
+| ---------- | ------------------------------------------------------------------- | ------------- |
+| `children` | `string \| JSX.Element`                                             |               |
+| `variant`  | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"secondary"` |
+| `disabled` | `boolean`                                                           |               |
+| `style`    | `StyleProp<ViewStyle>`                                              |               |
+
+<!-- /api -->
+
+### TooltipContent
+
+<!-- api:TooltipContent -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `rich`     | `boolean`               |         |
+| `children` | `string \| JSX.Element` |         |
+
+<!-- /api -->

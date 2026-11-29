@@ -50,6 +50,8 @@ export type CollapsibleTriggerProps = {
    * The chevron at its trailing edge: `along` (default) points along the row and turns down as it
    * opens, `down` points down and turns up like an accordion's, for a collapsible that reads as a
    * section of one.
+
+    * @default "along"
    */
   chevron?: "along" | "down";
   disabled?: boolean;

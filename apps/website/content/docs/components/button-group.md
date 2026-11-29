@@ -173,9 +173,25 @@ including `class` and `classList`. `style` goes over the part's own.
 | `ButtonGroupText`      | —                                                                    | A word inside the group on the muted fill, joined with `buttonGroupItem`.                          |
 | `ButtonGroupSeparator` | `orientation`: `"horizontal" \| "vertical"`                          | A hairline. Unset, perpendicular to the group (down a row, across a column). Hidden from a reader. |
 
-| Prop          | Type                         | Default                                                   |
-| ------------- | ---------------------------- | --------------------------------------------------------- |
-| `orientation` | `"horizontal" \| "vertical"` | `horizontal` on the group; perpendicular on the separator |
+### ButtonGroup
+
+<!-- api:ButtonGroup -->
+
+| Prop          | Type                         | Default        |
+| ------------- | ---------------------------- | -------------- |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` |
+
+<!-- /api -->
+
+### ButtonGroupSeparator
+
+<!-- api:ButtonGroupSeparator -->
+
+| Prop          | Type                                                                               | Default |
+| ------------- | ---------------------------------------------------------------------------------- | ------- |
+| `orientation` | `"horizontal" \| "vertical"` (perpendicular to the group's orientation by default) |         |
+
+<!-- /api -->
 
 `buttonGroupItem(position, orientation?)` is the join each button or text addon wears.
 `position` is `"first"`, `"middle"`, or `"last"`. Leave `orientation` unset inside a

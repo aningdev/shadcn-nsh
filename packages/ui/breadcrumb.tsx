@@ -15,7 +15,9 @@ import { AsText, joinClass } from "./lib/utils";
  * and its steps.
  */
 export type BreadcrumbProps = ViewProps & {
-  /** What screen readers call the trail. Default `"Breadcrumb"`. */
+  /** What screen readers call the trail. Default `"Breadcrumb"`.
+   * @default "Breadcrumb"
+   */
   accessibilityLabel?: string;
 };
 
@@ -70,7 +72,9 @@ export type BreadcrumbSeparatorProps = Omit<ViewProps, "children"> & {
  * the next.
  */
 export type BreadcrumbEllipsisProps = Omit<ViewProps, "children"> & {
-  /** What screen readers say of it. Default `"More"`. */
+  /** What screen readers say of it. Default `"More"`.
+   * @default "More"
+   */
   accessibilityLabel?: string;
 };
 

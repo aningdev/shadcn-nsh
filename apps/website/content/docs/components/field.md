@@ -179,6 +179,36 @@ because `role="alert"` tells a reader that something is wrong, not which field.
 | `FieldSeparator`   | `children`: the word between the hairlines; every view prop                    | A hairline between fields                                 |
 | `FieldError`       | `errors`, `role="alert"`; every view prop                                      | The messages, read out where the platform does it         |
 
+### FieldLegend
+
+<!-- api:FieldLegend -->
+
+| Prop      | Type                  | Default    |
+| --------- | --------------------- | ---------- |
+| `variant` | `"legend" \| "label"` | `"legend"` |
+
+<!-- /api -->
+
+### Field
+
+<!-- api:Field -->
+
+| Prop          | Type                                         | Default      |
+| ------------- | -------------------------------------------- | ------------ |
+| `orientation` | `"vertical" \| "horizontal" \| "responsive"` | `"vertical"` |
+
+<!-- /api -->
+
+### FieldError
+
+<!-- api:FieldError -->
+
+| Prop     | Type                                       | Default |
+| -------- | ------------------------------------------ | ------- |
+| `errors` | `Array<{ message?: string } \| undefined>` |         |
+
+<!-- /api -->
+
 Every view prop passes through the parts drawn as views, and every text prop the parts drawn as
 texts. `style` goes over the look's, so a width or a gap on a part wins.
 

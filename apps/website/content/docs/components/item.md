@@ -224,6 +224,27 @@ The heading is the app's: a row of the letter and its count on `colors.card`, 34
 | `ItemHeader`      | every view prop                                                                 | A line across the row, above the content                                                |
 | `ItemFooter`      | every view prop                                                                 | A line across the row, under the content                                                |
 
+### Item
+
+<!-- api:Item -->
+
+| Prop      | Type                                | Default     |
+| --------- | ----------------------------------- | ----------- |
+| `variant` | `"default" \| "outline" \| "muted"` | `"default"` |
+| `size`    | `"default" \| "sm"`                 | `"default"` |
+
+<!-- /api -->
+
+### ItemMedia
+
+<!-- api:ItemMedia -->
+
+| Prop      | Type                             | Default     |
+| --------- | -------------------------------- | ----------- |
+| `variant` | `"default" \| "icon" \| "image"` | `"default"` |
+
+<!-- /api -->
+
 Every view prop passes through the parts drawn as views, and every text prop the parts drawn as
 texts. `style` goes over the look's.
 

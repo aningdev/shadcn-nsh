@@ -16,7 +16,9 @@ export type AspectRatioValue = NonNullable<ViewStyle["aspectRatio"]>;
  * caller's own width, corners or fill replace the look's, so the box keeps its ratio inside them.
  */
 export type AspectRatioProps = ViewProps & {
-  /** Width over height. Default `1`, a square. */
+  /** Width over height. Default `1`, a square.
+   * @default 1
+   */
   ratio?: AspectRatioValue;
 };
 

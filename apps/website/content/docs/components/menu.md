@@ -166,4 +166,150 @@ Looks are `menuItemLook`, `menuItemLabel`, `menuItemNote`, `menuItemGlyph`, `men
 | `MenuSubContent`   | every `nsh/base` Submenu prop but `trigger`; `back` on a touch screen                                                        | The nested menu's popup                                                        |
 | `MenuButton`       | `items`, `title`, `disabled`, `accessibilityLabel`, `onSelect({ id })`, `variant`, `size`; the rest of `nsh/base` MenuButton | The platform's pull-down menu; a string child is its label                     |
 
+### MenuLabel
+
+<!-- api:MenuLabel -->
+
+| Prop       | Type      | Default |
+| ---------- | --------- | ------- |
+| `children` | `string`  |         |
+| `inset`    | `boolean` |         |
+
+<!-- /api -->
+
+### SubmenuRow
+
+<!-- api:SubmenuRow -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
+| `lead`     | `JSX.Element`           |         |
+| `disabled` | `boolean`               |         |
+| `inset`    | `boolean`               |         |
+
+<!-- /api -->
+
+### Menu
+
+<!-- api:Menu -->
+
+| Prop           | Type                                                               | Default |
+| -------------- | ------------------------------------------------------------------ | ------- |
+| `open`         | `boolean \| null`                                                  |         |
+| `defaultOpen`  | `boolean`                                                          |         |
+| `children`     | `JSX.Element`                                                      |         |
+| `onOpenChange` | `(event: { open: boolean; reason: MenuOpenChangeReason }) => void` |         |
+| `onOpen`       | `() => void`                                                       |         |
+| `onClose`      | `() => void`                                                       |         |
+| `onCancel`     | `() => void`                                                       |         |
+
+<!-- /api -->
+
+### MenuContent
+
+<!-- api:MenuContent -->
+
+| Prop       | Type          | Default |
+| ---------- | ------------- | ------- |
+| `children` | `JSX.Element` |         |
+
+<!-- /api -->
+
+### MenuTrigger
+
+<!-- api:MenuTrigger -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
+
+<!-- /api -->
+
+### MenuItem
+
+<!-- api:MenuItem -->
+
+| Prop       | Type                         | Default     |
+| ---------- | ---------------------------- | ----------- |
+| `variant`  | `"default" \| "destructive"` | `"default"` |
+| `children` | `string \| JSX.Element`      |             |
+| `inset`    | `boolean`                    |             |
+
+<!-- /api -->
+
+### MenuCheckboxItem
+
+<!-- api:MenuCheckboxItem -->
+
+| Prop      | Type              | Default |
+| --------- | ----------------- | ------- |
+| `checked` | `boolean \| null` |         |
+
+<!-- /api -->
+
+### MenuRadioItem
+
+<!-- api:MenuRadioItem -->
+
+| Prop      | Type              | Default |
+| --------- | ----------------- | ------- |
+| `checked` | `boolean \| null` |         |
+
+<!-- /api -->
+
+### MenuShortcut
+
+<!-- api:MenuShortcut -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
+| `style`    | `StyleProp<TextStyle>`  |         |
+
+<!-- /api -->
+
+### MenuSub
+
+<!-- api:MenuSub -->
+
+| Prop       | Type          | Default |
+| ---------- | ------------- | ------- |
+| `children` | `JSX.Element` |         |
+| `disabled` | `boolean`     |         |
+
+<!-- /api -->
+
+### MenuSubTrigger
+
+<!-- api:MenuSubTrigger -->
+
+| Prop       | Type      | Default |
+| ---------- | --------- | ------- |
+| `disabled` | `boolean` |         |
+
+<!-- /api -->
+
+### MenuSubContent
+
+<!-- api:MenuSubContent -->
+
+| Prop       | Type          | Default |
+| ---------- | ------------- | ------- |
+| `children` | `JSX.Element` |         |
+
+<!-- /api -->
+
+### MenuButton
+
+<!-- api:MenuButton -->
+
+| Prop       | Type                                                                | Default     |
+| ---------- | ------------------------------------------------------------------- | ----------- |
+| `variant`  | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"ghost"`   |
+| `size`     | `"sm" \| "default" \| "lg"`                                         | `"default"` |
+| `children` | `string \| JSX.Element`                                             |             |
+
+<!-- /api -->
+
 Every part that draws a view takes `nsh`'s view props and spreads them on it after its own look, so an app's `testID`, `accessibilityLabel`, `onLongPress` or `class` reaches the row it passes them to; `style` goes over the look's, and the states an app passes (`hoverStyle`, `focusStyle`, `activeStyle`, `disabledStyle`) are merged after the look's own. `Menu` and `MenuSub` draw no view of their own (they own the open state and the trigger slot), so they take none: an app gives those props to the trigger or the content.

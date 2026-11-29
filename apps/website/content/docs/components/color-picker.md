@@ -107,3 +107,52 @@ Look helpers: `colorAreaLook`, `colorSliderLook`, `formatColor`, `inkOn`. Parts:
 | `ColorSwatches` | `colors`                                                                                 | The row of swatches, one of them chosen.                            |
 | `ColorCopy`     | `name`, `text`                                                                           | Copies the value; a check shows for a moment.                       |
 | `ColorDropper`  | `name`                                                                                   | The system eyedropper, hidden where the platform has none.          |
+
+### ColorFields
+
+<!-- api:ColorFields -->
+
+| Prop             | Type                                           | Default |
+| ---------------- | ---------------------------------------------- | ------- |
+| `value`          | `string`                                       |         |
+| `name`           | `string`                                       |         |
+| `format`         | `ColorFormat`                                  |         |
+| `onFormatChange` | `(format: ColorFormat) => void`                |         |
+| `alpha`          | `boolean`                                      |         |
+| `class`          | `string`                                       |         |
+| `classList`      | `Record<string, boolean \| null \| undefined>` |         |
+| `style`          | `StyleProp<ViewStyle>`                         |         |
+
+<!-- /api -->
+
+### ColorPanel
+
+<!-- api:ColorPanel -->
+
+| Prop        | Type                                           | Default |
+| ----------- | ---------------------------------------------- | ------- |
+| `swatches`  | `readonly string[]`                            |         |
+| `class`     | `string`                                       |         |
+| `classList` | `Record<string, boolean \| null \| undefined>` |         |
+| `style`     | `StyleProp<ViewStyle>`                         |         |
+
+<!-- /api -->
+
+### ColorPopover
+
+<!-- api:ColorPopover -->
+
+| Prop             | Type                                           | Default |
+| ---------------- | ---------------------------------------------- | ------- |
+| `name`           | `string`                                       |         |
+| `value`          | `string`                                       |         |
+| `format`         | `ColorFormat`                                  |         |
+| `alpha`          | `boolean`                                      |         |
+| `class`          | `string`                                       |         |
+| `classList`      | `Record<string, boolean \| null \| undefined>` |         |
+| `style`          | `StyleProp<ViewStyle>`                         |         |
+| `onChange`       | `(value: string) => void`                      |         |
+| `onFormatChange` | `(format: ColorFormat) => void`                |         |
+| `onChangeEnd`    | `(formatted: string) => void`                  |         |
+
+<!-- /api -->

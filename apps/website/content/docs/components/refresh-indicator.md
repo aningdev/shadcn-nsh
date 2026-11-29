@@ -93,6 +93,18 @@ Leave `refreshIndicator` and `pullValue` off and the platform draws its own spin
 | ------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | `RefreshIndicator` | `pull`: `AnimatedValue`; `refreshing`: `boolean`; `height`: `number` (72, `REFRESH_INDICATOR_HEIGHT`) | The chip over the top of a scroll view. `height` is the scroll view's `refreshIndicator` height, read once at make time. |
 
+### RefreshIndicator
+
+<!-- api:RefreshIndicator -->
+
+| Prop         | Type            | Default |
+| ------------ | --------------- | ------- |
+| `pull`       | `AnimatedValue` |         |
+| `refreshing` | `boolean`       |         |
+| `height`     | `number`        | `72`    |
+
+<!-- /api -->
+
 `refreshIndicatorLook()` is exported for an indicator the app draws itself: its parts as the styles they wear (`root`, `chip`, `arrow`, `ring`, `glyph`, `tint`). Reduced motion stops the ring's spin; the pull still moves the chip, since it is the user's own hand.
 
 shadcn/ui has no counterpart (the web has no pull), so there is nothing to compare; the name follows the `refreshIndicator` prop it is drawn for.

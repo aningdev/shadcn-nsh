@@ -162,9 +162,15 @@ appears.
 | `AlertTitle`       | —                                                             | The title, one line, in the notice's ink.                                  |
 | `AlertDescription` | —                                                             | The note under the title, or beside the icon when there is no title.       |
 
-| Prop      | Type                         | Default   |
-| --------- | ---------------------------- | --------- |
-| `variant` | `"default" \| "destructive"` | `default` |
+### Alert
+
+<!-- api:Alert -->
+
+| Prop      | Type                         | Default     |
+| --------- | ---------------------------- | ----------- |
+| `variant` | `"default" \| "destructive"` | `"default"` |
+
+<!-- /api -->
 
 The surface is the card's, with one hairline edge and the theme's inset corners, padded 16 by 12;
 the icon's column is as wide as the icon, the text's takes the rest, a gap of 12 between them.

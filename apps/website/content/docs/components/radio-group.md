@@ -101,4 +101,17 @@ Every prop of [`nsh/base` Radio](https://nsh.dev/elements/radio) and [`RadioGrou
 | `RadioGroup`     |                                                                                                                                                                            | Every prop of `nsh/base` RadioGroup passes through      |
 | `RadioGroupItem` |                                                                                                                                                                            | An alias of `Radio`                                     |
 
+### Radio
+
+<!-- api:Radio -->
+
+| Prop        | Type                    | Default     |
+| ----------- | ----------------------- | ----------- |
+| `variant`   | `"default" \| "tile"`   | `"default"` |
+| `indicator` | `boolean`               |             |
+| `size`      | `ChoiceSize`            | `"default"` |
+| `children`  | `string \| JSX.Element` |             |
+
+<!-- /api -->
+
 `RadioVariant` is `"default"` (the sunk ring) or `"tile"` (the whole surface is the control, this library's own value).

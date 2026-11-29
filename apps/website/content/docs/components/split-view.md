@@ -168,4 +168,47 @@ const visibility = signal<ColumnVisibility>("all");
 | `SplitViewHeader`  | `column`, `title`, `leading`, `trailing`                             | The bar a desktop draws. `header` on a column page replaces it  |
 | `SplitViewTrigger` | `columnVisibility`, `onColumnVisibilityChange`, `accessibilityLabel` | The sidebar button. A press reports `"doubleColumn"` or `"all"` |
 
+### SplitViewColumn
+
+<!-- api:SplitViewColumn -->
+
+| Prop       | Type          | Default |
+| ---------- | ------------- | ------- |
+| `leading`  | `JSX.Element` |         |
+| `trailing` | `JSX.Element` |         |
+
+<!-- /api -->
+
+### SplitViewHeader
+
+<!-- api:SplitViewHeader -->
+
+| Prop        | Type                                           | Default |
+| ----------- | ---------------------------------------------- | ------- |
+| `column`    | `"sidebar" \| "content" \| "detail"`           |         |
+| `title`     | `string`                                       |         |
+| `leading`   | `JSX.Element`                                  |         |
+| `trailing`  | `JSX.Element`                                  |         |
+| `class`     | `string`                                       |         |
+| `classList` | `Record<string, boolean \| null \| undefined>` |         |
+| `style`     | `StyleProp<ViewStyle>`                         |         |
+
+<!-- /api -->
+
+### SplitViewTrigger
+
+<!-- api:SplitViewTrigger -->
+
+| Prop                       | Type                                                      | Default |
+| -------------------------- | --------------------------------------------------------- | ------- |
+| `columnVisibility`         | `ColumnVisibility`                                        |         |
+| `onColumnVisibilityChange` | `(event: { columnVisibility: ColumnVisibility }) => void` |         |
+| `onPress`                  | `() => void`                                              |         |
+| `accessibilityLabel`       | `string`                                                  |         |
+| `class`                    | `string`                                                  |         |
+| `classList`                | `Record<string, boolean \| null \| undefined>`            |         |
+| `style`                    | `StyleProp<ViewStyle>`                                    |         |
+
+<!-- /api -->
+
 `style` on the view, a column page, the header and the sidebar button goes over the look each one wears.

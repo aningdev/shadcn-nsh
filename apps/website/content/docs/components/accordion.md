@@ -126,3 +126,28 @@ Uses `disclosureTriggerLook`, `DisclosureChevron`, and `disclosurePanel`. Every 
 | `AccordionItem`    | —                                               | One section.                                                |
 | `AccordionPanel`   | `reveal` (on by default), `start`, `end`, `gap` | Revealed content, in `disclosurePanel` padding.             |
 | `AccordionTrigger` | `first`, `start`, `disabled`                    | The title row, with a chevron that turns as the item opens. |
+
+### AccordionTrigger
+
+<!-- api:AccordionTrigger -->
+
+| Prop       | Type                                                 | Default |
+| ---------- | ---------------------------------------------------- | ------- |
+| `children` | `string \| JSX.Element \| (string \| JSX.Element)[]` |         |
+| `first`    | `boolean`                                            |         |
+| `start`    | `number`                                             |         |
+| `disabled` | `boolean`                                            |         |
+
+<!-- /api -->
+
+### AccordionPanel
+
+<!-- api:AccordionPanel -->
+
+| Prop    | Type     | Default |
+| ------- | -------- | ------- |
+| `start` | `number` |         |
+| `end`   | `number` |         |
+| `gap`   | `number` |         |
+
+<!-- /api -->

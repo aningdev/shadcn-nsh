@@ -68,9 +68,13 @@ export interface ToggleDimensions {
  * props go over the look's. A string child is the label; anything else is drawn as given.
  */
 export type ToggleProps = Omit<BaseToggleProps, "children"> & {
-  /** Default `default`: bare while off. `outline`: on a field's edge while off. */
+  /** Default `default`: bare while off. `outline`: on a field's edge while off.
+   * @default "default"
+   */
   variant?: ToggleVariant;
-  /** Default `default`. */
+  /** Default `default`.
+   * @default "default"
+   */
   size?: ToggleSize;
   /**
    * It carries a text label, beside its icon or alone: padded at its sides rather than a
@@ -91,7 +95,9 @@ export type ToggleProps = Omit<BaseToggleProps, "children"> & {
 export type ToggleGroupProps = BaseToggleGroupProps & {
   /** A column of toggles (default a row). */
   vertical?: boolean;
-  /** Default true: the inset track. False inside a Toolbar that already has the track. */
+  /** Default true: the inset track. False inside a Toolbar that already has the track.
+   * @default "true"
+   */
   inset?: boolean;
 };
 

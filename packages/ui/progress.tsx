@@ -73,7 +73,9 @@ export type ProgressStepsProps = ViewProps;
 
 /** One step on a bar. */
 export type ProgressStepProps = Omit<ViewProps, "children"> & {
-  /** Where the step stands. Default `upcoming`. */
+  /** Where the step stands. Default `upcoming`.
+   * @default "upcoming"
+   */
   state?: ProgressStepState;
   /** The step's label, under its mark. Its name for screen readers too, with its state. */
   children?: string | JSX.Element;

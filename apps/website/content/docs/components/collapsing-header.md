@@ -162,6 +162,18 @@ prop of View passes through, and `style` goes over the look's. `CollapsingHeader
 | `CollapsingHeaderBar`         | —                                                                                  | The strip at the header's bottom, `collapsedHeight` tall: a row, so it holds actions beside the title.                             |
 | `CollapsingHeaderTitle`       | —                                                                                  | The page's title, shrinking into the bar's type as the header collapses.                                                           |
 
+### CollapsingHeader
+
+<!-- api:CollapsingHeader -->
+
+| Prop              | Type            | Default |
+| ----------------- | --------------- | ------- |
+| `scroll`          | `AnimatedValue` |         |
+| `expandedHeight`  | `number`        |         |
+| `collapsedHeight` | `number`        |         |
+
+<!-- /api -->
+
 The fill is `surface("accent")` — the primary colour, its ink from `surface("accent").ink`, edged in the
 hairline's `brand`; the title is the display role open and the label role's size collapsed; the
 description is the detail's size; the bar's room either side is `density.pad` and its gap

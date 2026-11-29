@@ -188,3 +188,107 @@ Every prop of [`nsh/base` Sheet](https://nsh.dev/elements/sheet) passes through 
 | `SheetTitle`       | `children`, `style`                                                                                                                                                                                                    | The title in `DialogTitle`'s type; a string also names the sheet's dialog for screen readers, unless `SheetContent`'s `accessibilityLabel` says otherwise        |
 | `SheetDescription` | `children`, `style`                                                                                                                                                                                                    | The description in `DialogDescription`'s type. `nsh/base`'s sheet has no description prop, so it is read as content                                              |
 | `SheetContent`     | `side` (`"bottom" \| "top" \| "left" \| "right"`, default `"bottom"`), `grabber` (on for `side="bottom"`), `grabberAccessibilityLabel`, `detents`, `detent`, `onDetentChange`, `closeOnSwipe`, `footer`, `footerStyle` | Every prop of `nsh/base` Sheet passes through; `popupStyle` and `backdropStyle` go over the look's. `footer` stays at the visible panel's bottom at every detent |
+
+### Sheet
+
+<!-- api:Sheet -->
+
+| Prop           | Type                                                                | Default |
+| -------------- | ------------------------------------------------------------------- | ------- |
+| `open`         | `boolean \| null`                                                   |         |
+| `defaultOpen`  | `boolean`                                                           |         |
+| `children`     | `JSX.Element`                                                       |         |
+| `onOpenChange` | `(event: { open: boolean; reason: SheetOpenChangeReason }) => void` |         |
+| `onOpen`       | `() => void`                                                        |         |
+| `onClose`      | `() => void`                                                        |         |
+| `onCancel`     | `() => void`                                                        |         |
+
+<!-- /api -->
+
+### SheetContent
+
+<!-- api:SheetContent -->
+
+| Prop       | Type                                     | Default    |
+| ---------- | ---------------------------------------- | ---------- |
+| `side`     | `"bottom" \| "top" \| "left" \| "right"` | `"bottom"` |
+| `children` | `JSX.Element`                            |            |
+
+<!-- /api -->
+
+### SheetTrigger
+
+<!-- api:SheetTrigger -->
+
+| Prop        | Type                                                                | Default |
+| ----------- | ------------------------------------------------------------------- | ------- |
+| `children`  | `string \| JSX.Element`                                             |         |
+| `variant`   | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` |         |
+| `disabled`  | `boolean`                                                           |         |
+| `class`     | `string`                                                            |         |
+| `classList` | `Record<string, boolean \| null \| undefined>`                      |         |
+| `style`     | `StyleProp<ViewStyle>`                                              |         |
+
+<!-- /api -->
+
+### SheetClose
+
+<!-- api:SheetClose -->
+
+| Prop      | Type         | Default |
+| --------- | ------------ | ------- |
+| `onPress` | `() => void` |         |
+
+<!-- /api -->
+
+### SheetHeader
+
+<!-- api:SheetHeader -->
+
+| Prop        | Type                                           | Default |
+| ----------- | ---------------------------------------------- | ------- |
+| `children`  | `JSX.Element`                                  |         |
+| `class`     | `string`                                       |         |
+| `classList` | `Record<string, boolean \| null \| undefined>` |         |
+| `style`     | `StyleProp<ViewStyle>`                         |         |
+
+<!-- /api -->
+
+### SheetFooter
+
+<!-- api:SheetFooter -->
+
+| Prop        | Type                                           | Default |
+| ----------- | ---------------------------------------------- | ------- |
+| `children`  | `JSX.Element`                                  |         |
+| `class`     | `string`                                       |         |
+| `classList` | `Record<string, boolean \| null \| undefined>` |         |
+| `style`     | `StyleProp<ViewStyle>`                         |         |
+
+<!-- /api -->
+
+### SheetTitle
+
+<!-- api:SheetTitle -->
+
+| Prop        | Type                                           | Default |
+| ----------- | ---------------------------------------------- | ------- |
+| `children`  | `string \| JSX.Element`                        |         |
+| `class`     | `string`                                       |         |
+| `classList` | `Record<string, boolean \| null \| undefined>` |         |
+| `style`     | `StyleProp<TextStyle>`                         |         |
+
+<!-- /api -->
+
+### SheetDescription
+
+<!-- api:SheetDescription -->
+
+| Prop        | Type                                           | Default |
+| ----------- | ---------------------------------------------- | ------- |
+| `children`  | `string \| JSX.Element`                        |         |
+| `class`     | `string`                                       |         |
+| `classList` | `Record<string, boolean \| null \| undefined>` |         |
+| `style`     | `StyleProp<TextStyle>`                         |         |
+
+<!-- /api -->
