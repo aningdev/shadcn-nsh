@@ -1,11 +1,11 @@
-// The Navigation demos' behavior, one test per demo: each opens from the sidebar (a phone pushes
+// The Navigation demos' behavior, one test per demo: each opens from the navigation column (a phone pushes
 // it onto its stack), its scenes work as the official gallery's do — built with this library's
 // parts — and its themed colors answer the scheme and the palette. The app itself is the fixture
 // (`../App.tsx`); the gallery's own tests (its `navigation`, `split-view`, `accordion`,
 // `pagination`, `controls`, `carousel` and `tree` ones) are the pattern these follow.
 import { expect, open, test } from "nsh/test";
 
-/** A desktop window: the sidebar column and the chosen demo beside it. */
+/** A desktop window: the navigation column and the chosen demo beside it. */
 const wide = { platform: "macos", width: 1024, height: 700, clock: {} } as const;
 /** A phone: the index, demos pushed onto its stack. */
 const phone = { platform: "ios", clock: {} } as const;
@@ -149,8 +149,8 @@ test("the shadcn palette redraws a Navigation demo's themed color", async () => 
   await app.press("label:Tabs");
   await app.waitFor("text:Visitors");
   const ink = app.spanStyle("text:Visitors").color;
-  // The palette choices of `palettes.ts`, from the select in the sidebar's footer.
-  await app.press("text:NSH Gallery");
+  // The palette choices of `palettes.ts`, from the icon menu in the demo header.
+  await app.press("label:Choose palette");
   await app.press("text:shadcn/ui");
   await app.wait(300);
   expect(app.spanStyle("text:Visitors").color).not.toBe(ink);

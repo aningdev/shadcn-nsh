@@ -100,7 +100,12 @@ export const SHADCN_UI: readonly OfficialEntry[] = [
   { id: "select", ours: ["select"] },
   { id: "separator", ours: ["separator"] },
   { id: "sheet", ours: ["sheet"] },
-  { id: "sidebar", ours: ["sidebar"] },
+  {
+    id: "sidebar",
+    ours: [],
+    status: "not-doing",
+    note: "Each app composes its own navigation from split-view, title-bar and TabBar.",
+  },
   { id: "skeleton", ours: ["skeleton"] },
   { id: "slider", ours: ["slider"] },
   { id: "sonner", ours: ["toast"] },

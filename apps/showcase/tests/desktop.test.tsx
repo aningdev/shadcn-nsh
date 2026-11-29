@@ -3,14 +3,14 @@
 // exercised once. The last tests open them as a phone does, and in the dark and the shadcn palette.
 import { expect, open, test } from "nsh/test";
 
-/** A desktop window: the sidebar column and the chosen demo beside it. */
+/** A desktop window: the navigation column and the chosen demo beside it. */
 const wide = { platform: "macos", width: 1024, height: 700 } as const;
 /** A phone: the index, demos pushed onto its stack. */
 const phone = { platform: "ios", width: 390, height: 844 } as const;
 
 type App = Awaited<ReturnType<typeof open>>;
 
-/** Opens a demo by its sidebar entry and waits for `marker`, a text only that demo draws. */
+/** Opens a demo by its navigation-row entry and waits for `marker`, a text only that demo draws. */
 async function show(app: App, name: string, marker: string) {
   await app.press(`label:${name}`);
   await app.waitFor(`text:${marker}`);
@@ -74,7 +74,7 @@ test("a phone pushes the demos onto its stack, where Windows has no windows", as
 test("the three demos draw in the dark and the shadcn palette", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("dark");
-  await app.press("text:NSH Gallery");
+  await app.press("label:Choose palette");
   await app.press("text:shadcn/ui");
   await app.wait(300);
   for (const [name, marker] of [

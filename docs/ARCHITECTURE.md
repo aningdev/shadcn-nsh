@@ -129,4 +129,4 @@ _Avoid_: `theme.id === "apple"` 或单看 `platform.os === "ios"` 就换控件�
 
 **Demo Adapter（演示适配层）** `Stage`、`Split`、`Inspector`、`Panel`、`Log`、`Segmented`、`Chips`，只在 `apps/website/demos/stage.tsx`。
 
-**Variant（变体）** shadcn 的取值是 `default`、`secondary`、`outline`、`ghost`、`destructive`、`link`。本库另外这些：`tile`（radio 画成卡片）、`line`（下划线页签）、`legend` 与 `label`（字段图例）、`muted`、`icon`、`image`（item 的面与媒体）、`tinted`（bubble 的强调浅底）、`border` 与 `separator`（marker 的发丝线）、`sidebar`、`floating`、`inset`（侧栏如何贴窗口）、`highlighted`、`added`、`removed`（代码行）、`traffic-lights` 与 `caption`（窗口按钮在前缘或后缘）。`size` 用 `xs`、`sm`、`default`、`lg` 与 icon 档。`tone` 用主题的 `Tone`。
+**Variant（变体）** shadcn 的取值是 `default`、`secondary`、`outline`、`ghost`、`destructive`、`link`。本库另外这些：`tile`（radio 画成卡片）、`line`（下划线页签）、`legend` 与 `label`（字段图例）、`muted`、`icon`、`image`（item 的面与媒体）、`tinted`（bubble 的强调浅底）、`border` 与 `separator`（marker 的发丝线）、`highlighted`,`added`、`removed`（代码行）、`traffic-lights` 与 `caption`（窗口按钮在前缘或后缘）。`size` 用 `xs`、`sm`、`default`、`lg` 与 icon 档。`tone` 用主题的 `Tone`。
