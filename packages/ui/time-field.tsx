@@ -1,9 +1,11 @@
 // A time field: the well of `timeFieldClass` and the segments of the date picker's time row, and the
 // `TimeField` that wears them.
 
-import { split } from "nsh";
+import { signal, split } from "nsh";
 import { TimeField as BaseTimeField, type TimeFieldProps as BaseTimeFieldProps } from "nsh/base";
+import { DateTimePicker as SystemDateTimePicker } from "nsh/mobile";
 
+import { systemControls } from "../theme";
 import { calendarLook, TimeSegment } from "./calendar";
 import { timeFieldLook } from "./lib/field-look";
 import { joinClass } from "./lib/utils";
@@ -33,7 +35,48 @@ export function TimeField(props: TimeFieldProps) {
     "renderSegment",
   ]);
   const look = timeFieldLook({ disabled: () => !!props.disabled });
-  return (
+  // Uncontrolled values stay in this shell when the system draws the field; the drawn field
+  // keeps its own state in `nsh/base`, so no value is moved between the two paths.
+  const picked = signal(false);
+  const chosen = signal(props.defaultValue ?? "00:00");
+  const value = () => {
+    if (props.value !== undefined) return props.value;
+    return picked() ? chosen() : (props.defaultValue ?? "00:00");
+  };
+  const change = (event: { value: string }) => {
+    if (props.value === undefined) {
+      picked.set(true);
+      chosen.set(event.value);
+    }
+    props.onChange?.(event);
+  };
+  const bounds =
+    (props.min == null || systemTime(props.min) != null) &&
+    (props.max == null || systemTime(props.max) != null);
+  const overrides =
+    props.class != null ||
+    props.classList != null ||
+    props.style != null ||
+    props.activeStyle != null ||
+    props.hoverStyle != null ||
+    props.focusStyle != null ||
+    props.focusWithinStyle != null ||
+    props.focusVisibleStyle != null ||
+    props.disabledStyle != null ||
+    props.segmentClass != null ||
+    props.segmentStyle != null ||
+    props.separatorClass != null ||
+    props.separatorStyle != null ||
+    props.renderSegment != null;
+  const system = () =>
+    systemControls() &&
+    props.precision == null &&
+    props.hourCycle == null &&
+    (props.value == null || systemTime(value()) != null) &&
+    (props.defaultValue == null || systemTime(props.defaultValue) != null) &&
+    bounds &&
+    !overrides;
+  const drawn = (
     <BaseTimeField
       {...rest}
       class={joinClass(look.class, props.class)}
@@ -46,4 +89,24 @@ export function TimeField(props: TimeFieldProps) {
       renderSegment={props.renderSegment ?? ((segment) => <TimeSegment label={segment.label} />)}
     />
   );
+  return (
+    <If when={system()} else={drawn}>
+      <SystemDateTimePicker
+        mode="time"
+        value={systemTime(value()) ?? undefined}
+        min={systemTime(props.min) ?? undefined}
+        max={systemTime(props.max) ?? undefined}
+        disabled={!!props.disabled}
+        accessibilityLabel={props.accessibilityLabel}
+        testID={props.testID}
+        onChange={(event) => change({ value: event.value })}
+      />
+    </If>
+  );
+}
+
+/** A wall-clock `HH:mm` time, as `nsh/mobile`'s `DateTimePicker` takes it; one with seconds has no
+ * form in a minute picker. */
+function systemTime(value: string | null | undefined): string | null {
+  return typeof value === "string" && /^\d{2}:\d{2}$/.test(value) ? value : null;
 }

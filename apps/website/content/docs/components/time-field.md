@@ -41,6 +41,13 @@ import { timeFieldClass } from "@/components/ui/lib/field-look";
 <TimeField class={timeFieldClass()} value={time()} />;
 ```
 
+On iOS the Apple theme hands a plain `TimeField` to the system (`systemControls`, see the theme
+contract): it is a compact `UIDatePicker` in time mode, with the system's wheels, motion, haptics
+and VoiceOver, and none of the numbers above apply. The value maps to and from a local `HH:mm`
+time and `min` / `max` bound it. Seconds, an explicit `hourCycle`, custom segments
+or part-styled fields stay drawn there, as do other themes, macOS and the web; what the native
+control looks like is in the theme's difference table (`packages/theme/themes/apple/README.md`).
+
 ## API
 
 Every prop of [`nsh/base` TimeField](https://nsh.dev/elements/time-field) passes through; `class`, `segmentClass`, `separatorStyle` and `renderSegment` go over the look's.
