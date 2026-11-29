@@ -33,6 +33,8 @@ export const apple = defineTheme({
   id: "apple",
   label: "Apple",
   extends: base,
+  // UIKit's own controls on iOS: `UISwitch`, `UISegmentedControl`, `UIDatePicker` (see README).
+  systemControls: ["ios"],
   tokens: {
     radius: { control: 8, container: 12, modal: 16, curve: "continuous" },
     fixed: { scrim: "oklch(0 0 0 / 0.4)" },

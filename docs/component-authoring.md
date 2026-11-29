@@ -68,6 +68,16 @@ bun run new:component <id> --view [--family]
 
 纯 `padding*` / `margin*` 写 `"env(safe-area-inset-*)"` 或 `"calc(env(safe-area-inset-*) + …)"`，Tailwind 写成 `pt-[env(safe-area-inset-top)]`。只有拿数值做算术或定位时才读 `safeArea()`。
 
+## 系统控件
+
+有 `nsh/mobile` 对应物的组件（`switch`、`segmented`、`date-picker`、`time-field`）在 `systemControls()` 为真时改画系统控件：
+
+- 在画控件的那个函数 child 里读 `systemControls()`，主题切换时两种画法随之互换。不在组件体里存一份。
+- 用法必须是系统控件能表达的：值、禁用、读屏名称、`class` / `style` 的位置。传了 `size`、`invalid`、区间、自定义子元素这类系统控件表达不了的 prop，就继续画本库版本。判断写成一个读取函数，并注释原因。
+- 受控与非受控照旧。系统控件只报告用户选了什么（`onChange`），值仍由组件的状态持有。`onCheckedChange` / `onValueChange` 的签名不变。
+- `accessibilityLabel` 传给系统控件。字符串 children 是标签时，同时作为它的读屏名称。
+- 演示与 gallery 在桌面上看到的是本库画法。系统画法要用 `nsh run --target ios` 在 `apple` 主题下核对，并把截图附在 PR 里。
+
 ## 演示与窄屏
 
 演示是一个场景，不是变体矩阵。主体放进 `Split`，`inspector` 里放状态（`Panel`）和事件（`Log`）。组件声明的每个 `variant`、`size`、`tone` 以及共享 `Tone` 都要在 `apps/website/demos/<id>.tsx` 里出现（`bun run check:demos`）。场景里放不下时，用 `Segmented` 或 `Chips`。

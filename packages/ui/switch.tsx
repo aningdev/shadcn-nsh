@@ -4,6 +4,7 @@
 import type { JSX, ViewStyle } from "nsh";
 import { reduceMotion, split } from "nsh";
 import { Switch as BaseSwitch, type SwitchProps as BaseSwitchProps } from "nsh/base";
+import { Switch as SystemSwitch } from "nsh/mobile";
 
 import {
   alpha,
@@ -13,6 +14,7 @@ import {
   hitTarget,
   motion,
   surface,
+  systemControls,
   terminal,
   TERMINAL_COLUMN,
   TERMINAL_ROW,
@@ -83,7 +85,19 @@ export function Switch(props: SwitchProps) {
     disabledSurface: props.disabledStyle == null,
     invalid: field.invalid,
   });
-  return (
+  // The system's switch where the theme has the system draw controls (`systemControls`), for
+  // what a `UISwitch` can show: a lone switch at the standard size, not rejected, with no part
+  // styled over the look. Anything else stays drawn.
+  const system = () =>
+    systemControls() &&
+    alone &&
+    size() === "default" &&
+    !field.invalid() &&
+    props.trackClass == null &&
+    props.trackStyle == null &&
+    props.thumbClass == null &&
+    props.thumbStyle == null;
+  const drawn = (
     <BaseSwitch
       {...rest}
       disabled={field.disabled()}
@@ -103,6 +117,18 @@ export function Switch(props: SwitchProps) {
     >
       {alone ? null : <AsText style={{ color: colors.foreground }}>{children}</AsText>}
     </BaseSwitch>
+  );
+  return (
+    <If when={system()} else={drawn}>
+      <SystemSwitch
+        checked={props.checked ?? false}
+        disabled={field.disabled()}
+        accessibilityLabel={props.accessibilityLabel}
+        class={props.class}
+        style={props.style}
+        onChange={(event) => props.onChange?.(event)}
+      />
+    </If>
   );
 }
 

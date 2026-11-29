@@ -29,16 +29,17 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 
 **`ThemeSpec`。** 颜色以外的外观都在这里，不进 `theme.json`：
 
-| 字段        | 内容                                                                                                    |
-| ----------- | ------------------------------------------------------------------------------------------------------- |
-| `tokens`    | 上面的调色板，外加 `tintAlpha`、可选的 `tints` 与 `chart`                                               |
-| `metrics`   | `pointer` / `touch` 两档的高度、图标、密度、控件 padding、行 inset、命中区，以及 `stroke` 与字重 / 字距 |
-| `elevation` | 每种外观的影子刻度：`sm` / `md` / `lg` / `xl` / `inset`，可选 `edgeSurface` / `edgeAccent`              |
-| `surfaces`  | 11 个结构面                                                                                             |
-| `feedback`  | `hover` / `press` / `focus` / `disabled` / `passive`                                                    |
-| `motion`    | 四档时长、弹簧、入场与主题切换预设                                                                      |
-| `controls`  | 13 组控件槽                                                                                             |
-| `meta`      | 给人读的概述、对比度豁免 `contrastWaivers`、不上格尺寸的 `scaleCitations`                               |
+| 字段             | 内容                                                                                                    |
+| ---------------- | ------------------------------------------------------------------------------------------------------- |
+| `tokens`         | 上面的调色板，外加 `tintAlpha`、可选的 `tints` 与 `chart`                                               |
+| `metrics`        | `pointer` / `touch` 两档的高度、图标、密度、控件 padding、行 inset、命中区，以及 `stroke` 与字重 / 字距 |
+| `elevation`      | 每种外观的影子刻度：`sm` / `md` / `lg` / `xl` / `inset`，可选 `edgeSurface` / `edgeAccent`              |
+| `surfaces`       | 11 个结构面                                                                                             |
+| `feedback`       | `hover` / `press` / `focus` / `disabled` / `passive`                                                    |
+| `motion`         | 四档时长、弹簧、入场与主题切换预设                                                                      |
+| `controls`       | 13 组控件槽                                                                                             |
+| `systemControls` | 由系统来画控件的平台（`"ios"`、`"android"`），可选；见下文「系统控件」                                  |
+| `meta`           | 给人读的概述、对比度豁免 `contrastWaivers`、不上格尺寸的 `scaleCitations`                               |
 
 `defineTheme` 的合并顺序：被扩展的主题，然后 L1 `paradigm`（`expandParadigm`，六个轴，不留在解析后的 spec 上），然后这次调用自己的 L2 字段。L2 胜出。材质与 `effect` 整份替换，不能拼出半个 `kind`。
 
@@ -93,6 +94,12 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 新槽按它服务的层或角色命名，不按组件命名。过不了第 1 条、只属于一个组件的差异，留在该组件的 look 里，从已有的值推出来。
 
 每套主题今天的值在 [`theme-values.md`](theme-values.md)。平台有意不做的原生差异写在 `themes/apple`、`themes/material`、`themes/winui` 的 README，不在组件里加分支。
+
+## 系统控件
+
+`systemControls` 不是槽，它决定一个控件由谁来画。列出的平台（`platform.os`）上，有系统对应物的组件改用 `nsh/mobile` 的系统控件：`Switch` 换成 `UISwitch`，`Segmented` 换成 `UISegmentedControl`，`DatePicker` / `TimeField` 换成 `UIDatePicker`。这些平台上，系统控件的外观、动效、触感与读屏都由系统负责，主题的槽值不再作用于它。组件只读 `systemControls()`（`theme.ts`）。不列出的主题全平台都由本库来画。
+
+`apple` 写 `["ios"]`：iOS 上用 UIKit 控件，macOS 与 web 照常画（那里没有对应的系统控件）。别的主题只有在平台规范要求系统控件、且依据写进该主题 README 时才加。用法如果超出系统控件能表达的范围（区间、预设、自定义子元素、`size`），组件就继续画自己的版本，不硬套。
 
 ## 作者工作流
 

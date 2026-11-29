@@ -605,6 +605,14 @@ export const iconSize = {
 };
 
 /** Minimum touch/pointer hit target size at active tier. */
+/**
+ * The system draws the controls here: the active theme's `systemControls` names `platform.os`. A
+ * component with a counterpart in `nsh/mobile` renders it instead of its own look; read it where
+ * the control is drawn, so a theme switch swaps them.
+ */
+export const systemControls = (): boolean =>
+  activeSpec().systemControls?.some((os) => os === platform.os) ?? false;
+
 export const hitTarget = (): number => activeSpec().metrics.hit[tier];
 
 /**
