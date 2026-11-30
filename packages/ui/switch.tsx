@@ -54,7 +54,8 @@ export type SwitchProps = Omit<BaseSwitchProps, "children"> & {
 
 /**
  * A switch. Alone (no children) it takes `switchHitSlop`, so a finger gets 44 points; with
- * children it is a row with its label, and the row is the target.
+ * children it is a row with its label, and the row is the target. Where the theme has the system
+ * draw controls (`systemControls`), the track is the system's switch, alone or in the row.
  */
 export function Switch(props: SwitchProps) {
   const [, rest] = split(props, [
@@ -92,18 +93,29 @@ export function Switch(props: SwitchProps) {
     invalid: field.invalid,
   });
   // The system's switch where the theme has the system draw controls (`systemControls`), for
-  // what a `UISwitch` can show: a lone switch at the standard size, not rejected, with no part
-  // styled over the look. Anything else stays drawn.
+  // what a `UISwitch` can show: the standard size, not rejected, with no part styled over the
+  // look. Anything else stays drawn.
   const system = () =>
     systemControls() &&
-    alone &&
     size() === "default" &&
     !field.invalid() &&
     props.trackClass == null &&
     props.trackStyle == null &&
     props.thumbClass == null &&
     props.thumbStyle == null;
-  const drawn = (
+  const systemTrack = (label: string | null | undefined) => (
+    <SystemSwitch
+      checked={props.checked ?? false}
+      disabled={field.disabled()}
+      accessibilityLabel={label}
+      class={alone ? props.class : undefined}
+      style={alone ? props.style : undefined}
+      onChange={(event) => props.onChange?.(event)}
+    />
+  );
+  // A labelled switch on the system path keeps the row (its press, role and label) and puts the
+  // system's switch where the drawn track was; a flip on it reports once, as a row press does.
+  const row = (track: "drawn" | "system") => (
     <BaseSwitch
       {...rest}
       onChange={change}
@@ -117,24 +129,18 @@ export function Switch(props: SwitchProps) {
         props.focusVisibleStyle ?? null,
       ]}
       disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
-      trackClass={joinClass(look.trackClass, props.trackClass)}
-      trackStyle={[look.trackStyle, props.trackStyle ?? null]}
-      thumbClass={joinClass(look.thumbClass, props.thumbClass)}
-      thumbStyle={[look.thumbStyle, props.thumbStyle ?? null]}
+      trackClass={track === "system" ? "hidden" : joinClass(look.trackClass, props.trackClass)}
+      trackStyle={track === "system" ? undefined : [look.trackStyle, props.trackStyle ?? null]}
+      thumbClass={track === "system" ? "hidden" : joinClass(look.thumbClass, props.thumbClass)}
+      thumbStyle={track === "system" ? undefined : [look.thumbStyle, props.thumbStyle ?? null]}
     >
+      {track === "system" ? systemTrack(null) : null}
       {alone ? null : <AsText style={{ color: colors.foreground }}>{children}</AsText>}
     </BaseSwitch>
   );
   return (
-    <If when={system()} else={drawn}>
-      <SystemSwitch
-        checked={props.checked ?? false}
-        disabled={field.disabled()}
-        accessibilityLabel={props.accessibilityLabel}
-        class={props.class}
-        style={props.style}
-        onChange={(event) => props.onChange?.(event)}
-      />
+    <If when={system()} else={row("drawn")}>
+      {alone ? systemTrack(props.accessibilityLabel) : row("system")}
     </If>
   );
 }
