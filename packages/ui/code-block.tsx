@@ -3,6 +3,7 @@
 
 import type { JSX, ScrollProps, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { Clipboard, context, Scroll, split, Text, View } from "nsh";
+import { Editor as BaseEditor, type EditorStyles } from "nsh/base";
 
 import { alpha, colors, font, rounded, shape, stroke, surface, type TypeRole } from "../theme";
 import { IconButton, iconButtonGlyph, type IconButtonProps } from "./button";
@@ -64,6 +65,13 @@ export type CodeBlockContentProps = Omit<
    * `CodeBlockLine`s of your own for lines that are called out or highlighted by another tool.
    */
   children?: string | JSX.Element;
+  /** Highlight a string child's syntax: a language name (`"typescript"`), an extension (`"tsx"`) or a
+   * file name (`"main.go"`). The block stays read-only, but its text is selectable and copyable;
+   * the tokens use `nsh/base` Editor's built-in colors. Only a string child highlights: with
+   * `CodeBlockLine`s, and without `language`, the plain path draws as before. `lineNumbers` and
+   * `wrap` carry over; `startLine` does not apply, because the Editor numbers from 1.
+   */
+  language?: string | null;
   /** Number each line. Default `false`.
    * @default "false"
    */
@@ -95,8 +103,9 @@ export type CodeBlockFooterProps = ViewProps;
 /**
  * Code, a command's output or a log in a block, after shadcn/ui's `CodeBlock`: write a
  * `CodeBlockHeader` (a `CodeBlockTitle`, `CodeBlockActions` with a `CodeBlockCopyButton`), a
- * `CodeBlockContent` and, if there is something to say below, a `CodeBlockFooter`. There is no
- * syntax highlighting: the code is one color, in the theme's monospaced family.
+ * `CodeBlockContent` and, if there is something to say below, a `CodeBlockFooter`. A string child
+ * with `language` draws highlighted, read-only code; without one, the code is one color in the
+ * theme's monospaced family.
  */
 export function CodeBlock(props: CodeBlockProps) {
   const [, rest] = split(props, ["variant", "size", "class", "classList", "style"]);
@@ -213,13 +222,15 @@ export function CodeBlockCopyButton(props: CodeBlockCopyButtonProps) {
 }
 
 /**
- * The code, in the theme's monospaced family and selectable. Long lines scroll sideways without a
- * scrollbar (`wrap` wraps them instead); `maxHeight` in `style` caps the block and the code
- * scrolls inside it.
+ * The code, in the theme's monospaced family and selectable. A `language` highlights a string
+ * child through `nsh/base`'s read-only Editor; `startLine` then does not apply. Long lines scroll
+ * sideways without a scrollbar (`wrap` wraps them instead); `maxHeight` in `style` caps the block
+ * and the code scrolls inside it.
  */
 export function CodeBlockContent(props: CodeBlockContentProps) {
   const [, rest] = split(props, [
     "children",
+    "language",
     "lineNumbers",
     "startLine",
     "wrap",
@@ -236,41 +247,6 @@ export function CodeBlockContent(props: CodeBlockContentProps) {
   // Lines of your own take their numbers in the order they are drawn: the counter starts over
   // each time the children are read.
   const run = { drawn: 0, first: 1 };
-  const body = (
-    <CodeBlockLinesContext.Provider
-      value={{
-        get numbered() {
-          return props.lineNumbers ?? false;
-        },
-        digits: 0,
-        get wrap() {
-          return wrap();
-        },
-        next: () => run.first + run.drawn++,
-      }}
-    >
-      {(() => {
-        run.drawn = 0;
-        run.first = props.startLine ?? 1;
-        const code = props.children;
-        if (typeof code !== "string") return code;
-        const lines = linesOf(code);
-        if (!(props.lineNumbers ?? false)) {
-          return (
-            <Text style={codeBlockLook().code(block.variant, block.size)}>{lines.join("\n")}</Text>
-          );
-        }
-        const digits = String(run.first + lines.length - 1).length;
-        return (
-          <CodeBlockLinesContext.Provider
-            value={{ numbered: true, digits, wrap: wrap(), next: counter(run.first) }}
-          >
-            <Each of={lines}>{(line) => <CodeBlockLine>{line()}</CodeBlockLine>}</Each>
-          </CodeBlockLinesContext.Provider>
-        );
-      })()}
-    </CodeBlockLinesContext.Provider>
-  );
   return (
     <Scroll
       {...rest}
@@ -281,7 +257,70 @@ export function CodeBlockContent(props: CodeBlockContentProps) {
       style={[props.style ?? null]}
       contentStyle={[codeBlockLook().content(block.size), column()]}
     >
-      {body}
+      {/* Read where it is drawn, so a new `language` or string child redraws the block. */}
+      {(() => {
+        const code = props.children;
+        if (typeof code === "string" && props.language) {
+          const lines = linesOf(code);
+          return (
+            <BaseEditor
+              value={lines.join("\n")}
+              language={props.language}
+              accessibilityLabel="Code"
+              readOnly
+              highlighting
+              lineNumbers={props.lineNumbers ?? false}
+              softWrap={wrap()}
+              minRows={1}
+              activeLine={false}
+              indentGuides={false}
+              scrollBeyondLastLine={false}
+              folding={false}
+              fontFamily={font.mono}
+              fontSize={font.size(codeRole(block.size))}
+              lineHeight={font.lineHeight(codeRole(block.size))}
+              style={codeEditorFrame()}
+              styles={codeEditorStyles(block.variant, block.size, lines.length)}
+            />
+          );
+        }
+        return (
+          <CodeBlockLinesContext.Provider
+            value={{
+              get numbered() {
+                return props.lineNumbers ?? false;
+              },
+              digits: 0,
+              get wrap() {
+                return wrap();
+              },
+              next: () => run.first + run.drawn++,
+            }}
+          >
+            {(() => {
+              run.drawn = 0;
+              run.first = props.startLine ?? 1;
+              if (typeof code !== "string") return code;
+              const lines = linesOf(code);
+              if (!(props.lineNumbers ?? false)) {
+                return (
+                  <Text style={codeBlockLook().code(block.variant, block.size)}>
+                    {lines.join("\n")}
+                  </Text>
+                );
+              }
+              const digits = String(run.first + lines.length - 1).length;
+              return (
+                <CodeBlockLinesContext.Provider
+                  value={{ numbered: true, digits, wrap: wrap(), next: counter(run.first) }}
+                >
+                  <Each of={lines}>{(line) => <CodeBlockLine>{line()}</CodeBlockLine>}</Each>
+                </CodeBlockLinesContext.Provider>
+              );
+            })()}
+          </CodeBlockLinesContext.Provider>
+        );
+      })()}
     </Scroll>
   );
 }
@@ -432,7 +471,7 @@ export function codeBlockLook(): CodeBlockLook {
       fontSize: font.size(codeRole(size)),
       lineHeight: font.lineHeight(codeRole(size)),
       width: Math.ceil(digits * font.size(codeRole(size)) * DIGIT),
-      marginEnd: 12,
+      marginEnd: GUTTER_GAP,
       textAlign: "right",
       color: variant === "destructive" ? alpha(colors.destructive, 0.6) : colors.faint,
       fontVariant: ["tabular-nums"],
@@ -466,6 +505,49 @@ export function codeBlockLook(): CodeBlockLook {
   };
 }
 
+/** The read-only Editor is the block's text: the well, edge and focus ring belong to the block. */
+function codeEditorFrame(): ViewStyle {
+  return {
+    backgroundColor: "transparent",
+    borderWidth: 0,
+    borderRadius: 0,
+    boxShadow: "none",
+    outlineWidth: 0,
+  };
+}
+
+/** Editor's built-in token colors sit on the block's code style; its chrome is the block's own. */
+function codeEditorStyles(
+  variant: CodeBlockVariant,
+  size: CodeBlockSize,
+  lineCount: number,
+): EditorStyles {
+  const look = codeBlockLook();
+  const code = look.code(variant, size);
+  const gutter = look.gutter(variant, size, String(lineCount).length);
+  const lineNumber: TextStyle = {
+    userSelect: "none",
+    fontFamily: gutter.fontFamily,
+    fontSize: gutter.fontSize,
+    lineHeight: gutter.lineHeight,
+    textAlign: gutter.textAlign,
+    color: gutter.color,
+    fontVariant: gutter.fontVariant,
+  };
+  return {
+    // The plain gutter's room after the numbers, as padding: the Editor sizes its gutter itself.
+    gutter: { backgroundColor: "transparent", paddingStart: 0, paddingEnd: GUTTER_GAP },
+    lineNumber,
+    activeLineNumber: lineNumber,
+    foldMarker: { ...lineNumber, opacity: 0 },
+    content: { backgroundColor: "transparent", borderWidth: 0, boxShadow: "none", padding: 0 },
+    line: { ...code, backgroundColor: "transparent" },
+    activeLine: { backgroundColor: "transparent" },
+    caret: { opacity: 0, width: 0 },
+    indentGuide: { opacity: 0 },
+  };
+}
+
 // Private helpers & looks
 
 /** A code block's parts as the styles they wear: spread each one. */
@@ -496,6 +578,9 @@ interface CodeBlockLook {
 
 /** The width of a monospaced digit, as a fraction of the type's size. */
 const DIGIT = 0.62;
+
+/** The room between a line's number and its text. */
+const GUTTER_GAP = 12;
 
 /** The theme's type role for code: `detail`, and `caption` a step smaller for `sm`. */
 const codeRole = (size: CodeBlockSize): TypeRole => (size === "sm" ? "caption" : "detail");
