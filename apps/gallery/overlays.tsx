@@ -99,18 +99,7 @@ function toastActionFace() {
 }
 
 function toastActionLabelFace(): TextStyle {
-  const label = buttonLabel("default", toastActionSize);
-  return {
-    get color() {
-      return control("button").selected.ink;
-    },
-    get fontSize() {
-      return label.fontSize;
-    },
-    get fontWeight() {
-      return label.fontWeight;
-    },
-  };
+  return buttonLabel("default", toastActionSize);
 }
 
 function toastCloseFace() {
