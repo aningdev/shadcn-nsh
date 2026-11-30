@@ -462,6 +462,8 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.choice.checked.face": "复选框选中底面",
   "controls.choice.radioChecked.face": "单选框选中面",
   "controls.choice.mark": "单选框内圆点尺寸",
+  "controls.choice.markHover": "单选框内圆点悬停尺寸（缺省与静止相同）",
+  "controls.choice.markPressed": "单选框内圆点按下尺寸（缺省与静止相同）",
   "controls.switch.track": "默认开关轨道宽高 `[w, h]`",
   "controls.switch.trackOffFace": "开关关闭态轨道底色",
   "controls.switch.small.track": "小号开关轨道宽高 `[w, h]`",

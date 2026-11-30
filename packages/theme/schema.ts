@@ -444,7 +444,15 @@ export interface ControlsSpec {
     };
     readonly checked: { readonly face: FaceExpr | "none" };
     readonly radioChecked: { readonly face: FaceExpr | "none" };
+    /** The checked radio's dot at rest. Checkbox marks do not read it. */
     readonly mark: TieredOrFlat<number>;
+    /**
+     * The checked radio's dot under the pointer. Omitted, it stays `mark`, so a theme that
+     * never sets it draws today's one size.
+     */
+    readonly markHover?: TieredOrFlat<number>;
+    /** The checked radio's dot while pressed. Omitted, it stays `mark`. */
+    readonly markPressed?: TieredOrFlat<number>;
   };
   readonly switch: {
     readonly track: TieredOrFlat<readonly [number, number]>;
@@ -485,6 +493,16 @@ export interface ControlsSpec {
       readonly gradient?: ModeOrFlat<string | null>;
       readonly border: ModeOrFlat<ColorExpr | "none">;
       readonly shadow: ShadowExpr;
+      /**
+       * An accent dot drawn inside the outer disc. Omitted, the thumb stays one disc and `mark`
+       * (below) still draws WinUI's ring the way it does today.
+       */
+      readonly dot?: {
+        readonly size: TieredOrFlat<number>;
+        readonly hover?: TieredOrFlat<number>;
+        readonly pressed?: TieredOrFlat<number>;
+        readonly color: ModeOrFlat<ColorExpr>;
+      };
     };
     /** Retained numeric degenerate slot: WinUI ring inner dot diameter (`0` elsewhere). */
     readonly mark: TieredOrFlat<number>;

@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- **The WinUI checked radio dot sizes per state (#511).** At rest it stays the theme's 12-point mark. Under the pointer it grows to 14 and while pressed it shrinks to 10 (`choice.markHover` / `choice.markPressed`, `RadioButton_themeresources.xaml`). A theme that sets neither keeps one size.
 - **A toast's action label shows on the Apple theme (#505).** The label took the selected button's ink, which the Apple theme sets to its brand blue, so an "Undo" was blue on the blue primary fill. It now takes the filled button's own label color, the primary's foreground.
 - **Resize handles draw `Separator`'s hairline (#506).** `ResizablePanelGroup` and `DockArea` handles, and the dock's tab bar edge, were one pixel in `bg-border` / `bg-line`; they now take `stroke.hairline` in `colors.border` (half a point on the Apple theme). `resizableHandleLook` returns a `handleStyle`, and `dividerLine` is exported for handles an app lays out itself.
 
