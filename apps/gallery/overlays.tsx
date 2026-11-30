@@ -210,7 +210,7 @@ mount(() => (
       <Row label="right">
         <SheetFrame side="right">
           <View style={{ ...sheetPanel("right"), width: 156 }}>
-            <Text style={dialogTitle()}>Drawer</Text>
+            <Text style={dialogTitle()}>Side sheet</Text>
             <Text style={dialogText()}>From the edge.</Text>
           </View>
         </SheetFrame>

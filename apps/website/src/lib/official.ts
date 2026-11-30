@@ -68,7 +68,7 @@ export const SHADCN_UI: readonly OfficialEntry[] = [
     status: "not-doing",
     note: "Waits for RTL in NSH; it would then be a provider, not a control.",
   },
-  { id: "drawer", ours: ["drawer"] },
+  { id: "drawer", ours: ["sheet"] },
   { id: "dropdown-menu", ours: ["menu"] },
   { id: "empty", ours: ["empty"] },
   { id: "field", ours: ["field"] },

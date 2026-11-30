@@ -1,8 +1,8 @@
 // What a theme switch redraws in the parts that read their sizes where they are drawn: a palette's
-// row, an item's icon tile, a refresh indicator's chip, the corners a drawer's grabber gets from
-// `rounded`, and a code block's title weight.
+// row, an item's icon tile, a refresh indicator's chip, the corners a card gets from `rounded`,
+// and a code block's title weight.
 
-import { rounded, selectTheme } from "@shadcn-nsh/theme";
+import { rounded, selectTheme, shape } from "@shadcn-nsh/theme";
 import type { Bounds, Signal } from "nsh";
 import { createAnimatedValue, mount, signal, Text, View } from "nsh";
 
@@ -36,8 +36,8 @@ function App() {
       <Text>{`row=${row()}`}</Text>
       <Text>{`tile=${tile()}`}</Text>
       <Text>{`chip=${chip()}`}</Text>
-      {/* The drawer's grabber is private; it spreads `rounded(4)`, which is where `borderCurve` comes from. */}
-      <Text>{`grabber-curve=${String(rounded(4).borderCurve)}`}</Text>
+      {/* A card spreads `rounded(shape.container)`, which is where `borderCurve` comes from. */}
+      <Text>{`corner-curve=${String(rounded(shape.container).borderCurve)}`}</Text>
       <Text>{`title-weight=${String(codeBlockLook().title("default").fontWeight)}`}</Text>
 
       <Button onPress={() => selectTheme(materialTheme)}>Apply Material</Button>

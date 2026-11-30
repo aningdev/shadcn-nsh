@@ -75,12 +75,41 @@ Sheet
 <SheetContent side="right">…</SheetContent>
 ```
 
+A sheet at the bottom is the phone's panel: it closes when dragged down past a third of its height
+(or 800 points a second), and a `Scroll` inside it hands the drag over at its top. `closeOnSwipe`
+is on at the bottom edge and off at the others; `closeOnSwipe={false}` turns it off. Escape,
+Android's back and a press on the scrim close every side through `nsh/base`.
+
+### A bottom sheet as a drawer
+
+A bottom sheet with a grabber and a stacked footer is the drawer of a phone screen. Its actions sit
+one under the other, each as wide as the panel; a `SheetClose` runs its own `onPress` and then
+closes the sheet.
+
+```tsx
+<Sheet>
+  <SheetTrigger>Share…</SheetTrigger>
+  <SheetContent>
+    <SheetHeader>
+      <SheetTitle>Share this photo</SheetTitle>
+      <SheetDescription>Anyone with the link can view it.</SheetDescription>
+    </SheetHeader>
+    <SheetFooter>
+      <SheetClose variant="default" onPress={copyLink}>
+        Copy link
+      </SheetClose>
+      <SheetClose>Cancel</SheetClose>
+    </SheetFooter>
+  </SheetContent>
+</Sheet>
+```
+
 ### Grabber
 
 A bottom sheet has a grabber at its top: `nsh/base`'s own handle, which screen readers adjust to
 change the detent and which moves to the next larger one when pressed. It is the handle itself,
-not a picture of one, so a sheet never shows two. `grabber`
-off shows it; `grabberAccessibilityLabel` names it ("Sheet" by default).
+not a picture of one, so a sheet never shows two. `grabber={false}` hides it;
+`grabberAccessibilityLabel` names it ("Sheet" by default).
 
 ```tsx
 <SheetContent side="bottom" grabberAccessibilityLabel="Resize comments">
@@ -94,8 +123,8 @@ The panel's look is `sheetPanel(side)`.
 
 A bottom sheet can rest at heights instead of fitting its content: `detents` names them (`"medium"`
 is half the screen, `"large"` its room), and a drag or a press on the grabber moves between them. Pass
-`detent` and `onDetentChange` to own which one it rests at, and leave `closeOnSwipe` on to let a
-downward swipe below the smallest close it.
+`detent` and `onDetentChange` to own which one it rests at. A downward swipe below the smallest
+closes it by default.
 
 ```tsx
 const detent = signal<"medium" | "large">("medium");
@@ -105,9 +134,8 @@ const detent = signal<"medium" | "large">("medium");
   detents={["medium", "large"]}
   detent={detent()}
   onDetentChange={({ detent: next }) => detent.set(next === "large" ? "large" : "medium")}
-  closeOnSwipe
   footer={
-    <SheetFooter>
+    <SheetFooter style={{ flexDirection: "row", alignItems: "center" }}>
       <Input
         value={comment()}
         onChange={({ value }) => comment.set(value)}
@@ -155,9 +183,8 @@ const apply = () => {
 <Sheet open={open()} onOpenChange={({ open: next }) => open.set(next)}>
   <SheetContent
     side={wide() ? "right" : "bottom"}
-    closeOnSwipe
     footer={
-      <SheetFooter>
+      <SheetFooter style={{ flexDirection: "row", alignItems: "center" }}>
         <Button variant="ghost" disabled={isNone(draft())} onPress={() => draft.set(NONE)}>
           Reset
         </Button>
@@ -173,21 +200,22 @@ const apply = () => {
 </Sheet>;
 ```
 
-The count in the apply button follows the draft while the page's own count still follows `applied`,
-so the difference between "what I am choosing" and "what is on" is visible at every press. `Reset`
-clears the draft only; the footer's other button is still what applies it.
+The footer stacks its actions by default; this one restores a row with `style`, which wins over
+`class`. The count in the apply button follows the draft while the page's own count still follows
+`applied`, so the difference between "what I am choosing" and "what is on" is visible at every
+press. `Reset` clears the draft only; the footer's other button is still what applies it.
 
 ## API
 
 Every prop of [`nsh/base` Sheet](https://nsh.dev/elements/sheet) passes through on `SheetContent`. `popupStyle` and `backdropStyle` go over the look's.
 
-| Part               | Props                                                                                                                                                                                                                  | Description                                                                                                                                                      |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SheetHeader`      | `style`                                                                                                                                                                                                                | The heading block: a title and its description, 2 points apart                                                                                                   |
-| `SheetFooter`      | `style`                                                                                                                                                                                                                | The actions, in a row 8 points apart                                                                                                                             |
-| `SheetTitle`       | `children`, `style`                                                                                                                                                                                                    | The title in `DialogTitle`'s type; a string also names the sheet's dialog for screen readers, unless `SheetContent`'s `accessibilityLabel` says otherwise        |
-| `SheetDescription` | `children`, `style`                                                                                                                                                                                                    | The description in `DialogDescription`'s type. `nsh/base`'s sheet has no description prop, so it is read as content                                              |
-| `SheetContent`     | `side` (`"bottom" \| "top" \| "left" \| "right"`, default `"bottom"`), `grabber` (on for `side="bottom"`), `grabberAccessibilityLabel`, `detents`, `detent`, `onDetentChange`, `closeOnSwipe`, `footer`, `footerStyle` | Every prop of `nsh/base` Sheet passes through; `popupStyle` and `backdropStyle` go over the look's. `footer` stays at the visible panel's bottom at every detent |
+| Part               | Props                                                                                                                                                                                                                                           | Description                                                                                                                                                      |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SheetHeader`      | `style`                                                                                                                                                                                                                                         | The heading block: a title and its description, 2 points apart                                                                                                   |
+| `SheetFooter`      | `style`                                                                                                                                                                                                                                         | The actions, one under the other, each as wide as the panel, 8 points apart                                                                                      |
+| `SheetTitle`       | `children`, `style`                                                                                                                                                                                                                             | The title in `DialogTitle`'s type; a string also names the sheet's dialog for screen readers, unless `SheetContent`'s `accessibilityLabel` says otherwise        |
+| `SheetDescription` | `children`, `style`                                                                                                                                                                                                                             | The description in `DialogDescription`'s type. `nsh/base`'s sheet has no description prop, so it is read as content                                              |
+| `SheetContent`     | `side` (`"bottom" \| "top" \| "left" \| "right"`, default `"bottom"`), `grabber` (on for `side="bottom"`), `grabberAccessibilityLabel`, `detents`, `detent`, `onDetentChange`, `closeOnSwipe` (on for `side="bottom"`), `footer`, `footerStyle` | Every prop of `nsh/base` Sheet passes through; `popupStyle` and `backdropStyle` go over the look's. `footer` stays at the visible panel's bottom at every detent |
 
 ### Sheet
 
@@ -209,10 +237,11 @@ Every prop of [`nsh/base` Sheet](https://nsh.dev/elements/sheet) passes through 
 
 <!-- api:SheetContent -->
 
-| Prop       | Type                                     | Default    |
-| ---------- | ---------------------------------------- | ---------- |
-| `side`     | `"bottom" \| "top" \| "left" \| "right"` | `"bottom"` |
-| `children` | `JSX.Element`                            |            |
+| Prop           | Type                                     | Default             |
+| -------------- | ---------------------------------------- | ------------------- |
+| `side`         | `"bottom" \| "top" \| "left" \| "right"` | `"bottom"`          |
+| `closeOnSwipe` | `boolean`                                | `side === "bottom"` |
+| `children`     | `JSX.Element`                            |                     |
 
 <!-- /api -->
 

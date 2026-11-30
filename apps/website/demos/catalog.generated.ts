@@ -67,7 +67,6 @@ export const componentIds = [
   "button-group",
   "input-group",
   "breadcrumb",
-  "drawer",
   "menubar",
   "marker",
   "bubble",

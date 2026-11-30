@@ -253,11 +253,7 @@ function FilterSheet(props: {
           </Text>
         </View>
         <Sheet open={open()} onOpenChange={changed("filters", (value) => open.set(value))}>
-          <SheetContent
-            side={side as SheetSide}
-            accessibilityLabel="Filters"
-            closeOnSwipe={side === "bottom"}
-          >
+          <SheetContent side={side as SheetSide} accessibilityLabel="Filters">
             <Head
               title="Filters"
               onClose={() => open.set(false)}
@@ -411,11 +407,7 @@ function ProfileSheet(props: {
           </Button>
         </View>
         <Sheet open={open()} onOpenChange={changed("profile", (value) => open.set(value))}>
-          <SheetContent
-            side={side as SheetSide}
-            accessibilityLabel="Edit profile"
-            closeOnSwipe={side === "bottom"}
-          >
+          <SheetContent side={side as SheetSide} accessibilityLabel="Edit profile">
             <Head title="Edit profile" onClose={() => open.set(false)} />
             <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
               <Avatar name={name() || "?"} style={{ width: 52, height: 52 }} />
@@ -524,7 +516,6 @@ function CommentsSheet(props: {
         <Sheet open={open()} onOpenChange={changed("comments", (value) => open.set(value))}>
           <SheetContent
             accessibilityLabel="Comments"
-            closeOnSwipe
             detents={["medium", "large"]}
             detent={detent()}
             onDetentChange={({ detent: next }) => {

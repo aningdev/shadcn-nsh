@@ -272,7 +272,7 @@ function App() {
         }}
         onCancel={() => log("onCancel")}
       >
-        <SheetContent side={side()} closeOnSwipe>
+        <SheetContent side={side()}>
           <SheetHeader>
             <SheetTitle>Filters</SheetTitle>
             <SheetDescription>
@@ -309,9 +309,8 @@ function App() {
             detent.set(value);
             commentLog(`detent → ${value}`);
           }}
-          closeOnSwipe
           footer={
-            <SheetFooter>
+            <SheetFooter style={{ flexDirection: "row", alignItems: "center" }}>
               <Input
                 value={comment()}
                 onChange={({ value }) => comment.set(value)}
@@ -364,7 +363,7 @@ function App() {
         }}
         onCancel={() => filterLog("onCancel")}
       >
-        <SheetContent side={wide() ? "right" : "bottom"} closeOnSwipe>
+        <SheetContent side={wide() ? "right" : "bottom"}>
           <SheetHeader>
             <SheetTitle>Filters</SheetTitle>
             <SheetDescription>
@@ -408,7 +407,7 @@ function App() {
               />
             </View>
           </View>
-          <SheetFooter>
+          <SheetFooter style={{ flexDirection: "row", alignItems: "center" }}>
             <Button
               variant="ghost"
               disabled={

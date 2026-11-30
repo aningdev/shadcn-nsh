@@ -486,14 +486,6 @@ export const components: ComponentDoc[] = [
       "A page's header that shrinks into a bar as the page scrolls, its picture sliding under the title.",
   },
   {
-    slug: "drawer",
-    title: "Drawer",
-    kind: "own",
-    shadcn: "drawer",
-    nshElement: null,
-    description: "A panel from the bottom edge, with a grabber, that a swipe closes.",
-  },
-  {
     slug: "empty",
     title: "Empty",
     kind: "own",
