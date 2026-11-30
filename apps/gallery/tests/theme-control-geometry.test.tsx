@@ -76,7 +76,11 @@ test("control dimensions and component looks follow the active theme", async () 
   expect(find(app.texts(), "slider=")).toContain(
     "h-[4px] rounded-full|h-[32px] justify-center px-[9px]",
   );
-  expect(find(app.texts(), "slider=")).toContain("|false|w-[16px] h-[16px]");
+  // The disc stays 18; the inner dot (12 / 14 / 10) is the thumb's gradient, not a scaled disc.
+  expect(find(app.texts(), "slider=")).toContain("|false|rounded-full");
+  expect(find(app.texts(), "slider=")).toContain("hover:border-[2px]");
+  expect(find(app.texts(), "slider=")).toContain("active:border-[4px]");
+  expect(find(app.texts(), "slider=")).not.toContain("w-[16px]");
   expect(find(app.texts(), "slider=")?.endsWith("|true|false|true|false")).toBe(true);
   expect(find(app.texts(), "checkbox=")).toBe("1|false|true|true|primary");
   expect(find(app.texts(), "progress=")).toBe("3/solid/false");

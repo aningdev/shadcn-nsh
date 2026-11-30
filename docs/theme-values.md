@@ -321,10 +321,10 @@
 | `controls.slider.edge.color` | 滑杆轨道边色 | `border` | `none` | `border` | `none` | `none` |
 | `controls.slider.edge.width` | 滑杆轨道边宽 | 1 | 0 | 0 | 0 | 0 |
 | `controls.slider.knob.size` | 滑杆手柄尺寸 | `{"pointer":14,"touch":20}` | `{"pointer":16,"touch":20}` | `{"pointer":[20,16],"touch":[37,24]}` | `{"pointer":16,"touch":20}` | `{"pointer":18,"touch":24}` |
-| `controls.slider.knob.pressed` | 滑杆手柄按下尺寸 | `{"pointer":14,"touch":32}` | `{"pointer":16,"touch":32}` | `{"pointer":[20,16],"touch":[49,32]}` | `{"pointer":16,"touch":32}` | `{"pointer":18,"touch":36}` |
-| `controls.slider.knob.background` | 滑杆手柄底色 | `{"light":"oklch(1 0 0)","dark":"oklch(0.92199 0.00419 271.367)"}` | `{"light":"background","dark":"foreground"}` | `primary-foreground` | `primary` | `{"light":"muted-foreground","dark":"muted-foreground"}` |
+| `controls.slider.knob.pressed` | 滑杆手柄按下尺寸 | `{"pointer":14,"touch":32}` | `{"pointer":16,"touch":32}` | `{"pointer":[20,16],"touch":[49,32]}` | `{"pointer":16,"touch":32}` | `{"pointer":18,"touch":24}` |
+| `controls.slider.knob.background` | 滑杆手柄底色 | `{"light":"oklch(1 0 0)","dark":"oklch(0.92199 0.00419 271.367)"}` | `{"light":"background","dark":"foreground"}` | `primary-foreground` | `primary` | `{"light":"oklch(1 0 0)","dark":"oklch(0.39042 0 0)"}` |
 | `controls.slider.knob.gradient` | 滑杆手柄渐变 | `{"light":"linear-gradient(180deg, oklch(1 0 0) 0%, {surface} 100%)","dark":"linear-gradient(180deg, {foreground} 0%, oklch(0.88185 0.00589 264.53) 100%)"}` | — | — | — | — |
-| `controls.slider.knob.border` | 滑杆手柄边色 | `{"light":"input","dark":"oklch(0.8324 0.00597 264.528)"}` | `primary` | `border` | `transparent` | `transparent` |
+| `controls.slider.knob.border` | 滑杆手柄边色 | `{"light":"input","dark":"oklch(0.8324 0.00597 264.528)"}` | `primary` | `border` | `transparent` | `{"light":"oklch(0 0 0 / 0.059)","dark":"oklch(1 0 0 / 0.071)"}` |
 | `controls.slider.knob.shadow` | 滑杆手柄投影 | `sm` | `sm` | `sm` | — | — |
 | `controls.slider.mark` | 滑杆手柄中心色点直径（WinUI 专用，其余为 0） | 0 | 0 | 0 | 0 | 12 / 16 |
 | `controls.progress.height` | 进度条高度 | 6 | 6 | 6 | 4 | 3 |
@@ -343,3 +343,4 @@
 | `controls.well.edge` | 输入井（Well）边框色 | `border` | `border` | `none` | `none` | `border` |
 | `controls.choice.markHover` | 单选框内圆点悬停尺寸（缺省与静止相同） | — | — | — | — | 14 / 16 |
 | `controls.choice.markPressed` | 单选框内圆点按下尺寸（缺省与静止相同） | — | — | — | — | 10 / 12 |
+| `controls.slider.knob.dot` | 滑杆手柄内点（缺省则旋钮是单色盘） | — | — | — | — | `{"size":{"pointer":12,"touch":16},"hover":{"pointer":14,"touch":18},"pressed":{"pointer":10,"touch":14},"color":"primary"}` |

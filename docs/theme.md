@@ -76,7 +76,7 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 | `field`    | 底色、四边还是只有底边、焦点是环还是加粗的底线                                        |
 | `choice`   | 盒尺寸、圆角、未选底、边宽、勾选后面；选中点 `mark`，可选 `markHover` / `markPressed` |
 | `switch`   | 轨道与旋钮的宽高、关时的边、按下时旋钮变大还是拉长                                    |
-| `slider`   | 轨高、旋钮尺寸、可选的内点 `mark`（WinUI 的环）                                       |
+| `slider`   | 轨高、旋钮尺寸、可选的内点 `mark`（WinUI 的环）；`knob.dot` 是盘内的强调点            |
 | `progress` | 条高与槽的面                                                                          |
 | `spinner`  | 槽的不透明度（`0` 是无槽）                                                            |
 | `popup`    | 弹出层圆角                                                                            |
