@@ -2,7 +2,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, TextStyle, ViewStyle } from "nsh";
-import { Overlay, platform, signal, split, Text, View, windowSize } from "nsh";
+import { announce, Overlay, platform, signal, split, Text, View, windowSize } from "nsh";
 import {
   Toast as BaseToast,
   ToastManager,
@@ -149,6 +149,9 @@ toast.loading = (title: string, options?: ToastOptions) =>
 toast.update = (id: string, change: ToastUpdate): boolean => {
   const record = records()[id];
   if (!record) return false;
+  // nsh/base reads a toast's label when it shows, once. An update that changes the text needs
+  // its own announcement; an unrelated change (a bar moving) must not repeat the old one.
+  const before = [record.title, record.description].filter(Boolean).join(". ");
   const next: ToastRecord = { ...record };
   if (change.title !== undefined) next.title = change.title;
   if ("description" in change) {
@@ -166,6 +169,8 @@ toast.update = (id: string, change: ToastUpdate): boolean => {
     else next.progress = change.progress;
   }
   remember(id, next);
+  const after = [next.title, next.description].filter(Boolean).join(". ");
+  if (after && after !== before) announce(after);
   if (change.duration !== undefined) {
     if (Number.isFinite(change.duration)) lingering.set(id, change.duration);
     else lingering.delete(id);

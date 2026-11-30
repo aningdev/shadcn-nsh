@@ -331,6 +331,21 @@
       ]
     },
     {
+      "name": "haptics",
+      "type": "registry:lib",
+      "title": "Selection haptics",
+      "description": "The platform's selection feedback for a user change, silent where haptics are unavailable.",
+      "dependencies": [],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/lib/haptics.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/haptics.ts"
+        }
+      ]
+    },
+    {
       "name": "icons",
       "type": "registry:lib",
       "title": "Icons",
@@ -435,7 +450,15 @@
       "type": "registry:ui",
       "title": "Switch",
       "description": "A switch whose knob springs across a sunk track.",
-      "registryDependencies": ["choice", "field-state", "label-target", "motion", "theme", "utils"],
+      "registryDependencies": [
+        "choice",
+        "field-state",
+        "haptics",
+        "label-target",
+        "motion",
+        "theme",
+        "utils"
+      ],
       "files": [
         {
           "path": "packages/ui/switch.tsx",
@@ -463,7 +486,7 @@
       "type": "registry:ui",
       "title": "Toggle",
       "description": "A two-state button, bare or outlined, and a group of them on the inset track.",
-      "registryDependencies": ["motion", "surface", "theme", "utils"],
+      "registryDependencies": ["haptics", "motion", "surface", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/toggle.tsx",
@@ -480,6 +503,7 @@
       "registryDependencies": [
         "choice",
         "field-state",
+        "haptics",
         "icons",
         "label-target",
         "motion",
@@ -499,7 +523,15 @@
       "type": "registry:ui",
       "title": "Radio Group",
       "description": "A sunk ring that fills in citrus, with a dot growing in \u2014 alone or as a choice tile.",
-      "registryDependencies": ["choice", "field-state", "label-target", "motion", "theme", "utils"],
+      "registryDependencies": [
+        "choice",
+        "field-state",
+        "haptics",
+        "label-target",
+        "motion",
+        "theme",
+        "utils"
+      ],
       "files": [
         {
           "path": "packages/ui/radio-group.tsx",
@@ -809,7 +841,7 @@
       "type": "registry:ui",
       "title": "Segmented",
       "description": "A sunk track whose raised thumb springs to the selected segment.",
-      "registryDependencies": ["tabs", "theme", "utils"],
+      "registryDependencies": ["haptics", "tabs", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/segmented.tsx",
@@ -936,7 +968,7 @@
       "type": "registry:ui",
       "title": "Slider",
       "description": "A sunk rail with the theme's fill and a round thumb.",
-      "registryDependencies": ["field-state", "label-target", "theme", "utils"],
+      "registryDependencies": ["field-state", "haptics", "label-target", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/slider.tsx",

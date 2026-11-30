@@ -34,6 +34,8 @@ toast("Copied", { description: "The link is on the clipboard." });
 <Toaster />;
 ```
 
+A toast's title and description are read when it appears (`nsh/base`); when `toast.update` changes the text, the new text is announced again.
+
 ## Examples
 
 ### Action

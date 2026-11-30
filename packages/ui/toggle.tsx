@@ -23,6 +23,7 @@ import {
   font,
   stroke,
 } from "../theme";
+import { selectionHaptic } from "./lib/haptics";
 import { pressSink, pressTransition, touchSlop } from "./lib/motion";
 import { toolbarTrack } from "./lib/surface";
 import { type Live, read } from "./lib/utils";
@@ -115,7 +116,12 @@ export function Toggle(props: ToggleProps) {
     "pressedStyle",
     "disabledStyle",
     "hitSlop",
+    "onChange",
   ]);
+  const change: NonNullable<ToggleProps["onChange"]> = (event) => {
+    if (!props.disabled && props.pressed !== event.pressed) selectionHaptic();
+    props.onChange?.(event);
+  };
   // Read once, here where the toggle is made: a string child is the label, which makes the look a
   // text one (`options.text`), and the kind of the children never changes (a child that changes
   // arrives as a function, drawn as given below).
@@ -131,6 +137,7 @@ export function Toggle(props: ToggleProps) {
   return (
     <BaseToggle
       {...rest}
+      onChange={change}
       hitSlop={props.hitSlop ?? look.hitSlop}
       style={[look.style, props.style ?? null]}
       hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}

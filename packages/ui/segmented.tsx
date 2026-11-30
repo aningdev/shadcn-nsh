@@ -22,6 +22,7 @@ import {
   surface,
   systemControls,
 } from "../theme";
+import { selectionHaptic } from "./lib/haptics";
 import { joinClass, type Live, read } from "./lib/utils";
 import { hoverOf, type TabLook, type TabState } from "./tabs";
 
@@ -254,6 +255,9 @@ export function SegmentedItem(props: SegmentedItemProps) {
       {...rest}
       selected={selected()}
       onPress={() => {
+        // A press on the already selected segment is not a change: only the drawn path ticks,
+        // the system control keeps its own feedback.
+        if (!props.disabled && !selected()) selectionHaptic();
         ctx.onValueChange(props.value);
         props.onPress?.();
       }}

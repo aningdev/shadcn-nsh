@@ -30,6 +30,7 @@ import {
   choiceInvalidFocus,
 } from "./lib/choice";
 import { joinFieldState } from "./lib/field-state";
+import { selectionHaptic } from "./lib/haptics";
 import { Check, Icon, Minus, type IconNode } from "./lib/icons";
 import { useLabelTarget } from "./lib/label-target";
 import { cssMotion } from "./lib/motion";
@@ -66,13 +67,18 @@ export function Checkbox(props: CheckboxProps) {
     "indicatorClass",
     "indicatorStyle",
     "indicator",
+    "onChange",
   ]);
   const scale = choiceScales[props.size ?? "default"];
   const field = joinFieldState({ invalid: props.invalid, disabled: props.disabled });
+  const change: NonNullable<CheckboxProps["onChange"]> = (event) => {
+    if (!field.disabled()) selectionHaptic();
+    props.onChange?.(event);
+  };
   useLabelTarget(() => props.id, {
     press: () => {
       if (field.disabled()) return;
-      props.onChange?.({ checked: props.indeterminate ? true : !props.checked });
+      change({ checked: props.indeterminate ? true : !props.checked });
     },
   });
   const options: ChoiceOptions = {
@@ -86,6 +92,7 @@ export function Checkbox(props: CheckboxProps) {
   return (
     <BaseCheckbox
       {...rest}
+      onChange={change}
       disabled={field.disabled()}
       invalid={field.invalid()}
       class={joinClass("group", props.class)}
