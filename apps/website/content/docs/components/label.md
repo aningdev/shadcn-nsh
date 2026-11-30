@@ -77,17 +77,19 @@ The caption of a set of choices, a column's first line.
 
 ### Naming the control
 
-`htmlFor` activates a control on press; it does not name it for a screen reader. nsh has no
-`labelledBy`, so the control's own `accessibilityLabel` is its name — the same words, said twice:
+`htmlFor` activates a control on press and names it for a screen reader: the label's text is the
+control's `accessibilityLabel` unless the app gives one, so the visible name and the spoken one are
+the same words, written once.
 
 ```tsx
-<Checkbox accessibilityLabel="Accept terms and conditions" />
-<Label>Accept terms and conditions</Label>
+<Checkbox id="terms" />
+<Label htmlFor="terms">Accept terms and conditions</Label>
 ```
 
-`lib/ui/as-text.tsx` compiles into the app beside it and is a different thing: a `Label` draws
-type, while a control's name for screen readers is its own `accessibilityLabel`, or the text it
-draws — the string child `AsText` hands to a `Text`.
+A control that draws its own text is already named by it; `accessibilityLabel` wins when the name
+should differ. `lib/ui/as-text.tsx` compiles into the app beside it and is a different thing: a
+`Label` draws type, while a control's name for screen readers is its `accessibilityLabel`, or the
+text it draws — the string child `AsText` hands to a `Text`.
 
 ## API
 

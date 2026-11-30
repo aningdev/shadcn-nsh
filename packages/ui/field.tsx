@@ -8,9 +8,10 @@ import {
   FieldStateProvider,
   type JoinedFieldState,
   joinFieldState,
+  useFieldDescribe,
   useFieldState,
 } from "./lib/field-state";
-import { pressLabelTarget } from "./lib/label-target";
+import { pressLabelTarget, useLabelPublish } from "./lib/label-target";
 import { controlSize, density, narrowWindow } from "./lib/surface";
 
 /**
@@ -62,8 +63,7 @@ export type FieldContentProps = ViewProps;
 
 /**
  * A field's label. Its press activates the control `htmlFor` names, or the field's one control
- * when `htmlFor` is left out. It is text, not a `<label>`: NSH has no way to make another view's
- * text the control's accessible name, so give the control an `accessibilityLabel`.
+ * when `htmlFor` is left out, and its text is that control's name for screen readers.
  */
 export type FieldLabelProps = TextProps & {
   /** The `id` of the control this label activates. Without one, a field with exactly one control is targeted. */
@@ -73,13 +73,13 @@ export type FieldLabelProps = TextProps & {
 /** A title over a group of choices, where the label is not one control's. */
 export type FieldTitleProps = TextProps;
 
-/** A quieter line under a label: what the field expects. */
+/** A quieter line under a label: what the field expects. It describes the field's controls for screen readers, after their names. */
 export type FieldDescriptionProps = TextProps;
 
 /** A hairline between fields, or a hairline broken by a word. */
 export type FieldSeparatorProps = ViewProps;
 
-/** A field's error messages, read out where the platform does it by itself. */
+/** A field's error messages, read out where the platform does it by itself. It describes the field's controls for screen readers while the field is invalid. */
 export type FieldErrorProps = ViewProps & {
   /** The messages to show when `children` says nothing; a repeated message shows once. */
   errors?: Array<{ message?: string } | undefined>;
@@ -178,6 +178,7 @@ export function FieldContent(props: FieldContentProps) {
       invalid={() => field.invalid()}
       disabled={() => field.disabled()}
       target={field.target}
+      describes={field.describes}
     >
       <View
         {...rest}
@@ -191,22 +192,27 @@ export function FieldContent(props: FieldContentProps) {
   );
 }
 
-/** A field's label: it takes the room the control leaves in a horizontal field. */
+/** A field's label: it takes the room the control leaves in a horizontal field, and names its control. */
 export function FieldLabel(props: FieldLabelProps) {
   const [, rest] = split(props, ["class", "classList", "style", "children", "htmlFor", "onPress"]);
   // Read here, where the label is drawn: a window that crosses 600 points moves it.
   const field = joinFieldState({});
-  const activate = () => {
-    const named = props.htmlFor;
+  /** The control the label names: `htmlFor`'s, or the field's one control. */
+  const target = () => {
+    if (props.htmlFor) return props.htmlFor;
     const ids = field.target?.ids() ?? [];
-    const target = named ?? (ids.length === 1 ? ids[0] : undefined);
-    if (target) pressLabelTarget(target);
+    return ids.length === 1 ? ids[0] : undefined;
   };
+  // Its text is the control's name, published live: a control mounted after the label, or one
+  // that takes its `id` later, is named all the same.
+  const kids = props.children;
+  useLabelPublish(target, () => (typeof kids === "string" ? kids : undefined));
   return (
     <Text
       {...rest}
       onPress={(event) => {
-        activate();
+        const named = target();
+        if (named) pressLabelTarget(named);
         props.onPress?.(event);
       }}
       class={props.class}
@@ -217,7 +223,7 @@ export function FieldLabel(props: FieldLabelProps) {
         props.style ?? null,
       ]}
     >
-      {props.children}
+      {kids}
     </Text>
   );
 }
@@ -237,12 +243,17 @@ export function FieldTitle(props: FieldTitleProps) {
   );
 }
 
-/** A quieter line under a label. */
+/** A quieter line under a label: it describes the field's controls for screen readers. */
 export function FieldDescription(props: FieldDescriptionProps) {
-  const [, rest] = split(props, ["class", "classList", "style", "children"]);
+  const [, rest] = split(props, ["class", "classList", "style", "children", "ref"]);
+  const describe = useFieldDescribe("description");
   return (
     <Text
       {...rest}
+      ref={(view) => {
+        describe(view);
+        if (typeof props.ref === "function") props.ref(view);
+      }}
       class={props.class}
       classList={props.classList}
       style={[fieldFamilyLook().description, fieldStateStyle(useFieldState()), props.style ?? null]}
@@ -276,7 +287,8 @@ export function FieldSeparator(props: FieldSeparatorProps) {
 
 /** A field's error: `errors`' messages, or `children`; read out by the platform where it can. */
 export function FieldError(props: FieldErrorProps) {
-  const [, rest] = split(props, ["class", "classList", "style", "children", "errors"]);
+  const [, rest] = split(props, ["class", "classList", "style", "children", "errors", "ref"]);
+  const describe = useFieldDescribe("error");
   /** The distinct messages, in the order they came. */
   const messages = () => {
     const seen = new Set<string>();
@@ -304,6 +316,10 @@ export function FieldError(props: FieldErrorProps) {
   return (
     <View
       {...rest}
+      ref={(view) => {
+        describe(view);
+        if (typeof props.ref === "function") props.ref(view);
+      }}
       role="alert"
       class={props.class}
       classList={props.classList}

@@ -1,7 +1,7 @@
 // A date picker: `DatePicker` and its parts. `datePickerLook` is private.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, Signal, StyleProp, ViewStyle } from "nsh";
+import type { JSX, Signal, StyleProp, ViewRef, ViewStyle } from "nsh";
 import { context, platform, signal, split, View } from "nsh";
 import {
   DatePicker as BaseDatePicker,
@@ -27,6 +27,7 @@ import { CalendarItem, calendarLook, TimeSegment } from "./calendar";
 import { timeFieldClass } from "./lib/field-look";
 import { joinFieldState } from "./lib/field-state";
 import { Calendar } from "./lib/icons";
+import { useLabelName, useLabelTarget } from "./lib/label-target";
 import { clearButtonLook, listboxPopup, listboxPopupStarting } from "./lib/listbox";
 import { backdrop } from "./lib/popup";
 import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
@@ -106,7 +107,7 @@ export type DatePickerTriggerProps = {
   style?: StyleProp<ViewStyle>;
   /** The id UI tests find the trigger by. */
   testID?: string;
-  /** What screen readers call it (the value or the placeholder by default). */
+  /** What screen readers call it (the value or the placeholder by default; a `FieldLabel`'s text before that). */
   accessibilityLabel?: string;
 };
 
@@ -144,6 +145,15 @@ export function DatePicker(props: DatePickerProps) {
 export function DatePickerTrigger(props: DatePickerTriggerProps) {
   const ctx = useDatePicker();
   const field = joinFieldState({ invalid: props.invalid, disabled: ctx.root.disabled });
+  const triggerRef = signal<ViewRef | undefined>(undefined);
+  // The field's one control: its label's text is the trigger's name, and a press on the label
+  // focuses the trigger.
+  const key = useLabelTarget(() => undefined, {
+    focus: () => {
+      if (!field.disabled()) triggerRef()?.focus();
+    },
+  });
+  const name = useLabelName(key);
   // The trigger is an element, as an app hands one to `nsh/base` (`trigger={<View …>}`, the shape
   // upstream's demos use): built once, here, and placed by the field without building it again —
   // not a thunk the field would call on every layout.
@@ -156,7 +166,7 @@ export function DatePickerTrigger(props: DatePickerTriggerProps) {
       !props.invalid &&
       props.clearable == null &&
       props.style == null,
-    accessibilityLabel: props.accessibilityLabel,
+    accessibilityLabel: props.accessibilityLabel ?? name(),
     testID: props.testID,
   });
   ctx.trigger.set(
@@ -169,7 +179,10 @@ export function DatePickerTrigger(props: DatePickerTriggerProps) {
       clearable={props.clearable ?? (ctx.root.cleanable && ctx.value() != null)}
       style={props.style}
       testID={props.testID}
-      accessibilityLabel={props.accessibilityLabel}
+      accessibilityLabel={props.accessibilityLabel ?? name()}
+      ref={(view) => {
+        triggerRef.set(view ?? undefined);
+      }}
     />,
   );
   return null;

@@ -13,8 +13,8 @@ import {
   type FieldLookOptions,
   type InputVariant,
 } from "./lib/field-look";
-import { joinFieldState } from "./lib/field-state";
-import { useLabelTarget } from "./lib/label-target";
+import { joinFieldState, useFieldDescribedBy } from "./lib/field-state";
+import { useLabelName, useLabelTarget } from "./lib/label-target";
 import { createRejectShake } from "./lib/motion";
 import { joinClass, read } from "./lib/utils";
 
@@ -65,6 +65,8 @@ export function Input(props: InputProps) {
     "disabledStyle",
     "grow",
     "reject",
+    "accessibilityLabel",
+    "accessibilityDescribedBy",
     "onContentSizeChange",
     "onFocus",
     "onBlur",
@@ -72,11 +74,14 @@ export function Input(props: InputProps) {
   const focused = signal(false);
   const field = joinFieldState({ invalid: props.invalid, disabled: props.disabled });
   const fieldRef = signal<InputRef | undefined>(undefined);
-  useLabelTarget(() => props.id, {
+  const key = useLabelTarget(() => props.id, {
     focus: () => {
       if (!field.disabled()) fieldRef()?.focus();
     },
   });
+  // A `FieldLabel` or a `Label htmlFor` names it; the app's own name wins.
+  const name = useLabelName(key);
+  const describedBy = useFieldDescribedBy();
   const look = inputLook({
     variant: () => props.variant,
     invalid: field.invalid,
@@ -101,6 +106,8 @@ export function Input(props: InputProps) {
         if (typeof props.ref === "function") props.ref(input);
       }}
       disabled={field.disabled()}
+      accessibilityLabel={props.accessibilityLabel ?? name()}
+      accessibilityDescribedBy={props.accessibilityDescribedBy ?? describedBy()}
       onFocus={() => {
         focused.set(true);
         props.onFocus?.();

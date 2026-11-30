@@ -42,6 +42,10 @@ The examples draw icons with `Icon` from `lib/ui/icons`; see [Icons](../icons) f
 
 Without `multiple`, `value` is the chosen item or `null` (`string | null`). With `multiple`, it is the chosen items (`string[]`).
 
+Inside a `Field` the combobox follows the field's `invalid` (its edge in the danger tone) and
+`disabled`, and the field's `FieldLabel` names the input for screen readers; a press on the label opens the
+list.
+
 ## Composition
 
 Use the following composition to build a `Combobox`:

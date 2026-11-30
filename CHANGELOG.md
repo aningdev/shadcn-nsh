@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- **A field's label names its control for screen readers, and its description describes it (#457).** A `FieldLabel`'s text, or a `Label htmlFor`'s, is the control's `accessibilityLabel` unless the app gives one. `Input` (multiline too), `InputGroup`'s control and `Checkbox` also take the field's `FieldDescription` as `accessibilityDescribedBy`, and its `FieldError` while the field is invalid. `Select`, `NumberInput`, `OtpInput`, `Slider`, `Switch` (the iOS system switch too), `RadioGroup` (the group; each radio keeps its own name) and `DatePicker`'s trigger are named. `Combobox` and `TimeField` join a wrapping `Field` for the first time: they follow its `invalid` and `disabled`, and its label names them (a press on it opens the combobox's list).
+
 ## v0.13.0 — 2026-11-30
 
 ### Added

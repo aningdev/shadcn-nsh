@@ -4,6 +4,9 @@ const has = (texts: string[], line: string) => texts.includes(line);
 const find = (texts: string[], prefix: string) =>
   texts.find((t) => t.startsWith(prefix))?.slice(prefix.length);
 
+/** A window tall enough for every field the fixture adds at its end to be on screen. */
+const tall = { platform: "macos" as const, height: 1600 };
+
 test("an Input, a NumberInput and an OtpInput report what the user enters", async () => {
   const app = await open("./field.fixture.tsx", { platform: "macos" });
   expect(has(app.texts(), "value=")).toBe(true);
@@ -45,4 +48,53 @@ test("a field is compact with a pointer and roomier on a touch screen", async ()
   expect(find(touch.texts(), "number=")).toBe("88");
   expect(find(desktop.texts(), "otp=")).toBe("36|44|18");
   expect(find(touch.texts(), "otp=")).toBe("44|52|20");
+});
+
+test("a FieldLabel names the field's one control, and an app's accessibilityLabel wins", async () => {
+  const app = await open("./field.fixture.tsx", tall);
+  expect(app.accessibility("id:named")?.label).toBe("Card name");
+  // The app's own label stands: the `FieldLabel` does not replace it.
+  expect(app.accessibility("label:How many")?.name).toBe("How many");
+});
+
+test("a Label htmlFor names its control", async () => {
+  const app = await open("./field.fixture.tsx", tall);
+  expect(app.accessibility("id:nickname-field")?.label).toBe("Nickname");
+});
+
+test("a field's description describes its control, and its error does while it is invalid", async () => {
+  const app = await open("./field.fixture.tsx", tall);
+  expect(app.accessibility("id:named")?.description).toBe("As it appears on the card.");
+  await app.press("text:Bad");
+  await app.wait(50);
+  expect(app.accessibility("id:named")?.description).toBe("Too short");
+});
+
+test("a combobox and a time field follow a Field: its label names and opens, its disabled stops", async () => {
+  const app = await open("./field.fixture.tsx", tall);
+  expect(app.accessibility("role:combobox")?.label).toBe("Assignee");
+  expect(app.accessibility("label:Starts at")?.name).toBe("Starts at");
+  // A press on the field's label opens the list, where the input takes the keys.
+  await app.press("id:assignee-label");
+  await app.wait(50);
+  expect(app.accessibility("role:combobox")?.expanded).toBe(true);
+  expect(app.texts()).toContain("Grace Hopper");
+  await app.keyboard.press("escape");
+  await app.wait(50);
+  // The field's `disabled` reaches both controls and stops the label's press.
+  await app.press("text:Off");
+  await app.wait(50);
+  expect(app.enabled("role:combobox")).toBe(false);
+  expect(app.enabled("id:time")).toBe(false);
+  expect(app.viewStyle("id:time")?.effectiveOpacity).toBe(0.5);
+  await app.press("id:assignee-label").catch(() => {});
+  await app.wait(50);
+  expect(app.accessibility("role:combobox")?.expanded).toBe(false);
+  expect(app.texts()).not.toContain("Grace Hopper");
+  // The field's `invalid` leaves them usable: only its look changes.
+  await app.press("text:Off");
+  await app.press("text:Bad");
+  await app.wait(50);
+  expect(app.enabled("role:combobox")).toBe(true);
+  expect(app.enabled("id:time")).toBe(true);
 });

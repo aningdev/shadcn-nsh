@@ -21,7 +21,7 @@ import {
 } from "./lib/field-look";
 import { joinFieldState } from "./lib/field-state";
 import { ChevronDown, ChevronUp, Icon, Minus, Plus, type IconNode } from "./lib/icons";
-import { useLabelTarget } from "./lib/label-target";
+import { useLabelName, useLabelTarget } from "./lib/label-target";
 import { joinClass, type Live } from "./lib/utils";
 
 /**
@@ -62,15 +62,18 @@ export function NumberInput(props: NumberInputProps) {
     "incrementButtonClass",
     "decrementButton",
     "incrementButton",
+    "accessibilityLabel",
   ]);
   const focused = signal(false);
   const field = joinFieldState({ invalid: props.invalid, disabled: props.disabled });
   const fieldRef = signal<NumberInputRef | undefined>(undefined);
-  useLabelTarget(() => props.id, {
+  const key = useLabelTarget(() => props.id, {
     focus: () => {
       if (!field.disabled()) fieldRef()?.focus();
     },
   });
+  // A `FieldLabel` or a `Label htmlFor` names it; the app's own name wins.
+  const name = useLabelName(key);
   const invalid = field.invalid;
   const look = numberInputLook({
     invalid,
@@ -93,6 +96,7 @@ export function NumberInput(props: NumberInputProps) {
         if (typeof props.ref === "function") props.ref(number);
       }}
       disabled={field.disabled()}
+      accessibilityLabel={props.accessibilityLabel ?? name()}
       onFocus={() => {
         focused.set(true);
         props.onFocus?.();

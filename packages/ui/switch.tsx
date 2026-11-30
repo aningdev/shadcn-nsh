@@ -23,7 +23,7 @@ import {
 import { choiceInvalidFocus } from "./lib/choice";
 import { joinFieldState } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
-import { useLabelTarget } from "./lib/label-target";
+import { useLabelName, useLabelTarget } from "./lib/label-target";
 import { cssMotion } from "./lib/motion";
 import { AsText, joinClass, type Live, read } from "./lib/utils";
 
@@ -71,6 +71,7 @@ export function Switch(props: SwitchProps) {
     "focusVisibleStyle",
     "disabledStyle",
     "onChange",
+    "accessibilityLabel",
   ]);
   const children = props.children;
   const alone = children == null;
@@ -80,12 +81,13 @@ export function Switch(props: SwitchProps) {
     if (!field.disabled() && props.checked !== event.checked) selectionHaptic();
     props.onChange?.(event);
   };
-  useLabelTarget(() => props.id, {
+  const key = useLabelTarget(() => props.id, {
     press: () => {
       if (field.disabled()) return;
       change({ checked: !props.checked });
     },
   });
+  const name = useLabelName(key);
   const look = switchLook(() => props.checked ?? false, {
     size: () => props.size,
     disabled: field.disabled,
@@ -120,6 +122,7 @@ export function Switch(props: SwitchProps) {
       {...rest}
       onChange={change}
       disabled={field.disabled()}
+      accessibilityLabel={props.accessibilityLabel ?? name()}
       hitSlop={props.hitSlop ?? (alone ? switchHitSlop(size()) : undefined)}
       focusVisibleStyle={[
         choiceInvalidFocus(
@@ -140,7 +143,7 @@ export function Switch(props: SwitchProps) {
   );
   return (
     <If when={system()} else={row("drawn")}>
-      {alone ? systemTrack(props.accessibilityLabel) : row("system")}
+      {alone ? systemTrack(props.accessibilityLabel ?? name()) : row("system")}
     </If>
   );
 }

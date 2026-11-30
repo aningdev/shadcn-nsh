@@ -1,6 +1,7 @@
 // A time field: the well of `timeFieldClass` and the segments of the date picker's time row, and the
 // `TimeField` that wears them.
 
+import type { ViewRef } from "nsh";
 import { signal, split } from "nsh";
 import { TimeField as BaseTimeField, type TimeFieldProps as BaseTimeFieldProps } from "nsh/base";
 import { DateTimePicker as SystemDateTimePicker } from "nsh/mobile";
@@ -8,6 +9,8 @@ import { DateTimePicker as SystemDateTimePicker } from "nsh/mobile";
 import { systemControls } from "../theme";
 import { calendarLook, TimeSegment } from "./calendar";
 import { timeFieldLook } from "./lib/field-look";
+import { joinFieldState } from "./lib/field-state";
+import { useLabelName, useLabelTarget } from "./lib/label-target";
 import { joinClass } from "./lib/utils";
 
 /**
@@ -19,6 +22,9 @@ import { joinClass } from "./lib/utils";
  *
  * Those come from the calendar's look: a time field is the date picker's time row, so the two read
  * it from `calendar.tsx` rather than each keeping a copy.
+ *
+ * Inside a `Field` it follows the field's `invalid` and `disabled`, and the field's `FieldLabel`
+ * names it for screen readers.
  */
 export type TimeFieldProps = BaseTimeFieldProps;
 
@@ -33,8 +39,24 @@ export function TimeField(props: TimeFieldProps) {
     "segmentClass",
     "separatorStyle",
     "renderSegment",
+    "disabled",
+    "accessibilityLabel",
+    "ref",
   ]);
-  const look = timeFieldLook({ disabled: () => !!props.disabled });
+  const field = joinFieldState({ disabled: () => !!props.disabled });
+  const fieldRef = signal<ViewRef | undefined>(undefined);
+  // The field's one control: its label's text is its name, and a press on the label asks for the
+  // keys through the field's own view (the segments keep their own focus inside it).
+  const key = useLabelTarget(() => undefined, {
+    focus: () => {
+      if (!field.disabled()) fieldRef()?.focus();
+    },
+  });
+  const name = useLabelName(key);
+  const look = timeFieldLook({
+    invalid: field.invalid,
+    disabled: field.disabled,
+  });
   // Uncontrolled values stay in this shell when the system draws the field; the drawn field
   // keeps its own state in `nsh/base`, so no value is moved between the two paths.
   const picked = signal(false);
@@ -70,6 +92,7 @@ export function TimeField(props: TimeFieldProps) {
     props.renderSegment != null;
   const system = () =>
     systemControls() &&
+    !field.invalid() &&
     props.precision == null &&
     props.hourCycle == null &&
     (props.value == null || systemTime(value()) != null) &&
@@ -79,6 +102,12 @@ export function TimeField(props: TimeFieldProps) {
   const drawn = (
     <BaseTimeField
       {...rest}
+      ref={(view) => {
+        fieldRef.set(view ?? undefined);
+        if (typeof props.ref === "function") props.ref(view);
+      }}
+      disabled={field.disabled()}
+      accessibilityLabel={props.accessibilityLabel ?? name()}
       class={joinClass(look.class, props.class)}
       style={[look.style, props.style ?? null]}
       hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
@@ -96,8 +125,8 @@ export function TimeField(props: TimeFieldProps) {
         value={systemTime(value()) ?? undefined}
         min={systemTime(props.min) ?? undefined}
         max={systemTime(props.max) ?? undefined}
-        disabled={!!props.disabled}
-        accessibilityLabel={props.accessibilityLabel}
+        disabled={field.disabled()}
+        accessibilityLabel={props.accessibilityLabel ?? name()}
         testID={props.testID}
         onChange={(event) => change({ value: event.value })}
       />

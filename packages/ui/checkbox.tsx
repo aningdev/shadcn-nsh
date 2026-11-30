@@ -29,16 +29,17 @@ import {
   type ChoiceSize,
   choiceInvalidFocus,
 } from "./lib/choice";
-import { joinFieldState } from "./lib/field-state";
+import { joinFieldState, useFieldDescribedBy } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { Check, Icon, Minus, type IconNode } from "./lib/icons";
-import { useLabelTarget } from "./lib/label-target";
+import { useLabelName, useLabelTarget } from "./lib/label-target";
 import { cssMotion } from "./lib/motion";
 import { AsText, joinClass, type Live, read } from "./lib/utils";
 
 /**
  * `nsh/base`'s Checkbox in the look of `checkboxLook`. Every base prop passes through; the
  * indicator props go over the look's. A string child is the label; anything else is drawn as given.
+ * A `FieldLabel` names its field's one control, and the field's description and error describe it.
  */
 export type CheckboxProps = Omit<BaseCheckboxProps, "children"> & {
   /** The id a `Label htmlFor` or a `FieldLabel` uses to activate this checkbox. */
@@ -68,6 +69,8 @@ export function Checkbox(props: CheckboxProps) {
     "indicatorStyle",
     "indicator",
     "onChange",
+    "accessibilityLabel",
+    "accessibilityDescribedBy",
   ]);
   const scale = choiceScales[props.size ?? "default"];
   const field = joinFieldState({ invalid: props.invalid, disabled: props.disabled });
@@ -75,12 +78,14 @@ export function Checkbox(props: CheckboxProps) {
     if (!field.disabled()) selectionHaptic();
     props.onChange?.(event);
   };
-  useLabelTarget(() => props.id, {
+  const key = useLabelTarget(() => props.id, {
     press: () => {
       if (field.disabled()) return;
       change({ checked: props.indeterminate ? true : !props.checked });
     },
   });
+  const name = useLabelName(key);
+  const describedBy = useFieldDescribedBy();
   const options: ChoiceOptions = {
     scale,
     round: props.round,
@@ -95,6 +100,8 @@ export function Checkbox(props: CheckboxProps) {
       onChange={change}
       disabled={field.disabled()}
       invalid={field.invalid()}
+      accessibilityLabel={props.accessibilityLabel ?? name()}
+      accessibilityDescribedBy={props.accessibilityDescribedBy ?? describedBy()}
       class={joinClass("group", props.class)}
       focusVisibleStyle={[
         choiceInvalidFocus(field.invalid(), focusRing()),

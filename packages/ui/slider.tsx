@@ -25,7 +25,7 @@ import {
 } from "../theme";
 import { joinFieldState } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
-import { useLabelTarget } from "./lib/label-target";
+import { useLabelName, useLabelTarget } from "./lib/label-target";
 import { joinClass } from "./lib/utils";
 
 /** Options of `sliderLook`. */
@@ -65,15 +65,18 @@ export function Slider(props: SliderProps) {
     "children",
     "onChange",
     "onChangeEnd",
+    "accessibilityLabel",
   ]);
   const vertical = props.axis === "vertical";
   const field = joinFieldState({ disabled: props.disabled });
   const fieldRef = signal<ViewRef | undefined>(undefined);
-  useLabelTarget(() => props.id, {
+  const key = useLabelTarget(() => props.id, {
     focus: () => {
       if (!field.disabled()) fieldRef()?.focus();
     },
   });
+  // A `FieldLabel` or a `Label htmlFor` names it; the app's own name wins.
+  const name = useLabelName(key);
   const step = () => props.step ?? 1;
   const stepIndex = (value: number) => Math.round((value - (props.min ?? 0)) / step());
   const indices = (value: SliderValue): number[] =>
@@ -124,6 +127,7 @@ export function Slider(props: SliderProps) {
         if (typeof props.ref === "function") props.ref(slider);
       }}
       axis={props.axis}
+      accessibilityLabel={props.accessibilityLabel ?? name()}
       class={joinClass(look.class, props.class)}
       trackClass={joinClass(look.trackClass, props.trackClass)}
       indicatorClass={joinClass(look.indicatorClass, props.indicatorClass)}
