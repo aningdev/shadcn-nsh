@@ -1,6 +1,7 @@
 // shadcn's code-block scenes with this library's parts: a titled snippet with line numbers and a
-// copy button, a tool's result in the small size with a footer, an error log in the destructive
-// variant, and lines of the app's own (called out, added, removed).
+// copy button, a read-only highlighted tsx snippet, a tool's result in the small size with a
+// footer, an error log in the destructive variant, and lines of the app's own (called out, added,
+// removed).
 import { font } from "@shadcn-nsh/theme";
 import { mount, Text } from "nsh";
 
@@ -16,7 +17,7 @@ import {
 } from "@/packages/ui/code-block";
 import { density } from "@/packages/ui/lib/surface";
 
-import { failure, output, route } from "./code-block-data";
+import { failure, highlighted, output, route } from "./code-block-data";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { ui } from "./stage";
 
@@ -37,6 +38,26 @@ function App() {
               </CodeBlockActions>
             </CodeBlockHeader>
             <CodeBlockContent lineNumbers>{route}</CodeBlockContent>
+          </CodeBlock>
+        </DemoSection>
+
+        <DemoSection title="Syntax highlighting" axis="block">
+          <CodeBlock>
+            <CodeBlockHeader>
+              <CodeBlockTitle>greeting.tsx</CodeBlockTitle>
+              <CodeBlockActions>
+                <CodeBlockCopyButton value={highlighted} />
+              </CodeBlockActions>
+            </CodeBlockHeader>
+            <CodeBlockContent language="tsx">{highlighted}</CodeBlockContent>
+          </CodeBlock>
+        </DemoSection>
+
+        <DemoSection title="Highlighted line numbers" axis="block">
+          <CodeBlock>
+            <CodeBlockContent language="tsx" lineNumbers>
+              {highlighted}
+            </CodeBlockContent>
           </CodeBlock>
         </DemoSection>
 

@@ -48,8 +48,9 @@ import {
 </CodeBlock>
 ```
 
-The code is one color in the theme's monospaced family: there is no syntax highlighting. For
-highlighted, editable code, use [`Editor`](./editor), which is `nsh/base`'s.
+Without `language`, the code is one color in the theme's monospaced family. A string child with a
+`language` is drawn by `nsh/base`'s `Editor` as highlighted, read-only code; it stays selectable and
+copyable. For editable code, use [`Editor`](./editor).
 
 ## Composition
 
@@ -114,9 +115,25 @@ passed to `wrap`. There is no floating placement: the actions belong in a `CodeB
 </CodeBlock>
 ```
 
+### Syntax highlighting
+
+Pass `language` to highlight a string child: a language name (`"typescript"`), an extension
+(`"tsx"`) or a file name (`"main.go"`). The block keeps its own well and padding; token colors come
+from `nsh/base` Editor's built-in palette. The code is read-only but selectable and copyable. The
+snippet grows with its lines, and `wrap` and `lineNumbers` carry over. Only a string child
+highlights: `CodeBlockLine`s keep the plain path, where their `variant` still works. `startLine`
+does not apply to the highlighted path — the Editor numbers from 1. The `style` still caps the
+block and scrolls the highlighted code when it is too tall.
+
+```tsx
+<CodeBlock>
+  <CodeBlockContent language="tsx">{code}</CodeBlockContent>
+</CodeBlock>
+```
+
 ### Line numbers
 
-`lineNumbers` numbers each line of a string child; `startLine` numbers from a given line, for a snippet from the middle of a file. The gutter is not selected with the code. One trailing newline does not make a line.
+`lineNumbers` numbers each line of a string child; `startLine` numbers from a given line, for a snippet from the middle of a file. The gutter is not selected with the code. One trailing newline does not make a line. With `language`, numbering starts at 1: `startLine` does not apply to the highlighted Editor path.
 
 ```tsx
 <CodeBlockContent lineNumbers startLine={12}>
@@ -193,16 +210,16 @@ A `CodeBlock` in a card flush against its edges takes its surface off with `styl
 
 Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on every part but `CodeBlockTitle` (a [`nsh` Text](https://nsh.dev/elements/text)), `CodeBlockCopyButton` (an [`IconButton`](./button)) and `CodeBlockContent` (a [`nsh` Scroll](https://nsh.dev/elements/scroll)); `style` goes over the look's. The text of the code is selectable.
 
-| Part                  | Props                                                                                                                                                     | Description                                                                                     |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `CodeBlock`           | `variant`: `"default" \| "destructive"` (default `"default"`); `size`: `"default" \| "sm"` (default `"default"`)                                          | The surface the other parts sit in; hands its variant and size down.                            |
-| `CodeBlockHeader`     | —                                                                                                                                                         | A row above the code for a title and its actions, under a hairline.                             |
-| `CodeBlockTitle`      | —                                                                                                                                                         | A filename or a label, one line, cut with an ellipsis.                                          |
-| `CodeBlockActions`    | —                                                                                                                                                         | Buttons at the end of the header.                                                               |
-| `CodeBlockCopyButton` | `value`: `string` (required); `size`: `IconButtonSize` (default `"sm"`); `onPress` is called before the copy                                              | A ghost icon button that copies `value` and shows a check for two seconds ("Copy" → "Copied").  |
-| `CodeBlockContent`    | `children`: `string \| JSX.Element`; `lineNumbers`: `boolean` (default `false`); `startLine`: `number` (default `1`); `wrap`: `boolean` (default `false`) | The code: a string split at its newlines, or `CodeBlockLine`s. Scrolls sideways, without a bar. |
-| `CodeBlockLine`       | `variant`: `"default" \| "highlighted" \| "added" \| "removed"` (default `"default"`); `lineNumber`: `number` (over the order the lines are drawn in)     | One line of code you draw yourself.                                                             |
-| `CodeBlockFooter`     | —                                                                                                                                                         | A row below the code under a hairline: a result, a button. A string child is a muted note.      |
+| Part                  | Props                                                                                                                                                                                   | Description                                                                                                                                                          |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CodeBlock`           | `variant`: `"default" \| "destructive"` (default `"default"`); `size`: `"default" \| "sm"` (default `"default"`)                                                                        | The surface the other parts sit in; hands its variant and size down.                                                                                                 |
+| `CodeBlockHeader`     | —                                                                                                                                                                                       | A row above the code for a title and its actions, under a hairline.                                                                                                  |
+| `CodeBlockTitle`      | —                                                                                                                                                                                       | A filename or a label, one line, cut with an ellipsis.                                                                                                               |
+| `CodeBlockActions`    | —                                                                                                                                                                                       | Buttons at the end of the header.                                                                                                                                    |
+| `CodeBlockCopyButton` | `value`: `string` (required); `size`: `IconButtonSize` (default `"sm"`); `onPress` is called before the copy                                                                            | A ghost icon button that copies `value` and shows a check for two seconds ("Copy" → "Copied").                                                                       |
+| `CodeBlockContent`    | `children`: `string \| JSX.Element`; `language`: `string \| null`; `lineNumbers`: `boolean` (default `false`); `startLine`: `number` (default `1`); `wrap`: `boolean` (default `false`) | The code: a string split at its newlines, or `CodeBlockLine`s. With `language`, read-only highlighted Editor text (no `startLine`). Scrolls sideways, without a bar. |
+| `CodeBlockLine`       | `variant`: `"default" \| "highlighted" \| "added" \| "removed"` (default `"default"`); `lineNumber`: `number` (over the order the lines are drawn in)                                   | One line of code you draw yourself.                                                                                                                                  |
+| `CodeBlockFooter`     | —                                                                                                                                                                                       | A row below the code under a hairline: a result, a button. A string child is a muted note.                                                                           |
 
 ### CodeBlock
 
@@ -233,6 +250,7 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on ever
 | Prop          | Type                    | Default   |
 | ------------- | ----------------------- | --------- |
 | `children`    | `string \| JSX.Element` |           |
+| `language`    | `string \| null`        |           |
 | `lineNumbers` | `boolean`               | `"false"` |
 | `startLine`   | `number`                | `1`       |
 | `wrap`        | `boolean`               | `"false"` |

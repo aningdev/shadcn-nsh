@@ -27,3 +27,10 @@ export const failure = `error: Cannot find module "./theme" from "src/app.tsx"
     at resolve (src/app.tsx:3:23)
     at build (scripts/build.ts:41:9)
 Build failed with 1 error`;
+
+/** A tsx snippet with comments, keywords, strings and numbers for the highlighted Editor path. */
+export const highlighted = `// A tiny component
+export function Greeting({ name }: { name: string }) {
+  const count = 2;
+  return <p className="greeting">Hello, {name}! {count}</p>;
+}`;
