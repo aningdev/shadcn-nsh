@@ -9,8 +9,8 @@ import { signal, Text, View } from "nsh";
 import { Button } from "@/packages/ui/button";
 import { Icon } from "@/packages/ui/lib/icons";
 import { controlSize, RowLabel } from "@/packages/ui/lib/surface";
-import { Segmented, SegmentedItem, SegmentedList } from "@/packages/ui/segmented";
 import { Slider, sliderFill, sliderValueStyle } from "@/packages/ui/slider";
+import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { Caption, DemoCard, DemoPage } from "../kit";
 
@@ -173,7 +173,7 @@ export function SliderDemo() {
           <Text style={{ flex: 1, fontSize: controlSize.detail, color: colors.mutedForeground }}>
             Presets
           </Text>
-          <Segmented
+          <Tabs
             value={preset()}
             onValueChange={(name) => {
               const next = name as Preset;
@@ -182,12 +182,12 @@ export function SliderDemo() {
               last.set(`Equalizer: ${next}`);
             }}
           >
-            <SegmentedList size="sm">
+            <TabsList size="sm">
               <Each of={PRESET_OPTIONS}>
-                {(option) => <SegmentedItem value={option().value}>{option().label}</SegmentedItem>}
+                {(option) => <TabsTrigger value={option().value}>{option().label}</TabsTrigger>}
               </Each>
-            </SegmentedList>
-          </Segmented>
+            </TabsList>
+          </Tabs>
         </View>
         <View style={{ flexDirection: "row", justifyContent: "space-around", paddingTop: 4 }}>
           <Each of={BANDS} key="index">

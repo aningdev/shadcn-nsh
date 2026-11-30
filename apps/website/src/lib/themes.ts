@@ -87,7 +87,7 @@ const SURFACE_DUTIES: Record<SurfaceRole, { draws: string; reads: string }> = {
   },
   raised: {
     draws: "A tile standing on a card: the lifted face with a lit top edge and a soft shadow.",
-    reads: "`Button` (raised), `Segmented`, a tab's thumb",
+    reads: "`Button` (raised), `Tabs`' track and thumb",
   },
   inset: {
     draws: "A well cut into a card: the recessed ground inputs and code sit in, shadow turned in.",

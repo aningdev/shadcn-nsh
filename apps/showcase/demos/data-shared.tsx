@@ -9,7 +9,7 @@ import type { JSX } from "nsh";
 
 import { density, sectionSurface } from "@/packages/ui/lib/surface";
 import { plotAxisText } from "@/packages/ui/plot";
-import { Segmented, SegmentedItem, SegmentedList } from "@/packages/ui/segmented";
+import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 import { toggleLabel, Toggle } from "@/packages/ui/toggle";
 
 /** The type of an axis' labels (d3's default family and size). */
@@ -105,13 +105,13 @@ export function Choice<T extends string>(props: {
 }) {
   return (
     <View style={{ alignSelf: "flex-start", width: props.width }}>
-      <Segmented value={props.value} onValueChange={(next) => props.onChange(next as T)}>
-        <SegmentedList size={props.size === "small" ? "sm" : "default"}>
+      <Tabs value={props.value} onValueChange={(next) => props.onChange(next as T)}>
+        <TabsList size={props.size === "small" ? "sm" : "default"}>
           <Each of={props.options}>
-            {(option) => <SegmentedItem value={option().value}>{option().label}</SegmentedItem>}
+            {(option) => <TabsTrigger value={option().value}>{option().label}</TabsTrigger>}
           </Each>
-        </SegmentedList>
-      </Segmented>
+        </TabsList>
+      </Tabs>
     </View>
   );
 }

@@ -590,14 +590,6 @@ export const components: ComponentDoc[] = [
       "The round chip a pull to refresh draws over a scroll view, traveling in with the pull and spinning while it refreshes.",
   },
   {
-    slug: "segmented",
-    title: "Segmented",
-    kind: "own",
-    shadcn: null,
-    nshElement: null,
-    description: "A track of mutually exclusive choices whose thumb springs to the chosen one.",
-  },
-  {
     slug: "separator",
     title: "Separator",
     kind: "own",

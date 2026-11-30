@@ -32,8 +32,8 @@ import {
 } from "@/packages/ui/card";
 import { Input, type InputProps } from "@/packages/ui/input";
 import { Icon } from "@/packages/ui/lib/icons";
-import { Segmented, SegmentedItem, SegmentedList } from "@/packages/ui/segmented";
 import { Separator } from "@/packages/ui/separator";
+import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 import { toast as raiseToast, Toaster as ToastHost } from "@/packages/ui/toast";
 
 import { Caption, DemoCard } from "../kit";
@@ -225,13 +225,13 @@ export function Choices(props: {
   label: string;
 }) {
   return (
-    <Segmented value={props.value} onValueChange={props.onChange}>
-      <SegmentedList size="sm" accessibilityLabel={props.label}>
+    <Tabs value={props.value} onValueChange={props.onChange}>
+      <TabsList size="sm" accessibilityLabel={props.label}>
         <Each of={props.options}>
-          {(option) => <SegmentedItem value={option().value}>{option().label}</SegmentedItem>}
+          {(option) => <TabsTrigger value={option().value}>{option().label}</TabsTrigger>}
         </Each>
-      </SegmentedList>
-    </Segmented>
+      </TabsList>
+    </Tabs>
   );
 }
 

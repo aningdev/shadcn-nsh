@@ -2,37 +2,10 @@ import { selectTheme } from "@shadcn-nsh/theme";
 import { mount, signal, Text, View } from "nsh";
 
 import { apple } from "../../../packages/theme/themes/apple";
-import {
-  createSystemSegmented,
-  registerSystemSegment,
-} from "../../../packages/ui/lib/system-segmented";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../../packages/ui/tabs";
 
 // The Apple theme asks the platform to draw suitable controls; on iOS the default TabsList is one.
 selectTheme(apple);
-
-/** Reads the shared decision and the items a system control would get. */
-function Probe() {
-  const system = createSystemSegmented(() => true);
-  registerSystemSegment(system, {
-    value: () => "day",
-    title: () => "Day",
-    disabled: () => false,
-    fits: () => true,
-  });
-  registerSystemSegment(system, {
-    value: () => "month",
-    title: () => "Month",
-    disabled: () => true,
-    fits: () => true,
-  });
-  const items = () =>
-    system
-      .items()
-      .map((item) => `${item.title}:${item.disabled}`)
-      .join(",");
-  return <Text>{`decision:${system.system()}|${items()}`}</Text>;
-}
 
 function App() {
   const value = signal("day");
@@ -78,7 +51,18 @@ function App() {
           <Text>line:second</Text>
         </TabsContent>
       </Tabs>
-      <Probe />
+      <Tabs defaultValue="counted">
+        <TabsList testID="counted-list">
+          <TabsTrigger value="counted" count={3}>
+            Counted
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+      <Tabs defaultValue="small">
+        <TabsList size="sm" testID="small-list">
+          <TabsTrigger value="small">Small</TabsTrigger>
+        </TabsList>
+      </Tabs>
       <Text>{`value:${value()}`}</Text>
     </View>
   );

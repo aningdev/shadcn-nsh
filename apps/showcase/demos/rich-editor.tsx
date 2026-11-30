@@ -72,8 +72,8 @@ import {
   TableKit,
   undo,
 } from "@/packages/ui/rich-editor";
-import { Segmented, SegmentedItem, SegmentedList } from "@/packages/ui/segmented";
 import { Separator } from "@/packages/ui/separator";
+import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 import { Toggle, ToggleGroup } from "@/packages/ui/toggle";
 
 const DOC = `# Release notes
@@ -558,15 +558,15 @@ function DocumentPanel(props: {
         >
           {`${words()}\u00a0words · ${props.text().length}\u00a0characters`}
         </Text>
-        <Segmented
+        <Tabs
           value={props.mode()}
           onValueChange={(next) => props.setMode(next as "edit" | "markdown")}
         >
-          <SegmentedList size="sm">
-            <SegmentedItem value="edit">Edit</SegmentedItem>
-            <SegmentedItem value="markdown">Markdown</SegmentedItem>
-          </SegmentedList>
-        </Segmented>
+          <TabsList size="sm">
+            <TabsTrigger value="edit">Edit</TabsTrigger>
+            <TabsTrigger value="markdown">Markdown</TabsTrigger>
+          </TabsList>
+        </Tabs>
       </View>
     </View>
   );

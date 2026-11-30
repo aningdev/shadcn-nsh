@@ -23,7 +23,7 @@ test("drawn controls tick on user changes, never on values the app sets", async 
   await app.press("id:switch");
   await app.press("id:toggle");
   await app.press("id:radio-b");
-  await app.press("id:seg-b");
+  await app.press("id:tab-b");
   expect(calls.length).toBe(5);
 
   await app.press("id:set-values");

@@ -31,7 +31,7 @@ import {
 
 import { Icon } from "@/packages/ui/lib/icons";
 import { pressSink } from "@/packages/ui/lib/motion";
-import { Segmented, SegmentedItem, SegmentedList } from "@/packages/ui/segmented";
+import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { desktop, paneWidth } from "./apps-shared";
 import { StockView } from "./stocks/detail";
@@ -705,20 +705,20 @@ export function StocksDemo() {
             : { paddingHorizontal: 16, paddingBottom: 6 }
         }
       >
-        <Segmented value={filter()} onValueChange={(f) => filter.set(f as Filter)}>
-          <SegmentedList size="sm">
-            <SegmentedItem value="all" count={stocks.length}>
+        <Tabs value={filter()} onValueChange={(f) => filter.set(f as Filter)}>
+          <TabsList size="sm">
+            <TabsTrigger value="all" count={stocks.length}>
               All
-            </SegmentedItem>
-            <SegmentedItem value="gainers" count={counts().up}>
+            </TabsTrigger>
+            <TabsTrigger value="gainers" count={counts().up}>
               Gainers
-            </SegmentedItem>
-            <SegmentedItem value="losers" count={counts().down}>
+            </TabsTrigger>
+            <TabsTrigger value="losers" count={counts().down}>
               Losers
-            </SegmentedItem>
-            <SegmentedItem value="active">Active</SegmentedItem>
-          </SegmentedList>
-        </Segmented>
+            </TabsTrigger>
+            <TabsTrigger value="active">Active</TabsTrigger>
+          </TabsList>
+        </Tabs>
       </View>
       <Scroll style={{ flex: 1 }}>
         <View>

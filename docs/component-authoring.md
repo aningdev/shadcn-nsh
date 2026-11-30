@@ -70,7 +70,7 @@ bun run new:component <id> --view [--family]
 
 ## 系统控件
 
-有 `nsh/mobile` 对应物的组件（`switch`、`segmented`、`date-picker`、`time-field`）在 `systemControls()` 为真时改画系统控件：
+有 `nsh/mobile` 对应物的组件（`switch`、`tabs`、`date-picker`、`time-field`）在 `systemControls()` 为真时改画系统控件：
 
 - 在画控件的那个函数 child 里读 `systemControls()`，主题切换时两种画法随之互换。不在组件体里存一份。
 - 用法必须是系统控件能表达的：值、禁用、读屏名称、`class` / `style` 的位置。传了 `size`、`invalid`、区间、自定义子元素这类系统控件表达不了的 prop，就继续画本库版本。判断写成一个读取函数，并注释原因。

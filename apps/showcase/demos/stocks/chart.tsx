@@ -20,7 +20,7 @@ import {
   plotWash,
   Rule,
 } from "@/packages/ui/plot";
-import { Segmented, SegmentedItem, SegmentedList } from "@/packages/ui/segmented";
+import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { type Candle, compact, OPEN, price, type Stock, signed, time, toneOf } from "./market";
 import { calm } from "./parts";
@@ -193,13 +193,13 @@ export function Chart(props: { stock: Stock; height?: number }) {
   const motion = { enter: { duration: 120 }, exit: { duration: 160 } } as const;
   return (
     <View style={{ gap: 10 }}>
-      <Segmented value={period()} onValueChange={(next) => period.set(next as Period)}>
-        <SegmentedList size="sm">
+      <Tabs value={period()} onValueChange={(next) => period.set(next as Period)}>
+        <TabsList size="sm">
           <Each of={PERIODS}>
-            {(option) => <SegmentedItem value={option().value}>{option().label}</SegmentedItem>}
+            {(option) => <TabsTrigger value={option().value}>{option().label}</TabsTrigger>}
           </Each>
-        </SegmentedList>
-      </Segmented>
+        </TabsList>
+      </Tabs>
       <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 14, rowGap: 6 }}>
         <If when={!intraday()}>
           <Each of={AVERAGES}>

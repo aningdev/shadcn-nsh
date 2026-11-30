@@ -5,7 +5,7 @@ import { mount, signal, Text, View } from "nsh";
 
 import { listRow, RowDivider, RowLabel, sectionSurface } from "@/packages/ui/lib/surface";
 import { Radio, RadioGroup } from "@/packages/ui/radio-group";
-import { segmentedLook } from "@/packages/ui/segmented";
+import { tabsLook } from "@/packages/ui/tabs";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { desktop, Log, Panel, Split, ui } from "./stage";
@@ -18,7 +18,7 @@ const plans = [
 const cycles = ["Monthly", "Yearly"];
 
 /** The cycle's look: the group is a segmented track, the checked radio its thumb. */
-const segments = segmentedLook();
+const segments = tabsLook();
 
 function App() {
   const plan = signal("pro");
@@ -60,7 +60,7 @@ function App() {
                   if (checked) cycle.set(c);
                   log(`${c} → ${checked}`);
                 }}
-                {...segments.segment({ selected: () => cycle() === c })}
+                {...segments.tab({ selected: () => cycle() === c })}
                 checkedStyle={segments.thumbStyle}
               >
                 <Text style={segments.label(cycle() === c)}>{c}</Text>

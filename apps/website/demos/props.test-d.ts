@@ -167,8 +167,6 @@ import type {
   RichEditorProps,
   RoundButtonProps,
   ScrollbarProps,
-  SegmentedItemProps,
-  SegmentedListProps,
   SelectContentProps,
   SelectTriggerProps,
   SheetContentProps,
@@ -406,10 +404,6 @@ type _resizablePanelGroup = Assert<
 type _resizablePanel = Assert<KeepsBase<BaseResizablePanelProps, ResizablePanelProps, never>>;
 /** `ScrollbarProps`. */
 type _scrollbar = Assert<KeepsBase<BaseScrollbarProps, ScrollbarProps, never>>;
-/** `SegmentedListProps`. */
-type _segmentedList = Assert<KeepsBase<BaseTabsProps, SegmentedListProps, never>>;
-/** `SegmentedItemProps` — the list's value selects the item. */
-type _segmentedItem = Assert<KeepsBase<BaseTabProps, SegmentedItemProps, "selected">>;
 /** `SelectContentProps` — the root holds the value and the trigger. */
 type _selectContent = Assert<
   KeepsBase<
@@ -464,8 +458,11 @@ type _tableCell = Assert<KeepsBase<BaseTableCellProps, TableCellProps, never>>;
 type _tableCaption = Assert<KeepsBase<BaseTableCaptionProps, TableCaptionProps, never>>;
 /** `TabsListProps`. */
 type _tabsList = Assert<KeepsBase<BaseTabsProps, TabsListProps, never>>;
-/** `TabsTriggerProps` — the list's value selects the tab. */
+/** `TabsListProps` — `size` is the strip height. */
+type _tabsSize = Assert<[Exclude<"size", keyof TabsListProps>] extends [never] ? true : false>;
+/** `TabsTriggerProps` — the list's value selects the tab; `count` is drawn beside the label. */
 type _tabsTrigger = Assert<KeepsBase<BaseTabProps, TabsTriggerProps, "selected">>;
+type _tabsCount = Assert<[Exclude<"count", keyof TabsTriggerProps>] extends [never] ? true : false>;
 /** `TextViewProps`. */
 type _textView = Assert<KeepsBase<BaseTextViewProps, TextViewProps, never>>;
 /** `TimeFieldProps`. */
@@ -699,8 +696,6 @@ export type {
   _resizablePanelGroup,
   _resizablePanel,
   _scrollbar,
-  _segmentedList,
-  _segmentedItem,
   _selectContent,
   _sheetContent,
   _slider,
@@ -714,7 +709,9 @@ export type {
   _tableCell,
   _tableCaption,
   _tabsList,
+  _tabsSize,
   _tabsTrigger,
+  _tabsCount,
   _textView,
   _timeField,
   _toast,

@@ -35,7 +35,7 @@ import {
 import { Button } from "@/packages/ui/button";
 import { Icon } from "@/packages/ui/lib/icons";
 import { Pressable } from "@/packages/ui/pressable";
-import { Segmented, SegmentedItem, SegmentedList } from "@/packages/ui/segmented";
+import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { DemoPage } from "../kit";
 import {
@@ -1472,13 +1472,13 @@ function Interpolations() {
           <Code>clamp</Code>
         </View>
       </View>
-      <Segmented value={at()} onValueChange={(value) => go(value as "0" | "1" | "2")}>
-        <SegmentedList>
-          <SegmentedItem value="0">t = 0</SegmentedItem>
-          <SegmentedItem value="1">t = 1</SegmentedItem>
-          <SegmentedItem value="2">t = 2</SegmentedItem>
-        </SegmentedList>
-      </Segmented>
+      <Tabs value={at()} onValueChange={(value) => go(value as "0" | "1" | "2")}>
+        <TabsList>
+          <TabsTrigger value="0">t = 0</TabsTrigger>
+          <TabsTrigger value="1">t = 1</TabsTrigger>
+          <TabsTrigger value="2">t = 2</TabsTrigger>
+        </TabsList>
+      </Tabs>
       <View style={{ gap: 6 }}>
         <Api label="Color through three stops" api="at 0, 1 and 2" />
         <Api label="Rotation keeps going past 1" api="360° at 2" />
@@ -1597,7 +1597,7 @@ function BoundedDrag() {
   const knob = drag.diffClamp(0, max);
   return (
     <Scene title="Bounded drag" subtitle="A range that changes while dragging, clamped natively">
-      <Segmented
+      <Tabs
         value={range()}
         onValueChange={(value) => {
           const next = value as keyof typeof ranges;
@@ -1605,11 +1605,11 @@ function BoundedDrag() {
           void max.spring(ranges[next]);
         }}
       >
-        <SegmentedList size="sm">
-          <SegmentedItem value="wide">Wide</SegmentedItem>
-          <SegmentedItem value="narrow">Narrow</SegmentedItem>
-        </SegmentedList>
-      </Segmented>
+        <TabsList size="sm">
+          <TabsTrigger value="wide">Wide</TabsTrigger>
+          <TabsTrigger value="narrow">Narrow</TabsTrigger>
+        </TabsList>
+      </Tabs>
       <View
         pan={{ x: drag }}
         style={{
@@ -1687,16 +1687,13 @@ function Layout() {
       subtitle="The next commit's frames, inserts, removals"
       right={<StatusBadge label={`${items().length} views`} />}
     >
-      <Segmented
-        value={preset()}
-        onValueChange={(value) => preset.set(value as keyof typeof presets)}
-      >
-        <SegmentedList size="sm">
-          <SegmentedItem value="spring">Spring</SegmentedItem>
-          <SegmentedItem value="ease">Ease in out</SegmentedItem>
-          <SegmentedItem value="linear">Linear</SegmentedItem>
-        </SegmentedList>
-      </Segmented>
+      <Tabs value={preset()} onValueChange={(value) => preset.set(value as keyof typeof presets)}>
+        <TabsList size="sm">
+          <TabsTrigger value="spring">Spring</TabsTrigger>
+          <TabsTrigger value="ease">Ease in out</TabsTrigger>
+          <TabsTrigger value="linear">Linear</TabsTrigger>
+        </TabsList>
+      </Tabs>
       <View
         style={{
           minHeight: 64,

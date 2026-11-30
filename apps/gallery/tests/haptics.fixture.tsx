@@ -5,11 +5,11 @@ import {
   Checkbox,
   Radio,
   RadioGroup,
-  Segmented,
-  SegmentedItem,
-  SegmentedList,
   Slider,
   Switch,
+  Tabs,
+  TabsList,
+  TabsTrigger,
   Toggle,
 } from "../../../packages/ui";
 
@@ -18,7 +18,7 @@ function App() {
   const switched = signal(false);
   const toggled = signal(false);
   const choice = signal("a");
-  const segment = signal("a");
+  const tab = signal("a");
   const steps = signal(0);
   const free = signal(0);
   return (
@@ -45,16 +45,16 @@ function App() {
           B
         </Radio>
       </RadioGroup>
-      <Segmented value={segment()} onValueChange={(value) => segment.set(value)}>
-        <SegmentedList testID="segments" size="sm" accessibilityLabel="Segments">
-          <SegmentedItem testID="seg-a" value="a">
+      <Tabs value={tab()} onValueChange={(value) => tab.set(value)}>
+        <TabsList testID="tabs" size="sm" accessibilityLabel="Tabs">
+          <TabsTrigger testID="tab-a" value="a">
             A
-          </SegmentedItem>
-          <SegmentedItem testID="seg-b" value="b">
+          </TabsTrigger>
+          <TabsTrigger testID="tab-b" value="b">
             B
-          </SegmentedItem>
-        </SegmentedList>
-      </Segmented>
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
       <Slider
         testID="steps"
         style={{ width: 200 }}
@@ -86,14 +86,14 @@ function App() {
           switched.set(true);
           toggled.set(true);
           choice.set("b");
-          segment.set("b");
+          tab.set("b");
           steps.set(8);
           free.set(8);
         }}
       >
         <Text>Set values</Text>
       </BaseButton>
-      <Text>{`values=${checked()},${switched()},${toggled()},${choice()},${segment()},${steps()},${free()}`}</Text>
+      <Text>{`values=${checked()},${switched()},${toggled()},${choice()},${tab()},${steps()},${free()}`}</Text>
     </View>
   );
 }

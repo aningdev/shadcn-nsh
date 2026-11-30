@@ -5,8 +5,8 @@ import { colors, type Tone, toneColor, font } from "@shadcn-nsh/theme";
 import { Text, View } from "nsh";
 
 import { Progress } from "@/packages/ui/progress";
-import { Segmented, SegmentedItem, SegmentedList } from "@/packages/ui/segmented";
 import { Switch } from "@/packages/ui/switch";
+import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 /** A figure: the value large, its unit quieter beside it, an optional note under both. */
 export function Figure(props: { value: string; unit?: string; note?: string; tone?: Tone }) {
@@ -70,13 +70,13 @@ export function Choice<T extends string>(props: {
   fill?: boolean;
 }) {
   return (
-    <Segmented value={props.value} onValueChange={(v) => props.onChange(v as T)}>
-      <SegmentedList fill={props.fill}>
+    <Tabs value={props.value} onValueChange={(v) => props.onChange(v as T)}>
+      <TabsList fill={props.fill}>
         <Each of={props.options}>
-          {(option) => <SegmentedItem value={valueOf(option())}>{labelOf(option())}</SegmentedItem>}
+          {(option) => <TabsTrigger value={valueOf(option())}>{labelOf(option())}</TabsTrigger>}
         </Each>
-      </SegmentedList>
-    </Segmented>
+      </TabsList>
+    </Tabs>
   );
 }
 
