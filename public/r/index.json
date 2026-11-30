@@ -225,6 +225,19 @@
       ]
     },
     {
+      "name": "system-segmented",
+      "type": "registry:lib",
+      "title": "System segmented control",
+      "description": "Shared segment registration and the decision to draw one nsh/mobile segmented control.",
+      "files": [
+        {
+          "path": "packages/ui/lib/system-segmented.tsx",
+          "type": "registry:lib",
+          "target": "lib/ui/system-segmented.tsx"
+        }
+      ]
+    },
+    {
       "name": "field-state",
       "type": "registry:lib",
       "title": "Field state",

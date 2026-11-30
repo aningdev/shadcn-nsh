@@ -43,6 +43,12 @@ The chosen tab is a plate on the track — the theme's `plate`, a labelled block
 and a tab's own box is that plate's box, so the pointer's hover shade covers exactly where the pill
 is.
 
+On iOS with the Apple theme, a default `TabsList` whose triggers are plain string labels (no icon,
+count, `accessibilityLabel` or look override) is drawn as one `UISegmentedControl`. The system owns
+its look, motion, haptics and VoiceOver; `Tabs` still holds the value, selecting a segment switches
+the panel, and a disabled trigger becomes a disabled segment. The `line` variant, a custom trigger
+and every other theme or platform keep the drawn strip.
+
 ## Composition
 
 Use the following composition to build a `Tabs`:
@@ -75,13 +81,13 @@ Tabs
 
 ## API
 
-| Part          | Props                                                       | Description                                                                                                         |
-| ------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `Tabs`        | `value`, `defaultValue`, `onValueChange`, `orientation`     | Holds the selected value and lays its list and panel out                                                            |
-| `TabsList`    | `variant`, `fill`, and every `nsh/base` Tabs prop           | The tablist: `default` the pill track of `tabsLook`, `line` the underlined strip; as wide as its tabs unless `fill` |
-| `TabsTrigger` | `value`, and every `nsh/base` Tab prop                      | One tab; a string child is its label, drawn with `TabTitle`                                                         |
-| `TabsContent` | `value`                                                     | The panel for one value, hidden (not unmounted) while another is selected                                           |
-| `TabTitle`    | `name`, `selected`, `count`, `icon`, `underline`, `onWidth` | The label to pair with a tab: the icon's two tints crossing over, a count in a capsule                              |
+| Part          | Props                                                       | Description                                                                                                                                                |
+| ------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Tabs`        | `value`, `defaultValue`, `onValueChange`, `orientation`     | Holds the selected value and lays its list and panel out                                                                                                   |
+| `TabsList`    | `variant`, `fill`, and every `nsh/base` Tabs prop           | The tablist: `default` the pill track of `tabsLook` (or a system segmented control on iOS), `line` the underlined strip; as wide as its tabs unless `fill` |
+| `TabsTrigger` | `value`, and every `nsh/base` Tab prop                      | One tab; a string child is its label, drawn with `TabTitle`                                                                                                |
+| `TabsContent` | `value`                                                     | The panel for one value, hidden (not unmounted) while another is selected                                                                                  |
+| `TabTitle`    | `name`, `selected`, `count`, `icon`, `underline`, `onWidth` | The label to pair with a tab: the icon's two tints crossing over, a count in a capsule                                                                     |
 
 ### Tabs
 
