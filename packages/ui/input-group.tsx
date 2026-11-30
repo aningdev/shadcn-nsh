@@ -108,6 +108,8 @@ export function InputGroup(props: InputGroupProps) {
     "class",
     "classList",
     "style",
+    "hoverStyle",
+    "focusWithinStyle",
     "disabledStyle",
     "children",
   ]);
@@ -128,6 +130,8 @@ export function InputGroup(props: InputGroupProps) {
         class={joinClass(look.class, props.class)}
         classList={props.classList}
         style={[look.style, props.style ?? null]}
+        hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
+        focusWithinStyle={[look.focusWithinStyle, props.focusWithinStyle ?? null]}
         disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
       >
         {props.children}
