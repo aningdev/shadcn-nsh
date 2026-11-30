@@ -61,7 +61,6 @@ export * from "./empty";
 export * from "./button-group";
 export * from "./input-group";
 export * from "./breadcrumb";
-export * from "./aspect-ratio";
 export * from "./drawer";
 export * from "./menubar";
 export * from "./marker";

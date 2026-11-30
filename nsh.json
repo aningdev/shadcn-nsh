@@ -16,7 +16,6 @@
     "shadcn-nsh/accordion": "packages/ui/accordion.tsx",
     "shadcn-nsh/alert": "packages/ui/alert.tsx",
     "shadcn-nsh/alert-dialog": "packages/ui/alert-dialog.tsx",
-    "shadcn-nsh/aspect-ratio": "packages/ui/aspect-ratio.tsx",
     "shadcn-nsh/attachment": "packages/ui/attachment.tsx",
     "shadcn-nsh/avatar": "packages/ui/avatar.tsx",
     "shadcn-nsh/badge": "packages/ui/badge.tsx",

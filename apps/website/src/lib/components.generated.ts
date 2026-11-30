@@ -417,14 +417,6 @@ export const components: ComponentDoc[] = [
     description: "A notice of the whole page or form, read out when it appears.",
   },
   {
-    slug: "aspect-ratio",
-    title: "Aspect ratio",
-    kind: "own",
-    shadcn: "aspect-ratio",
-    nshElement: null,
-    description: "A box as wide as its column and as tall as its ratio says.",
-  },
-  {
     slug: "attachment",
     title: "Attachment",
     kind: "own",

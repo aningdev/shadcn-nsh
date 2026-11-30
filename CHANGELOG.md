@@ -20,6 +20,7 @@
 
 ### Removed
 
+- `aspect-ratio`: removed (#475). Use the `aspectRatio` style on any view.
 - `sidebar`: removed. Apps compose navigation from `split-view`, `title-bar` and TabBar.
 - `navigation-menu`: removed (#474). It is a web megamenu with no native counterpart; apps build their navigation from `menubar`, `menu`, `split-view`, `title-bar` and TabBar.
 
