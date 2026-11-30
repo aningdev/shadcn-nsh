@@ -59,7 +59,6 @@
     "shadcn-nsh/message": "packages/ui/message.tsx",
     "shadcn-nsh/message-scroller": "packages/ui/message-scroller.tsx",
     "shadcn-nsh/nav-stack": "packages/ui/nav-stack.tsx",
-    "shadcn-nsh/navigation-menu": "packages/ui/navigation-menu.tsx",
     "shadcn-nsh/number-input": "packages/ui/number-input.tsx",
     "shadcn-nsh/otp-input": "packages/ui/otp-input.tsx",
     "shadcn-nsh/pagination": "packages/ui/pagination.tsx",

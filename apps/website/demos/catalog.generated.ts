@@ -75,7 +75,6 @@ export const componentIds = [
   "message",
   "attachment",
   "message-scroller",
-  "navigation-menu",
   "terminal",
   "nav-stack",
   "split-view",
