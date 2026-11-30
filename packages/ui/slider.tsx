@@ -212,10 +212,12 @@ export function sliderLook(o: SliderLookOptions = {}) {
       const pressMod = press === 1 ? "" : `active:scale-[${press}]`;
       // A disc with its own dot (WinUI): the disc is the border, the dot is the fill. Hover and
       // press change the border's width, so the dot grows and shrinks inside a disc that stays put.
+      // The resting width is a class too: a style outranks a class, so a width in `thumbStyle`
+      // would hold against the hover and press variants.
       if (h.dot) {
         const rim = (dot: number) => (h.knobWidth - dot) / 2;
         return [
-          "rounded-full border-solid",
+          `rounded-full border-solid border-[${rim(h.dot.size)}px]`,
           fade,
           h.dot.hover === h.dot.size ? "" : `hover:border-[${rim(h.dot.hover)}px]`,
           h.dot.pressed === h.dot.size ? "" : `active:border-[${rim(h.dot.pressed)}px]`,
@@ -241,12 +243,10 @@ export function sliderLook(o: SliderLookOptions = {}) {
     get thumbStyle(): ViewStyle {
       const h = slots();
       if (h.dot) {
-        const rim = (h.knobWidth - h.dot.size) / 2;
         return {
           width: h.knobWidth,
           height: h.knobHeight,
           backgroundColor: h.dot.color,
-          borderWidth: rim,
           borderColor: h.knobStyle.backgroundColor,
           boxShadow: outerEdge(h.knobEdgeColor ?? undefined, h.knobShadow, EDGE_WIDTH),
         };

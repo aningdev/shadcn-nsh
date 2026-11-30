@@ -5,7 +5,6 @@ import { Text, View, mount, platform, safeArea, windowSize } from "nsh";
 import {
   alpha,
   colors,
-  control,
   feedback,
   font,
   rounded,

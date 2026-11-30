@@ -814,7 +814,9 @@ function PaletteWindow() {
     action.run();
   };
   return (
-    // The frame cannot take `windows`. This view only carries the acrylic backdrop.
+    // The frame cannot take `windows`. This view only carries the acrylic backdrop. No `PopIn`:
+    // its overlay fill would be a second layer over the command's own, so the palette window opens
+    // without the pop-in motion.
     <View style={{ flex: 1 }} windows={commandClasses.windows}>
       <Command
         items={actions().map((a) => a.item)}
