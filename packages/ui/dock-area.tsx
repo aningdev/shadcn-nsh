@@ -19,9 +19,9 @@ import {
   type DockTarget,
 } from "nsh/base";
 
-import { surface, terminal } from "../theme";
+import { colors, stroke, surface, terminal } from "../theme";
 import { joinClass } from "./lib/utils";
-import { handleThumb, RESIZE_HANDLE_LABEL } from "./resizable";
+import { dividerLine, handleThumb, RESIZE_HANDLE_LABEL } from "./resizable";
 
 /** Every prop of `nsh/base` DockArea. */
 export type DockAreaProps = BaseDockAreaProps;
@@ -184,13 +184,13 @@ export function DockArea(props: DockAreaProps) {
       groupClass={joinClass(dockClasses.groupClass, props.groupClass)}
       groupStyle={props.groupStyle}
       tabBarClass={joinClass(dockClasses.tabBarClass, props.tabBarClass)}
-      tabBarStyle={props.tabBarStyle}
+      tabBarStyle={[dockTabBarEdge(), props.tabBarStyle ?? null]}
       tabClass={joinClass(dockClasses.tabClass, props.tabClass)}
       tabStyle={props.tabStyle}
       contentClass={joinClass(dockClasses.contentClass, props.contentClass)}
       contentStyle={props.contentStyle}
-      handleClass={joinClass(dockClasses.handleClass, props.handleClass)}
-      handleStyle={props.handleStyle}
+      handleClass={props.handleClass}
+      handleStyle={[dividerLine("flexBasis"), props.handleStyle ?? null]}
       handleThumbClass={joinClass(dockClasses.handleThumbClass, props.handleThumbClass)}
       handleThumbStyle={props.handleThumbStyle}
       dockClass={joinClass(dockClasses.dockClass, props.dockClass)}
@@ -229,18 +229,17 @@ export const dockTabCloseClass = terminal
 
 /**
  * A `DockArea`'s parts (spread it): groups and docks on the inset, a tab
- * bar over a hairline (its tabs drawn by `DockTab`, a margin apart: they
- * scroll in a row of their own, which the bar's `gap` does not space), the
- * handles' hairlines and thumbs, a drop target edged and tinted in the brand color, the
+ * bar (its tabs drawn by `DockTab`, a margin apart: they scroll in a row of
+ * their own, which the bar's `gap` does not space; its edge and the handles'
+ * hairlines are styles, `dockTabBarEdge` and `dividerLine`), the handles' thumbs, a drop target edged and tinted in the brand color, the
  * compact presentation's drawer and sheet on the card's surface over the
  * theme's `scrim`, every modal's backdrop.
  */
 const dockClasses = {
   groupClass: "flex-1 bg-muted",
-  tabBarClass: "flex-row border-b border-line",
+  tabBarClass: "flex-row",
   tabClass: "group ml-1 first:ml-0",
   contentClass: "flex-1",
-  handleClass: "basis-px bg-line",
   handleThumbClass: handleThumb,
   dockClass: "bg-muted",
   dropIndicatorClass: "rounded-(--radius-lg) border-2 border-brand bg-brand/15",
@@ -248,6 +247,11 @@ const dockClasses = {
   sheetClass: "rounded-t-(--radius-xl) border-t border-border bg-card",
   backdropClass: "bg-scrim",
 };
+
+/** The tab bar's bottom edge: `Separator`'s hairline (`stroke.hairline`, `colors.border`). */
+function dockTabBarEdge(): ViewStyle {
+  return { borderBottomWidth: stroke.hairline, borderColor: colors.border };
+}
 
 /** A tab's chrome: its title, with no close button. */
 function defaultTab(tab: DockTabData) {

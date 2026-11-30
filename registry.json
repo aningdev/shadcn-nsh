@@ -1061,7 +1061,7 @@
       "type": "registry:ui",
       "title": "Resizable",
       "description": "Resize handles with a quiet hairline and a growing thumb.",
-      "registryDependencies": ["utils"],
+      "registryDependencies": ["theme", "utils"],
       "files": [
         {
           "path": "packages/ui/resizable.tsx",

@@ -86,7 +86,7 @@ ResizablePanelGroup
 
 `ResizablePanelGroup` spreads `resizableHandleLook` for the axis. Every prop of [`nsh/base` ResizablePanelGroup](https://nsh.dev/elements/resizable) passes through.
 
-Also export `resizableHandleLook` and `handleThumb` for a handle the app lays out itself.
+Also export `resizableHandleLook`, `handleThumb` and `dividerLine` (`Separator`'s hairline, as a style) for a handle the app lays out itself.
 
 | Part                  | Props | Description                                              |
 | --------------------- | ----- | -------------------------------------------------------- |

@@ -83,7 +83,6 @@ function App() {
     return activeStyle != null && "transform" in activeStyle ? "move" : "still";
   };
   const across = resizableHandleLook("horizontal");
-  const along = resizableHandleLook("vertical");
   return (
     <View style={{ width: 360, gap: 8 }}>
       <Text>{`dot=${carouselSizes.dot}`}</Text>
@@ -125,8 +124,6 @@ function App() {
       <Text>{`start=${start()}`}</Text>
       <Text>{`loop=${loop()}`}</Text>
       <Text>{`secret=${false}`}</Text>
-      <Text>{`across=${across.handleClass}`}</Text>
-      <Text>{`along=${along.handleClass}`}</Text>
       <Text>{`thumb=${across.handleThumbClass}`}</Text>
     </View>
   );
