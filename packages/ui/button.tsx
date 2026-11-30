@@ -466,18 +466,10 @@ export function buttonLook(variant: Live<ButtonVariant> = "secondary", o?: Butto
     get activeStyle(): ViewStyle | undefined {
       if (idle()) return undefined;
       const variant = v();
+      if (variant === "outline") return outlinePress(0.97).activeStyle;
       return feedback.press(
-        filled(variant)
-          ? "accent"
-          : variant === "destructive"
-            ? "destructive"
-            : variant === "outline"
-              ? "outline"
-              : "surface",
-        {
-          scale: 0.97,
-          ...(variant === "outline" ? { outlineBorder: control("button").outlineEdge } : {}),
-        },
+        filled(variant) ? "accent" : variant === "destructive" ? "destructive" : "surface",
+        { scale: 0.97 },
       ).activeStyle;
     },
     get focusVisibleStyle(): ViewStyle {
@@ -564,11 +556,6 @@ export function iconButtonLook(o: IconButtonLookOptions = {}) {
       const side = iconButtonDimensions(o).side;
       if (disabled && feedback.disabled.replaceFace) {
         const off = feedback.disabled;
-        const outlineStyle = (): ViewStyle => ({
-          borderColor: control("button").outlineEdge,
-          backgroundColor: ghostFill(),
-          boxShadow: "none",
-        });
         return {
           width: terminal ? undefined : side,
           height: terminal ? undefined : side,
@@ -576,7 +563,7 @@ export function iconButtonLook(o: IconButtonLookOptions = {}) {
           justifyContent: "center",
           ...rounded(iconButtonCorner(o)),
           borderWidth: stroke.control,
-          ...(raised || selected
+          ...(raised || selected || (outline && control("button").outline.face)
             ? off.style
             : outline
               ? outlineStyle()
@@ -591,9 +578,9 @@ export function iconButtonLook(o: IconButtonLookOptions = {}) {
         justifyContent: "center",
         ...rounded(iconButtonCorner(o)),
         borderWidth: stroke.control,
-        borderColor: outline && !selected ? control("button").outlineEdge : "transparent",
-        backgroundColor: ghostFill(),
-        ...(outline && !selected ? { boxShadow: "none" } : {}),
+        ...(outline && !selected
+          ? outlineStyle()
+          : { borderColor: "transparent", backgroundColor: ghostFill() }),
         ...(raised && !selected ? secondaryStyle() : {}),
         ...(selected
           ? { borderColor: "transparent", boxShadow: "none", ...control("button").selected.style }
@@ -610,7 +597,7 @@ export function iconButtonLook(o: IconButtonLookOptions = {}) {
       }
       return destructive
         ? { backgroundColor: tints.destructive }
-        : raised
+        : raised || (outline && control("button").outline.face)
           ? secondaryHoverStyle()
           : feedback.hoverStyle();
     },
@@ -638,11 +625,7 @@ export function iconButtonLook(o: IconButtonLookOptions = {}) {
         ).activeStyle;
       }
       if (raised) return feedback.press("surface", { scale: 0.9 }).activeStyle;
-      if (outline)
-        return feedback.press("outline", {
-          scale: 0.9,
-          outlineBorder: control("button").outlineEdge,
-        }).activeStyle;
+      if (outline) return outlinePress(0.9).activeStyle;
       return { backgroundColor: alpha(colors.foreground, 0.1), transform: [{ scale: 0.9 }] };
     },
     get focusVisibleStyle(): ViewStyle {
@@ -720,6 +703,20 @@ export function roundButtonGlyph(
  */
 const ghostFill = () => (terminal ? token("secondary") : "transparent");
 
+/** An outline control at rest: its face (bare unless the theme gives it one) and its edge. */
+function outlineStyle(): ViewStyle {
+  const { face, edge } = control("button").outline;
+  return { backgroundColor: face ?? ghostFill(), ...edge, boxShadow: "none" };
+}
+
+/** How a press on an outline control paints: as a raised control where it has a face, else over
+ * the bare ground with its edge kept. */
+function outlinePress(scale: number) {
+  return control("button").outline.face
+    ? feedback.press("surface", { scale })
+    : feedback.press("outline", { scale, outlineBorder: control("button").outlineEdge });
+}
+
 /** How far a selected filled control rests: the theme dims a press of its accent by
  * `finish.accent.pressedOpacity`, and a selected one holds the same dim in every theme (Material and WinUI
  * paint their press instead of dimming it, so the press opacity is not the selected one's). */
@@ -771,7 +768,7 @@ function hoverFill(variant: ButtonVariant): ViewStyle | undefined {
   }
   if (filled(variant)) return { opacity: 0.94 };
   if (variant === "destructive") return { backgroundColor: alpha(colors.destructive, 0.16) };
-  return variant === "ghost" || variant === "outline"
+  return variant === "ghost" || (variant === "outline" && !control("button").outline.face)
     ? feedback.hoverStyle()
     : secondaryHoverStyle();
 }
@@ -803,13 +800,7 @@ function restLook(variant: ButtonVariant, selected: boolean, disabled = false): 
         boxShadow: "none",
       };
     }
-    if (variant === "outline") {
-      return {
-        backgroundColor: ghostFill(),
-        borderColor: control("button").outlineEdge,
-        boxShadow: "none",
-      };
-    }
+    if (variant === "outline" && !control("button").outline.face) return outlineStyle();
     return feedback.disabled.style;
   }
   if (filled(variant) && disabled) return secondaryStyle();
@@ -829,12 +820,7 @@ function restLook(variant: ButtonVariant, selected: boolean, disabled = false): 
   if (selected) {
     return control("button").selected.style;
   }
-  if (variant === "outline")
-    return {
-      backgroundColor: ghostFill(),
-      borderColor: control("button").outlineEdge,
-      boxShadow: "none",
-    };
+  if (variant === "outline") return outlineStyle();
   if (variant === "ghost")
     return {
       backgroundColor: ghostFill(),

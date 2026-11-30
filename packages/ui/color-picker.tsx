@@ -120,31 +120,23 @@ export function ColorFields(props: ColorFieldsProps) {
   ]);
   const fields = () => FORMAT_FIELDS[props.format];
   const label = () => colorFormats.find((f) => f.value === props.format)?.label ?? props.format;
+  const hasKeys = signal(false);
+  const well = fieldLook({
+    hasKeys: () => hasKeys(),
+    style: { height: fieldSize.height, alignItems: "stretch", overflow: "hidden" },
+  });
   return (
     // In the terminal one row with no frame of its own, as the panel's other rows: a framed well is
     // three rows for one line of numbers.
     <View
       {...rest}
-      {...(terminal
-        ? { style: { flexDirection: "row", height: TERMINAL_ROW } }
-        : fieldLook({
-            style: { height: fieldSize.height, alignItems: "stretch", overflow: "hidden" },
-          }))}
-      class={joinClass(
-        terminal
-          ? undefined
-          : fieldLook({
-              style: { height: fieldSize.height, alignItems: "stretch", overflow: "hidden" },
-            }).class,
-        props.class,
-      )}
+      {...(terminal ? {} : well)}
+      onFocusIn={() => hasKeys.set(true)}
+      onFocusOut={() => hasKeys.set(false)}
+      class={joinClass(terminal ? undefined : well.class, props.class)}
       classList={props.classList}
       style={[
-        terminal
-          ? { flexDirection: "row", height: TERMINAL_ROW }
-          : fieldLook({
-              style: { height: fieldSize.height, alignItems: "stretch", overflow: "hidden" },
-            }).style,
+        terminal ? { flexDirection: "row", height: TERMINAL_ROW } : well.style,
         props.style ?? null,
       ]}
     >

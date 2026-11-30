@@ -411,14 +411,26 @@ export interface ControlsSpec {
       readonly lg: TieredOrFlat<SlotCorner>;
     };
     readonly selected: { readonly face: FaceExpr; readonly ink: ColorExpr };
-    readonly secondary: { readonly face: FaceExpr; readonly edge: FaceExpr | "none" };
-    readonly outline: { readonly edge: FaceExpr };
+    /** A `{ surface }` edge takes that surface's whole stroke: `border`, `borderTop`, `borderBottom`. */
+    readonly secondary: { readonly face: ModeOrFlat<FaceExpr>; readonly edge: FaceExpr | "none" };
+    /** `face: "none"` is bare until hovered; a face makes it a raised control in every state. */
+    readonly outline: { readonly face: ModeOrFlat<FaceExpr | "none">; readonly edge: FaceExpr };
     readonly destructive: { readonly edge: ColorExpr | "none" };
     readonly shade: SurfaceRole | "none";
   };
   readonly badge: { readonly corner: SlotCorner };
   readonly field: {
+    /**
+     * How a picker's trigger rests: `field` is the field's own well; `button` is the standard
+     * button's face and edge (`button.outline`), and a combobox shows the field's edge only
+     * while its input has the keys.
+     */
+    readonly trigger: "field" | "button";
+    /** The field's ground at rest. */
     readonly ground: ModeOrFlat<ColorExpr>;
+    /** The ground under the pointer; `"none"` keeps the resting one. */
+    readonly hover: { readonly ground: ModeOrFlat<ColorExpr | "none"> };
+    /** The surface laid under a resting field; its fill covers `ground`. */
     readonly shade: SurfaceRole | "none";
     readonly edge: {
       readonly sides: boolean;
@@ -429,6 +441,8 @@ export interface ControlsSpec {
       readonly line: boolean;
       readonly width: number;
       readonly color: "brand" | "ring";
+      /** The ground while the field has the keys; `"none"` keeps the resting one. */
+      readonly ground: ModeOrFlat<ColorExpr | "none">;
     };
   };
   readonly choice: {

@@ -121,13 +121,17 @@ export function InputGroup(props: InputGroupProps) {
     "hoverStyle",
     "focusWithinStyle",
     "disabledStyle",
+    "onFocusIn",
+    "onFocusOut",
     "children",
   ]);
   const input = signal<InputRef | undefined>(undefined);
+  const hasKeys = signal(false);
   const field = joinFieldState({ invalid: props.invalid, disabled: props.disabled });
   const look = inputGroupLook({
     invalid: field.invalid,
     disabled: field.disabled,
+    hasKeys: () => hasKeys(),
   });
   return (
     <InputGroupContext.Provider value={{ input }}>
@@ -138,6 +142,14 @@ export function InputGroup(props: InputGroupProps) {
         accessibilityState={{ invalid: field.invalid(), disabled: field.disabled() }}
         {...rest}
         disabled={field.disabled()}
+        onFocusIn={() => {
+          hasKeys.set(true);
+          props.onFocusIn?.();
+        }}
+        onFocusOut={() => {
+          hasKeys.set(false);
+          props.onFocusOut?.();
+        }}
         class={joinClass(look.class, props.class)}
         classList={props.classList}
         style={[look.style, props.style ?? null]}
@@ -287,6 +299,8 @@ export interface InputGroupLookOptions {
   invalid?: Live<boolean | undefined>;
   /** Disabled: flat on the quieter edge, dimmed to half; what it holds is disabled with it. */
   disabled?: Live<boolean | undefined>;
+  /** A control in the group has the keys (the group's `onFocusIn` / `onFocusOut`): `fieldLook`'s `hasKeys`. */
+  hasKeys?: Live<boolean | undefined>;
   /** More style (a radius, a padding, a width), over the look's. */
   style?: Live<ViewStyle | undefined>;
 }
@@ -304,6 +318,7 @@ export function inputGroupLook(o?: InputGroupLookOptions) {
   const field = fieldLook({
     invalid: () => !!read(o?.invalid),
     disabled: () => !!read(o?.disabled),
+    hasKeys: () => !!read(o?.hasKeys),
   });
   return {
     get class(): string {

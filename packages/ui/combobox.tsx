@@ -35,17 +35,22 @@ import {
 } from "../theme";
 import { Button, type ButtonVariant } from "./button";
 import {
+  buttonTriggerEdge,
+  buttonTriggerFace,
   edgeClass,
   fieldCorners,
   fieldEdgeThickness,
   fieldEdgeWidths,
+  fieldDrawn,
   fieldFocusEdge,
+  fieldFocusFace,
   fieldFocusTone,
   fieldHasUniformEdge,
   fieldRestEdge,
   fieldRing,
   fieldSize,
   insetShade,
+  triggerIsButton,
 } from "./lib/field-look";
 import { joinFieldState, type JoinedFieldState } from "./lib/field-state";
 import { Icon, X } from "./lib/icons";
@@ -427,6 +432,8 @@ export function ComboboxContent(props: ComboboxContentProps) {
   // A touch list opens with the chosen row highlighted by the base, as if a pointer were on it.
   // The first opening stays quiet; typing moves the highlight and turns its look on.
   const moved = signal(false);
+  // Whether the keys are in the field, for its hover (`comboboxLook`).
+  const hasKeys = signal(false);
   // The field's one control: its label's text is the input's name, and a press on the label opens
   // the list, whose query input takes the keys then. `nsh/base` gives no focusable ref to reach
   // the input from here.
@@ -462,13 +469,15 @@ export function ComboboxContent(props: ComboboxContentProps) {
     "accessibilityLabel",
   ]);
   return (
-    <View>
+    <View onFocusIn={() => hasKeys.set(true)} onFocusOut={() => hasKeys.set(false)}>
       {props.children}
       {() => {
         const look = comboboxLook(ctx.open, {
+          hasKeys: () => hasKeys(),
           filled: ctx.filled,
           hasChips: () => Boolean(ctx.chips.get()) && ctx.value().length > 0,
           invalid: () => ctx.field.invalid(),
+          disabled: () => ctx.field.disabled(),
         });
         const chrome = listboxProps({
           get minWidth() {
@@ -650,6 +659,13 @@ interface ComboboxLookOptions {
   hasChips?: Live<boolean | undefined>;
   /** Rejected by the app or by a wrapping `Field`: the edge and the focus ring take the danger tone. */
   invalid?: Live<boolean>;
+  /** A box that rests as a standard button takes that button's disabled box; a disabled box takes no hover. */
+  disabled?: Live<boolean>;
+  /**
+   * The keys are in the field: no hover that repaints the box, since nsh ranks a view's hover over
+   * its focus-within.
+   */
+  hasKeys?: Live<boolean>;
 }
 
 const pointer = platform.desktop;
@@ -665,11 +681,15 @@ const fieldMinWidth = 160; // fixed: the least width beside a row's label, in a 
  * select's trigger with a pointer, the row's on a touch screen and in a narrow window (`narrowWindow`),
  * where its row puts it under the label (`plainRow`'s `wide`). A placeholder that sums up the chosen
  * values (`filled`) reads as a value, in the text color.
+ *
+ * Where the theme rests a picker as a standard button (`field.trigger`), the box rests and hovers as
+ * that button, and shows the field's edge and focus line only while its input has the keys.
  */
 function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
   return {
     get style(): ViewStyle {
       const field = control("field");
+      const button = triggerIsButton();
       return {
         flexDirection: "row",
         alignItems: "center",
@@ -681,21 +701,32 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
         // The query starts where a select's title does (or slightly closer when chips lead), and stops 4 points short of the toggle.
         paddingStart: read(o?.hasChips) && !terminal ? 6 : triggerPadding(),
         paddingEnd: 4,
-        ...fieldCorners(field),
-        ...fieldEdgeWidths(field),
-        ...(field.ground ? { backgroundColor: field.ground } : {}),
-        ...insetShade(),
-        ...(read(open) && !read(o?.invalid) && fieldHasUniformEdge(field)
-          ? { borderColor: colors.faint }
-          : read(o?.invalid)
-            ? { borderColor: colors.destructive }
-            : fieldRestEdge(field)),
+        ...(button
+          ? {
+              ...buttonTriggerFace(
+                read(o?.disabled) && feedback.disabled.replaceFace ? feedback.disabled.style : null,
+              ),
+              ...(read(o?.invalid) ? buttonTriggerEdge(colors.destructive) : {}),
+            }
+          : {
+              ...fieldCorners(field),
+              ...fieldEdgeWidths(field),
+              ...(field.ground ? { backgroundColor: field.ground } : {}),
+              ...insetShade(),
+              ...(read(open) && !read(o?.invalid) && fieldHasUniformEdge(field)
+                ? { borderColor: colors.faint }
+                : read(o?.invalid)
+                  ? { borderColor: colors.destructive }
+                  : fieldRestEdge(field)),
+            }),
         ...(terminal
           ? {}
           : field.focusLine
             ? { outlineStyle: "none", outlineWidth: 0 }
             : fieldRing(fieldFocusTone(field, !!read(o?.invalid)))),
-        transitionProperty: "border-color, outline-color, opacity",
+        transitionProperty: button
+          ? "border-color, background-color, outline-color, opacity"
+          : "border-color, outline-color, opacity",
         transitionDuration: reduceMotion() ? 0 : 120,
         ...read(o?.style),
       };
@@ -709,16 +740,37 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
         : "";
     },
     get hoverStyle(): ViewStyle | undefined {
-      return read(o?.invalid)
+      const field = control("field");
+      const button = triggerIsButton();
+      const { hoverGround } = fieldDrawn(field);
+      if ((button || hoverGround) && read(o?.hasKeys)) return undefined;
+      if (button && !read(o?.invalid)) {
+        return read(o?.disabled) ? undefined : feedback.hoverSurface();
+      }
+      const face = hoverGround && !read(o?.disabled) ? { backgroundColor: hoverGround } : undefined;
+      const edge = read(o?.invalid)
         ? { borderColor: colors.destructive }
-        : fieldHasUniformEdge(control("field"))
+        : fieldHasUniformEdge(field)
           ? { borderColor: colors.faint }
           : undefined;
+      return face ? { ...face, ...edge } : edge;
     },
     get focusWithinStyle(): ViewStyle {
       const field = control("field");
       const tone = fieldFocusTone(field, !!read(o?.invalid));
-      return terminal ? { borderColor: tone } : fieldFocusEdge(field, tone);
+      if (terminal) return { borderColor: tone };
+      if (!triggerIsButton()) return { ...fieldFocusFace(field), ...fieldFocusEdge(field, tone) };
+      // The button turns into a text field: its ground, its edge on every side, then the focus line.
+      const edge: ViewStyle = read(o?.invalid)
+        ? buttonTriggerEdge(colors.destructive)
+        : { ...fieldRestEdge(field), borderTopColor: field.sideColor ?? field.bottomColor };
+      return {
+        ...fieldCorners(field),
+        ...fieldEdgeWidths(field),
+        backgroundColor: field.focusGround ?? field.ground,
+        ...edge,
+        ...fieldFocusEdge(field, tone),
+      };
     },
     get inputClass(): string {
       return `${pointer ? "text-sm" : "text-base"} text-foreground ${read(o?.filled) ? "placeholder:text-foreground" : "placeholder:text-muted-foreground"}`;

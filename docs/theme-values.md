@@ -102,7 +102,7 @@
 | `feedback.hover.fill` | 通用悬停底色 | `foreground/5` | `accent` | `foreground/6` | `foreground/8` | `oklch(0.97315 0 0)` / `oklch(0.31714 0 0)` |
 | `feedback.hover.surface.foreground` | 悬停表面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
 | `feedback.hover.surface.shadow` | 悬停表面的投影 | `["edgeSurface","sm"]` | `sm` | `0 0 0 0.5px oklch(0 0 0 / 0.08), 0 1px 2px oklch(0 0 0 / 0.12)` / `0 0 0 0.5px oklch(1 0 0 / 0.1), 0 1px 2px oklch(0 0 0 / 0.2)` | `sm` | — |
-| `feedback.hover.surface.background` | 悬停表面的底 | `popover` / `input` | `accent` | `foreground/6` | `surface` | `oklch(0.97315 0 0)` / `oklch(0.31714 0 0)` |
+| `feedback.hover.surface.background` | 悬停表面的底 | `popover` / `input` | `accent` | `foreground/6` | `surface` | `oklch(0.98211 0 0 / 0.502)` / `oklch(1 0 0 / 0.082)` |
 | `feedback.hover.surface.border` | 悬停表面的边 | `border` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `feedback.hover.surface.borderTop` | 悬停表面的上边 | `border` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.094)` |
 | `feedback.hover.surface.borderBottom` | 悬停表面的下边 | `border` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.161)` / `oklch(1 0 0 / 0.071)` |
@@ -111,8 +111,8 @@
 | `feedback.press.overlay` | 按下状态的墨色叠层透明度 | 0 | 0 | 0 | 0.1 | 0 |
 | `feedback.press.surface.foreground` | 按下表面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `muted-foreground` |
 | `feedback.press.surface.shadow` | 按下表面的投影 | `inset` | — | — | `sm` | — |
-| `feedback.press.surface.background` | 按下表面的底 | `muted` / `line` | `border` / `oklch(0.34846 0 0)` | `foreground/16` / `foreground/20` | `surface` | `muted` |
-| `feedback.press.surface.border` | 按下表面的边 | `input` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `line` |
+| `feedback.press.surface.background` | 按下表面的底 | `muted` / `line` | `border` / `oklch(0.34846 0 0)` | `foreground/16` / `foreground/20` | `surface` | `oklch(0.98211 0 0 / 0.302)` / `oklch(1 0 0 / 0.031)` |
+| `feedback.press.surface.border` | 按下表面的边 | `input` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `feedback.press.accent.opacity` | 强调面按下时的不透明度 | 0.88 | 0.88 | 0.72 | 1 | 1 |
 | `feedback.focus.style` | 焦点环画法：halo / outline / double | `halo` | `halo` | `halo` | `outline` | `double` |
 | `feedback.focus.width` | 焦点环线宽 | 3 | 3 | 3 | 3 | 2 |
@@ -128,6 +128,8 @@
 | `feedback.passive.pressedOpacity` | 非交互指示器按下透明度 | 0.7 | 0.7 | 0.7 | 1 | 1 |
 | `feedback.hover.surface.elevation` | 悬停表面的平台阴影高度（dp） | — | — | — | 1 | — |
 | `feedback.press.surface.elevation` | 按下表面的平台阴影高度（dp） | — | — | — | 1 | — |
+| `feedback.press.surface.borderTop` | 按下表面的上边 | — | — | — | — | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
+| `feedback.press.surface.borderBottom` | 按下表面的下边 | — | — | — | — | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `feedback.press.accent.background` | 强调面按下时换的底色 | — | — | — | — | `{"light":"oklch(0.5773 0.13223 250.006)","dark":"oklch(0.70029 0.10192 230.522)"}` |
 | `feedback.press.accent.foreground` | 强调面按下时换的前景色 | — | — | — | — | `{"light":"oklch(0.87245 0.03754 247.003)","dark":"oklch(0.42706 0.05878 229.834)"}` |
 
@@ -273,20 +275,24 @@
 | `controls.button.corner.lg` | 大号按钮圆角策略 | `control` | `control` | 8 / `full` | `full` | `control` |
 | `controls.button.selected.face` | 选中按钮的底面 | `surface(accent)` | `input` | `tint(brand)` | `surface(accent)` | `surface(accent)` |
 | `controls.button.selected.ink` | 选中按钮的前景色 | `primary-foreground` | `foreground` | `brand` | `primary-foreground` | `primary-foreground` |
-| `controls.button.secondary.face` | 次要按钮的底面 | `surface(raised)` | `surface(raised)` | `surface` | `secondary` | `surface(raised)` |
-| `controls.button.secondary.edge` | 次要按钮的描边 | `border` | `border` | `none` | `none` | `border` |
+| `controls.button.secondary.face` | 次要按钮的底面 | `surface(raised)` | `surface(raised)` | `surface` | `secondary` | `oklch(1 0 0 / 0.702)` / `oklch(1 0 0 / 0.059)` |
+| `controls.button.secondary.edge` | 次要按钮的描边 | `border` | `border` | `none` | `none` | `surface(raised)` |
+| `controls.button.outline.face` | 描边按钮的底面 | `none` | `none` | `none` | `none` | `oklch(1 0 0 / 0.702)` / `oklch(1 0 0 / 0.059)` |
 | `controls.button.outline.edge` | 描边按钮的边 | `border` | `border` | `border` | `input` | `surface(raised)` |
 | `controls.button.destructive.edge` | 危险按钮的边 | `destructive/32` | `none` | `none` | `none` | `none` |
 | `controls.button.shade` | 按钮使用的表面角色 | `raised` | `raised` | `none` | `none` | `raised` |
 | `controls.badge.corner` | 徽章圆角策略 | `control` | `full` | `full` | `full` | `control` |
-| `controls.field.ground` | 输入框底色 | `card` / `background` | `background` / `input/30` | `card` / `surface` | `muted` | `surface` |
-| `controls.field.shade` | 输入框表面角色 | `inset` | `inset` | `inset` | `inset` | `inset` |
+| `controls.field.trigger` | 选择器触发器静止时画字段还是标准按钮 | `field` | `field` | `field` | `field` | `button` |
+| `controls.field.ground` | 输入框底色 | `card` / `background` | `background` / `input/30` | `card` / `surface` | `muted` | `oklch(1 0 0 / 0.702)` / `oklch(1 0 0 / 0.059)` |
+| `controls.field.hover.ground` | 指针悬停时输入框底色；none 沿用静止底色 | `none` | `none` | `none` | `none` | `oklch(0.98211 0 0 / 0.502)` / `oklch(1 0 0 / 0.082)` |
+| `controls.field.shade` | 输入框静止时铺的表面角色，其底色盖过 ground；none 只画 ground | `inset` | `inset` | `inset` | `inset` | `none` |
 | `controls.field.edge.sides` | 输入框是否绘制左右与上边框 | true | true | true | false | true |
 | `controls.field.edge.color` | 输入框四周边框色 | `input` | `input` | `input` | `input` | `line` |
 | `controls.field.edge.bottom` | 输入框底边颜色 | `input` | `input` | `input` | `muted-foreground` | `input` |
 | `controls.field.focus.line` | 输入框获焦时是否加粗底线 | false | false | false | true | true |
 | `controls.field.focus.width` | 输入框获焦线宽 | 3 | 3 | 3 | 2 | 2 |
 | `controls.field.focus.color` | 输入框获焦高亮角色 | `brand` | `ring` | `ring` | `brand` | `brand` |
+| `controls.field.focus.ground` | 输入框获焦时底色；none 沿用静止底色 | `none` | `none` | `none` | `none` | `oklch(1 0 0)` / `oklch(0.235 0 0 / 0.702)` |
 | `controls.choice.size` | 选择控件命中或视觉方框外尺寸 | 16 / 22 | 16 / 22 | 16 / 22 | 20 / 24 | 20 / 24 |
 | `controls.choice.box` | 选择控件框体尺寸 | 16 / 20 | 16 / 20 | 16 / 20 | 18 / 22 | 20 / 24 |
 | `controls.choice.corner` | 复选框圆角策略 | 5 / 7 | 4 / 6 | 4 / 7 | 2 / 3 | 4 / 6 |

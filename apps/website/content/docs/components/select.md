@@ -105,7 +105,8 @@ The trigger's edge takes the danger tone.
 ### Outline trigger, and a width
 
 `variant="outline"` is a trigger that is not a form's field: the `raised` surface instead of the
-field's well.
+field's well. Where the theme rests a picker as a standard button (`field.trigger`, as the WinUI
+theme does), both variants draw that button.
 
 ```tsx
 <SelectTrigger variant="outline" style={{ width: 260 }}>
