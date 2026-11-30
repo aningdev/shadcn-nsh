@@ -38,7 +38,12 @@ export const SHADCN_UI: readonly OfficialEntry[] = [
   { id: "accordion", ours: ["accordion"] },
   { id: "alert-dialog", ours: ["alert-dialog"] },
   { id: "alert", ours: ["alert"] },
-  { id: "aspect-ratio", ours: ["aspect-ratio"] },
+  {
+    id: "aspect-ratio",
+    ours: [],
+    status: "not-doing",
+    note: "Use the aspectRatio style on any view.",
+  },
   { id: "attachment", ours: ["attachment"] },
   { id: "avatar", ours: ["avatar"] },
   { id: "badge", ours: ["badge"] },

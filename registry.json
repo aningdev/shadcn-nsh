@@ -1390,20 +1390,6 @@
       ]
     },
     {
-      "name": "aspect-ratio",
-      "type": "registry:ui",
-      "title": "Aspect Ratio",
-      "description": "A box as wide as its column and as tall as its ratio says.",
-      "registryDependencies": [],
-      "files": [
-        {
-          "path": "packages/ui/aspect-ratio.tsx",
-          "type": "registry:ui",
-          "target": "components/ui/aspect-ratio.tsx"
-        }
-      ]
-    },
-    {
       "name": "drawer",
       "type": "registry:ui",
       "title": "Drawer",
