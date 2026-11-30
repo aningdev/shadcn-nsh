@@ -69,25 +69,27 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 
 13 组，组件按值画一种画法，不按主题名分支。边宽 `0` 或边色等于底就是填充；`"full"` 是胶囊；旋钮按下尺寸与静止相同则没有形变，变宽是 `stretch`，变大是 `expand`。
 
-| 槽         | 主题通常在这里分叉                                                                    |
-| ---------- | ------------------------------------------------------------------------------------- |
-| `button`   | 分档圆角、选中底与墨、次要 / 描边的底与边、破坏性的边、面的影子                       |
-| `badge`    | 圆角（`"full"` 或层圆角）                                                             |
-| `field`    | 底色、四边还是只有底边、焦点画法、选择器触发器静止时的样子                            |
-| `choice`   | 盒尺寸、圆角、未选底、边宽、勾选后面；选中点 `mark`，可选 `markHover` / `markPressed` |
-| `switch`   | 轨道与旋钮的宽高、关时的边、按下时旋钮变大还是拉长                                    |
-| `slider`   | 轨高、旋钮尺寸、可选的内点 `mark`（WinUI 的环）；`knob.dot` 是盘内的强调点            |
-| `progress` | 条高与槽的面                                                                          |
-| `spinner`  | 槽的不透明度（`0` 是无槽）                                                            |
-| `popup`    | 弹出层圆角                                                                            |
-| `list`     | 行高亮色与行边                                                                        |
-| `tabs`     | 轨道的面、边、圆角                                                                    |
-| `menubar`  | 条用 `card` 还是 `"none"`                                                             |
-| `well`     | 井的边，或 `"none"`                                                                   |
+| 槽         | 主题通常在这里分叉                                                                             |
+| ---------- | ---------------------------------------------------------------------------------------------- |
+| `button`   | 分档圆角、选中底与墨、次要 / 描边的底与边、破坏性的边、面的影子                                |
+| `badge`    | 圆角（`"full"` 或层圆角）                                                                      |
+| `field`    | 底色（静止、悬停、焦点）、静止时铺的表面、四边还是只有底边、焦点画法、选择器触发器静止时的样子 |
+| `choice`   | 盒尺寸、圆角、未选底、边宽、勾选后面；选中点 `mark`，可选 `markHover` / `markPressed`          |
+| `switch`   | 轨道与旋钮的宽高、关时的边、按下时旋钮变大还是拉长                                             |
+| `slider`   | 轨高、旋钮尺寸、可选的内点 `mark`（WinUI 的环）；`knob.dot` 是盘内的强调点                     |
+| `progress` | 条高与槽的面                                                                                   |
+| `spinner`  | 槽的不透明度（`0` 是无槽）                                                                     |
+| `popup`    | 弹出层圆角                                                                                     |
+| `list`     | 行高亮色与行边                                                                                 |
+| `tabs`     | 轨道的面、边、圆角                                                                             |
+| `menubar`  | 条用 `card` 还是 `"none"`                                                                      |
+| `well`     | 井的边，或 `"none"`                                                                            |
 
 `button.outline.face` 写 `"none"` 时描边按钮静止为空底、悬停取 `feedback.hover.fill`；给了面（颜色或 `{ surface }`）它就是凸起控件，悬停与按下走 `feedback.hover.surface` / `feedback.press.surface`（WinUI 的标准按钮）。`secondary.edge` 与 `outline.edge` 写 `{ surface }` 时取该面的整条描边，`borderTop` / `borderBottom` 的斜面一并带上。
 
 `field.trigger` 管 select、combobox、日期、颜色与时间这些选择器静止时的样子。`"field"` 是字段自己的井。`"button"` 是标准按钮：面与边直接读 `button.outline.{face,edge}`（不另写一份），悬停与焦点走按钮的 `feedback.hover.surface` 与焦点环；只有正在输入的 combobox 换成字段的底、边与焦点画法。终端不受影响。
+
+`field.ground` 是字段静止时的底色，`field.hover.ground` 与 `field.focus.ground` 是指针悬停和键盘焦点在字段里时的底色，`"none"` 沿用静止底色；ghost 字段不换焦点底色。nsh 里视图的 hover 高于 focus-within，所以带外框的字段（`InputGroup`、`NumberInput`、combobox、`ColorFields`）在焦点进来后撤掉悬停（`fieldLook` 的 `hasKeys`）。`field.shade` 是字段静止时铺的表面角色：它的底色盖过 `field.ground`，所以要让 `ground` 画出来的主题写 `"none"`。
 
 **加槽的门槛。** 槽是契约里最贵的键：每加一个，六套主题都要给值，组件按值画的分支也多一路。新槽三条都满足才加：
 

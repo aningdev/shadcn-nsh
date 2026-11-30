@@ -39,7 +39,7 @@ test("the field dimension and the inverse, modal and tooltip roles follow the th
   expect(read(app.texts(), "frame")).toContain("ring=false");
 
   // Marked ("winui"): fields boxed all round like the base's with the line color as their sides
-  // and `input` as their bottom edge (WinUI's TextBox), unchanged under the pointer; with the keys
+  // and `input` as their bottom edge (WinUI's TextBox), another ground under the pointer; with the keys
   // the bottom edge alone takes the accent, `focus.width` (2) wide, in place of the ring.
   await app.press("text:Marked");
 
@@ -48,7 +48,7 @@ test("the field dimension and the inverse, modal and tooltip roles follow the th
   expect(after.corners?.startsWith("0|")).toBe(false);
   expect(read(app.texts(), "frame")).toContain("side-line=true");
   expect(read(app.texts(), "frame")).toContain("bottom-input=true");
-  expect(read(app.texts(), "frame")).toContain("hover=false");
+  expect(read(app.texts(), "frame")).toContain("hover=true");
   expect(read(app.texts(), "frame")).toContain("focus-bottom-brand=true");
   expect(read(app.texts(), "frame")).toContain("focus-bottom-width=2");
   expect(read(app.texts(), "frame")).toContain("ring=false");

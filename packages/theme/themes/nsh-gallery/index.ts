@@ -344,9 +344,10 @@ export const baseSpec: ThemeSpec = {
     field: {
       trigger: "field",
       ground: { light: "card", dark: "background" },
+      hover: { ground: "none" },
       shade: "inset",
       edge: { sides: true, color: "input", bottom: "input" },
-      focus: { line: false, width: 3, color: "brand" },
+      focus: { line: false, width: 3, color: "brand", ground: "none" },
     },
     choice: {
       size: { pointer: 16, touch: 22 },

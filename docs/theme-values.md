@@ -283,14 +283,16 @@
 | `controls.button.shade` | 按钮使用的表面角色 | `raised` | `raised` | `none` | `none` | `raised` |
 | `controls.badge.corner` | 徽章圆角策略 | `control` | `full` | `full` | `full` | `control` |
 | `controls.field.trigger` | 选择器触发器静止时画字段还是标准按钮 | `field` | `field` | `field` | `field` | `button` |
-| `controls.field.ground` | 输入框底色 | `card` / `background` | `background` / `input/30` | `card` / `surface` | `muted` | `surface` |
-| `controls.field.shade` | 输入框表面角色 | `inset` | `inset` | `inset` | `inset` | `inset` |
+| `controls.field.ground` | 输入框底色 | `card` / `background` | `background` / `input/30` | `card` / `surface` | `muted` | `oklch(1 0 0 / 0.702)` / `oklch(1 0 0 / 0.059)` |
+| `controls.field.hover.ground` | 指针悬停时输入框底色；none 沿用静止底色 | `none` | `none` | `none` | `none` | `oklch(0.98211 0 0 / 0.502)` / `oklch(1 0 0 / 0.082)` |
+| `controls.field.shade` | 输入框静止时铺的表面角色，其底色盖过 ground；none 只画 ground | `inset` | `inset` | `inset` | `inset` | `none` |
 | `controls.field.edge.sides` | 输入框是否绘制左右与上边框 | true | true | true | false | true |
 | `controls.field.edge.color` | 输入框四周边框色 | `input` | `input` | `input` | `input` | `line` |
 | `controls.field.edge.bottom` | 输入框底边颜色 | `input` | `input` | `input` | `muted-foreground` | `input` |
 | `controls.field.focus.line` | 输入框获焦时是否加粗底线 | false | false | false | true | true |
 | `controls.field.focus.width` | 输入框获焦线宽 | 3 | 3 | 3 | 2 | 2 |
 | `controls.field.focus.color` | 输入框获焦高亮角色 | `brand` | `ring` | `ring` | `brand` | `brand` |
+| `controls.field.focus.ground` | 输入框获焦时底色；none 沿用静止底色 | `none` | `none` | `none` | `none` | `oklch(1 0 0)` / `oklch(0.235 0 0 / 0.702)` |
 | `controls.choice.size` | 选择控件命中或视觉方框外尺寸 | 16 / 22 | 16 / 22 | 16 / 22 | 20 / 24 | 20 / 24 |
 | `controls.choice.box` | 选择控件框体尺寸 | 16 / 20 | 16 / 20 | 16 / 20 | 18 / 22 | 20 / 24 |
 | `controls.choice.corner` | 复选框圆角策略 | 5 / 7 | 4 / 6 | 4 / 7 | 2 / 3 | 4 / 6 |

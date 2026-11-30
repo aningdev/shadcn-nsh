@@ -426,7 +426,11 @@ export interface ControlsSpec {
      * while its input has the keys.
      */
     readonly trigger: "field" | "button";
+    /** The field's ground at rest. */
     readonly ground: ModeOrFlat<ColorExpr>;
+    /** The ground under the pointer; `"none"` keeps the resting one. */
+    readonly hover: { readonly ground: ModeOrFlat<ColorExpr | "none"> };
+    /** The surface laid under a resting field; its fill covers `ground`. */
     readonly shade: SurfaceRole | "none";
     readonly edge: {
       readonly sides: boolean;
@@ -437,6 +441,8 @@ export interface ControlsSpec {
       readonly line: boolean;
       readonly width: number;
       readonly color: "brand" | "ring";
+      /** The ground while the field has the keys; `"none"` keeps the resting one. */
+      readonly ground: ModeOrFlat<ColorExpr | "none">;
     };
   };
   readonly choice: {
