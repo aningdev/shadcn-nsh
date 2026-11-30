@@ -303,6 +303,19 @@
       ]
     },
     {
+      "name": "haptics",
+      "type": "registry:lib",
+      "title": "Selection haptics",
+      "description": "The platform's selection feedback for a user change, silent where haptics are unavailable.",
+      "files": [
+        {
+          "path": "packages/ui/lib/haptics.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/haptics.ts"
+        }
+      ]
+    },
+    {
       "name": "icons",
       "type": "registry:lib",
       "title": "Icons",

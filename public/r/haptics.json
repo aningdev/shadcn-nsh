@@ -1,0 +1,16 @@
+{
+  "name": "haptics",
+  "type": "registry:lib",
+  "title": "Selection haptics",
+  "description": "The platform's selection feedback for a user change, silent where haptics are unavailable.",
+  "dependencies": [],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/lib/haptics.ts",
+      "type": "registry:lib",
+      "target": "lib/ui/haptics.ts",
+      "content": "// Shared haptics for controls that change a selection: the platform's own feedback, guarded where\n// the module is absent, so a drawn control feels like the system control next to it.\n\nimport { Haptics, isAvailable } from \"nsh/mobile\";\n\n/** Plays the platform's selection-change feedback. Silent where haptics are unavailable. */\nexport function selectionHaptic(): void {\n  if (!isAvailable) return;\n  Haptics.selection();\n}\n"
+    }
+  ]
+}

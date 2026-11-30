@@ -36,6 +36,8 @@ import { Switch } from "@/components/ui/switch";
 Give the switch an `id` so a [Label](/docs/components/label) with `htmlFor` or a `FieldLabel` can
 toggle it on press through its own change handler.
 
+Where `nsh/mobile` haptics are available, a user change plays the platform's selection feedback; a value the app sets never does. System controls keep their own.
+
 ## Examples
 
 ### Size

@@ -25,6 +25,7 @@ import {
   type ChoiceSize,
 } from "./lib/choice";
 import { joinFieldState } from "./lib/field-state";
+import { selectionHaptic } from "./lib/haptics";
 import { useLabelTarget } from "./lib/label-target";
 import { cssMotion } from "./lib/motion";
 import { AsText, joinClass, type Live, read } from "./lib/utils";
@@ -99,6 +100,7 @@ export function Radio(props: RadioProps) {
     "activeStyle",
     "focusVisibleStyle",
     "disabledStyle",
+    "onChange",
   ]);
   const tile = props.variant === "tile";
   const scale = choiceScales[props.size ?? "default"];
@@ -108,10 +110,14 @@ export function Radio(props: RadioProps) {
     disabled: props.disabled,
   });
   const invalid = field.invalid;
+  const change: NonNullable<RadioProps["onChange"]> = (event) => {
+    if (!field.disabled() && !props.checked) selectionHaptic();
+    props.onChange?.(event);
+  };
   useLabelTarget(() => props.id, {
     press: () => {
       if (field.disabled() || props.checked) return;
-      props.onChange?.({ checked: true });
+      change({ checked: true });
     },
   });
   const look = tile
@@ -123,6 +129,7 @@ export function Radio(props: RadioProps) {
   return (
     <BaseRadio
       {...rest}
+      onChange={change}
       disabled={field.disabled()}
       class={joinClass("group", props.class)}
       style={[look?.style ?? null, props.style ?? null]}

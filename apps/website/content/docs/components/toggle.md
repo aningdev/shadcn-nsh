@@ -33,6 +33,8 @@ import { Toggle, ToggleGroup } from "@/components/ui/toggle";
 </Toggle>
 ```
 
+Where `nsh/mobile` haptics are available, a user change plays the platform's selection feedback; a value the app sets never does. System controls keep their own.
+
 ## Composition
 
 Use the following composition to build a `Toggle`:

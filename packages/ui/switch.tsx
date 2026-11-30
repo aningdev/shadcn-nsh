@@ -22,6 +22,7 @@ import {
 } from "../theme";
 import { choiceInvalidFocus } from "./lib/choice";
 import { joinFieldState } from "./lib/field-state";
+import { selectionHaptic } from "./lib/haptics";
 import { useLabelTarget } from "./lib/label-target";
 import { cssMotion } from "./lib/motion";
 import { AsText, joinClass, type Live, read } from "./lib/utils";
@@ -68,15 +69,20 @@ export function Switch(props: SwitchProps) {
     "hitSlop",
     "focusVisibleStyle",
     "disabledStyle",
+    "onChange",
   ]);
   const children = props.children;
   const alone = children == null;
   const size = () => props.size ?? "default";
   const field = joinFieldState({ invalid: props.invalid, disabled: props.disabled });
+  const change: NonNullable<SwitchProps["onChange"]> = (event) => {
+    if (!field.disabled() && props.checked !== event.checked) selectionHaptic();
+    props.onChange?.(event);
+  };
   useLabelTarget(() => props.id, {
     press: () => {
       if (field.disabled()) return;
-      props.onChange?.({ checked: !props.checked });
+      change({ checked: !props.checked });
     },
   });
   const look = switchLook(() => props.checked ?? false, {
@@ -100,6 +106,7 @@ export function Switch(props: SwitchProps) {
   const drawn = (
     <BaseSwitch
       {...rest}
+      onChange={change}
       disabled={field.disabled()}
       hitSlop={props.hitSlop ?? (alone ? switchHitSlop(size()) : undefined)}
       focusVisibleStyle={[

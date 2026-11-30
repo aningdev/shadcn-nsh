@@ -2,8 +2,12 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { TextStyle, ViewRef, ViewStyle } from "nsh";
-import { signal, split, Text } from "nsh";
-import { Slider as BaseSlider, type SliderProps as BaseSliderProps } from "nsh/base";
+import { effect, signal, split, Text } from "nsh";
+import {
+  Slider as BaseSlider,
+  type SliderProps as BaseSliderProps,
+  type SliderValue,
+} from "nsh/base";
 
 /** A slider's value: one number, or a range's two (`value`, `onChange`), from `nsh/base`. */
 export type { SliderValue } from "nsh/base";
@@ -20,6 +24,7 @@ import {
   tier,
 } from "../theme";
 import { joinFieldState } from "./lib/field-state";
+import { selectionHaptic } from "./lib/haptics";
 import { useLabelTarget } from "./lib/label-target";
 import { joinClass } from "./lib/utils";
 
@@ -58,6 +63,8 @@ export function Slider(props: SliderProps) {
     "thumbClass",
     "thumbStyle",
     "children",
+    "onChange",
+    "onChangeEnd",
   ]);
   const vertical = props.axis === "vertical";
   const field = joinFieldState({ disabled: props.disabled });
@@ -67,6 +74,34 @@ export function Slider(props: SliderProps) {
       if (!field.disabled()) fieldRef()?.focus();
     },
   });
+  const step = () => props.step ?? 1;
+  const stepIndex = (value: number) => Math.round((value - (props.min ?? 0)) / step());
+  const indices = (value: SliderValue): number[] =>
+    Array.isArray(value) ? value.map(stepIndex) : [stepIndex(value)];
+  const baseline = (): SliderValue => props.value ?? props.defaultValue ?? 0;
+  const lastIndices = signal<number[]>(indices(baseline()));
+  // A value the app sets itself, at any time, is only a new baseline: no feedback for it.
+  effect(() => {
+    lastIndices.set(indices(baseline()));
+  });
+  // One tick per step the user crosses; a free slider has no steps, so it ticks when the
+  // user's change ends instead of on every pointer move.
+  const change: NonNullable<SliderProps["onChange"]> = (event) => {
+    if (!field.disabled() && step() !== 0) {
+      const next = indices(event.value);
+      let crossed = 0;
+      for (let i = 0; i < next.length; i++) {
+        crossed = Math.max(crossed, Math.abs(next[i] - (lastIndices()[i] ?? next[i])));
+      }
+      if (props.value == null) lastIndices.set(next);
+      for (let i = 0; i < crossed; i++) selectionHaptic();
+    }
+    props.onChange?.(event);
+  };
+  const changeEnd: NonNullable<SliderProps["onChangeEnd"]> = (event) => {
+    if (!field.disabled() && step() === 0) selectionHaptic();
+    props.onChangeEnd?.(event);
+  };
   const look = sliderLook({ vertical, value: props.showValue });
   // The horizontal column keeps its 42-point width. A vertical readout is only as wide as
   // its digits and sits centered over the rail.
@@ -82,6 +117,8 @@ export function Slider(props: SliderProps) {
   return (
     <BaseSlider
       {...rest}
+      onChange={change}
+      onChangeEnd={changeEnd}
       ref={(slider) => {
         fieldRef.set(slider);
         if (typeof props.ref === "function") props.ref(slider);
