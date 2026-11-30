@@ -563,19 +563,6 @@
       ]
     },
     {
-      "name": "hover-card",
-      "type": "registry:ui",
-      "title": "Hover Card",
-      "description": "A preview card that grows from its trigger, on the shared popover surface.",
-      "files": [
-        {
-          "path": "packages/ui/hover-card.tsx",
-          "type": "registry:ui",
-          "target": "components/ui/hover-card.tsx"
-        }
-      ]
-    },
-    {
       "name": "sheet",
       "type": "registry:ui",
       "title": "Sheet",

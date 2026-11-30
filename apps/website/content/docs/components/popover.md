@@ -117,13 +117,41 @@ child; an element brings its own (its `disabled` is the one that counts).
 </PopoverTrigger>
 ```
 
+### Open on hover
+
+`openOnHover` makes the pointer resting on the trigger (or keyboard focus staying on it) open
+the popover, and moving away close it; on a touch screen a press opens it. The base defaults are
+600 ms before it opens and 300 ms before it closes. `Infinity` in either delay makes the popover
+wait for the app to open or close it.
+
+```tsx
+<Popover openOnHover openDelay={200} closeDelay={500}>
+  <PopoverTrigger variant="ghost">@nsh</PopoverTrigger>
+  <PopoverContent placement="top" offset={8}>
+    …
+  </PopoverContent>
+</Popover>
+```
+
+The trigger's `disabled` works here too; the popover stays closed even if the app owns `open`.
+The delays are read from the root, so changing them needs no new popover. `closeOnEscape`,
+`closeOnPressOutside` and `onCancel` are press-mode props: in hover mode they are not passed to
+the base hover control.
+
+```tsx
+<PopoverTrigger disabled>@nsh</PopoverTrigger>
+<PopoverTrigger>
+  <Text class="underline">@nsh</Text>
+</PopoverTrigger>
+```
+
 ## API
 
-The root owns the open flag; `PopoverContent` mounts [`nsh/base` Popover](https://nsh.dev/elements/popover) and every base prop passes through except those. Its children come in on a `PopIn` with `popoverLook` (the surface, 14 points of padding with a pointer and 16 on a touch screen); `class` and `style` go over that surface.
+The root owns the open flag; `PopoverContent` mounts [`nsh/base` Popover](https://nsh.dev/elements/popover), or the base hover control in `openOnHover` mode, and every base prop passes through except those. Its children come in on one `PopIn` with `popoverLook` (the surface, 14 points of padding with a pointer and 16 on a touch screen); `class` and `style` go over that surface.
 
 | Part                 | Props                                                                                                                  | Description                                                     |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `Popover`            | `open`, `defaultOpen`, `onOpenChange`, `onOpen`, `onClose`, `onCancel`                                                 | The root owns the open flag                                     |
+| `Popover`            | `open`, `defaultOpen`, `openOnHover`, `openDelay`, `closeDelay`, `onOpenChange`, `onOpen`, `onClose`, `onCancel`       | The root owns the open flag and the hover mode                  |
 | `PopoverTrigger`     | `variant`, `disabled`, `style`                                                                                         | A string child's `Button`; an element child is the trigger      |
 | `PopoverContent`     | `compact`, `width`, `class`, `style`, `placement`, `align`, `offset`, `margin`, `closeOnEscape`, `closeOnPressOutside` | The panel; `placement` through `closeOnPressOutside` are base's |
 | `PopoverHeader`      | `style`, `class`                                                                                                       | A `View` around a title and its description                     |
@@ -140,6 +168,9 @@ The root owns the open flag; `PopoverContent` mounts [`nsh/base` Popover](https:
 | `defaultOpen`  | `boolean`                                                             |         |
 | `children`     | `JSX.Element`                                                         |         |
 | `onOpenChange` | `(event: { open: boolean; reason: PopoverOpenChangeReason }) => void` |         |
+| `openOnHover`  | `boolean`                                                             | `false` |
+| `openDelay`    | `number`                                                              | `600`   |
+| `closeDelay`   | `number`                                                              | `300`   |
 | `onOpen`       | `() => void`                                                          |         |
 | `onClose`      | `() => void`                                                          |         |
 | `onCancel`     | `() => void`                                                          |         |

@@ -43,7 +43,6 @@
     "shadcn-nsh/emoji-picker": "packages/ui/emoji-picker.tsx",
     "shadcn-nsh/empty": "packages/ui/empty.tsx",
     "shadcn-nsh/field": "packages/ui/field.tsx",
-    "shadcn-nsh/hover-card": "packages/ui/hover-card.tsx",
     "shadcn-nsh/image-viewer": "packages/ui/image-viewer.tsx",
     "shadcn-nsh/input": "packages/ui/input.tsx",
     "shadcn-nsh/input-group": "packages/ui/input-group.tsx",

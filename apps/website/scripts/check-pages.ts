@@ -189,9 +189,9 @@ const byId = new Map(cat.components.map((component) => [component.id, component]
 // is checked instead.
 
 // The official tables: every row names pages that exist, and says why when it serves none. A page
-// may stand in for more than one shadcn/ui component — `input` is shadcn's `input` and its
-// `textarea`, one field multiline — and its header links to the row whose id is the page
-// (`shadcnOf`).
+// may stand in for more than one row — `input` is shadcn's `input` and its `textarea`, one
+// field multiline; `popover` is NSH's `popover` and `hover-card` — and its header links to the
+// row whose id is the page (`shadcnOf`, `nshElementOf`).
 const tables: { label: string; entries: readonly OfficialEntry[] }[] = [
   { label: "src/lib/official.ts SHADCN_UI", entries: SHADCN_UI },
   { label: "src/lib/official.ts NSH_ELEMENTS", entries: NSH_ELEMENTS },
@@ -199,18 +199,12 @@ const tables: { label: string; entries: readonly OfficialEntry[] }[] = [
 
 for (const { label, entries } of tables) {
   const ids = new Set<string>();
-  const servedBy = new Map<string, string>();
   for (const entry of entries) {
     if (ids.has(entry.id)) fail(`${label}: "${entry.id}" is listed twice`);
     ids.add(entry.id);
     for (const slug of entry.ours) {
-      const owner = servedBy.get(slug);
-      // One page can answer for more than one shadcn/ui component (`toggle` for `toggle` and
-      // `toggle-group`, `input` for `input` and `textarea`). An NSH element still names each page once.
-      if (owner && !label.includes("SHADCN_UI")) {
-        fail(`${label}: "${slug}" is served by "${owner}" and by "${entry.id}"`);
-      }
-      if (!owner) servedBy.set(slug, entry.id);
+      // One page can answer for more than one official component: `input` for shadcn/ui's
+      // `input` and `textarea`, `popover` for NSH's `popover` and `hover-card`.
       if (!byId.has(slug) && entry.status !== "planned") {
         fail(`${label} "${entry.id}": no docs page "${slug}"`);
       }

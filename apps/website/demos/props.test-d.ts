@@ -47,7 +47,6 @@ import type {
   DiffViewProps as BaseDiffViewProps,
   DockAreaProps as BaseDockAreaProps,
   EditorProps as BaseEditorProps,
-  HoverCardProps as BaseHoverCardProps,
   InputProps as BaseInputProps,
   LinkProps as BaseLinkProps,
   MenuItemProps as BaseMenuItemProps,
@@ -144,7 +143,6 @@ import type {
   DialogContentProps,
   DiffViewProps,
   DockAreaProps,
-  HoverCardContentProps,
   IconButtonProps,
   InputGroupInputProps,
   InputGroupTextareaProps,
@@ -159,6 +157,7 @@ import type {
   OtpInputProps,
   PaginationProps,
   PopoverContentProps,
+  PopoverProps,
   PressableProps,
   ProgressProps,
   RadioGroupProps,
@@ -347,21 +346,6 @@ type _dockArea = Assert<KeepsBase<BaseDockAreaProps, DockAreaProps, never>>;
 type _editor = Assert<KeepsBase<BaseEditorProps, EditorProps, never>>;
 /** `RichEditorProps`. */
 type _richEditor = Assert<KeepsBase<BaseRichEditorProps, RichEditorProps, never>>;
-/** `HoverCardContentProps` — the root holds the trigger, the open state and the two delays. */
-type _hoverCardContent = Assert<
-  KeepsBase<
-    BaseHoverCardProps,
-    HoverCardContentProps,
-    | "closeDelay"
-    | "defaultOpen"
-    | "onClose"
-    | "onOpen"
-    | "onOpenChange"
-    | "open"
-    | "openDelay"
-    | "trigger"
-  >
->;
 /** `InputProps`. */
 type _input = Assert<KeepsBase<BaseInputProps, InputProps, never>>;
 /** `InputGroupInputProps` — the group holds the control's `ref`, to put the keys in it from an addon. */
@@ -399,6 +383,12 @@ type _popoverContent = Assert<
     PopoverContentProps,
     "defaultOpen" | "onCancel" | "onClose" | "onOpen" | "onOpenChange" | "open" | "trigger"
   >
+>;
+/** `PopoverProps` — the root also holds the hover mode and its two delays. */
+type _popoverHover = Assert<
+  [Exclude<"openOnHover" | "openDelay" | "closeDelay", keyof PopoverProps>] extends [never]
+    ? true
+    : false
 >;
 /** `PressableProps`. */
 type _pressable = Assert<KeepsBase<BaseButtonProps, PressableProps, never>>;
@@ -691,7 +681,6 @@ export type {
   _dockArea,
   _editor,
   _richEditor,
-  _hoverCardContent,
   _input,
   _link,
   _menuContent,
@@ -702,6 +691,7 @@ export type {
   _otpInput,
   _pagination,
   _popoverContent,
+  _popoverHover,
   _pressable,
   _progress,
   _radioGroup,
