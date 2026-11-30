@@ -62,8 +62,10 @@ import {
 import { createNavStack, NavPage, NavStack } from "@/packages/ui/nav-stack";
 import { Pressable } from "@/packages/ui/pressable";
 import { TitleBar } from "@/packages/ui/title-bar";
+import { Tooltip, TooltipTrigger } from "@/packages/ui/tooltip";
 
 import logo from "./assets/logo-dark.svg";
+import { Tip } from "./demos/actions-shared";
 import { actions } from "./groups/actions";
 import { apps } from "./groups/apps";
 import { data } from "./groups/data";
@@ -152,13 +154,14 @@ const toggleSidebar = () => sidebarOpen.set(!untracked(sidebarOpen));
  * row while the sidebar is hidden. */
 function SidebarToggle() {
   return (
-    <IconButton
-      accessibilityLabel="Toggle sidebar"
-      selected={sidebarOpen()}
-      onPress={toggleSidebar}
-    >
-      <Icon icon={PanelLeft} size={16} tint={colors.mutedForeground} />
-    </IconButton>
+    <Tooltip disabled={!platform.desktop}>
+      <TooltipTrigger>
+        <IconButton accessibilityLabel="Toggle sidebar" onPress={toggleSidebar}>
+          <Icon icon={PanelLeft} size={16} tint={colors.mutedForeground} />
+        </IconButton>
+      </TooltipTrigger>
+      <Tip label="Toggle sidebar" shortcut={platform.desktop ? keymap.label("mod+b") : undefined} />
+    </Tooltip>
   );
 }
 
@@ -494,7 +497,7 @@ function Sidebar() {
               height: 44,
               flexDirection: "row",
               alignItems: "center",
-              paddingStart: 16,
+              paddingStart: 8,
               paddingEnd: 10,
             }}
           >
