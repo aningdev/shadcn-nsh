@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.14.0 — 2026-12-01
+
 ### Fixed
 
 - **The WinUI slider thumb is a disc around an accent dot (#510).** The disc stays 18 points, filled with the solid control color and a 1px bevel edge. The accent dot inside is 12 at rest, 14 under the pointer and 10 while pressed (`slider.knob.dot`). A theme that sets no dot keeps a single knob.
