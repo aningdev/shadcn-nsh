@@ -223,7 +223,7 @@ export function DialogFooter(props: DialogFooterProps) {
 }
 
 // Shared dialog primitives
-// `image-viewer` wears `dialogPage`. `sheet` and `drawer` wear the title and the text.
+// `image-viewer` wears `dialogPage`. `sheet` wears the title and the text.
 
 /**
  * A dialog that is a page rather than a card in the middle of the window: it fills what the

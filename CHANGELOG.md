@@ -17,9 +17,12 @@
 - **`Field` now carries `invalid` and `disabled` to its label, title, description and controls.** The controls join these with their own state, and Checkbox, Switch, RadioGroup, NumberInput and OtpInput accept `invalid` with the theme's danger edge and focus ring (#447).
 - **Every component page now lists each part's own props from its source.** Generated API tables show the shell's props, their types and their `@default` values; `bun run check` fails when a table lags the component, naming the page and part. The parts table, pass-through notes and examples stay handwritten.
 - **The showcase picks its palette and appearance from two icon menus.** The desktop header and the phone index carry palette and appearance icon buttons, each opening a menu with the current choice checked; the old selects and segmented control are gone.
+- **`SheetContent` closes on a downward swipe at the bottom edge by default (#478).** A sheet at the other edges does not follow a drag; pass `closeOnSwipe` to turn a bottom sheet's swipe off or a side sheet's on.
+- **`SheetFooter` stacks its actions one under the other, each as wide as the panel (#478).** A footer that wants a row of actions sets `style={{ flexDirection: "row", alignItems: "center" }}`.
 
 ### Removed
 
+- `drawer`: removed (#478). Use `sheet` with `side="bottom"` and `detents`.
 - `aspect-ratio`: removed (#475). Use the `aspectRatio` style on any view.
 - `sidebar`: removed. Apps compose navigation from `split-view`, `title-bar` and TabBar.
 - `navigation-menu`: removed (#474). It is a web megamenu with no native counterpart; apps build their navigation from `menubar`, `menu`, `split-view`, `title-bar` and TabBar.

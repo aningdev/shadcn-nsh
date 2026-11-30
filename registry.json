@@ -1390,20 +1390,6 @@
       ]
     },
     {
-      "name": "drawer",
-      "type": "registry:ui",
-      "title": "Drawer",
-      "description": "A panel from the bottom edge, with a grabber, that a swipe closes.",
-      "registryDependencies": ["button", "dialog", "popup", "sheet", "state", "theme", "utils"],
-      "files": [
-        {
-          "path": "packages/ui/drawer.tsx",
-          "type": "registry:ui",
-          "target": "components/ui/drawer.tsx"
-        }
-      ]
-    },
-    {
       "name": "menubar",
       "type": "registry:ui",
       "title": "Menubar",

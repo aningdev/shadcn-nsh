@@ -39,7 +39,6 @@
     "shadcn-nsh/dialog": "packages/ui/dialog.tsx",
     "shadcn-nsh/diff-view": "packages/ui/diff-view.tsx",
     "shadcn-nsh/dock-area": "packages/ui/dock-area.tsx",
-    "shadcn-nsh/drawer": "packages/ui/drawer.tsx",
     "shadcn-nsh/editor": "packages/ui/editor.tsx",
     "shadcn-nsh/emoji-picker": "packages/ui/emoji-picker.tsx",
     "shadcn-nsh/empty": "packages/ui/empty.tsx",
