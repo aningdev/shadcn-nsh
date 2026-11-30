@@ -32,6 +32,7 @@
 
 ### Fixed
 
+- **Showcase demos draw their inks from the theme (#490).** A DatePicker's chosen time slot reads with the primary's foreground, block editor bar buttons and slash rows are ghost buttons with foreground icons instead of filled buttons with faint ones, and the desktop chat's New chat action uses the library's outline `Button` instead of a raised glass tile.
 - **`SplitViewTrigger` hides the sidebar of a two-column `SplitView` (#486).** A press reported `"doubleColumn"`, which with no `content` column shows both columns, so the button did nothing. `SplitView` now tells the trigger how many columns it has: two hide with `"detailOnly"`, three with `"doubleColumn"`, and the button reads either as the sidebar hidden.
 - **`InputGroup`'s frame shows its hover edge and focus ring (#481).** The frame took only its resting and disabled looks, so a group never lit when its control had the keys; it now takes the field's `hoverStyle` and `focusWithinStyle`, with the caller's own over them.
 - **`EmojiPanel` fits a container narrower than 342 points.** On a desktop the panel caps itself at its container's width (`max-w-full`), the nine grid cells share that width instead of staying 36 points each, and the group tabs shrink with it; at 342 points it looks as before. The emoji picker and input group demos now fit a 320-point window (#452).
