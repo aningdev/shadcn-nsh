@@ -1502,20 +1502,6 @@
       ]
     },
     {
-      "name": "navigation-menu",
-      "type": "registry:ui",
-      "title": "NavigationMenu",
-      "description": "A row of triggers, each opening a panel of anything under the bar \u2014 one at a time.",
-      "registryDependencies": ["icons", "motion", "popup", "state", "theme", "utils"],
-      "files": [
-        {
-          "path": "packages/ui/navigation-menu.tsx",
-          "type": "registry:ui",
-          "target": "components/ui/navigation-menu.tsx"
-        }
-      ]
-    },
-    {
       "name": "terminal",
       "type": "registry:ui",
       "title": "Terminal",

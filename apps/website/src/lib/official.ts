@@ -84,7 +84,12 @@ export const SHADCN_UI: readonly OfficialEntry[] = [
     status: "not-doing",
     note: "NSH has no native dropdown; select is the listbox.",
   },
-  { id: "navigation-menu", ours: ["navigation-menu"] },
+  {
+    id: "navigation-menu",
+    ours: [],
+    status: "not-doing",
+    note: "A web megamenu; apps compose navigation from menubar, menu, split-view, title-bar and TabBar.",
+  },
   { id: "pagination", ours: ["pagination"] },
   { id: "popover", ours: ["popover"] },
   { id: "progress", ours: ["progress"] },

@@ -597,15 +597,6 @@ export const components: ComponentDoc[] = [
       "A conversation that keeps up with itself: new turns follow the newest message while you are at the end, and wait when you are not.",
   },
   {
-    slug: "navigation-menu",
-    title: "Navigation Menu",
-    kind: "own",
-    shadcn: "navigation-menu",
-    nshElement: null,
-    description:
-      "A row of triggers, each opening a panel of anything under the bar — one at a time.",
-  },
-  {
     slug: "pressable",
     title: "Pressable",
     kind: "own",
