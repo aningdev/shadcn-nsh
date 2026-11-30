@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.13.0 — 2026-11-30
+
 ### Added
 
 - **`CodeBlockContent` highlights a string child with `language` (#479).** A language name, extension or file name draws read-only `nsh/base` Editor text with its built-in token colors, while the block keeps its well, padding and copy button: the code stays selectable and grows with its lines. `lineNumbers` and `wrap` carry over; `startLine` does not apply because the Editor numbers from 1, and `CodeBlockLine`s keep the plain path.
