@@ -295,20 +295,9 @@ function toastActionLook() {
   return buttonLook("default", toastActionSize);
 }
 
-/** The label of a `toastActionLook` (`buttonLabel("default")`). */
+/** The label of a `toastActionLook`: the filled button's own label, its ink the primary's foreground. */
 function toastActionLabel(): TextStyle {
-  const label = buttonLabel("default", toastActionSize);
-  return {
-    get color() {
-      return control("button").selected.ink;
-    },
-    get fontSize() {
-      return label.fontSize;
-    },
-    get fontWeight() {
-      return label.fontWeight;
-    },
-  };
+  return buttonLabel("default", toastActionSize);
 }
 
 /** A toast's close button (its cross): a circle 24 points across (the theme's

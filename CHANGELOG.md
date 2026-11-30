@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- **A toast's action label shows on the Apple theme (#505).** The label took the selected button's ink, which the Apple theme sets to its brand blue, so an "Undo" was blue on the blue primary fill. It now takes the filled button's own label color, the primary's foreground.
+
 ## v0.13.1 — 2026-11-30
 
 ### Changed
