@@ -103,7 +103,7 @@ Each column is a stack of its own, so pushing a page in the detail leaves the si
 
 ### The sidebar button
 
-`SplitViewTrigger` hides the sidebar (`"doubleColumn"`) or shows every column (`"all"`). It does not show or hide anything itself: the app sets `columnVisibility`, the same value the split takes. The glyph stays `colors.mutedForeground`; the button is selected while the sidebar is showing. iOS draws the system's sidebar button, so leave this one out there.
+`SplitViewTrigger` hides the sidebar — `"detailOnly"` beside one other column, `"doubleColumn"` beside two — or shows every column (`"all"`). It does not show or hide anything itself: the app sets `columnVisibility`, the same value the split takes. The glyph stays `colors.mutedForeground`; the button is selected while the sidebar is showing. iOS draws the system's sidebar button, so leave this one out there.
 
 ```tsx
 <SplitViewContent
@@ -159,14 +159,14 @@ const visibility = signal<ColumnVisibility>("all");
 
 `SplitView` takes every prop of [`nsh/base`'s SplitView](https://nsh.dev/elements/split-view); `style` goes over the look's. A column page takes every prop of [`nsh/base`'s NavPage](https://nsh.dev/elements/nav-stack); `style` goes over the column's. `ColumnVisibility` is `nsh/base`'s, re-exported.
 
-| Part               | Props                                                                | Description                                                     |
-| ------------------ | -------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `SplitView`        | `sidebar`, `content`, `detail`, `columnVisibility`                   | The columns. `content` is optional: without it the view has two |
-| `SplitViewSidebar` | `title`, `leading`, `trailing`, `header`                             | The sidebar's page: its fill, a hairline after it               |
-| `SplitViewContent` | `title`, `leading`, `trailing`, `header`                             | The middle page: the page's fill, a hairline after it           |
-| `SplitViewDetail`  | `title`, `leading`, `trailing`, `header`                             | The detail's page: the page's fill                              |
-| `SplitViewHeader`  | `column`, `title`, `leading`, `trailing`                             | The bar a desktop draws. `header` on a column page replaces it  |
-| `SplitViewTrigger` | `columnVisibility`, `onColumnVisibilityChange`, `accessibilityLabel` | The sidebar button. A press reports `"doubleColumn"` or `"all"` |
+| Part               | Props                                                                | Description                                                                                           |
+| ------------------ | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `SplitView`        | `sidebar`, `content`, `detail`, `columnVisibility`                   | The columns. `content` is optional: without it the view has two                                       |
+| `SplitViewSidebar` | `title`, `leading`, `trailing`, `header`                             | The sidebar's page: its fill, a hairline after it                                                     |
+| `SplitViewContent` | `title`, `leading`, `trailing`, `header`                             | The middle page: the page's fill, a hairline after it                                                 |
+| `SplitViewDetail`  | `title`, `leading`, `trailing`, `header`                             | The detail's page: the page's fill                                                                    |
+| `SplitViewHeader`  | `column`, `title`, `leading`, `trailing`                             | The bar a desktop draws. `header` on a column page replaces it                                        |
+| `SplitViewTrigger` | `columnVisibility`, `onColumnVisibilityChange`, `accessibilityLabel` | The sidebar button. A press reports `"detailOnly"` (two columns), `"doubleColumn"` (three) or `"all"` |
 
 ### SplitViewColumn
 

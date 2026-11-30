@@ -5,10 +5,10 @@ import { activeTheme, colors, hovered, rounded, shape } from "@shadcn-nsh/theme"
 // one list, and a press pushes the demo onto a nav stack. A search field filters the column.
 //
 // The parts are this library's (`packages/ui`) and the colors the theme's, never a literal; the
-// palette and the appearance are chosen from two icon menus (`theme.ts`) and switch live. What is
-// not here: sounds, and the Gallery's own demo-adapter layer (`Stage`, `Split`, …), which belongs
+// palette and the appearance are chosen from one settings menu, at the foot of the navigation
+// column or in a phone's header (`theme.ts`), and switch live. What is not here: sounds, and the Gallery's own demo-adapter layer (`Stage`, `Split`, …), which belongs
 // to the docs demos alone.
-import { ChevronRight, Monitor, Moon, Palette, Sun } from "lucide";
+import { ChevronRight, Palette, Settings } from "lucide";
 import type { JSX } from "nsh";
 import { computed, mount, platform, Scroll, signal, Text, View, windowSize } from "nsh";
 import { isAvailable } from "nsh/desktop";
@@ -18,7 +18,14 @@ import { IconButton } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
 import { Icon } from "@/packages/ui/lib/icons";
 import { ThemeTransition } from "@/packages/ui/lib/motion";
-import { Menu, MenuContent, MenuLabel, MenuRadioItem, MenuTrigger } from "@/packages/ui/menu";
+import {
+  Menu,
+  MenuContent,
+  MenuLabel,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuTrigger,
+} from "@/packages/ui/menu";
 import { createNavStack, NavPage, NavStack } from "@/packages/ui/nav-stack";
 import { Pressable } from "@/packages/ui/pressable";
 import {
@@ -106,25 +113,48 @@ const groupOf = (demo: DemoEntry) =>
   groups.find((group) => group.demos.some((entry) => entry.name === demo.name))?.title ??
   "Showcase";
 
-/** The appearance's icon: what is shown now, not the menu's open state. */
-const appearanceIcon = () =>
-  appearance() === "light" ? Sun : appearance() === "dark" ? Moon : Monitor;
+/** The appearance choices, in the menu's order. */
+const APPEARANCES: { id: Appearance; label: string }[] = [
+  { id: "system", label: "System" },
+  { id: "light", label: "Light" },
+  { id: "dark", label: "Dark" },
+];
 
-/** The palette picker: a palette icon opening a menu of `PALETTES`, the current one checked. */
-function PaletteMenu() {
+/** What the settings menu has chosen, in one line: the palette, then the appearance. */
+const settingsSummary = () =>
+  `${PALETTES.find((entry) => entry.id === palette())?.label ?? palette()} · ${
+    APPEARANCES.find((entry) => entry.id === appearance())?.label
+  }`;
+
+/**
+ * The app's settings, after the official gallery's: one gear opening the palettes and the
+ * appearances, each a radio group. At the foot of the navigation column it opens upward; in a
+ * phone's system header (`bar`) the trigger draws no fill of its own, the header's item does.
+ */
+function SettingsMenu(props: { bar?: boolean }) {
   const open = signal(false);
   return (
     <Menu open={open()} onOpenChange={({ open: next }) => open.set(next)}>
       <MenuTrigger>
-        <IconButton accessibilityLabel="Choose palette" selected={open()}>
-          <Icon icon={Palette} size={17} tint={colors.foreground} />
-        </IconButton>
+        {props.bar ? (
+          <View
+            role="button"
+            accessibilityLabel="App settings"
+            style={{ width: 32, height: 32, alignItems: "center", justifyContent: "center" }}
+          >
+            <Icon icon={Settings} size={20} tint={colors.foreground} />
+          </View>
+        ) : (
+          <IconButton accessibilityLabel="App settings" selected={open()}>
+            <Icon icon={Settings} size={16} tint={colors.mutedForeground} />
+          </IconButton>
+        )}
       </MenuTrigger>
       <MenuContent
-        placement="bottom"
+        placement={props.bar ? "bottom" : "top"}
         align="end"
-        offset={4}
-        margin={12}
+        offset={6}
+        margin={8}
         popupStyle={{ width: 220 }}
       >
         <>
@@ -139,37 +169,9 @@ function PaletteMenu() {
               </MenuRadioItem>
             )}
           </Each>
-        </>
-      </MenuContent>
-    </Menu>
-  );
-}
-
-/** The appearance picker: an icon of the current choice opening a menu of the three. */
-function AppearanceMenu() {
-  const open = signal(false);
-  const options: { id: Appearance; label: string; icon: typeof Monitor }[] = [
-    { id: "system", label: "System", icon: Monitor },
-    { id: "light", label: "Light", icon: Sun },
-    { id: "dark", label: "Dark", icon: Moon },
-  ];
-  return (
-    <Menu open={open()} onOpenChange={({ open: next }) => open.set(next)}>
-      <MenuTrigger>
-        <IconButton accessibilityLabel="Appearance" selected={open()}>
-          <Icon icon={appearanceIcon()} size={17} tint={colors.foreground} />
-        </IconButton>
-      </MenuTrigger>
-      <MenuContent
-        placement="bottom"
-        align="end"
-        offset={4}
-        margin={12}
-        popupStyle={{ width: 180 }}
-      >
-        <>
+          <MenuSeparator />
           <MenuLabel>Appearance</MenuLabel>
-          <Each of={options}>
+          <Each of={APPEARANCES}>
             {(entry) => (
               <MenuRadioItem
                 checked={appearance() === entry().id}
@@ -247,7 +249,7 @@ function SidebarColumn() {
   );
   return (
     <SplitViewSidebar header={<ColumnHeader column="sidebar" leading={brand} />}>
-      <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}>
+      <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 10 }}>
         <Input
           value={query()}
           onChange={({ value }) => query.set(value)}
@@ -321,15 +323,40 @@ function SidebarColumn() {
           </If>
         </View>
       </Scroll>
+      <View
+        style={{
+          height: 48,
+          flexShrink: 0,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 8,
+          paddingStart: 16,
+          paddingEnd: 10,
+          borderTopWidth: 1,
+          borderTopColor: colors.line,
+        }}
+      >
+        <Text
+          style={{
+            flex: 1,
+            minWidth: 0,
+            numberOfLines: 1,
+            fontSize: 12,
+            color: colors.mutedForeground,
+          }}
+        >
+          {settingsSummary()}
+        </Text>
+        <SettingsMenu />
+      </View>
     </SplitViewSidebar>
   );
 }
 
-/** The chosen demo's column: the trigger, its place in the index and the two theme menus above the
- * screen. */
+/** The chosen demo's column: the trigger, its place in the index and what the demo shows, above
+ * the screen. */
 function DemoPane() {
   const entry = () => selected();
-  const shown = () => columnVisibility() === "all" || columnVisibility() === "automatic";
   const header = (
     <ColumnHeader
       column="detail"
@@ -337,7 +364,6 @@ function DemoPane() {
         <SplitViewTrigger
           columnVisibility={columnVisibility()}
           onColumnVisibilityChange={({ columnVisibility: next }) => columnVisibility.set(next)}
-          accessibilityLabel={shown() ? "Hide the sidebar" : "Show the sidebar"}
         />
       }
       title={`${groupOf(entry())} › ${entry().name}`}
@@ -354,10 +380,6 @@ function DemoPane() {
           >
             {entry().detail}
           </Text>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
-            <PaletteMenu />
-            <AppearanceMenu />
-          </View>
         </View>
       }
     />
@@ -444,15 +466,7 @@ function IndexRow(props: { demo: DemoEntry; first: boolean }) {
 /** The phone's index: the demos by group, a card of rows per group. */
 function Index() {
   return (
-    <NavPage
-      title="Showcase"
-      headerRight={
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 2 }}>
-          <PaletteMenu />
-          <AppearanceMenu />
-        </View>
-      }
-    >
+    <NavPage title="Showcase" headerRight={<SettingsMenu bar />}>
       <Scroll style={{ flex: 1, backgroundColor: colors.background }}>
         <View style={{ paddingTop: 12, paddingBottom: 40, gap: 24 }}>
           <Each of={found()}>

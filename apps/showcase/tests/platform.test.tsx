@@ -94,7 +94,7 @@ test("Platform: a phone pushes the demos onto its stack", async () => {
 test("Platform: every demo draws in the dark and the shadcn palette", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("dark");
-  await app.press("label:Choose palette");
+  await app.press("label:App settings");
   await app.press("text:shadcn/ui");
   await app.wait(300);
   for (const [name, marker] of TOURS) {
