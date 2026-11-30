@@ -105,7 +105,7 @@ test("Collapsible: the storage details show, and the switch inside works", async
   await app.setColorScheme("light");
   await app.press("label:Collapsible");
   await app.waitFor("text:212 GB of 256 GB used");
-  await app.press("label:Storage >> nth=1");
+  await app.press("label:Storage >> nth=0");
   await app.waitFor("text:120 GB");
   await app.press("label:Advanced");
   await app.waitFor("text:Keep originals");
