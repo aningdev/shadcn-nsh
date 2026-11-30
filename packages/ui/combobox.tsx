@@ -420,6 +420,9 @@ export function ComboboxChip(props: ComboboxChipProps) {
  */
 export function ComboboxContent(props: ComboboxContentProps) {
   const ctx = useCombobox();
+  // A touch list opens with the chosen row highlighted by the base, as if a pointer were on it.
+  // The first opening stays quiet; typing moves the highlight and turns its look on.
+  const moved = signal(false);
   const [, rest] = split(props, [
     "children",
     "items",
@@ -442,6 +445,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
     "clearButtonClass",
     "clearButtonStyle",
     "clearButton",
+    "onQueryChange",
   ]);
   return (
     <View>
@@ -455,6 +459,10 @@ export function ComboboxContent(props: ComboboxContentProps) {
           get minWidth() {
             return props.minWidth;
           },
+          // On a touch screen a press opens the list with a selected row highlighted as if a
+          // pointer were on it. There is no pointer to move it, so keep the first row quiet until
+          // the query moves the highlight; pointer behavior stays as it is.
+          highlight: () => platform.desktop || moved(),
         });
         // The clear button of a cleanable field: in the row, after the input.
         const clear = clearButtonLook();
@@ -493,7 +501,14 @@ export function ComboboxContent(props: ComboboxContentProps) {
             renderGroup={props.renderGroup ?? ((group) => <ListboxHeader group={group} />)}
             empty={empty?.() ?? props.empty ?? <ListboxEmpty label="No results" />}
             onChange={ctx.change}
-            onOpenChange={({ open, reason }) => ctx.setOpen(open, reason)}
+            onQueryChange={(event) => {
+              moved.set(true);
+              props.onQueryChange?.(event);
+            }}
+            onOpenChange={({ open, reason }) => {
+              if (!open) moved.set(false);
+              ctx.setOpen(open, reason);
+            }}
             onOpen={ctx.root.onOpen}
             onClose={ctx.root.onClose}
             onCancel={ctx.root.onCancel}

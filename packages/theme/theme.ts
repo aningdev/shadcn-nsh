@@ -1282,10 +1282,16 @@ function resolveBoxSize(
   return typeof val === "number" ? [val, val] : val;
 }
 
-const FOCUS_BG_MAP: Record<string, string> = {
-  brand: "focus:bg-brand/15",
-  accent: "focus:bg-accent",
-};
+/**
+ * A color expression as a Tailwind arbitrary color, so the class itself names the active
+ * palette's color. The resolver already applies the theme's tint alpha and aliases, and its
+ * result is read from the token table, so switching the palette re-tints every row that wears it.
+ * Underscores stand in for the spaces an arbitrary class cannot hold.
+ */
+function highlightClassFor(color: ColorExpr, variant: "bg" | "border"): string {
+  const resolved = resolveColor(color) ?? colors.brand;
+  return `focus:${variant}-[color:${resolved.replace(/\s+/g, "_")}]`;
+}
 
 /**
  * Strongly typed reactive reader for every control group in `controls` (`docs/theme.md`).
@@ -1512,19 +1518,11 @@ function control0<K extends keyof ThemeSpec["controls"]>(name: K): ResolvedContr
     case "popup":
       return { corner: resolveCorner(c.popup.corner) } as ResolvedControlMap[K];
     case "list": {
-      const hl = c.list.item.highlight;
-      const key =
-        typeof hl === "string"
-          ? hl
-          : typeof hl === "object" && hl !== null && "tint" in hl
-            ? hl.tint
-            : "";
-      const bgCls = FOCUS_BG_MAP[key];
-      if (!bgCls) throw new Error(`unsupported list.item.highlight: ${JSON.stringify(hl)}`);
-      const hasEdge = c.list.item.edge !== "none";
+      const bgCls = highlightClassFor(c.list.item.highlight, "bg");
+      const edge = c.list.item.edge;
+      const edgeCls = edge === "none" ? null : highlightClassFor(edge, "border");
       return {
-        highlightClass: (withEdge = true) =>
-          withEdge && hasEdge ? `focus:border-brand/30 ${bgCls}` : bgCls,
+        highlightClass: (withEdge = true) => (withEdge && edgeCls ? `${edgeCls} ` : "") + bgCls,
       } as ResolvedControlMap[K];
     }
     case "tabs": {
