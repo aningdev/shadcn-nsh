@@ -161,19 +161,19 @@ components:
     height: "{spacing.height.md}"
     padding: "{spacing.control.padding}"
   menu-popover:
-    backgroundColor: "#ffffffad"
+    backgroundColor: "#ffffffe0"
     textColor: "{colors.light.foreground}"
     typography: "{typography.body}"
     rounded: "{rounded.container}"
     padding: "{spacing.control.padding}"
   dialog:
-    backgroundColor: "#ffffffc7"
+    backgroundColor: "#ffffffe6"
     textColor: "{colors.light.foreground}"
     typography: "{typography.body}"
     rounded: "{rounded.modal}"
     padding: "{spacing.density.pad}"
   tooltip:
-    backgroundColor: "#ffffffb3"
+    backgroundColor: "#ffffffe0"
     textColor: "{colors.light.foreground}"
     typography: "{typography.detail}"
     rounded: "{rounded.container}"
@@ -226,7 +226,7 @@ Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBa
 
 ## Elevation & Depth
 
-Apple Liquid Glass depth: `raised` (regular / thin, blur 24), `overlay` (regular / regular, blur 30, liquid-glass 0.42), `modal` (regular / thick, blur 36, liquid-glass 0.30), `inverse` (regular / regular, blur 28, liquid-glass 0.36), and `glass` (clear / ultraThin, blur 26, liquid-glass 0.50). Each fill stays at or above its material minOpacity; `macos.backdrop` is omitted so NSGlassEffectView renders natively on macOS 26+. Motion uses snappy, smooth, and bouncy springs.
+Apple Liquid Glass depth: `raised` (regular / thin, blur 24), `overlay` (regular / regular, blur 30, fill 0.88), `modal` (regular / thick, blur 36, fill 0.90), `inverse` (regular / regular, blur 28, fill 0.88), and `glass` (clear / ultraThin, blur 26, liquid-glass 0.50). Reading panels carry no refraction and a fill that reads without the blur. Each fill stays at or above its material minOpacity; `macos.backdrop` is omitted so NSGlassEffectView renders natively on macOS 26+. Motion uses snappy, smooth, and bouncy springs.
 
 ## Shapes
 

@@ -175,39 +175,40 @@ export const apple = defineTheme({
         shadow: "0 0 0 0.5px oklch(1 0 0 / 0.1), 0 1px 2px oklch(0 0 0 / 0.2)",
       },
     },
+    // Reading panels (menus, popovers, dialogs, tooltips) carry no `liquid-glass` refraction and keep a
+    // fill that reads on its own: where the backdrop blur is missing (Safari on the web), the content
+    // behind must not show through the text, and the refraction pass drew a light, inverted panel
+    // there (#507). Only the decorative `glass` layer refracts.
     overlay: {
       border: "transparent",
-      effect: { kind: "liquid-glass", intensity: 0.42 },
       light: {
-        background: { color: "popover", alpha: 0.68 },
+        background: { color: "popover", alpha: 0.88 },
         shadow: "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 8px 24px oklch(0 0 0 / 0.14)",
         material: appleGlass("regular", 30, 1.9, 0.64, "regular", "light"),
       },
       dark: {
-        background: { color: "popover", alpha: 0.7 },
+        background: { color: "popover", alpha: 0.88 },
         shadow: "0 0 0 0.5px oklch(1 0 0 / 0.1), 0 8px 24px oklch(0 0 0 / 0.38)",
         material: appleGlass("regular", 30, 1.9, 0.64, "regular", "dark"),
       },
     },
     modal: {
       border: "transparent",
-      effect: { kind: "liquid-glass", intensity: 0.3 },
       light: {
-        background: { color: "card", alpha: 0.78 },
+        background: { color: "card", alpha: 0.9 },
         shadow: "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 18px 48px oklch(0 0 0 / 0.2)",
         material: appleGlass("regular", 36, 1.8, 0.72, "thick", "light"),
       },
       dark: {
-        background: { color: "popover", alpha: 0.78 },
+        background: { color: "popover", alpha: 0.9 },
         shadow: "0 0 0 0.5px oklch(1 0 0 / 0.1), 0 18px 48px oklch(0 0 0 / 0.5)",
         material: appleGlass("regular", 36, 1.8, 0.72, "thick", "dark"),
       },
     },
     inverse: {
-      background: { color: "popover", alpha: 0.7 },
+      background: { color: "popover", alpha: 0.88 },
       foreground: "foreground",
       border: "transparent",
-      effect: { kind: "liquid-glass", intensity: 0.36 },
       light: {
         shadow: "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 8px 24px oklch(0 0 0 / 0.14)",
         material: appleGlass("regular", 28, 1.8, 0.68, "regular", "light"),
@@ -368,7 +369,7 @@ export const apple = defineTheme({
     overview:
       "Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and layered Liquid Glass: native regular/clear glass (prioritizing macOS 26+ NSGlassEffectView), iOS backdrop materials, saturate blur, specular hairlines, and a rounded-rect refraction shader.",
     elevationNote:
-      "Apple Liquid Glass depth: `raised` (regular / thin, blur 24), `overlay` (regular / regular, blur 30, liquid-glass 0.42), `modal` (regular / thick, blur 36, liquid-glass 0.30), `inverse` (regular / regular, blur 28, liquid-glass 0.36), and `glass` (clear / ultraThin, blur 26, liquid-glass 0.50). Each fill stays at or above its material minOpacity; `macos.backdrop` is omitted so NSGlassEffectView renders natively on macOS 26+. Motion uses snappy, smooth, and bouncy springs.",
+      "Apple Liquid Glass depth: `raised` (regular / thin, blur 24), `overlay` (regular / regular, blur 30, fill 0.88), `modal` (regular / thick, blur 36, fill 0.90), `inverse` (regular / regular, blur 28, fill 0.88), and `glass` (clear / ultraThin, blur 26, liquid-glass 0.50). Reading panels carry no refraction and a fill that reads without the blur. Each fill stays at or above its material minOpacity; `macos.backdrop` is omitted so NSGlassEffectView renders natively on macOS 26+. Motion uses snappy, smooth, and bouncy springs.",
     dos: [
       "Respect pointer (macOS) vs touch (iOS 44pt hit target) metrics and continuous squircle corners.",
       "Spread `platformProps` on native glass views (`surface().platformProps`).",

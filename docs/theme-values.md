@@ -203,15 +203,15 @@
 | `surfaces.plate.shadow` | 井内选中滑块面的投影 | `["edgeSurface","sm"]` | `sm` | `0 0 0 0.5px oklch(0 0 0 / 0.08), 0 1px 2px oklch(0 0 0 / 0.12)` / `0 0 0 0.5px oklch(1 0 0 / 0.1), 0 1px 2px oklch(0 0 0 / 0.2)` | — | — |
 | `surfaces.plate.background` | 井内选中滑块面的底 | `card` / `surface` | `card` / `input/30` | `card` / `surface` | `secondary` | `card` |
 | `surfaces.plate.border` | 井内选中滑块面的边 | `border` / `oklch(0 0 0 / 0.5)` | `transparent` / `input` | `transparent` | `transparent` | `transparent` |
-| `surfaces.overlay.background` | 菜单与浮层面的底 | `popover` | `card` | `popover/68` / `popover/70` | `popover` | `popover/85` / `popover/90` |
+| `surfaces.overlay.background` | 菜单与浮层面的底 | `popover` | `card` | `popover/88` | `popover` | `popover/85` / `popover/90` |
 | `surfaces.overlay.foreground` | 菜单与浮层面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
 | `surfaces.overlay.border` | 菜单与浮层面的边 | `border` | `border` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(0 0 0 / 0.2)` |
 | `surfaces.overlay.shadow` | 菜单与浮层面的投影 | `lg` | `lg` | `0 0 0 0.5px oklch(0 0 0 / 0.08), 0 8px 24px oklch(0 0 0 / 0.14)` / `0 0 0 0.5px oklch(1 0 0 / 0.1), 0 8px 24px oklch(0 0 0 / 0.38)` | `lg` | `lg` |
-| `surfaces.modal.background` | 对话框与抽屉面的底 | `card` | `card` | `card/78` / `popover/78` | `oklch(0.93251 0.01479 312.24)` / `oklch(0.2859 0.01293 298.633)` | `background/94` |
+| `surfaces.modal.background` | 对话框与抽屉面的底 | `card` | `card` | `card/90` / `popover/90` | `oklch(0.93251 0.01479 312.24)` / `oklch(0.2859 0.01293 298.633)` | `background/94` |
 | `surfaces.modal.foreground` | 对话框与抽屉面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
 | `surfaces.modal.border` | 对话框与抽屉面的边 | `border` | `border` | `transparent` | `transparent` | `oklch(0.5624 0 0 / 0.4)` |
 | `surfaces.modal.shadow` | 对话框与抽屉面的投影 | `xl` | `xl` | `0 0 0 0.5px oklch(0 0 0 / 0.08), 0 18px 48px oklch(0 0 0 / 0.2)` / `0 0 0 0.5px oklch(1 0 0 / 0.1), 0 18px 48px oklch(0 0 0 / 0.5)` | `xl` | `xl` |
-| `surfaces.inverse.background` | 反色面的底 | `card` | `foreground` | `popover/70` | `oklch(0.31066 0.01135 308.056)` / `oklch(0.91401 0.01366 314.754)` | `popover/88` / `popover/92` |
+| `surfaces.inverse.background` | 反色面的底 | `card` | `foreground` | `popover/88` | `oklch(0.31066 0.01135 308.056)` / `oklch(0.91401 0.01366 314.754)` | `popover/88` / `popover/92` |
 | `surfaces.inverse.foreground` | 反色面的前景色 | `foreground` | `background` | `foreground` | `oklch(0.95906 0.01235 317.742)` / `oklch(0.31066 0.01135 308.056)` | `foreground` |
 | `surfaces.inverse.border` | 反色面的边 | `border` | `transparent` | `transparent` | `transparent` | `line` |
 | `surfaces.inverse.shadow` | 反色面的投影 | `lg` | `none` | `0 0 0 0.5px oklch(0 0 0 / 0.08), 0 8px 24px oklch(0 0 0 / 0.14)` / `0 0 0 0.5px oklch(1 0 0 / 0.1), 0 8px 24px oklch(0 0 0 / 0.38)` | `xl` | `md` |
@@ -231,11 +231,8 @@
 | `surfaces.fill.gradient` | 进度与选中填充面的渐变 | `linear-gradient(180deg, oklch(0.80472 0.1815 126.061) 0%, oklch(0.75073 0.18465 126.794) 100%)` / `linear-gradient(180deg, oklch(0.88348 0.15928 123.937) 0%, oklch(0.83973 0.16469 124.137) 100%)` | — | — | — | — |
 | `surfaces.fill.border` | 进度与选中填充面的边 | `oklch(0.69169 0.17204 126.956)` / `oklch(0.71963 0.15821 125.456)` | `transparent` | `transparent` | `transparent` | `oklch(0.52768 0.14982 252.341)` / `oklch(0.81732 0.11439 230)` |
 | `surfaces.raised.material` | 凸起控件面的材质 | — | — | `{"kind":"glass","glass":"regular","blur":24,"saturate":1.8,"minOpacity":0.68,"ios":"thin","specular":"oklch(1 0 0 / 0.55)"}` / `{"kind":"glass","glass":"regular","blur":24,"saturate":1.8,"minOpacity":0.68,"ios":"thin","specular":"oklch(1 0 0 / 0.16)"}` | — | — |
-| `surfaces.overlay.effect` | 菜单与浮层面的GPU 表面着色 | — | — | `{"kind":"liquid-glass","intensity":0.42}` | — | `{"kind":"acrylic-noise","intensity":0.04}` |
 | `surfaces.overlay.material` | 菜单与浮层面的材质 | — | — | `{"kind":"glass","glass":"regular","blur":30,"saturate":1.9,"minOpacity":0.64,"ios":"regular","specular":"oklch(1 0 0 / 0.55)"}` / `{"kind":"glass","glass":"regular","blur":30,"saturate":1.9,"minOpacity":0.64,"ios":"regular","specular":"oklch(1 0 0 / 0.16)"}` | — | `{"kind":"acrylic","blur":30,"saturate":1.25,"minOpacity":0.85,"specular":"oklch(1 0 0 / 0.6)"}` / `{"kind":"acrylic","blur":30,"saturate":1.25,"minOpacity":0.85,"specular":"oklch(1 0 0 / 0.09)"}` |
-| `surfaces.modal.effect` | 对话框与抽屉面的GPU 表面着色 | — | — | `{"kind":"liquid-glass","intensity":0.3}` | — | `{"kind":"acrylic-noise","intensity":0.025}` |
 | `surfaces.modal.material` | 对话框与抽屉面的材质 | — | — | `{"kind":"glass","glass":"regular","blur":36,"saturate":1.8,"minOpacity":0.72,"ios":"thick","specular":"oklch(1 0 0 / 0.55)"}` / `{"kind":"glass","glass":"regular","blur":36,"saturate":1.8,"minOpacity":0.72,"ios":"thick","specular":"oklch(1 0 0 / 0.16)"}` | — | `{"kind":"acrylic","blur":24,"saturate":1.15,"minOpacity":0.9,"specular":"oklch(1 0 0 / 0.6)"}` / `{"kind":"acrylic","blur":24,"saturate":1.15,"minOpacity":0.9,"specular":"oklch(1 0 0 / 0.09)"}` |
-| `surfaces.inverse.effect` | 反色面的GPU 表面着色 | — | — | `{"kind":"liquid-glass","intensity":0.36}` | — | `{"kind":"acrylic-noise","intensity":0.03}` |
 | `surfaces.inverse.material` | 反色面的材质 | — | — | `{"kind":"glass","glass":"regular","blur":28,"saturate":1.8,"minOpacity":0.68,"ios":"regular","specular":"oklch(1 0 0 / 0.55)"}` / `{"kind":"glass","glass":"regular","blur":28,"saturate":1.8,"minOpacity":0.68,"ios":"regular","specular":"oklch(1 0 0 / 0.16)"}` | — | `{"kind":"acrylic","blur":24,"saturate":1.2,"minOpacity":0.85,"specular":"oklch(1 0 0 / 0.6)"}` / `{"kind":"acrylic","blur":24,"saturate":1.2,"minOpacity":0.85,"specular":"oklch(1 0 0 / 0.09)"}` |
 | `surfaces.glass.effect` | 玻璃面的GPU 表面着色 | — | — | `{"kind":"liquid-glass","intensity":0.5}` | — | `{"kind":"acrylic-noise","intensity":0.045}` |
 | `surfaces.glass.material` | 玻璃面的材质 | — | — | `{"kind":"glass","glass":"clear","blur":26,"saturate":2,"minOpacity":0.58,"ios":"ultraThin","specular":"oklch(1 0 0 / 0.55)"}` / `{"kind":"glass","glass":"clear","blur":26,"saturate":2,"minOpacity":0.58,"ios":"ultraThin","specular":"oklch(1 0 0 / 0.16)"}` | — | `{"kind":"acrylic","blur":32,"saturate":1.3,"minOpacity":0.78,"specular":"oklch(1 0 0 / 0.6)"}` / `{"kind":"acrylic","blur":32,"saturate":1.3,"minOpacity":0.78,"specular":"oklch(1 0 0 / 0.09)"}` |
@@ -247,6 +244,9 @@
 | `surfaces.inverse.elevation` | 反色面的平台阴影高度（dp） | — | — | — | 6 | — |
 | `surfaces.glass.elevation` | 玻璃面的平台阴影高度（dp） | — | — | — | 3 | — |
 | `surfaces.inset.borderBottom` | 凹槽井面的下边 | — | — | — | — | `oklch(0 0 0 / 0.447)` / `oklch(1 0 0 / 0.545)` |
+| `surfaces.overlay.effect` | 菜单与浮层面的GPU 表面着色 | — | — | — | — | `{"kind":"acrylic-noise","intensity":0.04}` |
+| `surfaces.modal.effect` | 对话框与抽屉面的GPU 表面着色 | — | — | — | — | `{"kind":"acrylic-noise","intensity":0.025}` |
+| `surfaces.inverse.effect` | 反色面的GPU 表面着色 | — | — | — | — | `{"kind":"acrylic-noise","intensity":0.03}` |
 
 ## 8 elevation
 
