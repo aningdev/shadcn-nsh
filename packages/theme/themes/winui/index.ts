@@ -20,6 +20,9 @@ function winuiAcrylic(
   };
 }
 
+/** WinUI's `ControlFillColorDefault`: the translucent face a standard control rests on. */
+const controlFill = { light: "oklch(1 0 0 / 0.702)", dark: "oklch(1 0 0 / 0.059)" } as const;
+
 export const winui = defineTheme({
   id: "winui",
   label: "WinUI 3",
@@ -267,13 +270,13 @@ export const winui = defineTheme({
       surface: {
         shadow: null,
         light: {
-          background: "oklch(0.97315 0 0)",
+          background: "oklch(0.98211 0 0 / 0.502)",
           border: "oklch(0 0 0 / 0.059)",
           borderTop: "oklch(0 0 0 / 0.059)",
           borderBottom: "oklch(0 0 0 / 0.161)",
         },
         dark: {
-          background: "oklch(0.31714 0 0)",
+          background: "oklch(1 0 0 / 0.082)",
           border: "oklch(1 0 0 / 0.071)",
           borderTop: "oklch(1 0 0 / 0.094)",
           borderBottom: "oklch(1 0 0 / 0.071)",
@@ -285,8 +288,18 @@ export const winui = defineTheme({
       surface: {
         foreground: "muted-foreground",
         shadow: null,
-        light: { background: "muted", border: "line" },
-        dark: { background: "muted", border: "line" },
+        light: {
+          background: "oklch(0.98211 0 0 / 0.302)",
+          border: "oklch(0 0 0 / 0.059)",
+          borderTop: "oklch(0 0 0 / 0.059)",
+          borderBottom: "oklch(0 0 0 / 0.059)",
+        },
+        dark: {
+          background: "oklch(1 0 0 / 0.031)",
+          border: "oklch(1 0 0 / 0.071)",
+          borderTop: "oklch(1 0 0 / 0.071)",
+          borderBottom: "oklch(1 0 0 / 0.071)",
+        },
       },
       accent: {
         opacity: 1,
@@ -347,7 +360,8 @@ export const winui = defineTheme({
   },
   controls: {
     button: {
-      outline: { edge: { surface: "raised" } },
+      secondary: { face: controlFill, edge: { surface: "raised" } },
+      outline: { face: controlFill, edge: { surface: "raised" } },
       destructive: { edge: "none" },
     },
     field: {

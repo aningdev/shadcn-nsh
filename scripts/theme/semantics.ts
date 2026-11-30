@@ -439,6 +439,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.button.selected.ink": "选中按钮的前景色",
   "controls.button.secondary.face": "次要按钮的底面",
   "controls.button.secondary.edge": "次要按钮的描边",
+  "controls.button.outline.face": "描边按钮的底面",
   "controls.button.outline.edge": "描边按钮的边",
   "controls.button.destructive.edge": "危险按钮的边",
   "controls.button.shade": "按钮使用的表面角色",

@@ -1270,6 +1270,20 @@ function resolveFaceExpr(expr: FaceExpr | "none" | null | undefined): ResolvedFa
   return { kind: "color", style: { backgroundColor: color }, color };
 }
 
+/** An edge's stroke colors. A surface edge keeps its bevel: `borderTop` and `borderBottom` too. */
+function resolveEdge(expr: FaceExpr): ViewStyle | null {
+  if (typeof expr === "object" && "surface" in expr) {
+    const { borderColor, borderTopColor, borderBottomColor } = surface(expr.surface).style;
+    return {
+      borderColor: borderColor ?? colors.border,
+      ...(borderTopColor === undefined ? {} : { borderTopColor }),
+      ...(borderBottomColor === undefined ? {} : { borderBottomColor }),
+    };
+  }
+  const color = resolveColor(expr);
+  return color === null ? null : { borderColor: color };
+}
+
 function resolveBoxSize(
   raw: TieredOrFlat<SlotSize>,
   fallback?: readonly [number, number],
@@ -1312,17 +1326,10 @@ function control0<K extends keyof ThemeSpec["controls"]>(name: K): ResolvedContr
     case "button": {
       const b = c.button;
       const shadeStyle = b.shade === "none" ? "none" : (surface(b.shade).style.boxShadow ?? "none");
-      const secFace = resolveFaceExpr(b.secondary.face);
-      const secEdge =
-        b.secondary.edge === "none"
-          ? null
-          : typeof b.secondary.edge === "object" && "surface" in b.secondary.edge
-            ? (surface(b.secondary.edge.surface).style.borderColor ?? colors.border)
-            : resolveColor(b.secondary.edge);
-      const outEdge =
-        typeof b.outline.edge === "object" && "surface" in b.outline.edge
-          ? (surface(b.outline.edge.surface).style.borderColor ?? colors.border)
-          : (resolveColor(b.outline.edge) ?? colors.border);
+      const secFace = resolveFaceExpr(readMode(b.secondary.face));
+      const secEdge = b.secondary.edge === "none" ? null : resolveEdge(b.secondary.edge);
+      const outFace = resolveFaceExpr(readMode(b.outline.face));
+      const outEdge = resolveEdge(b.outline.edge) ?? { borderColor: colors.border };
       const selFace = resolveFaceExpr(b.selected.face);
       const desEdge = b.destructive.edge === "none" ? null : resolveColor(b.destructive.edge);
       return {
@@ -1339,11 +1346,12 @@ function control0<K extends keyof ThemeSpec["controls"]>(name: K): ResolvedContr
         secondary: {
           style: {
             ...(secFace?.style ?? {}),
-            borderColor: secEdge ?? "transparent",
+            ...(secEdge ?? { borderColor: "transparent" }),
             boxShadow: shadeStyle,
           } satisfies ViewStyle,
         },
-        outlineEdge: outEdge,
+        outline: { face: outFace?.color ?? null, edge: outEdge },
+        outlineEdge: outEdge.borderColor as string,
         destructive: {
           edge: desEdge,
           style: {
@@ -1562,6 +1570,9 @@ export interface ResolvedControlMap {
     readonly shade: string;
     readonly selected: { readonly style: ViewStyle; readonly ink: string };
     readonly secondary: { readonly style: ViewStyle };
+    /** The outline button's own face (`null` bare) and its whole edge, bevel included. */
+    readonly outline: { readonly face: string | null; readonly edge: ViewStyle };
+    /** The outline edge's side color, for a rule or a frame drawn beside outline buttons. */
     readonly outlineEdge: string;
     readonly destructive: {
       readonly edge: string | null;

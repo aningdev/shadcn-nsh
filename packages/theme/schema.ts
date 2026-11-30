@@ -411,8 +411,10 @@ export interface ControlsSpec {
       readonly lg: TieredOrFlat<SlotCorner>;
     };
     readonly selected: { readonly face: FaceExpr; readonly ink: ColorExpr };
-    readonly secondary: { readonly face: FaceExpr; readonly edge: FaceExpr | "none" };
-    readonly outline: { readonly edge: FaceExpr };
+    /** A `{ surface }` edge takes that surface's whole stroke: `border`, `borderTop`, `borderBottom`. */
+    readonly secondary: { readonly face: ModeOrFlat<FaceExpr>; readonly edge: FaceExpr | "none" };
+    /** `face: "none"` is bare until hovered; a face makes it a raised control in every state. */
+    readonly outline: { readonly face: ModeOrFlat<FaceExpr | "none">; readonly edge: FaceExpr };
     readonly destructive: { readonly edge: ColorExpr | "none" };
     readonly shade: SurfaceRole | "none";
   };

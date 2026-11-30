@@ -336,7 +336,7 @@ export const baseSpec: ThemeSpec = {
       corner: { sm: "control", md: "control", lg: "control" },
       selected: { face: { surface: "accent" }, ink: "primary-foreground" },
       secondary: { face: { surface: "raised" }, edge: "border" },
-      outline: { edge: "border" },
+      outline: { face: "none", edge: "border" },
       destructive: { edge: { color: "destructive", alpha: 0.32 } },
       shade: "raised",
     },

@@ -27,7 +27,7 @@ Windows 的平台主题（`id: "winui"`，标签 WinUI 3）。`nativeTheme()` �
 
 | 控件     | 本主题怎么画                                                                                           | 为什么这样做 / 不做什么                                                           |
 | -------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| Button   | 轮廓边走 `raised` 的斜面。破坏性无边                                                                   | 圆角留在 `control` 4，不改成胶囊。按下是换色                                      |
+| Button   | 次要与描边同为标准按钮：底 `ControlFillColorDefault`，边走 `raised` 的斜面。破坏性无边                 | 见下文「标准按钮」。圆角 4，不改胶囊                                              |
 | Field    | 底 `surface`，四边 `line`，底边 `input`；焦点线宽 2、色 `brand`                                        | WinUI 的浅盒加深底边（`ControlStrongStroke`）                                     |
 | Choice   | 20 / 24 方，角 4 / 6，边宽 1、色 `input`。选中面与 radio 选中面都是 `primary`。点 12，悬停 14，按下 10 | 勾选与单选都填 Accent。点尺寸见 `RadioButton_themeresources.xaml` 的 `CheckGlyph` |
 | Switch   | 轨道 40×20 / 44×22。关态边 1、开态边 0。旋钮 12 / 14，按下 17×14 / 19×16（变宽）                       | 按下只拉宽旋钮。不另做拖拽透镜                                                    |
@@ -36,6 +36,8 @@ Windows 的平台主题（`id: "winui"`，标签 WinUI 3）。`nativeTheme()` �
 | Tabs     | 轨道有 `line` 边，角 `control`                                                                         | 分段条带边，不是无边色板                                                          |
 | Menubar  | `bar: "none"`                                                                                          | 菜单条不另加底                                                                    |
 | Mica     | 不作为 `material.kind`                                                                                 | 窗口级 Mica 属于应用壳。浮层用上表的 Acrylic                                      |
+
+**标准按钮。** 依据 microsoft-ui-xaml `controls/dev/CommonStyles/Button_themeresources.xaml`，色值取同目录 `Common_themeresources_any.xaml`。静止、悬停、按下的底是 `ControlFillColorDefault` / `Secondary` / `Tertiary`（`controls.button.{secondary,outline}.face`、`feedback.hover.surface`、`feedback.press.surface`），半透明，随所在面合成。静止与悬停的边是 `ControlElevationBorderBrush`：3px 渐变在 1px 处由 `ControlStrokeColorSecondary` 过渡到 `Default`，亮色经 `ScaleY=-1` 翻到底边，暗色在顶边，写成 `surfaces.raised` 的 `borderTop` / `borderBottom`。按下的边是一圈 `ControlStrokeColorDefault`，字色 `TextFillColorSecondary`（`muted-foreground`）。
 
 对比度豁免：按下强调面的前景对背景（`TextOnAccentFillColorSecondary` on `AccentFillColorTertiary`）。
 
