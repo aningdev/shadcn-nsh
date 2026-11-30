@@ -14,6 +14,16 @@ test("a group draws the frame and the control in it draws nothing", async () => 
   expect(app.texts()).toContain("resting-edge=rest");
 });
 
+test("the frame takes its hover and focus states, the caller's over the look's", async () => {
+  const app = await open("./input-group.fixture.tsx", { platform: "macos" });
+  expect(app.viewStyle("id:lit")?.opacity).toBe(1);
+  await app.type("id:lit-input", "a");
+  expect(app.viewStyle("id:lit")?.opacity).toBe(0.5);
+  const pointer = await open("./input-group.fixture.tsx", { platform: "macos" });
+  await pointer.hover("id:lit");
+  expect(pointer.viewStyle("id:lit")?.opacity).toBe(0.75);
+});
+
 test("a press on an addon puts the keys in the control", async () => {
   const app = await open("./input-group.fixture.tsx");
   await app.press("text:Q");

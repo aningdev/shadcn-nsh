@@ -77,6 +77,10 @@ function App() {
           placeholder="Draft"
         />
       </InputGroup>
+      {/* A group whose caller adds to its states: the frame takes them over the look's. */}
+      <InputGroup testID="lit" hoverStyle={{ opacity: 0.75 }} focusWithinStyle={{ opacity: 0.5 }}>
+        <InputGroupInput testID="lit-input" placeholder="Lit" />
+      </InputGroup>
       <Button testID="find" onPress={() => search?.focus()}>
         Find
       </Button>
