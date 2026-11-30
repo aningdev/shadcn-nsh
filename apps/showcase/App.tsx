@@ -249,7 +249,7 @@ function SidebarColumn() {
   );
   return (
     <SplitViewSidebar header={<ColumnHeader column="sidebar" leading={brand} />}>
-      <View style={{ paddingHorizontal: 16, paddingBottom: 10 }}>
+      <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 10 }}>
         <Input
           value={query()}
           onChange={({ value }) => query.set(value)}
