@@ -109,7 +109,7 @@ test("the shadcn palette redraws an overlay demo's themed color", async () => {
   await app.press("label:Popover");
   await app.waitFor("text:Share a document");
   const ink = app.spanStyle("text:Share a document").color;
-  await app.press("label:Choose palette");
+  await app.press("label:App settings");
   await app.press("text:shadcn/ui");
   await app.wait(300);
   expect(app.spanStyle("text:Share a document").color).not.toBe(ink);

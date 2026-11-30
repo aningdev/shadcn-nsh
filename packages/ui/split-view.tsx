@@ -2,7 +2,7 @@
 // `nsh/base`'s SplitView.
 
 import type { JSX, StyleProp, TextStyle, ViewStyle } from "nsh";
-import { platform, split, Text, View } from "nsh";
+import { context, platform, split, Text, View } from "nsh";
 import {
   NavPage as BaseNavPage,
   type NavPageProps as BaseNavPageProps,
@@ -19,6 +19,9 @@ export type { ColumnVisibility };
 /** Which column a page or a header belongs to. */
 export type SplitViewColumn = "sidebar" | "content" | "detail";
 
+/** What `SplitView` tells its parts: whether it has a `content` column. */
+const SplitViewContext = context<{ threeColumns: () => boolean } | null>(null);
+
 /** Every prop of `nsh/base`'s SplitView. `style` goes over the look's. */
 export type SplitViewProps = BaseSplitViewProps;
 
@@ -31,7 +34,14 @@ export type SplitViewProps = BaseSplitViewProps;
 export function SplitView(props: SplitViewProps) {
   const [, rest] = split(props, ["style"]);
   const look = splitViewLook();
-  return <BaseSplitView {...rest} style={[look.root(), props.style ?? null]} />;
+  // Whether the app passed a content column, without building it: a column's trigger asks while
+  // that column is being built.
+  const threeColumns = () => "content" in props;
+  return (
+    <SplitViewContext.Provider value={{ threeColumns }}>
+      <BaseSplitView {...rest} style={[look.root(), props.style ?? null]} />
+    </SplitViewContext.Provider>
+  );
 }
 
 /**
@@ -125,7 +135,9 @@ export function SplitViewHeader(props: SplitViewHeaderProps) {
 export type SplitViewTriggerProps = {
   /**
    * Which columns show. The sidebar is showing for `"automatic"` and `"all"` (and when this is
-   * left out). A press reports `"doubleColumn"` then, and `"all"` when it is hidden.
+   * left out), and for `"doubleColumn"` in a split of two columns. A press hides it with
+   * `"detailOnly"` in two columns and `"doubleColumn"` in three, and reports `"all"` when it
+   * is hidden.
    */
   columnVisibility?: ColumnVisibility;
   /** The press chose which columns show. The app owns the value, as `SplitView` does. */
@@ -148,7 +160,9 @@ export type SplitViewTriggerProps = {
  * draws the system's sidebar button, so a page leaves this one out there.
  */
 export function SplitViewTrigger(props: SplitViewTriggerProps) {
-  const shown = () => sidebarShown(props.columnVisibility);
+  const parent = SplitViewContext();
+  const threeColumns = () => parent?.threeColumns() ?? false;
+  const shown = () => sidebarShown(props.columnVisibility, threeColumns());
   const look = splitViewTriggerLook();
   const [, rest] = split(props, [
     "columnVisibility",
@@ -167,7 +181,7 @@ export function SplitViewTrigger(props: SplitViewTriggerProps) {
       onPress={() => {
         props.onPress?.();
         props.onColumnVisibilityChange?.({
-          columnVisibility: shown() ? "doubleColumn" : "all",
+          columnVisibility: shown() ? (threeColumns() ? "doubleColumn" : "detailOnly") : "all",
         });
       }}
       role="button"
@@ -280,9 +294,17 @@ function splitViewTriggerLook() {
   };
 }
 
-/** Whether `columnVisibility` leaves the sidebar showing beside the other columns. */
-function sidebarShown(columnVisibility: ColumnVisibility | undefined) {
-  return columnVisibility == null || columnVisibility === "automatic" || columnVisibility === "all";
+/**
+ * Whether `columnVisibility` leaves the sidebar showing. `"doubleColumn"` shows the last two
+ * columns: the sidebar is one of them only when there are two.
+ */
+function sidebarShown(columnVisibility: ColumnVisibility | undefined, threeColumns: boolean) {
+  return (
+    columnVisibility == null ||
+    columnVisibility === "automatic" ||
+    columnVisibility === "all" ||
+    (columnVisibility === "doubleColumn" && !threeColumns)
+  );
 }
 
 /** One column's page: the surface, the hairline, and the header for `column`. */

@@ -17,7 +17,7 @@
 - **Open anchored triggers keep their hover fill and report `aria-expanded` (#446).** `Button` takes `expanded`; Popover and Menu string triggers pass their open state to it, and `secondary`, `outline` and `ghost` stay lit until the popup closes, as in shadcn. An element trigger keeps its own look and gets the open state from `nsh/base` (`expandedStyle`).
 - **`Field` now carries `invalid` and `disabled` to its label, title, description and controls.** The controls join these with their own state, and Checkbox, Switch, RadioGroup, NumberInput and OtpInput accept `invalid` with the theme's danger edge and focus ring (#447).
 - **Every component page now lists each part's own props from its source.** Generated API tables show the shell's props, their types and their `@default` values; `bun run check` fails when a table lags the component, naming the page and part. The parts table, pass-through notes and examples stay handwritten.
-- **The showcase picks its palette and appearance from two icon menus.** The desktop header and the phone index carry palette and appearance icon buttons, each opening a menu with the current choice checked; the old selects and segmented control are gone.
+- **The showcase picks its palette and appearance from one settings menu (#486).** On a desktop it sits at the foot of the navigation column, beside the current choice, and opens upward; a phone's index carries it in the header with no fill of its own. The palettes and the appearances are its two radio groups; the old selects and segmented control are gone.
 - **`SheetContent` closes on a downward swipe at the bottom edge by default (#478).** A sheet at the other edges does not follow a drag; pass `closeOnSwipe` to turn a bottom sheet's swipe off or a side sheet's on.
 - **`SheetFooter` stacks its actions one under the other, each as wide as the panel (#478).** A footer that wants a row of actions sets `style={{ flexDirection: "row", alignItems: "center" }}`.
 - **`Popover` takes `openOnHover` with `openDelay` and `closeDelay` (#484).** The pointer resting on the trigger (or keyboard focus staying on it) opens it, moving away closes it, and a press on touch screens opens it; the delays default to 600 ms and 300 ms, and `Infinity` waits for the app.
@@ -32,6 +32,7 @@
 
 ### Fixed
 
+- **`SplitViewTrigger` hides the sidebar of a two-column `SplitView` (#486).** A press reported `"doubleColumn"`, which with no `content` column shows both columns, so the button did nothing. `SplitView` now tells the trigger how many columns it has: two hide with `"detailOnly"`, three with `"doubleColumn"`, and the button reads either as the sidebar hidden.
 - **`InputGroup`'s frame shows its hover edge and focus ring (#481).** The frame took only its resting and disabled looks, so a group never lit when its control had the keys; it now takes the field's `hoverStyle` and `focusWithinStyle`, with the caller's own over them.
 - **`EmojiPanel` fits a container narrower than 342 points.** On a desktop the panel caps itself at its container's width (`max-w-full`), the nine grid cells share that width instead of staying 36 points each, and the group tabs shrink with it; at 342 points it looks as before. The emoji picker and input group demos now fit a 320-point window (#452).
 

@@ -92,7 +92,7 @@ test("the shadcn palette redraws a TextView heading", async () => {
   await app.press("label:TextView");
   await app.waitFor("text:Native Shell");
   const ink = app.spanStyle("text:Native Shell").color;
-  await app.press("label:Choose palette");
+  await app.press("label:App settings");
   await app.press("text:shadcn/ui");
   await app.wait(300);
   expect(app.spanStyle("text:Native Shell").color).not.toBe(ink);
