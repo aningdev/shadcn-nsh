@@ -80,7 +80,7 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 | `progress` | 条高与槽的面                                                                                   |
 | `spinner`  | 槽的不透明度（`0` 是无槽）                                                                     |
 | `popup`    | 弹出层圆角                                                                                     |
-| `list`     | 行高亮色与行边                                                                                 |
+| `list`     | 行的聚焦高亮、指针悬停色与行边                                                                 |
 | `tabs`     | 轨道的面、边、圆角                                                                             |
 | `menubar`  | 条用 `card` 还是 `"none"`                                                                      |
 | `well`     | 井的边，或 `"none"`                                                                            |

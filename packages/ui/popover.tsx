@@ -64,7 +64,8 @@ export type PopoverProps = {
 /**
  * The panel. Every prop of `nsh/base`'s Popover passes through but the ones the root owns;
  * `popoverLook` is the surface of the `PopIn` it comes in with, and `class` and `style` go
- * over it (shadcn's `className` on the content). Defaults: placement `bottom`. `closeOnEscape`,
+ * over it (shadcn's `className` on the content). `testID` names that painted surface. Defaults:
+ * placement `bottom`. `closeOnEscape`,
  * `closeOnPressOutside` and `onCancel` are press-mode props: in `openOnHover` mode they are not
  * passed to the base control.
  */
@@ -204,11 +205,13 @@ export function PopoverContent(props: PopoverContentProps) {
     "margin",
     "closeOnEscape",
     "closeOnPressOutside",
+    "testID",
   ]);
   const placement = () => props.placement ?? "bottom";
   const panel = () => (
     <PopIn
       side={placement()}
+      testID={props.testID}
       class={joinClass(undefined, props.class)}
       classList={props.classList}
       style={[popoverLook({ compact: props.compact, width: props.width }), props.style ?? null]}

@@ -177,6 +177,7 @@ export function PopIn(props: {
   /** Tailwind classes toggled on the surface. */
   classList?: Record<string, boolean | null | undefined>;
   style?: StyleProp<ViewStyle>;
+  testID?: string;
   children: JSX.Element;
 }) {
   const m = createMotion({ enter: popIn(props.side) });
@@ -198,6 +199,7 @@ export function PopIn(props: {
                 uniforms={overlay.effect.uniforms}
                 maxSampleOffset={overlay.effect.maxSampleOffset}
                 {...overlay.platformProps}
+                testID={props.testID}
                 class={props.class}
                 classList={props.classList}
                 style={style}
@@ -210,6 +212,7 @@ export function PopIn(props: {
             return (
               <View
                 {...overlay.platformProps}
+                testID={props.testID}
                 class={props.class}
                 classList={props.classList}
                 style={style}
@@ -236,6 +239,7 @@ export function PopIn(props: {
               source={overlay.effect.source}
               uniforms={overlay.effect.uniforms}
               {...overlay.platformProps}
+              testID={props.testID}
               class={props.class}
               classList={props.classList}
               style={style}
@@ -247,6 +251,7 @@ export function PopIn(props: {
         return (
           <View
             {...overlay.platformProps}
+            testID={props.testID}
             class={props.class}
             classList={props.classList}
             style={style}

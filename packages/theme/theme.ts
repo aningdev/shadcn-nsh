@@ -1302,9 +1302,13 @@ function resolveBoxSize(
  * result is read from the token table, so switching the palette re-tints every row that wears it.
  * Underscores stand in for the spaces an arbitrary class cannot hold.
  */
-function highlightClassFor(color: ColorExpr, variant: "bg" | "border"): string {
+function paintClass(
+  color: ModeOrFlat<ColorExpr>,
+  variant: "bg" | "border",
+  state: "focus" | "hover",
+): string {
   const resolved = resolveColor(color) ?? colors.brand;
-  return `focus:${variant}-[color:${resolved.replace(/\s+/g, "_")}]`;
+  return `${state}:${variant}-[color:${resolved.replace(/\s+/g, "_")}]`;
 }
 
 /**
@@ -1539,11 +1543,14 @@ function control0<K extends keyof ThemeSpec["controls"]>(name: K): ResolvedContr
     case "popup":
       return { corner: resolveCorner(c.popup.corner) } as ResolvedControlMap[K];
     case "list": {
-      const bgCls = highlightClassFor(c.list.item.highlight, "bg");
+      const bgCls = paintClass(c.list.item.highlight, "bg", "focus");
       const edge = c.list.item.edge;
-      const edgeCls = edge === "none" ? null : highlightClassFor(edge, "border");
+      const edgeCls = edge === "none" ? null : paintClass(edge, "border", "focus");
+      const hover = resolveColor(c.list.item.hover) ?? colors.accent;
       return {
         highlightClass: (withEdge = true) => (withEdge && edgeCls ? `${edgeCls} ` : "") + bgCls,
+        hoverClass: paintClass(c.list.item.hover, "bg", "hover"),
+        hover,
       } as ResolvedControlMap[K];
     }
     case "tabs": {
@@ -1673,7 +1680,13 @@ export interface ResolvedControlMap {
   };
   spinner: { readonly trackOpacity: number };
   popup: { readonly corner: number };
-  list: { readonly highlightClass: (withEdge?: boolean) => string };
+  list: {
+    readonly highlightClass: (withEdge?: boolean) => string;
+    /** Pointer-over wash (`list.item.hover`), defaulting to the accent token. */
+    readonly hoverClass: string;
+    /** The same wash as a color, for a row that paints it inline. */
+    readonly hover: string;
+  };
   tabs: {
     readonly face: string | null;
     readonly edge: string | null;

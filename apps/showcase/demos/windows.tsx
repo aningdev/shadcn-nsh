@@ -47,11 +47,16 @@ import {
 
 import { Badge } from "@/packages/ui/badge";
 import { Button, IconButton, iconButtonLook } from "@/packages/ui/button";
-import { Command, CommandEmpty, CommandRow, type CommandItem } from "@/packages/ui/command";
+import {
+  Command,
+  CommandEmpty,
+  CommandRow,
+  commandClasses,
+  type CommandItem,
+} from "@/packages/ui/command";
 import { Input } from "@/packages/ui/input";
 import { ItemMedia } from "@/packages/ui/item";
 import { Icon } from "@/packages/ui/lib/icons";
-import { PopIn } from "@/packages/ui/lib/popup";
 import { plainRow } from "@/packages/ui/lib/surface";
 import { Pressable } from "@/packages/ui/pressable";
 import { Progress } from "@/packages/ui/progress";
@@ -189,7 +194,7 @@ function openPalette() {
     kind: "popup",
     defaultSize: { width: 560, height: 380 },
     defaultPosition: "center",
-    // The palette's own rounded card is its whole shape.
+    // The command's own rounded frame is its whole shape.
     transparent: true,
   }).focus();
 }
@@ -809,7 +814,8 @@ function PaletteWindow() {
     action.run();
   };
   return (
-    <PopIn side="top" style={{ flex: 1 }}>
+    // The frame cannot take `windows`. This view only carries the acrylic backdrop.
+    <View style={{ flex: 1 }} windows={commandClasses.windows}>
       <Command
         items={actions().map((a) => a.item)}
         query={query()}
@@ -823,6 +829,7 @@ function PaletteWindow() {
         searchAccessibilityLabel="Search commands"
         class="flex-1"
         listClass="flex-1"
+        style={{ flex: 1 }}
         empty={<CommandEmpty label="No commands match" />}
         renderItem={(entry) => (
           <CommandRow entry={entry} icon={actions().find((a) => a.item.id === entry.id)?.icon} />
@@ -845,7 +852,7 @@ function PaletteWindow() {
           </View>
         }
       />
-    </PopIn>
+    </View>
   );
 }
 
