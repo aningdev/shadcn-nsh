@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.13.1 — 2026-11-30
+
 ### Changed
 
 - **The showcase uses the official Gallery's shell (#500).** A desktop hides the system title bar and draws its own rows over the window: a 232-point sidebar of grouped demos slides over the demo pane, with the search (`⌘K`), one Tab stop of arrow-key navigation, the selected row raised, and the palette/appearance menu at its foot; the pane's row holds the sidebar toggle (`⌘B`) while it is hidden. A narrow window switches to the phone's grouped index, keeping the demo that was open, and switches back the same way. The sidebar's open state is kept across launches. Nothing here enters the registry.
