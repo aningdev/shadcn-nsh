@@ -545,7 +545,7 @@ export function DatePickerDemo() {
                     fontSize: controlSize.detail,
                     fontWeight: "500",
                     fontVariant: ["tabular-nums"],
-                    color: slot() === s() ? colors.brand : colors.foreground,
+                    color: slot() === s() ? colors.primaryForeground : colors.foreground,
                     textDecorationLine:
                       openDay() && slotTaken(openDay()!, i()) ? "line-through" : "none",
                   }}

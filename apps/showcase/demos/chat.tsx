@@ -1256,27 +1256,14 @@ export function ChatDemo() {
           gap: 2,
         }}
       >
-        <Pressable onPress={newChat} accessibilityLabel="New chat" hoverStyle={hovered()}>
-          <View
-            style={{
-              height: 40,
-              ...rounded(shape.control),
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: 8,
-              backgroundColor: colors.surface,
-              ...surface("raised").style,
-              borderWidth: 1,
-              borderColor: colors.border,
-            }}
-          >
-            <Icon icon={Plus} size={15} tint={colors.foreground} />
-            <Text style={{ fontSize: 14, fontWeight: "600", color: colors.foreground }}>
-              New chat
-            </Text>
-          </View>
-        </Pressable>
+        <Button
+          variant="outline"
+          icon={Plus}
+          onPress={newChat}
+          style={{ width: "100%", maxWidth: "100%" }}
+        >
+          New chat
+        </Button>
         <Text
           style={{
             fontSize: 11,

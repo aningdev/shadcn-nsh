@@ -938,6 +938,7 @@ function SlashMenu(props: {
                     </If>
                     <Button
                       role="option"
+                      variant="ghost"
                       selected={i() === props.index}
                       accessibilityLabel={block().title}
                       onPress={() => props.onPick(block())}
@@ -997,6 +998,7 @@ function BarButton(props: {
 }) {
   return (
     <Button
+      variant="ghost"
       accessibilityLabel={props.label}
       onPress={props.onPress}
       {...feedback()}
@@ -1009,11 +1011,7 @@ function BarButton(props: {
         backgroundColor: props.active ? alpha(colors.foreground, 0.1) : undefined,
       }}
     >
-      <LucideIcon
-        name={props.icon}
-        size={16}
-        tint={props.active ? colors.foreground : colors.mutedForeground}
-      />
+      <LucideIcon name={props.icon} size={16} tint={colors.foreground} />
     </Button>
   );
 }
@@ -1034,6 +1032,7 @@ function MenuRow(props: {
   return (
     <Button
       role="menuitem"
+      variant="ghost"
       accessibilityLabel={props.label}
       onPress={props.onPress}
       {...feedback()}
@@ -1046,7 +1045,7 @@ function MenuRow(props: {
         borderRadius: 6,
       }}
     >
-      <LucideIcon name={props.icon} size={16} tint={props.tone ?? colors.mutedForeground} />
+      <LucideIcon name={props.icon} size={16} tint={props.tone ?? colors.foreground} />
       <Text style={{ fontSize: 14, color: props.tone ?? colors.foreground }}>{props.label}</Text>
     </Button>
   );
@@ -2029,6 +2028,7 @@ export function BlockEditorDemo() {
                 <Each of={TOUCH_ACTIONS}>
                   {(action) => (
                     <Button
+                      variant="ghost"
                       accessibilityLabel={action().label}
                       onPress={action().run}
                       {...feedback()}
@@ -2040,7 +2040,7 @@ export function BlockEditorDemo() {
                         justifyContent: "center",
                       }}
                     >
-                      <LucideIcon name={action().icon} size={20} tint={colors.mutedForeground} />
+                      <LucideIcon name={action().icon} size={20} tint={colors.foreground} />
                     </Button>
                   )}
                 </Each>
