@@ -20,9 +20,11 @@
 - **The showcase picks its palette and appearance from two icon menus.** The desktop header and the phone index carry palette and appearance icon buttons, each opening a menu with the current choice checked; the old selects and segmented control are gone.
 - **`SheetContent` closes on a downward swipe at the bottom edge by default (#478).** A sheet at the other edges does not follow a drag; pass `closeOnSwipe` to turn a bottom sheet's swipe off or a side sheet's on.
 - **`SheetFooter` stacks its actions one under the other, each as wide as the panel (#478).** A footer that wants a row of actions sets `style={{ flexDirection: "row", alignItems: "center" }}`.
+- **`Popover` takes `openOnHover` with `openDelay` and `closeDelay` (#484).** The pointer resting on the trigger (or keyboard focus staying on it) opens it, moving away closes it, and a press on touch screens opens it; the delays default to 600 ms and 300 ms, and `Infinity` waits for the app.
 
 ### Removed
 
+- `hover-card`: removed (#484). Use `<Popover openOnHover>`.
 - `drawer`: removed (#478). Use `sheet` with `side="bottom"` and `detents`.
 - `aspect-ratio`: removed (#475). Use the `aspectRatio` style on any view.
 - `sidebar`: removed. Apps compose navigation from `split-view`, `title-bar` and TabBar.

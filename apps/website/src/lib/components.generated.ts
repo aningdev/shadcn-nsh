@@ -157,14 +157,6 @@ export const components: ComponentDoc[] = [
     description: "Tabs, search, skin tones and grid styled for nsh/base EmojiPicker.",
   },
   {
-    slug: "hover-card",
-    title: "Hover Card",
-    kind: "official",
-    shadcn: "hover-card",
-    nshElement: "hover-card",
-    description: "A preview card that grows from its trigger, on the shared popover surface.",
-  },
-  {
     slug: "input",
     title: "Input",
     kind: "official",

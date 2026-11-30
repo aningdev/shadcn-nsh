@@ -72,7 +72,7 @@ export const SHADCN_UI: readonly OfficialEntry[] = [
   { id: "dropdown-menu", ours: ["menu"] },
   { id: "empty", ours: ["empty"] },
   { id: "field", ours: ["field"] },
-  { id: "hover-card", ours: ["hover-card"] },
+  { id: "hover-card", ours: ["popover"] },
   { id: "input-group", ours: ["input-group"] },
   { id: "input-otp", ours: ["otp-input"] },
   { id: "input", ours: ["input"] },
@@ -135,7 +135,9 @@ export const SHADCN_UI: readonly OfficialEntry[] = [
  * NSH's elements, base and primitives, in name order: what each of our pages is built on. The
  * primitives have no wrapper — an app uses `nsh` directly — so their rows only say so.
  *
- * An element with several `ours` is one `nsh/base` control the library gives more than one look.
+ * An element with several `ours` is one `nsh/base` control the library gives more than one look;
+ * a page several elements list is built on each (`popover` mounts Popover, or HoverCard with
+ * `openOnHover`), and its header links the element of its own name.
  */
 export const NSH_ELEMENTS: readonly NshEntry[] = [
   { id: "accordion", group: "base", ours: ["accordion"] },
@@ -156,7 +158,7 @@ export const NSH_ELEMENTS: readonly NshEntry[] = [
   { id: "dock", group: "base", ours: ["dock-area"] },
   { id: "editor", group: "base", ours: ["editor"] },
   { id: "emoji-picker", group: "base", ours: ["emoji-picker"] },
-  { id: "hover-card", group: "base", ours: ["hover-card"] },
+  { id: "hover-card", group: "base", ours: ["popover"] },
   { id: "input", group: "base", ours: ["input"] },
   { id: "link", group: "base", ours: ["link"] },
   { id: "menu", group: "base", ours: ["menu", "context-menu"] },
@@ -300,5 +302,6 @@ export function shadcnOf(slug: string): string | undefined {
 
 /** The `nsh/base` element a page is built on, when it is built on one. */
 export function nshElementOf(slug: string): string | undefined {
-  return NSH_ELEMENTS.find((entry) => entry.ours.includes(slug))?.id;
+  const hits = NSH_ELEMENTS.filter((entry) => entry.ours.includes(slug));
+  return (hits.find((entry) => entry.id === slug) ?? hits[0])?.id;
 }

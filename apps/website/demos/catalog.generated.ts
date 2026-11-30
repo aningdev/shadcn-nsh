@@ -18,7 +18,6 @@ export const componentIds = [
   "time-field",
   "tooltip",
   "popover",
-  "hover-card",
   "sheet",
   "toast",
   "alert-dialog",
