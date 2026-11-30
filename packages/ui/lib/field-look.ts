@@ -588,14 +588,15 @@ export function fieldFrame(o: FieldLookOptions | undefined): ViewStyle {
     ...(off ? feedback.disabled.style : face),
     ...restEdge,
     ...ringInit,
+    // Recessed while editable; a read-only, disabled or ghost field lies flat. Under the focus,
+    // so a focus ground the theme states is not covered by the shade.
+    ...(off || flat || ghost ? {} : insetShade()),
     ...(focused ? fieldFocus(o) : {}),
     transitionProperty:
       field.hoverGround || field.focusGround
         ? "border-color, background-color, opacity"
         : "border-color, opacity",
     transitionDuration: reduceMotion() ? 0 : 150,
-    // Recessed while editable; a read-only, disabled or ghost field lies flat.
-    ...(off || flat || ghost ? {} : insetShade()),
   };
 }
 
@@ -603,7 +604,7 @@ export function fieldFrame(o: FieldLookOptions | undefined): ViewStyle {
  * The well around a field's input (and its prefix, suffix, icons): spread
  * it on the view holding them. Its states (`hoverStyle`, `focusWithinStyle`, `disabledStyle`):
  * under the pointer the theme's hover ground, where it states one, and a stronger edge (no edge
- * while invalid, read-only, or split-edge; neither while disabled, focused, or ghost); the theme's
+ * while split-edge; neither while invalid, read-only, disabled, focused, or ghost); the theme's
  * focus ground and edge/ring while a control in it has focus; and 50% (or `field.disabled.face`)
  * while disabled.
  */
@@ -622,12 +623,11 @@ export function fieldLook(o?: FieldLookOptions) {
     },
     get hoverStyle(): ViewStyle | undefined {
       const { invalid, ghost, disabled, flat, focused } = fieldFlags(o);
-      if (focused || ghost || disabled) return undefined;
+      if (focused || invalid || ghost || disabled || flat) return undefined;
       const field = fieldDrawn(fieldRecipe());
       const { hoverGround } = field;
       if (hoverGround && read(o?.hasKeys)) return undefined;
-      const edge =
-        !invalid && !flat && fieldHasUniformEdge(field) ? { borderColor: colors.faint } : undefined;
+      const edge = fieldHasUniformEdge(field) ? { borderColor: colors.faint } : undefined;
       if (!hoverGround) return edge;
       return { backgroundColor: hoverGround, ...edge };
     },

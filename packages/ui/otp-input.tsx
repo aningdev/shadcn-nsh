@@ -136,8 +136,8 @@ const FILLED_FOCUS_CLASS = {
 } as const;
 
 /**
- * A one-time code's cells (spread on `OtpInput`): wells that a digit (a
- * bullet too) lifts out of (`data-filled:`), the cell taking the next digit
+ * A one-time code's cells (spread on `OtpInput`): fields on the field's ground
+ * whose edge firms once a digit (a bullet too) fills them (`data-filled:`), the cell taking the next digit
  * edged in the accent while the code has the keys (the fields' focus edge),
  * a verdict's tone over all of them, every change fading; the caret a
  * rounded bar in the text color, blinking (the input's own). In a terminal a
@@ -160,7 +160,7 @@ function otpCellLook(o?: OtpCellOptions) {
         : field.focusUsesRing
           ? FILLED_FOCUS_CLASS.ring
           : FILLED_FOCUS_CLASS.brand;
-      return `${cells} items-center justify-center ${fieldCornerClass(field)} font-semibold text-foreground ${fieldEdgeClass(field)} border-line data-filled:border-input data-filled:bg-card ${filledFocus} disabled:opacity-50 ${edgeClass({ rest: "", focus: "focus" })}`;
+      return `${cells} items-center justify-center ${fieldCornerClass(field)} font-semibold text-foreground ${fieldEdgeClass(field)} border-line data-filled:border-input ${filledFocus} disabled:opacity-50 ${edgeClass({ rest: "", focus: "focus" })}`;
     },
     get cellStyle(): ViewStyle {
       const tone = read(o?.tone);
@@ -168,7 +168,9 @@ function otpCellLook(o?: OtpCellOptions) {
       // A copy, as the other looks hand a surface out: the theme is read when the style is applied,
       // so a cell drawn after an appearance change wears that appearance (a shared object passed as
       // it is would keep the one of the render that made it).
-      const shade = insetShade();
+      // The field's resting ground, under the shade the theme lays there (`field.shade`), as the
+      // other fields draw it.
+      const shade = { backgroundColor: control("field").ground, ...insetShade() };
       if (read(o?.invalid) && !terminal) return { ...shade, borderColor: colors.destructive };
       return tone
         ? { ...shade, backgroundColor: toneTint(tone), borderColor: toneColor(tone) }
