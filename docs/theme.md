@@ -97,9 +97,9 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 
 ## 系统控件
 
-`systemControls` 不是槽，它决定一个控件由谁来画。列出的平台（`platform.os`）上，有系统对应物的组件改用 `nsh/mobile` 的系统控件：`Switch` 换成 `UISwitch`，`Segmented` 换成 `UISegmentedControl`，`DatePicker` / `TimeField` 换成 `UIDatePicker`。这些平台上，系统控件的外观、动效、触感与读屏都由系统负责，主题的槽值不再作用于它。组件只读 `systemControls()`（`theme.ts`）。不列出的主题全平台都由本库来画。
+`systemControls` 不是槽，它决定一个控件由谁来画。列出的平台（`platform.os`）上，有系统对应物的组件改用 `nsh/mobile` 的系统控件：`Switch` 换成 `UISwitch`，`Segmented` 与默认变体的 `Tabs`（每段都是纯字符串标签，没有 icon、count 或外观覆写）换成 `UISegmentedControl`，`DatePicker` / `TimeField` 换成 `UIDatePicker`。`Tabs` 的 `line` 变体没有系统对应物，照常自绘。这些平台上，系统控件的外观、动效、触感与读屏都由系统负责，主题的槽值不再作用于它。组件只读 `systemControls()`（`theme.ts`）。不列出的主题全平台都由本库来画。
 
-`apple` 写 `["ios"]`：iOS 上用 UIKit 控件，macOS 与 web 照常画（那里没有对应的系统控件）。别的主题只有在平台规范要求系统控件、且依据写进该主题 README 时才加。用法如果超出系统控件能表达的范围（区间、预设、自定义子元素、`size`），组件就继续画自己的版本，不硬套。
+`apple` 写 `["ios"]`：iOS 上用 UIKit 控件，macOS 与 web 照常画（那里没有对应的系统控件）。别的主题只有在平台规范要求系统控件、且依据写进该主题 README 时才加。用法如果超出系统控件能表达的范围（区间、预设、自定义子元素、`size`、`line` 变体），组件就继续画自己的版本，不硬套。
 
 ## 作者工作流
 

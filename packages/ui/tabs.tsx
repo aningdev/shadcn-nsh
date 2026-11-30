@@ -26,6 +26,14 @@ import {
 } from "../theme";
 import { Icon, type IconNode } from "./lib/icons";
 import { controlSize } from "./lib/surface";
+import {
+  createSystemSegmented,
+  hasLookOverride,
+  registerSystemSegment,
+  SystemSegmentedProvider,
+  SystemSegmentedView,
+  useSystemSegmented,
+} from "./lib/system-segmented";
 import { joinClass, type Live, read } from "./lib/utils";
 
 /** Pill track (`default`) or underlined (`line`) tab list. */
@@ -121,6 +129,7 @@ export function Tabs(props: TabsProps) {
 
 /** The tab list: a pill track or an underline, with the traveling indicator. */
 export function TabsList(props: TabsListProps) {
+  const ctx = useTabs();
   const [, rest] = split(props, [
     "variant",
     "fill",
@@ -132,19 +141,42 @@ export function TabsList(props: TabsListProps) {
   ]);
   const variant = () => props.variant ?? "default";
   const look = computed(() => listLook(variant(), () => !!props.fill));
+  // A plain default strip can be a system segmented control on a platform the theme hands to the
+  // system. The items register through the shared registry; a line strip never gets one.
+  const system = createSystemSegmented(
+    () =>
+      ctx != null &&
+      variant() === "default" &&
+      props.accessibilityLabel == null &&
+      !hasLookOverride(props),
+  );
+  const hidden = (): ViewStyle | null => (system.system() ? { display: "none" } : null);
 
   const list = (
-    <ListVariantContext.Provider value={variant()}>
-      <BaseTabs
-        {...rest}
-        class={props.class}
-        classList={props.classList}
-        indicatorStyle={[look().indicatorStyle, props.indicatorStyle ?? null]}
-        style={[look().style, props.style ?? null]}
-      >
-        {props.children}
-      </BaseTabs>
-    </ListVariantContext.Provider>
+    <SystemSegmentedProvider list={system}>
+      <ListVariantContext.Provider value={variant()}>
+        <>
+          <SystemSegmentedView
+            list={system}
+            value={() => ctx?.value() ?? ""}
+            onChange={(next) => ctx?.onValueChange(next)}
+            classList={props.classList}
+            testID={props.testID}
+          />
+          {/* The tabs stay mounted while the system control shows, so their registration does
+              not change when the two drawings swap. */}
+          <BaseTabs
+            {...rest}
+            class={props.class}
+            classList={props.classList}
+            indicatorStyle={[look().indicatorStyle, props.indicatorStyle ?? null]}
+            style={[look().style, props.style ?? null, hidden()]}
+          >
+            {props.children}
+          </BaseTabs>
+        </>
+      </ListVariantContext.Provider>
+    </SystemSegmentedProvider>
   );
 
   if (variant() !== "line") return list;
@@ -160,6 +192,10 @@ export function TabsList(props: TabsListProps) {
 export function TabsTrigger(props: TabsTriggerProps) {
   const ctx = useTabs();
   const variant = ListVariantContext();
+  const system = useSystemSegmented();
+  // One read, here in the component body: the label is both the system segment's title and the
+  // drawn tab's child.
+  const kids = props.children;
   const [, rest] = split(props, [
     "value",
     "children",
@@ -182,7 +218,18 @@ export function TabsTrigger(props: TabsTriggerProps) {
     }),
   );
 
-  return (
+  // A plain string child is the only label the system control can draw: no icon, count or look
+  // override travels to it.
+  registerSystemSegment(system, {
+    value: () => props.value,
+    title: () => (typeof kids === "string" ? kids : ""),
+    disabled: () => !!props.disabled,
+    fits: () =>
+      typeof kids === "string" && props.accessibilityLabel == null && !hasLookOverride(props),
+    onPress: () => props.onPress?.(),
+  });
+
+  const drawn = (
     <BaseTab
       {...rest}
       selected={selected()}
@@ -199,14 +246,12 @@ export function TabsTrigger(props: TabsTriggerProps) {
       disabledStyle={[tab().disabledStyle, props.disabledStyle ?? null]}
       selectedStyle={props.selectedStyle}
     >
-      {(() => {
-        // Read once, here where the tab is drawn (`marker.tsx` reads in the same shape): a
-        // string is `TabTitle`, anything else as it is.
-        const kids = props.children;
-        return typeof kids === "string" ? <TabTitle name={kids} selected={selected()} /> : kids;
-      })()}
+      {typeof kids === "string" ? <TabTitle name={kids} selected={selected()} /> : kids}
     </BaseTab>
   );
+
+  // The drawn tab and the system segment are one child rendered once: only one is visible.
+  return system ? <If when={!system.system()}>{drawn}</If> : drawn;
 }
 
 /** Content for one value. Hidden, not unmounted, while another value is selected. */
