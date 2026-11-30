@@ -12,7 +12,7 @@ import {
   type TieredOrFlat,
   type TypeRole,
 } from "../../packages/theme/schema";
-import { resolveColour, varsOf } from "./color";
+import { resolveColour, sameColour, varsOf, type Rgb } from "./color";
 
 export const ALLOWED_SPACING = new Set([4, 8, 12, 16, 24, 32]);
 
@@ -53,6 +53,7 @@ export const TYPE_ORDER: readonly TypeRole[] = [
 
 export const SURFACE_ROLES: readonly SurfaceRole[] = [
   "card",
+  "chrome",
   "raised",
   "inset",
   "channel",
@@ -108,6 +109,29 @@ function backgroundAlpha(
     return base * bg.alpha;
   }
   if ("tint" in bg) return bg.alpha ?? entry.spec.tokens.tintAlpha[mode];
+  return undefined;
+}
+
+/** A layer fill as a colour: a token, a literal, or a token with an alpha. */
+function layerColor(
+  bg: SurfaceLayer["background"],
+  entry: AppTheme,
+  mode: "light" | "dark",
+): Rgb | undefined {
+  if (bg === undefined || bg === null) return undefined;
+  const cssVars = { ...entry.theme.cssVars.theme, ...entry.theme.cssVars[mode] };
+  if (typeof bg === "string") {
+    const raw = bg in cssVars ? cssVars[bg]! : bg;
+    try {
+      return resolveColour(raw, varsOf(cssVars));
+    } catch {
+      return undefined;
+    }
+  }
+  if ("color" in bg) {
+    const base = layerColor(bg.color, entry, mode);
+    return base ? { ...base, a: (base.a ?? 1) * bg.alpha } : undefined;
+  }
   return undefined;
 }
 
@@ -389,6 +413,21 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
           );
         }
       }
+    }
+  }
+
+  // 8. Chrome frames the page: its fill must differ from `background` in every appearance
+  for (const mode of ["light", "dark"] as const) {
+    const chrome = spec.surfaces.chrome;
+    const merged = { ...chrome, ...chrome[mode] };
+    const fill = layerColor(merged.background, entry, mode);
+    const page = layerColor("background", entry, mode);
+    if (!fill || !page) {
+      fail(`surfaces.chrome.${mode} needs a resolvable background`);
+    } else if (sameColour(fill, page)) {
+      fail(
+        `surfaces.chrome.${mode} background matches background; the frame must sit off the page`,
+      );
     }
   }
 

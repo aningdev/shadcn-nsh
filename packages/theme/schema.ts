@@ -4,7 +4,7 @@
  * A theme is four orthogonal TypeScript layers derived from one `base` theme via `defineTheme()`:
  * 1. `tokens`   — the core CSS variables compiled into `theme.json`, including `font-sans` / `font-mono`
  * 2. `metrics`  — pointer/touch dimensions, icon sizes, strokes, and per-role font weight/tracking
- * 3. `surfaces` — 11 semantic surface layers + per-appearance elevation scales (no finish-fields allowlist)
+ * 3. `surfaces` — 12 semantic surface layers + per-appearance elevation scales (no finish-fields allowlist)
  * 4. `feedback` & `motion` — unified hover/press/focus/disabled feedback primitives and motion timings/presets
  * 5. `controls` — 13 sparse control recipes with numerical/degenerate defaults (no theme-ID branches)
  *
@@ -186,9 +186,10 @@ export interface SurfaceEffectSpec {
   readonly wgsl?: string;
 }
 
-/** The 11 pure structural surfaces (`hover`, `pressed`, `disabled` live in `feedback`; `knob` in controls). */
+/** The 12 pure structural surfaces (`hover`, `pressed`, `disabled` live in `feedback`; `knob` in controls). */
 export type SurfaceRole =
   | "card"
+  | "chrome"
   | "raised"
   | "inset"
   | "channel"

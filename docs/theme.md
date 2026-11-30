@@ -34,7 +34,7 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 | `tokens`         | 上面的调色板，外加 `tintAlpha`、可选的 `tints` 与 `chart`                                               |
 | `metrics`        | `pointer` / `touch` 两档的高度、图标、密度、控件 padding、行 inset、命中区，以及 `stroke` 与字重 / 字距 |
 | `elevation`      | 每种外观的影子刻度：`sm` / `md` / `lg` / `xl` / `inset`，可选 `edgeSurface` / `edgeAccent`              |
-| `surfaces`       | 11 个结构面                                                                                             |
+| `surfaces`       | 12 个结构面（`chrome` 是页面旁的窗口框层：侧边栏与它上方的标题栏带，无投影）                            |
 | `feedback`       | `hover` / `press` / `focus` / `disabled` / `passive`                                                    |
 | `motion`         | 四档时长、弹簧、入场与主题切换预设                                                                      |
 | `controls`       | 13 组控件槽                                                                                             |

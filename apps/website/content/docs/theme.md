@@ -9,7 +9,7 @@ The theme is the upstream gallery's: a graphite page (paper in light appearance)
 
 | File                                    | What it holds                                                                                                                                                                                                                                                                                              |
 | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `themes/<id>/index.ts`                  | The spec: `tokens` (21 appearance roles per mode, the fixed `scrim` / `media` / `on-media`, radii, fonts, tints, charts), `metrics`, `elevation`, the eleven `surfaces`, `feedback`, `motion`, `controls` — a full `ThemeSpec` for `nsh-gallery`, a `defineTheme({ extends, … })` delta for the other five |
+| `themes/<id>/index.ts`                  | The spec: `tokens` (21 appearance roles per mode, the fixed `scrim` / `media` / `on-media`, radii, fonts, tints, charts), `metrics`, `elevation`, the twelve `surfaces`, `feedback`, `motion`, `controls` — a full `ThemeSpec` for `nsh-gallery`, a `defineTheme({ extends, … })` delta for the other five |
 | `theme.json`                            | The build export in shadcn's `cssVars` shape: `cssVars.theme` (`font-sans`, `font-mono`, `radius`, `radius-md`, `radius-lg`, `radius-xl`, `scrim`, `media`, `on-media`), `cssVars.light` and `cssVars.dark` (the same 21 keys)                                                                             |
 | `DESIGN.md`                             | Generated Google Labs DESIGN.md (`alpha`) specification for coding agents, compiled from the same spec                                                                                                                                                                                                     |
 | `light.tokens.json`, `dark.tokens.json` | Standalone W3C DTCG 2025.10 Format files resolved per appearance (in-file aliases, 6-digit `hex` fallbacks) for Figma Variables (Light/Dark modes), Tokens Studio and Style Dictionary v4                                                                                                                  |
@@ -71,21 +71,22 @@ Read a role where it is drawn (in JSX, a `draw`, or an effect): the getters read
 
 ## Surfaces
 
-A surface is light and depth: what a layer is filled with, and how it sits above what is behind it. There are eleven, and each states the same fields in every theme — `background`, `ink`, `gradient`, `border`, `borderTop`, `borderBottom`, `shadow`, `backdropFilter`, `material` and `elevation` — either for both appearances or split into `light` and `dark`. A field a surface leaves out is not missing: it is a neutral (no gradient, no material, no shadow), and a shadow names the parts of the theme's own scale (`["edgeSurface", "sm"]`) instead of writing one, so `elevation("md")` gives the same values on its own.
+A surface is light and depth: what a layer is filled with, and how it sits above what is behind it. There are twelve, and each states the same fields in every theme — `background`, `ink`, `gradient`, `border`, `borderTop`, `borderBottom`, `shadow`, `backdropFilter`, `material` and `elevation` — either for both appearances or split into `light` and `dark`. A field a surface leaves out is not missing: it is a neutral (no gradient, no material, no shadow), and a shadow names the parts of the theme's own scale (`["edgeSurface", "sm"]`) instead of writing one, so `elevation("md")` gives the same values on its own.
 
-| Role      | Use                                                                |
-| --------- | ------------------------------------------------------------------ |
-| `card`    | A surface that holds content: a card, a section                    |
-| `raised`  | A surface above the page: a button at rest, a chip, a pill         |
-| `inset`   | A surface sunk into its host: a field, a track, a well             |
-| `channel` | The groove a filled track runs in: a slider's rail, a progress bar |
-| `plate`   | The plate a row or a group of controls sits on                     |
-| `overlay` | A surface the page floats over: a menu, a popover, a select's list |
-| `modal`   | A surface the page waits for: a dialog, a sheet                    |
-| `inverse` | The reversed surface: a toast, a tooltip                           |
-| `glass`   | A control over a photo                                             |
-| `accent`  | The brand's own surface: a filled button, a switch that is on      |
-| `fill`    | The accent's gradient face: a primary button's highlight           |
+| Role      | Use                                                                          |
+| --------- | ---------------------------------------------------------------------------- |
+| `card`    | A surface that holds content: a card, a section                              |
+| `chrome`  | The window's frame beside the page: a sidebar and the title-bar band over it |
+| `raised`  | A surface above the page: a button at rest, a chip, a pill                   |
+| `inset`   | A surface sunk into its host: a field, a track, a well                       |
+| `channel` | The groove a filled track runs in: a slider's rail, a progress bar           |
+| `plate`   | The plate a row or a group of controls sits on                               |
+| `overlay` | A surface the page floats over: a menu, a popover, a select's list           |
+| `modal`   | A surface the page waits for: a dialog, a sheet                              |
+| `inverse` | The reversed surface: a toast, a tooltip                                     |
+| `glass`   | A control over a photo                                                       |
+| `accent`  | The brand's own surface: a filled button, a switch that is on                |
+| `fill`    | The accent's gradient face: a primary button's highlight                     |
 
 `surface(role)` returns the three things a view needs:
 

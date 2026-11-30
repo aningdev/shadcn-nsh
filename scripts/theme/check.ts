@@ -65,6 +65,7 @@ const FONT_THEME_KEYS = new Set(["font-sans", "font-mono"]);
 
 const SURFACE_ROLES: readonly SurfaceRole[] = [
   "card",
+  "chrome",
   "raised",
   "inset",
   "channel",

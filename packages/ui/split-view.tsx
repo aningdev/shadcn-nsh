@@ -11,7 +11,19 @@ import {
   type SplitViewProps as BaseSplitViewProps,
 } from "nsh/base";
 
-import { alpha, colors, focusRing, header, hovered, rounded, font, shape, stroke } from "../theme";
+import {
+  alpha,
+  colors,
+  focusRing,
+  header,
+  hovered,
+  rounded,
+  font,
+  shape,
+  stroke,
+  surface,
+  surfaceBorderWidth,
+} from "../theme";
 import { Icon, PanelLeft } from "./lib/icons";
 
 export type { ColumnVisibility };
@@ -56,7 +68,7 @@ export type SplitViewColumnProps = BaseNavPageProps & {
   trailing?: JSX.Element;
 };
 
-/** The sidebar column's page: the sidebar's fill, and a hairline after it (not on iOS). */
+/** The sidebar column's page: the frame's fill, and a hairline after it (not on iOS). */
 export function SplitViewSidebar(props: SplitViewColumnProps) {
   return columnPage("sidebar", props);
 }
@@ -220,30 +232,42 @@ function splitViewLook() {
 }
 
 /**
- * A column's page: the page's fill, with a `colors.line` hairline after it — but none after the
- * detail column, and none on iOS, which draws the columns' own edges. The page fills the column and
+ * A column's page: the sidebar on the window's frame (`surface("chrome")`), the other columns on the
+ * page's fill. The frame carries a hairline of its own edge toward the page — but not after the
+ * detail column, and not on iOS, which draws the columns' own edges. The page fills the column and
  * shrinks with it.
  */
 function splitViewColumnLook(column: SplitViewColumn) {
+  const framed = column === "sidebar";
   return {
-    page: (): ViewStyle => ({
-      flex: 1,
-      minWidth: 0,
-      backgroundColor: colors.background,
-      ...(platform.os === "ios" || column === "detail"
-        ? {}
-        : {
-            borderEndWidth: stroke.hairline,
-            borderEndColor: colors.line,
-          }),
-    }),
+    page: (): ViewStyle => {
+      const chrome = surface("chrome").style;
+      const edge = typeof chrome.borderColor === "string" ? chrome.borderColor : undefined;
+      const fill = typeof chrome.backgroundColor === "string" ? chrome.backgroundColor : undefined;
+      return {
+        flex: 1,
+        minWidth: 0,
+        backgroundColor: framed ? (fill ?? colors.background) : colors.background,
+        ...(platform.os === "ios" || column === "detail"
+          ? {}
+          : framed
+            ? {
+                borderEndWidth: surfaceBorderWidth(edge),
+                borderEndColor: edge ?? colors.line,
+              }
+            : {
+                borderEndWidth: stroke.hairline,
+                borderEndColor: colors.line,
+              }),
+      };
+    },
   };
 }
 
 /**
  * The header bar the desktops and the web draw, the gallery's page header: 44 points, the title 15
- * semibold, on the page's fill. The sidebar's bar carries no hairline; the others have `colors.line`
- * under them.
+ * semibold, on the page's fill — the sidebar's on the window's frame. The sidebar's bar carries no
+ * hairline; the others have `colors.line` under them.
  */
 function splitViewHeaderLook(column: SplitViewColumn = "content") {
   const sidebar = column === "sidebar";
@@ -255,7 +279,9 @@ function splitViewHeaderLook(column: SplitViewColumn = "content") {
       alignItems: "center",
       gap: 8,
       paddingHorizontal: 12,
-      backgroundColor: colors.background,
+      backgroundColor: sidebar
+        ? (surface("chrome").style.backgroundColor ?? colors.background)
+        : colors.background,
       borderBottomWidth: sidebar ? 0 : 1,
       borderBottomColor: colors.line,
     }),

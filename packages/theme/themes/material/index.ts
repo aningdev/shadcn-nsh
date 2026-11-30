@@ -118,6 +118,11 @@ export const material = defineTheme({
   },
   surfaces: {
     card: { border: "transparent", elevation: 1 },
+    chrome: {
+      shadow: null,
+      light: { background: "oklch(0.96728 0.01181 313.217)", border: "transparent" },
+      dark: { background: "oklch(0.22652 0.00999 303.714)", border: "transparent" },
+    },
     inset: { background: "popover", border: "muted-foreground", shadow: null },
     channel: { background: "popover", border: "line", shadow: null },
     raised: {

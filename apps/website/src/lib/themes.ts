@@ -8,7 +8,7 @@
  *
  * The spec is the single source (`docs/theme.md`): the appearance roles are
  * `tokens.light`'s keys, the shared values are `cssVars.theme`, and the surfaces are `surfaces` —
- * eleven structural roles (`SurfaceRole`), each with the ink it falls back to. What a surface is for
+ * twelve structural roles (`SurfaceRole`), each with the ink it falls back to. What a surface is for
  * is the one list this file keeps (`SURFACE_DUTIES`): the duties used to be read out of a spec page,
  * which Theme v5 deleted.
  *
@@ -84,6 +84,11 @@ const SURFACE_DUTIES: Record<SurfaceRole, { draws: string; reads: string }> = {
   card: {
     draws: "A section's ground: the theme's base surface, with its hairline and contact shadow.",
     reads: "`Card`, `Panel`, `Table`",
+  },
+  chrome: {
+    draws:
+      "The window's frame beside the page: a sidebar and the title-bar band over it, one step off the page.",
+    reads: "`SplitView`'s sidebar",
   },
   raised: {
     draws: "A tile standing on a card: the lifted face with a lit top edge and a soft shadow.",
