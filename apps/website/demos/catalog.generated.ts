@@ -28,7 +28,6 @@ export const componentIds = [
   "calendar",
   "date-picker",
   "tabs",
-  "segmented",
   "accordion",
   "collapsible",
   "carousel",

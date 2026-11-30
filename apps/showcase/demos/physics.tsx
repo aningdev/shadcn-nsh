@@ -9,8 +9,8 @@ import { Canvas, computed, createAnimatedValue, Scroll, signal, Text, View, wind
 
 import { ItemMedia } from "@/packages/ui/item";
 import { Icon } from "@/packages/ui/lib/icons";
-import { Segmented, SegmentedItem, SegmentedList } from "@/packages/ui/segmented";
 import { Stat } from "@/packages/ui/stat";
+import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { Appear, hint, StatusBadge } from "./motion-shared";
 
@@ -255,20 +255,20 @@ export function PhysicsDemo() {
           gap: 12,
         }}
       >
-        <Segmented value={mode()} onValueChange={(next) => mode.set(next as Mode)}>
-          <SegmentedList>
-            <SegmentedItem value="spring">Spring</SegmentedItem>
-            <SegmentedItem value="coast">Coast</SegmentedItem>
-            <SegmentedItem value="snap">Snap</SegmentedItem>
-          </SegmentedList>
-        </Segmented>
-        <Segmented value={feel()} onValueChange={(next) => feel.set(next as Feel)}>
-          <SegmentedList size="sm">
-            <SegmentedItem value="soft">Soft</SegmentedItem>
-            <SegmentedItem value="bouncy">Bouncy</SegmentedItem>
-            <SegmentedItem value="firm">Firm</SegmentedItem>
-          </SegmentedList>
-        </Segmented>
+        <Tabs value={mode()} onValueChange={(next) => mode.set(next as Mode)}>
+          <TabsList>
+            <TabsTrigger value="spring">Spring</TabsTrigger>
+            <TabsTrigger value="coast">Coast</TabsTrigger>
+            <TabsTrigger value="snap">Snap</TabsTrigger>
+          </TabsList>
+        </Tabs>
+        <Tabs value={feel()} onValueChange={(next) => feel.set(next as Feel)}>
+          <TabsList size="sm">
+            <TabsTrigger value="soft">Soft</TabsTrigger>
+            <TabsTrigger value="bouncy">Bouncy</TabsTrigger>
+            <TabsTrigger value="firm">Firm</TabsTrigger>
+          </TabsList>
+        </Tabs>
         <View style={{ flexDirection: "row", paddingHorizontal: 4 }}>
           <Stat width="30%" label="Releases" value={String(releases())} />
           <Stat

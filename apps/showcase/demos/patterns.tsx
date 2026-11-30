@@ -36,8 +36,8 @@ import { Button } from "@/packages/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/packages/ui/dialog";
 import { Input } from "@/packages/ui/input";
 import { listRow, RowDivider, RowLabel } from "@/packages/ui/lib/surface";
-import { Segmented, SegmentedItem, SegmentedList } from "@/packages/ui/segmented";
 import { Sheet, SheetContent, SheetClose } from "@/packages/ui/sheet";
+import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { DemoPage } from "../kit";
 import { Card } from "./actions-shared";
@@ -228,16 +228,16 @@ function LayoutAnimations() {
       subtitle="configureNext, then change the tree"
       right={<Badge>{`${items().length}`}</Badge>}
     >
-      <Segmented
+      <Tabs
         value={preset()}
         onValueChange={(p) => preset.set(p as "spring" | "easeInEaseOut" | "linear")}
       >
-        <SegmentedList size="sm" fill>
+        <TabsList size="sm" fill>
           <Each of={presets}>
-            {(p) => <SegmentedItem value={p().value}>{p().label}</SegmentedItem>}
+            {(p) => <TabsTrigger value={p().value}>{p().label}</TabsTrigger>}
           </Each>
-        </SegmentedList>
-      </Segmented>
+        </TabsList>
+      </Tabs>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, minHeight: 56 }}>
         <Each of={items()}>
           {(n) => (
@@ -362,13 +362,13 @@ function Avoiding() {
   const typed = signal("");
   return (
     <Card title="Keyboard avoidance" subtitle="Content outside scroll views">
-      <Segmented value={behavior()} onValueChange={(b) => behavior.set(b as "padding" | "height")}>
-        <SegmentedList size="sm" fill>
+      <Tabs value={behavior()} onValueChange={(b) => behavior.set(b as "padding" | "height")}>
+        <TabsList size="sm" fill>
           <Each of={behaviors}>
-            {(b) => <SegmentedItem value={b().value}>{b().label}</SegmentedItem>}
+            {(b) => <TabsTrigger value={b().value}>{b().label}</TabsTrigger>}
           </Each>
-        </SegmentedList>
-      </Segmented>
+        </TabsList>
+      </Tabs>
       <View
         style={{
           height: 200,

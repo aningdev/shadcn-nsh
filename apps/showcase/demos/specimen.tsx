@@ -21,9 +21,9 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/package
 import { Input } from "@/packages/ui/input";
 import { ProgressiveBlur, ThemedSurface } from "@/packages/ui/lib/surface";
 import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
-import { Segmented, SegmentedItem, SegmentedList } from "@/packages/ui/segmented";
 import { Slider } from "@/packages/ui/slider";
 import { Switch } from "@/packages/ui/switch";
+import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { DemoCard, DemoPage, DemoRow } from "../kit";
 
@@ -283,12 +283,12 @@ export function SpecimenDemo() {
             style={{ width: 220 }}
           />
           <Input value={title()} placeholder="Title" onChange={({ value }) => title.set(value)} />
-          <Segmented value={column()} onValueChange={(value) => column.set(value)}>
-            <SegmentedList>
-              <SegmentedItem value="type">Type</SegmentedItem>
-              <SegmentedItem value="write">Write</SegmentedItem>
-            </SegmentedList>
-          </Segmented>
+          <Tabs value={column()} onValueChange={(value) => column.set(value)}>
+            <TabsList>
+              <TabsTrigger value="type">Type</TabsTrigger>
+              <TabsTrigger value="write">Write</TabsTrigger>
+            </TabsList>
+          </Tabs>
         </DemoCard>
         <DemoCard title="Theme contract" subtitle="Resolved from the active theme">
           <View style={{ gap: 4 }}>

@@ -225,19 +225,6 @@
       ]
     },
     {
-      "name": "system-segmented",
-      "type": "registry:lib",
-      "title": "System segmented control",
-      "description": "Shared segment registration and the decision to draw one nsh/mobile segmented control.",
-      "files": [
-        {
-          "path": "packages/ui/lib/system-segmented.tsx",
-          "type": "registry:lib",
-          "target": "lib/ui/system-segmented.tsx"
-        }
-      ]
-    },
-    {
       "name": "field-state",
       "type": "registry:lib",
       "title": "Field state",
@@ -702,19 +689,6 @@
           "path": "packages/ui/tabs.tsx",
           "type": "registry:ui",
           "target": "components/ui/tabs.tsx"
-        }
-      ]
-    },
-    {
-      "name": "segmented",
-      "type": "registry:ui",
-      "title": "Segmented",
-      "description": "A sunk track whose raised thumb springs to the selected segment.",
-      "files": [
-        {
-          "path": "packages/ui/segmented.tsx",
-          "type": "registry:ui",
-          "target": "components/ui/segmented.tsx"
         }
       ]
     },

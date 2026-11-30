@@ -8,7 +8,7 @@ import { Text as __Text, View as __View } from "nsh";
 import { platform as __platform, token, windowSize as __windowSize } from "nsh";
 
 import { insetSurface, sectionSurface } from "@/packages/ui/lib/surface";
-import { Segmented as SegmentedRoot, SegmentedItem, SegmentedList } from "@/packages/ui/segmented";
+import { Tabs as TabsRoot, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 import { Toggle } from "@/packages/ui/toggle";
 
 // A view this file makes is made once: it holds its children as a value, not behind a `children`
@@ -320,7 +320,7 @@ export function Chips<T extends string | number>(props: {
 
 /**
  * The gallery's `Segmented` (one object of options and a value) over this library's parts:
- * `Segmented` holds the value, `SegmentedList` is the track, `SegmentedItem` each option.
+ * `Tabs` holds the value, `TabsList` is the track, `TabsTrigger` each option.
  */
 function GallerySegmented(props: {
   options: readonly { value: string; label: string; count?: number }[];
@@ -330,14 +330,14 @@ function GallerySegmented(props: {
   fill?: boolean;
 }) {
   return (
-    <SegmentedRoot value={props.value} onValueChange={props.onChange}>
-      <SegmentedList size={props.size} fill={props.fill}>
+    <TabsRoot value={props.value} onValueChange={props.onChange}>
+      <TabsList size={props.size} fill={props.fill}>
         {props.options.map((option) => (
-          <SegmentedItem value={option.value} count={option.count}>
+          <TabsTrigger value={option.value} count={option.count}>
             {option.label}
-          </SegmentedItem>
+          </TabsTrigger>
         ))}
-      </SegmentedList>
-    </SegmentedRoot>
+      </TabsList>
+    </TabsRoot>
   );
 }

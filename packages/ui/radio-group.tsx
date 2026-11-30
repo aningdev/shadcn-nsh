@@ -56,7 +56,7 @@ export type RadioProps = Omit<BaseRadioProps, "children"> & {
   variant?: RadioVariant;
   /**
    * Its ring ahead of the label (the default). `false` draws only what the radio's props
-   * and children give it: a segment of a `segmentedLook` track (`segmentedLook().segment`
+   * and children give it: a segment of a `tabsLook` track (`tabsLook().tab`
    * for the radio, its `thumbStyle` as the checked style, its `label` for the text), where
    * the track and the thumb are the control.
    */

@@ -23,7 +23,7 @@ import {
   paginationItemClass,
   type PaginationItemState,
 } from "@/packages/ui/pagination";
-import { Segmented, SegmentedItem, SegmentedList } from "@/packages/ui/segmented";
+import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { DemoCard, DemoPage } from "../kit";
 import { CaptionRow, hint, LabeledToggle } from "./navigation-shared";
@@ -215,7 +215,7 @@ function TableFooter() {
       >
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <Text style={{ fontSize: 12, color: colors.mutedForeground }}>Rows per page</Text>
-          <Segmented
+          <Tabs
             value={size()}
             onValueChange={(next) => {
               // The row at the top stays on the page shown.
@@ -224,10 +224,10 @@ function TableFooter() {
               page.set(Math.floor((row - 1) / Number(next)) + 1);
             }}
           >
-            <SegmentedList size="sm">
-              <Each of={sizes}>{(s) => <SegmentedItem value={s()}>{s()}</SegmentedItem>}</Each>
-            </SegmentedList>
-          </Segmented>
+            <TabsList size="sm">
+              <Each of={sizes}>{(s) => <TabsTrigger value={s()}>{s()}</TabsTrigger>}</Each>
+            </TabsList>
+          </Tabs>
         </View>
         <Pagination
           page={page()}
@@ -346,13 +346,13 @@ function Archive() {
       <If when={pointer}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <Text style={{ fontSize: 12, color: colors.mutedForeground }}>Pages shown</Text>
-          <Segmented value={visible()} onValueChange={(v) => visible.set(v as "5" | "7" | "9")}>
-            <SegmentedList size="sm">
-              <SegmentedItem value="5">5</SegmentedItem>
-              <SegmentedItem value="7">7</SegmentedItem>
-              <SegmentedItem value="9">9</SegmentedItem>
-            </SegmentedList>
-          </Segmented>
+          <Tabs value={visible()} onValueChange={(v) => visible.set(v as "5" | "7" | "9")}>
+            <TabsList size="sm">
+              <TabsTrigger value="5">5</TabsTrigger>
+              <TabsTrigger value="7">7</TabsTrigger>
+              <TabsTrigger value="9">9</TabsTrigger>
+            </TabsList>
+          </Tabs>
         </View>
       </If>
       <Pagination

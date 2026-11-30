@@ -65,7 +65,7 @@ import {
   MessageScrollerViewport,
 } from "@/packages/ui/message-scroller";
 import { Pressable } from "@/packages/ui/pressable";
-import { Segmented, SegmentedItem, SegmentedList } from "@/packages/ui/segmented";
+import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 import {
   Trace,
   TraceCollapsible,
@@ -1173,18 +1173,18 @@ export function ChatDemo() {
                 </RoundButton>
               </View>
               <View style={{ flex: 1 }}>
-                <Segmented
+                <Tabs
                   value={engine()}
                   onValueChange={(v) => !streaming() && engine.set(v as Engine)}
                 >
-                  <SegmentedList size="sm">
+                  <TabsList size="sm">
                     <Each of={engines}>
                       {(option) => (
-                        <SegmentedItem value={option().value}>{option().label}</SegmentedItem>
+                        <TabsTrigger value={option().value}>{option().label}</TabsTrigger>
                       )}
                     </Each>
-                  </SegmentedList>
-                </Segmented>
+                  </TabsList>
+                </Tabs>
               </View>
               <If
                 when={streaming()}

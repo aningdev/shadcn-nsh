@@ -20,8 +20,8 @@ import { Button } from "@/packages/ui/button";
 import { Icon } from "@/packages/ui/lib/icons";
 import { controlSize, insetSurface, listRow, RowLabel } from "@/packages/ui/lib/surface";
 import { Radio, RadioGroup, RadioRing } from "@/packages/ui/radio-group";
-import { Segmented, SegmentedItem, SegmentedList } from "@/packages/ui/segmented";
 import { Switch } from "@/packages/ui/switch";
+import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { DemoCard, DemoPage } from "../kit";
 
@@ -315,19 +315,19 @@ function Settings(props: { log: (text: string) => void }) {
         <AccordionItem value="display">
           <Heading title="Display" detail={`Text size: ${textSize()}`} />
           <AccordionPanel reveal accessibilityLabel="Display">
-            <Segmented
+            <Tabs
               value={textSize()}
               onValueChange={(value) => {
                 textSize.set(value as "small" | "default" | "large");
                 props.log(`Text size: ${value}`);
               }}
             >
-              <SegmentedList size={pointer ? "sm" : "default"} fill>
-                <SegmentedItem value="small">Small</SegmentedItem>
-                <SegmentedItem value="default">Default</SegmentedItem>
-                <SegmentedItem value="large">Large</SegmentedItem>
-              </SegmentedList>
-            </Segmented>
+              <TabsList size={pointer ? "sm" : "default"} fill>
+                <TabsTrigger value="small">Small</TabsTrigger>
+                <TabsTrigger value="default">Default</TabsTrigger>
+                <TabsTrigger value="large">Large</TabsTrigger>
+              </TabsList>
+            </Tabs>
             <View style={{ ...insetSurface(), padding: 12 }}>
               <Text
                 style={{

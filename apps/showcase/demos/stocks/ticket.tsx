@@ -28,7 +28,7 @@ import {
 import { Button } from "@/packages/ui/button";
 import { Icon } from "@/packages/ui/lib/icons";
 import { Pressable } from "@/packages/ui/pressable";
-import { Segmented, SegmentedItem, SegmentedList } from "@/packages/ui/segmented";
+import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { grouped, price, type Stock } from "./market";
 
@@ -210,13 +210,13 @@ export function Ticket(props: {
           simulated · nothing is sent
         </Text>
       </View>
-      <Segmented value={props.side()} onValueChange={(next) => props.onSide(next as Side)}>
-        <SegmentedList>
+      <Tabs value={props.side()} onValueChange={(next) => props.onSide(next as Side)}>
+        <TabsList>
           <Each of={sides}>
-            {(option) => <SegmentedItem value={option().value}>{option().label}</SegmentedItem>}
+            {(option) => <TabsTrigger value={option().value}>{option().label}</TabsTrigger>}
           </Each>
-        </SegmentedList>
-      </Segmented>
+        </TabsList>
+      </Tabs>
       <View style={{ gap: terminal ? 0 : 8 }}>
         <View style={{ flexDirection: "row", alignItems: "baseline" }}>
           <Text style={{ flex: 1, fontSize: 14, color: colors.mutedForeground }}>Limit price</Text>

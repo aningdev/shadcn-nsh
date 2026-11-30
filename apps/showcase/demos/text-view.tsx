@@ -9,7 +9,7 @@ import { Button } from "@/packages/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/packages/ui/card";
 import { ImageViewer } from "@/packages/ui/image-viewer";
 import { Icon } from "@/packages/ui/lib/icons";
-import { Segmented, SegmentedItem, SegmentedList } from "@/packages/ui/segmented";
+import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 import {
   TextView,
   textViewCaretClass,
@@ -642,19 +642,19 @@ function SelectionRead() {
           markdown={ANSWER}
           onSelectionChange={() => void read()}
         />
-        <Segmented
+        <Tabs
           value={format()}
           onValueChange={(next) => {
             format.set(next as Format);
             void read();
           }}
         >
-          <SegmentedList>
+          <TabsList>
             <Each of={FORMATS}>
-              {(item) => <SegmentedItem value={item().value}>{item().label}</SegmentedItem>}
+              {(item) => <TabsTrigger value={item().value}>{item().label}</TabsTrigger>}
             </Each>
-          </SegmentedList>
-        </Segmented>
+          </TabsList>
+        </Tabs>
         <View style={{ ...rounded(shape.control), backgroundColor: colors.muted, padding: 12 }}>
           <Text
             style={{
@@ -697,13 +697,13 @@ export function TextViewDemo() {
   return (
     <DemoPage title="TextView">
       <View style={{ gap: 16 }}>
-        <Segmented value={tab()} onValueChange={(next) => tab.set(next as Tab)}>
-          <SegmentedList fill>
+        <Tabs value={tab()} onValueChange={(next) => tab.set(next as Tab)}>
+          <TabsList fill>
             <Each of={TABS}>
-              {(item) => <SegmentedItem value={item().value}>{item().label}</SegmentedItem>}
+              {(item) => <TabsTrigger value={item().value}>{item().label}</TabsTrigger>}
             </Each>
-          </SegmentedList>
-        </Segmented>
+          </TabsList>
+        </Tabs>
         <Each of={TABS.filter((item) => item.value === tab())}>{(item) => item().body()}</Each>
       </View>
     </DemoPage>

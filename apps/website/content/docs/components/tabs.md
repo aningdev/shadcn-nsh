@@ -41,13 +41,14 @@ its labels and its rule. A touch screen always spans the row, and `fill` spans i
 
 The chosen tab is a plate on the track — the theme's `plate`, a labelled block inside the well —
 and a tab's own box is that plate's box, so the pointer's hover shade covers exactly where the pill
-is.
+is. Where `nsh/mobile` haptics are available, a drawn trigger ticks only when the user changes the
+selection; the app setting a value never ticks, and a system control keeps its own feedback.
 
-On iOS with the Apple theme, a default `TabsList` whose triggers are plain string labels (no icon,
-count, `accessibilityLabel` or look override) is drawn as one `UISegmentedControl`. The system owns
-its look, motion, haptics and VoiceOver; `Tabs` still holds the value, selecting a segment switches
-the panel, and a disabled trigger becomes a disabled segment. The `line` variant, a custom trigger
-and every other theme or platform keep the drawn strip.
+On iOS with the Apple theme, a default `TabsList` whose triggers are plain string labels (no count,
+`accessibilityLabel` or look override) is drawn as one `UISegmentedControl`. The system owns its
+look, motion, haptics and VoiceOver; `Tabs` still holds the value, selecting a segment switches the
+panel, and a disabled trigger becomes a disabled segment. A counted trigger, a `sm` list, the `line`
+variant, a custom trigger and every other theme or platform keep the drawn strip.
 
 ## Composition
 
@@ -61,6 +62,36 @@ Tabs
 ```
 
 ## Examples
+
+### Size
+
+`size` belongs to the `default` variant: `default` uses `controlSize.tabs` (the theme's tallest
+control), `sm` the theme's small control height with a smaller label. The `line` variant ignores
+`size`. On iOS a `sm` list stays drawn.
+
+```tsx
+<Tabs defaultValue="left">
+  <TabsList size="sm">
+    <TabsTrigger value="left">Left</TabsTrigger>
+    <TabsTrigger value="right">Right</TabsTrigger>
+  </TabsList>
+</Tabs>
+```
+
+### Count
+
+A `count` sits in a capsule after the label. A counted trigger keeps the drawn strip on iOS, since
+the system control has no count.
+
+```tsx
+<Tabs defaultValue="inbox">
+  <TabsList>
+    <TabsTrigger value="inbox" count={12}>
+      Inbox
+    </TabsTrigger>
+  </TabsList>
+</Tabs>
+```
 
 ### Underline
 
@@ -79,13 +110,31 @@ Tabs
 </TabsList>
 ```
 
+### Tabs as a value picker (no TabsContent)
+
+The root holds the value; an app can use the list without any panels and read the value itself.
+
+```tsx
+<Tabs value={view()} onValueChange={setView}>
+  <TabsList size="sm" fill>
+    <TabsTrigger value="list" count={12}>
+      List
+    </TabsTrigger>
+    <TabsTrigger value="board">Board</TabsTrigger>
+    <TabsTrigger value="calendar" disabled>
+      Calendar
+    </TabsTrigger>
+  </TabsList>
+</Tabs>
+```
+
 ## API
 
 | Part          | Props                                                       | Description                                                                                                                                                |
 | ------------- | ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Tabs`        | `value`, `defaultValue`, `onValueChange`, `orientation`     | Holds the selected value and lays its list and panel out                                                                                                   |
-| `TabsList`    | `variant`, `fill`, and every `nsh/base` Tabs prop           | The tablist: `default` the pill track of `tabsLook` (or a system segmented control on iOS), `line` the underlined strip; as wide as its tabs unless `fill` |
-| `TabsTrigger` | `value`, and every `nsh/base` Tab prop                      | One tab; a string child is its label, drawn with `TabTitle`                                                                                                |
+| `TabsList`    | `variant`, `size`, `fill`, and every `nsh/base` Tabs prop   | The tablist: `default` the pill track of `tabsLook` (or a system segmented control on iOS), `line` the underlined strip; as wide as its tabs unless `fill` |
+| `TabsTrigger` | `value`, `count`, and every `nsh/base` Tab prop             | One tab; a string child is its label, drawn with `TabTitle`, with an optional count                                                                        |
 | `TabsContent` | `value`                                                     | The panel for one value, hidden (not unmounted) while another is selected                                                                                  |
 | `TabTitle`    | `name`, `selected`, `count`, `icon`, `underline`, `onWidth` | The label to pair with a tab: the icon's two tints crossing over, a count in a capsule                                                                     |
 
@@ -110,10 +159,11 @@ Tabs
 
 <!-- api:TabsList -->
 
-| Prop      | Type                  | Default |
-| --------- | --------------------- | ------- |
-| `variant` | `"default" \| "line"` |         |
-| `fill`    | `Live<boolean>`       |         |
+| Prop      | Type                  | Default     |
+| --------- | --------------------- | ----------- |
+| `variant` | `"default" \| "line"` |             |
+| `size`    | `"sm" \| "default"`   | `"default"` |
+| `fill`    | `Live<boolean>`       |             |
 
 <!-- /api -->
 
@@ -124,6 +174,7 @@ Tabs
 | Prop       | Type                    | Default |
 | ---------- | ----------------------- | ------- |
 | `value`    | `string`                |         |
+| `count`    | `number`                |         |
 | `children` | `string \| JSX.Element` |         |
 
 <!-- /api -->

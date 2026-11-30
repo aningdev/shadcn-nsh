@@ -55,10 +55,10 @@ import { PopIn } from "@/packages/ui/lib/popup";
 import { plainRow } from "@/packages/ui/lib/surface";
 import { Pressable } from "@/packages/ui/pressable";
 import { Progress } from "@/packages/ui/progress";
-import { Segmented, SegmentedItem, SegmentedList } from "@/packages/ui/segmented";
 import { Stat } from "@/packages/ui/stat";
 import { Status } from "@/packages/ui/status";
 import { Switch } from "@/packages/ui/switch";
+import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 import { TitleBar, WindowControls, WindowResizeEdges } from "@/packages/ui/title-bar";
 import { toast, Toaster } from "@/packages/ui/toast";
 import { Toolbar } from "@/packages/ui/toolbar";
@@ -490,16 +490,16 @@ function ThisWindow() {
         <Stat label="Display" value={state()?.display?.name || "—"} width="50%" truncate />
         <Stat label="Scale" value={state() ? `${state()!.scaleFactor}×` : "—"} width="50%" />
       </View>
-      <Segmented
+      <Tabs
         value={state()?.mode ?? "normal"}
         onValueChange={(mode) => win.setMode(mode as WindowMode)}
       >
-        <SegmentedList fill accessibilityLabel="Window mode">
+        <TabsList fill accessibilityLabel="Window mode">
           <Each of={MODES}>
-            {(mode) => <SegmentedItem value={mode().value}>{mode().label}</SegmentedItem>}
+            {(mode) => <TabsTrigger value={mode().value}>{mode().label}</TabsTrigger>}
           </Each>
-        </SegmentedList>
-      </Segmented>
+        </TabsList>
+      </Tabs>
       <View style={{ gap: 8 }}>
         <View style={{ flexDirection: "row", gap: 8 }}>
           <Button
@@ -630,13 +630,13 @@ function Inspector() {
           />
         </Labeled>
         <Labeled label="Text size">
-          <Segmented value={doc.size()} onValueChange={(v) => doc.size.set(v as TextSize)}>
-            <SegmentedList size="sm" fill accessibilityLabel="Text size">
-              <SegmentedItem value="s">Small</SegmentedItem>
-              <SegmentedItem value="m">Medium</SegmentedItem>
-              <SegmentedItem value="l">Large</SegmentedItem>
-            </SegmentedList>
-          </Segmented>
+          <Tabs value={doc.size()} onValueChange={(v) => doc.size.set(v as TextSize)}>
+            <TabsList size="sm" fill accessibilityLabel="Text size">
+              <TabsTrigger value="s">Small</TabsTrigger>
+              <TabsTrigger value="m">Medium</TabsTrigger>
+              <TabsTrigger value="l">Large</TabsTrigger>
+            </TabsList>
+          </Tabs>
         </Labeled>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, minHeight: 28 }}>
           <Text style={{ flex: 1, fontSize: size.body, color: colors.foreground }}>Monospace</Text>

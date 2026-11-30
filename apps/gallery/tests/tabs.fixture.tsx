@@ -1,6 +1,6 @@
 import { mount, signal, Text, View } from "nsh";
 
-import { Button, Segmented, SegmentedItem, SegmentedList } from "../../../packages/ui";
+import { Button, Tabs, TabsList, TabsTrigger } from "../../../packages/ui";
 
 /** The drawn path: no system control on this platform, so every item is a tab and reports back. */
 function App() {
@@ -11,27 +11,27 @@ function App() {
 
   return (
     <View>
-      <Segmented
+      <Tabs
         value={value()}
         onValueChange={(next) => {
           value.set(next);
           changed.set(next);
         }}
       >
-        <SegmentedList>
-          <SegmentedItem value="day" onPress={() => pressed.set("day")}>
+        <TabsList>
+          <TabsTrigger value="day" onPress={() => pressed.set("day")}>
             Day
-          </SegmentedItem>
-          <SegmentedItem value="week" onPress={() => pressed.set("week")}>
+          </TabsTrigger>
+          <TabsTrigger value="week" onPress={() => pressed.set("week")}>
             Week
-          </SegmentedItem>
+          </TabsTrigger>
           <If when={extra()}>
-            <SegmentedItem value="month" onPress={() => pressed.set("month")}>
+            <TabsTrigger value="month" onPress={() => pressed.set("month")}>
               Month
-            </SegmentedItem>
+            </TabsTrigger>
           </If>
-        </SegmentedList>
-      </Segmented>
+        </TabsList>
+      </Tabs>
       <Text>{`value:${value()}`}</Text>
       <Text>{`change:${changed()}`}</Text>
       <Text>{`press:${pressed()}`}</Text>

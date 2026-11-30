@@ -23,7 +23,7 @@ import {
 
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
-import { Segmented, SegmentedItem, SegmentedList } from "@/packages/ui/segmented";
+import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { DemoPage } from "../kit";
 import { Card } from "./actions-shared";
@@ -554,19 +554,19 @@ function Layers() {
         </View>
         <View style={{ flex: 1, gap: 8 }}>
           <CaptionRow label="Opacity" note="Animated natively" />
-          <Segmented
+          <Tabs
             value={level()}
             onValueChange={(v) => {
               level.set(v as "0.2" | "0.45" | "1");
               void opacity.timing(Number(v), { duration: 260, easing: Easing.out(Easing.cubic) });
             }}
           >
-            <SegmentedList size="sm" fill>
-              <SegmentedItem value="0.2">0.2</SegmentedItem>
-              <SegmentedItem value="0.45">0.45</SegmentedItem>
-              <SegmentedItem value="1">1</SegmentedItem>
-            </SegmentedList>
-          </Segmented>
+            <TabsList size="sm" fill>
+              <TabsTrigger value="0.2">0.2</TabsTrigger>
+              <TabsTrigger value="0.45">0.45</TabsTrigger>
+              <TabsTrigger value="1">1</TabsTrigger>
+            </TabsList>
+          </Tabs>
         </View>
       </View>
     </Card>

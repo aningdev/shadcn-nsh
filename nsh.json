@@ -68,7 +68,6 @@
     "shadcn-nsh/resizable": "packages/ui/resizable.tsx",
     "shadcn-nsh/rich-editor": "packages/ui/rich-editor.tsx",
     "shadcn-nsh/scrollbar": "packages/ui/scrollbar.tsx",
-    "shadcn-nsh/segmented": "packages/ui/segmented.tsx",
     "shadcn-nsh/select": "packages/ui/select.tsx",
     "shadcn-nsh/separator": "packages/ui/separator.tsx",
     "shadcn-nsh/sheet": "packages/ui/sheet.tsx",

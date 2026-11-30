@@ -33,7 +33,6 @@ export * from "./radio-group";
 export * from "./resizable";
 export * from "./rich-editor";
 export * from "./scrollbar";
-export * from "./segmented";
 export * from "./select";
 export * from "./sheet";
 export * from "./slider";

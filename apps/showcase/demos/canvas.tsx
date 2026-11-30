@@ -24,8 +24,8 @@ import {
 } from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import { Segmented, SegmentedItem, SegmentedList } from "@/packages/ui/segmented";
 import { Stat } from "@/packages/ui/stat";
+import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import logo from "../assets/logo@2x.png";
 import mark from "../assets/mark.svg";
@@ -110,13 +110,13 @@ const presetOf = (value: string): Preset =>
 /** The presets, in the gallery's segmented control. */
 function PresetChoice(props: { value: Preset; onChange: (next: Preset) => void }) {
   return (
-    <Segmented value={props.value} onValueChange={(next) => props.onChange(presetOf(next))}>
-      <SegmentedList>
-        <SegmentedItem value="idle">Idle</SegmentedItem>
-        <SegmentedItem value="cruise">Cruise</SegmentedItem>
-        <SegmentedItem value="peak">Peak</SegmentedItem>
-      </SegmentedList>
-    </Segmented>
+    <Tabs value={props.value} onValueChange={(next) => props.onChange(presetOf(next))}>
+      <TabsList>
+        <TabsTrigger value="idle">Idle</TabsTrigger>
+        <TabsTrigger value="cruise">Cruise</TabsTrigger>
+        <TabsTrigger value="peak">Peak</TabsTrigger>
+      </TabsList>
+    </Tabs>
   );
 }
 

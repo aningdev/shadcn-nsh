@@ -1,12 +1,13 @@
 // The official tabs scene (`references/nsh/website/demos/el-tabs.tsx`) with this library's parts:
-// a pill strip as wide as its tabs switching a card of figures, and an underlined strip with counts
-// (one folder disabled), each press added to the inspector's log.
+// a pill strip as wide as its tabs switching a card of figures, an underlined strip with counts
+// (one folder disabled), and a small filled strip used as a value picker (`Tabs` without panels).
+// Every change is added to the inspector's log.
 import { mount, signal, Text, View } from "nsh";
 
 import { controlSize, plainRow, sectionSurface } from "@/packages/ui/lib/surface";
 import { TabTitle, Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
-import { DemoPage } from "./kit";
+import { DemoPage, DemoSection } from "./kit";
 import { desktop, Log, Split, ui } from "./stage";
 
 // What each section shows: the app switches the content by its own value.
@@ -48,6 +49,7 @@ const folders = [
 function App() {
   const section = signal("overview");
   const folder = signal("inbox");
+  const view = signal("List");
   const events = signal<string[]>([]);
   const log = (line: string) => events.set([line, ...events()].slice(0, 3));
   const current = () => sections.find((s) => s.id === section())!;
@@ -63,14 +65,18 @@ function App() {
       <Split
         gap={14}
         inspector={
-          <Log title={`onPress · ${section()}, ${folder()}`} lines={events()} minHeight={76} />
+          <Log
+            title={`onValueChange · ${section()}, ${folder()}, ${view()}`}
+            lines={events()}
+            minHeight={76}
+          />
         }
       >
         <Tabs value={section()} onValueChange={(value) => section.set(value)}>
           {/* A tab list on a sunken track, as wide as its tabs: the indicator is the theme's chosen
               block inside it — a capsule where the theme draws one — a step in from the track's
               corners (`fill` spans the row instead). */}
-          <TabsList variant="default">
+          <TabsList variant="default" size="default">
             {sections.map((s) => (
               <TabsTrigger value={s.id} onPress={() => log(`${s.label} pressed`)}>
                 <TabTitle name={s.label} selected={section() === s.id} />
@@ -123,6 +129,30 @@ function App() {
               ))}
             </TabsList>
           </Tabs>
+        </View>
+
+        {/* A value picker: no `TabsContent`, the app reads the root's value. `sm` is as tall as a
+            small button, `fill` shares the row, `count` sits in a capsule, a disabled tab dims. */}
+        <View style={sectionSurface({ padded: true })}>
+          <DemoSection title="Value picker · small and filled" axis="block">
+            <Tabs
+              value={view()}
+              onValueChange={(value) => {
+                view.set(value);
+                log(`${value} chosen`);
+              }}
+            >
+              <TabsList size="sm" fill>
+                <TabsTrigger value="List" count={12}>
+                  List
+                </TabsTrigger>
+                <TabsTrigger value="Board">Board</TabsTrigger>
+                <TabsTrigger value="Calendar" disabled>
+                  Calendar
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </DemoSection>
         </View>
       </Split>
     </DemoPage>
