@@ -25,17 +25,17 @@ Windows 的平台主题（`id: "winui"`，标签 WinUI 3）。`nativeTheme()` �
 
 ## 关键控件与有意取舍
 
-| 控件     | 本主题怎么画                                                                              | 为什么这样做 / 不做什么                       |
-| -------- | ----------------------------------------------------------------------------------------- | --------------------------------------------- |
-| Button   | 轮廓边走 `raised` 的斜面。破坏性无边                                                      | 圆角留在 `control` 4，不改成胶囊。按下是换色  |
-| Field    | 底 `surface`，四边 `line`，底边 `input`；焦点线宽 2、色 `brand`                           | WinUI 的浅盒加深底边（`ControlStrongStroke`） |
-| Choice   | 20 / 24 方，角 4 / 6，边宽 1、色 `input`。选中面与 radio 选中面都是 `primary`。勾 12 / 14 | 勾选与单选都填 Accent，不把 radio 留空        |
-| Switch   | 轨道 40×20 / 44×22。关态边 1、开态边 0。旋钮 12 / 14，按下 17×14 / 19×16（变宽）          | 按下只拉宽旋钮。不另做拖拽透镜                |
-| Slider   | 轨 4 / 6，带宽 32 / 36，面 `input`。旋钮 18 / 24，按下 18 / 36。内点 `mark` 12 / 16       | 轨道用 `input`，不是品牌填充                  |
-| Progress | 高 3，面 `input`                                                                          | 与滑块轨道同一角色，比 M3 更细                |
-| Tabs     | 轨道有 `line` 边，角 `control`                                                            | 分段条带边，不是无边色板                      |
-| Menubar  | `bar: "none"`                                                                             | 菜单条不另加底                                |
-| Mica     | 不作为 `material.kind`                                                                    | 窗口级 Mica 属于应用壳。浮层用上表的 Acrylic  |
+| 控件     | 本主题怎么画                                                                                           | 为什么这样做 / 不做什么                                                           |
+| -------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| Button   | 轮廓边走 `raised` 的斜面。破坏性无边                                                                   | 圆角留在 `control` 4，不改成胶囊。按下是换色                                      |
+| Field    | 底 `surface`，四边 `line`，底边 `input`；焦点线宽 2、色 `brand`                                        | WinUI 的浅盒加深底边（`ControlStrongStroke`）                                     |
+| Choice   | 20 / 24 方，角 4 / 6，边宽 1、色 `input`。选中面与 radio 选中面都是 `primary`。点 12，悬停 14，按下 10 | 勾选与单选都填 Accent。点尺寸见 `RadioButton_themeresources.xaml` 的 `CheckGlyph` |
+| Switch   | 轨道 40×20 / 44×22。关态边 1、开态边 0。旋钮 12 / 14，按下 17×14 / 19×16（变宽）                       | 按下只拉宽旋钮。不另做拖拽透镜                                                    |
+| Slider   | 轨 4 / 6，带宽 32 / 36，面 `input`。旋钮 18 / 24，按下 18 / 36。内点 `mark` 12 / 16                    | 轨道用 `input`，不是品牌填充                                                      |
+| Progress | 高 3，面 `input`                                                                                       | 与滑块轨道同一角色，比 M3 更细                                                    |
+| Tabs     | 轨道有 `line` 边，角 `control`                                                                         | 分段条带边，不是无边色板                                                          |
+| Menubar  | `bar: "none"`                                                                                          | 菜单条不另加底                                                                    |
+| Mica     | 不作为 `material.kind`                                                                                 | 窗口级 Mica 属于应用壳。浮层用上表的 Acrylic                                      |
 
 对比度豁免：按下强调面的前景对背景（`TextOnAccentFillColorSecondary` on `AccentFillColorTertiary`）。
 

@@ -1,10 +1,8 @@
 // A radio group: the look (`RadioRing`) and the `Radio` / `RadioGroup` that wear it.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { ViewStyle } from "nsh";
-import { reduceMotion, View } from "nsh";
-import type { JSX } from "nsh";
-import { context, split } from "nsh";
+import type { JSX, ViewStyle } from "nsh";
+import { context, reduceMotion, split, View } from "nsh";
 import {
   Radio as BaseRadio,
   RadioGroup as BaseRadioGroup,
@@ -184,8 +182,6 @@ export function RadioRing(props: {
   const look = () => choiceLook();
   const size = () => Math.round(look().box * scale);
   const height = () => terminalRingHeight(size());
-  /** The dot: the mark the theme draws inside the ring, at this tier. */
-  const dot = () => Math.round(look().mark * scale);
   const border = () => choiceEdge(look());
   /** A theme that leaves the box empty draws its mark as the ring itself, and keeps the edge while on. */
   const ringOnly = () => look().radioCheckedStyle === null;
@@ -206,9 +202,6 @@ export function RadioRing(props: {
         }
       : {};
   const dotStyle = (): ViewStyle => ({
-    width: dot(),
-    height: dot(),
-    borderRadius: dot() / 2,
     backgroundColor: ringOnly() ? colors.primary : colors.primaryForeground,
     opacity: on,
     transform: [{ scale: on.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }],
@@ -236,9 +229,28 @@ export function RadioRing(props: {
           fill={look().radioCheckedStyle}
         />
       )}
-      <View style={dotStyle()} />
+      <View class={radioDotClass(scale)} style={dotStyle()} />
     </View>
   );
+}
+
+/**
+ * The checked dot's size classes: the theme's mark at rest, and its pointer-over and pressed sizes
+ * under the radio's row (`group`), so hovering the label grows the dot as hovering the ring does.
+ * A theme that sets no hover or pressed size (`mark` again) gets one size.
+ */
+export function radioDotClass(scale = 1): string {
+  const look = choiceLook();
+  const size = (n: number) => Math.round(n * scale);
+  const box = (state: string, n: number) => `${state}w-[${size(n)}px] ${state}h-[${size(n)}px]`;
+  return [
+    "rounded-full",
+    box("", look.mark),
+    look.markHover === look.mark ? "" : box("group-hover:", look.markHover),
+    look.markPressed === look.mark ? "" : box("group-active:", look.markPressed),
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
 const RadioInvalidContext = context<Live<boolean> | null>(null);

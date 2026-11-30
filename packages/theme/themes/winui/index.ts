@@ -364,7 +364,10 @@ export const winui = defineTheme({
       edge: { width: 1, color: "input", disabled: "input" },
       checked: { face: "primary" },
       radioChecked: { face: "primary" },
+      // RadioButton_themeresources.xaml: CheckGlyph 12 at rest, 14 pointer-over, 10 pressed.
       mark: { pointer: 12, touch: 14 },
+      markHover: { pointer: 14, touch: 16 },
+      markPressed: { pointer: 10, touch: 12 },
     },
     switch: {
       track: { pointer: [40, 20], touch: [44, 22] },

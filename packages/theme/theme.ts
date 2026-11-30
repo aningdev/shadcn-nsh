@@ -1403,6 +1403,8 @@ function control0<K extends keyof ThemeSpec["controls"]>(name: K): ResolvedContr
         checkedStyle: checkedFace?.style ?? null,
         radioCheckedStyle: radioCheckedFace?.style ?? null,
         mark: readTiered(ch.mark),
+        markHover: readTiered(ch.markHover ?? ch.mark),
+        markPressed: readTiered(ch.markPressed ?? ch.mark),
       } as ResolvedControlMap[K];
     }
     case "switch": {
@@ -1496,6 +1498,14 @@ function control0<K extends keyof ThemeSpec["controls"]>(name: K): ResolvedContr
         ),
         hasGrooveShade: sl.shade !== "none",
         mark: readTiered(sl.mark),
+        dot: sl.knob.dot
+          ? {
+              size: readTiered(sl.knob.dot.size),
+              hover: readTiered(sl.knob.dot.hover ?? sl.knob.dot.size),
+              pressed: readTiered(sl.knob.dot.pressed ?? sl.knob.dot.size),
+              color: resolveColor(sl.knob.dot.color) ?? colors.primary,
+            }
+          : null,
       } as ResolvedControlMap[K];
     }
     case "progress": {
@@ -1587,6 +1597,10 @@ export interface ResolvedControlMap {
     readonly checkedStyle: ViewStyle | null;
     readonly radioCheckedStyle: ViewStyle | null;
     readonly mark: number;
+    /** The checked dot under the pointer. Equals `mark` when the theme sets no hover size. */
+    readonly markHover: number;
+    /** The checked dot while pressed. Equals `mark` when the theme sets no pressed size. */
+    readonly markPressed: number;
   };
   switch: {
     readonly width: number;
@@ -1623,6 +1637,16 @@ export interface ResolvedControlMap {
     readonly grooveShadow: string | undefined;
     readonly hasGrooveShade: boolean;
     readonly mark: number;
+    /**
+     * An accent dot inside the outer disc. `null` when the theme sets none, which leaves the
+     * thumb one disc (`mark` still draws the ring).
+     */
+    readonly dot: {
+      readonly size: number;
+      readonly hover: number;
+      readonly pressed: number;
+      readonly color: string;
+    } | null;
   };
   progress: {
     readonly height: number;
