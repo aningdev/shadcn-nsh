@@ -2,7 +2,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, StyleProp, TextStyle, TextProps, ViewProps, ViewStyle } from "nsh";
-import { context, horizontalSizeClass, platform, split, Text, token, View } from "nsh";
+import { context, horizontalSizeClass, platform, split, Text, View } from "nsh";
 import {
   Menu as BaseMenu,
   MenuButton as BaseMenuButton,
@@ -20,6 +20,7 @@ import {
 import {
   alpha,
   colors,
+  control,
   controlHeight,
   cornerCurve,
   feedback,
@@ -629,9 +630,10 @@ export const menuItemSize: MenuItemDimensions = {
   },
 };
 
-/** A row under the pointer or the keyboard (`hoverStyle`, `focusStyle`): a
- * flat neutral fill, the theme's `accent`. */
-export const menuHighlight = (): ViewStyle => ({ backgroundColor: token("accent") });
+/** A row under the pointer or the keyboard (`hoverStyle`, `focusStyle`): the list's pointer
+ * wash (`list.item.hover`). That is the theme's `accent` unless the theme sets another. A
+ * list's focused row still uses `list.item.highlight`. */
+export const menuHighlight = (): ViewStyle => ({ backgroundColor: control("list").hover });
 
 /**
  * A menu row's props (spread them on `nsh/base`'s `MenuItem`, or on a
@@ -640,7 +642,7 @@ export const menuHighlight = (): ViewStyle => ({ backgroundColor: token("accent"
  * `pad` in from its fill, its corners concentric with the popup's (`itemRadius`). A row grows to
  * its content: a note on a line under its label (`menuItemNote`) takes the room it needs, and
  * the rows keep `rowVerticalPad` apart. Under the pointer and under the keyboard alike it takes
- * the neutral `accent` fill (`menuHighlight`), so arrow keys show where
+ * the pointer wash (`menuHighlight`), so arrow keys show where
  * they are; pressed, a shade deeper; disabled, 50%. Its label takes
  * `menuItemLabel`, a note `menuItemNote`, an icon `menuItemGlyph`.
  */

@@ -22,6 +22,14 @@ function winuiAcrylic(
 
 /** WinUI's `ControlFillColorDefault`: the translucent face a standard control rests on. */
 const controlFill = { light: "oklch(1 0 0 / 0.702)", dark: "oklch(1 0 0 / 0.059)" } as const;
+/**
+ * SubtleFillColorSecondary (`Common_themeresources_any.xaml`): light `#09000000`
+ * (9/255 ≈ 0.035), dark `#0FFFFFFF` (15/255, the same 0.059 rounding as the flyout stroke).
+ */
+const subtleFill = {
+  light: "oklch(0 0 0 / 0.035)",
+  dark: "oklch(1 0 0 / 0.059)",
+} as const;
 
 export const winui = defineTheme({
   id: "winui",
@@ -445,7 +453,7 @@ export const winui = defineTheme({
       edge: { color: "none", width: 0 },
     },
     spinner: { trackOpacity: 0 },
-    list: { item: { highlight: "accent", edge: "none" } },
+    list: { item: { highlight: subtleFill, hover: subtleFill, edge: "none" } },
     tabs: {
       track: {
         face: { light: "oklch(0.94611 0 0)", dark: "oklch(0.23075 0 0)" },

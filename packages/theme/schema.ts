@@ -535,7 +535,10 @@ export interface ControlsSpec {
   };
   readonly list: {
     readonly item: {
-      readonly highlight: ColorExpr;
+      /** Focused or selected row. A pointer wash that differs lives on `hover`. */
+      readonly highlight: ModeOrFlat<ColorExpr>;
+      /** Pointer-over row. Defaults to `accent`; a theme may set another wash. */
+      readonly hover: ModeOrFlat<ColorExpr>;
       readonly edge: ColorExpr | "none";
     };
   };

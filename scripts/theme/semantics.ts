@@ -511,6 +511,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.spinner.trackOpacity": "环形加载器底环透明度",
   "controls.popup.corner": "弹出层圆角策略",
   "controls.list.item.highlight": "列表选中/聚焦项高亮底色",
+  "controls.list.item.hover": "列表行指针悬停底色",
   "controls.list.item.edge": "列表高亮项描边色",
   "controls.tabs.track.face": "标签栏轨道底色",
   "controls.tabs.track.edge": "标签栏轨道边色",

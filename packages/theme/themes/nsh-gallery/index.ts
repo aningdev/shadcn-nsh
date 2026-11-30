@@ -445,6 +445,7 @@ export const baseSpec: ThemeSpec = {
     list: {
       item: {
         highlight: { tint: "brand" },
+        hover: "accent",
         edge: { color: "brand", alpha: 0.3 },
       },
     },
