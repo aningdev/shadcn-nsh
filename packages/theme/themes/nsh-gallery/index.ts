@@ -342,6 +342,7 @@ export const baseSpec: ThemeSpec = {
     },
     badge: { corner: "control" },
     field: {
+      trigger: "field",
       ground: { light: "card", dark: "background" },
       shade: "inset",
       edge: { sides: true, color: "input", bottom: "input" },

@@ -16,6 +16,7 @@ import {
   colors,
   control,
   feedback,
+  focusRing,
   rounded,
   shape,
   stroke,
@@ -24,6 +25,8 @@ import {
   TERMINAL_COLUMN,
 } from "../theme";
 import {
+  buttonTriggerEdge,
+  buttonTriggerFace,
   fieldCorners,
   fieldDrawn,
   fieldEdgeWidths,
@@ -34,6 +37,7 @@ import {
   fieldRing,
   fieldSize,
   insetShade,
+  triggerIsButton,
 } from "./lib/field-look";
 import { joinFieldState } from "./lib/field-state";
 import { Icon, type IconNode } from "./lib/icons";
@@ -130,7 +134,7 @@ export type SelectTriggerProps = {
   invalid?: boolean;
   /** The app's own clear button lies over the end: room for it. */
   clearable?: boolean;
-  /** `pickerLook`'s `variant`: the field's well (the default) or an outline button. */
+  /** `pickerLook`'s `variant`: the field's well (the default) or an outline button, where the theme tells them apart (`field.trigger`). */
   variant?: PickerVariant;
   /** The chevron at the end (the default). */
   chevron?: boolean;
@@ -497,7 +501,7 @@ interface PickerLookOptions {
    * of its form (a date picker's and a color picker's too: in dark
    * shadcn's outline button is the input's fill and edge as well); `outline`:
    * an outline button on the raised surface, for a trigger that is not a
-   * form's field.
+   * form's field. Where `field.trigger` is `"button"` both are the standard button.
    */
   variant?: PickerVariant;
   /** It cannot be opened: takes the theme's disabled field where it states one, else 50%. */
@@ -522,7 +526,9 @@ function outlineFace(): ViewStyle {
  * well (`default`) or the raised surface (`outline`), its edge stronger under
  * the pointer and while the list is open, the danger tone while invalid (each
  * after the surface, which has an edge of its own), the fields' focus edge
- * while it has the keys, sunk to 70% while pressed, 50% while disabled.
+ * while it has the keys, sunk to 70% while pressed, 50% while disabled. Where the theme rests a
+ * trigger as a standard button (`field.trigger`), both variants wear that button's face, edge,
+ * hover, press and focus ring instead.
  *
  * Dimmed through `disabledStyle`, on the trigger's own `disabled`. The open
  * edge is in `style`, not `expandedStyle`: the trigger keeps the keyboard focus
@@ -536,10 +542,14 @@ function pickerLook(o?: PickerLookOptions) {
     get style(): ViewStyle {
       const clearable = !!read(o?.clearable);
       const field = fieldDrawn(control("field"));
+      // A trigger that rests as a standard button draws both variants as one.
+      const button = triggerIsButton();
       // A theme that states the ground a field that cannot be used turns over to paints the trigger
       // in it, edge and all (the surface's own stroke), rather than fading it.
       const off =
-        !outline && read(o?.disabled) && feedback.disabled.replaceFace ? feedback.disabled : null;
+        (button || !outline) && read(o?.disabled) && feedback.disabled.replaceFace
+          ? feedback.disabled
+          : null;
       return {
         flexDirection: "row",
         alignItems: "center",
@@ -556,25 +566,33 @@ function pickerLook(o?: PickerLookOptions) {
           : clearable
             ? clearInset() + controlSize.clear + 8
             : triggerPadding(),
-        ...(outline ? rounded(shape.control) : fieldCorners(field)),
-        ...(outline ? { borderWidth: stroke.control } : fieldEdgeWidths(field)),
-        ...(outline
-          ? outlineFace()
-          : off
-            ? off.style
-            : { backgroundColor: field.ground, ...insetShade() }),
+        ...(button
+          ? buttonTriggerFace(off?.style)
+          : {
+              ...(outline ? rounded(shape.control) : fieldCorners(field)),
+              ...(outline ? { borderWidth: stroke.control } : fieldEdgeWidths(field)),
+              ...(outline
+                ? outlineFace()
+                : off
+                  ? off.style
+                  : { backgroundColor: field.ground, ...insetShade() }),
+            }),
         ...(invalid()
-          ? { borderColor: colors.destructive }
-          : read(o?.open) &&
-              (outline
-                ? surface("raised").style.borderTopColor ===
-                  surface("raised").style.borderBottomColor
-                : fieldHasUniformEdge(field))
-            ? { borderColor: colors.faint }
-            : outline || off
-              ? {}
-              : fieldRestEdge(field)),
-        ...(terminal
+          ? button
+            ? buttonTriggerEdge(colors.destructive)
+            : { borderColor: colors.destructive }
+          : button
+            ? {}
+            : read(o?.open) &&
+                (outline
+                  ? surface("raised").style.borderTopColor ===
+                    surface("raised").style.borderBottomColor
+                  : fieldHasUniformEdge(field))
+              ? { borderColor: colors.faint }
+              : outline || off
+                ? {}
+                : fieldRestEdge(field)),
+        ...(terminal || button
           ? {}
           : field.focusLine
             ? { outlineStyle: "none", outlineWidth: 0 }
@@ -588,6 +606,7 @@ function pickerLook(o?: PickerLookOptions) {
     },
     get hoverStyle(): ViewStyle | undefined {
       if (invalid()) return undefined;
+      if (triggerIsButton()) return feedback.hoverSurface();
       if (outline) {
         const { borderTopColor, borderBottomColor } = surface("raised").style;
         return borderTopColor != null && borderTopColor !== borderBottomColor
@@ -599,11 +618,14 @@ function pickerLook(o?: PickerLookOptions) {
         : undefined;
     },
     get activeStyle(): ViewStyle {
-      return { opacity: feedback.passive.pressedOpacity };
+      return triggerIsButton() && !invalid()
+        ? feedback.press("surface", { scale: 1 }).activeStyle
+        : { opacity: feedback.passive.pressedOpacity };
     },
     // The border with the outline, which not every platform draws over it; `focus-visible` is above `hover` in the
     // states' order. Only for the keyboard: a click's focus, and the focus a closing list gives back, draw nothing.
     get focusVisibleStyle(): ViewStyle {
+      if (triggerIsButton()) return focusRing();
       const field = fieldDrawn(control("field"));
       const tone = fieldFocusTone(field, invalid());
       return terminal ? { borderColor: tone } : fieldFocusEdge(field, tone);

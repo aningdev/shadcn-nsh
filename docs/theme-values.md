@@ -282,6 +282,7 @@
 | `controls.button.destructive.edge` | 危险按钮的边 | `destructive/32` | `none` | `none` | `none` | `none` |
 | `controls.button.shade` | 按钮使用的表面角色 | `raised` | `raised` | `none` | `none` | `raised` |
 | `controls.badge.corner` | 徽章圆角策略 | `control` | `full` | `full` | `full` | `control` |
+| `controls.field.trigger` | 选择器触发器静止时画字段还是标准按钮 | `field` | `field` | `field` | `field` | `button` |
 | `controls.field.ground` | 输入框底色 | `card` / `background` | `background` / `input/30` | `card` / `surface` | `muted` | `surface` |
 | `controls.field.shade` | 输入框表面角色 | `inset` | `inset` | `inset` | `inset` | `inset` |
 | `controls.field.edge.sides` | 输入框是否绘制左右与上边框 | true | true | true | false | true |

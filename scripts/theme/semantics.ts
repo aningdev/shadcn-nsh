@@ -444,6 +444,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.button.destructive.edge": "危险按钮的边",
   "controls.button.shade": "按钮使用的表面角色",
   "controls.badge.corner": "徽章圆角策略",
+  "controls.field.trigger": "选择器触发器静止时画字段还是标准按钮",
   "controls.field.ground": "输入框底色",
   "controls.field.shade": "输入框表面角色",
   "controls.field.edge.sides": "输入框是否绘制左右与上边框",

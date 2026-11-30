@@ -420,6 +420,12 @@ export interface ControlsSpec {
   };
   readonly badge: { readonly corner: SlotCorner };
   readonly field: {
+    /**
+     * How a picker's trigger rests: `field` is the field's own well; `button` is the standard
+     * button's face and edge (`button.outline`), and a combobox shows the field's edge only
+     * while its input has the keys.
+     */
+    readonly trigger: "field" | "button";
     readonly ground: ModeOrFlat<ColorExpr>;
     readonly shade: SurfaceRole | "none";
     readonly edge: {

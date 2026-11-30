@@ -39,6 +39,8 @@ Windows 的平台主题（`id: "winui"`，标签 WinUI 3）。`nativeTheme()` �
 
 **标准按钮。** 依据 microsoft-ui-xaml `controls/dev/CommonStyles/Button_themeresources.xaml`，色值取同目录 `Common_themeresources_any.xaml`。静止、悬停、按下的底是 `ControlFillColorDefault` / `Secondary` / `Tertiary`（`controls.button.{secondary,outline}.face`、`feedback.hover.surface`、`feedback.press.surface`），半透明，随所在面合成。静止与悬停的边是 `ControlElevationBorderBrush`：3px 渐变在 1px 处由 `ControlStrokeColorSecondary` 过渡到 `Default`，亮色经 `ScaleY=-1` 翻到底边，暗色在顶边，写成 `surfaces.raised` 的 `borderTop` / `borderBottom`。按下的边是一圈 `ControlStrokeColorDefault`，字色 `TextFillColorSecondary`（`muted-foreground`）。
 
+**选择器触发器。** `controls.field.trigger` 为 `"button"`，面和边沿用上面的标准按钮。依据 `controls/dev/ComboBox/ComboBox_themeresources.xaml`（`ComboBoxBackground*` 取 `ControlFillColorDefault` / `Secondary` / `Tertiary` / `Disabled`，`ComboBoxBorderBrush` 与 `PointerOver` 为 `ControlElevationBorderBrush`），以及 `controls/dev/CommonStyles/` 的 `CalendarDatePicker`、`DatePicker`、`TimePicker`_themeresources.xaml（同一组静止与悬停资源）。可编辑 combobox 只在输入时换成 TextBox 的外观（`TextBoxFocused` 状态）：字段底、边与 Accent 底线。
+
 对比度豁免：按下强调面的前景对背景（`TextOnAccentFillColorSecondary` on `AccentFillColorTertiary`）。
 
 ## 验证

@@ -12,8 +12,10 @@ import {
   control,
   cornerCurve,
   feedback,
+  focusRing,
   font,
   metrics,
+  rounded,
   shape,
   stroke,
   surface,
@@ -42,6 +44,30 @@ export function fieldDrawn(field: FieldLook): FieldLook {
     sideColor: colors.input,
     bottomColor: colors.input,
   };
+}
+
+/** Whether a picker's trigger rests as a standard button (`field.trigger`); a terminal keeps its box. */
+export function triggerIsButton(): boolean {
+  return !terminal && control("field").trigger === "button";
+}
+
+/**
+ * The standard button's resting box, for a trigger that rests as one: the outline button's face
+ * and edge (`button.outline`) and the control's corners. `off` is the theme's disabled box, where
+ * it states one: it takes the face's and the edge's place.
+ */
+export function buttonTriggerFace(off?: ViewStyle | null): ViewStyle {
+  const { face, edge } = control("button").outline;
+  return {
+    borderWidth: stroke.control,
+    ...rounded(shape.control),
+    ...(off ?? { backgroundColor: face ?? "transparent", ...edge }),
+  };
+}
+
+/** One color on every side of a button trigger, over an edge whose top and bottom strokes differ. */
+export function buttonTriggerEdge(color: string): ViewStyle {
+  return { borderColor: color, borderTopColor: color, borderBottomColor: color };
 }
 
 /**
@@ -689,34 +715,47 @@ export function timeFieldClass(): string {
 /**
  * A time field's props (`style`, `hoverStyle`, `focusWithinStyle`, `disabledStyle`, and `class` in a
  * terminal): aligns the well with `fieldLook()` so segments share the theme's field fill, corners,
- * edge widths, and smooth focus halo.
+ * edge widths, and smooth focus halo. Where the theme rests a picker as a standard button
+ * (`field.trigger`), the box wears that button's face, edge, hover and focus ring instead.
  */
 export function timeFieldLook(o?: {
   invalid?: Live<boolean>;
   disabled?: Live<boolean>;
   style?: Live<ViewStyle>;
 }) {
+  const box = (): ViewStyle => ({
+    height: fieldSize.height,
+    paddingHorizontal: pointer ? 8 : 12,
+    ...read(o?.style),
+  });
+  const replaced = () => !!read(o?.disabled) && feedback.disabled.replaceFace;
   const well = fieldLook({
     invalid: o?.invalid,
     disabled: o?.disabled,
-    style: () => ({
-      height: fieldSize.height,
-      paddingHorizontal: pointer ? 8 : 12,
-      ...read(o?.style),
-    }),
+    style: box,
   });
   return {
     get class(): string {
       return terminal ? timeFieldClass() : "";
     },
     get style(): ViewStyle {
-      return well.style;
+      if (!triggerIsButton()) return well.style;
+      return {
+        flexDirection: "row",
+        alignItems: "center",
+        ...buttonTriggerFace(replaced() ? feedback.disabled.style : null),
+        ...(read(o?.invalid) ? buttonTriggerEdge(colors.destructive) : {}),
+        transitionProperty: "border-color, background-color, opacity",
+        transitionDuration: reduceMotion() ? 0 : 150,
+        ...box(),
+      };
     },
     get hoverStyle(): ViewStyle | undefined {
-      return well.hoverStyle;
+      if (!triggerIsButton()) return well.hoverStyle;
+      return read(o?.invalid) || read(o?.disabled) ? undefined : feedback.hoverSurface();
     },
     get focusWithinStyle(): ViewStyle {
-      return well.focusWithinStyle;
+      return triggerIsButton() ? focusRing() : well.focusWithinStyle;
     },
     get disabledStyle(): ViewStyle {
       return well.disabledStyle;

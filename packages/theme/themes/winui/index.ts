@@ -365,6 +365,7 @@ export const winui = defineTheme({
       destructive: { edge: "none" },
     },
     field: {
+      trigger: "button",
       ground: "surface",
       edge: { sides: true, color: "line", bottom: "input" },
       focus: { line: true, width: 2, color: "brand" },

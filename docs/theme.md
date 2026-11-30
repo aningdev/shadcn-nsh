@@ -73,7 +73,7 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 | ---------- | ------------------------------------------------------------------------------------- |
 | `button`   | 分档圆角、选中底与墨、次要 / 描边的底与边、破坏性的边、面的影子                       |
 | `badge`    | 圆角（`"full"` 或层圆角）                                                             |
-| `field`    | 底色、四边还是只有底边、焦点是环还是加粗的底线                                        |
+| `field`    | 底色、四边还是只有底边、焦点画法、选择器触发器静止时的样子                            |
 | `choice`   | 盒尺寸、圆角、未选底、边宽、勾选后面；选中点 `mark`，可选 `markHover` / `markPressed` |
 | `switch`   | 轨道与旋钮的宽高、关时的边、按下时旋钮变大还是拉长                                    |
 | `slider`   | 轨高、旋钮尺寸、可选的内点 `mark`（WinUI 的环）；`knob.dot` 是盘内的强调点            |
@@ -86,6 +86,8 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 | `well`     | 井的边，或 `"none"`                                                                   |
 
 `button.outline.face` 写 `"none"` 时描边按钮静止为空底、悬停取 `feedback.hover.fill`；给了面（颜色或 `{ surface }`）它就是凸起控件，悬停与按下走 `feedback.hover.surface` / `feedback.press.surface`（WinUI 的标准按钮）。`secondary.edge` 与 `outline.edge` 写 `{ surface }` 时取该面的整条描边，`borderTop` / `borderBottom` 的斜面一并带上。
+
+`field.trigger` 管 select、combobox、日期、颜色与时间这些选择器静止时的样子。`"field"` 是字段自己的井。`"button"` 是标准按钮：面与边直接读 `button.outline.{face,edge}`（不另写一份），悬停与焦点走按钮的 `feedback.hover.surface` 与焦点环；只有正在输入的 combobox 换成字段的底、边与焦点画法。终端不受影响。
 
 **加槽的门槛。** 槽是契约里最贵的键：每加一个，六套主题都要给值，组件按值画的分支也多一路。新槽三条都满足才加：
 

@@ -1369,6 +1369,7 @@ function control0<K extends keyof ThemeSpec["controls"]>(name: K): ResolvedContr
       const f = c.field;
       const edges = f.edge.sides ? ("all" as const) : ("bottom" as const);
       return {
+        trigger: f.trigger,
         edges,
         width: stroke.control,
         radius: shape.control,
@@ -1582,6 +1583,7 @@ export interface ResolvedControlMap {
   };
   badge: { readonly corner: number };
   field: {
+    readonly trigger: "field" | "button";
     readonly edges: "all" | "bottom";
     readonly width: number;
     readonly radius: number;
