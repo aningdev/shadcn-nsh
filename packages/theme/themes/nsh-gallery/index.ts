@@ -155,6 +155,18 @@ export const baseSpec: ThemeSpec = {
       border: "border",
       shadow: "md",
     },
+    chrome: {
+      foreground: "foreground",
+      shadow: null,
+      light: {
+        background: "oklch(0.94619 0.00416 271.368)",
+        border: "oklch(0.90146 0.00405 286.318)",
+      },
+      dark: {
+        background: "oklch(0.18636 0.01318 264.182)",
+        border: "oklch(0.27221 0.01194 264.355)",
+      },
+    },
     inset: {
       light: { background: "oklch(0.96124 0.00414 271.369)" },
       dark: { background: "oklch(0.23027 0.01247 264.293)" },

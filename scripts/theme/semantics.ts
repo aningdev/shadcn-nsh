@@ -11,7 +11,7 @@
  * 4. metrics   (`metrics` dimensions, split by pointer/touch)
  * 5. feedback  (`feedback` hover/press/focus/disabled/passive)
  * 6. motion    (`motion` timings, spring, and presets)
- * 7. surfaces  (11 surface roles, light/dark folded)
+ * 7. surfaces  (12 surface roles, light/dark folded)
  * 8. elevation (`elevation` shadow scales, light/dark folded)
  * 9. controls  (13 sparse control recipes)
  */
@@ -306,7 +306,7 @@ export const SECTIONS: Section[] = [
   {
     id: "surfaces",
     field: "字段",
-    note: "11 个纯结构表面角色（`card`、`raised`、`inset`、`channel`、`plate`、`overlay`、`modal`、`inverse`、`glass`、`accent`、`fill`），亮暗差异折在一格。",
+    note: "12 个纯结构表面角色（`card`、`chrome`、`raised`、`inset`、`channel`、`plate`、`overlay`、`modal`、`inverse`、`glass`、`accent`、`fill`），亮暗差异折在一格。",
     rows: surfaceCells,
   },
   {
@@ -521,6 +521,7 @@ const NOUNS: Record<string, string> = {
   slow: "大面过渡",
   state: "状态淡变",
   card: "卡片面",
+  chrome: "窗口边框面",
   raised: "凸起控件面",
   inset: "凹槽井面",
   channel: "分段轨道面",

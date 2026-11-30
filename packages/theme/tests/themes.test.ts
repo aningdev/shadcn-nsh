@@ -13,6 +13,7 @@ const readJson = (rel: string) => JSON.parse(fs.readFileSync(path.join(root, rel
 
 const SURFACE_ROLES: readonly SurfaceRole[] = [
   "card",
+  "chrome",
   "raised",
   "inset",
   "channel",
@@ -61,7 +62,7 @@ describe("Theme v5 theme definitions & exported theme.json", () => {
   const expectedDarkKeys = Object.keys(nshGallery.theme.cssVars.dark).sort();
 
   for (const entry of ALL_THEMES) {
-    test(`${entry.id}: has identical 21 light/dark keys, no removed keys, and all 11 surfaces`, () => {
+    test(`${entry.id}: has identical 21 light/dark keys, no removed keys, and all 12 surfaces`, () => {
       const lightKeys = Object.keys(entry.theme.cssVars.light).sort();
       const darkKeys = Object.keys(entry.theme.cssVars.dark).sort();
       expect(lightKeys).toEqual(expectedLightKeys);

@@ -119,6 +119,11 @@ export const solidGlass = defineTheme({
     },
   },
   surfaces: {
+    chrome: {
+      shadow: null,
+      light: { background: "oklch(0.9 0.008 265)", border: "line" },
+      dark: { background: "oklch(0.12 0 0)", border: "line" },
+    },
     inset: {
       light: { background: "oklch(0.96648 0.00454 258.325)" },
       dark: { background: "oklch(0.27274 0 0)" },

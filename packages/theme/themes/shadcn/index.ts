@@ -94,6 +94,11 @@ export const shadcn = defineTheme({
     },
   },
   surfaces: {
+    chrome: {
+      shadow: null,
+      light: { background: "oklch(0.985 0 0)", border: "border" },
+      dark: { background: "oklch(0.205 0 0)", border: "oklch(1 0 0 / 0.1)" },
+    },
     inset: { light: { background: "muted" }, dark: { background: "muted" } },
     channel: { light: { background: "muted" }, dark: { background: "muted" } },
     raised: {

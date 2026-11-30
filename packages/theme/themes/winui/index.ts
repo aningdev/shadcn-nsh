@@ -138,6 +138,11 @@ export const winui = defineTheme({
       light: { border: "oklch(0 0 0 / 0.059)" },
       dark: { border: "oklch(0 0 0 / 0.102)" },
     },
+    chrome: {
+      shadow: null,
+      light: { background: "oklch(0.93911 0 0)", border: "line" },
+      dark: { background: "oklch(0.2178 0 0)", border: "line" },
+    },
     inset: {
       shadow: null,
       light: {

@@ -128,6 +128,11 @@ export const apple = defineTheme({
   },
   surfaces: {
     card: { shadow: null },
+    chrome: {
+      shadow: null,
+      light: { background: "oklch(0.96257 0.00665 286.274)", border: "line" },
+      dark: { background: "oklch(0.22728 0.00382 286.092)", border: "line" },
+    },
     inset: {
       border: "input",
       shadow: null,

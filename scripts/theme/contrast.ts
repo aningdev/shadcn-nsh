@@ -37,6 +37,7 @@ const roles: [string, string][] = [
 
 const SURFACE_ROLES: readonly SurfaceRole[] = [
   "card",
+  "chrome",
   "raised",
   "inset",
   "channel",
