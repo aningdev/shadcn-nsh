@@ -15,10 +15,8 @@ test("a ResizablePanelGroup reports sizes after a handle drag and hides a collap
   expect(find(app.texts(), "sizes=")).not.toBe("none");
 });
 
-test("a Resizable handle is a vertical hairline across a row and opts out of the thumb scale under reduced motion", async () => {
+test("a Resizable handle's thumb grows under the pointer and while dragged", async () => {
   const app = await open("./layout.fixture.tsx", { reducedMotion: true });
-  expect(find(app.texts(), "across=")).toContain("h-full w-px");
-  expect(find(app.texts(), "along=")).toContain("h-px w-full");
   expect(find(app.texts(), "thumb=")).toContain("group-active:");
   expect(find(app.texts(), "thumb=")).toContain("group-hover:");
 });

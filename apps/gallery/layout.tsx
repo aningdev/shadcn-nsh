@@ -16,6 +16,7 @@ import {
   DockArea,
   ResizablePanel,
   ResizablePanelGroup,
+  dividerLine,
   resizableHandleLook,
 } from "../../packages/ui";
 import { Flow, Page, Panel, Row } from "./demo-kit";
@@ -45,15 +46,7 @@ function Grip(props: { label: string; kind: "hover" | "drag" | "focus" }) {
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
       <View style={{ width: 16, height: 36, alignItems: "center", justifyContent: "center" }}>
-        <View
-          style={{
-            position: "absolute",
-            width: 1,
-            top: 0,
-            bottom: 0,
-            backgroundColor: colors.border,
-          }}
-        />
+        <View style={[dividerLine("width"), { position: "absolute", top: 0, bottom: 0 }]} />
         <View class={chrome.handleThumbClass} />
       </View>
       <Quiet>{props.label}</Quiet>
