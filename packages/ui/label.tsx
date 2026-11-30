@@ -5,7 +5,7 @@ import { split, View } from "nsh";
 
 import { colors, dimmed, font } from "../theme";
 import { joinFieldState } from "./lib/field-state";
-import { pressLabelTarget } from "./lib/label-target";
+import { pressLabelTarget, useLabelPublish } from "./lib/label-target";
 import { controlSize } from "./lib/surface";
 import { AsText } from "./lib/utils";
 
@@ -36,9 +36,9 @@ export type LabelProps = Omit<ViewProps, "children"> & {
  * choice asks for its next value through its own change handler. A control inside a `Field` is
  * activated by a `FieldLabel` without `htmlFor` when it is the field's only control.
  *
- * nsh has no way to make this text an accessible name for another view (no `labelledBy`), so
- * give the control beside it an `accessibilityLabel`, which it reads as its name — a `Checkbox`
- * or an `Input` is also named by the texts it draws.
+ * The label also names its control for screen readers: its text is the control's
+ * `accessibilityLabel` unless the app gives one. Only a string is a name (an icon or a note beside
+ * the word says nothing); a control with other content keeps the label the app gives it.
  */
 export function Label(props: LabelProps) {
   const [, rest] = split(props, [
@@ -52,6 +52,11 @@ export function Label(props: LabelProps) {
   ]);
   const field = joinFieldState({ disabled: props.disabled });
   const look = labelLook({ disabled: field.disabled() });
+  const kids = props.children;
+  useLabelPublish(
+    () => props.htmlFor,
+    () => (typeof kids === "string" ? kids : undefined),
+  );
   return (
     <View
       {...rest}
@@ -63,7 +68,7 @@ export function Label(props: LabelProps) {
       classList={props.classList}
       style={[look.root, props.style ?? null]}
     >
-      <AsText style={look.text}>{props.children}</AsText>
+      <AsText style={look.text}>{kids}</AsText>
     </View>
   );
 }

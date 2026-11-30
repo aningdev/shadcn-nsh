@@ -37,7 +37,7 @@ import {
 } from "./lib/field-look";
 import { joinFieldState } from "./lib/field-state";
 import { Icon, type IconNode } from "./lib/icons";
-import { useLabelTarget } from "./lib/label-target";
+import { useLabelName, useLabelTarget } from "./lib/label-target";
 import {
   Chevron,
   clearButtonLook,
@@ -219,11 +219,13 @@ export function SelectTrigger(props: SelectTriggerProps) {
   const ctx = useSelect();
   const field = joinFieldState({ invalid: props.invalid, disabled: ctx.root.disabled });
   const pickerRef = signal<ViewRef | undefined>(undefined);
-  useLabelTarget(() => props.id, {
+  const key = useLabelTarget(() => props.id, {
     focus: () => {
       if (!field.disabled()) pickerRef()?.focus();
     },
   });
+  // A `FieldLabel` or a `Label htmlFor` names the trigger; the app's own name wins.
+  const name = useLabelName(key);
   // The trigger is an element, as an app hands one to `nsh/base` (`trigger={<View …>}`, the shape
   // upstream's demos use): built once, here, and placed by the field without building it again —
   // not a thunk the field would call on every layout. What reads the props and the state stays
@@ -246,7 +248,7 @@ export function SelectTrigger(props: SelectTriggerProps) {
         pickerRef.set(picker);
       }}
       testID={props.testID}
-      accessibilityLabel={props.accessibilityLabel}
+      accessibilityLabel={props.accessibilityLabel ?? name()}
     />,
   );
   // A string child is the placeholder, as `SelectValue` sets it; anything else is drawn where the

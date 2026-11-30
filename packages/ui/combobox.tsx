@@ -47,7 +47,9 @@ import {
   fieldSize,
   insetShade,
 } from "./lib/field-look";
+import { joinFieldState, type JoinedFieldState } from "./lib/field-state";
 import { Icon, X } from "./lib/icons";
+import { useLabelName, useLabelTarget } from "./lib/label-target";
 import {
   Chevron,
   clearButtonLook,
@@ -301,6 +303,7 @@ export function Combobox(props: ComboboxProps) {
     props.onChange?.({ value: next });
   };
   const filled = () => value().length > 0;
+  const field = joinFieldState({ disabled: () => !!props.disabled });
   const ctx: ComboboxContextValue = {
     ...state,
     items,
@@ -311,6 +314,7 @@ export function Combobox(props: ComboboxProps) {
     change,
     prompt: () => promptOf(ctx),
     filled,
+    field,
     root: props,
   };
   return <ComboboxContext.Provider value={ctx}>{props.children}</ComboboxContext.Provider>;
@@ -328,7 +332,7 @@ export function ComboboxTrigger(props: ComboboxTriggerProps) {
   // string child is read where it is drawn (the `Button`'s own read, through the spread's getter,
   // so a child that reads a signal stays live), and an element is handed as it is.
   const kids = props.children;
-  const disabled = props.disabled ?? ctx.root.disabled;
+  const disabled = props.disabled ?? ctx.field.disabled();
   ctx.trigger.set(
     typeof kids === "string" ? (
       <Button
@@ -378,7 +382,7 @@ export function ComboboxChip(props: ComboboxChipProps) {
   const title = props.children ?? titleOf(ctx, props.value);
   const showRemove = props.showRemove ?? true;
   const look = chipLook({
-    disabled: () => ctx.root.disabled,
+    disabled: () => ctx.field.disabled(),
     hasLead: () => props.lead != null,
     removable: () => showRemove,
   });
@@ -396,7 +400,7 @@ export function ComboboxChip(props: ComboboxChipProps) {
       {showRemove ? (
         <BaseButton
           accessibilityLabel={`Remove ${title}`}
-          disabled={ctx.root.disabled}
+          disabled={ctx.field.disabled()}
           class={look.removeClass}
           style={look.removeStyle}
           focusVisibleStyle={look.focusVisibleStyle}
@@ -423,6 +427,15 @@ export function ComboboxContent(props: ComboboxContentProps) {
   // A touch list opens with the chosen row highlighted by the base, as if a pointer were on it.
   // The first opening stays quiet; typing moves the highlight and turns its look on.
   const moved = signal(false);
+  // The field's one control: its label's text is the input's name, and a press on the label opens
+  // the list, whose query input takes the keys then. `nsh/base` gives no focusable ref to reach
+  // the input from here.
+  const key = useLabelTarget(() => undefined, {
+    press: () => {
+      if (!ctx.field.disabled()) ctx.setOpen(true);
+    },
+  });
+  const name = useLabelName(key);
   const [, rest] = split(props, [
     "children",
     "items",
@@ -446,6 +459,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
     "clearButtonStyle",
     "clearButton",
     "onQueryChange",
+    "accessibilityLabel",
   ]);
   return (
     <View>
@@ -454,6 +468,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
         const look = comboboxLook(ctx.open, {
           filled: ctx.filled,
           hasChips: () => Boolean(ctx.chips.get()) && ctx.value().length > 0,
+          invalid: () => ctx.field.invalid(),
         });
         const chrome = listboxProps({
           get minWidth() {
@@ -471,6 +486,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
         return (
           <BaseCombobox
             {...rest}
+            accessibilityLabel={props.accessibilityLabel ?? name()}
             items={props.items ?? ctx.items.items()}
             multiple={ctx.root.multiple === true}
             value={ctx.value()}
@@ -479,7 +495,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
             // the empty field's alone (NSH's convention for a multiple combobox).
             placeholder={chips && ctx.value().length > 0 ? "" : ctx.prompt()}
             prefix={chips}
-            disabled={ctx.root.disabled}
+            disabled={ctx.field.disabled()}
             cleanable={ctx.root.cleanable}
             clearButtonClass={props.clearButtonClass ?? clear.clearButtonClass}
             clearButtonStyle={props.clearButtonStyle ?? clear.clearButtonStyle}
@@ -576,6 +592,9 @@ type ComboboxContextValue = OpenState & {
   /** The input's text: the chosen titles, or the root's placeholder. */
   prompt: () => string;
   filled: () => boolean;
+  /** The wrapping `Field`'s state, joined with the root's `disabled`: its `invalid` colours the
+   * field, its `disabled` dims and stops it, and its label names it. */
+  field: JoinedFieldState;
   root: ComboboxProps;
 };
 
@@ -629,6 +648,8 @@ interface ComboboxLookOptions {
   filled?: Live<boolean>;
   /** The field currently renders chips at its start (`ComboboxChips`): slightly tighter start padding so chips balance inside the frame. */
   hasChips?: Live<boolean | undefined>;
+  /** Rejected by the app or by a wrapping `Field`: the edge and the focus ring take the danger tone. */
+  invalid?: Live<boolean>;
 }
 
 const pointer = platform.desktop;
@@ -664,14 +685,16 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
         ...fieldEdgeWidths(field),
         ...(field.ground ? { backgroundColor: field.ground } : {}),
         ...insetShade(),
-        ...(read(open) && fieldHasUniformEdge(field)
+        ...(read(open) && !read(o?.invalid) && fieldHasUniformEdge(field)
           ? { borderColor: colors.faint }
-          : fieldRestEdge(field)),
+          : read(o?.invalid)
+            ? { borderColor: colors.destructive }
+            : fieldRestEdge(field)),
         ...(terminal
           ? {}
           : field.focusLine
             ? { outlineStyle: "none", outlineWidth: 0 }
-            : fieldRing(fieldFocusTone(field, false))),
+            : fieldRing(fieldFocusTone(field, !!read(o?.invalid)))),
         transitionProperty: "border-color, outline-color, opacity",
         transitionDuration: reduceMotion() ? 0 : 120,
         ...read(o?.style),
@@ -686,11 +709,15 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
         : "";
     },
     get hoverStyle(): ViewStyle | undefined {
-      return fieldHasUniformEdge(control("field")) ? { borderColor: colors.faint } : undefined;
+      return read(o?.invalid)
+        ? { borderColor: colors.destructive }
+        : fieldHasUniformEdge(control("field"))
+          ? { borderColor: colors.faint }
+          : undefined;
     },
     get focusWithinStyle(): ViewStyle {
       const field = control("field");
-      const tone = fieldFocusTone(field, false);
+      const tone = fieldFocusTone(field, !!read(o?.invalid));
       return terminal ? { borderColor: tone } : fieldFocusEdge(field, tone);
     },
     get inputClass(): string {

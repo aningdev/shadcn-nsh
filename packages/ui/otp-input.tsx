@@ -18,7 +18,7 @@ import {
   insetShade,
 } from "./lib/field-look";
 import { joinFieldState } from "./lib/field-state";
-import { useLabelTarget } from "./lib/label-target";
+import { useLabelName, useLabelTarget } from "./lib/label-target";
 import { createRejectShake } from "./lib/motion";
 import { joinClass, type Live, read } from "./lib/utils";
 
@@ -62,14 +62,17 @@ export function OtpInput(props: OtpInputProps) {
     "cellStyle",
     "caretClass",
     "caretStyle",
+    "accessibilityLabel",
   ]);
   const field = joinFieldState({ invalid: props.invalid, disabled: props.disabled });
   const fieldRef = signal<OtpInputRef | undefined>(undefined);
-  useLabelTarget(() => props.id, {
+  const key = useLabelTarget(() => props.id, {
     focus: () => {
       if (!field.disabled()) fieldRef()?.focus();
     },
   });
+  // A `FieldLabel` or a `Label htmlFor` names it; the app's own name wins.
+  const name = useLabelName(key);
   const look = otpCellLook({
     cells: props.cells,
     invalid: field.invalid,
@@ -90,6 +93,7 @@ export function OtpInput(props: OtpInputProps) {
         if (typeof props.ref === "function") props.ref(otp);
       }}
       disabled={field.disabled()}
+      accessibilityLabel={props.accessibilityLabel ?? name()}
       style={fieldStyle()}
       class={joinClass(fit, props.class)}
       groupClass={joinClass(fit, props.groupClass)}

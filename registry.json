@@ -615,7 +615,14 @@
       "type": "registry:ui",
       "title": "Time Field",
       "description": "A sunk well for a time of day, one segment at a time.",
-      "registryDependencies": ["calendar", "field-look", "theme", "utils"],
+      "registryDependencies": [
+        "calendar",
+        "field-look",
+        "field-state",
+        "label-target",
+        "theme",
+        "utils"
+      ],
       "files": [
         {
           "path": "packages/ui/time-field.tsx",
@@ -754,7 +761,9 @@
       "registryDependencies": [
         "button",
         "field-look",
+        "field-state",
         "icons",
+        "label-target",
         "listbox",
         "state",
         "surface",
@@ -793,6 +802,7 @@
         "field-look",
         "field-state",
         "icons",
+        "label-target",
         "listbox",
         "popup",
         "select",
@@ -1337,7 +1347,14 @@
       "type": "registry:ui",
       "title": "InputGroup",
       "description": "A field's frame around an input and what sits beside it \u2014 an icon, a unit, a button.",
-      "registryDependencies": ["button", "field-look", "field-state", "theme", "utils"],
+      "registryDependencies": [
+        "button",
+        "field-look",
+        "field-state",
+        "label-target",
+        "theme",
+        "utils"
+      ],
       "files": [
         {
           "path": "packages/ui/input-group.tsx",

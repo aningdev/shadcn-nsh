@@ -48,6 +48,9 @@ time and `min` / `max` bound it. Seconds, an explicit `hourCycle`, custom segmen
 or part-styled fields stay drawn there, as do other themes, macOS and the web; what the native
 control looks like is in the theme's difference table (`packages/theme/themes/apple/README.md`).
 
+Inside a `Field` it follows the field's `invalid` and `disabled` — an invalid field stays drawn,
+its well in the danger tone — and the field's `FieldLabel` names it for screen readers.
+
 ## API
 
 Every prop of [`nsh/base` TimeField](https://nsh.dev/elements/time-field) passes through; `class`, `segmentClass`, `separatorStyle` and `renderSegment` go over the look's.

@@ -126,10 +126,12 @@ does nothing. A text field takes the focus; a checkbox,
 switch or radio asks for its next value through its own change handler. A disabled control or field
 is left alone.
 
-That is a press target, not an accessible name: NSH has no `labelledBy`, so a screen reader hears the
-control's own `accessibilityLabel`, then the `FieldLabel` as separate text. Give the control the
-same words: `<Input id="email" accessibilityLabel="Email" />` beside `<FieldLabel>Email</FieldLabel>`. A
-control that carries its own label (`<Checkbox>Hard disks</Checkbox>`) needs neither.
+The label also names its control for screen readers: its text is the control's
+`accessibilityLabel` unless the app gives one, so the visible name and the spoken one are the same
+words, written once. A control that carries its own label (`<Checkbox>Hard disks</Checkbox>`) needs
+neither. A field's `FieldDescription` and `FieldError` describe the controls that take
+`accessibilityDescribedBy` — `Input` (multiline too), `Checkbox` and an `InputGroup`'s control —
+the error while the field is invalid and shows one, the description otherwise.
 
 ### Responsive
 

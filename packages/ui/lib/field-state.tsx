@@ -1,8 +1,8 @@
 // Shared field state: the state a `Field` gives its label, title, description and controls.
 // A control joins this with its own state, so the same check reads both.
 
-import type { JSX } from "nsh";
-import { context, signal } from "nsh";
+import type { JSX, ViewRef } from "nsh";
+import { cleanup, context, effect, signal } from "nsh";
 
 import type { Live } from "./utils";
 import { read } from "./utils";
@@ -17,6 +17,20 @@ export interface FieldState {
   disabled: Live<boolean>;
   /** The controls mounted in this field, by their `id`, for a `FieldLabel` without `htmlFor`. */
   target?: FieldTargetSlot;
+  /** The views that describe its controls: its description and its error. */
+  describes?: FieldDescribeSlot;
+}
+
+/** The views that describe a field's controls: filled by `FieldDescription` and `FieldError` as they mount. */
+export interface FieldDescribeSlot {
+  /** The help line's view, when one is mounted. */
+  description(): ViewRef | undefined;
+  /** The error's view, when one is mounted and shows a message. */
+  error(): ViewRef | undefined;
+  /** Publishes the help line's view while it is mounted; the returned function takes it away. */
+  addDescription(view: ViewRef): () => void;
+  /** Publishes the error's view while it is mounted and shows a message; the returned function takes it away. */
+  addError(view: ViewRef): () => void;
 }
 
 /** A field's control ids: filled by the controls as they mount, read by its label. */
@@ -34,6 +48,8 @@ export interface JoinedFieldState {
   disabled(): boolean;
   /** The ids of the field's mounted controls, when there is a wrapping field. */
   target?: FieldTargetSlot;
+  /** The views that describe its controls, when there is a wrapping field. */
+  describes?: FieldDescribeSlot;
 }
 
 /** `FieldStateProvider`'s props: the state and the field's parts. */
@@ -55,11 +71,30 @@ export function FieldStateProvider(props: FieldStateProviderProps): JSX.Element 
       return () => mounted.update((list) => list.filter((entry) => entry.token !== token));
     },
   };
+  const description = signal<ViewRef | undefined>(undefined);
+  const error = signal<ViewRef | undefined>(undefined);
+  const describes: FieldDescribeSlot = props.describes ?? {
+    description: () => description(),
+    error: () => error(),
+    addDescription: (view) => {
+      description.set(view);
+      return () => {
+        if (description() === view) description.set(undefined);
+      };
+    },
+    addError: (view) => {
+      error.set(view);
+      return () => {
+        if (error() === view) error.set(undefined);
+      };
+    },
+  };
   const state: FieldState = {
     horizontal: () => !!read(props.horizontal),
     invalid: () => !!read(props.invalid),
     disabled: () => !!read(props.disabled),
     target,
+    describes,
   };
   return <FieldContext.Provider value={state}>{props.children}</FieldContext.Provider>;
 }
@@ -75,6 +110,7 @@ export function useFieldState(): JoinedFieldState {
     invalid: () => !!read(field?.invalid ?? false),
     disabled: () => !!read(field?.disabled ?? false),
     target: field?.target,
+    describes: field?.describes,
   };
 }
 
@@ -91,5 +127,36 @@ export function joinFieldState(own: { invalid?: Live<boolean>; disabled?: Live<b
     invalid: () => !!read(own.invalid) || field.invalid(),
     disabled: () => !!read(own.disabled) || field.disabled(),
     target: field.target,
+    describes: field.describes,
   };
+}
+
+/**
+ * The view that describes a control in this field, live: its error while the field is invalid and
+ * shows one, otherwise its help line. Undefined when the field has neither.
+ */
+export function useFieldDescribedBy(): () => ViewRef | undefined {
+  const field = FieldContext();
+  return () => {
+    const describes = field?.describes;
+    if (!field || !describes) return undefined;
+    return (read(field.invalid) ? describes.error() : undefined) ?? describes.description();
+  };
+}
+
+/**
+ * Publishes a part's view as one that describes the field's controls: `description` for the help
+ * line, `error` for the error. Returns the ref to put on the part's view; a part outside a `Field`
+ * still gets a ref, which describes nothing.
+ */
+export function useFieldDescribe(part: "description" | "error"): (view: ViewRef | null) => void {
+  const field = FieldContext();
+  const view = signal<ViewRef | undefined>(undefined);
+  effect(() => {
+    const node = view();
+    const describes = field?.describes;
+    if (!node || !describes) return;
+    cleanup(part === "description" ? describes.addDescription(node) : describes.addError(node));
+  });
+  return (node) => view.set(node ?? undefined);
 }

@@ -691,8 +691,13 @@ export function timeFieldClass(): string {
  * terminal): aligns the well with `fieldLook()` so segments share the theme's field fill, corners,
  * edge widths, and smooth focus halo.
  */
-export function timeFieldLook(o?: { disabled?: Live<boolean>; style?: Live<ViewStyle> }) {
+export function timeFieldLook(o?: {
+  invalid?: Live<boolean>;
+  disabled?: Live<boolean>;
+  style?: Live<ViewStyle>;
+}) {
   const well = fieldLook({
+    invalid: o?.invalid,
     disabled: o?.disabled,
     style: () => ({
       height: fieldSize.height,

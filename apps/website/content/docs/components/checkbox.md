@@ -76,7 +76,7 @@ Where `nsh/mobile` haptics are available, a user change plays the platform's sel
 
 ### Names for screen readers
 
-A string child is the row's label and its name for screen readers, so the box and its text are one control to a reader; `accessibilityLabel` wins when it should differ. Children drawn as given are named by the texts inside them.
+A string child is the row's label and its name for screen readers, so the box and its text are one control to a reader; `accessibilityLabel` wins when it should differ. Children drawn as given are named by the texts inside them. Inside a `Field`, the field's `FieldLabel` names it the same way, and its `FieldDescription` and `FieldError` describe it.
 
 ## API
 

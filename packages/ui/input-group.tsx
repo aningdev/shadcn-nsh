@@ -1,7 +1,16 @@
 // An input group: the field's frame around a control and the parts beside it (a leading icon, a
 // trailing button, a unit), after shadcn/ui's InputGroup.
 
-import type { InputRef, InputStyle, JSX, Signal, TextStyle, ViewProps, ViewStyle } from "nsh";
+import type {
+  InputRef,
+  InputStyle,
+  JSX,
+  Signal,
+  TextStyle,
+  ViewProps,
+  ViewRef,
+  ViewStyle,
+} from "nsh";
 import { context, signal, split, View } from "nsh";
 import { Input as BaseInput, type InputProps as BaseInputProps } from "nsh/base";
 
@@ -14,7 +23,8 @@ import {
   type ButtonVariant,
 } from "./button";
 import { fieldLook, fieldSize, fieldText } from "./lib/field-look";
-import { joinFieldState } from "./lib/field-state";
+import { joinFieldState, useFieldDescribedBy } from "./lib/field-state";
+import { useLabelName, useLabelTarget } from "./lib/label-target";
 import { AsText, joinClass, type Live, read } from "./lib/utils";
 
 /**
@@ -127,6 +137,7 @@ export function InputGroup(props: InputGroupProps) {
         role="group"
         accessibilityState={{ invalid: field.invalid(), disabled: field.disabled() }}
         {...rest}
+        disabled={field.disabled()}
         class={joinClass(look.class, props.class)}
         classList={props.classList}
         style={[look.style, props.style ?? null]}
@@ -140,15 +151,25 @@ export function InputGroup(props: InputGroupProps) {
   );
 }
 
-/** One line in a group. */
+/** One line in a group. A `FieldLabel`'s text names it, and its field's description or error describes it. */
 export function InputGroupInput(props: InputGroupInputProps) {
   const group = useInputGroup();
-  const [, rest] = split(props, ["class", "classList", "style", "ref"]);
+  const [, rest] = split(props, [
+    "class",
+    "classList",
+    "style",
+    "ref",
+    "accessibilityLabel",
+    "accessibilityDescribedBy",
+  ]);
   const look = inputGroupControlLook({ multiline: () => !!props.multiline });
+  const control = useGroupControl(props);
   return (
     <BaseInput
       {...rest}
       ref={(input) => hold(group, props.ref, input)}
+      accessibilityLabel={control.label()}
+      accessibilityDescribedBy={control.describedBy()}
       class={props.class}
       classList={props.classList}
       style={[look.style, props.style ?? null]}
@@ -159,18 +180,49 @@ export function InputGroupInput(props: InputGroupInputProps) {
 /** Several lines in a group (a composer, a note). */
 export function InputGroupTextarea(props: InputGroupTextareaProps) {
   const group = useInputGroup();
-  const [, rest] = split(props, ["class", "classList", "style", "ref"]);
+  const [, rest] = split(props, [
+    "class",
+    "classList",
+    "style",
+    "ref",
+    "accessibilityLabel",
+    "accessibilityDescribedBy",
+  ]);
   const look = inputGroupControlLook({ multiline: true });
+  const control = useGroupControl(props);
   return (
     <BaseInput
       {...rest}
       multiline
       ref={(input) => hold(group, props.ref, input)}
+      accessibilityLabel={control.label()}
+      accessibilityDescribedBy={control.describedBy()}
       class={props.class}
       classList={props.classList}
       style={[look.style, props.style ?? null]}
     />
   );
+}
+
+/** What a group's control takes from its field: its name and its description. */
+function useGroupControl(props: {
+  id?: string;
+  accessibilityLabel?: string | null;
+  accessibilityDescribedBy?: ViewRef | null;
+}) {
+  const group = useInputGroup();
+  const field = joinFieldState({});
+  const key = useLabelTarget(() => props.id, {
+    focus: () => {
+      if (!field.disabled()) group.input()?.focus();
+    },
+  });
+  const name = useLabelName(key);
+  const describedBy = useFieldDescribedBy();
+  return {
+    label: () => props.accessibilityLabel ?? name(),
+    describedBy: () => props.accessibilityDescribedBy ?? describedBy(),
+  };
 }
 
 /** What sits before or after the control, on its line or on one of its own. */

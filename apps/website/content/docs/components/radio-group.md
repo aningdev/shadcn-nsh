@@ -94,7 +94,7 @@ import { choiceTileLook } from "@/components/ui/lib/choice";
 
 ### Names for screen readers
 
-A string child is the row's label and its name for screen readers; `accessibilityLabel` wins when it should differ. Children drawn as given are named by the texts inside them.
+A string child is the row's label and its name for screen readers; `accessibilityLabel` wins when it should differ. Children drawn as given are named by the texts inside them. Inside a `Field`, the group takes the field's `FieldLabel` as its name; each `Radio` keeps its own.
 
 ## API
 

@@ -1,6 +1,7 @@
-// Shared label targets: the actions a control with an `id` offers a `Label` while it is mounted.
+// Shared label targets: the actions a control with an `id` offers a `Label` while it is mounted,
+// and the name such a label gives it for screen readers.
 
-import { cleanup, effect, untracked } from "nsh";
+import { cleanup, effect, signal, untracked } from "nsh";
 
 import { useFieldTarget } from "./field-state";
 
@@ -12,6 +13,9 @@ export interface LabelTarget {
   press?: () => void;
 }
 
+/** The key a control registers under: its `id`, or the one its `Field` gives it. */
+export type LabelKey = () => string | undefined;
+
 /** One mounted registration. A token keeps a cleanup from removing another's entry. */
 interface Entry extends LabelTarget {
   id: string;
@@ -19,6 +23,9 @@ interface Entry extends LabelTarget {
 }
 
 const registered = new Map<string, Entry>();
+
+/** The text each label gives the control under a key. Absent while no label names it. */
+const names = signal<Record<string, string | undefined>>({});
 
 /** Names a control without an `id` inside a `Field`, so its `FieldLabel` can still reach it. */
 let unnamed = 0;
@@ -32,13 +39,27 @@ function add(id: string, actions: LabelTarget): () => void {
   };
 }
 
+/** Gives the control under `key` the name `name`, returning the function that takes it away. */
+function publish(key: string, name: string): () => void {
+  names.update((all) => ({ ...all, [key]: name }));
+  return () => {
+    if (names()[key] !== name) return;
+    names.update((all) => {
+      const next = { ...all };
+      delete next[key];
+      return next;
+    });
+  };
+}
+
 /**
- * Registers a control's actions for as long as it is mounted. A control inside a `Field` also
- * adds its `id` to the field's slot, so a `FieldLabel` without `htmlFor` can find its one control.
- * A control without an `id` inside a `Field` is registered under a name of its own. A changed
- * `id` replaces the old registration; both go away when the control does.
+ * Registers a control's actions for as long as it is mounted, and returns the key it registered
+ * under — what `useLabelName` reads its name by. A control inside a `Field` also adds its `id` to
+ * the field's slot, so a `FieldLabel` without `htmlFor` can find its one control. A control without
+ * an `id` inside a `Field` is registered under a name of its own. A changed `id` replaces the old
+ * registration; both go away when the control does.
  */
-export function useLabelTarget(id: () => string | undefined, actions: LabelTarget): void {
+export function useLabelTarget(id: () => string | undefined, actions: LabelTarget): LabelKey {
   const field = useFieldTarget();
   const own = field ? `field-control-${++unnamed}` : undefined;
   effect(() => {
@@ -52,6 +73,35 @@ export function useLabelTarget(id: () => string | undefined, actions: LabelTarge
       remove();
       untracked(() => removeFromField?.());
     });
+  });
+  return () => id() ?? own;
+}
+
+/**
+ * The name a label gives the control under `key`, live: undefined while no label names it, so the
+ * control keeps what the app passed.
+ */
+export function useLabelName(key: LabelKey): () => string | undefined {
+  return () => {
+    const id = key();
+    return id == null ? undefined : names()[id];
+  };
+}
+
+/**
+ * Publishes a label's text as the name of the control it names — the control under `target`'s key.
+ * Only a string is a name: other content (an icon, a note) has nothing to publish. A press still
+ * goes through `pressLabelTarget`.
+ */
+export function useLabelPublish(
+  target: () => string | undefined,
+  text: () => string | undefined,
+): void {
+  effect(() => {
+    const id = target();
+    const name = text();
+    if (id == null || name == null) return;
+    cleanup(publish(id, name));
   });
 }
 
