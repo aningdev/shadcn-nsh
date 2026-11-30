@@ -409,7 +409,7 @@
       "type": "registry:lib",
       "title": "Listbox",
       "description": "Shared popup listbox look, option rows, chevron, clear button and search filter.",
-      "registryDependencies": ["field-look", "icons", "popup", "surface", "theme"],
+      "registryDependencies": ["field-look", "icons", "popup", "surface", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/lib/listbox.tsx",

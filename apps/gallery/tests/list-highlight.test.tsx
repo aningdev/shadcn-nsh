@@ -1,0 +1,52 @@
+import { expect, open, test } from "nsh/test";
+
+/** The row's fill as a color, or the empty string when it has none. */
+const fill = (app: Awaited<ReturnType<typeof open>>, id: string) =>
+  app.viewStyle(`role:option[${id}]`)?.backgroundColor ?? "";
+
+test("a highlighted Command row takes each palette's own accent", async () => {
+  const app = await open("./list-highlight.fixture.tsx", { platform: "macos" });
+  await app.setColorScheme("light");
+  await app.waitFor("text:hi=one");
+  const gallery = fill(app, "First command");
+  expect(gallery).not.toBe("");
+  await app.press("text:Apple palette");
+  await app.wait(100);
+  const apple = fill(app, "First command");
+  expect(apple).not.toBe(gallery);
+  await app.press("text:Gallery palette");
+  await app.wait(100);
+  expect(fill(app, "First command")).toBe(gallery);
+
+  // The same recipe paints a list's option row, so a Combobox follows the switch too.
+  await app.press("id:combo");
+  await app.waitFor("text:React");
+  const comboGallery = fill(app, "React");
+  await app.press("text:Apple palette");
+  await app.wait(100);
+  expect(fill(app, "React")).not.toBe(comboGallery);
+});
+
+test("a touch Combobox does not paint its initial highlight", async () => {
+  const touch = await open("./list-highlight.fixture.tsx", { platform: "ios", width: 390 });
+  await touch.press("id:combo");
+  await touch.waitFor("text:React");
+  expect(fill(touch, "React")).toBe("");
+  expect(fill(touch, "Vue")).toBe("");
+
+  const pointer = await open("./list-highlight.fixture.tsx", { platform: "macos" });
+  await pointer.press("id:combo");
+  await pointer.waitFor("text:React");
+  expect(fill(pointer, "React")).not.toBe("");
+});
+
+test("a card dialog centers itself with the app's own margins on a phone", async () => {
+  const app = await open("./list-highlight.fixture.tsx", { platform: "ios", width: 390 });
+  await app.press("text:Open palette dialog");
+  await app.waitFor("text:Dialog body");
+  const probe = app.layout("id:dialog-probe");
+  // The card is 318 wide inside its 12-point margins, so its body starts 36 points from the
+  // window's edge — the 12-point caller margin plus the 24 points of centering space.
+  expect(probe?.x).toBe(36);
+  expect((probe?.width ?? 0) + 2 * (probe?.x ?? 0)).toBe(390);
+});

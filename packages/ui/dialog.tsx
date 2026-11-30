@@ -299,7 +299,7 @@ function dialogCard(width?: number): ViewStyle {
   if (modal.glassEffect !== undefined) glass.glassEffect = modal.glassEffect;
   if (modal.glassTintColor !== undefined) glass.glassTintColor = modal.glassTintColor;
   return {
-    ...(width === undefined ? {} : { margin: "auto", width, maxWidth: "90%" }),
+    ...(width === undefined ? {} : { margin: "auto", width, maxWidth: "90%", alignSelf: "center" }),
     ...rounded(shape.modal),
     borderWidth: terminal
       ? stroke.hairline
