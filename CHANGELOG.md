@@ -4,6 +4,7 @@
 
 ### Changed
 
+- **The showcase uses the official Gallery's shell (#500).** A desktop hides the system title bar and draws its own rows over the window: a 232-point sidebar of grouped demos slides over the demo pane, with the search (`⌘K`), one Tab stop of arrow-key navigation, the selected row raised, and the palette/appearance menu at its foot; the pane's row holds the sidebar toggle (`⌘B`) while it is hidden. A narrow window switches to the phone's grouped index, keeping the demo that was open, and switches back the same way. The sidebar's open state is kept across launches. Nothing here enters the registry.
 - **A field's label names its control for screen readers, and its description describes it (#457).** A `FieldLabel`'s text, or a `Label htmlFor`'s, is the control's `accessibilityLabel` unless the app gives one. `Input` (multiline too), `InputGroup`'s control and `Checkbox` also take the field's `FieldDescription` as `accessibilityDescribedBy`, and its `FieldError` while the field is invalid. `Select`, `NumberInput`, `OtpInput`, `Slider`, `Switch` (the iOS system switch too), `RadioGroup` (the group; each radio keeps its own name) and `DatePicker`'s trigger are named. `Combobox` and `TimeField` join a wrapping `Field` for the first time: they follow its `invalid` and `disabled`, and its label names them (a press on it opens the combobox's list).
 
 ### Added

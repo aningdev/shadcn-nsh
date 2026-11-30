@@ -1,21 +1,54 @@
-import { activeTheme, colors, hovered, rounded, shape } from "@shadcn-nsh/theme";
 // The showcase's shell, after the official NSH Gallery (`references/nsh/examples/gallery/App.tsx`):
-// a desktop gets a navigation column of the demos grouped by what each is for, beside the chosen
-// demo under a header (its group, its name, one line of what it shows); a phone gets the index as
-// one list, and a press pushes the demo onto a nav stack. A search field filters the column.
+// a desktop gets the window's own frame — a sidebar of the demos grouped by what each is for, sliding
+// over the demo beside it, under a title-bar row each; a phone gets the index as grouped cards, and
+// a press pushes the demo onto a nav stack. A search field filters the sidebar.
 //
 // The parts are this library's (`packages/ui`) and the colors the theme's, never a literal; the
-// palette and the appearance are chosen from one settings menu, at the foot of the navigation
-// column or in a phone's header (`theme.ts`), and switch live. What is not here: sounds, and the Gallery's own demo-adapter layer (`Stage`, `Split`, …), which belongs
-// to the docs demos alone.
-import { ChevronRight, Palette, Settings } from "lucide";
-import type { JSX } from "nsh";
-import { computed, mount, platform, Scroll, signal, Text, View, windowSize } from "nsh";
-import { isAvailable } from "nsh/desktop";
+// palette and the appearance are chosen from one settings menu, at the foot of the sidebar or in a
+// phone's header (`theme.ts`), and switch live. What is not here: sounds, and the Gallery's own
+// demo-adapter layer (`Stage`, `Split`, …), which belongs to the docs demos alone.
+import {
+  activeTheme,
+  colors,
+  focusRing,
+  hovered,
+  rounded,
+  shape,
+  surface,
+  surfaceBorderWidth,
+} from "@shadcn-nsh/theme";
+import { ChevronRight, PanelLeft, Search as SearchIcon, Settings } from "lucide";
+import type { Bounds, InputRef, ScrollRef } from "nsh";
+import {
+  Animated,
+  computed,
+  createAnimatedValue,
+  Easing,
+  effect,
+  Image,
+  keymap,
+  mount,
+  platform,
+  reduceMotion,
+  Scroll,
+  signal,
+  Storage,
+  Text,
+  untracked,
+  View,
+  windowSize,
+} from "nsh";
+import { TitleBar as WindowTitleBar } from "nsh/base";
+import { Application, isAvailable } from "nsh/desktop";
 
 import { PALETTES } from "@/apps/website/demos/palettes";
 import { IconButton } from "@/packages/ui/button";
-import { Input } from "@/packages/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+  InputGroupText,
+} from "@/packages/ui/input-group";
 import { Icon } from "@/packages/ui/lib/icons";
 import { ThemeTransition } from "@/packages/ui/lib/motion";
 import {
@@ -28,16 +61,11 @@ import {
 } from "@/packages/ui/menu";
 import { createNavStack, NavPage, NavStack } from "@/packages/ui/nav-stack";
 import { Pressable } from "@/packages/ui/pressable";
-import {
-  SplitView,
-  SplitViewDetail,
-  SplitViewHeader,
-  SplitViewSidebar,
-  SplitViewTrigger,
-  type ColumnVisibility,
-} from "@/packages/ui/split-view";
-import { TitleBar, TITLE_BAR_HEIGHT } from "@/packages/ui/title-bar";
+import { TitleBar } from "@/packages/ui/title-bar";
+import { Tooltip, TooltipTrigger } from "@/packages/ui/tooltip";
 
+import logo from "./assets/logo-dark.svg";
+import { Tip } from "./demos/actions-shared";
 import { actions } from "./groups/actions";
 import { apps } from "./groups/apps";
 import { data } from "./groups/data";
@@ -68,30 +96,35 @@ const groups: { title: string; demos: DemoEntry[] }[] = [
   { title: "Platform", demos: platformApis },
 ];
 
+/** The sidebar's width, as the official gallery has it. */
+const SIDEBAR = 232;
+
+/** Whether the window takes the desktop layout: a sidebar of demos and the chosen one beside it.
+ * Desktops and the web from 700 pt wide, other platforms from 900 — the phone layout below. */
+const desktop = computed(() => windowSize().width >= (platform.desktop ? 700 : 900));
+
 /** A route of the phone's stack: the index, or a demo pushed over it. */
 type Route = { name: "home" } | { name: "demo"; demo: DemoEntry };
 
 /** The phone's stack: the index at its bottom, a demo pushed onto it. */
 const nav = createNavStack<Route>([{ name: "home" }]);
 
-/** The desktop's two columns: each is a stack of its own, with one page. */
-const sidebarNav = createNavStack(["sidebar"]);
-const detailNav = createNavStack(["detail"]);
-
-/** Whether the window takes the desktop layout: a column of demos and the chosen one beside it.
- * Desktops and the web from 700 pt wide, other platforms from 900 — the phone layout below. */
-const desktop = computed(() => windowSize().width >= (platform.desktop ? 700 : 900));
-
-/** Which columns the desktop shows. The header's trigger owns the same value. */
-const columnVisibility = signal<ColumnVisibility>("all");
-
 /** The demo the desktop layout shows. */
 const selected = signal<DemoEntry>(groups[0].demos[0]);
 
-/** Shows a demo in the desktop layout. */
-const select = (demo: DemoEntry) => selected.set(demo);
+/** Whether the desktop layout has been shown (for the switch back). */
+const wasDesktop = signal(false);
 
-/** What the column's search field holds. */
+/** Whether the sidebar is open; the launch restores what the last one left (`SIDEBAR_OPEN`). */
+const sidebarOpen = signal(true);
+
+/** Shows a demo in the desktop layout, closing what the phone had pushed. */
+const select = (demo: DemoEntry) => {
+  if (nav.routes().length > 1) nav.popToRoot();
+  selected.set(demo);
+};
+
+/** What the sidebar's search field holds. */
 const query = signal("");
 
 /** The groups and demos whose name or group matches the search, groups left empty dropped. */
@@ -113,6 +146,25 @@ const groupOf = (demo: DemoEntry) =>
   groups.find((group) => group.demos.some((entry) => entry.name === demo.name))?.title ??
   "Showcase";
 
+/** Hides or shows the sidebar: the demo pane takes its place at once, the sidebar slides away over
+ * it (or in, the pane making room first), so no gap shows while it moves. */
+const toggleSidebar = () => sidebarOpen.set(!untracked(sidebarOpen));
+
+/** The button that hides and shows the sidebar: in the sidebar's top row, and in the demo pane's
+ * row while the sidebar is hidden. */
+function SidebarToggle() {
+  return (
+    <Tooltip disabled={!platform.desktop}>
+      <TooltipTrigger>
+        <IconButton accessibilityLabel="Toggle sidebar" onPress={toggleSidebar}>
+          <Icon icon={PanelLeft} size={16} tint={colors.mutedForeground} />
+        </IconButton>
+      </TooltipTrigger>
+      <Tip label="Toggle sidebar" shortcut={platform.desktop ? keymap.label("mod+b") : undefined} />
+    </Tooltip>
+  );
+}
+
 /** The appearance choices, in the menu's order. */
 const APPEARANCES: { id: Appearance; label: string }[] = [
   { id: "system", label: "System" },
@@ -120,16 +172,10 @@ const APPEARANCES: { id: Appearance; label: string }[] = [
   { id: "dark", label: "Dark" },
 ];
 
-/** What the settings menu has chosen, in one line: the palette, then the appearance. */
-const settingsSummary = () =>
-  `${PALETTES.find((entry) => entry.id === palette())?.label ?? palette()} · ${
-    APPEARANCES.find((entry) => entry.id === appearance())?.label
-  }`;
-
 /**
  * The app's settings, after the official gallery's: one gear opening the palettes and the
- * appearances, each a radio group. At the foot of the navigation column it opens upward; in a
- * phone's system header (`bar`) the trigger draws no fill of its own, the header's item does.
+ * appearances, each a radio group. At the foot of the sidebar it opens upward; in a phone's system
+ * header (`bar`) the trigger draws no fill of its own, the header's item does.
  */
 function SettingsMenu(props: { bar?: boolean }) {
   const open = signal(false);
@@ -188,224 +234,388 @@ function SettingsMenu(props: { bar?: boolean }) {
 }
 
 /**
- * A column's bar on a desktop window is `TitleBar`: the base keeps its content clear of the
- * window controls where the bar meets them, including when the navigation column hides. The bar
- * inside it is the split view's own; on the web and phones there is no window, so it stands alone.
+ * The sidebar's search: filters the demos by name or group as you type (`mod+k` focuses it, Enter
+ * opens the demo named or else the first found, Escape clears it).
  */
-function ColumnHeader(props: {
-  column: "sidebar" | "content" | "detail";
-  title?: string;
-  leading?: JSX.Element;
-  trailing?: JSX.Element;
-}) {
-  const bar = (
-    <SplitViewHeader
-      column={props.column}
-      title={props.title}
-      leading={props.leading}
-      trailing={props.trailing}
-      style={
-        isAvailable
-          ? { height: TITLE_BAR_HEIGHT, borderBottomWidth: 0, paddingHorizontal: 0 }
-          : undefined
-      }
-    />
-  );
-  return isAvailable ? (
-    <TitleBar
-      style={{ backgroundColor: colors.background }}
-      contentStyle={{ paddingHorizontal: 0 }}
-    >
-      {bar}
-    </TitleBar>
-  ) : (
-    bar
-  );
-}
-
-/** The desktop's navigation column: the brand, a search field and the demos by group. */
-function SidebarColumn() {
-  const brand = (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12 }}>
-      <View
-        style={{
-          width: 30,
-          height: 30,
-          alignItems: "center",
-          justifyContent: "center",
-          ...rounded(shape.control),
-          backgroundColor: colors.muted,
-        }}
-      >
-        <Icon icon={Palette} size={15} tint={colors.mutedForeground} />
-      </View>
-      <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
-        <Text style={{ fontSize: 13, fontWeight: "600", color: colors.foreground }}>Showcase</Text>
-        <Text style={{ fontSize: 11, color: colors.mutedForeground }}>
-          shadcn-nsh · NSH's gallery
-        </Text>
-      </View>
-    </View>
-  );
+function Search() {
+  let input: InputRef | undefined;
+  keymap.bind("mod+k", () => input?.focus());
   return (
-    <SplitViewSidebar header={<ColumnHeader column="sidebar" leading={brand} />}>
-      <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: 10 }}>
-        <Input
+    <View style={{ paddingHorizontal: 12, paddingBottom: 8 }}>
+      <InputGroup>
+        <InputGroupAddon>
+          <InputGroupText>
+            <Icon icon={SearchIcon} size={14} tint={colors.faint} />
+          </InputGroupText>
+        </InputGroupAddon>
+        <InputGroupInput
+          ref={(node) => (input = node)}
           value={query()}
           onChange={({ value }) => query.set(value)}
-          placeholder="Search demos"
+          onKeyPress={(event) => event.key === "Escape" && query.set("")}
+          onSubmit={() => {
+            const demos = found().flatMap((group) => group.demos);
+            const q = query().trim().toLowerCase();
+            const demo = demos.find((entry) => entry.name.toLowerCase() === q) ?? demos[0];
+            if (demo) select(demo);
+          }}
+          placeholder={`Search demos  ${keymap.label("mod+k")}`}
           accessibilityLabel="Search demos"
         />
-      </View>
-      <Scroll style={{ flex: 1 }}>
-        <View style={{ paddingHorizontal: 8, paddingBottom: 20, gap: 12 }}>
-          <Each of={found()}>
-            {(group) => (
-              <View style={{ gap: 2 }}>
-                <Text
-                  style={{
-                    paddingHorizontal: 8,
-                    paddingTop: 4,
-                    fontSize: 11,
-                    fontWeight: "600",
-                    letterSpacing: 0.3,
-                    color: colors.mutedForeground,
-                  }}
-                >
-                  {group().title.toUpperCase()}
-                </Text>
-                <Each of={group().demos}>
-                  {(entry) => {
-                    const demo = entry();
-                    const active = () => selected().name === demo.name;
-                    return (
-                      <Pressable
-                        accessibilityLabel={demo.name}
-                        selected={active()}
-                        onPress={() => select(demo)}
-                        hoverStyle={active() ? undefined : hovered()}
-                        style={{
-                          minHeight: 34,
-                          flexDirection: "row",
-                          alignItems: "center",
-                          gap: 10,
-                          paddingHorizontal: 8,
-                          ...rounded(shape.control),
-                          backgroundColor: active() ? colors.accent : colors.background,
-                        }}
-                      >
-                        <Icon
-                          icon={demo.icon}
-                          size={16}
-                          tint={active() ? colors.brand : colors.mutedForeground}
-                        />
-                        <Text
-                          style={{
-                            flex: 1,
-                            numberOfLines: 1,
-                            fontSize: 13,
-                            color: active() ? colors.foreground : colors.mutedForeground,
-                          }}
-                        >
-                          {demo.name}
-                        </Text>
-                      </Pressable>
-                    );
-                  }}
-                </Each>
-              </View>
-            )}
-          </Each>
-          <If when={found().length === 0}>
-            <Text style={{ fontSize: 12, color: colors.mutedForeground, paddingHorizontal: 8 }}>
-              {`No demo matches “${query().trim()}”`}
-            </Text>
-          </If>
-        </View>
-      </Scroll>
-      <View
-        style={{
-          height: 48,
-          flexShrink: 0,
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 8,
-          paddingStart: 16,
-          paddingEnd: 10,
-          borderTopWidth: 1,
-          borderTopColor: colors.line,
-        }}
-      >
-        <Text
-          style={{
-            flex: 1,
-            minWidth: 0,
-            numberOfLines: 1,
-            fontSize: 12,
-            color: colors.mutedForeground,
-          }}
-        >
-          {settingsSummary()}
-        </Text>
-        <SettingsMenu />
-      </View>
-    </SplitViewSidebar>
+      </InputGroup>
+    </View>
   );
 }
 
-/** The chosen demo's column: the trigger, its place in the index and what the demo shows, above
- * the screen. */
-function DemoPane() {
-  const entry = () => selected();
-  const header = (
-    <ColumnHeader
-      column="detail"
-      leading={
-        <SplitViewTrigger
-          columnVisibility={columnVisibility()}
-          onColumnVisibilityChange={({ columnVisibility: next }) => columnVisibility.set(next)}
-        />
-      }
-      title={`${groupOf(entry())} › ${entry().name}`}
-      trailing={
-        <View style={{ flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 8 }}>
+/** A demo in the sidebar: 28 pt, a fill under the pointer, a raised row with an edge and the accent
+ * icon when selected, the focus ring too while the list has the keyboard focus (`focused`). No stop
+ * of Tab: the list is. */
+function SidebarRow(props: {
+  demo: DemoEntry;
+  focused: boolean;
+  onLayout: (bounds: Bounds) => void;
+}) {
+  const active = () => selected().name === props.demo.name;
+  const raised = () => surface("raised").style;
+  const edge = () => {
+    const color = raised().borderColor;
+    return typeof color === "string" ? color : undefined;
+  };
+  return (
+    <View
+      onPress={() => select(props.demo)}
+      focusable={false}
+      onLayout={({ bounds }) => props.onLayout(bounds)}
+      role="button"
+      accessibilityLabel={props.demo.name}
+      accessibilityState={{ selected: active(), current: active() ? "page" : undefined }}
+      hoverStyle={active() ? undefined : hovered()}
+      style={{
+        height: 28,
+        marginHorizontal: 8,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 9,
+        paddingHorizontal: 8,
+        ...rounded(shape.control),
+        borderWidth: surfaceBorderWidth(edge()),
+        borderColor: active() ? (edge() ?? colors.border) : "transparent",
+        backgroundColor: active() ? (raised().backgroundColor ?? colors.card) : "transparent",
+        boxShadow: active() ? raised().boxShadow : undefined,
+        ...(active() && props.focused ? focusRing() : {}),
+      }}
+    >
+      <Icon
+        icon={props.demo.icon}
+        size={15}
+        tint={active() ? colors.foreground : colors.mutedForeground}
+      />
+      <Text
+        style={{
+          flex: 1,
+          minWidth: 0,
+          numberOfLines: 1,
+          fontSize: 13,
+          fontWeight: active() ? "500" : "400",
+          color: colors.foreground,
+        }}
+      >
+        {props.demo.name}
+      </Text>
+    </View>
+  );
+}
+
+/**
+ * The sidebar's demos by group (those the search finds): one stop of Tab, as a macOS source list
+ * is. While the list has the keyboard focus, Up and Down select the demo before and after, Home and
+ * End the first and the last, scrolled into view. Tab moves on past all of them, so the demo's page
+ * is a few stops away rather than one per demo.
+ */
+function DemoList() {
+  const focused = signal(false);
+  let scroller: ScrollRef | undefined;
+  // The offset and the height the list shows, and where each group and each demo in its group is:
+  // what scrolls the selected demo into view.
+  let offset = 0;
+  let height = 0;
+  const groupTops = new Map<string, number>();
+  const rows = new Map<string, { group: string; bounds: Bounds }>();
+  const reveal = (name: string) => {
+    const row = rows.get(name);
+    if (!row || !scroller) return;
+    const top = (groupTops.get(row.group) ?? 0) + row.bounds.origin.y;
+    const bottom = top + row.bounds.size.height;
+    if (top < offset) scroller.scrollTo({ y: top, animated: true });
+    else if (bottom > offset + height) scroller.scrollTo({ y: bottom - height, animated: true });
+  };
+  /** Selects the demo at `to(at, last)` of those shown: `at` the selected one's place (-1 when the
+   * search hides it). */
+  const move = (to: (at: number, last: number) => number) => {
+    const demos = found().flatMap((group) => group.demos);
+    if (demos.length === 0) return;
+    const at = demos.findIndex((demo) => demo.name === selected().name);
+    const demo = demos[Math.min(Math.max(to(at, demos.length - 1), 0), demos.length - 1)];
+    if (demo.name === selected().name) return;
+    select(demo);
+    reveal(demo.name);
+  };
+  // Bound only while the list has the focus: elsewhere the arrows are the page's (a plot's, a
+  // scroll view's).
+  effect(() => {
+    if (!focused()) return;
+    keymap.bind(
+      {
+        up: () => move((at) => at - 1),
+        down: () => move((at) => at + 1),
+        home: () => move(() => 0),
+        end: () => move((_, last) => last),
+      },
+      { repeat: true },
+    );
+  });
+  return (
+    <Scroll
+      ref={(node) => (scroller = node)}
+      onLayout={({ bounds }) => (height = bounds.size.height)}
+      onScroll={(event) => (offset = event.offset.y)}
+      style={{ flex: 1 }}
+    >
+      <View
+        focusable={true}
+        onFocus={() => focused.set(true)}
+        onBlur={() => focused.set(false)}
+        style={{ paddingBottom: 12 }}
+      >
+        <Each of={found()}>
+          {(group) => (
+            <View
+              onLayout={({ bounds }) => groupTops.set(group().title, bounds.origin.y)}
+              style={{ gap: 1 }}
+            >
+              <Text
+                style={{
+                  paddingHorizontal: 20,
+                  paddingTop: 14,
+                  paddingBottom: 4,
+                  fontSize: 11,
+                  fontWeight: "600",
+                  color: colors.mutedForeground,
+                  letterSpacing: 0.4,
+                }}
+              >
+                {group().title.toUpperCase()}
+              </Text>
+              <Each of={group().demos}>
+                {(demo) => (
+                  <SidebarRow
+                    demo={demo()}
+                    focused={focused()}
+                    onLayout={(bounds) => rows.set(demo().name, { group: group().title, bounds })}
+                  />
+                )}
+              </Each>
+            </View>
+          )}
+        </Each>
+        <If when={found().length === 0}>
+          <Text
+            style={{
+              fontSize: 12,
+              color: colors.mutedForeground,
+              paddingHorizontal: 20,
+              paddingTop: 14,
+            }}
+          >
+            {`No demo matches “${query().trim()}”`}
+          </Text>
+        </If>
+      </View>
+    </Scroll>
+  );
+}
+
+/**
+ * The desktop layout's sidebar: the window's controls and the toggle, the search, the demos by
+ * group, the app and its settings. Its place in the row changes at once (0 pt collapsed); the panel
+ * slides over the demo pane, 220 ms, and at once with reduced motion.
+ */
+function Sidebar() {
+  const slide = createAnimatedValue(sidebarOpen() ? 0 : -SIDEBAR);
+  // Off-screen, the panel takes no input and is out of the accessibility tree: a collapsed
+  // sidebar has no second toggle for the search's Tab stop to reach.
+  const panelShown = signal(sidebarOpen());
+  let first = true;
+  effect(() => {
+    const open = sidebarOpen();
+    if (first) {
+      first = false;
+      return;
+    }
+    if (open) panelShown.set(true);
+    const settled = () => {
+      if (!untracked(sidebarOpen)) panelShown.set(false);
+    };
+    if (reduceMotion()) {
+      slide.set(open ? 0 : -SIDEBAR);
+      settled();
+      return;
+    }
+    Animated.timing(slide, {
+      toValue: open ? 0 : -SIDEBAR,
+      duration: 220,
+      easing: Easing.out(Easing.cubic),
+    }).start(settled);
+  });
+  const chrome = () => surface("chrome").style;
+  const frameEdge = () => {
+    const color = chrome().borderColor;
+    return typeof color === "string" ? color : undefined;
+  };
+  return (
+    <View style={{ width: sidebarOpen() ? SIDEBAR : 0, flexShrink: 0, zIndex: 1 }}>
+      <View
+        style={{
+          position: "absolute",
+          top: 0,
+          bottom: 0,
+          start: 0,
+          width: SIDEBAR,
+          translate: [slide, 0],
+          display: panelShown() ? undefined : "none",
+          ...chrome(),
+          borderEndWidth: surfaceBorderWidth(frameEdge()),
+          borderEndColor: frameEdge() ?? colors.line,
+        }}
+      >
+        {/* The sidebar's part of the window's title bar: it steps aside of the window's controls
+            only where it meets them. */}
+        <WindowTitleBar>
+          <View
+            style={{
+              flex: 1,
+              height: 44,
+              flexDirection: "row",
+              alignItems: "center",
+              paddingStart: 8,
+              paddingEnd: 10,
+            }}
+          >
+            <Image src={logo} style={{ width: 22, height: 22 }} />
+            <Text
+              style={{
+                marginStart: 8,
+                flex: 1,
+                numberOfLines: 1,
+                fontSize: 15,
+                fontWeight: "600",
+                color: colors.foreground,
+                letterSpacing: -0.2,
+              }}
+            >
+              Showcase
+            </Text>
+            <SidebarToggle />
+          </View>
+        </WindowTitleBar>
+        <Search />
+        <DemoList />
+        <View
+          style={{
+            height: 48,
+            flexShrink: 0,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 10,
+            paddingStart: 16,
+            paddingEnd: 10,
+            borderTopWidth: 1,
+            borderTopColor: frameEdge() ?? colors.line,
+          }}
+        >
+          {/* Where the library lives, for screenshots of the showcase. */}
           <Text
             style={{
               flex: 1,
               minWidth: 0,
               numberOfLines: 1,
-              fontSize: 12,
+              fontSize: 13,
+              fontWeight: "500",
               color: colors.mutedForeground,
             }}
           >
-            {entry().detail}
+            shadcn-nsh
+          </Text>
+          <SettingsMenu />
+        </View>
+      </View>
+    </View>
+  );
+}
+
+/** The demo the desktop layout shows: where it is (its group and its name) in the window's second
+ * title-bar row, and the sidebar's toggle while the sidebar is hidden. */
+function DemoPane() {
+  const entry = () => selected();
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
+      <WindowTitleBar style={{ borderBottomWidth: 1, borderBottomColor: colors.line }}>
+        <View
+          style={{
+            flex: 1,
+            height: 43,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 6,
+            paddingStart: sidebarOpen() ? 32 : 12,
+            paddingEnd: 16,
+          }}
+        >
+          <If when={!sidebarOpen()}>
+            <View style={{ marginEnd: 8 }}>
+              <SidebarToggle />
+            </View>
+          </If>
+          <Text style={{ fontSize: 13, color: colors.mutedForeground }}>{groupOf(entry())}</Text>
+          <Icon icon={ChevronRight} size={12} tint={colors.faint} />
+          <Text
+            style={{
+              flex: 1,
+              minWidth: 0,
+              numberOfLines: 1,
+              fontSize: 13,
+              fontWeight: "600",
+              color: colors.foreground,
+            }}
+          >
+            {entry().name}
           </Text>
         </View>
-      }
-    />
-  );
-  return (
-    <SplitViewDetail header={header}>
+      </WindowTitleBar>
       <View style={{ flex: 1 }}>
         {(() => {
           const Screen = entry().screen;
           return <Screen />;
         })()}
       </View>
-    </SplitViewDetail>
+    </View>
   );
 }
 
-/** The desktop layout: a navigation column of demos and the chosen one beside it. */
+/** The desktop layout: a sidebar of demos and the chosen one beside it, no index to go back to. */
 function Desktop() {
+  // From the phone layout: show the demo it had open.
+  const routes = untracked(nav.routes);
+  const open = routes.find((route) => route.name === "demo");
+  if (open) selected.set(open.demo);
+  if (routes.length > 1) nav.setRoutes([routes[0]]);
+  wasDesktop.set(true);
+  keymap.bind("mod+b", toggleSidebar);
   return (
-    <SplitView
-      style={{ flex: 1, backgroundColor: colors.background }}
-      columnVisibility={columnVisibility()}
-      onColumnVisibilityChange={({ columnVisibility: next }) => columnVisibility.set(next)}
-      sidebar={<NavStack state={sidebarNav}>{() => <SidebarColumn />}</NavStack>}
-      detail={<NavStack state={detailNav}>{() => <DemoPane />}</NavStack>}
-    />
+    <View style={{ flex: 1, flexDirection: "row", backgroundColor: colors.background }}>
+      <Sidebar />
+      <DemoPane />
+    </View>
   );
 }
 
@@ -449,7 +659,7 @@ function IndexRow(props: { demo: DemoEntry; first: boolean }) {
         >
           <Icon icon={props.demo.icon} size={15} tint={colors.mutedForeground} />
         </View>
-        <View style={{ flex: 1, gap: 1 }}>
+        <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
           <Text style={{ fontSize: 16, fontWeight: "500", color: colors.foreground }}>
             {props.demo.name}
           </Text>
@@ -465,6 +675,11 @@ function IndexRow(props: { demo: DemoEntry; first: boolean }) {
 
 /** The phone's index: the demos by group, a card of rows per group. */
 function Index() {
+  const card = () => surface("card").style;
+  const cardEdge = () => {
+    const color = card().borderColor;
+    return typeof color === "string" ? color : undefined;
+  };
   return (
     <NavPage title="Showcase" headerRight={<SettingsMenu bar />}>
       <Scroll style={{ flex: 1, backgroundColor: colors.background }}>
@@ -495,9 +710,9 @@ function Index() {
                 <View
                   style={{
                     marginHorizontal: 16,
-                    backgroundColor: colors.card,
-                    borderWidth: 1,
-                    borderColor: colors.border,
+                    ...card(),
+                    borderWidth: surfaceBorderWidth(cardEdge()),
+                    borderColor: cardEdge() ?? colors.border,
                     overflow: "hidden",
                     ...rounded(shape.container),
                   }}
@@ -534,17 +749,57 @@ function DemoScreen(props: { demo: DemoEntry }) {
 
 /** The phone layout: the index, demos pushed over it. */
 function Phone() {
+  // Back from the desktop layout: the demo it showed stays open.
+  if (untracked(wasDesktop)) {
+    nav.setRoutes([untracked(nav.routes)[0], { name: "demo", demo: untracked(selected) }]);
+    wasDesktop.set(false);
+  }
   return (
-    <NavStack state={nav}>
+    <NavStack state={nav} style={{ flex: 1 }}>
       {(route) => (route.name === "home" ? <Index /> : <DemoScreen demo={route.demo} />)}
     </NavStack>
   );
 }
 
+/** The key of whether the sidebar is open, kept across launches. */
+const SIDEBAR_OPEN = "sidebarOpen";
+
+/**
+ * Remembers the sidebar through the app's own quit, as the official gallery does: it is read again
+ * at the next launch. The window has to be the app's own; a browser keeps its own.
+ */
+function rememberSidebar() {
+  if (!isAvailable) return;
+  Storage.getItem(SIDEBAR_OPEN).then((open) => {
+    if (open != null) sidebarOpen.set(open === "true");
+  });
+  Application.on("quit", () => Storage.setItem(SIDEBAR_OPEN, String(untracked(sidebarOpen))));
+}
+
 function App() {
+  rememberSidebar();
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <ThemeTransition value={activeTheme().id} />
+      {/* The phone layout in a desktop window is still the window's: its own title bar drags it. */}
+      <If when={!desktop()}>
+        <TitleBar>
+          <Image src={logo} style={{ width: 20, height: 20 }} />
+          <Text
+            style={{
+              flex: 1,
+              minWidth: 0,
+              numberOfLines: 1,
+              fontSize: 13,
+              fontWeight: "600",
+              color: colors.foreground,
+            }}
+          >
+            Showcase
+          </Text>
+          <Text style={{ fontSize: 11, color: colors.mutedForeground }}>shadcn-nsh</Text>
+        </TitleBar>
+      </If>
       <If when={desktop()} else={<Phone />}>
         <Desktop />
       </If>

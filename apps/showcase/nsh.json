@@ -4,6 +4,13 @@
   "version": "0.0.0",
   "build": 1,
   "appearance": "system",
+  "window": {
+    "title": "Showcase",
+    "titleBar": {
+      "style": "hidden",
+      "height": 44
+    }
+  },
   "schemes": ["shadcn-nsh"],
   "theme": "../../packages/theme/theme.json",
   "capabilities": {

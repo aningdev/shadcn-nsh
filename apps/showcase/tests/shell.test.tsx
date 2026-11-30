@@ -1,27 +1,29 @@
-// The shell's behavior: the navigation column opens a demo, the sidebar button hides and shows it,
-// the settings menu at its foot switches the palette (a themed color redraws at once) and the
-// appearance, and a phone shows the index — the same menu in its header — and pushes a demo onto its
-// nav stack. The app itself is the fixture (`../App.tsx`).
+// The shell's behavior, after the official gallery's: the sidebar opens a demo and its row is the
+// selected one, the toggle in the sidebar's top row hides it (the demo pane's row then carries the
+// toggle), `mod+b` does the same, the demo list is one stop of Tab with the arrows moving through it,
+// the settings menu at the sidebar's foot switches the palette (a themed color redraws at once) and
+// the appearance, and a narrow window shows the phone layout with the open demo kept, both ways. The
+// app itself is the fixture (`../App.tsx`).
 import { expect, open, test } from "nsh/test";
 
-/** A desktop window: the navigation column and the chosen demo beside it. */
+/** A desktop window: the sidebar and the chosen demo beside it. */
 const wide = { platform: "macos", width: 1024, height: 700 } as const;
 /** A phone: the index, demos pushed onto its stack. */
 const phone = { platform: "ios" } as const;
 
-test("the navigation column opens a demo", async () => {
+test("the sidebar opens a demo, and its row is the selected one", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("light");
   // The first group's first demo is what the desktop layout shows at first.
-  await app.waitFor(
-    "text:A live watchlist and a stock: candles, depth, the tape, a tick every 50 ms",
-  );
+  await app.waitFor("text:Composite");
   await app.press("label:Button");
   await app.waitFor("text:One main action; the others quieter");
   expect(app.texts()).toContain("Kinds");
+  // The demo's group and name are in the demo pane's title-bar row.
+  expect(app.texts()).toContain("Actions");
 });
 
-test("the settings menu at the column's foot switches the palette and the appearance", async () => {
+test("the settings menu at the sidebar's foot switches the palette and the appearance", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("light");
   const ink = app.spanStyle("text:Showcase").color;
@@ -30,27 +32,74 @@ test("the settings menu at the column's foot switches the palette and the appear
   await app.press("text:shadcn/ui");
   await app.wait(300);
   expect(app.spanStyle("text:Showcase").color).not.toBe(ink);
-  // The choice is kept in the app's storage, and the foot of the column names it.
+  // The choice is kept in the app's storage.
   expect(app.storage()["palette"]).toBe("shadcn");
-  await app.waitFor("text:shadcn/ui · System");
   await app.press("label:App settings");
   await app.press("text:Dark");
   await app.wait(100);
   expect(app.storage()["appearance"]).toBe("dark");
-  await app.waitFor("text:shadcn/ui · Dark");
 });
 
-test("the sidebar button hides the navigation column and shows it again", async () => {
+test("the toggle in the sidebar's top row hides it, and the pane's row shows it again", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("light");
   await app.waitFor("label:Search demos");
-  await app.press("label:Hide the sidebar");
-  await app.waitFor("label:Show the sidebar");
-  expect(app.shows("label:Search demos")).toBe(false);
+  await app.press("label:Toggle sidebar");
+  await app.waitFor("label:Search demos", { state: "gone" });
+  // The sidebar's settings go with it; the pane's row carries the toggle still.
   expect(app.shows("label:App settings")).toBe(false);
-  await app.press("label:Show the sidebar");
+  expect(app.shows("label:Toggle sidebar")).toBe(true);
+  await app.press("label:Toggle sidebar");
   await app.waitFor("label:Search demos");
   await app.waitFor("label:App settings");
+});
+
+test("mod+b hides and shows the sidebar", async () => {
+  const app = await open("../App.tsx", wide);
+  await app.setColorScheme("light");
+  await app.waitFor("label:Search demos");
+  await app.keyboard.press("mod+b");
+  await app.waitFor("label:Search demos", { state: "gone" });
+  await app.keyboard.press("mod+b");
+  await app.waitFor("label:Search demos");
+});
+
+test("the demo list is one Tab stop, and the arrows select", async () => {
+  const app = await open("../App.tsx", wide);
+  await app.setColorScheme("light");
+  await app.press("label:Button");
+  await app.waitFor("text:One main action; the others quieter");
+  // The search takes the keys, then Tab leaves it for the list: one stop for all of the rows.
+  await app.keyboard.press("mod+k");
+  await app.keyboard.press("tab");
+  await app.keyboard.press("down");
+  await app.waitFor("text:Where it goes");
+  await app.keyboard.press("down");
+  await app.waitFor("text:View switcher");
+  await app.keyboard.press("up");
+  await app.waitFor("text:Where it goes");
+  // Past the list, Tab reaches the settings at its foot: the arrows are the page's again.
+  await app.keyboard.press("tab");
+  await app.keyboard.press("down");
+  await app.waitFor("text:Where it goes");
+});
+
+test("a narrow window shows the phone layout, the open demo kept both ways", async () => {
+  const app = await open("../App.tsx", wide);
+  await app.setColorScheme("light");
+  await app.press("label:Button");
+  await app.waitFor("text:One main action; the others quieter");
+  // Narrower than a desktop's 700: the demo stays open, pushed on the phone's stack.
+  await app.setViewport(500, 700);
+  await app.waitFor("text:One main action; the others quieter");
+  await app.back();
+  await app.waitFor("text:ACTIONS");
+  // Back to the desktop layout: the demo the phone had pushed is the one shown.
+  await app.press("label:Button");
+  await app.waitFor("text:One main action; the others quieter");
+  await app.setViewport(1024, 700);
+  await app.waitFor("text:One main action; the others quieter");
+  await app.waitFor("label:Search demos");
 });
 
 test("a phone shows the index and pushes a demo onto the stack", async () => {
@@ -58,7 +107,7 @@ test("a phone shows the index and pushes a demo onto the stack", async () => {
   await app.setColorScheme("light");
   expect(app.texts()).toContain("ACTIONS");
   // The header's settings menu: the same choices. The test host lists a system header's item
-  // twice; the first is pressed.
+  // twice (the header and its menu), so the first one opens it.
   await app.press("label:App settings >> nth=0");
   await app.press("text:Dark");
   await app.wait(100);
