@@ -396,11 +396,21 @@ export const winui = defineTheme({
       edge: { color: "none", width: 0 },
       knob: {
         size: { pointer: 18, touch: 24 },
-        pressed: { pointer: 18, touch: 36 },
-        background: { light: "muted-foreground", dark: "muted-foreground" },
+        // The disc stays 18 / 24. Pointer-over and pressed change the inner dot, not the disc
+        // (`Slider_themeresources.xaml`: thumb 18, inner ellipse 12 / 14 / 10).
+        pressed: { pointer: 18, touch: 24 },
+        // ControlSolidFillColorDefault: light #FFFFFF, dark #454545.
+        background: { light: "oklch(1 0 0)", dark: "oklch(0.39042 0 0)" },
         gradient: null,
-        border: "transparent",
+        // The raised control's bevel, the same edge a WinUI button uses for ControlElevationBorder.
+        border: { light: "oklch(0 0 0 / 0.059)", dark: "oklch(1 0 0 / 0.071)" },
         shadow: null,
+        dot: {
+          size: { pointer: 12, touch: 16 },
+          hover: { pointer: 14, touch: 18 },
+          pressed: { pointer: 10, touch: 14 },
+          color: "primary",
+        },
       },
       mark: { pointer: 12, touch: 16 },
     },
