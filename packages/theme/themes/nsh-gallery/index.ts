@@ -340,7 +340,7 @@ export const baseSpec: ThemeSpec = {
       destructive: { edge: { color: "destructive", alpha: 0.32 } },
       shade: "raised",
     },
-    badge: { corner: "control" },
+    badge: { corner: "control", field: { corner: "control", ground: "muted", edge: "none" } },
     field: {
       trigger: "field",
       ground: { light: "card", dark: "background" },

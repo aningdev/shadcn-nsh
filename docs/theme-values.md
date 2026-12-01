@@ -282,6 +282,9 @@
 | `controls.button.destructive.edge` | 危险按钮的边 | `destructive/32` | `none` | `none` | `none` | `none` |
 | `controls.button.shade` | 按钮使用的表面角色 | `raised` | `raised` | `none` | `none` | `raised` |
 | `controls.badge.corner` | 徽章圆角策略 | `control` | `full` | `full` | `full` | `control` |
+| `controls.badge.field.corner` | 字段内徽章（组合框已选值）的圆角策略 | `control` | 6 | `full` | 8 | `control` |
+| `controls.badge.field.ground` | 字段内徽章的底色；none 为空底 | `muted` | `muted` | `muted` | `none` | `muted` |
+| `controls.badge.field.edge` | 字段内徽章的描边色；none 无描边 | `none` | `none` | `none` | `border` | `none` |
 | `controls.field.trigger` | 选择器触发器静止时画字段还是标准按钮 | `field` | `field` | `field` | `field` | `button` |
 | `controls.field.ground` | 输入框底色 | `card` / `background` | `background` / `input/30` | `card` / `surface` | `muted` | `oklch(1 0 0 / 0.702)` / `oklch(1 0 0 / 0.059)` |
 | `controls.field.hover.ground` | 指针悬停时输入框底色；none 沿用静止底色 | `none` | `none` | `none` | `none` | `oklch(0.98211 0 0 / 0.502)` / `oklch(1 0 0 / 0.082)` |

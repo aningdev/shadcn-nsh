@@ -26,9 +26,8 @@ import {
   control,
   feedback,
   focusRing,
+  font,
   rounded,
-  surface,
-  surfaceBorderWidth,
   terminal,
   shape,
   stroke,
@@ -698,8 +697,8 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
           ? { width: fieldWidth, flexShrink: 1, minWidth: fieldMinWidth }
           : { alignSelf: "stretch" }),
         minHeight: fieldSize.height,
-        // The query starts where a select's title does (or slightly closer when chips lead), and stops 4 points short of the toggle.
-        paddingStart: read(o?.hasChips) && !terminal ? 6 : triggerPadding(),
+        // The query starts where a select's title does (chips start 4 points in), and stops 4 points short of the toggle.
+        paddingStart: read(o?.hasChips) && !terminal ? 4 : triggerPadding(),
         paddingEnd: 4,
         ...(button
           ? {
@@ -793,64 +792,62 @@ interface ChipLookOptions {
   disabled?: Live<boolean | undefined>;
   /** The chip carries a leading element (`Avatar`, status dot) before its label, keeping tight start padding. */
   hasLead?: Live<boolean | undefined>;
-  /** The chip shows a trailing remove button (default `true`); `false` balances the end padding to match a text-only capsule. */
+  /** The chip shows a trailing remove button (default `true`); `false` gives the end the start's padding. */
   removable?: Live<boolean | undefined>;
 }
 
+/** A chip's height: a badge's 20 with a pointer, 28 on a touch screen. */
+const chipHeight = pointer ? 20 : 28;
+
 /**
- * A chip's look (the gallery's `Chip`): one chosen value as a label of its own, on the theme's
- * `raised` finish (without backdrop blur/glass so inline pills stay crisp inside a field), its
- * corners half its height. `lead` goes at the start, the remove button at the end: a round target
- * lit under the pointer, `removeGlyph`'s muted mark at its middle (a terminal's mark is text, so
- * that part draws it). A disabled chip dims to half.
+ * A chip's look, shadcn/ui's: one chosen value as a badge inside the field (`badge.field`), flat,
+ * on the slot's ground and edge, with its corner; the label in the badge's size and weight. `lead`
+ * goes at the start, the remove button at the end: a square as tall as the chip, its mark in the
+ * text color at half strength, whole under the pointer (a terminal's mark is text, so that part
+ * draws it). A disabled chip dims to half.
  */
 function chipLook(o?: ChipLookOptions) {
-  const height = pointer ? 26 : 32;
-  // A round target 8 points inside a pointer chip's edge, 4 inside a touch chip's.
-  const remove = height - (pointer ? 8 : 4);
   return {
     get style(): ViewStyle {
-      const raised = surface("raised").style;
-      const { backdropFilter: _bf, glassEffect: _ge, glassTintColor: _gt, ...chipFace } = raised;
-      const borderWidth = terminal
-        ? stroke.control
-        : surfaceBorderWidth(
-            typeof raised.borderColor === "string" ? raised.borderColor : undefined,
-          );
+      const chip = control("badge").field;
       const hasLead = !!read(o?.hasLead);
       const removable = read(o?.removable) ?? true;
-      const textPad = pointer ? 9 : 11;
+      const textPad = pointer ? 6 : 8;
       return {
         flexDirection: "row",
         alignItems: "center",
-        gap: 6,
-        height: terminal ? undefined : height,
-        paddingStart: terminal ? 0 : hasLead ? 3 : textPad,
-        paddingEnd: terminal ? 0 : removable ? 3 : textPad,
-        borderRadius: terminal ? 0 : height / 2,
-        ...chipFace,
-        borderWidth,
+        gap: 4,
+        height: terminal ? undefined : chipHeight,
+        paddingStart: terminal ? 0 : hasLead ? 2 : textPad,
+        paddingEnd: terminal || removable ? 0 : textPad,
+        ...(terminal ? {} : rounded(Math.min(chip.corner, chipHeight / 2))),
+        backgroundColor: chip.ground ?? "transparent",
+        borderWidth: terminal || chip.edge ? stroke.control : 0,
+        ...(chip.edge ? { borderColor: chip.edge } : {}),
         opacity: read(o?.disabled) ? feedback.disabled.contentOpacity : 1,
       };
     },
     get textStyle(): TextStyle {
-      // No type role has this size: a chip's 12 with a pointer, 14 on a touch screen.
-      return { fontSize: pointer ? 12 : 14, color: colors.foreground };
+      // A badge's label: 12 with a pointer, 14 on a touch screen.
+      return {
+        fontSize: pointer ? 12 : 14,
+        fontWeight: font.weight("label"),
+        color: colors.foreground,
+      };
     },
     get removeClass(): string {
-      return terminal
-        ? ""
-        : "items-center justify-center rounded-full enabled:hover:bg-foreground/8 active:bg-surface";
+      return terminal ? "" : "items-center justify-center opacity-50 enabled:hover:opacity-100";
     },
     get removeStyle(): ViewStyle | undefined {
-      return terminal ? undefined : { width: remove, height: remove };
+      // Its mark sits 4 points nearer the label than the chip's gap.
+      return terminal ? undefined : { width: chipHeight, height: chipHeight, marginStart: -4 };
     },
     get focusVisibleStyle(): ViewStyle {
       return focusRing();
     },
     get removeGlyph(): { size: number; tint: string } {
-      // A mark 10 points across with a pointer, 12 on a touch screen.
-      return { size: pointer ? 10 : 12, tint: colors.mutedForeground };
+      // A mark 12 points across with a pointer, 14 on a touch screen.
+      return { size: pointer ? 12 : 14, tint: colors.foreground };
     },
   };
 }
@@ -858,17 +855,20 @@ function chipLook(o?: ChipLookOptions) {
 /**
  * A chips row's look: the chosen values wrapped inside the field's start, so a field with more
  * chips than fit grows down instead of hiding them, and the input keeps its own width beside them.
+ * A row of chips sits as far from the field's top and bottom as the field's start, so one row is
+ * centred in a resting field.
  */
 function chipsLook(): ViewStyle {
+  const inner = fieldSize.height - fieldEdgeThickness(control("field"));
   return {
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
-    gap: 5,
+    gap: 4,
     flexShrink: 1,
     minWidth: 0,
-    paddingVertical: 4,
-    paddingEnd: 6,
+    paddingVertical: terminal ? 0 : Math.max((inner - chipHeight) / 2, 0),
+    paddingEnd: 4,
   };
 }
 

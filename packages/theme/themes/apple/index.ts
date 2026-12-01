@@ -310,7 +310,7 @@ export const apple = defineTheme({
       destructive: { edge: "none" },
       shade: "none",
     },
-    badge: { corner: "full" },
+    badge: { corner: "full", field: { corner: "full" } },
     field: {
       ground: { light: "card", dark: "surface" },
       focus: { color: "ring" },

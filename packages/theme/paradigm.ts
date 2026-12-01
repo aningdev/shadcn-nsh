@@ -260,7 +260,7 @@ function radii(
 function corners(corner: SlotCorner): NonNullable<ParadigmPatch["controls"]> {
   return {
     button: { corner: { sm: corner, md: corner, lg: corner } },
-    badge: { corner },
+    badge: { corner, field: { corner } },
     tabs: { track: { corner } },
   };
 }
@@ -300,7 +300,6 @@ function shapePatch(shape: ParadigmShape): ParadigmPatch {
   return {
     controls: {
       ...corners("full"),
-      badge: { corner: "full" },
       tabs: { track: { corner: "full" } },
     },
   };

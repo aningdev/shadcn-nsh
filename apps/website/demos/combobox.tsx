@@ -252,7 +252,7 @@ function App() {
                   <ComboboxChip
                     value={value}
                     lead={
-                      <View style={{ paddingStart: 6 }}>
+                      <View style={{ paddingStart: 4 }}>
                         <Dot tone={tagOf(value)?.tone ?? "neutral"} />
                       </View>
                     }
@@ -307,7 +307,7 @@ function App() {
                     lead={
                       <Avatar
                         name={titlesOf(PEOPLE, [value])[0]}
-                        style={{ width: 18, height: 18 }}
+                        style={{ width: 16, height: 16 }}
                       />
                     }
                     showRemove={value !== "ada"}

@@ -1426,8 +1426,17 @@ function control0<K extends keyof ThemeSpec["controls"]>(name: K): ResolvedContr
         },
       } as ResolvedControlMap[K];
     }
-    case "badge":
-      return { corner: resolveCorner(c.badge.corner) } as ResolvedControlMap[K];
+    case "badge": {
+      const f = c.badge.field;
+      return {
+        corner: resolveCorner(c.badge.corner),
+        field: {
+          corner: resolveCorner(f.corner),
+          ground: resolveColor(f.ground),
+          edge: resolveColor(f.edge),
+        },
+      } as ResolvedControlMap[K];
+    }
     case "field": {
       const f = c.field;
       const edges = f.edge.sides ? ("all" as const) : ("bottom" as const);
@@ -1644,7 +1653,15 @@ export interface ResolvedControlMap {
       readonly ink: string;
     };
   };
-  badge: { readonly corner: number };
+  badge: {
+    readonly corner: number;
+    /** A badge inside a field: its corner, and its ground and edge (`null` none). */
+    readonly field: {
+      readonly corner: number;
+      readonly ground: string | null;
+      readonly edge: string | null;
+    };
+  };
   field: {
     readonly trigger: "field" | "button";
     readonly edges: "all" | "bottom";

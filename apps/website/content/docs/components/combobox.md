@@ -109,7 +109,8 @@ either.
 
 `ComboboxChips` draws the chosen values as chips at the start of the field — where NSH puts a
 multiple combobox's `prefix` — so the input keeps the query and the field grows down as the chips
-wrap. A chip's label is its item's title, and its remove button drops that value.
+wrap. A chip's label is its item's title, and its remove button drops that value. A chip is a flat
+badge inside the field: the theme's `badge.field` gives its corner, ground and edge.
 
 ```tsx
 <Combobox multiple value={tags} onChange={({ value }) => setTags(value)}>

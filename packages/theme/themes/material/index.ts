@@ -249,7 +249,7 @@ export const material = defineTheme({
       destructive: { edge: "none" },
       shade: "none",
     },
-    badge: { corner: "full" },
+    badge: { corner: "full", field: { corner: 8, ground: "none", edge: "border" } },
     field: {
       ground: "muted",
       edge: { sides: false, color: "input", bottom: "muted-foreground" },

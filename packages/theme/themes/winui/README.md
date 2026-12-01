@@ -17,7 +17,7 @@ Windows 的平台主题（`id: "winui"`，标签 WinUI 3）。`nativeTheme()` �
 
 `card` 边为半透明黑（亮 0.059 / 暗 0.102），无投影。`elevation.sm` 为空；`md` / `lg` / `xl` 是环境阴影。
 
-**圆角与曲线。** `control` / `container` / `modal` 为 4 / 8 / 8，`curve: "circular"`。不要改成 `continuous`。
+**圆角与曲线。** `control` / `container` / `modal` 为 4 / 8 / 8，`curve: "circular"`。不要改成 `continuous`。字段内徽章（`badge.field`，组合框的已选值）沿用基底的 `control` 圆角与 `muted` 扁平底，对应 Toolkit `TokenizingTextBox` 的 token。
 
 **密度。** 指针档是 WinUI Standard：高 24 / 32 / 40，`density` pad 12、gap 8，行 inset 4、pad 11，控件 padding 6、gap 8（`Button_themeresources.xaml` 与 `MenuFlyoutItemThemePadding`，记在 `meta.scaleCitations`）。触屏是本库加一档：高 32 / 40 / 48，pad 16、gap 12，行 inset 8、pad 12。字重只有 400 与 600；`label` 为 400。不设平台字号。
 
