@@ -52,7 +52,6 @@
     "shadcn-nsh/link": "packages/ui/link.tsx",
     "shadcn-nsh/marker": "packages/ui/marker.tsx",
     "shadcn-nsh/menu": "packages/ui/menu.tsx",
-    "shadcn-nsh/menubar": "packages/ui/menubar.tsx",
     "shadcn-nsh/message": "packages/ui/message.tsx",
     "shadcn-nsh/message-scroller": "packages/ui/message-scroller.tsx",
     "shadcn-nsh/nav-stack": "packages/ui/nav-stack.tsx",

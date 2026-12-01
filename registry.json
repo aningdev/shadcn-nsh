@@ -1378,20 +1378,6 @@
       ]
     },
     {
-      "name": "menubar",
-      "type": "registry:ui",
-      "title": "Menubar",
-      "description": "A row of menus whose triggers stand in one bar.",
-      "registryDependencies": ["menu", "popup", "state", "theme", "utils"],
-      "files": [
-        {
-          "path": "packages/ui/menubar.tsx",
-          "type": "registry:ui",
-          "target": "components/ui/menubar.tsx"
-        }
-      ]
-    },
-    {
       "name": "marker",
       "type": "registry:ui",
       "title": "Marker",

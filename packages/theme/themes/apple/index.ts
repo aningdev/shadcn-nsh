@@ -363,7 +363,6 @@ export const apple = defineTheme({
         face: { light: "oklch(0.946 0.004 286.3)", dark: "oklch(0.29471 0.00718 285.951)" },
       },
     },
-    menubar: { bar: "none" },
     well: { edge: "none" },
   },
   meta: {

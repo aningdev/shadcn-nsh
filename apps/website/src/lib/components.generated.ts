@@ -547,14 +547,6 @@ export const components: ComponentDoc[] = [
       "A line in a conversation that is not a message: a status, a note, a labeled separator.",
   },
   {
-    slug: "menubar",
-    title: "Menubar",
-    kind: "own",
-    shadcn: "menubar",
-    nshElement: null,
-    description: "A row of menus whose triggers stand in one bar, as a desktop app's menu bar.",
-  },
-  {
     slug: "message",
     title: "Message",
     kind: "own",

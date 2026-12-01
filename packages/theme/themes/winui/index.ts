@@ -467,7 +467,6 @@ export const winui = defineTheme({
         corner: "control",
       },
     },
-    menubar: { bar: "none" },
   },
   meta: {
     overview:

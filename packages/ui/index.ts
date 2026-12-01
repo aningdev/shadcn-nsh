@@ -59,7 +59,6 @@ export * from "./empty";
 export * from "./button-group";
 export * from "./input-group";
 export * from "./breadcrumb";
-export * from "./menubar";
 export * from "./marker";
 export * from "./bubble";
 export * from "./message";

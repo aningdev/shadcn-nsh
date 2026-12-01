@@ -80,7 +80,7 @@ export const SHADCN_UI: readonly OfficialEntry[] = [
   { id: "kbd", ours: ["kbd"] },
   { id: "label", ours: ["label"] },
   { id: "marker", ours: ["marker"] },
-  { id: "menubar", ours: ["menubar"] },
+  { id: "menubar", ours: ["menu"] },
   { id: "message-scroller", ours: ["message-scroller"] },
   { id: "message", ours: ["message"] },
   {
@@ -93,7 +93,7 @@ export const SHADCN_UI: readonly OfficialEntry[] = [
     id: "navigation-menu",
     ours: [],
     status: "not-doing",
-    note: "A web megamenu; apps compose navigation from menubar, menu, split-view, title-bar and TabBar.",
+    note: "A web megamenu; apps compose navigation from menu, split-view, title-bar and TabBar.",
   },
   { id: "pagination", ours: ["pagination"] },
   { id: "popover", ours: ["popover"] },

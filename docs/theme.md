@@ -82,7 +82,6 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 | `popup`    | 弹出层圆角                                                                                                                              |
 | `list`     | 行的聚焦高亮、指针悬停色与行边                                                                                                          |
 | `tabs`     | 轨道的面、边、圆角                                                                                                                      |
-| `menubar`  | 条用 `card` 还是 `"none"`                                                                                                               |
 | `well`     | 井的边，或 `"none"`                                                                                                                     |
 
 `button.outline.face` 写 `"none"` 时描边按钮静止为空底、悬停取 `feedback.hover.fill`；给了面（颜色或 `{ surface }`）它就是凸起控件，悬停与按下走 `feedback.hover.surface` / `feedback.press.surface`（WinUI 的标准按钮）。`secondary.edge` 与 `outline.edge` 写 `{ surface }` 时取该面的整条描边，`borderTop` / `borderBottom` 的斜面一并带上。斜面不是分边的描边色：NSH 在各边描边色不同的圆角视图上不画角弧，所以面的样式只写一个 `borderColor`，与 `border` 不同的上边或下边画成该边内侧 1pt 的 inset 阴影线（上边 `y: +1`，下边 `y: -1`），与面自己的阴影、高光合在 `boxShadow`；与 `border` 相同或 `transparent` 的边不画线，没有 `border` 的面把每个写出的边都画成线。控件的 `shade`（`field.shade`、`button.shade` 等）只借面的阴影，不带这些线。
