@@ -130,16 +130,18 @@ export function fieldHasUniformEdge(field: FieldLook): boolean {
 }
 
 /**
- * A field's edge at rest, in `style`: the sides in the theme's colour where it draws them, and the
- * bottom edge in its own (a box carrying an underline reads the input colour there).
+ * A field's edge at rest, in `style`: one `borderColor` where every side shares it, so a caller's
+ * `borderColor` reaches the bottom too; the bottom in its own color where the theme draws an
+ * underline apart from the sides.
  */
 export function fieldRestEdge(field: FieldLook): ViewStyle {
   const look = fieldDrawn(field);
   if (look.width === 0) return {};
-  const bottom = { borderBottomColor: look.bottomColor };
-  return look.sideColor
-    ? { borderColor: look.sideColor, ...bottom }
-    : { borderColor: look.bottomColor };
+  // One color on every side says it once, so a caller's `borderColor` reaches the bottom too.
+  const side = look.sideColor ?? look.bottomColor;
+  return side === look.bottomColor
+    ? { borderColor: side }
+    : { borderColor: side, borderBottomColor: look.bottomColor };
 }
 
 /**
