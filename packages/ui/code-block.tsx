@@ -390,8 +390,7 @@ export function CodeBlockFooter(props: CodeBlockFooterProps) {
   );
 }
 
-// Shared code block primitives
-// Gallery's theme-reads fixture reads `codeBlockLook`.
+// Private helpers & looks
 
 /**
  * A code block's look: an inset well (the danger tone's tint for `destructive`) with a hairline
@@ -399,7 +398,7 @@ export function CodeBlockFooter(props: CodeBlockFooterProps) {
  * in the theme's monospaced family at its `detail` role (`caption` in `sm`); a footer under a
  * hairline. Every size is a type role or `density`, every color a role.
  */
-export function codeBlockLook(): CodeBlockLook {
+function codeBlockLook(): CodeBlockLook {
   return {
     root: (variant) => ({
       flexDirection: "column",
@@ -548,9 +547,7 @@ function codeEditorStyles(
   };
 }
 
-// Private helpers & looks
-
-/** A code block's parts as the styles they wear: spread each one. */
+/** A code block's parts as the styles they wear. */
 interface CodeBlockLook {
   /** The surface: an inset well with a hairline edge, clipping what it holds to its corners. */
   root(variant: CodeBlockVariant): ViewStyle;

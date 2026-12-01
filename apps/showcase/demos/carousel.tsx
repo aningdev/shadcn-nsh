@@ -40,7 +40,7 @@ import {
 } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
-import { Button } from "@/packages/ui/button";
+import { Button, IconButton } from "@/packages/ui/button";
 import {
   Carousel,
   CarouselContent,
@@ -50,13 +50,8 @@ import {
   CarouselPagination,
   CarouselPaginationItem,
   CarouselPrevious,
-  carouselArrowLook,
-  carouselPaginationLook,
-  carouselDotItemLook,
-  carouselSizes,
 } from "@/packages/ui/carousel";
 import { Icon } from "@/packages/ui/lib/icons";
-import { Pressable } from "@/packages/ui/pressable";
 
 import { DemoCard, DemoPage } from "../kit";
 import { CaptionRow, hint } from "./navigation-shared";
@@ -65,8 +60,8 @@ const pointer = platform.desktop;
 
 /** The sizes of the page: a pointer's compact tier, a touch screen's roomier one. */
 const size = pointer
-  ? { title: 15, body: 13, caption: 12, thumb: 52, bar: 18, ...carouselSizes }
-  : { title: 17, body: 15, caption: 13, thumb: 60, bar: 22, ...carouselSizes };
+  ? { title: 15, body: 13, caption: 12, thumb: 52, bar: 18, arrow: 30, arrowIcon: 16, hit: 15 }
+  : { title: 17, body: 15, caption: 13, thumb: 60, bar: 22, arrow: 38, arrowIcon: 18, hit: 22 };
 
 /** A fade every control here shares; nothing moves with reduced motion. */
 const fade = (): ViewStyle => ({
@@ -227,12 +222,6 @@ const NEWS = [
   "Search finds words in images and PDFs",
 ];
 
-/** The arrows: raised on a card, glass over a photo. */
-const raised = carouselArrowLook();
-const glass = carouselArrowLook({ glass: true });
-/** The ticker's smaller arrows. */
-const small = carouselArrowLook({ side: size.arrow - 6 });
-
 /** Ink over a photo. The veil is the theme's scrim. The ink is `on-media`, white in every
  * appearance, read where it is drawn so a theme switch follows. */
 const veil = (share: number) => alpha(token("scrim"), share);
@@ -381,18 +370,13 @@ function Onboarding(props: { log: (text: string) => void }) {
               Back
             </Button>
             <View style={{ flex: 1, alignItems: "center" }}>
-              <CarouselPagination
-                accessibilityLabel="Steps"
-                // A pill a dot high and twice as wide, springing to the step shown.
-                {...carouselPaginationLook()}
-              >
+              <CarouselPagination accessibilityLabel="Steps">
                 <Each of={STEPS}>
                   {(s, i) => (
                     // A touch-sized item around its dot; the dot hides under the pill.
                     <CarouselPaginationItem
                       index={i()}
                       accessibilityLabel={`Step ${i() + 1}: ${s().title}`}
-                      {...carouselDotItemLook()}
                     >
                       <CarouselDot selected={i() === step()} />
                     </CarouselPaginationItem>
@@ -466,7 +450,6 @@ function Product(props: { log: (text: string) => void }) {
             accessibilityLabel="Previous photo"
             glass
             style={{
-              ...glass.style,
               position: "absolute",
               left: 10,
               top: "50%",
@@ -479,7 +462,6 @@ function Product(props: { log: (text: string) => void }) {
             accessibilityLabel="Next photo"
             glass
             style={{
-              ...glass.style,
               position: "absolute",
               right: 10,
               top: "50%",
@@ -675,21 +657,21 @@ function Banners(props: { log: (text: string) => void }) {
           </CarouselContent>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
             {/* The rotation control, first, as WAI-ARIA's carousel has it. */}
-            <Pressable
+            <IconButton
+              variant="secondary"
+              size="sm"
               accessibilityLabel={playing() ? "Pause slides" : "Play slides"}
               onPress={() => {
                 playing.set(!playing());
                 props.log(`Banners: ${playing() ? "playing" : "paused"}`);
               }}
-              style={raised.style}
-              hoverStyle={raised.hoverStyle}
             >
               <Icon
                 icon={playing() ? Pause : Play}
                 size={size.arrowIcon - 4}
                 tint={colors.foreground}
               />
-            </Pressable>
+            </IconButton>
             <CarouselPagination
               accessibilityLabel="Choose a promotion"
               style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 4 }}
@@ -774,10 +756,10 @@ function Collections(props: { log: (text: string) => void }) {
               fontVariant: ["tabular-nums"],
             }}
           >{`${COLLECTIONS.length} collections · from ${COLLECTIONS[first()]!.name}`}</Text>
-          <CarouselPrevious accessibilityLabel="Previous collections" {...raised}>
+          <CarouselPrevious accessibilityLabel="Previous collections">
             <Icon icon={ChevronLeft} size={size.arrowIcon} tint={colors.foreground} />
           </CarouselPrevious>
-          <CarouselNext accessibilityLabel="Next collections" {...raised}>
+          <CarouselNext accessibilityLabel="Next collections">
             <Icon icon={ChevronRight} size={size.arrowIcon} tint={colors.foreground} />
           </CarouselNext>
         </View>
@@ -872,10 +854,10 @@ function Ticker() {
               )}
             </Each>
           </CarouselContent>
-          <CarouselPrevious accessibilityLabel="Previous announcement" {...small}>
+          <CarouselPrevious accessibilityLabel="Previous announcement" side={size.arrow - 6}>
             <Icon icon={ArrowUp} size={size.arrowIcon - 4} tint={colors.foreground} />
           </CarouselPrevious>
-          <CarouselNext accessibilityLabel="Next announcement" {...small}>
+          <CarouselNext accessibilityLabel="Next announcement" side={size.arrow - 6}>
             <Icon icon={ArrowDown} size={size.arrowIcon - 4} tint={colors.foreground} />
           </CarouselNext>
         </Carousel>

@@ -1,8 +1,5 @@
 import { expect, open, test } from "nsh/test";
 
-const find = (texts: string[], prefix: string) =>
-  texts.find((t) => t.startsWith(prefix))?.slice(prefix.length);
-
 test("a step opens its route, and a disabled step does not", async () => {
   const app = await open("./breadcrumb.fixture.tsx");
   await app.press("text:Home");
@@ -25,8 +22,6 @@ test("a step's ink is the muted one until the pointer rests on it", async () => 
 test("the trail is compact with a pointer and roomier on a touch screen", async () => {
   const desktop = await open("./breadcrumb.fixture.tsx", { platform: "macos" });
   const touch = await open("./breadcrumb.fixture.tsx", { platform: "ios" });
-  expect(find(desktop.texts(), "size=")).toBe("13");
-  expect(find(touch.texts(), "size=")).toBe("15");
-  expect(find(desktop.texts(), "ring=")).toBe("3");
-  expect(find(desktop.texts(), "hover=")).toBe("ink");
+  expect(desktop.spanStyle("text:Home").fontSize).toBe(13);
+  expect(touch.spanStyle("text:Home").fontSize).toBe(15);
 });

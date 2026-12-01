@@ -19,25 +19,25 @@ test("a palette row, an item tile and a card's corners redraw on a theme switch"
 
   await app.press("text:Apply WinUI");
   await app.waitFor("text:row-min=40");
-  expect(app.texts()).toContain("title-weight=400");
+  expect(app.spanStyle("text:build.ts").fontWeight).toBe(400);
 
   await app.press("text:Apply NSH Gallery");
   await app.waitFor("text:row-min=32");
   expect(app.texts()).toContain("tile=28");
-  expect(app.texts()).toContain("title-weight=500");
+  expect(app.spanStyle("text:build.ts").fontWeight).toBe(500);
 });
 
 test("a refresh indicator's chip takes a touch theme's mid control height", async () => {
   const app = await open("./theme-reads.fixture.tsx", phone);
-  await app.waitFor("text:chip=40");
+  await app.waitUntil(() => app.layout("id:chip")?.width === 40);
   await app.waitFor("text:row-min=48");
 
   await app.press("text:Apply Apple");
-  await app.waitFor("text:chip=44");
+  await app.waitUntil(() => app.layout("id:chip")?.width === 44);
   expect(app.texts()).toContain("row-min=56");
   expect(app.texts()).toContain("row=56");
 
   await app.press("text:Apply NSH Gallery");
-  await app.waitFor("text:chip=40");
+  await app.waitUntil(() => app.layout("id:chip")?.width === 40);
   expect(app.texts()).toContain("row-min=48");
 });

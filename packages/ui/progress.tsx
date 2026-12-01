@@ -1,4 +1,4 @@
-// A progress: the look (`progressLook` and its companions) and the `Progress` that wears it.
+// A progress: the look and the `Progress` that wears it.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { AnimatedValue, JSX, TextStyle, ViewProps, ViewStyle } from "nsh";
@@ -31,7 +31,7 @@ import { CheckboxMark } from "./checkbox";
 import { controlSize } from "./lib/surface";
 import { joinClass, type Live, read } from "./lib/utils";
 
-/** An indeterminate bar's sweep (`progressSweep()`), for `progressLook`'s `sweep`. */
+/** An indeterminate bar's sweep (`progressSweep()`), for the `Progress`'s `sweep`. */
 export interface ProgressSweep {
   /** Spread on the `Progress` (its `onLayout`): its width is the track's,
    * so keep its padding on a view around it. */
@@ -43,7 +43,7 @@ export interface ProgressSweep {
 }
 
 /**
- * `nsh/base`'s Progress with `progressLook`. Every base prop passes through; track / indicator
+ * `nsh/base`'s Progress in this library's look. Every base prop passes through; track / indicator
  * styles go over the look's.
  */
 export type ProgressProps = BaseProgressProps & {
@@ -293,8 +293,8 @@ export function progressMarker(value: number, height?: number): ViewStyle {
  * The sweep of indeterminate bars: a third of the track crossing it and
  * back every 800 ms, eased in and out, looped natively, so no JS runs per
  * crossing; it rests in the middle with reduced motion. Make one in a
- * component (it stops with it) and pass it to the `progressLook` of every
- * bar that may be indeterminate; spread its `onLayout` on one of them.
+ * component (it stops with it) and pass it to the `Progress` of every bar that may be
+ * indeterminate; spread its `onLayout` on one of them.
  */
 export function progressSweep(): ProgressSweep {
   const sweep = createAnimatedValue(0);
@@ -318,8 +318,13 @@ export function progressSweep(): ProgressSweep {
   };
 }
 
-/** Options of `progressLook`. */
-export interface ProgressLookOptions {
+/** A step's mark size: the page's control size (16 points with a pointer, 22 on a touch screen), the size of a radio's ring. */
+export const progressStepSize = (): number => controlSize.control;
+
+// Private helpers & looks
+
+/** Options of the `Progress`'s look. */
+interface ProgressLookOptions {
   /** The rail's and the fill's height, default the `track` recipe's progress height (6, 4 or 3). */
   height?: number;
   /** The fill's tone: the citrus run by default, `up` once done. */
@@ -331,12 +336,10 @@ export interface ProgressLookOptions {
 }
 
 /**
- * A `Progress`'s parts (spread them: `<Progress value={v()} {...progressLook(() => v())}>`):
- * the rail (`progressRail`), and a fill (`progressFill`) that glides to each
- * new value (`progressGlide`), or, indeterminate, a third of the track
- * following `sweep`.
+ * A `Progress`'s parts: the rail (`progressRail`), and a fill (`progressFill`) that glides to each
+ * new value (`progressGlide`), or, indeterminate, a third of the track following `sweep`.
  */
-export function progressLook(value: Live<number>, o?: ProgressLookOptions) {
+function progressLook(value: Live<number>, o?: ProgressLookOptions) {
   const height = () => o?.height ?? progressHeight();
   const indeterminate = () => !!read(o?.indeterminate);
   return {
@@ -355,11 +358,6 @@ export function progressLook(value: Live<number>, o?: ProgressLookOptions) {
     },
   };
 }
-
-/** A step's mark size: the page's control size (16 points with a pointer, 22 on a touch screen), the size of a radio's ring. */
-export const progressStepSize = (): number => controlSize.control;
-
-// Private helpers & looks
 
 /** The `progress` recipe's rail height (points), unless a caller states one. */
 function progressHeight(): number {

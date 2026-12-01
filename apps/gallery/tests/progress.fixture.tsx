@@ -9,7 +9,6 @@ import {
   TableBody,
   TableCell,
   TableRow,
-  progressLook,
   progressMarker,
   progressRail,
   ProgressStep,
@@ -27,15 +26,10 @@ function App() {
   const step = signal(0);
   const stateOf = (i: number) => (i < step() ? "done" : i === step() ? "current" : "upcoming");
   const sweep = progressSweep();
-  const bar = () => progressLook(() => sent(), { indeterminate: () => busy(), sweep });
   /** A limit's hairline as text: where it stands and how tall it is (`85%|12`). */
   const hairline = (marker: number) => {
     const { left, height } = progressMarker(marker);
     return `${typeof left === "string" ? left : "?"}|${String(height)}`;
-  };
-  const place = () => {
-    const translate = bar().indicatorStyle.translate;
-    return typeof translate === "string" ? translate : "sweep";
   };
   const pointer = platform.desktop;
   const thumb = pointer ? 14 : 20;
@@ -53,8 +47,6 @@ function App() {
         accessibilityLabel="Upload"
       />
       <Text>{`sent=${sent()}`}</Text>
-      <Text>{`glide=${bar().indicatorClass}`}</Text>
-      <Text>{`at=${place()}`}</Text>
       <Progress testID="limit" style={{ width: 200 }} value={sent()} marker={85} />
       <Text>{`limit=${hairline(85)}|${hairline(140)}|${hairline(-5)}`}</Text>
       <Progress style={{ width: 200 }} value={step() * 50} height={4} accessibilityLabel="Setup">

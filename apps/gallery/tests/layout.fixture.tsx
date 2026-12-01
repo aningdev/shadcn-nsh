@@ -13,8 +13,6 @@ import {
   DockArea,
   ResizablePanel,
   ResizablePanelGroup,
-  carouselArrowLook,
-  carouselSizes,
   handleThumb,
 } from "../../../packages/ui";
 
@@ -40,7 +38,9 @@ function slide(which: string, name: string, index: number) {
 function dot(which: string, index: number, current: () => number) {
   return (
     <CarouselPaginationItem index={index} accessibilityLabel={`${which} slide ${index + 1}`}>
-      <CarouselDot selected={index === current()} />
+      <View testID={`dot-${which}-${index}`}>
+        <CarouselDot selected={index === current()} />
+      </View>
     </CarouselPaginationItem>
   );
 }
@@ -77,16 +77,8 @@ function App() {
   const active = signal("Readme");
   const start = signal(0);
   const loop = signal(2);
-  const arrow = carouselArrowLook();
-  const sink = () => {
-    const activeStyle = arrow.activeStyle;
-    return activeStyle != null && "transform" in activeStyle ? "move" : "still";
-  };
   return (
     <View style={{ width: 360, gap: 8 }}>
-      <Text>{`dot=${carouselSizes.dot}`}</Text>
-      <Text>{`arrow=${carouselSizes.arrow}`}</Text>
-      <Text>{`sink=${sink()}`}</Text>
       <Text>{`desktop=${platform.desktop}`}</Text>
       <ResizablePanelGroup
         style={{ width: 320, height: 80 }}

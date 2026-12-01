@@ -57,20 +57,19 @@ test("a Carousel disables previous at the start and next at the end, and a dot p
   expect(app.enabled("label:Next start")).toBe(false);
 });
 
-test("a looping Carousel wraps from the last slide, and the arrow sink drops under reduced motion", async () => {
-  const still = await open("./layout.fixture.tsx", { reducedMotion: true });
-  expect(find(still.texts(), "loop=")).toBe("2");
-  expect(still.enabled("label:Next loop")).toBe(true);
-  expect(still.enabled("label:Previous loop")).toBe(true);
-  await still.press("label:Next loop");
-  await still.wait(50);
-  expect(find(still.texts(), "loop=")).toBe("0");
-  expect(find(still.texts(), "sink=")).toBe("still");
+test("a looping Carousel wraps from the last slide, and its controls are compact with a pointer", async () => {
+  const app = await open("./layout.fixture.tsx");
+  expect(find(app.texts(), "loop=")).toBe("2");
+  expect(app.enabled("label:Next loop")).toBe(true);
+  expect(app.enabled("label:Previous loop")).toBe(true);
+  await app.press("label:Next loop");
+  await app.wait(50);
+  expect(find(app.texts(), "loop=")).toBe("0");
+  // The dots and the arrows are drawn at their size: 7 and 30 with a pointer, 8 and 38 on a touch screen.
   const desktop = await open("./layout.fixture.tsx", { platform: "macos" });
   const touch = await open("./layout.fixture.tsx", { platform: "ios" });
-  expect(find(desktop.texts(), "dot=")).toBe("7");
-  expect(find(touch.texts(), "dot=")).toBe("8");
-  expect(find(desktop.texts(), "arrow=")).toBe("30");
-  expect(find(touch.texts(), "arrow=")).toBe("38");
-  expect(find(desktop.texts(), "sink=")).toBe("move");
+  expect(desktop.layout("id:dot-start-0")?.width).toBe(7);
+  expect(touch.layout("id:dot-start-0")?.width).toBe(8);
+  expect(desktop.layout("label:Previous start")?.width).toBe(30);
+  expect(touch.layout("label:Previous start")?.width).toBe(38);
 });

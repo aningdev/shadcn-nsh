@@ -198,12 +198,11 @@ export function BreadcrumbEllipsis(props: BreadcrumbEllipsisProps) {
   );
 }
 
-// Shared breadcrumb primitives
-// Gallery reads `breadcrumbLook`.
+// Private look
+// The parts wear these; an app that draws a trail of its own builds it from the theme.
 
-/** A breadcrumb's parts as the styles and classes they wear: spread each one onto the part that
- * matches its name (`breadcrumbLook().list` on `BreadcrumbList`, and so on). */
-export interface BreadcrumbLook {
+/** A breadcrumb's parts as the styles and classes they wear, each on the part its name matches. */
+interface BreadcrumbLook {
   /** The trail's root (`Breadcrumb`): as wide as its steps, not as wide as the column it is in. */
   readonly root: ViewStyle;
   /** The trail (`BreadcrumbList`): a row of steps, a gap apart, wrapping when the window is
@@ -246,7 +245,7 @@ export interface BreadcrumbLook {
  * page it ends at is in the text color. In a terminal the chevron and the ellipsis are their
  * marks (`›`, `…`), since a terminal draws no icons.
  */
-export function breadcrumbLook(): BreadcrumbLook {
+function breadcrumbLook(): BreadcrumbLook {
   return {
     get root(): ViewStyle {
       return { alignSelf: "flex-start", maxWidth: "100%" };

@@ -87,11 +87,11 @@ Leave `refreshIndicator` and `pullValue` off and the platform draws its own spin
 
 ## API
 
-`RefreshIndicator` is a [`nsh` View](https://nsh.dev/elements/view) in the library's look; every prop of View passes through but `children`, and `style` goes over the look's. The pull itself (`refreshIndicator`, `pullValue`, `onRefresh`, `refreshing`) is [`nsh` Scroll](https://nsh.dev/elements/scroll)'s. There is no pull on the web, so the chip stays hidden there.
+`RefreshIndicator` is a [`nsh` View](https://nsh.dev/elements/view) in the library's look; every prop of View passes through but `children`, and `style` goes over the look's. `testID` names the chip (the painted surface), not the strip around it. The pull itself (`refreshIndicator`, `pullValue`, `onRefresh`, `refreshing`) is [`nsh` Scroll](https://nsh.dev/elements/scroll)'s. There is no pull on the web, so the chip stays hidden there.
 
-| Part               | Props                                                                                                 | Description                                                                                                              |
-| ------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `RefreshIndicator` | `pull`: `AnimatedValue`; `refreshing`: `boolean`; `height`: `number` (72, `REFRESH_INDICATOR_HEIGHT`) | The chip over the top of a scroll view. `height` is the scroll view's `refreshIndicator` height, read once at make time. |
+| Part               | Props                                                                                                                     | Description                                                                                                                                       |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `RefreshIndicator` | `pull`: `AnimatedValue`; `refreshing`: `boolean`; `height`: `number` (72, `REFRESH_INDICATOR_HEIGHT`); `testID`: `string` | The chip over the top of a scroll view. `height` is the scroll view's `refreshIndicator` height, read once at make time; `testID` names the chip. |
 
 ### RefreshIndicator
 
@@ -102,9 +102,10 @@ Leave `refreshIndicator` and `pullValue` off and the platform draws its own spin
 | `pull`       | `AnimatedValue` |         |
 | `refreshing` | `boolean`       |         |
 | `height`     | `number`        | `72`    |
+| `testID`     | `string`        |         |
 
 <!-- /api -->
 
-`refreshIndicatorLook()` is exported for an indicator the app draws itself: its parts as the styles they wear (`root`, `chip`, `arrow`, `ring`, `glyph`, `tint`). Reduced motion stops the ring's spin; the pull still moves the chip, since it is the user's own hand.
+Reduced motion stops the ring's spin; the pull still moves the chip, since it is the user's own hand.
 
 shadcn/ui has no counterpart (the web has no pull), so there is nothing to compare; the name follows the `refreshIndicator` prop it is drawn for.

@@ -63,7 +63,7 @@ Progress
 
 ### Indeterminate
 
-Pass a shared `progressSweep()` from the look and set `indeterminate`.
+Pass a shared `progressSweep()` and set `indeterminate`.
 
 ```tsx
 const sweep = progressSweep();
@@ -100,14 +100,14 @@ bar's row and a label goes after it.
 
 ## API
 
-Uses `progressLook`. Every prop of [`nsh/base` Progress](https://nsh.dev/elements/progress) passes through.
+Every prop of [`nsh/base` Progress](https://nsh.dev/elements/progress) passes through.
 The rail is the theme's track form: a sunk groove 6 points high with the inset shade, an accent-tinted
 band 4 points high, or WinUI's 1-point input line under a 3-point run; `height` overrides the height,
 never the form.
 
 | Part            | Props                                                                                                                                                                                | Description                                                         |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| `Progress`      | `height` (`number`, default the track form's: 6 sunk, 4 tint, 3 hairline), `tone` (`Tone \| (() => Tone)`, default citrus), `sweep` (`ProgressSweep`), `marker` (`number`, 0 to 100) | Uses `progressLook`; `marker` stands a hairline at the limit        |
+| `Progress`      | `height` (`number`, default the track form's: 6 sunk, 4 tint, 3 hairline), `tone` (`Tone \| (() => Tone)`, default citrus), `sweep` (`ProgressSweep`), `marker` (`number`, 0 to 100) | The bar; `marker` stands a hairline at the limit                    |
 | `ProgressSteps` | every `nsh` View prop                                                                                                                                                                | The row of marks over the bar, centred on it; a child of `Progress` |
 | `ProgressStep`  | `state` (`"done" \| "current" \| "upcoming"`, default `upcoming`), `children` (a string is the label)                                                                                | One mark, its label under it                                        |
 
@@ -145,4 +145,4 @@ never the form.
 
 <!-- /api -->
 
-`ProgressStepMark` and `progressStepSize()` are the look's parts, for a row of your own.
+`ProgressStepMark` and `progressStepSize()` stay exported for a row of your own.
