@@ -105,6 +105,19 @@ A least height of your own is how the box starts taller than one line, since `st
 <Input multiline value={notes()} style={{ minHeight: 64 }} />
 ```
 
+### Multiline or a group
+
+`multiline` is enough while the field holds only its text. Once something else belongs inside its frame — an icon, a word before or after the text, a button, a key hint, a header or a footer such as a count or a send — use an [InputGroup](../input-group): its `InputGroupTextarea` is the same multiline field, and the group draws one frame around it and its addons.
+
+```tsx
+<InputGroup>
+  <InputGroupTextarea value={bio()} onChange={({ value }) => bio.set(value.slice(0, 120))} />
+  <InputGroupAddon align="block-end">
+    <InputGroupText>{`${120 - bio().length} characters left`}</InputGroupText>
+  </InputGroupAddon>
+</InputGroup>
+```
+
 ### A password with a strength meter
 
 A password field that says what it asks for and how far the reader has got: four segments, one for

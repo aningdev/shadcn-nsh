@@ -66,9 +66,13 @@ InputGroup
 
 A disabled group disables what it holds and dims it.
 
-### An addon before and after the input
+### Align
 
-`InputGroupAddon` holds an icon, a word or a button at the start or at the end of the group's line (`align`: `inline-start`, `inline-end`). A press on an addon puts the keys in the input, so the magnifier works as part of the field; a press on a button in it is the button's alone.
+`align` places an addon: on the control's line before it (`inline-start`, the default) or after it (`inline-end`), or on a line of its own above it (`block-start`) or below it (`block-end`). `inline-*` suits an `InputGroupInput`, `block-*` an `InputGroupTextarea`.
+
+Write the parts in the order they show: the group lays them out as written, and `align` gives each addon the inset that faces the frame's edge. (shadcn writes the addon after the control and moves it with CSS `order`; a native layout has no `order`, so the written order is the order on screen, and the order the keys travel.)
+
+A press on an addon puts the keys in the control, so the magnifier works as part of the field; a press on a button in it is the button's alone.
 
 ```tsx
 <InputGroup>
@@ -91,6 +95,74 @@ A disabled group disables what it holds and dims it.
     >
       <Icon icon={CircleX} {...buttonGlyph("ghost", { size: "sm" })} />
     </InputGroupButton>
+  </InputGroupAddon>
+</InputGroup>
+```
+
+`block-start` and `block-end` take a line of their own, above or below the control's: a word over a note, a count under it.
+
+```tsx
+<InputGroup>
+  <InputGroupAddon align="block-start">
+    <InputGroupText>Release note</InputGroupText>
+  </InputGroupAddon>
+  <InputGroupTextarea value={note()} onChange={({ value }) => note.set(value)} />
+  <InputGroupAddon align="block-end">
+    <InputGroupText>{`${note().length} / 200`}</InputGroupText>
+  </InputGroupAddon>
+</InputGroup>
+```
+
+### Icon
+
+An icon in an `InputGroupText` takes the field's muted ink; put one on either side.
+
+```tsx
+<InputGroup>
+  <InputGroupAddon align="inline-start">
+    <InputGroupText>
+      <Icon icon={CreditCard} size={16} tint={colors.mutedForeground} />
+    </InputGroupText>
+  </InputGroupAddon>
+  <InputGroupInput placeholder="Card number" />
+  <InputGroupAddon align="inline-end">
+    <InputGroupText>
+      <Icon icon={Check} size={16} tint={colors.mutedForeground} />
+    </InputGroupText>
+  </InputGroupAddon>
+</InputGroup>
+```
+
+### Text
+
+Words that frame what is typed — a scheme and a domain, a mail host, what is left of a limit — are `InputGroupText`, in the field's type and muted.
+
+```tsx
+<InputGroup>
+  <InputGroupAddon align="inline-start">
+    <InputGroupText>https://</InputGroupText>
+  </InputGroupAddon>
+  <InputGroupInput placeholder="example" />
+  <InputGroupAddon align="inline-end">
+    <InputGroupText>.com</InputGroupText>
+  </InputGroupAddon>
+</InputGroup>
+
+<InputGroup>
+  <InputGroupInput placeholder="Enter your username" />
+  <InputGroupAddon align="inline-end">
+    <InputGroupText>@company.com</InputGroupText>
+  </InputGroupAddon>
+</InputGroup>
+
+<InputGroup>
+  <InputGroupTextarea
+    value={bio()}
+    onChange={({ value }) => bio.set(value.slice(0, 120))}
+    placeholder="Write a short bio"
+  />
+  <InputGroupAddon align="block-end">
+    <InputGroupText>{`${120 - bio().length} characters left`}</InputGroupText>
   </InputGroupAddon>
 </InputGroup>
 ```
@@ -129,23 +201,7 @@ Write the radius and the padding on the group. The focus ring is drawn on the gr
 </InputGroup>
 ```
 
-### Addons over and under the control
-
-`block-start` and `block-end` take a line of their own, above or below the input's: a word over a note, a count under it.
-
-```tsx
-<InputGroup>
-  <InputGroupAddon align="block-start">
-    <InputGroupText>Release note</InputGroupText>
-  </InputGroupAddon>
-  <InputGroupTextarea value={note()} onChange={({ value }) => note.set(value)} />
-  <InputGroupAddon align="block-end">
-    <InputGroupText>{`${note().length} / 200`}</InputGroupText>
-  </InputGroupAddon>
-</InputGroup>
-```
-
-### Buttons in a group
+### Button
 
 `InputGroupButton` sizes a button inside a group: `xs` is a `sm` button (24 points high with a
 pointer), `sm` a `default` one (28), and `icon-xs` / `icon-sm` a square of that height. `variant`
@@ -161,6 +217,76 @@ is a button's, `ghost` unless set.
     <InputGroupButton size="sm" accessibilityLabel="Clear the filter">
       <Icon icon={X} {...buttonGlyph("ghost", { size: "default" })} />
     </InputGroupButton>
+  </InputGroupAddon>
+</InputGroup>
+```
+
+A labelled button reads as the field's action — a search over what is typed:
+
+```tsx
+<InputGroup>
+  <InputGroupInput placeholder="Type to search…" />
+  <InputGroupAddon align="inline-end">
+    <InputGroupButton variant="secondary" onPress={search}>
+      Search
+    </InputGroupButton>
+  </InputGroupAddon>
+</InputGroup>
+```
+
+### Kbd
+
+A key hint in an addon says how to reach the field from anywhere; the shortcut itself is the app's.
+
+```tsx
+<InputGroup>
+  <InputGroupAddon align="inline-start">
+    <InputGroupText>
+      <Icon icon={Search} size={16} tint={colors.mutedForeground} />
+    </InputGroupText>
+  </InputGroupAddon>
+  <InputGroupInput placeholder="Search…" />
+  <InputGroupAddon align="inline-end">
+    <KbdGroup>
+      <Kbd>⌘</Kbd>
+      <Kbd>K</Kbd>
+    </KbdGroup>
+  </InputGroupAddon>
+</InputGroup>
+```
+
+### Dropdown
+
+A [Menu](../menu) whose trigger is an `InputGroupButton` picks what the field works on — where a search looks, a unit.
+
+```tsx
+<InputGroup>
+  <InputGroupInput placeholder="Enter search query" />
+  <InputGroupAddon align="inline-end">
+    <Menu>
+      <MenuTrigger>
+        <InputGroupButton accessibilityLabel="Search in">{`${scope()} ▾`}</InputGroupButton>
+      </MenuTrigger>
+      <MenuContent align="end">
+        <MenuItem onSelect={() => scope.set("Everything")}>Everything</MenuItem>
+        <MenuItem onSelect={() => scope.set("Documentation")}>Documentation</MenuItem>
+        <MenuItem onSelect={() => scope.set("Blog posts")}>Blog posts</MenuItem>
+      </MenuContent>
+    </Menu>
+  </InputGroupAddon>
+</InputGroup>
+```
+
+### Spinner
+
+A [Spinner](../spinner) beside a word says the field's work is under way: a save, a check, a search (below).
+
+```tsx
+<InputGroup>
+  <InputGroupInput value={title()} onChange={({ value }) => title.set(value)} />
+  <InputGroupAddon align="inline-end">
+    {saving() ? <Spinner side={12} tint={colors.faint} /> : null}
+    <InputGroupText>{saving() ? "Saving…" : "Saved"}</InputGroupText>
   </InputGroupAddon>
 </InputGroup>
 ```
@@ -232,6 +358,35 @@ cleanup(() => {
 </View>;
 ```
 
+### Textarea
+
+`InputGroupTextarea` is the group's several lines. A `block-start` addon heads it and a `block-end` one closes it — a code editor's file name and copy button over the code, its status line and Run under it.
+
+```tsx
+<InputGroup>
+  <InputGroupAddon align="block-start" style={{ justifyContent: "space-between" }}>
+    <InputGroupText>
+      <Icon icon={FileCode} size={14} tint={colors.mutedForeground} />
+      script.js
+    </InputGroupText>
+    <InputGroupButton size="icon-xs" accessibilityLabel="Copy the code" onPress={copy}>
+      <Icon icon={Copy} {...buttonGlyph("ghost", { size: "sm" })} />
+    </InputGroupButton>
+  </InputGroupAddon>
+  <InputGroupTextarea
+    value={code()}
+    onChange={({ value }) => code.set(value)}
+    style={{ minHeight: 96, fontFamily: font.mono }}
+  />
+  <InputGroupAddon align="block-end" style={{ justifyContent: "space-between" }}>
+    <InputGroupText>{`Lines: ${code().split("\n").length}`}</InputGroupText>
+    <InputGroupButton size="sm" variant="default" onPress={run}>
+      Run
+    </InputGroupButton>
+  </InputGroupAddon>
+</InputGroup>
+```
+
 ### A message composer
 
 The composer of a chat: a `block-end` addon under the textarea holds a round button that opens
@@ -296,6 +451,15 @@ closed.
 
 ### When to use a group, and when an `Input`
 
+A field that is only its text — one line or several — is an [`Input`](../input): `<Input multiline />` is a note, a comment, a description, with the field's own frame and focus ring. Reach for a group when something else belongs inside that frame: an icon, a word before or after the text, a button, a key hint, a menu, a header or a footer. `InputGroupTextarea` is that same multiline field without a frame of its own, so the group's frame holds it and its addons together.
+
+| What the field holds                                                | Use                                 |
+| ------------------------------------------------------------------- | ----------------------------------- |
+| Text, one line                                                      | `<Input />`                         |
+| Text, several lines                                                 | `<Input multiline />`               |
+| Text and an icon, a word, a button, a menu, a key hint              | `InputGroup` + `InputGroupInput`    |
+| Lines and a header or a footer (a composer, a code editor, a count) | `InputGroup` + `InputGroupTextarea` |
+
 A frame of your own around an input is a group. Do not wrap a `variant="ghost"` `Input` in a `View` with a border: the ghost input keeps its own focus edge and ring, so the frame ends up with a second edge inside it that does not follow the frame's radius.
 
 ```tsx
@@ -314,6 +478,26 @@ A frame of your own around an input is a group. Do not wrap a `variant="ghost"` 
 </InputGroup>;
 ```
 
+### RTL
+
+Nothing in a group names a side: `inline-start` is where the writing direction starts, and the control's text starts there too. Under `direction: "rtl"` the same group puts its start addon on the right, and the text is typed from the right.
+
+```tsx
+<View style={{ direction: "rtl" }}>
+  <InputGroup>
+    <InputGroupAddon align="inline-start">
+      <InputGroupText>
+        <Icon icon={Search} size={16} tint={colors.mutedForeground} />
+      </InputGroupText>
+    </InputGroupAddon>
+    <InputGroupInput placeholder="بحث" />
+    <InputGroupAddon align="inline-end">
+      <InputGroupText>١٢ نتيجة</InputGroupText>
+    </InputGroupAddon>
+  </InputGroup>
+</View>
+```
+
 ### Focus from code
 
 A ref on the control focuses it from code — a shortcut, a request to focus a draft. The ref is the control's, not the group's.
@@ -327,9 +511,22 @@ let search: InputRef | undefined;
 <Button onPress={() => search?.focus()}>Find</Button>
 ```
 
-### The look alone
+### Custom input
 
-`inputGroupLook` is the frame's props and `inputGroupControlLook` the control's, for a `nsh/base` control of your own. This is what `InputGroup` wraps.
+A control of your own sits in a group as `InputGroupInput` does: give it `inputGroupControlLook`, so it draws no fill, edge or ring of its own, and the group's frame lights while it has the keys. A press on an addon puts the keys only in the group's own controls (`InputGroupInput`, `InputGroupTextarea`); a control of your own takes them from its own press.
+
+```tsx
+<InputGroup>
+  <BaseInput {...inputGroupControlLook()} placeholder="Search" />
+  <InputGroupAddon align="inline-end">
+    <InputGroupButton size="sm" variant="default">
+      Submit
+    </InputGroupButton>
+  </InputGroupAddon>
+</InputGroup>
+```
+
+Without the group's shell, `inputGroupLook` is the frame's props and `inputGroupControlLook` the control's. This is what `InputGroup` wraps.
 
 ```tsx
 <View {...inputGroupLook({ invalid: true, style: { borderRadius: 22, padding: 6 } })}>

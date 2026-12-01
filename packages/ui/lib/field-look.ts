@@ -724,6 +724,9 @@ export function fieldText(o?: FieldTextOptions): InputStyle {
     placeholderColor: colors.mutedForeground,
     caretColor: colors.brand,
     selectionColor: colors.brand,
+    // The text starts where the writing direction does: a right-to-left app types from the right.
+    // The hosts align a field's text to the left unless told otherwise.
+    textAlign: "start",
     ...box,
   };
 }
