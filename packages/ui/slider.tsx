@@ -168,7 +168,7 @@ export function Slider(props: SliderProps) {
 /** Default vertical slider rail length per tier. */
 const VERTICAL_LENGTH = { pointer: 128, touch: 144 } as const;
 
-/** The knob and the groove a slider draws: the theme's `slider` recipe. */
+/** The knob a slider draws: the theme's `slider` recipe. Its groove is `control("rail")`. */
 const slots = () => control("slider");
 
 /** Options of `sliderLook`. */
@@ -180,9 +180,8 @@ interface SliderLookOptions {
 }
 
 /**
- * A `Slider`'s parts, reading its knob and its groove from the theme's `slider` recipe: the rail's
- * thickness, the band around it, the knob's size and its pressed size, and whether the groove is
- * graved in with an edge.
+ * A `Slider`'s parts: its knob from the theme's `slider` recipe (size and its pressed size), its
+ * groove from the shared `rail` (thickness, band, fill and edge).
  */
 function sliderLook(o: SliderLookOptions = {}) {
   const vertical = !!o.vertical;
@@ -221,10 +220,10 @@ function sliderLook(o: SliderLookOptions = {}) {
       return `${rail} rounded-full`;
     },
     get indicatorStyle(): ViewStyle {
-      const h = slots();
+      const r = control("rail");
       return {
-        backgroundColor: h.grooveColor,
-        ...(h.grooveShadow === undefined ? {} : { boxShadow: h.grooveShadow }),
+        backgroundColor: r.face,
+        ...(r.shadow === undefined ? {} : { boxShadow: r.shadow }),
       };
     },
     rangeClass: "rounded-full",
@@ -324,12 +323,11 @@ const sliderValueClass = "w-[42px] text-right font-mono text-[11px] leading-none
 
 /**
  * The `fill` finish's color and edge. A vertical rail turns the theme's gradient a quarter turn. A
- * groove that is graved in (`slider` recipe's shade) edges its run, so the run sits in the hollow
- * the rail is.
+ * groove that is graved in (`rail.shade`) edges its run, so the run sits in the hollow the rail is.
  */
 function accentFill(vertical: boolean): ViewStyle {
   const fill = fillStyle();
-  const graved = control("slider").hasGrooveShade;
+  const graved = control("rail").hasShade;
   return {
     ...(vertical && fill.backgroundImage
       ? { ...fill, backgroundImage: fill.backgroundImage.replace("180deg", "90deg") }

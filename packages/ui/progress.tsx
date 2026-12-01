@@ -255,18 +255,18 @@ export function ProgressStep(props: ProgressStepProps) {
 export const progressGlide =
   "w-full transition duration-180 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none";
 
-/** A bar's rail, `height` points tall (default the `progress` recipe's height): the groove the theme
- * states — its face, its edge and its shade — so the recipe settles the rail's look instead of a
- * per-theme table. */
+/** A bar's rail, `height` points tall (default the `progress` recipe's height): the groove the
+ * shared `rail` states — its fill, edge and shade — so one recipe settles a slider's and a bar's
+ * rail instead of a per-theme table. */
 export function progressRail(height?: number): ViewStyle {
   const h = height ?? progressHeight();
-  const pr = control("progress");
+  const r = control("rail");
   return {
     height: h,
     borderRadius: h / 2,
     overflow: "hidden",
-    backgroundColor: pr.grooveColor,
-    ...(pr.grooveShadow === undefined ? {} : { boxShadow: pr.grooveShadow }),
+    backgroundColor: r.face,
+    ...(r.shadow === undefined ? {} : { boxShadow: r.shadow }),
   };
 }
 

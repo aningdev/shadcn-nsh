@@ -13,7 +13,7 @@
  * 6. motion    (`motion` timings, spring, and presets)
  * 7. surfaces  (11 surface roles, light/dark folded)
  * 8. elevation (`elevation` shadow scales, light/dark folded)
- * 9. controls  (12 sparse control recipes)
+ * 9. controls  (13 sparse control recipes)
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -318,7 +318,7 @@ export const SECTIONS: Section[] = [
   {
     id: "controls",
     field: "字段",
-    note: "12 个控件组的稀疏配方，消除了布尔特征分支；零星保留项通过数值退化实现（如 `switch.knob.on`）。",
+    note: "13 个控件组的稀疏配方，消除了布尔特征分支；零星保留项通过数值退化实现（如 `switch.knob.on`）。滑杆与进度条共读 `rail`（面、阴影、边），各自只留尺寸与旋钮。",
     rows: (t) => walkCells(t.spec.controls, "controls"),
   },
 ];
@@ -493,10 +493,6 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.switch.knob.checkedGradient": "开关滑块打开态渐变",
   "controls.slider.rail": "滑杆轨道粗细",
   "controls.slider.band": "滑杆容器高度",
-  "controls.slider.face": "滑杆未选轨道底色",
-  "controls.slider.shade": "滑杆轨道表面角色",
-  "controls.slider.edge.color": "滑杆轨道边色",
-  "controls.slider.edge.width": "滑杆轨道边宽",
   "controls.slider.knob.size": "滑杆手柄尺寸",
   "controls.slider.knob.pressed": "滑杆手柄按下尺寸",
   "controls.slider.knob.background": "滑杆手柄底色",
@@ -509,10 +505,10 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.slider.knob.dot.pressed": "滑杆手柄内点按下直径",
   "controls.slider.knob.dot.color": "滑杆手柄内点颜色",
   "controls.progress.height": "进度条高度",
-  "controls.progress.face": "进度条未填轨道底色",
-  "controls.progress.shade": "进度条轨道表面角色",
-  "controls.progress.edge.color": "进度条轨道边色",
-  "controls.progress.edge.width": "进度条轨道边宽",
+  "controls.rail.face": "滑杆与进度条轨道未填的底色；surface(inset) 为主题凹槽",
+  "controls.rail.shade": "轨道借用的表面角色阴影（none 无阴影）",
+  "controls.rail.edge.color": "轨道边色",
+  "controls.rail.edge.width": "轨道边宽",
   "controls.spinner.trackOpacity": "环形加载器底环透明度",
   "controls.popup.corner": "弹出层圆角策略",
   "controls.list.item.highlight": "列表选中/聚焦项高亮底色",

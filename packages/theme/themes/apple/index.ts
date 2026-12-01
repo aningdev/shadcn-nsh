@@ -36,7 +36,7 @@ export const apple = defineTheme({
   // UIKit's own controls on iOS: `UISwitch`, `UISegmentedControl`, `UIDatePicker` (see README).
   systemControls: ["ios"],
   tokens: {
-    radius: { control: 8, container: 12, modal: 16, curve: "continuous" },
+    radius: { modal: 16 },
     fixed: { scrim: "oklch(0 0 0 / 0.4)" },
     light: {
       background: "oklch(1 0 0)",
@@ -101,10 +101,10 @@ export const apple = defineTheme({
     },
   },
   metrics: {
-    height: { touch: { sm: 32, md: 44, lg: 56 } },
-    density: { pointer: { pad: 16, gap: 12 }, touch: { pad: 16, gap: 12 } },
+    height: { touch: { md: 44, lg: 56 } },
+    density: { pointer: { pad: 16 }, touch: { pad: 16 } },
     item: { touch: { inset: 0, pad: 16 } },
-    stroke: { hairline: 0.5, control: 1 },
+    stroke: { hairline: 0.5 },
   },
   elevation: {
     light: {
@@ -129,7 +129,6 @@ export const apple = defineTheme({
   surfaces: {
     card: { shadow: null },
     chrome: {
-      shadow: null,
       light: { background: "oklch(0.96257 0.00665 286.274)", border: "line" },
       dark: { background: "oklch(0.22728 0.00382 286.092)", border: "line" },
     },
@@ -143,26 +142,22 @@ export const apple = defineTheme({
       background: { color: "surface", alpha: 0.72 },
       light: {
         border: "transparent",
-        shadow: "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 1px 2px oklch(0 0 0 / 0.12)",
+        shadow: ["edgeSurface", "sm"],
         material: appleGlass("regular", 24, 1.8, 0.68, "thin", "light"),
       },
       dark: {
         border: "transparent",
-        shadow: "0 0 0 0.5px oklch(1 0 0 / 0.1), 0 1px 2px oklch(0 0 0 / 0.2)",
+        shadow: ["edgeSurface", "sm"],
         material: appleGlass("regular", 24, 1.8, 0.68, "thin", "dark"),
       },
     },
     plate: {
       border: "transparent",
       light: {
-        background: "card",
         border: "transparent",
-        shadow: "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 1px 2px oklch(0 0 0 / 0.12)",
       },
       dark: {
-        background: "surface",
         border: "transparent",
-        shadow: "0 0 0 0.5px oklch(1 0 0 / 0.1), 0 1px 2px oklch(0 0 0 / 0.2)",
       },
     },
     // Reading panels (menus, popovers, dialogs, tooltips) carry no `liquid-glass` refraction and keep a
@@ -173,12 +168,12 @@ export const apple = defineTheme({
       border: "transparent",
       light: {
         background: { color: "popover", alpha: 0.88 },
-        shadow: "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 8px 24px oklch(0 0 0 / 0.14)",
+        shadow: "lg",
         material: appleGlass("regular", 30, 1.9, 0.64, "regular", "light"),
       },
       dark: {
         background: { color: "popover", alpha: 0.88 },
-        shadow: "0 0 0 0.5px oklch(1 0 0 / 0.1), 0 8px 24px oklch(0 0 0 / 0.38)",
+        shadow: "lg",
         material: appleGlass("regular", 30, 1.9, 0.64, "regular", "dark"),
       },
     },
@@ -186,25 +181,24 @@ export const apple = defineTheme({
       border: "transparent",
       light: {
         background: { color: "card", alpha: 0.9 },
-        shadow: "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 18px 48px oklch(0 0 0 / 0.2)",
+        shadow: "xl",
         material: appleGlass("regular", 36, 1.8, 0.72, "thick", "light"),
       },
       dark: {
         background: { color: "popover", alpha: 0.9 },
-        shadow: "0 0 0 0.5px oklch(1 0 0 / 0.1), 0 18px 48px oklch(0 0 0 / 0.5)",
+        shadow: "xl",
         material: appleGlass("regular", 36, 1.8, 0.72, "thick", "dark"),
       },
     },
     inverse: {
       background: { color: "popover", alpha: 0.88 },
-      foreground: "foreground",
       border: "transparent",
       light: {
-        shadow: "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 8px 24px oklch(0 0 0 / 0.14)",
+        shadow: "lg",
         material: appleGlass("regular", 28, 1.8, 0.68, "regular", "light"),
       },
       dark: {
-        shadow: "0 0 0 0.5px oklch(1 0 0 / 0.1), 0 8px 24px oklch(0 0 0 / 0.38)",
+        shadow: "lg",
         material: appleGlass("regular", 28, 1.8, 0.68, "regular", "dark"),
       },
     },
@@ -215,12 +209,10 @@ export const apple = defineTheme({
       effect: { kind: "liquid-glass", intensity: 0.5 },
       light: {
         background: { color: "popover", alpha: 0.6 },
-        shadow: "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 1px 2px oklch(0 0 0 / 0.12)",
         material: appleGlass("clear", 26, 2, 0.58, "ultraThin", "light"),
       },
       dark: {
         background: { color: "popover", alpha: 0.6 },
-        shadow: "0 0 0 0.5px oklch(1 0 0 / 0.1), 0 1px 2px oklch(0 0 0 / 0.2)",
         material: appleGlass("clear", 26, 2, 0.58, "ultraThin", "dark"),
       },
     },
@@ -242,17 +234,14 @@ export const apple = defineTheme({
         light: {
           background: { color: "foreground", alpha: 0.06 },
           border: "transparent",
-          shadow: "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 1px 2px oklch(0 0 0 / 0.12)",
         },
         dark: {
           background: { color: "foreground", alpha: 0.06 },
           border: "transparent",
-          shadow: "0 0 0 0.5px oklch(1 0 0 / 0.1), 0 1px 2px oklch(0 0 0 / 0.2)",
         },
       },
     },
     press: {
-      scale: 0.97,
       surface: {
         shadow: null,
         light: { background: { color: "foreground", alpha: 0.16 }, border: "transparent" },
@@ -262,10 +251,6 @@ export const apple = defineTheme({
     },
     disabled: {
       contentOpacity: 0.4,
-      surface: {
-        light: { shadow: "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 1px 2px oklch(0 0 0 / 0.12)" },
-        dark: { shadow: "0 0 0 0.5px oklch(1 0 0 / 0.1), 0 1px 2px oklch(0 0 0 / 0.2)" },
-      },
     },
   },
   motion: {
@@ -276,9 +261,9 @@ export const apple = defineTheme({
       bouncy: { stiffness: 380, damping: 26, mass: 1 },
     },
     presets: {
-      popoverEnter: { fromScale: 0.94, fromY: -4, timing: "fast", spring: "smooth" },
-      dialogEnter: { fromScale: 0.94, fromY: 8, timing: "default", spring: "bouncy" },
-      indicatorGlide: { timing: "fast", spring: "snappy" },
+      popoverEnter: { fromScale: 0.94, fromY: -4, spring: "smooth" },
+      dialogEnter: { fromScale: 0.94, fromY: 8, spring: "bouncy" },
+      indicatorGlide: { spring: "snappy" },
       reveal: { spring: "smooth" },
       press: { spring: "snappy" },
       themeSwitch: { kind: "dissolve", duration: 240 },
@@ -298,21 +283,18 @@ export const apple = defineTheme({
     },
     badge: { corner: "full", field: { corner: "full" } },
     field: {
-      ground: { light: "card", dark: "surface" },
+      ground: { dark: "surface" },
       focus: { color: "ring" },
     },
     choice: {
-      corner: { pointer: 4, touch: 7 },
+      corner: { pointer: 4 },
       cell: "full",
-      face: { light: "card", dark: "surface" },
+      face: { dark: "surface" },
       shade: "none",
     },
     switch: {
       track: { pointer: [54, 24], touch: [63, 28] },
-      trackOffFace: {
-        light: "oklch(0.928 0.004 286.3)",
-        dark: "oklch(0.29471 0.00718 285.951)",
-      },
+      trackOffFace: { light: "oklch(0.928 0.004 286.3)", dark: { surface: "inset" } },
       small: {
         track: { pointer: [40, 18], touch: [48, 22] },
         knob: { pointer: [23, 14], touch: [28, 18] },
@@ -320,7 +302,6 @@ export const apple = defineTheme({
       edge: { off: 0, on: 0, color: "none" },
       knob: {
         size: { pointer: [31, 20], touch: [37, 24] },
-        pressed: "same",
         background: "primary-foreground",
         gradient: null,
         border: "transparent",
@@ -328,12 +309,14 @@ export const apple = defineTheme({
         checkedBorder: "transparent",
       },
     },
-    slider: {
-      rail: { pointer: 4, touch: 6 },
-      band: { pointer: 24, touch: 32 },
+    rail: {
       face: { light: "muted", dark: "oklch(0.34609 0.00689 286.034)" },
       shade: "none",
-      edge: { color: "border", width: 0 },
+      edge: { width: 0 },
+    },
+    slider: {
+      rail: { pointer: 4, touch: 6 },
+      band: { pointer: 24 },
       knob: {
         size: { pointer: [20, 16], touch: [37, 24] },
         pressed: { pointer: [20, 16], touch: [49, 32] },
@@ -346,7 +329,7 @@ export const apple = defineTheme({
     list: { item: { edge: "none" } },
     tabs: {
       track: {
-        face: { light: "oklch(0.946 0.004 286.3)", dark: "oklch(0.29471 0.00718 285.951)" },
+        face: { light: "oklch(0.946 0.004 286.3)", dark: { surface: "inset" } },
       },
     },
     well: { edge: "none" },

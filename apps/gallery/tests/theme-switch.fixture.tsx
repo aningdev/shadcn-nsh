@@ -14,7 +14,7 @@ const run = () => {
 
 /** A slider's rail, as the page reads it out: its edge and its shade, joined where the theme
  * gives each, or `"none"` when the rail is flat. */
-const rail = () => control("slider").grooveShadow ?? "none";
+const rail = () => control("rail").shadow ?? "none";
 
 /** A theme NSH cannot read (a color that is none), on the neutral theme's surfaces. */
 const broken: AppTheme = {

@@ -74,8 +74,8 @@ test("control dimensions and component looks follow the active theme", async () 
   );
   expect(app.layout("label:Track")).toMatchObject({ width: 40, height: 24 });
   // Material's slider uses a 4-point rail and a 20-point band with its 16-point round knob, the band
-  // `SecondaryContainer` (`slider.face` / `progress.face`, #408) and the knob `primary`
-  // (`slider.knob.face`), so the band is the theme's own face, neither the muted track nor a tint.
+  // `SecondaryContainer` (`rail.face`, #408) and the knob `primary` (`slider.knob.background`),
+  // so the rail is the theme's own face, neither the muted track nor a tint.
   expect(find(app.texts(), "slider=")).toBe("4|20|16x16|false|true|false|false|true|none");
   expect(app.layout("id:slider")?.height).toBe(20);
   expect(app.layout("label:Slider")).toMatchObject({ width: 16, height: 16 });

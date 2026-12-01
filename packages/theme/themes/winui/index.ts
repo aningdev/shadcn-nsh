@@ -107,20 +107,13 @@ export const winui = defineTheme({
   },
   metrics: {
     height: {
-      pointer: { sm: 24, md: 32, lg: 40 },
-      touch: { sm: 32, md: 40, lg: 48 },
+      pointer: { md: 32, lg: 40 },
     },
-    density: { pointer: { pad: 12, gap: 8 }, touch: { pad: 16, gap: 12 } },
-    item: { pointer: { inset: 4, pad: 11 }, touch: { inset: 8, pad: 12 } },
-    control: { pointer: { padding: 6, gap: 8 }, touch: { padding: 8, gap: 12 } },
+    density: { pointer: { gap: 8 }, touch: { pad: 16 } },
+    item: { pointer: { pad: 11 }, touch: { pad: 12 } },
+    control: { pointer: { padding: 6 }, touch: { gap: 12 } },
     typography: {
-      caption: { fontWeight: 400, letterSpacing: 0 },
-      detail: { fontWeight: 400, letterSpacing: 0 },
-      body: { fontWeight: 400, letterSpacing: 0 },
-      label: { fontWeight: 400, letterSpacing: 0 },
-      title: { fontWeight: 600, letterSpacing: 0 },
-      headline: { fontWeight: 600, letterSpacing: 0 },
-      display: { fontWeight: 600, letterSpacing: 0 },
+      label: { fontWeight: 400 },
     },
   },
   elevation: {
@@ -150,7 +143,6 @@ export const winui = defineTheme({
       dark: { border: "oklch(0 0 0 / 0.102)" },
     },
     chrome: {
-      shadow: null,
       light: { background: "oklch(0.93911 0 0)", border: "line" },
       dark: { background: "oklch(0.2178 0 0)", border: "line" },
     },
@@ -171,18 +163,16 @@ export const winui = defineTheme({
       shadow: null,
       light: {
         border: "oklch(0 0 0 / 0.059)",
-        borderTop: "oklch(0 0 0 / 0.059)",
         borderBottom: "oklch(0 0 0 / 0.161)",
       },
       dark: {
         border: "oklch(1 0 0 / 0.071)",
         borderTop: "oklch(1 0 0 / 0.094)",
-        borderBottom: "oklch(1 0 0 / 0.071)",
       },
     },
     plate: {
       shadow: null,
-      light: { background: "card", border: "transparent" },
+      light: { border: "transparent" },
       dark: { background: "card", border: "transparent" },
     },
     overlay: {
@@ -213,7 +203,6 @@ export const winui = defineTheme({
       },
     },
     inverse: {
-      foreground: "foreground",
       border: "line",
       shadow: "md",
       effect: { kind: "acrylic-noise", intensity: 0.03 },
@@ -233,7 +222,6 @@ export const winui = defineTheme({
       backdropFilter: null,
       effect: { kind: "acrylic-noise", intensity: 0.045 },
       light: {
-        background: { color: "popover", alpha: 0.8 },
         material: winuiAcrylic(32, 1.3, 0.78, "light"),
       },
       dark: {
@@ -274,14 +262,12 @@ export const winui = defineTheme({
         light: {
           background: "oklch(0.98211 0 0 / 0.502)",
           border: "oklch(0 0 0 / 0.059)",
-          borderTop: "oklch(0 0 0 / 0.059)",
           borderBottom: "oklch(0 0 0 / 0.161)",
         },
         dark: {
           background: "oklch(1 0 0 / 0.082)",
           border: "oklch(1 0 0 / 0.071)",
           borderTop: "oklch(1 0 0 / 0.094)",
-          borderBottom: "oklch(1 0 0 / 0.071)",
         },
       },
     },
@@ -293,14 +279,10 @@ export const winui = defineTheme({
         light: {
           background: "oklch(0.98211 0 0 / 0.302)",
           border: "oklch(0 0 0 / 0.059)",
-          borderTop: "oklch(0 0 0 / 0.059)",
-          borderBottom: "oklch(0 0 0 / 0.059)",
         },
         dark: {
           background: "oklch(1 0 0 / 0.031)",
           border: "oklch(1 0 0 / 0.071)",
-          borderTop: "oklch(1 0 0 / 0.071)",
-          borderBottom: "oklch(1 0 0 / 0.071)",
         },
       },
       accent: {
@@ -318,7 +300,6 @@ export const winui = defineTheme({
     focus: {
       style: "double",
       width: 2,
-      offset: 0,
       innerColor: { light: "oklch(1 0 0)", dark: "oklch(0.14479 0 0)" },
     },
     disabled: {
@@ -338,7 +319,7 @@ export const winui = defineTheme({
         },
       },
     },
-    passive: { restOpacity: 0.5, pressedOpacity: 1 },
+    passive: { pressedOpacity: 1 },
   },
   motion: {
     state: { duration: 83, easing: "decelerate" },
@@ -353,11 +334,11 @@ export const winui = defineTheme({
       bouncy: { stiffness: 360, damping: 40, mass: 1 },
     },
     presets: {
-      popoverEnter: { fromScale: 0.98, fromY: -6, timing: "fast", spring: "smooth" },
-      dialogEnter: { fromScale: 1.05, fromY: 0, timing: "default", spring: "bouncy" },
-      indicatorGlide: { timing: "fast", spring: "snappy" },
+      popoverEnter: { fromScale: 0.98, fromY: -6, spring: "smooth" },
+      dialogEnter: { fromScale: 1.05, spring: "bouncy" },
+      indicatorGlide: { spring: "snappy" },
       reveal: { spring: "smooth" },
-      themeSwitch: { kind: "fade", duration: 167 },
+      themeSwitch: { duration: 167 },
     },
   },
   controls: {
@@ -373,11 +354,10 @@ export const winui = defineTheme({
       // TextBox draws no inner shadow.
       shade: "none",
       hover: { ground: { light: "oklch(0.98211 0 0 / 0.502)", dark: "oklch(1 0 0 / 0.082)" } },
-      edge: { sides: true, color: "line", bottom: "input" },
+      edge: { color: "line" },
       focus: {
         line: true,
         width: 2,
-        color: "brand",
         ground: { light: "oklch(1 0 0)", dark: "oklch(0.235 0 0 / 0.702)" },
       },
     },
@@ -386,9 +366,9 @@ export const winui = defineTheme({
       box: { pointer: 20, touch: 24 },
       corner: { pointer: 4, touch: 6 },
       cell: "full",
-      face: { light: "oklch(0.94611 0 0)", dark: "oklch(0.23075 0 0)" },
+      face: { surface: "inset" },
       shade: "none",
-      edge: { width: 1, color: "input", disabled: "input" },
+      edge: { color: "input", disabled: "input" },
       checked: { face: "primary" },
       radioChecked: { face: "primary" },
       // RadioButton_themeresources.xaml: CheckGlyph 12 at rest, 14 pointer-over, 10 pressed.
@@ -401,15 +381,13 @@ export const winui = defineTheme({
     },
     switch: {
       track: { pointer: [40, 20], touch: [44, 22] },
-      trackOffFace: { light: "oklch(0.94611 0 0)", dark: "oklch(0.23075 0 0)" },
       small: {
         track: { pointer: [32, 16], touch: [36, 18] },
         knob: { pointer: 10, touch: 12 },
       },
-      edge: { off: 1, on: 0, color: "input" },
+      edge: { on: 0, color: "input" },
       knob: {
         size: { pointer: 12, touch: 14 },
-        pressed: "same",
         background: { light: "muted-foreground", dark: "muted-foreground" },
         gradient: null,
         border: "transparent",
@@ -418,12 +396,14 @@ export const winui = defineTheme({
         checkedBorder: "transparent",
       },
     },
-    slider: {
-      rail: { pointer: 4, touch: 6 },
-      band: { pointer: 32, touch: 36 },
+    rail: {
       face: "input",
       shade: "none",
       edge: { color: "none", width: 0 },
+    },
+    slider: {
+      rail: { pointer: 4, touch: 6 },
+      band: { pointer: 32, touch: 36 },
       knob: {
         // `Slider_themeresources.xaml`: the thumb's slot is 18, but its Border has Margin -2, so the
         // disc drawn is 22 with its 1px edge inside. Ours is 20 with the 1-point edge outside it:
@@ -432,7 +412,7 @@ export const winui = defineTheme({
         size: { pointer: 20, touch: 26 },
         pressed: { pointer: 20, touch: 26 },
         // ControlSolidFillColorDefault: light #FFFFFF, dark #454545.
-        background: { light: "oklch(1 0 0)", dark: "oklch(0.39042 0 0)" },
+        background: { dark: "oklch(0.39042 0 0)" },
         gradient: null,
         // The raised control's bevel, the same edge a WinUI button uses for ControlElevationBorder.
         border: { light: "oklch(0 0 0 / 0.059)", dark: "oklch(1 0 0 / 0.071)" },
@@ -447,15 +427,11 @@ export const winui = defineTheme({
     },
     progress: {
       height: 3,
-      face: "input",
-      shade: "none",
-      edge: { color: "none", width: 0 },
     },
     spinner: { trackOpacity: 0 },
     list: { item: { highlight: subtleFill, hover: subtleFill, edge: "none" } },
     tabs: {
       track: {
-        face: { light: "oklch(0.94611 0 0)", dark: "oklch(0.23075 0 0)" },
         edge: "line",
         corner: "control",
       },

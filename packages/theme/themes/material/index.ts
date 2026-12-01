@@ -10,7 +10,7 @@ export const material = defineTheme({
   label: "Material",
   extends: base,
   tokens: {
-    radius: { control: 4, container: 12, modal: 28, curve: "circular" },
+    radius: { control: 4, modal: 28, curve: "circular" },
     fixed: { scrim: "oklch(0 0 0 / 0.32)" },
     light: {
       background: "oklch(0.98379 0.01284 321.894)",
@@ -80,20 +80,20 @@ export const material = defineTheme({
   },
   metrics: {
     height: {
-      pointer: { sm: 24, md: 32, lg: 40 },
-      touch: { sm: 32, md: 40, lg: 56 },
+      pointer: { md: 32, lg: 40 },
+      touch: { lg: 56 },
     },
-    density: { pointer: { pad: 16, gap: 12 }, touch: { pad: 16, gap: 12 } },
+    density: { pointer: { pad: 16 }, touch: { pad: 16 } },
     item: { pointer: { inset: 0, pad: 12 }, touch: { inset: 0, pad: 12 } },
     hit: { touch: 48 },
     typography: {
       caption: { fontWeight: 500, letterSpacing: 0.5 },
-      detail: { fontWeight: 400, letterSpacing: 0.4 },
-      body: { fontWeight: 400, letterSpacing: 0.25 },
-      label: { fontWeight: 500, letterSpacing: 0.1 },
+      detail: { letterSpacing: 0.4 },
+      body: { letterSpacing: 0.25 },
+      label: { letterSpacing: 0.1 },
       title: { fontWeight: 500, letterSpacing: 0.15 },
-      headline: { fontWeight: 400, letterSpacing: 0 },
-      display: { fontWeight: 400, letterSpacing: 0 },
+      headline: { fontWeight: 400 },
+      display: { fontWeight: 400 },
     },
   },
   elevation: {
@@ -119,7 +119,6 @@ export const material = defineTheme({
   surfaces: {
     card: { border: "transparent", elevation: 1 },
     chrome: {
-      shadow: null,
       light: { background: "oklch(0.96728 0.01181 313.217)", border: "transparent" },
       dark: { background: "oklch(0.22652 0.00999 303.714)", border: "transparent" },
     },
@@ -203,7 +202,7 @@ export const material = defineTheme({
       },
       accent: { opacity: 1 },
     },
-    focus: { style: "outline", width: 3, offset: 2 },
+    focus: { style: "outline", offset: 2 },
     disabled: {
       contentOpacity: 0.38,
       replaceFace: true,
@@ -229,9 +228,9 @@ export const material = defineTheme({
       bouncy: { stiffness: 320, damping: 22, mass: 1 },
     },
     presets: {
-      popoverEnter: { fromScale: 0.96, fromY: -4, timing: "fast", spring: "smooth" },
+      popoverEnter: { fromY: -4, spring: "smooth" },
       dialogEnter: { fromScale: 0.94, fromY: 8, timing: "slow", spring: "bouncy" },
-      indicatorGlide: { timing: "fast", spring: "snappy" },
+      indicatorGlide: { spring: "snappy" },
       reveal: { spring: "smooth" },
       themeSwitch: { kind: "radial-wipe", duration: 320 },
     },
@@ -247,8 +246,8 @@ export const material = defineTheme({
     badge: { corner: "full", field: { corner: 8, ground: "none", edge: "border" } },
     field: {
       ground: "muted",
-      edge: { sides: false, color: "input", bottom: "muted-foreground" },
-      focus: { line: true, width: 2, color: "brand" },
+      edge: { sides: false, bottom: "muted-foreground" },
+      focus: { line: true, width: 2 },
     },
     choice: {
       size: { pointer: 20, touch: 24 },
@@ -267,11 +266,9 @@ export const material = defineTheme({
       trackOffFace: "muted",
       small: {
         track: { pointer: [32, 20], touch: [40, 24] },
-        knob: { pointer: 12, touch: 16 },
       },
       edge: { off: 2, on: 0, color: "input" },
       knob: {
-        size: { pointer: 16, touch: 20 },
         on: { pointer: 20, touch: 24 },
         pressed: { pointer: 22, touch: 28 },
         background: { light: "muted-foreground", dark: "faint" },
@@ -282,14 +279,16 @@ export const material = defineTheme({
         checkedBorder: "transparent",
       },
     },
-    slider: {
-      rail: { pointer: 4, touch: 6 },
+    rail: {
       face: "secondary",
       shade: "none",
       edge: { color: "none", width: 0 },
+    },
+    slider: {
+      rail: { pointer: 4, touch: 6 },
       knob: {
-        size: { pointer: 16, touch: 20 },
-        pressed: { pointer: 16, touch: 32 },
+        size: { pointer: 16 },
+        pressed: { pointer: 16 },
         background: "primary",
         gradient: null,
         border: "transparent",
@@ -298,9 +297,6 @@ export const material = defineTheme({
     },
     progress: {
       height: 4,
-      face: "secondary",
-      shade: "none",
-      edge: { color: "none", width: 0 },
     },
     spinner: { trackOpacity: 0 },
     popup: { corner: "control" },
