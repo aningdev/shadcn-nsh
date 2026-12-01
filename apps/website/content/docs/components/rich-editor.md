@@ -24,12 +24,7 @@ import { RichEditor } from "shadcn-nsh/rich-editor";
 ## Usage
 
 ```tsx
-import {
-  createRichEditor,
-  RichEditor,
-  richEditorClasses,
-  StarterKit,
-} from "@/components/ui/rich-editor";
+import { createRichEditor, RichEditor, StarterKit } from "@/components/ui/rich-editor";
 ```
 
 ```tsx
@@ -38,7 +33,7 @@ const session = createRichEditor({ extensions: [StarterKit], content: doc, forma
 <RichEditor editor={session} style={{ height: 240 }} />;
 ```
 
-`RichEditor` defaults `classes` to `richEditorClasses` and merges yours into them: a part you leave out keeps the look's, `null` drops it, and a part that is a map of node or mark classes (`nodes`, `marks`) merges name by name, so `classes={{ nodes: { heading: "text-xl" } }}` overrides that node and keeps the look's others. Every prop of [`nsh/base` RichEditor](https://nsh.dev/elements/rich-editor) passes through.
+`RichEditor` wears its own document chrome and merges your `classes` into it part by part: a part you leave out keeps the look's, `null` drops it, and a map of node or mark classes (`nodes`, `marks`) merges name by name, so `classes={{ nodes: { heading: "text-xl" } }}` overrides that node and keeps the look's others. Every prop of [`nsh/base` RichEditor](https://nsh.dev/elements/rich-editor) passes through.
 
 The file re-exports the session's API beside the view, so an app imports the editor once: `createRichEditor` and the kits a session starts from (`StarterKit`, `TableKit`), the commands, `defineSchema` / `defineExtension` / `richExtension` and `RichEditorPlugin` for a session of its own, and the types of the session, its parts, its commands, its extensions and its node views. `command("<name>")` runs any Tiptap command by name; `chain`, `undo`, `redo`, `extendMarkRange` and `insertContent` are the named builders a toolbar usually needs.
 
@@ -46,7 +41,7 @@ The file re-exports the session's API beside the view, so an app imports the edi
 
 ### Rich document
 
-`RichEditor` wears `richEditorClasses`; the session comes from `createRichEditor`.
+`RichEditor` wears the library's document chrome; the session comes from `createRichEditor`.
 
 ```tsx
 const session = createRichEditor({ extensions: [StarterKit], content: doc, format: "markdown" });
@@ -234,11 +229,8 @@ const session = createRichEditor({
   },
 });
 
-// The chips sit on the text's line, not above it.
-const classes = {
-  ...richEditorClasses,
-  nodes: { ...richEditorClasses.nodes, mention: "align-middle" },
-};
+// The chips sit on the text's line, not above it; `RichEditor` merges `nodes` name by name.
+const classes = { nodes: { mention: "align-middle" } };
 
 <RichEditor editor={session} accessibilityLabel="Chat" classes={classes} />;
 ```
@@ -247,8 +239,7 @@ const classes = {
 
 | Part                                                                        | Props                                                                              | Description                               |
 | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ----------------------------------------- |
-| `RichEditor`                                                                | every `nsh/base` RichEditor prop; `classes` over `richEditorClasses`, part by part | Themed `nsh/base` RichEditor              |
-| `richEditorClasses`                                                         | —                                                                                  | `RichEditor` document chrome              |
+| `RichEditor`                                                                | every `nsh/base` RichEditor prop; `classes` over the document chrome, part by part | Themed `nsh/base` RichEditor              |
 | `RichEditorProps`                                                           | —                                                                                  | `nsh/base`'s `RichEditorProps`, unchanged |
 | `createRichEditor`, `defineSchema`                                          | `nsh/base`'s                                                                       | The session the view shows                |
 | `StarterKit`, `TableKit`                                                    | —                                                                                  | The extensions a session starts from      |

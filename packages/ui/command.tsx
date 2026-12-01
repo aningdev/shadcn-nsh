@@ -1,4 +1,5 @@
-// Command: palette parts (`commandClasses`, `CommandRow`) and the `Command` that wears them.
+// Command: the palette's parts (`CommandRow`, `CommandHeading`, `CommandEmpty`, `CommandKeys`)
+// and the `Command` that wears its look.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { InputStyle, StyleProp, TextStyle, ViewStyle } from "nsh";
@@ -245,8 +246,7 @@ export function Command(props: CommandProps) {
   );
 }
 
-// Shared command primitives
-// Gallery's motion test reads `commandClasses`.
+// Private helpers & looks
 
 const desktop = platform.desktop;
 
@@ -255,7 +255,7 @@ const desktop = platform.desktop;
  * the rows fill the list's width, whose scroll view clips what reaches past
  * its sides.
  */
-export const commandClasses = {
+const commandClasses = {
   /**
    * The palette's frame. An overlay that asks for in-app acrylic (WinUI) is that one layer:
    * the overlay's fill, edge, corner and shadow, with no second opaque card. Every other
@@ -269,14 +269,6 @@ export const commandClasses = {
   /** The acrylic frame's paint, or nothing when the frame stays a card. */
   get rootStyle(): ViewStyle {
     return commandPaintsOverlay() ? commandOverlayStyle() : {};
-  },
-  /**
-   * The acrylic frame's window backdrop. `nsh/base` Command does not take `windows`, so a
-   * transparent palette window puts this on the view around the frame. The frame itself
-   * still paints the overlay.
-   */
-  get windows() {
-    return commandPaintsOverlay() ? surface("overlay").platformProps.windows : undefined;
   },
   /**
    * The row of the search icon, the field and the spinner. A terminal's

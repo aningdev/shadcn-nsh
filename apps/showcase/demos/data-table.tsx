@@ -7,8 +7,8 @@
 // (`onSortChange`), the app orders what it serves and sets `sort`.
 //
 // The gallery's `DataTableDemo`, rebuilt on this library's `DataTable` (the same `nsh/base` table
-// wearing `dataTableClasses`): its segmented Rows/Cells and its three toggles are this library's
-// `Segmented` and `Toggle` in the gallery's `ToggleButton` look, and its tool buttons its
+// wearing the library's table look): its segmented Rows/Cells and its three toggles are this
+// library's `Segmented` and `Toggle` in the gallery's `ToggleButton` look, and its tool buttons its
 // `Button`. `several` keeps the app's own rows, cells or columns, so the table's selection stays off
 // and Shift and the command key are the app's.
 import { cleanup, platform, signal, Text, View } from "nsh";
@@ -16,7 +16,6 @@ import { cleanup, platform, signal, Text, View } from "nsh";
 import { Button } from "@/packages/ui/button";
 import {
   DataTable,
-  dataTableClasses,
   type DataTableColumn,
   type DataTableColumnPress,
   type DataTablePress,
@@ -491,7 +490,6 @@ export function DataTableDemo() {
           ref={(r) => table.set(r)}
           testID="table"
           class="flex-1"
-          classes={dataTableClasses}
           columns={(() => {
             if (!several()) return columns;
             const current = pick();

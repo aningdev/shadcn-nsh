@@ -84,7 +84,7 @@ import { Button, IconButton } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
 import { Icon } from "@/packages/ui/lib/icons";
 import { PopIn, popupSurface } from "@/packages/ui/lib/popup";
-import { RichEditor, richEditorClasses } from "@/packages/ui/rich-editor";
+import { RichEditor } from "@/packages/ui/rich-editor";
 
 /** The gallery's icon names, as the icons themselves: the scene's table. */
 const ICONS = {
@@ -1975,12 +1975,10 @@ export function BlockEditorDemo() {
           placeholders={{ paragraph: "Type '/' for blocks", heading: "Heading" }}
           style={{ flex: 1 }}
           classes={{
-            ...richEditorClasses,
             content: pointer ? "gap-3 pl-16 pr-10 py-8" : "gap-3 px-5 py-6",
             // A block the handle took, and the line it will drop on.
             // A rule sits as close to its neighbors as they do to each other (the document's gap is around it too).
             marks: {
-              ...richEditorClasses.marks,
               highlight: "bg-primary/30 rounded",
               // Square: its ends are the slivers beside it (`codePads`).
               code: "font-mono text-sm bg-muted",
@@ -1989,7 +1987,6 @@ export function BlockEditorDemo() {
               ),
             },
             nodes: {
-              ...richEditorClasses.nodes,
               horizontalRule: "h-px bg-border my-1",
               callout: "gap-2 rounded-lg border border-primary/25 bg-primary/10 px-4 py-3",
               columns: "flex-row gap-6",

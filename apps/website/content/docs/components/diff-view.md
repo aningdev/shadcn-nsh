@@ -24,7 +24,7 @@ import { DiffView } from "shadcn-nsh/diff-view";
 ## Usage
 
 ```tsx
-import { DiffView, diffViewStyles, DiffHunkActions, diffHunkTone } from "@/components/ui/diff-view";
+import { DiffView, DiffHunkActions, diffHunkTone } from "@/components/ui/diff-view";
 ```
 
 ```tsx
@@ -43,7 +43,7 @@ import { DiffView, diffViewStyles, DiffHunkActions, diffHunkTone } from "@/compo
 />
 ```
 
-`DiffView` defaults `styles` to `diffViewStyles()`.
+`DiffView` wears the library's diff look: added lines on the up tint, deleted on the down tint, the words changed within a line on a stronger one.
 
 ## Examples
 
@@ -96,18 +96,22 @@ import { DiffView, diffViewStyles, DiffHunkActions, diffHunkTone } from "@/compo
 
 ### Theme colors
 
-`DiffView` defaults `styles` to `diffViewStyles()`; pass your own to change only the parts you name.
+`DiffView` wears the library's tints. Pass `styles` with only the parts you change; the rest keep the library's.
 
 ```tsx
-<DiffView oldValue={before} newValue={after} styles={diffViewStyles()} />
+<DiffView
+  oldValue={before}
+  newValue={after}
+  styles={{ wordAdded: { backgroundColor: "transparent" } }}
+/>
 ```
 
 ## API
 
-| Part              | Props                                                            | Description                 |
-| ----------------- | ---------------------------------------------------------------- | --------------------------- |
-| `DiffView`        | every `nsh/base` DiffView prop; `styles` over `diffViewStyles()` | Two texts, or a patch       |
-| `DiffHunkActions` | `index`, `iconOnly`, `tone`, `onRevert`, `onKeep`                | Revert and Keep on a change |
+| Part              | Props                                                       | Description                 |
+| ----------------- | ----------------------------------------------------------- | --------------------------- |
+| `DiffView`        | every `nsh/base` DiffView prop; `styles` over the diff look | Two texts, or a patch       |
+| `DiffHunkActions` | `index`, `iconOnly`, `tone`, `onRevert`, `onKeep`           | Revert and Keep on a change |
 
 ### DiffHunkActions
 

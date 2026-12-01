@@ -303,6 +303,19 @@
       ]
     },
     {
+      "name": "table-look",
+      "type": "registry:lib",
+      "title": "Table look",
+      "description": "The class map of a table's parts, worn by `DataTable` and the `Table` composition.",
+      "files": [
+        {
+          "path": "packages/ui/lib/table-look.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/table-look.ts"
+        }
+      ]
+    },
+    {
       "name": "haptics",
       "type": "registry:lib",
       "title": "Selection haptics",
@@ -852,7 +865,7 @@
       "name": "table",
       "type": "registry:ui",
       "title": "Table",
-      "description": "A composition table wearing the shared data-table classes.",
+      "description": "A composition table wearing the shared table look.",
       "files": [
         {
           "path": "packages/ui/table.tsx",

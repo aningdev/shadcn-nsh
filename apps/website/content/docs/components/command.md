@@ -61,7 +61,7 @@ const items: CommandItem[] = [
 ### Search
 
 The field filters the rows as you type. The shell sets the search bar's row and the field's text
-and placeholder color inline, over `commandClasses`, so an icon in `searchPrefix` stays beside the
+and placeholder color inline, over the palette's own row and field, so an icon in `searchPrefix` stays beside the
 field and the placeholder stays the muted foreground — including when `searchable` turns the bar on
 after the palette has mounted. A caller's `searchBarStyle` and `searchStyle` win over those.
 
@@ -117,7 +117,7 @@ let palette: CommandRef | undefined;
 
 ## API
 
-Uses `commandClasses`, `CommandRow`, `CommandHeading`, and `CommandEmpty` by default. Every prop of [`nsh/base` Command](https://nsh.dev/elements/command) passes through.
+`CommandRow`, `CommandHeading`, and `CommandEmpty` are the parts it draws by default, in the library's palette look. Every prop of [`nsh/base` Command](https://nsh.dev/elements/command) passes through.
 
 | Part             | Props                             | Description                                                                                                                                                                                            |
 | ---------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

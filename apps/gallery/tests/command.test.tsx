@@ -45,3 +45,18 @@ test("pressing a Command row moves the highlight to the selected row", async () 
   expect(has(app.texts(), "chosen=theme")).toBe(true);
   expect(has(app.texts(), "hi=theme")).toBe(true);
 });
+
+/**
+ * The row's fill the pointer puts on it is still there with reduced motion: the class look only
+ * drops its fade (`motion-reduce:transition-none`), not the state.
+ */
+test("a Command row lights under the pointer with reduced motion", async () => {
+  const app = await open("./command.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const row = "role:option[Toggle Theme]";
+  await app.waitFor("text:hi=new");
+  const rest = app.viewStyle(row)?.backgroundColor ?? "";
+  await app.hover("text:Toggle Theme");
+  const hovered = app.viewStyle(row)?.backgroundColor ?? "";
+  expect(hovered).not.toBe("");
+  expect(hovered).not.toBe(rest);
+});

@@ -1,4 +1,4 @@
-// A table: `nsh/base`'s parts in the card look of `data-table.tsx` (`dataTableClasses`).
+// A table: `nsh/base`'s parts in the card look a data table wears (`lib/table-look`).
 
 import type { JSX } from "nsh";
 import { split } from "nsh";
@@ -21,7 +21,7 @@ import {
   type TableRowProps as BaseTableRowProps,
 } from "nsh/base";
 
-import { dataTableClasses } from "./data-table";
+import { dataTableClasses } from "./lib/table-look";
 import { AsText, joinClass } from "./lib/utils";
 
 /** Theme layer on `nsh/base` Table: a bordered card. Sorting and selection belong to `DataTable`. */
@@ -173,13 +173,10 @@ export function TableCaption(props: TableCaptionProps) {
   );
 }
 
-// Shared table primitives
-// Gallery's motion test reads `tableRowClass`.
+// Private helpers & looks
 
 /** Rows ease their fill. `motion-reduce` drops it. */
-export const tableRowClass = "transition-colors duration-150 motion-reduce:transition-none";
-
-// Private helpers & looks
+const tableRowClass = "transition-colors duration-150 motion-reduce:transition-none";
 
 /** A string child's type, by the part it is drawn in. */
 const textClass = {
