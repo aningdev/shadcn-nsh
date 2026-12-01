@@ -74,12 +74,12 @@ test("control dimensions and component looks follow the active theme", async () 
   );
   expect(app.layout("label:Track")).toMatchObject({ width: 40, height: 20 });
   expect(find(app.texts(), "slider=")).toContain(
-    "h-[4px] rounded-full|h-[32px] justify-center px-[9px]",
+    "h-[4px] rounded-full|h-[32px] justify-center px-[10px]",
   );
-  // The disc stays 18; the inner dot (12 / 14 / 10) is the thumb's gradient, not a scaled disc.
+  // The disc stays 20 (22 with its edge); the inner dot (12 / 14 / 10) is the border's hole, not a scaled disc.
   expect(find(app.texts(), "slider=")).toContain("|false|rounded-full");
-  expect(find(app.texts(), "slider=")).toContain("hover:border-[2px]");
-  expect(find(app.texts(), "slider=")).toContain("active:border-[4px]");
+  expect(find(app.texts(), "slider=")).toContain("hover:border-[3px]");
+  expect(find(app.texts(), "slider=")).toContain("active:border-[5px]");
   expect(find(app.texts(), "slider=")).not.toContain("w-[16px]");
   expect(find(app.texts(), "slider=")?.endsWith("|true|false|true|false")).toBe(true);
   expect(find(app.texts(), "checkbox=")).toBe("1|false|true|true|primary");
