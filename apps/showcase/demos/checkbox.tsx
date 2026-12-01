@@ -10,7 +10,6 @@ import { computed, signal, Text, View } from "nsh";
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
 import { Checkbox } from "@/packages/ui/checkbox";
-import { choiceTileLook as tileLook } from "@/packages/ui/lib/choice";
 import { Icon } from "@/packages/ui/lib/icons";
 import {
   controlSize,
@@ -68,26 +67,12 @@ function Tile(props: {
   icon?: JSX.Element;
   onChange: (checked: boolean) => void;
 }) {
-  const look = tileLook(() => props.on, { disabled: () => props.disabled });
   return (
     <Checkbox
+      variant="tile"
       checked={props.on}
       disabled={props.disabled}
       onChange={({ checked }) => props.onChange(checked)}
-      class="group"
-      style={[
-        look.style,
-        {
-          flexDirection: "row-reverse",
-          alignItems: "flex-start",
-          gap: 8,
-          justifyContent: "space-between",
-        },
-      ]}
-      hoverStyle={look.hoverStyle}
-      activeStyle={look.activeStyle}
-      focusVisibleStyle={look.focusVisibleStyle}
-      disabledStyle={look.disabledStyle}
     >
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
         {props.icon}

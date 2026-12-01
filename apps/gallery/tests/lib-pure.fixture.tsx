@@ -1,6 +1,5 @@
-import { colors, control, motion, selectTheme, shape, surface } from "@shadcn-nsh/theme";
+import { colors, control, motion, selectTheme, surface } from "@shadcn-nsh/theme";
 import {
-  choiceTileLook,
   drawIcon,
   edgeClass,
   fieldFocusEdge,
@@ -357,10 +356,6 @@ const results: string[] = [
       return `accentStyleLeak=${JSON.stringify(enabled)}`;
     }
     return null;
-  }),
-  check("checkbox:choiceTileCorner", () => {
-    const radius = choiceTileLook(() => false).style.borderRadius;
-    return radius === shape.control ? null : `radius=${String(radius)}`;
   }),
   check("apple:liquidGlass", () => {
     selectTheme(apple);

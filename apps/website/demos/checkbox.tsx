@@ -97,6 +97,22 @@ function App() {
         </View>
       </Split>
       <DemoCard>
+        <DemoSection title="Tile" axis="block">
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            <Checkbox variant="tile" checked>
+              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                <Text style={{ fontSize: 13, fontWeight: "600", color: ui().text }}>Photos</Text>
+                <Text style={{ fontSize: 12, color: ui().muted }}>The whole card is the box</Text>
+              </View>
+            </Checkbox>
+            <Checkbox variant="tile">
+              <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+                <Text style={{ fontSize: 13, fontWeight: "600", color: ui().text }}>Videos</Text>
+                <Text style={{ fontSize: 12, color: ui().muted }}>Off until you pick it</Text>
+              </View>
+            </Checkbox>
+          </View>
+        </DemoSection>
         <DemoSection title="Scale">
           <Row label="Small">
             <Checkbox size="sm" checked />

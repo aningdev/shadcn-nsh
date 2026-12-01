@@ -78,20 +78,6 @@ RadioGroup
 </Radio>
 ```
 
-### The look alone
-
-`choiceTileLook` is shared by the tile radio and the checkbox. Import it from
-`@/components/ui/lib/choice`.
-
-```tsx
-import { choiceTileLook } from "@/components/ui/lib/choice";
-
-<Radio class="group" checked={on()} {...choiceTileLook(() => on())}>
-  <RadioRing on={on()} />
-  Option A
-</Radio>;
-```
-
 ### Names for screen readers
 
 A string child is the row's label and its name for screen readers; `accessibilityLabel` wins when it should differ. Children drawn as given are named by the texts inside them. Inside a `Field`, the group takes the field's `FieldLabel` as its name; each `Radio` keeps its own.
@@ -100,11 +86,11 @@ A string child is the row's label and its name for screen readers; `accessibilit
 
 Every prop of [`nsh/base` Radio](https://nsh.dev/elements/radio) and [`RadioGroup`](https://nsh.dev/elements/radio) passes through. Style props go over the look's. The row is the `group` the ring sinks with while pressed. `RadioGroupItem` is an alias of `Radio`.
 
-| Part             | Props                                                                                                                                                                                      | Description                                             |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
-| `Radio`          | `id`: `string`, `variant` (`RadioVariant`, default `"default"`), `indicator` (`boolean`, default `true`), `size` (`ChoiceSize`, default `"default"`), `children` (`string \| JSX.Element`) | The ring of the theme's choice recipe, or a choice tile |
-| `RadioGroup`     |                                                                                                                                                                                            | Every prop of `nsh/base` RadioGroup passes through      |
-| `RadioGroupItem` |                                                                                                                                                                                            | An alias of `Radio`                                     |
+| Part             | Props                                                                                                                                                                                       | Description                                             |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `Radio`          | `id`: `string`, `variant` (`ChoiceVariant`, default `"default"`), `indicator` (`boolean`, default `true`), `size` (`ChoiceSize`, default `"default"`), `children` (`string \| JSX.Element`) | The ring of the theme's choice recipe, or a choice tile |
+| `RadioGroup`     |                                                                                                                                                                                             | Every prop of `nsh/base` RadioGroup passes through      |
+| `RadioGroupItem` |                                                                                                                                                                                             | An alias of `Radio`                                     |
 
 ### RadioGroup
 
@@ -123,7 +109,7 @@ Every prop of [`nsh/base` Radio](https://nsh.dev/elements/radio) and [`RadioGrou
 | Prop        | Type                    | Default     |
 | ----------- | ----------------------- | ----------- |
 | `id`        | `string`                |             |
-| `variant`   | `"default" \| "tile"`   | `"default"` |
+| `variant`   | `ChoiceVariant`         | `"default"` |
 | `indicator` | `boolean`               |             |
 | `size`      | `ChoiceSize`            | `"default"` |
 | `children`  | `string \| JSX.Element` |             |
@@ -131,4 +117,4 @@ Every prop of [`nsh/base` Radio](https://nsh.dev/elements/radio) and [`RadioGrou
 
 <!-- /api -->
 
-`RadioVariant` is `"default"` (the sunk ring) or `"tile"` (the whole surface is the control, this library's own value).
+`ChoiceVariant` is `"default"` (the sunk ring) or `"tile"` (the whole surface is the control, this library's own value), shared with `Checkbox`.

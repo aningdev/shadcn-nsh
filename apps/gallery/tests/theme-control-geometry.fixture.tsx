@@ -19,9 +19,6 @@ import {
   calendarLook,
   Checkbox,
   CheckboxMark,
-  choiceEdge,
-  choiceLook,
-  choiceWell,
   progressRail,
   RadioRing,
   Slider,
@@ -32,14 +29,6 @@ import {
 
 /** The theme's slider band (`slider.face`), resolved for the appearance in use. */
 const sliderFace = () => resolveColor(activeSpec().controls.slider.face);
-
-/** The face a checked box takes: a named surface or a palette role. */
-const checkedFace = () => {
-  const face = activeSpec().controls.choice.checked.face;
-  if (typeof face === "string") return face;
-  if (face && typeof face === "object" && "surface" in face) return face.surface;
-  return "color";
-};
 
 /** The switch track and the thumb class its look builds from the theme's `switch` recipe. */
 function switchLine(small = false) {
@@ -77,15 +66,11 @@ function switchLine(small = false) {
     : `${width}x${height}|${border}|${knob}|${thumb}`;
 }
 
-/** A checkbox's edge, empty fill and whether a checked box clears that edge. */
-function checkboxLine() {
-  const look = choiceLook();
-  const well = choiceWell();
-  const bg = well.backgroundColor;
-  const face = look.face ?? "transparent";
-  const litBorder = look.checkedStyle !== null ? "transparent" : well.borderColor;
-  return `${choiceEdge(look)}|${bg === "transparent"}|${bg === face}|${litBorder === "transparent"}|${checkedFace()}`;
-}
+/**
+ * The choice box the shells draw, as the theme's recipe states it: box size, the empty well's
+ * face, and the checked dot's size (a rendered probe for each, below).
+ */
+const choiceBox = () => control("choice");
 
 /** The slider's parts as the theme states them: the rail's thickness, the band's, the knob's sizes,
  * the groove's colour and edge, and the dot a ringed knob leaves open. */
@@ -113,7 +98,7 @@ function App() {
       <Text>{`switch=${switchLine()}`}</Text>
       <Text>{`small=${switchLine(true)}`}</Text>
       <Text>{`slider=${sliderLine()}`}</Text>
-      <Text>{`checkbox=${checkboxLine()}`}</Text>
+      <Text>{`choice=${choiceBox().box}|${choiceBox().face ?? "none"}|${choiceBox().mark}`}</Text>
       <Text>{`progress=${progressRail().height}/${progressRail().backgroundImage ? "gradient" : "solid"}/${Boolean(progressRail().boxShadow)}`}</Text>
       <Text>{`tabs=${underline.indicatorStyle.marginHorizontal ?? 0}/${underline.indicatorStyle.borderTopLeftRadius ?? underline.indicatorStyle.borderRadius}`}</Text>
       <Text>{`tabs-indicator=${underline.indicatorStyle.height}`}</Text>
@@ -129,6 +114,14 @@ function App() {
         accessibilityLabel="Slider"
         defaultValue={40}
         style={{ width: 200 }}
+      />
+      {/* The choice box as a radio ring draws it: its size, the empty well's face and the dot. */}
+      <RadioRing testID="choice-box" on={false} />
+      <RadioRing testID="choice-on" markTestID="choice-dot" on />
+      {/* The recipe's face itself, for the test to compare the drawn well against. */}
+      <View
+        testID="choice-face"
+        style={{ width: 1, height: 1, backgroundColor: choiceBox().face ?? "transparent" }}
       />
       <Switch accessibilityLabel="Track" />
       <Switch accessibilityLabel="Small track" size="sm" />

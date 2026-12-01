@@ -25,8 +25,10 @@ import {
   choiceLook,
   choiceScales,
   choiceSink,
+  choiceTileLook,
   choiceWell,
   type ChoiceSize,
+  type ChoiceVariant,
   choiceInvalidFocus,
 } from "./lib/choice";
 import { joinFieldState, useFieldDescribedBy } from "./lib/field-state";
@@ -37,13 +39,19 @@ import { cssMotion } from "./lib/motion";
 import { AsText, joinClass, type Live, read } from "./lib/utils";
 
 /**
- * `nsh/base`'s Checkbox in the look of `checkboxLook`. Every base prop passes through; the
- * indicator props go over the look's. A string child is the label; anything else is drawn as given.
+ * `nsh/base`'s Checkbox in the look of `checkboxLook` (or a choice card when `variant` is `tile`).
+ * Every base prop passes through; the indicator props go over the look's. A string child is the
+ * label; anything else is drawn as given.
  * A `FieldLabel` names its field's one control, and the field's description and error describe it.
  */
 export type CheckboxProps = Omit<BaseCheckboxProps, "children"> & {
   /** The id a `Label htmlFor` or a `FieldLabel` uses to activate this checkbox. */
   id?: string;
+  /** Default `default`: a box beside the label. `tile`: the whole surface is the control, the box
+   * at its end.
+   * @default "default"
+   */
+  variant?: ChoiceVariant;
   /** `sm` (0.8), `default` (1) or `lg` (1.25) times the page's control size.
    * @default "default"
    */
@@ -59,6 +67,7 @@ export type CheckboxProps = Omit<BaseCheckboxProps, "children"> & {
 export function Checkbox(props: CheckboxProps) {
   const [, rest] = split(props, [
     "id",
+    "variant",
     "size",
     "round",
     "children",
@@ -94,6 +103,13 @@ export function Checkbox(props: CheckboxProps) {
     invalid: field.invalid,
   };
   const look = checkboxLook(options);
+  const card =
+    props.variant === "tile"
+      ? choiceTileLook(() => markOf(props) !== null, {
+          disabled: field.disabled,
+          invalid: field.invalid,
+        })
+      : undefined;
   return (
     <BaseCheckbox
       {...rest}
@@ -103,11 +119,18 @@ export function Checkbox(props: CheckboxProps) {
       accessibilityLabel={props.accessibilityLabel ?? name()}
       accessibilityDescribedBy={props.accessibilityDescribedBy ?? describedBy()}
       class={joinClass("group", props.class)}
+      style={[card?.style ?? null, card ? TILE_ROW : null, props.style ?? null]}
+      hoverStyle={[card?.hoverStyle ?? null, props.hoverStyle ?? null]}
+      activeStyle={[card?.activeStyle ?? null, props.activeStyle ?? null]}
       focusVisibleStyle={[
-        choiceInvalidFocus(field.invalid(), focusRing()),
+        card ? card.focusVisibleStyle : choiceInvalidFocus(field.invalid(), focusRing()),
         props.focusVisibleStyle ?? null,
       ]}
-      disabledStyle={props.disabledStyle ?? { opacity: feedback.disabled.contentOpacity }}
+      disabledStyle={
+        card
+          ? [card.disabledStyle, props.disabledStyle ?? null]
+          : (props.disabledStyle ?? { opacity: feedback.disabled.contentOpacity })
+      }
       indicatorClass={joinClass(look.indicatorClass, props.indicatorClass)}
       indicatorStyle={[look.indicatorStyle, props.indicatorStyle ?? null]}
       indicator={
@@ -221,6 +244,14 @@ const centered = {
   alignItems: "center",
   justifyContent: "center",
 } as const;
+
+/** A tile card's row: the box at its end, the content from its start, the content taking the room. */
+const TILE_ROW: ViewStyle = {
+  flexDirection: "row-reverse",
+  alignItems: "flex-start",
+  justifyContent: "space-between",
+  gap: 8,
+};
 
 /** The props `checkboxLook` gives a `Checkbox`'s indicator. */
 interface CheckboxLook {
