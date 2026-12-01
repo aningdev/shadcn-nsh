@@ -39,6 +39,29 @@ test("Button: a press reports itself, the split button merges, and a disabled bu
   expect(app.enabled("text:Archive")).toBe(false);
 });
 
+test("Button on a phone: the done split pair keeps its strength and its menu half closes the capsule", async () => {
+  const app = await open("../App.tsx", phone);
+  await app.setColorScheme("light");
+  // Apple's capsule buttons are 44 tall on a phone.
+  await app.press("label:App settings >> nth=0");
+  await app.press("text:Apple");
+  await app.wait(300);
+  await app.press("label:Button");
+  await app.waitFor("text:One main action; the others quieter");
+  // A capsule's end needs the height in width.
+  const menu = app.layout("label:Merge options");
+  if (!menu) throw new Error("no menu half");
+  expect(menu.width).toBeGreaterThanOrEqual(menu.height);
+  await app.press("label:Squash and merge");
+  await app.wait(1300);
+  await app.waitFor("text:Squash and merge: done");
+  // Done, both halves stay disabled for a reader but are not dimmed.
+  expect(app.enabled("label:Squashed")).toBe(false);
+  expect(app.enabled("label:Merge options")).toBe(false);
+  expect(app.viewStyle("label:Squashed")?.opacity ?? 1).toBe(1);
+  expect(app.viewStyle("label:Merge options")?.opacity ?? 1).toBe(1);
+});
+
 test("Link: a paragraph's link reports what it opened; a nav link routes its page", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("light");

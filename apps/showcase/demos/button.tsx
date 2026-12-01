@@ -10,6 +10,7 @@ import {
   alpha,
   animate,
   colors,
+  controlHeight,
   surface,
   motion,
   rounded,
@@ -338,6 +339,9 @@ function Split(props: Ctx) {
       : state() === "busy"
         ? surface("accent").style
         : undefined;
+  // Done is a result, not an unavailable action: the pair keeps its full strength (the halves
+  // stay disabled for a reader) instead of the theme's disabled dimming.
+  const doneDim = () => (done() ? { opacity: 1 } : undefined);
   return (
     <Card
       title="Split button"
@@ -352,6 +356,7 @@ function Split(props: Ctx) {
             disabled={state() !== "idle"}
             accessibilityLabel={label()}
             style={[buttonGroupItem("first"), doneFrame() ?? null]}
+            disabledStyle={doneDim()}
           >
             <View style={{ transform: [{ scale: pop }] }}>
               <If
@@ -375,9 +380,13 @@ function Split(props: Ctx) {
                 accessibilityLabel="Merge options"
                 selected={open()}
                 disabled={state() !== "idle"}
+                disabledStyle={doneDim()}
                 style={[
                   buttonGroupItem("last"),
-                  terminal ? null : { width: pointer ? 26 : 40, paddingHorizontal: 0 },
+                  // On a touch screen the half is square: a capsule's end needs the height in width.
+                  terminal
+                    ? null
+                    : { width: pointer ? 26 : controlHeight.md, paddingHorizontal: 0 },
                   doneFrame() ?? null,
                 ]}
               >

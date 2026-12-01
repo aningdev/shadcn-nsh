@@ -5,6 +5,7 @@
 ### Fixed
 
 - **Text fields rest on the theme's `controls.field.ground` (#525).** `field.shade` laid the whole `inset` surface under a resting field, so its fill covered the stated ground in every theme but WinUI. Like `button.shade` and `choice.shade`, it now lends only the surface's shadow. Fields, select and combobox triggers and OTP cells now show their stated ground: shadcn/ui `background` / `input/30`, Apple `card` / `surface`, Material `muted`, NSH Gallery `card` / `background`, and Solid Glass its translucent white. Before, each showed its `inset` fill.
+- **The showcase's done split button keeps its strength, and its menu half closes the capsule on a phone (#527).** Once merged, both halves were dimmed as disabled, which washed out the success tint. They now stay at full strength and still read as disabled. On a touch screen the menu half is square, so Apple's capsule end no longer draws a flat edge.
 
 ## v0.14.0 — 2026-12-01
 
