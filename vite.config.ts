@@ -14,9 +14,7 @@ const ignoreFmt = [
   ...ignoreVendored,
   "apps/website/src/routeTree.gen.ts",
   "packages/theme/*.tokens.json",
-  "packages/theme/semantics.json",
   "packages/theme/themes/*/*.tokens.json",
-  "packages/theme/themes/*/semantics.json",
   "packages/theme/DESIGN.md",
   "packages/theme/themes/*/DESIGN.md",
   "docs/theme-values.md",
@@ -58,7 +56,7 @@ export default defineConfig({
         files: ["apps/showcase/demos/animations.tsx", "apps/showcase/demos/gestures.tsx"],
         rules: { "react/immutability": "off" },
       },
-      // emoji.tsx: tabs mapped without keys; a ref callback assigns a `let` declared in the body.
+      // emoji-picker.tsx: tabs mapped without keys; a ref callback assigns a `let` declared in the body.
       {
         files: ["packages/ui/emoji-picker.tsx"],
         rules: { "react/immutability": "off", "react/jsx-key": "off" },

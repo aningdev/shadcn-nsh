@@ -22,9 +22,9 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
 - `registry.json`：组件集合的真源。`registry:ui` 条目就是组件。
 - `packages/theme/`：六套主题（`nsh-gallery`、`shadcn`、`solid-glass`、`apple`、`material`、`winui`）。真源是 `themes/<id>/index.ts`：`nsh-gallery` 为完整 `base`，其余 `defineTheme()` 稀疏覆写。`bun run theme:build` 单向导出 `theme.json`、W3C DTCG `{light,dark}.tokens.json` 与 `DESIGN.md`（生成，不手改）。运行时经 `theme.ts` 读 `AppTheme`（`selectTheme` / `currentTheme`）。`themes/native` 的 `nativeTheme()` 按 `platform.os` 选平台主题。契约见 [`theme.md`](theme.md)。
 - `packages/ui/<id>.tsx`：一个组件 = 私有 Look + 外壳，一个 registry 条目一个文件。起源于 NSH gallery 的文件在文件头一行致谢，代码归本库。
-- `packages/ui/lib/`：没有所属控件、且至少两个组件复用的原语（`utils`、`state`、`motion`、`surface`、`field-look`、`choice`、`icons`、`popup`、`listbox`），作为 `registry:lib` 分发。只被一个控件用的收回该控件。
+- `packages/ui/lib/`：没有所属控件、且至少两个组件复用的原语（`utils`、`state`、`motion`、`surface`、`choice`、`field-look`、`field-state`、`haptics`、`label-target`、`icons`、`popup`、`listbox`、`system-props`），作为 `registry:lib` 分发。只被一个控件用的收回该控件。
 - `apps/website/demos/`：每个组件一份 `<id>.tsx`。`kit.tsx` 是页面外框，`stage.tsx` 是演示适配层（`Stage` / `Split` / `Inspector` / `Panel` / `Log` / `Segmented` / `Chips`）。`photos.ts` 等数据只供演示，不进 registry。窄屏截图在 `shots/narrow/`，不提交。
-- `apps/website/content/docs/`：文档页。组件页章节见 [`component-authoring.md`](component-authoring.md#文档页)。`official.ts` 登记 shadcn/ui 与 NSH 元素的来源、去向和没做的理由；`kinds.ts` 由此推出 Base / Enhanced。生成的行不手写。
+- `apps/website/content/docs/`：文档页。组件页章节见 [`component-authoring.md`](component-authoring.md#文档页)。`official.ts` 是唯一手写的来源表，登记 shadcn/ui 与 NSH 元素的来源、去向和没做的理由；`kinds.ts` 由此推出 Base / Enhanced，`components.generated.ts` 由 `docs:components` 生成，不手改。
 - `apps/website/public/demos/`：`docs:demos` 的打包产物，不进仓库。`player-options.ts` 让页面认面板的 `?idiom=` / `?theme=`。
 - `apps/website/public/_nsh/`：打包产物共用的运行时与表（`browser.<hash>/`、启动与预取脚本、语法与数学表、按内容去重后的 wasm；每个 demo 只留差异部分）。`share-packaged.ts` 把各 app 的 `index.html` 指向 `../_nsh/`，`check:size` 守住单通道 450 MB 的预算。
 - `apps/showcase/`：展示应用。壳与场景用 `packages/ui` 重建，`nsh test apps/showcase` 测壳，首页 “See it running” 嵌入其打包产物。
@@ -32,7 +32,7 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
 - `packages/cli/`：`init`、`add`、`list`、`view`、`diff`、`build`、`serve`。
 - 根 `nsh.json`：TSX `nshm` 清单。`version` 与 `packages/cli/package.json` 相同，`bun run catalog` 按 CLI 版本重写它。`exports` 覆盖 `shadcn-nsh`、主题和每个 `registry:ui` 组件。
 - `scripts/registry/catalog.ts`：读写 `registry.json` 的唯一入口，并生成 `catalog.generated.ts` 与根 `nsh.json`（不手改）。
-- `scripts/` 按职能分四层：`lint/`（UI 静态检查与演示覆盖）、`theme/`（主题构建、对比度、不变量、语义表与 diff）、`registry/`（目录、构建与安装端到端）、`scaffold/`（新组件脚手架与模板）。
+- `scripts/` 按职能分目录：`lint/`（UI 静态检查与演示覆盖）、`theme/`（主题构建、对比度、不变量、语义表与 diff）、`registry/`（目录、构建与安装端到端）、`scaffold/`（新组件脚手架与模板）、`docs/`（组件 API 表）、`release/`（发版校验）。
 
 ## Layers
 
@@ -59,7 +59,7 @@ flowchart TD
   cli -. 读取 .-> registry
 ```
 
-- `lib` 不 import 组件；组件之间可以 import，依赖写进该条目的 `registryDependencies`（`check:ui`）。
+- `lib` 不 import 组件；组件之间可以 import，依赖写进该条目的 `registryDependencies`（`registry:build`）。
 - `packages/theme` 不 import `packages/ui`。组件经 `../theme` 取外观（`lib/` 经 `../../theme`），不直接读 `theme.json` 或 `themes/<name>/`。CLI `add` 把这两条相对路径重写成消费方的 theme alias。
 - `packages/*` 不 import `apps/*` 或 `scripts/*`。`packages/ui` 运行时代码只认相对路径、`nsh`、`nsh/base` 与下节的平台模块。基础图标在 `packages/ui/lib/icons.tsx`（39 个与 lucide `IconNode` 同结构的节点）。应用仍可把 `lucide` 的图标传进来。
 - 组件集合只从 `scripts/registry/catalog.ts` 或 `catalog.generated.ts` 取。`packages/ui/index.ts` 手写导出，`catalog --check` 保证它覆盖每个组件。
@@ -96,16 +96,17 @@ _Avoid_: `theme.id === "apple"` 或单看 `platform.os === "ios"` 就换控件�
 
 每条都有脚本判定。
 
-| 规则                  | 判定                                                                                                                                                                                                                         |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **颜色只来自主题**    | 组件、`lib` 与演示不写颜色字面量。例外在该行或上一行标 `// color: <原因>`。`scripts/lint/ui-guards.test.ts`                                                                                                                  |
-| **外壳透传 props**    | props 是对应 `nsh/base` props 加自己的轴。`props.test-d.ts`，由 `nsh check apps/website/demos` 跑                                                                                                                            |
-| **registry 依赖如实** | `registryDependencies` 等于实际 import，相对 import 必须有条目分发。`registry:build`                                                                                                                                         |
-| **侧向随阅读方向**    | 不对称的 left/right 用 `start`/`end`。两侧同值，或标了 `// physical: <原因>` 的，除外。`check:ui -- --only rtl`                                                                                                              |
-| **不点名主题**        | 不写 `controls()`，不与主题 id 比较，不写 `fontFamily` 字面量（读 `font.sans` / `font.mono`，例外标 `// font: <原因>`）。带颜色的状态 class 标 `// state: <原因>`。自带 `class` 用 `joinClass(own, props.class)`。`check:ui` |
-| **宽度随容器**        | 120 点及以上的固定宽度（`width` / `minWidth`、`w-[Npx]`、`w-N`、`…Width = N` 常量）在同一行带 `maxWidth` / `max-w-`，或标 `// fixed: <原因>`。最小宽度不因上限豁免。`check:ui`                                               |
-| **props 不解构**      | 不写 `const { … } = props`，组件函数的首参不写对象模式：解构只读一次 getter，之后不再跟着变。在用处读 `props.x`，要分组用 `split()`。例外标 `// props: <原因>`。`check:ui`                                                   |
-| **分层与导出说明**    | `lib` 不 import 组件；`packages/ui` 不 import `apps/**`、`scripts/**`，不直接读主题文件。每个导出上方有 `/** … */`。例外在 `scripts/lint/ui-rules.ts` 的 `allowlist`。`check:ui`                                             |
+| 规则                  | 判定                                                                                                                                                                                                                                           |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **颜色只来自主题**    | 组件、`lib`、演示与主题读取层不写颜色字面量。例外在该行或上一行标 `// color: <原因>`。`check:ui`（`scripts/lint/ui-rules.ts`）                                                                                                                 |
+| **外壳透传 props**    | props 是对应 `nsh/base` props 加自己的轴。`props.test-d.ts`，由 `nsh check apps/website/demos` 跑；每个 import `nsh/base` 的组件都要在那里有 `KeepsBase` 断言，或在 `scripts/lint/props-coverage.test.ts` 登记为不适用                         |
+| **registry 依赖如实** | `registryDependencies` 等于实际 import，相对 import 必须有条目分发。`registry:build`                                                                                                                                                           |
+| **侧向随阅读方向**    | 不对称的 left/right 用 `start`/`end`。两侧同值，或标了 `// physical: <原因>` 的，除外。`check:ui -- --only rtl`                                                                                                                                |
+| **不点名主题**        | 不与主题 id 比较（id 清单读 `packages/theme/themes`），不写 `fontFamily` 字面量（读 `font.sans` / `font.mono`，例外标 `// font: <原因>`）。带颜色的状态 class 标 `// state: <原因>`。自带 `class` 用 `joinClass(own, props.class)`。`check:ui` |
+| **宽度随容器**        | 120 点及以上的固定宽度（`width` / `minWidth`、`w-[Npx]`、`w-N`、`…Width = N` 常量）在同一行带 `maxWidth` / `max-w-`，或标 `// fixed: <原因>`。最小宽度不因上限豁免。`check:ui`                                                                 |
+| **圆角随主题**        | 类名不写 `rounded-md` 这类固定档位（它忽略 `radius*`），用 `rounded-(--radius-md)`；`rounded-full`、`rounded-[Npx]` 除外。例外标 `// radius: <原因>`。`check:ui`                                                                               |
+| **props 不解构**      | 不写 `const { … } = props`，组件函数的首参不写对象模式：解构只读一次 getter，之后不再跟着变。在用处读 `props.x`，要分组用 `split()`。例外标 `// props: <原因>`。`check:ui`                                                                     |
+| **分层与导出说明**    | `lib` 不 import 组件；`packages/ui` 不 import `apps/**`、`scripts/**`，不直接读主题文件。每个导出上方有 `/** … */`。例外在 `scripts/lint/ui-rules.ts` 的 `allowlist`。`check:ui`                                                               |
 
 **`class` 与 `style`。** `style` 优先于 `class`。根节点透传 `class` 与 `classList`。布局和静态微调用 `class`；要盖过主题或跟着状态走的，用 `style`。
 

@@ -7,8 +7,7 @@
     "dev": "vite dev --port 4321",
     "build": "vite build && cp .output/public/_shell.html .output/public/404.html",
     "preview": "vite preview --port 4321",
-    "check": "tsc --noEmit",
-    "build:demos": "bun scripts/build-demos.ts"
+    "check": "tsc --noEmit"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

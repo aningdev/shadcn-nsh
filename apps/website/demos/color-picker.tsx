@@ -17,14 +17,14 @@ import { desktop, Log, Panel, Split, ui } from "./stage";
 
 // The preset swatches and the overlay's color are the user's content, not the interface's look.
 const SWATCHES = [
-  "#ef4444",
-  "#f97316",
-  "#eab308",
-  "#22c55e",
-  "#06b6d4",
-  "#3b82f6",
-  "#8b5cf6",
-  "#ec4899",
+  "#ef4444", // color: a swatch the user picks, not the interface's
+  "#f97316", // color: a swatch the user picks, not the interface's
+  "#eab308", // color: a swatch the user picks, not the interface's
+  "#22c55e", // color: a swatch the user picks, not the interface's
+  "#06b6d4", // color: a swatch the user picks, not the interface's
+  "#3b82f6", // color: a swatch the user picks, not the interface's
+  "#8b5cf6", // color: a swatch the user picks, not the interface's
+  "#ec4899", // color: a swatch the user picks, not the interface's
 ];
 
 /** A label over its control, a quieter line under the label. */
@@ -54,12 +54,12 @@ Promise.allSettled([Image.prefetch(photoUrl("sunrise"))]).then(() => warmed.set(
 function App() {
   // The render check waits for `images-ready`: the artwork has loaded (or failed).
   const loaded = signal(false);
-  const fill = signal("#6366f1ff");
+  const fill = signal("#6366f1ff"); // color: the picker's starting colour, the user's content
   const fillFormat = signal<ColorFormat>("hex");
-  const accent = signal("#0ea5e9ff");
+  const accent = signal("#0ea5e9ff"); // color: the picker's accent, the user's content
   const accentFormat = signal<ColorFormat>("hex");
   // rgb(15 23 42 / 0.55): slate at 55%.
-  const overlay = signal("#0f172a8c");
+  const overlay = signal("#0f172a8c"); // color: the overlay's colour, the user's content
   const overlayFormat = signal<ColorFormat>("rgb");
   const events = signal<string[]>([]);
   const log = (line: string) => events.set([line, ...events()].slice(0, 6));

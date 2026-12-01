@@ -16,8 +16,13 @@
  *   - `color-picker`, `emoji-picker`: fixed compositions that wire `nsh/base` parts with
  *     their own props (a color panel's value and format, an emoji panel's selection); they do
  *     not claim a base props pass-through.
+ *   - `code-block`: `nsh/base`'s Editor is internal to `CodeBlockContent`, which takes `nsh`'s
+ *     Scroll props; no part claims the Editor's props.
  *   - the facades' roots and triggers (`Dialog`, `Sheet`, `Menu`, …): they hold state and
  *     slots and expose their own props; the part that wraps a base control is asserted below.
+ *
+ * `scripts/lint/props-coverage.test.ts` reads this file: a component that imports `nsh/base` is
+ * either a `KeepsBase` assertion here or in that test's `NOT_APPLICABLE` list.
  */
 import type {
   AccordionHeaderProps as BaseAccordionHeaderProps,
@@ -42,6 +47,7 @@ import type {
   ComboboxProps as BaseComboboxProps,
   CommandProps as BaseCommandProps,
   ContextMenuProps as BaseContextMenuProps,
+  DataTableProps as BaseDataTableProps,
   DatePickerProps as BaseDatePickerProps,
   DialogProps as BaseDialogProps,
   DiffViewProps as BaseDiffViewProps,
@@ -68,6 +74,7 @@ import type {
   SliderProps as BaseSliderProps,
   SplitViewProps as BaseSplitViewProps,
   NavPageProps as BaseNavPageProps,
+  NavStackProps as BaseNavStackProps,
   SubmenuProps as BaseSubmenuProps,
   SwitchProps as BaseSwitchProps,
   TabProps as BaseTabProps,
@@ -81,7 +88,9 @@ import type {
   TableRowProps as BaseTableRowProps,
   TabsProps as BaseTabsProps,
   TextViewProps as BaseTextViewProps,
+  TerminalProps as BaseTerminalProps,
   TimeFieldProps as BaseTimeFieldProps,
+  TitleBarProps as BaseTitleBarProps,
   ToastProps as BaseToastProps,
   ToggleGroupProps as BaseToggleGroupProps,
   ToggleProps as BaseToggleProps,
@@ -124,6 +133,7 @@ import type {
   AvatarGroupProps,
   AvatarProps,
   BadgeProps,
+  BreadcrumbLinkProps,
   ButtonProps,
   CalendarProps,
   CarouselContentProps,
@@ -139,6 +149,7 @@ import type {
   ComboboxContentProps,
   CommandProps,
   ContextMenuContentProps,
+  DataTableProps,
   DatePickerContentProps,
   DialogContentProps,
   DiffViewProps,
@@ -153,6 +164,8 @@ import type {
   MenuItemProps,
   MenuSeparatorProps,
   MenuSubContentProps,
+  NavPageProps,
+  NavStackProps,
   NumberInputProps,
   OtpInputProps,
   PaginationProps,
@@ -184,9 +197,12 @@ import type {
   TableRowProps,
   TabsListProps,
   TabsTriggerProps,
+  TerminalProps,
   TextViewProps,
   TimeFieldProps,
+  TitleBarProps,
   ToastProps,
+  TraceCollapsibleContentProps,
   ToggleGroupProps,
   ToggleProps,
   ToolbarGroupProps,
@@ -252,6 +268,8 @@ type _roundButton = Assert<
     never
   >
 >;
+/** `BreadcrumbLinkProps` — `nsh/base`'s Link is the step; `children` is the step's own name. */
+type _breadcrumbLink = Assert<KeepsBase<BaseLinkProps, BreadcrumbLinkProps, "children">>;
 /** `CalendarProps`. */
 type _calendar = Assert<KeepsBase<BaseCalendarProps, CalendarProps, never>>;
 /** `CarouselProps`. */
@@ -328,6 +346,8 @@ type _datePickerContent = Assert<
     | "value"
   >
 >;
+/** `DataTableProps` — `nsh/base`'s table props, under this part's name. */
+type _dataTable = Assert<KeepsBase<BaseDataTableProps<unknown>, DataTableProps<unknown>, never>>;
 /** `DialogContentProps` — the root holds the open state. */
 type _dialogContent = Assert<
   KeepsBase<
@@ -368,6 +388,10 @@ type _menuItem = Assert<KeepsBase<BaseMenuItemProps, MenuItemProps, never>>;
 type _menuSeparator = Assert<KeepsBase<BaseMenuSeparatorProps, MenuSeparatorProps, never>>;
 /** `MenuSubContentProps` — the submenu root holds the trigger. */
 type _menuSubContent = Assert<KeepsBase<BaseSubmenuProps, MenuSubContentProps, "trigger">>;
+/** `NavStackProps` — `nsh/base`'s props, under this part's name. */
+type _navStack = Assert<KeepsBase<BaseNavStackProps<unknown>, NavStackProps<unknown>, never>>;
+/** `NavPageProps` — the stack's header is this page's own. */
+type _navPage = Assert<KeepsBase<BaseNavPageProps, NavPageProps, "header">>;
 /** `NumberInputProps`. */
 type _numberInput = Assert<KeepsBase<BaseNumberInputProps, NumberInputProps, never>>;
 /** `OtpInputProps`. */
@@ -463,10 +487,14 @@ type _tabsSize = Assert<[Exclude<"size", keyof TabsListProps>] extends [never] ?
 /** `TabsTriggerProps` — the list's value selects the tab; `count` is drawn beside the label. */
 type _tabsTrigger = Assert<KeepsBase<BaseTabProps, TabsTriggerProps, "selected">>;
 type _tabsCount = Assert<[Exclude<"count", keyof TabsTriggerProps>] extends [never] ? true : false>;
+/** `TerminalProps` — every base prop, plus the look's `variant`. */
+type _terminal = Assert<KeepsBase<BaseTerminalProps, TerminalProps, never>>;
 /** `TextViewProps`. */
 type _textView = Assert<KeepsBase<BaseTextViewProps, TextViewProps, never>>;
 /** `TimeFieldProps`. */
 type _timeField = Assert<KeepsBase<BaseTimeFieldProps, TimeFieldProps, never>>;
+/** `TitleBarProps` — every base prop; `contentStyle` is the part's own. */
+type _titleBar = Assert<KeepsBase<BaseTitleBarProps, TitleBarProps, never>>;
 /** `ToastProps`. */
 type _toast = Assert<KeepsBase<BaseToastProps, ToastProps, never>>;
 /** `ToggleGroupProps`. */
@@ -481,6 +509,10 @@ type _toolbarGroup = Assert<KeepsBase<BaseToolbarGroupProps, ToolbarGroupProps, 
 type _toolbarSeparator = Assert<KeepsBase<BaseToolbarSeparatorProps, ToolbarSeparatorProps, never>>;
 /** `TooltipContentProps`. */
 type _tooltipContent = Assert<KeepsBase<BaseTooltipProps, TooltipContentProps, never>>;
+/** `TraceCollapsibleContentProps` — the root holds the open state; children are the content. */
+type _traceCollapsibleContent = Assert<
+  KeepsBase<BaseCollapsibleProps, TraceCollapsibleContentProps, "open" | "content" | "children">
+>;
 /** `TreeProps`. */
 type _tree = Assert<KeepsBase<BaseTreeProps, TreeProps, never>>;
 

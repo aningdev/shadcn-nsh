@@ -237,7 +237,7 @@ for (const component of cat.components) {
   const found = headings(source);
   const modules = new Map<string, Set<string>>();
 
-  // Astro parses the frontmatter as YAML, and a value it cannot read fails the site's build.
+  // The page's frontmatter is YAML, and a value that does not parse fails the site's build.
   const frontmatter = /^---\r?\n([\s\S]*?)\r?\n---/.exec(source)?.[1];
   try {
     if (frontmatter !== undefined) Bun.YAML.parse(frontmatter);

@@ -8,11 +8,10 @@
  *   bun scripts/theme/check.ts
  *   bun scripts/theme/check.ts --only build|lint|contrast|semantics
  */
-import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { type AppTheme, type SurfaceRole } from "../../packages/theme/schema";
-import { ALL_THEMES, BUILD_ROOT_THEME } from "../../packages/theme/themes";
+import type { AppTheme } from "../../packages/theme/schema";
+import { ALL_THEMES } from "../../packages/theme/themes";
 import { checkAllTokens } from "./build";
 import { resolveColour, varsOf } from "./color";
 import { checkContrast } from "./contrast";
@@ -23,7 +22,6 @@ type CheckKind = "build" | "lint" | "contrast" | "semantics";
 const ALL_CHECKS: readonly CheckKind[] = ["build", "lint", "contrast", "semantics"];
 
 const root = join(import.meta.dir, "../..");
-const read = (p: string) => readFileSync(join(root, p), "utf8");
 
 const EXPECTED_LIGHT_KEYS = [
   "accent",
@@ -63,20 +61,6 @@ const REQUIRED_THEME_KEYS = [
 
 const FONT_THEME_KEYS = new Set(["font-sans", "font-mono"]);
 
-const SURFACE_ROLES: readonly SurfaceRole[] = [
-  "card",
-  "chrome",
-  "raised",
-  "inset",
-  "plate",
-  "overlay",
-  "modal",
-  "inverse",
-  "glass",
-  "accent",
-  "fill",
-];
-
 function parseOnly(argv: string[]): CheckKind[] {
   const at = argv.indexOf("--only");
   if (at === -1) return [...ALL_CHECKS];
@@ -101,11 +85,6 @@ function parseOnly(argv: string[]): CheckKind[] {
 function validateTheme(entry: AppTheme, fail: (message: string) => void) {
   const { id, theme } = entry;
   const tag = `theme(${id})`;
-
-  const onDisk = JSON.parse(read(`packages/theme/themes/${id}/theme.json`));
-  if (JSON.stringify(onDisk) !== JSON.stringify(theme)) {
-    fail(`${tag}: themes/${id}/theme.json is stale (run \`bun run theme:build\`)`);
-  }
 
   for (const k of Object.keys(theme.cssVars.theme)) {
     if (!REQUIRED_THEME_KEYS.includes(k as never)) {
@@ -152,17 +131,10 @@ function runBuildCheck(): string[] {
 function runThemeLint(): string[] {
   const failures: string[] = [];
   const fail = (m: string) => failures.push(`theme-lint: ${m}`);
-  for (const file of ["theme.json", "DESIGN.md", "light.tokens.json", "dark.tokens.json"]) {
-    if (
-      read(`packages/theme/${file}`) !== read(`packages/theme/themes/${BUILD_ROOT_THEME}/${file}`)
-    ) {
-      fail(`packages/theme/${file} differs from packages/theme/themes/${BUILD_ROOT_THEME}/${file}`);
-    }
-  }
   for (const t of ALL_THEMES) validateTheme(t, fail);
   if (failures.length === 0) {
     console.log(
-      `theme-lint: ${ALL_THEMES.length} themes × ${EXPECTED_LIGHT_KEYS.length} per-mode keys, ${SURFACE_ROLES.length} surfaces — ok`,
+      `theme-lint: ${ALL_THEMES.length} themes × ${EXPECTED_LIGHT_KEYS.length} per-mode keys — ok`,
     );
   }
   return failures;

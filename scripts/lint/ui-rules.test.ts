@@ -1,9 +1,12 @@
 import { describe, expect, test } from "bun:test";
 
+import { themeIds } from "../theme/theme-ids";
 import { violations } from "./ui-rules";
 
+const THEME_IDS = themeIds(new URL("../../packages/theme/themes", import.meta.url).pathname);
+
 const rules = (source: string, file = "packages/ui/example.tsx") =>
-  violations(source, file).map((problem) => problem.rule);
+  violations(source, file, THEME_IDS).map((problem) => problem.rule);
 
 describe("ui rules", () => {
   test("allows direct imports of control, surface, feedback, motion from theme", () => {
@@ -16,6 +19,7 @@ const btn = control("button");`),
   test("flags a theme id compared by name", () => {
     expect(rules(`if (currentTheme()?.id === "material") return 32;`)).toEqual(["theme-name"]);
     expect(rules(`const winui = theme.id !== 'winui';`)).toEqual(["theme-name"]);
+    expect(rules(`if (currentTheme()?.id === "nsh-gallery") return 32;`)).toEqual(["theme-name"]);
   });
 
   test("flags colour literals outside a theme role", () => {
@@ -24,6 +28,9 @@ const btn = control("button");`),
     expect(rules(`class="text-[#123456]"`)).toEqual(["colour"]);
     expect(rules(`class="border-white"`)).toEqual(["colour"]);
     expect(rules(`class="bg-black/15"`)).toEqual(["colour"]);
+    expect(rules(`const ink = "black";`)).toEqual(["colour"]);
+    expect(rules(`class="text-red-500 border-zinc-200"`)).toEqual(["colour"]);
+    expect(rules(`const mix = "color-mix(in srgb, black 10%, red)";`)).toEqual(["colour"]);
   });
 
   test("leaves a converter that builds a colour string from its argument", () => {
@@ -80,6 +87,13 @@ const btn = control("button");`),
     expect(rules(`const size = { width: 256 }; // fixed: the column`)).toEqual([]);
   });
 
+  test("flags a class radius on a fixed Tailwind step, and takes the marker", () => {
+    expect(rules(`class="rounded-md border border-border"`)).toEqual(["radius-class"]);
+    expect(rules(`class="rounded-t-2xl bg-card"`)).toEqual(["radius-class"]);
+    expect(rules(`class="rounded-(--radius-md) rounded-full rounded-[4px]"`)).toEqual([]);
+    expect(rules(`class="rounded-md" // radius: the pill starts as a step`)).toEqual([]);
+  });
+
   test("flags a font family written out, and takes the marker", () => {
     expect(rules(`style={{ fontFamily: "monospace" }}`)).toEqual(["font-literal"]);
     expect(rules(`style={{ fontFamily: 'ui-monospace' }}`)).toEqual(["font-literal"]);
@@ -121,7 +135,7 @@ const btn = control("button");`),
 
 describe("import direction", () => {
   const imports = (source: string, file = "packages/ui/button.tsx") =>
-    violations(source, file).map((problem) => [problem.rule, problem.match]);
+    violations(source, file, THEME_IDS).map((problem) => [problem.rule, problem.match]);
 
   test("a lib module never imports a component", () => {
     expect(imports(`import { Button } from "../button";`, "packages/ui/lib/press.ts")).toEqual([
@@ -188,7 +202,11 @@ describe("import direction", () => {
   });
 
   test("reports the import's own line, not the statement's first", () => {
-    const found = violations(`import {\n  z,\n} from "zod";\n`, "packages/ui/button.tsx");
+    const found = violations(
+      `import {\n  z,\n} from "zod";\n`,
+      "packages/ui/button.tsx",
+      THEME_IDS,
+    );
     expect(found.map((problem) => problem.line)).toEqual([3]);
     expect(found[0]?.column).toBe(8);
     expect(found[0]?.text).toBe(`} from "zod";`);
@@ -197,17 +215,17 @@ describe("import direction", () => {
   test("an allowlist entry excuses one specifier, and names why", () => {
     const source = `import { Button } from "../button";`;
     expect(
-      violations(source, "packages/ui/lib/press.ts", [
+      violations(source, "packages/ui/lib/press.ts", THEME_IDS, [
         { file: "packages/ui/lib/press.ts", rule: "layer", match: "../button", reason: "probe" },
       ]),
     ).toEqual([]);
     expect(
-      violations(source, "packages/ui/lib/press.ts", [
+      violations(source, "packages/ui/lib/press.ts", THEME_IDS, [
         { file: "packages/ui/lib/other.ts", rule: "layer", match: "../button", reason: "probe" },
       ]),
     ).toHaveLength(1);
     expect(
-      violations(source, "packages/ui/lib/press.ts", [
+      violations(source, "packages/ui/lib/press.ts", THEME_IDS, [
         { file: "packages/ui/lib/press.ts", rule: "layer", match: "../input", reason: "probe" },
       ]),
     ).toHaveLength(1);
@@ -216,7 +234,7 @@ describe("import direction", () => {
 
 describe("exported docs", () => {
   const docs = (source: string, file = "packages/ui/example.tsx") =>
-    violations(source, file)
+    violations(source, file, THEME_IDS)
       .filter((problem) => problem.rule === "jsdoc")
       .map((problem) => [problem.line, problem.match]);
 
@@ -271,6 +289,7 @@ describe("exported docs", () => {
     const found = violations(
       `/** a button */\nconst x = 1;\n\nexport const BUTTON_SIZE = 32;`,
       "packages/ui/example.tsx",
+      THEME_IDS,
     );
     expect(found.map((problem) => [problem.line, problem.text])).toEqual([
       [4, "export const BUTTON_SIZE = 32;"],
@@ -280,12 +299,12 @@ describe("exported docs", () => {
   test("an allowlist entry excuses one export by name", () => {
     const source = `export const LEGACY = 1;`;
     expect(
-      violations(source, "packages/ui/example.tsx", [
+      violations(source, "packages/ui/example.tsx", THEME_IDS, [
         { file: "packages/ui/example.tsx", rule: "jsdoc", match: "LEGACY", reason: "probe" },
       ]),
     ).toEqual([]);
     expect(
-      violations(source, "packages/ui/example.tsx", [
+      violations(source, "packages/ui/example.tsx", THEME_IDS, [
         { file: "packages/ui/example.tsx", rule: "jsdoc", match: "OTHER", reason: "probe" },
       ]),
     ).toHaveLength(1);

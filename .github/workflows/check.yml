@@ -65,7 +65,7 @@ jobs:
             echo "gallery=$(matches "$gallery")" >> "$GITHUB_OUTPUT"
           fi
 
-  # Every change. The steps stay in step with `bun run check`, plus `test:unit`.
+  # Every change. The steps stay in step with `bun run check`.
   # `vp check` has no `--fix`: CI reports what `bun run check` would change.
   # `prepare:types` is the three `nsh check`s.
   fast:
