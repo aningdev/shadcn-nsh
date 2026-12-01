@@ -14,6 +14,7 @@ import {
   MenuSubTrigger,
   MenuTrigger,
 } from "../../../packages/ui";
+import { Ellipsis } from "../../../packages/ui/lib/icons";
 
 function App() {
   const changes = signal(0);
@@ -121,6 +122,20 @@ function App() {
         <MenuContent>
           <MenuItem>
             <Text>Item N</Text>
+          </MenuItem>
+        </MenuContent>
+      </Menu>
+      <Menu>
+        <MenuTrigger
+          variant="ghost"
+          size="icon"
+          icon={Ellipsis}
+          accessibilityLabel="More"
+          testID="more-trigger"
+        />
+        <MenuContent>
+          <MenuItem>
+            <Text>More item</Text>
           </MenuItem>
         </MenuContent>
       </Menu>

@@ -35,11 +35,10 @@ import { fieldLook, fieldSize, fieldText } from "./lib/field-look";
 import { joinFieldState } from "./lib/field-state";
 import { Check, ChevronDown, Copy, Icon, Pipette } from "./lib/icons";
 import { useLabelName, useLabelTarget } from "./lib/label-target";
-import { MenuMark, menuIndicator, PopIn } from "./lib/popup";
+import { MenuMark, menuIndicator, PopIn, popoverSurface } from "./lib/popup";
 import { useCopied } from "./lib/state";
 import { joinClass } from "./lib/utils";
 import { menuItemLabel, menuItemLook, menuItemNote, menuItemSize, menuPopup } from "./menu";
-import { popoverLook } from "./popover";
 import { Picker } from "./select";
 
 /** Props of `ColorFields`. */
@@ -517,7 +516,7 @@ export function ColorPopover(props: ColorPopoverProps): JSX.Element {
           </View>
         }
       >
-        <PopIn side="bottom" style={popoverLook({ width: props.alpha ? 320 : 288 })}>
+        <PopIn side="bottom" style={popoverSurface({ width: props.alpha ? 320 : 288 })}>
           <ColorPanel
             name={props.name}
             value={props.value}

@@ -21,12 +21,11 @@ import {
   buttonLook,
   dialogText,
   dialogTitle,
-  popoverLook,
   pressSink,
   pressTransition,
   sheetPanel,
 } from "../../packages/ui";
-import { Page, Panel, Row } from "./demo-kit";
+import { Page, Panel, popoverFace, Row } from "./demo-kit";
 
 const box = { width: 220, flexShrink: 0 };
 
@@ -170,13 +169,13 @@ mount(() => (
         </View>
       </Row>
       <Row label="popover">
-        <View style={[popoverLook(), box]}>
+        <View style={[popoverFace(), box]}>
           <Text style={dialogTitle()}>Calendar</Text>
           <Text style={dialogText()}>Week of May 12.</Text>
         </View>
       </Row>
       <Row label="compact">
-        <View style={[popoverLook({ compact: true }), box]}>
+        <View style={[popoverFace(true), box]}>
           <Text style={dialogTitle()}>One short note</Text>
         </View>
       </Row>

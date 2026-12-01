@@ -111,6 +111,22 @@ test("a submenu trigger with element children keeps its label and its chevron", 
   await app.waitFor("text:Picked item");
 });
 
+test("an icon trigger is a button whose fill follows the open menu", async () => {
+  const app = await open("./menu.fixture.tsx", desktop);
+  await app.hover("text:after");
+  const resting = app.viewStyle("id:more-trigger")?.backgroundColor ?? null;
+  await app.press("id:more-trigger");
+  await app.waitFor("text:More item");
+  await app.hover("text:after");
+  expect(app.accessibility("id:more-trigger")?.expanded).toBe(true);
+  const expanded = app.viewStyle("id:more-trigger")?.backgroundColor ?? null;
+  expect(expanded).not.toBe(null);
+  expect(expanded).not.toBe(resting);
+  await app.keyboard.press("escape");
+  await app.wait(400);
+  expect(app.viewStyle("id:more-trigger")?.backgroundColor ?? null).toBe(resting);
+});
+
 test("MenuButton is the platform's own menu, with the items it is given", async () => {
   const app = await open("./menu.fixture.tsx", { platform: "macos" });
   expect(app.shows("text:Arrange")).toBe(true);

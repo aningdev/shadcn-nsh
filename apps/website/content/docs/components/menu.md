@@ -70,6 +70,15 @@ Menu
 </MenuRadioItem>
 ```
 
+### Icon trigger
+
+`size="icon"` draws a square `Button`, its width the default button's height, from `icon` (or an
+element child); `accessibilityLabel` (or a string child) names it, and the open menu fills it.
+
+```tsx
+<MenuTrigger variant="ghost" size="icon" icon={Ellipsis} accessibilityLabel="More actions" />
+```
+
 ### A line under the label
 
 A row's height in the size table is its least: give it a `View` holding its label and a note under it (`menuItemNote`) and the row grows to hold both, growing over the theme's row inset so it never touches the row after it. A neighbour with one line keeps the one-line height.
@@ -140,7 +149,8 @@ A string child is drawn as the button's label in the theme's look (`variant`, `g
 `size` as `Button`'s). It is not a `Button` inside: `nsh/base` makes the button's own view the
 pressable on the desktops, and a nested one would take the press. A `MenuTrigger` string child is a
 `Button` that reports `aria-expanded` while the menu is open and keeps its hover fill on
-`secondary`, `outline` and `ghost`. A single element child is the trigger itself, with no wrapper:
+`secondary`, `outline` and `ghost`; `size="icon"` is a square `Button`, filled while open. A single
+element child is the trigger itself, with no wrapper:
 its look, `testID`, name, own press and hover styles stay, and `nsh/base` adds the open state to it
 (`expandedStyle`, `expanded:` classes).
 
@@ -152,21 +162,21 @@ A string child is the row's label and its name for screen readers; `accessibilit
 
 Looks are `menuItemLook`, `menuItemLabel`, `menuItemNote`, `menuItemGlyph`, `menuPopup`, `menuSeparator` and `menuHighlight`; `menuItemSize.height` is a row's least height, not its height; `SubmenuRow` and `SubmenuBack` draw a submenu's row and its touch back row. Every prop of [`nsh/base` Menu](https://nsh.dev/elements/menu) on `MenuContent` passes through except open state and `trigger`. There is no radio-group part: a `MenuGroup` holds the rows, and each `MenuRadioItem` carries its own `checked`.
 
-| Part               | Props                                                                                                                        | Description                                                                    |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| `Menu`             | `open`, `defaultOpen`, `onOpenChange({ open, reason })`, `onOpen`, `onClose`, `onCancel`                                     | Open state and the trigger slot                                                |
-| `MenuTrigger`      | every `Button` prop but `children`                                                                                           | Registers the trigger; a string child is a `Button`, an element is the trigger |
-| `MenuContent`      | every `nsh/base` Menu prop but open state and `trigger`; defaults bottom / start / 4                                         | The popup or sheet                                                             |
-| `MenuItem`         | every `nsh/base` MenuItem prop; `variant`, `inset`; a string child is the label                                              | A row                                                                          |
-| `MenuCheckboxItem` | as `MenuItem`, plus `checked`                                                                                                | A checkable row                                                                |
-| `MenuRadioItem`    | as `MenuItem`, plus `checked`                                                                                                | One of a group                                                                 |
-| `MenuLabel`        | `children`, `inset`; every `nsh` text prop                                                                                   | A group's title                                                                |
-| `MenuSeparator`    | every `nsh/base` MenuSeparator prop                                                                                          | A hairline                                                                     |
-| `MenuShortcut`     | `children`; every `nsh` view prop (`style` is type, a `TextStyle`)                                                           | A trailing note                                                                |
-| `MenuSub`          | `children`, `disabled`                                                                                                       | A nested menu's root                                                           |
-| `MenuSubTrigger`   | `SubmenuRow`'s props (`children`, `lead`, `inset`, `disabled`, `style`, every view prop)                                     | The row that opens a submenu                                                   |
-| `MenuSubContent`   | every `nsh/base` Submenu prop but `trigger`; `back` on a touch screen                                                        | The nested menu's popup                                                        |
-| `MenuButton`       | `items`, `title`, `disabled`, `accessibilityLabel`, `onSelect({ id })`, `variant`, `size`; the rest of `nsh/base` MenuButton | The platform's pull-down menu; a string child is its label                     |
+| Part               | Props                                                                                                                        | Description                                                                                                |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `Menu`             | `open`, `defaultOpen`, `onOpenChange({ open, reason })`, `onOpen`, `onClose`, `onCancel`                                     | Open state and the trigger slot                                                                            |
+| `MenuTrigger`      | every `Button` prop but `children`; `size` adds `"icon"`                                                                     | Registers the trigger; a string child is a `Button`, `size="icon"` a square one, an element is the trigger |
+| `MenuContent`      | every `nsh/base` Menu prop but open state and `trigger`; defaults bottom / start / 4                                         | The popup or sheet                                                                                         |
+| `MenuItem`         | every `nsh/base` MenuItem prop; `variant`, `inset`; a string child is the label                                              | A row                                                                                                      |
+| `MenuCheckboxItem` | as `MenuItem`, plus `checked`                                                                                                | A checkable row                                                                                            |
+| `MenuRadioItem`    | as `MenuItem`, plus `checked`                                                                                                | One of a group                                                                                             |
+| `MenuLabel`        | `children`, `inset`; every `nsh` text prop                                                                                   | A group's title                                                                                            |
+| `MenuSeparator`    | every `nsh/base` MenuSeparator prop                                                                                          | A hairline                                                                                                 |
+| `MenuShortcut`     | `children`; every `nsh` view prop (`style` is type, a `TextStyle`)                                                           | A trailing note                                                                                            |
+| `MenuSub`          | `children`, `disabled`                                                                                                       | A nested menu's root                                                                                       |
+| `MenuSubTrigger`   | `SubmenuRow`'s props (`children`, `lead`, `inset`, `disabled`, `style`, every view prop)                                     | The row that opens a submenu                                                                               |
+| `MenuSubContent`   | every `nsh/base` Submenu prop but `trigger`; `back` on a touch screen                                                        | The nested menu's popup                                                                                    |
+| `MenuButton`       | `items`, `title`, `disabled`, `accessibilityLabel`, `onSelect({ id })`, `variant`, `size`; the rest of `nsh/base` MenuButton | The platform's pull-down menu; a string child is its label                                                 |
 
 ### MenuLabel
 
@@ -222,9 +232,10 @@ Looks are `menuItemLook`, `menuItemLabel`, `menuItemNote`, `menuItemGlyph`, `men
 
 <!-- api:MenuTrigger -->
 
-| Prop       | Type                    | Default |
-| ---------- | ----------------------- | ------- |
-| `children` | `string \| JSX.Element` |         |
+| Prop       | Type                                  | Default     |
+| ---------- | ------------------------------------- | ----------- |
+| `size`     | `"sm" \| "default" \| "lg" \| "icon"` | `"default"` |
+| `children` | `string \| JSX.Element`               |             |
 
 <!-- /api -->
 

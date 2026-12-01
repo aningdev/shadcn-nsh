@@ -80,7 +80,7 @@ An app that only needs different colors can edit the copied `theme.json`. A late
 
 `init` and `add` copy files into the app. After that they are the app's own. This section is that path. `nshm` does not copy a file to edit.
 
-Public component shells sit at the top of each file. Component-private `*Look` helpers live at the bottom. The shell is what you change to add a prop or a part. The private look is what you change to restyle that control. Shared looks stay exported, because other files import them: `buttonLook` and `iconButtonLook` in `components/ui/button.tsx`, `pressableLook` in `components/ui/pressable.tsx`, `fieldLook` in `lib/ui/field-look.ts`, and `choiceLook` in `lib/ui/choice.tsx`.
+Public component shells sit at the top of each file. Component-private `*Look` helpers live at the bottom. The shell is what you change to add a prop or a part. The private look is what you change to restyle that control. Shared looks stay exported, because other files import them: `buttonLook` and `iconButtonLook` in `components/ui/button.tsx`, `fieldLook` in `lib/ui/field-look.ts`, and `choiceLook` in `lib/ui/choice.tsx`.
 
 | Change                  | Where                                                      | Reaches                                    |
 | ----------------------- | ---------------------------------------------------------- | ------------------------------------------ |

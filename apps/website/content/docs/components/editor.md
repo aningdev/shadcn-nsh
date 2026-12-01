@@ -193,7 +193,13 @@ cleanup(() => clearTimeout(closeTimer));
           overCard = false;
           closeSoon();
         }}
-        style={{ ...popoverLook({ compact: true }), maxWidth: 300, gap: 10 }}
+        style={{
+          ...rounded(control("popup").corner),
+          ...surface("overlay").style,
+          padding: 12,
+          maxWidth: 300,
+          gap: 10,
+        }}
       >
         {card()!.diagnostics.map((diagnostic) => (
           <View style={{ gap: 6 }}>

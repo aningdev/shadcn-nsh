@@ -39,7 +39,6 @@ import {
   type EditorSearchResult,
   type EditorSelection,
 } from "@/packages/ui/editor";
-import { Icon } from "@/packages/ui/lib/icons";
 import { popupSurface } from "@/packages/ui/lib/popup";
 import {
   Menu,
@@ -58,7 +57,6 @@ import {
   menuPopup,
 } from "@/packages/ui/menu";
 import { TextView } from "@/packages/ui/text-view";
-import { toggleGlyph, toggleLabel, toggleLook } from "@/packages/ui/toggle";
 
 import { SAMPLE } from "./editor-sample";
 import { LanguageServer, type CodeAction, type DocumentColor, type Problem } from "./editor-server";
@@ -597,22 +595,8 @@ function EditorToolbar() {
       }}
     >
       <Menu onOpenChange={({ open }) => m.setMenuOpen(open ? "language" : null)}>
-        <MenuTrigger>
-          <View
-            accessibilityLabel="Language"
-            style={
-              toggleLook({
-                on: () => m.menuOpen() === "language",
-                text: true,
-                style: { paddingHorizontal: 6 },
-              }).style
-            }
-          >
-            <Icon icon={Code} {...toggleGlyph(() => m.menuOpen() === "language")} />
-            <Text style={{ ...toggleLabel(() => m.menuOpen() === "language"), fontSize: 12 }}>
-              {LANGUAGES.find((item) => item.value === m.language())!.label}
-            </Text>
-          </View>
+        <MenuTrigger variant="ghost" size="sm" icon={Code} accessibilityLabel="Language">
+          {LANGUAGES.find((item) => item.value === m.language())!.label}
         </MenuTrigger>
         <MenuContent offset={4} margin={8} popupStyle={menuPopup({ minWidth: 220 }).popupStyle}>
           <Each of={LANGUAGES}>
@@ -638,14 +622,12 @@ function EditorToolbar() {
         icon={Search}
       />
       <Menu onOpenChange={({ open }) => m.setMenuOpen(open ? "options" : null)}>
-        <MenuTrigger>
-          <View
-            accessibilityLabel="Editor options"
-            style={toggleLook({ on: () => m.menuOpen() === "options" }).style}
-          >
-            <Icon icon={SlidersHorizontal} {...toggleGlyph(() => m.menuOpen() === "options")} />
-          </View>
-        </MenuTrigger>
+        <MenuTrigger
+          variant="ghost"
+          size="icon"
+          icon={SlidersHorizontal}
+          accessibilityLabel="Editor options"
+        />
         <MenuContent
           align="end"
           offset={4}

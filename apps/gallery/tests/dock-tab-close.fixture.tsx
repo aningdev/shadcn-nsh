@@ -11,11 +11,11 @@ const layout: DockAreaLayout = {
 
 function App() {
   const closed = signal("none");
-  let area!: DockAreaRef;
+  const area = signal<DockAreaRef | null>(null);
   return (
     <View style={{ width: 320, height: 200 }}>
       <DockArea
-        ref={(r) => (area = r)}
+        ref={(r) => area.set(r)}
         style={{ flex: 1 }}
         defaultLayout={layout}
         onPanelRemove={({ panel }) => closed.set(panel)}
@@ -26,7 +26,7 @@ function App() {
             testID={`tab-${tab.panel}`}
             title={TITLES[tab.panel] ?? tab.panel}
             active={tab.active}
-            onClose={tab.panel === "guide" ? undefined : () => area.closePanel(tab.panel)}
+            onClose={tab.panel === "guide" ? undefined : () => area()?.closePanel(tab.panel)}
           />
         )}
         renderPanel={(panel) => <Text>{`panel ${panel.id}`}</Text>}

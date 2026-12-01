@@ -1,7 +1,7 @@
 import { surface, alpha, colors, focusRing, rounded, toneColor, font } from "@shadcn-nsh/theme";
 // Hover card: the official gallery's scene (`references/nsh/examples/gallery/demos/HoverCardDemo.tsx`).
 // Mentions, link previews, live quotes, delays, and a card the app pins open. The card's surface is
-// `popoverLook` on a `PopIn`. The trigger is one of the scene's own views, handed to
+// the popup surface on a `PopIn`. The trigger is one of the scene's own views, handed to
 // `PopoverTrigger` as its element: `nsh/base` puts the hover, focus and open state on it, so a
 // mention stays a link with its own `onPress`, `hoverStyle` and `testID`.
 import {

@@ -4,7 +4,7 @@
 // section below is the official gallery's hover scene: `openOnHover` opens the same panel on a
 // mention, a link preview and a ticker, with delays set below.
 import { alpha, focusRing } from "@shadcn-nsh/theme";
-import { Code } from "lucide";
+import { Code, Ellipsis } from "lucide";
 import { mount, signal, Text, View } from "nsh";
 
 import { avatarIdentity } from "@/packages/ui/avatar";
@@ -242,8 +242,10 @@ function App() {
         <View
           style={{
             height: wide() ? 280 : 200,
+            flexDirection: "row",
             alignItems: "center",
             justifyContent: "center",
+            gap: 10,
           }}
         >
           <Popover onOpenChange={log("press")}>
@@ -267,6 +269,19 @@ function App() {
                 <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: ui().up }} />
                 <Text style={{ fontSize: 12, color: ui().up }}>In transit</Text>
               </View>
+            </PopoverContent>
+          </Popover>
+          <Popover>
+            <PopoverTrigger
+              variant="ghost"
+              size="icon"
+              icon={Ellipsis}
+              accessibilityLabel="More about the order"
+            />
+            <PopoverContent placement={placement()} offset={offset()} margin={12} width={220}>
+              <PopoverDescription style={{ fontSize: 12, color: ui().muted }}>
+                Same-day dispatch on orders before noon.
+              </PopoverDescription>
             </PopoverContent>
           </Popover>
         </View>

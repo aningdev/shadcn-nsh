@@ -58,7 +58,6 @@ import {
   ToggleGroup,
   toggleGlyph,
   toggleLabel,
-  toggleLook,
   type ToggleLookOptions,
   type ToggleSize,
 } from "@/packages/ui/toggle";
@@ -89,7 +88,7 @@ type Content = {
 };
 
 /**
- * A toolbar toggle in the shared look (`toggleLook`): bare (`default`) or on a field's edge
+ * A toolbar toggle in the `Toggle`'s own look: bare (`default`) or on a field's edge
  * (`outline`) while off, `surface("accent").style` while pressed; the pointer's hover and the focus ring as
  * every control's. Its label is what screen readers say and, with a pointer, its tooltip.
  */
@@ -119,7 +118,7 @@ function Tool(
         disabled={props.disabled}
         accessibilityLabel={props.label}
         onChange={({ pressed: on }) => props.onChange(on)}
-        {...toggleLook(look)}
+        text={!!props.text}
       >
         <If when={!terminal && props.icon}>
           <Icon icon={props.icon!} {...glyph} />

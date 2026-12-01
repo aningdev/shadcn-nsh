@@ -133,15 +133,10 @@ const commit = (next, what) => {
   <ToolbarSeparator style={toolbarRule()} />
   <Menu>
     <MenuTrigger>
-      <View
-        role="button"
-        accessibilityLabel={`Block: ${doc().block}`}
-        accessibilityState={{ expanded: open() }}
-        {...toggleLook({ on: open, text: true })}
-      >
-        <Text style={toggleLabel(open)}>{doc().block}</Text>
-        <Text style={toggleLabel(open)}>▾</Text>
-      </View>
+      <Button variant="ghost" expanded={open()} accessibilityLabel={`Block: ${doc().block}`}>
+        <Text>{doc().block}</Text>
+        <Text>▾</Text>
+      </Button>
     </MenuTrigger>
     <MenuContent>
       {BLOCKS.map((block) => (

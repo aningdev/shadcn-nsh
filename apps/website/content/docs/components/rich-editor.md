@@ -146,7 +146,9 @@ const address = () => {
           flexDirection: "row",
           alignItems: "center",
           gap: 2,
-          ...popoverLook({ compact: true }),
+          padding: 12,
+          ...rounded(control("popup").corner),
+          ...surface("overlay").style,
         }}
       >
         <Text style={{ fontSize: 13, color: colors.info }} numberOfLines={1}>

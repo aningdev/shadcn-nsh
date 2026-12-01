@@ -6,9 +6,10 @@ import {
   dialogText,
   dialogTitle,
   menuItemSize,
-  popoverLook,
+  Popover,
+  PopoverContent,
   Switch,
-  toggleLook,
+  Toggle,
 } from "../../../packages/ui";
 
 /** Knob travel a switch's thumb class is built from: the track less the knob and the gap at both ends. */
@@ -34,8 +35,6 @@ function slop() {
 
 function App() {
   const button = buttonLook("secondary");
-  const toggle = toggleLook();
-  const pop = popoverLook();
   const title = dialogTitle();
   const body = dialogText();
   const row = menuItemSize;
@@ -43,13 +42,21 @@ function App() {
     <View>
       <Text>{`desktop=${platform.desktop}`}</Text>
       <Text>{`button=${button.style.height}|${button.hitSlop ?? "undefined"}`}</Text>
-      <Text>{`toggle=${toggle.style.height}|${toggle.hitSlop ?? "undefined"}`}</Text>
+      <Toggle accessibilityLabel="Density toggle" />
       <Text>{`travel=${travel()}|${travel(true)}`}</Text>
       <Text>{`slop=${JSON.stringify(slop())}`}</Text>
       <Text>{`track=${control("switch").width}x${control("switch").height}|${control("switch").smallWidth}x${control("switch").smallHeight}`}</Text>
       <Switch accessibilityLabel="Track" />
       <Switch accessibilityLabel="Small track" size="sm" />
-      <Text>{`overlay=${pop.padding}|${title.fontSize}|${body.fontSize}|${body.lineHeight}`}</Text>
+      {/* An open popover with a fixed-height child: its panel less the child is twice the padding. */}
+      <Popover defaultOpen>
+        <PopoverContent testID="popover-panel" style={{ borderWidth: 0 }}>
+          <View testID="popover-content" style={{ width: 10, height: 10 }} />
+        </PopoverContent>
+      </Popover>
+      <Text style={title}>Calendar</Text>
+      <Text style={body}>Week of May 12.</Text>
+      <Text>{`type=${title.fontSize}|${body.fontSize}|${body.lineHeight}`}</Text>
       <Text>{`menu=${row.height}|${row.font}|${row.note}|${row.icon}`}</Text>
     </View>
   );

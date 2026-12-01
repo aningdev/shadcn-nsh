@@ -62,7 +62,7 @@ function App() {
   const log = (line: string) => events.set([line, ...events()].slice(0, 3));
   const has = (m: Mark) => on().includes(m);
 
-  // A toolbar toggle in the toggles' look (`toggleLook`): bare while off, the on fill while
+  // A toolbar toggle in the Toggle's own look: bare while off, the on fill while
   // pressed, its label or icon muted until it is on.
   return (
     <DemoPage title="Toggle">

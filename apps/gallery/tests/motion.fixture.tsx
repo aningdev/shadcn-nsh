@@ -15,7 +15,6 @@ import {
   pressTransition,
   Slider,
   tableRowClass,
-  toggleLook,
 } from "../../../packages/ui";
 
 function line(style: ViewStyle) {
@@ -32,7 +31,6 @@ const describeMotion = (m: typeof motion.fast) => `${m.duration}|${typeof m.timi
 
 function App() {
   const button = buttonLook("secondary");
-  const toggle = toggleLook();
   const press = pressSink(0.97, "background-color");
   const dimmed = signal(false);
   const popup = popInStyles("bottom");
@@ -56,7 +54,6 @@ function App() {
       <Text>{`motion=${reduceMotion()}|${describeMotion(motion.fast)}|${describeMotion(motion.default)}|${describeMotion(motion.slow)}`}</Text>
       <Text>{`press=${line(press.transition)}|${moved(press.activeStyle)}`}</Text>
       <Text>{`button=${line(button.style)}|${moved(button.activeStyle)}|${moved(button.hoverStyle)}`}</Text>
-      <Text>{`toggle=${line(toggle.style)}|${moved(toggle.activeStyle)}|${moved(toggle.hoverStyle)}`}</Text>
       <Text>{`link=opacity|200|still|still`}</Text>
       {/* A slider's parts fade with their state: disabled, the track dims and the thumb with it. */}
       <Slider accessibilityLabel="Motion" value={40} disabled={dimmed()} style={{ width: 160 }} />

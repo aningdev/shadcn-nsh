@@ -24,7 +24,7 @@ test("double focus, timing motion, state-layer inks and platform material follow
   expect(read("motionFast")).toMatch(/^timing:150:/);
   expect(read("motionDefault")).toMatch(/^timing:250:/);
   expect(readJson<Record<string, unknown>>("btnHover")).toEqual({ opacity: 0.94 });
-  expect(readJson<unknown>("toggleOnHover")).toBeNull();
+  expect(readJson<unknown>("selectedHover")).toBeNull();
   expect(readJson<Record<string, unknown>>("bareHover").backgroundColor).toBeDefined();
   expect(readJson<Record<string, unknown>>("bareHover").backgroundImage).toBeUndefined();
   expect(readJson<Record<string, unknown>>("menuMaterial")).toEqual({});
@@ -67,9 +67,9 @@ test("double focus, timing motion, state-layer inks and platform material follow
   expect(app.shows("label:Round")).toBe(true);
   expect(app.shows("label:Split")).toBe(true);
 
-  const toggleOnHover = readJson<Record<string, unknown>>("toggleOnHover");
-  expect(toggleOnHover.backgroundColor).toBeUndefined();
-  expect(toggleOnHover.backgroundImage).toContain(expectedSelectedFgHover);
+  const selectedHover = readJson<Record<string, unknown>>("selectedHover");
+  expect(selectedHover.backgroundColor).toBeUndefined();
+  expect(selectedHover.backgroundImage).toContain(expectedSelectedFgHover);
 
   const toastHover = readJson<Record<string, unknown>>("toastHover");
   expect(toastHover.backgroundColor).toBeUndefined();

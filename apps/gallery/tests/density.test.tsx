@@ -40,8 +40,17 @@ test("a standalone switch gets a 44 point target on a touch screen", async () =>
 test("a popover's padding and a dialog's type grow on a touch screen", async () => {
   const desktop = await open("./density.fixture.tsx", { platform: "macos" });
   const touch = await open("./density.fixture.tsx", { platform: "ios" });
-  expect(find(desktop.texts(), "overlay=")).toBe("14|17|13|20");
-  expect(find(touch.texts(), "overlay=")).toBe("16|20|15|20");
+  // The open panel less its fixed 10-point child, halved: the surface's padding either side.
+  const padding = (app: Awaited<ReturnType<typeof open>>) => {
+    const panel = app.layout("id:popover-panel");
+    const content = app.layout("id:popover-content");
+    if (!panel || !content) throw new Error("the popover is not laid out");
+    return (panel.height - content.height) / 2;
+  };
+  expect(padding(desktop)).toBe(14);
+  expect(padding(touch)).toBe(16);
+  expect(find(desktop.texts(), "type=")).toBe("17|13|20");
+  expect(find(touch.texts(), "type=")).toBe("20|15|20");
 });
 
 test("a menu row is the theme's step under a row, its label a type role and its icon the middle one", async () => {
@@ -53,10 +62,9 @@ test("a menu row is the theme's step under a row, its label a type role and its 
   expect(find(touch.texts(), "menu=")).toBe("40|15|13|20");
 });
 
-test("a toggle is compact with a pointer and roomier, with a hit slop, on a touch screen", async () => {
+test("a toggle is compact with a pointer and roomier on a touch screen", async () => {
   const desktop = await open("./density.fixture.tsx", { platform: "macos" });
   const touch = await open("./density.fixture.tsx", { platform: "ios" });
-  expect(find(desktop.texts(), "toggle=")).toBe("28|undefined");
-  // The theme's middle height, and presses count 2 points past it: 44.
-  expect(find(touch.texts(), "toggle=")).toBe("40|2");
+  expect(desktop.layout("label:Density toggle")?.height).toBe(28);
+  expect(touch.layout("label:Density toggle")?.height).toBe(40);
 });
