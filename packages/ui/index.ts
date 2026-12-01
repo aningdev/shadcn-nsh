@@ -74,7 +74,7 @@ export * from "./trace";
 export * from "./refresh-indicator";
 export * from "./title-bar";
 export * from "./collapsing-header";
-export * from "./lib/choice";
+export { choiceScales, type ChoiceSize, type ChoiceVariant } from "./lib/choice";
 export * from "./lib/field-look";
 export {
   ICON_BOX,

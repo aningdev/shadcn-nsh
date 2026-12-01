@@ -21,6 +21,7 @@ import {
   choiceTileLook,
   choiceWell,
   type ChoiceSize,
+  type ChoiceVariant,
 } from "./lib/choice";
 import { joinFieldState } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
@@ -38,12 +39,10 @@ export type RadioGroupProps = BaseRadioGroupProps & {
   invalid?: boolean;
 };
 
-/** A radio's variants: `default` a sunk ring, `tile` the whole surface the control. */
-export type RadioVariant = "default" | "tile";
-
 /**
- * `nsh/base`'s Radio in the look of `RadioRing` (or `choiceTileLook` when `variant` is `tile`).
+ * `nsh/base`'s Radio in the look of `RadioRing` (or a choice card when `variant` is `tile`).
  * Every base prop passes through; the style props go over the look's. A string child is the label.
+ * `testID` names the part it paints: the dot, or the row where `indicator` is `false`.
  */
 export type RadioProps = Omit<BaseRadioProps, "children"> & {
   /** The id a `Label htmlFor` or a `FieldLabel` uses to select this radio. */
@@ -51,7 +50,7 @@ export type RadioProps = Omit<BaseRadioProps, "children"> & {
   /** Default `default`: a sunk ring beside the label. `tile`: the whole surface is the control.
    * @default "default"
    */
-  variant?: RadioVariant;
+  variant?: ChoiceVariant;
   /**
    * Its ring ahead of the label (the default). `false` draws only what the radio's props
    * and children give it: a segment of a `tabsLook` track (`tabsLook().tab`
@@ -104,6 +103,7 @@ export function Radio(props: RadioProps) {
     "activeStyle",
     "focusVisibleStyle",
     "disabledStyle",
+    "testID",
     "onChange",
   ]);
   const tile = props.variant === "tile";
@@ -133,6 +133,8 @@ export function Radio(props: RadioProps) {
   return (
     <BaseRadio
       {...rest}
+      // The dot is the part it paints; a segment (`indicator` false) names its row instead.
+      testID={props.indicator === false ? props.testID : undefined}
       onChange={change}
       disabled={field.disabled()}
       class={joinClass("group", props.class)}
@@ -155,6 +157,7 @@ export function Radio(props: RadioProps) {
           scale={scale}
           disabled={field.disabled()}
           invalid={invalid()}
+          markTestID={props.testID}
         />
       </If>
       {/* The page's ink, read here so it follows the appearance: a bare Text is nsh's black. */}
@@ -170,13 +173,18 @@ export const RadioGroupItem = Radio;
  * A radio's ring, among the `Radio`'s children (give the radio `class="group"`, so the ring
  * responds to row hover/press): outer diameter, dot diameter, stroke, interior well, whether the
  * face turns over or the ring stays a ring, and its mark all come from the theme's choice recipe
- * (`control("choice")`), read here so the ring follows `selectTheme`.
+ * (`control("choice")`), read here so the ring follows `selectTheme`. `testID` names the ring,
+ * `markTestID` the dot inside it.
  */
 export function RadioRing(props: {
   on: boolean;
   scale?: number;
   disabled?: boolean;
   invalid?: boolean;
+  /** Names the ring it paints. */
+  testID?: string;
+  /** Names the dot it paints. */
+  markTestID?: string;
 }) {
   const scale = props.scale ?? 1;
   const look = () => choiceLook();
@@ -209,6 +217,7 @@ export function RadioRing(props: {
   });
   return (
     <View
+      testID={props.testID}
       class={press.scale < 1 ? choiceSink : undefined}
       style={{
         width: size(),
@@ -230,7 +239,7 @@ export function RadioRing(props: {
           fill={look().radioCheckedStyle}
         />
       )}
-      <View class={radioDotClass(scale)} style={dotStyle()} />
+      <View testID={props.markTestID} class={radioDotClass(scale)} style={dotStyle()} />
     </View>
   );
 }
@@ -240,7 +249,7 @@ export function RadioRing(props: {
  * under the radio's row (`group`), so hovering the label grows the dot as hovering the ring does.
  * A theme that sets no hover or pressed size (`mark` again) gets one size.
  */
-export function radioDotClass(scale = 1): string {
+function radioDotClass(scale = 1): string {
   const look = choiceLook();
   const size = (n: number) => Math.round(n * scale);
   const box = (state: string, n: number) => `${state}w-[${size(n)}px] ${state}h-[${size(n)}px]`;

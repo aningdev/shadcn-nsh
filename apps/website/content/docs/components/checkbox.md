@@ -40,6 +40,20 @@ Where `nsh/mobile` haptics are available, a user change plays the platform's sel
 
 ## Examples
 
+### Variant
+
+`variant="tile"` makes the whole surface the control: the box sits at the card's end and the
+children are the card's content.
+
+```tsx
+<Checkbox variant="tile" checked={on()} onChange={({ checked }) => on.set(checked)}>
+  <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
+    <Text style={{ fontWeight: "600" }}>Photos</Text>
+    <Text>2,418 items · 6.1 GB</Text>
+  </View>
+</Checkbox>
+```
+
 ### Size
 
 ```tsx
@@ -82,10 +96,10 @@ A string child is the row's label and its name for screen readers, so the box an
 
 Every prop of [`nsh/base` Checkbox](https://nsh.dev/elements/checkbox) passes through. `indicatorClass` and `indicatorStyle` go over the look's. The row is the `group` the box sinks with while pressed.
 
-| Part           | Props                                                                                                                      | Description                                                                                         |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `Checkbox`     | `id`: `string`, `size`: `ChoiceSize` (default `"default"`), `round` (default `false`), `children`: `string \| JSX.Element` | The box of the theme's choice recipe, filling as it is checked; the row is the group it sinks with. |
-| `CheckboxMark` | `mark`: `"check" \| "dash" \| null`, `scale`, `round`                                                                      | The check or the dash that springs in, drawn into the look's `indicator`.                           |
+| Part           | Props                                                                                                                                                                        | Description                                                                                                           |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `Checkbox`     | `id`: `string`, `variant`: `ChoiceVariant` (default `"default"`), `size`: `ChoiceSize` (default `"default"`), `round` (default `false`), `children`: `string \| JSX.Element` | The box of the theme's choice recipe, filling as it is checked, or a choice card; the row is the group it sinks with. |
+| `CheckboxMark` | `mark`: `"check" \| "dash" \| null`, `scale`, `round`                                                                                                                        | The check or the dash that springs in, drawn into the look's `indicator`.                                             |
 
 ### Checkbox
 
@@ -94,10 +108,13 @@ Every prop of [`nsh/base` Checkbox](https://nsh.dev/elements/checkbox) passes th
 | Prop       | Type                    | Default     |
 | ---------- | ----------------------- | ----------- |
 | `id`       | `string`                |             |
+| `variant`  | `ChoiceVariant`         | `"default"` |
 | `size`     | `ChoiceSize`            | `"default"` |
 | `round`    | `boolean`               |             |
 | `children` | `string \| JSX.Element` |             |
 
 <!-- /api -->
 
-`ChoiceSize` is `"sm" | "default" | "lg"`: 0.8, 1 or 1.25 times the page's control size, shared with `Radio`. The table is `choiceScales` in `lib/choice`.
+`ChoiceVariant` is `"default"` (a box beside the label) or `"tile"` (the whole surface is the
+control), shared with `Radio`. `ChoiceSize` is `"sm" | "default" | "lg"`: 0.8, 1 or 1.25 times
+the page's control size, shared with `Radio`. The table is `choiceScales` in `lib/choice`.

@@ -14,6 +14,20 @@ test("control dimensions and component looks follow the active theme", async () 
     colorScheme: "light",
   });
 
+  // The choice box the radio paints: its size, the empty well's face and the checked dot are the
+  // theme's `choice` slots, so a change of theme shows in the drawn ring, not only in the recipe.
+  const assertChoice = () => {
+    const [box, , mark] = (find(app.texts(), "choice=") ?? "").split("|");
+    expect(app.layout("id:choice-box")).toMatchObject({ width: Number(box), height: Number(box) });
+    expect(app.viewStyle("id:choice-box")?.backgroundColor).toBe(
+      app.viewStyle("id:choice-face")?.backgroundColor,
+    );
+    expect(app.layout("id:choice-dot")).toMatchObject({
+      width: Number(mark),
+      height: Number(mark),
+    });
+  };
+
   const assertBase = () => {
     const sw = find(app.texts(), "switch=") ?? "";
     expect(sw.startsWith("36x20|1|16|checked:translate-x-[16px]")).toBe(true);
@@ -25,7 +39,7 @@ test("control dimensions and component looks follow the active theme", async () 
     expect(find(app.texts(), "slider=")).toBe("6|20|14x14|true|true|false|false|false|none");
     expect(app.layout("id:slider")?.height).toBe(20);
     expect(app.layout("label:Slider")).toMatchObject({ width: 14, height: 14 });
-    expect(find(app.texts(), "checkbox=")).toBe("1|false|true|true|accent");
+    assertChoice();
     expect(app.layout("label:Track")).toMatchObject({ width: 36, height: 20 });
     expect(app.layout("label:Small track")).toMatchObject({ width: 28, height: 16 });
     expect(find(app.texts(), "progress=")).toBe("6/solid/true");
@@ -55,7 +69,7 @@ test("control dimensions and component looks follow the active theme", async () 
   expect(find(app.texts(), "slider=")).toBe("4|20|16x16|false|true|false|false|true|none");
   expect(app.layout("id:slider")?.height).toBe(20);
   expect(app.layout("label:Slider")).toMatchObject({ width: 16, height: 16 });
-  expect(find(app.texts(), "checkbox=")).toBe("2|true|true|true|primary");
+  assertChoice();
   expect(find(app.texts(), "progress=")).toBe("4/solid/false");
   expect(find(app.texts(), "tabs=")).toBe("0/1");
   expect(find(app.texts(), "tabs-indicator=")).toBe("2");
@@ -73,7 +87,7 @@ test("control dimensions and component looks follow the active theme", async () 
   expect(find(app.texts(), "slider=")).toBe("4|32|20x20|false|true|false|true|false|12/14/10");
   expect(app.layout("id:slider")?.height).toBe(32);
   expect(app.layout("label:Slider")).toMatchObject({ width: 20, height: 20 });
-  expect(find(app.texts(), "checkbox=")).toBe("1|false|true|true|primary");
+  assertChoice();
   expect(find(app.texts(), "progress=")).toBe("3/solid/false");
   expect(find(app.texts(), "tabs=")).toBe("0/1");
   expect(find(app.texts(), "tabs-indicator=")).toBe("2");

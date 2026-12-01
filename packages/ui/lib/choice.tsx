@@ -24,8 +24,14 @@ import { type Live, read } from "./utils";
 /** A choice control resolved recipe (`control("choice")`). */
 export type ChoiceLook = ResolvedControlMap["choice"];
 
-/** The choice resting recipe, read where the control is drawn so it follows `selectTheme`. */
+/**
+ * The choice resting recipe, read where the control is drawn so it follows `selectTheme`.
+ * The `Checkbox` and `Radio` shells read it; an app uses their props, not the recipe.
+ */
 export const choiceLook = (): ChoiceLook => control("choice");
+
+/** A choice's variants: `default` a box or ring beside the label, `tile` the whole surface the control. */
+export type ChoiceVariant = "default" | "tile";
 
 /** The choice corner in points. */
 export const choiceCorner = (look: ChoiceLook): number => look.corner;
@@ -144,7 +150,7 @@ export function choiceInvalidFocus(invalid: boolean, ring: ViewStyle): ViewStyle
   };
 }
 
-/** Options of `choiceTileLook`: the card's disabled state and extra style. */
+/** Options of `choiceTileLook`: the card's disabled state, rejection and extra style. */
 export interface ChoiceTileOptions {
   /** No hover and no press; dimmed to half. Pass the same value to the control's `disabled`. */
   disabled?: Live<boolean | undefined>;
@@ -164,11 +170,9 @@ export interface ChoiceTileLook {
 }
 
 /**
- * A choice card, whose whole surface is the checkbox or radio (spread it:
- * `<Checkbox {...choiceTileLook(() => on())} indicator={<CheckboxMark … />}>`, or
- * `<Radio {...choiceTileLook(() => on())}>`, the ring or box in its corner;
- * `on` is read where the look is applied, so a spread follows it): raised
- * while off, its edge the faint text color under the pointer; edged in the
+ * A choice card, whose whole surface is the checkbox or radio: the `Checkbox` and `Radio` shells
+ * use it when their `variant` is `tile`; `on` is read where the look is applied, so a card follows
+ * it. Raised while off, its edge the faint text color under the pointer; edged in the
  * accent over its tint while on, the change faded. It sinks to 97% while
  * pressed, natively (`pressSink`). Cards share a row (`flex: 1`).
  */
