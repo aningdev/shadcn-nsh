@@ -14,6 +14,7 @@ import {
   hitTarget,
   motion,
   surface,
+  surfaceShadow,
   systemControls,
   terminal,
   TERMINAL_COLUMN,
@@ -377,11 +378,7 @@ function switchLook(
             : checked
               ? surface("fill").style.borderColor
               : (look.edgeColor ?? "transparent"),
-        boxShadow: offSurface
-          ? "none"
-          : checked
-            ? surface("fill").style.boxShadow
-            : surface("inset").style.boxShadow,
+        boxShadow: offSurface ? "none" : checked ? surfaceShadow("fill") : surfaceShadow("inset"),
         transitionProperty: reduceMotion() ? "none" : "background-color, border-color, box-shadow",
         ...cssMotion(motion.fast),
       };

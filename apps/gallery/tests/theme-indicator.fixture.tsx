@@ -1,4 +1,11 @@
-import { colors, control, defineTheme, selectTheme, surface } from "@shadcn-nsh/theme";
+import {
+  colors,
+  control,
+  defineTheme,
+  selectTheme,
+  surface,
+  surfaceHasEdgeLine,
+} from "@shadcn-nsh/theme";
 import { mount, Text, View, type ViewStyle } from "nsh";
 
 import materialTheme from "../../../packages/theme/themes/material/index";
@@ -61,7 +68,7 @@ function App() {
       <Text testID="tooltip">{`tooltip:${css(surface("inverse").style.backgroundColor)}`}</Text>
       <Text testID="inverse-fill">{`inverse-fill:${css(surface("inverse").style.backgroundColor)}`}</Text>
       <Text testID="field">{`field:${fieldLook().style.borderBottomWidth ?? fieldLook().style.borderWidth}|${fieldLook().style.borderTopWidth ?? fieldLook().style.borderWidth}`}</Text>
-      <Text testID="stroke">{`stroke:${"borderBottomColor" in { ...surface("inset").style }}|${fieldLook().style.borderBottomColor === surface("inset").style.borderBottomColor}|${surface("inset").style.borderBottomColor !== surface("inset").style.borderColor}`}</Text>
+      <Text testID="stroke">{`stroke:${"borderBottomColor" in { ...surface("inset").style }}|${surfaceHasEdgeLine("inset")}|${bottomLine(surface("inset").style).color !== undefined}`}</Text>
       <Text testID="frame">{`frame:${frameLine()}`}</Text>
       <Text testID="corners">{`corners:${fieldCorners().borderBottomLeftRadius}|${fieldCorners().borderTopLeftRadius}`}</Text>
       <Button onPress={() => selectTheme(materialTheme)}>Material</Button>

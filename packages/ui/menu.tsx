@@ -29,7 +29,7 @@ import {
   font,
   shape,
   stroke,
-  surface,
+  surfaceShadow,
 } from "../theme";
 import {
   Button,
@@ -754,7 +754,7 @@ export function menuSeparator(): ViewStyle {
     marginBottom: 5,
     marginHorizontal: itemSpacing.inset,
     backgroundColor: colors.line,
-    boxShadow: surface("inset").style.boxShadow,
+    boxShadow: surfaceShadow("inset"),
   };
 }
 

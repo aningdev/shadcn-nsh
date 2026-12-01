@@ -9,7 +9,7 @@ import {
   colors,
   control,
   stroke,
-  surface,
+  surfaceShadow,
   terminal as terminalIdiom,
   TERMINAL_COLUMN,
   TERMINAL_ROW,
@@ -97,7 +97,7 @@ function terminalLook(o?: TerminalLookOptions) {
       return {
         backgroundColor: field.ground,
         ...fieldEdgeWidths(field),
-        ...fieldRestEdge(field, surface("inset").style.boxShadow),
+        ...fieldRestEdge(field, surfaceShadow("inset")),
         ...fieldCorners(field),
         paddingHorizontal: wellPad().x,
         paddingVertical: wellPad().y,

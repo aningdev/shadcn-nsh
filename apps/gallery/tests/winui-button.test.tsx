@@ -40,24 +40,28 @@ for (const scheme of ["light", "dark"] as const) {
     // The base theme: an outline button is bare, with one edge color all round.
     expect(look("outlineRest").backgroundColor).toBe("transparent");
     expect(look("outlineRest").borderTopColor).toBeUndefined();
+    expect(look("outlineRest").boxShadow).toBe("none");
 
     await app.press("text:WinUI");
     const want = WINUI[scheme];
-    const edge = {
-      borderColor: want.stroke,
-      borderTopColor: want.top,
-      borderBottomColor: want.bottom,
-    };
-    const flat = {
-      borderColor: want.stroke,
-      borderTopColor: want.stroke,
-      borderBottomColor: want.stroke,
-    };
+    // One border color all round (NSH draws no corner arc where sides differ); the bevel is a
+    // 1-point inset line along the side whose stroke differs: the bottom in light, the top in dark.
+    const line =
+      scheme === "light"
+        ? { x: 0, y: -1, color: want.bottom, inset: true }
+        : { x: 0, y: 1, color: want.top, inset: true };
+    const edge = { borderColor: want.stroke, boxShadow: [line] };
+    const flat = { borderColor: want.stroke, boxShadow: "none" };
     for (const variant of ["secondary", "outline"]) {
       expect(app.viewStyle(`id:${variant}`)?.backgroundColor).toBe(want.painted);
       expect(app.layout(`id:${variant}`)?.height).toBe(32);
       const rest = look(`${variant}Rest`);
       expect(rest).toMatchObject({ backgroundColor: want.rest, borderRadius: 4, ...edge });
+      for (const state of ["Rest", "Hover", "Press"]) {
+        const style = look(`${variant}${state}`);
+        expect(style.borderTopColor).toBeUndefined();
+        expect(style.borderBottomColor).toBeUndefined();
+      }
       expect(look(`${variant}Hover`)).toMatchObject({ backgroundColor: want.hover, ...edge });
       expect(look(`${variant}Press`)).toMatchObject({ backgroundColor: want.press, ...flat });
     }

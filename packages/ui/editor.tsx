@@ -11,7 +11,7 @@ import {
   type EditorSearchResult,
 } from "nsh/base";
 
-import { colors, control, font, surface } from "../theme";
+import { colors, control, font, surface, surfaceShadow } from "../theme";
 import { buttonGlyph } from "./button";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group";
 import { fieldCorners, fieldEdgeWidths, fieldRestEdge } from "./lib/field-look";
@@ -343,7 +343,7 @@ function editorFrame(): ViewStyle {
   return {
     ...(field.ground ? { backgroundColor: field.ground } : {}),
     ...fieldEdgeWidths(field),
-    ...fieldRestEdge(field, surface("inset").style.boxShadow),
+    ...fieldRestEdge(field, surfaceShadow("inset")),
     ...fieldCorners(field),
   };
 }

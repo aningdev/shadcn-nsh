@@ -15,7 +15,7 @@ import {
   font,
   shape,
   stroke,
-  surface,
+  surfaceShadow,
 } from "../../theme";
 import { fieldCorners, fieldEdgeWidths, fieldRestEdge } from "./field-look";
 import { Check, ChevronRight, Icon, X } from "./icons";
@@ -347,7 +347,7 @@ export function listboxSearch() {
         marginBottom: 6,
         backgroundColor: field.ground,
         ...fieldEdgeWidths(field),
-        ...fieldRestEdge(field, surface("inset").style.boxShadow),
+        ...fieldRestEdge(field, surfaceShadow("inset")),
         ...fieldCorners(field),
       };
     },

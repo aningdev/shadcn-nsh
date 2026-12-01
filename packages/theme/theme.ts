@@ -722,7 +722,42 @@ function compileSurfaceLayer(layer: SurfaceLayer): ResolvedSurface {
   return out;
 }
 
-function compileSurfaceLayer0(layer: SurfaceLayer): ResolvedSurface {
+type InsetLine = { x: number; y: number; color: string; inset: true };
+
+/**
+ * The 1-point inset lines a layer's `borderTop` / `borderBottom` draw. NSH draws no corner arcs on a
+ * view whose sides differ in border color, so a side is never a border color of its own: it is a
+ * line along that side, inside the `border` all round. A side equal to `border` (or transparent, which
+ * draws nothing) adds no line. A layer with no `border` has no base to differ from: each stated
+ * side is a line.
+ */
+function edgeLines(layer: SurfaceLayer): InsetLine[] {
+  const border = resolveColor(layer.border);
+  const lines: InsetLine[] = [];
+  const side = (expr: SurfaceLayer["borderTop"], y: number) => {
+    const color = resolveColor(expr);
+    if (color === null || color === "transparent" || color === border) return;
+    lines.push({ x: 0, y, color, inset: true });
+  };
+  side(layer.borderTop, 1);
+  side(layer.borderBottom, -1);
+  return lines;
+}
+
+const lineText = (l: InsetLine) => `inset ${l.x}px ${l.y}px 0 0 ${l.color}`;
+
+/** `lines` over `shadow`: the array form when it can be, the string form over a string shadow. */
+function withLines(
+  lines: readonly InsetLine[],
+  shadow: ViewStyle["boxShadow"],
+): ViewStyle["boxShadow"] {
+  if (lines.length === 0) return shadow;
+  if (shadow === undefined || shadow === "none") return [...lines];
+  if (typeof shadow === "string") return [...lines.map(lineText), shadow].join(", ");
+  return [...lines, ...shadow];
+}
+
+function compileSurfaceLayer0(layer: SurfaceLayer, edges = true): ResolvedSurface {
   const style: ViewStyle = {};
   const bg = resolveColor(layer.background);
   if (bg !== null) style.backgroundColor = bg;
@@ -731,10 +766,11 @@ function compileSurfaceLayer0(layer: SurfaceLayer): ResolvedSurface {
   if (boxShadow !== undefined) style.boxShadow = boxShadow;
   const border = resolveColor(layer.border);
   if (border !== null) style.borderColor = border;
-  const borderTop = resolveColor(layer.borderTop);
-  if (borderTop !== null) style.borderTopColor = borderTop;
-  const borderBottom = resolveColor(layer.borderBottom);
-  if (borderBottom !== null) style.borderBottomColor = borderBottom;
+  // One border color all round; a top or bottom side that differs is an inset line inside it.
+  if (edges) {
+    const lines = edgeLines(layer);
+    if (lines.length > 0) style.boxShadow = withLines(lines, style.boxShadow);
+  }
 
   const resolved = layer.material ? resolveMaterial(layer.material) : undefined;
   // A string is a hand-written filter. `null` clears an inherited one and still lets a material
@@ -793,6 +829,19 @@ export function surface(role: SurfaceRole): ResolvedSurface {
   const out = compileSurfaceLayer(mergeSurfaceSpec(activeSpec().surfaces[role]));
   m.surfaces.set(role, out);
   return out;
+}
+
+/**
+ * A surface's shadow alone: its own shadow and highlight, without the lines its `borderTop` /
+ * `borderBottom` draw. What a control rests in as its shade (`field.shade`, `button.shade`, ...).
+ */
+export function surfaceShadow(role: SurfaceRole): ViewStyle["boxShadow"] {
+  return compileSurfaceLayer0(mergeSurfaceSpec(activeSpec().surfaces[role]), false).style.boxShadow;
+}
+
+/** Whether a surface draws a bevel: a top or bottom side in a color other than its `border`. */
+export function surfaceHasEdgeLine(role: SurfaceRole): boolean {
+  return edgeLines(mergeSurfaceSpec(activeSpec().surfaces[role])).length > 0;
 }
 
 /** Width in points for a surface border (`0` when `"transparent"` or absent, else `stroke.hairline`). */
@@ -1101,7 +1150,7 @@ export const feedback = {
   hoverSurface(ink: AnyColorKey = "foreground"): ViewStyle {
     const fb = activeSpec().feedback.hover;
     if (fb.overlay > 0) return stateLayerStyle("hover", ink);
-    return compileSurfaceLayer(mergeSurfaceSpec(fb.surface)).style;
+    return keepsRestShade(compileSurfaceLayer(mergeSurfaceSpec(fb.surface)).style);
   },
   /**
    * Press interaction style (`activeStyle` + `transition`).
@@ -1141,8 +1190,7 @@ export const feedback = {
           backgroundColor: pressedBg,
           backgroundImage: "none",
           borderColor: "transparent",
-          borderTopColor: "transparent",
-          borderBottomColor: "transparent",
+          boxShadow: surfaceShadow("accent") ?? "none",
         };
       } else {
         shade = { ...surface("accent").style, opacity: p.accent.opacity };
@@ -1151,11 +1199,11 @@ export const feedback = {
       shade = { backgroundColor: alpha(colors.destructive, 0.22), boxShadow: "none" };
     } else if (intent === "outline") {
       shade = {
-        ...compileSurfaceLayer(mergeSurfaceSpec(p.surface)).style,
+        ...keepsRestShade(compileSurfaceLayer(mergeSurfaceSpec(p.surface)).style),
         ...(o?.outlineBorder ? { borderColor: o.outlineBorder } : {}),
       };
     } else {
-      shade = compileSurfaceLayer(mergeSurfaceSpec(p.surface)).style;
+      shade = keepsRestShade(compileSurfaceLayer(mergeSurfaceSpec(p.surface)).style);
     }
 
     return {
@@ -1270,18 +1318,25 @@ function resolveFaceExpr(expr: FaceExpr | "none" | null | undefined): ResolvedFa
   return { kind: "color", style: { backgroundColor: color }, color };
 }
 
-/** An edge's stroke colors. A surface edge keeps its bevel: `borderTop` and `borderBottom` too. */
-function resolveEdge(expr: FaceExpr): ViewStyle | null {
+/**
+ * A state surface drawn over a rest style that wears an edge line (the raised surface's bevel) while
+ * it states none of its own: the line must go, so the style says the rest shade alone.
+ */
+function keepsRestShade(style: ViewStyle): ViewStyle {
+  if (style.boxShadow !== undefined) return style;
+  if (!surfaceHasEdgeLine("raised")) return style;
+  return { ...style, boxShadow: control("button").shade };
+}
+
+/** An edge's stroke: `borderColor`, and the bevel's inset lines (`boxShadow`) where a surface edge has them. */
+function resolveEdge(expr: FaceExpr): { borderColor: string; lines: InsetLine[] } | null {
   if (typeof expr === "object" && "surface" in expr) {
-    const { borderColor, borderTopColor, borderBottomColor } = surface(expr.surface).style;
-    return {
-      borderColor: borderColor ?? colors.border,
-      ...(borderTopColor === undefined ? {} : { borderTopColor }),
-      ...(borderBottomColor === undefined ? {} : { borderBottomColor }),
-    };
+    const layer = mergeSurfaceSpec(activeSpec().surfaces[expr.surface]);
+    const lines = edgeLines(layer);
+    return { borderColor: resolveColor(layer.border) ?? colors.border, lines };
   }
   const color = resolveColor(expr);
-  return color === null ? null : { borderColor: color };
+  return color === null ? null : { borderColor: color, lines: [] };
 }
 
 function resolveBoxSize(
@@ -1329,11 +1384,15 @@ function control0<K extends keyof ThemeSpec["controls"]>(name: K): ResolvedContr
   switch (name) {
     case "button": {
       const b = c.button;
-      const shadeStyle = b.shade === "none" ? "none" : (surface(b.shade).style.boxShadow ?? "none");
+      const shadeStyle = b.shade === "none" ? "none" : (surfaceShadow(b.shade) ?? "none");
       const secFace = resolveFaceExpr(readMode(b.secondary.face));
       const secEdge = b.secondary.edge === "none" ? null : resolveEdge(b.secondary.edge);
       const outFace = resolveFaceExpr(readMode(b.outline.face));
-      const outEdge = resolveEdge(b.outline.edge) ?? { borderColor: colors.border };
+      const outEdge = resolveEdge(b.outline.edge) ?? { borderColor: colors.border, lines: [] };
+      const edgeStyle = (e: { borderColor: string; lines: InsetLine[] }): ViewStyle => ({
+        borderColor: e.borderColor,
+        ...(e.lines.length === 0 ? {} : { boxShadow: e.lines }),
+      });
       const selFace = resolveFaceExpr(b.selected.face);
       const desEdge = b.destructive.edge === "none" ? null : resolveColor(b.destructive.edge);
       return {
@@ -1350,11 +1409,11 @@ function control0<K extends keyof ThemeSpec["controls"]>(name: K): ResolvedContr
         secondary: {
           style: {
             ...(secFace?.style ?? {}),
-            ...(secEdge ?? { borderColor: "transparent" }),
-            boxShadow: shadeStyle,
+            borderColor: secEdge?.borderColor ?? "transparent",
+            boxShadow: withLines(secEdge?.lines ?? [], shadeStyle),
           } satisfies ViewStyle,
         },
-        outline: { face: outFace?.color ?? null, edge: outEdge },
+        outline: { face: outFace?.color ?? null, edge: edgeStyle(outEdge) },
         outlineEdge: outEdge.borderColor as string,
         destructive: {
           edge: desEdge,
@@ -1390,7 +1449,7 @@ function control0<K extends keyof ThemeSpec["controls"]>(name: K): ResolvedContr
         ground: resolveColor(f.ground) ?? colors.card,
         hoverGround: resolveColor(f.hover.ground),
         focusGround: resolveColor(f.focus.ground),
-        shadeShadow: f.shade === "none" ? "none" : (surface(f.shade).style.boxShadow ?? "none"),
+        shadeShadow: f.shade === "none" ? "none" : (surfaceShadow(f.shade) ?? "none"),
         focusLine: f.focus.line,
         focusWidth: f.focus.width,
         focusUsesRing: f.focus.color === "ring",
@@ -1411,7 +1470,7 @@ function control0<K extends keyof ThemeSpec["controls"]>(name: K): ResolvedContr
         box,
         corner,
         face: resolveColor(ch.face),
-        shadeShadow: ch.shade === "none" ? "none" : (surface(ch.shade).style.boxShadow ?? "none"),
+        shadeShadow: ch.shade === "none" ? "none" : (surfaceShadow(ch.shade) ?? "none"),
         edgeWidth: edgeColor === null ? 0 : edgeW,
         edgeColor,
         disabledEdgeColor: disabledEdgeColor ?? edgeColor,
@@ -1487,8 +1546,7 @@ function control0<K extends keyof ThemeSpec["controls"]>(name: K): ResolvedContr
       const border = resolveColor(sl.knob.border);
       const shadow = resolveShadow(sl.knob.shadow);
       const grooveColor = resolveColor(sl.face) ?? colors.muted;
-      const shadeShadow =
-        sl.shade === "none" ? "none" : (surface(sl.shade).style.boxShadow ?? "none");
+      const shadeShadow = sl.shade === "none" ? "none" : (surfaceShadow(sl.shade) ?? "none");
       const edgeColor = sl.edge.color === "none" ? null : resolveColor(sl.edge.color);
       return {
         rail: readTiered(sl.rail),
@@ -1527,7 +1585,7 @@ function control0<K extends keyof ThemeSpec["controls"]>(name: K): ResolvedContr
     case "progress": {
       const pr = c.progress;
       const grooveColor = resolveColor(pr.face) ?? colors.muted;
-      const shadeShadow = pr.shade === "none" ? "none" : surface(pr.shade).style.boxShadow;
+      const shadeShadow = pr.shade === "none" ? "none" : surfaceShadow(pr.shade);
       const edgeColor = pr.edge.color === "none" ? null : resolveColor(pr.edge.color);
       return {
         height: pr.height,

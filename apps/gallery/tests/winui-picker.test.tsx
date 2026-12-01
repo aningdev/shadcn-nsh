@@ -34,10 +34,13 @@ for (const scheme of ["light", "dark"] as const) {
     // The edge is the standard button's: the elevation line is one of its two horizontal strokes.
     const button = dumped(app, "button");
     const time = dumped(app, "time");
-    for (const key of ["backgroundColor", "borderColor", "borderTopColor", "borderBottomColor"]) {
+    for (const key of ["backgroundColor", "borderColor"]) {
       expect(time[key]).toBe(button[key]);
     }
-    expect(button.borderTopColor).not.toBe(button.borderBottomColor);
+    expect(time.boxShadow).toEqual(button.boxShadow);
+    expect(button.borderTopColor).toBeUndefined();
+    expect(button.borderBottomColor).toBeUndefined();
+    expect(JSON.stringify(button.boxShadow)).toContain('"inset":true');
 
     for (const id of triggers) {
       await app.hover(`id:${id}`);
