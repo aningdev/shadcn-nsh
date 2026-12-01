@@ -1420,6 +1420,7 @@ function control0<K extends keyof ThemeSpec["controls"]>(name: K): ResolvedContr
         mark: readTiered(ch.mark),
         markHover: readTiered(ch.markHover ?? ch.mark),
         markPressed: readTiered(ch.markPressed ?? ch.mark),
+        markEdge: ch.markEdge === undefined ? null : resolveColor(ch.markEdge),
       } as ResolvedControlMap[K];
     }
     case "switch": {
@@ -1627,6 +1628,8 @@ export interface ResolvedControlMap {
     readonly markHover: number;
     /** The checked dot while pressed. Equals `mark` when the theme sets no pressed size. */
     readonly markPressed: number;
+    /** The 1-point stroke inside the checked dot; `null` draws none. */
+    readonly markEdge: string | null;
   };
   switch: {
     readonly width: number;

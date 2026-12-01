@@ -350,4 +350,5 @@
 | `controls.well.edge` | 输入井（Well）边框色 | `border` | `border` | `none` | `none` | `border` |
 | `controls.choice.markHover` | 单选框内圆点悬停尺寸（缺省与静止相同） | — | — | — | — | 14 / 16 |
 | `controls.choice.markPressed` | 单选框内圆点按下尺寸（缺省与静止相同） | — | — | — | — | 10 / 12 |
+| `controls.choice.markEdge` | 单选框内圆点 1pt 内描边色（缺省无描边） | — | — | — | — | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `controls.slider.knob.dot` | 滑杆手柄内点（缺省则旋钮是单色盘） | — | — | — | — | `{"size":{"pointer":12,"touch":16},"hover":{"pointer":14,"touch":18},"pressed":{"pointer":10,"touch":14},"color":"primary"}` |

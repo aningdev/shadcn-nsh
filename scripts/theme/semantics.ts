@@ -469,6 +469,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.choice.mark": "单选框内圆点尺寸",
   "controls.choice.markHover": "单选框内圆点悬停尺寸（缺省与静止相同）",
   "controls.choice.markPressed": "单选框内圆点按下尺寸（缺省与静止相同）",
+  "controls.choice.markEdge": "单选框内圆点 1pt 内描边色（缺省无描边）",
   "controls.switch.track": "默认开关轨道宽高 `[w, h]`",
   "controls.switch.trackOffFace": "开关关闭态轨道底色",
   "controls.switch.small.track": "小号开关轨道宽高 `[w, h]`",

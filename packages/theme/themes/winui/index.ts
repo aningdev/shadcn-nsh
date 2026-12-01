@@ -400,6 +400,9 @@ export const winui = defineTheme({
       mark: { pointer: 12, touch: 14 },
       markHover: { pointer: 14, touch: 16 },
       markPressed: { pointer: 10, touch: 12 },
+      // CheckGlyph's CircleElevationBorderBrush: a 1px stroke inside the dot. One color all round,
+      // the ControlStrokeColorDefault the slider's knob edge takes, for the brush's gradient.
+      markEdge: { light: "oklch(0 0 0 / 0.059)", dark: "oklch(1 0 0 / 0.071)" },
     },
     switch: {
       track: { pointer: [40, 20], touch: [44, 22] },
