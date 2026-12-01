@@ -235,18 +235,18 @@ function Quote(props: { market: Market; stock: Stock }) {
       <View
         style={{ flexDirection: "row", flexWrap: "wrap", marginTop: terminal ? TERMINAL_ROW : 0 }}
       >
-        <Stat width={width} label="Open" value={p(q().open)} />
-        <Stat width={width} label="Prev close" value={p(q().prevClose)} />
-        <Stat width={width} label="Avg price" value={p(q().turnover / (q().volume || 1))} />
+        <Stat style={{ width }} label="Open" value={p(q().open)} />
+        <Stat style={{ width }} label="Prev close" value={p(q().prevClose)} />
+        <Stat style={{ width }} label="Avg price" value={p(q().turnover / (q().volume || 1))} />
         <Stat
-          width={width}
+          style={{ width }}
           label="Amplitude"
           value={`${(((q().high - q().low) / q().prevClose) * 100).toFixed(2)}%`}
         />
-        <Stat width={width} label="Volume" value={compact(q().volume)} />
-        <Stat width={width} label="Turnover" value={compact(q().turnover)} />
-        <Stat width={width} label="120d high" value={p(year().hi)} />
-        <Stat width={width} label="120d low" value={p(year().lo)} />
+        <Stat style={{ width }} label="Volume" value={compact(q().volume)} />
+        <Stat style={{ width }} label="Turnover" value={compact(q().turnover)} />
+        <Stat style={{ width }} label="120d high" value={p(year().hi)} />
+        <Stat style={{ width }} label="120d low" value={p(year().lo)} />
       </View>
     </View>
   );

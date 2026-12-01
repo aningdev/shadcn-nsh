@@ -156,15 +156,15 @@ width of its own, and its title ends in an ellipsis instead of overflowing.
 
 The root owns the open flag and the value; `SelectContent` mounts [`nsh/base` Select](https://nsh.dev/elements/select) and every base prop passes through except those. `listboxProps` and `OptionRow` fill the popup, the scrim and the rows by default.
 
-| Part            | Props                                                                                                                                               | Description                                                                                                               |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `Select`        | `value`, `defaultValue`, `open`, `defaultOpen`, `disabled`, `cleanable`, `placeholder`, `onChange`, `onOpenChange`, `onOpen`, `onClose`, `onCancel` | The root owns the open flag and the value                                                                                 |
-| `SelectTrigger` | `id`: `string`, `icon`, `lead`, `invalid`, `variant`, `chevron`, `style`                                                                            | A `Picker`. The layout keys on `style` place it where the app puts it; a `width` there also overrides the 180-point floor |
-| `SelectValue`   | `placeholder`                                                                                                                                       | The placeholder while nothing is chosen                                                                                   |
-| `SelectContent` | `items`, `minWidth`                                                                                                                                 | The list; `items` instead of `SelectItem` children                                                                        |
-| `SelectItem`    | `value`, `disabled`, `group`                                                                                                                        | A string child is its title                                                                                               |
-| `SelectGroup`   |                                                                                                                                                     | A section                                                                                                                 |
-| `SelectLabel`   |                                                                                                                                                     | The section's name                                                                                                        |
+| Part            | Props                                                                                                                                                                            | Description                                                                                                               |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `Select`        | `value`, `defaultValue`, `open`, `defaultOpen`, `disabled`, `cleanable`, `placeholder`, `onChange`, `onOpenChange`, `onOpen`, `onClose`, `onCancel`                              | The root owns the open flag and the value                                                                                 |
+| `SelectTrigger` | `id`: `string`, `children`, `icon`, `lead`, `invalid`, `variant`, `chevron`, `clearSpace`, and every picker prop (`class`, `classList`, `style`, `testID`, `accessibilityLabel`) | A `Picker`. The layout keys on `style` place it where the app puts it; a `width` there also overrides the 180-point floor |
+| `SelectValue`   | `placeholder`                                                                                                                                                                    | The placeholder while nothing is chosen                                                                                   |
+| `SelectContent` | `items`, `minWidth`                                                                                                                                                              | The list; `items` instead of `SelectItem` children                                                                        |
+| `SelectItem`    | `value`, `disabled`, `group`                                                                                                                                                     | A string child is its title                                                                                               |
+| `SelectGroup`   |                                                                                                                                                                                  | A section                                                                                                                 |
+| `SelectLabel`   |                                                                                                                                                                                  | The section's name                                                                                                        |
 
 ### Select
 
@@ -204,20 +204,22 @@ The root owns the open flag and the value; `SelectContent` mounts [`nsh/base` Se
 
 <!-- api:SelectTrigger -->
 
-| Prop                       | Type                     | Default |
-| -------------------------- | ------------------------ | ------- |
-| `id`                       | `string`                 |         |
-| `children`                 | `string \| JSX.Element`  |         |
-| `icon`                     | `IconNode`               |         |
-| `lead`                     | `JSX.Element`            |         |
-| `invalid`                  | `boolean`                | `false` |
-| `clearable`                | `boolean`                |         |
-| `variant`                  | `"default" \| "outline"` |         |
-| `chevron`                  | `boolean`                |         |
-| `style`                    | `StyleProp<ViewStyle>`   |         |
-| `testID`                   | `string`                 |         |
-| `accessibilityLabel`       | `string`                 |         |
-| `accessibilityDescribedBy` | `ViewRef`                |         |
+| Prop                       | Type                                           | Default |
+| -------------------------- | ---------------------------------------------- | ------- |
+| `id`                       | `string`                                       |         |
+| `children`                 | `string \| JSX.Element`                        |         |
+| `icon`                     | `IconNode`                                     |         |
+| `lead`                     | `JSX.Element`                                  |         |
+| `invalid`                  | `boolean`                                      | `false` |
+| `clearSpace`               | `boolean`                                      |         |
+| `variant`                  | `"default" \| "outline"`                       |         |
+| `chevron`                  | `boolean`                                      |         |
+| `class`                    | `string`                                       |         |
+| `classList`                | `Record<string, boolean \| null \| undefined>` |         |
+| `style`                    | `StyleProp<ViewStyle>`                         |         |
+| `testID`                   | `string`                                       |         |
+| `accessibilityLabel`       | `string`                                       |         |
+| `accessibilityDescribedBy` | `ViewRef`                                      |         |
 
 <!-- /api -->
 
@@ -273,8 +275,8 @@ The root owns the open flag and the value; `SelectContent` mounts [`nsh/base` Se
 | `title`                    | `string`                                       |         |
 | `open`                     | `boolean`                                      |         |
 | `disabled`                 | `boolean`                                      |         |
-| `placeholder`              | `boolean`                                      |         |
-| `clearable`                | `boolean`                                      |         |
+| `muted`                    | `boolean`                                      |         |
+| `clearSpace`               | `boolean`                                      |         |
 | `invalid`                  | `boolean`                                      |         |
 | `icon`                     | `IconNode`                                     |         |
 | `lead`                     | `JSX.Element`                                  |         |

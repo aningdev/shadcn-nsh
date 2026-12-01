@@ -3,7 +3,7 @@
 // The track (`toolbarTrack`) is shared with `ToggleGroup` and lives in `lib/surface.tsx`.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, StyleProp, ViewRef, ViewStyle } from "nsh";
+import type { JSX, StyleProp, ViewProps, ViewRef, ViewStyle } from "nsh";
 import { cleanup, computed, context, effect, signal, split, Text, View } from "nsh";
 import {
   Toolbar as BaseToolbar,
@@ -52,8 +52,8 @@ export type ToolbarGroupProps = BaseToolbarGroupProps & {
 /** A hairline between runs; never a tab stop. */
 export type ToolbarSeparatorProps = BaseToolbarSeparatorProps;
 
-/** A tool wrapped so a bar with `ToolbarOverflow` can measure and fold it. */
-export type ToolbarButtonProps = {
+/** A tool wrapped so a bar with `ToolbarOverflow` can measure and fold it, plus every view prop on its box. */
+export type ToolbarButtonProps = Omit<ViewProps, "children"> & {
   /** How this tool appears in `ToolbarOverflow` when folded (a `MenuItem`, `MenuCheckboxItem`, `MenuRadioItem`, …). */
   menu?: JSX.Element;
   /** Higher values stay visible on the bar longer; defaults to the enclosing `ToolbarGroup`'s priority (0 outside a group).
@@ -64,12 +64,6 @@ export type ToolbarButtonProps = {
    * @default "true"
    */
   foldable?: boolean;
-  /** Classes for the box the tool stands in (see `style`). */
-  class?: string;
-  /** Tailwind classes toggled on that box. */
-  classList?: Record<string, boolean | null | undefined>;
-  /** The box the tool stands in, after the bar's own (`style` wins). */
-  style?: StyleProp<ViewStyle>;
   /** The tool itself (`Button`, `Toggle`, `Link`, or a `Menu` / `Popover` trigger). */
   children?: JSX.Element;
 };
@@ -92,6 +86,10 @@ export type ToolbarOverflowProps = {
   tooltip?: JSX.Element;
   /** Test identifier forwarded to the "⋯" trigger. */
   testID?: string;
+  /** Classes on the "⋯" trigger. */
+  class?: string;
+  /** Tailwind classes toggled on the "⋯" trigger. */
+  classList?: Record<string, boolean | null | undefined>;
   /** Disables the "⋯" trigger. */
   disabled?: boolean;
   /** Alignment of the overflow menu relative to the trigger (default `"end"`).
@@ -309,6 +307,8 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
     "label",
     "tooltip",
     "testID",
+    "class",
+    "classList",
     "disabled",
     "align",
     "offset",
@@ -340,6 +340,8 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
             size="default"
             pressed={state.open()}
             testID={props.testID}
+            class={props.class}
+            classList={props.classList}
             accessibilityLabel={props.accessibilityLabel ?? "More"}
             disabled={isDisabled()}
             tooltip={props.tooltip}

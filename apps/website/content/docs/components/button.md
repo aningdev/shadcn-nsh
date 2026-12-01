@@ -225,11 +225,14 @@ Every prop of [`nsh/base` Button](https://nsh.dev/elements/button) passes throug
 
 <!-- api:Action -->
 
-| Prop       | Type                                                                | Default       |
-| ---------- | ------------------------------------------------------------------- | ------------- |
-| `children` | `string \| JSX.Element`                                             |               |
-| `variant`  | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"secondary"` |
-| `disabled` | `boolean`                                                           |               |
-| `onPress`  | `() => void`                                                        |               |
+| Prop                 | Type                                                                | Default       |
+| -------------------- | ------------------------------------------------------------------- | ------------- |
+| `children`           | `string \| JSX.Element`                                             |               |
+| `accessibilityLabel` | `string \| null`                                                    |               |
+| `accessibilityHint`  | `string \| null`                                                    |               |
+| `role`               | `ViewProps["role"] \| null`                                         |               |
+| `variant`            | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"secondary"` |
+| `disabled`           | `boolean`                                                           |               |
+| `onPress`            | `() => void`                                                        |               |
 
 <!-- /api -->

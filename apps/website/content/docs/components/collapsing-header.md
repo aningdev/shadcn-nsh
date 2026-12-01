@@ -161,10 +161,50 @@ prop of View passes through, and `style` goes over the look's. `CollapsingHeader
 | Part                          | Props                                                                                                                                               | Description                                                                                                                                                                                 |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `CollapsingHeader`            | `scroll`: `AnimatedValue`; `expandedHeight`: `number`; `collapsedHeight`: `number`; `onHeightsChange`: `(heights: CollapsingHeaderHeights) => void` | The page's header: sticks to the top of the scroll view, `expandedHeight` tall at the page's top, `collapsedHeight` once scrolled, the heights it draws reported through `onHeightsChange`. |
-| `CollapsingHeaderBackdrop`    | —                                                                                                                                                   | The picture, travelling at half the scroll and stretching on over-scroll, behind a cover that fades over it. `null` in a terminal.                                                          |
-| `CollapsingHeaderDescription` | `children`                                                                                                                                          | The line above the title, gone by half the collapse.                                                                                                                                        |
-| `CollapsingHeaderBar`         | —                                                                                                                                                   | The strip at the header's bottom, `collapsedHeight` tall: a row, so it holds actions beside the title.                                                                                      |
-| `CollapsingHeaderTitle`       | —                                                                                                                                                   | The page's title, shrinking into the bar's type as the header collapses.                                                                                                                    |
+| `CollapsingHeaderBackdrop`    | every View prop                                                                                                                                     | The picture, travelling at half the scroll and stretching on over-scroll, behind a cover that fades over it. `null` in a terminal.                                                          |
+| `CollapsingHeaderDescription` | `children`, and every View prop                                                                                                                     | The line above the title, gone by half the collapse.                                                                                                                                        |
+| `CollapsingHeaderBar`         | every View prop                                                                                                                                     | The strip at the header's bottom, `collapsedHeight` tall: a row, so it holds actions beside the title.                                                                                      |
+| `CollapsingHeaderTitle`       | every Text prop                                                                                                                                     | The page's title, shrinking into the bar's type as the header collapses.                                                                                                                    |
+
+### CollapsingHeaderBackdrop
+
+<!-- api:CollapsingHeaderBackdrop -->
+
+| Prop       | Type          | Default |
+| ---------- | ------------- | ------- |
+| `children` | `JSX.Element` |         |
+
+<!-- /api -->
+
+### CollapsingHeaderDescription
+
+<!-- api:CollapsingHeaderDescription -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
+
+<!-- /api -->
+
+### CollapsingHeaderBar
+
+<!-- api:CollapsingHeaderBar -->
+
+| Prop       | Type          | Default |
+| ---------- | ------------- | ------- |
+| `children` | `JSX.Element` |         |
+
+<!-- /api -->
+
+### CollapsingHeaderTitle
+
+<!-- api:CollapsingHeaderTitle -->
+
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
+
+<!-- /api -->
 
 ### CollapsingHeader
 

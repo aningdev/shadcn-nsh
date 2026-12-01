@@ -49,20 +49,17 @@ import { Status } from "@/components/ui/status";
 
 Gallery atom: no `nsh/base` counterpart.
 
-| Part     | Props           | Description                                                                       |
-| -------- | --------------- | --------------------------------------------------------------------------------- |
-| `Status` | `label`, `tone` | A dot and a word, 12 points; a tone that matters tints both, neutral stays quiet. |
+| Part     | Props                                | Description                                                                       |
+| -------- | ------------------------------------ | --------------------------------------------------------------------------------- |
+| `Status` | `label`, `tone`, and every view prop | A dot and a word, 12 points; a tone that matters tints both, neutral stays quiet. |
 
 ### Status
 
 <!-- api:Status -->
 
-| Prop        | Type                                           | Default |
-| ----------- | ---------------------------------------------- | ------- |
-| `label`     | `string`                                       |         |
-| `tone`      | `Live<Tone>`                                   |         |
-| `class`     | `string`                                       |         |
-| `classList` | `Record<string, boolean \| null \| undefined>` |         |
-| `style`     | `StyleProp<ViewStyle>`                         |         |
+| Prop    | Type         | Default |
+| ------- | ------------ | ------- |
+| `label` | `string`     |         |
+| `tone`  | `Live<Tone>` |         |
 
 <!-- /api -->

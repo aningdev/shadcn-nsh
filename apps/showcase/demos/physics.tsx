@@ -270,15 +270,15 @@ export function PhysicsDemo() {
           </TabsList>
         </Tabs>
         <View style={{ flexDirection: "row", paddingHorizontal: 4 }}>
-          <Stat width="30%" label="Releases" value={String(releases())} />
+          <Stat style={{ width: "30%" }} label="Releases" value={String(releases())} />
           <Stat
-            width="34%"
+            style={{ width: "34%" }}
             label="Speed"
             value={`${speed()} pt/s`}
             tone={speed() > 1500 ? "warning" : undefined}
           />
           <Stat
-            width="36%"
+            style={{ width: "36%" }}
             label={mode() === "snap" ? "Corner" : "Spring"}
             value={
               mode() === "snap" ? corner() : `${feels[feel()].stiffness} / ${feels[feel()].damping}`

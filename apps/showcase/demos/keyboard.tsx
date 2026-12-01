@@ -393,7 +393,7 @@ function HeldArrows() {
       </View>
       <View style={{ flexDirection: "row" }}>
         <Stat
-          width="50%"
+          style={{ width: "50%" }}
           label="Held"
           value={
             held()
@@ -401,7 +401,7 @@ function HeldArrows() {
               .join(" ") || "—"
           }
         />
-        <Stat width="50%" label="Repeats ignored" value={String(repeats())} />
+        <Stat style={{ width: "50%" }} label="Repeats ignored" value={String(repeats())} />
       </View>
       <CaptionLine
         label="A press adds one arrow, a release removes it: auto-repeat changes neither."
@@ -710,10 +710,10 @@ function CaptureAndBubbling() {
         testID="keyboard-parent"
       >
         <View style={{ flexDirection: "row", paddingHorizontal: 4 }}>
-          <Stat width="34%" label="Child saw" value={String(childCount())} />
-          <Stat width="33%" label="Parent saw" value={String(parentCount())} />
+          <Stat style={{ width: "34%" }} label="Child saw" value={String(childCount())} />
+          <Stat style={{ width: "33%" }} label="Parent saw" value={String(parentCount())} />
           <Stat
-            width="33%"
+            style={{ width: "33%" }}
             label="Captured"
             value={String(captured())}
             tone={captured() > 0 ? "accent" : undefined}
@@ -876,14 +876,14 @@ function TypingStaysInInput() {
           style={{ fontSize: 11.5, fontFamily: font.mono, color: colors.faint, numberOfLines: 2 }}
         >{`captureKeys={${JSON.stringify(INPUT_ANCESTRY)}}`}</Text>
         <View style={{ flexDirection: "row", paddingHorizontal: 4 }}>
-          <Stat width="34%" label="Raw actions" value={String(rawCount())} />
+          <Stat style={{ width: "34%" }} label="Raw actions" value={String(rawCount())} />
           <Stat
-            width="33%"
+            style={{ width: "33%" }}
             label="Prevented"
             value={String(prevented())}
             tone={prevented() > 0 ? "accent" : undefined}
           />
-          <Stat width="33%" label="Input characters" value={String(text().length)} />
+          <Stat style={{ width: "33%" }} label="Input characters" value={String(text().length)} />
         </View>
         <View
           ref={(node) => raw.set(node)}

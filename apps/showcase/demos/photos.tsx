@@ -311,10 +311,14 @@ function Hero(props: {
             paddingTop: 10,
           }}
         >
-          <Stat width="33%" label="Pages" value={String(Math.ceil(props.photos / PAGE))} />
-          <Stat width="33%" label="Per page" value={String(PAGE)} />
           <Stat
-            width="33%"
+            style={{ width: "33%" }}
+            label="Pages"
+            value={String(Math.ceil(props.photos / PAGE))}
+          />
+          <Stat style={{ width: "33%" }} label="Per page" value={String(PAGE)} />
+          <Stat
+            style={{ width: "33%" }}
             label="Refreshes"
             value={String(props.refreshes)}
             tone={props.refreshes ? "accent" : undefined}

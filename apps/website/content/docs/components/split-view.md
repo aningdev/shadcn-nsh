@@ -159,14 +159,14 @@ const visibility = signal<ColumnVisibility>("all");
 
 `SplitView` takes every prop of [`nsh/base`'s SplitView](https://nsh.dev/elements/split-view); `style` goes over the look's. A column page takes every prop of [`nsh/base`'s NavPage](https://nsh.dev/elements/nav-stack); `style` goes over the column's. `ColumnVisibility` is `nsh/base`'s, re-exported.
 
-| Part               | Props                                                                | Description                                                                                           |
-| ------------------ | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `SplitView`        | `sidebar`, `content`, `detail`, `columnVisibility`                   | The columns. `content` is optional: without it the view has two                                       |
-| `SplitViewSidebar` | `title`, `leading`, `trailing`, `header`                             | The sidebar's page: its fill, a hairline after it                                                     |
-| `SplitViewContent` | `title`, `leading`, `trailing`, `header`                             | The middle page: the page's fill, a hairline after it                                                 |
-| `SplitViewDetail`  | `title`, `leading`, `trailing`, `header`                             | The detail's page: the page's fill                                                                    |
-| `SplitViewHeader`  | `column`, `title`, `leading`, `trailing`                             | The bar a desktop draws. `header` on a column page replaces it                                        |
-| `SplitViewTrigger` | `columnVisibility`, `onColumnVisibilityChange`, `accessibilityLabel` | The sidebar button. A press reports `"detailOnly"` (two columns), `"doubleColumn"` (three) or `"all"` |
+| Part               | Props                                                                                     | Description                                                                                           |
+| ------------------ | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `SplitView`        | `sidebar`, `content`, `detail`, `columnVisibility`                                        | The columns. `content` is optional: without it the view has two                                       |
+| `SplitViewSidebar` | `title`, `leading`, `trailing`, `header`                                                  | The sidebar's page: its fill, a hairline after it                                                     |
+| `SplitViewContent` | `title`, `leading`, `trailing`, `header`                                                  | The middle page: the page's fill, a hairline after it                                                 |
+| `SplitViewDetail`  | `title`, `leading`, `trailing`, `header`                                                  | The detail's page: the page's fill                                                                    |
+| `SplitViewHeader`  | `column`, `title`, `leading`, `trailing`, and every view prop                             | The bar a desktop draws. `header` on a column page replaces it                                        |
+| `SplitViewTrigger` | `columnVisibility`, `onColumnVisibilityChange`, `accessibilityLabel`, and every view prop | The sidebar button. A press reports `"detailOnly"` (two columns), `"doubleColumn"` (three) or `"all"` |
 
 ### SplitViewColumn
 
@@ -183,15 +183,12 @@ const visibility = signal<ColumnVisibility>("all");
 
 <!-- api:SplitViewHeader -->
 
-| Prop        | Type                                           | Default |
-| ----------- | ---------------------------------------------- | ------- |
-| `column`    | `"sidebar" \| "content" \| "detail"`           |         |
-| `title`     | `string`                                       |         |
-| `leading`   | `JSX.Element`                                  |         |
-| `trailing`  | `JSX.Element`                                  |         |
-| `class`     | `string`                                       |         |
-| `classList` | `Record<string, boolean \| null \| undefined>` |         |
-| `style`     | `StyleProp<ViewStyle>`                         |         |
+| Prop       | Type                                 | Default |
+| ---------- | ------------------------------------ | ------- |
+| `column`   | `"sidebar" \| "content" \| "detail"` |         |
+| `title`    | `string`                             |         |
+| `leading`  | `JSX.Element`                        |         |
+| `trailing` | `JSX.Element`                        |         |
 
 <!-- /api -->
 
@@ -205,9 +202,6 @@ const visibility = signal<ColumnVisibility>("all");
 | `onColumnVisibilityChange` | `(event: { columnVisibility: ColumnVisibility }) => void` |         |
 | `onPress`                  | `() => void`                                              |         |
 | `accessibilityLabel`       | `string`                                                  |         |
-| `class`                    | `string`                                                  |         |
-| `classList`                | `Record<string, boolean \| null \| undefined>`            |         |
-| `style`                    | `StyleProp<ViewStyle>`                                    |         |
 
 <!-- /api -->
 

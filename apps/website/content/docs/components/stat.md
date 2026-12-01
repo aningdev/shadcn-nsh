@@ -70,7 +70,7 @@ StatGroup
 
 ### A row
 
-`StatGroup` wraps several stats onto one row. A stat with no `width` shares that row. A hairline above a chart's figures is the group's class, not the default.
+`StatGroup` wraps several stats onto one row, and a stat in it shares that row. Give a figure a width with `style` when it should not. A hairline above a chart's figures is the group's class, not the default.
 
 ```tsx
 <StatGroup class="border-line border-t pt-3">
@@ -129,26 +129,22 @@ dashed `Grid` behind the wash, so the day's direction is read at a glance.
 
 Gallery atom: no `nsh/base` counterpart. shadcn/ui has no stat either.
 
-| Part        | Props                                                         | Description                                                                                  |
-| ----------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `Stat`      | `label`, `value`, `unit`, `note`, `tone`, `width`, `truncate` | A muted label over a larger value; `tone` colors the value, `truncate` keeps it to one line. |
-| `StatGroup` | —                                                             | A wrapping row of stats, 12 points apart.                                                    |
+| Part        | Props                                                                     | Description                                                                                            |
+| ----------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `Stat`      | `label`, `value`, `unit`, `note`, `tone`, `truncate`, and every view prop | A muted label over a larger value; `tone` colors the value, `truncate` keeps a long value to one line. |
+| `StatGroup` | —                                                                         | A wrapping row of stats, 12 points apart.                                                              |
 
 ### Stat
 
 <!-- api:Stat -->
 
-| Prop        | Type                                           | Default |
-| ----------- | ---------------------------------------------- | ------- |
-| `label`     | `string`                                       |         |
-| `value`     | `string`                                       |         |
-| `unit`      | `string`                                       |         |
-| `note`      | `string`                                       |         |
-| `tone`      | `Live<Tone>`                                   |         |
-| `width`     | `${number}%`                                   |         |
-| `truncate`  | `boolean`                                      |         |
-| `class`     | `string`                                       |         |
-| `classList` | `Record<string, boolean \| null \| undefined>` |         |
-| `style`     | `StyleProp<ViewStyle>`                         |         |
+| Prop       | Type         | Default |
+| ---------- | ------------ | ------- |
+| `label`    | `string`     |         |
+| `value`    | `string`     |         |
+| `unit`     | `string`     |         |
+| `note`     | `string`     |         |
+| `tone`     | `Live<Tone>` |         |
+| `truncate` | `boolean`    |         |
 
 <!-- /api -->

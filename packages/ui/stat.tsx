@@ -1,14 +1,14 @@
 // A stat: a small muted label over a value, for grids of figures.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { StyleProp, ViewProps, ViewStyle } from "nsh";
+import type { ViewProps, ViewStyle } from "nsh";
 import { context, split, Text, View } from "nsh";
 
 import { colors, terminal, toneColor, type Tone } from "../theme";
 import { type Live, read } from "./lib/utils";
 
 /** A figure: its label, its value and the quieter lines around them. */
-export type StatProps = {
+export type StatProps = Omit<ViewProps, "children"> & {
   label: string;
   value: string;
   /** A unit drawn smaller, beside the value (`ms`, `%`). */
@@ -17,14 +17,8 @@ export type StatProps = {
   note?: string;
   /** The value's tone: the text's color by default; a function is read where the figure is drawn. */
   tone?: Live<Tone>;
-  width?: `${number}%`;
+  /** Keep a value that may run long (a display's name) on its one line, ending in an ellipsis. */
   truncate?: boolean;
-  /** Tailwind classes on the figure, after its look. */
-  class?: string;
-  /** Tailwind classes toggled on the figure. */
-  classList?: Record<string, boolean | null | undefined>;
-  /** Style over the figure. `style` wins over `class`. */
-  style?: StyleProp<ViewStyle>;
 };
 
 /** A row of stats: a view's props. The hairline above a chart's figures is the app's class. */
@@ -40,7 +34,6 @@ export function Stat(props: StatProps) {
     "unit",
     "note",
     "tone",
-    "width",
     "truncate",
     "class",
     "classList",
@@ -54,13 +47,13 @@ export function Stat(props: StatProps) {
   };
   // The label above its value in the terminal too: two rows, so stats set
   // side by side keep apart and each value stays under its label. Inside a
-  // `StatGroup`, a stat with no `width` shares the row.
+  // `StatGroup`, a stat shares the row.
   return (
     <View
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[statFrame(grouped, props.width), props.style ?? null]}
+      style={[statFrame(grouped), props.style ?? null]}
     >
       <Text style={{ fontSize: type.label, color: colors.mutedForeground }}>{props.label}</Text>
       <View style={{ flexDirection: "row", alignItems: "baseline", gap: 4 }}>
@@ -112,16 +105,15 @@ const StatGroupContext = context(false);
 const type = { label: 12, value: 15 };
 
 /** The figure's frame with a pointer or a touch screen: a small gap, and a share of the row inside a group. */
-function statFrame(grouped: boolean, width: StatProps["width"]): ViewStyle {
-  return terminal ? terminalStat(width) : pointerStat(grouped, width);
+function statFrame(grouped: boolean): ViewStyle {
+  return terminal ? {} : pointerStat(grouped);
 }
 
-function pointerStat(grouped: boolean, width: StatProps["width"]): ViewStyle {
+function pointerStat(grouped: boolean): ViewStyle {
   return {
-    width,
     gap: 3,
     paddingVertical: 4,
-    ...(grouped && width == null ? { flexGrow: 1, flexBasis: 108, minWidth: 0 } : {}),
+    ...(grouped ? { flexGrow: 1, flexBasis: 108, minWidth: 0 } : {}),
   };
 }
 
@@ -131,11 +123,6 @@ function statGroupRow(): ViewStyle {
 }
 
 // Terminal
-
-/** A figure in the terminal: its width only, the rows themselves the gap. */
-function terminalStat(width: StatProps["width"]): ViewStyle {
-  return { width };
-}
 
 /** Room after a truncated value: 8 points, none in the terminal (the grid is the room). */
 function valuePadEnd(truncate: boolean | undefined): number | undefined {

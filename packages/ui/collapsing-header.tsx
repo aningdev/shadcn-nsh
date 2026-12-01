@@ -1,7 +1,15 @@
 // A collapsing header: a page's header, a picture behind its title, that shrinks into a bar as the
 // page scrolls.
 
-import type { AnimatedNode, AnimatedValue, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
+import type {
+  AnimatedNode,
+  AnimatedValue,
+  JSX,
+  TextProps,
+  TextStyle,
+  ViewProps,
+  ViewStyle,
+} from "nsh";
 import { context, effect, reduceMotion, split, Text, untracked, View } from "nsh";
 
 import { alpha, colors, font, stroke, surface, terminal, TERMINAL_ROW } from "../theme";
@@ -98,13 +106,33 @@ export function CollapsingHeader(props: CollapsingHeaderProps) {
   );
 }
 
+/** The header's backdrop: the picture behind the title, plus every view prop. */
+export type CollapsingHeaderBackdropProps = Omit<ViewProps, "children"> & {
+  children?: JSX.Element;
+};
+
+/** The line over the bar: a string is drawn in the look's type, anything else is laid out as given, plus every view prop. */
+export type CollapsingHeaderDescriptionProps = Omit<ViewProps, "children"> & {
+  children?: string | JSX.Element;
+};
+
+/** The bar's row: every view prop. */
+export type CollapsingHeaderBarProps = Omit<ViewProps, "children"> & {
+  children?: JSX.Element;
+};
+
+/** The header's title: every text prop. An element child is drawn as given, so the text props do not reach it. */
+export type CollapsingHeaderTitleProps = Omit<TextProps, "children"> & {
+  children?: string | JSX.Element;
+};
+
 /**
  * The header's backdrop: the picture behind the title, and the surface of the header's fill that
  * fades in over it as the header collapses. The picture moves and stretches as the page scrolls;
  * draw it in `surface("accent").ink`, or in a color of the app's that reads on the accent. A
  * terminal draws no picture (nothing is drawn, and the space is the header's own).
  */
-export function CollapsingHeaderBackdrop(props: ViewProps) {
+export function CollapsingHeaderBackdrop(props: CollapsingHeaderBackdropProps) {
   const state = collapsingHeaderState();
   const look = collapsingHeaderLook();
   const [, rest] = split(props, ["class", "classList", "style", "children"]);
@@ -129,7 +157,7 @@ export function CollapsingHeaderBackdrop(props: ViewProps) {
  * drawn in the look's type and ink; anything else is laid out as given. It fades out over the
  * first half of the collapse, and is gone by the time the bar stands on its own.
  */
-export function CollapsingHeaderDescription(props: ViewProps) {
+export function CollapsingHeaderDescription(props: CollapsingHeaderDescriptionProps) {
   const state = collapsingHeaderState();
   const look = collapsingHeaderLook();
   const [, rest] = split(props, ["class", "classList", "style", "children"]);
@@ -151,7 +179,7 @@ export function CollapsingHeaderDescription(props: ViewProps) {
  * page — an action, a search button. Its content is centered in the bar, so it does not move as
  * the header collapses.
  */
-export function CollapsingHeaderBar(props: ViewProps) {
+export function CollapsingHeaderBar(props: CollapsingHeaderBarProps) {
   const state = collapsingHeaderState();
   const look = collapsingHeaderLook();
   const [, rest] = split(props, ["class", "classList", "style", "children"]);
@@ -172,7 +200,7 @@ export function CollapsingHeaderBar(props: ViewProps) {
  * bar's title as it collapses, its scale anchored at the edge it starts at. It takes the room the
  * bar's other content leaves (`flexGrow`), and stays on one line.
  */
-export function CollapsingHeaderTitle(props: TextProps) {
+export function CollapsingHeaderTitle(props: CollapsingHeaderTitleProps) {
   const state = collapsingHeaderState();
   const look = collapsingHeaderLook();
   const [mine, rest] = split(props, ["style", "class", "classList", "children"]);

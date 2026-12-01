@@ -359,9 +359,13 @@ function Profile(props: {
               </View>
             </View>
             <View style={{ flexDirection: "row" }}>
-              <Stat label="Projects" value="12" width="33%" />
-              <Stat label="Reviews" value="248" width="33%" />
-              <Stat label="Followers" value={following() ? "1,205" : "1,204"} width="33%" />
+              <Stat label="Projects" value="12" style={{ width: "33%" }} />
+              <Stat label="Reviews" value="248" style={{ width: "33%" }} />
+              <Stat
+                label="Followers"
+                value={following() ? "1,205" : "1,204"}
+                style={{ width: "33%" }}
+              />
             </View>
             <View style={{ flexDirection: "row", gap: 8 }}>
               <Button

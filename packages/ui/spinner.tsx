@@ -1,7 +1,7 @@
 // A spinner: a ring turning with its top arc in one color, the shape of work going on.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { StyleProp, ViewStyle } from "nsh";
+import type { ViewProps, ViewStyle } from "nsh";
 import { reduceMotion, split, View } from "nsh";
 
 import { alpha, control, iconSize } from "../theme";
@@ -10,8 +10,8 @@ import { alpha, control, iconSize } from "../theme";
  * `lg` (12 / 16 / 20 points with a pointer, 16 / 20 / 24 on a touch screen). */
 export type SpinnerSize = "sm" | "default" | "lg";
 
-/** A spinner's props. */
-export interface SpinnerProps {
+/** A spinner's props: its size and tint, plus every view prop (`style`, `class`, `testID`, the accessibility ones), spread on the ring. */
+export type SpinnerProps = Omit<ViewProps, "children"> & {
   /** The theme's icon tier (default `default`): `sm` 12, `default` 16, `lg` 20 points with a
    * pointer (16 / 20 / 24 on a touch screen).
    * @default "default"
@@ -23,13 +23,7 @@ export interface SpinnerProps {
    * recipe's `trackOpacity`: an arc at that much of the tone where the theme states one, and an arc
    * alone where it states `0`. */
   tint: string;
-  /** Tailwind classes on the ring, after its look. */
-  class?: string;
-  /** Tailwind classes toggled on the ring. */
-  classList?: Record<string, boolean | null | undefined>;
-  /** Style over the ring. `style` wins over `class`. */
-  style?: StyleProp<ViewStyle>;
-}
+};
 
 /**
  * A ring turning with its top arc in `tint`: work going on. Its diameter is `diameter` when given,

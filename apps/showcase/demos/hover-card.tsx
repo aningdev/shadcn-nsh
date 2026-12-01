@@ -301,12 +301,12 @@ function Mention(props: {
           </View>
         </View>
         <View style={{ flexDirection: "row" }}>
-          <Stat label="Projects" value={person.projects} width="33%" />
-          <Stat label="Reviews" value={person.reviews} width="33%" />
+          <Stat label="Projects" value={person.projects} style={{ width: "33%" }} />
+          <Stat label="Reviews" value={person.reviews} style={{ width: "33%" }} />
           <Stat
             label="Followers"
             value={grouped(person.followers + (following() ? 1 : 0))}
-            width="33%"
+            style={{ width: "33%" }}
           />
         </View>
         <View style={{ flexDirection: "row", gap: 8 }}>
@@ -629,9 +629,9 @@ function Ticker(props: {
           </Each>
         </View>
         <View style={{ flexDirection: "row" }}>
-          <Stat label="Open" value={quote.open.toFixed(2)} width="33%" />
-          <Stat label="Volume" value={quote.volume} width="33%" />
-          <Stat label="Mkt cap" value={quote.cap} width="33%" />
+          <Stat label="Open" value={quote.open.toFixed(2)} style={{ width: "33%" }} />
+          <Stat label="Volume" value={quote.volume} style={{ width: "33%" }} />
+          <Stat label="Mkt cap" value={quote.cap} style={{ width: "33%" }} />
         </View>
       </PopoverContent>
     </Popover>

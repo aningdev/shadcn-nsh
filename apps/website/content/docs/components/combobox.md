@@ -65,7 +65,7 @@ Combobox
 
 ## Examples
 
-### Disabled and clearable
+### Disabled and cleanable
 
 ```tsx
 <Combobox disabled>…</Combobox>
@@ -173,12 +173,12 @@ The root owns the open flag and the chosen values; `ComboboxContent` mounts [`ns
 | Part              | Props                                                                                                                                                                                                               | Description                                                                                                                            |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `Combobox`        | `value` / `defaultValue` (`string \| null`, or `string[]` with `multiple`), `multiple`, `open` / `defaultOpen`, `disabled`, `cleanable`, `placeholder`, `onChange`, `onOpenChange`, `onOpen`, `onClose`, `onCancel` | The root: one value, or several when `multiple` is set. `onChange` follows that: `{ value: string \| null }` or `{ value: string[] }`. |
-| `ComboboxTrigger` | `children`, `variant`, `disabled`, `testID`, `accessibilityLabel`, `style`                                                                                                                                          | The disclosure at the field's end (a `ComboToggle` by default).                                                                        |
+| `ComboboxTrigger` | a `Button`'s props (`children`, `variant`, `size`, `icon`, `busy`, `disabled`, `class`, `classList`, `style`, `testID`, the accessibility ones)                                                                     | The disclosure at the field's end (a `ComboToggle` by default).                                                                        |
 | `ComboboxContent` | `items` (instead of `ComboboxItem` children), `minWidth`, `children`                                                                                                                                                | The field and the list anchored to it; it mounts `nsh/base` Combobox.                                                                  |
 | `ComboboxItem`    | `value`, `disabled`, `group`, `children` (a string is its title)                                                                                                                                                    | One choice in the list.                                                                                                                |
 | `ComboboxChips`   | `children`: a `(value) => JSX.Element` that draws each one, a `ComboboxChip` by default                                                                                                                             | The chosen values as chips at the field's start (NSH's `prefix`).                                                                      |
-| `ComboboxChip`    | `value`, `children` (its text, the item's title by default), `lead`, `showRemove` (default `true`), `style`                                                                                                         | One value's chip. It has to sit inside `<Combobox>`.                                                                                   |
-| `ComboboxGroup`   | `children`                                                                                                                                                                                                          | A section of the list.                                                                                                                 |
+| `ComboboxChip`    | `value`, `children` (its text, the item's title by default), `lead`, `showRemove` (default `true`), and every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                           | One value's chip. It has to sit inside `<Combobox>`.                                                                                   |
+| `ComboboxGroup`   | `children`, and every view prop                                                                                                                                                                                     | A section of the list.                                                                                                                 |
 | `ComboboxLabel`   | `children` (a string)                                                                                                                                                                                               | A section's name.                                                                                                                      |
 | `ComboboxEmpty`   | `children` (the message)                                                                                                                                                                                            | What the list shows while the query matches nothing.                                                                                   |
 
@@ -224,14 +224,9 @@ The root owns the open flag and the chosen values; `ComboboxContent` mounts [`ns
 
 <!-- api:ComboboxTrigger -->
 
-| Prop                 | Type                                                                | Default       |
-| -------------------- | ------------------------------------------------------------------- | ------------- |
-| `children`           | `string \| JSX.Element`                                             |               |
-| `variant`            | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"secondary"` |
-| `disabled`           | `boolean`                                                           |               |
-| `testID`             | `string`                                                            |               |
-| `accessibilityLabel` | `string`                                                            |               |
-| `style`              | `StyleProp<ViewStyle>`                                              |               |
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
 
 <!-- /api -->
 
@@ -249,15 +244,12 @@ The root owns the open flag and the chosen values; `ComboboxContent` mounts [`ns
 
 <!-- api:ComboboxChip -->
 
-| Prop         | Type                                           | Default  |
-| ------------ | ---------------------------------------------- | -------- |
-| `value`      | `string`                                       |          |
-| `children`   | `string`                                       |          |
-| `lead`       | `JSX.Element`                                  |          |
-| `showRemove` | `boolean`                                      | `"true"` |
-| `class`      | `string`                                       |          |
-| `classList`  | `Record<string, boolean \| null \| undefined>` |          |
-| `style`      | `StyleProp<ViewStyle>`                         |          |
+| Prop         | Type          | Default  |
+| ------------ | ------------- | -------- |
+| `value`      | `string`      |          |
+| `children`   | `string`      |          |
+| `lead`       | `JSX.Element` |          |
+| `showRemove` | `boolean`     | `"true"` |
 
 <!-- /api -->
 
@@ -288,11 +280,9 @@ The root owns the open flag and the chosen values; `ComboboxContent` mounts [`ns
 
 <!-- api:ComboboxGroup -->
 
-| Prop        | Type                                           | Default |
-| ----------- | ---------------------------------------------- | ------- |
-| `children`  | `JSX.Element`                                  |         |
-| `class`     | `string`                                       |         |
-| `classList` | `Record<string, boolean \| null \| undefined>` |         |
+| Prop       | Type          | Default |
+| ---------- | ------------- | ------- |
+| `children` | `JSX.Element` |         |
 
 <!-- /api -->
 

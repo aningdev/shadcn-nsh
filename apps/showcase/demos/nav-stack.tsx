@@ -137,7 +137,7 @@ function Insets() {
       <Each of={edges}>
         {(edge) => (
           <Stat
-            width="25%"
+            style={{ width: "25%" }}
             label={edge()[0].toUpperCase() + edge().slice(1)}
             value={`${Math.round(insets()[edge()])} pt`}
           />
@@ -712,19 +712,19 @@ function NativeBarButtons(_props: { pop: () => void }) {
         <SectionCard title="Filter" note="checked menu item">
           <View style={{ flexDirection: "row" }}>
             <Stat
-              width="33%"
+              style={{ width: "33%" }}
               label="All"
               value={filter() === "all" ? "On" : "—"}
               tone={filter() === "all" ? "success" : "neutral"}
             />
             <Stat
-              width="33%"
+              style={{ width: "33%" }}
               label="Open"
               value={filter() === "open" ? "On" : "—"}
               tone={filter() === "open" ? "success" : "neutral"}
             />
             <Stat
-              width="34%"
+              style={{ width: "34%" }}
               label="Done"
               value={filter() === "done" ? "On" : "—"}
               tone={filter() === "done" ? "success" : "neutral"}
@@ -752,8 +752,13 @@ function Locked(_props: { pop: () => void }) {
       >
         <SectionCard title="Leaving" note="popOnSwipe={false}">
           <View style={{ flexDirection: "row" }}>
-            <Stat width="50%" label="Swipe / predictive" value="Off" tone="destructive" />
-            <Stat width="50%" label="Back buttons" value="On" tone="success" />
+            <Stat
+              style={{ width: "50%" }}
+              label="Swipe / predictive"
+              value="Off"
+              tone="destructive"
+            />
+            <Stat style={{ width: "50%" }} label="Back buttons" value="On" tone="success" />
           </View>
         </SectionCard>
       </Page>

@@ -108,8 +108,8 @@ It stays drawn, as it does under other themes, on macOS and on the web:
   or a part, or any other content prop), a `disabledMatcher` that is not a bare `before` /
   `after` day (a range, a function, a time), a value that is not one day (a range, a time), the
   root's `open` / `defaultOpen` / `cleanable` / `placeholder` or `onOpenChange` / `onOpen` /
-  `onClose` / `onCancel`, children of the content, or a `DatePickerTrigger` with `title`,
-  `placeholder`, `clearable` or `style`.
+  `onClose` / `onCancel`, children of the content, or a `DatePickerTrigger` with `children`,
+  `muted`, `clearSpace`, `class` or `style`.
 
 The theme's field and calendar values no longer draw it: the system owns its size, colors and
 motion.
@@ -119,7 +119,7 @@ motion.
 | Part                | Props                                                                                                                                                 | Description                                                |
 | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | `DatePicker`        | `value` / `defaultValue`, `open` / `defaultOpen`, `disabled`, `cleanable`, `placeholder`, `onChange`, `onOpenChange`, `onOpen`, `onClose`, `onCancel` | Open state and the value                                   |
-| `DatePickerTrigger` | `title` (default the value), `placeholder`, `invalid`, `clearable`, `style`, `testID`, `accessibilityLabel`                                           | A `DateTrigger`, the pressed field that opens the calendar |
+| `DatePickerTrigger` | `children` (default the value), `muted`, `invalid`, `clearSpace`, `class`, `classList`, `style`, `testID`, `accessibilityLabel`                       | A `DateTrigger`, the pressed field that opens the calendar |
 | `DatePickerContent` | `range`, `timePrecision`, `presets`, `numberOfMonths`, `firstDayOfWeek`, …                                                                            | The calendar in the popup                                  |
 
 ### DatePicker
@@ -158,16 +158,18 @@ motion.
 
 <!-- api:DatePickerTrigger -->
 
-| Prop                 | Type                   | Default |
-| -------------------- | ---------------------- | ------- |
-| `id`                 | `string`               |         |
-| `title`              | `string`               |         |
-| `placeholder`        | `boolean`              |         |
-| `invalid`            | `boolean`              | `false` |
-| `clearable`          | `boolean`              |         |
-| `style`              | `StyleProp<ViewStyle>` |         |
-| `testID`             | `string`               |         |
-| `accessibilityLabel` | `string`               |         |
+| Prop                 | Type                                           | Default |
+| -------------------- | ---------------------------------------------- | ------- |
+| `id`                 | `string`                                       |         |
+| `children`           | `string`                                       |         |
+| `muted`              | `boolean`                                      |         |
+| `invalid`            | `boolean`                                      | `false` |
+| `clearSpace`         | `boolean`                                      |         |
+| `class`              | `string`                                       |         |
+| `classList`          | `Record<string, boolean \| null \| undefined>` |         |
+| `style`              | `StyleProp<ViewStyle>`                         |         |
+| `testID`             | `string`                                       |         |
+| `accessibilityLabel` | `string`                                       |         |
 
 <!-- /api -->
 

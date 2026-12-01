@@ -165,26 +165,26 @@ Escape, a backdrop press and a downward swipe close the dialog; turn any of them
 | Part                | Props                                                                                                                                                                 | Description                                                    |
 | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | `Dialog`            | `open`, `defaultOpen`, `onOpenChange({ open, reason })`, `onOpen`, `onClose`, `onCancel`                                                                              | Open state                                                     |
-| `DialogTrigger`     | `children`, `variant`, `disabled`, `style`                                                                                                                            | What opens the dialog                                          |
+| `DialogTrigger`     | a `Button`'s props (`children`, `variant`, `size`, `icon`, `busy`, `disabled`, `class`, `classList`, `style`, `testID`, the accessibility ones)                       | What opens the dialog                                          |
 | `DialogContent`     | `width`, `scroll`, every `nsh/base` Dialog prop (`presentation`); `style` over the card (or `dialogPage` when the system presents it), `backdropStyle` over the scrim | The card                                                       |
-| `DialogTitle`       | `children`; a string takes `dialogTitle`                                                                                                                              | The card's title                                               |
-| `DialogDescription` | `children`; a string takes `dialogText`                                                                                                                               | The muted line under the title                                 |
-| `DialogFooter`      | `children`, `style`                                                                                                                                                   | The row of actions at the card's end, under the scrolling body |
+| `DialogTitle`       | `children`; a string takes `dialogTitle`, and every `Text` prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                     | The card's title                                               |
+| `DialogDescription` | `children`; a string takes `dialogText`, and every `Text` prop                                                                                                        | The muted line under the title                                 |
+| `DialogFooter`      | `children`, and every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                                                     | The row of actions at the card's end, under the scrolling body |
 | `DialogClose`       | As `DialogTrigger`, plus `onPress` before it closes                                                                                                                   | What closes the dialog                                         |
 
 ### Dialog
 
 <!-- api:Dialog -->
 
-| Prop           | Type                                                             | Default |
-| -------------- | ---------------------------------------------------------------- | ------- |
-| `open`         | `boolean \| null`                                                |         |
-| `defaultOpen`  | `boolean`                                                        |         |
-| `children`     | `JSX.Element`                                                    |         |
-| `onOpenChange` | `(event: { open: boolean; reason: DialogChangeReason }) => void` |         |
-| `onOpen`       | `() => void`                                                     |         |
-| `onClose`      | `() => void`                                                     |         |
-| `onCancel`     | `() => void`                                                     |         |
+| Prop           | Type                                                                 | Default |
+| -------------- | -------------------------------------------------------------------- | ------- |
+| `open`         | `boolean \| null`                                                    |         |
+| `defaultOpen`  | `boolean`                                                            |         |
+| `children`     | `JSX.Element`                                                        |         |
+| `onOpenChange` | `(event: { open: boolean; reason: DialogOpenChangeReason }) => void` |         |
+| `onOpen`       | `() => void`                                                         |         |
+| `onClose`      | `() => void`                                                         |         |
+| `onCancel`     | `() => void`                                                         |         |
 
 <!-- /api -->
 
@@ -203,12 +203,9 @@ Escape, a backdrop press and a downward swipe close the dialog; turn any of them
 
 <!-- api:DialogTrigger -->
 
-| Prop       | Type                                                                | Default       |
-| ---------- | ------------------------------------------------------------------- | ------------- |
-| `children` | `string \| JSX.Element`                                             |               |
-| `variant`  | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"secondary"` |
-| `disabled` | `boolean`                                                           |               |
-| `style`    | `StyleProp<ViewStyle>`                                              |               |
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
 
 <!-- /api -->
 
@@ -229,7 +226,6 @@ Escape, a backdrop press and a downward swipe close the dialog; turn any of them
 | Prop       | Type                    | Default |
 | ---------- | ----------------------- | ------- |
 | `children` | `string \| JSX.Element` |         |
-| `style`    | `StyleProp<TextStyle>`  |         |
 
 <!-- /api -->
 
@@ -237,11 +233,10 @@ Escape, a backdrop press and a downward swipe close the dialog; turn any of them
 
 <!-- api:DialogFooter -->
 
-| Prop       | Type                   | Default |
-| ---------- | ---------------------- | ------- |
-| `children` | `JSX.Element`          |         |
-| `style`    | `StyleProp<ViewStyle>` |         |
+| Prop       | Type          | Default |
+| ---------- | ------------- | ------- |
+| `children` | `JSX.Element` |         |
 
 <!-- /api -->
 
-A string child of `DialogTrigger` or `DialogClose` is a `Button`; `variant` picks its look (`secondary` by default). Anything else is drawn as given.
+A string child of `DialogTrigger` or `DialogClose` is a `Button`; `variant` and `size` pick its look. Anything else is drawn as given, and keeps its own look and press: the button props (`variant`, `size`, `icon`, `busy`, `expanded`) do not reach it, while `class`, `classList`, `style`, `testID` and the accessibility props land on the node it draws.

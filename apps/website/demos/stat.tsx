@@ -154,7 +154,7 @@ function App() {
                 label={figure.label}
                 value={valueOf(figure.value, period())}
                 tone={figure.tone}
-                width="31%"
+                style={{ width: "31%" }}
               />
             ))}
           </View>

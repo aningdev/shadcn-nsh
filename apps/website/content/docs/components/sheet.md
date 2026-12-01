@@ -211,10 +211,12 @@ Every prop of [`nsh/base` Sheet](https://nsh.dev/elements/sheet) passes through 
 
 | Part               | Props                                                                                                                                                                                                                                           | Description                                                                                                                                                      |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SheetHeader`      | `style`                                                                                                                                                                                                                                         | The heading block: a title and its description, 2 points apart                                                                                                   |
-| `SheetFooter`      | `style`                                                                                                                                                                                                                                         | The actions, one under the other, each as wide as the panel, 8 points apart                                                                                      |
-| `SheetTitle`       | `children`, `style`                                                                                                                                                                                                                             | The title in `DialogTitle`'s type; a string also names the sheet's dialog for screen readers, unless `SheetContent`'s `accessibilityLabel` says otherwise        |
-| `SheetDescription` | `children`, `style`                                                                                                                                                                                                                             | The description in `DialogDescription`'s type. `nsh/base`'s sheet has no description prop, so it is read as content                                              |
+| `SheetHeader`      | every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                                                                                                                                               | The heading block: a title and its description, 2 points apart                                                                                                   |
+| `SheetFooter`      | every view prop                                                                                                                                                                                                                                 | The actions, one under the other, each as wide as the panel, 8 points apart                                                                                      |
+| `SheetTitle`       | `children`, and every text prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                                                                                                                               | The title in `DialogTitle`'s type; a string also names the sheet's dialog for screen readers, unless `SheetContent`'s `accessibilityLabel` says otherwise        |
+| `SheetDescription` | `children`, and every text prop                                                                                                                                                                                                                 | The description in `DialogDescription`'s type. `nsh/base`'s sheet has no description prop, so it is read as content                                              |
+| `SheetTrigger`     | a `Button`'s props (`children`, `variant`, `size`, `icon`, `busy`, `disabled`, `class`, `classList`, `style`, `testID`, the accessibility ones)                                                                                                 | What opens the sheet; a string child is a `Button`, an element child keeps its own look and press                                                                |
+| `SheetClose`       | as `SheetTrigger`, plus `onPress` before it closes                                                                                                                                                                                              | What closes the sheet                                                                                                                                            |
 | `SheetContent`     | `side` (`"bottom" \| "top" \| "left" \| "right"`, default `"bottom"`), `grabber` (on for `side="bottom"`), `grabberAccessibilityLabel`, `detents`, `detent`, `onDetentChange`, `closeOnSwipe` (on for `side="bottom"`), `footer`, `footerStyle` | Every prop of `nsh/base` Sheet passes through; `popupStyle` and `backdropStyle` go over the look's. `footer` stays at the visible panel's bottom at every detent |
 
 ### Sheet
@@ -249,14 +251,9 @@ Every prop of [`nsh/base` Sheet](https://nsh.dev/elements/sheet) passes through 
 
 <!-- api:SheetTrigger -->
 
-| Prop        | Type                                                                | Default |
-| ----------- | ------------------------------------------------------------------- | ------- |
-| `children`  | `string \| JSX.Element`                                             |         |
-| `variant`   | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` |         |
-| `disabled`  | `boolean`                                                           |         |
-| `class`     | `string`                                                            |         |
-| `classList` | `Record<string, boolean \| null \| undefined>`                      |         |
-| `style`     | `StyleProp<ViewStyle>`                                              |         |
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
 
 <!-- /api -->
 
@@ -274,12 +271,9 @@ Every prop of [`nsh/base` Sheet](https://nsh.dev/elements/sheet) passes through 
 
 <!-- api:SheetHeader -->
 
-| Prop        | Type                                           | Default |
-| ----------- | ---------------------------------------------- | ------- |
-| `children`  | `JSX.Element`                                  |         |
-| `class`     | `string`                                       |         |
-| `classList` | `Record<string, boolean \| null \| undefined>` |         |
-| `style`     | `StyleProp<ViewStyle>`                         |         |
+| Prop       | Type          | Default |
+| ---------- | ------------- | ------- |
+| `children` | `JSX.Element` |         |
 
 <!-- /api -->
 
@@ -287,12 +281,9 @@ Every prop of [`nsh/base` Sheet](https://nsh.dev/elements/sheet) passes through 
 
 <!-- api:SheetFooter -->
 
-| Prop        | Type                                           | Default |
-| ----------- | ---------------------------------------------- | ------- |
-| `children`  | `JSX.Element`                                  |         |
-| `class`     | `string`                                       |         |
-| `classList` | `Record<string, boolean \| null \| undefined>` |         |
-| `style`     | `StyleProp<ViewStyle>`                         |         |
+| Prop       | Type          | Default |
+| ---------- | ------------- | ------- |
+| `children` | `JSX.Element` |         |
 
 <!-- /api -->
 
@@ -300,12 +291,9 @@ Every prop of [`nsh/base` Sheet](https://nsh.dev/elements/sheet) passes through 
 
 <!-- api:SheetTitle -->
 
-| Prop        | Type                                           | Default |
-| ----------- | ---------------------------------------------- | ------- |
-| `children`  | `string \| JSX.Element`                        |         |
-| `class`     | `string`                                       |         |
-| `classList` | `Record<string, boolean \| null \| undefined>` |         |
-| `style`     | `StyleProp<TextStyle>`                         |         |
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
 
 <!-- /api -->
 
@@ -313,11 +301,8 @@ Every prop of [`nsh/base` Sheet](https://nsh.dev/elements/sheet) passes through 
 
 <!-- api:SheetDescription -->
 
-| Prop        | Type                                           | Default |
-| ----------- | ---------------------------------------------- | ------- |
-| `children`  | `string \| JSX.Element`                        |         |
-| `class`     | `string`                                       |         |
-| `classList` | `Record<string, boolean \| null \| undefined>` |         |
-| `style`     | `StyleProp<TextStyle>`                         |         |
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
 
 <!-- /api -->

@@ -1,7 +1,7 @@
 // A split view: the columns, the column header and the sidebar button, in the theme's look, over
 // `nsh/base`'s SplitView.
 
-import type { JSX, StyleProp, TextStyle, ViewStyle } from "nsh";
+import type { JSX, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { context, platform, split, Text, View } from "nsh";
 import {
   NavPage as BaseNavPage,
@@ -83,8 +83,8 @@ export function SplitViewDetail(props: SplitViewColumnProps) {
   return columnPage("detail", props);
 }
 
-/** The bar `SplitViewHeader` draws: its title and the items either side of it. */
-export type SplitViewHeaderProps = {
+/** The bar `SplitViewHeader` draws: its title and the items either side of it, plus every view prop. */
+export type SplitViewHeaderProps = Omit<ViewProps, "children"> & {
   /** Which column's bar: the sidebar's has no hairline (default the content column's). */
   column?: SplitViewColumn;
   /** The page's `title`, shown in the bar on the desktops and the web. */
@@ -93,12 +93,6 @@ export type SplitViewHeaderProps = {
   leading?: JSX.Element;
   /** The bar's trailing item. */
   trailing?: JSX.Element;
-  /** Over the bar's own classes. */
-  class?: string;
-  /** Classes toggled on the bar. `null` turns one off. */
-  classList?: Record<string, boolean | null | undefined>;
-  /** Over the look's. */
-  style?: StyleProp<ViewStyle>;
 };
 
 /**
@@ -144,7 +138,7 @@ export function SplitViewHeader(props: SplitViewHeaderProps) {
 }
 
 /** The sidebar button. Pressing it hides the sidebar, or shows every column. */
-export type SplitViewTriggerProps = {
+export type SplitViewTriggerProps = Omit<ViewProps, "children"> & {
   /**
    * Which columns show. The sidebar is showing for `"automatic"` and `"all"` (and when this is
    * left out), and for `"doubleColumn"` in a split of two columns. A press hides it with
@@ -158,12 +152,6 @@ export type SplitViewTriggerProps = {
   onPress?: () => void;
   /** What screen readers say. Defaults to "Hide the sidebar" or "Show the sidebar". */
   accessibilityLabel?: string;
-  /** Over the button's own classes. */
-  class?: string;
-  /** Classes toggled on the button. `null` turns one off. */
-  classList?: Record<string, boolean | null | undefined>;
-  /** Over the look's. */
-  style?: StyleProp<ViewStyle>;
 };
 
 /**

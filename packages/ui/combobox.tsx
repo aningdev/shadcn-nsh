@@ -1,7 +1,7 @@
 // A combobox: `Combobox` and its parts. The field, chip and chips looks are private.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { InputStyle, JSX, StyleProp, TextStyle, ViewStyle } from "nsh";
+import type { InputStyle, JSX, StyleProp, TextStyle, ViewProps, ViewStyle } from "nsh";
 import {
   cleanup,
   context,
@@ -32,7 +32,7 @@ import {
   shape,
   stroke,
 } from "../theme";
-import { Button, type ButtonVariant } from "./button";
+import { Button, type ButtonProps } from "./button";
 import {
   buttonTriggerEdge,
   buttonTriggerFace,
@@ -162,21 +162,15 @@ export type ComboboxContentProps = Omit<
   children?: JSX.Element;
 };
 
-/** The disclosure at the field's end: the chevron in a square. */
-export type ComboboxTriggerProps = {
-  /** A string is a `Button`'s label; anything else is drawn as given (the default is a `ComboToggle`). */
+/**
+ * The disclosure at the field's end: the chevron in a square. A string child is a `Button`'s
+ * label; anything else is drawn as given (the default is a `ComboToggle`). An element child
+ * keeps its own look and press, so the button props (`variant`, `size`, `icon`, `busy`,
+ * `disabled`, `expanded`) do not reach it; `class`, `classList`, `style`, `testID` and the
+ * accessibility props land on whichever node the child is.
+ */
+export type ComboboxTriggerProps = Omit<ButtonProps, "children"> & {
   children?: string | JSX.Element;
-  /** The button's variant, for a string child (default `secondary`).
-   * @default "secondary"
-   */
-  variant?: ButtonVariant;
-  disabled?: boolean;
-  /** The id UI tests find the toggle by. */
-  testID?: string;
-  /** What screen readers call the toggle (none by default: it draws a chevron only). */
-  accessibilityLabel?: string;
-  /** The string child's button style. */
-  style?: StyleProp<ViewStyle>;
 };
 
 /** The chosen values as chips, before the input (`prefix`). */
@@ -186,7 +180,7 @@ export type ComboboxChipsProps = {
 };
 
 /** One chosen value as a chip: its title, a mark at the start, a remove button at the end. */
-export type ComboboxChipProps = {
+export type ComboboxChipProps = Omit<ViewProps, "children"> & {
   /** The value it holds: its remove button takes it from the root's value, its text is the item's title. */
   value: string;
   /** The chip's text (default: the item's title, else the value). */
@@ -197,11 +191,6 @@ export type ComboboxChipProps = {
    * @default "true"
    */
   showRemove?: boolean;
-  /** Tailwind classes on the chip. The look is style, so these stand alone. */
-  class?: string;
-  /** Tailwind classes toggled on the chip. */
-  classList?: Record<string, boolean | null | undefined>;
-  style?: StyleProp<ViewStyle>;
 };
 
 /** One choice: the string child is the row's title. */
@@ -219,12 +208,8 @@ export type ComboboxEmptyProps = {
 };
 
 /** A section of options under `ComboboxLabel`'s name (the list's header). */
-export type ComboboxGroupProps = {
+export type ComboboxGroupProps = Omit<ViewProps, "children"> & {
   children?: JSX.Element;
-  /** Tailwind classes on the section's box. */
-  class?: string;
-  /** Tailwind classes toggled on the section's box. */
-  classList?: Record<string, boolean | null | undefined>;
 };
 
 /** A section's name. It draws nothing itself: the list's header shows it. */
@@ -341,15 +326,15 @@ export function ComboboxTrigger(props: ComboboxTriggerProps) {
   const disabled = props.disabled ?? ctx.field.disabled();
   ctx.trigger.set(
     typeof kids === "string" ? (
-      <Button
-        {...props}
-        variant={props.variant ?? "secondary"}
-        disabled={disabled}
-        testID={props.testID}
-        accessibilityLabel={props.accessibilityLabel}
-      />
+      <Button {...props} variant={props.variant ?? "secondary"} disabled={disabled} />
     ) : (
-      (kids ?? <ComboToggle open={ctx.open()} id={props.testID} label={props.accessibilityLabel} />)
+      (kids ?? (
+        <ComboToggle
+          open={ctx.open()}
+          id={props.testID}
+          label={props.accessibilityLabel ?? undefined}
+        />
+      ))
     ),
   );
   return null;
@@ -385,6 +370,15 @@ export function ComboboxChips(props: ComboboxChipsProps) {
  */
 export function ComboboxChip(props: ComboboxChipProps) {
   const ctx = useCombobox();
+  const [, rest] = split(props, [
+    "value",
+    "children",
+    "lead",
+    "showRemove",
+    "class",
+    "classList",
+    "style",
+  ]);
   const title = props.children ?? titleOf(ctx, props.value);
   const showRemove = props.showRemove ?? true;
   const look = chipLook({
@@ -397,6 +391,7 @@ export function ComboboxChip(props: ComboboxChipProps) {
   const remove = () => ctx.change({ value: ctx.value().filter((value) => value !== props.value) });
   return (
     <View
+      {...rest}
       class={props.class}
       classList={props.classList}
       style={[look.style, pop?.style ?? null, props.style ?? null]}
@@ -556,12 +551,13 @@ export function ComboboxEmpty(props: ComboboxEmptyProps) {
 /** A section of options: its items take `ComboboxLabel`'s name as their group. */
 export function ComboboxGroup(props: ComboboxGroupProps) {
   const group: ComboboxGroupValue = {};
+  const [, rest] = split(props, ["children", "class", "classList", "style"]);
   // The children sit in a `View`: an nsh web-target bug drops a `context()` provider's value for
   // children that reach it through a nested array (items from a `.map()` beside the
   // `ComboboxLabel`), and a real element between the provider and the array keeps the scope.
   return (
     <ComboboxGroupContext.Provider value={group}>
-      <View class={props.class} classList={props.classList}>
+      <View {...rest} class={props.class} classList={props.classList} style={props.style ?? null}>
         {props.children}
       </View>
     </ComboboxGroupContext.Provider>

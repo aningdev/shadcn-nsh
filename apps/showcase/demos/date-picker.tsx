@@ -252,11 +252,9 @@ export function DatePickerDemo() {
                 last.set(`Due: ${next ?? "none"}`);
               }}
             >
-              <DatePickerTrigger
-                title={dueBasic() ? shortDate(dueBasic()!) : "No due date"}
-                placeholder={!dueBasic()}
-                accessibilityLabel="Due date"
-              />
+              <DatePickerTrigger muted={!dueBasic()} accessibilityLabel="Due date">
+                {dueBasic() ? shortDate(dueBasic()!) : "No due date"}
+              </DatePickerTrigger>
               <DatePickerContent
                 accessibilityLabel="Due date"
                 disabledMatcher={[0, 6]}
@@ -278,11 +276,9 @@ export function DatePickerDemo() {
                 last.set(next ? `Trip: ${next[0]} → ${next[1]}` : "Trip: none");
               }}
             >
-              <DatePickerTrigger
-                title={tripTitle()}
-                placeholder={!trip()}
-                accessibilityLabel="Trip"
-              />
+              <DatePickerTrigger muted={!trip()} accessibilityLabel="Trip">
+                {tripTitle()}
+              </DatePickerTrigger>
               <DatePickerContent
                 range
                 accessibilityLabel="Trip"
@@ -302,11 +298,9 @@ export function DatePickerDemo() {
                 last.set(`Meeting: ${next ?? "none"}`);
               }}
             >
-              <DatePickerTrigger
-                title={meeting() ? shortDate(meeting()!) : "Not scheduled"}
-                placeholder={!meeting()}
-                accessibilityLabel="Meeting"
-              />
+              <DatePickerTrigger muted={!meeting()} accessibilityLabel="Meeting">
+                {meeting() ? shortDate(meeting()!) : "Not scheduled"}
+              </DatePickerTrigger>
               <DatePickerContent
                 accessibilityLabel="Meeting"
                 timePrecision="minute"
@@ -401,11 +395,9 @@ export function DatePickerDemo() {
               last.set(next ? `Stay: ${next[0]} → ${next[1]}` : "Stay: none");
             }}
           >
-            <DatePickerTrigger
-              title={stayTitle()}
-              placeholder={!completeStay()}
-              accessibilityLabel="Stay"
-            />
+            <DatePickerTrigger muted={!completeStay()} accessibilityLabel="Stay">
+              {stayTitle()}
+            </DatePickerTrigger>
             <DatePickerContent
               range
               accessibilityLabel="Stay"
@@ -460,12 +452,9 @@ export function DatePickerDemo() {
                 last.set(`Deadline: ${next ?? "none"}`);
               }}
             >
-              <DatePickerTrigger
-                testID="deadline"
-                title={due() ? dayTitle(due()!) : "None"}
-                placeholder={!due()}
-                accessibilityLabel="Deadline"
-              />
+              <DatePickerTrigger testID="deadline" muted={!due()} accessibilityLabel="Deadline">
+                {due() ? dayTitle(due()!) : "None"}
+              </DatePickerTrigger>
               <DatePickerContent
                 accessibilityLabel="Deadline"
                 presets={quick}
@@ -478,10 +467,9 @@ export function DatePickerDemo() {
           <View style={plainRow({ first: false })}>
             <RowLabel label="Sprint start" detail="Locked once the sprint began" />
             <DatePicker value={iso(addDays(today, -9))} disabled>
-              <DatePickerTrigger
-                title={dayTitle(iso(addDays(today, -9)))}
-                accessibilityLabel="Sprint start"
-              />
+              <DatePickerTrigger accessibilityLabel="Sprint start">
+                {dayTitle(iso(addDays(today, -9)))}
+              </DatePickerTrigger>
               <DatePickerContent accessibilityLabel="Sprint start" />
             </DatePicker>
           </View>
@@ -504,11 +492,9 @@ export function DatePickerDemo() {
               last.set(`Day: ${next ?? "none"}`);
             }}
           >
-            <DatePickerTrigger
-              title={openDay() ? dayTitle(openDay()!) : "Pick a day"}
-              placeholder={!openDay()}
-              accessibilityLabel="Appointment day"
-            />
+            <DatePickerTrigger muted={!openDay()} accessibilityLabel="Appointment day">
+              {openDay() ? dayTitle(openDay()!) : "Pick a day"}
+            </DatePickerTrigger>
             <DatePickerContent
               accessibilityLabel="Appointment day"
               disabledMatcher={slotsClosed}

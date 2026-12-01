@@ -62,21 +62,18 @@ A ring with its top arc in `tint`, turning once every 800 ms; its stroke is an e
 A groove behind the arc is the theme's track form to say: under the sunk form the rest of the ring follows
 `tint` at a quarter, under the tint and hairline forms there is none.
 
-| Part      | Props                      | Description                                                                                                                                                                |
-| --------- | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Spinner` | `size`, `diameter`, `tint` | The ring: `size` the icon tier (`sm`, `default`, `lg`) or `diameter` its size in points; `tint` its arc (under a sunk track form, the rest of it that color at a quarter). |
+| Part      | Props                                           | Description                                                                                                                                                                |
+| --------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Spinner` | `size`, `diameter`, `tint`, and every view prop | The ring: `size` the icon tier (`sm`, `default`, `lg`) or `diameter` its size in points; `tint` its arc (under a sunk track form, the rest of it that color at a quarter). |
 
 ### Spinner
 
 <!-- api:Spinner -->
 
-| Prop        | Type                                           | Default     |
-| ----------- | ---------------------------------------------- | ----------- |
-| `size`      | `"sm" \| "default" \| "lg"`                    | `"default"` |
-| `diameter`  | `number`                                       |             |
-| `tint`      | `string`                                       |             |
-| `class`     | `string`                                       |             |
-| `classList` | `Record<string, boolean \| null \| undefined>` |             |
-| `style`     | `StyleProp<ViewStyle>`                         |             |
+| Prop       | Type                        | Default     |
+| ---------- | --------------------------- | ----------- |
+| `size`     | `"sm" \| "default" \| "lg"` | `"default"` |
+| `diameter` | `number`                    |             |
+| `tint`     | `string`                    |             |
 
 <!-- /api -->

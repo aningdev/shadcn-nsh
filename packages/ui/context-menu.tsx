@@ -1,7 +1,7 @@
 // A context menu: `nsh/base`'s ContextMenu with the shared menu look from `menu.tsx`.
 // This file is the shell only; row and popup looks live in `menu.tsx`.
 
-import type { JSX, StyleProp, ViewStyle } from "nsh";
+import type { JSX, ViewProps } from "nsh";
 import { context, split, View } from "nsh";
 import {
   ContextMenu as BaseContextMenu,
@@ -36,14 +36,9 @@ export type ContextMenuContentProps = Omit<
   children?: JSX.Element;
 };
 
-/** The area that opens the menu, at the pointer (a secondary click or a long press). */
-export type ContextMenuTriggerProps = {
+/** The area that opens the menu, at the pointer (a secondary click or a long press). Its view props land on the wrapper the trigger draws when it has any look or name of its own; an element child stays as given otherwise. */
+export type ContextMenuTriggerProps = Omit<ViewProps, "children"> & {
   children?: JSX.Element;
-  style?: StyleProp<ViewStyle>;
-  /** Tailwind classes on the view that wraps the trigger when `class`, `classList` or `style` is set. */
-  class?: string;
-  /** Tailwind classes toggled on that view. */
-  classList?: Record<string, boolean | null | undefined>;
 };
 
 /** Composition root: a menu opened at the pointer. */
@@ -82,10 +77,17 @@ export function ContextMenuTrigger(props: ContextMenuTriggerProps) {
   // view that wears it — and placed by the menu without building it again on every layout. A
   // region's own children stay live through their getters; the region itself is one element.
   const kids = props.children;
-  const framed = props.style != null || props.class != null || props.classList != null;
+  const [, rest] = split(props, ["children", "class", "classList", "style"]);
+  const framed =
+    props.style != null ||
+    props.class != null ||
+    props.classList != null ||
+    props.testID != null ||
+    props.accessibilityLabel != null;
   ctx.trigger.set(
     framed ? (
       <View
+        {...rest}
         class={joinClass(undefined, props.class)}
         classList={props.classList}
         style={props.style}
