@@ -17,9 +17,11 @@ const rows = Array.from({ length: 60 }, (_, i) => `Entry ${i + 1}`);
 function App() {
   const scroll = createAnimatedValue(0);
   const offset = signal(0);
+  const heights = signal("");
   return (
     <View style={{ width: 320, height: 480 }}>
       <Text>{`offset=${offset()}`}</Text>
+      <Text testID="heights">{heights()}</Text>
       <Scroll
         testID="page"
         accessibilityLabel="Page"
@@ -32,6 +34,9 @@ function App() {
           scroll={scroll}
           expandedHeight={OPEN}
           collapsedHeight={BAR}
+          onHeightsChange={({ open, bar, range }) =>
+            heights.set(`open=${open} bar=${bar} range=${range}`)
+          }
         >
           <CollapsingHeaderBackdrop testID="backdrop">
             <View testID="picture" style={{ width: 40, height: 40 }} />

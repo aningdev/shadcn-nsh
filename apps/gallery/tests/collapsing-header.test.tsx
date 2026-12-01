@@ -1,7 +1,9 @@
 import { expect, open, test } from "nsh/test";
 
 const phone = { platform: "ios" as const, reducedMotion: true };
-const RANGE = 168 - 44;
+const OPEN = 168;
+const BAR = 44;
+const RANGE = OPEN - BAR;
 
 // The collapse is animated styles off `scrollValue`: a headless run draws them but reports the
 // values the app set (`viewStyle`), not the interpolated ones. So these cover what it can see —
@@ -9,6 +11,15 @@ const RANGE = 168 - 44;
 
 const offset = (texts: string[]) =>
   Number(texts.find((line) => line.startsWith("offset="))?.slice("offset=".length));
+
+const heights = (texts: string[]) => texts.find((line) => line.startsWith("open="));
+
+test("the header reports the heights it draws", async () => {
+  const app = await open("./collapsing-header.fixture.tsx", phone);
+  expect(heights(app.texts())).toBe(`open=${OPEN} bar=${BAR} range=${RANGE}`);
+  // The bar it reports is the bar it paints.
+  expect(app.layout("id:bar")?.height).toBe(BAR);
+});
 
 test("a header draws its parts, and the page scrolls under it", async () => {
   const app = await open("./collapsing-header.fixture.tsx", phone);

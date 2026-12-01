@@ -2,11 +2,21 @@
 // page scrolls.
 
 import type { AnimatedNode, AnimatedValue, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
-import { context, reduceMotion, split, Text, View } from "nsh";
+import { context, effect, reduceMotion, split, Text, untracked, View } from "nsh";
 
 import { alpha, colors, font, stroke, surface, terminal, TERMINAL_ROW } from "../theme";
 import { density } from "./lib/surface";
 import { AsText, joinClass } from "./lib/utils";
+
+/** A collapsing header's heights as it draws them, and the scroll it collapses over. */
+export interface CollapsingHeaderHeights {
+  /** The header open. */
+  open: number;
+  /** The bar it collapses to. */
+  bar: number;
+  /** How far the page scrolls while it collapses: `open - bar`. */
+  range: number;
+}
 
 /**
  * A collapsing header's props. Besides these, every `nsh` view prop passes through; `style` goes
@@ -22,6 +32,10 @@ export type CollapsingHeaderProps = ViewProps & {
   /** The height of the bar it collapses to: where the title comes to rest and where the page's
    * headings stick. Read once, when the header is made. */
   collapsedHeight: number;
+  /** Called once, when the header is made, with the heights it draws: a terminal has a character
+   * grid and no half rows, so its `open` and `bar` are whole rows rather than the numbers passed
+   * in. Feed `heights.bar` to a `List`'s `stickyHeaderOffset` so headings meet the bar it draws. */
+  onHeightsChange?: (heights: CollapsingHeaderHeights) => void;
 };
 
 /**
@@ -55,6 +69,7 @@ export function CollapsingHeader(props: CollapsingHeaderProps) {
     "scroll",
     "expandedHeight",
     "collapsedHeight",
+    "onHeightsChange",
     "class",
     "classList",
     "style",
@@ -62,6 +77,9 @@ export function CollapsingHeader(props: CollapsingHeaderProps) {
   ]);
   const look = collapsingHeaderLook();
   const heights = look.heights(mine.expandedHeight, mine.collapsedHeight);
+  // The heights are the header's to draw (a terminal rounds them), so the page learns them from
+  // the header rather than from the look that draws it.
+  effect(() => untracked(() => mine.onHeightsChange?.(heights)));
   const collapsed = mine.scroll.interpolate({
     inputRange: [0, Math.max(1, heights.range)],
     outputRange: [0, 1],
@@ -83,8 +101,8 @@ export function CollapsingHeader(props: CollapsingHeaderProps) {
 /**
  * The header's backdrop: the picture behind the title, and the surface of the header's fill that
  * fades in over it as the header collapses. The picture moves and stretches as the page scrolls;
- * draw it in `collapsingHeaderLook().ink()`, or in a color of the app's that reads on the accent.
- * A terminal draws no picture (nothing is drawn, and the space is the header's own).
+ * draw it in `surface("accent").ink`, or in a color of the app's that reads on the accent. A
+ * terminal draws no picture (nothing is drawn, and the space is the header's own).
  */
 export function CollapsingHeaderBackdrop(props: ViewProps) {
   const state = collapsingHeaderState();
@@ -171,20 +189,9 @@ export function CollapsingHeaderTitle(props: TextProps) {
 }
 
 // Shared collapsing-header primitives
-// Demos and showcase read `collapsingHeaderLook`.
-
-/** A collapsing header's heights as it draws them, and the scroll it collapses over. */
-export interface CollapsingHeaderHeights {
-  /** The header open. */
-  open: number;
-  /** The bar it collapses to. */
-  bar: number;
-  /** How far the page scrolls while it collapses: `open - bar`. */
-  range: number;
-}
 
 /** A collapsing header's parts as the styles they wear: spread each one. */
-export interface CollapsingHeaderLook {
+interface CollapsingHeaderLook {
   /**
    * The two heights the header draws itself with. A terminal has a character grid and no half
    * rows, so there the heights are whole rows of `TERMINAL_ROW` (the ones the app gave, rounded),
@@ -232,7 +239,7 @@ export interface CollapsingHeaderLook {
  * value through `interpolate`, so the header moves on the UI thread and the app runs no code per
  * frame. With reduced motion the picture stands still; a terminal draws whole rows and no picture.
  */
-export function collapsingHeaderLook(): CollapsingHeaderLook {
+function collapsingHeaderLook(): CollapsingHeaderLook {
   const ink = (): string => surface("accent").ink;
   return {
     heights: (expandedHeight: number, collapsedHeight: number): CollapsingHeaderHeights => {

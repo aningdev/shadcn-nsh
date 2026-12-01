@@ -4,6 +4,7 @@
 
 ### Added
 
+- **`CollapsingHeader` reports the heights it draws (#579).** `onHeightsChange` is called once with `{ open, bar, range }`, the heights the header paints, so a list sticking its headings under the collapsed bar passes the reported `bar` to `stickyHeaderOffset` instead of reading the component's look; a terminal rounds them to whole rows. The week example in `collapsing-header.md` uses it.
 - **`Plot` is a shell that wears the library's cross line and hover dot (#567).** A plain `<Plot>` now draws a hairline of the text color under the pointer and a 10-point ringed dot on the row, so a chart no longer repeats `plotCrossLine()` and `plotDotClass` on every plot. `crossLine="band"` makes the line a faint band the width of a bar's band, and `crossLine={false}` leaves it out; a mark keeps styling its own dot (`hoverDotStyle={plotHoverDot(color)}`).
 - **A `Slider`'s value takes a formatter, and the column it sits in takes a class and a style (#568).** `showValue` now takes a function as well as `true`: `showValue={(value) => `${value}%`}` prints a percentage, a decibel or a clock without a `Text` of your own standing in the readout's place; a range formats each end, joined by an en dash. An uncontrolled slider's readout now follows the user instead of printing its first value. `valueClass` and `valueStyle` restyle that column over the 42-point default, and a child still replaces it whole. `slider.md` shows each form.
 - **A tooltip takes a shortcut and rich rows (#566).** `TooltipContent` gains `shortcut`, a key shown muted beside the label (under it in a `rich` bubble), and `title` for a `rich` bubble's heading. The new `TooltipRow` draws an avatar or icon, its label and a muted note at the row's end, so a `rich` bubble needs no hand-styled `Text`s; the shortcut and the note take 72% of the inverse ink, quieter than the label.
@@ -13,6 +14,7 @@
 
 ### Changed
 
+- **`collapsingHeaderLook` is private, as looks are (#579).** No app, demo or doc reads it: the demos learn the bar's height from `onHeightsChange` and draw the picture's rings in `surface("accent").ink`, and `collapsing-header.md` loses its look recipe.
 - **`navPageLook` and `itemLook` are private, as looks are (#570).** No app, demo or doc reads either: the demo puts `ItemDescription` at a row's end, a header that is not `PageHeader` is drawn from the theme's `header.headerStyle` roles, and `item.md` points a row the app draws itself at the parts. `item.tsx` no longer claims `nav-stack` wears its look.
 - **`textViewClasses` and `textViewCaretClass` are private (#565).** The text view already merges its own classes by part, so spread nothing into `classes` to keep them; `streamingCaret` and `TextViewCaret` replace the caret's class.
 - **A tooltip's text looks are private (#566).** `tooltipTextStyle()` and `tooltipNote()` were the bubble's own look, and the second drew exactly what the first did while the docs called it quieter. Both are gone from the exports: `TooltipContent`'s `shortcut` and `TooltipRow`'s `note` draw that type and ink, and an app that needs another look builds it from `surface("inverse").ink` and `font.size("detail")`.

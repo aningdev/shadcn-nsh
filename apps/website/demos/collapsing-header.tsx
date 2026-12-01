@@ -1,13 +1,12 @@
 // A collapsing header's scenes: a week's page under a header that shrinks into a bar as it
 // scrolls, and the same header with a page action in the bar. The scroll link is `nsh`'s
 // (`scrollValue`); each scene bounds its page so the header has a window to collapse in.
-import { alpha, colors, stroke } from "@shadcn-nsh/theme";
+import { alpha, colors, stroke, surface } from "@shadcn-nsh/theme";
 import { createAnimatedValue, List, mount, Scroll, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import {
   CollapsingHeader,
-  collapsingHeaderLook,
   CollapsingHeaderBackdrop,
   CollapsingHeaderBar,
   CollapsingHeaderDescription,
@@ -21,8 +20,6 @@ import { desktop, ui } from "./stage";
 /** How tall the header is open and the bar it comes to: a phone's header, a desktop's toolbar. */
 const OPEN = desktop ? 168 : 220;
 const BAR = desktop ? 44 : 56;
-/** The bar as the header draws it (whole rows in a terminal): where the page's headings stick. */
-const heights = collapsingHeaderLook().heights(OPEN, BAR);
 
 type Row = { week: number } | { title: string; detail: string };
 
@@ -38,10 +35,17 @@ const weeks = rows.flatMap((row, index) => ("week" in row ? [index] : []));
 /** The week's page: the header, then the rows, sticking their headings under the bar. */
 function Week() {
   const scroll = createAnimatedValue(0);
-  const look = collapsingHeaderLook();
+  // The bar as the header draws it (whole rows in a terminal): where the headings stick.
+  const bar = signal(BAR);
   return (
     <Scroll testID="page" scrollValue={scroll} style={{ flex: 1 }}>
-      <CollapsingHeader testID="header" scroll={scroll} expandedHeight={OPEN} collapsedHeight={BAR}>
+      <CollapsingHeader
+        testID="header"
+        scroll={scroll}
+        expandedHeight={OPEN}
+        collapsedHeight={BAR}
+        onHeightsChange={(heights) => bar.set(heights.bar)}
+      >
         <CollapsingHeaderBackdrop>
           <Each of={[1, 2, 3, 4]}>
             {(n) => (
@@ -54,7 +58,7 @@ function Week() {
                   height: n() * 104,
                   borderRadius: n() * 52,
                   borderWidth: 1,
-                  borderColor: alpha(look.ink(), 0.1 - n() * 0.015),
+                  borderColor: alpha(surface("accent").ink, 0.1 - n() * 0.015),
                 }}
               />
             )}
@@ -70,7 +74,7 @@ function Week() {
         each={rows}
         estimatedItemSize={density.row}
         stickyHeaderIndices={weeks}
-        stickyHeaderOffset={heights.bar}
+        stickyHeaderOffset={bar()}
       >
         {(row) => (
           <If
@@ -134,7 +138,6 @@ function Week() {
 function Starred() {
   const scroll = createAnimatedValue(0);
   const starred = signal(false);
-  const look = collapsingHeaderLook();
   return (
     <View style={{ gap: 10 }}>
       <View style={{ height: 240, ...sectionSurface(), overflow: "hidden" }}>
@@ -157,7 +160,7 @@ function Starred() {
                       height: n() * 104,
                       borderRadius: n() * 52,
                       borderWidth: 1,
-                      borderColor: alpha(look.ink(), 0.1 - n() * 0.015),
+                      borderColor: alpha(surface("accent").ink, 0.1 - n() * 0.015),
                     }}
                   />
                 )}
