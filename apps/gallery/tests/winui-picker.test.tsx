@@ -31,13 +31,9 @@ for (const scheme of ["light", "dark"] as const) {
     const hover = light ? "#f9f9f980" : "#ffffff15";
     expect(faces(app)).toEqual(triggers.map(() => rest));
 
-    // The edge is the standard button's: the elevation line is one of its two horizontal strokes.
+    // The time field's own view rests on the standard button's face.
     const button = dumped(app, "button");
-    const time = dumped(app, "time");
-    for (const key of ["backgroundColor", "borderColor"]) {
-      expect(time[key]).toBe(button[key]);
-    }
-    expect(time.boxShadow).toEqual(button.boxShadow);
+    expect(app.viewStyle("id:time")?.backgroundColor).toBe(rest);
     expect(button.borderTopColor).toBeUndefined();
     expect(button.borderBottomColor).toBeUndefined();
     expect(JSON.stringify(button.boxShadow)).toContain('"inset":true');

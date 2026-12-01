@@ -1,18 +1,25 @@
 // A time field: the well of `timeFieldClass` and the segments of the date picker's time row, and the
 // `TimeField` that wears them.
 
-import type { ViewRef } from "nsh";
-import { signal, split } from "nsh";
+import type { ViewRef, ViewStyle } from "nsh";
+import { platform, reduceMotion, signal, split } from "nsh";
 import { TimeField as BaseTimeField, type TimeFieldProps as BaseTimeFieldProps } from "nsh/base";
 import { DateTimePicker as SystemDateTimePicker } from "nsh/mobile";
 
-import { systemControls } from "../theme";
+import { colors, feedback, focusRing, systemControls, terminal } from "../theme";
 import { calendarLook, TimeSegment } from "./calendar";
-import { timeFieldLook } from "./lib/field-look";
+import {
+  buttonTriggerEdge,
+  buttonTriggerFace,
+  fieldLook,
+  fieldSize,
+  timeFieldClass,
+  triggerIsButton,
+} from "./lib/field-look";
 import { joinFieldState } from "./lib/field-state";
 import { useLabelName, useLabelTarget } from "./lib/label-target";
 import { fitsSystemControl, type SystemControlProps } from "./lib/system-props";
-import { joinClass } from "./lib/utils";
+import { joinClass, type Live, read } from "./lib/utils";
 
 /**
  * `nsh/base`'s TimeField in the look of `timeFieldLook`, its segments and its `:` the ones of the
@@ -118,6 +125,59 @@ export function TimeField(props: TimeFieldProps) {
       />
     </If>
   );
+}
+
+const pointer = platform.desktop;
+
+/**
+ * A time field's props (`style`, `hoverStyle`, `focusWithinStyle`, `disabledStyle`, and `class` in a
+ * terminal): aligns the well with `fieldLook()` so segments share the theme's field fill, corners,
+ * edge widths, and smooth focus halo. Where the theme rests a picker as a standard button
+ * (`field.trigger`), the box wears that button's face, edge, hover and focus ring instead.
+ */
+function timeFieldLook(o?: {
+  invalid?: Live<boolean>;
+  disabled?: Live<boolean>;
+  style?: Live<ViewStyle>;
+}) {
+  const box = (): ViewStyle => ({
+    height: fieldSize.height,
+    paddingHorizontal: pointer ? 8 : 12,
+    ...read(o?.style),
+  });
+  const replaced = () => !!read(o?.disabled) && feedback.disabled.replaceFace;
+  const well = fieldLook({
+    invalid: o?.invalid,
+    disabled: o?.disabled,
+    style: box,
+  });
+  return {
+    get class(): string {
+      return terminal ? timeFieldClass() : "";
+    },
+    get style(): ViewStyle {
+      if (!triggerIsButton()) return well.style;
+      return {
+        flexDirection: "row",
+        alignItems: "center",
+        ...buttonTriggerFace(replaced() ? feedback.disabled.style : null),
+        ...(read(o?.invalid) ? buttonTriggerEdge(colors.destructive) : {}),
+        transitionProperty: "border-color, background-color, opacity",
+        transitionDuration: reduceMotion() ? 0 : 150,
+        ...box(),
+      };
+    },
+    get hoverStyle(): ViewStyle | undefined {
+      if (!triggerIsButton()) return well.hoverStyle;
+      return read(o?.invalid) || read(o?.disabled) ? undefined : feedback.hoverSurface();
+    },
+    get focusWithinStyle(): ViewStyle {
+      return triggerIsButton() ? focusRing() : well.focusWithinStyle;
+    },
+    get disabledStyle(): ViewStyle {
+      return well.disabledStyle;
+    },
+  };
 }
 
 /** A wall-clock `HH:mm` time, as `nsh/mobile`'s `DateTimePicker` takes it; one with seconds has no

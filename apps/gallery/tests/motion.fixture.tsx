@@ -6,8 +6,6 @@ import {
   Button,
   buttonLook,
   edgeClass,
-  numberInputClasses,
-  optionClass,
   popInStyles,
   pressSink,
   progressGlide,
@@ -35,12 +33,10 @@ function App() {
   // The close control's transition is `pressTransition("background-color")` spread onto its style.
   const close = { style: pressTransition("background-color") };
   const classes = [
-    optionClass,
     "transition-transform duration-200 group-aria-expanded:rotate-180 motion-reduce:transition-none",
     "transition-transform duration-150 motion-reduce:transition-none",
     "group rounded-md transition-colors duration-150 motion-reduce:transition-none hover:bg-accent active:opacity-70",
     edgeClass({ rest: "border-input", hover: "border-faint" }),
-    numberInputClasses.press,
     progressGlide,
     "transition duration-150 motion-reduce:transition-none",
     "scale-75 items-center justify-center opacity-0 transition duration-150 ease-out group-checked:scale-100 group-checked:opacity-100 motion-reduce:transition-none",

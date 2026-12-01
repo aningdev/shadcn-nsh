@@ -94,11 +94,6 @@ export function listboxPopupStarting(): ViewStyle | undefined {
 const OPTION_BASE =
   "group border border-transparent transition-colors duration-100 motion-reduce:transition-none active:opacity-70 disabled:opacity-50";
 
-/** The base of an option row: its edge, transition and press/disabled states. The highlight is
- * derived per theme by `listboxProps()`, read where the list is drawn; this class keeps the states
- * a look needs when the app composes its own row class. */
-export const optionClass = OPTION_BASE;
-
 /**
  * What a select's or combobox's list takes besides its items (spread it):
  * 4 points from the trigger, 8 from the window's edges, the popup or sheet,

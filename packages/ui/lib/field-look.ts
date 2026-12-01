@@ -12,7 +12,6 @@ import {
   control,
   cornerCurve,
   feedback,
-  focusRing,
   font,
   metrics,
   rounded,
@@ -766,55 +765,4 @@ export function timeFieldClass(): string {
     fieldEdgeClass(field),
     edgeClass({ rest: "border-input", hover: "border-faint", hoverVariant: "enabled:hover" }),
   ].join(" ");
-}
-
-/**
- * A time field's props (`style`, `hoverStyle`, `focusWithinStyle`, `disabledStyle`, and `class` in a
- * terminal): aligns the well with `fieldLook()` so segments share the theme's field fill, corners,
- * edge widths, and smooth focus halo. Where the theme rests a picker as a standard button
- * (`field.trigger`), the box wears that button's face, edge, hover and focus ring instead.
- */
-export function timeFieldLook(o?: {
-  invalid?: Live<boolean>;
-  disabled?: Live<boolean>;
-  style?: Live<ViewStyle>;
-}) {
-  const box = (): ViewStyle => ({
-    height: fieldSize.height,
-    paddingHorizontal: pointer ? 8 : 12,
-    ...read(o?.style),
-  });
-  const replaced = () => !!read(o?.disabled) && feedback.disabled.replaceFace;
-  const well = fieldLook({
-    invalid: o?.invalid,
-    disabled: o?.disabled,
-    style: box,
-  });
-  return {
-    get class(): string {
-      return terminal ? timeFieldClass() : "";
-    },
-    get style(): ViewStyle {
-      if (!triggerIsButton()) return well.style;
-      return {
-        flexDirection: "row",
-        alignItems: "center",
-        ...buttonTriggerFace(replaced() ? feedback.disabled.style : null),
-        ...(read(o?.invalid) ? buttonTriggerEdge(colors.destructive) : {}),
-        transitionProperty: "border-color, background-color, opacity",
-        transitionDuration: reduceMotion() ? 0 : 150,
-        ...box(),
-      };
-    },
-    get hoverStyle(): ViewStyle | undefined {
-      if (!triggerIsButton()) return well.hoverStyle;
-      return read(o?.invalid) || read(o?.disabled) ? undefined : feedback.hoverSurface();
-    },
-    get focusWithinStyle(): ViewStyle {
-      return triggerIsButton() ? focusRing() : well.focusWithinStyle;
-    },
-    get disabledStyle(): ViewStyle {
-      return well.disabledStyle;
-    },
-  };
 }

@@ -33,7 +33,7 @@ export type AccordionHeaderProps = BaseAccordionHeaderProps;
 /**
  * Expands the item. String children are the title; a trailing chevron is always drawn, and
  * children of the app's own (an icon, a title and a summary, a badge) sit before it in one row.
- * Row options (`first`, `start`) feed `disclosureTriggerLook`.
+ * Row options (`first`, `start`) feed the disclosure row.
  */
 export type AccordionTriggerProps = Omit<BaseAccordionTriggerProps, "children"> & {
   /**
@@ -230,7 +230,7 @@ export function DisclosureChevron(props: DisclosureChevronProps) {
 }
 
 // Shared accordion primitives
-// `collapsible` wears `disclosureTriggerLook` and `disclosurePanel`.
+// `collapsible` imports the internal disclosure look and `disclosurePanel`.
 
 /** Options of `disclosureTriggerLook`: a row's (`listRow`). */
 export type DisclosureTriggerOptions = ListRowOptions;

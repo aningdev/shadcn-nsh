@@ -2,6 +2,7 @@ import {
   activeSpec,
   colors,
   control,
+  controlHeight,
   currentTheme,
   EDGE_WIDTH,
   insetEdge,
@@ -17,7 +18,6 @@ import materialTheme from "../../../packages/theme/themes/material/index";
 import winuiTheme from "../../../packages/theme/themes/winui/index";
 import {
   Button,
-  calendarLook,
   Checkbox,
   CheckboxMark,
   progressRail,
@@ -105,7 +105,7 @@ function App() {
       <Text>{`line=${controlSize.tabs}|${stroke.hairline}`}</Text>
       {/* The sheet grabber is private to `sheet.tsx`: 36×5 in every theme. */}
       <Text>{`grabber=36x5`}</Text>
-      <Text>{`calendar=${calendarLook.cell}`}</Text>
+      <Text>{`calendar=${controlHeight.md}`}</Text>
       <Text>{`edge=${EDGE_WIDTH}|${outerEdge("red", "none")}|${outerEdge("red", "0 1px 2px black")}|${outerEdge(undefined, "none")}|${insetEdge("red", "none")}`}</Text>
       <Text testID="theme">{`theme:${currentTheme() ?? "build-time"}`}</Text>
       <Checkbox accessibilityLabel="Box">Accept</Checkbox>

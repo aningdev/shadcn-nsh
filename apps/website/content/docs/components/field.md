@@ -258,5 +258,4 @@ Every view prop passes through the parts drawn as views, and every text prop the
 texts. `style` goes over the look's, so a width or a gap on a part wins.
 
 `FieldError`'s `errors` is `Array<{ message?: string } | undefined>`, as a form library reports them
-(a field may collect several). `fieldFamilyLook()` is exported for a field the app draws itself —
-the same look without the parts; it is not `fieldLook()`, which is the input's well.
+(a field may collect several).

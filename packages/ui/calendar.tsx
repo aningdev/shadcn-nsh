@@ -219,7 +219,8 @@ function columnOf(date: string, firstDay: number) {
   return (day - firstDay + 7) % 7;
 }
 
-// Shared calendar primitives. `date-picker`, `time-field` and `time-field.ref` read `calendarLook`.
+// Shared calendar primitives, read by `date-picker` and `time-field`; not part of the package's
+// app-facing exports.
 
 /**
  * The calendar's parts, besides its popup: `itemClass` its items (pressed

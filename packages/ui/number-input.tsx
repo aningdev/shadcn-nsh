@@ -1,5 +1,4 @@
 // A number input: `NumberInput`. The well, text and steppers are private.
-// `numberInputClasses` stays shared: gallery tests read its frame class.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { InputStyle, ViewStyle } from "nsh";
@@ -124,7 +123,7 @@ export function NumberInput(props: NumberInputProps) {
   );
 }
 
-// Shared number-input primitives. Gallery tests read `frame` and `press`.
+// Private number-input primitives.
 
 const pointer = platform.desktop;
 
@@ -142,7 +141,7 @@ const press = terminal
  * `width` is a button's width class (`w-8`). In a terminal the input is one band
  * a row high, its steppers at the band's end.
  */
-export const numberInputClasses = {
+const numberInputClasses = {
   /** The well: its corners and edge are the theme's field, read where it is drawn. */
   get frame(): string {
     if (terminal) return numberInputInvalidFrame(true);
