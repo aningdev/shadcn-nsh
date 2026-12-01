@@ -208,10 +208,22 @@ export function sliderLook(o: SliderLookOptions = {}) {
     get thumbClass(): string {
       const h = slots();
       const focusRingClass = "focus-visible:outline-3 focus-visible:outline-ring/50";
-      // A press swells the knob (a touch screen's 20 points reach 32): as a transform, so the
-      // thumb grows around its own middle and nothing re-measures the band.
-      const press = Number((h.knobPressedWidth / h.knobWidth).toFixed(4));
-      const pressMod = press === 1 ? "" : `active:scale-[${press}]`;
+      // A press swells the knob (a touch screen's 24 points reach 32): as a transform, so the
+      // thumb grows around its own middle and nothing re-measures the band. Each axis scales from
+      // its own resolved pressed size, so a non-uniform one keeps its shape; a vertical slider
+      // draws the knob's height as its width, so the two axes swap with it.
+      const restW = vertical ? h.knobHeight : h.knobWidth;
+      const restH = vertical ? h.knobWidth : h.knobHeight;
+      const pressW = vertical ? h.knobPressedHeight : h.knobPressedWidth;
+      const pressH = vertical ? h.knobPressedWidth : h.knobPressedHeight;
+      const sx = Number((pressW / restW).toFixed(4));
+      const sy = Number((pressH / restH).toFixed(4));
+      const pressMod =
+        sx === 1 && sy === 1
+          ? ""
+          : sx === sy
+            ? `active:scale-[${sx}]`
+            : `active:scale-x-[${sx}] active:scale-y-[${sy}]`;
       // A disc with its own dot (WinUI): the disc is the border, the dot is the fill. Hover and
       // press change the border's width, so the dot grows and shrinks inside a disc that stays put.
       // The resting width is a class too: a style outranks a class, so a width in `thumbStyle`
@@ -228,18 +240,6 @@ export function sliderLook(o: SliderLookOptions = {}) {
           .filter(Boolean)
           .join(" ");
       }
-      if (h.mark > 0) {
-        const outer = h.knobWidth - 2 * EDGE_WIDTH;
-        const rim = (outer - h.mark) / 2;
-        return [
-          `w-[${outer}px] h-[${outer}px] rounded-full border-solid border-popover border-[${rim}px]`,
-          fade,
-          pressMod,
-          focusRingClass,
-        ]
-          .filter(Boolean)
-          .join(" ");
-      }
       return ["rounded-full", fade, pressMod, focusRingClass].filter(Boolean).join(" ");
     },
     get thumbStyle(): ViewStyle {
@@ -250,12 +250,6 @@ export function sliderLook(o: SliderLookOptions = {}) {
           height: h.knobHeight,
           backgroundColor: h.dot.color,
           borderColor: h.knobStyle.backgroundColor,
-          boxShadow: outerEdge(h.knobEdgeColor ?? undefined, h.knobShadow, EDGE_WIDTH),
-        };
-      }
-      if (h.mark > 0) {
-        return {
-          backgroundColor: colors.primary,
           boxShadow: outerEdge(h.knobEdgeColor ?? undefined, h.knobShadow, EDGE_WIDTH),
         };
       }

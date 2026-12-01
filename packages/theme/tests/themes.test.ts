@@ -16,7 +16,6 @@ const SURFACE_ROLES: readonly SurfaceRole[] = [
   "chrome",
   "raised",
   "inset",
-  "channel",
   "plate",
   "overlay",
   "modal",
@@ -62,7 +61,7 @@ describe("Theme v5 theme definitions & exported theme.json", () => {
   const expectedDarkKeys = Object.keys(nshGallery.theme.cssVars.dark).sort();
 
   for (const entry of ALL_THEMES) {
-    test(`${entry.id}: has identical 21 light/dark keys, no removed keys, and all 12 surfaces`, () => {
+    test(`${entry.id}: has identical 21 light/dark keys, no removed keys, and all ${SURFACE_ROLES.length} surfaces`, () => {
       const lightKeys = Object.keys(entry.theme.cssVars.light).sort();
       const darkKeys = Object.keys(entry.theme.cssVars.dark).sort();
       expect(lightKeys).toEqual(expectedLightKeys);
@@ -95,9 +94,9 @@ describe("Theme v5 theme definitions & exported theme.json", () => {
     // Material grows switch knob on checked; others degenerate to "same"
     expect(byId.material!.spec.controls.switch.knob.on).not.toBe("same");
     expect(byId.shadcn!.spec.controls.switch.knob.on).toBe("same");
-    // WinUI slider carries tiered inner center dot diameter; others degenerate to 0
-    expect(byId.winui!.spec.controls.slider.mark).toEqual({ pointer: 12, touch: 16 });
-    expect(byId.shadcn!.spec.controls.slider.mark).toBe(0);
+    // WinUI's slider thumb is a disc with an inner dot; others keep one disc
+    expect(byId.winui!.spec.controls.slider.knob.dot?.size).toEqual({ pointer: 12, touch: 16 });
+    expect(byId.shadcn!.spec.controls.slider.knob.dot).toBeUndefined();
     // Double focus style uses innerColor only on WinUI
     expect(byId.winui!.spec.feedback.focus.style).toBe("double");
   });

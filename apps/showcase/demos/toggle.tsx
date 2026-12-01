@@ -332,7 +332,7 @@ function Views() {
   const view = signal<"grid" | "list">("grid");
   const seg = pointer ? 32 : 40;
   const inset = 2;
-  const channel = () => surface("channel").style;
+  const rail = () => surface("inset").style;
   const plate = () => surface("plate").style;
   const borderW = (s: ViewStyle) =>
     s.borderColor === undefined || s.borderColor === "transparent" ? 0 : 1;
@@ -450,8 +450,8 @@ function Views() {
           gap: 0,
           padding: inset,
           ...rounded(shape.control),
-          ...channel(),
-          borderWidth: borderW(channel()),
+          ...rail(),
+          borderWidth: borderW(rail()),
         }}
       >
         {/* The thumb, in points: a terminal's Cells show the selected toggle as its own band instead. */}

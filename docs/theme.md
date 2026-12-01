@@ -34,10 +34,10 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 | `tokens`         | 上面的调色板，外加 `tintAlpha`、可选的 `tints` 与 `chart`                                               |
 | `metrics`        | `pointer` / `touch` 两档的高度、图标、密度、控件 padding、行 inset、命中区，以及 `stroke` 与字重 / 字距 |
 | `elevation`      | 每种外观的影子刻度：`sm` / `md` / `lg` / `xl` / `inset`，可选 `edgeSurface` / `edgeAccent`              |
-| `surfaces`       | 12 个结构面（`chrome` 是页面旁的窗口框层：侧边栏与它上方的标题栏带，无投影）                            |
+| `surfaces`       | 11 个结构面（`chrome` 是页面旁的窗口框层：侧边栏与它上方的标题栏带，无投影）                            |
 | `feedback`       | `hover` / `press` / `focus` / `disabled` / `passive`                                                    |
 | `motion`         | 四档时长、弹簧、入场与主题切换预设                                                                      |
-| `controls`       | 13 组控件槽                                                                                             |
+| `controls`       | 12 组控件槽                                                                                             |
 | `systemControls` | 由系统来画控件的平台（`"ios"`、`"android"`），可选；见下文「系统控件」                                  |
 | `meta`           | 给人读的概述、对比度豁免 `contrastWaivers`、不上格尺寸的 `scaleCitations`                               |
 
@@ -47,7 +47,7 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 
 ## 颜色、透明度、圆角、字体
 
-颜色只来自角色。组件、`lib` 与演示里不写颜色字面量（P3）。带透明度写成 `oklch(L C H / a)`，或 `{ color, alpha }` / `{ tint, alpha }`。`tints.brand|info|success|warning|destructive` 默认由 `tintAlpha` 从对应角色算出；主题可以在 `tokens.tints` 里改成实色（Material 的 tonal container、WinUI 的浅底就是这样）。`chart` 默认是 `[brand, info, success, warning, destructive]` 五色，主题可以整组换掉。
+颜色只来自角色。组件、`lib` 与演示里不写颜色字面量。带透明度写成 `oklch(L C H / a)`，或 `{ color, alpha }` / `{ tint, alpha }`。`tints.brand|info|success|warning|destructive` 默认由 `tintAlpha` 从对应角色算出；主题可以在 `tokens.tints` 里改成实色（Material 的 tonal container、WinUI 的浅底就是这样）。`chart` 默认是 `[brand, info, success, warning, destructive]` 五色，主题可以整组换掉。
 
 `bun run theme:contrast` 查 WCAG 2 AA：正文 4.5:1，图标与大字 3:1。平台官方画法低于这个比值的对子写在该主题的 `meta.contrastWaivers`（`fg`、`bg`、`source`），不再失败的豁免或指向不存在的角色都是错误。选中或悬停的填充与 `background` / `card` / `popover` 的 OKLCH 亮度差至少 `0.015`，没有豁免。
 
@@ -67,7 +67,7 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 
 ## 控件槽位
 
-13 组，组件按值画一种画法，不按主题名分支。边宽 `0` 或边色等于底就是填充；`"full"` 是胶囊；旋钮按下尺寸与静止相同则没有形变，不同则绕中心变大（`expand`）；按下不让旋钮离开原位，桌面端松开时按下态先于新值结束，偏移的旋钮会先回弹再滑走。
+12 组，组件按值画一种画法，不按主题名分支。边宽 `0` 或边色等于底就是填充；`"full"` 是胶囊；旋钮按下尺寸与静止相同则没有形变，不同则绕中心变大（`expand`）；按下不让旋钮离开原位，桌面端松开时按下态先于新值结束，偏移的旋钮会先回弹再滑走。
 
 | 槽         | 主题通常在这里分叉                                                                                                                      |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -76,7 +76,7 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 | `field`    | 底色（静止、悬停、焦点）、静止时铺的表面、四边还是只有底边、焦点画法、选择器触发器静止时的样子                                          |
 | `choice`   | 盒尺寸、圆角、未选底、边宽、勾选后面；选中点 `mark`，可选 `markHover` / `markPressed` / `markEdge`；网格单元（日历的日期）的圆角 `cell` |
 | `switch`   | 轨道与旋钮的宽高、关时的边、按下时旋钮是否变大                                                                                          |
-| `slider`   | 轨高、旋钮尺寸、可选的内点 `mark`（WinUI 的环）；`knob.dot` 是盘内的强调点                                                              |
+| `slider`   | 轨高、旋钮尺寸、盘内的强调点 `knob.dot`（WinUI）                                                                                        |
 | `progress` | 条高与槽的面                                                                                                                            |
 | `spinner`  | 槽的不透明度（`0` 是无槽）                                                                                                              |
 | `popup`    | 弹出层圆角                                                                                                                              |
@@ -102,9 +102,19 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 
 ## 系统控件
 
-`systemControls` 不是槽，它决定一个控件由谁来画。列出的平台（`platform.os`）上，有系统对应物的组件改用 `nsh/mobile` 的系统控件：`Switch` 换成 `UISwitch`，默认变体的 `Tabs`（每段都是纯字符串标签，没有 icon、count 或外观覆写）换成 `UISegmentedControl`，`DatePicker` / `TimeField` 换成 `UIDatePicker`。`Tabs` 的 `line` 变体没有系统对应物，照常自绘。这些平台上，系统控件的外观、动效、触感与读屏都由系统负责，主题的槽值不再作用于它。组件只读 `systemControls()`（`theme.ts`）。不列出的主题全平台都由本库来画。
+`systemControls` 不是槽，它决定一个控件由谁来画。列出的平台（`platform.os`）上，有系统对应物的组件改用 `nsh/mobile` 的系统控件；各控件支持的平台不同，因为系统只提供了其中一部分：
 
-`apple` 写 `["ios"]`：iOS 上用 UIKit 控件，macOS 与 web 照常画（那里没有对应的系统控件）。别的主题只有在平台规范要求系统控件、且依据写进该主题 README 时才加。用法如果超出系统控件能表达的范围（区间、预设、自定义子元素、`size`、`line` 变体），组件就继续画自己的版本，不硬套。
+| 组件                                   | 系统控件             | 支持的平台       |
+| -------------------------------------- | -------------------- | ---------------- |
+| `Switch`                               | `UISwitch`           | `ios`、`android` |
+| `Tabs`（默认变体，每段是纯字符串标签） | `UISegmentedControl` | `ios`            |
+| `DatePicker` / `TimeField`             | `UIDatePicker`       | `ios`、`android` |
+
+`SegmentedControl` 只有 iOS 有，所以 `Tabs` 只在 iOS 上换系统控件；`Tabs` 的 `line` 变体没有系统对应物，照常自绘。组件只读 `systemControls()`（`theme.ts`）。不列出的主题全平台都由本库来画。
+
+系统控件的外观、动效、触感与读屏通常由系统负责，组件的槽值不作用于它：`switch` 的轨道与旋钮几何和轨道槽、`tabs` 的轨道面/边/圆角与字、`DatePicker` / `TimeField` 的字段与日历槽都不生效。唯一的例外是 `UISwitch` 的开启色仍取主题的 `primary`。系统控件也不能表达本库的外观与行为：带 `size`、`invalid`、区间、预设、时间精度、`cleanable`、`placeholder`、根上的 `title` / 回调、trigger 的 `title` / `clearable` 或自定义子元素时，组件继续画自己的版本。空值的系统 `DatePicker` 显示当天日期，没有占位文字。
+
+`apple` 写 `["ios"]`：iOS 上用 UIKit 控件，macOS 与 web 照常画（那里没有对应的系统控件）。别的主题只有在平台规范要求系统控件、且依据写进该主题 README 时才加。
 
 ## 作者工作流
 

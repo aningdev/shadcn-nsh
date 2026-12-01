@@ -8,17 +8,17 @@ Android 的平台主题（`id: "material"`）。`nativeTheme()` 在 `platform.os
 
 **Surface 与阴影。** 用色调表面台阶加 Material Web 双层阴影，不用 backdrop blur。`sm` 与 `md` 同级；`inset` 与边光为空。
 
-| 角色                | 做法                                                                                              |
-| ------------------- | ------------------------------------------------------------------------------------------------- |
-| `card`              | 边透明，`elevation` 1                                                                             |
-| `inset` / `channel` | 底 `popover`；`inset` 边 `muted-foreground`，`channel` 边 `line`                                  |
-| `raised`            | `shadow: "sm"`，`elevation` 1，边全透明                                                           |
-| `plate`             | 底 `secondary`，`elevation` 0                                                                     |
-| `overlay`           | `elevation` 3                                                                                     |
-| `modal`             | `elevation` 6；自有表面色，亮 `oklch(0.93251 0.01479 312.24)`、暗 `oklch(0.2859 0.01293 298.633)` |
-| `inverse`           | 反色，`elevation` 6，`shadow: "xl"`                                                               |
-| `glass`             | 无 `backdropFilter`，`elevation` 3，底 `popover`                                                  |
-| `fill`              | 无阴影，底 `primary`                                                                              |
+| 角色      | 做法                                                                                              |
+| --------- | ------------------------------------------------------------------------------------------------- |
+| `card`    | 边透明，`elevation` 1                                                                             |
+| `inset`   | 底 `popover`，边 `muted-foreground`                                                               |
+| `raised`  | `shadow: "sm"`，`elevation` 1，边全透明                                                           |
+| `plate`   | 底 `secondary`，`elevation` 0                                                                     |
+| `overlay` | `elevation` 3                                                                                     |
+| `modal`   | `elevation` 6；自有表面色，亮 `oklch(0.93251 0.01479 312.24)`、暗 `oklch(0.2859 0.01293 298.633)` |
+| `inverse` | 反色，`elevation` 6，`shadow: "xl"`                                                               |
+| `glass`   | 无 `backdropFilter`，`elevation` 3，底 `popover`                                                  |
+| `fill`    | 无阴影，底 `primary`                                                                              |
 
 **圆角与曲线。** `control` / `container` / `modal` 为 4 / 12 / 28（Corner Extra Small / Medium / Extra Large），`curve: "circular"`。按钮与 `badge` 全档 `"full"`。字段内徽章（`badge.field`）是 M3 input chip：圆角 8（Corner Small）、`border` 描边、空底，因为字段底就是 `muted`。
 

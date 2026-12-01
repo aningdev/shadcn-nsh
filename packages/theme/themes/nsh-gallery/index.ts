@@ -174,27 +174,12 @@ export const baseSpec: ThemeSpec = {
       border: "border",
       shadow: "inset",
     },
-    channel: {
-      foreground: "foreground",
-      border: "border",
-      shadow: "inset",
-      light: { background: "oklch(0.96124 0.00414 271.369)" },
-      dark: { background: "oklch(0.23027 0.01247 264.293)" },
-    },
     raised: {
       background: "surface",
       foreground: "foreground",
       shadow: ["edgeSurface", "sm"],
-      light: {
-        border: "border",
-        borderTop: "border",
-        borderBottom: "border",
-      },
-      dark: {
-        border: "oklch(0 0 0 / 0.5)",
-        borderTop: "oklch(0 0 0 / 0.5)",
-        borderBottom: "oklch(0 0 0 / 0.5)",
-      },
+      light: { border: "border" },
+      dark: { border: "oklch(0 0 0 / 0.5)" },
     },
     plate: {
       foreground: "foreground",
@@ -238,14 +223,8 @@ export const baseSpec: ThemeSpec = {
       background: "primary",
       foreground: "primary-foreground",
       shadow: "edgeAccent",
-      light: {
-        border: "color-mix(in srgb, {primary} 78%, oklch(0 0 0))",
-        borderBottom: "color-mix(in srgb, {primary} 78%, oklch(0 0 0))",
-      },
-      dark: {
-        border: "color-mix(in srgb, {primary} 45%, oklch(0 0 0))",
-        borderBottom: "color-mix(in srgb, {primary} 45%, oklch(0 0 0))",
-      },
+      light: { border: "color-mix(in srgb, {primary} 78%, oklch(0 0 0))" },
+      dark: { border: "color-mix(in srgb, {primary} 45%, oklch(0 0 0))" },
     },
     fill: {
       foreground: "primary-foreground",
@@ -271,18 +250,8 @@ export const baseSpec: ThemeSpec = {
       surface: {
         foreground: "foreground",
         shadow: ["edgeSurface", "sm"],
-        light: {
-          background: "popover",
-          border: "border",
-          borderTop: "border",
-          borderBottom: "border",
-        },
-        dark: {
-          background: "input",
-          border: "oklch(0 0 0 / 0.5)",
-          borderTop: "oklch(0 0 0 / 0.5)",
-          borderBottom: "oklch(0 0 0 / 0.5)",
-        },
+        light: { background: "popover", border: "border" },
+        dark: { background: "input", border: "oklch(0 0 0 / 0.5)" },
       },
     },
     press: {
@@ -430,7 +399,6 @@ export const baseSpec: ThemeSpec = {
         },
         shadow: "sm",
       },
-      mark: 0,
     },
     progress: {
       height: 6,

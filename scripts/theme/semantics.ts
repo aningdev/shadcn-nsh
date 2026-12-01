@@ -11,9 +11,9 @@
  * 4. metrics   (`metrics` dimensions, split by pointer/touch)
  * 5. feedback  (`feedback` hover/press/focus/disabled/passive)
  * 6. motion    (`motion` timings, spring, and presets)
- * 7. surfaces  (12 surface roles, light/dark folded)
+ * 7. surfaces  (11 surface roles, light/dark folded)
  * 8. elevation (`elevation` shadow scales, light/dark folded)
- * 9. controls  (13 sparse control recipes)
+ * 9. controls  (12 sparse control recipes)
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -306,7 +306,7 @@ export const SECTIONS: Section[] = [
   {
     id: "surfaces",
     field: "字段",
-    note: "12 个纯结构表面角色（`card`、`chrome`、`raised`、`inset`、`channel`、`plate`、`overlay`、`modal`、`inverse`、`glass`、`accent`、`fill`），亮暗差异折在一格。",
+    note: "11 个纯结构表面角色（`card`、`chrome`、`raised`、`inset`、`plate`、`overlay`、`modal`、`inverse`、`glass`、`accent`、`fill`），亮暗差异折在一格。",
     rows: surfaceCells,
   },
   {
@@ -318,7 +318,7 @@ export const SECTIONS: Section[] = [
   {
     id: "controls",
     field: "字段",
-    note: "13 个控件组的稀疏配方，消除了布尔特征分支；零星保留项通过数值退化实现（如 `switch.knob.on` 与 `slider.mark`）。",
+    note: "12 个控件组的稀疏配方，消除了布尔特征分支；零星保留项通过数值退化实现（如 `switch.knob.on`）。",
     rows: (t) => walkCells(t.spec.controls, "controls"),
   },
 ];
@@ -508,7 +508,6 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.slider.knob.dot.hover": "滑杆手柄内点悬停直径",
   "controls.slider.knob.dot.pressed": "滑杆手柄内点按下直径",
   "controls.slider.knob.dot.color": "滑杆手柄内点颜色",
-  "controls.slider.mark": "滑杆手柄中心色点直径（WinUI 专用，其余为 0）",
   "controls.progress.height": "进度条高度",
   "controls.progress.face": "进度条未填轨道底色",
   "controls.progress.shade": "进度条轨道表面角色",
@@ -541,7 +540,6 @@ const NOUNS: Record<string, string> = {
   chrome: "窗口边框面",
   raised: "凸起控件面",
   inset: "凹槽井面",
-  channel: "分段轨道面",
   plate: "井内选中滑块面",
   overlay: "菜单与浮层面",
   modal: "对话框与抽屉面",

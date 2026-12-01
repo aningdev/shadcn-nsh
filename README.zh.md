@@ -8,7 +8,7 @@
 
 - **外观完全数据驱动。** 组件从主题层读取颜色、圆角、表面材质、控件槽与动效参数，不写死视觉常量，切换一套主题即可重绘整套界面。
 - **该原生处原生。** 交互、键盘焦点与无障碍能力由 `nsh/base` 提供；组件外壳只负责样式与结构组合，并在指针、触屏与终端下自适应。
-- **设计架构。** 有关 `nsh/base`、三层主题引擎与组件外壳如何分层协作，见[架构说明](https://shadcn-nsh.aning.dev/docs/architecture)与 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
+- **设计架构。** 有关 `nsh/base`、两层主题契约与组件外壳如何分层协作，见[架构说明](https://shadcn-nsh.aning.dev/docs/architecture)与 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
 
 ## 内置主题
 

@@ -1,12 +1,12 @@
 /**
  * Theme v5 schema and sparse inheritance builder (`docs/theme.md`).
  *
- * A theme is four orthogonal TypeScript layers derived from one `base` theme via `defineTheme()`:
+ * A theme is five orthogonal TypeScript layers derived from one `base` theme via `defineTheme()`:
  * 1. `tokens`   — the core CSS variables compiled into `theme.json`, including `font-sans` / `font-mono`
  * 2. `metrics`  — pointer/touch dimensions, icon sizes, strokes, and per-role font weight/tracking
- * 3. `surfaces` — 12 semantic surface layers + per-appearance elevation scales (no finish-fields allowlist)
+ * 3. `surfaces` — 11 semantic surface layers + per-appearance elevation scales (no finish-fields allowlist)
  * 4. `feedback` & `motion` — unified hover/press/focus/disabled feedback primitives and motion timings/presets
- * 5. `controls` — 13 sparse control recipes with numerical/degenerate defaults (no theme-ID branches)
+ * 5. `controls` — 12 sparse control recipes with numerical/degenerate defaults (no theme-ID branches)
  *
  * L1 `ThemeParadigm` (`paradigm.ts`) is an authoring shorthand. `defineTheme` expands it into these
  * L2 fields and does not store `paradigm` on the resolved `ThemeSpec`.
@@ -186,13 +186,12 @@ export interface SurfaceEffectSpec {
   readonly wgsl?: string;
 }
 
-/** The 12 pure structural surfaces (`hover`, `pressed`, `disabled` live in `feedback`; `knob` in controls). */
+/** The 11 pure structural surfaces (`hover`, `pressed`, `disabled` live in `feedback`; `knob` in controls). */
 export type SurfaceRole =
   | "card"
   | "chrome"
   | "raised"
   | "inset"
-  | "channel"
   | "plate"
   | "overlay"
   | "modal"
@@ -526,10 +525,7 @@ export interface ControlsSpec {
       readonly gradient?: ModeOrFlat<string | null>;
       readonly border: ModeOrFlat<ColorExpr | "none">;
       readonly shadow: ShadowExpr;
-      /**
-       * An accent dot drawn inside the outer disc. Omitted, the thumb stays one disc and `mark`
-       * (below) still draws WinUI's ring the way it does today.
-       */
+      /** An accent dot drawn inside the outer disc. Omitted, the thumb stays one disc. */
       readonly dot?: {
         readonly size: TieredOrFlat<number>;
         readonly hover?: TieredOrFlat<number>;
@@ -537,8 +533,6 @@ export interface ControlsSpec {
         readonly color: ModeOrFlat<ColorExpr>;
       };
     };
-    /** Retained numeric degenerate slot: WinUI ring inner dot diameter (`0` elsewhere). */
-    readonly mark: TieredOrFlat<number>;
   };
   readonly progress: {
     readonly height: number;
@@ -689,8 +683,6 @@ function deepMerge<T>(base: T, patch: unknown): T {
   if (patch === null || typeof patch !== "object" || Array.isArray(patch)) return patch as T;
   if (!isPlainObject(base) || !isPlainObject(patch)) return patch as T;
   if (isAtomicObject(patch) || isAtomicObject(base)) return patch as T;
-  // `knob.{background,border,checkedBackground,checkedBorder,gradient,checkedGradient}` and `choice.*`:
-  // if either side is non-record and we handled primitives above, both are `{light, dark}` or plain records.
   const out: Record<string, unknown> = { ...base };
   for (const [k, v] of Object.entries(patch)) {
     if (v === undefined) continue;

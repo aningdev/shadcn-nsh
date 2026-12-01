@@ -104,8 +104,6 @@
 | `feedback.hover.surface.shadow` | 悬停表面的投影 | `["edgeSurface","sm"]` | `sm` | `0 0 0 0.5px oklch(0 0 0 / 0.08), 0 1px 2px oklch(0 0 0 / 0.12)` / `0 0 0 0.5px oklch(1 0 0 / 0.1), 0 1px 2px oklch(0 0 0 / 0.2)` | `sm` | — |
 | `feedback.hover.surface.background` | 悬停表面的底 | `popover` / `input` | `accent` | `foreground/6` | `surface` | `oklch(0.98211 0 0 / 0.502)` / `oklch(1 0 0 / 0.082)` |
 | `feedback.hover.surface.border` | 悬停表面的边 | `border` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
-| `feedback.hover.surface.borderTop` | 悬停表面的上边 | `border` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.094)` |
-| `feedback.hover.surface.borderBottom` | 悬停表面的下边 | `border` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.161)` / `oklch(1 0 0 / 0.071)` |
 | `feedback.press.scale` | 按下缩放倍数（1 不缩放） | 0.97 | 1 | 0.97 | 1 | 1 |
 | `feedback.press.translateY` | 按下垂直位移（pt） | 0 | 0 | 0 | 0 | 0 |
 | `feedback.press.overlay` | 按下状态的墨色叠层透明度 | 0 | 0 | 0 | 0.1 | 0 |
@@ -128,6 +126,8 @@
 | `feedback.passive.pressedOpacity` | 非交互指示器按下透明度 | 0.7 | 0.7 | 0.7 | 1 | 1 |
 | `feedback.hover.surface.elevation` | 悬停表面的平台阴影高度（dp） | — | — | — | 1 | — |
 | `feedback.press.surface.elevation` | 按下表面的平台阴影高度（dp） | — | — | — | 1 | — |
+| `feedback.hover.surface.borderTop` | 悬停表面的上边 | — | — | — | — | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.094)` |
+| `feedback.hover.surface.borderBottom` | 悬停表面的下边 | — | — | — | — | `oklch(0 0 0 / 0.161)` / `oklch(1 0 0 / 0.071)` |
 | `feedback.press.surface.borderTop` | 按下表面的上边 | — | — | — | — | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `feedback.press.surface.borderBottom` | 按下表面的下边 | — | — | — | — | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `feedback.press.accent.background` | 强调面按下时换的底色 | — | — | — | — | `{"light":"oklch(0.5773 0.13223 250.006)","dark":"oklch(0.70029 0.10192 230.522)"}` |
@@ -176,7 +176,7 @@
 
 ## 7 surfaces
 
-12 个纯结构表面角色（`card`、`chrome`、`raised`、`inset`、`channel`、`plate`、`overlay`、`modal`、`inverse`、`glass`、`accent`、`fill`），亮暗差异折在一格。
+11 个纯结构表面角色（`card`、`chrome`、`raised`、`inset`、`plate`、`overlay`、`modal`、`inverse`、`glass`、`accent`、`fill`），亮暗差异折在一格。
 
 | 字段 | 说明 | NSH Gallery | shadcn/ui | Apple | Material | WinUI |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -191,16 +191,10 @@
 | `surfaces.inset.border` | 凹槽井面的边 | `border` | `border` | `input` | `muted-foreground` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `surfaces.inset.shadow` | 凹槽井面的投影 | `inset` | `inset` | — | — | — |
 | `surfaces.inset.background` | 凹槽井面的底 | `oklch(0.96124 0.00414 271.369)` / `oklch(0.23027 0.01247 264.293)` | `muted` | `oklch(0.96257 0.00665 286.274)` / `oklch(0.29471 0.00718 285.951)` | `oklch(0.96124 0.00414 271.369)` / `oklch(0.23027 0.01247 264.293)` | `oklch(0.94611 0 0)` / `oklch(0.23075 0 0)` |
-| `surfaces.channel.foreground` | 分段轨道面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
-| `surfaces.channel.border` | 分段轨道面的边 | `border` | `border` | `transparent` | `line` | `line` |
-| `surfaces.channel.shadow` | 分段轨道面的投影 | `inset` | `inset` | — | — | — |
-| `surfaces.channel.background` | 分段轨道面的底 | `oklch(0.96124 0.00414 271.369)` / `oklch(0.23027 0.01247 264.293)` | `muted` | `surface` / `oklch(0.29471 0.00718 285.951)` | `oklch(0.96124 0.00414 271.369)` / `oklch(0.23027 0.01247 264.293)` | `oklch(0.94611 0 0)` / `oklch(0.23075 0 0)` |
 | `surfaces.raised.background` | 凸起控件面的底 | `surface` | `surface` | `surface/72` | `surface` | `surface` |
 | `surfaces.raised.foreground` | 凸起控件面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
 | `surfaces.raised.shadow` | 凸起控件面的投影 | `["edgeSurface","sm"]` | `sm` | `0 0 0 0.5px oklch(0 0 0 / 0.08), 0 1px 2px oklch(0 0 0 / 0.12)` / `0 0 0 0.5px oklch(1 0 0 / 0.1), 0 1px 2px oklch(0 0 0 / 0.2)` | `sm` | — |
 | `surfaces.raised.border` | 凸起控件面的边 | `border` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
-| `surfaces.raised.borderTop` | 凸起控件面的上边 | `border` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.094)` |
-| `surfaces.raised.borderBottom` | 凸起控件面的下边 | `border` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.161)` / `oklch(1 0 0 / 0.071)` |
 | `surfaces.plate.foreground` | 井内选中滑块面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
 | `surfaces.plate.shadow` | 井内选中滑块面的投影 | `["edgeSurface","sm"]` | `sm` | `0 0 0 0.5px oklch(0 0 0 / 0.08), 0 1px 2px oklch(0 0 0 / 0.12)` / `0 0 0 0.5px oklch(1 0 0 / 0.1), 0 1px 2px oklch(0 0 0 / 0.2)` | — | — |
 | `surfaces.plate.background` | 井内选中滑块面的底 | `card` / `surface` | `card` / `input/30` | `card` / `surface` | `secondary` | `card` |
@@ -226,7 +220,6 @@
 | `surfaces.accent.foreground` | 强调填充面的前景色 | `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` |
 | `surfaces.accent.shadow` | 强调填充面的投影 | `edgeAccent` | — | — | — | — |
 | `surfaces.accent.border` | 强调填充面的边 | `color-mix(in srgb, {primary} 78%, oklch(0 0 0))` / `color-mix(in srgb, {primary} 45%, oklch(0 0 0))` | `transparent` | `transparent` | `transparent` | `oklch(0.52768 0.14982 252.341)` / `oklch(0.81732 0.11439 230)` |
-| `surfaces.accent.borderBottom` | 强调填充面的下边 | `color-mix(in srgb, {primary} 78%, oklch(0 0 0))` / `color-mix(in srgb, {primary} 45%, oklch(0 0 0))` | `transparent` | `transparent` | `transparent` | `oklch(0.34485 0.10621 252.962)` / `oklch(0.7208 0.10826 230.667)` |
 | `surfaces.fill.foreground` | 进度与选中填充面的前景色 | `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` |
 | `surfaces.fill.shadow` | 进度与选中填充面的投影 | `edgeAccent` | — | — | — | — |
 | `surfaces.fill.background` | 进度与选中填充面的底 | `oklch(0.75073 0.18465 126.794)` / `oklch(0.83973 0.16469 124.137)` | `primary` | `primary` | `primary` | `primary` |
@@ -246,9 +239,12 @@
 | `surfaces.inverse.elevation` | 反色面的平台阴影高度（dp） | — | — | — | 6 | — |
 | `surfaces.glass.elevation` | 玻璃面的平台阴影高度（dp） | — | — | — | 3 | — |
 | `surfaces.inset.borderBottom` | 凹槽井面的下边 | — | — | — | — | `oklch(0 0 0 / 0.447)` / `oklch(1 0 0 / 0.545)` |
+| `surfaces.raised.borderTop` | 凸起控件面的上边 | — | — | — | — | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.094)` |
+| `surfaces.raised.borderBottom` | 凸起控件面的下边 | — | — | — | — | `oklch(0 0 0 / 0.161)` / `oklch(1 0 0 / 0.071)` |
 | `surfaces.overlay.effect` | 菜单与浮层面的GPU 表面着色 | — | — | — | — | `{"kind":"acrylic-noise","intensity":0.04}` |
 | `surfaces.modal.effect` | 对话框与抽屉面的GPU 表面着色 | — | — | — | — | `{"kind":"acrylic-noise","intensity":0.025}` |
 | `surfaces.inverse.effect` | 反色面的GPU 表面着色 | — | — | — | — | `{"kind":"acrylic-noise","intensity":0.03}` |
+| `surfaces.accent.borderBottom` | 强调填充面的下边 | — | — | — | — | `oklch(0.34485 0.10621 252.962)` / `oklch(0.7208 0.10826 230.667)` |
 
 ## 8 elevation
 
@@ -266,7 +262,7 @@
 
 ## 9 controls
 
-13 个控件组的稀疏配方，消除了布尔特征分支；零星保留项通过数值退化实现（如 `switch.knob.on` 与 `slider.mark`）。
+12 个控件组的稀疏配方，消除了布尔特征分支；零星保留项通过数值退化实现（如 `switch.knob.on`）。
 
 | 字段 | 说明 | NSH Gallery | shadcn/ui | Apple | Material | WinUI |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -336,7 +332,6 @@
 | `controls.slider.knob.gradient` | 滑杆手柄渐变 | `{"light":"linear-gradient(180deg, oklch(1 0 0) 0%, {surface} 100%)","dark":"linear-gradient(180deg, {foreground} 0%, oklch(0.88185 0.00589 264.53) 100%)"}` | — | — | — | — |
 | `controls.slider.knob.border` | 滑杆手柄边色 | `{"light":"input","dark":"oklch(0.8324 0.00597 264.528)"}` | `primary` | `border` | `transparent` | `{"light":"oklch(0 0 0 / 0.059)","dark":"oklch(1 0 0 / 0.071)"}` |
 | `controls.slider.knob.shadow` | 滑杆手柄投影 | `sm` | `sm` | `sm` | — | — |
-| `controls.slider.mark` | 滑杆手柄中心色点直径（WinUI 专用，其余为 0） | 0 | 0 | 0 | 0 | 12 / 16 |
 | `controls.progress.height` | 进度条高度 | 6 | 6 | 6 | 4 | 3 |
 | `controls.progress.face` | 进度条未填轨道底色 | `oklch(0.93714 0.00417 271.368)` / `oklch(0.33232 0.01134 264.409)` | `oklch(0.93714 0.00417 271.368)` / `oklch(0.33232 0.01134 264.409)` | `oklch(0.93714 0.00417 271.368)` / `oklch(0.33232 0.01134 264.409)` | `secondary` | `input` |
 | `controls.progress.shade` | 进度条轨道表面角色 | `inset` | `inset` | `inset` | `none` | `none` |

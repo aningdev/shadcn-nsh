@@ -21,7 +21,6 @@ const roles: SurfaceRole[] = [
   "fill",
   "plate",
   "chrome",
-  "channel",
 ];
 
 /** The roles whose resolved style names a side color apart from the border: none may. */

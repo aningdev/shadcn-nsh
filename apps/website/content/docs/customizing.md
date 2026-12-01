@@ -57,7 +57,7 @@ In this repository, `bun run theme:build` exports three artifacts from the resol
 | `light.tokens.json`, `dark.tokens.json` | W3C Design Tokens Community Group format, 2025.10, one file per appearance. Not read at run time. |
 | `DESIGN.md`                             | The design language in words, for agents. Generated.                                              |
 
-An app that only needs different colors can edit the copied `theme.json`. A later `add` merges keys the file lacks and keeps values you changed, unless you pass `--overwrite`. Surfaces, controls, metrics, and motion are not in `theme.json`. Those stay on the spec, in `themes/<id>.ts` after a copy, or in the module `nshm` resolves. [Theme specification](./theme) lists the roles. [Architecture](./architecture) is the three layers.
+An app that only needs different colors can edit the copied `theme.json`. A later `add` merges keys the file lacks and keeps values you changed, unless you pass `--overwrite`. Surfaces, controls, metrics, and motion are not in `theme.json`. Those stay on the spec, in `themes/<id>.ts` after a copy, or in the module `nshm` resolves. [Theme specification](./theme) lists the roles. [Architecture](./architecture) is the two-layer contract.
 
 ```json
 {
@@ -100,7 +100,7 @@ import { colors, control, shape } from "@/lib/ui/theme";
 
 With `nshm` the same values are `import { colors, control, shape } from "shadcn-nsh/theme"`.
 
-What `theme.json` does not carry is the spec's depth: the twelve `surfaces` (fill, gradient, shadow, edges, material), `feedback` (hover, press, focus, disabled, passive), `controls` (a switch's track, a field's focus line), and `metrics` (sizes per input tier). `add theme-<id>` installs that spec as `themes/<id>.ts`. A field a surface leaves out is a neutral (no gradient, no material, no shadow). A shadow names a step of the theme's own `elevation` scale rather than writing a shadow literal. State a device-dependent size twice, under `pointer` and `touch`, with the same keys.
+What `theme.json` does not carry is the spec's depth: the eleven `surfaces` (fill, gradient, shadow, edges, material), `feedback` (hover, press, focus, disabled, passive), `controls` (a switch's track, a field's focus line), and `metrics` (sizes per input tier). `add theme-<id>` installs that spec as `themes/<id>.ts`. A field a surface leaves out is a neutral (no gradient, no material, no shadow). A shadow names a step of the theme's own `elevation` scale rather than writing a shadow literal. State a device-dependent size twice, under `pointer` and `touch`, with the same keys.
 
 ### One control's look
 

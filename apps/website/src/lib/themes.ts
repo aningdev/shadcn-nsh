@@ -8,7 +8,7 @@
  *
  * The spec is the single source (`docs/theme.md`): the appearance roles are
  * `tokens.light`'s keys, the shared values are `cssVars.theme`, and the surfaces are `surfaces` —
- * twelve structural roles (`SurfaceRole`), each with the ink it falls back to. What a surface is for
+ * eleven structural roles (`SurfaceRole`), each with the ink it falls back to. What a surface is for
  * is the one list this file keeps (`SURFACE_DUTIES`): the duties used to be read out of a spec page,
  * which Theme v5 deleted.
  *
@@ -97,10 +97,6 @@ const SURFACE_DUTIES: Record<SurfaceRole, { draws: string; reads: string }> = {
   inset: {
     draws: "A well cut into a card: the recessed ground inputs and code sit in, shadow turned in.",
     reads: "`Input`, `Textarea`, a code block",
-  },
-  channel: {
-    draws: "A narrow recess one step softer than a well: the groove a track or a divider sits in.",
-    reads: "A slider's rail, a progress track",
   },
   plate: {
     draws: "A slim raised strip: the bar a toolbar or a row of tabs rests on.",

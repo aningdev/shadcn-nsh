@@ -1,19 +1,18 @@
 ---
 title: Architecture
-description: How nsh/base, the three-layer theme, and the component shells fit together, and how nshm and the CLI share one source.
+description: How nsh/base, the two-layer theme contract, and the component shells fit together, and how nshm and the CLI share one source.
 ---
 
 This page is the map of the library you install. Behavior stays in `nsh/base`. Appearance comes from the theme. The file you import, or copy, is a styled shell. The same source is published two ways, and neither way adds a third-party runtime dependency.
 
 ## Layers
 
-| Layer                       | Owns                                                                                                                            | You read it as                                                         |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| `nsh/base`                  | Behavior, keyboard navigation, focus, dismissal, accessibility                                                                  | The unstyled props. This library does not change them.                 |
-| Theme, layer 1              | Tokens: both appearances, the three radii, fonts, `scrim` / `media` / `on-media`                                                | `theme.json`, compiled from the spec                                   |
-| Theme, layer 2              | `ThemeSpec`: surfaces, controls, metrics, elevation, feedback, motion                                                           | `defineTheme()` in `themes/<id>/index.ts`                              |
-| Theme, layer 3              | Native materials (`glass`, `acrylic`, `blur`) and WGSL effects (`liquid-glass`, `acrylic-noise`, `specular-rim`, `paper-grain`) | Fields on a surface. A material or an effect is replaced as a whole.   |
-| Component shells and `lib/` | The JSX you compose, and the helpers more than one component shares                                                             | `shadcn-nsh/<name>`, or `components/ui/<name>` after the CLI copies it |
+| Layer                       | Owns                                                                                                                                              | You read it as                                                                             |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `nsh/base`                  | Behavior, keyboard navigation, focus, dismissal, accessibility                                                                                    | The unstyled props. This library does not change them.                                     |
+| Theme, layer 1              | Tokens: both appearances, the three radii, fonts, `scrim` / `media` / `on-media`                                                                  | `theme.json`, compiled from the spec                                                       |
+| Theme, layer 2              | `ThemeSpec`: surfaces (with their native materials `glass` / `acrylic` / `blur` and WGSL effects), controls, metrics, elevation, feedback, motion | `defineTheme()` in `themes/<id>/index.ts`. A material or an effect is replaced as a whole. |
+| Component shells and `lib/` | The JSX you compose, and the helpers more than one component shares                                                                               | `shadcn-nsh/<name>`, or `components/ui/<name>` after the CLI copies it                     |
 
 `nativeTheme()` picks a built-in theme from `platform.os`: Apple on iOS and macOS, Material on Android, WinUI 3 on Windows, and NSH Gallery everywhere else. `defineTheme({ extends })` derives a theme from one that already exists. [Customizing](./customizing) is the working example. [Theme specification](./theme) is the contract. [Themes](./themes) is each built-in theme's own spec.
 

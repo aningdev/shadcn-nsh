@@ -8,7 +8,7 @@ Docs, live previews, and API reference: **https://shadcn-nsh.aning.dev/**
 
 - **Data-driven appearance.** Components read colors, radii, surfaces, control slots, and motion from the theme layer — never hardcoded literals — so switching a theme transforms the entire UI.
 - **Native behavior where it matters.** Interaction, keyboard navigation, and accessibility live in `nsh/base`; each component adds styled shells that adapt automatically across pointer, touch, and terminal tiers.
-- **Design architecture.** See the [Architecture guide](https://shadcn-nsh.aning.dev/docs/architecture) (and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)) for how `nsh/base`, the 3-layer theme system, and component shells fit together.
+- **Design architecture.** See the [Architecture guide](https://shadcn-nsh.aning.dev/docs/architecture) (and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)) for how `nsh/base`, the two-layer theme contract, and component shells fit together.
 
 ## Built-in themes
 

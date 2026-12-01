@@ -100,11 +100,10 @@ export const shadcn = defineTheme({
       dark: { background: "oklch(0.205 0 0)", border: "oklch(1 0 0 / 0.1)" },
     },
     inset: { light: { background: "muted" }, dark: { background: "muted" } },
-    channel: { light: { background: "muted" }, dark: { background: "muted" } },
     raised: {
       shadow: "sm",
-      light: { border: "transparent", borderTop: "transparent", borderBottom: "transparent" },
-      dark: { border: "transparent", borderTop: "transparent", borderBottom: "transparent" },
+      light: { border: "transparent" },
+      dark: { border: "transparent" },
     },
     plate: {
       shadow: "sm",
@@ -125,8 +124,8 @@ export const shadcn = defineTheme({
     },
     accent: {
       shadow: null,
-      light: { border: "transparent", borderBottom: "transparent" },
-      dark: { border: "transparent", borderBottom: "transparent" },
+      light: { border: "transparent" },
+      dark: { border: "transparent" },
     },
     fill: {
       shadow: null,
@@ -142,14 +141,10 @@ export const shadcn = defineTheme({
         light: {
           background: "accent",
           border: "transparent",
-          borderTop: "transparent",
-          borderBottom: "transparent",
         },
         dark: {
           background: "accent",
           border: "transparent",
-          borderTop: "transparent",
-          borderBottom: "transparent",
         },
       },
     },
