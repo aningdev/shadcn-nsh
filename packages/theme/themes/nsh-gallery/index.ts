@@ -353,6 +353,7 @@ export const baseSpec: ThemeSpec = {
       size: { pointer: 16, touch: 22 },
       box: { pointer: 16, touch: 20 },
       corner: { pointer: 5, touch: 7 },
+      cell: "control",
       face: { light: "card", dark: { color: "input", alpha: 0.3 } },
       shade: "inset",
       edge: {

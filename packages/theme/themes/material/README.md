@@ -36,6 +36,7 @@ Android 的平台主题（`id: "material"`）。`nativeTheme()` 在 `platform.os
 | Switch      | 轨道 40×24 / 52×32。关态边 2、开态边 0。旋钮 16 / 20 → 开 20 / 24 → 按下 22 / 28（`expand`）。选中旋钮底 `primary-foreground` | M3 不给 Switch 单独密度，指针档是同一形状缩小一档。不画可选的 `thumbIcon` |
 | Slider      | 轨 4 / 6，面 `secondary`，旋钮 16 / 20，触屏按下 32，底 `primary`                                                             | 把手是 Primary，未激活轨道是 SecondaryContainer 的角色                    |
 | Progress    | 高 4，面 `secondary`                                                                                                          | 与滑块未激活轨道同一角色                                                  |
+| Calendar    | 日期是圆（`choice.cell: "full"`），区间带在周首尾收成半圆                                                                     | M3 DatePicker 的日期与 state layer 是圆                                   |
 | Popup       | 角 `control`（4）                                                                                                             | 菜单与选择浮层用小圆角，不用 `container` 12                               |
 | Tabs / Well | 轨道面 `none`；凹槽无边                                                                                                       | 分段轨道是表面本身，选中块贴平。不画 M3 相连单元格和前置勾                |
 

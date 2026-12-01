@@ -299,6 +299,7 @@
 | `controls.choice.size` | 选择控件命中或视觉方框外尺寸 | 16 / 22 | 16 / 22 | 16 / 22 | 20 / 24 | 20 / 24 |
 | `controls.choice.box` | 选择控件框体尺寸 | 16 / 20 | 16 / 20 | 16 / 20 | 18 / 22 | 20 / 24 |
 | `controls.choice.corner` | 复选框圆角策略 | 5 / 7 | 4 / 6 | 4 / 7 | 2 / 3 | 4 / 6 |
+| `controls.choice.cell` | 网格单元选择（日历日期）的圆角策略；full 为圆 | `control` | `control` | `full` | `full` | `full` |
 | `controls.choice.face` | 未选中选择框底色 | `card` / `input/30` | `card` / `input/30` | `card` / `surface` | `none` | `oklch(0.94611 0 0)` / `oklch(0.23075 0 0)` |
 | `controls.choice.shade` | 选择框表面角色 | `inset` | `none` | `none` | `none` | `none` |
 | `controls.choice.edge.width` | 选择框描边宽 | 1 | 1 | 1 | 2 | 1 |

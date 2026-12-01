@@ -317,6 +317,7 @@ export const apple = defineTheme({
     },
     choice: {
       corner: { pointer: 4, touch: 7 },
+      cell: "full",
       face: { light: "card", dark: "surface" },
       shade: "none",
     },

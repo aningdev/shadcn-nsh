@@ -391,6 +391,7 @@ export const winui = defineTheme({
       size: { pointer: 20, touch: 24 },
       box: { pointer: 20, touch: 24 },
       corner: { pointer: 4, touch: 6 },
+      cell: "full",
       face: { light: "oklch(0.94611 0 0)", dark: "oklch(0.23075 0 0)" },
       shade: "none",
       edge: { width: 1, color: "input", disabled: "input" },

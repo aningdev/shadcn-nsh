@@ -13,12 +13,12 @@ import {
   alpha,
   buttonCorner,
   colors,
+  control,
   controlHeight,
   cornerCurve,
   rounded,
   terminal,
   font,
-  shape,
   stroke,
 } from "../theme";
 import { timeFieldClass } from "./lib/field-look";
@@ -85,7 +85,8 @@ export function Calendar(props: CalendarProps) {
  * year toggles (or each month's title, with `months` over one) read
  * "November 2026" centered between them, the open view's toggle in the
  * brand color; the weekdays are two letters in the muted color. A day is a
- * square of a cell with the controls' corners: the quiet fill (shadcn's
+ * square of a cell in the theme's grid-cell corner (`choice.cell`, a disc
+ * where it is `"full"`): the quiet fill (shadcn's
  * `accent`) under the pointer and for today, `primary` with its foreground
  * for the selected date and a range's ends, the range's other days on a
  * band of the quiet fill from end to end (`data-range-*`) whose corners
@@ -172,8 +173,8 @@ const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
 /**
  * A day's cell side: the theme's `height.md`, so a square day is as tall as a control row. A
- * calendar does not read the theme's `control()`: under Material and WinUI it keeps `nsh/base`'s
- * look — its days the same size as everywhere else, square-cornered in `shape.control`; today is
+ * calendar reads one control value, its days' corner (`choice.cell`); under Material and WinUI it
+ * otherwise keeps `nsh/base`'s look — its days the same size as everywhere else; today is
  * the theme's own (`calendar.today.*`: the library's quiet disc, Apple's brand ink with no disc),
  * so a day keeps `nsh/base`'s hover and selection states (`packages/theme/themes/{material,winui}/README.md`).
  */
@@ -188,8 +189,9 @@ const weekGap = 4;
 /** The corners of header arrows and month/year grid buttons (`buttonCorner("default")`). */
 const cellRadius = () => buttonCorner("default");
 
-/** Day cell corner radius: a day is a control (`shape.control`). */
-const dayRadius = () => shape.control;
+/** A day's corner: the theme's grid-cell corner (`choice.cell`), at most half a cell, so `"full"`
+ * draws a disc (Apple, Material and WinUI). A range's band rounds alike where a week starts or ends. */
+const dayRadius = () => Math.min(control("choice").cell, cell() / 2);
 
 /**
  * The quiet fill of today, the hover, a range's band and the arrows' and
@@ -501,7 +503,8 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
             style={{
               width: cell(),
               maxWidth: "100%",
-              height: cell(),
+              // A column narrower than a cell narrows the disc with it, not into an oval.
+              aspectRatio: 1,
               borderWidth: stroke.control,
               ...rounded(dayRadius()),
               alignItems: "center",

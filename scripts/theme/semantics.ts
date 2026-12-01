@@ -462,6 +462,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.choice.size": "选择控件命中或视觉方框外尺寸",
   "controls.choice.box": "选择控件框体尺寸",
   "controls.choice.corner": "复选框圆角策略",
+  "controls.choice.cell": "网格单元选择（日历日期）的圆角策略；full 为圆",
   "controls.choice.face": "未选中选择框底色",
   "controls.choice.shade": "选择框表面角色",
   "controls.choice.edge.width": "选择框描边宽",

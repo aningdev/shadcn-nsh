@@ -421,7 +421,12 @@ function datePickerLook(o?: DatePickerLookOptions) {
     offset: 4,
     margin: 8,
     get popupStyle() {
-      return listboxPopup({ padding: calendarRoom });
+      // On the desktops the popup is as wide as its calendar (shadcn's `w-auto`), not the trigger's
+      // width, which `nsh/base` gives it as its least: a wide trigger left an empty strip beside the days.
+      return {
+        ...listboxPopup({ padding: calendarRoom }),
+        ...(platform.desktop ? { minWidth: 0 } : {}),
+      };
     },
     get popupStartingStyle() {
       return listboxPopupStarting();
