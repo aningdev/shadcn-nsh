@@ -1,8 +1,8 @@
-import { selectTheme } from "@shadcn-nsh/theme";
+import { colors, selectTheme } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 
 import winui from "../../../packages/theme/themes/winui/index";
-import { radioDotClass } from "../../../packages/ui";
+import { radioDotClass, radioDotEdge } from "../../../packages/ui";
 
 selectTheme(winui);
 
@@ -15,8 +15,13 @@ function App() {
         class="group"
         style={{ width: 40, height: 40, alignItems: "center", justifyContent: "center" }}
       >
-        <View testID="dot" class={radioDotClass()} />
+        <View
+          testID="dot"
+          class={radioDotClass()}
+          style={{ ...radioDotEdge(), backgroundColor: colors.primaryForeground }}
+        />
       </View>
+      <Text>{() => `edge=${JSON.stringify(radioDotEdge())}`}</Text>
       <Text>{() => `dot=${radioDotClass()}`}</Text>
     </View>
   );

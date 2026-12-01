@@ -202,6 +202,7 @@ export function RadioRing(props: {
         }
       : {};
   const dotStyle = (): ViewStyle => ({
+    ...radioDotEdge(),
     backgroundColor: ringOnly() ? colors.primary : colors.primaryForeground,
     opacity: on,
     transform: [{ scale: on.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }],
@@ -251,6 +252,15 @@ export function radioDotClass(scale = 1): string {
   ]
     .filter(Boolean)
     .join(" ");
+}
+
+/**
+ * The checked dot's stroke: the theme's `markEdge`, 1 point inside the dot in one color all round
+ * (WinUI's glyph border), so the dot keeps its size. None where the theme sets none.
+ */
+export function radioDotEdge(): ViewStyle {
+  const edge = choiceLook().markEdge;
+  return edge === null ? {} : { borderWidth: 1, borderColor: edge };
 }
 
 const RadioInvalidContext = context<Live<boolean> | null>(null);

@@ -467,6 +467,11 @@ export interface ControlsSpec {
     readonly markHover?: TieredOrFlat<number>;
     /** The checked radio's dot while pressed. Omitted, it stays `mark`. */
     readonly markPressed?: TieredOrFlat<number>;
+    /**
+     * A 1-point stroke inside the checked radio's dot, in one color all round (WinUI's glyph
+     * elevation border). Omitted or `"none"`, the dot has no stroke.
+     */
+    readonly markEdge?: ModeOrFlat<ColorExpr | "none">;
   };
   readonly switch: {
     readonly track: TieredOrFlat<readonly [number, number]>;
