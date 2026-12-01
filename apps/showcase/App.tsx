@@ -78,6 +78,7 @@ import { overlays } from "./groups/overlays";
 import { platform as platformApis } from "./groups/platform";
 import { primitives } from "./groups/primitives";
 import { styling } from "./groups/styling";
+import { desktop, setPaneWidth, SIDEBAR } from "./layout";
 import { appearance, choosePalette, palette, setAppearance, type Appearance } from "./theme";
 
 /** Every group of the official gallery, in its order: the apps, the primitives, the components by
@@ -95,13 +96,6 @@ const groups: { title: string; demos: DemoEntry[] }[] = [
   { title: "Motion", demos: motion },
   { title: "Platform", demos: platformApis },
 ];
-
-/** The sidebar's width, as the official gallery has it. */
-const SIDEBAR = 232;
-
-/** Whether the window takes the desktop layout: a sidebar of demos and the chosen one beside it.
- * Desktops and the web from 700 pt wide, other platforms from 900 — the phone layout below. */
-const desktop = computed(() => windowSize().width >= (platform.desktop ? 700 : 900));
 
 /** A route of the phone's stack: the index, or a demo pushed over it. */
 type Route = { name: "home" } | { name: "demo"; demo: DemoEntry };
@@ -592,7 +586,7 @@ function DemoPane() {
           </Text>
         </View>
       </WindowTitleBar>
-      <View style={{ flex: 1 }}>
+      <View style={{ flex: 1 }} onLayout={({ bounds }) => setPaneWidth(bounds.size.width)}>
         {(() => {
           const Screen = entry().screen;
           return <Screen />;

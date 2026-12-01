@@ -35,7 +35,7 @@ import { scrollbarTheme } from "@/packages/ui/scrollbar";
 import { Stat } from "@/packages/ui/stat";
 
 import logo from "../assets/logo@2x.png";
-import { desktop, paneWidth } from "./apps-shared";
+import { desktop, paneWidth } from "../layout";
 import { columnsFor, photoNames, photoUrl } from "./graphics-shared";
 
 /** The gallery's scroll bar, starting below the compact bar laid over the list's top. */

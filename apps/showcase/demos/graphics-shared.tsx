@@ -14,7 +14,9 @@ import { Scroll, Text, View } from "nsh";
 
 import { density, sectionSurface } from "@/packages/ui/lib/surface";
 
-import { Appear, desktop, paneWidth } from "./apps-shared";
+import { PAGE_WIDTH } from "../kit";
+import { desktop, paneWidth } from "../layout";
+import { Appear } from "./apps-shared";
 
 /** The gallery's photographs: one set for every demo, so a session downloads few images. */
 const PHOTOS = {
@@ -41,9 +43,10 @@ export function photoUrl(name: PhotoName, size: PhotoSize = "medium") {
   return `https://pbs.twimg.com/media/${PHOTOS[name]}?format=jpg&name=${size}`;
 }
 
-/** How many columns at least `min` points wide fit the pane, with `gap` between them. */
+/** How many columns at least `min` points wide fit the page, with `gap` between them. */
 export function columnsFor(min: number, max: number, gap = 20) {
-  return Math.max(1, Math.min(max, Math.floor((paneWidth() - 64 + gap) / (min + gap))));
+  const width = Math.min(paneWidth(), PAGE_WIDTH);
+  return Math.max(1, Math.min(max, Math.floor((width - 64 + gap) / (min + gap))));
 }
 
 /** A multi-column page: one column on a phone, the cards dealt into columns on a desktop. */
@@ -100,8 +103,9 @@ export function ScenePage(props: {
             <View
               style={{
                 width: "100%",
-                // One column reads as a document, at most a comfortable line's width.
-                maxWidth: count === 1 ? 880 : count * 540 + 64,
+                // A page's width at most, centered in the pane, as the other scenes are.
+                maxWidth: PAGE_WIDTH,
+                alignSelf: "center",
                 paddingHorizontal: 32,
                 paddingTop: 24,
                 paddingBottom: 48,

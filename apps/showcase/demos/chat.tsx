@@ -76,7 +76,8 @@ import {
   TraceTitle,
 } from "@/packages/ui/trace";
 
-import { Appear, IconTile, desktop, paneWidth } from "./apps-shared";
+import { desktop, paneWidth } from "../layout";
+import { Appear, IconTile } from "./apps-shared";
 import { Glyph, type GlyphName } from "./chat/glyphs";
 import { localReply, type Provider } from "./chat/local";
 import { Markdown } from "./chat/markdown";

@@ -18,6 +18,7 @@ import {
 import { Icon } from "@/packages/ui/lib/icons";
 import { Toggle } from "@/packages/ui/toggle";
 
+import { desktop } from "../layout";
 import { hint } from "./documents-shared";
 
 /** The panels, by key: their titles. */
@@ -283,14 +284,13 @@ function Workspace(props: {
   groups: Map<string, number>;
 }) {
   const pointer = platform.desktop;
-  const wide = () => windowSize().width >= (platform.desktop ? 700 : 900);
   return (
     <View
       style={{
         flex: 1,
         backgroundColor: colors.background,
-        padding: wide() ? 24 : 16,
-        gap: wide() ? 16 : 12,
+        padding: desktop() ? 24 : 16,
+        gap: desktop() ? 16 : 12,
       }}
     >
       <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 }}>

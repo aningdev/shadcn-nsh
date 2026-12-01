@@ -52,7 +52,7 @@ function Action(props: { label: string; icon?: "down"; onPress: () => void }) {
   );
 }
 
-/** Three columns on a phone, as many as fit on a desktop (130 points each), a header, a footer. */
+/** As many columns as fit the box (130 points each), at least three; a header, a footer. */
 function Grid(props: { width: () => number }) {
   const items = Array.from({ length: 90 }, (_, i) => ({
     id: i,
@@ -65,7 +65,7 @@ function Grid(props: { width: () => number }) {
   // Changed in place when a resize fits more or fewer: the list keeps its scroll and its items.
   const columns = () => {
     const width = props.width();
-    return desk && width > 0 ? Math.max(1, Math.floor((width + 10) / 140)) : 3;
+    return Math.max(3, Math.floor((width + 10) / 140));
   };
   return (
     <List
@@ -547,9 +547,6 @@ function Page() {
             padding: 16,
             paddingTop: 16 + BAR,
             gap: 10,
-            width: "100%",
-            maxWidth: 720,
-            alignSelf: "center",
           }}
         >
           <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
@@ -969,6 +966,7 @@ export function ListDemo() {
   return (
     <DemoPage title="List">
       <DemoCard
+        style={{ flexGrow: 1 }}
         title="Lists"
         subtitle="One list of rows per scene: columns, sticky sections, a chat, a page, more"
       >
@@ -981,7 +979,9 @@ export function ListDemo() {
         <View
           onLayout={({ bounds }) => width.set(bounds.size.width)}
           style={{
-            height: desk ? 560 : 520,
+            // The scene takes the window's height left under the card's header, never less than this.
+            flexGrow: 1,
+            minHeight: desk ? 560 : 520,
             borderRadius: shape.container,
             borderCurve: "continuous",
             borderWidth: 1,

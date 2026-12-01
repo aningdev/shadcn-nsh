@@ -46,11 +46,11 @@ function Messaging() {
   const sent = signal(0);
   const web = signal<WebViewRef | null>(null);
   return (
-    <View style={{ gap: 10 }}>
+    <View style={{ flexGrow: 1, gap: 10 }}>
       <WebView
         ref={(node) => web.set(node)}
         html={page()}
-        style={{ height: 360, backgroundColor: colors.muted, ...frame() }}
+        style={{ flexGrow: 1, minHeight: 360, backgroundColor: colors.muted, ...frame() }}
         onMessage={(e) => message.set(e.data)}
       />
       <Caption>{`From the page: ${message() || "—"}`}</Caption>
@@ -76,7 +76,7 @@ function Site() {
     return url.replace(/^https?:\/\//, "").replace(/\/.*$/, "") || "…";
   };
   return (
-    <View style={{ gap: 10 }}>
+    <View style={{ flexGrow: 1, gap: 10 }}>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
         <Text style={{ fontSize: 15, fontWeight: "600", color: colors.foreground }}>
           {state()?.title || "Navigation state, back and forward"}
@@ -123,7 +123,8 @@ function Site() {
         ref={(node) => site.set(node)}
         src="https://nsh.dev"
         style={{
-          height: 560,
+          flexGrow: 1,
+          minHeight: 360,
           backgroundColor: colors.muted,
           ...frame(),
         }}
@@ -162,6 +163,7 @@ export function WebViewDemo() {
   return (
     <DemoPage title="Web view">
       <DemoCard
+        style={{ flexGrow: 1 }}
         title="Web views"
         subtitle="Inline HTML with messages both ways, a web site and its navigation"
       >
