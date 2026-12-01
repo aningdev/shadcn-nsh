@@ -331,6 +331,21 @@
       ]
     },
     {
+      "name": "table-look",
+      "type": "registry:lib",
+      "title": "Table look",
+      "description": "The class map of a table's parts, worn by `DataTable` and the `Table` composition.",
+      "dependencies": [],
+      "registryDependencies": ["theme"],
+      "files": [
+        {
+          "path": "packages/ui/lib/table-look.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/table-look.ts"
+        }
+      ]
+    },
+    {
       "name": "haptics",
       "type": "registry:lib",
       "title": "Selection haptics",
@@ -994,7 +1009,7 @@
       "type": "registry:ui",
       "title": "DataTable",
       "description": "A card-styled spreadsheet with sorting, selection, and resize.",
-      "registryDependencies": ["theme", "utils"],
+      "registryDependencies": ["table-look", "utils"],
       "files": [
         {
           "path": "packages/ui/data-table.tsx",
@@ -1007,8 +1022,8 @@
       "name": "table",
       "type": "registry:ui",
       "title": "Table",
-      "description": "A composition table wearing the shared data-table classes.",
-      "registryDependencies": ["data-table", "utils"],
+      "description": "A composition table wearing the shared table look.",
+      "registryDependencies": ["table-look", "utils"],
       "files": [
         {
           "path": "packages/ui/table.tsx",

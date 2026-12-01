@@ -76,8 +76,8 @@ columns.map((column) => ({ ...column, fitPadding: 16 }));
 `fixed: true` pins a column at the leading edge (`"left"` and `"right"` say which edge) while the
 rest scroll horizontally under it. Fixed columns lead the row, take their width from `width`
 (content cannot set it) and keep their place in the header too; the seam between a pinned column
-and the scrolling body is `fixedEdge` in `dataTableClasses`. Give the table more columns than fit
-the box to see it work.
+and the scrolling body takes the border tone. Give the table more columns than fit the box to see
+it work.
 
 ```tsx
 const columns: DataTableColumn[] = [
@@ -130,8 +130,8 @@ it with `rowClasses`, `cellClasses` or the columns' `headerClass` / `cellClass`.
 
 ## API
 
-| Part        | Props                                                              | Description                             |
-| ----------- | ------------------------------------------------------------------ | --------------------------------------- |
-| `DataTable` | every `nsh/base` DataTable prop; `classes` over `dataTableClasses` | A striped table, sortable and resizable |
+| Part        | Props                                                          | Description                             |
+| ----------- | -------------------------------------------------------------- | --------------------------------------- |
+| `DataTable` | every `nsh/base` DataTable prop; `classes` over the table look | A striped table, sortable and resizable |
 
-Uses `dataTableClasses`. Every prop of [`nsh/base` DataTable](https://nsh.dev/elements/data-table) passes through.
+Wears the library's table look. Every prop of [`nsh/base` DataTable](https://nsh.dev/elements/data-table) passes through.

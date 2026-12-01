@@ -63,7 +63,6 @@ import {
   redo,
   RichEditor,
   RichEditorPlugin,
-  richEditorClasses,
   type RichCommand,
   type RichEditorSession,
   type RichNodeJSON,
@@ -675,11 +674,8 @@ const StockCardNode = defineExtension({
   addNodeView: () => StockCard,
 });
 
-// `RichEditor` merges `classes` shallowly, so a partial `nodes` would drop the document's looks.
-const stockClasses = {
-  ...richEditorClasses,
-  nodes: { ...richEditorClasses.nodes, stock: "align-middle" },
-};
+// `RichEditor` merges `nodes` name by name, so only the stock node is stated.
+const stockClasses = { nodes: { stock: "align-middle" } };
 
 const tag = (symbol: string): RichNodeJSON => ({ type: "stock", attrs: { symbol } });
 const textNode = (value: string): RichNodeJSON => ({ type: "text", text: value });

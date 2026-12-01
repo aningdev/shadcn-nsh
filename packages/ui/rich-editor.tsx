@@ -12,10 +12,10 @@ import {
 
 import { mergeClasses } from "./lib/utils";
 
-/** Every prop of `nsh/base` RichEditor; the document's chrome is `richEditorClasses`. */
+/** Every prop of `nsh/base` RichEditor; the document's chrome is the component's own. */
 export type RichEditorProps = BaseRichEditorProps;
 
-/** A rich document editor with `richEditorClasses` by default. */
+/** A rich document editor wearing the library's document chrome. */
 export function RichEditor(props: RichEditorProps) {
   const [, rest] = split(props, ["classes", "class", "classList", "style"]);
   // The look's parts, then the app's: a part the app leaves out keeps the look's, `null` drops it,
@@ -77,8 +77,7 @@ export type {
   RichSelectionJSON,
 } from "nsh/base";
 
-// Shared rich editor primitives
-// Showcase and the demos spread `richEditorClasses`.
+// The look `RichEditor` wears; a session's API is above.
 
 /**
  * A `RichEditor`'s document (its `classes`): roomy padding inside the
@@ -88,7 +87,7 @@ export type {
  * table cell selections, grips, resize handles and drop indicators, and
  * brand-colored links. NSH's editor draws nothing of its own.
  */
-export const richEditorClasses: RichEditorClasses = {
+const richEditorClasses: RichEditorClasses = {
   content: "gap-3 px-6 py-5",
   placeholder: "text-muted-foreground",
   listMarker: "text-muted-foreground",

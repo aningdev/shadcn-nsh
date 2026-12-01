@@ -5,7 +5,15 @@
 // pops up over everything. Every window reads the same signals, so the inspector's edits show in the
 // document at once. The windows, their state and the palette's search are `nsh/desktop` and
 // `nsh/base`'s; the cards, buttons, badges, stats and command rows are this library's.
-import { colors, alpha, terminal, tints, shape, font as themeFont } from "@shadcn-nsh/theme";
+import {
+  colors,
+  alpha,
+  surface,
+  terminal,
+  tints,
+  shape,
+  font as themeFont,
+} from "@shadcn-nsh/theme";
 import {
   AppWindow,
   Check,
@@ -47,13 +55,7 @@ import {
 
 import { Badge } from "@/packages/ui/badge";
 import { Button, IconButton, iconButtonLook } from "@/packages/ui/button";
-import {
-  Command,
-  CommandEmpty,
-  CommandRow,
-  commandClasses,
-  type CommandItem,
-} from "@/packages/ui/command";
+import { Command, CommandEmpty, CommandRow, type CommandItem } from "@/packages/ui/command";
 import { Input } from "@/packages/ui/input";
 import { ItemMedia } from "@/packages/ui/item";
 import { Icon } from "@/packages/ui/lib/icons";
@@ -804,6 +806,14 @@ const actions = (): Action[] => [
   },
 ];
 
+/** The window backdrop an in-app acrylic overlay asks for: the overlay surface's where its material
+ * is a blur, so the transparent palette window is acrylic behind and nothing else. Read where the
+ * window is drawn. */
+function paletteBackdrop() {
+  const overlay = surface("overlay").platformProps.windows;
+  return overlay?.backdrop.material === "blur" ? overlay : undefined;
+}
+
 function PaletteWindow() {
   const win = currentWindow();
   const query = signal("");
@@ -814,10 +824,11 @@ function PaletteWindow() {
     action.run();
   };
   return (
-    // The frame cannot take `windows`. This view only carries the acrylic backdrop. No `PopIn`:
-    // its overlay fill would be a second layer over the command's own, so the palette window opens
-    // without the pop-in motion.
-    <View style={{ flex: 1 }} windows={commandClasses.windows}>
+    // The frame cannot take `windows`. This view only carries the acrylic backdrop the overlay asks
+    // for (a transparent palette window, on the platform whose in-app acrylic is a blurred window
+    // behind); every other theme keeps a plain window. No `PopIn`: its overlay fill would be a
+    // second layer over the command's own, so the palette window opens without the pop-in motion.
+    <View style={{ flex: 1 }} windows={paletteBackdrop()}>
       <Command
         items={actions().map((a) => a.item)}
         query={query()}

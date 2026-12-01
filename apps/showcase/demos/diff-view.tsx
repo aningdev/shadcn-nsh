@@ -4,7 +4,7 @@
 // app's, calling the ref.
 //
 // The gallery's `DiffDemo`, rebuilt on this library's `DiffView` (the same `nsh/base` view wearing
-// `diffViewStyles()`), its `DiffHunkActions` (two chips over a fading row, tones from
+// the library's diff look), its `DiffHunkActions` (two chips over a fading row, tones from
 // `diffHunkTone`), its `Segmented` for the source and the layout, and its `Button` for the tools.
 import { colors, terminal } from "@shadcn-nsh/theme";
 import { fontScale, platform, signal, Text, View } from "nsh";
@@ -14,7 +14,6 @@ import {
   DiffHunkActions,
   DiffView,
   diffHunkTone,
-  diffViewStyles,
   type DiffStats,
   type DiffViewRef,
 } from "@/packages/ui/diff-view";
@@ -234,7 +233,6 @@ export function DiffViewDemo() {
               newValue={LONG_NEW}
               language="util.ts"
               layout={layout()}
-              styles={diffViewStyles()}
               onStatsChange={counted}
               expandAll
               class="flex-1"
@@ -247,7 +245,6 @@ export function DiffViewDemo() {
               newValue={newValue()}
               language="tsx"
               layout={layout()}
-              styles={diffViewStyles()}
               renderHunkActions={(hunk) => (
                 <DiffHunkActions
                   index={hunk.index}
@@ -272,7 +269,6 @@ export function DiffViewDemo() {
               patch={PATCH}
               onStatsChange={counted}
               layout={layout()}
-              styles={diffViewStyles()}
               indicators="classic"
               renderSeparator={(sep) => (
                 <View class="bg-muted flex-1 flex-row items-center gap-2 px-3">

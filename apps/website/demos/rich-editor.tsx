@@ -19,7 +19,6 @@ import {
   extendMarkRange,
   redo,
   RichEditor,
-  richEditorClasses,
   type RichCommand,
   type RichNodeJSON,
   type RichNodeViewProps,
@@ -123,11 +122,8 @@ const Mention = defineExtension({
   addNodeView: () => MentionChip,
 });
 
-/** The chips sit on the text's line, not above it. */
-const chatClasses = {
-  ...richEditorClasses,
-  nodes: { ...richEditorClasses.nodes, mention: "align-middle" },
-};
+/** The chips sit on the text's line, not above it; `RichEditor` merges `nodes` name by name. */
+const chatClasses = { nodes: { mention: "align-middle" } };
 
 function App() {
   // The rich document: the session owns it, the view renders it, the toolbar runs its commands.

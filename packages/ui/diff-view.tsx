@@ -1,4 +1,4 @@
-// Diff view: `diffViewStyles`, `DiffHunkActions`, and the `DiffView` that wears them.
+// Diff view: the `DiffView` that wears the diff look, `DiffHunkActions`, and `diffHunkTone`.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { StyleProp, ViewStyle } from "nsh";
@@ -48,7 +48,7 @@ export type DiffHunkActionsProps = {
 /** The styles of a diff's parts, from `nsh/base`. */
 export type { DiffViewStyles };
 
-/** Two texts, or a patch. Pass `styles` to override `diffViewStyles`. */
+/** Two texts, or a patch. `styles` overrides the diff look part by part. */
 export function DiffView(props: DiffViewProps) {
   const [, rest] = split(props, ["styles", "class", "classList", "style"]);
   // The look is made in the JSX, not in the body: its getters then read the theme where the
@@ -77,7 +77,7 @@ export function DiffHunkActions(props: DiffHunkActionsProps) {
     "style",
   ]);
   // On a backing of the row's own color (`tone`: the change's first row, an
-  // added or a deleted line as `diffViewStyles` tints them; the card's
+  // added or a deleted line as the diff look tints them; the card's
   // otherwise) that fades in from the left, so the code they cover ends in a
   // fade instead of a cut glyph, and nothing shows between the chips or
   // after them: it reaches the row's right edge, past the 8 points the view
@@ -114,14 +114,29 @@ export function DiffHunkActions(props: DiffHunkActionsProps) {
 }
 
 // Shared diff view primitives
-// Showcase reads `diffViewStyles`; the demo and showcase read `diffHunkTone`.
+// The demo and showcase read `diffHunkTone`.
+
+/**
+ * The tone of the row a change's actions sit on (`DiffHunkActions`'s `tone`): split, the change's
+ * first row on the new side, an added line unless the change only deletes (a filler there, on the
+ * card); unified, its first line, a deleted one unless it only adds.
+ */
+export function diffHunkTone(
+  hunk: { oldLines: number; newLines: number },
+  layout: "split" | "unified",
+): "success" | "destructive" | undefined {
+  if (layout === "unified") return hunk.oldLines > 0 ? "destructive" : "success";
+  return hunk.newLines > 0 ? "success" : undefined;
+}
+
+// Private helpers & looks
 
 /**
  * A `DiffView`'s colors of change in the theme's tones (its `styles`): added lines on the up
  * tint, deleted on the down tint, both opaque on the card so what lies over them (the actions
  * on a change) matches them; the words changed within a line take a stronger tint of the tone.
  */
-export function diffViewStyles() {
+function diffViewStyles() {
   return {
     get lineAdded() {
       return { backgroundColor: solidTint("success") };
@@ -144,21 +159,6 @@ export function diffViewStyles() {
     },
   };
 }
-
-/**
- * The tone of the row a change's actions sit on (`DiffHunkActions`'s `tone`): split, the change's
- * first row on the new side, an added line unless the change only deletes (a filler there, on the
- * card); unified, its first line, a deleted one unless it only adds.
- */
-export function diffHunkTone(
-  hunk: { oldLines: number; newLines: number },
-  layout: "split" | "unified",
-): "success" | "destructive" | undefined {
-  if (layout === "unified") return hunk.oldLines > 0 ? "destructive" : "success";
-  return hunk.newLines > 0 ? "success" : undefined;
-}
-
-// Private helpers & looks
 
 /** How much of a tone a solid tint carries: 10 % over a light base, 16 % over a dark one, where the
  * same mix would read fainter. */
