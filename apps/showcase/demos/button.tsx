@@ -342,7 +342,7 @@ function Split(props: Ctx) {
                   <Icon icon={done() ? Check : GitMerge} {...buttonGlyph("default")} tint={ink()} />
                 }
               >
-                <Spinner side={buttonGlyph("default").size} tint={colors.primaryForeground} />
+                <Spinner diameter={buttonGlyph("default").size} tint={colors.primaryForeground} />
               </If>
             </View>
             <Text style={[buttonLabel("default"), { color: ink() }]}>{label()}</Text>

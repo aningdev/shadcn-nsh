@@ -854,10 +854,10 @@ function Ticker() {
               )}
             </Each>
           </CarouselContent>
-          <CarouselPrevious accessibilityLabel="Previous announcement" side={size.arrow - 6}>
+          <CarouselPrevious accessibilityLabel="Previous announcement" diameter={size.arrow - 6}>
             <Icon icon={ArrowUp} size={size.arrowIcon - 4} tint={colors.foreground} />
           </CarouselPrevious>
-          <CarouselNext accessibilityLabel="Next announcement" side={size.arrow - 6}>
+          <CarouselNext accessibilityLabel="Next announcement" diameter={size.arrow - 6}>
             <Icon icon={ArrowDown} size={size.arrowIcon - 4} tint={colors.foreground} />
           </CarouselNext>
         </Carousel>

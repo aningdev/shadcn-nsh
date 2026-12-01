@@ -705,7 +705,7 @@ export function StocksDemo() {
             : { paddingHorizontal: 16, paddingBottom: 6 }
         }
       >
-        <Tabs value={filter()} onValueChange={(f) => filter.set(f as Filter)}>
+        <Tabs value={filter()} onChange={({ value: f }) => filter.set(f as Filter)}>
           <TabsList size="sm">
             <TabsTrigger value="all" count={stocks.length}>
               All

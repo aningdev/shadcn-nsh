@@ -96,6 +96,8 @@ A string child is the row's label and its name for screen readers, so the box an
 
 Every prop of [`nsh/base` Checkbox](https://nsh.dev/elements/checkbox) passes through. `indicatorClass` and `indicatorStyle` go over the look's. The row is the `group` the box sinks with while pressed.
 
+`Checkbox` is controlled only (nsh/base): there is no `defaultChecked`, so the app owns `checked` and passes back what `onChange({ checked })` reports.
+
 | Part           | Props                                                                                                                                                                        | Description                                                                                                           |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
 | `Checkbox`     | `id`: `string`, `variant`: `ChoiceVariant` (default `"default"`), `size`: `ChoiceSize` (default `"default"`), `round` (default `false`), `children`: `string \| JSX.Element` | The box of the theme's choice recipe, filling as it is checked, or a choice card; the row is the group it sinks with. |
@@ -116,5 +118,5 @@ Every prop of [`nsh/base` Checkbox](https://nsh.dev/elements/checkbox) passes th
 <!-- /api -->
 
 `ChoiceVariant` is `"default"` (a box beside the label) or `"tile"` (the whole surface is the
-control), shared with `Radio`. `ChoiceSize` is `"sm" | "default" | "lg"`: 0.8, 1 or 1.25 times
-the page's control size, shared with `Radio`. The table is `choiceScales` in `lib/choice`.
+control), shared with `RadioGroupItem`. `ChoiceSize` is `"sm" | "default" | "lg"`: 0.8, 1 or 1.25 times
+the page's control size, shared with `RadioGroupItem`. The table is `choiceScales` in `lib/choice`.

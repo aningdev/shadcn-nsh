@@ -3,8 +3,8 @@ import { Button as BaseButton } from "nsh/base";
 
 import {
   Checkbox,
-  Radio,
   RadioGroup,
+  RadioGroupItem,
   Slider,
   Switch,
   Tabs,
@@ -38,14 +38,22 @@ function App() {
         Toggle
       </Toggle>
       <RadioGroup accessibilityLabel="Choice">
-        <Radio testID="radio-a" checked={choice() === "a"} onChange={() => choice.set("a")}>
+        <RadioGroupItem
+          testID="radio-a"
+          checked={choice() === "a"}
+          onChange={() => choice.set("a")}
+        >
           A
-        </Radio>
-        <Radio testID="radio-b" checked={choice() === "b"} onChange={() => choice.set("b")}>
+        </RadioGroupItem>
+        <RadioGroupItem
+          testID="radio-b"
+          checked={choice() === "b"}
+          onChange={() => choice.set("b")}
+        >
           B
-        </Radio>
+        </RadioGroupItem>
       </RadioGroup>
-      <Tabs value={tab()} onValueChange={(value) => tab.set(value)}>
+      <Tabs value={tab()} onChange={({ value }) => tab.set(value)}>
         <TabsList testID="tabs" size="sm" accessibilityLabel="Tabs">
           <TabsTrigger testID="tab-a" value="a">
             A

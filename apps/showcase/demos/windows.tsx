@@ -497,7 +497,7 @@ function ThisWindow() {
       </View>
       <Tabs
         value={state()?.mode ?? "normal"}
-        onValueChange={(mode) => win.setMode(mode as WindowMode)}
+        onChange={({ value: mode }) => win.setMode(mode as WindowMode)}
       >
         <TabsList fill accessibilityLabel="Window mode">
           <Each of={MODES}>
@@ -635,7 +635,7 @@ function Inspector() {
           />
         </Labeled>
         <Labeled label="Text size">
-          <Tabs value={doc.size()} onValueChange={(v) => doc.size.set(v as TextSize)}>
+          <Tabs value={doc.size()} onChange={({ value: v }) => doc.size.set(v as TextSize)}>
             <TabsList size="sm" fill accessibilityLabel="Text size">
               <TabsTrigger value="s">Small</TabsTrigger>
               <TabsTrigger value="m">Medium</TabsTrigger>

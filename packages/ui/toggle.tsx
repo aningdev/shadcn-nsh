@@ -96,10 +96,12 @@ export type ToggleProps = Omit<BaseToggleProps, "children"> & {
  * `inset={false}` inside a `Toolbar` that already has the track.
  */
 export type ToggleGroupProps = BaseToggleGroupProps & {
-  /** A column of toggles (default a row). */
-  vertical?: boolean;
+  /** The direction the toggles run.
+   * @default "horizontal"
+   */
+  orientation?: "horizontal" | "vertical";
   /** Default true: the inset track. False inside a Toolbar that already has the track.
-   * @default "true"
+   * @default true
    */
   inset?: boolean;
 };
@@ -164,7 +166,8 @@ export function Toggle(props: ToggleProps) {
  * theme).
  */
 export function ToggleGroup(props: ToggleGroupProps) {
-  const [, rest] = split(props, ["disabled", "style", "vertical", "inset"]);
+  const [, rest] = split(props, ["disabled", "style", "orientation", "inset"]);
+  const vertical = () => props.orientation === "vertical";
   // A wrapping field's `disabled` disables the group, and every toggle in it.
   const field = joinFieldState({ disabled: () => !!props.disabled });
   return (
@@ -172,9 +175,7 @@ export function ToggleGroup(props: ToggleGroupProps) {
       {...rest}
       disabled={field.disabled()}
       style={[
-        props.inset === false
-          ? groupChrome(props.vertical)
-          : toolbarTrack({ vertical: props.vertical }),
+        props.inset === false ? groupChrome(vertical()) : toolbarTrack({ vertical: vertical() }),
         props.style ?? null,
       ]}
     />
@@ -373,9 +374,9 @@ const ink = (pressed: Live<boolean | undefined>, disabled?: Live<boolean | undef
 };
 
 /** Tools in a row (or column), matching `toolbarTrack`'s gap when not inset. */
-function groupChrome(vertical?: boolean): ViewStyle {
+function groupChrome(column?: boolean): ViewStyle {
   return {
-    flexDirection: vertical ? "column" : "row",
+    flexDirection: column ? "column" : "row",
     alignItems: "center",
     gap: 2,
   };

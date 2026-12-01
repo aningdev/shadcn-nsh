@@ -148,6 +148,5 @@ Uses the internal disclosure look, `DisclosureChevron`, and `disclosurePanel`. E
 | ------- | -------- | ------- |
 | `start` | `number` |         |
 | `end`   | `number` |         |
-| `gap`   | `number` |         |
 
 <!-- /api -->

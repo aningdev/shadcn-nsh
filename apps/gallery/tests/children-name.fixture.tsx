@@ -42,7 +42,7 @@ function App() {
           </MenuItem>
         </MenuContent>
       </Menu>
-      <Tabs value={section()} onValueChange={(value) => section.set(value)}>
+      <Tabs value={section()} onChange={({ value }) => section.set(value)}>
         <TabsList variant="default">
           <TabsTrigger value="profile">Profile</TabsTrigger>
           <TabsTrigger value="account">Account</TabsTrigger>

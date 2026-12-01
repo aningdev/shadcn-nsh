@@ -1,13 +1,13 @@
-// A radio group: the look (`RadioRing`) and the `Radio` / `RadioGroup` that wear it.
+// A radio group: the look (`RadioRing`) and the `RadioGroupItem` / `RadioGroup` that wear it.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, ViewStyle } from "nsh";
 import { context, reduceMotion, split, View } from "nsh";
 import {
-  Radio as BaseRadio,
+  Radio as BaseRadioGroupItem,
   RadioGroup as BaseRadioGroup,
   type RadioGroupProps as BaseRadioGroupProps,
-  type RadioProps as BaseRadioProps,
+  type RadioProps as BaseRadioGroupItemProps,
 } from "nsh/base";
 
 import { colors, feedback, follow, motion, press, terminal, TERMINAL_ROW } from "../theme";
@@ -40,11 +40,12 @@ export type RadioGroupProps = BaseRadioGroupProps & {
 };
 
 /**
- * `nsh/base`'s Radio in the look of `RadioRing` (or a choice card when `variant` is `tile`).
- * Every base prop passes through; the style props go over the look's. A string child is the label.
- * `testID` names the part it paints: the dot, or the row where `indicator` is `false`.
+ * One option of a `RadioGroup`, in the look of `RadioRing` (or a choice card when `variant` is
+ * `tile`). Every base prop passes through; the style props go over the look's. A string child is
+ * the label. `nsh/base` has no `defaultChecked`: the app owns `checked` and passes it back in
+ * `onChange`. `testID` names the part it paints: the dot, or the row where `indicator` is `false`.
  */
-export type RadioProps = Omit<BaseRadioProps, "children"> & {
+export type RadioGroupItemProps = Omit<BaseRadioGroupItemProps, "children"> & {
   /** The id a `Label htmlFor` or a `FieldLabel` uses to select this radio. */
   id?: string;
   /** Default `default`: a sunk ring beside the label. `tile`: the whole surface is the control.
@@ -86,8 +87,8 @@ export function RadioGroup(props: RadioGroupProps) {
   );
 }
 
-/** One option in a `RadioGroup` (shadcn `RadioGroupItem`). The ring sits ahead of the label. */
-export function Radio(props: RadioProps) {
+/** One option in a `RadioGroup`. The ring sits ahead of the label. */
+export function RadioGroupItem(props: RadioGroupItemProps) {
   const [, rest] = split(props, [
     "id",
     "variant",
@@ -112,7 +113,7 @@ export function Radio(props: RadioProps) {
     disabled: props.disabled,
   });
   const invalid = field.invalid;
-  const change: NonNullable<RadioProps["onChange"]> = (event) => {
+  const change: NonNullable<RadioGroupItemProps["onChange"]> = (event) => {
     if (!field.disabled() && !props.checked) selectionHaptic();
     props.onChange?.(event);
   };
@@ -129,7 +130,7 @@ export function Radio(props: RadioProps) {
       })
     : undefined;
   return (
-    <BaseRadio
+    <BaseRadioGroupItem
       {...rest}
       // The dot is the part it paints; a segment (`indicator` false) names its row instead.
       testID={props.indicator === false ? props.testID : undefined}
@@ -160,15 +161,12 @@ export function Radio(props: RadioProps) {
       </If>
       {/* The page's ink, read here so it follows the appearance: a bare Text is nsh's black. */}
       <AsText style={{ color: colors.foreground }}>{props.children}</AsText>
-    </BaseRadio>
+    </BaseRadioGroupItem>
   );
 }
 
-/** shadcn name for {@link Radio}. */
-export const RadioGroupItem = Radio;
-
 /**
- * A radio's ring, among the `Radio`'s children (give the radio `class="group"`, so the ring
+ * A radio's ring, among the `RadioGroupItem`'s children (give the item `class="group"`, so the ring
  * responds to row hover/press): outer diameter, dot diameter, stroke, interior well, whether the
  * face turns over or the ring stays a ring, and its mark all come from the theme's choice recipe
  * (`control("choice")`), read here so the ring follows `selectTheme`. `testID` names the ring,

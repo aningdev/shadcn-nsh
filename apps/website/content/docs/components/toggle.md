@@ -98,7 +98,7 @@ A group is one toolbar for screen readers: one stop of the keyboard focus, arrow
 ### Vertical
 
 ```tsx
-<ToggleGroup vertical>
+<ToggleGroup orientation="vertical">
   <Toggle pressed={bold()}>Bold</Toggle>
 </ToggleGroup>
 ```
@@ -151,10 +151,12 @@ A string child is the toggle's name for screen readers, and `accessibilityLabel`
 
 Every prop of [`nsh/base` Toggle](https://nsh.dev/elements/toggle) and ToggleGroup passes through. `style`, `hoverStyle`, `activeStyle`, `focusVisibleStyle`, `pressedStyle` and `disabledStyle` go over the look's.
 
+`Toggle` and `ToggleGroup` are controlled only (nsh/base): there is no `defaultPressed`, so the app owns `pressed` and passes back what `onChange({ pressed })` reports.
+
 | Part          | Props                                                                                               | Description                                                              |
 | ------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | `Toggle`      | `variant`, `size`, `children`, and every `nsh/base` Toggle prop (`pressed`, `onChange`, `disabled`) | A two-state button; a string child is its name for screen readers        |
-| `ToggleGroup` | `vertical`, `inset`, and every `nsh/base` ToggleGroup prop                                          | The inset track of `toolbarTrack` holding a row (or column) of `Toggle`s |
+| `ToggleGroup` | `orientation`, `inset`, and every `nsh/base` ToggleGroup prop                                       | The inset track of `toolbarTrack` holding a row (or column) of `Toggle`s |
 
 ### Toggle
 
@@ -173,10 +175,10 @@ Every prop of [`nsh/base` Toggle](https://nsh.dev/elements/toggle) and ToggleGro
 
 <!-- api:ToggleGroup -->
 
-| Prop       | Type      | Default  |
-| ---------- | --------- | -------- |
-| `vertical` | `boolean` |          |
-| `inset`    | `boolean` | `"true"` |
+| Prop          | Type                         | Default        |
+| ------------- | ---------------------------- | -------------- |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` |
+| `inset`       | `boolean`                    | `true`         |
 
 <!-- /api -->
 

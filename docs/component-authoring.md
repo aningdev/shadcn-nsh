@@ -75,7 +75,8 @@ bun run new:component <id> --view [--family]
 
 - 在画控件的那个函数 child 里读 `systemControls()`，主题切换时两种画法随之互换。不在组件体里存一份。
 - 用法必须是系统控件能表达的：把 props 写成 `lib/system-props` 的 `fitsSystemControl` 允许清单（`takes` 原样接受，`accepts` 按值判断），它读整份 props；不在清单里的（`size`、`invalid`、区间、自定义子元素、外观覆盖）就继续画本库版本。清单是常量，判断写在画控件的 getter 里，并注释原因。
-- 受控与非受控照旧。系统控件只报告用户选了什么（`onChange`），值仍由组件的状态持有。`onCheckedChange` / `onValueChange` 的签名不变。
+- **base 的名字与事件形态在前。** 控件在 `nsh/base` 有对应物时，prop 名和回调形状跟它：`onChange({ value | checked | pressed })`、`placement`、`offset`，不另造 `onValueChange` / `onCheckedChange`。库内自己持有状态的复合根也一样（`Tabs` 是 `onChange({ value })`），全库只有这一种形态。
+- 受控与非受控照旧。系统控件只报告用户选了什么（`onChange`），值仍由组件的状态持有；base 只给受控的控件，组件页的 API 节写明。
 - `accessibilityLabel` 传给系统控件。字符串 children 是标签时，同时作为它的读屏名称。
 - 演示与 gallery 在桌面上看到的是本库画法。系统画法要用 `nsh run --target ios` 在 `apple` 主题下核对，并把截图附在 PR 里。
 

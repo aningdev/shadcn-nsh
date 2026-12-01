@@ -33,7 +33,8 @@ export type ImageViewerImage = {
  * `DialogContent` but its card's (`width`, `scroll`) passes through.
  */
 export type ImageViewerProps = Omit<DialogContentProps, "children" | "scroll" | "width"> & {
-  /** The image to show; the viewer is open while it is set. */
+  /** The image to show; the viewer is open while it is set. The image is the switch: there is no
+   * `open`, because a viewer with no image has nothing to show. */
   image: ImageViewerImage | null;
   /**
    * Called when the viewer asks to close: the close button, Escape, the back button, a press on

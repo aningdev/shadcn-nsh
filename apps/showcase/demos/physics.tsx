@@ -255,14 +255,14 @@ export function PhysicsDemo() {
           gap: 12,
         }}
       >
-        <Tabs value={mode()} onValueChange={(next) => mode.set(next as Mode)}>
+        <Tabs value={mode()} onChange={({ value: next }) => mode.set(next as Mode)}>
           <TabsList>
             <TabsTrigger value="spring">Spring</TabsTrigger>
             <TabsTrigger value="coast">Coast</TabsTrigger>
             <TabsTrigger value="snap">Snap</TabsTrigger>
           </TabsList>
         </Tabs>
-        <Tabs value={feel()} onValueChange={(next) => feel.set(next as Feel)}>
+        <Tabs value={feel()} onChange={({ value: next }) => feel.set(next as Feel)}>
           <TabsList size="sm">
             <TabsTrigger value="soft">Soft</TabsTrigger>
             <TabsTrigger value="bouncy">Bouncy</TabsTrigger>

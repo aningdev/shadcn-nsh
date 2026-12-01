@@ -32,7 +32,7 @@ function App() {
   const link = linkMetrics();
   return (
     <View style={{ gap: 8, padding: 12 }}>
-      <Tabs value={tab()} onValueChange={(value) => tab.set(value)}>
+      <Tabs value={tab()} onChange={({ value }) => tab.set(value)}>
         <TabsList testID="tabs-list">
           <TabsTrigger value="one">One</TabsTrigger>
           <TabsTrigger value="two">Two</TabsTrigger>

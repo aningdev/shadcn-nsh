@@ -141,7 +141,7 @@ function App() {
       <Switch accessibilityLabel="Small track" size="sm" />
       <CheckboxMark mark="check" />
       <RadioRing on />
-      <Spinner side={40} tint={colors.brand} />
+      <Spinner diameter={40} tint={colors.brand} />
       <Button onPress={() => selectTheme(materialTheme)}>Material</Button>
       <Button onPress={() => selectTheme(winuiTheme)}>WinUI</Button>
       <Button onPress={() => selectTheme(null)}>NSH Gallery</Button>

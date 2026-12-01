@@ -2,7 +2,7 @@ import { selectTheme } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 
 import winui from "../../../packages/theme/themes/winui/index";
-import { Radio, radioDotEdge } from "../../../packages/ui";
+import { RadioGroupItem, radioDotEdge } from "../../../packages/ui";
 
 selectTheme(winui);
 
@@ -10,7 +10,7 @@ function App() {
   return (
     <View style={{ padding: 24, gap: 16 }}>
       {/* The radio's own dot, which the test measures as it is drawn. */}
-      <Radio checked testID="dot" accessibilityLabel="Dot" />
+      <RadioGroupItem checked testID="dot" accessibilityLabel="Dot" />
       <Text>{() => `edge=${JSON.stringify(radioDotEdge())}`}</Text>
     </View>
   );

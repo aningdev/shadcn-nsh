@@ -38,8 +38,8 @@ import {
   PopoverContent,
   PopoverTrigger,
   Progress,
-  Radio,
   RadioGroup,
+  RadioGroupItem,
   Select,
   SelectContent,
   SelectItem,
@@ -161,18 +161,18 @@ function App() {
             </View>
             <RadioGroup>
               <View style={{ flexDirection: "row", gap: 16 }}>
-                <Radio
+                <RadioGroupItem
                   checked={radio() === "a"}
                   onChange={({ checked }) => checked && radio.set("a")}
                 >
                   Plan A
-                </Radio>
-                <Radio
+                </RadioGroupItem>
+                <RadioGroupItem
                   checked={radio() === "b"}
                   onChange={({ checked }) => checked && radio.set("b")}
                 >
                   Plan B
-                </Radio>
+                </RadioGroupItem>
               </View>
             </RadioGroup>
             {/* The group draws the frame; the input in it draws none (the render check, and the
@@ -207,7 +207,7 @@ function App() {
 
         <Section title="Tabs · Toggle">
           <View style={{ gap: 12 }}>
-            <Tabs value={tab()} onValueChange={(v) => tab.set(v)}>
+            <Tabs value={tab()} onChange={({ value: v }) => tab.set(v)}>
               <TabsList>
                 <TabsTrigger value="one">One</TabsTrigger>
                 <TabsTrigger value="two">Two</TabsTrigger>

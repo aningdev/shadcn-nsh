@@ -430,7 +430,7 @@ function GallerySegmented(props: {
   fill?: boolean;
 }) {
   return (
-    <TabsRoot value={props.value} onValueChange={props.onChange}>
+    <TabsRoot value={props.value} onChange={({ value }) => props.onChange(value)}>
       <TabsList size={props.size} fill={props.fill}>
         {props.options.map((option) => (
           <TabsTrigger value={option.value} count={option.count}>

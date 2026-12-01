@@ -192,7 +192,7 @@ export function Chart(props: { stock: Stock; height?: number }) {
   const motion = { enter: { duration: 120 }, exit: { duration: 160 } } as const;
   return (
     <View style={{ gap: 10 }}>
-      <Tabs value={period()} onValueChange={(next) => period.set(next as Period)}>
+      <Tabs value={period()} onChange={({ value: next }) => period.set(next as Period)}>
         <TabsList size="sm">
           <Each of={PERIODS}>
             {(option) => <TabsTrigger value={option().value}>{option().label}</TabsTrigger>}

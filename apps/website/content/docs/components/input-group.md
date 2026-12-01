@@ -285,7 +285,7 @@ A [Spinner](../spinner) beside a word says the field's work is under way: a save
 <InputGroup>
   <InputGroupInput value={title()} onChange={({ value }) => title.set(value)} />
   <InputGroupAddon align="inline-end">
-    {saving() ? <Spinner side={12} tint={colors.faint} /> : null}
+    {saving() ? <Spinner diameter={12} tint={colors.faint} /> : null}
     <InputGroupText>{saving() ? "Saving…" : "Saved"}</InputGroupText>
   </InputGroupAddon>
 </InputGroup>
@@ -337,7 +337,7 @@ cleanup(() => {
       autoCapitalize="none"
     />
     <InputGroupAddon align="inline-end">
-      {pending() ? <Spinner side={14} tint={colors.faint} /> : null}
+      {pending() ? <Spinner diameter={14} tint={colors.faint} /> : null}
       {query().length > 0 ? (
         <InputGroupButton
           size="icon-xs"

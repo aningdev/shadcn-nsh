@@ -175,7 +175,7 @@ export function SliderDemo() {
           </Text>
           <Tabs
             value={preset()}
-            onValueChange={(name) => {
+            onChange={({ value: name }) => {
               const next = name as Preset;
               preset.set(next);
               PRESETS[next].forEach((v, i) => bands[i].set(v));

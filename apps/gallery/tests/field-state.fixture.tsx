@@ -106,8 +106,8 @@ function App() {
           name="Color"
           value={color()}
           format={format()}
-          onChange={(value) => color.set(value)}
-          onFormatChange={(next) => format.set(next)}
+          onChange={({ value }) => color.set(value)}
+          onFormatChange={({ format: next }) => format.set(next)}
         />
         <If when={mode() === "invalid"}>
           <FieldError errors={[{ message: "Enter a valid name." }]} />

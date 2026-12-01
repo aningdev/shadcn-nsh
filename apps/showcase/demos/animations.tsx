@@ -1472,7 +1472,7 @@ function Interpolations() {
           <Code>clamp</Code>
         </View>
       </View>
-      <Tabs value={at()} onValueChange={(value) => go(value as "0" | "1" | "2")}>
+      <Tabs value={at()} onChange={({ value }) => go(value as "0" | "1" | "2")}>
         <TabsList>
           <TabsTrigger value="0">t = 0</TabsTrigger>
           <TabsTrigger value="1">t = 1</TabsTrigger>
@@ -1599,7 +1599,7 @@ function BoundedDrag() {
     <Scene title="Bounded drag" subtitle="A range that changes while dragging, clamped natively">
       <Tabs
         value={range()}
-        onValueChange={(value) => {
+        onChange={({ value }) => {
           const next = value as keyof typeof ranges;
           range.set(next);
           void max.spring(ranges[next]);
@@ -1687,7 +1687,7 @@ function Layout() {
       subtitle="The next commit's frames, inserts, removals"
       right={<StatusBadge label={`${items().length} views`} />}
     >
-      <Tabs value={preset()} onValueChange={(value) => preset.set(value as keyof typeof presets)}>
+      <Tabs value={preset()} onChange={({ value }) => preset.set(value as keyof typeof presets)}>
         <TabsList size="sm">
           <TabsTrigger value="spring">Spring</TabsTrigger>
           <TabsTrigger value="ease">Ease in out</TabsTrigger>

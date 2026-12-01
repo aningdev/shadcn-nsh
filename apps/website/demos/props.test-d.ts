@@ -64,7 +64,7 @@ import type {
   PopoverProps as BasePopoverProps,
   ProgressProps as BaseProgressProps,
   RadioGroupProps as BaseRadioGroupProps,
-  RadioProps as BaseRadioProps,
+  RadioProps as BaseRadioGroupItemProps,
   ResizablePanelGroupProps as BaseResizablePanelGroupProps,
   ResizablePanelProps as BaseResizablePanelProps,
   RichEditorProps as BaseRichEditorProps,
@@ -174,7 +174,7 @@ import type {
   PressableProps,
   ProgressProps,
   RadioGroupProps,
-  RadioProps,
+  RadioGroupItemProps,
   ResizablePanelGroupProps,
   ResizablePanelProps,
   RichEditorProps,
@@ -418,8 +418,8 @@ type _pressable = Assert<KeepsBase<BaseButtonProps, PressableProps, never>>;
 type _progress = Assert<KeepsBase<BaseProgressProps, ProgressProps, never>>;
 /** `RadioGroupProps`. */
 type _radioGroup = Assert<KeepsBase<BaseRadioGroupProps, RadioGroupProps, never>>;
-/** `RadioProps`. */
-type _radio = Assert<KeepsBase<BaseRadioProps, RadioProps, never>>;
+/** `RadioGroupItemProps`. */
+type _radio = Assert<KeepsBase<BaseRadioGroupItemProps, RadioGroupItemProps, never>>;
 /** `ResizablePanelGroupProps`. */
 type _resizablePanelGroup = Assert<
   KeepsBase<BaseResizablePanelGroupProps, ResizablePanelGroupProps, never>
@@ -615,9 +615,9 @@ const _selectTriggerKind: SelectTriggerProps = { kind: "outline" };
 // @ts-expect-error — a box's size is `sm` / `default` / `lg`, not a scale.
 const _checkboxScale: CheckboxProps = { scale: 0.8 };
 // @ts-expect-error — a ring's size is `sm` / `default` / `lg`, not a scale.
-const _radioScale: RadioProps = { scale: 1.25 };
+const _radioScale: RadioGroupItemProps = { scale: 1.25 };
 // @ts-expect-error — a ring is the radio's `default` variant, which needs no name.
-const _radioRing: RadioProps = { variant: "ring" };
+const _radioRing: RadioGroupItemProps = { variant: "ring" };
 // @ts-expect-error — a badge's edge is `variant="outline"`, not an `outline` prop.
 const _badgeOutline: BadgeProps = { children: "Draft", outline: true };
 // @ts-expect-error — a badge's word is its child, not `label`.

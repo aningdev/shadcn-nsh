@@ -113,9 +113,9 @@ function App() {
               value={accent()}
               format={accentFormat()}
               style={trigger}
-              onChange={(value) => accent.set(value)}
-              onFormatChange={(format) => accentFormat.set(format)}
-              onChangeEnd={(formatted) => log(`Accent ${formatted}`)}
+              onChange={({ value }) => accent.set(value)}
+              onFormatChange={({ format }) => accentFormat.set(format)}
+              onChangeEnd={({ formatted }) => log(`Accent ${formatted}`)}
             />
           </Field>
           <Field label="Banner overlay" detail="Darken the artwork so the headline stays readable.">
@@ -175,9 +175,9 @@ function App() {
               format={overlayFormat()}
               alpha
               style={trigger}
-              onChange={(value) => overlay.set(value)}
-              onFormatChange={(format) => overlayFormat.set(format)}
-              onChangeEnd={(formatted) => log(`Overlay ${formatted}`)}
+              onChange={({ value }) => overlay.set(value)}
+              onFormatChange={({ format }) => overlayFormat.set(format)}
+              onChangeEnd={({ formatted }) => log(`Overlay ${formatted}`)}
             />
           </Field>
         </View>

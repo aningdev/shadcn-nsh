@@ -35,7 +35,7 @@ export type CarouselContentProps = BaseContentProps;
 /** One slide: one slide per view unless the app gives it a width. */
 export type CarouselItemProps = BaseItemProps;
 
-/** An arrow's options: `glass` over a photo, and its `side`. */
+/** An arrow's options: `glass` over a photo, and its `diameter`. */
 export type CarouselArrowProps = CarouselArrowOptions;
 
 /** The dot row, with the pill that travels to the slide shown. */
@@ -92,12 +92,12 @@ export function CarouselItem(props: CarouselItemProps) {
   );
 }
 
-/** The control that goes back a slide: `glass` and `side` shape its look, an arrow unless given a
+/** The control that goes back a slide: `glass` and `diameter` shape its look, an arrow unless given a
  * child. */
 export function CarouselPrevious(props: CarouselPreviousProps) {
   const [, rest] = split(props, [
     "glass",
-    "side",
+    "diameter",
     "class",
     "classList",
     "style",
@@ -108,7 +108,7 @@ export function CarouselPrevious(props: CarouselPreviousProps) {
     "children",
     "accessibilityLabel",
   ]);
-  const look = carouselArrowLook({ glass: props.glass, side: props.side });
+  const look = carouselArrowLook({ glass: props.glass, diameter: props.diameter });
   return (
     <BasePrevious
       {...(props.glass ? surface("glass").platformProps : {})}
@@ -127,12 +127,12 @@ export function CarouselPrevious(props: CarouselPreviousProps) {
   );
 }
 
-/** The control that goes on to the next slide: `glass` and `side` shape its look, an arrow unless
+/** The control that goes on to the next slide: `glass` and `diameter` shape its look, an arrow unless
  * given a child. */
 export function CarouselNext(props: CarouselNextProps) {
   const [, rest] = split(props, [
     "glass",
-    "side",
+    "diameter",
     "class",
     "classList",
     "style",
@@ -143,7 +143,7 @@ export function CarouselNext(props: CarouselNextProps) {
     "children",
     "accessibilityLabel",
   ]);
-  const look = carouselArrowLook({ glass: props.glass, side: props.side });
+  const look = carouselArrowLook({ glass: props.glass, diameter: props.diameter });
   return (
     <BaseNext
       {...(props.glass ? surface("glass").platformProps : {})}
@@ -254,19 +254,19 @@ export function CarouselDot(props: {
 /** A pointer, where a carousel's controls are compact; a touch screen gets roomier ones. */
 const pointer = platform.desktop;
 
-/** A carousel's controls: an arrow's side and its icon, a pagination dot
+/** A carousel's controls: an arrow's diameter and its icon, a pagination dot
  * and the touch-sized item around it. Compact with a pointer, roomier on a
  * touch screen. */
 const carouselSizes = pointer
   ? { arrow: 30, arrowIcon: 16, dot: 7, hit: 15 }
   : { arrow: 38, arrowIcon: 18, dot: 8, hit: 22 };
 
-/** An arrow's options: `glass` over a photo, and its `side`. */
+/** An arrow's options: `glass` over a photo, and its `diameter`. */
 export interface CarouselArrowOptions {
   /** Over a photo: glass (`finish.glass`), so the photo shows through. */
   glass?: boolean;
-  /** Its side, default `carouselSizes.arrow`. */
-  side?: number;
+  /** Its diameter in points, default `carouselSizes.arrow`. */
+  diameter?: number;
 }
 
 /**
@@ -280,11 +280,11 @@ function carouselArrowLook(o?: CarouselArrowOptions) {
     get style(): ViewStyle {
       if (terminal)
         return { alignItems: "center", justifyContent: "center", flexShrink: 0, ...fade };
-      const side = o?.side ?? carouselSizes.arrow;
+      const diameter = o?.diameter ?? carouselSizes.arrow;
       return {
-        width: side,
-        height: side,
-        borderRadius: side / 2,
+        width: diameter,
+        height: diameter,
+        borderRadius: diameter / 2,
         alignItems: "center",
         justifyContent: "center",
         borderWidth: stroke.control,

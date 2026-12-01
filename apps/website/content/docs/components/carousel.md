@@ -100,7 +100,7 @@ leaves the caption unreadable in one of them.
 
 ### Arrows
 
-`CarouselPrevious` and `CarouselNext` draw their own icon and size; `side` and `glass` change the
+`CarouselPrevious` and `CarouselNext` draw their own icon and size; `diameter` and `glass` change the
 chrome. Under every theme they are the same floating pill beside the dots; the arrows have no
 per-theme form to follow.
 
@@ -209,8 +209,8 @@ const roll = rotation(3, 4000);
 | `Carousel`               | —                                                 | The carousel over [`nsh/base` Carousel](https://nsh.dev/elements/carousel).                  |
 | `CarouselContent`        | —                                                 | The snap viewport the slides scroll in.                                                      |
 | `CarouselItem`           | —                                                 | One slide: one per view unless the app gives it a width.                                     |
-| `CarouselPrevious`       | `glass`, `side`                                   | The arrow back: `glass` and `side` shape its look, an arrow unless given a child.            |
-| `CarouselNext`           | `glass`, `side`                                   | The arrow forward, as the previous one.                                                      |
+| `CarouselPrevious`       | `glass`, `diameter`                               | The arrow back: `glass` and `diameter` shape its look, an arrow unless given a child.        |
+| `CarouselNext`           | `glass`, `diameter`                               | The arrow forward, as the previous one.                                                      |
 | `CarouselPagination`     | —                                                 | The dot row, with the pill that travels to the slide shown.                                  |
 | `CarouselPaginationItem` | `children` (a `CarouselDot`; nothing without one) | One slide's dot, named `Slide 1`, `Slide 2`, …                                               |
 | `CarouselDot`            | `selected`                                        | A quiet circle that brightens under the pointer and hides under the pill on the slide shown. |

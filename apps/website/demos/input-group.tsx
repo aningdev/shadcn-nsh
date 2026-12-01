@@ -212,7 +212,7 @@ function App() {
                 autoCapitalize="none"
               />
               <InputGroupAddon align="inline-end">
-                {pending() ? <Spinner side={desktop ? 12 : 15} tint={ui().faint} /> : null}
+                {pending() ? <Spinner diameter={desktop ? 12 : 15} tint={ui().faint} /> : null}
                 {query().length > 0 ? (
                   <InputGroupButton
                     size="icon-xs"
@@ -577,7 +577,7 @@ function App() {
           <InputGroup>
             <InputGroupInput value="Quarterly report" accessibilityLabel="Title, saving" readonly />
             <InputGroupAddon align="inline-end">
-              <Spinner side={desktop ? 12 : 15} tint={ui().faint} />
+              <Spinner diameter={desktop ? 12 : 15} tint={ui().faint} />
               <InputGroupText>Saving…</InputGroupText>
             </InputGroupAddon>
           </InputGroup>

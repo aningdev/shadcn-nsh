@@ -134,7 +134,7 @@ function Sections(props: { log: (text: string) => void }) {
     <DemoCard title="Tabs" subtitle="A section switcher: the app shows the selected one">
       <Tabs
         value={section()}
-        onValueChange={(next) => {
+        onChange={({ value: next }) => {
           section.set(next);
           props.log(`Tab: ${next}`);
         }}
@@ -212,7 +212,7 @@ function Project(props: { log: (text: string) => void }) {
     <DemoCard title="Underlined" subtitle="As wide as their labels; the line travels">
       <Tabs
         value={tab()}
-        onValueChange={(next) => {
+        onChange={({ value: next }) => {
           tab.set(next);
           props.log(`Project: ${next}`);
         }}

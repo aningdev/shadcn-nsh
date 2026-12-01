@@ -39,6 +39,8 @@ export type CollapsibleContentProps = Omit<
   "open" | "content" | "children"
 > & {
   children?: JSX.Element;
+  /** Padding around the revealed content: where it starts and ends, and the gap between its lines
+   * (`disclosurePanel`). */
   panel?: DisclosurePanelOptions;
 };
 
@@ -54,20 +56,28 @@ export type CollapsibleTriggerProps = {
     * @default "along"
    */
   chevron?: "along" | "down";
+  /** The row takes no presses and dims; the content stays. */
   disabled?: boolean;
   /** Tailwind classes on the row, after the disclosure look. */
   class?: string | null;
   /** Tailwind classes toggled on the row. */
   classList?: Record<string, boolean | null | undefined>;
+  /** Style over the row, after the look's. */
   style?: StyleProp<ViewStyle>;
+  /** The row's hover fill, after the look's. */
   hoverStyle?: StyleProp<ViewStyle>;
+  /** The row while pressed, after the look's. */
   activeStyle?: StyleProp<ViewStyle>;
+  /** The row with the keyboard focus, after the look's. */
   focusVisibleStyle?: StyleProp<ViewStyle>;
+  /** The row while disabled, after the look's. */
   disabledStyle?: StyleProp<ViewStyle>;
+  /** What screen readers say for the row; a string title names it already. */
   accessibilityLabel?: string | null;
   /** The first row of its surface: no divider above it. Every other trigger draws one, inside the
    * row, so its hover fill meets the line. */
   first?: boolean;
+  /** More room before the title (a child row under a section's title). */
   start?: number;
 };
 

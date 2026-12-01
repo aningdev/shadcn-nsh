@@ -138,7 +138,7 @@ export function Button(props: ButtonProps) {
       <If when={props.busy || (props.icon && !terminal)}>
         <View style={grow}>
           <If when={props.busy} else={<Icon icon={props.icon!} {...glyph} />}>
-            <Spinner side={glyph.size} tint={glyph.tint} />
+            <Spinner diameter={glyph.size} tint={glyph.tint} />
           </If>
         </View>
       </If>
@@ -225,7 +225,7 @@ export type RoundButtonProps = Omit<BaseButtonProps, "children" | "accessibility
    */
   size?: ButtonSize;
   /** The diameter in points, over the scale. */
-  side?: number;
+  diameter?: number;
   /**
    * The icon (a lucide node), in `roundButtonGlyph`'s size and tint. In the terminal, which draws
    * no icons, `accessibilityLabel` is its text.
@@ -242,13 +242,13 @@ export type RoundButtonProps = Omit<BaseButtonProps, "children" | "accessibility
   children?: JSX.Element;
 };
 
-/** A round icon button of a `variant`, a `size` or a `side`. */
+/** A round icon button of a `variant`, a `size` or a `diameter`. */
 export function RoundButton(props: RoundButtonProps) {
-  const [, rest] = split(props, [...STYLE_KEYS, "variant", "size", "side", "icon", "children"]);
+  const [, rest] = split(props, [...STYLE_KEYS, "variant", "size", "diameter", "icon", "children"]);
   const variant = props.variant ?? "default";
   const options: RoundButtonLookOptions = {
     size: props.size,
-    side: props.side,
+    diameter: props.diameter,
     disabled: () => props.disabled,
   };
   const look = roundButtonLook(variant, options);
@@ -671,7 +671,7 @@ export interface RoundButtonLookOptions {
   /** Default `default`: the diameter is a button's height at that size (28 with a pointer, 40 on a touch screen). */
   size?: ButtonSize;
   /** The diameter in points, over the scale: geometry, where a scale would be off. */
-  side?: number;
+  diameter?: number;
   /** No hover and no press feedback; dimmed to half. */
   disabled?: Live<boolean | undefined>;
 }
@@ -683,7 +683,7 @@ export function roundButtonGlyph(
 ) {
   return {
     get size() {
-      return roundSide(o) * ROUND_GLYPH_RATIO;
+      return roundDiameter(o) * ROUND_GLYPH_RATIO;
     },
     get tint() {
       if (read(o?.disabled)) {
@@ -868,14 +868,14 @@ const iconButtonCorner = (o?: IconButtonLookOptions) => {
   return buttonCorner(size === "xs" ? "sm" : (size ?? "default"));
 };
 
-/** The diameter of a round button: `side` if given, else a button's height at `size`. */
-const roundSide = (o?: RoundButtonLookOptions) =>
-  o?.side ?? buttonSizes[o?.size ?? "default"].height;
+/** The diameter of a round button: `diameter` if given, else a button's height at `size`. */
+const roundDiameter = (o?: RoundButtonLookOptions) =>
+  o?.diameter ?? buttonSizes[o?.size ?? "default"].height;
 
 /**
  * A round icon button's props (a composer's send, a player's play):
  * `default` the citrus fill, `secondary` raised; `size` across (28 with a
- * pointer, 40 on a touch screen, a hit slop making 44), or `side` points
+ * pointer, 40 on a touch screen, a hit slop making 44), or `diameter` points
  * across exactly. Under the pointer it lightens; pressed it sinks to 92%
  * (none with reduced motion).
  */
@@ -883,12 +883,12 @@ function roundButtonLook(variant: RoundButtonVariant = "default", o: RoundButton
   const primary = variant === "default";
   return {
     get style(): ViewStyle {
-      const side = roundSide(o);
+      const diameter = roundDiameter(o);
       const disabled = !!read(o.disabled);
       return {
-        width: side,
-        height: side,
-        borderRadius: side / 2,
+        width: diameter,
+        height: diameter,
+        borderRadius: diameter / 2,
         alignItems: "center",
         justifyContent: "center",
         borderWidth: stroke.control,
@@ -924,7 +924,7 @@ function roundButtonLook(variant: RoundButtonVariant = "default", o: RoundButton
       return disabledDimmed();
     },
     get hitSlop(): number | undefined {
-      return touchSlop(roundSide(o));
+      return touchSlop(roundDiameter(o));
     },
   };
 }
