@@ -10,6 +10,7 @@ import {
 } from "nsh/base";
 
 import { colors, control, terminal, type Tone, toneColor, toneTint } from "../theme";
+import { disabledClass } from "./lib/feedback";
 import {
   edgeClass,
   fieldCornerClass,
@@ -152,7 +153,7 @@ function otpCellLook(o?: OtpCellOptions) {
       if (terminal) return terminalOtpCellClass();
       if (read(o?.invalid)) {
         const drawn = fieldDrawn(control("field"));
-        return `${cells} items-center justify-center ${fieldCornerClass(drawn)} font-semibold text-foreground ${fieldEdgeClass(drawn)} ${edgeClass({ rest: "border-destructive", invalid: true })} disabled:opacity-50`;
+        return `${cells} items-center justify-center ${fieldCornerClass(drawn)} font-semibold text-foreground ${fieldEdgeClass(drawn)} ${edgeClass({ rest: "border-destructive", invalid: true })} ${disabledClass()}`;
       }
       const field = fieldDrawn(control("field"));
       // A line under a cell whose sides are drawn would meet them in another color, which breaks
@@ -163,7 +164,7 @@ function otpCellLook(o?: OtpCellOptions) {
           : field.focusUsesRing
             ? FILLED_FOCUS_CLASS.ring
             : FILLED_FOCUS_CLASS.brand;
-      return `${cells} items-center justify-center ${fieldCornerClass(field)} font-semibold text-foreground ${fieldEdgeClass(field)} border-line data-filled:border-input ${filledFocus} disabled:opacity-50 ${edgeClass({ rest: "", focus: "focus" })}`;
+      return `${cells} items-center justify-center ${fieldCornerClass(field)} font-semibold text-foreground ${fieldEdgeClass(field)} border-line data-filled:border-input ${filledFocus} ${disabledClass()} ${edgeClass({ rest: "", focus: "focus" })}`;
     },
     get cellStyle(): ViewStyle {
       const tone = read(o?.tone);
@@ -196,7 +197,7 @@ const fit = terminal ? "" : "max-w-full shrink min-w-0";
 
 /** A terminal cell: a framed box, its line only. */
 function terminalOtpCellClass(): string {
-  return "w-10 h-12 items-center justify-center border border-line font-semibold text-foreground focus:border-brand data-invalid:border-destructive disabled:opacity-50";
+  return `w-10 h-12 items-center justify-center border border-line font-semibold text-foreground focus:border-brand data-invalid:border-destructive ${disabledClass()}`;
 }
 
 /** A verdict's edge on a terminal cell. No tint: the frame is the mark. */

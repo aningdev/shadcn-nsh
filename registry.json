@@ -321,12 +321,27 @@
       "title": "Field frame",
       "description": "The shared frame, well, text and size classes every text-input control reads.",
       "dependencies": [],
-      "registryDependencies": ["theme", "utils"],
+      "registryDependencies": ["feedback", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/lib/field-look.ts",
           "type": "registry:lib",
           "target": "lib/ui/field-look.ts"
+        }
+      ]
+    },
+    {
+      "name": "feedback",
+      "type": "registry:lib",
+      "title": "Feedback",
+      "description": "Keyboard focus rings and disabled looks read from the theme's feedback, as styles or generated classes.",
+      "dependencies": [],
+      "registryDependencies": ["theme"],
+      "files": [
+        {
+          "path": "packages/ui/lib/feedback.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/feedback.ts"
         }
       ]
     },
@@ -409,7 +424,7 @@
       "type": "registry:lib",
       "title": "Listbox",
       "description": "Shared popup listbox look, option rows, chevron and clear button.",
-      "registryDependencies": ["icons", "popup", "surface", "theme", "utils"],
+      "registryDependencies": ["feedback", "icons", "popup", "surface", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/lib/listbox.tsx",
@@ -611,6 +626,7 @@
       "title": "Number Input",
       "description": "A sunk number field with \u2212 / + or stacked chevron steppers.",
       "registryDependencies": [
+        "feedback",
         "field-look",
         "field-state",
         "icons",
@@ -632,6 +648,7 @@
       "title": "OTP Input",
       "description": "One-time code cells that lift out of sunk wells as digits fill in.",
       "registryDependencies": [
+        "feedback",
         "field-look",
         "field-state",
         "label-target",
@@ -821,7 +838,7 @@
       "type": "registry:ui",
       "title": "Calendar",
       "description": "A month of days to pick a date or a range, on the shared calendar look.",
-      "registryDependencies": ["field-look", "icons", "surface", "theme", "utils"],
+      "registryDependencies": ["feedback", "field-look", "icons", "surface", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/calendar.tsx",
@@ -932,7 +949,7 @@
       "type": "registry:ui",
       "title": "Pagination",
       "description": "A pager of page numbers and chevron arrows.",
-      "registryDependencies": ["icons", "theme"],
+      "registryDependencies": ["feedback", "icons", "theme"],
       "files": [
         {
           "path": "packages/ui/pagination.tsx",
@@ -988,7 +1005,14 @@
       "type": "registry:ui",
       "title": "Slider",
       "description": "A sunk rail with the theme's fill and a round thumb.",
-      "registryDependencies": ["field-state", "haptics", "label-target", "theme", "utils"],
+      "registryDependencies": [
+        "feedback",
+        "field-state",
+        "haptics",
+        "label-target",
+        "theme",
+        "utils"
+      ],
       "files": [
         {
           "path": "packages/ui/slider.tsx",
@@ -1044,7 +1068,7 @@
       "type": "registry:ui",
       "title": "Tree",
       "description": "A card-framed tree with chevron rows and folder icons.",
-      "registryDependencies": ["icons", "surface", "theme", "utils"],
+      "registryDependencies": ["feedback", "icons", "surface", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/tree.tsx",
@@ -1058,7 +1082,7 @@
       "type": "registry:ui",
       "title": "Command",
       "description": "A command palette with search, groups, and shortcut keys.",
-      "registryDependencies": ["icons", "kbd", "popup", "surface", "theme", "utils"],
+      "registryDependencies": ["feedback", "icons", "kbd", "popup", "surface", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/command.tsx",
@@ -1156,7 +1180,7 @@
       "type": "registry:ui",
       "title": "Emoji picker",
       "description": "Gallery look for nsh/base EmojiPicker: tabs, search, tones and preview.",
-      "registryDependencies": ["icons", "theme", "utils"],
+      "registryDependencies": ["feedback", "icons", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/emoji-picker.tsx",

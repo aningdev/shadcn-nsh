@@ -1,8 +1,9 @@
 /**
  * The rules `packages/ui` holds beyond what TypeScript and the theme check see
  * (`docs/ARCHITECTURE.md`): a component never picks a theme's geometry by name, never paints a colour that is
- * not a theme role, and never writes a state's colour into a Tailwind class; an import stays inside
- * the layer it is written in; and every export says with a doc comment what it is for. A font family
+ * not a theme role, never writes a state's colour into a Tailwind class, and never writes a disabled
+ * fade or a focus-visible ring as a fixed number instead of reading `feedback`; an import stays
+ * inside the layer it is written in; and every export says with a doc comment what it is for. A font family
  * is `font.sans` / `font.mono` (or a `font-sans` / `font-mono` class), never a `fontFamily` string,
  * and a caller's `class` is appended with `joinClass`, never written over by hand. A width is the
  * container's to cap: a fixed one of 120 points or more carries a max width on its line. A class
@@ -34,6 +35,7 @@ export interface Violation {
     | "colour"
     | "radius-class"
     | "state"
+    | "state-look"
     | "font-literal"
     | "class-merge"
     | "fixed-width"
@@ -93,6 +95,12 @@ const stateColour =
 
 /** A state variant whose utility name is interpolated, so Tailwind never sees it. */
 const stateComposed = /\b(?:hover|group-hover|active|group-active|focus|focus-within):\$\{/;
+
+/**
+ * A state's look written as a number instead of read from `feedback`: a disabled fade, a
+ * focus-visible ring width, or the halo's alpha. The theme states all three.
+ */
+const fixedStateLook = /\bdisabled:opacity-\d|\bfocus-visible:outline-\d|outline-ring\//;
 
 /** A font family written out (`fontFamily: "monospace"`). Read `font.mono` / `font.sans` instead. */
 const fontLiteral = /fontFamily\s*:\s*["']/;
@@ -417,6 +425,8 @@ export function violations(
       ? null
       : (stateColour.exec(code) ?? stateComposed.exec(code));
     if (stateHit) report("state", stateHit.index + 1);
+    const lookHit = fixedStateLook.exec(code);
+    if (lookHit) report("state-look", lookHit.index + 1);
     if (!marked(lines, index, "// fixed:")) {
       for (const hit of code.matchAll(fixedWidth)) {
         const { points, least } = pinned(hit);

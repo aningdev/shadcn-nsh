@@ -1139,6 +1139,12 @@ function stateLayerStyle(kind: "hover" | "pressed", ink: AnyColorKey = "foregrou
 }
 
 /**
+ * The keyboard halo's alpha: `ring` at 30%, the one value every focus ring and generated ring class
+ * shares.
+ */
+export const HALO_ALPHA = 0.3;
+
+/**
  * Unified interaction feedback domain: hover, press, focus, disabled, passive opacities, and touchSlop.
  */
 export const feedback = {
@@ -1228,7 +1234,7 @@ export const feedback = {
     const base: ViewStyle = {
       outlineStyle: "solid",
       outlineWidth: f.width,
-      outlineColor: f.style === "halo" ? alpha(ring, 0.3) : ring,
+      outlineColor: f.style === "halo" ? alpha(ring, HALO_ALPHA) : ring,
       outlineOffset: offset ?? f.offset,
     };
     if (f.style === "halo") return { borderColor: ring, ...base };

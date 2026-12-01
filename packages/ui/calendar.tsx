@@ -21,6 +21,7 @@ import {
   font,
   stroke,
 } from "../theme";
+import { disabledClass } from "./lib/feedback";
 import { timeFieldClass } from "./lib/field-look";
 import { ChevronRight, Icon } from "./lib/icons";
 import { controlSize } from "./lib/surface";
@@ -360,7 +361,7 @@ function Weekday(props: { day: number }) {
 function Arrow(props: { at: "start" | "end" }) {
   return (
     <View
-      class={`transition-colors duration-100 motion-reduce:transition-none ${quietHover} group-disabled:bg-transparent group-disabled:opacity-50`}
+      class={`transition-colors duration-100 motion-reduce:transition-none ${quietHover} group-disabled:bg-transparent ${disabledClass("group-disabled")}`}
       // At its end of the header, which shares out what the items leave (`calendarLook.itemClass`'s `grow`).
       style={{
         width: cell(),
@@ -394,7 +395,7 @@ function MonthOrYear(props: { kind: "month" | "year"; value: number }) {
       }}
     >
       <View
-        class={`transition-colors duration-100 motion-reduce:transition-none ${quietHover} group-aria-selected:bg-primary group-disabled:opacity-50`}
+        class={`transition-colors duration-100 motion-reduce:transition-none ${quietHover} group-aria-selected:bg-primary ${disabledClass("group-disabled")}`}
         style={{
           height: cell(),
           alignItems: "center",
@@ -466,10 +467,10 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
       ? `${today().face} border-transparent`
       : "border-transparent group-disabled:bg-transparent";
     const hoverCls = props.item.today ? "" : quietHover;
-    return `${restBase} transition-colors duration-100 motion-reduce:transition-none ${hoverCls} group-aria-selected:bg-primary group-aria-selected:border-transparent group-aria-selected:group-focus-visible:bg-primary group-focus-visible:border-brand/30 group-focus-visible:bg-brand/15 group-data-range-middle:group-focus-visible:bg-brand/15 group-data-range-middle:bg-transparent group-data-range-preview-middle:bg-transparent group-data-range-preview-middle:group-focus-visible:bg-brand/15`;
+    return `${restBase} ${disabledClass("group-disabled")} transition-colors duration-100 motion-reduce:transition-none ${hoverCls} group-aria-selected:bg-primary group-aria-selected:border-transparent group-aria-selected:group-focus-visible:bg-primary group-focus-visible:border-brand/30 group-focus-visible:bg-brand/15 group-data-range-middle:group-focus-visible:bg-brand/15 group-data-range-middle:bg-transparent group-data-range-preview-middle:bg-transparent group-data-range-preview-middle:group-focus-visible:bg-brand/15`;
   };
   const textClass = () =>
-    `${props.item.today ? today().ink : own()} font-normal group-aria-selected:text-primary-foreground group-disabled:text-muted-foreground group-disabled:opacity-50`;
+    `${props.item.today ? today().ink : own()} font-normal group-aria-selected:text-primary-foreground group-disabled:text-muted-foreground`;
   return (
     <View style={{ minWidth: 0, paddingTop: weekGap }}>
       <View style={{ height: cell(), alignItems: "center", justifyContent: "center" }}>

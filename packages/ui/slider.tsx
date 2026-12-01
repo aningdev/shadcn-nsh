@@ -23,6 +23,7 @@ import {
   surface,
   tier,
 } from "../theme";
+import { disabledClass, focusRingClass } from "./lib/feedback";
 import { joinFieldState } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { useLabelName, useLabelTarget } from "./lib/label-target";
@@ -209,7 +210,7 @@ function sliderLook(o: SliderLookOptions = {}) {
         o.value && !vertical ? "flex-1" : "",
         "cursor-pointer",
         fade,
-        "disabled:opacity-50 disabled:cursor-not-allowed",
+        `${disabledClass()} disabled:cursor-not-allowed`,
       ]
         .filter(Boolean)
         .join(" ");
@@ -231,7 +232,7 @@ function sliderLook(o: SliderLookOptions = {}) {
     // not after a press or a drag).
     get thumbClass(): string {
       const h = slots();
-      const focusRingClass = "focus-visible:outline-3 focus-visible:outline-ring/50";
+      const ring = focusRingClass();
       // A press swells the knob (a touch screen's 24 points reach 32): as a transform, so the
       // thumb grows around its own middle and nothing re-measures the band. Each axis scales from
       // its own resolved pressed size, so a non-uniform one keeps its shape; a vertical slider
@@ -259,12 +260,12 @@ function sliderLook(o: SliderLookOptions = {}) {
           fade,
           h.dot.hover === h.dot.size ? "" : `hover:border-[${rim(h.dot.hover)}px]`,
           h.dot.pressed === h.dot.size ? "" : `active:border-[${rim(h.dot.pressed)}px]`,
-          focusRingClass,
+          ring,
         ]
           .filter(Boolean)
           .join(" ");
       }
-      return ["rounded-full", fade, pressMod, focusRingClass].filter(Boolean).join(" ");
+      return ["rounded-full", fade, pressMod, ring].filter(Boolean).join(" ");
     },
     get thumbStyle(): ViewStyle {
       const h = slots();

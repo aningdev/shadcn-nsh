@@ -22,6 +22,13 @@ import {
   TERMINAL_ROW,
 } from "../../theme";
 import type { ResolvedControlMap } from "../../theme";
+import {
+  type FocusRingValues,
+  disabledFace,
+  disabledStyle,
+  focusRingClass,
+  focusRingStyle,
+} from "./feedback";
 import { type Live, read } from "./utils";
 
 /** A field's resolved frame (`control("field")`). */
@@ -226,12 +233,19 @@ export function fieldFocusTone(field: FieldLook, invalid = false): string {
   if (invalid) return colors.destructive;
   const look = fieldDrawn(field);
   if (look.focusLine) return colors.brand;
-  if (look.focusUsesRing) {
-    const ring = feedback.focusRing();
-    return (ring.borderColor as string | undefined) ?? (ring.outlineColor as string);
-  }
+  if (look.focusUsesRing) return colors.ring;
   return colors.brand;
 }
+
+/**
+ * A field whose focus is its brand outline (`field.focus.color: brand`): two control strokes wide,
+ * one stroke inside the edge, both read from `stroke.control` rather than written as a number.
+ */
+const brandFocus = (): FocusRingValues => ({
+  style: "outline",
+  width: 2 * stroke.control,
+  offset: -stroke.control,
+});
 
 /**
  * A field's edge with the keys, in `style`, in `tone`: the border and the ring together, or for a
@@ -250,21 +264,17 @@ export function fieldFocusEdge(field: FieldLook, tone: string): ViewStyle {
     };
   }
   if (!look.focusUsesRing) {
-    // NSH Gallery (`color:brand`): crisp 2px outline inset by 1px over the focused border.
+    const ring = brandFocus();
     return {
       outlineStyle: "solid",
-      outlineWidth: 2,
-      outlineOffset: -1,
+      outlineWidth: ring.width,
+      outlineOffset: ring.offset,
       outlineColor: tone,
       ...(look.width > 0 ? { borderColor: tone } : {}),
     };
   }
-  const focus = activeSpec().feedback.focus;
-  return {
-    ...fieldRing(tone),
-    outlineColor: focus.style === "halo" ? alpha(tone, 0.3) : tone,
-    ...(focus.style === "halo" && look.width > 0 ? { borderColor: tone } : {}),
-  };
+  const ring = focusRingStyle({ ink: tone });
+  return look.width > 0 ? ring : { ...ring, borderColor: undefined };
 }
 
 // `fieldLook` is the well; the recipe is read as `fieldRecipe`.
@@ -373,14 +383,6 @@ const FOCUS_CLASSES = {
         destructive: "enabled:hover:focus:border-b-destructive",
       },
     },
-    solidOutline: {
-      brand: "outline-2 -outline-offset-1 outline-brand/0 focus:outline-brand",
-      destructive: "outline-2 -outline-offset-1 outline-destructive/0 focus:outline-destructive",
-    },
-    haloOutline: {
-      ring: "outline-3 outline-offset-0 outline-ring/0 focus:outline-ring/30",
-      destructive: "outline-3 outline-offset-0 outline-destructive/30 focus:outline-destructive/30",
-    },
   },
   "focus-within": {
     border: {
@@ -414,16 +416,6 @@ const FOCUS_CLASSES = {
         destructive: "enabled:hover:focus-within:border-b-destructive",
       },
     },
-    solidOutline: {
-      brand: "outline-2 -outline-offset-1 outline-brand/0 focus-within:outline-brand",
-      destructive:
-        "outline-2 -outline-offset-1 outline-destructive/0 focus-within:outline-destructive",
-    },
-    haloOutline: {
-      ring: "outline-3 outline-offset-0 outline-ring/0 focus-within:outline-ring/30",
-      destructive:
-        "outline-3 outline-offset-0 outline-destructive/30 focus-within:outline-destructive/30",
-    },
   },
   "focus-visible": {
     border: {
@@ -456,16 +448,6 @@ const FOCUS_CLASSES = {
         brand: "enabled:hover:focus-visible:border-b-brand",
         destructive: "enabled:hover:focus-visible:border-b-destructive",
       },
-    },
-    solidOutline: {
-      brand: "outline-2 -outline-offset-1 outline-brand/0 focus-visible:outline-brand",
-      destructive:
-        "outline-2 -outline-offset-1 outline-destructive/0 focus-visible:outline-destructive",
-    },
-    haloOutline: {
-      ring: "outline-3 outline-offset-0 outline-ring/0 focus-visible:outline-ring/30",
-      destructive:
-        "outline-3 outline-offset-0 outline-destructive/30 focus-visible:outline-destructive/30",
     },
   },
 } as const;
@@ -505,18 +487,20 @@ export function edgeClass(o: EdgeOptions): string {
   const hoverFocusEdge = lineOnBottom
     ? classes.hoverBottom[hover][lineTone]
     : classes.hoverBorder[hover][line ? lineTone : ringTone];
-  const focusRingClass =
+  const ring =
     terminal || line
       ? ""
-      : usesRing
-        ? classes.haloOutline[o.invalid ? "destructive" : "ring"]
-        : classes.solidOutline[o.invalid ? "destructive" : "brand"];
+      : focusRingClass(focus, {
+          tone: ringTone,
+          values: usesRing ? undefined : brandFocus(),
+          rest: true,
+        });
   return [
     restClass,
     hoverEdge ? `${HOVER_EDGE_CLASS[hover]} ${borderless ? "" : hoverFocusEdge}`.trim() : "",
     borderless ? "" : focusEdge,
     line ? fieldFocusLine(focus) : "",
-    focusRingClass,
+    ring,
     "transition-colors duration-150 motion-reduce:transition-none",
   ]
     .filter(Boolean)
@@ -584,7 +568,7 @@ export function fieldFrame(o: FieldLookOptions | undefined): ViewStyle {
   const field = fieldDrawn(fieldRecipe());
   // A theme that states the ground a field that cannot be used turns over to draws the whole box in
   // it (edge and all) rather than fading it, as WinUI's disabled brushes do.
-  const off = !ghost && disabled && feedback.disabled.replaceFace;
+  const off = !ghost && disabled ? disabledFace() : null;
   const face = ghost ? { backgroundColor: "transparent" } : { backgroundColor: field.ground };
   // Recessed while editable; a read-only, disabled or ghost field lies flat. Under the focus,
   // whose ring or line takes the shadow over.
@@ -612,7 +596,7 @@ export function fieldFrame(o: FieldLookOptions | undefined): ViewStyle {
   return {
     ...fieldCorners(field),
     ...fieldEdgeWidths(field),
-    ...(off ? feedback.disabled.style : face),
+    ...(off ?? face),
     ...restEdge,
     ...ringInit,
     ...(focused ? fieldFocus(o) : {}),
@@ -629,8 +613,8 @@ export function fieldFrame(o: FieldLookOptions | undefined): ViewStyle {
  * it on the view holding them. Its states (`hoverStyle`, `focusWithinStyle`, `disabledStyle`):
  * under the pointer the theme's hover ground, where it states one, and a stronger edge (no edge
  * while split-edge; neither while invalid, read-only, disabled, focused, or ghost); the theme's
- * focus ground and edge/ring while a control in it has focus; and 50% (or `field.disabled.face`)
- * while disabled.
+ * focus ground and edge/ring while a control in it has focus; and the theme's content opacity (or
+ * its disabled face) while disabled.
  */
 export function fieldLook(o?: FieldLookOptions) {
   return {
@@ -663,7 +647,7 @@ export function fieldLook(o?: FieldLookOptions) {
     },
     get disabledStyle(): ViewStyle {
       // A box drawn over to the disabled brushes dims nothing: its fill and its ink are the theme's.
-      return feedback.disabled.replaceFace ? {} : { opacity: feedback.disabled.contentOpacity };
+      return disabledFace() ? {} : disabledStyle();
     },
   };
 }
@@ -683,7 +667,7 @@ export interface FieldTextOptions {
 
 /**
  * An input's text in a field: the field's size and padding, the text color
- * (read-only too: the flat well tells it apart, and disabled dims to 50%),
+ * (read-only too: the flat well tells it apart, and disabled dims to the theme's content opacity),
  * the placeholder in the muted color (shadcn's `muted-foreground`), the
  * caret and selection in the accent. Call it where the style is read, so it
  * follows the theme.

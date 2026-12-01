@@ -12,6 +12,7 @@ export type { TreeItem } from "nsh/base";
 export type { TreeRef } from "nsh/base";
 
 import { colors, terminal, TERMINAL_COLUMN, TERMINAL_GAP, font } from "../theme";
+import { disabledClass, focusRingClass } from "./lib/feedback";
 import { ChevronRight, File, Folder, FolderOpen, Icon, type IconNode } from "./lib/icons";
 import { controlSize } from "./lib/surface";
 import { joinClass } from "./lib/utils";
@@ -109,7 +110,7 @@ export function Tree(props: TreeProps) {
       class={joinClass(treeFrameClass, props.class)}
       classList={props.classList}
       listClass={joinClass(terminal ? "" : "p-1.5", props.listClass)}
-      itemClass={joinClass(treeItemClass, props.itemClass)}
+      itemClass={joinClass(treeItemClass(), props.itemClass)}
       renderItem={
         props.renderItem === undefined ? (entry) => <TreeRow entry={entry} /> : props.renderItem
       }
@@ -145,9 +146,9 @@ export const treeRowHeight = desktop ? size.rowSm - 4 : size.rowSm;
  * The ring is drawn inside the row: the rows fill the list's width, whose
  * scroll view clips what reaches past its sides.
  */
-const treeItemClass =
+const treeItemClass = () =>
   "group rounded-(--radius-md) transition-colors duration-150 motion-reduce:transition-none hover:bg-accent active:opacity-70 " +
-  "selected:bg-brand/15 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:opacity-50";
+  `selected:bg-brand/15 ${focusRingClass("focus-visible", { inset: true })} ${disabledClass()}`;
 
 /** How far each level is indented, in points. */
 const treeIndent = 14;
