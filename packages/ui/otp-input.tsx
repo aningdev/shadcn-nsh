@@ -168,8 +168,8 @@ function otpCellLook(o?: OtpCellOptions) {
       // A copy, as the other looks hand a surface out: the theme is read when the style is applied,
       // so a cell drawn after an appearance change wears that appearance (a shared object passed as
       // it is would keep the one of the render that made it).
-      // The field's resting ground, under the shade the theme lays there (`field.shade`), as the
-      // other fields draw it.
+      // The field's resting ground and the shade the theme lays there (`field.shade`), as the other
+      // fields draw them.
       const shade = { backgroundColor: control("field").ground, ...insetShade() };
       if (read(o?.invalid) && !terminal) return { ...shade, borderColor: colors.destructive };
       return tone

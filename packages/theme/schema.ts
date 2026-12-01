@@ -430,7 +430,7 @@ export interface ControlsSpec {
     readonly ground: ModeOrFlat<ColorExpr>;
     /** The ground under the pointer; `"none"` keeps the resting one. */
     readonly hover: { readonly ground: ModeOrFlat<ColorExpr | "none"> };
-    /** The surface laid under a resting field; its fill covers `ground`. */
+    /** The surface whose shadow a resting field takes; its fill is `ground`, never the surface's. */
     readonly shade: SurfaceRole | "none";
     readonly edge: {
       readonly sides: boolean;

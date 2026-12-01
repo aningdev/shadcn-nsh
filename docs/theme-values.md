@@ -285,7 +285,7 @@
 | `controls.field.trigger` | 选择器触发器静止时画字段还是标准按钮 | `field` | `field` | `field` | `field` | `button` |
 | `controls.field.ground` | 输入框底色 | `card` / `background` | `background` / `input/30` | `card` / `surface` | `muted` | `oklch(1 0 0 / 0.702)` / `oklch(1 0 0 / 0.059)` |
 | `controls.field.hover.ground` | 指针悬停时输入框底色；none 沿用静止底色 | `none` | `none` | `none` | `none` | `oklch(0.98211 0 0 / 0.502)` / `oklch(1 0 0 / 0.082)` |
-| `controls.field.shade` | 输入框静止时铺的表面角色，其底色盖过 ground；none 只画 ground | `inset` | `inset` | `inset` | `inset` | `none` |
+| `controls.field.shade` | 输入框静止时取阴影的表面角色，只取 boxShadow，底色仍是 ground；none 无阴影 | `inset` | `inset` | `inset` | `inset` | `none` |
 | `controls.field.edge.sides` | 输入框是否绘制左右与上边框 | true | true | true | false | true |
 | `controls.field.edge.color` | 输入框四周边框色 | `input` | `input` | `input` | `input` | `line` |
 | `controls.field.edge.bottom` | 输入框底边颜色 | `input` | `input` | `input` | `muted-foreground` | `input` |

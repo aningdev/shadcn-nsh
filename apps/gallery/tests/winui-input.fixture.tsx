@@ -1,4 +1,4 @@
-import { selectTheme } from "@shadcn-nsh/theme";
+import { control, selectTheme } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 
 import winui from "../../../packages/theme/themes/winui/index";
@@ -34,6 +34,7 @@ function App() {
       </Text>
       <Text>rest={dump(fieldLook().style)}</Text>
       <Text>focus={dump(fieldLook({ focused: true }).style)}</Text>
+      <Text>{() => `ground=${dump(control("field").ground)}`}</Text>
     </View>
   );
 }

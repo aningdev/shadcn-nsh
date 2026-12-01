@@ -18,7 +18,6 @@ import {
   rounded,
   shape,
   stroke,
-  surface,
   terminal,
   TERMINAL_COLUMN,
   TERMINAL_ROW,
@@ -519,21 +518,13 @@ function fieldEdge(o: FieldLookOptions | undefined): string {
 }
 
 /**
- * The surface a resting field lies in (`field.shade`): its fill, which covers `field.ground`, and
- * its shade, without its border colours, so the field's own rest, hover, focus and invalid edges
- * stay in control. Nothing where the theme states `"none"`: the field draws its own ground.
+ * The shadow of the surface a resting field lies in (`field.shade`), as a button's and a choice's
+ * shade: the fill is the field's own `field.ground`, and its edges stay the field's. Nothing where
+ * the theme states `"none"` or the surface has no shadow.
  */
 export function insetShade(): ViewStyle {
-  const { shade } = fieldRecipe();
-  if (shade === "none") return {};
-  const {
-    borderColor: _bc,
-    borderBottomColor: _bbc,
-    ...rest
-  } = {
-    ...surface(shade).style,
-  };
-  return rest as ViewStyle;
+  const { shadeShadow } = fieldRecipe();
+  return shadeShadow === "none" ? {} : { boxShadow: shadeShadow };
 }
 
 /** The ground a field turns over to while it has the keys, where the theme states one. */
@@ -589,7 +580,7 @@ export function fieldFrame(o: FieldLookOptions | undefined): ViewStyle {
     ...restEdge,
     ...ringInit,
     // Recessed while editable; a read-only, disabled or ghost field lies flat. Under the focus,
-    // so a focus ground the theme states is not covered by the shade.
+    // whose ring takes the shadow over.
     ...(off || flat || ghost ? {} : insetShade()),
     ...(focused ? fieldFocus(o) : {}),
     transitionProperty:
