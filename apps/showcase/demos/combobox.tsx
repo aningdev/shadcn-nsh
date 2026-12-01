@@ -384,7 +384,7 @@ export function ComboboxDemo() {
                 <ComboboxChip
                   value={value}
                   lead={
-                    <View style={{ paddingLeft: 7 }}>
+                    <View style={{ paddingLeft: 4 }}>
                       <Dot tone={label(value)?.tone ?? "neutral"} />
                     </View>
                   }

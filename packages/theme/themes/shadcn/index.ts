@@ -172,7 +172,7 @@ export const shadcn = defineTheme({
       selected: { face: "input", ink: "foreground" },
       destructive: { edge: "none" },
     },
-    badge: { corner: "full" },
+    badge: { corner: "full", field: { corner: 6 } },
     field: {
       ground: { light: "background", dark: { color: "input", alpha: 0.3 } },
       focus: { color: "ring" },

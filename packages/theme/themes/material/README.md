@@ -20,7 +20,7 @@ Android 的平台主题（`id: "material"`）。`nativeTheme()` 在 `platform.os
 | `glass`             | 无 `backdropFilter`，`elevation` 3，底 `popover`                                                  |
 | `fill`              | 无阴影，底 `primary`                                                                              |
 
-**圆角与曲线。** `control` / `container` / `modal` 为 4 / 12 / 28（Corner Extra Small / Medium / Extra Large），`curve: "circular"`。按钮与 `badge` 全档 `"full"`。
+**圆角与曲线。** `control` / `container` / `modal` 为 4 / 12 / 28（Corner Extra Small / Medium / Extra Large），`curve: "circular"`。按钮与 `badge` 全档 `"full"`。字段内徽章（`badge.field`）是 M3 input chip：圆角 8（Corner Small）、`border` 描边、空底，因为字段底就是 `muted`。
 
 **密度。** M3 没有官方桌面密度。指针档是本库自己的一档：高 24 / 32 / 40，触屏 32 / 40 / 56（对齐 Button XSmall / Small / Medium）。`hit.touch` 为 48。`density` 两档 `pad` 16、`gap` 12。行 `inset` 0、`pad` 12。字重与字距贴近 M3；不设平台字号，字阶仍是共享的 `SHARED_TYPE_SCALE`。
 

@@ -419,7 +419,18 @@ export interface ControlsSpec {
     readonly destructive: { readonly edge: ColorExpr | "none" };
     readonly shade: SurfaceRole | "none";
   };
-  readonly badge: { readonly corner: SlotCorner };
+  readonly badge: {
+    readonly corner: SlotCorner;
+    /**
+     * A badge inside a field (a combobox's chosen values): its corner, its ground (`"none"` is
+     * bare) and its edge (`"none"` draws none).
+     */
+    readonly field: {
+      readonly corner: SlotCorner;
+      readonly ground: ModeOrFlat<ColorExpr | "none">;
+      readonly edge: ColorExpr | "none";
+    };
+  };
   readonly field: {
     /**
      * How a picker's trigger rests: `field` is the field's own well; `button` is the standard
