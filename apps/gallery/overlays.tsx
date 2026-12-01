@@ -1,5 +1,5 @@
 import type { TextStyle, ViewStyle } from "nsh";
-import { Text, View, mount, platform, safeArea, windowSize } from "nsh";
+import { Text, View, mount, safeArea, windowSize } from "nsh";
 
 // Family 6: tooltip, popover, dialog, sheet, toast — every surface, in the first screen.
 import {
@@ -17,8 +17,7 @@ import {
 import {
   Button,
   Toast,
-  buttonLabel,
-  buttonLook,
+  ToastAction,
   dialogText,
   dialogTitle,
   pressSink,
@@ -94,18 +93,6 @@ function toastTitleFace(): TextStyle {
 /** A toast's description: 13 points, tabular, the inverse ink. */
 function toastTextFace(): TextStyle {
   return { fontSize: 13, color: surface("inverse").ink, fontVariant: ["tabular-nums"] };
-}
-
-const toastActionSize = platform.desktop
-  ? { style: { paddingHorizontal: 10 } }
-  : { size: "sm" as const };
-
-function toastActionFace() {
-  return buttonLook("default", toastActionSize);
-}
-
-function toastActionLabelFace(): TextStyle {
-  return buttonLabel("default", toastActionSize);
 }
 
 function toastCloseFace() {
@@ -216,9 +203,7 @@ mount(() => (
             <Text style={toastTitleFace()}>Deleted</Text>
             <Text style={toastTextFace()}>Undo to restore.</Text>
           </View>
-          <Button {...toastActionFace()}>
-            <Text style={toastActionLabelFace()}>Undo</Text>
-          </Button>
+          <ToastAction label="Undo" onPress={() => {}} />
           <View {...toastCloseFace()} accessibilityLabel="Dismiss">
             <Text style={{ fontSize: 14 }}>×</Text>
           </View>

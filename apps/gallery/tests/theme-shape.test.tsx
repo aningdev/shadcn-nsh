@@ -6,7 +6,10 @@ const find = (texts: string[], prefix: string) =>
 /**
  * A component's corners, line widths, control heights, fades and touch target come from the
  * theme's `shape`, `stroke`, `size`, `state` and `icon` roles, so a theme with other values
- * redraws it on the next frame: no component keeps a value of its own.
+ * redraws it on the next frame: no component keeps a value of its own. The drawn button is read
+ * back for its height, its disabled fade and its label's ink: `app.viewStyle` reports a view's
+ * fill, opacity and effective opacity only, so the corner radius and the edge width are asserted
+ * at the roles both the button and `fieldFrame` read.
  */
 test("corners, strokes, heights and fades follow the theme's roles when the theme is switched", async () => {
   const app = await open("./theme-shape.fixture.tsx", { platform: "macos", colorScheme: "light" });
@@ -17,9 +20,10 @@ test("corners, strokes, heights and fades follow the theme's roles when the them
   expect(find(app.texts(), "field=")).toBe("8|1");
   // Concentric: 3 points inside 8 is 5, and an inset past the radius stops at 0.
   expect(find(app.texts(), "concentric=")).toBe("5|0");
-  expect(find(app.texts(), "button=")).toBe("28|8|1");
+  expect(app.layout("id:button")?.height).toBe(28);
+  expect(app.viewStyle("id:button-disabled")?.effectiveOpacity).toBe(0.5);
+  expect(app.spanStyle("text:Off").color).toBe(app.spanStyle("text:Probe").color);
   expect(find(app.texts(), "fade=")).toBe("0.5|0.7|false");
-  expect(find(app.texts(), "disabledMode=")).toBe("fade|true");
   expect(find(app.texts(), "sizes=")).toBe("24|32|16|0|1|1");
 
   await app.press("text:Reshaped");
@@ -28,9 +32,11 @@ test("corners, strokes, heights and fades follow the theme's roles when the them
   expect(find(app.texts(), "dialog=")).toBe("30|2");
   expect(find(app.texts(), "field=")).toBe("20|2");
   expect(find(app.texts(), "concentric=")).toBe("17|0");
-  expect(find(app.texts(), "button=")).toBe("36|20|2");
+  expect(app.layout("id:button")?.height).toBe(36);
+  // This theme swaps to a disabled face instead of fading the view.
+  expect(app.viewStyle("id:button-disabled")?.effectiveOpacity).toBe(1);
+  expect(app.spanStyle("text:Off").color).toBe(app.spanStyle("text:Probe").color);
   expect(find(app.texts(), "fade=")).toBe("0.3|0.5|true");
-  expect(find(app.texts(), "disabledMode=")).toBe("fill|true");
   expect(find(app.texts(), "sizes=")).toBe("30|44|18|48|2|2");
 
   // Switching shape.corners.button to "full" turns shape.button and buttons into capsules (999) while fields stay on control (20).
@@ -38,10 +44,10 @@ test("corners, strokes, heights and fades follow the theme's roles when the them
   expect(app.texts()).toContain("theme:capsule-buttons");
   expect(find(app.texts(), "roles=")).toBe("20|28|30|999");
   expect(find(app.texts(), "field=")).toBe("20|2");
-  expect(find(app.texts(), "button=")).toBe("36|999|2");
+  expect(app.layout("id:button")?.height).toBe(36);
 
   await app.press("text:Build-time");
   expect(find(app.texts(), "roles=")).toBe("8|12|14|8");
-  expect(find(app.texts(), "button=")).toBe("28|8|1");
+  expect(app.layout("id:button")?.height).toBe(28);
   expect(find(app.texts(), "sizes=")).toBe("24|32|16|0|1|1");
 });

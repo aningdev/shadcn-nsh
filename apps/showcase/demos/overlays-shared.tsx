@@ -15,13 +15,7 @@ import { type IconNode } from "lucide";
 import type { JSX } from "nsh";
 import { platform, signal, Text, token, View } from "nsh";
 
-import {
-  Button,
-  buttonGlyph,
-  buttonLabel,
-  buttonLook,
-  type ButtonVariant,
-} from "@/packages/ui/button";
+import { Button, buttonLabel, type ButtonVariant } from "@/packages/ui/button";
 import {
   Card,
   CardAction,
@@ -83,9 +77,9 @@ export function createEvents(empty: string) {
 }
 
 /**
- * What opens a popup, in the library's button look. A popup's trigger slot takes its presses, so
- * `onPress` is set only when the view is a button of its own (a toolbar's, a sheet's opener).
- * `open` shows it selected. `inline`: a word in a line of text.
+ * What opens a popup: the library's `Button`. A popup's trigger slot takes its presses, so
+ * `onPress` is set only when the button does something of its own (a sheet's opener). `open`
+ * shows it expanded; `on` shows it chosen. `inline`: a word in a line of text.
  */
 export function Trigger(props: {
   label?: string;
@@ -93,7 +87,7 @@ export function Trigger(props: {
   open?: boolean;
   on?: boolean;
   variant?: ButtonVariant;
-  /** The icon's and the label's color, over the variant's. */
+  /** The label's color, over the variant's. */
   ink?: string;
   accessibilityLabel?: string;
   disabled?: boolean;
@@ -101,41 +95,35 @@ export function Trigger(props: {
   onPress?: () => void;
 }) {
   const variant = () => props.variant ?? "secondary";
-  const look = buttonLook(variant, {
-    selected: () => !!(props.open || props.on),
-    disabled: () => props.disabled,
-    style: props.inline ? { paddingHorizontal: pointer ? 4 : 0, height: undefined } : undefined,
-  });
-  const glyph = buttonGlyph(variant, { disabled: () => props.disabled });
-  const labelStyle = buttonLabel(variant, { disabled: () => props.disabled });
   return (
-    <View
-      role={props.onPress ? "button" : undefined}
-      onPress={props.onPress}
+    <Button
+      variant={variant()}
+      expanded={props.open}
+      // An open trigger keeps the chosen look (and its selected state for screen readers) while
+      // `expanded` gives a quiet variant the open fill, as `PopoverTrigger` sets it.
+      selected={!!(props.on || props.open)}
+      icon={props.icon}
       disabled={props.disabled}
       accessibilityLabel={props.accessibilityLabel ?? props.label}
-      accessibilityState={
-        props.onPress && (props.open ?? props.on) !== undefined
-          ? { selected: !!(props.open || props.on) }
+      hitSlop={props.inline && !pointer ? { left: 8, right: 8, top: 2, bottom: 2 } : undefined}
+      onPress={props.onPress}
+      style={
+        props.inline
+          ? {
+              alignSelf: "flex-start",
+              marginHorizontal: pointer ? -4 : 0,
+              paddingHorizontal: pointer ? 4 : 0,
+              height: undefined,
+            }
           : undefined
       }
-      hoverStyle={look.hoverStyle}
-      activeStyle={look.activeStyle}
-      focusVisibleStyle={look.focusVisibleStyle}
-      disabledStyle={look.disabledStyle}
-      hitSlop={props.inline && !pointer ? { left: 8, right: 8, top: 2, bottom: 2 } : look.hitSlop}
-      style={[
-        look.style,
-        props.inline ? { alignSelf: "flex-start", marginHorizontal: pointer ? -4 : 0 } : null,
-      ]}
     >
-      <If when={props.icon}>
-        <Icon icon={props.icon!} size={glyph.size} tint={props.ink ?? glyph.tint} />
-      </If>
-      <If when={props.label}>
-        <Text style={[labelStyle, props.ink ? { color: props.ink } : null]}>{props.label}</Text>
-      </If>
-    </View>
+      {props.label === undefined ? undefined : props.ink ? (
+        <Text style={[buttonLabel(variant()), { color: props.ink }]}>{props.label}</Text>
+      ) : (
+        props.label
+      )}
+    </Button>
   );
 }
 

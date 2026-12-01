@@ -182,17 +182,17 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on ever
 `AttachmentTitle`/`AttachmentDescription` the text's. A title or a description is one line,
 truncated.
 
-| Part                    | Props                          | Description                                                                                            |
-| ----------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `Attachment`            | `state`, `size`, `orientation` | The frame that carries one file, in the card's fill, as wide as it holds.                              |
-| `AttachmentGroup`       | —                              | A row 12 points apart that scrolls sideways when the files do not fit.                                 |
-| `AttachmentMedia`       | `variant`                      | The file's icon or picture, a square of the muted fill.                                                |
-| `AttachmentContent`     | —                              | The text beside the media, a column that takes the room left.                                          |
-| `AttachmentTitle`       | —                              | The file's name, one line, truncated.                                                                  |
-| `AttachmentDescription` | —                              | How the file is doing, one line, in the muted ink (the danger tone on a failure).                      |
-| `AttachmentActions`     | —                              | What can be done to it: beside the text, or in the corner of a vertical attachment.                    |
-| `AttachmentTrigger`     | —                              | A pressable over the whole frame: press it to open the file.                                           |
-| `AttachmentAction`      | —                              | An action on the file, this library's `Button` ghost and small: `buttonLook("ghost", { size: "sm" })`. |
+| Part                    | Props                          | Description                                                                            |
+| ----------------------- | ------------------------------ | -------------------------------------------------------------------------------------- |
+| `Attachment`            | `state`, `size`, `orientation` | The frame that carries one file, in the card's fill, as wide as it holds.              |
+| `AttachmentGroup`       | —                              | A row 12 points apart that scrolls sideways when the files do not fit.                 |
+| `AttachmentMedia`       | `variant`                      | The file's icon or picture, a square of the muted fill.                                |
+| `AttachmentContent`     | —                              | The text beside the media, a column that takes the room left.                          |
+| `AttachmentTitle`       | —                              | The file's name, one line, truncated.                                                  |
+| `AttachmentDescription` | —                              | How the file is doing, one line, in the muted ink (the danger tone on a failure).      |
+| `AttachmentActions`     | —                              | What can be done to it: beside the text, or in the corner of a vertical attachment.    |
+| `AttachmentTrigger`     | —                              | A pressable over the whole frame: press it to open the file.                           |
+| `AttachmentAction`      | —                              | An action on the file, this library's `Button` with `variant="ghost"` and `size="sm"`. |
 
 ### Attachment
 

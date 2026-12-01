@@ -9,3 +9,16 @@ test("a toast's action label reads in the primary's foreground on its fill", asy
     expect(label).not.toBe(app.spanStyle("text:Primary").color);
   }
 });
+
+test("a toast with an action draws the action button, and presses it", async () => {
+  const app = await open("./toast-action.fixture.tsx", { colorScheme: "light" });
+  await app.waitFor("text:Undo");
+  expect(app.enabled("text:Undo")).toBe(true);
+
+  await app.press("text:Undo");
+
+  // The button ran the toast's action, and the toast left with that label as its reason.
+  expect(app.texts()).toContain("events:undone");
+  await app.waitFor("text:Undo", { state: "gone" });
+  expect(app.texts().some((line) => line === "events:undone,dismissed:Undo")).toBe(true);
+});

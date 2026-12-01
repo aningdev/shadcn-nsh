@@ -2,21 +2,7 @@ import { colors, control, currentTheme, selectTheme, type AppTheme } from "@shad
 import { colorScheme, mount, signal, Text, View } from "nsh";
 
 import { shadcn } from "../../../packages/theme/themes/shadcn/index";
-import { Button, buttonLook, sliderFill } from "../../../packages/ui";
-
-/** The raised look a button wears: the component's own getter, read where the page renders it. */
-const raised = () => buttonLook("secondary").style;
-
-/** How far a pressed raised button sinks, as the page reads it out: the scale in its own
- * `activeStyle`, or `1` for a theme whose controls stand still under the finger. */
-const sink = (): number => {
-  const transform = buttonLook("secondary").activeStyle?.transform;
-  for (const entry of Array.isArray(transform) ? transform : []) {
-    const scale = (entry as { scale?: number }).scale;
-    if (typeof scale === "number") return scale;
-  }
-  return 1;
-};
+import { Button, sliderFill } from "../../../packages/ui";
 
 /** A slider's run, as the page reads it out: the gradient it lays (its stops, with the aliases
  * already named), or the color under it when a theme states no gradient. */
@@ -29,9 +15,6 @@ const run = () => {
 /** A slider's rail, as the page reads it out: its edge and its shade, joined where the theme
  * gives each, or `"none"` when the rail is flat. */
 const rail = () => control("slider").grooveShadow ?? "none";
-
-/** A style value as the page reads it out: the string it is, or its JSON. */
-const shown = (value: unknown) => (typeof value === "string" ? value : JSON.stringify(value));
 
 /** A theme NSH cannot read (a color that is none), on the neutral theme's surfaces. */
 const broken: AppTheme = {
@@ -60,12 +43,12 @@ function App() {
   };
   return (
     <View>
-      <Text testID="fill">{`fill:${shown(raised().backgroundColor ?? "none")}`}</Text>
-      <Text testID="shadow">{`shadow:${shown(raised().boxShadow ?? "none")}`}</Text>
-      <Text testID="radius">{`radius:${shown(raised().borderRadius ?? "none")}`}</Text>
-      <Text testID="sink">{`sink:${sink()}`}</Text>
       <Text testID="run">{`run:${run()}`}</Text>
       <Text testID="rail">{`rail:${rail()}`}</Text>
+      {/* The raised control, drawn: its fill is what a test reads back from the real component. */}
+      <Button testID="raised" variant="secondary">
+        Raised
+      </Button>
       <Text testID="theme">{`theme:${currentTheme() ?? "build-time"}`}</Text>
       <Text testID="failure">{`failure:${failure()}`}</Text>
       <Text testID="appearance">{`appearance:${colorScheme()}`}</Text>

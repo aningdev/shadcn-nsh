@@ -2,7 +2,7 @@ import { control, hitTarget } from "@shadcn-nsh/theme";
 import { mount, platform, Text, View } from "nsh";
 
 import {
-  buttonLook,
+  Button,
   dialogText,
   dialogTitle,
   menuItemSize,
@@ -34,14 +34,16 @@ function slop() {
 }
 
 function App() {
-  const button = buttonLook("secondary");
   const title = dialogTitle();
   const body = dialogText();
   const row = menuItemSize;
   return (
     <View>
       <Text>{`desktop=${platform.desktop}`}</Text>
-      <Text>{`button=${button.style.height}|${button.hitSlop ?? "undefined"}`}</Text>
+      <Button testID="button" variant="secondary">
+        Button
+      </Button>
+      <Text>{`target=${hitTarget()}`}</Text>
       <Toggle accessibilityLabel="Density toggle" />
       <Text>{`travel=${travel()}|${travel(true)}`}</Text>
       <Text>{`slop=${JSON.stringify(slop())}`}</Text>

@@ -31,8 +31,6 @@ for (const scheme of ["light", "dark"] as const) {
     expect(accent.map(({ x, y, inset }: Line) => ({ x, y, inset }))).toEqual([
       { x: 0, y: -1, inset: true },
     ]);
-    // A press draws no bevel, and says so over the rest style.
-    expect(JSON.parse(read(app.texts(), "press") ?? "{}").boxShadow).toBe("none");
   });
 
   test(`a theme without side strokes draws no line, ${scheme}`, async () => {

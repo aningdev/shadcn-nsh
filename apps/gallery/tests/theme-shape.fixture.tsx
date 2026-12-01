@@ -17,7 +17,7 @@ import {
 import { mount, Text, View } from "nsh";
 
 import nshGallery from "../../../packages/theme/themes/nsh-gallery/index";
-import { Button, buttonLabel, buttonLook, fieldFrame } from "../../../packages/ui";
+import { Button, fieldFrame } from "../../../packages/ui";
 
 /** A temporary theme with other corner roles, control heights, line widths and fades. */
 const reshaped = defineTheme({
@@ -51,19 +51,23 @@ const capsuleButtons = defineTheme({
 });
 
 function App() {
-  const button = buttonLook("secondary");
-  const disabledText = buttonLabel("secondary", { disabled: true });
   return (
     <View>
       <Text>{`roles=${shape.control}|${shape.container}|${shape.modal}|${buttonCorner("default")}`}</Text>
       <Text>{`dialog=${rounded(shape.modal).borderRadius}|${surfaceBorderWidth(surface("modal").style.borderColor as string | undefined)}`}</Text>
       <Text>{`field=${fieldFrame(undefined).borderRadius}|${fieldFrame(undefined).borderWidth}`}</Text>
       <Text>{`concentric=${rounded(shape.control, 3).borderRadius}|${rounded(shape.control, 99).borderRadius}`}</Text>
-      <Text>{`button=${button.style.height}|${button.style.borderRadius}|${button.style.borderWidth}`}</Text>
       <Text>{`fade=${feedback.disabled.contentOpacity}|${feedback.passive.pressedOpacity}|${String(activeSpec().feedback.disabled.replaceFace)}`}</Text>
-      <Text>{`disabledMode=${button.disabledStyle.opacity === undefined ? "fill" : "fade"}|${String(disabledText.color === buttonLabel("secondary").color)}`}</Text>
       <Text>{`sizes=${controlHeight.sm}|${controlHeight.lg}|${iconSize.md}|${hitTarget()}|${stroke.hairline}|${stroke.control}`}</Text>
       <Text testID="theme">{`theme:${currentTheme() ?? "build-time"}`}</Text>
+      {/* A drawn button: its height, its disabled fade and its label's ink are what a test can read
+          back from the real component; the harness exposes no corner radius or edge width. */}
+      <Button testID="button" variant="secondary">
+        Probe
+      </Button>
+      <Button testID="button-disabled" variant="secondary" disabled>
+        Off
+      </Button>
       <Button onPress={() => selectTheme(reshaped)}>Reshaped</Button>
       <Button onPress={() => selectTheme(capsuleButtons)}>Capsule</Button>
       <Button onPress={() => selectTheme(null)}>Build-time</Button>

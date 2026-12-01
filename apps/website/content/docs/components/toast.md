@@ -36,6 +36,15 @@ toast("Copied", { description: "The link is on the clipboard." });
 
 A toast's title and description are read when it appears (`nsh/base`); when `toast.update` changes the text, the new text is announced again.
 
+## Composition
+
+Use the following composition to build a toast of your own:
+
+```text
+Toast
+└── ToastAction
+```
+
 ## Examples
 
 ### Action
@@ -45,6 +54,17 @@ toast("Deleted", {
   description: "Undo to restore.",
   action: { label: "Undo", onClick: () => {} },
 });
+```
+
+### Action button
+
+`ToastAction` is the action button inside a `Toast` you draw yourself: the theme's primary button, sized by the toast (28 points tall with a pointer, 36 on a touch screen). Through `toast`, `action` draws it for you.
+
+```tsx
+<Toast>
+  <Text>Deleted</Text>
+  <ToastAction label="Undo" onPress={undo} />
+</Toast>
 ```
 
 ### From code
@@ -70,6 +90,7 @@ Every prop of [`nsh/base` Toast](https://nsh.dev/elements/toast) passes through.
 | Part            | Props                                                                                     | Description                                                                            |
 | --------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | `Toast`         | `title`, `description`, `children`, and every `nsh/base` Toast prop                       | A raised banner; without children it draws `title` and `description`                   |
+| `ToastAction`   | `label`, `onPress`, `testID`                                                              | The action button inside a `Toast` of your own, sized by the toast                     |
 | `toast`         | `(title, options?)` → `string`                                                            | Shows one. `success`, `error`, `warning`, `info`, `loading` set `type`                 |
 | `options`       | `id`, `description`, `duration`, `type`, `action`, `closeButton`, `progress`, `onDismiss` | `duration` defaults to 4000; `Infinity` stays. `closeButton: true` is labelled "Close" |
 | `toast.update`  | `(id, change) → boolean`                                                                  | Changes a toast in place. `null` clears `description`, `action` or `progress`          |
@@ -88,4 +109,16 @@ Every prop of [`nsh/base` Toast](https://nsh.dev/elements/toast) passes through.
 
 <!-- /api -->
 
-Without `children`, `Toast` draws `title` and `description`. An action and a close button are `toast`'s `action` and `closeButton`.
+Without `children`, `Toast` draws `title` and `description`. `ToastAction` is the action button a `Toast` of your own draws; through `toast`, `action` and `closeButton` add it and the close cross.
+
+### ToastAction
+
+<!-- api:ToastAction -->
+
+| Prop      | Type         | Default |
+| --------- | ------------ | ------- |
+| `label`   | `string`     |         |
+| `onPress` | `() => void` |         |
+| `testID`  | `string`     |         |
+
+<!-- /api -->

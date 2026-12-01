@@ -18,7 +18,6 @@ import nshGallery from "../../../packages/theme/themes/nsh-gallery/index";
 import winui from "../../../packages/theme/themes/winui/index";
 import {
   Button,
-  buttonLook,
   ButtonGroup,
   buttonGroupItem,
   Carousel,
@@ -80,7 +79,6 @@ function App() {
   const followed = follow(() => step(), motion.fast);
   const direct = createAnimatedValue(0);
 
-  const defaultBtn = buttonLook("default");
   // A chosen control's hover, from the theme's own state layer (the toggle's look is private).
   const selectedHover = {
     get hoverStyle() {
@@ -97,7 +95,7 @@ function App() {
   return (
     <View>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4 }}>
-        <Button variant="default" onPress={() => selectTheme(expressive)}>
+        <Button variant="default" testID="hover-button" onPress={() => selectTheme(expressive)}>
           Expressive
         </Button>
         <Button
@@ -149,7 +147,6 @@ function App() {
       <Text>{`motionDefault=${showMotion(motion.default)}`}</Text>
       <Text>{`motionSlow=${showMotion(motion.slow)}`}</Text>
       <Text>{`motionPresets=${showPresets()}`}</Text>
-      <Text>{`btnHover=${JSON.stringify(defaultBtn.hoverStyle ?? null)}`}</Text>
       <Text>{`selectedHover=${JSON.stringify(selectedHover.hoverStyle ?? null)}`}</Text>
       <Text>{`toastHover=${JSON.stringify(toastClose.hoverStyle)}`}</Text>
       <Text>{`bareHover=${JSON.stringify(hovered())}`}</Text>
