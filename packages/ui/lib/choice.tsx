@@ -18,7 +18,7 @@ import {
   tints,
 } from "../../theme";
 import type { ResolvedControlMap } from "../../theme";
-import { cssMotion, pressSink } from "./motion";
+import { compactSinkClass, cssMotion, motionClass, pressSink } from "./motion";
 import { type Live, read } from "./utils";
 
 /** A choice control resolved recipe (`control("choice")`). */
@@ -66,7 +66,7 @@ export function ChoiceTarget(props: {
 }) {
   return (
     <View
-      class="pointer-events-none rounded-full opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-active:opacity-100 motion-reduce:transition-none"
+      class={`pointer-events-none rounded-full opacity-0 ${motionClass("opacity")} group-hover:opacity-100 group-active:opacity-[1]`}
       style={{
         position: "absolute",
         width: props.target,
@@ -80,12 +80,12 @@ export function ChoiceTarget(props: {
 }
 
 /**
- * The press feedback of a box or a ring: it sinks to 90% while its row is
- * pressed (the row is the `group`: give it `class="group"`), and eases back;
- * still with reduced motion.
+ * The press feedback of a box or a ring: it sinks to the theme's `press.compactScale` while its
+ * row is pressed (the row is the `group`: give it `class="group"`), and eases back over
+ * `motion.state`; still with reduced motion, and still at all on a theme that draws no press.
  */
-export const choiceSink =
-  "transition-transform duration-150 ease-out group-active:scale-90 motion-reduce:transition-none";
+export const choiceSink = (): string =>
+  `${motionClass("transform")} ${compactSinkClass("group-active")}`.trim();
 
 /** A face that states no edge colour, or a transparent one, over a solid background. */
 const edgeless = (face: ViewStyle): boolean =>
@@ -170,11 +170,11 @@ export interface ChoiceTileLook {
  * A choice card, whose whole surface is the checkbox or radio: the `Checkbox` and `RadioGroupItem` shells
  * use it when their `variant` is `tile`; `on` is read where the look is applied, so a card follows
  * it. Raised while off, its edge the faint text color under the pointer; edged in the
- * accent over its tint while on, the change faded. It sinks to 97% while
+ * accent over its tint while on, the change faded. It sinks by `press.scale` while
  * pressed, natively (`pressSink`). Cards share a row (`flex: 1`).
  */
 export function choiceTileLook(on: Live<boolean>, o?: ChoiceTileOptions): ChoiceTileLook {
-  const sink = pressSink(0.97);
+  const sink = pressSink();
   const lit = () => !!read(on);
   return {
     get style(): ViewStyle {
@@ -183,10 +183,7 @@ export function choiceTileLook(on: Live<boolean>, o?: ChoiceTileOptions): Choice
       const timed =
         glide.spring && !reduceMotion()
           ? cssMotion(glide.timing, glide.spring)
-          : {
-              transitionDuration: reduceMotion() ? 0 : 150,
-              transitionTimingFunction: "ease-out" as const,
-            };
+          : cssMotion(motion.state);
       return {
         flex: 1,
         minWidth: 0,
@@ -197,7 +194,9 @@ export function choiceTileLook(on: Live<boolean>, o?: ChoiceTileOptions): Choice
         borderColor: read(o?.invalid) ? colors.destructive : on ? colors.brand : colors.border,
         backgroundColor: on ? tints.brand : colors.surface,
         boxShadow: on ? "none" : surfaceShadow("raised"),
-        transitionProperty: "transform, border-color, background-color, box-shadow",
+        transitionProperty: reduceMotion()
+          ? "none"
+          : "transform, border-color, background-color, box-shadow",
         ...timed,
         ...(read(o?.style) ?? {}),
       };

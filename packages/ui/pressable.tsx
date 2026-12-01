@@ -90,10 +90,10 @@ function pressableLook(o?: PressableLookOptions) {
     },
     get activeStyle(): ViewStyle | undefined {
       if (read(o?.disabled)) return undefined;
-      const scale = read(o?.scale) ?? SINK;
+      const sink = pressSink({ scale: () => read(o?.scale) ?? SINK }).activeStyle;
       return feedback.pressOverlay > 0
-        ? feedback.press("surface", { scale }).activeStyle
-        : pressSink(() => scale).activeStyle;
+        ? { ...feedback.press("surface").activeStyle, ...sink }
+        : sink;
     },
     get focusVisibleStyle(): ViewStyle {
       return feedback.focusRing();

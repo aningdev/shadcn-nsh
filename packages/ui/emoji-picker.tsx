@@ -33,6 +33,7 @@ import {
   Volleyball,
   type IconNode,
 } from "./lib/icons";
+import { compactSinkClass, motionClass } from "./lib/motion";
 import { joinClass } from "./lib/utils";
 
 /** An emoji as the picker hands it over (`onSelect`, `renderItem`), from `nsh/base`. */
@@ -161,7 +162,7 @@ export function EmojiTones(props: {
       accessibilityState={{ selected }}
       onPress={onPress}
       class={joinClass(
-        `hover:bg-accent items-center justify-center rounded-(--radius-md) active:scale-90 ${platform.desktop ? "size-6" : "size-8"}`,
+        `hover:bg-accent items-center justify-center rounded-(--radius-md) ${motionClass("transform")} ${compactSinkClass()} ${platform.desktop ? "size-6" : "size-8"}`,
         root ? props.class : undefined,
       )}
       classList={root ? props.classList : undefined}
@@ -396,11 +397,13 @@ const emojiPickerClasses = {
    * A cell: quiet until the pointer or the keys are on it (one gray for both, as Slack's), sunk
    * while pressed; in the terminal three Cells, the emoji's two and a column between them.
    */
-  item: terminal
-    ? "w-6 h-4 items-center justify-center focus:bg-surface"
-    : platform.desktop
-      ? "h-9 flex-1 items-center justify-center rounded-(--radius-md) text-[22px] transition-colors duration-100 motion-reduce:transition-none hover:bg-surface focus:bg-surface active:scale-90"
-      : "h-12 flex-1 items-center justify-center rounded-(--radius-md) text-[28px] active:bg-surface",
+  get item(): string {
+    return terminal
+      ? "w-6 h-4 items-center justify-center focus:bg-surface"
+      : platform.desktop
+        ? `h-9 flex-1 items-center justify-center rounded-(--radius-md) text-[22px] ${motionClass("colors")} ${motionClass("transform")} hover:bg-surface focus:bg-surface ${compactSinkClass()}`
+        : "h-12 flex-1 items-center justify-center rounded-(--radius-md) text-[28px] active:bg-surface";
+  },
 };
 
 /** A label's first letter up: the emoji's name as a sentence. */

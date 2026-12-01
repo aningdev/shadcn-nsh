@@ -3,7 +3,15 @@
 
 import type { ViewStyle } from "nsh";
 
-import { activeSpec, alpha, colors, feedback, HALO_ALPHA, resolveColor } from "../../theme";
+import {
+  activeSpec,
+  alpha,
+  colors,
+  feedback,
+  HALO_ALPHA,
+  resolveColor,
+  RING_SEPARATOR,
+} from "../../theme";
 
 /** A focus ring's shape: what `feedback.focus` states, or a control's own (`field.focus`). */
 export interface FocusRingValues {
@@ -73,7 +81,11 @@ export function focusRingStyle(o?: FocusRingStyleOptions): ViewStyle {
   if (ring.style === "halo") return { borderColor: ink, ...base };
   if (ring.style === "double") {
     const inner = resolveColor(activeSpec().feedback.focus.innerColor) ?? colors.card;
-    return { ...base, outlineOffset: offset + 1, boxShadow: `0 0 0 1px ${inner}` };
+    return {
+      ...base,
+      outlineOffset: offset + RING_SEPARATOR,
+      boxShadow: `0 0 0 ${RING_SEPARATOR}px ${inner}`,
+    };
   }
   return base;
 }
@@ -93,7 +105,7 @@ export function focusRingClass(
   const ring = activeRing(o?.values);
   const tone = o?.tone ?? "ring";
   const offset = ringOffset(ring, o);
-  const focusOffset = ring.style === "double" ? offset + 1 : offset;
+  const focusOffset = ring.style === "double" ? offset + RING_SEPARATOR : offset;
   const prefix = o?.rest ? "" : `${state}:`;
   const parts = [
     `${prefix}outline-[${ring.width}px]`,
@@ -109,7 +121,7 @@ export function focusRingClass(
     const inner = resolveColor(activeSpec().feedback.focus.innerColor) ?? colors.card;
     parts.push(
       `${state}:outline-offset-[${focusOffset}px]`,
-      `${state}:shadow-[0_0_0_1px_${arbitraryColor(inner)}]`,
+      `${state}:shadow-[0_0_0_${RING_SEPARATOR}px_${arbitraryColor(inner)}]`,
     );
   }
   return parts.join(" ");
@@ -138,4 +150,12 @@ export function disabledFace(): ViewStyle | null {
  */
 export function disabledClass(state = "disabled"): string {
   return `${state}:opacity-[${feedback.disabled.contentOpacity}]`;
+}
+
+/**
+ * A pressed row's dim as a class in `state` (`active`, or `group-active` for a mark inside a
+ * pressed row), at `feedback.passive.pressedOpacity`, for a node that takes only classes.
+ */
+export function pressedClass(state = "active"): string {
+  return `${state}:opacity-[${feedback.passive.pressedOpacity}]`;
 }

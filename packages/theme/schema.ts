@@ -306,14 +306,26 @@ export interface FeedbackSpec {
     readonly fill: ModeOrFlat<ColorExpr>;
     /** Raised control hover surface overrides. */
     readonly surface: SurfaceSpec;
+    /** A filled control's face opacity under the pointer (`1` keeps it). */
+    readonly faceOpacity: number;
+    /** The wash a bare destructive control takes under the pointer, in `destructive`. */
+    readonly destructiveTint: number;
+    /** How far a control grows under the pointer (`1` keeps it still). */
+    readonly grow: number;
   };
   readonly press: {
     /** Transform scale when pressed (`1` disables press sink). */
     readonly scale: number;
+    /** The scale a compact control (an icon button, a choice box) sinks to; `scale` of `1` keeps it still too. */
+    readonly compactScale: number;
     /** Vertical press travel in points (`0` by default; extensible). */
     readonly translateY: number;
     /** Pressed state-layer ink wash opacity. */
     readonly overlay: number;
+    /** The ink a press lays on a control that paints no surface of its own, at this opacity. */
+    readonly tint: number;
+    /** The wash a destructive control takes while pressed, in `destructive`. */
+    readonly destructiveTint: number;
     /** Secondary/raised control pressed surface. */
     readonly surface: SurfaceSpec;
     /** Filled accent button/control press behavior. */
@@ -322,6 +334,13 @@ export interface FeedbackSpec {
       readonly background?: ModeOrFlat<ColorExpr> | null;
       readonly foreground?: ModeOrFlat<ColorExpr> | null;
     };
+  };
+  /** A selected control's face, and the wash a selected destructive one takes. */
+  readonly selected: {
+    /** A selected filled control's face opacity. */
+    readonly faceOpacity: number;
+    /** The wash a selected destructive control takes, in `destructive`. */
+    readonly destructiveTint: number;
   };
   readonly focus: {
     readonly style: "halo" | "outline" | "double";
@@ -332,6 +351,11 @@ export interface FeedbackSpec {
   };
   readonly disabled: {
     readonly contentOpacity: number;
+    /**
+     * A disabled row that is itself a trigger (a submenu's) dims this far: deeper than
+     * `contentOpacity`, since the row takes no presses at all.
+     */
+    readonly triggerOpacity: number;
     /** When true, disabled surfaces swap to `disabled.surface` rather than dimming resting surface. */
     readonly replaceFace: boolean;
     readonly surface: SurfaceSpec;
@@ -339,6 +363,8 @@ export interface FeedbackSpec {
   readonly passive: {
     readonly restOpacity: number;
     readonly pressedOpacity: number;
+    /** A read-only value's ink, over the page's text colour. */
+    readonly valueOpacity: number;
   };
 }
 

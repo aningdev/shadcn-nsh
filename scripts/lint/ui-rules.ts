@@ -39,6 +39,7 @@ export interface Violation {
     | "font-literal"
     | "class-merge"
     | "fixed-width"
+    | "motion-class"
     | "props-destructure"
     | "layer"
     | "jsdoc";
@@ -101,6 +102,14 @@ const stateComposed = /\b(?:hover|group-hover|active|group-active|focus|focus-wi
  * focus-visible ring width, or the halo's alpha. The theme states all three.
  */
 const fixedStateLook = /\bdisabled:opacity-\d|\bfocus-visible:outline-\d|outline-ring\//;
+
+/**
+ * A motion written as a fixed class instead of read from `motion.*` / `feedback`: a duration, or
+ * a state's scale or fade. An arbitrary value (`duration-[120ms]`, `hover:scale-x-[1.2]`) is how a
+ * look carries a theme value into a class, so it is not a literal.
+ */
+const fixedMotionClass =
+  /\bduration-\d|\b(?:hover|active|group-hover|group-active):scale-(?:x-|y-)?\d|\b(?:active|group-active):opacity-\d/;
 
 /** A font family written out (`fontFamily: "monospace"`). Read `font.mono` / `font.sans` instead. */
 const fontLiteral = /fontFamily\s*:\s*["']/;
@@ -427,6 +436,8 @@ export function violations(
     if (stateHit) report("state", stateHit.index + 1);
     const lookHit = fixedStateLook.exec(code);
     if (lookHit) report("state-look", lookHit.index + 1);
+    const motionHit = fixedMotionClass.exec(code);
+    if (motionHit) report("motion-class", motionHit.index + 1);
     if (!marked(lines, index, "// fixed:")) {
       for (const hit of code.matchAll(fixedWidth)) {
         const { points, least } = pinned(hit);

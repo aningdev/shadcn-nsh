@@ -3,8 +3,8 @@ import { mount, Text, View } from "nsh";
 import { Toast, pressSink } from "../../../packages/ui";
 
 function closeSink() {
-  // The close control's pressed transform is `pressSink(0.9)`; reduced motion sinks nothing.
-  const active = pressSink(0.9).activeStyle;
+  // The close control's pressed transform is `pressSink({ scale: 0.9 })`; reduced motion sinks nothing.
+  const active = pressSink({ scale: 0.9 }).activeStyle;
   return active?.transform ? "sink" : "still";
 }
 

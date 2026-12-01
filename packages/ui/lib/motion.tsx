@@ -53,6 +53,18 @@ export function cssMotion(
 }
 
 /**
+ * A theme motion role as a class for a node that takes only classes: `transition-<property>
+ * duration-[…] ease-…`, off under reduced motion. `property` is the utility's suffix (`colors`,
+ * `transform`, `opacity`, `all`). A named curve has no CSS spelling, so it falls back to
+ * `ease-out` as `cssMotion` does; a spring is not expressible in a class either.
+ */
+export function motionClass(property = "all", timing: Timing = themeMotion.state): string {
+  const curve = timing.timingFunction;
+  const ease = Array.isArray(curve) ? `ease-[cubic-bezier(${curve.join(",")})]` : "ease-out";
+  return `transition-${property} duration-[${timing.duration}ms] ${ease} motion-reduce:transition-none`;
+}
+
+/**
  * A `style`'s transition for a press's sink: `transform`, and `also` (more
  * of CSS's property names the control's states change, as
  * `"background-color, opacity"`) alike, over the theme's `motion.state`.
@@ -65,30 +77,53 @@ export function pressTransition(also?: string): ViewStyle {
   };
 }
 
+/** Options of `pressSink`. */
+export interface PressSinkOptions {
+  /** How far this press sinks, over the theme's: an app's own depth (a big picture at 80%). */
+  readonly scale?: Live<number | undefined>;
+  /** Use the theme's `press.compactScale`: a small control sinks deeper than a button. */
+  readonly compact?: boolean;
+  /** More CSS properties the control's states change, eased with the sink. */
+  readonly also?: string;
+}
+
 /**
- * A press that sinks a control to `scale` (default: the theme's `press.scale`,
- * 97%; none with reduced motion). A theme that draws no press (`press.scale` of
- * 1, as shadcn's flat surfaces do) sinks nothing, whichever scale a control
- * asks for. `scale` may be a function (a signal), read where the press is
- * drawn. Spread `activeStyle` into the control's `activeStyle` (after its
- * own pressed shade) and `transition` into its `style`
- * (`pressTransition(also)`).
+ * A press that sinks a control (default: the theme's `press.scale`, 97%; `compact`: its
+ * `press.compactScale`, 90%; none with reduced motion). A theme that draws no press
+ * (`press.scale` of 1, as shadcn's flat surfaces do) sinks nothing, whichever scale a control
+ * asks for. `scale` may be a function (a signal), read where the press is drawn. Spread
+ * `activeStyle` into the control's `activeStyle` (after its own pressed shade) and `transition`
+ * into its `style` (`pressTransition(also)`).
  */
-export function pressSink(
-  scale?: Live<number | undefined>,
-  also?: string,
-): { readonly activeStyle: ViewStyle; readonly transition: ViewStyle } {
+export function pressSink(o?: PressSinkOptions): {
+  readonly activeStyle: ViewStyle;
+  readonly transition: ViewStyle;
+} {
   return {
     get activeStyle(): ViewStyle {
-      if (reduceMotion()) return {};
-      const sink = press.scale;
-      if (sink >= 1) return {};
-      return { transform: [{ scale: read(scale) ?? sink }] };
+      if (reduceMotion() || press.scale >= 1) return {};
+      const sink =
+        o?.scale !== undefined
+          ? (read(o.scale) ?? press.scale)
+          : o?.compact
+            ? press.compactScale
+            : press.scale;
+      return { transform: [{ scale: sink }] };
     },
     get transition(): ViewStyle {
-      return pressTransition(also);
+      return pressTransition(o?.also);
     },
   };
+}
+
+/**
+ * The compact press sink as a class, for a node that takes only classes (an editor's task box,
+ * a choice mark inside a pressed row): `group-active:scale-[…]` over `press.compactScale`, and
+ * nothing at all when the theme does not press. Pair it with `motionClass("transform")`.
+ */
+export function compactSinkClass(state: "active" | "group-active" = "active"): string {
+  if (press.scale >= 1) return "";
+  return `${state}:scale-[${press.compactScale}]`;
 }
 
 /**

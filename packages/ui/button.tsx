@@ -29,6 +29,7 @@ import {
   rounded,
   stroke,
   surface,
+  surfaceHasEdgeLine,
   terminal,
   TERMINAL_COLUMN,
   tints,
@@ -455,7 +456,7 @@ export const buttonSizes: Record<ButtonSize, ButtonDimensions> = {
  * pointer, 40 on a touch screen (`sm` 24 / 36, `lg` 34 / 48), a hit
  * slop making a touch target 44 points. Under the pointer a raised button
  * lightens, a ghost gets a whisper of the text color, a filled one a touch
- * of transparency; pressed it sinks to 97% (none with reduced motion) and
+ * of transparency; pressed it sinks by the theme's `press.scale` (none with reduced motion) and
  * shades (a raised button's inner shade, a filled one dims). Keyboard
  * focus: `focusRing()`. Disabled: half opacity, no hover or press (a filled one on the secondary surface, dimmed with its label). Pair it with
  * `buttonLabel` for the label and `buttonGlyph` for an icon.
@@ -489,11 +490,14 @@ export function buttonLook(variant: Live<ButtonVariant> = "secondary", o?: Butto
     get activeStyle(): ViewStyle | undefined {
       if (idle()) return undefined;
       const variant = v();
-      if (variant === "outline") return outlinePress(0.97).activeStyle;
-      return feedback.press(
-        filled(variant) ? "accent" : variant === "destructive" ? "destructive" : "surface",
-        { scale: 0.97 },
-      ).activeStyle;
+      if (variant === "outline") return outlinePress();
+      const intent = filled(variant)
+        ? "accent"
+        : variant === "destructive"
+          ? "destructive"
+          : "surface";
+      const pressed = feedback.press(intent, { ink: buttonInk(variant) }).activeStyle;
+      return intent === "surface" ? stateShade(pressed) : pressed;
     },
     get focusVisibleStyle(): ViewStyle {
       return focusRing();
@@ -565,7 +569,7 @@ export interface IconButtonLookOptions {
  * (a hit slop making 44), `buttonCorner(size)`; `size` takes `iconButtonSizes`
  * (20 / 24 / 32 with a pointer). A ghost by default, raised as
  * `secondary`, the danger tone's under the pointer as `destructive`; `selected`
- * takes the theme's `button.selected.*` look. Pressed it sinks to 90% (none with reduced
+ * takes the theme's `button.selected.*` look. Pressed it sinks by `press.compactScale` (none with reduced
  * motion). The terminal sizes it to its label.
  */
 export function iconButtonLook(o: IconButtonLookOptions = {}) {
@@ -626,30 +630,28 @@ export function iconButtonLook(o: IconButtonLookOptions = {}) {
     },
     get activeStyle(): ViewStyle | undefined {
       if (read(o.disabled)) return undefined;
-      if (feedback.pressOverlay > 0) {
-        return feedback.press(
-          read(o.selected)
-            ? "accent"
-            : destructive
-              ? "destructive"
-              : raised
-                ? "surface"
-                : "sinkOnly",
-          {
-            scale: 0.9,
-            ink: read(o.selected)
+      const selected = !!read(o.selected);
+      const intent = selected
+        ? "accent"
+        : destructive
+          ? "destructive"
+          : raised || (outline && control("button").outline.face)
+            ? "surface"
+            : outline
+              ? "outline"
+              : "ghost";
+      const pressed = feedback.press(intent, {
+        compact: true,
+        ink: selected
+          ? "primary-foreground"
+          : destructive
+            ? "destructive"
+            : raised
               ? "primary-foreground"
-              : destructive
-                ? "destructive"
-                : raised
-                  ? "primary-foreground"
-                  : "foreground",
-          },
-        ).activeStyle;
-      }
-      if (raised) return feedback.press("surface", { scale: 0.9 }).activeStyle;
-      if (outline) return outlinePress(0.9).activeStyle;
-      return { backgroundColor: alpha(colors.foreground, 0.1), transform: [{ scale: 0.9 }] };
+              : "foreground",
+        outlineBorder: control("button").outlineEdge,
+      }).activeStyle;
+      return intent === "surface" || intent === "outline" ? stateShade(pressed) : pressed;
     },
     get focusVisibleStyle(): ViewStyle {
       return focusRing();
@@ -734,18 +736,26 @@ function outlineStyle(): ViewStyle {
 
 /** How a press on an outline control paints: as a raised control where it has a face, else over
  * the bare ground with its edge kept. */
-function outlinePress(scale: number) {
+function outlinePress() {
   return control("button").outline.face
-    ? feedback.press("surface", { scale })
-    : feedback.press("outline", { scale, outlineBorder: control("button").outlineEdge });
+    ? stateShade(feedback.press("surface").activeStyle)
+    : stateShade(
+        feedback.press("outline", { outlineBorder: control("button").outlineEdge }).activeStyle,
+      );
 }
 
-/** How far a selected filled control rests: the theme dims a press of its accent by
- * `finish.accent.pressedOpacity`, and a selected one holds the same dim in every theme (Material and WinUI
- * paint their press instead of dimming it, so the press opacity is not the selected one's). */
-const SELECTED_OPACITY = 0.88;
+/**
+ * A state face that states no shade of its own keeps the raised surface's shade where that surface
+ * draws its edge as a line: the state paints over the face, not its bevel. The button decides it,
+ * since it is the control that rests on the raised surface.
+ */
+function stateShade(style: ViewStyle): ViewStyle {
+  if (style.boxShadow !== undefined) return style;
+  if (!surfaceHasEdgeLine("raised")) return style;
+  return { ...style, boxShadow: control("button").shade };
+}
 
-/** The properties a button's states change, eased over 150 ms: the press's
+/** The properties a button's states change, eased over the theme's `motion.state`: the press's
  * sink (Design Guides, "Motion") and the hover's and press's colors. */
 const transition = pressTransition("background-color, border-color, box-shadow, opacity");
 
@@ -781,7 +791,7 @@ function secondaryStyle(): ViewStyle {
 
 /** The raised control's hover surface (`control("button").secondary` over `feedback.hoverSurface`). */
 function secondaryHoverStyle(): ViewStyle {
-  return feedback.hoverSurface();
+  return stateShade(feedback.hoverSurface());
 }
 
 /** The fill a pointer would add to a variant, with no colour of its own. */
@@ -789,8 +799,10 @@ function hoverFill(variant: ButtonVariant): ViewStyle | undefined {
   if (feedback.hoverOverlay > 0) {
     return feedback.hoverStyle(buttonInk(variant, false));
   }
-  if (filled(variant)) return { opacity: 0.94 };
-  if (variant === "destructive") return { backgroundColor: alpha(colors.destructive, 0.16) };
+  if (filled(variant)) return { opacity: feedback.hoverFaceOpacity };
+  if (variant === "destructive") {
+    return { backgroundColor: alpha(colors.destructive, feedback.hoverDestructiveTint) };
+  }
   return variant === "ghost" || (variant === "outline" && !control("button").outline.face)
     ? feedback.hoverStyle()
     : secondaryHoverStyle();
@@ -828,13 +840,13 @@ function restLook(variant: ButtonVariant, selected: boolean, disabled = false): 
   }
   if (filled(variant) && disabled) return secondaryStyle();
   if (filled(variant))
-    return { ...surface("accent").style, opacity: selected ? SELECTED_OPACITY : 1 };
+    return { ...surface("accent").style, opacity: selected ? feedback.selectedFaceOpacity : 1 };
   if (variant === "destructive") {
     const look = control("button").destructive;
     if (selected)
       return {
         boxShadow: look.style.boxShadow,
-        backgroundColor: alpha(colors.destructive, 0.2),
+        backgroundColor: alpha(colors.destructive, feedback.selectedDestructiveTint),
         backgroundImage: "none",
         borderColor: look.edge ?? "transparent",
       };
@@ -899,7 +911,7 @@ const roundDiameter = (o?: RoundButtonLookOptions) =>
  * A round icon button's props (a composer's send, a player's play):
  * `default` the citrus fill, `secondary` raised; `size` across (28 with a
  * pointer, 40 on a touch screen, a hit slop making 44), or `diameter` points
- * across exactly. Under the pointer it lightens; pressed it sinks to 92%
+ * across exactly. Under the pointer it lightens; pressed it sinks by `press.compactScale`
  * (none with reduced motion).
  */
 function roundButtonLook(variant: RoundButtonVariant = "default", o: RoundButtonLookOptions = {}) {
@@ -926,19 +938,17 @@ function roundButtonLook(variant: RoundButtonVariant = "default", o: RoundButton
     get hoverStyle(): ViewStyle | undefined {
       if (read(o.disabled)) return undefined;
       if (feedback.hoverOverlay > 0) {
-        return feedback.hoverStyle(primary ? "primary-foreground" : "primary-foreground");
+        return feedback.hoverStyle(primary ? "primary-foreground" : "foreground");
       }
-      return primary ? { opacity: 0.94 } : secondaryHoverStyle();
+      return primary ? { opacity: feedback.hoverFaceOpacity } : secondaryHoverStyle();
     },
     get activeStyle(): ViewStyle | undefined {
       if (read(o.disabled)) return undefined;
-      if (feedback.pressOverlay > 0) {
-        return feedback.press(primary ? "accent" : "surface", {
-          scale: 0.92,
-          ink: "primary-foreground",
-        }).activeStyle;
-      }
-      return feedback.press(primary ? "accent" : "surface", { scale: 0.92 }).activeStyle;
+      const pressed = feedback.press(primary ? "accent" : "surface", {
+        compact: true,
+        ink: "primary-foreground",
+      }).activeStyle;
+      return primary ? pressed : stateShade(pressed);
     },
     get focusVisibleStyle(): ViewStyle {
       return focusRing();

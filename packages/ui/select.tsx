@@ -17,6 +17,7 @@ import {
   control,
   feedback,
   focusRing,
+  motion,
   rounded,
   shape,
   stroke,
@@ -53,6 +54,7 @@ import {
   OptionRow,
   triggerPadding,
 } from "./lib/listbox";
+import { cssMotion } from "./lib/motion";
 import {
   createItemRegistry,
   createOpenState,
@@ -495,9 +497,6 @@ const minTriggerWidth = 180; // fixed: a pointer's least width; touch has none
 /** The space between a trigger's icon, its title and the chevron. */
 const triggerGap = 8;
 
-/** How long a trigger's edge fades: its border, its ring and its dimming. */
-const edgeFade = 120;
-
 /** The icon of a trigger: 16 points with a pointer (shadcn's `size-4`), 18 on a touch screen. */
 const triggerIcon = pointer ? 16 : 18;
 
@@ -610,8 +609,10 @@ function pickerLook(o?: PickerLookOptions) {
           : field.focusLine
             ? { outlineStyle: "none", outlineWidth: 0 }
             : fieldRing(fieldFocusTone(field, invalid()))),
-        transitionProperty: "border-color, background-color, outline-color, opacity",
-        transitionDuration: reduceMotion() ? 0 : edgeFade,
+        transitionProperty: reduceMotion()
+          ? "none"
+          : "border-color, background-color, outline-color, opacity",
+        ...cssMotion(motion.state),
         // The look is one object (it is spread on the trigger's view), so a list of styles is
         // flattened into it: the app's style still lands last, over the look's.
         ...flatStyle(read(o?.style) ?? {}),
@@ -631,7 +632,7 @@ function pickerLook(o?: PickerLookOptions) {
     },
     get activeStyle(): ViewStyle {
       return triggerIsButton() && !invalid()
-        ? feedback.press("surface", { scale: 1 }).activeStyle
+        ? feedback.press("surface").activeStyle
         : { opacity: feedback.passive.pressedOpacity };
     },
     // The border with the outline, which not every platform draws over it; `focus-visible` is above `hover` in the

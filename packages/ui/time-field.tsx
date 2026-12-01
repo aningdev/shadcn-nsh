@@ -6,7 +6,7 @@ import { platform, reduceMotion, signal, split } from "nsh";
 import { TimeField as BaseTimeField, type TimeFieldProps as BaseTimeFieldProps } from "nsh/base";
 import { DateTimePicker as SystemDateTimePicker } from "nsh/mobile";
 
-import { colors, feedback, focusRing, systemControls, terminal } from "../theme";
+import { colors, feedback, focusRing, motion, systemControls, terminal } from "../theme";
 import { calendarLook, TimeSegment } from "./calendar";
 import {
   buttonTriggerEdge,
@@ -18,6 +18,7 @@ import {
 } from "./lib/field-look";
 import { joinFieldState } from "./lib/field-state";
 import { useLabelName, useLabelTarget } from "./lib/label-target";
+import { cssMotion } from "./lib/motion";
 import { fitsSystemControl, type SystemControlProps } from "./lib/system-props";
 import { joinClass, type Live, read } from "./lib/utils";
 
@@ -162,8 +163,8 @@ function timeFieldLook(o?: {
         alignItems: "center",
         ...buttonTriggerFace(replaced() ? feedback.disabled.style : null),
         ...(read(o?.invalid) ? buttonTriggerEdge(colors.destructive) : {}),
-        transitionProperty: "border-color, background-color, opacity",
-        transitionDuration: reduceMotion() ? 0 : 150,
+        transitionProperty: reduceMotion() ? "none" : "border-color, background-color, opacity",
+        ...cssMotion(motion.state),
         ...box(),
       };
     },

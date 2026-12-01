@@ -3,7 +3,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { InputStyle, JSX, StyleProp, ViewRef, ViewStyle } from "nsh";
-import { Clipboard, platform, signal, split, Text, token, View } from "nsh";
+import { Clipboard, platform, reduceMotion, signal, split, Text, token, View } from "nsh";
 import {
   type ColorChannel,
   ColorArea as BaseColorArea,
@@ -23,7 +23,9 @@ import {
 
 import {
   colors,
+  feedback,
   hovered,
+  motion,
   rounded,
   terminal,
   TERMINAL_COLUMN,
@@ -37,6 +39,7 @@ import { fieldLook, fieldSize, fieldText } from "./lib/field-look";
 import { joinFieldState } from "./lib/field-state";
 import { Check, ChevronDown, Copy, Icon, Pipette } from "./lib/icons";
 import { useLabelName, useLabelTarget } from "./lib/label-target";
+import { cssMotion } from "./lib/motion";
 import { MenuMark, menuIndicator, PopIn, popoverSurface } from "./lib/popup";
 import { useCopied } from "./lib/state";
 import { joinClass } from "./lib/utils";
@@ -361,29 +364,34 @@ export function ColorSwatches(props: {
         props.style ?? null,
       ]}
     >
-      {props.colors.map((color) => (
-        <ColorSwatch
-          color={color}
-          class={
-            terminal
-              ? undefined
-              : `group items-center justify-center ${EDGE} bg-background transition-transform duration-150 hover:scale-110 motion-reduce:transition-none`
-          }
-          style={
-            terminal
-              ? { width: 2 * TERMINAL_COLUMN, height: TERMINAL_ROW }
-              : { width: 24, height: 24, ...rounded(shape.control, 1) }
-          }
-          checkerboardColor={checker.checkerboardColor}
-          checkerboardSize={checker.checkerboardSize}
-        >
-          {terminal ? null : (
-            <View class="group-selected:flex hidden">
-              <Icon icon={Check} size={14} tint={inkOn(color)} />
-            </View>
-          )}
-        </ColorSwatch>
-      ))}
+      {() =>
+        props.colors.map((color) => (
+          <ColorSwatch
+            color={color}
+            class={terminal ? undefined : `group items-center justify-center ${EDGE} bg-background`}
+            hoverStyle={terminal ? undefined : { transform: [{ scale: feedback.hoverGrow }] }}
+            style={
+              terminal
+                ? { width: 2 * TERMINAL_COLUMN, height: TERMINAL_ROW }
+                : {
+                    width: 24,
+                    height: 24,
+                    ...rounded(shape.control, 1),
+                    transitionProperty: reduceMotion() ? "none" : "transform",
+                    ...cssMotion(motion.state),
+                  }
+            }
+            checkerboardColor={checker.checkerboardColor}
+            checkerboardSize={checker.checkerboardSize}
+          >
+            {terminal ? null : (
+              <View class="group-selected:flex hidden">
+                <Icon icon={Check} size={14} tint={inkOn(color)} />
+              </View>
+            )}
+          </ColorSwatch>
+        ))
+      }
     </View>
   );
 }

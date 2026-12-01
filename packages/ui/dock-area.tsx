@@ -21,6 +21,7 @@ import {
 } from "nsh/base";
 
 import { colors, focusRing, stroke, surface, terminal } from "../theme";
+import { pressedClass } from "./lib/feedback";
 import { touchSlop } from "./lib/motion";
 import { joinClass } from "./lib/utils";
 import { dividerLine, handleThumb, RESIZE_HANDLE_LABEL } from "./resizable";
@@ -125,7 +126,7 @@ export function DockTab(props: {
       <If when={props.onClose != null && (platform.desktop || props.active)}>
         <BaseButton
           accessibilityLabel={props.closeAccessibilityLabel ?? `Close ${props.title}`}
-          class={dockTabCloseClass}
+          class={dockTabCloseClass()}
           // 20: the close button's `size-5`, so a finger gets the full touch target.
           hitSlop={touchSlop(20)}
           focusVisibleStyle={focusRing()}
@@ -244,11 +245,12 @@ export function DockArea(props: DockAreaProps) {
  * title; a terminal's tab, with no room at its end, sets it beside the title, shown while the
  * pointer is on the tab.
  */
-const dockTabCloseClass = terminal
-  ? "size-5 items-center justify-center opacity-0 group-hover:opacity-100"
-  : platform.desktop
-    ? "absolute right-1 top-2 size-5 items-center justify-center rounded-(--radius-md) bg-muted opacity-0 transition-opacity motion-reduce:transition-none group-hover:opacity-100 hover:bg-surface"
-    : "-mr-1.5 size-5 items-center justify-center rounded-(--radius-md) active:opacity-70";
+const dockTabCloseClass = (): string =>
+  terminal
+    ? "size-5 items-center justify-center opacity-0 group-hover:opacity-100"
+    : platform.desktop
+      ? "absolute right-1 top-2 size-5 items-center justify-center rounded-(--radius-md) bg-muted opacity-0 transition-opacity motion-reduce:transition-none group-hover:opacity-100 hover:bg-surface"
+      : `-mr-1.5 size-5 items-center justify-center rounded-(--radius-md) ${pressedClass()}`;
 
 /**
  * A `DockArea`'s parts (spread it): groups and docks on the inset, a tab
@@ -263,7 +265,9 @@ const dockClasses = {
   tabBarClass: "flex-row",
   tabClass: "group ml-1 first:ml-0",
   contentClass: "flex-1",
-  handleThumbClass: handleThumb,
+  get handleThumbClass(): string {
+    return handleThumb();
+  },
   dockClass: "bg-muted",
   dropIndicatorClass: "rounded-(--radius-lg) border-2 border-brand bg-brand/15",
   drawerClass: "border-r border-border bg-card",

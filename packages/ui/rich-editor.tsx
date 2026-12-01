@@ -10,6 +10,7 @@ import {
   type RichEditorProps as BaseRichEditorProps,
 } from "nsh/base";
 
+import { compactSinkClass, motionClass } from "./lib/motion";
 import { mergeClasses } from "./lib/utils";
 
 /** Every prop of `nsh/base` RichEditor; the document's chrome is the component's own. */
@@ -91,8 +92,9 @@ const richEditorClasses: RichEditorClasses = {
   content: "gap-3 px-6 py-5",
   placeholder: "text-muted-foreground",
   listMarker: "text-muted-foreground",
-  taskCheckbox:
-    "size-4 mr-2 mt-1 rounded border border-border cursor-pointer transition duration-150 ease-out motion-reduce:transition-none hover:border-foreground/40 hover:bg-foreground/5 active:scale-90 checked:bg-primary checked:border-primary checked:hover:bg-primary/80",
+  get taskCheckbox(): string {
+    return `size-4 mr-2 mt-1 rounded border border-border cursor-pointer ${motionClass("all")} ${compactSinkClass()} hover:border-foreground/40 hover:bg-foreground/5 checked:bg-primary checked:border-primary checked:hover:bg-primary/80`;
+  },
   selectedCell: "bg-primary/10",
   tableGrip: "rounded-full bg-muted-foreground/60",
   tableResizeHandle: "bg-primary",

@@ -11,7 +11,9 @@ function App() {
   const fill = signal("#336699ff");
   const fieldMotion = () => {
     const s = fieldLook().style;
-    return `${s.transitionProperty ?? ""}|${s.transitionDuration ?? ""}`;
+    return s.transitionProperty === "none"
+      ? "none|0"
+      : `${s.transitionProperty ?? ""}|${s.transitionDuration ?? ""}`;
   };
   return (
     <View style={{ padding: 12, gap: 8 }}>

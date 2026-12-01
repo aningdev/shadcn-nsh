@@ -1145,6 +1145,12 @@ function stateLayerStyle(kind: "hover" | "pressed", ink: AnyColorKey = "foregrou
 export const HALO_ALPHA = 0.3;
 
 /**
+ * The width of the separator inside a `double` focus ring, in points. It is the ring's own
+ * construction, not a theme's: a theme that wants another gap draws an `outline` ring instead.
+ */
+export const RING_SEPARATOR = 1;
+
+/**
  * Unified interaction feedback domain: hover, press, focus, disabled, passive opacities, and touchSlop.
  */
 export const feedback = {
@@ -1158,33 +1164,47 @@ export const feedback = {
   hoverSurface(ink: AnyColorKey = "foreground"): ViewStyle {
     const fb = activeSpec().feedback.hover;
     if (fb.overlay > 0) return stateLayerStyle("hover", ink);
-    return keepsRestShade(compileSurfaceLayer(mergeSurfaceSpec(fb.surface)).style);
+    return compileSurfaceLayer(mergeSurfaceSpec(fb.surface)).style;
+  },
+  /** A filled control's face opacity under the pointer (`1` keeps it). */
+  get hoverFaceOpacity(): number {
+    return activeSpec().feedback.hover.faceOpacity;
+  },
+  /** The wash a bare destructive control takes under the pointer, in `destructive`. */
+  get hoverDestructiveTint(): number {
+    return activeSpec().feedback.hover.destructiveTint;
+  },
+  /** How far a control grows under the pointer (`1` keeps it still). */
+  get hoverGrow(): number {
+    return activeSpec().feedback.hover.grow;
+  },
+  /** A selected filled control's face opacity. */
+  get selectedFaceOpacity(): number {
+    return activeSpec().feedback.selected.faceOpacity;
+  },
+  /** The wash a selected destructive control takes, in `destructive`. */
+  get selectedDestructiveTint(): number {
+    return activeSpec().feedback.selected.destructiveTint;
   },
   /**
    * Press interaction style (`activeStyle` + `transition`).
    * Unifies press scale/translateY, Material state layer, secondary press surface swap, and accent press.
    */
   press(
-    intent: "surface" | "accent" | "ghost" | "outline" | "destructive" | "sinkOnly" = "surface",
-    o?: { scale?: number; also?: string; ink?: AnyColorKey; outlineBorder?: string },
+    intent: "surface" | "accent" | "ghost" | "outline" | "destructive" = "surface",
+    o?: { compact?: boolean; also?: string; ink?: AnyColorKey; outlineBorder?: string },
   ): { readonly activeStyle: ViewStyle; readonly transition: ViewStyle } {
     const p = activeSpec().feedback.press;
+    const sink = o?.compact ? p.compactScale : p.scale;
     const transform = (() => {
-      if (reduceMotion()) return undefined;
+      if (reduceMotion() || p.scale >= 1) return undefined;
       const list: NonNullable<ViewStyle["transform"]> = [];
-      if (p.scale < 1) list.push({ scale: o?.scale ?? p.scale });
+      list.push({ scale: sink });
       if (p.translateY !== 0) list.push({ translateY: p.translateY });
-      return list.length > 0 ? list : undefined;
+      return list;
     })();
     const transitionProp = o?.also ? `${o.also}, transform` : "transform";
     const transition = motion.transition(transitionProp, "state");
-
-    if (intent === "sinkOnly") {
-      return {
-        activeStyle: transform ? { transform } : {},
-        transition,
-      };
-    }
 
     let shade: ViewStyle = {};
     if (p.overlay > 0) {
@@ -1204,14 +1224,18 @@ export const feedback = {
         shade = { ...surface("accent").style, opacity: p.accent.opacity };
       }
     } else if (intent === "destructive") {
-      shade = { backgroundColor: alpha(colors.destructive, 0.22), boxShadow: "none" };
+      shade = { backgroundColor: alpha(colors.destructive, p.destructiveTint), boxShadow: "none" };
+    } else if (intent === "ghost") {
+      shade = {
+        backgroundColor: alpha(resolveColor(o?.ink ?? "foreground") ?? colors.foreground, p.tint),
+      };
     } else if (intent === "outline") {
       shade = {
-        ...keepsRestShade(compileSurfaceLayer(mergeSurfaceSpec(p.surface)).style),
+        ...compileSurfaceLayer(mergeSurfaceSpec(p.surface)).style,
         ...(o?.outlineBorder ? { borderColor: o.outlineBorder } : {}),
       };
     } else {
-      shade = keepsRestShade(compileSurfaceLayer(mergeSurfaceSpec(p.surface)).style);
+      shade = compileSurfaceLayer(mergeSurfaceSpec(p.surface)).style;
     }
 
     return {
@@ -1242,8 +1266,8 @@ export const feedback = {
       const inner = resolveColor(f.innerColor) ?? colors.card;
       return {
         ...base,
-        outlineOffset: (offset ?? f.offset) + 1,
-        boxShadow: `0 0 0 1px ${inner}`,
+        outlineOffset: (offset ?? f.offset) + RING_SEPARATOR,
+        boxShadow: `0 0 0 ${RING_SEPARATOR}px ${inner}`,
       };
     }
     return base;
@@ -1254,6 +1278,7 @@ export const feedback = {
     const resolved = compileSurfaceLayer(mergeSurfaceSpec(d.surface));
     return {
       contentOpacity: d.contentOpacity,
+      triggerOpacity: d.triggerOpacity,
       replaceFace: d.replaceFace,
       style: resolved.style,
       ink: resolved.ink,
@@ -1298,6 +1323,10 @@ export const press = {
   get scale() {
     return activeSpec().feedback.press.scale;
   },
+  /** The scale a compact control sinks to, which a theme that does not press at all leaves still too. */
+  get compactScale() {
+    return activeSpec().feedback.press.compactScale;
+  },
 };
 
 /** Resolved face for a control slot (`style` when surface or color, plus resolved `backgroundColor` & `borderColor` & `ink`). */
@@ -1337,16 +1366,6 @@ function resolveFaceFill(expr: FaceExpr | "none" | null | undefined): string | n
  */
 export function faceColor(expr: ModeOrFlat<FaceExpr | "none">): string | null {
   return resolveFaceFill(readMode(expr));
-}
-
-/**
- * A state surface drawn over a rest style that wears an edge line (the raised surface's bevel) while
- * it states none of its own: the line must go, so the style says the rest shade alone.
- */
-function keepsRestShade(style: ViewStyle): ViewStyle {
-  if (style.boxShadow !== undefined) return style;
-  if (!surfaceHasEdgeLine("raised")) return style;
-  return { ...style, boxShadow: control("button").shade };
 }
 
 /** An edge's stroke: `borderColor`, and the bevel's inset lines (`boxShadow`) where a surface edge has them. */

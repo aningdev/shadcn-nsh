@@ -10,7 +10,8 @@ import {
   type ResizablePanelProps as BasePanelProps,
 } from "nsh/base";
 
-import { colors, stroke } from "../theme";
+import { colors, feedback, stroke } from "../theme";
+import { motionClass } from "./lib/motion";
 import { joinClass } from "./lib/utils";
 
 /** Every prop of `nsh/base` ResizablePanelGroup, plus the handle's look. */
@@ -61,8 +62,8 @@ export function ResizablePanel(props: ResizablePanelProps) {
  * draws it: none at rest, so the hairlines stay quiet; a faint pill grows
  * in under the pointer, and a long solid one while pressed or dragged.
  */
-export const handleThumb =
-  "h-11 w-[3px] rounded-full bg-muted-foreground opacity-0 scale-y-0 transition duration-150 ease-out motion-reduce:transition-none group-hover:opacity-40 group-hover:scale-y-[0.45] group-active:opacity-90 group-active:scale-y-100";
+export const handleThumb = (): string =>
+  `h-11 w-[3px] rounded-full bg-muted-foreground opacity-0 scale-y-0 ${motionClass("all")} group-hover:opacity-[${feedback.passive.restOpacity}] group-hover:scale-y-[0.45] group-active:opacity-[${feedback.passive.pressedOpacity}] group-active:scale-y-[1]`;
 
 /** A divider between panes, `Separator`'s line: `stroke.hairline` on the `thickness` axis in the
  * theme's edge color (`colors.border`). `DockArea` reads it for its handles. */
@@ -82,6 +83,6 @@ function resizableHandleLook(axis: "horizontal" | "vertical") {
   return {
     handleClass: axis === "horizontal" ? "h-full" : "w-full",
     handleStyle: dividerLine(axis === "horizontal" ? "width" : "height"),
-    handleThumbClass: handleThumb,
+    handleThumbClass: handleThumb(),
   };
 }

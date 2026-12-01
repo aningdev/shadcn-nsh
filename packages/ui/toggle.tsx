@@ -240,7 +240,7 @@ export const toggleSizes: Record<ToggleSize, ToggleDimensions> = {
  * `outline` sits on a field's edge; on (`pressedStyle`), it takes the chosen ground
  * (`control("button").selected.style`, the accent unless a theme says otherwise) and its ink
  * (`control("button").selected.ink`), a fill that stands off its surface in both appearances,
- * further than the hover's whisper of the text color. Pressed it sinks to 92% (none with reduced
+ * further than the hover's whisper of the text color. Pressed it sinks by `press.compactScale` (none with reduced
  * motion). Keyboard focus: `feedback.focusRing(1)`. Disabled: dimmed, no hover or press. Pair it
  * with `toggleLabel` for a label and `toggleGlyph` for an icon: muted while off, the text's color
  * while on.
@@ -303,11 +303,11 @@ function toggleLook(o?: ToggleLookOptions) {
       if (read(o?.disabled)) return undefined;
       if (feedback.pressOverlay > 0) {
         return feedback.press(read(o?.on) ? "accent" : "surface", {
-          scale: 0.92,
+          compact: true,
           ink: read(o?.on) ? "primary-foreground" : "foreground",
         }).activeStyle;
       }
-      return sink(0.92);
+      return pressSink({ compact: true }).activeStyle;
     },
     get focusVisibleStyle(): ViewStyle {
       return feedback.focusRing(1);
@@ -354,9 +354,6 @@ export function toggleGlyph(pressed: Live<boolean | undefined>, o?: ToggleLookOp
 function onFill(): ViewStyle {
   return { borderColor: "transparent", ...control("button").selected.style };
 }
-
-/** How far a press sinks a toggle (`activeStyle`): none with reduced motion. */
-const sink = (scale: number): ViewStyle => pressSink(scale).activeStyle;
 
 /** The properties a toggle's states change, eased as a button's press
  * (`pressTransition`): the sink (Design Guides, "Motion"), the on fill

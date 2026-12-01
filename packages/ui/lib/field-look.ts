@@ -14,6 +14,7 @@ import {
   feedback,
   font,
   metrics,
+  motion,
   rounded,
   shape,
   stroke,
@@ -29,6 +30,7 @@ import {
   focusRingClass,
   focusRingStyle,
 } from "./feedback";
+import { cssMotion, motionClass } from "./motion";
 import { type Live, read } from "./utils";
 
 /** A field's resolved frame (`control("field")`). */
@@ -501,7 +503,7 @@ export function edgeClass(o: EdgeOptions): string {
     borderless ? "" : focusEdge,
     line ? fieldFocusLine(focus) : "",
     ring,
-    "transition-colors duration-150 motion-reduce:transition-none",
+    motionClass("colors"),
   ]
     .filter(Boolean)
     .join(" ");
@@ -600,11 +602,12 @@ export function fieldFrame(o: FieldLookOptions | undefined): ViewStyle {
     ...restEdge,
     ...ringInit,
     ...(focused ? fieldFocus(o) : {}),
-    transitionProperty:
-      field.hoverGround || field.focusGround
+    transitionProperty: reduceMotion()
+      ? "none"
+      : field.hoverGround || field.focusGround
         ? "border-color, background-color, opacity"
         : "border-color, opacity",
-    transitionDuration: reduceMotion() ? 0 : 150,
+    ...cssMotion(motion.state),
   };
 }
 

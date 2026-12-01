@@ -13,7 +13,6 @@ import {
   follow,
   metrics,
   motion,
-  press,
   surface,
   terminal,
   TERMINAL_ROW,
@@ -264,7 +263,7 @@ interface CheckboxLook {
  * the theme's choice slots (`choiceLook()`), its box `choice.box` (16 points
  * with a pointer, 20 on a touch screen, unless the theme states its own), its
  * corner the recipe's (`round`: a circle),
- * sinking to 90% while its row (the `group`) is pressed. `CheckboxMark` fills it.
+ * sinking by `press.compactScale` while its row (the `group`) is pressed. `CheckboxMark` fills it.
  */
 function checkboxLook(o?: ChoiceOptions): CheckboxLook {
   /** A box whose chosen face is a palette colour turns its edge to that colour as it is chosen
@@ -273,7 +272,7 @@ function checkboxLook(o?: ChoiceOptions): CheckboxLook {
   const lit = () => read(o?.lit);
   return {
     get indicatorClass(): string {
-      return press.scale < 1 ? choiceSink : "";
+      return choiceSink();
     },
     get indicatorStyle(): ViewStyle {
       const { control: box, height } = dims(o?.scale);

@@ -247,6 +247,9 @@ export const baseSpec: ThemeSpec = {
     hover: {
       overlay: 0,
       fill: { color: "foreground", alpha: 0.05 },
+      faceOpacity: 0.94,
+      destructiveTint: 0.16,
+      grow: 1.1,
       surface: {
         foreground: "foreground",
         shadow: ["edgeSurface", "sm"],
@@ -256,8 +259,11 @@ export const baseSpec: ThemeSpec = {
     },
     press: {
       scale: 0.97,
+      compactScale: 0.9,
       translateY: 0,
       overlay: 0,
+      tint: 0.1,
+      destructiveTint: 0.22,
       surface: {
         foreground: "foreground",
         shadow: "inset",
@@ -265,6 +271,10 @@ export const baseSpec: ThemeSpec = {
         dark: { background: "line", border: "oklch(0 0 0 / 0.5)" },
       },
       accent: { opacity: 0.88 },
+    },
+    selected: {
+      faceOpacity: 0.88,
+      destructiveTint: 0.2,
     },
     focus: {
       style: "halo",
@@ -274,6 +284,7 @@ export const baseSpec: ThemeSpec = {
     },
     disabled: {
       contentOpacity: 0.5,
+      triggerOpacity: 0.35,
       replaceFace: false,
       surface: {
         background: "surface",
@@ -286,6 +297,7 @@ export const baseSpec: ThemeSpec = {
     passive: {
       restOpacity: 0.5,
       pressedOpacity: 0.7,
+      valueOpacity: 0.6,
     },
   },
   motion: {

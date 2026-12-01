@@ -376,7 +376,15 @@ const DESCRIPTIONS: Record<string, string> = {
   // feedback
   "feedback.hover.overlay": "悬停状态的墨色叠层透明度（0 不叠层）",
   "feedback.hover.fill": "通用悬停底色",
+  "feedback.hover.faceOpacity": "填充控件在指针下时自身面的不透明度",
+  "feedback.hover.destructiveTint": "破坏性裸控件在指针下的蒙色浓度",
+  "feedback.hover.grow": "指针下的放大倍数（1 不放大）",
   "feedback.press.scale": "按下缩放倍数（1 不缩放）",
+  "feedback.press.compactScale": "紧凑控件（图标按钮、选择框）的按下缩放倍数",
+  "feedback.press.tint": "无自身表面的控件按下时的墨色蒙层浓度",
+  "feedback.press.destructiveTint": "破坏性控件按下时的蒙色浓度",
+  "feedback.selected.faceOpacity": "选中的填充控件自身面的不透明度",
+  "feedback.selected.destructiveTint": "选中的破坏性控件蒙色浓度",
   "feedback.press.translateY": "按下垂直位移（pt）",
   "feedback.press.overlay": "按下状态的墨色叠层透明度",
   "feedback.press.accent.opacity": "强调面按下时的不透明度",
@@ -387,9 +395,11 @@ const DESCRIPTIONS: Record<string, string> = {
   "feedback.focus.offset": "焦点环外扩偏移",
   "feedback.focus.innerColor": "double 焦点环的内分隔线颜色",
   "feedback.disabled.contentOpacity": "禁用态内容透明度",
+  "feedback.disabled.triggerOpacity": "禁用且自身是触发器的行（子菜单）的透明度",
   "feedback.disabled.replaceFace": "禁用时是否整面替换为 disabled.surface",
   "feedback.passive.restOpacity": "非交互指示器（如滚动条滑块）静止透明度",
   "feedback.passive.pressedOpacity": "非交互指示器按下透明度",
+  "feedback.passive.valueOpacity": "只读数值文字的透明度",
 
   // motion
   "motion.spring.stiffness": "物理弹性刚度",

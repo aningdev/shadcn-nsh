@@ -18,6 +18,7 @@ import {
 
 import { colors, motion } from "../theme";
 import { ChevronDown, ChevronRight, Icon } from "./lib/icons";
+import { motionClass } from "./lib/motion";
 import { controlSize, listRow, RowLabel, type ListRowOptions } from "./lib/surface";
 import { joinClass } from "./lib/utils";
 
@@ -197,22 +198,21 @@ export function AccordionPanel(props: AccordionPanelProps) {
  * row and turns down as it opens (`open`), in a lane as wide as its stroke
  * (half its box), so it ends where the values below it end. An accordion's
  * (`accordion`) points down and turns up with its trigger's `aria-expanded`
- * (the trigger's `group` class), in its whole box. Both turn on a short
- * transition (200 ms in an accordion, 150 ms in a collapsible), at once with
- * reduced motion.
+ * (the trigger's `group` class), in its whole box. Both turn over the theme's
+ * `motion.state`, at once with reduced motion.
  */
 export function DisclosureChevron(props: DisclosureChevronProps) {
   const icon = controlSize.check;
   return props.accordion ? (
     <View
-      class="transition-transform duration-200 group-aria-expanded:rotate-180 motion-reduce:transition-none"
+      class={`${motionClass("transform")} group-aria-expanded:rotate-180`}
       style={{ width: icon, height: icon, alignItems: "center", justifyContent: "center" }}
     >
       <Icon icon={ChevronDown} size={icon} tint={colors.mutedForeground} />
     </View>
   ) : (
     <View
-      class="transition-transform duration-150 motion-reduce:transition-none"
+      class={motionClass("transform")}
       style={{ width: icon / 2, alignItems: "center", rotate: props.open ? "90deg" : "0deg" }}
     >
       <Icon icon={ChevronRight} size={icon} tint={colors.mutedForeground} />

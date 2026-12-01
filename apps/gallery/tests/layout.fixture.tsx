@@ -105,7 +105,7 @@ function App() {
       <ResizablePanelGroup
         style={{ width: 320, height: 60 }}
         handleAccessibilityLabel="Resize the grip"
-        renderHandle={() => <View testID="grip" class={handleThumb} />}
+        renderHandle={() => <View testID="grip" class={handleThumb()} />}
       >
         <ResizablePanel size={120}>
           <Text>Grip left</Text>

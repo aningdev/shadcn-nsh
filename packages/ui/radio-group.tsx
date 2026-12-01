@@ -10,7 +10,7 @@ import {
   type RadioProps as BaseRadioGroupItemProps,
 } from "nsh/base";
 
-import { colors, feedback, follow, motion, press, terminal, TERMINAL_ROW } from "../theme";
+import { colors, feedback, follow, motion, terminal, TERMINAL_ROW } from "../theme";
 import {
   choiceInvalidFocus,
   ChoiceLight,
@@ -214,7 +214,7 @@ export function RadioRing(props: {
   return (
     <View
       testID={props.testID}
-      class={press.scale < 1 ? choiceSink : undefined}
+      class={choiceSink()}
       style={{
         width: size(),
         height: height(),

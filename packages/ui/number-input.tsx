@@ -22,6 +22,7 @@ import {
 import { joinFieldState } from "./lib/field-state";
 import { ChevronDown, ChevronUp, Icon, Minus, Plus, type IconNode } from "./lib/icons";
 import { useLabelName, useLabelTarget } from "./lib/label-target";
+import { motionClass } from "./lib/motion";
 import { joinClass, type Live } from "./lib/utils";
 
 /**
@@ -132,7 +133,7 @@ const pointer = platform.desktop;
 const stepPress = () =>
   terminal
     ? `justify-center ${disabledClass()}`
-    : `items-center justify-center transition-colors duration-100 motion-reduce:transition-none enabled:hover:bg-accent active:bg-surface ${disabledClass()}`;
+    : `items-center justify-center ${motionClass("colors")} enabled:hover:bg-accent active:bg-surface ${disabledClass()}`;
 
 /**
  * A number input's parts as classes (`NumberInput`'s `class` and its

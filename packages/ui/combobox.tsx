@@ -27,6 +27,7 @@ import {
   feedback,
   focusRing,
   font,
+  motion,
   rounded,
   terminal,
   shape,
@@ -63,6 +64,7 @@ import {
   OptionRow,
   triggerPadding,
 } from "./lib/listbox";
+import { cssMotion } from "./lib/motion";
 import {
   createItemRegistry,
   createOpenState,
@@ -721,10 +723,12 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
           : field.focusLine
             ? { outlineStyle: "none", outlineWidth: 0 }
             : fieldRing(fieldFocusTone(field, !!read(o?.invalid)))),
-        transitionProperty: button
-          ? "border-color, background-color, outline-color, opacity"
-          : "border-color, outline-color, opacity",
-        transitionDuration: reduceMotion() ? 0 : 120,
+        transitionProperty: reduceMotion()
+          ? "none"
+          : button
+            ? "border-color, background-color, outline-color, opacity"
+            : "border-color, outline-color, opacity",
+        ...cssMotion(motion.state),
         ...read(o?.style),
       };
     },
