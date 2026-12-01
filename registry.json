@@ -404,6 +404,20 @@
       ]
     },
     {
+      "name": "system-props",
+      "type": "registry:lib",
+      "title": "System control props",
+      "description": "Whether a component's props are ones the platform's system control can express.",
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "packages/ui/lib/system-props.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/system-props.ts"
+        }
+      ]
+    },
+    {
       "name": "spinner",
       "type": "registry:ui",
       "title": "Spinner",
@@ -620,6 +634,7 @@
         "field-look",
         "field-state",
         "label-target",
+        "system-props",
         "theme",
         "utils"
       ],
@@ -807,6 +822,7 @@
         "popup",
         "select",
         "state",
+        "system-props",
         "theme",
         "utils"
       ],

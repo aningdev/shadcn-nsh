@@ -11,6 +11,9 @@ export interface LabelTarget {
   focus?: () => void;
   /** Asks for the control's next value through its own change event: a checkbox, a switch, a radio. */
   press?: () => void;
+  /** Register only while this holds (default: always). A part that is the field's control only
+   * when another part is absent passes that part's absence here. */
+  when?: () => boolean;
 }
 
 /** The key a control registers under: its `id`, or the one its `Field` gives it. */
@@ -64,7 +67,7 @@ export function useLabelTarget(id: () => string | undefined, actions: LabelTarge
   const own = field ? `field-control-${++unnamed}` : undefined;
   effect(() => {
     const name = id() ?? own;
-    if (!name) return;
+    if (!name || (actions.when && !actions.when())) return;
     const remove = add(name, actions);
     // The field's id list is only a place to look on a press; registering here must not make
     // this effect depend on that list, or each registration would undo the one before it.

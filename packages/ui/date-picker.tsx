@@ -25,12 +25,13 @@ export type { HourCycle } from "nsh/base";
 import { systemControls, terminal } from "../theme";
 import { CalendarItem, calendarLook, TimeSegment } from "./calendar";
 import { timeFieldClass } from "./lib/field-look";
-import { joinFieldState } from "./lib/field-state";
+import { type JoinedFieldState, joinFieldState } from "./lib/field-state";
 import { Calendar } from "./lib/icons";
 import { useLabelName, useLabelTarget } from "./lib/label-target";
 import { clearButtonLook, listboxPopup, listboxPopupStarting } from "./lib/listbox";
 import { backdrop } from "./lib/popup";
 import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
+import { fitsSystemControl, type SystemControlProps } from "./lib/system-props";
 import { type Live, read } from "./lib/utils";
 import { Picker, type PickerProps } from "./select";
 
@@ -93,6 +94,8 @@ export type DatePickerContentProps = Omit<
 
 /** The pressed field: a `DateTrigger` (a calendar, the value or the placeholder, no chevron). */
 export type DatePickerTriggerProps = {
+  /** The id a `Label htmlFor` or a `FieldLabel` uses to reach this trigger. */
+  id?: string;
   /** What it says instead of the value (default: the value, else the root's `placeholder`). */
   title?: string;
   /** Draw the title as a placeholder (muted), whatever the value. */
@@ -148,7 +151,7 @@ export function DatePickerTrigger(props: DatePickerTriggerProps) {
   const triggerRef = signal<ViewRef | undefined>(undefined);
   // The field's one control: its label's text is the trigger's name, and a press on the label
   // focuses the trigger.
-  const key = useLabelTarget(() => undefined, {
+  const key = useLabelTarget(() => props.id, {
     focus: () => {
       if (!field.disabled()) triggerRef()?.focus();
     },
@@ -158,16 +161,17 @@ export function DatePickerTrigger(props: DatePickerTriggerProps) {
   // upstream's demos use): built once, here, and placed by the field without building it again —
   // not a thunk the field would call on every layout.
   // Whether the part is a plain trigger the system can draw itself, plus the few props that
-  // carry over to it. The content cannot inspect a child it does not own; the part says so here.
+  // carry over to it. The content cannot inspect a child it does not own; the part says so here,
+  // as getters: a later `invalid` or a `FieldLabel` naming the trigger reaches the content.
   ctx.triggerInfo.set({
-    plain:
+    plain: () =>
       props.title == null &&
       props.placeholder == null &&
-      !props.invalid &&
+      !field.invalid() &&
       props.clearable == null &&
       props.style == null,
-    accessibilityLabel: props.accessibilityLabel ?? name(),
-    testID: props.testID,
+    accessibilityLabel: () => props.accessibilityLabel ?? name(),
+    testID: () => props.testID,
   });
   ctx.trigger.set(
     <DateTrigger
@@ -192,6 +196,11 @@ export function DatePickerTrigger(props: DatePickerTriggerProps) {
 export function DatePickerContent(props: DatePickerContentProps) {
   const ctx = useDatePicker();
   const children = props.children;
+  const field = joinFieldState({ disabled: ctx.root.disabled });
+  // A `DatePickerTrigger` is the field's control, and names it. Without one the content is, so
+  // a `FieldLabel` names the system picker: it registers only while no trigger is there.
+  const key = useLabelTarget(() => undefined, { when: () => ctx.triggerInfo() == null });
+  const name = useLabelName(key);
   const [, rest] = split(props, [
     "children",
     "numberOfMonths",
@@ -233,7 +242,7 @@ export function DatePickerContent(props: DatePickerContentProps) {
             {...rest}
             value={ctx.value()}
             open={ctx.open()}
-            disabled={ctx.root.disabled}
+            disabled={field.disabled()}
             cleanable={ctx.root.cleanable}
             clearButtonClass={props.clearButtonClass ?? clear.clearButtonClass}
             clearButtonStyle={props.clearButtonStyle ?? clear.clearButtonStyle}
@@ -267,14 +276,14 @@ export function DatePickerContent(props: DatePickerContentProps) {
           />
         );
         return (
-          <If when={systemControls() ? systemDatePlan(ctx, rest, children) : null} else={drawn}>
+          <If when={systemControls() ? systemDatePlan(ctx, props, field, name) : null} else={drawn}>
             {(plan) => (
               <SystemDateTimePicker
                 mode="date"
                 value={plan().day ?? undefined}
                 min={plan().min}
                 max={plan().max}
-                disabled={!!ctx.root.disabled}
+                disabled={field.disabled()}
                 accessibilityLabel={plan().accessibilityLabel}
                 testID={plan().testID}
                 onChange={({ value }) => ctx.change({ value })}
@@ -300,11 +309,12 @@ export function DateTrigger(props: Omit<PickerProps, "icon" | "chevron" | "lead"
 
 // Private helpers
 
-/** What the trigger tells the content: whether the system can draw it, and its own labels. */
+/** What the trigger tells the content: whether the system can draw it, and its own labels, read
+ * as getters so a later value reaches the content. */
 type TriggerInfo = {
-  plain: boolean;
-  accessibilityLabel?: string;
-  testID?: string;
+  plain: () => boolean;
+  accessibilityLabel: () => string | undefined;
+  testID: () => string | undefined;
 };
 
 type DatePickerContextValue = OpenState & {
@@ -332,7 +342,7 @@ function titleOf(ctx: DatePickerContextValue): string {
 }
 
 /** The system picker's value and bounds when the compound picker fits it, else `null`. Every
- * prop the popup got is checked: one the system cannot express keeps the drawn calendar. */
+ * content prop is checked: one the system cannot express keeps the drawn calendar. */
 type SystemDatePlan = {
   day: string | null;
   min?: string;
@@ -341,13 +351,14 @@ type SystemDatePlan = {
   testID?: string;
 };
 
-function systemDatePlan<
-  T extends { disabledMatcher?: DateMatcher | null; accessibilityLabel?: string | null },
->(ctx: DatePickerContextValue, rest: T, children: JSX.Element | undefined): SystemDatePlan | null {
-  if (children != null) return null;
-  if (Object.entries(rest).some(([key, value]) => key !== "accessibilityLabel" && value != null)) {
-    return null;
-  }
+function systemDatePlan(
+  ctx: DatePickerContextValue,
+  props: DatePickerContentProps,
+  field: JoinedFieldState,
+  name: () => string | undefined,
+): SystemDatePlan | null {
+  if (!fitsSystemControl(props, systemDateProps)) return null;
+  if (field.invalid()) return null;
   const root = ctx.root;
   if (
     root.open != null ||
@@ -367,14 +378,14 @@ function systemDatePlan<
   const value = ctx.value();
   if (value !== null && systemDay(value) == null) return null;
   const info = ctx.triggerInfo();
-  if (info && !info.plain) return null;
-  const bounds = systemBounds(rest.disabledMatcher);
+  if (info && !info.plain()) return null;
+  const bounds = systemBounds(props.disabledMatcher);
   if (!bounds) return null;
   return {
     day: systemDay(value),
     ...bounds,
-    accessibilityLabel: info?.accessibilityLabel ?? rest.accessibilityLabel ?? undefined,
-    testID: info?.testID,
+    accessibilityLabel: info?.accessibilityLabel() ?? props.accessibilityLabel ?? name(),
+    testID: info?.testID(),
   };
 }
 
@@ -469,6 +480,12 @@ function datePickerLook(o?: DatePickerLookOptions) {
 function datePickerBodyStyle(): ViewStyle | undefined {
   return terminal ? undefined : { gap: calendarLook.monthGap };
 }
+
+/** The props a system date picker can express: a name, and bounds as a bare earliest / latest day. */
+const systemDateProps: SystemControlProps = {
+  takes: ["accessibilityLabel"],
+  accepts: { disabledMatcher: (value) => systemBounds(value as DateMatcher) != null },
+};
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
