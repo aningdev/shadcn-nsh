@@ -24,19 +24,16 @@ import { TextView } from "shadcn-nsh/text-view";
 ## Usage
 
 ```tsx
-import { TextView, textViewCaretClass, textViewClasses } from "@/components/ui/text-view";
+import { TextView, TextViewCaret } from "@/components/ui/text-view";
 ```
 
 ```tsx
 <TextView markdown={doc} />
 
-<TextView
-  markdown={streamingDoc}
-  streamingCaret={<View class={textViewCaretClass} />}
-/>
+<TextView markdown={streamingDoc} streamingCaret />
 ```
 
-`TextView` merges `textViewClasses` into `classes` by default.
+`classes` merges over the text view's own defaults: brand-colored links and bordered tables.
 
 ## Examples
 
@@ -48,10 +45,16 @@ import { TextView, textViewCaretClass, textViewClasses } from "@/components/ui/t
 
 ### Streaming
 
-`streamingCaret` marks the end of text still arriving; `textViewCaretClass` is the caret's look.
+`streamingCaret` marks the end of text still arriving: `true` draws the library's pulsing caret,
+or give it a view of your own. Before the first word there is no text to hang the caret on, so
+place `TextViewCaret` alone in a line as tall as the text.
 
 ```tsx
-<TextView markdown={streamingDoc} streamingCaret={<View class={textViewCaretClass} />} />
+<TextView markdown={streamingDoc} streamingCaret />
+
+<View style={{ flexDirection: "row", alignItems: "center", height: 26 }}>
+  <TextViewCaret />
+</View>
 ```
 
 ### Copy on code blocks
@@ -180,11 +183,20 @@ const viewing = signal<ImageViewerImage | null>(null);
 
 ## API
 
-`TextView.parse`, `parseHtml`, and `plainText` are re-exported from base. Every prop of [`nsh/base` TextView](https://nsh.dev/elements/text-view) passes through.
+`TextView.parse`, `parseHtml`, and `plainText` are re-exported from base. Every prop of [`nsh/base` TextView](https://nsh.dev/elements/text-view) passes through; `streamingCaret` also takes `true`, the library's caret.
 
-| Part                                       | Props                                     | Description                                                                       |
-| ------------------------------------------ | ----------------------------------------- | --------------------------------------------------------------------------------- |
-| `TextView`                                 | every `nsh/base` TextView prop; `classes` | A Markdown, HTML or block document; `classes` merges over `textViewClasses`       |
-| `TextView.parse`, `parseHtml`, `plainText` | base's parsers                            | A document, parsed ahead of drawing                                               |
-| `textViewClasses`                          | `{ link, tableGrid }`                     | Default classes merged into `classes`: brand underlined links and bordered tables |
-| `textViewCaretClass`                       | —                                         | The streaming caret: a brand block a line high, pulsing                           |
+| Part                                       | Props                                                       | Description                                                                           |
+| ------------------------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `TextView`                                 | every `nsh/base` TextView prop; `classes`, `streamingCaret` | A Markdown, HTML or block document; `classes` merges over the view's own defaults     |
+| `TextView.parse`, `parseHtml`, `plainText` | base's parsers                                              | A document, parsed ahead of drawing                                                   |
+| `TextViewCaret`                            | every `nsh` View prop                                       | The streaming caret, a brand block a line high that pulses; `streamingCaret` draws it |
+
+### TextView
+
+<!-- api:TextView -->
+
+| Prop             | Type          | Default |
+| ---------------- | ------------- | ------- |
+| `streamingCaret` | `JSX.Element` |         |
+
+<!-- /api -->

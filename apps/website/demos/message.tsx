@@ -19,7 +19,7 @@ import {
   MessageHeader,
 } from "@/packages/ui/message";
 import { Spinner } from "@/packages/ui/spinner";
-import { TextView, textViewCaretClass } from "@/packages/ui/text-view";
+import { TextView, TextViewCaret } from "@/packages/ui/text-view";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { Log, Split, ui } from "./stage";
@@ -216,7 +216,7 @@ function App() {
                 </If>
                 <If when={phase() === "waiting"}>
                   <View style={{ flexDirection: "row", alignItems: "center", height: 22 }}>
-                    <View class={textViewCaretClass} />
+                    <TextViewCaret />
                   </View>
                 </If>
                 <If when={phase() !== "waiting"}>
@@ -224,9 +224,7 @@ function App() {
                     markdown={reply()}
                     styles={{ root: REPLY_STYLE }}
                     options={{ streaming: phase() === "streaming" }}
-                    streamingCaret={
-                      phase() === "streaming" ? <View class={textViewCaretClass} /> : undefined
-                    }
+                    streamingCaret={phase() === "streaming"}
                   />
                 </If>
                 <If when={phase() === "stopped"}>
@@ -283,7 +281,7 @@ function App() {
                 <MessageHeader>Assistant</MessageHeader>
                 <If when={turn() === "waiting"}>
                   <View style={{ flexDirection: "row", alignItems: "center", height: 22 }}>
-                    <View class={textViewCaretClass} />
+                    <TextViewCaret />
                   </View>
                 </If>
                 <If when={turn() === "failed"}>

@@ -12,7 +12,6 @@ import { Icon } from "@/packages/ui/lib/icons";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 import {
   TextView,
-  textViewCaretClass,
   type TextViewRef,
   type TextViewImage,
   type TextViewCustomNode,
@@ -506,10 +505,6 @@ function ExtensionsDoc() {
   );
 }
 
-function Caret() {
-  return <View class={textViewCaretClass} />;
-}
-
 function StreamingDoc() {
   const text = signal("");
   const streaming = signal(false);
@@ -545,7 +540,7 @@ function StreamingDoc() {
         <TextView
           markdown={text()}
           options={{ streaming: streaming() }}
-          streamingCaret={streaming() ? <Caret /> : undefined}
+          streamingCaret={streaming()}
           selectable
           codeBlockActions={[{ id: "copy", label: "Copy code" }]}
         />

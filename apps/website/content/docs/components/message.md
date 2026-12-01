@@ -162,10 +162,10 @@ type.
 ### A reply that is still arriving
 
 A reply arrives a few characters at a time. While it does, `TextView` takes
-`options={{ streaming: true }}` and a `streamingCaret` — a `View` with `textViewCaretClass`, the
-theme's brand-colored block that pulses — where the next word will land. Before the first word
-there is no text to hang the caret on, so draw the caret alone in a line as tall as the reply's
-text and leave the view out.
+`options={{ streaming: true }}` and `streamingCaret` — `true` draws the library's brand-colored
+block that pulses — where the next word will land. Before the first word there is no text to hang
+the caret on, so draw `TextViewCaret` alone in a line as tall as the reply's text and leave the
+view out.
 
 Stopping is the app's: it keeps the words already received, replaces the `Assistant` name in the
 header with `Stopped` (a warn `Badge`) and adds a faint row saying what happened. `Resume` streams
@@ -190,13 +190,13 @@ the rest through the same signals.
         <TextView
           markdown={reply()}
           options={{ streaming: phase() === "streaming" }}
-          streamingCaret={phase() === "streaming" ? <View class={textViewCaretClass} /> : undefined}
+          streamingCaret={phase() === "streaming"}
           styles={{ root: { fontSize: 15, lineHeight: 22 } }}
         />
       }
     >
       <View style={{ flexDirection: "row", alignItems: "center", height: 22 }}>
-        <View class={textViewCaretClass} />
+        <TextViewCaret />
       </View>
     </If>
     <If when={phase() === "stopped"}>
