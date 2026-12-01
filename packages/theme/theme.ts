@@ -1478,6 +1478,7 @@ function control0<K extends keyof ThemeSpec["controls"]>(name: K): ResolvedContr
         size,
         box,
         corner,
+        cell: resolveCorner(ch.cell),
         face: resolveColor(ch.face),
         shadeShadow: ch.shade === "none" ? "none" : (surfaceShadow(ch.shade) ?? "none"),
         edgeWidth: edgeColor === null ? 0 : edgeW,
@@ -1686,6 +1687,8 @@ export interface ResolvedControlMap {
     readonly size: number;
     readonly box: number;
     readonly corner: number;
+    /** A grid cell's corner (a calendar's day); `"full"` resolves past half any cell. */
+    readonly cell: number;
     readonly face: string | null;
     readonly shadeShadow: string;
     readonly edgeWidth: number;

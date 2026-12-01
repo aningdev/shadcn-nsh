@@ -461,6 +461,8 @@ export interface ControlsSpec {
     readonly size: TieredOrFlat<number>;
     readonly box: TieredOrFlat<number>;
     readonly corner: TieredOrFlat<SlotCorner>;
+    /** A choice that is a cell of a grid (a calendar's day): its corner, at most half the cell, so `"full"` is a disc. */
+    readonly cell: SlotCorner;
     readonly face: ModeOrFlat<ColorExpr | "none">;
     readonly shade: SurfaceRole | "none";
     readonly edge: {

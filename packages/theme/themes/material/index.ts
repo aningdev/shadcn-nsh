@@ -259,6 +259,7 @@ export const material = defineTheme({
       size: { pointer: 20, touch: 24 },
       box: { pointer: 18, touch: 22 },
       corner: { pointer: 2, touch: 3 },
+      cell: "full",
       face: "none",
       shade: "none",
       edge: { width: 2, color: "muted-foreground", disabled: "muted-foreground" },
