@@ -5,7 +5,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "../../../packages/ui/collapsible";
-import { RowLabel } from "../../../packages/ui/lib/surface";
+import { RowLabel } from "../../../packages/ui/lib/rows";
 
 function App() {
   const open = signal(false);

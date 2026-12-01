@@ -6,7 +6,7 @@ import { context, platform, split, token, View } from "nsh";
 
 import { colors, font } from "../theme";
 import { Avatar, type AvatarProps } from "./avatar";
-import { density } from "./lib/surface";
+import { density } from "./lib/sizes";
 import { AsText } from "./lib/utils";
 
 /** Which side of the conversation a message sits on: `start` (what came in), `end` (what you send). */

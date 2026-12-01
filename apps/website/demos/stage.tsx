@@ -18,9 +18,10 @@ import type { JSX as __JSX, ViewStyle } from "nsh";
 import { Text as __Text, View as __View } from "nsh";
 import { platform as __platform, token, windowSize as __windowSize } from "nsh";
 
-import { fieldCorners, fieldEdgeWidths, fieldRestEdge } from "@/packages/ui/lib/field-look";
+import { fieldCorners, fieldEdgeWidths, fieldRestEdge } from "@/packages/ui/lib/field-edge";
 import { itemSpacing } from "@/packages/ui/lib/popup";
-import { controlSize, narrowWindow, sectionSurface } from "@/packages/ui/lib/surface";
+import { controlSize, narrowWindow } from "@/packages/ui/lib/sizes";
+import { sectionSurface } from "@/packages/ui/lib/surface";
 import { Tabs as TabsRoot, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 import { Toggle } from "@/packages/ui/toggle";
 

@@ -17,7 +17,7 @@ import {
 } from "@/packages/ui/card";
 import { ItemMedia } from "@/packages/ui/item";
 import { Icon } from "@/packages/ui/lib/icons";
-import { density } from "@/packages/ui/lib/surface";
+import { density } from "@/packages/ui/lib/sizes";
 
 /** A card of the gallery's shape: a title and a quieter subtitle, a slot on the trailing edge of
  * the head (a badge, a control), then the scene. `kit`'s `DemoCard` has no trailing slot. */

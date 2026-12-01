@@ -12,7 +12,8 @@ import {
   CollapsingHeaderDescription,
   CollapsingHeaderTitle,
 } from "@/packages/ui/collapsing-header";
-import { density, sectionSurface } from "@/packages/ui/lib/surface";
+import { density } from "@/packages/ui/lib/sizes";
+import { sectionSurface } from "@/packages/ui/lib/surface";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { desktop, ui } from "./stage";

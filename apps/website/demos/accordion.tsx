@@ -10,7 +10,8 @@ import {
   AccordionPanel,
   AccordionTrigger,
 } from "@/packages/ui/accordion";
-import { controlSize, sectionSurface } from "@/packages/ui/lib/surface";
+import { controlSize } from "@/packages/ui/lib/sizes";
+import { sectionSurface } from "@/packages/ui/lib/surface";
 
 import { DemoPage } from "./kit";
 import { desktop, Log, Panel, Segmented, Split, ui } from "./stage";

@@ -16,7 +16,7 @@ import {
   CardTitle,
 } from "@/packages/ui/card";
 import { Input } from "@/packages/ui/input";
-import { density } from "@/packages/ui/lib/surface";
+import { density } from "@/packages/ui/lib/sizes";
 
 import { DemoPage } from "./kit";
 import { ui } from "./stage";

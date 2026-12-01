@@ -4,7 +4,7 @@ import type { TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { context, split, Text, View } from "nsh";
 
 import { alpha, colors, font, rounded, shape, stroke } from "../theme";
-import { density } from "./lib/surface";
+import { density } from "./lib/sizes";
 import { AsText } from "./lib/utils";
 
 /** An alert's variants: `default`, the card's surface in the text color; `destructive`, the danger tone's ink. */

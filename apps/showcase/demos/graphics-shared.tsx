@@ -12,7 +12,8 @@ import {
 import type { JSX } from "nsh";
 import { Scroll, Text, View } from "nsh";
 
-import { density, sectionSurface } from "@/packages/ui/lib/surface";
+import { density } from "@/packages/ui/lib/sizes";
+import { sectionSurface } from "@/packages/ui/lib/surface";
 
 import { PAGE_WIDTH } from "../kit";
 import { desktop, paneWidth } from "../layout";

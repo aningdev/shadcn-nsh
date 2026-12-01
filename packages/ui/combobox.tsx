@@ -35,8 +35,6 @@ import {
 } from "../theme";
 import { Button, type ButtonProps } from "./button";
 import {
-  buttonTriggerEdge,
-  buttonTriggerFace,
   edgeClass,
   fieldCorners,
   fieldEdgeThickness,
@@ -48,6 +46,10 @@ import {
   fieldHasUniformEdge,
   fieldRestEdge,
   fieldRing,
+} from "./lib/field-edge";
+import {
+  buttonTriggerEdge,
+  buttonTriggerFace,
   fieldSize,
   insetShade,
   triggerIsButton,
@@ -65,6 +67,7 @@ import {
   triggerPadding,
 } from "./lib/listbox";
 import { cssMotion } from "./lib/motion";
+import { narrowWindow } from "./lib/sizes";
 import {
   createItemRegistry,
   createOpenState,
@@ -73,7 +76,6 @@ import {
   type OpenState,
   type Slot,
 } from "./lib/state";
-import { narrowWindow } from "./lib/surface";
 import { joinClass, type Live, read } from "./lib/utils";
 
 /** Why a combobox's list closed (`onOpenChange`'s `reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */

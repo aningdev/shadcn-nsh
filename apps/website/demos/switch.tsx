@@ -7,7 +7,8 @@
 import { mount, signal, Text, View } from "nsh";
 
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from "@/packages/ui/field";
-import { listRow, RowDivider, RowLabel, sectionSurface } from "@/packages/ui/lib/surface";
+import { listRow, RowDivider, RowLabel } from "@/packages/ui/lib/rows";
+import { sectionSurface } from "@/packages/ui/lib/surface";
 import { Switch } from "@/packages/ui/switch";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";

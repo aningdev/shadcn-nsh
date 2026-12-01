@@ -19,7 +19,8 @@ import {
 import { colors, motion } from "../theme";
 import { ChevronDown, ChevronRight, Icon } from "./lib/icons";
 import { motionClass } from "./lib/motion";
-import { controlSize, listRow, RowLabel, type ListRowOptions } from "./lib/surface";
+import { listRow, RowLabel, type ListRowOptions } from "./lib/rows";
+import { controlSize } from "./lib/sizes";
 import { joinClass } from "./lib/utils";
 
 /** `nsh/base`'s Accordion. Every base prop passes through. */

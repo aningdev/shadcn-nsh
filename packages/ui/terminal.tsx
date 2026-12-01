@@ -15,7 +15,7 @@ import {
   TERMINAL_ROW,
   tier,
 } from "../theme";
-import { fieldCorners, fieldDrawn, fieldEdgeWidths, fieldRestEdge } from "./lib/field-look";
+import { fieldCorners, fieldDrawn, fieldEdgeWidths, fieldRestEdge } from "./lib/field-edge";
 import { type Live, read } from "./lib/utils";
 
 /**

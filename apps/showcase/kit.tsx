@@ -15,9 +15,10 @@ import {
 import type { JSX, ViewStyle } from "nsh";
 import { platform, Scroll, Text, View } from "nsh";
 
-import { fieldCorners, fieldEdgeWidths, fieldRestEdge } from "@/packages/ui/lib/field-look";
+import { fieldCorners, fieldEdgeWidths, fieldRestEdge } from "@/packages/ui/lib/field-edge";
 import { itemSpacing } from "@/packages/ui/lib/popup";
-import { controlSize, density, narrowWindow, sectionSurface } from "@/packages/ui/lib/surface";
+import { controlSize, density, narrowWindow } from "@/packages/ui/lib/sizes";
+import { sectionSurface } from "@/packages/ui/lib/surface";
 
 /**
  * A well inside a section (a preview, a panel of state): the inset color a hair below the card,

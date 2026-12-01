@@ -5,7 +5,8 @@
 import { Clipboard, cleanup, mount, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import { listRow, RowLabel, sectionSurface } from "@/packages/ui/lib/surface";
+import { listRow, RowLabel } from "@/packages/ui/lib/rows";
+import { sectionSurface } from "@/packages/ui/lib/surface";
 import { OtpInput, otpCells } from "@/packages/ui/otp-input";
 import { Switch } from "@/packages/ui/switch";
 

@@ -7,7 +7,8 @@ import { mount, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { ListboxEmpty, ListboxHeader, OptionRow } from "@/packages/ui/lib/listbox";
-import { listRow, RowLabel, sectionSurface } from "@/packages/ui/lib/surface";
+import { listRow, RowLabel } from "@/packages/ui/lib/rows";
+import { sectionSurface } from "@/packages/ui/lib/surface";
 import {
   Select,
   SelectContent,

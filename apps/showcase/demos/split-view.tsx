@@ -12,7 +12,7 @@ import { BackHandler } from "nsh/mobile";
 import { IconButton } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
 import { Icon } from "@/packages/ui/lib/icons";
-import { density } from "@/packages/ui/lib/surface";
+import { density } from "@/packages/ui/lib/sizes";
 import { createNavStack, NavStack } from "@/packages/ui/nav-stack";
 import {
   SplitView,

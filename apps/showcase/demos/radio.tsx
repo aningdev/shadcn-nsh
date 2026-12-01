@@ -5,13 +5,8 @@ import { colors } from "@shadcn-nsh/theme";
 import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import {
-  controlSize,
-  listRow,
-  narrowWindow,
-  RowDivider,
-  RowLabel,
-} from "@/packages/ui/lib/surface";
+import { listRow, RowDivider, RowLabel } from "@/packages/ui/lib/rows";
+import { controlSize, narrowWindow } from "@/packages/ui/lib/sizes";
 import { RadioGroupItem, RadioGroup, RadioRing } from "@/packages/ui/radio-group";
 
 import { Caption, DemoCard, DemoPage, insetSurface } from "../kit";

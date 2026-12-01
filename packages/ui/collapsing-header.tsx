@@ -13,7 +13,7 @@ import type {
 import { context, effect, reduceMotion, split, Text, untracked, View } from "nsh";
 
 import { alpha, colors, font, stroke, surface, terminal, TERMINAL_ROW } from "../theme";
-import { density } from "./lib/surface";
+import { density } from "./lib/sizes";
 import { AsText, joinClass } from "./lib/utils";
 
 /** A collapsing header's heights as it draws them, and the scroll it collapses over. */

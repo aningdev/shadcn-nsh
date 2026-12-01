@@ -7,7 +7,8 @@ import { alpha, colors } from "@shadcn-nsh/theme";
 import { Text, View, type ViewStyle } from "nsh";
 import type { JSX } from "nsh";
 
-import { density, sectionSurface } from "@/packages/ui/lib/surface";
+import { density } from "@/packages/ui/lib/sizes";
+import { sectionSurface } from "@/packages/ui/lib/surface";
 import { plotAxisText } from "@/packages/ui/plot";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 import { toggleLabel, Toggle } from "@/packages/ui/toggle";

@@ -5,7 +5,7 @@ import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { context, effect, platform, signal, split, Text, token, View } from "nsh";
 
 import { colors, rounded, tints, shape, stroke } from "../theme";
-import { density, PILL_RADIUS } from "./lib/surface";
+import { density, PILL_RADIUS } from "./lib/sizes";
 import { AsText } from "./lib/utils";
 
 /**

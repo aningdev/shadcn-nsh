@@ -5,7 +5,9 @@
 import type { JSX } from "nsh";
 import { mount, signal, Text, View } from "nsh";
 
-import { controlSize, RowLabel, sectionSurface } from "@/packages/ui/lib/surface";
+import { RowLabel } from "@/packages/ui/lib/rows";
+import { controlSize } from "@/packages/ui/lib/sizes";
+import { sectionSurface } from "@/packages/ui/lib/surface";
 import { Slider, type SliderValue } from "@/packages/ui/slider";
 
 import { DemoPage } from "./kit";

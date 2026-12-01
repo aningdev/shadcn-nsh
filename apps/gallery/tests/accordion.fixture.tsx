@@ -7,7 +7,7 @@ import {
   AccordionPanel,
   AccordionTrigger,
 } from "../../../packages/ui/accordion";
-import { RowLabel } from "../../../packages/ui/lib/surface";
+import { RowLabel } from "../../../packages/ui/lib/rows";
 
 function App() {
   // `nsh/base`'s accordion holds no state of its own: the app owns the open values and follows them.

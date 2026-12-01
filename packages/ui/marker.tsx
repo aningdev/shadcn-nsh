@@ -6,7 +6,7 @@ import { context, platform, split, Text, View } from "nsh";
 
 import { colors, controlHeight, metrics, stroke, terminal } from "../theme";
 import { Icon, type IconNode } from "./lib/icons";
-import { density } from "./lib/surface";
+import { density } from "./lib/sizes";
 import { AsText } from "./lib/utils";
 
 /** A marker's layout: `default`, an inline line; `border`, the same line with a rule under it

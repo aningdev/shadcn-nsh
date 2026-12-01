@@ -6,7 +6,7 @@ import { Bell, Hand, HardDrive, type IconNode, MessageCircle, Sparkles } from "l
 import { platform, signal, Text, View } from "nsh";
 
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from "@/packages/ui/field";
-import { listRow, RowDivider, RowLabel } from "@/packages/ui/lib/surface";
+import { listRow, RowDivider, RowLabel } from "@/packages/ui/lib/rows";
 import { Switch } from "@/packages/ui/switch";
 
 import { Caption, DemoCard, DemoPage, DemoSection } from "../kit";

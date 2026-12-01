@@ -19,7 +19,7 @@ import { disabledClass, pressedClass } from "./lib/feedback";
 import { Check, Icon, Search, type IconNode } from "./lib/icons";
 import { motionClass } from "./lib/motion";
 import { itemRadius, itemSpacing, listPadding, popupSurface, rowVerticalPad } from "./lib/popup";
-import { controlSize } from "./lib/surface";
+import { controlSize } from "./lib/sizes";
 import { joinClass } from "./lib/utils";
 
 /** Every prop of `nsh/base` Command. */

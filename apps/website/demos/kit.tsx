@@ -7,7 +7,8 @@ import { colors } from "@shadcn-nsh/theme";
 import type { JSX, ViewStyle } from "nsh";
 import { Scroll, Text, View } from "nsh";
 
-import { density, sectionSurface } from "@/packages/ui/lib/surface";
+import { density } from "@/packages/ui/lib/sizes";
+import { sectionSurface } from "@/packages/ui/lib/surface";
 
 /**
  * The page: background, padding, a title, then the demo's body. It scrolls when the body is

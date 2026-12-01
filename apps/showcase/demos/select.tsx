@@ -10,7 +10,8 @@ import { computed, platform, signal, Text, View } from "nsh";
 import { Button } from "@/packages/ui/button";
 import { Icon } from "@/packages/ui/lib/icons";
 import { ListboxEmpty, ListboxHeader, OptionRow } from "@/packages/ui/lib/listbox";
-import { controlSize, narrowWindow, RowLabel } from "@/packages/ui/lib/surface";
+import { RowLabel } from "@/packages/ui/lib/rows";
+import { controlSize, narrowWindow } from "@/packages/ui/lib/sizes";
 import {
   Select,
   SelectContent,

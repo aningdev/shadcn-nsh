@@ -290,10 +290,23 @@
       ]
     },
     {
+      "name": "field-edge",
+      "type": "registry:lib",
+      "title": "Field edge",
+      "description": "A field's corners, its resting and focus lines, the tone that lights it and the focus ring around it.",
+      "files": [
+        {
+          "path": "packages/ui/lib/field-edge.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/field-edge.ts"
+        }
+      ]
+    },
+    {
       "name": "field-look",
       "type": "registry:lib",
-      "title": "Field frame",
-      "description": "The shared frame, well, text and size classes every text-input control reads.",
+      "title": "Field look",
+      "description": "The field recipe, well, text, size and time-field classes every text-input control reads.",
       "files": [
         {
           "path": "packages/ui/lib/field-look.ts",
@@ -368,10 +381,36 @@
       ]
     },
     {
+      "name": "sizes",
+      "type": "registry:lib",
+      "title": "Sizes",
+      "description": "The page's density, the theme's sizes for a list of controls, a pill's corner and the narrow-window breakpoint.",
+      "files": [
+        {
+          "path": "packages/ui/lib/sizes.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/sizes.ts"
+        }
+      ]
+    },
+    {
+      "name": "rows",
+      "type": "registry:lib",
+      "title": "Rows",
+      "description": "A control's list row, its label and detail, and the hairline between rows.",
+      "files": [
+        {
+          "path": "packages/ui/lib/rows.tsx",
+          "type": "registry:lib",
+          "target": "lib/ui/rows.tsx"
+        }
+      ]
+    },
+    {
       "name": "surface",
       "type": "registry:lib",
       "title": "Surface",
-      "description": "Shared density scale, section surfaces, the one surface-effect renderer, list rows and toolbar track.",
+      "description": "The flat section surface, the one surface-effect renderer, the backdrop blur band and the toolbar track.",
       "files": [
         {
           "path": "packages/ui/lib/surface.tsx",

@@ -18,7 +18,7 @@ import {
 } from "@/packages/ui/input-group";
 import { Icon } from "@/packages/ui/lib/icons";
 import { createRejectShake } from "@/packages/ui/lib/motion";
-import { controlSize, narrowWindow } from "@/packages/ui/lib/surface";
+import { controlSize, narrowWindow } from "@/packages/ui/lib/sizes";
 import { Progress } from "@/packages/ui/progress";
 
 import { Caption, DemoCard, DemoPage } from "../kit";
