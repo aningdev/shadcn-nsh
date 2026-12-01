@@ -33,7 +33,7 @@ import { Icon } from "@/packages/ui/lib/icons";
 import { pressSink } from "@/packages/ui/lib/motion";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
-import { desktop, paneWidth } from "./apps-shared";
+import { desktop, paneWidth } from "../layout";
 import { StockView } from "./stocks/detail";
 import {
   createMarket,

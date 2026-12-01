@@ -13,7 +13,7 @@ import {
 // `createToaster` and resolve with the action label. Sounds stay out.
 import { type IconNode } from "lucide";
 import type { JSX } from "nsh";
-import { platform, signal, Text, token, View, windowSize } from "nsh";
+import { platform, signal, Text, token, View } from "nsh";
 
 import {
   Button,
@@ -46,12 +46,6 @@ export const tap = pointer ? "Click" : "Tap";
 
 /** The device's input: `touch` on phones and tablets, `pointer` on desktops. */
 export const hint = (touch: string, pointerText: string) => (pointer ? pointerText : touch);
-
-/**
- * A wide window, as the gallery's sheets decide an edge panel from a bottom one: 700 points on a
- * desktop, 900 on a phone. Read where it is drawn.
- */
-export const wideWindow = () => windowSize().width >= (pointer ? 700 : 900);
 
 /** Where a popup goes, in words for its trigger: "Bottom, centered", "Top, at the end". */
 export function placementWords(side: string, align: "start" | "center" | "end"): string {

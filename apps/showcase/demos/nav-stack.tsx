@@ -76,6 +76,7 @@ import { Pressable } from "@/packages/ui/pressable";
 import type { SheetDetent } from "@/packages/ui/sheet";
 import { Stat } from "@/packages/ui/stat";
 
+import { PAGE_WIDTH } from "../kit";
 import { hint, LabeledToggle, PageBar } from "./navigation-shared";
 
 /** The device's tiers the scenes name: a pointer's compact one, a touch screen's roomier one. */
@@ -1337,7 +1338,7 @@ export function NavStackDemo() {
               padding: 20,
               paddingBottom: 40,
               gap: 16,
-              maxWidth: 880,
+              maxWidth: PAGE_WIDTH,
               width: "100%",
               alignSelf: "center",
             }}

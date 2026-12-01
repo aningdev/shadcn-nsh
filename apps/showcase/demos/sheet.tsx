@@ -33,6 +33,7 @@ import {
 import { Switch } from "@/packages/ui/switch";
 
 import { DemoCard, DemoPage } from "../kit";
+import { desktop } from "../layout";
 import {
   Choices,
   createEvents,
@@ -41,7 +42,6 @@ import {
   pointer,
   Rule,
   Trigger,
-  wideWindow,
   type ToastContent,
 } from "./overlays-shared";
 
@@ -190,7 +190,7 @@ function Group(props: { title: string; children: JSX.Element }) {
 export function SheetDemo() {
   const { log, Events } = createEvents("Open a sheet");
   const { toast, Toaster } = createToaster();
-  const wide = wideWindow();
+  const wide = desktop();
   const changed =
     (name: string, set: (open: boolean) => void) =>
     ({ open, reason }: { open: boolean; reason: SheetOpenChangeReason }) => {

@@ -119,7 +119,7 @@ export function SpecimenDemo() {
           <DemoRow>
             <Each of={ROLES} key="index">
               {(role) => (
-                <View style={{ gap: 6, width: 200 }}>
+                <View style={{ gap: 6, flexGrow: 1, flexBasis: 180 }}>
                   <View style={{ borderRadius: shape.control, overflow: "hidden" }}>
                     <ThemedSurface role={role()} style={{ minHeight: 88, padding: 12 }}>
                       <Text style={{ color: colors.foreground, fontWeight: "600" }}>{role()}</Text>

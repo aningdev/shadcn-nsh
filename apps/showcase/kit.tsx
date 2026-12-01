@@ -8,8 +8,13 @@ import { Scroll, Text, View } from "nsh";
 
 import { density, sectionSurface } from "@/packages/ui/lib/surface";
 
-/** The page a demo draws in: the app's background, padding, a title and the demo's body. It
- * scrolls when the body is taller than the window. */
+/** How wide a demo's page grows: a 1440 pt window's whole pane, so a laptop's is filled, a wider
+ * display's centered. */
+export const PAGE_WIDTH = 1200;
+
+/** The page a demo draws in: the app's background, padding, a title and the demo's body, as wide as
+ * the pane up to `PAGE_WIDTH` and centered past it. It scrolls when the body is taller than the
+ * window. */
 export function DemoPage(props: {
   title: string;
   children: JSX.Element;
@@ -23,7 +28,7 @@ export function DemoPage(props: {
           flexGrow: 1,
           padding: 20,
           gap: density.gap + 4,
-          maxWidth: 880,
+          maxWidth: PAGE_WIDTH,
           width: "100%",
           alignSelf: "center",
         }}

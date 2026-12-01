@@ -1,24 +1,11 @@
-// What the two apps of the Apps group share: the width the demo draws into, and the shell pieces
-// the gallery keeps in its own `ui.tsx` (an entering block, an icon tile, a caps label). Nothing
+// What the two apps of the Apps group share: the shell pieces the gallery keeps in its own `ui.tsx` (an entering block, an icon tile, a caps label). Nothing
 // here belongs to a component: it is the scene's, drawn over this library's theme.
 import { surface, alpha, colors, motion, terminal } from "@shadcn-nsh/theme";
 import type { IconNode } from "lucide";
-import { computed, createAnimatedValue, pixelRatio, platform, View, windowSize } from "nsh";
+import { createAnimatedValue, pixelRatio, View } from "nsh";
 import type { JSX, TextStyle, ViewStyle } from "nsh";
 
 import { Icon } from "@/packages/ui/lib/icons";
-
-/** The width of the desktop shell's navigation column beside a demo. */
-const NAVIGATION_WIDTH = 256;
-
-/**
- * A desktop: the shell shows its navigation column and a demo gets the rest. Read it where it
- * decides a layout, so a resize redraws.
- */
-export const desktop = computed(() => windowSize().width >= (platform.desktop ? 700 : 900));
-
-/** The width the demo draws into: the window less the navigation column while the shell shows one. */
-export const paneWidth = () => windowSize().width - (desktop() ? NAVIGATION_WIDTH : 0);
 
 /** One device pixel, in points (reading it in a binding follows the screen). */
 export const hairline = () => 1 / pixelRatio();

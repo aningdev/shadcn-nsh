@@ -29,7 +29,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import logo from "../assets/logo@2x.png";
 import mark from "../assets/mark.svg";
-import { desktop } from "./apps-shared";
+import { desktop } from "../layout";
 import { Caption, Figure, Legend, SceneCard, ScenePage } from "./graphics-shared";
 
 const TAU = Math.PI * 2;
