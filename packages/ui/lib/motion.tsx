@@ -2,7 +2,7 @@
 // rolling counters, press sink transforms, and touch hit-target expansion.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { MotionSpec as NshMotionSpec, StyleProp, TextStyle, ViewStyle } from "nsh";
+import type { StyleProp, TextStyle, ViewStyle } from "nsh";
 import {
   createMotion,
   effect,
@@ -23,11 +23,6 @@ import {
   type Timing,
 } from "../../theme";
 import { type Live, read } from "./utils";
-
-/** Theme-driven dialog enter motion spec (`dialogEnter` timing, scale, Y offset, and optional spring). */
-export function dialogMotion(): NshMotionSpec {
-  return themeMotion.enterSpec("dialogEnter");
-}
 
 /**
  * A theme's motion role as a CSS transition: the two properties a `transitionProperty` needs, for

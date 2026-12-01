@@ -319,7 +319,7 @@
       "name": "field-look",
       "type": "registry:lib",
       "title": "Field frame",
-      "description": "The shared frame, well, text, size and time-field classes every text-input control reads.",
+      "description": "The shared frame, well, text and size classes every text-input control reads.",
       "dependencies": [],
       "registryDependencies": ["theme", "utils"],
       "files": [
@@ -380,7 +380,7 @@
       "title": "Popup",
       "description": "Shared popup surface, scrim backdrop, enter motion, list spacing and menu checkmark.",
       "dependencies": [],
-      "registryDependencies": ["icons", "theme"],
+      "registryDependencies": ["icons", "surface", "theme"],
       "files": [
         {
           "path": "packages/ui/lib/popup.tsx",
@@ -393,7 +393,7 @@
       "name": "surface",
       "type": "registry:lib",
       "title": "Surface",
-      "description": "Shared density scale, section and inset surfaces, plain and bleed rows, and toolbar track.",
+      "description": "Shared density scale, section surfaces, the one surface-effect renderer, list rows and toolbar track.",
       "dependencies": [],
       "registryDependencies": ["theme", "utils"],
       "files": [
@@ -408,8 +408,8 @@
       "name": "listbox",
       "type": "registry:lib",
       "title": "Listbox",
-      "description": "Shared popup listbox look, option rows, chevron, clear button and search filter.",
-      "registryDependencies": ["field-look", "icons", "popup", "surface", "theme", "utils"],
+      "description": "Shared popup listbox look, option rows, chevron and clear button.",
+      "registryDependencies": ["icons", "popup", "surface", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/lib/listbox.tsx",
@@ -589,7 +589,14 @@
       "type": "registry:ui",
       "title": "Input",
       "description": "A text field \u2014 sunk, ghost, multiline, masked, or invalid.",
-      "registryDependencies": ["field-look", "field-state", "label-target", "motion", "utils"],
+      "registryDependencies": [
+        "field-look",
+        "field-state",
+        "label-target",
+        "motion",
+        "theme",
+        "utils"
+      ],
       "files": [
         {
           "path": "packages/ui/input.tsx",

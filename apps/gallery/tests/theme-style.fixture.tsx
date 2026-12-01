@@ -9,7 +9,7 @@ import {
 import { mount, signal, Text, View } from "nsh";
 
 import { nshGallery } from "../../../packages/theme/themes/nsh-gallery/index";
-import { Button, controlSize, density, plainRow } from "../../../packages/ui";
+import { Button, controlSize, density } from "../../../packages/ui";
 
 /** The build-time theme with other style data: a taller large step, roomier padding, a faster
  * timing, a wider focus ring and circular corners. Its colors and surfaces are the build-time theme's. */
@@ -46,7 +46,7 @@ function App() {
     <View>
       <Text testID="density">{`density:${density.row}`}</Text>
       <Text testID="control">{`control:${controlSize.padding}`}</Text>
-      <Text testID="plain">{`plain:${plainRow().minHeight}`}</Text>
+      <Text testID="plain">{`plain:${controlSize.row}`}</Text>
       <Text testID="press">{`press:${motion.fast.duration}`}</Text>
       <Text testID="focus">{`focus:${focusRing().outlineWidth}`}</Text>
       <Text testID="curve">{`curve:${cornerCurve.borderCurve}`}</Text>

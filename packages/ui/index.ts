@@ -102,10 +102,8 @@ export {
   ListboxHeader,
   OptionRow,
   clearButtonLook,
-  listboxFooter,
   listboxPopup,
   listboxProps,
-  listboxSearch,
   type ClearButtonOptions,
   type ListboxPopupOptions,
 } from "./lib/listbox";

@@ -3,15 +3,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, MotionSpec, StyleProp, ViewStyle } from "nsh";
-import {
-  createMotion,
-  platform,
-  reduceMotion,
-  Shader,
-  ShaderEffect,
-  shadersAvailable,
-  View,
-} from "nsh";
+import { createMotion, platform, reduceMotion, View } from "nsh";
 
 import {
   colors,
@@ -26,6 +18,7 @@ import {
   TERMINAL_COLUMN,
 } from "../../theme";
 import { CheckMark } from "./icons";
+import { SurfaceFrame } from "./surface";
 
 /**
  * The scrim behind what is modal (a sheet, a dialog, a menu's sheet on a
@@ -216,77 +209,19 @@ export function PopIn(props: {
     <>
       {() => {
         const overlay = surface("overlay");
-        const style = [
-          props.style ?? null,
-          { transformOrigin: origins[props.side ?? "bottom"], ...m.style },
-        ];
-        if (overlay.effect && shadersAvailable() && !terminal) {
-          if (overlay.effect.source.includes("sample_content")) {
-            return (
-              <ShaderEffect
-                source={overlay.effect.source}
-                uniforms={overlay.effect.uniforms}
-                maxSampleOffset={overlay.effect.maxSampleOffset}
-                {...overlay.platformProps}
-                testID={props.testID}
-                class={props.class}
-                classList={props.classList}
-                style={style}
-              >
-                {kids}
-              </ShaderEffect>
-            );
-          }
-          if (overlay.effect.source.includes("sample_backdrop")) {
-            return (
-              <View
-                {...overlay.platformProps}
-                testID={props.testID}
-                class={props.class}
-                classList={props.classList}
-                style={style}
-              >
-                <ShaderEffect
-                  source={overlay.effect.source}
-                  uniforms={overlay.effect.uniforms}
-                  maxSampleOffset={overlay.effect.maxSampleOffset}
-                  style={{
-                    position: "absolute",
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    pointerEvents: "none",
-                  }}
-                />
-                {kids}
-              </View>
-            );
-          }
-          return (
-            <Shader
-              source={overlay.effect.source}
-              uniforms={overlay.effect.uniforms}
-              {...overlay.platformProps}
-              testID={props.testID}
-              class={props.class}
-              classList={props.classList}
-              style={style}
-            >
-              {kids}
-            </Shader>
-          );
-        }
         return (
-          <View
-            {...overlay.platformProps}
+          <SurfaceFrame
+            look={overlay}
             testID={props.testID}
             class={props.class}
             classList={props.classList}
-            style={style}
+            style={[
+              props.style ?? null,
+              { transformOrigin: origins[props.side ?? "bottom"], ...m.style },
+            ]}
           >
             {kids}
-          </View>
+          </SurfaceFrame>
         );
       }}
     </>

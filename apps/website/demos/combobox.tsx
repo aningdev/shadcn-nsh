@@ -20,11 +20,11 @@ import {
   ComboboxTrigger,
 } from "@/packages/ui/combobox";
 import { Icon } from "@/packages/ui/lib/icons";
-import { ListboxEmpty, ListboxHeader, listboxFooter, OptionRow } from "@/packages/ui/lib/listbox";
+import { ListboxEmpty, ListboxHeader, OptionRow } from "@/packages/ui/lib/listbox";
 import { sectionSurface } from "@/packages/ui/lib/surface";
 
 import { DemoPage } from "./kit";
-import { desktop, Log, Panel, Split, ui } from "./stage";
+import { desktop, listboxFooter, Log, Panel, Split, ui } from "./stage";
 
 const LABELS: { value: string; title: string; group: string; tone: Tone; disabled?: boolean }[] = [
   { value: "bug", title: "Bug", group: "Type", tone: "destructive" },

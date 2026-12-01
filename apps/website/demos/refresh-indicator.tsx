@@ -5,11 +5,11 @@ import { createAnimatedValue, mount, Scroll, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { Item, ItemContent, ItemGroup, ItemTitle } from "@/packages/ui/item";
-import { insetSurface, sectionSurface } from "@/packages/ui/lib/surface";
+import { sectionSurface } from "@/packages/ui/lib/surface";
 import { RefreshIndicator, REFRESH_INDICATOR_HEIGHT } from "@/packages/ui/refresh-indicator";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
-import { desktop, Segmented, ui } from "./stage";
+import { desktop, insetSurface, Segmented, ui } from "./stage";
 
 const ROWS = [
   "Inbox",

@@ -177,6 +177,9 @@ export type SurfaceMaterial = FinishMaterial | MaterialSpec;
 /** Built-in GPU WGSL surface texture/optics shader presets matching major platform aesthetics. */
 export type SurfaceEffectKind = "liquid-glass" | "acrylic-noise" | "specular-rim" | "paper-grain";
 
+/** What a surface shader reads: its children (`content`), what is behind the view (`backdrop`), or nothing (`none`, drawn under the children). */
+export type SurfaceSample = "content" | "backdrop" | "none";
+
 /** Optional GPU surface shader effect with automatic fallback when shaders are unavailable. */
 export interface SurfaceEffectSpec {
   readonly kind: SurfaceEffectKind;
@@ -184,6 +187,8 @@ export interface SurfaceEffectSpec {
   readonly intensity?: number;
   /** Optional custom WGSL `fn shade(uv: vec2f) -> vec4f` source overriding the built-in shader. */
   readonly wgsl?: string;
+  /** What a custom `wgsl` reads; defaults to the kind's built-in shader. */
+  readonly sample?: SurfaceSample;
 }
 
 /** The 11 pure structural surfaces (`hover`, `pressed`, `disabled` live in `feedback`; `knob` in controls). */

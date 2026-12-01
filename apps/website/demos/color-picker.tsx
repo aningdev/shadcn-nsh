@@ -9,11 +9,11 @@ import { Image, mount, signal, Text, View } from "nsh";
 import { ColorPicker } from "nsh/base";
 
 import { ColorPanel, ColorPopover, inkOn, type ColorFormat } from "@/packages/ui/color-picker";
-import { insetSurface, sectionSurface } from "@/packages/ui/lib/surface";
+import { sectionSurface } from "@/packages/ui/lib/surface";
 
 import { DemoPage } from "./kit";
 import { photoUrl } from "./photos";
-import { desktop, Log, Panel, Split, ui } from "./stage";
+import { desktop, insetSurface, Log, Panel, Split, ui } from "./stage";
 
 // The preset swatches and the overlay's color are the user's content, not the interface's look.
 const SWATCHES = [

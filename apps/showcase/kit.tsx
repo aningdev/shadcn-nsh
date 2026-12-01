@@ -2,11 +2,93 @@
 // its sections, and a wrap row. Every demo file (`demos/<kebab-name>.tsx`) draws through this, so
 // the scenes differ only in what they show. Colors come from the theme only — `colors` of
 // `@shadcn-nsh/theme` — and follow the palette and appearance the app has chosen.
-import { colors } from "@shadcn-nsh/theme";
+import {
+  colors,
+  control,
+  rounded,
+  shape,
+  surface,
+  surfaceBorderWidth,
+  surfaceShadow,
+  terminal,
+} from "@shadcn-nsh/theme";
 import type { JSX, ViewStyle } from "nsh";
-import { Scroll, Text, View } from "nsh";
+import { platform, Scroll, Text, View } from "nsh";
 
-import { density, sectionSurface } from "@/packages/ui/lib/surface";
+import { fieldCorners, fieldEdgeWidths, fieldRestEdge } from "@/packages/ui/lib/field-look";
+import { itemSpacing } from "@/packages/ui/lib/popup";
+import { controlSize, density, narrowWindow, sectionSurface } from "@/packages/ui/lib/surface";
+
+/**
+ * A well inside a section (a preview, a panel of state): the inset color a hair below the card,
+ * its hairline and inner shade, the theme's `control` corners, and the edge `well.edge` draws.
+ */
+export function insetSurface(): ViewStyle {
+  const edge = control("well").edge ?? undefined;
+  const inset = surface("inset");
+  return {
+    backgroundColor: inset.style.backgroundColor,
+    borderWidth: surfaceBorderWidth(edge),
+    borderColor: edge,
+    ...rounded(shape.control),
+    boxShadow: inset.style.boxShadow,
+  };
+}
+
+/** Options of `plainRow`. */
+interface PlainRowOptions {
+  /** The first row of its list: no hairline above it. */
+  first?: boolean;
+  /** A row of values (`controlSize.line` high, no padding) rather than a control's. */
+  dense?: boolean;
+  /** Its control is as wide as it can be (a combobox): in a narrow window the control goes
+   * under its label, across the row. */
+  wide?: boolean;
+}
+
+/**
+ * A row of a list that takes no presses (a section's values, a row holding a field): its items on
+ * one line, centered, a hairline above all but the first (none in the terminal). A `wide` control
+ * goes under its label in a narrow window.
+ */
+export function plainRow(o?: PlainRowOptions): ViewStyle {
+  const stacked = !!o?.wide && narrowWindow();
+  return {
+    minHeight: o?.dense ? controlSize.line : controlSize.row,
+    flexDirection: stacked ? "column" : "row",
+    alignItems: stacked ? "stretch" : "center",
+    gap: stacked ? 8 : controlSize.gap,
+    paddingVertical: o?.dense ? 0 : controlSize.padding,
+    borderTopWidth: o?.first || terminal ? 0 : 1,
+    borderTopColor: colors.line,
+  };
+}
+
+/**
+ * The search well at the top of a list (spread it on a searchable `Select`): the field color in a
+ * recess, 32 high with a pointer, 40 on a touch screen, 6 points above the rows; the text and a
+ * muted placeholder as token classes, so they follow the theme.
+ */
+export function listboxSearch() {
+  const pointer = platform.desktop;
+  return {
+    searchClass: `${pointer ? "text-sm" : "text-base"} text-foreground placeholder:text-muted-foreground`,
+    get searchStyle(): ViewStyle {
+      // The field's own well: its fill, its edge (the theme decides how many sides it draws and in
+      // which colour) and its corners, so a list's search reads as the field it is.
+      const field = control("field");
+      return {
+        height: pointer ? 32 : 40,
+        paddingHorizontal: itemSpacing.pad,
+        marginBottom: 6,
+        backgroundColor: field.ground,
+        ...fieldEdgeWidths(field),
+        ...fieldRestEdge(field, surfaceShadow("inset")),
+        ...fieldCorners(field),
+      };
+    },
+  };
+}
 
 /** How wide a demo's page grows: a 1440 pt window's whole pane, so a laptop's is filled, a wider
  * display's centered. */

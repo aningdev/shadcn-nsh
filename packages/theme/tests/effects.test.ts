@@ -31,12 +31,16 @@ describe("built-in surface and transition shaders", () => {
     expect(liquid.split("sample_backdrop").length - 1).toBeGreaterThanOrEqual(3);
     expect(SURFACE_SHADERS["liquid-glass"].defaultIntensity).toBe(0.35);
     expect(SURFACE_SHADERS["liquid-glass"].maxSampleOffset).toBe(6);
+    expect(SURFACE_SHADERS["liquid-glass"].sample).toBe("backdrop");
     expect(SURFACE_SHADERS["acrylic-noise"].defaultIntensity).toBe(0.04);
     expect(SURFACE_SHADERS["acrylic-noise"].maxSampleOffset).toBe(0);
+    expect(SURFACE_SHADERS["acrylic-noise"].sample).toBe("none");
     expect(SURFACE_SHADERS["specular-rim"].defaultIntensity).toBe(0.4);
     expect(SURFACE_SHADERS["specular-rim"].maxSampleOffset).toBe(0);
+    expect(SURFACE_SHADERS["specular-rim"].sample).toBe("none");
     expect(SURFACE_SHADERS["paper-grain"].defaultIntensity).toBe(0.03);
     expect(SURFACE_SHADERS["paper-grain"].maxSampleOffset).toBe(0);
+    expect(SURFACE_SHADERS["paper-grain"].sample).toBe("none");
     const acrylic = SURFACE_SHADERS["acrylic-noise"].source;
     expect(acrylic).not.toContain("sample_backdrop");
     expect(acrylic).toContain("hash(uv * nsh.size * max(nsh.scale, 1.0)) - 0.5");
@@ -65,19 +69,22 @@ describe("built-in surface and transition shaders", () => {
       source: SURFACE_SHADERS["paper-grain"].source,
       uniforms: { intensity: 0.03 },
       maxSampleOffset: 0,
+      sample: "none",
     });
 
     const custom = resolveSurfaceEffect({ kind: "liquid-glass", intensity: 0.6 });
     expect(custom?.uniforms.intensity).toBe(0.6);
     expect(custom?.maxSampleOffset).toBe(6);
     expect(custom?.source).toBe(SURFACE_SHADERS["liquid-glass"].source);
+    expect(custom?.sample).toBe("backdrop");
 
     const wgsl = "fn shade(uv: vec2f) -> vec4f { return sample_content(uv); }";
-    const overridden = resolveSurfaceEffect({ kind: "specular-rim", wgsl });
+    const overridden = resolveSurfaceEffect({ kind: "specular-rim", wgsl, sample: "content" });
     expect(overridden).toEqual({
       source: wgsl,
       uniforms: { intensity: 0.4 },
       maxSampleOffset: 0,
+      sample: "content",
     });
   });
 

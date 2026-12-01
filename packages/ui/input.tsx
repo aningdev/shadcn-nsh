@@ -5,11 +5,13 @@ import type { InputRef, InputStyle, ViewStyle } from "nsh";
 import { signal, split } from "nsh";
 import { Input as BaseInput, type InputProps as BaseInputProps } from "nsh/base";
 
+import { control, terminal } from "../theme";
 import {
+  fieldEdgeThickness,
   fieldFrame,
   fieldLook,
+  fieldSize,
   fieldText,
-  grownFieldHeight,
   type FieldLookOptions,
   type InputVariant,
 } from "./lib/field-look";
@@ -49,6 +51,26 @@ export type InputProps = BaseInputProps & {
    */
   reject?: number;
 };
+
+/** The room a multiline field keeps around the text it reports: padding above and below, and the
+ * well's own edge (the terminal's edge is a cell, already inside the row). */
+function multilineFieldPad(): number {
+  const text = fieldText({ multiline: true });
+  const room = (value: string | number | undefined) => (typeof value === "number" ? value : 0);
+  return (
+    room(text.paddingTop) +
+    room(text.paddingBottom) +
+    (terminal ? 0 : fieldEdgeThickness(control("field")))
+  );
+}
+
+/**
+ * How tall a multiline field is for a reported content height: the text plus `multilineFieldPad`,
+ * and no taller than `maxLines` field-heights (five, about the notes a form keeps on screen).
+ */
+export function grownFieldHeight(contentHeight: number, maxLines = 5): number {
+  return Math.min(contentHeight + multilineFieldPad(), maxLines * fieldSize.height);
+}
 
 /** A text field. The well and the text are `inputLook`. */
 export function Input(props: InputProps) {

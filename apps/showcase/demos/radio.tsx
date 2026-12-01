@@ -7,7 +7,6 @@ import { signal, Text, View } from "nsh";
 import { Button } from "@/packages/ui/button";
 import {
   controlSize,
-  insetSurface,
   listRow,
   narrowWindow,
   RowDivider,
@@ -15,7 +14,7 @@ import {
 } from "@/packages/ui/lib/surface";
 import { Radio, RadioGroup, RadioRing } from "@/packages/ui/radio-group";
 
-import { Caption, DemoCard, DemoPage } from "../kit";
+import { Caption, DemoCard, DemoPage, insetSurface } from "../kit";
 
 const PLANS = [
   { name: "Free", detail: "One device, 5 GB", price: "$0" },

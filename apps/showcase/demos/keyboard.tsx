@@ -24,10 +24,9 @@ import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
 import { Icon } from "@/packages/ui/lib/icons";
-import { insetSurface } from "@/packages/ui/lib/surface";
 import { Stat } from "@/packages/ui/stat";
 
-import { DemoPage } from "../kit";
+import { DemoPage, insetSurface } from "../kit";
 import { CaptionLine, DeskCard } from "./desktop-shared";
 import { hint } from "./overlays-shared";
 
