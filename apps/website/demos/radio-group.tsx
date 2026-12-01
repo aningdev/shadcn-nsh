@@ -1,11 +1,11 @@
 // The official radio scene (`references/nsh/website/demos/el-radio.tsx`) with this library's parts:
-// the billing cycle as two choice cards, the plans as a list of rows with their prices (Team
-// locked), and the inspector holding both values beside the log of every change.
+// the billing cycle as a tab list without panels, the plans as a list of rows with their prices
+// (Team locked), and the inspector holding both values beside the log of every change.
 import { mount, signal, Text, View } from "nsh";
 
 import { listRow, RowDivider, RowLabel, sectionSurface } from "@/packages/ui/lib/surface";
 import { Radio, RadioGroup } from "@/packages/ui/radio-group";
-import { tabsLook } from "@/packages/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { desktop, Log, Panel, Split, ui } from "./stage";
@@ -16,9 +16,6 @@ const plans = [
   { id: "team", label: "Team", detail: "Shared workspace · 1 TB", price: "$40", locked: true },
 ];
 const cycles = ["Monthly", "Yearly"];
-
-/** The cycle's look: the group is a segmented track, the checked radio its thumb. */
-const segments = tabsLook();
 
 function App() {
   const plan = signal("pro");
@@ -41,32 +38,25 @@ function App() {
             <Panel title="value">
               <Text style={{ fontSize: 13, color: ui().text }}>{`${plan()} · ${cycle()}`}</Text>
             </Panel>
-            <Log
-              title={`onChange({ checked }) · ${plan()}, ${cycle()}`}
-              lines={events()}
-              minHeight={76}
-            />
+            <Log title={`change · ${plan()}, ${cycle()}`} lines={events()} minHeight={76} />
           </>
         }
       >
         <View style={{ gap: 14 }}>
-          {/* A segmented choice: each radio is a segment, `checkedStyle` raises the checked one. */}
-          <RadioGroup style={segments.style}>
-            {cycles.map((c) => (
-              <Radio
-                indicator={false}
-                checked={cycle() === c}
-                onChange={({ checked }) => {
-                  if (checked) cycle.set(c);
-                  log(`${c} → ${checked}`);
-                }}
-                {...segments.tab({ selected: () => cycle() === c })}
-                checkedStyle={segments.thumbStyle}
-              >
-                <Text style={segments.label(cycle() === c)}>{c}</Text>
-              </Radio>
-            ))}
-          </RadioGroup>
+          {/* A segmented choice: a tab list without panels, its value the cycle. */}
+          <Tabs
+            value={cycle()}
+            onValueChange={(next) => {
+              cycle.set(next);
+              log(`${next} → checked`);
+            }}
+          >
+            <TabsList>
+              {cycles.map((c) => (
+                <TabsTrigger value={c}>{c}</TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
 
           {/* The plans, each row the radio: a ring that lights up, its dot growing in. */}
           <RadioGroup style={sectionSurface({ padded: true })}>

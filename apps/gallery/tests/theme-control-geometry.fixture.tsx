@@ -8,6 +8,7 @@ import {
   outerEdge,
   resolveColor,
   selectTheme,
+  stroke,
   tints,
 } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
@@ -24,8 +25,11 @@ import {
   Slider,
   Spinner,
   Switch,
-  underlineTabsLook,
+  Tabs,
+  TabsList,
+  TabsTrigger,
 } from "../../../packages/ui";
+import { controlSize } from "../../../packages/ui/lib/surface";
 
 /** The theme's slider band (`slider.face`), resolved for the appearance in use. */
 const sliderFace = () => resolveColor(activeSpec().controls.slider.face);
@@ -90,8 +94,6 @@ const sliderLine = () => {
   ].join("|");
 };
 
-const underline = underlineTabsLook();
-
 function App() {
   return (
     <View>
@@ -100,8 +102,7 @@ function App() {
       <Text>{`slider=${sliderLine()}`}</Text>
       <Text>{`choice=${choiceBox().box}|${choiceBox().face ?? "none"}|${choiceBox().mark}`}</Text>
       <Text>{`progress=${progressRail().height}/${progressRail().backgroundImage ? "gradient" : "solid"}/${Boolean(progressRail().boxShadow)}`}</Text>
-      <Text>{`tabs=${underline.indicatorStyle.marginHorizontal ?? 0}/${underline.indicatorStyle.borderTopLeftRadius ?? underline.indicatorStyle.borderRadius}`}</Text>
-      <Text>{`tabs-indicator=${underline.indicatorStyle.height}`}</Text>
+      <Text>{`line=${controlSize.tabs}|${stroke.hairline}`}</Text>
       {/* The sheet grabber is private to `sheet.tsx`: 36×5 in every theme. */}
       <Text>{`grabber=36x5`}</Text>
       <Text>{`calendar=${calendarLook.cell}`}</Text>
@@ -123,6 +124,18 @@ function App() {
         testID="choice-face"
         style={{ width: 1, height: 1, backgroundColor: choiceBox().face ?? "transparent" }}
       />
+      {/* The underlined strip, drawn: a tab the theme's tab height, the hairline under it the
+          theme's `line`. */}
+      <Tabs defaultValue="one">
+        <TabsList variant="line">
+          <TabsTrigger value="one" testID="tabs-line-tab">
+            One
+          </TabsTrigger>
+          <TabsTrigger value="two">Two</TabsTrigger>
+        </TabsList>
+      </Tabs>
+      {/* The recipe's hairline itself, for the test to compare the drawn rule against. */}
+      <View testID="tabs-line-ink" style={{ width: 1, height: 1, backgroundColor: colors.line }} />
       <Switch accessibilityLabel="Track" />
       <Switch accessibilityLabel="Small track" size="sm" />
       <CheckboxMark mark="check" />

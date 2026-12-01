@@ -28,6 +28,17 @@ test("control dimensions and component looks follow the active theme", async () 
     });
   };
 
+  // The underlined strip is drawn rather than stated: a tab the theme's tab height, and the rule
+  // under it a hairline of the theme's `line`.
+  const assertLine = () => {
+    const [height, hairline] = (find(app.texts(), "line=") ?? "").split("|").map(Number);
+    expect(app.layout("id:tabs-line-tab")?.height).toBe(height);
+    expect(app.layout("id:tabs-rule")?.height).toBe(hairline);
+    expect(app.viewStyle("id:tabs-rule")?.backgroundColor).toBe(
+      app.viewStyle("id:tabs-line-ink")?.backgroundColor,
+    );
+  };
+
   const assertBase = () => {
     const sw = find(app.texts(), "switch=") ?? "";
     expect(sw.startsWith("36x20|1|16|checked:translate-x-[16px]")).toBe(true);
@@ -43,8 +54,7 @@ test("control dimensions and component looks follow the active theme", async () 
     expect(app.layout("label:Track")).toMatchObject({ width: 36, height: 20 });
     expect(app.layout("label:Small track")).toMatchObject({ width: 28, height: 16 });
     expect(find(app.texts(), "progress=")).toBe("6/solid/true");
-    expect(find(app.texts(), "tabs=")).toBe("0/1");
-    expect(find(app.texts(), "tabs-indicator=")).toBe("2");
+    assertLine();
     expect(find(app.texts(), "grabber=")).toBe("36x5");
     expect(find(app.texts(), "calendar=")).toBe("28");
   };
@@ -71,8 +81,7 @@ test("control dimensions and component looks follow the active theme", async () 
   expect(app.layout("label:Slider")).toMatchObject({ width: 16, height: 16 });
   assertChoice();
   expect(find(app.texts(), "progress=")).toBe("4/solid/false");
-  expect(find(app.texts(), "tabs=")).toBe("0/1");
-  expect(find(app.texts(), "tabs-indicator=")).toBe("2");
+  assertLine();
   expect(find(app.texts(), "grabber=")).toBe("36x5");
   expect(find(app.texts(), "calendar=")).toBe("32");
 
@@ -89,8 +98,7 @@ test("control dimensions and component looks follow the active theme", async () 
   expect(app.layout("label:Slider")).toMatchObject({ width: 20, height: 20 });
   assertChoice();
   expect(find(app.texts(), "progress=")).toBe("3/solid/false");
-  expect(find(app.texts(), "tabs=")).toBe("0/1");
-  expect(find(app.texts(), "tabs-indicator=")).toBe("2");
+  assertLine();
   expect(find(app.texts(), "grabber=")).toBe("36x5");
   expect(find(app.texts(), "calendar=")).toBe("32");
 
