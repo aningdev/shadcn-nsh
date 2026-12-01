@@ -67,16 +67,10 @@ function switchLine(small = false) {
   const feedback =
     look.feedback === "none"
       ? []
-      : look.feedback === "expand"
-        ? [
-            ...under("checked", scale(onKnobWidth, onKnobHeight)),
-            ...under("active", scale(pressedW, pressedH)),
-          ]
-        : [
-            ...under("active", scale(pressedW, pressedH)),
-            ...under("active", [`translate-x-[${(pressedW - knob) / 2}px]`]),
-            ...under("checked:active", [`translate-x-[${travel - (pressedW - knob) / 2}px]`]),
-          ];
+      : [
+          ...under("checked", scale(onKnobWidth, onKnobHeight)),
+          ...under("active", scale(pressedW, pressedH)),
+        ];
   const thumb = [`checked:translate-x-[${travel}px]`, ...feedback].join(" ");
   return small
     ? `${width}x${height}|${knob}|${thumb}`

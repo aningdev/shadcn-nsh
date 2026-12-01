@@ -146,7 +146,7 @@ The track, border (`switch.edge.off`, `switch.edge.on`, `switch.edge.color`), kn
 - **Apple** draws an oval knob on a borderless pill track (`54 × 24` with `31 × 20` knob on pointer; `63 × 28` with `37 × 24` on touch; `sm`: `40 × 18` with `23 × 14` on pointer).
 - **shadcn** draws a borderless pill track (`32 × 18` on pointer, `sm`: `24 × 14`; `44 × 24` / `36 × 20` on touch) with `--input` off track.
 - **Material 3** draws a `40 × 24` (`52 × 32` touch; `sm`: `32 × 20` / `40 × 24`) track with an `outline` border when off and an expanding circle knob (`16 → 20 / 24` on, `22 / 28` pressed; `sm`: `12pt` rest).
-- **WinUI 3** draws a `40 × 20` (`44 × 22` touch; `sm`: `32 × 16` / `36 × 18` touch) track with a strong off border (`ControlStrongStrokeColorDefault`) and a `12pt` (`14pt` touch; `sm`: `10pt` / `12pt`) circle knob that enlarges on hover and stretches while pressed.
+- **WinUI 3** draws a `40 × 20` (`44 × 22` touch; `sm`: `32 × 16` / `36 × 18` touch) track with a strong off border (`ControlStrongStrokeColorDefault`) and a `12pt` (`14pt` touch; `sm`: `10pt` / `12pt`) circle knob that keeps its size under a press.
 
 On iOS the Apple theme hands a `default` switch to the system (`systemControls`, see the theme contract): its track is a `UISwitch`, on in the theme's `primary`, with the system's size, motion, haptics and VoiceOver, and none of the numbers above apply. A labeled switch keeps its row: the `UISwitch` sits where the track was, a press anywhere on the row flips it once, and screen readers still hear one switch named by its label. A `sm`, `invalid` or part-styled switch stays drawn there.
 

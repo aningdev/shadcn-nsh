@@ -69,9 +69,7 @@ test("control dimensions and component looks follow the active theme", async () 
   // WinUI 3 ("winui")
   await app.press("text:WinUI");
   expect(app.texts()).toContain("theme:winui");
-  expect(find(app.texts(), "switch=")).toBe(
-    "40x20|1|12|checked:translate-x-[20px] active:scale-x-[1.4167] active:scale-y-[1.1667] active:translate-x-[2.5px] checked:active:translate-x-[17.5px]",
-  );
+  expect(find(app.texts(), "switch=")).toBe("40x20|1|12|checked:translate-x-[20px]");
   expect(app.layout("label:Track")).toMatchObject({ width: 40, height: 20 });
   expect(find(app.texts(), "slider=")).toContain(
     "h-[4px] rounded-full|h-[32px] justify-center px-[10px]",

@@ -313,7 +313,7 @@
 | `controls.switch.edge.color` | 开关边框色 | `border` | `none` | `none` | `input` | `input` |
 | `controls.switch.knob.size` | 开关滑块常态尺寸 | `{"pointer":16,"touch":20}` | `{"pointer":16,"touch":20}` | `{"pointer":[31,20],"touch":[37,24]}` | `{"pointer":16,"touch":20}` | `{"pointer":12,"touch":14}` |
 | `controls.switch.knob.on` | 开关滑块打开态尺寸（`same` 表示不变，Material 为放大） | `same` | `same` | `same` | `{"pointer":20,"touch":24}` | `same` |
-| `controls.switch.knob.pressed` | 开关滑块按下态尺寸 | `same` | `same` | `{"pointer":[36,20],"touch":[43,24]}` | `{"pointer":22,"touch":28}` | `{"pointer":[17,14],"touch":[19,16]}` |
+| `controls.switch.knob.pressed` | 开关滑块按下态尺寸 | `same` | `same` | `same` | `{"pointer":22,"touch":28}` | `same` |
 | `controls.switch.knob.background` | 开关滑块常态底色 | `{"light":"oklch(1 0 0)","dark":"oklch(0.92199 0.00419 271.367)"}` | `{"light":"background","dark":"foreground"}` | `primary-foreground` | `{"light":"muted-foreground","dark":"faint"}` | `{"light":"muted-foreground","dark":"muted-foreground"}` |
 | `controls.switch.knob.gradient` | 开关滑块常态渐变 | `{"light":"linear-gradient(180deg, oklch(1 0 0) 0%, {surface} 100%)","dark":"linear-gradient(180deg, {foreground} 0%, oklch(0.88185 0.00589 264.53) 100%)"}` | — | — | — | — |
 | `controls.switch.knob.border` | 开关滑块常态边色 | `{"light":"input","dark":"oklch(0.8324 0.00597 264.528)"}` | `transparent` | `transparent` | `transparent` | `transparent` |

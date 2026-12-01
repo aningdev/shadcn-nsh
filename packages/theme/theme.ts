@@ -1492,12 +1492,7 @@ function control0<K extends keyof ThemeSpec["controls"]>(name: K): ResolvedContr
       const knobPressed = resolveBoxSize(sw.knob.pressed, knob);
       const [bw, bh] = knob;
       const [pw, ph] = knobPressed;
-      const feedbackKind =
-        pw === bw && ph === bh
-          ? ("none" as const)
-          : pw / bw > ph / bh
-            ? ("stretch" as const)
-            : ("expand" as const);
+      const feedbackKind = pw === bw && ph === bh ? ("none" as const) : ("expand" as const);
       return {
         width: track[0],
         height: track[1],
@@ -1706,7 +1701,7 @@ export interface ResolvedControlMap {
     readonly knobOnHeight: number;
     readonly knobPressedWidth: number;
     readonly knobPressedHeight: number;
-    readonly feedback: "none" | "expand" | "stretch";
+    readonly feedback: "none" | "expand";
     readonly knobStyle: (checked: boolean) => ViewStyle;
   };
   slider: {

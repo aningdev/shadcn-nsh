@@ -414,7 +414,7 @@ export const winui = defineTheme({
       edge: { off: 1, on: 0, color: "input" },
       knob: {
         size: { pointer: 12, touch: 14 },
-        pressed: { pointer: [17, 14], touch: [19, 16] },
+        pressed: "same",
         background: { light: "muted-foreground", dark: "muted-foreground" },
         gradient: null,
         border: "transparent",
