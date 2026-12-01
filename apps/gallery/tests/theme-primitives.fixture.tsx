@@ -21,7 +21,10 @@ import {
   buttonLook,
   ButtonGroup,
   buttonGroupItem,
-  carouselArrowLook,
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselPrevious,
   RoundButton,
   Toggle,
 } from "../../../packages/ui";
@@ -90,7 +93,6 @@ function App() {
       return feedback.hoverStyle("foreground");
     },
   };
-  const arrow = carouselArrowLook({ glass: true });
 
   return (
     <View>
@@ -130,6 +132,17 @@ function App() {
           </Button>
         </ButtonGroup>
       </View>
+      <Carousel accessibilityLabel="Glass" looping>
+        <CarouselContent style={{ width: 160, height: 24 }}>
+          <CarouselItem>
+            <Text>One</Text>
+          </CarouselItem>
+          <CarouselItem>
+            <Text>Two</Text>
+          </CarouselItem>
+        </CarouselContent>
+        <CarouselPrevious glass accessibilityLabel="Glass arrow" />
+      </Carousel>
       <Text>{`focus=${JSON.stringify(focusRing())}`}</Text>
       <Text>{`ringTokens=${String(token("ring"))}|${String(token("card"))}`}</Text>
       <Text>{`motionFast=${showMotion(motion.fast)}`}</Text>
@@ -139,7 +152,6 @@ function App() {
       <Text>{`btnHover=${JSON.stringify(defaultBtn.hoverStyle ?? null)}`}</Text>
       <Text>{`selectedHover=${JSON.stringify(selectedHover.hoverStyle ?? null)}`}</Text>
       <Text>{`toastHover=${JSON.stringify(toastClose.hoverStyle)}`}</Text>
-      <Text>{`arrowHover=${JSON.stringify(arrow.hoverStyle)}`}</Text>
       <Text>{`bareHover=${JSON.stringify(hovered())}`}</Text>
       <Text>{`menuMaterial=${JSON.stringify(surface("overlay").platformProps)}`}</Text>
       <Text>{`tokens=${colors.primaryForeground}|${surface("inverse").ink}|${surface("accent").ink}`}</Text>

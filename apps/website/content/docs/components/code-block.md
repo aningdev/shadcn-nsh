@@ -268,5 +268,3 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on ever
 | `children`   | `string \| JSX.Element`                              |             |
 
 <!-- /api -->
-
-`codeBlockLook()` is exported for a block the app draws itself: its parts as the styles they wear (`root`, `header`, `title`, `actions`, `content`, `code`, `line`, `gutter`, `marker`, `footer`, `footerText`).

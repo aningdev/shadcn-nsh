@@ -248,9 +248,8 @@ export function CarouselDot(props: {
   );
 }
 
-// Shared carousel primitives
-// Gallery and showcase read `carouselSizes`, `carouselArrowLook`, `carouselPaginationLook` and
-// `carouselDotItemLook`.
+// Private looks
+// The parts wear these; an app that wants a control of its own builds it from the theme.
 
 /** A pointer, where a carousel's controls are compact; a touch screen gets roomier ones. */
 const pointer = platform.desktop;
@@ -258,11 +257,11 @@ const pointer = platform.desktop;
 /** A carousel's controls: an arrow's side and its icon, a pagination dot
  * and the touch-sized item around it. Compact with a pointer, roomier on a
  * touch screen. */
-export const carouselSizes = pointer
+const carouselSizes = pointer
   ? { arrow: 30, arrowIcon: 16, dot: 7, hit: 15 }
   : { arrow: 38, arrowIcon: 18, dot: 8, hit: 22 };
 
-/** Options of `carouselArrowLook`. */
+/** An arrow's options: `glass` over a photo, and its `side`. */
 export interface CarouselArrowOptions {
   /** Over a photo: glass (`finish.glass`), so the photo shows through. */
   glass?: boolean;
@@ -271,18 +270,13 @@ export interface CarouselArrowOptions {
 }
 
 /**
- * A carousel's arrow (spread it on `CarouselPrevious` / `CarouselNext`), the same under every
- * theme: the gallery's pill, a circle raised on a card or glass over a photo, a chevron of
- * `carouselSizes.arrowIcon` in the text color. `icon` is the glyph an arrow draws (its side and
- * tint). Under the pointer it takes the hover fill; pressed it sinks to 92%; keyboard focus:
- * `focusRing(2)`; with nothing to move to it fades to 30%. A terminal sizes it to its glyph.
+ * A carousel's arrow, the same under every theme: the gallery's pill, a circle raised on a card
+ * or glass over a photo, a chevron of `carouselSizes.arrowIcon` in the text color. Under the
+ * pointer it takes the hover fill; pressed it sinks to 92%; keyboard focus: `focusRing(2)`; with
+ * nothing to move to it fades to 30%. A terminal sizes it to its glyph.
  */
-export function carouselArrowLook(o?: CarouselArrowOptions) {
+function carouselArrowLook(o?: CarouselArrowOptions) {
   return {
-    /** The glyph an arrow draws when the app gives it none: its side and tint. */
-    get icon(): { size: number; tint: string } {
-      return arrowIcon();
-    },
     get style(): ViewStyle {
       if (terminal)
         return { alignItems: "center", justifyContent: "center", flexShrink: 0, ...fade };
@@ -317,12 +311,11 @@ export function carouselArrowLook(o?: CarouselArrowOptions) {
 }
 
 /**
- * A `CarouselPagination`'s look (spread it): its items in a row, and the
- * indicator, a citrus pill a dot high and two wide that springs to the item
- * of the slide shown, over its dot (`CarouselDot`). Hidden in a terminal,
- * whose dots are glyphs.
+ * A `CarouselPagination`'s look: its items in a row, and the indicator, a citrus pill a dot high
+ * and two wide that springs to the item of the slide shown, over its dot (`CarouselDot`). Hidden
+ * in a terminal, whose dots are glyphs.
  */
-export function carouselPaginationLook() {
+function carouselPaginationLook() {
   return {
     style: {
       flexDirection: "row",
@@ -343,9 +336,9 @@ export function carouselPaginationLook() {
   };
 }
 
-/** A `CarouselPaginationItem`'s look (spread it): a touch-sized item around
- * its dot, the `group` its dot follows, the keyboard's focus ring. */
-export function carouselDotItemLook() {
+/** A `CarouselPaginationItem`'s look: a touch-sized item around its dot, the
+ * `group` its dot follows, the keyboard's focus ring. */
+function carouselDotItemLook() {
   return {
     class: "group",
     style: (terminal

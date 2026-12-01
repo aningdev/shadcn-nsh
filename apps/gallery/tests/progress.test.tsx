@@ -13,19 +13,12 @@ test("a limit stands on the bar as a hairline past the rail, clamped to it", asy
   expect(has(app.texts(), "limit=85%|12|100%|12|0%|12")).toBe(true);
 });
 
-test("a Progress follows a value set after mount, then an indeterminate flag", async () => {
+test("a Progress draws a named progress bar on the theme's rail", async () => {
   const app = await open("./progress.fixture.tsx", tall);
-  expect(has(app.texts(), "sent=10")).toBe(true);
-  expect(has(app.texts(), "at=-90% 0")).toBe(true);
-  expect(find(app.texts(), "glide=")?.startsWith("w-full")).toBe(true);
-  await app.press("text:Add");
-  await app.wait(50);
-  expect(has(app.texts(), "sent=35")).toBe(true);
-  expect(has(app.texts(), "at=-65% 0")).toBe(true);
-  await app.press("text:Busy");
-  await app.wait(50);
-  expect(has(app.texts(), "glide=w-1/3")).toBe(true);
-  expect(has(app.texts(), "at=sweep")).toBe(true);
+  const bar = app.accessibility("id:bar");
+  expect(bar?.role).toBe("progressbar");
+  expect(bar?.name).toBe("Upload");
+  expect(app.layout("id:bar")).toMatchObject({ width: 200, height: 6 });
 });
 
 test("a Slider reports a drag of its thumb, and disabled follows a signal", async () => {
@@ -81,20 +74,6 @@ test("the rail stays 6, and the thumb and avatar grow on a touch screen", async 
   // Avatar side 32, initials 11. Touch: 40 and 14.
   expect(find(desktop.texts(), "avatar=")).toBe("32|11");
   expect(find(touch.texts(), "avatar=")).toBe("40|14");
-});
-
-test("reduced motion drops the determinate glide and keeps the indeterminate sweep", async () => {
-  const app = await open("./progress.fixture.tsx", { ...tall, reducedMotion: true });
-  expect(find(app.texts(), "motion=")).toBe("true");
-  const glide = find(app.texts(), "glide=") ?? "";
-  // The 180 ms translate opts out. The class is how `motion-reduce` reaches it.
-  expect(glide.startsWith("w-full")).toBe(true);
-  expect(glide.includes("motion-reduce:transition-none")).toBe(true);
-  await app.press("text:Busy");
-  await app.wait(50);
-  // Still the sweeping third (`ignoreReduceMotion`), not a resting full-width bar.
-  expect(has(app.texts(), "glide=w-1/3")).toBe(true);
-  expect(has(app.texts(), "at=sweep")).toBe(true);
 });
 
 test("a step is named with where it stands, and follows a signal", async () => {

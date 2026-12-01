@@ -101,8 +101,8 @@ leaves the caption unreadable in one of them.
 ### Arrows
 
 `CarouselPrevious` and `CarouselNext` draw their own icon and size; `side` and `glass` change the
-chrome. Under every theme they are the same floating pill beside the dots; `carouselArrowLook()`
-has no per-theme form to follow.
+chrome. Under every theme they are the same floating pill beside the dots; the arrows have no
+per-theme form to follow.
 
 ```tsx
 <CarouselPrevious accessibilityLabel="Previous slide" />
@@ -202,7 +202,7 @@ const roll = rotation(3, 4000);
 
 ## API
 
-Uses `carouselArrowLook`, `carouselPaginationLook`, `carouselDotItemLook`, and `CarouselDot`. `carouselArrowLook()`'s `icon` is the glyph an arrow draws and its `style` / `hoverStyle` / `activeStyle` / `focusVisibleStyle` are the arrow's chrome. Every prop of [`nsh/base` Carousel](https://nsh.dev/elements/carousel) parts passes through.
+`CarouselDot` draws each dot's circle; every prop of [`nsh/base` Carousel](https://nsh.dev/elements/carousel) parts passes through.
 
 | Part                     | Props                                             | Description                                                                                  |
 | ------------------------ | ------------------------------------------------- | -------------------------------------------------------------------------------------------- |

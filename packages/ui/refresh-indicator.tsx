@@ -20,6 +20,9 @@ export type RefreshIndicatorProps = Omit<ViewProps, "children"> & {
     * @default 72
    */
   height?: number;
+  /** The id UI tests find the chip by. It names the chip (the painted surface), not the strip
+   * around it. */
+  testID?: string;
 };
 
 /**
@@ -29,13 +32,13 @@ export type RefreshIndicatorProps = Omit<ViewProps, "children"> & {
  * `refreshIndicator`. Put it over the scroll view, in a parent both fill; it takes no presses.
  */
 export function RefreshIndicator(props: RefreshIndicatorProps) {
-  const [mine, rest] = split(props, ["pull", "refreshing", "height", "style"]);
+  const [mine, rest] = split(props, ["pull", "refreshing", "height", "testID", "style"]);
   const look = refreshIndicatorLook();
   const height = mine.height ?? REFRESH_INDICATOR_HEIGHT;
   const pull = mine.pull;
   return (
     <View {...rest} style={[look.root(height), mine.style ?? null]}>
-      <View style={look.chip(pull, height)}>
+      <View testID={mine.testID} style={look.chip(pull, height)}>
         <View style={look.arrow(pull, height, mine.refreshing)}>
           <Icon icon={ArrowDown} size={look.glyph()} tint={look.tint()} />
         </View>
@@ -49,17 +52,19 @@ export function RefreshIndicator(props: RefreshIndicatorProps) {
   );
 }
 
-// Shared refresh-indicator primitives. Gallery reads `refreshIndicatorLook`; gallery and the demos read `REFRESH_INDICATOR_HEIGHT`.
+// Shared refresh-indicator primitive: gallery and the demos read `REFRESH_INDICATOR_HEIGHT`.
 
 /** How tall the indicator is unless told otherwise: where a pull refreshes, and the room it keeps. */
 export const REFRESH_INDICATOR_HEIGHT = 72;
+
+// Private helpers & looks
 
 /**
  * A refresh indicator's look: a chip on the raised surface at least 40 points, its opacity, travel
  * and scale driven by `pull` (all of it on the UI thread), the arrow and the ring in the brand's
  * color. The chip takes its size from the theme's mid control height, read where it is drawn.
  */
-export function refreshIndicatorLook(): RefreshIndicatorLook {
+function refreshIndicatorLook(): RefreshIndicatorLook {
   return {
     root: (height) => ({
       pointerEvents: "none",
@@ -112,9 +117,7 @@ export function refreshIndicatorLook(): RefreshIndicatorLook {
   };
 }
 
-// Private helpers & looks
-
-/** A refresh indicator's parts as the styles they wear: spread each one. */
+/** A refresh indicator's parts as the styles they wear. */
 interface RefreshIndicatorLook {
   /** The strip the chip is centered in: over the top of the scroll view, taking no presses. */
   root(height: number): ViewStyle;

@@ -11,18 +11,18 @@ import materialTheme from "../../../packages/theme/themes/material/index";
 import winuiTheme from "../../../packages/theme/themes/winui/index";
 import {
   Button,
-  codeBlockLook,
+  CodeBlock,
+  CodeBlockHeader,
+  CodeBlockTitle,
   CommandRow,
   ItemMedia,
-  REFRESH_INDICATOR_HEIGHT,
-  refreshIndicatorLook,
+  RefreshIndicator,
 } from "../../../packages/ui";
 import { controlSize } from "../../../packages/ui/lib/surface";
 
 function App() {
   const row = signal(-1);
   const tile = signal(-1);
-  const chip = signal(-1);
   const pull = createAnimatedValue(0);
   /** A size reported once the app laid it out (a signal set to the same number loops). */
   const watch =
@@ -35,10 +35,13 @@ function App() {
       <Text>{`row-min=${controlSize.row}`}</Text>
       <Text>{`row=${row()}`}</Text>
       <Text>{`tile=${tile()}`}</Text>
-      <Text>{`chip=${chip()}`}</Text>
       {/* A card spreads `rounded(shape.container)`, which is where `borderCurve` comes from. */}
       <Text>{`corner-curve=${String(rounded(shape.container).borderCurve)}`}</Text>
-      <Text>{`title-weight=${String(codeBlockLook().title("default").fontWeight)}`}</Text>
+      <CodeBlock>
+        <CodeBlockHeader>
+          <CodeBlockTitle>build.ts</CodeBlockTitle>
+        </CodeBlockHeader>
+      </CodeBlock>
 
       <Button onPress={() => selectTheme(materialTheme)}>Apply Material</Button>
       <Button onPress={() => selectTheme(winuiTheme)}>Apply WinUI</Button>
@@ -54,10 +57,7 @@ function App() {
       <View style={{ alignSelf: "flex-start", flexShrink: 0 }} onLayout={watch(tile, "width")}>
         <ItemMedia variant="icon" />
       </View>
-      <View
-        style={{ ...refreshIndicatorLook().chip(pull, REFRESH_INDICATOR_HEIGHT), flexShrink: 0 }}
-        onLayout={watch(chip, "width")}
-      />
+      <RefreshIndicator pull={pull} refreshing={false} testID="chip" />
     </View>
   );
 }

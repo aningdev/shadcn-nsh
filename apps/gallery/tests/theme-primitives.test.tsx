@@ -27,6 +27,12 @@ test("double focus, timing motion, state-layer inks and platform material follow
   expect(readJson<unknown>("selectedHover")).toBeNull();
   expect(readJson<Record<string, unknown>>("bareHover").backgroundColor).toBeDefined();
   expect(readJson<Record<string, unknown>>("bareHover").backgroundImage).toBeUndefined();
+  // A glass arrow takes the theme's hover fill under the pointer.
+  const arrowRest = app.viewStyle("label:Glass arrow")?.backgroundColor;
+  await app.hover("label:Glass arrow");
+  const arrowHover = app.viewStyle("label:Glass arrow")?.backgroundColor;
+  expect(arrowHover).toBeDefined();
+  expect(arrowHover).not.toBe(arrowRest);
   expect(readJson<Record<string, unknown>>("menuMaterial")).toEqual({});
 
   // Drive animations once under the default timing before switching.
