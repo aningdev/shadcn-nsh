@@ -42,6 +42,7 @@ import {
 import { selectionHaptic } from "./lib/haptics";
 import { Icon, type IconNode } from "./lib/icons";
 import { controlSize } from "./lib/surface";
+import { fitsSystemControl, type SystemControlProps } from "./lib/system-props";
 import { joinClass, type Live, read } from "./lib/utils";
 
 /** Pill track (`default`) or underlined (`line`) tab list. */
@@ -162,16 +163,17 @@ export function TabsList(props: TabsListProps) {
   const variant = () => props.variant ?? "default";
   // An underlined strip has one size.
   const size = (): TabsSize => (variant() === "line" ? "default" : (props.size ?? "default"));
-  const look = computed(() => listLook(variant(), size(), () => !!props.fill));
+  const orientation = (): "horizontal" | "vertical" => ctx?.orientation() ?? "horizontal";
+  const look = computed(() => listLook(variant(), size(), () => !!props.fill, orientation));
   // A plain default strip can be a system segmented control on a platform the theme hands to the
-  // system. The items register through the registry; a line strip or a small strip never gets one.
+  // system: a horizontal list whose props `systemSegmentedListProps` lets through and whose every
+  // segment is one the control can draw. The items register through the registry; a line strip, a
+  // small strip, a vertical list or a look override never gets one.
   const system = createSystemSegmented(
     () =>
       ctx != null &&
-      variant() === "default" &&
-      size() === "default" &&
-      props.accessibilityLabel == null &&
-      !hasLookOverride(props),
+      orientation() === "horizontal" &&
+      fitsSystemControl(props, systemSegmentedListProps),
   );
   const hidden = (): ViewStyle | null => (system.system() ? { display: "none" } : null);
 
@@ -184,13 +186,14 @@ export function TabsList(props: TabsListProps) {
               list={system}
               value={() => ctx?.value() ?? ""}
               onChange={(next) => ctx?.onValueChange(next)}
-              classList={props.classList}
               testID={props.testID}
             />
             {/* The tabs stay mounted while the system control shows, so their registration does
                 not change when the two drawings swap. */}
             <BaseTabs
               {...rest}
+              orientation={props.orientation ?? orientation()}
+              testID={system.system() ? undefined : props.testID}
               class={props.class}
               classList={props.classList}
               indicatorStyle={[look().indicatorStyle, props.indicatorStyle ?? null]}
@@ -207,7 +210,7 @@ export function TabsList(props: TabsListProps) {
   if (variant() !== "line") return list;
   return (
     <View style={{ alignSelf: "stretch" }}>
-      <View testID="tabs-rule" style={underlineTabsLook().rule} />
+      <View testID="tabs-rule" style={underlineTabsLook({ orientation }).rule} />
       {list}
     </View>
   );
@@ -236,7 +239,8 @@ export function TabsTrigger(props: TabsTriggerProps) {
     "selectedStyle",
     "onPress",
   ]);
-  const look = computed(() => listLook(variant, size(), () => false));
+  const orientation = (): "horizontal" | "vertical" => ctx?.orientation() ?? "horizontal";
+  const look = computed(() => listLook(variant, size(), () => false, orientation));
   const selected = () => (ctx ? ctx.value() === props.value : false);
   const tab = computed(() =>
     look().tab({
@@ -245,17 +249,14 @@ export function TabsTrigger(props: TabsTriggerProps) {
     }),
   );
 
-  // A plain string child is the only label the system control can draw: no count, icon,
-  // accessibilityLabel or look override travels to it.
+  // `systemSegmentProps` holds what one system segment can draw: a plain string label, its value,
+  // its disabled state and its press. A count, an icon, content of its own, an accessibility label
+  // or a look override keeps the drawn strip.
   registerSystemSegment(system, {
     value: () => props.value,
     title: () => (typeof kids === "string" ? kids : ""),
     disabled: () => !!props.disabled,
-    fits: () =>
-      typeof kids === "string" &&
-      props.count === undefined &&
-      props.accessibilityLabel == null &&
-      !hasLookOverride(props),
+    fits: () => fitsSystemControl(props, systemSegmentProps),
     onPress: () => props.onPress?.(),
   });
 
@@ -444,6 +445,9 @@ export interface TabsLookOptions {
   size?: Live<TabsSize>;
   /** Span the strip, the tabs sharing its width (always on a touch screen). */
   fill?: Live<boolean>;
+  /** The direction the tabs run: a row (`horizontal`, the default) or a column (`vertical`),
+   * where the plate spans the selected tab's width. Read where it is drawn. */
+  orientation?: Live<"horizontal" | "vertical">;
 }
 
 /**
@@ -451,13 +455,15 @@ export interface TabsLookOptions {
  * that plate — the pointer's hover lands exactly where the mark does. A `default` track is
  * `controlSize.tabs` high, its corners concentric with the mark; `sm` is `controlHeight.sm` high
  * with a smaller label. The track is as wide as its tabs with a pointer (`fill` spans the row, as
- * a touch screen always does). `tab(state)`: a tab's props (hover on the others, the focus ring,
- * dimmed while disabled). Pair each tab with a `TabTitle`. `thumbStyle` draws the plate on a
- * `Radio` itself; `label` is the text for a segment that draws its own (a `Radio`).
+ * a touch screen always does). A `vertical` strip lays the tabs in a column and the plate across
+ * the selected tab. `tab(state)`: a tab's props (hover on the others, the focus ring, dimmed while
+ * disabled). Pair each tab with a `TabTitle`. `thumbStyle` draws the plate on a `Radio` itself;
+ * `label` is the text for a segment that draws its own (a `Radio`).
  */
 export function tabsLook(o?: TabsLookOptions) {
   const small = () => read(o?.size) === "sm";
   const spread = () => !pointer || !!read(o?.fill);
+  const vertical = () => read(o?.orientation) === "vertical";
   // The track's padding, and the room the plate keeps inside it: the same step, so a tab's own
   // box is the plate's box — the one the pointer's hover paints.
   const inset = () => (small() ? 2 : 3);
@@ -483,9 +489,11 @@ export function tabsLook(o?: TabsLookOptions) {
   return {
     get style(): ViewStyle {
       const track = control("tabs");
+      const column = vertical();
       return {
-        height: height(),
-        flexDirection: "row",
+        // A column is as tall as its tabs; a row is one control high.
+        ...(column ? {} : { height: height() }),
+        flexDirection: column ? "column" : "row",
         alignSelf: spread() ? "stretch" : "flex-start",
         gap: 2,
         padding: inset(),
@@ -497,9 +505,10 @@ export function tabsLook(o?: TabsLookOptions) {
       };
     },
     get indicatorStyle(): ViewStyle {
+      // Across the list the plate fills the track: the top and bottom in a row, the start and end
+      // in a column, a step in either way.
       return {
-        top: inset(),
-        bottom: inset(),
+        ...(vertical() ? { start: inset(), end: inset() } : { top: inset(), bottom: inset() }),
         ...thumb(),
       };
     },
@@ -511,16 +520,19 @@ export function tabsLook(o?: TabsLookOptions) {
       return {
         get style(): ViewStyle {
           return {
-            ...(spread()
-              ? { flex: 1, paddingHorizontal: 7 }
-              : { flexShrink: 0, paddingHorizontal: 8 }),
             ...corners(inset()),
             borderWidth: plateBorderWidth(),
             borderColor: "transparent",
             flexDirection: "row",
             alignItems: "center",
-            justifyContent: "center",
+            justifyContent: vertical() ? "flex-start" : "center",
             gap: 5,
+            // A column's tabs keep the control's height and span its width; a row's share its width.
+            ...(vertical()
+              ? { alignSelf: "stretch", flexShrink: 0, height: height(), paddingHorizontal: 8 }
+              : spread()
+                ? { flex: 1, paddingHorizontal: 7 }
+                : { flexShrink: 0, paddingHorizontal: 8 }),
           };
         },
         get hoverStyle() {
@@ -551,33 +563,49 @@ export function tabsLook(o?: TabsLookOptions) {
  * (`controlSize.tabs` high), a 2-point accent line (`indicatorStyle`) at the
  * strip's bottom that travels and stretches to the selected tab, over a
  * hairline (`rule`, a view under the strip: outside a scroll view holding
- * it, so its clipping never cuts the line). `tab(state)`: a tab's props
- * (hover on the others, a press that dims, the focus ring, dimmed while
+ * it, so its clipping never cuts the line). A `vertical` strip stacks its
+ * tabs and puts the line and the hairline at the start. `tab(state)`: a tab's
+ * props (hover on the others, a press that dims, the focus ring, dimmed while
  * disabled).
  */
-export function underlineTabsLook() {
+export function underlineTabsLook(o?: { orientation?: Live<"horizontal" | "vertical"> }) {
+  const vertical = () => read(o?.orientation) === "vertical";
   return {
     get style(): ViewStyle {
-      return { flexDirection: "row", gap: 2, paddingTop: 3 };
+      return vertical()
+        ? { flexDirection: "column", alignItems: "flex-start", gap: 2, paddingStart: 3 }
+        : { flexDirection: "row", gap: 2, paddingTop: 3 };
     },
     get indicatorStyle(): ViewStyle {
-      return {
-        bottom: 0,
-        height: TAB_LINE,
-        borderRadius: TAB_LINE / 2,
-        backgroundColor: colors.brand,
-      };
+      return vertical()
+        ? { start: 0, width: TAB_LINE, borderRadius: TAB_LINE / 2, backgroundColor: colors.brand }
+        : {
+            bottom: 0,
+            height: TAB_LINE,
+            borderRadius: TAB_LINE / 2,
+            backgroundColor: colors.brand,
+          };
     },
     get rule(): ViewStyle {
-      return {
-        pointerEvents: "none",
-        position: "absolute",
-        left: 0,
-        right: 0,
-        bottom: 0,
-        height: stroke.hairline,
-        backgroundColor: colors.line,
-      };
+      return vertical()
+        ? {
+            pointerEvents: "none",
+            position: "absolute",
+            top: 0,
+            bottom: 0,
+            start: 0,
+            width: stroke.hairline,
+            backgroundColor: colors.line,
+          }
+        : {
+            pointerEvents: "none",
+            position: "absolute",
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: stroke.hairline,
+            backgroundColor: colors.line,
+          };
     },
     tab(state: TabState): TabLook {
       return {
@@ -585,7 +613,8 @@ export function underlineTabsLook() {
           return {
             height: controlSize.tabs,
             paddingHorizontal: TAB_PAD,
-            marginBottom: 4,
+            // The hairline sits past the tab: below it in a row, at its start in a column.
+            ...(vertical() ? { marginStart: 4 } : { marginBottom: 4 }),
             ...rounded(shape.control),
             borderWidth: stroke.control,
             borderColor: "transparent",
@@ -620,11 +649,18 @@ const hoverOf = (state: TabState) =>
 /** The pad at an underlined tab's sides. */
 const TAB_PAD = 8;
 
-/** The line an underlined strip draws: 2 points, the accent, over the whole tab. */
+/** The line an underlined strip draws: 2 points, the accent, along the whole tab. */
 const TAB_LINE = 2;
 
-function listLook(variant: TabsListVariant, size: TabsSize, fill?: Live<boolean>) {
-  return variant === "line" ? underlineTabsLook() : tabsLook({ size, fill });
+function listLook(
+  variant: TabsListVariant,
+  size: TabsSize,
+  fill: Live<boolean> | undefined,
+  orientation: Live<"horizontal" | "vertical">,
+) {
+  return variant === "line"
+    ? underlineTabsLook({ orientation })
+    : tabsLook({ size, fill, orientation });
 }
 
 type TabsContextValue = {
@@ -702,7 +738,13 @@ function createSystemSegmented(eligible: () => boolean): SystemSegmented {
 
   effect(() => {
     revision();
-    const next = systemControls() && eligible() && registered.every((segment) => segment.fits());
+    // `SegmentedControl` exists on iOS alone: a theme that lists `android` for the switch and the
+    // date and time pickers keeps the drawn strip there.
+    const next =
+      systemControls() &&
+      platform.os === "ios" &&
+      eligible() &&
+      registered.every((segment) => segment.fits());
     if (ready() !== next) ready.set(next);
   });
 
@@ -745,7 +787,6 @@ function SystemSegmentedView(props: {
   list: SystemSegmented;
   value: () => string;
   onChange: (value: string) => void;
-  classList?: Record<string, boolean | null | undefined>;
   testID?: string;
 }): JSX.Element {
   return (
@@ -753,7 +794,6 @@ function SystemSegmentedView(props: {
       <SystemSegmentedControl
         items={props.list.items()}
         selectedIndex={props.list.selectedIndex(props.value())}
-        classList={props.classList}
         testID={props.testID}
         style={{ alignSelf: "stretch" }}
         onChange={({ index }) => {
@@ -767,22 +807,24 @@ function SystemSegmentedView(props: {
   );
 }
 
-/** A prop the system control cannot take: a look override, a platform look or an extra state. */
-function hasLookOverride(props: object): boolean {
-  const values = props as Record<string, unknown>;
-  return Object.keys(values).some((key) => {
-    const value = values[key];
-    return (
-      value != null &&
-      (key === "class" ||
-        key.endsWith("Class") ||
-        key === "classList" ||
-        key === "style" ||
-        key.endsWith("Style") ||
-        key === "ios" ||
-        key === "android" ||
-        key === "windows" ||
-        key === "web")
-    );
-  });
-}
+/** The props a system segmented control can express: its segments, `testID`, and `fill` (the
+ * control always spans its width on iOS, where a touch strip fills too). A class, classList or
+ * style override, an `accessibilityLabel`, a tooltip, a layout listener or a ref keeps the drawn
+ * strip. */
+const systemSegmentedListProps: SystemControlProps = {
+  takes: ["children", "fill", "testID"],
+  accepts: {
+    variant: (value) => value === "default",
+    size: (value) => value === "default",
+    // The control is one row: a vertical list keeps the drawn strip.
+    orientation: (value) => value === "horizontal",
+  },
+};
+
+/** The props one system segment can express: its value, its disabled state and its press. A plain
+ * string child is its title; a count, content of its own, an accessibility label or a style keeps
+ * the drawn strip. */
+const systemSegmentProps: SystemControlProps = {
+  takes: ["value", "disabled", "onPress"],
+  accepts: { children: (value) => typeof value === "string" },
+};

@@ -470,6 +470,7 @@
         "haptics",
         "label-target",
         "motion",
+        "system-props",
         "theme",
         "utils"
       ],
@@ -839,7 +840,7 @@
       "type": "registry:ui",
       "title": "Tabs",
       "description": "A pill track or underlined row with a traveling indicator.",
-      "registryDependencies": ["haptics", "icons", "surface", "theme", "utils"],
+      "registryDependencies": ["haptics", "icons", "surface", "system-props", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/tabs.tsx",

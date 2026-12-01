@@ -5,7 +5,7 @@
 import { mount, signal, Text, View } from "nsh";
 
 import { controlSize, plainRow, sectionSurface } from "@/packages/ui/lib/surface";
-import { TabTitle, Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
+import { TabTitle, Tabs, TabsContent, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { DemoPage, DemoSection } from "./kit";
 import { desktop, Log, Split, ui } from "./stage";
@@ -50,6 +50,7 @@ function App() {
   const section = signal("overview");
   const folder = signal("inbox");
   const view = signal("List");
+  const side = signal("overview");
   const events = signal<string[]>([]);
   const log = (line: string) => events.set([line, ...events()].slice(0, 3));
   const current = () => sections.find((s) => s.id === section())!;
@@ -151,6 +152,32 @@ function App() {
                   Calendar
                 </TabsTrigger>
               </TabsList>
+            </Tabs>
+          </DemoSection>
+        </View>
+
+        {/* A vertical list: the tabs stack in a column, the panel sits beside them, and Up and
+            Down move between the tabs. A vertical list always stays drawn, system or not. */}
+        <View style={sectionSurface({ padded: true })}>
+          <DemoSection title="Vertical · list beside the panel" axis="block">
+            <Tabs
+              orientation="vertical"
+              value={side()}
+              onValueChange={(value) => {
+                side.set(value);
+                log(`${value} chosen`);
+              }}
+            >
+              <TabsList>
+                {sections.map((s) => (
+                  <TabsTrigger value={s.id}>{s.label}</TabsTrigger>
+                ))}
+              </TabsList>
+              {sections.map((s) => (
+                <TabsContent value={s.id} style={{ flex: 1 }}>
+                  <Text style={{ color: ui().text }}>{`${s.label}: ${s.rows.length} rows`}</Text>
+                </TabsContent>
+              ))}
             </Tabs>
           </DemoSection>
         </View>

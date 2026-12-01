@@ -26,6 +26,7 @@ import { joinFieldState } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { useLabelName, useLabelTarget } from "./lib/label-target";
 import { cssMotion } from "./lib/motion";
+import { fitsSystemControl, type SystemControlProps } from "./lib/system-props";
 import { AsText, joinClass, type Live, read } from "./lib/utils";
 
 /**
@@ -56,7 +57,8 @@ export type SwitchProps = Omit<BaseSwitchProps, "children"> & {
 /**
  * A switch. Alone (no children) it takes `switchHitSlop`, so a finger gets 44 points; with
  * children it is a row with its label, and the row is the target. Where the theme has the system
- * draw controls (`systemControls`), the track is the system's switch, alone or in the row.
+ * draw controls (`systemControls`), a default switch that asks for nothing the system cannot
+ * express is the system's switch, alone or in the row; anything else stays drawn.
  */
 export function Switch(props: SwitchProps) {
   const [, rest] = split(props, [
@@ -96,28 +98,33 @@ export function Switch(props: SwitchProps) {
     invalid: field.invalid,
   });
   // The system's switch where the theme has the system draw controls (`systemControls`), for
-  // what a `UISwitch` can show: the standard size, not rejected, with no part styled over the
-  // look. Anything else stays drawn.
+  // what a `UISwitch` can show: the props in `systemSwitchProps` (a lone switch) or
+  // `systemSwitchRowProps` (the row around its track), and the field's state. Anything else stays
+  // drawn.
   const system = () =>
     systemControls() &&
-    size() === "default" &&
-    !field.invalid() &&
-    props.trackClass == null &&
-    props.trackStyle == null &&
-    props.thumbClass == null &&
-    props.thumbStyle == null;
+    fitsSystemControl(props, alone ? systemSwitchProps : systemSwitchRowProps) &&
+    !field.invalid();
   const systemTrack = (label: string | null | undefined) => (
     <SystemSwitch
       checked={props.checked ?? false}
       disabled={field.disabled()}
       accessibilityLabel={label}
       class={alone ? props.class : undefined}
+      classList={alone ? props.classList : undefined}
       style={alone ? props.style : undefined}
+      testID={alone ? props.testID : undefined}
+      tooltip={alone ? props.tooltip : undefined}
+      onLayout={alone ? props.onLayout : undefined}
+      ref={alone ? props.ref : undefined}
+      // A flip on the system's switch plays the system's own feedback: it skips the library's
+      // tick, which the row and a `Label` press make through `change`.
       onChange={(event) => props.onChange?.(event)}
     />
   );
   // A labelled switch on the system path keeps the row (its press, role and label) and puts the
-  // system's switch where the drawn track was; a flip on it reports once, as a row press does.
+  // system's switch where the drawn track was; a press on the row or on a `Label` naming it ticks
+  // through `change`, while a flip on the system's switch keeps the system's feedback.
   const row = (track: "drawn" | "system") => (
     <BaseSwitch
       {...rest}
@@ -150,6 +157,45 @@ export function Switch(props: SwitchProps) {
 }
 
 // Private helpers
+
+/** The props a lone system switch can express: its value, state, name, placement and the host
+ * props a view takes. A part style, a size, a rejection, a hint, a hit slop or a focus, disabled or
+ * checked style the drawn switch would apply keeps the drawn switch. */
+const systemSwitchProps: SystemControlProps = {
+  takes: [
+    "id",
+    "checked",
+    "disabled",
+    "children",
+    "accessibilityLabel",
+    "onChange",
+    "class",
+    "classList",
+    "style",
+    "testID",
+    "tooltip",
+    "onLayout",
+    "ref",
+  ],
+  accepts: {
+    size: (value) => value === "default",
+    invalid: (value) => value === false,
+  },
+};
+
+/** What the row around a system track draws that a lone system switch cannot: its hint, hit slop
+ * and the state styles `nsh/base`'s Switch applies to the row. */
+const systemSwitchRowProps: SystemControlProps = {
+  takes: [
+    ...systemSwitchProps.takes,
+    "accessibilityHint",
+    "hitSlop",
+    "focusVisibleStyle",
+    "disabledStyle",
+    "checkedStyle",
+  ],
+  accepts: systemSwitchProps.accepts,
+};
 
 /** A switch's track and knob, in points. */
 interface SwitchGeometry {

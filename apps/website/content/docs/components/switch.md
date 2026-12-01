@@ -36,7 +36,7 @@ import { Switch } from "@/components/ui/switch";
 Give the switch an `id` so a [Label](/docs/components/label) with `htmlFor` or a `FieldLabel` can
 toggle it on press through its own change handler.
 
-Where `nsh/mobile` haptics are available, a user change plays the platform's selection feedback; a value the app sets never does. System controls keep their own.
+Where `nsh/mobile` haptics are available, a user change plays the platform's selection feedback; a value the app sets never does. On the system path, a press on the row or on a `Label` naming the switch is still this library's change and ticks; a flip on the system's switch plays the system's feedback instead.
 
 ## Examples
 
@@ -148,7 +148,11 @@ The track, border (`switch.edge.off`, `switch.edge.on`, `switch.edge.color`), kn
 - **Material 3** draws a `40 × 24` (`52 × 32` touch; `sm`: `32 × 20` / `40 × 24`) track with an `outline` border when off and an expanding circle knob (`16 → 20 / 24` on, `22 / 28` pressed; `sm`: `12pt` rest).
 - **WinUI 3** draws a `40 × 20` (`44 × 22` touch; `sm`: `32 × 16` / `36 × 18` touch) track with a strong off border (`ControlStrongStrokeColorDefault`) and a `12pt` (`14pt` touch; `sm`: `10pt` / `12pt`) circle knob that keeps its size under a press.
 
-On iOS the Apple theme hands a `default` switch to the system (`systemControls`, see the theme contract): its track is a `UISwitch`, on in the theme's `primary`, with the system's size, motion, haptics and VoiceOver, and none of the numbers above apply. A labeled switch keeps its row: the `UISwitch` sits where the track was, a press anywhere on the row flips it once, and screen readers still hear one switch named by its label. A `sm`, `invalid` or part-styled switch stays drawn there.
+On iOS the Apple theme hands a default switch to the system (`systemControls`, see the theme contract): its track is a `UISwitch`, on in the theme's `primary`, with the system's size, motion, haptics and VoiceOver. None of the numbers above apply, nor do the theme's track and knob slots. The host props (`testID`, `ref`, `onLayout`, `tooltip`, `class`, `classList`, `style`) go to a lone system switch; in a row they stay on the row. The hit slop the drawn track takes does not.
+
+It stays drawn — as under every other theme, on macOS and on the web — when the switch asks for more than a system switch can draw: `size="sm"`, `invalid`, a `trackClass`, `trackStyle`, `thumbClass` or `thumbStyle`. Alone, a `hitSlop`, `accessibilityHint`, `focusVisibleStyle`, `disabledStyle` or `checkedStyle` keeps it drawn too; in a row those belong to the row, which stays.
+
+A labelled switch keeps its row on the system path: the `UISwitch` sits where the track was, a press anywhere on the row flips it once, and screen readers still hear one switch named by its label.
 
 A standalone switch adds `focusRing()` shaped to the capsule track and handles disabled appearance directly (dimming via `dimmed.disabled` when `controls.disabled.face` is `keep`, or switching to `disabled.*` surface/ink/edge on Material 3 and WinUI 3).
 
