@@ -1,17 +1,19 @@
-// A color picker: the fields, panel, trigger and popover, and the looks a custom layout spreads
-// (`formatColor`, `inkOn`, `colorAreaLook`, `colorSliderLook`).
+// A color picker: the fields, panel, trigger and popover, the area and slider a custom layout puts
+// together, and the values a custom layout reads (`formatColor`, `inkOn`).
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { InputStyle, JSX, StyleProp, ViewRef, ViewStyle } from "nsh";
 import { Clipboard, platform, signal, split, Text, token, View } from "nsh";
 import {
   type ColorChannel,
-  ColorArea,
+  ColorArea as BaseColorArea,
+  type ColorAreaProps as BaseColorAreaProps,
   ColorEyeDropper,
   ColorField,
   type ColorFormat,
   ColorPicker,
-  ColorSlider,
+  ColorSlider as BaseColorSlider,
+  type ColorSliderProps as BaseColorSliderProps,
   type ColorSpace,
   ColorSwatch,
   Menu,
@@ -102,6 +104,26 @@ export type { ColorFormat };
 
 /** The space the sliders and the plane work in, from `nsh/base`. */
 export type { ColorSpace };
+
+/** Props of `ColorArea`: `nsh/base`'s area, with `class` / `style` over the look. */
+export interface ColorAreaProps extends BaseColorAreaProps {
+  /** Tailwind classes on the area, after the look's. */
+  class?: string;
+  /** Tailwind classes toggled on the area. */
+  classList?: Record<string, boolean | null | undefined>;
+  /** Style over the area's look. `style` wins over `class`. */
+  style?: StyleProp<ViewStyle>;
+}
+
+/** Props of `ColorSlider`: `nsh/base`'s slider, with `class` / `style` over the look. */
+export interface ColorSliderProps extends BaseColorSliderProps {
+  /** Tailwind classes on the slider, after the look's. */
+  class?: string;
+  /** Tailwind classes toggled on the slider. */
+  classList?: Record<string, boolean | null | undefined>;
+  /** Style over the slider's look. `style` wins over `class`. */
+  style?: StyleProp<ViewStyle>;
+}
 
 /**
  * The color's fields joined in one field's well (`fieldLook`): a menu of the formats first, then the hex field or the
@@ -353,6 +375,74 @@ export function ColorSwatches(props: {
 }
 
 /**
+ * The saturation and brightness area, wearing this library's look: 160 points high with a pointer (192 on a touch
+ * screen, eight rows of Cells in a terminal), its panel rounded to the control's corner, its thumb filled with the
+ * color. Every `nsh/base` prop passes through; `class` / `style` go over the look.
+ */
+export function ColorArea(props: ColorAreaProps) {
+  const [, rest] = split(props, [
+    "class",
+    "classList",
+    "style",
+    "panelStyle",
+    "thumbClass",
+    "thumbStyle",
+    "fillThumb",
+  ]);
+  const look = colorAreaLook();
+  return (
+    <BaseColorArea
+      {...rest}
+      class={props.class}
+      classList={props.classList}
+      style={[look.style, props.style ?? null]}
+      panelStyle={[look.panelStyle, props.panelStyle ?? null]}
+      thumbClass={joinClass(look.thumbClass, props.thumbClass)}
+      thumbStyle={[look.thumbStyle, props.thumbStyle ?? null]}
+      fillThumb={props.fillThumb ?? look.fillThumb}
+    />
+  );
+}
+
+/**
+ * A slider of one channel (`channel`), wearing this library's look: a round track, half a thumb free at each end, the
+ * thumb filled with the color; an alpha slider's track sits on the checkerboard. Every `nsh/base` prop passes
+ * through (the look follows `channel`); `class` / `style` go over the look.
+ */
+export function ColorSlider(props: ColorSliderProps) {
+  const [, rest] = split(props, [
+    "class",
+    "classList",
+    "style",
+    "trackClass",
+    "trackStyle",
+    "thumbClass",
+    "thumbStyle",
+    "fillThumb",
+    "checkerboardColor",
+    "checkerboardSize",
+  ]);
+  const look = colorSliderLook({ alpha: props.channel === "alpha" });
+  return (
+    <BaseColorSlider
+      {...rest}
+      class={props.class}
+      classList={props.classList}
+      style={[look.style, props.style ?? null]}
+      trackClass={joinClass(look.trackClass, props.trackClass)}
+      trackStyle={[look.trackStyle, props.trackStyle ?? null]}
+      thumbClass={joinClass(look.thumbClass, props.thumbClass)}
+      thumbStyle={[look.thumbStyle, props.thumbStyle ?? null]}
+      fillThumb={props.fillThumb ?? look.fillThumb}
+      checkerboardColor={
+        props.checkerboardColor === undefined ? look.checkerboardColor : props.checkerboardColor
+      }
+      checkerboardSize={props.checkerboardSize ?? look.checkerboardSize}
+    />
+  );
+}
+
+/**
  * The whole picker in place (inside a `ColorPicker`, or a popover in one): the area; the eyedropper, the hue slider
  * (and the opacity's, `alpha`) and the copy button on one row; the joined fields; the swatches. Its parts are named
  * after `name` for screen readers. It has to sit inside `nsh/base`'s `ColorPicker`: outside one, its parts log that
@@ -379,10 +469,7 @@ export function ColorPanel(props: ColorPanelProps) {
       style={[{ gap: terminal ? TERMINAL_ROW : 10 }, props.style ?? null]}
     >
       <View>
-        <ColorArea
-          accessibilityLabel={`${props.name} saturation and brightness`}
-          {...colorAreaLook()}
-        />
+        <ColorArea accessibilityLabel={`${props.name} saturation and brightness`} />
         <AreaEdge />
       </View>
       <View
@@ -390,18 +477,9 @@ export function ColorPanel(props: ColorPanelProps) {
       >
         <ColorDropper name={props.name} />
         <View style={{ flex: 1, minWidth: 0, gap: terminal ? 0 : 8 }}>
-          <ColorSlider
-            colorSpace="hsb"
-            channel="hue"
-            accessibilityLabel={`${props.name} hue`}
-            {...colorSliderLook()}
-          />
+          <ColorSlider colorSpace="hsb" channel="hue" accessibilityLabel={`${props.name} hue`} />
           {props.alpha ? (
-            <ColorSlider
-              channel="alpha"
-              accessibilityLabel={`${props.name} opacity`}
-              {...colorSliderLook({ alpha: true })}
-            />
+            <ColorSlider channel="alpha" accessibilityLabel={`${props.name} opacity`} />
           ) : null}
         </View>
         <ColorCopy name={props.name} text={() => formatColor(props.value, props.format)} />
@@ -530,8 +608,8 @@ export function ColorPopover(props: ColorPopoverProps): JSX.Element {
   );
 }
 
-// Shared color picker primitives
-// Showcase reads `formatColor` and `inkOn`. A custom layout spreads `colorAreaLook` and `colorSliderLook`.
+// Shared color picker values
+// Showcase reads `formatColor` and `inkOn`.
 
 /**
  * A color the picker reported (`value`: `#rrggbbaa`) written as `format` writes it, as the picker writes it: for the
@@ -581,8 +659,17 @@ export function inkOn(value: string): string {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > BLACK_INK_FROM ? "black" : "white"; // color: ink that reads on the user's colour
 }
 
-/** The saturation and brightness area's props (`<ColorArea {...colorAreaLook()} />`): 160 high with a pointer, the thumb filled with the color. A terminal's is eight rows of Cells. */
-export function colorAreaLook() {
+/**
+ * A `ColorArea`'s look: 160 high with a pointer, its panel rounded to the control's corner, the thumb filled with
+ * the color. A terminal's is eight rows of Cells.
+ */
+function colorAreaLook(): {
+  style: ViewStyle;
+  panelStyle?: StyleProp<ViewStyle>;
+  thumbClass?: string;
+  thumbStyle?: ViewStyle;
+  fillThumb?: boolean;
+} {
   if (terminal) return { style: { height: 8 * TERMINAL_ROW } };
   return {
     style: { height: pointer ? 160 : 192 },
@@ -596,20 +683,23 @@ export function colorAreaLook() {
 }
 
 /**
- * A `ColorSlider`'s props: a round track (`alpha`: over the checkerboard), half a thumb free at each end so the thumb
- * stays inside, the thumb filled with the color; `style` goes on the slider (`{ flex: 1 }` in a row). A terminal's
- * slider is one row of its colors.
+ * A `ColorSlider`'s look: a round track (`alpha`: over the checkerboard), half a thumb free at each end so the thumb
+ * stays inside, the thumb filled with the color. A terminal's slider is one row of its colors.
  */
-export function colorSliderLook(o?: { alpha?: boolean; style?: ViewStyle }) {
-  if (terminal) return o?.style ? { style: o.style } : {};
+function colorSliderLook(o?: { alpha?: boolean }): {
+  style?: ViewStyle;
+  trackClass?: string;
+  trackStyle?: ViewStyle;
+  thumbClass?: string;
+  thumbStyle?: ViewStyle;
+  fillThumb?: boolean;
+  checkerboardColor?: string;
+  checkerboardSize?: number;
+} {
+  if (terminal) return {};
   const checker = colorChecker();
   return {
-    style: {
-      height: THUMB,
-      justifyContent: "center",
-      paddingHorizontal: THUMB / 2,
-      ...o?.style,
-    } as ViewStyle,
+    style: { height: THUMB, justifyContent: "center", paddingHorizontal: THUMB / 2 },
     trackClass: `rounded-full ${EDGE}${o?.alpha ? " bg-background" : ""}`,
     trackStyle: { height: TRACK },
     thumbClass,

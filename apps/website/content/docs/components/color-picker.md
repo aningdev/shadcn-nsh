@@ -26,12 +26,7 @@ import { ColorPanel } from "shadcn-nsh/color-picker";
 ```tsx
 import { ColorPicker } from "nsh/base";
 
-import {
-  ColorPanel,
-  ColorPopover,
-  colorAreaLook,
-  colorSliderLook,
-} from "@/components/ui/color-picker";
+import { ColorPanel, ColorPopover } from "@/components/ui/color-picker";
 ```
 
 ```tsx
@@ -47,7 +42,7 @@ import {
 </ColorPicker>
 ```
 
-`ColorPopover` wraps the same panel in a field trigger. Spread `colorAreaLook()` and `colorSliderLook()` on `ColorArea` / `ColorSlider` when composing your own layout.
+`ColorPopover` wraps the same panel in a field trigger. For a layout of your own, put `ColorArea` and `ColorSlider` together inside `ColorPicker`: they wear the area's and the slider's look and take every `nsh/base` prop.
 
 ## Examples
 
@@ -94,19 +89,59 @@ parts look their picker up from that root, and outside it they log
 </ColorPicker>
 ```
 
+### Custom layout
+
+`ColorArea` and `ColorSlider` are the parts `ColorPanel` lays out, wearing the looks the panel gives them: put them in a layout of your own, inside `ColorPicker`.
+
+```tsx
+<ColorPicker value={fill()} onChange={({ value }) => fill.set(value)}>
+  <View style={{ gap: 8 }}>
+    <ColorArea accessibilityLabel="Fill color saturation and brightness" />
+    <ColorSlider channel="hue" accessibilityLabel="Fill color hue" />
+    {alpha ? <ColorSlider channel="alpha" accessibilityLabel="Fill color opacity" /> : null}
+  </View>
+</ColorPicker>
+```
+
 ## API
 
-Parts: `ColorFields`, `ColorTrigger`, `ColorSwatches`, `ColorCopy`, `ColorDropper`. Look helpers: `colorAreaLook`, `colorSliderLook`; `formatColor` writes the value the user picked in a format, and `inkOn` names the ink that reads on it. Behavior stays in [`nsh/base` ColorPicker](https://nsh.dev/elements/color-picker) parts.
+Parts: `ColorFields`, `ColorArea`, `ColorSlider`, `ColorTrigger`, `ColorSwatches`, `ColorCopy`, `ColorDropper`; `formatColor` writes the value the user picked in a format, and `inkOn` names the ink that reads on it. Behavior stays in [`nsh/base` ColorPicker](https://nsh.dev/elements/color-picker) parts.
 
 | Part            | Props                                                                                    | Description                                                         |
 | --------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | `ColorFields`   | `value`, `name`, `format`, `onFormatChange`, `alpha`                                     | The fields of a color, with the format's menu.                      |
+| `ColorArea`     | every `nsh/base` `ColorArea` prop                                                        | The saturation and brightness area, wearing its look.               |
+| `ColorSlider`   | every `nsh/base` `ColorSlider` prop                                                      | A slider of one channel, wearing its look.                          |
 | `ColorPanel`    | every `ColorFields` prop, `swatches`                                                     | The fields with a row of swatches under them; inside `ColorPicker`. |
 | `ColorPopover`  | `name`, `value`, `format`, `alpha`, `style`, `onChange`, `onFormatChange`, `onChangeEnd` | The panel wrapped in a field trigger.                               |
 | `ColorTrigger`  | `open`, `value`, `style`                                                                 | The field that shows the color and opens the panel.                 |
 | `ColorSwatches` | `colors`                                                                                 | The row of swatches, one of them chosen.                            |
 | `ColorCopy`     | `name`, `text`                                                                           | Copies the value; a check shows for a moment.                       |
 | `ColorDropper`  | `name`                                                                                   | The system eyedropper, hidden where the platform has none.          |
+
+### ColorArea
+
+<!-- api:ColorArea -->
+
+| Prop        | Type                                           | Default |
+| ----------- | ---------------------------------------------- | ------- |
+| `class`     | `string`                                       |         |
+| `classList` | `Record<string, boolean \| null \| undefined>` |         |
+| `style`     | `StyleProp<ViewStyle>`                         |         |
+
+<!-- /api -->
+
+### ColorSlider
+
+<!-- api:ColorSlider -->
+
+| Prop        | Type                                           | Default |
+| ----------- | ---------------------------------------------- | ------- |
+| `class`     | `string`                                       |         |
+| `classList` | `Record<string, boolean \| null \| undefined>` |         |
+| `style`     | `StyleProp<ViewStyle>`                         |         |
+
+<!-- /api -->
 
 ### ColorFields
 
