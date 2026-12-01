@@ -25,7 +25,7 @@ import {
   RowLabel,
   sectionSurface,
 } from "@/packages/ui/lib/surface";
-import { Radio, RadioGroup } from "@/packages/ui/radio-group";
+import { RadioGroupItem, RadioGroup } from "@/packages/ui/radio-group";
 
 import { Caption, DemoPage, plainRow } from "../kit";
 
@@ -527,7 +527,7 @@ export function DatePickerDemo() {
         >
           <Each of={SLOTS}>
             {(s, i) => (
-              <Radio
+              <RadioGroupItem
                 checked={slot() === s()}
                 disabled={!openDay() || slotTaken(openDay()!, i())}
                 onChange={() => {
@@ -551,7 +551,7 @@ export function DatePickerDemo() {
                 >
                   {s()}
                 </Text>
-              </Radio>
+              </RadioGroupItem>
             )}
           </Each>
         </RadioGroup>

@@ -193,12 +193,12 @@ const send = (prompt?: string) => {
         style={{ flex: 1, height: 40, borderRadius: 20 }}
       />
       <RoundButton
-        side={40}
+        diameter={40}
         accessibilityLabel="Send"
         disabled={draft().trim().length === 0}
         onPress={() => send()}
       >
-        <Icon icon={ArrowUp} {...roundButtonGlyph("default", { side: 40 })} />
+        <Icon icon={ArrowUp} {...roundButtonGlyph("default", { diameter: 40 })} />
       </RoundButton>
     </View>
   </View>

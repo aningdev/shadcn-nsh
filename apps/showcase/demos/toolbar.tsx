@@ -909,7 +909,7 @@ function Player() {
             accessibilityLabel={playing() ? "Pause" : "Play"}
             tooltip={<Tip label={playing() ? "Pause" : "Play"} shortcut="Space" />}
             onPress={play}
-            side={big}
+            diameter={big}
             style={terminal ? undefined : { ...transition() }}
           >
             <View style={{ transform: [{ scale: pop }] }}>

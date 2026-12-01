@@ -12,7 +12,7 @@ import {
   RowDivider,
   RowLabel,
 } from "@/packages/ui/lib/surface";
-import { Radio, RadioGroup, RadioRing } from "@/packages/ui/radio-group";
+import { RadioGroupItem, RadioGroup, RadioRing } from "@/packages/ui/radio-group";
 
 import { Caption, DemoCard, DemoPage, insetSurface } from "../kit";
 
@@ -55,7 +55,7 @@ export function RadioDemo() {
         <RadioGroup accessibilityLabel="Plan">
           <Each of={PLANS} key="index">
             {(p, i) => (
-              <Radio
+              <RadioGroupItem
                 checked={plan() === p().name}
                 disabled={p().disabled}
                 onChange={() => {
@@ -80,7 +80,7 @@ export function RadioDemo() {
                 >
                   {p().price}
                 </Text>
-              </Radio>
+              </RadioGroupItem>
             )}
           </Each>
         </RadioGroup>
@@ -105,7 +105,7 @@ export function RadioDemo() {
         >
           <Each of={SPEEDS}>
             {(d) => (
-              <Radio
+              <RadioGroupItem
                 variant="tile"
                 indicator={false}
                 checked={speed() === d().name}
@@ -145,7 +145,7 @@ export function RadioDemo() {
                 >
                   {d().price}
                 </Text>
-              </Radio>
+              </RadioGroupItem>
             )}
           </Each>
         </RadioGroup>
@@ -169,7 +169,7 @@ export function RadioDemo() {
         >
           <Each of={TEXT_SIZES}>
             {(t) => (
-              <Radio
+              <RadioGroupItem
                 indicator={false}
                 checked={reading() === t().name}
                 disabled={t().disabled}
@@ -183,7 +183,7 @@ export function RadioDemo() {
                 <Text style={{ fontSize: controlSize.label, color: colors.foreground }}>
                   {t().name}
                 </Text>
-              </Radio>
+              </RadioGroupItem>
             )}
           </Each>
         </RadioGroup>

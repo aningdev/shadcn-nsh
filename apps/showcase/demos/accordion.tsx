@@ -19,7 +19,7 @@ import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
 import { Icon } from "@/packages/ui/lib/icons";
 import { controlSize, listRow, RowLabel } from "@/packages/ui/lib/surface";
-import { Radio, RadioGroup, RadioRing } from "@/packages/ui/radio-group";
+import { RadioGroupItem, RadioGroup, RadioRing } from "@/packages/ui/radio-group";
 import { Switch } from "@/packages/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
@@ -212,7 +212,7 @@ function Choice(props: {
   log: (text: string) => void;
 }) {
   return (
-    <Radio
+    <RadioGroupItem
       checked={props.on}
       onChange={() => {
         props.set(props.label);
@@ -224,7 +224,7 @@ function Choice(props: {
     >
       <RadioRing on={props.on} />
       <RowLabel label={props.label} detail={props.detail} />
-    </Radio>
+    </RadioGroupItem>
   );
 }
 
@@ -317,7 +317,7 @@ function Settings(props: { log: (text: string) => void }) {
           <AccordionPanel reveal accessibilityLabel="Display">
             <Tabs
               value={textSize()}
-              onValueChange={(value) => {
+              onChange={({ value }) => {
                 textSize.set(value as "small" | "default" | "large");
                 props.log(`Text size: ${value}`);
               }}

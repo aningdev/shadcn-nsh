@@ -56,7 +56,7 @@ A main action and the menu of its variants, in one control, is a [Button group](
 <Button size="lg">Large</Button>
 ```
 
-A size is compact with a pointer (24 / 28 / 34 points) and roomier on a touch screen (36 / 40 / 48), where a hit slop makes the target 44 points. `sm`, `default` and `lg` are the only values: a pixel size is a geometry prop (`width`, `side`), not a scale.
+A size is compact with a pointer (24 / 28 / 34 points) and roomier on a touch screen (36 / 40 / 48), where a hit slop makes the target 44 points. `sm`, `default` and `lg` are the only values: a pixel size is a geometry prop (`width`, `diameter`), not a scale.
 
 ### Disabled
 
@@ -157,7 +157,7 @@ A tool in a rich text toolbar, at upstream's 32 pt:
 
 ### Round button
 
-`size` is the scale (28 points at `default` with a pointer, 40 on a touch screen); `side` is an exact diameter where the scale is off.
+`size` is the scale (28 points at `default` with a pointer, 40 on a touch screen); `diameter` is an exact size where the scale is off.
 
 ```tsx
 <RoundButton accessibilityLabel="Play" onPress={play}>
@@ -171,7 +171,7 @@ A tool in a rich text toolbar, at upstream's 32 pt:
 | ------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | `Button`      | `variant`, `size`, `icon`, `busy`, `expanded`, `accessibilityLabel`, `children` | A press that acts; a string child is the label and its name for screen readers. |
 | `IconButton`  | `variant`, `size`, `icon`, `accessibilityLabel`, `children`                     | A square icon-only button; it will not compile without an `accessibilityLabel`. |
-| `RoundButton` | `variant`, `size`, `side`, `icon`, `accessibilityLabel`, `children`             | A round icon-only button; `side` is an exact diameter where the scale is off.   |
+| `RoundButton` | `variant`, `size`, `diameter`, `icon`, `accessibilityLabel`, `children`         | A round icon-only button; `diameter` is an exact size where the scale is off.   |
 
 ### Button
 
@@ -214,7 +214,7 @@ Every prop of [`nsh/base` Button](https://nsh.dev/elements/button) passes throug
 | -------------------- | ------------------------------------------ | ----------- |
 | `variant`            | `"default" \| "secondary"`                 | `"default"` |
 | `size`               | `"sm" \| "default" \| "lg"`                | `"default"` |
-| `side`               | `number`                                   |             |
+| `diameter`           | `number`                                   |             |
 | `icon`               | `IconNode` (lucide)                        |             |
 | `accessibilityLabel` | `string` (required: an icon names nothing) |             |
 | `children`           | `JSX.Element`                              |             |

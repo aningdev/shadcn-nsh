@@ -26,7 +26,7 @@ export type ChoiceLook = ResolvedControlMap["choice"];
 
 /**
  * The choice resting recipe, read where the control is drawn so it follows `selectTheme`.
- * The `Checkbox` and `Radio` shells read it; an app uses their props, not the recipe.
+ * The `Checkbox` and `RadioGroupItem` shells read it; an app uses their props, not the recipe.
  */
 export const choiceLook = (): ChoiceLook => control("choice");
 
@@ -167,7 +167,7 @@ export interface ChoiceTileLook {
 }
 
 /**
- * A choice card, whose whole surface is the checkbox or radio: the `Checkbox` and `Radio` shells
+ * A choice card, whose whole surface is the checkbox or radio: the `Checkbox` and `RadioGroupItem` shells
  * use it when their `variant` is `tile`; `on` is read where the look is applied, so a card follows
  * it. Raised while off, its edge the faint text color under the pointer; edged in the
  * accent over its tint while on, the change faded. It sinks to 97% while

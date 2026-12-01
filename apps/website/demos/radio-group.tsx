@@ -4,7 +4,7 @@
 import { mount, signal, Text, View } from "nsh";
 
 import { listRow, RowDivider, RowLabel, sectionSurface } from "@/packages/ui/lib/surface";
-import { Radio, RadioGroup } from "@/packages/ui/radio-group";
+import { RadioGroupItem, RadioGroup } from "@/packages/ui/radio-group";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
@@ -46,7 +46,7 @@ function App() {
           {/* A segmented choice: a tab list without panels, its value the cycle. */}
           <Tabs
             value={cycle()}
-            onValueChange={(next) => {
+            onChange={({ value: next }) => {
               cycle.set(next);
               log(`${next} → checked`);
             }}
@@ -61,7 +61,7 @@ function App() {
           {/* The plans, each row the radio: a ring that lights up, its dot growing in. */}
           <RadioGroup style={sectionSurface({ padded: true })}>
             {plans.map((item, i) => (
-              <Radio
+              <RadioGroupItem
                 variant="default"
                 checked={plan() === item.id}
                 disabled={item.locked}
@@ -82,7 +82,7 @@ function App() {
                 >
                   {item.price}
                 </Text>
-              </Radio>
+              </RadioGroupItem>
             ))}
           </RadioGroup>
         </View>
@@ -93,7 +93,7 @@ function App() {
         <DemoSection title="Tile">
           <View style={{ flex: 1, flexDirection: "row", gap: 8 }}>
             {cycles.map((c) => (
-              <Radio
+              <RadioGroupItem
                 variant="tile"
                 checked={cycle() === c}
                 onChange={({ checked }) => {
@@ -102,7 +102,7 @@ function App() {
                 }}
               >
                 {c}
-              </Radio>
+              </RadioGroupItem>
             ))}
           </View>
         </DemoSection>

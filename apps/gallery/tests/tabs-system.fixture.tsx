@@ -15,7 +15,7 @@ function App() {
   const themed = signal(true);
   return (
     <View>
-      <Tabs value={value()} onValueChange={(next) => value.set(next)}>
+      <Tabs value={value()} onChange={({ value: next }) => value.set(next)}>
         <TabsList testID="plain-list">
           <TabsTrigger value="day" onPress={() => pressed.set("day")}>
             Day

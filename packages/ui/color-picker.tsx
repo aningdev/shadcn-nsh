@@ -79,10 +79,20 @@ export interface ColorPanelProps extends ColorFieldsProps {
 export interface ColorPopoverProps {
   /** What screen readers call the trigger and the panel's parts; the trigger reads `<name>, <value>`. */
   name: string;
-  /** The color, `#rrggbbaa`, as the picker reports it. */
-  value: string;
-  /** The format the fields, the trigger and `onChangeEnd`'s text use. */
-  format: ColorFormat;
+  /** The color, `#rrggbbaa` (controlled). Leave it out and the picker keeps its own. */
+  value?: string;
+  /** The color at first, while `value` is not set.
+   * @default "#000000ff"
+   */
+  defaultValue?: string;
+  /** The format the fields, the trigger and the `formatted` of the callbacks use.
+   * @default "hex"
+   */
+  format?: ColorFormat;
+  /** The format at first, while `format` is not set.
+   * @default "hex"
+   */
+  defaultFormat?: ColorFormat;
   /** The opacity too: its slider and field, and a wider popover for the field. */
   alpha?: boolean;
   /** Tailwind classes on the trigger, after its look. */
@@ -91,9 +101,13 @@ export interface ColorPopoverProps {
   classList?: Record<string, boolean | null | undefined>;
   /** The trigger's own style (its width), over the look's. */
   style?: StyleProp<ViewStyle>;
-  onChange: (value: string) => void;
-  onFormatChange: (format: ColorFormat) => void;
-  onChangeEnd?: (formatted: string) => void;
+  /** The user changed the color: the color, and the color written as `format` says. */
+  onChange?: (event: { value: string; formatted: string }) => void;
+  /** The user chose a format from the fields' menu. */
+  onFormatChange?: (event: { format: ColorFormat }) => void;
+  /** The user's change ended (the pointer lifted, a key, a field left or submitted): the color it
+   * ended at, written as `format` says. */
+  onChangeEnd?: (event: { value: string; formatted: string }) => void;
 }
 
 /** What a channel of the panel edits (red, hue, chroma…), from `nsh/base`. */
@@ -543,7 +557,9 @@ export function ColorPopover(props: ColorPopoverProps): JSX.Element {
   const [, rest] = split(props, [
     "name",
     "value",
+    "defaultValue",
     "format",
+    "defaultFormat",
     "alpha",
     "class",
     "classList",
@@ -553,6 +569,10 @@ export function ColorPopover(props: ColorPopoverProps): JSX.Element {
     "onChangeEnd",
   ]);
   const open = signal(false);
+  const ownValue = signal(props.defaultValue ?? DEFAULT_COLOR);
+  const ownFormat = signal<ColorFormat>(props.defaultFormat ?? "hex");
+  const value = () => props.value ?? ownValue();
+  const format = () => props.format ?? ownFormat();
   // A wrapping field disables the trigger and every part of the panel.
   const field = joinFieldState({});
   const triggerRef = signal<ViewRef | undefined>(undefined);
@@ -566,11 +586,17 @@ export function ColorPopover(props: ColorPopoverProps): JSX.Element {
   return (
     <ColorPicker
       {...rest}
-      value={props.value}
-      format={props.format}
+      value={value()}
+      format={format()}
       disabled={field.disabled()}
-      onChange={({ value }) => props.onChange(value)}
-      onChangeEnd={({ formatted }) => props.onChangeEnd?.(formatted)}
+      onChange={({ value: next, formatted }) => {
+        if (props.value == null) ownValue.set(next);
+        props.onChange?.({ value: next, formatted });
+      }}
+      onChangeEnd={({ value: next, formatted }) => {
+        if (props.value == null) ownValue.set(next);
+        props.onChangeEnd?.({ value: next, formatted });
+      }}
     >
       <Popover
         placement="bottom"
@@ -582,11 +608,11 @@ export function ColorPopover(props: ColorPopoverProps): JSX.Element {
           <View
             ref={(view) => triggerRef.set(view)}
             disabled={field.disabled()}
-            accessibilityLabel={`${label() ?? props.name}, ${formatColor(props.value, props.format)}`}
+            accessibilityLabel={`${label() ?? props.name}, ${formatColor(value(), format())}`}
           >
             <ColorTrigger
               open={open()}
-              value={formatColor(props.value, props.format)}
+              value={formatColor(value(), format())}
               class={props.class}
               classList={props.classList}
               style={props.style}
@@ -597,9 +623,12 @@ export function ColorPopover(props: ColorPopoverProps): JSX.Element {
         <PopIn side="bottom" style={popoverSurface({ width: props.alpha ? 320 : 288 })}>
           <ColorPanel
             name={props.name}
-            value={props.value}
-            format={props.format}
-            onFormatChange={props.onFormatChange}
+            value={value()}
+            format={format()}
+            onFormatChange={(next) => {
+              if (props.format == null) ownFormat.set(next);
+              props.onFormatChange?.({ format: next });
+            }}
             alpha={props.alpha}
           />
         </PopIn>
@@ -744,6 +773,9 @@ function channels(value: string): [number, number, number, number] {
 
 /** The relative luminance at which black ink starts to read better than white on a color (sRGB's weights). */
 const BLACK_INK_FROM = 0.36;
+
+/** The color a picker starts at, `nsh/base`'s own default (opaque black). */
+const DEFAULT_COLOR = "#000000ff"; // color: nsh/base's default color, not a theme role
 
 const pointer = platform.desktop;
 

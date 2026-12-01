@@ -6,7 +6,7 @@ import { reduceMotion, split, View } from "nsh";
 
 import { alpha, control, iconSize } from "../theme";
 
-/** A spinner's size, on the theme's icon tiers: the ring's side is `iconSize`'s `sm`, `md` or
+/** A spinner's size, on the theme's icon tiers: the ring's diameter is `iconSize`'s `sm`, `md` or
  * `lg` (12 / 16 / 20 points with a pointer, 16 / 20 / 24 on a touch screen). */
 export type SpinnerSize = "sm" | "default" | "lg";
 
@@ -17,8 +17,8 @@ export interface SpinnerProps {
    * @default "default"
    */
   size?: SpinnerSize;
-  /** The ring's side in points, for a place that needs an exact size over the scale's. */
-  side?: number;
+  /** The ring's diameter in points, for a place that needs an exact size over the scale's. */
+  diameter?: number;
   /** The moving arc's color (the theme's text, a tone); the ring behind it follows the `spinner`
    * recipe's `trackOpacity`: an arc at that much of the tone where the theme states one, and an arc
    * alone where it states `0`. */
@@ -32,23 +32,23 @@ export interface SpinnerProps {
 }
 
 /**
- * A ring turning with its top arc in `tint`: work going on. Its side is `side` when given,
- * else the theme's icon tier named by `size`; the stroke is that side over `STROKE_SHARE`, no
+ * A ring turning with its top arc in `tint`: work going on. Its diameter is `diameter` when given,
+ * else the theme's icon tier named by `size`; the stroke is that diameter over `STROKE_SHARE`, no
  * thinner than `MIN_STROKE`; whether a ring shows behind the arc is the `spinner` recipe's
  * `trackOpacity` to say. It stands still when the user asks for less motion.
  */
 export function Spinner(props: SpinnerProps) {
-  const [, rest] = split(props, ["size", "side", "tint", "class", "classList", "style"]);
-  const side = () =>
-    props.side ??
+  const [, rest] = split(props, ["size", "diameter", "tint", "class", "classList", "style"]);
+  const diameter = () =>
+    props.diameter ??
     (props.size === "sm" ? iconSize.sm : props.size === "lg" ? iconSize.lg : iconSize.md);
-  const stroke = () => Math.max(MIN_STROKE, side() / STROKE_SHARE);
+  const stroke = () => Math.max(MIN_STROKE, diameter() / STROKE_SHARE);
   return (
     <View
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[spinnerRing(side, stroke, props.tint), props.style ?? null]}
+      style={[spinnerRing(diameter, stroke, props.tint), props.style ?? null]}
     />
   );
 }
@@ -58,7 +58,7 @@ export function Spinner(props: SpinnerProps) {
 /** The thinnest a ring's stroke gets, in points: below it the arc stops reading as a turn. */
 const MIN_STROKE = 1.5;
 
-/** The ring's side divided by this is its stroke: a stroke at 40 points, the size it is drawn at
+/** The ring's diameter divided by this is its stroke: a stroke at 40 points, the size it is drawn at
  * most, so a smaller ring thins down to `MIN_STROKE` and no further. */
 const STROKE_SHARE = 8;
 
@@ -72,12 +72,12 @@ function grooveColor(tint: string): string {
   return opacity <= 0 ? "transparent" : alpha(tint, opacity);
 }
 
-/** The ring: `side` across, its top arc in `tint`, turning unless motion is reduced. */
-function spinnerRing(side: () => number, stroke: () => number, tint: string): ViewStyle {
+/** The ring: `diameter` across, its top arc in `tint`, turning unless motion is reduced. */
+function spinnerRing(diameter: () => number, stroke: () => number, tint: string): ViewStyle {
   return {
-    width: side(),
-    height: side(),
-    borderRadius: side() / 2,
+    width: diameter(),
+    height: diameter(),
+    borderRadius: diameter() / 2,
     borderWidth: stroke(),
     borderColor: grooveColor(tint),
     borderTopColor: tint,

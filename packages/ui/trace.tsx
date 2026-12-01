@@ -157,7 +157,7 @@ export function TraceIcon(props: TraceIconProps) {
       style={[traceLook().icon, props.style ?? null]}
     >
       {line.status === "running" ? (
-        <Spinner side={spinnerSide()} tint={colors.mutedForeground} />
+        <Spinner diameter={spinnerSide()} tint={colors.mutedForeground} />
       ) : (
         props.children
       )}

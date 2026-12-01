@@ -283,7 +283,7 @@ export function SpecimenDemo() {
             style={{ width: 220 }}
           />
           <Input value={title()} placeholder="Title" onChange={({ value }) => title.set(value)} />
-          <Tabs value={column()} onValueChange={(value) => column.set(value)}>
+          <Tabs value={column()} onChange={({ value }) => column.set(value)}>
             <TabsList>
               <TabsTrigger value="type">Type</TabsTrigger>
               <TabsTrigger value="write">Write</TabsTrigger>

@@ -44,7 +44,7 @@ export function RefreshIndicator(props: RefreshIndicatorProps) {
         </View>
         <If when={mine.refreshing}>
           <View style={look.ring()}>
-            <Spinner side={look.glyph()} tint={look.tint()} />
+            <Spinner diameter={look.glyph()} tint={look.tint()} />
           </View>
         </If>
       </View>

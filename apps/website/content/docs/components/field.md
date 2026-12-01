@@ -133,7 +133,7 @@ neither. `nsh/base`'s `ToggleGroup` has no name prop, so a `FieldLabel` cannot n
 `Toggle` its own `accessibilityLabel`. A field's `FieldDescription` and `FieldError` describe the
 controls that take `accessibilityDescribedBy` — `Input` (multiline too), `Checkbox`, an
 `InputGroup`'s control and a `Select`'s trigger — the error while the field is invalid and shows
-one, the description otherwise. `Switch`, `Radio`, `NumberInput`, `OtpInput`, `Slider`, `Combobox`
+one, the description otherwise. `Switch`, `RadioGroupItem`, `NumberInput`, `OtpInput`, `Slider`, `Combobox`
 and `TimeField` have no such prop in `nsh/base`, and `ToggleGroup` and `ColorPopover` draw their own
 views without one, so a description reaches those nowhere.
 

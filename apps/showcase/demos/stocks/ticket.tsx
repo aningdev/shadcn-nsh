@@ -210,7 +210,7 @@ export function Ticket(props: {
           simulated · nothing is sent
         </Text>
       </View>
-      <Tabs value={props.side()} onValueChange={(next) => props.onSide(next as Side)}>
+      <Tabs value={props.side()} onChange={({ value: next }) => props.onSide(next as Side)}>
         <TabsList>
           <Each of={sides}>
             {(option) => <TabsTrigger value={option().value}>{option().label}</TabsTrigger>}

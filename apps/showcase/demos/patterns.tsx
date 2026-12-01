@@ -230,7 +230,7 @@ function LayoutAnimations() {
     >
       <Tabs
         value={preset()}
-        onValueChange={(p) => preset.set(p as "spring" | "easeInEaseOut" | "linear")}
+        onChange={({ value: p }) => preset.set(p as "spring" | "easeInEaseOut" | "linear")}
       >
         <TabsList size="sm" fill>
           <Each of={presets}>
@@ -362,7 +362,7 @@ function Avoiding() {
   const typed = signal("");
   return (
     <Card title="Keyboard avoidance" subtitle="Content outside scroll views">
-      <Tabs value={behavior()} onValueChange={(b) => behavior.set(b as "padding" | "height")}>
+      <Tabs value={behavior()} onChange={({ value: b }) => behavior.set(b as "padding" | "height")}>
         <TabsList size="sm" fill>
           <Each of={behaviors}>
             {(b) => <TabsTrigger value={b().value}>{b().label}</TabsTrigger>}

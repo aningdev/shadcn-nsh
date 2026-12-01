@@ -42,7 +42,9 @@ export type AccordionTriggerProps = Omit<BaseAccordionTriggerProps, "children"> 
    * leading icon, the title and a badge share the row.
    */
   children?: string | JSX.Element | (string | JSX.Element)[];
+  /** The first row of its surface: no divider above it. */
   first?: boolean;
+  /** More room before the title (a child row under a section's title). */
   start?: number;
   /**
    * This trigger takes no presses and dims, without disabling its item (its panel's own controls
@@ -60,7 +62,6 @@ export type AccordionPanelProps = BaseAccordionPanelProps & {
   start?: number;
   /** Room after the content (`disclosurePanel`'s `end`). */
   end?: number;
-  gap?: number;
 };
 
 /** The chevron's options. */
@@ -176,15 +177,7 @@ export function AccordionTrigger(props: AccordionTriggerProps) {
 
 /** Revealed content with `disclosurePanel` padding inside. */
 export function AccordionPanel(props: AccordionPanelProps) {
-  const [, rest] = split(props, [
-    "style",
-    "children",
-    "reveal",
-    "revealSpring",
-    "start",
-    "end",
-    "gap",
-  ]);
+  const [, rest] = split(props, ["style", "children", "reveal", "revealSpring", "start", "end"]);
   const revealSpring = props.revealSpring ?? motion.revealSpring;
   return (
     <BaseAccordionPanel
@@ -193,9 +186,7 @@ export function AccordionPanel(props: AccordionPanelProps) {
       {...(revealSpring !== undefined ? { revealSpring } : {})}
       style={props.style}
     >
-      <View style={disclosurePanel({ start: props.start, end: props.end, gap: props.gap })}>
-        {props.children}
-      </View>
+      <View style={disclosurePanel({ start: props.start, end: props.end })}>{props.children}</View>
     </BaseAccordionPanel>
   );
 }

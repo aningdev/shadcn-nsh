@@ -11,7 +11,7 @@ function App() {
   const value = signal("overview");
   return (
     <View style={{ padding: 24 }}>
-      <Tabs orientation="vertical" value={value()} onValueChange={(next) => value.set(next)}>
+      <Tabs orientation="vertical" value={value()} onChange={({ value: next }) => value.set(next)}>
         <TabsList testID="vertical-list">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="activity">Activity</TabsTrigger>

@@ -559,7 +559,7 @@ function DocumentPanel(props: {
         </Text>
         <Tabs
           value={props.mode()}
-          onValueChange={(next) => props.setMode(next as "edit" | "markdown")}
+          onChange={({ value: next }) => props.setMode(next as "edit" | "markdown")}
         >
           <TabsList size="sm">
             <TabsTrigger value="edit">Edit</TabsTrigger>

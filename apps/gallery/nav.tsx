@@ -36,7 +36,7 @@ function NavPage() {
     <Page>
       <Panel title="Tabs">
         <Row label="pill">
-          <Tabs style={fill} value={tab()} onValueChange={(value) => tab.set(value)}>
+          <Tabs style={fill} value={tab()} onChange={({ value }) => tab.set(value)}>
             <TabsList>
               <TabsTrigger value="one">One</TabsTrigger>
               <TabsTrigger value="two">Two</TabsTrigger>

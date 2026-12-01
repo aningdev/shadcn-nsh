@@ -110,7 +110,7 @@ const presetOf = (value: string): Preset =>
 /** The presets, in the gallery's segmented control. */
 function PresetChoice(props: { value: Preset; onChange: (next: Preset) => void }) {
   return (
-    <Tabs value={props.value} onValueChange={(next) => props.onChange(presetOf(next))}>
+    <Tabs value={props.value} onChange={({ value: next }) => props.onChange(presetOf(next))}>
       <TabsList>
         <TabsTrigger value="idle">Idle</TabsTrigger>
         <TabsTrigger value="cruise">Cruise</TabsTrigger>

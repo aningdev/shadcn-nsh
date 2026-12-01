@@ -207,7 +207,7 @@ export function Choices(props: {
   label: string;
 }) {
   return (
-    <Tabs value={props.value} onValueChange={props.onChange}>
+    <Tabs value={props.value} onChange={({ value }) => props.onChange(value)}>
       <TabsList size="sm" accessibilityLabel={props.label}>
         <Each of={props.options}>
           {(option) => <TabsTrigger value={option().value}>{option().label}</TabsTrigger>}

@@ -13,7 +13,7 @@ function App() {
     <View>
       <Tabs
         value={value()}
-        onValueChange={(next) => {
+        onChange={({ value: next }) => {
           value.set(next);
           changed.set(next);
         }}

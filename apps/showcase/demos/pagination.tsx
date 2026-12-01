@@ -204,7 +204,7 @@ function TableFooter() {
           <Text style={{ fontSize: 12, color: colors.mutedForeground }}>Rows per page</Text>
           <Tabs
             value={size()}
-            onValueChange={(next) => {
+            onChange={({ value: next }) => {
               // The row at the top stays on the page shown.
               const row = first();
               size.set(next as (typeof sizes)[number]);
@@ -333,7 +333,7 @@ function Archive() {
       <If when={pointer}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <Text style={{ fontSize: 12, color: colors.mutedForeground }}>Pages shown</Text>
-          <Tabs value={visible()} onValueChange={(v) => visible.set(v as "5" | "7" | "9")}>
+          <Tabs value={visible()} onChange={({ value: v }) => visible.set(v as "5" | "7" | "9")}>
             <TabsList size="sm">
               <TabsTrigger value="5">5</TabsTrigger>
               <TabsTrigger value="7">7</TabsTrigger>

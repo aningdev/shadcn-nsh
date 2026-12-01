@@ -368,7 +368,7 @@ export interface ListRowLook {
 }
 
 /**
- * A row that is a control (a `Switch`, `Checkbox`, `Radio` or an accordion's
+ * A row that is a control (a `Switch`, `Checkbox`, `RadioGroupItem` or an accordion's
  * trigger, its label included): spread it (`<Checkbox {...listRow()}>`).
  * At least `controlSize.row` high (40 with a pointer, 44 on a touch screen),
  * its items on one line. Under the pointer the theme's `accent` fills it,

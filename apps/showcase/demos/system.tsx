@@ -181,10 +181,7 @@ function StatusBarCard() {
         : colors.foreground;
   return (
     <Card title="Status bar" subtitle="A dialog's statusBar: over the page's while it is open">
-      <Tabs
-        value={foreground()}
-        onValueChange={(value) => picked.set(value as StatusBarForeground)}
-      >
+      <Tabs value={foreground()} onChange={({ value }) => picked.set(value as StatusBarForeground)}>
         <TabsList accessibilityLabel="Status bar foreground">
           <TabsTrigger value="light">Light</TabsTrigger>
           <TabsTrigger value="dark">Dark</TabsTrigger>

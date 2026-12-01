@@ -24,14 +24,14 @@ import { RadioGroup } from "shadcn-nsh/radio-group";
 ## Usage
 
 ```tsx
-import { Radio, RadioGroup } from "@/components/ui/radio-group";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 ```
 
 ```tsx
 <RadioGroup>
-  <Radio checked={plan() === "pro"} onChange={() => plan.set("pro")}>
+  <RadioGroupItem checked={plan() === "pro"} onChange={() => plan.set("pro")}>
     Pro
-  </Radio>
+  </RadioGroupItem>
 </RadioGroup>
 ```
 
@@ -46,7 +46,7 @@ Use the following composition to build a `RadioGroup`:
 
 ```text
 RadioGroup
-└── Radio
+└── RadioGroupItem
     └── RadioRing
 ```
 
@@ -55,9 +55,9 @@ RadioGroup
 ### Size
 
 ```tsx
-<Radio size="sm">Small</Radio>
-<Radio size="default">Regular</Radio>
-<Radio size="lg">Large</Radio>
+<RadioGroupItem size="sm">Small</RadioGroupItem>
+<RadioGroupItem size="default">Regular</RadioGroupItem>
+<RadioGroupItem size="lg">Large</RadioGroupItem>
 ```
 
 `size` is `ChoiceSize` (`"sm" | "default" | "lg"`: 0.8, 1 or 1.25 times the page's control size), shared with `Checkbox`.
@@ -65,32 +65,33 @@ RadioGroup
 ### Disabled
 
 ```tsx
-<Radio checked disabled>
+<RadioGroupItem checked disabled>
   Team
-</Radio>
+</RadioGroupItem>
 ```
 
 ### Tile
 
 ```tsx
-<Radio variant="tile" checked={on()} onChange={() => on.set(true)}>
+<RadioGroupItem variant="tile" checked={on()} onChange={() => on.set(true)}>
   Option A
-</Radio>
+</RadioGroupItem>
 ```
 
 ### Names for screen readers
 
-A string child is the row's label and its name for screen readers; `accessibilityLabel` wins when it should differ. Children drawn as given are named by the texts inside them. Inside a `Field`, the group takes the field's `FieldLabel` as its name; each `Radio` keeps its own.
+A string child is the row's label and its name for screen readers; `accessibilityLabel` wins when it should differ. Children drawn as given are named by the texts inside them. Inside a `Field`, the group takes the field's `FieldLabel` as its name; each `RadioGroupItem` keeps its own.
 
 ## API
 
-Every prop of [`nsh/base` Radio](https://nsh.dev/elements/radio) and [`RadioGroup`](https://nsh.dev/elements/radio) passes through. Style props go over the look's. The row is the `group` the ring sinks with while pressed. `RadioGroupItem` is an alias of `Radio`.
+Every prop of [`nsh/base` Radio](https://nsh.dev/elements/radio) and [`RadioGroup`](https://nsh.dev/elements/radio) passes through. Style props go over the look's. The row is the `group` the ring sinks with while pressed.
+
+`RadioGroupItem` is controlled only (nsh/base): there is no `defaultChecked`, so the app owns `checked` and passes back what `onChange({ checked })` reports.
 
 | Part             | Props                                                                                                                                                                                       | Description                                             |
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `Radio`          | `id`: `string`, `variant` (`ChoiceVariant`, default `"default"`), `indicator` (`boolean`, default `true`), `size` (`ChoiceSize`, default `"default"`), `children` (`string \| JSX.Element`) | The ring of the theme's choice recipe, or a choice tile |
+| `RadioGroupItem` | `id`: `string`, `variant` (`ChoiceVariant`, default `"default"`), `indicator` (`boolean`, default `true`), `size` (`ChoiceSize`, default `"default"`), `children` (`string \| JSX.Element`) | The ring of the theme's choice recipe, or a choice tile |
 | `RadioGroup`     |                                                                                                                                                                                             | Every prop of `nsh/base` RadioGroup passes through      |
-| `RadioGroupItem` |                                                                                                                                                                                             | An alias of `Radio`                                     |
 
 ### RadioGroup
 
@@ -102,9 +103,9 @@ Every prop of [`nsh/base` Radio](https://nsh.dev/elements/radio) and [`RadioGrou
 
 <!-- /api -->
 
-### Radio
+### RadioGroupItem
 
-<!-- api:Radio -->
+<!-- api:RadioGroupItem -->
 
 | Prop        | Type                    | Default     |
 | ----------- | ----------------------- | ----------- |

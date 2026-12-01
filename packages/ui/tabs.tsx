@@ -57,9 +57,15 @@ export type TabsSize = "sm" | "default";
  * has no value-holding root — the list is {@link TabsList}.
  */
 export type TabsProps = {
+  /** The selected tab (controlled). Leave it out and the root keeps the state. */
   value?: string;
+  /** The tab selected at first, while `value` is not set. */
   defaultValue?: string;
-  onValueChange?: (value: string) => void;
+  /** The user selected a tab: its `value`. The root sets it when `value` is not set. */
+  onChange?: (event: { value: string }) => void;
+  /** The direction the list runs: `horizontal` or `vertical`.
+   * @default "horizontal"
+   */
   orientation?: "horizontal" | "vertical";
   children?: JSX.Element;
   /** Tailwind classes on the root, after its direction. */
@@ -106,7 +112,7 @@ export function Tabs(props: TabsProps) {
   const [, rest] = split(props, [
     "value",
     "defaultValue",
-    "onValueChange",
+    "onChange",
     "orientation",
     "children",
     "class",
@@ -122,9 +128,9 @@ export function Tabs(props: TabsProps) {
       value={{
         value,
         orientation,
-        onValueChange: (next) => {
+        change: (next) => {
           if (props.value == null) uncontrolled.set(next);
-          props.onValueChange?.(next);
+          props.onChange?.({ value: next });
         },
       }}
     >
@@ -186,7 +192,7 @@ export function TabsList(props: TabsListProps) {
             <SystemSegmentedView
               list={system}
               value={() => ctx?.value() ?? ""}
-              onChange={(next) => ctx?.onValueChange(next)}
+              onChange={(next) => ctx?.change(next)}
               testID={props.testID}
             />
             {/* The tabs stay mounted while the system control shows, so their registration does
@@ -269,7 +275,7 @@ export function TabsTrigger(props: TabsTriggerProps) {
         // A press on the already selected tab is not a change: only the drawn path ticks,
         // the system control keeps its own feedback.
         if (!props.disabled && !selected()) selectionHaptic();
-        ctx?.onValueChange(props.value);
+        ctx?.change(props.value);
         props.onPress?.();
       }}
       class={props.class}
@@ -651,7 +657,7 @@ function listLook(
 
 type TabsContextValue = {
   value: () => string;
-  onValueChange: (value: string) => void;
+  change: (value: string) => void;
   orientation: () => "horizontal" | "vertical";
 };
 
