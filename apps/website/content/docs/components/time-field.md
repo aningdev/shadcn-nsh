@@ -75,5 +75,3 @@ Every prop of [`nsh/base` TimeField](https://nsh.dev/elements/time-field) passes
 | `id` | `string` |         |
 
 <!-- /api -->
-
-Segment chrome lands with the listbox / date-picker family.
