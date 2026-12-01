@@ -146,9 +146,6 @@ vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
 
-# Astro generated types
-.astro/
-
 # Turbo Repo
 .turbo
 
@@ -172,9 +169,8 @@ bun.lockb
 .claude/.check-stamp
 .claude/skills/
 
-# Render check screenshots (bun run port:render / port:render:theme)
+# Visual check screenshots (check:narrow, check:palette --shots)
 **/demos/shots/
-**/demos/shots-theme/
 
 # Scratch space for the pi working notes and local probe servers
 .pi-tmp

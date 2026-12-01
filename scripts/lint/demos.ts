@@ -251,18 +251,114 @@ function moduleAxes(module: Module): Value[] {
   return values;
 }
 
+/** Whether `node` reads `name`: an axis attribute built from the callback parameter of a `.map`. */
+function reads(node: Node | undefined, name: string): boolean {
+  if (!node || typeof node !== "object") return false;
+  if (node.type === "Identifier" && node.name === name) return true;
+  return Object.entries(node).some(
+    ([key, value]) =>
+      key !== "start" &&
+      key !== "end" &&
+      key !== "type" &&
+      (Array.isArray(value)
+        ? value.some((item) => reads(item as Node, name))
+        : value && typeof value === "object" && "type" in value
+          ? reads(value as Node, name)
+          : false),
+  );
+}
+
+/**
+ * The axis values a demo shows, in the places that can put them on an axis: an axis attribute's
+ * value (`variant="outline"`, `tone={cond ? "info" : "neutral"}`), an axis key's value in an object
+ * (`{ tone: "success" }`), and the array a `.map` iterates when the callback's item lands on an axis
+ * attribute (`TONES.map((tone) => <Badge tone={tone} />)`). A string anywhere else — a label, a
+ * title, a log line — is not coverage.
+ */
 function demoLiterals(file: string): Set<string> {
+  const program = parse(file);
   const values = new Set<string>();
-  const visit = (node: Node) => {
+  const constants = new Map<string, Node>();
+  const walk = (node: Node | undefined, visit: (node: Node) => void) => {
     if (!node || typeof node !== "object") return;
-    if (node.type === "Literal" && typeof node.value === "string") values.add(node.value);
+    visit(node);
     for (const [key, value] of Object.entries(node)) {
       if (key === "start" || key === "end" || key === "type") continue;
-      if (Array.isArray(value)) for (const item of value) visit(item as Node);
-      else if (value && typeof value === "object" && "type" in value) visit(value as Node);
+      if (Array.isArray(value)) for (const item of value) walk(item as Node, visit);
+      else if (value && typeof value === "object" && "type" in value) walk(value as Node, visit);
     }
   };
-  visit(parse(file));
+  walk(program, (node) => {
+    const id = node.id as Node | undefined;
+    if (node.type === "VariableDeclarator" && id?.type === "Identifier" && node.init) {
+      constants.set(id.name as string, node.init as Node);
+    }
+  });
+
+  /**
+   * The strings an expression spells out: a literal, a branch of one, or the strings of the array a
+   * name holds. A call (`tone()`, `glyph("default")`) is not one: its argument is another value.
+   */
+  const literals = (node: Node | undefined, depth = 0) => {
+    if (!node || depth > 4) return;
+    if (node.type === "Literal" && typeof node.value === "string") {
+      values.add(node.value);
+      return;
+    }
+    if (node.type === "Identifier") {
+      const init = constants.get(node.name as string);
+      const array =
+        init?.type === "ArrayExpression"
+          ? init
+          : init?.type === "TSAsExpression" || init?.type === "TSSatisfiesExpression"
+            ? (init.expression as Node)
+            : undefined;
+      if (array?.type === "ArrayExpression") literals(array, depth + 1);
+      return;
+    }
+    if (node.type === "CallExpression" || node.type === "NewExpression") return;
+    for (const [key, value] of Object.entries(node)) {
+      if (key === "start" || key === "end" || key === "type") continue;
+      if (Array.isArray(value)) for (const item of value) literals(item as Node, depth + 1);
+      else if (value && typeof value === "object" && "type" in value)
+        literals(value as Node, depth + 1);
+    }
+  };
+
+  walk(program, (node) => {
+    if (node.type === "JSXAttribute") {
+      const axis = (node.name as Node | undefined)?.name as string | undefined;
+      if (axis && AXES.has(axis)) literals(node.value as Node | undefined);
+      return;
+    }
+    if (node.type === "ObjectProperty" && node.key && !node.computed) {
+      const key = (node.key as Node).name as string | undefined;
+      if (key && AXES.has(key)) literals(node.value as Node | undefined);
+      return;
+    }
+    if (node.type === "CallExpression") {
+      const callee = node.callee as Node;
+      const args = (node.arguments as Node[] | undefined) ?? [];
+      const fn = args[0];
+      if (
+        callee.type === "MemberExpression" &&
+        (callee.property as Node | undefined)?.name === "map" &&
+        fn?.type === "ArrowFunctionExpression"
+      ) {
+        const param = (fn.params as Node[])[0];
+        const body = fn.body as Node | undefined;
+        if (param?.type === "Identifier") {
+          const name = (param as Node).name as string;
+          let lands = false;
+          walk(body, (node) => {
+            const axis = node.type === "JSXAttribute" ? ((node.name as Node).name as string) : "";
+            if (axis && AXES.has(axis) && reads(node.value as Node, name)) lands = true;
+          });
+          if (lands) literals(callee.object as Node | undefined);
+        }
+      }
+    }
+  });
   return values;
 }
 

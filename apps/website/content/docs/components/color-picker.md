@@ -96,7 +96,7 @@ parts look their picker up from that root, and outside it they log
 
 ## API
 
-Look helpers: `colorAreaLook`, `colorSliderLook`, `formatColor`, `inkOn`. Parts: `ColorFields`, `ColorTrigger`, `ColorSwatches`, `ColorCopy`, `ColorDropper`. Behavior stays in [`nsh/base` ColorPicker](https://nsh.dev/elements/color-picker) parts.
+Parts: `ColorFields`, `ColorTrigger`, `ColorSwatches`, `ColorCopy`, `ColorDropper`. Look helpers: `colorAreaLook`, `colorSliderLook`; `formatColor` writes the value the user picked in a format, and `inkOn` names the ink that reads on it. Behavior stays in [`nsh/base` ColorPicker](https://nsh.dev/elements/color-picker) parts.
 
 | Part            | Props                                                                                    | Description                                                         |
 | --------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |

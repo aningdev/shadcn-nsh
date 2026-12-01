@@ -5,11 +5,16 @@
  * the layer it is written in; and every export says with a doc comment what it is for. A font family
  * is `font.sans` / `font.mono` (or a `font-sans` / `font-mono` class), never a `fontFamily` string,
  * and a caller's `class` is appended with `joinClass`, never written over by hand. A width is the
- * container's to cap: a fixed one of 120 points or more carries a max width on its line. The markers
- * `// color: <why>`, `// state: <why>`, `// font: <why>` and `// fixed: <why>` say why one line
- * departs (on the line or the line above); an import or an export that departs is on `allowlist` with its reason.
+ * container's to cap: a fixed one of 120 points or more carries a max width on its line. A class
+ * radius names one of the theme's tiers (`rounded-(--radius-md)`), never a fixed Tailwind step, so a
+ * corner follows the theme. The markers `// color: <why>`, `// state: <why>`, `// font: <why>`,
+ * `// radius: <why>` and `// fixed: <why>` say why one line departs (on the line or the line above);
+ * an import or an export that departs is on `allowlist` with its reason.
  * Props stay an object: destructuring them reads each getter once and the binding stops following the
  * owner, so a component reads `props.x` where it draws, or splits with `split()` (`// props: <why>` excuses one).
+ * The colour rule is also what `check:ui` runs over the demos and the theme reader (`scripts/lint/ui.ts`).
+ * The theme ids a component must not name are the directories of `packages/theme/themes`, handed in
+ * by the caller (`scripts/theme/theme-ids.ts`), so a new theme is covered without editing a list.
  *
  * Pure: no `node:fs`, so the unit test reads it and the script walks the files.
  */
@@ -27,6 +32,7 @@ export interface Violation {
   rule:
     | "theme-name"
     | "colour"
+    | "radius-class"
     | "state"
     | "font-literal"
     | "class-merge"
@@ -73,10 +79,13 @@ const themeEntry = (file: string, specifier: string): boolean => {
   return /^packages\/ui\/[^/]+\.(ts|tsx)$/.test(file) && specifier === "../theme";
 };
 
-/** The theme names a component must not compare against: a component reads the dimensions, not the theme. */
-const themeNames = ["apple", "material", "shadcn", "solid-glass", "winui"] as const;
-
-const themeName = new RegExp(`["'](${themeNames.join("|")})["']`);
+/** A branch on one of `ids`: a component reads what the theme states, never which theme it is. */
+const themeName = (ids: readonly string[]): RegExp | null =>
+  ids.length === 0
+    ? null
+    : new RegExp(
+        `["'](${ids.map((id) => id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})["']`,
+      );
 
 /** A Tailwind state variant whose value is a raw colour, or one built at run time. */
 const stateColour =
@@ -118,13 +127,26 @@ const pinned = (hit: RegExpMatchArray): { points: number; least: boolean } => {
 };
 
 const colourLiteral = [
-  /#[0-9a-fA-F]{3,8}\b/,
-  /\b(?:rgba?|hsla?)\(\s*[\d.]/,
-  /\boklch\(\s*[\d.]/,
+  // Not after a word character: `nsh#810` is an issue reference, not a colour.
+  /(?<![\w#])#[0-9a-fA-F]{3,8}\b/,
+  // A notation followed by a channel value; `oklch(${…})` names a format, and `function oklch(` is
+  // a converter, not a colour.
+  /\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(\s*[\d.]/,
+  /["'](?:white|black|red|green|blue|gray|grey|yellow|orange|purple|pink)["']/,
+  /color-mix\([^)]*\b(?:black|white)\b/,
   /text-\[#/,
-  /\b(?:bg|text|border|ring|fill|stroke)-(?:white|black)\b/,
+  // A class names a theme token (`bg-raised`), not a palette entry (`border-white`, `text-red-500`).
+  /\b(?:bg|text|border|ring|from|via|to|fill|stroke|outline|shadow|divide|placeholder|accent|caret|decoration)-(?:white|black|(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3})\b/,
   /(?<![\w-])black\/\d/,
 ];
+
+/**
+ * A class radius on a fixed Tailwind step: it ignores `radius*`, so a control that wore one kept
+ * its corners through a theme change (#53). `rounded-full`, `rounded-[Npx]` and the theme's tiers
+ * are the radius a class may name.
+ */
+const fixedScaleRadius =
+  /\brounded-(?:t-|b-|l-|r-|s-|e-|tl-|tr-|bl-|br-)?(?:sm|md|lg|xl|2xl|3xl)\b/;
 
 /** The line without its comment, so prose about a colour or a theme is not code. */
 const codeOf = (line: string): string => {
@@ -344,14 +366,44 @@ const propsDestructure = (source: string, file: string): Violation[] => {
   return found;
 };
 
-/** The violations of one file's source, in line order. */
+/**
+ * The colour literals in one file: the rule `check:ui` runs over the components, the demos and the
+ * theme reader. A line with a colour from the theme's roles or a sketch of the user's own (a
+ * swatch, an identity ring) is marked `// color: <why>` on the line or the one above.
+ */
+export function colourViolations(source: string, file: string): Violation[] {
+  const lines = source.split("\n");
+  const found: Violation[] = [];
+  lines.forEach((raw, index) => {
+    const code = codeOf(raw);
+    if (code.trim() === "" || marked(lines, index, "// color:")) return;
+    for (const pattern of colourLiteral) {
+      const hit = pattern.exec(code);
+      if (hit) {
+        found.push({
+          file,
+          line: index + 1,
+          column: hit.index + 1,
+          rule: "colour",
+          text: raw.trim(),
+        });
+        return;
+      }
+    }
+  });
+  return found;
+}
+
+/** The violations of one file's source, in line order. `ids` are the theme ids a component cannot name. */
 export function violations(
   source: string,
   file: string,
+  ids: readonly string[],
   allowed: Allowance[] = allowlist,
 ): Violation[] {
   const lines = source.split("\n");
   const found: Violation[] = [];
+  const themeIds = themeName(ids);
   lines.forEach((raw, index) => {
     const line = index + 1;
     const code = codeOf(raw);
@@ -359,21 +411,12 @@ export function violations(
     const report = (rule: Violation["rule"], column: number) =>
       found.push({ file, line, column, rule, text: raw.trim() });
 
-    const name = themeName.exec(code);
+    const name = themeIds?.exec(code);
     if (name) report("theme-name", name.index + 1);
     const stateHit = marked(lines, index, "// state:")
       ? null
       : (stateColour.exec(code) ?? stateComposed.exec(code));
     if (stateHit) report("state", stateHit.index + 1);
-    if (!stateHit && !marked(lines, index, "// color:")) {
-      for (const pattern of colourLiteral) {
-        const hit = pattern.exec(code);
-        if (hit) {
-          report("colour", hit.index + 1);
-          break;
-        }
-      }
-    }
     if (!marked(lines, index, "// fixed:")) {
       for (const hit of code.matchAll(fixedWidth)) {
         const { points, least } = pinned(hit);
@@ -387,7 +430,14 @@ export function violations(
       const fontHit = fontLiteral.exec(code);
       if (fontHit) report("font-literal", fontHit.index + 1);
     }
+    if (!marked(lines, index, "// radius:")) {
+      const radiusHit = fixedScaleRadius.exec(code);
+      if (radiusHit) report("radius-class", radiusHit.index + 1);
+    }
   });
+  // A state colour is `state`'s finding, not a second colour one on the same line.
+  const stateLines = new Set(found.filter((v) => v.rule === "state").map((v) => v.line));
+  found.push(...colourViolations(source, file).filter((v) => !stateLines.has(v.line)));
   // Across lines: `props.class` and the `? \`` that follows it may not share a line.
   const stripped = lines.map(codeOf).join("\n");
   classMerge.lastIndex = 0;

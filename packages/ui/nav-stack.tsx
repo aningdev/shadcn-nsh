@@ -224,7 +224,7 @@ export function navPageLook(): NavPageLook {
 const pointer = tier === "pointer";
 
 /** A page header is a bar, not a control row: shadcn's `h-12`, above a control height scale whose
- * tallest step is the row — the same call `sidebar.tsx`'s `TEAM_ROW` makes. */
+ * tallest step is the row. */
 const HEADER = 48;
 
 /**

@@ -8,19 +8,19 @@
  * comparing one (`theme === "winui"`, `case "apple":`, `ids.includes("material")`) is not.
  *
  * `scripts/lint/ui-rules.ts` states the same rule for `packages/ui` (and `bun run check:ui` runs it);
- * this one covers the scripts that compile and lint the themes, which `test:unit` runs.
+ * this one covers the scripts that compile and lint the themes, which `test:unit` runs. Both read
+ * the ids from `./theme-ids` (`packages/theme/themes`).
  */
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { themeIds } from "./theme-ids";
+
 const root = join(import.meta.dir, "../..");
 
 /** Every theme's id, read from `packages/theme/themes` so a new theme is covered without editing this file. */
-const THEME_IDS = readdirSync(join(root, "packages/theme/themes"), { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
-  .filter((entry) => entry.name !== "native")
-  .map((entry) => entry.name);
+const THEME_IDS = themeIds(join(root, "packages/theme/themes"));
 
 /** The scripts this rule covers: everything that reads tokens or compiles them. */
 const SOURCES = ["scripts/theme"];

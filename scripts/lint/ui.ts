@@ -1,6 +1,6 @@
 /**
  * Unified UI static checks for `packages/ui` (`docs/ARCHITECTURE.md`):
- * - `rules`    (`scripts/lint/ui-rules.ts`): no theme name/preset, colour/state/font discipline, capped widths, props never destructured, layered imports, documented exports
+ * - `rules`    (`scripts/lint/ui-rules.ts`): no theme name/preset, colour/state/font/radius discipline, capped widths, props never destructured, layered imports, documented exports. The colour rule also covers the demos and the theme reader, which have no component rules of their own.
  * - `children` (`scripts/lint/children.ts`): each control reads `props.children` at most once in its body
  * - `rtl`      (`scripts/lint/rtl.ts`): asymmetric sides use logical `start`/`end` properties
  *
@@ -10,15 +10,29 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { themeIds } from "../theme/theme-ids";
 import { files as childrenFiles, violations as childrenViolations } from "./children";
 import { violations as rtlViolations } from "./rtl";
-import { allowlist, violations as uiRuleViolations } from "./ui-rules";
+import { allowlist, colourViolations, violations as uiRuleViolations } from "./ui-rules";
 
 type CheckKind = "rules" | "children" | "rtl";
 const ALL_CHECKS: readonly CheckKind[] = ["rules", "children", "rtl"];
 
 const repo = path.resolve(import.meta.dir, "../..");
 const uiDir = path.join(repo, "packages/ui");
+const ids = themeIds(path.join(repo, "packages/theme/themes"));
+
+/** The files the colour rule reads beside the components: the demos and the theme reader. */
+function colourSources(): string[] {
+  const demos = path.join(repo, "apps/website/demos");
+  return [
+    ...walkUiFiles(demos, false)
+      .filter((file) => file.endsWith(".tsx"))
+      .map((file) => path.relative(repo, file)),
+    "packages/theme/theme.ts",
+    "packages/theme/index.ts",
+  ];
+}
 
 function parseOnly(argv: string[]): CheckKind[] {
   const at = argv.indexOf("--only");
@@ -59,6 +73,8 @@ const UI_ADVICE: Record<ReturnType<typeof uiRuleViolations>[number]["rule"], str
   "font-literal":
     "read `font.mono` / `font.sans` from the theme entry, or a `font-mono` / `font-sans` class, or mark the line `// font: <why>`",
   "class-merge": "append with `joinClass(own, props.class)` so the caller's class comes last",
+  "radius-class":
+    "name the theme's tier (`rounded-(--radius-md)`), keep `rounded-full` / `rounded-[Npx]`, or mark the line `// radius: <why>`",
   "fixed-width":
     'let the container cap it (`maxWidth: "100%"` / `max-w-full` on the line), or mark the line `// fixed: <why>`',
   "props-destructure":
@@ -70,13 +86,18 @@ const UI_ADVICE: Record<ReturnType<typeof uiRuleViolations>[number]["rule"], str
 };
 
 function runUiRules(): string[] {
-  const problems = walkUiFiles(uiDir, false).flatMap((file) =>
-    uiRuleViolations(fs.readFileSync(file, "utf8"), path.relative(repo, file)),
-  );
+  const problems = [
+    ...walkUiFiles(uiDir, false).flatMap((file) =>
+      uiRuleViolations(fs.readFileSync(file, "utf8"), path.relative(repo, file), ids),
+    ),
+    ...colourSources().flatMap((file) =>
+      colourViolations(fs.readFileSync(path.join(repo, file), "utf8"), file),
+    ),
+  ];
   const stale = allowlist.filter((entry) => {
     const file = path.join(repo, entry.file);
     if (!fs.existsSync(file)) return true;
-    return !uiRuleViolations(fs.readFileSync(file, "utf8"), entry.file, []).some(
+    return !uiRuleViolations(fs.readFileSync(file, "utf8"), entry.file, ids, []).some(
       (v) => v.rule === entry.rule && entry.match === (v.match ?? v.text),
     );
   });
@@ -92,8 +113,9 @@ function runUiRules(): string[] {
   ];
   if (errors.length === 0) {
     console.log(
-      "ui rules: OK — no theme preset or name in a component, colours from theme roles or marked " +
-        "`// color:`, fonts from `font.sans` / `font.mono`, classes joined with `joinClass`, " +
+      "ui rules: OK — no theme preset or name in a component, colours in components, demos and " +
+        "the theme reader from theme roles or marked `// color:`, fonts from `font.sans` / " +
+        "`font.mono`, class radii from the theme's tiers, classes joined with `joinClass`, " +
         "fixed widths capped by their container or marked `// fixed:`, props read in place, " +
         "imports inside their layer, every export documented",
     );
@@ -104,24 +126,22 @@ function runUiRules(): string[] {
 function runChildrenCheck(): string[] {
   const files = childrenFiles(repo);
   const errors = files.flatMap((file) => {
-    const full = path.join(repo, file);
-    if (!fs.existsSync(full)) {
-      return [`${file}: listed in scripts/lint/children.ts but missing`];
-    }
-    return childrenViolations(fs.readFileSync(full, "utf8"), file).map((problem) => {
-      const place = `${problem.file}:${problem.line}:${problem.column}`;
-      if (problem.kind === "nested") {
+    return childrenViolations(fs.readFileSync(path.join(repo, file), "utf8"), file).map(
+      (problem) => {
+        const place = `${problem.file}:${problem.line}:${problem.column}`;
+        if (problem.kind === "nested") {
+          return (
+            `${place}: \`${problem.where}\` reads its children inside a function, so each call reads ` +
+            `them again; read them once in the component's own body (a \`children-lint:\` comment ` +
+            `sanctions the one place a read must sit there)`
+          );
+        }
         return (
-          `${place}: \`${problem.where}\` reads its children inside a function, so each call reads ` +
-          `them again; read them once in the component's own body (a \`children-lint:\` comment ` +
-          `sanctions the one place a read must sit there)`
+          `${place}: \`${problem.where}\` reads its children ${problem.reads} times; read them once ` +
+          `where they are drawn (docs/ARCHITECTURE.md)`
         );
-      }
-      return (
-        `${place}: \`${problem.where}\` reads its children ${problem.reads} times; read them once ` +
-        `where they are drawn (docs/ARCHITECTURE.md)`
-      );
-    });
+      },
+    );
   });
   if (errors.length === 0) {
     console.log(`children: OK — ${files.length} controls read their children once`);
@@ -163,7 +183,7 @@ if (import.meta.main) {
   const errors = checks.flatMap((check) => runners[check]());
   if (errors.length > 0) {
     for (const err of errors) console.error(err);
-    console.error(`\ncheck:ui: ${errors.length} problem(s) in packages/ui (docs/ARCHITECTURE.md)`);
+    console.error(`\ncheck:ui: ${errors.length} problem(s) (docs/ARCHITECTURE.md)`);
     process.exit(1);
   }
 }

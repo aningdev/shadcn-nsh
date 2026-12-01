@@ -579,7 +579,7 @@ export function formatColor(value: string, format: ColorFormat): string {
 /** Ink that reads on `value` (a color the user picks, not the theme's): black on a light one, white on a dark one. */
 export function inkOn(value: string): string {
   const [r, g, b] = channels(value).slice(0, 3).map(toLinear);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > BLACK_INK_FROM ? "black" : "white";
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > BLACK_INK_FROM ? "black" : "white"; // color: ink that reads on the user's colour
 }
 
 /** The saturation and brightness area's props (`<ColorArea {...colorAreaLook()} />`): 160 high with a pointer, the thumb filled with the color. A terminal's is eight rows of Cells. */
@@ -718,9 +718,9 @@ const FORMAT_FIELDS: Record<
   rgb: {
     space: "rgb",
     channels: [
-      { channel: "red", name: "Red" },
-      { channel: "green", name: "Green" },
-      { channel: "blue", name: "Blue" },
+      { channel: "red", name: "Red" }, // color: the channel's name, not a colour
+      { channel: "green", name: "Green" }, // color: the channel's name, not a colour
+      { channel: "blue", name: "Blue" }, // color: the channel's name, not a colour
     ],
   },
   hsl: {

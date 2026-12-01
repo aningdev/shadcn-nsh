@@ -46,7 +46,7 @@ registry.json → public/r → shadcn-nsh add
 - 改 `registry.json` 或组件文件后运行 `bun run registry:build`。`bun run check` 里的 `registry:build --check` 会拦下没重建的提交。
 - 发版按 [`CONTRIBUTING.md`](CONTRIBUTING.md#releasing)：改 `packages/cli/package.json` 的版本号、切 CHANGELOG、`bun run registry:build`、合并后打 `v*` 标签。
 - Gallery 是原生行为与冒烟。一族增加 `packages/ui` 组件、`apps/gallery/tests/<family>.fixture.tsx` 与 `.test.tsx`，需要时在 `App.tsx` 加一节。
-- 文档站页面在 `apps/website/content/docs/`。组件页章节以 [`docs/component-authoring.md`](docs/component-authoring.md#文档页) 为准。`official.ts` 与 `palettes.ts` 生成的行不手写。`DOCS_BASE` 与 `sitePath()` 见 [`CONTRIBUTING.md`](CONTRIBUTING.md#releasing)。
+- 文档站页面在 `apps/website/content/docs/`。组件页章节以 [`docs/component-authoring.md`](docs/component-authoring.md#文档页) 为准。`official.ts` 是官方组件来源表的唯一手写处，`components.generated.ts` 由 `docs:components` 生成，不手改。`DOCS_BASE` 与 `sitePath()` 见 [`CONTRIBUTING.md`](CONTRIBUTING.md#releasing)。
 
 ## 工具链
 

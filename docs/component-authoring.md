@@ -126,9 +126,10 @@ bun run new:component <id> --view [--family]
 bun run check
 ```
 
-它覆盖格式、catalog、主题导出与契约、对比度、语义表、children、RTL、UI 规则、registry、演示轴覆盖、demos / gallery / showcase 的类型、文档页与文档站。按改动再补：
+它覆盖格式（`vp check --fix` 会就地改写）、CLI 构建与类型、单元测试（颜色 / API 词汇 / 主题 id / props 覆盖等守卫）、catalog、主题导出与契约、对比度、语义表、children、RTL、UI 规则、registry、演示轴覆盖、demos / gallery / showcase 的类型、文档页与文档站。按改动再补：
 
 - 改了演示布局：`bun run check:narrow`
+- 改了主题切换或首帧：`bun run docs:demos`，再跑 `bun run check:palette` 与 `bun run check:first-frame`
 - 改了行为：`bun run test:gallery`；改了展示壳：`nsh test apps/showcase`
 - 改了主题数据：`bun run theme:build`，然后 `check:theme` 与 `theme:diff`（颜色变化不另画截图；尺寸、材质、状态、动效看受影响的演示）
 - 改了 `registry.json` 或组件文件：`bun run registry:build`，把 `public/r` 一起提交

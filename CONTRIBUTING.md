@@ -13,23 +13,26 @@ bun run prepare:types
 
 ## Commands
 
-| Command                                                 | Purpose                                                                   |
-| ------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `bun run dev:docs`                                      | Run the docs website locally                                              |
-| `bun run dev:gallery`                                   | Run the native Gallery smoke app                                          |
-| `bun run dev:showcase`                                  | Run the Showcase app                                                      |
-| `nsh run apps/website/demos/<id>.tsx`                   | Run a single component demo                                               |
-| `bun run new:component <id> --base <Symbol> [--family]` | Scaffold a component wrapping `nsh/base`                                  |
-| `bun run new:component <id> --view [--family]`          | Scaffold a layout/style component on `View`/`Text`                        |
-| `bun run docs:api`                                      | Regenerate component API prop tables from `packages/ui` types             |
-| `bun run check:api`                                     | Fail when a component API prop table is stale                             |
-| `bun run check`                                         | Format, lint, type-check, catalog, theme, UI rules, registry, demos, docs |
-| `bun run check:demos`                                   | Verify demos cover every declared axis value                              |
-| `bun run check:narrow`                                  | Verify 320pt narrow viewport layout                                       |
-| `bun run registry:build`                                | Rebuild `public/r/*.json` from `registry.json`                            |
-| `bun run test:unit`                                     | Run unit tests across CLI, theme, and scripts                             |
-| `bun run test:gallery`                                  | Run native Gallery behavioral tests                                       |
-| `bun run test:install`                                  | Run end-to-end `init` / `add` and `nshm` install verification             |
+| Command                                                 | Purpose                                                                                                      |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `bun run dev:docs`                                      | Run the docs website locally                                                                                 |
+| `bun run dev:gallery`                                   | Run the native Gallery smoke app                                                                             |
+| `bun run dev:showcase`                                  | Run the Showcase app                                                                                         |
+| `nsh run apps/website/demos/<id>.tsx`                   | Run a single component demo                                                                                  |
+| `bun run new:component <id> --base <Symbol> [--family]` | Scaffold a component wrapping `nsh/base`                                                                     |
+| `bun run new:component <id> --view [--family]`          | Scaffold a layout/style component on `View`/`Text`                                                           |
+| `bun run docs:api`                                      | Regenerate component API prop tables from `packages/ui` types                                                |
+| `bun run check:api`                                     | Fail when a component API prop table is stale                                                                |
+| `bun run docs:demos`                                    | Package every demo into `apps/website/public/demos`                                                          |
+| `bun run check:palette`                                 | Check that a packaged demo's first frame is drawn in the chosen theme                                        |
+| `bun run check:first-frame`                             | Check that every packaged demo paints within its first-frame budget                                          |
+| `bun run check`                                         | Format (in place), build and type-check the CLI, unit tests, catalog, theme, UI rules, registry, demos, docs |
+| `bun run check:demos`                                   | Verify demos cover every declared axis value                                                                 |
+| `bun run check:narrow`                                  | Verify 320pt narrow viewport layout                                                                          |
+| `bun run registry:build`                                | Rebuild `public/r/*.json` from `registry.json`                                                               |
+| `bun run test:unit`                                     | Run unit tests across CLI, theme, and scripts                                                                |
+| `bun run test:gallery`                                  | Run native Gallery behavioral tests                                                                          |
+| `bun run test:install`                                  | Run end-to-end `init` / `add` and `nshm` install verification                                                |
 
 ## Pull Requests
 
@@ -43,6 +46,7 @@ bun run prepare:types
 Before opening a PR, run `bun run check` and supplement based on scope:
 
 - Demo layout changed → `bun run check:narrow`
+- Theme switch or first paint changed → `bun run docs:demos`, then `bun run check:palette` and `bun run check:first-frame`
 - Theme data changed → `bun run theme:diff`
 - Component behavior changed → `bun run test:gallery`; Showcase changed → `nsh test apps/showcase`
 - Registry items or CLI changed → `bun run test:install`
