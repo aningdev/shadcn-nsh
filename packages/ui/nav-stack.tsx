@@ -14,6 +14,7 @@ import {
 import { colors, controlHeight, font, header, iconSize, stroke, tier } from "../theme";
 import { IconButton } from "./button";
 import { ChevronLeft, Icon } from "./lib/icons";
+import type { Live } from "./lib/utils";
 
 // The stack and its routes are `nsh/base`'s, with nothing drawn on them: one module to import a
 // page's navigation from.
@@ -31,10 +32,10 @@ export type NavPageSlot = {
 /** A stack's props: its routes, the page shown, and the rest of `nsh/base`'s `NavStack`. */
 export type NavStackProps<R> = BaseNavStackProps<R>;
 
-/** `PageHeader`'s props: a page's title, its trailing item, and what its back button reads. */
+/** `PageHeader`'s props: the title, the trailing item, and what the back button reads. */
 export type PageHeaderProps = {
-  /** The page's `title`: text on iOS and Android's system header, and this header's on the rest. */
-  title?: string;
+  /** The title: text, or a function of what it reads, re-read as that changes. */
+  title?: Live<string>;
   /** The page's `headerRight`: the system header's trailing item, and this one's. */
   right?: JSX.Element;
   /** The page below this one, when there is one: the back button's press. */
@@ -162,11 +163,10 @@ export function NavPage(props: NavPageProps) {
   );
 }
 
-// Shared nav-page primitives
-// Demos read `navPageLook`.
+// Private helpers & looks
 
 /** A page's parts as the styles they wear, and the words for its header's content. */
-export interface NavPageLook {
+interface NavPageLook {
   /** The page: the window's area, on the page's fill. */
   page(): ViewStyle;
   /** The header the desktops and the web draw: a bar of the page header's height on the page's
@@ -187,7 +187,7 @@ export interface NavPageLook {
  * and a hairline of `colors.border` under it. iOS and Android draw the system header instead: this
  * look draws nothing there. The page is the fill the stack stands on.
  */
-export function navPageLook(): NavPageLook {
+function navPageLook(): NavPageLook {
   return {
     page: (): ViewStyle => ({
       flex: 1,
@@ -218,8 +218,6 @@ export function navPageLook(): NavPageLook {
     }),
   };
 }
-
-// Private helpers & looks
 
 const pointer = tier === "pointer";
 

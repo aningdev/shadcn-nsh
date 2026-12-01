@@ -16,7 +16,6 @@ import {
   Bell,
   BookOpen,
   Check,
-  ChevronLeft,
   ChevronRight,
   Contrast,
   Eye,
@@ -40,7 +39,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/packages/ui/alert-dialog";
-import { Button, IconButton } from "@/packages/ui/button";
+import { Button } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
 import {
   Item,
@@ -51,11 +50,10 @@ import {
   ItemMedia,
   ItemSeparator,
   ItemTitle,
-  itemLook,
 } from "@/packages/ui/item";
 import { Icon } from "@/packages/ui/lib/icons";
 import { density, sectionSurface } from "@/packages/ui/lib/surface";
-import { createNavStack, NavPage, NavStack, navPageLook } from "@/packages/ui/nav-stack";
+import { createNavStack, NavPage, NavStack, PageHeader } from "@/packages/ui/nav-stack";
 import { Pressable } from "@/packages/ui/pressable";
 import { Switch } from "@/packages/ui/switch";
 
@@ -237,7 +235,7 @@ function GeneralPage() {
             icon={Languages}
             title="Language"
             detail="Press to choose the next one"
-            trailing={<Text style={itemLook().description}>{language()}</Text>}
+            trailing={<ItemDescription>{language()}</ItemDescription>}
             onPress={() => {
               const next = (languages.indexOf(language()) + 1) % languages.length;
               language.set(languages[next]);
@@ -289,25 +287,21 @@ const BOOKS = [
   { title: "A Little Further", author: "Theo Marsh" },
 ];
 
-/** The bar over the library: the back button, and the small title once the large one scrolls away. */
-function LargeHeader(props: { offset: () => number }) {
-  const look = navPageLook();
-  return (
-    <View style={look.header()}>
-      <IconButton accessibilityLabel="Back" onPress={() => nav.pop()}>
-        <Icon icon={ChevronLeft} size={look.backGlyph().size} tint={look.backGlyph().tint} />
-      </IconButton>
-      <Text style={look.title()}>{() => (props.offset() > 40 ? "Library" : "")}</Text>
-    </View>
-  );
-}
-
 /** A large title in the content, and a bar title that appears as it scrolls under the bar. */
 function LargePage() {
   const offset = signal(0);
   const selected = signal(BOOKS[0].title);
   return (
-    <NavPage title="Library" header={() => <LargeHeader offset={offset} />}>
+    <NavPage
+      title="Library"
+      header={(page) => (
+        <PageHeader
+          title={() => (offset() > 40 ? "Library" : "")}
+          above={() => page.pages() > 1}
+          back={() => page.back()}
+        />
+      )}
+    >
       <View style={{ flex: 1 }}>
         <Scroll
           style={{ flex: 1 }}

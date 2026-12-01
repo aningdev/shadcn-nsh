@@ -249,6 +249,6 @@ Every view prop passes through the parts drawn as views, and every text prop the
 texts. `style` goes over the look's.
 
 An icon's tile is `controlSize.control + 12` square and an image's frame `controlSize.row - 8`,
-both of the theme's control corners, so both grow on a touch screen. `itemLook()` is exported for a
-row the app draws itself: the same look without the parts. `muted`'s fill is the theme's `muted`
-token (`token("muted")`); `default` and `outline` draw what they always did.
+both of the theme's control corners, so both grow on a touch screen. A row the app draws itself is
+built from the parts. `muted`'s fill is the theme's `muted` token (`token("muted")`); `default` and
+`outline` draw what they always did.

@@ -1,6 +1,6 @@
 import { mount, signal, Text, View } from "nsh";
 
-import { Button, createNavStack, NavPage, NavStack } from "../../../packages/ui";
+import { Button, createNavStack, NavPage, NavStack, PageHeader } from "../../../packages/ui";
 import type { NavPageSlot } from "../../../packages/ui/nav-stack";
 
 /**
@@ -23,7 +23,10 @@ function CustomHeader(props: { page: NavPageSlot; title: string }) {
 }
 
 /** Three pages pushed one on another; each says where the stack is, and how many backs it heard. */
-type Route = { id: "first" | "second" | "custom" | "third" };
+type Route = { id: "first" | "second" | "custom" | "third" | "live" };
+
+/** The live page's `PageHeader` title: empty until the page is folded. */
+const folded = signal(false);
 
 function App() {
   const nav = createNavStack<Route>([{ id: "first" }]);
@@ -52,6 +55,7 @@ function App() {
               <View style={{ padding: 12 }}>
                 <Button onPress={() => nav.push({ id: "third" })}>Go to third</Button>
                 <Button onPress={() => nav.push({ id: "custom" })}>Go to custom</Button>
+                <Button onPress={() => nav.push({ id: "live" })}>Go to live</Button>
               </View>
             </NavPage>
           ) : route.id === "custom" ? (
@@ -61,6 +65,21 @@ function App() {
               onBackPress={() => backs.set(backs() + 1)}
             >
               <View style={{ padding: 12 }} />
+            </NavPage>
+          ) : route.id === "live" ? (
+            <NavPage
+              testID="page-live"
+              header={(page) => (
+                <PageHeader
+                  title={() => (folded() ? "Folded" : "")}
+                  above={() => page.pages() > 1}
+                  back={() => page.back()}
+                />
+              )}
+            >
+              <View style={{ padding: 12 }}>
+                <Button onPress={() => folded.set(true)}>Fold</Button>
+              </View>
             </NavPage>
           ) : (
             <NavPage

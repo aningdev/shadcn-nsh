@@ -63,3 +63,15 @@ test("a header of the app's own is handed its page: it reports the depth and pop
   await app.waitUntil(() => line(app.texts(), "routes") === "first,second");
   expect(line(app.texts(), "backs")).toBe("1");
 });
+
+test("a PageHeader title given a function follows what it reads", async () => {
+  const app = await open("./nav-stack.fixture.tsx", { platform: "macos", reducedMotion: true });
+  await app.press("text:Go to second");
+  await app.waitUntil(() => line(app.texts(), "routes") === "first,second");
+  await app.press("text:Go to live");
+  await app.waitUntil(() => line(app.texts(), "routes") === "first,second,live");
+  // The title is an accessor: it draws nothing until the page folds, then the word it reads.
+  expect(app.shows("id:page-live >> text:Folded")).toBe(false);
+  await app.press("text:Fold");
+  await app.waitUntil(() => app.shows("id:page-live >> text:Folded"));
+});
