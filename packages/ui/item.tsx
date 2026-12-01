@@ -219,11 +219,10 @@ export function ItemFooter(props: ItemFooterProps) {
   );
 }
 
-// Shared item primitives
-// `nav-stack` wears `itemLook`.
+// Private item look
 
 /** An item's parts as the styles they wear: spread each one. */
-export interface ItemLook {
+interface ItemLook {
   /** A list of items: a column, its rows `density.gap + 4` apart. */
   readonly group: ViewStyle;
   /** A hairline between items, room above and below it. */
@@ -254,7 +253,7 @@ export interface ItemLook {
  * plus 12, on the well with a hairline edge; an image's frame is a square that
  * clips. The terminal draws rows one row high, with no surface and no tile.
  */
-export function itemLook(): ItemLook {
+function itemLook(): ItemLook {
   return {
     get group(): ViewStyle {
       return terminal ? terminalGroup() : pointerGroup();

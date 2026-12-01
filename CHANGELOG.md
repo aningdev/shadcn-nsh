@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- **`PageHeader` takes a live title (#570).** Its `title` is a `Live<string>`, like the other parts' live props, so a header whose title appears as the page scrolls passes `title={() => (offset() > 40 ? "Library" : "")}` instead of drawing the bar again. The `nav-stack` demo's large title and `nav-stack.md` use it.
+
+### Changed
+
+- **`navPageLook` and `itemLook` are private, as looks are (#570).** No app, demo or doc reads either: the demo puts `ItemDescription` at a row's end, a header that is not `PageHeader` is drawn from the theme's `header.headerStyle` roles, and `item.md` points a row the app draws itself at the parts. `item.tsx` no longer claims `nav-stack` wears its look.
+
 ### Removed
 
 - `menubar`: removed (#549). It repeated `menu`, whose rows, submenus and popup it re-exported; put `Menu`s in a row for a bar of menus. The `controls.menubar` theme value is gone with it: a theme of your own drops the key.

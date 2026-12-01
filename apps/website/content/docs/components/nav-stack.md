@@ -124,8 +124,7 @@ doing anything.
 ### Your own header
 
 `header` is `nsh/base`'s slot: give one and `NavPage` draws that instead, as wide as the page and as
-tall as it lays out, with the content below it. `navPageLook()` has the words to build one that
-matches — `header()`, `title()`, `backGlyph()` and `page()`.
+tall as it lays out, with the content below it.
 
 ```tsx
 <NavPage title="General" header={(page) => <MyTitleBar page={page} title="General" />}>
@@ -164,26 +163,9 @@ import { PageHeader } from "@/components/ui/nav-stack";
 </NavPage>;
 ```
 
-A header that is not this one at all is still built from `navPageLook()`'s words — `header()`,
-`title()` and `backGlyph()` — as any content of the app's is:
-
-```tsx
-import type { NavPageSlot } from "@/components/ui/nav-stack";
-
-function MyTitleBar(props: { page: NavPageSlot; title: string }) {
-  const page = props.page;
-  return (
-    <View style={navPageLook().header()}>
-      <If when={page.pages() > 1}>
-        <IconButton accessibilityLabel="Back" onPress={() => page.back()}>
-          <Icon icon={ChevronLeft} {...navPageLook().backGlyph()} />
-        </IconButton>
-      </If>
-      <Text style={navPageLook().title()}>{props.title}</Text>
-    </View>
-  );
-}
-```
+A header that is none of this is content of the app's: draw it from the theme's header roles —
+`header.headerStyle`'s fill, text color and accent, which `PageHeader` wears — and answer Back with
+the page's slot.
 
 It is a function, not a bare element, because `nsh/base` mounts the header in the page's own header
 host: what the page provides around its content does not reach there, so an element passed as
@@ -202,21 +184,20 @@ the accent, which is what the desktop header wears already.
 
 On iOS `headerLargeTitle` is the platform's: a large title in the content that shrinks into the bar
 as the page scrolls. The desktops and the web have no such header, so the page draws one: the large
-title is the first thing in the `Scroll`, and a header of the app's own keeps the small title in the
-bar once the large one has scrolled past.
+title is the first thing in the `Scroll`, and a `PageHeader` keeps the small title in the bar once
+the large one has scrolled past.
 
 ```tsx
 const offset = signal(0);
 
 <NavPage
   title="Library"
-  header={() => (
-    <View style={navPageLook().header()}>
-      <IconButton accessibilityLabel="Back" onPress={() => nav.pop()}>
-        <Icon icon={ChevronLeft} {...navPageLook().backGlyph()} />
-      </IconButton>
-      <Text style={navPageLook().title()}>{() => (offset() > 40 ? "Library" : "")}</Text>
-    </View>
+  header={(page) => (
+    <PageHeader
+      title={() => (offset() > 40 ? "Library" : "")}
+      above={() => page.pages() > 1}
+      back={() => page.back()}
+    />
   )}
 >
   <Scroll onScroll={(event) => offset.set(Math.round(event.offset.y))}>
@@ -228,9 +209,9 @@ const offset = signal(0);
 ```
 
 The header keeps its height and only its title changes, so the content starts under the bar at every
-offset — which is what the platform's large title does there too. The header is a function so the
-page closes its own offset over it, and the title's child is an accessor, so the title re-reads the
-offset as the page moves.
+offset — which is what the platform's large title does there too. `PageHeader`'s `title` takes a
+`Live<string>`, so the function is read again as the page moves; the header is a function so the
+page closes its own offset over it.
 
 ### Asking before leaving
 
@@ -299,7 +280,7 @@ disappears the moment the text does.
 
 | Prop        | Type                     | Default |
 | ----------- | ------------------------ | ------- |
-| `title`     | `string`                 |         |
+| `title`     | `Live<string>`           |         |
 | `right`     | `JSX.Element`            |         |
 | `back`      | `() => void`             |         |
 | `above`     | `() => boolean`          |         |
@@ -318,6 +299,3 @@ disappears the moment the text does.
 | `header` | `NavPageHeader` |         |
 
 <!-- /api -->
-
-The page's look — spread it on the views it names, or read its words for content of your own:
-`navPageLook()` (`page`, `header`, `title`, `backGlyph`).
