@@ -55,7 +55,7 @@ export const shadcn = defineTheme({
       warning: "oklch(0.828 0.189 84.429)",
       destructive: "oklch(0.704 0.191 22.216)",
     },
-    tintAlpha: { light: 0.1, dark: 0.1 },
+    tintAlpha: { dark: 0.1 },
     chart: {
       light: [
         "oklch(0.646 0.222 41.116)",
@@ -95,7 +95,6 @@ export const shadcn = defineTheme({
   },
   surfaces: {
     chrome: {
-      shadow: null,
       light: { background: "oklch(0.985 0 0)", border: "border" },
       dark: { background: "oklch(0.205 0 0)", border: "oklch(1 0 0 / 0.1)" },
     },
@@ -107,7 +106,7 @@ export const shadcn = defineTheme({
     },
     plate: {
       shadow: "sm",
-      light: { background: "card", border: "transparent" },
+      light: { border: "transparent" },
       dark: { background: { color: "input", alpha: 0.3 }, border: "input" },
     },
     overlay: { background: "card" },
@@ -179,9 +178,9 @@ export const shadcn = defineTheme({
       mark: { pointer: 8, touch: 10 },
     },
     switch: {
-      track: { pointer: [32, 18], touch: [44, 24] },
+      track: { pointer: [32, 18] },
       trackOffFace: { light: "input", dark: "oklch(0.28969 0 0)" },
-      small: { track: { pointer: [24, 14], touch: [36, 20] } },
+      small: { track: { pointer: [24, 14] } },
       edge: { off: 0, on: 0, color: "none" },
       knob: {
         background: { light: "background", dark: "foreground" },
@@ -191,13 +190,15 @@ export const shadcn = defineTheme({
         checkedBorder: "transparent",
       },
     },
-    slider: {
+    rail: {
       face: "muted",
       shade: "none",
       edge: { color: "none", width: 0 },
+    },
+    slider: {
       knob: {
-        size: { pointer: 16, touch: 20 },
-        pressed: { pointer: 16, touch: 32 },
+        size: { pointer: 16 },
+        pressed: { pointer: 16 },
         background: { light: "background", dark: "foreground" },
         gradient: null,
         border: "primary",

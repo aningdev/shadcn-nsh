@@ -1320,6 +1320,19 @@ function resolveFaceExpr(expr: FaceExpr | "none" | null | undefined): ResolvedFa
   return { kind: "color", style: { backgroundColor: color }, color };
 }
 
+/** A face's fill alone (`{ surface }` takes that surface's background). */
+function resolveFaceFill(expr: FaceExpr | "none" | null | undefined): string | null {
+  return resolveFaceExpr(expr)?.color ?? null;
+}
+
+/**
+ * A face expression's fill as a CSS color, at the active appearance: `{ surface }` takes the
+ * surface's background, `"none"` and `null` are `null`.
+ */
+export function faceColor(expr: ModeOrFlat<FaceExpr | "none">): string | null {
+  return resolveFaceFill(readMode(expr));
+}
+
 /**
  * A state surface drawn over a rest style that wears an edge line (the raised surface's bevel) while
  * it states none of its own: the line must go, so the style says the rest shade alone.
@@ -1481,7 +1494,7 @@ function control0<K extends keyof ThemeSpec["controls"]>(name: K): ResolvedContr
         box,
         corner,
         cell: resolveCorner(ch.cell),
-        face: resolveColor(ch.face),
+        face: faceColor(ch.face),
         shadeShadow: ch.shade === "none" ? "none" : (surfaceShadow(ch.shade) ?? "none"),
         edgeWidth: edgeColor === null ? 0 : edgeW,
         edgeColor,
@@ -1510,7 +1523,7 @@ function control0<K extends keyof ThemeSpec["controls"]>(name: K): ResolvedContr
         height: track[1],
         smallWidth: smallTrack[0],
         smallHeight: smallTrack[1],
-        trackOffFace: resolveColor(sw.trackOffFace) ?? colors.muted,
+        trackOffFace: faceColor(sw.trackOffFace) ?? colors.muted,
         edgeOff: readTiered(sw.edge.off),
         edgeOn: readTiered(sw.edge.on),
         edgeColor: sw.edge.color === "none" ? null : resolveColor(sw.edge.color),
@@ -1545,6 +1558,21 @@ function control0<K extends keyof ThemeSpec["controls"]>(name: K): ResolvedContr
         },
       } as ResolvedControlMap[K];
     }
+    case "rail": {
+      const r = c.rail;
+      const grooveColor = faceColor(r.face) ?? colors.muted;
+      const shadeShadow = r.shade === "none" ? "none" : (surfaceShadow(r.shade) ?? "none");
+      const edgeColor = r.edge.color === "none" ? null : resolveColor(r.edge.color);
+      return {
+        face: grooveColor,
+        shadow: optionalEdgeShadow(
+          edgeColor ?? undefined,
+          typeof shadeShadow === "string" ? shadeShadow : undefined,
+          r.edge.width,
+        ),
+        hasShade: r.shade !== "none",
+      } as ResolvedControlMap[K];
+    }
     case "slider": {
       const sl = c.slider;
       const knob = resolveBoxSize(sl.knob.size);
@@ -1552,9 +1580,6 @@ function control0<K extends keyof ThemeSpec["controls"]>(name: K): ResolvedContr
       const grad = readMode(sl.knob.gradient ?? null);
       const border = resolveColor(sl.knob.border);
       const shadow = resolveShadow(sl.knob.shadow);
-      const grooveColor = resolveColor(sl.face) ?? colors.muted;
-      const shadeShadow = sl.shade === "none" ? "none" : (surfaceShadow(sl.shade) ?? "none");
-      const edgeColor = sl.edge.color === "none" ? null : resolveColor(sl.edge.color);
       return {
         rail: readTiered(sl.rail),
         band: readTiered(sl.band),
@@ -1571,13 +1596,6 @@ function control0<K extends keyof ThemeSpec["controls"]>(name: K): ResolvedContr
         hasKnobEdge: border !== null && border !== "transparent",
         knobEdgeColor: border,
         knobShadow: shadow,
-        grooveColor,
-        grooveShadow: optionalEdgeShadow(
-          edgeColor ?? undefined,
-          typeof shadeShadow === "string" ? shadeShadow : undefined,
-          sl.edge.width,
-        ),
-        hasGrooveShade: sl.shade !== "none",
         dot: sl.knob.dot
           ? {
               size: readTiered(sl.knob.dot.size),
@@ -1588,21 +1606,8 @@ function control0<K extends keyof ThemeSpec["controls"]>(name: K): ResolvedContr
           : null,
       } as ResolvedControlMap[K];
     }
-    case "progress": {
-      const pr = c.progress;
-      const grooveColor = resolveColor(pr.face) ?? colors.muted;
-      const shadeShadow = pr.shade === "none" ? "none" : surfaceShadow(pr.shade);
-      const edgeColor = pr.edge.color === "none" ? null : resolveColor(pr.edge.color);
-      return {
-        height: pr.height,
-        grooveColor,
-        grooveShadow: optionalEdgeShadow(
-          edgeColor ?? undefined,
-          typeof shadeShadow === "string" ? shadeShadow : undefined,
-          pr.edge.width,
-        ),
-      } as ResolvedControlMap[K];
-    }
+    case "progress":
+      return { height: c.progress.height } as ResolvedControlMap[K];
     case "spinner":
       return { trackOpacity: c.spinner.trackOpacity } as ResolvedControlMap[K];
     case "popup":
@@ -1621,7 +1626,7 @@ function control0<K extends keyof ThemeSpec["controls"]>(name: K): ResolvedContr
     case "tabs": {
       const tr = c.tabs.track;
       return {
-        face: resolveColor(tr.face),
+        face: faceColor(tr.face),
         edge: tr.edge === "none" ? null : resolveColor(tr.edge),
         corner: resolveCorner(tr.corner),
       } as ResolvedControlMap[K];
@@ -1720,7 +1725,16 @@ export interface ResolvedControlMap {
     readonly feedback: "none" | "expand";
     readonly knobStyle: (checked: boolean) => ViewStyle;
   };
+  rail: {
+    /** The groove's unfilled fill. */
+    readonly face: string;
+    /** The groove's edge and shaded inner shadow; `undefined` when it has neither. */
+    readonly shadow: string | undefined;
+    /** Whether the groove rests in a surface (`rail.shade` is not `"none"`). */
+    readonly hasShade: boolean;
+  };
   slider: {
+    /** The groove's thickness. */
     readonly rail: number;
     readonly band: number;
     readonly knobWidth: number;
@@ -1731,9 +1745,6 @@ export interface ResolvedControlMap {
     readonly hasKnobEdge: boolean;
     readonly knobEdgeColor: string | null;
     readonly knobShadow: string | undefined;
-    readonly grooveColor: string;
-    readonly grooveShadow: string | undefined;
-    readonly hasGrooveShade: boolean;
     /** An accent dot inside the outer disc. `null` when the theme sets none, which leaves the thumb one disc. */
     readonly dot: {
       readonly size: number;
@@ -1744,8 +1755,6 @@ export interface ResolvedControlMap {
   };
   progress: {
     readonly height: number;
-    readonly grooveColor: string;
-    readonly grooveShadow: string | undefined;
   };
   spinner: { readonly trackOpacity: number };
   popup: { readonly corner: number };

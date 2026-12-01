@@ -26,7 +26,7 @@ export const solidGlass = defineTheme({
   label: "Solid Glass",
   extends: base,
   tokens: {
-    radius: { control: 11, container: 14, modal: 20, curve: "continuous" },
+    radius: { control: 11, container: 14, modal: 20 },
     fixed: { scrim: "oklch(0 0 0 / 0.5)" },
     light: {
       background: "oklch(0.925 0.007 265)",
@@ -74,7 +74,7 @@ export const solidGlass = defineTheme({
       warning: "oklch(0.77 0.15 62)",
       destructive: "oklch(0.704 0.191 22.216)",
     },
-    tintAlpha: { light: 0.1, dark: 0.1 },
+    tintAlpha: { dark: 0.1 },
     tints: {
       light: { brand: "oklch(0.68 0.13 165 / 0.12)" },
       dark: { brand: "oklch(0.78 0.13 166 / 0.15)" },
@@ -120,7 +120,6 @@ export const solidGlass = defineTheme({
   },
   surfaces: {
     chrome: {
-      shadow: null,
       light: { background: "oklch(0.9 0.008 265)", border: "line" },
       dark: { background: "oklch(0.12 0 0)", border: "line" },
     },
@@ -163,7 +162,6 @@ export const solidGlass = defineTheme({
       },
     },
     inverse: {
-      foreground: "foreground",
       effect: { kind: "specular-rim", intensity: 0.3 },
       light: {
         background: { color: "popover", alpha: 0.82 },
@@ -242,7 +240,7 @@ export const solidGlass = defineTheme({
     presets: {
       popoverEnter: { spring: "smooth" },
       dialogEnter: { spring: "bouncy" },
-      indicatorGlide: { timing: "fast", spring: "snappy" },
+      indicatorGlide: { spring: "snappy" },
       reveal: { spring: "smooth" },
       themeSwitch: { kind: "dissolve", duration: 260 },
     },
@@ -254,29 +252,22 @@ export const solidGlass = defineTheme({
       focus: { color: "ring" },
     },
     switch: {
-      trackOffFace: { light: "oklch(0.96648 0.00454 258.325)", dark: "oklch(0.27274 0 0)" },
       knob: {
-        background: { light: "oklch(1 0 0)", dark: "oklch(0.97 0 0)" },
+        background: { dark: "oklch(0.97 0 0)" },
         gradient: null,
         border: "transparent",
         checkedBackground: "primary-foreground",
         checkedBorder: "transparent",
       },
     },
-    slider: {
+    rail: {
       face: { light: "oklch(0.3 0.02 265 / 0.15)", dark: "oklch(1 0 0 / 0.13)" },
+    },
+    slider: {
       knob: {
-        background: { light: "oklch(1 0 0)", dark: "oklch(0.97 0 0)" },
+        background: { dark: "oklch(0.97 0 0)" },
         gradient: null,
         border: "transparent",
-      },
-    },
-    progress: {
-      face: { light: "oklch(0.3 0.02 265 / 0.15)", dark: "oklch(1 0 0 / 0.13)" },
-    },
-    tabs: {
-      track: {
-        face: { light: "oklch(0.96648 0.00454 258.325)", dark: "oklch(0.27274 0 0)" },
       },
     },
   },

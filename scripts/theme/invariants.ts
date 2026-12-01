@@ -4,6 +4,9 @@
 import { resolveMaterial } from "../../packages/theme/materials";
 import {
   SHARED_TYPE_SCALE,
+  inheritedSpec,
+  isAtomicThemeValue,
+  themePatch,
   type AppTheme,
   type MotionSpringSpec,
   type SurfaceLayer,
@@ -134,6 +137,45 @@ function layerColor(
   return undefined;
 }
 
+/** Keys of a theme's source patch that are not appearance values. */
+const PATCH_IDENTITY = new Set(["id", "label", "extends", "paradigm", "meta"]);
+
+/** A palette is stated whole in a theme's source; its colours are not appearance overrides. */
+const PALETTE_PATHS = new Set(["tokens.light", "tokens.dark"]);
+
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+/**
+ * Fail on a sparse override that restates what it inherits: the value can only drift from the
+ * parent, and deleting the line resolves to the same thing. Palettes (`tokens.light` / `dark`) are
+ * stated whole on purpose and are left out; an atomic value (`{ surface }`, a timing pair, a
+ * spring) is compared as a whole.
+ */
+function checkInheritedOverrides(entry: AppTheme, fail: (message: string) => void): void {
+  const patch = themePatch(entry);
+  const inherited = inheritedSpec(entry);
+  if (patch === undefined || inherited === undefined) return;
+
+  const walk = (node: unknown, base: unknown, at: string) => {
+    if (node === undefined || PALETTE_PATHS.has(at)) return;
+    if (node === null || !isObject(node) || isAtomicThemeValue(node)) {
+      if (base !== undefined && JSON.stringify(node) === JSON.stringify(base)) {
+        fail(`overrides \`${at}\` with the value it inherits (${JSON.stringify(node)}); delete it`);
+      }
+      return;
+    }
+    for (const [key, value] of Object.entries(node)) {
+      walk(value, isObject(base) ? base[key] : undefined, at === "" ? key : `${at}.${key}`);
+    }
+  };
+
+  for (const [key, value] of Object.entries(patch)) {
+    if (PATCH_IDENTITY.has(key)) continue;
+    walk(value, (inherited as unknown as Record<string, unknown>)[key], key);
+  }
+}
+
 /**
  * Validate ergonomics (pointer vs touch bounds and hit targets), control geometry safety,
  * motion timing/spring physics stability, feedback opacity/scale bounds, and material opacity floors.
@@ -144,6 +186,9 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
   const { id, spec } = entry;
   const tag = `theme(${id})`;
   const fail = (m: string) => failures.push(`${tag}: ${m}`);
+
+  // 0. A sparse override that restates what it inherits
+  checkInheritedOverrides(entry, fail);
 
   // 1. Radii monotonicity
   const { control: rControl, container: rContainer, modal: rModal } = spec.tokens.radius;

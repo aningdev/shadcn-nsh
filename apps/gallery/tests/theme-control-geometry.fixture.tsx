@@ -5,9 +5,9 @@ import {
   controlHeight,
   currentTheme,
   EDGE_WIDTH,
+  faceColor,
   insetEdge,
   outerEdge,
-  resolveColor,
   selectTheme,
   stroke,
   tints,
@@ -31,8 +31,8 @@ import {
 } from "../../../packages/ui";
 import { controlSize } from "../../../packages/ui/lib/surface";
 
-/** The theme's slider band (`slider.face`), resolved for the appearance in use. */
-const sliderFace = () => resolveColor(activeSpec().controls.slider.face);
+/** The theme's rail fill (`rail.face`), resolved for the appearance in use. */
+const railFace = () => faceColor(activeSpec().controls.rail.face);
 
 /** The switch track and the thumb class its look builds from the theme's `switch` recipe. */
 function switchLine(small = false) {
@@ -80,16 +80,17 @@ const choiceBox = () => control("choice");
  * the groove's colour and edge, and the dot a ringed knob leaves open. */
 const sliderLine = () => {
   const sl = control("slider");
+  const r = control("rail");
   const dot = sl.dot ? `${sl.dot.size}/${sl.dot.hover}/${sl.dot.pressed}` : "none";
   return [
     sl.rail,
     sl.band,
     `${sl.knobWidth}x${sl.knobHeight}`,
-    Boolean(sl.grooveShadow),
-    sl.grooveColor === sliderFace(),
-    sl.grooveColor === tints.brand,
-    sl.grooveColor === colors.input,
-    sl.grooveColor === colors.secondary,
+    Boolean(r.shadow),
+    r.face === railFace(),
+    r.face === tints.brand,
+    r.face === colors.input,
+    r.face === colors.secondary,
     dot,
   ].join("|");
 };

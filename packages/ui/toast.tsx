@@ -513,7 +513,7 @@ function ToastItem(props: { entry: ToastEntry }) {
               marginTop: 6,
               borderRadius: 2,
               overflow: "hidden",
-              backgroundColor: control("progress").grooveColor,
+              backgroundColor: control("rail").face,
             }}
           >
             <View

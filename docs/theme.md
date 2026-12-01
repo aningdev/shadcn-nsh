@@ -37,11 +37,11 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 | `surfaces`       | 11 个结构面（`chrome` 是页面旁的窗口框层：侧边栏与它上方的标题栏带，无投影）                            |
 | `feedback`       | `hover` / `press` / `focus` / `disabled` / `passive`                                                    |
 | `motion`         | 四档时长、弹簧、入场与主题切换预设                                                                      |
-| `controls`       | 12 组控件槽                                                                                             |
+| `controls`       | 13 组控件槽                                                                                             |
 | `systemControls` | 由系统来画控件的平台（`"ios"`、`"android"`），可选；见下文「系统控件」                                  |
 | `meta`           | 给人读的概述、对比度豁免 `contrastWaivers`、不上格尺寸的 `scaleCitations`                               |
 
-`defineTheme` 的合并顺序：被扩展的主题，然后 L1 `paradigm`（`expandParadigm`，六个轴，不留在解析后的 spec 上），然后这次调用自己的 L2 字段。L2 胜出。材质与 `effect` 整份替换，不能拼出半个 `kind`。
+`defineTheme` 的合并顺序：被扩展的主题，然后 L1 `paradigm`（`expandParadigm`，六个轴，不留在解析后的 spec 上），然后这次调用自己的 L2 字段。L2 胜出。材质与 `effect` 整份替换，不能拼出半个 `kind`。稀疏覆写只写差异：与继承值相同的行会被 `check:theme` 拒绝，`tokens.light` / `tokens.dark` 的调色板整份写出，不在此列。
 
 组件不读 JSON。颜色用 `colors` / `tints` / `chart`，面用 `surface(role)`，槽用 `control(name)`，都在 JSX 或 getter 里读。
 
@@ -67,7 +67,9 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 
 ## 控件槽位
 
-12 组，组件按值画一种画法，不按主题名分支。边宽 `0` 或边色等于底就是填充；`"full"` 是胶囊；旋钮按下尺寸与静止相同则没有形变，不同则绕中心变大（`expand`）；按下不让旋钮离开原位，桌面端松开时按下态先于新值结束，偏移的旋钮会先回弹再滑走。
+13 组，组件按值画一种画法，不按主题名分支。边宽 `0` 或边色等于底就是填充；`"full"` 是胶囊；旋钮按下尺寸与静止相同则没有形变，不同则绕中心变大（`expand`）；按下不让旋钮离开原位，桌面端松开时按下态先于新值结束，偏移的旋钮会先回弹再滑走。
+
+面（`face`、`trackOffFace`、`rail.face` 等）可以写 `{ surface: <role> }`，取该层角色的底；轨道、关态开关与选择框的井这样复用 `{ surface: "inset" }`，一个主题改凹槽色只改一处。
 
 | 槽         | 主题通常在这里分叉                                                                                                                      |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -76,8 +78,9 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 | `field`    | 底色（静止、悬停、焦点）、静止时铺的表面、四边还是只有底边、焦点画法、选择器触发器静止时的样子                                          |
 | `choice`   | 盒尺寸、圆角、未选底、边宽、勾选后面；选中点 `mark`，可选 `markHover` / `markPressed` / `markEdge`；网格单元（日历的日期）的圆角 `cell` |
 | `switch`   | 轨道与旋钮的宽高、关时的边、按下时旋钮是否变大                                                                                          |
-| `slider`   | 轨高、旋钮尺寸、盘内的强调点 `knob.dot`（WinUI）                                                                                        |
-| `progress` | 条高与槽的面                                                                                                                            |
+| `rail`     | 滑杆与进度条共用的轨道：未填的底、借用的表面阴影、边色与边宽                                                                            |
+| `slider`   | 轨高、带宽、旋钮尺寸、盘内的强调点 `knob.dot`（WinUI）                                                                                  |
+| `progress` | 条高                                                                                                                                    |
 | `spinner`  | 槽的不透明度（`0` 是无槽）                                                                                                              |
 | `popup`    | 弹出层圆角                                                                                                                              |
 | `list`     | 行的聚焦高亮、指针悬停色与行边                                                                                                          |
@@ -96,9 +99,11 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 2. 至少两套平台主题（`apple`、`material`、`winui`）在这里取不同的值，依据写在各自的 README。
 3. 是值，不是结构：组件按值画同一种画法，不因槽值换一套布局。
 
-新槽按它服务的层或角色命名，不按组件命名。过不了第 1 条、只属于一个组件的差异，留在该组件的 look 里，从已有的值推出来。
+新槽按它服务的层或角色命名，不按组件命名。过不了第 1 条、只属于一个组件的差异，留在该组件的 look 里，从已有的值推出来。门槛只管新键，不回溯已有键：已有键按现行契约为准。
 
-每套主题今天的值在 [`theme-values.md`](theme-values.md)。平台有意不做的原生差异写在 `themes/apple`、`themes/material`、`themes/winui` 的 README，不在组件里加分支。
+控件组按控件命名（`slider`、`progress`），两件控件共用的轨道按角色叫 `rail`；组内的值按角色命名（`face`、`shade`、`edge`、`ink`、`height`），不为某个组件的部位另起一套。
+
+[`theme-values.md`](theme-values.md) 列出五套基准主题（NSH Gallery、shadcn/ui、Apple、Material、WinUI）解析后的值；`solid-glass` 是玻璃示例主题，不在列。平台有意不做的原生差异写在 `themes/apple`、`themes/material`、`themes/winui` 的 README，不在组件里加分支。
 
 ## 系统控件
 

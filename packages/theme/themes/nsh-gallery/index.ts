@@ -336,10 +336,7 @@ export const baseSpec: ThemeSpec = {
     },
     switch: {
       track: { pointer: [36, 20], touch: [44, 24] },
-      trackOffFace: {
-        light: "oklch(0.96124 0.00414 271.369)",
-        dark: "oklch(0.23027 0.01247 264.293)",
-      },
+      trackOffFace: { surface: "inset" },
       small: {
         track: { pointer: [28, 16], touch: [36, 20] },
         knob: { pointer: 12, touch: 16 },
@@ -373,15 +370,17 @@ export const baseSpec: ThemeSpec = {
         checkedGradient: null,
       },
     },
-    slider: {
-      rail: { pointer: 6, touch: 8 },
-      band: { pointer: 20, touch: 32 },
+    rail: {
       face: {
         light: "oklch(0.93714 0.00417 271.368)",
         dark: "oklch(0.33232 0.01134 264.409)",
       },
       shade: "inset",
       edge: { color: "border", width: 1 },
+    },
+    slider: {
+      rail: { pointer: 6, touch: 8 },
+      band: { pointer: 20, touch: 32 },
       knob: {
         size: { pointer: 14, touch: 20 },
         pressed: { pointer: 14, touch: 32 },
@@ -402,12 +401,6 @@ export const baseSpec: ThemeSpec = {
     },
     progress: {
       height: 6,
-      face: {
-        light: "oklch(0.93714 0.00417 271.368)",
-        dark: "oklch(0.33232 0.01134 264.409)",
-      },
-      shade: "inset",
-      edge: { color: "border", width: 1 },
     },
     spinner: { trackOpacity: 0.25 },
     popup: { corner: "container" },
@@ -420,10 +413,7 @@ export const baseSpec: ThemeSpec = {
     },
     tabs: {
       track: {
-        face: {
-          light: "oklch(0.96124 0.00414 271.369)",
-          dark: "oklch(0.23027 0.01247 264.293)",
-        },
+        face: { surface: "inset" },
         edge: "border",
         corner: "full",
       },

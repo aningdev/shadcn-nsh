@@ -6,7 +6,7 @@
  * 2. `metrics`  — pointer/touch dimensions, icon sizes, strokes, and per-role font weight/tracking
  * 3. `surfaces` — 11 semantic surface layers + per-appearance elevation scales (no finish-fields allowlist)
  * 4. `feedback` & `motion` — unified hover/press/focus/disabled feedback primitives and motion timings/presets
- * 5. `controls` — 12 sparse control recipes with numerical/degenerate defaults (no theme-ID branches)
+ * 5. `controls` — 13 sparse control recipes with numerical/degenerate defaults (no theme-ID branches)
  *
  * L1 `ThemeParadigm` (`paradigm.ts`) is an authoring shorthand. `defineTheme` expands it into these
  * L2 fields and does not store `paradigm` on the resolved `ThemeSpec`.
@@ -101,7 +101,10 @@ export type ColorExpr =
   | { readonly color: AnyColorKey; readonly alpha: number }
   | { readonly tint: "brand" | ToneColorKey; readonly alpha?: number };
 
-/** Reference to a surface or color face in a control slot. */
+/**
+ * Reference to a surface or color face in a control slot. `{ surface }` takes that surface layer's
+ * fill, so a groove that is a theme's inset well is written `{ surface: "inset" }`.
+ */
 export type FaceExpr = ColorExpr | { readonly surface: SurfaceRole };
 
 /** Elevation shadow scale per appearance. */
@@ -467,7 +470,8 @@ export interface ControlsSpec {
     readonly corner: TieredOrFlat<SlotCorner>;
     /** A choice that is a cell of a grid (a calendar's day): its corner, at most half the cell, so `"full"` is a disc. */
     readonly cell: SlotCorner;
-    readonly face: ModeOrFlat<ColorExpr | "none">;
+    /** The empty box's fill; a theme whose boxes rest in its well writes `{ surface: "inset" }`. */
+    readonly face: ModeOrFlat<FaceExpr | "none">;
     readonly shade: SurfaceRole | "none";
     readonly edge: {
       readonly width: number;
@@ -478,12 +482,9 @@ export interface ControlsSpec {
     readonly radioChecked: { readonly face: FaceExpr | "none" };
     /** The checked radio's dot at rest. Checkbox marks do not read it. */
     readonly mark: TieredOrFlat<number>;
-    /**
-     * The checked radio's dot under the pointer. Omitted, it stays `mark`, so a theme that
-     * never sets it draws today's one size.
-     */
+    /** The checked radio's dot under the pointer; omitted, it is `mark`. */
     readonly markHover?: TieredOrFlat<number>;
-    /** The checked radio's dot while pressed. Omitted, it stays `mark`. */
+    /** The checked radio's dot while pressed; omitted, it is `mark`. */
     readonly markPressed?: TieredOrFlat<number>;
     /**
      * A 1-point stroke inside the checked radio's dot, in one color all round (WinUI's glyph
@@ -493,7 +494,8 @@ export interface ControlsSpec {
   };
   readonly switch: {
     readonly track: TieredOrFlat<readonly [number, number]>;
-    readonly trackOffFace: ModeOrFlat<ColorExpr>;
+    /** The track's off fill; a theme whose off track is its well writes `{ surface: "inset" }`. */
+    readonly trackOffFace: ModeOrFlat<FaceExpr>;
     readonly small: {
       readonly track: TieredOrFlat<readonly [number, number]>;
       readonly knob: TieredOrFlat<SlotSize>;
@@ -517,12 +519,17 @@ export interface ControlsSpec {
       readonly checkedGradient?: ModeOrFlat<string | null>;
     };
   };
-  readonly slider: {
-    readonly rail: TieredOrFlat<number>;
-    readonly band: TieredOrFlat<number>;
-    readonly face: ModeOrFlat<ColorExpr>;
+  readonly rail: {
+    /** The groove's unfilled fill; `{ surface: "inset" }` is a theme's inset well. */
+    readonly face: ModeOrFlat<FaceExpr>;
+    /** The surface whose shadow the groove rests in; `"none"` draws none. */
     readonly shade: SurfaceRole | "none";
     readonly edge: { readonly color: ColorExpr | "none"; readonly width: number };
+  };
+  readonly slider: {
+    /** The groove's thickness. */
+    readonly rail: TieredOrFlat<number>;
+    readonly band: TieredOrFlat<number>;
     readonly knob: {
       readonly size: TieredOrFlat<SlotSize>;
       readonly pressed: TieredOrFlat<SlotSize>;
@@ -541,9 +548,6 @@ export interface ControlsSpec {
   };
   readonly progress: {
     readonly height: number;
-    readonly face: ModeOrFlat<ColorExpr>;
-    readonly shade: SurfaceRole | "none";
-    readonly edge: { readonly color: ColorExpr | "none"; readonly width: number };
   };
   readonly spinner: {
     readonly trackOpacity: number;
@@ -562,7 +566,8 @@ export interface ControlsSpec {
   };
   readonly tabs: {
     readonly track: {
-      readonly face: ModeOrFlat<ColorExpr | "none">;
+      /** The track's fill; a theme whose track is its well writes `{ surface: "inset" }`. */
+      readonly face: ModeOrFlat<FaceExpr | "none">;
       readonly edge: ColorExpr | "none";
       readonly corner: SlotCorner;
     };
@@ -672,7 +677,11 @@ const isMaterialOrEffect = (v: Record<string, unknown>): boolean =>
     v.kind === "specular-rim" ||
     v.kind === "paper-grain");
 
-const isAtomicObject = (v: Record<string, unknown>): boolean =>
+/**
+ * A value `deepMerge` replaces as a whole rather than descending into: a colour reference, a tint,
+ * a surface face, a timing pair, or a spring.
+ */
+export const isAtomicThemeValue = (v: Record<string, unknown>): boolean =>
   isMaterialOrEffect(v) ||
   ("color" in v &&
     typeof v.color === "string" &&
@@ -687,7 +696,7 @@ function deepMerge<T>(base: T, patch: unknown): T {
   if (patch === undefined) return base;
   if (patch === null || typeof patch !== "object" || Array.isArray(patch)) return patch as T;
   if (!isPlainObject(base) || !isPlainObject(patch)) return patch as T;
-  if (isAtomicObject(patch) || isAtomicObject(base)) return patch as T;
+  if (isAtomicThemeValue(patch) || isAtomicThemeValue(base)) return patch as T;
   const out: Record<string, unknown> = { ...base };
   for (const [k, v] of Object.entries(patch)) {
     if (v === undefined) continue;
@@ -807,6 +816,9 @@ function mergeTokens(base: TokensSpec, patch: ThemePatch["tokens"]): TokensSpec 
   };
 }
 
+/** Source patch of each theme built with `extends`, for tooling (`themePatch`). */
+const patches = new WeakMap<AppTheme, ThemePatch>();
+
 /**
  * Create a complete `ThemeSpec` and runtime `AppTheme` from either a full `ThemeSpec` or a sparse
  * patch extending another theme. When `paradigm` is set, the merge order is the extended theme,
@@ -835,10 +847,26 @@ export function defineTheme(input: ThemeSpec | ThemePatch): AppTheme {
           meta: input.meta,
         }
       : (input as ThemeSpec);
-  return {
+  const theme: AppTheme = {
     id: spec.id,
     label: spec.label,
     theme: compileNshTheme(spec),
     spec,
   };
+  if ("extends" in input) patches.set(theme, input);
+  return theme;
+}
+
+/** The sparse patch a theme was built from, or `undefined` for a full spec (`nsh-gallery`). */
+export function themePatch(theme: AppTheme): ThemePatch | undefined {
+  return patches.get(theme);
+}
+
+/** What a theme's patch overrides: its parent spec after any paradigm expansion. */
+export function inheritedSpec(theme: AppTheme): ThemeSpec | undefined {
+  const patch = patches.get(theme);
+  if (patch === undefined) return undefined;
+  return patch.paradigm
+    ? withParadigm(patch.extends, expandParadigm(patch.paradigm))
+    : patch.extends;
 }

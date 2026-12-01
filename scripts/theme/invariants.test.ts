@@ -47,9 +47,25 @@ describe("validateThemeInvariants", () => {
     );
 
     const validFullBleed = patch({
-      metrics: { item: { pointer: { inset: 4, pad: 8 }, touch: { inset: 0, pad: 16 } } },
+      metrics: { item: { touch: { inset: 0, pad: 16 } } },
     });
     expect(validateThemeInvariants(validFullBleed)).toEqual([]);
+  });
+
+  test("rejects an override that restates what it inherits", () => {
+    const restated = patch({
+      metrics: { hit: { touch: 44 } },
+      feedback: { press: { scale: 0.97 } },
+    });
+    expect(validateThemeInvariants(restated)).toContainEqual(
+      expect.stringContaining("overrides `metrics.hit.touch` with the value it inherits (44)"),
+    );
+    expect(validateThemeInvariants(restated)).toContainEqual(
+      expect.stringContaining("overrides `feedback.press.scale` with the value it inherits (0.97)"),
+    );
+
+    // A sparse patch that states only differences is clean.
+    expect(validateThemeInvariants(patch({ metrics: { hit: { touch: 48 } } }))).toEqual([]);
   });
 
   test("rejects invalid switch knob overflow, slider touch band, and choice touch size", () => {
