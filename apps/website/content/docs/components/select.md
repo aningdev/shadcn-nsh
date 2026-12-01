@@ -204,19 +204,20 @@ The root owns the open flag and the value; `SelectContent` mounts [`nsh/base` Se
 
 <!-- api:SelectTrigger -->
 
-| Prop                 | Type                     | Default |
-| -------------------- | ------------------------ | ------- |
-| `id`                 | `string`                 |         |
-| `children`           | `string \| JSX.Element`  |         |
-| `icon`               | `IconNode`               |         |
-| `lead`               | `JSX.Element`            |         |
-| `invalid`            | `boolean`                | `false` |
-| `clearable`          | `boolean`                |         |
-| `variant`            | `"default" \| "outline"` |         |
-| `chevron`            | `boolean`                |         |
-| `style`              | `StyleProp<ViewStyle>`   |         |
-| `testID`             | `string`                 |         |
-| `accessibilityLabel` | `string`                 |         |
+| Prop                       | Type                     | Default |
+| -------------------------- | ------------------------ | ------- |
+| `id`                       | `string`                 |         |
+| `children`                 | `string \| JSX.Element`  |         |
+| `icon`                     | `IconNode`               |         |
+| `lead`                     | `JSX.Element`            |         |
+| `invalid`                  | `boolean`                | `false` |
+| `clearable`                | `boolean`                |         |
+| `variant`                  | `"default" \| "outline"` |         |
+| `chevron`                  | `boolean`                |         |
+| `style`                    | `StyleProp<ViewStyle>`   |         |
+| `testID`                   | `string`                 |         |
+| `accessibilityLabel`       | `string`                 |         |
+| `accessibilityDescribedBy` | `ViewRef`                |         |
 
 <!-- /api -->
 
@@ -267,23 +268,24 @@ The root owns the open flag and the value; `SelectContent` mounts [`nsh/base` Se
 
 <!-- api:Picker -->
 
-| Prop                 | Type                                           | Default |
-| -------------------- | ---------------------------------------------- | ------- |
-| `title`              | `string`                                       |         |
-| `open`               | `boolean`                                      |         |
-| `disabled`           | `boolean`                                      |         |
-| `placeholder`        | `boolean`                                      |         |
-| `clearable`          | `boolean`                                      |         |
-| `invalid`            | `boolean`                                      |         |
-| `icon`               | `IconNode`                                     |         |
-| `lead`               | `JSX.Element`                                  |         |
-| `chevron`            | `boolean`                                      |         |
-| `variant`            | `"default" \| "outline"`                       |         |
-| `class`              | `string`                                       |         |
-| `classList`          | `Record<string, boolean \| null \| undefined>` |         |
-| `style`              | `StyleProp<ViewStyle>`                         |         |
-| `testID`             | `string`                                       |         |
-| `ref`                | `ViewRef \| ((view: ViewRef) => void)`         |         |
-| `accessibilityLabel` | `string`                                       |         |
+| Prop                       | Type                                           | Default |
+| -------------------------- | ---------------------------------------------- | ------- |
+| `title`                    | `string`                                       |         |
+| `open`                     | `boolean`                                      |         |
+| `disabled`                 | `boolean`                                      |         |
+| `placeholder`              | `boolean`                                      |         |
+| `clearable`                | `boolean`                                      |         |
+| `invalid`                  | `boolean`                                      |         |
+| `icon`                     | `IconNode`                                     |         |
+| `lead`                     | `JSX.Element`                                  |         |
+| `chevron`                  | `boolean`                                      |         |
+| `variant`                  | `"default" \| "outline"`                       |         |
+| `class`                    | `string`                                       |         |
+| `classList`                | `Record<string, boolean \| null \| undefined>` |         |
+| `style`                    | `StyleProp<ViewStyle>`                         |         |
+| `testID`                   | `string`                                       |         |
+| `ref`                      | `ViewRef \| ((view: ViewRef) => void)`         |         |
+| `accessibilityLabel`       | `string`                                       |         |
+| `accessibilityDescribedBy` | `ViewRef`                                      |         |
 
 <!-- /api -->

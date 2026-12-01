@@ -40,7 +40,7 @@ import {
   insetShade,
   triggerIsButton,
 } from "./lib/field-look";
-import { joinFieldState } from "./lib/field-state";
+import { joinFieldState, useFieldDescribedBy } from "./lib/field-state";
 import { Icon, type IconNode } from "./lib/icons";
 import { useLabelName, useLabelTarget } from "./lib/label-target";
 import {
@@ -150,6 +150,8 @@ export type SelectTriggerProps = {
   testID?: string;
   /** What screen readers call the trigger, when it should say more than the value. */
   accessibilityLabel?: string;
+  /** The views that describe the trigger for screen readers, over its field's description and error. */
+  accessibilityDescribedBy?: ViewRef;
 };
 
 /** The chosen title, or the placeholder: set by `SelectValue`, else the root's `placeholder`. */
@@ -231,6 +233,8 @@ export function SelectTrigger(props: SelectTriggerProps) {
   });
   // A `FieldLabel` or a `Label htmlFor` names the trigger; the app's own name wins.
   const name = useLabelName(key);
+  // A wrapping field's description or error describes it; the app's own view wins.
+  const describedBy = useFieldDescribedBy();
   // The trigger is an element, as an app hands one to `nsh/base` (`trigger={<View …>}`, the shape
   // upstream's demos use): built once, here, and placed by the field without building it again —
   // not a thunk the field would call on every layout. What reads the props and the state stays
@@ -254,6 +258,7 @@ export function SelectTrigger(props: SelectTriggerProps) {
       }}
       testID={props.testID}
       accessibilityLabel={props.accessibilityLabel ?? name()}
+      accessibilityDescribedBy={props.accessibilityDescribedBy ?? describedBy()}
     />,
   );
   // A string child is the placeholder, as `SelectValue` sets it; anything else is drawn where the
@@ -421,6 +426,8 @@ export interface PickerProps {
   ref?: ViewRef | ((view: ViewRef) => void);
   /** What screen readers call the trigger (a select says its title by itself). */
   accessibilityLabel?: string;
+  /** The views that describe the trigger for screen readers (its field's description or error). */
+  accessibilityDescribedBy?: ViewRef;
 }
 
 /**
@@ -437,6 +444,7 @@ export function Picker(props: PickerProps) {
       disabled={props.disabled}
       testID={props.testID}
       accessibilityLabel={props.accessibilityLabel}
+      accessibilityDescribedBy={props.accessibilityDescribedBy}
       ref={(view) => {
         if (typeof props.ref === "function") props.ref(view);
       }}
@@ -736,6 +744,7 @@ function triggerOf(ctx: SelectContextValue): JSX.Element {
   const trigger = ctx.trigger.get();
   if (trigger) return trigger;
   const field = joinFieldState({ disabled: ctx.root.disabled });
+  const describedBy = useFieldDescribedBy();
   return (
     <Picker
       title={titleOf(ctx)}
@@ -743,6 +752,7 @@ function triggerOf(ctx: SelectContextValue): JSX.Element {
       open={ctx.open()}
       disabled={field.disabled()}
       invalid={field.invalid()}
+      accessibilityDescribedBy={describedBy()}
       // The clear button shows only while an item is chosen; until then the chevron stays.
       clearable={ctx.root.cleanable && ctx.value() != null}
     />

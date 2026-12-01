@@ -82,6 +82,8 @@ export type ComboboxSelectItem = SelectItemData;
 
 /** What every combobox root takes, apart from the value `multiple` decides. */
 type ComboboxSharedProps = {
+  /** The id a `Label htmlFor` or a `FieldLabel` presses to open this combobox. */
+  id?: string;
   /** Controlled; leave it out and the root keeps the state (`defaultOpen`). */
   open?: boolean | null;
   defaultOpen?: boolean;
@@ -436,7 +438,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
   // The field's one control: its label's text is the input's name, and a press on the label opens
   // the list, whose query input takes the keys then. `nsh/base` gives no focusable ref to reach
   // the input from here.
-  const key = useLabelTarget(() => undefined, {
+  const key = useLabelTarget(() => ctx.root.id, {
     press: () => {
       if (!ctx.field.disabled()) ctx.setOpen(true);
     },
