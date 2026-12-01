@@ -8,7 +8,7 @@ import { Button } from "@/packages/ui/button";
 import { ImageViewer, type ImageViewerImage } from "@/packages/ui/image-viewer";
 import { Input } from "@/packages/ui/input";
 import { sectionSurface } from "@/packages/ui/lib/surface";
-import { TextView, textViewCaretClass } from "@/packages/ui/text-view";
+import { TextView } from "@/packages/ui/text-view";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { photoUrl } from "./photos";
@@ -132,7 +132,7 @@ function App() {
           <TextView
             markdown={text()}
             options={{ streaming: streaming() }}
-            streamingCaret={streaming() ? <View class={textViewCaretClass} /> : undefined}
+            streamingCaret={streaming()}
             selectable
           />
           <View style={{ flexDirection: "row" }}>

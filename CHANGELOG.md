@@ -4,11 +4,13 @@
 
 ### Added
 
+- **`TextView` draws its streaming caret from a `streamingCaret` boolean, and `TextViewCaret` is the part (#565).** `streamingCaret` now takes `true`, which draws the library's pulsing brand caret at the end of the text, besides an element of your own; before the first word there is no text to hang it on, so draw `TextViewCaret` alone where the text will be. It takes every `nsh` view prop, and `class` goes after the look's.
 - **`PageHeader` takes a live title (#570).** Its `title` is a `Live<string>`, like the other parts' live props, so a header whose title appears as the page scrolls passes `title={() => (offset() > 40 ? "Library" : "")}` instead of drawing the bar again. The `nav-stack` demo's large title and `nav-stack.md` use it.
 
 ### Changed
 
 - **`navPageLook` and `itemLook` are private, as looks are (#570).** No app, demo or doc reads either: the demo puts `ItemDescription` at a row's end, a header that is not `PageHeader` is drawn from the theme's `header.headerStyle` roles, and `item.md` points a row the app draws itself at the parts. `item.tsx` no longer claims `nav-stack` wears its look.
+- **`textViewClasses` and `textViewCaretClass` are private (#565).** The text view already merges its own classes by part, so spread nothing into `classes` to keep them; `streamingCaret` and `TextViewCaret` replace the caret's class.
 
 ### Removed
 

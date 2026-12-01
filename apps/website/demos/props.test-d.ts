@@ -489,8 +489,8 @@ type _tabsTrigger = Assert<KeepsBase<BaseTabProps, TabsTriggerProps, "selected">
 type _tabsCount = Assert<[Exclude<"count", keyof TabsTriggerProps>] extends [never] ? true : false>;
 /** `TerminalProps` — every base prop, plus the look's `variant`. */
 type _terminal = Assert<KeepsBase<BaseTerminalProps, TerminalProps, never>>;
-/** `TextViewProps`. */
-type _textView = Assert<KeepsBase<BaseTextViewProps, TextViewProps, never>>;
+/** `TextViewProps` — `streamingCaret` also takes `true`, the library's caret. */
+type _textView = Assert<KeepsBase<BaseTextViewProps, TextViewProps, "streamingCaret">>;
 /** `TimeFieldProps`. */
 type _timeField = Assert<KeepsBase<BaseTimeFieldProps, TimeFieldProps, never>>;
 /** `TitleBarProps` — every base prop; `contentStyle` is the part's own. */
