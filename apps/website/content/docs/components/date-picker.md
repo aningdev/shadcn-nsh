@@ -94,11 +94,25 @@ Without a value the trigger shows `placeholder` (default "Pick a date") muted.
 
 On iOS the Apple theme hands a plain single-day `DatePicker` to the system (`systemControls`, see
 the theme contract): it is a compact `UIDatePicker` with the system's calendar, motion, haptics and
-VoiceOver, and none of the numbers above apply. Its value maps to a local `YYYY-MM-DD` day and a
-`disabledMatcher` with only `before` / `after` maps to the system's bounds. A range, a time,
-presets, a custom trigger or content, a controlled open state or a part-styled picker stays drawn
-there, as do other themes, macOS and the web; what the native control looks like is in the theme's
-difference table (`packages/theme/themes/apple/README.md`).
+VoiceOver. Its value maps to a local `YYYY-MM-DD` day, and a `disabledMatcher` with only `before` /
+`after` maps to the system's bounds (`min` / `max`): a day outside them shows the bound it crosses,
+as the system's own picker does. With no value it shows the present day, where the drawn trigger
+reads “Pick a date”. Inside a `Field` it is disabled with the field, and the field's `FieldLabel`
+names it.
+
+It stays drawn, as it does under other themes, on macOS and on the web:
+
+- the field is invalid: the drawn trigger and calendar take the danger tone;
+- the picker does more than the system can express: a part of its own (`numberOfMonths`, `range`,
+  `timePrecision`, `presets`, `renderItem`, `renderSegment`, any `class` / `style` on the content
+  or a part, or any other content prop), a `disabledMatcher` that is not a bare `before` /
+  `after` day (a range, a function, a time), a value that is not one day (a range, a time), the
+  root's `open` / `defaultOpen` / `cleanable` / `placeholder` or `onOpenChange` / `onOpen` /
+  `onClose` / `onCancel`, children of the content, or a `DatePickerTrigger` with `title`,
+  `placeholder`, `clearable` or `style`.
+
+The theme's field and calendar values no longer draw it: the system owns its size, colors and
+motion.
 
 ## API
 
@@ -146,6 +160,7 @@ difference table (`packages/theme/themes/apple/README.md`).
 
 | Prop                 | Type                   | Default |
 | -------------------- | ---------------------- | ------- |
+| `id`                 | `string`               |         |
 | `title`              | `string`               |         |
 | `placeholder`        | `boolean`              |         |
 | `invalid`            | `boolean`              | `false` |
@@ -156,7 +171,8 @@ difference table (`packages/theme/themes/apple/README.md`).
 
 <!-- /api -->
 
-`testID` finds the trigger in UI tests, and `accessibilityLabel` names it when the
-content does not name the field. The root owns the open flag and the value;
+`id` lets a `Label htmlFor` or a `FieldLabel` name the field, `testID` finds the trigger in UI
+tests, and `accessibilityLabel` names it when the content does not name the field. The root owns
+the open flag and the value;
 `DatePickerContent` mounts [`nsh/base` DatePicker](https://nsh.dev/elements/date-picker)
 and every base prop passes through except those. The date picker's look fills the popup, the scrim, the calendar and the time's row by default.
