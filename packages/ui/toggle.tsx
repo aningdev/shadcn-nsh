@@ -23,6 +23,7 @@ import {
   font,
   stroke,
 } from "../theme";
+import { joinFieldState } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { pressSink, pressTransition, touchSlop } from "./lib/motion";
 import { toolbarTrack } from "./lib/surface";
@@ -162,10 +163,13 @@ export function Toggle(props: ToggleProps) {
  * theme).
  */
 export function ToggleGroup(props: ToggleGroupProps) {
-  const [, rest] = split(props, ["style", "vertical", "inset"]);
+  const [, rest] = split(props, ["disabled", "style", "vertical", "inset"]);
+  // A wrapping field's `disabled` disables the group, and every toggle in it.
+  const field = joinFieldState({ disabled: () => !!props.disabled });
   return (
     <BaseToggleGroup
       {...rest}
+      disabled={field.disabled()}
       style={[
         props.inset === false
           ? groupChrome(props.vertical)

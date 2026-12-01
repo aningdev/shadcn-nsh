@@ -53,6 +53,7 @@ export function Slider(props: SliderProps) {
     "id",
     "showValue",
     "axis",
+    "disabled",
     "ref",
     "class",
     "trackClass",
@@ -68,7 +69,7 @@ export function Slider(props: SliderProps) {
     "accessibilityLabel",
   ]);
   const vertical = props.axis === "vertical";
-  const field = joinFieldState({ disabled: props.disabled });
+  const field = joinFieldState({ disabled: () => !!props.disabled });
   const fieldRef = signal<ViewRef | undefined>(undefined);
   const key = useLabelTarget(() => props.id, {
     focus: () => {
@@ -127,6 +128,7 @@ export function Slider(props: SliderProps) {
         if (typeof props.ref === "function") props.ref(slider);
       }}
       axis={props.axis}
+      disabled={field.disabled()}
       accessibilityLabel={props.accessibilityLabel ?? name()}
       class={joinClass(look.class, props.class)}
       trackClass={joinClass(look.trackClass, props.trackClass)}

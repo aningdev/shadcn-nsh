@@ -486,7 +486,7 @@
       "type": "registry:ui",
       "title": "Toggle",
       "description": "A two-state button, bare or outlined, and a group of them on the inset track.",
-      "registryDependencies": ["haptics", "motion", "surface", "theme", "utils"],
+      "registryDependencies": ["field-state", "haptics", "motion", "surface", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/toggle.tsx",
@@ -1171,7 +1171,9 @@
       "registryDependencies": [
         "button",
         "field-look",
+        "field-state",
         "icons",
+        "label-target",
         "menu",
         "popover",
         "popup",

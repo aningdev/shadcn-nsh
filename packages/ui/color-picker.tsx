@@ -2,7 +2,7 @@
 // (`formatColor`, `inkOn`, `colorAreaLook`, `colorSliderLook`).
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { InputStyle, JSX, StyleProp, ViewStyle } from "nsh";
+import type { InputStyle, JSX, StyleProp, ViewRef, ViewStyle } from "nsh";
 import { Clipboard, platform, signal, split, Text, token, View } from "nsh";
 import {
   type ColorChannel,
@@ -32,7 +32,9 @@ import {
 } from "../theme";
 import { IconButton, iconButtonLook } from "./button";
 import { fieldLook, fieldSize, fieldText } from "./lib/field-look";
+import { joinFieldState } from "./lib/field-state";
 import { Check, ChevronDown, Copy, Icon, Pipette } from "./lib/icons";
+import { useLabelName, useLabelTarget } from "./lib/label-target";
 import { MenuMark, menuIndicator, PopIn } from "./lib/popup";
 import { useCopied } from "./lib/state";
 import { joinClass } from "./lib/utils";
@@ -474,11 +476,22 @@ export function ColorPopover(props: ColorPopoverProps): JSX.Element {
     "onChangeEnd",
   ]);
   const open = signal(false);
+  // A wrapping field disables the trigger and every part of the panel.
+  const field = joinFieldState({});
+  const triggerRef = signal<ViewRef | undefined>(undefined);
+  // The field's label names the trigger; the app's `name` names it when no label does.
+  const key = useLabelTarget(() => undefined, {
+    focus: () => {
+      if (!field.disabled()) triggerRef()?.focus();
+    },
+  });
+  const label = useLabelName(key);
   return (
     <ColorPicker
       {...rest}
       value={props.value}
       format={props.format}
+      disabled={field.disabled()}
       onChange={({ value }) => props.onChange(value)}
       onChangeEnd={({ formatted }) => props.onChangeEnd?.(formatted)}
     >
@@ -489,7 +502,11 @@ export function ColorPopover(props: ColorPopoverProps): JSX.Element {
         margin={8}
         onOpenChange={({ open: next }) => open.set(next)}
         trigger={
-          <View accessibilityLabel={`${props.name}, ${formatColor(props.value, props.format)}`}>
+          <View
+            ref={(view) => triggerRef.set(view)}
+            disabled={field.disabled()}
+            accessibilityLabel={`${label() ?? props.name}, ${formatColor(props.value, props.format)}`}
+          >
             <ColorTrigger
               open={open()}
               value={formatColor(props.value, props.format)}

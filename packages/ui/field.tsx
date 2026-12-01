@@ -63,7 +63,8 @@ export type FieldContentProps = ViewProps;
 
 /**
  * A field's label. Its press activates the control `htmlFor` names, or the field's one control
- * when `htmlFor` is left out, and its text is that control's name for screen readers.
+ * when `htmlFor` is left out, and its text is that control's name for screen readers, where the
+ * control's host takes one: not `nsh/base`'s `ToggleGroup`, whose group has no name prop.
  */
 export type FieldLabelProps = TextProps & {
   /** The `id` of the control this label activates. Without one, a field with exactly one control is targeted. */
@@ -73,13 +74,13 @@ export type FieldLabelProps = TextProps & {
 /** A title over a group of choices, where the label is not one control's. */
 export type FieldTitleProps = TextProps;
 
-/** A quieter line under a label: what the field expects. It describes the field's controls for screen readers, after their names. */
+/** A quieter line under a label: what the field expects. It describes the field's controls for screen readers, after their names, where the control's host takes `accessibilityDescribedBy`: `Input`, `InputGroup` and `Checkbox`, and a `Select`'s trigger. `nsh/base`'s other controls have no such prop, so a description does not reach them (`field.md` lists them). */
 export type FieldDescriptionProps = TextProps;
 
 /** A hairline between fields, or a hairline broken by a word. */
 export type FieldSeparatorProps = ViewProps;
 
-/** A field's error messages, read out where the platform does it by itself. It describes the field's controls for screen readers while the field is invalid. */
+/** A field's error messages, read out where the platform does it by itself. While the field is invalid it describes the field's controls for screen readers, on the same controls a description reaches. */
 export type FieldErrorProps = ViewProps & {
   /** The messages to show when `children` says nothing; a repeated message shows once. */
   errors?: Array<{ message?: string } | undefined>;
@@ -243,7 +244,7 @@ export function FieldTitle(props: FieldTitleProps) {
   );
 }
 
-/** A quieter line under a label: it describes the field's controls for screen readers. */
+/** A quieter line under a label: it describes the field's controls for screen readers, on the controls a description reaches. */
 export function FieldDescription(props: FieldDescriptionProps) {
   const [, rest] = split(props, ["class", "classList", "style", "children", "ref"]);
   const describe = useFieldDescribe("description");
