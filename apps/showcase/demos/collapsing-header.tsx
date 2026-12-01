@@ -4,11 +4,10 @@
 // speed, the title shrinks into the bar, and week headings stick just under the bar. The header
 // owns the page's scroll, so the root fills the shell.
 import { alpha, colors } from "@shadcn-nsh/theme";
-import { createAnimatedValue, List, platform, Scroll, Text, View } from "nsh";
+import { createAnimatedValue, List, platform, Scroll, signal, Text, View } from "nsh";
 
 import {
   CollapsingHeader,
-  collapsingHeaderLook,
   CollapsingHeaderBackdrop,
   CollapsingHeaderBar,
   CollapsingHeaderDescription,
@@ -21,8 +20,6 @@ const terminal = platform.idiom === "terminal";
 /** How tall the header is open, and the bar it collapses to. */
 const OPEN = terminal ? 64 : platform.desktop ? 168 : 220;
 const BAR = terminal ? 32 : platform.desktop ? 44 : 56;
-/** The bar as the header draws it (whole rows in a terminal): where the week headings stick. */
-const bar = collapsingHeaderLook().heights(OPEN, BAR).bar;
 /** The rows' height, the headings' and the gutter. */
 const ROW = terminal ? 16 : platform.desktop ? 36 : 52;
 const HEADING = terminal ? 16 : platform.desktop ? 28 : 34;
@@ -42,13 +39,21 @@ const weeks = rows.flatMap((row, i) => ("week" in row ? [i] : []));
 /** A header that collapses to a bar as the page scrolls, week headings sticking below it. */
 export function CollapsingHeaderDemo() {
   const scroll = createAnimatedValue(0);
+  // The bar as the header draws it (whole rows in a terminal): where the week headings stick.
+  const bar = signal(BAR);
   return (
     <Scroll
       testID="page"
       scrollValue={scroll}
       style={{ flex: 1, backgroundColor: colors.background }}
     >
-      <CollapsingHeader testID="header" scroll={scroll} expandedHeight={OPEN} collapsedHeight={BAR}>
+      <CollapsingHeader
+        testID="header"
+        scroll={scroll}
+        expandedHeight={OPEN}
+        collapsedHeight={BAR}
+        onHeightsChange={(heights) => bar.set(heights.bar)}
+      >
         <CollapsingHeaderBackdrop>
           <Each of={[1, 2, 3, 4]}>
             {(n) => (
@@ -77,7 +82,7 @@ export function CollapsingHeaderDemo() {
         each={rows}
         estimatedItemSize={ROW}
         stickyHeaderIndices={weeks}
-        stickyHeaderOffset={bar}
+        stickyHeaderOffset={bar()}
       >
         {(row) => (
           <If
