@@ -312,7 +312,7 @@ export const apple = defineTheme({
     rail: {
       face: { light: "muted", dark: "oklch(0.34609 0.00689 286.034)" },
       shade: "none",
-      edge: { width: 0 },
+      edge: { color: "none" },
     },
     slider: {
       rail: { pointer: 4, touch: 6 },

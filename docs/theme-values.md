@@ -308,7 +308,7 @@
 | `controls.choice.shade` | 选择框表面角色 | `inset` | `none` | `none` | `none` | `none` |
 | `controls.choice.edge.width` | 选择框描边宽 | 1 | 1 | 1 | 2 | 1 |
 | `controls.choice.edge.color` | 选择框默认描边色 | `input` / `foreground/20` | `input` / `foreground/20` | `input` / `foreground/20` | `muted-foreground` | `input` |
-| `controls.choice.edge.disabled` | 选择框禁用态描边色 | `input` / `foreground/40` | `input` / `foreground/40` | `input` / `foreground/40` | `muted-foreground` | `input` |
+| `controls.choice.edge.disabled` | 选择框禁用态描边色，`none` 表示禁用时无边 | `input` / `foreground/40` | `input` / `foreground/40` | `input` / `foreground/40` | `muted-foreground` | `input` |
 | `controls.choice.checked.face` | 复选框选中底面 | `surface(accent)` | `surface(accent)` | `surface(accent)` | `primary` | `primary` |
 | `controls.choice.radioChecked.face` | 单选框选中面 | `surface(accent)` | `none` | `surface(accent)` | `none` | `primary` |
 | `controls.choice.mark` | 单选框内圆点尺寸 | 6 / 8 | 8 / 10 | 6 / 8 | 10 / 12 | 12 / 14 |
@@ -330,8 +330,8 @@
 | `controls.switch.knob.checkedBorder` | 开关滑块打开态边色 | `{"light":"oklch(0.72099 0.15728 124.776)","dark":"oklch(0.71963 0.15821 125.456)"}` | `transparent` | `transparent` | `transparent` | `transparent` |
 | `controls.rail.face` | 滑杆与进度条轨道未填的底色；surface(inset) 为主题凹槽 | `oklch(0.93714 0.00417 271.368)` / `oklch(0.33232 0.01134 264.409)` | `muted` | `muted` / `oklch(0.34609 0.00689 286.034)` | `secondary` | `input` |
 | `controls.rail.shade` | 轨道借用的表面角色阴影（none 无阴影） | `inset` | `none` | `none` | `none` | `none` |
-| `controls.rail.edge.color` | 轨道边色 | `border` | `none` | `border` | `none` | `none` |
-| `controls.rail.edge.width` | 轨道边宽 | 1 | 0 | 0 | 0 | 0 |
+| `controls.rail.edge.color` | 轨道边色 | `border` | `none` | `none` | `none` | `none` |
+| `controls.rail.edge.width` | 轨道边宽 | 1 | 1 | 1 | 1 | 1 |
 | `controls.slider.rail` | 滑杆轨道粗细 | 6 / 8 | 6 / 8 | 4 / 6 | 4 / 6 | 4 / 6 |
 | `controls.slider.band` | 滑杆容器高度 | 20 / 32 | 20 / 32 | 24 / 32 | 20 / 32 | 32 / 36 |
 | `controls.slider.knob.size` | 滑杆手柄尺寸 | `{"pointer":14,"touch":20}` | `{"pointer":16,"touch":20}` | `{"pointer":[20,16],"touch":[37,24]}` | `{"pointer":16,"touch":20}` | `{"pointer":20,"touch":26}` |

@@ -752,7 +752,7 @@ function outlinePress() {
 function stateShade(style: ViewStyle): ViewStyle {
   if (style.boxShadow !== undefined) return style;
   if (!surfaceHasEdgeLine("raised")) return style;
-  return { ...style, boxShadow: control("button").shade };
+  return { ...style, boxShadow: control("button").shadow };
 }
 
 /** The properties a button's states change, eased over the theme's `motion.state`: the press's

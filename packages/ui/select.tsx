@@ -605,7 +605,7 @@ function pickerLook(o?: PickerLookOptions) {
               ? { borderColor: colors.faint }
               : outline || off
                 ? {}
-                : fieldRestEdge(field, field.shadeShadow)),
+                : fieldRestEdge(field, field.shadow)),
         ...(terminal || button
           ? {}
           : field.focusLine

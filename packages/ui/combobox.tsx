@@ -718,7 +718,7 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
                 ? { borderColor: colors.faint }
                 : read(o?.invalid)
                   ? { borderColor: colors.destructive }
-                  : fieldRestEdge(field, field.shadeShadow)),
+                  : fieldRestEdge(field, field.shadow)),
             }),
         ...(terminal
           ? {}

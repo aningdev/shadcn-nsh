@@ -6,7 +6,7 @@
       "name": "theme",
       "type": "registry:theme",
       "title": "Theme",
-      "description": "Theme v5 tokens (theme.json), agent design specification (DESIGN.md), and TypeScript runtime modules (lib/ui/{schema,materials,effects,paradigm,base,preset,terminal-metrics,theme}.ts).",
+      "description": "Theme v5 tokens (theme.json), agent design specification (DESIGN.md), and TypeScript runtime modules (lib/ui/{schema,materials,effects,paradigm,base,preset,terminal-metrics,theme}.ts) with the theme reader's sections in lib/ui/runtime/.",
       "files": [
         {
           "path": "packages/theme/theme.json",
@@ -57,6 +57,41 @@
           "path": "packages/theme/theme.ts",
           "type": "registry:lib",
           "target": "lib/ui/theme.ts"
+        },
+        {
+          "path": "packages/theme/runtime/state.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/runtime/state.ts"
+        },
+        {
+          "path": "packages/theme/runtime/colors.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/runtime/colors.ts"
+        },
+        {
+          "path": "packages/theme/runtime/metrics.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/runtime/metrics.ts"
+        },
+        {
+          "path": "packages/theme/runtime/surfaces.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/runtime/surfaces.ts"
+        },
+        {
+          "path": "packages/theme/runtime/motion.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/runtime/motion.ts"
+        },
+        {
+          "path": "packages/theme/runtime/feedback.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/runtime/feedback.ts"
+        },
+        {
+          "path": "packages/theme/runtime/controls.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/runtime/controls.ts"
         }
       ]
     },

@@ -11,7 +11,7 @@
  * is that module's axis and is covered by that module's demo: a menu trigger's `variant` is the
  * button's `ButtonVariant`. The theme's `Tone` is the exception, because it is shared rather than a
  * component's own palette: a props member that names it (`tone?: Live<Tone>`, `Live<Tone | undefined>`)
- * must show every one of its values, read from `packages/theme/theme.ts`, and each of its demos
+ * must show every one of its values, read from `packages/theme/runtime/colors.ts`, and each of its demos
  * shows the same tones. A numeric axis (a round button's `size`) has no values to cover.
  *
  * A component whose demo is missing fails when it has values to cover; one with no axis at all
@@ -213,12 +213,13 @@ function namesTone(node: Node, module: Module): boolean {
   return false;
 }
 
-/** The values of the theme's `Tone`, from `packages/theme/theme.ts`. */
+/** The values of the theme's `Tone`, from `packages/theme/runtime/colors.ts`. */
 function toneValues(): string[] {
-  const theme = moduleAt(path.join(repo, "packages/theme/theme.ts"));
+  const theme = moduleAt(path.join(repo, "packages/theme/runtime/colors.ts"));
   const tone = theme.types.get("Tone");
   const values = tone ? literalValues(typeOf(tone), theme) : [];
-  if (values.length === 0) throw new Error("check:demos: no Tone union in packages/theme/theme.ts");
+  if (values.length === 0)
+    throw new Error("check:demos: no Tone union in packages/theme/runtime/colors.ts");
   return values;
 }
 

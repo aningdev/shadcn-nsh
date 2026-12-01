@@ -311,7 +311,7 @@ const results: string[] = [
           const height = small ? look.smallHeight : look.height;
           const knob = small ? look.knobSmallWidth : look.knobWidth;
           const knobHeight = small ? look.knobSmallHeight : look.knobHeight;
-          const border = look.edgeOff;
+          const border = look.edge.off;
           const pad = (height - knobHeight) / 2 - border;
           const inset = Math.max(0, pad);
           const travel = width - 2 * (border + inset) - knob;
@@ -488,12 +488,14 @@ const results: string[] = [
   check("edgeClass:oneEdgeColor", () => {
     try {
       // WinUI draws its sides: the class path tints the whole edge, never the bottom alone (a corner
-      // whose sides differ in color is drawn broken), and names classes, not raw colors.
+      // whose sides differ in color is drawn broken), and the rest class names the resolved colour.
       selectTheme(winui);
       const winuiClass = edgeClass({ rest: "border-input" });
-      if (!winuiClass.split(" ").includes("border-line")) return `winui rest=${winuiClass}`;
+      const line = colors.line.replace(/\s+/g, "_");
+      if (!winuiClass.split(" ").includes(`border-[color:${line}]`))
+        return `winui rest=${winuiClass}`;
       if (!winuiClass.includes("focus-within:border-brand")) return `winui focus=${winuiClass}`;
-      if (winuiClass.includes("border-b-brand") || winuiClass.includes("#")) {
+      if (winuiClass.includes("border-b-brand") || winuiClass.includes("border-b-[color:")) {
         return `winui split=${winuiClass}`;
       }
       // Material draws the bottom alone: its line takes the accent by itself.

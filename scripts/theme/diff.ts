@@ -58,6 +58,7 @@ function contractWhy(file: string): string | undefined {
   if (
     file === "packages/theme/schema.ts" ||
     file === "packages/theme/theme.ts" ||
+    file.startsWith("packages/theme/runtime/") ||
     file === "packages/theme/materials.ts"
   ) {
     return "the theme package's contract or reader";

@@ -107,6 +107,15 @@ export type ColorExpr =
  */
 export type FaceExpr = ColorExpr | { readonly surface: SurfaceRole };
 
+/**
+ * One edge on a control slot: a stroke `width` points wide in `color`, or no edge when `color` is
+ * `"none"`. `"none"` is the one way to state a fill-only edge (`docs/theme.md`).
+ */
+export interface EdgeSpec {
+  readonly color: ModeOrFlat<ColorExpr | "none">;
+  readonly width: TieredOrFlat<number>;
+}
+
 /** Elevation shadow scale per appearance. */
 export interface ElevationScale {
   readonly sm: string | null;
@@ -477,10 +486,10 @@ export interface ControlsSpec {
     readonly hover: { readonly ground: ModeOrFlat<ColorExpr | "none"> };
     /** The surface whose shadow a resting field takes; its fill is `ground`, never the surface's. */
     readonly shade: SurfaceRole | "none";
-    readonly edge: {
+    /** Width is `metrics.stroke.control`; the sides and the bottom line state their colours. */
+    readonly edge: Omit<EdgeSpec, "width"> & {
       readonly sides: boolean;
-      readonly color: ColorExpr;
-      readonly bottom: ColorExpr;
+      readonly bottom: ModeOrFlat<ColorExpr | "none">;
     };
     readonly focus: {
       readonly line: boolean;
@@ -499,10 +508,9 @@ export interface ControlsSpec {
     /** The empty box's fill; a theme whose boxes rest in its well writes `{ surface: "inset" }`. */
     readonly face: ModeOrFlat<FaceExpr | "none">;
     readonly shade: SurfaceRole | "none";
-    readonly edge: {
-      readonly width: number;
-      readonly color: ModeOrFlat<ColorExpr | "none">;
-      readonly disabled: ModeOrFlat<ColorExpr | "none">;
+    readonly edge: EdgeSpec & {
+      /** A disabled box's edge; omitted, it is the enabled one. `"none"` draws none. */
+      readonly disabled?: ModeOrFlat<ColorExpr | "none">;
     };
     readonly checked: { readonly face: FaceExpr | "none" };
     readonly radioChecked: { readonly face: FaceExpr | "none" };
@@ -526,10 +534,10 @@ export interface ControlsSpec {
       readonly track: TieredOrFlat<readonly [number, number]>;
       readonly knob: TieredOrFlat<SlotSize>;
     };
-    readonly edge: {
+    /** One colour for both states; each state its own width. */
+    readonly edge: Omit<EdgeSpec, "width"> & {
       readonly off: TieredOrFlat<number>;
       readonly on: TieredOrFlat<number>;
-      readonly color: ColorExpr | "none";
     };
     readonly knob: {
       readonly size: TieredOrFlat<SlotSize>;
@@ -550,7 +558,7 @@ export interface ControlsSpec {
     readonly face: ModeOrFlat<FaceExpr>;
     /** The surface whose shadow the groove rests in; `"none"` draws none. */
     readonly shade: SurfaceRole | "none";
-    readonly edge: { readonly color: ColorExpr | "none"; readonly width: number };
+    readonly edge: EdgeSpec;
   };
   readonly slider: {
     /** The groove's thickness. */

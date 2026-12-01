@@ -399,7 +399,7 @@ export const winui = defineTheme({
     rail: {
       face: "input",
       shade: "none",
-      edge: { color: "none", width: 0 },
+      edge: { color: "none" },
     },
     slider: {
       rail: { pointer: 4, touch: 6 },

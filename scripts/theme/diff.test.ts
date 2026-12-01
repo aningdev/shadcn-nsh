@@ -91,6 +91,7 @@ describe("contractSources and contractMoves", () => {
     const hits = contractSources([
       "packages/theme/schema.ts",
       "packages/theme/theme.ts",
+      "packages/theme/runtime/controls.ts",
       "packages/theme/materials.ts",
       "packages/theme/themes/nsh-gallery/index.ts",
       "scripts/theme/export.ts",
@@ -99,6 +100,7 @@ describe("contractSources and contractMoves", () => {
     expect(hits.map((h) => h.file)).toEqual([
       "packages/theme/schema.ts",
       "packages/theme/theme.ts",
+      "packages/theme/runtime/controls.ts",
       "packages/theme/materials.ts",
       "packages/theme/themes/nsh-gallery/index.ts",
       "scripts/theme/export.ts",

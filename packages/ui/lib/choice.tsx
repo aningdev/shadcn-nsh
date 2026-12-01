@@ -36,7 +36,7 @@ export type ChoiceVariant = "default" | "tile";
 /**
  * The edge's width a choice states: its own points, zero where the theme draws no edge.
  */
-export const choiceEdge = (look: ChoiceLook): number => look.edgeWidth;
+export const choiceEdge = (look: ChoiceLook): number => look.edge.width;
 
 /**
  * The fill of a box or ring that is off, as the theme's `choice.*` slots state it: a face where it
@@ -49,8 +49,9 @@ export const choiceWell = (o?: { disabled?: boolean; look?: ChoiceLook }): ViewS
   return {
     backgroundColor: look.face ?? "transparent",
     backgroundImage: "none",
-    borderColor: (o?.disabled === true ? look.disabledEdgeColor : look.edgeColor) ?? "transparent",
-    boxShadow: look.shadeShadow,
+    borderColor:
+      (o?.disabled === true ? look.edge.disabledColor : look.edge.color) ?? "transparent",
+    boxShadow: look.shadow,
   };
 };
 

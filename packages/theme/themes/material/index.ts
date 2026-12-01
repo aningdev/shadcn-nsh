@@ -282,7 +282,7 @@ export const material = defineTheme({
     rail: {
       face: "secondary",
       shade: "none",
-      edge: { color: "none", width: 0 },
+      edge: { color: "none" },
     },
     slider: {
       rail: { pointer: 4, touch: 6 },

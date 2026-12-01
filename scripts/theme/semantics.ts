@@ -477,7 +477,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.choice.shade": "选择框表面角色",
   "controls.choice.edge.width": "选择框描边宽",
   "controls.choice.edge.color": "选择框默认描边色",
-  "controls.choice.edge.disabled": "选择框禁用态描边色",
+  "controls.choice.edge.disabled": "选择框禁用态描边色，`none` 表示禁用时无边",
   "controls.choice.checked.face": "复选框选中底面",
   "controls.choice.radioChecked.face": "单选框选中面",
   "controls.choice.mark": "单选框内圆点尺寸",

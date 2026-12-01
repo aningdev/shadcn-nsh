@@ -300,7 +300,7 @@ function geometry(size: SwitchSize): ResolvedSwitchGeometry {
   const knobHeight = small ? look.knobSmallHeight : look.knobHeight;
   const ratioW = knob / look.knobWidth;
   const ratioH = knobHeight / look.knobHeight;
-  const border = look.edgeOff;
+  const border = look.edge.off;
   const height = small ? look.smallHeight : look.height;
   return {
     width: small ? look.smallWidth : look.width,
@@ -309,7 +309,7 @@ function geometry(size: SwitchSize): ResolvedSwitchGeometry {
     inset: Math.max(0, (height - knobHeight) / 2 - border),
     knob,
     knobHeight,
-    onBorder: look.edgeOn,
+    onBorder: look.edge.on,
     onKnobWidth: look.knobOnWidth * ratioW,
     onKnobHeight: look.knobOnHeight * ratioH,
     knobPressedWidth: look.knobPressedWidth * ratioW,
@@ -387,7 +387,7 @@ function switchLook(
       const disabledBorder = offSurface
         ? alpha(
             (typeof disabledEdge === "string" ? disabledEdge : undefined) ??
-              look.edgeColor ??
+              look.edge.color ??
               colors.input,
             off.contentOpacity,
           )
@@ -409,7 +409,7 @@ function switchLook(
             ? colors.destructive
             : checked
               ? surface("fill").style.borderColor
-              : (look.edgeColor ?? "transparent"),
+              : (look.edge.color ?? "transparent"),
         boxShadow: offSurface ? "none" : checked ? surfaceShadow("fill") : surfaceShadow("inset"),
         transitionProperty: reduceMotion() ? "none" : "background-color, border-color, box-shadow",
         ...cssMotion(motion.fast),
