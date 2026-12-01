@@ -68,7 +68,6 @@ const SURFACE_ROLES: readonly SurfaceRole[] = [
   "chrome",
   "raised",
   "inset",
-  "channel",
   "plate",
   "overlay",
   "modal",

@@ -192,10 +192,10 @@ function Home() {
               </p>
             </article>
             <article className="border-fd-border bg-fd-card flex flex-col gap-3 rounded-xl border p-5">
-              <h3 className="text-base font-medium">3-layer data-driven themes</h3>
+              <h3 className="text-base font-medium">2-layer data-driven themes</h3>
               <p className="text-fd-muted-foreground text-sm leading-6">
-                Tokens in <code>theme.json</code>, a <code>ThemeSpec</code> for surfaces, controls,
-                metrics, and motion, then native materials and WGSL shaders.{" "}
+                Tokens in <code>theme.json</code>, then a <code>ThemeSpec</code> for surfaces (with
+                their native materials and WGSL shaders), controls, metrics, and motion.{" "}
                 <code>nativeTheme()</code> follows the platform. <code>defineTheme()</code> derives
                 your own.
               </p>

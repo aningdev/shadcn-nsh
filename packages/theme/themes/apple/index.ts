@@ -139,25 +139,15 @@ export const apple = defineTheme({
       light: { background: "oklch(0.96257 0.00665 286.274)" },
       dark: { background: "oklch(0.29471 0.00718 285.951)" },
     },
-    channel: {
-      border: "transparent",
-      shadow: null,
-      light: { background: "surface" },
-      dark: { background: "oklch(0.29471 0.00718 285.951)" },
-    },
     raised: {
       background: { color: "surface", alpha: 0.72 },
       light: {
         border: "transparent",
-        borderTop: "transparent",
-        borderBottom: "transparent",
         shadow: "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 1px 2px oklch(0 0 0 / 0.12)",
         material: appleGlass("regular", 24, 1.8, 0.68, "thin", "light"),
       },
       dark: {
         border: "transparent",
-        borderTop: "transparent",
-        borderBottom: "transparent",
         shadow: "0 0 0 0.5px oklch(1 0 0 / 0.1), 0 1px 2px oklch(0 0 0 / 0.2)",
         material: appleGlass("regular", 24, 1.8, 0.68, "thin", "dark"),
       },
@@ -236,8 +226,8 @@ export const apple = defineTheme({
     },
     accent: {
       shadow: null,
-      light: { border: "transparent", borderBottom: "transparent" },
-      dark: { border: "transparent", borderBottom: "transparent" },
+      light: { border: "transparent" },
+      dark: { border: "transparent" },
     },
     fill: {
       shadow: null,
@@ -252,15 +242,11 @@ export const apple = defineTheme({
         light: {
           background: { color: "foreground", alpha: 0.06 },
           border: "transparent",
-          borderTop: "transparent",
-          borderBottom: "transparent",
           shadow: "0 0 0 0.5px oklch(0 0 0 / 0.08), 0 1px 2px oklch(0 0 0 / 0.12)",
         },
         dark: {
           background: { color: "foreground", alpha: 0.06 },
           border: "transparent",
-          borderTop: "transparent",
-          borderBottom: "transparent",
           shadow: "0 0 0 0.5px oklch(1 0 0 / 0.1), 0 1px 2px oklch(0 0 0 / 0.2)",
         },
       },

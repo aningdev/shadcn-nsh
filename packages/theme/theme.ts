@@ -604,7 +604,6 @@ export const iconSize = {
   },
 };
 
-/** Minimum touch/pointer hit target size at active tier. */
 /**
  * The system draws the controls here: the active theme's `systemControls` names `platform.os`. A
  * component with a counterpart in `nsh/mobile` renders it instead of its own look; read it where
@@ -613,6 +612,7 @@ export const iconSize = {
 export const systemControls = (): boolean =>
   activeSpec().systemControls?.some((os) => os === platform.os) ?? false;
 
+/** Minimum touch/pointer hit target size at active tier. */
 export const hitTarget = (): number => activeSpec().metrics.hit[tier];
 
 /**
@@ -1576,7 +1576,6 @@ function control0<K extends keyof ThemeSpec["controls"]>(name: K): ResolvedContr
           sl.edge.width,
         ),
         hasGrooveShade: sl.shade !== "none",
-        mark: readTiered(sl.mark),
         dot: sl.knob.dot
           ? {
               size: readTiered(sl.knob.dot.size),
@@ -1733,11 +1732,7 @@ export interface ResolvedControlMap {
     readonly grooveColor: string;
     readonly grooveShadow: string | undefined;
     readonly hasGrooveShade: boolean;
-    readonly mark: number;
-    /**
-     * An accent dot inside the outer disc. `null` when the theme sets none, which leaves the
-     * thumb one disc (`mark` still draws the ring).
-     */
+    /** An accent dot inside the outer disc. `null` when the theme sets none, which leaves the thumb one disc. */
     readonly dot: {
       readonly size: number;
       readonly hover: number;

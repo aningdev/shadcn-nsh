@@ -167,12 +167,6 @@ export const winui = defineTheme({
         borderBottom: "oklch(1 0 0 / 0.545)",
       },
     },
-    channel: {
-      border: "line",
-      shadow: null,
-      light: { background: "oklch(0.94611 0 0)" },
-      dark: { background: "oklch(0.23075 0 0)" },
-    },
     raised: {
       shadow: null,
       light: {
@@ -450,7 +444,6 @@ export const winui = defineTheme({
           color: "primary",
         },
       },
-      mark: { pointer: 12, touch: 16 },
     },
     progress: {
       height: 3,

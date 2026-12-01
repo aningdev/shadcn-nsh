@@ -124,12 +124,11 @@ export const material = defineTheme({
       dark: { background: "oklch(0.22652 0.00999 303.714)", border: "transparent" },
     },
     inset: { background: "popover", border: "muted-foreground", shadow: null },
-    channel: { background: "popover", border: "line", shadow: null },
     raised: {
       shadow: "sm",
       elevation: 1,
-      light: { border: "transparent", borderTop: "transparent", borderBottom: "transparent" },
-      dark: { border: "transparent", borderTop: "transparent", borderBottom: "transparent" },
+      light: { border: "transparent" },
+      dark: { border: "transparent" },
     },
     plate: {
       shadow: null,
@@ -167,8 +166,8 @@ export const material = defineTheme({
     },
     accent: {
       shadow: null,
-      light: { border: "transparent", borderBottom: "transparent" },
-      dark: { border: "transparent", borderBottom: "transparent" },
+      light: { border: "transparent" },
+      dark: { border: "transparent" },
     },
     fill: {
       shadow: null,
@@ -186,14 +185,10 @@ export const material = defineTheme({
         light: {
           background: "surface",
           border: "transparent",
-          borderTop: "transparent",
-          borderBottom: "transparent",
         },
         dark: {
           background: "surface",
           border: "transparent",
-          borderTop: "transparent",
-          borderBottom: "transparent",
         },
       },
     },

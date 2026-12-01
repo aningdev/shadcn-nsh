@@ -128,14 +128,10 @@ export const solidGlass = defineTheme({
       light: { background: "oklch(0.96648 0.00454 258.325)" },
       dark: { background: "oklch(0.27274 0 0)" },
     },
-    channel: {
-      light: { background: "oklch(0.96648 0.00454 258.325)" },
-      dark: { background: "oklch(0.27274 0 0)" },
-    },
     raised: {
       border: "line",
-      light: { border: "line", borderTop: "line", borderBottom: "line" },
-      dark: { border: "line", borderTop: "line", borderBottom: "line" },
+      light: { border: "line" },
+      dark: { border: "line" },
     },
     plate: {
       border: "line",
@@ -194,12 +190,10 @@ export const solidGlass = defineTheme({
       light: {
         background: { color: "primary", alpha: 0.88 },
         border: "oklch(0.2 0 0 / 0.685)",
-        borderBottom: "oklch(0.2 0 0 / 0.685)",
       },
       dark: {
         background: { color: "primary", alpha: 0.86 },
         border: "oklch(0.967 0 0 / 0.667)",
-        borderBottom: "oklch(0.967 0 0 / 0.667)",
       },
     },
     fill: {
@@ -222,14 +216,10 @@ export const solidGlass = defineTheme({
         light: {
           background: "oklch(0.3 0.02 265 / 0.1)",
           border: "line",
-          borderTop: "line",
-          borderBottom: "line",
         },
         dark: {
           background: "oklch(1 0 0 / 0.08)",
           border: "line",
-          borderTop: "line",
-          borderBottom: "line",
         },
       },
     },
