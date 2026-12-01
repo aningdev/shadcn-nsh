@@ -154,6 +154,8 @@ vite.config.ts.timestamp-*
 
 # Native Shell generated
 .nsh/
+# Native build output (Cargo's target directory, e.g. apps/showcase/target)
+target/
 
 # Docs web demos (nsh package --target web)
 apps/website/public/demos/
