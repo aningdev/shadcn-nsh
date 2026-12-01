@@ -4,6 +4,7 @@
 
 ### Added
 
+- **`ColorPicker` exports `ColorArea` and `ColorSlider` (#587).** The area and a slider now wear the panel's look themselves — 160 points high with a pointer, a round track with half a thumb free at each end, an alpha track over the checkerboard, the thumb filled with the color — and take every `nsh/base` prop, with `class` and `style` over the look. A custom layout puts them together inside `ColorPicker`; `color-picker.md` gains the example.
 - **`CollapsingHeader` reports the heights it draws (#579).** `onHeightsChange` is called once with `{ open, bar, range }`, the heights the header paints, so a list sticking its headings under the collapsed bar passes the reported `bar` to `stickyHeaderOffset` instead of reading the component's look; a terminal rounds them to whole rows. The week example in `collapsing-header.md` uses it.
 - **`Pagination` takes `size="sm"` (#580).** The tight item is a size, not a hand-edited class: 28 points wide at least with a pointer, 44 on a touch screen, and less padding all round, so a row of five-digit page numbers fits one line. The showcase's ten-thousand-page archive passes `size` and `variant` instead of string-replacing the item's classes.
 
@@ -18,6 +19,7 @@
 
 ### Changed
 
+- **`colorAreaLook` and `colorSliderLook` are private (#587).** A custom layout composes the new `ColorArea` and `ColorSlider` parts instead of spreading a look onto `nsh/base`'s, and no app, demo or gallery file imports either look.
 - **`collapsingHeaderLook` is private, as looks are (#579).** No app, demo or doc reads it: the demos learn the bar's height from `onHeightsChange` and draw the picture's rings in `surface("accent").ink`, and `collapsing-header.md` loses its look recipe.
 - **`tabsLook` and `underlineTabsLook` are private (#581).** The radio demo's segmented cycle is a `Tabs` / `TabsList` / `TabsTrigger` without panels, and the gallery reads a drawn `TabsList` — its tab's height and the rule under it — instead of importing the look. A look that lends a `Radio` its track, thumb and label no longer has to, so `thumbStyle` and `label` are gone with the export. `tabs.tsx` no longer claims `radio-group` wears it, and `tabs.md` describes `TabsList` by `variant` and `size` alone.
 - **`paginationItemClass` is private, and a class transition pairs with `motion-reduce:transition-none` (#580).** `Pagination` wears its item look itself, so a demo sets `variant` and `size` rather than spreading the look; `paginationArrows` stays exported for a custom `renderItem`. The gallery no longer imports the look to check reduced motion: a new `ui-guards` test keeps every class transition in the components, `lib` and the demos paired with `motion-reduce:transition-none` (`transition-none` itself needs none), and the pagination test reads the drawn item (32 against 28 points wide, 44 on a phone, the lit current page and the pointer's fill).
