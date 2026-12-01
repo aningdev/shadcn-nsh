@@ -464,11 +464,15 @@ function datePickerLook(o?: DatePickerLookOptions) {
     get presetStyle() {
       return calendarLook.preset;
     },
-    presetClass: calendarLook.presetClass,
+    get presetClass(): string {
+      return calendarLook.presetClass;
+    },
     calendarStyle: calendarLook.calendar,
     headerStyle: calendarLook.header,
     bodyStyle: datePickerBodyStyle(),
-    itemClass: calendarLook.itemClass,
+    get itemClass(): string {
+      return calendarLook.itemClass;
+    },
     renderItem: (item: CalendarEntry) => (
       <CalendarItem item={item} months={read(o?.months)} firstDayOfWeek={read(o?.firstDayOfWeek)} />
     ),
@@ -478,7 +482,9 @@ function datePickerLook(o?: DatePickerLookOptions) {
     get timeFieldClass(): string {
       return timeFieldClass();
     },
-    segmentClass: calendarLook.segmentClass,
+    get segmentClass(): string {
+      return calendarLook.segmentClass;
+    },
     get separatorStyle() {
       return calendarLook.separator;
     },

@@ -7,6 +7,7 @@ import { Link as BaseLink, type LinkProps as BaseLinkProps } from "nsh/base";
 
 import { colors, focusRing, font, rounded, shape, terminal } from "../theme";
 import { ChevronRight, Ellipsis, Icon } from "./lib/icons";
+import { motionClass } from "./lib/motion";
 import { AsText, joinClass } from "./lib/utils";
 
 /**
@@ -262,7 +263,7 @@ function breadcrumbLook(): BreadcrumbLook {
       return { flexDirection: "row", alignItems: "center", gap: partGap };
     },
     get linkClass(): string {
-      return `group ${fade}`;
+      return `group ${motionClass("colors")}`;
     },
     get link(): ViewStyle {
       return { ...rounded(shape.control) };
@@ -271,7 +272,7 @@ function breadcrumbLook(): BreadcrumbLook {
       return focusRing(2);
     },
     get linkTextClass(): string {
-      return `text-muted-foreground group-hover:text-foreground ${fade}`;
+      return `text-muted-foreground group-hover:text-foreground ${motionClass("colors")}`;
     },
     get linkText(): TextStyle {
       return { fontSize: font.size("body"), fontWeight: font.weight("label"), numberOfLines: 1 };
@@ -337,9 +338,6 @@ const ellipsisSide = 36;
 
 /** The side of the ellipsis's mark: 16 points, shadcn's `size-4`. */
 const ellipsisMark = 16;
-
-/** A color fade that stands still with reduced motion. */
-const fade = "transition-colors duration-150 motion-reduce:transition-none";
 
 function separatorIcon() {
   return (

@@ -12,10 +12,10 @@ import {
 } from "nsh/base";
 
 import {
-  alpha,
   colors,
   control,
   feedback,
+  motion,
   rounded,
   surface,
   surfaceBorderWidth,
@@ -25,7 +25,7 @@ import {
 } from "../theme";
 import { Button } from "./button";
 import { CircleCheck, CircleX, Icon, Info, TriangleAlert, X, type IconNode } from "./lib/icons";
-import { pressSink, pressTransition } from "./lib/motion";
+import { motionClass, pressTransition } from "./lib/motion";
 import { joinClass } from "./lib/utils";
 import { Spinner } from "./spinner";
 
@@ -316,7 +316,7 @@ const toastActionInset: ViewStyle = { paddingHorizontal: 10 };
 
 /** A toast's close button (its cross): a circle 24 points across (the theme's
  * `radius-lg` corners, half its side in the NSH Gallery theme), bare until the
- * pointer is over it, sinking to 90% while pressed (none with reduced
+ * pointer is over it, sinking by `press.compactScale` while pressed (none with reduced
  * motion); keyboard focus `feedback.focusRing()`. */
 function toastCloseLook() {
   return {
@@ -332,12 +332,7 @@ function toastCloseLook() {
       return feedback.hoverStyle("foreground");
     },
     get activeStyle(): ViewStyle {
-      return {
-        ...(feedback.pressOverlay > 0
-          ? feedback.press("surface", { ink: "foreground" }).activeStyle
-          : { backgroundColor: alpha(surface("overlay").ink, 0.1) }),
-        ...pressSink(0.9).activeStyle,
-      };
+      return feedback.press("ghost", { compact: true, ink: "foreground" }).activeStyle;
     },
     get focusVisibleStyle(): ViewStyle {
       return feedback.focusRing();
@@ -493,7 +488,7 @@ function ToastItem(props: { entry: ToastEntry }) {
       transitionStatus={props.entry.status}
       accessibilityLabel={[record().title, record().description].filter(Boolean).join(". ")}
       onDismissRequest={() => toast.dismiss(props.entry.id)}
-      class="transition-all duration-200 ease-out motion-reduce:transition-none"
+      class={motionClass("all", motion.fast)}
       startingClass="opacity-0 translate-y-4"
       endingClass="opacity-0 scale-95"
       swipingClass="transition-none"

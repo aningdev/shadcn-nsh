@@ -100,23 +100,32 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `feedback.hover.overlay` | 悬停状态的墨色叠层透明度（0 不叠层） | 0 | 0 | 0 | 0.08 | 0 |
 | `feedback.hover.fill` | 通用悬停底色 | `foreground/5` | `accent` | `foreground/6` | `foreground/8` | `oklch(0.97315 0 0)` / `oklch(0.31714 0 0)` |
+| `feedback.hover.faceOpacity` | 填充控件在指针下时自身面的不透明度 | 0.94 | 0.94 | 0.94 | 0.94 | 0.94 |
+| `feedback.hover.destructiveTint` | 破坏性裸控件在指针下的蒙色浓度 | 0.16 | 0.16 | 0.16 | 0.16 | 0.16 |
+| `feedback.hover.grow` | 指针下的放大倍数（1 不放大） | 1.1 | 1.1 | 1.1 | 1.1 | 1.1 |
 | `feedback.hover.surface.foreground` | 悬停表面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
 | `feedback.hover.surface.shadow` | 悬停表面的投影 | `["edgeSurface","sm"]` | `sm` | `["edgeSurface","sm"]` | `sm` | — |
 | `feedback.hover.surface.background` | 悬停表面的底 | `popover` / `input` | `accent` | `foreground/6` | `surface` | `oklch(0.98211 0 0 / 0.502)` / `oklch(1 0 0 / 0.082)` |
 | `feedback.hover.surface.border` | 悬停表面的边 | `border` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `feedback.press.scale` | 按下缩放倍数（1 不缩放） | 0.97 | 1 | 0.97 | 1 | 1 |
+| `feedback.press.compactScale` | 紧凑控件（图标按钮、选择框）的按下缩放倍数 | 0.9 | 0.9 | 0.9 | 0.9 | 0.9 |
 | `feedback.press.translateY` | 按下垂直位移（pt） | 0 | 0 | 0 | 0 | 0 |
 | `feedback.press.overlay` | 按下状态的墨色叠层透明度 | 0 | 0 | 0 | 0.1 | 0 |
+| `feedback.press.tint` | 无自身表面的控件按下时的墨色蒙层浓度 | 0.1 | 0.1 | 0.1 | 0.1 | 0.1 |
+| `feedback.press.destructiveTint` | 破坏性控件按下时的蒙色浓度 | 0.22 | 0.22 | 0.22 | 0.22 | 0.22 |
 | `feedback.press.surface.foreground` | 按下表面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `muted-foreground` |
 | `feedback.press.surface.shadow` | 按下表面的投影 | `inset` | — | — | `sm` | — |
 | `feedback.press.surface.background` | 按下表面的底 | `muted` / `line` | `border` / `oklch(0.34846 0 0)` | `foreground/16` / `foreground/20` | `surface` | `oklch(0.98211 0 0 / 0.302)` / `oklch(1 0 0 / 0.031)` |
 | `feedback.press.surface.border` | 按下表面的边 | `input` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `feedback.press.accent.opacity` | 强调面按下时的不透明度 | 0.88 | 0.88 | 0.72 | 1 | 1 |
+| `feedback.selected.faceOpacity` | 选中的填充控件自身面的不透明度 | 0.88 | 0.88 | 0.88 | 0.88 | 0.88 |
+| `feedback.selected.destructiveTint` | 选中的破坏性控件蒙色浓度 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 |
 | `feedback.focus.style` | 焦点环画法：halo / outline / double | `halo` | `halo` | `halo` | `outline` | `double` |
 | `feedback.focus.width` | 焦点环线宽 | 3 | 3 | 3 | 3 | 2 |
 | `feedback.focus.offset` | 焦点环外扩偏移 | 0 | 0 | 0 | 2 | 0 |
 | `feedback.focus.innerColor` | double 焦点环的内分隔线颜色 | `card` | `card` | `card` | `card` | `oklch(1 0 0)` / `oklch(0.14479 0 0)` |
 | `feedback.disabled.contentOpacity` | 禁用态内容透明度 | 0.5 | 0.5 | 0.4 | 0.38 | 0.36 |
+| `feedback.disabled.triggerOpacity` | 禁用且自身是触发器的行（子菜单）的透明度 | 0.35 | 0.35 | 0.35 | 0.35 | 0.35 |
 | `feedback.disabled.replaceFace` | 禁用时是否整面替换为 disabled.surface | false | false | false | true | true |
 | `feedback.disabled.surface.background` | 禁用表面的底 | `surface` | `surface` | `surface` | `foreground/12` | `oklch(0.97015 0 0)` / `oklch(0.28502 0 0)` |
 | `feedback.disabled.surface.foreground` | 禁用表面的前景色 | `foreground` | `foreground` | `foreground` | `foreground/38` | `oklch(0.68949 0 0)` / `oklch(0.54863 0 0)` |
@@ -124,6 +133,7 @@
 | `feedback.disabled.surface.border` | 禁用表面的边 | `border` | `border` | `border` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `feedback.passive.restOpacity` | 非交互指示器（如滚动条滑块）静止透明度 | 0.5 | 0.5 | 0.5 | 0.38 | 0.5 |
 | `feedback.passive.pressedOpacity` | 非交互指示器按下透明度 | 0.7 | 0.7 | 0.7 | 1 | 1 |
+| `feedback.passive.valueOpacity` | 只读数值文字的透明度 | 0.6 | 0.6 | 0.6 | 0.6 | 0.6 |
 | `feedback.hover.surface.elevation` | 悬停表面的平台阴影高度（dp） | — | — | — | 1 | — |
 | `feedback.press.surface.elevation` | 按下表面的平台阴影高度（dp） | — | — | — | 1 | — |
 | `feedback.hover.surface.borderBottom` | 悬停表面的下边 | — | — | — | — | `oklch(0 0 0 / 0.161)` |

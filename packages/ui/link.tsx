@@ -6,7 +6,9 @@ import { platform, split, Text, View } from "nsh";
 import { Link as BaseLink, type LinkProps as BaseLinkProps } from "nsh/base";
 
 import { alpha, colors, focusRing, font } from "../theme";
+import { pressedClass } from "./lib/feedback";
 import { ExternalLink, Icon } from "./lib/icons";
+import { motionClass } from "./lib/motion";
 import { joinClass } from "./lib/utils";
 
 /**
@@ -89,11 +91,11 @@ const pointer = platform.desktop;
 /** A link's text size: the body's, 13 points with a pointer, 15 on a touch screen. */
 const linkSize = pointer ? 13 : 15;
 
-/** The text's color, eased over 200 ms; none with reduced motion. */
-const colorTransition = "transition-colors duration-200 motion-reduce:transition-none";
+/** The text's color, eased over the theme's `motion.state`; none with reduced motion. */
+const colorTransition = () => motionClass("colors");
 
-/** The underline's bar and the arrow, eased out over 300 ms; none with reduced motion. */
-const slideTransition = "transition-transform duration-300 ease-out motion-reduce:transition-none";
+/** The underline's bar and the arrow, eased over the theme's `motion.state`; none with reduced motion. */
+const slideTransition = () => motionClass("transform");
 
 /** How much of the label's size the arrow outside the app takes. */
 const ARROW_RATIO = 0.85;
@@ -128,7 +130,7 @@ function linkColor(o?: LinkState): string {
  * as its text. */
 function linkLook(o?: { inline?: boolean }) {
   return {
-    class: `group flex-row items-center gap-1 rounded-(--radius-md) active:opacity-60 ${colorTransition} ${o?.inline ? "align-text-bottom" : "self-start"}`,
+    class: `group flex-row items-center gap-1 rounded-(--radius-md) ${pressedClass()} ${colorTransition()} ${o?.inline ? "align-text-bottom" : "self-start"}`,
     get focusVisibleStyle(): ViewStyle {
       return focusRing(2);
     },
@@ -151,7 +153,7 @@ function LinkText(
     <>
       <View>
         <Text
-          class={colorTransition}
+          class={colorTransition()}
           style={{
             fontSize: size(),
             fontWeight: props.current ? font.weight("title") : font.weight("label"),
@@ -162,19 +164,21 @@ function LinkText(
         </Text>
         <If when={!props.quiet && !props.disabled}>
           <View
-            class={`absolute right-0 bottom-0 left-0 h-px ${colorTransition}`}
+            class={`absolute right-0 bottom-0 left-0 h-px ${colorTransition()}`}
             style={{ backgroundColor: alpha(props.color, 0.35) }}
           />
         </If>
         <If when={!props.disabled}>
           <View
-            class={`absolute right-0 bottom-0 left-0 h-[1.5px] origin-left rounded-full ${slideTransition} ${props.current ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`}
+            class={`absolute right-0 bottom-0 left-0 h-[1.5px] origin-left rounded-full ${slideTransition()} ${props.current ? "scale-x-[1]" : "scale-x-0 group-hover:scale-x-[1]"}`}
             style={{ backgroundColor: props.color }}
           />
         </If>
       </View>
       <If when={props.icon}>
-        <View class={`${slideTransition} group-hover:translate-x-0.5 group-hover:-translate-y-0.5`}>
+        <View
+          class={`${slideTransition()} group-hover:translate-x-0.5 group-hover:-translate-y-0.5`}
+        >
           <Icon icon={ExternalLink} size={Math.round(size() * ARROW_RATIO)} tint={props.color} />
         </View>
       </If>

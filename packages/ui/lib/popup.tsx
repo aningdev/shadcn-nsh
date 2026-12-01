@@ -18,6 +18,7 @@ import {
   TERMINAL_COLUMN,
 } from "../../theme";
 import { CheckMark } from "./icons";
+import { motionClass } from "./motion";
 import { SurfaceFrame } from "./surface";
 
 /**
@@ -247,7 +248,7 @@ export function MenuMark(props: { kind?: "check" | "dot"; tint: string; size?: n
   const size = () => props.size ?? 16;
   return (
     <View
-      class="scale-75 items-center justify-center opacity-0 transition duration-150 ease-out group-checked:scale-100 group-checked:opacity-100 motion-reduce:transition-none"
+      class={`scale-75 items-center justify-center opacity-0 ${motionClass("all")} group-checked:scale-100 group-checked:opacity-100`}
       style={{ width: size(), height: size() }}
     >
       {props.kind === "dot" ? (

@@ -293,7 +293,7 @@ function MarketStrip(props: { market: Market }) {
             hitSlop={6}
             accessibilityLabel={pauseLabel()}
             hoverStyle={running() ? feedback.hoverSurface() : { opacity: 0.94 }}
-            activeStyle={pressSink(0.97).activeStyle}
+            activeStyle={pressSink({ scale: 0.97 }).activeStyle}
             focusVisibleStyle={focusRing()}
             style={{
               width: 32,

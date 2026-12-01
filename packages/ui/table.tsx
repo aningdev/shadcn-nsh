@@ -21,6 +21,7 @@ import {
   type TableRowProps as BaseTableRowProps,
 } from "nsh/base";
 
+import { motionClass } from "./lib/motion";
 import { dataTableClasses } from "./lib/table-look";
 import { AsText, joinClass } from "./lib/utils";
 
@@ -113,7 +114,7 @@ export function TableFooter(props: TableFooterProps) {
 export function TableRow(props: TableRowProps) {
   const [, rest] = split(props, ["class", "classList", "style", "selected"]);
   const rowClass = joinClass(
-    `${tableRowClass} ${dataTableClasses.row}`,
+    `${motionClass("colors")} ${dataTableClasses.row}`,
     props.selected ? dataTableClasses.rowSelected : undefined,
   );
   return (
@@ -174,9 +175,6 @@ export function TableCaption(props: TableCaptionProps) {
 }
 
 // Private helpers & looks
-
-/** Rows ease their fill. `motion-reduce` drops it. */
-const tableRowClass = "transition-colors duration-150 motion-reduce:transition-none";
 
 /** A string child's type, by the part it is drawn in. */
 const textClass = {

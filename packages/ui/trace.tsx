@@ -14,12 +14,14 @@ import {
   feedback,
   font,
   iconSize,
+  motion,
   rounded,
   shape,
   terminal,
 } from "../theme";
 import type { CollapsibleOpenChangeReason, CollapsibleProps } from "./collapsible";
 import { ChevronRight, Icon } from "./lib/icons";
+import { cssMotion, motionClass } from "./lib/motion";
 import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
 import { AsText, joinClass } from "./lib/utils";
 import { Spinner } from "./spinner";
@@ -294,9 +296,6 @@ export function TraceCollapsibleContent(props: TraceCollapsibleContentProps) {
 
 // Private helpers & looks
 
-/** A color fade that stands still with reduced motion. */
-const fade = "transition-colors duration-150 motion-reduce:transition-none";
-
 /** The side of the icon slot: the theme's middle icon (shadcn's `size-4`). */
 const iconSide = () => iconSize.md;
 
@@ -355,7 +354,7 @@ function traceLook(): TraceLook {
       opacity: status === "pending" ? 0.6 : 1,
     }),
     get lineClass(): string {
-      return `group ${fade}`;
+      return `group ${motionClass("colors")}`;
     },
     get focusVisible(): ViewStyle {
       return feedback.focusRing(2);
@@ -385,7 +384,7 @@ function traceLook(): TraceLook {
         status === "error"
           ? "text-destructive"
           : "text-muted-foreground group-hover:text-foreground",
-        fade,
+        motionClass("colors"),
         status === "running" ? "animate-pulse motion-reduce:animate-none" : "",
       ]
         .filter(Boolean)
@@ -416,9 +415,8 @@ function traceLook(): TraceLook {
     },
     chevron: (open) => ({
       transform: open ? "rotate(90deg)" : "rotate(0deg)",
-      transitionProperty: "transform",
-      transitionDuration: reduceMotion() ? 0 : 150,
-      transitionTimingFunction: "ease-out",
+      transitionProperty: reduceMotion() ? "none" : "transform",
+      ...cssMotion(motion.state),
     }),
     get content(): ViewStyle {
       return { flexDirection: "column", alignItems: "stretch", minWidth: 0, paddingTop: 4 };

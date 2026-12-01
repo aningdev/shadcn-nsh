@@ -113,7 +113,7 @@ function toastCloseFace() {
         ...(feedback.pressOverlay > 0
           ? feedback.press("surface", { ink: "foreground" }).activeStyle
           : { backgroundColor: alpha(surface("inverse").ink, 0.1) }),
-        ...pressSink(0.9).activeStyle,
+        ...pressSink({ scale: 0.9 }).activeStyle,
       };
     },
     get focusVisibleStyle(): ViewStyle {

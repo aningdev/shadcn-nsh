@@ -89,7 +89,7 @@ function PhotoRow(props: { photo: Photo }) {
       role="button"
       accessibilityLabel={props.photo.title}
       hoverStyle={{ opacity: 0.86 }}
-      activeStyle={pressSink(0.985).activeStyle}
+      activeStyle={pressSink({ scale: 0.985 }).activeStyle}
       focusVisibleStyle={focusRing()}
       style={{
         height: 76,
@@ -163,7 +163,7 @@ function PhotoTile(props: { photo: Photo }) {
       role="button"
       accessibilityLabel={props.photo.title}
       hoverStyle={{ backgroundColor: colors.card }}
-      activeStyle={pressSink(0.97).activeStyle}
+      activeStyle={pressSink({ scale: 0.97 }).activeStyle}
       focusVisibleStyle={focusRing()}
       style={{
         padding: 6,

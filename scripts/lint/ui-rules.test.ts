@@ -60,6 +60,14 @@ const btn = control("button");`),
     expect(rules(`class="disabled:opacity-[0.38] focus-visible:outline-ring"`)).toEqual([]);
   });
 
+  test("flags a duration or a state's scale and fade written as a fixed class", () => {
+    expect(rules(`class="duration-150"`)).toEqual(["motion-class"]);
+    expect(rules(`class="hover:scale-110"`)).toEqual(["motion-class"]);
+    expect(rules(`class="active:scale-90"`)).toEqual(["motion-class"]);
+    expect(rules(`class="group-active:opacity-70"`)).toEqual(["motion-class"]);
+    expect(rules(`class="duration-[120ms] hover:scale-x-[1.2] active:opacity-[0.7]"`)).toEqual([]);
+  });
+
   test("leaves a state that names a theme role, and takes the marker", () => {
     expect(rules(`class="hover:bg-hover group-hover:text-foreground"`)).toEqual([]);
     expect(

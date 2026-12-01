@@ -6,8 +6,9 @@ import { platform, Text, View } from "nsh";
 import type { SelectEntry, SelectGroup } from "nsh/base";
 
 import { colors, control, cornerCurve, metrics, rounded, terminal, font, shape } from "../../theme";
-import { disabledClass } from "./feedback";
+import { disabledClass, pressedClass } from "./feedback";
 import { Check, ChevronRight, Icon, X } from "./icons";
+import { motionClass } from "./motion";
 import {
   backdrop,
   itemRadius,
@@ -81,7 +82,7 @@ export function listboxPopupStarting(): ViewStyle | undefined {
  * row's content once per item and the highlight moves without drawing.
  */
 const optionBase = () =>
-  `group border border-transparent transition-colors duration-100 motion-reduce:transition-none active:opacity-70 ${disabledClass()}`;
+  `group border border-transparent ${motionClass("colors")} ${pressedClass()} ${disabledClass()}`;
 
 /**
  * What a select's or combobox's list takes besides its items (spread it):
@@ -120,7 +121,7 @@ export function listboxProps(o?: ListboxPopupOptions) {
 export function Chevron(props: { open: boolean; hidden?: boolean }) {
   return (
     <View
-      class="transition-transform duration-150 motion-reduce:transition-none"
+      class={motionClass("transform")}
       style={{
         display: props.hidden ? "none" : "flex",
         marginHorizontal: -controlSize.check / 4,

@@ -2,7 +2,7 @@
 // title bar is hidden, the window buttons of a frameless window, and the edges that resize it.
 
 import type { StyleProp, ViewProps, ViewStyle } from "nsh";
-import { signal, split, View } from "nsh";
+import { signal, reduceMotion, split, View } from "nsh";
 import { TitleBar as BaseTitleBar, type TitleBarProps as BaseTitleBarProps } from "nsh/base";
 import {
   currentWindow,
@@ -12,8 +12,9 @@ import {
   type WindowRef,
 } from "nsh/desktop";
 
-import { alpha, colors, stroke, surface, tints } from "../theme";
+import { alpha, colors, motion, stroke, surface, tints } from "../theme";
 import { Icon, Plus, X } from "./lib/icons";
+import { cssMotion } from "./lib/motion";
 import { type Live, read } from "./lib/utils";
 
 /** How tall a title bar is when the window reports no height of its own. */
@@ -252,23 +253,23 @@ function titleBarLook(): TitleBarLook {
       backgroundColor: active ? lightTone[control] : alpha(colors.foreground, 0.14),
       borderWidth: stroke.hairline,
       borderColor: lightEdge,
-      transitionProperty: "colors",
-      transitionDuration: 120,
+      transitionProperty: reduceMotion() ? "none" : "colors",
+      ...cssMotion(motion.state),
     }),
     glyph: (shown: boolean): ViewStyle => ({
       alignItems: "center",
       justifyContent: "center",
       opacity: shown ? 1 : 0,
-      transitionProperty: "opacity",
-      transitionDuration: 120,
+      transitionProperty: reduceMotion() ? "none" : "opacity",
+      ...cssMotion(motion.state),
     }),
     cell: (): ViewStyle => ({
       width: CAPTION_BUTTON,
       alignSelf: "stretch",
       alignItems: "center",
       justifyContent: "center",
-      transitionProperty: "background-color",
-      transitionDuration: 120,
+      transitionProperty: reduceMotion() ? "none" : "background-color",
+      ...cssMotion(motion.state),
     }),
     resize: (edge: ResizeEdge): ViewStyle => ({ position: "absolute", ...resizeBoxes[edge] }),
   };

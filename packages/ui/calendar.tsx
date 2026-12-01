@@ -21,9 +21,10 @@ import {
   font,
   stroke,
 } from "../theme";
-import { disabledClass } from "./lib/feedback";
+import { disabledClass, pressedClass } from "./lib/feedback";
 import { timeFieldClass } from "./lib/field-look";
 import { ChevronRight, Icon } from "./lib/icons";
+import { motionClass } from "./lib/motion";
 import { controlSize } from "./lib/surface";
 import { joinClass } from "./lib/utils";
 
@@ -242,10 +243,14 @@ export const calendarLook = {
   monthGap,
   // `grow`: the header's arrows and toggles share out what their content leaves alike (the days' columns share the
   // width already), which keeps the title centered between the arrows at their ends.
-  itemClass: terminal ? "group active:opacity-70" : "group grow active:opacity-70",
+  get itemClass(): string {
+    return `group ${terminal ? "" : "grow "}${pressedClass()}`;
+  },
   // A time segment's corner is its own small fixed geometry (a digit's mark inside the field's
   // well), not a theme tier.
-  segmentClass: "group rounded-[4px] active:opacity-70 focus:bg-primary",
+  get segmentClass(): string {
+    return `group rounded-[4px] ${pressedClass()} focus:bg-primary`;
+  },
   // The preset's corners and edge are the theme's, read when the popup is drawn.
   get timeFieldClass(): string {
     return timeFieldClass();
@@ -301,9 +306,11 @@ export const calendarLook = {
       color: colors.foreground,
     };
   },
-  presetClass: terminal
-    ? "enabled:hover:bg-accent active:opacity-70"
-    : `transition-colors duration-100 motion-reduce:transition-none ${quietHoverEnabled} ${pressedActive}`,
+  get presetClass(): string {
+    return terminal
+      ? `enabled:hover:bg-accent ${pressedClass()}`
+      : `${motionClass("colors")} ${quietHoverEnabled} ${pressedActive}`;
+  },
   header: { marginBottom: terminal ? 4 : pointer ? 12 : 8 },
   calendar: terminal ? { padding: 4 } : pointer ? { padding: 6 } : {},
   get time(): ViewStyle {
@@ -361,7 +368,7 @@ function Weekday(props: { day: number }) {
 function Arrow(props: { at: "start" | "end" }) {
   return (
     <View
-      class={`transition-colors duration-100 motion-reduce:transition-none ${quietHover} group-disabled:bg-transparent ${disabledClass("group-disabled")}`}
+      class={`${motionClass("colors")} ${quietHover} group-disabled:bg-transparent ${disabledClass("group-disabled")}`}
       // At its end of the header, which shares out what the items leave (`calendarLook.itemClass`'s `grow`).
       style={{
         width: cell(),
@@ -395,7 +402,7 @@ function MonthOrYear(props: { kind: "month" | "year"; value: number }) {
       }}
     >
       <View
-        class={`transition-colors duration-100 motion-reduce:transition-none ${quietHover} group-aria-selected:bg-primary ${disabledClass("group-disabled")}`}
+        class={`${motionClass("colors")} ${quietHover} group-aria-selected:bg-primary ${disabledClass("group-disabled")}`}
         style={{
           height: cell(),
           alignItems: "center",
@@ -467,7 +474,7 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
       ? `${today().face} border-transparent`
       : "border-transparent group-disabled:bg-transparent";
     const hoverCls = props.item.today ? "" : quietHover;
-    return `${restBase} ${disabledClass("group-disabled")} transition-colors duration-100 motion-reduce:transition-none ${hoverCls} group-aria-selected:bg-primary group-aria-selected:border-transparent group-aria-selected:group-focus-visible:bg-primary group-focus-visible:border-brand/30 group-focus-visible:bg-brand/15 group-data-range-middle:group-focus-visible:bg-brand/15 group-data-range-middle:bg-transparent group-data-range-preview-middle:bg-transparent group-data-range-preview-middle:group-focus-visible:bg-brand/15`;
+    return `${restBase} ${disabledClass("group-disabled")} ${motionClass("colors")} ${hoverCls} group-aria-selected:bg-primary group-aria-selected:border-transparent group-aria-selected:group-focus-visible:bg-primary group-focus-visible:border-brand/30 group-focus-visible:bg-brand/15 group-data-range-middle:group-focus-visible:bg-brand/15 group-data-range-middle:bg-transparent group-data-range-preview-middle:bg-transparent group-data-range-preview-middle:group-focus-visible:bg-brand/15`;
   };
   const textClass = () =>
     `${props.item.today ? today().ink : own()} font-normal group-aria-selected:text-primary-foreground group-disabled:text-muted-foreground`;

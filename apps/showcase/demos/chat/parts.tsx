@@ -109,7 +109,7 @@ export function ActionButton(props: {
         transitionDuration: 180,
       }}
       hoverStyle={{ opacity: 0.72 }}
-      activeStyle={pressSink(0.85).activeStyle}
+      activeStyle={pressSink({ scale: 0.85 }).activeStyle}
       focusVisibleStyle={focusRing()}
     >
       <Glyph

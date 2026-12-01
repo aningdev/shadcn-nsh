@@ -614,7 +614,7 @@ function HitSlop() {
           hitSlop={30}
           accessibilityLabel="Tiny dot"
           hoverStyle={{ opacity: 0.86 }}
-          activeStyle={pressSink(0.8).activeStyle}
+          activeStyle={pressSink({ scale: 0.8 }).activeStyle}
           focusVisibleStyle={focusRing()}
           style={{ borderRadius: 6 }}
         >
@@ -651,7 +651,7 @@ function PointerEvents() {
           onPress={() => through.set(through() + 1)}
           role="button"
           hoverStyle={{ opacity: 0.86 }}
-          activeStyle={pressSink(0.98).activeStyle}
+          activeStyle={pressSink({ scale: 0.98 }).activeStyle}
           focusVisibleStyle={focusRing()}
           style={{ flex: 1 }}
         >

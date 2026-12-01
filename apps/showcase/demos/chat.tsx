@@ -1216,7 +1216,7 @@ export function ChatDemo() {
                     ...surface("accent").style,
                   }}
                   hoverStyle={{ opacity: 0.86 }}
-                  activeStyle={pressSink(0.9).activeStyle}
+                  activeStyle={pressSink({ scale: 0.9 }).activeStyle}
                   focusVisibleStyle={focusRing()}
                 >
                   <Icon icon={Square} size={16} tint={colors.primaryForeground} />

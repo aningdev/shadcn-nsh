@@ -142,7 +142,7 @@ const ring = feedback.focusRing(); // the shared keyboard outline
 feedback.disabled.contentOpacity; // 0.5 in the gallery's theme
 ```
 
-`feedback.hoverStyle(ink?)` is the pointer's fill and `feedback.hoverSurface(ink?)` the surface it becomes, both for the ink you pass or the one the theme reads; `feedback.press(intent, options?)` takes `"surface"`, `"accent"`, `"ghost"`, `"outline"`, `"destructive"` or `"sinkOnly"` and returns the `activeStyle` and `transition` of a press; `feedback.focusRing(offset?)` is the muted `ring` edge and a halo of `ring` at 30%, or the double ring the Windows theme draws.
+`feedback.hoverStyle(ink?)` is the pointer's fill and `feedback.hoverSurface(ink?)` the surface it becomes, both for the ink you pass or the one the theme reads; `feedback.press(intent, options?)` takes `"surface"`, `"accent"`, `"ghost"`, `"outline"` or `"destructive"` and returns the `activeStyle` and `transition` of a press; its options are `compact` (the smaller `press.compactScale`), `ink`, `also` and `outlineBorder`, never a numeric scale; `feedback.focusRing(offset?)` is the muted `ring` edge and a halo of `ring` at 30%, or the double ring the Windows theme draws.
 
 ## Controls
 

@@ -15,8 +15,9 @@ import {
 
 import { colors, control, rounded, surface, terminal, font } from "../theme";
 import { Kbd } from "./kbd";
-import { disabledClass } from "./lib/feedback";
+import { disabledClass, pressedClass } from "./lib/feedback";
 import { Check, Icon, Search, type IconNode } from "./lib/icons";
+import { motionClass } from "./lib/motion";
 import { itemRadius, itemSpacing, listPadding, popupSurface, rowVerticalPad } from "./lib/popup";
 import { controlSize } from "./lib/surface";
 import { joinClass } from "./lib/utils";
@@ -287,8 +288,8 @@ const commandClasses = {
    * while disabled; its corners are the item's radius. */
   get item(): string {
     return (
-      "group transition-colors duration-100 motion-reduce:transition-none " +
-      `${control("list").hoverClass} ${control("list").highlightClass(false)} active:opacity-70 ${disabledClass()}`
+      `group ${motionClass("colors")} ` +
+      `${control("list").hoverClass} ${control("list").highlightClass(false)} ${pressedClass()} ${disabledClass()}`
     );
   },
 };

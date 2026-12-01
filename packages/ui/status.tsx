@@ -2,9 +2,10 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { TextStyle, ViewProps, ViewStyle } from "nsh";
-import { split, Text, View } from "nsh";
+import { reduceMotion, split, Text, View } from "nsh";
 
-import { colors, font, terminal, toneColor, type Tone } from "../theme";
+import { colors, font, motion, terminal, toneColor, type Tone } from "../theme";
+import { cssMotion } from "./lib/motion";
 import { type Live, read } from "./lib/utils";
 
 /** A state mark: its word and the dot's tone, plus every view prop. */
@@ -46,9 +47,6 @@ export function Status(props: StatusProps) {
 /** The dot's diameter; half of it is its corner, a full circle. */
 const dotSide = 7;
 
-/** The dot's color crosses over as the state changes, rather than snapping. */
-const toneTransition = 160;
-
 /** The row: a dot and its word, 6 points apart. */
 function statusRow(): ViewStyle {
   return { flexDirection: "row", alignItems: "center", gap: 6 };
@@ -61,8 +59,8 @@ function statusDot(tint: string | undefined): ViewStyle {
     height: dotSide,
     borderRadius: dotSide / 2,
     backgroundColor: tint ?? colors.faint,
-    transitionProperty: "colors",
-    transitionDuration: toneTransition,
+    transitionProperty: reduceMotion() ? "none" : "colors",
+    ...cssMotion(motion.state),
   };
 }
 

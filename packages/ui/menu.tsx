@@ -18,7 +18,6 @@ import {
 } from "nsh/base";
 
 import {
-  alpha,
   colors,
   control,
   controlHeight,
@@ -791,15 +790,11 @@ const ROW_GAP = 8;
 const markRoom = () => menuItemSize.icon + ROW_GAP;
 
 /** A row pressed (`activeStyle`): the theme's press wash over the highlight, and on a theme
- * without one, a shade deeper than the highlight. */
+ * without a surface wash, the ink a press lays on a bare row. */
 const menuPressed = (): ViewStyle => {
   if (feedback.pressOverlay > 0) return feedback.press("surface").activeStyle;
-  return { backgroundColor: alpha(colors.foreground, 0.1) };
+  return feedback.press("ghost", { ink: "foreground" }).activeStyle;
 };
-
-/** How far a submenu's row dims while it takes no presses: deeper than a
- * disabled row's 50%, since the row itself is the trigger. */
-const submenuRowDim = 0.35;
 
 /** The side of a submenu row's chevron: 12 points with a pointer, 14 on a touch screen. */
 const submenuChevron = pointer ? 12 : 14;
@@ -824,7 +819,7 @@ function SubmenuRowFrame(
       hoverStyle={[look.hoverStyle, props.hoverStyle ?? null]}
       focusStyle={[look.focusStyle, props.focusStyle ?? null]}
       activeStyle={[look.activeStyle, props.activeStyle ?? null]}
-      disabledStyle={[{ opacity: submenuRowDim }, props.disabledStyle ?? null]}
+      disabledStyle={[{ opacity: feedback.disabled.triggerOpacity }, props.disabledStyle ?? null]}
       style={[look.style, props.style ?? null]}
     >
       {props.children ?? <View />}

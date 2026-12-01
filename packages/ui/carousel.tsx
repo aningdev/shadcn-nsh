@@ -272,7 +272,7 @@ export interface CarouselArrowOptions {
 /**
  * A carousel's arrow, the same under every theme: the gallery's pill, a circle raised on a card
  * or glass over a photo, a chevron of `carouselSizes.arrowIcon` in the text color. Under the
- * pointer it takes the hover fill; pressed it sinks to 92%; keyboard focus: `focusRing(2)`; with
+ * pointer it takes the hover fill; pressed it sinks by `press.compactScale`; keyboard focus: `focusRing(2)`; with
  * nothing to move to it fades to 30%. A terminal sizes it to its glyph.
  */
 function carouselArrowLook(o?: CarouselArrowOptions) {
@@ -299,7 +299,7 @@ function carouselArrowLook(o?: CarouselArrowOptions) {
       return o?.glass ? feedback.hoverStyle() : feedback.hoverSurface();
     },
     get activeStyle(): ViewStyle {
-      return feedback.press("surface", { scale: 0.92, ink: "foreground" }).activeStyle;
+      return feedback.press("surface", { compact: true, ink: "foreground" }).activeStyle;
     },
     get focusVisibleStyle(): ViewStyle {
       return focusRing(2);

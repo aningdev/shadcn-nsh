@@ -12,8 +12,9 @@ export type { TreeItem } from "nsh/base";
 export type { TreeRef } from "nsh/base";
 
 import { colors, terminal, TERMINAL_COLUMN, TERMINAL_GAP, font } from "../theme";
-import { disabledClass, focusRingClass } from "./lib/feedback";
+import { disabledClass, focusRingClass, pressedClass } from "./lib/feedback";
 import { ChevronRight, File, Folder, FolderOpen, Icon, type IconNode } from "./lib/icons";
+import { motionClass } from "./lib/motion";
 import { controlSize } from "./lib/surface";
 import { joinClass } from "./lib/utils";
 
@@ -59,7 +60,7 @@ export function TreeRow(props: TreeRowProps) {
       ]}
     >
       <View
-        class="transition-transform duration-200 ease-out group-aria-expanded:rotate-90 motion-reduce:transition-none rtl:group-aria-expanded:-rotate-90"
+        class={`${motionClass("transform")} group-aria-expanded:rotate-90 rtl:group-aria-expanded:-rotate-90`}
         style={{ width: 14, height: 14, opacity: props.entry.folder ? 1 : 0 }}
       >
         <Icon icon={ChevronRight} size={14} tint={colors.mutedForeground} />
@@ -146,7 +147,7 @@ export const treeRowHeight = desktop ? size.rowSm - 4 : size.rowSm;
  * scroll view clips what reaches past its sides.
  */
 const treeItemClass = () =>
-  "group rounded-(--radius-md) transition-colors duration-150 motion-reduce:transition-none hover:bg-accent active:opacity-70 " +
+  `group rounded-(--radius-md) ${motionClass("colors")} hover:bg-accent ${pressedClass()} ` +
   `selected:bg-brand/15 ${focusRingClass("focus-visible", { inset: true })} ${disabledClass()}`;
 
 /** How far each level is indented, in points. */

@@ -1,11 +1,12 @@
 // A small capsule label.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import { split, View, Text, type ViewProps } from "nsh";
+import { reduceMotion, split, View, Text, type ViewProps } from "nsh";
 
 import {
   colors,
   control,
+  motion,
   terminal,
   TERMINAL_ROW,
   toneColor,
@@ -15,6 +16,7 @@ import {
   font,
   stroke,
 } from "../theme";
+import { cssMotion } from "./lib/motion";
 import { type Live, read } from "./lib/utils";
 
 /** A badge's variants: `default`, the tone's fill; `outline`, an edge in the tone's color. */
@@ -74,8 +76,8 @@ export function Badge(props: BadgeProps) {
           borderWidth: outline ? stroke.control : 0,
           borderColor: outline ? toneColor(tone()) : undefined,
           // A change of tone (a window turning active) crosses over.
-          transitionProperty: "colors",
-          transitionDuration: 160,
+          transitionProperty: reduceMotion() ? "none" : "colors",
+          ...cssMotion(motion.state),
         },
         props.style ?? null,
       ]}

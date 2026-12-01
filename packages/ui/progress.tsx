@@ -28,6 +28,7 @@ import {
   toneColor,
 } from "../theme";
 import { CheckboxMark } from "./checkbox";
+import { motionClass } from "./lib/motion";
 import { controlSize } from "./lib/surface";
 import { joinClass, type Live, read } from "./lib/utils";
 
@@ -150,7 +151,7 @@ export function ProgressStepMark(props: ProgressStepMarkProps) {
   return (
     <View
       {...rest}
-      class={joinClass("transition-colors duration-150 motion-reduce:transition-none", props.class)}
+      class={joinClass(motionClass("colors"), props.class)}
       classList={props.classList}
       style={[look.mark(state()), { transform: [{ scale: pop }] }, props.style ?? null]}
     >
@@ -248,12 +249,10 @@ export function ProgressStep(props: ProgressStepProps) {
 
 /**
  * A determinate fill's classes: the whole track's width, slid back by what
- * is left to do (`progressRemaining`), so a new value glides there on
- * gpui-kit's 180 ms `easing_move` curve (and a new tone fades in); the track
- * clips it. At once with reduced motion.
+ * is left to do (`progressRemaining`), so a new value glides there over the theme's
+ * `motion.state` (and a new tone fades in); the track clips it. At once with reduced motion.
  */
-export const progressGlide =
-  "w-full transition duration-180 ease-[cubic-bezier(0.2,0,0,1)] motion-reduce:transition-none";
+export const progressGlide = (): string => `w-full ${motionClass("all")}`;
 
 /** A bar's rail, `height` points tall (default the `progress` recipe's height): the groove the
  * shared `rail` states — its fill, edge and shade — so one recipe settles a slider's and a bar's
@@ -303,6 +302,8 @@ export function progressSweep(): ProgressSweep {
     if (reduceMotion()) sweep.set(0.5);
     else
       sweep.keyframes([0, 1], {
+        // A loop's length is the bar's own: it is not a state change the theme eases, and a
+        // cycle shorter than `motion.slow` would read as a flicker.
         duration: 800,
         // CSS's `ease-in-out`.
         easing: Easing.bezier(0.42, 0, 0.58, 1),
@@ -347,7 +348,7 @@ function progressLook(value: Live<number>, o?: ProgressLookOptions) {
       return progressRail(height());
     },
     get indicatorClass(): string {
-      return indeterminate() ? "w-1/3" : progressGlide;
+      return indeterminate() ? "w-1/3" : progressGlide();
     },
     get indicatorStyle(): ViewStyle {
       const fill = progressFill(height(), read(o?.tone));

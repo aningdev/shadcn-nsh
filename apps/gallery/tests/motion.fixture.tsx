@@ -25,7 +25,7 @@ function moved(style: { transform?: unknown } | undefined) {
 const describeMotion = (m: typeof motion.fast) => `${m.duration}|${typeof m.timingFunction}`;
 
 function App() {
-  const press = pressSink(0.97, "background-color");
+  const press = pressSink({ scale: 0.97, also: "background-color" });
   const dimmed = signal(false);
   const popup = popInStyles("bottom");
   // The close control's transition is `pressTransition("background-color")` spread onto its style.
@@ -35,7 +35,7 @@ function App() {
     "transition-transform duration-150 motion-reduce:transition-none",
     "group rounded-md transition-colors duration-150 motion-reduce:transition-none hover:bg-accent active:opacity-70",
     edgeClass({ rest: "border-input", hover: "border-faint" }),
-    progressGlide,
+    progressGlide(),
     "transition duration-150 motion-reduce:transition-none",
     "scale-75 items-center justify-center opacity-0 transition duration-150 ease-out group-checked:scale-100 group-checked:opacity-100 motion-reduce:transition-none",
   ].join(" || ");

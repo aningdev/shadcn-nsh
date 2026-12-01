@@ -17,6 +17,7 @@ import {
   colors,
   control,
   EDGE_WIDTH,
+  feedback,
   fillStyle,
   outerEdge,
   stroke,
@@ -27,6 +28,7 @@ import { disabledClass, focusRingClass } from "./lib/feedback";
 import { joinFieldState } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { useLabelName, useLabelTarget } from "./lib/label-target";
+import { motionClass } from "./lib/motion";
 import { joinClass } from "./lib/utils";
 
 /**
@@ -186,7 +188,7 @@ interface SliderLookOptions {
  */
 function sliderLook(o: SliderLookOptions = {}) {
   const vertical = !!o.vertical;
-  const fade = "transition duration-150 motion-reduce:transition-none";
+  const fade = motionClass("all");
   return {
     // A vertical value sits above the rail (`flex-col-reverse`: the track is the first child).
     // It does not take `flex-1`: the rail keeps the height its band asks for.
@@ -292,8 +294,10 @@ function sliderLook(o: SliderLookOptions = {}) {
   };
 }
 
-/** The value label's color: the soft text color (60% of the text's). */
-const sliderValueStyle = (): TextStyle => ({ color: alpha(colors.foreground, 0.6) });
+/** The value label's color: the soft text color, at `feedback.passive.valueOpacity`. */
+const sliderValueStyle = (): TextStyle => ({
+  color: alpha(colors.foreground, feedback.passive.valueOpacity),
+});
 
 /**
  * A `Slider`'s fill (`rangeStyle`): the accent's run along the rail, a

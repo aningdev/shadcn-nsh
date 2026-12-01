@@ -10,8 +10,9 @@ import {
 } from "nsh/base";
 
 import { buttonCorner, colors, rounded, terminal } from "../theme";
-import { disabledClass, focusRingClass } from "./lib/feedback";
+import { disabledClass, focusRingClass, pressedClass } from "./lib/feedback";
 import { ChevronRight, Icon } from "./lib/icons";
+import { motionClass } from "./lib/motion";
 
 /** A pagination's variants: `default`, quiet items; `outline`, an edge on each. */
 export type PaginationVariant = "default" | "outline";
@@ -111,7 +112,7 @@ const arrowSize = pointer ? 14 : 16;
  * the focus ring's outline. */
 const pageItem = () =>
   "flex-row items-center justify-center gap-1 text-sm text-foreground " +
-  "transition-colors duration-200 motion-reduce:transition-none hover:bg-accent active:opacity-70 " +
+  `${motionClass("colors")} hover:bg-accent ${pressedClass()} ` +
   `selected:bg-primary selected:text-primary-foreground ${disabledClass()} ${focusRingClass()}`;
 
 /** A `Pagination` item's button corners (`buttonCorner("default")`). */

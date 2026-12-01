@@ -35,7 +35,7 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 | `metrics`        | `pointer` / `touch` 两档的高度、图标、密度、控件 padding、行 inset、命中区，以及 `stroke` 与字重 / 字距 |
 | `elevation`      | 每种外观的影子刻度：`sm` / `md` / `lg` / `xl` / `inset`，可选 `edgeSurface` / `edgeAccent`              |
 | `surfaces`       | 11 个结构面（`chrome` 是页面旁的窗口框层：侧边栏与它上方的标题栏带，无投影）                            |
-| `feedback`       | `hover` / `press` / `focus` / `disabled` / `passive`                                                    |
+| `feedback`       | `hover` / `press` / `selected` / `focus` / `disabled` / `passive`                                       |
 | `motion`         | 四档时长、弹簧、入场与主题切换预设                                                                      |
 | `controls`       | 13 组控件槽                                                                                             |
 | `systemControls` | 由系统来画控件的平台（`"ios"`、`"android"`），可选；见下文「系统控件」                                  |
@@ -62,6 +62,8 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 面上的着色器是 `effect.kind`：`liquid-glass`、`acrylic-noise`、`specular-rim`、`paper-grain`。解析后的效果带 `sample`：`content`（画它的孩子）、`backdrop`（画视图背后）或 `none`（画在孩子下面）；组件按这个值选画法，不看 shader 源码文本。自定义 `wgsl` 用它已经读的图声明 `sample`，缺省随 `kind`。主题切换是 `motion.presets.themeSwitch`：`none` / `fade` / `dissolve` / `radial-wipe`。
 
 `motion.state|fast|default|slow` 是 `{ duration, easing }`，时长保持 `state ≤ fast ≤ default ≤ slow`。弹簧是 `stiffness` / `damping` / 可选 `mass`，阻尼比 `damping / (2 * sqrt(stiffness * mass))` 落在 `[0.55, 1.5]`。预设可以用 `spring: true` 或 `"snappy" | "smooth" | "bouncy"`。
+
+`feedback` 是交互状态的共享值，不按控件分叉：`press.scale` / `press.compactScale` 是按下深度（`1` 为不缩，紧凑控件读第二档），`hover.faceOpacity` / `selected.faceOpacity` 是填充面在指针下与选中时的不透明度，`hover.destructiveTint` / `selected.destructiveTint` / `press.destructiveTint` / `press.tint` 是蒙色浓度，`disabled.triggerOpacity` 是自身即触发器的禁用行，`passive.valueOpacity` 是只读数值。组件按这些值画，不自行决定深度或蒙色。焦点环的 halo 透明度（30%）与 `double` 环内分隔线宽度（1pt）是环的画法，不在主题值里：主题用 `feedback.focus.style` 选一种环。
 
 `metrics` 的指针与触屏尺寸在 4px 格子上，触屏不小于对应的指针档。`hit.pointer` 是 `0`，`hit.touch` 至少 `44`。间距取 `4 / 8 / 12 / 16 / 24 / 32`，平台官方的例外写进 `meta.scaleCitations`。
 
