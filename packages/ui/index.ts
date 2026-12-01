@@ -3,7 +3,14 @@ export * from "./alert-dialog";
 export * from "./avatar";
 export * from "./badge";
 export * from "./button";
-export * from "./calendar";
+export {
+  Calendar,
+  CalendarItem,
+  TimeSegment,
+  type CalendarEntry,
+  type CalendarItemProps,
+  type CalendarProps,
+} from "./calendar";
 export * from "./carousel";
 export * from "./card";
 export * from "./checkbox";
@@ -99,7 +106,6 @@ export {
   listboxPopup,
   listboxProps,
   listboxSearch,
-  optionClass,
   type ClearButtonOptions,
   type ListboxPopupOptions,
 } from "./lib/listbox";

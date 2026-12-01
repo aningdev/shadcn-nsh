@@ -1,7 +1,7 @@
 import { expect, open, test } from "nsh/test";
 
-/** A field's label kept in a `const` takes the scheme's text color, after a switch as before it. */
-test("a stored field look's labels follow the scheme", async () => {
+/** A field's labels take the scheme's text color, after a switch as before it. */
+test("a field's labels follow the scheme", async () => {
   const app = await open("./field-look.fixture.tsx", { colorScheme: "light" });
   await app.waitFor("text:Title");
   const seen: string[] = [];

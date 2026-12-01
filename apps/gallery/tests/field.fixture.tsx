@@ -16,7 +16,6 @@ import {
   TimeField,
   fieldLook,
   fieldSize,
-  numberInputClasses,
 } from "../../../packages/ui";
 
 function App() {
@@ -29,7 +28,6 @@ function App() {
   const off = signal(false);
   const start = signal("09:30");
   const input = fieldLook();
-  const numberH = numberInputClasses.frame.includes("h-8") ? 32 : 88;
   return (
     <View>
       <Input
@@ -75,7 +73,6 @@ function App() {
       <Text>{`done=${done()}`}</Text>
       <Text>{`desktop=${platform.desktop}`}</Text>
       <Text>{`input=${input.style.minHeight ?? fieldSize.height}`}</Text>
-      <Text>{`number=${numberH}`}</Text>
       <Text>{`otp=${platform.desktop ? "36|44|18" : "44|52|20"}`}</Text>
       <Field invalid={bad()}>
         <FieldLabel>Card name</FieldLabel>

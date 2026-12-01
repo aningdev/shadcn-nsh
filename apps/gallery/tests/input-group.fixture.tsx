@@ -1,44 +1,14 @@
-import { colors } from "@shadcn-nsh/theme";
 import { mount, signal, Text, type InputRef } from "nsh";
 
-import { Button } from "../../../packages/ui";
 import {
+  Button,
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-  inputGroupControlLook,
-  inputGroupLook,
   InputGroupText,
   InputGroupTextarea,
 } from "../../../packages/ui";
-
-// The group's look and the control's, as words a test can hold apart: the group draws the edge
-// at rest, the focus edge and the ring while a control in it has the keys, and the radius the
-// caller gives it; the control draws no fill, no edge and no ring of its own. `—` is absent.
-const group = inputGroupLook({ style: { borderRadius: 22 } });
-const control = inputGroupControlLook();
-const said = (value: string | number | undefined) =>
-  value === undefined || value === null ? "—" : `${value}`;
-const frame = [
-  `edge=${group.style.borderColor === colors.input ? "yes" : "—"}`,
-  `focus-edge=${group.focusWithinStyle.borderColor === colors.brand ? "yes" : "—"}`,
-  `focus-ring=${group.focusWithinStyle.outlineColor === colors.brand && group.focusWithinStyle.outlineWidth === 2 ? "yes" : "—"}`,
-  `radius=${said(group.style.borderRadius)}`,
-].join(" ");
-const inside = [
-  `fill=${control.style.backgroundColor === "transparent" ? "—" : "yes"}`,
-  `edge=${said(control.style.borderWidth)}`,
-  `ring=${said(control.style.outlineWidth)}`,
-  `takes-the-room-left=${control.style.flex === 1 ? "yes" : "—"}`,
-].join(" ");
-
-// A group with a control that is off: flat on the quieter edge.
-const off = inputGroupLook({ disabled: true });
-const resting = inputGroupLook();
-// A group whose caller gives it an edge color: every side takes it, the bottom too.
-const recolored = inputGroupLook({ style: { borderColor: colors.destructive } }).style;
-const recoloredBottom = recolored.borderBottomColor ?? recolored.borderColor;
 
 function App() {
   const query = signal("");
@@ -50,7 +20,7 @@ function App() {
   let composer: InputRef | undefined;
   return (
     <>
-      <InputGroup style={{ borderRadius: 22 }}>
+      <InputGroup testID="group" style={{ borderRadius: 22 }}>
         <InputGroupAddon align="inline-start">
           <InputGroupText>Q</InputGroupText>
         </InputGroupAddon>
@@ -84,6 +54,10 @@ function App() {
       <InputGroup testID="lit" hoverStyle={{ opacity: 0.75 }} focusWithinStyle={{ opacity: 0.5 }}>
         <InputGroupInput testID="lit-input" placeholder="Lit" />
       </InputGroup>
+      {/* A group with a control that is off: flat on the quieter edge, dimmed with its parts. */}
+      <InputGroup testID="off" disabled>
+        <InputGroupInput placeholder="Off" />
+      </InputGroup>
       <Button testID="find" onPress={() => search?.focus()}>
         Find
       </Button>
@@ -91,12 +65,7 @@ function App() {
         Compose
       </Button>
       <Text>{`draft=${draft() || "—"}`}</Text>
-      <Text>{`frame ${frame}`}</Text>
-      <Text>{`recolored-bottom=${recoloredBottom === colors.destructive ? "yes" : "—"}`}</Text>
-      <Text>{`inside ${inside}`}</Text>
       <Text>{`value=${query() || "—"}`}</Text>
-      <Text>{`disabled-edge=${off.style.borderColor === colors.line ? "flat" : "rest"}`}</Text>
-      <Text>{`resting-edge=${resting.style.borderColor === colors.input ? "rest" : "flat"}`}</Text>
     </>
   );
 }

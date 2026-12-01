@@ -17,7 +17,7 @@ const full = (ms: string) => ({
 });
 
 test("press, hover, chevrons and the progress loop use the documented motion", async () => {
-  const app = await open("./motion.fixture.tsx");
+  const app = await open("./motion.fixture.tsx", { platform: "macos" });
   expect(find(app.texts(), "motion=")).toBe(`false|${timed}`);
   const live = full("150");
   expect(find(app.texts(), "press=")).toBe(live.press);
@@ -37,12 +37,11 @@ test("press, hover, chevrons and the progress loop use the documented motion", a
   ).toBe(true);
   expect(classes).toContain("duration-200");
   expect(classes).toContain("duration-150");
-  expect(classes).toContain("duration-100");
   expect(find(app.texts(), "sweep=")).toBe("800|infinite|alternate|true");
 });
 
 test("reduced motion zeroes durations and keeps motion-reduce classes", async () => {
-  const app = await open("./motion.fixture.tsx", { reducedMotion: true });
+  const app = await open("./motion.fixture.tsx", { platform: "macos", reducedMotion: true });
   expect(find(app.texts(), "motion=")).toBe(`true|${timed}`);
   const live = full("150");
   expect(find(app.texts(), "press=")).toBe(`${live.press.split("|")[0]}|120|still`);

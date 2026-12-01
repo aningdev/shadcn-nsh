@@ -117,7 +117,7 @@ item's `disabled` already does that for the header's trigger).
 
 ## API
 
-Uses `disclosureTriggerLook`, `DisclosureChevron`, and `disclosurePanel`. Every prop of [`nsh/base` Accordion](https://nsh.dev/elements/accordion) parts passes through.
+Uses the internal disclosure look, `DisclosureChevron`, and `disclosurePanel`. Every prop of [`nsh/base` Accordion](https://nsh.dev/elements/accordion) parts passes through.
 
 | Part               | Props                                           | Description                                                 |
 | ------------------ | ----------------------------------------------- | ----------------------------------------------------------- |

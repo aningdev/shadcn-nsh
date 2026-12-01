@@ -80,7 +80,7 @@ Every trigger but the `first` draws a divider above it, inside its row, so the h
 
 ## API
 
-Uses `disclosureTriggerLook`, `DisclosureChevron`, and `disclosurePanel` from accordion. Composition: `Collapsible`, `CollapsibleTrigger`, `CollapsibleContent`.
+Uses the internal disclosure look, `DisclosureChevron`, and `disclosurePanel` from accordion. Composition: `Collapsible`, `CollapsibleTrigger`, `CollapsibleContent`.
 
 | Part                 | Props                                                                                   | Description                                                                         |
 | -------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |

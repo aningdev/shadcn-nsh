@@ -41,7 +41,7 @@ export const components: ComponentDoc[] = [
     kind: "official",
     shadcn: "calendar",
     nshElement: "calendar",
-    description: "A month of days to pick a date or a range, on the shared calendar look.",
+    description: "A month of days to pick a date or a range.",
   },
   {
     slug: "carousel",

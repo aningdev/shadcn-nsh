@@ -5,12 +5,11 @@ const read = (texts: string[], key: string) =>
   texts.find((text) => text.startsWith(`${key}:`))?.slice(key.length + 1) ?? "";
 
 /**
- * A control rounded by a class (`numberInputClasses.frame`) and one rounded by a style
- * (`buttonLook`) name the same token, `radius-md`: the class names it in the string, the
- * style reads it as a number, so both report one corner. `selectTheme` swaps the tokens, and the
- * two move together — the class side with them, which is what the fixed Tailwind steps never did.
+ * A control rounded by a style (`buttonLook`) reads the theme's `radius-md` token as a number.
+ * `selectTheme` swaps the tokens, and the control moves with them; a class-rounded control names
+ * the same token (`rounded-(--radius-md)`), which `check:ui` keeps in place of a fixed step.
  */
-test("a class-rounded control's corners follow the theme, like a style-rounded one's", async () => {
+test("a style-rounded control's corners follow the theme", async () => {
   const app = await open("./theme-radii.fixture.tsx", { colorScheme: "light" });
 
   const before = {
@@ -19,10 +18,9 @@ test("a class-rounded control's corners follow the theme, like a style-rounded o
     theme: read(app.texts(), "theme"),
   };
   expect(before.theme).toBe("build-time");
-  // The build-time theme's control tier is 8 points, read by both sides.
+  // The build-time theme's control tier is 8 points, read by the style.
   expect(before.token).toBe("8");
   expect(before.style).toBe("8");
-  expect(read(app.texts(), "class")).toContain("rounded-(--radius-md)");
 
   await app.press("text:Solid Glass");
 
@@ -32,10 +30,9 @@ test("a class-rounded control's corners follow the theme, like a style-rounded o
     theme: read(app.texts(), "theme"),
   };
   expect(after.theme).toBe("solid-glass");
-  // Solid Glass draws rounder controls (11 points), and the class side moved with them.
+  // Solid Glass draws rounder controls (11 points), and the style side moved with them.
   expect(after.token).toBe("11");
   expect(after.style).toBe("11");
-  expect(read(app.texts(), "class")).toContain("rounded-(--radius-md)");
   expect(after.token).not.toBe(before.token);
 
   await app.press("text:Build-time");

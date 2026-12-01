@@ -526,14 +526,6 @@ A control of your own sits in a group as `InputGroupInput` does: give it `inputG
 </InputGroup>
 ```
 
-Without the group's shell, `inputGroupLook` is the frame's props and `inputGroupControlLook` the control's. This is what `InputGroup` wraps.
-
-```tsx
-<View {...inputGroupLook({ invalid: true, style: { borderRadius: 22, padding: 6 } })}>
-  <BaseInput {...inputGroupControlLook()} placeholder="Search" />
-</View>
-```
-
 ## API
 
 | Part                 | Props                                                                                                                                                                                      | Description                                    |

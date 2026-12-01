@@ -335,7 +335,6 @@ export function FieldError(props: FieldErrorProps) {
 }
 
 // Shared field primitives
-// Gallery wears `fieldFamilyLook`.
 
 /** The field's state a text part wears: the danger tone when invalid, dimmed when disabled. */
 export function fieldStateStyle(state?: JoinedFieldState): TextStyle {
@@ -370,7 +369,7 @@ function fieldStateTextLabel(): TextStyle {
 }
 
 /** A `Field`'s parts as the styles they wear: spread each one. */
-export interface FieldFamilyLook {
+interface FieldFamilyLook {
   /** The set of fields: a column, 16 points apart (one row in the terminal). */
   readonly set: ViewStyle;
   /** A group of fields in a set: a column, 16 points apart too, its fields stretched across. */
@@ -410,7 +409,7 @@ export interface FieldFamilyLook {
  * reads the window through `narrowWindow`, so it is vertical below 600 points
  * and horizontal above.
  */
-export function fieldFamilyLook(): FieldFamilyLook {
+function fieldFamilyLook(): FieldFamilyLook {
   // Read where it is drawn, as every part below: a look kept in a `const` follows the scheme.
   const label = (state?: JoinedFieldState): TextStyle => {
     // A look kept in a `const` has no field: leave the colour to the text's own role.

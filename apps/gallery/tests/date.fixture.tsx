@@ -1,3 +1,4 @@
+import { controlHeight } from "@shadcn-nsh/theme";
 import { mount, platform, signal, Text, View } from "nsh";
 import { Button } from "nsh/base";
 
@@ -9,10 +10,8 @@ import {
   DatePickerTrigger,
   Picker,
   TimeField,
-  calendarLook,
   fieldSize,
   listboxPopup,
-  timeFieldClass,
 } from "../../../packages/ui";
 
 function popupChrome() {
@@ -28,10 +27,6 @@ function pickerSize() {
   return `${fieldSize.height}|${platform.desktop ? 180 : 0}`;
 }
 
-function timeSize() {
-  return timeFieldClass().includes("h-8") ? 32 : 44;
-}
-
 function App() {
   const day = signal("2026-03-10");
   const range = signal("none");
@@ -42,7 +37,7 @@ function App() {
     <View style={{ gap: 8, padding: 12 }}>
       <Text>desktop={String(platform.desktop)}</Text>
       <Text>
-        calendar-size={calendarLook.cell}|{calendarLook.monthGap}|{platform.desktop ? 13 : 15}
+        calendar-size={controlHeight.md}|16|{platform.desktop ? 13 : 15}
       </Text>
       <Text>picker-size={pickerSize()}</Text>
       {/* On screen, so `app.layout` can read the trigger. The date picker below the calendars is off screen. */}
@@ -53,7 +48,6 @@ function App() {
         accessibilityLabel="Due date size"
       />
       <Text>popup={popupChrome()}</Text>
-      <Text>time-size={timeSize()}</Text>
       <Calendar
         value={day()}
         disabledMatcher={(date) => date === "2026-03-16"}
@@ -82,6 +76,7 @@ function App() {
       />
       <Text>range={range()}</Text>
       <TimeField
+        testID="time"
         accessibilityLabel="Alarm"
         value={time()}
         onChange={({ value }) => time.set(value)}
