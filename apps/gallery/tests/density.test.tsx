@@ -7,10 +7,12 @@ test("a button is compact with a pointer and roomier, with a hit slop, on a touc
   const desktop = await open("./density.fixture.tsx", { platform: "macos" });
   const touch = await open("./density.fixture.tsx", { platform: "ios" });
   expect(find(desktop.texts(), "desktop=")).toBe("true");
-  expect(find(desktop.texts(), "button=")).toBe("28|undefined");
+  expect(desktop.layout("id:button")?.height).toBe(28);
+  expect(find(desktop.texts(), "target=")).toBe("0");
   expect(find(touch.texts(), "desktop=")).toBe("false");
-  // 40 tall, and presses count 2 points past it: 44.
-  expect(find(touch.texts(), "button=")).toBe("40|2");
+  // 40 tall, and presses count 2 points past it: 44 (the theme's hit target).
+  expect(touch.layout("id:button")?.height).toBe(40);
+  expect(find(touch.texts(), "target=")).toBe("44");
 });
 
 test("the switch knob sits as far from the track's end on as off", async () => {

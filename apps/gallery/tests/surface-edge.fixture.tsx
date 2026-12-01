@@ -7,7 +7,7 @@ import nshGallery from "../../../packages/theme/themes/nsh-gallery/index";
 import shadcn from "../../../packages/theme/themes/shadcn/index";
 import solidGlass from "../../../packages/theme/themes/solid-glass/index";
 import winui from "../../../packages/theme/themes/winui/index";
-import { Button, buttonLook } from "../../../packages/ui";
+import { Button } from "../../../packages/ui";
 
 const roles: SurfaceRole[] = [
   "card",
@@ -37,7 +37,6 @@ function split(): string {
 }
 
 const line = (role: SurfaceRole) => JSON.stringify(surface(role).style.boxShadow ?? null);
-const press = () => JSON.stringify(buttonLook("secondary").activeStyle);
 
 function App() {
   return (
@@ -46,7 +45,6 @@ function App() {
       <Text testID="raised">{`raised:${line("raised")}`}</Text>
       <Text testID="accent">{`accent:${line("accent")}`}</Text>
       <Text testID="card">{`card:${line("card")}`}</Text>
-      <Text testID="press">{`press:${press()}`}</Text>
       <Text testID="ink">{`ink:${colors.foreground}`}</Text>
       <Button onPress={() => selectTheme(winui)}>WinUI</Button>
       <Button onPress={() => selectTheme(nshGallery)}>Gallery</Button>

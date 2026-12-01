@@ -3,9 +3,9 @@
 // app, a split button with a menu (busy, then done in the `up` tone), work that takes a while (a
 // spinner, an upload's progress fill), icon buttons with tooltips and their shortcut, a hold to
 // confirm, copy buttons, the sizes, a button disabled with its reason, and the last event.
-// `nsh/base`'s Button owns the press, the disabled state, the focus and the role; the looks are
-// `buttonLook` and `iconButtonLook`. `FillButton` is the scene's own: a raised button with a run
-// of color filling it, not a library part. The upstream's sounds are not played.
+// `nsh/base`'s Button owns the press, the disabled state, the focus and the role; the library's
+// `Button` and `IconButton` wear the themes' looks. `FillButton` is the scene's own: a raised
+// `Button` with a run of color filling it. The upstream's sounds are not played.
 import {
   alpha,
   animate,
@@ -60,7 +60,6 @@ import {
   Button,
   buttonGlyph,
   buttonLabel,
-  buttonLook,
   IconButton,
   iconButtonGlyph,
   type ButtonSize,
@@ -127,16 +126,6 @@ function popOn(key: () => unknown): AnimatedValue {
   return s;
 }
 
-/** 1 while `on()`, else 0, easing between the two (none with reduced motion). */
-function fadeOn(on: () => boolean): AnimatedValue {
-  const v = createAnimatedValue(on() ? 1 : 0);
-  effect(() => {
-    const to = on() ? 1 : 0;
-    void animate(v, to, motion.fast);
-  });
-  return v;
-}
-
 /**
  * An icon button with its name in a tooltip (and its shortcut with a pointer). `on` keeps it
  * chosen (a favorite), its icon popping as it turns on or off.
@@ -182,27 +171,21 @@ function FillButton(props: {
   tone: string;
   tint?: string;
   testID?: string;
-  delayLongPress?: number;
   onPress?: () => void;
   onPressDown?: () => void;
   onPressUp?: () => void;
-  onLongPress?: () => void;
 }) {
-  const glyph = fadeOn(() => !!(props.busy || props.icon));
-  const look = buttonLook("secondary", { busy: () => props.busy });
   const tint = () => props.tint ?? colors.foreground;
   return (
-    <View
+    <Button
       testID={props.testID}
-      role="button"
+      variant="secondary"
+      busy={props.busy}
       accessibilityLabel={props.label}
       onPress={props.onPress}
-      onLongPress={props.onLongPress}
-      delayLongPress={props.delayLongPress}
       onPressDown={props.onPressDown}
       onPressUp={props.onPressUp}
-      {...look}
-      style={[look.style, { alignSelf: "flex-start", overflow: "hidden" }]}
+      style={{ alignSelf: "flex-start", overflow: "hidden" }}
     >
       <View
         style={{
@@ -217,20 +200,14 @@ function FillButton(props: {
           transform: [{ scaleX: props.fill }],
         }}
       />
-      <If when={props.busy || props.icon}>
-        <View style={{ opacity: glyph }}>
-          <If
-            when={props.busy}
-            else={<Icon icon={props.icon!} {...buttonGlyph("secondary")} tint={tint()} />}
-          >
-            <Spinner side={buttonGlyph("secondary").size} tint={tint()} />
-          </If>
-        </View>
+      {/* The icon is the scene's own, so it takes the run's tone; busy, `Button` draws its spinner. */}
+      <If when={props.icon && !props.busy}>
+        <Icon icon={props.icon!} {...buttonGlyph("secondary")} tint={tint()} />
       </If>
       <Text style={[buttonLabel("secondary"), { color: tint(), fontVariant: ["tabular-nums"] }]}>
         {props.label}
       </Text>
-    </View>
+    </Button>
   );
 }
 
@@ -627,6 +604,29 @@ function Hold(props: Ctx) {
   const state = signal<"idle" | "holding" | "done">("idle");
   const nudge = signal(false);
   const pop = popOn(() => state() === "done");
+  // The wait is the scene's: `nsh/base`'s Button takes no long press (that is a view prop), so
+  // pressing down starts it, letting go early cancels it, and it fires while the button is held.
+  const holding = signal(0);
+  const startHold = () => {
+    const token = holding() + 1;
+    holding.set(token);
+    state.set("holding");
+    void fill.timing(1, { duration: HOLD, easing: Easing.linear });
+    after(HOLD, () => {
+      if (token !== holding()) return;
+      resize();
+      state.set("done");
+      fill.set(0);
+      nudge.set(false);
+      last.set("deleted Q3 roadmap");
+    });
+  };
+  const releaseHold = () => {
+    holding.set(holding() + 1);
+    if (state() === "done") return;
+    state.set("idle");
+    void animate(fill, 0, motion.fast);
+  };
   return (
     <Card title="Hold to confirm" subtitle="A destructive action that cannot be undone">
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
@@ -676,28 +676,14 @@ function Hold(props: Ctx) {
             fill={fill}
             tone={alpha(colors.destructive, 0.28)}
             tint={colors.destructive}
-            delayLongPress={HOLD}
+            onPressDown={startHold}
+            onPressUp={releaseHold}
             onPress={() => {
               // Let go early: say how it works.
+              if (state() === "done") return;
               resize();
               nudge.set(true);
               after(2400, () => nudge.set(false));
-            }}
-            onPressDown={() => {
-              state.set("holding");
-              void fill.timing(1, { duration: HOLD, easing: Easing.linear });
-            }}
-            onPressUp={() => {
-              if (state() === "done") return;
-              state.set("idle");
-              void animate(fill, 0, motion.fast);
-            }}
-            onLongPress={() => {
-              resize();
-              state.set("done");
-              fill.set(0);
-              nudge.set(false);
-              last.set("deleted Q3 roadmap");
             }}
           />
         </If>

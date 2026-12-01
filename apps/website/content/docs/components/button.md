@@ -165,22 +165,6 @@ A tool in a rich text toolbar, at upstream's 32 pt:
 </RoundButton>
 ```
 
-### The look alone
-
-The look is a function, for a pressable of your own.
-
-```tsx
-<View onPress={open} {...buttonLook("ghost")}>
-  <Text style={buttonLabel("ghost")}>Open</Text>
-</View>
-```
-
-A ghost button's label that should line up with a card's edge is the same `View` with the look's
-padding on its leading side: the look carries `buttonSizes[size].pad` (12 at `default`, 16 at
-`lg`), so a `View` with `paddingLeft: buttonSizes.default.pad` around a ghost `Button` moves the
-label to the edge and keeps the hover fill the width of the button. The library ships no helper for
-it: the padding is the look's own.
-
 ## API
 
 | Part          | Props                                                                           | Description                                                                     |

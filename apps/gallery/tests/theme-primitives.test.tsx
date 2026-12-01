@@ -23,7 +23,9 @@ test("double focus, timing motion, state-layer inks and platform material follow
   expect(initialFocus.boxShadow).toBeUndefined();
   expect(read("motionFast")).toMatch(/^timing:150:/);
   expect(read("motionDefault")).toMatch(/^timing:250:/);
-  expect(readJson<Record<string, unknown>>("btnHover")).toEqual({ opacity: 0.94 });
+  expect(app.viewStyle("id:hover-button")?.opacity).toBe(1);
+  await app.hover("id:hover-button");
+  expect(app.viewStyle("id:hover-button")?.opacity).toBeLessThan(1);
   expect(readJson<unknown>("selectedHover")).toBeNull();
   expect(readJson<Record<string, unknown>>("bareHover").backgroundColor).toBeDefined();
   expect(readJson<Record<string, unknown>>("bareHover").backgroundImage).toBeUndefined();
@@ -60,16 +62,16 @@ test("double focus, timing motion, state-layer inks and platform material follow
   expect(read("roll")).toBe("2");
 
   // State-layer hover omits backgroundColor: token("hover") and lays the ink wash over the fill.
-  const [primaryForeground, inverseForeground, selectedInk] = read("tokens").split("|");
-  const expectedPrimaryFgHover = wash(primaryForeground, 0.08);
+  const [, inverseForeground, selectedInk] = read("tokens").split("|");
   const expectedInverseFgHover = wash(inverseForeground, 0.08);
   const expectedSelectedFgHover = wash(selectedInk, 0.08);
 
-  const btnHover = readJson<Record<string, unknown>>("btnHover");
-  expect(btnHover.backgroundColor).toBeUndefined();
-  expect(btnHover.backgroundImage).toContain(expectedPrimaryFgHover);
-  // Round and split hovers are the same `feedback.hoverStyle` wash, but a view's
-  // `backgroundImage` is not readable. The controls are on the page; `btnHover` holds the wash.
+  // The overlay theme replaces the button's fade with an ink wash: a view's `backgroundImage` is
+  // not readable, so the drawn button says the fade is gone and its fill stays.
+  await app.hover("id:hover-button");
+  expect(app.viewStyle("id:hover-button")?.opacity).toBe(1);
+  expect(app.viewStyle("id:hover-button")?.backgroundColor).toBeDefined();
+  // Round and split hovers are the same `feedback.hoverStyle` wash, held by `selectedHover`.
   expect(app.shows("label:Round")).toBe(true);
   expect(app.shows("label:Split")).toBe(true);
 

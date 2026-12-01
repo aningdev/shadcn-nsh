@@ -54,7 +54,7 @@ import {
 } from "nsh/desktop";
 
 import { Badge } from "@/packages/ui/badge";
-import { Button, IconButton, iconButtonLook } from "@/packages/ui/button";
+import { Button, IconButton } from "@/packages/ui/button";
 import { Command, CommandEmpty, CommandRow, type CommandItem } from "@/packages/ui/command";
 import { Input } from "@/packages/ui/input";
 import { ItemMedia } from "@/packages/ui/item";
@@ -406,7 +406,6 @@ function WindowRow(props: { win: WindowRef; first: boolean }) {
               tooltip={<Tip label="Close" />}
               onPress={() => props.win.close()}
               icon={X}
-              {...iconButtonLook()}
             />
           </If>
         </View>
