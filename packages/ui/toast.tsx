@@ -101,7 +101,7 @@ export function Toast(props: ToastProps) {
   ]);
   return (
     <BaseToast
-      {...surface("inverse").platformProps}
+      {...surface("overlay").platformProps}
       {...rest}
       class={joinClass(undefined, props.class)}
       classList={props.classList}
@@ -243,14 +243,14 @@ export function Toaster() {
 const pointer = platform.desktop;
 
 /**
- * A toast (`nsh/base`'s `Toast`'s `style`): a row 12 points apart on the inverse surface
- * (`surface("inverse")`), the theme's `popup.corner`, edge width following the surface's border (zero
- * where transparent), 12 by 14 points of padding. Its title takes `toastTitle`,
+ * A toast (`nsh/base`'s `Toast`'s `style`): a row 12 points apart on the overlay surface
+ * (`surface("overlay")`, a popover's, as sonner draws it), the theme's `popup.corner`, edge
+ * width following the surface's border (zero where transparent), 12 by 14 points of padding. Its title takes `toastTitle`,
  * its description `toastText`.
  */
 function toastLook(): ViewStyle {
-  const inverse = surface("inverse").style;
-  const edge = inverse.borderColor;
+  const face = surface("overlay").style;
+  const edge = face.borderColor;
   return {
     flexDirection: "row",
     alignItems: "center",
@@ -259,22 +259,22 @@ function toastLook(): ViewStyle {
     paddingHorizontal: 14,
     ...rounded(control("popup").corner),
     borderWidth: surfaceBorderWidth(typeof edge === "string" ? edge : undefined),
-    ...inverse,
+    ...face,
   };
 }
 
 /** A toast's title: 14 points semibold. */
 function toastTitle(): TextStyle {
   // No type role has this size: a toast's title is 14 in both tiers.
-  return { fontSize: 14, fontWeight: font.weight("title"), color: surface("inverse").ink };
+  return { fontSize: 14, fontWeight: font.weight("title"), color: surface("overlay").ink };
 }
 
-/** A toast's description: 13 points in the inverse surface's ink, its figures tabular. */
+/** A toast's description: 13 points in the overlay surface's ink, its figures tabular. */
 function toastText(): TextStyle {
   // No type role has this size: a toast's description is 13 in both tiers.
   return {
     fontSize: 13,
-    color: surface("inverse").ink,
+    color: surface("overlay").ink,
     fontVariant: ["tabular-nums"],
   };
 }
@@ -321,7 +321,7 @@ function toastCloseLook() {
       return {
         ...(feedback.pressOverlay > 0
           ? feedback.press("surface", { ink: "foreground" }).activeStyle
-          : { backgroundColor: alpha(surface("inverse").ink, 0.1) }),
+          : { backgroundColor: alpha(surface("overlay").ink, 0.1) }),
         ...pressSink(0.9).activeStyle,
       };
     },
@@ -462,7 +462,7 @@ function closeLabel(value: boolean | string | undefined): string | undefined {
 
 /** The mark of a type: a spinner while loading, a lucide glyph otherwise. */
 function KindMark(props: { type: ToastType }) {
-  if (props.type === "loading") return <Spinner side={18} tint={surface("inverse").ink} />;
+  if (props.type === "loading") return <Spinner side={18} tint={surface("overlay").ink} />;
   const spec = kinds[props.type];
   return <Icon icon={spec.icon} size={18} tint={spec.tint()} />;
 }
@@ -532,7 +532,7 @@ function ToastItem(props: { entry: ToastEntry }) {
           onPress={() => toast.dismiss(props.entry.id)}
           {...toastCloseLook()}
         >
-          <Icon icon={X} size={14} tint={surface("inverse").ink} />
+          <Icon icon={X} size={14} tint={surface("overlay").ink} />
         </View>
       </If>
     </Toast>

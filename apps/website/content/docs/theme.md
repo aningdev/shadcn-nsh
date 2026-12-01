@@ -83,7 +83,7 @@ A surface is light and depth: what a layer is filled with, and how it sits above
 | `plate`   | The plate a row or a group of controls sits on                               |
 | `overlay` | A surface the page floats over: a menu, a popover, a select's list           |
 | `modal`   | A surface the page waits for: a dialog, a sheet                              |
-| `inverse` | The reversed surface: a toast, a tooltip                                     |
+| `inverse` | The reversed surface: a tooltip                                              |
 | `glass`   | A control over a photo                                                       |
 | `accent`  | The brand's own surface: a filled button, a switch that is on                |
 | `fill`    | The accent's gradient face: a primary button's highlight                     |
