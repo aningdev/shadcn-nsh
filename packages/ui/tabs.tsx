@@ -1,7 +1,8 @@
-// Tabs: the looks (`tabsLook`, `underlineTabsLook`, `TabTitle`) and the parts that wear them.
+// Tabs: a pill track or underlined strip of tabs, its traveling indicator, panels and the
+// `TabTitle` a tab's label is drawn with.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, StyleProp, TextStyle, ViewStyle } from "nsh";
+import type { JSX, StyleProp, ViewStyle } from "nsh";
 import {
   cleanup,
   computed,
@@ -418,17 +419,16 @@ export function TabTitle(props: {
   );
 }
 
-// Shared tabs primitives
-// Gallery reads `tabsLook` and `underlineTabsLook`; `radio-group` wears `tabsLook`.
+// Private looks
 
-/** The state of one tab or segment, read where the look is applied. */
-export interface TabState {
+/** The state of one tab, read where the look is applied. */
+interface TabState {
   selected: Live<boolean | undefined>;
   disabled?: Live<boolean | undefined>;
 }
 
-/** The props a tab's or segment's look gives it (a `Tab`, a `Radio`). */
-export interface TabLook {
+/** The props a tab's look gives it. */
+interface TabLook {
   readonly style: ViewStyle;
   readonly hoverStyle: ViewStyle | undefined;
   readonly activeStyle?: ViewStyle;
@@ -437,7 +437,7 @@ export interface TabLook {
 }
 
 /** Options of `tabsLook`. */
-export interface TabsLookOptions {
+interface TabsLookOptions {
   /**
    * `default`: `controlSize.tabs` (the theme's tallest control); `sm`: `controlHeight.sm`.
    * Read where it is drawn.
@@ -457,10 +457,9 @@ export interface TabsLookOptions {
  * with a smaller label. The track is as wide as its tabs with a pointer (`fill` spans the row, as
  * a touch screen always does). A `vertical` strip lays the tabs in a column and the plate across
  * the selected tab. `tab(state)`: a tab's props (hover on the others, the focus ring, dimmed while
- * disabled). Pair each tab with a `TabTitle`. `thumbStyle` draws the plate on a `Radio` itself;
- * `label` is the text for a segment that draws its own (a `Radio`).
+ * disabled). Pair each tab with a `TabTitle`.
  */
-export function tabsLook(o?: TabsLookOptions) {
+function tabsLook(o?: TabsLookOptions) {
   const small = () => read(o?.size) === "sm";
   const spread = () => !pointer || !!read(o?.fill);
   const vertical = () => read(o?.orientation) === "vertical";
@@ -512,10 +511,6 @@ export function tabsLook(o?: TabsLookOptions) {
         ...thumb(),
       };
     },
-    /** The selected segment drawn on itself (a `Radio`'s `checkedStyle`). */
-    get thumbStyle(): ViewStyle {
-      return thumb();
-    },
     tab(state: TabState): TabLook {
       return {
         get style(): ViewStyle {
@@ -546,15 +541,6 @@ export function tabsLook(o?: TabsLookOptions) {
         },
       };
     },
-    label(selected: Live<boolean | undefined>): TextStyle {
-      return {
-        numberOfLines: 1,
-        // No type role has this size: a segment's 12, 13 or 14 follow the control's size.
-        fontSize: pointer ? 12 : small() ? 13 : 14,
-        fontWeight: font.weight("label"),
-        color: read(selected) ? colors.foreground : colors.mutedForeground,
-      };
-    },
   };
 }
 
@@ -568,7 +554,7 @@ export function tabsLook(o?: TabsLookOptions) {
  * props (hover on the others, a press that dims, the focus ring, dimmed while
  * disabled).
  */
-export function underlineTabsLook(o?: { orientation?: Live<"horizontal" | "vertical"> }) {
+function underlineTabsLook(o?: { orientation?: Live<"horizontal" | "vertical"> }) {
   const vertical = () => read(o?.orientation) === "vertical";
   return {
     get style(): ViewStyle {
@@ -638,7 +624,7 @@ export function underlineTabsLook(o?: { orientation?: Live<"horizontal" | "verti
   };
 }
 
-// Private helpers & looks
+// Private helpers
 
 const pointer = platform.desktop;
 

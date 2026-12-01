@@ -15,7 +15,6 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
-  tabsLook,
 } from "../../../packages/ui";
 
 function linkMetrics() {
@@ -30,12 +29,11 @@ function App() {
   const shown = signal(false);
   const page = signal(1);
   const opened = signal(false);
-  const tabs = tabsLook();
   const link = linkMetrics();
   return (
     <View style={{ gap: 8, padding: 12 }}>
       <Tabs value={tab()} onValueChange={(value) => tab.set(value)}>
-        <TabsList>
+        <TabsList testID="tabs-list">
           <TabsTrigger value="one">One</TabsTrigger>
           <TabsTrigger value="two">Two</TabsTrigger>
           <TabsTrigger value="three" disabled>
@@ -99,7 +97,6 @@ function App() {
       <Text>{`page=${page()}`}</Text>
       <Text>{`opened=${opened()}`}</Text>
       <Text>{`desktop=${platform.desktop}`}</Text>
-      <Text>{`tabs=${tabs.style.height}`}</Text>
       <Text>{`link=${link.minHeight}|${link.hitSlop}`}</Text>
       <Text>{`pages=${platform.desktop ? "32" : "44"}|${platform.desktop ? "40" : "44"}`}</Text>
     </View>
