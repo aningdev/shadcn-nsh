@@ -226,8 +226,8 @@ interface SwitchLook {
   readonly disabledStyle: ViewStyle;
 }
 
-/** What a press does to a knob (`switch.feedback`): nothing, a grow, or a widening slide. */
-type KnobFeedback = "none" | "expand" | "stretch";
+/** What a press does to a knob (`switch.feedback`): nothing, or a grow about its centre. */
+type KnobFeedback = "none" | "expand";
 
 /** A switch's geometry with every number its states need, resolved for this tier. */
 interface ResolvedSwitchGeometry extends SwitchGeometry {
@@ -282,17 +282,13 @@ function knobLook(on: boolean): ViewStyle {
 
 /**
  * The knob's size feedback, as transform classes: the knob's box never takes a new size, so a
- * press and the open state scale it — built from the geometry, so a family that brings a recipe and
- * the library's circle take the same path.
- * A knob that stretches (Apple, WinUI) reaches toward the track's centre as it grows from the
- * closed end: a `shift` past the box it grew from, without moving `transformOrigin`, which a press
- * would jump. An open knob keeps its box under a press (see below).
+ * press and the open state scale it about its centre — built from the geometry, so a family that
+ * brings a recipe and the library's circle take the same path.
+ * A press never moves the knob off its place: on a desktop the press's `active:` ends a frame or
+ * more before the new value arrives, so a knob that reached toward the track's centre would spring
+ * back before it travels — a stall. A grow about the centre leaves the travel one glide.
  */
-function knobFeedbackClasses(
-  g: ResolvedSwitchGeometry,
-  travel: number,
-  disabled: boolean,
-): string[] {
+function knobFeedbackClasses(g: ResolvedSwitchGeometry, disabled: boolean): string[] {
   if (g.knobFeedback === "none") return [];
   /** A size as a scale of the knob's box, to four places (a whole number of points fits). */
   const of = (size: number) => Number((size / g.knob).toFixed(4));
@@ -303,25 +299,9 @@ function knobFeedbackClasses(
     of(w) === ofH(h) ? [`scale-[${of(w)}]`] : [`scale-x-[${of(w)}]`, `scale-y-[${ofH(h)}]`];
   const under = (variant: string, utilities: string[]): string[] =>
     utilities.map((utility) => `${variant}:${utility}`);
-  if (g.knobFeedback === "expand") {
-    return [
-      ...under("checked", scale(g.onKnobWidth, g.onKnobHeight)),
-      ...(disabled ? [] : under("active", scale(g.knobPressedWidth, g.knobPressedHeight))),
-    ];
-  }
-  if (disabled) return [];
-  const pressedScale = scale(g.knobPressedWidth, g.knobPressedHeight);
-  const shift = (g.knobPressedWidth - g.knob) / 2;
-  // An open knob does not stretch under a press: on a desktop the press's `active:` ends a frame
-  // or more before the new value arrives, so a knob stretched back toward the centre would first
-  // spring out to the open end, then turn round and close — a stall, plainest white on the accent.
-  // It holds its open box, and the release is one glide home.
-  const rest = pressedScale.map((utility) => utility.replace(/\[[^\]]*\]$/, "[1]"));
   return [
-    ...under("active", pressedScale),
-    ...under("active", [`translate-x-[${shift}px]`]),
-    ...under("checked:active", rest),
-    ...under("checked:active", [`translate-x-[${travel}px]`]),
+    ...under("checked", scale(g.onKnobWidth, g.onKnobHeight)),
+    ...(disabled ? [] : under("active", scale(g.knobPressedWidth, g.knobPressedHeight))),
   ];
 }
 
@@ -392,10 +372,9 @@ function switchLook(
     get thumbClass(): string {
       const g = geometry(resolveSize());
       const travel = knobTravel(g);
-      return [
-        `checked:translate-x-[${travel}px]`,
-        ...knobFeedbackClasses(g, travel, isDisabled()),
-      ].join(" ");
+      return [`checked:translate-x-[${travel}px]`, ...knobFeedbackClasses(g, isDisabled())].join(
+        " ",
+      );
     },
     get thumbStyle(): ViewStyle {
       const g = geometry(resolveSize());

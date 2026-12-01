@@ -333,7 +333,7 @@ export const apple = defineTheme({
       edge: { off: 0, on: 0, color: "none" },
       knob: {
         size: { pointer: [31, 20], touch: [37, 24] },
-        pressed: { pointer: [36, 20], touch: [43, 24] },
+        pressed: "same",
         background: "primary-foreground",
         gradient: null,
         border: "transparent",
