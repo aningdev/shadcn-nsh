@@ -1,10 +1,26 @@
+import { font } from "@shadcn-nsh/theme";
 // The input group's scenes with this library's parts: a search field (a magnifier before the
 // control, a spinner while the query settles, a clear button after it, the matches under it), an
 // amount with its unit after it, a composer on a 22-point radius whose plus opens a menu and whose
 // send turns to stop while the reply streams, and a note whose addons sit over and under it; a card
 // shows the group's states and the sizes of its buttons. The inspector says what is typed and logs
 // what happened.
-import { AtSign, CircleX, FileText, MapPin, Plus, Search, Send, Sparkles, Square, X } from "lucide";
+import {
+  AtSign,
+  Check,
+  CircleX,
+  Copy,
+  CreditCard,
+  FileCode,
+  FileText,
+  MapPin,
+  Plus,
+  Search,
+  Send,
+  Sparkles,
+  Square,
+  X,
+} from "lucide";
 import { cleanup, mount, signal, Text, View } from "nsh";
 
 import { Bubble, BubbleContent } from "@/packages/ui/bubble";
@@ -17,9 +33,11 @@ import {
   InputGroupText,
   InputGroupTextarea,
 } from "@/packages/ui/input-group";
+import { Kbd, KbdGroup } from "@/packages/ui/kbd";
 import { grownFieldHeight } from "@/packages/ui/lib/field-look";
 import { Icon } from "@/packages/ui/lib/icons";
 import { sectionSurface } from "@/packages/ui/lib/surface";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/packages/ui/menu";
 import { Message, MessageAvatar, MessageContent } from "@/packages/ui/message";
 import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
 import { Pressable } from "@/packages/ui/pressable";
@@ -48,6 +66,15 @@ function slice(name: string, query: string): [string, string, string] {
 /** What the assistant writes back, streamed the way a reply arrives. */
 const REPLY = "Both stores have it. The crash rate is flat at 0.02 %, and the notes are live.";
 
+/** A code editor's status line: how many lines the code runs to. */
+const lineCount = (code: string) => {
+  const n = code.split("\n").length;
+  return n === 1 ? "1 line" : `${n} lines`;
+};
+
+/** Where the dropdown's search looks. */
+const SCOPES = ["Everything", "Documentation", "Blog posts"] as const;
+
 type Turn = { id: number; mine: boolean; text: string };
 
 function App() {
@@ -60,6 +87,9 @@ function App() {
   const message = signal("");
   const grown = signal(0);
   const note = signal("");
+  const bio = signal("");
+  const scope = signal<(typeof SCOPES)[number]>("Everything");
+  const code = signal('console.log("Hello, world!");');
   const events = signal<string[]>([]);
   const log = (line: string) => events.set([line, ...events()].slice(0, 3));
   const say = (field: string, value: string) => log(`${field} “${value}”`);
@@ -443,6 +473,160 @@ function App() {
               </InputGroupButton>
             </InputGroupAddon>
           </InputGroup>
+        </DemoSection>
+      </DemoCard>
+      <DemoCard>
+        {/* The uses shadcn shows, one group each: a word or an icon on either side, a button, a key
+            hint, a menu, a spinner, a code editor's header and status line, and the same group
+            right to left. */}
+        <DemoSection title="Text">
+          <InputGroup>
+            <InputGroupAddon align="inline-start">
+              <InputGroupText>https://</InputGroupText>
+            </InputGroupAddon>
+            <InputGroupInput placeholder="example" accessibilityLabel="Site" />
+            <InputGroupAddon align="inline-end">
+              <InputGroupText>.com</InputGroupText>
+            </InputGroupAddon>
+          </InputGroup>
+          <InputGroup>
+            <InputGroupInput placeholder="Enter your username" accessibilityLabel="Work email" />
+            <InputGroupAddon align="inline-end">
+              <InputGroupText>@company.com</InputGroupText>
+            </InputGroupAddon>
+          </InputGroup>
+          <InputGroup>
+            <InputGroupTextarea
+              value={bio()}
+              onChange={({ value }) => bio.set(value.slice(0, 120))}
+              placeholder="Write a short bio"
+              style={{ minHeight: 64 }}
+              accessibilityLabel="Bio"
+            />
+            <InputGroupAddon align="block-end">
+              <InputGroupText>{`${120 - bio().length} characters left`}</InputGroupText>
+            </InputGroupAddon>
+          </InputGroup>
+        </DemoSection>
+
+        <DemoSection title="Icon, button and key">
+          <InputGroup>
+            <InputGroupAddon align="inline-start">
+              <InputGroupText>
+                <Icon icon={CreditCard} size={16} tint={ui().muted} />
+              </InputGroupText>
+            </InputGroupAddon>
+            <InputGroupInput placeholder="Card number" accessibilityLabel="Card number" />
+            <InputGroupAddon align="inline-end">
+              <InputGroupText>
+                <Icon icon={Check} size={16} tint={ui().muted} />
+              </InputGroupText>
+            </InputGroupAddon>
+          </InputGroup>
+          <InputGroup>
+            <InputGroupInput placeholder="Type to search…" accessibilityLabel="Search the web" />
+            <InputGroupAddon align="inline-end">
+              <InputGroupButton variant="secondary" onPress={() => log("search pressed")}>
+                Search
+              </InputGroupButton>
+            </InputGroupAddon>
+          </InputGroup>
+          <InputGroup>
+            <InputGroupAddon align="inline-start">
+              <InputGroupText>
+                <Icon icon={Search} size={16} tint={ui().muted} />
+              </InputGroupText>
+            </InputGroupAddon>
+            <InputGroupInput placeholder="Search…" accessibilityLabel="Search the docs" />
+            <InputGroupAddon align="inline-end">
+              <KbdGroup>
+                <Kbd>⌘</Kbd>
+                <Kbd>K</Kbd>
+              </KbdGroup>
+            </InputGroupAddon>
+          </InputGroup>
+        </DemoSection>
+
+        <DemoSection title="Menu and spinner">
+          <InputGroup>
+            <InputGroupInput placeholder="Enter search query" accessibilityLabel="Query" />
+            <InputGroupAddon align="inline-end">
+              <Menu>
+                <MenuTrigger>
+                  <InputGroupButton accessibilityLabel="Search in">
+                    {`${scope()} ▾`}
+                  </InputGroupButton>
+                </MenuTrigger>
+                <MenuContent placement="bottom" align="end">
+                  <Each of={SCOPES}>
+                    {(s) => (
+                      <MenuItem
+                        onSelect={() => {
+                          scope.set(s());
+                          log(`search in ${s()}`);
+                        }}
+                      >
+                        {s()}
+                      </MenuItem>
+                    )}
+                  </Each>
+                </MenuContent>
+              </Menu>
+            </InputGroupAddon>
+          </InputGroup>
+          <InputGroup>
+            <InputGroupInput value="Quarterly report" accessibilityLabel="Title, saving" readonly />
+            <InputGroupAddon align="inline-end">
+              <Spinner side={desktop ? 12 : 15} tint={ui().faint} />
+              <InputGroupText>Saving…</InputGroupText>
+            </InputGroupAddon>
+          </InputGroup>
+        </DemoSection>
+
+        <DemoSection title="Code editor">
+          <InputGroup>
+            <InputGroupAddon align="block-start" style={{ justifyContent: "space-between" }}>
+              <InputGroupText>
+                <Icon icon={FileCode} size={14} tint={ui().muted} />
+                script.js
+              </InputGroupText>
+              <InputGroupButton
+                size="icon-xs"
+                accessibilityLabel="Copy the code"
+                onPress={() => log("code copied")}
+              >
+                <Icon icon={Copy} {...buttonGlyph("ghost", { size: "sm" })} />
+              </InputGroupButton>
+            </InputGroupAddon>
+            <InputGroupTextarea
+              value={code()}
+              onChange={({ value }) => code.set(value)}
+              style={{ minHeight: 96, fontFamily: font.mono }}
+              accessibilityLabel="Code"
+            />
+            <InputGroupAddon align="block-end" style={{ justifyContent: "space-between" }}>
+              <InputGroupText>{lineCount(code())}</InputGroupText>
+              <InputGroupButton size="sm" variant="default" onPress={() => log("run")}>
+                Run
+              </InputGroupButton>
+            </InputGroupAddon>
+          </InputGroup>
+        </DemoSection>
+
+        <DemoSection title="Right to left">
+          <View style={{ direction: "rtl", width: "100%" }}>
+            <InputGroup>
+              <InputGroupAddon align="inline-start">
+                <InputGroupText>
+                  <Icon icon={Search} size={16} tint={ui().muted} />
+                </InputGroupText>
+              </InputGroupAddon>
+              <InputGroupInput placeholder="بحث" accessibilityLabel="بحث" />
+              <InputGroupAddon align="inline-end">
+                <InputGroupText>١٢ نتيجة</InputGroupText>
+              </InputGroupAddon>
+            </InputGroup>
+          </View>
         </DemoSection>
       </DemoCard>
     </DemoPage>
