@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../../packages/ui";
-import { controlSize } from "../../../packages/ui/lib/surface";
+import { controlSize } from "../../../packages/ui/lib/sizes";
 
 const PALETTES = [
   { value: "nsh-gallery", label: "NSH Gallery" },

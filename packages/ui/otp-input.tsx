@@ -11,13 +11,8 @@ import {
 
 import { colors, control, terminal, type Tone, toneColor, toneTint } from "../theme";
 import { disabledClass } from "./lib/feedback";
-import {
-  edgeClass,
-  fieldCornerClass,
-  fieldDrawn,
-  fieldEdgeClass,
-  insetShade,
-} from "./lib/field-look";
+import { edgeClass, fieldCornerClass, fieldDrawn, fieldEdgeClass } from "./lib/field-edge";
+import { insetShade } from "./lib/field-look";
 import { joinFieldState } from "./lib/field-state";
 import { useLabelName, useLabelTarget } from "./lib/label-target";
 import { createRejectShake } from "./lib/motion";

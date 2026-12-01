@@ -316,12 +316,27 @@
       ]
     },
     {
+      "name": "field-edge",
+      "type": "registry:lib",
+      "title": "Field edge",
+      "description": "A field's corners, its resting and focus lines, the tone that lights it and the focus ring around it.",
+      "dependencies": [],
+      "registryDependencies": ["feedback", "motion", "theme"],
+      "files": [
+        {
+          "path": "packages/ui/lib/field-edge.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/field-edge.ts"
+        }
+      ]
+    },
+    {
       "name": "field-look",
       "type": "registry:lib",
-      "title": "Field frame",
-      "description": "The shared frame, well, text and size classes every text-input control reads.",
+      "title": "Field look",
+      "description": "The field recipe, well, text, size and time-field classes every text-input control reads.",
       "dependencies": [],
-      "registryDependencies": ["feedback", "motion", "theme", "utils"],
+      "registryDependencies": ["feedback", "field-edge", "motion", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/lib/field-look.ts",
@@ -405,12 +420,42 @@
       ]
     },
     {
+      "name": "sizes",
+      "type": "registry:lib",
+      "title": "Sizes",
+      "description": "The page's density, the theme's sizes for a list of controls, a pill's corner and the narrow-window breakpoint.",
+      "dependencies": [],
+      "registryDependencies": ["theme"],
+      "files": [
+        {
+          "path": "packages/ui/lib/sizes.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/sizes.ts"
+        }
+      ]
+    },
+    {
+      "name": "rows",
+      "type": "registry:lib",
+      "title": "Rows",
+      "description": "A control's list row, its label and detail, and the hairline between rows.",
+      "dependencies": [],
+      "registryDependencies": ["sizes", "theme", "utils"],
+      "files": [
+        {
+          "path": "packages/ui/lib/rows.tsx",
+          "type": "registry:lib",
+          "target": "lib/ui/rows.tsx"
+        }
+      ]
+    },
+    {
       "name": "surface",
       "type": "registry:lib",
       "title": "Surface",
-      "description": "Shared density scale, section surfaces, the one surface-effect renderer, list rows and toolbar track.",
+      "description": "The flat section surface, the one surface-effect renderer, the backdrop blur band and the toolbar track.",
       "dependencies": [],
-      "registryDependencies": ["theme", "utils"],
+      "registryDependencies": ["sizes", "theme"],
       "files": [
         {
           "path": "packages/ui/lib/surface.tsx",
@@ -424,7 +469,7 @@
       "type": "registry:lib",
       "title": "Listbox",
       "description": "Shared popup listbox look, option rows, chevron and clear button.",
-      "registryDependencies": ["feedback", "icons", "motion", "popup", "surface", "theme", "utils"],
+      "registryDependencies": ["feedback", "icons", "motion", "popup", "sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/lib/listbox.tsx",
@@ -567,7 +612,7 @@
       "name": "radio-group",
       "type": "registry:ui",
       "title": "Radio Group",
-      "description": "A sunk ring that fills in citrus, with a dot growing in \u2014 alone or as a choice tile.",
+      "description": "A sunk ring that fills in citrus, with a dot growing in — alone or as a choice tile.",
       "registryDependencies": [
         "choice",
         "field-state",
@@ -603,8 +648,9 @@
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
-      "description": "A text field \u2014 sunk, ghost, multiline, masked, or invalid.",
+      "description": "A text field — sunk, ghost, multiline, masked, or invalid.",
       "registryDependencies": [
+        "field-edge",
         "field-look",
         "field-state",
         "label-target",
@@ -624,9 +670,10 @@
       "name": "number-input",
       "type": "registry:ui",
       "title": "Number Input",
-      "description": "A sunk number field with \u2212 / + or stacked chevron steppers.",
+      "description": "A sunk number field with − / + or stacked chevron steppers.",
       "registryDependencies": [
         "feedback",
+        "field-edge",
         "field-look",
         "field-state",
         "icons",
@@ -650,6 +697,7 @@
       "description": "One-time code cells that lift out of sunk wells as digits fill in.",
       "registryDependencies": [
         "feedback",
+        "field-edge",
         "field-look",
         "field-state",
         "label-target",
@@ -792,14 +840,15 @@
       "title": "Select",
       "description": "A list of choices from a field trigger, on the shared listbox look.",
       "registryDependencies": [
+        "field-edge",
         "field-look",
         "field-state",
         "icons",
         "label-target",
         "listbox",
         "motion",
+        "sizes",
         "state",
-        "surface",
         "theme",
         "utils"
       ],
@@ -818,14 +867,15 @@
       "description": "A searchable field with a list of choices and chips for the values chosen, on the shared listbox look.",
       "registryDependencies": [
         "button",
+        "field-edge",
         "field-look",
         "field-state",
         "icons",
         "label-target",
         "listbox",
         "motion",
+        "sizes",
         "state",
-        "surface",
         "theme",
         "utils"
       ],
@@ -847,7 +897,7 @@
         "field-look",
         "icons",
         "motion",
-        "surface",
+        "sizes",
         "theme",
         "utils"
       ],
@@ -891,7 +941,7 @@
       "type": "registry:ui",
       "title": "Tabs",
       "description": "A pill track or underlined row with a traveling indicator.",
-      "registryDependencies": ["haptics", "icons", "surface", "system-props", "theme", "utils"],
+      "registryDependencies": ["haptics", "icons", "sizes", "system-props", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/tabs.tsx",
@@ -905,7 +955,7 @@
       "type": "registry:ui",
       "title": "Accordion",
       "description": "List rows that reveal panels with a turning chevron.",
-      "registryDependencies": ["icons", "motion", "surface", "theme", "utils"],
+      "registryDependencies": ["icons", "motion", "rows", "sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/accordion.tsx",
@@ -919,7 +969,7 @@
       "type": "registry:ui",
       "title": "Collapsible",
       "description": "A disclosure row that reveals a panel beneath it.",
-      "registryDependencies": ["accordion", "state", "surface", "theme", "utils"],
+      "registryDependencies": ["accordion", "rows", "state", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/collapsible.tsx",
@@ -975,7 +1025,7 @@
       "type": "registry:ui",
       "title": "Progress",
       "description": "A determinate or indeterminate progress bar.",
-      "registryDependencies": ["checkbox", "motion", "surface", "theme", "utils"],
+      "registryDependencies": ["checkbox", "motion", "sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/progress.tsx",
@@ -1081,7 +1131,7 @@
       "type": "registry:ui",
       "title": "Tree",
       "description": "A card-framed tree with chevron rows and folder icons.",
-      "registryDependencies": ["feedback", "icons", "motion", "surface", "theme", "utils"],
+      "registryDependencies": ["feedback", "icons", "motion", "sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/tree.tsx",
@@ -1101,7 +1151,7 @@
         "kbd",
         "motion",
         "popup",
-        "surface",
+        "sizes",
         "theme",
         "utils"
       ],
@@ -1232,7 +1282,7 @@
       "description": "An editor on the field's well, with line numbers, diagnostics and a find bar.",
       "registryDependencies": [
         "button",
-        "field-look",
+        "field-edge",
         "icons",
         "input-group",
         "popup",
@@ -1280,7 +1330,7 @@
       "type": "registry:ui",
       "title": "Card",
       "description": "A flat surface that groups related content: a header with its action, a body and a footer.",
-      "registryDependencies": ["surface", "theme"],
+      "registryDependencies": ["sizes", "surface", "theme"],
       "files": [
         {
           "path": "packages/ui/card.tsx",
@@ -1294,7 +1344,7 @@
       "type": "registry:ui",
       "title": "Field",
       "description": "A set of fields under a legend: labels, descriptions, separators, and errors read out.",
-      "registryDependencies": ["field-state", "label-target", "surface", "theme"],
+      "registryDependencies": ["field-state", "label-target", "sizes", "theme"],
       "files": [
         {
           "path": "packages/ui/field.tsx",
@@ -1308,7 +1358,7 @@
       "type": "registry:ui",
       "title": "Item",
       "description": "A row of a list: media before its content, a title with a note, and controls after it.",
-      "registryDependencies": ["surface", "theme"],
+      "registryDependencies": ["sizes", "theme"],
       "files": [
         {
           "path": "packages/ui/item.tsx",
@@ -1349,7 +1399,7 @@
       "name": "skeleton",
       "type": "registry:ui",
       "title": "Skeleton",
-      "description": "The shape of content that is still coming: a block in the theme\u2019s accent fill that breathes.",
+      "description": "The shape of content that is still coming: a block in the theme’s accent fill that breathes.",
       "registryDependencies": ["theme"],
       "files": [
         {
@@ -1377,8 +1427,8 @@
       "name": "label",
       "type": "registry:ui",
       "title": "Label",
-      "description": "The visible name of a control: a row whose text is the control labels\u2019 own type.",
-      "registryDependencies": ["field-state", "label-target", "surface", "theme", "utils"],
+      "description": "The visible name of a control: a row whose text is the control labels’ own type.",
+      "registryDependencies": ["field-state", "label-target", "sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/label.tsx",
@@ -1392,7 +1442,7 @@
       "type": "registry:ui",
       "title": "Alert",
       "description": "A notice of the whole page or form, read out when it appears.",
-      "registryDependencies": ["surface", "theme", "utils"],
+      "registryDependencies": ["sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/alert.tsx",
@@ -1406,7 +1456,7 @@
       "type": "registry:ui",
       "title": "Empty",
       "description": "A centered block that says there is nothing here yet, and what to do about it.",
-      "registryDependencies": ["surface", "theme"],
+      "registryDependencies": ["sizes", "theme"],
       "files": [
         {
           "path": "packages/ui/empty.tsx",
@@ -1420,7 +1470,7 @@
       "type": "registry:ui",
       "title": "ButtonGroup",
       "description": "Buttons joined into one control, in a row or a column.",
-      "registryDependencies": ["separator", "surface", "theme", "utils"],
+      "registryDependencies": ["separator", "sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/button-group.tsx",
@@ -1433,7 +1483,7 @@
       "name": "input-group",
       "type": "registry:ui",
       "title": "InputGroup",
-      "description": "A field's frame around an input and what sits beside it \u2014 an icon, a unit, a button.",
+      "description": "A field's frame around an input and what sits beside it — an icon, a unit, a button.",
       "registryDependencies": [
         "button",
         "field-look",
@@ -1469,7 +1519,7 @@
       "type": "registry:ui",
       "title": "Marker",
       "description": "A line in a conversation that is not a message: a status, a note, or a labeled separator.",
-      "registryDependencies": ["icons", "surface", "theme", "utils"],
+      "registryDependencies": ["icons", "sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/marker.tsx",
@@ -1483,7 +1533,7 @@
       "type": "registry:ui",
       "title": "Bubble",
       "description": "The framed surface of one turn of a conversation, and the reactions that hang off it.",
-      "registryDependencies": ["surface", "theme", "utils"],
+      "registryDependencies": ["sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/bubble.tsx",
@@ -1497,7 +1547,7 @@
       "type": "registry:ui",
       "title": "Message",
       "description": "One row of a conversation: the sender's avatar, who they are, the turn, and what is under it.",
-      "registryDependencies": ["avatar", "surface", "theme", "utils"],
+      "registryDependencies": ["avatar", "sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/message.tsx",
@@ -1511,7 +1561,7 @@
       "type": "registry:ui",
       "title": "Attachment",
       "description": "A file, a picture or a link carried by a message: its media, its name, how it is doing, and what can be done to it.",
-      "registryDependencies": ["button", "surface", "theme"],
+      "registryDependencies": ["button", "sizes", "theme"],
       "files": [
         {
           "path": "packages/ui/attachment.tsx",
@@ -1525,7 +1575,7 @@
       "type": "registry:ui",
       "title": "MessageScroller",
       "description": "A conversation that keeps up with itself: new turns follow the newest message while you are at the end, and wait when you are not.",
-      "registryDependencies": ["button", "icons", "surface", "theme"],
+      "registryDependencies": ["button", "icons", "sizes", "theme"],
       "files": [
         {
           "path": "packages/ui/message-scroller.tsx",
@@ -1539,7 +1589,7 @@
       "type": "registry:ui",
       "title": "Terminal",
       "description": "A program's output on the theme's field surface, the keys typed back to it.",
-      "registryDependencies": ["field-look", "theme", "utils"],
+      "registryDependencies": ["field-edge", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/terminal.tsx",
@@ -1581,7 +1631,7 @@
       "type": "registry:ui",
       "title": "CodeBlock",
       "description": "Code, a command's output or a log in a block, with a title, a copy button, line numbers and a footer.",
-      "registryDependencies": ["button", "icons", "state", "surface", "theme", "utils"],
+      "registryDependencies": ["button", "icons", "sizes", "state", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/code-block.tsx",
@@ -1659,7 +1709,7 @@
       "type": "registry:ui",
       "title": "CollapsingHeader",
       "description": "A page's header that shrinks into a bar as the page scrolls, its picture sliding under the title.",
-      "registryDependencies": ["surface", "theme", "utils"],
+      "registryDependencies": ["sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/collapsing-header.tsx",

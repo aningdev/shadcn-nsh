@@ -3,7 +3,7 @@
 // them, in the table's own card on a stage.
 import { mount, Text } from "nsh";
 
-import { controlSize } from "@/packages/ui/lib/surface";
+import { controlSize } from "@/packages/ui/lib/sizes";
 import {
   Table,
   TableBody,

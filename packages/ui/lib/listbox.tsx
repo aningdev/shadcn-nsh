@@ -18,7 +18,7 @@ import {
   popupSurface,
   rowVerticalPad,
 } from "./popup";
-import { controlSize } from "./surface";
+import { controlSize } from "./sizes";
 import type { Live } from "./utils";
 import { read } from "./utils";
 

@@ -16,7 +16,7 @@ import {
   TERMINAL_COLUMN,
   terminal,
 } from "../theme";
-import { density } from "./lib/surface";
+import { density } from "./lib/sizes";
 import { AsText, joinClass } from "./lib/utils";
 import { Separator } from "./separator";
 

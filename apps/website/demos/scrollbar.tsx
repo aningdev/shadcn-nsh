@@ -4,7 +4,8 @@
 // The messages are a `List`: only the rows on screen mount, not all 60.
 import { List, mount, signal, Text, View, type ListRef } from "nsh";
 
-import { controlSize, sectionSurface } from "@/packages/ui/lib/surface";
+import { controlSize } from "@/packages/ui/lib/sizes";
+import { sectionSurface } from "@/packages/ui/lib/surface";
 import { Scrollbar, type ScrollbarMode } from "@/packages/ui/scrollbar";
 
 import { DemoPage } from "./kit";

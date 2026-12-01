@@ -8,7 +8,7 @@ import { cleanup, computed, platform, signal, Text, View } from "nsh";
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
 import { Icon } from "@/packages/ui/lib/icons";
-import { controlSize } from "@/packages/ui/lib/surface";
+import { controlSize } from "@/packages/ui/lib/sizes";
 import { OtpInput, otpCells } from "@/packages/ui/otp-input";
 
 import { Caption, DemoCard, DemoPage } from "../kit";

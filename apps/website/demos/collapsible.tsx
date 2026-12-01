@@ -5,13 +5,9 @@
 import { mount, signal, Text, View } from "nsh";
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/packages/ui/collapsible";
-import {
-  controlSize,
-  listRow,
-  RowDivider,
-  RowLabel,
-  sectionSurface,
-} from "@/packages/ui/lib/surface";
+import { listRow, RowDivider, RowLabel } from "@/packages/ui/lib/rows";
+import { controlSize } from "@/packages/ui/lib/sizes";
+import { sectionSurface } from "@/packages/ui/lib/surface";
 import { Switch } from "@/packages/ui/switch";
 
 import { DemoPage } from "./kit";

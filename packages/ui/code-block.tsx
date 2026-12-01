@@ -8,8 +8,8 @@ import { Editor as BaseEditor, type EditorStyles } from "nsh/base";
 import { alpha, colors, font, rounded, shape, stroke, surface, type TypeRole } from "../theme";
 import { IconButton, iconButtonGlyph, type IconButtonProps } from "./button";
 import { Check, Copy, IconLabel } from "./lib/icons";
+import { density } from "./lib/sizes";
 import { useCopied } from "./lib/state";
-import { density } from "./lib/surface";
 import { AsText } from "./lib/utils";
 
 /** A code block's variants: `default`, an inset well; `destructive`, the danger tone's, for an error log. */

@@ -82,6 +82,7 @@ export * from "./refresh-indicator";
 export * from "./title-bar";
 export * from "./collapsing-header";
 export { choiceScales, type ChoiceSize, type ChoiceVariant } from "./lib/choice";
+export * from "./lib/field-edge";
 export * from "./lib/field-look";
 export {
   ICON_BOX,
@@ -109,6 +110,8 @@ export {
 } from "./lib/listbox";
 export * from "./lib/motion";
 export * from "./lib/popup";
+export * from "./lib/rows";
+export * from "./lib/sizes";
 export * from "./lib/state";
 export * from "./lib/surface";
 export * from "./lib/utils";

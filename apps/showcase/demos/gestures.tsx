@@ -32,7 +32,7 @@ import { Button } from "@/packages/ui/button";
 import { ItemMedia } from "@/packages/ui/item";
 import { Icon } from "@/packages/ui/lib/icons";
 import { pressSink } from "@/packages/ui/lib/motion";
-import { density } from "@/packages/ui/lib/surface";
+import { density } from "@/packages/ui/lib/sizes";
 import { Pressable } from "@/packages/ui/pressable";
 import { Stat } from "@/packages/ui/stat";
 

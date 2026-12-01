@@ -6,7 +6,7 @@ import { context, Scroll, split, Text, token, View } from "nsh";
 
 import { alpha, colors, focusRing, hovered, rounded, tints, font, shape, stroke } from "../theme";
 import { Button, type ButtonProps } from "./button";
-import { density } from "./lib/surface";
+import { density } from "./lib/sizes";
 
 /** How an attachment is doing: `idle`, not sent yet; `uploading` and `processing`, on their way;
  * `done`, there; `error`, failed. */

@@ -4,7 +4,8 @@
 // Every change is added to the inspector's log.
 import { mount, signal, Text, View } from "nsh";
 
-import { controlSize, sectionSurface } from "@/packages/ui/lib/surface";
+import { controlSize } from "@/packages/ui/lib/sizes";
+import { sectionSurface } from "@/packages/ui/lib/surface";
 import { TabTitle, Tabs, TabsContent, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { DemoPage, DemoSection } from "./kit";

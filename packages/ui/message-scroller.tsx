@@ -24,7 +24,7 @@ import {
   type ButtonVariant,
 } from "./button";
 import { ArrowDown, ArrowUp, Icon } from "./lib/icons";
-import { PILL_RADIUS } from "./lib/surface";
+import { PILL_RADIUS } from "./lib/sizes";
 
 /** Which way a scroller's button sends the viewport: `end`, the newest message; `start`, the
  * oldest. */

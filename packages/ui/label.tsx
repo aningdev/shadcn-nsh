@@ -6,7 +6,7 @@ import { split, View } from "nsh";
 import { colors, dimmed, font } from "../theme";
 import { joinFieldState } from "./lib/field-state";
 import { pressLabelTarget, useLabelPublish } from "./lib/label-target";
-import { controlSize } from "./lib/surface";
+import { controlSize } from "./lib/sizes";
 import { AsText } from "./lib/utils";
 
 /**

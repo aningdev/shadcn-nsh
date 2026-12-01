@@ -18,13 +18,9 @@ import {
   type DateMatcher,
   type DateRangePreset,
 } from "@/packages/ui/date-picker";
-import {
-  controlSize,
-  density,
-  RowDivider,
-  RowLabel,
-  sectionSurface,
-} from "@/packages/ui/lib/surface";
+import { RowDivider, RowLabel } from "@/packages/ui/lib/rows";
+import { controlSize, density } from "@/packages/ui/lib/sizes";
+import { sectionSurface } from "@/packages/ui/lib/surface";
 import { RadioGroupItem, RadioGroup } from "@/packages/ui/radio-group";
 
 import { Caption, DemoPage, plainRow } from "../kit";

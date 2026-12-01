@@ -6,8 +6,8 @@ import { signal, split } from "nsh";
 import { Input as BaseInput, type InputProps as BaseInputProps } from "nsh/base";
 
 import { control, terminal } from "../theme";
+import { fieldEdgeThickness } from "./lib/field-edge";
 import {
-  fieldEdgeThickness,
   fieldFrame,
   fieldLook,
   fieldSize,

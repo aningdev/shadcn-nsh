@@ -25,7 +25,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/packages/ui/card";
-import { density } from "@/packages/ui/lib/surface";
+import { density } from "@/packages/ui/lib/sizes";
 import { Toggle, ToggleGroup } from "@/packages/ui/toggle";
 
 /** The device's input: `touch` on phones and tablets, `pointer` on desktops. */

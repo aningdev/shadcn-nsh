@@ -14,7 +14,7 @@ import {
 import { colors, control, font, surface, surfaceShadow } from "../theme";
 import { buttonGlyph } from "./button";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group";
-import { fieldCorners, fieldEdgeWidths, fieldRestEdge } from "./lib/field-look";
+import { fieldCorners, fieldEdgeWidths, fieldRestEdge } from "./lib/field-edge";
 import { ArrowDown, ArrowUp, Icon, Replace, ReplaceAll, X } from "./lib/icons";
 import { popupSurface } from "./lib/popup";
 import { mergeClasses } from "./lib/utils";

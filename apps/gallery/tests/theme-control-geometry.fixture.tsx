@@ -29,7 +29,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "../../../packages/ui";
-import { controlSize } from "../../../packages/ui/lib/surface";
+import { controlSize } from "../../../packages/ui/lib/sizes";
 
 /** The theme's rail fill (`rail.face`), resolved for the appearance in use. */
 const railFace = () => faceColor(activeSpec().controls.rail.face);

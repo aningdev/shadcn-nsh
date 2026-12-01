@@ -8,7 +8,8 @@ import { alpha } from "@shadcn-nsh/theme";
 import type { JSX } from "nsh";
 import { mount, signal, Text, View } from "nsh";
 
-import { controlSize, sectionSurface } from "@/packages/ui/lib/surface";
+import { controlSize } from "@/packages/ui/lib/sizes";
+import { sectionSurface } from "@/packages/ui/lib/surface";
 import {
   Arc,
   Area,

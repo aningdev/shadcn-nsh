@@ -27,8 +27,6 @@ import {
   TERMINAL_COLUMN,
 } from "../theme";
 import {
-  buttonTriggerEdge,
-  buttonTriggerFace,
   fieldCorners,
   fieldDrawn,
   fieldEdgeWidths,
@@ -37,6 +35,10 @@ import {
   fieldHasUniformEdge,
   fieldRestEdge,
   fieldRing,
+} from "./lib/field-edge";
+import {
+  buttonTriggerEdge,
+  buttonTriggerFace,
   fieldSize,
   insetShade,
   triggerIsButton,
@@ -55,6 +57,7 @@ import {
   triggerPadding,
 } from "./lib/listbox";
 import { cssMotion } from "./lib/motion";
+import { controlSize } from "./lib/sizes";
 import {
   createItemRegistry,
   createOpenState,
@@ -63,7 +66,6 @@ import {
   type OpenState,
   type Slot,
 } from "./lib/state";
-import { controlSize } from "./lib/surface";
 import { type Live, read } from "./lib/utils";
 
 /** The root: it owns the open flag, the value and the items its parts register. */

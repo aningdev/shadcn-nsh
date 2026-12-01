@@ -8,7 +8,8 @@ import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { Icon } from "@/packages/ui/lib/icons";
-import { controlSize, RowLabel } from "@/packages/ui/lib/surface";
+import { RowLabel } from "@/packages/ui/lib/rows";
+import { controlSize } from "@/packages/ui/lib/sizes";
 import { Slider, sliderFill } from "@/packages/ui/slider";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 

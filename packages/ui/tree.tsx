@@ -15,7 +15,7 @@ import { colors, terminal, TERMINAL_COLUMN, TERMINAL_GAP, font } from "../theme"
 import { disabledClass, focusRingClass, pressedClass } from "./lib/feedback";
 import { ChevronRight, File, Folder, FolderOpen, Icon, type IconNode } from "./lib/icons";
 import { motionClass } from "./lib/motion";
-import { controlSize } from "./lib/surface";
+import { controlSize } from "./lib/sizes";
 import { joinClass } from "./lib/utils";
 
 /** `nsh/base` Tree with row chrome and `TreeRow` by default. */

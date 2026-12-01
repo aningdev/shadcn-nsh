@@ -18,7 +18,8 @@ import {
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
 import { Icon } from "@/packages/ui/lib/icons";
-import { controlSize, listRow, RowLabel } from "@/packages/ui/lib/surface";
+import { listRow, RowLabel } from "@/packages/ui/lib/rows";
+import { controlSize } from "@/packages/ui/lib/sizes";
 import { RadioGroupItem, RadioGroup, RadioRing } from "@/packages/ui/radio-group";
 import { Switch } from "@/packages/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";

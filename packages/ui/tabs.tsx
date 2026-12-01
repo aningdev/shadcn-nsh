@@ -42,7 +42,7 @@ import {
 } from "../theme";
 import { selectionHaptic } from "./lib/haptics";
 import { Icon, type IconNode } from "./lib/icons";
-import { controlSize } from "./lib/surface";
+import { controlSize } from "./lib/sizes";
 import { fitsSystemControl, type SystemControlProps } from "./lib/system-props";
 import { joinClass, type Live, read } from "./lib/utils";
 

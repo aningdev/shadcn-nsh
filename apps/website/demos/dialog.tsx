@@ -13,7 +13,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/packages/ui/dialog";
-import { listRow, RowLabel } from "@/packages/ui/lib/surface";
+import { listRow, RowLabel } from "@/packages/ui/lib/rows";
 import { Switch } from "@/packages/ui/switch";
 
 import { DemoPage } from "./kit";

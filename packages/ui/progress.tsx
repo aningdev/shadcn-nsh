@@ -29,7 +29,7 @@ import {
 } from "../theme";
 import { CheckboxMark } from "./checkbox";
 import { motionClass } from "./lib/motion";
-import { controlSize } from "./lib/surface";
+import { controlSize } from "./lib/sizes";
 import { joinClass, type Live, read } from "./lib/utils";
 
 /** An indeterminate bar's sweep (`progressSweep()`), for the `Progress`'s `sweep`. */

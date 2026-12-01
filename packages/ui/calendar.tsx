@@ -25,7 +25,7 @@ import { disabledClass, pressedClass } from "./lib/feedback";
 import { timeFieldClass } from "./lib/field-look";
 import { ChevronRight, Icon } from "./lib/icons";
 import { motionClass } from "./lib/motion";
-import { controlSize } from "./lib/surface";
+import { controlSize } from "./lib/sizes";
 import { joinClass } from "./lib/utils";
 
 /** Options of `CalendarItem`. */

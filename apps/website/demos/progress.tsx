@@ -6,7 +6,9 @@ import { type Tone, toneColor } from "@shadcn-nsh/theme";
 import { cleanup, mount, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import { controlSize, listRow, RowLabel, sectionSurface } from "@/packages/ui/lib/surface";
+import { listRow, RowLabel } from "@/packages/ui/lib/rows";
+import { controlSize } from "@/packages/ui/lib/sizes";
+import { sectionSurface } from "@/packages/ui/lib/surface";
 import {
   Progress,
   ProgressStep,

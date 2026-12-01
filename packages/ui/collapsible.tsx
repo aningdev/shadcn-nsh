@@ -16,8 +16,8 @@ import {
   DisclosureChevron,
   type DisclosurePanelOptions,
 } from "./accordion";
+import { RowDivider, RowLabel } from "./lib/rows";
 import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
-import { RowDivider, RowLabel } from "./lib/surface";
 import { joinClass } from "./lib/utils";
 
 /** Why a collapsible opened or closed (`onOpenChange`'s `reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */

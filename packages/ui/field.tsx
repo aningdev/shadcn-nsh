@@ -12,7 +12,7 @@ import {
   useFieldState,
 } from "./lib/field-state";
 import { pressLabelTarget, useLabelPublish } from "./lib/label-target";
-import { controlSize, density, narrowWindow } from "./lib/surface";
+import { controlSize, density, narrowWindow } from "./lib/sizes";
 
 /**
  * How a field lays its label and its control out: `vertical` (the label over

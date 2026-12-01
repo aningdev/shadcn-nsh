@@ -11,14 +11,8 @@ import {
 
 import { colors, control, terminal } from "../theme";
 import { disabledClass } from "./lib/feedback";
-import {
-  edgeClass,
-  fieldCornerClass,
-  fieldDrawn,
-  fieldEdgeClass,
-  fieldLook as fieldWellLook,
-  fieldSize,
-} from "./lib/field-look";
+import { edgeClass, fieldCornerClass, fieldDrawn, fieldEdgeClass } from "./lib/field-edge";
+import { fieldLook as fieldWellLook, fieldSize } from "./lib/field-look";
 import { joinFieldState } from "./lib/field-state";
 import { ChevronDown, ChevronUp, Icon, Minus, Plus, type IconNode } from "./lib/icons";
 import { useLabelName, useLabelTarget } from "./lib/label-target";

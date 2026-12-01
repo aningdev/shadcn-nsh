@@ -52,7 +52,8 @@ import {
   ItemTitle,
 } from "@/packages/ui/item";
 import { Icon } from "@/packages/ui/lib/icons";
-import { density, sectionSurface } from "@/packages/ui/lib/surface";
+import { density } from "@/packages/ui/lib/sizes";
+import { sectionSurface } from "@/packages/ui/lib/surface";
 import { createNavStack, NavPage, NavStack, PageHeader } from "@/packages/ui/nav-stack";
 import { Pressable } from "@/packages/ui/pressable";
 import { Switch } from "@/packages/ui/switch";

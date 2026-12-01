@@ -18,7 +18,7 @@ import {
   ItemMedia,
   RefreshIndicator,
 } from "../../../packages/ui";
-import { controlSize } from "../../../packages/ui/lib/surface";
+import { controlSize } from "../../../packages/ui/lib/sizes";
 
 function App() {
   const row = signal(-1);

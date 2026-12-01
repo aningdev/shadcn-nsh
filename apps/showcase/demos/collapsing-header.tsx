@@ -13,7 +13,7 @@ import {
   CollapsingHeaderDescription,
   CollapsingHeaderTitle,
 } from "@/packages/ui/collapsing-header";
-import { density } from "@/packages/ui/lib/surface";
+import { density } from "@/packages/ui/lib/sizes";
 
 /** In a terminal everything is whole rows: the heights, the rows and the headings. */
 const terminal = platform.idiom === "terminal";

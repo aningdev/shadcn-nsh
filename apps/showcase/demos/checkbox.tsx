@@ -11,13 +11,8 @@ import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
 import { Checkbox } from "@/packages/ui/checkbox";
 import { Icon } from "@/packages/ui/lib/icons";
-import {
-  controlSize,
-  listRow,
-  narrowWindow,
-  RowDivider,
-  RowLabel,
-} from "@/packages/ui/lib/surface";
+import { listRow, RowDivider, RowLabel } from "@/packages/ui/lib/rows";
+import { controlSize, narrowWindow } from "@/packages/ui/lib/sizes";
 import { Progress } from "@/packages/ui/progress";
 
 import { Caption, DemoCard, DemoPage } from "../kit";

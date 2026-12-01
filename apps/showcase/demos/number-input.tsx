@@ -10,7 +10,8 @@ import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
 import { Icon } from "@/packages/ui/lib/icons";
 import { Roll } from "@/packages/ui/lib/motion";
-import { controlSize, narrowWindow, RowLabel } from "@/packages/ui/lib/surface";
+import { RowLabel } from "@/packages/ui/lib/rows";
+import { controlSize, narrowWindow } from "@/packages/ui/lib/sizes";
 import { NumberInput } from "@/packages/ui/number-input";
 import { Progress } from "@/packages/ui/progress";
 

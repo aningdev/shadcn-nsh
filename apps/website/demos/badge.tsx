@@ -5,7 +5,8 @@ import { type Tone } from "@shadcn-nsh/theme";
 import { mount, signal, Text, View } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
-import { RowLabel, sectionSurface } from "@/packages/ui/lib/surface";
+import { RowLabel } from "@/packages/ui/lib/rows";
+import { sectionSurface } from "@/packages/ui/lib/surface";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { Chips, Log, Panel, plainRow, Segmented, Split, ui } from "./stage";
