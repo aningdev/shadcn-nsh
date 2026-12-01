@@ -129,19 +129,43 @@ export function fieldHasUniformEdge(field: FieldLook): boolean {
   return (look.sideColor ?? look.bottomColor) === look.bottomColor;
 }
 
+type Shadow = ViewStyle["boxShadow"];
+
 /**
- * A field's edge at rest, in `style`: one `borderColor` where every side shares it, so a caller's
- * `borderColor` reaches the bottom too; the bottom in its own color where the theme draws an
- * underline apart from the sides.
+ * A line along a field's bottom, `width` points of `color`, drawn as an inset shadow over
+ * `shade` (the shadow the field rests in, where it has one). A field whose sides are drawn never
+ * takes a bottom border in a color of its own: the renderer draws no corner arc where two sides
+ * meet in different colors, so the corners would break open.
  */
-export function fieldRestEdge(field: FieldLook): ViewStyle {
+function fieldLine(color: string, width: number, shade?: Shadow): ViewStyle {
+  const shaded = shade !== undefined && shade !== "none";
+  if (!shaded) return { boxShadow: [{ x: 0, y: -width, color, inset: true }] };
+  return {
+    boxShadow:
+      typeof shade === "string"
+        ? `inset 0 -${width}px 0 0 ${color}, ${shade}`
+        : [{ x: 0, y: -width, color, inset: true }, ...shade],
+  };
+}
+
+/** The shadow a field rests in, as a style: nothing for none. */
+function shadeStyle(shade?: Shadow): ViewStyle {
+  return shade === undefined || shade === "none" ? {} : { boxShadow: shade };
+}
+
+/**
+ * A field's edge at rest, in `style`, over `shade` (the shadow the field rests in): one
+ * `borderColor` on every side, so a caller's `borderColor` reaches them all; where the theme
+ * draws an underline apart from the sides, the line in its own color inside the bottom edge
+ * (`fieldLine`).
+ */
+export function fieldRestEdge(field: FieldLook, shade?: Shadow): ViewStyle {
   const look = fieldDrawn(field);
-  if (look.width === 0) return {};
-  // One color on every side says it once, so a caller's `borderColor` reaches the bottom too.
+  if (look.width === 0) return shadeStyle(shade);
   const side = look.sideColor ?? look.bottomColor;
   return side === look.bottomColor
-    ? { borderColor: side }
-    : { borderColor: side, borderBottomColor: look.bottomColor };
+    ? { borderColor: side, ...shadeStyle(shade) }
+    : { borderColor: side, ...fieldLine(look.bottomColor, look.width, shade) };
 }
 
 /**
@@ -212,7 +236,8 @@ export function fieldFocusTone(field: FieldLook, invalid = false): string {
 
 /**
  * A field's edge with the keys, in `style`, in `tone`: the border and the ring together, or for a
- * field whose focus is a line, its bottom edge alone, `focus.width` wide, and no ring.
+ * field whose focus is a line, a line `focus.width` wide and no ring: the bottom edge itself where
+ * it is the only one drawn, inside the edge (`fieldLine`, over no shade) where the sides are too.
  */
 export function fieldFocusEdge(field: FieldLook, tone: string): ViewStyle {
   const look = fieldDrawn(field);
@@ -220,8 +245,9 @@ export function fieldFocusEdge(field: FieldLook, tone: string): ViewStyle {
     return {
       outlineStyle: "none",
       outlineWidth: 0,
-      borderBottomColor: tone,
-      borderBottomWidth: look.focusWidth,
+      ...(look.edges === "all"
+        ? fieldLine(tone, look.focusWidth)
+        : { borderBottomColor: tone, borderBottomWidth: look.focusWidth }),
     };
   }
   if (!look.focusUsesRing) {
@@ -459,21 +485,27 @@ export function edgeClass(o: EdgeOptions): string {
   const hover = o.hoverVariant === "enabled:hover" ? "enabled:hover" : "hover";
   const classes = FOCUS_CLASSES[focus];
   const drawn = fieldDrawn(fieldRecipe());
-  const sideFill = drawn.sideColor ?? drawn.bottomColor ?? "transparent";
   const split = drawn.sideColor !== null && drawn.sideColor !== drawn.bottomColor;
-  const sides = sideFill;
+  // The theme's own edge: the sides' class where they are drawn (a class cannot draw the line
+  // `fieldLine` draws inside them), else the bottom's.
+  const sides = drawn.edges === "all" ? drawn.sideClass : drawn.bottomClass;
   const own = o.rest === "border-input";
   const line = drawn.focusLine;
+  // A focus line on a field whose sides are drawn tints the whole edge, its bottom the focus
+  // width: one color, so the corners stay whole (see `fieldLine`).
+  const lineOnBottom = line && drawn.edges === "bottom";
   const borderless = drawn.width === 0;
   const usesRing = !line && drawn.focusUsesRing;
   const lineTone = o.invalid ? "destructive" : "brand";
   const ringTone = o.invalid ? "destructive" : usesRing ? "ring" : "brand";
   const hoverEdge = own && (split || borderless) ? undefined : o.hover;
   const restClass = borderless && own ? "" : own ? sides : o.rest;
-  const focusEdge = line ? classes.bottom[lineTone] : classes.border[ringTone];
-  const hoverFocusEdge = line
+  const focusEdge = lineOnBottom
+    ? classes.bottom[lineTone]
+    : classes.border[line ? lineTone : ringTone];
+  const hoverFocusEdge = lineOnBottom
     ? classes.hoverBottom[hover][lineTone]
-    : classes.hoverBorder[hover][ringTone];
+    : classes.hoverBorder[hover][line ? lineTone : ringTone];
   const focusRingClass =
     terminal || line
       ? ""
@@ -555,16 +587,19 @@ export function fieldFrame(o: FieldLookOptions | undefined): ViewStyle {
   // it (edge and all) rather than fading it, as WinUI's disabled brushes do.
   const off = !ghost && disabled && feedback.disabled.replaceFace;
   const face = ghost ? { backgroundColor: "transparent" } : { backgroundColor: field.ground };
+  // Recessed while editable; a read-only, disabled or ghost field lies flat. Under the focus,
+  // whose ring or line takes the shadow over.
+  const shade = off || flat || ghost ? undefined : field.shadeShadow;
   const restEdge: ViewStyle =
     field.width === 0 || off
-      ? {}
+      ? shadeStyle(shade)
       : invalid
-        ? { borderColor: colors.destructive }
+        ? { borderColor: colors.destructive, ...shadeStyle(shade) }
         : ghost
           ? { borderColor: "transparent" }
           : flat
             ? { borderColor: colors.line }
-            : fieldRestEdge(field);
+            : fieldRestEdge(field, shade);
   const tone = fieldFocusTone(field, invalid);
   const ringInit: ViewStyle = terminal
     ? {}
@@ -581,9 +616,6 @@ export function fieldFrame(o: FieldLookOptions | undefined): ViewStyle {
     ...(off ? feedback.disabled.style : face),
     ...restEdge,
     ...ringInit,
-    // Recessed while editable; a read-only, disabled or ghost field lies flat. Under the focus,
-    // whose ring takes the shadow over.
-    ...(off || flat || ghost ? {} : insetShade()),
     ...(focused ? fieldFocus(o) : {}),
     transitionProperty:
       field.hoverGround || field.focusGround

@@ -343,8 +343,7 @@ function editorFrame(): ViewStyle {
   return {
     ...(field.ground ? { backgroundColor: field.ground } : {}),
     ...fieldEdgeWidths(field),
-    ...fieldRestEdge(field),
+    ...fieldRestEdge(field, surface("inset").style.boxShadow),
     ...fieldCorners(field),
-    boxShadow: surface("inset").style.boxShadow,
   };
 }

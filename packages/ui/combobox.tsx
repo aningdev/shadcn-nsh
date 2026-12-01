@@ -717,7 +717,7 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
                 ? { borderColor: colors.faint }
                 : read(o?.invalid)
                   ? { borderColor: colors.destructive }
-                  : fieldRestEdge(field)),
+                  : fieldRestEdge(field, field.shadeShadow)),
             }),
         ...(terminal
           ? {}
@@ -761,9 +761,9 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
       if (terminal) return { borderColor: tone };
       if (!triggerIsButton()) return { ...fieldFocusFace(field), ...fieldFocusEdge(field, tone) };
       // The button turns into a text field: its ground, its edge on every side, then the focus line.
-      const edge: ViewStyle = read(o?.invalid)
-        ? buttonTriggerEdge(colors.destructive)
-        : { ...fieldRestEdge(field), borderTopColor: field.sideColor ?? field.bottomColor };
+      const edge = buttonTriggerEdge(
+        read(o?.invalid) ? colors.destructive : (field.sideColor ?? field.bottomColor),
+      );
       return {
         ...fieldCorners(field),
         ...fieldEdgeWidths(field),

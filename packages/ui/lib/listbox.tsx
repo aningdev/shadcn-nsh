@@ -347,9 +347,8 @@ export function listboxSearch() {
         marginBottom: 6,
         backgroundColor: field.ground,
         ...fieldEdgeWidths(field),
-        ...fieldRestEdge(field),
+        ...fieldRestEdge(field, surface("inset").style.boxShadow),
         ...fieldCorners(field),
-        boxShadow: surface("inset").style.boxShadow,
       };
     },
   };

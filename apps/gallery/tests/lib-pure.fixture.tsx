@@ -2,6 +2,7 @@ import { colors, control, motion, selectTheme, shape, surface } from "@shadcn-ns
 import {
   choiceTileLook,
   drawIcon,
+  edgeClass,
   fieldFocusEdge,
   fieldLook,
   type IconCanvas,
@@ -40,6 +41,21 @@ function sameValue(a: unknown, b: unknown): boolean {
     );
   }
   return false;
+}
+
+/** A focused field's line: its bottom border, or the inset line under an edge of one color. */
+function focusLineOf(style: {
+  boxShadow?: unknown;
+  borderBottomColor?: unknown;
+  borderBottomWidth?: number;
+}) {
+  const layers = Array.isArray(style.boxShadow)
+    ? (style.boxShadow as { x: number; y: number; color?: unknown; inset?: boolean }[])
+    : [];
+  const line = layers.find((layer) => layer.inset && layer.x === 0 && layer.y < 0);
+  return line
+    ? { color: line.color, width: -line.y }
+    : { color: style.borderBottomColor, width: style.borderBottomWidth };
 }
 
 function check(name: string, fn: () => string | null): string {
@@ -474,6 +490,26 @@ const results: string[] = [
       selectTheme(null);
     }
   }),
+  check("edgeClass:oneEdgeColor", () => {
+    try {
+      // WinUI draws its sides: the class path tints the whole edge, never the bottom alone (a corner
+      // whose sides differ in color is drawn broken), and names classes, not raw colors.
+      selectTheme(winui);
+      const winuiClass = edgeClass({ rest: "border-input" });
+      if (!winuiClass.split(" ").includes("border-line")) return `winui rest=${winuiClass}`;
+      if (!winuiClass.includes("focus-within:border-brand")) return `winui focus=${winuiClass}`;
+      if (winuiClass.includes("border-b-brand") || winuiClass.includes("#")) {
+        return `winui split=${winuiClass}`;
+      }
+      // Material draws the bottom alone: its line takes the accent by itself.
+      selectTheme(material);
+      const materialClass = edgeClass({ rest: "border-input" });
+      if (!materialClass.includes("border-b-brand")) return `material focus=${materialClass}`;
+      return null;
+    } finally {
+      selectTheme(null);
+    }
+  }),
   check("fieldFocusLine:noBlackOutlineFlash", () => {
     try {
       for (const theme of [winui, material] as const) {
@@ -486,8 +522,8 @@ const results: string[] = [
           input.focusStyle.outlineStyle !== "none" ||
           input.focusStyle.outlineWidth !== 0 ||
           input.focusStyle.outlineColor !== undefined ||
-          input.focusStyle.borderBottomWidth !== 2 ||
-          input.focusStyle.borderBottomColor !== colors.brand
+          focusLineOf(input.focusStyle).width !== 2 ||
+          focusLineOf(input.focusStyle).color !== colors.brand
         ) {
           return `${theme.id} input focus=${JSON.stringify(input.focusStyle)}`;
         }
