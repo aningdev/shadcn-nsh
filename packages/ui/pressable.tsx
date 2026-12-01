@@ -10,7 +10,7 @@ import { pressSink, pressTransition } from "./lib/motion";
 import { AsText, type Live, read } from "./lib/utils";
 
 /** Options of `pressableLook`. */
-export interface PressableLookOptions {
+interface PressableLookOptions {
   /** No hover and no press feedback. */
   disabled?: Live<boolean | undefined>;
   /** How far a press sinks it, over the look's 98% (a big picture at 80% reads as pressed). */
@@ -65,9 +65,6 @@ export function Pressable(props: PressableProps) {
   );
 }
 
-// Shared pressable primitives.
-// `pressableLook` stays public: gallery tests and docs use it.
-
 /** How far a press sinks a pressable: less than a button's, since the region is bigger. */
 const SINK = 0.98;
 
@@ -79,7 +76,7 @@ const SINK = 0.98;
  * `scale` (98% by default, none with reduced motion); with the keyboard on it,
  * `feedback.focusRing()`.
  */
-export function pressableLook(o?: PressableLookOptions) {
+function pressableLook(o?: PressableLookOptions) {
   return {
     get style(): ViewStyle {
       return {

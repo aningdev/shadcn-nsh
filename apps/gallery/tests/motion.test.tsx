@@ -10,7 +10,6 @@ const stateMs = "120";
 const full = (ms: string) => ({
   press: `background-color, transform|${ms === "0" ? stateMs : stateMs}|${ms === "0" ? "still" : "sink"}`,
   button: `background-color, border-color, box-shadow, opacity, transform|${stateMs}|${ms === "0" ? "still" : "sink"}|still`,
-  toggle: `background-color, border-color, box-shadow, opacity, transform|${stateMs}|${ms === "0" ? "still" : "sink"}|still`,
   link: `opacity|200|still|still`,
   menu: ms === "0" ? "|0" : `opacity, transform|150`,
   popover: ms === "0" ? "|0" : `opacity, transform|150`,
@@ -23,7 +22,6 @@ test("press, hover, chevrons and the progress loop use the documented motion", a
   const live = full("150");
   expect(find(app.texts(), "press=")).toBe(live.press);
   expect(find(app.texts(), "button=")).toBe(live.button);
-  expect(find(app.texts(), "toggle=")).toBe(live.toggle);
   expect(find(app.texts(), "link=")).toBe(live.link);
   // A slider's state fades its parts: disabled, the track dims and the thumb inside it with it.
   expect(app.viewStyle("label:Motion")?.effectiveOpacity).toBe(1);
@@ -49,7 +47,6 @@ test("reduced motion zeroes durations and keeps motion-reduce classes", async ()
   const live = full("150");
   expect(find(app.texts(), "press=")).toBe(`${live.press.split("|")[0]}|120|still`);
   expect(find(app.texts(), "button=")).toBe(`${live.button.split("|")[0]}|120|still|still`);
-  expect(find(app.texts(), "toggle=")).toBe(`${live.toggle.split("|")[0]}|120|still|still`);
   expect(find(app.texts(), "link=")).toBe(live.link);
   // Reduced motion drops the fade, not the state: the parts are dimmed at once.
   expect(app.viewStyle("label:Motion")?.effectiveOpacity).toBe(1);

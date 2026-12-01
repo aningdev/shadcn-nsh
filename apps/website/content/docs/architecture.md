@@ -27,7 +27,7 @@ One component is one file. The public part is the top of the file. The private p
 3. **Public shell.** The JSX. The root passes `class`, `classList`, and `style` through. The caller's `class` is applied after the shell's own class (`joinClass`). Style props are arrays, and the caller's style is last, so it wins.
 4. **Private look.** Unexported `*Look` helpers, sizes, and geometry live at the bottom. When a component adapts to the terminal, that code sits in a `// Terminal` section at the end of the file.
 
-A look that more than one component uses stays exported, or lives in `lib/`: `buttonLook` and `iconButtonLook` from the button file, `pressableLook` from the pressable file, `fieldLook` from `lib/ui/field-look.ts`, and `choiceLook` from `lib/ui/choice.tsx`. A look only that file uses is not exported.
+A look that more than one component uses stays exported, or lives in `lib/`: `buttonLook` and `iconButtonLook` from the button file, `fieldLook` from `lib/ui/field-look.ts`, and `choiceLook` from `lib/ui/choice.tsx`. A look only that file uses is not exported.
 
 ```tsx
 export type ButtonProps = { variant?: "default" | "secondary" };

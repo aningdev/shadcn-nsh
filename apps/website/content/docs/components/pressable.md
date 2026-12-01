@@ -109,15 +109,6 @@ A press sinks a pressable to 98%. `scale` is that much and nothing else: `0.8` f
 </Pressable>
 ```
 
-### The look alone
-
-The look is a function, for a `nsh/base` control of your own. Its `shape.control` corners shape the focus ring; a `style` with its own radius moves the ring with it.
-
-```tsx
-<Button {...pressableLook()}>Open the note</Button>
-<Button {...pressableLook({ style: { padding: 12 } })}>Open the note</Button>
-```
-
 ## API
 
 Every prop of [`nsh/base` Button](https://nsh.dev/elements/button) passes through (`onPress`, `disabled`, `selected`, `role`, `hitSlop`, `accessibilityLabel`, `accessibilityHint`, …). `style`, `hoverStyle`, `activeStyle` and `focusVisibleStyle` go over the look's. `scale` is the sink of a press.
@@ -138,6 +129,4 @@ Every prop of [`nsh/base` Button](https://nsh.dev/elements/button) passes throug
 <!-- /api -->
 
 There is no axis: a pressable has one look — the hover, the sink and the ring — and its appearance
-is its content's. `pressableLook` takes `disabled` (no hover or press feedback), `scale` (how far a
-press sinks it) and `style` (geometry over the look's), and is what the reference page spreads on
-`nsh/base`'s Button.
+is its content's.

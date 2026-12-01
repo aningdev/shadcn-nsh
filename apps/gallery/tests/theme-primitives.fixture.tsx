@@ -24,7 +24,6 @@ import {
   carouselArrowLook,
   RoundButton,
   Toggle,
-  toggleLook,
 } from "../../../packages/ui";
 import { Roll } from "../../../packages/ui/lib/motion";
 
@@ -79,7 +78,12 @@ function App() {
   const direct = createAnimatedValue(0);
 
   const defaultBtn = buttonLook("default");
-  const onToggle = toggleLook({ on: true });
+  // A chosen control's hover, from the theme's own state layer (the toggle's look is private).
+  const selectedHover = {
+    get hoverStyle() {
+      return feedback.hoverOverlay > 0 ? feedback.hoverStyle("primary-foreground") : undefined;
+    },
+  };
   // Read at stringify time, the same way the private close look's getter does.
   const toastClose = {
     get hoverStyle() {
@@ -133,7 +137,7 @@ function App() {
       <Text>{`motionSlow=${showMotion(motion.slow)}`}</Text>
       <Text>{`motionPresets=${showPresets()}`}</Text>
       <Text>{`btnHover=${JSON.stringify(defaultBtn.hoverStyle ?? null)}`}</Text>
-      <Text>{`toggleOnHover=${JSON.stringify(onToggle.hoverStyle ?? null)}`}</Text>
+      <Text>{`selectedHover=${JSON.stringify(selectedHover.hoverStyle ?? null)}`}</Text>
       <Text>{`toastHover=${JSON.stringify(toastClose.hoverStyle)}`}</Text>
       <Text>{`arrowHover=${JSON.stringify(arrow.hoverStyle)}`}</Text>
       <Text>{`bareHover=${JSON.stringify(hovered())}`}</Text>

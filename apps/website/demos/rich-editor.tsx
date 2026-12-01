@@ -2,16 +2,15 @@
 // library's RichEditor: its toolbar, its markdown and its events. The editor is
 // `editor.tsx`.
 
-import { font } from "@shadcn-nsh/theme";
+import { control, font, rounded, surface } from "@shadcn-nsh/theme";
 import { Check, ExternalLink, Pencil, Undo2, Unlink, X } from "lucide";
-import { mount, openUrl, signal, Text, type TextStyle, View } from "nsh";
+import { mount, openUrl, signal, Text, type TextStyle, View, type ViewStyle } from "nsh";
 
 import { Button, buttonGlyph, IconButton, iconButtonGlyph } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
 import { Icon } from "@/packages/ui/lib/icons";
 import { sectionSurface } from "@/packages/ui/lib/surface";
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuTrigger } from "@/packages/ui/menu";
-import { popoverLook } from "@/packages/ui/popover";
 import {
   chain,
   command,
@@ -32,6 +31,14 @@ import { Toolbar, ToolbarGroup, ToolbarSeparator } from "@/packages/ui/toolbar";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { desktop, Log, Panel, Split, ui, wide } from "./stage";
+
+/** The link bubble's card: the overlay surface, the popup's corners and a small note's room. */
+const bubbleFace = (): ViewStyle => ({
+  ...rounded(control("popup").corner),
+  ...surface("overlay").style,
+  padding: 12,
+  gap: 4,
+});
 
 const CONTENT = `# A document
 
@@ -259,7 +266,7 @@ function App() {
   const bubble = (
     <View
       style={{
-        ...popoverLook({ compact: true }),
+        ...bubbleFace(),
         flexDirection: "row",
         alignItems: "center",
         gap: 2,

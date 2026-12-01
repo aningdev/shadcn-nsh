@@ -3,7 +3,15 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, MotionSpec, StyleProp, ViewStyle } from "nsh";
-import { createMotion, reduceMotion, Shader, ShaderEffect, shadersAvailable, View } from "nsh";
+import {
+  createMotion,
+  platform,
+  reduceMotion,
+  Shader,
+  ShaderEffect,
+  shadersAvailable,
+  View,
+} from "nsh";
 
 import {
   colors,
@@ -62,6 +70,27 @@ export function popupSurface(): ViewStyle {
           ...overlay.style,
         }
   );
+}
+
+/** Options of `popoverSurface`. */
+export interface PopoverSurfaceOptions {
+  /** Its width; unset, as wide as its content. */
+  width?: number;
+  /** A small note (a line or two): 12 points of padding, its rows 4 apart. */
+  compact?: boolean;
+}
+
+/**
+ * A popover's surface (`PopoverContent`'s panel, in press and hover modes, and a color picker's):
+ * the popup surface every menu shares (`popupSurface`: `surface("overlay")`'s fill, edge and soft
+ * shadow, 10-point corners), 14 points of padding with a pointer and 16 on a touch screen, its
+ * rows 12 apart; `compact` narrows it to 12 and 4.
+ */
+export function popoverSurface(o?: PopoverSurfaceOptions): ViewStyle {
+  const room: ViewStyle = o?.compact
+    ? { padding: 12, gap: 4 }
+    : { padding: platform.desktop ? 14 : 16, gap: 12 };
+  return { ...popupSurface(), ...room, width: o?.width };
 }
 
 /**

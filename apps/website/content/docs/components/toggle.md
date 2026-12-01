@@ -147,16 +147,6 @@ A row of single-select capsules is a recipe, not a part. shadcn/ui has no capsul
 
 A string child is the toggle's name for screen readers, and `accessibilityLabel` wins when it should differ from the visible label. Children drawn as given (an icon and a label of your own) are named by the texts inside them.
 
-### The look alone
-
-The look is a function, for a pressable of your own.
-
-```tsx
-<Toggle pressed={on()} {...toggleLook({ text: true })}>
-  <Text style={toggleLabel(on, { text: true })}>Bold</Text>
-</Toggle>
-```
-
 ## API
 
 Every prop of [`nsh/base` Toggle](https://nsh.dev/elements/toggle) and ToggleGroup passes through. `style`, `hoverStyle`, `activeStyle`, `focusVisibleStyle`, `pressedStyle` and `disabledStyle` go over the look's.
@@ -190,7 +180,9 @@ Every prop of [`nsh/base` Toggle](https://nsh.dev/elements/toggle) and ToggleGro
 
 <!-- /api -->
 
-`toggleLook`, `toggleLabel` and `toggleGlyph` are the look's parts, for a pressable of your own.
-`toggleSizes` is the table a size reads — `side`, `icon` and `text` from the theme's height, icon and
-type scales, its `pad` the toggle's own (compact with a pointer, roomier on a touch screen) — so a
-bar's own geometry can match a tool's (`toggleSizes.default.side`).
+`toggleLabel` and `toggleGlyph` are the label and glyph of a toggle of the same options, for text and
+an icon you draw yourself (`<Icon {...toggleGlyph(pressed)} />`). `toggleSizes` is the table a size
+reads — `side`, `icon` and `text` from the theme's height, icon and type scales, its `pad` the
+toggle's own (compact with a pointer, roomier on a touch screen) — and stays exported for a
+container that measures its own tools (`Toolbar` budgets its folding by the default side). The look
+itself is private: `Toggle` wears it.

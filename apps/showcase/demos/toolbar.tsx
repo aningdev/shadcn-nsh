@@ -3,13 +3,15 @@
 // controls: one Tab stop whose arrow keys (along its `axis`) move between the Buttons, Toggles and
 // Links inside it, its `ToolbarGroup`s and `ToggleGroup`s included; screen readers hear a toolbar,
 // its groups by name. What each control does and how it all looks are the library's and the app's:
-// the toggles' shared look (`toggleLook`: bare tools that take the on fill when pressed, a press
-// that sinks), a thumb that springs to the tool chosen; none of the motion with reduced motion.
+// the library's Toggle (bare tools that take the on fill when pressed, a press that sinks), the
+// trigger parts' own buttons, a thumb that springs to the tool chosen; none of the motion with
+// reduced motion.
 import {
   alpha,
   animate,
   chart,
   colors,
+  controlHeight,
   surface,
   hovered,
   motion,
@@ -47,7 +49,6 @@ import {
   Easing,
   effect,
   Image,
-  type JSX,
   keymap,
   Path2D,
   platform,
@@ -57,10 +58,9 @@ import {
   View,
   type ViewStyle,
 } from "nsh";
-import { Button as BaseButton, Toggle } from "nsh/base";
 
 import { Badge } from "@/packages/ui/badge";
-import { RoundButton } from "@/packages/ui/button";
+import { Button, IconButton, iconButtonGlyph, RoundButton } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
 import { Icon } from "@/packages/ui/lib/icons";
 import { toolbarTrack } from "@/packages/ui/lib/surface";
@@ -68,13 +68,7 @@ import { Link } from "@/packages/ui/link";
 import { Menu, MenuContent, MenuItem, MenuTrigger, menuPopup } from "@/packages/ui/menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
 import { Slider, sliderFill } from "@/packages/ui/slider";
-import {
-  toggleGlyph,
-  toggleLabel,
-  toggleLook,
-  toggleSizes,
-  type ToggleLookOptions,
-} from "@/packages/ui/toggle";
+import { Toggle, toggleGlyph, toggleLabel, type ToggleLookOptions } from "@/packages/ui/toggle";
 import {
   Toolbar,
   ToolbarGroup,
@@ -93,8 +87,9 @@ const pointer = platform.idiom === "desktop";
 /** A whole number below `n`: a shuffle is random by nature, and nothing about it is reactive. */
 const below = (n: number) => Math.floor(Math.random() * n);
 
-/** A tool is a toggle: the library's size table is the bar's, so the scenes measure nothing themselves. */
-const TOOL = toggleSizes.default;
+/** A tool's icon size and label type, from the toggle's public parts (its square is the theme's). */
+const toolIcon = () => toggleGlyph(false).size;
+const toolText = () => toggleLabel(false).fontSize;
 
 /** The gap between a toolbar's tools: two columns in a terminal, where each tool is its label. */
 const GAP = terminal ? TERMINAL_GAP : 2;
@@ -173,7 +168,7 @@ const PATHS = Object.fromEntries(
 
 /** A drawn glyph. */
 function Glyph(props: { name: GlyphName; size?: number; tint: string }) {
-  const side = () => props.size ?? TOOL.icon;
+  const side = () => props.size ?? toolIcon();
   return (
     <Canvas
       style={{ pointerEvents: "none", width: side(), height: side() }}
@@ -200,13 +195,13 @@ function ToolIcon(
 ) {
   if (terminal) {
     return (
-      <Text style={{ fontSize: TOOL.text, color: props.tint }}>{props.short ?? props.label}</Text>
+      <Text style={{ fontSize: toolText(), color: props.tint }}>{props.short ?? props.label}</Text>
     );
   }
   return (
     <>
       <If when={props.icon}>
-        <Icon icon={props.icon!} size={props.size ?? TOOL.icon} tint={props.tint} />
+        <Icon icon={props.icon!} size={props.size ?? toolIcon()} tint={props.tint} />
       </If>
       <If when={props.glyph}>
         <Glyph name={props.glyph!} size={props.size} tint={props.tint} />
@@ -216,8 +211,8 @@ function ToolIcon(
 }
 
 /**
- * A command of a toolbar: a `Button`, its label what screen readers say and, with a pointer, its
- * tooltip. It wears the tools' look (`toggleLook`), `on` showing it as a running mode does.
+ * A command of a toolbar: an `IconButton` (`Button` when it carries text), its label what screen
+ * readers say and, with a pointer, its tooltip. `on` shows it as a running mode does.
  */
 function Command(
   props: IconPart & {
@@ -230,19 +225,8 @@ function Command(
     onPress: () => void;
   },
 ) {
-  const look = toggleLook({
-    on: () => !!props.on,
-    text: !!props.text,
-    disabled: () => props.disabled,
-  });
-  return (
-    <BaseButton
-      accessibilityLabel={props.label}
-      disabled={props.disabled}
-      tooltip={<Tip label={props.label} shortcut={props.shortcut} />}
-      onPress={props.onPress}
-      {...look}
-    >
+  const content = (
+    <>
       <If when={!(terminal && props.text)}>
         <ToolIcon
           icon={props.icon}
@@ -253,36 +237,29 @@ function Command(
         />
       </If>
       <If when={props.text}>
-        <Text style={{ fontSize: TOOL.text, fontWeight: "500", color: colors.foreground }}>
+        <Text style={{ fontSize: toolText(), fontWeight: "500", color: colors.foreground }}>
           {props.text}
         </Text>
       </If>
-    </BaseButton>
+    </>
   );
-}
-
-/**
- * A popup's trigger in a toolbar: the view the `Menu` or `Popover` gives its presses, focus and
- * `expanded` state (the arrows reach it, Space and Return open it), so one of the toolbar's
- * items. It keeps its own name and tooltip: the library's trigger parts take an element and let
- * `nsh/base` merge its behavior into it, with no wrapper.
- */
-function Trigger(props: {
-  label: string;
-  open: boolean;
-  wide?: boolean;
-  tip: JSX.Element;
-  children: JSX.Element;
-}) {
-  return (
-    <View
-      role="button"
-      accessibilityLabel={props.label}
-      tooltip={props.tip}
-      {...toggleLook({ on: () => props.open, text: props.wide })}
-    >
-      {props.children}
-    </View>
+  // Getters: `on` and `disabled` change while the bar is up.
+  const common = {
+    variant: "ghost" as const,
+    get selected() {
+      return props.on;
+    },
+    accessibilityLabel: props.label,
+    get disabled() {
+      return props.disabled;
+    },
+    tooltip: <Tip label={props.label} shortcut={props.shortcut} />,
+    onPress: props.onPress,
+  };
+  return props.text ? (
+    <Button {...common}>{content}</Button>
+  ) : (
+    <IconButton {...common}>{content}</IconButton>
   );
 }
 
@@ -310,7 +287,7 @@ function Mark(
       accessibilityLabel={props.label}
       tooltip={<Tip label={props.label} shortcut={props.shortcut} />}
       onChange={({ pressed: on }) => props.onChange(on)}
-      {...toggleLook(look)}
+      text={!!props.text}
     >
       <If when={!(terminal && props.text)}>
         <ToolIcon
@@ -343,7 +320,7 @@ type Block = "Paragraph" | "Heading" | "Quote";
 function AlignGlyph(props: { align: Align; tint: string }) {
   return (
     <Canvas
-      style={{ pointerEvents: "none", width: TOOL.icon, height: TOOL.icon }}
+      style={{ pointerEvents: "none", width: toolIcon(), height: toolIcon() }}
       draw={(cx, { width }) => {
         cx.scale(width / 24, width / 24);
         cx.strokeStyle = props.tint;
@@ -411,7 +388,7 @@ function Item(props: {
       }
     >
       <If when={props.icon}>
-        <Icon icon={props.icon!} size={TOOL.icon} tint={colors.mutedForeground} />
+        <Icon icon={props.icon!} size={toolIcon()} tint={colors.mutedForeground} />
       </If>
       <Text style={{ flexGrow: 1, fontSize: pointer ? 13 : 16, color: colors.foreground }}>
         {props.label}
@@ -495,6 +472,7 @@ function Formatting() {
           ? "line-through"
           : "none";
   const block = () => state().block;
+  const linkOn = () => linkOpen() || !!state().link;
   const linkTint = () => (state().link ? colors.brand : colors.mutedForeground);
   return (
     <Card
@@ -533,30 +511,23 @@ function Formatting() {
         </ToolbarGroup>
         <ToolbarButton foldable={false}>
           <Menu onOpenChange={({ open }) => blockOpen.set(open)}>
-            <MenuTrigger>
-              <Trigger
-                label={`Block: ${block()}`}
-                tip={<Tip label="Turn into" />}
-                open={blockOpen()}
-                wide
+            <MenuTrigger
+              variant="ghost"
+              icon={BLOCKS.find((b) => b.value === block())!.icon}
+              accessibilityLabel={`Block: ${block()}`}
+              tooltip={<Tip label="Turn into" />}
+            >
+              <If when={pointer || terminal}>
+                <Text style={{ fontSize: toolText(), color: colors.foreground }}>{block()}</Text>
+              </If>
+              <View
+                style={{
+                  transform: [{ rotate: blockOpen() ? "180deg" : "0deg" }],
+                  ...transition(),
+                }}
               >
-                <Icon
-                  icon={BLOCKS.find((b) => b.value === block())!.icon}
-                  size={TOOL.icon}
-                  tint={colors.foreground}
-                />
-                <If when={pointer || terminal}>
-                  <Text style={{ fontSize: TOOL.text, color: colors.foreground }}>{block()}</Text>
-                </If>
-                <View
-                  style={{
-                    transform: [{ rotate: blockOpen() ? "180deg" : "0deg" }],
-                    ...transition(),
-                  }}
-                >
-                  <Text style={{ fontSize: 9, color: colors.faint }}>▾</Text>
-                </View>
-              </Trigger>
+                <Text style={{ fontSize: 9, color: colors.faint }}>▾</Text>
+              </View>
             </MenuTrigger>
             <MenuContent offset={6} margin={8} popupStyle={menuPopup({ minWidth: 190 }).popupStyle}>
               <Each of={BLOCKS}>
@@ -619,7 +590,6 @@ function Formatting() {
                   onChange={({ pressed }) =>
                     pressed && commit({ align: a().value }, `Align: ${a().value}`)
                   }
-                  {...toggleLook()}
                 >
                   <If
                     when={terminal}
@@ -634,7 +604,7 @@ function Formatting() {
                   >
                     <Text
                       style={{
-                        fontSize: TOOL.text,
+                        fontSize: toolText(),
                         color:
                           state().align === a().value ? colors.foreground : colors.mutedForeground,
                       }}
@@ -655,14 +625,18 @@ function Formatting() {
               linkOpen.set(open);
             }}
           >
-            <PopoverTrigger>
-              <Trigger
-                label="Link"
-                tip={<Tip label="Link" shortcut={keymap.label("mod+k")} />}
-                open={linkOpen() || !!state().link}
-              >
-                <ToolIcon icon={LinkIcon} label="Link" tint={linkTint()} />
-              </Trigger>
+            <PopoverTrigger
+              variant="ghost"
+              size="icon"
+              selected={linkOn()}
+              accessibilityLabel="Link"
+              tooltip={<Tip label="Link" shortcut={keymap.label("mod+k")} />}
+            >
+              <Icon
+                icon={LinkIcon}
+                size={iconButtonGlyph({ selected: linkOn() }).size}
+                tint={linkTint()}
+              />
             </PopoverTrigger>
             {/* The popover's field and buttons are stops of their own, not the toolbar's items. */}
             <PopoverContent
@@ -1043,7 +1017,7 @@ function Palette() {
   const zoom = signal(100);
   const at = () => TOOLS.findIndex((t) => t.value === tool());
   // The selection springs to the tool chosen.
-  const step = TOOL.side + 2;
+  const step = controlHeight.md + 2;
   const y = createAnimatedValue(0);
   effect(() => {
     const to = at() * step;
@@ -1068,9 +1042,9 @@ function Palette() {
                 position: "absolute",
                 top: 3,
                 left: 3,
-                width: TOOL.side,
-                height: TOOL.side,
-                borderRadius: TOOL.side / 4 + 1,
+                width: controlHeight.md,
+                height: controlHeight.md,
+                borderRadius: controlHeight.md / 4 + 1,
                 borderWidth: 1,
                 ...surface("accent").style,
                 transform: [{ translateY: y }],
@@ -1089,7 +1063,6 @@ function Palette() {
                   tool.set(t().value);
                   last.set(`Tool: ${t().label}`);
                 }}
-                {...toggleLook({ disabled: () => t().value === "eraser" })}
                 // The thumb shows the chosen tool (a terminal's band is the on fill); no hover over it.
                 pressedStyle={terminal ? surface("accent").style : undefined}
                 hoverStyle={tool() === t().value || t().value === "eraser" ? undefined : hovered()}

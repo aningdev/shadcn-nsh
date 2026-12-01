@@ -1,8 +1,36 @@
-import { Scroll, Text, View } from "nsh";
+import type { ViewStyle } from "nsh";
+import { platform, Scroll, Text, View } from "nsh";
 
 // Page furniture shared by the gallery's family pages: a scrolling page on the theme's
-// background, titled panels on a card, labelled rows. Part of the gallery, not of the registry.
-import { colors, shape } from "../../packages/theme";
+// background, titled panels on a card, labelled rows, a popover's card. Part of the gallery, not
+// of the registry.
+import {
+  colors,
+  control,
+  rounded,
+  shape,
+  stroke,
+  surface,
+  surfaceBorderWidth,
+  terminal,
+} from "../../packages/theme";
+
+/**
+ * A popover's card, from the public theme roles `popoverSurface` reads. The look itself stays in
+ * `lib/popup`; the gallery draws the card where a page shows one without opening a popover.
+ */
+export function popoverFace(compact?: boolean): ViewStyle {
+  const overlay = surface("overlay");
+  return {
+    ...rounded(control("popup").corner),
+    borderWidth: terminal
+      ? stroke.hairline
+      : surfaceBorderWidth(overlay.style.borderColor as string | undefined),
+    padding: compact ? 12 : platform.desktop ? 14 : 16,
+    gap: compact ? 4 : 12,
+    ...(terminal ? { borderColor: colors.border } : overlay.style),
+  };
+}
 
 /** A labelled row: the label on the left, the controls wrapping beside it. */
 export function Row(props: { label: string; children: unknown }) {

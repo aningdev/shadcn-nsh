@@ -37,6 +37,7 @@ import {
   type ButtonSize,
   buttonLabel,
   buttonLook,
+  buttonSizes,
   type ButtonVariant,
 } from "./button";
 import { ChevronLeft, ChevronRight, Icon } from "./lib/icons";
@@ -141,11 +142,18 @@ export type MenuContentProps = Omit<
 };
 
 /**
- * What opens the menu: a string is a `Button`'s label; any other single element is the trigger
- * itself (its press, focus, hover and open state land on it, no view in between).
+ * What opens the menu: a button drawn by the trigger (a string is its label, `size="icon"` a
+ * square one), or any other single element as the trigger itself (its press, focus, hover and
+ * open state land on it, no view in between).
  */
-export type MenuTriggerProps = Omit<ButtonProps, "children"> & {
-  /** The string child's button, or the trigger element itself. */
+export type MenuTriggerProps = Omit<ButtonProps, "children" | "size"> & {
+  /** `icon`: a square `Button`, its width the default button's height, from `icon` (or an
+   * element child) and named by `accessibilityLabel` or a string child; `sm` … `lg`: a `Button`,
+   * its string child the label. Default `default`.
+   * @default "default"
+   */
+  size?: ButtonSize | "icon";
+  /** The string child's button (or, at `size="icon"`, its name), or the trigger element itself. */
   children?: string | JSX.Element;
 };
 
@@ -341,24 +349,35 @@ export function Menu(props: MenuProps) {
   );
 }
 
-/** Opens the menu: a `Button` for a string, the element itself for anything else. Base toggles on press. */
+/** Opens the menu: a button the trigger draws, or the element itself for any other element. Base
+ * toggles on press. */
 export function MenuTrigger(props: MenuTriggerProps) {
   const ctx = useMenu();
   // The trigger is an element, as an app hands one to `nsh/base` (`trigger={<View …>}`, the shape
-  // upstream's demos use): built once, here, and placed by the menu without building it again
-  // on every layout. A single element is the trigger itself — `nsh/base` hands its press, focus
-  // and open state to that element, and its own look, test id and name stay — so no view goes
-  // between them. The kind is read once, here: a string child is read where it is drawn (the
-  // `Button`'s own read, through the spread's getter, so a child that reads a signal stays live).
+  // upstream's demos use): built here, and placed by the menu without building it again on every
+  // layout. A single element is the trigger itself — `nsh/base` hands its press, focus and open
+  // state to that element, and its own look, test id and name stay — so no view goes between
+  // them. The kind is read once, here; the child itself goes through the spread's getter, so it is
+  // read where the button draws it. `expanded` stays live, so the fill follows the open state on
+  // the next paint rather than the one it was built in.
   const kids = props.children;
+  const variant = props.variant ?? "secondary";
+  // `size` is the trigger's (it adds `"icon"`); the branches below narrow it to a button's.
+  const button = props as Omit<MenuTriggerProps, "size"> & { size?: ButtonSize };
   ctx.trigger.set(
-    typeof kids === "string" ? (
+    props.size === "icon" ? (
       <Button
-        {...props}
-        disabled={props.disabled}
-        variant={props.variant ?? "secondary"}
-        expanded={ctx.open}
+        {...button}
+        variant={variant}
+        size="default"
+        accessibilityLabel={
+          props.accessibilityLabel ?? (typeof kids === "string" ? kids : undefined)
+        }
+        expanded={() => Boolean(props.selected) || ctx.open()}
+        style={[{ width: buttonSizes.default.height, paddingHorizontal: 0 }, props.style ?? null]}
       />
+    ) : typeof kids === "string" || props.icon != null ? (
+      <Button {...button} variant={variant} expanded={ctx.open} />
     ) : (
       (kids ?? <View />)
     ),

@@ -2,7 +2,7 @@
 // a File menu with a submenu, a View menu with settings and a choice of one, the platform's own
 // menu (`MenuButton`) beside them, a dashed area that opens the same rows as a context menu, and an
 // inspector holding the last choice, the settings and the last eight open or close lines.
-import { Share2 } from "lucide";
+import { Ellipsis, Share2 } from "lucide";
 import { mount, platform, signal, Text, View } from "nsh";
 
 import {
@@ -111,6 +111,16 @@ function App() {
               <MenuSeparator />
               <MenuItem variant="destructive" onSelect={() => choose("Delete")}>
                 Delete
+              </MenuItem>
+            </MenuContent>
+          </Menu>
+
+          <Menu onOpenChange={({ open, reason }) => changed("More")({ open, reason })}>
+            <MenuTrigger variant="ghost" size="icon" icon={Ellipsis} accessibilityLabel="More" />
+            <MenuContent margin={8}>
+              <MenuItem onSelect={() => choose("Rename")}>Rename</MenuItem>
+              <MenuItem variant="destructive" onSelect={() => choose("Remove")}>
+                Remove
               </MenuItem>
             </MenuContent>
           </Menu>

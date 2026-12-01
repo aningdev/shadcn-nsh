@@ -1,5 +1,6 @@
-// A toggle: the look (`toggleLook` and its companions), the `Toggle` that wears it, and
-// `ToggleGroup`, a row or column of them on the inset track (`toolbarTrack` in `lib/surface.tsx`).
+// A toggle: the `Toggle` and its private look (`toggleLook`, `toggleSizes`), the label and glyph
+// helpers it shares with apps (`toggleLabel`, `toggleGlyph`), and `ToggleGroup`, a row or column of
+// them on the inset track (`toolbarTrack` in `lib/surface.tsx`).
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, TextStyle, ViewStyle } from "nsh";
@@ -180,8 +181,6 @@ export function ToggleGroup(props: ToggleGroupProps) {
   );
 }
 
-// Shared toggle primitives. `toolbar`, showcase and the reference pages spread these.
-
 /** The tier the theme measures at: a pointer's compact padding, a touch screen's roomier one. */
 const pointer = platform.desktop;
 
@@ -190,6 +189,9 @@ const pointer = platform.desktop;
  * a touch screen. The side is the theme's `size.height`, the icon its `icon.size` and the label a
  * type role, all read where they are used so they follow `selectTheme`; the padding is the
  * toggle's own (no scale has a step for it).
+ *
+ * Exported for a container that measures its tools itself (`Toolbar` budgets its folding by the
+ * default side); a demo reads the theme's roles instead, so it follows `selectTheme`.
  */
 export const toggleSizes: Record<ToggleSize, ToggleDimensions> = {
   sm: {
@@ -231,21 +233,18 @@ export const toggleSizes: Record<ToggleSize, ToggleDimensions> = {
 };
 
 /**
- * A toggle's props (spread them: `<Toggle pressed={..} {...toggleLook()}>`,
- * or on a toolbar's `Button` or trigger with `on`): its style and its
- * states. A square the theme's middle height across (`sm` and `lg` its
- * steps under and over), padded at its sides when it carries
- * text, its corners a quarter of its side; a hit slop makes a touch target
- * 44 points. Off, a default toggle is bare and an `outline` sits on a
- * field's edge; on (`pressedStyle`), it takes the chosen ground
+ * A toggle's props: its style and its states. A square the theme's middle height across (`sm` and
+ * `lg` its steps under and over), padded at its sides when it carries text, its corners a quarter
+ * of its side; a hit slop makes a touch target 44 points. Off, a default toggle is bare and an
+ * `outline` sits on a field's edge; on (`pressedStyle`), it takes the chosen ground
  * (`control("button").selected.style`, the accent unless a theme says otherwise) and its ink
  * (`control("button").selected.ink`), a fill that stands off its surface in both appearances,
- * further than the hover's whisper of the text color. Pressed it sinks to 92% (none with reduced motion). Keyboard
- * focus: `feedback.focusRing(1)`. Disabled: dimmed, no hover or press. Pair it with
- * `toggleLabel` for a label and `toggleGlyph` for an icon: muted while
- * off, the text's color while on.
+ * further than the hover's whisper of the text color. Pressed it sinks to 92% (none with reduced
+ * motion). Keyboard focus: `feedback.focusRing(1)`. Disabled: dimmed, no hover or press. Pair it
+ * with `toggleLabel` for a label and `toggleGlyph` for an icon: muted while off, the text's color
+ * while on.
  */
-export function toggleLook(o?: ToggleLookOptions) {
+function toggleLook(o?: ToggleLookOptions) {
   const outline = o?.variant === "outline";
   return {
     get style(): ViewStyle {

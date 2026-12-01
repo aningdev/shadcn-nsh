@@ -1,9 +1,9 @@
-// A popover: the parts first. `popoverLook` is shared (a popover that opens on hover, and a
-// color picker, wear it).
+// A popover: the parts first. Its panel's surface is `popoverSurface` in `lib/popup`, shared with a
+// color picker.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, StyleProp, TextStyle, ViewStyle } from "nsh";
-import { context, platform, split, View } from "nsh";
+import { context, split, View } from "nsh";
 import {
   HoverCard as BaseHoverCard,
   Popover as BasePopover,
@@ -11,18 +11,10 @@ import {
   type PopoverProps as BasePopoverProps,
 } from "nsh/base";
 
-import { Button, type ButtonVariant } from "./button";
-import { PopIn, popupSurface } from "./lib/popup";
+import { Button, type ButtonProps, type ButtonSize, buttonSizes } from "./button";
+import { PopIn, popoverSurface } from "./lib/popup";
 import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
 import { AsText, joinClass } from "./lib/utils";
-
-/** Options of `popoverLook`. */
-export interface PopoverLookOptions {
-  /** Its width; unset, as wide as its content. */
-  width?: number;
-  /** A small note (a line or two): 12 points of padding, its rows 4 apart. */
-  compact?: boolean;
-}
 
 /** Why a popover closed (`onOpenChange`'s `reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type PopoverOpenChangeReason = OpenChangeReason;
@@ -63,7 +55,7 @@ export type PopoverProps = {
 
 /**
  * The panel. Every prop of `nsh/base`'s Popover passes through but the ones the root owns;
- * `popoverLook` is the surface of the `PopIn` it comes in with, and `class` and `style` go
+ * `popoverSurface` is the surface of the `PopIn` it comes in with, and `class` and `style` go
  * over it (shadcn's `className` on the content). `testID` names that painted surface. Defaults:
  * placement `bottom`. `closeOnEscape`,
  * `closeOnPressOutside` and `onCancel` are press-mode props: in `openOnHover` mode they are not
@@ -84,29 +76,30 @@ export type PopoverContentProps = Omit<
   compact?: boolean;
   /** The panel's width; unset, as wide as its content. */
   width?: number;
-  /** Classes of the panel's surface, over `popoverLook`. */
+  /** Classes of the panel's surface, over `popoverSurface`. */
   class?: string;
   /** Tailwind classes toggled on the panel's surface. */
   classList?: Record<string, boolean | null | undefined>;
-  /** The panel's surface, over `popoverLook` (`{ padding: 0 }` for content that brings its own). */
+  /** The panel's surface, over `popoverSurface` (`{ padding: 0 }` for content that brings its own). */
   style?: StyleProp<ViewStyle>;
   children?: JSX.Element;
 };
 
 /**
- * What opens the popover: a string is a `Button`'s label; any other single element is the
- * trigger itself (its press, focus, hover and open state land on it, no view in between).
+ * What opens the popover: a button drawn by the trigger (a string is its label, `size="icon"` a
+ * square one), or any other single element as the trigger itself (its press, focus, hover and
+ * open state land on it, no view in between).
  */
-export type PopoverTriggerProps = {
-  children?: string | JSX.Element;
-  /** The button's variant, for a string child (default `secondary`).
-   * @default "secondary"
+export type PopoverTriggerProps = Omit<ButtonProps, "children" | "size"> & {
+  /** `icon`: a square `Button`, its width the default button's height, from `icon` (or an
+   * element child) and named by `accessibilityLabel` or a string child; `sm` … `lg`: a `Button`,
+   * its string child the label. Default `default`.
+   * @default "default"
    */
-  variant?: ButtonVariant;
-  /** No press, for a string child; an element carries its own `disabled`. */
-  disabled?: boolean;
-  /** The string child's button style. */
-  style?: StyleProp<ViewStyle>;
+  size?: ButtonSize | "icon";
+  /** A string is the button's label (or, at `size="icon"`, its name); any other single element
+   * is the trigger itself. */
+  children?: string | JSX.Element;
 };
 
 /** The header block of a panel (not an `nsh/base` part): the app's layout and type. */
@@ -168,20 +161,35 @@ export function Popover(props: PopoverProps) {
   );
 }
 
-/** Opens the popover: a `Button` for a string, the element itself for anything else. */
+/** Opens the popover: a button the trigger draws, or the element itself for any other element. */
 export function PopoverTrigger(props: PopoverTriggerProps) {
   const ctx = usePopover();
   ctx.setDisabled(() => Boolean(props.disabled));
   // The trigger is an element, as an app hands one to `nsh/base` (`trigger={<View …>}`, the shape
-  // upstream's demos use): built once, here, and placed by the popover without building it again
-  // on every layout. A single element is the trigger itself — `nsh/base` hands its press, focus
-  // and open state to that element, and its own look, test id and name stay — so no view goes
-  // between them. The kind is read once, here: a string child is read where it is drawn (the
-  // `Button`'s own read, through the spread's getter, so a child that reads a signal stays live).
+  // upstream's demos use): built here, and placed by the popover without building it again on
+  // every layout. A single element is the trigger itself — `nsh/base` hands its press, focus and
+  // open state to that element, and its own look, test id and name stay — so no view goes between
+  // them. The kind is read once, here; the child itself goes through the spread's getter, so it is
+  // read where the button draws it. `expanded` stays live, so the fill follows the open state on
+  // the next paint rather than the one it was built in.
   const kids = props.children;
+  const variant = props.variant ?? "secondary";
+  // `size` is the trigger's (it adds `"icon"`); the branches below narrow it to a button's.
+  const button = props as Omit<PopoverTriggerProps, "size"> & { size?: ButtonSize };
   ctx.trigger.set(
-    typeof kids === "string" ? (
-      <Button {...props} variant={props.variant ?? "secondary"} expanded={ctx.open} />
+    props.size === "icon" ? (
+      <Button
+        {...button}
+        variant={variant}
+        size="default"
+        accessibilityLabel={
+          props.accessibilityLabel ?? (typeof kids === "string" ? kids : undefined)
+        }
+        expanded={() => Boolean(props.selected) || ctx.open()}
+        style={[{ width: buttonSizes.default.height, paddingHorizontal: 0 }, props.style ?? null]}
+      />
+    ) : typeof kids === "string" || props.icon != null ? (
+      <Button {...button} variant={variant} expanded={ctx.open} />
     ) : (
       (kids ?? <View />)
     ),
@@ -189,7 +197,7 @@ export function PopoverTrigger(props: PopoverTriggerProps) {
   return null;
 }
 
-/** The panel, over the popup surface of `popoverLook`. */
+/** The panel, over `popoverSurface`. */
 export function PopoverContent(props: PopoverContentProps) {
   const ctx = usePopover();
   const [, rest] = split(props, [
@@ -214,7 +222,7 @@ export function PopoverContent(props: PopoverContentProps) {
       testID={props.testID}
       class={joinClass(undefined, props.class)}
       classList={props.classList}
-      style={[popoverLook({ compact: props.compact, width: props.width }), props.style ?? null]}
+      style={[popoverSurface({ compact: props.compact, width: props.width }), props.style ?? null]}
     >
       {/* children-lint: the panel's contents, built when it opens, not before. */}
       {props.children}
@@ -305,24 +313,7 @@ export function PopoverDescription(props: PopoverDescriptionProps) {
   );
 }
 
-// Shared popover primitives
-
-/**
- * A popover's surface (the `style` of the `PopIn` it comes in with, in press and hover modes,
- * and in a color picker): the popup surface every menu shares (`popupSurface`:
- * `surface("overlay")`'s fill, edge and soft shadow, 10-point corners), 14 points
- * of padding with a pointer and 16 on a touch screen, its rows 12 apart.
- */
-export function popoverLook(o?: PopoverLookOptions): ViewStyle {
-  const room: ViewStyle = o?.compact
-    ? { padding: 12, gap: 4 }
-    : { padding: pointer ? 14 : 16, gap: 12 };
-  return { ...popupSurface(), ...room, width: o?.width };
-}
-
 // Private helpers
-
-const pointer = platform.desktop;
 
 type PopoverContextValue = OpenState & {
   trigger: Slot<JSX.Element>;

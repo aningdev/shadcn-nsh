@@ -18,7 +18,7 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "@/packages/ui/menu";
-import { Toggle, ToggleGroup, toggleLabel, toggleLook } from "@/packages/ui/toggle";
+import { Toggle, ToggleGroup, toggleLabel } from "@/packages/ui/toggle";
 import {
   Toolbar,
   ToolbarGroup,
@@ -300,11 +300,10 @@ function App() {
             <ToolbarSeparator style={toolbarRule()} />
             <Menu open={blockOpen()} onOpenChange={({ open }) => blockOpen.set(open)}>
               <MenuTrigger>
-                <View
-                  role="button"
+                <Button
+                  variant="ghost"
+                  expanded={blockOpen()}
                   accessibilityLabel={`Block: ${doc().block}`}
-                  accessibilityState={{ expanded: blockOpen() }}
-                  {...toggleLook({ on: blockOpen, text: true })}
                 >
                   <Text style={{ ...toggleLabel(blockOpen), fontSize: 14 }}>
                     {blocks.find((b) => b.value === doc().block)!.glyph}
@@ -318,7 +317,7 @@ function App() {
                   >
                     {blockOpen() ? "▴" : "▾"}
                   </Text>
-                </View>
+                </Button>
               </MenuTrigger>
               <MenuContent>
                 <MenuLabel>Turn into</MenuLabel>
@@ -454,11 +453,10 @@ function App() {
                   onOpenChange={({ open }) => overflowBlockOpen.set(open)}
                 >
                   <MenuTrigger>
-                    <View
-                      role="button"
+                    <Button
+                      variant="ghost"
+                      expanded={overflowBlockOpen()}
                       accessibilityLabel={`Block: ${doc().block}`}
-                      accessibilityState={{ expanded: overflowBlockOpen() }}
-                      {...toggleLook({ on: overflowBlockOpen })}
                     >
                       <Text style={{ ...toggleLabel(overflowBlockOpen), fontSize: 14 }}>
                         {blocks.find((b) => b.value === doc().block)!.glyph}
@@ -473,7 +471,7 @@ function App() {
                       >
                         {overflowBlockOpen() ? "▴" : "▾"}
                       </Text>
-                    </View>
+                    </Button>
                   </MenuTrigger>
                   <MenuContent>
                     <MenuLabel>Turn into</MenuLabel>

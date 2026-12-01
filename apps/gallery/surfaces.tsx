@@ -20,9 +20,8 @@ import {
   ToolbarSeparator,
   dialogText,
   dialogTitle,
-  popoverLook,
 } from "../../packages/ui";
-import { Page, Panel, Row } from "./demo-kit";
+import { Page, Panel, popoverFace, Row } from "./demo-kit";
 
 const box = { width: 220, flexShrink: 0, margin: 0, maxWidth: 220 };
 
@@ -74,7 +73,7 @@ mount(() => (
         </View>
       </Row>
       <Row label="hover">
-        <View style={[popoverLook(), box]}>
+        <View style={[popoverFace(), box]}>
           <Text style={dialogTitle()}>Ada Lovelace</Text>
           <Text style={dialogText()}>First programmer.</Text>
         </View>

@@ -1,6 +1,7 @@
 // The official editor scene (`references/nsh/website/demos/el-editor.tsx`) with this library's
 // `Editor`: a file per language, a linter's marks, the caret moved, the text reported, and an
 // inspector beside it that follows both.
+import { control, rounded, surface } from "@shadcn-nsh/theme";
 import { type Bounds, cleanup, keymap, mount, Overlay, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
@@ -13,7 +14,6 @@ import {
   type EditorDiagnostic,
   type EditorRange,
 } from "@/packages/ui/editor";
-import { popoverLook } from "@/packages/ui/popover";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { desktop, Log, Panel, Segmented, Split, ui, wide } from "./stage";
@@ -271,7 +271,13 @@ function App() {
               overCard = false;
               closeSoon();
             }}
-            style={{ ...popoverLook({ compact: true }), maxWidth: 300, gap: 10 }}
+            style={{
+              ...rounded(control("popup").corner),
+              ...surface("overlay").style,
+              padding: 12,
+              maxWidth: 300,
+              gap: 10,
+            }}
           >
             {card()!.diagnostics.map((diagnostic) => (
               <View style={{ gap: 6 }}>

@@ -7,13 +7,17 @@ test("a pressable's string child is its name, and it takes the press", async () 
 });
 
 test("a pressable adds feedback and no appearance of its own", async () => {
-  const app = await open("./pressable.fixture.tsx");
-  // No fill, no padding, no height; the hover, the press's sink and the ring are all there.
-  expect(app.texts()).toContain("fill=— padding=— height=— hover=yes sink=yes ring=yes");
-});
-
-test("a press sinks to the theme's press scale unless `scale` says otherwise", async () => {
-  const app = await open("./pressable.fixture.tsx");
-  // 98% by default, and 0.8 where the look is told to.
-  expect(app.texts()).toContain("scale 0.98 0.8");
+  const app = await open("./pressable.fixture.tsx", { platform: "macos" });
+  // No fill of its own: the page's surface shows through.
+  expect(app.viewStyle("label:Retry")?.backgroundColor).toBeUndefined();
+  // No padding and no height either: the region is exactly its content.
+  const region = app.layout("label:Retry");
+  const label = app.layout("text:Retry");
+  expect(region?.width).toBe(label?.width);
+  expect(region?.height).toBe(label?.height);
+  // The pointer's hover is the feedback it adds.
+  await app.hover("label:Retry");
+  expect(app.viewStyle("label:Retry")?.backgroundColor).toBeDefined();
+  await app.hover("text:after");
+  expect(app.viewStyle("label:Retry")?.backgroundColor).toBeUndefined();
 });
