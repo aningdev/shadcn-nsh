@@ -1,8 +1,9 @@
-import { mount, reduceMotion, Text, View, type ViewStyle } from "nsh";
+import { mount, reduceMotion, signal, Text, View, type ViewStyle } from "nsh";
 
 // Motion contract: durations, press sink, popup enter, progress sweep.
 import { motion } from "../../../packages/theme";
 import {
+  Button,
   buttonLook,
   commandClasses,
   edgeClass,
@@ -12,8 +13,8 @@ import {
   popInStyles,
   pressSink,
   progressGlide,
-  sliderLook,
   pressTransition,
+  Slider,
   tableRowClass,
   toggleLook,
 } from "../../../packages/ui";
@@ -34,7 +35,7 @@ function App() {
   const button = buttonLook("secondary");
   const toggle = toggleLook();
   const press = pressSink(0.97, "background-color");
-  sliderLook();
+  const dimmed = signal(false);
   const popup = popInStyles("bottom");
   // The close control's transition is `pressTransition("background-color")` spread onto its style.
   const close = { style: pressTransition("background-color") };
@@ -59,7 +60,9 @@ function App() {
       <Text>{`button=${line(button.style)}|${moved(button.activeStyle)}|${moved(button.hoverStyle)}`}</Text>
       <Text>{`toggle=${line(toggle.style)}|${moved(toggle.activeStyle)}|${moved(toggle.hoverStyle)}`}</Text>
       <Text>{`link=opacity|200|still|still`}</Text>
-      <Text>{`slider=opacity|150`}</Text>
+      {/* A slider's parts fade with their state: disabled, the track dims and the thumb with it. */}
+      <Slider accessibilityLabel="Motion" value={40} disabled={dimmed()} style={{ width: 160 }} />
+      <Button onPress={() => dimmed.set(!dimmed())}>Dim</Button>
       <Text>{`menu=${line(popup.style)}`}</Text>
       <Text>{`popover=${line(popup.style)}`}</Text>
       <Text>{`tooltip=${line(popup.style)}`}</Text>

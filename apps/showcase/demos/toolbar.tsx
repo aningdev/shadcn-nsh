@@ -57,7 +57,7 @@ import {
   View,
   type ViewStyle,
 } from "nsh";
-import { Button as BaseButton, Slider, Toggle } from "nsh/base";
+import { Button as BaseButton, Toggle } from "nsh/base";
 
 import { Badge } from "@/packages/ui/badge";
 import { RoundButton } from "@/packages/ui/button";
@@ -67,7 +67,7 @@ import { toolbarTrack } from "@/packages/ui/lib/surface";
 import { Link } from "@/packages/ui/link";
 import { Menu, MenuContent, MenuItem, MenuTrigger, menuPopup } from "@/packages/ui/menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
-import { sliderFill, sliderLook } from "@/packages/ui/slider";
+import { Slider, sliderFill } from "@/packages/ui/slider";
 import {
   toggleGlyph,
   toggleLabel,
@@ -990,7 +990,6 @@ function Player() {
             disabled={muted()}
             onChange={({ value }) => volume.set(value as number)}
             onChangeEnd={({ value }) => last.set(`Volume: ${String(value)}`)}
-            {...sliderLook()}
             rangeStyle={sliderFill(0, volume() / 100)}
             style={{ width: pointer ? 96 : 120 }}
           />

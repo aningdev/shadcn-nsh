@@ -1,31 +1,32 @@
-import { selectTheme } from "@shadcn-nsh/theme";
+import { control, selectTheme } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 
 import winui from "../../../packages/theme/themes/winui/index";
-import { Slider, sliderLook } from "../../../packages/ui";
+import { Slider } from "../../../packages/ui";
 
 selectTheme(winui);
 
-/**
- * The thumb `sliderLook` draws, on one view with its class and its style as the slider's thumb
- * takes them: the disc is its border, and the view inside fills what the border leaves, the dot.
- */
-function Thumb() {
-  const look = () => sliderLook();
-  return (
-    <View testID="disc" class={look().thumbClass} style={look().thumbStyle}>
-      <View testID="dot" style={{ flex: 1, alignSelf: "stretch" }} />
-    </View>
-  );
+/** The theme's ringed knob, as the page reads it: the three dot sizes and the dot's colour. */
+function dotLine() {
+  const dot = control("slider").dot;
+  if (!dot) return "none";
+  return `${dot.size}/${dot.hover}/${dot.pressed}|${dot.color}`;
 }
 
+/**
+ * The WinUI slider itself: the disc is the thumb's size and its border, the dot the fill the border
+ * leaves open, so one view carries both.
+ */
 function App() {
-  const look = () => sliderLook();
   return (
     <View style={{ padding: 24, gap: 16, alignItems: "flex-start" }}>
-      <Slider defaultValue={40} style={{ width: 200 }} />
-      <Thumb />
-      <Text>{() => `thumb=${look().thumbClass}`}</Text>
+      <Slider
+        testID="slider"
+        accessibilityLabel="Slider"
+        defaultValue={40}
+        style={{ width: 200 }}
+      />
+      <Text>{`dot=${dotLine()}`}</Text>
     </View>
   );
 }

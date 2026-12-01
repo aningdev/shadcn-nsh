@@ -1,32 +1,24 @@
-import { selectTheme } from "@shadcn-nsh/theme";
+import { control, selectTheme } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 
 import apple from "../../../packages/theme/themes/apple/index";
-import { sliderLook } from "../../../packages/ui";
+import { Slider } from "../../../packages/ui";
 
 selectTheme(apple);
 
-/** The thumb `sliderLook` draws: its class carries the press's per-axis scales. */
-function Thumb(props: { vertical?: boolean }) {
-  const look = () => sliderLook({ vertical: props.vertical });
-  return (
-    <View
-      testID={props.vertical ? "vertical" : "horizontal"}
-      class={look().thumbClass}
-      style={look().thumbStyle}
-    />
-  );
+/** The theme's knob, as the page reads it: the size it rests at and the size a press asks for. */
+function knobLine() {
+  const knob = control("slider");
+  return `${knob.knobWidth}x${knob.knobHeight}|${knob.knobPressedWidth}x${knob.knobPressedHeight}`;
 }
 
+/** Apple's touch knob: a wide one on a horizontal rail, its axes swapped on a vertical one. */
 function App() {
-  const horizontal = () => sliderLook();
-  const vertical = () => sliderLook({ vertical: true });
   return (
     <View style={{ padding: 24, gap: 16, alignItems: "flex-start" }}>
-      <Thumb />
-      <Thumb vertical />
-      <Text>{() => `horizontal=${horizontal().thumbClass}`}</Text>
-      <Text>{() => `vertical=${vertical().thumbClass}`}</Text>
+      <Slider accessibilityLabel="Horizontal" defaultValue={40} style={{ width: 200 }} />
+      <Slider accessibilityLabel="Vertical" axis="vertical" defaultValue={40} />
+      <Text>{`knob=${knobLine()}`}</Text>
     </View>
   );
 }
