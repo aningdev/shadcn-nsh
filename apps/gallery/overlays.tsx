@@ -25,7 +25,6 @@ import {
   pressSink,
   pressTransition,
   sheetPanel,
-  tooltipNote,
 } from "../../packages/ui";
 import { Page, Panel, Row } from "./demo-kit";
 
@@ -65,6 +64,15 @@ function tooltipClass(rich?: boolean) {
   return rich
     ? "gap-2 rounded-(--radius-lg) p-2.5"
     : "flex-row items-center gap-2 rounded-(--radius-md) px-2 py-1";
+}
+
+/** A tooltip's quieter text (a shortcut, a time): `detail`'s type, the inverse ink at 72%. Private to `tooltip.tsx`. */
+function tooltipNoteFace(): TextStyle {
+  return {
+    fontSize: font.size("detail"),
+    lineHeight: font.lineHeight("detail"),
+    color: alpha(surface("inverse").ink, 0.72),
+  };
 }
 
 /** The sheet grabber: one 36×5 pill, private to `sheet.tsx`. */
@@ -158,7 +166,7 @@ mount(() => (
       <Row label="rich">
         <View class={tooltipClass(true)} style={box}>
           <Text class="text-xs">Share</Text>
-          <Text style={tooltipNote()}>Anyone with the link</Text>
+          <Text style={tooltipNoteFace()}>Anyone with the link</Text>
         </View>
       </Row>
       <Row label="popover">
