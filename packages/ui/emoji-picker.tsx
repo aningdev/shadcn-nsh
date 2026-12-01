@@ -17,6 +17,7 @@ import {
 } from "nsh/base";
 
 import { colors, font, terminal } from "../theme";
+import { focusRingClass } from "./lib/feedback";
 import {
   Car,
   Clock,
@@ -116,7 +117,7 @@ export function EmojiTabs(props: {
           onPress={() => props.onPress(g.id)}
           accessibilityLabel={g.label}
           tooltip={platform.desktop ? g.label : undefined}
-          class={`hover:bg-surface focus-visible:outline-ring items-center justify-center rounded-(--radius-md) focus-visible:outline-2 ${platform.desktop ? "h-8 w-8 shrink" : "h-11 flex-1"}`}
+          class={`hover:bg-surface items-center justify-center rounded-(--radius-md) ${focusRingClass()} ${platform.desktop ? "h-8 w-8 shrink" : "h-11 flex-1"}`}
         >
           {terminal ? (
             <Text>{g.emoji}</Text>

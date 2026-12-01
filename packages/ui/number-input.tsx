@@ -10,6 +10,7 @@ import {
 } from "nsh/base";
 
 import { colors, control, terminal } from "../theme";
+import { disabledClass } from "./lib/feedback";
 import {
   edgeClass,
   fieldCornerClass,
@@ -128,9 +129,10 @@ export function NumberInput(props: NumberInputProps) {
 const pointer = platform.desktop;
 
 /** The step buttons' feedback: lit under the pointer, darker while pressed, faded where a step does nothing. */
-const press = terminal
-  ? "justify-center disabled:opacity-50"
-  : "items-center justify-center transition-colors duration-100 motion-reduce:transition-none enabled:hover:bg-accent active:bg-surface disabled:opacity-50";
+const stepPress = () =>
+  terminal
+    ? `justify-center ${disabledClass()}`
+    : `items-center justify-center transition-colors duration-100 motion-reduce:transition-none enabled:hover:bg-accent active:bg-surface ${disabledClass()}`;
 
 /**
  * A number input's parts as classes (`NumberInput`'s `class` and its
@@ -158,11 +160,13 @@ const numberInputClasses = {
   get invalidFrame(): string {
     return numberInputInvalidFrame(false);
   },
-  press,
-  stepBefore: (width: string) => `${width} ${press} border-r border-line`,
-  stepAfter: (width: string) => `${width} ${press} border-l border-line`,
+  get press(): string {
+    return stepPress();
+  },
+  stepBefore: (width: string) => `${width} ${stepPress()} border-r border-line`,
+  stepAfter: (width: string) => `${width} ${stepPress()} border-l border-line`,
   pair: (width: string) => `${width} border-l border-line`,
-  pairButton: (top: boolean) => `flex-1 ${press}${top ? " border-b border-line" : ""}`,
+  pairButton: (top: boolean) => `flex-1 ${stepPress()}${top ? " border-b border-line" : ""}`,
 };
 
 // Private helpers & looks
@@ -189,7 +193,7 @@ function numberInputLook(o?: {
 /** A number input's danger frame: its rest edge in the theme's destructive role, its focus ring destructive too. */
 function numberInputInvalidFrame(term: boolean): string {
   return term
-    ? "h-4 flex-row items-stretch pl-2 border-destructive disabled:opacity-50"
+    ? `h-4 flex-row items-stretch pl-2 border-destructive ${disabledClass()}`
     : edgeClass({ rest: "border-destructive", invalid: true });
 }
 
@@ -283,8 +287,8 @@ function terminalNumberSteps(glyphSize: number) {
   return {
     controlsRight: true,
     controlsClass: "flex-row",
-    decrementButtonClass: `w-6 shrink-0 flex-row items-center ${press}`,
-    incrementButtonClass: `w-6 shrink-0 flex-row items-center ${press}`,
+    decrementButtonClass: `w-6 shrink-0 flex-row items-center ${stepPress()}`,
+    incrementButtonClass: `w-6 shrink-0 flex-row items-center ${stepPress()}`,
     decrementButton: <NumberStep icon={Minus} size={glyphSize} />,
     incrementButton: <NumberStep icon={Plus} size={glyphSize} />,
   };

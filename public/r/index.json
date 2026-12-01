@@ -303,6 +303,19 @@
       ]
     },
     {
+      "name": "feedback",
+      "type": "registry:lib",
+      "title": "Feedback",
+      "description": "Keyboard focus rings and disabled looks read from the theme's feedback, as styles or generated classes.",
+      "files": [
+        {
+          "path": "packages/ui/lib/feedback.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/feedback.ts"
+        }
+      ]
+    },
+    {
       "name": "table-look",
       "type": "registry:lib",
       "title": "Table look",

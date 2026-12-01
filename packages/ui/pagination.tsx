@@ -10,6 +10,7 @@ import {
 } from "nsh/base";
 
 import { buttonCorner, colors, rounded, terminal } from "../theme";
+import { disabledClass, focusRingClass } from "./lib/feedback";
 import { ChevronRight, Icon } from "./lib/icons";
 
 /** A pagination's variants: `default`, quiet items; `outline`, an edge on each. */
@@ -76,7 +77,7 @@ function paginationItemClass(o?: PaginationItemClassOptions): string {
   const width = pointer ? (tight ? "min-w-7" : "min-w-8") : "min-w-11";
   const height = pointer ? (bordered ? "h-10" : "h-8") : "h-11";
   const padding = tight ? "px-1" : bordered ? "px-3" : "px-2";
-  return `${width} ${height} ${padding} ${pageItem}${bordered ? " border border-border" : ""}`;
+  return `${width} ${height} ${padding} ${pageItem()}${bordered ? " border border-border" : ""}`;
 }
 
 /**
@@ -108,10 +109,10 @@ const arrowSize = pointer ? 14 : 16;
  * lit as a primary button is, citrus under its dark text (`selected:`), with
  * a color fade (still with reduced motion), the ends dimmed (`disabled:`),
  * the focus ring's outline. */
-const pageItem =
+const pageItem = () =>
   "flex-row items-center justify-center gap-1 text-sm text-foreground " +
   "transition-colors duration-200 motion-reduce:transition-none hover:bg-accent active:opacity-70 " +
-  "selected:bg-primary selected:text-primary-foreground disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-ring";
+  `selected:bg-primary selected:text-primary-foreground ${disabledClass()} ${focusRingClass()}`;
 
 /** A `Pagination` item's button corners (`buttonCorner("default")`). */
 const paginationItemStyle = (): TextStyle => rounded(buttonCorner("default")) as TextStyle;

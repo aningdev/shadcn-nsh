@@ -51,6 +51,15 @@ const btn = control("button");`),
     expect(rules(`class="group-hover:text-black/15"`)).toEqual(["state"]);
   });
 
+  test("flags a disabled fade or a focus-visible ring written as a fixed number", () => {
+    expect(rules(`class="disabled:opacity-50"`)).toEqual(["state-look"]);
+    expect(rules(`class="focus-visible:outline-3 focus-visible:outline-ring"`)).toEqual([
+      "state-look",
+    ]);
+    expect(rules(`class="outline-ring/50"`)).toEqual(["state-look"]);
+    expect(rules(`class="disabled:opacity-[0.38] focus-visible:outline-ring"`)).toEqual([]);
+  });
+
   test("leaves a state that names a theme role, and takes the marker", () => {
     expect(rules(`class="hover:bg-hover group-hover:text-foreground"`)).toEqual([]);
     expect(

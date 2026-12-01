@@ -6,6 +6,7 @@ import { platform, Text, View } from "nsh";
 import type { SelectEntry, SelectGroup } from "nsh/base";
 
 import { colors, control, cornerCurve, metrics, rounded, terminal, font, shape } from "../../theme";
+import { disabledClass } from "./feedback";
 import { Check, ChevronRight, Icon, X } from "./icons";
 import {
   backdrop,
@@ -79,8 +80,8 @@ export function listboxPopupStarting(): ViewStyle | undefined {
  * disabled. Every state is the row's class (`group`), so the list draws a
  * row's content once per item and the highlight moves without drawing.
  */
-const OPTION_BASE =
-  "group border border-transparent transition-colors duration-100 motion-reduce:transition-none active:opacity-70 disabled:opacity-50";
+const optionBase = () =>
+  `group border border-transparent transition-colors duration-100 motion-reduce:transition-none active:opacity-70 ${disabledClass()}`;
 
 /**
  * What a select's or combobox's list takes besides its items (spread it):
@@ -102,8 +103,8 @@ export function listboxProps(o?: ListboxPopupOptions) {
     },
     get itemClass(): string {
       return read(o?.highlight) === false
-        ? OPTION_BASE
-        : `${OPTION_BASE} ${control("list").highlightClass(true)}`;
+        ? optionBase()
+        : `${optionBase()} ${control("list").highlightClass(true)}`;
     },
     get itemStyle(): ViewStyle {
       return rounded(itemRadius());

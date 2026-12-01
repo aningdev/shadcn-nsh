@@ -15,6 +15,7 @@ import {
 
 import { colors, control, rounded, surface, terminal, font } from "../theme";
 import { Kbd } from "./kbd";
+import { disabledClass } from "./lib/feedback";
 import { Check, Icon, Search, type IconNode } from "./lib/icons";
 import { itemRadius, itemSpacing, listPadding, popupSurface, rowVerticalPad } from "./lib/popup";
 import { controlSize } from "./lib/surface";
@@ -287,7 +288,7 @@ const commandClasses = {
   get item(): string {
     return (
       "group transition-colors duration-100 motion-reduce:transition-none " +
-      `${control("list").hoverClass} ${control("list").highlightClass(false)} active:opacity-70 disabled:opacity-50`
+      `${control("list").hoverClass} ${control("list").highlightClass(false)} active:opacity-70 ${disabledClass()}`
     );
   },
 };

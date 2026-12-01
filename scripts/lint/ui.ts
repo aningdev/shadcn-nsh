@@ -70,6 +70,8 @@ const UI_ADVICE: Record<ReturnType<typeof uiRuleViolations>[number]["rule"], str
   colour: "read a theme role (`colors.*`, `surface()`), or mark the line `// color: <why>`",
   state:
     "use `feedback.hoverStyle` / `feedback.press` / `feedback.hovered()`, or mark the line `// state: <why>`",
+  "state-look":
+    "read `feedback.focus` / `feedback.disabled` through `lib/feedback` (`focusRingStyle` / `focusRingClass`, `disabledStyle` / `disabledFace` / `disabledClass`)",
   "font-literal":
     "read `font.mono` / `font.sans` from the theme entry, or a `font-mono` / `font-sans` class, or mark the line `// font: <why>`",
   "class-merge": "append with `joinClass(own, props.class)` so the caller's class comes last",
