@@ -1,4 +1,4 @@
-// A slider: `Slider`, wearing `sliderLook`, `sliderFill` and `sliderValueStyle`.
+// A slider: `Slider`, wearing the private `sliderLook`, with `sliderFill` for a run of your own.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { TextStyle, ViewRef, ViewStyle } from "nsh";
@@ -28,23 +28,24 @@ import { selectionHaptic } from "./lib/haptics";
 import { useLabelName, useLabelTarget } from "./lib/label-target";
 import { joinClass } from "./lib/utils";
 
-/** Options of `sliderLook`. */
-export interface SliderLookOptions {
-  /** A vertical slider: rotated rail, and a track band as tall as the knob. */
-  vertical?: boolean;
-  /** The value column after the track (`children`: a 42-point label). */
-  value?: boolean;
-}
-
 /**
- * `nsh/base`'s Slider with `sliderLook` and `sliderFill`. Every base prop passes through;
- * look classes / styles are defaults the caller can override.
+ * `nsh/base`'s Slider on the theme's slider recipe, with `sliderFill` for a run of your own.
+ * Every base prop passes through; the look's classes / styles are defaults the caller can override.
  */
 export type SliderProps = BaseSliderProps & {
   /** The id a `Label htmlFor` or a `FieldLabel` uses to focus this slider. */
   id?: string;
-  /** Lay the value beside a horizontal rail, or above a vertical one (`children`, or a formatted number). */
-  showValue?: boolean;
+  /**
+   * Lay the value beside a horizontal rail, or above a vertical one: `true` prints it, a function
+   * formats it (`(value) => `${value}%``); a range formats each end and joins them with an en dash.
+   *
+   * @default false
+   */
+  showValue?: boolean | ((value: number) => string);
+  /** Classes of the value label, over the readout `showValue` lays (`children` replaces it whole). */
+  valueClass?: string;
+  /** The style of the value label, over the soft text color it takes. */
+  valueStyle?: TextStyle;
 };
 
 /** A slider on the shared rail and citrus fill. */
@@ -52,6 +53,8 @@ export function Slider(props: SliderProps) {
   const [, rest] = split(props, [
     "id",
     "showValue",
+    "valueClass",
+    "valueStyle",
     "axis",
     "disabled",
     "ref",
@@ -83,6 +86,8 @@ export function Slider(props: SliderProps) {
   const indices = (value: SliderValue): number[] =>
     Array.isArray(value) ? value.map(stepIndex) : [stepIndex(value)];
   const baseline = (): SliderValue => props.value ?? props.defaultValue ?? 0;
+  // A readout on a slider the app does not own follows what the user sets, where `props` cannot.
+  const own = signal<SliderValue | undefined>(undefined);
   const lastIndices = signal<number[]>(indices(baseline()));
   // A value the app sets itself, at any time, is only a new baseline: no feedback for it.
   effect(() => {
@@ -91,6 +96,8 @@ export function Slider(props: SliderProps) {
   // One tick per step the user crosses; a free slider has no steps, so it ticks when the
   // user's change ends instead of on every pointer move.
   const change: NonNullable<SliderProps["onChange"]> = (event) => {
+    // An uncontrolled slider's readout follows the user, as its value does.
+    if (props.value == null) own.set(event.value);
     if (!field.disabled() && step() !== 0) {
       const next = indices(event.value);
       let crossed = 0;
@@ -106,16 +113,25 @@ export function Slider(props: SliderProps) {
     if (!field.disabled() && step() === 0) selectionHaptic();
     props.onChangeEnd?.(event);
   };
-  const look = sliderLook({ vertical, value: props.showValue });
+  const look = sliderLook({ vertical, value: !!props.showValue });
   // The horizontal column keeps its 42-point width. A vertical readout is only as wide as
   // its digits and sits centered over the rail.
   const valueClass = vertical ? "text-center font-mono text-[11px] leading-none" : sliderValueClass;
   const label =
     props.children ??
     (props.showValue ? (
-      <Text class={valueClass} style={sliderValueStyle()}>
+      <Text
+        class={joinClass(valueClass, props.valueClass)}
+        style={[sliderValueStyle(), props.valueStyle ?? null]}
+      >
         {/* Read in the binding, so the label follows a value the app changes. */}
-        {() => (typeof props.value === "number" ? String(props.value) : "")}
+        {() => {
+          const value = props.value ?? own() ?? props.defaultValue;
+          if (value === undefined || value === null) return "";
+          const format = props.showValue;
+          const one = (n: number) => (typeof format === "function" ? format(n) : String(n));
+          return Array.isArray(value) ? value.map(one).join("–") : one(value);
+        }}
       </Text>
     ) : undefined);
   return (
@@ -146,7 +162,8 @@ export function Slider(props: SliderProps) {
   );
 }
 
-// Shared slider primitives. Showcase toolbar spreads `sliderLook`; gallery and showcase read `sliderFill` and `sliderValueStyle`.
+// The look the shell wears: not exported, as no caller paints a slider of its own. `sliderFill` is
+// the one part a caller spreads, for a run that starts past the rail's start.
 
 /** Default vertical slider rail length per tier. */
 const VERTICAL_LENGTH = { pointer: 128, touch: 144 } as const;
@@ -154,12 +171,20 @@ const VERTICAL_LENGTH = { pointer: 128, touch: 144 } as const;
 /** The knob and the groove a slider draws: the theme's `slider` recipe. */
 const slots = () => control("slider");
 
+/** Options of `sliderLook`. */
+interface SliderLookOptions {
+  /** A vertical slider: rotated rail, and a track band as tall as the knob. */
+  vertical?: boolean;
+  /** The value column after the track (`children`: a 42-point label). */
+  value?: boolean;
+}
+
 /**
- * A `Slider`'s parts (spread them: `<Slider {...sliderLook()}>`), reading its knob and its groove
- * from the theme's `slider` recipe: the rail's thickness, the band around it, the knob's size and
- * its pressed size, and whether the groove is graved in with an edge.
+ * A `Slider`'s parts, reading its knob and its groove from the theme's `slider` recipe: the rail's
+ * thickness, the band around it, the knob's size and its pressed size, and whether the groove is
+ * graved in with an edge.
  */
-export function sliderLook(o: SliderLookOptions = {}) {
+function sliderLook(o: SliderLookOptions = {}) {
   const vertical = !!o.vertical;
   const fade = "transition duration-150 motion-reduce:transition-none";
   return {
@@ -267,9 +292,8 @@ export function sliderLook(o: SliderLookOptions = {}) {
   };
 }
 
-/** The value column label's color: the soft text color (60% of the
- * text's). */
-export const sliderValueStyle = (): TextStyle => ({ color: alpha(colors.foreground, 0.6) });
+/** The value label's color: the soft text color (60% of the text's). */
+const sliderValueStyle = (): TextStyle => ({ color: alpha(colors.foreground, 0.6) });
 
 /**
  * A `Slider`'s fill (`rangeStyle`): the accent's run along the rail, a

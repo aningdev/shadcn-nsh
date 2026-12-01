@@ -15,7 +15,6 @@ import {
   fieldSize,
   listboxPopup,
   sliderFill,
-  sliderLook,
 } from "../../../packages/ui";
 
 /** A style edge as the fixture prints it: the percentage, or `native` when the fill leaves it unset. */
@@ -129,7 +128,7 @@ function App() {
           <ComboboxItem value="side">Side</ComboboxItem>
         </ComboboxContent>
       </Combobox>
-      <Text>{`slider-fill=${edge(sliderFill(0.5, 0, true).bottom)}|${edge(sliderFill(0.5, 0, true).top)}|${edge(sliderFill(0, 0.4).left)}|${sliderLook({ vertical: true, value: true }).class ?? ""}`}</Text>
+      <Text>{`slider-fill=${edge(sliderFill(0.5, 0, true).bottom)}|${edge(sliderFill(0.5, 0, true).top)}|${edge(sliderFill(0, 0.4).left)}`}</Text>
       <Text>popup={popupChrome()}</Text>
       <Select value="apple">
         <SelectTrigger>

@@ -24,20 +24,15 @@ import { Slider } from "shadcn-nsh/slider";
 ## Usage
 
 ```tsx
-import { Slider } from "nsh/base";
-
-import { sliderFill, sliderLook } from "@/components/ui/slider";
+import { Slider, sliderFill } from "@/components/ui/slider";
 ```
 
 ```tsx
-const look = sliderLook();
-
 <Slider
   value={volume()}
   onChange={({ value }) => volume.set(value as number)}
   rangeStyle={sliderFill(0, volume() / 100)}
-  {...look}
-/>;
+/>
 ```
 
 The `Slider` from this registry also takes an `id`, so a [Label](/docs/components/label) with
@@ -49,29 +44,41 @@ Where `nsh/mobile` haptics are available, a user change plays the platform's sel
 
 ### Disabled
 
-Opacity on the track comes from the look's `disabled:opacity-50` class on `trackClass`.
+A disabled slider dims its rail and its thumb and takes neither presses nor keys: the `disabled:`
+styles of the parts follow the slider, and screen readers say its thumbs are dimmed. Its value column
+keeps reading whatever the app holds.
 
 ### The rail and the knob
 
-Both come from the theme, read where the slider draws: the `track` value of `control()` gives the
-groove — its face colour, and, on a graved groove (`sunk`), the inset shade that is also the edge of
-the accent's run — and the `handle` value gives the knob: a disc, or WinUI's ring, with the rail's
-thickness, the band around it, the pressed size, and a vertical rail 128 points long (144 on a
-touch screen) on every form.
+Both come from the theme, read where the slider draws: `controls.slider` gives the groove — `rail`
+for the line's thickness, `band` for the row that takes a press, and `face` / `shade` / `edge` for its
+fill and the inset line it hangs off — and its `knob` for the thumb: `size` (one number, or
+`[width, height]`), `pressed`, `background`, `border`, `shadow`, and WinUI's `dot`, a ring around an
+accent dot. A vertical rail is 128 points long (144 on a touch screen) in every theme.
 
 ### Value column
 
 `showValue` lays the value beside a horizontal rail (a 42-point column) or above a vertical one.
-A string of your own replaces the formatted number and keeps that place.
+`true` prints it; a function formats it, which is how a percentage or a decibel readout is read
+without a label of your own. `valueClass` and `valueStyle` restyle that readout, and a child
+replaces it whole and keeps that place.
 
 ```tsx
-import { sliderValueStyle } from "@/components/ui/slider";
+<Slider
+  showValue={(value) => `${value}%`}
+  value={volume()}
+  onChange={({ value }) => volume.set(value as number)}
+/>
+```
 
-<Slider showValue value={volume()} onChange={({ value }) => volume.set(value as number)}>
-  <Text class="w-[42px] text-right font-mono text-[11px] leading-none" style={sliderValueStyle()}>
-    64%
-  </Text>
-</Slider>;
+```tsx
+<Slider
+  showValue
+  valueClass="w-[56px]"
+  valueStyle={{ color: colors.mutedForeground }}
+  value={volume()}
+  onChange={({ value }) => volume.set(value as number)}
+/>
 ```
 
 ### Vertical
@@ -86,36 +93,32 @@ const at = (db + 12) / 24;
 
 <Slider
   axis="vertical"
-  showValue
+  showValue={(value) => `${value > 0 ? "+" : ""}${value}`}
   min={-12}
   max={12}
   value={db}
   rangeStyle={sliderFill(Math.max(0.5, at), Math.min(0.5, at), true)}
->
-  <Text class="text-center font-mono text-[11px] leading-none" style={sliderValueStyle()}>
-    {db}
-  </Text>
-</Slider>;
+/>;
 ```
 
 ## API
 
-`Slider` is [`nsh/base` Slider](https://nsh.dev/elements/slider) wearing `sliderLook` and `sliderFill`: every base prop passes through, and the look's classes and styles are defaults the caller can override.
+`Slider` is [`nsh/base` Slider](https://nsh.dev/elements/slider) on the theme's slider recipe, with `sliderFill`: every base prop passes through, and the look's classes and styles are defaults the caller can override.
 
-| Part                 | Props                                                                                                                                                         | Description                                                                                                                                         |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Slider`             | `id`: `string`, `axis`, `showValue`, and every `nsh/base` Slider prop (`value`, `min`, `max`, `step`, `onChange`, `onChangeEnd`, `disabled`, `rangeStyle`, …) | The rail, the thumb and the fill. `showValue` lays the value beside a horizontal rail, or above a vertical one                                      |
-| `sliderLook()`       | `vertical`, `value`                                                                                                                                           | The parts to spread on a slider of your own: `class`, `trackClass`, `indicatorClass` / `indicatorStyle`, `rangeClass`, `thumbClass` / `thumbStyle`  |
-| `sliderFill()`       | `from`, `to`, `vertical`                                                                                                                                      | The accent between `from` and `to` when `from` is past the rail's start. A `from` of 0 or less leaves placement to nsh, so a thumb can drag the run |
-| `sliderValueStyle()` | —                                                                                                                                                             | The value label's color. A horizontal column is `w-[42px] text-right font-mono text-[11px] leading-none`; a vertical readout is a centered line     |
+| Part           | Props                                                                                                                                                                       | Description                                                                                                                                         |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Slider`       | `id`: `string`, `axis`, `showValue`, `valueClass`, `valueStyle`, and every `nsh/base` Slider prop (`value`, `min`, `max`, `step`, `onChange`, `onChangeEnd`, `disabled`, …) | The rail, the thumb and the fill. `showValue` lays the value beside a horizontal rail, or above a vertical one, printing it or formatting it        |
+| `sliderFill()` | `from`, `to`, `vertical`                                                                                                                                                    | The accent between `from` and `to` when `from` is past the rail's start. A `from` of 0 or less leaves placement to nsh, so a thumb can drag the run |
 
 ### Slider
 
 <!-- api:Slider -->
 
-| Prop        | Type      | Default |
-| ----------- | --------- | ------- |
-| `id`        | `string`  |         |
-| `showValue` | `boolean` |         |
+| Prop         | Type                                     | Default |
+| ------------ | ---------------------------------------- | ------- |
+| `id`         | `string`                                 |         |
+| `showValue`  | `boolean \| ((value: number) => string)` | `false` |
+| `valueClass` | `string`                                 |         |
+| `valueStyle` | `TextStyle`                              |         |
 
 <!-- /api -->

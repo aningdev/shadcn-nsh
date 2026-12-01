@@ -12,7 +12,6 @@ const full = (ms: string) => ({
   button: `background-color, border-color, box-shadow, opacity, transform|${stateMs}|${ms === "0" ? "still" : "sink"}|still`,
   toggle: `background-color, border-color, box-shadow, opacity, transform|${stateMs}|${ms === "0" ? "still" : "sink"}|still`,
   link: `opacity|200|still|still`,
-  slider: `opacity|150`,
   menu: ms === "0" ? "|0" : `opacity, transform|150`,
   popover: ms === "0" ? "|0" : `opacity, transform|150`,
   tooltip: ms === "0" ? "|0" : `opacity, transform|150`,
@@ -26,7 +25,10 @@ test("press, hover, chevrons and the progress loop use the documented motion", a
   expect(find(app.texts(), "button=")).toBe(live.button);
   expect(find(app.texts(), "toggle=")).toBe(live.toggle);
   expect(find(app.texts(), "link=")).toBe(live.link);
-  expect(find(app.texts(), "slider=")).toBe(live.slider);
+  // A slider's state fades its parts: disabled, the track dims and the thumb inside it with it.
+  expect(app.viewStyle("label:Motion")?.effectiveOpacity).toBe(1);
+  await app.press("text:Dim");
+  expect(app.viewStyle("label:Motion")?.effectiveOpacity).toBe(0.5);
   expect(find(app.texts(), "menu=")).toBe(live.menu);
   expect(find(app.texts(), "popover=")).toBe(live.popover);
   expect(find(app.texts(), "tooltip=")).toBe(live.tooltip);
@@ -49,7 +51,10 @@ test("reduced motion zeroes durations and keeps motion-reduce classes", async ()
   expect(find(app.texts(), "button=")).toBe(`${live.button.split("|")[0]}|120|still|still`);
   expect(find(app.texts(), "toggle=")).toBe(`${live.toggle.split("|")[0]}|120|still|still`);
   expect(find(app.texts(), "link=")).toBe(live.link);
-  expect(find(app.texts(), "slider=")).toBe(live.slider);
+  // Reduced motion drops the fade, not the state: the parts are dimmed at once.
+  expect(app.viewStyle("label:Motion")?.effectiveOpacity).toBe(1);
+  await app.press("text:Dim");
+  expect(app.viewStyle("label:Motion")?.effectiveOpacity).toBe(0.5);
   const popup = full("0");
   expect(find(app.texts(), "menu=")).toBe(popup.menu);
   expect(find(app.texts(), "popover=")).toBe(popup.popover);

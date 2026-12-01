@@ -1,8 +1,8 @@
-import { colors, currentTheme, selectTheme, type AppTheme } from "@shadcn-nsh/theme";
+import { colors, control, currentTheme, selectTheme, type AppTheme } from "@shadcn-nsh/theme";
 import { colorScheme, mount, signal, Text, View } from "nsh";
 
 import { shadcn } from "../../../packages/theme/themes/shadcn/index";
-import { Button, buttonLook, sliderFill, sliderLook } from "../../../packages/ui";
+import { Button, buttonLook, sliderFill } from "../../../packages/ui";
 
 /** The raised look a button wears: the component's own getter, read where the page renders it. */
 const raised = () => buttonLook("secondary").style;
@@ -28,11 +28,7 @@ const run = () => {
 
 /** A slider's rail, as the page reads it out: its edge and its shade, joined where the theme
  * gives each, or `"none"` when the rail is flat. */
-const rail = () => {
-  const shadow = sliderLook().indicatorStyle.boxShadow;
-  if (shadow === undefined) return "none";
-  return typeof shadow === "string" ? shadow : "layers";
-};
+const rail = () => control("slider").grooveShadow ?? "none";
 
 /** A style value as the page reads it out: the string it is, or its JSON. */
 const shown = (value: unknown) => (typeof value === "string" ? value : JSON.stringify(value));

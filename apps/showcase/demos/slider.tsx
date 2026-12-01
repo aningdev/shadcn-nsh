@@ -2,14 +2,14 @@ import { alpha, colors, toneColor } from "@shadcn-nsh/theme";
 // Slider: the official gallery's two scenes (`references/nsh/examples/gallery/demos/Controls.tsx`,
 // `Levels`, `Equalizer`) with this library's parts — a volume that can be muted, a price range over
 // a histogram of what each price holds, and five vertical bands lit from 0 dB (`sliderFill`) with
-// the value above each rail (`showValue`).
+// the dB above each rail (`showValue`'s formatter).
 import { Volume1, Volume2 } from "lucide";
 import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { Icon } from "@/packages/ui/lib/icons";
 import { controlSize, RowLabel } from "@/packages/ui/lib/surface";
-import { Slider, sliderFill, sliderValueStyle } from "@/packages/ui/slider";
+import { Slider, sliderFill } from "@/packages/ui/slider";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { Caption, DemoCard, DemoPage } from "../kit";
@@ -198,7 +198,7 @@ export function SliderDemo() {
                   min={-12}
                   max={12}
                   axis="vertical"
-                  showValue
+                  showValue={db}
                   accessibilityLabel={`${name()} band`}
                   onChange={({ value }) => {
                     bands[i()].set(value as number);
@@ -210,14 +210,7 @@ export function SliderDemo() {
                     Math.min(0.5, bandAt(bands[i()]())),
                     true,
                   )}
-                >
-                  <Text
-                    class="text-center font-mono text-[11px] leading-none"
-                    style={sliderValueStyle()}
-                  >
-                    {db(bands[i()]())}
-                  </Text>
-                </Slider>
+                />
                 <Text style={{ fontSize: controlSize.detail, color: colors.mutedForeground }}>
                   {name()}
                 </Text>

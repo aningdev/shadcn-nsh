@@ -24,7 +24,7 @@ import {
   choiceWell,
   progressRail,
   RadioRing,
-  sliderLook,
+  Slider,
   Spinner,
   Switch,
   underlineTabsLook,
@@ -87,7 +87,24 @@ function checkboxLine() {
   return `${choiceEdge(look)}|${bg === "transparent"}|${bg === face}|${litBorder === "transparent"}|${checkedFace()}`;
 }
 
-const sl = sliderLook();
+/** The slider's parts as the theme states them: the rail's thickness, the band's, the knob's sizes,
+ * the groove's colour and edge, and the dot a ringed knob leaves open. */
+const sliderLine = () => {
+  const sl = control("slider");
+  const dot = sl.dot ? `${sl.dot.size}/${sl.dot.hover}/${sl.dot.pressed}` : "none";
+  return [
+    sl.rail,
+    sl.band,
+    `${sl.knobWidth}x${sl.knobHeight}`,
+    Boolean(sl.grooveShadow),
+    sl.grooveColor === sliderFace(),
+    sl.grooveColor === tints.brand,
+    sl.grooveColor === colors.input,
+    sl.grooveColor === colors.secondary,
+    dot,
+  ].join("|");
+};
+
 const underline = underlineTabsLook();
 
 function App() {
@@ -95,7 +112,7 @@ function App() {
     <View>
       <Text>{`switch=${switchLine()}`}</Text>
       <Text>{`small=${switchLine(true)}`}</Text>
-      <Text>{`slider=${sl.indicatorClass}|${sl.trackClass}|${Boolean(sl.indicatorStyle.boxShadow)}|${sl.thumbClass}|${sl.indicatorStyle.backgroundColor === sliderFace()}|${sl.indicatorStyle.backgroundColor === tints.brand}|${sl.indicatorStyle.backgroundColor === colors.input}|${sl.indicatorStyle.backgroundColor === colors.secondary}`}</Text>
+      <Text>{`slider=${sliderLine()}`}</Text>
       <Text>{`checkbox=${checkboxLine()}`}</Text>
       <Text>{`progress=${progressRail().height}/${progressRail().backgroundImage ? "gradient" : "solid"}/${Boolean(progressRail().boxShadow)}`}</Text>
       <Text>{`tabs=${underline.indicatorStyle.marginHorizontal ?? 0}/${underline.indicatorStyle.borderTopLeftRadius ?? underline.indicatorStyle.borderRadius}`}</Text>
@@ -106,6 +123,13 @@ function App() {
       <Text>{`edge=${EDGE_WIDTH}|${outerEdge("red", "none")}|${outerEdge("red", "0 1px 2px black")}|${outerEdge(undefined, "none")}|${insetEdge("red", "none")}`}</Text>
       <Text testID="theme">{`theme:${currentTheme() ?? "build-time"}`}</Text>
       <Checkbox accessibilityLabel="Box">Accept</Checkbox>
+      {/* The parts themselves: the band is the root's height, the knob the thumb's size. */}
+      <Slider
+        testID="slider"
+        accessibilityLabel="Slider"
+        defaultValue={40}
+        style={{ width: 200 }}
+      />
       <Switch accessibilityLabel="Track" />
       <Switch accessibilityLabel="Small track" size="sm" />
       <CheckboxMark mark="check" />

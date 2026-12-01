@@ -6,7 +6,7 @@ import type { JSX } from "nsh";
 import { mount, signal, Text, View } from "nsh";
 
 import { controlSize, plainRow, RowLabel, sectionSurface } from "@/packages/ui/lib/surface";
-import { Slider, sliderValueStyle, type SliderValue } from "@/packages/ui/slider";
+import { Slider, type SliderValue } from "@/packages/ui/slider";
 
 import { DemoPage } from "./kit";
 import { desktop, Log, Panel, Split, ui } from "./stage";
@@ -87,13 +87,8 @@ function App() {
               onChange={({ value }) => strength.set(value as number)}
               onChangeEnd={log("strength")}
               accessibilityLabel="Option strength"
-              showValue
-            >
-              <Text
-                class="w-[42px] text-right font-mono text-[11px] leading-none"
-                style={sliderValueStyle()}
-              >{`${strength()}%`}</Text>
-            </Slider>
+              showValue={(value) => `${value}%`}
+            />
           </Row>
           <Row label="Playback position" value={`${clock(position())} / ${clock(LENGTH)}`}>
             <Slider
@@ -117,14 +112,12 @@ function App() {
             />
           </Row>
           <Row label="Locked intensity">
-            <Slider value={72} disabled accessibilityLabel="Locked intensity" showValue>
-              <Text
-                class="w-[42px] text-right font-mono text-[11px] leading-none"
-                style={sliderValueStyle()}
-              >
-                72%
-              </Text>
-            </Slider>
+            <Slider
+              value={72}
+              disabled
+              accessibilityLabel="Locked intensity"
+              showValue={(value) => `${value}%`}
+            />
           </Row>
           <Row label="Equalizer" value="dB">
             <View class="flex-row justify-around pt-1">

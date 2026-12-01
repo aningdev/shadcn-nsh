@@ -34,9 +34,7 @@ test("a Combobox picks one value, and a multiple Combobox keeps several", async 
 test("a ComboboxChip inside the root draws, and a narrow Select opens", async () => {
   const app = await open("./listbox.fixture.tsx", { platform: "macos" });
   expect(app.texts()).toContain("Side");
-  expect(find(app.texts(), "slider-fill=")).toBe(
-    "0%|50%|native|flex-col-reverse items-center gap-1",
-  );
+  expect(find(app.texts(), "slider-fill=")).toBe("0%|50%|native");
   await app.press("label:Narrow fruit");
   await app.waitFor("text:Narrow apple");
 });
