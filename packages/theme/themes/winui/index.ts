@@ -430,10 +430,12 @@ export const winui = defineTheme({
       shade: "none",
       edge: { color: "none", width: 0 },
       knob: {
-        size: { pointer: 18, touch: 24 },
-        // The disc stays 18 / 24. Pointer-over and pressed change the inner dot, not the disc
-        // (`Slider_themeresources.xaml`: thumb 18, inner ellipse 12 / 14 / 10).
-        pressed: { pointer: 18, touch: 24 },
+        // `Slider_themeresources.xaml`: the thumb's slot is 18, but its Border has Margin -2, so the
+        // disc drawn is 22 with its 1px edge inside. Ours is 20 with the 1-point edge outside it:
+        // 22 all told, a 1 + 4 ring around the 12 dot as WinUI's. It stays put while pointer-over
+        // and pressed change the inner dot (12 / 14 / 10).
+        size: { pointer: 20, touch: 26 },
+        pressed: { pointer: 20, touch: 26 },
         // ControlSolidFillColorDefault: light #FFFFFF, dark #454545.
         background: { light: "oklch(1 0 0)", dark: "oklch(0.39042 0 0)" },
         gradient: null,
