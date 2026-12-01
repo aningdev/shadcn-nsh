@@ -25,8 +25,6 @@ import {
   categoryColors,
   plotAxisText,
   plotBaseline,
-  plotCrossLine,
-  plotDotClass,
   plotGrid,
   plotHoverDot,
   plotReference,
@@ -222,7 +220,7 @@ function SalesCard(props: { mode: Mode; onHover: (index: number | null) => void 
             pointer: { stiffness: 320, damping: 32 },
           }}
           // The month under the pointer: a faint band over its bars.
-          {...plotCrossLine({ band: true })}
+          crossLine="band"
           onHoverChange={({ index }) => {
             hovered.set(index);
             props.onHover(index);
@@ -410,8 +408,6 @@ function PriceScene() {
                 exit: { duration: 180 },
                 pointer: { stiffness: 300, damping: 30 },
               }}
-              {...plotCrossLine()}
-              dotClass={plotDotClass}
               // The time of the row, at the foot of the cross line, kept within the plot's width.
               tooltipOffset={height + 9}
               tooltipContent={
@@ -1300,7 +1296,7 @@ function DualScene() {
             enter: { duration: 120 },
             exit: { duration: 180 },
           }}
-          {...plotCrossLine({ band: true })}
+          crossLine="band"
           dotStyle={{
             width: 9,
             height: 9,
@@ -1919,7 +1915,7 @@ function RangesScene() {
                   exit: { duration: 180 },
                   pointer: { stiffness: 320, damping: 32 },
                 }}
-                {...plotCrossLine({ band: true })}
+                crossLine="band"
                 onHoverChange={({ index }) => {
                   hovered.set(index);
                   log(
@@ -1994,7 +1990,7 @@ function RangesScene() {
               exit: { duration: 180 },
               pointer: { stiffness: 320, damping: 32 },
             }}
-            {...plotCrossLine({ band: true })}
+            crossLine="band"
             onHoverChange={({ index }) => {
               hovered.set(index);
               const c = index == null ? undefined : CANDLES[index];
@@ -2150,7 +2146,7 @@ function CandlesVolumeScene() {
           }}
           appearGeneration="traded"
           motion={CHART_MOTION}
-          {...plotCrossLine({ band: true })}
+          crossLine="band"
           onHoverChange={({ index }) => read(index)}
           style={{ height, marginRight: 40 }}
         >
@@ -2194,7 +2190,7 @@ function CandlesVolumeScene() {
           }}
           appearGeneration="volume"
           motion={CHART_MOTION}
-          {...plotCrossLine({ band: true })}
+          crossLine="band"
           onHoverChange={({ index }) => read(index)}
           style={{ height: volumeHeight, marginRight: 40, marginBottom: AXIS_BELOW }}
         >
