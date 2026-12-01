@@ -55,8 +55,9 @@ test("the field dimension and the inverse, modal and tooltip roles follow the th
   expect(read(app.texts(), "frame")).toContain("focus-bottom-brand=true");
   expect(read(app.texts(), "frame")).toContain("focus-bottom-width=2");
   expect(read(app.texts(), "frame")).toContain("ring=false");
-  // WinUI's finish.inset declares distinct side/bottom strokes, while `insetShade()` lets field edge slots draw the border.
-  expect(read(app.texts(), "stroke")).toBe("true|false|true");
+  // WinUI's inset surface states a bottom stroke apart from its border: an inset line inside one border color
+  // (never a `borderBottomColor`, which breaks the corners open).
+  expect(read(app.texts(), "stroke")).toBe("false|true|true");
   expect(after.inverse).not.toBe(before.inverse);
   expect(after.modal).not.toBe(before.modal);
   expect(after.tooltip).not.toBe(before.tooltip);

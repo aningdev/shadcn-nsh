@@ -21,6 +21,7 @@ import {
   shape,
   stroke,
   surface,
+  surfaceHasEdgeLine,
   terminal,
   TERMINAL_COLUMN,
 } from "../theme";
@@ -584,10 +585,7 @@ function pickerLook(o?: PickerLookOptions) {
           : button
             ? {}
             : read(o?.open) &&
-                (outline
-                  ? surface("raised").style.borderTopColor ===
-                    surface("raised").style.borderBottomColor
-                  : fieldHasUniformEdge(field))
+                (outline ? !surfaceHasEdgeLine("raised") : fieldHasUniformEdge(field))
               ? { borderColor: colors.faint }
               : outline || off
                 ? {}
@@ -608,8 +606,7 @@ function pickerLook(o?: PickerLookOptions) {
       if (invalid()) return undefined;
       if (triggerIsButton()) return feedback.hoverSurface();
       if (outline) {
-        const { borderTopColor, borderBottomColor } = surface("raised").style;
-        return borderTopColor != null && borderTopColor !== borderBottomColor
+        return surfaceHasEdgeLine("raised")
           ? feedback.hoverSurface()
           : { borderColor: colors.faint };
       }

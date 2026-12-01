@@ -14,6 +14,7 @@ import {
   shape,
   stroke,
   surface,
+  surfaceShadow,
   tints,
 } from "../../theme";
 import type { ResolvedControlMap } from "../../theme";
@@ -194,7 +195,7 @@ export function choiceTileLook(on: Live<boolean>, o?: ChoiceTileOptions): Choice
         borderWidth: stroke.control,
         borderColor: read(o?.invalid) ? colors.destructive : on ? colors.brand : colors.border,
         backgroundColor: on ? tints.brand : colors.surface,
-        boxShadow: on ? "none" : surface("raised").style.boxShadow,
+        boxShadow: on ? "none" : surfaceShadow("raised"),
         transitionProperty: "transform, border-color, background-color, box-shadow",
         ...timed,
         ...(read(o?.style) ?? {}),

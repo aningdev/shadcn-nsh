@@ -706,7 +706,7 @@ const ghostFill = () => (terminal ? token("secondary") : "transparent");
 /** An outline control at rest: its face (bare unless the theme gives it one) and its edge. */
 function outlineStyle(): ViewStyle {
   const { face, edge } = control("button").outline;
-  return { backgroundColor: face ?? ghostFill(), ...edge, boxShadow: "none" };
+  return { backgroundColor: face ?? ghostFill(), boxShadow: "none", ...edge };
 }
 
 /** How a press on an outline control paints: as a raised control where it has a face, else over

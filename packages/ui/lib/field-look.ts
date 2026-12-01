@@ -66,9 +66,9 @@ export function buttonTriggerFace(off?: ViewStyle | null): ViewStyle {
   };
 }
 
-/** One color on every side of a button trigger, over an edge whose top and bottom strokes differ. */
+/** One color on every side of a button trigger, over an edge that carries a bevel line: the line goes. */
 export function buttonTriggerEdge(color: string): ViewStyle {
-  return { borderColor: color, borderTopColor: color, borderBottomColor: color };
+  return { borderColor: color, boxShadow: "none" };
 }
 
 /**

@@ -35,6 +35,7 @@ import {
   shape,
   stroke,
   surface,
+  surfaceShadow,
   systemControls,
   terminal,
 } from "../theme";
@@ -492,7 +493,7 @@ export function tabsLook(o?: TabsLookOptions) {
         borderWidth: track.edge === null ? 0 : stroke.control,
         borderColor: track.edge ?? "transparent",
         backgroundColor: track.face ?? "transparent",
-        boxShadow: surface("inset").style.boxShadow,
+        boxShadow: surfaceShadow("inset"),
       };
     },
     get indicatorStyle(): ViewStyle {

@@ -206,6 +206,7 @@ export interface SurfaceLayer {
   readonly foreground?: ColorExpr;
   readonly gradient?: string | null;
   readonly border?: ColorExpr | null;
+  /** A top or bottom stroke apart from `border`: drawn as a 1-point inset line, never a side border color (NSH draws no corner arc where sides differ). */
   readonly borderTop?: ColorExpr | null;
   readonly borderBottom?: ColorExpr | null;
   readonly shadow?: ShadowExpr;
