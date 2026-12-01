@@ -36,6 +36,9 @@ const inside = [
 // A group with a control that is off: flat on the quieter edge.
 const off = inputGroupLook({ disabled: true });
 const resting = inputGroupLook();
+// A group whose caller gives it an edge color: every side takes it, the bottom too.
+const recolored = inputGroupLook({ style: { borderColor: colors.destructive } }).style;
+const recoloredBottom = recolored.borderBottomColor ?? recolored.borderColor;
 
 function App() {
   const query = signal("");
@@ -89,6 +92,7 @@ function App() {
       </Button>
       <Text>{`draft=${draft() || "—"}`}</Text>
       <Text>{`frame ${frame}`}</Text>
+      <Text>{`recolored-bottom=${recoloredBottom === colors.destructive ? "yes" : "—"}`}</Text>
       <Text>{`inside ${inside}`}</Text>
       <Text>{`value=${query() || "—"}`}</Text>
       <Text>{`disabled-edge=${off.style.borderColor === colors.line ? "flat" : "rest"}`}</Text>

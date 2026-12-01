@@ -14,6 +14,11 @@ test("a group draws the frame and the control in it draws nothing", async () => 
   expect(app.texts()).toContain("resting-edge=rest");
 });
 
+test("an edge color the caller gives the frame reaches every side", async () => {
+  const app = await open("./input-group.fixture.tsx");
+  expect(app.texts()).toContain("recolored-bottom=yes");
+});
+
 test("the frame takes its hover and focus states, the caller's over the look's", async () => {
   const app = await open("./input-group.fixture.tsx", { platform: "macos" });
   expect(app.viewStyle("id:lit")?.opacity).toBe(1);
