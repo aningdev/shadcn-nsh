@@ -75,7 +75,11 @@ function switchLine(small = false) {
         : [
             ...under("active", scale(pressedW, pressedH)),
             ...under("active", [`translate-x-[${(pressedW - knob) / 2}px]`]),
-            ...under("checked:active", [`translate-x-[${travel - (pressedW - knob) / 2}px]`]),
+            ...under(
+              "checked:active",
+              scale(pressedW, pressedH).map((utility) => utility.replace(/\[[^\]]*\]$/, "[1]")),
+            ),
+            ...under("checked:active", [`translate-x-[${travel}px]`]),
           ];
   const thumb = [`checked:translate-x-[${travel}px]`, ...feedback].join(" ");
   return small

@@ -284,9 +284,9 @@ function knobLook(on: boolean): ViewStyle {
  * The knob's size feedback, as transform classes: the knob's box never takes a new size, so a
  * press and the open state scale it — built from the geometry, so a family that brings a recipe and
  * the library's circle take the same path.
- * A knob that stretches (WinUI) reaches toward the track's centre as it grows: a `shift` past the
- * box it grew from, and `travel - shift` back once it is open — the same pixels as today's box,
- * without moving `transformOrigin`, which a press would jump.
+ * A knob that stretches (Apple, WinUI) reaches toward the track's centre as it grows from the
+ * closed end: a `shift` past the box it grew from, without moving `transformOrigin`, which a press
+ * would jump. An open knob keeps its box under a press (see below).
  */
 function knobFeedbackClasses(
   g: ResolvedSwitchGeometry,
@@ -310,12 +310,18 @@ function knobFeedbackClasses(
     ];
   }
   if (disabled) return [];
-  const pressed = under("active", scale(g.knobPressedWidth, g.knobPressedHeight));
+  const pressedScale = scale(g.knobPressedWidth, g.knobPressedHeight);
   const shift = (g.knobPressedWidth - g.knob) / 2;
+  // An open knob does not stretch under a press: on a desktop the press's `active:` ends a frame
+  // or more before the new value arrives, so a knob stretched back toward the centre would first
+  // spring out to the open end, then turn round and close — a stall, plainest white on the accent.
+  // It holds its open box, and the release is one glide home.
+  const rest = pressedScale.map((utility) => utility.replace(/\[[^\]]*\]$/, "[1]"));
   return [
-    ...pressed,
+    ...under("active", pressedScale),
     ...under("active", [`translate-x-[${shift}px]`]),
-    ...under("checked:active", [`translate-x-[${travel - shift}px]`]),
+    ...under("checked:active", rest),
+    ...under("checked:active", [`translate-x-[${travel}px]`]),
   ];
 }
 
