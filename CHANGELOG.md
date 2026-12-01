@@ -4,6 +4,7 @@
 
 ### Added
 
+- **A tooltip takes a shortcut and rich rows (#566).** `TooltipContent` gains `shortcut`, a key shown muted beside the label (under it in a `rich` bubble), and `title` for a `rich` bubble's heading. The new `TooltipRow` draws an avatar or icon, its label and a muted note at the row's end, so a `rich` bubble needs no hand-styled `Text`s; the shortcut and the note take 72% of the inverse ink, quieter than the label.
 - **`TextView` draws its streaming caret from a `streamingCaret` boolean, and `TextViewCaret` is the part (#565).** `streamingCaret` now takes `true`, which draws the library's pulsing brand caret at the end of the text, besides an element of your own; before the first word there is no text to hang it on, so draw `TextViewCaret` alone where the text will be. It takes every `nsh` view prop, and `class` goes after the look's.
 - **`PageHeader` takes a live title (#570).** Its `title` is a `Live<string>`, like the other parts' live props, so a header whose title appears as the page scrolls passes `title={() => (offset() > 40 ? "Library" : "")}` instead of drawing the bar again. The `nav-stack` demo's large title and `nav-stack.md` use it.
 
@@ -11,6 +12,7 @@
 
 - **`navPageLook` and `itemLook` are private, as looks are (#570).** No app, demo or doc reads either: the demo puts `ItemDescription` at a row's end, a header that is not `PageHeader` is drawn from the theme's `header.headerStyle` roles, and `item.md` points a row the app draws itself at the parts. `item.tsx` no longer claims `nav-stack` wears its look.
 - **`textViewClasses` and `textViewCaretClass` are private (#565).** The text view already merges its own classes by part, so spread nothing into `classes` to keep them; `streamingCaret` and `TextViewCaret` replace the caret's class.
+- **A tooltip's text looks are private (#566).** `tooltipTextStyle()` and `tooltipNote()` were the bubble's own look, and the second drew exactly what the first did while the docs called it quieter. Both are gone from the exports: `TooltipContent`'s `shortcut` and `TooltipRow`'s `note` draw that type and ink, and an app that needs another look builds it from `surface("inverse").ink` and `font.size("detail")`.
 
 ### Removed
 

@@ -1,4 +1,5 @@
-// A tooltip: the parts first. The bubble's look is private; `tooltipTextStyle` and `tooltipNote` stay shared.
+// A tooltip: the parts first. Everything it paints is private; a shortcut and a rich bubble's rows
+// are props (`shortcut`, `title`, `TooltipRow`), not looks an app reaches for.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, StyleProp, TextStyle, ViewStyle } from "nsh";
@@ -9,7 +10,7 @@ import {
   type TooltipProps as BaseTooltipProps,
 } from "nsh/base";
 
-import { surface, surfaceBorderWidth } from "../theme";
+import { alpha, font, surface, surfaceBorderWidth } from "../theme";
 import { Button, type ButtonVariant } from "./button";
 import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
 import { AsText, joinClass } from "./lib/utils";
@@ -86,8 +87,27 @@ export type TooltipTriggerProps = {
 export type TooltipContentProps = Omit<BaseTooltipProps, "children"> & {
   /** More than a line: a column with more padding. */
   rich?: boolean;
-  /** A string is the label in `tooltipTextStyle()`; anything else is drawn as given. */
+  /** A shortcut shown muted beside the label (under it in `rich`). */
+  shortcut?: string;
+  /** A heading above the content, in `rich`'s column. */
+  title?: string;
+  /** A string is the label in the bubble's text; anything else (a `rich` bubble's rows) is drawn as given. */
   children?: string | JSX.Element;
+};
+
+/** A row of a `rich` bubble: a leading avatar or icon, its label, and a muted note after it. */
+export type TooltipRowProps = {
+  /** The row's label: a string is drawn in the bubble's text, anything else as given. */
+  children?: string | JSX.Element;
+  /** An avatar or an icon before the label. */
+  leading?: JSX.Element;
+  /** Muted text after the label: a time, a count, a shortcut. */
+  note?: string;
+  /** Tailwind classes on the row. */
+  class?: string;
+  /** Tailwind classes toggled on the row. */
+  classList?: Record<string, boolean | null | undefined>;
+  style?: StyleProp<ViewStyle>;
 };
 
 /** The root of a tooltip's parts. */
@@ -170,21 +190,21 @@ export function TooltipContent(props: TooltipContentProps) {
   return null;
 }
 
-// Shared tooltip primitives
-
-/** A tooltip's text style: 12 points over 16 in the theme's `tooltip.ink`. */
-export const tooltipTextStyle = (): TextStyle => ({
-  fontSize: 12,
-  lineHeight: 16,
-  color: surface("inverse").ink,
-});
-
-/** A tooltip's quieter text (`style`): a shortcut's keys, a time, 12 points over 16 in the tooltip's ink. */
-export const tooltipNote = (): TextStyle => ({
-  fontSize: 12,
-  lineHeight: 16,
-  color: surface("inverse").ink,
-});
+/** A row inside a `rich` bubble, after the title: an avatar or an icon, the label, and a note. */
+export function TooltipRow(props: TooltipRowProps) {
+  const [, rest] = split(props, ["children", "leading", "note", "class", "style"]);
+  return (
+    <View
+      {...rest}
+      class={joinClass("flex-row items-center gap-2", props.class)}
+      style={props.style ?? null}
+    >
+      {props.leading}
+      <AsText style={[tooltipLabel(), { flex: 1, minWidth: 0 }]}>{props.children}</AsText>
+      {props.note !== undefined ? <AsText style={tooltipNote()}>{props.note}</AsText> : null}
+    </View>
+  );
+}
 
 // Private helpers
 
@@ -200,7 +220,7 @@ interface TooltipLookOptions {
  * One line: a row 8 points apart, 8 by 4 points of padding,
  * the theme's control corners (`radius-md`); `rich`: a column, 10 points of padding, the
  * theme's container corners (`radius-lg`).
- * Its text takes `tooltipTextStyle()`, a shortcut or a note `tooltipNote()`.
+ * Its text takes `tooltipLabel()`, its heading `tooltipTitle()`, a shortcut or a note `tooltipNote()`.
  */
 function tooltipLook(o?: TooltipLookOptions) {
   return {
@@ -234,10 +254,30 @@ function tooltipLook(o?: TooltipLookOptions) {
   };
 }
 
-/** Class name for tooltip sizing where only a class prop is used; prefer `tooltipTextStyle()` for color. */
-const tooltipText = "text-xs";
-// The class form is not painted: a string child takes `tooltipTextStyle()`. The name stays for the port map.
-void tooltipText;
+/** The bubble's text (`detail`'s size, 12 over 16 with a pointer): the inverse surface's ink. */
+function tooltipLabel(): TextStyle {
+  return {
+    fontSize: font.size("detail"),
+    lineHeight: font.lineHeight("detail"),
+    color: surface("inverse").ink,
+  };
+}
+
+/** A `rich` bubble's heading: the label's type, a step heavier (`title`'s weight, 600). */
+function tooltipTitle(): TextStyle {
+  return { ...tooltipLabel(), fontWeight: font.weight("title") };
+}
+
+/**
+ * The bubble's quieter text, for a shortcut or a note: the label's type in 72% of its ink, so the
+ * label stays the one the eye lands on.
+ */
+function tooltipNote(): TextStyle {
+  return { ...tooltipLabel(), color: alpha(surface("inverse").ink, noteInk) };
+}
+
+/** A shortcut's and a note's ink: the inverse ink at 72%. */
+const noteInk = 0.72;
 
 type TooltipContextValue = OpenState & {
   trigger: Slot<JSX.Element>;
@@ -261,9 +301,12 @@ function useTooltip() {
   return ctx;
 }
 
-/** The bubble itself: `tooltipLook`'s classes, a string child in `tooltipTextStyle()`. */
+/**
+ * The bubble itself: `tooltipLook`'s classes, then a `rich` heading, the label (a string is the
+ * bubble's text), a shortcut muted after it, and the children (`rich`'s rows) as they are.
+ */
 function Bubble(props: TooltipContentProps) {
-  const [, rest] = split(props, ["children", "rich", "class"]);
+  const [, rest] = split(props, ["children", "rich", "shortcut", "title", "class"]);
   const look = tooltipLook({ rich: props.rich });
   return (
     <BaseTooltip
@@ -272,7 +315,11 @@ function Bubble(props: TooltipContentProps) {
       class={joinClass(look.class, props.class)}
       style={[look.style, props.style ?? null]}
     >
-      <AsText style={tooltipTextStyle()}>{props.children}</AsText>
+      {props.title !== undefined ? <AsText style={tooltipTitle()}>{props.title}</AsText> : null}
+      <AsText style={tooltipLabel()}>{props.children}</AsText>
+      {props.shortcut !== undefined ? (
+        <AsText style={tooltipNote()}>{props.shortcut}</AsText>
+      ) : null}
     </BaseTooltip>
   );
 }

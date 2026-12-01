@@ -16,20 +16,14 @@ import {
   Undo2,
   type IconNode,
 } from "lucide";
-import { keymap, signal, Text, View } from "nsh";
+import { keymap, signal, View } from "nsh";
 
 import { Avatar } from "@/packages/ui/avatar";
 import { Badge } from "@/packages/ui/badge";
 import { Button, IconButton } from "@/packages/ui/button";
 import { Icon } from "@/packages/ui/lib/icons";
 import { Separator } from "@/packages/ui/separator";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-  tooltipNote,
-  tooltipTextStyle,
-} from "@/packages/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipRow, TooltipTrigger } from "@/packages/ui/tooltip";
 
 import { Caption, DemoCard, DemoPage, DemoRow } from "../kit";
 import { createEvents, pointer } from "./overlays-shared";
@@ -51,17 +45,6 @@ const tools: Tool[] = [
 ];
 
 const reviewers = ["Mira Chen", "Ravi Patel", "Ana Silva"];
-
-function TipLabel(props: { label: string; shortcut?: string }) {
-  return (
-    <>
-      <Text style={tooltipTextStyle()}>{props.label}</Text>
-      <If when={props.shortcut}>
-        <Text style={tooltipNote()}>{props.shortcut}</Text>
-      </If>
-    </>
-  );
-}
 
 export function TooltipDemo() {
   const { log, Events } = createEvents(
@@ -99,9 +82,7 @@ function ToolButton(props: {
           icon={props.icon}
         />
       </TooltipTrigger>
-      <TooltipContent>
-        <TipLabel label={props.label} shortcut={props.shortcut} />
-      </TooltipContent>
+      <TooltipContent shortcut={props.shortcut}>{props.label}</TooltipContent>
     </Tooltip>
   );
 }
@@ -280,18 +261,16 @@ function Rich() {
               </Each>
             </View>
           </TooltipTrigger>
-          <TooltipContent rich>
+          <TooltipContent rich title="Approved by 3 reviewers">
             <View style={{ width: 210, gap: 8 }}>
-              <Text style={[tooltipTextStyle(), { fontWeight: "600" }]}>
-                Approved by 3 reviewers
-              </Text>
               <Each of={reviewers}>
                 {(name) => (
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                    <Avatar name={name()} style={{ width: 20, height: 20 }} />
-                    <Text style={[tooltipTextStyle(), { flex: 1 }]}>{name()}</Text>
-                    <Text style={tooltipNote()}>2h ago</Text>
-                  </View>
+                  <TooltipRow
+                    leading={<Avatar name={name()} style={{ width: 20, height: 20 }} />}
+                    note="2h ago"
+                  >
+                    {name()}
+                  </TooltipRow>
                 )}
               </Each>
             </View>

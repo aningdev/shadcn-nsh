@@ -4,7 +4,7 @@
 // theme only, never a literal.
 import { colors, font } from "@shadcn-nsh/theme";
 import type { JSX } from "nsh";
-import { Text, View } from "nsh";
+import { Text } from "nsh";
 
 import {
   Card as UiCard,
@@ -14,7 +14,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/packages/ui/card";
-import { TooltipContent, tooltipNote, tooltipTextStyle } from "@/packages/ui/tooltip";
+import { TooltipContent } from "@/packages/ui/tooltip";
 
 /**
  * A card of the gallery's shape: a title and a quieter subtitle, a slot on the trailing edge of
@@ -58,18 +58,9 @@ export function LastEvent(props: { value: string | null; hint: string }) {
   );
 }
 
-/** A tooltip's bubble: the tool's name and, in the quieter color, its shortcut. */
+/** A tooltip's bubble: the tool's name and, in the quieter ink, its shortcut. */
 export function Tip(props: { label: string; shortcut?: string }) {
-  return (
-    <TooltipContent>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-        <Text style={tooltipTextStyle()}>{props.label}</Text>
-        <If when={props.shortcut}>
-          <Text style={tooltipNote()}>{props.shortcut}</Text>
-        </If>
-      </View>
-    </TooltipContent>
-  );
+  return <TooltipContent shortcut={props.shortcut}>{props.label}</TooltipContent>;
 }
 
 /** The log the scenes end on: the newest line first, the rest quieter, five at most. */

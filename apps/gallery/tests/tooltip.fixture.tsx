@@ -9,6 +9,7 @@ import {
   MenuTrigger,
   Tooltip,
   TooltipContent,
+  TooltipRow,
   TooltipTrigger,
 } from "../../../packages/ui";
 
@@ -31,6 +32,17 @@ function App() {
       <Tooltip>
         <TooltipTrigger>Hover B</TooltipTrigger>
         <TooltipContent>Tip B</TooltipContent>
+      </Tooltip>
+      <Tooltip>
+        <TooltipTrigger>Hover C</TooltipTrigger>
+        <TooltipContent shortcut="mod+k">Delete forever</TooltipContent>
+      </Tooltip>
+      <Tooltip>
+        <TooltipTrigger>Hover D</TooltipTrigger>
+        <TooltipContent rich title="Approved by 3 reviewers">
+          <TooltipRow note="2h ago">Alex Chen</TooltipRow>
+          <TooltipRow note="1h ago">Sam Rivera</TooltipRow>
+        </TooltipContent>
       </Tooltip>
       <Menu>
         <MenuTrigger>
