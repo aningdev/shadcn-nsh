@@ -376,7 +376,7 @@ export const winui = defineTheme({
       trigger: "button",
       // TextBox: ControlFillColorDefault, Secondary under the pointer, InputActive with the keys.
       ground: controlFill,
-      // No surface under the field: the inset's fill would cover the control fill.
+      // TextBox draws no inner shadow.
       shade: "none",
       hover: { ground: { light: "oklch(0.98211 0 0 / 0.502)", dark: "oklch(1 0 0 / 0.082)" } },
       edge: { sides: true, color: "line", bottom: "input" },

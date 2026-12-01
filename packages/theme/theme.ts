@@ -1390,7 +1390,7 @@ function control0<K extends keyof ThemeSpec["controls"]>(name: K): ResolvedContr
         ground: resolveColor(f.ground) ?? colors.card,
         hoverGround: resolveColor(f.hover.ground),
         focusGround: resolveColor(f.focus.ground),
-        shade: f.shade,
+        shadeShadow: f.shade === "none" ? "none" : (surface(f.shade).style.boxShadow ?? "none"),
         focusLine: f.focus.line,
         focusWidth: f.focus.width,
         focusUsesRing: f.focus.color === "ring",
@@ -1605,7 +1605,8 @@ export interface ResolvedControlMap {
     /** The ground under the pointer and with the keys; `null` keeps `ground`. */
     readonly hoverGround: string | null;
     readonly focusGround: string | null;
-    readonly shade: ThemeSpec["controls"]["field"]["shade"];
+    /** The inner shadow of the surface `field.shade` names (`"none"` without one). */
+    readonly shadeShadow: string;
     readonly focusLine: boolean;
     readonly focusWidth: number;
     readonly focusUsesRing: boolean;

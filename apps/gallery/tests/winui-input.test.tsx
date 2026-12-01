@@ -68,9 +68,12 @@ for (const scheme of ["light", "dark"] as const) {
   });
 }
 
-test("Gallery text fields keep their resting ground under the pointer and with the keys", async () => {
+test("Gallery text fields rest on field.ground under the inset shade, and keep it under the pointer and with the keys", async () => {
   const app = await opened("light");
   await app.setViewport(900, 1400);
+  // `field.shade: "inset"` lends its shadow only: the ground is the theme's `field.ground`.
+  const stated = dumped(app, "ground") as unknown as string;
+  for (const { frame } of fields) expect(ground(app, frame)).toBe(stated);
   const rest = fields.map(({ frame }) => ground(app, frame));
   for (const [index, { frame, keys }] of fields.entries()) {
     await app.hover(frame);
