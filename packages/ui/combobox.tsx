@@ -680,8 +680,8 @@ const fieldMinWidth = 160; // fixed: the least width beside a row's label, in a 
  * stronger under the pointer and while the list is open, the fields' focus edge while its input has the
  * keys; the input types inside it in the label size, the toggle (`ComboToggle`) at its end. As wide as a
  * select's trigger with a pointer, the row's on a touch screen and in a narrow window (`narrowWindow`),
- * where its row puts it under the label (`plainRow`'s `wide`). A placeholder that sums up the chosen
- * values (`filled`) reads as a value, in the text color.
+ * where the row puts it under the label. A placeholder that sums up the chosen values (`filled`)
+ * reads as a value, in the text color.
  *
  * Where the theme rests a picker as a standard button (`field.trigger`), the box rests and hovers as
  * that button, and shows the field's edge and focus line only while its input has the keys.

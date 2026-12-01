@@ -15,7 +15,6 @@ import {
 
 import {
   colors,
-  control,
   feedback,
   font,
   metrics,
@@ -28,6 +27,7 @@ import {
   TERMINAL_COLUMN,
   TERMINAL_GAP,
   TERMINAL_ROW,
+  type ResolvedSurface,
   type SurfaceRole,
 } from "../../theme";
 import { type Live, read } from "./utils";
@@ -36,11 +36,11 @@ const pointer = platform.desktop;
 
 /**
  * The page's density: compact with a pointer (desktops), roomier on a touch
- * screen. Section titles, surfaces, rows and their padding take these, so a
- * demo's sections read the same on every page. The sizes of the text are the
- * theme's typography roles (`title`, `detail`, `body`), `row` the tallest of
- * its three heights, the rest its `dimension.size.density`; read from the
- * theme in use, so a theme switch redraws what reads them.
+ * screen. Section titles, surfaces, rows and their padding take these, so
+ * every section a component or page draws spaces alike. The sizes of the text
+ * are the theme's typography roles (`title`, `detail`, `body`), `row` the
+ * tallest of its three heights, the rest its `dimension.size.density`; read
+ * from the theme in use, so a theme switch redraws what reads them.
  */
 export const density = {
   get title() {
@@ -173,22 +173,101 @@ export function sectionSurface(o?: SectionSurfaceOptions): ViewStyle {
   };
 }
 
+/** Props of `SurfaceFrame`. */
+export interface SurfaceFrameProps {
+  /** The resolved surface to paint (`surface(role)`). */
+  readonly look: ResolvedSurface;
+  /** Extra classes on the view. */
+  readonly class?: string;
+  /** Tailwind classes toggled on the view. */
+  readonly classList?: Record<string, boolean | null | undefined>;
+  /** The view's style; a caller that wants the surface's own style too puts it first. */
+  readonly style?: StyleProp<ViewStyle>;
+  /** The id UI tests find the view by. */
+  readonly testID?: string;
+  /** Content drawn in the surface. Read once. */
+  readonly children?: JSX.Element;
+}
+
 /**
- * A well inside a section (a preview, a panel of state, an image's frame):
- * the inset color a hair below the card, its hairline and inner shade, the
- * theme's `control` corners, and the edge `well.edge` draws (`none` where the
- * ground alone marks it).
+ * The one renderer of a resolved surface's GPU effect. An effect that reads its children draws
+ * them through `ShaderEffect`; one that reads what is behind the view draws under them; one that
+ * reads neither draws under them as a `Shader`. Without an effect, in the terminal or wherever
+ * shaders are unavailable, the same props paint a plain `View`.
  */
-export function insetSurface(): ViewStyle {
-  const edge = control("well").edge ?? undefined;
-  const inset = surface("inset");
-  return {
-    backgroundColor: inset.style.backgroundColor,
-    borderWidth: surfaceBorderWidth(edge),
-    borderColor: edge,
-    ...rounded(shape.control),
-    boxShadow: inset.style.boxShadow,
-  };
+export function SurfaceFrame(props: SurfaceFrameProps) {
+  // Read once in the body (`check:ui`); the surface's look is resolved by the caller.
+  const kids = props.children;
+  const effect = props.look.effect;
+  const { platformProps } = props.look;
+  if (effect && shadersAvailable() && !terminal) {
+    if (effect.sample === "content") {
+      return (
+        <ShaderEffect
+          source={effect.source}
+          uniforms={effect.uniforms}
+          maxSampleOffset={effect.maxSampleOffset}
+          {...platformProps}
+          testID={props.testID}
+          class={props.class}
+          classList={props.classList}
+          style={props.style}
+        >
+          {kids}
+        </ShaderEffect>
+      );
+    }
+    if (effect.sample === "backdrop") {
+      return (
+        <View
+          {...platformProps}
+          testID={props.testID}
+          class={props.class}
+          classList={props.classList}
+          style={props.style}
+        >
+          <ShaderEffect
+            source={effect.source}
+            uniforms={effect.uniforms}
+            maxSampleOffset={effect.maxSampleOffset}
+            style={{
+              position: "absolute",
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              pointerEvents: "none",
+            }}
+          />
+          {kids}
+        </View>
+      );
+    }
+    return (
+      <Shader
+        source={effect.source}
+        uniforms={effect.uniforms}
+        {...platformProps}
+        testID={props.testID}
+        class={props.class}
+        classList={props.classList}
+        style={props.style}
+      >
+        {kids}
+      </Shader>
+    );
+  }
+  return (
+    <View
+      {...platformProps}
+      testID={props.testID}
+      class={props.class}
+      classList={props.classList}
+      style={props.style}
+    >
+      {kids}
+    </View>
+  );
 }
 
 /** Props of `ThemedSurface`. */
@@ -197,16 +276,21 @@ export interface ThemedSurfaceProps {
   readonly role: SurfaceRole;
   /** Extra classes on the view. */
   readonly class?: string;
+  /** Tailwind classes toggled on the view. */
+  readonly classList?: Record<string, boolean | null | undefined>;
   /** Style laid over the surface's own style. */
   readonly style?: StyleProp<ViewStyle>;
+  /** The id UI tests find the view by. */
+  readonly testID?: string;
   /** Content drawn in the surface. Read once and passed to whichever view paints it. */
   readonly children?: JSX.Element;
 }
 
 /**
- * A view painted with one semantic surface. When that surface asks for a GPU effect and this
- * device can draw shaders, the effect samples the children; otherwise the same props paint a
- * plain view, including in the terminal and wherever shaders are unavailable.
+ * A view painted with one semantic surface (`SurfaceFrame`). When that surface asks for a GPU
+ * effect and this device can draw shaders, the effect samples what its `sample` says; otherwise
+ * the same props paint a plain view, including in the terminal and wherever shaders are
+ * unavailable.
  */
 export function ThemedSurface(props: ThemedSurfaceProps) {
   // Read once in the body (`check:ui`); reactive render reads `surface(role)` on theme switches.
@@ -215,58 +299,16 @@ export function ThemedSurface(props: ThemedSurfaceProps) {
     <>
       {() => {
         const s = surface(props.role);
-        const style = [s.style, props.style ?? null];
-        if (s.effect && shadersAvailable() && !terminal) {
-          if (s.effect.source.includes("sample_content")) {
-            return (
-              <ShaderEffect
-                source={s.effect.source}
-                uniforms={s.effect.uniforms}
-                maxSampleOffset={s.effect.maxSampleOffset}
-                {...s.platformProps}
-                class={props.class}
-                style={style}
-              >
-                {kids}
-              </ShaderEffect>
-            );
-          }
-          if (s.effect.source.includes("sample_backdrop")) {
-            return (
-              <View {...s.platformProps} class={props.class} style={style}>
-                <ShaderEffect
-                  source={s.effect.source}
-                  uniforms={s.effect.uniforms}
-                  maxSampleOffset={s.effect.maxSampleOffset}
-                  style={{
-                    position: "absolute",
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    pointerEvents: "none",
-                  }}
-                />
-                {kids}
-              </View>
-            );
-          }
-          return (
-            <Shader
-              source={s.effect.source}
-              uniforms={s.effect.uniforms}
-              {...s.platformProps}
-              class={props.class}
-              style={style}
-            >
-              {kids}
-            </Shader>
-          );
-        }
         return (
-          <View {...s.platformProps} class={props.class} style={style}>
+          <SurfaceFrame
+            look={s}
+            testID={props.testID}
+            class={props.class}
+            classList={props.classList}
+            style={[s.style, props.style ?? null]}
+          >
             {kids}
-          </View>
+          </SurfaceFrame>
         );
       }}
     </>
@@ -280,9 +322,6 @@ export const PILL_RADIUS = 999;
  * corners: none in the terminal, where a negative margin rounds away but
  * the padding stays a column, pushing the label in. */
 const ROW_BLEED = terminal ? 0 : 8;
-
-/** The room a stacked row leaves between its label and its control. */
-const STACKED_GAP = 8;
 
 /** The widest window that takes the phone's layout (a phone, or a narrow
  * desktop window), in points. */
@@ -301,43 +340,11 @@ const narrow = computed(() => !terminal && windowSize().width < NARROW);
 
 /**
  * Whether the window is narrow enough for the phone's layout, on every
- * tier: a row's wide control (`plainRow`'s `wide`, a combobox) goes under
- * its label. Never in a terminal, which wraps its rows instead. Reactive:
- * it follows the window's size.
+ * tier: a row's wide control (a combobox) goes under its label. Never in a
+ * terminal, which wraps its rows instead. Reactive: it follows the window's
+ * size.
  */
 export const narrowWindow = () => narrow();
-
-/** Options of `plainRow`. */
-export interface PlainRowOptions {
-  /** The first row of its list: no hairline above it. */
-  first?: boolean;
-  /** A row of values (`controlSize.line` high, no padding) rather than a control's. */
-  dense?: boolean;
-  /** Its control is as wide as it can be (a combobox): in a narrow window
-   * (`narrowWindow`: a phone, or a narrow desktop window) the control goes
-   * under its label, across the row, so the control's text is not cut
-   * short. */
-  wide?: boolean;
-}
-
-/**
- * A row of a list that takes no presses (a section's values, a row holding
- * a field): its items on one line, centered, a hairline above all but the
- * first (none in the terminal, whose rows are one row each). A `wide`
- * control goes under its label in a narrow window.
- */
-export function plainRow(o?: PlainRowOptions): ViewStyle {
-  const stacked = !!o?.wide && narrowWindow();
-  return {
-    minHeight: o?.dense ? controlSize.line : controlSize.row,
-    flexDirection: stacked ? "column" : "row",
-    alignItems: stacked ? "stretch" : "center",
-    gap: stacked ? STACKED_GAP : controlSize.gap,
-    paddingVertical: o?.dense ? 0 : controlSize.padding,
-    borderTopWidth: o?.first || terminal ? 0 : 1,
-    borderTopColor: colors.line,
-  };
-}
 
 /** Options of `listRow`. */
 export interface ListRowOptions {

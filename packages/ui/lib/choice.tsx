@@ -33,9 +33,6 @@ export const choiceLook = (): ChoiceLook => control("choice");
 /** A choice's variants: `default` a box or ring beside the label, `tile` the whole surface the control. */
 export type ChoiceVariant = "default" | "tile";
 
-/** The choice corner in points. */
-export const choiceCorner = (look: ChoiceLook): number => look.corner;
-
 /**
  * The edge's width a choice states: its own points, zero where the theme draws no edge.
  */

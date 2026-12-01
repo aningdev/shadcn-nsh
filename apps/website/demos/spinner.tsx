@@ -5,11 +5,11 @@ import type { JSX, ViewStyle } from "nsh";
 import { cleanup, mount, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import { insetSurface, sectionSurface } from "@/packages/ui/lib/surface";
+import { sectionSurface } from "@/packages/ui/lib/surface";
 import { Spinner, type SpinnerSize } from "@/packages/ui/spinner";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
-import { Log, Panel, Segmented, Split, ui } from "./stage";
+import { insetSurface, Log, Panel, Segmented, Split, ui } from "./stage";
 
 const SIZES = ["sm", "default", "lg"] as const;
 

@@ -5,11 +5,11 @@
 import type { JSX } from "nsh";
 import { mount, signal, Text, View } from "nsh";
 
-import { controlSize, plainRow, RowLabel, sectionSurface } from "@/packages/ui/lib/surface";
+import { controlSize, RowLabel, sectionSurface } from "@/packages/ui/lib/surface";
 import { Slider, type SliderValue } from "@/packages/ui/slider";
 
 import { DemoPage } from "./kit";
-import { desktop, Log, Panel, Split, ui } from "./stage";
+import { desktop, Log, Panel, plainRow, Split, ui } from "./stage";
 
 const show = (v: SliderValue) => (typeof v === "number" ? `${v}` : `${v[0]}–${v[1]}`);
 

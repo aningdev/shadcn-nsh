@@ -21,14 +21,13 @@ import {
 import {
   controlSize,
   density,
-  plainRow,
   RowDivider,
   RowLabel,
   sectionSurface,
 } from "@/packages/ui/lib/surface";
 import { Radio, RadioGroup } from "@/packages/ui/radio-group";
 
-import { Caption, DemoPage } from "../kit";
+import { Caption, DemoPage, plainRow } from "../kit";
 
 const pointer = platform.desktop;
 

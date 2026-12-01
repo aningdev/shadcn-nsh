@@ -18,12 +18,12 @@ import {
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
 import { Icon } from "@/packages/ui/lib/icons";
-import { controlSize, insetSurface, listRow, RowLabel } from "@/packages/ui/lib/surface";
+import { controlSize, listRow, RowLabel } from "@/packages/ui/lib/surface";
 import { Radio, RadioGroup, RadioRing } from "@/packages/ui/radio-group";
 import { Switch } from "@/packages/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
-import { DemoCard, DemoPage } from "../kit";
+import { DemoCard, DemoPage, insetSurface } from "../kit";
 
 const pointer = platform.desktop;
 /** The sizes of the page: a pointer's compact tier, a touch screen's roomier one. */

@@ -4,11 +4,11 @@
 // Every change is added to the inspector's log.
 import { mount, signal, Text, View } from "nsh";
 
-import { controlSize, plainRow, sectionSurface } from "@/packages/ui/lib/surface";
+import { controlSize, sectionSurface } from "@/packages/ui/lib/surface";
 import { TabTitle, Tabs, TabsContent, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { DemoPage, DemoSection } from "./kit";
-import { desktop, Log, Split, ui } from "./stage";
+import { desktop, Log, plainRow, Split, ui } from "./stage";
 
 // What each section shows: the app switches the content by its own value.
 const sections = [

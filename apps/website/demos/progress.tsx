@@ -6,13 +6,7 @@ import { type Tone, toneColor } from "@shadcn-nsh/theme";
 import { cleanup, mount, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import {
-  controlSize,
-  listRow,
-  plainRow,
-  RowLabel,
-  sectionSurface,
-} from "@/packages/ui/lib/surface";
+import { controlSize, listRow, RowLabel, sectionSurface } from "@/packages/ui/lib/surface";
 import {
   Progress,
   ProgressStep,
@@ -25,7 +19,7 @@ import {
 import { Switch } from "@/packages/ui/switch";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
-import { desktop, Log, Panel, Split, ui } from "./stage";
+import { desktop, Log, Panel, plainRow, Split, ui } from "./stage";
 
 const TONES: Tone[] = ["neutral", "accent", "info", "warning", "success", "destructive"];
 

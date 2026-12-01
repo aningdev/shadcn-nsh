@@ -18,10 +18,9 @@ import {
 import { signal, Scroll, Text, View } from "nsh";
 
 import { Icon } from "@/packages/ui/lib/icons";
-import { plainRow } from "@/packages/ui/lib/surface";
 import { TabTitle, TAB_ICON_ROOM, Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
-import { DemoCard, DemoPage } from "../kit";
+import { DemoCard, DemoPage, plainRow } from "../kit";
 import { settle, settleOn } from "./navigation-shared";
 
 const SECTIONS: { name: string; icon: IconNode; rows: [string, string][]; disabled?: boolean }[] = [

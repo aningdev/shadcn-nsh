@@ -19,7 +19,6 @@ import {
   TERMINAL_ROW,
 } from "../theme";
 import {
-  choiceCorner,
   choiceEdge,
   ChoiceLight,
   choiceLook,
@@ -167,7 +166,7 @@ export function CheckboxMark(props: { mark: CheckboxMarkKind } & ChoiceOptions) 
   const innerW = () => d().control - 2 * border();
   const innerH = () => d().height - 2 * border();
   const radius = () =>
-    props.round ? d().control / 2 : Math.round(choiceCorner(look()) * (props.scale ?? 1));
+    props.round ? d().control / 2 : Math.round(look().corner * (props.scale ?? 1));
   // Each part stays mounted while it fades out (unmounting it on the value
   // showed only the fade in).
   const on = follow(() => (props.mark ? 1 : 0));
@@ -279,7 +278,7 @@ function checkboxLook(o?: ChoiceOptions): CheckboxLook {
     get indicatorStyle(): ViewStyle {
       const { control: box, height } = dims(o?.scale);
       const look = choiceLook();
-      const corner = Math.round(choiceCorner(look) * (o?.scale ?? 1));
+      const corner = Math.round(look.corner * (o?.scale ?? 1));
       const glide = motion.indicatorGlide;
       return {
         width: box,

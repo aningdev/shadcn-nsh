@@ -730,26 +730,6 @@ export function fieldText(o?: FieldTextOptions): InputStyle {
   };
 }
 
-/** The room a multiline field keeps around the text it reports: padding above and below, and the
- * well's own edge (the terminal's edge is a cell, already inside the row). */
-export function multilineFieldPad(): number {
-  const text = fieldText({ multiline: true });
-  const room = (value: string | number | undefined) => (typeof value === "number" ? value : 0);
-  return (
-    room(text.paddingTop) +
-    room(text.paddingBottom) +
-    (terminal ? 0 : fieldEdgeThickness(fieldRecipe()))
-  );
-}
-
-/**
- * How tall a multiline field is for a reported content height: the text plus `multilineFieldPad`,
- * and no taller than `maxLines` field-heights (five, about the notes a form keeps on screen).
- */
-export function grownFieldHeight(contentHeight: number, maxLines = 5): number {
-  return Math.min(contentHeight + multilineFieldPad(), maxLines * fieldSize.height);
-}
-
 /**
  * A time field's well, the same one in `TimeField` and in the date picker's time row: a number input's frame, the
  * field's segments inside. It sits in the calendar's popup, so in dark it is shadcn's input there (`bg-input/30`, a

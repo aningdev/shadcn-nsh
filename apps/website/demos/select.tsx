@@ -6,7 +6,7 @@ import type { JSX } from "nsh";
 import { mount, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import { ListboxEmpty, ListboxHeader, listboxSearch, OptionRow } from "@/packages/ui/lib/listbox";
+import { ListboxEmpty, ListboxHeader, OptionRow } from "@/packages/ui/lib/listbox";
 import { listRow, RowLabel, sectionSurface } from "@/packages/ui/lib/surface";
 import {
   Select,
@@ -19,7 +19,7 @@ import {
 import { Switch } from "@/packages/ui/switch";
 
 import { DemoPage } from "./kit";
-import { buttonStyle, desktop, Log, Panel, Split, ui } from "./stage";
+import { buttonStyle, desktop, listboxSearch, Log, Panel, Split, ui } from "./stage";
 
 /**
  * The languages: each under its own name, with the English one under it where the two differ (a

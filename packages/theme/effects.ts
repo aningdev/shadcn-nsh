@@ -5,7 +5,12 @@
  * tests can read it. NSH supplies `nsh`, `uniforms`, `sample_content`, `sample_backdrop`,
  * `sample_from` and `sample_to` when it compiles a source.
  */
-import type { SurfaceEffectKind, SurfaceEffectSpec, ThemeSwitchKind } from "./schema";
+import type {
+  SurfaceEffectKind,
+  SurfaceEffectSpec,
+  SurfaceSample,
+  ThemeSwitchKind,
+} from "./schema";
 
 const HASH = /* wgsl */ `
 fn hash(p: vec2f) -> f32 {
@@ -35,10 +40,16 @@ fn noise(p: vec2f) -> f32 {
  */
 export const SURFACE_SHADERS: Record<
   SurfaceEffectKind,
-  { readonly source: string; readonly defaultIntensity: number; readonly maxSampleOffset: number }
+  {
+    readonly source: string;
+    readonly defaultIntensity: number;
+    readonly maxSampleOffset: number;
+    readonly sample: SurfaceSample;
+  }
 > = {
   "liquid-glass": {
     defaultIntensity: 0.35,
+    sample: "backdrop",
     // Bend 4.5pt + chroma 0.7pt stays inside this budget. Do not grow either without raising it.
     maxSampleOffset: 6,
     source: /* wgsl */ `
@@ -100,6 +111,7 @@ fn shade(uv: vec2f) -> vec4f {
   },
   "acrylic-noise": {
     defaultIntensity: 0.04,
+    sample: "none",
     // Pure grain + 1px specular highlight overlay; backdrop blur & tint live on the host layer.
     maxSampleOffset: 0,
     source: /* wgsl */ `${HASH}
@@ -120,6 +132,7 @@ fn shade(uv: vec2f) -> vec4f {
   },
   "specular-rim": {
     defaultIntensity: 0.4,
+    sample: "none",
     maxSampleOffset: 0,
     source: /* wgsl */ `
 struct Uniforms { intensity: f32 }
@@ -138,6 +151,7 @@ fn shade(uv: vec2f) -> vec4f {
   },
   "paper-grain": {
     defaultIntensity: 0.03,
+    sample: "none",
     maxSampleOffset: 0,
     source: /* wgsl */ `${NOISE}
 struct Uniforms { intensity: f32 }
@@ -186,7 +200,7 @@ fn shade(uv: vec2f) -> vec4f {
   },
 };
 
-/** A surface effect ready to hand to `ShaderEffect`. */
+/** A surface effect ready to hand to a surface renderer (`SurfaceFrame` in `lib/surface`). */
 export interface ResolvedSurfaceEffect {
   /** WGSL source (`fn shade`). */
   readonly source: string;
@@ -194,6 +208,8 @@ export interface ResolvedSurfaceEffect {
   readonly uniforms: { readonly intensity: number };
   /** How far, in points, samples may reach outside the view. */
   readonly maxSampleOffset: number;
+  /** What the shader reads: its children, what is behind the view, or nothing. */
+  readonly sample: SurfaceSample;
 }
 
 /** Resolve a surface effect spec to shader source and uniforms, or `null` when unset. */
@@ -206,6 +222,7 @@ export function resolveSurfaceEffect(
     source: spec.wgsl ?? built.source,
     uniforms: { intensity: spec.intensity ?? built.defaultIntensity },
     maxSampleOffset: built.maxSampleOffset,
+    sample: spec.sample ?? built.sample,
   };
 }
 

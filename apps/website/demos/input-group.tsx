@@ -25,6 +25,7 @@ import { cleanup, mount, signal, Text, View } from "nsh";
 
 import { Bubble, BubbleContent } from "@/packages/ui/bubble";
 import { buttonGlyph, RoundButton, roundButtonGlyph } from "@/packages/ui/button";
+import { grownFieldHeight } from "@/packages/ui/input";
 import {
   InputGroup,
   InputGroupAddon,
@@ -34,7 +35,6 @@ import {
   InputGroupTextarea,
 } from "@/packages/ui/input-group";
 import { Kbd, KbdGroup } from "@/packages/ui/kbd";
-import { grownFieldHeight } from "@/packages/ui/lib/field-look";
 import { Icon } from "@/packages/ui/lib/icons";
 import { sectionSurface } from "@/packages/ui/lib/surface";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/packages/ui/menu";

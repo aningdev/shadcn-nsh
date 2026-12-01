@@ -9,7 +9,7 @@ import { computed, platform, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { Icon } from "@/packages/ui/lib/icons";
-import { ListboxEmpty, ListboxHeader, listboxSearch, OptionRow } from "@/packages/ui/lib/listbox";
+import { ListboxEmpty, ListboxHeader, OptionRow } from "@/packages/ui/lib/listbox";
 import { controlSize, narrowWindow, RowLabel } from "@/packages/ui/lib/surface";
 import {
   Select,
@@ -20,7 +20,7 @@ import {
   SelectTrigger,
 } from "@/packages/ui/select";
 
-import { Caption, DemoCard, DemoPage } from "../kit";
+import { Caption, DemoCard, DemoPage, listboxSearch } from "../kit";
 
 const SORTS = [
   { value: "newest", title: "Newest first" },

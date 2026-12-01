@@ -59,7 +59,6 @@ import { Command, CommandEmpty, CommandRow, type CommandItem } from "@/packages/
 import { Input } from "@/packages/ui/input";
 import { ItemMedia } from "@/packages/ui/item";
 import { Icon } from "@/packages/ui/lib/icons";
-import { plainRow } from "@/packages/ui/lib/surface";
 import { Pressable } from "@/packages/ui/pressable";
 import { Progress } from "@/packages/ui/progress";
 import { Stat } from "@/packages/ui/stat";
@@ -70,7 +69,7 @@ import { TitleBar, WindowControls, WindowResizeEdges } from "@/packages/ui/title
 import { toast, Toaster } from "@/packages/ui/toast";
 import { Toolbar } from "@/packages/ui/toolbar";
 
-import { DemoPage } from "../kit";
+import { DemoPage, plainRow } from "../kit";
 import { Tip } from "./actions-shared";
 import { Appear } from "./apps-shared";
 import { CaptionLine, DeskCard } from "./desktop-shared";

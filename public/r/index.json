@@ -293,7 +293,7 @@
       "name": "field-look",
       "type": "registry:lib",
       "title": "Field frame",
-      "description": "The shared frame, well, text, size and time-field classes every text-input control reads.",
+      "description": "The shared frame, well, text and size classes every text-input control reads.",
       "files": [
         {
           "path": "packages/ui/lib/field-look.ts",
@@ -358,7 +358,7 @@
       "name": "surface",
       "type": "registry:lib",
       "title": "Surface",
-      "description": "Shared density scale, section and inset surfaces, plain and bleed rows, and toolbar track.",
+      "description": "Shared density scale, section surfaces, the one surface-effect renderer, list rows and toolbar track.",
       "files": [
         {
           "path": "packages/ui/lib/surface.tsx",
@@ -371,7 +371,7 @@
       "name": "listbox",
       "type": "registry:lib",
       "title": "Listbox",
-      "description": "Shared popup listbox look, option rows, chevron, clear button and search filter.",
+      "description": "Shared popup listbox look, option rows, chevron and clear button.",
       "files": [
         {
           "path": "packages/ui/lib/listbox.tsx",

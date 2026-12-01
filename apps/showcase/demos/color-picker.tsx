@@ -13,9 +13,8 @@ import {
   inkOn,
   type ColorFormat,
 } from "@/packages/ui/color-picker";
-import { insetSurface } from "@/packages/ui/lib/surface";
 
-import { Caption, DemoCard, DemoPage } from "../kit";
+import { Caption, DemoCard, DemoPage, insetSurface } from "../kit";
 
 // The presets are the app's content, not the interface's look.
 const SWATCHES = [
