@@ -122,20 +122,28 @@ function Environment() {
           value={String(Math.round(keyboardFrame().height))}
           unit="pt"
           tone={keyboardFrame().height > 0 ? "warning" : undefined}
-          width="50%"
+          style={{ width: "50%" }}
         />
-        <Stat label="Font scale" value={`${fontScale().toFixed(2)}×`} width="50%" />
+        <Stat label="Font scale" value={`${fontScale().toFixed(2)}×`} style={{ width: "50%" }} />
       </View>
       <Caption label="Size classes" note="Resize or rotate the window" />
       <View style={{ flexDirection: "row", gap: 12 }}>
-        <Stat label="Horizontal" value={capitalized(horizontalSizeClass())} width="50%" />
-        <Stat label="Vertical" value={capitalized(verticalSizeClass())} width="50%" />
+        <Stat
+          label="Horizontal"
+          value={capitalized(horizontalSizeClass())}
+          style={{ width: "50%" }}
+        />
+        <Stat label="Vertical" value={capitalized(verticalSizeClass())} style={{ width: "50%" }} />
       </View>
       <Caption label="Safe area insets" note="pt" />
       <View style={{ flexDirection: "row", gap: 8 }}>
         <Each of={insets()}>
           {(inset) => (
-            <Stat label={inset().label} value={String(Math.round(inset().value))} width="25%" />
+            <Stat
+              label={inset().label}
+              value={String(Math.round(inset().value))}
+              style={{ width: "25%" }}
+            />
           )}
         </Each>
       </View>

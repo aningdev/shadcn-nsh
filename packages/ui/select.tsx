@@ -134,11 +134,15 @@ export type SelectTriggerProps = {
    */
   invalid?: boolean;
   /** The app's own clear button lies over the end: room for it. */
-  clearable?: boolean;
+  clearSpace?: boolean;
   /** `pickerLook`'s `variant`: the field's well (the default) or an outline button, where the theme tells them apart (`field.trigger`). */
   variant?: PickerVariant;
   /** The chevron at the end (the default). */
   chevron?: boolean;
+  /** Tailwind classes on the trigger, after its look. */
+  class?: string;
+  /** Tailwind classes toggled on the trigger. */
+  classList?: Record<string, boolean | null | undefined>;
   /**
    * The trigger's own style, over its look. What places it where the app puts it (`flex*`, `width`,
    * `minWidth`, `maxWidth`, `alignSelf`, `margin*`) goes on the select's outermost view, the box the
@@ -243,15 +247,17 @@ export function SelectTrigger(props: SelectTriggerProps) {
   ctx.trigger.set(
     <Picker
       title={titleOf(ctx)}
-      placeholder={ctx.value() == null}
+      muted={ctx.value() == null}
       open={ctx.open()}
       disabled={field.disabled()}
       invalid={field.invalid()}
-      clearable={props.clearable ?? (ctx.root.cleanable && ctx.value() != null)}
+      clearSpace={props.clearSpace ?? (ctx.root.cleanable && ctx.value() != null)}
       icon={props.icon}
       lead={props.lead}
       variant={props.variant}
       chevron={props.chevron}
+      class={props.class}
+      classList={props.classList}
       style={splitTriggerStyle(props.style).look}
       ref={(picker) => {
         pickerRef.set(picker);
@@ -404,8 +410,9 @@ export interface PickerProps {
   /** The trigger is off: `disabledStyle` dims it to half, and it takes no press nor hover. */
   disabled?: boolean;
   /** The title stands in for a value (`"No due date"`): in the muted color, as shadcn's placeholders. */
-  placeholder?: boolean;
-  clearable?: boolean;
+  muted?: boolean;
+  /** The app's own clear button lies over the end: room for it. */
+  clearSpace?: boolean;
   invalid?: boolean;
   /** An icon before the title, in the muted color (none in the terminal). */
   icon?: IconNode;
@@ -451,7 +458,7 @@ export function Picker(props: PickerProps) {
       {...pickerLook({
         open: () => props.open,
         invalid: () => !!props.invalid,
-        clearable: () => !!props.clearable,
+        clearSpace: () => !!props.clearSpace,
         disabled: () => !!props.disabled,
         variant: props.variant,
         style: () => props.style ?? {},
@@ -468,12 +475,12 @@ export function Picker(props: PickerProps) {
           flex: 1,
           numberOfLines: 1,
           fontSize: fieldSize.font,
-          color: titleInk(!!props.placeholder, !!props.disabled),
+          color: titleInk(!!props.muted, !!props.disabled),
         }}
       >
         {props.title}
       </Text>
-      <Chevron open={props.open} hidden={props.clearable || props.chevron === false || terminal} />
+      <Chevron open={props.open} hidden={props.clearSpace || props.chevron === false || terminal} />
     </View>
   );
 }
@@ -501,7 +508,7 @@ interface PickerLookOptions {
   /** Edged in the danger tone, its focus edge too. */
   invalid?: Live<boolean>;
   /** A clear button lies over the end in place of the chevron: room for it. */
-  clearable?: Live<boolean>;
+  clearSpace?: Live<boolean>;
   /** Layout over the look (a width), or a function reading it; it may be a list. */
   style?: Live<StyleProp<ViewStyle>>;
   /**
@@ -549,7 +556,7 @@ function pickerLook(o?: PickerLookOptions) {
   const outline = o?.variant === "outline";
   return {
     get style(): ViewStyle {
-      const clearable = !!read(o?.clearable);
+      const clearSpace = !!read(o?.clearSpace);
       const field = fieldDrawn(control("field"));
       // A trigger that rests as a standard button draws both variants as one.
       const button = triggerIsButton();
@@ -571,8 +578,8 @@ function pickerLook(o?: PickerLookOptions) {
         // Room for the clear button, which goes over the trigger's end in place of the chevron. In the terminal the
         // select's own marks go over the end, each in a slot of three Cells: ` ▾ `, or ` ×  ▾ `.
         paddingEnd: terminal
-          ? (clearable ? 6 : 3) * TERMINAL_COLUMN
-          : clearable
+          ? (clearSpace ? 6 : 3) * TERMINAL_COLUMN
+          : clearSpace
             ? clearInset() + controlSize.clear + 8
             : triggerPadding(),
         ...(button
@@ -748,13 +755,13 @@ function triggerOf(ctx: SelectContextValue): JSX.Element {
   return (
     <Picker
       title={titleOf(ctx)}
-      placeholder={ctx.value() == null}
+      muted={ctx.value() == null}
       open={ctx.open()}
       disabled={field.disabled()}
       invalid={field.invalid()}
       accessibilityDescribedBy={describedBy()}
       // The clear button shows only while an item is chosen; until then the chevron stays.
-      clearable={ctx.root.cleanable && ctx.value() != null}
+      clearSpace={ctx.root.cleanable && ctx.value() != null}
     />
   );
 }

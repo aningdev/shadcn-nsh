@@ -2,7 +2,7 @@
 // color picker.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, StyleProp, TextStyle, ViewStyle } from "nsh";
+import type { JSX, StyleProp, TextProps, ViewProps, ViewStyle } from "nsh";
 import { context, split, View } from "nsh";
 import {
   HoverCard as BaseHoverCard,
@@ -50,6 +50,8 @@ export type PopoverProps = {
   closeDelay?: number;
   onOpen?: () => void;
   onClose?: () => void;
+  /** The user tried to close it (Escape, a press outside), in press mode; it never fires in
+   * `openOnHover` mode, where moving away and `onOpenChange` report the close. */
   onCancel?: () => void;
 };
 
@@ -88,7 +90,9 @@ export type PopoverContentProps = Omit<
 /**
  * What opens the popover: a button drawn by the trigger (a string is its label, `size="icon"` a
  * square one), or any other single element as the trigger itself (its press, focus, hover and
- * open state land on it, no view in between).
+ * open state land on it, no view in between). An element child keeps its own look and press, so
+ * the button props (`variant`, `size`, `icon`, `busy`, `disabled`, `expanded`) do not reach it;
+ * `class`, `classList`, `style`, `testID` and the accessibility props stay on it as given.
  */
 export type PopoverTriggerProps = Omit<ButtonProps, "children" | "size"> & {
   /** `icon`: a square `Button`, its width the default button's height, from `icon` (or an
@@ -103,23 +107,13 @@ export type PopoverTriggerProps = Omit<ButtonProps, "children" | "size"> & {
 };
 
 /** The header block of a panel (not an `nsh/base` part): the app's layout and type. */
-export type PopoverHeaderProps = {
+export type PopoverHeaderProps = Omit<ViewProps, "children"> & {
   children?: JSX.Element;
-  /** Tailwind classes on the block. */
-  class?: string | null;
-  /** Tailwind classes toggled on the block. */
-  classList?: Record<string, boolean | null | undefined>;
-  style?: StyleProp<ViewStyle>;
 };
 
-/** A panel's title: a string is text, anything else is drawn as given. */
-export type PopoverTitleProps = {
+/** A panel's title: a string is text, anything else is drawn as given (so the text props do not reach it). */
+export type PopoverTitleProps = Omit<TextProps, "children"> & {
   children?: string | JSX.Element;
-  /** Tailwind classes on the text a string child draws. */
-  class?: string | null;
-  /** Tailwind classes toggled on that text. */
-  classList?: Record<string, boolean | null | undefined>;
-  style?: StyleProp<TextStyle>;
 };
 
 /** A panel's quieter text under the title: as `PopoverTitle`. */
@@ -280,8 +274,14 @@ export function PopoverContent(props: PopoverContentProps) {
 
 /** The block around a panel's title and its description. */
 export function PopoverHeader(props: PopoverHeaderProps) {
+  const [, rest] = split(props, ["children", "class", "classList", "style"]);
   return (
-    <View class={joinClass(undefined, props.class)} classList={props.classList} style={props.style}>
+    <View
+      {...rest}
+      class={joinClass(undefined, props.class)}
+      classList={props.classList}
+      style={props.style}
+    >
       {props.children}
     </View>
   );
@@ -289,8 +289,10 @@ export function PopoverHeader(props: PopoverHeaderProps) {
 
 /** A panel's title; a string child is `Text` (give it the app's type with `style`). */
 export function PopoverTitle(props: PopoverTitleProps) {
+  const [, rest] = split(props, ["children", "class", "classList", "style"]);
   return (
     <AsText
+      {...rest}
       class={joinClass(undefined, props.class)}
       classList={props.classList}
       style={props.style}
@@ -302,8 +304,10 @@ export function PopoverTitle(props: PopoverTitleProps) {
 
 /** A panel's text under the title; as `PopoverTitle`. */
 export function PopoverDescription(props: PopoverDescriptionProps) {
+  const [, rest] = split(props, ["children", "class", "classList", "style"]);
   return (
     <AsText
+      {...rest}
       class={joinClass(undefined, props.class)}
       classList={props.classList}
       style={props.style}

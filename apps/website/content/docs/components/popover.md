@@ -101,10 +101,12 @@ while the popover is open: `secondary`, `outline` and `ghost` keep their hover f
 closes, while `default` and `destructive` keep their rest look, as in shadcn. A single element
 child is the trigger itself, with no wrapper: its look, `testID`, name, own press, hover,
 active and focus styles all stay, and `nsh/base` adds the open state to it, so `expandedStyle`
-and `expanded:` classes answer the popup. `variant`, `size`, `disabled` and `style` shape the
-button the trigger draws; `size="icon"` draws a square `Button`, its width the default button's
+and `expanded:` classes answer the popup. Every `Button` prop shapes the button the trigger draws
+(`variant`, `size`, `icon`, `busy`, `disabled`, `class`, `classList`, `style`, `testID`, the
+accessibility ones); `size="icon"` draws a square `Button`, its width the default button's
 height, from `icon` (or an element child), named by `accessibilityLabel` (or a string child) and
-filled while the popover is open. An element child brings its own look and `disabled`.
+filled while the popover is open. An element child brings its own look, name and press: the button
+props (`variant`, `size`, `icon`, `busy`, `disabled`, `expanded`) do not reach it.
 
 ```tsx
 <PopoverTrigger variant="outline">Filters</PopoverTrigger>
@@ -157,9 +159,9 @@ The root owns the open flag; `PopoverContent` mounts [`nsh/base` Popover](https:
 | `Popover`            | `open`, `defaultOpen`, `openOnHover`, `openDelay`, `closeDelay`, `onOpenChange`, `onOpen`, `onClose`, `onCancel`       | The root owns the open flag and the hover mode                                         |
 | `PopoverTrigger`     | every `Button` prop but `children`; `size` adds `"icon"`                                                               | A string child's `Button`, `size="icon"` a square one; an element child is the trigger |
 | `PopoverContent`     | `compact`, `width`, `class`, `style`, `placement`, `align`, `offset`, `margin`, `closeOnEscape`, `closeOnPressOutside` | The panel; `placement` through `closeOnPressOutside` are base's                        |
-| `PopoverHeader`      | `style`, `class`                                                                                                       | A `View` around a title and its description                                            |
-| `PopoverTitle`       | `style`, `class`                                                                                                       | A string is `Text`                                                                     |
-| `PopoverDescription` | `style`, `class`                                                                                                       | As `PopoverTitle`                                                                      |
+| `PopoverHeader`      | every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                      | A `View` around a title and its description                                            |
+| `PopoverTitle`       | every text prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                      | A string is `Text`                                                                     |
+| `PopoverDescription` | As `PopoverTitle`                                                                                                      | As `PopoverTitle`                                                                      |
 
 ### Popover
 
@@ -210,12 +212,9 @@ The root owns the open flag; `PopoverContent` mounts [`nsh/base` Popover](https:
 
 <!-- api:PopoverHeader -->
 
-| Prop        | Type                                           | Default |
-| ----------- | ---------------------------------------------- | ------- |
-| `children`  | `JSX.Element`                                  |         |
-| `class`     | `string \| null`                               |         |
-| `classList` | `Record<string, boolean \| null \| undefined>` |         |
-| `style`     | `StyleProp<ViewStyle>`                         |         |
+| Prop       | Type          | Default |
+| ---------- | ------------- | ------- |
+| `children` | `JSX.Element` |         |
 
 <!-- /api -->
 
@@ -223,11 +222,8 @@ The root owns the open flag; `PopoverContent` mounts [`nsh/base` Popover](https:
 
 <!-- api:PopoverTitle -->
 
-| Prop        | Type                                           | Default |
-| ----------- | ---------------------------------------------- | ------- |
-| `children`  | `string \| JSX.Element`                        |         |
-| `class`     | `string \| null`                               |         |
-| `classList` | `Record<string, boolean \| null \| undefined>` |         |
-| `style`     | `StyleProp<TextStyle>`                         |         |
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
 
 <!-- /api -->

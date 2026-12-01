@@ -1,23 +1,17 @@
 // A quiet state mark (dot + word).
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { StyleProp, TextStyle, ViewStyle } from "nsh";
+import type { TextStyle, ViewProps, ViewStyle } from "nsh";
 import { split, Text, View } from "nsh";
 
 import { colors, font, terminal, toneColor, type Tone } from "../theme";
 import { type Live, read } from "./lib/utils";
 
-/** A state mark: its word and the dot's tone. */
-export type StatusProps = {
+/** A state mark: its word and the dot's tone, plus every view prop. */
+export type StatusProps = Omit<ViewProps, "children"> & {
   label: string;
   /** The dot's and the word's tone: the text's quiet colors by default; a function is read where they are drawn. */
   tone?: Live<Tone>;
-  /** Tailwind classes on the row, after its look. */
-  class?: string;
-  /** Tailwind classes toggled on the row. */
-  classList?: Record<string, boolean | null | undefined>;
-  /** Style over the row. `style` wins over `class`. */
-  style?: StyleProp<ViewStyle>;
 };
 
 /** A state in a list row or a header, quieter than a `Badge`: a round dot

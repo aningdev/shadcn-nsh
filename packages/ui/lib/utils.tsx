@@ -2,8 +2,8 @@
 // (`Live`, `read`), and string-to-Text child wrapping (`AsText`).
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, StyleProp, TextStyle } from "nsh";
-import { Text } from "nsh";
+import type { JSX, StyleProp, TextProps, TextStyle } from "nsh";
+import { split, Text } from "nsh";
 
 /** A part's classes by name (`RichEditorClasses`'s `nodes`, `marks`): a node type's, a mark's. */
 export type PartMap = { [name: string]: string | null | undefined };
@@ -85,12 +85,11 @@ export type Live<T> = T | (() => T);
 export const read = <T,>(v: Live<T> | undefined): T | undefined =>
   typeof v === "function" ? (v as () => T)() : v;
 
-/** What `AsText` takes: the `Text` a string child draws in, its class and its style. */
-export type AsTextProps = {
-  class?: string;
-  /** Tailwind classes toggled on the text a string or number child draws. */
-  classList?: Record<string, boolean | null | undefined>;
-  style?: StyleProp<TextStyle>;
+/**
+ * What `AsText` takes: the text props, which a string or number child's `Text` wears, and any
+ * child to draw. An element child is drawn as it is, so the props of the text do not reach it.
+ */
+export type AsTextProps = Omit<TextProps, "children"> & {
   children?: string | number | JSX.Element;
 };
 
@@ -105,20 +104,21 @@ function draw(
   textClass?: string,
   style?: StyleProp<TextStyle>,
   classList?: Record<string, boolean | null | undefined>,
+  extra?: Partial<Omit<TextProps, "children" | "class" | "classList" | "style">>,
 ): JSX.Element {
   if (typeof kids === "string" || typeof kids === "number") {
     return (
-      <Text class={textClass} classList={classList} style={style}>
+      <Text {...extra} class={textClass} classList={classList} style={style}>
         {kids}
       </Text>
     );
   }
   if (Array.isArray(kids)) {
-    return kids.map((kid) => draw(kid, textClass, style, classList));
+    return kids.map((kid) => draw(kid, textClass, style, classList, extra));
   }
   if (typeof kids === "function") {
     const getter = kids as () => JSX.Element;
-    return () => draw(getter(), textClass, style, classList);
+    return () => draw(getter(), textClass, style, classList, extra);
   }
   return kids;
 }
@@ -136,12 +136,15 @@ function draw(
  * with none is read as the texts inside it, which is what the children drawn here say.
  */
 export function AsText(props: AsTextProps) {
+  // Everything but the text's own inputs goes on the `Text` as given. Read in place in the render
+  // below, as the children and the look are, so a prop that changes re-reads where it is applied.
+  const [, extra] = split(props, ["children", "class", "classList", "style"]);
   return (
     <>
       {(() => {
         // Read once, here where the children are drawn: each string or number becomes text,
         // anything else stays as it is.
-        return draw(props.children, props.class, props.style, props.classList);
+        return draw(props.children, props.class, props.style, props.classList, extra);
       })()}
     </>
   );

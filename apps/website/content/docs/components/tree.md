@@ -105,5 +105,18 @@ Uses `TreeRow` by default. Every prop of [`nsh/base` Tree](https://nsh.dev/eleme
 | Part            | Props                                                                                | Description                                                     |
 | --------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
 | `Tree`          | `items`, `defaultExpanded`, `renderItem`, `onSelect`, and every `nsh/base` Tree prop | The virtualized list of rows, in a card, `TreeRow` by default   |
-| `TreeRow`       | `entry`, `icon`, `tint`, `detail`                                                    | A row: its chevron, its icon, its label and a detail at the end |
+| `TreeRow`       | `entry`, `icon`, `tint`, `detail`, and every view prop                               | A row: its chevron, its icon, its label and a detail at the end |
 | `treeRowHeight` | —                                                                                    | A row's height: 28 with a pointer, 44 on a touch screen         |
+
+### TreeRow
+
+<!-- api:TreeRow -->
+
+| Prop     | Type        | Default |
+| -------- | ----------- | ------- |
+| `entry`  | `TreeEntry` |         |
+| `icon`   | `IconNode`  |         |
+| `tint`   | `string`    |         |
+| `detail` | `string`    |         |
+
+<!-- /api -->

@@ -278,8 +278,23 @@ export function RoundButton(props: RoundButtonProps) {
  * What a trigger's action takes: a string child wears the button, anything else presses where it
  * is. Every other view prop (`testID`, `class`, state styles, …) lands on the node it draws.
  */
-export type ActionProps = Omit<ViewProps, "children" | "onPress" | "onPressDown" | "onPressUp"> & {
+export type ActionProps = Omit<
+  ViewProps,
+  | "children"
+  | "onPress"
+  | "onPressDown"
+  | "onPressUp"
+  | "accessibilityLabel"
+  | "accessibilityHint"
+  | "role"
+> & {
   children?: string | JSX.Element;
+  /** What screen readers call it, as a button's `accessibilityLabel` (`null` says nothing, as the base's). */
+  accessibilityLabel?: string | null;
+  /** What activating it does, for screen readers (`null` says nothing, as the base's). */
+  accessibilityHint?: string | null;
+  /** What it is for screen readers (`null` says nothing, as the base's). */
+  role?: ViewProps["role"] | null;
   /** The button's variant, for a string child (default `secondary`).
    * @default "secondary"
    */
@@ -300,6 +315,9 @@ export function Action(props: ActionProps) {
     "variant",
     "disabled",
     "onPress",
+    "accessibilityLabel",
+    "accessibilityHint",
+    "role",
     "focusVisibleStyle",
   ]);
   return (
@@ -314,6 +332,9 @@ export function Action(props: ActionProps) {
               {...rest}
               variant={own.variant ?? "secondary"}
               disabled={own.disabled}
+              accessibilityLabel={own.accessibilityLabel ?? undefined}
+              accessibilityHint={own.accessibilityHint ?? undefined}
+              role={own.role ?? undefined}
               focusVisibleStyle={own.focusVisibleStyle}
               onPress={own.onPress}
             >
@@ -325,7 +346,9 @@ export function Action(props: ActionProps) {
           <View
             {...rest}
             accessible
-            role="button"
+            accessibilityLabel={own.accessibilityLabel ?? undefined}
+            accessibilityHint={own.accessibilityHint ?? undefined}
+            role={own.role ?? "button"}
             accessibilityState={{ disabled: own.disabled }}
             focusVisibleStyle={[focusRing(), own.focusVisibleStyle ?? null]}
             onPress={own.disabled ? undefined : own.onPress}

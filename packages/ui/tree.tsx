@@ -1,7 +1,7 @@
 // A tree: the row (`TreeRow`) and the `Tree` that wears it.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { StyleProp, ViewStyle } from "nsh";
+import type { ViewProps } from "nsh";
 import { platform, split, Text, View } from "nsh";
 import { Tree as BaseTree, type TreeEntry, type TreeProps as BaseTreeProps } from "nsh/base";
 
@@ -23,18 +23,15 @@ export type TreeProps = BaseTreeProps;
 /** A row of a tree (`renderRow`, `onSelect`), from `nsh/base`. */
 export type { TreeEntry };
 
-/** What a row draws besides the entry the tree gives it. */
-type TreeRowProps = {
+/**
+ * What a row draws besides the entry the tree gives it, plus every view prop (`class`,
+ * `testID`, the accessibility ones), spread on the row.
+ */
+export type TreeRowProps = Omit<ViewProps, "children"> & {
   entry: TreeEntry;
   icon?: IconNode;
   tint?: string;
   detail?: string;
-  /** Tailwind classes on the row, after its layout. */
-  class?: string;
-  /** Tailwind classes toggled on the row. */
-  classList?: Record<string, boolean | null | undefined>;
-  /** Over the row. */
-  style?: StyleProp<ViewStyle>;
 };
 
 /**
@@ -43,8 +40,10 @@ type TreeRowProps = {
  */
 export function TreeRow(props: TreeRowProps) {
   if (terminal) return <TerminalTreeRow {...props} />;
+  const [, rest] = split(props, ["entry", "icon", "tint", "detail", "class", "classList", "style"]);
   return (
     <View
+      {...rest}
       class={props.class}
       classList={props.classList}
       style={[
@@ -166,8 +165,10 @@ const treeFrameClass = "overflow-hidden rounded-(--radius-lg) border border-bord
  */
 function TerminalTreeRow(props: TreeRowProps) {
   const indent = props.entry.depth * 2 * TERMINAL_COLUMN;
+  const [, rest] = split(props, ["entry", "icon", "tint", "detail", "class", "classList", "style"]);
   return (
     <View
+      {...rest}
       class={props.class}
       classList={props.classList}
       style={[{ flexDirection: "row", alignItems: "center" }, props.style ?? null]}

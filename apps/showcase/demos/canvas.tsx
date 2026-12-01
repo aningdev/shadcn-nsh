@@ -233,13 +233,17 @@ function Dial() {
       />
       <View style={{ flexDirection: "row" }}>
         <Stat
-          width="33%"
+          style={{ width: "33%" }}
           label="Zone"
           value={zone() === "destructive" ? "Redline" : zone() === "warning" ? "High" : "Nominal"}
           tone={zone()}
         />
-        <Stat width="33%" label="Spool" value={`${(load() * 128).toLocaleString()} rpm`} />
-        <Stat width="33%" label="Limit" value="85 %" tone="destructive" />
+        <Stat
+          style={{ width: "33%" }}
+          label="Spool"
+          value={`${(load() * 128).toLocaleString()} rpm`}
+        />
+        <Stat style={{ width: "33%" }} label="Limit" value="85 %" tone="destructive" />
       </View>
     </SceneCard>
   );

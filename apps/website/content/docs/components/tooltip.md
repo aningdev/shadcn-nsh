@@ -134,9 +134,9 @@ part, which draws nothing for the hint's host to wrap.
 | Part             | Props                                                                                                                                              | Description                                                                            |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | `Tooltip`        | `open` / `defaultOpen`, `placement`, `align`, `offset`, `margin`, `delay`, `disabled`, `style`, `onOpenChange`, `onOpen`, `onClose`                | The root: it owns whether the hint shows, and renders one host view around its trigger |
-| `TooltipTrigger` | The host: `variant` (a string child's `Button`), `disabled`, `style`                                                                               | The element the hint hangs on                                                          |
+| `TooltipTrigger` | The host: a `Button`'s props for a string child, or the element itself                                                                             | The element the hint hangs on                                                          |
 | `TooltipContent` | The bubble: `rich`, `shortcut`, `title`, and base's `placement`, `align`, `offset`, `margin`, `delay`, `disabled`; alone, it is a host's `tooltip` | The hint itself, on the inverse surface                                                |
-| `TooltipRow`     | A `rich` bubble's row: `leading`, `note`, `class`, `classList`, `style`                                                                            | The label, its avatar or icon, and a muted note after it                               |
+| `TooltipRow`     | A `rich` bubble's row: `leading`, `note`, and every view prop                                                                                      | The label, its avatar or icon, and a muted note after it                               |
 
 ### Tooltip
 
@@ -166,12 +166,9 @@ part, which draws nothing for the hint's host to wrap.
 
 <!-- api:TooltipTrigger -->
 
-| Prop       | Type                                                                | Default       |
-| ---------- | ------------------------------------------------------------------- | ------------- |
-| `children` | `string \| JSX.Element`                                             |               |
-| `variant`  | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"secondary"` |
-| `disabled` | `boolean`                                                           |               |
-| `style`    | `StyleProp<ViewStyle>`                                              |               |
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
 
 <!-- /api -->
 
@@ -192,13 +189,10 @@ part, which draws nothing for the hint's host to wrap.
 
 <!-- api:TooltipRow -->
 
-| Prop        | Type                                           | Default |
-| ----------- | ---------------------------------------------- | ------- |
-| `children`  | `string \| JSX.Element`                        |         |
-| `leading`   | `JSX.Element`                                  |         |
-| `note`      | `string`                                       |         |
-| `class`     | `string`                                       |         |
-| `classList` | `Record<string, boolean \| null \| undefined>` |         |
-| `style`     | `StyleProp<ViewStyle>`                         |         |
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
+| `leading`  | `JSX.Element`           |         |
+| `note`     | `string`                |         |
 
 <!-- /api -->

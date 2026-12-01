@@ -482,7 +482,7 @@ function ThisWindow() {
       }
     >
       <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
-        <Stat label="Size" value={extent(state())} width="50%" />
+        <Stat label="Size" value={extent(state())} style={{ width: "50%" }} />
         <Stat
           label="Position"
           value={
@@ -490,10 +490,19 @@ function ThisWindow() {
               ? `${Math.round(state()!.bounds.origin.x)}, ${Math.round(state()!.bounds.origin.y)}`
               : "—"
           }
-          width="50%"
+          style={{ width: "50%" }}
         />
-        <Stat label="Display" value={state()?.display?.name || "—"} width="50%" truncate />
-        <Stat label="Scale" value={state() ? `${state()!.scaleFactor}×` : "—"} width="50%" />
+        <Stat
+          label="Display"
+          value={state()?.display?.name || "—"}
+          style={{ width: "50%" }}
+          truncate
+        />
+        <Stat
+          label="Scale"
+          value={state() ? `${state()!.scaleFactor}×` : "—"}
+          style={{ width: "50%" }}
+        />
       </View>
       <Tabs
         value={state()?.mode ?? "normal"}
@@ -655,14 +664,14 @@ function Inspector() {
       <View style={{ height: 1, backgroundColor: colors.line }} />
       <Group title="Statistics">
         <View style={{ flexDirection: "row", flexWrap: "wrap" }}>
-          <Stat label="Words" value={String(words())} width="50%" />
-          <Stat label="Characters" value={String(body().length)} width="50%" />
-          <Stat label="Reading time" value={`${minutes()} min`} width="50%" />
+          <Stat label="Words" value={String(words())} style={{ width: "50%" }} />
+          <Stat label="Characters" value={String(body().length)} style={{ width: "50%" }} />
+          <Stat label="Reading time" value={`${minutes()} min`} style={{ width: "50%" }} />
           <Stat
             label="Status"
             value={edited() ? "Edited" : "Saved"}
             tone={edited() ? "warning" : undefined}
-            width="50%"
+            style={{ width: "50%" }}
           />
         </View>
       </Group>

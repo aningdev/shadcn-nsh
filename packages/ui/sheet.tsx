@@ -1,7 +1,7 @@
 // A sheet: the panel (`sheetPanel`) and the parts that wear it. The grabber is this file's own.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, StyleProp, TextStyle, ViewStyle } from "nsh";
+import type { JSX, TextProps, ViewProps, ViewStyle } from "nsh";
 import { cleanup, context, keyboardFrame, safeArea, signal, split, View, windowSize } from "nsh";
 import {
   Sheet as BaseSheet,
@@ -22,7 +22,7 @@ import {
   surfaceBorderWidth,
   terminal,
 } from "../theme";
-import { Action, type ButtonVariant } from "./button";
+import { Action, type ButtonProps } from "./button";
 import { dialogText, dialogTitle } from "./dialog";
 import { backdrop } from "./lib/popup";
 import { createOpenState, type OpenState } from "./lib/state";
@@ -65,65 +65,45 @@ export type SheetContentProps = Omit<
   children?: JSX.Element;
 };
 
-/** What opens the sheet: a string is a `Button`'s label, anything else a pressable of its own. */
-export type SheetTriggerProps = {
+/**
+ * What opens the sheet: a string is a `Button`'s label, anything else a pressable of its own.
+ * An element child keeps its own look and press, so the button props (`variant`, `size`, `icon`,
+ * `busy`, `disabled`, `expanded`) do not reach it; `class`, `classList`, `style`, `testID` and the
+ * accessibility props land on whichever node the child is.
+ */
+export type SheetTriggerProps = Omit<ButtonProps, "children"> & {
   children?: string | JSX.Element;
-  variant?: ButtonVariant;
-  disabled?: boolean;
-  /** Tailwind classes on the trigger. */
-  class?: string;
-  /** Tailwind classes toggled on the trigger. */
-  classList?: Record<string, boolean | null | undefined>;
-  style?: StyleProp<ViewStyle>;
 };
 
 /** What closes the sheet: as `SheetTrigger`; `onPress` runs before it closes. */
 export type SheetCloseProps = SheetTriggerProps & {
+  /** Runs before the sheet closes. */
   onPress?: () => void;
 };
 
 /** The heading block of a sheet: a title and its description, 2 points apart. */
-export type SheetHeaderProps = {
+export type SheetHeaderProps = Omit<ViewProps, "children"> & {
   children?: JSX.Element;
-  /** Tailwind classes on the block. */
-  class?: string;
-  /** Tailwind classes toggled on the block. */
-  classList?: Record<string, boolean | null | undefined>;
-  style?: StyleProp<ViewStyle>;
 };
 
 /** The actions of a sheet, one under the other, each as wide as the panel, 8 points apart. */
-export type SheetFooterProps = {
+export type SheetFooterProps = Omit<ViewProps, "children"> & {
   children?: JSX.Element;
-  /** Tailwind classes on the column. */
-  class?: string;
-  /** Tailwind classes toggled on the column. */
-  classList?: Record<string, boolean | null | undefined>;
-  style?: StyleProp<ViewStyle>;
 };
 
 /**
  * A sheet's title, in `DialogTitle`'s type: 17 points with a pointer, 20 on a touch screen. A
  * string title also names the sheet's dialog for screen readers, unless `SheetContent` has an
- * `accessibilityLabel` of its own.
+ * `accessibilityLabel` of its own. An element child is drawn as given, so the text props do not
+ * reach it.
  */
-export type SheetTitleProps = {
+export type SheetTitleProps = Omit<TextProps, "children"> & {
   children?: string | JSX.Element;
-  /** Tailwind classes on the text a string child draws. */
-  class?: string;
-  /** Tailwind classes toggled on that text. */
-  classList?: Record<string, boolean | null | undefined>;
-  style?: StyleProp<TextStyle>;
 };
 
-/** A sheet's description, in `DialogDescription`'s type: the body size in the muted ink. */
-export type SheetDescriptionProps = {
+/** A sheet's description, in `DialogDescription`'s type: the body size in the muted ink. An element child is drawn as given, so the text props do not reach it. */
+export type SheetDescriptionProps = Omit<TextProps, "children"> & {
   children?: string | JSX.Element;
-  /** Tailwind classes on the text a string child draws. */
-  class?: string;
-  /** Tailwind classes toggled on that text. */
-  classList?: Record<string, boolean | null | undefined>;
-  style?: StyleProp<TextStyle>;
 };
 
 /** The root of a sheet's parts. */

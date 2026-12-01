@@ -122,9 +122,19 @@ function Transformable() {
         </View>
       </View>
       <View style={{ flexDirection: "row" }}>
-        <Stat width="33%" label="Drag" value={`${last().drag} pt`} />
-        <Stat width="33%" label="Scale" value={`${last().scale.toFixed(2)}×`} tone="accent" />
-        <Stat width="34%" label="Angle" value={`${Math.round(last().angle)}°`} tone="info" />
+        <Stat style={{ width: "33%" }} label="Drag" value={`${last().drag} pt`} />
+        <Stat
+          style={{ width: "33%" }}
+          label="Scale"
+          value={`${last().scale.toFixed(2)}×`}
+          tone="accent"
+        />
+        <Stat
+          style={{ width: "34%" }}
+          label="Angle"
+          value={`${Math.round(last().angle)}°`}
+          tone="info"
+        />
       </View>
       <Text style={{ fontSize: 13, lineHeight: 18, color: colors.mutedForeground }}>
         {hint(

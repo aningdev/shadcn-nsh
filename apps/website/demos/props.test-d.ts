@@ -10,7 +10,7 @@
  * Not applicable, listed here on purpose:
  *   - `badge`, `stat`, `status`, `spinner`, `plot`: pure upstream components (and
  *     plot's look helpers) with no `nsh/base` control underneath, so there is no base props
- *     type to keep.
+ *     type to keep. The pure view parts' own view props are asserted below.
  *   - `card`, `field`, `item`: composed of plain views and texts (`ViewProps`, `TextProps`),
  *     which carry no behaviour of their own; their axes are asserted below.
  *   - `color-picker`, `emoji-picker`: fixed compositions that wire `nsh/base` parts with
@@ -101,6 +101,42 @@ import type {
   TreeProps as BaseTreeProps,
 } from "nsh/base";
 
+import type {
+  AlertDialogTriggerProps,
+  CollapsingHeaderBackdropProps,
+  CollapsingHeaderBarProps,
+  CollapsingHeaderDescriptionProps,
+  CollapsingHeaderTitleProps,
+  ComboboxChipProps,
+  ComboboxGroupProps,
+  ComboboxTriggerProps,
+  ContextMenuTriggerProps,
+  DatePickerTriggerProps,
+  DialogCloseProps,
+  DialogFooterProps,
+  DialogTextProps,
+  DialogTriggerProps,
+  PopoverDescriptionProps,
+  PopoverHeaderProps,
+  PopoverTitleProps,
+  PopoverTriggerProps,
+  SheetCloseProps,
+  SheetDescriptionProps,
+  SheetFooterProps,
+  SheetHeaderProps,
+  SheetTitleProps,
+  SheetTriggerProps,
+  SpinnerProps,
+  SplitViewHeaderProps,
+  SplitViewTriggerProps,
+  StatProps,
+  StatusProps,
+  ToolbarButtonProps,
+  ToolbarOverflowProps,
+  TooltipRowProps,
+  TooltipTriggerProps,
+  TreeRowProps,
+} from "@/packages/ui";
 import type { AlertDialogRole } from "@/packages/ui/alert-dialog";
 import type { CommandEntry, CommandGroup, CommandItem, CommandRef } from "@/packages/ui/command";
 import type {
@@ -164,6 +200,7 @@ import type {
   MenuItemProps,
   MenuSeparatorProps,
   MenuSubContentProps,
+  MenuTriggerProps,
   NavPageProps,
   NavStackProps,
   NumberInputProps,
@@ -215,6 +252,13 @@ import type { MenuOpenChangeReason } from "@/packages/ui/menu";
 import type { TextViewClasses, TextViewImage, TextViewRef } from "@/packages/ui/text-view";
 
 type Assert<T extends true> = T;
+
+/** A part takes the three props every node of its own accepts: a class, a test id, a screen-reader name. */
+type TakesViewProps<P> = [Exclude<"class" | "testID" | "accessibilityLabel", keyof P>] extends [
+  never,
+]
+  ? true
+  : false;
 
 /**
  * After dropping the base keys the shell owns elsewhere, every remaining base prop is still
@@ -517,6 +561,51 @@ type _traceCollapsibleContent = Assert<
 type _tree = Assert<KeepsBase<BaseTreeProps, TreeProps, never>>;
 
 /**
+ * Every part that draws a view or a text takes the props of the node it draws, whichever part of a
+ * family it is: the open triggers and closes, the text and the blocks, and the plain views with no
+ * control underneath.
+ */
+type _viewPropParts = [
+  Assert<TakesViewProps<DialogTriggerProps>>,
+  Assert<TakesViewProps<DialogCloseProps>>,
+  Assert<TakesViewProps<DialogTextProps>>,
+  Assert<TakesViewProps<DialogFooterProps>>,
+  Assert<TakesViewProps<AlertDialogTriggerProps>>,
+  Assert<TakesViewProps<SheetTriggerProps>>,
+  Assert<TakesViewProps<SheetCloseProps>>,
+  Assert<TakesViewProps<SheetHeaderProps>>,
+  Assert<TakesViewProps<SheetFooterProps>>,
+  Assert<TakesViewProps<SheetTitleProps>>,
+  Assert<TakesViewProps<SheetDescriptionProps>>,
+  Assert<TakesViewProps<PopoverTriggerProps>>,
+  Assert<TakesViewProps<PopoverHeaderProps>>,
+  Assert<TakesViewProps<PopoverTitleProps>>,
+  Assert<TakesViewProps<PopoverDescriptionProps>>,
+  Assert<TakesViewProps<TooltipTriggerProps>>,
+  Assert<TakesViewProps<TooltipRowProps>>,
+  Assert<TakesViewProps<MenuTriggerProps>>,
+  Assert<TakesViewProps<ComboboxContentProps>>,
+  Assert<TakesViewProps<ComboboxTriggerProps>>,
+  Assert<TakesViewProps<ComboboxChipProps>>,
+  Assert<TakesViewProps<ComboboxGroupProps>>,
+  Assert<TakesViewProps<SelectTriggerProps>>,
+  Assert<TakesViewProps<DatePickerTriggerProps>>,
+  Assert<TakesViewProps<ContextMenuTriggerProps>>,
+  Assert<TakesViewProps<StatProps>>,
+  Assert<TakesViewProps<StatusProps>>,
+  Assert<TakesViewProps<SpinnerProps>>,
+  Assert<TakesViewProps<TreeRowProps>>,
+  Assert<TakesViewProps<CollapsingHeaderBackdropProps>>,
+  Assert<TakesViewProps<CollapsingHeaderDescriptionProps>>,
+  Assert<TakesViewProps<CollapsingHeaderBarProps>>,
+  Assert<TakesViewProps<CollapsingHeaderTitleProps>>,
+  Assert<TakesViewProps<SplitViewHeaderProps>>,
+  Assert<TakesViewProps<SplitViewTriggerProps>>,
+  Assert<TakesViewProps<ToolbarButtonProps>>,
+  Assert<TakesViewProps<ToolbarOverflowProps>>,
+];
+
+/**
  * `#10`: the `nsh/base` types a shell's props, ref and callbacks name are exported by the
  * component's own file, so a call site names them from its copy and never imports `nsh/base`. The
  * tab is `DockTabValue` because `DockTab` is the component the tab is drawn with.
@@ -754,4 +843,5 @@ export type {
   _toolbarSeparator,
   _tooltipContent,
   _tree,
+  _viewPropParts,
 };

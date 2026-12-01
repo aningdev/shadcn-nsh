@@ -2,7 +2,7 @@
 // are props (`shortcut`, `title`, `TooltipRow`), not looks an app reaches for.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, StyleProp, TextStyle, ViewStyle } from "nsh";
+import type { JSX, StyleProp, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { context, split, View } from "nsh";
 import {
   Tooltip as BaseTooltip,
@@ -11,7 +11,7 @@ import {
 } from "nsh/base";
 
 import { alpha, font, surface, surfaceBorderWidth } from "../theme";
-import { Button, type ButtonVariant } from "./button";
+import { Button, type ButtonProps } from "./button";
 import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
 import { AsText, joinClass } from "./lib/utils";
 
@@ -67,16 +67,14 @@ export type TooltipProps = {
   onClose?: () => void;
 };
 
-/** The host that shows the hint: a string is a `Button`'s label, anything else the element itself. */
-export type TooltipTriggerProps = {
+/**
+ * The host that shows the hint: a string is a `Button`'s label, anything else the element itself.
+ * An element child keeps its own look and press, so the button props (`variant`, `size`, `icon`,
+ * `busy`, `disabled`, `expanded`) do not reach it; `class`, `classList`, `style`, `testID` and the
+ * accessibility props land on whichever node the child is.
+ */
+export type TooltipTriggerProps = Omit<ButtonProps, "children"> & {
   children?: string | JSX.Element;
-  /** The button's variant, for a string child (default `secondary`).
-   * @default "secondary"
-   */
-  variant?: ButtonVariant;
-  /** The button takes no press (a string child). */
-  disabled?: boolean;
-  style?: StyleProp<ViewStyle>;
 };
 
 /**
@@ -96,18 +94,13 @@ export type TooltipContentProps = Omit<BaseTooltipProps, "children"> & {
 };
 
 /** A row of a `rich` bubble: a leading avatar or icon, its label, and a muted note after it. */
-export type TooltipRowProps = {
+export type TooltipRowProps = Omit<ViewProps, "children"> & {
   /** The row's label: a string is drawn in the bubble's text, anything else as given. */
   children?: string | JSX.Element;
   /** An avatar or an icon before the label. */
   leading?: JSX.Element;
   /** Muted text after the label: a time, a count, a shortcut. */
   note?: string;
-  /** Tailwind classes on the row. */
-  class?: string;
-  /** Tailwind classes toggled on the row. */
-  classList?: Record<string, boolean | null | undefined>;
-  style?: StyleProp<ViewStyle>;
 };
 
 /** The root of a tooltip's parts. */
@@ -192,7 +185,7 @@ export function TooltipContent(props: TooltipContentProps) {
 
 /** A row inside a `rich` bubble, after the title: an avatar or an icon, the label, and a note. */
 export function TooltipRow(props: TooltipRowProps) {
-  const [, rest] = split(props, ["children", "leading", "note", "class", "style"]);
+  const [, rest] = split(props, ["children", "leading", "note", "class", "classList", "style"]);
   return (
     <View
       {...rest}

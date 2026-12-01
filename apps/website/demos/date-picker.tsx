@@ -139,7 +139,7 @@ function App() {
               }}
             >
               <DatePickerTrigger
-                title={due() ? `${monthDay(due()!)}, ${due()!.slice(0, 4)}` : "No due date"}
+                children={due() ? `${monthDay(due()!)}, ${due()!.slice(0, 4)}` : "No due date"}
                 style={trigger}
               />
               <DatePickerContent
@@ -164,7 +164,9 @@ function App() {
                 log(`Stay → ${JSON.stringify(value)}`);
               }}
             >
-              <DatePickerTrigger title={stayTitle() ?? "Check-in – check-out"} style={trigger} />
+              <DatePickerTrigger style={trigger}>
+                {stayTitle() ?? "Check-in – check-out"}
+              </DatePickerTrigger>
               <DatePickerContent
                 range
                 numberOfMonths={wide() ? 2 : 1}
@@ -188,7 +190,9 @@ function App() {
                 log(`Meeting → ${JSON.stringify(value)}`);
               }}
             >
-              <DatePickerTrigger title={meetingTitle() ?? "Not scheduled"} style={trigger} />
+              <DatePickerTrigger style={trigger}>
+                {meetingTitle() ?? "Not scheduled"}
+              </DatePickerTrigger>
               <DatePickerContent
                 timePrecision="minute"
                 hourCycle={cycle()}

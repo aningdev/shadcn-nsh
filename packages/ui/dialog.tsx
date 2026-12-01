@@ -2,14 +2,10 @@
 // wear it below. `nsh/base`'s `Dialog` is the box; what this file adds is its card.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, StyleProp, TextStyle, ViewStyle } from "nsh";
+import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { context, platform, safeArea, Scroll, signal, split, View, windowSize } from "nsh";
 import type { Signal } from "nsh";
-import {
-  Dialog as BaseDialog,
-  type DialogChangeReason,
-  type DialogProps as BaseDialogProps,
-} from "nsh/base";
+import { Dialog as BaseDialog, type DialogProps as BaseDialogProps } from "nsh/base";
 
 import {
   colors,
@@ -21,10 +17,15 @@ import {
   shape,
   stroke,
 } from "../theme";
-import { Action, type ButtonVariant } from "./button";
+import { Action, type ButtonProps } from "./button";
 import { backdrop } from "./lib/popup";
 import { createOpenState, type OpenState } from "./lib/state";
 import { AsText } from "./lib/utils";
+
+/** Why a dialog's open state changed (`onOpenChange`'s `reason`): `nsh/base`'s reasons, under this part's name. */
+export type DialogOpenChangeReason = Parameters<
+  NonNullable<BaseDialogProps["onOpenChange"]>
+>[0]["reason"];
 
 /** The root: it owns whether the dialog is open, and nothing of how it looks. */
 export type DialogProps = {
@@ -32,7 +33,7 @@ export type DialogProps = {
   open?: boolean | null;
   defaultOpen?: boolean;
   children?: JSX.Element;
-  onOpenChange?: (event: { open: boolean; reason: DialogChangeReason }) => void;
+  onOpenChange?: (event: { open: boolean; reason: DialogOpenChangeReason }) => void;
   onOpen?: () => void;
   onClose?: () => void;
   onCancel?: () => void;
@@ -62,37 +63,35 @@ export type DialogContentProps = Omit<
   scroll?: boolean;
 };
 
-/** What opens the dialog: a string is a `Button`'s label, anything else a pressable of its own. */
-export type DialogTriggerProps = {
+/**
+ * What opens the dialog: a string is a `Button`'s label, anything else a pressable of its own.
+ * An element child keeps its own look and takes its own press, so the button props (`variant`,
+ * `size`, `icon`, `busy`, `disabled`, `expanded`) do not reach it; `class`, `classList`, `style`,
+ * `testID` and the accessibility props land on whichever node the child is.
+ */
+export type DialogTriggerProps = Omit<ButtonProps, "children"> & {
   children?: string | JSX.Element;
-  /** The button's variant, for a string child (default `secondary`).
-   * @default "secondary"
-   */
-  variant?: ButtonVariant;
-  disabled?: boolean;
-  style?: StyleProp<ViewStyle>;
 };
 
 /** What closes the dialog: as `DialogTrigger`; `onPress` runs before it closes. */
 export type DialogCloseProps = DialogTriggerProps & {
+  /** Runs before the dialog closes. */
   onPress?: () => void;
 };
 
-/** A text part of the card (`DialogTitle`, `DialogDescription`). */
-export type DialogTextProps = {
+/** A text part of the card (`DialogTitle`, `DialogDescription`). An element child is drawn as given, so the text props do not reach it. */
+export type DialogTextProps = Omit<TextProps, "children"> & {
   children?: string | JSX.Element;
-  style?: StyleProp<TextStyle>;
 };
 
 /** The row of actions at the card's end. */
-export type DialogFooterProps = {
+export type DialogFooterProps = Omit<ViewProps, "children"> & {
   children?: JSX.Element;
-  style?: StyleProp<ViewStyle>;
 };
 
 /** The root of a dialog's parts. */
 export function Dialog(props: DialogProps) {
-  const state = createOpenState<DialogChangeReason>(props);
+  const state = createOpenState<DialogOpenChangeReason>(props);
   const footer = signal<JSX.Element | null>(null);
   return (
     <DialogContext.Provider
@@ -186,12 +185,32 @@ export function DialogContent(props: DialogContentProps) {
 
 /** The card's title; a string child takes `dialogTitle`'s type, anything else is drawn as given. */
 export function DialogTitle(props: DialogTextProps) {
-  return <AsText style={[dialogTitle(), props.style ?? null]}>{props.children}</AsText>;
+  const [, rest] = split(props, ["children", "class", "classList", "style"]);
+  return (
+    <AsText
+      {...rest}
+      class={props.class}
+      classList={props.classList}
+      style={[dialogTitle(), props.style ?? null]}
+    >
+      {props.children}
+    </AsText>
+  );
 }
 
 /** The text under the title; a string child takes `dialogText`'s type, anything else as given. */
 export function DialogDescription(props: DialogTextProps) {
-  return <AsText style={[dialogText(), props.style ?? null]}>{props.children}</AsText>;
+  const [, rest] = split(props, ["children", "class", "classList", "style"]);
+  return (
+    <AsText
+      {...rest}
+      class={props.class}
+      classList={props.classList}
+      style={[dialogText(), props.style ?? null]}
+    >
+      {props.children}
+    </AsText>
+  );
 }
 
 /**
@@ -204,8 +223,12 @@ export function DialogDescription(props: DialogTextProps) {
  */
 export function DialogFooter(props: DialogFooterProps) {
   const ctx = useDialog();
+  const [, rest] = split(props, ["children", "class", "classList", "style"]);
   ctx.setFooter(
     <View
+      {...rest}
+      class={props.class}
+      classList={props.classList}
       style={[
         {
           flexDirection: "row",

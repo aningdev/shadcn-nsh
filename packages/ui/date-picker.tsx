@@ -92,20 +92,27 @@ export type DatePickerContentProps = Omit<
   children?: JSX.Element;
 };
 
-/** The pressed field: a `DateTrigger` (a calendar, the value or the placeholder, no chevron). */
+/**
+ * The pressed field: a `DateTrigger` (a calendar, the value or the placeholder, no chevron).
+ * `class`, `classList`, `style`, `testID` and the accessibility props land on it.
+ */
 export type DatePickerTriggerProps = {
   /** The id a `Label htmlFor` or a `FieldLabel` uses to reach this trigger. */
   id?: string;
   /** What it says instead of the value (default: the value, else the root's `placeholder`). */
-  title?: string;
+  children?: string;
   /** Draw the title as a placeholder (muted), whatever the value. */
-  placeholder?: boolean;
+  muted?: boolean;
   /** Edged in the danger tone. A wrapping `Field` is invalid too.
    * @default false
    */
   invalid?: boolean;
   /** The app's own clear button lies over the end: room for it (default: the root's `cleanable`). */
-  clearable?: boolean;
+  clearSpace?: boolean;
+  /** Tailwind classes on the trigger, after its look. */
+  class?: string;
+  /** Tailwind classes toggled on the trigger. */
+  classList?: Record<string, boolean | null | undefined>;
   /** The trigger's own style, over the look's. */
   style?: StyleProp<ViewStyle>;
   /** The id UI tests find the trigger by. */
@@ -163,24 +170,29 @@ export function DatePickerTrigger(props: DatePickerTriggerProps) {
   // Whether the part is a plain trigger the system can draw itself, plus the few props that
   // carry over to it. The content cannot inspect a child it does not own; the part says so here,
   // as getters: a later `invalid` or a `FieldLabel` naming the trigger reaches the content.
+  const kids = props.children;
   ctx.triggerInfo.set({
     plain: () =>
-      props.title == null &&
-      props.placeholder == null &&
+      kids == null &&
+      props.muted == null &&
       !field.invalid() &&
-      props.clearable == null &&
+      props.clearSpace == null &&
+      props.class == null &&
+      props.classList == null &&
       props.style == null,
     accessibilityLabel: () => props.accessibilityLabel ?? name(),
     testID: () => props.testID,
   });
   ctx.trigger.set(
     <DateTrigger
-      title={props.title ?? titleOf(ctx)}
-      placeholder={props.placeholder ?? ctx.value() == null}
+      title={typeof kids === "string" ? kids : titleOf(ctx)}
+      muted={props.muted ?? ctx.value() == null}
       open={ctx.open()}
       disabled={field.disabled()}
       invalid={field.invalid()}
-      clearable={props.clearable ?? (ctx.root.cleanable && ctx.value() != null)}
+      clearSpace={props.clearSpace ?? (ctx.root.cleanable && ctx.value() != null)}
+      class={props.class}
+      classList={props.classList}
       style={props.style}
       testID={props.testID}
       accessibilityLabel={props.accessibilityLabel ?? name()}
@@ -300,7 +312,7 @@ export function DatePickerContent(props: DatePickerContentProps) {
  * A date picker's trigger (`DatePicker`'s `trigger`), shadcn's, under every theme: `Picker`
  * led by a calendar in the muted color, the value in the text color or a
  * muted placeholder, and no chevron (a clear button goes over the end while
- * it has a value, `clearable`).
+ * it has a value, `clearSpace`).
  */
 export function DateTrigger(props: Omit<PickerProps, "icon" | "chevron" | "lead">) {
   // The calendar and the missing chevron are the trigger's own: every other prop is `Picker`'s.
@@ -397,12 +409,12 @@ function triggerOf(ctx: DatePickerContextValue): JSX.Element {
   return (
     <DateTrigger
       title={titleOf(ctx)}
-      placeholder={ctx.value() == null}
+      muted={ctx.value() == null}
       open={ctx.open()}
       disabled={field.disabled()}
       invalid={field.invalid()}
       // The clear button shows only while a value is chosen.
-      clearable={ctx.root.cleanable && ctx.value() != null}
+      clearSpace={ctx.root.cleanable && ctx.value() != null}
     />
   );
 }

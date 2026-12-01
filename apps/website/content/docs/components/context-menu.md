@@ -125,12 +125,12 @@ with it. `ContextMenuLabel` and `ContextMenuSubTrigger` take it as well.
 
 Row and popup looks come from Menu. Items, separators, labels and submenus are re-exported as `ContextMenu*` parts. There is no radio-group part: a `ContextMenuGroup` holds the rows, and each `ContextMenuRadioItem` carries its own `checked`.
 
-| Part                 | Props                                                                                                                                                    | Description                                                                            |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `ContextMenu`        | `open`, `defaultOpen`, `disabled`, `onOpenChange({ open, reason })`, `onOpen`, `onClose`, `onCancel`                                                     | Open state and the trigger slot                                                        |
-| `ContextMenuTrigger` | `children`, `style`                                                                                                                                      | Secondary click or long press; wraps its children, in a `View` when it takes a `style` |
-| `ContextMenuContent` | every `nsh/base` ContextMenu prop but open state, `disabled`, `trigger` and the lifecycle callbacks; `offset` (default 4), `popupStyle`, `backdropStyle` | The popup or sheet                                                                     |
-| `ContextMenuItem` …  | as the Menu counterparts                                                                                                                                 | Rows, labels, separators and submenus                                                  |
+| Part                 | Props                                                                                                                                                    | Description                                                                                           |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `ContextMenu`        | `open`, `defaultOpen`, `disabled`, `onOpenChange({ open, reason })`, `onOpen`, `onClose`, `onCancel`                                                     | Open state and the trigger slot                                                                       |
+| `ContextMenuTrigger` | `children`, and every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                                        | Secondary click or long press; wraps its children in a `View` when it has a look or a name of its own |
+| `ContextMenuContent` | every `nsh/base` ContextMenu prop but open state, `disabled`, `trigger` and the lifecycle callbacks; `offset` (default 4), `popupStyle`, `backdropStyle` | The popup or sheet                                                                                    |
+| `ContextMenuItem` …  | as the Menu counterparts                                                                                                                                 | Rows, labels, separators and submenus                                                                 |
 
 ### ContextMenu
 
@@ -163,11 +163,8 @@ Row and popup looks come from Menu. Items, separators, labels and submenus are r
 
 <!-- api:ContextMenuTrigger -->
 
-| Prop        | Type                                           | Default |
-| ----------- | ---------------------------------------------- | ------- |
-| `children`  | `JSX.Element`                                  |         |
-| `style`     | `StyleProp<ViewStyle>`                         |         |
-| `class`     | `string`                                       |         |
-| `classList` | `Record<string, boolean \| null \| undefined>` |         |
+| Prop       | Type          | Default |
+| ---------- | ------------- | ------- |
+| `children` | `JSX.Element` |         |
 
 <!-- /api -->
