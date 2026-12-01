@@ -1,6 +1,6 @@
-// Plot: what an app builds from `nsh/base/plot`'s parts and its own views, with no chart component
-// in between — the gallery's `Charts` page, rebuilt on this library's plot look (`plotGrid`,
-// `plotWash`, `plotCrossLine`, `plotAxisText`, …) and its `Card`, `Segmented` and `Button`.
+// Plot: what an app builds from `nsh/base/plot`'s parts and its own views, with the library's `Plot`
+// around them — the gallery's `Charts` page, rebuilt on this library's plot look (`plotGrid`,
+// `plotWash`, `plotHoverDot`, `plotAxisText`, …) and its `Card`, `Segmented` and `Button`.
 //
 // A live price streamed a tick a second, its newest point breathing and tagged in the gutter; an
 // order book's depth as steps either side of the spread, the side under the pointer read out; a
@@ -56,8 +56,6 @@ import {
   Treemap,
   categoryColors,
   plotBaseline,
-  plotCrossLine,
-  plotDotClass,
   plotGrid,
   plotHoverDot,
   plotReference,
@@ -276,8 +274,6 @@ function Live() {
               ? undefined
               : `${clock(START + shown().second)}: ${fixed(shown().price)}`,
         }}
-        {...plotCrossLine()}
-        dotClass={plotDotClass}
         tooltipPlacement="pointer"
         tooltipOffset={10}
         tooltipContent={
@@ -517,8 +513,6 @@ function Depth() {
                 ? undefined
                 : `${side() === "bid" ? "Bids" : "Asks"} to ${fixed(shown().price)}: ${count(shown().bid ?? shown().ask ?? 0)}`,
           }}
-          {...plotCrossLine()}
-          dotClass={plotDotClass}
           tooltipOffset={6}
           tooltipContent={
             <View style={tipCard()}>
@@ -777,8 +771,6 @@ function Drawdown() {
                 ? undefined
                 : `Day ${shown().day + 1}, $${count(shown().value)}, ${signed(shown().drawdown, 1)}%`,
           }}
-          {...plotCrossLine()}
-          dotClass={plotDotClass}
           onHoverChange={followTo("equity")}
           style={{ height: EQUITY_HEIGHT }}
         >
@@ -841,7 +833,6 @@ function Drawdown() {
                 ? undefined
                 : `Day ${shown().day + 1}, ${signed(shown().drawdown, 1)}% from the high`,
           }}
-          {...plotCrossLine()}
           dotClass="size-2 rounded-full border-2"
           onHoverChange={followTo("water")}
           style={{ height: WATER_HEIGHT, marginBottom: BELOW }}
@@ -1462,7 +1453,7 @@ function Sales() {
                 : `${shown().month}, ${shown().online}k online, ${shown().store}k in store`,
           }}
           // The band of the month under the pointer: a faint tint over it.
-          {...plotCrossLine({ band: true })}
+          crossLine="band"
           onHoverChange={({ index }) => hover.set(index)}
           focusVisibleStyle={focusRing(4)}
           style={{ height: SALES_HEIGHT, marginRight: AXIS + 8, marginBottom: BELOW }}
@@ -1693,7 +1684,7 @@ function Bridge() {
               shown() &&
               `${shown()!.name}: ${shown()!.kind === "total" ? millions(shown()!.end) : signedMillions(amount(shown()!))}`,
           }}
-          {...plotCrossLine({ band: true })}
+          crossLine="band"
           onHoverChange={({ index }) => hover.set(index)}
           focusVisibleStyle={focusRing(4)}
           style={{ height: BRIDGE_HEIGHT, marginRight: AXIS + 8, marginBottom: BELOW }}

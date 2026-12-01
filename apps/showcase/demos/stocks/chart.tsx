@@ -14,7 +14,6 @@ import {
   Plot,
   PlotAxis,
   plotAxisText,
-  plotCrossLine,
   plotGrid,
   plotHoverDot,
   plotWash,
@@ -235,7 +234,7 @@ export function Chart(props: { stock: Stock; height?: number }) {
             text: `${label(at(), period())}: ${p(at().c)}, ${signed(((at().c - before(at())) / before(at())) * 100)}%`,
           }}
           onHoverChange={({ index }) => cursor.set(index)}
-          {...plotCrossLine({ band: !intraday() })}
+          crossLine={intraday() ? "line" : "band"}
           style={{ height: PRICE_H, marginRight: GUTTER }}
         >
           <Grid y={priceTicks()} style={plotGrid()} />
@@ -320,7 +319,7 @@ export function Chart(props: { stock: Stock; height?: number }) {
           motion={motion}
           accessibilityLabel={`${props.stock.code} volume, ${period()}`}
           onHoverChange={({ index }) => cursor.set(index)}
-          {...plotCrossLine({ band: true })}
+          crossLine="band"
           style={{ height: VOLUME_H, marginRight: GUTTER }}
         >
           {/* A row's volume in one of two series, so each takes its tone. */}

@@ -4,6 +4,7 @@ import { colors } from "../../packages/theme";
 import {
   Avatar,
   Badge,
+  Bar,
   Button,
   Checkbox,
   Combobox,
@@ -17,12 +18,14 @@ import {
   DialogFooter,
   DialogTitle,
   DialogTrigger,
+  Grid,
   Input,
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
   InputGroupText,
+  Line,
   Menu,
   MenuCheckboxItem,
   MenuContent,
@@ -30,6 +33,7 @@ import {
   MenuLabel,
   MenuSeparator,
   MenuTrigger,
+  Plot,
   Popover,
   PopoverContent,
   PopoverTrigger,
@@ -56,7 +60,16 @@ import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
+  plotGrid,
+  seriesColor,
 } from "../../packages/ui";
+
+/** The gallery plot's rows: three months of sales, in thousands. */
+const PLOT_ROWS = [
+  { month: "Jan", online: 40 },
+  { month: "Feb", online: 62 },
+  { month: "Mar", online: 78 },
+];
 
 function Section(props: { title: string; children: unknown }) {
   return (
@@ -316,6 +329,24 @@ function App() {
                 <SheetClose>Done</SheetClose>
               </SheetContent>
             </Sheet>
+          </View>
+        </Section>
+
+        <Section title="Plot">
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
+            <Plot data={PLOT_ROWS} y="online" style={{ width: 260, height: 120 }}>
+              <Grid y={[40, 60, 80]} style={plotGrid()} />
+              <Line style={{ stroke: seriesColor(0), strokeWidth: 2 }} />
+            </Plot>
+            <Plot
+              data={PLOT_ROWS}
+              xScale={{ type: "band" }}
+              crossLine="band"
+              style={{ width: 260, height: 120 }}
+            >
+              <Grid y={[40, 60, 80]} style={plotGrid()} />
+              <Bar value="online" style={{ fill: seriesColor(0) }} />
+            </Plot>
           </View>
         </Section>
 

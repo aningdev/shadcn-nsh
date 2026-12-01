@@ -30,7 +30,7 @@ import { Plot, seriesColor, plotGrid } from "@/components/ui/plot";
 ```
 
 ```tsx
-<Plot data={rows} band style={{ height: 160 }}>
+<Plot data={rows} xScale={{ type: "band" }} style={{ height: 160 }}>
   <Grid y={[0, 50, 100]} style={plotGrid()} />
   <Bar value="online" style={{ fill: seriesColor(0) }} />
 </Plot>
@@ -63,9 +63,17 @@ import { Plot, seriesColor, plotGrid } from "@/components/ui/plot";
 
 ### Cross line
 
+Every `Plot` draws the library's cross line under the pointer: a hairline of the text color at 22%.
+Over bars, `crossLine="band"` makes it a faint band the width of a bar's band; `crossLine={false}`
+leaves it out.
+
 ```tsx
-<Plot data={rows} y="price" {...plotCrossLine()} dotClass={plotDotClass}>
-  <Line />
+<Plot data={rows} xScale={{ type: "band" }} crossLine="band" style={{ height: 160 }}>
+  <Bar value="online" style={{ fill: seriesColor(0) }} />
+</Plot>
+
+<Plot data={rows} y="price" crossLine={false}>
+  <Line style={{ stroke: seriesColor(0), strokeWidth: 2 }} />
 </Plot>
 ```
 
@@ -223,13 +231,25 @@ so a day's candle and its volume bar are one color.
 
 ## API
 
-Uses `plotCrossLine` and `plotDotClass` by default. Every prop of [`nsh/base/plot` Plot](https://nsh.dev/elements/plot) passes through.
+`Plot` wears the library's hover parts: the cross line under the pointer (`crossLine`) and a
+10-point ringed dot. Every prop of [`nsh/base/plot` Plot](https://nsh.dev/elements/plot) passes
+through, the cross line's own `crossLineClass` and `crossLineStyle` too, which go over the look.
 
 `Plot` does not expose its scales or a canvas the app can paint on. The geometry, including the insets the axis labels take, is computed in `nsh/base` (`references/nsh/crates/nsh-base/src/plot/mod.rs`: the plot around line 800, the y insets around 803–812, the y map around 902–926, and `.child` around 1361; `axis.rs` `label_insets` around line 474). Copying that inset in JavaScript would drift from the line, so this library does not add an overlay hook. A wash over a band is `plotWash`.
 
 Also export `Legend` for a colored square and label beside a chart.
 
-| Part     | Props              | Description                                        |
-| -------- | ------------------ | -------------------------------------------------- |
-| `Plot`   | `band` (`boolean`) | Uses `plotCrossLine` and `plotDotClass` by default |
-| `Legend` |                    | A colored square and label beside a chart          |
+| Part     | Props                                                       | Description                                                 |
+| -------- | ----------------------------------------------------------- | ----------------------------------------------------------- |
+| `Plot`   | `crossLine` (`false \| "line" \| "band"`, default `"line"`) | The cross line under the pointer; a mark styles its own dot |
+| `Legend` |                                                             | A colored square and label beside a chart                   |
+
+### Plot
+
+<!-- api:Plot -->
+
+| Prop        | Type                        | Default  |
+| ----------- | --------------------------- | -------- |
+| `crossLine` | `false \| "line" \| "band"` | `"line"` |
+
+<!-- /api -->

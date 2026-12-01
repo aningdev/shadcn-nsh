@@ -1,9 +1,11 @@
-// A plot: every mark of `nsh/base/plot` re-exported with the look this library gives them (series
-// and category colors, grid, baseline, cross line, hover dot, wash, axis text, tooltip), plus `Legend`.
+// A plot: `nsh/base/plot`'s marks re-exported, and its `Plot` as a shell that wears the library's
+// cross line and hover dot, with the look this library gives every mark (series and category
+// colors, grid, baseline, wash, axis text, tooltip), plus `Legend`.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import { split, Text, View } from "nsh";
 import type { StyleProp, TextStyle, ViewStyle } from "nsh";
+import { Plot as BasePlot, type PlotProps as BasePlotProps } from "nsh/base/plot";
 
 import {
   alpha,
@@ -27,7 +29,6 @@ export {
   Grid,
   Line,
   Pie,
-  Plot,
   PlotAppearScope,
   PlotAxis,
   PlotLabel,
@@ -36,8 +37,45 @@ export {
   Rule,
   Sankey,
   Treemap,
-  type PlotProps,
 } from "nsh/base/plot";
+
+/**
+ * How a plot shows the row under the pointer: `"line"` (default) a hairline over a line or an
+ * area, `"band"` a faint band the width of a bar's band over bars, `false` none.
+ */
+export type PlotCrossLine = false | "line" | "band";
+
+/**
+ * A plot's props. `nsh/base`'s every prop passes through; `crossLine` says which cross line the
+ * pointer draws, and the cross line's own `crossLineClass` / `crossLineStyle` go over its look, as
+ * they do on a `nsh/base` plot. A mark still styles its own hover dot (`hoverDotClass` /
+ * `hoverDotStyle`).
+ */
+export type PlotProps<T = any> = BasePlotProps<T> & {
+  /** Which cross line the pointer draws. `false` leaves it out, for a plot whose bars need none.
+   * @default "line"
+   */
+  crossLine?: PlotCrossLine;
+};
+
+/**
+ * A plot (`nsh/base`'s `Plot`) wearing this library's hover parts: the cross line under the pointer
+ * (a hairline by default, a band over bars; `crossLine`) and the hover's dot, 10 points and ringed.
+ * Every base prop passes through, so an app sizes it and gives it its marks; a mark whose dot needs
+ * its series' color styles it (`hoverDotStyle={plotHoverDot(color)}`, as the demos do).
+ */
+export function Plot<T = any>(props: PlotProps<T>) {
+  const [own, rest] = split(props, ["crossLine", "dotClass", "crossLineClass", "crossLineStyle"]);
+  const line = () => plotCrossLineLook(own.crossLine);
+  return (
+    <BasePlot
+      {...rest}
+      dotClass={own.dotClass === undefined ? plotDotClass : own.dotClass}
+      crossLineClass={own.crossLineClass ?? line()?.crossLineClass}
+      crossLineStyle={own.crossLineStyle ?? line()?.crossLineStyle}
+    />
+  );
+}
 
 /**
  * A colored square and a label, for chart legends (the label alone in the
@@ -79,7 +117,7 @@ export function Legend(props: {
 }
 
 // Shared plot primitives
-// Demos, the showcase and gallery read the series colors and the chart marks' look.
+// Demos, the showcase and gallery read the series colors and the chart marks' own look.
 
 /** The series' colors, in order (`theme.json`'s `chart-1` to `chart-5`):
  * the brand's citrus first, then graphite from dark to light, so one series
@@ -139,11 +177,11 @@ export const plotReference = (color?: string) => ({
 });
 
 /**
- * The cross line under the pointer (spread it on the `Plot`): a hairline of
+ * The cross line under the pointer (`Plot`'s `crossLine`): a hairline of
  * the text color at 22% over a line or an area; `band`, a faint band (5%)
  * the width of a bar's band, over bars.
  */
-export function plotCrossLine(o?: { band?: boolean }) {
+function plotCrossLine(o?: { band?: boolean }) {
   return {
     crossLineClass: o?.band ? "w-full h-full" : "w-px h-full",
     get crossLineStyle(): ViewStyle {
@@ -152,8 +190,12 @@ export function plotCrossLine(o?: { band?: boolean }) {
   };
 }
 
+/** A plot's cross line for its `crossLine`, read where the plot is drawn. */
+const plotCrossLineLook = (crossLine: PlotCrossLine | undefined) =>
+  crossLine === false ? undefined : plotCrossLine({ band: crossLine === "band" });
+
 /** The hover's dot (a `Plot`'s `dotClass`): 10 points, ringed. */
-export const plotDotClass = "size-2.5 rounded-full border-2";
+const plotDotClass = "size-2.5 rounded-full border-2";
 
 /** The hover's dot on a line (`hoverDotStyle`): its series' color, ringed in
  * the inset's, so it cuts out of the line. */
