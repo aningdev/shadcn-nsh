@@ -155,8 +155,8 @@ function fieldEdge(o: FieldLookOptions | undefined): string {
  * the theme states `"none"` or the surface has no shadow.
  */
 export function insetShade(): ViewStyle {
-  const { shadeShadow } = fieldRecipe();
-  return shadeShadow === "none" ? {} : { boxShadow: shadeShadow };
+  const { shadow } = fieldRecipe();
+  return shadow === "none" ? {} : { boxShadow: shadow };
 }
 
 /** A field with the keys: the theme's focus ground (a ghost field keeps none) and focus edge. */
@@ -181,7 +181,7 @@ export function fieldFrame(o: FieldLookOptions | undefined): ViewStyle {
   const face = ghost ? { backgroundColor: "transparent" } : { backgroundColor: field.ground };
   // Recessed while editable; a read-only, disabled or ghost field lies flat. Under the focus,
   // whose ring or line takes the shadow over.
-  const shade = off || flat || ghost ? undefined : field.shadeShadow;
+  const shade = off || flat || ghost ? undefined : field.shadow;
   const restEdge: ViewStyle =
     field.width === 0 || off
       ? fieldShade(shade)

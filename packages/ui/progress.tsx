@@ -441,8 +441,8 @@ function progressStepsLook(): ProgressStepsLook {
       // gives it, and the shade its face hangs off.
       backgroundColor: choiceW.face ?? "transparent",
       backgroundImage: "none",
-      borderColor: choiceW.edgeColor ?? "transparent",
-      boxShadow: choiceW.shadeShadow,
+      borderColor: choiceW.edge.color ?? "transparent",
+      boxShadow: choiceW.shadow,
       // The step's state is the app's (`done` / `current` / `upcoming`), not a press or hover `nsh`
       // draws, so it is read here rather than said in a state style.
       ...(state === "current" ? { borderColor: colors.brand } : {}),

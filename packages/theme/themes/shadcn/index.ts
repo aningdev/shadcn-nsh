@@ -193,7 +193,7 @@ export const shadcn = defineTheme({
     rail: {
       face: "muted",
       shade: "none",
-      edge: { color: "none", width: 0 },
+      edge: { color: "none" },
     },
     slider: {
       knob: {

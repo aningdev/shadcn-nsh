@@ -21,7 +21,7 @@ describe("terminal control metrics", () => {
   });
 
   test("controlHeight and metrics read those helpers", () => {
-    const source = fs.readFileSync(path.join(repo, "packages/theme/theme.ts"), "utf8");
+    const source = fs.readFileSync(path.join(repo, "packages/theme/runtime/metrics.ts"), "utf8");
     expect(source).toContain(
       "controlHeights(terminal, activeSpec().metrics.height[tier], TERMINAL_ROW)",
     );

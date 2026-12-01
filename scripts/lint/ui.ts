@@ -31,6 +31,11 @@ function colourSources(): string[] {
       .map((file) => path.relative(repo, file)),
     "packages/theme/theme.ts",
     "packages/theme/index.ts",
+    ...fs
+      .readdirSync(path.join(repo, "packages/theme/runtime"))
+      .filter((file) => file.endsWith(".ts"))
+      .sort()
+      .map((file) => `packages/theme/runtime/${file}`),
   ];
 }
 
