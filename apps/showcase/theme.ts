@@ -56,27 +56,31 @@ export function choosePalette(id: PaletteId) {
   void Storage.setItem(PALETTE_KEY, id);
 }
 
-/** A document, as far as this module needs one: `#app`, the element the player draws an app into. */
-type Page = { getElementById(id: string): { style: { visibility: string } } | null };
+/** `#app`, the element the player draws an app into. */
+type Frame = { style: { visibility: string } };
 
-/** The app as the browser runs it: the page it is in (the player gives an app a page of its own, an
- * iframe, so the page carrying `#app` is usually the one around it), the document itself when the
- * app runs in the page's own realm, and that page's storage for the site's palette. Nothing on a
- * native target. */
-const view = globalThis as unknown as {
-  document?: Page;
-  parent?: { document?: Page };
+/** A window, as far as this module needs one: its document's `#app`, its frames, and the storage
+ * the site keeps the palette in. */
+type Window = {
+  document?: { getElementById(id: string): Frame | null };
+  requestAnimationFrame?(callback: () => void): number;
   localStorage?: { getItem(key: string): string | null };
 };
 
-/** The element the app draws into: `#app` of the document around it, else of its own. */
-function frame(): { style: { visibility: string } } | null {
-  for (const page of [view.parent?.document, view.document]) {
-    const element = page?.getElementById("app");
-    if (element) return element;
+/** The app as the browser runs it: the page it is in (the player gives an app a page of its own, an
+ * iframe, so the page carrying `#app` is usually the one around it), and the window itself when the
+ * app runs in the page's own realm. Nothing on a native target. */
+const view = globalThis as unknown as Window & { parent?: Window };
+
+/** The page the app draws into: `#app` and the window that renders it — the window around the
+ * app's, else its own. */
+const page = ((): { frame: Frame; window: Window } | null => {
+  for (const window of [view.parent, view]) {
+    const frame = window?.document?.getElementById("app");
+    if (window && frame) return { frame, window };
   }
   return null;
-}
+})();
 
 /** The website's palette, if the page this app runs in has one chosen; none elsewhere. */
 function sitePalette(): string | null {
@@ -94,8 +98,7 @@ function paletteOf(stored: string | null): PaletteId | null {
 
 // The page is hidden before the app's first frame; `start` shows it once the palette is in. A
 // native target has no page: nothing is hidden, and the app draws as soon as it mounts.
-const app = frame();
-if (app) app.style.visibility = "hidden";
+if (page) page.frame.style.visibility = "hidden";
 
 void start();
 
@@ -127,17 +130,27 @@ async function start() {
   }
 }
 
-/** Shows the page, once the theme has been drawn when one was chosen: `setTheme` reaches the views
- * one render behind it, so two frames. */
+/** Shows the page, once the theme has been drawn when one was chosen: `selectTheme` reaches the
+ * views one render behind it, so two frames of the page that shows them. */
 function show(themed: boolean) {
-  if (!app) return;
+  if (!page) return;
   if (!themed) {
-    app.style.visibility = "";
+    page.frame.style.visibility = "";
     return;
   }
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      app.style.visibility = "";
-    });
+  void twoFrames().then(() => {
+    page.frame.style.visibility = "";
+  });
+}
+
+/** Resolves after two frames of the page that holds `#app`: the player's realm iframe is
+ * `display: none`, and Firefox runs no `requestAnimationFrame` in a frame that is not rendered
+ * (#428), so the app's own frames would never come. */
+function twoFrames() {
+  const frames = page?.window.requestAnimationFrame
+    ? (callback: () => void) => page.window.requestAnimationFrame!(callback)
+    : requestAnimationFrame;
+  return new Promise<void>((resolve) => {
+    frames(() => frames(() => resolve()));
   });
 }
