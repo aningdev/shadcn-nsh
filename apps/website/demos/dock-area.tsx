@@ -1,16 +1,13 @@
 // The official dock scene (`references/nsh/website/demos/el-dock.tsx`) with this library's dock
 // area: a workspace of six panels in three groups and two docks, tabs dragged between groups, the
 // docks toggled from the inspector, the workspace locked, and every change logged.
-import { focusRing } from "@shadcn-nsh/theme";
 import { mount, signal, Text, View } from "nsh";
-import { Button as BareButton } from "nsh/base";
 
 import { Button } from "@/packages/ui/button";
 import {
   DockArea,
   DockDragPreview,
   DockTab,
-  dockTabCloseClass,
   type DockAreaLayout,
   type DockAreaRef,
 } from "@/packages/ui/dock-area";
@@ -128,20 +125,11 @@ function App() {
             compact={!wide()}
             handleAccessibilityLabel="Resize"
             renderTab={(tab) => (
-              // The title, then the close button: with a pointer it fades in over the tab's end; a
-              // touch screen shows it on the shown tab.
-              <DockTab title={titles[tab.panel]} active={tab.active}>
-                {tab.closable && (desktop || tab.active) ? (
-                  <BareButton
-                    onPress={() => area.closePanel(tab.panel)}
-                    accessibilityLabel={`Close ${titles[tab.panel]}`}
-                    class={dockTabCloseClass}
-                    focusVisibleStyle={focusRing()}
-                  >
-                    <Text class="text-muted-foreground text-[13px]">×</Text>
-                  </BareButton>
-                ) : null}
-              </DockTab>
+              <DockTab
+                title={titles[tab.panel]}
+                active={tab.active}
+                onClose={tab.closable ? () => area.closePanel(tab.panel) : undefined}
+              />
             )}
             renderDragPreview={(tab) => <DockDragPreview title={titles[tab.panel]} />}
             renderPanel={(panel) => (

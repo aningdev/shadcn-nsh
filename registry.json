@@ -1092,7 +1092,7 @@
       "type": "registry:ui",
       "title": "DockArea",
       "description": "Dockable workspace chrome: tabs, splits, and edge docks.",
-      "registryDependencies": ["resizable", "theme", "utils"],
+      "registryDependencies": ["motion", "resizable", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/dock-area.tsx",

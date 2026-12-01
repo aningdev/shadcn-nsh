@@ -4,17 +4,11 @@ import { colors, hovered, rounded, shape, font } from "@shadcn-nsh/theme";
 // them, closed, zoomed and resized. The shell gives the screen a flex view, so the workspace
 // fills it as upstream's does.
 import { Plus, Sparkles } from "lucide";
-import { platform, signal, Text, untracked, View, windowSize } from "nsh";
+import { signal, Text, untracked, View, windowSize } from "nsh";
 
-import { Button, IconButton } from "@/packages/ui/button";
+import { Button } from "@/packages/ui/button";
 import type { DockAreaLayout, DockAreaRef } from "@/packages/ui/dock-area";
-import {
-  DockArea,
-  DockDragPreview,
-  DockTab,
-  dockTabCloseClass,
-  type DockTabValue,
-} from "@/packages/ui/dock-area";
+import { DockArea, DockDragPreview, DockTab, type DockTabValue } from "@/packages/ui/dock-area";
 import { Icon } from "@/packages/ui/lib/icons";
 import { Toggle } from "@/packages/ui/toggle";
 
@@ -283,7 +277,6 @@ function Workspace(props: {
   current: { (): string; set: (next: string) => void };
   groups: Map<string, number>;
 }) {
-  const pointer = platform.desktop;
   return (
     <View
       style={{
@@ -385,18 +378,12 @@ function Workspace(props: {
             renderTab={(tab: DockTabValue) => {
               props.groups.set(tab.panel, tab.group);
               return (
-                <DockTab testID={`tab-${tab.panel}`} title={titleOf(tab.panel)} active={tab.active}>
-                  <If when={tab.closable && (pointer || tab.active)}>
-                    <IconButton
-                      size="xs"
-                      accessibilityLabel={`Close ${titleOf(tab.panel)}`}
-                      class={dockTabCloseClass}
-                      onPress={() => props.area()?.closePanel(tab.panel)}
-                    >
-                      <Text style={{ fontSize: 13, color: colors.mutedForeground }}>×</Text>
-                    </IconButton>
-                  </If>
-                </DockTab>
+                <DockTab
+                  testID={`tab-${tab.panel}`}
+                  title={titleOf(tab.panel)}
+                  active={tab.active}
+                  onClose={tab.closable ? () => props.area()?.closePanel(tab.panel) : undefined}
+                />
               );
             }}
             renderDock={(dock) => (
