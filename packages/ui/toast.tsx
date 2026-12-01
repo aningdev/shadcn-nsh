@@ -479,7 +479,7 @@ function ToastItem(props: { entry: ToastEntry }) {
       transitionStatus={props.entry.status}
       accessibilityLabel={[record().title, record().description].filter(Boolean).join(". ")}
       onDismissRequest={() => toast.dismiss(props.entry.id)}
-      class="transition-all duration-200 ease-out"
+      class="transition-all duration-200 ease-out motion-reduce:transition-none"
       startingClass="opacity-0 translate-y-4"
       endingClass="opacity-0 scale-95"
       swipingClass="transition-none"

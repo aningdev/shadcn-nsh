@@ -17,26 +17,13 @@ import {
   MenuItem,
   MenuTrigger,
 } from "@/packages/ui/menu";
-import {
-  Pagination,
-  paginationArrows,
-  paginationItemClass,
-  type PaginationItemState,
-} from "@/packages/ui/pagination";
+import { Pagination, paginationArrows, type PaginationItemState } from "@/packages/ui/pagination";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { DemoCard, DemoPage } from "../kit";
 import { CaptionRow, hint, LabeledToggle } from "./navigation-shared";
 
 const pointer = platform.desktop;
-
-/** Every item's look: the current page `selected:`, the ends `disabled:`; outlined on a touch
- * screen and in a compact pager. */
-const itemClass = paginationItemClass();
-const outlined = paginationItemClass({ variant: "outline" });
-/** The archive's items: 28 wide at least and narrower padding, so a row of nine with five-digit
- * pages fits one line. */
-const tightItem = itemClass.replace("min-w-8", "min-w-7").replace("px-2", "px-1");
 
 /** `n` with thousands separators, the same on every platform. */
 const grouped = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -135,7 +122,7 @@ function Results() {
           previousAccessibilityLabel="Previous"
           nextAccessibilityLabel="Next"
           class={pointer ? "flex-nowrap gap-0.5" : "items-center justify-between self-stretch"}
-          itemClass={pointer ? itemClass : outlined}
+          variant={pointer ? "default" : "outline"}
           renderItem={paginationArrows}
           onChange={({ page: next }) => page.set(next)}
         >
@@ -237,7 +224,7 @@ function TableFooter() {
           nextAccessibilityLabel="Older"
           compact={!pointer}
           class={pointer ? "gap-1" : "items-center justify-between self-stretch"}
-          itemClass={pointer ? itemClass : outlined}
+          variant={pointer ? "default" : "outline"}
           renderItem={paginationArrows}
           onChange={({ page: next }) => page.set(next)}
         >
@@ -295,7 +282,7 @@ function Compact() {
         previousAccessibilityLabel="Previous chapter"
         nextAccessibilityLabel="Next chapter"
         class="items-center justify-between"
-        itemClass={outlined}
+        variant="outline"
         renderItem={paginationArrows}
         onChange={({ page: next }) => page.set(next)}
       >
@@ -365,7 +352,8 @@ function Archive() {
         nextAccessibilityLabel="Next archive page"
         compact={!pointer}
         class={pointer ? "flex-nowrap gap-0.5" : "items-center justify-between self-stretch"}
-        itemClass={pointer ? tightItem : outlined}
+        variant={pointer ? "default" : "outline"}
+        size={pointer ? "sm" : "default"}
         renderItem={draw}
         onChange={({ page: next }) => go(next)}
       >

@@ -105,6 +105,7 @@ _Avoid_: `theme.id === "apple"` 或单看 `platform.os === "ios"` 就换控件�
 | **不点名主题**        | 不与主题 id 比较（id 清单读 `packages/theme/themes`），不写 `fontFamily` 字面量（读 `font.sans` / `font.mono`，例外标 `// font: <原因>`）。带颜色的状态 class 标 `// state: <原因>`。自带 `class` 用 `joinClass(own, props.class)`。`check:ui` |
 | **宽度随容器**        | 120 点及以上的固定宽度（`width` / `minWidth`、`w-[Npx]`、`w-N`、`…Width = N` 常量）在同一行带 `maxWidth` / `max-w-`，或标 `// fixed: <原因>`。最小宽度不因上限豁免。`check:ui`                                                                 |
 | **圆角随主题**        | 类名不写 `rounded-md` 这类固定档位（它忽略 `radius*`），用 `rounded-(--radius-md)`；`rounded-full`、`rounded-[Npx]` 除外。例外标 `// radius: <原因>`。`check:ui`                                                                               |
+| **过渡随减弱动态**    | 类里声明了 `transition`（`transition-none` 除外）就带 `motion-reduce:transition-none`；`style` 的过渡读 `reduceMotion()`。`ui-guards.test.ts`                                                                                                  |
 | **props 不解构**      | 不写 `const { … } = props`，组件函数的首参不写对象模式：解构只读一次 getter，之后不再跟着变。在用处读 `props.x`，要分组用 `split()`。例外标 `// props: <原因>`。`check:ui`                                                                     |
 | **分层与导出说明**    | `lib` 不 import 组件；`packages/ui` 不 import `apps/**`、`scripts/**`，不直接读主题文件。每个导出上方有 `/** … */`。例外在 `scripts/lint/ui-rules.ts` 的 `allowlist`。`check:ui`                                                               |
 

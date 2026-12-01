@@ -2,10 +2,10 @@ import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 
 /**
- * The guards that are not a line rule: a finish is handed out as a copy, and a font family is
- * never written out. Colours and class radii are `check:ui`'s (`scripts/lint/ui-rules.ts`), which
- * reads the components, the demos and the theme reader in one pass, with `// color: <why>` /
- * `// radius: <why>` on an exempt line.
+ * The guards that are not a line rule: a finish is handed out as a copy, a font family is never
+ * written out, and a class transition always switches off under reduced motion. Colours and class
+ * radii are `check:ui`'s (`scripts/lint/ui-rules.ts`), which reads the components, the demos and
+ * the theme reader in one pass, with `// color: <why>` / `// radius: <why>` on an exempt line.
  */
 
 const root = new URL("../../", import.meta.url);
@@ -57,6 +57,24 @@ function sharedFinishes(source: string): string[] {
   return found;
 }
 
+/**
+ * A class that declares a transition (`transition`, `transition-colors`, …) must switch it off
+ * under `motion-reduce:transition-none`: a class look leaves reduced motion to that utility, and a
+ * gallery test reading the class string is not what keeps it there. `transition-none` is already
+ * off. Style transitions (`transitionDuration`) read `reduceMotion()` themselves.
+ */
+function transitionsWithoutReducedMotion(source: string): string[] {
+  const found: string[] = [];
+  for (const match of source.matchAll(/(["'`])((?:\\.|(?!\1)[^\\])*)\1/g)) {
+    const classes = match[2];
+    if (!/(?<![\w-])transition(?:-[a-z0-9-]+)?(?![\w-])/.test(classes)) continue;
+    if (/(?<![\w-])transition-none(?![\w-])/.test(classes)) continue;
+    if (classes.includes("motion-reduce:transition-none")) continue;
+    found.push(`line ${source.slice(0, match.index).split("\n").length}: ${classes}`);
+  }
+  return found;
+}
+
 describe("component sources (a finish is handed out as a copy)", () => {
   test("no look passes a shared finish object as a style", () => {
     const offenders = [...components, ...lib, ...adapter, ...demos].flatMap((path) =>
@@ -73,6 +91,28 @@ describe("component sources (a finish is handed out as a copy)", () => {
     expect(sharedFinishes("...(flat || ghost ? {} : finish.inset),")).toEqual([]);
     expect(sharedFinishes("...(on() ? finish.accent : finish.knob),")).toEqual([]);
     expect(sharedFinishes("boxShadow: finish.raised.boxShadow,")).toEqual([]);
+  });
+});
+
+describe("class looks (a transition honors reduced motion)", () => {
+  const paths = [...components, ...lib, ...demos];
+
+  test("every class transition switches off with motion-reduce", () => {
+    const offenders = paths.flatMap((path) =>
+      transitionsWithoutReducedMotion(code(path)).map((hit) => `${path}: ${hit}`),
+    );
+    expect(offenders, `bare transitions:\n${offenders.join("\n")}`).toEqual([]);
+  });
+
+  test("the guard tells a reduced transition from a bare one", () => {
+    expect(transitionsWithoutReducedMotion('class="transition-colors duration-150"')).toHaveLength(
+      1,
+    );
+    expect(
+      transitionsWithoutReducedMotion('"transition duration-150 motion-reduce:transition-none"'),
+    ).toEqual([]);
+    expect(transitionsWithoutReducedMotion('class="transition-none"')).toEqual([]);
+    expect(transitionsWithoutReducedMotion("style={{ transitionDuration: 150 }}")).toEqual([]);
   });
 });
 
