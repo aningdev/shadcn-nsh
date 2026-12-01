@@ -522,7 +522,6 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.tabs.track.face": "标签栏轨道底色",
   "controls.tabs.track.edge": "标签栏轨道边色",
   "controls.tabs.track.corner": "标签栏轨道圆角策略",
-  "controls.menubar.bar": "菜单栏底面样式",
   "controls.well.edge": "输入井（Well）边框色",
 };
 

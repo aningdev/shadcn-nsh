@@ -350,7 +350,6 @@
 | `controls.tabs.track.face` | 标签栏轨道底色 | `oklch(0.96124 0.00414 271.369)` / `oklch(0.23027 0.01247 264.293)` | `muted` | `oklch(0.946 0.004 286.3)` / `oklch(0.29471 0.00718 285.951)` | `none` | `oklch(0.94611 0 0)` / `oklch(0.23075 0 0)` |
 | `controls.tabs.track.edge` | 标签栏轨道边色 | `border` | `none` | `border` | `border` | `line` |
 | `controls.tabs.track.corner` | 标签栏轨道圆角策略 | `full` | `control` | `full` | `full` | `control` |
-| `controls.menubar.bar` | 菜单栏底面样式 | `card` | `card` | `none` | `card` | `none` |
 | `controls.well.edge` | 输入井（Well）边框色 | `border` | `border` | `none` | `none` | `border` |
 | `controls.choice.markHover` | 单选框内圆点悬停尺寸（缺省与静止相同） | — | — | — | — | 14 / 16 |
 | `controls.choice.markPressed` | 单选框内圆点按下尺寸（缺省与静止相同） | — | — | — | — | 10 / 12 |

@@ -460,7 +460,6 @@ export const baseSpec: ThemeSpec = {
         corner: "full",
       },
     },
-    menubar: { bar: "card" },
     well: { edge: "border" },
   },
   meta: {

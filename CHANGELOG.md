@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Removed
+
+- `menubar`: removed (#549). It repeated `menu`, whose rows, submenus and popup it re-exported; put `Menu`s in a row for a bar of menus. The `controls.menubar` theme value is gone with it: a theme of your own drops the key.
+
 ### Fixed
 
 - **A date picker's popup is as wide as its calendar, and a day's corner is the theme's (#543).** On the desktops `nsh/base` gave the popup the trigger's width as its least, so a wide trigger left an empty strip beside the days and the time row's hairline stopped short of the popup's edge. The popup now takes its calendar's width, as shadcn/ui's `w-auto` popover does; the touch sheet is unchanged. A calendar's days now take the new `controls.choice.cell` corner: Apple, Material and WinUI draw discs (`"full"`), as their own calendars do, and a range's band rounds to the same half-disc at a week's ends; NSH Gallery, shadcn/ui and Solid Glass keep the control corner. A theme of your own that does not extend a built-in one must add `choice.cell`.

@@ -158,7 +158,7 @@ const corner = control("button").corner("md"); // "control", or 999 for a capsul
 const field = control("field"); // edges, focus line, ground
 ```
 
-The names are `button`, `badge`, `field`, `choice`, `switch`, `slider`, `progress`, `spinner`, `popup`, `list`, `tabs`, `menubar` and `well`.
+The names are `button`, `badge`, `field`, `choice`, `switch`, `slider`, `progress`, `spinner`, `popup`, `list`, `tabs` and `well`.
 
 ## Radii
 

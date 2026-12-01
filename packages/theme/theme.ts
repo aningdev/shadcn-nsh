@@ -1625,11 +1625,6 @@ function control0<K extends keyof ThemeSpec["controls"]>(name: K): ResolvedContr
         corner: resolveCorner(tr.corner),
       } as ResolvedControlMap[K];
     }
-    case "menubar":
-      return {
-        bar: c.menubar.bar,
-        style: c.menubar.bar === "card" ? surface("card").style : {},
-      } as ResolvedControlMap[K];
     case "well":
       return {
         edge: c.well.edge === "none" ? null : resolveColor(c.well.edge),
@@ -1769,6 +1764,5 @@ export interface ResolvedControlMap {
     readonly edge: string | null;
     readonly corner: number;
   };
-  menubar: { readonly bar: "card" | "none"; readonly style: ViewStyle };
   well: { readonly edge: string | null };
 }

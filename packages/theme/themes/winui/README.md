@@ -35,7 +35,6 @@ Windows 的平台主题（`id: "winui"`，标签 WinUI 3）。`nativeTheme()` �
 | Progress | 高 3，面 `input`                                                                                                                               | 与滑块轨道同一角色，比 M3 更细                                                                                 |
 | Calendar | 日期是圆（`choice.cell: "full"`），区间带在周首尾收成半圆                                                                                      | `CalendarView` 的日期项是圆形，不是 `ControlCornerRadius` 的方块                                               |
 | Tabs     | 轨道有 `line` 边，角 `control`                                                                                                                 | 分段条带边，不是无边色板                                                                                       |
-| Menubar  | `bar: "none"`                                                                                                                                  | 菜单条不另加底                                                                                                 |
 | 列表行   | 聚焦与悬停都是 SubtleFillColorSecondary（`Common_themeresources_any.xaml`：亮 `#09000000`，暗 `#0FFFFFFF`），不是 Accent                       | `MenuFlyout_themeresources.xaml` 的 PointerOver。浮层仍是 `FlyoutPresenter_themeresources.xaml` 的一层 Acrylic |
 | Mica     | 不作为 `material.kind`                                                                                                                         | 窗口级 Mica 属于应用壳。浮层用上表的 Acrylic                                                                   |
 

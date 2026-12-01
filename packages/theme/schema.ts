@@ -568,7 +568,6 @@ export interface ControlsSpec {
       readonly corner: SlotCorner;
     };
   };
-  readonly menubar: { readonly bar: "card" | "none" };
   readonly well: { readonly edge: ColorExpr | "none" };
 }
 
