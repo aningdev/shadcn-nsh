@@ -57,14 +57,20 @@ for (const scheme of ["light", "dark"] as const) {
       expect(ground(app, frame)).toBe(hover);
     }
 
-    // The focused face is a 2-point accent line under the same side edges.
+    // The edge is one color all round (a corner whose sides differ in color is drawn broken), with
+    // the bottom line an inset shadow inside it: 1 point at rest, a 2-point accent with the keys.
     const idle = dumped(app, "rest");
     const focused = dumped(app, "focus");
-    expect(idle.borderBottomWidth ?? idle.borderWidth).toBe(1);
-    expect(idle.borderBottomColor).not.toBe(idle.borderColor);
-    expect(focused.borderBottomWidth).toBe(2);
-    expect(focused.borderBottomColor).not.toBe(idle.borderBottomColor);
-    expect(focused.borderColor).toBe(idle.borderColor);
+    const line = (style: Record<string, unknown>) =>
+      (style.boxShadow as { x: number; y: number; color: string; inset?: boolean }[])[0];
+    expect(idle.borderWidth).toBe(1);
+    expect(idle.borderBottomColor).toBeUndefined();
+    expect(line(idle)).toMatchObject({ x: 0, y: -1, inset: true });
+    expect(line(idle).color).not.toBe(idle.borderColor);
+    expect(focused.borderBottomColor).toBeUndefined();
+    expect(focused.borderColor ?? idle.borderColor).toBe(idle.borderColor);
+    expect(line(focused)).toMatchObject({ x: 0, y: -2, inset: true });
+    expect(line(focused).color).not.toBe(line(idle).color);
   });
 }
 

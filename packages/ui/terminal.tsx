@@ -97,9 +97,8 @@ function terminalLook(o?: TerminalLookOptions) {
       return {
         backgroundColor: field.ground,
         ...fieldEdgeWidths(field),
-        ...fieldRestEdge(field),
+        ...fieldRestEdge(field, surface("inset").style.boxShadow),
         ...fieldCorners(field),
-        boxShadow: surface("inset").style.boxShadow,
         paddingHorizontal: wellPad().x,
         paddingVertical: wellPad().y,
         ...read(o?.style),

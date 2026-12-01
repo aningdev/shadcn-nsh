@@ -155,11 +155,14 @@ function otpCellLook(o?: OtpCellOptions) {
         return `${cells} items-center justify-center ${fieldCornerClass(drawn)} font-semibold text-foreground ${fieldEdgeClass(drawn)} ${edgeClass({ rest: "border-destructive", invalid: true })} disabled:opacity-50`;
       }
       const field = fieldDrawn(control("field"));
-      const filledFocus = field.focusLine
-        ? FILLED_FOCUS_CLASS.line
-        : field.focusUsesRing
-          ? FILLED_FOCUS_CLASS.ring
-          : FILLED_FOCUS_CLASS.brand;
+      // A line under a cell whose sides are drawn would meet them in another color, which breaks
+      // the corners open: there the focus tints the whole edge, as `edgeClass` does.
+      const filledFocus =
+        field.focusLine && field.edges === "bottom"
+          ? FILLED_FOCUS_CLASS.line
+          : field.focusUsesRing
+            ? FILLED_FOCUS_CLASS.ring
+            : FILLED_FOCUS_CLASS.brand;
       return `${cells} items-center justify-center ${fieldCornerClass(field)} font-semibold text-foreground ${fieldEdgeClass(field)} border-line data-filled:border-input ${filledFocus} disabled:opacity-50 ${edgeClass({ rest: "", focus: "focus" })}`;
     },
     get cellStyle(): ViewStyle {
