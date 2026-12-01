@@ -24,14 +24,14 @@ import { DockArea } from "shadcn-nsh/dock-area";
 ## Usage
 
 ```tsx
-import { DockArea, DockDragPreview, DockTab, dockTabCloseClass } from "@/components/ui/dock-area";
+import { DockArea, DockDragPreview, DockTab } from "@/components/ui/dock-area";
 ```
 
 ```tsx
 <DockArea defaultLayout={layout} style={{ height: 240 }} />
 ```
 
-Use `DockTab`, `dockTabCloseClass`, and `DockDragPreview` in `renderTab` / `renderDragPreview`, or rely on the defaults.
+Use `DockTab` and `DockDragPreview` in `renderTab` / `renderDragPreview`, or rely on the defaults.
 
 ## Examples
 
@@ -59,13 +59,29 @@ Leave the render props out and the area uses `DockTab` and `DockDragPreview`. Th
 <DockArea defaultLayout={layout} style={{ height: 240 }} />
 ```
 
+### Closing tabs
+
+`onClose` gives the tab a close button: with a pointer it sits at the tab's end, faded in while the pointer is on the tab; a touch screen keeps it on the shown tab; a terminal sets it beside the title. Screen readers call it “Close” and the title unless `closeAccessibilityLabel` says otherwise.
+
+```tsx
+let area!: DockAreaRef;
+
+<DockArea
+  ref={(r) => (area = r)}
+  defaultLayout={layout}
+  renderTab={(tab) => (
+    <DockTab title={tab.panel} active={tab.active} onClose={() => area.closePanel(tab.panel)} />
+  )}
+/>;
+```
+
 ## API
 
-| Part              | Props                                                                                                                               | Description                 |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| `DockArea`        | every `nsh/base` DockArea prop; `renderTab`, `renderDragPreview`, `renderEmpty` and the part classes, the caller's after the area's | Tabs, splits and edge docks |
-| `DockTab`         | `title`, `active`, `testID`, `children`                                                                                             | A tab's title and underline |
-| `DockDragPreview` | `title`                                                                                                                             | A dragged tab's chip        |
+| Part              | Props                                                                                                                               | Description                               |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `DockArea`        | every `nsh/base` DockArea prop; `renderTab`, `renderDragPreview`, `renderEmpty` and the part classes, the caller's after the area's | Tabs, splits and edge docks               |
+| `DockTab`         | `title`, `active`, `testID`, `onClose`, `closeAccessibilityLabel`, `children`                                                       | A tab's title, underline and close button |
+| `DockDragPreview` | `title`                                                                                                                             | A dragged tab's chip                      |
 
 `DockArea` applies its chrome classes and default tab, preview and empty renderers. Every prop of [`nsh/base` DockArea](https://nsh.dev/elements/dock) passes through, and so do the types those props, its ref and its callbacks name — a call site reads them from this file, not from `nsh/base`: `DockAreaProps`, `DockAreaRef`, `DockAreaLayout`, `DockRegion`, `DockNode`, `DockPlacement`, `DockPanel`, `DockPanelOptions`, `DockTarget`, `DockDropIndicator` and `DockInfo`.
 

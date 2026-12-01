@@ -4,6 +4,7 @@
 import type { JSX, StyleProp, ViewStyle } from "nsh";
 import { platform, split, Text, View } from "nsh";
 import {
+  Button as BaseButton,
   DockArea as BaseDockArea,
   type DockAreaLayout,
   type DockAreaProps as BaseDockAreaProps,
@@ -19,7 +20,8 @@ import {
   type DockTarget,
 } from "nsh/base";
 
-import { colors, stroke, surface, terminal } from "../theme";
+import { colors, focusRing, stroke, surface, terminal } from "../theme";
+import { touchSlop } from "./lib/motion";
 import { joinClass } from "./lib/utils";
 import { dividerLine, handleThumb, RESIZE_HANDLE_LABEL } from "./resizable";
 
@@ -66,7 +68,8 @@ export type DockTabValue = DockTabData;
  * A dock's tab (what `renderTab` returns): its
  * title sized to it, as wide on either side, muted until the pointer is on
  * it; the shown tab's title in the text color, underlined in the brand
- * color. `children` follow the title (a close button, `dockTabCloseClass`).
+ * color, with the close button `onClose` asks for. `children` follow the
+ * title (a badge, a count).
  */
 export function DockTab(props: {
   /** The tab's title. */
@@ -75,7 +78,16 @@ export function DockTab(props: {
   active: boolean;
   /** The test id on the tab. */
   testID?: string;
-  /** After the title (a close button, `dockTabCloseClass`). */
+  /**
+   * The tab can be closed: it draws a close button that calls this. With a pointer it sits at the
+   * tab's end, faded in while the pointer is on the tab; a touch screen keeps it beside the title,
+   * on the shown tab; a terminal sets it beside the title, shown while the pointer is on the tab.
+   */
+  onClose?: () => void;
+  /** What screen readers say for the close button.
+   * @default `Close ${title}` */
+  closeAccessibilityLabel?: string;
+  /** After the title, before the close button (a badge, a count). */
   children?: JSX.Element;
   /** Over the tab's own classes. */
   class?: string;
@@ -88,6 +100,8 @@ export function DockTab(props: {
     "title",
     "active",
     "testID",
+    "onClose",
+    "closeAccessibilityLabel",
     "children",
     "class",
     "classList",
@@ -108,6 +122,18 @@ export function DockTab(props: {
         {props.title}
       </Text>
       {props.children}
+      <If when={props.onClose != null && (platform.desktop || props.active)}>
+        <BaseButton
+          accessibilityLabel={props.closeAccessibilityLabel ?? `Close ${props.title}`}
+          class={dockTabCloseClass}
+          // 20: the close button's `size-5`, so a finger gets the full touch target.
+          hitSlop={touchSlop(20)}
+          focusVisibleStyle={focusRing()}
+          onPress={() => props.onClose?.()}
+        >
+          <Text class="text-muted-foreground text-[13px]">×</Text>
+        </BaseButton>
+      </If>
       <If when={props.active}>
         <View
           style={{ pointerEvents: "none" }}
@@ -210,22 +236,19 @@ export function DockArea(props: DockAreaProps) {
   );
 }
 
-// Shared dock-area primitives. The showcase and the demo put `dockTabCloseClass` on a tab's close button.
+// Private helpers & looks
 
 /**
- * A dock tab's close button (`class`), its glyph `×` muted text: with a
- * pointer it fades in over the tab's end while the pointer is on the tab;
- * a touch screen keeps it beside the title (show it on the shown tab); a
- * terminal's tab, with no room at its end, sets it beside the title, shown
- * while the pointer is on the tab.
+ * A `DockTab`'s close button (`class`), its glyph `×` in the muted text color: with a pointer it
+ * fades in over the tab's end while the pointer is on the tab; a touch screen keeps it beside the
+ * title; a terminal's tab, with no room at its end, sets it beside the title, shown while the
+ * pointer is on the tab.
  */
-export const dockTabCloseClass = terminal
+const dockTabCloseClass = terminal
   ? "size-5 items-center justify-center opacity-0 group-hover:opacity-100"
   : platform.desktop
     ? "absolute right-1 top-2 size-5 items-center justify-center rounded-(--radius-md) bg-muted opacity-0 transition-opacity motion-reduce:transition-none group-hover:opacity-100 hover:bg-surface"
     : "-mr-1.5 size-5 items-center justify-center rounded-(--radius-md) active:opacity-70";
-
-// Private helpers & looks
 
 /**
  * A `DockArea`'s parts (spread it): groups and docks on the inset, a tab

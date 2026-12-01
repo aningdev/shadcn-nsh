@@ -15,7 +15,7 @@ import {
   ResizablePanelGroup,
   carouselArrowLook,
   carouselSizes,
-  resizableHandleLook,
+  handleThumb,
 } from "../../../packages/ui";
 
 const NAMES = ["Harbor", "Dunes", "Glacier"];
@@ -82,7 +82,6 @@ function App() {
     const activeStyle = arrow.activeStyle;
     return activeStyle != null && "transform" in activeStyle ? "move" : "still";
   };
-  const across = resizableHandleLook("horizontal");
   return (
     <View style={{ width: 360, gap: 8 }}>
       <Text>{`dot=${carouselSizes.dot}`}</Text>
@@ -109,6 +108,20 @@ function App() {
           <Text>Sidebar hidden</Text>
         </ResizablePanel>
       </ResizablePanelGroup>
+      {/* The group's own thumb is `nsh/base`'s, with no `testID` to name it. This group draws the
+          public `handleThumb` in its handle instead, so the test reads the fade it takes. */}
+      <ResizablePanelGroup
+        style={{ width: 320, height: 60 }}
+        handleAccessibilityLabel="Resize the grip"
+        renderHandle={() => <View testID="grip" class={handleThumb} />}
+      >
+        <ResizablePanel size={120}>
+          <Text>Grip left</Text>
+        </ResizablePanel>
+        <ResizablePanel>
+          <Text>Grip right</Text>
+        </ResizablePanel>
+      </ResizablePanelGroup>
       <DockArea
         style={{ width: 320, height: 140 }}
         defaultLayout={dockLayout}
@@ -124,7 +137,6 @@ function App() {
       <Text>{`start=${start()}`}</Text>
       <Text>{`loop=${loop()}`}</Text>
       <Text>{`secret=${false}`}</Text>
-      <Text>{`thumb=${across.handleThumbClass}`}</Text>
     </View>
   );
 }

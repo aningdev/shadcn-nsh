@@ -8,7 +8,6 @@ import {
   dividerLine,
   ResizablePanel,
   ResizablePanelGroup,
-  resizableHandleLook,
   Separator,
 } from "../../../packages/ui";
 
@@ -28,8 +27,8 @@ const dockLayout: DockAreaLayout = {
 };
 
 function App() {
-  const across = resizableHandleLook("horizontal").handleStyle;
-  const along = resizableHandleLook("vertical").handleStyle;
+  const across = dividerLine("width");
+  const along = dividerLine("height");
   return (
     <View style={{ width: 320, gap: 8, padding: 12 }}>
       <Text>{`across=${across.width}`}</Text>
@@ -42,10 +41,14 @@ function App() {
         handleAccessibilityLabel="Resize columns"
       >
         <ResizablePanel size={120}>
-          <Text>Left</Text>
+          <View testID="left-pane" style={{ flex: 1 }}>
+            <Text>Left</Text>
+          </View>
         </ResizablePanel>
         <ResizablePanel>
-          <Text>Right</Text>
+          <View testID="right-pane" style={{ flex: 1 }}>
+            <Text>Right</Text>
+          </View>
         </ResizablePanel>
       </ResizablePanelGroup>
       <ResizablePanelGroup
@@ -54,10 +57,14 @@ function App() {
         handleAccessibilityLabel="Resize rows"
       >
         <ResizablePanel size={50}>
-          <Text>Top</Text>
+          <View testID="top-pane" style={{ flex: 1 }}>
+            <Text>Top</Text>
+          </View>
         </ResizablePanel>
         <ResizablePanel>
-          <Text>Bottom</Text>
+          <View testID="bottom-pane" style={{ flex: 1 }}>
+            <Text>Bottom</Text>
+          </View>
         </ResizablePanel>
       </ResizablePanelGroup>
       <DockArea

@@ -1,4 +1,4 @@
-// Resizable panels: `resizableHandleLook` and the group / panel that wear it.
+// Resizable panels: the group, the panel, and the handles the group paints.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { ViewStyle } from "nsh";
@@ -41,7 +41,7 @@ export function ResizablePanelGroup(props: ResizablePanelGroupProps) {
       class={props.class}
       style={props.style}
       handleClass={joinClass(look.handleClass, props.handleClass)}
-      handleStyle={[resizableHandleLook(axis).handleStyle, props.handleStyle ?? null]}
+      handleStyle={[look.handleStyle, props.handleStyle ?? null]}
       handleThumbClass={joinClass(look.handleThumbClass, props.handleThumbClass)}
       handleThumbStyle={props.handleThumbStyle}
     />
@@ -54,7 +54,7 @@ export function ResizablePanel(props: ResizablePanelProps) {
   return <BasePanel {...rest} class={props.class} style={props.style} />;
 }
 
-// Shared resizable primitives. `dock-area` reads `handleThumb` and `dividerLine`; gallery reads `resizableHandleLook`.
+// Shared resizable primitives. `dock-area` reads `handleThumb` and `dividerLine`.
 
 /**
  * The thumb of a resize handle (`handleThumbClass`), as gpui-component
@@ -63,17 +63,6 @@ export function ResizablePanel(props: ResizablePanelProps) {
  */
 export const handleThumb =
   "h-11 w-[3px] rounded-full bg-muted-foreground opacity-0 scale-y-0 transition duration-150 ease-out motion-reduce:transition-none group-hover:opacity-40 group-hover:scale-y-[0.45] group-active:opacity-90 group-active:scale-y-100";
-
-/** A `ResizablePanelGroup`'s handles (spread it): the hairline across a
- * `horizontal` group's row, along a `vertical` one's column, and the
- * thumb. */
-export function resizableHandleLook(axis: "horizontal" | "vertical") {
-  return {
-    handleClass: axis === "horizontal" ? "h-full" : "w-full",
-    handleStyle: dividerLine(axis === "horizontal" ? "width" : "height"),
-    handleThumbClass: handleThumb,
-  };
-}
 
 /** A divider between panes, `Separator`'s line: `stroke.hairline` on the `thickness` axis in the
  * theme's edge color (`colors.border`). `DockArea` reads it for its handles. */
@@ -85,3 +74,14 @@ export function dividerLine(thickness: "width" | "height" | "flexBasis"): ViewSt
 export const RESIZE_HANDLE_LABEL = "Resize";
 
 // Private helpers & looks
+
+/** A `ResizablePanelGroup`'s handles (spread it): the hairline across a
+ * `horizontal` group's row, along a `vertical` one's column, and the
+ * thumb. */
+function resizableHandleLook(axis: "horizontal" | "vertical") {
+  return {
+    handleClass: axis === "horizontal" ? "h-full" : "w-full",
+    handleStyle: dividerLine(axis === "horizontal" ? "width" : "height"),
+    handleThumbClass: handleThumb,
+  };
+}

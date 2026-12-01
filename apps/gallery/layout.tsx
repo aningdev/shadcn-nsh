@@ -16,10 +16,8 @@ import {
   DockArea,
   ResizablePanel,
   ResizablePanelGroup,
-  dividerLine,
-  resizableHandleLook,
 } from "../../packages/ui";
-import { Flow, Page, Panel, Row } from "./demo-kit";
+import { Page, Panel, Row } from "./demo-kit";
 
 const NAMES = ["Harbor", "Dunes", "Glacier"];
 
@@ -37,20 +35,6 @@ function Quiet(props: { children: string }) {
     <Text style={{ fontSize: 13, color: colors.foreground, numberOfLines: 1 }}>
       {props.children}
     </Text>
-  );
-}
-
-/** A still grip. The live handle only shows these once the pointer is on it. */
-function Grip(props: { label: string; kind: "hover" | "drag" | "focus" }) {
-  const chrome = resizableHandleLook("horizontal");
-  return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-      <View style={{ width: 16, height: 36, alignItems: "center", justifyContent: "center" }}>
-        <View style={[dividerLine("width"), { position: "absolute", top: 0, bottom: 0 }]} />
-        <View class={chrome.handleThumbClass} />
-      </View>
-      <Quiet>{props.label}</Quiet>
-    </View>
   );
 }
 
@@ -95,13 +79,6 @@ function LayoutPage() {
   return (
     <Page>
       <Panel title="Resizable">
-        <Row label="states">
-          <Flow>
-            <Grip label="hover" kind="hover" />
-            <Grip label="drag" kind="drag" />
-            <Grip label="focus" kind="focus" />
-          </Flow>
-        </Row>
         <Row label="split">
           <ResizablePanelGroup
             style={{ height: 44, flex: 1 }}
