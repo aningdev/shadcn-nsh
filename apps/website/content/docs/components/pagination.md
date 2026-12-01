@@ -33,6 +33,19 @@ import { Pagination } from "@/components/ui/pagination";
 
 ## Examples
 
+### Size
+
+`sm` narrows the items and tightens their padding, so a row of five-digit pages fits one line.
+
+```tsx
+<Pagination
+  size="sm"
+  page={page()}
+  totalPages={pages()}
+  onChange={({ page: next }) => page.set(next)}
+/>
+```
+
 ### Compact
 
 A `compact` pager keeps Previous, a child label, and Next on one row.
@@ -46,12 +59,12 @@ A `compact` pager keeps Previous, a child label, and Next on one row.
 ### Custom items
 
 ```tsx
-import { paginationArrows, paginationItemClass } from "@/components/ui/pagination";
+import { paginationArrows } from "@/components/ui/pagination";
 
-<Pagination
-  itemClass={paginationItemClass({ variant: "outline" })}
-  renderItem={paginationArrows}
-/>;
+const draw = (item: PaginationItemState) =>
+  item.kind === "ellipsis" ? <Text>…</Text> : paginationArrows(item);
+
+<Pagination variant="outline" size="sm" renderItem={draw} />;
 ```
 
 ### A jump menu
@@ -108,11 +121,11 @@ const nearPages = (start: number, end: number, current: number) => {
 
 ## API
 
-Uses `paginationItemClass` and `paginationArrows` by default. Every prop of [`nsh/base` Pagination](https://nsh.dev/elements/pagination) passes through.
+Uses its item look and `paginationArrows` by default. Every prop of [`nsh/base` Pagination](https://nsh.dev/elements/pagination) passes through.
 
-| Part         | Props                                                                                                                                                          | Description                                                                                                                                  |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Pagination` | `variant` (`PaginationVariant`; `default`, or `outline` on the ends), `compact` (`boolean`; label slot between ends), `page` (`number`; current page, 1-based) | Uses `paginationItemClass` and `paginationArrows` by default; `renderItem` draws every item, an ellipsis' `start` and `end` the run it hides |
+| Part         | Props                                                                                                                                                                                                                           | Description                                                                                                                          |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `Pagination` | `variant` (`PaginationVariant`; `default`, or `outline` on the ends), `size` (`PaginationSize`; `default`, or `sm` for tighter items), `compact` (`boolean`; label slot between ends), `page` (`number`; current page, 1-based) | Uses its item look and `paginationArrows` by default; `renderItem` draws every item, an ellipsis' `start` and `end` the run it hides |
 
 ### Pagination
 
@@ -121,8 +134,8 @@ Uses `paginationItemClass` and `paginationArrows` by default. Every prop of [`ns
 | Prop      | Type                     | Default     |
 | --------- | ------------------------ | ----------- |
 | `variant` | `"default" \| "outline"` | `"default"` |
+| `size`    | `"default" \| "sm"`      | `"default"` |
 
 <!-- /api -->
 
-`PaginationVariant` is `"default" | "outline"`; `paginationItemClass` takes the same word, as
-`PaginationItemClassOptions`' `variant`.
+`PaginationVariant` is `"default" | "outline"`; `PaginationSize` is `"default" | "sm"`.

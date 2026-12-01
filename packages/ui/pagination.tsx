@@ -1,4 +1,4 @@
-// A pagination: `paginationItemClass` and `paginationArrows`, and the `Pagination` that wears them.
+// A pagination: `Pagination` wearing its item look, `paginationArrows` by default.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, TextStyle } from "nsh";
@@ -15,8 +15,11 @@ import { ChevronRight, Icon } from "./lib/icons";
 /** A pagination's variants: `default`, quiet items; `outline`, an edge on each. */
 export type PaginationVariant = "default" | "outline";
 
+/** A pagination's sizes: `default`; `sm`, tighter items so five-digit pages fit one line. */
+export type PaginationSize = "default" | "sm";
+
 /**
- * `nsh/base`'s Pagination with `paginationItemClass` and `paginationArrows` by default.
+ * `nsh/base`'s Pagination with its item look and `paginationArrows` by default.
  * Every base prop passes through.
  */
 export type PaginationProps = BasePaginationProps & {
@@ -24,6 +27,11 @@ export type PaginationProps = BasePaginationProps & {
    * @default "default"
    */
   variant?: PaginationVariant;
+  /** `default`: the item's usual width; `sm`: 28 points at least with less padding, so a row
+   * of five-digit pages fits one line.
+   * @default "default"
+   */
+  size?: PaginationSize;
 };
 
 /** What a page of the pager is (`current`, `disabled`…), from `nsh/base`. */
@@ -31,11 +39,13 @@ export type { PaginationItemState };
 
 /** A pager of page numbers and arrows. */
 export function Pagination(props: PaginationProps) {
-  const [, rest] = split(props, ["variant", "itemClass", "itemStyle", "renderItem"]);
+  const [, rest] = split(props, ["variant", "size", "itemClass", "itemStyle", "renderItem"]);
   return (
     <BasePagination
       {...rest}
-      itemClass={props.itemClass ?? paginationItemClass({ variant: props.variant })}
+      itemClass={
+        props.itemClass ?? paginationItemClass({ variant: props.variant, size: props.size })
+      }
       itemStyle={[paginationItemStyle(), props.itemStyle ?? null]}
       renderItem={props.renderItem ?? paginationArrows}
     />
@@ -43,24 +53,30 @@ export function Pagination(props: PaginationProps) {
 }
 
 // Shared pagination primitives
-// Demos, showcase and gallery pass `paginationItemClass` and `paginationArrows`.
+// `paginationArrows` stays exported: a custom `renderItem` draws the arrows itself.
 
-/** What `paginationItemClass` takes: the variant it draws for. */
-export interface PaginationItemClassOptions {
+/** What an item's look takes: the variant and size it draws for. */
+interface PaginationItemClassOptions {
   /** `default`: quiet items; `outline`: an edge on each, padded wider. */
   variant?: PaginationVariant;
+  /** `default`: the item's usual width; `sm`: narrower, padded tighter. */
+  size?: PaginationSize;
 }
 
 /**
  * A `Pagination`'s `itemClass`, over the component's own numbers and
  * labels: 32 points with a pointer, 44 on a touch screen; `outline` (a
  * compact pager's Previous and Next, or every item on a touch screen) on the
- * border's edge, padded wider, 40 points tall with a pointer.
+ * border's edge, padded wider, 40 points tall with a pointer. `sm` is
+ * narrower with tighter padding, still 44 points on a touch screen.
  */
-export function paginationItemClass(o?: PaginationItemClassOptions): string {
+function paginationItemClass(o?: PaginationItemClassOptions): string {
   const bordered = o?.variant === "outline";
-  const box = pointer ? (bordered ? "min-w-8 h-10" : "min-w-8 h-8") : "min-w-11 h-11";
-  return `${box} ${pageItem}${bordered ? " px-3 border border-border" : ""}`;
+  const tight = o?.size === "sm";
+  const width = pointer ? (tight ? "min-w-7" : "min-w-8") : "min-w-11";
+  const height = pointer ? (bordered ? "h-10" : "h-8") : "h-11";
+  const padding = tight ? "px-1" : bordered ? "px-3" : "px-2";
+  return `${width} ${height} ${padding} ${pageItem}${bordered ? " border border-border" : ""}`;
 }
 
 /**
@@ -93,7 +109,7 @@ const arrowSize = pointer ? 14 : 16;
  * a color fade (still with reduced motion), the ends dimmed (`disabled:`),
  * the focus ring's outline. */
 const pageItem =
-  "flex-row items-center justify-center gap-1 px-2 text-sm text-foreground " +
+  "flex-row items-center justify-center gap-1 text-sm text-foreground " +
   "transition-colors duration-200 motion-reduce:transition-none hover:bg-accent active:opacity-70 " +
   "selected:bg-primary selected:text-primary-foreground disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-ring";
 

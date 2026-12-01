@@ -103,7 +103,7 @@ export function DockTab(props: {
     >
       <Text
         style={{ numberOfLines: 1 }}
-        class={`max-w-40 text-[13px] font-medium transition-colors ${props.active ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"}`}
+        class={`max-w-40 text-[13px] font-medium transition-colors motion-reduce:transition-none ${props.active ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"}`}
       >
         {props.title}
       </Text>
@@ -222,7 +222,7 @@ export function DockArea(props: DockAreaProps) {
 export const dockTabCloseClass = terminal
   ? "size-5 items-center justify-center opacity-0 group-hover:opacity-100"
   : platform.desktop
-    ? "absolute right-1 top-2 size-5 items-center justify-center rounded-(--radius-md) bg-muted opacity-0 transition-opacity group-hover:opacity-100 hover:bg-surface"
+    ? "absolute right-1 top-2 size-5 items-center justify-center rounded-(--radius-md) bg-muted opacity-0 transition-opacity motion-reduce:transition-none group-hover:opacity-100 hover:bg-surface"
     : "-mr-1.5 size-5 items-center justify-center rounded-(--radius-md) active:opacity-70";
 
 // Private helpers & looks

@@ -62,7 +62,7 @@ export function ResizablePanel(props: ResizablePanelProps) {
  * in under the pointer, and a long solid one while pressed or dragged.
  */
 export const handleThumb =
-  "h-11 w-[3px] rounded-full bg-muted-foreground opacity-0 scale-y-0 transition duration-150 ease-out group-hover:opacity-40 group-hover:scale-y-[0.45] group-active:opacity-90 group-active:scale-y-100";
+  "h-11 w-[3px] rounded-full bg-muted-foreground opacity-0 scale-y-0 transition duration-150 ease-out motion-reduce:transition-none group-hover:opacity-40 group-hover:scale-y-[0.45] group-active:opacity-90 group-active:scale-y-100";
 
 /** A `ResizablePanelGroup`'s handles (spread it): the hairline across a
  * `horizontal` group's row, along a `vertical` one's column, and the

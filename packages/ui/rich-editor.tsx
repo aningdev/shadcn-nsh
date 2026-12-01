@@ -93,7 +93,7 @@ export const richEditorClasses: RichEditorClasses = {
   placeholder: "text-muted-foreground",
   listMarker: "text-muted-foreground",
   taskCheckbox:
-    "size-4 mr-2 mt-1 rounded border border-border cursor-pointer transition duration-150 ease-out hover:border-foreground/40 hover:bg-foreground/5 active:scale-90 checked:bg-primary checked:border-primary checked:hover:bg-primary/80",
+    "size-4 mr-2 mt-1 rounded border border-border cursor-pointer transition duration-150 ease-out motion-reduce:transition-none hover:border-foreground/40 hover:bg-foreground/5 active:scale-90 checked:bg-primary checked:border-primary checked:hover:bg-primary/80",
   selectedCell: "bg-primary/10",
   tableGrip: "rounded-full bg-muted-foreground/60",
   tableResizeHandle: "bg-primary",

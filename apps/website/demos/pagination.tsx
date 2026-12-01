@@ -131,6 +131,7 @@ function App() {
           </View>
           <Pagination
             variant="default"
+            size="default"
             page={page()}
             totalPages={pages()}
             visiblePages={wide() ? 7 : 5}
@@ -196,6 +197,7 @@ function App() {
           </View>
 
           <Pagination
+            size="sm"
             page={archivePage()}
             totalPages={ARCHIVE}
             visiblePages={wide() ? Number(visible()) : 5}
