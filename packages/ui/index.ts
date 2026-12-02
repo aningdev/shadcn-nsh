@@ -6,11 +6,11 @@ export * from "./button";
 export {
   Calendar,
   CalendarItem,
-  TimeSegment,
   type CalendarEntry,
   type CalendarItemProps,
   type CalendarProps,
 } from "./calendar";
+export { TimeSegment } from "./lib/calendar-look";
 export * from "./carousel";
 export * from "./card";
 export * from "./checkbox";
@@ -81,7 +81,7 @@ export * from "./trace";
 export * from "./refresh-indicator";
 export * from "./title-bar";
 export * from "./collapsing-header";
-export { choiceScales, type ChoiceSize, type ChoiceVariant } from "./lib/choice";
+export { CheckboxMark, choiceScales, type ChoiceSize, type ChoiceVariant } from "./lib/choice";
 export * from "./lib/field-edge";
 export * from "./lib/field-look";
 export {

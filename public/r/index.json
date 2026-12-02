@@ -333,7 +333,7 @@
       "name": "choice",
       "type": "registry:lib",
       "title": "Choice",
-      "description": "The well, edge, press, fill and tile a checkbox and a radio share.",
+      "description": "The well, edge, press, fill and tile a checkbox and a radio share, and the mark a checkbox draws.",
       "files": [
         {
           "path": "packages/ui/lib/choice.tsx",
@@ -489,12 +489,12 @@
       "name": "calendar-look",
       "type": "registry:lib",
       "title": "Calendar look",
-      "description": "The calendar's day cell, time well and presets column, shared by `Calendar`, `DatePicker` and `TimeField`.",
+      "description": "The calendar's day cell, time well, time segments and presets column, shared by `Calendar`, `DatePicker` and `TimeField`.",
       "files": [
         {
-          "path": "packages/ui/lib/calendar-look.ts",
+          "path": "packages/ui/lib/calendar-look.tsx",
           "type": "registry:lib",
-          "target": "lib/ui/calendar-look.ts"
+          "target": "lib/ui/calendar-look.tsx"
         }
       ]
     },

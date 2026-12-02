@@ -359,9 +359,9 @@
       "name": "choice",
       "type": "registry:lib",
       "title": "Choice",
-      "description": "The well, edge, press, fill and tile a checkbox and a radio share.",
+      "description": "The well, edge, press, fill and tile a checkbox and a radio share, and the mark a checkbox draws.",
       "dependencies": [],
-      "registryDependencies": ["motion", "theme", "utils"],
+      "registryDependencies": ["icons", "motion", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/lib/choice.tsx",
@@ -546,14 +546,14 @@
       "name": "calendar-look",
       "type": "registry:lib",
       "title": "Calendar look",
-      "description": "The calendar's day cell, time well and presets column, shared by `Calendar`, `DatePicker` and `TimeField`.",
+      "description": "The calendar's day cell, time well, time segments and presets column, shared by `Calendar`, `DatePicker` and `TimeField`.",
       "dependencies": [],
-      "registryDependencies": ["feedback", "field-look", "motion", "sizes", "theme"],
+      "registryDependencies": ["feedback", "field-look", "motion", "sizes", "theme", "utils"],
       "files": [
         {
-          "path": "packages/ui/lib/calendar-look.ts",
+          "path": "packages/ui/lib/calendar-look.tsx",
           "type": "registry:lib",
-          "target": "lib/ui/calendar-look.ts"
+          "target": "lib/ui/calendar-look.tsx"
         }
       ]
     },
@@ -682,7 +682,6 @@
         "feedback",
         "field-state",
         "haptics",
-        "icons",
         "label-target",
         "motion",
         "theme",
@@ -808,7 +807,6 @@
       "title": "Time Field",
       "description": "A sunk well for a time of day, one segment at a time.",
       "registryDependencies": [
-        "calendar",
         "calendar-look",
         "field-look",
         "field-state",
@@ -981,15 +979,7 @@
       "type": "registry:ui",
       "title": "Calendar",
       "description": "A month of days to pick a date or a range, on the shared calendar look.",
-      "registryDependencies": [
-        "calendar-look",
-        "feedback",
-        "icons",
-        "motion",
-        "sizes",
-        "theme",
-        "utils"
-      ],
+      "registryDependencies": ["calendar-look", "feedback", "icons", "motion", "sizes", "theme"],
       "files": [
         {
           "path": "packages/ui/calendar.tsx",
@@ -1114,7 +1104,7 @@
       "type": "registry:ui",
       "title": "Progress",
       "description": "A determinate or indeterminate progress bar.",
-      "registryDependencies": ["checkbox", "motion", "sizes", "theme", "utils"],
+      "registryDependencies": ["choice", "motion", "sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/progress.tsx",

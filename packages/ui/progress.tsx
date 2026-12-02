@@ -27,7 +27,7 @@ import {
   type Tone,
   toneColor,
 } from "../theme";
-import { CheckboxMark } from "./checkbox";
+import { CheckboxMark } from "./lib/choice";
 import { motionClass } from "./lib/motion";
 import { controlSize } from "./lib/sizes";
 import { joinClass, type Live, read } from "./lib/utils";

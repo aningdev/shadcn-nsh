@@ -331,13 +331,9 @@ export function fieldText(o?: FieldTextOptions): InputStyle {
 
 /**
  * A time field's well, the same one in `TimeField` and in the date picker's time row: a number input's frame, the
- * field's segments inside. It sits in the calendar's popup, so in dark it is shadcn's input there (`bg-input/30`, a
- * shade over the popup) rather than the field color, which is the page's and would read as a hole. Its corners and
- * edge are the preset's, so read it where it is used: the preset is the theme's, which changes at runtime.
- *
- * The dark ground itself stays a token class: `nsh/base`'s time field takes only `timeFieldClass`, and a class
- * cannot name a resolved `field.ground` (it depends on the mode and on the token expression). The theme still
- * owns the frame, corner, edge and ink; only the popup shade is fixed.
+ * field's segments inside. Its corners and edge are the theme's, so read it where it is used: the theme changes at
+ * runtime. The ground is `timeFieldStyle`, which a class cannot name (`field.ground` depends on the mode and the
+ * token expression).
  */
 export function timeFieldClass(): string {
   const field = fieldRecipe();
@@ -346,8 +342,17 @@ export function timeFieldClass(): string {
     // the terminal's is one character row, two columns in.
     terminal ? "h-4 px-2" : pointer ? "h-8 px-2" : "h-11 px-3",
     fieldCornerClass(field),
-    terminal ? "items-center bg-card" : "items-center bg-card dark:bg-input/30",
+    "items-center",
     fieldEdgeClass(field),
     edgeClass({ rest: "border-input", hover: true, hoverVariant: "enabled:hover" }),
   ].join(" ");
+}
+
+/**
+ * The ground of a time field's well, for `nsh/base`'s `timeFieldStyle`: the theme's resolved `field.ground`, which a
+ * class cannot name. It is the only style key, so the well's state classes (`timeFieldClass`) keep their hover,
+ * focus edge and ring.
+ */
+export function timeFieldStyle(): ViewStyle {
+  return { backgroundColor: fieldDrawn(fieldRecipe()).ground };
 }
