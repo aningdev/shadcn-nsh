@@ -298,6 +298,7 @@ export function DatePickerContent(props: DatePickerContentProps) {
             offset={props.offset ?? look.offset}
             margin={props.margin ?? look.margin}
             popupStyle={[look.popupStyle, props.popupStyle ?? null]}
+            popupStartingStyle={props.popupStartingStyle ?? look.popupStartingStyle}
             backdropStyle={[look.backdropStyle, props.backdropStyle ?? null]}
             contentStyle={[look.contentStyle, props.contentStyle ?? null]}
             presetsStyle={[look.presetsStyle, props.presetsStyle ?? null]}

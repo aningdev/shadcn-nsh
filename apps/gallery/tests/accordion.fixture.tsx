@@ -36,7 +36,7 @@ function App() {
         </AccordionItem>
         <AccordionItem value="off">
           <AccordionHeader>
-            <AccordionTrigger first disabled>
+            <AccordionTrigger first disabled testID="broken-trigger">
               Broken row
             </AccordionTrigger>
           </AccordionHeader>

@@ -106,10 +106,18 @@ export function Dialog(props: DialogProps) {
   );
 }
 
-/** Opens the dialog. */
+/** Opens the dialog, after its own `onPress`. */
 export function DialogTrigger(props: DialogTriggerProps) {
   const ctx = useDialog();
-  return <Action {...props} onPress={() => ctx.setOpen(true)} />;
+  return (
+    <Action
+      {...props}
+      onPress={() => {
+        props.onPress?.();
+        ctx.setOpen(true);
+      }}
+    />
+  );
 }
 
 /** Closes the dialog, after its own `onPress`. */

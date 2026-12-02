@@ -133,10 +133,18 @@ export function Sheet(props: SheetProps) {
   );
 }
 
-/** Opens the sheet. */
+/** Opens the sheet, after its own `onPress`. */
 export function SheetTrigger(props: SheetTriggerProps) {
   const ctx = useSheet();
-  return <Action {...props} onPress={() => ctx.setOpen(true)} />;
+  return (
+    <Action
+      {...props}
+      onPress={() => {
+        props.onPress?.();
+        ctx.setOpen(true);
+      }}
+    />
+  );
 }
 
 /** Closes the sheet, after its own `onPress`. */

@@ -7,6 +7,13 @@ test("string trigger opens the dialog and reports one change", async () => {
   expect(app.texts()).toContain("changes 1");
 });
 
+test("a trigger's own onPress runs as it opens the dialog", async () => {
+  const app = await open("./dialog.fixture.tsx");
+  await app.press("text:Open A");
+  await app.waitFor("text:Body A");
+  expect(app.texts()).toContain("triggered 1");
+});
+
 test("close dismisses the dialog", async () => {
   const app = await open("./dialog.fixture.tsx");
   await app.press("text:Open A");
