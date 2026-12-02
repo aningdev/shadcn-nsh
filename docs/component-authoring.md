@@ -71,6 +71,11 @@ bun run new:component <id> --view [--family]
 
 纯 `padding*` / `margin*` 写 `"env(safe-area-inset-*)"` 或 `"calc(env(safe-area-inset-*) + …)"`，Tailwind 写成 `pt-[env(safe-area-inset-top)]`。只有拿数值做算术或定位时才读 `safeArea()`。
 
+## 能力缺口
+
+- **`nsh/base` 组件能力不足**（缺 prop、缺事件、行为有 bug）：本库先绕行或在文档注释里写明限制，再把缺口、绕行和最小复现提给用户，讨论要不要向上游提 issue。不自行认定要报上游，也不改 `nsh` / `nsh/base`。
+- **自建组件**（`--view`，画在 `nsh` 的 `View` / `Text` 上，`nsh/base` 没有对应控件）：能力由本库补全。用 `nsh` 已有的原语（现有 role、`accessibilityLabel`、`announce()` 等）组合出最接近的行为，在文档注释里写明取舍；不以“`nsh` 没有某个 role”为由向上游要能力。
+
 ## 系统控件
 
 本库不调用平台系统控件：组件在每个平台都画自己的 look，主题槽值照常作用。要 iOS / Android 的系统控件，是应用的决定——应用自己 `nsh add nsh-system-controls`，按 `platform.os` 选系统控件或本库的组件。
