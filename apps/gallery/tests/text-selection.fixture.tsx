@@ -92,12 +92,12 @@ function App() {
         Select the empty state
       </Button>
 
-      <Card
-        ref={(view) => card.set(view)}
-        testID="plan"
-        onSelectionChange={({ text }) => plan.set(text)}
-      >
-        <CardHeader>
+      <Card>
+        <CardHeader
+          ref={(view) => card.set(view)}
+          testID="plan"
+          onSelectionChange={({ text }) => plan.set(text)}
+        >
           <CardTitle>Team plan</CardTitle>
           <CardDescription>Everything in Pro, for the whole team.</CardDescription>
           <CardAction>

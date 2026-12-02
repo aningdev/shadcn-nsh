@@ -102,7 +102,8 @@ bun run new:component <id> --view [--family]
 
 - 选中的强调色只有一处：`lib/utils` 的 `selectionClass`（`selection:bg-brand/25`），与 `editorClasses.selection` 同值，与 `fieldText` 的 `selectionColor` 同取 `brand`。不要为某个组件另取一个色。主题没有单独的选中色角色是有意的（`docs/theme.md` 的加槽门槛）。
 - `selectable` 的写法照 `code-block.tsx`：布尔 prop、默认 `true`、在 `split` 里取走；应用可以把整块关掉（那块自己按下或拖拽时）。
-- chrome 的判定：按钮、图标与图标砖、头像、时间戳与作者、reactions、分页与指示器、卡片的 action 与 footer、diff 的行号 → `userSelect: "none"`；标题、描述、正文、单元格、代码 → 进选择。
+- chrome 的判定：按钮、图标与图标砖、头像、时间戳与作者、reactions、分页与指示器、卡片的 action、diff 的行号 → `userSelect: "none"`；标题、描述、正文、单元格、代码 → 进选择。
+- 装应用任意内容的容器（`Card` 的 body 与 footer、`Dialog` 的 body、面板）不设 `selectable`：选择会抢走里面滑块、拖拽视图的拖动。`selectable` 只放在本库自己排好文字的那一块（如 `CardHeader`）。
 - 一个视图上同时有拖拽/长按手势与选择时，让手势赢：`selectable={false}`，理由写在 prop 的注释里。
 - 终端没有选择：那里 `selectable` 与 `userSelect` 不起作用，不需要为终端分叉。
 

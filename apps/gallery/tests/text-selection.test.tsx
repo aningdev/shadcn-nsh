@@ -47,7 +47,8 @@ test("content selects and chrome stays out of the copy, in every family", async 
   await app.press("id:select-card");
   await app.waitUntil(() => reported(app, "plan").includes("Team plan"));
   expect(reported(app, "plan")).toContain("Everything in Pro, for the whole team.");
-  expect(reported(app, "plan")).toContain("12 seats, unlimited projects.");
+  // The body and the footer are the app's content, outside the header's selection.
+  expect(reported(app, "plan")).not.toContain("12 seats, unlimited projects.");
   expect(reported(app, "plan")).not.toContain("Change");
   expect(reported(app, "plan")).not.toContain("Renews May 12.");
 
