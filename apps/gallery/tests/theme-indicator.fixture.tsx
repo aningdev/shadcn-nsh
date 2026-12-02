@@ -11,7 +11,8 @@ import { mount, Text, View, type ViewStyle } from "nsh";
 import materialTheme from "../../../packages/theme/themes/material/index";
 import { nshGallery } from "../../../packages/theme/themes/nsh-gallery/index";
 import winuiTheme from "../../../packages/theme/themes/winui/index";
-import { Button, fieldLook } from "../../../packages/ui";
+import { Button } from "../../../packages/ui";
+import { fieldLook } from "../../../packages/ui/lib/field-look";
 
 /** The value as the string NSH writes: a style's colour keeps `{ animated }` in its type. */
 const css = (value: unknown) => value as string;

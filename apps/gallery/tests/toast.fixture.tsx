@@ -1,6 +1,7 @@
 import { mount, Text, View } from "nsh";
 
-import { Toast, pressSink } from "../../../packages/ui";
+import { Toast } from "../../../packages/ui";
+import { pressSink } from "../../../packages/ui/lib/motion";
 
 function closeSink() {
   // The close control's pressed transform is `pressSink({ scale: 0.9 })`; reduced motion sinks nothing.

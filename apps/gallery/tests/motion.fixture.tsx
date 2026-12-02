@@ -3,17 +3,11 @@ import { mount, reduceMotion, signal, Text, View, type ViewStyle } from "nsh";
 // Motion contract: the theme's timings, the press sink, a popup's enter, the motion classes the
 // parts themselves draw, and the progress sweep's cycle.
 import { motion } from "../../../packages/theme";
-import {
-  Button,
-  edgeClass,
-  popInStyles,
-  pressSink,
-  progressGlide,
-  progressSweepCycle,
-  pressTransition,
-  Slider,
-} from "../../../packages/ui";
+import { Button, progressGlide, progressSweepCycle, Slider } from "../../../packages/ui";
 import { disclosureChevronClass } from "../../../packages/ui/lib/disclosure";
+import { edgeClass } from "../../../packages/ui/lib/field-edge";
+import { pressSink, pressTransition } from "../../../packages/ui/lib/motion";
+import { popInStyles } from "../../../packages/ui/lib/popup";
 import { menuMarkClass } from "../../../packages/ui/lib/popup";
 
 function line(style: ViewStyle) {

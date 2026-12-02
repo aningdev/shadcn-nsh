@@ -1,7 +1,8 @@
 import { Text, View, mount, signal } from "nsh";
 import { ColorPicker, ColorSwatch } from "nsh/base";
 
-import { ColorPanel, DiffView, TextView, fieldLook } from "../../../packages/ui";
+import { ColorPanel, DiffView, TextView } from "../../../packages/ui";
+import { fieldLook } from "../../../packages/ui/lib/field-look";
 
 function App() {
   const color = signal("none");

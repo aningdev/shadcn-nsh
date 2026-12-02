@@ -610,7 +610,7 @@ function plainText(node: { text?: string | null; content?: unknown[] | null }): 
 const rowFeedback = () => ({
   hoverStyle: feedback.hoverStyle(),
   activeStyle: { backgroundColor: alpha(colors.foreground, 0.1) },
-  focusVisibleStyle: feedback.focusRing(1),
+  focusVisibleStyle: feedback.focusRing({ offset: 1 }),
 });
 
 const pointer = platform.desktop;

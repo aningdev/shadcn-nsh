@@ -29,6 +29,8 @@
 ### Changed
 
 - **A theme's material spec states only what its platform reads (#690).** `MaterialSpec` is now a union by `kind`: `{ kind: "glass" }` takes `glass` and `macos`, `{ kind: "blur" }` takes `ios` and `macos`, `{ kind: "acrylic" }` takes neither, and all three keep `blur`, `saturate`, `minOpacity` and `specular`. A spec carrying a field its kind never draws no longer type-checks; before, an acrylic with `glass` drew a glass effect. The sparse spec merge lives in one place (`packages/theme/merge-spec.ts`) shared by `defineTheme` and `expandParadigm`. Every exported theme value is unchanged.
+- **`@shadcn-nsh/ui` exports its components and four primitives, not every helper in `lib` (#692).** The package entry's `lib` re-exports are gone: 114 names stop being public (`fieldLook`, `fieldSize`, `Icon`, `drawIcon`, `listboxPopup`, `dialogText`, `listRow`, `density`, `AsText`, `joinClass`, `TimeSegment`, `CheckboxMark`, …). `ThemedSurface`, `ThemeTransition`, `ProgressiveBlur` and `Roll` stay. Import the rest from its module, `@/lib/ui/<name>`, which the CLI installs.
+- **The focus ring is the theme runtime's (#692).** `feedback.focusRing(offset?)` becomes `feedback.focusRing({ ink?, offset?, inset?, values? })`, the options `lib/feedback`'s `focusRingStyle` took, and `focusRingStyle` is deleted; pass `focusRing({ offset: 4 })` where you passed a number. `focusRingClass` and the disabled helpers stay in `lib/feedback`.
 - `theme:contrast` now checks WCAG 2.2 non-text contrast (3:1): the focus ring always, and a control edge only where the control's fill does not separate from its ground. Platform-faithful remainders (shadcn, Apple, NSH Gallery, WinUI, Solid Glass) are recorded as `contrastWaivers`.
 - `progress` and `time-field` install lighter: `progress` no longer pulls in `checkbox`, and `time-field` no longer pulls in `calendar`.
 - **`ColorPanel` reports the format its fields' menu picks as an event, like `ColorPopover` (#673).** `ColorPanel.onFormatChange` takes `({ format })` instead of a bare `ColorFormat`, matching `ColorPopover` and `nsh/base`'s event shapes; the demos, the snippets and `color-picker.md` pass the event, and there is no alias for the old shape.
@@ -72,6 +74,7 @@
 
 ### Fixed
 
+- **A `Switch` whose label arrives after mount becomes a row, and a `TabsList` that turns `line` gets its rule (#692).** `Switch` read its children in its body, which runs once, so a label added or dropped after mount kept the lone hit slop and ring; it now reads them where the switch is drawn. `TabsList` chose the rule in a mount-time branch; the rule now hangs on `<If>`, so switching to or away from `line` after mount adds or removes it.
 - `DatePicker`'s time well rests on the theme's field ground in light and dark, instead of a fixed `bg-card dark:bg-input/30`.
 - A disabled `Select` (outline), `Combobox` and `ColorPopover` now follow the theme's disabled field (`replaceFace`) or opacity as text fields do; `ColorPopover` gains `disabled` and `testID`.
 - **`PopoverTrigger` follows a `size`, `variant` or `icon` set after mount (#680).** The trigger picks its square button, its string child's button or the element through `If`s instead of a branch read once, so a later `size="icon"` no longer reaches the label's `Button` and throws in its hit slop — the same tree `MenuTrigger` got in #678.

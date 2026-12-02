@@ -10,9 +10,9 @@ import {
   DatePickerTrigger,
   Picker,
   TimeField,
-  fieldSize,
-  listboxPopup,
 } from "../../../packages/ui";
+import { fieldSize } from "../../../packages/ui/lib/field-look";
+import { listboxPopup } from "../../../packages/ui/lib/listbox";
 
 function popupChrome() {
   const p = listboxPopup();

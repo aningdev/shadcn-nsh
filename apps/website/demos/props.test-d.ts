@@ -153,13 +153,14 @@ import type {
   DockTarget,
 } from "@/packages/ui/dock-area";
 import type {
+  ButtonSize,
+  ButtonVariant,
   FieldLegendVariant,
   FieldOrientation,
   ItemMediaVariant,
   ItemSize,
   ItemVariant,
 } from "@/packages/ui/index";
-import type { ButtonSize, ButtonVariant, InputVariant } from "@/packages/ui/index";
 import type {
   AccordionHeaderProps,
   AccordionItemProps,
@@ -195,7 +196,6 @@ import type {
   IconButtonProps,
   InputGroupInputProps,
   InputGroupTextareaProps,
-  IconProps,
   InputProps,
   LinkProps,
   MenuContentProps,
@@ -250,6 +250,8 @@ import type {
   TooltipContentProps,
   TreeProps,
 } from "@/packages/ui/index";
+import type { InputVariant } from "@/packages/ui/lib/field-look";
+import type { IconProps } from "@/packages/ui/lib/icons";
 import type { MenuOpenChangeReason } from "@/packages/ui/menu";
 import type { TextViewClasses, TextViewImage, TextViewRef } from "@/packages/ui/text-view";
 

@@ -1,45 +1,24 @@
-// Keyboard focus rings and disabled looks, read once from the theme's `feedback`.
+// The focus ring as classes, and the disabled looks, read once from the theme's `feedback`. The
+// ring itself, as a style, is the theme's (`feedback.focusRing`).
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { ViewStyle } from "nsh";
 
 import {
   activeSpec,
-  alpha,
   colors,
   feedback,
   HALO_ALPHA,
   resolveColor,
   RING_SEPARATOR,
+  type FocusRingValues,
 } from "../../theme";
-
-/** A focus ring's shape: what `feedback.focus` states, or a control's own (`field.focus`). */
-export interface FocusRingValues {
-  /** `halo` a translucent ring, `outline` a solid one, `double` a solid ring with a separator inside. */
-  style: "halo" | "outline" | "double";
-  /** The ring's thickness, in points. */
-  width: number;
-  /** How far outside the node the ring sits, in points (negative draws it inside). */
-  offset: number;
-}
 
 /** The states a focus ring can hang on. */
 export type FocusState = "focus" | "focus-within" | "focus-visible";
 
 /** The theme role a ring draws in: the accent `ring`, a field's `brand`, or the danger tone. */
 export type FocusTone = "ring" | "brand" | "destructive";
-
-/** Options of `focusRingStyle`. */
-export interface FocusRingStyleOptions {
-  /** The ink the ring draws in, resolved (`colors.ring` by default). */
-  ink?: string;
-  /** Where the ring sits; the theme's offset by default. */
-  offset?: number;
-  /** Draw the ring inside the node: its offset is its width, negated. */
-  inset?: boolean;
-  /** Draw another ring than the active `feedback.focus` (a field's brand outline). */
-  values?: FocusRingValues;
-}
 
 /** Options of `focusRingClass`. */
 export interface FocusRingClassOptions {
@@ -62,33 +41,6 @@ const activeRing = (values?: FocusRingValues): FocusRingValues =>
 /** The ring's offset: inside by its width, or the theme's / the caller's own. */
 const ringOffset = (ring: FocusRingValues, o?: { offset?: number; inset?: boolean }): number =>
   o?.inset ? -ring.width : (o?.offset ?? ring.offset);
-
-/**
- * The keyboard focus ring (`feedback.focus`) as a `focusVisibleStyle`: the theme's style, width
- * and offset — the halo at 30%, the solid outline, or the double ring with its separator — in
- * `ink`, so a field can draw it in its brand or a danger tone.
- */
-export function focusRingStyle(o?: FocusRingStyleOptions): ViewStyle {
-  const ring = activeRing(o?.values);
-  const ink = o?.ink ?? colors.ring;
-  const offset = ringOffset(ring, o);
-  const base: ViewStyle = {
-    outlineStyle: "solid",
-    outlineWidth: ring.width,
-    outlineOffset: offset,
-    outlineColor: ring.style === "halo" ? alpha(ink, HALO_ALPHA) : ink,
-  };
-  if (ring.style === "halo") return { borderColor: ink, ...base };
-  if (ring.style === "double") {
-    const inner = resolveColor(activeSpec().feedback.focus.innerColor) ?? colors.card;
-    return {
-      ...base,
-      outlineOffset: offset + RING_SEPARATOR,
-      boxShadow: `0 0 0 ${RING_SEPARATOR}px ${inner}`,
-    };
-  }
-  return base;
-}
 
 /** A resolved colour as a Tailwind arbitrary value (its spaces become underscores). */
 const arbitraryColor = (color: string): string => color.replace(/\s+/g, "_");

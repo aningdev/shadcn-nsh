@@ -52,3 +52,48 @@ for (const theme of [
     });
   }
 }
+
+// `disabled` is a state, not a shape: a picker that goes off after mount takes the disabled field
+// and gives it back, so the look cannot be settled at mount.
+test("a picker disabled after mount fades, and comes back", async () => {
+  const app = await open("./picker-disabled.fixture.tsx", {
+    platform: "macos",
+    colorScheme: "light",
+    reducedMotion: true,
+  });
+
+  const field = opacity(app, "input");
+  expect(opacity(app, "late-date")).toBe(field);
+  expect(opacity(app, "late-time")).toBe(field);
+
+  await app.press("text:late:off");
+  await app.waitUntil(() => app.texts().includes("late:on"));
+  expect(opacity(app, "late-date")).toBe(1);
+  expect(opacity(app, "late-time")).toBe(1);
+
+  await app.press("text:late:on");
+  await app.waitUntil(() => app.texts().includes("late:off"));
+  expect(opacity(app, "late-date")).toBe(field);
+  expect(opacity(app, "late-time")).toBe(field);
+});
+
+// Where the theme turns a disabled field over to its own ground, that ground has to follow the
+// state too: a face settled at mount would keep the disabled one after the field came back.
+test("a picker that comes back leaves the theme's disabled face", async () => {
+  const app = await open("./picker-disabled.fixture.tsx", {
+    platform: "macos",
+    colorScheme: "light",
+    reducedMotion: true,
+  });
+  await app.press("text:Material");
+  await app.waitUntil(() => app.texts().includes("late:off"));
+
+  const off = face(app, "late-date");
+  const offTime = face(app, "late-time");
+  expect(off).toBe(face(app, "input"));
+
+  await app.press("text:late:off");
+  await app.waitUntil(() => app.texts().includes("late:on"));
+  expect(face(app, "late-date")).not.toBe(off);
+  expect(face(app, "late-time")).not.toBe(offTime);
+});

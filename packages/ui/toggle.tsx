@@ -279,7 +279,7 @@ export const toggleSizes: Record<ToggleSize, ToggleDimensions> = {
  * (`control("button").selected.style`, the accent unless a theme says otherwise) and its ink
  * (`control("button").selected.ink`), a fill that stands off its surface in both appearances,
  * further than the hover's whisper of the text color. Pressed it sinks by `press.compactScale` (none with reduced
- * motion). Keyboard focus: `feedback.focusRing(1)`. Disabled: dimmed, no hover or press. Pair it
+ * motion). Keyboard focus: `feedback.focusRing({ offset: 1 })`. Disabled: dimmed, no hover or press. Pair it
  * with `toggleLabel` for a label and `toggleGlyph` for an icon: muted while off, the text's color
  * while on.
  */
@@ -346,7 +346,7 @@ function toggleLook(o?: ToggleLookOptions) {
       return pressStretchOwnsPress() ? withoutPressTransform(pressed) : pressed;
     },
     get focusVisibleStyle(): ViewStyle {
-      return feedback.focusRing(1);
+      return feedback.focusRing({ offset: 1 });
     },
     get disabledStyle(): ViewStyle {
       return feedback.disabled.replaceFace ? {} : { opacity: feedback.disabled.contentOpacity };

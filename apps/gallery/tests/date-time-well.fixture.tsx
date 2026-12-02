@@ -1,12 +1,7 @@
 import { mount, View } from "nsh";
 
-import {
-  DatePicker,
-  DatePickerContent,
-  DatePickerTrigger,
-  TimeField,
-  timeFieldStyle,
-} from "../../../packages/ui";
+import { DatePicker, DatePickerContent, DatePickerTrigger, TimeField } from "../../../packages/ui";
+import { timeFieldStyle } from "../../../packages/ui/lib/field-look";
 
 // `probe` wears what the date picker's time well wears as `timeFieldStyle`; the well inside the popup has no
 // selector of its own (its label sits on a view inside it), so the test reads the standalone field and this.

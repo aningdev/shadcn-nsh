@@ -119,7 +119,14 @@ export {
 
 export { animate, follow, motion, type Timing } from "./runtime/motion";
 
-export { feedback, HALO_ALPHA, press, RING_SEPARATOR } from "./runtime/feedback";
+export {
+  feedback,
+  HALO_ALPHA,
+  press,
+  RING_SEPARATOR,
+  type FocusRingOptions,
+  type FocusRingValues,
+} from "./runtime/feedback";
 
 export {
   control,

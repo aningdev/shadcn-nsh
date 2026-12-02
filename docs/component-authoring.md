@@ -40,7 +40,7 @@ bun run new:component <id> --view [--family]
 - 不解构 props。`split(props, […])` 取走外壳处理的键，其余 `{...rest}` 透传。look 的选项传读取函数（`size: () => props.size`）。
 - 样式类 props 写成数组，调用方在后：`style={[look.style, props.style ?? null]}`。`hoverStyle`、`activeStyle`、`focusVisibleStyle`、`disabledStyle` 同理。
 - 状态的静态外观进对应的 state 样式，不在 `style` 里按 `disabled`、`open`、`selected` 再算一遍。用平台 class 表达状态时，该行写 `// state:`。
-- 焦点环、禁用态与压下读 `feedback`：`focusRingStyle()` / `focusRingClass()`、`disabledStyle()` / `disabledFace()` / `disabledClass()` 与 `pressedClass()`（`lib/feedback`）。不写 `focus-visible:outline-N`、`outline-ring/N`、`disabled:opacity-N` 或 `active:opacity-N`；`replaceFace` 的控件换用主题的禁用面，其余按 `contentOpacity` 淡出。
+- 焦点环、禁用态与压下读 `feedback`：`feedback.focusRing()`（样式，取自 `../theme`）与 `focusRingClass()`、`disabledStyle()` / `disabledFace()` / `disabledClass()`、`pressedClass()`（`lib/feedback`）。不写 `focus-visible:outline-N`、`outline-ring/N`、`disabled:opacity-N` 或 `active:opacity-N`；`replaceFace` 的控件换用主题的禁用面，其余按 `contentOpacity` 淡出。
 - **按下深度与状态蒙色由主题给。** 每次按下走 `feedback.press(...)`（样式）或 `pressSink(...)`（只沉不换面）；不传数值 `scale`，小控件传 `compact: true` 读 `press.compactScale`，主题的 `press.scale` 为 1 时两者都不缩。填充面的悬停与选中淡化读 `feedback.hoverFaceOpacity` / `selectedFaceOpacity`，裸控件的蒙色读 `hoverDestructiveTint` / `selectedDestructiveTint` / `press.tint` / `press.destructiveTint`。
 - 字符串 children 渲染成带 look 字体的 `Text`，其余原样。函数 child（`<View>{() => …}</View>`）是一次响应式插入，只重跑它读到的值。需要自己的状态或 cleanup 的部分写成组件。读 `props.children` 的函数 child 只有门户的内容构建函数，并带 `children-lint: <原因>`。
 - **主题在绘制时读。** 模块顶层不读主题。look 的成员写成 getter，或直接在 JSX / `style` 里读。组件体里的 `const h = controlHeight.md` 只读一次，换主题后留在旧值。

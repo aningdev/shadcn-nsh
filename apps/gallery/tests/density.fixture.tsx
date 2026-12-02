@@ -3,14 +3,13 @@ import { mount, platform, Text, View } from "nsh";
 
 import {
   Button,
-  dialogText,
-  dialogTitle,
   menuItemSize,
   Popover,
   PopoverContent,
   Switch,
   Toggle,
 } from "../../../packages/ui";
+import { dialogText, dialogTitle } from "../../../packages/ui/lib/popup";
 
 /** Knob travel a switch's thumb class is built from: the track less the knob and the gap at both ends. */
 function travel(small = false) {
