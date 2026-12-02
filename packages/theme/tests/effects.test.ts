@@ -318,15 +318,10 @@ describe("resolveMaterial", () => {
     });
   });
 
-  test("glass drops the iOS backdrop, and macos, acrylic and blur keep theirs", () => {
-    expect(
-      resolveMaterial({
-        kind: "glass",
-        glass: "clear",
-        ios: "ultraThin",
-        macos: "hudWindow",
-      }),
-    ).toEqual({
+  test("each kind keeps only the platform props its platform reads", () => {
+    // Glass: the glass style, and an AppKit backdrop drawn over it. No iOS backdrop material — the
+    // glass is what iOS draws (`MaterialSpec` does not let a `glass` spec state one).
+    expect(resolveMaterial({ kind: "glass", glass: "clear", macos: "hudWindow" })).toEqual({
       glassEffect: "clear",
       props: {
         macos: {
@@ -340,27 +335,15 @@ describe("resolveMaterial", () => {
       blur: 30,
       minOpacity: 0.72,
     });
-    expect(
-      resolveMaterial({
-        kind: "acrylic",
-        macos: { material: "sidebar", blending: "behindWindow", state: "active" },
-      }),
-    ).toEqual({
-      props: {
-        windows: { backdrop: { material: "blur" } },
-        macos: {
-          backdrop: { material: "sidebar", blending: "behindWindow", state: "active" },
-        },
-      },
+    // Acrylic: the window's own backdrop from its recipe, and nothing else.
+    expect(resolveMaterial({ kind: "acrylic" })).toEqual({
+      props: { windows: { backdrop: { material: "blur" } } },
       blur: 30,
       minOpacity: 0.85,
     });
+    // Blur: NSH's own filter, with the iOS material and the AppKit backdrop.
     expect(
-      resolveMaterial({
-        kind: "blur",
-        ios: "thin",
-        macos: { blending: "behindWindow" },
-      }),
+      resolveMaterial({ kind: "blur", ios: "thin", macos: { blending: "behindWindow" } }),
     ).toEqual({
       props: {
         ios: { backdropMaterial: "thin" },

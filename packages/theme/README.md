@@ -10,6 +10,7 @@ Theme v5 的主题契约与运行时。真源是 `themes/<id>/index.ts`：`nsh-g
 | `theme.ts`                                    | 只做出口的强类型读取                                                                 |
 | `runtime/`                                    | 各节实现：`state`、`colors`、`metrics`、`surfaces`、`motion`、`feedback`、`controls` |
 | `themes/<id>/index.ts`                        | 主题真源                                                                             |
+| `merge-spec.ts`                               | 唯一的稀疏合并（`defineTheme` 与 `expandParadigm` 共用）                             |
 | `materials.ts` / `effects.ts` / `paradigm.ts` | 材质、WGSL、L1 轴                                                                    |
 
 契约与作者命令见 [`docs/theme.md`](../../docs/theme.md)。解析后的全表是 [`docs/theme-values.md`](../../docs/theme-values.md)。平台主题：[`apple`](themes/apple/README.md)、[`material`](themes/material/README.md)、[`winui`](themes/winui/README.md)。

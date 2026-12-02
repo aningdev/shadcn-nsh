@@ -28,6 +28,7 @@
 
 ### Changed
 
+- **A theme's material spec states only what its platform reads (#690).** `MaterialSpec` is now a union by `kind`: `{ kind: "glass" }` takes `glass` and `macos`, `{ kind: "blur" }` takes `ios` and `macos`, `{ kind: "acrylic" }` takes neither, and all three keep `blur`, `saturate`, `minOpacity` and `specular`. A spec carrying a field its kind never draws no longer type-checks; before, an acrylic with `glass` drew a glass effect. The sparse spec merge lives in one place (`packages/theme/merge-spec.ts`) shared by `defineTheme` and `expandParadigm`. Every exported theme value is unchanged.
 - `theme:contrast` now checks WCAG 2.2 non-text contrast (3:1): the focus ring always, and a control edge only where the control's fill does not separate from its ground. Platform-faithful remainders (shadcn, Apple, NSH Gallery, WinUI, Solid Glass) are recorded as `contrastWaivers`.
 - `progress` and `time-field` install lighter: `progress` no longer pulls in `checkbox`, and `time-field` no longer pulls in `calendar`.
 - **`ColorPanel` reports the format its fields' menu picks as an event, like `ColorPopover` (#673).** `ColorPanel.onFormatChange` takes `({ format })` instead of a bare `ColorFormat`, matching `ColorPopover` and `nsh/base`'s event shapes; the demos, the snippets and `color-picker.md` pass the event, and there is no alias for the old shape.

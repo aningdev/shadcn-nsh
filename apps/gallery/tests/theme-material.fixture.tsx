@@ -8,6 +8,44 @@ import solidGlass from "../../../packages/theme/themes/solid-glass/index";
 import winui from "../../../packages/theme/themes/winui/index";
 import { Button, ThemedSurface, ThemeTransition } from "../../../packages/ui";
 
+/** The three spec kinds, each stating what the platform that draws it reads. */
+const specs = defineTheme({
+  extends: nshGallery.spec,
+  id: "specs",
+  label: "Specs",
+  surfaces: {
+    glass: {
+      // `null` drops the inherited hand-written filter, so the spec's own blur is the one drawn.
+      backdropFilter: null,
+      material: {
+        kind: "glass",
+        glass: "clear",
+        blur: 22,
+        saturate: 1.6,
+        minOpacity: 0.6,
+        specular: "border",
+        macos: "sidebar",
+      },
+    },
+    overlay: {
+      material: {
+        kind: "blur",
+        blur: 18,
+        saturate: 1.2,
+        minOpacity: 0.6,
+        ios: "thin",
+        macos: { blending: "behindWindow" },
+      },
+    },
+    raised: { material: { kind: "acrylic", blur: 26, saturate: 1.4, minOpacity: 0.9 } },
+    inset: {
+      // @ts-expect-error — acrylic draws the window's backdrop, so a glass style is not written on it
+      // and never read. `resolveMaterial` ignores it if it is there anyway.
+      material: { kind: "acrylic", glass: "clear" },
+    },
+  },
+});
+
 /** A temporary theme whose surfaces ask for the platform's own materials, and for an elevation. */
 const glassy = defineTheme({
   extends: nshGallery.spec,
@@ -52,6 +90,16 @@ const switchLine = () => {
   return `${sw.kind}:${shader}`;
 };
 
+/** One spec-kind layer as it reaches the view: glass keys, filter, and platform props. */
+const kindLine = (role: "glass" | "overlay" | "raised" | "inset") => {
+  const { style, platformProps } = surface(role);
+  return [
+    style.glassEffect ?? "none",
+    String(style.backdropFilter ?? "none"),
+    JSON.stringify(platformProps),
+  ].join("|");
+};
+
 const fillAlpha = (role: "glass" | "overlay") => {
   const spec = activeSpec().surfaces[role];
   const layer = { ...spec, ...(isDark() ? spec.dark : spec.light) };
@@ -89,6 +137,10 @@ function App() {
       <Text>{`glassAlpha=${fillAlpha("glass")}`}</Text>
       <Text>{`menuAlpha=${fillAlpha("overlay")}`}</Text>
       <Text>{`sw=${switchLine()}`}</Text>
+      <Text>{`kGlass=${kindLine("glass")}`}</Text>
+      <Text>{`kOverlay=${kindLine("overlay")}`}</Text>
+      <Text>{`kRaised=${kindLine("raised")}`}</Text>
+      <Text>{`kInset=${kindLine("inset")}`}</Text>
       <Text>live</Text>
       <ThemedSurface role="glass">
         <Text>inside-glass</Text>
@@ -99,6 +151,7 @@ function App() {
       <Button onPress={() => useTheme("winui", winui)}>WinUI</Button>
       <Button onPress={() => useTheme("solid-glass", solidGlass)}>Solid Glass</Button>
       <Button onPress={() => useTheme("material", material)}>Material</Button>
+      <Button onPress={() => useTheme("specs", specs)}>Specs</Button>
       <Button onPress={() => useTheme("base", null)}>Build-time</Button>
     </View>
   );

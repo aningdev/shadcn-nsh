@@ -24,6 +24,11 @@
           "target": "lib/ui/schema.ts"
         },
         {
+          "path": "packages/theme/merge-spec.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/merge-spec.ts"
+        },
+        {
           "path": "packages/theme/materials.ts",
           "type": "registry:lib",
           "target": "lib/ui/materials.ts"

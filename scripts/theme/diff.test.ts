@@ -90,6 +90,7 @@ describe("contractSources and contractMoves", () => {
   test("flags core Theme v5 contract files and token exporter", () => {
     const hits = contractSources([
       "packages/theme/schema.ts",
+      "packages/theme/merge-spec.ts",
       "packages/theme/theme.ts",
       "packages/theme/runtime/controls.ts",
       "packages/theme/materials.ts",
@@ -99,6 +100,7 @@ describe("contractSources and contractMoves", () => {
     ]);
     expect(hits.map((h) => h.file)).toEqual([
       "packages/theme/schema.ts",
+      "packages/theme/merge-spec.ts",
       "packages/theme/theme.ts",
       "packages/theme/runtime/controls.ts",
       "packages/theme/materials.ts",

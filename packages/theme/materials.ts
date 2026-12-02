@@ -113,6 +113,7 @@ function macosBackdrop(spec: MacOsBackdropSpec): { readonly backdrop: MacOsBackd
   };
 }
 
+/** The optics every spec states about the blur it falls back to (`saturate`, `specular`). */
 function withOptics(spec: MaterialSpec, resolved: ResolvedMaterial): ResolvedMaterial {
   return {
     ...resolved,
@@ -121,58 +122,56 @@ function withOptics(spec: MaterialSpec, resolved: ResolvedMaterial): ResolvedMat
   };
 }
 
-/**
- * Platform props with the iOS backdrop left out under a `glassEffect`: NSH gives the glass
- * priority and never reads the backdrop material beside it, so the resolved spec must not carry it.
- */
-function platformProps(
-  props: MaterialRecipe["props"],
-  glassEffect: "regular" | "clear" | undefined,
-): MaterialRecipe["props"] {
+/** A preset name, resolved from its recipe. */
+function resolvePreset(name: FinishMaterial): ResolvedMaterial {
+  const recipe = materials[name];
   return {
-    ...(props.ios && glassEffect === undefined ? { ios: props.ios } : {}),
-    ...(props.windows ? { windows: props.windows } : {}),
-    ...(props.macos ? { macos: props.macos } : {}),
+    ...(recipe.glassEffect !== undefined ? { glassEffect: recipe.glassEffect } : {}),
+    props: recipe.props,
+    blur: recipe.fallback.blur,
+    minOpacity: recipe.fallback.minOpacity,
   };
 }
 
-/** Resolve a preset name or a `MaterialSpec` into one recipe a surface can paint. */
+/**
+ * Resolve a preset name or a `MaterialSpec` into one recipe a surface can paint.
+ *
+ * Each kind states only what the platform that draws it reads: `glass` a glass style and an AppKit
+ * backdrop drawn over it, `blur` the iOS backdrop material and an AppKit backdrop, `acrylic` only
+ * the window's backdrop its recipe already carries.
+ */
 export function resolveMaterial(material: SurfaceMaterial): ResolvedMaterial {
-  if (typeof material === "string") {
-    const recipe = materials[material];
-    return {
-      ...(recipe.glassEffect !== undefined ? { glassEffect: recipe.glassEffect } : {}),
-      props: platformProps(recipe.props, recipe.glassEffect),
-      blur: recipe.fallback.blur,
-      minOpacity: recipe.fallback.minOpacity,
-    };
-  }
-  if (material.kind === "blur") {
-    return withOptics(material, {
-      props: platformProps(
-        {
+  if (typeof material === "string") return resolvePreset(material);
+  switch (material.kind) {
+    case "glass": {
+      const recipe = materials.glass;
+      const glassEffect = material.glass ?? recipe.glassEffect;
+      return withOptics(material, {
+        ...(glassEffect !== undefined ? { glassEffect } : {}),
+        props: {
+          ...recipe.props,
+          ...(material.macos ? { macos: macosBackdrop(material.macos) } : {}),
+        },
+        blur: material.blur ?? recipe.fallback.blur,
+        minOpacity: material.minOpacity ?? recipe.fallback.minOpacity,
+      });
+    }
+    case "blur":
+      return withOptics(material, {
+        props: {
           ...(material.ios ? { ios: { backdropMaterial: material.ios } } : {}),
           ...(material.macos ? { macos: macosBackdrop(material.macos) } : {}),
         },
-        undefined,
-      ),
-      blur: material.blur ?? BLUR_FALLBACK.blur,
-      minOpacity: material.minOpacity ?? BLUR_FALLBACK.minOpacity,
-    });
+        blur: material.blur ?? BLUR_FALLBACK.blur,
+        minOpacity: material.minOpacity ?? BLUR_FALLBACK.minOpacity,
+      });
+    case "acrylic": {
+      const recipe = materials.acrylic;
+      return withOptics(material, {
+        props: recipe.props,
+        blur: material.blur ?? recipe.fallback.blur,
+        minOpacity: material.minOpacity ?? recipe.fallback.minOpacity,
+      });
+    }
   }
-  const recipe = materials[material.kind];
-  const glassEffect = material.glass ?? recipe.glassEffect;
-  return withOptics(material, {
-    ...(glassEffect !== undefined ? { glassEffect } : {}),
-    props: platformProps(
-      {
-        ...(material.ios ? { ios: { backdropMaterial: material.ios } } : {}),
-        ...(recipe.props.windows ? { windows: recipe.props.windows } : {}),
-        ...(material.macos ? { macos: macosBackdrop(material.macos) } : {}),
-      },
-      glassEffect,
-    ),
-    blur: material.blur ?? recipe.fallback.blur,
-    minOpacity: material.minOpacity ?? recipe.fallback.minOpacity,
-  });
 }
