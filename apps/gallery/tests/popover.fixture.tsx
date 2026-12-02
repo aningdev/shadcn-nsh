@@ -7,6 +7,8 @@ function App() {
   const changes = signal(0);
   const off = signal(false);
   const openB = signal(0);
+  const square = signal(false);
+  const loud = signal(false);
   return (
     <View>
       <Text>{() => `changes ${changes()}`}</Text>
@@ -50,6 +52,24 @@ function App() {
         </PopoverTrigger>
         <PopoverContent>
           <Text>Body D</Text>
+        </PopoverContent>
+      </Popover>
+      <BaseButton onPress={() => square.set(!square())}>
+        <Text>Resize</Text>
+      </BaseButton>
+      <BaseButton onPress={() => loud.set(!loud())}>
+        <Text>Retone</Text>
+      </BaseButton>
+      <Popover>
+        <PopoverTrigger
+          size={square() ? "icon" : "lg"}
+          variant={loud() ? "default" : "secondary"}
+          testID="shape-trigger"
+        >
+          Shapes
+        </PopoverTrigger>
+        <PopoverContent>
+          <Text>Shape body</Text>
         </PopoverContent>
       </Popover>
     </View>

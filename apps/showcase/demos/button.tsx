@@ -40,7 +40,6 @@ import {
 import {
   type AnimatedValue,
   type Signal,
-  cleanup,
   Clipboard,
   createAnimatedValue,
   Easing,
@@ -80,24 +79,11 @@ import { Spinner } from "@/packages/ui/spinner";
 import { Switch } from "@/packages/ui/switch";
 import { Tooltip, TooltipTrigger } from "@/packages/ui/tooltip";
 
-import { DemoPage } from "../kit";
+import { DemoPage, timers } from "../kit";
 import { Card, LastEvent, Tip } from "./actions-shared";
 import { CaptionRow, LabeledToggle } from "./navigation-shared";
 
 const pointer = platform.desktop;
-
-/** Waits `ms`, cancelled with the component that started it. */
-function timers() {
-  const pending = new Set<ReturnType<typeof setTimeout>>();
-  cleanup(() => pending.forEach(clearTimeout));
-  return (ms: number, then: () => void) => {
-    const t = setTimeout(() => {
-      pending.delete(t);
-      then();
-    }, ms);
-    pending.add(t);
-  };
-}
 
 /** The next commit's frames ease to their new sizes (a label growing or shrinking), unless motion is reduced. */
 const resize = () => {

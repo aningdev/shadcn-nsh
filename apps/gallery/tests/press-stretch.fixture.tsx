@@ -1,4 +1,4 @@
-import { colors, currentTheme, selectTheme } from "@shadcn-nsh/theme";
+import { colors, currentTheme, defineTheme, selectTheme } from "@shadcn-nsh/theme";
 // A press that stretches and follows the mouse: the theme's `feedback.press.stretch` / `follow`
 // through `pressStretch`, and the Button look's press style under a theme that asks for it.
 import type { AnimatedValue, MouseEvent, ViewRef } from "nsh";
@@ -17,6 +17,15 @@ import {
 
 const at = (transform: unknown, index: number, key: string) =>
   (transform as Array<Record<string, AnimatedValue>>)[index]?.[key];
+
+// Apple's stretch with a vertical press travel of its own: the stretch replaces the look's press
+// transform, so it must carry the lift the look would have drawn.
+const liftStretch = defineTheme({
+  extends: apple.spec,
+  id: "lift-stretch",
+  label: "Lift & stretch",
+  feedback: { press: { translateY: -3 } },
+});
 
 function App() {
   const values = signal("d=0 travel=0 sx=1 sy=1 inverse=1");
@@ -98,6 +107,7 @@ function App() {
       <View style={{ flexDirection: "row", gap: 8 }} testID="themes">
         <Button onPress={() => selectTheme(shadcn)}>shadcn/ui</Button>
         <Button onPress={() => selectTheme(apple)}>Apple</Button>
+        <Button onPress={() => selectTheme(liftStretch)}>Lift & stretch</Button>
       </View>
       <Text testID="theme">{() => `theme:${currentTheme() ?? "build-time"}`}</Text>
 

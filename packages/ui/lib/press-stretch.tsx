@@ -66,7 +66,9 @@ export function withoutPressTransform(style: ViewStyle | undefined): ViewStyle |
  * The press stretch of one control, from the active theme. With a mouse down, the transform follows
  * `travel = follow × d/(d + h)` toward the pointer and `scaleX/Y = sink + stretch × |ux|/|uy| ×
  * d/(d + h)` along the drag, where `d` is the pointer's distance from the control's middle and `h`
- * half its smaller side; release and cancellation spring back over `motion.presets.press`.
+ * half its smaller side; `feedback.press.translateY` is added to the vertical travel, so a press
+ * without a pointer (a touch, the keys, a screen reader) keeps it too. Release and cancellation
+ * spring back over `motion.presets.press`.
  */
 export function pressStretch(o?: PressStretchOptions): PressStretch {
   // A theme that asks for no stretch and no follow (and every theme in the terminal) allocates
@@ -99,6 +101,10 @@ export function pressStretch(o?: PressStretchOptions): PressStretch {
     return o?.compact ? press.compactScale : press.scale;
   };
 
+  // The look drops its own press transform here, so the vertical press travel it states is folded
+  // into the travel value; `scale` is `1` where the look would not sink, and so would not travel.
+  const lift = () => (press.scale < 1 ? press.translateY : 0);
+
   const spring = () => motion.pressSpring ?? motion.spring;
 
   const animateTo = (value: ReturnType<typeof createAnimatedValue>, target: number) => {
@@ -127,7 +133,7 @@ export function pressStretch(o?: PressStretchOptions): PressStretch {
     const nextX = base + stretch * Math.abs(ux) * share;
     const nextY = base + stretch * Math.abs(uy) * share;
     v.travelX.set(ux * follow * share);
-    v.travelY.set(uy * follow * share);
+    v.travelY.set(uy * follow * share + lift());
     v.scaleX.set(nextX);
     v.scaleY.set(nextY);
     v.inverseX.set(1 / nextX);
@@ -165,10 +171,11 @@ export function pressStretch(o?: PressStretchOptions): PressStretch {
     epoch += 1;
     const v = ensure();
     const base = baseSink();
-    // The sink starts now, from rest: a press with no pointer (a touch, the keys, a screen
-    // reader) keeps it, and one with a pointer has its stretch added once the box is known.
+    // The sink and the lift start now, from rest: a press with no pointer (a touch, the keys, a
+    // screen reader) keeps them, and one with a pointer has its stretch added once the box is
+    // known.
     v.travelX.set(0);
-    v.travelY.set(0);
+    v.travelY.set(lift());
     animateTo(v.scaleX, base);
     animateTo(v.scaleY, base);
     animateTo(v.inverseX, 1 / base);

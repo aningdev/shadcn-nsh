@@ -1,7 +1,7 @@
-// The showcase demos' shared layout (not shipped anywhere): the page a demo draws in, a card of
-// its sections, and a wrap row. Every demo file (`demos/<kebab-name>.tsx`) draws through this, so
-// the scenes differ only in what they show. Colors come from the theme only — `colors` of
-// `@shadcn-nsh/theme` — and follow the palette and appearance the app has chosen.
+// The showcase demos' shared pieces (not shipped anywhere): the page a demo draws in, a card of
+// its sections, a wrap row, and the timers a scene waits on. Every demo file (`demos/<kebab-name>.tsx`)
+// draws through this, so the scenes differ only in what they show. Colors come from the theme only
+// — `colors` of `@shadcn-nsh/theme` — and follow the palette and appearance the app has chosen.
 import {
   colors,
   control,
@@ -13,12 +13,25 @@ import {
   terminal,
 } from "@shadcn-nsh/theme";
 import type { JSX, ViewStyle } from "nsh";
-import { platform, Scroll, Text, View } from "nsh";
+import { cleanup, platform, Scroll, Text, View } from "nsh";
 
 import { fieldCorners, fieldEdgeWidths, fieldRestEdge } from "@/packages/ui/lib/field-edge";
 import { itemSpacing } from "@/packages/ui/lib/popup";
 import { controlSize, density, narrowWindow } from "@/packages/ui/lib/sizes";
 import { sectionSurface } from "@/packages/ui/lib/surface";
+/** Waits `ms`, cancelled with the component that started it. Shared by the scenes that stage a
+ * delay, so one helper stays in one place. */
+export function timers() {
+  const pending = new Set<ReturnType<typeof setTimeout>>();
+  cleanup(() => pending.forEach(clearTimeout));
+  return (ms: number, then: () => void) => {
+    const t = setTimeout(() => {
+      pending.delete(t);
+      then();
+    }, ms);
+    pending.add(t);
+  };
+}
 
 /**
  * A well inside a section (a preview, a panel of state): the inset color a hair below the card,

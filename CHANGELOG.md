@@ -69,6 +69,8 @@
 
 ### Fixed
 
+- **`PopoverTrigger` follows a `size`, `variant` or `icon` set after mount (#680).** The trigger picks its square button, its string child's button or the element through `If`s instead of a branch read once, so a later `size="icon"` no longer reaches the label's `Button` and throws in its hit slop — the same tree `MenuTrigger` got in #678.
+- **A press that stretches keeps the theme's vertical press travel (#680).** `pressStretch` folds `feedback.press.translateY` into the animated travel, so a theme that asks for both a stretch and a lift no longer drops the lift, with a mouse and with a touch press that has no pointer. The theme runtime now exposes `press.translateY`.
 - **The overflow trigger appears only when the parent appends items that draw (#676).** `ToolbarOverflow` decided from the presence of the `children` key, which is always there when a parent passes a changing expression (`{extra && <MenuItem/>}`, currently `false`), so a bar could show a "⋯" and its separators with nothing to open. It now reads the children once and asks what they draw — `false`, `null`, `undefined` and an empty list are none — and draws that same value. A focus handoff the overflow groups on its first frame is also cancelled when the toolbar is torn down.
 - **An invalid `OTPInput` cell in a `terminal` section is destructive (#676).** The terminal branch already returned a filled cell, leaving a `!terminal` test that could never be false.
 - **The `CodeBlockContent` API table reports `lineNumbers` and `wrap` defaults as `false` (#676).** Their JSDoc said `"false"`.

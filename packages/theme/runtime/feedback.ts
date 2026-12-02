@@ -219,6 +219,10 @@ export const press = {
   get compactScale() {
     return activeSpec().feedback.press.compactScale;
   },
+  /** Vertical press travel in points (`0` keeps the control in place). */
+  get translateY() {
+    return activeSpec().feedback.press.translateY;
+  },
   /** Extra scale along a mouse drag at full reach (`0` keeps the shape). */
   get stretch() {
     return activeSpec().feedback.press.stretch;

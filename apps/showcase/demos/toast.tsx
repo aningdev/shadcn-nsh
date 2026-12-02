@@ -4,28 +4,15 @@ import { colors } from "@shadcn-nsh/theme";
 // thin promise over the library's `toast` / `Toaster` (sonner returns an id; this scene resolves
 // with the action label). Sounds stay out.
 import { Archive, ArrowUp } from "lucide";
-import { cleanup, LayoutAnimation, signal, Text, View } from "nsh";
+import { LayoutAnimation, signal, Text, View } from "nsh";
 
 import { Avatar } from "@/packages/ui/avatar";
 import { Button, buttonLabel } from "@/packages/ui/button";
 import { Icon } from "@/packages/ui/lib/icons";
 import { Switch } from "@/packages/ui/switch";
 
-import { Caption, DemoCard, DemoPage, DemoRow } from "../kit";
+import { Caption, DemoCard, DemoPage, DemoRow, timers } from "../kit";
 import { createEvents, createToaster, pointer, type ToastContent } from "./overlays-shared";
-
-/** Waits `ms`, cancelled with the component that started it. */
-function timers() {
-  const pending = new Set<ReturnType<typeof setTimeout>>();
-  cleanup(() => pending.forEach(clearTimeout));
-  return (ms: number, then: () => void) => {
-    const t = setTimeout(() => {
-      pending.delete(t);
-      then();
-    }, ms);
-    pending.add(t);
-  };
-}
 
 type Log = (line: string) => void;
 type ShowToast = (content: ToastContent) => Promise<string | null>;

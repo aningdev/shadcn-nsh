@@ -69,3 +69,29 @@ test("an element trigger receives the open state from the popover itself", async
   await app.wait(400);
   expect(app.viewStyle("role:button[Open B]")?.backgroundColor ?? null).toBe(resting);
 });
+
+// The trigger follows a size and a variant that arrive after mount: the square button, the label's
+// button and the element are each an `If` host, so a later `size="icon"` no longer reaches the
+// label's button (which threw in its hit slop).
+test("a trigger follows a later size and variant", async () => {
+  const app = await open("./popover.fixture.tsx", desktop);
+  await app.wait(50);
+
+  const wide = app.layout("id:shape-trigger")!;
+  const quiet = app.viewStyle("id:shape-trigger")?.backgroundColor;
+
+  await app.press("text:Resize");
+  await app.wait(50);
+  const square = app.layout("id:shape-trigger")!;
+  expect(square.width).toBeLessThan(wide.width);
+  // The square button is still named by the string child, and still opens the popover.
+  expect(app.accessibility("id:shape-trigger")?.label).toBe("Shapes");
+  await app.press("id:shape-trigger");
+  await app.waitFor("text:Shape body");
+  await app.keyboard.press("escape");
+  await app.wait(50);
+
+  await app.press("text:Retone");
+  await app.wait(50);
+  expect(app.viewStyle("id:shape-trigger")?.backgroundColor).not.toBe(quiet);
+});
