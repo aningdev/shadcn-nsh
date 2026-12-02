@@ -10,12 +10,14 @@ import {
   colors,
   control,
   cornerCurve,
+  feedback,
   shape,
   stroke,
   terminal,
+  type FocusRingValues,
   type ResolvedControlMap,
 } from "../../theme";
-import { type FocusRingValues, focusRingClass, focusRingStyle } from "./feedback";
+import { focusRingClass } from "./feedback";
 import { motionClass } from "./motion";
 
 /** A field's resolved frame (`control("field")`). */
@@ -216,7 +218,7 @@ export function fieldFocusEdge(field: FieldLook, tone: string): ViewStyle {
       ...(look.width > 0 ? { borderColor: tone } : {}),
     };
   }
-  const ring = focusRingStyle({ ink: tone });
+  const ring = feedback.focusRing({ ink: tone });
   return look.width > 0 ? ring : { ...ring, borderColor: undefined };
 }
 

@@ -11,16 +11,8 @@ import {
   surfaceBorderWidth,
   terminal,
 } from "../../packages/theme";
-import {
-  Button,
-  Link,
-  Toggle,
-  Toolbar,
-  ToolbarGroup,
-  ToolbarSeparator,
-  dialogText,
-  dialogTitle,
-} from "../../packages/ui";
+import { Button, Link, Toggle, Toolbar, ToolbarGroup, ToolbarSeparator } from "../../packages/ui";
+import { dialogText, dialogTitle } from "../../packages/ui/lib/popup";
 import { Page, Panel, popoverFace, Row } from "./demo-kit";
 
 const box = { width: 220, flexShrink: 0, margin: 0, maxWidth: 220 };

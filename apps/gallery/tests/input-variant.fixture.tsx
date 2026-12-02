@@ -1,7 +1,8 @@
 import { colors } from "@shadcn-nsh/theme";
 import { mount, Text } from "nsh";
 
-import { fieldLook, Input } from "../../../packages/ui";
+import { Input } from "../../../packages/ui";
+import { fieldLook } from "../../../packages/ui/lib/field-look";
 
 // What the shared field draws, as words: the ghost field's fill and edge, the ring both keep, and
 // the default field's fill and edge, so a test can hold the two apart. `—` is absent. `Input`

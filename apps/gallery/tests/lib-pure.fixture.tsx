@@ -1,21 +1,15 @@
 import { colors, control, motion, selectTheme, surface } from "@shadcn-nsh/theme";
-import {
-  drawIcon,
-  edgeClass,
-  fieldFocusEdge,
-  fieldLook,
-  type IconCanvas,
-  iconImage,
-  listRow,
-  mergeClasses,
-  type PartMap,
-} from "@shadcn-nsh/ui";
 import { mount, Text, View } from "nsh";
 
 import apple from "../../../packages/theme/themes/apple/index";
 import material from "../../../packages/theme/themes/material/index";
 import solidGlass from "../../../packages/theme/themes/solid-glass/index";
 import winui from "../../../packages/theme/themes/winui/index";
+import { edgeClass, fieldFocusEdge } from "../../../packages/ui/lib/field-edge";
+import { fieldLook } from "../../../packages/ui/lib/field-look";
+import { drawIcon, type IconCanvas, iconImage } from "../../../packages/ui/lib/icons";
+import { listRow } from "../../../packages/ui/lib/rows";
+import { mergeClasses, type PartMap } from "../../../packages/ui/lib/utils";
 
 type IconNode = Parameters<typeof drawIcon>[0];
 const CHECK_ICON: IconNode = [["path", { d: "M20 6 9 17l-5-5" }]];

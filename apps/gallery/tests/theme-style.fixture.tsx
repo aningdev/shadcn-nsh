@@ -2,7 +2,8 @@ import { cornerCurve, defineTheme, feedback, follow, motion, selectTheme } from 
 import { mount, signal, Text, View } from "nsh";
 
 import { nshGallery } from "../../../packages/theme/themes/nsh-gallery/index";
-import { Button, controlSize, density } from "../../../packages/ui";
+import { Button } from "../../../packages/ui";
+import { controlSize, density } from "../../../packages/ui/lib/sizes";
 
 /** The build-time theme with other style data: a taller large step, roomier padding, a faster
  * timing, a wider focus ring and circular corners. Its colors and surfaces are the build-time theme's. */

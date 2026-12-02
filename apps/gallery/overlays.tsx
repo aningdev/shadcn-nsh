@@ -14,16 +14,9 @@ import {
   surfaceBorderWidth,
   terminal,
 } from "../../packages/theme";
-import {
-  Button,
-  Toast,
-  ToastAction,
-  dialogText,
-  dialogTitle,
-  pressSink,
-  pressTransition,
-  sheetPanel,
-} from "../../packages/ui";
+import { Button, Toast, ToastAction, sheetPanel } from "../../packages/ui";
+import { pressSink, pressTransition } from "../../packages/ui/lib/motion";
+import { dialogText, dialogTitle } from "../../packages/ui/lib/popup";
 import { Page, Panel, popoverFace, Row } from "./demo-kit";
 
 const box = { width: 220, flexShrink: 0 };

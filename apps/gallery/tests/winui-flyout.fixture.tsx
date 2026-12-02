@@ -6,7 +6,6 @@ import winui from "../../../packages/theme/themes/winui/index";
 import {
   Button,
   Command,
-  listboxPopup,
   Menu,
   MenuContent,
   MenuItem,
@@ -19,6 +18,7 @@ import {
   SelectItem,
   SelectTrigger,
 } from "../../../packages/ui";
+import { listboxPopup } from "../../../packages/ui/lib/listbox";
 
 selectTheme(winui);
 

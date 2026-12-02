@@ -497,7 +497,7 @@ function Product(props: { log: (text: string) => void }) {
                 selectedStyle={{ borderColor: colors.brand, opacity: 1 }}
                 hoverStyle={{ opacity: 0.85 }}
                 activeStyle={{ transform: [{ scale: 0.94 }] }}
-                focusVisibleStyle={feedback.focusRing(1)}
+                focusVisibleStyle={feedback.focusRing({ offset: 1 })}
               >
                 <Image
                   src={photoUrl(p().name, "360x360")}

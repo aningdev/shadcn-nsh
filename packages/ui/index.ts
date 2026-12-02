@@ -10,7 +10,6 @@ export {
   type CalendarItemProps,
   type CalendarProps,
 } from "./calendar";
-export { TimeSegment } from "./lib/calendar-look";
 export * from "./carousel";
 export * from "./card";
 export * from "./checkbox";
@@ -81,37 +80,15 @@ export * from "./trace";
 export * from "./refresh-indicator";
 export * from "./title-bar";
 export * from "./collapsing-header";
-export { CheckboxMark, choiceScales, type ChoiceSize, type ChoiceVariant } from "./lib/choice";
-export * from "./lib/field-edge";
-export * from "./lib/field-look";
+// `lib/` is reachable by its own path (`@/lib/ui/<name>`), not through this index: the few
+// primitives an application composes its own surfaces, transitions, blur bands and tickers with are
+// the only ones that belong here, so the rest of a module's internals cannot leak into the public
+// surface by accident.
+export { Roll, ThemeTransition, type ThemeTransitionProps } from "./lib/motion";
 export {
-  ICON_BOX,
-  ICON_WEIGHT,
-  CheckMark,
-  Icon,
-  IconLabel,
-  drawIcon,
-  iconImage,
-  type IconCanvas,
-  type IconImageOptions,
-  type IconNode,
-  type IconProps,
-} from "./lib/icons";
-export {
-  Chevron,
-  ListboxEmpty,
-  ListboxHeader,
-  OptionRow,
-  clearButtonLook,
-  listboxPopup,
-  listboxProps,
-  type ClearButtonOptions,
-  type ListboxPopupOptions,
-} from "./lib/listbox";
-export * from "./lib/motion";
-export * from "./lib/popup";
-export * from "./lib/rows";
-export * from "./lib/sizes";
-export * from "./lib/state";
-export * from "./lib/surface";
-export * from "./lib/utils";
+  ProgressiveBlur,
+  ThemedSurface,
+  type ProgressiveBlurOptions,
+  type ProgressiveBlurProps,
+  type ThemedSurfaceProps,
+} from "./lib/surface";

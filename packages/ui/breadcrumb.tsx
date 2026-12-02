@@ -269,7 +269,7 @@ function breadcrumbLook(): BreadcrumbLook {
       return { ...rounded(shape.control) };
     },
     get focusVisible(): ViewStyle {
-      return feedback.focusRing(2);
+      return feedback.focusRing({ offset: 2 });
     },
     get linkTextClass(): string {
       return `text-muted-foreground group-hover:text-foreground ${motionClass("colors")}`;

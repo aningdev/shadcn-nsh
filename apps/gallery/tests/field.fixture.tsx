@@ -14,9 +14,8 @@ import {
   NumberInput,
   OtpInput,
   TimeField,
-  fieldLook,
-  fieldSize,
 } from "../../../packages/ui";
+import { fieldLook, fieldSize } from "../../../packages/ui/lib/field-look";
 
 function App() {
   const text = signal("");

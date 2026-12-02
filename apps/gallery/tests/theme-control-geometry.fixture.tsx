@@ -19,7 +19,6 @@ import winuiTheme from "../../../packages/theme/themes/winui/index";
 import {
   Button,
   Checkbox,
-  CheckboxMark,
   progressRail,
   RadioRing,
   Slider,
@@ -29,6 +28,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "../../../packages/ui";
+import { CheckboxMark } from "../../../packages/ui/lib/choice";
 import { controlSize } from "../../../packages/ui/lib/sizes";
 
 /** The theme's rail fill (`rail.face`), resolved for the appearance in use. */

@@ -48,6 +48,28 @@ export const HALO_ALPHA = 0.3;
  */
 export const RING_SEPARATOR = 1;
 
+/** A focus ring's shape: what `feedback.focus` states, or a control's own (a field's brand outline). */
+export interface FocusRingValues {
+  /** `halo` a translucent ring, `outline` a solid one, `double` a solid ring with a separator inside. */
+  style: "halo" | "outline" | "double";
+  /** The ring's thickness, in points. */
+  width: number;
+  /** How far outside the node the ring sits, in points (negative draws it inside). */
+  offset: number;
+}
+
+/** Options of `feedback.focusRing`. */
+export interface FocusRingOptions {
+  /** The ink the ring draws in, resolved (`colors.ring` by default). */
+  ink?: string;
+  /** Where the ring sits; the theme's offset by default. */
+  offset?: number;
+  /** Draw the ring inside the node: its offset is its width, negated. */
+  inset?: boolean;
+  /** Draw another ring than the active `feedback.focus` (a field's brand outline). */
+  values?: FocusRingValues;
+}
+
 /**
  * Unified interaction feedback domain: hover, press, focus, disabled, passive opacities, and touchSlop.
  */
@@ -158,22 +180,31 @@ export const feedback = {
     }
     return compileSurfaceLayer(mergeSurfaceSpec(p.surface)).ink;
   },
-  /** Keyboard focus ring (`halo`, `outline`, or `double`). */
-  focusRing(offset?: number): ViewStyle {
-    const f = activeSpec().feedback.focus;
-    const ring = colors.ring;
+  /**
+   * Keyboard focus ring (`halo`, `outline`, or `double`) as a style: the theme's `feedback.focus`,
+   * or another ring a control states (`values`: a field's brand outline). The ring draws in `ring`
+   * unless the caller names its `ink`, sits at the theme's offset, and shows its full ring inside the
+   * node with `inset`.
+   */
+  focusRing(o?: FocusRingOptions): ViewStyle {
+    const stated = activeSpec().feedback.focus;
+    const f = o?.values ?? stated;
+    const ring = o?.ink ?? colors.ring;
+    // Inside the node the ring is its own width away from the edge, negated; otherwise the
+    // caller's offset, then the theme's.
+    const offset = o?.inset ? -f.width : (o?.offset ?? f.offset);
     const base: ViewStyle = {
       outlineStyle: "solid",
       outlineWidth: f.width,
       outlineColor: f.style === "halo" ? alpha(ring, HALO_ALPHA) : ring,
-      outlineOffset: offset ?? f.offset,
+      outlineOffset: offset,
     };
     if (f.style === "halo") return { borderColor: ring, ...base };
     if (f.style === "double") {
-      const inner = resolveColor(f.innerColor) ?? colors.card;
+      const inner = resolveColor(stated.innerColor) ?? colors.card;
       return {
         ...base,
-        outlineOffset: (offset ?? f.offset) + RING_SEPARATOR,
+        outlineOffset: offset + RING_SEPARATOR,
         boxShadow: `0 0 0 ${RING_SEPARATOR}px ${inner}`,
       };
     }

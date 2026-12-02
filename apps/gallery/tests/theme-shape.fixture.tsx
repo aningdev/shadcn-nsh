@@ -17,7 +17,8 @@ import {
 import { mount, Text, View } from "nsh";
 
 import nshGallery from "../../../packages/theme/themes/nsh-gallery/index";
-import { Button, fieldFrame } from "../../../packages/ui";
+import { Button } from "../../../packages/ui";
+import { fieldFrame } from "../../../packages/ui/lib/field-look";
 
 /** A temporary theme with other corner roles, control heights, line widths and fades. */
 const reshaped = defineTheme({

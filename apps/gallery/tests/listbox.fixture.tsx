@@ -12,10 +12,10 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  fieldSize,
-  listboxPopup,
   sliderFill,
 } from "../../../packages/ui";
+import { fieldSize } from "../../../packages/ui/lib/field-look";
+import { listboxPopup } from "../../../packages/ui/lib/listbox";
 
 /** A style edge as the fixture prints it: the percentage, or `native` when the fill leaves it unset. */
 function edge(value: unknown): string {

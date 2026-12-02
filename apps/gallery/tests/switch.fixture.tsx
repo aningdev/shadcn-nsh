@@ -1,5 +1,6 @@
 import { mount, signal, Text, View } from "nsh";
 
+import { Button } from "../../../packages/ui/button";
 import { Label } from "../../../packages/ui/label";
 import { Switch } from "../../../packages/ui/switch";
 
@@ -8,6 +9,7 @@ function App() {
   const calls = signal(0);
   const loneState = signal("init");
   const rowState = signal("init");
+  const late = signal<string | undefined>(undefined);
   return (
     <View style={{ padding: 24, gap: 16 }}>
       <Switch
@@ -38,6 +40,18 @@ function App() {
       <Switch testID="uncontrolled-row" onChange={({ checked }) => rowState.set(String(checked))}>
         Uncontrolled row
       </Switch>
+      <Switch testID="late" accessibilityLabel="Late" checked>
+        {late()}
+      </Switch>
+      <Button testID="late-add" onPress={() => late.set("Late label")}>
+        Add late label
+      </Button>
+      <Button testID="late-swap" onPress={() => late.set("Swapped label")}>
+        Swap late label
+      </Button>
+      <Button testID="late-drop" onPress={() => late.set(undefined)}>
+        Drop late label
+      </Button>
       <Text>{`wifi:${wifi()}|calls:${calls()}`}</Text>
       <Text>{`uncontrolled:${loneState()}|${rowState()}`}</Text>
     </View>

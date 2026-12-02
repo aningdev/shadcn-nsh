@@ -361,7 +361,7 @@ function traceLook(): TraceLook {
       return `group ${motionClass("colors")}`;
     },
     get focusVisible(): ViewStyle {
-      return feedback.focusRing(2);
+      return feedback.focusRing({ offset: 2 });
     },
     get icon(): ViewStyle {
       return {

@@ -64,7 +64,7 @@ function App() {
       <PopoverTrigger>
         <View
           role="link"
-          focusVisibleStyle={feedback.focusRing(1)}
+          focusVisibleStyle={feedback.focusRing({ offset: 1 })}
           style={{
             borderRadius: 4,
             borderWidth: 1,
@@ -117,7 +117,7 @@ function App() {
       <PopoverTrigger>
         <View
           role="link"
-          focusVisibleStyle={feedback.focusRing(1)}
+          focusVisibleStyle={feedback.focusRing({ offset: 1 })}
           style={{ borderBottomWidth: 1, borderBottomColor: alpha(ui().accent, 0.4) }}
         >
           <Text style={linkText()}>Taffy</Text>
@@ -171,7 +171,7 @@ function App() {
       <PopoverTrigger>
         <View
           focusable
-          focusVisibleStyle={feedback.focusRing(1)}
+          focusVisibleStyle={feedback.focusRing({ offset: 1 })}
           style={{
             paddingHorizontal: 8,
             height: 26,

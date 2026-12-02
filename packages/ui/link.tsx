@@ -132,7 +132,7 @@ function linkLook(o?: { inline?: boolean }) {
   return {
     class: `group flex-row items-center gap-1 rounded-(--radius-md) ${pressedClass()} ${colorTransition()} ${o?.inline ? "align-text-bottom" : "self-start"}`,
     get focusVisibleStyle(): ViewStyle {
-      return feedback.focusRing(2);
+      return feedback.focusRing({ offset: 2 });
     },
   };
 }

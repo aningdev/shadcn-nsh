@@ -47,3 +47,23 @@ test("an uncontrolled switch keeps the value it was flipped to", async () => {
   expect(app.texts()).toContain("uncontrolled:true|true");
   expect(switches(app).find((node) => node.name === "Uncontrolled row")?.checked).toBe("true");
 });
+
+test("a label that arrives after mount turns the lone switch into a row", async () => {
+  const app = await open("./switch.fixture.tsx");
+
+  const lone = app.layout("id:late")!;
+  expect(app.texts()).not.toContain("Late label");
+
+  await app.press("id:late-add");
+  await app.waitUntil(() => app.texts().includes("Late label"));
+  const row = app.layout("id:late")!;
+  expect(row.width).toBeGreaterThan(lone.width);
+
+  await app.press("id:late-swap");
+  await app.waitUntil(() => app.texts().includes("Swapped label"));
+  expect(app.texts()).not.toContain("Late label");
+
+  await app.press("id:late-drop");
+  await app.waitUntil(() => !app.texts().includes("Swapped label"));
+  expect(app.layout("id:late")!.width).toBe(lone.width);
+});

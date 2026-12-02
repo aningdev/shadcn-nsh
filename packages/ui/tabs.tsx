@@ -177,12 +177,16 @@ export function TabsList(props: TabsListProps) {
     </ListVariantContext.Provider>
   );
 
-  if (variant() !== "line") return list;
+  // The rule is drawn beside the list only while the variant is `line`, and which variant that
+  // is stays a question of the moment: `If` asks it again when the list's variant changes, so a
+  // list that switches to `line` after mount gets its rule, and one that switches away loses it.
   return (
-    <View style={{ alignSelf: "stretch" }}>
-      <View testID="tabs-rule" style={underlineTabsLook({ orientation }).rule} />
-      {list}
-    </View>
+    <If when={variant() === "line"} else={list}>
+      <View style={{ alignSelf: "stretch" }}>
+        <View testID="tabs-rule" style={underlineTabsLook({ orientation }).rule} />
+        {list}
+      </View>
+    </If>
   );
 }
 

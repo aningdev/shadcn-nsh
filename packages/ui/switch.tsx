@@ -53,7 +53,8 @@ export type SwitchProps = Omit<BaseSwitchProps, "children"> & {
 
 /**
  * A switch. Alone (no children) it takes `switchHitSlop`, so a finger gets 44 points; with
- * children it is a row with its label, and the row is the target.
+ * children it is a row with its label, and the row is the target. The children are read where the
+ * switch is drawn, so a label that arrives or leaves after mount moves the switch between the two.
  */
 export function Switch(props: SwitchProps) {
   const [, rest] = split(props, [
@@ -72,8 +73,6 @@ export function Switch(props: SwitchProps) {
     "onChange",
     "accessibilityLabel",
   ]);
-  const children = props.children;
-  const alone = children == null;
   const size = () => props.size ?? "default";
   const field = joinFieldState({
     invalid: () => !!props.invalid,
@@ -105,29 +104,40 @@ export function Switch(props: SwitchProps) {
     invalid: field.invalid,
   });
   return (
-    <BaseSwitch
-      {...rest}
-      checked={checked()}
-      onChange={change}
-      disabled={field.disabled()}
-      accessibilityLabel={props.accessibilityLabel ?? name()}
-      accessibilityDescribedBy={props.accessibilityDescribedBy ?? describedBy()}
-      hitSlop={props.hitSlop ?? (alone ? switchHitSlop(size()) : undefined)}
-      focusVisibleStyle={[
-        choiceInvalidFocus(
-          field.invalid(),
-          alone ? switchFocusStyle(size()) : feedback.focusRing(),
-        ),
-        props.focusVisibleStyle ?? null,
-      ]}
-      disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
-      trackClass={joinClass(look.trackClass, props.trackClass)}
-      trackStyle={[look.trackStyle, props.trackStyle ?? null]}
-      thumbClass={joinClass(look.thumbClass, props.thumbClass)}
-      thumbStyle={[look.thumbStyle, props.thumbStyle ?? null]}
-    >
-      {alone ? null : <AsText style={{ color: colors.foreground }}>{children}</AsText>}
-    </BaseSwitch>
+    <>
+      {(() => {
+        // Read once, here where the switch and its label are drawn (`button.tsx` reads in the same
+        // shape): the read is what the row below is built from, so a label added or dropped after
+        // mount rebuilds it — the hit slop and the ring follow, instead of being fixed at mount.
+        const kids = props.children;
+        const alone = kids == null;
+        return (
+          <BaseSwitch
+            {...rest}
+            checked={checked()}
+            onChange={change}
+            disabled={field.disabled()}
+            accessibilityLabel={props.accessibilityLabel ?? name()}
+            accessibilityDescribedBy={props.accessibilityDescribedBy ?? describedBy()}
+            hitSlop={props.hitSlop ?? (alone ? switchHitSlop(size()) : undefined)}
+            focusVisibleStyle={[
+              choiceInvalidFocus(
+                field.invalid(),
+                alone ? switchFocusStyle(size()) : feedback.focusRing(),
+              ),
+              props.focusVisibleStyle ?? null,
+            ]}
+            disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
+            trackClass={joinClass(look.trackClass, props.trackClass)}
+            trackStyle={[look.trackStyle, props.trackStyle ?? null]}
+            thumbClass={joinClass(look.thumbClass, props.thumbClass)}
+            thumbStyle={[look.thumbStyle, props.thumbStyle ?? null]}
+          >
+            {alone ? null : <AsText style={{ color: colors.foreground }}>{kids}</AsText>}
+          </BaseSwitch>
+        );
+      })()}
+    </>
   );
 }
 

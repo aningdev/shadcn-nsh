@@ -5,17 +5,13 @@ import { Button as BaseButton } from "nsh/base";
 import apple from "../../../packages/theme/themes/apple/index";
 import shadcn from "../../../packages/theme/themes/shadcn/index";
 import solidGlass from "../../../packages/theme/themes/solid-glass/index";
-import {
-  AsText,
-  classCornerStyle,
-  Icon,
-  CheckMark,
-  ProgressiveBlur,
-  ThemedSurface,
-} from "../../../packages/ui";
+import { ProgressiveBlur, ThemedSurface } from "../../../packages/ui";
 import { focusRingClass } from "../../../packages/ui/lib/feedback";
+import { Icon, CheckMark } from "../../../packages/ui/lib/icons";
 import { ChevronDown } from "../../../packages/ui/lib/icons";
 import { pressStretch, pressStretchOwnsPress } from "../../../packages/ui/lib/press-stretch";
+import { classCornerStyle } from "../../../packages/ui/lib/surface";
+import { AsText } from "../../../packages/ui/lib/utils";
 
 /** A child that owns its state, so a rebuilt child loses the count. */
 function Counter(props: { label: string }) {

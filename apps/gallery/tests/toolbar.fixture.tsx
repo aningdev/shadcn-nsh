@@ -10,8 +10,8 @@ import {
   ToolbarGroup,
   ToolbarButton,
   ToolbarSeparator,
-  toolbarTrack,
 } from "../../../packages/ui";
+import { toolbarTrack } from "../../../packages/ui/lib/surface";
 
 function App() {
   const bold = signal(0);
