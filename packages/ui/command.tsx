@@ -204,6 +204,7 @@ export function Command(props: CommandProps) {
   return (
     <BaseCommand
       {...rest}
+      {...surface("overlay").platformProps}
       ref={(r) => {
         cmd.set(r);
         if (typeof props.ref === "function") props.ref(r);
@@ -258,19 +259,13 @@ const desktop = platform.desktop;
  * its sides.
  */
 const commandClasses = {
-  /**
-   * The palette's frame. An overlay that asks for in-app acrylic (WinUI) is that one layer:
-   * the overlay's fill, edge, corner and shadow, with no second opaque card. Every other
-   * theme keeps the card.
-   */
+  /** The palette's frame: the overlay surface's fill, edge, corner and shadow, with no second card. */
   get root(): string {
-    return commandPaintsOverlay()
-      ? "overflow-hidden"
-      : "overflow-hidden rounded-(--radius-lg) border border-border bg-card";
+    return "overflow-hidden";
   },
-  /** The acrylic frame's paint, or nothing when the frame stays a card. */
+  /** The overlay surface's chrome, read where the frame is drawn so it follows the theme. */
   get rootStyle(): ViewStyle {
-    return commandPaintsOverlay() ? commandOverlayStyle() : {};
+    return commandOverlayStyle();
   },
   /**
    * The row of the search icon, the field and the spinner. A terminal's
@@ -293,11 +288,6 @@ const commandClasses = {
     );
   },
 };
-
-/** True when the overlay surface is in-app acrylic: the only material that asks for a Windows backdrop. */
-function commandPaintsOverlay(): boolean {
-  return surface("overlay").platformProps.windows?.backdrop.material === "blur";
-}
 
 /** The overlay's chrome without the popup's row padding. The list already pads itself. */
 function commandOverlayStyle(): ViewStyle {

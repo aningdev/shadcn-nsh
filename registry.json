@@ -504,12 +504,51 @@
       "type": "registry:lib",
       "title": "Listbox",
       "description": "Shared popup listbox look, option rows, chevron and clear button.",
-      "registryDependencies": ["feedback", "icons", "motion", "popup", "sizes", "theme", "utils"],
+      "registryDependencies": [
+        "feedback",
+        "field-look",
+        "icons",
+        "motion",
+        "popup",
+        "sizes",
+        "theme",
+        "utils"
+      ],
       "files": [
         {
           "path": "packages/ui/lib/listbox.tsx",
           "type": "registry:lib",
           "target": "lib/ui/listbox.tsx"
+        }
+      ]
+    },
+    {
+      "name": "calendar-look",
+      "type": "registry:lib",
+      "title": "Calendar look",
+      "description": "The calendar's day cell, time well and presets column, shared by `Calendar`, `DatePicker` and `TimeField`.",
+      "dependencies": [],
+      "registryDependencies": ["feedback", "field-look", "motion", "sizes", "theme"],
+      "files": [
+        {
+          "path": "packages/ui/lib/calendar-look.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/calendar-look.ts"
+        }
+      ]
+    },
+    {
+      "name": "disclosure",
+      "type": "registry:lib",
+      "title": "Disclosure",
+      "description": "The disclosure row and panel shared by `Accordion` and `Collapsible`.",
+      "dependencies": [],
+      "registryDependencies": ["rows", "sizes"],
+      "files": [
+        {
+          "path": "packages/ui/lib/disclosure.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/disclosure.ts"
         }
       ]
     },
@@ -647,7 +686,7 @@
       "name": "radio-group",
       "type": "registry:ui",
       "title": "Radio Group",
-      "description": "A sunk ring that fills in citrus, with a dot growing in — alone or as a choice tile.",
+      "description": "A sunk ring that fills in citrus, with a dot growing in \u2014 alone or as a choice tile.",
       "registryDependencies": [
         "choice",
         "field-state",
@@ -683,7 +722,7 @@
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
-      "description": "A text field — sunk, ghost, multiline, masked, or invalid.",
+      "description": "A text field \u2014 sunk, ghost, multiline, masked, or invalid.",
       "registryDependencies": [
         "field-edge",
         "field-look",
@@ -705,7 +744,7 @@
       "name": "number-input",
       "type": "registry:ui",
       "title": "Number Input",
-      "description": "A sunk number field with − / + or stacked chevron steppers.",
+      "description": "A sunk number field with \u2212 / + or stacked chevron steppers.",
       "registryDependencies": [
         "feedback",
         "field-edge",
@@ -755,6 +794,7 @@
       "description": "A sunk well for a time of day, one segment at a time.",
       "registryDependencies": [
         "calendar",
+        "calendar-look",
         "field-look",
         "field-state",
         "label-target",
@@ -790,7 +830,7 @@
       "type": "registry:ui",
       "title": "Popover",
       "description": "A popup panel that grows from its trigger, on the shared menu surface.",
-      "registryDependencies": ["button", "popup", "state", "utils"],
+      "registryDependencies": ["button", "popup", "state", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/popover.tsx",
@@ -928,8 +968,8 @@
       "title": "Calendar",
       "description": "A month of days to pick a date or a range, on the shared calendar look.",
       "registryDependencies": [
+        "calendar-look",
         "feedback",
-        "field-look",
         "icons",
         "motion",
         "sizes",
@@ -951,6 +991,7 @@
       "description": "A calendar in a popup from a field trigger, on the shared listbox look.",
       "registryDependencies": [
         "calendar",
+        "calendar-look",
         "field-look",
         "field-state",
         "icons",
@@ -990,7 +1031,7 @@
       "type": "registry:ui",
       "title": "Accordion",
       "description": "List rows that reveal panels with a turning chevron.",
-      "registryDependencies": ["icons", "motion", "rows", "sizes", "theme", "utils"],
+      "registryDependencies": ["disclosure", "icons", "motion", "rows", "sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/accordion.tsx",
@@ -1004,7 +1045,7 @@
       "type": "registry:ui",
       "title": "Collapsible",
       "description": "A disclosure row that reveals a panel beneath it.",
-      "registryDependencies": ["accordion", "rows", "state", "theme", "utils"],
+      "registryDependencies": ["accordion", "disclosure", "rows", "state", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/collapsible.tsx",
@@ -1434,7 +1475,7 @@
       "name": "skeleton",
       "type": "registry:ui",
       "title": "Skeleton",
-      "description": "The shape of content that is still coming: a block in the theme’s accent fill that breathes.",
+      "description": "The shape of content that is still coming: a block in the theme\u2019s accent fill that breathes.",
       "registryDependencies": ["theme"],
       "files": [
         {
@@ -1462,7 +1503,7 @@
       "name": "label",
       "type": "registry:ui",
       "title": "Label",
-      "description": "The visible name of a control: a row whose text is the control labels’ own type.",
+      "description": "The visible name of a control: a row whose text is the control labels\u2019 own type.",
       "registryDependencies": ["field-state", "label-target", "sizes", "theme", "utils"],
       "files": [
         {
@@ -1518,7 +1559,7 @@
       "name": "input-group",
       "type": "registry:ui",
       "title": "InputGroup",
-      "description": "A field's frame around an input and what sits beside it — an icon, a unit, a button.",
+      "description": "A field's frame around an input and what sits beside it \u2014 an icon, a unit, a button.",
       "registryDependencies": [
         "button",
         "field-look",

@@ -468,6 +468,32 @@
       ]
     },
     {
+      "name": "calendar-look",
+      "type": "registry:lib",
+      "title": "Calendar look",
+      "description": "The calendar's day cell, time well and presets column, shared by `Calendar`, `DatePicker` and `TimeField`.",
+      "files": [
+        {
+          "path": "packages/ui/lib/calendar-look.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/calendar-look.ts"
+        }
+      ]
+    },
+    {
+      "name": "disclosure",
+      "type": "registry:lib",
+      "title": "Disclosure",
+      "description": "The disclosure row and panel shared by `Accordion` and `Collapsible`.",
+      "files": [
+        {
+          "path": "packages/ui/lib/disclosure.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/disclosure.ts"
+        }
+      ]
+    },
+    {
       "name": "system-props",
       "type": "registry:lib",
       "title": "System control props",

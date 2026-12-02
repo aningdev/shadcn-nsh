@@ -10,7 +10,9 @@
  * radius names one of the theme's tiers (`rounded-(--radius-md)`), never a fixed Tailwind step, so a
  * corner follows the theme. The markers `// color: <why>`, `// state: <why>`, `// font: <why>`,
  * `// radius: <why>` and `// fixed: <why>` say why one line departs (on the line or the line above);
- * an import or an export that departs is on `allowlist` with its reason.
+ * an import or an export that departs is on `allowlist` with its reason. A component's `*Look` /
+ * `*Sizes` / `*Classes` stays private unless a whole style API an app or another component composes
+ * is on `allowlist` (`private-look`), and a component file never re-exports `lib/` (`lib-reexport`).
  * Props stay an object: destructuring them reads each getter once and the binding stops following the
  * owner, so a component reads `props.x` where it draws, or splits with `split()` (`// props: <why>` excuses one).
  * The colour rule is also what `check:ui` runs over the demos and the theme reader (`scripts/lint/ui.ts`).
@@ -42,7 +44,9 @@ export interface Violation {
     | "motion-class"
     | "props-destructure"
     | "layer"
-    | "jsdoc";
+    | "jsdoc"
+    | "private-look"
+    | "lib-reexport";
   /** The line's text, trimmed. */
   text: string;
   /** What an `Allowance` names to excuse this line: an import's specifier, or an export's name. */
@@ -54,18 +58,55 @@ export interface Allowance {
   /** The file, relative to the repository root. */
   file: string;
   /** Which rule it departs from. */
-  rule: "layer" | "jsdoc";
+  rule: "layer" | "jsdoc" | "private-look";
   /** What it excuses: an import's specifier, or an export's name. */
   match: string;
-  /** One line: why the layer or the doc is right here as it is. */
+  /** One line: why the look, the layer or the doc is right here as it is. */
   reason: string;
 }
 
 /**
- * Nothing in `packages/ui` departs yet: the layers hold and every export is documented. An entry
- * belongs here only when a line cannot follow the rule, never to get a check to pass.
+ * The lines in `packages/ui` that depart, each with the reason it does: a component's public look,
+ * or an import or an export that cannot follow its layer. An entry belongs here only when the line
+ * cannot follow the rule, never to get a check to pass.
  */
-export const allowlist: Allowance[] = [];
+export const allowlist: Allowance[] = [
+  {
+    file: "packages/ui/button.tsx",
+    rule: "private-look",
+    match: "buttonLook",
+    reason:
+      "a `Button`'s whole style API (shadcn's `buttonVariants`): `Menu`, `Toast` and `ColorPicker` compose it; an app composes `Button` instead",
+  },
+  {
+    file: "packages/ui/button.tsx",
+    rule: "private-look",
+    match: "iconButtonLook",
+    reason:
+      "the icon button's whole style API: `ColorPicker` composes its swatches with it; an app composes `IconButton` instead",
+  },
+  {
+    file: "packages/ui/input-group.tsx",
+    rule: "private-look",
+    match: "inputGroupControlLook",
+    reason:
+      "an app's own control inside an `InputGroup` spreads it, so it wears the group without its own frame (input-group docs)",
+  },
+  {
+    file: "packages/ui/menu.tsx",
+    rule: "private-look",
+    match: "menuItemLook",
+    reason:
+      "a menu row's whole style API: `ColorPicker` draws its rows with it and an app composes a row of its own",
+  },
+  {
+    file: "packages/ui/toggle.tsx",
+    rule: "private-look",
+    match: "toggleSizes",
+    reason:
+      "`Toolbar` budgets its folding by the default side, and a container that measures its own tools reads the size table (toggle docs)",
+  },
+];
 
 /**
  * The specifiers a component may import from outside its own package: NSH and its base, by any of
@@ -318,6 +359,72 @@ const docs = (source: string, file: string): Violation[] => {
   return found;
 };
 
+/** A name that reads as a look, a size table or a class map: the family a component keeps private. */
+const privateLookName = /.+(?:Look|Sizes|Classes)$/;
+
+/**
+ * A component's `*Look` / `*Sizes` / `*Classes` is private unless it is a whole style API an app or
+ * another component composes, which `allowlist` names with its reason. A variable or a function is
+ * the shape such a value takes; `lib/` is where shared geometry goes instead, and it may export.
+ */
+const privateLooks = (source: string, file: string): Violation[] => {
+  if (!isComponent(file)) return [];
+  const { program } = parseSync(file, source);
+  const found: Violation[] = [];
+  for (const statement of program.body) {
+    if (statement.type !== "ExportNamedDeclaration" || !statement.declaration) continue;
+    const declaration = statement.declaration;
+    const entries: { name: string | null; start: number }[] = [];
+    if (declaration.type === "VariableDeclaration") {
+      for (const entry of declaration.declarations) {
+        entries.push({ name: identifier(entry.id), start: entry.id.start });
+      }
+    } else if (declaration.type === "FunctionDeclaration") {
+      entries.push({
+        name: identifier(declaration.id),
+        start: declaration.id?.start ?? statement.start,
+      });
+    }
+    for (const entry of entries) {
+      if (entry.name === null || !privateLookName.test(entry.name)) continue;
+      found.push({
+        file,
+        ...at(source, entry.start),
+        rule: "private-look",
+        match: entry.name,
+      });
+    }
+  }
+  return found;
+};
+
+/**
+ * A component file does not re-export `lib/`: the shared module is imported where it is used, so a
+ * copied component's public surface stays its own parts. `index.ts` (the barrel) may re-export.
+ */
+const libReexports = (source: string, file: string): Violation[] => {
+  if (!isComponent(file)) return [];
+  const { program } = parseSync(file, source);
+  const found: Violation[] = [];
+  for (const statement of program.body) {
+    if (statement.type !== "ExportNamedDeclaration" && statement.type !== "ExportAllDeclaration") {
+      continue;
+    }
+    const specifier = "source" in statement ? statement.source : undefined;
+    if (!specifier || specifier.type !== "Literal" || typeof specifier.value !== "string") continue;
+    if (!specifier.value.startsWith(".")) continue;
+    const target = resolve(file, specifier.value);
+    if (!target.path.startsWith("packages/ui/lib/")) continue;
+    found.push({
+      file,
+      ...at(source, specifier.start),
+      rule: "lib-reexport",
+      match: specifier.value,
+    });
+  }
+  return found;
+};
+
 /** Every node under `node`, depth first: anything with a string `type`. */
 function* nodes(node: unknown): Generator<{ type: string; start: number; [key: string]: unknown }> {
   if (Array.isArray(node)) {
@@ -473,7 +580,13 @@ export function violations(
         entry.rule === violation.rule &&
         entry.match === (violation.match ?? violation.text),
     );
-  found.push(...imports(source, file), ...docs(source, file), ...propsDestructure(source, file));
+  found.push(
+    ...imports(source, file),
+    ...docs(source, file),
+    ...propsDestructure(source, file),
+    ...privateLooks(source, file),
+    ...libReexports(source, file),
+  );
   return found
     .filter((violation) => !excused(violation))
     .sort((a, b) => a.line - b.line || a.column - b.column);

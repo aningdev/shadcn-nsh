@@ -415,7 +415,7 @@ const pointer = platform.desktop;
  * where they are used, so they follow `selectTheme`); the label size and the padding are the
  * button's own (no type role has the 12 / 13 / 14 of a button's steps).
  */
-export const buttonSizes: Record<ButtonSize, ButtonDimensions> = {
+const buttonSizes: Record<ButtonSize, ButtonDimensions> = {
   sm: {
     get height() {
       return controlHeight.sm;
@@ -544,9 +544,9 @@ export function buttonGlyph(variant: Live<ButtonVariant> = "secondary", o?: Butt
 export type IconButtonVariant = "ghost" | "secondary" | "outline" | "destructive";
 
 /**
- * An icon-only button's size: `xs` 20, `sm` 24, `default` 28, `lg` 32 points with a pointer, a
- * step of 4 (32 / 36 / 40 / 44 on a touch screen). shadcn's `icon-xs` … `icon-lg`, on this
- * library's compact scale; `lg` is the 32 pt tool square a toolbar draws.
+ * An icon-only button's size: the theme's three control heights, `default` the middle (`sm` and
+ * `lg` the steps under and over it, so an icon button and a `Button` of the same size stand the
+ * same height), and `xs` 4 points under `sm` for a tighter row. shadcn's `icon-xs` … `icon-lg`.
  */
 export type IconButtonSize = "xs" | "sm" | "default" | "lg";
 
@@ -564,9 +564,10 @@ export interface IconButtonLookOptions {
 
 /**
  * An icon-only button's props (spread them on a `Button` or a `View` with
- * `onPress`): a square of 28 points with a pointer, 40 on a touch screen
- * (a hit slop making 44), `buttonCorner(size)`; `size` takes `iconButtonSizes`
- * (20 / 24 / 32 with a pointer). A ghost by default, raised as
+ * `onPress`): a square of the theme's `controlHeight.md` (28 with a pointer,
+ * 40 on a touch screen, 44 in Apple's metrics; a hit slop makes 44),
+ * `buttonCorner(size)`; `size` reads the control heights (20 / 24 / 28 / 32
+ * with a pointer). A ghost by default, raised as
  * `secondary`, the danger tone's under the pointer as `destructive`; `selected`
  * takes the theme's `button.selected.*` look. Pressed it sinks by `press.compactScale` (none with reduced
  * motion). The terminal sizes it to its label.
@@ -877,22 +878,39 @@ function ink(live: Live<ButtonVariant>, o?: ButtonLookOptions) {
   return colors.foreground;
 }
 
-/** An icon-only button's side and glyph size, by size: compact with a pointer, roomier on a touch screen. */
-const iconButtonSizes: Record<IconButtonSize, { side: number; glyph: number }> = pointer
-  ? {
-      xs: { side: 20, glyph: 12 },
-      sm: { side: 24, glyph: 13 },
-      default: { side: 28, glyph: 15 },
-      lg: { side: 32, glyph: 16 },
-    }
-  : {
-      xs: { side: 32, glyph: 16 },
-      sm: { side: 36, glyph: 16 },
-      default: { side: 40, glyph: 18 },
-      lg: { side: 44, glyph: 18 },
-    };
+/**
+ * An icon-only button's side and glyph size, by size: the side is the theme's control height at
+ * that step (`xs` has no step of its own, so it sits 4 points under `sm`); the glyph is the
+ * button's own, compact with a pointer and roomier on a touch screen.
+ */
+const iconButtonSizes: Record<IconButtonSize, { get side(): number; glyph: number }> = {
+  xs: {
+    get side() {
+      return controlHeight.sm - 4;
+    },
+    glyph: pointer ? 12 : 16,
+  },
+  sm: {
+    get side() {
+      return controlHeight.sm;
+    },
+    glyph: pointer ? 13 : 16,
+  },
+  default: {
+    get side() {
+      return controlHeight.md;
+    },
+    glyph: pointer ? 15 : 18,
+  },
+  lg: {
+    get side() {
+      return controlHeight.lg;
+    },
+    glyph: pointer ? 16 : 18,
+  },
+};
 
-/** The side and the glyph size of an icon-only button (28 points across with a pointer, 40 on a touch screen, at `default`). */
+/** The side and the glyph size of an icon-only button (`controlHeight.md` across at `default`). */
 const iconButtonDimensions = (o?: IconButtonLookOptions) =>
   iconButtonSizes[read(o?.size) ?? "default"];
 

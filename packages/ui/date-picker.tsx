@@ -23,7 +23,8 @@ export type { DateRangePreset } from "nsh/base";
 export type { HourCycle } from "nsh/base";
 
 import { systemControls, terminal } from "../theme";
-import { CalendarItem, calendarLook, TimeSegment } from "./calendar";
+import { CalendarItem, TimeSegment } from "./calendar";
+import { calendarLook } from "./lib/calendar-look";
 import { timeFieldClass } from "./lib/field-look";
 import { type JoinedFieldState, joinFieldState } from "./lib/field-state";
 import { Calendar } from "./lib/icons";

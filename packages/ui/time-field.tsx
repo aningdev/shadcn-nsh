@@ -7,7 +7,8 @@ import { TimeField as BaseTimeField, type TimeFieldProps as BaseTimeFieldProps }
 import { DateTimePicker as SystemDateTimePicker } from "nsh/mobile";
 
 import { colors, feedback, motion, systemControls, terminal } from "../theme";
-import { calendarLook, TimeSegment } from "./calendar";
+import { TimeSegment } from "./calendar";
+import { calendarLook } from "./lib/calendar-look";
 import {
   buttonTriggerEdge,
   buttonTriggerFace,
@@ -29,8 +30,8 @@ import { joinClass, type Live, read } from "./lib/utils";
  * through; `class`, `style`, `hoverStyle`, `focusWithinStyle`, `disabledStyle`, `segmentClass`,
  * `separatorStyle` and `renderSegment` go over the look's.
  *
- * Those come from the calendar's look: a time field is the date picker's time row, so the two read
- * it from `calendar.tsx` rather than each keeping a copy.
+ * Those come from the calendar's look (`lib/calendar-look`): a time field is the date picker's time
+ * row, so the two read one look rather than each keeping a copy.
  *
  * Inside a `Field` it follows the field's `invalid` and `disabled`, and the field's `FieldLabel`
  * names it for screen readers.

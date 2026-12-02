@@ -337,7 +337,7 @@ export function FieldError(props: FieldErrorProps) {
 // Shared field primitives
 
 /** The field's state a text part wears: the danger tone when invalid, dimmed when disabled. */
-export function fieldStateStyle(state?: JoinedFieldState): TextStyle {
+function fieldStateStyle(state?: JoinedFieldState): TextStyle {
   // No context (a look kept in a `const`) still follows the scheme, as the family's other styles do.
   if (!state) return {};
   if (state.invalid()) return { color: colors.destructive };

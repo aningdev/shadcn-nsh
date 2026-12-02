@@ -56,7 +56,7 @@ A main action and the menu of its variants, in one control, is a [Button group](
 <Button size="lg">Large</Button>
 ```
 
-A size is compact with a pointer (24 / 28 / 34 points) and roomier on a touch screen (36 / 40 / 48), where a hit slop makes the target 44 points. `sm`, `default` and `lg` are the only values: a pixel size is a geometry prop (`width`, `diameter`), not a scale.
+A size is the theme's control height: 24 / 28 / 32 points with a pointer and 32 / 40 / 48 on a touch screen (Apple's 32 / 44 / 56), where a hit slop makes the target 44 points. `sm`, `default` and `lg` are the only values: a pixel size is a geometry prop (`width`, `diameter`), not a scale.
 
 ### Disabled
 
@@ -204,7 +204,7 @@ Every prop of [`nsh/base` Button](https://nsh.dev/elements/button) passes throug
 
 <!-- /api -->
 
-`selected` (a base prop) shows it as chosen. The square is 20 / 24 / 28 / 32 points across with a pointer (32 / 36 / 40 / 44 on a touch screen), and the icon grows with it.
+`selected` (a base prop) shows it as chosen. The square is the theme's control heights — 20 / 24 / 28 / 32 points across with a pointer, 28 / 32 / 40 / 48 on a touch screen (Apple's middle and large steps are 44 / 56) — and the icon grows with it.
 
 ### RoundButton
 
