@@ -697,7 +697,7 @@
       "name": "radio-group",
       "type": "registry:ui",
       "title": "Radio Group",
-      "description": "A sunk ring that fills in citrus, with a dot growing in — alone or as a choice tile.",
+      "description": "A sunk ring that fills in citrus, with a dot growing in \u2014 alone or as a choice tile.",
       "registryDependencies": [
         "choice",
         "feedback",
@@ -733,7 +733,7 @@
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
-      "description": "A text field — sunk, ghost, multiline, masked, or invalid.",
+      "description": "A text field \u2014 sunk, ghost, multiline, masked, or invalid.",
       "registryDependencies": [
         "field-edge",
         "field-look",
@@ -754,7 +754,7 @@
       "name": "number-input",
       "type": "registry:ui",
       "title": "Number Input",
-      "description": "A sunk number field with − / + or stacked chevron steppers.",
+      "description": "A sunk number field with \u2212 / + or stacked chevron steppers.",
       "registryDependencies": [
         "feedback",
         "field-edge",
@@ -1461,7 +1461,7 @@
       "name": "skeleton",
       "type": "registry:ui",
       "title": "Skeleton",
-      "description": "The shape of content that is still coming: a block in the theme’s accent fill that breathes.",
+      "description": "The shape of content that is still coming: a block in the theme\u2019s accent fill that breathes.",
       "registryDependencies": ["theme"],
       "files": [
         {
@@ -1489,7 +1489,7 @@
       "name": "label",
       "type": "registry:ui",
       "title": "Label",
-      "description": "The visible name of a control: a row whose text is the control labels’ own type.",
+      "description": "The visible name of a control: a row whose text is the control labels\u2019 own type.",
       "registryDependencies": ["field-state", "sizes", "theme", "utils"],
       "files": [
         {
@@ -1545,7 +1545,7 @@
       "name": "input-group",
       "type": "registry:ui",
       "title": "InputGroup",
-      "description": "A field's frame around an input and what sits beside it — an icon, a unit, a button.",
+      "description": "A field's frame around an input and what sits beside it \u2014 an icon, a unit, a button.",
       "registryDependencies": ["button", "field-look", "field-state", "theme", "utils"],
       "files": [
         {
@@ -1773,6 +1773,51 @@
           "target": "components/ui/collapsing-header.tsx"
         }
       ]
+    },
+    {
+      "name": "system-switch",
+      "type": "registry:ui",
+      "title": "SystemSwitch",
+      "description": "The system's switch on iOS and Android (`nsh-system-controls`), this library's `Switch` everywhere else.",
+      "registryDependencies": ["switch"],
+      "files": [
+        {
+          "path": "packages/ui/system-switch.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/system-switch.tsx"
+        }
+      ],
+      "nshDependencies": ["nsh-system-controls@^0.2"]
+    },
+    {
+      "name": "system-segmented-control",
+      "type": "registry:ui",
+      "title": "SystemSegmentedControl",
+      "description": "The system's segmented control on iOS (`nsh-system-controls`), this library's `Tabs` as a segmented list everywhere else.",
+      "registryDependencies": ["tabs"],
+      "files": [
+        {
+          "path": "packages/ui/system-segmented-control.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/system-segmented-control.tsx"
+        }
+      ],
+      "nshDependencies": ["nsh-system-controls@^0.2"]
+    },
+    {
+      "name": "system-date-time-picker",
+      "type": "registry:ui",
+      "title": "SystemDateTimePicker",
+      "description": "The system's date and time picker on iOS and Android (`nsh-system-controls`), this library's date picker and time field everywhere else.",
+      "registryDependencies": ["date-picker", "time-field"],
+      "files": [
+        {
+          "path": "packages/ui/system-date-time-picker.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/system-date-time-picker.tsx"
+        }
+      ],
+      "nshDependencies": ["nsh-system-controls@^0.2"]
     }
   ]
 }

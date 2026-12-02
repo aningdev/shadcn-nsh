@@ -111,6 +111,22 @@ export function components(root = DEFAULT_ROOT): Component[] {
 }
 
 /**
+ * True when the item's files are a module the library exports: a TypeScript file an app can
+ * import from `shadcn-nsh/<id>` (or `@shadcn-nsh/ui`). An item that declares an `nshm`
+ * (`nshDependencies`) is not: installing it copies files that build against a module the repo
+ * itself does not depend on, so `shadcn-nsh add` is the only way in, and the manifest leaves it
+ * out. The rule is the field's, not a list of ids.
+ */
+export function isModuleItem(item: RegistryItem): boolean {
+  return (item.nshDependencies ?? []).length === 0;
+}
+
+/** The components the library's manifest exports: every one whose item is a module. */
+export function moduleComponents(cat: Catalog): Component[] {
+  return cat.components.filter((component) => isModuleItem(component.item));
+}
+
+/**
  * `.tsx` files in the demos directory that are not a component's demo. The app entry, the kit
  * and the demo adapter (`stage.tsx`: `Split`, `Stage`, `Panel`, `Log`, `Segmented`, `Chips`)
  * stay here and never become registry items. Other files in the directory are data or checks
@@ -293,8 +309,13 @@ export function checkCatalog(cat: Catalog): string[] {
     if (!isFile(component.uiFile)) problems.push(`${id}: no ${uiRel}`);
     if (!isFile(component.demo)) problems.push(`${id}: no demo ${rel(component.demo)}`);
     if (!isFile(component.page)) problems.push(`${id}: no docs page ${rel(component.page)}`);
-    if (index && !exportsModule(index, id)) {
+    if (index && isModuleItem(component.item) && !exportsModule(index, id)) {
       problems.push(`${id}: ${rel(paths.index)} does not export "./${id}"`);
+    }
+    if (index && !isModuleItem(component.item) && exportsModule(index, id)) {
+      problems.push(
+        `${id}: ${rel(paths.index)} exports "./${id}", but its item declares nshDependencies: an app installs it with \`shadcn-nsh add\`, never by importing it`,
+      );
     }
   }
 
@@ -465,7 +486,9 @@ export function renderNshManifest(
     [NSH_NAME]: "packages/ui/index.ts",
   };
   for (const [key, target] of themeExports(cat.paths.theme)) exports[key] = target;
-  for (const id of cat.components.map((component) => component.id).sort()) {
+  for (const id of moduleComponents(cat)
+    .map((component) => component.id)
+    .sort()) {
     exports[`${NSH_NAME}/${id}`] = `packages/ui/${id}.tsx`;
   }
   return `${JSON.stringify({ name: NSH_NAME, version, nsh: range, exports }, null, 2)}\n`;
@@ -519,7 +542,7 @@ export function checkNshManifest(cat: Catalog): string[] {
     manifest.exports != null && typeof manifest.exports === "object"
       ? (manifest.exports as Record<string, unknown>)
       : {};
-  const expected = new Set(cat.components.map((component) => component.id));
+  const expected = new Set(moduleComponents(cat).map((component) => component.id));
   const found = new Set(componentExportIds(exports));
   for (const id of [...expected].filter((name) => !found.has(name)).sort()) {
     problems.push(`nsh.json: exports missing "${id}"`);

@@ -1,0 +1,39 @@
+import { expect, open, test } from "nsh/test";
+
+// The gallery has no `nsh-system-controls` (installing it would make every gallery run build Rust,
+// on CI too), so these check the library list that stands in for the system's control, under the
+// same items/value/onChange contract. The system's own control is covered by hand on a machine
+// with the module installed.
+test("a segment reports its value, and the list follows it", async () => {
+  for (const platform of ["macos", "windows"] as const) {
+    const app = await open("./system-segmented-control.fixture.tsx", { platform });
+
+    await app.press("role:tab[Day]");
+    await app.waitUntil(() => app.texts().includes("section:day filter:all"));
+    expect(app.texts()).toContain("section:day filter:all");
+
+    await app.press("role:tab[Month]");
+    await app.waitUntil(() => app.texts().includes("section:month filter:all"));
+    expect(app.texts()).toContain("section:month filter:all");
+  }
+});
+
+test("a disabled item takes no press, the ones beside it still do", async () => {
+  const app = await open("./system-segmented-control.fixture.tsx", { platform: "macos" });
+
+  await expect(app.press("role:tab[Documents]")).rejects.toThrow();
+  expect(app.texts()).toContain("section:week filter:all");
+
+  await app.press("role:tab[Photos]");
+  await app.waitUntil(() => app.texts().includes("section:week filter:photos"));
+  expect(app.texts()).toContain("section:week filter:photos");
+});
+
+test("a filled list shares its row between its items", async () => {
+  const app = await open("./system-segmented-control.fixture.tsx", { platform: "macos" });
+  const all = app.layout("role:tab[All]");
+  const photos = app.layout("role:tab[Photos]");
+  expect(all).not.toBeNull();
+  expect(photos).not.toBeNull();
+  expect(Math.abs(all!.width - photos!.width)).toBeLessThan(1);
+});

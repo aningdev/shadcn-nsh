@@ -100,6 +100,27 @@ export const allowlist: Allowance[] = [
       "a menu row's whole style API: `ColorPicker` draws its rows with it and an app composes a row of its own",
   },
   {
+    file: "packages/ui/system-switch.tsx",
+    rule: "layer",
+    match: "nsh-system-controls",
+    reason:
+      "the whole point of the `system-*` components: they draw `nsh-system-controls` on the platforms that have those controls, and the item's `nshDependencies` installs the module",
+  },
+  {
+    file: "packages/ui/system-segmented-control.tsx",
+    rule: "layer",
+    match: "nsh-system-controls",
+    reason:
+      "the whole point of the `system-*` components: they draw `nsh-system-controls` on the platforms that have those controls, and the item's `nshDependencies` installs the module",
+  },
+  {
+    file: "packages/ui/system-date-time-picker.tsx",
+    rule: "layer",
+    match: "nsh-system-controls",
+    reason:
+      "the whole point of the `system-*` components: they draw `nsh-system-controls` on the platforms that have those controls, and the item's `nshDependencies` installs the module",
+  },
+  {
     file: "packages/ui/toggle.tsx",
     rule: "private-look",
     match: "toggleSizes",
