@@ -387,6 +387,9 @@ const DESCRIPTIONS: Record<string, string> = {
   "feedback.selected.faceOpacity": "选中的填充控件自身面的不透明度",
   "feedback.selected.destructiveTint": "选中的破坏性控件蒙色浓度",
   "feedback.press.translateY": "按下垂直位移（pt）",
+  "feedback.press.stretch":
+    "鼠标按下拖动时沿方向的最大拉伸比例（0 不拉伸；触摸与键盘只取按下深度）",
+  "feedback.press.follow": "鼠标按下时可朝指针移动的距离（pt，0 不动）",
   "feedback.press.overlay": "按下状态的墨色叠层透明度",
   "feedback.press.accent.opacity": "强调面按下时的不透明度",
   "feedback.press.accent.background": "强调面按下时换的底色",

@@ -235,7 +235,7 @@ Apple Liquid Glass depth: `raised` (regular / thin, blur 24), `overlay` (regular
 
 ## Motion & Micro-interaction
 
-- Press scale: `0.97`, state transition: 120ms `out-cubic`, spring `360/30/1`, theme switch: `dissolve` (240ms).
+- Press scale: `0.97`, stretch `0.12` at full reach under a mouse, follow `6`pt, state transition: 120ms `out-cubic`, spring `360/30/1`, theme switch: `dissolve` (240ms).
 
 ## Voice & Content Strategy
 

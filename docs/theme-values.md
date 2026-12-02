@@ -111,6 +111,8 @@
 | `feedback.press.scale` | 按下缩放倍数（1 不缩放） | 0.97 | 1 | 0.97 | 1 | 1 |
 | `feedback.press.compactScale` | 紧凑控件（图标按钮、选择框）的按下缩放倍数 | 0.9 | 0.9 | 0.9 | 0.9 | 0.9 |
 | `feedback.press.translateY` | 按下垂直位移（pt） | 0 | 0 | 0 | 0 | 0 |
+| `feedback.press.stretch` | 鼠标按下拖动时沿方向的最大拉伸比例（0 不拉伸；触摸与键盘只取按下深度） | 0 | 0 | 0.12 | 0 | 0 |
+| `feedback.press.follow` | 鼠标按下时可朝指针移动的距离（pt，0 不动） | 0 | 0 | 6 | 0 | 0 |
 | `feedback.press.overlay` | 按下状态的墨色叠层透明度 | 0 | 0 | 0 | 0.1 | 0 |
 | `feedback.press.tint` | 无自身表面的控件按下时的墨色蒙层浓度 | 0.1 | 0.1 | 0.1 | 0.1 | 0.1 |
 | `feedback.press.destructiveTint` | 破坏性控件按下时的蒙色浓度 | 0.22 | 0.22 | 0.22 | 0.22 | 0.22 |

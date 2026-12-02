@@ -261,6 +261,8 @@ export const baseSpec: ThemeSpec = {
       scale: 0.97,
       compactScale: 0.9,
       translateY: 0,
+      stretch: 0,
+      follow: 0,
       overlay: 0,
       tint: 0.1,
       destructiveTint: 0.22,

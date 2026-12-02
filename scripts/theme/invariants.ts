@@ -366,6 +366,12 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
   if (Math.abs(spec.feedback.press.translateY) > 4) {
     fail(`feedback.press.translateY=${spec.feedback.press.translateY} magnitude exceeds 4px`);
   }
+  if (spec.feedback.press.stretch < 0 || spec.feedback.press.stretch > 0.5) {
+    fail(`feedback.press.stretch=${spec.feedback.press.stretch} must be in [0, 0.5]`);
+  }
+  if (spec.feedback.press.follow < 0 || spec.feedback.press.follow > 24) {
+    fail(`feedback.press.follow=${spec.feedback.press.follow} must be in [0, 24]`);
+  }
   if (spec.feedback.press.accent.opacity <= 0 || spec.feedback.press.accent.opacity > 1) {
     fail(`feedback.press.accent.opacity=${spec.feedback.press.accent.opacity} must be in (0, 1]`);
   }

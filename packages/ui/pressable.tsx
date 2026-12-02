@@ -7,6 +7,13 @@ import { Button as BaseButton, type ButtonProps as BaseButtonProps } from "nsh/b
 
 import { colors, feedback, rounded, shape } from "../theme";
 import { pressSink, pressTransition } from "./lib/motion";
+import {
+  PressStretchContent,
+  pressStretch,
+  pressStretchHost,
+  pressStretchOwnsPress,
+  withoutPressTransform,
+} from "./lib/press-stretch";
 import { AsText, type Live, read } from "./lib/utils";
 
 /** Options of `pressableLook`. */
@@ -47,20 +54,40 @@ export function Pressable(props: PressableProps) {
     "hoverStyle",
     "activeStyle",
     "focusVisibleStyle",
+    "onPressDown",
+    "onPressUp",
   ]);
   const look = pressableLook({ disabled: () => props.disabled, scale: () => props.scale });
+  const stretch = pressStretch({ sink: () => props.scale ?? SINK });
+  const host = pressStretchHost(stretch, props);
+  // The page's ink, read where it is drawn: a bare Text is nsh's black.
+  const content = <AsText style={{ color: colors.foreground }}>{props.children}</AsText>;
   return (
     <BaseButton
       {...rest}
+      {...host}
       class={props.class}
       classList={props.classList}
-      style={[look.style, props.style ?? null]}
+      onPressDown={() => {
+        if (!props.disabled) stretch.down();
+        props.onPressDown?.();
+      }}
+      onPressUp={() => {
+        stretch.up();
+        props.onPressUp?.();
+      }}
+      style={[look.style, props.style ?? null, stretch.surfaceStyle]}
       hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
       activeStyle={[look.activeStyle ?? null, props.activeStyle ?? null]}
       focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
     >
-      {/* The page's ink, read where it is drawn: a bare Text is nsh's black. */}
-      <AsText style={{ color: colors.foreground }}>{props.children}</AsText>
+      {() =>
+        stretch.on ? (
+          <PressStretchContent stretch={stretch}>{content}</PressStretchContent>
+        ) : (
+          content
+        )
+      }
     </BaseButton>
   );
 }
@@ -91,9 +118,9 @@ function pressableLook(o?: PressableLookOptions) {
     get activeStyle(): ViewStyle | undefined {
       if (read(o?.disabled)) return undefined;
       const sink = pressSink({ scale: () => read(o?.scale) ?? SINK }).activeStyle;
-      return feedback.pressOverlay > 0
-        ? { ...feedback.press("surface").activeStyle, ...sink }
-        : sink;
+      const style =
+        feedback.pressOverlay > 0 ? { ...feedback.press("surface").activeStyle, ...sink } : sink;
+      return pressStretchOwnsPress() ? withoutPressTransform(style) : style;
     },
     get focusVisibleStyle(): ViewStyle {
       return feedback.focusRing();

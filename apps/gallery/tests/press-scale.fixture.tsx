@@ -1,10 +1,11 @@
-import { colors, currentTheme, selectTheme } from "@shadcn-nsh/theme";
+import { colors, currentTheme, press, selectTheme } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 
 import apple from "../../../packages/theme/themes/apple/index";
 import shadcn from "../../../packages/theme/themes/shadcn/index";
 import { Button, IconButton, iconButtonLook } from "../../../packages/ui";
 import { Icon, X } from "../../../packages/ui/lib/icons";
+import { pressStretchOwnsPress } from "../../../packages/ui/lib/press-stretch";
 
 /**
  * A ghost icon button's press under shadcn/ui and Apple: the look's `activeStyle` carries the
@@ -26,6 +27,8 @@ function App() {
           `press:${JSON.stringify(iconButtonLook({ variant: "ghost" }).activeStyle?.transform ?? null)}`
         }
       </Text>
+      <Text testID="owns">{() => `owns:${pressStretchOwnsPress()}`}</Text>
+      <Text testID="depth">{() => `depth:${press.compactScale}`}</Text>
     </View>
   );
 }

@@ -454,8 +454,12 @@ export function exportDesignMd(entry: AppTheme): string {
   const springLine = spec.motion.spring
     ? `, spring \`${spec.motion.spring.stiffness}/${spec.motion.spring.damping}/${spec.motion.spring.mass ?? 1}\``
     : "";
+  const stretchLine =
+    spec.feedback.press.stretch > 0 || spec.feedback.press.follow > 0
+      ? `, stretch \`${spec.feedback.press.stretch}\` at full reach under a mouse, follow \`${spec.feedback.press.follow}\`pt`
+      : "";
   lines.push(
-    `- Press scale: \`${spec.feedback.press.scale}\`, state transition: ${spec.motion.state.duration}ms \`${spec.motion.state.easing}\`${springLine}, theme switch: \`${spec.motion.presets.themeSwitch.kind}\` (${spec.motion.presets.themeSwitch.duration}ms).`,
+    `- Press scale: \`${spec.feedback.press.scale}\`${stretchLine}, state transition: ${spec.motion.state.duration}ms \`${spec.motion.state.easing}\`${springLine}, theme switch: \`${spec.motion.presets.themeSwitch.kind}\` (${spec.motion.presets.themeSwitch.duration}ms).`,
   );
   lines.push("");
   lines.push("## Voice & Content Strategy");

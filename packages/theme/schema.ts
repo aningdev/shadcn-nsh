@@ -370,6 +370,13 @@ export interface FeedbackSpec {
     readonly compactScale: number;
     /** Vertical press travel in points (`0` by default; extensible). */
     readonly translateY: number;
+    /**
+     * Extra scale along a mouse drag at full reach, as a fraction (`0` keeps the shape; `0.12` is
+     * 12% longer). Touch, keyboard and screen-reader presses take the sink only.
+     */
+    readonly stretch: number;
+    /** How far the control may travel toward a mouse pointer, in points (`0` pins it). */
+    readonly follow: number;
     /** Pressed state-layer ink wash opacity. */
     readonly overlay: number;
     /** The ink a press lays on a control that paints no surface of its own, at this opacity. */

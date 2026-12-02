@@ -27,6 +27,13 @@ import {
 import { joinFieldState } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { pressSink, pressTransition, touchSlop } from "./lib/motion";
+import {
+  PressStretchContent,
+  pressStretch,
+  pressStretchHost,
+  pressStretchOwnsPress,
+  withoutPressTransform,
+} from "./lib/press-stretch";
 import { toolbarTrack } from "./lib/surface";
 import { type Live, read } from "./lib/utils";
 
@@ -121,6 +128,8 @@ export function Toggle(props: ToggleProps) {
     "disabledStyle",
     "hitSlop",
     "onChange",
+    "onPressDown",
+    "onPressUp",
   ]);
   const change: NonNullable<ToggleProps["onChange"]> = (event) => {
     if (!props.disabled && props.pressed !== event.pressed) selectionHaptic();
@@ -138,23 +147,44 @@ export function Toggle(props: ToggleProps) {
     disabled: () => props.disabled,
   };
   const look = toggleLook(options);
+  const stretch = pressStretch({ compact: true });
+  const host = pressStretchHost(stretch, props);
+  const content =
+    typeof kids === "string" ? (
+      <Text style={toggleLabel(() => props.pressed, options)}>{kids}</Text>
+    ) : (
+      kids
+    );
   return (
     <BaseToggle
       {...rest}
+      {...host}
       onChange={change}
+      onPressDown={() => {
+        if (!props.disabled) stretch.down();
+        props.onPressDown?.();
+      }}
+      onPressUp={() => {
+        stretch.up();
+        props.onPressUp?.();
+      }}
       hitSlop={props.hitSlop ?? look.hitSlop}
-      style={[look.style, props.style ?? null]}
+      style={[look.style, props.style ?? null, stretch.surfaceStyle]}
       hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
       activeStyle={[look.activeStyle ?? null, props.activeStyle ?? null]}
       focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
       pressedStyle={[look.pressedStyle, props.pressedStyle ?? null]}
       disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
     >
-      {typeof kids === "string" ? (
-        <Text style={toggleLabel(() => props.pressed, options)}>{kids}</Text>
-      ) : (
-        kids
-      )}
+      {() =>
+        stretch.on ? (
+          <PressStretchContent stretch={stretch} layout={TOGGLE_CONTENT}>
+            {content}
+          </PressStretchContent>
+        ) : (
+          content
+        )
+      }
     </BaseToggle>
   );
 }
@@ -184,6 +214,14 @@ export function ToggleGroup(props: ToggleGroupProps) {
 
 /** The tier the theme measures at: a pointer's compact padding, a touch screen's roomier one. */
 const pointer = platform.desktop;
+
+/** The row a toggle's icon and label sit in: the look's own layout, and the stretch's counter-scale's. */
+const TOGGLE_CONTENT: ViewStyle = {
+  flexDirection: "row",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: 6,
+};
 
 /**
  * A toggle's sides, icon and label sizes and paddings, by size: compact with a pointer, roomier on
@@ -261,10 +299,7 @@ function toggleLook(o?: ToggleLookOptions) {
         height: terminal ? undefined : dims.side,
         flexShrink: terminal ? 0 : undefined,
         paddingHorizontal: o?.text ? dims.pad : 0,
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 6,
+        ...TOGGLE_CONTENT,
         ...rounded(buttonCorner(read(o?.size) ?? "default")),
         borderWidth: stroke.control,
         ...(outline
@@ -301,13 +336,14 @@ function toggleLook(o?: ToggleLookOptions) {
     },
     get activeStyle(): ViewStyle | undefined {
       if (read(o?.disabled)) return undefined;
-      if (feedback.pressOverlay > 0) {
-        return feedback.press(read(o?.on) ? "accent" : "surface", {
-          compact: true,
-          ink: read(o?.on) ? "primary-foreground" : "foreground",
-        }).activeStyle;
-      }
-      return pressSink({ compact: true }).activeStyle;
+      const pressed =
+        feedback.pressOverlay > 0
+          ? feedback.press(read(o?.on) ? "accent" : "surface", {
+              compact: true,
+              ink: read(o?.on) ? "primary-foreground" : "foreground",
+            }).activeStyle
+          : pressSink({ compact: true }).activeStyle;
+      return pressStretchOwnsPress() ? withoutPressTransform(pressed) : pressed;
     },
     get focusVisibleStyle(): ViewStyle {
       return feedback.focusRing(1);

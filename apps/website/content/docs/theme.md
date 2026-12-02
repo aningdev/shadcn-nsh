@@ -125,13 +125,13 @@ Windows' Mica is not a surface: it is the window's own `backdrop` in `nsh-deskto
 
 How a control answers the pointer and the keyboard is stated once, per theme, in `feedback`, and every component reads it there:
 
-| Key        | What it states                                                                                                                       |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `hover`    | The pointer's treatment: a wash over the surface (`overlay`), or the surface it turns into (`fill`, `surface`)                       |
-| `press`    | The press: how far the whole control sinks (`scale`, `translateY`), the wash over it, the surface it takes and the accent's own sink |
-| `focus`    | The keyboard outline: its style (`halo`, `outline` or `double`), width and offset, and the colour of the inner ring                  |
-| `disabled` | A control that cannot act: its content's opacity, whether the face is replaced, and the surface it takes                             |
-| `passive`  | The opacity of content that is not interactive at rest, and while pressed                                                            |
+| Key        | What it states                                                                                                                                                                                       |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hover`    | The pointer's treatment: a wash over the surface (`overlay`), or the surface it turns into (`fill`, `surface`)                                                                                       |
+| `press`    | The press: how far the whole control sinks (`scale`, `translateY`), how it stretches and follows the pointer (`stretch`, `follow`), the wash over it, the surface it takes and the accent's own sink |
+| `focus`    | The keyboard outline: its style (`halo`, `outline` or `double`), width and offset, and the colour of the inner ring                                                                                  |
+| `disabled` | A control that cannot act: its content's opacity, whether the face is replaced, and the surface it takes                                                                                             |
+| `passive`  | The opacity of content that is not interactive at rest, and while pressed                                                                                                                            |
 
 ```tsx
 import { feedback } from "@shadcn-nsh/theme";
@@ -143,6 +143,8 @@ feedback.disabled.contentOpacity; // 0.5 in the gallery's theme
 ```
 
 `feedback.hoverStyle(ink?)` is the pointer's fill and `feedback.hoverSurface(ink?)` the surface it becomes, both for the ink you pass or the one the theme reads; `feedback.press(intent, options?)` takes `"surface"`, `"accent"`, `"ghost"`, `"outline"` or `"destructive"` and returns the `activeStyle` and `transition` of a press; its options are `compact` (the smaller `press.compactScale`), `ink`, `also` and `outlineBorder`, never a numeric scale; `feedback.focusRing(offset?)` is the muted `ring` edge and a halo of `ring` at 30%, or the double ring the Windows theme draws.
+
+`press.stretch` and `press.follow` let a mouse press keep following the pointer: the control travels `follow × d/(d + h)` toward the pointer and scales `scaleX/Y = scale + stretch × |ux|/|uy| × d/(d + h)` along the drag, where `d` is the pointer's distance from the control's middle and `h` half its smaller side; release and cancellation spring back over `motion.presets.press`. Both default to `0`, and a theme that leaves them there draws no transform. A touch, keyboard or screen-reader press has no pointer to follow and takes the theme's sink (`press.scale` / `press.compactScale`) alone. The label keeps its resting size: the surface stretches and its content counter-scales.
 
 ## Controls
 
