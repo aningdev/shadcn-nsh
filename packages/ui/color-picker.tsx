@@ -41,7 +41,7 @@ import { useLabelName, useLabelTarget } from "./lib/label-target";
 import { cssMotion } from "./lib/motion";
 import { MenuMark, menuIndicator, PopIn, popoverSurface } from "./lib/popup";
 import { useCopied } from "./lib/state";
-import { joinClass, type Live } from "./lib/utils";
+import { joinClass, type Live, read } from "./lib/utils";
 import { menuItemLabel, menuItemLook, menuItemNote, menuItemSize, menuPopup } from "./menu";
 import { Picker } from "./select";
 
@@ -411,7 +411,7 @@ export function ColorSlider(props: ColorSliderProps) {
     "checkerboardColor",
     "checkerboardSize",
   ]);
-  const look = colorSliderLook({ alpha: props.channel === "alpha" });
+  const look = colorSliderLook({ alpha: () => props.channel === "alpha" });
   return (
     <BaseColorSlider
       {...rest}
@@ -686,7 +686,7 @@ function colorAreaLook(): {
  * A `ColorSlider`'s look: a round track (`alpha`: over the checkerboard), half a thumb free at each end so the thumb
  * stays inside, the thumb filled with the color. A terminal's slider is one row of its colors.
  */
-function colorSliderLook(o?: { alpha?: boolean }): {
+function colorSliderLook(o?: { alpha?: Live<boolean> }): {
   style?: ViewStyle;
   trackClass?: string;
   trackStyle?: ViewStyle;
@@ -697,22 +697,23 @@ function colorSliderLook(o?: { alpha?: boolean }): {
   checkerboardSize?: number;
 } {
   if (terminal) return {};
+  const alpha = () => !!read(o?.alpha);
   const checker = colorChecker();
   return {
     style: { height: THUMB, justifyContent: "center", paddingHorizontal: THUMB / 2 },
-    trackClass: `rounded-full ${EDGE}${o?.alpha ? " bg-background" : ""}`,
+    get trackClass(): string {
+      return `rounded-full ${EDGE}${alpha() ? " bg-background" : ""}`;
+    },
     trackStyle: { height: TRACK },
     thumbClass,
     thumbStyle,
     fillThumb: true,
-    ...(o?.alpha
-      ? {
-          get checkerboardColor() {
-            return checker.checkerboardColor;
-          },
-          checkerboardSize: checker.checkerboardSize,
-        }
-      : {}),
+    get checkerboardColor(): string | undefined {
+      return alpha() ? checker.checkerboardColor : undefined;
+    },
+    get checkerboardSize(): number | undefined {
+      return alpha() ? checker.checkerboardSize : undefined;
+    },
   };
 }
 
@@ -1044,7 +1045,15 @@ function FormatButton(props: { label: string }) {
   const look = formatButtonLook();
   return (
     <View hoverStyle={look.hoverStyle} style={look.style}>
-      <Text style={{ fontSize: 12, fontWeight: font.weight("label"), color: colors.foreground }}>
+      <Text
+        style={{
+          // density: the well's quiet format label, 12 with a pointer and on touch; no control
+          // size is 12.
+          fontSize: 12,
+          fontWeight: font.weight("label"),
+          color: colors.foreground,
+        }}
+      >
         {formatLabel(props.label)}
       </Text>
       {terminal ? null : (

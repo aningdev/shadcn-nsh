@@ -694,6 +694,7 @@
       "description": "A sunk box that fills in citrus, with a check or a dash springing in.",
       "registryDependencies": [
         "choice",
+        "feedback",
         "field-state",
         "haptics",
         "icons",
@@ -717,6 +718,7 @@
       "description": "A sunk ring that fills in citrus, with a dot growing in \u2014 alone or as a choice tile.",
       "registryDependencies": [
         "choice",
+        "feedback",
         "field-state",
         "haptics",
         "label-target",

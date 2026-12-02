@@ -82,7 +82,7 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through (`style
 | Prop          | Type                         | Default        |
 | ------------- | ---------------------------- | -------------- |
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` |
-| `decorative`  | `boolean`                    | `"true"`       |
+| `decorative`  | `boolean`                    | `true`         |
 
 <!-- /api -->
 

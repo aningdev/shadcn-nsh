@@ -27,6 +27,7 @@ import {
   type ChoiceVariant,
   choiceInvalidFocus,
 } from "./lib/choice";
+import { disabledStyle } from "./lib/feedback";
 import { joinFieldState, useFieldDescribedBy } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { Check, Icon, Minus, type IconNode } from "./lib/icons";
@@ -77,7 +78,7 @@ export function Checkbox(props: CheckboxProps) {
     "accessibilityLabel",
     "accessibilityDescribedBy",
   ]);
-  const scale = choiceScales[props.size ?? "default"];
+  const scale = () => choiceScales[props.size ?? "default"];
   const field = joinFieldState({
     invalid: () => !!props.invalid,
     disabled: () => !!props.disabled,
@@ -96,19 +97,17 @@ export function Checkbox(props: CheckboxProps) {
   const describedBy = useFieldDescribedBy();
   const options: ChoiceOptions = {
     scale,
-    round: props.round,
+    round: () => Boolean(props.round),
     disabled: field.disabled,
     lit: () => !!markOf(props),
     invalid: field.invalid,
   };
   const look = checkboxLook(options);
-  const card =
-    props.variant === "tile"
-      ? choiceTileLook(() => markOf(props) !== null, {
-          disabled: field.disabled,
-          invalid: field.invalid,
-        })
-      : undefined;
+  const tile = () => props.variant === "tile";
+  const card = choiceTileLook(() => markOf(props) !== null, {
+    disabled: field.disabled,
+    invalid: field.invalid,
+  });
   return (
     <BaseCheckbox
       {...rest}
@@ -118,17 +117,17 @@ export function Checkbox(props: CheckboxProps) {
       accessibilityLabel={props.accessibilityLabel ?? name()}
       accessibilityDescribedBy={props.accessibilityDescribedBy ?? describedBy()}
       class={joinClass("group", props.class)}
-      style={[card?.style ?? null, card ? TILE_ROW : null, props.style ?? null]}
-      hoverStyle={[card?.hoverStyle ?? null, props.hoverStyle ?? null]}
-      activeStyle={[card?.activeStyle ?? null, props.activeStyle ?? null]}
+      style={[tile() ? card.style : null, tile() ? TILE_ROW : null, props.style ?? null]}
+      hoverStyle={[tile() ? card.hoverStyle : null, props.hoverStyle ?? null]}
+      activeStyle={[tile() ? card.activeStyle : null, props.activeStyle ?? null]}
       focusVisibleStyle={[
-        card ? card.focusVisibleStyle : choiceInvalidFocus(field.invalid(), feedback.focusRing()),
+        tile() ? card.focusVisibleStyle : choiceInvalidFocus(field.invalid(), feedback.focusRing()),
         props.focusVisibleStyle ?? null,
       ]}
       disabledStyle={
-        card
+        tile()
           ? [card.disabledStyle, props.disabledStyle ?? null]
-          : (props.disabledStyle ?? { opacity: feedback.disabled.contentOpacity })
+          : [disabledStyle(), props.disabledStyle ?? null]
       }
       indicatorClass={joinClass(look.indicatorClass, props.indicatorClass)}
       indicatorStyle={[look.indicatorStyle, props.indicatorStyle ?? null]}
@@ -138,7 +137,7 @@ export function Checkbox(props: CheckboxProps) {
             // Read here, where the mark is made, so it follows a value the app changes.
             mark={markOf(props)}
             scale={scale}
-            round={props.round}
+            round={() => Boolean(props.round)}
           />
         )
       }
@@ -161,12 +160,12 @@ export function Checkbox(props: CheckboxProps) {
  */
 export function CheckboxMark(props: { mark: CheckboxMarkKind } & ChoiceOptions) {
   const look = () => choiceLook();
-  const d = () => dims(props.scale);
+  const d = () => dims(read(props.scale));
   const border = () => look().edge.width;
   const innerW = () => d().control - 2 * border();
   const innerH = () => d().height - 2 * border();
   const radius = () =>
-    props.round ? d().control / 2 : Math.round(look().corner * (props.scale ?? 1));
+    read(props.round) ? d().control / 2 : Math.round(look().corner * (read(props.scale) ?? 1));
   // Each part stays mounted while it fades out (unmounting it on the value
   // showed only the fade in).
   const on = follow(() => (props.mark ? 1 : 0));
@@ -212,10 +211,10 @@ type CheckboxMarkKind = "check" | "dash" | null;
 /** Options of `checkboxLook` and `CheckboxMark`; a radio's ring takes the same `scale` and `disabled`. */
 interface ChoiceOptions {
   /** Times the page's size (`controlSize.control`): 0.8, 1 or 1.25 (`ChoiceSize`'s `sm`,
-   * `default`, `lg`). */
-  scale?: number;
-  /** A round box (a task's, as reminders draw it). */
-  round?: boolean;
+   * `default`, `lg`). A function is read where the look is applied. */
+  scale?: Live<number>;
+  /** A round box (a task's, as reminders draw it). A function is read where the look is applied. */
+  round?: Live<boolean>;
   /** Disabled, as the control is (`checkboxLook`): its edge stays drawn under the row's half opacity in dark. A
    * function is read where the look is applied. */
   disabled?: Live<boolean>;
@@ -276,14 +275,15 @@ function checkboxLook(o?: ChoiceOptions): CheckboxLook {
       return choiceSink();
     },
     get indicatorStyle(): ViewStyle {
-      const { control: box, height } = dims(o?.scale);
+      const scale = read(o?.scale);
+      const { control: box, height } = dims(scale);
       const look = choiceLook();
-      const corner = Math.round(look.corner * (o?.scale ?? 1));
+      const corner = Math.round(look.corner * (scale ?? 1));
       const glide = motion.indicatorGlide;
       return {
         width: box,
         height,
-        borderRadius: o?.round ? box / 2 : corner,
+        borderRadius: read(o?.round) ? box / 2 : corner,
         alignItems: "center",
         justifyContent: "center",
         borderWidth: look.edge.width,

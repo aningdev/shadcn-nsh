@@ -6,9 +6,11 @@ import {
   cleanup,
   context,
   createMotion,
+  effect,
   platform,
   reduceMotion,
   signal,
+  type Signal,
   split,
   Text,
   View,
@@ -191,7 +193,7 @@ export type ComboboxChipProps = Omit<ViewProps, "children"> & {
   /** A mark at its start (an avatar, a dot). */
   lead?: JSX.Element;
   /** The remove button (default `true`).
-   * @default "true"
+   * @default true
    */
   showRemove?: boolean;
 };
@@ -326,16 +328,22 @@ export function ComboboxTrigger(props: ComboboxTriggerProps) {
   // string child is read where it is drawn (the `Button`'s own read, through the spread's getter,
   // so a child that reads a signal stays live), and an element is handed as it is.
   const kids = props.children;
-  const disabled = props.disabled ?? ctx.field.disabled();
   ctx.trigger.set(
     typeof kids === "string" ? (
-      <Button {...props} variant={props.variant ?? "secondary"} disabled={disabled} />
+      <Button
+        {...props}
+        variant={props.variant ?? "secondary"}
+        disabled={props.disabled ?? ctx.field.disabled()}
+      />
     ) : (
       (kids ?? (
         <ComboToggle
           open={ctx.open()}
           id={props.testID}
           label={props.accessibilityLabel ?? undefined}
+          class={props.class}
+          classList={props.classList}
+          style={props.style}
         />
       ))
     ),
@@ -384,11 +392,11 @@ export function ComboboxChip(props: ComboboxChipProps) {
   ]);
   const label = props.children;
   const title = () => label ?? titleOf(ctx, props.value);
-  const showRemove = props.showRemove ?? true;
+  const showRemove = () => props.showRemove ?? true;
   const look = chipLook({
     disabled: () => ctx.field.disabled(),
     hasLead: () => props.lead != null,
-    removable: () => showRemove,
+    removable: showRemove,
   });
   const pop = chipPop();
   cleanup(() => pop?.stop());
@@ -402,7 +410,7 @@ export function ComboboxChip(props: ComboboxChipProps) {
     >
       {props.lead ?? null}
       <Text style={look.textStyle}>{title()}</Text>
-      {showRemove ? (
+      <If when={showRemove()}>
         <BaseButton
           accessibilityLabel={`Remove ${title()}`}
           disabled={ctx.field.disabled()}
@@ -418,7 +426,7 @@ export function ComboboxChip(props: ComboboxChipProps) {
             <Icon icon={X} size={look.removeGlyph.size} tint={look.removeGlyph.tint} />
           )}
         </BaseButton>
-      ) : null}
+      </If>
     </View>
   );
 }
@@ -549,7 +557,7 @@ export function ComboboxEmpty(props: ComboboxEmptyProps) {
 
 /** A section of options: its items take `ComboboxLabel`'s name as their group. */
 export function ComboboxGroup(props: ComboboxGroupProps) {
-  const group: ComboboxGroupValue = {};
+  const group: ComboboxGroupValue = { label: signal<string | undefined>(undefined) };
   const [, rest] = split(props, ["children", "class", "classList", "style"]);
   // The children sit in a `View`: an nsh web-target bug drops a `context()` provider's value for
   // children that reach it through a nested array (items from a `.map()` beside the
@@ -566,7 +574,10 @@ export function ComboboxGroup(props: ComboboxGroupProps) {
 /** A section's name: the list's header. It draws nothing itself. */
 export function ComboboxLabel(props: ComboboxLabelProps) {
   const group = ComboboxGroupContext();
-  if (group) group.label = props.children;
+  effect(() => {
+    // children-lint: a string for the group's rows, never drawn; re-read when it changes.
+    group?.label.set(props.children);
+  });
   return null;
 }
 
@@ -574,14 +585,29 @@ export function ComboboxLabel(props: ComboboxLabelProps) {
 export function ComboboxItem(props: ComboboxItemProps) {
   const ctx = useCombobox();
   const group = ComboboxGroupContext();
-  const item: SelectItemData = {
-    value: props.value,
-    title: props.children ?? props.value,
+  // Registered here, in the order the app writes the rows (effects run in another order); the
+  // effect below puts the title. `previous` is the value it is registered under.
+  let previous = props.value;
+  ctx.items.register({
+    value: previous,
+    title: previous,
     disabled: props.disabled,
-    group: props.group ?? group?.label,
-  };
-  ctx.items.register(item);
-  cleanup(() => ctx.items.unregister(item.value));
+    group: props.group ?? group?.label(),
+  });
+  cleanup(() => ctx.items.unregister(previous));
+  effect(() => {
+    const value = props.value;
+    if (value !== previous) ctx.items.unregister(previous);
+    previous = value;
+    const item: SelectItemData = {
+      value,
+      // children-lint: a string the list shows, never drawn; re-read when it changes.
+      title: props.children ?? value,
+      disabled: props.disabled,
+      group: props.group ?? group?.label(),
+    };
+    ctx.items.register(item);
+  });
   return null;
 }
 
@@ -606,7 +632,7 @@ type ComboboxContextValue = OpenState & {
 const ComboboxContext = context<ComboboxContextValue | null>(null);
 
 /** A group's name, which its items take as their group. */
-type ComboboxGroupValue = { label?: string };
+type ComboboxGroupValue = { label: Signal<string | undefined> };
 
 const ComboboxGroupContext = context<ComboboxGroupValue | null>(null);
 

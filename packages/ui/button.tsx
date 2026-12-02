@@ -220,11 +220,12 @@ export function IconButton(props: IconButtonProps) {
   ]);
   const options: IconButtonLookOptions = {
     selected: () => props.selected,
-    variant: props.variant,
+    variant: () => props.variant,
     size: () => props.size,
     disabled: () => props.disabled,
   };
   const look = iconButtonLook(options);
+  const glyph = iconButtonGlyph(options);
   const stretch = pressStretch({ compact: true });
   const host = pressStretchHost(stretch, props);
   const content = (
@@ -233,7 +234,8 @@ export function IconButton(props: IconButtonProps) {
         <IconLabel
           icon={props.icon!}
           label={props.accessibilityLabel}
-          {...iconButtonGlyph(options)}
+          size={glyph.size}
+          tint={glyph.tint}
         />
       </If>
       {props.children}
@@ -315,13 +317,14 @@ export function RoundButton(props: RoundButtonProps) {
     "onPressDown",
     "onPressUp",
   ]);
-  const variant = props.variant ?? "default";
+  const variant = () => props.variant ?? "default";
   const options: RoundButtonLookOptions = {
-    size: props.size,
-    diameter: props.diameter,
+    size: () => props.size,
+    diameter: () => props.diameter,
     disabled: () => props.disabled,
   };
   const look = roundButtonLook(variant, options);
+  const glyph = roundButtonGlyph(variant, options);
   const stretch = pressStretch({ compact: true });
   const host = pressStretchHost(stretch, props);
   const content = (
@@ -330,7 +333,8 @@ export function RoundButton(props: RoundButtonProps) {
         <IconLabel
           icon={props.icon!}
           label={props.accessibilityLabel}
-          {...roundButtonGlyph(variant, options)}
+          size={glyph.size}
+          tint={glyph.tint}
         />
       </If>
       {props.children}
@@ -661,8 +665,8 @@ export type IconButtonSize = "xs" | "sm" | "default" | "lg";
 export interface IconButtonLookOptions {
   /** Chosen (a favorite, a shown sidebar): the theme's `button.selected.*` ground and ink, no hover. */
   selected?: Live<boolean | undefined>;
-  /** `ghost` (default): bare until the pointer is over it; `secondary`: raised; `outline`: bare with a `border` edge; `destructive`: its icon in the danger tone, the tone's tint under the pointer. */
-  variant?: IconButtonVariant;
+  /** `ghost` (default): bare until the pointer is over it; `secondary`: raised; `outline`: bare with a `border` edge; `destructive`: its icon in the danger tone, the tone's tint under the pointer. Read where the look is applied, so a variant the app changes follows. */
+  variant?: Live<IconButtonVariant | undefined>;
   /** Default `default`: 28 points across with a pointer, 40 on a touch screen (`xs` … `lg` a step either side). */
   size?: Live<IconButtonSize | undefined>;
   /** No hover and no press feedback; dimmed to half. */
@@ -680,9 +684,9 @@ export interface IconButtonLookOptions {
  * motion). The terminal sizes it to its label.
  */
 export function iconButtonLook(o: IconButtonLookOptions = {}) {
-  const raised = o.variant === "secondary";
-  const outline = o.variant === "outline";
-  const destructive = o.variant === "destructive";
+  const raised = () => read(o.variant) === "secondary";
+  const outline = () => read(o.variant) === "outline";
+  const destructive = () => read(o.variant) === "destructive";
   return {
     get style(): ViewStyle {
       const selected = !!read(o.selected);
@@ -697,9 +701,9 @@ export function iconButtonLook(o: IconButtonLookOptions = {}) {
           justifyContent: "center",
           ...rounded(iconButtonCorner(o)),
           borderWidth: stroke.control,
-          ...(raised || selected || (outline && control("button").outline.face)
+          ...(raised() || selected || (outline() && control("button").outline.face)
             ? off.style
-            : outline
+            : outline()
               ? outlineStyle()
               : { borderColor: "transparent", backgroundColor: ghostFill(), boxShadow: "none" }),
           ...transition(),
@@ -712,10 +716,10 @@ export function iconButtonLook(o: IconButtonLookOptions = {}) {
         justifyContent: "center",
         ...rounded(iconButtonCorner(o)),
         borderWidth: stroke.control,
-        ...(outline && !selected
+        ...(outline() && !selected
           ? outlineStyle()
           : { borderColor: "transparent", backgroundColor: ghostFill() }),
-        ...(raised && !selected ? secondaryStyle() : {}),
+        ...(raised() && !selected ? secondaryStyle() : {}),
         ...(selected
           ? { borderColor: "transparent", boxShadow: "none", ...control("button").selected.style }
           : {}),
@@ -726,12 +730,12 @@ export function iconButtonLook(o: IconButtonLookOptions = {}) {
       if (read(o.selected) || read(o.disabled)) return undefined;
       if (feedback.hoverOverlay > 0) {
         return feedback.hoverStyle(
-          destructive ? "destructive" : raised ? "primary-foreground" : "foreground",
+          destructive() ? "destructive" : raised() ? "primary-foreground" : "foreground",
         );
       }
-      return destructive
+      return destructive()
         ? { backgroundColor: tints.destructive }
-        : raised || (outline && control("button").outline.face)
+        : raised() || (outline() && control("button").outline.face)
           ? secondaryHoverStyle()
           : feedback.hoverStyle();
     },
@@ -740,20 +744,20 @@ export function iconButtonLook(o: IconButtonLookOptions = {}) {
       const selected = !!read(o.selected);
       const intent = selected
         ? "accent"
-        : destructive
+        : destructive()
           ? "destructive"
-          : raised || (outline && control("button").outline.face)
+          : raised() || (outline() && control("button").outline.face)
             ? "surface"
-            : outline
+            : outline()
               ? "outline"
               : "ghost";
       const pressed = feedback.press(intent, {
         compact: true,
         ink: selected
           ? "primary-foreground"
-          : destructive
+          : destructive()
             ? "destructive"
-            : raised
+            : raised()
               ? "primary-foreground"
               : "foreground",
         outlineBorder: control("button").outlineEdge,
@@ -785,11 +789,11 @@ export function iconButtonGlyph(o: IconButtonLookOptions = {}) {
       }
       return read(o.selected)
         ? control("button").selected.ink
-        : o.variant === "destructive"
+        : read(o.variant) === "destructive"
           ? colors.destructive
-          : o.variant === "secondary"
+          : read(o.variant) === "secondary"
             ? colors.foreground
-            : o.variant === "outline"
+            : read(o.variant) === "outline"
               ? colors.foreground
               : colors.mutedForeground;
     },
@@ -802,16 +806,16 @@ export type RoundButtonVariant = "default" | "secondary";
 /** Options of `roundButtonLook` and `roundButtonGlyph`. */
 export interface RoundButtonLookOptions {
   /** Default `default`: the diameter is a button's height at that size (28 with a pointer, 40 on a touch screen). */
-  size?: ButtonSize;
+  size?: Live<ButtonSize | undefined>;
   /** The diameter in points, over the scale: geometry, where a scale would be off. */
-  diameter?: number;
+  diameter?: Live<number | undefined>;
   /** No hover and no press feedback; dimmed to half. */
   disabled?: Live<boolean | undefined>;
 }
 
 /** The icon of a `roundButtonLook` of the same options: 42% of its diameter, on the fill's color. */
 export function roundButtonGlyph(
-  variant: RoundButtonVariant = "default",
+  variant: Live<RoundButtonVariant> = "default",
   o?: RoundButtonLookOptions,
 ) {
   return {
@@ -822,7 +826,7 @@ export function roundButtonGlyph(
       if (read(o?.disabled)) {
         return feedback.disabled.ink;
       }
-      return variant === "default" ? colors.primaryForeground : colors.foreground;
+      return read(variant) === "default" ? colors.primaryForeground : colors.foreground;
     },
   };
 }
@@ -1030,7 +1034,7 @@ const iconButtonCorner = (o?: IconButtonLookOptions) => {
 
 /** The diameter of a round button: `diameter` if given, else a button's height at `size`. */
 const roundDiameter = (o?: RoundButtonLookOptions) =>
-  o?.diameter ?? buttonSizes[o?.size ?? "default"].height;
+  read(o?.diameter) ?? buttonSizes[read(o?.size) ?? "default"].height;
 
 /**
  * A round icon button's props (a composer's send, a player's play):
@@ -1039,8 +1043,11 @@ const roundDiameter = (o?: RoundButtonLookOptions) =>
  * across exactly. Under the pointer it lightens; pressed it sinks by `press.compactScale`
  * (none with reduced motion).
  */
-function roundButtonLook(variant: RoundButtonVariant = "default", o: RoundButtonLookOptions = {}) {
-  const primary = variant === "default";
+function roundButtonLook(
+  variant: Live<RoundButtonVariant> = "default",
+  o: RoundButtonLookOptions = {},
+) {
+  const primary = () => read(variant) === "default";
   return {
     get style(): ViewStyle {
       const diameter = roundDiameter(o);
@@ -1054,7 +1061,7 @@ function roundButtonLook(variant: RoundButtonVariant = "default", o: RoundButton
         borderWidth: stroke.control,
         ...(disabled && feedback.disabled.replaceFace
           ? feedback.disabled.style
-          : primary
+          : primary()
             ? surface("accent").style
             : secondaryStyle()),
         ...transition(),
@@ -1063,17 +1070,17 @@ function roundButtonLook(variant: RoundButtonVariant = "default", o: RoundButton
     get hoverStyle(): ViewStyle | undefined {
       if (read(o.disabled)) return undefined;
       if (feedback.hoverOverlay > 0) {
-        return feedback.hoverStyle(primary ? "primary-foreground" : "foreground");
+        return feedback.hoverStyle(primary() ? "primary-foreground" : "foreground");
       }
-      return primary ? { opacity: feedback.hoverFaceOpacity } : secondaryHoverStyle();
+      return primary() ? { opacity: feedback.hoverFaceOpacity } : secondaryHoverStyle();
     },
     get activeStyle(): ViewStyle | undefined {
       if (read(o.disabled)) return undefined;
-      const pressed = feedback.press(primary ? "accent" : "surface", {
+      const pressed = feedback.press(primary() ? "accent" : "surface", {
         compact: true,
         ink: "primary-foreground",
       }).activeStyle;
-      const style = primary ? pressed : stateShade(pressed);
+      const style = primary() ? pressed : stateShade(pressed);
       return pressStretchOwnsPress() ? withoutPressTransform(style) : style;
     },
     get focusVisibleStyle(): ViewStyle {

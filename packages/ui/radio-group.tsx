@@ -22,6 +22,7 @@ import {
   type ChoiceSize,
   type ChoiceVariant,
 } from "./lib/choice";
+import { disabledStyle } from "./lib/feedback";
 import { joinFieldState } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { useLabelName, useLabelTarget } from "./lib/label-target";
@@ -104,8 +105,8 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
     "testID",
     "onChange",
   ]);
-  const tile = props.variant === "tile";
-  const scale = choiceScales[props.size ?? "default"];
+  const tile = () => props.variant === "tile";
+  const scale = () => choiceScales[props.size ?? "default"];
   const groupInvalid = () => !!read(RadioInvalidContext());
   const field = joinFieldState({
     invalid: () => !!read(props.invalid) || groupInvalid(),
@@ -122,12 +123,10 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
       change({ checked: true });
     },
   });
-  const look = tile
-    ? choiceTileLook(() => !!props.checked, {
-        disabled: field.disabled,
-        invalid,
-      })
-    : undefined;
+  const look = choiceTileLook(() => !!props.checked, {
+    disabled: field.disabled,
+    invalid,
+  });
   return (
     <BaseRadioGroupItem
       {...rest}
@@ -136,17 +135,17 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
       onChange={change}
       disabled={field.disabled()}
       class={joinClass("group", props.class)}
-      style={[look?.style ?? null, props.style ?? null]}
-      hoverStyle={[look?.hoverStyle ?? null, props.hoverStyle ?? null]}
-      activeStyle={[look?.activeStyle ?? null, props.activeStyle ?? null]}
+      style={[tile() ? look.style : null, props.style ?? null]}
+      hoverStyle={[tile() ? look.hoverStyle : null, props.hoverStyle ?? null]}
+      activeStyle={[tile() ? look.activeStyle : null, props.activeStyle ?? null]}
       focusVisibleStyle={[
-        look ? look.focusVisibleStyle : choiceInvalidFocus(invalid(), feedback.focusRing()),
+        tile() ? look.focusVisibleStyle : choiceInvalidFocus(invalid(), feedback.focusRing()),
         props.focusVisibleStyle ?? null,
       ]}
       disabledStyle={
-        look
+        tile()
           ? [look.disabledStyle, props.disabledStyle ?? null]
-          : (props.disabledStyle ?? { opacity: feedback.disabled.contentOpacity })
+          : [disabledStyle(), props.disabledStyle ?? null]
       }
     >
       <If when={props.indicator ?? true}>
@@ -173,7 +172,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
  */
 export function RadioRing(props: {
   on: boolean;
-  scale?: number;
+  scale?: Live<number>;
   disabled?: boolean;
   invalid?: boolean;
   /** Names the ring it paints. */
@@ -181,9 +180,9 @@ export function RadioRing(props: {
   /** Names the dot it paints. */
   markTestID?: string;
 }) {
-  const scale = props.scale ?? 1;
+  const scale = () => read(props.scale) ?? 1;
   const look = () => choiceLook();
-  const size = () => Math.round(look().box * scale);
+  const size = () => Math.round(look().box * scale());
   const height = () => terminalRingHeight(size());
   const border = () => look().edge.width;
   /** A theme that leaves the box empty draws its mark as the ring itself, and keeps the edge while on. */
@@ -235,7 +234,7 @@ export function RadioRing(props: {
           fill={look().radioCheckedStyle}
         />
       )}
-      <View testID={props.markTestID} class={radioDotClass(scale)} style={dotStyle()} />
+      <View testID={props.markTestID} class={radioDotClass(scale())} style={dotStyle()} />
     </View>
   );
 }

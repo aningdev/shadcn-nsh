@@ -3,7 +3,18 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, StyleProp, ViewRef, ViewStyle } from "nsh";
-import { cleanup, context, effect, platform, reduceMotion, signal, split, Text, View } from "nsh";
+import {
+  cleanup,
+  context,
+  effect,
+  platform,
+  reduceMotion,
+  signal,
+  type Signal,
+  split,
+  Text,
+  View,
+} from "nsh";
 import {
   Select as BaseSelect,
   type OpenChangeReason,
@@ -317,49 +328,45 @@ export function SelectContent(props: SelectContentProps) {
     "clearButtonStyle",
     "clearButton",
   ]);
+  const chrome = listboxProps({
+    get minWidth() {
+      return props.minWidth;
+    },
+  });
+  // The clear button of a cleanable trigger: over its end, in place of the chevron.
+  const clear = clearButtonLook({ over: true });
   return (
     // The select's box in the app's layout: `nsh/base`'s Select fills it, and the trigger's own
     // layout goes on it, since base's view sizes to its content.
     <View style={ctx.triggerLayout.get()?.()}>
       {props.children}
-      {() => {
-        const chrome = listboxProps({
-          get minWidth() {
-            return props.minWidth;
-          },
-        });
-        // The clear button of a cleanable trigger: over its end, in place of the chevron.
-        const clear = clearButtonLook({ over: true });
-        return (
-          <BaseSelect
-            {...rest}
-            items={props.items ?? ctx.items.items()}
-            value={ctx.value()}
-            open={ctx.open()}
-            disabled={ctx.root.disabled}
-            cleanable={ctx.root.cleanable}
-            clearButtonClass={props.clearButtonClass ?? clear.clearButtonClass}
-            clearButtonStyle={props.clearButtonStyle ?? clear.clearButtonStyle}
-            clearButton={props.clearButton ?? clear.clearButton}
-            placeholder={ctx.prompt()}
-            trigger={triggerOf(ctx)}
-            offset={props.offset ?? chrome.offset}
-            margin={props.margin ?? chrome.margin}
-            popupStyle={[chrome.popupStyle, props.popupStyle ?? null]}
-            backdropStyle={[chrome.backdropStyle, props.backdropStyle ?? null]}
-            itemClass={props.itemClass ?? chrome.itemClass}
-            itemStyle={[chrome.itemStyle, props.itemStyle ?? null]}
-            renderItem={props.renderItem ?? ((item: SelectEntry) => <OptionRow item={item} />)}
-            renderGroup={props.renderGroup ?? ((group) => <ListboxHeader group={group} />)}
-            empty={props.empty ?? <ListboxEmpty label="No results" />}
-            onChange={ctx.change}
-            onOpenChange={({ open, reason }) => ctx.setOpen(open, reason)}
-            onOpen={ctx.root.onOpen}
-            onClose={ctx.root.onClose}
-            onCancel={ctx.root.onCancel}
-          />
-        );
-      }}
+      <BaseSelect
+        {...rest}
+        items={props.items ?? ctx.items.items()}
+        value={ctx.value()}
+        open={ctx.open()}
+        disabled={ctx.root.disabled}
+        cleanable={ctx.root.cleanable}
+        clearButtonClass={props.clearButtonClass ?? clear.clearButtonClass}
+        clearButtonStyle={props.clearButtonStyle ?? clear.clearButtonStyle}
+        clearButton={props.clearButton ?? clear.clearButton}
+        placeholder={ctx.prompt()}
+        trigger={triggerOf(ctx)}
+        offset={props.offset ?? chrome.offset}
+        margin={props.margin ?? chrome.margin}
+        popupStyle={[chrome.popupStyle, props.popupStyle ?? null]}
+        backdropStyle={[chrome.backdropStyle, props.backdropStyle ?? null]}
+        itemClass={props.itemClass ?? chrome.itemClass}
+        itemStyle={[chrome.itemStyle, props.itemStyle ?? null]}
+        renderItem={props.renderItem ?? ((item: SelectEntry) => <OptionRow item={item} />)}
+        renderGroup={props.renderGroup ?? ((group) => <ListboxHeader group={group} />)}
+        empty={props.empty ?? <ListboxEmpty label="No results" />}
+        onChange={ctx.change}
+        onOpenChange={({ open, reason }) => ctx.setOpen(open, reason)}
+        onOpen={ctx.root.onOpen}
+        onClose={ctx.root.onClose}
+        onCancel={ctx.root.onCancel}
+      />
     </View>
   );
 }
@@ -373,7 +380,7 @@ export function SelectContent(props: SelectContentProps) {
  * `View` draws nothing here (labels and items do not draw) and an empty box takes no height.
  */
 export function SelectGroup(props: SelectGroupProps) {
-  const group: SelectGroupValue = {};
+  const group: SelectGroupValue = { label: signal<string | undefined>(undefined) };
   return (
     <SelectGroupContext.Provider value={group}>
       <View>{props.children}</View>
@@ -384,7 +391,10 @@ export function SelectGroup(props: SelectGroupProps) {
 /** A section's name: the list's header. It draws nothing itself. */
 export function SelectLabel(props: SelectLabelProps) {
   const group = SelectGroupContext();
-  if (group) group.label = props.children;
+  effect(() => {
+    // children-lint: a string for the group's rows, never drawn; re-read when it changes.
+    group?.label.set(props.children);
+  });
   return null;
 }
 
@@ -392,14 +402,28 @@ export function SelectLabel(props: SelectLabelProps) {
 export function SelectItem(props: SelectItemProps) {
   const ctx = useSelect();
   const group = SelectGroupContext();
-  const item: SelectItemData = {
-    value: props.value,
-    title: props.children ?? props.value,
+  // Registered here, in the order the app writes the rows (effects run in another order); the
+  // effect below puts the title. `previous` is the value it is registered under.
+  let previous = props.value;
+  ctx.items.register({
+    value: previous,
+    title: previous,
     disabled: props.disabled,
-    group: props.group ?? group?.label,
-  };
-  ctx.items.register(item);
-  cleanup(() => ctx.items.unregister(item.value));
+    group: props.group ?? group?.label(),
+  });
+  cleanup(() => ctx.items.unregister(previous));
+  effect(() => {
+    const value = props.value;
+    if (value !== previous) ctx.items.unregister(previous);
+    previous = value;
+    ctx.items.register({
+      value,
+      // children-lint: a string the list shows, never drawn; re-read when it changes.
+      title: props.children ?? value,
+      disabled: props.disabled,
+      group: props.group ?? group?.label(),
+    });
+  });
   return null;
 }
 
@@ -451,6 +475,14 @@ export interface PickerProps {
  * terminal's select draws its own `▾`.
  */
 export function Picker(props: PickerProps) {
+  const look = pickerLook({
+    open: () => props.open,
+    invalid: () => !!props.invalid,
+    clearSpace: () => !!props.clearSpace,
+    disabled: () => !!props.disabled,
+    variant: () => props.variant,
+    style: () => props.style ?? {},
+  });
   return (
     <View
       // Off is the trigger's own state (`disabledStyle`, no presses and no hover); `nsh/base`'s
@@ -462,14 +494,11 @@ export function Picker(props: PickerProps) {
       ref={(view) => {
         if (typeof props.ref === "function") props.ref(view);
       }}
-      {...pickerLook({
-        open: () => props.open,
-        invalid: () => !!props.invalid,
-        clearSpace: () => !!props.clearSpace,
-        disabled: () => !!props.disabled,
-        variant: props.variant,
-        style: () => props.style ?? {},
-      })}
+      style={look.style}
+      hoverStyle={look.hoverStyle}
+      activeStyle={look.activeStyle}
+      focusVisibleStyle={look.focusVisibleStyle}
+      disabledStyle={look.disabledStyle}
       class={props.class}
       classList={props.classList}
     >
@@ -523,7 +552,7 @@ interface PickerLookOptions {
    * an outline button on the raised surface, for a trigger that is not a
    * form's field. Where `field.trigger` is `"button"` both are the standard button.
    */
-  variant?: PickerVariant;
+  variant?: Live<PickerVariant | undefined>;
   /** It cannot be opened: takes the theme's disabled field where it states one, else 50%. */
   disabled?: Live<boolean>;
 }
@@ -558,17 +587,18 @@ function outlineFace(): ViewStyle {
  */
 function pickerLook(o?: PickerLookOptions) {
   const invalid = () => !!read(o?.invalid);
-  const outline = o?.variant === "outline";
+  const outline = () => read(o?.variant) === "outline";
   return {
     get style(): ViewStyle {
       const clearSpace = !!read(o?.clearSpace);
       const field = fieldDrawn(control("field"));
       // A trigger that rests as a standard button draws both variants as one.
       const button = triggerIsButton();
+      const drawnOutline = outline();
       // A theme that states the ground a field that cannot be used turns over to paints the trigger
       // in it, edge and all (the surface's own stroke), rather than fading it.
       const off =
-        (button || !outline) && read(o?.disabled) && feedback.disabled.replaceFace
+        (button || !drawnOutline) && read(o?.disabled) && feedback.disabled.replaceFace
           ? feedback.disabled
           : null;
       return {
@@ -590,9 +620,9 @@ function pickerLook(o?: PickerLookOptions) {
         ...(button
           ? buttonTriggerFace(off?.style)
           : {
-              ...(outline ? rounded(shape.control) : fieldCorners(field)),
-              ...(outline ? { borderWidth: stroke.control } : fieldEdgeWidths(field)),
-              ...(outline
+              ...(drawnOutline ? rounded(shape.control) : fieldCorners(field)),
+              ...(drawnOutline ? { borderWidth: stroke.control } : fieldEdgeWidths(field)),
+              ...(drawnOutline
                 ? outlineFace()
                 : off
                   ? off.style
@@ -605,9 +635,9 @@ function pickerLook(o?: PickerLookOptions) {
           : button
             ? {}
             : read(o?.open) &&
-                (outline ? !surfaceHasEdgeLine("raised") : fieldHasUniformEdge(field))
+                (drawnOutline ? !surfaceHasEdgeLine("raised") : fieldHasUniformEdge(field))
               ? { borderColor: colors.faint }
-              : outline || off
+              : drawnOutline || off
                 ? {}
                 : fieldRestEdge(field, field.shadow)),
         ...(terminal || button
@@ -627,7 +657,7 @@ function pickerLook(o?: PickerLookOptions) {
     get hoverStyle(): ViewStyle | undefined {
       if (invalid()) return undefined;
       if (triggerIsButton()) return feedback.hoverSurface();
-      if (outline) {
+      if (outline()) {
         return surfaceHasEdgeLine("raised")
           ? feedback.hoverSurface()
           : { borderColor: colors.faint };
@@ -650,7 +680,11 @@ function pickerLook(o?: PickerLookOptions) {
       return terminal ? { borderColor: tone } : fieldFocusEdge(field, tone);
     },
     get disabledStyle(): ViewStyle {
-      return feedback.disabled.replaceFace ? {} : { opacity: feedback.disabled.contentOpacity };
+      // An outline trigger that is not a standard button has no disabled face to turn over to:
+      // without the fade it would look live.
+      return feedback.disabled.replaceFace && (triggerIsButton() || !outline())
+        ? {}
+        : { opacity: feedback.disabled.contentOpacity };
     },
   };
 }
@@ -736,7 +770,7 @@ type SelectContextValue = OpenState & {
 const SelectContext = context<SelectContextValue | null>(null);
 
 /** A section's name, which its items take as their group. */
-type SelectGroupValue = { label?: string };
+type SelectGroupValue = { label: Signal<string | undefined> };
 
 const SelectGroupContext = context<SelectGroupValue | null>(null);
 
