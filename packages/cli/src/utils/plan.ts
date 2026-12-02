@@ -10,7 +10,7 @@ import {
   type RegistryItem,
 } from "../types";
 import { countChanges, diffLines } from "./diff";
-import { defaultTarget } from "./paths";
+import { defaultTarget, resolveSafeTarget } from "./paths";
 import { mergeTheme } from "./theme-merge";
 import { transformContent } from "./transform";
 
@@ -97,7 +97,7 @@ export async function planItems(
       }
 
       const target = defaultTarget(file, config.aliases);
-      const absolute = path.isAbsolute(target) ? target : path.resolve(uiRoot, target);
+      const absolute = resolveSafeTarget(uiRoot, target, item.name);
       const content = transformContent(file.content, absolute, config, uiRoot);
       const existing = await readOrNull(absolute);
       const relative = path.relative(uiRoot, absolute) || path.basename(absolute);
@@ -156,17 +156,16 @@ const BUILD_TIME_THEME_FILES = new Set(["theme.json", "DESIGN.md"]);
  */
 export function isItemInstalled(uiRoot: string, config: NshUiConfig, item: RegistryIndexItem) {
   const files = item.files ?? [];
-  if (item.type !== "registry:theme" || item.name === config.theme) {
-    return files.some((file) => {
-      const target = defaultTarget(file, config.aliases);
-      return fs.existsSync(path.isAbsolute(target) ? target : path.resolve(uiRoot, target));
-    });
-  }
-  if (item.name === DEFAULT_THEME) return false;
-  return files
-    .filter((file) => !BUILD_TIME_THEME_FILES.has(path.posix.basename(file.target ?? file.path)))
-    .some((file) => {
-      const target = defaultTarget(file, config.aliases);
-      return fs.existsSync(path.isAbsolute(target) ? target : path.resolve(uiRoot, target));
-    });
+  const candidateFiles =
+    item.type !== "registry:theme" || item.name === config.theme
+      ? files
+      : item.name === DEFAULT_THEME
+        ? []
+        : files.filter(
+            (file) => !BUILD_TIME_THEME_FILES.has(path.posix.basename(file.target ?? file.path)),
+          );
+  return candidateFiles.some((file) => {
+    const target = defaultTarget(file, config.aliases);
+    return fs.existsSync(resolveSafeTarget(uiRoot, target, item.name));
+  });
 }

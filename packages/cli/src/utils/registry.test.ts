@@ -1,10 +1,11 @@
-import { afterAll, describe, expect, test } from "bun:test";
+import { afterAll, afterEach, describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-import type { Registry } from "../types";
-import { checkRegistryDependencies } from "./registry";
+import { DEFAULT_CONFIG, type Registry } from "../types";
+import { checkRegistryDependencies, fetchIndex, fetchItem, itemUrl, resolveTree } from "./registry";
+import { RegistryShapeError } from "./registry-schema";
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "registry-deps-"));
 fs.mkdirSync(path.join(dir, "lib"));
@@ -248,5 +249,105 @@ describe("checkRegistryDependencies", () => {
       ],
     };
     expect(await checkRegistryDependencies(registry, dir)).toEqual([]);
+  });
+});
+
+describe("itemUrl", () => {
+  test("accepts valid item slugs and rejects path traversal or injection", () => {
+    const config = { ...DEFAULT_CONFIG(), registry: "https://example.test/r/{name}.json" };
+    expect(itemUrl(config, "button")).toBe("https://example.test/r/button.json");
+    expect(itemUrl(config, "theme-apple")).toBe("https://example.test/r/theme-apple.json");
+    expect(itemUrl(config, "shadcn-ui")).toBe("https://example.test/r/shadcn-ui.json");
+
+    for (const bad of ["", "../secret", "a/b", "button?x=1", "Button", "foo.bar", "a\\b"]) {
+      expect(() => itemUrl(config, bad)).toThrow(/Invalid registry item name/);
+    }
+  });
+});
+
+describe("fetchItem / fetchIndex / resolveTree", () => {
+  let server: ReturnType<typeof Bun.serve> | null = null;
+  let cacheDir: string | null = null;
+  let prevCache: string | undefined;
+
+  function withCache(handler: (pathname: string) => Response | Promise<Response>) {
+    prevCache = process.env.SHADCN_NSH_CACHE_DIR;
+    cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), "shadcn-nsh-reg-"));
+    process.env.SHADCN_NSH_CACHE_DIR = cacheDir;
+    server = Bun.serve({
+      port: 0,
+      fetch: (req) => handler(new URL(req.url).pathname),
+    });
+    return {
+      ...DEFAULT_CONFIG(),
+      registry: `http://127.0.0.1:${server.port}/{name}.json`,
+    };
+  }
+
+  afterEach(async () => {
+    await server?.stop(true);
+    server = null;
+    if (prevCache === undefined) delete process.env.SHADCN_NSH_CACHE_DIR;
+    else process.env.SHADCN_NSH_CACHE_DIR = prevCache;
+    if (cacheDir) fs.rmSync(cacheDir, { recursive: true, force: true });
+    cacheDir = null;
+  });
+
+  test("fetchItem and fetchIndex reject malformed registry payloads", async () => {
+    const config = withCache((pathname) => {
+      if (pathname === "/bad-item.json") return Response.json({ name: "bad-item" });
+      if (pathname === "/index.json") return Response.json({ name: "r", items: "oops" });
+      return new Response("not found", { status: 404 });
+    });
+
+    let itemErr: unknown;
+    try {
+      await fetchItem(config, "bad-item");
+    } catch (err) {
+      itemErr = err;
+    }
+    expect(itemErr).toBeInstanceOf(RegistryShapeError);
+
+    let indexErr: unknown;
+    try {
+      await fetchIndex(config);
+    } catch (err) {
+      indexErr = err;
+    }
+    expect(indexErr).toBeInstanceOf(RegistryShapeError);
+  });
+
+  test("resolveTree bounds concurrent fetches to at most 8 while keeping dedupe and order", async () => {
+    let active = 0;
+    let peak = 0;
+    const requested: string[] = [];
+
+    const names = Array.from({ length: 20 }, (_, i) => `item-${i}`);
+    const config = withCache(async (pathname) => {
+      const name = pathname.slice(1, -".json".length);
+      requested.push(name);
+      active++;
+      peak = Math.max(peak, active);
+      await Bun.sleep(15);
+      active--;
+      return Response.json({
+        name,
+        type: "registry:ui",
+        registryDependencies: name === "item-0" ? ["shared-dep"] : [],
+        files: [
+          {
+            path: `packages/ui/${name}.tsx`,
+            type: "registry:ui",
+            content: `export const x = "${name}";\n`,
+          },
+        ],
+      });
+    });
+
+    const items = await resolveTree(config, [...names, "item-0", "shared-dep"]);
+    expect(peak).toBeGreaterThan(1);
+    expect(peak).toBeLessThanOrEqual(8);
+    expect(requested.filter((n) => n === "shared-dep").length).toBe(1);
+    expect(items.map((item) => item.name)).toEqual(["shared-dep", ...names]);
   });
 });

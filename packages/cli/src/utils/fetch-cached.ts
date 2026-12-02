@@ -71,7 +71,13 @@ export async function fetchJson(
   } catch (error) {
     return unanswered(error);
   }
-  const body: unknown = JSON.parse(text);
+  let body: unknown;
+  try {
+    body = JSON.parse(text);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error(`Invalid JSON from ${url}: ${detail}`, { cause: error });
+  }
   if (cacheable) await save(url, body);
   return body;
 }

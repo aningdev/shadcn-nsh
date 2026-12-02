@@ -4,9 +4,6 @@ import { split, Text, View } from "nsh";
 
 import { colors } from "../theme";
 
-/** A {{id}}'s variant axis. */
-export type {{Id}}Variant = "default";
-
 /** A {{id}}'s parts as the styles they wear: spread each one. */
 export interface {{Id}}Look {
   /** The root surface. */
@@ -16,7 +13,7 @@ export interface {{Id}}Look {
 }
 
 /** What a {{id}} draws, in the theme's roles. */
-export function {{lookFn}}(): {{Id}}Look {
+function {{lookFn}}(): {{Id}}Look {
   return {
     get root(): ViewStyle {
       return { backgroundColor: colors.background };
@@ -31,10 +28,7 @@ export function {{lookFn}}(): {{Id}}Look {
 }
 
 /** The {{id}} and its parts. */
-export type {{Id}}Props = ViewProps & {
-  /** Default `default`. */
-  variant?: {{Id}}Variant;
-};
+export type {{Id}}Props = ViewProps;
 
 /** The {{id}}'s title. */
 export type {{Id}}TitleProps = TextProps;
@@ -44,7 +38,7 @@ export type {{Id}}DescriptionProps = TextProps;
 
 /** A {{id}}. */
 export function {{Id}}(props: {{Id}}Props) {
-  const [, rest] = split(props, ["variant", "style"]);
+  const [, rest] = split(props, ["children", "style"]);
   return (
     <View {...rest} style={[{{lookFn}}().root, props.style ?? null]}>
       {props.children}

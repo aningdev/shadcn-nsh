@@ -3,6 +3,7 @@ import { describe, expect, test } from "bun:test";
 import {
   isNotFound,
   parseRegistry,
+  parseRegistryIndex,
   parseRegistryItem,
   RegistryShapeError,
 } from "./registry-schema";
@@ -36,6 +37,67 @@ describe("parseRegistryItem", () => {
     expect(() => parseRegistryItem({ name: "package", private: true }, "item")).toThrow(
       RegistryShapeError,
     );
+  });
+
+  test("rejects empty, absolute, or parent-traversing file targets", () => {
+    for (const target of ["", "  ", "/etc/passwd", "C:\\evil.tsx", "../escape.tsx", "a/../../b"]) {
+      expect(() =>
+        parseRegistryItem(
+          {
+            ...item,
+            files: [{ path: "packages/ui/button.tsx", type: "registry:ui", target }],
+          },
+          "item",
+        ),
+      ).toThrow(RegistryShapeError);
+    }
+  });
+});
+
+describe("parseRegistryIndex", () => {
+  test("accepts a valid index and rejects malformed structures", () => {
+    const valid = {
+      name: "shadcn-nsh",
+      homepage: "https://example.com",
+      items: [
+        {
+          name: "button",
+          type: "registry:ui",
+          title: "Button",
+          files: [
+            {
+              path: "packages/ui/button.tsx",
+              type: "registry:ui",
+              target: "components/ui/button.tsx",
+            },
+          ],
+        },
+      ],
+    };
+    expect(parseRegistryIndex(valid, "index.json")).toEqual(valid);
+    expect(() => parseRegistryIndex(null, "index.json")).toThrow("index.json: not a JSON object");
+    expect(() => parseRegistryIndex({ name: "r", homepage: "" }, "index.json")).toThrow(
+      "index.json: no items list",
+    );
+    expect(() =>
+      parseRegistryIndex({ name: "r", homepage: "", items: [{ name: "x" }] }, "index.json"),
+    ).toThrow(RegistryShapeError);
+    expect(() =>
+      parseRegistryIndex(
+        {
+          name: "r",
+          homepage: "",
+          items: [
+            {
+              name: "evil",
+              type: "registry:ui",
+              files: [{ path: "x.tsx", type: "registry:ui", target: "../x.tsx" }],
+            },
+          ],
+        },
+        "index.json",
+      ),
+    ).toThrow(RegistryShapeError);
   });
 });
 

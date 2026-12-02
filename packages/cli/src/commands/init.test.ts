@@ -6,7 +6,7 @@ import { parse } from "jsonc-parser";
 
 import { captured, makeFixture, type Fixture } from "../testing/fixture";
 import { runAdd } from "./add";
-import { runInit } from "./init";
+import { init, runInit } from "./init";
 
 const repo = path.resolve(import.meta.dir, "../../../..");
 const source = (relative: string) => fs.readFileSync(path.join(repo, relative), "utf8");
@@ -594,5 +594,57 @@ describe("the @/ alias", () => {
     expect(out.lines).not.toContain("update nsh.json alias @ → ./");
     expect(current.read("tsconfig.json")).toBe(tsconfig);
     expect(current.read("nsh.json")).toBe(nshJson);
+  });
+});
+
+describe("init config preservation and option cleanup", () => {
+  test("does not expose removed -y / --yes option", () => {
+    const flags = init.options.flatMap((o) => [o.short, o.long].filter(Boolean));
+    expect(flags).not.toContain("-y");
+    expect(flags).not.toContain("--yes");
+  });
+
+  test("preserves existing custom aliases, registry, and theme unless explicitly passed or --overwrite", async () => {
+    current = fixture();
+    const customConfig = {
+      registry: current.url,
+      theme: "theme-shadcn",
+      aliases: {
+        components: "./src/components",
+        ui: "./src/components/ui",
+        lib: "./src/lib/ui",
+        theme: "./src/lib/ui/theme",
+      },
+    };
+    current.write("nsh-ui.json", `${JSON.stringify(customConfig, null, 2)}\n`);
+
+    await captured(() => runInit({ cwd: current!.app }));
+    expect(JSON.parse(current.read("nsh-ui.json"))).toEqual(customConfig);
+    expect(current.exists("src/lib/ui/preset.ts")).toBe(true);
+    expect(current.read("theme.json")).toBe(neutralTheme);
+
+    await captured(() => runAdd(["button"], { cwd: current!.app }));
+    expect(current.read("components/ui/button.tsx")).toContain('from "../../src/lib/ui/theme"');
+
+    // Passing only --theme updates theme while preserving custom aliases and registry.
+    await captured(() => runInit({ cwd: current!.app, theme: "apple" }));
+    expect(JSON.parse(current.read("nsh-ui.json"))).toEqual({
+      ...customConfig,
+      theme: "theme-apple",
+    });
+
+    // Passing --overwrite resets aliases back to defaults and installs the requested/default theme.
+    await captured(() => runInit({ cwd: current!.app, registry: current!.url, overwrite: true }));
+    expect(JSON.parse(current.read("nsh-ui.json"))).toEqual({
+      registry: current.url,
+      theme: "theme",
+      aliases: {
+        components: "./components",
+        ui: "./components/ui",
+        lib: "./lib/ui",
+        theme: "./lib/ui/theme",
+      },
+    });
+    expect(current.read("theme.json")).toBe(rootTheme);
   });
 });

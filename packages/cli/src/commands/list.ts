@@ -33,8 +33,13 @@ export async function runList(opts: ListOptions): Promise<number> {
     return 0;
   }
 
-  const nameWidth = Math.max(...rows.map((row) => row.name.length));
-  const typeWidth = Math.max(...rows.map((row) => row.type.length));
+  if (rows.length === 0) {
+    console.log("0 items, 0 installed");
+    return 0;
+  }
+
+  const nameWidth = Math.max(0, ...rows.map((row) => row.name.length));
+  const typeWidth = Math.max(0, ...rows.map((row) => row.type.length));
   for (const row of rows) {
     const mark = row.installed ? "✓" : " ";
     const line = `${mark} ${row.name.padEnd(nameWidth)}  ${row.type.padEnd(typeWidth)}  ${row.description ?? ""}`;
