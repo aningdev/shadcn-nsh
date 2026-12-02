@@ -43,9 +43,11 @@ export type {
 export {
   SURFACE_SHADERS,
   TRANSITION_SHADERS,
+  frameUniforms,
   resolveSurfaceEffect,
   resolveTransitionShader,
 } from "./effects";
+export { CAPSULE_CORNER, CAPSULE_RADIUS, resolveFrameCorners, type FrameCorners } from "./corners";
 export { resolveMaterial } from "./materials";
 
 /** L1 axes. `defineTheme` expands them and does not store them on `ThemeSpec`. */
@@ -64,7 +66,6 @@ export { expandParadigm } from "./paradigm";
 export {
   activeSpec,
   activeTheme,
-  CAPSULE_RADIUS,
   currentTheme,
   isDark,
   selectTheme,

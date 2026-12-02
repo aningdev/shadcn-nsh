@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 
+import { CAPSULE_RADIUS, resolveFrameCorners } from "../corners";
 import {
+  frameUniforms,
   resolveSurfaceEffect,
   resolveTransitionShader,
   SURFACE_SHADERS,
@@ -29,9 +31,21 @@ describe("built-in surface and transition shaders", () => {
     expect(liquid).toContain("nsh.size");
     expect(liquid).toContain("sd_round_box");
     expect(liquid.split("sample_backdrop").length - 1).toBe(7);
-    for (const uniform of ["bevel", "bend", "dispersion", "profile", "rimWidth", "rimShine"]) {
+    for (const uniform of [
+      "bevel",
+      "bend",
+      "dispersion",
+      "profile",
+      "rimWidth",
+      "rimShine",
+      "corner",
+    ]) {
       expect(liquid).toContain(`uniforms.${uniform}`);
     }
+    // The corner comes from the frame, not from a guess at the size.
+    expect(liquid).not.toContain("0.28");
+    expect(liquid).not.toContain("18.0");
+    expect(SURFACE_SHADERS["liquid-glass"].readsCorner).toBe(true);
     expect(SURFACE_SHADERS["liquid-glass"].defaultIntensity).toBe(0.35);
     expect(SURFACE_SHADERS["liquid-glass"].maxSampleOffset).toBeUndefined();
     expect(SURFACE_SHADERS["liquid-glass"].sample).toBe("backdrop");
@@ -73,6 +87,7 @@ describe("built-in surface and transition shaders", () => {
       uniforms: { intensity: 0.03 },
       maxSampleOffset: 0,
       sample: "none",
+      frameCorner: false,
     });
 
     // Glass with no `optics` keeps the shader's original constants, and derives the old 6-point
@@ -91,6 +106,7 @@ describe("built-in surface and transition shaders", () => {
       },
       maxSampleOffset: 6,
       sample: "backdrop",
+      frameCorner: true,
     });
 
     const custom = resolveSurfaceEffect({ kind: "liquid-glass", intensity: 0.6 }, "light");
@@ -109,6 +125,8 @@ describe("built-in surface and transition shaders", () => {
       uniforms: { intensity: 0.4 },
       maxSampleOffset: 0,
       sample: "content",
+      // A custom source states its own `struct Uniforms`, so it is handed none it did not ask for.
+      frameCorner: false,
     });
   });
 
@@ -150,6 +168,36 @@ describe("built-in surface and transition shaders", () => {
       rimShine: 0.65,
     });
     expect(sparse?.maxSampleOffset).toBe(3);
+  });
+
+  test("a frame's corner reaches the shader as its radii, or as the capsule sentinel", () => {
+    const glass = resolveSurfaceEffect({ kind: "liquid-glass" }, "light")!;
+    const corner = (style: Parameters<typeof resolveFrameCorners>[0]) =>
+      frameUniforms(glass, style).corner;
+
+    // A flat radius is every corner.
+    expect(corner({ borderRadius: 12 })).toEqual([12, 12, 12, 12]);
+    // A per-corner value beats the flat one; the corners it does not name keep it.
+    expect(
+      corner({
+        borderRadius: 6,
+        borderTopLeftRadius: 26,
+        borderBottomRightRadius: 0,
+      }),
+    ).toEqual([26, 6, 0, 6]);
+    // Nested styles are read in order, a later one winning.
+    expect(corner([{ borderRadius: 6 }, { borderTopRightRadius: 12 }])).toEqual([6, 12, 6, 6]);
+    // A capsule crosses as the sentinel; the shader takes half the frame's shorter side.
+    expect(corner({ borderRadius: CAPSULE_RADIUS })).toEqual([-1, -1, -1, -1]);
+    expect(corner({ borderRadius: 12, borderTopLeftRadius: CAPSULE_RADIUS })).toEqual([
+      -1, 12, 12, 12,
+    ]);
+    expect(corner(undefined)).toEqual([0, 0, 0, 0]);
+    expect(resolveFrameCorners({ borderRadius: -4 })).toEqual([0, 0, 0, 0]);
+
+    // An effect that does not read the corner keeps exactly its uniforms.
+    const acrylic = resolveSurfaceEffect({ kind: "acrylic-noise" }, "light")!;
+    expect(frameUniforms(acrylic, { borderRadius: 12 })).toBe(acrylic.uniforms);
   });
 
   test("resolveTransitionShader returns source only for dissolve and radial-wipe", () => {
