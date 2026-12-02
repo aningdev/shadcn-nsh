@@ -101,7 +101,6 @@ export function Toast(props: ToastProps) {
   ]);
   return (
     <BaseToast
-      {...surface("overlay").platformProps}
       {...rest}
       class={joinClass(undefined, props.class)}
       classList={props.classList}

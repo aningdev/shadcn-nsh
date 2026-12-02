@@ -24,7 +24,7 @@ import {
 import { alpha, colors, feedback, stroke, surface, terminal } from "../theme";
 import { ChevronLeft, Icon } from "./lib/icons";
 import { pressTransition } from "./lib/motion";
-import { joinClass } from "./lib/utils";
+import { joinClass, read, type Live } from "./lib/utils";
 
 /** `nsh/base`'s Carousel: index, looping and swipes are base's; this adds the look around it. */
 export type CarouselProps = BaseCarouselProps;
@@ -108,10 +108,12 @@ export function CarouselPrevious(props: CarouselPreviousProps) {
     "children",
     "accessibilityLabel",
   ]);
-  const look = carouselArrowLook({ glass: props.glass, diameter: props.diameter });
+  const look = carouselArrowLook({
+    glass: () => props.glass,
+    diameter: () => props.diameter,
+  });
   return (
     <BasePrevious
-      {...(props.glass ? surface("glass").platformProps : {})}
       {...rest}
       accessibilityLabel={props.accessibilityLabel ?? "Previous slide"}
       class={props.class}
@@ -143,10 +145,12 @@ export function CarouselNext(props: CarouselNextProps) {
     "children",
     "accessibilityLabel",
   ]);
-  const look = carouselArrowLook({ glass: props.glass, diameter: props.diameter });
+  const look = carouselArrowLook({
+    glass: () => props.glass,
+    diameter: () => props.diameter,
+  });
   return (
     <BaseNext
-      {...(props.glass ? surface("glass").platformProps : {})}
       {...rest}
       accessibilityLabel={props.accessibilityLabel ?? "Next slide"}
       class={props.class}
@@ -263,11 +267,19 @@ const carouselSizes = pointer
 
 /** An arrow's options: `glass` over a photo, and its `diameter`. */
 export interface CarouselArrowOptions {
-  /** Over a photo: glass (`finish.glass`), so the photo shows through. */
+  /** Over a photo: glass (`finish.glass`), so the photo shows through. Changing it redraws a mounted
+   * arrow, without taking a new one.
+   */
   glass?: boolean;
-  /** Its diameter in points, default `carouselSizes.arrow`. */
+  /** Its diameter in points, default `carouselSizes.arrow`. Changing it redraws a mounted arrow. */
   diameter?: number;
 }
+
+/** An arrow's options as the look takes them: read where the arrow is drawn. */
+type LiveArrowOptions = {
+  readonly glass: Live<boolean | undefined>;
+  readonly diameter: Live<number | undefined>;
+};
 
 /**
  * A carousel's arrow, the same under every theme: the gallery's pill, a circle raised on a card
@@ -275,12 +287,12 @@ export interface CarouselArrowOptions {
  * pointer it takes the hover fill; pressed it sinks by `press.compactScale`; keyboard focus: `feedback.focusRing(2)`; with
  * nothing to move to it fades to 30%. A terminal sizes it to its glyph.
  */
-function carouselArrowLook(o?: CarouselArrowOptions) {
+function carouselArrowLook(o?: LiveArrowOptions) {
   return {
     get style(): ViewStyle {
       if (terminal)
         return { alignItems: "center", justifyContent: "center", flexShrink: 0, ...fade() };
-      const diameter = o?.diameter ?? carouselSizes.arrow;
+      const diameter = read(o?.diameter) ?? carouselSizes.arrow;
       return {
         width: diameter,
         height: diameter,
@@ -288,7 +300,7 @@ function carouselArrowLook(o?: CarouselArrowOptions) {
         alignItems: "center",
         justifyContent: "center",
         borderWidth: stroke.control,
-        ...(o?.glass ? surface("glass").style : surface("raised").style),
+        ...(read(o?.glass) ? surface("glass").style : surface("raised").style),
         ...fade(),
       };
     },
@@ -296,7 +308,7 @@ function carouselArrowLook(o?: CarouselArrowOptions) {
       if (feedback.hoverOverlay > 0) {
         return feedback.hoverStyle("foreground");
       }
-      return o?.glass ? feedback.hoverStyle() : feedback.hoverSurface();
+      return read(o?.glass) ? feedback.hoverStyle() : feedback.hoverSurface();
     },
     get activeStyle(): ViewStyle {
       return feedback.press("surface", { compact: true, ink: "foreground" }).activeStyle;
@@ -361,25 +373,19 @@ function carouselDotItemLook() {
 /** The properties a carousel control's states change, eased as a press. */
 const fade = (): ViewStyle => pressTransition("background-color, border-color, opacity");
 
-/** The glyph an arrow draws when the app gives it none: a chevron in the text color, `carouselSizes.arrowIcon` wide. */
-function arrowIcon(): { size: number; tint: string } {
-  return { size: carouselSizes.arrowIcon, tint: colors.foreground };
-}
-
 // Terminal
 
 /** What an arrow draws when the app gives it no child: a chevron, pointed back for `next`. */
 function mergeArrowChild(mark: "previous" | "next", children: JSX.Element | undefined) {
   if (children !== undefined) return children;
   if (terminal) return <Text>{mark === "previous" ? "‹" : "›"}</Text>;
-  const icon = arrowIcon();
-  // The tint is read in the JSX, so it follows the appearance (light / dark).
+  // Size and tint are read in the JSX, so the chevron follows the appearance (light / dark).
   if (mark === "previous") {
-    return <Icon icon={ChevronLeft} size={icon.size} tint={icon.tint} />;
+    return <Icon icon={ChevronLeft} size={carouselSizes.arrowIcon} tint={colors.foreground} />;
   }
   return (
     <View style={{ transform: [{ scaleX: -1 }] }}>
-      <Icon icon={ChevronLeft} size={icon.size} tint={icon.tint} />
+      <Icon icon={ChevronLeft} size={carouselSizes.arrowIcon} tint={colors.foreground} />
     </View>
   );
 }

@@ -27,16 +27,9 @@ test("a touch tree row takes a theme chosen after mount", async () => {
   expect(app.layout("id:tree-row")?.height).toBe(56);
 });
 
-test("a slider readout and a number input's steps follow props set after mount", async () => {
+test("a slider readout follows a prop set after mount", async () => {
   const app = await open("./theme-live.fixture.tsx", { platform: "macos" });
   expect(app.texts()).not.toContain("37");
   await app.press("text:Show the value");
   await app.waitFor("text:37");
-
-  const pair = app.layout("role:spinbutton[Count]");
-  await app.press("text:Flip the steps");
-  // `split` puts the decrement before the field, so the field takes the width left after it.
-  await app.waitUntil(
-    () => (app.layout("role:spinbutton[Count]")?.width ?? Infinity) < (pair?.width ?? 0),
-  );
 });

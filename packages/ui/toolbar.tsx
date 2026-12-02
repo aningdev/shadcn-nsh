@@ -60,8 +60,8 @@ export type ToolbarButtonProps = Omit<ViewProps, "children"> & {
    * @default 0
    */
   priority?: number;
-  /** Whether this tool may fold into `ToolbarOverflow` (default true).
-   * @default "true"
+  /** Whether this tool may fold into `ToolbarOverflow`.
+   * @default true
    */
   foldable?: boolean;
   /** The tool itself (`Button`, `Toggle`, `Link`, or a `Menu` / `Popover` trigger). */
@@ -127,7 +127,9 @@ export type ToolbarOverflowProps = {
  */
 export function Toolbar(props: ToolbarProps) {
   const [, rest] = split(props, ["class", "classList", "style", "axis", "onLayout", "disabled"]);
-  const vertical = props.axis === "vertical";
+  // Read where the bar is drawn, not once here: `nsh/base` remakes a bar whose `axis` changes, and
+  // the track, the folding and the rules follow this axis on every frame.
+  const vertical = () => props.axis === "vertical";
   const ctx = createToolbarState(vertical, () => Boolean(props.disabled));
   cleanup(ctx.dispose);
 
@@ -145,8 +147,8 @@ export function Toolbar(props: ToolbarProps) {
         }}
         // Read in the style itself, so a theme's colors and radius are the ones in use.
         style={[
-          toolbarTrack({ vertical }),
-          ctx.hasOverflow() && !vertical && !terminal ? { maxWidth: "100%", minWidth: 0 } : null,
+          toolbarTrack({ vertical: vertical() }),
+          ctx.hasOverflow() && !vertical() && !terminal ? { maxWidth: "100%", minWidth: 0 } : null,
           props.style ?? null,
           !ctx.ready() ? { opacity: 0 } : null,
         ]}
@@ -178,7 +180,7 @@ export function ToolbarGroup(props: ToolbarGroupProps) {
   // group container with `display: "none"` (rather than unmounting) so items stay registered.
   const groupHidden = () =>
     bar.hasOverflow() &&
-    !bar.vertical &&
+    !bar.vertical() &&
     !terminal &&
     registeredIds().length > 0 &&
     !bar.unitVisible(unitId);
@@ -201,14 +203,14 @@ export function ToolbarGroup(props: ToolbarGroupProps) {
     <ToolbarContext.Provider value={trackedBar}>
       <GroupContext.Provider value={groupValue}>
         <If when={bar.unitHasLeadingRule(unitId)}>
-          <BaseToolbarSeparator style={toolbarRule(bar.vertical)} />
+          <BaseToolbarSeparator style={toolbarRule(bar.vertical())} />
         </If>
         <BaseToolbarGroup
           {...rest}
           class={props.class}
           classList={props.classList}
           style={[
-            groupChrome(bar.vertical),
+            groupChrome(bar.vertical()),
             props.style ?? null,
             groupHidden() ? { display: "none" } : null,
           ]}
@@ -224,12 +226,12 @@ export function ToolbarSeparator(props: ToolbarSeparatorProps) {
   const [, rest] = split(props, ["class", "classList", "style"]);
   // When `ToolbarOverflow` is present, the bar owns the rules between visible units.
   return (
-    <If when={!(bar.hasOverflow() && !bar.vertical && !terminal)}>
+    <If when={!(bar.hasOverflow() && !bar.vertical() && !terminal)}>
       <BaseToolbarSeparator
         {...rest}
         class={props.class}
         classList={props.classList}
-        style={[toolbarRule(bar.vertical), props.style ?? null]}
+        style={[toolbarRule(bar.vertical()), props.style ?? null]}
       />
     </If>
   );
@@ -273,7 +275,7 @@ export function ToolbarButton(props: ToolbarButtonProps) {
   return (
     <>
       <If when={!group && bar.unitHasLeadingRule(ownUnitId)}>
-        <BaseToolbarSeparator style={toolbarRule(bar.vertical)} />
+        <BaseToolbarSeparator style={toolbarRule(bar.vertical())} />
       </If>
       <If when={!isFolded()}>
         <View
@@ -281,7 +283,7 @@ export function ToolbarButton(props: ToolbarButtonProps) {
           class={props.class}
           classList={props.classList}
           style={[
-            { flexDirection: bar.vertical ? "column" : "row", alignItems: "center" },
+            { flexDirection: bar.vertical() ? "column" : "row", alignItems: "center" },
             props.style ?? null,
           ]}
           onLayout={({ bounds }) => bar.measureItem(itemId, bounds.size.width)}
@@ -318,6 +320,7 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
   ]);
   const bar = useToolbar();
   const state = createOpenState<MenuOpenChangeReason>(props);
+  // `in`, not a read of `props.children`: children are read once, where they are drawn.
   const hasExtra = "children" in props;
   bar.enableOverflow(hasExtra);
 
@@ -441,7 +444,8 @@ type FoldedSection = {
 };
 
 type ToolbarContextValue = {
-  vertical: boolean;
+  /** The bar's axis now, read where it is used: a turned bar folds and rules as a column. */
+  vertical: () => boolean;
   disabled: () => boolean;
   hasOverflow: () => boolean;
   ready: () => boolean;
@@ -492,7 +496,7 @@ const RULE_MARGIN_HORIZONTAL = 4;
 
 /** Creates the reactive registration, measurement, folding, and focus state for a `Toolbar`. */
 function createToolbarState(
-  vertical: boolean,
+  vertical: () => boolean,
   disabled: () => boolean,
 ): ToolbarContextValue & {
   onBarLayout: (width: number) => void;
@@ -567,7 +571,7 @@ function createToolbarState(
   // Risk 2: hide the bar on its first frame until every registered tool is measured (or the
   // one-frame fallback elapses for tools that never lay out).
   const ready = computed(() => {
-    if (!hasOverflow() || vertical || terminal) return true;
+    if (!hasOverflow() || vertical() || terminal) return true;
     if (barWidth() <= 0) return false;
     const list = items();
     if (list.length === 0 || list.every((i) => i.width !== undefined)) return true;
@@ -579,7 +583,7 @@ function createToolbarState(
 
   const folded = computed<ReadonlySet<number>>(() => {
     const set = new Set<number>();
-    if (!hasOverflow() || vertical || terminal) return set;
+    if (!hasOverflow() || vertical() || terminal) return set;
     const w = barWidth();
     const trackInset = TRACK_PAD * 2 + stroke.control * 2;
     const budget = w - trackInset;
@@ -694,7 +698,7 @@ function createToolbarState(
   const unitVisible = (unitId: number) => visibleUnitIds().has(unitId);
 
   const unitHasLeadingRule = (unitId: number) => {
-    if (!hasOverflow() || vertical || terminal) return false;
+    if (!hasOverflow() || vertical() || terminal) return false;
     const vis = visibleUnitIds();
     if (!vis.has(unitId)) return false;
     for (const unit of orderedUnits()) {
