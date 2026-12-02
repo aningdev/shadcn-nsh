@@ -1,6 +1,6 @@
 // A table: `nsh/base`'s parts in the card look a data table wears (`lib/table-look`).
 
-import type { JSX } from "nsh";
+import type { JSX, TextStyle } from "nsh";
 import { split } from "nsh";
 import {
   Table as BaseTable,
@@ -23,7 +23,7 @@ import {
 
 import { motionClass } from "./lib/motion";
 import { dataTableClasses } from "./lib/table-look";
-import { AsText, joinClass } from "./lib/utils";
+import { AsText, joinClass, selectionClass } from "./lib/utils";
 
 /** Theme layer on `nsh/base` Table: a bordered card. Sorting and selection belong to `DataTable`. */
 export type TableProps = BaseTableProps;
@@ -58,13 +58,19 @@ export type TableCaptionProps = Omit<BaseTableCaptionProps, "children"> & {
   children?: string | JSX.Element;
 };
 
-/** A table of the app's rows: a bordered card. Screen readers hear the base roles. */
+/**
+ * A table of the app's rows: a bordered card. Screen readers hear the base roles.
+ *
+ * A cell's text selects on its own (`userSelect: "text"`), so a drag over one cell or a double
+ * click in a figure copies just that, and the table's card carries the highlight the rest of the
+ * library gives a selection (`selectionClass`).
+ */
 export function Table(props: TableProps) {
   const [, rest] = split(props, ["class", "classList", "style"]);
   return (
     <BaseTable
       {...rest}
-      class={joinClass(dataTableClasses.root, props.class)}
+      class={joinClass(`${dataTableClasses.root} ${selectionClass}`, props.class)}
       classList={props.classList}
       style={props.style}
     />
@@ -137,7 +143,9 @@ export function TableHead(props: TableHeadProps) {
       classList={props.classList}
       style={props.style}
     >
-      <AsText class={textClass.head}>{props.children}</AsText>
+      <AsText style={cellText} class={textClass.head}>
+        {props.children}
+      </AsText>
     </BaseTableHead>
   );
 }
@@ -154,7 +162,9 @@ export function TableCell(props: TableCellProps) {
       classList={props.classList}
       style={props.style}
     >
-      <AsText class={textClass.cell}>{props.children}</AsText>
+      <AsText style={cellText} class={textClass.cell}>
+        {props.children}
+      </AsText>
     </BaseTableCell>
   );
 }
@@ -169,12 +179,18 @@ export function TableCaption(props: TableCaptionProps) {
       classList={props.classList}
       style={props.style}
     >
-      <AsText class={textClass.caption}>{props.children}</AsText>
+      <AsText style={cellText} class={textClass.caption}>
+        {props.children}
+      </AsText>
     </BaseTableCaption>
   );
 }
 
-// Private helpers & looks
+// Private helpers
+
+/** A cell's text takes part in selection on its own: a table's data is read and copied cell by
+ * cell, and a whole-table selection would have to be a frame `nsh/base`'s Table does not offer. */
+const cellText: TextStyle = { userSelect: "text" };
 
 /** A string child's type, by the part it is drawn in. */
 const textClass = {

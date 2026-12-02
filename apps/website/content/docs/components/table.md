@@ -102,6 +102,11 @@ Table
 
 <!-- /api -->
 
+A table's text selects cell by cell: `TableHead`, `TableCell` and `TableCaption` each take part in
+selection on their own, so a drag over one cell or a double click in a figure copies just that, and
+the table's card carries the theme's selection tint. Selecting a whole table at once is `nsh/base`'s
+to offer; this layer does not wrap the table in a selection of its own.
+
 ### TableHead
 
 <!-- api:TableHead -->

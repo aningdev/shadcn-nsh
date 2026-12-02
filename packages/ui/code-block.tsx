@@ -10,7 +10,7 @@ import { IconButton, iconButtonGlyph, type IconButtonProps } from "./button";
 import { Check, Copy, IconLabel } from "./lib/icons";
 import { density } from "./lib/sizes";
 import { useCopied } from "./lib/state";
-import { AsText } from "./lib/utils";
+import { AsText, selectionClass } from "./lib/utils";
 
 /** A code block's variants: `default`, an inset well; `destructive`, the danger tone's, for an error log. */
 export type CodeBlockVariant = "default" | "destructive";
@@ -287,6 +287,9 @@ export function CodeBlockContent(props: CodeBlockContentProps) {
         }}
         selectable={props.selectable ?? (props.language ? undefined : true)}
         onSelectionChange={props.onSelectionChange}
+        // The same tint every field and every selectable surface of the library gives its
+        // selection, so a copied passage looks the same wherever it was taken.
+        class={selectionClass}
         style={[codeBlockLook.content(block.size), column()]}
       >
         {/* Read where it is drawn, so a new `language` or string child redraws the block. */}

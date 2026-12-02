@@ -5,7 +5,7 @@ import { context, effect, platform, signal, split, Text, token, View } from "nsh
 
 import { CAPSULE_RADIUS, colors, rounded, tints, shape, stroke } from "../theme";
 import { density } from "./lib/sizes";
-import { AsText } from "./lib/utils";
+import { AsText, joinClass, selectionClass } from "./lib/utils";
 
 /**
  * A bubble's fill: `default`, the accent's fill (what you send); `secondary`, the raised neutral
@@ -53,6 +53,11 @@ export type BubbleProps = ViewProps & {
 export type BubbleContentProps = Omit<ViewProps, "children"> & {
   /** The turn: a sentence, a paragraph, a quoted reply, or a rich block of your own. */
   children?: string | JSX.Element;
+  /** The turn's text is selected and copied as one (default `true`), in the brand's tint; `false`
+   * leaves it to the platform (a bubble that is itself pressable, whose drag is the press).
+   * @default true
+   */
+  selectable?: boolean;
 };
 
 /** A paragraph on a bubble, in the turn's type and the bubble variant's ink. */
@@ -127,11 +132,12 @@ export function BubbleGroup(props: BubbleGroupProps) {
  */
 export function BubbleContent(props: BubbleContentProps) {
   const variant = (): BubbleVariant => BubbleContext()?.variant() ?? "default";
-  const [, rest] = split(props, ["children", "class", "classList", "style"]);
+  const [, rest] = split(props, ["selectable", "children", "class", "classList", "style"]);
   return (
     <View
       {...rest}
-      class={props.class}
+      selectable={props.selectable ?? true}
+      class={joinClass(selectionClass, props.class)}
       classList={props.classList}
       style={[
         bubbleLook.content(variant()),
@@ -188,7 +194,8 @@ export function BubbleReactions(props: BubbleReactionsProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[bubbleLook.reactions(side(), align()), props.style ?? null]}
+      // Chrome, not words: a reaction stays out of the turn's selection.
+      style={[bubbleLook.reactions(side(), align()), { userSelect: "none" }, props.style ?? null]}
     >
       <AsText style={bubbleLook.reactionText}>{props.children}</AsText>
     </View>

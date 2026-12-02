@@ -185,6 +185,8 @@ export function EditorFindBar(props: EditorFindBarProps) {
           submitBehavior="submit"
           placeholder="Find"
           accessibilityLabel="Find"
+          // A find box is a search: the keyboard says Search, and a query is not a sentence.
+          returnKeyType="search"
           autoCapitalize="none"
           autoCorrect={false}
         />

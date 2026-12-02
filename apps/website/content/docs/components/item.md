@@ -228,12 +228,16 @@ The heading is the app's: a row of the letter and its count on `colors.card`, 34
 
 <!-- api:Item -->
 
-| Prop      | Type                                | Default     |
-| --------- | ----------------------------------- | ----------- |
-| `variant` | `"default" \| "outline" \| "muted"` | `"default"` |
-| `size`    | `"default" \| "sm"`                 | `"default"` |
+| Prop         | Type                                | Default     |
+| ------------ | ----------------------------------- | ----------- |
+| `variant`    | `"default" \| "outline" \| "muted"` | `"default"` |
+| `size`       | `"default" \| "sm"`                 | `"default"` |
+| `selectable` | `boolean`                           | `true`      |
 
 <!-- /api -->
+
+An item's title and description are content and select on their own; its media (the icon's tile,
+the image's frame) and its actions stay out of a selection, so a copied row is its words.
 
 ### ItemMedia
 

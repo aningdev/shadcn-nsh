@@ -191,6 +191,10 @@ const viewing = signal<ImageViewerImage | null>(null);
 | `TextView.parse`, `parseHtml`, `plainText` | base's parsers                                              | A document, parsed ahead of drawing                                                   |
 | `TextViewCaret`                            | every `nsh` View prop                                       | The streaming caret, a brand block a line high that pulses; `streamingCaret` draws it |
 
+A view's root carries the library's selection tint (`selection:bg-brand/25`, the same the editor's
+selection and every field's use), so a passage copied out of a document looks the same wherever it was
+taken. `selectable` is the base view's own: `true` makes the whole document one selection.
+
 ### TextView
 
 <!-- api:TextView -->

@@ -5,7 +5,7 @@ import type { ViewProps, ViewStyle } from "nsh";
 import { context, split, Text, View } from "nsh";
 
 import { colors, terminal, toneColor, type Tone } from "../theme";
-import { type Live, read } from "./lib/utils";
+import { joinClass, type Live, read, selectionClass } from "./lib/utils";
 
 /** A figure: its label, its value and the quieter lines around them. */
 export type StatProps = Omit<ViewProps, "children"> & {
@@ -19,6 +19,12 @@ export type StatProps = Omit<ViewProps, "children"> & {
   tone?: Live<Tone>;
   /** Keep a value that may run long (a display's name) on its one line, ending in an ellipsis. */
   truncate?: boolean;
+  /** The figure's label, value, unit and note are selected and copied together (default `true`), in
+   * the brand's tint: a figure is read and quoted. `false` leaves them to the platform, as a figure
+   * inside a row that is itself pressable needs (its drag is the press).
+   * @default true
+   */
+  selectable?: boolean;
 };
 
 /** A row of stats: a view's props. The hairline above a chart's figures is the app's class. */
@@ -35,6 +41,7 @@ export function Stat(props: StatProps) {
     "note",
     "tone",
     "truncate",
+    "selectable",
     "class",
     "classList",
     "style",
@@ -51,7 +58,8 @@ export function Stat(props: StatProps) {
   return (
     <View
       {...rest}
-      class={props.class}
+      selectable={props.selectable ?? true}
+      class={joinClass(selectionClass, props.class)}
       classList={props.classList}
       style={[statFrame(grouped), props.style ?? null]}
     >

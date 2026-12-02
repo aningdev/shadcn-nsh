@@ -2,12 +2,13 @@
 // text and multiline sizes, and the time field's well.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { InputStyle, ViewStyle } from "nsh";
+import type { InputStyle, KeyboardAppearance, ViewStyle } from "nsh";
 import { platform, reduceMotion } from "nsh";
 
 import {
   colors,
   control,
+  isDark,
   controlHeight,
   feedback,
   font,
@@ -272,6 +273,16 @@ export interface FieldTextOptions {
   inWell?: boolean;
   /** Disabled: takes the ink of the theme's disabled field, where it states one. */
   disabled?: boolean;
+}
+
+/**
+ * The look of a software keyboard over a field: the theme's appearance, so a light app never raises
+ * a dark keyboard. Read where the field is drawn, so a theme switch (or the system's light and
+ * dark) redraws it. iOS only: Android's keyboards follow the system's theme, and the desktops show
+ * none.
+ */
+export function keyboardAppearance(): KeyboardAppearance {
+  return isDark() ? "dark" : "light";
 }
 
 /**

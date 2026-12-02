@@ -97,6 +97,10 @@ Every prop of [`nsh/base` Toast](https://nsh.dev/elements/toast) passes through.
 | `toast.dismiss` | `(id?)`                                                                                   | Closes one toast, or every toast when `id` is omitted                                  |
 | `Toaster`       |                                                                                           | The stack at the foot of the window. Mount it once                                     |
 
+The stack sits at the foot of the window, above the home indicator and above the software keyboard:
+a toast that arrives while a field has the keyboard still shows, and the overlay keeps the keyboard's
+room free rather than painting over it.
+
 ### Toast
 
 <!-- api:Toast -->

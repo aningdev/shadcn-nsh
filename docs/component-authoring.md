@@ -96,6 +96,25 @@ bun run new:component <id> --view [--family]
 
 纯 `padding*` / `margin*` 写 `"env(safe-area-inset-*)"` 或 `"calc(env(safe-area-inset-*) + …)"`，Tailwind 写成 `pt-[env(safe-area-inset-top)]`。只有拿数值做算术或定位时才读 `safeArea()`。
 
+## 文字选择
+
+**内容可选，chrome 不可选。** 读一段文字的部件，其文字是一块可选择的内容：根或内容子节点上 `selectable`（默认 `true`），外壳、操作与元数据标 `userSelect: "none"`。
+
+- 选中的强调色只有一处：`lib/utils` 的 `selectionClass`（`selection:bg-brand/25`），与 `editorClasses.selection` 同值，与 `fieldText` 的 `selectionColor` 同取 `brand`。不要为某个组件另取一个色。主题没有单独的选中色角色是有意的（`docs/theme.md` 的加槽门槛）。
+- `selectable` 的写法照 `code-block.tsx`：布尔 prop、默认 `true`、在 `split` 里取走；应用可以把整块关掉（那块自己按下或拖拽时）。
+- chrome 的判定：按钮、图标与图标砖、头像、时间戳与作者、reactions、分页与指示器、卡片的 action、diff 的行号 → `userSelect: "none"`；标题、描述、正文、单元格、代码 → 进选择。
+- 装应用任意内容的容器（`Card` 的 body 与 footer、`Dialog` 的 body、面板）不设 `selectable`：选择会抢走里面滑块、拖拽视图的拖动。`selectable` 只放在本库自己排好文字的那一块（如 `CardHeader`）。
+- 一个视图上同时有拖拽/长按手势与选择时，让手势赢：`selectable={false}`，理由写在 prop 的注释里。
+- 终端没有选择：那里 `selectable` 与 `userSelect` 不起作用，不需要为终端分叉。
+
+## 键盘
+
+软件键盘只影响三件事，都在这里定死：
+
+- **底部固定面要让开键盘。** `toast` 的 `Toaster`、`dialog` 的卡片高度、任何贴底浮层用 `env(keyboard-inset-height)`；`env()` 只能出现一项，所以要么 `marginBottom: "env(keyboard-inset-height)"`（底面透明，不吃安全区），要么把它并进已有的 `calc(env(safe-area-inset-bottom) + …)`。要按数值算（与安全区取最大）时读 `keyboardFrame().height`。
+- **可滚动的内容在拖拽时收键盘。** `keyboardDismissMode`：对话框与表单用 `"on-drag"`，会话列表用 `"interactive"`（拖回时键盘回来），页面级列表的 `"none"` 保持默认。
+- **输入表面透传键盘属性并给默认外观。** `Input`、`InputGroupInput`、`InputGroupTextarea` 一律 `ios={{ keyboardAppearance: keyboardAppearance(), ...props.ios }}`（`lib/field-look`，读 `isDark()`）。`keyboardType` / `returnKeyType` / `autoCapitalize` / `autoCorrect` 是应用的事，本库不猜；只有本库自己的固定用途字段（查找框、搜索）才设一个。`nsh/base` 的 `NumberInput` / `OtpInput` / `RichEditor` 不接受键盘属性，这是已知的能力缺口（见「能力缺口」）。
+
 ## 能力缺口
 
 - **`nsh/base` 组件能力不足**（缺 prop、缺事件、行为有 bug）：本库先绕行或在文档注释里写明限制，再把缺口、绕行和最小复现提给用户，讨论要不要向上游提 issue。不自行认定要报上游，也不改 `nsh` / `nsh/base`。

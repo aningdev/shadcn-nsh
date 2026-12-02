@@ -1392,7 +1392,7 @@
       "type": "registry:ui",
       "title": "Card",
       "description": "A flat surface that groups related content: a header with its action, a body and a footer.",
-      "registryDependencies": ["sizes", "surface", "theme"],
+      "registryDependencies": ["sizes", "surface", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/card.tsx",
@@ -1420,7 +1420,7 @@
       "type": "registry:ui",
       "title": "Item",
       "description": "A row of a list: media before its content, a title with a note, and controls after it.",
-      "registryDependencies": ["sizes", "theme"],
+      "registryDependencies": ["sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/item.tsx",
@@ -1518,7 +1518,7 @@
       "type": "registry:ui",
       "title": "Empty",
       "description": "A centered block that says there is nothing here yet, and what to do about it.",
-      "registryDependencies": ["sizes", "theme"],
+      "registryDependencies": ["sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/empty.tsx",

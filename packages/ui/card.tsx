@@ -7,6 +7,7 @@ import { split, Text, View } from "nsh";
 import { colors, surface, TERMINAL_GAP, terminal, font } from "../theme";
 import { density } from "./lib/sizes";
 import { sectionSurface } from "./lib/surface";
+import { joinClass, selectionClass } from "./lib/utils";
 
 /**
  * A card: a flat surface holding related content, the way shadcn/ui's `Card`
@@ -17,7 +18,15 @@ import { sectionSurface } from "./lib/surface";
 export type CardProps = ViewProps;
 
 /** The card's first block: its title, its description, and its action. */
-export type CardHeaderProps = ViewProps;
+export type CardHeaderProps = ViewProps & {
+  /** The title and the description are one selection (default `true`), in the brand's tint; the
+   * action is chrome and stays out of it. The card's body and footer hold the app's own content
+   * (fields, sliders, a draggable view), which a selection would take drags from: the app marks
+   * what in them selects.
+   * @default true
+   */
+  selectable?: boolean;
+};
 
 /** The card's title, drawn as text in the title's type. */
 export type CardTitleProps = TextProps;
@@ -62,9 +71,14 @@ export function Card(props: CardProps) {
 
 /** A card's header: `CardTitle`, `CardDescription` and `CardAction` inside it. */
 export function CardHeader(props: CardHeaderProps) {
-  const [, rest] = split(props, ["style", "children"]);
+  const [, rest] = split(props, ["selectable", "style", "children"]);
   return (
-    <View {...rest} style={[cardLook.header, props.style ?? null]}>
+    <View
+      {...rest}
+      selectable={props.selectable ?? true}
+      class={joinClass(selectionClass, props.class)}
+      style={[cardLook.header, props.style ?? null]}
+    >
       {props.children}
     </View>
   );
@@ -94,7 +108,7 @@ export function CardDescription(props: CardDescriptionProps) {
 export function CardAction(props: CardActionProps) {
   const [, rest] = split(props, ["style", "children"]);
   return (
-    <View {...rest} style={[cardLook.action, props.style ?? null]}>
+    <View {...rest} style={[cardLook.action, cardLook.chrome, props.style ?? null]}>
       {props.children}
     </View>
   );
@@ -149,6 +163,8 @@ interface CardLook {
   readonly description: TextStyle;
   /** The control at the trailing edge, beside title and description. */
   readonly action: ViewStyle;
+  /** The action: a control, out of the header's selection. */
+  readonly chrome: ViewStyle;
   /** What the card is about: a column of parts a `gap` apart. */
   readonly content: ViewStyle;
   /** What goes under the content: a wrapping row, centred, `8` apart. */
@@ -204,6 +220,10 @@ const cardLook: CardLook = {
       fontSize: density.body,
       color: colors.mutedForeground,
     };
+  },
+  /** The action takes presses; it is not part of a copy of the title and the description. */
+  get chrome(): ViewStyle {
+    return { userSelect: "none" };
   },
   get action(): ViewStyle {
     return {

@@ -238,6 +238,12 @@ keeps a column at the end, so the meter does not reflow as the word changes from
 
 <!-- /api -->
 
+The software keyboard a field raises wears the theme's appearance (`keyboardAppearance`, from
+`isDark()`), so a light app does not raise a dark keyboard; `ios={{ keyboardAppearance: "default" }}`
+goes back to the system's. The keyboard's layout and its return key are the app's — pass
+`keyboardType` and `returnKeyType` for an email, a URL, a number or a search box; `Input` never guesses
+one from a placeholder.
+
 Every prop of [`nsh/base` Input](https://nsh.dev/elements/input) passes through. `class`, `style` and `disabledStyle` go over the look's. Focus and hover edges are classes on the look.
 
 | Prop        | Type                | Default     | What it does                                                                                                               |

@@ -188,6 +188,11 @@ Escape, a backdrop press and a downward swipe close the dialog; turn any of them
 
 <!-- /api -->
 
+A card is never taller than the window holds inside the safe areas, 24 points clear of either edge;
+its body scrolls under that cap. While the software keyboard is up the cap is what the keyboard
+leaves — the taller of the keyboard and the home indicator is what the card stays above — so a dialog
+with a field keeps its title and its footer in sight. A drag on the body puts the keyboard away.
+
 ### DialogContent
 
 <!-- api:DialogContent -->

@@ -143,15 +143,32 @@ squeezing both.
 Each part is the `nsh` element it is drawn with. Every view prop passes through; `style` goes over
 the part's own.
 
-| Part              | Props   | Description                                                                  |
-| ----------------- | ------- | ---------------------------------------------------------------------------- |
-| `Card`            | —       | The flat surface holding related content.                                    |
-| `CardHeader`      | —       | Title over description in the first column, the action at the trailing edge. |
-| `CardTitle`       | —       | A step larger than body, semibold, the text colour.                          |
-| `CardDescription` | —       | Body size in the muted colour.                                               |
-| `CardAction`      | —       | The control at the trailing edge, beside title and description.              |
-| `CardContent`     | `flush` | What the card is about. `flush` meets the card's side and bottom edges.      |
-| `CardFooter`      | —       | A wrapping row, centred, 8 apart.                                            |
+| Part              | Props        | Description                                                                  |
+| ----------------- | ------------ | ---------------------------------------------------------------------------- |
+| `Card`            | —            | The flat surface holding related content.                                    |
+| `CardHeader`      | `selectable` | Title over description in the first column, the action at the trailing edge. |
+| `CardTitle`       | —            | A step larger than body, semibold, the text colour.                          |
+| `CardDescription` | —            | Body size in the muted colour.                                               |
+| `CardAction`      | —            | The control at the trailing edge, beside title and description.              |
+| `CardContent`     | `flush`      | What the card is about. `flush` meets the card's side and bottom edges.      |
+| `CardFooter`      | —            | A wrapping row, centred, 8 apart.                                            |
+
+### CardHeader
+
+<!-- api:CardHeader -->
+
+| Prop         | Type      | Default |
+| ------------ | --------- | ------- |
+| `selectable` | `boolean` | `true`  |
+
+<!-- /api -->
+
+A card's header — its title and its description — is one selection in the theme's brand tint; its
+action is chrome and stays out of a copy. The body and the footer hold the app's own content
+(fields, sliders, a draggable view), so the app marks what in them selects. `selectable={false}`
+on `CardHeader` leaves its texts to the platform, as a card that is itself a control needs.
+
+### Card
 
 ### CardContent
 
