@@ -21,14 +21,17 @@ export type { FinishMaterial };
  */
 export interface MaterialRecipe {
   /**
-   * Liquid Glass on iOS 26 and macOS 26 and later, as the style key it rides in (`glassEffect`,
-   * with the layer's own colour as `glassTintColor`). NSH draws the finish's `backdropFilter` on
-   * every other platform, so a recipe states a glass or a platform backdrop, never both.
+   * Liquid Glass on iOS 26 and macOS 26 and later, as the style key it rides in (`glassEffect`).
+   * The layer's fill is drawn under the glass as `backgroundColor`; the glass keeps the system's
+   * tint. NSH draws the finish's `backdropFilter` on every other platform.
    */
   glassEffect?: "regular" | "clear";
   /** NSH's platform props: `platformMaterial()` spreads them on the view that draws the finish. */
   props: {
-    /** The system material of the finish's `backdropFilter` blur (`ios={{ backdropMaterial }}`). */
+    /**
+     * The system material of the finish's `backdropFilter` blur (`ios={{ backdropMaterial }}`).
+     * NSH reads it only where it draws no `glassEffect`, so a recipe with glass leaves it out.
+     */
     ios?: { backdropMaterial: BackdropMaterial };
     /** The system blur of what is behind the window (`windows={{ backdrop }}`), Windows 11 (22000) and later. */
     windows?: { backdrop: { material: WindowsBackdropMaterial } };
@@ -50,17 +53,17 @@ export interface MaterialRecipe {
 /**
  * The recipes, by material: what `Finish.material` names.
  *
- * `glass` is Liquid Glass: the system glass on iOS 26 and macOS 26 and later, with the layer's
- * colour as its tint, and a 30pt blur elsewhere — the layer's fill is at least 0.72 opaque, so what
- * is behind it never comes through unfiltered. `acrylic` is Windows 11's Acrylic: the system blur of
- * what is behind the window, over a fill that states WinUI's tint and luminosity (0.85 light, 0.96
- * dark, in `themes/winui/`), falling back to a 30pt blur elsewhere. Both numbers are the guide's;
- * they are checked against platform screenshots, not derived.
+ * `glass` is Liquid Glass: the system glass on iOS 26 and macOS 26 and later, over the layer's
+ * fill, and a 30pt blur elsewhere — the layer's fill is at least 0.72 opaque, so what is behind it
+ * never comes through unfiltered. `acrylic` is Windows 11's Acrylic: the system blur of what is
+ * behind the window, over a fill that states WinUI's tint and luminosity (0.85 light, 0.96 dark, in
+ * `themes/winui/`), falling back to a 30pt blur elsewhere. Both numbers are the guide's; they are
+ * checked against platform screenshots, not derived.
  */
 export const materials: Record<FinishMaterial, MaterialRecipe> = {
   glass: {
     glassEffect: "regular",
-    props: { ios: { backdropMaterial: "regular" } },
+    props: {},
     fallback: { blur: 30, minOpacity: 0.72 },
   },
   acrylic: {
@@ -118,23 +121,41 @@ function withOptics(spec: MaterialSpec, resolved: ResolvedMaterial): ResolvedMat
   };
 }
 
+/**
+ * Platform props with the iOS backdrop left out under a `glassEffect`: NSH gives the glass
+ * priority and never reads the backdrop material beside it, so the resolved spec must not carry it.
+ */
+function platformProps(
+  props: MaterialRecipe["props"],
+  glassEffect: "regular" | "clear" | undefined,
+): MaterialRecipe["props"] {
+  return {
+    ...(props.ios && glassEffect === undefined ? { ios: props.ios } : {}),
+    ...(props.windows ? { windows: props.windows } : {}),
+    ...(props.macos ? { macos: props.macos } : {}),
+  };
+}
+
 /** Resolve a preset name or a `MaterialSpec` into one recipe a surface can paint. */
 export function resolveMaterial(material: SurfaceMaterial): ResolvedMaterial {
   if (typeof material === "string") {
     const recipe = materials[material];
     return {
       ...(recipe.glassEffect !== undefined ? { glassEffect: recipe.glassEffect } : {}),
-      props: recipe.props,
+      props: platformProps(recipe.props, recipe.glassEffect),
       blur: recipe.fallback.blur,
       minOpacity: recipe.fallback.minOpacity,
     };
   }
   if (material.kind === "blur") {
     return withOptics(material, {
-      props: {
-        ...(material.ios ? { ios: { backdropMaterial: material.ios } } : {}),
-        ...(material.macos ? { macos: macosBackdrop(material.macos) } : {}),
-      },
+      props: platformProps(
+        {
+          ...(material.ios ? { ios: { backdropMaterial: material.ios } } : {}),
+          ...(material.macos ? { macos: macosBackdrop(material.macos) } : {}),
+        },
+        undefined,
+      ),
       blur: material.blur ?? BLUR_FALLBACK.blur,
       minOpacity: material.minOpacity ?? BLUR_FALLBACK.minOpacity,
     });
@@ -143,15 +164,14 @@ export function resolveMaterial(material: SurfaceMaterial): ResolvedMaterial {
   const glassEffect = material.glass ?? recipe.glassEffect;
   return withOptics(material, {
     ...(glassEffect !== undefined ? { glassEffect } : {}),
-    props: {
-      ...(material.ios
-        ? { ios: { backdropMaterial: material.ios } }
-        : recipe.props.ios
-          ? { ios: recipe.props.ios }
-          : {}),
-      ...(recipe.props.windows ? { windows: recipe.props.windows } : {}),
-      ...(material.macos ? { macos: macosBackdrop(material.macos) } : {}),
-    },
+    props: platformProps(
+      {
+        ...(material.ios ? { ios: { backdropMaterial: material.ios } } : {}),
+        ...(recipe.props.windows ? { windows: recipe.props.windows } : {}),
+        ...(material.macos ? { macos: macosBackdrop(material.macos) } : {}),
+      },
+      glassEffect,
+    ),
     blur: material.blur ?? recipe.fallback.blur,
     minOpacity: material.minOpacity ?? recipe.fallback.minOpacity,
   });

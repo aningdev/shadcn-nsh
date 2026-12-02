@@ -31,7 +31,6 @@ function dialogFace(width: number): ViewStyle {
   const glass: ViewStyle = {};
   if (modal.backdropFilter !== undefined) glass.backdropFilter = modal.backdropFilter;
   if (modal.glassEffect !== undefined) glass.glassEffect = modal.glassEffect;
-  if (modal.glassTintColor !== undefined) glass.glassTintColor = modal.glassTintColor;
   return {
     margin: "auto",
     width,

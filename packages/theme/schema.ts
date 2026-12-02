@@ -177,7 +177,10 @@ export interface MaterialSpec {
   readonly specular?: ColorExpr | null;
   /** Liquid Glass style. Falls back to the kind's recipe when omitted. */
   readonly glass?: "regular" | "clear";
-  /** iOS system material of the layer's blur (`ios={{ backdropMaterial }}`). */
+  /**
+   * iOS system material of the layer's blur (`ios={{ backdropMaterial }}`); left out of the
+   * resolved material, and rejected by `check:theme`, when the material draws a `glassEffect`.
+   */
   readonly ios?: IosBackdropMaterial;
   /** macOS visual-effect backdrop (`macos={{ backdrop }}`). */
   readonly macos?: MacOsBackdropSpec;

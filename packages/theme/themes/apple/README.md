@@ -6,15 +6,15 @@ iOS 与 macOS 的平台主题（`id: "apple"`）。`nativeTheme()` 在 `platform
 
 **色彩。** 亮色 `background` / `card` / `popover` 为白 `#FFFFFF`，`foreground` 为黑；`primary` / `ring` / `info` 为 systemBlue `#007AFF`（`oklch(0.60276 0.21771 257.424)`）。暗色背景为黑，`primary` 为 `oklch(0.62425 0.20558 255.486)`。`inset` 亮色 `#F2F2F7`（`oklch(0.96257 0.00665 286.274)`），暗色 `oklch(0.29471 0.00718 285.951)`。调色板覆写不继承基线的 `brand`，`theme.json` 的 `brand` 编译成 `var(--primary)`。`tintAlpha` 为 `0.12`。`scrim` 为 `oklch(0 0 0 / 0.4)`。`chart` 五色按系统色写明，不走缺省的 `[brand, info, success, warning, destructive]`。
 
-**Surface 与材质。** `appleGlass()` 故意省略 `macos.backdrop`：macOS 26+ 走原生 `NSGlassEffectView`（`glassEffect` + `glassTintColor`），更早的 macOS 与 web 回退 `backdropFilter`。高光亮色 `oklch(1 0 0 / 0.55)`、暗色 `/ 0.16`。光学 `liquid-glass` 只铺在装饰用的 `glass`：凸形斜面（convex）、色散 12% 的弯折、1.22pt 的 rim light（亮色 shine 0.3、暗色 0.13），取自 glisse；斜面宽度与弯折量仍用着色器的 16pt / 4.5pt。阅读面板（`overlay` / `modal` / `inverse`：菜单、弹出层、对话框、提示）不加折射，填充 α 提到 0.88–0.9：web 上背景模糊缺席时（Safari），背后的内容不透过文字；Safari 上折射还会把面板画成反色的浅色（#507）。
+**Surface 与材质。** `appleGlass()` 故意省略 `macos.backdrop`：macOS 26+ 走原生 `NSGlassEffectView`（`glassEffect`，填充画在玻璃下面），更早的 macOS 与 web 回退 `backdropFilter`。玻璃保留系统的 tint：填充只经 `backgroundColor` 叠一次，不再写成 `glassTintColor`（iOS 会把两者各叠一次，#632）。高光亮色 `oklch(1 0 0 / 0.55)`、暗色 `/ 0.16`。光学 `liquid-glass` 只铺在装饰用的 `glass`：凸形斜面（convex）、色散 12% 的弯折、1.22pt 的 rim light（亮色 shine 0.3、暗色 0.13），取自 glisse；斜面宽度与弯折量仍用着色器的 16pt / 4.5pt。阅读面板（`overlay` / `modal` / `inverse`：菜单、弹出层、对话框、提示）不加折射，填充 α 提到 0.88–0.9：web 上背景模糊缺席时（Safari），背后的内容不透过文字；Safari 上折射还会把面板画成反色的浅色（#507）。
 
-| 角色      | 玻璃    | 模糊 / 饱和 / 最低不透明度                       | iOS backdrop | `liquid-glass` |
-| --------- | ------- | ------------------------------------------------ | ------------ | -------------- |
-| `raised`  | regular | 24 / 1.8 / 0.68，填充 α 0.72                     | thin         | —              |
-| `overlay` | regular | 30 / 1.9 / 0.64，填充 α 0.88                     | regular      | —              |
-| `modal`   | regular | 36 / 1.8 / 0.72，填充 α 0.9                      | thick        | —              |
-| `inverse` | regular | 28 / 1.8 / 0.68，填充 α 0.88                     | regular      | —              |
-| `glass`   | clear   | 26 / 2 / 0.58，填充 α 0.6；清空基线 `blur(20px)` | ultraThin    | 0.5，convex    |
+| 角色      | 玻璃    | 模糊 / 饱和 / 最低不透明度                       | `liquid-glass` |
+| --------- | ------- | ------------------------------------------------ | -------------- |
+| `raised`  | regular | 24 / 1.8 / 0.68，填充 α 0.72                     | —              |
+| `overlay` | regular | 30 / 1.9 / 0.64，填充 α 0.88                     | —              |
+| `modal`   | regular | 36 / 1.8 / 0.72，填充 α 0.9                      | —              |
+| `inverse` | regular | 28 / 1.8 / 0.68，填充 α 0.88                     | —              |
+| `glass`   | clear   | 26 / 2 / 0.58，填充 α 0.6；清空基线 `blur(20px)` | 0.5，convex    |
 
 阴影是 0.5px 发丝描边加投影（`lg` / `xl`）。`card` 无投影。
 

@@ -164,7 +164,7 @@ describe("resolveMaterial", () => {
   test("presets keep their platform recipe and fallback floors", () => {
     expect(resolveMaterial("glass")).toEqual({
       glassEffect: "regular",
-      props: { ios: { backdropMaterial: "regular" } },
+      props: {},
       blur: 30,
       minOpacity: 0.72,
     });
@@ -186,7 +186,7 @@ describe("resolveMaterial", () => {
       }),
     ).toEqual({
       glassEffect: "regular",
-      props: { ios: { backdropMaterial: "regular" } },
+      props: {},
       blur: 14,
       minOpacity: 0.6,
       saturate: 1.8,
@@ -200,7 +200,7 @@ describe("resolveMaterial", () => {
     });
   });
 
-  test("glass clear, ios materials, and macos backdrops fill platform defaults", () => {
+  test("glass drops the iOS backdrop, and macos, acrylic and blur keep theirs", () => {
     expect(
       resolveMaterial({
         kind: "glass",
@@ -211,7 +211,6 @@ describe("resolveMaterial", () => {
     ).toEqual({
       glassEffect: "clear",
       props: {
-        ios: { backdropMaterial: "ultraThin" },
         macos: {
           backdrop: {
             material: "hudWindow",

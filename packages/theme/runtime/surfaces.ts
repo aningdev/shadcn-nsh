@@ -152,10 +152,10 @@ function compileSurfaceLayer0(layer: SurfaceLayer, edges = true): ResolvedSurfac
   } else if (resolved) {
     style.backdropFilter = backdropFilterFor(resolved);
   }
-  if (resolved?.glassEffect !== undefined) {
-    style.glassEffect = resolved.glassEffect;
-    if (bg !== null) style.glassTintColor = bg;
-  }
+  // The layer's fill is its one colour on every backend: `backgroundColor` is drawn under the native
+  // glass, and the glass keeps the system's own tint. Passing the fill as `glassTintColor` as well
+  // applies it twice on iOS, which honours the tint's alpha.
+  if (resolved?.glassEffect !== undefined) style.glassEffect = resolved.glassEffect;
   if (resolved?.specular) {
     const specColor = resolveColor(resolved.specular);
     if (specColor) {
