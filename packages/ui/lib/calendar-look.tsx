@@ -1,8 +1,8 @@
-import type { TextStyle, ViewStyle } from "nsh";
-// The calendar's look: a day's cell, the time row's well and the presets column, shared by the
-// calendar, the date picker and the time field.
+import type { StyleProp, TextStyle, ViewStyle } from "nsh";
+// The calendar's look: a day's cell, the time row's well, its segments and the presets column,
+// shared by the calendar, the date picker and the time field.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
-import { platform } from "nsh";
+import { platform, Text } from "nsh";
 
 import {
   buttonCorner,
@@ -18,6 +18,7 @@ import { pressedClass } from "./feedback";
 import { timeFieldClass } from "./field-look";
 import { motionClass } from "./motion";
 import { controlSize } from "./sizes";
+import { joinClass } from "./utils";
 
 const pointer = platform.desktop;
 
@@ -175,3 +176,35 @@ export const calendarLook = {
       : { color: colors.mutedForeground, fontSize: controlSize.label, marginHorizontal: -1 };
   },
 };
+
+/**
+ * A time segment's digits or AM / PM (`renderSegment`), in the color on
+ * the fill while it has the keys (`group-focus:`), so moving between the
+ * segments draws nothing.
+ */
+export function TimeSegment(props: {
+  label: string;
+  /** Tailwind classes on the digits, after its own. */
+  class?: string;
+  /** Tailwind classes toggled on the digits. */
+  classList?: Record<string, boolean | null | undefined>;
+  /** Over the digits' look. `style` wins over `class`. */
+  style?: StyleProp<TextStyle>;
+}) {
+  return (
+    <Text
+      class={joinClass("text-foreground group-focus:text-primary-foreground", props.class)}
+      classList={props.classList}
+      style={[
+        {
+          paddingHorizontal: terminal ? 3 : 2,
+          fontSize: controlSize.label,
+          fontVariant: ["tabular-nums"],
+        },
+        props.style ?? null,
+      ]}
+    >
+      {props.label}
+    </Text>
+  );
+}

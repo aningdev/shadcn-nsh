@@ -21,9 +21,9 @@ export type { DateRangePreset } from "nsh/base";
 export type { HourCycle } from "nsh/base";
 
 import { terminal } from "../theme";
-import { CalendarItem, TimeSegment } from "./calendar";
-import { calendarLook } from "./lib/calendar-look";
-import { timeFieldClass } from "./lib/field-look";
+import { CalendarItem } from "./calendar";
+import { calendarLook, TimeSegment } from "./lib/calendar-look";
+import { timeFieldClass, timeFieldStyle } from "./lib/field-look";
 import { joinFieldState, useFieldDescribedBy } from "./lib/field-state";
 import { Calendar } from "./lib/icons";
 import { useLabelName, useLabelTarget } from "./lib/label-target";
@@ -259,6 +259,7 @@ export function DatePickerContent(props: DatePickerContentProps) {
     "presetDescriptionStyle",
     "timeStyle",
     "timeFieldClass",
+    "timeFieldStyle",
     "segmentClass",
     "separatorStyle",
     "renderSegment",
@@ -310,6 +311,7 @@ export function DatePickerContent(props: DatePickerContentProps) {
             renderItem={props.renderItem ?? look.renderItem}
             timeStyle={[look.timeStyle, props.timeStyle ?? null]}
             timeFieldClass={props.timeFieldClass ?? look.timeFieldClass}
+            timeFieldStyle={[look.timeFieldStyle, props.timeFieldStyle ?? null]}
             segmentClass={props.segmentClass ?? look.segmentClass}
             separatorStyle={[look.separatorStyle, props.separatorStyle ?? null]}
             renderSegment={props.renderSegment ?? look.renderSegment}
@@ -448,6 +450,9 @@ function datePickerLook(o?: DatePickerLookOptions) {
     },
     get timeFieldClass(): string {
       return timeFieldClass();
+    },
+    get timeFieldStyle(): ViewStyle {
+      return timeFieldStyle();
     },
     get segmentClass(): string {
       return calendarLook.segmentClass;

@@ -8,15 +8,20 @@ import {
   colors,
   control,
   feedback,
+  follow,
+  metrics,
   motion,
   rounded,
   shape,
   stroke,
   surface,
   surfaceShadow,
+  terminal,
+  TERMINAL_ROW,
   tints,
 } from "../../theme";
 import type { ResolvedControlMap } from "../../theme";
+import { Check, Icon, Minus, type IconNode } from "./icons";
 import { compactSinkClass, cssMotion, motionClass, pressSink } from "./motion";
 import { type Live, read } from "./utils";
 
@@ -134,6 +139,100 @@ export interface ChoiceTileLook {
   readonly activeStyle: ViewStyle;
   readonly focusVisibleStyle: ViewStyle;
   readonly disabledStyle: ViewStyle;
+}
+
+/** What a checkbox's box shows: a check, a dash (indeterminate) or nothing. */
+export type CheckboxMarkKind = "check" | "dash" | null;
+
+/** Options of `checkboxLook` and `CheckboxMark`; a radio's ring takes the same `scale` and `disabled`. */
+export interface ChoiceOptions {
+  /** Times the page's size (`controlSize.control`): 0.8, 1 or 1.25 (`ChoiceSize`'s `sm`,
+   * `default`, `lg`). A function is read where the look is applied. */
+  scale?: Live<number>;
+  /** A round box (a task's, as reminders draw it). A function is read where the look is applied. */
+  round?: Live<boolean>;
+  /** Disabled, as the control is (`checkboxLook`): its edge stays drawn under the row's half opacity in dark. A
+   * function is read where the look is applied. */
+  disabled?: Live<boolean>;
+  /** True while checked or indeterminate, so the resting unchecked border does not bleed around `ChoiceLight`. */
+  lit?: Live<boolean>;
+  /** Rejected by the app: the box takes the danger edge and focus ring. */
+  invalid?: Live<boolean>;
+}
+
+/** A box's or ring's size: `scale` times the page's; one row high in the
+ * terminal, where it is a glyph three Cells wide. */
+export const choiceDims = (scale = 1) => ({
+  control: Math.round(control("choice").box * scale),
+  height: terminal ? TERMINAL_ROW : Math.round(control("choice").box * scale),
+  check: Math.round((terminal ? 12 : metrics.icon.sm) * scale),
+});
+
+/** A layer over the whole of its parent, its content centered: layers that cross over in place. */
+const centered = {
+  position: "absolute",
+  top: 0,
+  left: 0,
+  right: 0,
+  bottom: 0,
+  alignItems: "center",
+  justifyContent: "center",
+} as const;
+
+/** The stroke of a checkbox's check and dash (about 2 points at the desktop
+ * size): the bold pen of every check that marks something done. */
+const MARK_WEIGHT = 3.84;
+
+/**
+ * What a checkbox's box shows (its `indicator`): citrus with a check or a
+ * dash, drawn with the same bold pen. Each part follows the value on a
+ * timing of its own (`motion.fast`) and grows in from 75%, so a check
+ * turning into a dash crosses over on a fill that stays; at once with
+ * reduced motion.
+ */
+export function CheckboxMark(props: { mark: CheckboxMarkKind } & ChoiceOptions) {
+  const look = () => choiceLook();
+  const d = () => choiceDims(read(props.scale));
+  const border = () => look().edge.width;
+  const innerW = () => d().control - 2 * border();
+  const innerH = () => d().height - 2 * border();
+  const radius = () =>
+    read(props.round) ? d().control / 2 : Math.round(look().corner * (read(props.scale) ?? 1));
+  // Each part stays mounted while it fades out (unmounting it on the value
+  // showed only the fade in).
+  const on = follow(() => (props.mark ? 1 : 0));
+  const check = follow(() => (props.mark === "check" ? 1 : 0));
+  const dash = follow(() => (props.mark === "dash" ? 1 : 0));
+  /** A mark: centered in the box, growing a little as it fades in. */
+  const glyph = (amount: AnimatedValue, icon: IconNode) => (
+    <View
+      style={{
+        ...centered,
+        pointerEvents: "none",
+        opacity: amount,
+        transform: [{ scale: amount.interpolate({ inputRange: [0, 1], outputRange: [0.75, 1] }) }],
+      }}
+    >
+      <Icon icon={icon} size={d().check} tint={surface("accent").ink} weight={MARK_WEIGHT} />
+    </View>
+  );
+  // One view as large as the box inside its border holds the layers: the
+  // slot's content sits in a holder view sized to it, so layers placed only
+  // absolutely made it 0 × 0 and the fill a speck at the box's middle.
+  return (
+    <View style={{ width: innerW(), height: innerH() }}>
+      <ChoiceLight
+        on={on}
+        // `ChoiceLight` expands over the indicator's border (`top/left/right/bottom: -b`), so it
+        // wears the outer box's corner radius rather than subtracting `border`.
+        radius={radius()}
+        border={border()}
+        fill={look().checkedStyle}
+      />
+      {glyph(check, Check)}
+      {glyph(dash, Minus)}
+    </View>
+  );
 }
 
 /**

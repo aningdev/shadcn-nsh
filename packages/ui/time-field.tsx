@@ -6,8 +6,7 @@ import { platform, reduceMotion, signal, split } from "nsh";
 import { TimeField as BaseTimeField, type TimeFieldProps as BaseTimeFieldProps } from "nsh/base";
 
 import { colors, feedback, motion, terminal } from "../theme";
-import { TimeSegment } from "./calendar";
-import { calendarLook } from "./lib/calendar-look";
+import { TimeSegment, calendarLook } from "./lib/calendar-look";
 import {
   buttonTriggerEdge,
   buttonTriggerFace,

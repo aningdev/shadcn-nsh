@@ -1,8 +1,6 @@
-// A calendar: the parts (`CalendarItem`, `TimeSegment`) and `Calendar` that wears the look in
-// `lib/calendar-look`.
+// A calendar: the parts (`CalendarItem`) and `Calendar` that wears the look in `lib/calendar-look`.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { StyleProp, TextStyle } from "nsh";
 import { computed, platform, split, Text, View } from "nsh";
 import {
   Calendar as BaseCalendar,
@@ -31,7 +29,6 @@ import { disabledClass } from "./lib/feedback";
 import { ChevronRight, Icon } from "./lib/icons";
 import { motionClass } from "./lib/motion";
 import { controlSize } from "./lib/sizes";
-import { joinClass } from "./lib/utils";
 
 /** Options of `CalendarItem`. */
 export interface CalendarItemProps {
@@ -116,38 +113,6 @@ export function CalendarItem(props: CalendarItemProps) {
   if (kind === "month" || kind === "year")
     return <MonthOrYear kind={kind} value={props.item.value} />;
   return <Day item={props.item} firstDayOfWeek={props.firstDayOfWeek} />;
-}
-
-/**
- * A time segment's digits or AM / PM (`renderSegment`), in the color on
- * the fill while it has the keys (`group-focus:`), so moving between the
- * segments draws nothing.
- */
-export function TimeSegment(props: {
-  label: string;
-  /** Tailwind classes on the digits, after its own. */
-  class?: string;
-  /** Tailwind classes toggled on the digits. */
-  classList?: Record<string, boolean | null | undefined>;
-  /** Over the digits' look. `style` wins over `class`. */
-  style?: StyleProp<TextStyle>;
-}) {
-  return (
-    <Text
-      class={joinClass("text-foreground group-focus:text-primary-foreground", props.class)}
-      classList={props.classList}
-      style={[
-        {
-          paddingHorizontal: terminal ? 3 : 2,
-          fontSize: controlSize.label,
-          fontVariant: ["tabular-nums"],
-        },
-        props.style ?? null,
-      ]}
-    >
-      {props.label}
-    </Text>
-  );
 }
 
 // Private geometry of the calendar's own parts.
