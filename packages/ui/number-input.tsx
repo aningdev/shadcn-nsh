@@ -26,7 +26,9 @@ import { joinClass, type Live } from "./lib/utils";
 export type NumberInputProps = BaseNumberInputProps & {
   /** The id a `Label htmlFor` or a `FieldLabel` uses to focus this number field. */
   id?: string;
-  /** Default `pair`: chevrons at the end. `split`: − before the field and + after it.
+  /** Default `pair`: chevrons at the end. `split`: − before the field and + after it. `nsh/base`
+   * reads where its step buttons sit when it makes the field, so changing this rebuilds the field:
+   * its text and focus start over.
    * @default "pair"
    */
   steps?: "split" | "pair";
@@ -80,8 +82,12 @@ export function NumberInput(props: NumberInputProps) {
     focused: () => focused(),
   });
   const kind = () => props.steps ?? "pair";
-  const buttons = numberInputSteps({ kind });
-  return (
+  // `nsh/base` reads `controlsRight`, and gathers the steppers it draws, when it makes the field,
+  // so a `steps` set after mount cannot move them. The two layouts are rows of their own, keyed by
+  // the layout: a change retires the old field and makes the one asked for, and its text starts over.
+  const pairSteps = numberInputSteps({ kind: () => "pair" });
+  const splitSteps = numberInputSteps({ kind: () => "split" });
+  const fieldNode = (buttons: ReturnType<typeof numberInputSteps>) => (
     <BaseNumberInput
       {...rest}
       ref={(number) => {
@@ -115,6 +121,11 @@ export function NumberInput(props: NumberInputProps) {
       decrementButton={props.decrementButton ?? buttons.decrementButton}
       incrementButton={props.incrementButton ?? buttons.incrementButton}
     />
+  );
+  return (
+    <Each of={[kind()]} key={(step) => step}>
+      {(step) => fieldNode(step() === "split" ? splitSteps : pairSteps)}
+    </Each>
   );
 }
 

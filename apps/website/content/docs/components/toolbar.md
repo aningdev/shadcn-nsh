@@ -292,12 +292,12 @@ Every prop of [`nsh/base` Toolbar](https://nsh.dev/elements/toolbar), `ToolbarGr
 
 <!-- api:ToolbarButton -->
 
-| Prop       | Type          | Default  |
-| ---------- | ------------- | -------- |
-| `menu`     | `JSX.Element` |          |
-| `priority` | `number`      | `0`      |
-| `foldable` | `boolean`     | `"true"` |
-| `children` | `JSX.Element` |          |
+| Prop       | Type          | Default |
+| ---------- | ------------- | ------- |
+| `menu`     | `JSX.Element` |         |
+| `priority` | `number`      | `0`     |
+| `foldable` | `boolean`     | `true`  |
+| `children` | `JSX.Element` |         |
 
 <!-- /api -->
 

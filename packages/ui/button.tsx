@@ -220,51 +220,7 @@ export function IconButton(props: IconButtonProps) {
   };
   const look = iconButtonLook(options);
   const glyph = iconButtonGlyph(options);
-  const stretch = pressStretch({ compact: true });
-  const host = pressStretchHost(stretch, props);
-  const content = (
-    <>
-      <If when={props.icon}>
-        <IconLabel
-          icon={props.icon!}
-          label={props.accessibilityLabel}
-          size={glyph.size}
-          tint={glyph.tint}
-        />
-      </If>
-      {props.children}
-    </>
-  );
-  return (
-    <BaseButton
-      {...rest}
-      {...host}
-      onPressDown={() => {
-        if (!props.disabled) stretch.down();
-        props.onPressDown?.();
-      }}
-      onPressUp={() => {
-        stretch.up();
-        props.onPressUp?.();
-      }}
-      hitSlop={props.hitSlop ?? look.hitSlop}
-      style={[look.style, props.style ?? null, stretch.surfaceStyle]}
-      hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
-      activeStyle={[look.activeStyle ?? null, props.activeStyle ?? null]}
-      focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
-      disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
-    >
-      {() =>
-        stretch.on ? (
-          <PressStretchContent stretch={stretch} layout={ICON_CONTENT}>
-            {content}
-          </PressStretchContent>
-        ) : (
-          content
-        )
-      }
-    </BaseButton>
-  );
+  return stretchButton(props, rest, look, glyph);
 }
 
 /**
@@ -319,51 +275,7 @@ export function RoundButton(props: RoundButtonProps) {
   };
   const look = roundButtonLook(variant, options);
   const glyph = roundButtonGlyph(variant, options);
-  const stretch = pressStretch({ compact: true });
-  const host = pressStretchHost(stretch, props);
-  const content = (
-    <>
-      <If when={props.icon}>
-        <IconLabel
-          icon={props.icon!}
-          label={props.accessibilityLabel}
-          size={glyph.size}
-          tint={glyph.tint}
-        />
-      </If>
-      {props.children}
-    </>
-  );
-  return (
-    <BaseButton
-      {...rest}
-      {...host}
-      onPressDown={() => {
-        if (!props.disabled) stretch.down();
-        props.onPressDown?.();
-      }}
-      onPressUp={() => {
-        stretch.up();
-        props.onPressUp?.();
-      }}
-      hitSlop={props.hitSlop ?? look.hitSlop}
-      style={[look.style, props.style ?? null, stretch.surfaceStyle]}
-      hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
-      activeStyle={[look.activeStyle ?? null, props.activeStyle ?? null]}
-      focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
-      disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
-    >
-      {() =>
-        stretch.on ? (
-          <PressStretchContent stretch={stretch} layout={ICON_CONTENT}>
-            {content}
-          </PressStretchContent>
-        ) : (
-          content
-        )
-      }
-    </BaseButton>
-  );
+  return stretchButton(props, rest, look, glyph);
 }
 
 /**
@@ -875,6 +787,94 @@ const STYLE_KEYS = [
   "disabledStyle",
   "hitSlop",
 ] as const;
+
+/** What `stretchButton` reads from the props of the button it wraps. */
+type StretchButtonProps = Pick<
+  IconButtonProps,
+  | "disabled"
+  | "icon"
+  | "accessibilityLabel"
+  | "children"
+  | "hitSlop"
+  | "style"
+  | "hoverStyle"
+  | "activeStyle"
+  | "focusVisibleStyle"
+  | "disabledStyle"
+  | "onPressDown"
+  | "onPressUp"
+  | "ref"
+  | "onMouseMove"
+  | "onMouseUp"
+>;
+
+/** The styles `stretchButton` wears: those of `iconButtonLook` or `roundButtonLook`. */
+type StretchButtonLook = Pick<
+  ReturnType<typeof iconButtonLook>,
+  "style" | "hoverStyle" | "activeStyle" | "focusVisibleStyle" | "disabledStyle" | "hitSlop"
+>;
+
+/** The glyph `stretchButton` draws: the size and tint of `iconButtonGlyph` or `roundButtonGlyph`. */
+type StretchButtonGlyph = Pick<ReturnType<typeof iconButtonGlyph>, "size" | "tint">;
+
+/**
+ * The base button `IconButton` and `RoundButton` share: the press stretch (the button follows the
+ * pointer and its glyph counter-scales), the host that reports the pointer, and the glyph in the
+ * look's size and tint. `props` is the component's own, read where the node is drawn; `rest` is
+ * every base prop the component leaves alone.
+ */
+function stretchButton(
+  props: StretchButtonProps,
+  rest: BaseButtonProps,
+  look: StretchButtonLook,
+  glyph: StretchButtonGlyph,
+): JSX.Element {
+  const stretch = pressStretch({ compact: true });
+  const host = pressStretchHost(stretch, props);
+  const content = (
+    <>
+      <If when={props.icon}>
+        <IconLabel
+          icon={props.icon!}
+          label={props.accessibilityLabel}
+          size={glyph.size}
+          tint={glyph.tint}
+        />
+      </If>
+      {props.children}
+    </>
+  );
+  return (
+    <BaseButton
+      {...rest}
+      {...host}
+      onPressDown={() => {
+        if (!props.disabled) stretch.down();
+        props.onPressDown?.();
+      }}
+      onPressUp={() => {
+        stretch.up();
+        props.onPressUp?.();
+      }}
+      hitSlop={props.hitSlop ?? look.hitSlop}
+      style={[look.style, props.style ?? null, stretch.surfaceStyle]}
+      hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
+      activeStyle={[look.activeStyle ?? null, props.activeStyle ?? null]}
+      focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
+      disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
+    >
+      {() =>
+        stretch.on ? (
+          <PressStretchContent stretch={stretch} layout={ICON_CONTENT}>
+            {content}
+          </PressStretchContent>
+        ) : (
+          content
+        )
+      }
+    </BaseButton>
+  );
+}
 
 const dimensions = (o?: ButtonLookOptions) => buttonSizes[read(o?.size) ?? "default"];
 

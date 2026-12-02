@@ -13,7 +13,7 @@ import {
   type CommandRef,
 } from "nsh/base";
 
-import { colors, control, rounded, surfaceBody, terminal, font } from "../theme";
+import { colors, control, rounded, terminal, font } from "../theme";
 import { Kbd } from "./kbd";
 import { disabledClass, pressedClass } from "./lib/feedback";
 import { Check, Icon, Search, type IconNode } from "./lib/icons";
@@ -204,7 +204,6 @@ export function Command(props: CommandProps) {
   return (
     <BaseCommand
       {...rest}
-      {...surfaceBody("overlay").platformProps}
       ref={(r) => {
         cmd.set(r);
         if (typeof props.ref === "function") props.ref(r);

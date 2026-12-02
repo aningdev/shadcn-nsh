@@ -300,7 +300,6 @@ function Bubble(props: TooltipContentProps) {
   const look = tooltipLook({ rich: props.rich });
   return (
     <BaseTooltip
-      {...surface("inverse").platformProps}
       {...rest}
       class={joinClass(look.class, props.class)}
       style={[look.style, props.style ?? null]}
