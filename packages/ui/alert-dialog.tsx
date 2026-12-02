@@ -117,18 +117,18 @@ export type AlertDialogDescriptionProps = {
 /** The root of an alert's parts: the open state, and what its parts registered to show. */
 export function AlertDialog(props: AlertDialogProps) {
   const state = createOpenState<AlertDialogOpenChangeReason>(props);
-  const title = signal<string | null>(null);
-  const description = signal<string | null>(null);
+  const title = signal<(() => string | null) | null>(null);
+  const description = signal<(() => string | null) | null>(null);
   const actions = signal<AlertAction[]>([]);
   return (
     <AlertDialogContext.Provider
       value={{
         ...state,
-        title: () => title(),
-        description: () => description(),
+        title: () => title()?.() ?? null,
+        description: () => description()?.() ?? null,
         actions: () => actions(),
-        registerTitle: (text) => title.set(text),
-        registerDescription: (text) => description.set(text),
+        registerTitle: (read) => title.set(read),
+        registerDescription: (read) => description.set(read),
         // In the order the parts register: a re-render of one keeps its place, and notifies
         // nothing when it says the same thing.
         registerAction: (action) => {
@@ -181,7 +181,11 @@ export function AlertDialogContent(props: AlertDialogContentProps) {
     const options: AlertDialogOptions = {
       title: ctx.title(),
       description: ctx.description(),
-      actions: ctx.actions(),
+      actions: ctx.actions().map((action) => ({
+        id: action.id,
+        label: action.label(),
+        role: action.role,
+      })),
       presentation: props.presentation,
       closeOnEscape: props.closeOnEscape,
       closeOnBackdropPress: props.closeOnBackdropPress,
@@ -218,9 +222,11 @@ export function AlertDialogContent(props: AlertDialogContentProps) {
 /** One button of the alert: it registers its `id`, label and `role`, and draws nothing. */
 export function AlertDialogAction(props: AlertDialogActionProps) {
   const ctx = useAlertDialog();
-  ctx.registerAction({ id: props.id, label: props.children ?? props.id, role: props.role });
-  // A part that goes away takes its button with it: the next `show` lists the ones still there.
-  cleanup(() => ctx.forgetAction(props.id));
+  const id = props.id;
+  // children-lint: a string the box lists, never drawn; read when a box shows.
+  const label = () => props.children ?? id;
+  ctx.registerAction({ id, label, role: props.role });
+  cleanup(() => ctx.forgetAction(id));
   return null;
 }
 
@@ -246,27 +252,31 @@ export function AlertDialogFooter(props: AlertDialogFooterProps) {
 /** The title the system's box shows. It draws nothing itself. */
 export function AlertDialogTitle(props: AlertDialogTitleProps) {
   const ctx = useAlertDialog();
-  ctx.registerTitle(props.children ?? null);
+  // children-lint: a string the box shows, never drawn; read when a box shows.
+  ctx.registerTitle(() => props.children ?? null);
+  cleanup(() => ctx.registerTitle(null));
   return null;
 }
 
 /** The message the system's box shows under the title. It draws nothing itself. */
 export function AlertDialogDescription(props: AlertDialogDescriptionProps) {
   const ctx = useAlertDialog();
-  ctx.registerDescription(props.children ?? null);
+  // children-lint: a string the box shows, never drawn; read when a box shows.
+  ctx.registerDescription(() => props.children ?? null);
+  cleanup(() => ctx.registerDescription(null));
   return null;
 }
 
 // Private helpers
 
-type AlertAction = { id: string; label: string; role?: AlertDialogRole };
+type AlertAction = { id: string; label: () => string; role?: AlertDialogRole };
 
 type AlertDialogContextValue = OpenState & {
   title: () => string | null;
   description: () => string | null;
   actions: () => AlertAction[];
-  registerTitle: (text: string | null) => void;
-  registerDescription: (text: string | null) => void;
+  registerTitle: (read: (() => string | null) | null) => void;
+  registerDescription: (read: (() => string | null) | null) => void;
   registerAction: (action: AlertAction) => void;
   forgetAction: (id: string) => void;
   /** The system's answer: report it, and close. */
@@ -300,5 +310,4 @@ const boxKey = (options: AlertDialogOptions) =>
     (options.actions ?? []).map((action) => [action.id, action.label, action.role]),
   ]);
 
-const sameAction = (a: AlertAction, b: AlertAction) =>
-  a.id === b.id && a.label === b.label && a.role === b.role;
+const sameAction = (a: AlertAction, b: AlertAction) => a.id === b.id && a.role === b.role;

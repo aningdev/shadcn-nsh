@@ -244,12 +244,12 @@ The root owns the open flag and the chosen values; `ComboboxContent` mounts [`ns
 
 <!-- api:ComboboxChip -->
 
-| Prop         | Type          | Default  |
-| ------------ | ------------- | -------- |
-| `value`      | `string`      |          |
-| `children`   | `string`      |          |
-| `lead`       | `JSX.Element` |          |
-| `showRemove` | `boolean`     | `"true"` |
+| Prop         | Type          | Default |
+| ------------ | ------------- | ------- |
+| `value`      | `string`      |         |
+| `children`   | `string`      |         |
+| `lead`       | `JSX.Element` |         |
+| `showRemove` | `boolean`     | `true`  |
 
 <!-- /api -->
 

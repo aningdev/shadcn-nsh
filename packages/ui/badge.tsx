@@ -57,24 +57,24 @@ export type BadgeProps = Omit<ViewProps, "children"> & {
 export function Badge(props: BadgeProps) {
   const [, rest] = split(props, ["children", "tone", "variant", "size", "style"]);
   const tone = () => read(props.tone) ?? "neutral";
-  const outline = props.variant === "outline";
-  const size = badgeSizes[props.size ?? "default"];
+  const outline = () => props.variant === "outline";
+  const size = () => badgeSizes[props.size ?? "default"];
   return (
     <View
       {...rest}
       style={[
         {
-          paddingHorizontal: terminal ? 0 : size.pad,
-          height: terminal ? TERMINAL_ROW : size.height,
+          paddingHorizontal: terminal ? 0 : size().pad,
+          height: terminal ? TERMINAL_ROW : size().height,
           ...rounded(control("badge").corner),
           justifyContent: "center",
-          backgroundColor: outline
+          backgroundColor: outline()
             ? "transparent"
             : tone() === "neutral"
               ? colors.muted
               : toneTint(tone()),
-          borderWidth: outline ? stroke.control : 0,
-          borderColor: outline ? toneColor(tone()) : undefined,
+          borderWidth: outline() ? stroke.control : 0,
+          borderColor: outline() ? toneColor(tone()) : undefined,
           // A change of tone (a window turning active) crosses over.
           transitionProperty: reduceMotion() ? "none" : "background-color, border-color, color",
           ...cssMotion(motion.state),
@@ -86,7 +86,7 @@ export function Badge(props: BadgeProps) {
         // The pill is a fixed height: the text follows the system size, but only so far.
         maxFontSizeMultiplier={1.2}
         style={{
-          fontSize: size.font,
+          fontSize: size().font,
           fontWeight: font.weight("label"),
           color: tone() === "neutral" ? colors.foreground : toneColor(tone()),
           numberOfLines: 1,
@@ -101,7 +101,11 @@ export function Badge(props: BadgeProps) {
 
 // Private helpers
 
-/** A badge's height, label size and horizontal padding, by size. */
+/**
+ * A badge's height, label size and horizontal padding, by size. The 18 / 20 heights and 11 /
+ * 12 labels sit between the theme's font roles: the bar stays a bar beside a row's smaller
+ * tiles, so it does not follow the pointer density (`size="sm"` is the smaller of the two).
+ */
 const badgeSizes: Record<BadgeSize, { height: number; font: number; pad: number }> = {
   sm: { height: 18, font: 11, pad: 6 },
   default: { height: 20, font: 12, pad: 8 },
