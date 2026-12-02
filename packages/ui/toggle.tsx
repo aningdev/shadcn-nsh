@@ -320,7 +320,7 @@ function toggleLook(o?: ToggleLookOptions) {
                 }
               : { backgroundColor: "transparent", borderColor: "transparent", boxShadow: "none" }
           : {}),
-        ...transition,
+        ...transition(),
         ...read(o?.style),
       };
     },
@@ -394,7 +394,7 @@ function onFill(): ViewStyle {
 /** The properties a toggle's states change, eased as a button's press
  * (`pressTransition`): the sink (Design Guides, "Motion"), the on fill
  * fading in and out, the hover's. */
-const transition = pressTransition("background-color, border-color, box-shadow, opacity");
+const transition = () => pressTransition("background-color, border-color, box-shadow, opacity");
 
 const dimensions = (o?: ToggleLookOptions) => toggleSizes[read(o?.size) ?? "default"];
 

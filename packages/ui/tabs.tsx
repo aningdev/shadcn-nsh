@@ -186,7 +186,7 @@ export function TabsList(props: TabsListProps) {
 
   const list = (
     <SystemSegmentedContext.Provider value={system}>
-      <ListVariantContext.Provider value={variant()}>
+      <ListVariantContext.Provider value={variant}>
         <SizeContext.Provider value={size}>
           <>
             <SystemSegmentedView
@@ -247,7 +247,7 @@ export function TabsTrigger(props: TabsTriggerProps) {
     "onPress",
   ]);
   const orientation = (): "horizontal" | "vertical" => ctx?.orientation() ?? "horizontal";
-  const look = computed(() => listLook(variant, size(), () => false, orientation));
+  const look = computed(() => listLook(variant(), size(), () => false, orientation));
   const selected = () => (ctx ? ctx.value() === props.value : false);
   const tab = computed(() =>
     look().tab({
@@ -351,7 +351,7 @@ export function TabTitle(props: {
   // An underlined strip's label takes the accent, a filled one the page's ink.
   const listVariant = ListVariantContext();
   const chosenInk = () =>
-    listVariant === "line" || props.underline ? colors.brand : colors.foreground;
+    listVariant() === "line" || props.underline ? colors.brand : colors.foreground;
   const away = on.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
   return (
     <View
@@ -662,7 +662,7 @@ type TabsContextValue = {
 };
 
 const TabsContext = context<TabsContextValue | null>(null);
-const ListVariantContext = context<TabsListVariant>("default");
+const ListVariantContext = context<() => TabsListVariant>(() => "default");
 const SizeContext = context<() => TabsSize>(() => "default");
 
 function useTabs() {

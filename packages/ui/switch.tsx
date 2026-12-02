@@ -80,7 +80,10 @@ export function Switch(props: SwitchProps) {
   const children = props.children;
   const alone = children == null;
   const size = () => props.size ?? "default";
-  const field = joinFieldState({ invalid: props.invalid, disabled: props.disabled });
+  const field = joinFieldState({
+    invalid: () => !!props.invalid,
+    disabled: () => !!props.disabled,
+  });
   // The shell owns the one state both drawings show: the drawn switch and the system switch read
   // it, so an uncontrolled `<Switch />` flips on both paths and survives a theme switch.
   const own = signal(false);

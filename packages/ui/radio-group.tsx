@@ -72,7 +72,7 @@ export type RadioGroupItemProps = Omit<BaseRadioGroupItemProps, "children"> & {
 /** A radio group's root. The app owns which option is checked; a `FieldLabel` names the set. */
 export function RadioGroup(props: RadioGroupProps) {
   const [, rest] = split(props, ["invalid", "children", "accessibilityLabel"]);
-  const field = joinFieldState({ invalid: props.invalid });
+  const field = joinFieldState({ invalid: () => !!props.invalid });
   // The set is a field's one control: its label's text is the set's name, and the radios inside
   // keep their own. A label press has nothing to do here, so the registration only names it.
   const key = useLabelTarget(() => undefined, {});
@@ -109,7 +109,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
   const groupInvalid = () => !!read(RadioInvalidContext());
   const field = joinFieldState({
     invalid: () => !!read(props.invalid) || groupInvalid(),
-    disabled: props.disabled,
+    disabled: () => !!props.disabled,
   });
   const invalid = field.invalid;
   const change: NonNullable<RadioGroupItemProps["onChange"]> = (event) => {

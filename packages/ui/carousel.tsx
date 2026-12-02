@@ -240,7 +240,7 @@ export function CarouselDot(props: {
           height: carouselSizes.dot,
           borderRadius: carouselSizes.dot / 2,
           backgroundColor: alpha(colors.foreground, 0.24),
-          ...fade,
+          ...fade(),
         },
         props.style ?? null,
       ]}
@@ -279,7 +279,7 @@ function carouselArrowLook(o?: CarouselArrowOptions) {
   return {
     get style(): ViewStyle {
       if (terminal)
-        return { alignItems: "center", justifyContent: "center", flexShrink: 0, ...fade };
+        return { alignItems: "center", justifyContent: "center", flexShrink: 0, ...fade() };
       const diameter = o?.diameter ?? carouselSizes.arrow;
       return {
         width: diameter,
@@ -289,7 +289,7 @@ function carouselArrowLook(o?: CarouselArrowOptions) {
         justifyContent: "center",
         borderWidth: stroke.control,
         ...(o?.glass ? surface("glass").style : surface("raised").style),
-        ...fade,
+        ...fade(),
       };
     },
     get hoverStyle(): ViewStyle {
@@ -359,7 +359,7 @@ function carouselDotItemLook() {
 // Private helpers & looks
 
 /** The properties a carousel control's states change, eased as a press. */
-const fade: ViewStyle = pressTransition("background-color, border-color, opacity");
+const fade = (): ViewStyle => pressTransition("background-color, border-color, opacity");
 
 /** The glyph an arrow draws when the app gives it none: a chevron in the text color, `carouselSizes.arrowIcon` wide. */
 function arrowIcon(): { size: number; tint: string } {
