@@ -74,13 +74,10 @@ export interface MenuItemLookOptions {
   style?: ViewStyle;
 }
 
-/** A menu row's variants: `default`, the text's color; `destructive`, the danger tone. */
-export type MenuItemVariant = "default" | "destructive";
-
 /** Options of `menuItemLabel`, `menuItemNote` and `menuItemGlyph`. */
 export interface MenuItemTextOptions {
-  /** `destructive`: the danger tone on the row's label, note and icon. */
-  variant?: MenuItemVariant;
+  /** The row's `destructive`: the danger tone on its label, note and icon. */
+  destructive?: boolean;
 }
 
 /** Options of `menuPopup`. */
@@ -157,12 +154,12 @@ export type MenuTriggerProps = Omit<ButtonProps, "children" | "size"> & {
   children?: string | JSX.Element;
 };
 
-/** A menu row: a string child is its label (`menuItemLabel`), anything else is drawn as given. */
+/**
+ * A menu row: a string child is its label (`menuItemLabel`), anything else is drawn as given.
+ * `destructive` (from `nsh/base`, which also puts `data-destructive` on the row) inks the
+ * label, its note and its icon in the danger tone.
+ */
 export type MenuItemProps = Omit<BaseMenuItemProps, "children"> & {
-  /** `default`, the row as it is; `destructive`, its label in the danger tone.
-   * @default "default"
-   */
-  variant?: MenuItemVariant;
   /** A string is the label; anything else is drawn as given. A string label is also the
    * row's name for screen readers, unless `accessibilityLabel` says otherwise. */
   children?: string | JSX.Element;
@@ -430,9 +427,9 @@ export function MenuContent(props: MenuContentProps) {
 
 /** One row: highlight while hovered or focused, pressed fill, dimmed when disabled. */
 export function MenuItem(props: MenuItemProps) {
+  // `destructive` stays in `rest`: it is the base's, which also puts `data-destructive` on the row.
   const [, rest] = split(props, [
     "children",
-    "variant",
     "inset",
     "indicator",
     "style",
@@ -465,7 +462,7 @@ export function MenuItem(props: MenuItemProps) {
       activeStyle={[look.activeStyle, props.activeStyle ?? null]}
       disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
     >
-      <AsText style={menuItemLabel({ variant: props.variant })}>{props.children}</AsText>
+      <AsText style={menuItemLabel({ destructive: props.destructive })}>{props.children}</AsText>
     </BaseMenuItem>
   );
 }
@@ -702,7 +699,7 @@ export function menuItemLabel(o?: MenuItemTextOptions): TextStyle {
     flexGrow: 1,
     flexShrink: 0,
     fontSize: menuItemSize.font,
-    color: o?.variant === "destructive" ? colors.destructive : colors.foreground,
+    color: o?.destructive ? colors.destructive : colors.foreground,
   };
 }
 
@@ -710,7 +707,7 @@ export function menuItemLabel(o?: MenuItemTextOptions): TextStyle {
 export function menuItemNote(o?: MenuItemTextOptions): TextStyle {
   return {
     fontSize: menuItemSize.note,
-    color: o?.variant === "destructive" ? colors.destructive : colors.faint,
+    color: o?.destructive ? colors.destructive : colors.faint,
   };
 }
 
@@ -719,7 +716,7 @@ export function menuItemGlyph(o?: MenuItemTextOptions) {
   return {
     size: menuItemSize.icon,
     get tint() {
-      return o?.variant === "destructive" ? colors.destructive : colors.mutedForeground;
+      return o?.destructive ? colors.destructive : colors.mutedForeground;
     },
   };
 }

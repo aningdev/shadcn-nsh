@@ -94,14 +94,16 @@ A row's height in the size table is its least: give it a `View` holding its labe
 
 ### A destructive item
 
-`variant="destructive"` puts the danger tone on the row's label, its note and its icon; `default` is the row as it is.
+`destructive` puts the danger tone on the row's label, its note and its icon. `nsh/base` also puts
+`data-destructive` on the row, so a `class` of your own can follow it (`data-destructive:`).
 
 ```tsx
-<MenuItem variant="default" onSelect={() => {}}>New</MenuItem>
-<MenuItem variant="destructive" onSelect={() => remove()}>Delete</MenuItem>
+<MenuItem onSelect={() => {}}>New</MenuItem>
+<MenuItem destructive onSelect={() => remove()}>Delete</MenuItem>
 ```
 
-`MenuItemVariant` is `"default" | "destructive"`, and `menuItemLabel`, `menuItemNote` and `menuItemGlyph` take the same word.
+`menuItemLabel`, `menuItemNote` and `menuItemGlyph` take `destructive` too, for a row you draw
+with parts of your own.
 
 ### Submenu
 
@@ -167,7 +169,7 @@ Looks are `menuItemLook`, `menuItemLabel`, `menuItemNote`, `menuItemGlyph`, `men
 | `Menu`             | `open`, `defaultOpen`, `onOpenChange({ open, reason })`, `onOpen`, `onClose`, `onCancel`                                     | Open state and the trigger slot                                                                            |
 | `MenuTrigger`      | every `Button` prop but `children`; `size` adds `"icon"`                                                                     | Registers the trigger; a string child is a `Button`, `size="icon"` a square one, an element is the trigger |
 | `MenuContent`      | every `nsh/base` Menu prop but open state and `trigger`; defaults bottom / start / 4                                         | The popup or sheet                                                                                         |
-| `MenuItem`         | every `nsh/base` MenuItem prop; `variant`, `inset`; a string child is the label                                              | A row                                                                                                      |
+| `MenuItem`         | every `nsh/base` MenuItem prop (`destructive` included); `inset`; a string child is the label                                | A row                                                                                                      |
 | `MenuCheckboxItem` | as `MenuItem`, plus `checked`                                                                                                | A checkable row                                                                                            |
 | `MenuRadioItem`    | as `MenuItem`, plus `checked`                                                                                                | One of a group                                                                                             |
 | `MenuLabel`        | `children`, `inset`; every `nsh` text prop                                                                                   | A group's title                                                                                            |
@@ -243,11 +245,10 @@ Looks are `menuItemLook`, `menuItemLabel`, `menuItemNote`, `menuItemGlyph`, `men
 
 <!-- api:MenuItem -->
 
-| Prop       | Type                         | Default     |
-| ---------- | ---------------------------- | ----------- |
-| `variant`  | `"default" \| "destructive"` | `"default"` |
-| `children` | `string \| JSX.Element`      |             |
-| `inset`    | `boolean`                    |             |
+| Prop       | Type                    | Default |
+| ---------- | ----------------------- | ------- |
+| `children` | `string \| JSX.Element` |         |
+| `inset`    | `boolean`               |         |
 
 <!-- /api -->
 

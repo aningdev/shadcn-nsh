@@ -138,14 +138,18 @@ function Item(props: {
   disabled?: boolean;
   danger?: boolean;
 }) {
-  const variant = () => (props.danger ? "destructive" : "default");
   return (
-    <MenuItem onSelect={props.onSelect} disabled={props.disabled} variant={variant()} closeOnSelect>
+    <MenuItem
+      onSelect={props.onSelect}
+      disabled={props.disabled}
+      destructive={props.danger}
+      closeOnSelect
+    >
       <>
         <If when={props.icon}>
-          <Icon icon={props.icon!} {...menuItemGlyph({ variant: variant() })} />
+          <Icon icon={props.icon!} {...menuItemGlyph({ destructive: props.danger })} />
         </If>
-        <Text style={menuItemLabel({ variant: variant() })}>{props.label}</Text>
+        <Text style={menuItemLabel({ destructive: props.danger })}>{props.label}</Text>
         <If when={props.shortcut ?? props.note}>
           <MenuShortcut>{props.shortcut ?? props.note}</MenuShortcut>
         </If>

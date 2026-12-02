@@ -246,7 +246,9 @@ function sliderLook(o: SliderLookOptions) {
       // A press swells the knob (a touch screen's 24 points reach 32): as a transform, so the
       // thumb grows around its own middle and nothing re-measures the band. Each axis scales from
       // its own resolved pressed size, so a non-uniform one keeps its shape; a vertical slider
-      // draws the knob's height as its width, so the two axes swap with it.
+      // draws the knob's height as its width, so the two axes swap with it. `nsh/base` holds
+      // `data-dragging` on the thumb from the press (on it or on the track) to the release, which
+      // `active:` would miss: a press on the track moves the thumb without touching it.
       const vertical = o.vertical();
       const restW = vertical ? h.knobHeight : h.knobWidth;
       const restH = vertical ? h.knobWidth : h.knobHeight;
@@ -258,12 +260,12 @@ function sliderLook(o: SliderLookOptions) {
         sx === 1 && sy === 1
           ? ""
           : sx === sy
-            ? `active:scale-[${sx}]`
-            : `active:scale-x-[${sx}] active:scale-y-[${sy}]`;
+            ? `data-dragging:scale-[${sx}]`
+            : `data-dragging:scale-x-[${sx}] data-dragging:scale-y-[${sy}]`;
       // A disc with its own dot (WinUI): the disc is the border, the dot is the shared
-      // `indicator`'s fill. The border is the shared ring, so hover and press change it while the
+      // `indicator`'s fill. The border is the shared ring, so hover and a drag change it while the
       // dot grows and shrinks inside a disc that stays put. The resting width is a class too: a
-      // style outranks a class, so a width in `thumbStyle` would hold against the hover and press
+      // style outranks a class, so a width in `thumbStyle` would hold against the hover and drag
       // variants.
       const dot = control("indicator");
       if (dot.color !== null) {
@@ -271,7 +273,7 @@ function sliderLook(o: SliderLookOptions) {
           `rounded-full border-solid border-[${dot.inset}px]`,
           fade(),
           dot.hover === dot.inset ? "" : `hover:border-[${dot.hover}px]`,
-          dot.pressed === dot.inset ? "" : `active:border-[${dot.pressed}px]`,
+          dot.pressed === dot.inset ? "" : `data-dragging:border-[${dot.pressed}px]`,
           ring,
         ]
           .filter(Boolean)

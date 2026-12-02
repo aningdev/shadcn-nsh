@@ -144,6 +144,25 @@ With a pointer the trigger asks for 180 points at least (room for the list's row
 points inside its parent. `minWidth: 0` still lets a narrow row squeeze a trigger that has no
 width of its own, and its title ends in an ellipsis instead of overflowing.
 
+### Search with a query you own
+
+`searchable` puts a search field in the popup. `query` makes the query the app's: `onQueryChange`
+reports every change, the query filters the rows while the field is searchable, and a query the
+app sets stays set when the select opens again. Without `query` and `defaultQuery` the field keeps
+its own, and it opens empty.
+
+```tsx
+<SelectContent
+  searchable
+  searchPlaceholder="Search fruit"
+  query={query()}
+  onQueryChange={({ query: next }) => query.set(next)}
+>
+  <SelectItem value="apple">Apple</SelectItem>
+  <SelectItem value="banana">Banana</SelectItem>
+</SelectContent>
+```
+
 ### Uncontrolled
 
 ```tsx
@@ -154,14 +173,14 @@ width of its own, and its title ends in an ellipsis instead of overflowing.
 
 ## API
 
-The root owns the open flag and the value; `SelectContent` mounts [`nsh/base` Select](https://nsh.dev/elements/select) and every base prop passes through except those. `listboxProps` and `OptionRow` fill the popup, the scrim and the rows by default.
+The root owns the open flag and the value; `SelectContent` mounts [`nsh/base` Select](https://nsh.dev/elements/select) and every base prop passes through except those, `searchable` and the query (`query`, `defaultQuery`, `onQueryChange`) among them. `listboxProps` and `OptionRow` fill the popup, the scrim and the rows by default.
 
 | Part            | Props                                                                                                                                                                            | Description                                                                                                               |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `Select`        | `value`, `defaultValue`, `open`, `defaultOpen`, `disabled`, `cleanable`, `placeholder`, `onChange`, `onOpenChange`, `onOpen`, `onClose`, `onCancel`                              | The root owns the open flag and the value                                                                                 |
 | `SelectTrigger` | `id`: `string`, `children`, `icon`, `lead`, `invalid`, `variant`, `chevron`, `clearSpace`, and every picker prop (`class`, `classList`, `style`, `testID`, `accessibilityLabel`) | A `Picker`. The layout keys on `style` place it where the app puts it; a `width` there also overrides the 180-point floor |
 | `SelectValue`   | `placeholder`                                                                                                                                                                    | The placeholder while nothing is chosen                                                                                   |
-| `SelectContent` | `items`, `minWidth`                                                                                                                                                              | The list; `items` instead of `SelectItem` children                                                                        |
+| `SelectContent` | `items`, `minWidth`; every base prop (`searchable`, `query`, `defaultQuery`, `onQueryChange`, …)                                                                                 | The list; `items` instead of `SelectItem` children                                                                        |
 | `SelectItem`    | `value`, `disabled`, `group`                                                                                                                                                     | A string child is its title                                                                                               |
 | `SelectGroup`   |                                                                                                                                                                                  | A section                                                                                                                 |
 | `SelectLabel`   |                                                                                                                                                                                  | The section's name                                                                                                        |

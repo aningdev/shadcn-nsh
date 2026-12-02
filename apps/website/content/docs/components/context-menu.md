@@ -86,7 +86,7 @@ Any view can be the trigger; the menu opens at the pointer on a secondary click 
 ```tsx
 <ContextMenuItem onSelect={() => cut()}>Cut</ContextMenuItem>
 <ContextMenuSeparator />
-<ContextMenuItem variant="destructive" onSelect={() => remove()}>
+<ContextMenuItem destructive onSelect={() => remove()}>
   Delete
 </ContextMenuItem>
 ```

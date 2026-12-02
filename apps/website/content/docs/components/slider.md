@@ -58,6 +58,10 @@ the shared `controls.indicator` — its `color` is the dot, and `inset` / `hover
 that grows inside a disc that stays put. A vertical rail is 128 points long (144 on a touch screen) in
 every theme.
 
+The thumb carries `data-dragging` from a press on it or on the track to the release, so the
+knob's pressed size follows the drag that moves it (`thumbClass="data-dragging:…"`), and it is a
+`group` for what `renderThumb` draws in it (`group-data-dragging:…`).
+
 ### Value column
 
 `showValue` lays the value beside a horizontal rail (a 42-point column) or above a vertical one.

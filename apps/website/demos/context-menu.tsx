@@ -93,7 +93,7 @@ function App() {
               Paste
             </ContextMenuItem>
             <ContextMenuSeparator />
-            <ContextMenuItem inset variant="destructive" onSelect={() => last.set("Delete")}>
+            <ContextMenuItem inset destructive onSelect={() => last.set("Delete")}>
               Delete
             </ContextMenuItem>
           </ContextMenuContent>

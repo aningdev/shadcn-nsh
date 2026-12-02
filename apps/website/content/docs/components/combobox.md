@@ -168,7 +168,7 @@ chevron with no text of its own).
 
 ## API
 
-The root owns the open flag and the chosen values; `ComboboxContent` mounts [`nsh/base` Combobox](https://nsh.dev/elements/combobox) and every base prop passes through except those. The combobox look, `listboxProps` and `OptionRow` fill the field, the popup and the rows by default.
+The root owns the open flag and the chosen values; `ComboboxContent` mounts [`nsh/base` Combobox](https://nsh.dev/elements/combobox) and every base prop passes through except those, the query (`query`, `defaultQuery`, `onQueryChange`) among them: the field holds no query of its own beyond what the base keeps. The combobox look, `listboxProps` and `OptionRow` fill the field, the popup and the rows by default.
 
 | Part              | Props                                                                                                                                                                                                               | Description                                                                                                                            |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
