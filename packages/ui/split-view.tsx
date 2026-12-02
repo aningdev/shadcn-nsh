@@ -44,7 +44,7 @@ export type SplitViewProps = BaseSplitViewProps;
  */
 export function SplitView(props: SplitViewProps) {
   const [, rest] = split(props, ["style"]);
-  const look = splitViewLook();
+  const look = splitViewLook;
   // Whether the app passed a content column, without building it: a column's trigger asks while
   // that column is being built.
   const threeColumns = () => "content" in props;
@@ -162,7 +162,7 @@ export function SplitViewTrigger(props: SplitViewTriggerProps) {
   const parent = SplitViewContext();
   const threeColumns = () => parent?.threeColumns() ?? false;
   const shown = () => sidebarShown(props.columnVisibility, threeColumns());
-  const look = splitViewTriggerLook();
+  const look = splitViewTriggerLook;
   const [, rest] = split(props, [
     "columnVisibility",
     "onColumnVisibilityChange",
@@ -208,15 +208,13 @@ const systemHeader = platform.os === "ios" || platform.os === "android";
  * The split view's own surface: it fills its parent, on the page's fill, and shrinks instead of
  * forcing the columns' widths on the parent. The columns' widths stay the platform's.
  */
-function splitViewLook() {
-  return {
-    root: (): ViewStyle => ({
-      flex: 1,
-      minWidth: 0,
-      backgroundColor: colors.background,
-    }),
-  };
-}
+const splitViewLook = {
+  root: (): ViewStyle => ({
+    flex: 1,
+    minWidth: 0,
+    backgroundColor: colors.background,
+  }),
+};
 
 /**
  * A column's page: the sidebar on the window's frame (`surface("chrome")`), the other columns on the
@@ -292,21 +290,19 @@ function splitViewHeaderLook(column: SplitViewColumn = "content") {
  * glyph is `colors.mutedForeground` either way — the button's selected state says whether the
  * sidebar is showing, as the gallery's tool button does.
  */
-function splitViewTriggerLook() {
-  return {
-    style: (): ViewStyle => ({
-      width: 28,
-      height: 28,
-      alignItems: "center",
-      justifyContent: "center",
-      ...rounded(shape.control),
-    }),
-    hoverStyle: () => feedback.hoverStyle(),
-    activeStyle: (): ViewStyle => ({ backgroundColor: alpha(colors.foreground, 0.09) }),
-    focusVisibleStyle: () => feedback.focusRing(),
-    glyph: () => ({ size: 17, tint: colors.mutedForeground }),
-  };
-}
+const splitViewTriggerLook = {
+  style: (): ViewStyle => ({
+    width: 28,
+    height: 28,
+    alignItems: "center",
+    justifyContent: "center",
+    ...rounded(shape.control),
+  }),
+  hoverStyle: () => feedback.hoverStyle(),
+  activeStyle: (): ViewStyle => ({ backgroundColor: alpha(colors.foreground, 0.09) }),
+  focusVisibleStyle: () => feedback.focusRing(),
+  glyph: () => ({ size: 17, tint: colors.mutedForeground }),
+};
 
 /**
  * Whether `columnVisibility` leaves the sidebar showing. `"doubleColumn"` shows the last two

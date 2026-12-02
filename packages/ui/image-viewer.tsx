@@ -55,7 +55,7 @@ export type ImageViewerProps = Omit<DialogContentProps, "children" | "scroll" | 
  */
 export function ImageViewer(props: ImageViewerProps) {
   const [, rest] = split(props, ["image", "onClose", "style", "animation"]);
-  const look = imageViewerLook();
+  const look = imageViewerLook;
   const shown = signal<ImageViewerImage | null>(null);
   const natural = signal<{ width: number; height: number } | null>(null);
   const viewport = signal({ width: 0, height: 0 });
@@ -232,41 +232,39 @@ interface ImageViewerLook {
  * either appearance, with the ink `on-media` on it; the caption and the close chip carry a wash of
  * that ink so they read over any photograph.
  */
-function imageViewerLook(): ImageViewerLook {
-  return {
-    page: () => ({ ...dialogPage(), backgroundColor: "transparent" }),
-    ground: () => ({
-      flex: 1,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: colors.media,
-    }),
-    caption: () => ({
-      pointerEvents: "none",
-      position: "absolute",
-      left: 0,
-      right: 0,
-      bottom: 0,
-      paddingHorizontal: 24,
-      paddingTop: 32,
-      paddingBottom: "calc(env(safe-area-inset-bottom) + 20px)",
-      ...backdrop(),
-    }),
-    captionText: () => ({
-      fontSize: font.size("body"),
-      lineHeight: font.lineHeight("body"),
-      textAlign: "center",
-      color: colors.onMedia,
-    }),
-    closeCorner: () => ({
-      position: "absolute",
-      top: safeArea().top + 12,
-      end: safeArea().right + 12,
-    }),
-    close: () => ({ borderRadius: 999, backgroundColor: alpha(colors.onMedia, 0.16) }),
-    closeHover: () => ({ backgroundColor: alpha(colors.onMedia, 0.28) }),
-  };
-}
+const imageViewerLook: ImageViewerLook = {
+  page: () => ({ ...dialogPage(), backgroundColor: "transparent" }),
+  ground: () => ({
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.media,
+  }),
+  caption: () => ({
+    pointerEvents: "none",
+    position: "absolute",
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingHorizontal: 24,
+    paddingTop: 32,
+    paddingBottom: "calc(env(safe-area-inset-bottom) + 20px)",
+    ...backdrop(),
+  }),
+  captionText: () => ({
+    fontSize: font.size("body"),
+    lineHeight: font.lineHeight("body"),
+    textAlign: "center",
+    color: colors.onMedia,
+  }),
+  closeCorner: () => ({
+    position: "absolute",
+    top: safeArea().top + 12,
+    end: safeArea().right + 12,
+  }),
+  close: () => ({ borderRadius: 999, backgroundColor: alpha(colors.onMedia, 0.16) }),
+  closeHover: () => ({ backgroundColor: alpha(colors.onMedia, 0.28) }),
+};
 
 /** The deepest zoom, and where a double tap zooms in to. */
 const MAX_ZOOM = 4;

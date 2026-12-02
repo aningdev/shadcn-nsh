@@ -67,7 +67,7 @@ export function Message(props: MessageProps) {
         {...rest}
         class={props.class}
         classList={props.classList}
-        style={[messageLook().row(align()), props.style ?? null]}
+        style={[messageLook.row(align()), props.style ?? null]}
       >
         {props.children}
       </View>
@@ -83,7 +83,7 @@ export function MessageGroup(props: MessageGroupProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[messageLook().group, props.style ?? null]}
+      style={[messageLook.group, props.style ?? null]}
     >
       {props.children}
     </View>
@@ -119,7 +119,7 @@ export function MessageAvatar(props: MessageAvatarProps) {
         classList={props.classList}
         // Avatar takes `null` to clear the label; a view takes a string or nothing.
         accessibilityLabel={props.accessibilityLabel ?? undefined}
-        style={[messageLook().avatarSlot, props.style ?? null]}
+        style={[messageLook.avatarSlot, props.style ?? null]}
       >
         {kids}
       </View>
@@ -131,7 +131,7 @@ export function MessageAvatar(props: MessageAvatarProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[messageLook().avatar, props.style ?? null]}
+      style={[messageLook.avatar, props.style ?? null]}
     />
   );
 }
@@ -145,7 +145,7 @@ export function MessageContent(props: MessageContentProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[messageLook().content(align()), props.style ?? null]}
+      style={[messageLook.content(align()), props.style ?? null]}
     >
       {props.children}
     </View>
@@ -160,9 +160,9 @@ export function MessageHeader(props: MessageHeaderProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[messageLook().header, props.style ?? null]}
+      style={[messageLook.header, props.style ?? null]}
     >
-      <AsText style={messageLook().headerText}>{props.children}</AsText>
+      <AsText style={messageLook.headerText}>{props.children}</AsText>
     </View>
   );
 }
@@ -177,9 +177,9 @@ export function MessageFooter(props: MessageFooterProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[messageLook().footer(align()), props.style ?? null]}
+      style={[messageLook.footer(align()), props.style ?? null]}
     >
-      <AsText style={messageLook().footerText}>{props.children}</AsText>
+      <AsText style={messageLook.footerText}>{props.children}</AsText>
     </View>
   );
 }
@@ -266,46 +266,44 @@ interface MessageLook {
  * side, and it holds actions or a status. With children the avatar is that same circle, its content
  * centered. In a terminal the row is its lines, and the avatar draws its initials in a Cell.
  */
-function messageLook(): MessageLook {
-  return {
-    get group(): ViewStyle {
-      return { flexDirection: "column", gap: 8, minWidth: 0, width: "100%" };
-    },
-    row: (align: MessageAlign): ViewStyle => ({
-      flexDirection: align === "end" ? "row-reverse" : "row",
-      alignItems: "flex-end",
-      gap,
-      width: "100%",
-      minWidth: 0,
-    }),
-    get avatar(): ViewStyle {
-      return avatarBox();
-    },
-    get avatarSlot(): ViewStyle {
-      return {
-        ...avatarBox(),
-        alignItems: "center",
-        justifyContent: "center",
-        overflow: "hidden",
-      };
-    },
-    content: (align: MessageAlign): ViewStyle => ({
-      flexDirection: "column",
-      alignItems: align === "end" ? "flex-end" : "flex-start",
-      gap: 10,
-      flexGrow: 1,
-      flexShrink: 1,
-      minWidth: 0,
-    }),
-    get header(): ViewStyle {
-      return noteRow("start");
-    },
-    get headerText(): TextStyle {
-      return noteType();
-    },
-    footer: (align: MessageAlign): ViewStyle => noteRow(align),
-    get footerText(): TextStyle {
-      return noteType();
-    },
-  };
-}
+const messageLook: MessageLook = {
+  get group(): ViewStyle {
+    return { flexDirection: "column", gap: 8, minWidth: 0, width: "100%" };
+  },
+  row: (align: MessageAlign): ViewStyle => ({
+    flexDirection: align === "end" ? "row-reverse" : "row",
+    alignItems: "flex-end",
+    gap,
+    width: "100%",
+    minWidth: 0,
+  }),
+  get avatar(): ViewStyle {
+    return avatarBox();
+  },
+  get avatarSlot(): ViewStyle {
+    return {
+      ...avatarBox(),
+      alignItems: "center",
+      justifyContent: "center",
+      overflow: "hidden",
+    };
+  },
+  content: (align: MessageAlign): ViewStyle => ({
+    flexDirection: "column",
+    alignItems: align === "end" ? "flex-end" : "flex-start",
+    gap: 10,
+    flexGrow: 1,
+    flexShrink: 1,
+    minWidth: 0,
+  }),
+  get header(): ViewStyle {
+    return noteRow("start");
+  },
+  get headerText(): TextStyle {
+    return noteType();
+  },
+  footer: (align: MessageAlign): ViewStyle => noteRow(align),
+  get footerText(): TextStyle {
+    return noteType();
+  },
+};

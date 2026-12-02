@@ -44,7 +44,7 @@ export type CardFooterProps = ViewProps;
 /** A card's surface. */
 export function Card(props: CardProps) {
   const [, rest] = split(props, ["style", "hoverStyle", "children"]);
-  const look = cardLook();
+  const look = cardLook;
   return (
     <View
       {...rest}
@@ -64,7 +64,7 @@ export function Card(props: CardProps) {
 export function CardHeader(props: CardHeaderProps) {
   const [, rest] = split(props, ["style", "children"]);
   return (
-    <View {...rest} style={[cardLook().header, props.style ?? null]}>
+    <View {...rest} style={[cardLook.header, props.style ?? null]}>
       {props.children}
     </View>
   );
@@ -74,7 +74,7 @@ export function CardHeader(props: CardHeaderProps) {
 export function CardTitle(props: CardTitleProps) {
   const [, rest] = split(props, ["style", "children"]);
   return (
-    <Text {...rest} style={[cardLook().title, props.style ?? null]}>
+    <Text {...rest} style={[cardLook.title, props.style ?? null]}>
       {props.children}
     </Text>
   );
@@ -84,7 +84,7 @@ export function CardTitle(props: CardTitleProps) {
 export function CardDescription(props: CardDescriptionProps) {
   const [, rest] = split(props, ["style", "children"]);
   return (
-    <Text {...rest} style={[cardLook().description, props.style ?? null]}>
+    <Text {...rest} style={[cardLook.description, props.style ?? null]}>
       {props.children}
     </Text>
   );
@@ -94,7 +94,7 @@ export function CardDescription(props: CardDescriptionProps) {
 export function CardAction(props: CardActionProps) {
   const [, rest] = split(props, ["style", "children"]);
   return (
-    <View {...rest} style={[cardLook().action, props.style ?? null]}>
+    <View {...rest} style={[cardLook.action, props.style ?? null]}>
       {props.children}
     </View>
   );
@@ -107,7 +107,7 @@ export function CardContent(props: CardContentProps) {
     <View
       {...rest}
       style={[
-        cardLook().content,
+        cardLook.content,
         props.flush && !terminal ? { paddingHorizontal: 0, marginBottom: -pad() } : null,
         props.style ?? null,
       ]}
@@ -121,7 +121,7 @@ export function CardContent(props: CardContentProps) {
 export function CardFooter(props: CardFooterProps) {
   const [, rest] = split(props, ["style", "children"]);
   return (
-    <View {...rest} style={[cardLook().footer, props.style ?? null]}>
+    <View {...rest} style={[cardLook.footer, props.style ?? null]}>
       {props.children}
     </View>
   );
@@ -168,68 +168,66 @@ interface CardLook {
  * terminal the surface's own border is the card's, its padding the parts', and
  * the parts keep no padding of their own.
  */
-function cardLook(): CardLook {
-  return {
-    get card(): ViewStyle {
-      return {
-        ...sectionSurface(),
-        ...(terminal
-          ? { gap: TERMINAL_GAP }
-          : { paddingVertical: pad(), overflow: "hidden", gap: gap() }),
-        flexDirection: "column",
-      };
-    },
-    get header(): ViewStyle {
-      return {
-        display: "grid",
-        gridTemplateColumns: "1fr auto",
-        gridAutoRows: "min-content",
-        alignItems: "start",
-        columnGap: 12,
-        rowGap: headGap,
-        paddingHorizontal: terminal ? 0 : pad(),
-      };
-    },
-    get title(): TextStyle {
-      return {
-        gridColumnStart: 1,
-        // No type role has this size: the body size plus 2.
-        fontSize: density.body + 2,
-        fontWeight: font.weight("title"),
-        color: colors.foreground,
-      };
-    },
-    get description(): TextStyle {
-      return {
-        gridColumnStart: 1,
-        fontSize: density.body,
-        color: colors.mutedForeground,
-      };
-    },
-    get action(): ViewStyle {
-      return {
-        gridColumnStart: 2,
-        gridRowStart: 1,
-        gridRowEnd: 3,
-        justifySelf: "end",
-        alignItems: "flex-end",
-      };
-    },
-    get content(): ViewStyle {
-      return {
-        paddingHorizontal: terminal ? 0 : pad(),
-        ...(terminal ? {} : { gap: gap() }),
-        flexDirection: "column",
-      };
-    },
-    get footer(): ViewStyle {
-      return {
-        flexDirection: "row",
-        flexWrap: "wrap",
-        alignItems: "center",
-        gap: 8,
-        paddingHorizontal: terminal ? 0 : pad(),
-      };
-    },
-  };
-}
+const cardLook: CardLook = {
+  get card(): ViewStyle {
+    return {
+      ...sectionSurface(),
+      ...(terminal
+        ? { gap: TERMINAL_GAP }
+        : { paddingVertical: pad(), overflow: "hidden", gap: gap() }),
+      flexDirection: "column",
+    };
+  },
+  get header(): ViewStyle {
+    return {
+      display: "grid",
+      gridTemplateColumns: "1fr auto",
+      gridAutoRows: "min-content",
+      alignItems: "start",
+      columnGap: 12,
+      rowGap: headGap,
+      paddingHorizontal: terminal ? 0 : pad(),
+    };
+  },
+  get title(): TextStyle {
+    return {
+      gridColumnStart: 1,
+      // No type role has this size: the body size plus 2.
+      fontSize: density.body + 2,
+      fontWeight: font.weight("title"),
+      color: colors.foreground,
+    };
+  },
+  get description(): TextStyle {
+    return {
+      gridColumnStart: 1,
+      fontSize: density.body,
+      color: colors.mutedForeground,
+    };
+  },
+  get action(): ViewStyle {
+    return {
+      gridColumnStart: 2,
+      gridRowStart: 1,
+      gridRowEnd: 3,
+      justifySelf: "end",
+      alignItems: "flex-end",
+    };
+  },
+  get content(): ViewStyle {
+    return {
+      paddingHorizontal: terminal ? 0 : pad(),
+      ...(terminal ? {} : { gap: gap() }),
+      flexDirection: "column",
+    };
+  },
+  get footer(): ViewStyle {
+    return {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "center",
+      gap: 8,
+      paddingHorizontal: terminal ? 0 : pad(),
+    };
+  },
+};

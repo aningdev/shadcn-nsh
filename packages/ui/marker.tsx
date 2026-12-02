@@ -63,19 +63,19 @@ export function Marker(props: MarkerProps) {
         class={props.class}
         classList={props.classList}
         style={[
-          markerLook().root(variant()),
-          interactive() ? markerLook().pressable : null,
+          markerLook.root(variant()),
+          interactive() ? markerLook.pressable : null,
           props.style ?? null,
         ]}
       >
         <If when={variant() === "separator"}>
-          <View style={markerLook().rule} />
+          <View style={markerLook.rule} />
         </If>
         {/* Read once, where the children go: what they build sees the marker's variant only
             inside its provider. */}
-        <AsText style={markerLook().content(variant())}>{props.children}</AsText>
+        <AsText style={markerLook.content(variant())}>{props.children}</AsText>
         <If when={variant() === "separator"}>
-          <View style={markerLook().rule} />
+          <View style={markerLook.rule} />
         </If>
       </View>
     </MarkerContext.Provider>
@@ -90,9 +90,9 @@ export function MarkerIcon(props: MarkerIconProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[markerLook().icon, props.style ?? null]}
+      style={[markerLook.icon, props.style ?? null]}
     >
-      {props.icon ? <Icon icon={props.icon} {...markerLook().glyph} /> : props.children}
+      {props.icon ? <Icon icon={props.icon} {...markerLook.glyph} /> : props.children}
     </View>
   );
 }
@@ -126,7 +126,7 @@ export function MarkerContent(props: MarkerContentProps) {
       class={props.class}
       classList={props.classList}
       style={[
-        markerLook().content(variant()),
+        markerLook.content(variant()),
         interactive() ? { textDecorationLine: "underline" } : null,
         props.style ?? null,
       ]}
@@ -173,57 +173,55 @@ interface MarkerLook {
  * hairline across it; `separator` puts a hairline either side of the label, each taking the room
  * left. The terminal keeps the line's type and draws the rules as hairlines too.
  */
-function markerLook(): MarkerLook {
-  return {
-    root: (variant: MarkerVariant): ViewStyle => ({
-      flexDirection: "row",
+const markerLook: MarkerLook = {
+  root: (variant: MarkerVariant): ViewStyle => ({
+    flexDirection: "row",
+    alignItems: "center",
+    gap: markerGap(),
+    width: "100%",
+    minWidth: 0,
+    minHeight: markerMinHeight(),
+    ...(variant === "border"
+      ? {
+          paddingBottom: markerBorderPad(),
+          borderBottomWidth: stroke.hairline,
+          borderBottomColor: colors.border,
+        }
+      : {}),
+  }),
+  get rule(): ViewStyle {
+    return {
+      flexGrow: 1,
+      flexShrink: 1,
+      flexBasis: 0,
+      minWidth: 0,
+      height: stroke.hairline,
+      backgroundColor: colors.border,
+    };
+  },
+  get icon(): ViewStyle {
+    return {
+      width: iconSide,
+      height: iconSide,
       alignItems: "center",
-      gap: markerGap(),
-      width: "100%",
-      minWidth: 0,
-      minHeight: markerMinHeight(),
-      ...(variant === "border"
-        ? {
-            paddingBottom: markerBorderPad(),
-            borderBottomWidth: stroke.hairline,
-            borderBottomColor: colors.border,
-          }
-        : {}),
-    }),
-    get rule(): ViewStyle {
-      return {
-        flexGrow: 1,
-        flexShrink: 1,
-        flexBasis: 0,
-        minWidth: 0,
-        height: stroke.hairline,
-        backgroundColor: colors.border,
-      };
-    },
-    get icon(): ViewStyle {
-      return {
-        width: iconSide,
-        height: iconSide,
-        alignItems: "center",
-        justifyContent: "center",
-        flexShrink: 0,
-      };
-    },
-    content: (variant: MarkerVariant): TextStyle => ({
-      fontSize: density.body,
-      color: colors.mutedForeground,
-      flexShrink: variant === "separator" ? 0 : 1,
-      minWidth: 0,
-      ...(variant === "separator" ? { textAlign: "center" } : {}),
-    }),
-    get pressable(): ViewStyle {
-      return { cursor: platform.desktop ? "pointer" : undefined };
-    },
-    get glyph() {
-      return { size: iconSide, tint: colors.mutedForeground };
-    },
-  };
-}
+      justifyContent: "center",
+      flexShrink: 0,
+    };
+  },
+  content: (variant: MarkerVariant): TextStyle => ({
+    fontSize: density.body,
+    color: colors.mutedForeground,
+    flexShrink: variant === "separator" ? 0 : 1,
+    minWidth: 0,
+    ...(variant === "separator" ? { textAlign: "center" } : {}),
+  }),
+  get pressable(): ViewStyle {
+    return { cursor: platform.desktop ? "pointer" : undefined };
+  },
+  get glyph() {
+    return { size: iconSide, tint: colors.mutedForeground };
+  },
+};
 
 // Terminal
 

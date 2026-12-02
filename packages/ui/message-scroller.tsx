@@ -166,7 +166,7 @@ export function MessageScroller(props: MessageScrollerProps) {
         {...rest}
         class={props.class}
         classList={props.classList}
-        style={[messageScrollerLook().root, props.style ?? null]}
+        style={[messageScrollerLook.root, props.style ?? null]}
       >
         {props.children}
       </View>
@@ -229,8 +229,8 @@ export function MessageScrollerViewport<T>(props: MessageScrollerViewportProps<T
         scroller?.seeViewable(info.viewableItems.length, props.each.length);
         props.onViewableItemsChange?.(info);
       }}
-      style={[messageScrollerLook().viewport, props.style ?? null]}
-      contentStyle={{ ...messageScrollerLook().content, ...props.contentStyle }}
+      style={[messageScrollerLook.viewport, props.style ?? null]}
+      contentStyle={{ ...messageScrollerLook.content, ...props.contentStyle }}
     >
       {props.children}
     </List>
@@ -249,7 +249,7 @@ export function MessageScrollerItem(props: MessageScrollerItemProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[messageScrollerLook().item, props.style ?? null]}
+      style={[messageScrollerLook.item, props.style ?? null]}
     >
       {props.children}
     </View>
@@ -287,7 +287,7 @@ export function MessageScrollerButton(props: MessageScrollerButtonProps) {
     <View
       accessibilityElementsHidden={!away()}
       importantForAccessibility={away() ? "auto" : "no-hide-descendants"}
-      style={messageScrollerLook().slot(direction())}
+      style={messageScrollerLook.slot(direction())}
     >
       <View style={{ pointerEvents: "box-none", opacity: slide }}>
         <Button
@@ -303,7 +303,7 @@ export function MessageScrollerButton(props: MessageScrollerButtonProps) {
             props.onPress?.();
           }}
           style={[
-            messageScrollerLook().button,
+            messageScrollerLook.button,
             { pointerEvents: away() ? "auto" : "none" },
             props.style ?? null,
           ]}
@@ -486,39 +486,37 @@ interface MessageScrollerLook {
  * clips, a viewport that takes the room left, rows 32 points apart, and a raised button floating
  * 16 points above the newest message (or below the oldest), in the middle of the viewport.
  */
-function messageScrollerLook(): MessageScrollerLook {
-  return {
-    get root(): ViewStyle {
-      return {
-        flexDirection: "column",
-        flexGrow: 1,
-        flexShrink: 1,
-        minHeight: 0,
-        width: "100%",
-        position: "relative",
-        overflow: "hidden",
-      };
-    },
-    get viewport(): ViewStyle {
-      return { flexGrow: 1, flexShrink: 1, minHeight: 0, width: "100%" };
-    },
-    get content(): ListContentStyle {
-      return { gap: itemGap };
-    },
-    get item(): ViewStyle {
-      return { minWidth: 0, flexShrink: 0 };
-    },
-    slot: (direction: MessageScrollerDirection): ViewStyle => ({
-      position: "absolute",
-      left: 0,
-      right: 0,
-      alignItems: "center",
-      pointerEvents: "box-none",
-      zIndex: 10,
-      ...(direction === "end" ? { bottom: buttonInset } : { top: buttonInset }),
-    }),
-    get button(): ViewStyle {
-      return { borderRadius: CAPSULE_RADIUS };
-    },
-  };
-}
+const messageScrollerLook: MessageScrollerLook = {
+  get root(): ViewStyle {
+    return {
+      flexDirection: "column",
+      flexGrow: 1,
+      flexShrink: 1,
+      minHeight: 0,
+      width: "100%",
+      position: "relative",
+      overflow: "hidden",
+    };
+  },
+  get viewport(): ViewStyle {
+    return { flexGrow: 1, flexShrink: 1, minHeight: 0, width: "100%" };
+  },
+  get content(): ListContentStyle {
+    return { gap: itemGap };
+  },
+  get item(): ViewStyle {
+    return { minWidth: 0, flexShrink: 0 };
+  },
+  slot: (direction: MessageScrollerDirection): ViewStyle => ({
+    position: "absolute",
+    left: 0,
+    right: 0,
+    alignItems: "center",
+    pointerEvents: "box-none",
+    zIndex: 10,
+    ...(direction === "end" ? { bottom: buttonInset } : { top: buttonInset }),
+  }),
+  get button(): ViewStyle {
+    return { borderRadius: CAPSULE_RADIUS };
+  },
+};

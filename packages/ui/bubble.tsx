@@ -92,9 +92,9 @@ export function Bubble(props: BubbleProps) {
         class={props.class}
         classList={props.classList}
         style={[
-          bubbleLook().root(variant(), align()),
-          hung.top() > 0 ? bubbleLook().reactionsRoom("top") : null,
-          hung.bottom() > 0 ? bubbleLook().reactionsRoom("bottom") : null,
+          bubbleLook.root(variant(), align()),
+          hung.top() > 0 ? bubbleLook.reactionsRoom("top") : null,
+          hung.bottom() > 0 ? bubbleLook.reactionsRoom("bottom") : null,
           props.style ?? null,
         ]}
       >
@@ -112,7 +112,7 @@ export function BubbleGroup(props: BubbleGroupProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[bubbleLook().group, props.style ?? null]}
+      style={[bubbleLook.group, props.style ?? null]}
     >
       {props.children}
     </View>
@@ -134,8 +134,8 @@ export function BubbleContent(props: BubbleContentProps) {
       class={props.class}
       classList={props.classList}
       style={[
-        bubbleLook().content(variant()),
-        props.onPress === undefined ? null : bubbleLook().pressable,
+        bubbleLook.content(variant()),
+        props.onPress === undefined ? null : bubbleLook.pressable,
         props.style ?? null,
       ]}
     >
@@ -164,7 +164,7 @@ export function BubbleText(props: BubbleTextProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[bubbleLook().text(variant()), props.style ?? null]}
+      style={[bubbleLook.text(variant()), props.style ?? null]}
     >
       {props.children}
     </Text>
@@ -188,9 +188,9 @@ export function BubbleReactions(props: BubbleReactionsProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[bubbleLook().reactions(side(), align()), props.style ?? null]}
+      style={[bubbleLook.reactions(side(), align()), props.style ?? null]}
     >
-      <AsText style={bubbleLook().reactionText}>{props.children}</AsText>
+      <AsText style={bubbleLook.reactionText}>{props.children}</AsText>
     </View>
   );
 }
@@ -306,64 +306,62 @@ function fill(variant: BubbleVariant): string {
  * 3 points in the card's color where they cross the bubble, hung three quarters of their height off
  * its `side` edge, 12 points in from its `align` end; the bubble keeps that room on that side.
  */
-function bubbleLook(): BubbleLook {
-  return {
-    get group(): ViewStyle {
-      return {
-        flexDirection: "column",
-        gap: 8,
-        minWidth: 0,
-        width: "100%",
-      };
-    },
-    root: (variant: BubbleVariant, align: BubbleAlign): ViewStyle => ({
+const bubbleLook: BubbleLook = {
+  get group(): ViewStyle {
+    return {
       flexDirection: "column",
-      alignItems: align === "end" ? "flex-end" : "flex-start",
-      // `end` is the sender's side, the column's end; unset (`start`) follows the column it is in,
-      // so a bubble inside a mirrored `Message` stays on that side too.
-      alignSelf: align === "end" ? "flex-end" : "auto",
-      width: variant === "ghost" ? "100%" : "fit-content",
+      gap: 8,
       minWidth: 0,
-      maxWidth: variant === "ghost" ? "100%" : maxWidth,
-    }),
-    get pressable(): ViewStyle {
-      return { cursor: platform.desktop ? "pointer" : undefined };
-    },
-    content: (variant: BubbleVariant): ViewStyle => ({
-      minWidth: 0,
-      maxWidth: "100%",
-      ...rounded(variant === "ghost" ? 0 : shape.container),
-      borderWidth: stroke.hairline,
-      borderColor: variant === "outline" ? colors.border : "transparent",
-      backgroundColor: fill(variant),
-      ...(variant === "ghost" ? {} : { paddingHorizontal: padX, paddingVertical: padY }),
-    }),
-    text: (variant: BubbleVariant): TextStyle => ({
-      fontSize: density.body,
-      // A message reads as prose: 1.5 times its size, which `body.line` (19 / 21, a dialog's) is not.
-      lineHeight: Math.round(density.body * 1.5),
-      color: ink(variant),
-    }),
-    reactions: (side: BubbleSide, align: BubbleAlign): ViewStyle => ({
-      position: "absolute",
-      zIndex: 10,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: 4,
-      paddingHorizontal: 6,
-      paddingVertical: 3,
-      borderRadius: CAPSULE_RADIUS,
-      backgroundColor: token("muted"),
-      boxShadow: `0 0 0 ${reactionsRing}px ${colors.card}`,
-      ...(side === "bottom" ? { bottom: 0 } : { top: 0 }),
-      translate: [0, side === "bottom" ? reactionsOverlap : `-${reactionsOverlap}`],
-      ...(align === "end" ? { end: reactionsInset } : { start: reactionsInset }),
-    }),
-    reactionsRoom: (side: BubbleSide): ViewStyle =>
-      side === "bottom" ? { marginBottom: reactionsHang() } : { marginTop: reactionsHang() },
-    get reactionText(): TextStyle {
-      return { fontSize: density.body, lineHeight: reactionsLine(), color: colors.foreground };
-    },
-  };
-}
+      width: "100%",
+    };
+  },
+  root: (variant: BubbleVariant, align: BubbleAlign): ViewStyle => ({
+    flexDirection: "column",
+    alignItems: align === "end" ? "flex-end" : "flex-start",
+    // `end` is the sender's side, the column's end; unset (`start`) follows the column it is in,
+    // so a bubble inside a mirrored `Message` stays on that side too.
+    alignSelf: align === "end" ? "flex-end" : "auto",
+    width: variant === "ghost" ? "100%" : "fit-content",
+    minWidth: 0,
+    maxWidth: variant === "ghost" ? "100%" : maxWidth,
+  }),
+  get pressable(): ViewStyle {
+    return { cursor: platform.desktop ? "pointer" : undefined };
+  },
+  content: (variant: BubbleVariant): ViewStyle => ({
+    minWidth: 0,
+    maxWidth: "100%",
+    ...rounded(variant === "ghost" ? 0 : shape.container),
+    borderWidth: stroke.hairline,
+    borderColor: variant === "outline" ? colors.border : "transparent",
+    backgroundColor: fill(variant),
+    ...(variant === "ghost" ? {} : { paddingHorizontal: padX, paddingVertical: padY }),
+  }),
+  text: (variant: BubbleVariant): TextStyle => ({
+    fontSize: density.body,
+    // A message reads as prose: 1.5 times its size, which `body.line` (19 / 21, a dialog's) is not.
+    lineHeight: Math.round(density.body * 1.5),
+    color: ink(variant),
+  }),
+  reactions: (side: BubbleSide, align: BubbleAlign): ViewStyle => ({
+    position: "absolute",
+    zIndex: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+    borderRadius: CAPSULE_RADIUS,
+    backgroundColor: token("muted"),
+    boxShadow: `0 0 0 ${reactionsRing}px ${colors.card}`,
+    ...(side === "bottom" ? { bottom: 0 } : { top: 0 }),
+    translate: [0, side === "bottom" ? reactionsOverlap : `-${reactionsOverlap}`],
+    ...(align === "end" ? { end: reactionsInset } : { start: reactionsInset }),
+  }),
+  reactionsRoom: (side: BubbleSide): ViewStyle =>
+    side === "bottom" ? { marginBottom: reactionsHang() } : { marginTop: reactionsHang() },
+  get reactionText(): TextStyle {
+    return { fontSize: density.body, lineHeight: reactionsLine(), color: colors.foreground };
+  },
+};

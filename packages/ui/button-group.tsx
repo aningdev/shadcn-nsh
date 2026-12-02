@@ -130,7 +130,7 @@ export function buttonGroupItem(
   position: ButtonGroupPosition,
   orientation?: ButtonGroupOrientation,
 ): ViewStyle {
-  return buttonGroupLook().item(orientation ?? OrientationContext()(), position);
+  return buttonGroupLook.item(orientation ?? OrientationContext()(), position);
 }
 
 // Private helpers. The look is not exported: a caller joins with `buttonGroupItem`.
@@ -166,83 +166,81 @@ interface ButtonGroupLook {
  * reads as one control. `item` is the join: the corners on the sides that touch are squared and
  * one edge kept per join, the outer sides keeping the corners and the edge they came with.
  */
-function buttonGroupLook(): ButtonGroupLook {
-  return {
-    root: (orientation: ButtonGroupOrientation): ViewStyle => ({
-      flexDirection: orientation === "vertical" ? "column" : "row",
-      alignItems: "stretch",
-      alignSelf: "flex-start",
-      flexShrink: 0,
-      gap: 0,
-    }),
-    item: (orientation: ButtonGroupOrientation, position: ButtonGroupPosition): ViewStyle => {
-      const before = position !== "first";
-      const after = position !== "last";
-      if (orientation === "horizontal") {
-        return {
-          ...(before
-            ? { borderTopStartRadius: 0, borderBottomStartRadius: 0, borderStartWidth: 0 }
-            : {}),
-          ...(after ? { borderTopEndRadius: 0, borderBottomEndRadius: 0 } : {}),
-        };
-      }
-      // A vertical column clamps outer corners to `shape.container` so capsule buttons do not arch
-      // into giant domes, and drops shadows so seams stay clean across stacked items.
-      const cap = Math.min(buttonCorner("default"), shape.container);
+const buttonGroupLook: ButtonGroupLook = {
+  root: (orientation: ButtonGroupOrientation): ViewStyle => ({
+    flexDirection: orientation === "vertical" ? "column" : "row",
+    alignItems: "stretch",
+    alignSelf: "flex-start",
+    flexShrink: 0,
+    gap: 0,
+  }),
+  item: (orientation: ButtonGroupOrientation, position: ButtonGroupPosition): ViewStyle => {
+    const before = position !== "first";
+    const after = position !== "last";
+    if (orientation === "horizontal") {
       return {
-        boxShadow: "none",
         ...(before
-          ? {
-              borderTopLeftRadius: 0,
-              borderTopRightRadius: 0,
-              borderTopWidth: 0,
-            }
-          : { borderTopLeftRadius: cap, borderTopRightRadius: cap }),
-        ...(after
-          ? { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }
-          : { borderBottomLeftRadius: cap, borderBottomRightRadius: cap }),
+          ? { borderTopStartRadius: 0, borderBottomStartRadius: 0, borderStartWidth: 0 }
+          : {}),
+        ...(after ? { borderTopEndRadius: 0, borderBottomEndRadius: 0 } : {}),
       };
-    },
-    /** A word inside the group: the muted fill behind the control's corners. */
-    textFrame: (): ViewStyle => ({
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: 8,
-      minHeight: controlHeight.md,
-      paddingHorizontal: terminal ? TERMINAL_COLUMN : 12,
-      backgroundColor: colors.muted,
-      borderWidth: terminal ? 0 : stroke.control,
-      borderColor: control("button").outlineEdge,
-      // The group's word sits between its buttons: one control, one corner.
-      ...rounded(terminal ? 0 : buttonCorner("default")),
-    }),
-    text: (): TextStyle => ({
-      fontSize: density.body,
-      fontWeight: font.weight("label"),
-      color: colors.foreground,
-      numberOfLines: 1,
-    }),
-    separator: (): ViewStyle => ({
-      // Above the neighbouring fills, so a `default` accent face cannot paint across the seam.
-      zIndex: 1,
-      flexShrink: 0,
-      alignSelf: "stretch",
-      backgroundColor: control("button").outlineEdge,
-    }),
-  };
-}
+    }
+    // A vertical column clamps outer corners to `shape.container` so capsule buttons do not arch
+    // into giant domes, and drops shadows so seams stay clean across stacked items.
+    const cap = Math.min(buttonCorner("default"), shape.container);
+    return {
+      boxShadow: "none",
+      ...(before
+        ? {
+            borderTopLeftRadius: 0,
+            borderTopRightRadius: 0,
+            borderTopWidth: 0,
+          }
+        : { borderTopLeftRadius: cap, borderTopRightRadius: cap }),
+      ...(after
+        ? { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }
+        : { borderBottomLeftRadius: cap, borderBottomRightRadius: cap }),
+    };
+  },
+  /** A word inside the group: the muted fill behind the control's corners. */
+  textFrame: (): ViewStyle => ({
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    minHeight: controlHeight.md,
+    paddingHorizontal: terminal ? TERMINAL_COLUMN : 12,
+    backgroundColor: colors.muted,
+    borderWidth: terminal ? 0 : stroke.control,
+    borderColor: control("button").outlineEdge,
+    // The group's word sits between its buttons: one control, one corner.
+    ...rounded(terminal ? 0 : buttonCorner("default")),
+  }),
+  text: (): TextStyle => ({
+    fontSize: density.body,
+    fontWeight: font.weight("label"),
+    color: colors.foreground,
+    numberOfLines: 1,
+  }),
+  separator: (): ViewStyle => ({
+    // Above the neighbouring fills, so a `default` accent face cannot paint across the seam.
+    zIndex: 1,
+    flexShrink: 0,
+    alignSelf: "stretch",
+    backgroundColor: control("button").outlineEdge,
+  }),
+};
 
 function rootStyle(orientation: ButtonGroupOrientation): ViewStyle {
-  return buttonGroupLook().root(orientation);
+  return buttonGroupLook.root(orientation);
 }
 
 function textFrameStyle(): ViewStyle {
-  return buttonGroupLook().textFrame();
+  return buttonGroupLook.textFrame();
 }
 
 function textStyle(): TextStyle {
-  return buttonGroupLook().text();
+  return buttonGroupLook.text();
 }
 
 /**
@@ -252,7 +250,7 @@ function textStyle(): TextStyle {
 function separatorStyle(orientation: ButtonGroupOrientation): ViewStyle {
   const line = stroke.hairline;
   return {
-    ...buttonGroupLook().separator(),
+    ...buttonGroupLook.separator(),
     ...(orientation === "vertical" ? { width: line } : { height: line }),
   };
 }

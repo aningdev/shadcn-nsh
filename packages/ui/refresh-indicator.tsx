@@ -33,7 +33,7 @@ export type RefreshIndicatorProps = Omit<ViewProps, "children"> & {
  */
 export function RefreshIndicator(props: RefreshIndicatorProps) {
   const [mine, rest] = split(props, ["pull", "refreshing", "height", "testID", "style"]);
-  const look = refreshIndicatorLook();
+  const look = refreshIndicatorLook;
   const height = mine.height ?? REFRESH_INDICATOR_HEIGHT;
   const pull = mine.pull;
   return (
@@ -64,58 +64,56 @@ export const REFRESH_INDICATOR_HEIGHT = 72;
  * and scale driven by `pull` (all of it on the UI thread), the arrow and the ring in the brand's
  * color. The chip takes its size from the theme's mid control height, read where it is drawn.
  */
-function refreshIndicatorLook(): RefreshIndicatorLook {
-  return {
-    root: (height) => ({
-      pointerEvents: "none",
-      position: "absolute",
-      top: 0,
-      left: 0,
-      right: 0,
-      height,
+const refreshIndicatorLook: RefreshIndicatorLook = {
+  root: (height) => ({
+    pointerEvents: "none",
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height,
+    alignItems: "center",
+    justifyContent: "center",
+  }),
+  chip: (pull, height) => {
+    const chip = Math.max(controlHeight.md, CHIP_FLOOR);
+    return {
+      width: chip,
+      height: chip,
+      borderRadius: chip / 2,
+      borderWidth: stroke.hairline,
+      borderColor: colors.border,
+      ...surface("raised").style,
       alignItems: "center",
       justifyContent: "center",
-    }),
-    chip: (pull, height) => {
-      const chip = Math.max(controlHeight.md, CHIP_FLOOR);
-      return {
-        width: chip,
-        height: chip,
-        borderRadius: chip / 2,
-        borderWidth: stroke.hairline,
-        borderColor: colors.border,
-        ...surface("raised").style,
-        alignItems: "center",
-        justifyContent: "center",
-        opacity: pull.interpolate({ inputRange: [0, FADE_IN], outputRange: [0, 1] }),
-        transform: [
-          {
-            translateY: pull.interpolate({
-              inputRange: [0, height],
-              outputRange: [FROM_ABOVE, 0],
-            }),
-          },
-          { scale: pull.interpolate({ inputRange: [0, height], outputRange: [FROM_SCALE, 1] }) },
-        ],
-      };
-    },
-    arrow: (pull, height, refreshing) => ({
-      position: "absolute",
-      opacity: refreshing ? 0 : 1,
+      opacity: pull.interpolate({ inputRange: [0, FADE_IN], outputRange: [0, 1] }),
       transform: [
         {
-          rotate: pull.interpolate({
-            inputRange: [height / 2, height],
-            outputRange: ["0deg", "180deg"],
+          translateY: pull.interpolate({
+            inputRange: [0, height],
+            outputRange: [FROM_ABOVE, 0],
           }),
         },
+        { scale: pull.interpolate({ inputRange: [0, height], outputRange: [FROM_SCALE, 1] }) },
       ],
-    }),
-    ring: () => ({ position: "absolute" }),
-    glyph: () => iconSize.lg,
-    tint: () => colors.brand,
-  };
-}
+    };
+  },
+  arrow: (pull, height, refreshing) => ({
+    position: "absolute",
+    opacity: refreshing ? 0 : 1,
+    transform: [
+      {
+        rotate: pull.interpolate({
+          inputRange: [height / 2, height],
+          outputRange: ["0deg", "180deg"],
+        }),
+      },
+    ],
+  }),
+  ring: () => ({ position: "absolute" }),
+  glyph: () => iconSize.lg,
+  tint: () => colors.brand,
+};
 
 /** A refresh indicator's parts as the styles they wear. */
 interface RefreshIndicatorLook {

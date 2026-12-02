@@ -48,7 +48,7 @@ export function Empty(props: EmptyProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[emptyLook().root(), props.style ?? null]}
+      style={[emptyLook.root(), props.style ?? null]}
     >
       {props.children}
     </View>
@@ -63,7 +63,7 @@ export function EmptyHeader(props: EmptyHeaderProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[emptyLook().header(), props.style ?? null]}
+      style={[emptyLook.header(), props.style ?? null]}
     >
       {props.children}
     </View>
@@ -81,7 +81,7 @@ export function EmptyMedia(props: EmptyMediaProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[emptyLook().media(props.variant ?? "default"), props.style ?? null]}
+      style={[emptyLook.media(props.variant ?? "default"), props.style ?? null]}
     >
       {props.children}
     </View>
@@ -96,7 +96,7 @@ export function EmptyTitle(props: EmptyTitleProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[emptyLook().title(), props.style ?? null]}
+      style={[emptyLook.title(), props.style ?? null]}
     >
       {props.children}
     </Text>
@@ -111,7 +111,7 @@ export function EmptyDescription(props: EmptyDescriptionProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[emptyLook().description(), props.style ?? null]}
+      style={[emptyLook.description(), props.style ?? null]}
     >
       {props.children}
     </Text>
@@ -126,7 +126,7 @@ export function EmptyContent(props: EmptyContentProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[emptyLook().content(), props.style ?? null]}
+      style={[emptyLook.content(), props.style ?? null]}
     >
       {props.children}
     </View>
@@ -178,50 +178,48 @@ const centered = (step: number): ViewStyle => ({
  * the app's own (an avatar, an illustration) or the `icon` variant: a square of the muted fill with
  * a surface's corners and an `EMPTY_ICON` icon in it. Either way it sits a step above the title.
  */
-function emptyLook(): EmptyLook {
-  return {
-    root: (): ViewStyle => ({
-      flexDirection: "column",
-      alignItems: "center",
-      justifyContent: "center",
-      gap,
-      padding: pad,
-      flexGrow: 1,
-      minWidth: 0,
-      width: "100%",
-      ...terminalEmpty(),
-    }),
-    header: (): ViewStyle => centered(8),
-    media: (variant: EmptyMediaVariant): ViewStyle => ({
-      marginBottom: 8,
-      alignItems: "center",
-      justifyContent: "center",
-      ...(variant === "icon"
-        ? {
-            width: mediaSide,
-            height: mediaSide,
-            ...rounded(shape.control),
-            backgroundColor: token("muted"),
-          }
-        : {}),
-    }),
-    title: (): TextStyle => ({
-      // No type role has this size: the body size plus 2.
-      fontSize: density.body + 2,
-      fontWeight: font.weight("label"),
-      color: colors.foreground,
-      textAlign: "center",
-    }),
-    description: (): TextStyle => ({
-      fontSize: density.body,
-      // A description reads as prose: 1.5 times its size, which `body.line` (19 / 21, a dialog's) is not.
-      lineHeight: Math.round(density.body * 1.5),
-      color: colors.mutedForeground,
-      textAlign: "center",
-    }),
-    content: (): ViewStyle => centered(gap),
-  };
-}
+const emptyLook: EmptyLook = {
+  root: (): ViewStyle => ({
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
+    gap,
+    padding: pad,
+    flexGrow: 1,
+    minWidth: 0,
+    width: "100%",
+    ...terminalEmpty(),
+  }),
+  header: (): ViewStyle => centered(8),
+  media: (variant: EmptyMediaVariant): ViewStyle => ({
+    marginBottom: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    ...(variant === "icon"
+      ? {
+          width: mediaSide,
+          height: mediaSide,
+          ...rounded(shape.control),
+          backgroundColor: token("muted"),
+        }
+      : {}),
+  }),
+  title: (): TextStyle => ({
+    // No type role has this size: the body size plus 2.
+    fontSize: density.body + 2,
+    fontWeight: font.weight("label"),
+    color: colors.foreground,
+    textAlign: "center",
+  }),
+  description: (): TextStyle => ({
+    fontSize: density.body,
+    // A description reads as prose: 1.5 times its size, which `body.line` (19 / 21, a dialog's) is not.
+    lineHeight: Math.round(density.body * 1.5),
+    color: colors.mutedForeground,
+    textAlign: "center",
+  }),
+  content: (): ViewStyle => centered(gap),
+};
 
 // Terminal
 

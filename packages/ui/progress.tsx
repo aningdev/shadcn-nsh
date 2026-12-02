@@ -159,7 +159,7 @@ export function ProgressStepMark(props: ProgressStepMarkProps) {
     pop.set(1.08);
     void animate(pop, 1, motion.default);
   });
-  const look = progressStepsLook();
+  const look = progressStepsLook;
   return (
     <View
       {...rest}
@@ -200,7 +200,7 @@ export function ProgressSteps(props: ProgressStepsProps) {
         {...rest}
         class={props.class}
         classList={props.classList}
-        style={[progressStepsLook().steps(height()), props.style ?? null]}
+        style={[progressStepsLook.steps(height()), props.style ?? null]}
       >
         {props.children}
       </View>
@@ -222,7 +222,7 @@ export function ProgressStep(props: ProgressStepProps) {
     "accessibilityLabel",
   ]);
   const state = (): ProgressStepState => props.state ?? "upcoming";
-  const look = progressStepsLook();
+  const look = progressStepsLook;
   const row = ProgressStepsContext();
   const index = row?.join() ?? 0;
   const place = (): ProgressStepPlace => {
@@ -418,67 +418,65 @@ interface ProgressStepsLook {
 }
 
 /** The look of the steps on a bar. */
-function progressStepsLook(): ProgressStepsLook {
-  return {
-    steps: (height: number): ViewStyle => ({
-      alignSelf: "stretch",
-      direction: "ltr",
-      flexDirection: "row",
-      justifyContent: "space-between",
-      marginHorizontal: -progressStepSize() / 2,
-      marginTop: -(progressStepSize() + height) / 2,
-      paddingBottom: stepLabelRoom,
-    }),
-    get step(): ViewStyle {
-      return { width: progressStepSize(), height: progressStepSize() };
-    },
-    mark: (state: ProgressStepState): ViewStyle => {
-      const choiceW = control("choice");
-      return {
-        width: progressStepSize(),
-        height: progressStepSize(),
-        borderRadius: progressStepSize() / 2,
-        alignItems: "center",
-        justifyContent: "center",
-        borderWidth: stroke.control,
-        // Sunk like a choice's well: the `choice` recipe's face, an edge in the colour the theme
-        // gives it, and the shade its face hangs off.
-        backgroundColor: choiceW.face ?? "transparent",
-        backgroundImage: "none",
-        borderColor: choiceW.edge.color ?? "transparent",
-        boxShadow: choiceW.shadow,
-        // The step's state is the app's (`done` / `current` / `upcoming`), not a press or hover `nsh`
-        // draws, so it is read here rather than said in a state style.
-        ...(state === "current" ? { borderColor: colors.brand } : {}),
-      };
-    },
-    get dot(): ViewStyle {
-      // The dot the shared `indicator` leaves inside a step as wide as the radio's ring.
-      const size = control("indicator").dot(control("choice").size).size;
-      return {
-        position: "absolute",
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        backgroundColor: colors.brand,
-      };
-    },
-    labelBox: (place: ProgressStepPlace): ViewStyle => ({
+const progressStepsLook: ProgressStepsLook = {
+  steps: (height: number): ViewStyle => ({
+    alignSelf: "stretch",
+    direction: "ltr",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginHorizontal: -progressStepSize() / 2,
+    marginTop: -(progressStepSize() + height) / 2,
+    paddingBottom: stepLabelRoom,
+  }),
+  get step(): ViewStyle {
+    return { width: progressStepSize(), height: progressStepSize() };
+  },
+  mark: (state: ProgressStepState): ViewStyle => {
+    const choiceW = control("choice");
+    return {
+      width: progressStepSize(),
+      height: progressStepSize(),
+      borderRadius: progressStepSize() / 2,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: stroke.control,
+      // Sunk like a choice's well: the `choice` recipe's face, an edge in the colour the theme
+      // gives it, and the shade its face hangs off.
+      backgroundColor: choiceW.face ?? "transparent",
+      backgroundImage: "none",
+      borderColor: choiceW.edge.color ?? "transparent",
+      boxShadow: choiceW.shadow,
+      // The step's state is the app's (`done` / `current` / `upcoming`), not a press or hover `nsh`
+      // draws, so it is read here rather than said in a state style.
+      ...(state === "current" ? { borderColor: colors.brand } : {}),
+    };
+  },
+  get dot(): ViewStyle {
+    // The dot the shared `indicator` leaves inside a step as wide as the radio's ring.
+    const size = control("indicator").dot(control("choice").size).size;
+    return {
       position: "absolute",
-      top: progressStepSize() + 6,
-      start:
-        place === "first"
-          ? 0
-          : place === "last"
-            ? progressStepSize() - stepLabelWidth
-            : (progressStepSize() - stepLabelWidth) / 2,
-      width: stepLabelWidth,
-      alignItems: place === "first" ? "flex-start" : place === "last" ? "flex-end" : "center",
-    }),
-    label: (state: ProgressStepState): TextStyle => ({
-      fontSize: controlSize.detail,
-      fontWeight: state === "current" ? "600" : "400",
-      color: state === "upcoming" ? colors.mutedForeground : colors.foreground,
-    }),
-  };
-}
+      width: size,
+      height: size,
+      borderRadius: size / 2,
+      backgroundColor: colors.brand,
+    };
+  },
+  labelBox: (place: ProgressStepPlace): ViewStyle => ({
+    position: "absolute",
+    top: progressStepSize() + 6,
+    start:
+      place === "first"
+        ? 0
+        : place === "last"
+          ? progressStepSize() - stepLabelWidth
+          : (progressStepSize() - stepLabelWidth) / 2,
+    width: stepLabelWidth,
+    alignItems: place === "first" ? "flex-start" : place === "last" ? "flex-end" : "center",
+  }),
+  label: (state: ProgressStepState): TextStyle => ({
+    fontSize: controlSize.detail,
+    fontWeight: state === "current" ? "600" : "400",
+    color: state === "upcoming" ? colors.mutedForeground : colors.foreground,
+  }),
+};
