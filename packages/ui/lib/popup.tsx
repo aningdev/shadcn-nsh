@@ -83,16 +83,19 @@ export interface PopoverSurfaceOptions {
 export function popoverSurface(o?: PopoverSurfaceOptions): ViewStyle {
   const room: ViewStyle = o?.compact
     ? { padding: 12, gap: 4 }
-    : { padding: platform.desktop ? 14 : 16, gap: 12 };
+    : // density: a popover's 14-point padding with a pointer, 16 on touch, over the gallery's 12-point rows.
+      { padding: platform.desktop ? 14 : 16, gap: 12 };
   return { ...popupSurface(), ...room, width: o?.width };
 }
 
 /**
  * The spacing of a list's rows in a popup or a palette, from the theme in use
  * (`dimension.size.item`): `inset` from the container's edge to a row's fill,
- * `pad` from the fill's edge to its text. A terminal's rows span the frame,
- * their text one Cell in. A trigger whose chosen row lies over it (a select's)
- * sets its text `inset + pad` in, so title lies on title.
+ * `pad` from the fill's edge to its text, `bleed` above the first row and below
+ * the last (a theme whose rows span the frame keeps 8 there so they clear its
+ * corners). A terminal's rows span the frame, their text one Cell in. A trigger
+ * whose chosen row lies over it (a select's) sets its text `inset + pad` in, so
+ * title lies on title.
  */
 export const itemSpacing = {
   get inset(): number {
@@ -101,11 +104,10 @@ export const itemSpacing = {
   get pad(): number {
     return terminal ? TERMINAL_COLUMN : metrics.item.pad;
   },
+  get bleed(): number {
+    return terminal ? 0 : metrics.item.bleed;
+  },
 };
-
-/** The room above and below a full-bleed list's rows (inset 0), so the first and last clear the
- * container's corners: Material 3's `DropdownMenuVerticalPadding`. */
-const BLEED_VERTICAL = 8;
 
 /** The least room a popup keeps around its rows: 4 points, which is also the least room a row
  * keeps above and below its own content (`rowVerticalPad`). */
@@ -122,13 +124,12 @@ export function rowVerticalPad(): number {
   return Math.max(itemSpacing.inset, POPUP_PAD);
 }
 
-/** A list's container padding around its rows: `inset` on every side, or `BLEED_VERTICAL`
- * above and below a full-bleed list. */
+/** A list's container padding around its rows: `inset` at the sides, `bleed` above and below,
+ * which a theme whose rows span the frame keeps at 8. */
 export function listPadding(): ViewStyle {
-  const { inset } = itemSpacing;
   return {
-    paddingHorizontal: inset,
-    paddingVertical: inset === 0 && !terminal ? BLEED_VERTICAL : inset,
+    paddingHorizontal: itemSpacing.inset,
+    paddingVertical: itemSpacing.bleed,
   };
 }
 

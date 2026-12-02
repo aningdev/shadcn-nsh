@@ -88,6 +88,7 @@
 | `metrics.control.gap` | 控件内图标与文字间距 | 8 | 8 | 8 | 8 | 8 / 12 |
 | `metrics.item.inset` | 列表选中行相对容器边的缩进 | 4 / 8 | 4 / 8 | 4 / 0 | 0 | 4 / 8 |
 | `metrics.item.pad` | 列表行内边距 | 8 | 8 | 8 / 16 | 12 | 11 / 12 |
+| `metrics.item.bleed` | 列表首行之上与末行之下留白 | 4 / 8 | 4 / 8 | 4 / 8 | 8 | 4 / 8 |
 | `metrics.hit` | 触控目标最小边长（0 表示不补范围） | 0 / 44 | 0 / 44 | 0 / 44 | 0 / 48 | 0 / 44 |
 | `metrics.stroke.hairline` | 发丝线宽 | 1 | 1 | 0.5 | 1 | 1 |
 | `metrics.stroke.control` | 控件描边线宽 | 1 | 1 | 1 | 1 | 1 |

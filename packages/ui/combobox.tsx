@@ -775,6 +775,7 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
       };
     },
     get inputClass(): string {
+      // density: the field's own text, 14 with a pointer and 16 on touch (a `label` role is 14/15).
       return `${pointer ? "text-sm" : "text-base"} text-foreground ${read(o?.filled) ? "placeholder:text-foreground" : "placeholder:text-muted-foreground"}`;
     },
     get inputStyle(): InputStyle {
@@ -815,6 +816,7 @@ function chipLook(o?: ChipLookOptions) {
       const chip = control("badge").field;
       const hasLead = !!read(o?.hasLead);
       const removable = read(o?.removable) ?? true;
+      // density: the badge's own 6-point text room with a pointer, 8 on touch.
       const textPad = pointer ? 6 : 8;
       return {
         flexDirection: "row",

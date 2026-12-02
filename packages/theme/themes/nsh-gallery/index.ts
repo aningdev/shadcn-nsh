@@ -111,8 +111,8 @@ export const baseSpec: ThemeSpec = {
       touch: { padding: 8, gap: 8 },
     },
     item: {
-      pointer: { inset: 4, pad: 8 },
-      touch: { inset: 8, pad: 8 },
+      pointer: { inset: 4, pad: 8, bleed: 4 },
+      touch: { inset: 8, pad: 8, bleed: 8 },
     },
     hit: { pointer: 0, touch: 44 },
     stroke: { hairline: 1, control: 1 },

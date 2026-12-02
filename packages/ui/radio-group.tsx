@@ -14,7 +14,6 @@ import { colors, control, feedback, follow, motion, terminal, TERMINAL_ROW } fro
 import {
   choiceInvalidFocus,
   ChoiceLight,
-  choiceEdge,
   choiceLook,
   choiceScales,
   choiceSink,
@@ -186,7 +185,7 @@ export function RadioRing(props: {
   const look = () => choiceLook();
   const size = () => Math.round(look().box * scale);
   const height = () => terminalRingHeight(size());
-  const border = () => choiceEdge(look());
+  const border = () => look().edge.width;
   /** A theme that leaves the box empty draws its mark as the ring itself, and keeps the edge while on. */
   const ringOnly = () => look().radioCheckedStyle === null;
   const wellStyle = () => choiceWell({ look: look(), disabled: props.disabled });

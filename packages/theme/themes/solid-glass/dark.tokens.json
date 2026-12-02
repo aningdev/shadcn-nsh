@@ -442,6 +442,12 @@
             "value": 8,
             "unit": "px"
           }
+        },
+        "bleed": {
+          "$value": {
+            "value": 4,
+            "unit": "px"
+          }
         }
       },
       "control": {

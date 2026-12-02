@@ -260,6 +260,7 @@ function splitViewHeaderLook(column: SplitViewColumn = "content") {
   const sidebar = column === "sidebar";
   return {
     bar: (): ViewStyle => ({
+      // density: the gallery's 44-point page header; no `metrics.height` step is 44 in both tiers.
       height: 44,
       flexShrink: 0,
       flexDirection: "row",
@@ -269,7 +270,7 @@ function splitViewHeaderLook(column: SplitViewColumn = "content") {
       backgroundColor: sidebar
         ? (surface("chrome").style.backgroundColor ?? colors.background)
         : colors.background,
-      borderBottomWidth: sidebar ? 0 : 1,
+      borderBottomWidth: sidebar ? 0 : stroke.hairline,
       borderBottomColor: colors.line,
     }),
     title: (): TextStyle => ({

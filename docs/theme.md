@@ -29,17 +29,17 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 
 **`ThemeSpec`。** 颜色以外的外观都在这里，不进 `theme.json`：
 
-| 字段             | 内容                                                                                                    |
-| ---------------- | ------------------------------------------------------------------------------------------------------- |
-| `tokens`         | 上面的调色板，外加 `tintAlpha`、可选的 `tints` 与 `chart`                                               |
-| `metrics`        | `pointer` / `touch` 两档的高度、图标、密度、控件 padding、行 inset、命中区，以及 `stroke` 与字重 / 字距 |
-| `elevation`      | 每种外观的影子刻度：`sm` / `md` / `lg` / `xl` / `inset`，可选 `edgeSurface` / `edgeAccent`              |
-| `surfaces`       | 11 个结构面（`chrome` 是页面旁的窗口框层：侧边栏与它上方的标题栏带，无投影）                            |
-| `feedback`       | `hover` / `press` / `selected` / `focus` / `disabled` / `passive`                                       |
-| `motion`         | 四档时长、弹簧、入场与主题切换预设                                                                      |
-| `controls`       | 14 组控件槽                                                                                             |
-| `systemControls` | 由系统来画控件的平台（`"ios"`、`"android"`），可选；见下文「系统控件」                                  |
-| `meta`           | 给人读的概述、对比度豁免 `contrastWaivers`、不上格尺寸的 `scaleCitations`                               |
+| 字段             | 内容                                                                                                                   |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `tokens`         | 上面的调色板，外加 `tintAlpha`、可选的 `tints` 与 `chart`                                                              |
+| `metrics`        | `pointer` / `touch` 两档的高度、图标、密度、控件 padding、行 inset 与列表上下留白、命中区，以及 `stroke` 与字重 / 字距 |
+| `elevation`      | 每种外观的影子刻度：`sm` / `md` / `lg` / `xl` / `inset`，可选 `edgeSurface` / `edgeAccent`                             |
+| `surfaces`       | 11 个结构面（`chrome` 是页面旁的窗口框层：侧边栏与它上方的标题栏带，无投影）                                           |
+| `feedback`       | `hover` / `press` / `selected` / `focus` / `disabled` / `passive`                                                      |
+| `motion`         | 四档时长、弹簧、入场与主题切换预设                                                                                     |
+| `controls`       | 14 组控件槽                                                                                                            |
+| `systemControls` | 由系统来画控件的平台（`"ios"`、`"android"`），可选；见下文「系统控件」                                                 |
+| `meta`           | 给人读的概述、对比度豁免 `contrastWaivers`、不上格尺寸的 `scaleCitations`                                              |
 
 `defineTheme` 的合并顺序：被扩展的主题，然后 L1 `paradigm`（`expandParadigm`，六个轴，不留在解析后的 spec 上），然后这次调用自己的 L2 字段。L2 胜出。材质与 `effect` 整份替换，不能拼出半个 `kind`。稀疏覆写只写差异：与继承值相同的行会被 `check:theme` 拒绝，`tokens.light` / `tokens.dark` 的调色板整份写出，不在此列。
 
@@ -67,7 +67,7 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 
 `feedback` 是交互状态的共享值，不按控件分叉：`press.scale` / `press.compactScale` 是按下深度（`1` 为不缩，紧凑控件读第二档），`hover.faceOpacity` / `selected.faceOpacity` 是填充面在指针下与选中时的不透明度，`hover.destructiveTint` / `selected.destructiveTint` / `press.destructiveTint` / `press.tint` 是蒙色浓度，`disabled.triggerOpacity` 是自身即触发器的禁用行，`passive.valueOpacity` 是只读数值。组件按这些值画，不自行决定深度或蒙色。焦点环的 halo 透明度（30%）与 `double` 环内分隔线宽度（1pt）是环的画法，不在主题值里：主题用 `feedback.focus.style` 选一种环。
 
-`metrics` 的指针与触屏尺寸在 4px 格子上，触屏不小于对应的指针档。`hit.pointer` 是 `0`，`hit.touch` 至少 `44`。间距取 `4 / 8 / 12 / 16 / 24 / 32`，平台官方的例外写进 `meta.scaleCitations`。
+`metrics` 的指针与触屏尺寸在 4px 格子上，触屏不小于对应的指针档。`hit.pointer` 是 `0`，`hit.touch` 至少 `44`。间距取 `4 / 8 / 12 / 16 / 24 / 32`，平台官方的例外写进 `meta.scaleCitations`。`item.inset` 是行的填充相对列表边的缩进，`item.bleed` 是列表首行之上与末行之下的留白：行不缩进的主题（Material、Apple 的触屏档）靠它让首末行避开容器的圆角，其余主题与 `inset` 同值。
 
 ## 控件槽位
 

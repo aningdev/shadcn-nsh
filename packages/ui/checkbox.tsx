@@ -17,7 +17,6 @@ import {
   TERMINAL_ROW,
 } from "../theme";
 import {
-  choiceEdge,
   ChoiceLight,
   choiceLook,
   choiceScales,
@@ -160,7 +159,7 @@ export function Checkbox(props: CheckboxProps) {
 export function CheckboxMark(props: { mark: CheckboxMarkKind } & ChoiceOptions) {
   const look = () => choiceLook();
   const d = () => dims(props.scale);
-  const border = () => choiceEdge(look());
+  const border = () => look().edge.width;
   const innerW = () => d().control - 2 * border();
   const innerH = () => d().height - 2 * border();
   const radius = () =>
@@ -284,7 +283,7 @@ function checkboxLook(o?: ChoiceOptions): CheckboxLook {
         borderRadius: o?.round ? box / 2 : corner,
         alignItems: "center",
         justifyContent: "center",
-        borderWidth: choiceEdge(look),
+        borderWidth: look.edge.width,
         ...choiceWell({ look, disabled: !!read(o?.disabled) }),
         ...(read(o?.invalid) ? { borderColor: colors.destructive } : {}),
         ...(lit() && !read(o?.disabled) && look.checkedStyle !== null

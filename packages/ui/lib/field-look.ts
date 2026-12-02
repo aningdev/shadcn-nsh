@@ -89,6 +89,8 @@ export const fieldSize = terminal
       get font() {
         return font.size("label");
       },
+      // density: the gallery's field text, 10 points in with a pointer and 14 on touch; no
+      // `metrics.control` padding is 10/14.
       pad: pointer ? 10 : 14,
     };
 
@@ -300,11 +302,14 @@ export function fieldText(o?: FieldTextOptions): InputStyle {
       ? pointer
         ? {
             minHeight: fieldSize.height - edge,
+            // density: the gallery's multiline room, 7 points above and below with a pointer (a
+            // field's text sits 10 in).
             paddingTop: 7 - edge / 2,
             paddingBottom: 7 - edge / 2,
           }
         : {
             minHeight: fieldSize.height - edge,
+            // density: 13 points above and below on touch, under a field's 14-point text room.
             paddingTop: 13 - edge / 2,
             paddingBottom: 13 - edge / 2,
           }
@@ -333,6 +338,7 @@ export function fieldText(o?: FieldTextOptions): InputStyle {
 export function timeFieldClass(): string {
   const field = fieldRecipe();
   return [
+    // density: the gallery's time well, 32 points high and 8 in with a pointer, 44 and 12 on touch.
     pointer ? "h-8 px-2" : "h-11 px-3",
     fieldCornerClass(field),
     terminal ? "items-center bg-card" : "items-center bg-card dark:bg-input/30",
