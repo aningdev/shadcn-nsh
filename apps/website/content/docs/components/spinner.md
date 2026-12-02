@@ -59,12 +59,12 @@ does not fit.
 ## API
 
 A ring with its top arc in `tint`, turning once every 800 ms; its stroke is an eighth of its diameter, at least 1.5 points.
-A groove behind the arc is the theme's track form to say: under the sunk form the rest of the ring follows
-`tint` at a quarter, under the tint and hairline forms there is none.
+Whether a groove shows behind the arc is the theme's `spinner` recipe: the rest of the ring is `tint` at
+`trackOpacity` where the theme states a value, and there is no ring at `0`.
 
-| Part      | Props                                           | Description                                                                                                                                                                |
-| --------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Spinner` | `size`, `diameter`, `tint`, and every view prop | The ring: `size` the icon tier (`sm`, `default`, `lg`) or `diameter` its size in points; `tint` its arc (under a sunk track form, the rest of it that color at a quarter). |
+| Part      | Props                                           | Description                                                                                                                                                              |
+| --------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `Spinner` | `size`, `diameter`, `tint`, and every view prop | The ring: `size` the icon tier (`sm`, `default`, `lg`) or `diameter` its size in points; `tint` its arc (the rest of the ring, behind it, that color at `trackOpacity`). |
 
 ### Spinner
 

@@ -61,7 +61,7 @@ colors.primary; // the accent as a fill
 colors.primaryForeground; // what reads on that fill
 colors.destructive; // a failure
 colors.success; // a gain
-colors.warninging; // a caution
+colors.warning; // a caution
 colors.onMedia; // ink on a photo
 ```
 
@@ -159,7 +159,7 @@ const corner = control("button").corner("md"); // "control", or 999 for a capsul
 const field = control("field"); // edges, focus line, ground
 ```
 
-The names are `button`, `badge`, `field`, `choice`, `switch`, `slider`, `progress`, `spinner`, `popup`, `list`, `tabs` and `well`.
+The names are `button`, `badge`, `field`, `choice`, `indicator`, `switch`, `rail`, `slider`, `progress`, `spinner`, `popup`, `list`, `tabs` and `well`.
 
 ## Radii
 
@@ -174,13 +174,13 @@ shape.modal; // 14, from radius-xl
 buttonCorner("default"); // the theme's button corner: 999 for "full", a point count, or a layer radius
 ```
 
-| Theme               | `control` | `container` | `modal` | Buttons   |
-| ------------------- | --------- | ----------- | ------- | --------- |
-| `default`, `shadcn` | 8         | 12          | 14      | `control` |
-| `solid-glass`       | 11        | 14          | 20      | `control` |
-| `apple`             | 8         | 12          | 26      | capsule   |
-| `material`          | 4         | 12          | 28      | capsule   |
-| `winui`             | 4         | 8           | 8       | `control` |
+| Theme                   | `control` | `container` | `modal` | Buttons   |
+| ----------------------- | --------- | ----------- | ------- | --------- |
+| `nsh-gallery`, `shadcn` | 8         | 12          | 14      | `control` |
+| `solid-glass`           | 11        | 14          | 20      | `control` |
+| `apple`                 | 8         | 12          | 16      | capsule   |
+| `material`              | 4         | 12          | 28      | capsule   |
+| `winui`                 | 4         | 8           | 8       | `control` |
 
 A surface inside another takes a concentric corner from its outer one: `rounded(outer, inset)` gives `outer − inset`, never below 0. `rounded()` also puts the corner on with `shape.curve` (`"continuous"` or `"circular"`):
 

@@ -154,7 +154,7 @@ Every platform draws the control. An app that wants exactly the system's control
 Android adds [`nsh-system-controls`](https://github.com/longbridge/nsh-system-controls) itself
 (`nsh add nsh-system-controls`) and picks it by platform, drawing this one elsewhere.
 
-A standalone switch adds `feedback.focusRing()` shaped to the capsule track and handles disabled appearance directly (dimming via `feedback.disabled.contentOpacity` when `controls.disabled.face` is `keep`, or switching to `disabled.*` surface/ink/edge on Material 3 and WinUI 3).
+A standalone switch adds `feedback.focusRing()` shaped to the capsule track and handles disabled appearance directly: with `feedback.disabled.replaceFace` the track turns over to the theme's disabled surface (`feedback.disabled.style`, its edge faded by `contentOpacity`) and the knob to `feedback.disabled.ink`; otherwise the whole control fades to `feedback.disabled.contentOpacity`.
 
 ### Sizes
 

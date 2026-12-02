@@ -13,7 +13,7 @@ An icon value from [`lucide`](https://lucide.dev/icons) has the same shape (`[ta
 npx shadcn-nsh@latest add icons
 ```
 
-This copies `lib/ui/icons.tsx` and does not install an npm package. A component that draws icons of its own (`select`, `menu`, `tabs`, `sidebar`…) brings `icons` when it is added. With the TSX `nshm` install the same module is `shadcn-nsh`'s `Icon` export; nothing else is installed.
+This copies `lib/ui/icons.tsx` and does not install an npm package. A component that draws icons of its own (`select`, `menu`, `tabs`…) brings `icons` when it is added. With the TSX `nshm` install the same module is `shadcn-nsh`'s `Icon` export; nothing else is installed.
 
 ## Usage
 

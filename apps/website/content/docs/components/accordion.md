@@ -93,7 +93,7 @@ item's `disabled` already does that for the header's trigger).
 `reveal` defaults on; `start` lines the panel up past a leading icon in the trigger, and `end` keeps the same room after the content.
 
 ```tsx
-<AccordionPanel reveal start={24} gap={8}>
+<AccordionPanel reveal start={24}>
   <Text>Within 30 days, unused and in its box.</Text>
 </AccordionPanel>
 ```
@@ -119,13 +119,13 @@ item's `disabled` already does that for the header's trigger).
 
 Uses the internal disclosure look, `DisclosureChevron`, and `disclosurePanel` from `lib/disclosure`. Every prop of [`nsh/base` Accordion](https://nsh.dev/elements/accordion) parts passes through.
 
-| Part               | Props                                           | Description                                                 |
-| ------------------ | ----------------------------------------------- | ----------------------------------------------------------- |
-| `Accordion`        | —                                               | The stack of items.                                         |
-| `AccordionHeader`  | —                                               | The heading around the trigger.                             |
-| `AccordionItem`    | —                                               | One section.                                                |
-| `AccordionPanel`   | `reveal` (on by default), `start`, `end`, `gap` | Revealed content, in `disclosurePanel` padding.             |
-| `AccordionTrigger` | `first`, `start`, `disabled`                    | The title row, with a chevron that turns as the item opens. |
+| Part               | Props                                    | Description                                                 |
+| ------------------ | ---------------------------------------- | ----------------------------------------------------------- |
+| `Accordion`        | —                                        | The stack of items.                                         |
+| `AccordionHeader`  | —                                        | The heading around the trigger.                             |
+| `AccordionItem`    | —                                        | One section.                                                |
+| `AccordionPanel`   | `reveal` (on by default), `start`, `end` | Revealed content, in `disclosurePanel` padding.             |
+| `AccordionTrigger` | `first`, `start`, `disabled`             | The title row, with a chevron that turns as the item opens. |
 
 ### AccordionTrigger
 

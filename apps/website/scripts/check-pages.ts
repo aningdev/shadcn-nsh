@@ -10,8 +10,9 @@
  *   table (docs/component-authoring.md, 文档页);
  * - a `demo:` names the page's own demo;
  * - every name a fenced snippet imports from `@/components/ui/<id>` is
- *   exported by that component's file; `@/components/ui/lib/<name>` is
- *   `packages/ui/lib/<name>.ts` or `.tsx`;
+ *   exported by that component's file; `@/lib/ui/<name>` is
+ *   `packages/ui/lib/<name>.ts` or `.tsx`, and `@/components/ui/lib/<name>`
+ *   is a failure: the CLI installs lib modules to `@/lib/ui/`;
  * - a page's kind is derived from the official tables, so there is no
  *   hand-kept list of kinds to fall out of step;
  * - the official tables in `src/lib/official.ts` name only pages that exist,
@@ -34,6 +35,11 @@ import { componentPlan, isCurrent, readPageMeta } from "./build-components";
 
 const cat = catalog();
 const repo = cat.root;
+
+/** `registry.json`, whose targets are where the CLI puts each file in an app. */
+const registry = JSON.parse(fs.readFileSync(path.join(repo, "registry.json"), "utf8")) as {
+  items: { files?: { path: string; target?: string }[] }[];
+};
 
 type Fence = { lang: string; body: string; line: number };
 
@@ -220,6 +226,16 @@ for (const { label, entries } of tables) {
 
 let importCount = 0;
 let treeCount = 0;
+/** Where the CLI installs `packages/ui/lib` and the theme's modules, so a page's snippet matches an app. */
+const LIB_PREFIX = "@/lib/ui/";
+const libTargets = new Map<string, string>();
+for (const item of registry.items) {
+  for (const file of item.files ?? []) {
+    if (!file.target?.startsWith("lib/ui/")) continue;
+    const name = file.target.slice("lib/ui/".length).replace(/\.(tsx?|json)$/, "");
+    libTargets.set(name, path.join(repo, file.path));
+  }
+}
 const required = ["Installation", "Usage", "Examples", "API"];
 const old = new Set(["Install", "Differences", "Not forwarded", "Accessibility"]);
 /** The optional part tree, between Usage and Examples. */
@@ -359,19 +375,23 @@ for (const component of cat.components) {
     const importBlock = /import\s+(?:type\s+)?\{([\s\S]*?)\}\s+from\s+["']([^"']+)["']/g;
     for (const match of fence.body.matchAll(importBlock)) {
       const spec = match[2]!;
-      if (!spec.startsWith("@/components/ui/")) continue;
-      const id = spec.slice("@/components/ui/".length);
+      if (spec.startsWith("@/components/ui/lib/")) {
+        fail(`${where}:${fence.line}: lib modules install to "@/lib/ui/", not "${spec}"`);
+        continue;
+      }
+      let id: string;
       let moduleFile: string | undefined;
-      if (id.startsWith("lib/")) {
-        moduleFile = [".tsx", ".ts"]
-          .map((ext) => path.join(cat.paths.ui, `${id}${ext}`))
-          .find((one) => fs.existsSync(one));
-        if (!moduleFile) {
+      if (spec.startsWith(LIB_PREFIX)) {
+        id = `lib/${spec.slice(LIB_PREFIX.length)}`;
+        const target = libTargets.get(spec.slice(LIB_PREFIX.length));
+        if (!target) {
           fail(`${where}:${fence.line}: no module "${id}" to import from`);
           modules.set(id, new Set());
           continue;
         }
-      } else {
+        moduleFile = target;
+      } else if (spec.startsWith("@/components/ui/")) {
+        id = spec.slice("@/components/ui/".length);
         const owner = byId.get(id);
         if (!owner) {
           fail(`${where}:${fence.line}: no component "${id}" to import from`);
@@ -379,6 +399,8 @@ for (const component of cat.components) {
           continue;
         }
         moduleFile = owner.uiFile;
+      } else {
+        continue;
       }
       if (!modules.has(id)) modules.set(id, exportsOf(moduleFile));
       const exported = modules.get(id)!;
