@@ -10,7 +10,7 @@ import { pressSink, pressTransition } from "./lib/motion";
 import {
   PressStretchContent,
   pressStretch,
-  pressStretchHost,
+  pressStretchControl,
   pressStretchOwnsPress,
   withoutPressTransform,
 } from "./lib/press-stretch";
@@ -59,35 +59,16 @@ export function Pressable(props: PressableProps) {
   ]);
   const look = pressableLook({ disabled: () => props.disabled, scale: () => props.scale });
   const stretch = pressStretch({ sink: () => props.scale ?? SINK });
-  const host = pressStretchHost(stretch, props);
   // The page's ink, read where it is drawn: a bare Text is nsh's black.
   const content = <AsText style={{ color: colors.foreground }}>{props.children}</AsText>;
   return (
     <BaseButton
       {...rest}
-      {...host}
+      {...pressStretchControl(stretch, props, look)}
       class={props.class}
       classList={props.classList}
-      onPressDown={() => {
-        if (!props.disabled) stretch.down();
-        props.onPressDown?.();
-      }}
-      onPressUp={() => {
-        stretch.up();
-        props.onPressUp?.();
-      }}
-      style={[look.style, props.style ?? null, stretch.surfaceStyle]}
-      hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
-      activeStyle={[look.activeStyle ?? null, props.activeStyle ?? null]}
-      focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
     >
-      {() =>
-        stretch.on ? (
-          <PressStretchContent stretch={stretch}>{content}</PressStretchContent>
-        ) : (
-          content
-        )
-      }
+      <PressStretchContent stretch={stretch}>{content}</PressStretchContent>
     </BaseButton>
   );
 }

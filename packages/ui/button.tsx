@@ -40,7 +40,7 @@ import { pressTransition } from "./lib/motion";
 import {
   PressStretchContent,
   pressStretch,
-  pressStretchHost,
+  pressStretchControl,
   pressStretchOwnsPress,
   withoutPressTransform,
 } from "./lib/press-stretch";
@@ -106,7 +106,6 @@ export function Button(props: ButtonProps) {
   const isOpen = () => trigger && Boolean(props.expanded);
   const pressing = signal(false);
   const stretch = pressStretch();
-  const host = pressStretchHost(stretch, props);
   const options: ButtonLookOptions = {
     size: () => props.size,
     selected: () => props.selected,
@@ -135,38 +134,17 @@ export function Button(props: ButtonProps) {
   return (
     <BaseButton
       {...rest}
-      {...host}
+      {...pressStretchControl(stretch, props, look, {
+        pressable: () => !props.busy,
+        pressing: (on) => pressing.set(on),
+      })}
       busy={props.busy}
       // Busy, it keeps its focus and its look and takes no second press.
       onPress={() => !props.busy && props.onPress?.()}
-      onPressDown={() => {
-        if (!props.disabled && !props.busy) {
-          pressing.set(true);
-          stretch.down();
-        }
-        props.onPressDown?.();
-      }}
-      onPressUp={() => {
-        pressing.set(false);
-        stretch.up();
-        props.onPressUp?.();
-      }}
-      hitSlop={props.hitSlop ?? look.hitSlop}
-      style={[look.style, props.style ?? null, stretch.surfaceStyle]}
-      hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
-      activeStyle={[look.activeStyle ?? null, props.activeStyle ?? null]}
-      focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
-      disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
     >
-      {() =>
-        stretch.on ? (
-          <PressStretchContent stretch={stretch} layout={BUTTON_CONTENT}>
-            {content}
-          </PressStretchContent>
-        ) : (
-          content
-        )
-      }
+      <PressStretchContent stretch={stretch} layout={BUTTON_CONTENT}>
+        {content}
+      </PressStretchContent>
     </BaseButton>
   );
 }
@@ -831,7 +809,6 @@ function stretchButton(
   glyph: StretchButtonGlyph,
 ): JSX.Element {
   const stretch = pressStretch({ compact: true });
-  const host = pressStretchHost(stretch, props);
   const content = (
     <>
       <If when={props.icon}>
@@ -846,33 +823,10 @@ function stretchButton(
     </>
   );
   return (
-    <BaseButton
-      {...rest}
-      {...host}
-      onPressDown={() => {
-        if (!props.disabled) stretch.down();
-        props.onPressDown?.();
-      }}
-      onPressUp={() => {
-        stretch.up();
-        props.onPressUp?.();
-      }}
-      hitSlop={props.hitSlop ?? look.hitSlop}
-      style={[look.style, props.style ?? null, stretch.surfaceStyle]}
-      hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
-      activeStyle={[look.activeStyle ?? null, props.activeStyle ?? null]}
-      focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
-      disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
-    >
-      {() =>
-        stretch.on ? (
-          <PressStretchContent stretch={stretch} layout={ICON_CONTENT}>
-            {content}
-          </PressStretchContent>
-        ) : (
-          content
-        )
-      }
+    <BaseButton {...rest} {...pressStretchControl(stretch, props, look)}>
+      <PressStretchContent stretch={stretch} layout={ICON_CONTENT}>
+        {content}
+      </PressStretchContent>
     </BaseButton>
   );
 }

@@ -31,7 +31,7 @@ import { pressSink, pressTransition } from "./lib/motion";
 import {
   PressStretchContent,
   pressStretch,
-  pressStretchHost,
+  pressStretchControl,
   pressStretchOwnsPress,
   withoutPressTransform,
 } from "./lib/press-stretch";
@@ -149,7 +149,6 @@ export function Toggle(props: ToggleProps) {
   };
   const look = toggleLook(options);
   const stretch = pressStretch({ compact: true });
-  const host = pressStretchHost(stretch, props);
   const content =
     typeof kids === "string" ? (
       <Text style={toggleLabel(() => props.pressed, options)}>{kids}</Text>
@@ -159,33 +158,13 @@ export function Toggle(props: ToggleProps) {
   return (
     <BaseToggle
       {...rest}
-      {...host}
+      {...pressStretchControl(stretch, props, look)}
       onChange={change}
-      onPressDown={() => {
-        if (!props.disabled) stretch.down();
-        props.onPressDown?.();
-      }}
-      onPressUp={() => {
-        stretch.up();
-        props.onPressUp?.();
-      }}
-      hitSlop={props.hitSlop ?? look.hitSlop}
-      style={[look.style, props.style ?? null, stretch.surfaceStyle]}
-      hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
-      activeStyle={[look.activeStyle ?? null, props.activeStyle ?? null]}
-      focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
       pressedStyle={[look.pressedStyle, props.pressedStyle ?? null]}
-      disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
     >
-      {() =>
-        stretch.on ? (
-          <PressStretchContent stretch={stretch} layout={TOGGLE_CONTENT}>
-            {content}
-          </PressStretchContent>
-        ) : (
-          content
-        )
-      }
+      <PressStretchContent stretch={stretch} layout={TOGGLE_CONTENT}>
+        {content}
+      </PressStretchContent>
     </BaseToggle>
   );
 }
