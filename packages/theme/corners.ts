@@ -26,42 +26,45 @@ type CornerStyle = Pick<
   | "borderBottomLeftRadius"
 >;
 
-const CORNER_KEYS = [
-  "borderRadius",
+const PER_CORNER_KEYS = [
   "borderTopLeftRadius",
   "borderTopRightRadius",
   "borderBottomRightRadius",
   "borderBottomLeftRadius",
 ] as const satisfies readonly (keyof CornerStyle)[];
 
+function normalizeCorner(radius: number): number {
+  if (!Number.isFinite(radius)) return 0;
+  return radius >= CAPSULE_RADIUS ? CAPSULE_CORNER : Math.max(radius, 0);
+}
+
 /**
  * Read the corner radii a frame's style draws: nested styles are read in order (a later one wins),
- * a per-corner value beats the flat `borderRadius`, and an absent one is square. Capsule radii
- * become `CAPSULE_CORNER`.
+ * a per-corner value beats the flat `borderRadius` on the same style object (while a later
+ * `borderRadius` overrides earlier per-corner values), and an absent or non-finite one is square.
+ * Finite capsule radii become `CAPSULE_CORNER`.
  */
 export function resolveFrameCorners(style: StyleProp<ViewStyle> | undefined): FrameCorners {
-  const stated: CornerStyle = {};
+  const corners: [number, number, number, number] = [0, 0, 0, 0];
   const read = (part: StyleProp<ViewStyle>) => {
     if (part == null || part === false) return;
     if (Array.isArray(part)) {
       for (const item of part) read(item);
       return;
     }
-    const fields = part as ViewStyle;
-    for (const key of CORNER_KEYS) {
-      const value = fields[key];
-      if (value !== undefined) stated[key] = value;
+    const fields = part as CornerStyle;
+    if (fields.borderRadius !== undefined) {
+      const r = normalizeCorner(fields.borderRadius);
+      corners[0] = r;
+      corners[1] = r;
+      corners[2] = r;
+      corners[3] = r;
+    }
+    for (let i = 0; i < PER_CORNER_KEYS.length; i++) {
+      const value = fields[PER_CORNER_KEYS[i]!];
+      if (value !== undefined) corners[i] = normalizeCorner(value);
     }
   };
   read(style);
-  const corner = (own: number | undefined) => {
-    const radius = own ?? stated.borderRadius ?? 0;
-    return radius >= CAPSULE_RADIUS ? CAPSULE_CORNER : Math.max(radius, 0);
-  };
-  return [
-    corner(stated.borderTopLeftRadius),
-    corner(stated.borderTopRightRadius),
-    corner(stated.borderBottomRightRadius),
-    corner(stated.borderBottomLeftRadius),
-  ];
+  return corners;
 }

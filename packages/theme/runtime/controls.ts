@@ -233,6 +233,28 @@ const RESOLVERS: ResolverMap = {
     const [bw, bh] = knob;
     const [pw, ph] = knobPressed;
     const feedbackKind = pw === bw && ph === bh ? ("none" as const) : ("expand" as const);
+    const shadow = resolveShadow(sw.knob.shadow);
+    const buildKnobStyle = (checked: boolean): ViewStyle => {
+      const bg = resolveColor(
+        checked && sw.knob.checkedBackground ? sw.knob.checkedBackground : sw.knob.background,
+      );
+      const border = resolveColor(
+        checked && sw.knob.checkedBorder ? sw.knob.checkedBorder : sw.knob.border,
+      );
+      const grad =
+        checked && sw.knob.checkedGradient !== undefined
+          ? sw.knob.checkedGradient
+          : sw.knob.gradient;
+      const resolvedGrad = readMode(grad ?? null);
+      return {
+        ...(bg !== null ? { backgroundColor: bg } : {}),
+        ...(border !== null ? { borderColor: border } : {}),
+        backgroundImage: resolvedGrad ? resolveTokenAliases(resolvedGrad) : "none",
+        ...(shadow !== undefined ? { boxShadow: shadow } : {}),
+      };
+    };
+    const offStyle = buildKnobStyle(false);
+    const onStyle = buildKnobStyle(true);
     return {
       width: track[0],
       height: track[1],
@@ -253,26 +275,7 @@ const RESOLVERS: ResolverMap = {
       knobPressedWidth: knobPressed[0],
       knobPressedHeight: knobPressed[1],
       feedback: feedbackKind,
-      knobStyle(checked: boolean): ViewStyle {
-        const bg = resolveColor(
-          checked && sw.knob.checkedBackground ? sw.knob.checkedBackground : sw.knob.background,
-        );
-        const border = resolveColor(
-          checked && sw.knob.checkedBorder ? sw.knob.checkedBorder : sw.knob.border,
-        );
-        const grad =
-          checked && sw.knob.checkedGradient !== undefined
-            ? sw.knob.checkedGradient
-            : sw.knob.gradient;
-        const resolvedGrad = readMode(grad ?? null);
-        const shadow = resolveShadow(sw.knob.shadow);
-        return {
-          ...(bg !== null ? { backgroundColor: bg } : {}),
-          ...(border !== null ? { borderColor: border } : {}),
-          backgroundImage: resolvedGrad ? resolveTokenAliases(resolvedGrad) : "none",
-          ...(shadow !== undefined ? { boxShadow: shadow } : {}),
-        };
-      },
+      knobStyle: (checked: boolean): ViewStyle => (checked ? onStyle : offStyle),
     };
   },
   rail(c) {

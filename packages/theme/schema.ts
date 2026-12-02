@@ -228,12 +228,14 @@ export interface SurfaceEffectSpec {
   readonly kind: SurfaceEffectKind;
   /** Effect strength in (0, 1]; defaults per kind. */
   readonly intensity?: number;
-  /** Physical optics of a `liquid-glass` effect; defaults to the built-in shader's values. */
+  /** Physical optics of a built-in `liquid-glass` effect; defaults to the built-in shader's values. Ignored when `wgsl` is set. */
   readonly optics?: SurfaceOpticsSpec;
   /** Optional custom WGSL `fn shade(uv: vec2f) -> vec4f` source overriding the built-in shader. */
   readonly wgsl?: string;
   /** What a custom `wgsl` reads; defaults to the kind's built-in shader. */
   readonly sample?: SurfaceSample;
+  /** How far, in points, a custom `wgsl` shader may sample outside the view; only applies when `wgsl` is set, defaulting to `0`. */
+  readonly maxSampleOffset?: number;
 }
 
 /** The 11 pure structural surfaces (`hover`, `pressed`, `disabled` live in `feedback`; `knob` in controls). */

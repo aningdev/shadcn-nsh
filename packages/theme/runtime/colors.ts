@@ -102,11 +102,6 @@ export function alpha(color: string, a: number): string {
 
 const relativeAlpha = /oklch\(from \{([a-z0-9-]+)\} l c h \/ ([\d.]+)\)/g;
 
-const atAlpha = (color: string, a: number) =>
-  `${color.slice(0, 7)}${Math.round(a * 255)
-    .toString(16)
-    .padStart(2, "0")}`;
-
 export function resolveTokenAliases(value: string): string {
   const m = cache();
   const cached = m.aliases.get(value);
@@ -119,15 +114,15 @@ export function resolveTokenAliases(value: string): string {
 function aliases(value: string): string {
   return value
     .replace(relativeAlpha, (whole, name: string, a: string) => {
-      const c = token(name as keyof Tokens);
-      return typeof c === "string" ? atAlpha(c, Number(a)) : whole;
+      const c = readToken(name);
+      return typeof c === "string" ? alpha(c, Number(a)) : whole;
     })
     .replace(/var\(--([a-z0-9-]+)\)/g, (whole, name: string) => {
-      const c = token(name as keyof Tokens);
+      const c = readToken(name);
       return typeof c === "string" ? c : whole;
     })
     .replace(/\{([a-z0-9-]+)\}/g, (whole, name: string) => {
-      const c = token(name as keyof Tokens);
+      const c = readToken(name);
       return typeof c === "string" ? c : whole;
     });
 }
@@ -236,7 +231,7 @@ function resolveColor0(expr: ModeOrFlat<ColorExpr | "none" | null> | undefined):
   const unwrapped = readMode(expr);
   if (unwrapped === null || unwrapped === "none") return null;
   if (typeof unwrapped === "string") {
-    if (THEME_COLOR_TOKENS.has(unwrapped)) return token(unwrapped as keyof Tokens) as string;
+    if (THEME_COLOR_TOKENS.has(unwrapped)) return readToken(unwrapped) as string;
     return resolveTokenAliases(unwrapped);
   }
   if ("tint" in unwrapped) {
@@ -244,7 +239,7 @@ function resolveColor0(expr: ModeOrFlat<ColorExpr | "none" | null> | undefined):
   }
   if ("color" in unwrapped) {
     const base = THEME_COLOR_TOKENS.has(unwrapped.color)
-      ? (token(unwrapped.color as keyof Tokens) as string)
+      ? (readToken(unwrapped.color) as string)
       : resolveTokenAliases(unwrapped.color);
     return unwrapped.alpha === undefined ? base : alpha(base, unwrapped.alpha);
   }

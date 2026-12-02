@@ -238,14 +238,23 @@ export function surfaceBody(role: SurfaceRole): ResolvedSurface {
  * `borderBottom` draw. What a control rests in as its shade (`field.shade`, `button.shade`, ...).
  */
 export function surfaceShadow(role: SurfaceRole): ViewStyle["boxShadow"] {
-  return compileSurfaceLayer0(mergeSurfaceSpec(activeSpec().surfaces[role]), {
+  const m = cache();
+  if (m.shadows.has(role)) return m.shadows.get(role);
+  const out = compileSurfaceLayer0(mergeSurfaceSpec(activeSpec().surfaces[role]), {
     edges: false,
   }).style.boxShadow;
+  m.shadows.set(role, out);
+  return out;
 }
 
 /** Whether a surface draws a bevel: a top or bottom side in a color other than its `border`. */
 export function surfaceHasEdgeLine(role: SurfaceRole): boolean {
-  return edgeLines(mergeSurfaceSpec(activeSpec().surfaces[role])).length > 0;
+  const m = cache();
+  const cached = m.edgeFlags.get(role);
+  if (cached !== undefined) return cached;
+  const out = edgeLines(mergeSurfaceSpec(activeSpec().surfaces[role])).length > 0;
+  m.edgeFlags.set(role, out);
+  return out;
 }
 
 /**
@@ -253,7 +262,12 @@ export function surfaceHasEdgeLine(role: SurfaceRole): boolean {
  * The terminal draws no material, so no surface is translucent there.
  */
 export function surfaceIsTranslucent(role: SurfaceRole): boolean {
-  return !terminal && mergeSurfaceSpec(activeSpec().surfaces[role]).material != null;
+  const m = cache();
+  const cached = m.translucentFlags.get(role);
+  if (cached !== undefined) return cached;
+  const out = !terminal && mergeSurfaceSpec(activeSpec().surfaces[role]).material != null;
+  m.translucentFlags.set(role, out);
+  return out;
 }
 
 /** Width in points for a surface border (`0` when `"transparent"` or absent, else `stroke.hairline`). */
@@ -361,7 +375,7 @@ export function resolveEdge(expr: FaceExpr): { borderColor: string; lines: Inset
   if (typeof expr === "object" && "surface" in expr) {
     const layer = mergeSurfaceSpec(activeSpec().surfaces[expr.surface]);
     const lines = edgeLines(layer);
-    return { borderColor: resolveColor(layer.border) ?? colors.border, lines };
+    return { borderColor: resolveColor(layer.border) ?? "transparent", lines };
   }
   const color = resolveColor(expr);
   return color === null ? null : { borderColor: color, lines: [] };

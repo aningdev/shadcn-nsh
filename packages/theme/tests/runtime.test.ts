@@ -1,0 +1,326 @@
+import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
+
+import { defineTheme, type NshThemeFile } from "../schema";
+import { controlHeights, controlSpacing } from "../terminal-metrics";
+import { apple, nshGallery, shadcn, winui } from "../themes";
+
+// Minimal reactive NSH mock installed before dynamically importing `../runtime/*`.
+type Listener = () => void;
+let currentFlush: Listener | null = null;
+
+function makeSignal<T>(initial: T) {
+  let value = initial;
+  const listeners = new Set<Listener>();
+  const getter = (() => {
+    if (currentFlush) listeners.add(currentFlush);
+    return value;
+  }) as (() => T) & { set(next: T): void };
+  getter.set = (next: T) => {
+    if (Object.is(value, next)) return;
+    value = next;
+    for (const fn of [...listeners]) fn();
+  };
+  return getter;
+}
+
+function makeComputed<T>(fn: () => T): () => T {
+  let dirty = true;
+  let cached: T;
+  const markDirty = () => {
+    dirty = true;
+  };
+  return () => {
+    if (dirty) {
+      const prev = currentFlush;
+      currentFlush = markDirty;
+      try {
+        cached = fn();
+        dirty = false;
+      } finally {
+        currentFlush = prev;
+      }
+    }
+    return cached;
+  };
+}
+
+function runEffect(fn: () => void | (() => void)): void {
+  let cleanup: void | (() => void);
+  const run = () => {
+    if (typeof cleanup === "function") cleanup();
+    const prev = currentFlush;
+    currentFlush = run;
+    try {
+      cleanup = fn();
+    } finally {
+      currentFlush = prev;
+    }
+  };
+  run();
+}
+
+const colorSchemeSig = makeSignal<"light" | "dark">("light");
+const reduceMotionSig = makeSignal(false);
+let activeThemeFile: NshThemeFile = nshGallery.theme;
+const tokenCalls = new Map<string, number>();
+
+await mock.module("nsh", () => ({
+  platform: { os: "macos", desktop: true, idiom: "desktop" },
+  colorScheme: () => colorSchemeSig(),
+  reduceMotion: () => reduceMotionSig(),
+  signal: <T>(initial: T) => makeSignal(initial),
+  computed: <T>(fn: () => T) => makeComputed(fn),
+  effect: (fn: () => void | (() => void)) => runEffect(fn),
+  setTheme: (theme: NshThemeFile | null) => {
+    activeThemeFile = theme ?? nshGallery.theme;
+  },
+  token: (name: string) => {
+    tokenCalls.set(name, (tokenCalls.get(name) ?? 0) + 1);
+    const mode = colorSchemeSig();
+    if (name in activeThemeFile.cssVars.theme) {
+      const raw = activeThemeFile.cssVars.theme[name];
+      if (name.startsWith("radius")) return Number.parseFloat(raw ?? "0");
+      return raw;
+    }
+    return activeThemeFile.cssVars[mode][name];
+  },
+  createAnimatedValue: (initial = 0) => {
+    let val = initial;
+    return {
+      get value() {
+        return val;
+      },
+      set(next: number) {
+        val = next;
+      },
+      timing(to: number) {
+        val = to;
+        return Promise.resolve({ finished: true });
+      },
+      spring(to: number) {
+        val = to;
+        return Promise.resolve({ finished: true });
+      },
+    };
+  },
+  Easing: {
+    out: (f: (t: number) => number) => f,
+    in: (f: (t: number) => number) => f,
+    inOut: (f: (t: number) => number) => f,
+    cubic: (t: number) => t,
+    bezier: () => (t: number) => t,
+  },
+}));
+
+const stateMod = await import("../runtime/state");
+const colorsMod = await import("../runtime/colors");
+const surfacesMod = await import("../runtime/surfaces");
+const controlsMod = await import("../runtime/controls");
+const motionMod = await import("../runtime/motion");
+
+const { selectTheme } = stateMod;
+const { alpha, colors, readToken, resolveColor, resolveTokenAliases } = colorsMod;
+const {
+  resolveEdge,
+  surface,
+  surfaceBody,
+  surfaceHasEdgeLine,
+  surfaceIsTranslucent,
+  surfaceShadow,
+} = surfacesMod;
+const { control } = controlsMod;
+const { follow, motion } = motionMod;
+
+describe("theme runtime caching, edge resolution, colors & controls", () => {
+  beforeEach(() => {
+    colorSchemeSig.set("light");
+    reduceMotionSig.set(false);
+    selectTheme(null);
+    tokenCalls.clear();
+  });
+
+  afterEach(() => {
+    colorSchemeSig.set("light");
+    reduceMotionSig.set(false);
+    selectTheme(null);
+  });
+
+  test("surface, surfaceBody, surfaceShadow, surfaceHasEdgeLine and surfaceIsTranslucent hit cache and invalidate on theme/mode/motion change", () => {
+    const c1 = surface("card");
+    const c2 = surface("card");
+    expect(c1).toBe(c2);
+
+    const b1 = surfaceBody("card");
+    const b2 = surfaceBody("card");
+    expect(b1).toBe(b2);
+
+    const s1 = surfaceShadow("raised");
+    const s2 = surfaceShadow("raised");
+    expect(s1).toBe(s2);
+
+    expect(surfaceHasEdgeLine("raised")).toBe(false);
+    expect(surfaceIsTranslucent("glass")).toBe(false);
+
+    // Theme with edge lines (winui) and translucent glass (apple)
+    selectTheme(winui);
+    expect(surface("card")).not.toBe(c1);
+    expect(surfaceBody("card")).not.toBe(b1);
+    expect(surfaceHasEdgeLine("raised")).toBe(true);
+    expect(surfaceHasEdgeLine("raised")).toBe(true);
+    expect(surfaceShadow("raised")).toBe("none");
+    expect(surfaceShadow("raised")).toBe("none");
+
+    selectTheme(apple);
+    expect(surfaceIsTranslucent("glass")).toBe(true);
+    expect(surfaceIsTranslucent("card")).toBe(false);
+    expect(surface("glass").effect).not.toBeNull();
+
+    // Appearance change invalidates memo tables
+    const appleLightCard = surface("card");
+    const appleLightShadow = surfaceShadow("raised");
+    colorSchemeSig.set("dark");
+    expect(surface("card")).not.toBe(appleLightCard);
+    expect(surfaceShadow("raised")).not.toBe(appleLightShadow);
+
+    // Reduced motion change invalidates memo tables and disables surface effects & transitions
+    reduceMotionSig.set(true);
+    expect(surface("glass").effect).toBeNull();
+    expect(motion.transition("opacity", "fast")).toEqual({ transitionProperty: "none" });
+
+    // Surface with shadow: undefined caches the undefined result via Map.has
+    const unshadowed = {
+      ...nshGallery,
+      id: "unshadowed",
+      spec: {
+        ...nshGallery.spec,
+        surfaces: {
+          ...nshGallery.spec.surfaces,
+          card: { background: "card" as const },
+        },
+      },
+    };
+    selectTheme(unshadowed);
+    tokenCalls.clear();
+    expect(surfaceShadow("card")).toBeUndefined();
+    const afterFirstRead = tokenCalls.get("card") ?? 0;
+    expect(afterFirstRead).toBe(1);
+    expect(surfaceShadow("card")).toBeUndefined();
+    expect(tokenCalls.get("card")).toBe(afterFirstRead);
+  });
+
+  test("resolveEdge with border: null returns transparent rather than falling back to colors.border", () => {
+    const borderless = defineTheme({
+      id: "borderless-probe",
+      label: "Borderless Probe",
+      extends: nshGallery.spec,
+      surfaces: {
+        raised: { border: null, light: { border: null }, dark: { border: null } },
+        card: {
+          border: null,
+          light: { border: null },
+          dark: { border: null },
+          borderBottom: "line",
+        },
+      },
+      controls: {
+        button: {
+          outline: { edge: { surface: "raised" } },
+          secondary: { edge: { surface: "raised" } },
+        },
+      },
+    });
+
+    selectTheme(borderless);
+    expect(resolveEdge({ surface: "raised" })).toEqual({
+      borderColor: "transparent",
+      lines: [],
+    });
+    expect(resolveEdge({ surface: "card" })).toEqual({
+      borderColor: "transparent",
+      lines: [{ x: 0, y: -1, color: colors.line, inset: true }],
+    });
+
+    const btn = control("button");
+    expect(btn.outlineEdge).toBe("transparent");
+    expect(btn.outline.edge.borderColor).toBe("transparent");
+    expect(btn.secondary.style.borderColor).toBe("transparent");
+  });
+
+  test("relativeAlpha handles oklch(...) tokens via alpha() and routes alias/color reads through readToken cache", () => {
+    selectTheme(shadcn);
+    tokenCalls.clear();
+
+    const primaryVal = readToken("primary") as string;
+    expect(primaryVal.startsWith("oklch(")).toBe(true);
+    expect(tokenCalls.get("primary")).toBe(1);
+
+    // Relative alpha on an oklch() token produces color-mix(...) instead of broken hex slicing
+    expect(resolveColor("oklch(from {primary} l c h / 0.25)")).toBe(alpha(primaryVal, 0.25));
+    expect(resolveColor("oklch(from {primary} l c h / 1.5)")).toBe(alpha(primaryVal, 1));
+    expect(
+      resolveTokenAliases("linear-gradient(180deg, oklch(from {primary} l c h / 0.4), {primary})"),
+    ).toBe(`linear-gradient(180deg, ${alpha(primaryVal, 0.4)}, ${primaryVal})`);
+
+    // Repeated direct token colors hit m.tokens without extra NSH token() calls
+    expect(resolveColor("primary")).toBe(primaryVal);
+    expect(resolveColor({ color: "primary", alpha: 0.5 })).toBe(alpha(primaryVal, 0.5));
+    expect(colors.primary).toBe(primaryVal);
+    expect(tokenCalls.get("primary")).toBe(1);
+
+    // var(--name) alias also routes through readToken cache
+    expect(resolveTokenAliases("var(--primary)")).toBe(primaryVal);
+    expect(tokenCalls.get("primary")).toBe(1);
+  });
+
+  test("control('switch').knobStyle(true/false) returns precomputed stable references per epoch", () => {
+    const sw = control("switch");
+    const off1 = sw.knobStyle(false);
+    const off2 = sw.knobStyle(false);
+    const on1 = sw.knobStyle(true);
+    const on2 = sw.knobStyle(true);
+
+    expect(off1).toBe(off2);
+    expect(on1).toBe(on2);
+    expect(off1.backgroundImage).toContain("linear-gradient");
+    expect(on1.backgroundImage).toBe("none");
+
+    // Theme with checkedBackground/checkedBorder returns distinct precomputed off/on styles
+    selectTheme(winui);
+    const winSw = control("switch");
+    expect(winSw.knobStyle(false)).toBe(winSw.knobStyle(false));
+    expect(winSw.knobStyle(true)).toBe(winSw.knobStyle(true));
+    expect(winSw.knobStyle(false)).not.toBe(off1);
+    expect(winSw.knobStyle(false).backgroundColor).not.toBe(winSw.knobStyle(true).backgroundColor);
+  });
+
+  test("follow() evaluates target() only once before entering effect()", () => {
+    const count = makeSignal(1);
+    let reads = 0;
+    const anim = follow(() => {
+      reads += 1;
+      return count();
+    }, motion.fast);
+
+    // 1 initial read before effect() + 1 read inside initial effect() run = 2 total (not 3)
+    expect(reads).toBe(2);
+    expect(anim.value).toBe(1);
+
+    count.set(5);
+    expect(reads).toBe(3);
+    expect(anim.value).toBe(5);
+  });
+
+  test("terminal metrics return stable frozen cached objects", () => {
+    const h1 = controlHeights(true, { sm: 24, md: 32, lg: 40 }, 16);
+    const h2 = controlHeights(true, { sm: 20, md: 28, lg: 36 }, 16);
+    expect(h1).toBe(h2);
+    expect(h1).toEqual({ sm: 16, md: 16, lg: 16 });
+    expect(Object.isFrozen(h1)).toBe(true);
+
+    const s1 = controlSpacing(true, { padding: 10, gap: 6 }, 8);
+    const s2 = controlSpacing(true, { padding: 12, gap: 4 }, 8);
+    expect(s1).toBe(s2);
+    expect(s1).toEqual({ padding: 8, gap: 8 });
+    expect(Object.isFrozen(s1)).toBe(true);
+  });
+});

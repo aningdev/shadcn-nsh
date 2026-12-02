@@ -67,13 +67,44 @@ describe("built-in surface and transition shaders", () => {
     expect(acrylic).not.toContain("sd_round_box");
   });
 
-  test("dissolve and radial-wipe read progress and both sides", () => {
+  test("dissolve and radial-wipe read progress and both sides, and clamp endpoints cleanly", () => {
     for (const kind of ["dissolve", "radial-wipe"] as const) {
       const source = TRANSITION_SHADERS[kind].source;
       expect(source, kind).toContain("fn shade(uv: vec2f) -> vec4f");
       expect(source, kind).toContain("nsh.progress");
       expect(source, kind).toContain("sample_from");
       expect(source, kind).toContain("sample_to");
+    }
+
+    const dissolve = TRANSITION_SHADERS.dissolve.source;
+    expect(dissolve).toContain("let edge = mix(-0.06, 1.06, nsh.progress);");
+    expect(dissolve).toContain("smoothstep(edge - 0.06, edge + 0.06, n)");
+
+    const radial = TRANSITION_SHADERS["radial-wipe"].source;
+    expect(radial).toContain("let max_d = length(vec2f(aspect * 0.5, 0.5));");
+    expect(radial).toContain("let reach = mix(-0.12, max_d, nsh.progress);");
+    expect(radial).toContain("smoothstep(reach, reach + 0.12, d)");
+
+    // Mathematical endpoint verification matching the WGSL formulas across arbitrary aspect ratios.
+    const smoothstep = (e0: number, e1: number, x: number) => {
+      const u = Math.min(Math.max((x - e0) / (e1 - e0), 0), 1);
+      return u * u * (3 - 2 * u);
+    };
+    const mix = (a: number, b: number, p: number) => a + (b - a) * p;
+
+    for (const n of [0, 0.5, 1]) {
+      const e0 = mix(-0.06, 1.06, 0);
+      expect(1 - smoothstep(e0 - 0.06, e0 + 0.06, n)).toBe(0);
+      const e1 = mix(-0.06, 1.06, 1);
+      expect(1 - smoothstep(e1 - 0.06, e1 + 0.06, n)).toBe(1);
+    }
+
+    for (const aspect of [0.5, 1, 16 / 9, 21 / 9, 4]) {
+      const maxD = Math.hypot(aspect * 0.5, 0.5);
+      const r0 = mix(-0.12, maxD, 0);
+      expect(1 - smoothstep(r0, r0 + 0.12, 0)).toBe(0);
+      const r1 = mix(-0.12, maxD, 1);
+      expect(1 - smoothstep(r1, r1 + 0.12, maxD)).toBe(1);
     }
   });
 
@@ -128,6 +159,30 @@ describe("built-in surface and transition shaders", () => {
       // A custom source states its own `struct Uniforms`, so it is handed none it did not ask for.
       frameCorner: false,
     });
+
+    // A custom wgsl on liquid-glass must not receive built-in optics uniforms or the 6pt budget.
+    const customGlass = resolveSurfaceEffect({ kind: "liquid-glass", wgsl }, "light");
+    expect(customGlass).toEqual({
+      source: wgsl,
+      uniforms: { intensity: 0.35 },
+      maxSampleOffset: 0,
+      sample: "backdrop",
+      frameCorner: false,
+    });
+
+    // A custom wgsl can state its own maxSampleOffset; built-in shaders ignore it.
+    const customWithOffset = resolveSurfaceEffect(
+      { kind: "liquid-glass", wgsl, maxSampleOffset: 10 },
+      "light",
+    );
+    expect(customWithOffset?.maxSampleOffset).toBe(10);
+    expect(customWithOffset?.uniforms).toEqual({ intensity: 0.35 });
+
+    const builtInWithOffset = resolveSurfaceEffect(
+      { kind: "specular-rim", maxSampleOffset: 10 },
+      "light",
+    );
+    expect(builtInWithOffset?.maxSampleOffset).toBe(0);
   });
 
   test("optics resolve per appearance, pick the profile, and set the sample budget", () => {
@@ -185,8 +240,12 @@ describe("built-in surface and transition shaders", () => {
         borderBottomRightRadius: 0,
       }),
     ).toEqual([26, 6, 0, 6]);
-    // Nested styles are read in order, a later one winning.
+    // Nested styles are read in order, a later one winning (including flat overriding per-corner).
     expect(corner([{ borderRadius: 6 }, { borderTopRightRadius: 12 }])).toEqual([6, 12, 6, 6]);
+    expect(corner([{ borderTopLeftRadius: 20 }, { borderRadius: 8 }])).toEqual([8, 8, 8, 8]);
+    expect(
+      corner([{ borderTopLeftRadius: 20 }, { borderRadius: 8, borderBottomRightRadius: 4 }]),
+    ).toEqual([8, 8, 4, 8]);
     // A capsule crosses as the sentinel; the shader takes half the frame's shorter side.
     expect(corner({ borderRadius: CAPSULE_RADIUS })).toEqual([-1, -1, -1, -1]);
     expect(corner({ borderRadius: 12, borderTopLeftRadius: CAPSULE_RADIUS })).toEqual([
@@ -194,6 +253,17 @@ describe("built-in surface and transition shaders", () => {
     ]);
     expect(corner(undefined)).toEqual([0, 0, 0, 0]);
     expect(resolveFrameCorners({ borderRadius: -4 })).toEqual([0, 0, 0, 0]);
+    // Non-finite radii fall back to 0 rather than NaN or triggering capsule sentinel.
+    expect(resolveFrameCorners({ borderRadius: Number.NaN })).toEqual([0, 0, 0, 0]);
+    expect(resolveFrameCorners({ borderRadius: Number.POSITIVE_INFINITY })).toEqual([0, 0, 0, 0]);
+    expect(resolveFrameCorners({ borderRadius: Number.NEGATIVE_INFINITY })).toEqual([0, 0, 0, 0]);
+    expect(
+      resolveFrameCorners({
+        borderRadius: 10,
+        borderTopRightRadius: Number.NaN,
+        borderBottomLeftRadius: Number.POSITIVE_INFINITY,
+      }),
+    ).toEqual([10, 0, 10, 0]);
 
     // An effect that does not read the corner keeps exactly its uniforms.
     const acrylic = resolveSurfaceEffect({ kind: "acrylic-noise" }, "light")!;
