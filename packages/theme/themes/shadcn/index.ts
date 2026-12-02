@@ -215,6 +215,48 @@ export const shadcn = defineTheme({
       "Do not add backdrop blur, specular rim highlights, or press shrink to flat shadcn surfaces.",
     ],
     contrastWaivers: [
+      {
+        fg: "field.edge",
+        bg: "background",
+        source:
+          "shadcn neutral `input` (oklch 0.922) as shipped upstream; the control fill does not separate from this ground, so the edge stays below 3:1",
+      },
+      {
+        fg: "field.edge",
+        bg: "card",
+        source:
+          "shadcn neutral `input` (oklch 0.922) as shipped upstream; the control fill does not separate from this ground, so the edge stays below 3:1",
+      },
+      {
+        fg: "choice.edge",
+        bg: "background",
+        source:
+          "shadcn neutral `input` (oklch 0.922) as shipped upstream; the control fill does not separate from this ground, so the edge stays below 3:1",
+      },
+      {
+        fg: "choice.edge",
+        bg: "card",
+        source:
+          "shadcn neutral `input` (oklch 0.922) as shipped upstream; the control fill does not separate from this ground, so the edge stays below 3:1",
+      },
+      {
+        fg: "ring",
+        bg: "background",
+        source:
+          "shadcn neutral `input` (oklch 0.922) and `ring` (neutral 50%) as shipped upstream; the edge is a hairline beside a visible fill and shadow",
+      },
+      {
+        fg: "ring",
+        bg: "card",
+        source:
+          "shadcn neutral `input` (oklch 0.922) and `ring` (neutral 50%) as shipped upstream; the edge is a hairline beside a visible fill and shadow",
+      },
+      {
+        fg: "ring",
+        bg: "popover",
+        source:
+          "shadcn neutral `input` (oklch 0.922) and `ring` (neutral 50%) as shipped upstream; the edge is a hairline beside a visible fill and shadow",
+      },
       { fg: "muted-foreground", bg: "muted", source: "shadcn neutral muted-foreground on muted" },
       {
         fg: "muted-foreground",

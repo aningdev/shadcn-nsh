@@ -448,6 +448,12 @@ export const winui = defineTheme({
     donts: ["Do not substitute continuous squircle corners for WinUI 3's circular corners."],
     contrastWaivers: [
       {
+        fg: "field.edge",
+        bg: "card",
+        source:
+          "WinUI ControlStrokeColorDefault / TextControlBorderBrush: a 1px stroke; the field fill does not separate from a card, so the stroke stays below 3:1",
+      },
+      {
         fg: "feedback.press.accent.foreground",
         bg: "feedback.press.accent.background",
         source: "WinUI TextOnAccentFillColorSecondary on AccentFillColorTertiary while pressed",

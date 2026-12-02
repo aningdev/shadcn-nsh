@@ -81,6 +81,65 @@ describe("themePairs", () => {
   });
 });
 
+describe("required tiers", () => {
+  const grey = "#8f8f8f"; // 3.2:1 on white
+  const onWhite = (tokens: Record<string, string>) =>
+    patchTheme({
+      tokens: { light: { ...nshGallery.spec.tokens.light, background: "#ffffff", ...tokens } },
+    });
+
+  test("a 3.2:1 non-text pair (focus ring) passes at the 3:1 tier", () => {
+    const hit = themePairs(onWhite({ ring: grey }), "light").find(
+      (r) => r.fg === "ring" && r.bg === "background",
+    );
+    expect(hit).toBeDefined();
+    expect(hit!.required).toBe(3);
+    expect(hit!.ratio).toBeGreaterThan(3.1);
+    expect(hit!.ratio).toBeLessThan(3.4);
+    expect(hit!.pass).toBe(true);
+  });
+
+  test("a 3.2:1 text pair fails at the 4.5:1 tier", () => {
+    const hit = themePairs(onWhite({ foreground: grey }), "light").find(
+      (r) => r.fg === "foreground" && r.bg === "background",
+    );
+    expect(hit).toBeDefined();
+    expect(hit!.required).toBe(4.5);
+    expect(hit!.ratio).toBeGreaterThan(3.1);
+    expect(hit!.pass).toBe(false);
+  });
+
+  const withField = (ground: string, edge: string) =>
+    patchTheme({
+      tokens: { light: { ...nshGallery.spec.tokens.light, background: "#ffffff" } },
+      controls: { field: { ground, edge: { color: edge, sides: true, bottom: edge } } },
+    });
+  const fieldEdgeOnPage = (entry: ReturnType<typeof patchTheme>) =>
+    themePairs(entry, "light").find((r) => r.fg === "field.edge" && r.bg === "background");
+
+  test("a faint edge on a fill that does not separate from the ground fails at 3:1", () => {
+    const hit = fieldEdgeOnPage(withField("#ffffff", "#eeeeee"));
+    expect(hit).toBeDefined();
+    expect(hit!.required).toBe(3);
+    expect(hit!.pass).toBe(false);
+  });
+
+  test("a faint edge on a fill that separates from the ground is not checked", () => {
+    expect(fieldEdgeOnPage(withField("#e0e0e0", "#eeeeee"))).toBeUndefined();
+  });
+
+  test("a bare control (fill none) is checked on its edge alone, a missing edge is not", () => {
+    const choice = patchTheme({
+      controls: { choice: { face: "none", edge: { color: "#eeeeee", width: 1 } } },
+    });
+    expect(themePairs(choice, "light").some((r) => r.fg === "choice.edge")).toBe(true);
+    const bare = patchTheme({
+      controls: { field: { edge: { color: "none", sides: false, bottom: "none" } } },
+    });
+    expect(themePairs(bare, "light").some((r) => r.fg === "field.edge")).toBe(false);
+  });
+});
+
 describe("themeFills", () => {
   test("translucent fill is composited over each ground and meets fillFloor", () => {
     const results = themeFills(apple, "light");
