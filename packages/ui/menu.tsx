@@ -31,12 +31,12 @@ import {
   surfaceShadow,
 } from "../theme";
 import {
-  Button,
   type ButtonProps,
   type ButtonSize,
   buttonLabel,
   buttonLook,
   type ButtonVariant,
+  popupTriggerButton,
 } from "./button";
 import { disabledStyle } from "./lib/feedback";
 import { ChevronLeft, ChevronRight, Icon } from "./lib/icons";
@@ -352,39 +352,8 @@ export function Menu(props: MenuProps) {
  * toggles on press. */
 export function MenuTrigger(props: MenuTriggerProps) {
   const ctx = useMenu();
-  // The trigger is an element, as an app hands one to `nsh/base` (`trigger={<View …>}`, the shape
-  // upstream's demos use): built here, and placed by the menu without building it again on every
-  // layout. A single element is the trigger itself — `nsh/base` hands its press, focus and open
-  // state to that element, and its own look, test id and name stay — so no view goes between
-  // them. Which host the trigger is follows its props: the `If`s below pick the square button, the
-  // button of a string child, or the element, so a `size` or an `icon` that arrives later draws
-  // the other host. Everything else is a JSX attribute or the spread's getter, read where the
-  // button draws it, so it too follows. Only the child's kind is read once, and a child's kind
-  // never changes (one that does arrives as a function, drawn as given).
-  const kids = props.children;
-  // `size` is the trigger's (it adds `"icon"`); the buttons below narrow it to a button's.
-  const button = props as Omit<MenuTriggerProps, "size"> & { size?: ButtonSize };
-  ctx.trigger.set(
-    <If
-      when={props.size === "icon"}
-      else={
-        <If when={typeof kids === "string" || props.icon != null} else={kids ?? <View />}>
-          <Button {...button} variant={props.variant ?? "secondary"} expanded={ctx.open()} />
-        </If>
-      }
-    >
-      <Button
-        {...button}
-        variant={props.variant ?? "secondary"}
-        size="default"
-        accessibilityLabel={
-          props.accessibilityLabel ?? (typeof kids === "string" ? kids : undefined)
-        }
-        expanded={Boolean(props.selected) || ctx.open()}
-        style={[{ width: controlHeight.md, paddingHorizontal: 0 }, props.style ?? null]}
-      />
-    </If>,
-  );
+  // The trigger is the element `popupTriggerButton` builds: a button of its own, or the child itself.
+  ctx.trigger.set(popupTriggerButton(props, () => ctx.open()));
   // No layout node: a zero-size view would still take a flex `gap` in a row of triggers.
   return null;
 }

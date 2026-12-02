@@ -84,8 +84,16 @@ function moduleAt(file: string): Module {
       localTypes.set(name, node);
       if (exported) types.set(name, node);
     }
+    // A component is named in PascalCase; a lower-case helper (`popupTriggerButton`) has no axes
+    // of its own, even when it takes props that carry another component's.
     if (exported && (node.type === "FunctionDeclaration" || node.type === "VariableDeclaration")) {
-      functions.push(node);
+      const names =
+        node.type === "FunctionDeclaration"
+          ? [((node.id as Node | null)?.name as string | undefined) ?? ""]
+          : ((node.declarations as Node[]) ?? []).map(
+              (d) => ((d.id as Node).name as string | undefined) ?? "",
+            );
+      if (names.some((name) => /^[A-Z]/.test(name))) functions.push(node);
     }
   }
   return { file, source, types, localTypes, imports, functions };

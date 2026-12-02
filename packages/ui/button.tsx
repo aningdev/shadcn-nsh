@@ -258,6 +258,54 @@ export function RoundButton(props: RoundButtonProps) {
 }
 
 /**
+ * The props of a popup's trigger part (`MenuTrigger`, `PopoverTrigger`): a button's, with
+ * `size="icon"` for a square one and a string child as its label.
+ */
+type PopupTrigger = Omit<ButtonProps, "children" | "size"> & {
+  size?: ButtonSize | "icon";
+  children?: string | JSX.Element;
+};
+
+/**
+ * The element a popup's trigger part hands `nsh/base`, built once where the part is made and
+ * placed by the popup without building it again on every layout. A single element is the trigger
+ * itself — `nsh/base` hands its press, focus and open state to that element, and its own look,
+ * test id and name stay — so no view goes between them. Which host it is follows the props: the
+ * `If`s pick the square button (`size="icon"`), the button of a string child or an `icon`, or the
+ * element child, so a `size` or an `icon` that arrives later draws the other host. Everything
+ * else is a JSX attribute or the spread's getter, read where the button draws it, so it too
+ * follows. Only the child's kind is read once, and a child's kind never changes (one that does
+ * arrives as a function, drawn as given). `open` is the popup's open state, the button's
+ * `expanded` fill.
+ */
+export function popupTriggerButton(props: PopupTrigger, open: () => boolean) {
+  const kids = props.children;
+  // `size` is the trigger's (it adds `"icon"`); the buttons below narrow it to a button's.
+  const button = props as Omit<PopupTrigger, "size"> & { size?: ButtonSize };
+  return (
+    <If
+      when={props.size === "icon"}
+      else={
+        <If when={typeof kids === "string" || props.icon != null} else={kids ?? <View />}>
+          <Button {...button} variant={props.variant ?? "secondary"} expanded={open()} />
+        </If>
+      }
+    >
+      <Button
+        {...button}
+        variant={props.variant ?? "secondary"}
+        size="default"
+        accessibilityLabel={
+          props.accessibilityLabel ?? (typeof kids === "string" ? kids : undefined)
+        }
+        expanded={Boolean(props.selected) || open()}
+        style={[{ width: controlHeight.md, paddingHorizontal: 0 }, props.style ?? null]}
+      />
+    </If>
+  );
+}
+
+/**
  * What a trigger's action takes: a string child wears the button, anything else presses where it
  * is. Every other view prop (`testID`, `class`, state styles, …) lands on the node it draws.
  */
