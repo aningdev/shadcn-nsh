@@ -13,12 +13,7 @@ import { colors, control, terminal } from "../theme";
 import { disabledClass } from "./lib/feedback";
 import { edgeClass, fieldCornerClass, fieldDrawn, fieldEdgeClass } from "./lib/field-edge";
 import { fieldLook as fieldWellLook, fieldSize } from "./lib/field-look";
-import {
-  joinFieldState,
-  useFieldDescribedBy,
-  useLabelName,
-  useLabelTarget,
-} from "./lib/field-state";
+import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { ChevronDown, ChevronUp, Icon, Minus, Plus, type IconNode } from "./lib/icons";
 import { motionClass } from "./lib/motion";
 import { joinClass, type Live } from "./lib/utils";
@@ -70,15 +65,13 @@ export function NumberInput(props: NumberInputProps) {
     invalid: () => !!props.invalid,
     disabled: () => !!props.disabled,
   });
-  const describedBy = useFieldDescribedBy();
   const fieldRef = signal<NumberInputRef | undefined>(undefined);
-  const key = useLabelTarget(() => props.id, {
+  // A `FieldLabel` or a `Label htmlFor` names it; the app's own name wins.
+  const control = useFieldControl(props, {
     focus: () => {
       if (!field.disabled()) fieldRef()?.focus();
     },
   });
-  // A `FieldLabel` or a `Label htmlFor` names it; the app's own name wins.
-  const name = useLabelName(key);
   const invalid = field.invalid;
   const look = numberInputLook({
     invalid,
@@ -99,8 +92,8 @@ export function NumberInput(props: NumberInputProps) {
         if (typeof props.ref === "function") props.ref(number);
       }}
       disabled={field.disabled()}
-      accessibilityLabel={props.accessibilityLabel ?? name()}
-      accessibilityDescribedBy={props.accessibilityDescribedBy ?? describedBy()}
+      accessibilityLabel={control.label()}
+      accessibilityDescribedBy={control.describedBy()}
       onFocus={() => {
         focused.set(true);
         props.onFocus?.();

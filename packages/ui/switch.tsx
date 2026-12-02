@@ -21,12 +21,7 @@ import {
 } from "../theme";
 import { choiceInvalidFocus } from "./lib/choice";
 import { disabledFade } from "./lib/feedback";
-import {
-  joinFieldState,
-  useFieldDescribedBy,
-  useLabelName,
-  useLabelTarget,
-} from "./lib/field-state";
+import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { cssMotion } from "./lib/motion";
 import { AsText, joinClass, type Live, read } from "./lib/utils";
@@ -83,7 +78,6 @@ export function Switch(props: SwitchProps) {
     invalid: () => !!props.invalid,
     disabled: () => !!props.disabled,
   });
-  const describedBy = useFieldDescribedBy();
   // The shell owns the value as well, so an uncontrolled `<Switch />` flips like a controlled one.
   const own = signal(false);
   const checked = () => props.checked ?? own();
@@ -95,13 +89,12 @@ export function Switch(props: SwitchProps) {
     if (!field.disabled() && checked() !== event.checked) selectionHaptic();
     commit(event);
   };
-  const key = useLabelTarget(() => props.id, {
+  const control = useFieldControl(props, {
     press: () => {
       if (field.disabled()) return;
       change({ checked: !checked() });
     },
   });
-  const name = useLabelName(key);
   const look = switchLook(checked, {
     size: () => props.size,
     disabled: field.disabled,
@@ -122,8 +115,8 @@ export function Switch(props: SwitchProps) {
             checked={checked()}
             onChange={change}
             disabled={field.disabled()}
-            accessibilityLabel={props.accessibilityLabel ?? name()}
-            accessibilityDescribedBy={props.accessibilityDescribedBy ?? describedBy()}
+            accessibilityLabel={control.label()}
+            accessibilityDescribedBy={control.describedBy()}
             hitSlop={props.hitSlop ?? (alone ? switchHitSlop(size()) : undefined)}
             focusVisibleStyle={[
               choiceInvalidFocus(

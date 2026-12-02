@@ -24,12 +24,7 @@ import {
   type ChoiceVariant,
 } from "./lib/choice";
 import { disabledStyle } from "./lib/feedback";
-import {
-  joinFieldState,
-  useFieldDescribedBy,
-  useLabelName,
-  useLabelTarget,
-} from "./lib/field-state";
+import { joinFieldState, useFieldControl, useLabelTarget } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { cssMotion } from "./lib/motion";
 import { AsText, joinClass, type Live, read } from "./lib/utils";
@@ -81,15 +76,13 @@ export function RadioGroup(props: RadioGroupProps) {
   const field = joinFieldState({ invalid: () => !!props.invalid });
   // The set is a field's one control: its label's text is the set's name, and the radios inside
   // keep their own. A label press has nothing to do here, so the registration only names it.
-  const key = useLabelTarget(() => undefined, {});
-  const name = useLabelName(key);
-  const describedBy = useFieldDescribedBy();
+  const control = useFieldControl(props, {}, () => undefined);
   return (
     <RadioInvalidContext.Provider value={field.invalid}>
       <BaseRadioGroup
         {...rest}
-        accessibilityLabel={props.accessibilityLabel ?? name()}
-        accessibilityDescribedBy={props.accessibilityDescribedBy ?? describedBy()}
+        accessibilityLabel={control.label()}
+        accessibilityDescribedBy={control.describedBy()}
       >
         {props.children}
       </BaseRadioGroup>

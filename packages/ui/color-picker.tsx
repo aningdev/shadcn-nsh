@@ -35,7 +35,7 @@ import {
 } from "../theme";
 import { IconButton, iconButtonLook } from "./button";
 import { fieldLook, fieldSize, fieldText } from "./lib/field-look";
-import { joinFieldState, useLabelName, useLabelTarget } from "./lib/field-state";
+import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { Check, ChevronDown, Copy, Icon, Pipette } from "./lib/icons";
 import { cssMotion } from "./lib/motion";
 import { MenuMark, menuIndicator, PopIn, popoverSurface } from "./lib/popup";
@@ -567,12 +567,15 @@ export function ColorPopover(props: ColorPopoverProps): JSX.Element {
   const field = joinFieldState({ disabled: () => !!props.disabled });
   const triggerRef = signal<ViewRef | undefined>(undefined);
   // The field's label names the trigger; the app's `name` names it when no label does.
-  const key = useLabelTarget(() => undefined, {
-    focus: () => {
-      if (!field.disabled()) triggerRef()?.focus();
+  const control = useFieldControl(
+    {},
+    {
+      focus: () => {
+        if (!field.disabled()) triggerRef()?.focus();
+      },
     },
-  });
-  const label = useLabelName(key);
+    () => undefined,
+  );
   return (
     <ColorPicker
       {...rest}
@@ -598,7 +601,7 @@ export function ColorPopover(props: ColorPopoverProps): JSX.Element {
           <View
             ref={(view) => triggerRef.set(view)}
             disabled={field.disabled()}
-            accessibilityLabel={`${label() ?? props.name}, ${formatColor(value(), format())}`}
+            accessibilityLabel={`${control.label() ?? props.name}, ${formatColor(value(), format())}`}
           >
             <ColorTrigger
               open={open()}

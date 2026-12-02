@@ -24,12 +24,7 @@ import { terminal } from "../theme";
 import { CalendarItem } from "./calendar";
 import { calendarLook, TimeSegment } from "./lib/calendar-look";
 import { timeFieldClass, timeFieldStyle } from "./lib/field-look";
-import {
-  joinFieldState,
-  useFieldDescribedBy,
-  useLabelName,
-  useLabelTarget,
-} from "./lib/field-state";
+import { joinFieldState, useFieldControl, useFieldDescribedBy } from "./lib/field-state";
 import { Calendar } from "./lib/icons";
 import { clearButtonLook, listboxPopup, listboxPopupStarting } from "./lib/listbox";
 import { backdrop } from "./lib/popup";
@@ -205,12 +200,11 @@ export function DatePickerTrigger(props: DatePickerTriggerProps) {
   const triggerRef = signal<ViewRef | undefined>(undefined);
   // The field's one control: its label's text is the trigger's name, and a press on the label
   // focuses the trigger.
-  const key = useLabelTarget(() => props.id, {
+  const control = useFieldControl(props, {
     focus: () => {
       if (!field.disabled()) triggerRef()?.focus();
     },
   });
-  const name = useLabelName(key);
   // The trigger is an element, as an app hands one to `nsh/base` (`trigger={<View …>}`, the shape
   // upstream's demos use): built once, here, and placed by the field without building it again —
   // not a thunk the field would call on every layout. The child is only ever a string, so the
@@ -227,7 +221,7 @@ export function DatePickerTrigger(props: DatePickerTriggerProps) {
       classList={props.classList}
       style={props.style}
       testID={props.testID}
-      accessibilityLabel={props.accessibilityLabel ?? name()}
+      accessibilityLabel={control.label()}
       ref={(view) => {
         triggerRef.set(view ?? undefined);
       }}

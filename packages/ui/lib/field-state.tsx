@@ -173,7 +173,7 @@ export interface LabelTarget {
 }
 
 /** The key a control registers under: its `id`, or the one its `Field` gives it. */
-export type LabelKey = () => string | undefined;
+type LabelKey = () => string | undefined;
 
 /** One mounted registration. A token keeps a cleanup from removing another's entry. */
 interface Entry extends LabelTarget {
@@ -240,10 +240,33 @@ export function useLabelTarget(id: () => string | undefined, actions: LabelTarge
  * The name a label gives the control under `key`, live: undefined while no label names it, so the
  * control keeps what the app passed.
  */
-export function useLabelName(key: LabelKey): () => string | undefined {
+function useLabelName(key: LabelKey): () => string | undefined {
   return () => {
     const id = key();
     return id == null ? undefined : names()[id];
+  };
+}
+
+/**
+ * What a field's control takes from its field: it registers as the target of its label
+ * (`actions`), and reads the name that label gives it and the view that describes it — each one
+ * only while the app passes none of its own. `id` is the key it registers under (default
+ * `props.id`; a part that names a control of its root passes the root's).
+ */
+export function useFieldControl(
+  props: {
+    id?: string;
+    accessibilityLabel?: string | null;
+    accessibilityDescribedBy?: ViewRef | null;
+  },
+  actions: LabelTarget,
+  id: () => string | undefined = () => props.id,
+): { label: () => string | undefined; describedBy: () => ViewRef | undefined } {
+  const name = useLabelName(useLabelTarget(id, actions));
+  const describedBy = useFieldDescribedBy();
+  return {
+    label: () => props.accessibilityLabel ?? name(),
+    describedBy: () => props.accessibilityDescribedBy ?? describedBy(),
   };
 }
 

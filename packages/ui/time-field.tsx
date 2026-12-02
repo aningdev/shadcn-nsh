@@ -15,12 +15,7 @@ import {
   timeFieldClass,
   triggerIsButton,
 } from "./lib/field-look";
-import {
-  joinFieldState,
-  useFieldDescribedBy,
-  useLabelName,
-  useLabelTarget,
-} from "./lib/field-state";
+import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { cssMotion } from "./lib/motion";
 import { joinClass, type Live, read } from "./lib/utils";
 
@@ -59,16 +54,14 @@ export function TimeField(props: TimeFieldProps) {
     "ref",
   ]);
   const field = joinFieldState({ disabled: () => !!props.disabled });
-  const describedBy = useFieldDescribedBy();
   const fieldRef = signal<ViewRef | undefined>(undefined);
   // The field's one control: its label's text is its name, and a press on the label asks for the
   // keys through the field's own view (the segments keep their own focus inside it).
-  const key = useLabelTarget(() => props.id, {
+  const control = useFieldControl(props, {
     focus: () => {
       if (!field.disabled()) fieldRef()?.focus();
     },
   });
-  const name = useLabelName(key);
   const look = timeFieldLook({
     invalid: field.invalid,
     disabled: field.disabled,
@@ -81,8 +74,8 @@ export function TimeField(props: TimeFieldProps) {
         if (typeof props.ref === "function") props.ref(view);
       }}
       disabled={field.disabled()}
-      accessibilityLabel={props.accessibilityLabel ?? name()}
-      accessibilityDescribedBy={props.accessibilityDescribedBy ?? describedBy()}
+      accessibilityLabel={control.label()}
+      accessibilityDescribedBy={control.describedBy()}
       class={joinClass(look.class, props.class)}
       style={[look.style, props.style ?? null]}
       hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}

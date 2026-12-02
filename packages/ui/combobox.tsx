@@ -56,13 +56,7 @@ import {
   insetShade,
   triggerIsButton,
 } from "./lib/field-look";
-import {
-  joinFieldState,
-  type JoinedFieldState,
-  useFieldDescribedBy,
-  useLabelName,
-  useLabelTarget,
-} from "./lib/field-state";
+import { joinFieldState, type JoinedFieldState, useFieldControl } from "./lib/field-state";
 import { Icon, X } from "./lib/icons";
 import {
   Chevron,
@@ -452,13 +446,15 @@ export function ComboboxContent(props: ComboboxContentProps) {
   // The field's one control: its label's text is the input's name, and a press on the label opens
   // the list, whose query input takes the keys then. `nsh/base` gives no focusable ref to reach
   // the input from here.
-  const key = useLabelTarget(() => ctx.root.id, {
-    press: () => {
-      if (!ctx.field.disabled()) ctx.setOpen(true);
+  const control = useFieldControl(
+    props,
+    {
+      press: () => {
+        if (!ctx.field.disabled()) ctx.setOpen(true);
+      },
     },
-  });
-  const name = useLabelName(key);
-  const describedBy = useFieldDescribedBy();
+    () => ctx.root.id,
+  );
   const [, rest] = split(props, [
     "children",
     "items",
@@ -507,8 +503,8 @@ export function ComboboxContent(props: ComboboxContentProps) {
       {props.children}
       <BaseCombobox
         {...rest}
-        accessibilityLabel={props.accessibilityLabel ?? name()}
-        accessibilityDescribedBy={props.accessibilityDescribedBy ?? describedBy()}
+        accessibilityLabel={control.label()}
+        accessibilityDescribedBy={control.describedBy()}
         items={props.items ?? ctx.items.items()}
         multiple={ctx.root.multiple === true}
         value={ctx.value()}
