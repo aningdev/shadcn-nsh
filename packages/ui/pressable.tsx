@@ -1,7 +1,7 @@
 // A pressable: a region that owns its look and gets only the feedback of a press — the sink, the
 // pointer's hover and the keyboard's ring.
 
-import type { JSX, ViewStyle } from "nsh";
+import type { JSX, StyleProp, ViewStyle } from "nsh";
 import { split } from "nsh";
 import { Button as BaseButton, type ButtonProps as BaseButtonProps } from "nsh/base";
 
@@ -68,9 +68,52 @@ export function Pressable(props: PressableProps) {
       class={props.class}
       classList={props.classList}
     >
-      <PressStretchContent stretch={stretch}>{content}</PressStretchContent>
+      <PressStretchContent
+        stretch={stretch}
+        layout={contentLayout(props.style)}
+        layoutClass={contentLayoutClass(props.class)}
+      >
+        {content}
+      </PressStretchContent>
     </BaseButton>
   );
+}
+
+/** The keys of a region's style that lay out its children, not the region itself. */
+const CONTENT_LAYOUT = [
+  "flexDirection",
+  "flexWrap",
+  "alignItems",
+  "justifyContent",
+  "alignContent",
+  "gap",
+  "rowGap",
+  "columnGap",
+] as const;
+
+/**
+ * The layout of the stretch's counter-scaled wrapper: it fills the region and lays the children
+ * out as the app's `style` lays out the region's, so a row stays a row with the stretch on.
+ */
+function contentLayout(style: StyleProp<ViewStyle>): ViewStyle {
+  const layout: Record<string, unknown> = { flexGrow: 1, alignSelf: "stretch" };
+  const visit = (part: StyleProp<ViewStyle>) => {
+    if (Array.isArray(part)) for (const item of part) visit(item as StyleProp<ViewStyle>);
+    else if (part && typeof part === "object") {
+      for (const key of CONTENT_LAYOUT) if (key in part) layout[key] = (part as ViewStyle)[key];
+    }
+  };
+  visit(style);
+  return layout as ViewStyle;
+}
+
+/** The classes of a region's `class` that lay out its children: the same keys as `CONTENT_LAYOUT`. */
+const CONTENT_LAYOUT_CLASS =
+  /^(flex-(row|col)(-reverse)?|flex-(wrap|nowrap|wrap-reverse)|items-|justify-|content-|gap-)/;
+
+function contentLayoutClass(value: string | undefined): string | undefined {
+  const layout = value?.split(/\s+/).filter((name) => CONTENT_LAYOUT_CLASS.test(name));
+  return layout?.length ? layout.join(" ") : undefined;
 }
 
 /** How far a press sinks a pressable: less than a button's, since the region is bigger. */
