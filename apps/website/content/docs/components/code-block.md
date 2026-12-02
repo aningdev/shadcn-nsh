@@ -158,7 +158,7 @@ block and scrolls the highlighted code when it is too tall.
 
 Without a `language` the code's lines share one selection: a drag or Select All takes the whole
 block, its line numbers and diff markers excepted. `CodeBlockContent`'s `ref` is the selectable
-view — `selectAll()` and `clearSelection()` on it:
+view, a `ViewRef` or a callback that takes it — `selectAll()` and `clearSelection()` on it:
 
 ```tsx
 const code = signal<ViewRef>();
@@ -265,7 +265,7 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on ever
 
 | Prop                | Type                                    | Default   |
 | ------------------- | --------------------------------------- | --------- |
-| `ref`               | `(view: ViewRef) => void`               |           |
+| `ref`               | `ViewRef \| ((view: ViewRef) => void)`  |           |
 | `selectable`        | `boolean`                               |           |
 | `onSelectionChange` | `(event: SelectionChangeEvent) => void` |           |
 | `children`          | `string \| JSX.Element`                 |           |

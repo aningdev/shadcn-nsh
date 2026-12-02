@@ -17,3 +17,12 @@ test("a marker is named for screen readers, and a press on one that acts reports
   await app.press("id:action");
   await app.waitFor("text:pressed=1");
 });
+
+// The headless app has no screen reader to hear `announce`; this covers the line it announces and
+// that a changing status runs the announcement path without breaking the marker.
+test("a marker with announce follows its line", async () => {
+  const app = await open("./marker.fixture.tsx", { platform: "macos" });
+  expect(app.texts()).toContain("Thinking…");
+  await app.press("id:announced");
+  await app.waitFor("text:Done");
+});

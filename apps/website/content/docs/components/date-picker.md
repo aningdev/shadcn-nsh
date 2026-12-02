@@ -61,8 +61,8 @@ range to the day under the pointer or the keyboard, as the calendar's does.
 `onChangeStart` reports the start while the end is still to pick (`[start, null]`), and `onChange`
 reports only a complete range. A start the app does not set as `value` goes when the popup
 closes: the trigger is back to the last complete range, and the next open starts a new one. An
-app that shows the start as it is picked writes it as the value; then it is the value, not a
-pending start, and closing keeps it.
+app that shows the start as it is picked writes it as the value; when the popup closes on that
+half, `onChange` reports the last complete range, so the app's state returns to a complete range.
 
 ```tsx
 <DatePicker

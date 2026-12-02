@@ -86,16 +86,16 @@ for a row that separates what follows.
 
 ### Status
 
-A marker that is still going takes a `Spinner` in `MarkerIcon`. NSH has no `status` role and no
-live-region prop, so a marker whose change must be announced takes `role="alert"`, the one it has
-for this.
+A marker that is still going takes a `Spinner` in `MarkerIcon`. `MarkerContent`'s `announce` is
+the line itself, read out as it changes; the line it starts with was there already and is not
+announced:
 
 ```tsx
-<Marker role="alert">
+<Marker>
   <MarkerIcon>
     <Spinner size="sm" tint={colors.mutedForeground} />
   </MarkerIcon>
-  <MarkerContent>Thinking…</MarkerContent>
+  <MarkerContent announce={status()} />
 </Marker>
 ```
 
@@ -113,11 +113,11 @@ hand.
 
 ## API
 
-| Part            | Props                                     | Description                                    |
-| --------------- | ----------------------------------------- | ---------------------------------------------- |
-| `Marker`        | `variant`; every `nsh` View prop          | A line in a conversation that is not a message |
-| `MarkerIcon`    | `icon`, `children`; every `nsh` View prop | The icon beside the line                       |
-| `MarkerContent` | `children`; every `nsh` Text prop         | The line's words                               |
+| Part            | Props                                         | Description                                    |
+| --------------- | --------------------------------------------- | ---------------------------------------------- |
+| `Marker`        | `variant`; every `nsh` View prop              | A line in a conversation that is not a message |
+| `MarkerIcon`    | `icon`, `children`; every `nsh` View prop     | The icon beside the line                       |
+| `MarkerContent` | `children`, `announce`; every `nsh` Text prop | The line's words                               |
 
 ### Marker
 
@@ -144,9 +144,10 @@ hand.
 
 <!-- api:MarkerContent -->
 
-| Prop       | Type                    | Default |
-| ---------- | ----------------------- | ------- |
-| `children` | `string \| JSX.Element` |         |
+| Prop       | Type                       | Default |
+| ---------- | -------------------------- | ------- |
+| `children` | `string \| JSX.Element`    |         |
+| `announce` | `string \| (() => string)` |         |
 
 <!-- /api -->
 
@@ -160,6 +161,7 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `Mar
 | `variant`  | `Marker`        | `"default" \| "border" \| "separator"` | `default` |
 | `icon`     | `MarkerIcon`    | `IconNode` (from `lucide`)             |           |
 | `children` | `MarkerContent` | `string \| JSX.Element`                |           |
+| `announce` | `MarkerContent` | `string \| (() => string)`             |           |
 
 The line is in the muted ink at the body's size (13 points with a pointer, 15 on a touch screen),
 its icon 16 points in the same ink; a marker's icon box is never shrunk by a tight row. In a

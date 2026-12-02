@@ -2,7 +2,7 @@
 // rule under it, or a label between two rules.
 
 import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
-import { context, platform, split, Text, View } from "nsh";
+import { announce, context, effect, platform, split, Text, View } from "nsh";
 
 import { colors, controlHeight, metrics, stroke, terminal } from "../theme";
 import { Icon, type IconNode } from "./lib/icons";
@@ -37,14 +37,19 @@ export type MarkerIconProps = Omit<ViewProps, "children"> & {
 export type MarkerContentProps = Omit<TextProps, "children"> & {
   /** The line: a word, a sentence, a link's label. */
   children?: string | JSX.Element;
+  /** The line's words, announced to screen readers as they change (default: the line is not
+   * announced). Use it instead of `children` for a status: the line it starts with was there
+   * already and is not announced; every change after it is.
+   */
+  announce?: string | (() => string);
 };
 
 /**
  * A marker, after shadcn/ui's: a status, a system note or a step of a run, as one muted line an
  * icon can lead. `variant="border"` closes the line with a hairline under it (a row boundary);
  * `variant="separator"` puts a hairline either side of it (a date, a compaction, a section).
- * Build it from `MarkerIcon` and `MarkerContent`, in either order. Setting `role="status"` has a
- * streaming marker announced as it changes; give it `onPress` (with `role="button"`) for one that
+ * Build it from `MarkerIcon` and `MarkerContent`, in either order. `MarkerContent`'s `announce`
+ * is a line read out as it changes; give the marker `onPress` (with `role="button"`) for one that
  * acts, where shadcn/ui's `asChild` would take a link or a button.
  */
 export function Marker(props: MarkerProps) {
@@ -98,7 +103,23 @@ export function MarkerContent(props: MarkerContentProps) {
   const inherited = MarkerContext();
   const variant = (): MarkerVariant => (inherited ? inherited.variant() : "default");
   const interactive = () => (inherited ? inherited.interactive() : false);
-  const [, rest] = split(props, ["children", "class", "classList", "style"]);
+  // The line it starts with was there already: only the changes after it are announced.
+  let spoke = false;
+  let last = "";
+  effect(() => {
+    const source = props.announce;
+    if (source === undefined) return;
+    const next = typeof source === "function" ? source() : source;
+    if (!spoke) {
+      spoke = true;
+      last = next;
+      return;
+    }
+    if (next === last) return;
+    last = next;
+    announce(next);
+  });
+  const [, rest] = split(props, ["children", "announce", "class", "classList", "style"]);
   return (
     <Text
       {...rest}
@@ -110,7 +131,7 @@ export function MarkerContent(props: MarkerContentProps) {
         props.style ?? null,
       ]}
     >
-      {props.children}
+      {props.announce !== undefined ? props.announce : props.children}
     </Text>
   );
 }

@@ -24,6 +24,7 @@
  * `scripts/lint/props-coverage.test.ts` reads this file: a component that imports `nsh/base` is
  * either a `KeepsBase` assertion here or in that test's `NOT_APPLICABLE` list.
  */
+import type { ViewRef } from "nsh";
 import type {
   AccordionHeaderProps as BaseAccordionHeaderProps,
   AccordionItemProps as BaseAccordionItemProps,
@@ -180,6 +181,7 @@ import type {
   CarouselPreviousProps,
   CarouselProps,
   CheckboxProps,
+  CodeBlockContentProps,
   EditorProps,
   CollapsibleContentProps,
   ComboboxContentProps,
@@ -632,6 +634,8 @@ const _dockInfo: DockInfo = { placement: "left", open: true, size: 200, collapsi
 const _dockPlacement: DockPlacement = "center";
 /** The refs, named where a call site takes one (`ref={…}`). */
 const _dockAreaRef: DockAreaRef | null = null;
+/** A block's content takes the selectable view itself, as a picker's trigger does. */
+const _codeBlockContentRef: NonNullable<CodeBlockContentProps["ref"]> = null as unknown as ViewRef;
 
 /** A palette's rows, sections and ref. */
 const _commandItem: CommandItem = { id: "open", label: "Open", keywords: ["o"] };

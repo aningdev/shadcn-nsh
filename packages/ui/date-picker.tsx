@@ -131,35 +131,50 @@ export function DatePicker(props: DatePickerProps) {
   const chosen = signal<DatePickerValue>(null);
   // The last complete value: a range's start, kept while its end is picked, goes back to it when
   // the popup closes, as `nsh/base`'s own value does.
-  const applied = signal<DatePickerValue>(props.defaultValue ?? null);
+  const applied = signal<DatePickerValue>(
+    props.value !== undefined ? (props.value ?? null) : (props.defaultValue ?? null),
+  );
+  // A range the user started and has not ended: the popup's next close leaves it.
+  const pending = signal(false);
   const value = () => {
     if (props.value !== undefined) return props.value ?? null;
     if (picked()) return chosen();
     return props.defaultValue ?? null;
   };
   const change = (event: { value: DatePickerValue }) => {
+    pending.set(false);
+    applied.set(event.value);
     if (props.value === undefined) {
       picked.set(true);
       chosen.set(event.value);
-      applied.set(event.value);
     }
     props.onChange?.(event);
   };
   const start = (event: { value: DatePickerValue }) => {
+    pending.set(true);
     if (props.value === undefined) {
       picked.set(true);
       chosen.set(event.value);
+    } else {
+      const current = props.value ?? null;
+      if (!Array.isArray(current) || current[1] != null) applied.set(current);
     }
     props.onChangeStart?.(event);
   };
   const close = (open: boolean, reason: OpenChangeReason) => {
     // A half range the value leaves out while the popup closes is not the app's: the last complete
-    // value stands, and the next open starts a new range.
-    if (!open && props.value === undefined) {
-      const pending = chosen();
-      if (Array.isArray(pending) && pending[1] == null) {
+    // value stands, and the next open starts a new range. An app that wrote the start as its own
+    // value hears the last complete one again, so its state returns to a complete range.
+    if (!open && pending()) {
+      pending.set(false);
+      if (props.value === undefined) {
         chosen.set(applied());
         picked.set(true);
+      } else {
+        const current = props.value ?? null;
+        if (Array.isArray(current) && current[1] == null) {
+          props.onChange?.({ value: applied() });
+        }
       }
     }
     state.setOpen(open, reason);
