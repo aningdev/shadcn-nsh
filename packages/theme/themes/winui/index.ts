@@ -181,13 +181,11 @@ export const winui = defineTheme({
         background: { color: "popover", alpha: 0.85 },
         material: winuiAcrylic(30, 1.25, 0.85, "light"),
         border: "oklch(0 0 0 / 0.059)",
-        shadow: "lg",
       },
       dark: {
         background: { color: "popover", alpha: 0.9 },
         material: winuiAcrylic(30, 1.25, 0.85, "dark"),
         border: "oklch(0 0 0 / 0.2)",
-        shadow: "lg",
       },
     },
     modal: {

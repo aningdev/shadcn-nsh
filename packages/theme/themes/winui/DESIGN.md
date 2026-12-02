@@ -142,7 +142,7 @@ components:
     height: "{spacing.height.md}"
     padding: "{spacing.density.gap}"
   button-secondary:
-    backgroundColor: "{colors.light.surface}"
+    backgroundColor: "#ffffffb3"
     textColor: "{colors.light.foreground}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
@@ -231,7 +231,7 @@ WinUI 3 soft ambient elevation (`md`, `lg`, `xl`) and beveled 1px strokes on rai
 
 ## Shapes
 
-- Radii: `radius-md` (control) 4px, `radius-lg` (container) 8px, `radius-xl` (modal) 8px; A-layer `radius` equals `radius-md` (`curve: "circular"`).
+- Radii: `radius-md` (control) 4px, `radius-lg` (container) 8px, `radius-xl` (modal) 8px; theme.json `radius` equals `radius-md` (`curve: "circular"`).
 
 ## Motion & Micro-interaction
 

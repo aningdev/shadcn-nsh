@@ -231,7 +231,7 @@ Layered smoky glass elevation combining translucent fills, backdrop blur + satur
 
 ## Shapes
 
-- Radii: `radius-md` (control) 11px, `radius-lg` (container) 14px, `radius-xl` (modal) 20px; A-layer `radius` equals `radius-md` (`curve: "continuous"`).
+- Radii: `radius-md` (control) 11px, `radius-lg` (container) 14px, `radius-xl` (modal) 20px; theme.json `radius` equals `radius-md` (`curve: "continuous"`).
 
 ## Motion & Micro-interaction
 

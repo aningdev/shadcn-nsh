@@ -110,6 +110,8 @@ export const shadcn = defineTheme({
     },
     glass: {
       shadow: "sm",
+      // Flat surfaces: shadcn draws no backdrop blur (`meta.donts`), so the base layer's goes.
+      backdropFilter: null,
       light: { background: { color: "card", alpha: 0.8 } },
       dark: { background: { color: "card", alpha: 0.8 } },
     },

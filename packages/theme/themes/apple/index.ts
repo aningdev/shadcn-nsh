@@ -139,12 +139,10 @@ export const apple = defineTheme({
       background: { color: "surface", alpha: 0.72 },
       light: {
         border: "transparent",
-        shadow: ["edgeSurface", "sm"],
         material: appleGlass("regular", 24, 1.8, 0.68, "light"),
       },
       dark: {
         border: "transparent",
-        shadow: ["edgeSurface", "sm"],
         material: appleGlass("regular", 24, 1.8, 0.68, "dark"),
       },
     },
@@ -165,12 +163,10 @@ export const apple = defineTheme({
       border: "transparent",
       light: {
         background: { color: "popover", alpha: 0.88 },
-        shadow: "lg",
         material: appleGlass("regular", 30, 1.9, 0.64, "light"),
       },
       dark: {
         background: { color: "popover", alpha: 0.88 },
-        shadow: "lg",
         material: appleGlass("regular", 30, 1.9, 0.64, "dark"),
       },
     },
@@ -178,12 +174,10 @@ export const apple = defineTheme({
       border: "transparent",
       light: {
         background: { color: "card", alpha: 0.9 },
-        shadow: "xl",
         material: appleGlass("regular", 36, 1.8, 0.72, "light"),
       },
       dark: {
         background: { color: "popover", alpha: 0.9 },
-        shadow: "xl",
         material: appleGlass("regular", 36, 1.8, 0.72, "dark"),
       },
     },
@@ -191,11 +185,9 @@ export const apple = defineTheme({
       background: { color: "popover", alpha: 0.88 },
       border: "transparent",
       light: {
-        shadow: "lg",
         material: appleGlass("regular", 28, 1.8, 0.68, "light"),
       },
       dark: {
-        shadow: "lg",
         material: appleGlass("regular", 28, 1.8, 0.68, "dark"),
       },
     },

@@ -4,7 +4,7 @@
 
 import type { DataTableClasses } from "nsh/base";
 
-import { terminal } from "../../theme";
+import { feedback, terminal } from "../../theme";
 import { motionClass } from "./motion";
 
 /** The chosen column's arrow: both directions print it at the same strength, so only the arrow's turn says which. */
@@ -20,7 +20,9 @@ export const dataTableClasses: DataTableClasses = {
   headerCellSelected: "bg-primary/10",
   headerCellDragging: "opacity-50",
   groupCell: "border-b border-e border-border px-2",
-  sortIndicator: `rounded-(--radius-md) text-muted-foreground ${motionClass("colors")} hover:bg-foreground/10 active:bg-foreground/15`,
+  get sortIndicator(): string {
+    return `rounded-(--radius-md) text-muted-foreground ${motionClass("colors")} ${feedback.hoverClass} active:bg-foreground/15`;
+  },
   sortAscending: sortChosen,
   sortDescending: sortChosen,
   // A terminal's columns stand apart by their spaces: the handle shows,

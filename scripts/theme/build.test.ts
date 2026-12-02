@@ -93,6 +93,25 @@ describe("Theme v5 one-way DTCG & DESIGN.md exports", () => {
       );
     });
   }
+
+  test("button-secondary names the face the control reads, not always `raised`", () => {
+    const secondaryBg = (id: string) => {
+      const entry = ALL_THEMES.find((theme) => theme.id === id)!;
+      return exportDesignMd(entry).match(
+        /^ {2}button-secondary:\n {4}backgroundColor: (.+)$/m,
+      )?.[1];
+    };
+    expect(secondaryBg("shadcn")).toBe('"{colors.light.surface}"');
+    expect(secondaryBg("apple")).toBe('"{colors.light.surface}"');
+    expect(secondaryBg("material")).toBe('"{colors.light.secondary}"');
+    expect(secondaryBg("winui")).toBe('"#ffffffb3"');
+  });
+
+  test("DESIGN.md names the theme radius layer, not a stray `A-layer`", () => {
+    for (const entry of ALL_THEMES) {
+      expect(exportDesignMd(entry), entry.id).not.toContain("A-layer");
+    }
+  });
 });
 
 describe("buildAllTokens & checkAllTokens", () => {

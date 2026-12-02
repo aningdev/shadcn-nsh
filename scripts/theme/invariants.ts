@@ -147,6 +147,30 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
 /**
+ * The value a sparse override inherits at `path`. Only a surface layer merges its `light` / `dark`
+ * branch with the layer's flat fields (that is how the runtime resolves a surface); a control
+ * value written per appearance replaces the whole value, so its branches have nothing to merge
+ * with and are never "the same as inherited".
+ */
+function inheritedAt(root: unknown, path: readonly string[]): unknown {
+  let node: unknown = root;
+  for (const key of path) {
+    if (!isObject(node)) return undefined;
+    if ((key === "light" || key === "dark") && isSurfaceLayerPath(path)) {
+      const branch = isObject(node[key]) ? node[key] : undefined;
+      node = { ...node, ...(branch ?? {}) };
+      continue;
+    }
+    node = node[key];
+  }
+  return node;
+}
+
+const isSurfaceLayerPath = (path: readonly string[]): boolean =>
+  (path[0] === "surfaces" && path.length >= 3) ||
+  (path[0] === "feedback" && path[2] === "surface" && path.length >= 4);
+
+/**
  * Fail on a sparse override that restates what it inherits: the value can only drift from the
  * parent, and deleting the line resolves to the same thing. Palettes (`tokens.light` / `dark`) are
  * stated whole on purpose and are left out; an atomic value (`{ surface }`, a timing pair, a
@@ -157,22 +181,22 @@ function checkInheritedOverrides(entry: AppTheme, fail: (message: string) => voi
   const inherited = inheritedSpec(entry);
   if (patch === undefined || inherited === undefined) return;
 
-  const walk = (node: unknown, base: unknown, at: string) => {
+  const walk = (node: unknown, path: string[]) => {
+    const at = path.join(".");
     if (node === undefined || PALETTE_PATHS.has(at)) return;
     if (node === null || !isObject(node) || isAtomicThemeValue(node)) {
+      const base = inheritedAt(inherited, path);
       if (base !== undefined && JSON.stringify(node) === JSON.stringify(base)) {
         fail(`overrides \`${at}\` with the value it inherits (${JSON.stringify(node)}); delete it`);
       }
       return;
     }
-    for (const [key, value] of Object.entries(node)) {
-      walk(value, isObject(base) ? base[key] : undefined, at === "" ? key : `${at}.${key}`);
-    }
+    for (const [key, value] of Object.entries(node)) walk(value, [...path, key]);
   };
 
   for (const [key, value] of Object.entries(patch)) {
     if (PATCH_IDENTITY.has(key)) continue;
-    walk(value, (inherited as unknown as Record<string, unknown>)[key], key);
+    walk(value, [key]);
   }
 }
 

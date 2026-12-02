@@ -58,6 +58,15 @@ export const feedback = {
     if (fb.overlay > 0) return stateLayerStyle("hover", ink);
     return { backgroundColor: resolveColor(fb.fill) ?? "transparent" };
   },
+  /**
+   * The generic hover fill as a `hover:` class, for nodes that take only classes: a wash flattened
+   * to its color (overlay themes) or the fill itself.
+   */
+  get hoverClass(): string {
+    const fb = activeSpec().feedback.hover;
+    const fill = fb.overlay > 0 ? stateLayerColor("hover") : resolveColor(fb.fill);
+    return fill ? `hover:bg-[color:${fill.replace(/\s+/g, "_")}]` : "";
+  },
   /** Raised control hover surface (`backgroundColor`, `border*`, `boxShadow`). */
   hoverSurface(ink: AnyColorKey = "foreground"): ViewStyle {
     const fb = activeSpec().feedback.hover;
