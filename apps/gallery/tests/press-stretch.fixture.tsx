@@ -179,6 +179,18 @@ function App() {
         <Text testID="rowEnd">E</Text>
       </Pressable>
 
+      <Pressable
+        testID="rowClass"
+        class="flex-row items-center gap-2"
+        style={{ width: 300, height: 32 }}
+      >
+        <Text testID="classStart">S</Text>
+        <Text testID="classFill" style={{ flex: 1 }}>
+          Fill
+        </Text>
+        <Text testID="classEnd">E</Text>
+      </Pressable>
+
       <Text testID="values">{() => values()}</Text>
       <Text testID="owns">{() => `owns:${pressStretchOwnsPress()}`}</Text>
       <Text testID="look">

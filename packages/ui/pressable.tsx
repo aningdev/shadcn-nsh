@@ -68,7 +68,11 @@ export function Pressable(props: PressableProps) {
       class={props.class}
       classList={props.classList}
     >
-      <PressStretchContent stretch={stretch} layout={contentLayout(props.style)}>
+      <PressStretchContent
+        stretch={stretch}
+        layout={contentLayout(props.style)}
+        layoutClass={contentLayoutClass(props.class)}
+      >
         {content}
       </PressStretchContent>
     </BaseButton>
@@ -101,6 +105,15 @@ function contentLayout(style: StyleProp<ViewStyle>): ViewStyle {
   };
   visit(style);
   return layout as ViewStyle;
+}
+
+/** The classes of a region's `class` that lay out its children: the same keys as `CONTENT_LAYOUT`. */
+const CONTENT_LAYOUT_CLASS =
+  /^(flex-(row|col)(-reverse)?|flex-(wrap|nowrap|wrap-reverse)|items-|justify-|content-|gap-)/;
+
+function contentLayoutClass(value: string | undefined): string | undefined {
+  const layout = value?.split(/\s+/).filter((name) => CONTENT_LAYOUT_CLASS.test(name));
+  return layout?.length ? layout.join(" ") : undefined;
 }
 
 /** How far a press sinks a pressable: less than a button's, since the region is bigger. */

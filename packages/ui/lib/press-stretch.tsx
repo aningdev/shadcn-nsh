@@ -358,13 +358,17 @@ export function PressStretchContent(props: {
   stretch: PressStretch;
   /** The content's own layout: direction, alignment and gap. */
   layout?: ViewStyle;
+  /** The same layout as classes (`flex-row`, `items-center`, `gap-2`…). */
+  layoutClass?: string;
   children?: JSX.Element;
 }) {
   // Read once: the same nodes are drawn inside the counter-scale or bare.
   const content = props.children;
   return () =>
     props.stretch.on ? (
-      <View style={[props.layout ?? null, props.stretch.contentStyle]}>{content}</View>
+      <View class={props.layoutClass} style={[props.layout ?? null, props.stretch.contentStyle]}>
+        {content}
+      </View>
     ) : (
       content
     );

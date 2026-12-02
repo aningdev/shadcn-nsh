@@ -169,7 +169,7 @@ test("a theme that states a press lift keeps it in the stretch's travel", async 
   await app.drop();
 });
 
-test("a Pressable laid out as a row keeps its row under Apple", async () => {
+test("a Pressable laid out as a row, by style or by class, keeps its row under Apple", async () => {
   const app = await open("./press-stretch.fixture.tsx", {
     platform: "macos",
     width: 700,
@@ -180,6 +180,9 @@ test("a Pressable laid out as a row keeps its row under Apple", async () => {
     start: app.layout("id:rowStart"),
     fill: app.layout("id:rowFill"),
     end: app.layout("id:rowEnd"),
+    classStart: app.layout("id:classStart"),
+    classFill: app.layout("id:classFill"),
+    classEnd: app.layout("id:classEnd"),
   });
   const before = boxes();
 
@@ -191,6 +194,9 @@ test("a Pressable laid out as a row keeps its row under Apple", async () => {
   expect(after.start!.y).toBe(after.end!.y);
   expect(after.fill!.x).toBeGreaterThan(after.start!.x);
   expect(after.end!.x).toBeGreaterThan(after.fill!.x + 200);
+  // The same row laid out by classes.
+  expect(after.classStart!.y).toBe(after.classEnd!.y);
+  expect(after.classEnd!.x).toBeGreaterThan(after.classFill!.x + 200);
   // The same boxes as with no stretch: the wrapper adds no layout of its own.
   expect(after).toEqual(before);
 });
