@@ -162,6 +162,9 @@ export function createRejectShake(tick: () => number | undefined): {
   const played = signal(0);
   let seen: number | undefined;
   let ready = false;
+  // Each shake owns the flag until a newer one starts: a fast second rejection must not be
+  // cleared by the first shake finishing.
+  let generation = 0;
   effect(() => {
     const next = tick();
     if (!ready) {
@@ -175,9 +178,17 @@ export function createRejectShake(tick: () => number | undefined): {
     }
     seen = next;
     if (reduceMotion()) return;
+    const current = ++generation;
     shaking.set(true);
     played.update((count) => count + 1);
-    void Promise.resolve(motion.play("shake")).then(() => shaking.set(false));
+    void Promise.resolve(motion.play("shake")).then(
+      () => {
+        if (current === generation) shaking.set(false);
+      },
+      () => {
+        if (current === generation) shaking.set(false);
+      },
+    );
   });
   return {
     style: () => (shaking() ? { transform: motion.transform } : null),

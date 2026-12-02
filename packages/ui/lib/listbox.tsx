@@ -37,9 +37,6 @@ export interface ListboxPopupOptions {
   highlight?: Live<boolean>;
 }
 
-/** The room under a sheet's last row, on a touch screen (the window's bottom edge). */
-const SHEET_FOOT = 34;
-
 /**
  * The list's surface: with a pointer a popup at the trigger that extends
  * it (the floating finish every popup wears, the theme's container corners, the
@@ -64,7 +61,8 @@ export function listboxPopup(o?: ListboxPopupOptions): ViewStyle {
         borderTopRightRadius: shape.modal,
         ...cornerCurve,
         ...(o?.padding === undefined ? listPadding() : { padding: o.padding }),
-        paddingBottom: SHEET_FOOT,
+        // The sheet's last row clears the home indicator: the window's safe area, 12 points over.
+        paddingBottom: "calc(env(safe-area-inset-bottom) + 12px)",
         maxHeight: "70%",
       };
 }

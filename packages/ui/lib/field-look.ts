@@ -148,7 +148,7 @@ function fieldEdge(o: FieldLookOptions | undefined): string {
   }
   return flat
     ? edgeClass({ rest: "border-line" })
-    : edgeClass({ rest: "border-input", hover: "border-faint" });
+    : edgeClass({ rest: "border-input", hover: true });
 }
 
 /**
@@ -338,11 +338,12 @@ export function fieldText(o?: FieldTextOptions): InputStyle {
 export function timeFieldClass(): string {
   const field = fieldRecipe();
   return [
-    // density: the gallery's time well, 32 points high and 8 in with a pointer, 44 and 12 on touch.
-    pointer ? "h-8 px-2" : "h-11 px-3",
+    // density: the gallery's time well, 32 points high and 8 in with a pointer, 44 and 12 on touch;
+    // the terminal's is one character row, two columns in.
+    terminal ? "h-4 px-2" : pointer ? "h-8 px-2" : "h-11 px-3",
     fieldCornerClass(field),
     terminal ? "items-center bg-card" : "items-center bg-card dark:bg-input/30",
     fieldEdgeClass(field),
-    edgeClass({ rest: "border-input", hover: "border-faint", hoverVariant: "enabled:hover" }),
+    edgeClass({ rest: "border-input", hover: true, hoverVariant: "enabled:hover" }),
   ].join(" ");
 }

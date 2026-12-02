@@ -119,10 +119,10 @@ export function focusRingClass(
   parts.push(`${state}:outline-${tone}`);
   if (ring.style === "double") {
     const inner = resolveColor(activeSpec().feedback.focus.innerColor) ?? colors.card;
-    parts.push(
-      `${state}:outline-offset-[${focusOffset}px]`,
-      `${state}:shadow-[0_0_0_${RING_SEPARATOR}px_${arbitraryColor(inner)}]`,
-    );
+    // At rest the base offset is the plain one; the ring's own offset and its separator show
+    // with the state. With no rest states, the base offset already carries `focusOffset`.
+    if (o?.rest) parts.push(`${state}:outline-offset-[${focusOffset}px]`);
+    parts.push(`${state}:shadow-[0_0_0_${RING_SEPARATOR}px_${arbitraryColor(inner)}]`);
   }
   return parts.join(" ");
 }

@@ -34,7 +34,7 @@ function App() {
     "transition-transform duration-200 group-aria-expanded:rotate-180 motion-reduce:transition-none",
     "transition-transform duration-150 motion-reduce:transition-none",
     "group rounded-md transition-colors duration-150 motion-reduce:transition-none hover:bg-accent active:opacity-70",
-    edgeClass({ rest: "border-input", hover: "border-faint" }),
+    edgeClass({ rest: "border-input", hover: true }),
     progressGlide(),
     "transition duration-150 motion-reduce:transition-none",
     "scale-75 items-center justify-center opacity-0 transition duration-150 ease-out group-checked:scale-100 group-checked:opacity-100 motion-reduce:transition-none",
