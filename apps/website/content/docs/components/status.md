@@ -31,6 +31,8 @@ import { Status } from "@/components/ui/status";
 <Status label="Online" tone="up" />
 ```
 
+Status is the quietest of the three: a dot and a word that sit in a row or header. A short label that must stand out takes a [Badge](/docs/components/badge); a line in a conversation that is not a message takes a [Marker](/docs/components/marker).
+
 ## Examples
 
 ### Tone
