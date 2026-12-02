@@ -2,7 +2,7 @@ import { expect, open, test } from "nsh/test";
 
 test("ToolbarOverflow folds units by measured width at two widths, labels folded groups, and keeps tools live", async () => {
   const app = await open("./toolbar-overflow.fixture.tsx", { platform: "macos" });
-  await app.wait(100);
+  await app.waitUntil(() => app.count("label:More tools") === 0);
   // At 520 pt everything fits and the overflow trigger stays hidden.
   expect(app.count("label:More tools")).toBe(0);
   expect(app.count("label:Align left")).toBe(1);
@@ -11,7 +11,7 @@ test("ToolbarOverflow folds units by measured width at two widths, labels folded
 
   // At 260 pt Alignment (priority 2, fold="unit") leaves whole; Underline (priority 1) folds too.
   await app.press("text:Width 260");
-  await app.wait(100);
+  await app.waitUntil(() => app.count("label:More tools") === 1);
   expect(app.count("label:More tools")).toBe(1);
   expect(app.count("label:Align left")).toBe(0);
   expect(app.count("label:Align center")).toBe(0);
@@ -21,7 +21,7 @@ test("ToolbarOverflow folds units by measured width at two widths, labels folded
 
   // At 180 pt Redo (priority 3) folds too; Undo and Bold stay visible.
   await app.press("text:Width 180");
-  await app.wait(100);
+  await app.waitUntil(() => app.count("label:Redo") === 0);
   expect(app.count("label:Redo")).toBe(0);
   expect(app.count("label:Underline")).toBe(0);
   expect(app.count("label:Undo")).toBe(1);
@@ -46,7 +46,6 @@ test("ToolbarOverflow folds units by measured width at two widths, labels folded
 test("ToolbarOverflow keeps one Tab stop and reaches folded tools from the keyboard", async () => {
   const app = await open("./toolbar-overflow.fixture.tsx", { platform: "macos" });
   await app.press("text:Width 260");
-  await app.wait(100);
   // 4 width buttons -> 5th Tab lands on the overflowing toolbar (Undo).
   for (let i = 0; i < 5; i++) {
     await app.keyboard.press("tab");
@@ -64,13 +63,13 @@ test("ToolbarOverflow keeps one Tab stop and reaches folded tools from the keybo
   // Next Tab leaves the bar to "After overflow" in one step.
   await app.keyboard.press("tab");
   await app.keyboard.press("space");
-  await app.wait(50);
+  await app.waitUntil(() => !app.shows("undo 2"));
   expect(app.shows("undo 2")).toBe(false);
 });
 
 test("ToolbarOverflow does not block folding when an item never lays out (risk 5)", async () => {
   const app = await open("./toolbar-overflow.fixture.tsx", { platform: "macos" });
-  await app.wait(100);
+  await app.waitUntil(() => app.count("label:Guard more") === 1);
   // Fold tool (priority 0) folds into "Guard more" even though Ghost tool never laid out.
   expect(app.count("label:Guard more")).toBe(1);
   expect(app.count("label:Keep tool")).toBe(1);
@@ -82,9 +81,8 @@ test("ToolbarOverflow does not block folding when an item never lays out (risk 5
 
 test("ToolbarOverflow keeps a single Tab stop on ⋯ after the sole tool folds (risk 1 caveat)", async () => {
   const app = await open("./toolbar-overflow.fixture.tsx", { platform: "macos" });
-  await app.wait(100);
   await app.press("text:Shrink solo");
-  await app.wait(100);
+  await app.waitUntil(() => app.count("label:Solo tool") === 0);
   expect(app.count("label:Solo tool")).toBe(0);
   expect(app.count("label:Solo more")).toBe(1);
   // Note: nsh/base's Button/Toggle do not expose onFocus/onBlur and roving.rs:250-258 clears
@@ -99,7 +97,7 @@ test("ToolbarOverflow keeps a single Tab stop on ⋯ after the sole tool folds (
 
 test("ToolbarOverflow draws no trigger when the parent's extra items draw nothing", async () => {
   const app = await open("./toolbar-overflow.fixture.tsx", { platform: "macos" });
-  await app.wait(100);
+  await app.waitUntil(() => app.count("label:Plain tool") === 1);
   // The bar is there and its tool shows; only the "⋯" is missing: it would open on nothing.
   expect(app.count("label:Plain tool")).toBe(1);
   expect(app.count("label:Empty more")).toBe(0);

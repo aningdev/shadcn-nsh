@@ -97,12 +97,16 @@ export interface ColorPopoverProps {
   defaultFormat?: ColorFormat;
   /** The opacity too: its slider and field, and a wider popover for the field. */
   alpha?: boolean;
+  /** It cannot be opened: the trigger takes the theme's disabled field, where it states one, else 50%. */
+  disabled?: boolean;
   /** Tailwind classes on the trigger, after its look. */
   class?: string;
   /** Tailwind classes toggled on the trigger. */
   classList?: Record<string, boolean | null | undefined>;
   /** The trigger's own style (its width), over the look's. */
   style?: StyleProp<ViewStyle>;
+  /** Its test id (`ColorTrigger`'s). */
+  testID?: string;
   /** The user changed the color: the color, and the color written as `format` says. */
   onChange?: (event: { value: string; formatted: string }) => void;
   /** The user chose a format from the fields' menu. */
@@ -491,13 +495,25 @@ export function ColorPanel(props: ColorPanelProps) {
 export function ColorTrigger(props: {
   open: boolean;
   value: string;
+  /** It cannot be opened: takes the theme's disabled field where it states one, else 50%. */
+  disabled?: boolean;
+  /** Its test id (`Picker`'s). */
+  testID?: string;
   /** Tailwind classes on the field (`Picker`). The look is style, so these stand alone. */
   class?: string;
   /** Tailwind classes toggled on the field. */
   classList?: Record<string, boolean | null | undefined>;
   style?: StyleProp<ViewStyle>;
 }): JSX.Element {
-  const [, rest] = split(props, ["open", "value", "class", "classList", "style"]);
+  const [, rest] = split(props, [
+    "open",
+    "value",
+    "disabled",
+    "testID",
+    "class",
+    "classList",
+    "style",
+  ]);
   const checker = colorChecker();
   const chip = colorTriggerChipLook();
   return (
@@ -505,6 +521,8 @@ export function ColorTrigger(props: {
       {...rest}
       title={props.value}
       open={props.open}
+      disabled={props.disabled}
+      testID={props.testID}
       class={props.class}
       classList={props.classList}
       style={props.style}
@@ -532,9 +550,11 @@ export function ColorPopover(props: ColorPopoverProps): JSX.Element {
     "format",
     "defaultFormat",
     "alpha",
+    "disabled",
     "class",
     "classList",
     "style",
+    "testID",
     "onChange",
     "onFormatChange",
     "onChangeEnd",
@@ -545,7 +565,7 @@ export function ColorPopover(props: ColorPopoverProps): JSX.Element {
   const value = () => props.value ?? ownValue();
   const format = () => props.format ?? ownFormat();
   // A wrapping field disables the trigger and every part of the panel.
-  const field = joinFieldState({});
+  const field = joinFieldState({ disabled: () => !!props.disabled });
   const triggerRef = signal<ViewRef | undefined>(undefined);
   // The field's label names the trigger; the app's `name` names it when no label does.
   const key = useLabelTarget(() => undefined, {
@@ -584,6 +604,8 @@ export function ColorPopover(props: ColorPopoverProps): JSX.Element {
             <ColorTrigger
               open={open()}
               value={formatColor(value(), format())}
+              disabled={field.disabled()}
+              testID={props.testID}
               class={props.class}
               classList={props.classList}
               style={props.style}

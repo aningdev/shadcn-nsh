@@ -30,7 +30,7 @@ test("a header draws its parts, and the page scrolls under it", async () => {
   expect(app.texts()).toContain("18 entries");
 
   await app.scroll("label:Page", RANGE * 2);
-  await app.wait(300);
+  await app.waitUntil(() => offset(app.texts()) >= RANGE);
   expect(offset(app.texts())).toBeGreaterThanOrEqual(RANGE);
   expect(app.count("id:header")).toBe(1);
   expect(app.count("id:title")).toBe(1);
@@ -40,9 +40,9 @@ test("a header draws its parts, and the page scrolls under it", async () => {
 test("scrolling back leaves the header whole", async () => {
   const app = await open("./collapsing-header.fixture.tsx", phone);
   await app.scroll("label:Page", RANGE);
-  await app.wait(200);
+  await app.waitUntil(() => offset(app.texts()) >= RANGE);
   await app.scroll("label:Page", -RANGE);
-  await app.wait(200);
+  await app.waitUntil(() => offset(app.texts()) === 0);
   expect(offset(app.texts())).toBe(0);
   expect(app.count("id:bar")).toBe(1);
   expect(app.texts()).toContain("18 entries");

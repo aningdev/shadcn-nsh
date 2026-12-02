@@ -11,22 +11,20 @@ test("a switch flips, reports, and a Label naming it flips it too", async () => 
   const app = await open("./switch.fixture.tsx", {
     modules: { "nsh/mobile": { isAvailable: true, "Haptics.selection": () => haptics.push(1) } },
   });
-  await app.wait(100);
 
   await app.press("role:switch[Wi-Fi]");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("wifi:true|calls:1"));
   expect(app.texts()).toContain("wifi:true|calls:1");
   expect(haptics.length).toBe(1);
 
   await app.press("id:uncontrolled-lone-label");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("uncontrolled:true|init"));
   expect(app.texts()).toContain("uncontrolled:true|init");
   expect(haptics.length).toBe(2);
 });
 
 test("the rows keep their size, rejection and style", async () => {
   const app = await open("./switch.fixture.tsx");
-  await app.wait(100);
 
   const names = switches(app).map((node) => node.name);
   for (const name of ["Wi-Fi", "Locked", "Small", "Invalid", "Styled", "Uncontrolled row"]) {
@@ -38,15 +36,14 @@ test("the rows keep their size, rejection and style", async () => {
 
 test("an uncontrolled switch keeps the value it was flipped to", async () => {
   const app = await open("./switch.fixture.tsx");
-  await app.wait(100);
 
   await app.press("role:switch[Uncontrolled row]");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("uncontrolled:init|true"));
   expect(app.texts()).toContain("uncontrolled:init|true");
   expect(switches(app).find((node) => node.name === "Uncontrolled row")?.checked).toBe("true");
 
   await app.press("id:uncontrolled-lone");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("uncontrolled:true|true"));
   expect(app.texts()).toContain("uncontrolled:true|true");
   expect(switches(app).find((node) => node.name === "Uncontrolled row")?.checked).toBe("true");
 });

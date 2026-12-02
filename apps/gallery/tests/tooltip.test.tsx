@@ -40,7 +40,7 @@ test("a rich tooltip shows its title, a row per item and their notes", async () 
 test("trigger follows a disabled that changes after mount", async () => {
   const app = await open("./tooltip.fixture.tsx", { platform: "macos" });
   await app.press("text:Flip");
-  await app.wait(100);
+  await app.waitUntil(() => !app.enabled("text:Hover A"));
   expect(app.enabled("text:Hover A")).toBe(false);
 });
 

@@ -11,11 +11,10 @@ test("a highlighted Command row takes each palette's own accent", async () => {
   const gallery = fill(app, "First command");
   expect(gallery).not.toBe("");
   await app.press("text:Apple palette");
-  await app.wait(100);
   const apple = fill(app, "First command");
   expect(apple).not.toBe(gallery);
   await app.press("text:Gallery palette");
-  await app.wait(100);
+  await app.waitUntil(() => fill(app, "First command") === gallery);
   expect(fill(app, "First command")).toBe(gallery);
 
   // The same recipe paints a list's option row, so a Combobox follows the switch too.
@@ -23,7 +22,7 @@ test("a highlighted Command row takes each palette's own accent", async () => {
   await app.waitFor("text:React");
   const comboGallery = fill(app, "React");
   await app.press("text:Apple palette");
-  await app.wait(100);
+  await app.waitUntil(() => fill(app, "React") !== comboGallery);
   expect(fill(app, "React")).not.toBe(comboGallery);
 });
 

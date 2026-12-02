@@ -7,7 +7,7 @@ test("a searchable select reports its query and filters by it", async () => {
   await app.press("label:Fruit");
   await app.waitFor("text:Banana");
   await app.type("label:Search fruit", "ap");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("query=ap"));
   expect(app.texts()).toContain("query=ap");
   expect(app.shows("text:Banana")).toBe(false);
   expect(app.shows("text:Apple")).toBe(true);
@@ -18,7 +18,7 @@ test("a query the app owns outlives an opening", async () => {
   await app.press("label:Fruit");
   await app.type("label:Search fruit", "ap");
   await app.press("text:Apple");
-  await app.wait(100);
+  await app.waitUntil(() => app.texts().includes("value=apple"));
   expect(app.texts()).toContain("value=apple");
   await app.press("label:Fruit");
   await app.waitFor("label:Search fruit");

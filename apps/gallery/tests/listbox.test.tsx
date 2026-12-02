@@ -10,7 +10,7 @@ test("a Select opens from the keyboard, skips a disabled item, and picks the nex
   await app.waitFor("text:Banana");
   await app.keyboard.press("down");
   await app.keyboard.press("enter");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("value=cherry"));
   expect(app.texts()).toContain("value=cherry");
 });
 
@@ -19,13 +19,12 @@ test("a Combobox picks one value, and a multiple Combobox keeps several", async 
   await app.press("id:framework");
   await app.waitFor("text:React");
   await app.press("text:React");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("combo=react"));
   expect(app.texts()).toContain("combo=react");
   await app.press("id:tags");
   await app.waitFor("text:Blue");
   await app.press("text:Blue");
   await app.press("text:Red");
-  await app.wait(50);
   const tags = app.texts().find((line) => line.startsWith("tags=")) ?? "";
   expect(tags).toContain("red");
   expect(tags).toContain("blue");
@@ -44,7 +43,7 @@ test("a Combobox draws its values as chips, and a chip's remove drops its value"
   // The chip shows the item's title, not its value.
   expect(app.texts()).toContain("Red");
   await app.press("label:Remove Red");
-  await app.wait(50);
+  await app.waitUntil(() => find(app.texts(), "chips=") === "");
   expect(find(app.texts(), "chips=")).toBe("");
   expect(app.texts()).not.toContain("Red");
   // A disabled Combobox dims its chips and their remove button takes no press.
@@ -54,7 +53,7 @@ test("a Combobox draws its values as chips, and a chip's remove drops its value"
   // The same remove drops a default value from an uncontrolled Combobox.
   expect(app.texts()).toContain("Green");
   await app.press("label:Remove Green");
-  await app.wait(50);
+  await app.waitUntil(() => !app.texts().includes("Green"));
   expect(app.texts()).not.toContain("Green");
 });
 
@@ -100,9 +99,9 @@ test("a multiple Combobox with chips keeps input focus and node identity across 
   await app.waitFor("text:Emerald");
   await app.press("text:Emerald");
   await app.press("text:Amber");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("multi=emerald+amber|refs=1|q=e"));
   expect(app.texts()).toContain("multi=emerald+amber|refs=1|q=e");
   await app.keyboard.press("r");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("multi=emerald+amber|refs=1|q=er"));
   expect(app.texts()).toContain("multi=emerald+amber|refs=1|q=er");
 });

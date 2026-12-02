@@ -13,7 +13,7 @@ test("selecting an item runs onSelect and closes the menu", async () => {
   const app = await open("./menu.fixture.tsx");
   await app.press("text:Open M");
   await app.press("text:Item A");
-  await app.wait(100);
+  await app.waitUntil(() => app.texts().includes("selected 1"));
   expect(app.texts()).toContain("selected 1");
   expect(app.shows("text:Item A")).toBe(false);
 });
@@ -62,15 +62,15 @@ test("checkbox and radio items flip and stay open", async () => {
   const app = await open("./menu.fixture.tsx");
   await app.press("text:Open K");
   await app.press("text:Sidebar");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("sidebar off"));
   expect(app.texts()).toContain("sidebar off");
   expect(app.shows("text:Sidebar")).toBe(true);
   await app.press("text:By date");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("sort Date"));
   expect(app.texts()).toContain("sort Date");
   expect(app.shows("text:By name")).toBe(true);
   await app.press("text:By name");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("sort Name"));
   expect(app.texts()).toContain("sort Name");
 });
 
@@ -93,7 +93,7 @@ test("arrow keys move the highlight and skip a disabled item", async () => {
 test("disabled follows a signal on trigger and item", async () => {
   const app = await open("./menu.fixture.tsx");
   await app.press("text:Flip");
-  await app.wait(100);
+  await app.waitUntil(() => !app.enabled("text:Open O"));
   expect(app.enabled("text:Open O")).toBe(false);
   await app.press("text:Open M");
   await app.waitFor("text:Item B");
@@ -123,7 +123,9 @@ test("an icon trigger is a button whose fill follows the open menu", async () =>
   expect(expanded).not.toBe(null);
   expect(expanded).not.toBe(resting);
   await app.keyboard.press("escape");
-  await app.wait(400);
+  await app.waitUntil(
+    () => (app.viewStyle("id:more-trigger")?.backgroundColor ?? null) === resting,
+  );
   expect(app.viewStyle("id:more-trigger")?.backgroundColor ?? null).toBe(resting);
 });
 
@@ -131,7 +133,6 @@ test("MenuButton is the platform's own menu, with the items it is given", async 
   const app = await open("./menu.fixture.tsx", { platform: "macos" });
   expect(app.shows("text:Arrange")).toBe(true);
   await app.press("text:Arrange");
-  await app.wait(100);
   const menu = app.menu();
   expect(menu?.map((entry) => entry.label)).toEqual(["By name", "By date", "Share > Mail", "None"]);
   expect(menu?.find((entry) => entry.label === "None")?.disabled).toBe(true);
@@ -150,7 +151,7 @@ test("a string trigger keeps its open fill and reports expanded until it closes"
   expect(expanded).not.toBe(null);
   expect(expanded).not.toBe(resting);
   await app.keyboard.press("escape");
-  await app.wait(400);
+  await app.waitUntil(() => !app.shows("Item A"));
   expect(app.shows("Item A")).toBe(false);
   expect(app.accessibility("role:button[Open M]")?.expanded).toBe(false);
   expect(app.viewStyle("role:button[Open M]")?.backgroundColor ?? null).toBe(resting);
@@ -168,7 +169,9 @@ test("an element trigger receives the open state from the menu itself", async ()
   expect(expanded).not.toBe(null);
   expect(expanded).not.toBe(resting);
   await app.keyboard.press("escape");
-  await app.wait(400);
+  await app.waitUntil(
+    () => (app.viewStyle("role:button[Open N]")?.backgroundColor ?? null) === resting,
+  );
   expect(app.viewStyle("role:button[Open N]")?.backgroundColor ?? null).toBe(resting);
 });
 
@@ -186,29 +189,25 @@ test("a destructive row is a plain menuitem with the danger ink", async () => {
 
 test("a trigger follows a later size, variant and icon", async () => {
   const app = await open("./menu.fixture.tsx", { platform: "macos" });
-  await app.wait(50);
 
   // `lg` with a string child: the label's button, in the secondary fill.
   const wide = app.layout("id:shape-trigger")!;
   const quiet = app.viewStyle("id:shape-trigger")?.backgroundColor;
 
   await app.press("text:Resize");
-  await app.wait(50);
   const square = app.layout("id:shape-trigger")!;
   expect(square.width).toBeLessThan(wide.width);
   // The square button still opens the menu, and is still named by the label's text.
   await app.press("id:shape-trigger");
   await app.waitFor("text:Shape item");
   await app.keyboard.press("escape");
-  await app.wait(50);
 
   await app.press("text:Retone");
-  await app.wait(50);
+  await app.waitUntil(() => app.viewStyle("id:shape-trigger")?.backgroundColor !== quiet);
   expect(app.viewStyle("id:shape-trigger")?.backgroundColor).not.toBe(quiet);
 
   // No child and no icon: the trigger is the empty element itself, with nothing to draw.
   expect(app.layout("id:bare-trigger")).toBeNull();
   await app.press("text:Icon");
-  await app.wait(50);
   expect(app.layout("id:bare-trigger")!.height).toBeGreaterThan(0);
 });

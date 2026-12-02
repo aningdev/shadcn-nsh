@@ -56,6 +56,34 @@ test("RichEditor: Markdown shows the document's source", async () => {
   await app.waitFor("text:/^# Release notes/");
 });
 
+test("RichEditor: a toolbar block turns the caret's line, and Undo takes it back", async () => {
+  const app = await open("../App.tsx", wide);
+  await app.setColorScheme("light");
+  await app.press("label:RichEditor");
+  await app.waitFor("text:/^Type Markdown as you go/");
+  await app.press("text:/^Type Markdown as you go/");
+  await app.press("label:Heading 3");
+  await app.press("role:tab[Markdown]");
+  await app.waitFor("text:/### Type \\*\\*Markdown\\*\\* as you go/");
+  await app.press("role:tab[Edit]");
+  await app.press("id:toolbar >> label:Undo");
+  await app.press("role:tab[Markdown]");
+  await app.waitUntil(() => !app.shows("text:/### Type/"));
+  expect(app.shows("text:/# Release notes/")).toBe(true);
+});
+
+test("RichEditor: Zoom fills the window and Exit zoom gives it back", async () => {
+  const app = await open("../App.tsx", wide);
+  await app.setColorScheme("light");
+  await app.press("label:RichEditor");
+  await app.waitFor("text:/^Type Markdown as you go/");
+  await app.press("label:Zoom");
+  await app.waitFor("label:Exit zoom");
+  expect(app.shows("label:Zoom")).toBe(false);
+  await app.press("label:Exit zoom");
+  await app.waitFor("label:Zoom");
+});
+
 test("Terminal: a typed echo prints its text", async () => {
   const app = await open("../App.tsx", wide);
   await app.setColorScheme("dark");

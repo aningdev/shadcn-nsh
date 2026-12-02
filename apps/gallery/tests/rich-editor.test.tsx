@@ -10,3 +10,42 @@ test("a RichEditor merges the app's node classes into the look's, name by name",
   expect(heading.fontSize).toBe(24);
   expect(heading.fontWeight).toBe(600);
 });
+
+const find = (texts: string[], prefix: string) =>
+  texts.find((line) => line.startsWith(prefix))?.slice(prefix.length) ?? "";
+
+test("typing in a RichEditor writes the session's document", async () => {
+  const app = await open("./rich-editor-edit.fixture.tsx", {
+    platform: "macos",
+    reducedMotion: true,
+  });
+  expect(find(app.texts(), "md=")).toContain("Plain");
+  await app.type("label:Document", "Z");
+  await app.waitUntil(() => find(app.texts(), "md=").includes("Z"));
+  expect(find(app.texts(), "md=")).toContain("Z");
+});
+
+test("a toggle runs a command on the session, and reads the caret's block back", async () => {
+  const app = await open("./rich-editor-edit.fixture.tsx", {
+    platform: "macos",
+    reducedMotion: true,
+  });
+  await app.type("label:Document", "Z");
+  expect(app.texts()).toContain("h2=false");
+  await app.press("text:Heading");
+  await app.waitUntil(() => app.texts().includes("h2=true"));
+  expect(find(app.texts(), "md=")).toContain("## ");
+  await app.press("text:Heading");
+  await app.waitUntil(() => app.texts().includes("h2=false"));
+  expect(find(app.texts(), "md=")).not.toContain("## ");
+});
+
+test("a command over the whole selection marks the document", async () => {
+  const app = await open("./rich-editor-edit.fixture.tsx", {
+    platform: "macos",
+    reducedMotion: true,
+  });
+  await app.press("text:Bold all");
+  await app.waitUntil(() => find(app.texts(), "md=").includes("**"));
+  expect(find(app.texts(), "md=")).toContain("**Plain**");
+});

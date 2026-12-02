@@ -19,7 +19,6 @@ async function eachTheme(app: App): Promise<void> {
   for (const theme of themes) {
     if (theme !== "build-time") {
       await app.press(`text:Theme ${theme}`);
-      await app.wait(60);
     }
     const field = height(app, "input", "default");
     for (const size of sizes) {

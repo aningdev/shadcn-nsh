@@ -6,7 +6,11 @@ test("disabled menu text stays foreground in light and dark", async () => {
   await app.waitFor("text:Share");
   for (const scheme of ["light", "dark"] as const) {
     await app.setColorScheme(scheme);
-    await app.wait(50);
+    await app.waitUntil(
+      () =>
+        app.spanStyle("text:Paste").color === app.spanStyle("text:Plain").color &&
+        app.spanStyle("text:Share").color === app.spanStyle("text:Plain").color,
+    );
     const plain = app.spanStyle("text:Plain").color;
     const paste = app.spanStyle("text:Paste").color;
     const share = app.spanStyle("text:Share").color;

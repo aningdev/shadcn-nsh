@@ -4,7 +4,10 @@ import { expect, open, test } from "nsh/test";
 // between the tabs, while Left and Right are left to the page.
 test("a vertical list takes Down and Up, and leaves Left and Right to the page", async () => {
   const app = await open("./tabs-vertical.fixture.tsx", { platform: "macos" });
-  await app.wait(100);
+  await app.waitUntil(() => {
+    const list = app.layout("id:vertical-list");
+    return list !== null && list.height > list.width;
+  });
 
   const list = app.layout("id:vertical-list")!;
   expect(list.hidden).toBe(false);
@@ -17,14 +20,14 @@ test("a vertical list takes Down and Up, and leaves Left and Right to the page",
   // The list is the page's one focus stop; it opens on the selected tab.
   await app.keyboard.press("tab");
   await app.keyboard.press("down");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("value:activity"));
   expect(app.texts()).toContain("value:activity");
 
   await app.keyboard.press("right");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("value:activity"));
   expect(app.texts()).toContain("value:activity");
 
   await app.keyboard.press("up");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("value:overview"));
   expect(app.texts()).toContain("value:overview");
 });

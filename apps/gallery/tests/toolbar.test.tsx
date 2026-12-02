@@ -29,7 +29,7 @@ test("a disabled Toolbar ignores presses", async () => {
   await app.waitFor("locked yes");
   expect(app.enabled("label:Approve")).toBe(false);
   await app.press("label:Approve").catch(() => {});
-  await app.wait(100);
+  await app.wait(50);
   expect(app.shows("docs 1")).toBe(false);
 });
 
@@ -39,7 +39,7 @@ test("a disabled ToolbarGroup locks its items, and the rest of the bar still pre
   await app.press("label:Copy link");
   await app.waitFor("share 1");
   await app.press("label:Send").catch(() => {});
-  await app.wait(100);
+  await app.wait(50);
   expect(app.shows("share 2")).toBe(false);
 });
 
@@ -48,7 +48,7 @@ test("a disabled ToggleGroup locks every toggle in it", async () => {
   expect(app.enabled("text:B")).toBe(false);
   expect(app.enabled("text:I")).toBe(false);
   await app.press("text:B").catch(() => {});
-  await app.wait(100);
+  await app.wait(50);
   expect(app.shows("marks on")).toBe(false);
 });
 

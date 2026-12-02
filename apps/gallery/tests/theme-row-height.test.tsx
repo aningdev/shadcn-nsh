@@ -16,28 +16,26 @@ test("Select and DatePicker triggers keep hearing presses, label lookup and keyb
   await app.keyboard.press("down");
   await app.waitFor("text:Newest");
   await app.keyboard.press("escape");
-  await app.wait(50);
 
   // DatePicker via keyboard (next tab is Due date)
   await app.keyboard.press("tab");
   await app.keyboard.press("enter");
   await app.waitFor("text:Su");
   await app.keyboard.press("escape");
-  await app.wait(50);
+  await app.waitUntil(() => app.count("label:Fruit") === 1);
 
   // Select: label lookup and press
   expect(app.count("label:Fruit")).toBe(1);
   await app.press("label:Fruit");
   await app.waitFor("text:Oldest");
   await app.press("text:Oldest");
-  await app.wait(50);
+  await app.waitUntil(() => app.count("label:Due date") === 1);
 
   // DatePicker: label lookup and press
   expect(app.count("label:Due date")).toBe(1);
   await app.press("label:Due date");
   await app.waitFor("text:Su");
   await app.keyboard.press("escape");
-  await app.wait(50);
 
   // Switch back to build-time theme (line 28 -> 32)
   await app.press("text:Apply NSH Gallery");

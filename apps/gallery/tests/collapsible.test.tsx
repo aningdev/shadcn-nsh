@@ -18,6 +18,6 @@ test("a disabled trigger takes no press and opens nothing", async () => {
   const app = await open("./collapsible.fixture.tsx", { platform: "macos", reducedMotion: true });
   expect(app.enabled("text:Locked")).toBe(false);
   await app.press("text:Locked").catch(() => {});
-  await app.wait(100);
+  await app.wait(50);
   expect(app.shows("text:Locked body")).toBe(false);
 });

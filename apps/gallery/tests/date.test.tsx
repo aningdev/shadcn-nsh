@@ -6,7 +6,7 @@ const find = (texts: string[], prefix: string) =>
 test("Dates: a Calendar picks a day, skips a disabled day, and opens the month view", async () => {
   const app = await open("./date.fixture.tsx", { platform: "macos", reducedMotion: true });
   await app.press("role:button[2026-03-15]");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("day=2026-03-15"));
   expect(app.texts()).toContain("day=2026-03-15");
   await app.press("text:March");
   await app.waitFor("text:Jan");
@@ -18,7 +18,7 @@ test("Dates: a Calendar range completes on the second day", async () => {
   // March also shows the next month's first days, so the April calendar is the second match.
   await app.press("role:button[2026-04-02] >> nth=1");
   await app.press("role:button[2026-04-05]");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("range=2026-04-02..2026-04-05"));
   expect(app.texts()).toContain("range=2026-04-02..2026-04-05");
 });
 
@@ -43,12 +43,12 @@ test("Dates: a Calendar moves from the selected day with the keyboard", async ()
   for (let i = 0; i < 5; i++) await app.keyboard.press("tab");
   await app.keyboard.press("right");
   await app.keyboard.press("enter");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("day=2026-03-11"));
   expect(app.texts()).toContain("day=2026-03-11");
   // Six more days: the disabled 16th is skipped, so this is the 18th.
   for (let i = 0; i < 6; i++) await app.keyboard.press("right");
   await app.keyboard.press("enter");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("day=2026-03-18"));
   expect(app.texts()).toContain("day=2026-03-18");
 });
 
@@ -56,7 +56,7 @@ test("Dates: a TimeField steps the hour and follows a new value", async () => {
   const app = await open("./date.fixture.tsx", { platform: "macos", reducedMotion: true });
   await app.press("text:09");
   await app.keyboard.press("up");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("time=10:30"));
   expect(app.texts()).toContain("time=10:30");
   await app.press("text:Set time");
   await app.waitFor("text:11");
@@ -68,7 +68,7 @@ test("Dates: a DatePicker opens, picks a day, and closes", async () => {
   await app.press("label:Due");
   await app.waitFor("role:button[2031-06-03]");
   await app.press("role:button[2031-06-03]");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("due=2031-06-03"));
   expect(app.texts()).toContain("due=2031-06-03");
 });
 

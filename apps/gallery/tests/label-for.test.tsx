@@ -25,7 +25,7 @@ test("a FieldLabel in FieldContent targets its field's one control, which needs 
   await app.waitFor("text:single=true");
   await app.press("id:two-label");
   await app.keyboard.press("z");
-  await app.wait(50);
+  await app.waitUntil(() => find(app.texts(), "first=") === "");
   expect(find(app.texts(), "first=")).toBe("");
   expect(find(app.texts(), "second=")).toBe("");
 });
@@ -37,11 +37,11 @@ test("a Label focuses the text, number and code fields it names", async () => {
   await app.waitFor("text:name=h");
   await app.press("id:qty-label");
   await app.keyboard.press("7");
-  await app.wait(50);
+  await app.waitUntil(() => find(app.texts(), "qty=") === "17");
   expect(find(app.texts(), "qty=")).toBe("17");
   await app.press("id:code-label");
   await app.keyboard.press("1");
-  await app.wait(50);
+  await app.waitUntil(() => find(app.texts(), "code=") === "1");
   expect(find(app.texts(), "code=")).toBe("1");
 });
 
@@ -61,6 +61,6 @@ test("a Label focuses a select's trigger without changing a slider's value", asy
   await app.press("text:Pear");
   await app.waitFor("text:fruit=pear");
   await app.press("id:level-label");
-  await app.wait(50);
+  await app.waitUntil(() => find(app.texts(), "level=") === "20");
   expect(find(app.texts(), "level=")).toBe("20");
 });

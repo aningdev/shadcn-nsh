@@ -576,9 +576,9 @@ function outlineFace(): ViewStyle {
  * well (`default`) or the raised surface (`outline`), its edge stronger under
  * the pointer and while the list is open, the danger tone while invalid (each
  * after the surface, which has an edge of its own), the fields' focus edge
- * while it has the keys, sunk to 70% while pressed, 50% while disabled. Where the theme rests a
- * trigger as a standard button (`field.trigger`), both variants wear that button's face, edge,
- * hover, press and focus ring instead.
+ * while it has the keys, sunk to 70% while pressed, and the theme's disabled field where it states
+ * one (else 50%) while disabled. Where the theme rests a trigger as a standard button
+ * (`field.trigger`), both variants wear that button's face, edge, hover, press and focus ring instead.
  *
  * Dimmed through `disabledStyle`, on the trigger's own `disabled`. The open
  * edge is in `style`, not `expandedStyle`: the trigger keeps the keyboard focus
@@ -597,10 +597,7 @@ function pickerLook(o?: PickerLookOptions) {
       const drawnOutline = outline();
       // A theme that states the ground a field that cannot be used turns over to paints the trigger
       // in it, edge and all (the surface's own stroke), rather than fading it.
-      const off =
-        (button || !drawnOutline) && read(o?.disabled) && feedback.disabled.replaceFace
-          ? feedback.disabled
-          : null;
+      const off = read(o?.disabled) && feedback.disabled.replaceFace ? feedback.disabled : null;
       return {
         flexDirection: "row",
         alignItems: "center",
@@ -623,7 +620,9 @@ function pickerLook(o?: PickerLookOptions) {
               ...(drawnOutline ? rounded(shape.control) : fieldCorners(field)),
               ...(drawnOutline ? { borderWidth: stroke.control } : fieldEdgeWidths(field)),
               ...(drawnOutline
-                ? outlineFace()
+                ? off
+                  ? off.style
+                  : outlineFace()
                 : off
                   ? off.style
                   : { backgroundColor: field.ground, ...insetShade() }),
@@ -680,11 +679,7 @@ function pickerLook(o?: PickerLookOptions) {
       return terminal ? { borderColor: tone } : fieldFocusEdge(field, tone);
     },
     get disabledStyle(): ViewStyle {
-      // An outline trigger that is not a standard button has no disabled face to turn over to:
-      // without the fade it would look live.
-      return feedback.disabled.replaceFace && (triggerIsButton() || !outline())
-        ? {}
-        : { opacity: feedback.disabled.contentOpacity };
+      return feedback.disabled.replaceFace ? {} : { opacity: feedback.disabled.contentOpacity };
     },
   };
 }

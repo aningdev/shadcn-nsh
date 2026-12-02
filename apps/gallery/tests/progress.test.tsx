@@ -26,10 +26,10 @@ test("a Slider reports a drag of its thumb, and disabled follows a signal", asyn
   expect(has(app.texts(), "level=10")).toBe(true);
   expect(app.enabled("label:Locked")).toBe(true);
   await app.drag("label:Level", { x: 40 });
-  await app.wait(50);
+  await app.waitUntil(() => !has(app.texts(), "level=10"));
   expect(has(app.texts(), "level=10")).toBe(false);
   await app.press("text:Lock");
-  await app.wait(50);
+  await app.waitUntil(() => !app.enabled("label:Locked"));
   expect(app.enabled("label:Locked")).toBe(false);
 });
 
@@ -37,7 +37,7 @@ test("a Slider's shown value follows a value set after mount", async () => {
   const app = await open("./progress.fixture.tsx", tall);
   expect(has(app.texts(), "10")).toBe(true);
   await app.press("text:Bump");
-  await app.wait(50);
+  await app.waitUntil(() => has(app.texts(), "35"));
   expect(has(app.texts(), "35")).toBe(true);
   expect(has(app.texts(), "10")).toBe(false);
 });
@@ -47,7 +47,7 @@ test("an Avatar follows a name set after mount, and a group counts the rest", as
   expect(has(app.texts(), "AL")).toBe(true);
   expect(has(app.texts(), "+4")).toBe(true);
   await app.press("text:Rename");
-  await app.wait(50);
+  await app.waitUntil(() => has(app.texts(), "who=Grace Hopper"));
   expect(has(app.texts(), "who=Grace Hopper")).toBe(true);
   expect(has(app.texts(), "GH")).toBe(true);
 });
@@ -57,7 +57,7 @@ test("a Table shows its cells, and a row's selected flag follows a signal", asyn
   expect(has(app.texts(), "Paid")).toBe(true);
   expect(has(app.texts(), "picked=")).toBe(true);
   await app.press("text:Select");
-  await app.wait(50);
+  await app.waitUntil(() => has(app.texts(), "picked=INV1"));
   expect(has(app.texts(), "picked=INV1")).toBe(true);
 });
 
@@ -81,7 +81,7 @@ test("a step is named with where it stands, and follows a signal", async () => {
   expect(app.count("label:One, current")).toBe(1);
   expect(app.count("label:Two, upcoming")).toBe(1);
   await app.press("text:Next");
-  await app.wait(50);
+  await app.waitUntil(() => app.count("label:One, done") === 1);
   expect(app.count("label:One, done")).toBe(1);
   expect(app.count("label:Two, current")).toBe(1);
   expect(app.count("label:Three, upcoming")).toBe(1);

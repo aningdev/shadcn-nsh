@@ -8,7 +8,7 @@ test("a hover popover opens after the pointer rests and closes on Escape", async
   await app.waitFor("text:Body A");
   expect(app.texts()).toContain("changes 1");
   await app.keyboard.press("escape");
-  await app.wait(250);
+  await app.waitUntil(() => !app.shows("Body A"));
   expect(app.shows("Body A")).toBe(false);
 });
 
@@ -23,10 +23,10 @@ test("a hover popover's custom trigger is a button that opens", async () => {
 test("a disabled hover popover trigger does not open", async () => {
   const app = await open("./popover-hover.fixture.tsx", desktop);
   await app.press("text:Flip");
-  await app.wait(100);
+  await app.waitUntil(() => !app.enabled("text:Open C"));
   expect(app.enabled("text:Open C")).toBe(false);
   await app.hover("text:Open C");
-  await app.wait(200);
+  await app.waitUntil(() => !app.shows("Body C"));
   expect(app.shows("Body C")).toBe(false);
 });
 
