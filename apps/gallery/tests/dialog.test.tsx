@@ -46,6 +46,20 @@ test("a body taller than the window scrolls, and its footer is drawn under it", 
   expect(app.shows("text:Pin")).toBe(true);
 });
 
+test("a footer that goes away takes its slot with it, and one that comes back is drawn again", async () => {
+  const app = await open("./dialog.fixture.tsx");
+  await app.press("text:Open Footer");
+  await app.waitFor("text:Footer body");
+  expect(app.shows("text:Attach a file")).toBe(true);
+  // The footer unmounts (`If` around it): its slot goes with it, so the card draws none.
+  await app.press("text:Toggle the footer");
+  await app.wait(100);
+  expect(app.shows("text:Attach a file")).toBe(false);
+  await app.press("text:Toggle the footer");
+  await app.wait(100);
+  expect(app.shows("text:Attach a file")).toBe(true);
+});
+
 test("a desktop ignores presentation: card and presented dialog share the card's look", async () => {
   const app = await open("./dialog.fixture.tsx", { platform: "macos" });
   await app.press("text:Open Card");

@@ -3,7 +3,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, TextProps, ViewProps, ViewStyle } from "nsh";
-import { context, platform, safeArea, Scroll, signal, split, View, windowSize } from "nsh";
+import { cleanup, context, platform, safeArea, Scroll, signal, split, View, windowSize } from "nsh";
 import type { Signal } from "nsh";
 import { Dialog as BaseDialog, type DialogProps as BaseDialogProps } from "nsh/base";
 
@@ -210,11 +210,13 @@ export function DialogDescription(props: DialogTextProps) {
  * share the width: give each `style={{ flex: 1 }}`.
  *
  * It registers with `DialogContent`, which draws it under the scrolling body, so the actions
- * stay where they are while the body scrolls.
+ * stay where they are while the body scrolls. One that goes away — a footer shown while a form is
+ * being filled, an `If` around it — takes its slot with it: the card draws no footer after it.
  */
 export function DialogFooter(props: DialogFooterProps) {
   const ctx = useDialog();
   const [, rest] = split(props, ["children", "class", "classList", "style"]);
+  cleanup(() => ctx.setFooter(null));
   ctx.setFooter(
     <View
       {...rest}

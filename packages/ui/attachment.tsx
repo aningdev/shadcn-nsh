@@ -237,16 +237,18 @@ export function AttachmentAction(props: AttachmentActionProps) {
 }
 
 /**
- * A pressable over the whole attachment: press it to open the file. Give it a name for screen
- * readers (`accessibilityLabel`). shadcn/ui's `asChild`, which turns a link of yours into the
- * trigger, has no equivalent here — the trigger is the frame's own pressable.
+ * A pressable over the whole attachment: press it to open the file. It is one element for screen
+ * readers, named by `accessibilityLabel` — give it one. shadcn/ui's `asChild`, which turns a link
+ * of yours into the trigger, has no equivalent here — the trigger is the frame's own pressable.
  */
 export function AttachmentTrigger(props: AttachmentTriggerProps) {
   const [, rest] = split(props, ["class", "classList", "style", "hoverStyle", "focusVisibleStyle"]);
   return (
     <View
       {...rest}
+      accessible
       role="button"
+      accessibilityLabel={props.accessibilityLabel ?? undefined}
       class={props.class}
       classList={props.classList}
       style={[attachmentLook().trigger, props.style ?? null]}

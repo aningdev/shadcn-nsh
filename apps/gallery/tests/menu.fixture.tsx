@@ -20,6 +20,9 @@ function App() {
   const changes = signal(0);
   const selected = signal(0);
   const off = signal(false);
+  const square = signal(false);
+  const loud = signal(false);
+  const withIcon = signal(false);
   const picked = signal("none");
   const sidebar = signal(true);
   const sort = signal("Name");
@@ -156,6 +159,45 @@ function App() {
       >
         Arrange
       </MenuButton>
+      <BaseButton onPress={() => square.set(!square())}>
+        <Text>Resize</Text>
+      </BaseButton>
+      <BaseButton onPress={() => loud.set(!loud())}>
+        <Text>Retone</Text>
+      </BaseButton>
+      <BaseButton onPress={() => withIcon.set(!withIcon())}>
+        <Text>Icon</Text>
+      </BaseButton>
+      {/* The trigger draws whichever host its props ask for, so a `size` or a `variant` that
+          changes later draws the other one. */}
+      <Menu>
+        <MenuTrigger
+          size={square() ? "icon" : "lg"}
+          variant={loud() ? "default" : "secondary"}
+          accessibilityLabel="Shapes"
+          testID="shape-trigger"
+        >
+          Shapes
+        </MenuTrigger>
+        <MenuContent>
+          <MenuItem>
+            <Text>Shape item</Text>
+          </MenuItem>
+        </MenuContent>
+      </Menu>
+      {/* No child: an `icon` makes the trigger a button where it was the empty element itself. */}
+      <Menu>
+        <MenuTrigger
+          icon={withIcon() ? Ellipsis : undefined}
+          accessibilityLabel="Bare"
+          testID="bare-trigger"
+        />
+        <MenuContent>
+          <MenuItem>
+            <Text>Bare item</Text>
+          </MenuItem>
+        </MenuContent>
+      </Menu>
       <Menu>
         <MenuTrigger disabled={off()}>Open O</MenuTrigger>
         <MenuContent>

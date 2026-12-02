@@ -183,3 +183,32 @@ test("a destructive row is a plain menuitem with the danger ink", async () => {
   // The role stays base's own: no extra one for the flag.
   expect(app.count("role:menuitem[Erase]")).toBe(1);
 });
+
+test("a trigger follows a later size, variant and icon", async () => {
+  const app = await open("./menu.fixture.tsx", { platform: "macos" });
+  await app.wait(50);
+
+  // `lg` with a string child: the label's button, in the secondary fill.
+  const wide = app.layout("id:shape-trigger")!;
+  const quiet = app.viewStyle("id:shape-trigger")?.backgroundColor;
+
+  await app.press("text:Resize");
+  await app.wait(50);
+  const square = app.layout("id:shape-trigger")!;
+  expect(square.width).toBeLessThan(wide.width);
+  // The square button still opens the menu, and is still named by the label's text.
+  await app.press("id:shape-trigger");
+  await app.waitFor("text:Shape item");
+  await app.keyboard.press("escape");
+  await app.wait(50);
+
+  await app.press("text:Retone");
+  await app.wait(50);
+  expect(app.viewStyle("id:shape-trigger")?.backgroundColor).not.toBe(quiet);
+
+  // No child and no icon: the trigger is the empty element itself, with nothing to draw.
+  expect(app.layout("id:bare-trigger")).toBeNull();
+  await app.press("text:Icon");
+  await app.wait(50);
+  expect(app.layout("id:bare-trigger")!.height).toBeGreaterThan(0);
+});
