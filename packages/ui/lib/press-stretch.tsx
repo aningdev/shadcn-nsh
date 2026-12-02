@@ -1,6 +1,6 @@
 // Press stretch and follow: a control that grows along a mouse drag and leans toward the pointer
 // while pressed, read from the theme's `feedback.press.stretch` / `feedback.press.follow`.
-import type { JSX, MouseEvent, ViewProps, ViewRef, ViewStyle } from "nsh";
+import type { JSX, MouseEvent, StyleProp, ViewProps, ViewRef, ViewStyle } from "nsh";
 import { createAnimatedValue, reduceMotion, View } from "nsh";
 
 import { motion, press, terminal } from "../../theme";
@@ -266,9 +266,92 @@ export function pressStretchHost(
   };
 }
 
+/** The style layers a stretching control's look gives it. */
+export interface PressStretchLook {
+  readonly style: ViewStyle;
+  readonly hoverStyle?: ViewStyle;
+  readonly activeStyle?: ViewStyle;
+  readonly focusVisibleStyle?: ViewStyle;
+  readonly disabledStyle?: ViewStyle;
+  readonly hitSlop?: ViewProps["hitSlop"];
+}
+
+/** The props of a stretching control the shell passed in, which its look sits under. */
+export type PressStretchControlProps = Pick<
+  ViewProps,
+  | "ref"
+  | "onMouseMove"
+  | "onMouseUp"
+  | "hitSlop"
+  | "style"
+  | "hoverStyle"
+  | "activeStyle"
+  | "focusVisibleStyle"
+> & {
+  readonly disabled?: boolean;
+  readonly disabledStyle?: StyleProp<ViewStyle>;
+  readonly onPressDown?: () => void;
+  readonly onPressUp?: () => void;
+};
+
+/** Options of `pressStretchControl`. */
+export interface PressStretchControlOptions {
+  /** Whether a press may start the stretch, beyond not being disabled (a busy button's is not). */
+  readonly pressable?: () => boolean;
+  /** The press went down (`true`) or ended (`false`), for a look that draws a pressed state. */
+  readonly pressing?: (on: boolean) => void;
+}
+
+/**
+ * Everything a stretching control spreads on its base control: `pressStretchHost`'s ref and mouse
+ * handlers, the press callbacks that drive the stretch (and still call the caller's), the look's
+ * hit slop, and each style layer as the look's under the caller's, the stretch's transform last.
+ */
+export function pressStretchControl(
+  stretch: PressStretch,
+  props: PressStretchControlProps,
+  look: PressStretchLook,
+  o?: PressStretchControlOptions,
+) {
+  return {
+    ...pressStretchHost(stretch, props),
+    onPressDown: () => {
+      if (!props.disabled && (o?.pressable?.() ?? true)) {
+        o?.pressing?.(true);
+        stretch.down();
+      }
+      props.onPressDown?.();
+    },
+    onPressUp: () => {
+      o?.pressing?.(false);
+      stretch.up();
+      props.onPressUp?.();
+    },
+    get hitSlop() {
+      return props.hitSlop ?? look.hitSlop;
+    },
+    get style() {
+      return [look.style, props.style ?? null, stretch.surfaceStyle];
+    },
+    get hoverStyle() {
+      return [look.hoverStyle ?? null, props.hoverStyle ?? null];
+    },
+    get activeStyle() {
+      return [look.activeStyle ?? null, props.activeStyle ?? null];
+    },
+    get focusVisibleStyle() {
+      return [look.focusVisibleStyle ?? null, props.focusVisibleStyle ?? null];
+    },
+    get disabledStyle() {
+      return [look.disabledStyle ?? null, props.disabledStyle ?? null];
+    },
+  };
+}
+
 /**
  * A control's content, counter-scaled while the surface stretches so the label keeps its resting
- * size. `layout` is the row (or column) the label would have been laid out in on its own.
+ * size; where the stretch is off it is drawn bare, with no wrapper. `layout` is the row (or
+ * column) the label would have been laid out in on its own.
  */
 export function PressStretchContent(props: {
   /** The stretch to counter-scale for. */
@@ -277,5 +360,12 @@ export function PressStretchContent(props: {
   layout?: ViewStyle;
   children?: JSX.Element;
 }) {
-  return <View style={[props.layout ?? null, props.stretch.contentStyle]}>{props.children}</View>;
+  // Read once: the same nodes are drawn inside the counter-scale or bare.
+  const content = props.children;
+  return () =>
+    props.stretch.on ? (
+      <View style={[props.layout ?? null, props.stretch.contentStyle]}>{content}</View>
+    ) : (
+      content
+    );
 }
