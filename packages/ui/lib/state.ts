@@ -102,7 +102,7 @@ export function createItemRegistry<T extends RegisteredItem>(initial: T[] = []):
 }
 
 /** How long a copy's confirmation stays up, in milliseconds. */
-export const COPIED_FOR = 2000;
+const COPIED_FOR = 2000;
 
 /** What `useCopied` hands a copy button. */
 export interface Copied {

@@ -173,7 +173,6 @@ function inputLook(o?: FieldLookOptions) {
     },
     get style(): InputStyle {
       const text = fieldText({
-        readonly: !!read(o?.readonly),
         disabled: !!read(o?.disabled),
         multiline: !!read(o?.multiline),
       });

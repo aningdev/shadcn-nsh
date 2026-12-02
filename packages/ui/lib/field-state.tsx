@@ -116,11 +116,6 @@ export function useFieldState(): JoinedFieldState {
   };
 }
 
-/** The control-id slot of a wrapping field, when there is one. */
-export function useFieldTarget(): FieldTargetSlot | undefined {
-  return read(FieldContext())?.target;
-}
-
 /** Joins a control's own state with the field's: either one marks it. */
 /** The control's own flags are accessors: a value read here would keep the one it had at mount. */
 export function joinFieldState(own: { invalid?: () => boolean; disabled?: () => boolean }) {
@@ -224,7 +219,7 @@ function publish(key: string, name: string): () => void {
  * registration; both go away when the control does.
  */
 export function useLabelTarget(id: () => string | undefined, actions: LabelTarget): LabelKey {
-  const field = useFieldTarget();
+  const field = read(FieldContext())?.target;
   const own = field ? `field-control-${++unnamed}` : undefined;
   effect(() => {
     const name = id() ?? own;

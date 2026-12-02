@@ -22,7 +22,7 @@ import {
 
 import { colors, feedback, font, stroke, surface, terminal } from "../theme";
 import { pressedClass } from "./lib/feedback";
-import { motionClass, touchSlop } from "./lib/motion";
+import { motionClass } from "./lib/motion";
 import { joinClass } from "./lib/utils";
 import { dividerLine, handleThumb, RESIZE_HANDLE_LABEL } from "./resizable";
 
@@ -138,7 +138,7 @@ export function DockTab(props: {
           accessibilityLabel={props.closeAccessibilityLabel ?? `Close ${props.title}`}
           class={dockTabCloseClass()}
           // 20: the close button's `size-5`, so a finger gets the full touch target.
-          hitSlop={touchSlop(20)}
+          hitSlop={feedback.touchSlop(20)}
           focusVisibleStyle={feedback.focusRing()}
           onPress={() => props.onClose?.()}
         >

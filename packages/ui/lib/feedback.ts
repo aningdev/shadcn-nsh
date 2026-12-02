@@ -87,6 +87,11 @@ export function disabledStyle(): ViewStyle {
   return { opacity: feedback.disabled.contentOpacity };
 }
 
+/** The fade where the theme keeps the face, nothing where `disabledFace()` replaces it. */
+export function disabledFade(): ViewStyle {
+  return feedback.disabled.replaceFace ? {} : disabledStyle();
+}
+
 /**
  * The face a disabled control turns over to where the theme states one (`feedback.disabled.
  * replaceFace`), else `null`: a filled button's or a field's box becomes the theme's disabled

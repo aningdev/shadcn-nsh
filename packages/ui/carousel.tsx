@@ -22,6 +22,7 @@ import {
 } from "nsh/base";
 
 import { alpha, colors, feedback, stroke, surface, terminal } from "../theme";
+import { disabledStyle } from "./lib/feedback";
 import { ChevronLeft, Icon } from "./lib/icons";
 import { pressTransition } from "./lib/motion";
 import { joinClass, read, type Live } from "./lib/utils";
@@ -317,7 +318,7 @@ function carouselArrowLook(o?: LiveArrowOptions) {
       return feedback.focusRing({ offset: 2 });
     },
     get disabledStyle(): ViewStyle {
-      return { opacity: feedback.disabled.contentOpacity };
+      return disabledStyle();
     },
   };
 }

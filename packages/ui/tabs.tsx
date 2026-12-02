@@ -27,6 +27,7 @@ import {
   surfaceShadow,
   terminal,
 } from "../theme";
+import { disabledStyle } from "./lib/feedback";
 import { selectionHaptic } from "./lib/haptics";
 import { Icon, type IconNode } from "./lib/icons";
 import { controlSize } from "./lib/sizes";
@@ -498,7 +499,7 @@ function tabsLook(o?: TabsLookOptions) {
           return feedback.focusRing();
         },
         get disabledStyle(): ViewStyle {
-          return { opacity: feedback.disabled.contentOpacity };
+          return disabledStyle();
         },
       };
     },
@@ -578,7 +579,7 @@ function underlineTabsLook(o?: { orientation?: Live<"horizontal" | "vertical"> }
           return feedback.focusRing();
         },
         get disabledStyle(): ViewStyle {
-          return { opacity: feedback.disabled.contentOpacity };
+          return disabledStyle();
         },
       };
     },

@@ -151,8 +151,6 @@ export interface ClearButtonOptions {
   over?: boolean;
 }
 
-const fieldHeight = () => fieldSize.height;
-
 /**
  * A clear button's look (spread it with `cleanable` and the app's
  * `clearButtonAccessibilityLabel`): a round target lit under the pointer, an
@@ -168,7 +166,7 @@ export function clearButtonLook(o?: ClearButtonOptions) {
         : o?.over
           ? {
               position: "absolute",
-              top: (fieldHeight() - controlSize.clear) / 2,
+              top: (fieldSize.height - controlSize.clear) / 2,
               end: clearInset(),
               width: controlSize.clear,
               height: controlSize.clear,

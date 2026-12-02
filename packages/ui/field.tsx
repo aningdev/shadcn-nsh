@@ -4,6 +4,7 @@ import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { split, Text, View } from "nsh";
 
 import { colors, controlHeight, feedback, font, stroke, terminal } from "../theme";
+import { disabledStyle } from "./lib/feedback";
 import {
   FieldStateProvider,
   type JoinedFieldState,
@@ -343,7 +344,7 @@ function fieldStateStyle(state?: JoinedFieldState): TextStyle {
   // No context (a look kept in a `const`) still follows the scheme, as the family's other styles do.
   if (!state) return {};
   if (state.invalid()) return { color: colors.destructive };
-  if (state.disabled()) return { opacity: feedback.disabled.contentOpacity };
+  if (state.disabled()) return disabledStyle();
   return {};
 }
 
@@ -366,7 +367,7 @@ function fieldStateTextLabel(): TextStyle {
     fontSize: controlSize.label,
     fontWeight: font.weight("label"),
     ...(color ? { color } : {}),
-    ...(state.disabled() && !state.invalid() ? { opacity: feedback.disabled.contentOpacity } : {}),
+    ...(state.disabled() && !state.invalid() ? disabledStyle() : {}),
   };
 }
 
@@ -420,9 +421,7 @@ function fieldFamilyLook(): FieldFamilyLook {
       fontSize: controlSize.label,
       fontWeight: font.weight("label"),
       color: ink ?? colors.foreground,
-      ...(state?.disabled() && !state.invalid()
-        ? { opacity: feedback.disabled.contentOpacity }
-        : {}),
+      ...(state?.disabled() && !state.invalid() ? disabledStyle() : {}),
     };
   };
   return {

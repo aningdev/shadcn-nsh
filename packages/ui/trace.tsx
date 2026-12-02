@@ -20,6 +20,7 @@ import {
   terminal,
 } from "../theme";
 import type { DisclosureOpenChangeReason, DisclosureProps } from "./lib/disclosure";
+import { disabledStyle } from "./lib/feedback";
 import { ChevronRight, Icon } from "./lib/icons";
 import { cssMotion, motionClass } from "./lib/motion";
 import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
@@ -259,7 +260,7 @@ export function TraceCollapsibleTrigger(props: TraceCollapsibleTriggerProps) {
       hoverStyle={props.hoverStyle}
       activeStyle={props.activeStyle}
       focusVisibleStyle={[traceLook().focusVisible, props.focusVisibleStyle ?? null]}
-      disabledStyle={[{ opacity: feedback.disabled.contentOpacity }, props.disabledStyle ?? null]}
+      disabledStyle={[disabledStyle(), props.disabledStyle ?? null]}
     >
       {props.children}
       <View style={[traceLook().icon, traceLook().chevron(ctx.open())]}>

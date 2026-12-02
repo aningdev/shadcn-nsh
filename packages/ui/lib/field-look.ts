@@ -19,7 +19,7 @@ import {
   TERMINAL_COLUMN,
   TERMINAL_ROW,
 } from "../../theme";
-import { disabledFace, disabledStyle } from "./feedback";
+import { disabledFace, disabledFade } from "./feedback";
 import {
   edgeClass,
   fieldCornerClass,
@@ -63,8 +63,7 @@ export function buttonTriggerEdge(color: string): ViewStyle {
   return { borderColor: color, boxShadow: "none" };
 }
 
-// `fieldLook` is the well; the recipe is read as `fieldRecipe`.
-const fieldRecipe = () => control("field");
+// `fieldLook` is the well; the recipe is `control("field")`.
 
 const pointer = platform.desktop;
 
@@ -157,14 +156,14 @@ function fieldEdge(o: FieldLookOptions | undefined): string {
  * the theme states `"none"` or the surface has no shadow.
  */
 export function insetShade(): ViewStyle {
-  const { shadow } = fieldRecipe();
+  const { shadow } = control("field");
   return shadow === "none" ? {} : { boxShadow: shadow };
 }
 
 /** A field with the keys: the theme's focus ground (a ghost field keeps none) and focus edge. */
 function fieldFocus(o: FieldLookOptions | undefined): ViewStyle {
   const { invalid, ghost } = fieldFlags(o);
-  const field = fieldDrawn(fieldRecipe());
+  const field = fieldDrawn(control("field"));
   const tone = fieldFocusTone(field, invalid);
   if (terminal) return { borderColor: tone };
   return { ...(ghost ? {} : fieldFocusFace(field)), ...fieldFocusEdge(field, tone) };
@@ -176,7 +175,7 @@ function fieldFocus(o: FieldLookOptions | undefined): ViewStyle {
  */
 export function fieldFrame(o: FieldLookOptions | undefined): ViewStyle {
   const { invalid, ghost, disabled, flat, focused } = fieldFlags(o);
-  const field = fieldDrawn(fieldRecipe());
+  const field = fieldDrawn(control("field"));
   // A theme that states the ground a field that cannot be used turns over to draws the whole box in
   // it (edge and all) rather than fading it, as WinUI's disabled brushes do.
   const off = !ghost && disabled ? disabledFace() : null;
@@ -244,7 +243,7 @@ export function fieldLook(o?: FieldLookOptions) {
     get hoverStyle(): ViewStyle | undefined {
       const { invalid, ghost, disabled, flat, focused } = fieldFlags(o);
       if (focused || invalid || ghost || disabled || flat) return undefined;
-      const field = fieldDrawn(fieldRecipe());
+      const field = fieldDrawn(control("field"));
       const { hoverGround } = field;
       if (hoverGround && read(o?.hasKeys)) return undefined;
       const edge = fieldHasUniformEdge(field) ? { borderColor: colors.faint } : undefined;
@@ -259,15 +258,13 @@ export function fieldLook(o?: FieldLookOptions) {
     },
     get disabledStyle(): ViewStyle {
       // A box drawn over to the disabled brushes dims nothing: its fill and its ink are the theme's.
-      return disabledFace() ? {} : disabledStyle();
+      return disabledFade();
     },
   };
 }
 
 /** Options of `fieldText`. */
 export interface FieldTextOptions {
-  /** Read-only: the value keeps the text color, as shadcn's read-only input (the well lies flat: `fieldLook`). */
-  readonly?: boolean;
   /** Several lines: a least height and the padding above and below instead of a set height. */
   multiline?: boolean;
   /** Inside a `fieldLook` well, whose 1-point edge is part of the field's height: the text is that much shorter, so the
@@ -285,7 +282,7 @@ export interface FieldTextOptions {
  * follows the theme.
  */
 export function fieldText(o?: FieldTextOptions): InputStyle {
-  const field = fieldDrawn(fieldRecipe());
+  const field = fieldDrawn(control("field"));
   // The well's edge above and below (0, 1, or 2 points depending on the theme's edges).
   const edge = o?.inWell && !terminal ? fieldEdgeThickness(field) : 0;
   // A disabled field drawn over to the theme's disabled box takes that box's ink, not a fade.
@@ -336,7 +333,7 @@ export function fieldText(o?: FieldTextOptions): InputStyle {
  * token expression).
  */
 export function timeFieldClass(): string {
-  const field = fieldRecipe();
+  const field = control("field");
   return [
     // density: the gallery's time well, 32 points high and 8 in with a pointer, 44 and 12 on touch;
     // the terminal's is one character row, two columns in.
@@ -354,5 +351,5 @@ export function timeFieldClass(): string {
  * focus edge and ring.
  */
 export function timeFieldStyle(): ViewStyle {
-  return { backgroundColor: fieldDrawn(fieldRecipe()).ground };
+  return { backgroundColor: fieldDrawn(control("field")).ground };
 }

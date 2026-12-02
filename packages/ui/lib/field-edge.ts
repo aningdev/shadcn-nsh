@@ -137,8 +137,8 @@ export function fieldRing(tone: string): ViewStyle {
   };
 }
 
-/** A field's states whose edge a class can say (`fieldEdgeClass`'s `focus`). */
-export type FieldState = "focus" | "focus-within" | "focus-visible";
+/** The state a field's edge answers: `focus` on the well itself, `focus-within` around it. */
+export type EdgeFocus = "focus" | "focus-within";
 
 /**
  * The line a field draws with the keys, `field.focus.width` wide, as classes: each size written
@@ -156,15 +156,10 @@ const focusLine = {
     2: "focus-within:border-b-[2px]",
     3: "focus-within:border-b-[3px]",
   },
-  "focus-visible": {
-    1: "focus-visible:border-b-[1px]",
-    2: "focus-visible:border-b-[2px]",
-    3: "focus-visible:border-b-[3px]",
-  },
 } as const;
 
 /** The line class a state draws: `field.focus.width` wide, never assembled. */
-export function fieldFocusLine(state: FieldState): string {
+export function fieldFocusLine(state: EdgeFocus): string {
   const width = fieldDrawn(control("field")).focusWidth;
   const line = focusLine[state][width as 1 | 2 | 3];
   if (line === undefined) {
@@ -239,10 +234,9 @@ interface EdgeOptions {
   /** The focus tone: the accent, or the danger tone while invalid. */
   invalid?: boolean;
   /**
-   * `focus:` for a well that has the keys itself, `focus-within:` (the default) for one around what has them,
-   * `focus-visible:` for a button drawn as a field (its focus shows only after a key).
+   * `focus:` for a well that has the keys itself, `focus-within:` (the default) for one around what has them.
    */
-  focus?: "focus" | "focus-within" | "focus-visible";
+  focus?: EdgeFocus;
 }
 
 const FOCUS_CLASSES = {
@@ -306,39 +300,6 @@ const FOCUS_CLASSES = {
       "enabled:hover": {
         brand: "enabled:hover:focus-within:border-b-brand",
         destructive: "enabled:hover:focus-within:border-b-destructive",
-      },
-    },
-  },
-  "focus-visible": {
-    border: {
-      brand: "focus-visible:border-brand",
-      ring: "focus-visible:border-ring",
-      destructive: "focus-visible:border-destructive",
-    },
-    bottom: {
-      brand: "focus-visible:border-b-brand",
-      destructive: "focus-visible:border-b-destructive",
-    },
-    hoverBorder: {
-      hover: {
-        brand: "hover:focus-visible:border-brand",
-        ring: "hover:focus-visible:border-ring",
-        destructive: "hover:focus-visible:border-destructive",
-      },
-      "enabled:hover": {
-        brand: "enabled:hover:focus-visible:border-brand",
-        ring: "enabled:hover:focus-visible:border-ring",
-        destructive: "enabled:hover:focus-visible:border-destructive",
-      },
-    },
-    hoverBottom: {
-      hover: {
-        brand: "hover:focus-visible:border-b-brand",
-        destructive: "hover:focus-visible:border-b-destructive",
-      },
-      "enabled:hover": {
-        brand: "enabled:hover:focus-visible:border-b-brand",
-        destructive: "enabled:hover:focus-visible:border-b-destructive",
       },
     },
   },

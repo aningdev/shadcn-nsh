@@ -24,9 +24,10 @@ import {
   font,
   stroke,
 } from "../theme";
+import { disabledFade } from "./lib/feedback";
 import { joinFieldState } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
-import { pressSink, pressTransition, touchSlop } from "./lib/motion";
+import { pressSink, pressTransition } from "./lib/motion";
 import {
   PressStretchContent,
   pressStretch,
@@ -349,10 +350,10 @@ function toggleLook(o?: ToggleLookOptions) {
       return feedback.focusRing({ offset: 1 });
     },
     get disabledStyle(): ViewStyle {
-      return feedback.disabled.replaceFace ? {} : { opacity: feedback.disabled.contentOpacity };
+      return disabledFade();
     },
     get hitSlop(): number | undefined {
-      return touchSlop(dimensions(o).side);
+      return feedback.touchSlop(dimensions(o).side);
     },
   };
 }

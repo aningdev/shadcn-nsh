@@ -34,8 +34,9 @@ import {
   tints,
 } from "../theme";
 import type { AnyColorKey } from "../theme";
+import { disabledFade } from "./lib/feedback";
 import { Icon, IconLabel, type IconNode } from "./lib/icons";
-import { pressTransition, touchSlop } from "./lib/motion";
+import { pressTransition } from "./lib/motion";
 import {
   PressStretchContent,
   pressStretch,
@@ -522,7 +523,7 @@ export function buttonLook(variant: Live<ButtonVariant> = "secondary", o?: Butto
       return disabledDimmed();
     },
     get hitSlop(): number | undefined {
-      return touchSlop(dimensions(o).height);
+      return feedback.touchSlop(dimensions(o).height);
     },
   };
 }
@@ -678,7 +679,7 @@ export function iconButtonLook(o: IconButtonLookOptions = {}) {
       return disabledDimmed();
     },
     get hitSlop(): number | undefined {
-      return touchSlop(iconButtonDimensions(o).side);
+      return feedback.touchSlop(iconButtonDimensions(o).side);
     },
   };
 }
@@ -927,8 +928,7 @@ function openFill(o: ButtonLookOptions | undefined, variant: ButtonVariant, idle
 }
 
 /** Opacity fade for disabled controls in themes without a dedicated disabled surface. */
-const disabledDimmed = (): ViewStyle =>
-  feedback.disabled.replaceFace ? {} : { opacity: feedback.disabled.contentOpacity };
+const disabledDimmed = (): ViewStyle => disabledFade();
 
 /** The fill, edge and shadow of a variant at rest (or selected). A disabled filled button falls back
  * to the secondary surface (or the face the theme's `feedback.disabled` states). */
@@ -1084,7 +1084,7 @@ function roundButtonLook(
       return disabledDimmed();
     },
     get hitSlop(): number | undefined {
-      return touchSlop(roundDiameter(o));
+      return feedback.touchSlop(roundDiameter(o));
     },
   };
 }

@@ -15,7 +15,6 @@ import {
 
 import {
   colors,
-  feedback,
   motion as themeMotion,
   press,
   terminal,
@@ -124,16 +123,6 @@ export function pressSink(o?: PressSinkOptions): {
 export function compactSinkClass(state: "active" | "group-active" = "active"): string {
   if (press.scale >= 1) return "";
   return `${state}:scale-[${press.compactScale}]`;
-}
-
-/**
- * How far presses count past a control `side` points tall (a button's height,
- * a toggle's side), so a finger gets the theme's `size.hit` points without the control
- * looking bigger: none in a terminal or where the theme's hit target is 0 (a pointer's), and none
- * once `side` is that big already.
- */
-export function touchSlop(side: number): number | undefined {
-  return feedback.touchSlop(side);
 }
 
 /**

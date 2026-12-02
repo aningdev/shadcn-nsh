@@ -319,7 +319,7 @@
       "name": "motion",
       "type": "registry:lib",
       "title": "Motion and press",
-      "description": "Shared CSS transitions, press sink feedback, touch hit-target slop, reject shake, and rolling counter.",
+      "description": "Shared CSS transitions, press sink feedback, reject shake, and rolling counter.",
       "dependencies": [],
       "registryDependencies": ["theme", "utils"],
       "files": [
@@ -351,7 +351,7 @@
       "title": "Choice",
       "description": "The well, edge, press, fill and tile a checkbox and a radio share, and the mark a checkbox draws.",
       "dependencies": [],
-      "registryDependencies": ["icons", "motion", "theme", "utils"],
+      "registryDependencies": ["feedback", "icons", "motion", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/lib/choice.tsx",
@@ -485,7 +485,7 @@
       "title": "Rows",
       "description": "A control's list row, its label and detail, and the hairline between rows.",
       "dependencies": [],
-      "registryDependencies": ["sizes", "theme", "utils"],
+      "registryDependencies": ["feedback", "sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/lib/rows.tsx",
@@ -595,7 +595,15 @@
       "type": "registry:ui",
       "title": "Button",
       "description": "A button, an icon button, and a round button.",
-      "registryDependencies": ["icons", "motion", "press-stretch", "spinner", "theme", "utils"],
+      "registryDependencies": [
+        "feedback",
+        "icons",
+        "motion",
+        "press-stretch",
+        "spinner",
+        "theme",
+        "utils"
+      ],
       "files": [
         {
           "path": "packages/ui/button.tsx",
@@ -609,7 +617,15 @@
       "type": "registry:ui",
       "title": "Switch",
       "description": "A switch whose knob springs across a sunk track.",
-      "registryDependencies": ["choice", "field-state", "haptics", "motion", "theme", "utils"],
+      "registryDependencies": [
+        "choice",
+        "feedback",
+        "field-state",
+        "haptics",
+        "motion",
+        "theme",
+        "utils"
+      ],
       "files": [
         {
           "path": "packages/ui/switch.tsx",
@@ -638,6 +654,7 @@
       "title": "Toggle",
       "description": "A two-state button, bare or outlined, and a group of them on the inset track.",
       "registryDependencies": [
+        "feedback",
         "field-state",
         "haptics",
         "motion",
@@ -874,7 +891,7 @@
       "type": "registry:ui",
       "title": "Menu",
       "description": "A menu of items, separators and submenus on the shared menu look.",
-      "registryDependencies": ["button", "icons", "popup", "state", "theme", "utils"],
+      "registryDependencies": ["button", "feedback", "icons", "popup", "state", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/menu.tsx",
@@ -903,6 +920,7 @@
       "title": "Select",
       "description": "A list of choices from a field trigger, on the shared listbox look.",
       "registryDependencies": [
+        "feedback",
         "field-edge",
         "field-look",
         "field-state",
@@ -929,6 +947,7 @@
       "description": "A searchable field with a list of choices and chips for the values chosen, on the shared listbox look.",
       "registryDependencies": [
         "button",
+        "feedback",
         "field-edge",
         "field-look",
         "field-state",
@@ -993,7 +1012,7 @@
       "type": "registry:ui",
       "title": "Tabs",
       "description": "A pill track or underlined row with a traveling indicator.",
-      "registryDependencies": ["haptics", "icons", "sizes", "theme", "utils"],
+      "registryDependencies": ["feedback", "haptics", "icons", "sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/tabs.tsx",
@@ -1035,7 +1054,7 @@
       "type": "registry:ui",
       "title": "Carousel",
       "description": "Snapping slides with round arrows and a traveling dot pill.",
-      "registryDependencies": ["icons", "motion", "theme", "utils"],
+      "registryDependencies": ["feedback", "icons", "motion", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/carousel.tsx",
@@ -1387,7 +1406,7 @@
       "type": "registry:ui",
       "title": "Field",
       "description": "A set of fields under a legend: labels, descriptions, separators, and errors read out.",
-      "registryDependencies": ["field-state", "sizes", "theme"],
+      "registryDependencies": ["feedback", "field-state", "sizes", "theme"],
       "files": [
         {
           "path": "packages/ui/field.tsx",
@@ -1697,6 +1716,7 @@
       "description": "An agent's steps, one line each: reasoning, a tool call, a source, a failed step. A line can open onto what it did.",
       "registryDependencies": [
         "disclosure",
+        "feedback",
         "icons",
         "motion",
         "spinner",
