@@ -29,7 +29,7 @@ bun run new:component <id> --view [--family]
 
 **默认私有 Look。** `*Look`、`*Sizes`、`*Classes` 和内部几何函数不导出。只复用样式或几何的辅助放进 `packages/ui/lib/`。整个样式 API 给应用或另一个组件拼的公开 look（`buttonLook`、`menuItemLook`、`toggleSizes`）留在组件文件，并在 `scripts/lint/ui-rules.ts` 的 `allowlist` 里写明理由；`check:ui` 的 `private-look` 只放行这些。组件文件不重新导出 `lib/` 的声明（`lib-reexport`）。
 
-**文件拆分。** 基础组件目标单文件 250–350 行。独立控制族拆成自己的文件。跨至少两个组件复用的原语归入 `packages/ui/lib/`。`lib/` 不 import 任何 `packages/ui/<component>`。
+**文件拆分。** 行数本身不是拆分的理由：一个组件一个文件，平台分叉也写在同一个文件里，大文件常是这两条的结果；拆文件会多出 registry id，是对外的改动。独立控制族拆成自己的文件。跨至少两个组件复用的原语归入 `packages/ui/lib/`。`lib/` 不 import 任何 `packages/ui/<component>`。
 
 **TUI 尺寸下沉主题。** 行高和内边距从 `../theme` 读：`controlHeight`、`metrics.height`、`metrics.control`。终端里高度三档都是 `TERMINAL_ROW`（16），`metrics.control` 的 `padding` 与 `gap` 都是 `TERMINAL_COLUMN`（8）。组件主干不写满屏 `terminal ? TERMINAL_ROW : …`。例外：`controlSize`（`lib/sizes.ts`）在终端里 padding 仍是 `0`、gap 仍是一列、行高仍是一行。`control(name)` 是配方（`control("field")`），不是 `metrics.control`。
 

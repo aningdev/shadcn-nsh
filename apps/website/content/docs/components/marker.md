@@ -34,6 +34,8 @@ import { Marker, MarkerContent, MarkerIcon } from "@/components/ui/marker";
 </Marker>
 ```
 
+A Marker is a whole line in a conversation, not a label on something else. A short label beside an item takes a [Badge](/docs/components/badge); quiet state in a row or header takes a [Status](/docs/components/status).
+
 ## Composition
 
 Use the following composition to build a `Marker`:
