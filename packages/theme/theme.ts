@@ -110,6 +110,7 @@ export {
   type PlatformMaterialProps,
   type ResolvedSurface,
   surface,
+  surfaceBody,
   surfaceBorderWidth,
   surfaceHasEdgeLine,
   surfaceIsTranslucent,

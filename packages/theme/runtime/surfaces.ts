@@ -129,12 +129,20 @@ export function withLines(
   return [...lines, ...shadow];
 }
 
-function compileSurfaceLayer0(layer: SurfaceLayer, edges = true): ResolvedSurface {
+interface CompileOptions {
+  /** Draw the bevel: a top or bottom side in a color other than the border. Default `true`. */
+  readonly edges?: boolean;
+  /** Draw the elevation: the layer's shadow and Android elevation. Default `true`. */
+  readonly elevation?: boolean;
+}
+
+function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {}): ResolvedSurface {
+  const { edges = true, elevation = true } = options;
   const style: ViewStyle = {};
   const bg = resolveColor(layer.background);
   if (bg !== null) style.backgroundColor = bg;
   if (layer.gradient) style.backgroundImage = resolveTokenAliases(layer.gradient);
-  const boxShadow = resolveShadow(layer.shadow);
+  const boxShadow = elevation ? resolveShadow(layer.shadow) : undefined;
   if (boxShadow !== undefined) style.boxShadow = boxShadow;
   const border = resolveColor(layer.border);
   if (border !== null) style.borderColor = border;
@@ -176,7 +184,9 @@ function compileSurfaceLayer0(layer: SurfaceLayer, edges = true): ResolvedSurfac
     ...(resolved?.props.ios ? { ios: resolved.props.ios } : {}),
     ...(resolved?.props.windows ? { windows: resolved.props.windows } : {}),
     ...(resolved?.props.macos ? { macos: resolved.props.macos } : {}),
-    ...(typeof layer.elevation === "number" ? { android: { elevation: layer.elevation } } : {}),
+    ...(elevation && typeof layer.elevation === "number"
+      ? { android: { elevation: layer.elevation } }
+      : {}),
   };
   const effect =
     terminal || reduceMotion()
@@ -207,11 +217,30 @@ export function surface(role: SurfaceRole): ResolvedSurface {
 }
 
 /**
+ * A surface's body: its fill, edge, corner and material without the elevation that lifts it (its
+ * shadow and Android elevation; a material's own highlight stays). What a palette laid inline on a
+ * page wears (`Command`), while the dialog or popover that floats it wears `surface(role)` whole,
+ * so the shadow is drawn once.
+ */
+export function surfaceBody(role: SurfaceRole): ResolvedSurface {
+  const m = cache();
+  const cached = m.bodies.get(role);
+  if (cached !== undefined) return cached;
+  const out = compileSurfaceLayer0(mergeSurfaceSpec(activeSpec().surfaces[role]), {
+    elevation: false,
+  });
+  m.bodies.set(role, out);
+  return out;
+}
+
+/**
  * A surface's shadow alone: its own shadow and highlight, without the lines its `borderTop` /
  * `borderBottom` draw. What a control rests in as its shade (`field.shade`, `button.shade`, ...).
  */
 export function surfaceShadow(role: SurfaceRole): ViewStyle["boxShadow"] {
-  return compileSurfaceLayer0(mergeSurfaceSpec(activeSpec().surfaces[role]), false).style.boxShadow;
+  return compileSurfaceLayer0(mergeSurfaceSpec(activeSpec().surfaces[role]), {
+    edges: false,
+  }).style.boxShadow;
 }
 
 /** Whether a surface draws a bevel: a top or bottom side in a color other than its `border`. */

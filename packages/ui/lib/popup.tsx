@@ -13,6 +13,7 @@ import {
   rounded,
   stroke,
   surface,
+  surfaceBody,
   surfaceBorderWidth,
   terminal,
   TERMINAL_COLUMN,
@@ -39,15 +40,25 @@ const ENTER_DISTANCE = 4;
 /** The dot of a choice in a menu, and the corners that make it round: 6 points across. */
 const DOT = 6;
 
+/** Options of `popupSurface`. */
+export interface PopupSurfaceOptions {
+  /**
+   * Draw the overlay's elevation: its shadow and Android elevation. Default `true`; `false` for a
+   * palette laid inline on a page, whose shadow belongs to the container that floats it.
+   */
+  readonly elevation?: boolean;
+}
+
 /**
  * The surface every anchored popup shares (menus, popovers, a select's
  * list): the floating tier, one edge, a soft shadow, the theme's `popup.corner`
  * (its `radius` unless it says otherwise) and 4 points around its rows (Design
  * Guides, "Surfaces and elevation"). A terminal shows it by its line alone: a
- * box there is its line or its fill.
+ * box there is its line or its fill. `{ elevation: false }` leaves the shadow
+ * and Android elevation to the container that floats it.
  */
-export function popupSurface(): ViewStyle {
-  const overlay = surface("overlay");
+export function popupSurface(o?: PopupSurfaceOptions): ViewStyle {
+  const overlay = o?.elevation === false ? surfaceBody("overlay") : surface("overlay");
   return (
     // A terminal draws a popup as its line alone, over no fill of its own.
     terminal

@@ -13,7 +13,7 @@ import {
   type CommandRef,
 } from "nsh/base";
 
-import { colors, control, rounded, surface, terminal, font } from "../theme";
+import { colors, control, rounded, surfaceBody, terminal, font } from "../theme";
 import { Kbd } from "./kbd";
 import { disabledClass, pressedClass } from "./lib/feedback";
 import { Check, Icon, Search, type IconNode } from "./lib/icons";
@@ -204,7 +204,7 @@ export function Command(props: CommandProps) {
   return (
     <BaseCommand
       {...rest}
-      {...surface("overlay").platformProps}
+      {...surfaceBody("overlay").platformProps}
       ref={(r) => {
         cmd.set(r);
         if (typeof props.ref === "function") props.ref(r);
@@ -259,11 +259,15 @@ const desktop = platform.desktop;
  * its sides.
  */
 const commandClasses = {
-  /** The palette's frame: the overlay surface's fill, edge, corner and shadow, with no second card. */
+  /**
+   * The palette's frame: the overlay surface's fill, edge, corner and material, with no second
+   * card and no elevation of its own. The dialog or popover that floats a palette draws the
+   * overlay's shadow.
+   */
   get root(): string {
     return "overflow-hidden";
   },
-  /** The overlay surface's chrome, read where the frame is drawn so it follows the theme. */
+  /** The overlay surface's body, read where the frame is drawn so it follows the theme. */
   get rootStyle(): ViewStyle {
     return commandOverlayStyle();
   },
@@ -289,10 +293,10 @@ const commandClasses = {
   },
 };
 
-/** The overlay's chrome without the popup's row padding. The list already pads itself. */
+/** The overlay's body without the popup's row padding or elevation. The list already pads itself. */
 function commandOverlayStyle(): ViewStyle {
-  const { padding: _padding, ...chrome } = popupSurface();
-  return chrome;
+  const { padding: _padding, ...body } = popupSurface({ elevation: false });
+  return body;
 }
 
 // Private helpers & looks
