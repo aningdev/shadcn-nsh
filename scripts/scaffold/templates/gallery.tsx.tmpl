@@ -1,0 +1,10 @@
+// Gallery fixture for {{id}}: it mounts where the suite's platforms draw it.
+import { mount } from "nsh";
+
+import { {{Id}} } from "../../../packages/ui";
+
+function App() {
+  return <{{Id}} testID="{{id}}" accessibilityLabel="{{Id}}" />;
+}
+
+mount(App);

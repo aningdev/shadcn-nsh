@@ -1,0 +1,17 @@
+// Gallery fixture for {{id}}: its parts mount beside each other on the suite's platforms.
+import { mount, Text } from "nsh";
+
+import { {{Id}}, {{Id}}Content, {{Id}}Trigger } from "../../../packages/ui";
+
+function App() {
+  return (
+    <{{Id}} defaultOpen>
+      <{{Id}}Trigger>Open</{{Id}}Trigger>
+      <{{Id}}Content testID="{{id}}">
+        <Text>{{Id}}</Text>
+      </{{Id}}Content>
+    </{{Id}}>
+  );
+}
+
+mount(App);

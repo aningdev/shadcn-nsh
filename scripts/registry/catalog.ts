@@ -48,6 +48,7 @@ export type CatalogPaths = {
   theme: string;
   demos: string;
   pages: string;
+  gallery: string;
   index: string;
   generated: string;
 };
@@ -81,6 +82,7 @@ export function catalog(root = DEFAULT_ROOT): Catalog {
     theme: path.join(root, "packages/theme"),
     demos: path.join(root, "apps/website/demos"),
     pages: path.join(root, "apps/website/content/docs/components"),
+    gallery: path.join(root, "apps/gallery/tests"),
     index: path.join(root, "packages/ui/index.ts"),
     generated: path.join(root, "apps/website/demos/catalog.generated.ts"),
   };
@@ -137,6 +139,16 @@ function filesIn(dir: string): string[] {
     .sort();
 }
 
+/** The directory names in a directory, sorted; empty when it does not exist. */
+function directoriesIn(dir: string): string[] {
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+}
+
 /** True when `packages/ui/index.ts` re-exports `./<id>`, as `export *`, `export * as ns` or with names. */
 function exportsModule(index: string, id: string): boolean {
   const module = id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -153,8 +165,118 @@ function exportsModule(index: string, id: string): boolean {
 }
 
 /**
+ * Components no gallery fixture or test can render, and why. A key must be a `registry:ui` id;
+ * an entry without a reason fails the check too. Empty while every component has a fixture.
+ */
+const GALLERY_EXEMPT: Readonly<Record<string, string>> = {};
+
+/**
+ * The names a component file exports that a gallery fixture can draw: its parts, in PascalCase.
+ * Look helpers (`plotGrid`), constants (`ALERT_ICON`) and types are not parts.
+ */
+function componentParts(file: string): string[] {
+  if (!isFile(file)) return [];
+  const source = fs.readFileSync(file, "utf8");
+  const names = new Set<string>();
+  for (const match of source.matchAll(
+    /^export\s+(?:async\s+)?(?:function|const|class)\s+([A-Za-z_$][\w$]*)/gm,
+  )) {
+    names.add(match[1]!);
+  }
+  for (const match of source.matchAll(/^export\s*\{([\s\S]*?)\}\s*from/gm)) {
+    for (const part of match[1]!.split(",")) {
+      const name = part
+        .trim()
+        .replace(/^type\s+/, "")
+        .split(/\s+as\s+/)[0]!
+        .trim();
+      if (name) names.add(name);
+    }
+  }
+  return [...names].filter((name) => /^[A-Z][A-Za-z0-9]*$/.test(name));
+}
+
+/** What the gallery's fixtures and tests import from `packages/ui`. */
+type GalleryImports = {
+  /** Repo-relative module paths, as `packages/ui/<id>`. */
+  modules: Set<string>;
+  /** The names imported from those modules. */
+  names: Set<string>;
+  /** A namespace import of the barrel covers every component it exports. */
+  everything: boolean;
+};
+
+/**
+ * The gallery's imports of `packages/ui`, from every fixture and test in the gallery's tests
+ * directory. An import through a local gallery module does not count: the fixture that renders
+ * the component names it itself.
+ */
+function galleryImports(cat: Catalog): GalleryImports {
+  const imports: GalleryImports = { modules: new Set(), names: new Set(), everything: false };
+  const uiDir = cat.paths.ui;
+  for (const file of filesIn(cat.paths.gallery)) {
+    if (!file.endsWith(".tsx")) continue;
+    const source = fs.readFileSync(path.join(cat.paths.gallery, file), "utf8");
+    for (const match of source.matchAll(
+      /import\s+(type\s+)?([\s\S]*?)\s+from\s+["']([^"']+)["']/g,
+    )) {
+      if (match[1]) continue;
+      const clause = match[2]!;
+      const specifier = match[3]!;
+      const target =
+        specifier === `${NSH_NAME}/ui`
+          ? uiDir
+          : path.resolve(path.dirname(path.join(cat.paths.gallery, file)), specifier);
+      if (target !== uiDir && !target.startsWith(`${uiDir}${path.sep}`)) continue;
+      imports.modules.add(path.relative(cat.root, target).split(path.sep).join("/"));
+      if (/\*\s+as\s+[A-Za-z_$][\w$]*/.test(clause)) imports.everything = true;
+      const braced = /\{([\s\S]*?)\}/.exec(clause)?.[1];
+      if (!braced) continue;
+      for (const part of braced.split(",")) {
+        const name = part
+          .trim()
+          .replace(/^type\s+/, "")
+          .split(/\s+as\s+/)[0]!
+          .trim();
+        if (name) imports.names.add(name);
+      }
+    }
+  }
+  return imports;
+}
+
+/**
+ * Every component is rendered by some gallery fixture or test, or is exempt with a reason. A
+ * component counts when a fixture imports its module or one of its parts from `packages/ui`.
+ */
+export function checkGalleryCoverage(
+  cat: Catalog,
+  exempt: Readonly<Record<string, string>> = GALLERY_EXEMPT,
+): string[] {
+  if (!fs.existsSync(cat.paths.gallery)) {
+    return [`${path.relative(cat.root, cat.paths.gallery)}: missing`];
+  }
+  const problems: string[] = [];
+  const ids = new Set(cat.components.map((component) => component.id));
+  for (const [id, reason] of Object.entries(exempt)) {
+    if (!ids.has(id)) problems.push(`gallery exempts "${id}", which is not a registry:ui item`);
+    if (!reason.trim()) problems.push(`gallery exempts "${id}" without a reason`);
+  }
+  const imports = galleryImports(cat);
+  for (const component of cat.components) {
+    if (exempt[component.id]) continue;
+    if (imports.everything) continue;
+    if (imports.modules.has(`packages/ui/${component.id}`)) continue;
+    if (componentParts(component.uiFile).some((name) => imports.names.has(name))) continue;
+    problems.push(`${component.id}: no gallery fixture or test imports it`);
+  }
+  return problems;
+}
+
+/**
  * Everything the set must satisfy: every component has its file, demo, docs page and export,
- * and no demo or page exists for an id the registry does not list.
+ * a gallery fixture or test renders it, and no demo or page exists for an id the registry does
+ * not list.
  */
 export function checkCatalog(cat: Catalog): string[] {
   const { root, paths, components: set } = cat;
@@ -197,6 +319,8 @@ export function checkCatalog(cat: Catalog): string[] {
       problems.push(`${rel(path.join(paths.pages, file))}: docs page for no component`);
     }
   }
+
+  problems.push(...checkGalleryCoverage(cat));
 
   return problems;
 }
@@ -266,20 +390,47 @@ export function writeGenerated(cat: Catalog): void {
 }
 
 const NSH_NAME = "shadcn-nsh";
-const NSH_RANGE = ">=0.7";
 
-/** Theme exports, in the order the manifest publishes them. Components follow, sorted. */
-const THEME_EXPORTS: readonly (readonly [string, string])[] = [
-  [`${NSH_NAME}/theme`, "packages/theme/index.ts"],
-  [`${NSH_NAME}/themes`, "packages/theme/themes/index.ts"],
-  [`${NSH_NAME}/themes/nsh-gallery`, "packages/theme/themes/nsh-gallery/index.ts"],
-  [`${NSH_NAME}/themes/shadcn`, "packages/theme/themes/shadcn/index.ts"],
-  [`${NSH_NAME}/themes/solid-glass`, "packages/theme/themes/solid-glass/index.ts"],
-  [`${NSH_NAME}/themes/apple`, "packages/theme/themes/apple/index.ts"],
-  [`${NSH_NAME}/themes/material`, "packages/theme/themes/material/index.ts"],
-  [`${NSH_NAME}/themes/winui`, "packages/theme/themes/winui/index.ts"],
-  [`${NSH_NAME}/themes/native`, "packages/theme/themes/native/index.ts"],
-];
+/**
+ * The theme ids the manifest publishes: the directories under `packages/theme/themes` that hold
+ * an `index.ts`, in the display order `themes/index.ts` names in `ALL_THEMES`, then any other
+ * directory by name (the platform selector `native` is not in `ALL_THEMES`).
+ */
+export function themeIds(theme: string): string[] {
+  const root = path.join(theme, "themes");
+  const ids = new Set(
+    directoriesIn(root).filter((dir) => isFile(path.join(root, dir, "index.ts"))),
+  );
+  const indexFile = path.join(root, "index.ts");
+  if (!isFile(indexFile)) return [...ids].sort();
+  const index = fs.readFileSync(indexFile, "utf8");
+  // `themes/index.ts` binds each theme's directory in an import (`nshGallery` from "./nsh-gallery")
+  // and lists those bindings in the order the manifest publishes.
+  const binding = new Map<string, string>();
+  for (const match of index.matchAll(
+    /^import\s+([A-Za-z_$][\w$]*)\s+from\s+["']\.\/([\w-]+)["']/gm,
+  )) {
+    binding.set(match[1]!, match[2]!);
+  }
+  const ordered: string[] = [];
+  const listed = /export const ALL_THEMES\s*=\s*\[([^\]]*)\]/.exec(index)?.[1] ?? "";
+  for (const match of listed.matchAll(/[A-Za-z_$][\w$]*/g)) {
+    const id = binding.get(match[0]);
+    if (id && ids.has(id) && !ordered.includes(id)) ordered.push(id);
+  }
+  return [...ordered, ...[...ids].filter((id) => !ordered.includes(id)).sort()];
+}
+
+/** Theme exports: the entry, the theme list, then each theme, in `themeIds` order. */
+function themeExports(theme: string): readonly (readonly [string, string])[] {
+  return [
+    [`${NSH_NAME}/theme`, "packages/theme/index.ts"],
+    [`${NSH_NAME}/themes`, "packages/theme/themes/index.ts"],
+    ...themeIds(theme).map(
+      (id) => [`${NSH_NAME}/themes/${id}`, `packages/theme/themes/${id}/index.ts`] as const,
+    ),
+  ];
+}
 
 /** `packages/cli/package.json`'s version, or `null` when this root has no CLI package (a fixture). */
 export function cliVersion(root: string): string | null {
@@ -289,16 +440,38 @@ export function cliVersion(root: string): string | null {
   return typeof parsed.version === "string" ? parsed.version : null;
 }
 
+/**
+ * The `nsh` range the manifest publishes, derived from the root `package.json`'s `engines.nsh`
+ * (`v0.7.2` → `>=0.7`): the minor line the library is built against. `null` when the root has no
+ * such engine (a bare fixture).
+ */
+export function nshRange(root: string): string | null {
+  const file = path.join(root, "package.json");
+  if (!isFile(file)) return null;
+  const parsed = JSON.parse(fs.readFileSync(file, "utf8")) as { engines?: { nsh?: unknown } };
+  const value = parsed.engines?.nsh;
+  if (typeof value !== "string") return null;
+  const line = /^v?(\d+\.\d+)/.exec(value);
+  return line ? `>=${line[1]}` : null;
+}
+
 /** The root `nsh.json`: the TSX `nshm` manifest. `version` matches the CLI package. */
-export function renderNshManifest(cat: Catalog, version: string): string {
+export function renderNshManifest(
+  cat: Catalog,
+  version: string,
+  range = nshRange(cat.root),
+): string {
+  if (range == null) {
+    throw new Error(`${cat.root}: package.json has no engines.nsh to derive the nsh range from`);
+  }
   const exports: Record<string, string> = {
     [NSH_NAME]: "packages/ui/index.ts",
   };
-  for (const [key, target] of THEME_EXPORTS) exports[key] = target;
+  for (const [key, target] of themeExports(cat.paths.theme)) exports[key] = target;
   for (const id of cat.components.map((component) => component.id).sort()) {
     exports[`${NSH_NAME}/${id}`] = `packages/ui/${id}.tsx`;
   }
-  return `${JSON.stringify({ name: NSH_NAME, version, nsh: NSH_RANGE, exports }, null, 2)}\n`;
+  return `${JSON.stringify({ name: NSH_NAME, version, nsh: range, exports }, null, 2)}\n`;
 }
 
 /** Component ids named by `shadcn-nsh/<id>` exports. `theme` and `themes/…` are not components. */
@@ -330,11 +503,19 @@ export function checkNshManifest(cat: Catalog): string[] {
     return ["nsh.json: not JSON"];
   }
   if (parsed == null || typeof parsed !== "object") return ["nsh.json: not an object"];
-  const manifest = parsed as { version?: unknown; exports?: unknown };
+  const manifest = parsed as { version?: unknown; nsh?: unknown; exports?: unknown };
   const problems: string[] = [];
   if (manifest.version !== version) {
     problems.push(
       `nsh.json: version ${JSON.stringify(manifest.version)} does not match packages/cli/package.json ${JSON.stringify(version)}`,
+    );
+  }
+  const range = nshRange(cat.root);
+  if (range == null) {
+    problems.push("package.json: no engines.nsh to derive the nsh range from");
+  } else if (manifest.nsh !== range) {
+    problems.push(
+      `nsh.json: nsh ${JSON.stringify(manifest.nsh)} does not match package.json engines.nsh ${JSON.stringify(range)}`,
     );
   }
   const exports =

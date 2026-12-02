@@ -9,12 +9,15 @@ import {
   catalog,
   CatalogError,
   checkCatalog,
+  checkGalleryCoverage,
   checkNshManifest,
   components,
   isGeneratedCurrent,
   isNshManifestCurrent,
+  nshRange,
   renderGenerated,
   renderNshManifest,
+  themeIds,
   writeGenerated,
   writeNshManifest,
   type RegistryItem,
@@ -44,7 +47,14 @@ type Fixture = {
   index?: string;
 };
 
-/** A repo-shaped directory: the registry, every component's three files, and the index export. */
+/** A kebab-case id as the component file exports it (`alert-dialog` → `AlertDialog`). */
+const pascal = (id: string): string =>
+  id
+    .split("-")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join("");
+
+/** A repo-shaped directory: the registry, every component's files, and the index export. */
 function fixture({ items, files = {}, index }: Fixture): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "nsh-catalog-"));
   roots.push(root);
@@ -52,13 +62,19 @@ function fixture({ items, files = {}, index }: Fixture): string {
     path.join(root, "registry.json"),
     `${JSON.stringify({ name: "fixture", homepage: "", items }, null, 2)}\n`,
   );
+  fs.writeFileSync(
+    path.join(root, "package.json"),
+    `${JSON.stringify({ engines: { nsh: "v0.7.2" } })}\n`,
+  );
 
   const defaults: Record<string, string> = {};
   for (const item of items) {
     if (item.type !== "registry:ui") continue;
-    defaults[`packages/ui/${item.name}.tsx`] = "export const value = 1;\n";
+    defaults[`packages/ui/${item.name}.tsx`] = `export function ${pascal(item.name)}() {}\n`;
     defaults[`apps/website/demos/${item.name}.tsx`] = "// demo\n";
     defaults[`apps/website/content/docs/components/${item.name}.md`] = "## Installation\n";
+    defaults[`apps/gallery/tests/${item.name}.fixture.tsx`] =
+      `import { ${pascal(item.name)} } from "../../../packages/ui";\n`;
   }
   for (const [rel, text] of Object.entries({ ...defaults, ...files })) {
     const file = path.join(root, rel);
@@ -104,6 +120,45 @@ describe("checkCatalog", () => {
   test("a complete component has no problems", () => {
     const root = fixture({ items: [ui("alpha")] });
     expect(checkCatalog(catalog(root))).toEqual([]);
+  });
+
+  test("reports a component no gallery fixture or test imports", () => {
+    const root = fixture({ items: [ui("alpha"), ui("beta")] });
+    remove(root, "apps/gallery/tests/beta.fixture.tsx");
+
+    expect(checkCatalog(catalog(root))).toContain("beta: no gallery fixture or test imports it");
+  });
+
+  test("an exemption needs a reason, and its id must be a component", () => {
+    const root = fixture({ items: [ui("alpha")] });
+    remove(root, "apps/gallery/tests/alpha.fixture.tsx");
+    const cat = catalog(root);
+
+    expect(checkGalleryCoverage(cat, { alpha: "drawn by another library" })).toEqual([]);
+    expect(checkGalleryCoverage(cat, { alpha: "  " })).toContain(
+      'gallery exempts "alpha" without a reason',
+    );
+    expect(checkGalleryCoverage(cat, { ghost: "not a component" })).toContain(
+      'gallery exempts "ghost", which is not a registry:ui item',
+    );
+  });
+
+  test("counts a component imported by its own module path", () => {
+    const root = fixture({ items: [ui("alpha")] });
+    remove(root, "apps/gallery/tests/alpha.fixture.tsx");
+    fs.writeFileSync(
+      path.join(root, "apps/gallery/tests/smoke.fixture.tsx"),
+      'import { pressed } from "../../../packages/ui/alpha";\n',
+    );
+
+    expect(checkCatalog(catalog(root))).toEqual([]);
+  });
+
+  test("a gallery directory is required", () => {
+    const root = fixture({ items: [ui("alpha")] });
+    fs.rmSync(path.join(root, "apps/gallery/tests"), { recursive: true, force: true });
+
+    expect(checkCatalog(catalog(root))).toContain("apps/gallery/tests: missing");
   });
 
   test("reports a missing file, docs page and export", () => {
@@ -313,9 +368,95 @@ describe("nsh.json", () => {
     expect(alphaAt).toBeGreaterThan(0);
     expect(alphaAt).toBeLessThan(betaAt);
 
-    delete parsed.exports["shadcn-nsh/themes/apple"];
+    delete parsed.exports["shadcn-nsh/theme"];
     fs.writeFileSync(path.join(root, "nsh.json"), `${JSON.stringify(parsed, null, 2)}\n`);
     expect(checkNshManifest(cat)).toEqual([]);
     expect(isNshManifestCurrent(cat)).toBe(false);
+  });
+});
+
+/** A theme tree: one `index.ts` per directory, and `themes/index.ts` listing `listed`. */
+function themeTree(root: string, ids: string[], listed: string[]): void {
+  const themes = path.join(root, "packages/theme/themes");
+  for (const id of ids) {
+    fs.mkdirSync(path.join(themes, id), { recursive: true });
+    fs.writeFileSync(path.join(themes, id, "index.ts"), "export const theme = {};\n");
+  }
+  const bindings = listed
+    .map((id) => {
+      const variable = pascal(id).replace(/^./, (first) => first.toLowerCase());
+      return `import ${variable} from "./${id}";`;
+    })
+    .join("\n");
+  const variables = listed.map((id) => pascal(id).replace(/^./, (first) => first.toLowerCase()));
+  fs.writeFileSync(
+    path.join(themes, "index.ts"),
+    `${bindings}\nexport const ALL_THEMES = [${variables.join(", ")}] as const;\n`,
+  );
+}
+
+describe("theme exports", () => {
+  test("reads the theme directories, in ALL_THEMES order then the rest by name", () => {
+    const root = fixture({ items: [ui("alpha")] });
+    themeTree(root, ["nsh-gallery", "shadcn", "native", "extra"], ["nsh-gallery", "shadcn"]);
+
+    expect(themeIds(catalog(root).paths.theme)).toEqual([
+      "nsh-gallery",
+      "shadcn",
+      "extra",
+      "native",
+    ]);
+  });
+
+  test("a new theme directory is exported without editing catalog.ts", () => {
+    const root = fixture({ items: [ui("alpha")] });
+    themeTree(root, ["nsh-gallery"], ["nsh-gallery"]);
+    const before = JSON.parse(renderNshManifest(catalog(root), "0.11.0")) as {
+      exports: Record<string, string>;
+    };
+    expect(before.exports["shadcn-nsh/themes/later"]).toBeUndefined();
+
+    themeTree(root, ["nsh-gallery", "later"], ["nsh-gallery"]);
+    const after = JSON.parse(renderNshManifest(catalog(root), "0.11.0")) as {
+      exports: Record<string, string>;
+    };
+    expect(after.exports["shadcn-nsh/themes/later"]).toBe("packages/theme/themes/later/index.ts");
+  });
+});
+
+describe("nsh range", () => {
+  test("derives the range from the root engines.nsh", () => {
+    const root = fixture({ items: [ui("alpha")] });
+    fs.writeFileSync(
+      path.join(root, "package.json"),
+      `${JSON.stringify({ engines: { nsh: "v0.9.3" } })}\n`,
+    );
+
+    expect(nshRange(root)).toBe(">=0.9");
+    const manifest = JSON.parse(renderNshManifest(catalog(root), "0.11.0")) as { nsh: string };
+    expect(manifest.nsh).toBe(">=0.9");
+  });
+
+  test("reports a manifest whose range drifted from engines.nsh", () => {
+    const root = fixture({ items: [ui("alpha")] });
+    cliPackage(root, "0.11.0");
+    fs.writeFileSync(
+      path.join(root, "package.json"),
+      `${JSON.stringify({ engines: { nsh: "v0.9.3" } })}\n`,
+    );
+    const cat = catalog(root);
+    fs.writeFileSync(path.join(root, "nsh.json"), renderNshManifest(cat, "0.11.0", ">=0.7"));
+
+    expect(checkNshManifest(cat)).toContain(
+      'nsh.json: nsh ">=0.7" does not match package.json engines.nsh ">=0.9"',
+    );
+  });
+
+  test("a root without engines.nsh has no range", () => {
+    const root = fixture({ items: [ui("alpha")] });
+    fs.writeFileSync(path.join(root, "package.json"), "{}\n");
+
+    expect(nshRange(root)).toBeNull();
+    expect(() => renderNshManifest(catalog(root), "0.11.0")).toThrow("engines.nsh");
   });
 });

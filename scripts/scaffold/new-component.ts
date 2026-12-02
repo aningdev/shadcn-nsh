@@ -182,10 +182,23 @@ function main() {
     : args.family
       ? "demo.family.tsx.tmpl"
       : "demo.tsx.tmpl";
+  const galleryTemplate = args.family
+    ? args.view
+      ? "gallery.view-family.tsx.tmpl"
+      : "gallery.base-family.tsx.tmpl"
+    : "gallery.tsx.tmpl";
 
   writeNew(path.join(repo, uiRel), render(readTemplate(uiTemplate), vars));
   writeNew(path.join(paths.demos, `${args.id}.tsx`), render(readTemplate(demoTemplate), vars));
   writeNew(path.join(paths.pages, `${args.id}.md`), render(readTemplate("docs.md.tmpl"), vars));
+  writeNew(
+    path.join(paths.gallery, `${args.id}.fixture.tsx`),
+    render(readTemplate(galleryTemplate), vars),
+  );
+  writeNew(
+    path.join(paths.gallery, `${args.id}.test.tsx`),
+    render(readTemplate("gallery.test.tsx.tmpl"), vars),
+  );
 
   register(args, Id, uiRel, cat);
   addIndexExport(paths.index, args.id);
@@ -195,6 +208,8 @@ function main() {
     path.join(repo, uiRel),
     path.join(paths.demos, `${args.id}.tsx`),
     path.join(paths.pages, `${args.id}.md`),
+    path.join(paths.gallery, `${args.id}.fixture.tsx`),
+    path.join(paths.gallery, `${args.id}.test.tsx`),
     paths.index,
     paths.registry,
     paths.generated,
@@ -202,7 +217,7 @@ function main() {
   spawnSync("vp", ["fmt", ...fmt], { cwd: repo, stdio: "inherit" });
 
   console.log(
-    `new:component: ${args.id} scaffolded. Fill the look, then bun run catalog --check, nsh check apps/website/demos, bun run check:demos and bun run registry:build.`,
+    `new:component: ${args.id} scaffolded. Fill the look and the gallery fixture, then bun run catalog --check, nsh check apps/website/demos, bun run check:demos and bun run registry:build.`,
   );
 }
 

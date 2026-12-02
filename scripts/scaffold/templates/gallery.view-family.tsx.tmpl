@@ -1,0 +1,15 @@
+// Gallery fixture for {{id}}: its root, title and description mount on the suite's platforms.
+import { mount } from "nsh";
+
+import { {{Id}}, {{Id}}Description, {{Id}}Title } from "../../../packages/ui";
+
+function App() {
+  return (
+    <{{Id}} testID="{{id}}" accessibilityLabel="{{Id}}">
+      <{{Id}}Title>{{Id}}</{{Id}}Title>
+      <{{Id}}Description>A {{id}}.</{{Id}}Description>
+    </{{Id}}>
+  );
+}
+
+mount(App);
