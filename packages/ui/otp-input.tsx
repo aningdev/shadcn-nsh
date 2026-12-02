@@ -13,12 +13,7 @@ import { colors, control, terminal, type Tone, toneColor, toneTint } from "../th
 import { disabledClass } from "./lib/feedback";
 import { edgeClass, fieldCornerClass, fieldDrawn, fieldEdgeClass } from "./lib/field-edge";
 import { insetShade } from "./lib/field-look";
-import {
-  joinFieldState,
-  useFieldDescribedBy,
-  useLabelName,
-  useLabelTarget,
-} from "./lib/field-state";
+import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { createRejectShake } from "./lib/motion";
 import { joinClass, type Live, read } from "./lib/utils";
 
@@ -68,15 +63,13 @@ export function OtpInput(props: OtpInputProps) {
     invalid: () => !!props.invalid,
     disabled: () => !!props.disabled,
   });
-  const describedBy = useFieldDescribedBy();
   const fieldRef = signal<OtpInputRef | undefined>(undefined);
-  const key = useLabelTarget(() => props.id, {
+  // A `FieldLabel` or a `Label htmlFor` names it; the app's own name wins.
+  const control = useFieldControl(props, {
     focus: () => {
       if (!field.disabled()) fieldRef()?.focus();
     },
   });
-  // A `FieldLabel` or a `Label htmlFor` names it; the app's own name wins.
-  const name = useLabelName(key);
   const look = otpCellLook({
     cells: props.cells,
     invalid: field.invalid,
@@ -97,8 +90,8 @@ export function OtpInput(props: OtpInputProps) {
         if (typeof props.ref === "function") props.ref(otp);
       }}
       disabled={field.disabled()}
-      accessibilityLabel={props.accessibilityLabel ?? name()}
-      accessibilityDescribedBy={props.accessibilityDescribedBy ?? describedBy()}
+      accessibilityLabel={control.label()}
+      accessibilityDescribedBy={control.describedBy()}
       style={fieldStyle()}
       class={joinClass(fit, props.class)}
       groupClass={joinClass(fit, props.groupClass)}

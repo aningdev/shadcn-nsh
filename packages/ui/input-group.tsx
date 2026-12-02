@@ -17,12 +17,7 @@ import { Input as BaseInput, type InputProps as BaseInputProps } from "nsh/base"
 import { colors, controlHeight, metrics, terminal } from "../theme";
 import { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./button";
 import { fieldLook, fieldSize, fieldText } from "./lib/field-look";
-import {
-  joinFieldState,
-  useFieldDescribedBy,
-  useLabelName,
-  useLabelTarget,
-} from "./lib/field-state";
+import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { AsText, joinClass, type Live, read } from "./lib/utils";
 
 /**
@@ -217,7 +212,7 @@ export function InputGroupTextarea(props: InputGroupTextareaProps) {
   );
 }
 
-/** What a group's control takes from its field: its name and its description. */
+/** What a group's control takes from its field: a label's press focuses the group's input. */
 function useGroupControl(props: {
   id?: string;
   accessibilityLabel?: string | null;
@@ -225,17 +220,11 @@ function useGroupControl(props: {
 }) {
   const group = useInputGroup();
   const field = joinFieldState({});
-  const key = useLabelTarget(() => props.id, {
+  return useFieldControl(props, {
     focus: () => {
       if (!field.disabled()) group.input()?.focus();
     },
   });
-  const name = useLabelName(key);
-  const describedBy = useFieldDescribedBy();
-  return {
-    label: () => props.accessibilityLabel ?? name(),
-    describedBy: () => props.accessibilityDescribedBy ?? describedBy(),
-  };
 }
 
 /** What sits before or after the control, on its line or on one of its own. */

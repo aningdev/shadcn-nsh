@@ -55,12 +55,7 @@ import {
   insetShade,
   triggerIsButton,
 } from "./lib/field-look";
-import {
-  joinFieldState,
-  useFieldDescribedBy,
-  useLabelName,
-  useLabelTarget,
-} from "./lib/field-state";
+import { joinFieldState, useFieldControl, useFieldDescribedBy } from "./lib/field-state";
 import { Icon, type IconNode } from "./lib/icons";
 import {
   Chevron,
@@ -253,15 +248,12 @@ export function SelectTrigger(props: SelectTriggerProps) {
     disabled: () => !!ctx.root.disabled,
   });
   const pickerRef = signal<ViewRef | undefined>(undefined);
-  const key = useLabelTarget(() => props.id, {
+  // A `FieldLabel` or a `Label htmlFor` names the trigger; the app's own name wins.
+  const control = useFieldControl(props, {
     focus: () => {
       if (!field.disabled()) pickerRef()?.focus();
     },
   });
-  // A `FieldLabel` or a `Label htmlFor` names the trigger; the app's own name wins.
-  const name = useLabelName(key);
-  // A wrapping field's description or error describes it; the app's own view wins.
-  const describedBy = useFieldDescribedBy();
   // The trigger is an element, as an app hands one to `nsh/base` (`trigger={<View …>}`, the shape
   // upstream's demos use): built once, here, and placed by the field without building it again —
   // not a thunk the field would call on every layout. What reads the props and the state stays
@@ -286,8 +278,8 @@ export function SelectTrigger(props: SelectTriggerProps) {
         pickerRef.set(picker);
       }}
       testID={props.testID}
-      accessibilityLabel={props.accessibilityLabel ?? name()}
-      accessibilityDescribedBy={props.accessibilityDescribedBy ?? describedBy()}
+      accessibilityLabel={control.label()}
+      accessibilityDescribedBy={control.describedBy()}
     />,
   );
   // A string child is the placeholder, as `SelectValue` sets it; anything else is drawn where the

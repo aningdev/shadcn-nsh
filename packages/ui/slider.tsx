@@ -25,12 +25,7 @@ import {
   tier,
 } from "../theme";
 import { disabledClass, focusRingClass } from "./lib/feedback";
-import {
-  joinFieldState,
-  useFieldDescribedBy,
-  useLabelName,
-  useLabelTarget,
-} from "./lib/field-state";
+import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { motionClass } from "./lib/motion";
 import { joinClass } from "./lib/utils";
@@ -79,16 +74,14 @@ export function Slider(props: SliderProps) {
     "accessibilityLabel",
   ]);
   const vertical = () => props.axis === "vertical";
-  const describedBy = useFieldDescribedBy();
   const field = joinFieldState({ disabled: () => !!props.disabled });
   const fieldRef = signal<ViewRef | undefined>(undefined);
-  const key = useLabelTarget(() => props.id, {
+  // A `FieldLabel` or a `Label htmlFor` names it; the app's own name wins.
+  const control = useFieldControl(props, {
     focus: () => {
       if (!field.disabled()) fieldRef()?.focus();
     },
   });
-  // A `FieldLabel` or a `Label htmlFor` names it; the app's own name wins.
-  const name = useLabelName(key);
   const step = () => props.step ?? 1;
   const stepIndex = (value: number) => Math.round((value - (props.min ?? 0)) / step());
   const indices = (value: SliderValue): number[] =>
@@ -159,8 +152,8 @@ export function Slider(props: SliderProps) {
       }}
       axis={props.axis}
       disabled={field.disabled()}
-      accessibilityLabel={props.accessibilityLabel ?? name()}
-      accessibilityDescribedBy={props.accessibilityDescribedBy ?? describedBy()}
+      accessibilityLabel={control.label()}
+      accessibilityDescribedBy={control.describedBy()}
       class={joinClass(look.class, props.class)}
       trackClass={joinClass(look.trackClass, props.trackClass)}
       indicatorClass={joinClass(look.indicatorClass, props.indicatorClass)}

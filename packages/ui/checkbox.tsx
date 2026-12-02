@@ -22,12 +22,7 @@ import {
   choiceInvalidFocus,
 } from "./lib/choice";
 import { disabledStyle } from "./lib/feedback";
-import {
-  joinFieldState,
-  useFieldDescribedBy,
-  useLabelName,
-  useLabelTarget,
-} from "./lib/field-state";
+import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { cssMotion } from "./lib/motion";
 import { AsText, joinClass, read } from "./lib/utils";
@@ -90,14 +85,12 @@ export function Checkbox(props: CheckboxProps) {
     if (!field.disabled()) selectionHaptic();
     props.onChange?.(event);
   };
-  const key = useLabelTarget(() => props.id, {
+  const control = useFieldControl(props, {
     press: () => {
       if (field.disabled()) return;
       change({ checked: props.indeterminate ? true : !props.checked });
     },
   });
-  const name = useLabelName(key);
-  const describedBy = useFieldDescribedBy();
   const options: ChoiceOptions = {
     scale,
     round: () => Boolean(props.round),
@@ -117,8 +110,8 @@ export function Checkbox(props: CheckboxProps) {
       onChange={change}
       disabled={field.disabled()}
       invalid={field.invalid()}
-      accessibilityLabel={props.accessibilityLabel ?? name()}
-      accessibilityDescribedBy={props.accessibilityDescribedBy ?? describedBy()}
+      accessibilityLabel={control.label()}
+      accessibilityDescribedBy={control.describedBy()}
       hitSlop={props.hitSlop ?? (kids == null && !tile() ? choiceHitSlop(scale()) : undefined)}
       class={joinClass("group", props.class)}
       style={[tile() ? card.style : null, tile() ? TILE_ROW : null, props.style ?? null]}
