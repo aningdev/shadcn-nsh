@@ -28,6 +28,7 @@ jobs:
     outputs:
       install: ${{ steps.paths.outputs.install }}
       gallery: ${{ steps.paths.outputs.gallery }}
+      frames: ${{ steps.paths.outputs.frames }}
     steps:
       - name: Checkout
         if: github.event_name == 'pull_request'
@@ -47,6 +48,7 @@ jobs:
           if [ "$EVENT" != "pull_request" ] || [[ "$HEAD_REF" == chore/release-* ]]; then
             echo "install=true" >> "$GITHUB_OUTPUT"
             echo "gallery=true" >> "$GITHUB_OUTPUT"
+            echo "frames=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           files="$(git diff --name-only "$BASE" HEAD)"
@@ -57,12 +59,18 @@ jobs:
           # that sees it, so a change to it is the install test's.
           install='^(packages/cli/|packages/ui/|packages/theme/|registry\.json|public/r/|nsh\.json)'
           gallery='^(packages/ui/|packages/theme/|apps/gallery/|apps/showcase/)'
+          # The browser checks read the demos: their source, the components and themes they
+          # import, and `nsh.json`'s aliases (packaging resolves them). Not the docs site: the
+          # packaged demos do not need the docs base.
+          frames='^(packages/ui/|packages/theme/|apps/website/demos/|apps/website/scripts/|nsh\.json)'
           if [ "$(matches "$all")" = true ]; then
             echo "install=true" >> "$GITHUB_OUTPUT"
             echo "gallery=true" >> "$GITHUB_OUTPUT"
+            echo "frames=true" >> "$GITHUB_OUTPUT"
           else
             echo "install=$(matches "$install")" >> "$GITHUB_OUTPUT"
             echo "gallery=$(matches "$gallery")" >> "$GITHUB_OUTPUT"
+            echo "frames=$(matches "$frames")" >> "$GITHUB_OUTPUT"
           fi
 
   # Every change. The steps stay in step with `bun run check`.
@@ -159,10 +167,63 @@ jobs:
       - name: Install test
         run: bun run test:install
 
+  # What the demos draw in a browser: each demo's 320-point first frame (`check:narrow`) and how
+  # long every packaged demo takes to paint (`check:first-frame`). `check:palette` is not here: on
+  # nsh 0.8 the web runtime ignores `Tokens`, so a switched palette never reaches the page and the
+  # check fails on `main` (#687); it joins this job once a palette switch draws again.
+  # `ubuntu-latest` carries Google Chrome, which `scripts/browser.ts` `findChrome()` finds; the
+  # packaged demos are cached as `deploy-docs.yml` caches them.
+  frames:
+    needs: changes
+    if: needs.changes.outputs.frames == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup
+        id: nsh
+        uses: ./.github/actions/setup
+        with:
+          nsh-channel: ${{ vars.NSH_CHANNEL }}
+          # `docs:demos` packages each demo with `nsh package --target web`.
+          web: true
+
+      # A runner whose image stopped carrying a Chrome the checks can drive would otherwise
+      # time out on a page that never opens: name the executable here, before the slow steps.
+      - name: Chrome
+        run: |
+          exe="$(bun -e 'import { findChrome } from "./scripts/browser"; const exe = findChrome(); if (!exe) process.exit(1); console.log(exe)')"
+          echo "chrome: $exe ($("$exe" --version))"
+
+      # The packaged demos cost minutes; nothing in them depends on the docs base. `_nsh` is the
+      # runtime they share (`share-packaged.ts`), so it is cached with them. The same key as
+      # `deploy-docs.yml`: one build serves both.
+      - name: Cache packaged demos
+        id: demos
+        uses: actions/cache@v6
+        with:
+          path: |
+            apps/website/public/demos
+            apps/website/public/showcase
+            apps/website/public/_nsh
+          key: demos-showcase-${{ runner.os }}-${{ steps.nsh.outputs.nsh-version }}-${{ hashFiles('apps/website/demos/**', '!apps/website/demos/shots*/**', 'packages/**', '!packages/**/node_modules/**', 'apps/showcase/**', '!apps/showcase/node_modules/**', 'apps/website/scripts/build-demos.ts', 'apps/website/scripts/package-web.ts', 'apps/website/scripts/player-options.ts', 'apps/website/scripts/share-packaged.ts', 'scripts/registry/catalog.ts', 'bun.lock') }}
+
+      - name: Package the demos
+        if: steps.demos.outputs.cache-hit != 'true'
+        run: bun run docs:demos
+
+      - name: Narrow
+        run: bun run check:narrow
+
+      - name: First frame
+        run: bun run check:first-frame
+
   # The one status branch protection requires. A skipped job passed: the change could not
   # affect it.
   check:
-    needs: [changes, fast, gallery, install]
+    needs: [changes, fast, gallery, frames, install]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -171,7 +232,7 @@ jobs:
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
-          echo "changes fast gallery install: $RESULTS"
+          echo "changes fast gallery frames install: $RESULTS"
           for result in $RESULTS; do
             case "$result" in
               success | skipped) ;;
