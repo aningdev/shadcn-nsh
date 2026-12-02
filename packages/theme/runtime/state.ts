@@ -29,9 +29,6 @@ export const TERMINAL_GAP = 24;
 /** Active input tier fixed for the run: `"pointer"` on desktop, `"touch"` elsewhere. */
 export const tier: "pointer" | "touch" = platform.desktop ? "pointer" : "touch";
 
-/** Maximum radius rendered as a full capsule. */
-export const CAPSULE_RADIUS = 999;
-
 /** Reactive dark-mode flag. */
 export const isDark = () => colorScheme() !== "light";
 

@@ -8,6 +8,9 @@
  * The liquid-glass bevel profile, seven-tap dispersion and rim light are ported from glisse (MIT, ©
  * Kelvin Zhang). See NOTICE.
  */
+import type { StyleProp, ViewStyle } from "nsh";
+
+import { resolveFrameCorners, type FrameCorners } from "./corners";
 import type {
   Mode,
   SurfaceBendProfile,
@@ -53,11 +56,14 @@ export const SURFACE_SHADERS: Record<
     readonly defaultIntensity: number;
     readonly maxSampleOffset?: number;
     readonly sample: SurfaceSample;
+    /** The shader reads the frame's corner radii in `uniforms.corner`. */
+    readonly readsCorner?: boolean;
   }
 > = {
   "liquid-glass": {
     defaultIntensity: 0.35,
     sample: "backdrop",
+    readsCorner: true,
     source: /* wgsl */ `
 struct Uniforms {
   intensity: f32,
@@ -67,14 +73,28 @@ struct Uniforms {
   profile: f32,
   rimWidth: f32,
   rimShine: f32,
+  // The frame's corner radii: top-left, top-right, bottom-right, bottom-left in points. A negative
+  // one is a capsule and takes half the shorter side, which only the drawn frame knows.
+  corner: vec4f,
 }
 
-fn sd_round_box(p: vec2f, half: vec2f, rad: f32) -> f32 {
+fn corner_radius(p: vec2f, half: vec2f, corners: vec4f) -> f32 {
+  let cap = min(half.x, half.y);
+  let stated = clamp(corners, vec4f(0.0), vec4f(cap));
+  let r = select(stated, vec4f(cap), corners < vec4f(0.0));
+  let top = select(r.x, r.y, p.x > 0.0);
+  let bottom = select(r.w, r.z, p.x > 0.0);
+  return select(top, bottom, p.y > 0.0);
+}
+
+fn sd_round_box(p: vec2f, half: vec2f, corners: vec4f) -> f32 {
+  let rad = corner_radius(p, half, corners);
   let q = abs(p) - half + vec2f(rad);
   return length(max(q, vec2f(0.0))) + min(max(q.x, q.y), 0.0) - rad;
 }
 
-fn box_normal(p: vec2f, half: vec2f, rad: f32) -> vec2f {
+fn box_normal(p: vec2f, half: vec2f, corners: vec4f) -> vec2f {
+  let rad = corner_radius(p, half, corners);
   let q = abs(p) - half + vec2f(rad);
   let outside = max(q, vec2f(0.0));
   let len = length(outside);
@@ -90,12 +110,9 @@ fn box_normal(p: vec2f, half: vec2f, rad: f32) -> vec2f {
 fn shade(uv: vec2f) -> vec4f {
   let size = max(nsh.size, vec2f(1.0));
   let p = (uv - vec2f(0.5)) * size;
-  // NSH's shader builtins are size, time and scale, not the view's radius or curve, so the corner
-  // stays this heuristic rather than following the theme's radius (docs/theme.md).
-  let rad = min(min(size.x, size.y) * 0.28, 18.0);
-  let sd = sd_round_box(p, size * 0.5, rad);
+  let sd = sd_round_box(p, size * 0.5, uniforms.corner);
   let inside = smoothstep(0.5, -0.5, sd);
-  let nrm = box_normal(p, size * 0.5, rad);
+  let nrm = box_normal(p, size * 0.5, uniforms.corner);
   // How far in from the edge this point is, as a share of the bevel: 0 at the rim, 1 at the flat.
   let x = clamp(-sd / max(uniforms.bevel, 0.001), 0.0, 1.0);
   // Convex is glisse's bezel: most of the pull at the very rim, easing to none where the bevel
@@ -247,6 +264,11 @@ export type SurfaceUniforms = {
   readonly rimWidth?: number;
   /** `liquid-glass`: peak opacity of the rim light in the resolved appearance. */
   readonly rimShine?: number;
+  /**
+   * `liquid-glass`: the frame's corner radii, top-left to bottom-left (`resolveFrameCorners`).
+   * `CAPSULE_CORNER` in a slot is a capsule: half the frame's shorter side.
+   */
+  readonly corner?: FrameCorners;
 };
 
 /** A surface effect ready to hand to a surface renderer (`SurfaceFrame` in `lib/surface`). */
@@ -259,6 +281,8 @@ export interface ResolvedSurfaceEffect {
   readonly maxSampleOffset: number;
   /** What the shader reads: its children, what is behind the view, or nothing. */
   readonly sample: SurfaceSample;
+  /** The shader reads the frame's corner (`uniforms.corner`); `frameUniforms` fills it in. */
+  readonly frameCorner: boolean;
 }
 
 /** Optics with every value resolved for one appearance. */
@@ -326,7 +350,22 @@ export function resolveSurfaceEffect(
       ? Math.ceil(optics.bend * (1 + optics.dispersion))
       : (built.maxSampleOffset ?? 0),
     sample: spec.sample ?? built.sample,
+    // A custom source states its own struct, so only the built-in one takes the frame's corner.
+    frameCorner: spec.wgsl === undefined && built.readsCorner === true,
   };
+}
+
+/**
+ * The uniforms a frame hands its shader: the effect's own, and — for an effect whose shader reads
+ * the frame's corner — the radii the frame draws. Other effects get their uniforms unchanged.
+ */
+export function frameUniforms(
+  effect: ResolvedSurfaceEffect,
+  style: StyleProp<ViewStyle> | undefined,
+): SurfaceUniforms {
+  return effect.frameCorner
+    ? { ...effect.uniforms, corner: resolveFrameCorners(style) }
+    : effect.uniforms;
 }
 
 /** WGSL for a theme-switch kind, or `null` for `"none"` and `"fade"`. */

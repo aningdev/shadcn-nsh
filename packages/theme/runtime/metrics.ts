@@ -6,18 +6,11 @@
 import type { TextStyle, ViewStyle } from "nsh";
 import { platform } from "nsh";
 
+import { CAPSULE_RADIUS } from "../corners";
 import { SHARED_TYPE_SCALE, type SlotCorner, type TypeRole } from "../schema";
 import { controlHeights, controlSpacing } from "../terminal-metrics";
 import { colors, readToken } from "./colors";
-import {
-  activeSpec,
-  CAPSULE_RADIUS,
-  readTiered,
-  terminal,
-  TERMINAL_COLUMN,
-  TERMINAL_ROW,
-  tier,
-} from "./state";
+import { activeSpec, readTiered, terminal, TERMINAL_COLUMN, TERMINAL_ROW, tier } from "./state";
 
 /** Corner radii by layer, read reactively from `theme.json` + active `ThemeSpec`. */
 export const shape = {

@@ -7,6 +7,7 @@ import { Shader, ShaderEffect, shadersAvailable, View } from "nsh";
 
 import {
   colors,
+  frameUniforms,
   rounded,
   shape,
   stroke,
@@ -75,8 +76,10 @@ export interface SurfaceFrameProps {
 /**
  * The one renderer of a resolved surface's GPU effect. An effect that reads its children draws
  * them through `ShaderEffect`; one that reads what is behind the view draws under them; one that
- * reads neither draws under them as a `Shader`. Without an effect, in the terminal or wherever
- * shaders are unavailable, the same props paint a plain `View`.
+ * reads neither draws under them as a `Shader`. An effect that reads the frame's corner
+ * (`liquid-glass`) gets the radii the frame's `style` draws, so its rim follows the drawn corner.
+ * Without an effect, in the terminal or wherever shaders are unavailable, the same props paint a
+ * plain `View`.
  */
 export function SurfaceFrame(props: SurfaceFrameProps) {
   // Read once in the body (`check:ui`); the surface's look is resolved by the caller.
@@ -88,7 +91,7 @@ export function SurfaceFrame(props: SurfaceFrameProps) {
       return (
         <ShaderEffect
           source={effect.source}
-          uniforms={effect.uniforms}
+          uniforms={frameUniforms(effect, props.style)}
           maxSampleOffset={effect.maxSampleOffset}
           {...platformProps}
           testID={props.testID}
@@ -111,7 +114,7 @@ export function SurfaceFrame(props: SurfaceFrameProps) {
         >
           <ShaderEffect
             source={effect.source}
-            uniforms={effect.uniforms}
+            uniforms={frameUniforms(effect, props.style)}
             maxSampleOffset={effect.maxSampleOffset}
             style={{
               position: "absolute",
@@ -129,7 +132,7 @@ export function SurfaceFrame(props: SurfaceFrameProps) {
     return (
       <Shader
         source={effect.source}
-        uniforms={effect.uniforms}
+        uniforms={frameUniforms(effect, props.style)}
         {...platformProps}
         testID={props.testID}
         class={props.class}
