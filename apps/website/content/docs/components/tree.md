@@ -63,14 +63,14 @@ const items: TreeItem[] = [
 
 ### Height
 
-A row is `treeRowHeight` tall: 28 points with a pointer, 44 on a touch screen. A well that should be
+A row is `treeRowHeight()` tall: 28 points with a pointer, 44 on a touch screen. A well that should be
 as tall as its first rows, with the rest scrolling, sets its own height from it (`Tree`'s `style`),
 plus the list's 6 points of padding on each side.
 
 ```tsx
 import { treeRowHeight } from "@/components/ui/tree";
 
-<Tree items={items} style={{ height: 8 * treeRowHeight + 12 }} />;
+<Tree items={items} style={{ height: 8 * treeRowHeight() + 12 }} />;
 ```
 
 ### A large tree

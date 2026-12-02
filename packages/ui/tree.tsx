@@ -49,7 +49,7 @@ export function TreeRow(props: TreeRowProps) {
       classList={props.classList}
       style={[
         {
-          height: treeRowHeight,
+          height: treeRowHeight(),
           flexDirection: "row",
           alignItems: "center",
           gap: 6,
@@ -86,7 +86,7 @@ export function TreeRow(props: TreeRowProps) {
         {props.entry.label}
       </Text>
       {props.detail ? (
-        <Text style={{ fontSize: size.detail, color: colors.faint }}>{props.detail}</Text>
+        <Text style={{ fontSize: controlSize.detail, color: colors.faint }}>{props.detail}</Text>
       ) : null}
     </View>
   );
@@ -123,17 +123,17 @@ export function Tree(props: TreeProps) {
 // Demos size a well with `treeRowHeight`.
 
 const desktop = platform.desktop;
-const size = {
-  rowSm: desktop ? 32 : controlSize.row,
-  detail: controlSize.detail,
-};
 
 /**
  * A row's height: 4 points under a pointer's 32-point row (28), or a touch screen's 44-point
- * target whole. A well is as tall as its rows are: `height: rows * treeRowHeight` (plus the
- * list's padding) shows `rows` of them, and more scroll.
+ * target whole. A well is as tall as its rows are: `height: rows * treeRowHeight()` (plus the
+ * list's padding) shows `rows` of them, and more scroll. Read where it is drawn, so a theme
+ * switch redraws the rows and every well sized from it.
  */
-export const treeRowHeight = desktop ? size.rowSm - 4 : size.rowSm;
+export const treeRowHeight = (): number => {
+  const row = desktop ? 32 : controlSize.row;
+  return desktop ? row - 4 : row;
+};
 
 // Private helpers & looks
 

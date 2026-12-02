@@ -196,14 +196,15 @@ export function RadioRing(props: {
     return wellStyle().borderColor ?? colors.border;
   };
   const on = follow(() => (props.on ? 1 : 0));
-  const glide = motion.indicatorGlide;
-  const ringMotion: ViewStyle =
-    glide.spring && !reduceMotion()
+  const ringMotion = (): ViewStyle => {
+    const glide = motion.indicatorGlide;
+    return glide.spring && !reduceMotion()
       ? {
           transitionProperty: "background-color, border-color, box-shadow",
           ...cssMotion(glide.timing, glide.spring),
         }
       : {};
+  };
   const dotStyle = (): ViewStyle => ({
     ...radioDotEdge(),
     backgroundColor: ringOnly() ? colors.primary : colors.primaryForeground,
@@ -223,7 +224,7 @@ export function RadioRing(props: {
         borderWidth: border(),
         ...wellStyle(),
         borderColor: ringBorderColor(),
-        ...ringMotion,
+        ...ringMotion(),
       }}
     >
       {look().radioCheckedStyle === null ? null : (

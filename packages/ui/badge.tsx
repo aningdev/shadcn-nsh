@@ -76,7 +76,7 @@ export function Badge(props: BadgeProps) {
           borderWidth: outline ? stroke.control : 0,
           borderColor: outline ? toneColor(tone()) : undefined,
           // A change of tone (a window turning active) crosses over.
-          transitionProperty: reduceMotion() ? "none" : "colors",
+          transitionProperty: reduceMotion() ? "none" : "background-color, border-color, color",
           ...cssMotion(motion.state),
         },
         props.style ?? null,
