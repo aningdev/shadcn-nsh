@@ -80,8 +80,8 @@ NSH 把平台能力放在独立入口里。组件只用画自己时需要的那�
 
 平台差异的总说明见 [platform-specific](https://nsh.dev/docs/platform-specific/)，嵌入宿主的原生视图见 [native components](https://nsh.dev/docs/native-components/)。
 
-**系统控件是应用的决定。** 本库的 `Switch`、`Tabs`、`DatePicker`、`TimeField` 在每个平台都画自己的 look，主题不决定控件由谁来画。要 iOS / Android 的系统控件，应用自己 `nsh add nsh-system-controls`（[nsh-system-controls](https://github.com/longbridge/nsh-system-controls)），按 `platform.os` 选它或本库的版本。`TabBar` 这类导航，以及应用菜单、托盘、`BackHandler`，也归应用。
-_Avoid_: `theme.id === "apple"` 或单看 `platform.os === "ios"` 就换控件；把应用菜单、托盘、`BackHandler` 包进组件
+**系统控件是应用的 opt-in。** 本库的 `Switch`、`Tabs`、`DatePicker`、`TimeField` 在每个平台都画自己的 look，主题不决定控件由谁来画。要 iOS / Android 的系统控件，应用装 `system-*` 组件（如 `system-switch`），它的 registry item 在 `nshDependencies` 里声明 `nsh-system-controls`，`add` 用 `nsh add` 装进应用的 `nsh.json`；组件按 `platform.os` 一次选好系统控件或本库的回退。没装的应用不背这个 Rust 依赖，`shadcn-nsh` 这个 TSX 模块也不导出 `system-*`（TSX 安装拿不到 `nshm`）。`TabBar` 这类导航，以及应用菜单、托盘、`BackHandler`，仍归应用。
+_Avoid_: `theme.id === "apple"` 或单看 `platform.os === "ios"` 就换控件；把 `system-*` 的导出加回 `packages/ui/index.ts` 或 `nsh.json` 的 `exports`；把应用菜单、托盘、`BackHandler` 包进组件
 
 ## Themes
 

@@ -14,6 +14,13 @@ export type RegistryItem = {
   description?: string;
   registryDependencies?: string[];
   dependencies?: string[];
+  /**
+   * The NSH modules (`nshm`) its files import, installed with `nsh add` into the app's
+   * `nsh.json` (`nsh-system-controls@^0.2`). An item that declares one is not a TypeScript
+   * module: `shadcn-nsh add` copies its files and the app builds it with Rust from then on, so
+   * the library's own manifest (`nsh.json`) never exports it.
+   */
+  nshDependencies?: string[];
   files: RegistryFile[];
 };
 

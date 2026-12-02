@@ -9,7 +9,9 @@ import {
   dependenciesOf,
   ensurePackageJson,
   installDependencies,
+  installNshDependencies,
   missingFrom,
+  nshDependenciesOf,
   projectOf,
   satisfies,
 } from "./deps";
@@ -37,6 +39,13 @@ const item = (name: string, dependencies?: string[]): RegistryItem => ({
   type: "registry:ui",
   files: [],
   ...(dependencies === undefined ? {} : { dependencies }),
+});
+
+const moduleItem = (name: string, modules?: string[]): RegistryItem => ({
+  name,
+  type: "registry:ui",
+  files: [],
+  ...(modules === undefined ? {} : { nshDependencies: modules }),
 });
 
 describe("projectOf", () => {
@@ -150,6 +159,97 @@ describe("installDependencies", () => {
   });
 });
 
+describe("nshDependenciesOf", () => {
+  test("one entry per module, the first one said", () => {
+    expect(
+      nshDependenciesOf([
+        moduleItem("system-switch", ["nsh-system-controls@^0.2"]),
+        moduleItem("system-tabs", ["nsh-system-controls@^0.3"]),
+        item("tabs"),
+      ]),
+    ).toEqual(["nsh-system-controls@^0.2"]);
+  });
+
+  test("nothing when no item declares a module", () => {
+    expect(nshDependenciesOf([item("tabs", ["lucide@^1.66.0"])])).toEqual([]);
+  });
+});
+
+describe("installNshDependencies", () => {
+  test("--dry-run prints `nsh add` and writes nothing", async () => {
+    const root = tree({ "app/nsh.json": "{}" });
+    const app = path.join(root, "app");
+
+    const out = await captured(() =>
+      installNshDependencies(app, [moduleItem("system-switch", ["nsh-system-controls@^0.2"])], {
+        dryRun: true,
+      }),
+    );
+
+    expect(out.lines).toEqual([
+      "would install nsh-system-controls@^0.2 (nsh add nsh-system-controls@^0.2)",
+    ]);
+    expect(out.result).toEqual({
+      root: app,
+      command: "nsh add nsh-system-controls@^0.2",
+      ok: true,
+    });
+    expect(fs.readFileSync(path.join(app, "nsh.json"), "utf8")).toBe("{}");
+  });
+
+  test("nothing to install when no item declares a module", async () => {
+    const root = tree({ "nsh.json": "{}" });
+    expect(
+      await installNshDependencies(root, [item("tabs", ["lucide@^1.66.0"])], { dryRun: true }),
+    ).toBeNull();
+  });
+
+  test("an app whose nsh.json holds the module in range keeps it: nothing runs", async () => {
+    const root = tree({
+      "nsh.json": JSON.stringify({ dependencies: { "nsh-system-controls": "^0.2" } }),
+    });
+    const out = await captured(() =>
+      installNshDependencies(root, [moduleItem("system-switch", ["nsh-system-controls@^0.2"])], {
+        dryRun: true,
+      }),
+    );
+    expect(out.result).toBeNull();
+    expect(out.lines).toEqual(["keep nsh-system-controls (nsh.json has it in range)"]);
+  });
+
+  test("an app whose nsh.json holds an older module installs the registry's range", async () => {
+    const root = tree({
+      "nsh.json": JSON.stringify({ dependencies: { "nsh-system-controls": "^0.1.0" } }),
+    });
+    const out = await captured(() =>
+      installNshDependencies(root, [moduleItem("system-switch", ["nsh-system-controls@^0.2"])], {
+        dryRun: true,
+      }),
+    );
+    expect(out.lines).toEqual([
+      "would install nsh-system-controls@^0.2 (nsh add nsh-system-controls@^0.2)",
+    ]);
+  });
+
+  test("an install that cannot start says so and keeps the command to run", async () => {
+    const root = tree({ "nsh.json": "{}" });
+    const previous = process.env.PATH;
+    process.env.PATH = "/nonexistent";
+    try {
+      const out = await captured(() =>
+        installNshDependencies(root, [moduleItem("system-switch", ["nsh-system-controls@^0.2"])]),
+      );
+      expect(out.result?.ok).toBe(false);
+      expect(out.errors[0]).toStartWith("shadcn-nsh: `nsh add nsh-system-controls@^0.2` failed");
+      expect(out.errors[1]).toBe(
+        `      run it yourself: cd ${root} && nsh add nsh-system-controls@^0.2`,
+      );
+    } finally {
+      process.env.PATH = previous;
+    }
+  });
+});
+
 describe("satisfies", () => {
   test("a caret range takes its own version and later ones of the same major", () => {
     for (const ok of [
@@ -166,6 +266,11 @@ describe("satisfies", () => {
     for (const no of ["1.50.0", "^1.65.9", "2.0.0", "0.9.0"]) {
       expect(satisfies(no, "lucide@^1.66.0")).toBe(false);
     }
+  });
+
+  test("a two-part range reads as a version (`^0.2` is `0.2.0`)", () => {
+    expect(satisfies("0.2.0", "x@^0.2")).toBe(true);
+    expect(satisfies("0.1.0", "x@^0.2")).toBe(false);
   });
 
   test("a caret on 0.x holds its minor", () => {

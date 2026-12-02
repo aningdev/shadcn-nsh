@@ -9,6 +9,7 @@
     "paths": {
       "nsh": ["./apps/gallery/.nsh/types/nsh/index.d.ts"],
       "nsh/*": ["./apps/gallery/.nsh/types/nsh/*.d.ts"],
+      "nsh-system-controls": ["./packages/ui/types/system-controls.d.ts"],
       "@shadcn-nsh/theme": ["./packages/theme/index.ts"],
       "@shadcn-nsh/theme/*": ["./packages/theme/*"],
       "@shadcn-nsh/ui": ["./packages/ui/index.ts"],

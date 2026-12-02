@@ -35,6 +35,12 @@ const ui = (name: string): RegistryItem => ({
   files: [{ path: `packages/ui/${name}.tsx`, type: "registry:ui", target: `ui/${name}.tsx` }],
 });
 
+/** A component the manifest never exports: its item installs an `nshm`. */
+const system = (name: string): RegistryItem => ({
+  ...ui(name),
+  nshDependencies: ["nsh-system-controls@^0.2"],
+});
+
 const lib = (name: string): RegistryItem => ({
   name,
   type: "registry:lib",
@@ -267,6 +273,48 @@ describe("checkCatalog", () => {
       "apps/website/content/docs/components/orphan.md: docs page for no component",
       "apps/website/demos/orphan.tsx: demo for no component",
     ]);
+  });
+});
+
+describe("items that declare an nshm", () => {
+  test("are components the catalog requires files for, but not module exports", () => {
+    const root = fixture({ items: [ui("alpha"), system("system-switch")] });
+    // Its files, demo, page and gallery coverage are all required…
+    expect(checkCatalog(catalog(root))).toContain(
+      'system-switch: packages/ui/index.ts exports "./system-switch", but its item declares nshDependencies: an app installs it with `shadcn-nsh add`, never by importing it',
+    );
+
+    // …and with the index export gone the set is complete.
+    fs.writeFileSync(path.join(catalog(root).paths.index), 'export * from "./alpha";\n');
+    expect(checkCatalog(catalog(root))).toEqual([]);
+  });
+
+  test("are left out of nsh.json, by the field and not a list of ids", () => {
+    const root = fixture({ items: [ui("alpha"), system("system-switch")] });
+    cliPackage(root);
+    const cat = catalog(root);
+    const manifest = JSON.parse(renderNshManifest(cat, "0.11.0")) as {
+      exports: Record<string, string>;
+    };
+    expect(manifest.exports["shadcn-nsh/alpha"]).toBe("packages/ui/alpha.tsx");
+    expect(manifest.exports["shadcn-nsh/system-switch"]).toBeUndefined();
+
+    writeNshManifest(cat);
+    expect(checkNshManifest(cat)).toEqual([]);
+  });
+
+  test("gain an export the moment the field goes away", () => {
+    const root = fixture({ items: [ui("alpha"), system("system-switch")] });
+    cliPackage(root);
+    const registryFile = path.join(root, "registry.json");
+    const registry = parseRegistry(JSON.parse(fs.readFileSync(registryFile, "utf8")), registryFile);
+    delete registry.items[1]!.nshDependencies;
+    fs.writeFileSync(registryFile, `${JSON.stringify(registry, null, 2)}\n`);
+
+    const manifest = JSON.parse(renderNshManifest(catalog(root), "0.11.0")) as {
+      exports: Record<string, string>;
+    };
+    expect(manifest.exports["shadcn-nsh/system-switch"]).toBe("packages/ui/system-switch.tsx");
   });
 });
 

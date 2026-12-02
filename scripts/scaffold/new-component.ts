@@ -13,7 +13,13 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
-import { addComponent, catalog, CatalogError, type Catalog } from "../registry/catalog";
+import {
+  addComponent,
+  catalog,
+  CatalogError,
+  isModuleItem,
+  type Catalog,
+} from "../registry/catalog";
 
 const repo = path.resolve(import.meta.dir, "../..");
 const templatesDir = path.join(import.meta.dir, "templates");
@@ -220,7 +226,10 @@ function main() {
   writeNew(path.join(paths.gallery, `${args.id}.test.tsx`), files.galleryTest);
 
   register(args, files.Id, files.uiRel, cat);
-  addIndexExport(paths.index, args.id);
+  // An item that declares an `nshm` is installed with `shadcn-nsh add`, never imported from
+  // `shadcn-nsh/<id>`, so the library's index (and its manifest) leaves it out.
+  const added = catalog().components.find((component) => component.id === args.id);
+  if (added == null || isModuleItem(added.item)) addIndexExport(paths.index, args.id);
   console.log(`catalog ./${args.id}`);
 
   const fmt = [

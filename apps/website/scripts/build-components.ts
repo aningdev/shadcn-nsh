@@ -59,7 +59,7 @@ export function componentPlan(): ComponentDoc[] {
     plan.push({
       slug: id,
       title: meta.title ?? item.title ?? id,
-      kind: kindOf(id),
+      kind: kindOf(id, item.nshDependencies),
       shadcn: shadcnOf(id) ?? null,
       nshElement: nshElementOf(id) ?? null,
       description: meta.description ?? item.description ?? "",

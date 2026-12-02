@@ -1490,6 +1490,45 @@
           "target": "components/ui/collapsing-header.tsx"
         }
       ]
+    },
+    {
+      "name": "system-switch",
+      "type": "registry:ui",
+      "title": "SystemSwitch",
+      "description": "The system's switch on iOS and Android (`nsh-system-controls`), this library's `Switch` everywhere else.",
+      "files": [
+        {
+          "path": "packages/ui/system-switch.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/system-switch.tsx"
+        }
+      ]
+    },
+    {
+      "name": "system-segmented-control",
+      "type": "registry:ui",
+      "title": "SystemSegmentedControl",
+      "description": "The system's segmented control on iOS (`nsh-system-controls`), this library's `Tabs` as a segmented list everywhere else.",
+      "files": [
+        {
+          "path": "packages/ui/system-segmented-control.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/system-segmented-control.tsx"
+        }
+      ]
+    },
+    {
+      "name": "system-date-time-picker",
+      "type": "registry:ui",
+      "title": "SystemDateTimePicker",
+      "description": "The system's date and time picker on iOS and Android (`nsh-system-controls`), this library's date picker and time field everywhere else.",
+      "files": [
+        {
+          "path": "packages/ui/system-date-time-picker.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/system-date-time-picker.tsx"
+        }
+      ]
     }
   ]
 }

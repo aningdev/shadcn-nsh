@@ -8,7 +8,8 @@
   "resolve": {
     "alias": {
       "@shadcn-nsh/theme": "../../../packages/theme/index.ts",
-      "@shadcn-nsh/ui": "../../../packages/ui/index.ts"
+      "@shadcn-nsh/ui": "../../../packages/ui/index.ts",
+      "nsh-system-controls": "../../../packages/ui/types/nsh-system-controls.tsx"
     }
   }
 }

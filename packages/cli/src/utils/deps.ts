@@ -62,10 +62,13 @@ export function dependenciesOf(items: RegistryItem[]): string[] {
   return [...packages.values()];
 }
 
-/** A version's numbers (`1.66.0` → `[1, 66, 0]`), from the first one a spec writes; null for none. */
+/**
+ * A version's numbers (`1.66.0` → `[1, 66, 0]`), from the first one a spec writes, missing parts
+ * read as zero (`^0.2` → `[0, 2, 0]`); null for none.
+ */
 function versionOf(spec: string): [number, number, number] | null {
-  const match = /(\d+)\.(\d+)\.(\d+)/.exec(spec);
-  return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null;
+  const match = /(\d+)(?:\.(\d+))?(?:\.(\d+))?/.exec(spec);
+  return match ? [Number(match[1]), Number(match[2] ?? 0), Number(match[3] ?? 0)] : null;
 }
 
 /**
@@ -184,6 +187,112 @@ export async function installDependencies(
   const failed = result.error ?? (result.status === 0 ? null : `exited ${result.status}`);
   if (failed == null) {
     console.log(`installed ${dependencies.join(" ")} (${shown})`);
+    return install;
+  }
+
+  const why = failed instanceof Error ? failed.message : failed;
+  console.error(`shadcn-nsh: \`${shown}\` failed in ${root}: ${why}`);
+  console.error(`      run it yourself: cd ${root} && ${shown}`);
+  return { ...install, ok: false };
+}
+
+/**
+ * The NSH modules (`nshm`) `items` declare (`nshDependencies`), installed into the app's
+ * `nsh.json` with `nsh add`. An item that imports `nsh-system-controls` says so, and the app
+ * builds with Rust from then on: the files are the app's after `add`, and so is the install.
+ */
+
+/** What `installNshDependencies` did, or would do. */
+export type NshDependencyInstall = {
+  /** The app whose `nsh.json` `nsh add` writes, and the directory it runs in. */
+  root: string;
+  /** The command as the user would type it: `nsh add nsh-system-controls@^0.2`. */
+  command: string;
+  /** False when `nsh` could not start, or exited non-zero: the command is then the fix. */
+  ok: boolean;
+};
+
+/** The `nshm`s `items` declare: one entry per module, the first one said. */
+export function nshDependenciesOf(items: RegistryItem[]): string[] {
+  const modules = new Map<string, string>();
+  for (const item of items) {
+    for (const entry of item.nshDependencies ?? []) {
+      const name = declaredPackage(entry);
+      if (!modules.has(name)) modules.set(name, entry);
+    }
+  }
+  return [...modules.values()];
+}
+
+/** The app directory whose `nsh.json` holds the modules: the nearest one at or above `dir`. */
+async function nshAppOf(dir: string): Promise<string> {
+  for (let at = path.resolve(dir); ; at = path.dirname(at)) {
+    if (await exists(path.join(at, "nsh.json"))) return at;
+    if (path.dirname(at) === at) return path.resolve(dir);
+  }
+}
+
+/** The modules an app's `nsh.json` already declares, by name. */
+async function nshModulesOf(root: string): Promise<Map<string, string>> {
+  const declared = new Map<string, string>();
+  let manifest: Record<string, unknown> = {};
+  try {
+    manifest = JSON.parse(await fs.readFile(path.join(root, "nsh.json"), "utf8")) as Record<
+      string,
+      unknown
+    >;
+  } catch {
+    return declared;
+  }
+  const dependencies = manifest.dependencies;
+  if (dependencies == null || typeof dependencies !== "object" || Array.isArray(dependencies)) {
+    return declared;
+  }
+  for (const [name, version] of Object.entries(dependencies as Record<string, unknown>)) {
+    if (typeof version === "string") declared.set(name, `${name}@${version}`);
+  }
+  return declared;
+}
+
+/**
+ * Installs the `nshm`s `items` declare, in each app directory that holds a `nsh.json`, with
+ * `nsh add`. A module the app's `nsh.json` already holds in the registry's range is kept as
+ * written. With `dryRun` the command is printed and nothing runs. A failure names the command to
+ * run by hand, and returns `ok: false`: the files are written, but the app cannot build without
+ * the module.
+ *
+ * Returns null when the items declare no module.
+ */
+export async function installNshDependencies(
+  dir: string,
+  items: RegistryItem[],
+  opts: DependencyOptions = {},
+): Promise<NshDependencyInstall | null> {
+  const declared = nshDependenciesOf(items);
+  if (declared.length === 0) return null;
+
+  const root = await nshAppOf(dir);
+  const modules = await nshModulesOf(root);
+  const entries = declared.filter((entry) => {
+    const have = modules.get(declaredPackage(entry));
+    return have == null || !satisfies(have, entry);
+  });
+  const kept = declared.filter((entry) => !entries.includes(entry)).map(declaredPackage);
+  if (kept.length > 0) console.log(`keep ${kept.join(" ")} (nsh.json has it in range)`);
+  if (entries.length === 0) return null;
+  const command = ["nsh", "add", ...entries];
+  const shown = command.join(" ");
+  const install: NshDependencyInstall = { root, command: shown, ok: true };
+
+  if (opts.dryRun) {
+    console.log(`would install ${entries.join(" ")} (${shown})`);
+    return install;
+  }
+
+  const result = spawnSync("nsh", command.slice(1), { cwd: root, stdio: "inherit" });
+  const failed = result.error ?? (result.status === 0 ? null : `exited ${result.status}`);
+  if (failed == null) {
+    console.log(`installed ${entries.join(" ")} (${shown})`);
     return install;
   }
 

@@ -7,6 +7,7 @@
   "theme": "../../../packages/theme/theme.json",
   "resolve": {
     "alias": {
+      "nsh-system-controls": "../../../packages/ui/types/nsh-system-controls.tsx",
       "@": "../../..",
       "@shadcn-nsh/theme": "../../../packages/theme/index.ts",
       "@shadcn-nsh/ui": "../../../packages/ui/index.ts",
