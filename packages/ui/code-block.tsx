@@ -140,7 +140,7 @@ export function CodeBlock(props: CodeBlockProps) {
         {...rest}
         class={props.class}
         classList={props.classList}
-        style={[codeBlockLook().root(state.variant), props.style ?? null]}
+        style={[codeBlockLook.root(state.variant), props.style ?? null]}
       >
         {props.children}
       </View>
@@ -157,7 +157,7 @@ export function CodeBlockHeader(props: CodeBlockHeaderProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[codeBlockLook().header(block.variant, block.size), props.style ?? null]}
+      style={[codeBlockLook.header(block.variant, block.size), props.style ?? null]}
     >
       {props.children}
     </View>
@@ -173,7 +173,7 @@ export function CodeBlockTitle(props: CodeBlockTitleProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[codeBlockLook().title(block.variant), props.style ?? null]}
+      style={[codeBlockLook.title(block.variant), props.style ?? null]}
     >
       {props.children}
     </Text>
@@ -188,7 +188,7 @@ export function CodeBlockActions(props: CodeBlockActionsProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[codeBlockLook().actions(), props.style ?? null]}
+      style={[codeBlockLook.actions(), props.style ?? null]}
     >
       {props.children}
     </View>
@@ -287,7 +287,7 @@ export function CodeBlockContent(props: CodeBlockContentProps) {
         }}
         selectable={props.selectable ?? (props.language ? undefined : true)}
         onSelectionChange={props.onSelectionChange}
-        style={[codeBlockLook().content(block.size), column()]}
+        style={[codeBlockLook.content(block.size), column()]}
       >
         {/* Read where it is drawn, so a new `language` or string child redraws the block. */}
         {(() => {
@@ -336,7 +336,7 @@ export function CodeBlockContent(props: CodeBlockContentProps) {
                 const lines = linesOf(code);
                 if (!(props.lineNumbers ?? false)) {
                   return (
-                    <Text style={codeBlockLook().code(block.variant, block.size)}>
+                    <Text style={codeBlockLook.code(block.variant, block.size)}>
                       {lines.join("\n")}
                     </Text>
                   );
@@ -381,11 +381,11 @@ export function CodeBlockLine(props: CodeBlockLineProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[codeBlockLook().line(variant(), block.size), props.style ?? null]}
+      style={[codeBlockLook.line(variant(), block.size), props.style ?? null]}
     >
       {lines?.numbered ? (
         <Text
-          style={codeBlockLook().gutter(
+          style={codeBlockLook.gutter(
             block.variant,
             block.size,
             lines.digits || Math.max(2, String(props.lineNumber ?? number).length),
@@ -395,11 +395,11 @@ export function CodeBlockLine(props: CodeBlockLineProps) {
         </Text>
       ) : null}
       {marked() ? (
-        <Text style={codeBlockLook().marker(variant(), block.size)}>
+        <Text style={codeBlockLook.marker(variant(), block.size)}>
           {variant() === "added" ? "+" : "−"}
         </Text>
       ) : null}
-      <AsText style={codeBlockLook().code(block.variant, block.size)}>{props.children}</AsText>
+      <AsText style={codeBlockLook.code(block.variant, block.size)}>{props.children}</AsText>
     </View>
   );
 }
@@ -416,9 +416,9 @@ export function CodeBlockFooter(props: CodeBlockFooterProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[codeBlockLook().footer(block.variant, block.size), props.style ?? null]}
+      style={[codeBlockLook.footer(block.variant, block.size), props.style ?? null]}
     >
-      <AsText style={codeBlockLook().footerText(block.variant)}>{props.children}</AsText>
+      <AsText style={codeBlockLook.footerText(block.variant)}>{props.children}</AsText>
     </View>
   );
 }
@@ -431,111 +431,109 @@ export function CodeBlockFooter(props: CodeBlockFooterProps) {
  * in the theme's monospaced family at its `detail` role (`caption` in `sm`); a footer under a
  * hairline. Every size is a type role or `density`, every color a role.
  */
-function codeBlockLook(): CodeBlockLook {
-  return {
-    root: (variant) => ({
-      flexDirection: "column",
-      minWidth: 0,
-      overflow: "hidden",
-      borderWidth: stroke.hairline,
-      borderColor: variant === "destructive" ? alpha(colors.destructive, 0.4) : colors.border,
-      ...rounded(shape.control),
-      backgroundColor:
-        variant === "destructive"
-          ? alpha(colors.destructive, 0.06)
-          : surface("inset").style.backgroundColor,
-    }),
-    header: (variant, size) => ({
-      flexDirection: "row",
-      alignItems: "center",
-      columnGap: 8,
-      minHeight: size === "sm" ? 32 : 36,
-      paddingStart: size === "sm" ? 10 : 12,
-      paddingEnd: size === "sm" ? 4 : 6,
-      borderBottomWidth: stroke.hairline,
-      borderBottomColor: rule(variant),
-    }),
-    title: (variant) => ({
-      flexShrink: 1,
-      minWidth: 0,
-      fontSize: density.note,
-      fontWeight: font.weight("label"),
-      color: variant === "destructive" ? colors.destructive : colors.mutedForeground,
-      numberOfLines: 1,
-    }),
-    actions: () => ({
-      flexDirection: "row",
-      alignItems: "center",
-      flexShrink: 0,
-      columnGap: 2,
-      marginStart: "auto",
-    }),
-    content: (size) => ({
-      paddingHorizontal: size === "sm" ? 10 : 12,
-      paddingVertical: size === "sm" ? 8 : 10,
-    }),
-    code: (variant, size) => ({
-      userSelect: "text",
-      fontFamily: font.mono,
-      fontSize: font.size(codeRole(size)),
-      lineHeight: font.lineHeight(codeRole(size)),
-      color: variant === "destructive" ? colors.destructive : colors.foreground,
-    }),
-    line: (variant, size) => ({
-      flexDirection: "row",
-      alignSelf: "stretch",
-      minHeight: font.lineHeight(codeRole(size)),
-      // A line's tint reaches the block's edges: the content's padding is taken back.
-      marginHorizontal: size === "sm" ? -10 : -12,
-      paddingHorizontal: size === "sm" ? 10 : 12,
-      backgroundColor:
-        variant === "highlighted"
-          ? alpha(colors.foreground, 0.08)
-          : variant === "added"
-            ? alpha(colors.success, 0.14)
-            : variant === "removed"
-              ? alpha(colors.destructive, 0.14)
-              : "transparent",
-    }),
-    gutter: (variant, size, digits) => ({
-      userSelect: "none",
-      fontFamily: font.mono,
-      fontSize: font.size(codeRole(size)),
-      lineHeight: font.lineHeight(codeRole(size)),
-      width: Math.ceil(digits * font.size(codeRole(size)) * DIGIT),
-      marginEnd: GUTTER_GAP,
-      textAlign: "right",
-      color: variant === "destructive" ? alpha(colors.destructive, 0.6) : colors.faint,
-      fontVariant: ["tabular-nums"],
-    }),
-    marker: (variant, size) => ({
-      userSelect: "none",
-      fontFamily: font.mono,
-      fontSize: font.size(codeRole(size)),
-      lineHeight: font.lineHeight(codeRole(size)),
-      width: Math.ceil(font.size(codeRole(size)) * DIGIT * 2),
-      color:
-        variant === "added"
-          ? colors.success
+const codeBlockLook: CodeBlockLook = {
+  root: (variant) => ({
+    flexDirection: "column",
+    minWidth: 0,
+    overflow: "hidden",
+    borderWidth: stroke.hairline,
+    borderColor: variant === "destructive" ? alpha(colors.destructive, 0.4) : colors.border,
+    ...rounded(shape.control),
+    backgroundColor:
+      variant === "destructive"
+        ? alpha(colors.destructive, 0.06)
+        : surface("inset").style.backgroundColor,
+  }),
+  header: (variant, size) => ({
+    flexDirection: "row",
+    alignItems: "center",
+    columnGap: 8,
+    minHeight: size === "sm" ? 32 : 36,
+    paddingStart: size === "sm" ? 10 : 12,
+    paddingEnd: size === "sm" ? 4 : 6,
+    borderBottomWidth: stroke.hairline,
+    borderBottomColor: rule(variant),
+  }),
+  title: (variant) => ({
+    flexShrink: 1,
+    minWidth: 0,
+    fontSize: density.note,
+    fontWeight: font.weight("label"),
+    color: variant === "destructive" ? colors.destructive : colors.mutedForeground,
+    numberOfLines: 1,
+  }),
+  actions: () => ({
+    flexDirection: "row",
+    alignItems: "center",
+    flexShrink: 0,
+    columnGap: 2,
+    marginStart: "auto",
+  }),
+  content: (size) => ({
+    paddingHorizontal: size === "sm" ? 10 : 12,
+    paddingVertical: size === "sm" ? 8 : 10,
+  }),
+  code: (variant, size) => ({
+    userSelect: "text",
+    fontFamily: font.mono,
+    fontSize: font.size(codeRole(size)),
+    lineHeight: font.lineHeight(codeRole(size)),
+    color: variant === "destructive" ? colors.destructive : colors.foreground,
+  }),
+  line: (variant, size) => ({
+    flexDirection: "row",
+    alignSelf: "stretch",
+    minHeight: font.lineHeight(codeRole(size)),
+    // A line's tint reaches the block's edges: the content's padding is taken back.
+    marginHorizontal: size === "sm" ? -10 : -12,
+    paddingHorizontal: size === "sm" ? 10 : 12,
+    backgroundColor:
+      variant === "highlighted"
+        ? alpha(colors.foreground, 0.08)
+        : variant === "added"
+          ? alpha(colors.success, 0.14)
           : variant === "removed"
-            ? colors.destructive
+            ? alpha(colors.destructive, 0.14)
             : "transparent",
-    }),
-    footer: (variant, size) => ({
-      flexDirection: "row",
-      alignItems: "center",
-      columnGap: 10,
-      minHeight: size === "sm" ? 32 : 40,
-      paddingHorizontal: size === "sm" ? 10 : 12,
-      borderTopWidth: stroke.hairline,
-      borderTopColor: rule(variant),
-    }),
-    footerText: (variant) => ({
-      fontSize: density.note,
-      color: variant === "destructive" ? colors.destructive : colors.mutedForeground,
-    }),
-  };
-}
+  }),
+  gutter: (variant, size, digits) => ({
+    userSelect: "none",
+    fontFamily: font.mono,
+    fontSize: font.size(codeRole(size)),
+    lineHeight: font.lineHeight(codeRole(size)),
+    width: Math.ceil(digits * font.size(codeRole(size)) * DIGIT),
+    marginEnd: GUTTER_GAP,
+    textAlign: "right",
+    color: variant === "destructive" ? alpha(colors.destructive, 0.6) : colors.faint,
+    fontVariant: ["tabular-nums"],
+  }),
+  marker: (variant, size) => ({
+    userSelect: "none",
+    fontFamily: font.mono,
+    fontSize: font.size(codeRole(size)),
+    lineHeight: font.lineHeight(codeRole(size)),
+    width: Math.ceil(font.size(codeRole(size)) * DIGIT * 2),
+    color:
+      variant === "added"
+        ? colors.success
+        : variant === "removed"
+          ? colors.destructive
+          : "transparent",
+  }),
+  footer: (variant, size) => ({
+    flexDirection: "row",
+    alignItems: "center",
+    columnGap: 10,
+    minHeight: size === "sm" ? 32 : 40,
+    paddingHorizontal: size === "sm" ? 10 : 12,
+    borderTopWidth: stroke.hairline,
+    borderTopColor: rule(variant),
+  }),
+  footerText: (variant) => ({
+    fontSize: density.note,
+    color: variant === "destructive" ? colors.destructive : colors.mutedForeground,
+  }),
+};
 
 /** The read-only Editor is the block's text: the well, edge and focus ring belong to the block. */
 function codeEditorFrame(): ViewStyle {
@@ -554,7 +552,7 @@ function codeEditorStyles(
   size: CodeBlockSize,
   lineCount: number,
 ): EditorStyles {
-  const look = codeBlockLook();
+  const look = codeBlockLook;
   const code = look.code(variant, size);
   const gutter = look.gutter(variant, size, String(lineCount).length);
   const lineNumber: TextStyle = {

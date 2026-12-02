@@ -79,7 +79,7 @@ export type NavPageProps = Omit<BaseNavPageProps, "header"> & { header?: NavPage
  */
 export function NavStack<R>(props: NavStackProps<R>) {
   const [, rest] = split(props, ["children", "class", "style"]);
-  const look = navStackLook();
+  const look = navStackLook;
   return (
     <NavPageSlotContext.Provider
       value={{ pages: () => props.state.routes().length, back: () => props.state.pop() }}
@@ -98,7 +98,7 @@ export function NavStack<R>(props: NavStackProps<R>) {
  * the page's `onBackPress` and the stack's pop.
  */
 export function PageHeader(props: PageHeaderProps) {
-  const look = navPageLook();
+  const look = navPageLook;
   return (
     <View
       class={props.class}
@@ -119,7 +119,7 @@ export function PageHeader(props: PageHeaderProps) {
 /** A page of the stack: its `header` on the desktops and the web, its content below it. */
 export function NavPage(props: NavPageProps) {
   const slot = NavPageSlotContext();
-  const look = navPageLook();
+  const look = navPageLook;
   const [, rest] = split(props, ["header", "class", "style", "children"]);
   /** Whether a page stands below this one, so the header has a back button to offer. */
   const above = () => slot != null && slot.pages() > 1;
@@ -187,37 +187,35 @@ interface NavPageLook {
  * and a hairline of `colors.border` under it. iOS and Android draw the system header instead: this
  * look draws nothing there. The page is the fill the stack stands on.
  */
-function navPageLook(): NavPageLook {
-  return {
-    page: (): ViewStyle => ({
-      flex: 1,
-      backgroundColor: colors.background,
-    }),
-    header: (): ViewStyle => ({
-      height: navPageSize.height,
-      flexDirection: "row",
-      alignItems: "center",
-      gap: navPageSize.gap,
-      paddingHorizontal: navPageSize.padding,
-      backgroundColor: header.headerStyle.backgroundColor,
-      borderBottomWidth: stroke.hairline,
-      borderBottomColor: colors.border,
-    }),
-    title: (): TextStyle => ({
-      flexGrow: 1,
-      flexShrink: 1,
-      flexBasis: 0,
-      fontSize: navPageSize.title,
-      fontWeight: font.weight("title"),
-      color: header.headerStyle.color,
-      numberOfLines: 1,
-    }),
-    backGlyph: (): { size: number; tint: string } => ({
-      size: navPageSize.glyph,
-      tint: header.headerStyle.tintColor,
-    }),
-  };
-}
+const navPageLook: NavPageLook = {
+  page: (): ViewStyle => ({
+    flex: 1,
+    backgroundColor: colors.background,
+  }),
+  header: (): ViewStyle => ({
+    height: navPageSize.height,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: navPageSize.gap,
+    paddingHorizontal: navPageSize.padding,
+    backgroundColor: header.headerStyle.backgroundColor,
+    borderBottomWidth: stroke.hairline,
+    borderBottomColor: colors.border,
+  }),
+  title: (): TextStyle => ({
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 0,
+    fontSize: navPageSize.title,
+    fontWeight: font.weight("title"),
+    color: header.headerStyle.color,
+    numberOfLines: 1,
+  }),
+  backGlyph: (): { size: number; tint: string } => ({
+    size: navPageSize.glyph,
+    tint: header.headerStyle.tintColor,
+  }),
+};
 
 const pointer = tier === "pointer";
 
@@ -258,13 +256,11 @@ interface NavStackLook {
  * The look of a stack: nothing of its own, the fill of the page. The pages are the stack's, drawn
  * one at a time by `nsh/base`; the stack itself only says what its ground is.
  */
-function navStackLook(): NavStackLook {
-  return {
-    root: (): ViewStyle => ({
-      flex: 1,
-      backgroundColor: colors.background,
-    }),
-  };
-}
+const navStackLook: NavStackLook = {
+  root: (): ViewStyle => ({
+    flex: 1,
+    backgroundColor: colors.background,
+  }),
+};
 
 const NavPageSlotContext = context<NavPageSlot | null>(null);

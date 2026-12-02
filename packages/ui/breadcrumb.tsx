@@ -93,7 +93,7 @@ export function Breadcrumb(props: BreadcrumbProps) {
       accessibilityLabel={props.accessibilityLabel ?? "Breadcrumb"}
       class={props.class}
       classList={props.classList}
-      style={[breadcrumbLook().root, props.style ?? null]}
+      style={[breadcrumbLook.root, props.style ?? null]}
     >
       {props.children}
     </View>
@@ -108,7 +108,7 @@ export function BreadcrumbList(props: BreadcrumbListProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[breadcrumbLook().list, props.style ?? null]}
+      style={[breadcrumbLook.list, props.style ?? null]}
     >
       {props.children}
     </View>
@@ -123,7 +123,7 @@ export function BreadcrumbItem(props: BreadcrumbItemProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[breadcrumbLook().item, props.style ?? null]}
+      style={[breadcrumbLook.item, props.style ?? null]}
     >
       {props.children}
     </View>
@@ -136,12 +136,12 @@ export function BreadcrumbLink(props: BreadcrumbLinkProps) {
   return (
     <BaseLink
       {...rest}
-      class={joinClass(breadcrumbLook().linkClass, props.class)}
+      class={joinClass(breadcrumbLook.linkClass, props.class)}
       classList={props.classList}
-      style={[breadcrumbLook().link, props.style ?? null]}
-      focusVisibleStyle={[breadcrumbLook().focusVisible, props.focusVisibleStyle ?? null]}
+      style={[breadcrumbLook.link, props.style ?? null]}
+      focusVisibleStyle={[breadcrumbLook.focusVisible, props.focusVisibleStyle ?? null]}
     >
-      <AsText class={breadcrumbLook().linkTextClass} style={breadcrumbLook().linkText}>
+      <AsText class={breadcrumbLook.linkTextClass} style={breadcrumbLook.linkText}>
         {props.children}
       </AsText>
     </BaseLink>
@@ -157,7 +157,7 @@ export function BreadcrumbPage(props: BreadcrumbPageProps) {
       accessibilityState={{ current: "page", ...props.accessibilityState }}
       class={props.class}
       classList={props.classList}
-      style={[breadcrumbLook().page, props.style ?? null]}
+      style={[breadcrumbLook.page, props.style ?? null]}
     >
       {props.children}
     </Text>
@@ -175,7 +175,7 @@ export function BreadcrumbSeparator(props: BreadcrumbSeparatorProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[breadcrumbLook().separator, props.style ?? null]}
+      style={[breadcrumbLook.separator, props.style ?? null]}
     >
       {props.children ?? (terminal ? terminalSeparator() : separatorIcon())}
     </View>
@@ -192,7 +192,7 @@ export function BreadcrumbEllipsis(props: BreadcrumbEllipsisProps) {
       accessibilityLabel={props.accessibilityLabel ?? "More"}
       class={props.class}
       classList={props.classList}
-      style={[breadcrumbLook().ellipsis, props.style ?? null]}
+      style={[breadcrumbLook.ellipsis, props.style ?? null]}
     >
       {terminal ? terminalEllipsis() : ellipsisIcon()}
     </View>
@@ -246,77 +246,75 @@ interface BreadcrumbLook {
  * page it ends at is in the text color. In a terminal the chevron and the ellipsis are their
  * marks (`›`, `…`), since a terminal draws no icons.
  */
-function breadcrumbLook(): BreadcrumbLook {
-  return {
-    get root(): ViewStyle {
-      return { alignSelf: "flex-start", maxWidth: "100%" };
-    },
-    get list(): ViewStyle {
-      return {
-        flexDirection: "row",
-        flexWrap: "wrap",
-        alignItems: "center",
-        gap: stepGap,
-      };
-    },
-    get item(): ViewStyle {
-      return { flexDirection: "row", alignItems: "center", gap: partGap };
-    },
-    get linkClass(): string {
-      return `group ${motionClass("colors")}`;
-    },
-    get link(): ViewStyle {
-      return { ...rounded(shape.control) };
-    },
-    get focusVisible(): ViewStyle {
-      return feedback.focusRing({ offset: 2 });
-    },
-    get linkTextClass(): string {
-      return `text-muted-foreground group-hover:text-foreground ${motionClass("colors")}`;
-    },
-    get linkText(): TextStyle {
-      return { fontSize: font.size("body"), fontWeight: font.weight("label"), numberOfLines: 1 };
-    },
-    get page(): TextStyle {
-      return {
-        fontSize: font.size("body"),
-        fontWeight: font.weight("body"),
-        color: colors.foreground,
-        numberOfLines: 1,
-      };
-    },
-    get separator(): ViewStyle {
-      return {
-        flexShrink: 0,
-        width: terminal ? undefined : chevronSide,
-        height: terminal ? undefined : chevronSide,
-        alignItems: "center",
-        justifyContent: "center",
-      };
-    },
-    get separatorIcon() {
-      return { size: chevronSide, tint: colors.mutedForeground };
-    },
-    get separatorGlyph(): TextStyle {
-      return { fontSize: font.size("body"), color: colors.mutedForeground };
-    },
-    get ellipsis(): ViewStyle {
-      return {
-        width: ellipsisSide,
-        height: ellipsisSide,
-        alignItems: "center",
-        justifyContent: "center",
-        flexShrink: 0,
-      };
-    },
-    get ellipsisIcon() {
-      return { size: ellipsisMark, tint: colors.mutedForeground };
-    },
-    get ellipsisGlyph(): TextStyle {
-      return { fontSize: font.size("body"), color: colors.mutedForeground };
-    },
-  };
-}
+const breadcrumbLook: BreadcrumbLook = {
+  get root(): ViewStyle {
+    return { alignSelf: "flex-start", maxWidth: "100%" };
+  },
+  get list(): ViewStyle {
+    return {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      alignItems: "center",
+      gap: stepGap,
+    };
+  },
+  get item(): ViewStyle {
+    return { flexDirection: "row", alignItems: "center", gap: partGap };
+  },
+  get linkClass(): string {
+    return `group ${motionClass("colors")}`;
+  },
+  get link(): ViewStyle {
+    return { ...rounded(shape.control) };
+  },
+  get focusVisible(): ViewStyle {
+    return feedback.focusRing({ offset: 2 });
+  },
+  get linkTextClass(): string {
+    return `text-muted-foreground group-hover:text-foreground ${motionClass("colors")}`;
+  },
+  get linkText(): TextStyle {
+    return { fontSize: font.size("body"), fontWeight: font.weight("label"), numberOfLines: 1 };
+  },
+  get page(): TextStyle {
+    return {
+      fontSize: font.size("body"),
+      fontWeight: font.weight("body"),
+      color: colors.foreground,
+      numberOfLines: 1,
+    };
+  },
+  get separator(): ViewStyle {
+    return {
+      flexShrink: 0,
+      width: terminal ? undefined : chevronSide,
+      height: terminal ? undefined : chevronSide,
+      alignItems: "center",
+      justifyContent: "center",
+    };
+  },
+  get separatorIcon() {
+    return { size: chevronSide, tint: colors.mutedForeground };
+  },
+  get separatorGlyph(): TextStyle {
+    return { fontSize: font.size("body"), color: colors.mutedForeground };
+  },
+  get ellipsis(): ViewStyle {
+    return {
+      width: ellipsisSide,
+      height: ellipsisSide,
+      alignItems: "center",
+      justifyContent: "center",
+      flexShrink: 0,
+    };
+  },
+  get ellipsisIcon() {
+    return { size: ellipsisMark, tint: colors.mutedForeground };
+  },
+  get ellipsisGlyph(): TextStyle {
+    return { fontSize: font.size("body"), color: colors.mutedForeground };
+  },
+};
 
 // Private helpers & looks
 
@@ -343,8 +341,8 @@ function separatorIcon() {
   return (
     <Icon
       icon={ChevronRight}
-      size={breadcrumbLook().separatorIcon.size}
-      tint={breadcrumbLook().separatorIcon.tint}
+      size={breadcrumbLook.separatorIcon.size}
+      tint={breadcrumbLook.separatorIcon.tint}
     />
   );
 }
@@ -353,8 +351,8 @@ function ellipsisIcon() {
   return (
     <Icon
       icon={Ellipsis}
-      size={breadcrumbLook().ellipsisIcon.size}
-      tint={breadcrumbLook().ellipsisIcon.tint}
+      size={breadcrumbLook.ellipsisIcon.size}
+      tint={breadcrumbLook.ellipsisIcon.tint}
     />
   );
 }
@@ -363,10 +361,10 @@ function ellipsisIcon() {
 
 /** A separator where a terminal draws no icons: `›` in the muted ink. */
 function terminalSeparator() {
-  return <Text style={breadcrumbLook().separatorGlyph}>{`›`}</Text>;
+  return <Text style={breadcrumbLook.separatorGlyph}>{`›`}</Text>;
 }
 
 /** An ellipsis where a terminal draws no icons: `…` in the muted ink. */
 function terminalEllipsis() {
-  return <Text style={breadcrumbLook().ellipsisGlyph}>{`…`}</Text>;
+  return <Text style={breadcrumbLook.ellipsisGlyph}>{`…`}</Text>;
 }

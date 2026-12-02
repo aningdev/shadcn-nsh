@@ -100,7 +100,7 @@ export function Attachment(props: AttachmentProps) {
         {...rest}
         class={props.class}
         classList={props.classList}
-        style={[attachmentLook().root(state(), size(), orientation()), props.style ?? null]}
+        style={[attachmentLook.root(state(), size(), orientation()), props.style ?? null]}
       >
         {props.children}
       </View>
@@ -121,8 +121,8 @@ export function AttachmentGroup(props: AttachmentGroupProps) {
       scrollbar={false}
       class={props.class}
       classList={props.classList}
-      style={[attachmentLook().group, props.style ?? null]}
-      contentStyle={attachmentLook().groupContent}
+      style={[attachmentLook.group, props.style ?? null]}
+      contentStyle={attachmentLook.groupContent}
     >
       {props.children}
     </Scroll>
@@ -141,7 +141,7 @@ export function AttachmentMedia(props: AttachmentMediaProps) {
       class={props.class}
       classList={props.classList}
       style={[
-        attachmentLook().media(
+        attachmentLook.media(
           attachment.size(),
           attachment.orientation(),
           variant(),
@@ -165,7 +165,7 @@ export function AttachmentContent(props: AttachmentContentProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[attachmentLook().content(attachment.orientation()), props.style ?? null]}
+      style={[attachmentLook.content(attachment.orientation()), props.style ?? null]}
     >
       {props.children}
     </View>
@@ -181,7 +181,7 @@ export function AttachmentTitle(props: AttachmentTitleProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[attachmentLook().title(attachment.size()), props.style ?? null]}
+      style={[attachmentLook.title(attachment.size()), props.style ?? null]}
     >
       {props.children}
     </Text>
@@ -197,7 +197,7 @@ export function AttachmentDescription(props: AttachmentDescriptionProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[attachmentLook().description(attachment.state()), props.style ?? null]}
+      style={[attachmentLook.description(attachment.state()), props.style ?? null]}
     >
       {props.children}
     </Text>
@@ -214,7 +214,7 @@ export function AttachmentActions(props: AttachmentActionsProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[attachmentLook().actions(attachment.orientation()), props.style ?? null]}
+      style={[attachmentLook.actions(attachment.orientation()), props.style ?? null]}
     >
       {props.children}
     </View>
@@ -251,7 +251,7 @@ export function AttachmentTrigger(props: AttachmentTriggerProps) {
       accessibilityLabel={props.accessibilityLabel ?? undefined}
       class={props.class}
       classList={props.classList}
-      style={[attachmentLook().trigger, props.style ?? null]}
+      style={[attachmentLook.trigger, props.style ?? null]}
       hoverStyle={[feedback.hoverStyle(), props.hoverStyle ?? null]}
       focusVisibleStyle={[feedback.focusRing(), props.focusVisibleStyle ?? null]}
     />
@@ -345,92 +345,90 @@ interface AttachmentLook {
  * line and the description the note's size under it in the muted ink, 10 / 8 / 6 points in from the
  * frame's edge and 8 / 6 / 4 above and below.
  */
-function attachmentLook(): AttachmentLook {
-  return {
-    get group(): ViewStyle {
-      return { width: "100%", flexGrow: 0, flexShrink: 0 };
-    },
-    get groupContent(): ViewStyle {
-      return { flexDirection: "row", alignItems: "flex-start", gap: groupGap };
-    },
-    root: (
-      state: AttachmentState,
-      size: AttachmentSize,
-      orientation: AttachmentOrientation,
-    ): ViewStyle => ({
-      flexDirection: orientation === "vertical" ? "column" : "row",
-      alignItems: orientation === "vertical" ? "stretch" : "center",
-      gap: sizes[size].gap,
-      width: orientation === "vertical" ? verticalWidth : "fit-content",
-      minWidth: sizes[size].minWidth,
-      maxWidth: "100%",
-      minHeight: 0,
-      ...rounded(corners(size)),
-      borderWidth: stroke.hairline,
-      borderStyle: state === "idle" ? "dashed" : "solid",
-      borderColor: state === "error" ? alpha(colors.destructive, 0.3) : colors.border,
-      backgroundColor: colors.card,
-      ...(orientation === "horizontal"
-        ? { paddingHorizontal: sizes[size].padX, paddingVertical: sizes[size].padY }
-        : { padding: sizes[size].gap }),
-    }),
-    media: (
-      size: AttachmentSize,
-      orientation: AttachmentOrientation,
-      variant: AttachmentMediaVariant,
-      state: AttachmentState,
-    ): ViewStyle => ({
-      width: orientation === "vertical" ? "100%" : sizes[size].media,
-      height: orientation === "vertical" ? undefined : sizes[size].media,
-      aspectRatio: orientation === "vertical" ? 1 : undefined,
-      flexShrink: 0,
-      alignItems: "center",
-      justifyContent: "center",
-      overflow: "hidden",
-      ...rounded(corners(size), orientation === "vertical" ? sizes[size].gap : sizes[size].padY),
-      backgroundColor: state === "error" ? tints.destructive : token("muted"),
-      ...(variant === "image" && state !== "done" && state !== "idle" ? { opacity: 0.6 } : {}),
-    }),
-    content: (orientation: AttachmentOrientation): ViewStyle => ({
-      flexDirection: "column",
-      flexGrow: 1,
-      flexShrink: 1,
-      minWidth: 0,
-      maxWidth: "100%",
-      ...(orientation === "vertical" ? { paddingHorizontal: 4 } : {}),
-    }),
-    title: (size: AttachmentSize): TextStyle => ({
-      fontSize: size === "default" ? density.body : density.note,
-      fontWeight: font.weight("label"),
-      color: colors.foreground,
-      numberOfLines: 1,
-    }),
-    description: (state: AttachmentState): TextStyle => ({
-      marginTop: 2,
-      fontSize: density.note,
-      color: state === "error" ? colors.destructive : colors.mutedForeground,
-      numberOfLines: 1,
-    }),
-    actions: (orientation: AttachmentOrientation): ViewStyle => ({
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 4,
-      flexShrink: 0,
-      zIndex: 20,
-      ...(orientation === "vertical" ? { position: "absolute", top: 12, end: 12 } : {}),
-    }),
-    get trigger(): ViewStyle {
-      return {
-        position: "absolute",
-        top: 0,
-        right: 0,
-        bottom: 0,
-        left: 0,
-        zIndex: 10,
-        ...rounded(shape.container),
-        borderWidth: 0,
-        backgroundColor: "transparent",
-      };
-    },
-  };
-}
+const attachmentLook: AttachmentLook = {
+  get group(): ViewStyle {
+    return { width: "100%", flexGrow: 0, flexShrink: 0 };
+  },
+  get groupContent(): ViewStyle {
+    return { flexDirection: "row", alignItems: "flex-start", gap: groupGap };
+  },
+  root: (
+    state: AttachmentState,
+    size: AttachmentSize,
+    orientation: AttachmentOrientation,
+  ): ViewStyle => ({
+    flexDirection: orientation === "vertical" ? "column" : "row",
+    alignItems: orientation === "vertical" ? "stretch" : "center",
+    gap: sizes[size].gap,
+    width: orientation === "vertical" ? verticalWidth : "fit-content",
+    minWidth: sizes[size].minWidth,
+    maxWidth: "100%",
+    minHeight: 0,
+    ...rounded(corners(size)),
+    borderWidth: stroke.hairline,
+    borderStyle: state === "idle" ? "dashed" : "solid",
+    borderColor: state === "error" ? alpha(colors.destructive, 0.3) : colors.border,
+    backgroundColor: colors.card,
+    ...(orientation === "horizontal"
+      ? { paddingHorizontal: sizes[size].padX, paddingVertical: sizes[size].padY }
+      : { padding: sizes[size].gap }),
+  }),
+  media: (
+    size: AttachmentSize,
+    orientation: AttachmentOrientation,
+    variant: AttachmentMediaVariant,
+    state: AttachmentState,
+  ): ViewStyle => ({
+    width: orientation === "vertical" ? "100%" : sizes[size].media,
+    height: orientation === "vertical" ? undefined : sizes[size].media,
+    aspectRatio: orientation === "vertical" ? 1 : undefined,
+    flexShrink: 0,
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+    ...rounded(corners(size), orientation === "vertical" ? sizes[size].gap : sizes[size].padY),
+    backgroundColor: state === "error" ? tints.destructive : token("muted"),
+    ...(variant === "image" && state !== "done" && state !== "idle" ? { opacity: 0.6 } : {}),
+  }),
+  content: (orientation: AttachmentOrientation): ViewStyle => ({
+    flexDirection: "column",
+    flexGrow: 1,
+    flexShrink: 1,
+    minWidth: 0,
+    maxWidth: "100%",
+    ...(orientation === "vertical" ? { paddingHorizontal: 4 } : {}),
+  }),
+  title: (size: AttachmentSize): TextStyle => ({
+    fontSize: size === "default" ? density.body : density.note,
+    fontWeight: font.weight("label"),
+    color: colors.foreground,
+    numberOfLines: 1,
+  }),
+  description: (state: AttachmentState): TextStyle => ({
+    marginTop: 2,
+    fontSize: density.note,
+    color: state === "error" ? colors.destructive : colors.mutedForeground,
+    numberOfLines: 1,
+  }),
+  actions: (orientation: AttachmentOrientation): ViewStyle => ({
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    flexShrink: 0,
+    zIndex: 20,
+    ...(orientation === "vertical" ? { position: "absolute", top: 12, end: 12 } : {}),
+  }),
+  get trigger(): ViewStyle {
+    return {
+      position: "absolute",
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: 0,
+      zIndex: 10,
+      ...rounded(shape.container),
+      borderWidth: 0,
+      backgroundColor: "transparent",
+    };
+  },
+};

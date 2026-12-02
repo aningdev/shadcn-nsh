@@ -258,7 +258,7 @@ export function InputGroupAddon(props: InputGroupAddonProps) {
 
 /** A unit, a word, an icon beside a group's control. */
 export function InputGroupText(props: InputGroupTextProps) {
-  const look = inputGroupTextLook();
+  const look = inputGroupTextLook;
   const [, rest] = split(props, ["class", "classList", "style", "ref", "children"]);
   return (
     <View
@@ -446,20 +446,18 @@ interface InputGroupTextLook {
 }
 
 /** A group's text (a unit, a word beside an icon): a row in the field's type, muted. */
-function inputGroupTextLook(): InputGroupTextLook {
-  return {
-    get style(): ViewStyle {
-      return {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: addonGap(),
-      };
-    },
-    get label(): TextStyle {
-      return { fontSize: fieldSize.font, color: colors.mutedForeground };
-    },
-  };
-}
+const inputGroupTextLook: InputGroupTextLook = {
+  get style(): ViewStyle {
+    return {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: addonGap(),
+    };
+  },
+  get label(): TextStyle {
+    return { fontSize: fieldSize.font, color: colors.mutedForeground };
+  },
+};
 
 // Terminal
 

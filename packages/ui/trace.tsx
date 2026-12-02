@@ -94,7 +94,7 @@ export function Trace(props: TraceProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[traceLook().root, props.style ?? null]}
+      style={[traceLook.root, props.style ?? null]}
     >
       {props.children}
     </View>
@@ -133,12 +133,12 @@ export function TraceLine(props: TraceLineProps) {
         role={props.onPress ? "button" : undefined}
         accessibilityLabel={props.accessibilityLabel ?? undefined}
         accessibilityState={props.status === "running" ? { busy: true } : undefined}
-        class={joinClass(traceLook().lineClass, props.class)}
+        class={joinClass(traceLook.lineClass, props.class)}
         classList={props.classList}
         onPress={press()}
-        style={[traceLook().line(props.status), props.style ?? null]}
+        style={[traceLook.line(props.status), props.style ?? null]}
         focusVisibleStyle={[
-          props.onPress ? traceLook().focusVisible : null,
+          props.onPress ? traceLook.focusVisible : null,
           props.focusVisibleStyle ?? null,
         ]}
       >
@@ -161,7 +161,7 @@ export function TraceIcon(props: TraceIconProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[traceLook().icon, props.style ?? null]}
+      style={[traceLook.icon, props.style ?? null]}
     >
       {line.status === "running" ? (
         <Spinner diameter={spinnerSide()} tint={colors.mutedForeground} />
@@ -179,9 +179,9 @@ export function TraceTitle(props: TraceTitleProps) {
   return (
     <Text
       {...rest}
-      class={joinClass(traceLook().titleClass(line.status), props.class)}
+      class={joinClass(traceLook.titleClass(line.status), props.class)}
       classList={props.classList}
-      style={[traceLook().title, props.style ?? null]}
+      style={[traceLook.title, props.style ?? null]}
     >
       {props.children}
     </Text>
@@ -196,7 +196,7 @@ export function TraceDescription(props: TraceDescriptionProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[traceLook().description, props.style ?? null]}
+      style={[traceLook.description, props.style ?? null]}
     >
       {props.children}
     </Text>
@@ -221,7 +221,7 @@ export function TraceCollapsible(props: TraceCollapsibleProps) {
   };
   return (
     <TraceCollapsibleContext.Provider value={value}>
-      <View style={traceLook().collapsible}>{props.children}</View>
+      <View style={traceLook.collapsible}>{props.children}</View>
     </TraceCollapsibleContext.Provider>
   );
 }
@@ -253,17 +253,17 @@ export function TraceCollapsibleTrigger(props: TraceCollapsibleTriggerProps) {
       disabled={Boolean(props.disabled)}
       accessibilityLabel={props.accessibilityLabel ?? undefined}
       accessibilityState={{ expanded: ctx.open(), disabled: Boolean(props.disabled) }}
-      class={joinClass(traceLook().lineClass, props.class)}
+      class={joinClass(traceLook.lineClass, props.class)}
       classList={props.classList}
       onPress={props.disabled ? undefined : () => ctx.setOpen(!ctx.open())}
-      style={[traceLook().trigger, props.style ?? null]}
+      style={[traceLook.trigger, props.style ?? null]}
       hoverStyle={props.hoverStyle}
       activeStyle={props.activeStyle}
-      focusVisibleStyle={[traceLook().focusVisible, props.focusVisibleStyle ?? null]}
+      focusVisibleStyle={[traceLook.focusVisible, props.focusVisibleStyle ?? null]}
       disabledStyle={[disabledStyle(), props.disabledStyle ?? null]}
     >
       {props.children}
-      <View style={[traceLook().icon, traceLook().chevron(ctx.open())]}>
+      <View style={[traceLook.icon, traceLook.chevron(ctx.open())]}>
         {terminal ? (
           <Text style={{ color: chevronInk() }}>›</Text>
         ) : (
@@ -289,8 +289,8 @@ export function TraceCollapsibleContent(props: TraceCollapsibleContentProps) {
       reveal={props.reveal ?? true}
       style={[{ alignItems: "stretch" }, props.style ?? null]}
       content={
-        <View style={traceLook().content}>
-          <AsText style={traceLook().contentText}>{props.children}</AsText>
+        <View style={traceLook.content}>
+          <AsText style={traceLook.contentText}>{props.children}</AsText>
         </View>
       }
     >
@@ -343,100 +343,96 @@ interface TraceLook {
  * pointer and the theme's focus ring with the keyboard on it; `error` is destructive, `pending`
  * at 60 % opacity.
  */
-function traceLook(): TraceLook {
-  return {
-    get root(): ViewStyle {
-      return { flexDirection: "column", alignItems: "stretch", minWidth: 0, width: "100%" };
-    },
-    line: (status) => ({
+const traceLook: TraceLook = {
+  get root(): ViewStyle {
+    return { flexDirection: "column", alignItems: "stretch", minWidth: 0, width: "100%" };
+  },
+  line: (status) => ({
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
+    columnGap: 8,
+    minWidth: 0,
+    maxWidth: "100%",
+    minHeight: controlHeight.md,
+    opacity: status === "pending" ? 0.6 : 1,
+  }),
+  get lineClass(): string {
+    return `group ${motionClass("colors")}`;
+  },
+  get focusVisible(): ViewStyle {
+    return feedback.focusRing({ offset: 2 });
+  },
+  get icon(): ViewStyle {
+    return {
+      width: terminal ? undefined : iconSide(),
+      height: terminal ? undefined : iconSide(),
+      flexShrink: 0,
+      alignItems: "center",
+      justifyContent: "center",
+      pointerEvents: "none",
+    };
+  },
+  get title(): TextStyle {
+    return {
+      flexShrink: 1,
+      minWidth: 0,
+      fontSize: font.size("body"),
+      lineHeight: font.lineHeight("body"),
+      fontWeight: font.weight("body"),
+      numberOfLines: 1,
+    };
+  },
+  titleClass: (status) =>
+    [
+      status === "error" ? "text-destructive" : "text-muted-foreground group-hover:text-foreground",
+      motionClass("colors"),
+      status === "running" ? "animate-pulse motion-reduce:animate-none" : "",
+    ]
+      .filter(Boolean)
+      .join(" "),
+  get description(): TextStyle {
+    return {
+      flexShrink: 0,
+      fontSize: font.size("body"),
+      lineHeight: font.lineHeight("body"),
+      fontWeight: font.weight("body"),
+      fontVariant: ["tabular-nums"],
+      color: colors.faint,
+    };
+  },
+  get collapsible(): ViewStyle {
+    return { flexDirection: "column", alignItems: "stretch", minWidth: 0, width: "100%" };
+  },
+  get trigger(): ViewStyle {
+    return {
       flexDirection: "row",
       alignItems: "center",
       alignSelf: "flex-start",
       columnGap: 8,
       minWidth: 0,
       maxWidth: "100%",
-      minHeight: controlHeight.md,
-      opacity: status === "pending" ? 0.6 : 1,
-    }),
-    get lineClass(): string {
-      return `group ${motionClass("colors")}`;
-    },
-    get focusVisible(): ViewStyle {
-      return feedback.focusRing({ offset: 2 });
-    },
-    get icon(): ViewStyle {
-      return {
-        width: terminal ? undefined : iconSide(),
-        height: terminal ? undefined : iconSide(),
-        flexShrink: 0,
-        alignItems: "center",
-        justifyContent: "center",
-        pointerEvents: "none",
-      };
-    },
-    get title(): TextStyle {
-      return {
-        flexShrink: 1,
-        minWidth: 0,
-        fontSize: font.size("body"),
-        lineHeight: font.lineHeight("body"),
-        fontWeight: font.weight("body"),
-        numberOfLines: 1,
-      };
-    },
-    titleClass: (status) =>
-      [
-        status === "error"
-          ? "text-destructive"
-          : "text-muted-foreground group-hover:text-foreground",
-        motionClass("colors"),
-        status === "running" ? "animate-pulse motion-reduce:animate-none" : "",
-      ]
-        .filter(Boolean)
-        .join(" "),
-    get description(): TextStyle {
-      return {
-        flexShrink: 0,
-        fontSize: font.size("body"),
-        lineHeight: font.lineHeight("body"),
-        fontWeight: font.weight("body"),
-        fontVariant: ["tabular-nums"],
-        color: colors.faint,
-      };
-    },
-    get collapsible(): ViewStyle {
-      return { flexDirection: "column", alignItems: "stretch", minWidth: 0, width: "100%" };
-    },
-    get trigger(): ViewStyle {
-      return {
-        flexDirection: "row",
-        alignItems: "center",
-        alignSelf: "flex-start",
-        columnGap: 8,
-        minWidth: 0,
-        maxWidth: "100%",
-        ...rounded(shape.control),
-      };
-    },
-    chevron: (open) => ({
-      transform: [{ rotate: open ? "90deg" : "0deg" }],
-      transitionProperty: reduceMotion() ? "none" : "transform",
-      ...cssMotion(motion.state),
-    }),
-    get content(): ViewStyle {
-      return { flexDirection: "column", alignItems: "stretch", minWidth: 0, paddingTop: 4 };
-    },
-    get contentText(): TextStyle {
-      return {
-        userSelect: "text",
-        fontSize: font.size("body"),
-        lineHeight: font.lineHeight("body"),
-        fontWeight: font.weight("body"),
-        color: colors.mutedForeground,
-      };
-    },
-  };
-}
+      ...rounded(shape.control),
+    };
+  },
+  chevron: (open) => ({
+    transform: [{ rotate: open ? "90deg" : "0deg" }],
+    transitionProperty: reduceMotion() ? "none" : "transform",
+    ...cssMotion(motion.state),
+  }),
+  get content(): ViewStyle {
+    return { flexDirection: "column", alignItems: "stretch", minWidth: 0, paddingTop: 4 };
+  },
+  get contentText(): TextStyle {
+    return {
+      userSelect: "text",
+      fontSize: font.size("body"),
+      lineHeight: font.lineHeight("body"),
+      fontWeight: font.weight("body"),
+      color: colors.mutedForeground,
+    };
+  },
+};
 
 /** What the parts of a line read from it. */
 interface TraceLineState {
