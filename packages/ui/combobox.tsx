@@ -55,7 +55,7 @@ import {
   insetShade,
   triggerIsButton,
 } from "./lib/field-look";
-import { joinFieldState, type JoinedFieldState } from "./lib/field-state";
+import { joinFieldState, type JoinedFieldState, useFieldDescribedBy } from "./lib/field-state";
 import { Icon, X } from "./lib/icons";
 import { useLabelName, useLabelTarget } from "./lib/label-target";
 import {
@@ -452,6 +452,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
     },
   });
   const name = useLabelName(key);
+  const describedBy = useFieldDescribedBy();
   const [, rest] = split(props, [
     "children",
     "items",
@@ -501,6 +502,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
       <BaseCombobox
         {...rest}
         accessibilityLabel={props.accessibilityLabel ?? name()}
+        accessibilityDescribedBy={props.accessibilityDescribedBy ?? describedBy()}
         items={props.items ?? ctx.items.items()}
         multiple={ctx.root.multiple === true}
         value={ctx.value()}

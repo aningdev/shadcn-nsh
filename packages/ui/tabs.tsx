@@ -3,25 +3,13 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, StyleProp, ViewStyle } from "nsh";
-import {
-  cleanup,
-  computed,
-  context,
-  effect,
-  platform,
-  signal,
-  split,
-  Text,
-  untracked,
-  View,
-} from "nsh";
+import { computed, context, platform, signal, split, Text, View } from "nsh";
 import {
   Tab as BaseTab,
   Tabs as BaseTabs,
   type TabProps as BaseTabProps,
   type TabsProps as BaseTabsProps,
 } from "nsh/base";
-import { SegmentedControl as SystemSegmentedControl } from "nsh/mobile";
 
 import {
   CAPSULE_RADIUS,
@@ -37,13 +25,11 @@ import {
   stroke,
   surface,
   surfaceShadow,
-  systemControls,
   terminal,
 } from "../theme";
 import { selectionHaptic } from "./lib/haptics";
 import { Icon, type IconNode } from "./lib/icons";
 import { controlSize } from "./lib/sizes";
-import { fitsSystemControl, type SystemControlProps } from "./lib/system-props";
 import { joinClass, type Live, read } from "./lib/utils";
 
 /** Pill track (`default`) or underlined (`line`) tab list. */
@@ -91,7 +77,7 @@ export type TabsListProps = BaseTabsProps & {
 /** A tab in the list. String children become the label. */
 export type TabsTriggerProps = Omit<BaseTabProps, "selected" | "children"> & {
   value: string;
-  /** A count drawn in a capsule after the label (a Tabs system control is not used). */
+  /** A count drawn in a capsule after the label. */
   count?: number;
   children?: string | JSX.Element;
 };
@@ -172,46 +158,23 @@ export function TabsList(props: TabsListProps) {
   const size = (): TabsSize => (variant() === "line" ? "default" : (props.size ?? "default"));
   const orientation = (): "horizontal" | "vertical" => ctx?.orientation() ?? "horizontal";
   const look = computed(() => listLook(variant(), size(), () => !!props.fill, orientation));
-  // A plain default strip can be a system segmented control on a platform the theme hands to the
-  // system: a horizontal list whose props `systemSegmentedListProps` lets through and whose every
-  // segment is one the control can draw. The items register through the registry; a line strip, a
-  // small strip, a vertical list or a look override never gets one.
-  const system = createSystemSegmented(
-    () =>
-      ctx != null &&
-      orientation() === "horizontal" &&
-      fitsSystemControl(props, systemSegmentedListProps),
-  );
-  const hidden = (): ViewStyle | null => (system.system() ? { display: "none" } : null);
 
   const list = (
-    <SystemSegmentedContext.Provider value={system}>
-      <ListVariantContext.Provider value={variant}>
-        <SizeContext.Provider value={size}>
-          <>
-            <SystemSegmentedView
-              list={system}
-              value={() => ctx?.value() ?? ""}
-              onChange={(next) => ctx?.change(next)}
-              testID={props.testID}
-            />
-            {/* The tabs stay mounted while the system control shows, so their registration does
-                not change when the two drawings swap. */}
-            <BaseTabs
-              {...rest}
-              orientation={props.orientation ?? orientation()}
-              testID={system.system() ? undefined : props.testID}
-              class={props.class}
-              classList={props.classList}
-              indicatorStyle={[look().indicatorStyle, props.indicatorStyle ?? null]}
-              style={[look().style, props.style ?? null, hidden()]}
-            >
-              {props.children}
-            </BaseTabs>
-          </>
-        </SizeContext.Provider>
-      </ListVariantContext.Provider>
-    </SystemSegmentedContext.Provider>
+    <ListVariantContext.Provider value={variant}>
+      <SizeContext.Provider value={size}>
+        <BaseTabs
+          {...rest}
+          orientation={props.orientation ?? orientation()}
+          testID={props.testID}
+          class={props.class}
+          classList={props.classList}
+          indicatorStyle={[look().indicatorStyle, props.indicatorStyle ?? null]}
+          style={[look().style, props.style ?? null]}
+        >
+          {props.children}
+        </BaseTabs>
+      </SizeContext.Provider>
+    </ListVariantContext.Provider>
   );
 
   if (variant() !== "line") return list;
@@ -228,9 +191,7 @@ export function TabsTrigger(props: TabsTriggerProps) {
   const ctx = useTabs();
   const variant = ListVariantContext();
   const size = SizeContext();
-  const system = SystemSegmentedContext();
-  // One read, here in the component body: the label is both the system segment's title and the
-  // drawn tab's child.
+  // One read, here in the component body: the label is the drawn tab's child.
   const kids = props.children;
   const [, rest] = split(props, [
     "value",
@@ -256,24 +217,12 @@ export function TabsTrigger(props: TabsTriggerProps) {
     }),
   );
 
-  // `systemSegmentProps` holds what one system segment can draw: a plain string label, its value,
-  // its disabled state and its press. A count, an icon, content of its own, an accessibility label
-  // or a look override keeps the drawn strip.
-  registerSystemSegment(system, {
-    value: () => props.value,
-    title: () => (typeof kids === "string" ? kids : ""),
-    disabled: () => !!props.disabled,
-    fits: () => fitsSystemControl(props, systemSegmentProps),
-    onPress: () => props.onPress?.(),
-  });
-
   const drawn = (
     <BaseTab
       {...rest}
       selected={selected()}
       onPress={() => {
-        // A press on the already selected tab is not a change: only the drawn path ticks,
-        // the system control keeps its own feedback.
+        // A press on the already selected tab is not a change: it does not tick.
         if (!props.disabled && !selected()) selectionHaptic();
         ctx?.change(props.value);
         props.onPress?.();
@@ -295,8 +244,7 @@ export function TabsTrigger(props: TabsTriggerProps) {
     </BaseTab>
   );
 
-  // The drawn tab and the system segment are one child rendered once: only one is visible.
-  return system ? <If when={!system.system()}>{drawn}</If> : drawn;
+  return drawn;
 }
 
 /** Content for one value. Hidden, not unmounted, while another value is selected. */
@@ -668,155 +616,3 @@ const SizeContext = context<() => TabsSize>(() => "default");
 function useTabs() {
   return TabsContext();
 }
-
-// The segment registry of one list. It lives here rather than in `lib/`: `Tabs` is its only user.
-
-/** One segment as the system control needs it, read where the item is drawn. */
-type SystemSegment = {
-  value: () => string;
-  title: () => string;
-  disabled: () => boolean;
-  fits: () => boolean;
-  onPress?: () => void;
-};
-
-/** A list's registered segments and the system control they may become. */
-type SystemSegmented = {
-  /** Whether the platform draws the control. Read where the list and its items render. */
-  system: () => boolean;
-  /** Register a segment; a value keeps the rank it first had. */
-  register: (segment: SystemSegment) => number;
-  /** Drop a segment that has gone away. */
-  unregister: (id: number) => void;
-  items: () => { title: string; disabled: boolean }[];
-  selectedIndex: (value: string) => number;
-  /** The chosen segment's value and press callback; a disabled segment reports nothing. */
-  choose: (index: number) => { value: string; onPress?: () => void } | undefined;
-};
-
-/**
- * A list's segment registry and the decision to hand drawing to the system. `eligible` states the
- * list's own limits (the size and variant, labels and look overrides); the platform check and the
- * items' `fits` checks are shared here. The decision waits for a commit, after every item has
- * registered.
- */
-function createSystemSegmented(eligible: () => boolean): SystemSegmented {
-  const registered: (SystemSegment & { id: number; rank: number })[] = [];
-  const ranks = new Map<string, number>();
-  const counters = { id: 0, rank: 0 };
-  const revision = signal(0);
-  const ready = signal(false);
-
-  const register = (segment: SystemSegment) =>
-    untracked(() => {
-      const value = segment.value();
-      const existing = ranks.get(value);
-      const rank = existing ?? counters.rank;
-      const id = ++counters.id;
-      if (existing === undefined) counters.rank += 1;
-      ranks.set(value, rank);
-      registered.push({ ...segment, id, rank });
-      revision.update((n) => n + 1);
-      return id;
-    });
-  const unregister = (id: number) =>
-    untracked(() => {
-      const at = registered.findIndex((slot) => slot.id === id);
-      if (at === -1) return;
-      registered.splice(at, 1);
-      revision.update((n) => n + 1);
-    });
-  const segments = () => [...registered].sort((a, b) => a.rank - b.rank);
-
-  effect(() => {
-    revision();
-    // `SegmentedControl` exists on iOS alone: a theme that lists `android` for the switch and the
-    // date and time pickers keeps the drawn strip there.
-    const next =
-      systemControls() &&
-      platform.os === "ios" &&
-      eligible() &&
-      registered.every((segment) => segment.fits());
-    if (ready() !== next) ready.set(next);
-  });
-
-  return {
-    system: () => ready(),
-    register,
-    unregister,
-    items: () => {
-      revision();
-      return segments().map((segment) => ({
-        title: segment.title(),
-        disabled: segment.disabled(),
-      }));
-    },
-    selectedIndex: (value) => {
-      revision();
-      const slots = segments();
-      const index = slots.findIndex((slot) => slot.value() === value);
-      return index === -1 ? slots.length : index;
-    },
-    choose: (index) => {
-      const segment = segments()[index];
-      if (!segment || segment.disabled()) return undefined;
-      return { value: segment.value(), onPress: segment.onPress };
-    },
-  };
-}
-
-/** Register a part as a system segment and drop it when the part goes away. */
-function registerSystemSegment(list: SystemSegmented | null, segment: SystemSegment): void {
-  if (!list) return;
-  const id = list.register(segment);
-  cleanup(() => list.unregister(id));
-}
-
-const SystemSegmentedContext = context<SystemSegmented | null>(null);
-
-/** The system's control when the list decided to use it, over the drawn list it replaces. */
-function SystemSegmentedView(props: {
-  list: SystemSegmented;
-  value: () => string;
-  onChange: (value: string) => void;
-  testID?: string;
-}): JSX.Element {
-  return (
-    <If when={props.list.system()}>
-      <SystemSegmentedControl
-        items={props.list.items()}
-        selectedIndex={props.list.selectedIndex(props.value())}
-        testID={props.testID}
-        style={{ alignSelf: "stretch" }}
-        onChange={({ index }) => {
-          const chosen = props.list.choose(index);
-          if (!chosen) return;
-          props.onChange(chosen.value);
-          chosen.onPress?.();
-        }}
-      />
-    </If>
-  );
-}
-
-/** The props a system segmented control can express: its segments, `testID`, and `fill` (the
- * control always spans its width on iOS, where a touch strip fills too). A class, classList or
- * style override, an `accessibilityLabel`, a tooltip, a layout listener or a ref keeps the drawn
- * strip. */
-const systemSegmentedListProps: SystemControlProps = {
-  takes: ["children", "fill", "testID"],
-  accepts: {
-    variant: (value) => value === "default",
-    size: (value) => value === "default",
-    // The control is one row: a vertical list keeps the drawn strip.
-    orientation: (value) => value === "horizontal",
-  },
-};
-
-/** The props one system segment can express: its value, its disabled state and its press. A plain
- * string child is its title; a count, content of its own, an accessibility label or a style keeps
- * the drawn strip. */
-const systemSegmentProps: SystemControlProps = {
-  takes: ["value", "disabled", "onPress"],
-  accepts: { children: (value) => typeof value === "string" },
-};

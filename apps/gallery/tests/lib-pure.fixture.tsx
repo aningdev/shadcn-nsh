@@ -16,7 +16,6 @@ import apple from "../../../packages/theme/themes/apple/index";
 import material from "../../../packages/theme/themes/material/index";
 import solidGlass from "../../../packages/theme/themes/solid-glass/index";
 import winui from "../../../packages/theme/themes/winui/index";
-import { fitsSystemControl } from "../../../packages/ui/lib/system-props";
 
 type IconNode = Parameters<typeof drawIcon>[0];
 const CHECK_ICON: IconNode = [["path", { d: "M20 6 9 17l-5-5" }]];
@@ -489,19 +488,17 @@ const results: string[] = [
       selectTheme(null);
     }
   }),
-  check("edgeClass:oneEdgeColor", () => {
+  check("edgeClass:splitBorders", () => {
     try {
-      // WinUI draws its sides: the class path tints the whole edge, never the bottom alone (a corner
-      // whose sides differ in color is drawn broken), and the rest class names the resolved colour.
+      // WinUI draws its sides and its bottom in different colors: the rest class names both, and
+      // the focus line takes the bottom alone.
       selectTheme(winui);
       const winuiClass = edgeClass({ rest: "border-input" });
-      const line = colors.line.replace(/\s+/g, "_");
-      if (!winuiClass.split(" ").includes(`border-[color:${line}]`))
+      if (!winuiClass.includes("border-[color:") || !winuiClass.includes("border-b-[color:")) {
         return `winui rest=${winuiClass}`;
-      if (!winuiClass.includes("focus-within:border-brand")) return `winui focus=${winuiClass}`;
-      if (winuiClass.includes("border-b-brand") || winuiClass.includes("border-b-[color:")) {
-        return `winui split=${winuiClass}`;
       }
+      if (!winuiClass.includes("focus-within:border-b-brand")) return `winui focus=${winuiClass}`;
+      if (winuiClass.includes("focus-within:border-brand")) return `winui split=${winuiClass}`;
       // Material draws the bottom alone: its line takes the accent by itself.
       selectTheme(material);
       const materialClass = edgeClass({ rest: "border-input" });
@@ -549,44 +546,6 @@ const results: string[] = [
     } finally {
       selectTheme(null);
     }
-  }),
-  check("fitsSystemControl:skipsTakesGetters", () => {
-    let takesReads = 0;
-    const readCount = () => takesReads;
-    let currentSize: "default" | "sm" = "default";
-    const props = {};
-    Object.defineProperties(props, {
-      checked: {
-        enumerable: true,
-        get() {
-          takesReads += 1;
-          return true;
-        },
-      },
-      children: {
-        enumerable: true,
-        get() {
-          takesReads += 1;
-          return "Label";
-        },
-      },
-      size: {
-        enumerable: true,
-        get() {
-          return currentSize;
-        },
-      },
-    });
-    const spec = {
-      takes: ["checked", "children"] as const,
-      accepts: { size: (v: unknown) => v === "default" },
-    };
-    if (!fitsSystemControl(props, spec)) return "expected default size to fit";
-    if (readCount() !== 0) return `takes getters read ${String(readCount())} times on fit`;
-    currentSize = "sm";
-    if (fitsSystemControl(props, spec)) return "expected sm size to reject";
-    if (readCount() !== 0) return `takes getters read ${String(readCount())} times on reject`;
-    return null;
   }),
 ];
 

@@ -94,50 +94,38 @@ export function compileSurfaceLayer(layer: SurfaceLayer): ResolvedSurface {
   return out;
 }
 
-export type InsetLine = { x: number; y: number; color: string; inset: true };
+/** The sides whose stroke differs from `border`, as the border colors that draw them. */
+export type EdgeSides = {
+  readonly borderTopColor?: string;
+  readonly borderBottomColor?: string;
+};
 
 /**
- * The 1-point inset lines a layer's `borderTop` / `borderBottom` draw. NSH draws no corner arcs on a
- * view whose sides differ in border color, so a side is never a border color of its own: it is a
- * line along that side, inside the `border` all round. A side equal to `border` (or transparent, which
- * draws nothing) adds no line. A layer with no `border` has no base to differ from: each stated
- * side is a line.
+ * The sides a layer states apart from `border`, as border colors. A side equal to `border` (or
+ * transparent, which draws nothing) is left out.
  */
-export function edgeLines(layer: SurfaceLayer): InsetLine[] {
+export function edgeSides(layer: SurfaceLayer): EdgeSides {
   const border = resolveColor(layer.border);
-  const lines: InsetLine[] = [];
-  const side = (expr: SurfaceLayer["borderTop"], y: number) => {
+  const out: { borderTopColor?: string; borderBottomColor?: string } = {};
+  const side = (expr: SurfaceLayer["borderTop"], key: "borderTopColor" | "borderBottomColor") => {
     const color = resolveColor(expr);
     if (color === null || color === "transparent" || color === border) return;
-    lines.push({ x: 0, y, color, inset: true });
+    out[key] = color;
   };
-  side(layer.borderTop, 1);
-  side(layer.borderBottom, -1);
-  return lines;
-}
-
-const lineText = (l: InsetLine) => `inset ${l.x}px ${l.y}px 0 0 ${l.color}`;
-
-/** `lines` over `shadow`: the array form when it can be, the string form over a string shadow. */
-export function withLines(
-  lines: readonly InsetLine[],
-  shadow: ViewStyle["boxShadow"],
-): ViewStyle["boxShadow"] {
-  if (lines.length === 0) return shadow;
-  if (shadow === undefined || shadow === "none") return [...lines];
-  if (typeof shadow === "string") return [...lines.map(lineText), shadow].join(", ");
-  return [...lines, ...shadow];
+  side(layer.borderTop, "borderTopColor");
+  side(layer.borderBottom, "borderBottomColor");
+  return out;
 }
 
 interface CompileOptions {
   /** Draw the bevel: a top or bottom side in a color other than the border. Default `true`. */
-  readonly edges?: boolean;
+  readonly sides?: boolean;
   /** Draw the elevation: the layer's shadow and Android elevation. Default `true`. */
   readonly elevation?: boolean;
 }
 
 function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {}): ResolvedSurface {
-  const { edges = true, elevation = true } = options;
+  const { sides = true, elevation = true } = options;
   const style: ViewStyle = {};
   const bg = resolveColor(layer.background);
   if (bg !== null) style.backgroundColor = bg;
@@ -146,11 +134,7 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
   if (boxShadow !== undefined) style.boxShadow = boxShadow;
   const border = resolveColor(layer.border);
   if (border !== null) style.borderColor = border;
-  // One border color all round; a top or bottom side that differs is an inset line inside it.
-  if (edges) {
-    const lines = edgeLines(layer);
-    if (lines.length > 0) style.boxShadow = withLines(lines, style.boxShadow);
-  }
+  if (sides) Object.assign(style, edgeSides(layer));
 
   const resolved = layer.material ? resolveMaterial(layer.material) : undefined;
   // A string is a hand-written filter. `null` clears an inherited one and still lets a material
@@ -234,14 +218,14 @@ export function surfaceBody(role: SurfaceRole): ResolvedSurface {
 }
 
 /**
- * A surface's shadow alone: its own shadow and highlight, without the lines its `borderTop` /
+ * A surface's shadow alone: its own shadow and highlight, without the sides its `borderTop` /
  * `borderBottom` draw. What a control rests in as its shade (`field.shade`, `button.shade`, ...).
  */
 export function surfaceShadow(role: SurfaceRole): ViewStyle["boxShadow"] {
   const m = cache();
   if (m.shadows.has(role)) return m.shadows.get(role);
   const out = compileSurfaceLayer0(mergeSurfaceSpec(activeSpec().surfaces[role]), {
-    edges: false,
+    sides: false,
   }).style.boxShadow;
   m.shadows.set(role, out);
   return out;
@@ -252,7 +236,7 @@ export function surfaceHasEdgeLine(role: SurfaceRole): boolean {
   const m = cache();
   const cached = m.edgeFlags.get(role);
   if (cached !== undefined) return cached;
-  const out = edgeLines(mergeSurfaceSpec(activeSpec().surfaces[role])).length > 0;
+  const out = Object.keys(edgeSides(mergeSurfaceSpec(activeSpec().surfaces[role]))).length > 0;
   m.edgeFlags.set(role, out);
   return out;
 }
@@ -370,13 +354,12 @@ export function faceColor(expr: ModeOrFlat<FaceExpr | "none">): string | null {
   return resolveFaceFill(readMode(expr));
 }
 
-/** An edge's stroke: `borderColor`, and the bevel's inset lines (`boxShadow`) where a surface edge has them. */
-export function resolveEdge(expr: FaceExpr): { borderColor: string; lines: InsetLine[] } | null {
+/** An edge's stroke: its `borderColor` and the sides a surface states apart from it. */
+export function resolveEdge(expr: FaceExpr): ({ borderColor: string } & EdgeSides) | null {
   if (typeof expr === "object" && "surface" in expr) {
     const layer = mergeSurfaceSpec(activeSpec().surfaces[expr.surface]);
-    const lines = edgeLines(layer);
-    return { borderColor: resolveColor(layer.border) ?? "transparent", lines };
+    return { borderColor: resolveColor(layer.border) ?? "transparent", ...edgeSides(layer) };
   }
   const color = resolveColor(expr);
-  return color === null ? null : { borderColor: color, lines: [] };
+  return color === null ? null : { borderColor: color };
 }

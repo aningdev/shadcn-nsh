@@ -358,8 +358,8 @@ export function MenuTrigger(props: MenuTriggerProps) {
   // layout. A single element is the trigger itself — `nsh/base` hands its press, focus and open
   // state to that element, and its own look, test id and name stay — so no view goes between
   // them. The kind is read once, here; the child itself goes through the spread's getter, so it is
-  // read where the button draws it. `expanded` stays live, so the fill follows the open state on
-  // the next paint rather than the one it was built in.
+  // read where the button draws it. `expanded` is a JSX attribute, so the fill follows the open
+  // state on the next paint rather than the one it was built in.
   const kids = props.children;
   const variant = props.variant ?? "secondary";
   // `size` is the trigger's (it adds `"icon"`); the branches below narrow it to a button's.
@@ -373,11 +373,11 @@ export function MenuTrigger(props: MenuTriggerProps) {
         accessibilityLabel={
           props.accessibilityLabel ?? (typeof kids === "string" ? kids : undefined)
         }
-        expanded={() => Boolean(props.selected) || ctx.open()}
+        expanded={Boolean(props.selected) || ctx.open()}
         style={[{ width: controlHeight.md, paddingHorizontal: 0 }, props.style ?? null]}
       />
     ) : typeof kids === "string" || props.icon != null ? (
-      <Button {...button} variant={variant} expanded={ctx.open} />
+      <Button {...button} variant={variant} expanded={ctx.open()} />
     ) : (
       (kids ?? <View />)
     ),

@@ -72,15 +72,6 @@ export type ButtonProps = Omit<BaseButtonProps, "children"> & {
    */
   busy?: boolean;
   /**
-   * The anchored popup this button opens is shown. On a quiet variant (`secondary`,
-   * `outline`, `ghost`) it keeps the hover fill until the popup closes (shadcn's
-   * `aria-expanded:`); other variants keep their rest look. Popover and Menu string
-   * triggers set this from their own state; a popup that puts `aria-expanded` on
-   * its trigger does so itself.
-   * @default false
-   */
-  expanded?: Live<boolean>;
-  /**
    * Each string among the children is the label, in `buttonLabel`'s type (an icon before it
    * stays an icon); anything else is drawn as given. What the button draws is its name for
    * screen readers, which `accessibilityLabel` says when the app gives one.
@@ -107,8 +98,11 @@ export function Button(props: ButtonProps) {
     "onPressUp",
   ]);
   const variant = () => props.variant ?? "default";
+  // `expanded` is the base's: the popup this button opens is shown. On a quiet variant
+  // (`secondary`, `outline`, `ghost`) it keeps the hover fill until the popup closes (shadcn's
+  // `aria-expanded:`); other variants keep their rest look.
   const trigger = props.expanded != null;
-  const isOpen = () => trigger && Boolean(read(props.expanded));
+  const isOpen = () => trigger && Boolean(props.expanded);
   const pressing = signal(false);
   const stretch = pressStretch();
   const host = pressStretchHost(stretch, props);

@@ -231,13 +231,10 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     });
 
     selectTheme(borderless);
-    expect(resolveEdge({ surface: "raised" })).toEqual({
-      borderColor: "transparent",
-      lines: [],
-    });
+    expect(resolveEdge({ surface: "raised" })).toEqual({ borderColor: "transparent" });
     expect(resolveEdge({ surface: "card" })).toEqual({
       borderColor: "transparent",
-      lines: [{ x: 0, y: -1, color: colors.line, inset: true }],
+      borderBottomColor: colors.line,
     });
 
     const btn = control("button");

@@ -573,20 +573,6 @@
       ]
     },
     {
-      "name": "system-props",
-      "type": "registry:lib",
-      "title": "System control props",
-      "description": "Whether a component's props are ones the platform's system control can express.",
-      "registryDependencies": [],
-      "files": [
-        {
-          "path": "packages/ui/lib/system-props.ts",
-          "type": "registry:lib",
-          "target": "lib/ui/system-props.ts"
-        }
-      ]
-    },
-    {
       "name": "spinner",
       "type": "registry:ui",
       "title": "Spinner",
@@ -639,7 +625,6 @@
         "haptics",
         "label-target",
         "motion",
-        "system-props",
         "theme",
         "utils"
       ],
@@ -829,7 +814,6 @@
         "field-state",
         "label-target",
         "motion",
-        "system-props",
         "theme",
         "utils"
       ],
@@ -1030,7 +1014,6 @@
         "popup",
         "select",
         "state",
-        "system-props",
         "theme",
         "utils"
       ],
@@ -1047,7 +1030,7 @@
       "type": "registry:ui",
       "title": "Tabs",
       "description": "A pill track or underlined row with a traveling indicator.",
-      "registryDependencies": ["haptics", "icons", "sizes", "system-props", "theme", "utils"],
+      "registryDependencies": ["haptics", "icons", "sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/tabs.tsx",

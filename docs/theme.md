@@ -29,17 +29,16 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 
 **`ThemeSpec`。** 颜色以外的外观都在这里，不进 `theme.json`：
 
-| 字段             | 内容                                                                                                                   |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `tokens`         | 上面的调色板，外加 `tintAlpha`、可选的 `tints` 与 `chart`                                                              |
-| `metrics`        | `pointer` / `touch` 两档的高度、图标、密度、控件 padding、行 inset 与列表上下留白、命中区，以及 `stroke` 与字重 / 字距 |
-| `elevation`      | 每种外观的影子刻度：`sm` / `md` / `lg` / `xl` / `inset`，可选 `edgeSurface` / `edgeAccent`                             |
-| `surfaces`       | 11 个结构面（`chrome` 是页面旁的窗口框层：侧边栏与它上方的标题栏带，无投影）                                           |
-| `feedback`       | `hover` / `press` / `selected` / `focus` / `disabled` / `passive`                                                      |
-| `motion`         | 四档时长、弹簧、入场与主题切换预设                                                                                     |
-| `controls`       | 14 组控件槽                                                                                                            |
-| `systemControls` | 由系统来画控件的平台（`"ios"`、`"android"`），可选；见下文「系统控件」                                                 |
-| `meta`           | 给人读的概述、对比度豁免 `contrastWaivers`、不上格尺寸的 `scaleCitations`                                              |
+| 字段        | 内容                                                                                                                   |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `tokens`    | 上面的调色板，外加 `tintAlpha`、可选的 `tints` 与 `chart`                                                              |
+| `metrics`   | `pointer` / `touch` 两档的高度、图标、密度、控件 padding、行 inset 与列表上下留白、命中区，以及 `stroke` 与字重 / 字距 |
+| `elevation` | 每种外观的影子刻度：`sm` / `md` / `lg` / `xl` / `inset`，可选 `edgeSurface` / `edgeAccent`                             |
+| `surfaces`  | 11 个结构面（`chrome` 是页面旁的窗口框层：侧边栏与它上方的标题栏带，无投影）                                           |
+| `feedback`  | `hover` / `press` / `selected` / `focus` / `disabled` / `passive`                                                      |
+| `motion`    | 四档时长、弹簧、入场与主题切换预设                                                                                     |
+| `controls`  | 14 组控件槽                                                                                                            |
+| `meta`      | 给人读的概述、对比度豁免 `contrastWaivers`、不上格尺寸的 `scaleCitations`                                              |
 
 `defineTheme` 的合并顺序：被扩展的主题，然后 L1 `paradigm`（`expandParadigm`，六个轴，不留在解析后的 spec 上），然后这次调用自己的 L2 字段。L2 胜出。材质与 `effect` 整份替换，不能拼出半个 `kind`。稀疏覆写只写差异：与继承值相同的行会被 `check:theme` 拒绝，`tokens.light` / `tokens.dark` 的调色板整份写出，不在此列。
 
@@ -107,7 +106,7 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 | `tabs`      | 轨道的面、边、圆角                                                                                                                                                                                        |
 | `well`      | 井的边，或 `"none"`                                                                                                                                                                                       |
 
-`button.outline.face` 写 `"none"` 时描边按钮静止为空底、悬停取 `feedback.hover.fill`；给了面（颜色或 `{ surface }`）它就是凸起控件，悬停与按下走 `feedback.hover.surface` / `feedback.press.surface`（WinUI 的标准按钮）。`secondary.edge` 与 `outline.edge` 写 `{ surface }` 时取该面的整条描边，`borderTop` / `borderBottom` 的斜面一并带上。斜面不是分边的描边色：NSH 在各边描边色不同的圆角视图上不画角弧，所以面的样式只写一个 `borderColor`，与 `border` 不同的上边或下边画成该边内侧 1pt 的 inset 阴影线（上边 `y: +1`，下边 `y: -1`），与面自己的阴影、高光合在 `boxShadow`；与 `border` 相同或 `transparent` 的边不画线，没有 `border` 的面把每个写出的边都画成线。控件的 `shade`（`field.shade`、`button.shade` 等）只借面的阴影，不带这些线。
+`button.outline.face` 写 `"none"` 时描边按钮静止为空底、悬停取 `feedback.hover.fill`；给了面（颜色或 `{ surface }`）它就是凸起控件，悬停与按下走 `feedback.hover.surface` / `feedback.press.surface`（WinUI 的标准按钮）。`secondary.edge` 与 `outline.edge` 写 `{ surface }` 时取该面的整条描边，`borderTop` / `borderBottom` 的斜面一并带上。斜面是这一边自己的描边色（`borderTopColor` / `borderBottomColor`），与 `border` 不同的边才写，圆角照常画全；与 `border` 相同或 `transparent` 的边不写。控件的 `shade`（`field.shade`、`button.shade` 等）只借面的阴影，不带这些边。
 
 `field.trigger` 管 select、combobox、日期、颜色与时间这些选择器静止时的样子。`"field"` 是字段自己的井。`"button"` 是标准按钮：面与边直接读 `button.outline.{face,edge}`（不另写一份），悬停与焦点走按钮的 `feedback.hover.surface` 与焦点环；只有正在输入的 combobox 换成字段的底、边与焦点画法。终端不受影响。
 
@@ -129,19 +128,7 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 
 ## 系统控件
 
-`systemControls` 不是槽，它决定一个控件由谁来画。列出的平台（`platform.os`）上，有系统对应物的组件改用 `nsh/mobile` 的系统控件；各控件支持的平台不同，因为系统只提供了其中一部分：
-
-| 组件                                   | 系统控件             | 支持的平台       |
-| -------------------------------------- | -------------------- | ---------------- |
-| `Switch`                               | `UISwitch`           | `ios`、`android` |
-| `Tabs`（默认变体，每段是纯字符串标签） | `UISegmentedControl` | `ios`            |
-| `DatePicker` / `TimeField`             | `UIDatePicker`       | `ios`、`android` |
-
-`SegmentedControl` 只有 iOS 有，所以 `Tabs` 只在 iOS 上换系统控件；`Tabs` 的 `line` 变体没有系统对应物，照常自绘。组件只读 `systemControls()`（`theme.ts`）。不列出的主题全平台都由本库来画。
-
-系统控件的外观、动效、触感与读屏通常由系统负责，组件的槽值不作用于它：`switch` 的轨道与旋钮几何和轨道槽、`tabs` 的轨道面/边/圆角与字、`DatePicker` / `TimeField` 的字段与日历槽都不生效。唯一的例外是 `UISwitch` 的开启色仍取主题的 `primary`。系统控件也不能表达本库的外观与行为：带 `size`、`invalid`、区间、预设、秒级精度或显式 `hourCycle`、`cleanable`、`placeholder`、根上的打开状态与回调、`DatePickerTrigger` 的 `children` / `muted` / `clearSpace` / 样式覆写，或自定义子元素时，组件继续画自己的版本。空值的系统 `DatePicker` 显示当天日期，没有占位文字。
-
-`apple` 写 `["ios"]`：iOS 上用 UIKit 控件，macOS 与 web 照常画（那里没有对应的系统控件）。别的主题只有在平台规范要求系统控件、且依据写进该主题 README 时才加。
+主题不决定控件由谁来画：`Switch`、`Tabs`、`DatePicker`、`TimeField` 在每个平台都画本库的 look，槽值照常作用。要 iOS / Android 的系统控件，应用自己加 [`nsh-system-controls`](https://github.com/longbridge/nsh-system-controls)（`nsh add nsh-system-controls`），按 `platform.os` 选它或本库的版本；系统控件的外观、动效、触感与读屏由系统负责，不读主题。
 
 ## 作者工作流
 

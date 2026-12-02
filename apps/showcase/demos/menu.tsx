@@ -3,8 +3,7 @@ import { alpha, colors, isDark, terminal, font } from "@shadcn-nsh/theme";
 // The rows, marks, popup and labels are this library's, and so are its `MenuTrigger`,
 // `MenuSubTrigger` and `MenuButton`; the trigger is one of the scene's own chips or rows, which
 // `nsh/base` makes the pressable without a wrapper. (The system menu's content is
-// the app's own: a string child would be drawn as a button.) iOS `SegmentedControl` is not a part of
-// the library.
+// the app's own: a string child would be drawn as a button.)
 import {
   ClipboardPaste,
   Clock,
@@ -38,7 +37,6 @@ import {
 import type { JSX } from "nsh";
 import { keymap, LayoutAnimation, platform, reduceMotion, signal, Text, token, View } from "nsh";
 import { Toolbar } from "nsh/base";
-import { SegmentedControl } from "nsh/mobile";
 
 import { Button } from "@/packages/ui/button";
 import {
@@ -1049,24 +1047,12 @@ function SystemMenu(props: {
             ? "Right click the note"
             : "Hold the note"}
       </Caption>
-      <If
-        when={ios}
-        else={
-          <Choices
-            label="Layout"
-            value={String(layout())}
-            onChange={(value) => layout.set(Number(value))}
-            options={layouts.map((label, index) => ({ value: String(index), label }))}
-          />
-        }
-      >
-        <SegmentedControl
-          testID="system-segments"
-          items={layouts.map((title) => ({ title }))}
-          selectedIndex={layout()}
-          onChange={({ index }) => layout.set(index)}
-        />
-      </If>
+      <Choices
+        label="Layout"
+        value={String(layout())}
+        onChange={(value) => layout.set(Number(value))}
+        options={layouts.map((label, index) => ({ value: String(index), label }))}
+      />
       <Caption>{`${layouts[layout()]} · sorted by ${sort()}`}</Caption>
     </SceneCard>
   );

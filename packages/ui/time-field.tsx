@@ -4,9 +4,8 @@
 import type { ViewRef, ViewStyle } from "nsh";
 import { platform, reduceMotion, signal, split } from "nsh";
 import { TimeField as BaseTimeField, type TimeFieldProps as BaseTimeFieldProps } from "nsh/base";
-import { DateTimePicker as SystemDateTimePicker } from "nsh/mobile";
 
-import { colors, feedback, motion, systemControls, terminal } from "../theme";
+import { colors, feedback, motion, terminal } from "../theme";
 import { TimeSegment } from "./calendar";
 import { calendarLook } from "./lib/calendar-look";
 import {
@@ -17,10 +16,9 @@ import {
   timeFieldClass,
   triggerIsButton,
 } from "./lib/field-look";
-import { joinFieldState } from "./lib/field-state";
+import { joinFieldState, useFieldDescribedBy } from "./lib/field-state";
 import { useLabelName, useLabelTarget } from "./lib/label-target";
 import { cssMotion } from "./lib/motion";
-import { fitsSystemControl, type SystemControlProps } from "./lib/system-props";
 import { joinClass, type Live, read } from "./lib/utils";
 
 /**
@@ -53,14 +51,12 @@ export function TimeField(props: TimeFieldProps) {
     "segmentClass",
     "separatorStyle",
     "renderSegment",
-    "value",
-    "defaultValue",
-    "onChange",
     "disabled",
     "accessibilityLabel",
     "ref",
   ]);
   const field = joinFieldState({ disabled: () => !!props.disabled });
+  const describedBy = useFieldDescribedBy();
   const fieldRef = signal<ViewRef | undefined>(undefined);
   // The field's one control: its label's text is its name, and a press on the label asks for the
   // keys through the field's own view (the segments keep their own focus inside it).
@@ -74,35 +70,16 @@ export function TimeField(props: TimeFieldProps) {
     invalid: field.invalid,
     disabled: field.disabled,
   });
-  // The shell owns the one value both drawings show: the drawn field is controlled by it, so a
-  // time picked from the system picker survives a switch to the drawn field and back. `value`
-  // that is `null` is uncontrolled, as in `nsh/base`.
-  const picked = signal(false);
-  const chosen = signal(props.defaultValue ?? "00:00");
-  const value = () => {
-    if (props.value != null) return props.value;
-    return picked() ? chosen() : (props.defaultValue ?? "00:00");
-  };
-  const change = (event: { value: string }) => {
-    if (props.value == null) {
-      picked.set(true);
-      chosen.set(event.value);
-    }
-    props.onChange?.(event);
-  };
-  const system = () =>
-    systemControls() && fitsSystemControl(props, systemTimeProps) && !field.invalid();
-  const drawn = (
+  return (
     <BaseTimeField
       {...rest}
-      value={value()}
-      onChange={change}
       ref={(view) => {
         fieldRef.set(view ?? undefined);
         if (typeof props.ref === "function") props.ref(view);
       }}
       disabled={field.disabled()}
       accessibilityLabel={props.accessibilityLabel ?? name()}
+      accessibilityDescribedBy={props.accessibilityDescribedBy ?? describedBy()}
       class={joinClass(look.class, props.class)}
       style={[look.style, props.style ?? null]}
       hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
@@ -112,20 +89,6 @@ export function TimeField(props: TimeFieldProps) {
       separatorStyle={[calendarLook.separator, props.separatorStyle ?? null]}
       renderSegment={props.renderSegment ?? ((segment) => <TimeSegment label={segment.label} />)}
     />
-  );
-  return (
-    <If when={system()} else={drawn}>
-      <SystemDateTimePicker
-        mode="time"
-        value={systemTime(value()) ?? undefined}
-        min={systemTime(props.min) ?? undefined}
-        max={systemTime(props.max) ?? undefined}
-        disabled={field.disabled()}
-        accessibilityLabel={props.accessibilityLabel ?? name()}
-        testID={props.testID}
-        onChange={(event) => change({ value: event.value })}
-      />
-    </If>
   );
 }
 
@@ -181,23 +144,3 @@ function timeFieldLook(o?: {
     },
   };
 }
-
-/** A wall-clock `HH:mm` time, as `nsh/mobile`'s `DateTimePicker` takes it; one with seconds has no
- * form in a minute picker. */
-function systemTime(value: string | null | undefined): string | null {
-  return typeof value === "string" && /^\d{2}:\d{2}$/.test(value) ? value : null;
-}
-
-/** The props a system time picker can express: the value and its bounds in `HH:mm`, minute
- * precision, a name, and the field's own state. A second, an hour cycle, a look override or a
- * `ref` (which has no system view to point at) keeps the drawn field. */
-const systemTimeProps: SystemControlProps = {
-  takes: ["id", "disabled", "accessibilityLabel", "onChange", "testID"],
-  accepts: {
-    value: (value) => systemTime(value as string) != null,
-    defaultValue: (value) => systemTime(value as string) != null,
-    min: (value) => systemTime(value as string) != null,
-    max: (value) => systemTime(value as string) != null,
-    precision: (value) => value === "minute",
-  },
-};

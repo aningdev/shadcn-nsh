@@ -1,10 +1,9 @@
-import { colors, systemControls } from "@shadcn-nsh/theme";
+import { colors } from "@shadcn-nsh/theme";
 // Tabs: the official gallery's scene (`references/nsh/examples/gallery/demos/Controls.tsx`, the
-// Tabs demo) with this library's parts — a section switcher on a pill track that is one system
-// segmented control where the theme hands it to the platform, otherwise its tabs share the width
-// (`fill`) and their icons show while they fit, and an underlined strip as wide as its labels
-// that scrolls and carries the line to the selected tab; the rows of the tab shown settling in
-// as it changes.
+// Tabs demo) with this library's parts — a section switcher on a pill track whose tabs share the
+// width (`fill`) with their icons showing while they fit, and an underlined strip as wide as its
+// labels that scrolls and carries the line to the selected tab; the rows of the tab shown settling
+// in as it changes.
 import {
   Bell,
   ChartColumn,
@@ -143,16 +142,12 @@ function Sections(props: { log: (text: string) => void }) {
           <Each of={SECTIONS}>
             {(s) => (
               <TabsTrigger value={s().name} disabled={s().disabled}>
-                {systemControls() ? (
-                  s().name
-                ) : (
-                  <TabTitle
-                    name={s().name}
-                    icon={icons() ? s().icon : undefined}
-                    selected={section() === s().name}
-                    onWidth={sized.report(SECTIONS.indexOf(s()))}
-                  />
-                )}
+                <TabTitle
+                  name={s().name}
+                  icon={icons() ? s().icon : undefined}
+                  selected={section() === s().name}
+                  onWidth={sized.report(SECTIONS.indexOf(s()))}
+                />
               </TabsTrigger>
             )}
           </Each>

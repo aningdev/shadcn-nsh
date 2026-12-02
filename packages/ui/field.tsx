@@ -74,7 +74,7 @@ export type FieldLabelProps = TextProps & {
 /** A title over a group of choices, where the label is not one control's. */
 export type FieldTitleProps = TextProps;
 
-/** A quieter line under a label: what the field expects. It describes the field's controls for screen readers, after their names, where the control's host takes `accessibilityDescribedBy`: `Input`, `InputGroup` and `Checkbox`, and a `Select`'s trigger. `nsh/base`'s other controls have no such prop, so a description does not reach them (`field.md` lists them). */
+/** A quieter line under a label: what the field expects. It describes the field's controls for screen readers, after their names, through `accessibilityDescribedBy`: every field control takes it, but `ToggleGroup`, whose group has no such prop (`field.md` lists them). */
 export type FieldDescriptionProps = TextProps;
 
 /** A hairline between fields, or a hairline broken by a word. */

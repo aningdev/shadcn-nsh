@@ -38,10 +38,9 @@ test("the field dimension and the inverse, modal and tooltip roles follow the th
   expect(read(app.texts(), "frame")).toContain("focus-bottom-width=2");
   expect(read(app.texts(), "frame")).toContain("ring=false");
 
-  // Marked ("winui"): fields boxed all round like the base's in the line color, with an `input` line
-  // inside the bottom edge (WinUI's TextBox), another ground under the pointer; with the keys that
-  // line alone takes the accent, `focus.width` (2) wide, in place of the ring. The line is an inset
-  // shadow, so the edge keeps one color all round and its corners stay whole.
+  // Marked ("winui"): fields boxed all round like the base's in the line color, the bottom edge
+  // `input` (WinUI's TextBox), another ground under the pointer; with the keys that bottom takes
+  // the accent, `focus.width` (2) wide, in place of the ring.
   await app.press("text:Marked");
 
   const after = look(app.texts());
@@ -49,15 +48,14 @@ test("the field dimension and the inverse, modal and tooltip roles follow the th
   expect(after.corners?.startsWith("0|")).toBe(false);
   expect(read(app.texts(), "frame")).toContain("side-line=true");
   expect(read(app.texts(), "frame")).toContain("bottom-input=true");
-  expect(read(app.texts(), "frame")).toContain("one-edge-color=true");
-  expect(read(app.texts(), "frame")).toContain("focus-one-edge-color=true");
+  expect(read(app.texts(), "frame")).toContain("bottom-split=true");
+  expect(read(app.texts(), "frame")).toContain("focus-bottom-split=true");
   expect(read(app.texts(), "frame")).toContain("hover=true");
   expect(read(app.texts(), "frame")).toContain("focus-bottom-brand=true");
   expect(read(app.texts(), "frame")).toContain("focus-bottom-width=2");
   expect(read(app.texts(), "frame")).toContain("ring=false");
-  // WinUI's inset surface states a bottom stroke apart from its border: an inset line inside one border color
-  // (never a `borderBottomColor`, which breaks the corners open).
-  expect(read(app.texts(), "stroke")).toBe("false|true|true");
+  // WinUI's inset surface states a bottom stroke apart from its border: that side's border color.
+  expect(read(app.texts(), "stroke")).toBe("true|true|true");
   expect(after.inverse).not.toBe(before.inverse);
   expect(after.modal).not.toBe(before.modal);
   expect(after.tooltip).not.toBe(before.tooltip);

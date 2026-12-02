@@ -34,9 +34,8 @@ for (const scheme of ["light", "dark"] as const) {
     // The time field's own view rests on the standard button's face.
     const button = dumped(app, "button");
     expect(app.viewStyle("id:time")?.backgroundColor).toBe(rest);
-    expect(button.borderTopColor).toBeUndefined();
-    expect(button.borderBottomColor).toBeUndefined();
-    expect(JSON.stringify(button.boxShadow)).toContain('"inset":true');
+    expect(light ? button.borderBottomColor : button.borderTopColor).toBeDefined();
+    expect(JSON.stringify(button.boxShadow)).not.toContain('"inset":true');
 
     for (const id of triggers) {
       await app.hover(`id:${id}`);

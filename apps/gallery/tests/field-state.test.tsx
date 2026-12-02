@@ -79,6 +79,28 @@ test("a Select's trigger takes the field's description, and its error while the 
   expect(app.accessibility("id:select")?.description).toBe("Enter a valid name.");
 });
 
+test("every field control takes the field's description, and its error while invalid", async () => {
+  const app = await open("./field-state.fixture.tsx", tall);
+  const described = [
+    "id:input",
+    "label:Quantity",
+    "label:Code",
+    "id:switch",
+    "role:radio[Option A]",
+    "role:adjustable",
+    "id:select",
+    combobox,
+  ];
+  expect(
+    described.filter((id) => app.accessibility(id)?.description !== "As it appears on the card."),
+  ).toEqual([]);
+  await app.press("text:Invalid");
+  await app.wait(300);
+  expect(
+    described.filter((id) => app.accessibility(id)?.description !== "Enter a valid name."),
+  ).toEqual([]);
+});
+
 test("a Label htmlFor presses a Combobox with that id open", async () => {
   const app = await open("./field-state.fixture.tsx", tall);
   expect(app.accessibility(combobox)?.expanded).toBe(false);

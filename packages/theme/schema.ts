@@ -257,7 +257,7 @@ export interface SurfaceLayer {
   readonly foreground?: ColorExpr;
   readonly gradient?: string | null;
   readonly border?: ColorExpr | null;
-  /** A top or bottom stroke apart from `border`: drawn as a 1-point inset line, never a side border color (NSH draws no corner arc where sides differ). */
+  /** A top or bottom stroke apart from `border`, as that side's border color. */
   readonly borderTop?: ColorExpr | null;
   readonly borderBottom?: ColorExpr | null;
   readonly shadow?: ShadowExpr;
@@ -691,17 +691,8 @@ export interface ThemeSpec {
   readonly feedback: FeedbackSpec;
   readonly motion: MotionSpec;
   readonly controls: ControlsSpec;
-  /**
-   * The platforms (`platform.os`) where the system draws the controls it has one of (`nsh/mobile`'s
-   * `Switch`, `SegmentedControl`, `DateTimePicker`): a component with a system counterpart renders it
-   * there instead of its own look. Leave it out and every control is drawn by the library.
-   */
-  readonly systemControls?: readonly SystemControlsPlatform[];
   readonly meta?: ThemeMeta;
 }
-
-/** A platform whose system draws the controls (`ThemeSpec.systemControls`). */
-export type SystemControlsPlatform = "ios" | "android";
 
 /** Deep partial helper preserving atomic leaf unions/tuples while allowing sparse tiered/nested patches. */
 export type DeepPartial<T> = T extends readonly unknown[]
@@ -940,7 +931,6 @@ export function defineTheme(input: ThemeSpec | ThemePatch): AppTheme {
           feedback: deepMerge(base.feedback, input.feedback),
           motion: deepMerge(base.motion, input.motion),
           controls: deepMerge(base.controls, input.controls),
-          systemControls: "systemControls" in input ? input.systemControls : base.systemControls,
           meta: input.meta,
         }
       : (input as ThemeSpec);

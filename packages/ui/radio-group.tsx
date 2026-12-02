@@ -23,7 +23,7 @@ import {
   type ChoiceVariant,
 } from "./lib/choice";
 import { disabledStyle } from "./lib/feedback";
-import { joinFieldState } from "./lib/field-state";
+import { joinFieldState, useFieldDescribedBy } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { useLabelName, useLabelTarget } from "./lib/label-target";
 import { cssMotion } from "./lib/motion";
@@ -78,9 +78,14 @@ export function RadioGroup(props: RadioGroupProps) {
   // keep their own. A label press has nothing to do here, so the registration only names it.
   const key = useLabelTarget(() => undefined, {});
   const name = useLabelName(key);
+  const describedBy = useFieldDescribedBy();
   return (
     <RadioInvalidContext.Provider value={field.invalid}>
-      <BaseRadioGroup {...rest} accessibilityLabel={props.accessibilityLabel ?? name()}>
+      <BaseRadioGroup
+        {...rest}
+        accessibilityLabel={props.accessibilityLabel ?? name()}
+        accessibilityDescribedBy={props.accessibilityDescribedBy ?? describedBy()}
+      >
         {props.children}
       </BaseRadioGroup>
     </RadioInvalidContext.Provider>

@@ -99,7 +99,6 @@ export {
   rounded,
   shape,
   stroke,
-  systemControls,
 } from "./runtime/metrics";
 
 export {

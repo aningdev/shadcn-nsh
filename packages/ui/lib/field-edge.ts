@@ -100,23 +100,6 @@ export function fieldHasUniformEdge(field: FieldLook): boolean {
 
 type Shadow = ViewStyle["boxShadow"];
 
-/**
- * A line along a field's bottom, `width` points of `color`, drawn as an inset shadow over
- * `shade` (the shadow the field rests in, where it has one). A field whose sides are drawn never
- * takes a bottom border in a color of its own: the renderer draws no corner arc where two sides
- * meet in different colors, so the corners would break open.
- */
-function fieldLine(color: string, width: number, shade?: Shadow): ViewStyle {
-  const shaded = shade !== undefined && shade !== "none";
-  if (!shaded) return { boxShadow: [{ x: 0, y: -width, color, inset: true }] };
-  return {
-    boxShadow:
-      typeof shade === "string"
-        ? `inset 0 -${width}px 0 0 ${color}, ${shade}`
-        : [{ x: 0, y: -width, color, inset: true }, ...shade],
-  };
-}
-
 /** The shadow a field rests in, as a style: nothing for none. */
 export function fieldShade(shade?: Shadow): ViewStyle {
   return shade === undefined || shade === "none" ? {} : { boxShadow: shade };
@@ -125,8 +108,7 @@ export function fieldShade(shade?: Shadow): ViewStyle {
 /**
  * A field's edge at rest, in `style`, over `shade` (the shadow the field rests in): one
  * `borderColor` on every side, so a caller's `borderColor` reaches them all; where the theme
- * draws an underline apart from the sides, the line in its own color inside the bottom edge
- * (`fieldLine`).
+ * draws an underline apart from the sides, the bottom takes its own color.
  */
 export function fieldRestEdge(field: FieldLook, shade?: Shadow): ViewStyle {
   const look = fieldDrawn(field);
@@ -134,7 +116,7 @@ export function fieldRestEdge(field: FieldLook, shade?: Shadow): ViewStyle {
   const side = look.sideColor ?? look.bottomColor;
   return side === look.bottomColor
     ? { borderColor: side, ...fieldShade(shade) }
-    : { borderColor: side, ...fieldLine(look.bottomColor, look.width, shade) };
+    : { borderColor: side, borderBottomColor: look.bottomColor, ...fieldShade(shade) };
 }
 
 /**
@@ -212,8 +194,7 @@ const brandFocus = (): FocusRingValues => ({
 
 /**
  * A field's edge with the keys, in `style`, in `tone`: the border and the ring together, or for a
- * field whose focus is a line, a line `focus.width` wide and no ring: the bottom edge itself where
- * it is the only one drawn, inside the edge (`fieldLine`, over no shade) where the sides are too.
+ * field whose focus is a line, its bottom edge in `tone`, `focus.width` wide, and no ring.
  */
 export function fieldFocusEdge(field: FieldLook, tone: string): ViewStyle {
   const look = fieldDrawn(field);
@@ -221,9 +202,8 @@ export function fieldFocusEdge(field: FieldLook, tone: string): ViewStyle {
     return {
       outlineStyle: "none",
       outlineWidth: 0,
-      ...(look.edges === "all"
-        ? fieldLine(tone, look.focusWidth)
-        : { borderBottomColor: tone, borderBottomWidth: look.focusWidth }),
+      borderBottomColor: tone,
+      borderBottomWidth: look.focusWidth,
     };
   }
   if (!look.focusUsesRing) {
@@ -377,26 +357,22 @@ export function edgeClass(o: EdgeOptions): string {
   const classes = FOCUS_CLASSES[focus];
   const drawn = fieldDrawn(control("field"));
   const split = drawn.sideColor !== null && drawn.sideColor !== drawn.bottomColor;
-  // The theme's own edge: the sides' class where they are drawn (a class cannot draw the line
-  // `fieldLine` draws inside them), else the bottom's.
+  // The theme's own edge: the sides' class where they are drawn, else the bottom's.
   const sides = drawn.edges === "all" ? drawn.sideClass : drawn.bottomClass;
   const own = o.rest === "border-input";
   const line = drawn.focusLine;
-  // A focus line on a field whose sides are drawn tints the whole edge, its bottom the focus
-  // width: one color, so the corners stay whole (see `fieldLine`).
-  const lineOnBottom = line && drawn.edges === "bottom";
   const borderless = drawn.width === 0;
   const usesRing = !line && drawn.focusUsesRing;
   const lineTone = o.invalid ? "destructive" : "brand";
   const ringTone = o.invalid ? "destructive" : usesRing ? "ring" : "brand";
   const hoverEdge = own && (split || borderless) ? false : o.hover === true;
-  const restClass = borderless && own ? "" : own ? sides : o.rest;
-  const focusEdge = lineOnBottom
-    ? classes.bottom[lineTone]
-    : classes.border[line ? lineTone : ringTone];
-  const hoverFocusEdge = lineOnBottom
+  // A field whose sides and bottom differ keeps both: the side color all round, the bottom's over it.
+  const restClass =
+    borderless && own ? "" : own ? (split ? `${sides} ${drawn.bottomClass}` : sides) : o.rest;
+  const focusEdge = line ? classes.bottom[lineTone] : classes.border[ringTone];
+  const hoverFocusEdge = line
     ? classes.hoverBottom[hover][lineTone]
-    : classes.hoverBorder[hover][line ? lineTone : ringTone];
+    : classes.hoverBorder[hover][ringTone];
   const ring =
     terminal || line
       ? ""
