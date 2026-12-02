@@ -29,7 +29,7 @@ import {
 } from "../theme";
 import { disabledStyle } from "./lib/feedback";
 import { selectionHaptic } from "./lib/haptics";
-import { Icon, type IconNode } from "./lib/icons";
+import { Icon, type IconSource } from "./lib/icons";
 import { controlSize } from "./lib/sizes";
 import { joinClass, type Live, read } from "./lib/utils";
 
@@ -292,7 +292,9 @@ export function TabTitle(props: {
   name: string;
   selected: boolean;
   count?: number;
-  icon?: IconNode;
+  /** The icon before the name, in the muted color: a lucide `IconNode`, or an image source, such as
+   * a set's SVG `data:` URI. */
+  icon?: IconSource;
   underline?: boolean;
   onWidth?: (bare: number) => void;
   /** Tailwind classes on the label row. The look is style, so these stand alone. */

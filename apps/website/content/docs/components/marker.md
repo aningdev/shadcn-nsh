@@ -51,8 +51,8 @@ Marker
 ### Inline
 
 `Marker` is one muted line at the body's size, at least 16 points tall, an icon 8 points before
-the text. `MarkerIcon` takes a lucide node (`icon`) or a part of its own as children — a `Spinner`,
-for a status.
+the text. `MarkerIcon` takes an icon (`icon`: a lucide node, or an image source such as a set's) or a part
+of its own as children — a `Spinner`, for a status.
 
 ```tsx
 <Marker>
@@ -135,7 +135,7 @@ hand.
 
 | Prop       | Type          | Default |
 | ---------- | ------------- | ------- |
-| `icon`     | `IconNode`    |         |
+| `icon`     | `IconSource`  |         |
 | `children` | `JSX.Element` |         |
 
 <!-- /api -->

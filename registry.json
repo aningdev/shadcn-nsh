@@ -439,7 +439,7 @@
       "name": "icons",
       "type": "registry:lib",
       "title": "Icons",
-      "description": "Built-in UI icon nodes (lucide-compatible `IconNode`) plus `Icon`, `IconLabel`, `CheckMark` and `iconImage`.",
+      "description": "Built-in UI icon nodes (lucide-compatible `IconNode`) plus `Icon`, `IconLabel`, `CheckMark` and `iconImage`; an icon is an `IconSource`, a node or an icon set's image.",
       "registryDependencies": ["theme"],
       "files": [
         {

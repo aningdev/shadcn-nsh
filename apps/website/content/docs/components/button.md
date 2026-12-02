@@ -88,7 +88,7 @@ hear the state as `aria-expanded`, and the look follows it.
 
 ### With an icon
 
-`icon` takes a lucide node and draws it before the label, sized and tinted by the variant, the size and the state (a disabled filled button's icon dims with its label). The terminal draws no icons, so there it is the label alone.
+`icon` takes an icon — a lucide node, or an image source such as an `nsh-icon` set's — and draws it before the label, sized and tinted by the variant, the size and the state (a disabled filled button's icon dims with its label). The terminal draws no icons, so there it is the label alone.
 
 ```tsx
 import { Plus } from "lucide";
@@ -136,7 +136,7 @@ points and the icon grows with the square. `lg` is upstream's 32 pt tool square,
 toolbar; `xs` is a tab's close × beside a document's name. `selected` (a base prop) shows it as
 chosen.
 
-`icon` draws a lucide node in the look's size and tint: the chosen surface's ink while selected, the danger tone as
+`icon` draws the icon (a lucide node, or an image source) in the look's size and tint: the chosen surface's ink while selected, the danger tone as
 `destructive`; in the terminal, which draws no icons, the `accessibilityLabel` is its text. For an
 icon of your own, pass it as `children` and spread `iconButtonGlyph` on it. A ghost icon button keeps the scale's metrics (28
 points with 12 of padding at `default`, 32 and 16 at `lg`), so a bare square is `IconButton` with
@@ -180,7 +180,7 @@ A tool in a rich text toolbar, at upstream's 32 pt:
 | ---------- | ------------------------------------------------------------------- | ----------- |
 | `variant`  | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"default"` |
 | `size`     | `"sm" \| "default" \| "lg"`                                         | `"default"` |
-| `icon`     | `IconNode` (lucide)                                                 |             |
+| `icon`     | `IconSource` (`IconNode` or an image source)                        |             |
 | `busy`     | `boolean`                                                           | `false`     |
 | `children` | `string \| JSX.Element`                                             |             |
 
@@ -197,7 +197,7 @@ Every prop of [`nsh/base` Button](https://nsh.dev/elements/button) passes throug
 | `variant`            | `"ghost" \| "secondary" \| "outline" \| "destructive"` | `"ghost"`   |
 | `size`               | `"xs" \| "sm" \| "default" \| "lg"`                    | `"default"` |
 | `accessibilityLabel` | `string` (required: an icon names nothing)             |             |
-| `icon`               | `IconNode` (lucide)                                    |             |
+| `icon`               | `IconSource` (`IconNode` or an image source)           |             |
 | `children`           | `JSX.Element`                                          |             |
 
 <!-- /api -->
@@ -208,14 +208,14 @@ Every prop of [`nsh/base` Button](https://nsh.dev/elements/button) passes throug
 
 <!-- api:RoundButton -->
 
-| Prop                 | Type                                       | Default     |
-| -------------------- | ------------------------------------------ | ----------- |
-| `variant`            | `"default" \| "secondary"`                 | `"default"` |
-| `size`               | `"sm" \| "default" \| "lg"`                | `"default"` |
-| `diameter`           | `number`                                   |             |
-| `icon`               | `IconNode` (lucide)                        |             |
-| `accessibilityLabel` | `string` (required: an icon names nothing) |             |
-| `children`           | `JSX.Element`                              |             |
+| Prop                 | Type                                         | Default     |
+| -------------------- | -------------------------------------------- | ----------- |
+| `variant`            | `"default" \| "secondary"`                   | `"default"` |
+| `size`               | `"sm" \| "default" \| "lg"`                  | `"default"` |
+| `diameter`           | `number`                                     |             |
+| `icon`               | `IconSource` (`IconNode` or an image source) |             |
+| `accessibilityLabel` | `string` (required: an icon names nothing)   |             |
+| `children`           | `JSX.Element`                                |             |
 
 <!-- /api -->
 

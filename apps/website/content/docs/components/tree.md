@@ -112,11 +112,11 @@ Uses `TreeRow` by default. Every prop of [`nsh/base` Tree](https://nsh.dev/eleme
 
 <!-- api:TreeRow -->
 
-| Prop     | Type        | Default |
-| -------- | ----------- | ------- |
-| `entry`  | `TreeEntry` |         |
-| `icon`   | `IconNode`  |         |
-| `tint`   | `string`    |         |
-| `detail` | `string`    |         |
+| Prop     | Type         | Default |
+| -------- | ------------ | ------- |
+| `entry`  | `TreeEntry`  |         |
+| `icon`   | `IconSource` |         |
+| `tint`   | `string`     |         |
+| `detail` | `string`     |         |
 
 <!-- /api -->

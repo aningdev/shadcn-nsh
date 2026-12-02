@@ -5,7 +5,7 @@ import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { announce, context, effect, platform, split, Text, View } from "nsh";
 
 import { colors, controlHeight, metrics, stroke, terminal } from "../theme";
-import { Icon, type IconNode } from "./lib/icons";
+import { Icon, type IconSource } from "./lib/icons";
 import { density } from "./lib/sizes";
 import { AsText } from "./lib/utils";
 
@@ -27,8 +27,9 @@ export type MarkerProps = ViewProps & {
 /** An icon's box beside the line. `icon` is drawn in the muted ink at 16 points; anything else
  * (`children`) is drawn as given. */
 export type MarkerIconProps = Omit<ViewProps, "children"> & {
-  /** The icon, a lucide `IconNode` (for example `Search`). */
-  icon?: IconNode;
+  /** The icon: a lucide `IconNode` (for example `Search`), or an image source, such as a set's
+   * SVG `data:` URI. */
+  icon?: IconSource;
   /** Drawn instead of `icon`, as given. */
   children?: JSX.Element;
 };

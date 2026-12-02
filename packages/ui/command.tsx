@@ -16,7 +16,7 @@ import {
 import { colors, control, rounded, terminal, font } from "../theme";
 import { Kbd } from "./kbd";
 import { disabledClass, pressedClass } from "./lib/feedback";
-import { Check, Icon, Search, type IconNode } from "./lib/icons";
+import { Check, Icon, Search, type IconSource } from "./lib/icons";
 import { motionClass } from "./lib/motion";
 import { itemRadius, itemSpacing, listPadding, popupSurface, rowVerticalPad } from "./lib/popup";
 import { controlSize } from "./lib/sizes";
@@ -93,7 +93,8 @@ export function CommandHeading(props: {
  */
 export function CommandRow(props: {
   entry: CommandEntry;
-  icon?: IconNode;
+  /** The row's icon: a lucide `IconNode`, or an image source, such as a set's SVG `data:` URI. */
+  icon?: IconSource;
   detail?: string;
   note?: string;
   /** Tailwind classes on the row, after its layout. */

@@ -61,7 +61,7 @@ flowchart TD
 
 - `lib` 不 import 组件。组件可以 import 另一个组件的公开部件和公开 look（像 shadcn 的 `buttonVariants` 那样整份样式 API），依赖写进该条目的 `registryDependencies`（`registry:build`）。只复用样式或几何、不是某个组件公开 look 的辅助，放 `lib/`；其余 `*Look` / `*Sizes` / `*Classes` 不导出。公开 look 在 `scripts/lint/ui-rules.ts` 的 `allowlist` 里逐条写明理由，组件文件也不重新导出 `lib/` 的声明。
 - `packages/theme` 不 import `packages/ui`。组件经 `../theme` 取外观（`lib/` 经 `../../theme`），不直接读 `theme.json` 或 `themes/<name>/`。CLI `add` 把这两条相对路径重写成消费方的 theme alias。
-- `packages/*` 不 import `apps/*` 或 `scripts/*`。`packages/ui` 运行时代码只认相对路径、`nsh`、`nsh/base` 与下节的平台模块。基础图标在 `packages/ui/lib/icons.tsx`（39 个与 lucide `IconNode` 同结构的节点）。应用仍可把 `lucide` 的图标传进来。
+- `packages/*` 不 import `apps/*` 或 `scripts/*`。`packages/ui` 运行时代码只认相对路径、`nsh`、`nsh/base` 与下节的平台模块。基础图标在 `packages/ui/lib/icons.tsx`（39 个与 lucide `IconNode` 同结构的节点）。应用仍可把 `lucide` 的图标，或某个图标集（`nsh-icon`）的 SVG 图片传进来：凡是接受图标的地方都收 `IconSource`（`IconNode | string`）。
 - 组件集合只从 `scripts/registry/catalog.ts` 或 `catalog.generated.ts` 取。`packages/ui/index.ts` 手写导出，`catalog --check` 保证它覆盖每个组件。入口只给组件，加上应用自己搭面、转场、模糊带与滚动数字用的 `ThemedSurface`、`ThemeTransition`、`ProgressiveBlur` 与 `Roll`；`lib/` 的其余模块按自己的路径取（`@/lib/ui/<name>`，仓内 `packages/ui/lib/<name>`），不经过入口，免得模块内部的东西顺带成为公开面。
 - registry JSON 的形状只在 `packages/cli/src/utils/registry-schema.ts` 校验。`scripts/*` 可以把 `packages/cli/src/*` 当库 import。
 
