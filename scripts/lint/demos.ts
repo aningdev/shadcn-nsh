@@ -22,7 +22,7 @@ import path from "node:path";
 
 import { parseSync } from "oxc-parser";
 
-import { catalog } from "../registry/catalog";
+import { catalog, componentParts } from "../registry/catalog";
 
 const repo = path.resolve(import.meta.dir, "../..");
 
@@ -131,6 +131,12 @@ function axisMembers(node: Node, module: Module, out: { axis: string; type: Node
       break;
     case "TSTypeReference": {
       const name = (node.typeName as Node).name as string | undefined;
+      // `Live<T>` is the reactive wrapper around the same axis: the members are `T`'s.
+      if (name === "Live") {
+        const args = (node.typeArguments as Node | undefined)?.params as Node[] | undefined;
+        if (args?.[0]) axisMembers(args[0], module, out, depth + 1);
+        break;
+      }
       const found = name ? module.localTypes.get(name) : undefined;
       if (found) axisMembers(typeOf(found), module, out, depth + 1);
       break;
@@ -164,6 +170,11 @@ function literalValues(node: Node, module: Module, depth = 0, seen = new Set<str
       return literalValues(node.typeAnnotation as Node, module, depth + 1, seen);
     case "TSTypeReference": {
       const name = (node.typeName as Node).name as string | undefined;
+      // `Live<T>` is the reactive wrapper around the same axis: the values are `T`'s.
+      if (name === "Live") {
+        const args = (node.typeArguments as Node | undefined)?.params as Node[] | undefined;
+        return args?.[0] ? literalValues(args[0], module, depth + 1, seen) : [];
+      }
       const found = name ? module.localTypes.get(name) : undefined;
       if (!found || seen.has(name!)) return [];
       seen.add(name!);
@@ -276,10 +287,12 @@ function reads(node: Node | undefined, name: string): boolean {
  * attribute (`TONES.map((tone) => <Badge tone={tone} />)`). A string anywhere else — a label, a
  * title, a log line — is not coverage.
  */
-function demoLiterals(file: string): Set<string> {
+export function demoLiterals(file: string, parts: ReadonlySet<string>): Set<string> {
   const program = parse(file);
   const values = new Set<string>();
   const constants = new Map<string, Node>();
+  /** Components this demo defines: a wrapper may carry an axis to the part it wraps. */
+  const local = new Set<string>();
   const walk = (node: Node | undefined, visit: (node: Node) => void) => {
     if (!node || typeof node !== "object") return;
     visit(node);
@@ -293,6 +306,13 @@ function demoLiterals(file: string): Set<string> {
     const id = node.id as Node | undefined;
     if (node.type === "VariableDeclarator" && id?.type === "Identifier" && node.init) {
       constants.set(id.name as string, node.init as Node);
+      const init = node.init as Node;
+      if (init.type === "ArrowFunctionExpression" || init.type === "FunctionExpression") {
+        local.add(id.name as string);
+      }
+    }
+    if (node.type === "FunctionDeclaration" && id?.type === "Identifier") {
+      local.add(id.name as string);
     }
   });
 
@@ -327,9 +347,14 @@ function demoLiterals(file: string): Set<string> {
   };
 
   walk(program, (node) => {
-    if (node.type === "JSXAttribute") {
-      const axis = (node.name as Node | undefined)?.name as string | undefined;
-      if (axis && AXES.has(axis)) literals(node.value as Node | undefined);
+    if (node.type === "JSXOpeningElement") {
+      const tag = (node.name as Node | undefined)?.name as string | undefined;
+      if (!tag || (!parts.has(tag) && !local.has(tag))) return;
+      for (const attribute of (node.attributes as Node[] | undefined) ?? []) {
+        if (attribute.type !== "JSXAttribute") continue;
+        const axis = (attribute.name as Node | undefined)?.name as string | undefined;
+        if (axis && AXES.has(axis)) literals(attribute.value as Node | undefined);
+      }
       return;
     }
     if (node.type === "ObjectProperty" && node.key && !node.computed) {
@@ -374,7 +399,7 @@ function main(): void {
       problems.push(`${component.id}: no demo, but ${unique.length} axis values to show`);
       continue;
     }
-    const shown = demoLiterals(component.demo);
+    const shown = demoLiterals(component.demo, new Set(componentParts(component.uiFile)));
     checked += 1;
     for (const { axis, value } of unique) {
       if (!shown.has(value)) {

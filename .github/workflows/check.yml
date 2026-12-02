@@ -52,7 +52,7 @@ jobs:
           files="$(git diff --name-only "$BASE" HEAD)"
           echo "$files"
           matches() { grep -qE "$1" <<< "$files" && echo true || echo false; }
-          all='^(scripts/|\.github/workflows/check\.yml|\.github/actions/|package\.json|bun\.lock)'
+          all='^(scripts/|\.github/workflows/check\.yml|\.github/actions/|package\.json|bun\.lock|vite\.config\.ts|tsconfig\.base\.json)'
           # `nsh.json` decides what an installed app can import: the install test is the only place
           # that sees it, so a change to it is the install test's.
           install='^(packages/cli/|packages/ui/|packages/theme/|registry\.json|public/r/|nsh\.json)'
@@ -89,7 +89,7 @@ jobs:
         run: bun run prepare:types
 
       - name: Format and lint
-        run: bunx vp check
+        run: bunx vp check --deny-warnings
 
       - name: Catalog
         run: bun run catalog --check

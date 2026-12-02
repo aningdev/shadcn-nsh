@@ -17,10 +17,8 @@ import {
   type AccordionTriggerProps as BaseAccordionTriggerProps,
 } from "nsh/base";
 
-import { colors, motion } from "../theme";
-import { disclosurePanel, disclosureTriggerLook } from "./lib/disclosure";
-import { ChevronDown, ChevronRight, Icon } from "./lib/icons";
-import { motionClass } from "./lib/motion";
+import { motion } from "../theme";
+import { DisclosureChevron, disclosurePanel, disclosureTriggerLook } from "./lib/disclosure";
 import { RowLabel } from "./lib/rows";
 import { controlSize } from "./lib/sizes";
 import { joinClass } from "./lib/utils";
@@ -66,14 +64,6 @@ export type AccordionPanelProps = BaseAccordionPanelProps & {
   start?: number;
   /** Room after the content (`disclosurePanel`'s `end`). */
   end?: number;
-};
-
-/** The chevron's options. */
-type DisclosureChevronProps = {
-  /** Its own chevron points along the row and turns down as it opens (a collapsible's). */
-  open?: boolean;
-  /** Follow the trigger's `aria-expanded` instead (an accordion's). */
-  accordion?: boolean;
 };
 
 /** The stack of items. */
@@ -190,33 +180,5 @@ export function AccordionPanel(props: AccordionPanelProps) {
     >
       <View style={disclosurePanel({ start: props.start, end: props.end })}>{props.children}</View>
     </BaseAccordionPanel>
-  );
-}
-
-/**
- * The chevron at a trigger's trailing edge, muted, the size of a row's
- * icons (`controlSize.check`). A collapsible's (default) points along the
- * row and turns down as it opens (`open`), in a lane as wide as its stroke
- * (half its box), so it ends where the values below it end. An accordion's
- * (`accordion`) points down and turns up with its trigger's `aria-expanded`
- * (the trigger's `group` class), in its whole box. Both turn over the theme's
- * `motion.state`, at once with reduced motion.
- */
-export function DisclosureChevron(props: DisclosureChevronProps) {
-  const icon = controlSize.check;
-  return props.accordion ? (
-    <View
-      class={`${motionClass("transform")} group-aria-expanded:rotate-180`}
-      style={{ width: icon, height: icon, alignItems: "center", justifyContent: "center" }}
-    >
-      <Icon icon={ChevronDown} size={icon} tint={colors.mutedForeground} />
-    </View>
-  ) : (
-    <View
-      class={motionClass("transform")}
-      style={{ width: icon / 2, alignItems: "center", rotate: props.open ? "90deg" : "0deg" }}
-    >
-      <Icon icon={ChevronRight} size={icon} tint={colors.mutedForeground} />
-    </View>
   );
 }

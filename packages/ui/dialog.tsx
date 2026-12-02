@@ -2,23 +2,14 @@
 // wear it below. `nsh/base`'s `Dialog` is the box; what this file adds is its card.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
+import type { JSX, TextProps, ViewProps, ViewStyle } from "nsh";
 import { context, platform, safeArea, Scroll, signal, split, View, windowSize } from "nsh";
 import type { Signal } from "nsh";
 import { Dialog as BaseDialog, type DialogProps as BaseDialogProps } from "nsh/base";
 
-import {
-  colors,
-  rounded,
-  surface,
-  surfaceBorderWidth,
-  terminal,
-  font,
-  shape,
-  stroke,
-} from "../theme";
+import { colors, rounded, surface, surfaceBorderWidth, terminal, shape, stroke } from "../theme";
 import { Action, type ButtonProps } from "./button";
-import { backdrop } from "./lib/popup";
+import { backdrop, dialogText, dialogTitle } from "./lib/popup";
 import { createOpenState, type OpenState } from "./lib/state";
 import { AsText } from "./lib/utils";
 
@@ -272,25 +263,6 @@ export function dialogPage(): ViewStyle {
     gap: 0,
     boxShadow: "none",
     ...(terminal ? {} : { backgroundColor: colors.background }),
-  };
-}
-
-/** A card dialog's title (`dialogCard`): 17 points semibold with a pointer, 20 on a touch screen. */
-export function dialogTitle(): TextStyle {
-  return {
-    // density: the gallery's card title, 17 with a pointer and 20 on touch; no type role has either.
-    fontSize: pointer ? 17 : 20,
-    fontWeight: font.weight("title"),
-    color: colors.foreground,
-  };
-}
-
-/** A card dialog's text under its title: 13 points with a pointer, 15 on a touch screen, muted. */
-export function dialogText(): TextStyle {
-  return {
-    fontSize: font.size("body"),
-    lineHeight: font.lineHeight("body"),
-    color: colors.mutedForeground,
   };
 }
 

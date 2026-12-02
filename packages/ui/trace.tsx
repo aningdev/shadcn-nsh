@@ -19,7 +19,7 @@ import {
   shape,
   terminal,
 } from "../theme";
-import type { CollapsibleOpenChangeReason, CollapsibleProps } from "./collapsible";
+import type { DisclosureOpenChangeReason, DisclosureProps } from "./lib/disclosure";
 import { ChevronRight, Icon } from "./lib/icons";
 import { cssMotion, motionClass } from "./lib/motion";
 import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
@@ -54,7 +54,7 @@ export type TraceTitleProps = TextProps;
 export type TraceDescriptionProps = TextProps;
 
 /** The column of a line that opens onto its content. */
-export type TraceCollapsibleProps = CollapsibleProps;
+export type TraceCollapsibleProps = DisclosureProps;
 
 /** The row that opens a collapsible line. */
 export type TraceCollapsibleTriggerProps = {
@@ -209,7 +209,7 @@ export function TraceDescription(props: TraceDescriptionProps) {
  * trigger of a line's look.
  */
 export function TraceCollapsible(props: TraceCollapsibleProps) {
-  const state = createOpenState<CollapsibleOpenChangeReason>(props);
+  const state = createOpenState<DisclosureOpenChangeReason>(props);
   const status = signal<TraceStatus | undefined>(undefined);
   const value: TraceCollapsibleState = {
     ...state,

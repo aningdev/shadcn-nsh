@@ -23,8 +23,7 @@ import {
   terminal,
 } from "../theme";
 import { Action, type ButtonProps } from "./button";
-import { dialogText, dialogTitle } from "./dialog";
-import { backdrop } from "./lib/popup";
+import { backdrop, dialogText, dialogTitle } from "./lib/popup";
 import { createOpenState, type OpenState } from "./lib/state";
 import { AsText, joinClass } from "./lib/utils";
 

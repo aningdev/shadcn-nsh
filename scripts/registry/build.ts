@@ -1,8 +1,8 @@
 /**
  * `bun run registry:build`, defined once: write `public/r` from `registry.json` (and check each
- * item's imports match its registry dependencies), then format it. `bun run test:install` calls
- * the same function to build a fresh copy in a temporary directory, so the committed artifact
- * and what the test compares it with cannot be built two ways.
+ * item's imports match its registry dependencies), then format it in-process with oxfmt.
+ * `bun run test:install` calls the same function to build a fresh copy in a temporary directory,
+ * so the committed artifact and what the test compares it with cannot be built two ways.
  *
  * A copied file is the file itself, headers and credit line included: an app that reads a
  * copied file reads the same text as this repository.
@@ -10,10 +10,11 @@
  *   bun run registry:build
  *   bun run registry:build --check   # fail when the committed `public/r` is not what a build writes
  */
-import { spawnSync } from "node:child_process";
-import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+
+import { format } from "vite-plus/fmt";
 
 import { runBuild } from "../../packages/cli/src/commands/build";
 
@@ -34,17 +35,30 @@ export class StepFailure extends Error {
   }
 }
 
-/** Build `registry.json` into `output` (created if missing) and format it with `vp fmt`. */
+/**
+ * Format every `.json` in `dir` with oxfmt, the formatter `vp fmt` runs: `registry:build` writes
+ * items a reader opens, so they use the repository's formatting, and no external `vp` command is
+ * needed to rebuild or check them.
+ */
+async function formatRegistry(dir: string): Promise<void> {
+  for (const name of await readdir(dir)) {
+    if (!name.endsWith(".json")) continue;
+    const file = path.join(dir, name);
+    const source = await readFile(file, "utf8");
+    const formatted = await format(file, source);
+    if (formatted.errors.length > 0) {
+      const first = formatted.errors[0]!;
+      throw new StepFailure("registry format", `${file}: ${first.message}`);
+    }
+    if (formatted.code !== source) await writeFile(file, formatted.code, "utf8");
+  }
+}
+
+/** Build `registry.json` into `output` (created if missing), each item formatted as `vp fmt` would. */
 export async function buildRegistry(output: string): Promise<void> {
   const code = await runBuild("./registry.json", { cwd: repo, output });
   if (code !== 0) throw new StepFailure("registry build", `building ${output} exited ${code}`);
-  const format = spawnSync("vp", ["fmt", output], { cwd: repo, stdio: "inherit" });
-  if (format.error) {
-    throw new StepFailure("registry format", format.error.message, { cause: format.error });
-  }
-  if (format.status !== 0) {
-    throw new StepFailure("registry format", `\`vp fmt ${output}\` exited ${format.status}`);
-  }
+  await formatRegistry(output);
 }
 
 /** The files of `dir` and their contents, by name. */
@@ -58,23 +72,29 @@ async function contents(dir: string): Promise<Map<string, string>> {
 }
 
 /**
- * Build into a temporary directory and name every file of `public/r` that differs from it, is
- * missing, or is left over: a component edited after the last build ships its old source to apps.
+ * Name every file of `public/r` that differs from `built`, is missing, or is left over: a
+ * component edited after the last build ships its old source to apps.
+ */
+export async function compareRegistry(built: string): Promise<string[]> {
+  const [fresh, committed] = await Promise.all([
+    contents(built),
+    contents(path.join(repo, "public/r")),
+  ]);
+  return [...new Set([...fresh.keys(), ...committed.keys()])].sort().flatMap((name) => {
+    if (!committed.has(name)) return [`public/r/${name} is missing`];
+    if (!fresh.has(name)) return [`public/r/${name} is not built from registry.json`];
+    return fresh.get(name) === committed.get(name) ? [] : [`public/r/${name} is stale`];
+  });
+}
+
+/**
+ * Build into a temporary directory and compare it with the committed `public/r`.
  */
 async function checkRegistry(): Promise<string[]> {
   const fresh = await mkdtemp(path.join(tmpdir(), "registry-check-"));
   try {
     await buildRegistry(fresh);
-    const [built, committed] = await Promise.all([
-      contents(fresh),
-      contents(path.join(repo, "public/r")),
-    ]);
-    const names = [...new Set([...built.keys(), ...committed.keys()])].sort();
-    return names.flatMap((name) => {
-      if (!committed.has(name)) return [`public/r/${name} is missing`];
-      if (!built.has(name)) return [`public/r/${name} is not built from registry.json`];
-      return built.get(name) === committed.get(name) ? [] : [`public/r/${name} is stale`];
-    });
+    return await compareRegistry(fresh);
   } finally {
     await rm(fresh, { recursive: true, force: true });
   }

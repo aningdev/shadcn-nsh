@@ -14,6 +14,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { parseSync } from "oxc-parser";
+
 import type { Registry, RegistryItem } from "../../packages/cli/src/types";
 import {
   parseRegistry,
@@ -174,7 +176,7 @@ const GALLERY_EXEMPT: Readonly<Record<string, string>> = {};
  * The names a component file exports that a gallery fixture can draw: its parts, in PascalCase.
  * Look helpers (`plotGrid`), constants (`ALERT_ICON`) and types are not parts.
  */
-function componentParts(file: string): string[] {
+export function componentParts(file: string): string[] {
   if (!isFile(file)) return [];
   const source = fs.readFileSync(file, "utf8");
   const names = new Set<string>();
@@ -216,29 +218,24 @@ function galleryImports(cat: Catalog): GalleryImports {
   const uiDir = cat.paths.ui;
   for (const file of filesIn(cat.paths.gallery)) {
     if (!file.endsWith(".tsx")) continue;
-    const source = fs.readFileSync(path.join(cat.paths.gallery, file), "utf8");
-    for (const match of source.matchAll(
-      /import\s+(type\s+)?([\s\S]*?)\s+from\s+["']([^"']+)["']/g,
-    )) {
-      if (match[1]) continue;
-      const clause = match[2]!;
-      const specifier = match[3]!;
+    const at = path.join(cat.paths.gallery, file);
+    const { program } = parseSync(at, fs.readFileSync(at, "utf8"));
+    for (const statement of program.body) {
+      if (statement.type !== "ImportDeclaration" || statement.importKind === "type") continue;
+      const specifier = statement.source.value;
       const target =
-        specifier === `${NSH_NAME}/ui`
-          ? uiDir
-          : path.resolve(path.dirname(path.join(cat.paths.gallery, file)), specifier);
+        specifier === `${NSH_NAME}/ui` ? uiDir : path.resolve(path.dirname(at), specifier);
       if (target !== uiDir && !target.startsWith(`${uiDir}${path.sep}`)) continue;
       imports.modules.add(path.relative(cat.root, target).split(path.sep).join("/"));
-      if (/\*\s+as\s+[A-Za-z_$][\w$]*/.test(clause)) imports.everything = true;
-      const braced = /\{([\s\S]*?)\}/.exec(clause)?.[1];
-      if (!braced) continue;
-      for (const part of braced.split(",")) {
-        const name = part
-          .trim()
-          .replace(/^type\s+/, "")
-          .split(/\s+as\s+/)[0]!
-          .trim();
-        if (name) imports.names.add(name);
+      for (const part of statement.specifiers) {
+        if (part.type === "ImportNamespaceSpecifier") {
+          // Only the barrel (`shadcn-nsh/ui`) names every component; a namespace of one module
+          // (`lib/icons`) says nothing about the rest of the set.
+          if (target === uiDir) imports.everything = true;
+        } else if (part.type === "ImportSpecifier" && part.importKind !== "type") {
+          const imported = part.imported;
+          imports.names.add("name" in imported ? imported.name : imported.value);
+        }
       }
     }
   }

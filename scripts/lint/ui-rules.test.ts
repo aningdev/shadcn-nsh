@@ -80,6 +80,9 @@ const btn = control("button");`),
   test("ignores prose in comments", () => {
     expect(rules(`/** WinUI draws "material" with "#fff" here. */`)).toEqual([]);
     expect(rules(`// the material theme's 32×4`)).toEqual([]);
+    expect(rules(`/* across\n   lines "#fff"\n*/\nconst value = 1;`)).toEqual([]);
+    expect(rules(`const label = "Don't"; // "#fff"`)).toEqual([]);
+    expect(rules(`const url = "https://example.com"; // "#fff"`)).toEqual([]);
   });
 
   test("flags a fixed width the container cannot cap, and takes the marker", () => {
@@ -392,6 +395,9 @@ describe("exported docs", () => {
       "props-destructure",
     ]);
     expect(rules(`const Card = ({ title }: P) => title;`)).toEqual(["props-destructure"]);
+    expect(rules(`function Card(p: P) {\n  const { title } = p;\n}`)).toEqual([
+      "props-destructure",
+    ]);
   });
 
   test("leaves split props, non-component callbacks and marked lines", () => {

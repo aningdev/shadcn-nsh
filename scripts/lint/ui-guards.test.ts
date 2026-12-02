@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 
+import { fontLiteral } from "./ui-rules";
+
 /**
  * The guards that are not a line rule: a finish is handed out as a copy, a font family is never
  * written out, and a class transition always switches off under reduced motion. Colours and class
@@ -117,7 +119,6 @@ describe("class looks (a transition honors reduced motion)", () => {
 });
 
 describe("component sources (fonts and radius tokens)", () => {
-  const fontLiteral = /fontFamily\s*:\s*["']/;
   const legacyRadius = /\bradius-(?:control|container|modal)\b/;
   const paths = [...components, ...lib, ...demos];
 

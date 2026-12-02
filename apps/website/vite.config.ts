@@ -137,7 +137,7 @@ function devGzip(): Plugin {
           res.removeHeader("content-length");
           res.setHeader("content-encoding", encodingMethod);
           const vary = res.getHeader("vary");
-          res.setHeader("vary", vary ? `${vary}, Accept-Encoding` : "Accept-Encoding");
+          res.setHeader("vary", vary ? `${String(vary)}, Accept-Encoding` : "Accept-Encoding");
           compressor =
             encodingMethod === "br"
               ? createBrotliCompress({

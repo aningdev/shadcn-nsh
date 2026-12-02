@@ -21,7 +21,19 @@ const ignoreFmt = [
 ];
 // Docs types authority is `check:docs` (the site's own tsconfig + tsc), which
 // knows Vite's `import.meta.env` and the Fumadocs MDX collections.
-const ignoreLint = [...ignoreVendored, "apps/website/**"];
+const ignoreLint = [
+  ...ignoreVendored,
+  // The docs site's own TSX is type checked by `check:docs`, whose tsconfig knows Vite's
+  // `import.meta.env` and the Fumadocs MDX collections. The demos are NSH views, not React: an
+  // NSH body runs once and the keyed iterator is `<Each>`, so `react/jsx-key`,
+  // `react/immutability` and the refs rules report patterns NSH expresses on purpose.
+  // `check:ui` and `check:pages` own their rules. The site's scripts are ordinary TS and are linted.
+  "apps/website/src/**",
+  "apps/website/content/**",
+  "apps/website/public/**",
+  "apps/website/.output/**",
+  "apps/website/demos/**",
+];
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
@@ -50,10 +62,15 @@ export default defineConfig({
         files: ["packages/ui/progress.tsx"],
         rules: { "typescript/no-floating-promises": "off" },
       },
-      // showcase animations.tsx and gestures.tsx (the Gallery's Animations and Gestures scenes): a `let`
-      // in the body is reassigned from callbacks. An NSH body runs once, so no later render can disagree.
+      // showcase App.tsx, animations.tsx and gestures.tsx: a `let` in the body is reassigned from
+      // callbacks (a ref, a layout or a scroll handler). An NSH body runs once, so no later render
+      // can disagree.
       {
-        files: ["apps/showcase/demos/animations.tsx", "apps/showcase/demos/gestures.tsx"],
+        files: [
+          "apps/showcase/App.tsx",
+          "apps/showcase/demos/animations.tsx",
+          "apps/showcase/demos/gestures.tsx",
+        ],
         rules: { "react/immutability": "off" },
       },
       // emoji-picker.tsx: tabs mapped without keys; a ref callback assigns a `let` declared in the body.
@@ -71,9 +88,5 @@ export default defineConfig({
 
   staged: {
     "*": "vp check --fix",
-  },
-  test: {
-    include: ["**/tests/**/*.test.{ts,tsx}"],
-    exclude: ["**/node_modules/**", "**/.git/**", "tests/browser/**"],
   },
 });
