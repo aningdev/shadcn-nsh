@@ -60,7 +60,10 @@ export function NumberInput(props: NumberInputProps) {
     "accessibilityLabel",
   ]);
   const focused = signal(false);
-  const field = joinFieldState({ invalid: props.invalid, disabled: props.disabled });
+  const field = joinFieldState({
+    invalid: () => !!props.invalid,
+    disabled: () => !!props.disabled,
+  });
   const fieldRef = signal<NumberInputRef | undefined>(undefined);
   const key = useLabelTarget(() => props.id, {
     focus: () => {

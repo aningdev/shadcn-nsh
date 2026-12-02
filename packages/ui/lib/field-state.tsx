@@ -120,12 +120,13 @@ export function useFieldTarget(): FieldTargetSlot | undefined {
 }
 
 /** Joins a control's own state with the field's: either one marks it. */
-export function joinFieldState(own: { invalid?: Live<boolean>; disabled?: Live<boolean> }) {
+/** The control's own flags are accessors: a value read here would keep the one it had at mount. */
+export function joinFieldState(own: { invalid?: () => boolean; disabled?: () => boolean }) {
   const field = useFieldState();
   return {
     horizontal: () => field.horizontal(),
-    invalid: () => !!read(own.invalid) || field.invalid(),
-    disabled: () => !!read(own.disabled) || field.disabled(),
+    invalid: () => !!own.invalid?.() || field.invalid(),
+    disabled: () => !!own.disabled?.() || field.disabled(),
     target: field.target,
     describes: field.describes,
   };

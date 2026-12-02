@@ -50,8 +50,8 @@ export function Label(props: LabelProps) {
     "style",
     "onPress",
   ]);
-  const field = joinFieldState({ disabled: props.disabled });
-  const look = labelLook({ disabled: field.disabled() });
+  const field = joinFieldState({ disabled: () => !!props.disabled });
+  const look = labelLook({ disabled: field.disabled });
   const kids = props.children;
   useLabelPublish(
     () => props.htmlFor,
@@ -86,7 +86,7 @@ interface LabelLook {
 /** Options of `labelLook`. */
 interface LabelLookOptions {
   /** The control beside it is off: the label dims with it, as shadcn's `peer-disabled` does. */
-  disabled?: boolean;
+  disabled?: () => boolean;
 }
 
 /**
@@ -102,7 +102,7 @@ function labelLook(o?: LabelLookOptions): LabelLook {
         flexDirection: "row",
         alignItems: "center",
         gap: 8,
-        opacity: o?.disabled ? feedback.disabled.contentOpacity : 1,
+        opacity: o?.disabled?.() ? feedback.disabled.contentOpacity : 1,
       };
     },
     get text(): TextStyle {

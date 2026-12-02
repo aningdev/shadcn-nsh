@@ -116,26 +116,22 @@ export function AccordionTrigger(props: AccordionTriggerProps) {
     start: props.start,
     disabled: () => Boolean(props.disabled),
   });
-  const row = (
+  // Read once, here in the body: a string is a `RowLabel` (it takes the room left), anything else
+  // keeps its own width. Each branch below builds its own row from these parts.
+  const kids = props.children;
+  const parts = Array.isArray(kids) ? kids : [kids];
+  const row = () => (
     <View style={{ flexDirection: "row", alignItems: "center", flexGrow: 1, gap: controlSize.gap }}>
-      {(() => {
-        // Read once, here where the title is drawn (`marker.tsx` reads in the same shape): a
-        // string is a `RowLabel` (it takes the room left), anything else keeps its own width.
-        const kids = props.children;
-        const parts = Array.isArray(kids) ? kids : [kids];
-        return (
-          <Each of={parts} key="index">
-            {(part) => {
-              const child = part();
-              return typeof child === "string" ? (
-                <RowLabel label={child} strong />
-              ) : (
-                <If when={child != null}>{child}</If>
-              );
-            }}
-          </Each>
-        );
-      })()}
+      <Each of={parts} key="index">
+        {(part) => {
+          const child = part();
+          return typeof child === "string" ? (
+            <RowLabel label={child} strong />
+          ) : (
+            <If when={child != null}>{child}</If>
+          );
+        }}
+      </Each>
       <DisclosureChevron accordion />
     </View>
   );
@@ -143,14 +139,30 @@ export function AccordionTrigger(props: AccordionTriggerProps) {
   // height is the theme's (`listRow`), so the row follows a theme chosen after it was mounted.
 
   // A trigger of its own disabled is a row, not the item's button: `nsh/base` stops the presses of
-  // a disabled item, and takes nothing from a trigger that only dims.
-  if (props.disabled) {
-    return (
-      <View
-        accessible
-        role="button"
-        accessibilityLabel={props.accessibilityLabel ?? undefined}
-        accessibilityState={{ disabled: true }}
+  // a disabled item, and takes nothing from a trigger that only dims. The branch follows the prop.
+  return (
+    <If
+      when={!props.disabled}
+      else={
+        <View
+          accessible
+          role="button"
+          accessibilityLabel={props.accessibilityLabel ?? undefined}
+          accessibilityState={{ disabled: true }}
+          class={joinClass(look.class, props.class)}
+          classList={props.classList}
+          style={[look.style, props.style ?? null]}
+          hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
+          activeStyle={[look.activeStyle, props.activeStyle ?? null]}
+          focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
+          disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
+        >
+          {row()}
+        </View>
+      }
+    >
+      <BaseAccordionTrigger
+        {...rest}
         class={joinClass(look.class, props.class)}
         classList={props.classList}
         style={[look.style, props.style ?? null]}
@@ -159,23 +171,9 @@ export function AccordionTrigger(props: AccordionTriggerProps) {
         focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
         disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
       >
-        {row}
-      </View>
-    );
-  }
-  return (
-    <BaseAccordionTrigger
-      {...rest}
-      class={joinClass(look.class, props.class)}
-      classList={props.classList}
-      style={[look.style, props.style ?? null]}
-      hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
-      activeStyle={[look.activeStyle, props.activeStyle ?? null]}
-      focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
-      disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
-    >
-      {row}
-    </BaseAccordionTrigger>
+        {row()}
+      </BaseAccordionTrigger>
+    </If>
   );
 }
 

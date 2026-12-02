@@ -41,7 +41,7 @@ export const ALERT_ICON = 16;
 export function Alert(props: AlertProps) {
   const [, rest] = split(props, ["variant", "children", "class", "classList", "style"]);
   return (
-    <AlertVariantContext.Provider value={props.variant ?? "default"}>
+    <AlertVariantContext.Provider value={() => props.variant ?? "default"}>
       <View
         {...rest}
         role="alert"
@@ -57,13 +57,14 @@ export function Alert(props: AlertProps) {
 
 /** An alert's title, one line above its note: `destructive` puts it in the danger tone. */
 export function AlertTitle(props: AlertTitleProps) {
+  const variant = AlertVariantContext();
   const [, rest] = split(props, ["children", "class", "classList", "style"]);
   return (
     <Text
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[alertLook().title(AlertVariantContext()), props.style ?? null]}
+      style={[alertLook().title(variant()), props.style ?? null]}
     >
       {props.children}
     </Text>
@@ -76,6 +77,7 @@ export function AlertTitle(props: AlertTitleProps) {
  * the ink the app gives it.
  */
 export function AlertDescription(props: AlertDescriptionProps) {
+  const variant = AlertVariantContext();
   const [, rest] = split(props, ["children", "class", "classList", "style"]);
   return (
     <View
@@ -84,7 +86,7 @@ export function AlertDescription(props: AlertDescriptionProps) {
       classList={props.classList}
       style={[alertLook().descriptionFrame(), props.style ?? null]}
     >
-      <AsText style={alertLook().descriptionText(AlertVariantContext())}>{props.children}</AsText>
+      <AsText style={alertLook().descriptionText(variant())}>{props.children}</AsText>
     </View>
   );
 }
@@ -96,7 +98,7 @@ export function AlertDescription(props: AlertDescriptionProps) {
  * color, which the title and the note inherit); a native text inherits nothing, so the root hands
  * it down itself.
  */
-const AlertVariantContext = context<AlertVariant>("default");
+const AlertVariantContext = context<() => AlertVariant>(() => "default");
 
 /** The room inside an alert, and the gap between its icon and its text. */
 const pad = 16;

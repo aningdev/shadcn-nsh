@@ -119,17 +119,19 @@ export function CollapsibleTrigger(props: CollapsibleTriggerProps) {
     start: props.start,
     disabled: () => Boolean(props.disabled),
   });
-  const disabled = Boolean(props.disabled);
   ctx.trigger.set(
     <View
       {...rest}
       accessible
       role="button"
       accessibilityLabel={props.accessibilityLabel ?? undefined}
-      accessibilityState={{ expanded: ctx.open(), disabled }}
+      accessibilityState={{ expanded: ctx.open(), disabled: Boolean(props.disabled) }}
       class={joinClass(look.class, props.class)}
       classList={props.classList}
-      onPress={disabled ? undefined : () => ctx.setOpen(!ctx.open())}
+      disabled={Boolean(props.disabled)}
+      onPress={() => {
+        if (!props.disabled) ctx.setOpen(!ctx.open());
+      }}
       style={[look.style, props.style ?? null]}
       hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
       activeStyle={[look.activeStyle, props.activeStyle ?? null]}

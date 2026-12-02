@@ -94,7 +94,10 @@ export function Input(props: InputProps) {
     "onBlur",
   ]);
   const focused = signal(false);
-  const field = joinFieldState({ invalid: props.invalid, disabled: props.disabled });
+  const field = joinFieldState({
+    invalid: () => !!props.invalid,
+    disabled: () => !!props.disabled,
+  });
   const fieldRef = signal<InputRef | undefined>(undefined);
   const key = useLabelTarget(() => props.id, {
     focus: () => {

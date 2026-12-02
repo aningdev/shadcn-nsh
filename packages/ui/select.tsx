@@ -232,7 +232,10 @@ export function Select(props: SelectProps) {
  */
 export function SelectTrigger(props: SelectTriggerProps) {
   const ctx = useSelect();
-  const field = joinFieldState({ invalid: props.invalid, disabled: ctx.root.disabled });
+  const field = joinFieldState({
+    invalid: () => !!props.invalid,
+    disabled: () => !!ctx.root.disabled,
+  });
   const pickerRef = signal<ViewRef | undefined>(undefined);
   const key = useLabelTarget(() => props.id, {
     focus: () => {
@@ -754,7 +757,7 @@ function titleOf(ctx: SelectContextValue): string {
 function triggerOf(ctx: SelectContextValue): JSX.Element {
   const trigger = ctx.trigger.get();
   if (trigger) return trigger;
-  const field = joinFieldState({ disabled: ctx.root.disabled });
+  const field = joinFieldState({ disabled: () => !!ctx.root.disabled });
   const describedBy = useFieldDescribedBy();
   return (
     <Picker

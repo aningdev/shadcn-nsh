@@ -155,7 +155,10 @@ export function DatePicker(props: DatePickerProps) {
 /** The pressed field: a `DateTrigger` that follows the root's open state, value and `disabled`. */
 export function DatePickerTrigger(props: DatePickerTriggerProps) {
   const ctx = useDatePicker();
-  const field = joinFieldState({ invalid: props.invalid, disabled: ctx.root.disabled });
+  const field = joinFieldState({
+    invalid: () => !!props.invalid,
+    disabled: () => !!ctx.root.disabled,
+  });
   const triggerRef = signal<ViewRef | undefined>(undefined);
   // The field's one control: its label's text is the trigger's name, and a press on the label
   // focuses the trigger.
@@ -209,7 +212,7 @@ export function DatePickerTrigger(props: DatePickerTriggerProps) {
 export function DatePickerContent(props: DatePickerContentProps) {
   const ctx = useDatePicker();
   const children = props.children;
-  const field = joinFieldState({ disabled: ctx.root.disabled });
+  const field = joinFieldState({ disabled: () => !!ctx.root.disabled });
   // A `DatePickerTrigger` is the field's control, and names it. Without one the content is, so
   // a `FieldLabel` names the system picker: it registers only while no trigger is there.
   const key = useLabelTarget(() => undefined, { when: () => ctx.triggerInfo() == null });
@@ -406,7 +409,7 @@ function systemDatePlan(
 function triggerOf(ctx: DatePickerContextValue): JSX.Element {
   const trigger = ctx.trigger.get();
   if (trigger) return trigger;
-  const field = joinFieldState({ disabled: ctx.root.disabled });
+  const field = joinFieldState({ disabled: () => !!ctx.root.disabled });
   return (
     <DateTrigger
       title={titleOf(ctx)}

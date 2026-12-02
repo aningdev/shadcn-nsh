@@ -60,7 +60,10 @@ export function OtpInput(props: OtpInputProps) {
     "caretStyle",
     "accessibilityLabel",
   ]);
-  const field = joinFieldState({ invalid: props.invalid, disabled: props.disabled });
+  const field = joinFieldState({
+    invalid: () => !!props.invalid,
+    disabled: () => !!props.disabled,
+  });
   const fieldRef = signal<OtpInputRef | undefined>(undefined);
   const key = useLabelTarget(() => props.id, {
     focus: () => {

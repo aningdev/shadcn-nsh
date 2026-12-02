@@ -78,7 +78,10 @@ export function Checkbox(props: CheckboxProps) {
     "accessibilityDescribedBy",
   ]);
   const scale = choiceScales[props.size ?? "default"];
-  const field = joinFieldState({ invalid: props.invalid, disabled: props.disabled });
+  const field = joinFieldState({
+    invalid: () => !!props.invalid,
+    disabled: () => !!props.disabled,
+  });
   const change: NonNullable<CheckboxProps["onChange"]> = (event) => {
     if (!field.disabled()) selectionHaptic();
     props.onChange?.(event);

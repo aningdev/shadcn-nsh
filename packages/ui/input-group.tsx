@@ -121,7 +121,10 @@ export function InputGroup(props: InputGroupProps) {
   ]);
   const input = signal<InputRef | undefined>(undefined);
   const hasKeys = signal(false);
-  const field = joinFieldState({ invalid: props.invalid, disabled: props.disabled });
+  const field = joinFieldState({
+    invalid: () => !!props.invalid,
+    disabled: () => !!props.disabled,
+  });
   const look = inputGroupLook({
     invalid: field.invalid,
     disabled: field.disabled,

@@ -66,7 +66,7 @@ export function ButtonGroup(props: ButtonGroupProps) {
   const [, rest] = split(props, ["orientation", "style", "class", "classList"]);
   const orientation = () => props.orientation ?? "horizontal";
   return (
-    <OrientationContext.Provider value={orientation()}>
+    <OrientationContext.Provider value={orientation}>
       <View
         {...rest}
         role="group"
@@ -105,8 +105,9 @@ export function ButtonGroupText(props: ButtonGroupTextProps) {
  */
 export function ButtonGroupSeparator(props: ButtonGroupSeparatorProps) {
   const [, rest] = split(props, ["orientation", "style", "class", "classList"]);
+  const group = OrientationContext();
   const orientation = () =>
-    props.orientation ?? (OrientationContext() === "vertical" ? "horizontal" : "vertical");
+    props.orientation ?? (group() === "vertical" ? "horizontal" : "vertical");
   return (
     <Separator
       {...rest}
@@ -129,7 +130,7 @@ export function buttonGroupItem(
   position: ButtonGroupPosition,
   orientation?: ButtonGroupOrientation,
 ): ViewStyle {
-  return buttonGroupLook().item(orientation ?? OrientationContext(), position);
+  return buttonGroupLook().item(orientation ?? OrientationContext()(), position);
 }
 
 // Private helpers. The look is not exported: a caller joins with `buttonGroupItem`.
@@ -138,7 +139,7 @@ export function buttonGroupItem(
  * The group the parts under a `ButtonGroup` sit in: the join is the buttons' own, but the
  * separator turns with the group, so the root hands its orientation down.
  */
-const OrientationContext = context<ButtonGroupOrientation>("horizontal");
+const OrientationContext = context<() => ButtonGroupOrientation>(() => "horizontal");
 
 /** A group's parts as the styles they wear. Private: the shells and `buttonGroupItem` spread them. */
 interface ButtonGroupLook {
