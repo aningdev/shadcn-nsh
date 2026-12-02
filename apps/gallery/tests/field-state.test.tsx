@@ -30,7 +30,7 @@ test("a Field's invalid state colours its label and description in the danger to
   const tone = danger(app.texts());
   expect(app.spanStyle("text:Name").color).not.toBe(tone);
   await app.press("text:Invalid");
-  await app.wait(50);
+  await app.waitUntil(() => app.spanStyle("text:Name").color === tone);
   expect(app.spanStyle("text:Name").color).toBe(tone);
   expect(app.spanStyle("text:As it appears on the card.").color).toBe(tone);
   for (const id of controls) expect(app.enabled(id)).toBe(true);
@@ -39,7 +39,6 @@ test("a Field's invalid state colours its label and description in the danger to
 test("a Field's disabled state disables every control in it, and they ignore presses", async () => {
   const app = await open("./field-state.fixture.tsx", tall);
   await app.press("text:Disabled");
-  await app.wait(50);
   for (const id of controls) expect(app.enabled(id)).toBe(false);
   expect(app.enabled(colorTrigger)).toBe(false);
   expect(app.accessibility(combobox)?.disabled).toBe(true);
@@ -63,11 +62,10 @@ test("a Field's disabled state disables every control in it, and they ignore pre
   expect(app.texts()).toContain("color=#ff0000ff");
 
   await app.press("text:Plain");
-  await app.wait(50);
   for (const id of controls) expect(app.enabled(id)).toBe(true);
   expect(app.enabled(colorTrigger)).toBe(true);
   await app.press("id:check");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("checked=true"));
   expect(app.texts()).toContain("checked=true");
 });
 
@@ -75,7 +73,7 @@ test("a Select's trigger takes the field's description, and its error while the 
   const app = await open("./field-state.fixture.tsx", tall);
   expect(app.accessibility("id:select")?.description).toBe("As it appears on the card.");
   await app.press("text:Invalid");
-  await app.wait(50);
+  await app.waitUntil(() => app.accessibility("id:select")?.description === "Enter a valid name.");
   expect(app.accessibility("id:select")?.description).toBe("Enter a valid name.");
 });
 
@@ -95,7 +93,6 @@ test("every field control takes the field's description, and its error while inv
     described.filter((id) => app.accessibility(id)?.description !== "As it appears on the card."),
   ).toEqual([]);
   await app.press("text:Invalid");
-  await app.wait(300);
   expect(
     described.filter((id) => app.accessibility(id)?.description !== "Enter a valid name."),
   ).toEqual([]);
@@ -105,6 +102,6 @@ test("a Label htmlFor presses a Combobox with that id open", async () => {
   const app = await open("./field-state.fixture.tsx", tall);
   expect(app.accessibility(combobox)?.expanded).toBe(false);
   await app.press("id:combo-label");
-  await app.wait(50);
+  await app.waitUntil(() => app.accessibility(combobox)?.expanded === true);
   expect(app.accessibility(combobox)?.expanded).toBe(true);
 });

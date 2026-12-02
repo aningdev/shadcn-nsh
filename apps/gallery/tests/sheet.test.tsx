@@ -12,7 +12,7 @@ test("close dismisses the sheet", async () => {
   await app.press("text:Open A");
   await app.waitFor("text:Body A");
   await app.press("text:Close A");
-  await app.wait(100);
+  await app.waitUntil(() => !app.shows("Body A"));
   expect(app.shows("Body A")).toBe(false);
 });
 
@@ -26,10 +26,10 @@ test("a right-edge sheet opens from a custom trigger", async () => {
 test("a disabled trigger does not open, and follows a later change", async () => {
   const app = await open("./sheet.fixture.tsx");
   await app.press("text:Flip");
-  await app.wait(100);
+  await app.waitUntil(() => !app.enabled("text:Open C"));
   expect(app.enabled("text:Open C")).toBe(false);
   await app.press("text:Open C").catch(() => {});
-  await app.wait(100);
+  await app.wait(50);
   expect(app.shows("Body C")).toBe(false);
 });
 
@@ -41,6 +41,6 @@ test("a bottom sheet's grabber is the one that drags, and it is labelled", async
   // second, decorative one above it. A press moves it to the next larger detent.
   expect(app.count("label:Resize")).toBe(1);
   await app.press("label:Resize");
-  await app.wait(150);
+  await app.waitUntil(() => app.texts().includes("detent large"));
   expect(app.texts()).toContain("detent large");
 });

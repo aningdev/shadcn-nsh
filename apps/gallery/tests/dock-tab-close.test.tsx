@@ -7,7 +7,7 @@ test("a DockTab with onClose draws a close button, and a tab without one has non
   expect(app.shows("label:Close Guide")).toBe(false);
   await app.hover("id:tab-readme");
   await app.press("label:Close Readme");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("closed=readme"));
   expect(app.texts()).toContain("closed=readme");
   expect(app.shows("id:tab-readme")).toBe(false);
 });

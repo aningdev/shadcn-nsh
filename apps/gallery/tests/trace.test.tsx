@@ -6,7 +6,7 @@ test("a collapsible line opens onto its content and closes again", async () => {
   await app.press("text:Thought for");
   await app.waitFor("text:The tide is low at noon.");
   await app.press("text:Thought for");
-  await app.wait(300);
+  await app.waitUntil(() => !app.shows("text:The tide is low at noon."));
   expect(app.shows("text:The tide is low at noon.")).toBe(false);
 });
 
@@ -32,7 +32,7 @@ test("a collapsible chevron rotates on open with motion enabled", async () => {
   await app.waitFor("text:The tide is low at noon.");
   expect(app.accessibility("label:Thought trigger")?.expanded).toBe(true);
   await app.press("label:Thought trigger");
-  await app.wait(300);
+  await app.waitUntil(() => app.accessibility("label:Thought trigger")?.expanded === false);
   expect(app.accessibility("label:Thought trigger")?.expanded).toBe(false);
 });
 
@@ -47,7 +47,7 @@ test("a disabled TraceCollapsibleTrigger blocks presses, applies disabledStyle, 
   expect(app.shows("text:Unlocked details.")).toBe(false);
 
   await app.press("text:Toggle lock");
-  await app.wait(50);
+  await app.waitUntil(() => app.enabled("label:Locked trigger") === true);
   expect(app.enabled("label:Locked trigger")).toBe(true);
   expect(app.accessibility("label:Locked trigger")?.disabled).toBe(false);
   expect(app.viewStyle("label:Locked trigger")?.effectiveOpacity).toBe(1);

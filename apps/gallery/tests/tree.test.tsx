@@ -10,24 +10,24 @@ test("a Tree expands from a press, skips a disabled row, and acts on a leaf", as
   expect(has(app.texts(), "expanded=src")).toBe(true);
   expect(has(app.texts(), "selected=src")).toBe(true);
   await app.keyboard.press("down");
-  await app.wait(50);
+  await app.waitUntil(() => has(app.texts(), "selected=main"));
   expect(has(app.texts(), "selected=main")).toBe(true);
   await app.keyboard.press("down");
-  await app.wait(50);
+  await app.waitUntil(() => has(app.texts(), "selected=lib"));
   expect(has(app.texts(), "selected=lib")).toBe(true);
   await app.keyboard.press("enter");
-  await app.wait(50);
+  await app.waitUntil(() => has(app.texts(), "action=lib"));
   expect(has(app.texts(), "action=lib")).toBe(true);
 });
 
 test("Right expands a Tree folder, and a disabled Tree takes no press", async () => {
   const app = await open("./tree.fixture.tsx", { platform: "macos", reducedMotion: true });
   await app.press("text:notes.txt");
-  await app.wait(50);
+  await app.waitUntil(() => has(app.texts(), "selected=notes"));
   expect(has(app.texts(), "selected=notes")).toBe(true);
   await app.keyboard.press("up");
   await app.keyboard.press("right");
-  await app.wait(50);
+  await app.waitUntil(() => has(app.texts(), "expanded=src"));
   expect(has(app.texts(), "expanded=src")).toBe(true);
   expect(has(app.texts(), "selected=src")).toBe(true);
   await expect(app.press("text:Locked folder")).rejects.toMatchObject({

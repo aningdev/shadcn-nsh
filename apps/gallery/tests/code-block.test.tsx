@@ -8,7 +8,7 @@ test("copy writes the value to the clipboard, flips to Copied, and flips back af
   await app.waitFor("label:Copied");
   expect(app.clipboardItem()?.text).toBe("const a = 1;\nconst b = 2;");
   expect(app.shows("label:Copy")).toBe(false);
-  await app.wait(2200);
+  await app.waitUntil(() => app.shows("label:Copy"));
   expect(app.shows("label:Copy")).toBe(true);
   expect(app.shows("label:Copied")).toBe(false);
 });
@@ -53,7 +53,9 @@ test("a highlighted block follows a new string child", async () => {
 test("Select All takes the whole block through the content's ref", async () => {
   const app = await open("./code-block.fixture.tsx", { platform: "macos", reducedMotion: true });
   await app.press("id:select-all");
-  await app.wait(50);
+  await app.waitUntil(() =>
+    (app.texts().find((line) => line.startsWith("selected=")) ?? "").includes("const a = 1;"),
+  );
   const selected = app
     .texts()
     .find((line) => line.startsWith("selected="))

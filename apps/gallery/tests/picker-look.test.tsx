@@ -6,9 +6,9 @@ test("an off picker trigger dims through its disabled state", async () => {
   const lit = app.viewStyle("label:Trigger")?.opacity;
   expect(lit).not.toBe(0.5);
   await app.press("text:Turn it off");
-  await app.wait(50);
+  await app.waitUntil(() => app.viewStyle("label:Trigger")?.opacity === 0.5);
   expect(app.viewStyle("label:Trigger")?.opacity).toBe(0.5);
   await app.press("text:Turn it off");
-  await app.wait(50);
+  await app.waitUntil(() => app.viewStyle("label:Trigger")?.opacity === lit);
   expect(app.viewStyle("label:Trigger")?.opacity).toBe(lit);
 });

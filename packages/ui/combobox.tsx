@@ -732,18 +732,23 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
               ),
               ...(read(o?.invalid) ? buttonTriggerEdge(colors.destructive) : {}),
             }
-          : {
-              ...fieldCorners(field),
-              ...fieldEdgeWidths(field),
-              ...(field.ground ? { backgroundColor: field.ground } : {}),
-              ...insetShade(),
-              ...(read(open) && !read(o?.invalid) && fieldHasUniformEdge(field)
-                ? { borderColor: colors.faint }
-                : read(o?.invalid)
-                  ? { borderColor: colors.destructive }
-                  : fieldRestEdge(field, field.shadow)),
-            }),
+          : read(o?.disabled) && feedback.disabled.replaceFace
+            ? feedback.disabled.style
+            : {
+                ...fieldCorners(field),
+                ...fieldEdgeWidths(field),
+                ...(field.ground ? { backgroundColor: field.ground } : {}),
+                ...insetShade(),
+                ...(read(open) && !read(o?.invalid) && fieldHasUniformEdge(field)
+                  ? { borderColor: colors.faint }
+                  : read(o?.invalid)
+                    ? { borderColor: colors.destructive }
+                    : fieldRestEdge(field, field.shadow)),
+              }),
         ...focusOutline(field.focusLine, fieldFocusTone(field, !!read(o?.invalid))),
+        ...(read(o?.disabled) && !feedback.disabled.replaceFace
+          ? { opacity: feedback.disabled.contentOpacity }
+          : {}),
         transitionProperty: reduceMotion()
           ? "none"
           : button
@@ -803,6 +808,9 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
         flex: 1,
         minWidth: 40,
         height: fieldSize.height - fieldEdgeThickness(control("field")),
+        ...(read(o?.disabled) && feedback.disabled.replaceFace
+          ? { color: feedback.disabled.ink }
+          : {}),
         ...inputOutline(),
       };
     },

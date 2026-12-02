@@ -7,7 +7,14 @@ test("a field's labels follow the scheme", async () => {
   const seen: string[] = [];
   for (const scheme of ["light", "dark"] as const) {
     await app.setColorScheme(scheme);
-    await app.wait(50);
+    await app.waitUntil(
+      () =>
+        app.spanStyle("text:Title").color ===
+        app
+          .texts()
+          .find((t) => t.startsWith("ink:"))
+          ?.slice(4),
+    );
     const ink = app
       .texts()
       .find((t) => t.startsWith("ink:"))

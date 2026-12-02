@@ -7,7 +7,7 @@ test("a Scrollbar follows a scroll of the list it names", async () => {
   const app = await open("./scrollbar.fixture.tsx");
   expect(find(app.texts(), "offset=")).toBe("0");
   await app.scroll("label:Inbox", 80);
-  await app.wait(50);
+  await app.waitUntil(() => Number(find(app.texts(), "offset=")) > 0);
   const next = Number(find(app.texts(), "offset="));
   expect(next).toBeGreaterThan(0);
 });
@@ -15,7 +15,7 @@ test("a Scrollbar follows a scroll of the list it names", async () => {
 test("a Scrollbar thumb drag moves that list", async () => {
   const app = await open("./scrollbar.fixture.tsx");
   await app.drag("label:Messages", { y: 40 });
-  await app.wait(50);
+  await app.waitUntil(() => Number(find(app.texts(), "offset=")) > 0);
   const next = Number(find(app.texts(), "offset="));
   expect(next).toBeGreaterThan(0);
 });

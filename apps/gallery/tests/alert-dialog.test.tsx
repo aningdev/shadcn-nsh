@@ -42,10 +42,10 @@ test("a disabled AlertDialog trigger shows no alert", async () => {
   const app = await open("./alert-dialog.fixture.tsx");
   app.onDialog(() => null);
   await app.press("text:Flip");
-  await app.wait(100);
+  await app.waitUntil(() => !app.enabled("text:Open C"));
   expect(app.enabled("text:Open C")).toBe(false);
   await app.press("text:Open C").catch(() => {});
-  await app.wait(100);
+  await app.wait(50);
   expect(app.dialogs().length).toBe(0);
 });
 

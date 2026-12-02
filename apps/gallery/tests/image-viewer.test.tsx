@@ -15,7 +15,7 @@ test("the close button closes it", async () => {
   await app.press("text:Open photo");
   await app.waitFor("text:A sunrise over the pad");
   await app.press("label:Close");
-  await app.wait(100);
+  await app.waitUntil(() => !app.shows("text:A sunrise over the pad"));
   expect(app.shows("text:A sunrise over the pad")).toBe(false);
   expect(app.texts()).toContain("closes 1");
 });
@@ -25,7 +25,7 @@ test("Escape closes it", async () => {
   await app.press("text:Open photo");
   await app.waitFor("text:A sunrise over the pad");
   await app.keyboard.press("escape");
-  await app.wait(250);
+  await app.waitUntil(() => !app.shows("text:A sunrise over the pad"));
   expect(app.shows("text:A sunrise over the pad")).toBe(false);
   expect(app.texts()).toContain("closes 1");
 });

@@ -13,7 +13,7 @@ test("a control with a string child is found and pressed by its role and text", 
   await app.press("role:tab[Profile]");
   await app.press("role:tab[Account]");
   await app.press("role:button[What it is called]");
-  await app.wait(100);
+  await app.waitUntil(() => app.shows("text:saved agreed followed archived account answered"));
   expect(app.shows("text:saved agreed followed archived account answered")).toBe(true);
 });
 

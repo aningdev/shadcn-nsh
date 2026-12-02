@@ -21,17 +21,16 @@ test("an element trigger is the button itself and keeps its own press", async ()
 test("trigger follows a disabled that changes after mount", async () => {
   const app = await open("./popover.fixture.tsx");
   await app.press("text:Flip");
-  await app.wait(100);
+  await app.waitUntil(() => !app.enabled("text:Open C"));
   expect(app.enabled("text:Open C")).toBe(false);
 });
 
 test("a disabled trigger does not open, string or custom", async () => {
   const app = await open("./popover.fixture.tsx");
   await app.press("text:Flip");
-  await app.wait(100);
   await app.press("text:Open C").catch(() => {});
   await app.press("text:Open D").catch(() => {});
-  await app.wait(100);
+  await app.wait(50);
   expect(app.shows("Body C")).toBe(false);
   expect(app.shows("Body D")).toBe(false);
 });
@@ -48,7 +47,7 @@ test("a string trigger keeps its open fill and reports expanded until it closes"
   expect(expanded).not.toBe(null);
   expect(expanded).not.toBe(resting);
   await app.keyboard.press("escape");
-  await app.wait(400);
+  await app.waitUntil(() => !app.shows("Body A"));
   expect(app.shows("Body A")).toBe(false);
   expect(app.accessibility("role:button[Open A]")?.expanded).toBe(false);
   expect(app.viewStyle("role:button[Open A]")?.backgroundColor ?? null).toBe(resting);
@@ -66,7 +65,9 @@ test("an element trigger receives the open state from the popover itself", async
   expect(expanded).not.toBe(null);
   expect(expanded).not.toBe(resting);
   await app.keyboard.press("escape");
-  await app.wait(400);
+  await app.waitUntil(
+    () => (app.viewStyle("role:button[Open B]")?.backgroundColor ?? null) === resting,
+  );
   expect(app.viewStyle("role:button[Open B]")?.backgroundColor ?? null).toBe(resting);
 });
 
@@ -75,13 +76,11 @@ test("an element trigger receives the open state from the popover itself", async
 // label's button (which threw in its hit slop).
 test("a trigger follows a later size and variant", async () => {
   const app = await open("./popover.fixture.tsx", desktop);
-  await app.wait(50);
 
   const wide = app.layout("id:shape-trigger")!;
   const quiet = app.viewStyle("id:shape-trigger")?.backgroundColor;
 
   await app.press("text:Resize");
-  await app.wait(50);
   const square = app.layout("id:shape-trigger")!;
   expect(square.width).toBeLessThan(wide.width);
   // The square button is still named by the string child, and still opens the popover.
@@ -89,9 +88,8 @@ test("a trigger follows a later size and variant", async () => {
   await app.press("id:shape-trigger");
   await app.waitFor("text:Shape body");
   await app.keyboard.press("escape");
-  await app.wait(50);
 
   await app.press("text:Retone");
-  await app.wait(50);
+  await app.waitUntil(() => app.viewStyle("id:shape-trigger")?.backgroundColor !== quiet);
   expect(app.viewStyle("id:shape-trigger")?.backgroundColor).not.toBe(quiet);
 });

@@ -15,9 +15,9 @@ test("an attachment's trigger opens it, and its action keeps its own press", asy
   expect(app.accessibility("id:open-report")?.role).toBe("button");
   expect(app.accessibility("id:open-report")?.name).toBe("Open report");
   await app.press("id:open-report");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("opened=true removed=false"));
   expect(app.texts()).toContain("opened=true removed=false");
   await app.press("label:Remove report");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("opened=true removed=true"));
   expect(app.texts()).toContain("opened=true removed=true");
 });

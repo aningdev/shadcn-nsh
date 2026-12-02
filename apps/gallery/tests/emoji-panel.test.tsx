@@ -11,16 +11,16 @@ test("an EmojiPanel takes the test id and the name it is given", async () => {
 // scrolls the grid there.
 test("the tabs follow the group the grid is scrolled to", async () => {
   const app = await open("./emoji-panel.fixture.tsx", { platform: "macos" });
-  await app.wait(100);
+  await app.waitUntil(() => app.accessibility("label:Smileys & emotion")?.selected === true);
   expect(app.accessibility("label:Smileys & emotion")?.selected).toBe(true);
 
   await app.press("label:Animals & nature");
-  await app.wait(300);
+  await app.waitUntil(() => app.accessibility("label:Animals & nature")?.selected === true);
   expect(app.accessibility("label:Animals & nature")?.selected).toBe(true);
   expect(app.accessibility("label:Smileys & emotion")?.selected).toBe(false);
 
   await app.press("label:Smileys & emotion");
-  await app.wait(300);
+  await app.waitUntil(() => app.accessibility("label:Smileys & emotion")?.selected === true);
   expect(app.accessibility("label:Smileys & emotion")?.selected).toBe(true);
   expect(app.accessibility("label:Animals & nature")?.selected).toBe(false);
 });
@@ -29,15 +29,15 @@ test("the tabs follow the group the grid is scrolled to", async () => {
 // mount adds its tab instead of keeping the row it was built with.
 test("a recent list that arrives after mount adds its tab", async () => {
   const app = await open("./emoji-panel.fixture.tsx", { platform: "macos" });
-  await app.wait(100);
+  await app.waitUntil(() => app.count("label:Frequently used") === 0);
   expect(app.count("label:Frequently used")).toBe(0);
 
   await app.press("text:Add recent");
-  await app.wait(100);
+  await app.waitUntil(() => app.count("label:Frequently used") === 1);
   expect(app.count("label:Frequently used")).toBe(1);
   // Pressing it moves the grid there, so the tab takes the selection.
   await app.press("label:Frequently used");
-  await app.wait(300);
+  await app.waitUntil(() => app.accessibility("label:Frequently used")?.selected === true);
   expect(app.accessibility("label:Frequently used")?.selected).toBe(true);
   // The tabs that were already there keep their row.
   expect(app.count("label:Smileys & emotion")).toBe(1);

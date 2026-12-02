@@ -6,7 +6,7 @@ import { expect, open, test } from "nsh/test";
 test("a drawn tab reports its value, change and press", async () => {
   const app = await open("./tabs.fixture.tsx");
   await app.press("role:tab[Week]");
-  await app.wait(100);
+  await app.waitUntil(() => app.texts().includes("value:week"));
   expect(app.texts()).toContain("value:week");
   expect(app.texts()).toContain("change:week");
   expect(app.texts()).toContain("press:week");
@@ -16,7 +16,7 @@ test("a tab added by If can be chosen through the same list", async () => {
   const app = await open("./tabs.fixture.tsx");
   await app.press("role:button[Toggle month]");
   await app.press("role:tab[Month]");
-  await app.wait(100);
+  await app.waitUntil(() => app.texts().includes("value:month"));
   expect(app.texts()).toContain("value:month");
   expect(app.texts()).toContain("press:month");
 });

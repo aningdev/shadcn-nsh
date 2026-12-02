@@ -27,7 +27,7 @@ test("a mouse press stretches along the drag and follows the pointer", async () 
   await app.waitFor("text:theme:apple");
 
   await app.press("text:Simulate 9");
-  await app.wait(300);
+  await app.waitUntil(() => readout(app).tx > 1);
   const held = readout(app);
   expect(held.tx).toBeGreaterThan(1);
   expect(held.travel).toBeGreaterThan(1);
@@ -38,7 +38,7 @@ test("a mouse press stretches along the drag and follows the pointer", async () 
 
   // Spring back when the press ends.
   await app.press("text:Release");
-  await app.wait(900);
+  await app.waitUntil(() => Math.abs(readout(app).travel) < 0.05);
   const released = readout(app);
   expect(Math.abs(released.travel)).toBeLessThan(0.05);
   expect(Math.abs(released.sx - 1)).toBeLessThan(0.005);
@@ -56,7 +56,7 @@ test("a mouse press that ends springs back on its own", async () => {
 
   // Move 9 points, then end the press without another mouse event: every value returns to rest.
   await app.press("text:Simulate then release");
-  await app.wait(1000);
+  await app.waitUntil(() => Math.abs(readout(app).travel) < 0.05);
   const released = readout(app);
   expect(Math.abs(released.travel)).toBeLessThan(0.05);
   expect(Math.abs(released.sx - 1)).toBeLessThan(0.005);
@@ -69,7 +69,7 @@ test("a touch press takes the theme's sink and does not follow", async () => {
   await app.waitFor("text:theme:apple");
 
   await app.dragAndHold("id:stretchTarget", { x: 9 }, { hold: 300 });
-  await app.wait(200);
+  await app.waitUntil(() => Math.abs(readout(app).sx - 0.97) < 0.005);
   const held = readout(app);
   // No pointer position: the press is the plain sink, not a stretch or a travel.
   expect(held.travel).toBe(0);
@@ -104,10 +104,10 @@ test("the Button shell feeds the stretch from its press, and gives the press bac
   await app.waitFor("text:theme:apple");
 
   await app.dragAndHold("id:real", { x: 9 }, { hold: 300 });
-  await app.wait(200);
+  await app.waitUntil(() => line(app, "down") !== "");
   expect(line(app, "down")).not.toBe("");
   await app.drop();
-  await app.wait(200);
+  await app.waitUntil(() => line(app, "down,up") === "down,up");
   expect(line(app, "down,up")).toBe("down,up");
 });
 
@@ -153,16 +153,16 @@ test("a theme that states a press lift keeps it in the stretch's travel", async 
   await app.waitFor("text:theme:lift-stretch");
 
   await app.press("text:Simulate 9");
-  await app.wait(300);
+  await app.waitUntil(() => readout(app).sx > 1);
   const held = readout(app);
   expect(held.sx).toBeGreaterThan(1);
   expect(Math.abs(held.ty + 3)).toBeLessThan(0.2);
   await app.press("text:Release");
-  await app.wait(900);
+  await app.waitUntil(() => Math.abs(readout(app).travel) < 0.05);
 
   // No pointer: the sink keeps the lift on its own.
   await app.dragAndHold("id:stretchTarget", { x: 9 }, { hold: 300 });
-  await app.wait(200);
+  await app.waitUntil(() => Math.abs(readout(app).sx - 0.97) < 0.005);
   const touched = readout(app);
   expect(Math.abs(touched.ty + 3)).toBeLessThan(0.2);
   expect(Math.abs(touched.sx - 0.97)).toBeLessThan(0.005);

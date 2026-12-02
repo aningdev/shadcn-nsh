@@ -8,7 +8,7 @@ test("a Badge follows a variant and a size set after mount", async () => {
   expect(app.viewStyle("id:badge")?.backgroundColor).toBeTruthy();
   await app.press("text:Toggle outline");
   await app.press("text:Toggle small");
-  await app.wait(50);
+  await app.waitUntil(() => app.layout("id:badge")?.height === 18);
   expect(app.layout("id:badge")?.height).toBe(18);
   expect(app.viewStyle("id:badge")?.backgroundColor).toBeFalsy();
 });
@@ -23,7 +23,7 @@ test("an IconButton and a RoundButton follow a variant and a diameter set after 
   await app.press("text:Toggle raised");
   await app.press("text:Toggle round");
   await app.press("text:Toggle wide");
-  await app.wait(50);
+  await app.waitUntil(() => Boolean(app.viewStyle("id:icon")?.backgroundColor));
 
   expect(app.viewStyle("id:icon")?.backgroundColor).toBeTruthy();
   const raised = app.viewStyle("id:round")?.backgroundColor;
@@ -43,7 +43,7 @@ test("a Checkbox and a RadioGroupItem follow a size and a tile variant set after
 
   await app.press("text:Toggle big");
   await app.press("text:Toggle tile");
-  await app.wait(50);
+  await app.waitUntil(() => (app.layout("id:check")?.height ?? 0) > checkSmall);
 
   expect(app.layout("id:check")?.height ?? 0).toBeGreaterThan(checkSmall);
   expect(app.layout("id:radio")?.height ?? 0).toBeGreaterThan(radioSmall);
@@ -58,7 +58,7 @@ test("a Separator follows decorative set after mount", async () => {
   const app = await open("./props-after-mount.fixture.tsx", tall);
   expect(app.shows("role:group")).toBe(false);
   await app.press("text:Toggle off");
-  await app.wait(50);
+  await app.waitUntil(() => app.shows("role:group"));
   expect(app.shows("role:group")).toBe(true);
 });
 
@@ -82,7 +82,7 @@ test("a SelectTrigger follows a variant set after mount", async () => {
   const before = app.viewStyle("id:select-trigger")?.backgroundColor;
   expect(before).toBeTruthy();
   await app.press("text:Toggle trigger outline");
-  await app.wait(50);
+  await app.waitUntil(() => app.viewStyle("id:select-trigger")?.backgroundColor !== before);
   const after = app.viewStyle("id:select-trigger")?.backgroundColor;
   expect(after).toBeTruthy();
   expect(after).not.toBe(before);
@@ -99,7 +99,7 @@ test("a ComboboxTrigger follows a disabled set after mount", async () => {
   const app = await open("./props-after-mount.fixture.tsx", tall);
   expect(app.viewStyle("id:combo-trigger")?.effectiveOpacity).toBe(1);
   await app.press("text:Toggle off");
-  await app.wait(50);
+  await app.waitUntil(() => app.viewStyle("id:combo-trigger")?.effectiveOpacity === 0.5);
   expect(app.viewStyle("id:combo-trigger")?.effectiveOpacity).toBe(0.5);
 });
 

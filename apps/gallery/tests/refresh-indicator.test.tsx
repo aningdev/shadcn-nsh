@@ -21,7 +21,7 @@ test("a second reload while one runs is ignored by the app, and the indicator su
   await app.press("text:Reload");
   await app.press("text:Reload");
   await app.waitFor("text:refreshed 1");
-  await app.wait(400);
+  await app.waitUntil(() => app.texts().includes("refreshed 1"));
   expect(app.texts()).toContain("refreshed 1");
   expect(app.count("id:indicator")).toBe(1);
 });

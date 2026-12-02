@@ -11,7 +11,7 @@ test("a ResizablePanelGroup reports sizes after a handle drag and hides a collap
   expect(has(app.texts(), "Secret")).toBe(false);
   expect(find(app.texts(), "sizes=")).toBe("none");
   await app.drag("label:Resize the sidebar", { x: 40 });
-  await app.wait(80);
+  await app.waitUntil(() => find(app.texts(), "sizes=") !== "none");
   expect(find(app.texts(), "sizes=")).not.toBe("none");
 });
 
@@ -22,15 +22,14 @@ test("a Resizable handle's thumb fades in under the pointer and further while dr
   await app.hover("text:desktop=true");
   expect(thumb()).toBe(0);
   await app.hover("label:Resize the grip");
-  await app.wait(50);
   const hovered = thumb();
   expect(hovered).toBeGreaterThan(0);
   // A drag holds it solid, and it lets go with the press.
   await app.dragAndHold("label:Resize the grip", { x: 20 });
-  await app.wait(50);
+  await app.waitUntil(() => thumb() > hovered);
   expect(thumb()).toBeGreaterThan(hovered);
   await app.drop();
-  await app.wait(50);
+  await app.waitUntil(() => thumb() === hovered);
   // Released with the pointer still on the band, it falls back to the hovered fade.
   expect(thumb()).toBe(hovered);
 });
@@ -40,7 +39,7 @@ test("a DockArea shows a tab group and selects another tab", async () => {
   expect(has(app.texts(), "active=Readme")).toBe(true);
   expect(has(app.texts(), "Files")).toBe(true);
   await app.press("text:Main");
-  await app.wait(50);
+  await app.waitUntil(() => has(app.texts(), "active=Main"));
   expect(has(app.texts(), "active=Main")).toBe(true);
 });
 
@@ -49,10 +48,10 @@ test("a Carousel disables previous at the start and next at the end, and a dot p
   expect(find(app.texts(), "start=")).toBe("0");
   expect(app.enabled("label:Previous start")).toBe(false);
   await app.press("label:Next start");
-  await app.wait(50);
+  await app.waitUntil(() => find(app.texts(), "start=") === "1");
   expect(find(app.texts(), "start=")).toBe("1");
   await app.press("label:start slide 3");
-  await app.wait(50);
+  await app.waitUntil(() => find(app.texts(), "start=") === "2");
   expect(find(app.texts(), "start=")).toBe("2");
   expect(app.enabled("label:Next start")).toBe(false);
 });
@@ -63,7 +62,7 @@ test("a looping Carousel wraps from the last slide, and its controls are compact
   expect(app.enabled("label:Next loop")).toBe(true);
   expect(app.enabled("label:Previous loop")).toBe(true);
   await app.press("label:Next loop");
-  await app.wait(50);
+  await app.waitUntil(() => find(app.texts(), "loop=") === "0");
   expect(find(app.texts(), "loop=")).toBe("0");
   // The dots and the arrows are drawn at their size: 7 and 30 with a pointer, 8 and 38 on a touch screen.
   const desktop = await open("./layout.fixture.tsx", { platform: "macos" });

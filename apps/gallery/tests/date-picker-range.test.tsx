@@ -13,14 +13,14 @@ test("Dates: a range reports its start, and a half range goes when the popup clo
   expect(app.shows("text:Check in")).toBe(true);
   expect(app.shows("id:stay-footer")).toBe(true);
   await app.press("role:button[2026-05-10]");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("start=2026-05-10.."));
   expect(app.texts()).toContain("start=2026-05-10..");
   expect(app.texts()).toContain("stay=none");
   // The picker shows the start while the end is to pick, as its calendar's band does.
   expect(app.shows("text:2026-05-10 – …")).toBe(true);
 
   await app.keyboard.press("escape");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("stay=none"));
   // Nothing was committed, and the value the app knows did not change: the half range is gone,
   // and the trigger is back to the default range.
   expect(app.texts()).toContain("stay=none");
@@ -32,9 +32,8 @@ test("Dates: a range reports its start, and a half range goes when the popup clo
   expect(app.layout("role:button[This week]")?.height).toBeGreaterThan(28);
   expect(app.shows("text:May 1 – May 7")).toBe(true);
   await app.press("role:button[2026-05-10]");
-  await app.wait(50);
   await app.press("role:button[2026-05-12]");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("stay=2026-05-10..2026-05-12"));
   // A complete range is the value.
   expect(app.texts()).toContain("stay=2026-05-10..2026-05-12");
 });
@@ -49,14 +48,14 @@ test("Dates: a controlled range returns to its last complete value when the popu
   await app.press("id:held-date");
   await app.waitFor("role:button[2026-06-10]");
   await app.press("role:button[2026-06-10]");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("held=2026-06-10.."));
   // The app wrote the start as its value, so the picker shows it; nothing is committed yet.
   expect(app.texts()).toContain("held=2026-06-10..");
   expect(app.texts()).toContain("heldChanges=0");
   expect(app.shows("text:2026-06-10 – …")).toBe(true);
 
   await app.keyboard.press("escape");
-  await app.wait(50);
+  await app.waitUntil(() => app.texts().includes("held=2026-06-01..2026-06-04"));
   // The last complete range came back through `onChange`.
   expect(app.texts()).toContain("held=2026-06-01..2026-06-04");
   expect(app.texts()).toContain("heldChanges=1");
