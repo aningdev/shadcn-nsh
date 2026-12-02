@@ -3,12 +3,16 @@ import { mount, platform, Text, View } from "nsh";
 
 import {
   Button,
+  Checkbox,
   menuItemSize,
   Popover,
   PopoverContent,
+  RadioGroup,
+  RadioGroupItem,
   Switch,
   Toggle,
 } from "../../../packages/ui";
+import { choiceHitSlop } from "../../../packages/ui/lib/choice";
 import { dialogText, dialogTitle } from "../../../packages/ui/lib/popup";
 
 /** Knob travel a switch's thumb class is built from: the track less the knob and the gap at both ends. */
@@ -38,6 +42,12 @@ function App() {
   const row = menuItemSize;
   return (
     <View>
+      {/* A lone box and ring take `choiceHitSlop`: the slop by size, read from the theme. */}
+      <Checkbox accessibilityLabel="Lone box" />
+      <RadioGroup accessibilityLabel="Lone choice">
+        <RadioGroupItem accessibilityLabel="Lone ring" checked={false} />
+      </RadioGroup>
+      <Text>{`choice=${[0.8, 1, 1.25].map((scale) => choiceHitSlop(scale) ?? "none").join("|")}`}</Text>
       <Text>{`desktop=${platform.desktop}`}</Text>
       <Button testID="button" variant="secondary">
         Button

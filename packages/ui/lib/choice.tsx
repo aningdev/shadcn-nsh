@@ -168,6 +168,15 @@ export const choiceDims = (scale = 1) => ({
   check: Math.round((terminal ? 12 : metrics.icon.sm) * scale),
 });
 
+/**
+ * The hit slop of a box or ring that stands alone (no label beside it), so a finger gets the
+ * theme's hit target without the box looking bigger: none with a pointer or in the terminal. Leave
+ * it off a row with its label or a tile: the row is the target, and a slop would reach into the
+ * rows next to it, which take presses before it where they overlap.
+ */
+export const choiceHitSlop = (scale = 1): number | undefined =>
+  feedback.touchSlop(choiceDims(scale).control);
+
 /** A layer over the whole of its parent, its content centered: layers that cross over in place. */
 const centered = {
   position: "absolute",

@@ -39,6 +39,14 @@ test("a standalone switch gets a 44 point target on a touch screen", async () =>
   expect(slop).toEqual({ top: 10, bottom: 10, left: 0, right: 0 });
 });
 
+test("a lone checkbox or radio gets the touch target on a touch screen, none with a pointer", async () => {
+  const desktop = await open("./density.fixture.tsx", { platform: "macos" });
+  const touch = await open("./density.fixture.tsx", { platform: "ios" });
+  // The 16, 20 and 25 point box (`sm`, `default`, `lg`) against 44, halved. A pointer is its own target.
+  expect(find(desktop.texts(), "choice=")).toBe("none|none|none");
+  expect(find(touch.texts(), "choice=")).toBe("14|12|9.5");
+});
+
 test("a popover's padding and a dialog's type grow on a touch screen", async () => {
   const desktop = await open("./density.fixture.tsx", { platform: "macos" });
   const touch = await open("./density.fixture.tsx", { platform: "ios" });
