@@ -7,7 +7,7 @@ import { Button as BaseButton } from "nsh/base";
 
 import apple from "../../../packages/theme/themes/apple/index";
 import shadcn from "../../../packages/theme/themes/shadcn/index";
-import { Button, buttonLook } from "../../../packages/ui";
+import { Button, buttonLook, Pressable } from "../../../packages/ui";
 import {
   PressStretchContent,
   pressStretch,
@@ -166,6 +166,18 @@ function App() {
           B
         </Button>
       </View>
+
+      {/* A region whose style lays its children in a row: the stretch's wrapper keeps that row. */}
+      <Pressable
+        testID="rowPress"
+        style={{ width: 300, height: 32, flexDirection: "row", alignItems: "center", gap: 8 }}
+      >
+        <Text testID="rowStart">S</Text>
+        <Text testID="rowFill" style={{ flex: 1 }}>
+          Fill
+        </Text>
+        <Text testID="rowEnd">E</Text>
+      </Pressable>
 
       <Text testID="values">{() => values()}</Text>
       <Text testID="owns">{() => `owns:${pressStretchOwnsPress()}`}</Text>

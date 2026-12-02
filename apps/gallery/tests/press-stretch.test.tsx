@@ -168,3 +168,29 @@ test("a theme that states a press lift keeps it in the stretch's travel", async 
   expect(Math.abs(touched.sx - 0.97)).toBeLessThan(0.005);
   await app.drop();
 });
+
+test("a Pressable laid out as a row keeps its row under Apple", async () => {
+  const app = await open("./press-stretch.fixture.tsx", {
+    platform: "macos",
+    width: 700,
+    height: 900,
+  });
+  await app.waitFor("text:theme:build-time");
+  const boxes = () => ({
+    start: app.layout("id:rowStart"),
+    fill: app.layout("id:rowFill"),
+    end: app.layout("id:rowEnd"),
+  });
+  const before = boxes();
+
+  await app.press("text:Apple");
+  await app.waitFor("text:theme:apple");
+  const after = boxes();
+
+  // One line, in order, the middle child taking the room the others leave.
+  expect(after.start!.y).toBe(after.end!.y);
+  expect(after.fill!.x).toBeGreaterThan(after.start!.x);
+  expect(after.end!.x).toBeGreaterThan(after.fill!.x + 200);
+  // The same boxes as with no stretch: the wrapper adds no layout of its own.
+  expect(after).toEqual(before);
+});
