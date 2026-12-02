@@ -250,7 +250,9 @@ export function NumberInputDemo() {
             accessibilityLabel="Toward free shipping"
           />
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-            {toFree() === 0 ? <Icon icon={Check} size={14} tint={toneColor("success")} /> : null}
+            <If when={toFree() === 0}>
+              <Icon icon={Check} size={14} tint={toneColor("success")} />
+            </If>
             <Text
               style={{
                 fontSize: controlSize.detail,

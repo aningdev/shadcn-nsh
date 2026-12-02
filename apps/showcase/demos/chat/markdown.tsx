@@ -44,7 +44,9 @@ export function Markdown(props: {
           viewing.set(image);
         }}
       />
-      {used() ? <ImageViewer image={viewing()} onClose={() => viewing.set(null)} /> : null}
+      <If when={used()}>
+        <ImageViewer image={viewing()} onClose={() => viewing.set(null)} />
+      </If>
     </>
   );
 }
