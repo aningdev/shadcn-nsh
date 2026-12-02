@@ -1,6 +1,6 @@
 {
   "name": "shadcn-nsh",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "nsh": ">=0.8",
   "exports": {
     "shadcn-nsh": "packages/ui/index.ts",
