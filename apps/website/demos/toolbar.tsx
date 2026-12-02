@@ -308,7 +308,9 @@ function App() {
                   <Text style={{ ...toggleLabel(blockOpen), fontSize: 14 }}>
                     {blocks.find((b) => b.value === doc().block)!.glyph}
                   </Text>
-                  {wide() ? <Text style={toggleLabel(blockOpen)}>{doc().block}</Text> : null}
+                  <If when={wide()}>
+                    <Text style={toggleLabel(blockOpen)}>{doc().block}</Text>
+                  </If>
                   <Text
                     style={{
                       fontSize: 9,

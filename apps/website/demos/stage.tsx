@@ -402,16 +402,20 @@ export function Chips<T extends string | number>(props: {
         __View({
           style: { flexDirection: "row" as const, flexWrap: "wrap" as const, gap: 6 },
           get children() {
-            return props.options.map((option) => (
-              <Toggle
-                size="sm"
-                text
-                pressed={props.value === option}
-                onChange={() => props.onChange(option)}
-              >
-                {String(option)}
-              </Toggle>
-            ));
+            return (
+              <Each of={props.options}>
+                {(option) => (
+                  <Toggle
+                    size="sm"
+                    text
+                    pressed={props.value === option()}
+                    onChange={() => props.onChange(option())}
+                  >
+                    {String(option())}
+                  </Toggle>
+                )}
+              </Each>
+            );
           },
         }),
       ];
@@ -433,11 +437,13 @@ function GallerySegmented(props: {
   return (
     <TabsRoot value={props.value} onChange={({ value }) => props.onChange(value)}>
       <TabsList size={props.size} fill={props.fill}>
-        {props.options.map((option) => (
-          <TabsTrigger value={option.value} count={option.count}>
-            {option.label}
-          </TabsTrigger>
-        ))}
+        <Each of={props.options} key={(option) => option.value}>
+          {(option) => (
+            <TabsTrigger value={option().value} count={option().count}>
+              {option().label}
+            </TabsTrigger>
+          )}
+        </Each>
       </TabsList>
     </TabsRoot>
   );

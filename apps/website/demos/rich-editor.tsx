@@ -269,7 +269,37 @@ function App() {
         padding: 4,
       }}
     >
-      {editing() ? (
+      <If
+        when={editing()}
+        else={
+          <>
+            <Text
+              style={{
+                fontSize: 13,
+                color: ui().info,
+                maxWidth: 240,
+                paddingHorizontal: 8,
+                numberOfLines: 1,
+              }}
+            >
+              {href()}
+            </Text>
+            <IconButton accessibilityLabel="Edit link" size="sm" onPress={editLink} icon={Pencil} />
+            <IconButton
+              accessibilityLabel="Open link"
+              size="sm"
+              onPress={() => void openUrl(href())}
+              icon={ExternalLink}
+            />
+            <IconButton
+              accessibilityLabel="Remove link"
+              size="sm"
+              onPress={removeLink}
+              icon={Unlink}
+            />
+          </>
+        }
+      >
         <>
           <Input
             value={draft()}
@@ -287,34 +317,7 @@ function App() {
           <IconButton accessibilityLabel="Apply link" size="sm" onPress={applyLink} icon={Check} />
           <IconButton accessibilityLabel="Cancel" size="sm" onPress={closeLink} icon={X} />
         </>
-      ) : (
-        <>
-          <Text
-            style={{
-              fontSize: 13,
-              color: ui().info,
-              maxWidth: 240,
-              paddingHorizontal: 8,
-              numberOfLines: 1,
-            }}
-          >
-            {href()}
-          </Text>
-          <IconButton accessibilityLabel="Edit link" size="sm" onPress={editLink} icon={Pencil} />
-          <IconButton
-            accessibilityLabel="Open link"
-            size="sm"
-            onPress={() => void openUrl(href())}
-            icon={ExternalLink}
-          />
-          <IconButton
-            accessibilityLabel="Remove link"
-            size="sm"
-            onPress={removeLink}
-            icon={Unlink}
-          />
-        </>
-      )}
+      </If>
     </View>
   );
 

@@ -75,23 +75,26 @@ function Strength(props: { value: string }) {
       <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 14, rowGap: 6 }}>
         <Each of={PASSWORD_RULES}>
           {(rule) => {
-            const met = rule().test(props.value);
+            const met = () => rule().test(props.value);
             return (
               <View style={{ flexDirection: "row", alignItems: "center", gap: 5, minWidth: 140 }}>
-                {met ? (
+                <If
+                  when={met()}
+                  else={
+                    <View
+                      style={{
+                        width: 4,
+                        height: 4,
+                        borderRadius: 2,
+                        backgroundColor: ui().faint,
+                        marginHorizontal: 4,
+                      }}
+                    />
+                  }
+                >
                   <Icon icon={Check} size={12} tint={ui().up} />
-                ) : (
-                  <View
-                    style={{
-                      width: 4,
-                      height: 4,
-                      borderRadius: 2,
-                      backgroundColor: ui().faint,
-                      marginHorizontal: 4,
-                    }}
-                  />
-                )}
-                <Text style={{ fontSize: 12, color: met ? ui().text : ui().muted }}>
+                </If>
+                <Text style={{ fontSize: 12, color: met() ? ui().text : ui().muted }}>
                   {rule().label}
                 </Text>
               </View>

@@ -215,19 +215,18 @@ function App() {
               ref={(editor) => findEditor.set(editor)}
               style={{ flex: 1 }}
             />
-            {() => {
-              const editor = findEditor();
-              return editor ? (
+            <If when={findEditor()}>
+              {(editor) => (
                 <EditorFindBar
-                  editor={editor}
+                  editor={editor()}
                   search={search()}
                   onSearchChange={(next) => search.set(next)}
                   result={found()}
                   onClose={() => finding.set(false)}
                   style={{ position: "absolute", top: 8, end: 8, width: wide() ? 400 : 300 }}
                 />
-              ) : null;
-            }}
+              )}
+            </If>
           </View>
         </DemoSection>
 
@@ -260,53 +259,57 @@ function App() {
         </DemoSection>
       </DemoCard>
 
-      {card() ? (
-        <Overlay anchor={card()!.anchor} placement="top" align="start" offset={4} margin={8}>
-          <View
-            onMouseEnter={() => {
-              overCard = true;
-              clearTimeout(closeTimer);
-            }}
-            onMouseLeave={() => {
-              overCard = false;
-              closeSoon();
-            }}
-            style={{
-              ...rounded(control("popup").corner),
-              ...surface("overlay").style,
-              padding: 12,
-              maxWidth: 300,
-              gap: 10,
-            }}
-          >
-            {card()!.diagnostics.map((diagnostic) => (
-              <View style={{ gap: 6 }}>
-                <Text
-                  style={{
-                    fontSize: 12,
-                    color: diagnostic.severity === "warning" ? ui().warn : ui().danger,
-                  }}
-                >
-                  {`${diagnostic.severity ?? "error"}: ${diagnostic.message}`}
-                </Text>
-                {fixesFor(diagnostic.message).map((fix) => (
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    style={{ alignSelf: "flex-start" }}
-                    onPress={() => {
-                      linted.set(fix.apply(linted()));
-                      card.set(null);
-                    }}
-                  >
-                    {fix.title}
-                  </Button>
-                ))}
-              </View>
-            ))}
-          </View>
-        </Overlay>
-      ) : null}
+      <If when={card()}>
+        {(c) => (
+          <Overlay anchor={c().anchor} placement="top" align="start" offset={4} margin={8}>
+            <View
+              onMouseEnter={() => {
+                overCard = true;
+                clearTimeout(closeTimer);
+              }}
+              onMouseLeave={() => {
+                overCard = false;
+                closeSoon();
+              }}
+              style={{
+                ...rounded(control("popup").corner),
+                ...surface("overlay").style,
+                padding: 12,
+                maxWidth: 300,
+                gap: 10,
+              }}
+            >
+              <Each of={c().diagnostics} key={(diagnostic) => diagnostic.message}>
+                {(diagnostic) => (
+                  <View style={{ gap: 6 }}>
+                    <Text
+                      style={{
+                        fontSize: 12,
+                        color: diagnostic().severity === "warning" ? ui().warn : ui().danger,
+                      }}
+                    >
+                      {`${diagnostic().severity ?? "error"}: ${diagnostic().message}`}
+                    </Text>
+                    {fixesFor(diagnostic().message).map((fix) => (
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        style={{ alignSelf: "flex-start" }}
+                        onPress={() => {
+                          linted.set(fix.apply(linted()));
+                          card.set(null);
+                        }}
+                      >
+                        {fix.title}
+                      </Button>
+                    ))}
+                  </View>
+                )}
+              </Each>
+            </View>
+          </Overlay>
+        )}
+      </If>
     </DemoPage>
   );
 }

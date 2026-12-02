@@ -183,11 +183,9 @@ function App() {
         </View>
       </Split>
       {/* The render check's cue: the artwork has loaded (or failed), so a run draws the same. */}
-      {() =>
-        loaded() ? (
-          <View testID="images-ready" style={{ position: "absolute", width: 1, height: 1 }} />
-        ) : null
-      }
+      <If when={loaded()}>
+        <View testID="images-ready" style={{ position: "absolute", width: 1, height: 1 }} />
+      </If>
     </DemoPage>
   );
 }

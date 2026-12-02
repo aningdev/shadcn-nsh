@@ -182,29 +182,34 @@ function App() {
                   <SplitViewContent
                     title={folder()}
                     leading={
-                      compact() ? (
+                      <If
+                        when={compact()}
+                        else={
+                          <SplitViewTrigger
+                            columnVisibility={visibility()}
+                            onColumnVisibilityChange={({ columnVisibility }) =>
+                              setVisibility(columnVisibility)
+                            }
+                          />
+                        }
+                      >
                         <BackButton title="Folders" onPress={() => setVisibility("all")} />
-                      ) : (
-                        <SplitViewTrigger
-                          columnVisibility={visibility()}
-                          onColumnVisibilityChange={({ columnVisibility }) =>
-                            setVisibility(columnVisibility)
-                          }
-                        />
-                      )
+                      </If>
                     }
                   >
                     <Scroll style={{ flex: 1 }} contentStyle={{ padding: 6, gap: 2 }}>
-                      {notes[folder()].map((name) => (
-                        <Row
-                          title={name}
-                          selected={!compact() && note() === name}
-                          onPress={() => {
-                            note.set(name);
-                            if (compact()) setVisibility("detailOnly");
-                          }}
-                        />
-                      ))}
+                      <Each of={notes[folder()]}>
+                        {(name) => (
+                          <Row
+                            title={name()}
+                            selected={!compact() && note() === name()}
+                            onPress={() => {
+                              note.set(name());
+                              if (compact()) setVisibility("detailOnly");
+                            }}
+                          />
+                        )}
+                      </Each>
                     </Scroll>
                   </SplitViewContent>
                 )}
@@ -216,12 +221,12 @@ function App() {
                   <SplitViewDetail
                     title={note()}
                     leading={
-                      compact() ? (
+                      <If when={compact()}>
                         <BackButton
                           title={folder()}
                           onPress={() => setVisibility("doubleColumn")}
                         />
-                      ) : undefined
+                      </If>
                     }
                   >
                     <View style={{ flex: 1, padding: 16, gap: 10 }}>

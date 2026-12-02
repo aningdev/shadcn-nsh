@@ -69,16 +69,20 @@ function App() {
         ref={(node) => findEditor.set(node)}
         style={{ width: 320, height: 96 }}
       />
-      {finding() && findEditor() ? (
-        <EditorFindBar
-          editor={findEditor()}
-          search={search()}
-          onSearchChange={(next) => search.set(next)}
-          result={result()}
-          onClose={() => finding.set(false)}
-          style={{ width: 320 }}
-        />
-      ) : null}
+      <If when={finding()}>
+        <If when={findEditor()}>
+          {(editor) => (
+            <EditorFindBar
+              editor={editor()}
+              search={search()}
+              onSearchChange={(next) => search.set(next)}
+              result={result()}
+              onClose={() => finding.set(false)}
+              style={{ width: 320 }}
+            />
+          )}
+        </If>
+      </If>
       <Text>{`found=${found()}`}</Text>
       <Text>{`count=${result()?.count ?? 0}`}</Text>
       <Text>{`finding=${finding() ? "yes" : "no"}`}</Text>

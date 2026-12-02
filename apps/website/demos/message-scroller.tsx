@@ -155,7 +155,7 @@ function turnRow(item: () => Turn) {
             </Bubble>
           </MessageContent>
         </Message>
-        {item().file ? (
+        <If when={item().file}>
           <Attachment>
             <AttachmentMedia>
               <Icon
@@ -169,7 +169,7 @@ function turnRow(item: () => Turn) {
               <AttachmentDescription>124 KB · 2 min ago</AttachmentDescription>
             </AttachmentContent>
           </Attachment>
-        ) : null}
+        </If>
       </View>
     </MessageScrollerItem>
   );
@@ -306,20 +306,23 @@ function App() {
                   initialScroll="end"
                   style={{ height: 380, borderRadius: 10, backgroundColor: ui().page }}
                 >
-                  {chat().length === 0 ? (
+                  <If
+                    when={chat().length === 0}
+                    else={
+                      <>
+                        <MessageScrollerViewport
+                          each={chat()}
+                          keyExtractor={(turn) => String(turn.id)}
+                          estimatedItemSize={68}
+                        >
+                          {turnRow}
+                        </MessageScrollerViewport>
+                        <MessageScrollerButton direction="start" />
+                      </>
+                    }
+                  >
                     <EmptyChat onPick={send} />
-                  ) : (
-                    <>
-                      <MessageScrollerViewport
-                        each={chat()}
-                        keyExtractor={(turn) => String(turn.id)}
-                        estimatedItemSize={68}
-                      >
-                        {turnRow}
-                      </MessageScrollerViewport>
-                      <MessageScrollerButton direction="start" />
-                    </>
-                  )}
+                  </If>
                 </MessageScroller>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                   <Input

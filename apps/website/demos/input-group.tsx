@@ -212,8 +212,10 @@ function App() {
                 autoCapitalize="none"
               />
               <InputGroupAddon align="inline-end">
-                {pending() ? <Spinner diameter={desktop ? 12 : 15} tint={ui().faint} /> : null}
-                {query().length > 0 ? (
+                <If when={pending()}>
+                  <Spinner diameter={desktop ? 12 : 15} tint={ui().faint} />
+                </If>
+                <If when={query().length > 0}>
                   <InputGroupButton
                     size="icon-xs"
                     accessibilityLabel="Clear the search"
@@ -221,13 +223,27 @@ function App() {
                   >
                     <Icon icon={CircleX} {...buttonGlyph("ghost", { size: "sm" })} />
                   </InputGroupButton>
-                ) : null}
+                </If>
               </InputGroupAddon>
             </InputGroup>
 
-            {settled().trim() ? (
+            <If
+              when={settled().trim().length > 0}
+              else={
+                <Text
+                  style={{ fontSize: 12, color: ui().faint }}
+                >{`Try “lon”, “tok” or “ber”.`}</Text>
+              }
+            >
               <View style={{ ...sectionSurface(), overflow: "hidden" }}>
-                {matches().length > 0 ? (
+                <If
+                  when={matches().length > 0}
+                  else={
+                    <Text style={{ fontSize: 13, color: ui().muted, padding: 12 }}>
+                      {`No city or country matches “${settled()}”.`}
+                    </Text>
+                  }
+                >
                   <Each of={matches()}>
                     {(city, i) => {
                       const [before, hit, after] = slice(city().name, settled().trim());
@@ -273,17 +289,9 @@ function App() {
                       );
                     }}
                   </Each>
-                ) : (
-                  <Text style={{ fontSize: 13, color: ui().muted, padding: 12 }}>
-                    {`No city or country matches “${settled()}”.`}
-                  </Text>
-                )}
+                </If>
               </View>
-            ) : (
-              <Text style={{ fontSize: 12, color: ui().faint }}>
-                {`Try “lon”, “tok” or “ber”.`}
-              </Text>
-            )}
+            </If>
           </View>
 
           {/* A unit after the control, in the field's type. */}
@@ -385,7 +393,19 @@ function App() {
                     ? "Return sends · Shift-Return breaks the line"
                     : "Return breaks the line"}
                 </Text>
-                {replying() ? (
+                <If
+                  when={replying()}
+                  else={
+                    <RoundButton
+                      size="sm"
+                      accessibilityLabel="Send"
+                      disabled={message().trim().length === 0}
+                      onPress={send}
+                    >
+                      <Icon icon={Send} {...roundButtonGlyph("default", { size: "sm" })} />
+                    </RoundButton>
+                  }
+                >
                   <RoundButton
                     size="sm"
                     accessibilityLabel="Stop the reply"
@@ -396,16 +416,7 @@ function App() {
                   >
                     <Icon icon={Square} {...roundButtonGlyph("default", { size: "sm" })} />
                   </RoundButton>
-                ) : (
-                  <RoundButton
-                    size="sm"
-                    accessibilityLabel="Send"
-                    disabled={message().trim().length === 0}
-                    onPress={send}
-                  >
-                    <Icon icon={Send} {...roundButtonGlyph("default", { size: "sm" })} />
-                  </RoundButton>
-                )}
+                </If>
               </InputGroupAddon>
             </InputGroup>
           </View>

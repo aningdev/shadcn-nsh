@@ -334,22 +334,24 @@ function App() {
             </SheetClose>
           </View>
           <Scroll style={{ flexShrink: 1 }} contentStyle={{ gap: 12 }}>
-            {thread().map((line) => (
-              <View style={{ gap: 2 }}>
-                <Text style={{ fontSize: 13, fontWeight: "600", color: ui().text }}>
-                  {`${line.who} · ${line.at}`}
-                </Text>
-                <Text
-                  style={{
-                    fontSize: desktop ? 13 : 15,
-                    lineHeight: desktop ? 19 : 21,
-                    color: ui().muted,
-                  }}
-                >
-                  {line.text}
-                </Text>
-              </View>
-            ))}
+            <Each of={thread()} key={(line) => `${line.who} · ${line.at}`}>
+              {(line) => (
+                <View style={{ gap: 2 }}>
+                  <Text style={{ fontSize: 13, fontWeight: "600", color: ui().text }}>
+                    {`${line().who} · ${line().at}`}
+                  </Text>
+                  <Text
+                    style={{
+                      fontSize: desktop ? 13 : 15,
+                      lineHeight: desktop ? 19 : 21,
+                      color: ui().muted,
+                    }}
+                  >
+                    {line().text}
+                  </Text>
+                </View>
+              )}
+            </Each>
           </Scroll>
         </SheetContent>
       </Sheet>
