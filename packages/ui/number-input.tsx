@@ -264,17 +264,17 @@ function numberInputSteps(o: { kind: () => "split" | "pair" }) {
         : numberInputClasses.stepAfter(width());
     },
     get decrementButton() {
-      return o.kind() === "pair" ? (
-        <NumberStep icon={ChevronDown} size={chevron()} />
-      ) : (
-        <NumberStep icon={Minus} size={glyphSize()} />
+      return (
+        <If when={o.kind() === "pair"} else={<NumberStep icon={Minus} size={glyphSize()} />}>
+          <NumberStep icon={ChevronDown} size={chevron()} />
+        </If>
       );
     },
     get incrementButton() {
-      return o.kind() === "pair" ? (
-        <NumberStep icon={ChevronUp} size={chevron()} />
-      ) : (
-        <NumberStep icon={Plus} size={glyphSize()} />
+      return (
+        <If when={o.kind() === "pair"} else={<NumberStep icon={Plus} size={glyphSize()} />}>
+          <NumberStep icon={ChevronUp} size={chevron()} />
+        </If>
       );
     },
   };

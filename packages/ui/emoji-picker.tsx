@@ -117,25 +117,27 @@ export function EmojiTabs(props: {
           : "top-0 mx-3 h-0.5 rounded-full bg-foreground"
       }
     >
-      {props.groups.map((g) => (
-        <Tab
-          selected={props.group === g.id}
-          onPress={() => props.onPress(g.id)}
-          accessibilityLabel={g.label}
-          tooltip={platform.desktop ? g.label : undefined}
-          class={`hover:bg-surface items-center justify-center rounded-(--radius-md) ${focusRingClass()} ${platform.desktop ? "h-8 w-8 shrink" : "h-11 flex-1"}`}
-        >
-          {terminal ? (
-            <Text>{g.emoji}</Text>
-          ) : (
-            <Icon
-              icon={g.icon}
-              size={platform.desktop ? 17 : 21}
-              tint={props.group === g.id ? colors.foreground : colors.faint}
-            />
-          )}
-        </Tab>
-      ))}
+      <Each of={props.groups} key={(g) => g.id}>
+        {(g) => (
+          <Tab
+            selected={props.group === g().id}
+            onPress={() => props.onPress(g().id)}
+            accessibilityLabel={g().label}
+            tooltip={platform.desktop ? g().label : undefined}
+            class={`hover:bg-surface items-center justify-center rounded-(--radius-md) ${focusRingClass()} ${platform.desktop ? "h-8 w-8 shrink" : "h-11 flex-1"}`}
+          >
+            {terminal ? (
+              <Text>{g().emoji}</Text>
+            ) : (
+              <Icon
+                icon={g().icon}
+                size={platform.desktop ? 17 : 21}
+                tint={props.group === g().id ? colors.foreground : colors.faint}
+              />
+            )}
+          </Tab>
+        )}
+      </Each>
     </Tabs>
   );
 }

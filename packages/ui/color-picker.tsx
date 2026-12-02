@@ -206,28 +206,30 @@ export function ColorFields(props: ColorFieldsProps) {
         ))}
       </Menu>
       <Divider />
-      {() => {
-        const f = fields();
-        if (!f)
-          return (
-            <ColorField
-              format="hex"
-              accessibilityLabel={`${props.name} hex`}
-              style={joinedText()}
-            />
-          );
-        return f.channels.map((c, i) => (
-          <>
-            {i > 0 ? <Divider /> : null}
-            <ColorField
-              colorSpace={f.space}
-              channel={c.channel}
-              accessibilityLabel={`${props.name} ${c.name.toLocaleLowerCase()} value`}
-              style={joinedText()}
-            />
-          </>
-        ));
-      }}
+      <If
+        when={fields()}
+        else={
+          <ColorField format="hex" accessibilityLabel={`${props.name} hex`} style={joinedText()} />
+        }
+      >
+        {(f) => (
+          <Each of={f().channels} key={(c) => c.channel}>
+            {(c, i) => (
+              <>
+                <If when={i() > 0}>
+                  <Divider />
+                </If>
+                <ColorField
+                  colorSpace={f().space}
+                  channel={c().channel}
+                  accessibilityLabel={`${props.name} ${c().name.toLocaleLowerCase()} value`}
+                  style={joinedText()}
+                />
+              </>
+            )}
+          </Each>
+        )}
+      </If>
       {props.alpha ? (
         <>
           <Divider />
@@ -343,10 +345,10 @@ export function ColorSwatches(props: {
       classList={props.classList}
       style={[row, props.style ?? null]}
     >
-      {() =>
-        props.colors.map((color) => (
+      <Each of={props.colors}>
+        {(color) => (
           <ColorSwatch
-            color={color}
+            color={color()}
             class={chip.class}
             hoverStyle={chip.hoverStyle}
             style={chip.style}
@@ -356,12 +358,12 @@ export function ColorSwatches(props: {
             {terminal ? null : (
               // structural: a terminal's chip carries no check (it draws no icons).
               <View class="group-selected:flex hidden">
-                <Icon icon={Check} size={14} tint={inkOn(color)} />
+                <Icon icon={Check} size={14} tint={inkOn(color())} />
               </View>
             )}
           </ColorSwatch>
-        ))
-      }
+        )}
+      </Each>
     </View>
   );
 }
