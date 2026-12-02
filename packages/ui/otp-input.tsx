@@ -176,7 +176,7 @@ function otpCellLook(o?: OtpCellOptions) {
       // The field's resting ground and the shade the theme lays there (`field.shade`), as the other
       // fields draw them.
       const shade = { backgroundColor: control("field").ground, ...insetShade() };
-      if (read(o?.invalid) && !terminal) return { ...shade, borderColor: colors.destructive };
+      if (read(o?.invalid)) return { ...shade, borderColor: colors.destructive };
       return tone
         ? { ...shade, backgroundColor: toneTint(tone), borderColor: toneColor(tone) }
         : shade;

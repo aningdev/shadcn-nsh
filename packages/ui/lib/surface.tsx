@@ -286,7 +286,7 @@ export function ThemedSurface(props: ThemedSurfaceProps) {
   );
 }
 
-/** Options of `progressiveBlurStyle` and `ProgressiveBlur`. */
+/** Options of `ProgressiveBlur`. */
 export interface ProgressiveBlurOptions {
   /** Which edge stays sharp. Default `top`. */
   readonly edge?: "top" | "bottom";
@@ -300,8 +300,11 @@ export interface ProgressiveBlurOptions {
  * A backdrop blur that fades off one edge: NSH `backdropFilter: blur()` masked by a linear
  * gradient. The mask is opaque at the edge and clear by `fadeStop`, so content under the far
  * side stays sharp. Colors in the gradient are mask coverage, not paint.
+ *
+ * Private: the band below is the one caller; a section that wants the blur alone gets a
+ * `ProgressiveBlur`.
  */
-export function progressiveBlurStyle(options?: ProgressiveBlurOptions): ViewStyle {
+function progressiveBlurStyle(options?: ProgressiveBlurOptions): ViewStyle {
   const edge = options?.edge ?? "top";
   const blur = options?.blur ?? 20;
   const fadeStop = Math.round((options?.fadeStop ?? 0.68) * 100);

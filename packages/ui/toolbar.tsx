@@ -320,8 +320,11 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
   ]);
   const bar = useToolbar();
   const state = createOpenState<MenuOpenChangeReason>(props);
-  // `in`, not a read of `props.children`: children are read once, where they are drawn.
-  const hasExtra = "children" in props;
+  // Read once, here in the body: the permanent items a parent appends after the folded ones. What
+  // says whether there are any is the value (not the key's presence), and the same value is what
+  // the menu draws: `children-lint` counts this one read.
+  const extra = props.children;
+  const hasExtra = drawsExtra(extra);
   bar.enableOverflow(hasExtra);
 
   const foldedSections = () => bar.foldedSections();
@@ -393,7 +396,7 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
               </>
             );
           }}
-          {props.children}
+          {extra}
         </MenuContent>
       </Menu>
     </If>
@@ -417,6 +420,13 @@ export function toolbarRule(vertical = false): ViewStyle {
 }
 
 // Private helpers & looks
+
+/** Whether the permanent items a parent appends draw anything: `null`, `undefined` and `false` are
+ * none, and neither is an empty list. A getter child draws. */
+function drawsExtra(kids: JSX.Element): boolean {
+  if (Array.isArray(kids)) return kids.some(drawsExtra);
+  return kids !== null && kids !== undefined && kids !== false;
+}
 
 type UnitRecord = {
   id: number;
@@ -512,18 +522,25 @@ function createToolbarState(
   const focusedItem = signal<number | null>(null);
   const timedOut = signal(false);
   let settleTimer: ReturnType<typeof setTimeout> | undefined;
+  let focusTimer: ReturnType<typeof setTimeout> | undefined;
   let pendingFocus = false;
   let nextId = 1;
   let nextOrder = 1;
 
   const dispose = () => {
     if (settleTimer !== undefined) clearTimeout(settleTimer);
+    if (focusTimer !== undefined) clearTimeout(focusTimer);
   };
 
   const focusOverflow = (node: ViewRef | null) => {
     if (!node) return;
     pendingFocus = false;
-    setTimeout(() => {
+    // One handoff at a time: a newer fold replaces the node an earlier frame would focus, and a bar
+    // torn down before that frame runs takes its timer with it (`dispose`) rather than focusing a
+    // view that is gone.
+    if (focusTimer !== undefined) clearTimeout(focusTimer);
+    focusTimer = setTimeout(() => {
+      focusTimer = undefined;
       node.focus();
     }, 0);
   };

@@ -96,3 +96,11 @@ test("ToolbarOverflow keeps a single Tab stop on ⋯ after the sole tool folds (
   await app.keyboard.press("space");
   await app.waitFor("text:Solo item");
 });
+
+test("ToolbarOverflow draws no trigger when the parent's extra items draw nothing", async () => {
+  const app = await open("./toolbar-overflow.fixture.tsx", { platform: "macos" });
+  await app.wait(100);
+  // The bar is there and its tool shows; only the "⋯" is missing: it would open on nothing.
+  expect(app.count("label:Plain tool")).toBe(1);
+  expect(app.count("label:Empty more")).toBe(0);
+});

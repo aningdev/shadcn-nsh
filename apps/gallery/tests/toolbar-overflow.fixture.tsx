@@ -22,6 +22,9 @@ function App() {
 
   const soloWidth = signal(220);
   const soloActive = signal(false);
+  // A parent that appends no permanent item: `children` is passed (the key is there) as `false`.
+  // The overflow trigger must follow the value.
+  const extraItem = signal(false);
 
   return (
     <View style={{ gap: 12, padding: 16 }}>
@@ -169,6 +172,16 @@ function App() {
           <ToolbarOverflow accessibilityLabel="Solo more" />
         </Toolbar>
       </View>
+
+      {/* No permanent items at mount: the trigger has nothing to open and must not be drawn. */}
+      <Toolbar accessibilityLabel="Empty extras" style={{ alignSelf: "stretch" }}>
+        <Button accessibilityLabel="Plain tool" variant="ghost" onPress={() => {}}>
+          Plain tool
+        </Button>
+        <ToolbarOverflow accessibilityLabel="Empty more">
+          {extraItem() && <MenuItem onSelect={() => {}}>Late item</MenuItem>}
+        </ToolbarOverflow>
+      </Toolbar>
     </View>
   );
 }
