@@ -192,11 +192,41 @@ export type SurfaceEffectKind = "liquid-glass" | "acrylic-noise" | "specular-rim
 /** What a surface shader reads: its children (`content`), what is behind the view (`backdrop`), or nothing (`none`, drawn under the children). */
 export type SurfaceSample = "content" | "backdrop" | "none";
 
+/** How a glass bevel eases its bend from the rim to the flat of the glass. */
+export type SurfaceBendProfile = "convex" | "linear";
+
+/** The lit rim of a glass surface: its width in points and how strongly it catches the light. */
+export interface SurfaceRimSpec {
+  /** Width of the lit band along the rim, in points. */
+  readonly width?: number;
+  /** Peak opacity of the rim light in each appearance, from 0 to 1. */
+  readonly shine?: Appearance<number>;
+}
+
+/**
+ * The physical optics of a `liquid-glass` effect, in points and fractions of the bend. Every field
+ * defaults to the built-in shader's value, so a theme that omits `optics` keeps that look.
+ */
+export interface SurfaceOpticsSpec {
+  /** Width of the bevel that bends the backdrop, in points. */
+  readonly bevel?: number;
+  /** How far the bevel pulls what is behind it, in points. */
+  readonly bend?: number;
+  /** How the bend eases off across the bevel. */
+  readonly profile?: SurfaceBendProfile;
+  /** How far red bends past blue, as a fraction of `bend`. */
+  readonly dispersion?: number;
+  /** The lit rim. */
+  readonly rim?: SurfaceRimSpec;
+}
+
 /** Optional GPU surface shader effect with automatic fallback when shaders are unavailable. */
 export interface SurfaceEffectSpec {
   readonly kind: SurfaceEffectKind;
   /** Effect strength in (0, 1]; defaults per kind. */
   readonly intensity?: number;
+  /** Physical optics of a `liquid-glass` effect; defaults to the built-in shader's values. */
+  readonly optics?: SurfaceOpticsSpec;
   /** Optional custom WGSL `fn shade(uv: vec2f) -> vec4f` source overriding the built-in shader. */
   readonly wgsl?: string;
   /** What a custom `wgsl` reads; defaults to the kind's built-in shader. */

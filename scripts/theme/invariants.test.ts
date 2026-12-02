@@ -186,4 +186,35 @@ describe("validateThemeInvariants", () => {
       expect.stringContaining("effect paper-grain intensity=1.5 outside (0, 1]"),
     );
   });
+
+  test("rejects optics on a shader that reads none, and out-of-range optics", () => {
+    const wrongKind = patch({
+      surfaces: { glass: { effect: { kind: "acrylic-noise", optics: { bend: 2 } } } },
+    });
+    expect(validateThemeInvariants(wrongKind)).toContainEqual(
+      expect.stringContaining("effect acrylic-noise optics set on a shader that reads none"),
+    );
+
+    const outOfRange = patch({
+      surfaces: {
+        glass: {
+          effect: {
+            kind: "liquid-glass",
+            optics: {
+              bevel: 0,
+              bend: -1,
+              dispersion: 1.5,
+              rim: { width: -1, shine: { light: 1.2, dark: 0.3 } },
+            },
+          },
+        },
+      },
+    });
+    const out = validateThemeInvariants(outOfRange);
+    expect(out).toContainEqual(expect.stringContaining("optics.bevel=0 must be positive"));
+    expect(out).toContainEqual(expect.stringContaining("optics.bend=-1 must not be negative"));
+    expect(out).toContainEqual(expect.stringContaining("optics.dispersion=1.5 outside [0, 1]"));
+    expect(out).toContainEqual(expect.stringContaining("optics.rim.width=-1 must not be negative"));
+    expect(out).toContainEqual(expect.stringContaining("optics.rim.shine=1.2 outside [0, 1]"));
+  });
 });

@@ -206,7 +206,17 @@ export const apple = defineTheme({
       background: { color: "popover", alpha: 0.6 },
       // Clears the base `blur(20px)` so this layer's material writes `blur(26px) saturate(200%)`.
       backdropFilter: null,
-      effect: { kind: "liquid-glass", intensity: 0.5 },
+      // glisse's bezel: convex, colours split 12% of the bend, and a 1.22-point rim light at 0.3 in
+      // light / 0.13 in dark (its RIM_WIDTH / shine). The bevel and bend stay the shader's.
+      effect: {
+        kind: "liquid-glass",
+        intensity: 0.5,
+        optics: {
+          profile: "convex",
+          dispersion: 0.12,
+          rim: { width: 1.22, shine: { light: 0.3, dark: 0.13 } },
+        },
+      },
       light: {
         background: { color: "popover", alpha: 0.6 },
         material: appleGlass("clear", 26, 2, 0.58, "ultraThin", "light"),
@@ -336,9 +346,9 @@ export const apple = defineTheme({
   },
   meta: {
     overview:
-      "Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and layered Liquid Glass: native regular/clear glass (prioritizing macOS 26+ NSGlassEffectView), iOS backdrop materials, saturate blur, specular hairlines, and a rounded-rect refraction shader.",
+      "Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and layered Liquid Glass: native regular/clear glass (prioritizing macOS 26+ NSGlassEffectView), iOS backdrop materials, saturate blur, specular hairlines, and a liquid-glass refraction shader with a convex bezel, seven-tap dispersion and a 1.22-point rim light.",
     elevationNote:
-      "Apple Liquid Glass depth: `raised` (regular / thin, blur 24), `overlay` (regular / regular, blur 30, fill 0.88), `modal` (regular / thick, blur 36, fill 0.90), `inverse` (regular / regular, blur 28, fill 0.88), and `glass` (clear / ultraThin, blur 26, liquid-glass 0.50). Reading panels carry no refraction and a fill that reads without the blur. Each fill stays at or above its material minOpacity; `macos.backdrop` is omitted so NSGlassEffectView renders natively on macOS 26+. Motion uses snappy, smooth, and bouncy springs.",
+      "Apple Liquid Glass depth: `raised` (regular / thin, blur 24), `overlay` (regular / regular, blur 30, fill 0.88), `modal` (regular / thick, blur 36, fill 0.90), `inverse` (regular / regular, blur 28, fill 0.88), and `glass` (clear / ultraThin, blur 26, liquid-glass 0.50 over a convex bezel with 12% dispersion). Reading panels carry no refraction and a fill that reads without the blur. Each fill stays at or above its material minOpacity; `macos.backdrop` is omitted so NSGlassEffectView renders natively on macOS 26+. Motion uses snappy, smooth, and bouncy springs.",
     dos: [
       "Respect pointer (macOS) vs touch (iOS 44pt hit target) metrics and continuous squircle corners.",
       "Spread `platformProps` on native glass views (`surface().platformProps`).",

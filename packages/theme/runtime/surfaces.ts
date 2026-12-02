@@ -178,7 +178,10 @@ function compileSurfaceLayer0(layer: SurfaceLayer, edges = true): ResolvedSurfac
     ...(resolved?.props.macos ? { macos: resolved.props.macos } : {}),
     ...(typeof layer.elevation === "number" ? { android: { elevation: layer.elevation } } : {}),
   };
-  const effect = terminal || reduceMotion() ? null : resolveSurfaceEffect(layer.effect);
+  const effect =
+    terminal || reduceMotion()
+      ? null
+      : resolveSurfaceEffect(layer.effect, isDark() ? "dark" : "light");
 
   return { style, ink, platformProps, effect };
 }

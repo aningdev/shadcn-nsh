@@ -4,9 +4,9 @@
  *
  * Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
  */
-import type { ResolvedSurfaceEffect } from "./effects";
+import type { ResolvedSurfaceEffect, SurfaceUniforms } from "./effects";
 
-export type { ResolvedSurfaceEffect };
+export type { ResolvedSurfaceEffect, SurfaceUniforms };
 
 export type {
   AnyColorKey,
@@ -23,9 +23,12 @@ export type {
   SpringRole,
   SlotCorner,
   SlotSize,
+  SurfaceBendProfile,
   SurfaceEffectKind,
   SurfaceEffectSpec,
   SurfaceMaterial,
+  SurfaceOpticsSpec,
+  SurfaceRimSpec,
   SurfaceRole,
   SurfaceSample,
   SurfaceSpec,
