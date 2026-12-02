@@ -74,7 +74,7 @@ export function Slider(props: SliderProps) {
     "onChangeEnd",
     "accessibilityLabel",
   ]);
-  const vertical = props.axis === "vertical";
+  const vertical = () => props.axis === "vertical";
   const field = joinFieldState({ disabled: () => !!props.disabled });
   const fieldRef = signal<ViewRef | undefined>(undefined);
   const key = useLabelTarget(() => props.id, {
@@ -116,15 +116,20 @@ export function Slider(props: SliderProps) {
     if (!field.disabled() && step() === 0) selectionHaptic();
     props.onChangeEnd?.(event);
   };
-  const look = sliderLook({ vertical, value: !!props.showValue });
+  const look = sliderLook({ vertical, value: () => !!props.showValue });
   // The horizontal column keeps its 42-point width. A vertical readout is only as wide as
   // its digits and sits centered over the rail.
-  const valueClass = vertical ? "text-center font-mono text-[11px] leading-none" : sliderValueClass;
-  const label =
-    props.children ??
-    (props.showValue ? (
+  const valueClass = () =>
+    vertical() ? "text-center font-mono text-[11px] leading-none" : sliderValueClass;
+  // Read once (a child that changes arrives as a function, drawn as given). The function below
+  // reads `showValue` where it draws, so a readout shown after mount appears.
+  const kids = props.children;
+  const label = () => {
+    if (kids !== undefined) return kids;
+    if (!props.showValue) return null;
+    return (
       <Text
-        class={joinClass(valueClass, props.valueClass)}
+        class={joinClass(valueClass(), props.valueClass)}
         style={[sliderValueStyle(), props.valueStyle ?? null]}
       >
         {/* Read in the binding, so the label follows a value the app changes. */}
@@ -136,7 +141,8 @@ export function Slider(props: SliderProps) {
           return Array.isArray(value) ? value.map(one).join("–") : one(value);
         }}
       </Text>
-    ) : undefined);
+    );
+  };
   return (
     <BaseSlider
       {...rest}
@@ -156,7 +162,7 @@ export function Slider(props: SliderProps) {
       rangeClass={joinClass(look.rangeClass, props.rangeClass)}
       // Color only (`from` is 0): nsh sizes the run to the thumb. A caller's `rangeStyle`
       // can place a run that starts later, and it wins where the two name the same edge.
-      rangeStyle={[sliderFill(0, 0, vertical), props.rangeStyle ?? null]}
+      rangeStyle={[sliderFill(0, 0, vertical()), props.rangeStyle ?? null]}
       thumbClass={joinClass(look.thumbClass, props.thumbClass)}
       thumbStyle={[look.thumbStyle, props.thumbStyle ?? null]}
     >
@@ -177,24 +183,23 @@ const slots = () => control("slider");
 /** Options of `sliderLook`. */
 interface SliderLookOptions {
   /** A vertical slider: rotated rail, and a track band as tall as the knob. */
-  vertical?: boolean;
+  vertical: () => boolean;
   /** The value column after the track (`children`: a 42-point label). */
-  value?: boolean;
+  value: () => boolean;
 }
 
 /**
  * A `Slider`'s parts: its knob from the theme's `slider` recipe (size and its pressed size), its
  * groove from the shared `rail` (thickness, band, fill and edge).
  */
-function sliderLook(o: SliderLookOptions = {}) {
-  const vertical = !!o.vertical;
-  const fade = motionClass("all");
+function sliderLook(o: SliderLookOptions) {
+  const fade = () => motionClass("all");
   return {
     // A vertical value sits above the rail (`flex-col-reverse`: the track is the first child).
     // It does not take `flex-1`: the rail keeps the height its band asks for.
     get class(): string | undefined {
-      return o.value
-        ? vertical
+      return o.value()
+        ? o.vertical()
           ? "flex-col-reverse items-center gap-1"
           : "flex-row items-center gap-2"
         : undefined;
@@ -204,14 +209,15 @@ function sliderLook(o: SliderLookOptions = {}) {
       const h = slots();
       const pad = h.knobWidth / 2;
       const length = VERTICAL_LENGTH[tier];
+      const vertical = o.vertical();
       const bandClass = vertical
         ? `w-[${h.band}px] h-[${length}px] items-center py-[${pad}px]`
         : `h-[${h.band}px] justify-center px-[${pad}px]`;
       return [
         bandClass,
-        o.value && !vertical ? "flex-1" : "",
+        o.value() && !vertical ? "flex-1" : "",
         "cursor-pointer",
-        fade,
+        fade(),
         `${disabledClass()} disabled:cursor-not-allowed`,
       ]
         .filter(Boolean)
@@ -219,7 +225,7 @@ function sliderLook(o: SliderLookOptions = {}) {
     },
     get indicatorClass(): string {
       const h = slots();
-      const rail = vertical ? `w-[${h.rail}px] h-full` : `h-[${h.rail}px]`;
+      const rail = o.vertical() ? `w-[${h.rail}px] h-full` : `h-[${h.rail}px]`;
       return `${rail} rounded-full`;
     },
     get indicatorStyle(): ViewStyle {
@@ -239,6 +245,7 @@ function sliderLook(o: SliderLookOptions = {}) {
       // thumb grows around its own middle and nothing re-measures the band. Each axis scales from
       // its own resolved pressed size, so a non-uniform one keeps its shape; a vertical slider
       // draws the knob's height as its width, so the two axes swap with it.
+      const vertical = o.vertical();
       const restW = vertical ? h.knobHeight : h.knobWidth;
       const restH = vertical ? h.knobWidth : h.knobHeight;
       const pressW = vertical ? h.knobPressedHeight : h.knobPressedWidth;
@@ -260,7 +267,7 @@ function sliderLook(o: SliderLookOptions = {}) {
       if (dot.color !== null) {
         return [
           `rounded-full border-solid border-[${dot.inset}px]`,
-          fade,
+          fade(),
           dot.hover === dot.inset ? "" : `hover:border-[${dot.hover}px]`,
           dot.pressed === dot.inset ? "" : `active:border-[${dot.pressed}px]`,
           ring,
@@ -268,7 +275,7 @@ function sliderLook(o: SliderLookOptions = {}) {
           .filter(Boolean)
           .join(" ");
       }
-      return ["rounded-full", fade, pressMod, ring].filter(Boolean).join(" ");
+      return ["rounded-full", fade(), pressMod, ring].filter(Boolean).join(" ");
     },
     get thumbStyle(): ViewStyle {
       const h = slots();
@@ -282,6 +289,7 @@ function sliderLook(o: SliderLookOptions = {}) {
           boxShadow: outerEdge(h.knobEdgeColor ?? undefined, h.knobShadow, EDGE_WIDTH),
         };
       }
+      const vertical = o.vertical();
       const width = vertical ? h.knobHeight : h.knobWidth;
       const height = vertical ? h.knobWidth : h.knobHeight;
       return {

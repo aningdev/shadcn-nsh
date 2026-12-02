@@ -170,12 +170,11 @@ export function AccordionTrigger(props: AccordionTriggerProps) {
 /** Revealed content with `disclosurePanel` padding inside. */
 export function AccordionPanel(props: AccordionPanelProps) {
   const [, rest] = split(props, ["style", "children", "reveal", "revealSpring", "start", "end"]);
-  const revealSpring = props.revealSpring ?? motion.revealSpring;
   return (
     <BaseAccordionPanel
       {...rest}
       reveal={props.reveal ?? true}
-      {...(revealSpring !== undefined ? { revealSpring } : {})}
+      revealSpring={props.revealSpring ?? motion.revealSpring}
       style={props.style}
     >
       <View style={disclosurePanel({ start: props.start, end: props.end })}>{props.children}</View>

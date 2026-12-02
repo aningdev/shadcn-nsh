@@ -102,20 +102,20 @@ type DisclosureChevronProps = {
  * `motion.state`, at once with reduced motion.
  */
 export function DisclosureChevron(props: DisclosureChevronProps) {
-  const icon = controlSize.check;
+  const icon = () => controlSize.check;
   return props.accordion ? (
     <View
       class={`${motionClass("transform")} group-aria-expanded:rotate-180`}
-      style={{ width: icon, height: icon, alignItems: "center", justifyContent: "center" }}
+      style={{ width: icon(), height: icon(), alignItems: "center", justifyContent: "center" }}
     >
-      <Icon icon={ChevronDown} size={icon} tint={colors.mutedForeground} />
+      <Icon icon={ChevronDown} size={icon()} tint={colors.mutedForeground} />
     </View>
   ) : (
     <View
       class={motionClass("transform")}
-      style={{ width: icon / 2, alignItems: "center", rotate: props.open ? "90deg" : "0deg" }}
+      style={{ width: icon() / 2, alignItems: "center", rotate: props.open ? "90deg" : "0deg" }}
     >
-      <Icon icon={ChevronRight} size={icon} tint={colors.mutedForeground} />
+      <Icon icon={ChevronRight} size={icon()} tint={colors.mutedForeground} />
     </View>
   );
 }

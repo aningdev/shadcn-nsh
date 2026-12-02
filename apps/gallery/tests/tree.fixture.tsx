@@ -39,7 +39,7 @@ function App() {
         disabled
         style={{ width: 240, height: 64 }}
       />
-      <Text testID="row-height">height {treeRowHeight}</Text>
+      <Text testID="row-height">height {treeRowHeight()}</Text>
       <Text>expanded={expanded().join(",")}</Text>
       <Text>selected={selected()}</Text>
       <Text>action={action()}</Text>

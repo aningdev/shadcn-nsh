@@ -48,7 +48,10 @@ export function Card(props: CardProps) {
   return (
     <View
       {...rest}
-      {...surface("card").platformProps}
+      ios={surface("card").platformProps.ios}
+      macos={surface("card").platformProps.macos}
+      windows={surface("card").platformProps.windows}
+      android={surface("card").platformProps.android}
       style={[look.card, props.style ?? null]}
       hoverStyle={props.hoverStyle}
     >

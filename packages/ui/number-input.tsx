@@ -78,15 +78,8 @@ export function NumberInput(props: NumberInputProps) {
     disabled: field.disabled,
     focused: () => focused(),
   });
-  const kind = props.steps ?? "pair";
-  // Upstream's widths: a pair of chevrons sits in a narrower lane (`w-6` / `w-9`) than a − and
-  // + either side of the field (`w-8` / `w-11`).
-  const lanes =
-    kind === "pair" ? { desktop: "w-6", touch: "w-9" } : { desktop: "w-8", touch: "w-11" };
-  const width = pointer ? lanes.desktop : lanes.touch;
-  // density: a step's glyph, 14 with a pointer and 16 on touch; no `iconSize` step is 14.
-  const glyphSize = pointer ? 14 : 16;
-  const buttons = numberInputSteps(kind, width, glyphSize);
+  const kind = () => props.steps ?? "pair";
+  const buttons = numberInputSteps({ kind });
   return (
     <BaseNumberInput
       {...rest}
@@ -227,27 +220,53 @@ function NumberStep(props: { icon: IconNode; size: number }) {
  * A number input's step buttons (spread them on `NumberInput`): − before
  * the field and + after it (`split`), or a pair of chevrons at the well's
  * end (`pair`); in a terminal always − and + at the band's end, each in a
- * slot of three Cells. `width` is a button's width class, `glyphSize` its glyph's size.
+ * slot of three Cells. The getters read the current `kind` and the theme,
+ * so a changed `steps` prop or a theme switch redraws the buttons.
  */
-function numberInputSteps(kind: "split" | "pair", width: string, glyphSize: number) {
-  if (terminal) return terminalNumberSteps(glyphSize);
-  if (kind === "split") {
-    return {
-      decrementButtonClass: numberInputClasses.stepBefore(width),
-      incrementButtonClass: numberInputClasses.stepAfter(width),
-      decrementButton: <NumberStep icon={Minus} size={glyphSize} />,
-      incrementButton: <NumberStep icon={Plus} size={glyphSize} />,
-    };
-  }
+function numberInputSteps(o: { kind: () => "split" | "pair" }) {
+  if (terminal) return terminalNumberSteps();
+  // Upstream's widths: a pair of chevrons sits in a narrower lane (`w-6` / `w-9`) than a − and
+  // + either side of the field (`w-8` / `w-11`).
+  const width = () => {
+    const lanes =
+      o.kind() === "pair" ? { desktop: "w-6", touch: "w-9" } : { desktop: "w-8", touch: "w-11" };
+    return pointer ? lanes.desktop : lanes.touch;
+  };
+  // density: a step's glyph, 14 with a pointer and 16 on touch; no `iconSize` step is 14.
+  const glyphSize = () => (pointer ? 14 : 16);
   // A chevron at a plus's size reads larger: the pair's glyphs are two points smaller.
-  const chevron = glyphSize - 2;
+  const chevron = () => glyphSize() - 2;
   return {
-    controlsRight: true,
-    controlsClass: numberInputClasses.pair(width),
-    incrementButtonClass: numberInputClasses.pairButton(true),
-    decrementButtonClass: numberInputClasses.pairButton(false),
-    incrementButton: <NumberStep icon={ChevronUp} size={chevron} />,
-    decrementButton: <NumberStep icon={ChevronDown} size={chevron} />,
+    get controlsRight(): boolean | undefined {
+      return o.kind() === "pair" ? true : undefined;
+    },
+    get controlsClass(): string | undefined {
+      return o.kind() === "pair" ? numberInputClasses.pair(width()) : undefined;
+    },
+    get decrementButtonClass(): string {
+      return o.kind() === "pair"
+        ? numberInputClasses.pairButton(false)
+        : numberInputClasses.stepBefore(width());
+    },
+    get incrementButtonClass(): string {
+      return o.kind() === "pair"
+        ? numberInputClasses.pairButton(true)
+        : numberInputClasses.stepAfter(width());
+    },
+    get decrementButton() {
+      return o.kind() === "pair" ? (
+        <NumberStep icon={ChevronDown} size={chevron()} />
+      ) : (
+        <NumberStep icon={Minus} size={glyphSize()} />
+      );
+    },
+    get incrementButton() {
+      return o.kind() === "pair" ? (
+        <NumberStep icon={ChevronUp} size={chevron()} />
+      ) : (
+        <NumberStep icon={Plus} size={glyphSize()} />
+      );
+    },
   };
 }
 
@@ -270,7 +289,9 @@ function terminalNumberLook() {
     get class(): string {
       return numberInputClasses.frame;
     },
-    style: { backgroundColor: control("field").ground } as ViewStyle,
+    get style(): ViewStyle {
+      return { backgroundColor: control("field").ground };
+    },
     hoverStyle: undefined as ViewStyle | undefined,
     focusWithinStyle: undefined as ViewStyle | undefined,
     disabledStyle: undefined as ViewStyle | undefined,
@@ -283,12 +304,22 @@ function terminalNumberAlign(): InputStyle {
 }
 
 /** In a terminal, − and + at the band's end, each in a slot of three Cells. */
-function terminalNumberSteps(glyphSize: number) {
+function terminalNumberSteps() {
+  // density: a step's glyph, 14 with a pointer and 16 on touch; no `iconSize` step is 14.
+  const glyphSize = pointer ? 14 : 16;
   return {
-    controlsRight: true,
-    controlsClass: "flex-row",
-    decrementButtonClass: `w-6 shrink-0 flex-row items-center ${stepPress()}`,
-    incrementButtonClass: `w-6 shrink-0 flex-row items-center ${stepPress()}`,
+    get controlsRight(): boolean {
+      return true;
+    },
+    get controlsClass(): string {
+      return "flex-row";
+    },
+    get decrementButtonClass(): string {
+      return `w-6 shrink-0 flex-row items-center ${stepPress()}`;
+    },
+    get incrementButtonClass(): string {
+      return `w-6 shrink-0 flex-row items-center ${stepPress()}`;
+    },
     decrementButton: <NumberStep icon={Minus} size={glyphSize} />,
     incrementButton: <NumberStep icon={Plus} size={glyphSize} />,
   };

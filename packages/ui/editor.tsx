@@ -163,7 +163,10 @@ export function EditorFindBar(props: EditorFindBarProps) {
   const glyph = buttonGlyph("ghost", { size: "sm" });
   return (
     <View
-      {...surface("overlay").platformProps}
+      ios={surface("overlay").platformProps.ios}
+      macos={surface("overlay").platformProps.macos}
+      windows={surface("overlay").platformProps.windows}
+      android={surface("overlay").platformProps.android}
       {...rest}
       class={props.class}
       classList={props.classList}

@@ -416,7 +416,6 @@ interface ProgressStepsLook {
 
 /** The look of the steps on a bar. */
 function progressStepsLook(): ProgressStepsLook {
-  const choiceW = control("choice");
   return {
     steps: (height: number): ViewStyle => ({
       alignSelf: "stretch",
@@ -430,23 +429,26 @@ function progressStepsLook(): ProgressStepsLook {
     get step(): ViewStyle {
       return { width: progressStepSize(), height: progressStepSize() };
     },
-    mark: (state: ProgressStepState): ViewStyle => ({
-      width: progressStepSize(),
-      height: progressStepSize(),
-      borderRadius: progressStepSize() / 2,
-      alignItems: "center",
-      justifyContent: "center",
-      borderWidth: stroke.control,
-      // Sunk like a choice's well: the `choice` recipe's face, an edge in the colour the theme
-      // gives it, and the shade its face hangs off.
-      backgroundColor: choiceW.face ?? "transparent",
-      backgroundImage: "none",
-      borderColor: choiceW.edge.color ?? "transparent",
-      boxShadow: choiceW.shadow,
-      // The step's state is the app's (`done` / `current` / `upcoming`), not a press or hover `nsh`
-      // draws, so it is read here rather than said in a state style.
-      ...(state === "current" ? { borderColor: colors.brand } : {}),
-    }),
+    mark: (state: ProgressStepState): ViewStyle => {
+      const choiceW = control("choice");
+      return {
+        width: progressStepSize(),
+        height: progressStepSize(),
+        borderRadius: progressStepSize() / 2,
+        alignItems: "center",
+        justifyContent: "center",
+        borderWidth: stroke.control,
+        // Sunk like a choice's well: the `choice` recipe's face, an edge in the colour the theme
+        // gives it, and the shade its face hangs off.
+        backgroundColor: choiceW.face ?? "transparent",
+        backgroundImage: "none",
+        borderColor: choiceW.edge.color ?? "transparent",
+        boxShadow: choiceW.shadow,
+        // The step's state is the app's (`done` / `current` / `upcoming`), not a press or hover `nsh`
+        // draws, so it is read here rather than said in a state style.
+        ...(state === "current" ? { borderColor: colors.brand } : {}),
+      };
+    },
     get dot(): ViewStyle {
       // The dot the shared `indicator` leaves inside a step as wide as the radio's ring.
       const size = control("indicator").dot(control("choice").size).size;

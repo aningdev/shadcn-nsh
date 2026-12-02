@@ -175,13 +175,12 @@ export function CollapsibleContent(props: CollapsibleContentProps) {
     "panel",
   ]);
   const panel = props.panel;
-  const revealSpring = props.revealSpring ?? motion.revealSpring;
   return (
     <BaseCollapsible
       {...rest}
       open={ctx.open()}
       reveal={props.reveal ?? true}
-      {...(revealSpring !== undefined ? { revealSpring } : {})}
+      revealSpring={props.revealSpring ?? motion.revealSpring}
       class={props.class}
       classList={props.classList}
       style={[{ alignItems: "stretch" }, props.style ?? null]}

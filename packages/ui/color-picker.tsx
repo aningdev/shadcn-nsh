@@ -789,7 +789,9 @@ function colorSwatchLook(): { class?: string; hoverStyle?: ViewStyle; style: Vie
   if (terminal) return { style: { width: 2 * TERMINAL_COLUMN, height: TERMINAL_ROW } };
   return {
     class: `group items-center justify-center ${EDGE} bg-background`,
-    hoverStyle: { transform: [{ scale: feedback.hoverGrow }] },
+    get hoverStyle(): ViewStyle {
+      return { transform: [{ scale: feedback.hoverGrow }] };
+    },
     get style(): ViewStyle {
       return {
         width: 24,

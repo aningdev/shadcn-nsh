@@ -32,7 +32,8 @@ export function ResizablePanelGroup(props: ResizablePanelGroupProps) {
     "handleThumbStyle",
     "handleAccessibilityLabel",
   ]);
-  const axis = props.axis === "vertical" ? "vertical" : "horizontal";
+  const axis = (): "horizontal" | "vertical" =>
+    props.axis === "vertical" ? "vertical" : "horizontal";
   const look = resizableHandleLook(axis);
   return (
     <BaseGroup
@@ -79,10 +80,16 @@ export const RESIZE_HANDLE_LABEL = "Resize";
 /** A `ResizablePanelGroup`'s handles (spread it): the hairline across a
  * `horizontal` group's row, along a `vertical` one's column, and the
  * thumb. */
-function resizableHandleLook(axis: "horizontal" | "vertical") {
+function resizableHandleLook(axis: () => "horizontal" | "vertical") {
   return {
-    handleClass: axis === "horizontal" ? "h-full" : "w-full",
-    handleStyle: dividerLine(axis === "horizontal" ? "width" : "height"),
-    handleThumbClass: handleThumb(),
+    get handleClass(): string {
+      return axis() === "horizontal" ? "h-full" : "w-full";
+    },
+    get handleStyle(): ViewStyle {
+      return dividerLine(axis() === "horizontal" ? "width" : "height");
+    },
+    get handleThumbClass(): string {
+      return handleThumb();
+    },
   };
 }

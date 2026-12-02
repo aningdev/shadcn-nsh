@@ -30,7 +30,7 @@ const pointer = platform.desktop;
 
 /** A well as tall as its first `rows` rows and the list's padding, so nothing is left blank below
  * the last one; more rows scroll (`treeRowHeight` is the library's own row height). */
-const tall = (rows: number) => ({ height: rows * treeRowHeight + 12 });
+const tall = (rows: number) => ({ height: rows * treeRowHeight() + 12 });
 
 const project: TreeItem[] = [
   {
