@@ -11,6 +11,7 @@ import {
   type CheckboxMarkKind,
   type ChoiceOptions,
   choiceDims,
+  choiceHitSlop,
   choiceLook,
   choiceScales,
   choiceSink,
@@ -56,8 +57,13 @@ export type CheckboxProps = Omit<BaseCheckboxProps, "children"> & {
   children?: string | JSX.Element;
 };
 
-/** A checkbox. The row is the `group` the box sinks with while pressed. */
+/**
+ * A checkbox. The row is the `group` the box sinks with while pressed. Alone (no children, not a
+ * tile) it takes `choiceHitSlop`, so a finger gets the theme's hit target.
+ */
 export function Checkbox(props: CheckboxProps) {
+  // One read, here in the component body: the label is the drawn row's child.
+  const kids = props.children;
   const [, rest] = split(props, [
     "id",
     "variant",
@@ -70,6 +76,7 @@ export function Checkbox(props: CheckboxProps) {
     "indicatorClass",
     "indicatorStyle",
     "indicator",
+    "hitSlop",
     "onChange",
     "accessibilityLabel",
     "accessibilityDescribedBy",
@@ -112,6 +119,7 @@ export function Checkbox(props: CheckboxProps) {
       invalid={field.invalid()}
       accessibilityLabel={props.accessibilityLabel ?? name()}
       accessibilityDescribedBy={props.accessibilityDescribedBy ?? describedBy()}
+      hitSlop={props.hitSlop ?? (kids == null && !tile() ? choiceHitSlop(scale()) : undefined)}
       class={joinClass("group", props.class)}
       style={[tile() ? card.style : null, tile() ? TILE_ROW : null, props.style ?? null]}
       hoverStyle={[tile() ? card.hoverStyle : null, props.hoverStyle ?? null]}
@@ -139,7 +147,7 @@ export function Checkbox(props: CheckboxProps) {
       }
     >
       {/* The page's ink, read here so it follows the appearance: a bare Text is nsh's black. */}
-      <AsText style={{ color: colors.foreground }}>{props.children}</AsText>
+      <AsText style={{ color: colors.foreground }}>{kids}</AsText>
     </BaseCheckbox>
   );
 }

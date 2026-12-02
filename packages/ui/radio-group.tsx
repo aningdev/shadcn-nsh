@@ -12,6 +12,7 @@ import {
 
 import { colors, control, feedback, follow, motion, terminal, TERMINAL_ROW } from "../theme";
 import {
+  choiceHitSlop,
   choiceInvalidFocus,
   ChoiceLight,
   choiceLook,
@@ -98,6 +99,8 @@ export function RadioGroup(props: RadioGroupProps) {
 
 /** One option in a `RadioGroup`. The ring sits ahead of the label. */
 export function RadioGroupItem(props: RadioGroupItemProps) {
+  // One read, here in the component body: the label is the drawn row's child.
+  const kids = props.children;
   const [, rest] = split(props, [
     "id",
     "variant",
@@ -111,6 +114,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
     "activeStyle",
     "focusVisibleStyle",
     "disabledStyle",
+    "hitSlop",
     "testID",
     "onChange",
   ]);
@@ -143,6 +147,11 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
       testID={props.indicator === false ? props.testID : undefined}
       onChange={change}
       disabled={field.disabled()}
+      // Alone (a ring with no label, not a tile or a segment) a finger gets the theme's hit target.
+      hitSlop={
+        props.hitSlop ??
+        (kids == null && !tile() && props.indicator !== false ? choiceHitSlop(scale()) : undefined)
+      }
       class={joinClass("group", props.class)}
       style={[tile() ? look.style : null, props.style ?? null]}
       hoverStyle={[tile() ? look.hoverStyle : null, props.hoverStyle ?? null]}
@@ -167,7 +176,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
         />
       </If>
       {/* The page's ink, read here so it follows the appearance: a bare Text is nsh's black. */}
-      <AsText style={{ color: colors.foreground }}>{props.children}</AsText>
+      <AsText style={{ color: colors.foreground }}>{kids}</AsText>
     </BaseRadioGroupItem>
   );
 }
