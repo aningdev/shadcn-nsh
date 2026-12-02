@@ -53,8 +53,8 @@ export interface ColorFieldsProps {
   name: string;
   /** The format the fields show: hex, or the channels of its space. */
   format: ColorFormat;
-  /** A format chosen from the fields' menu. */
-  onFormatChange: (format: ColorFormat) => void;
+  /** A format chosen from the fields' menu, as `format` (the `nsh/base` event shape a panel and a popover report). */
+  onFormatChange: (event: { format: ColorFormat }) => void;
   /** A field of the opacity at the end, in percent. */
   alpha?: boolean;
   /** Tailwind classes on the well, after the field look. */
@@ -189,7 +189,7 @@ export function ColorFields(props: ColorFieldsProps) {
           <MenuItem
             checked={props.format === f.value}
             role="menuitemradio"
-            onSelect={() => props.onFormatChange(f.value)}
+            onSelect={() => props.onFormatChange({ format: f.value })}
             indicatorClass={menuIndicator}
             indicator={<MenuMark kind="dot" size={menuItemSize.icon} tint={colors.brand} />}
             {...menuItemLook()}
@@ -596,7 +596,7 @@ export function ColorPopover(props: ColorPopoverProps): JSX.Element {
             name={props.name}
             value={value()}
             format={format()}
-            onFormatChange={(next) => {
+            onFormatChange={({ format: next }) => {
               if (props.format == null) ownFormat.set(next);
               props.onFormatChange?.({ format: next });
             }}

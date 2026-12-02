@@ -115,7 +115,7 @@ export function ColorPickerDemo() {
               name="Fill color"
               value={fill()}
               format={fillFormat()}
-              onFormatChange={(format) => {
+              onFormatChange={({ format }) => {
                 fillFormat.set(format);
                 last.set(`Fill fields: ${format}`);
               }}

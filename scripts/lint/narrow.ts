@@ -16,6 +16,7 @@ import os from "node:os";
 import path from "node:path";
 import { inflateSync } from "node:zlib";
 
+import { findChrome } from "../browser";
 import { catalog } from "../registry/catalog";
 
 /** A decoded picture: `channels` samples per pixel (3 RGB or 4 RGBA), rows top to bottom. */
@@ -133,48 +134,6 @@ function onlyIds(): string[] | undefined {
   return ids;
 }
 
-/** Where Chrome, Edge or Chromium installs. `NSH_BROWSER` and `CHROME_PATH` win. */
-function browser(): string | undefined {
-  const named = process.env.NSH_BROWSER ?? process.env.CHROME_PATH;
-  if (named) return fs.existsSync(named) ? named : undefined;
-  if (process.platform === "darwin") {
-    const apps = [
-      "Google Chrome.app/Contents/MacOS/Google Chrome",
-      "Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
-      "Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
-      "Chromium.app/Contents/MacOS/Chromium",
-    ];
-    for (const app of apps) {
-      for (const root of ["/Applications", path.join(os.homedir(), "Applications")]) {
-        const exe = path.join(root, app);
-        if (fs.existsSync(exe)) return exe;
-      }
-    }
-    return undefined;
-  }
-  if (process.platform === "win32") {
-    const apps = [
-      "Google\\Chrome\\Application\\chrome.exe",
-      "Microsoft\\Edge\\Application\\msedge.exe",
-      "Chromium\\Application\\chrome.exe",
-    ];
-    for (const app of apps) {
-      for (const root of ["ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"]) {
-        const exe = path.join(process.env[root] ?? "", app);
-        if (exe && fs.existsSync(exe)) return exe;
-      }
-    }
-    return undefined;
-  }
-  for (const name of ["google-chrome", "google-chrome-stable", "microsoft-edge", "chromium"]) {
-    for (const dir of (process.env.PATH ?? "").split(path.delimiter)) {
-      const exe = path.join(dir, name);
-      if (exe && fs.existsSync(exe)) return exe;
-    }
-  }
-  return undefined;
-}
-
 /**
  * A `--browser` script that draws on the CPU and asks for reduced motion, so a rounded corner
  * and a looping animation hold still between runs. Windows keeps `nsh`'s own browser. A caller
@@ -182,7 +141,7 @@ function browser(): string | undefined {
  */
 function softwareBrowser(): { script?: string; done: () => void } {
   const given = process.argv.includes("--browser");
-  const exe = given ? undefined : browser();
+  const exe = given ? undefined : findChrome();
   if (process.platform === "win32" || !exe) {
     if (!given) {
       console.log(

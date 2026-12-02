@@ -35,14 +35,14 @@ import { ColorPanel, ColorPopover } from "@/components/ui/color-picker";
     name="Fill color"
     value={color()}
     format="hex"
-    onFormatChange={setFormat}
+    onFormatChange={({ format }) => setFormat(format)}
     alpha
     swatches={PRESETS}
   />
 </ColorPicker>
 ```
 
-`ColorPopover` wraps the same panel in a field trigger. Its `value` and `format` are controlled; leave them out and it keeps its own from `defaultValue` and `defaultFormat`. Its callbacks keep `nsh/base`'s event shapes: `onChange({ value, formatted })`, `onChangeEnd({ value, formatted })` and `onFormatChange({ format })`. For a layout of your own, put `ColorArea` and `ColorSlider` together inside `ColorPicker`: they wear the area's and the slider's look and take every `nsh/base` prop.
+`ColorPopover` wraps the same panel in a field trigger. Its `value` and `format` are controlled; leave them out and it keeps its own from `defaultValue` and `defaultFormat`. Its callbacks keep `nsh/base`'s event shapes: `onChange({ value, formatted })`, `onChangeEnd({ value, formatted })` and `onFormatChange({ format })`; the panel's fields report a format the same way. For a layout of your own, put `ColorArea` and `ColorSlider` together inside `ColorPicker`: they wear the area's and the slider's look and take every `nsh/base` prop.
 
 ## Examples
 
@@ -55,7 +55,12 @@ parts look their picker up from that root, and outside it they log
 
 ```tsx
 <ColorPicker value={fill()} onChange={({ value }) => fill.set(value)}>
-  <ColorPanel name="Fill color" value={fill()} format={format()} onFormatChange={setFormat} />
+  <ColorPanel
+    name="Fill color"
+    value={fill()}
+    format={format()}
+    onFormatChange={({ format }) => setFormat(format)}
+  />
 </ColorPicker>
 ```
 
@@ -85,7 +90,12 @@ parts look their picker up from that root, and outside it they log
 
 ```tsx
 <ColorPicker value={fill()} onChange={({ value }) => fill.set(value)}>
-  <ColorPanel name="Fill color" value={fill()} format={format()} onFormatChange={setFormat} />
+  <ColorPanel
+    name="Fill color"
+    value={fill()}
+    format={format()}
+    onFormatChange={({ format }) => setFormat(format)}
+  />
 </ColorPicker>
 ```
 
@@ -166,7 +176,7 @@ Parts: `ColorFields`, `ColorArea`, `ColorSlider`, `ColorTrigger`, `ColorSwatches
 | `value`          | `string`                                       |         |
 | `name`           | `string`                                       |         |
 | `format`         | `ColorFormat`                                  |         |
-| `onFormatChange` | `(format: ColorFormat) => void`                |         |
+| `onFormatChange` | `(event: { format: ColorFormat }) => void`     |         |
 | `alpha`          | `boolean`                                      |         |
 | `class`          | `string`                                       |         |
 | `classList`      | `Record<string, boolean \| null \| undefined>` |         |

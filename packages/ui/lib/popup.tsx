@@ -269,6 +269,15 @@ export function PopIn(props: {
 export const menuIndicator = "group";
 
 /**
+ * A mark's classes: it fades and grows in from 75 % as the item around it is checked and goes the
+ * same way, over the theme's `motion.state` (at once with reduced motion); its `group-checked:`
+ * classes follow the indicator part around it (`menuIndicator`).
+ */
+export function menuMarkClass(): string {
+  return `scale-75 items-center justify-center opacity-0 ${motionClass("all")} group-checked:scale-100 group-checked:opacity-100`;
+}
+
+/**
  * The mark of a checkable menu item, its `indicator`: a check (a setting)
  * or a dot (one choice of a group) in a box before the label, so the labels
  * of a menu stay in line. It shows the value through the indicator part
@@ -282,10 +291,7 @@ export const menuIndicator = "group";
 export function MenuMark(props: { kind?: "check" | "dot"; tint: string; size?: number }) {
   const size = () => props.size ?? 16;
   return (
-    <View
-      class={`scale-75 items-center justify-center opacity-0 ${motionClass("all")} group-checked:scale-100 group-checked:opacity-100`}
-      style={{ width: size(), height: size() }}
-    >
+    <View class={menuMarkClass()} style={{ width: size(), height: size() }}>
       {props.kind === "dot" ? (
         <View
           style={{ width: DOT, height: DOT, borderRadius: DOT / 2, backgroundColor: props.tint }}

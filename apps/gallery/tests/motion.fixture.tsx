@@ -1,6 +1,7 @@
 import { mount, reduceMotion, signal, Text, View, type ViewStyle } from "nsh";
 
-// Motion contract: durations, press sink, popup enter, progress sweep.
+// Motion contract: the theme's timings, the press sink, a popup's enter, the motion classes the
+// parts themselves draw, and the progress sweep's cycle.
 import { motion } from "../../../packages/theme";
 import {
   Button,
@@ -8,9 +9,12 @@ import {
   popInStyles,
   pressSink,
   progressGlide,
+  progressSweepCycle,
   pressTransition,
   Slider,
 } from "../../../packages/ui";
+import { disclosureChevronClass } from "../../../packages/ui/lib/disclosure";
+import { menuMarkClass } from "../../../packages/ui/lib/popup";
 
 function line(style: ViewStyle) {
   const duration = style.transitionDuration ?? 0;
@@ -30,31 +34,30 @@ function App() {
   const popup = popInStyles("bottom");
   // The close control's transition is `pressTransition("background-color")` spread onto its style.
   const close = { style: pressTransition("background-color") };
+  // The classes the parts build, read from the functions that build them: an accordion's chevron
+  // follows its trigger and a collapsible's its own `open`, a menu's mark fades and grows as its
+  // item is checked, an edge eases its colour, a progress bar its fill.
   const classes = [
-    "transition-transform duration-200 group-aria-expanded:rotate-180 motion-reduce:transition-none",
-    "transition-transform duration-150 motion-reduce:transition-none",
-    "group rounded-md transition-colors duration-150 motion-reduce:transition-none hover:bg-accent active:opacity-70",
+    disclosureChevronClass(true),
+    disclosureChevronClass(),
+    menuMarkClass(),
     edgeClass({ rest: "border-input", hover: true }),
     progressGlide(),
-    "transition duration-150 motion-reduce:transition-none",
-    "scale-75 items-center justify-center opacity-0 transition duration-150 ease-out group-checked:scale-100 group-checked:opacity-100 motion-reduce:transition-none",
   ].join(" || ");
+  const sweep = progressSweepCycle;
   return (
     <View>
       <Text>{`motion=${reduceMotion()}|${describeMotion(motion.fast)}|${describeMotion(motion.default)}|${describeMotion(motion.slow)}`}</Text>
       <Text>{`press=${line(press.transition)}|${moved(press.activeStyle)}`}</Text>
-      <Text>{`link=opacity|200|still|still`}</Text>
       {/* A slider's parts fade with their state: disabled, the track dims and the thumb with it. */}
       <Slider accessibilityLabel="Motion" value={40} disabled={dimmed()} style={{ width: 160 }} />
       <Button testID="motion-button" onPress={() => dimmed.set(!dimmed())}>
         Dim
       </Button>
-      <Text>{`menu=${line(popup.style)}`}</Text>
-      <Text>{`popover=${line(popup.style)}`}</Text>
-      <Text>{`tooltip=${line(popup.style)}`}</Text>
+      <Text>{`popup=${line(popup.style)}`}</Text>
       <Text>{`toast=${line(close.style)}`}</Text>
       <Text>{`classes=${classes}`}</Text>
-      <Text>{`sweep=800|infinite|alternate|true`}</Text>
+      <Text>{`sweep=${sweep.duration}|${sweep.iterations}|${sweep.direction}`}</Text>
     </View>
   );
 }

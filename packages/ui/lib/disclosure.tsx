@@ -93,6 +93,17 @@ type DisclosureChevronProps = {
 };
 
 /**
+ * A chevron's classes: it turns over the theme's `motion.state`, at once
+ * with reduced motion. An accordion's follows its trigger's `aria-expanded`
+ * (`group-aria-expanded:`, the trigger's `group` class); a collapsible's
+ * turns by its own `open` (`rotate` in the style).
+ */
+export function disclosureChevronClass(accordion = false): string {
+  const turn = motionClass("transform");
+  return accordion ? `${turn} group-aria-expanded:rotate-180` : turn;
+}
+
+/**
  * The chevron at a trigger's trailing edge, muted, the size of a row's
  * icons (`controlSize.check`). A collapsible's (default) points along the
  * row and turns down as it opens (`open`), in a lane as wide as its stroke
@@ -105,14 +116,14 @@ export function DisclosureChevron(props: DisclosureChevronProps) {
   const icon = () => controlSize.check;
   return props.accordion ? (
     <View
-      class={`${motionClass("transform")} group-aria-expanded:rotate-180`}
+      class={disclosureChevronClass(true)}
       style={{ width: icon(), height: icon(), alignItems: "center", justifyContent: "center" }}
     >
       <Icon icon={ChevronDown} size={icon()} tint={colors.mutedForeground} />
     </View>
   ) : (
     <View
-      class={motionClass("transform")}
+      class={disclosureChevronClass()}
       style={{ width: icon() / 2, alignItems: "center", rotate: props.open ? "90deg" : "0deg" }}
     >
       <Icon icon={ChevronRight} size={icon()} tint={colors.mutedForeground} />

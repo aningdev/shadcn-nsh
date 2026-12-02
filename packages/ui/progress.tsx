@@ -44,6 +44,18 @@ export interface ProgressSweep {
 }
 
 /**
+ * An indeterminate sweep's cycle: across two thirds of the track and back, looped on CSS's
+ * `ease-in-out`. Its length is the bar's own — not a state change the theme eases — and any
+ * shorter than the theme's slowest role would read as a flicker.
+ */
+export const progressSweepCycle = {
+  duration: 800,
+  easing: Easing.bezier(0.42, 0, 0.58, 1),
+  iterations: "infinite" as const,
+  direction: "alternate" as const,
+};
+
+/**
  * `nsh/base`'s Progress in this library's look. Every base prop passes through; track / indicator
  * styles go over the look's.
  */
@@ -300,16 +312,7 @@ export function progressSweep(): ProgressSweep {
   const travel = createAnimatedValue(0);
   effect(() => {
     if (reduceMotion()) sweep.set(0.5);
-    else
-      sweep.keyframes([0, 1], {
-        // A loop's length is the bar's own: it is not a state change the theme eases, and a
-        // cycle shorter than `motion.slow` would read as a flicker.
-        duration: 800,
-        // CSS's `ease-in-out`.
-        easing: Easing.bezier(0.42, 0, 0.58, 1),
-        iterations: "infinite",
-        direction: "alternate",
-      });
+    else sweep.keyframes([0, 1], progressSweepCycle);
   });
   cleanup(() => void sweep.stop());
   return {

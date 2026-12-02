@@ -1,7 +1,7 @@
 // Dock area: tabs, splits and edge docks. `DockTab` draws a tab; `DockArea` spreads the chrome.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, StyleProp, ViewStyle } from "nsh";
+import type { JSX, StyleProp, TextStyle, ViewStyle } from "nsh";
 import { platform, split, Text, View } from "nsh";
 import {
   Button as BaseButton,
@@ -20,11 +20,21 @@ import {
   type DockTarget,
 } from "nsh/base";
 
-import { colors, feedback, stroke, surface, terminal } from "../theme";
+import { colors, feedback, font, stroke, surface, terminal } from "../theme";
 import { pressedClass } from "./lib/feedback";
-import { touchSlop } from "./lib/motion";
+import { motionClass, touchSlop } from "./lib/motion";
 import { joinClass } from "./lib/utils";
 import { dividerLine, handleThumb, RESIZE_HANDLE_LABEL } from "./resizable";
+
+/** A dock's labels — a tab's title, a dragged chip's, an empty area's, the close cross: the body role
+ * (13 points with a pointer, 15 on a touch screen). */
+function dockLabel(): TextStyle {
+  return {
+    get fontSize() {
+      return font.size("body");
+    },
+  };
+}
 
 /** Every prop of `nsh/base` DockArea. */
 export type DockAreaProps = BaseDockAreaProps;
@@ -117,8 +127,8 @@ export function DockTab(props: {
       style={props.style}
     >
       <Text
-        style={{ numberOfLines: 1 }}
-        class={`max-w-40 text-[13px] font-medium transition-colors motion-reduce:transition-none ${props.active ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"}`}
+        style={[dockLabel(), { numberOfLines: 1 }]}
+        class={`max-w-40 font-medium ${motionClass("colors")} ${props.active ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"}`}
       >
         {props.title}
       </Text>
@@ -132,7 +142,9 @@ export function DockTab(props: {
           focusVisibleStyle={feedback.focusRing()}
           onPress={() => props.onClose?.()}
         >
-          <Text class="text-muted-foreground text-[13px]">×</Text>
+          <Text class="text-muted-foreground" style={dockLabel()}>
+            ×
+          </Text>
         </BaseButton>
       </If>
       <If when={props.active}>
@@ -164,7 +176,9 @@ export function DockDragPreview(props: {
       classList={props.classList}
       style={[surface("raised").style, props.style ?? null]}
     >
-      <Text class="text-foreground text-[13px] font-medium">{props.title}</Text>
+      <Text class="text-foreground font-medium" style={dockLabel()}>
+        {props.title}
+      </Text>
     </View>
   );
 }
@@ -249,7 +263,7 @@ const dockTabCloseClass = (): string =>
   terminal
     ? "size-5 items-center justify-center opacity-0 group-hover:opacity-100"
     : platform.desktop
-      ? "absolute right-1 top-2 size-5 items-center justify-center rounded-(--radius-md) bg-muted opacity-0 transition-opacity motion-reduce:transition-none group-hover:opacity-100 hover:bg-surface"
+      ? `absolute right-1 top-2 size-5 items-center justify-center rounded-(--radius-md) bg-muted opacity-0 ${motionClass("opacity")} group-hover:opacity-100 hover:bg-surface`
       : `-mr-1.5 size-5 items-center justify-center rounded-(--radius-md) ${pressedClass()}`;
 
 /**
@@ -294,7 +308,9 @@ function defaultPreview(tab: DockTabData) {
 function defaultEmpty(): JSX.Element {
   return (
     <View class="flex-1 items-center justify-center p-2">
-      <Text class="text-muted-foreground text-[13px]">No panels</Text>
+      <Text class="text-muted-foreground" style={dockLabel()}>
+        No panels
+      </Text>
     </View>
   );
 }

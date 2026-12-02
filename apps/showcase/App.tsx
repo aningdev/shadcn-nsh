@@ -20,6 +20,7 @@ import { ChevronRight, PanelLeft, Search as SearchIcon, Settings } from "lucide"
 import type { Bounds, InputRef, ScrollRef } from "nsh";
 import {
   Animated,
+  cleanup,
   computed,
   createAnimatedValue,
   Easing,
@@ -765,7 +766,10 @@ function rememberSidebar() {
   void Storage.getItem(SIDEBAR_OPEN).then((open) => {
     if (open != null) sidebarOpen.set(open === "true");
   });
-  Application.on("quit", () => Storage.setItem(SIDEBAR_OPEN, String(untracked(sidebarOpen))));
+  // The listener goes with the app's view: mounted again, it reads and listens afresh.
+  cleanup(
+    Application.on("quit", () => Storage.setItem(SIDEBAR_OPEN, String(untracked(sidebarOpen)))),
+  );
 }
 
 function App() {
