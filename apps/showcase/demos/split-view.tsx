@@ -189,7 +189,7 @@ function MailboxRow(props: { mailbox: Mailbox; selected: boolean; onPress: () =>
       >
         {props.mailbox.title}
       </Text>
-      {unread() > 0 && (
+      <If when={unread() > 0}>
         <Text
           style={{
             fontSize: density.note,
@@ -199,7 +199,7 @@ function MailboxRow(props: { mailbox: Mailbox; selected: boolean; onPress: () =>
         >
           {String(unread())}
         </Text>
-      )}
+      </If>
     </View>
   );
 }

@@ -680,7 +680,7 @@ export function SelectDemo() {
           >
             File issue
           </Button>
-          {filed() > 0 ? (
+          <If when={filed() > 0}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
               <Icon icon={Check} size={14} tint={toneColor("success")} />
               <Text
@@ -693,7 +693,7 @@ export function SelectDemo() {
                 {`Filed as NSH-${611 + filed()}`}
               </Text>
             </View>
-          ) : null}
+          </If>
         </View>
       </DemoCard>
     </DemoPage>

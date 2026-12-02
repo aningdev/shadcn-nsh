@@ -247,7 +247,24 @@ export function OtpInputDemo() {
               alignSelf: platform.desktop ? "auto" : "stretch",
             }}
           >
-            {phase() === done ? (
+            <If
+              when={phase() === done}
+              else={
+                <>
+                  <Action
+                    label={left() > 0 ? `Resend in ${clock(left())}` : "Send code"}
+                    disabled={left() > 0 || phase() === locked}
+                    onPress={send}
+                  />
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                    <Icon icon={Clock} size={12} tint={colors.mutedForeground} />
+                    <Text style={{ fontSize: controlSize.detail, color: colors.mutedForeground }}>
+                      {`${tries()} ${tries() === 1 ? "try" : "tries"}`}
+                    </Text>
+                  </View>
+                </>
+              }
+            >
               <Action
                 label="Sign out"
                 onPress={() => {
@@ -256,21 +273,7 @@ export function OtpInputDemo() {
                   last.set("Signed out");
                 }}
               />
-            ) : (
-              <>
-                <Action
-                  label={left() > 0 ? `Resend in ${clock(left())}` : "Send code"}
-                  disabled={left() > 0 || phase() === locked}
-                  onPress={send}
-                />
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                  <Icon icon={Clock} size={12} tint={colors.mutedForeground} />
-                  <Text style={{ fontSize: controlSize.detail, color: colors.mutedForeground }}>
-                    {`${tries()} ${tries() === 1 ? "try" : "tries"}`}
-                  </Text>
-                </View>
-              </>
-            )}
+            </If>
           </View>
         </View>
       </DemoCard>
@@ -371,14 +374,14 @@ export function OtpInputDemo() {
               ? "The PIN is held; changing it asks for it twice again."
               : "The PIN is masked unless you show it."}
           </Caption>
-          {pinDone() ? (
+          <If when={pinDone()}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
               <Icon icon={Check} size={14} tint={toneColor("success")} />
               <Text style={{ fontSize: controlSize.detail, color: colors.mutedForeground }}>
                 Set on this device
               </Text>
             </View>
-          ) : null}
+          </If>
         </View>
       </DemoCard>
     </DemoPage>

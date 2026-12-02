@@ -226,64 +226,70 @@ export function DiffViewDemo() {
               }
         }
       >
-        {() =>
-          source() === "long" ? (
-            <DiffView
-              oldValue={LONG_OLD}
-              newValue={LONG_NEW}
-              language="util.ts"
-              layout={layout()}
-              onStatsChange={counted}
-              expandAll
-              class="flex-1"
-            />
-          ) : source() === "texts" ? (
-            <DiffView
-              ref={(r) => diff.set(r)}
-              onStatsChange={counted}
-              oldValue={oldValue()}
-              newValue={newValue()}
-              language="tsx"
-              layout={layout()}
-              renderHunkActions={(hunk) => (
-                <DiffHunkActions
-                  index={hunk.index}
-                  iconOnly={!platform.desktop}
-                  tone={diffHunkTone(hunk, layout())}
-                  onRevert={() => diff()?.revertHunk(hunk.index)}
-                  onKeep={() => diff()?.acceptHunk(hunk.index)}
+        <If
+          when={source() === "long"}
+          else={
+            <If
+              when={source() === "texts"}
+              else={
+                <DiffView
+                  patch={PATCH}
+                  onStatsChange={counted}
+                  layout={layout()}
+                  indicators="classic"
+                  renderSeparator={(sep) => (
+                    <View class="bg-muted flex-1 flex-row items-center gap-2 px-3">
+                      <Text class="text-muted-foreground font-mono text-[11px]">
+                        {sep.header ? `@@ ${sep.header.trim()}` : `${sep.lines} lines`}
+                      </Text>
+                    </View>
+                  )}
+                  onLineNumberPress={({ line }) =>
+                    last.set(`Comment on ${line.side} line ${line.line + 1}`)
+                  }
+                  class="flex-1"
                 />
-              )}
-              onChange={({ change }) => {
-                oldValue.set(change.oldValue);
-                newValue.set(change.newValue);
-                last.set("Changed");
-              }}
-              onLineNumberPress={({ line }) =>
-                last.set(`Comment on ${line.side} line ${line.line + 1}`)
               }
-              class="flex-1"
-            />
-          ) : (
-            <DiffView
-              patch={PATCH}
-              onStatsChange={counted}
-              layout={layout()}
-              indicators="classic"
-              renderSeparator={(sep) => (
-                <View class="bg-muted flex-1 flex-row items-center gap-2 px-3">
-                  <Text class="text-muted-foreground font-mono text-[11px]">
-                    {sep.header ? `@@ ${sep.header.trim()}` : `${sep.lines} lines`}
-                  </Text>
-                </View>
-              )}
-              onLineNumberPress={({ line }) =>
-                last.set(`Comment on ${line.side} line ${line.line + 1}`)
-              }
-              class="flex-1"
-            />
-          )
-        }
+            >
+              <DiffView
+                ref={(r) => diff.set(r)}
+                onStatsChange={counted}
+                oldValue={oldValue()}
+                newValue={newValue()}
+                language="tsx"
+                layout={layout()}
+                renderHunkActions={(hunk) => (
+                  <DiffHunkActions
+                    index={hunk.index}
+                    iconOnly={!platform.desktop}
+                    tone={diffHunkTone(hunk, layout())}
+                    onRevert={() => diff()?.revertHunk(hunk.index)}
+                    onKeep={() => diff()?.acceptHunk(hunk.index)}
+                  />
+                )}
+                onChange={({ change }) => {
+                  oldValue.set(change.oldValue);
+                  newValue.set(change.newValue);
+                  last.set("Changed");
+                }}
+                onLineNumberPress={({ line }) =>
+                  last.set(`Comment on ${line.side} line ${line.line + 1}`)
+                }
+                class="flex-1"
+              />
+            </If>
+          }
+        >
+          <DiffView
+            oldValue={LONG_OLD}
+            newValue={LONG_NEW}
+            language="util.ts"
+            layout={layout()}
+            onStatsChange={counted}
+            expandAll
+            class="flex-1"
+          />
+        </If>
       </View>
 
       <If when={source() === "long"}>

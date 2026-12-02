@@ -364,12 +364,11 @@ export function PressStretchContent(props: {
 }) {
   // Read once: the same nodes are drawn inside the counter-scale or bare.
   const content = props.children;
-  return () =>
-    props.stretch.on ? (
+  return (
+    <If when={props.stretch.on} else={content}>
       <View class={props.layoutClass} style={[props.layout ?? null, props.stretch.contentStyle]}>
         {content}
       </View>
-    ) : (
-      content
-    );
+    </If>
+  );
 }

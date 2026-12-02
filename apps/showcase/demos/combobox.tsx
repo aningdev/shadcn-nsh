@@ -354,7 +354,9 @@ export function ComboboxDemo() {
             {full() ? "Take one off to add another" : "Faces, chips and a search over the team"}
           </Text>
         </View>
-        {people().length === 0 ? <Caption>Nobody is on it yet</Caption> : null}
+        <If when={people().length === 0}>
+          <Caption>Nobody is on it yet</Caption>
+        </If>
       </DemoCard>
 
       <DemoCard title="Labels" subtitle="Type a new label and Return creates it">
@@ -480,18 +482,23 @@ export function ComboboxDemo() {
           </ComboboxContent>
         </Combobox>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10 }}>
-          {chosen() ? (
-            <>
-              <Icon icon={Check} size={14} tint={toneColor("success")} />
+          <If
+            when={chosen()}
+            else={
               <Text style={{ fontSize: controlSize.detail, color: colors.mutedForeground }}>
-                {`Ran “${chosen()!.title}”`}
+                Nothing run yet
               </Text>
-            </>
-          ) : (
-            <Text style={{ fontSize: controlSize.detail, color: colors.mutedForeground }}>
-              Nothing run yet
-            </Text>
-          )}
+            }
+          >
+            {(chosen) => (
+              <>
+                <Icon icon={Check} size={14} tint={toneColor("success")} />
+                <Text style={{ fontSize: controlSize.detail, color: colors.mutedForeground }}>
+                  {`Ran “${chosen().title}”`}
+                </Text>
+              </>
+            )}
+          </If>
         </View>
       </DemoCard>
     </DemoPage>

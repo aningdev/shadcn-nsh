@@ -370,32 +370,31 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
           offset={props.offset ?? 6}
           margin={props.margin ?? 8}
         >
-          {() => {
-            const sections = foldedSections();
-            return (
+          <If when={props.label}>
+            <MenuLabel>{props.label}</MenuLabel>
+            <If when={foldedSections().length > 0 || hasExtra}>
+              <MenuSeparator />
+            </If>
+          </If>
+          <Each of={foldedSections()} key={(section) => section.key}>
+            {(section, idx) => (
               <>
-                <If when={props.label}>
-                  <MenuLabel>{props.label}</MenuLabel>
-                  <If when={sections.length > 0 || hasExtra}>
-                    <MenuSeparator />
-                  </If>
-                </If>
-                {sections.map((section, idx) => (
-                  <>
-                    {idx > 0 ? <MenuSeparator /> : null}
-                    {section.label ? <MenuLabel>{section.label}</MenuLabel> : null}
-                    {section.items.map((item) => {
-                      const row = item.renderMenu();
-                      return typeof row === "function" ? (row as () => JSX.Element)() : row;
-                    })}
-                  </>
-                ))}
-                <If when={sections.length > 0 && hasExtra}>
+                <If when={idx() > 0}>
                   <MenuSeparator />
                 </If>
+                <If when={section().label}>{(label) => <MenuLabel>{label()}</MenuLabel>}</If>
+                <Each of={section().items} key={(item) => item.id}>
+                  {(item) => {
+                    const row = item().renderMenu();
+                    return typeof row === "function" ? (row as () => JSX.Element)() : row;
+                  }}
+                </Each>
               </>
-            );
-          }}
+            )}
+          </Each>
+          <If when={foldedSections().length > 0 && hasExtra}>
+            <MenuSeparator />
+          </If>
           {extra}
         </MenuContent>
       </Menu>

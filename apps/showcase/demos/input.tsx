@@ -395,21 +395,21 @@ export function InputDemo() {
             <Button busy={creating()} onPress={submit}>
               {creating() ? "Creating…" : "Create account"}
             </Button>
-            {created() ? (
-              <Text
-                style={{
-                  flex: 1,
-                  fontSize: controlSize.detail,
-                  color: created()!.includes("created")
-                    ? toneColor("success")
-                    : toneColor("destructive"),
-                }}
-              >
-                {created()!}
-              </Text>
-            ) : (
-              <Caption>Submitting checks every field</Caption>
-            )}
+            <If when={created()} else={<Caption>Submitting checks every field</Caption>}>
+              {(created) => (
+                <Text
+                  style={{
+                    flex: 1,
+                    fontSize: controlSize.detail,
+                    color: created().includes("created")
+                      ? toneColor("success")
+                      : toneColor("destructive"),
+                  }}
+                >
+                  {created()}
+                </Text>
+              )}
+            </If>
           </View>
         </View>
       </DemoCard>
@@ -517,46 +517,51 @@ export function InputDemo() {
           </InputGroupAddon>
         </InputGroup>
         <View style={{ gap: 6, marginTop: 8 }}>
-          {pendingSearch() ? (
+          <If when={pendingSearch()}>
             <Text style={{ fontSize: 12, color: colors.mutedForeground }}>Searching…</Text>
-          ) : null}
-          {settled() === "" ? (
-            <Caption>Try “lon”, “united” or “o”</Caption>
-          ) : results().length === 0 ? (
-            <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
-              {`No city or country matches “${settled()}”.`}
-            </Text>
-          ) : (
-            <Each of={results()} key="index">
-              {(place, i) => (
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    gap: 10,
-                    minHeight: platform.desktop ? 32 : 44,
-                    borderTopWidth: i() === 0 ? 0 : 1,
-                    borderColor: colors.line,
-                  }}
-                >
-                  <Text style={{ flex: 1, fontSize: controlSize.label, color: colors.foreground }}>
-                    {marked(place().name)}
-                    <Text style={{ color: colors.mutedForeground }}> · </Text>
-                    <Text style={{ color: colors.mutedForeground }}>{place().country}</Text>
-                  </Text>
-                  <Text
+          </If>
+          <If when={settled() === ""} else={<Caption>Try “lon”, “united” or “o”</Caption>}>
+            <If
+              when={results().length > 0}
+              else={
+                <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
+                  {`No city or country matches “${settled()}”.`}
+                </Text>
+              }
+            >
+              <Each of={results()} key="index">
+                {(place, i) => (
+                  <View
                     style={{
-                      fontSize: 12,
-                      color: colors.faint,
-                      fontVariant: ["tabular-nums"],
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 10,
+                      minHeight: platform.desktop ? 32 : 44,
+                      borderTopWidth: i() === 0 ? 0 : 1,
+                      borderColor: colors.line,
                     }}
                   >
-                    {place().zone}
-                  </Text>
-                </View>
-              )}
-            </Each>
-          )}
+                    <Text
+                      style={{ flex: 1, fontSize: controlSize.label, color: colors.foreground }}
+                    >
+                      {marked(place().name)}
+                      <Text style={{ color: colors.mutedForeground }}> · </Text>
+                      <Text style={{ color: colors.mutedForeground }}>{place().country}</Text>
+                    </Text>
+                    <Text
+                      style={{
+                        fontSize: 12,
+                        color: colors.faint,
+                        fontVariant: ["tabular-nums"],
+                      }}
+                    >
+                      {place().zone}
+                    </Text>
+                  </View>
+                )}
+              </Each>
+            </If>
+          </If>
         </View>
       </DemoCard>
 
@@ -647,33 +652,36 @@ export function InputDemo() {
               : "Select part of the passage"}
           </Caption>
           <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 }}>
-            {keys().length === 0 ? (
+            <If
+              when={keys().length === 0}
+              else={
+                <Each of={keys()}>
+                  {(key) => (
+                    <View
+                      style={{
+                        minWidth: 24,
+                        height: 24,
+                        paddingHorizontal: 7,
+                        alignItems: "center",
+                        justifyContent: "center",
+                        borderRadius: 6,
+                        borderWidth: 1,
+                        borderColor: colors.border,
+                        backgroundColor: colors.surface,
+                      }}
+                    >
+                      <Text style={{ fontSize: 12, color: colors.foreground }}>
+                        {key() === " " ? "␣" : key()}
+                      </Text>
+                    </View>
+                  )}
+                </Each>
+              }
+            >
               <Text style={{ fontSize: controlSize.detail, color: colors.faint }}>
                 Keys you press show here
               </Text>
-            ) : (
-              <Each of={keys()}>
-                {(key) => (
-                  <View
-                    style={{
-                      minWidth: 24,
-                      height: 24,
-                      paddingHorizontal: 7,
-                      alignItems: "center",
-                      justifyContent: "center",
-                      borderRadius: 6,
-                      borderWidth: 1,
-                      borderColor: colors.border,
-                      backgroundColor: colors.surface,
-                    }}
-                  >
-                    <Text style={{ fontSize: 12, color: colors.foreground }}>
-                      {key() === " " ? "␣" : key()}
-                    </Text>
-                  </View>
-                )}
-              </Each>
-            )}
+            </If>
           </View>
           <View style={{ flexDirection: "row", gap: 8 }}>
             <Button
