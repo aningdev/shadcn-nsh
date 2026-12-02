@@ -49,3 +49,15 @@ test("a highlighted block follows a new string child", async () => {
   await app.waitFor("id:highlighted-short");
   expect(app.layout("id:highlighted-short")?.height ?? 0).toBeGreaterThan(before);
 });
+
+test("Select All takes the whole block through the content's ref", async () => {
+  const app = await open("./code-block.fixture.tsx", { platform: "macos", reducedMotion: true });
+  await app.press("id:select-all");
+  await app.wait(50);
+  const selected = app
+    .texts()
+    .find((line) => line.startsWith("selected="))
+    ?.slice("selected=".length);
+  expect(selected).toContain("const a = 1;");
+  expect(selected).toContain("const b = 2;");
+});

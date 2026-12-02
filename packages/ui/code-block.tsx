@@ -1,7 +1,7 @@
 // A code block: a titled block of code or output, a copy button that flips to a check, line numbers
 // and a footer.
 
-import type { JSX, ScrollProps, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
+import type { JSX, ScrollProps, TextProps, TextStyle, ViewProps, ViewRef, ViewStyle } from "nsh";
 import { Clipboard, context, Scroll, split, Text, View } from "nsh";
 import { Editor as BaseEditor, type EditorStyles } from "nsh/base";
 
@@ -55,11 +55,28 @@ export type CodeBlockCopyButtonProps = Omit<
   size?: IconButtonProps["size"];
 };
 
+/** What a `<View>`'s `onSelectionChange` reports: the text of the selection and where it is. */
+type SelectionChangeEvent = Parameters<NonNullable<ViewProps["onSelectionChange"]>>[0];
+
 /** The code: a string, or a list of `CodeBlockLine`. */
 export type CodeBlockContentProps = Omit<
   ScrollProps,
-  "children" | "horizontal" | "scrollbar" | "contentStyle"
+  | "children"
+  | "horizontal"
+  | "scrollbar"
+  | "contentStyle"
+  | "ref"
+  | "selectable"
+  | "onSelectionChange"
 > & {
+  /** The block's selectable code, for `selectAll()` and `clearSelection()`: without a `language`
+   * the lines share one selection. */
+  ref?: (view: ViewRef) => void;
+  /** Whether the lines share one selection (default: yes without a `language`, where an Editor
+   * selects inside itself). */
+  selectable?: boolean;
+  /** The selection across the lines changed. */
+  onSelectionChange?: (event: SelectionChangeEvent) => void;
   /**
    * The code as a string, split into lines at its newlines (one trailing newline is ignored), or
    * `CodeBlockLine`s of your own for lines that are called out or highlighted by another tool.
@@ -222,8 +239,11 @@ export function CodeBlockCopyButton(props: CodeBlockCopyButtonProps) {
 }
 
 /**
- * The code, in the theme's monospaced family and selectable. A `language` highlights a string
- * child through `nsh/base`'s read-only Editor; `startLine` then does not apply. Long lines scroll
+ * The code, in the theme's monospaced family and selectable. Without a `language`, every line
+ * shares one selection: a drag or Select All takes the whole block, its numbers and markers
+ * excepted, and the content's ref (the selectable view's `ViewRef`) can `selectAll()` or
+ * `clearSelection()` it. A `language` highlights a string child through `nsh/base`'s read-only
+ * Editor, which owns selection itself; `startLine` then does not apply. Long lines scroll
  * sideways without a scrollbar (`wrap` wraps them instead); `maxHeight` in `style` caps the block
  * and the code scrolls inside it.
  */
@@ -234,6 +254,9 @@ export function CodeBlockContent(props: CodeBlockContentProps) {
     "lineNumbers",
     "startLine",
     "wrap",
+    "ref",
+    "selectable",
+    "onSelectionChange",
     "class",
     "classList",
     "style",
@@ -255,72 +278,82 @@ export function CodeBlockContent(props: CodeBlockContentProps) {
       horizontal={!wrap()}
       scrollbar={false}
       style={[props.style ?? null]}
-      contentStyle={[codeBlockLook().content(block.size), column()]}
     >
-      {/* Read where it is drawn, so a new `language` or string child redraws the block. */}
-      {(() => {
-        const code = props.children;
-        if (typeof code === "string" && props.language) {
-          const lines = linesOf(code);
+      {/* One selection across the lines, so Select All and a drag take the block; an Editor's
+          code selects inside the Editor, so it is not grouped. */}
+      <View
+        ref={(view) => {
+          if (typeof props.ref === "function") props.ref(view);
+        }}
+        selectable={props.selectable ?? (props.language ? undefined : true)}
+        onSelectionChange={props.onSelectionChange}
+        style={[codeBlockLook().content(block.size), column()]}
+      >
+        {/* Read where it is drawn, so a new `language` or string child redraws the block. */}
+        {(() => {
+          const code = props.children;
+          if (typeof code === "string" && props.language) {
+            const lines = linesOf(code);
+            return (
+              <BaseEditor
+                value={lines.join("\n")}
+                language={props.language}
+                accessibilityLabel="Code"
+                readOnly
+                highlighting
+                lineNumbers={props.lineNumbers ?? false}
+                softWrap={wrap()}
+                minRows={1}
+                activeLine={false}
+                indentGuides={false}
+                scrollBeyondLastLine={false}
+                folding={false}
+                fontFamily={font.mono}
+                fontSize={font.size(codeRole(block.size))}
+                lineHeight={font.lineHeight(codeRole(block.size))}
+                style={codeEditorFrame()}
+                styles={codeEditorStyles(block.variant, block.size, lines.length)}
+              />
+            );
+          }
           return (
-            <BaseEditor
-              value={lines.join("\n")}
-              language={props.language}
-              accessibilityLabel="Code"
-              readOnly
-              highlighting
-              lineNumbers={props.lineNumbers ?? false}
-              softWrap={wrap()}
-              minRows={1}
-              activeLine={false}
-              indentGuides={false}
-              scrollBeyondLastLine={false}
-              folding={false}
-              fontFamily={font.mono}
-              fontSize={font.size(codeRole(block.size))}
-              lineHeight={font.lineHeight(codeRole(block.size))}
-              style={codeEditorFrame()}
-              styles={codeEditorStyles(block.variant, block.size, lines.length)}
-            />
-          );
-        }
-        return (
-          <CodeBlockLinesContext.Provider
-            value={{
-              get numbered() {
-                return props.lineNumbers ?? false;
-              },
-              digits: 0,
-              get wrap() {
-                return wrap();
-              },
-              next: () => run.first + run.drawn++,
-            }}
-          >
-            {(() => {
-              run.drawn = 0;
-              run.first = props.startLine ?? 1;
-              if (typeof code !== "string") return code;
-              const lines = linesOf(code);
-              if (!(props.lineNumbers ?? false)) {
+            <CodeBlockLinesContext.Provider
+              value={{
+                get numbered() {
+                  return props.lineNumbers ?? false;
+                },
+                digits: 0,
+                get wrap() {
+                  return wrap();
+                },
+                next: () => run.first + run.drawn++,
+              }}
+            >
+              {(() => {
+                run.drawn = 0;
+                run.first = props.startLine ?? 1;
+                if (typeof code !== "string") return code;
+                const lines = linesOf(code);
+                if (!(props.lineNumbers ?? false)) {
+                  return (
+                    <Text style={codeBlockLook().code(block.variant, block.size)}>
+                      {lines.join("\n")}
+                    </Text>
+                  );
+                }
+                const digits = String(run.first + lines.length - 1).length;
                 return (
-                  <Text style={codeBlockLook().code(block.variant, block.size)}>
-                    {lines.join("\n")}
-                  </Text>
+                  <CodeBlockLinesContext.Provider
+                    value={{ numbered: true, digits, wrap: wrap(), next: counter(run.first) }}
+                  >
+                    <Each of={lines}>{(line) => <CodeBlockLine>{line()}</CodeBlockLine>}</Each>
+                  </CodeBlockLinesContext.Provider>
                 );
-              }
-              const digits = String(run.first + lines.length - 1).length;
-              return (
-                <CodeBlockLinesContext.Provider
-                  value={{ numbered: true, digits, wrap: wrap(), next: counter(run.first) }}
-                >
-                  <Each of={lines}>{(line) => <CodeBlockLine>{line()}</CodeBlockLine>}</Each>
-                </CodeBlockLinesContext.Provider>
-              );
-            })()}
-          </CodeBlockLinesContext.Provider>
-        );
-      })()}
+              })()}
+            </CodeBlockLinesContext.Provider>
+          );
+        })()}
+      </View>
     </Scroll>
   );
 }
