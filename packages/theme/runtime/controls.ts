@@ -10,14 +10,13 @@ import { colors, resolveColor, resolveTokenAliases, tints } from "./colors";
 import { buttonCorner, resolveCorner, shape, stroke } from "./metrics";
 import { activeSpec, cache, readMode, readTiered } from "./state";
 import {
-  type InsetLine,
+  type EdgeSides,
   faceColor,
   optionalEdgeShadow,
   resolveEdge,
   resolveFaceExpr,
   resolveShadow,
   surfaceShadow,
-  withLines,
 } from "./surfaces";
 
 function resolveBoxSize(
@@ -99,11 +98,8 @@ const RESOLVERS: ResolverMap = {
     const secFace = resolveFaceExpr(readMode(b.secondary.face));
     const secEdge = b.secondary.edge === "none" ? null : resolveEdge(b.secondary.edge);
     const outFace = resolveFaceExpr(readMode(b.outline.face));
-    const outEdge = resolveEdge(b.outline.edge) ?? { borderColor: colors.border, lines: [] };
-    const edgeStyle = (e: { borderColor: string; lines: InsetLine[] }): ViewStyle => ({
-      borderColor: e.borderColor,
-      ...(e.lines.length === 0 ? {} : { boxShadow: e.lines }),
-    });
+    const outEdge = resolveEdge(b.outline.edge) ?? { borderColor: colors.border };
+    const edgeStyle = (e: { borderColor: string } & EdgeSides): ViewStyle => ({ ...e });
     const selFace = resolveFaceExpr(b.selected.face);
     const desEdge = b.destructive.edge === "none" ? null : resolveColor(b.destructive.edge);
     return {
@@ -120,8 +116,8 @@ const RESOLVERS: ResolverMap = {
       secondary: {
         style: {
           ...(secFace?.style ?? {}),
-          borderColor: secEdge?.borderColor ?? "transparent",
-          boxShadow: withLines(secEdge?.lines ?? [], shadeStyle),
+          ...(secEdge ? edgeStyle(secEdge) : { borderColor: "transparent" }),
+          boxShadow: shadeStyle,
         } satisfies ViewStyle,
       },
       outline: { face: outFace?.color ?? null, edge: edgeStyle(outEdge) },

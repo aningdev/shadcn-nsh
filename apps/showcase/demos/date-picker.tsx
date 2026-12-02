@@ -1,12 +1,11 @@
 // DatePicker: the official gallery's calendar scenes (`references/nsh/examples/gallery/demos/Controls.tsx`:
-// `Dates`, `Reminder` when `nsh/mobile` is available, `Booking`, `Deadline`, `Slots`) with this library's
+// `Dates`, `Booking`, `Deadline`, `Slots`) with this library's
 // `DatePicker`, `DatePickerTrigger`, `DatePickerContent`, `Badge`, `Button`, and `RadioGroup` parts.
 // Compact triggers sit at the end of `plainRow` rows (or `flex-start` in `Booking`) so every calendar
 // popup is sized by its calendar and aligned to its trigger rather than stretched across the card.
 import { surface, colors, rounded, shape, type Tone } from "@shadcn-nsh/theme";
 import type { JSX } from "nsh";
 import { platform, signal, Text, View, windowSize } from "nsh";
-import { DateTimePicker, isAvailable } from "nsh/mobile";
 
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
@@ -161,12 +160,6 @@ export function DatePickerDemo() {
       : "Pick dates";
   };
 
-  // Reminder card state (nsh/mobile only)
-  const starts = signal(`${iso(addDays(today, 1))}T08:00`);
-  const at = signal("09:30");
-  const until = signal(iso(addDays(today, 30)));
-  const reminderDays = () => daysBetween(starts().slice(0, 10), until()) + 1;
-
   // Booking card state
   const first = iso(today);
   const soldOut = [iso(addDays(today, 8)), iso(addDays(today, 9))];
@@ -314,64 +307,6 @@ export function DatePickerDemo() {
           </View>
         </View>
       </SectionCard>
-
-      <If when={isAvailable}>
-        <SectionCard
-          title="Reminder"
-          subtitle="The system's picker: a day, a time, or both"
-          right={
-            <Badge tone={reminderDays() > 0 ? "neutral" : "warning"}>
-              {reminderDays() > 0 ? `${reminderDays()} days` : "Ends before it starts"}
-            </Badge>
-          }
-        >
-          <View>
-            <View style={plainRow({ first: true })}>
-              <RowLabel label="Starts" detail="The first reminder" />
-              <DateTimePicker
-                testID="reminder-starts"
-                accessibilityLabel="Starts"
-                mode="dateTime"
-                value={starts()}
-                min={`${iso(today)}T00:00`}
-                minuteInterval={15}
-                onChange={({ value }) => {
-                  starts.set(value);
-                  last.set(`Starts: ${value}`);
-                }}
-              />
-            </View>
-            <View style={plainRow({ first: false })}>
-              <RowLabel label="Every day at" detail="Five-minute steps" />
-              <DateTimePicker
-                testID="reminder-at"
-                accessibilityLabel="Every day at"
-                mode="time"
-                value={at()}
-                minuteInterval={5}
-                onChange={({ value }) => {
-                  at.set(value);
-                  last.set(`Every day at: ${value}`);
-                }}
-              />
-            </View>
-            <View style={plainRow({ first: false })}>
-              <RowLabel label="Until" detail="No later than a year" />
-              <DateTimePicker
-                testID="reminder-until"
-                accessibilityLabel="Until"
-                value={until()}
-                min={starts().slice(0, 10)}
-                max={iso(addDays(today, 365))}
-                onChange={({ value }) => {
-                  until.set(value);
-                  last.set(`Until: ${value}`);
-                }}
-              />
-            </View>
-          </View>
-        </SectionCard>
-      </If>
 
       <SectionCard
         title="Booking"

@@ -13,7 +13,7 @@ import { colors, control, terminal, type Tone, toneColor, toneTint } from "../th
 import { disabledClass } from "./lib/feedback";
 import { edgeClass, fieldCornerClass, fieldDrawn, fieldEdgeClass } from "./lib/field-edge";
 import { insetShade } from "./lib/field-look";
-import { joinFieldState } from "./lib/field-state";
+import { joinFieldState, useFieldDescribedBy } from "./lib/field-state";
 import { useLabelName, useLabelTarget } from "./lib/label-target";
 import { createRejectShake } from "./lib/motion";
 import { joinClass, type Live, read } from "./lib/utils";
@@ -64,6 +64,7 @@ export function OtpInput(props: OtpInputProps) {
     invalid: () => !!props.invalid,
     disabled: () => !!props.disabled,
   });
+  const describedBy = useFieldDescribedBy();
   const fieldRef = signal<OtpInputRef | undefined>(undefined);
   const key = useLabelTarget(() => props.id, {
     focus: () => {
@@ -93,6 +94,7 @@ export function OtpInput(props: OtpInputProps) {
       }}
       disabled={field.disabled()}
       accessibilityLabel={props.accessibilityLabel ?? name()}
+      accessibilityDescribedBy={props.accessibilityDescribedBy ?? describedBy()}
       style={fieldStyle()}
       class={joinClass(fit, props.class)}
       groupClass={joinClass(fit, props.groupClass)}

@@ -23,7 +23,7 @@ const roles: SurfaceRole[] = [
   "chrome",
 ];
 
-/** The roles whose resolved style names a side color apart from the border: none may. */
+/** The roles whose resolved style names a side color apart from the border. */
 function split(): string {
   return roles
     .filter((role) => {
@@ -36,15 +36,23 @@ function split(): string {
     .join(",");
 }
 
-const line = (role: SurfaceRole) => JSON.stringify(surface(role).style.boxShadow ?? null);
+/** A role's side colors, as the theme resolved them. */
+const sides = (role: SurfaceRole) => {
+  const s = surface(role).style as Record<string, unknown>;
+  return JSON.stringify({
+    border: s.borderColor ?? null,
+    top: s.borderTopColor ?? null,
+    bottom: s.borderBottomColor ?? null,
+  });
+};
 
 function App() {
   return (
     <View>
       <Text testID="split">{`split:${split()}`}</Text>
-      <Text testID="raised">{`raised:${line("raised")}`}</Text>
-      <Text testID="accent">{`accent:${line("accent")}`}</Text>
-      <Text testID="card">{`card:${line("card")}`}</Text>
+      <Text testID="raised">{`raised:${sides("raised")}`}</Text>
+      <Text testID="accent">{`accent:${sides("accent")}`}</Text>
+      <Text testID="card">{`card:${sides("card")}`}</Text>
       <Text testID="ink">{`ink:${colors.foreground}`}</Text>
       <Button onPress={() => selectTheme(winui)}>WinUI</Button>
       <Button onPress={() => selectTheme(nshGallery)}>Gallery</Button>

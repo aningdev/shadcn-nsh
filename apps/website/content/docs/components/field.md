@@ -130,12 +130,12 @@ The label also names its control for screen readers: its text is the control's
 `accessibilityLabel` unless the app gives one, so the visible name and the spoken one are the same
 words, written once. A control that carries its own label (`<Checkbox>Hard disks</Checkbox>`) needs
 neither. `nsh/base`'s `ToggleGroup` has no name prop, so a `FieldLabel` cannot name one: give each
-`Toggle` its own `accessibilityLabel`. A field's `FieldDescription` and `FieldError` describe the
-controls that take `accessibilityDescribedBy` — `Input` (multiline too), `Checkbox`, an
-`InputGroup`'s control and a `Select`'s trigger — the error while the field is invalid and shows
-one, the description otherwise. `Switch`, `RadioGroupItem`, `NumberInput`, `OtpInput`, `Slider`, `Combobox`
-and `TimeField` have no such prop in `nsh/base`, and `ToggleGroup` and `ColorPopover` draw their own
-views without one, so a description reaches those nowhere.
+`Toggle` its own `accessibilityLabel`. A field's `FieldDescription` and `FieldError` describe every control in it that takes
+`accessibilityDescribedBy` — `Input` (multiline too), `Checkbox`, an `InputGroup`'s control, a
+`Select`'s trigger, `Switch`, `RadioGroupItem`, `NumberInput`, `OtpInput`, `Slider`, `Combobox`,
+`DatePicker` and `TimeField` — the error while the field is invalid and shows one, the description
+otherwise. `ToggleGroup` has no such prop in `nsh/base`, and `ColorPopover` draws its own view
+without one, so a description reaches those nowhere.
 
 ### Responsive
 

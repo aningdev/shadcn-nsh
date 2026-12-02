@@ -77,9 +77,8 @@ A size is the theme's control height: 24 / 28 / 32 points with a pointer and 32 
 A popup's trigger keeps the fill a pointer would add while the popup is open. `secondary`,
 `outline` and `ghost` light; `default` and `destructive` keep their rest look, as in shadcn.
 `PopoverTrigger` and `MenuTrigger` set this from their open state for a string child, and you
-can set it on a `Button` you use as a trigger yourself. Popover
-and Menu also put `aria-expanded` on the trigger element themselves; `expanded` on a `Button`
-alone only changes its look.
+can set it on a `Button` you use as a trigger yourself. It is `nsh/base`'s prop: screen readers
+hear the state as `aria-expanded`, and the look follows it.
 
 ```tsx
 <Button variant="outline" expanded={open()}>
@@ -183,7 +182,6 @@ A tool in a rich text toolbar, at upstream's 32 pt:
 | `size`     | `"sm" \| "default" \| "lg"`                                         | `"default"` |
 | `icon`     | `IconNode` (lucide)                                                 |             |
 | `busy`     | `boolean`                                                           | `false`     |
-| `expanded` | `Live<boolean>`                                                     | `false`     |
 | `children` | `string \| JSX.Element`                                             |             |
 
 <!-- /api -->

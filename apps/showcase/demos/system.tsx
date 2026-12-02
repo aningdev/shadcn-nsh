@@ -1,23 +1,7 @@
-import fs from "fs/promises";
-import process from "process";
-
 import { colors, isDark, tints, type Tone, toneColor } from "@shadcn-nsh/theme";
-import {
-  Bell,
-  Check,
-  ClipboardPaste,
-  Copy,
-  FileText,
-  Link2,
-  List,
-  Mail,
-  Share2,
-  Sparkles,
-  Star,
-  Text as TextIcon,
-} from "lucide";
+import { Bell, Check, ClipboardPaste, Copy, List, Mail, Share2, Sparkles, Star } from "lucide";
 // nsh's environment and system surfaces: the window, its insets and keyboard, a dialog's status
-// bar, the system's alerts and share sheet, frames and timers, the app's shortcuts, a context menu
+// bar, the system's alerts, frames and timers, the app's shortcuts, a context menu
 // and the network. The scenes follow the official gallery's System demo.
 import {
   createAnimatedValue,
@@ -31,14 +15,11 @@ import {
   resource,
   safeArea,
   setFpsEnabled,
-  Share,
   signal,
   Text,
   verticalSizeClass,
   View,
   windowSize,
-  type ShareResult,
-  type ViewRef,
 } from "nsh";
 import { cleanup } from "nsh";
 import { AlertDialog, type AlertDialogAction, Dialog, type StatusBarForeground } from "nsh/base";
@@ -369,151 +350,6 @@ function Dialogs() {
   );
 }
 
-/** A share's target as people know it: Apple's activity types end in its name. */
-function targetName(target: string): string {
-  const apple = "com.apple.UIKit.activity.";
-  return target.startsWith(apple) ? target.slice(apple.length) : target;
-}
-
-const TRIP = {
-  title: "Weekend in Kyoto",
-  text: "Our plan for the weekend: temples in the morning, the market at noon.",
-  url: "https://example.com/trips/kyoto",
-};
-
-function ShareSheet() {
-  const available = signal<boolean | null>(null);
-  void Share.available().then(
-    (yes) => available.set(yes),
-    () => available.set(false),
-  );
-  const answer = signal<{ text: string; tone: Tone } | null>(null);
-  const pop = createAnimatedValue(1);
-  const show = (text: string, tone: Tone) => {
-    answer.set({ text, tone });
-    pop.set(0.85);
-    void pop.spring(1, { stiffness: 380, damping: 18 });
-  };
-  // How the share ended, or why there was none: never "shared" for a share
-  // the platform could not show.
-  const report = async (share: () => Promise<ShareResult>, unavailable = "No share sheet here") => {
-    try {
-      const { action, target } = await share();
-      if (action === "shared")
-        show(target ? `Shared to ${targetName(target)}` : "Shared", "success");
-      else show("Dismissed", "neutral");
-    } catch (error) {
-      const failure = error as Error & { code?: string };
-      if (failure.code === "ERR_FEATURE_UNAVAILABLE_ON_PLATFORM") show(unavailable, "warning");
-      else show(failure.message, "destructive");
-    }
-  };
-  // The rows the sheet points at on an iPad and on macOS.
-  const link = signal<ViewRef | null>(null);
-  const note = signal<ViewRef | null>(null);
-  const quote = signal<ViewRef | null>(null);
-  return (
-    <Card
-      title="Share sheet"
-      subtitle="Share.show · the system's own sheet"
-      right={
-        <If when={available() !== null}>
-          <Badge tone={available() ? "success" : undefined}>
-            {available() ? "Available" : "Not on this platform"}
-          </Badge>
-        </If>
-      }
-    >
-      <View
-        style={{
-          borderRadius: 10,
-          borderCurve: "continuous",
-          backgroundColor: colors.muted,
-          paddingHorizontal: 12,
-        }}
-      >
-        <View
-          ref={(ref) => {
-            link.set(ref);
-          }}
-        >
-          <ActionRow
-            first
-            icon={Link2}
-            tint={colors.info}
-            title="A link"
-            detail={`${TRIP.title} · title, text and URL`}
-            onPress={() => void report(() => Share.show({ ...TRIP, anchor: link() ?? undefined }))}
-          />
-        </View>
-        <View
-          ref={(ref) => {
-            note.set(ref);
-          }}
-        >
-          <ActionRow
-            icon={FileText}
-            tint={colors.brand}
-            title="A file"
-            detail="An itinerary written to the app's data directory"
-            onPress={() =>
-              void report(async () => {
-                if (!process.dataDir) throw new Error("This host gives the app no data directory");
-                const path = `${process.dataDir}/kyoto-itinerary.txt`;
-                await fs.writeFile(
-                  path,
-                  `${TRIP.title}\n\nSaturday: Fushimi Inari, Nishiki Market\nSunday: Arashiyama\n`,
-                );
-                return Share.show({
-                  title: TRIP.title,
-                  files: [path],
-                  anchor: note() ?? undefined,
-                });
-              }, "Files are not shared here")
-            }
-          />
-        </View>
-        <View
-          ref={(ref) => {
-            quote.set(ref);
-          }}
-        >
-          <ActionRow
-            icon={TextIcon}
-            tint={colors.warning}
-            title="Only text"
-            detail="A line of text, no link"
-            onPress={() =>
-              void report(() => Share.show({ text: TRIP.text, anchor: quote() ?? undefined }))
-            }
-          />
-        </View>
-      </View>
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "center",
-          gap: 10,
-          paddingHorizontal: 11,
-          paddingTop: 12,
-          paddingBottom: 11,
-          minHeight: 44,
-        }}
-      >
-        <Text style={{ flex: 1, fontSize: 13, color: colors.mutedForeground }}>Result</Text>
-        <If
-          when={answer()}
-          else={<Text style={{ fontSize: 13, color: colors.faint }}>None yet</Text>}
-        >
-          <View style={{ scale: pop }}>
-            <Badge tone={answer()?.tone}>{answer()?.text ?? ""}</Badge>
-          </View>
-        </If>
-      </View>
-    </Card>
-  );
-}
-
 /** The clock, read through a function so no render pass calls it itself. */
 function now(): number {
   return performance.now();
@@ -799,15 +635,14 @@ function Network() {
   );
 }
 
-/** `nsh`'s environment, the status bar, alerts, the share sheet, frames, shortcuts, a context
- * menu and the network. */
+/** `nsh`'s environment, the status bar, alerts, frames, shortcuts, a context menu and the
+ * network. */
 export function SystemDemo() {
   return (
     <DemoPage title="System">
       <Environment />
       <StatusBarCard />
       <Dialogs />
-      <ShareSheet />
       <FramesAndTimers />
       <Shortcuts />
       <ContextMenu />

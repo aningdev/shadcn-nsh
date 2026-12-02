@@ -1,7 +1,7 @@
 import { expect, open, test } from "nsh/test";
 
-// A vertical list stays drawn under the Apple theme, and its arrow keys are the column's: Down and
-// Up move between the tabs, while Left and Right are left to the page.
+// A vertical list lays its tabs in a column, and its arrow keys are the column's: Down and Up move
+// between the tabs, while Left and Right are left to the page.
 test("a vertical list takes Down and Up, and leaves Left and Right to the page", async () => {
   const app = await open("./tabs-vertical.fixture.tsx", { platform: "macos" });
   await app.wait(100);

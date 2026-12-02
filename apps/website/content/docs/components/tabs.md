@@ -42,23 +42,12 @@ With `orientation="vertical"` the list is a column and the plate spans the selec
 
 The chosen tab is a plate on the track — the theme's `plate`, a labelled block inside the well —
 and a tab's own box is that plate's box, so the pointer's hover shade covers exactly where the pill
-is. Where `nsh/mobile` haptics are available, a drawn trigger ticks only when the user changes the
-selection; the app setting a value never ticks, and a system control keeps its own feedback.
+is. Where `nsh/mobile` haptics are available, a trigger ticks only when the user changes the
+selection; the app setting a value never ticks.
 
-On iOS with the Apple theme, a horizontal default `TabsList` (`systemControls`, see the theme
-contract) whose triggers are plain string labels is drawn as one `UISegmentedControl`. The system
-owns its look, motion, haptics and VoiceOver; the theme's track, plate, label and indicator values no
-longer apply, and the control spans the list's width, so `fill` changes nothing there. `Tabs` still
-holds the value, selecting a segment switches the panel, a disabled trigger becomes a disabled
-segment, and the trigger's `onPress` still runs. Its `testID` is the control's; a press on a segment
-plays the system's feedback, not the drawn strip's tick.
-
-It stays drawn — as under every other theme, on macOS and on the web — when the list is vertical, or
-`sm`, or the `line` variant, or has a `class`, `classList`, `style`, `indicatorClass`,
-`indicatorStyle`, `accessibilityLabel`, `tooltip`, `onLayout` or `ref` of its own, and when any
-trigger has a count, content of its own, a name or description, or a look override.
-`SegmentedControl` exists on iOS alone, so a theme that lists `android` keeps the drawn strip there
-too.
+Every platform draws the control. An app that wants exactly the system's control on iOS or
+Android adds [`nsh-system-controls`](https://github.com/longbridge/nsh-system-controls) itself
+(`nsh add nsh-system-controls`) and picks it by platform, drawing this one elsewhere.
 
 ## Composition
 
@@ -77,7 +66,7 @@ Tabs
 
 `size` belongs to the `default` variant: `default` uses `controlSize.tabs` (the theme's tallest
 control), `sm` the theme's small control height with a smaller label. The `line` variant ignores
-`size`. On iOS a `sm` list stays drawn.
+`size`.
 
 ```tsx
 <Tabs defaultValue="left">
@@ -90,8 +79,7 @@ control), `sm` the theme's small control height with a smaller label. The `line`
 
 ### Count
 
-A `count` sits in a capsule after the label. A counted trigger keeps the drawn strip on iOS, since
-the system control has no count.
+A `count` sits in a capsule after the label.
 
 ```tsx
 <Tabs defaultValue="inbox">
@@ -123,7 +111,7 @@ the system control has no count.
 ### Vertical
 
 `orientation="vertical"` stacks the list and puts the panel beside it; Up and Down move between the
-tabs, and on iOS the list stays drawn, since the system control is one row.
+tabs, while Left and Right are left to the page.
 
 ```tsx
 <Tabs orientation="vertical" defaultValue="overview">
@@ -155,13 +143,13 @@ The root holds the value; an app can use the list without any panels and read th
 
 ## API
 
-| Part          | Props                                                         | Description                                                                                                                                             |
-| ------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Tabs`        | `value`, `defaultValue`, `onChange({ value })`, `orientation` | Holds the selected value and lays its list and panel out                                                                                                |
-| `TabsList`    | `variant`, `size`, `fill`, and every `nsh/base` Tabs prop     | The tablist: `default` the pill track (or a horizontal system segmented control on iOS), `line` the underlined strip; as wide as its tabs unless `fill` |
-| `TabsTrigger` | `value`, `count`, and every `nsh/base` Tab prop               | One tab; a string child is its label, drawn with `TabTitle`, with an optional count                                                                     |
-| `TabsContent` | `value`                                                       | The panel for one value, hidden (not unmounted) while another is selected                                                                               |
-| `TabTitle`    | `name`, `selected`, `count`, `icon`, `underline`, `onWidth`   | The label to pair with a tab: the icon's two tints crossing over, a count in a capsule                                                                  |
+| Part          | Props                                                         | Description                                                                                           |
+| ------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `Tabs`        | `value`, `defaultValue`, `onChange({ value })`, `orientation` | Holds the selected value and lays its list and panel out                                              |
+| `TabsList`    | `variant`, `size`, `fill`, and every `nsh/base` Tabs prop     | The tablist: `default` the pill track, `line` the underlined strip; as wide as its tabs unless `fill` |
+| `TabsTrigger` | `value`, `count`, and every `nsh/base` Tab prop               | One tab; a string child is its label, drawn with `TabTitle`, with an optional count                   |
+| `TabsContent` | `value`                                                       | The panel for one value, hidden (not unmounted) while another is selected                             |
+| `TabTitle`    | `name`, `selected`, `count`, `icon`, `underline`, `onWidth`   | The label to pair with a tab: the icon's two tints crossing over, a count in a capsule                |
 
 ### Tabs
 

@@ -13,7 +13,7 @@ import { colors, control, terminal } from "../theme";
 import { disabledClass } from "./lib/feedback";
 import { edgeClass, fieldCornerClass, fieldDrawn, fieldEdgeClass } from "./lib/field-edge";
 import { fieldLook as fieldWellLook, fieldSize } from "./lib/field-look";
-import { joinFieldState } from "./lib/field-state";
+import { joinFieldState, useFieldDescribedBy } from "./lib/field-state";
 import { ChevronDown, ChevronUp, Icon, Minus, Plus, type IconNode } from "./lib/icons";
 import { useLabelName, useLabelTarget } from "./lib/label-target";
 import { motionClass } from "./lib/motion";
@@ -64,6 +64,7 @@ export function NumberInput(props: NumberInputProps) {
     invalid: () => !!props.invalid,
     disabled: () => !!props.disabled,
   });
+  const describedBy = useFieldDescribedBy();
   const fieldRef = signal<NumberInputRef | undefined>(undefined);
   const key = useLabelTarget(() => props.id, {
     focus: () => {
@@ -89,6 +90,7 @@ export function NumberInput(props: NumberInputProps) {
       }}
       disabled={field.disabled()}
       accessibilityLabel={props.accessibilityLabel ?? name()}
+      accessibilityDescribedBy={props.accessibilityDescribedBy ?? describedBy()}
       onFocus={() => {
         focused.set(true);
         props.onFocus?.();

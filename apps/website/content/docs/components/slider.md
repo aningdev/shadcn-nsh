@@ -38,7 +38,7 @@ import { Slider, sliderFill } from "@/components/ui/slider";
 The `Slider` from this registry also takes an `id`, so a [Label](/docs/components/label) with
 `htmlFor` or a `FieldLabel` can focus it on press.
 
-Where `nsh/mobile` haptics are available, a user change plays the platform's selection feedback; a value the app sets never does. System controls keep their own.
+Where `nsh/mobile` haptics are available, a user change plays the platform's selection feedback; a value the app sets never does.
 
 ## Examples
 

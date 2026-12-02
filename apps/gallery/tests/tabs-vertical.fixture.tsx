@@ -1,11 +1,6 @@
-import { selectTheme } from "@shadcn-nsh/theme";
 import { mount, signal, Text, View } from "nsh";
 
-import { apple } from "../../../packages/theme/themes/apple";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../../packages/ui/tabs";
-
-// The Apple theme asks iOS to draw suitable controls; a vertical list never is one.
-selectTheme(apple);
 
 function App() {
   const value = signal("overview");

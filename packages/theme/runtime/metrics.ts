@@ -4,7 +4,6 @@
  * Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
  */
 import type { TextStyle, ViewStyle } from "nsh";
-import { platform } from "nsh";
 
 import { CAPSULE_RADIUS } from "../corners";
 import { SHARED_TYPE_SCALE, type SlotCorner, type TypeRole } from "../schema";
@@ -108,14 +107,6 @@ export const iconSize = {
     return activeSpec().metrics.icon[tier].lg;
   },
 };
-
-/**
- * The system draws the controls here: the active theme's `systemControls` names `platform.os`. A
- * component with a counterpart in `nsh/mobile` renders it instead of its own look; read it where
- * the control is drawn, so a theme switch swaps them.
- */
-export const systemControls = (): boolean =>
-  activeSpec().systemControls?.some((os) => os === platform.os) ?? false;
 
 /** Minimum touch/pointer hit target size at active tier. */
 export const hitTarget = (): number => activeSpec().metrics.hit[tier];

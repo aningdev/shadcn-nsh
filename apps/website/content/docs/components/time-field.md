@@ -33,21 +33,9 @@ import { TimeField } from "@/components/ui/time-field";
 
 ## Examples
 
-On iOS the Apple theme hands a plain `TimeField` to the system (`systemControls`, see the theme
-contract): it is a compact `UIDatePicker` in time mode, with the system's wheels, motion, haptics
-and VoiceOver. The value maps to and from a local `HH:mm`, `min` / `max` in `HH:mm` bound it, and
-`precision="minute"` (or none) is the step it shows. With no value it shows the present time,
-where the drawn field shows `defaultValue` (or `00:00`). Inside a `Field` it is disabled with the
-field, and the field's `FieldLabel` names it.
-
-It stays drawn, as it does under other themes, on macOS and on the web:
-
-- when the field is invalid: the drawn well takes the danger tone;
-- when the field does more than the system can express: `precision="second"`, an explicit
-  `hourCycle`, a `value` / `defaultValue` / `min` / `max` that is not `HH:mm`, a `ref`, or any
-  `class` / `style` / segment look.
-
-The theme's field values no longer draw it: the system owns its size, colors and motion.
+Every platform draws the control. An app that wants exactly the system's control on iOS or
+Android adds [`nsh-system-controls`](https://github.com/longbridge/nsh-system-controls) itself
+(`nsh add nsh-system-controls`) and picks it by platform, drawing this one elsewhere.
 
 ## API
 

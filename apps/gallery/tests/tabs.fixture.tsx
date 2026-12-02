@@ -2,7 +2,6 @@ import { mount, signal, Text, View } from "nsh";
 
 import { Button, Tabs, TabsList, TabsTrigger } from "../../../packages/ui";
 
-/** The drawn path: no system control on this platform, so every item is a tab and reports back. */
 function App() {
   const value = signal("day");
   const changed = signal("none");

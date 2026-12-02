@@ -1,44 +1,40 @@
 import { expect, open, test } from "nsh/test";
 
-type Line = { x: number; y: number; inset: boolean };
+type Sides = { border: string | null; top: string | null; bottom: string | null };
 
-const read = (texts: string[], key: string) =>
-  texts.find((t) => t.startsWith(`${key}:`))?.slice(key.length + 1);
+const read = (texts: string[], key: string) => {
+  const text = texts.find((t) => t.startsWith(`${key}:`))?.slice(key.length + 1);
+  return text === undefined || text === "" ? null : text;
+};
 
-// NSH draws no corner arcs where a rounded view's sides differ in border color: a surface's top or
-// bottom stroke is an inset line inside one `borderColor`, never a side color of its own.
+const sides = (texts: string[], key: string): Sides => JSON.parse(read(texts, key) ?? "null");
+
+// 0.8 draws a rounded view whose sides differ in border color with its corner arcs: a surface's top
+// or bottom stroke is that side's border color, not an inset line inside one `borderColor`.
 for (const scheme of ["light", "dark"] as const) {
-  test(`no theme's surface resolves a side border color apart from its border, ${scheme}`, async () => {
-    const app = await open("./surface-edge.fixture.tsx", { colorScheme: scheme });
-    for (const theme of ["WinUI", "Gallery", "Glass", "Apple", "Material", "Shadcn"]) {
-      await app.press(`text:${theme}`);
-      expect(read(app.texts(), "split")).toBe("");
-    }
-  });
-
-  test(`the WinUI raised surface draws its bevel as an inset line, ${scheme}`, async () => {
+  test(`WinUI names its bevel as side border colors, ${scheme}`, async () => {
     const app = await open("./surface-edge.fixture.tsx", {
       platform: "windows",
       colorScheme: scheme,
     });
     await app.press("text:WinUI");
-    const raised = JSON.parse(read(app.texts(), "raised") ?? "null");
-    // Light's bevel is the bottom (y -1), dark's the top (y 1); the other side equals the border.
-    expect(raised.map(({ x, y, inset }: Line) => ({ x, y, inset }))).toEqual([
-      { x: 0, y: scheme === "light" ? -1 : 1, inset: true },
-    ]);
-    const accent = JSON.parse(read(app.texts(), "accent") ?? "null");
-    expect(accent.map(({ x, y, inset }: Line) => ({ x, y, inset }))).toEqual([
-      { x: 0, y: -1, inset: true },
-    ]);
+
+    expect(read(app.texts(), "split")).toBe("raised,inset,accent");
+    const raised = sides(app.texts(), "raised");
+    expect(scheme === "light" ? raised.bottom : raised.top).not.toBeNull();
+    expect(scheme === "light" ? raised.top : raised.bottom).toBeNull();
+    expect(sides(app.texts(), "accent").bottom).not.toBeNull();
   });
 
-  test(`a theme without side strokes draws no line, ${scheme}`, async () => {
+  test(`themes without side strokes name none, ${scheme}`, async () => {
     const app = await open("./surface-edge.fixture.tsx", { colorScheme: scheme });
-    for (const theme of ["Apple", "Material", "Shadcn"]) {
+    for (const theme of ["Gallery", "Glass", "Apple", "Material", "Shadcn"]) {
       await app.press(`text:${theme}`);
-      const raised: Line[] | string | null = JSON.parse(read(app.texts(), "raised") ?? "null");
-      expect(Array.isArray(raised) && raised.some((l) => l.inset && l.y === -1)).toBe(false);
+      expect(read(app.texts(), "split") ?? "").toBe("");
+      expect([sides(app.texts(), "raised").top, sides(app.texts(), "raised").bottom]).toEqual([
+        null,
+        null,
+      ]);
     }
   });
 }
