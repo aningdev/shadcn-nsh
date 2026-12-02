@@ -93,7 +93,7 @@ const richEditorClasses: RichEditorClasses = {
   placeholder: "text-muted-foreground",
   listMarker: "text-muted-foreground",
   get taskCheckbox(): string {
-    return `size-4 mr-2 mt-1 rounded border border-border cursor-pointer ${motionClass("all")} ${compactSinkClass()} hover:border-foreground/40 hover:bg-foreground/5 checked:bg-primary checked:border-primary checked:hover:bg-primary/80`;
+    return `size-4 mr-2 mt-1 rounded-(--radius-md) border border-border cursor-pointer ${motionClass("all")} ${compactSinkClass()} hover:border-foreground/40 hover:bg-foreground/5 checked:bg-primary checked:border-primary checked:hover:bg-primary/80`;
   },
   selectedCell: "bg-primary/10",
   tableGrip: "rounded-full bg-muted-foreground/60",
@@ -115,7 +115,7 @@ const richEditorClasses: RichEditorClasses = {
   marks: {
     bold: "font-bold",
     italic: "italic",
-    code: "font-mono text-sm bg-muted rounded px-1",
+    code: "font-mono text-sm bg-muted rounded-(--radius-md) px-1",
     link: "text-brand underline",
     strike: "line-through",
   },

@@ -6,58 +6,49 @@ const find = (texts: string[], prefix: string) =>
 /** Every motion role is a timing: out-cubic (a resolved curve object) at 150, 250 and 350 ms. */
 const timed = "150|object|250|object|350|object";
 
-const stateMs = "120";
-const full = (ms: string) => ({
-  press: `background-color, transform|${ms === "0" ? stateMs : stateMs}|${ms === "0" ? "still" : "sink"}`,
-  link: `opacity|200|still|still`,
-  menu: ms === "0" ? "|0" : `opacity, transform|150`,
-  popover: ms === "0" ? "|0" : `opacity, transform|150`,
-  tooltip: ms === "0" ? "|0" : `opacity, transform|150`,
-});
+/** The theme's state motion, which the press, the toast's close and every part's class ease over. */
+const stateMs = 120;
+const eased = "background-color, transform";
 
-test("press, hover, chevrons and the progress loop use the documented motion", async () => {
+test("press, hover, the parts' classes and the progress loop use the documented motion", async () => {
   const app = await open("./motion.fixture.tsx", { platform: "macos" });
   expect(find(app.texts(), "motion=")).toBe(`false|${timed}`);
-  const live = full("150");
-  expect(find(app.texts(), "press=")).toBe(live.press);
+  expect(find(app.texts(), "press=")).toBe(`${eased}|${stateMs}|sink`);
   // The drawn button: one row with the pointer the test opens on macOS, through the motion.
   expect(app.layout("id:motion-button")?.height).toBe(28);
-  expect(find(app.texts(), "link=")).toBe(live.link);
   // A slider's state fades its parts: disabled, the track dims and the thumb inside it with it.
   expect(app.viewStyle("label:Motion")?.effectiveOpacity).toBe(1);
   await app.press("text:Dim");
   expect(app.viewStyle("label:Motion")?.effectiveOpacity).toBe(0.5);
-  expect(find(app.texts(), "menu=")).toBe(live.menu);
-  expect(find(app.texts(), "popover=")).toBe(live.popover);
-  expect(find(app.texts(), "tooltip=")).toBe(live.tooltip);
-  expect(find(app.texts(), "toast=")).toBe("background-color, transform|120");
+  // A popup comes in on the theme's `popoverEnter` role; the toast's close eases its colour and sink.
+  expect(find(app.texts(), "popup=")).toBe("opacity, transform|150");
+  expect(find(app.texts(), "toast=")).toBe(`${eased}|${stateMs}`);
+  // The classes the parts build are the theme's state motion, off under reduced motion; an
+  // accordion's chevron follows its trigger's state, a menu's mark its item's.
   const classes = find(app.texts(), "classes=") ?? "";
-  expect(
-    classes.split(" || ").every((part) => part.includes("motion-reduce:transition-none")),
-  ).toBe(true);
-  expect(classes).toContain("duration-200");
-  expect(classes).toContain("duration-150");
-  expect(find(app.texts(), "sweep=")).toBe("800|infinite|alternate|true");
+  const parts = classes.split(" || ");
+  expect(parts.length).toBe(5);
+  expect(parts.every((part) => part.includes(`duration-[${stateMs}ms]`))).toBe(true);
+  expect(parts.every((part) => part.includes("motion-reduce:transition-none"))).toBe(true);
+  expect(classes).toContain("group-aria-expanded:rotate-180");
+  expect(classes).toContain("group-checked:scale-100");
+  // An indeterminate bar crosses two thirds of its track each way every 800 ms.
+  expect(find(app.texts(), "sweep=")).toBe("800|infinite|alternate");
 });
 
 test("reduced motion zeroes durations and keeps motion-reduce classes", async () => {
   const app = await open("./motion.fixture.tsx", { platform: "macos", reducedMotion: true });
   expect(find(app.texts(), "motion=")).toBe(`true|${timed}`);
-  const live = full("150");
-  expect(find(app.texts(), "press=")).toBe(`${live.press.split("|")[0]}|120|still`);
-  expect(find(app.texts(), "link=")).toBe(live.link);
+  expect(find(app.texts(), "press=")).toBe(`${eased}|${stateMs}|still`);
   // Reduced motion drops the fade, not the state: the parts are dimmed at once.
   expect(app.viewStyle("label:Motion")?.effectiveOpacity).toBe(1);
   await app.press("text:Dim");
   expect(app.viewStyle("label:Motion")?.effectiveOpacity).toBe(0.5);
-  const popup = full("0");
-  expect(find(app.texts(), "menu=")).toBe(popup.menu);
-  expect(find(app.texts(), "popover=")).toBe(popup.popover);
-  expect(find(app.texts(), "tooltip=")).toBe(popup.tooltip);
-  expect(find(app.texts(), "toast=")).toBe("background-color, transform|120");
-  const classes = find(app.texts(), "classes=") ?? "";
-  expect(
-    classes.split(" || ").every((part) => part.includes("motion-reduce:transition-none")),
-  ).toBe(true);
-  expect(find(app.texts(), "sweep=")).toBe("800|infinite|alternate|true");
+  // A popup lands at once; a toast's close keeps the theme's state for its colour and sink.
+  expect(find(app.texts(), "popup=")).toBe("|0");
+  expect(find(app.texts(), "toast=")).toBe(`${eased}|${stateMs}`);
+  const parts = (find(app.texts(), "classes=") ?? "").split(" || ");
+  expect(parts.length).toBe(5);
+  expect(parts.every((part) => part.includes("motion-reduce:transition-none"))).toBe(true);
+  expect(find(app.texts(), "sweep=")).toBe("800|infinite|alternate");
 });

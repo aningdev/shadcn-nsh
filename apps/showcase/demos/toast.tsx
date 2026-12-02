@@ -4,7 +4,7 @@ import { colors } from "@shadcn-nsh/theme";
 // thin promise over the library's `toast` / `Toaster` (sonner returns an id; this scene resolves
 // with the action label). Sounds stay out.
 import { Archive, ArrowUp } from "lucide";
-import { LayoutAnimation, signal, Text, View } from "nsh";
+import { cleanup, LayoutAnimation, signal, Text, View } from "nsh";
 
 import { Avatar } from "@/packages/ui/avatar";
 import { Button, buttonLabel } from "@/packages/ui/button";
@@ -13,6 +13,19 @@ import { Switch } from "@/packages/ui/switch";
 
 import { Caption, DemoCard, DemoPage, DemoRow } from "../kit";
 import { createEvents, createToaster, pointer, type ToastContent } from "./overlays-shared";
+
+/** Waits `ms`, cancelled with the component that started it. */
+function timers() {
+  const pending = new Set<ReturnType<typeof setTimeout>>();
+  cleanup(() => pending.forEach(clearTimeout));
+  return (ms: number, then: () => void) => {
+    const t = setTimeout(() => {
+      pending.delete(t);
+      then();
+    }, ms);
+    pending.add(t);
+  };
+}
 
 type Log = (line: string) => void;
 type ShowToast = (content: ToastContent) => Promise<string | null>;
@@ -39,6 +52,7 @@ export function ToastDemo() {
 
 function Kinds(props: { log: Log; toast: ShowToast; updateToast: UpdateToast }) {
   const { log, toast, updateToast } = props;
+  const wait = timers();
   const send = async () => {
     const answer = await toast({
       id: "send",
@@ -51,15 +65,13 @@ function Kinds(props: { log: Log; toast: ShowToast; updateToast: UpdateToast }) 
     log(`error toast: ${answer ?? "gone"}`);
     if (answer !== "Retry") return;
     void toast({ id: "send", kind: "loading", title: "Sending…", duration: Infinity });
-    setTimeout(
-      () =>
-        updateToast("send", {
-          kind: "success",
-          title: "Message sent",
-          description: "To Mira Chen",
-          duration: 3000,
-        }),
-      1200,
+    wait(1200, () =>
+      updateToast("send", {
+        kind: "success",
+        title: "Message sent",
+        description: "To Mira Chen",
+        duration: 3000,
+      }),
     );
   };
   return (
@@ -114,6 +126,7 @@ function Upload(props: { log: Log; toast: ShowToast; updateToast: UpdateToast })
   const { log, toast, updateToast } = props;
   const failing = signal(false);
   const running = signal(false);
+  const wait = timers();
   const photos = 3;
   const start = () => {
     running.set(true);
@@ -151,21 +164,19 @@ function Upload(props: { log: Log; toast: ShowToast; updateToast: UpdateToast })
         log("upload cancelled");
         return;
       }
-      if (done < photos) setTimeout(step, 700);
+      if (done < photos) wait(700, step);
       else
-        setTimeout(
-          () =>
-            updateToast("upload", {
-              kind: "success",
-              title: `${photos} photos uploaded`,
-              description: "Added to Trip photos",
-              action: "View",
-              duration: 4000,
-            }),
-          300,
+        wait(300, () =>
+          updateToast("upload", {
+            kind: "success",
+            title: `${photos} photos uploaded`,
+            description: "Added to Trip photos",
+            action: "View",
+            duration: 4000,
+          }),
         );
     };
-    setTimeout(step, 700);
+    wait(700, step);
   };
   return (
     <DemoCard

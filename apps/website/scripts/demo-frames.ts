@@ -7,16 +7,18 @@
  * the first frame takes. Both need the same server, the same window, and the same way of reading a
  * page back, so it lives here once.
  *
- * Chrome: `NSH_BROWSER` or `CHROME_PATH` names it, else the usual install paths are tried.
+ * Chrome: `NSH_BROWSER` or `CHROME_PATH` names it, else the usual install paths are tried
+ * (`findChrome` in `scripts/browser.ts`).
  * Nothing here compiles NSH or needs the site built: it reads a packaged demo.
  */
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { findChrome } from "../../../scripts/browser";
+
 const docsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-/** The repository root: Chrome's throwaway profile is made under it, and removed again. */
-export const repo = path.resolve(docsRoot, "../..");
 export const publicRoot = path.join(docsRoot, "public");
 
 /** A packaged demo's `index.html` is built, or the check cannot read it. */
@@ -84,7 +86,8 @@ export async function watchDemo(options: WatchOptions): Promise<void> {
     console.error(`${label}: no Chrome found — set CHROME_PATH`);
     process.exit(1);
   }
-  const profile = fs.mkdtempSync(path.join(repo, ".demo-frames-"));
+  // A throwaway profile outside the tree: Chrome writes to it until it exits, then it is removed.
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "nsh-demo-frames-"));
   const port = freePort();
   const browser = Bun.spawn(
     [
@@ -218,44 +221,4 @@ async function connect(port: number, label: string): Promise<DevTools> {
       socket.close();
     },
   };
-}
-
-/** Chrome's path: `NSH_BROWSER`, `CHROME_PATH`, then the usual installs. */
-export function findChrome(): string | undefined {
-  const named = process.env.NSH_BROWSER ?? process.env.CHROME_PATH;
-  if (named) return fs.existsSync(named) ? named : undefined;
-  if (process.platform === "darwin") {
-    for (const app of [
-      "Google Chrome.app/Contents/MacOS/Google Chrome",
-      "Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
-      "Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
-      "Chromium.app/Contents/MacOS/Chromium",
-    ]) {
-      for (const root of ["/Applications", path.join(process.env.HOME ?? "", "Applications")]) {
-        const exe = path.join(root, app);
-        if (fs.existsSync(exe)) return exe;
-      }
-    }
-    return undefined;
-  }
-  if (process.platform === "win32") {
-    for (const app of [
-      "Google\\Chrome\\Application\\chrome.exe",
-      "Microsoft\\Edge\\Application\\msedge.exe",
-      "Chromium\\Application\\chrome.exe",
-    ]) {
-      for (const root of ["ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"]) {
-        const exe = path.join(process.env[root] ?? "", app);
-        if (fs.existsSync(exe)) return exe;
-      }
-    }
-    return undefined;
-  }
-  for (const name of ["google-chrome", "google-chrome-stable", "microsoft-edge", "chromium"]) {
-    for (const dir of (process.env.PATH ?? "").split(path.delimiter)) {
-      const exe = path.join(dir, name);
-      if (fs.existsSync(exe)) return exe;
-    }
-  }
-  return undefined;
 }

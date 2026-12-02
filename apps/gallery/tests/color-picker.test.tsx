@@ -28,3 +28,14 @@ test("a custom ColorArea and ColorSlider wear the look and report a color", asyn
   expect(hue).not.toBe(area);
   expect(ended(app.texts())).toBe(hue?.slice(0, 7));
 });
+
+test("a ColorPanel reports the format its fields' menu picks, as an event", async () => {
+  const app = await open("./color-picker.fixture.tsx", { platform: "macos" });
+
+  // The fields' menu names the panel's format, and picking one reports it as `{ format }`.
+  await app.press("label:Fields format, HEX");
+  await app.press("text:RGB");
+  expect(app.texts()).toContain("rgb");
+  // The panel now reads that format back on its trigger.
+  expect(app.count("label:Fields format, RGB")).toBe(1);
+});

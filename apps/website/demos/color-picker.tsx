@@ -101,7 +101,7 @@ function App() {
                 name="Fill color"
                 value={fill()}
                 format={fillFormat()}
-                onFormatChange={(format) => fillFormat.set(format)}
+                onFormatChange={({ format }) => fillFormat.set(format)}
                 alpha
                 swatches={SWATCHES}
               />

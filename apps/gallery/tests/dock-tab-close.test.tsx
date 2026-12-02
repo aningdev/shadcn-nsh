@@ -17,3 +17,10 @@ test("a touch screen keeps a tab's close button on the shown tab", async () => {
   expect(app.shows("label:Close Readme")).toBe(true);
   expect(app.shows("label:Close Notes")).toBe(false);
 });
+
+test("a tab's title and its close cross take the body role: 15 points on a touch screen", async () => {
+  // A fixed 13 stayed 13 on a touch screen; the body role is 15 there.
+  const app = await open("./dock-tab-close.fixture.tsx");
+  expect(app.spanStyle("text:Readme").fontSize).toBe(15);
+  expect(app.spanStyle("text:×").fontSize).toBe(15);
+});
