@@ -164,18 +164,26 @@ export function PopoverTrigger(props: PopoverTriggerProps) {
   // upstream's demos use): built here, and placed by the popover without building it again on
   // every layout. A single element is the trigger itself — `nsh/base` hands its press, focus and
   // open state to that element, and its own look, test id and name stay — so no view goes between
-  // them. The kind is read once, here; the child itself goes through the spread's getter, so it is
-  // read where the button draws it. `expanded` is a JSX attribute, so the fill follows the open
-  // state on the next paint rather than the one it was built in.
+  // them. Which host the trigger is follows its props: the `If`s below pick the square button, the
+  // button of a string child, or the element, so a `size` or an `icon` that arrives later draws
+  // the other host. Everything else is a JSX attribute or the spread's getter, read where the
+  // button draws it, so it too follows. Only the child's kind is read once, and a child's kind
+  // never changes (one that does arrives as a function, drawn as given).
   const kids = props.children;
-  const variant = props.variant ?? "secondary";
-  // `size` is the trigger's (it adds `"icon"`); the branches below narrow it to a button's.
+  // `size` is the trigger's (it adds `"icon"`); the buttons below narrow it to a button's.
   const button = props as Omit<PopoverTriggerProps, "size"> & { size?: ButtonSize };
   ctx.trigger.set(
-    props.size === "icon" ? (
+    <If
+      when={props.size === "icon"}
+      else={
+        <If when={typeof kids === "string" || props.icon != null} else={kids ?? <View />}>
+          <Button {...button} variant={props.variant ?? "secondary"} expanded={ctx.open()} />
+        </If>
+      }
+    >
       <Button
         {...button}
-        variant={variant}
+        variant={props.variant ?? "secondary"}
         size="default"
         accessibilityLabel={
           props.accessibilityLabel ?? (typeof kids === "string" ? kids : undefined)
@@ -183,11 +191,7 @@ export function PopoverTrigger(props: PopoverTriggerProps) {
         expanded={Boolean(props.selected) || ctx.open()}
         style={[{ width: controlHeight.md, paddingHorizontal: 0 }, props.style ?? null]}
       />
-    ) : typeof kids === "string" || props.icon != null ? (
-      <Button {...button} variant={variant} expanded={ctx.open()} />
-    ) : (
-      (kids ?? <View />)
-    ),
+    </If>,
   );
   return null;
 }

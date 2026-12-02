@@ -24,3 +24,21 @@ test("the tabs follow the group the grid is scrolled to", async () => {
   expect(app.accessibility("label:Smileys & emotion")?.selected).toBe(true);
   expect(app.accessibility("label:Animals & nature")?.selected).toBe(false);
 });
+
+// The tabs read `groups` where they draw them (keyed by id), so a `recent` list that arrives after
+// mount adds its tab instead of keeping the row it was built with.
+test("a recent list that arrives after mount adds its tab", async () => {
+  const app = await open("./emoji-panel.fixture.tsx", { platform: "macos" });
+  await app.wait(100);
+  expect(app.count("label:Frequently used")).toBe(0);
+
+  await app.press("text:Add recent");
+  await app.wait(100);
+  expect(app.count("label:Frequently used")).toBe(1);
+  // Pressing it moves the grid there, so the tab takes the selection.
+  await app.press("label:Frequently used");
+  await app.wait(300);
+  expect(app.accessibility("label:Frequently used")?.selected).toBe(true);
+  // The tabs that were already there keep their row.
+  expect(app.count("label:Smileys & emotion")).toBe(1);
+});

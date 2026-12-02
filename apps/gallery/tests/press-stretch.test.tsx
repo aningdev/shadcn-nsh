@@ -7,6 +7,7 @@ const readout = (app: Awaited<ReturnType<typeof open>>) => {
   return {
     travel: number("travel"),
     tx: number("tx"),
+    ty: number("ty"),
     sx: number("sx"),
     sy: number("sy"),
     inverse: number("inverse"),
@@ -137,4 +138,33 @@ test("a Button with flex:1 keeps its box under Apple, with no wrapper around it"
   expect(Math.abs(before.a!.width - before.b!.width)).toBeLessThan(0.5);
   expect(before.a!.width).toBe(150);
   expect(before.b!.x - before.a!.x).toBe(150);
+});
+
+// The stretch's transform stands in for the look's press transform, so the theme's vertical press
+// travel (`feedback.press.translateY`) has to survive in it — for a mouse press and, with no
+// pointer at all, for a touch press too.
+test("a theme that states a press lift keeps it in the stretch's travel", async () => {
+  const app = await open("./press-stretch.fixture.tsx", {
+    platform: "macos",
+    width: 700,
+    height: 900,
+  });
+  await app.press("text:Lift & stretch");
+  await app.waitFor("text:theme:lift-stretch");
+
+  await app.press("text:Simulate 9");
+  await app.wait(300);
+  const held = readout(app);
+  expect(held.sx).toBeGreaterThan(1);
+  expect(Math.abs(held.ty + 3)).toBeLessThan(0.2);
+  await app.press("text:Release");
+  await app.wait(900);
+
+  // No pointer: the sink keeps the lift on its own.
+  await app.dragAndHold("id:stretchTarget", { x: 9 }, { hold: 300 });
+  await app.wait(200);
+  const touched = readout(app);
+  expect(Math.abs(touched.ty + 3)).toBeLessThan(0.2);
+  expect(Math.abs(touched.sx - 0.97)).toBeLessThan(0.005);
+  await app.drop();
 });
