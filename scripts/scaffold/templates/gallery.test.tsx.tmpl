@@ -1,0 +1,8 @@
+import { expect, open, test } from "nsh/test";
+
+test("a {{Id}} renders on a pointer and on a touch screen", async () => {
+  for (const platform of ["macos", "ios"] as const) {
+    const app = await open("./{{id}}.fixture.tsx", { platform });
+    expect(app.accessibility("id:{{id}}")).toBeDefined();
+  }
+});

@@ -11,9 +11,9 @@ bun run new:component <id> --view [--family]
 
 `--base <Symbol>` 是该控件在 `nsh/base` 上的符号（`Button`、`Popover`）。`--view` 只排版上色，画在 `nsh` 的 `View` / `Text` 上，不配 `--base`。`--family` 生成 Root / Trigger / Content 这一组零件；`--view --family` 生成 Root / Title / Description。
 
-脚手架写入 `packages/ui/<id>.tsx`、`apps/website/demos/<id>.tsx`、`apps/website/content/docs/components/<id>.md`，在 `registry.json` 加条目，在 `packages/ui/index.ts` 加导出，然后格式化这些文件。组件 id 用 kebab-case。已有同名条目或文件时脚本退出，不覆盖。
+脚手架写入 `packages/ui/<id>.tsx`、`apps/website/demos/<id>.tsx`、`apps/website/content/docs/components/<id>.md`、`apps/gallery/tests/<id>.fixture.tsx` 与 `<id>.test.tsx`，在 `registry.json` 加条目，在 `packages/ui/index.ts` 加导出，然后格式化这些文件。组件 id 用 kebab-case。已有同名条目或文件时脚本退出，不覆盖。
 
-然后补外观、演示和文档，再跑文末的检查。`bun run catalog` 会重写 `catalog.generated.ts`；`catalog --check` 会在它过期时失败。
+然后补外观、演示、文档和 gallery 测试，再跑文末的检查。每个组件都要被 `apps/gallery/tests` 里的一个 fixture 或 test 渲染：`catalog --check` 会拦下没有引用的组件，确实覆盖不了的写进 `scripts/registry/catalog.ts` 的 `GALLERY_EXEMPT` 并写明原因。`bun run catalog` 会重写 `catalog.generated.ts`；`catalog --check` 会在它过期时失败。
 
 ## 文件从上到下
 
