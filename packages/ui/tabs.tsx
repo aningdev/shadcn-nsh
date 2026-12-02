@@ -162,17 +162,19 @@ export function TabsList(props: TabsListProps) {
   const list = (
     <ListVariantContext.Provider value={variant}>
       <SizeContext.Provider value={size}>
-        <BaseTabs
-          {...rest}
-          orientation={props.orientation ?? orientation()}
-          testID={props.testID}
-          class={props.class}
-          classList={props.classList}
-          indicatorStyle={[look().indicatorStyle, props.indicatorStyle ?? null]}
-          style={[look().style, props.style ?? null]}
-        >
-          {props.children}
-        </BaseTabs>
+        <FillContext.Provider value={() => !!props.fill}>
+          <BaseTabs
+            {...rest}
+            orientation={props.orientation ?? orientation()}
+            testID={props.testID}
+            class={props.class}
+            classList={props.classList}
+            indicatorStyle={[look().indicatorStyle, props.indicatorStyle ?? null]}
+            style={[look().style, props.style ?? null]}
+          >
+            {props.children}
+          </BaseTabs>
+        </FillContext.Provider>
       </SizeContext.Provider>
     </ListVariantContext.Provider>
   );
@@ -195,6 +197,7 @@ export function TabsTrigger(props: TabsTriggerProps) {
   const ctx = useTabs();
   const variant = ListVariantContext();
   const size = SizeContext();
+  const fill = FillContext();
   // One read, here in the component body: the label is the drawn tab's child.
   const kids = props.children;
   const [, rest] = split(props, [
@@ -212,7 +215,7 @@ export function TabsTrigger(props: TabsTriggerProps) {
     "onPress",
   ]);
   const orientation = (): "horizontal" | "vertical" => ctx?.orientation() ?? "horizontal";
-  const look = computed(() => listLook(variant(), size(), () => false, orientation));
+  const look = computed(() => listLook(variant(), size(), fill, orientation));
   const selected = () => (ctx ? ctx.value() === props.value : false);
   const tab = computed(() =>
     look().tab({
@@ -616,6 +619,7 @@ type TabsContextValue = {
 const TabsContext = context<TabsContextValue | null>(null);
 const ListVariantContext = context<() => TabsListVariant>(() => "default");
 const SizeContext = context<() => TabsSize>(() => "default");
+const FillContext = context<() => boolean>(() => false);
 
 function useTabs() {
   return TabsContext();

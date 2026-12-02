@@ -12,6 +12,16 @@ test("a drawn tab reports its value, change and press", async () => {
   expect(app.texts()).toContain("press:week");
 });
 
+// With a pointer a strip is as wide as its tabs; `fill` spans the row and shares it between them.
+test("a filled list shares its row between its tabs", async () => {
+  const app = await open("./tabs.fixture.tsx", { platform: "macos" });
+  const a = app.layout("id:fill-a");
+  const b = app.layout("id:fill-b");
+  expect(a).not.toBeNull();
+  expect(b).not.toBeNull();
+  expect(Math.abs(a!.width - b!.width)).toBeLessThan(1);
+});
+
 test("a tab added by If can be chosen through the same list", async () => {
   const app = await open("./tabs.fixture.tsx");
   await app.press("role:button[Toggle month]");

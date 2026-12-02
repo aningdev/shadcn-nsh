@@ -76,6 +76,8 @@
 
 ### Fixed
 
+- **Triggers, popups, a disabled accordion trigger and a filled tab list keep what the app gives them (#700).** `DialogTrigger` and `SheetTrigger` run the app's `onPress` before they open, as the close parts already did. `Select`, `Combobox` and `DatePicker` pass their popup's first frame (`popupStartingStyle`, the app's over the library's), so the desktop popup comes in as a menu does instead of appearing. A disabled `AccordionTrigger` keeps the app's other props (`testID`, accessibility). `TabsList fill` now shares the row between the tabs with a pointer, not only the track. An `Attachment`'s title size follows a theme chosen after the module loaded.
+
 - **A docs demo switched to another palette draws it again (#687).** `docs:demos` keeps one copy of the files its packaged demos share under `public/_nsh/`, and the theme chunks a palette imports had the same bytes in every demo, so they moved there too; each imports its demo's bundle as `./bundle.js`, which `_nsh/` does not have, so the palette never loaded and every demo kept the NSH Gallery theme. The chunks a page's `nsh-app` manifest lists now stay with their demo, and CI's `frames` job runs `check:palette`.
 - **A `Switch` whose label arrives after mount becomes a row, and a `TabsList` that turns `line` gets its rule (#692).** `Switch` read its children in its body, which runs once, so a label added or dropped after mount kept the lone hit slop and ring; it now reads them where the switch is drawn. `TabsList` chose the rule in a mount-time branch; the rule now hangs on `<If>`, so switching to or away from `line` after mount adds or removes it.
 - `DatePicker`'s time well rests on the theme's field ground in light and dark, instead of a fixed `bg-card dark:bg-input/30`.

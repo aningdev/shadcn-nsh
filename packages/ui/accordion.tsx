@@ -135,6 +135,7 @@ export function AccordionTrigger(props: AccordionTriggerProps) {
       when={!props.disabled}
       else={
         <View
+          {...rest}
           accessible
           role="button"
           accessibilityLabel={props.accessibilityLabel ?? undefined}

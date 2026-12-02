@@ -38,6 +38,16 @@ function App() {
           <TabsTrigger value="tue">Tue</TabsTrigger>
         </TabsList>
       </Tabs>
+      <Tabs value="a">
+        <TabsList fill testID="filled">
+          <TabsTrigger value="a" testID="fill-a">
+            A
+          </TabsTrigger>
+          <TabsTrigger value="b" testID="fill-b">
+            A longer label
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
       <Text>{`variant:${variant()}`}</Text>
       <Button onPress={() => variant.set(variant() === "line" ? "default" : "line")}>
         Toggle variant

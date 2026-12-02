@@ -24,6 +24,11 @@ test("a disabled trigger takes no press and opens nothing", async () => {
   expect(app.shows("text:Broken body")).toBe(false);
 });
 
+test("a disabled trigger keeps the app's other props", async () => {
+  const app = await open("./accordion.fixture.tsx", { platform: "macos", reducedMotion: true });
+  expect(app.layout("id:broken-trigger")).not.toBeNull();
+});
+
 test("a disabled item takes no press, as it did before the trigger could be disabled", async () => {
   const app = await open("./accordion.fixture.tsx", { platform: "macos", reducedMotion: true });
   expect(app.enabled("text:Item off")).toBe(false);

@@ -531,6 +531,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
         offset={props.offset ?? chrome.offset}
         margin={props.margin ?? chrome.margin}
         popupStyle={[chrome.popupStyle, props.popupStyle ?? null]}
+        popupStartingStyle={props.popupStartingStyle ?? chrome.popupStartingStyle}
         backdropStyle={[chrome.backdropStyle, props.backdropStyle ?? null]}
         itemClass={props.itemClass ?? chrome.itemClass}
         itemStyle={[chrome.itemStyle, props.itemStyle ?? null]}

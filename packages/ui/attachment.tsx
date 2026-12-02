@@ -261,13 +261,13 @@ export function AttachmentTrigger(props: AttachmentTriggerProps) {
 // Shared attachment primitives
 // Demos size an icon with `attachmentGlyph`.
 
-/** The gaps and sizes of an attachment, by `size`. Its corners are not here: a theme is read where
- * the frame is drawn (`corners`), never into a module's constant. */
+/** The gaps and sizes of an attachment, by `size`. Its corners and title size are not here: a theme
+ * is read where the frame is drawn (`corners`, `density`), never into a module's constant. */
 const sizes = {
   // fixed: a card's least width at the default size, inside what a 320-point window leaves.
-  default: { gap: 8, padX: 10, padY: 8, media: 40, glyph: 16, title: density.body, minWidth: 160 },
-  sm: { gap: 10, padX: 8, padY: 6, media: 32, glyph: 16, title: density.note, minWidth: 0 },
-  xs: { gap: 6, padX: 6, padY: 4, media: 28, glyph: 14, title: density.note, minWidth: 0 },
+  default: { gap: 8, padX: 10, padY: 8, media: 40, glyph: 16, minWidth: 160 },
+  sm: { gap: 10, padX: 8, padY: 6, media: 32, glyph: 16, minWidth: 0 },
+  xs: { gap: 6, padX: 6, padY: 4, media: 28, glyph: 14, minWidth: 0 },
 } as const;
 
 /** The illustration of a media's glyph, by size and orientation. */
@@ -400,7 +400,7 @@ function attachmentLook(): AttachmentLook {
       ...(orientation === "vertical" ? { paddingHorizontal: 4 } : {}),
     }),
     title: (size: AttachmentSize): TextStyle => ({
-      fontSize: sizes[size].title,
+      fontSize: size === "default" ? density.body : density.note,
       fontWeight: font.weight("label"),
       color: colors.foreground,
       numberOfLines: 1,
