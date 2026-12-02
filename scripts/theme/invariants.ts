@@ -243,6 +243,12 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
   if (spec.metrics.item.touch.inset < 0 || spec.metrics.item.pointer.inset < 0) {
     fail("metrics.item inset must be >= 0");
   }
+  if (spec.metrics.item.touch.bleed < 0 || spec.metrics.item.pointer.bleed < 0) {
+    fail("metrics.item bleed must be >= 0");
+  }
+  if (spec.metrics.item.touch.bleed < spec.metrics.item.pointer.bleed) {
+    fail("metrics.item.touch.bleed must be >= pointer.bleed");
+  }
   if (spec.metrics.item.touch.pad < spec.metrics.item.pointer.pad) {
     fail("metrics.item.touch.pad must be >= pointer.pad");
   }
@@ -273,6 +279,7 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
       [`metrics.control.${tierName}.padding`, spec.metrics.control[tierName].padding],
       [`metrics.control.${tierName}.gap`, spec.metrics.control[tierName].gap],
       [`metrics.item.${tierName}.pad`, spec.metrics.item[tierName].pad],
+      [`metrics.item.${tierName}.bleed`, spec.metrics.item[tierName].bleed],
     ];
     for (const [pathKey, val] of spacingEntries) {
       if (!ALLOWED_SPACING.has(val) && !citations[pathKey]) {

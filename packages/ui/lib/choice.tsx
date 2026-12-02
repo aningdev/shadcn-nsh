@@ -33,11 +33,6 @@ export const choiceLook = (): ChoiceLook => control("choice");
 export type ChoiceVariant = "default" | "tile";
 
 /**
- * The edge's width a choice states: its own points, zero where the theme draws no edge.
- */
-export const choiceEdge = (look: ChoiceLook): number => look.edge.width;
-
-/**
  * The fill of a box or ring that is off, as the theme's `choice.*` slots state it: a face where it
  * paints that layer, an edge in the colour the theme gives (a stronger one on a disabled box), and
  * the `boxShadow` of the finish its face hangs off. An empty box still stands out: light, the

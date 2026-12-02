@@ -301,7 +301,15 @@ export interface MetricsSpec {
   readonly icon: Tiered<Steps>;
   readonly density: Tiered<{ readonly pad: number; readonly gap: number }>;
   readonly control: Tiered<{ readonly padding: number; readonly gap: number }>;
-  readonly item: Tiered<{ readonly inset: number; readonly pad: number }>;
+  readonly item: Tiered<{
+    /** The row's fill inset from the list's edge. */
+    readonly inset: number;
+    /** The row's fill inset to its text. */
+    readonly pad: number;
+    /** The list's room above its first row and below its last: a full-bleed list's 8 (Material),
+     * every other theme's `inset`. */
+    readonly bleed: number;
+  }>;
   readonly hit: Tiered<number>;
   readonly stroke: { readonly hairline: number; readonly control: number };
   readonly typography: Record<TypeRole, TypographyMetric>;

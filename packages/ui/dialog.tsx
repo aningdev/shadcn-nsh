@@ -278,7 +278,7 @@ export function dialogPage(): ViewStyle {
 /** A card dialog's title (`dialogCard`): 17 points semibold with a pointer, 20 on a touch screen. */
 export function dialogTitle(): TextStyle {
   return {
-    // No type role has this size: a card dialog's title is 17 / 20.
+    // density: the gallery's card title, 17 with a pointer and 20 on touch; no type role has either.
     fontSize: pointer ? 17 : 20,
     fontWeight: font.weight("title"),
     color: colors.foreground,

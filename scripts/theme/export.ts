@@ -149,6 +149,7 @@ export function exportDtcgTokens(entry: AppTheme, mode: Mode): Record<string, un
       item: {
         inset: dim(spec.metrics.item.pointer.inset),
         pad: dim(spec.metrics.item.pointer.pad),
+        bleed: dim(spec.metrics.item.pointer.bleed),
       },
       control: {
         padding: dim(spec.metrics.control.pointer.padding),
@@ -271,6 +272,7 @@ export function exportDesignMd(entry: AppTheme): string {
     item: {
       inset: `${spec.metrics.item.pointer.inset}px`,
       pad: `${spec.metrics.item.pointer.pad}px`,
+      bleed: `${spec.metrics.item.pointer.bleed}px`,
     },
     control: {
       padding: `${spec.metrics.control.pointer.padding}px`,

@@ -369,6 +369,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "metrics.control.gap": "控件内图标与文字间距",
   "metrics.item.inset": "列表选中行相对容器边的缩进",
   "metrics.item.pad": "列表行内边距",
+  "metrics.item.bleed": "列表首行之上与末行之下留白",
   "metrics.hit": "触控目标最小边长（0 表示不补范围）",
   "metrics.stroke.hairline": "发丝线宽",
   "metrics.stroke.control": "控件描边线宽",

@@ -439,8 +439,8 @@ interface DensityRow {
     readonly touch: { readonly padding: number; readonly gap: number };
   };
   readonly item: {
-    readonly pointer: { readonly inset: number; readonly pad: number };
-    readonly touch: { readonly inset: number; readonly pad: number };
+    readonly pointer: { readonly inset: number; readonly pad: number; readonly bleed: number };
+    readonly touch: { readonly inset: number; readonly pad: number; readonly bleed: number };
   };
   readonly hit: { readonly pointer: number; readonly touch: number };
 }
@@ -464,8 +464,8 @@ const DENSITY: Record<ParadigmDensity, DensityRow> = {
       touch: { padding: 8, gap: 8 },
     },
     item: {
-      pointer: { inset: 0, pad: 4 },
-      touch: { inset: 8, pad: 8 },
+      pointer: { inset: 0, pad: 4, bleed: 8 },
+      touch: { inset: 8, pad: 8, bleed: 8 },
     },
     hit: { pointer: 0, touch: 44 },
   },
@@ -487,8 +487,8 @@ const DENSITY: Record<ParadigmDensity, DensityRow> = {
       touch: { padding: 8, gap: 8 },
     },
     item: {
-      pointer: { inset: 4, pad: 8 },
-      touch: { inset: 8, pad: 8 },
+      pointer: { inset: 4, pad: 8, bleed: 4 },
+      touch: { inset: 8, pad: 8, bleed: 8 },
     },
     hit: { pointer: 0, touch: 44 },
   },
@@ -510,8 +510,8 @@ const DENSITY: Record<ParadigmDensity, DensityRow> = {
       touch: { padding: 16, gap: 12 },
     },
     item: {
-      pointer: { inset: 8, pad: 12 },
-      touch: { inset: 8, pad: 16 },
+      pointer: { inset: 8, pad: 12, bleed: 8 },
+      touch: { inset: 8, pad: 16, bleed: 8 },
     },
     hit: { pointer: 0, touch: 48 },
   },

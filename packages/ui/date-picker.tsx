@@ -421,8 +421,8 @@ function triggerOf(ctx: DatePickerContextValue): JSX.Element {
 
 // Private helpers & looks
 
-/** The room around the calendar in its popup (6 with a pointer) or sheet (10 on a touch screen): a
- * calendar's grid, not a list's rows, so not `listPadding`. */
+/** The room around the calendar in its popup (6 with a pointer) or sheet (10 on a touch screen):
+ * the gallery's calendar room, a calendar's grid rather than a list's rows, so not `listPadding`. */
 const calendarRoom = platform.desktop ? 6 : 10;
 
 /** Options of `datePickerLook`. */

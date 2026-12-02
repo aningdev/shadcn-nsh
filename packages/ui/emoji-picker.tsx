@@ -72,6 +72,7 @@ export function EmojiHeading(props: {
       classList={props.classList}
       style={[
         {
+          // density: the gallery's group heading, 11.5 with a pointer and 13 on touch.
           fontSize: platform.desktop ? 11.5 : 13,
           fontWeight: font.weight("title"),
           color: colors.mutedForeground,
@@ -84,7 +85,11 @@ export function EmojiHeading(props: {
   );
 }
 
-/** The groups' tabs: the group at the top selected, a press scrolls there. */
+/**
+ * The gallery's group tabs: the group at the top selected, a press scrolls there. The row is 36
+ * points with a pointer and 48 on a touch screen; a tab 32 square with a 17-point glyph with a
+ * pointer, 44 tall and sharing the row with a 21-point glyph on touch.
+ */
 export function EmojiTabs(props: {
   group: string;
   groups: typeof emojiGroups;
@@ -136,8 +141,10 @@ export function EmojiTabs(props: {
 }
 
 /**
- * The skin tone hand beside the search field: a press lays the six tones
- * out beside it, a press on one takes it (Slack's).
+ * The gallery's skin tone hand beside the search field: a press lays the six tones
+ * out beside it, a press on one takes it (Slack's). A tone is a 24-point
+ * well with a 15-point hand with a pointer, 32 with a 19-point hand on a
+ * touch screen.
  */
 export function EmojiTones(props: {
   tone: EmojiSkinTone;
@@ -306,6 +313,7 @@ export function EmojiPanel(props: {
       recent={props.recent ?? []}
       skinTone={tone()}
       groupLabels={emojiGroupLabels}
+      // density: nine emoji a row with a pointer, eight on touch.
       columns={terminal ? 12 : platform.desktop ? 9 : 8}
       emojiVersion="15.1"
       autoFocus={platform.desktop}
@@ -323,7 +331,10 @@ export function EmojiPanel(props: {
       rowClass={emojiPickerClasses.row}
       groupClass={emojiPickerClasses.group}
       itemClass={emojiPickerClasses.item}
-      searchPrefix={<Icon icon={Search} size={platform.desktop ? 14 : 16} tint={colors.faint} />}
+      searchPrefix={
+        // density: the gallery's 14-point search glyph with a pointer, 16 on touch.
+        <Icon icon={Search} size={platform.desktop ? 14 : 16} tint={colors.faint} />
+      }
       searchSuffix={<EmojiTones tone={tone()} onChange={(next) => tone.set(next)} />}
       header={props.fill ? undefined : tabs()}
       footer={props.fill ? tabs() : <EmojiPreview entry={active()} hint="Pick an emoji…" />}
@@ -385,7 +396,11 @@ const tones: { tone: EmojiSkinTone; hand: string; label: string }[] = [
   { tone: "dark", hand: "✋🏿", label: "Dark skin tone" },
 ];
 
-/** The classes of the picker's parts. */
+/**
+ * The classes of the gallery's picker. With a pointer the search bar is 32 points high with
+ * 13-point text, a group's heading 12 points in; on a touch screen 40, 16 and 14. A cell is 36
+ * points with a 22-point glyph with a pointer, 48 and 28 on touch.
+ */
 const emojiPickerClasses = {
   searchBar: `flex-row items-center gap-2 rounded-(--radius-md) bg-surface ${platform.desktop ? "mx-2.5 mt-2 h-8 pl-2.5 pr-1" : "mx-3 mt-1 h-10 pl-3 pr-1.5"}`,
   search: `flex-1 ${platform.desktop ? "text-[13px]" : "text-base"} text-foreground placeholder:text-muted-foreground`,

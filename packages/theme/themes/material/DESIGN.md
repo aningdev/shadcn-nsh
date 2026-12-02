@@ -98,6 +98,7 @@ spacing:
   item:
     inset: 0px
     pad: 12px
+    bleed: 8px
   control:
     padding: 8px
     gap: 8px

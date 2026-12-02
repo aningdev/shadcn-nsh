@@ -81,6 +81,7 @@ export function NumberInput(props: NumberInputProps) {
   const lanes =
     kind === "pair" ? { desktop: "w-6", touch: "w-9" } : { desktop: "w-8", touch: "w-11" };
   const width = pointer ? lanes.desktop : lanes.touch;
+  // density: a step's glyph, 14 with a pointer and 16 on touch; no `iconSize` step is 14.
   const glyphSize = pointer ? 14 : 16;
   const buttons = numberInputSteps(kind, width, glyphSize);
   return (
@@ -144,6 +145,7 @@ const numberInputClasses = {
     if (terminal) return numberInputInvalidFrame(true);
     const field = fieldDrawn(control("field"));
     return [
+      // density: the field's well, 32 points high with a pointer and 44 on touch (`fieldSize`).
       pointer ? "h-8" : "h-11",
       fieldCornerClass(field),
       "flex-row items-stretch overflow-hidden",

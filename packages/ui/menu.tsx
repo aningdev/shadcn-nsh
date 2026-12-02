@@ -255,7 +255,7 @@ export function MenuLabel(props: MenuLabelProps) {
       {...rest}
       style={[
         {
-          // No type role has this size: a group's heading is 11 / 13.
+          // density: the gallery's group heading, 11 with a pointer and 13 on touch; no type role has either.
           fontSize: pointer ? 11 : 13,
           fontWeight: font.weight("title"),
           color: colors.faint,
@@ -796,7 +796,8 @@ const menuPressed = (): ViewStyle => {
   return feedback.press("ghost", { ink: "foreground" }).activeStyle;
 };
 
-/** The side of a submenu row's chevron: 12 points with a pointer, 14 on a touch screen. */
+/** The side of a submenu row's chevron: 12 points with a pointer, 14 on a touch screen — the
+ * gallery's chevron; `iconSize` has 12/16 with a pointer and 16/20 on touch. */
 const submenuChevron = pointer ? 12 : 14;
 
 /** A submenu's row, whether `SubmenuRow` drew it or a `MenuSubTrigger`'s own

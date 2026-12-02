@@ -311,6 +311,8 @@ export const calendarLook = {
       ? `enabled:hover:bg-accent ${pressedClass()}`
       : `${motionClass("colors")} ${quietHoverEnabled} ${pressedActive}`;
   },
+  // density: the gallery's calendar — its header 12 points over the grid with a pointer and 8 on
+  // touch, the grid 6 in from the popup's edge with a pointer and flush on touch.
   header: { marginBottom: terminal ? 4 : pointer ? 12 : 8 },
   calendar: terminal ? { padding: 4 } : pointer ? { padding: 6 } : {},
   get time(): ViewStyle {
@@ -323,13 +325,15 @@ export const calendarLook = {
         borderColor: colors.border,
         paddingHorizontal: 4,
       };
-    // Under the calendar's last week, as far from the hairline as the calendar's padding is from the popup's edge.
+    // Under the calendar's last week, as far from the hairline as the calendar's padding is from the
+    // popup's edge: 6 with a pointer, 12 on touch, where the grid is flush.
     return {
       gap: 10,
       marginTop: pointer ? 6 : 12,
       paddingTop: 12,
       borderTopWidth: stroke.hairline,
       borderColor: alpha(colors.foreground, 0.1),
+      // density: the gallery's 6 points beside and under the time row with a pointer; a touch sheet keeps none.
       ...(pointer ? { paddingHorizontal: 6, paddingBottom: 6 } : {}),
     };
   },
@@ -350,7 +354,7 @@ function Weekday(props: { day: number }) {
       style={{
         minWidth: cell(),
         textAlign: "center",
-        // No type role has this size: a weekday's 12.8 with a pointer.
+        // density: the gallery's weekday, 12.8 with a pointer and 13 on touch; no type role has either.
         fontSize: pointer ? 12.8 : 13,
         color: colors.mutedForeground,
       }}
@@ -522,7 +526,11 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
           >
             <Text
               class={textClass()}
-              style={{ fontSize: pointer ? 14 : 16, fontVariant: ["tabular-nums"] }}
+              style={{
+                // density: the gallery's day, 14 with a pointer and 16 on touch.
+                fontSize: pointer ? 14 : 16,
+                fontVariant: ["tabular-nums"],
+              }}
             >
               {String(props.item.value)}
             </Text>

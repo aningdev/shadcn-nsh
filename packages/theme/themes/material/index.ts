@@ -99,7 +99,11 @@ export const material = defineTheme({
       touch: { lg: 56 },
     },
     density: { pointer: { pad: 16 }, touch: { pad: 16 } },
-    item: { pointer: { inset: 0, pad: 12 }, touch: { inset: 0, pad: 12 } },
+    // Material 3's `DropdownMenuVerticalPadding`: a full-bleed list keeps 8 above and below.
+    item: {
+      pointer: { inset: 0, pad: 12, bleed: 8 },
+      touch: { inset: 0, pad: 12 },
+    },
     hit: { touch: 48 },
     typography: {
       caption: { fontWeight: 500, letterSpacing: 0.5 },

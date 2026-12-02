@@ -106,7 +106,8 @@ export function OtpInput(props: OtpInputProps) {
 const pointer = platform.desktop;
 
 /**
- * The cells of a code of six: 36 × 44 with a pointer, 44 × 52 on a touch screen. They narrow
+ * The cells of a code of six: 36 × 44 with a pointer, 44 × 52 on a touch screen — the gallery's
+ * cells, each the width of its digit and a touch taller than `metrics.height` holds. They narrow
  * together (`shrink min-w-0`) where the code is wider than the room it has, a narrow phone's card.
  */
 export const otpCells = pointer
