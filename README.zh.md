@@ -62,22 +62,9 @@ npx shadcn-nsh@latest add theme-material   # 额外安装一套主题供运行�
 
 复制后的源码完全归应用所有；组件自带基础图标，通常无需额外安装 `lucide`，应用业务传入的 `lucide` 图标亦可直接使用。可通过 `list`、`view <name>` 与 `diff` 随时比对本地副本差异。CLI 按发布标签读取对应版本的 registry（`v<version>/public/r/{name}.json`），完整命令与参数见 [CLI 参考](https://shadcn-nsh.aning.dev/docs/cli)。
 
-## 兼容矩阵
+## 兼容性
 
-本库每个版本都针对特定版本的 NSH CLI 与 `nsh/base` API 完成验证：
-
-| shadcn-nsh | NSH CLI |
-| ---------- | ------- |
-| 0.15.x     | v0.8.0  |
-| 0.14.x     | v0.7.2  |
-| 0.13.x     | v0.7.2  |
-| 0.12.x     | v0.7.2  |
-| 0.11.x     | v0.7.2  |
-| 0.10.x     | v0.6.1  |
-| 0.9.x      | v0.6.1  |
-| 0.8.x      | v0.6.0  |
-| 0.7.x      | v0.5.1  |
-| 0.6.x      | v0.5.1  |
+shadcn-nsh 0.15.x 需要 NSH CLI v0.8.0。旧版本的要求见对应 tag 下的 README。
 
 ## 本地开发
 

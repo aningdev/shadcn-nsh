@@ -64,20 +64,7 @@ Copied files belong entirely to your app. Built-in UI icons are included automat
 
 ## Compatibility
 
-Each release tracks one NSH CLI version against which its components and `nsh/base` props were checked:
-
-| shadcn-nsh | NSH CLI |
-| ---------- | ------- |
-| 0.15.x     | v0.8.0  |
-| 0.14.x     | v0.7.2  |
-| 0.13.x     | v0.7.2  |
-| 0.12.x     | v0.7.2  |
-| 0.11.x     | v0.7.2  |
-| 0.10.x     | v0.6.1  |
-| 0.9.x      | v0.6.1  |
-| 0.8.x      | v0.6.0  |
-| 0.7.x      | v0.5.1  |
-| 0.6.x      | v0.5.1  |
+shadcn-nsh 0.15.x requires NSH CLI v0.8.0. For an older release, read the README at its tag.
 
 ## Developing in this repo
 

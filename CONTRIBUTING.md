@@ -69,7 +69,7 @@ Before opening a PR, run `bun run check` and supplement based on scope:
   1. Rename `## Unreleased` in `CHANGELOG.md` to `## vX.Y.Z — YYYY-MM-DD` and add an empty `## Unreleased` header above it.
   2. Update `version` in `packages/cli/package.json` to `X.Y.Z`, then run `bun install` so `bun.lock` records it.
   3. Run `bun run catalog` so the root `nsh.json` version matches the CLI.
-  4. Add a compatibility row in `README.md` and `README.zh.md`.
+  4. Update the compatibility line in `README.md` and `README.zh.md` to the new minor and its NSH CLI version (only the latest release is listed).
   5. Run `bun run registry:build` and verify `bun run check` and `bun run test:install`. CI runs the gallery and install jobs on every `chore/release-*` pull request, so the tag gate does not run them for the first time.
 - **Tag & publish**: After merging to `main`, push `git tag vX.Y.Z`. `publish-cli.yml` publishes npm and creates the GitHub release from that tag's `CHANGELOG.md` section, and `deploy-docs.yml` deploys it at `/`. Every docs run (a tag, a push to `main`, or a dispatch) builds both sites from source — `/` from the latest `v*` tag, `/dev/` from `main` with `DOCS_BASE=/dev/` and `sitePath()` — and deploys them as one Pages artifact; no build output is kept in git.
 - **Verify**: Run `bun run release:verify vX.Y.Z`. It waits (up to 20 minutes; `--wait <minutes>` changes that) until the tag's workflow runs succeeded, npm has the version, the GitHub release exists, the docs root shows `vX.Y.Z` and `/dev/` answers, and it names whatever is still missing. Prefer it to polling `gh run view` by hand.
