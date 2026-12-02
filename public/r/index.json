@@ -273,25 +273,12 @@
       "name": "field-state",
       "type": "registry:lib",
       "title": "Field state",
-      "description": "Shared reactive field state, joined with a control's own invalid and disabled state.",
+      "description": "Shared reactive field state joined with a control's own, and the registration that lets a Label or FieldLabel focus or toggle a control by its `id`.",
       "files": [
         {
           "path": "packages/ui/lib/field-state.tsx",
           "type": "registry:lib",
           "target": "lib/ui/field-state.tsx"
-        }
-      ]
-    },
-    {
-      "name": "label-target",
-      "type": "registry:lib",
-      "title": "Label targets",
-      "description": "Registration of a control's focus or toggle under its `id`, so a Label or a FieldLabel can activate it.",
-      "files": [
-        {
-          "path": "packages/ui/lib/label-target.tsx",
-          "type": "registry:lib",
-          "target": "lib/ui/label-target.tsx"
         }
       ]
     },

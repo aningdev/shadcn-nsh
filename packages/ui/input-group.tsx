@@ -17,8 +17,12 @@ import { Input as BaseInput, type InputProps as BaseInputProps } from "nsh/base"
 import { colors, controlHeight, metrics, terminal } from "../theme";
 import { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./button";
 import { fieldLook, fieldSize, fieldText } from "./lib/field-look";
-import { joinFieldState, useFieldDescribedBy } from "./lib/field-state";
-import { useLabelName, useLabelTarget } from "./lib/label-target";
+import {
+  joinFieldState,
+  useFieldDescribedBy,
+  useLabelName,
+  useLabelTarget,
+} from "./lib/field-state";
 import { AsText, joinClass, type Live, read } from "./lib/utils";
 
 /**

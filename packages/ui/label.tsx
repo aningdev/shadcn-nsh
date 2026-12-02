@@ -4,8 +4,7 @@ import type { JSX, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { split, View } from "nsh";
 
 import { colors, feedback, font } from "../theme";
-import { joinFieldState } from "./lib/field-state";
-import { pressLabelTarget, useLabelPublish } from "./lib/label-target";
+import { joinFieldState, pressLabelTarget, useLabelPublish } from "./lib/field-state";
 import { controlSize } from "./lib/sizes";
 import { AsText } from "./lib/utils";
 

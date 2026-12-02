@@ -13,8 +13,12 @@ import { colors, control, terminal, type Tone, toneColor, toneTint } from "../th
 import { disabledClass } from "./lib/feedback";
 import { edgeClass, fieldCornerClass, fieldDrawn, fieldEdgeClass } from "./lib/field-edge";
 import { insetShade } from "./lib/field-look";
-import { joinFieldState, useFieldDescribedBy } from "./lib/field-state";
-import { useLabelName, useLabelTarget } from "./lib/label-target";
+import {
+  joinFieldState,
+  useFieldDescribedBy,
+  useLabelName,
+  useLabelTarget,
+} from "./lib/field-state";
 import { createRejectShake } from "./lib/motion";
 import { joinClass, type Live, read } from "./lib/utils";
 

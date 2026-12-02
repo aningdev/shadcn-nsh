@@ -21,9 +21,13 @@ import {
   choiceInvalidFocus,
 } from "./lib/choice";
 import { disabledStyle } from "./lib/feedback";
-import { joinFieldState, useFieldDescribedBy } from "./lib/field-state";
+import {
+  joinFieldState,
+  useFieldDescribedBy,
+  useLabelName,
+  useLabelTarget,
+} from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
-import { useLabelName, useLabelTarget } from "./lib/label-target";
 import { cssMotion } from "./lib/motion";
 import { AsText, joinClass, read } from "./lib/utils";
 

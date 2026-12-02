@@ -289,7 +289,7 @@
       "name": "field-state",
       "type": "registry:lib",
       "title": "Field state",
-      "description": "Shared reactive field state, joined with a control's own invalid and disabled state.",
+      "description": "Shared reactive field state joined with a control's own, and the registration that lets a Label or FieldLabel focus or toggle a control by its `id`.",
       "dependencies": [],
       "registryDependencies": ["utils"],
       "files": [
@@ -297,21 +297,6 @@
           "path": "packages/ui/lib/field-state.tsx",
           "type": "registry:lib",
           "target": "lib/ui/field-state.tsx"
-        }
-      ]
-    },
-    {
-      "name": "label-target",
-      "type": "registry:lib",
-      "title": "Label targets",
-      "description": "Registration of a control's focus or toggle under its `id`, so a Label or a FieldLabel can activate it.",
-      "dependencies": [],
-      "registryDependencies": ["field-state"],
-      "files": [
-        {
-          "path": "packages/ui/lib/label-target.tsx",
-          "type": "registry:lib",
-          "target": "lib/ui/label-target.tsx"
         }
       ]
     },
@@ -624,15 +609,7 @@
       "type": "registry:ui",
       "title": "Switch",
       "description": "A switch whose knob springs across a sunk track.",
-      "registryDependencies": [
-        "choice",
-        "field-state",
-        "haptics",
-        "label-target",
-        "motion",
-        "theme",
-        "utils"
-      ],
+      "registryDependencies": ["choice", "field-state", "haptics", "motion", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/switch.tsx",
@@ -687,7 +664,6 @@
         "feedback",
         "field-state",
         "haptics",
-        "label-target",
         "motion",
         "theme",
         "utils"
@@ -704,13 +680,12 @@
       "name": "radio-group",
       "type": "registry:ui",
       "title": "Radio Group",
-      "description": "A sunk ring that fills in citrus, with a dot growing in \u2014 alone or as a choice tile.",
+      "description": "A sunk ring that fills in citrus, with a dot growing in — alone or as a choice tile.",
       "registryDependencies": [
         "choice",
         "feedback",
         "field-state",
         "haptics",
-        "label-target",
         "motion",
         "theme",
         "utils"
@@ -741,12 +716,11 @@
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
-      "description": "A text field \u2014 sunk, ghost, multiline, masked, or invalid.",
+      "description": "A text field — sunk, ghost, multiline, masked, or invalid.",
       "registryDependencies": [
         "field-edge",
         "field-look",
         "field-state",
-        "label-target",
         "motion",
         "theme",
         "utils"
@@ -763,14 +737,13 @@
       "name": "number-input",
       "type": "registry:ui",
       "title": "Number Input",
-      "description": "A sunk number field with \u2212 / + or stacked chevron steppers.",
+      "description": "A sunk number field with − / + or stacked chevron steppers.",
       "registryDependencies": [
         "feedback",
         "field-edge",
         "field-look",
         "field-state",
         "icons",
-        "label-target",
         "motion",
         "theme",
         "utils"
@@ -793,7 +766,6 @@
         "field-edge",
         "field-look",
         "field-state",
-        "label-target",
         "motion",
         "theme",
         "utils"
@@ -815,7 +787,6 @@
         "calendar-look",
         "field-look",
         "field-state",
-        "label-target",
         "motion",
         "theme",
         "utils"
@@ -936,7 +907,6 @@
         "field-look",
         "field-state",
         "icons",
-        "label-target",
         "listbox",
         "motion",
         "sizes",
@@ -963,7 +933,6 @@
         "field-look",
         "field-state",
         "icons",
-        "label-target",
         "listbox",
         "motion",
         "sizes",
@@ -1004,7 +973,6 @@
         "field-look",
         "field-state",
         "icons",
-        "label-target",
         "listbox",
         "popup",
         "select",
@@ -1151,15 +1119,7 @@
       "type": "registry:ui",
       "title": "Slider",
       "description": "A sunk rail with the theme's fill and a round thumb.",
-      "registryDependencies": [
-        "feedback",
-        "field-state",
-        "haptics",
-        "label-target",
-        "motion",
-        "theme",
-        "utils"
-      ],
+      "registryDependencies": ["feedback", "field-state", "haptics", "motion", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/slider.tsx",
@@ -1392,7 +1352,6 @@
         "field-look",
         "field-state",
         "icons",
-        "label-target",
         "menu",
         "motion",
         "popup",
@@ -1428,7 +1387,7 @@
       "type": "registry:ui",
       "title": "Field",
       "description": "A set of fields under a legend: labels, descriptions, separators, and errors read out.",
-      "registryDependencies": ["field-state", "label-target", "sizes", "theme"],
+      "registryDependencies": ["field-state", "sizes", "theme"],
       "files": [
         {
           "path": "packages/ui/field.tsx",
@@ -1483,7 +1442,7 @@
       "name": "skeleton",
       "type": "registry:ui",
       "title": "Skeleton",
-      "description": "The shape of content that is still coming: a block in the theme\u2019s accent fill that breathes.",
+      "description": "The shape of content that is still coming: a block in the theme’s accent fill that breathes.",
       "registryDependencies": ["theme"],
       "files": [
         {
@@ -1511,8 +1470,8 @@
       "name": "label",
       "type": "registry:ui",
       "title": "Label",
-      "description": "The visible name of a control: a row whose text is the control labels\u2019 own type.",
-      "registryDependencies": ["field-state", "label-target", "sizes", "theme", "utils"],
+      "description": "The visible name of a control: a row whose text is the control labels’ own type.",
+      "registryDependencies": ["field-state", "sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/label.tsx",
@@ -1567,15 +1526,8 @@
       "name": "input-group",
       "type": "registry:ui",
       "title": "InputGroup",
-      "description": "A field's frame around an input and what sits beside it \u2014 an icon, a unit, a button.",
-      "registryDependencies": [
-        "button",
-        "field-look",
-        "field-state",
-        "label-target",
-        "theme",
-        "utils"
-      ],
+      "description": "A field's frame around an input and what sits beside it — an icon, a unit, a button.",
+      "registryDependencies": ["button", "field-look", "field-state", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/input-group.tsx",
