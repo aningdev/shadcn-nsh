@@ -122,7 +122,13 @@ bun run new:component <id> --view [--family]
 
 ## 系统控件
 
-本库不调用平台系统控件：组件在每个平台都画自己的 look，主题槽值照常作用。要 iOS / Android 的系统控件，是应用的决定——应用自己 `nsh add nsh-system-controls`，按 `platform.os` 选系统控件或本库的组件。
+普通组件不调用平台系统控件：每个平台都画自己的 look，主题槽值照常作用。要系统控件是应用的 opt-in：`system-*` 组件（`system-switch`、`system-segmented-control`、`system-date-time-picker`）在一个文件里按 `platform.os` 选一次——有系统控件的平台用 `nsh-system-controls`，其余平台用本库的控件——并保持同一套 props 和同一个 value 契约。它们的 registry item 用 `nshDependencies` 声明 `nsh-system-controls@^0.2`，`shadcn-nsh add` 会执行 `nsh add` 把它写进应用的 `nsh.json`。
+
+写 `system-*` 时：
+
+- 模块级 `const system = platform.os === "ios" || platform.os === "android";`（`system-segmented-control` 只有 iOS），按一次定下，不在渲染里判断。
+- 系统分支显式构造 `nsh-system-controls` 的 props，只传它认识的；本库独有的 props（`size`、`children`、各个 `*Class`）只在回退分支生效，文档页写清哪些在系统分支没有作用。
+- `packages/ui/index.ts` 不导出它们，根 `nsh.json` 也不列（`catalog` 从 `nshDependencies` 派生这条规则）。而 `tsconfig.nsh.json` 的 paths 与 `packages/ui/types/` 下的声明（`system-controls.d.ts`）和 stub（`nsh-system-controls.tsx`）让本仓库在没有该模块时也能类型检查、打包与跑 gallery：两个 app 的 `nsh.json` 把 `nsh-system-controls` alias 到那个 stub。
 
 ## 演示与窄屏
 

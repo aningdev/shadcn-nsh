@@ -79,4 +79,7 @@ export const componentIds = [
   "refresh-indicator",
   "title-bar",
   "collapsing-header",
+  "system-switch",
+  "system-segmented-control",
+  "system-date-time-picker",
 ] as const;

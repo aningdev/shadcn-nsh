@@ -151,8 +151,9 @@ The track, border (`switch.edge.off`, `switch.edge.on`, `switch.edge.color`), kn
 - **WinUI 3** draws a `40 × 20` (`44 × 22` touch; `sm`: `32 × 16` / `36 × 18` touch) track with a strong off border (`ControlStrongStrokeColorDefault`) and a `12pt` (`14pt` touch; `sm`: `10pt` / `12pt`) circle knob that keeps its size under a press.
 
 Every platform draws the control. An app that wants exactly the system's control on iOS or
-Android adds [`nsh-system-controls`](https://github.com/longbridge/nsh-system-controls) itself
-(`nsh add nsh-system-controls`) and picks it by platform, drawing this one elsewhere.
+Android installs [`SystemSwitch`](/docs/components/system-switch) instead: it draws the platform's
+switch where there is one and this one elsewhere, behind the same props, and its install adds
+`nsh-system-controls` to the app's `nsh.json`.
 
 A standalone switch adds `feedback.focusRing()` shaped to the capsule track and handles disabled appearance directly: with `feedback.disabled.replaceFace` the track turns over to the theme's disabled surface (`feedback.disabled.style`, its edge faded by `contentOpacity`) and the knob to `feedback.disabled.ink`; otherwise the whole control fades to `feedback.disabled.contentOpacity`.
 

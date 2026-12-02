@@ -630,4 +630,31 @@ export const components: ComponentDoc[] = [
     description:
       "An agent's steps, one line each — reasoning, a tool call, a source, a failed step — where a line can open onto what it did.",
   },
+  {
+    slug: "system-date-time-picker",
+    title: "SystemDateTimePicker",
+    kind: "system",
+    shadcn: null,
+    nshElement: null,
+    description:
+      "The platform's date and time picker on iOS and Android, this library's date picker and time field elsewhere.",
+  },
+  {
+    slug: "system-segmented-control",
+    title: "SystemSegmentedControl",
+    kind: "system",
+    shadcn: null,
+    nshElement: null,
+    description:
+      "The platform's segmented control on iOS, this library's Tabs as a segmented list elsewhere.",
+  },
+  {
+    slug: "system-switch",
+    title: "SystemSwitch",
+    kind: "system",
+    shadcn: null,
+    nshElement: null,
+    description:
+      "The platform's own switch on iOS and Android, this library's Switch everywhere else.",
+  },
 ];
