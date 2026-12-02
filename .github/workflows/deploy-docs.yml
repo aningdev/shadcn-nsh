@@ -156,7 +156,9 @@ jobs:
       # The `site` branch is the published tree: the release at its root, `dev/` next to it. A
       # release replaces the root and leaves `dev/`; a dev build replaces only `dev/`. It is
       # checked out in a repository of its own, so the build's working tree never reaches the
-      # branch.
+      # branch. The branch keeps no history: each publish is one parentless commit, force-pushed
+      # (the `pages-docs` group runs one publish at a time), so a clone does not carry every past
+      # build's wasm.
       - name: Publish to the site branch
         env:
           CHANNEL: ${{ steps.site.outputs.channel }}
@@ -173,7 +175,7 @@ jobs:
             git -C "$site" fetch --depth=1 origin site
             git -C "$site" checkout -q -B site FETCH_HEAD
           else
-            # First publish: an orphan branch, and the build below is its first commit.
+            # First publish: an orphan branch.
             git -C "$site" checkout -q --orphan site
           fi
 
@@ -190,10 +192,11 @@ jobs:
             echo "The $CHANNEL docs are unchanged; nothing to commit."
             exit 0
           fi
-          git -C "$site" -c user.name="github-actions[bot]" \
+          tree="$(git -C "$site" write-tree)"
+          commit="$(git -C "$site" -c user.name="github-actions[bot]" \
             -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -m "site: $CHANNEL docs from $GITHUB_SHA"
-          git -C "$site" push origin "HEAD:refs/heads/site"
+            commit-tree "$tree" -m "site: $CHANNEL docs from $GITHUB_SHA")"
+          git -C "$site" push --force origin "$commit:refs/heads/site"
 
       # The checkout's repository is not part of the site.
       - name: Drop the site repository
