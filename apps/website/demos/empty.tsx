@@ -1,7 +1,7 @@
 // shadcn's empty scenes with this library's parts: the empty state of a search, the `icon` variant
 // over a list that has nothing in it, and a state that is the app's own art and nothing else.
 import { Inbox, Plus, Search } from "lucide";
-import { mount, Text, View } from "nsh";
+import { mount, signal, Text, View } from "nsh";
 
 import { Button, buttonLabel } from "@/packages/ui/button";
 import {
@@ -19,6 +19,7 @@ import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { ui } from "./stage";
 
 function App() {
+  const copied = signal("");
   return (
     <DemoPage title="Empty">
       <Text style={{ color: ui().muted }}>
@@ -68,6 +69,24 @@ function App() {
               </View>
             </EmptyContent>
           </Empty>
+        </DemoSection>
+
+        <DemoSection title="One selection" axis="block">
+          {/* The words select as one block; the media and the action stay out of the copy. */}
+          <Empty onSelectionChange={({ text }) => copied.set(text)}>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <Icon icon={Inbox} size={EMPTY_ICON} tint={ui().text} />
+              </EmptyMedia>
+              <EmptyTitle>Drag across these words</EmptyTitle>
+              <EmptyDescription>
+                What a copy would give is printed under the block, its plus and its button left out.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+          <Text style={{ fontSize: 12, color: ui().muted }}>
+            {copied() ? `Selected: ${copied()}` : "Nothing selected yet."}
+          </Text>
         </DemoSection>
 
         <DemoSection title="The block itself" axis="block">
