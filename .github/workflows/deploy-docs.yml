@@ -1,125 +1,104 @@
 name: Deploy docs
 
-# Two docs sites, one Pages site, built from the `site` branch (CONTRIBUTING.md, Releasing):
-# the root is the latest `v*` tag — the docs of what `npm i shadcn-nsh` installs — and `/dev/`
-# is `main`. A `main` push rewrites only `dev/`; a `v*` tag rewrites the root and keeps `dev/`.
-#
-# A tag push runs the workflow as that tag has it, so tags cut after this landed publish
-# themselves; an older tag (v0.9.0 predates the `site` branch) is published by dispatching this
-# workflow — main's — with its tag as `ref`.
+# Two docs sites, one Pages site (CONTRIBUTING.md, Releasing): the root is the latest `v*` tag —
+# the docs of what `npm i shadcn-nsh` installs — and `/dev/` is `main`. Nothing built is kept in
+# git: every run builds both from source and deploys them together as one Pages artifact.
 
 on:
   push:
     branches: [main]
     tags: ["v*"]
     # Repository-only files do not reach the site (its pages are `apps/website/content/docs`), so a
-    # commit touching only them does not rebuild `/dev/`. Path filters are not evaluated for tag
-    # pushes, so a release still publishes whatever it touches.
+    # commit touching only them does not redeploy. Path filters are not evaluated for tag pushes,
+    # so a release still publishes whatever it touches.
     paths-ignore:
       - "AGENTS.md"
       - "CONTRIBUTING.md"
       - ".agents/**"
       - "apps/gallery/**"
   workflow_dispatch:
-    inputs:
-      ref:
-        description: The `v*` tag to publish at the root
-        required: true
-        type: string
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages-docs
   cancel-in-progress: false
 
 jobs:
-  build:
+  plan:
     runs-on: ubuntu-latest
-    # `cancel-in-progress: false`: a run that hangs here holds the `pages-docs` group and every
-    # later deploy waits behind it.
-    timeout-minutes: 30
+    timeout-minutes: 5
     outputs:
-      channel: ${{ steps.site.outputs.channel }}
-      ref: ${{ steps.site.outputs.ref }}
-      deploy: ${{ steps.deploy.outputs.deploy }}
-    permissions:
-      contents: write # push the build to the `site` branch
-      pages: write
-      id-token: write
+      release: ${{ steps.plan.outputs.release }}
+      dev: ${{ steps.plan.outputs.dev }}
+      deploy: ${{ steps.plan.outputs.deploy }}
     steps:
-      - name: Resolve what this run builds
-        id: site
-        env:
-          EVENT: ${{ github.event_name }}
-          REF_NAME: ${{ github.ref_name }}
-          REF_TYPE: ${{ github.ref_type }}
-          INPUT_REF: ${{ inputs.ref }}
-        run: |
-          set -euo pipefail
-          if [ "$EVENT" = "workflow_dispatch" ]; then
-            ref="$INPUT_REF"
-          else
-            ref="$REF_NAME"
-          fi
-
-          # A push to `main` is the dev docs, at `<base>dev/`.
-          if [ "$EVENT" != "workflow_dispatch" ] && [ "$REF_TYPE" != "tag" ]; then
-            {
-              echo "channel=dev"
-              echo "base=/dev/"
-              echo "ref="
-            } >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-
-          # Everything else is a release: a tag push, or a tag named on dispatch.
-          case "$ref" in
-            v*) ;;
-            *)
-              echo "::error::'$ref' is not a release tag (v*)."
-              exit 1
-              ;;
-          esac
-          {
-            echo "channel=release"
-            echo "base=/"
-            echo "ref=$ref"
-          } >> "$GITHUB_OUTPUT"
-
-      # A release is built from its tag's tree: that tree's CLI (`engines.nsh`), lockfile
-      # and demos are what the release documents.
       - uses: actions/checkout@v7
         with:
-          # Empty for the dev docs: the push's own commit.
-          ref: ${{ steps.site.outputs.ref }}
           # The parent too: a release commit is told apart by the version it changes.
           fetch-depth: 2
 
       # Pages names a deployment after the commit (`GITHUB_SHA`) and treats a second deployment of
       # the same commit as done without serving it. A release commit is pushed to `main` first and
       # tagged after, so if the `main` run deployed it, the tag run's new root never went live
-      # (v0.12.1). The `main` run of a release commit therefore only updates `dev/` on the `site`
-      # branch, and the tag run, which publishes that branch, is the commit's one deployment.
-      - name: Decide whether this run deploys
-        id: deploy
+      # (v0.12.1). The `main` run of a release commit therefore deploys nothing; the tag run, which
+      # builds `/dev/` from the same `main`, is the commit's one deployment.
+      - name: What this run builds
+        id: plan
         env:
-          CHANNEL: ${{ steps.site.outputs.channel }}
+          EVENT: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
         run: |
           set -euo pipefail
+          release="$(git ls-remote --tags --refs origin 'v*' | sed 's#.*refs/tags/##' | sort -V | tail -n 1)"
+          if [ -z "$release" ]; then
+            echo "::error::No v* tag to publish at the root."
+            exit 1
+          fi
+          # A `main` push documents its own commit; a tag or a dispatch documents `main` as it is.
+          if [ "$EVENT" = "push" ] && [ "$REF_TYPE" = "branch" ]; then
+            dev="$GITHUB_SHA"
+          else
+            dev="main"
+          fi
           deploy=true
-          if [ "$CHANNEL" = "dev" ] && git rev-parse -q --verify HEAD^ >/dev/null; then
+          if [ "$EVENT" = "push" ] && [ "$REF_TYPE" = "branch" ] && git rev-parse -q --verify HEAD^ >/dev/null; then
             now="$(git show HEAD:packages/cli/package.json | jq -r .version)"
             before="$(git show HEAD^:packages/cli/package.json | jq -r .version)"
             if [ "$now" != "$before" ]; then
               deploy=false
-              echo "::notice::Release commit (v$before → v$now): dev/ goes to the site branch; the v$now tag run deploys it."
+              echo "::notice::Release commit (v$before → v$now): the v$now tag run deploys it."
             fi
           fi
-          echo "deploy=$deploy" >> "$GITHUB_OUTPUT"
+          {
+            echo "release=$release"
+            echo "dev=$dev"
+            echo "deploy=$deploy"
+          } >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    # `cancel-in-progress: false`: a run that hangs here holds the `pages-docs` group and every
+    # later deploy waits behind it.
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        include:
+          # A release is built from its tag's tree: that tree's CLI (`engines.nsh`), lockfile and
+          # demos are what the release documents.
+          - channel: release
+            ref: ${{ needs.plan.outputs.release }}
+            base: /
+          - channel: dev
+            ref: ${{ needs.plan.outputs.dev }}
+            base: /dev/
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ matrix.ref }}
 
       - name: Setup
         id: nsh
@@ -144,74 +123,25 @@ jobs:
       - name: Build docs
         if: steps.demos.outputs.cache-hit != 'true'
         env:
-          DOCS_BASE: ${{ steps.site.outputs.base }}
+          DOCS_BASE: ${{ matrix.base }}
         run: bun run build:docs
 
       - name: Build docs (demos from the cache)
         if: steps.demos.outputs.cache-hit == 'true'
         env:
-          DOCS_BASE: ${{ steps.site.outputs.base }}
+          DOCS_BASE: ${{ matrix.base }}
         run: nsh check apps/website/demos && bun --filter @shadcn-nsh/website build && bun run check:size
 
-      # The `site` branch is the published tree: the release at its root, `dev/` next to it. A
-      # release replaces the root and leaves `dev/`; a dev build replaces only `dev/`. It is
-      # checked out in a repository of its own, so the build's working tree never reaches the
-      # branch. The branch keeps no history: each publish is one parentless commit, force-pushed
-      # (the `pages-docs` group runs one publish at a time), so a clone does not carry every past
-      # build's wasm.
-      - name: Publish to the site branch
-        env:
-          CHANNEL: ${{ steps.site.outputs.channel }}
-          # The checkout's credentials belong to the build's repository, not this one: the push
-          # authenticates with the job token.
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          site="$RUNNER_TEMP/site"
-          mkdir -p "$site"
-          git -C "$site" init -q
-          git -C "$site" remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          if git ls-remote --exit-code --heads origin site >/dev/null 2>&1; then
-            git -C "$site" fetch --depth=1 origin site
-            git -C "$site" checkout -q -B site FETCH_HEAD
-          else
-            # First publish: an orphan branch.
-            git -C "$site" checkout -q --orphan site
-          fi
-
-          if [ "$CHANNEL" = "dev" ]; then
-            mkdir -p "$site/dev"
-            rsync -a --delete --exclude=/.git --exclude=/dev "$PWD/apps/website/.output/public/" "$site/dev/"
-          else
-            rsync -a --delete --exclude=/.git --exclude=/dev "$PWD/apps/website/.output/public/" "$site/"
-          fi
-          touch "$site/.nojekyll"
-
-          git -C "$site" add -A
-          if git -C "$site" diff --cached --quiet; then
-            echo "The $CHANNEL docs are unchanged; nothing to commit."
-            exit 0
-          fi
-          tree="$(git -C "$site" write-tree)"
-          commit="$(git -C "$site" -c user.name="github-actions[bot]" \
-            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit-tree "$tree" -m "site: $CHANNEL docs from $GITHUB_SHA")"
-          git -C "$site" push --force origin "$commit:refs/heads/site"
-
-      # The checkout's repository is not part of the site.
-      - name: Drop the site repository
-        run: rm -rf "$RUNNER_TEMP/site/.git"
-
-      - uses: actions/upload-pages-artifact@v5
-        if: steps.deploy.outputs.deploy == 'true'
+      - uses: actions/upload-artifact@v7
         with:
-          path: ${{ runner.temp }}/site
+          name: docs-${{ matrix.channel }}
+          path: apps/website/.output/public
+          retention-days: 1
 
   deploy:
-    needs: build
-    if: needs.build.outputs.deploy == 'true'
+    needs: [plan, build]
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       pages: write
       id-token: write
@@ -219,19 +149,32 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      # The release at the root, `dev/` beside it.
+      - uses: actions/download-artifact@v8
+        with:
+          name: docs-release
+          path: site
+      - uses: actions/download-artifact@v8
+        with:
+          name: docs-dev
+          path: site/dev
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
 
-      # A deployment that reports success is not proof the root changed (see "Decide whether this
-      # run deploys"): the release run passes only once the live root names its tag. The version
-      # label is the header's version switch (apps/website/src/components/fd/version-switch.tsx);
-      # the query skips the CDN's cached copy.
-      - name: The live root serves this release
-        if: needs.build.outputs.channel == 'release'
+      # A deployment that reports success is not proof the root changed (see "What this run
+      # builds"): the run passes only once the live root names the release. The version label is
+      # the header's version switch (apps/website/src/components/fd/version-switch.tsx); the query
+      # skips the CDN's cached copy.
+      - name: The live root serves the release
         env:
           URL: ${{ steps.deployment.outputs.page_url }}
-          TAG: ${{ needs.build.outputs.ref }}
+          TAG: ${{ needs.plan.outputs.release }}
         run: |
           set -euo pipefail
           for _ in $(seq 1 30); do
