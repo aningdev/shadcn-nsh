@@ -134,17 +134,22 @@ Gallery atom: no `nsh/base` counterpart. shadcn/ui has no stat either.
 | `Stat`      | `label`, `value`, `unit`, `note`, `tone`, `truncate`, and every view prop | A muted label over a larger value; `tone` colors the value, `truncate` keeps a long value to one line. |
 | `StatGroup` | —                                                                         | A wrapping row of stats, 12 points apart.                                                              |
 
+A figure is read and quoted, so its label, value, unit and note select as one block in the theme's
+brand tint. `selectable={false}` leaves them to the platform, as a figure inside a row that is itself
+a control needs.
+
 ### Stat
 
 <!-- api:Stat -->
 
-| Prop       | Type         | Default |
-| ---------- | ------------ | ------- |
-| `label`    | `string`     |         |
-| `value`    | `string`     |         |
-| `unit`     | `string`     |         |
-| `note`     | `string`     |         |
-| `tone`     | `Live<Tone>` |         |
-| `truncate` | `boolean`    |         |
+| Prop         | Type         | Default |
+| ------------ | ------------ | ------- |
+| `label`      | `string`     |         |
+| `value`      | `string`     |         |
+| `unit`       | `string`     |         |
+| `note`       | `string`     |         |
+| `tone`       | `Live<Tone>` |         |
+| `truncate`   | `boolean`    |         |
+| `selectable` | `boolean`    | `true`  |
 
 <!-- /api -->

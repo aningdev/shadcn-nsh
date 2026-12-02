@@ -1,7 +1,7 @@
 // Diff view: the `DiffView` that wears the diff look, `DiffHunkActions`, and `diffHunkTone`.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { StyleProp, ViewStyle } from "nsh";
+import type { StyleProp, TextStyle, ViewStyle } from "nsh";
 import { split, Text, View } from "nsh";
 import {
   DiffView as BaseDiffView,
@@ -150,12 +150,19 @@ function diffViewStyles() {
     get wordDeleted() {
       return { backgroundColor: alpha(colors.destructive, 0.28) };
     },
-    // The classic `+` and `−` beside the numbers.
-    get indicatorAdded() {
-      return { color: colors.success };
+    // A line's code is content and selects on its own, so a change can be copied line by line;
+    // the numbers and the `+` / `−` beside them mark the rows and stay out of it.
+    get line(): TextStyle {
+      return { userSelect: "text" };
     },
-    get indicatorDeleted() {
-      return { color: colors.destructive };
+    get lineNumber(): TextStyle {
+      return { userSelect: "none" };
+    },
+    get indicatorAdded(): TextStyle {
+      return { color: colors.success, userSelect: "none" };
+    },
+    get indicatorDeleted(): TextStyle {
+      return { color: colors.destructive, userSelect: "none" };
     },
   };
 }

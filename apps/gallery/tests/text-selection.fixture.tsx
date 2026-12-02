@@ -8,6 +8,13 @@ import {
   BubbleContent,
   BubbleReactions,
   Button,
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
   CodeBlock,
   CodeBlockContent,
   Empty,
@@ -29,10 +36,12 @@ function App() {
   const block = signal("none");
   const empty = signal("none");
   const picked = signal(false);
+  const plan = signal("none");
   const alert = signal<ViewRef | undefined>(undefined);
   const bubble = signal<ViewRef | undefined>(undefined);
   const blank = signal<ViewRef | undefined>(undefined);
   const code = signal<ViewRef | undefined>(undefined);
+  const card = signal<ViewRef | undefined>(undefined);
   return (
     <View style={{ padding: 12, gap: 12 }}>
       <Alert
@@ -83,6 +92,33 @@ function App() {
         Select the empty state
       </Button>
 
+      <Card
+        ref={(view) => card.set(view)}
+        testID="plan"
+        onSelectionChange={({ text }) => plan.set(text)}
+      >
+        <CardHeader>
+          <CardTitle>Team plan</CardTitle>
+          <CardDescription>Everything in Pro, for the whole team.</CardDescription>
+          <CardAction>
+            <Button testID="change" onPress={() => picked.set(true)}>
+              Change
+            </Button>
+          </CardAction>
+        </CardHeader>
+        <CardContent>
+          <Text>12 seats, unlimited projects.</Text>
+        </CardContent>
+        <CardFooter>
+          <Button testID="renew" onPress={() => picked.set(true)}>
+            Renews May 12.
+          </Button>
+        </CardFooter>
+      </Card>
+      <Button testID="select-card" onPress={() => card()?.selectAll()}>
+        Select the card
+      </Button>
+
       <CodeBlock>
         <CodeBlockContent
           ref={(view) => code.set(view)}
@@ -99,6 +135,7 @@ function App() {
       <Text>{`turn=${turn()}`}</Text>
       <Text>{`block=${block()}`}</Text>
       <Text>{`empty=${empty()}`}</Text>
+      <Text>{`plan=${plan()}`}</Text>
       <Text>{`picked=${picked()}`}</Text>
     </View>
   );
