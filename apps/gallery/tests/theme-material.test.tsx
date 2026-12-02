@@ -48,6 +48,40 @@ test("a theme's material shows in the style and the platform props, and goes wit
   expect(find(app.texts(), "raisedProps=")).toBe("{}");
 });
 
+/**
+ * A `MaterialSpec` states only what the platform that draws it reads, and each kind reaches the
+ * view with exactly that: `glass` its style and AppKit backdrop, `blur` its iOS material and AppKit
+ * backdrop, `acrylic` the window's own backdrop. An acrylic that carries a glass style anyway (only
+ * expressible behind `@ts-expect-error`) reads none of it.
+ */
+test("each spec kind reaches the view with what its platform reads", async () => {
+  const app = await open("./theme-material.fixture.tsx", {
+    platform: "macos",
+    colorScheme: "light",
+  });
+
+  expect(find(app.texts(), "kGlass=")).toBe("none|blur(20px)|{}");
+
+  await app.press("text:Specs");
+  expect(find(app.texts(), "kGlass=")).toBe(
+    'clear|blur(22px) saturate(160%)|{"macos":{"backdrop":{"material":"sidebar","blending":"withinWindow","state":"followsWindowActiveState"}}}',
+  );
+  expect(find(app.texts(), "kOverlay=")).toBe(
+    'none|blur(18px) saturate(120%)|{"ios":{"backdropMaterial":"thin"},"macos":{"backdrop":{"blending":"behindWindow","state":"followsWindowActiveState"}}}',
+  );
+  expect(find(app.texts(), "kRaised=")).toBe(
+    'none|blur(26px) saturate(140%)|{"windows":{"backdrop":{"material":"blur"}}}',
+  );
+  // Acrylic states the window's backdrop only: the glass style written on it anyway is not read,
+  // and its own blur and saturation fall back to the recipe (30 points, no saturate()).
+  expect(find(app.texts(), "kInset=")).toBe(
+    'none|blur(30px)|{"windows":{"backdrop":{"material":"blur"}}}',
+  );
+
+  await app.press("text:Build-time");
+  expect(find(app.texts(), "kInset=")).toBe("none|none|{}");
+});
+
 test("the material follows the appearance", async () => {
   const app = await open("./theme-material.fixture.tsx", {
     platform: "macos",

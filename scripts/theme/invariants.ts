@@ -2,10 +2,10 @@
  * Theme v5 structural, pointer/touch ergonomic, and physics motion invariants (`scripts/theme/check.ts`).
  */
 import { resolveMaterial } from "../../packages/theme/materials";
+import { isAtomicThemeValue } from "../../packages/theme/merge-spec";
 import {
   SHARED_TYPE_SCALE,
   inheritedSpec,
-  isAtomicThemeValue,
   themePatch,
   type AppTheme,
   type MotionSpringSpec,
@@ -487,11 +487,6 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
           ) {
             fail(
               `surfaces.${role}.${mode} material ${label} minOpacity=${specMaterial.minOpacity} outside [0.55, 1]`,
-            );
-          }
-          if (specMaterial.ios !== undefined && resolveMaterial(specMaterial).glassEffect) {
-            fail(
-              `surfaces.${role}.${mode} material ${label} sets ios=${specMaterial.ios} beside a glassEffect; the iOS backdrop is never read under the glass`,
             );
           }
         }

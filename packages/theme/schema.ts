@@ -12,6 +12,7 @@
  * L2 fields and does not store `paradigm` on the resolved `ThemeSpec`.
  */
 
+import { mergeSpec } from "./merge-spec";
 import { expandParadigm, type ParadigmPatch, type ThemeParadigm } from "./paradigm";
 
 /** Platform glass/acrylic material requests (`null` = pure CSS/layer paint). */
@@ -169,23 +170,44 @@ export type MacOsBackdropSpec =
       readonly state?: MacOsBackdropState;
     };
 
-/** Parameterized optical backdrop/specular material configuration for a surface layer. */
-export interface MaterialSpec {
-  readonly kind: "glass" | "acrylic" | "blur";
+/** What every material spec states about the blur it falls back to, whatever its kind. */
+interface MaterialSpecBase {
+  /** Backdrop blur in points. Defaults to the kind's recipe. */
   readonly blur?: number;
+  /** Backdrop saturation multiplier (`1.8` is `saturate(180%)`). */
   readonly saturate?: number;
+  /** Least opacity of the layer's own fill. Defaults to the kind's recipe. */
   readonly minOpacity?: number;
+  /** Specular hairline color (`inset 0 1px 0`). */
   readonly specular?: ColorExpr | null;
-  /** Liquid Glass style. Falls back to the kind's recipe when omitted. */
-  readonly glass?: "regular" | "clear";
-  /**
-   * iOS system material of the layer's blur (`ios={{ backdropMaterial }}`); left out of the
-   * resolved material, and rejected by `check:theme`, when the material draws a `glassEffect`.
-   */
-  readonly ios?: IosBackdropMaterial;
-  /** macOS visual-effect backdrop (`macos={{ backdrop }}`). */
-  readonly macos?: MacOsBackdropSpec;
 }
+
+/**
+ * Parameterized optical backdrop/specular material configuration for a surface layer, by kind: what
+ * each kind can state is what the platform reads for it, so a spec cannot carry a field its NSH
+ * material never draws.
+ *
+ * - `glass` is Liquid Glass: the `glass` style, and an AppKit backdrop that covers it.
+ * - `blur` is NSH's own `backdropFilter`: the iOS backdrop material, and an AppKit backdrop.
+ * - `acrylic` is Windows 11 Acrylic: the window's own backdrop, so it states neither the iOS
+ *   material nor a glass style — neither is read on the platform that draws it.
+ */
+export type MaterialSpec =
+  | (MaterialSpecBase & {
+      readonly kind: "glass";
+      /** Liquid Glass style. Falls back to the kind's recipe when omitted. */
+      readonly glass?: "regular" | "clear";
+      /** macOS visual-effect backdrop (`macos={{ backdrop }}`), drawn over the glass. */
+      readonly macos?: MacOsBackdropSpec;
+    })
+  | (MaterialSpecBase & {
+      readonly kind: "blur";
+      /** iOS system material of the blur (`ios={{ backdropMaterial }}`). */
+      readonly ios?: IosBackdropMaterial;
+      /** macOS visual-effect backdrop (`macos={{ backdrop }}`). */
+      readonly macos?: MacOsBackdropSpec;
+    })
+  | (MaterialSpecBase & { readonly kind: "acrylic" });
 
 /** Material request on a surface layer: built-in platform preset name or parameterized spec. */
 export type SurfaceMaterial = FinishMaterial | MaterialSpec;
@@ -745,49 +767,6 @@ export interface AppTheme {
   readonly spec: ThemeSpec;
 }
 
-const isPlainObject = (v: unknown): v is Record<string, unknown> =>
-  typeof v === "object" && v !== null && !Array.isArray(v);
-
-/** Material and surface-effect specs replace as a whole so a patch cannot leave a half-merged kind. */
-const isMaterialOrEffect = (v: Record<string, unknown>): boolean =>
-  "kind" in v &&
-  typeof v.kind === "string" &&
-  (v.kind === "glass" ||
-    v.kind === "acrylic" ||
-    v.kind === "blur" ||
-    v.kind === "liquid-glass" ||
-    v.kind === "acrylic-noise" ||
-    v.kind === "specular-rim" ||
-    v.kind === "paper-grain");
-
-/**
- * A value `deepMerge` replaces as a whole rather than descending into: a colour reference, a tint,
- * a surface face, a timing pair, or a spring.
- */
-export const isAtomicThemeValue = (v: Record<string, unknown>): boolean =>
-  isMaterialOrEffect(v) ||
-  ("color" in v &&
-    typeof v.color === "string" &&
-    "alpha" in v &&
-    Object.keys(v).every((k) => k === "color" || k === "alpha")) ||
-  ("tint" in v && typeof v.tint === "string") ||
-  ("surface" in v && typeof v.surface === "string" && Object.keys(v).length === 1) ||
-  ("duration" in v && typeof v.duration === "number" && "easing" in v) ||
-  ("stiffness" in v && typeof v.stiffness === "number" && "damping" in v);
-
-function deepMerge<T>(base: T, patch: unknown): T {
-  if (patch === undefined) return base;
-  if (patch === null || typeof patch !== "object" || Array.isArray(patch)) return patch as T;
-  if (!isPlainObject(base) || !isPlainObject(patch)) return patch as T;
-  if (isAtomicThemeValue(patch) || isAtomicThemeValue(base)) return patch as T;
-  const out: Record<string, unknown> = { ...base };
-  for (const [k, v] of Object.entries(patch)) {
-    if (v === undefined) continue;
-    out[k] = k in base ? deepMerge(base[k], v) : v;
-  }
-  return out as T;
-}
-
 const APPEARANCE_KEYS: readonly (keyof CorePalette)[] = [
   "background",
   "card",
@@ -878,12 +857,12 @@ function withParadigm(base: ThemeSpec, patch: ParadigmPatch): ThemeSpec {
   return {
     ...base,
     tokens: mergeTokens(base.tokens, patch.tokens),
-    metrics: deepMerge(base.metrics, patch.metrics),
-    elevation: deepMerge(base.elevation, patch.elevation),
-    surfaces: deepMerge(base.surfaces, patch.surfaces),
-    feedback: deepMerge(base.feedback, patch.feedback),
-    motion: deepMerge(base.motion, patch.motion),
-    controls: deepMerge(base.controls, patch.controls),
+    metrics: mergeSpec(base.metrics, patch.metrics),
+    elevation: mergeSpec(base.elevation, patch.elevation),
+    surfaces: mergeSpec(base.surfaces, patch.surfaces),
+    feedback: mergeSpec(base.feedback, patch.feedback),
+    motion: mergeSpec(base.motion, patch.motion),
+    controls: mergeSpec(base.controls, patch.controls),
   };
 }
 
@@ -894,7 +873,7 @@ function withParadigm(base: ThemeSpec, patch: ParadigmPatch): ThemeSpec {
  * A patch that states no palette keeps the parent's `brand`, `tints` and `chart`.
  */
 function mergeTokens(base: TokensSpec, patch: ThemePatch["tokens"]): TokensSpec {
-  const merged = deepMerge(base, patch);
+  const merged = mergeSpec(base, patch);
   if (!patch?.light && !patch?.dark) return merged;
   return {
     ...merged,
@@ -926,12 +905,12 @@ export function defineTheme(input: ThemeSpec | ThemePatch): AppTheme {
           id: input.id,
           label: input.label,
           tokens: mergeTokens(base.tokens, input.tokens),
-          metrics: deepMerge(base.metrics, input.metrics),
-          elevation: deepMerge(base.elevation, input.elevation),
-          surfaces: deepMerge(base.surfaces, input.surfaces),
-          feedback: deepMerge(base.feedback, input.feedback),
-          motion: deepMerge(base.motion, input.motion),
-          controls: deepMerge(base.controls, input.controls),
+          metrics: mergeSpec(base.metrics, input.metrics),
+          elevation: mergeSpec(base.elevation, input.elevation),
+          surfaces: mergeSpec(base.surfaces, input.surfaces),
+          feedback: mergeSpec(base.feedback, input.feedback),
+          motion: mergeSpec(base.motion, input.motion),
+          controls: mergeSpec(base.controls, input.controls),
           meta: input.meta,
         }
       : (input as ThemeSpec);

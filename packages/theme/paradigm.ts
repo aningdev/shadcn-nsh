@@ -4,6 +4,7 @@
  * Pure TypeScript. This module does not import `nsh`, so build scripts and unit tests can load it.
  * Durations, hit targets, and material opacity stay inside `scripts/theme/invariants.ts`.
  */
+import { mergeSpec } from "./merge-spec";
 import type { EasingName, ElevationScale, SlotCorner, ThemePatch, TimingSpec } from "./schema";
 
 /** How far a surface lifts off the page. */
@@ -45,34 +46,6 @@ export interface ThemeParadigm {
  * A `ThemePatch` also carries `id`, `label`, and `extends`; those stay on the `defineTheme` call.
  */
 export type ParadigmPatch = Omit<ThemePatch, "id" | "label" | "extends" | "paradigm" | "meta">;
-
-type Plain = Record<string, unknown>;
-
-const isPlain = (value: unknown): value is Plain =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
-/** Color, tint, material, effect, timing, and spring objects replace as a whole. */
-const isAtomic = (value: Plain): boolean =>
-  ("kind" in value && typeof value.kind === "string") ||
-  ("color" in value && "alpha" in value) ||
-  ("tint" in value && typeof value.tint === "string") ||
-  ("duration" in value && "easing" in value) ||
-  ("stiffness" in value && "damping" in value);
-
-function merge<T>(base: T, patch: unknown): T {
-  if (patch === undefined) return base;
-  if (patch === null || typeof patch !== "object" || Array.isArray(patch)) return patch as T;
-  if (!isPlain(base) || !isPlain(patch)) return patch as T;
-  if (isAtomic(patch) || isAtomic(base)) return patch as T;
-  const out: Plain = { ...base };
-  for (const [key, value] of Object.entries(patch)) {
-    if (value === undefined) continue;
-    out[key] = key in base ? merge(base[key], value) : value;
-  }
-  return out as T;
-}
-
-const mergePatch = (base: ParadigmPatch, patch: ParadigmPatch): ParadigmPatch => merge(base, patch);
 
 const timing = (duration: number, easing: EasingName): TimingSpec => ({ duration, easing });
 
@@ -533,5 +506,5 @@ export function expandParadigm(paradigm: ThemeParadigm): ParadigmPatch {
   if (paradigm.motion) parts.push(motionPatch(paradigm.motion));
   if (paradigm.feedback) parts.push(feedbackPatch(paradigm.feedback));
   if (paradigm.density) parts.push(densityPatch(paradigm.density));
-  return parts.reduce(mergePatch, {});
+  return parts.reduce<ParadigmPatch>((base, patch) => mergeSpec(base, patch), {});
 }
