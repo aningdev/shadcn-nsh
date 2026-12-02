@@ -78,9 +78,9 @@ function pageContent(item: PaginationItemState) {
       </MenuTrigger>
       <MenuContent>
         <MenuLabel>{`Pages ${grouped(start)}–${grouped(end - 1)}`}</MenuLabel>
-        {nearPages(start, end, archivePage()).map((at) => (
-          <MenuItem onSelect={() => goTo(at)}>{grouped(at)}</MenuItem>
-        ))}
+        <Each of={nearPages(start, end, archivePage())}>
+          {(at) => <MenuItem onSelect={() => goTo(at())}>{grouped(at())}</MenuItem>}
+        </Each>
       </MenuContent>
     </Menu>
   );

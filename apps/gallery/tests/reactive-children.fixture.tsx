@@ -30,7 +30,11 @@ function App() {
       </BaseButton>
 
       <Button>{presses() ? "Pressed once" : "Not pressed"}</Button>
-      <Button>{on() ? <Text>On</Text> : <Text>Off</Text>}</Button>
+      <Button>
+        <If when={on()} else={<Text>Off</Text>}>
+          <Text>On</Text>
+        </If>
+      </Button>
 
       <Menu>
         <MenuTrigger>Open</MenuTrigger>

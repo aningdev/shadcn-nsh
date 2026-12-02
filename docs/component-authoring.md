@@ -67,6 +67,29 @@ bun run new:component <id> --view [--family]
 - 不对称的左右用 `start` / `end`。同一对象里左右同值的对称对可以留 `left` / `right`。
 - 每个导出都有 `/** … */`。`registryDependencies` 等于实际 import。
 
+## 条件与列表
+
+随响应式值出现的元素，交给 `If` / `Each`，不交给三元或 `.map`：
+
+- 切换元素用 `<If when={…}>`，两个分支用 `else`。`If` 按真假值判断，`when` 可以是布尔、数字、字符串或对象；只在 `when` 翻转时建立或移除分支。
+  ```tsx
+  <If when={wide()} else={<CompactTools />}>
+    <FullTools />
+  </If>
+  ```
+- `when` 是模块加载时定下的条件（`terminal`、`platform.os`、固定 id）时仍可用三元；分支里只是值（`{on() ? "On" : "Off"}`）时也用三元或函数 child。
+- `{cond && <View />}` 不写，写成 `<If when={cond}>`。
+- `If` 的函数 child 拿到非空 accessor：`{(editor) => <EditorFindBar editor={editor()} />}`，`when` 从真变假时分支移除。
+- 随响应式值出现的多个元素用 `<Each of={…} key={…}>`，item 与 index 都是 accessor：
+  ```tsx
+  <Each of={thread()} key={(line) => line.id}>
+    {(line) => <Text>{line().text}</Text>}
+  </Each>
+  ```
+- 不可变替换对象（`{...turn, done: true}`）时 `key` 用稳定 id；字符串 / 数字数组按值比较，不用 `key`。
+- `.map` 只用于常量数组、值转换，或渲染回调拿到固定 item 的参数（`renderItem={(item) => …}`）。
+- 行数无界或很长用 `List`，不用 `Each`：`Each` 一次建出所有行。
+
 ## 安全区
 
 纯 `padding*` / `margin*` 写 `"env(safe-area-inset-*)"` 或 `"calc(env(safe-area-inset-*) + …)"`，Tailwind 写成 `pt-[env(safe-area-inset-top)]`。只有拿数值做算术或定位时才读 `safeArea()`。

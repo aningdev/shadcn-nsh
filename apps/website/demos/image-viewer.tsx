@@ -61,11 +61,9 @@ function App() {
       </DemoCard>
       <ImageViewer image={image()} onClose={() => image.set(null)} />
       {/* The render check's cue: every photo has loaded (or failed), so two pages draw the same. */}
-      {() =>
-        ready() ? (
-          <View testID="images-ready" style={{ position: "absolute", width: 1, height: 1 }} />
-        ) : null
-      }
+      <If when={ready()}>
+        <View testID="images-ready" style={{ position: "absolute", width: 1, height: 1 }} />
+      </If>
     </DemoPage>
   );
 }

@@ -1679,30 +1679,32 @@ function DonutCard(props: { breakdown: Breakdown; onHover: (index: number | null
           </View>
         </View>
         <View style={{ flex: 1, minWidth: 132, gap: 5 }}>
-          {parts().map((part, index) => (
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                gap: 6,
-                opacity: hovered() == null || hovered() === index ? 1 : 0.45,
-              }}
-            >
+          <Each of={parts()} key={(part) => part.name}>
+            {(part, index) => (
               <View
-                class={KEYS[index % KEYS.length]}
-                style={{ width: 8, height: 8, borderRadius: 2 }}
-              />
-              <Text
-                class="text-foreground"
-                style={{ flex: 1, fontSize: size.label - 1, numberOfLines: 1 }}
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: 6,
+                  opacity: hovered() == null || hovered() === index() ? 1 : 0.45,
+                }}
               >
-                {part.name}
-              </Text>
-              <Text class="text-muted-foreground" style={{ fontSize: size.label - 1, ...num }}>
-                {percent(share(part))}
-              </Text>
-            </View>
-          ))}
+                <View
+                  class={KEYS[index() % KEYS.length]}
+                  style={{ width: 8, height: 8, borderRadius: 2 }}
+                />
+                <Text
+                  class="text-foreground"
+                  style={{ flex: 1, fontSize: size.label - 1, numberOfLines: 1 }}
+                >
+                  {part().name}
+                </Text>
+                <Text class="text-muted-foreground" style={{ fontSize: size.label - 1, ...num }}>
+                  {percent(share(part()))}
+                </Text>
+              </View>
+            )}
+          </Each>
         </View>
       </View>
     </View>

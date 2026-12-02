@@ -130,21 +130,9 @@ function App() {
           : "Tooltips follow a pointer: pin them to see them here"}
       </Text>
 
-      {() =>
-        wide() ? (
-          <Split
-            gap={14}
-            inspector={
-              <>
-                {onPress()}
-                {changes()}
-              </>
-            }
-          >
-            {tools(64)}
-            <View style={{ flexDirection: "row", gap: 8 }}>{pin()}</View>
-          </Split>
-        ) : (
+      <If
+        when={wide()}
+        else={
           <>
             {/* The official's phone frame: the tools take the room the page leaves, centered. */}
             <View
@@ -163,8 +151,21 @@ function App() {
             {onPress()}
             {changes()}
           </>
-        )
-      }
+        }
+      >
+        <Split
+          gap={14}
+          inspector={
+            <>
+              {onPress()}
+              {changes()}
+            </>
+          }
+        >
+          {tools(64)}
+          <View style={{ flexDirection: "row", gap: 8 }}>{pin()}</View>
+        </Split>
+      </If>
     </DemoPage>
   );
 }

@@ -187,35 +187,37 @@ function App() {
             </Message>
             <View style={{ paddingLeft: 42 }}>
               <View style={{ flexDirection: "row", gap: 6, marginTop: 6 }}>
-                {reactions().map((reaction) => (
-                  <Pressable
-                    accessibilityLabel={`${reaction.emoji} ${reaction.count}${reaction.mine ? ", yours" : ""}`}
-                    onPress={() => react(reaction.emoji)}
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      gap: 4,
-                      height: 26,
-                      paddingHorizontal: 8,
-                      borderRadius: 13,
-                      borderWidth: 1,
-                      borderColor: reaction.mine ? alpha(colors.brand, 0.45) : ui().line,
-                      backgroundColor: reaction.mine ? alpha(colors.brand, 0.12) : colors.card,
-                    }}
-                  >
-                    <Text style={{ fontSize: 14 }}>{reaction.emoji}</Text>
-                    <Text
+                <Each of={reactions()} key={(reaction) => reaction.emoji}>
+                  {(reaction) => (
+                    <Pressable
+                      accessibilityLabel={`${reaction().emoji} ${reaction().count}${reaction().mine ? ", yours" : ""}`}
+                      onPress={() => react(reaction().emoji)}
                       style={{
-                        fontSize: 12,
-                        fontWeight: 600,
-                        fontVariant: ["tabular-nums"],
-                        color: reaction.mine ? colors.brand : ui().muted,
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: 4,
+                        height: 26,
+                        paddingHorizontal: 8,
+                        borderRadius: 13,
+                        borderWidth: 1,
+                        borderColor: reaction().mine ? alpha(colors.brand, 0.45) : ui().line,
+                        backgroundColor: reaction().mine ? alpha(colors.brand, 0.12) : colors.card,
                       }}
                     >
-                      {reaction.count}
-                    </Text>
-                  </Pressable>
-                ))}
+                      <Text style={{ fontSize: 14 }}>{reaction().emoji}</Text>
+                      <Text
+                        style={{
+                          fontSize: 12,
+                          fontWeight: 600,
+                          fontVariant: ["tabular-nums"],
+                          color: reaction().mine ? colors.brand : ui().muted,
+                        }}
+                      >
+                        {reaction().count}
+                      </Text>
+                    </Pressable>
+                  )}
+                </Each>
               </View>
               <View
                 style={{

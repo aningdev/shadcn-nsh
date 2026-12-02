@@ -223,11 +223,9 @@ function App() {
         </View>
       </Split>
       {/* The render check's cue: every portrait has loaded (or failed), so two runs draw the same. */}
-      {() =>
-        ready() ? (
-          <View testID="images-ready" style={{ position: "absolute", width: 1, height: 1 }} />
-        ) : null
-      }
+      <If when={ready()}>
+        <View testID="images-ready" style={{ position: "absolute", width: 1, height: 1 }} />
+      </If>
     </DemoPage>
   );
 }

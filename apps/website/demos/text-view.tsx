@@ -239,11 +239,9 @@ function App() {
         </DemoCard>
       </>
       {/* The render check's cue: the photograph is there (or failed), so two pages draw the same. */}
-      {() =>
-        warmed() ? (
-          <View testID="images-ready" style={{ position: "absolute", width: 1, height: 1 }} />
-        ) : null
-      }
+      <If when={warmed()}>
+        <View testID="images-ready" style={{ position: "absolute", width: 1, height: 1 }} />
+      </If>
     </DemoPage>
   );
 }
