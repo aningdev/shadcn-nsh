@@ -35,9 +35,8 @@ import {
 } from "../theme";
 import { IconButton, iconButtonLook } from "./button";
 import { fieldLook, fieldSize, fieldText } from "./lib/field-look";
-import { joinFieldState } from "./lib/field-state";
+import { joinFieldState, useLabelName, useLabelTarget } from "./lib/field-state";
 import { Check, ChevronDown, Copy, Icon, Pipette } from "./lib/icons";
-import { useLabelName, useLabelTarget } from "./lib/label-target";
 import { cssMotion } from "./lib/motion";
 import { MenuMark, menuIndicator, PopIn, popoverSurface } from "./lib/popup";
 import { useCopied } from "./lib/state";

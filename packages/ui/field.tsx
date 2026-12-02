@@ -10,8 +10,9 @@ import {
   joinFieldState,
   useFieldDescribe,
   useFieldState,
+  pressLabelTarget,
+  useLabelPublish,
 } from "./lib/field-state";
-import { pressLabelTarget, useLabelPublish } from "./lib/label-target";
 import { controlSize, density, narrowWindow } from "./lib/sizes";
 
 /**

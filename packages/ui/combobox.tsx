@@ -55,9 +55,14 @@ import {
   insetShade,
   triggerIsButton,
 } from "./lib/field-look";
-import { joinFieldState, type JoinedFieldState, useFieldDescribedBy } from "./lib/field-state";
+import {
+  joinFieldState,
+  type JoinedFieldState,
+  useFieldDescribedBy,
+  useLabelName,
+  useLabelTarget,
+} from "./lib/field-state";
 import { Icon, X } from "./lib/icons";
-import { useLabelName, useLabelTarget } from "./lib/label-target";
 import {
   Chevron,
   clearButtonLook,

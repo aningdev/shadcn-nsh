@@ -15,8 +15,12 @@ import {
   timeFieldClass,
   triggerIsButton,
 } from "./lib/field-look";
-import { joinFieldState, useFieldDescribedBy } from "./lib/field-state";
-import { useLabelName, useLabelTarget } from "./lib/label-target";
+import {
+  joinFieldState,
+  useFieldDescribedBy,
+  useLabelName,
+  useLabelTarget,
+} from "./lib/field-state";
 import { cssMotion } from "./lib/motion";
 import { joinClass, type Live, read } from "./lib/utils";
 

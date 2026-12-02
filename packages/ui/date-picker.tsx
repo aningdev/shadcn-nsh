@@ -24,9 +24,13 @@ import { terminal } from "../theme";
 import { CalendarItem } from "./calendar";
 import { calendarLook, TimeSegment } from "./lib/calendar-look";
 import { timeFieldClass, timeFieldStyle } from "./lib/field-look";
-import { joinFieldState, useFieldDescribedBy } from "./lib/field-state";
+import {
+  joinFieldState,
+  useFieldDescribedBy,
+  useLabelName,
+  useLabelTarget,
+} from "./lib/field-state";
 import { Calendar } from "./lib/icons";
-import { useLabelName, useLabelTarget } from "./lib/label-target";
 import { clearButtonLook, listboxPopup, listboxPopupStarting } from "./lib/listbox";
 import { backdrop } from "./lib/popup";
 import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";

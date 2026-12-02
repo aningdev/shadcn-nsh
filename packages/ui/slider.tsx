@@ -25,9 +25,13 @@ import {
   tier,
 } from "../theme";
 import { disabledClass, focusRingClass } from "./lib/feedback";
-import { joinFieldState, useFieldDescribedBy } from "./lib/field-state";
+import {
+  joinFieldState,
+  useFieldDescribedBy,
+  useLabelName,
+  useLabelTarget,
+} from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
-import { useLabelName, useLabelTarget } from "./lib/label-target";
 import { motionClass } from "./lib/motion";
 import { joinClass } from "./lib/utils";
 
