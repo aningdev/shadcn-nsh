@@ -80,7 +80,8 @@ const FAQ: { question: string; answer: ReactNode }[] = [
     answer: (
       <>
         Each release tracks one NSH CLI version. The{" "}
-        <a href={`${REPO_URL}#compatibility`}>compatibility table</a> lists them.
+        <a href={`${REPO_URL}#compatibility`}>compatibility section</a> names the one the latest
+        release needs.
       </>
     ),
   },
