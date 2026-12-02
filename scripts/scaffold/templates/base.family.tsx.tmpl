@@ -1,14 +1,15 @@
 // A {{id}}: the look and the parts that wear it (Root, Trigger, Content, Close).
 import type { JSX, StyleProp, TextStyle, ViewStyle } from "nsh";
-import { context, split, Text, View } from "nsh";
+import { context, split } from "nsh";
 import {
   {{Base}} as Base{{Id}},
   type {{Base}}Props as Base{{Id}}Props,
 } from "nsh/base";
 
 import { colors } from "../theme";
-import { Button, type ButtonVariant } from "./button";
+import { Action, type ButtonVariant } from "./button";
 import { createOpenState, type OpenState } from "./lib/state";
+import { AsText } from "./lib/utils";
 
 /** The root: it owns whether the {{id}} is open, and nothing of how it looks. */
 export type {{Id}}Props = {
@@ -82,41 +83,10 @@ export function {{Id}}(props: {{Id}}Props) {
   );
 }
 
-/** A button of the content, or its trigger: a `Button` for a string, else a pressable view. */
-function Action(props: {{Id}}TriggerProps & { onPress: () => void }) {
-  if (typeof props.children === "string") {
-    return (
-      <Button
-        variant={props.variant ?? "secondary"}
-        disabled={props.disabled}
-        style={props.style}
-        onPress={props.onPress}
-      >
-        {props.children}
-      </Button>
-    );
-  }
-  return (
-    <View
-      accessible
-      role="button"
-      accessibilityState={{ disabled: props.disabled }}
-      onPress={props.disabled ? undefined : props.onPress}
-      style={props.style}
-    >
-      {props.children}
-    </View>
-  );
-}
-
 /** Opens the {{id}}. */
 export function {{Id}}Trigger(props: {{Id}}TriggerProps) {
   const ctx = use{{Id}}();
-  return (
-    <Action {...props} onPress={() => ctx.setOpen(true)}>
-      {props.children}
-    </Action>
-  );
+  return <Action {...props} onPress={() => ctx.setOpen(true)} />;
 }
 
 /** Closes the {{id}}, after its own `onPress`. */
@@ -129,9 +99,7 @@ export function {{Id}}Close(props: {{Id}}CloseProps) {
         props.onPress?.();
         ctx.setOpen(false, "closePress");
       }}
-    >
-      {props.children}
-    </Action>
+    />
   );
 }
 
@@ -155,6 +123,7 @@ export function {{Id}}Content(props: {{Id}}ContentProps) {
 
 /** The {{id}}'s title. */
 export function {{Id}}Title(props: {{Id}}TextProps) {
-  if (typeof props.children !== "string") return props.children;
-  return <Text style={[{ color: colors.foreground }, props.style ?? null]}>{props.children}</Text>;
+  return (
+    <AsText style={[{ color: colors.foreground }, props.style ?? null]}>{props.children}</AsText>
+  );
 }

@@ -4,6 +4,8 @@ import path from "node:path";
 
 import { Command } from "commander";
 
+import { isSubpath } from "../utils/paths";
+
 /**
  * The file `pathname` names under `root`, or null when it leaves the directory. `root` itself is
  * not a file. A sibling that shares the prefix (`public/r2` for `public/r`) is outside: comparing
@@ -11,16 +13,20 @@ import { Command } from "commander";
  */
 export function fileUnder(root: string, pathname: string): string | null {
   const file = path.join(root, pathname);
-  const relative = path.relative(root, file);
-  if (
-    relative === "" ||
-    relative === ".." ||
-    relative.startsWith(`..${path.sep}`) ||
-    path.isAbsolute(relative)
-  ) {
-    return null;
+  return isSubpath(root, file) ? file : null;
+}
+
+/** Parse and validate a CLI `--port` flag (`0..65535` integer). */
+export function parsePort(raw: string): number {
+  const trimmed = raw.trim();
+  if (!/^\d+$/.test(trimmed)) {
+    throw new Error(`Invalid port "${raw}": expected an integer between 0 and 65535.`);
   }
-  return file;
+  const port = Number(trimmed);
+  if (!Number.isInteger(port) || port < 0 || port > 65535) {
+    throw new Error(`Invalid port "${raw}": expected an integer between 0 and 65535.`);
+  }
+  return port;
 }
 
 /** A registry being served: the base URL, the bound port, and a way to stop it. */
@@ -44,6 +50,9 @@ export async function startRegistryServer(opts: {
 }): Promise<RegistryServer> {
   const root = path.resolve(opts.dir);
   const port = opts.port ?? 0;
+  if (!Number.isInteger(port) || port < 0 || port > 65535) {
+    throw new Error(`Invalid port "${port}": expected an integer between 0 and 65535.`);
+  }
 
   const server = http.createServer(async (req, res) => {
     try {
@@ -105,7 +114,7 @@ export const serve = new Command()
   .option("-c, --cwd <cwd>", "working directory", process.cwd())
   .action(async (opts: { port: string; dir: string; cwd: string }) => {
     const root = path.resolve(opts.cwd, opts.dir);
-    const server = await startRegistryServer({ dir: root, port: Number(opts.port) });
+    const server = await startRegistryServer({ dir: root, port: parsePort(opts.port) });
 
     console.log(`Serving ${root}`);
     console.log(`  ${server.url}/index.json`);

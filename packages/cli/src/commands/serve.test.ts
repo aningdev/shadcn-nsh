@@ -4,7 +4,7 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 
-import { fileUnder, startRegistryServer, type RegistryServer } from "./serve";
+import { fileUnder, parsePort, startRegistryServer, type RegistryServer } from "./serve";
 
 let server: RegistryServer | null = null;
 let root: string | null = null;
@@ -85,5 +85,26 @@ describe("serve", () => {
     const { status, body } = await request(server.url, "/../r2/secret.json");
     expect([403, 404]).toContain(status);
     expect(body).not.toContain('"secret":true');
+  });
+
+  test("rejects invalid port values", async () => {
+    for (const raw of ["", "abc", "-1", "65536", "3.14", "1e2"]) {
+      expect(() => parsePort(raw)).toThrow(/Invalid port/);
+    }
+    expect(parsePort("0")).toBe(0);
+    expect(parsePort("4173")).toBe(4173);
+    expect(parsePort("65535")).toBe(65535);
+
+    const { r } = registry();
+    for (const badPort of [-1, 70000]) {
+      let caught: unknown;
+      try {
+        await startRegistryServer({ dir: r, port: badPort });
+      } catch (err) {
+        caught = err;
+      }
+      expect(caught).toBeInstanceOf(Error);
+      expect(String(caught)).toMatch(/Invalid port/);
+    }
   });
 });

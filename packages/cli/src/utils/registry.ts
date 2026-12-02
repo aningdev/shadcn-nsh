@@ -4,8 +4,14 @@ import path from "node:path";
 import type { NshUiConfig, Registry, RegistryIndex, RegistryItem } from "../types";
 import { DEFAULT_THEME, NATIVE_THEME } from "../types";
 import { fetchJson } from "./fetch-cached";
+import { parseRegistryIndex, parseRegistryItem } from "./registry-schema";
+
+const ITEM_NAME_RE = /^[a-z0-9-]+$/;
 
 export function itemUrl(config: NshUiConfig, name: string, registryOverride?: string) {
+  if (!ITEM_NAME_RE.test(name)) {
+    throw new Error(`Invalid registry item name "${name}": expected [a-z0-9-]+.`);
+  }
   const template = registryOverride ?? config.registry;
   if (!template.includes("{name}")) {
     throw new Error(`Registry URL must contain {name}: ${template}`);
@@ -27,10 +33,11 @@ export async function fetchItem(
   registryOverride?: string,
 ): Promise<RegistryItem> {
   const url = itemUrl(config, name, registryOverride);
-  return (await fetchJson(
+  const data = await fetchJson(
     url,
     (res) => new Error(`Failed to fetch ${url}: ${res.status} ${res.statusText}`),
-  )) as RegistryItem;
+  );
+  return parseRegistryItem(data, url);
 }
 
 /** Fetch the catalog (`index.json`). */
@@ -39,14 +46,15 @@ export async function fetchIndex(
   registryOverride?: string,
 ): Promise<RegistryIndex> {
   const url = indexUrl(config, registryOverride);
-  return (await fetchJson(
+  const data = await fetchJson(
     url,
     (res) =>
       new Error(
         `Failed to fetch ${url}: ${res.status} ${res.statusText}. ` +
           "A registry needs an index.json (bun run registry:build writes one).",
       ),
-  )) as RegistryIndex;
+  );
+  return parseRegistryIndex(data, url);
 }
 
 /**
@@ -114,6 +122,25 @@ function atBuildTime(item: RegistryItem, config: NshUiConfig): RegistryItem {
   return { ...item, files };
 }
 
+const MAX_CONCURRENT_FETCHES = 8;
+
+function createLimiter(limit: number) {
+  let active = 0;
+  const queue: (() => void)[] = [];
+  return async function run<T>(fn: () => Promise<T>): Promise<T> {
+    if (active >= limit) {
+      await new Promise<void>((resolve) => queue.push(resolve));
+    }
+    active++;
+    try {
+      return await fn();
+    } finally {
+      active--;
+      queue.shift()?.();
+    }
+  };
+}
+
 /**
  * Fetch items and their `registryDependencies`, recursively (depth-first, deduped).
  */
@@ -126,13 +153,14 @@ export async function resolveTree(
   const out: RegistryItem[] = [];
   const rawCache = new Map<string, RegistryItem>();
   const inFlight = new Map<string, Promise<RegistryItem>>();
+  const limit = createLimiter(MAX_CONCURRENT_FETCHES);
 
   function load(name: string): Promise<RegistryItem> {
     const cached = rawCache.get(name);
     if (cached) return Promise.resolve(cached);
     const pending = inFlight.get(name);
     if (pending) return pending;
-    const req = fetchItem(config, name, registryOverride)
+    const req = limit(() => fetchItem(config, name, registryOverride))
       .then((fetched) => {
         rawCache.set(name, fetched);
         inFlight.delete(name);

@@ -18,7 +18,7 @@ import { addComponent, catalog, CatalogError, type Catalog } from "../registry/c
 const repo = path.resolve(import.meta.dir, "../..");
 const templatesDir = path.join(import.meta.dir, "templates");
 
-type Args = {
+export type Args = {
   id: string;
   base: string;
   family: boolean;
@@ -32,7 +32,7 @@ function usage(message?: string): never {
   process.exit(message ? 1 : 0);
 }
 
-function parseArgs(argv: string[]): Args {
+export function parseArgs(argv: string[]): Args {
   if (argv.includes("--help") || argv.includes("-h")) usage();
   if (argv.length === 0) usage("missing <id>");
   const positional: string[] = [];
@@ -94,7 +94,7 @@ function writeNew(file: string, text: string) {
 }
 
 /** Registry deps implied by relative / theme imports in the component file. */
-function registryDeps(source: string, id: string): string[] {
+export function registryDeps(source: string, id: string): string[] {
   const deps = new Set<string>();
   for (const match of source.matchAll(/from\s+"([^"]+)"/g)) {
     const from = match[1];
@@ -151,13 +151,21 @@ function addIndexExport(indexFile: string, id: string) {
   console.log(`index  ./${id}`);
 }
 
-function main() {
-  const args = parseArgs(process.argv.slice(2));
+export type RenderedComponentFiles = {
+  Id: string;
+  uiRel: string;
+  ui: string;
+  demo: string;
+  docs: string;
+  galleryFixture: string;
+  galleryTest: string;
+};
+
+/** Render all scaffolded files for `args` from `scripts/scaffold/templates/`. */
+export function renderComponentFiles(args: Args): RenderedComponentFiles {
   const Id = toPascal(args.id);
   const camel = toCamel(args.id);
   const uiRel = `packages/ui/${args.id}.tsx`;
-  const cat = catalog();
-  const paths = cat.paths;
   const element = args.base.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
   const vars = {
     id: args.id,
@@ -188,24 +196,35 @@ function main() {
       : "gallery.base-family.tsx.tmpl"
     : "gallery.tsx.tmpl";
 
-  writeNew(path.join(repo, uiRel), render(readTemplate(uiTemplate), vars));
-  writeNew(path.join(paths.demos, `${args.id}.tsx`), render(readTemplate(demoTemplate), vars));
-  writeNew(path.join(paths.pages, `${args.id}.md`), render(readTemplate("docs.md.tmpl"), vars));
-  writeNew(
-    path.join(paths.gallery, `${args.id}.fixture.tsx`),
-    render(readTemplate(galleryTemplate), vars),
-  );
-  writeNew(
-    path.join(paths.gallery, `${args.id}.test.tsx`),
-    render(readTemplate("gallery.test.tsx.tmpl"), vars),
-  );
+  return {
+    Id,
+    uiRel,
+    ui: render(readTemplate(uiTemplate), vars),
+    demo: render(readTemplate(demoTemplate), vars),
+    docs: render(readTemplate("docs.md.tmpl"), vars),
+    galleryFixture: render(readTemplate(galleryTemplate), vars),
+    galleryTest: render(readTemplate("gallery.test.tsx.tmpl"), vars),
+  };
+}
 
-  register(args, Id, uiRel, cat);
+function main() {
+  const args = parseArgs(process.argv.slice(2));
+  const files = renderComponentFiles(args);
+  const cat = catalog();
+  const paths = cat.paths;
+
+  writeNew(path.join(repo, files.uiRel), files.ui);
+  writeNew(path.join(paths.demos, `${args.id}.tsx`), files.demo);
+  writeNew(path.join(paths.pages, `${args.id}.md`), files.docs);
+  writeNew(path.join(paths.gallery, `${args.id}.fixture.tsx`), files.galleryFixture);
+  writeNew(path.join(paths.gallery, `${args.id}.test.tsx`), files.galleryTest);
+
+  register(args, files.Id, files.uiRel, cat);
   addIndexExport(paths.index, args.id);
   console.log(`catalog ./${args.id}`);
 
   const fmt = [
-    path.join(repo, uiRel),
+    path.join(repo, files.uiRel),
     path.join(paths.demos, `${args.id}.tsx`),
     path.join(paths.pages, `${args.id}.md`),
     path.join(paths.gallery, `${args.id}.fixture.tsx`),
@@ -221,4 +240,4 @@ function main() {
   );
 }
 
-main();
+if (import.meta.main) main();

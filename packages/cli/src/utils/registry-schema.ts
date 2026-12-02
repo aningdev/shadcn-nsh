@@ -3,7 +3,15 @@
  * `index.json` entry. Callers get the typed value or an error naming the place that is wrong;
  * nothing casts parsed JSON to a registry type.
  */
-import type { Registry, RegistryFile, RegistryItem } from "../types";
+import path from "node:path";
+
+import type {
+  Registry,
+  RegistryFile,
+  RegistryIndex,
+  RegistryIndexItem,
+  RegistryItem,
+} from "../types";
 
 /** A registry file or item that does not have the shape; `where` names the place. */
 export class RegistryShapeError extends Error {
@@ -35,6 +43,23 @@ function optionalStrings(value: unknown, where: string): string[] | undefined {
   return value;
 }
 
+function assertSafeRelativeTarget(target: string, where: string) {
+  if (target.trim() === "") {
+    throw new RegistryShapeError(`${where}: expected a non-empty relative path`);
+  }
+  if (
+    path.posix.isAbsolute(target) ||
+    path.win32.isAbsolute(target) ||
+    target.startsWith("/") ||
+    target.startsWith("\\")
+  ) {
+    throw new RegistryShapeError(`${where}: absolute target path "${target}" is not allowed`);
+  }
+  if (target.split(/[\\/]/).includes("..")) {
+    throw new RegistryShapeError(`${where}: target path "${target}" must not contain ".."`);
+  }
+}
+
 function fileAt(value: unknown, where: string): RegistryFile {
   if (!isRecord(value)) throw new RegistryShapeError(`${where}: not an object`);
   const file: RegistryFile = {
@@ -42,7 +67,10 @@ function fileAt(value: unknown, where: string): RegistryFile {
     type: stringAt(value.type, `${where}.type`),
   };
   const target = optionalString(value.target, `${where}.target`);
-  if (target !== undefined) file.target = target;
+  if (target !== undefined) {
+    assertSafeRelativeTarget(target, `${where}.target`);
+    file.target = target;
+  }
   const content = optionalString(value.content, `${where}.content`);
   if (content !== undefined) file.content = content;
   return inSourceOrder(value, file);
@@ -61,11 +89,10 @@ function inSourceOrder<T extends object>(source: Record<string, unknown>, checke
   return Object.assign(ordered, checked) as T;
 }
 
-/**
- * One registry item: a name, a `registry:` type and at least one file with a path and a type.
- * Optional fields are kept only when present.
- */
-export function parseRegistryItem(value: unknown, where: string): RegistryItem {
+function itemCoreAt(
+  value: unknown,
+  where: string,
+): { source: Record<string, unknown>; item: RegistryIndexItem } {
   if (!isRecord(value)) throw new RegistryShapeError(`${where}: not an object`);
   const type = stringAt(value.type, `${where}: type`);
   if (!type.startsWith("registry:")) {
@@ -74,7 +101,7 @@ export function parseRegistryItem(value: unknown, where: string): RegistryItem {
   if (!Array.isArray(value.files) || value.files.length === 0) {
     throw new RegistryShapeError(`${where}: no files`);
   }
-  const item: RegistryItem = {
+  const item: RegistryIndexItem = {
     name: stringAt(value.name, `${where}: name`),
     type,
     files: value.files.map((file, at) => fileAt(file, `${where}: files[${at}]`)),
@@ -83,14 +110,38 @@ export function parseRegistryItem(value: unknown, where: string): RegistryItem {
   if (title !== undefined) item.title = title;
   const description = optionalString(value.description, `${where}: description`);
   if (description !== undefined) item.description = description;
+  return { source: value, item };
+}
+
+/**
+ * One registry item: a name, a `registry:` type and at least one file with a path and a type.
+ * Optional fields are kept only when present.
+ */
+export function parseRegistryItem(value: unknown, where: string): RegistryItem {
+  const { source, item: core } = itemCoreAt(value, where);
+  const item: RegistryItem = { ...core };
   const registryDependencies = optionalStrings(
-    value.registryDependencies,
+    source.registryDependencies,
     `${where}: registryDependencies`,
   );
   if (registryDependencies !== undefined) item.registryDependencies = registryDependencies;
-  const dependencies = optionalStrings(value.dependencies, `${where}: dependencies`);
+  const dependencies = optionalStrings(source.dependencies, `${where}: dependencies`);
   if (dependencies !== undefined) item.dependencies = dependencies;
-  return inSourceOrder(value, item);
+  return inSourceOrder(source, item);
+}
+
+/** `index.json`: a name, a homepage and its catalog items, each checked. */
+export function parseRegistryIndex(value: unknown, where = "index.json"): RegistryIndex {
+  if (!isRecord(value)) throw new RegistryShapeError(`${where}: not a JSON object`);
+  if (!Array.isArray(value.items)) throw new RegistryShapeError(`${where}: no items list`);
+  return {
+    name: stringAt(value.name, `${where}: name`),
+    homepage: stringAt(value.homepage, `${where}: homepage`),
+    items: value.items.map((item, at) => {
+      const { source, item: parsed } = itemCoreAt(item, `${where}: items[${at}]`);
+      return inSourceOrder(source, parsed);
+    }),
+  };
 }
 
 /** `registry.json`: a name, a homepage and its items, each checked. */

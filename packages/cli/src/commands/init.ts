@@ -5,7 +5,7 @@ import { Command } from "commander";
 import { parse } from "jsonc-parser";
 
 import { DEFAULT_CONFIG, DEFAULT_THEME, themeItem, type NshUiConfig } from "../types";
-import { findNshJson, writeConfig } from "../utils/config";
+import { findNshJson, readConfig, writeConfig } from "../utils/config";
 import { installDependencies } from "../utils/deps";
 import { installItems } from "../utils/install";
 import { setJsonValue } from "../utils/jsonc-edit";
@@ -38,10 +38,21 @@ export async function runInit(opts: {
     );
   }
 
-  const config: NshUiConfig = DEFAULT_CONFIG();
-  if (opts.registry) config.registry = opts.registry;
-  // Before anything is written: an unknown theme is the command's error, not a half-made app.
-  config.theme = themeItem(opts.theme ?? "nsh-gallery");
+  const existing = await readConfig(ws.uiRoot);
+  const preserveExisting = existing !== null && !opts.overwrite;
+  const config: NshUiConfig = preserveExisting
+    ? {
+        ...existing,
+        aliases: { ...existing.aliases },
+        registry: opts.registry ?? existing.registry,
+        // Before anything is written: an unknown theme is the command's error, not a half-made app.
+        theme: opts.theme !== undefined ? themeItem(opts.theme) : existing.theme,
+      }
+    : {
+        ...DEFAULT_CONFIG(),
+        ...(opts.registry ? { registry: opts.registry } : {}),
+        theme: themeItem(opts.theme ?? "nsh-gallery"),
+      };
 
   await writeConfig(ws.uiRoot, config);
   console.log(`write ${path.relative(cwd, path.join(ws.uiRoot, "nsh-ui.json")) || "nsh-ui.json"}`);
@@ -116,23 +127,13 @@ export const init = new Command()
     "Initialize shadcn-nsh (writes nsh-ui.json + theme + the @/ alias in an app; monorepo → packages/ui)",
   )
   .option("-c, --cwd <cwd>", "app or monorepo directory", process.cwd())
-  .option("-y, --yes", "skip confirmation", false)
   .option("--overwrite", "overwrite existing files", false)
   .option(
     "--theme <name>",
     "theme to install: nsh-gallery (the official look), shadcn, solid-glass, apple, material, winui, or native (Apple's on iOS and macOS, Material on Android, WinUI 3 on Windows, NSH Gallery elsewhere)",
-    "nsh-gallery",
   )
   .option("--registry <url>", "registry URL template containing {name}")
-  .action(
-    async (opts: {
-      cwd: string;
-      yes: boolean;
-      overwrite: boolean;
-      theme: string;
-      registry?: string;
-    }) => {
-      await runInit(opts);
-      console.log("\nDone. Next: shadcn-nsh add button");
-    },
-  );
+  .action(async (opts: { cwd: string; overwrite: boolean; theme?: string; registry?: string }) => {
+    await runInit(opts);
+    console.log("\nDone. Next: shadcn-nsh add button");
+  });

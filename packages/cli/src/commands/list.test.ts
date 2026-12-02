@@ -82,4 +82,12 @@ describe("list", () => {
     expect(catalog.items.find((item) => item.name === "theme-shadcn")?.installed).toBe(true);
     expect(catalog.items.find((item) => item.name === "theme-apple")?.installed).toBe(false);
   });
+
+  test("handles an empty catalog cleanly", async () => {
+    current = makeFixture({ items: [] });
+    const out = await captured(() => runList({ cwd: current!.app, registry: current!.url }));
+
+    expect(out.result).toBe(0);
+    expect(out.text).toBe("0 items, 0 installed");
+  });
 });

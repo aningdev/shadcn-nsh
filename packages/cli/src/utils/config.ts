@@ -2,6 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 import { DEFAULT_CONFIG, type NshUiConfig } from "../types";
+import { isRecord } from "./registry-schema";
 
 export const CONFIG_FILE = "nsh-ui.json";
 
@@ -9,7 +10,17 @@ export async function readConfig(cwd: string): Promise<NshUiConfig | null> {
   const file = path.join(cwd, CONFIG_FILE);
   try {
     const raw = await fs.readFile(file, "utf8");
-    return { ...DEFAULT_CONFIG(), ...JSON.parse(raw) } as NshUiConfig;
+    const parsed: unknown = JSON.parse(raw);
+    if (!isRecord(parsed)) return null;
+    const defaults = DEFAULT_CONFIG();
+    return {
+      ...defaults,
+      ...parsed,
+      aliases: {
+        ...defaults.aliases,
+        ...(isRecord(parsed.aliases) ? parsed.aliases : {}),
+      },
+    } as NshUiConfig;
   } catch {
     return null;
   }

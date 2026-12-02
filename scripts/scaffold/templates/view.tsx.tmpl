@@ -1,9 +1,10 @@
 // A {{id}}: the look (`{{lookFn}}`, `{{textFn}}`) and the `{{Id}}` that wears it, on `nsh`'s own
 // View and Text.
 import type { JSX, TextStyle, ViewProps, ViewStyle } from "nsh";
-import { split, Text, View } from "nsh";
+import { split, View } from "nsh";
 
 import { colors } from "../theme";
+import { AsText } from "./lib/utils";
 
 /**
  * A {{id}}'s props. Apart from its own axes, every `nsh` view prop passes through.
@@ -14,7 +15,7 @@ export type {{Id}}Props = Omit<ViewProps, "children"> & {
 };
 
 /** The look of a {{id}}: what it draws, in the theme's roles. */
-export function {{lookFn}}(): ViewStyle {
+function {{lookFn}}(): ViewStyle {
   return { backgroundColor: colors.background };
 }
 
@@ -28,11 +29,7 @@ export function {{Id}}(props: {{Id}}Props) {
   const [, rest] = split(props, ["children", "style"]);
   return (
     <View {...rest} style={[{{lookFn}}(), props.style ?? null]}>
-      {typeof props.children === "string" ? (
-        <Text style={{{textFn}}()}>{props.children}</Text>
-      ) : (
-        props.children
-      )}
+      <AsText style={{{textFn}}()}>{props.children}</AsText>
     </View>
   );
 }
