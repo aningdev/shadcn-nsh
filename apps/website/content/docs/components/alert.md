@@ -162,13 +162,19 @@ appears.
 | `AlertTitle`       | —                                                             | The title, one line, in the notice's ink.                                  |
 | `AlertDescription` | —                                                             | The note under the title, or beside the icon when there is no title.       |
 
+The notice is one selection: a drag or Select All takes its title and its note together, highlighted
+in the theme's brand tint, so what is copied is what was read. An icon is drawn, not written, and
+stays out of it. `selectable={false}` leaves the texts to the platform — for a notice inside a row
+that is itself a control, where the drag is the press.
+
 ### Alert
 
 <!-- api:Alert -->
 
-| Prop      | Type                         | Default     |
-| --------- | ---------------------------- | ----------- |
-| `variant` | `"default" \| "destructive"` | `"default"` |
+| Prop         | Type                         | Default     |
+| ------------ | ---------------------------- | ----------- |
+| `variant`    | `"default" \| "destructive"` | `"default"` |
+| `selectable` | `boolean`                    | `true`      |
 
 <!-- /api -->
 

@@ -366,15 +366,24 @@ is a mark at the button's top-end corner (an arrival dot); the arrow stays.
 
 <!-- api:MessageScrollerViewport -->
 
-| Prop       | Type                                                  | Default |
-| ---------- | ----------------------------------------------------- | ------- |
-| `each`     | `readonly T[]`                                        |         |
-| `children` | `(item: () => T, index: () => number) => JSX.Element` |         |
-| `onScroll` | `(e: ScrollEvent) => void`                            |         |
-| `style`    | `StyleProp<ViewStyle>`                                |         |
-| `ref`      | `(node: ListRef) => void`                             |         |
+| Prop                  | Type                                                  | Default         |
+| --------------------- | ----------------------------------------------------- | --------------- |
+| `each`                | `readonly T[]`                                        |                 |
+| `children`            | `(item: () => T, index: () => number) => JSX.Element` |                 |
+| `onScroll`            | `(e: ScrollEvent) => void`                            |                 |
+| `style`               | `StyleProp<ViewStyle>`                                |                 |
+| `ref`                 | `(node: ListRef) => void`                             |                 |
+| `keyboardDismissMode` | `KeyboardDismissMode`                                 | `"interactive"` |
 
 <!-- /api -->
+
+A drag on the turns puts the composer's keyboard away. `interactive` (the library's default, and
+`nsh`'s own `none`) goes with the drag and brings the keyboard back as the drag is undone, the way a
+chat's list does; `on-drag` puts it away for good, and `none` leaves it. Set `keyboardDismissMode` when
+the list is not a chat's (a page of logs under a search field, say).
+
+Selecting across turns: put `selectable` on the `MessageScroller` (or a view around it), not on each
+row — a drag then runs over the rows that are mounted as one selection, in the theme's brand tint.
 
 ### MessageScrollerButton
 

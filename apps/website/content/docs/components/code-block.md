@@ -248,6 +248,10 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on ever
 
 <!-- /api -->
 
+The lines are one selection (`selectable`, on by default without a `language`): a drag or Select All
+takes the code, its line numbers and its markers excepted, in the theme's brand tint. With a
+`language` the Editor owns selection itself. `selectable={false}` leaves the text to the platform.
+
 ### CodeBlockCopyButton
 
 <!-- api:CodeBlockCopyButton -->

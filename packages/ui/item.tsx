@@ -5,6 +5,7 @@ import { split, Text, View } from "nsh";
 
 import { colors, font, metrics, rounded, shape, stroke, surface, terminal } from "../theme";
 import { controlSize, density } from "./lib/sizes";
+import { joinClass, selectionClass } from "./lib/utils";
 
 /**
  * An item's surface: `default` (nothing around it, for a list of rows with a separator),
@@ -39,6 +40,12 @@ export type ItemProps = ViewProps & {
    * @default "default"
    */
   size?: ItemSize;
+  /** The row's words — its title and its description — are selected and copied together (default
+   * `true`), in the brand's tint; `false` leaves them to the platform, as a row that is itself
+   * pressable needs (its drag is the press).
+   * @default true
+   */
+  selectable?: boolean;
 };
 
 /** What sits before an item's content: an avatar, an icon's tile, a clipping frame. */
@@ -98,11 +105,20 @@ export function ItemSeparator(props: ItemSeparatorProps) {
 
 /** One row, `variant="default"` and `size="default"` unless told otherwise. */
 export function Item(props: ItemProps) {
-  const [, rest] = split(props, ["variant", "size", "class", "classList", "style", "children"]);
+  const [, rest] = split(props, [
+    "variant",
+    "size",
+    "selectable",
+    "class",
+    "classList",
+    "style",
+    "children",
+  ]);
   return (
     <View
       {...rest}
-      class={props.class}
+      selectable={props.selectable ?? true}
+      class={joinClass(selectionClass, props.class)}
       classList={props.classList}
       style={[
         itemLook.item(props.variant ?? "default", props.size ?? "default"),
@@ -300,7 +316,14 @@ const itemLook: ItemLook = {
     };
   },
   get actions(): ViewStyle {
-    return { flexShrink: 0, flexDirection: "row", alignItems: "center", gap: 8 };
+    // A row of controls: they take presses, not part of a copy of the row.
+    return {
+      flexShrink: 0,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      userSelect: "none",
+    };
   },
   get full(): ViewStyle {
     return {

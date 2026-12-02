@@ -376,6 +376,10 @@ drawn as [`nsh` Text](https://nsh.dev/elements/text).
 
 <!-- /api -->
 
+A turn's words belong to its `BubbleContent` (or to whatever the app puts in `MessageContent`);
+the header above it and the footer under it are metadata — who sent it, when, what became of it —
+and stay out of the selection. `MessageAvatar` is an image and does not join it either.
+
 ### MessageAvatar
 
 <!-- api:MessageAvatar -->

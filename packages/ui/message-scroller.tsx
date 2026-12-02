@@ -1,5 +1,6 @@
 import type {
   JSX,
+  KeyboardDismissMode,
   ListContentStyle,
   ListProps,
   ListRef,
@@ -105,6 +106,12 @@ export type MessageScrollerViewportProps<T> = Omit<
   style?: StyleProp<ViewStyle>;
   /** The list's ref: called with the `ListRef` once the list exists. */
   ref?: (node: ListRef) => void;
+  /** Whether a drag on the turns puts the software keyboard away: `interactive` (the default here,
+   * where the composer's field is a thumb's reach below the list: the keyboard goes with the drag
+   * and comes back as the drag is undone), `on-drag`, or `none`. `nsh`'s own default is `none`.
+   * @default "interactive"
+   */
+  keyboardDismissMode?: KeyboardDismissMode;
 };
 
 /** A turn's props: a view's. */
@@ -221,6 +228,9 @@ export function MessageScrollerViewport<T>(props: MessageScrollerViewportProps<T
       classList={props.classList}
       initialScrollAtEnd={scroller?.initialScroll() !== "start"}
       maintainVisibleContentPosition={{ autoscrollToBottomThreshold: edge }}
+      // A drag on the turns puts the composer's keyboard away, the way a chat's list does: the
+      // reader scrolling back through the conversation is reading, not writing.
+      keyboardDismissMode={props.keyboardDismissMode ?? "interactive"}
       onScroll={(e: ScrollEvent) => {
         scroller?.settle(e);
         props.onScroll?.(e);

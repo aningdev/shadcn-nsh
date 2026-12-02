@@ -193,11 +193,18 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `Bub
 
 <!-- api:BubbleContent -->
 
-| Prop       | Type                    | Default |
-| ---------- | ----------------------- | ------- |
-| `children` | `string \| JSX.Element` |         |
+| Prop         | Type                    | Default |
+| ------------ | ----------------------- | ------- |
+| `children`   | `string \| JSX.Element` |         |
+| `selectable` | `boolean`               | `true`  |
 
 <!-- /api -->
+
+A turn is content: `BubbleContent` is one selection, its paragraphs and its links together, in the
+theme's brand tint. The reactions hung off the bubble are chrome and stay out of it, and so is the
+copy button of a code block inside it. `selectable={false}` leaves the turn to the platform, as a
+bubble that is itself pressable needs (its drag is the press). A `Bubble`'s root takes no
+`selectable`: the content part is what is selected.
 
 ### BubbleReactions
 

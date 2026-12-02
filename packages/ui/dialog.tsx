@@ -184,7 +184,13 @@ export function DialogContent(props: DialogContentProps) {
       {props.scroll === false ? (
         <View style={{ flexGrow: 1, flexShrink: 1 }}>{body}</View>
       ) : (
-        <Scroll style={{ flexGrow: 1, flexShrink: 1 }} contentStyle={{ gap: 12 }}>
+        // A drag on the body puts the keyboard away (a form's fields come and go in a dialog; the
+        // body is where a finger lands when the reader wants to see what is under it).
+        <Scroll
+          style={{ flexGrow: 1, flexShrink: 1 }}
+          contentStyle={{ gap: 12 }}
+          keyboardDismissMode="on-drag"
+        >
           {body}
         </Scroll>
       )}
