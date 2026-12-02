@@ -13,9 +13,11 @@
  * checked here (size, then sha256) rather than assumed.
  *
  * What stays with its app: the page (`index.html`), the app's own bundle (`app.<hash>.js`), the
- * theme chunks (they import that bundle), the `facades/` the bundle imports, and the
- * `manifest.webmanifest`. Their references are module imports resolved from the file, so moving
- * them would mean rewriting the bundle; they are ~90 KB an app.
+ * chunks its page lists (`chunks` in the page's `nsh-app` manifest: the theme files a palette
+ * imports), the `facades/` the bundle imports, and the `manifest.webmanifest`. Their references
+ * are module imports resolved from the file — a chunk imports `./bundle.js`, which only the app's
+ * own directory answers — so moving them would mean rewriting the bundle; they are ~120 KB an app.
+ * A chunk has the same bytes in every app that splits it, so only the manifest tells it apart.
  *
  * The precompressed `.gz`/`.br` siblings go: the page names only the plain file and nothing
  * requests the others, while GitHub Pages compresses on the wire. They were 414 MB a channel.
@@ -29,8 +31,8 @@ import type { WebPackage } from "./package-web";
 /** Where the shared files go, under `apps/website/public/`: `public/_nsh/<path>`. */
 export const SHARED_ROOT = "_nsh";
 
-/** What a page loads as itself: the page, its bundle, the chunks that import the bundle, its
- * facades, its manifest. Never shared. */
+/** What a page loads as itself: the page, its bundle, its facades, its manifest. Never shared; nor
+ * are the chunks the page lists (`chunksOf`). */
 const PER_APP = [/^index\.html$/, /^app\.[0-9a-f]+\.js$/, /^facades\//, /^manifest\.webmanifest$/];
 
 /** What `sharePackaged` did: files kept once, bytes not copied again, bytes of `.gz`/`.br` gone,
@@ -64,11 +66,14 @@ export function sharePackaged(apps: WebPackage[], publicRoot: string): Sharing {
     }
   }
 
+  const chunks = new Set(apps.flatMap(chunksOf));
   const shared: string[] = [];
   const differing: string[] = [];
   let saved = 0;
   for (const [rel, copies] of groups) {
-    if (copies.length < 2 || PER_APP.some((pattern) => pattern.test(rel))) continue;
+    if (copies.length < 2 || chunks.has(rel) || PER_APP.some((pattern) => pattern.test(rel))) {
+      continue;
+    }
     const sizes = new Set(copies.map((copy) => copy.size));
     if (sizes.size > 1 || new Set(copies.map((copy) => hash(copy.file))).size > 1) {
       differing.push(rel);
@@ -114,6 +119,19 @@ function rewritePage(app: WebPackage, sharedRoot: string, shared: string[]) {
     }
   }
   if (rewritten !== html) fs.writeFileSync(page, rewritten);
+}
+
+/** The chunk files the app's page lists (`chunks` in its `nsh-app` manifest; none without one),
+ * relative to its directory. They import the app's bundle as `./bundle.js`, so they load only from
+ * beside it. */
+function chunksOf(app: WebPackage): string[] {
+  const html = fs.readFileSync(path.join(app.outDir, "index.html"), "utf8");
+  const json = html.match(
+    /<script type="application\/json" id="nsh-app">([\s\S]*?)<\/script>/,
+  )?.[1];
+  if (!json) return [];
+  const manifest = JSON.parse(json) as { chunks?: Record<string, string> };
+  return Object.values(manifest.chunks ?? {});
 }
 
 /** The files under `dir`, as paths relative to it, directories and all. */

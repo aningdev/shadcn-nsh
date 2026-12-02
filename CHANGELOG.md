@@ -75,6 +75,7 @@
 
 ### Fixed
 
+- **A docs demo switched to another palette draws it again (#687).** `docs:demos` keeps one copy of the files its packaged demos share under `public/_nsh/`, and the theme chunks a palette imports had the same bytes in every demo, so they moved there too; each imports its demo's bundle as `./bundle.js`, which `_nsh/` does not have, so the palette never loaded and every demo kept the NSH Gallery theme. The chunks a page's `nsh-app` manifest lists now stay with their demo, and CI's `frames` job runs `check:palette`.
 - **A `Switch` whose label arrives after mount becomes a row, and a `TabsList` that turns `line` gets its rule (#692).** `Switch` read its children in its body, which runs once, so a label added or dropped after mount kept the lone hit slop and ring; it now reads them where the switch is drawn. `TabsList` chose the rule in a mount-time branch; the rule now hangs on `<If>`, so switching to or away from `line` after mount adds or removes it.
 - `DatePicker`'s time well rests on the theme's field ground in light and dark, instead of a fixed `bg-card dark:bg-input/30`.
 - A disabled `Select` (outline), `Combobox` and `ColorPopover` now follow the theme's disabled field (`replaceFace`) or opacity as text fields do; `ColorPopover` gains `disabled` and `testID`.
