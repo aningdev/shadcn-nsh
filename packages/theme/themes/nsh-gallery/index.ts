@@ -345,7 +345,8 @@ export const baseSpec: ThemeSpec = {
       checked: { face: { surface: "accent" } },
       radioChecked: { face: { surface: "accent" } },
     },
-    indicator: { size: { pointer: 6, touch: 8 } },
+    // The ring a 16 / 22 ring leaves round its 6 / 8 dot.
+    indicator: { inset: { pointer: 5, touch: 7 } },
     switch: {
       track: { pointer: [36, 20], touch: [44, 24] },
       trackOffFace: { surface: "inset" },

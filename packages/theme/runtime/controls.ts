@@ -203,10 +203,18 @@ const RESOLVERS: ResolverMap = {
   indicator(c) {
     const dot = c.indicator;
     const edgeColor = dot.edge === undefined ? null : resolveColor(dot.edge.color);
+    const inset = readTiered(dot.inset);
+    const hover = readTiered(dot.hover ?? dot.inset);
+    const pressed = readTiered(dot.pressed ?? dot.inset);
     return {
-      size: readTiered(dot.size),
-      hover: readTiered(dot.hover ?? dot.size),
-      pressed: readTiered(dot.pressed ?? dot.size),
+      inset,
+      hover,
+      pressed,
+      // The dot a host of this container draws: the container less twice each ring, floored at 0.
+      dot(container: number) {
+        const size = (ring: number) => Math.max(0, container - 2 * ring);
+        return { size: size(inset), hover: size(hover), pressed: size(pressed) };
+      },
       edge:
         dot.edge === undefined || edgeColor === null
           ? null
@@ -399,11 +407,21 @@ export interface ResolvedControlMap {
     readonly radioCheckedStyle: ViewStyle | null;
   };
   indicator: {
-    readonly size: number;
-    /** The dot under the pointer. Equals `size` when the theme sets no hover size. */
+    /** The ring between a host's container and the dot at rest. */
+    readonly inset: number;
+    /** The ring under the pointer. Equals `inset` when the theme sets no hover ring. */
     readonly hover: number;
-    /** The dot while pressed. Equals `size` when the theme sets no pressed size. */
+    /** The ring while pressed. Equals `inset` when the theme sets no pressed ring. */
     readonly pressed: number;
+    /**
+     * The dot a host of this container draws: the container less twice each ring, in each state.
+     * A radio and a progress step pass `choice.size`; a slider passes its knob's size.
+     */
+    readonly dot: (container: number) => {
+      readonly size: number;
+      readonly hover: number;
+      readonly pressed: number;
+    };
     /** The stroke inside the dot (`null` draws none). */
     readonly edge: { readonly width: number; readonly color: string } | null;
     /** The slider thumb's inner dot (`null` leaves the thumb one disc). */

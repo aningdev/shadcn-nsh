@@ -334,10 +334,20 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
   if (boxTch < 20) fail(`controls.choice.box.touch=${boxTch} must be >= 20`);
   if (boxTch <= boxPtr) fail(`controls.choice.box.touch (${boxTch}) must be > pointer (${boxPtr})`);
 
-  const markPtr = readTier(spec.controls.indicator.size, "pointer");
-  const markTch = readTier(spec.controls.indicator.size, "touch");
-  if (markTch <= markPtr) {
-    fail(`controls.indicator.size.touch (${markTch}) must be > pointer (${markPtr})`);
+  const insetPtr = readTier(spec.controls.indicator.inset, "pointer");
+  const insetTch = readTier(spec.controls.indicator.inset, "touch");
+  if (insetTch <= insetPtr) {
+    fail(`controls.indicator.inset.touch (${insetTch}) must be > pointer (${insetPtr})`);
+  }
+  if (insetPtr * 2 >= chPtr) {
+    fail(
+      `controls.indicator.inset.pointer (${insetPtr}) leaves no dot inside controls.choice.size.pointer (${chPtr})`,
+    );
+  }
+  if (insetTch * 2 >= chTch) {
+    fail(
+      `controls.indicator.inset.touch (${insetTch}) leaves no dot inside controls.choice.size.touch (${chTch})`,
+    );
   }
 
   // 4. Shared type scale monotonicity

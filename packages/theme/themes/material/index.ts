@@ -260,7 +260,8 @@ export const material = defineTheme({
       checked: { face: "primary" },
       radioChecked: { face: "none" },
     },
-    indicator: { size: { pointer: 10, touch: 12 } },
+    // The ring a 20 / 24 ring leaves round its 10 / 12 dot; the pointer tier is the base's 5.
+    indicator: { inset: { touch: 6 } },
     switch: {
       track: { pointer: [40, 24], touch: [52, 32] },
       trackOffFace: "muted",

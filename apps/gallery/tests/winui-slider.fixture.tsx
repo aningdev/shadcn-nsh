@@ -6,11 +6,15 @@ import { Slider } from "../../../packages/ui";
 
 selectTheme(winui);
 
-/** The theme's ringed knob, as the page reads it: the shared indicator's three sizes and dot colour. */
+/**
+ * The theme's ringed knob, as the page reads it: the shared ring's three widths, the dot they leave
+ * inside the thumb's disc (the disc less twice the ring), and the dot's colour.
+ */
 function dotLine() {
   const dot = control("indicator");
   if (dot.color === null) return "none";
-  return `${dot.size}/${dot.hover}/${dot.pressed}|${dot.color}`;
+  const inner = dot.dot(control("slider").knobWidth);
+  return `${dot.inset}/${dot.hover}/${dot.pressed}|${inner.size}/${inner.hover}/${inner.pressed}|${dot.color}`;
 }
 
 /**

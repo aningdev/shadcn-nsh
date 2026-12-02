@@ -252,17 +252,17 @@ function sliderLook(o: SliderLookOptions = {}) {
             ? `active:scale-[${sx}]`
             : `active:scale-x-[${sx}] active:scale-y-[${sy}]`;
       // A disc with its own dot (WinUI): the disc is the border, the dot is the shared
-      // `indicator`'s fill. Hover and press change the border's width, so the dot grows and shrinks
-      // inside a disc that stays put. The resting width is a class too: a style outranks a class, so
-      // a width in `thumbStyle` would hold against the hover and press variants.
+      // `indicator`'s fill. The border is the shared ring, so hover and press change it while the
+      // dot grows and shrinks inside a disc that stays put. The resting width is a class too: a
+      // style outranks a class, so a width in `thumbStyle` would hold against the hover and press
+      // variants.
       const dot = control("indicator");
       if (dot.color !== null) {
-        const rim = (size: number) => (h.knobWidth - size) / 2;
         return [
-          `rounded-full border-solid border-[${rim(dot.size)}px]`,
+          `rounded-full border-solid border-[${dot.inset}px]`,
           fade,
-          dot.hover === dot.size ? "" : `hover:border-[${rim(dot.hover)}px]`,
-          dot.pressed === dot.size ? "" : `active:border-[${rim(dot.pressed)}px]`,
+          dot.hover === dot.inset ? "" : `hover:border-[${dot.hover}px]`,
+          dot.pressed === dot.inset ? "" : `active:border-[${dot.pressed}px]`,
           ring,
         ]
           .filter(Boolean)

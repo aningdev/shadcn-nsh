@@ -267,7 +267,7 @@
 
 ## 9 controls
 
-14 个控件组的稀疏配方，消除了布尔特征分支；零星保留项通过数值退化实现（如 `switch.knob.on`）。滑杆与进度条共读 `rail`（面、阴影、边），单选框、进度点与滑杆手柄共读 `indicator`（指示点半径与状态尺寸）。
+14 个控件组的稀疏配方，消除了布尔特征分支；零星保留项通过数值退化实现（如 `switch.knob.on`）。滑杆与进度条共读 `rail`（面、阴影、边），单选框、进度点与滑杆手柄共读 `indicator`（外围环与状态环宽，内点由容器减两倍环宽得出）。
 
 | 字段 | 说明 | NSH Gallery | shadcn/ui | Apple | Material | WinUI |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -308,7 +308,7 @@
 | `controls.choice.edge.disabled` | 选择框禁用态描边色，`none` 表示禁用时无边 | `input` / `foreground/40` | `input` / `foreground/40` | `input` / `foreground/40` | `muted-foreground` | `input` |
 | `controls.choice.checked.face` | 复选框选中底面 | `surface(accent)` | `surface(accent)` | `surface(accent)` | `primary` | `primary` |
 | `controls.choice.radioChecked.face` | 单选框选中面 | `surface(accent)` | `none` | `surface(accent)` | `none` | `primary` |
-| `controls.indicator.size` | 单选框选中点、进度点与滑杆手柄内点的静止直径 | 6 / 8 | 8 / 10 | 6 / 8 | 10 / 12 | 12 / 14 |
+| `controls.indicator.inset` | 单选框、进度点与滑杆手柄内点外围环的静止宽度；内点直径 = 容器 - 2 × 该值 | 5 / 7 | 4 / 6 | 5 / 7 | 5 / 6 | 4 / 5 |
 | `controls.switch.track` | 默认开关轨道宽高 `[w, h]` | `[36,20]` / `[44,24]` | `[32,18]` / `[44,24]` | `[54,24]` / `[63,28]` | `[40,24]` / `[52,32]` | `[40,20]` / `[44,22]` |
 | `controls.switch.trackOffFace` | 开关关闭态轨道底色 | `surface(inset)` | `input` / `oklch(0.28969 0 0)` | `oklch(0.928 0.004 286.3)` / `surface(inset)` | `muted` | `surface(inset)` |
 | `controls.switch.small.track` | 小号开关轨道宽高 `[w, h]` | `[28,16]` / `[36,20]` | `[24,14]` / `[36,20]` | `[40,18]` / `[48,22]` | `[32,20]` / `[40,24]` | `[32,16]` / `[36,18]` |
@@ -347,8 +347,8 @@
 | `controls.tabs.track.edge` | 标签栏轨道边色 | `border` | `none` | `border` | `border` | `line` |
 | `controls.tabs.track.corner` | 标签栏轨道圆角策略 | `full` | `control` | `full` | `full` | `control` |
 | `controls.well.edge` | 输入井（Well）边框色 | `border` | `border` | `none` | `none` | `border` |
-| `controls.indicator.hover` | 指示点悬停直径（缺省与静止相同） | — | — | — | — | 14 / 16 |
-| `controls.indicator.pressed` | 指示点按下直径（缺省与静止相同） | — | — | — | — | 10 / 12 |
+| `controls.indicator.hover` | 外围环悬停宽度（缺省与静止相同） | — | — | — | — | 3 / 4 |
+| `controls.indicator.pressed` | 外围环按下宽度（缺省与静止相同） | — | — | — | — | 5 / 6 |
 | `controls.indicator.edge.width` | 指示点内描边线宽 | — | — | — | — | 1 |
 | `controls.indicator.edge.color` | 指示点内描边色；none 无描边 | — | — | — | — | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `controls.indicator.color` | 滑杆手柄内点颜色；缺省时手柄是一整盘（无内点） | — | — | — | — | `primary` |

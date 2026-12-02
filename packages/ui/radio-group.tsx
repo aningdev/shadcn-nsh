@@ -240,12 +240,13 @@ export function RadioRing(props: {
 }
 
 /**
- * The checked dot's size classes: the shared `indicator`'s size at rest, and its pointer-over and
- * pressed sizes under the radio's row (`group`), so hovering the label grows the dot as hovering
- * the ring does. A theme that sets no hover or pressed size (`size` again) gets one size.
+ * The checked dot's size classes: the dot the shared `indicator` leaves inside the radio's ring
+ * (`choice.size`), at rest, and its pointer-over and pressed sizes under the radio's row (`group`),
+ * so hovering the label grows the dot as hovering the ring does. A theme whose three rings are
+ * equal (`hover` and `pressed` omitted) gets one size.
  */
 function radioDotClass(scale = 1): string {
-  const dot = control("indicator");
+  const dot = control("indicator").dot(control("choice").size);
   const size = (n: number) => Math.round(n * scale);
   const box = (state: string, n: number) => `${state}w-[${size(n)}px] ${state}h-[${size(n)}px]`;
   return [

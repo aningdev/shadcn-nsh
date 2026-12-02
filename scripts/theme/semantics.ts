@@ -318,7 +318,7 @@ export const SECTIONS: Section[] = [
   {
     id: "controls",
     field: "字段",
-    note: "14 个控件组的稀疏配方，消除了布尔特征分支；零星保留项通过数值退化实现（如 `switch.knob.on`）。滑杆与进度条共读 `rail`（面、阴影、边），单选框、进度点与滑杆手柄共读 `indicator`（指示点半径与状态尺寸）。",
+    note: "14 个控件组的稀疏配方，消除了布尔特征分支；零星保留项通过数值退化实现（如 `switch.knob.on`）。滑杆与进度条共读 `rail`（面、阴影、边），单选框、进度点与滑杆手柄共读 `indicator`（外围环与状态环宽，内点由容器减两倍环宽得出）。",
     rows: (t) => walkCells(t.spec.controls, "controls"),
   },
 ];
@@ -481,9 +481,10 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.choice.edge.disabled": "选择框禁用态描边色，`none` 表示禁用时无边",
   "controls.choice.checked.face": "复选框选中底面",
   "controls.choice.radioChecked.face": "单选框选中面",
-  "controls.indicator.size": "单选框选中点、进度点与滑杆手柄内点的静止直径",
-  "controls.indicator.hover": "指示点悬停直径（缺省与静止相同）",
-  "controls.indicator.pressed": "指示点按下直径（缺省与静止相同）",
+  "controls.indicator.inset":
+    "单选框、进度点与滑杆手柄内点外围环的静止宽度；内点直径 = 容器 - 2 × 该值",
+  "controls.indicator.hover": "外围环悬停宽度（缺省与静止相同）",
+  "controls.indicator.pressed": "外围环按下宽度（缺省与静止相同）",
   "controls.indicator.edge.width": "指示点内描边线宽",
   "controls.indicator.edge.color": "指示点内描边色；none 无描边",
   "controls.indicator.color": "滑杆手柄内点颜色；缺省时手柄是一整盘（无内点）",

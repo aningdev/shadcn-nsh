@@ -98,7 +98,7 @@ describe("validateThemeInvariants", () => {
           size: { pointer: 20, touch: 20 },
           box: { pointer: 20, touch: 20 },
         },
-        indicator: { size: { pointer: 10, touch: 10 } },
+        indicator: { inset: { pointer: 10, touch: 10 } },
         switch: { track: { pointer: [40, 22], touch: [40, 22] } },
       },
     });
@@ -110,7 +110,14 @@ describe("validateThemeInvariants", () => {
       flatOut.some((m) => m.includes("controls.choice.box.touch (20) must be > pointer")),
     ).toBe(true);
     expect(
-      flatOut.some((m) => m.includes("controls.indicator.size.touch (10) must be > pointer")),
+      flatOut.some((m) => m.includes("controls.indicator.inset.touch (10) must be > pointer")),
+    ).toBe(true);
+    expect(
+      flatOut.some((m) =>
+        m.includes(
+          "controls.indicator.inset.pointer (10) leaves no dot inside controls.choice.size.pointer (20)",
+        ),
+      ),
     ).toBe(true);
     expect(
       flatOut.some((m) =>

@@ -96,9 +96,9 @@ describe("Theme v5 theme definitions & exported theme.json", () => {
     expect(byId.shadcn!.spec.controls.switch.knob.on).toBe("same");
     // WinUI's slider thumb is a disc around the shared indicator dot; others keep one disc
     expect(byId.winui!.spec.controls.indicator).toMatchObject({
-      size: { pointer: 12, touch: 14 },
-      hover: { pointer: 14, touch: 16 },
-      pressed: { pointer: 10, touch: 12 },
+      inset: { pointer: 4, touch: 5 },
+      hover: { pointer: 3, touch: 4 },
+      pressed: { pointer: 5, touch: 6 },
       color: "primary",
     });
     expect(byId.shadcn!.spec.controls.indicator.color).toBeUndefined();
