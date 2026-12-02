@@ -346,6 +346,30 @@ export const apple = defineTheme({
     ],
     donts: ["Do not replace Retina 0.5px hairlines with thick borders or circular corners."],
     contrastWaivers: [
+      {
+        fg: "field.edge",
+        bg: "background",
+        source:
+          "Apple separator is a 0.5px hairline (HIG `separator` colors); the control fill does not separate from this ground, so the edge stays below 3:1",
+      },
+      {
+        fg: "field.edge",
+        bg: "card",
+        source:
+          "Apple separator is a 0.5px hairline (HIG `separator` colors); the control fill does not separate from this ground, so the edge stays below 3:1",
+      },
+      {
+        fg: "choice.edge",
+        bg: "background",
+        source:
+          "Apple separator is a 0.5px hairline (HIG `separator` colors); the control fill does not separate from this ground, so the edge stays below 3:1",
+      },
+      {
+        fg: "choice.edge",
+        bg: "card",
+        source:
+          "Apple separator is a 0.5px hairline (HIG `separator` colors); the control fill does not separate from this ground, so the edge stays below 3:1",
+      },
       { fg: "muted-foreground", bg: "background", source: "Apple secondaryLabel (#3C3C43 at 60%)" },
       { fg: "muted-foreground", bg: "muted", source: "Apple secondaryLabel (#3C3C43 at 60%)" },
       { fg: "muted-foreground", bg: "card", source: "Apple secondaryLabel (#3C3C43 at 60%)" },

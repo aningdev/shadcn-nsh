@@ -50,7 +50,7 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 
 颜色只来自角色。组件、`lib` 与演示里不写颜色字面量。带透明度写成 `oklch(L C H / a)`，或 `{ color, alpha }` / `{ tint, alpha }`。`tints.brand|info|success|warning|destructive` 默认由 `tintAlpha` 从对应角色算出；主题可以在 `tokens.tints` 里改成实色（Material 的 tonal container、WinUI 的浅底就是这样）。`chart` 默认是 `[brand, info, success, warning, destructive]` 五色，主题可以整组换掉。
 
-`bun run theme:contrast` 查 WCAG 2 AA 正文对比：每一对文字与它所在的面都至少 4.5:1（图标与大字不单列 3:1 档，随所在面一起查）。平台官方画法低于这个比值的对子写在该主题的 `meta.contrastWaivers`（`fg`、`bg`、`source`），不再失败的豁免或指向不存在的角色都是错误。选中或悬停的填充与 `background` / `card` / `popover` 的 OKLCH 亮度差至少 `0.015`，没有豁免。
+`bun run theme:contrast` 查 WCAG 2.2 对比，每一对带自己的 `required` 档：文字与它所在的面至少 4.5:1（1.4.3）；非文字至少 3:1（1.4.11）——焦点环 `ring` 对 `background` / `card` / `popover`，画出来的控件边（`controls.field.edge`、`controls.choice.edge`）对 `background` / `card`，但只在控件的填充**不**与所在的面分离（达不到下面的填充分离门槛，或没有填充）时才查——填充已经分离，它就是辨认控件的依据，边不查也不豁免。边为 `"none"` 的纯填充控件不查边；图标随所在文字角色一起查，不单列。对子按主题角色命名，不按组件。平台官方画法低于所在档的对子写在该主题的 `meta.contrastWaivers`（`fg`、`bg`、`source`），不再失败的豁免或指向不存在的角色都是错误。选中或悬停的填充与 `background` / `card` / `popover` 的 OKLCH 亮度差至少 `0.015`，没有豁免。
 
 圆角三层：控件 `radius-md`，卡片与弹出层 `radius-lg`，对话框 `radius-xl`，且 `control ≤ container ≤ modal`。`tokens.radius.curve` 是 `continuous`（连续曲率）或 `circular`。嵌套的面用 `rounded(outer, inset)` 收成同心圆角。按钮角不单走层圆角：`controls.button.corner` 可以是点数、`"control"` / `"container"`，或 `"full"`（胶囊，`999`）。
 

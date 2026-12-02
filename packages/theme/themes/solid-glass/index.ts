@@ -282,6 +282,14 @@ export const solidGlass = defineTheme({
       "Keep press interactions flat (`press.scale: 1`); pressed panes deepen and drop shadow rather than shrinking.",
     ],
     donts: ["Do not stack opaque fills behind translucent glass surfaces."],
+    contrastWaivers: [
+      {
+        fg: "choice.edge",
+        bg: "card",
+        source:
+          "Solid Glass hairline glass border: the checkbox fill does not separate from a card, the edge stays a quiet hairline",
+      },
+    ],
   },
 });
 

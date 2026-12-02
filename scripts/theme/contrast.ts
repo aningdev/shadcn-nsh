@@ -6,6 +6,7 @@
 import type {
   AppTheme,
   ColorExpr,
+  FaceExpr,
   Mode,
   SurfaceLayer,
   SurfaceRole,
@@ -16,23 +17,30 @@ import { css, over, parseColor, resolveColour, rgbToOklch, varsOf, type Rgb } fr
 export type { Mode };
 const modes: Mode[] = ["light", "dark"];
 
+/** WCAG 2.2: 4.5 for text (1.4.3); 3 for large text and non-text such as focus rings and control edges (1.4.11). */
+export const TEXT = 4.5;
+export const NON_TEXT = 3;
+
 export type Pair = { fg: string; bg: string; required: number; why: string };
 export type Result = Pair & { theme: string; mode: Mode; ratio: number; pass: boolean };
 
-const roles: [string, string][] = [
-  ["foreground", "background"],
-  ["foreground", "card"],
-  ["foreground", "surface"],
-  ["foreground", "popover"],
-  ["foreground", "secondary"],
-  ["foreground", "accent"],
-  ["muted-foreground", "background"],
-  ["muted-foreground", "muted"],
-  ["muted-foreground", "card"],
-  ["muted-foreground", "surface"],
-  ["primary-foreground", "primary"],
-  ["brand", "background"],
-  ["on-media", "media"],
+const roles: [string, string, number, string][] = [
+  ["foreground", "background", TEXT, "a text role on its surface"],
+  ["foreground", "card", TEXT, "a text role on its surface"],
+  ["foreground", "surface", TEXT, "a text role on its surface"],
+  ["foreground", "popover", TEXT, "a text role on its surface"],
+  ["foreground", "secondary", TEXT, "a text role on its surface"],
+  ["foreground", "accent", TEXT, "a text role on its surface"],
+  ["muted-foreground", "background", TEXT, "a text role on its surface"],
+  ["muted-foreground", "muted", TEXT, "a text role on its surface"],
+  ["muted-foreground", "card", TEXT, "a text role on its surface"],
+  ["muted-foreground", "surface", TEXT, "a text role on its surface"],
+  ["primary-foreground", "primary", TEXT, "a text role on its surface"],
+  ["brand", "background", TEXT, "a text role on its surface"],
+  ["on-media", "media", TEXT, "a text role on its surface"],
+  ["ring", "background", NON_TEXT, "the focus ring on the page"],
+  ["ring", "card", NON_TEXT, "the focus ring on a card"],
+  ["ring", "popover", NON_TEXT, "the focus ring on a popover"],
 ];
 
 const SURFACE_ROLES: readonly SurfaceRole[] = [
@@ -125,7 +133,7 @@ export function themePairs(entry: AppTheme, mode: Mode): Result[] {
   const results: Result[] = [];
   const seen = new Set<string>();
 
-  for (const [fg, bg] of roles) {
+  for (const [fg, bg, required, why] of roles) {
     const key = `${fg}/${bg}`;
     if (seen.has(key)) continue;
     seen.add(key);
@@ -137,13 +145,58 @@ export function themePairs(entry: AppTheme, mode: Mode): Result[] {
     results.push({
       fg,
       bg,
-      required: 4.5,
-      why: "a text role on its surface",
+      required,
+      why,
       theme: entry.id,
       mode,
       ratio,
-      pass: ratio >= 4.5,
+      pass: ratio >= required,
     });
+  }
+
+  // WCAG 1.4.11: a control edge needs 3:1 only where it is what identifies the control. Where
+  // the control's fill already separates from the ground (the fill-separation floor), the fill
+  // identifies it and the edge is not checked; a bare control ("none") has only its edge.
+  const controls = entry.spec.controls;
+  const pickMode = <T>(value: T | { light: T; dark: T }): T =>
+    typeof value === "object" && value !== null && "light" in value && "dark" in value
+      ? value[mode]
+      : (value as T);
+  const faceOf = (face: FaceExpr | "none"): Rgb | undefined => {
+    if (face === "none") return undefined;
+    if (typeof face === "object" && "surface" in face) {
+      const layer = entry.spec.surfaces[face.surface];
+      return resolveExprColor({ ...layer, ...layer[mode] }.background, entry, mode, vars);
+    }
+    return resolveExprColor(face, entry, mode, vars);
+  };
+  const edges: [string, ColorExpr | "none", Rgb | undefined][] = [
+    ["field.edge", pickMode(controls.field.edge.color), faceOf(pickMode(controls.field.ground))],
+    ["choice.edge", pickMode(controls.choice.edge.color), faceOf(pickMode(controls.choice.face))],
+  ];
+  for (const [name, expr, face] of edges) {
+    const edge = resolveExprColor(expr, entry, mode, vars);
+    if (!edge) continue;
+    for (const ground of ["background", "card"]) {
+      const groundRgb = ground in vars ? resolveCssValue(vars[ground]!, vars) : undefined;
+      if (!groundRgb) continue;
+      const base = parseColor(over(css(groundRgb), css(page)));
+      if (face) {
+        const painted = parseColor(over(css(face), css(base)));
+        if (Math.abs(lightness(painted) - lightness(base)) >= fillFloor) continue;
+      }
+      const ratio = ratioOn(edge, base);
+      results.push({
+        fg: name,
+        bg: ground,
+        required: NON_TEXT,
+        why: "a control edge that is the only boundary on the surface it sits on",
+        theme: entry.id,
+        mode,
+        ratio,
+        pass: ratio >= NON_TEXT,
+      });
+    }
   }
 
   for (const role of SURFACE_ROLES) {
@@ -160,12 +213,12 @@ export function themePairs(entry: AppTheme, mode: Mode): Result[] {
     results.push({
       fg: fgName,
       bg: `surface.${role}`,
-      required: 4.5,
+      required: TEXT,
       why: `text on ${role}`,
       theme: entry.id,
       mode,
       ratio,
-      pass: ratio >= 4.5,
+      pass: ratio >= TEXT,
     });
   }
 
@@ -188,12 +241,12 @@ export function themePairs(entry: AppTheme, mode: Mode): Result[] {
       results.push({
         fg: "feedback.press.accent.foreground",
         bg: "feedback.press.accent.background",
-        required: 4.5,
+        required: TEXT,
         why: "text on accent, pressed",
         theme: entry.id,
         mode,
         ratio,
-        pass: ratio >= 4.5,
+        pass: ratio >= TEXT,
       });
     }
   }

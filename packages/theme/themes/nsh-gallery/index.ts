@@ -450,6 +450,42 @@ export const baseSpec: ThemeSpec = {
     ],
     contrastWaivers: [
       {
+        fg: "field.edge",
+        bg: "background",
+        source:
+          "NSH Gallery quiet hairline: the `input` edge is the gallery's own look; the control fill does not separate from this ground, so the edge stays below 3:1",
+      },
+      {
+        fg: "field.edge",
+        bg: "card",
+        source:
+          "NSH Gallery quiet hairline: the `input` edge is the gallery's own look; the control fill does not separate from this ground, so the edge stays below 3:1",
+      },
+      {
+        fg: "choice.edge",
+        bg: "card",
+        source:
+          "NSH Gallery quiet hairline: the `input` edge is the gallery's own look; the control fill does not separate from this ground, so the edge stays below 3:1",
+      },
+      {
+        fg: "ring",
+        bg: "background",
+        source:
+          "NSH Gallery quiet hairline: the `input` edge and `ring` tone are the gallery's own decorative look, not a sole boundary or indicator",
+      },
+      {
+        fg: "ring",
+        bg: "card",
+        source:
+          "NSH Gallery quiet hairline: the `input` edge and `ring` tone are the gallery's own decorative look, not a sole boundary or indicator",
+      },
+      {
+        fg: "ring",
+        bg: "popover",
+        source:
+          "NSH Gallery quiet hairline: the `input` edge and `ring` tone are the gallery's own decorative look, not a sole boundary or indicator",
+      },
+      {
         fg: "brand",
         bg: "background",
         source:
