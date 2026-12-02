@@ -90,7 +90,7 @@ export type CodeBlockContentProps = Omit<
    */
   language?: string | null;
   /** Number each line. Default `false`.
-   * @default "false"
+   * @default false
    */
   lineNumbers?: boolean;
   /** The number of the first line, with `lineNumbers`: a snippet from the middle of a file. Default `1`.
@@ -98,7 +98,7 @@ export type CodeBlockContentProps = Omit<
    */
   startLine?: number;
   /** Wrap long lines instead of scrolling them sideways. Default `false`.
-   * @default "false"
+   * @default false
    */
   wrap?: boolean;
 };

@@ -263,16 +263,16 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on ever
 
 <!-- api:CodeBlockContent -->
 
-| Prop                | Type                                    | Default   |
-| ------------------- | --------------------------------------- | --------- |
-| `ref`               | `ViewRef \| ((view: ViewRef) => void)`  |           |
-| `selectable`        | `boolean`                               |           |
-| `onSelectionChange` | `(event: SelectionChangeEvent) => void` |           |
-| `children`          | `string \| JSX.Element`                 |           |
-| `language`          | `string \| null`                        |           |
-| `lineNumbers`       | `boolean`                               | `"false"` |
-| `startLine`         | `number`                                | `1`       |
-| `wrap`              | `boolean`                               | `"false"` |
+| Prop                | Type                                    | Default |
+| ------------------- | --------------------------------------- | ------- |
+| `ref`               | `ViewRef \| ((view: ViewRef) => void)`  |         |
+| `selectable`        | `boolean`                               |         |
+| `onSelectionChange` | `(event: SelectionChangeEvent) => void` |         |
+| `children`          | `string \| JSX.Element`                 |         |
+| `language`          | `string \| null`                        |         |
+| `lineNumbers`       | `boolean`                               | `false` |
+| `startLine`         | `number`                                | `1`     |
+| `wrap`              | `boolean`                               | `false` |
 
 <!-- /api -->
 
