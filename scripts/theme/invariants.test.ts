@@ -194,6 +194,15 @@ describe("validateThemeInvariants", () => {
     );
   });
 
+  test("rejects an iOS backdrop beside a glassEffect", () => {
+    const dead = patch({
+      surfaces: { glass: { material: { kind: "glass", ios: "thin" } } },
+    });
+    expect(validateThemeInvariants(dead)).toContainEqual(
+      expect.stringContaining("sets ios=thin beside a glassEffect"),
+    );
+  });
+
   test("rejects optics on a shader that reads none, and out-of-range optics", () => {
     const wrongKind = patch({
       surfaces: { glass: { effect: { kind: "acrylic-noise", optics: { bend: 2 } } } },

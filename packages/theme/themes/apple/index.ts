@@ -2,20 +2,20 @@
  * Apple HIG / UIKit theme (`systemBlue`, continuous corners, Liquid Glass) as a sparse Theme v5
  * override over `base` (`docs/theme.md`).
  */
-import { defineTheme, type IosBackdropMaterial, type MaterialSpec } from "../../schema";
+import { defineTheme, type MaterialSpec } from "../../schema";
 import { base } from "../nsh-gallery";
 
 /**
  * One Apple glass recipe. Deliberately omits `macos.backdrop` so macOS 26+ uses native
- * `NSGlassEffectView` (`glassEffect` + `glassTintColor`), while earlier macOS and web fall back to
- * `backdropFilter`. Specular is per appearance, so each mode carries a full material.
+ * `NSGlassEffectView` (`glassEffect`, with the layer's fill drawn under it), while earlier macOS
+ * and web fall back to `backdropFilter`. Specular is per appearance, so each mode carries a full
+ * material.
  */
 function appleGlass(
   glass: "regular" | "clear",
   blur: number,
   saturate: number,
   minOpacity: number,
-  ios: IosBackdropMaterial,
   mode: "light" | "dark",
 ): MaterialSpec {
   return {
@@ -24,7 +24,6 @@ function appleGlass(
     blur,
     saturate,
     minOpacity,
-    ios,
     specular: mode === "light" ? "oklch(1 0 0 / 0.55)" : "oklch(1 0 0 / 0.16)",
   };
 }
@@ -143,12 +142,12 @@ export const apple = defineTheme({
       light: {
         border: "transparent",
         shadow: ["edgeSurface", "sm"],
-        material: appleGlass("regular", 24, 1.8, 0.68, "thin", "light"),
+        material: appleGlass("regular", 24, 1.8, 0.68, "light"),
       },
       dark: {
         border: "transparent",
         shadow: ["edgeSurface", "sm"],
-        material: appleGlass("regular", 24, 1.8, 0.68, "thin", "dark"),
+        material: appleGlass("regular", 24, 1.8, 0.68, "dark"),
       },
     },
     plate: {
@@ -169,12 +168,12 @@ export const apple = defineTheme({
       light: {
         background: { color: "popover", alpha: 0.88 },
         shadow: "lg",
-        material: appleGlass("regular", 30, 1.9, 0.64, "regular", "light"),
+        material: appleGlass("regular", 30, 1.9, 0.64, "light"),
       },
       dark: {
         background: { color: "popover", alpha: 0.88 },
         shadow: "lg",
-        material: appleGlass("regular", 30, 1.9, 0.64, "regular", "dark"),
+        material: appleGlass("regular", 30, 1.9, 0.64, "dark"),
       },
     },
     modal: {
@@ -182,12 +181,12 @@ export const apple = defineTheme({
       light: {
         background: { color: "card", alpha: 0.9 },
         shadow: "xl",
-        material: appleGlass("regular", 36, 1.8, 0.72, "thick", "light"),
+        material: appleGlass("regular", 36, 1.8, 0.72, "light"),
       },
       dark: {
         background: { color: "popover", alpha: 0.9 },
         shadow: "xl",
-        material: appleGlass("regular", 36, 1.8, 0.72, "thick", "dark"),
+        material: appleGlass("regular", 36, 1.8, 0.72, "dark"),
       },
     },
     inverse: {
@@ -195,11 +194,11 @@ export const apple = defineTheme({
       border: "transparent",
       light: {
         shadow: "lg",
-        material: appleGlass("regular", 28, 1.8, 0.68, "regular", "light"),
+        material: appleGlass("regular", 28, 1.8, 0.68, "light"),
       },
       dark: {
         shadow: "lg",
-        material: appleGlass("regular", 28, 1.8, 0.68, "regular", "dark"),
+        material: appleGlass("regular", 28, 1.8, 0.68, "dark"),
       },
     },
     glass: {
@@ -219,11 +218,11 @@ export const apple = defineTheme({
       },
       light: {
         background: { color: "popover", alpha: 0.6 },
-        material: appleGlass("clear", 26, 2, 0.58, "ultraThin", "light"),
+        material: appleGlass("clear", 26, 2, 0.58, "light"),
       },
       dark: {
         background: { color: "popover", alpha: 0.6 },
-        material: appleGlass("clear", 26, 2, 0.58, "ultraThin", "dark"),
+        material: appleGlass("clear", 26, 2, 0.58, "dark"),
       },
     },
     accent: {

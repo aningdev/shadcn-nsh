@@ -459,6 +459,11 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
               `surfaces.${role}.${mode} material ${label} minOpacity=${specMaterial.minOpacity} outside [0.55, 1]`,
             );
           }
+          if (specMaterial.ios !== undefined && resolveMaterial(specMaterial).glassEffect) {
+            fail(
+              `surfaces.${role}.${mode} material ${label} sets ios=${specMaterial.ios} beside a glassEffect; the iOS backdrop is never read under the glass`,
+            );
+          }
         }
         const minOpacity = resolveMaterial(merged.material).minOpacity;
         const alpha = backgroundAlpha(merged.background, entry, mode);

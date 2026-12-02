@@ -59,7 +59,20 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 
 ## 材质与弹簧
 
-一个面可以要原生材质：`"glass"`、`"acrylic"`，或 `MaterialSpec`（`kind: "glass" | "acrylic" | "blur"`，以及 `blur`、`saturate`、`minOpacity`、`specular`、`glass: "regular" | "clear"`、`ios` 材质、`macos` backdrop）。macOS 26+ 上写出 `macos.backdrop` 会画 `NSVisualEffectView`，盖住 `NSGlassEffectView`；要原生 Liquid Glass 的主题就不写 `macos`，旧系统与 web 回落到 `backdropFilter`。
+一个面可以要原生材质：`"glass"`、`"acrylic"`，或 `MaterialSpec`（`kind: "glass" | "acrylic" | "blur"`，以及 `blur`、`saturate`、`minOpacity`、`specular`、`glass: "regular" | "clear"`、`ios` 材质、`macos` backdrop）。并不是每个值都到得了每个后端：
+
+| 值                        | web 与没有原生材质的平台                  | iOS 26+ / macOS 26+ 的原生材质                                                                                                                                    |
+| ------------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 填充（`background` 的 α） | 照写，压在 `backdropFilter` 上            | 画在玻璃下面，只有这一层；材质的 veil 再叠上去，所以读到的比 `minOpacity` 高。运行时只写 `backgroundColor`，不另写 `glassTintColor`：iOS 会把两者各叠一次（#632） |
+| `blur`                    | `backdropFilter` 的半径                   | 只是回退：`glassEffect` 下 NSH 不读它（类型里写明“give a glass view a blur to fall back to”），材质自带模糊                                                       |
+| `saturate`                | `saturate()`，只有这里生效                | 不读，系统材质自带饱和度                                                                                                                                          |
+| `glass: regular \| clear` | 不读，`backdropFilter` 照画，两者像素相同 | 选 `NSGlassEffectView` / `UIGlassEffect` 的样式                                                                                                                   |
+| `ios`                     | 不读                                      | 只在没有 `glassEffect` 的材质上读（`kind: "blur"`、acrylic）；与 `glassEffect` 同写时 `resolveMaterial` 丢掉它，`check:theme` 报错                                |
+| `macos.backdrop`          | 不读                                      | 写出即画 `NSVisualEffectView`，盖住 `NSGlassEffectView`；要原生 Liquid Glass 的主题不写它                                                                         |
+| `specular`                | `inset 0 1px 0` 发丝线                    | 同左；系统玻璃另有一圈自己的高光，主题关不掉，不在主题值里                                                                                                        |
+| `minOpacity`              | 不强制，只是主题给自己的填充下限          | 同左：填充照写，材质的 veil 不归它管                                                                                                                              |
+
+`windows.backdrop` 与 `android.elevation` 各只到自己的平台。旧系统与 web 回落到 `backdropFilter`。
 
 面上的着色器是 `effect.kind`：`liquid-glass`、`acrylic-noise`、`specular-rim`、`paper-grain`。`liquid-glass` 的光学量在 `effect.optics`，按物理量命名：`bevel`（斜面宽度，pt）、`bend`（弯折距离，pt）、`profile`（`convex` 或 `linear`）、`dispersion`（占 `bend` 的比例）、`rim`（亮边的 `width`（pt）与按明暗的 `shine`）。每个字段省略时取内置着色器的值（16pt / 4.5pt / `linear` / 0.7÷4.5 / 16pt / 0.65），所以不写 `optics` 的主题保持原样；`maxSampleOffset` 由 `bend × (1 + dispersion)` 取整得出。只有 `liquid-glass` 读这些值。着色器读不到视图的圆角（`nsh` 只给 `size` / `time` / `scale`），所以 `liquid-glass` 的角仍按 `min(min(w, h) × 0.28, 18)` 取，不随主题的 `radius` 与 `curve` 变。解析后的效果带 `sample`：`content`（画它的孩子）、`backdrop`（画视图背后）或 `none`（画在孩子下面）；组件按这个值选画法，不看 shader 源码文本。自定义 `wgsl` 用它已经读的图声明 `sample`，缺省随 `kind`。主题切换是 `motion.presets.themeSwitch`：`none` / `fade` / `dissolve` / `radial-wipe`。
 

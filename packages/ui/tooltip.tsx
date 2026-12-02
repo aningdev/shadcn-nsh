@@ -240,9 +240,6 @@ function tooltipLook(o?: TooltipLookOptions) {
       get glassEffect() {
         return surface("inverse").style.glassEffect;
       },
-      get glassTintColor() {
-        return surface("inverse").style.glassTintColor;
-      },
     } satisfies ViewStyle,
   };
 }

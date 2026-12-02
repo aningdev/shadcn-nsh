@@ -387,15 +387,18 @@ const results: string[] = [
         const shadow = layer.style.boxShadow;
         const shadowText = typeof shadow === "string" ? shadow : JSON.stringify(shadow ?? null);
         if (!shadowText.includes("inset 0 1px 0")) return `${name} shadow=${shadowText}`;
+        // The fill is the layer's one colour under the glass; the glass keeps the system's tint.
+        if (layer.style.backgroundColor === undefined) return `${name} fill`;
+        if (layer.style.glassTintColor !== undefined) return `${name} tint`;
       }
       if (glass.platformProps.macos !== undefined) {
         return `glass macos=${JSON.stringify(glass.platformProps.macos)}`;
       }
       if (overlay.platformProps.macos !== undefined) return "overlay macos";
       if (modal.platformProps.macos !== undefined) return "modal macos";
-      if (glass.platformProps.ios?.backdropMaterial !== "ultraThin") return "glass ios";
-      if (overlay.platformProps.ios?.backdropMaterial !== "regular") return "overlay ios";
-      if (modal.platformProps.ios?.backdropMaterial !== "thick") return "modal ios";
+      if (glass.platformProps.ios !== undefined) return "glass ios";
+      if (overlay.platformProps.ios !== undefined) return "overlay ios";
+      if (modal.platformProps.ios !== undefined) return "modal ios";
       if (motion.springCss({ stiffness: 360, damping: 30, mass: 1 }) !== "spring(360, 30)") {
         return "springCss mass 1";
       }
