@@ -6,7 +6,7 @@
  * 2. `metrics`  — pointer/touch dimensions, icon sizes, strokes, and per-role font weight/tracking
  * 3. `surfaces` — 11 semantic surface layers + per-appearance elevation scales (no finish-fields allowlist)
  * 4. `feedback` & `motion` — unified hover/press/focus/disabled feedback primitives and motion timings/presets
- * 5. `controls` — 13 sparse control recipes with numerical/degenerate defaults (no theme-ID branches)
+ * 5. `controls` — 14 sparse control recipes with numerical/degenerate defaults (no theme-ID branches)
  *
  * L1 `ThemeParadigm` (`paradigm.ts`) is an authoring shorthand. `defineTheme` expands it into these
  * L2 fields and does not store `paradigm` on the resolved `ThemeSpec`.
@@ -514,17 +514,28 @@ export interface ControlsSpec {
     };
     readonly checked: { readonly face: FaceExpr | "none" };
     readonly radioChecked: { readonly face: FaceExpr | "none" };
-    /** The checked radio's dot at rest. Checkbox marks do not read it. */
-    readonly mark: TieredOrFlat<number>;
-    /** The checked radio's dot under the pointer; omitted, it is `mark`. */
-    readonly markHover?: TieredOrFlat<number>;
-    /** The checked radio's dot while pressed; omitted, it is `mark`. */
-    readonly markPressed?: TieredOrFlat<number>;
+  };
+  /**
+   * The dot a checked radio draws, a progress step draws, and a slider thumb may draw inside it:
+   * one diameter at rest, under the pointer and while pressed. Shared by the controls that draw
+   * it, like `rail` is shared by slider and progress.
+   */
+  readonly indicator: {
+    readonly size: TieredOrFlat<number>;
+    /** Under the pointer; omitted, it is `size`. */
+    readonly hover?: TieredOrFlat<number>;
+    /** While pressed; omitted, it is `size`. */
+    readonly pressed?: TieredOrFlat<number>;
     /**
-     * A 1-point stroke inside the checked radio's dot, in one color all round (WinUI's glyph
-     * elevation border). Omitted or `"none"`, the dot has no stroke.
+     * A stroke inside the dot, in one color all round (WinUI's glyph elevation border). Omitted or
+     * `"none"`, the dot has no stroke.
      */
-    readonly markEdge?: ModeOrFlat<ColorExpr | "none">;
+    readonly edge?: EdgeSpec;
+    /**
+     * The slider thumb's inner dot; omitted, the thumb stays one disc. The radio's dot takes the
+     * plate's ink instead.
+     */
+    readonly color?: ModeOrFlat<ColorExpr>;
   };
   readonly switch: {
     readonly track: TieredOrFlat<readonly [number, number]>;
@@ -571,13 +582,6 @@ export interface ControlsSpec {
       readonly gradient?: ModeOrFlat<string | null>;
       readonly border: ModeOrFlat<ColorExpr | "none">;
       readonly shadow: ShadowExpr;
-      /** An accent dot drawn inside the outer disc. Omitted, the thumb stays one disc. */
-      readonly dot?: {
-        readonly size: TieredOrFlat<number>;
-        readonly hover?: TieredOrFlat<number>;
-        readonly pressed?: TieredOrFlat<number>;
-        readonly color: ModeOrFlat<ColorExpr>;
-      };
     };
   };
   readonly progress: {
@@ -838,6 +842,12 @@ function withParadigm(base: ThemeSpec, patch: ParadigmPatch): ThemeSpec {
   };
 }
 
+/**
+ * Merge a sparse token patch onto its parent. A patch that states a palette (`light` or `dark`)
+ * replaces the parent's derived colours with its own: `brand`, `tints` and `chart` are not
+ * inherited then, because they are computed for the new palette and have to be stated with it.
+ * A patch that states no palette keeps the parent's `brand`, `tints` and `chart`.
+ */
 function mergeTokens(base: TokensSpec, patch: ThemePatch["tokens"]): TokensSpec {
   const merged = deepMerge(base, patch);
   if (!patch?.light && !patch?.dark) return merged;

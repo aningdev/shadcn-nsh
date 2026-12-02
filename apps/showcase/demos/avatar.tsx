@@ -1,4 +1,4 @@
-import { alpha, colors, focusRing, hovered } from "@shadcn-nsh/theme";
+import { alpha, colors, feedback } from "@shadcn-nsh/theme";
 import { Trash2 } from "lucide";
 // Avatar: the official gallery's scene (`references/nsh/examples/gallery/demos/AvatarDemo.tsx`).
 // The picture, the initials and the identity colors are this library's `Avatar`. A stacked row
@@ -200,9 +200,9 @@ function Team(props: { last: { (): string; set: (value: string) => void } }) {
                   borderTopWidth: i() === 0 ? 0 : 1,
                   borderTopColor: colors.line,
                 }}
-                hoverStyle={hovered()}
+                hoverStyle={feedback.hoverStyle()}
                 activeStyle={{ backgroundColor: alpha(colors.foreground, 0.08) }}
-                focusVisibleStyle={focusRing()}
+                focusVisibleStyle={feedback.focusRing()}
               >
                 <Person
                   name={member().name}

@@ -3,7 +3,7 @@
 // with what it is about and opened by its own card (a phone) or button, and an inspector holding
 // what the last one resolved with. The parts register the text; `AlertDialogContent` shows the
 // system's alert.
-import { focusRing } from "@shadcn-nsh/theme";
+import { feedback } from "@shadcn-nsh/theme";
 import { mount, signal, Text, token, View } from "nsh";
 
 import {
@@ -170,7 +170,7 @@ function App() {
                 style={{ ...sectionSurface({ padded: true }), ...sink.transition }}
                 hoverStyle={{ backgroundColor: token("accent") }}
                 activeStyle={sink.activeStyle}
-                focusVisibleStyle={focusRing()}
+                focusVisibleStyle={feedback.focusRing()}
               >
                 <View style={{ gap: 2 }}>
                   <Text

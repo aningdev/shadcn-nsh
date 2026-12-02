@@ -16,7 +16,6 @@ import {
   colors,
   control,
   feedback,
-  focusRing,
   motion,
   rounded,
   shape,
@@ -640,7 +639,7 @@ function pickerLook(o?: PickerLookOptions) {
     // The border with the outline, which not every platform draws over it; `focus-visible` is above `hover` in the
     // states' order. Only for the keyboard: a click's focus, and the focus a closing list gives back, draw nothing.
     get focusVisibleStyle(): ViewStyle {
-      if (triggerIsButton()) return focusRing();
+      if (triggerIsButton()) return feedback.focusRing();
       const field = fieldDrawn(control("field"));
       const tone = fieldFocusTone(field, invalid());
       return terminal ? { borderColor: tone } : fieldFocusEdge(field, tone);

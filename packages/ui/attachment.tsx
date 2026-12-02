@@ -4,7 +4,7 @@
 import type { TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { context, Scroll, split, Text, token, View } from "nsh";
 
-import { alpha, colors, focusRing, hovered, rounded, tints, font, shape, stroke } from "../theme";
+import { alpha, colors, feedback, rounded, tints, font, shape, stroke } from "../theme";
 import { Button, type ButtonProps } from "./button";
 import { density } from "./lib/sizes";
 
@@ -250,8 +250,8 @@ export function AttachmentTrigger(props: AttachmentTriggerProps) {
       class={props.class}
       classList={props.classList}
       style={[attachmentLook().trigger, props.style ?? null]}
-      hoverStyle={[hovered(), props.hoverStyle ?? null]}
-      focusVisibleStyle={[focusRing(), props.focusVisibleStyle ?? null]}
+      hoverStyle={[feedback.hoverStyle(), props.hoverStyle ?? null]}
+      focusVisibleStyle={[feedback.focusRing(), props.focusVisibleStyle ?? null]}
     />
   );
 }

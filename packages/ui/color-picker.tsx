@@ -24,7 +24,6 @@ import {
 import {
   colors,
   feedback,
-  hovered,
   motion,
   rounded,
   terminal,
@@ -909,7 +908,7 @@ function joinedText(o?: { width?: number }): InputStyle {
 function FormatButton(props: { label: string }) {
   return (
     <View
-      hoverStyle={terminal ? undefined : hovered()}
+      hoverStyle={terminal ? undefined : feedback.hoverStyle()}
       style={{
         flexDirection: "row",
         alignItems: "center",

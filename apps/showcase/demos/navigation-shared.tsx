@@ -1,4 +1,4 @@
-import { animate, colors, focusRing, motion, rounded, shape } from "@shadcn-nsh/theme";
+import { animate, colors, feedback, motion, rounded, shape } from "@shadcn-nsh/theme";
 // The Navigation batch's shared bits (its files alone): the platform's line of a hint, the caption
 // row, the labeled switch a card's trailing edge shows, the settle an entrance animates with, and
 // the header bar the pages of a stack draw where the app draws headers (the desktops, the web) —
@@ -134,7 +134,7 @@ export function PageBar(props: {
           accessibilityLabel="Back"
           hitSlop={6}
           class="hover:bg-accent active:bg-accent"
-          focusVisibleStyle={focusRing()}
+          focusVisibleStyle={feedback.focusRing()}
           style={{
             height: 28,
             flexDirection: "row",

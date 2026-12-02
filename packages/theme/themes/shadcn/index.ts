@@ -5,6 +5,17 @@
 import { defineTheme } from "../../schema";
 import { base } from "../nsh-gallery";
 
+/** One elevation scale for both appearances: shadcn's shadows do not change between light and dark. */
+const elevation = {
+  sm: "0 1px 2px oklch(0 0 0 / 0.05)",
+  md: "0 1px 3px oklch(0 0 0 / 0.1), 0 1px 2px -1px oklch(0 0 0 / 0.1)",
+  lg: "0 4px 6px -1px oklch(0 0 0 / 0.1), 0 2px 4px -2px oklch(0 0 0 / 0.1)",
+  xl: "0 10px 15px -3px oklch(0 0 0 / 0.1), 0 4px 6px -4px oklch(0 0 0 / 0.1)",
+  inset: null,
+  edgeSurface: null,
+  edgeAccent: null,
+} as const;
+
 export const shadcn = defineTheme({
   id: "shadcn",
   label: "shadcn neutral",
@@ -73,26 +84,7 @@ export const shadcn = defineTheme({
       ],
     },
   },
-  elevation: {
-    light: {
-      sm: "0 1px 2px oklch(0 0 0 / 0.05)",
-      md: "0 1px 3px oklch(0 0 0 / 0.1), 0 1px 2px -1px oklch(0 0 0 / 0.1)",
-      lg: "0 4px 6px -1px oklch(0 0 0 / 0.1), 0 2px 4px -2px oklch(0 0 0 / 0.1)",
-      xl: "0 10px 15px -3px oklch(0 0 0 / 0.1), 0 4px 6px -4px oklch(0 0 0 / 0.1)",
-      inset: null,
-      edgeSurface: null,
-      edgeAccent: null,
-    },
-    dark: {
-      sm: "0 1px 2px oklch(0 0 0 / 0.05)",
-      md: "0 1px 3px oklch(0 0 0 / 0.1), 0 1px 2px -1px oklch(0 0 0 / 0.1)",
-      lg: "0 4px 6px -1px oklch(0 0 0 / 0.1), 0 2px 4px -2px oklch(0 0 0 / 0.1)",
-      xl: "0 10px 15px -3px oklch(0 0 0 / 0.1), 0 4px 6px -4px oklch(0 0 0 / 0.1)",
-      inset: null,
-      edgeSurface: null,
-      edgeAccent: null,
-    },
-  },
+  elevation: { light: elevation, dark: elevation },
   surfaces: {
     chrome: {
       light: { background: "oklch(0.985 0 0)", border: "border" },
@@ -175,8 +167,8 @@ export const shadcn = defineTheme({
       corner: { pointer: 4, touch: 6 },
       shade: "none",
       radioChecked: { face: "none" },
-      mark: { pointer: 8, touch: 10 },
     },
+    indicator: { size: { pointer: 8, touch: 10 } },
     switch: {
       track: { pointer: [32, 18] },
       trackOffFace: { light: "input", dark: "oklch(0.28969 0 0)" },

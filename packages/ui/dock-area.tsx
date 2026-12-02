@@ -20,7 +20,7 @@ import {
   type DockTarget,
 } from "nsh/base";
 
-import { colors, focusRing, stroke, surface, terminal } from "../theme";
+import { colors, feedback, stroke, surface, terminal } from "../theme";
 import { pressedClass } from "./lib/feedback";
 import { touchSlop } from "./lib/motion";
 import { joinClass } from "./lib/utils";
@@ -129,7 +129,7 @@ export function DockTab(props: {
           class={dockTabCloseClass()}
           // 20: the close button's `size-5`, so a finger gets the full touch target.
           hitSlop={touchSlop(20)}
-          focusVisibleStyle={focusRing()}
+          focusVisibleStyle={feedback.focusRing()}
           onPress={() => props.onClose?.()}
         >
           <Text class="text-muted-foreground text-[13px]">×</Text>

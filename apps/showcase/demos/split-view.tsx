@@ -1,4 +1,4 @@
-import { alpha, colors, focusRing, hovered, rounded, shape } from "@shadcn-nsh/theme";
+import { alpha, colors, feedback, rounded, shape } from "@shadcn-nsh/theme";
 // SplitView: the official gallery's mail scene
 // (`references/nsh/examples/gallery/demos/SplitViewDemo.tsx`) in three columns — the mailboxes, a
 // mailbox's messages, the message, which pushes a reply — each a stack of its own. The columns,
@@ -130,8 +130,8 @@ function HeaderButton(props: {
       role="button"
       accessibilityLabel={props.label}
       hitSlop={6}
-      hoverStyle={hovered()}
-      focusVisibleStyle={focusRing()}
+      hoverStyle={feedback.hoverStyle()}
+      focusVisibleStyle={feedback.focusRing()}
       style={{
         height: 28,
         flexDirection: "row",
@@ -161,8 +161,8 @@ function MailboxRow(props: { mailbox: Mailbox; selected: boolean; onPress: () =>
       role="button"
       accessibilityLabel={props.mailbox.title}
       accessibilityState={{ selected: props.selected }}
-      hoverStyle={props.selected ? undefined : hovered()}
-      focusVisibleStyle={focusRing()}
+      hoverStyle={props.selected ? undefined : feedback.hoverStyle()}
+      focusVisibleStyle={feedback.focusRing()}
       style={{
         height: density.row - (platform.desktop ? 6 : 0),
         flexDirection: "row",
@@ -219,8 +219,8 @@ function MessageRow(props: {
       role="button"
       accessibilityLabel={`${m.from}, ${m.subject}`}
       accessibilityState={{ selected: props.selected }}
-      hoverStyle={props.selected ? undefined : hovered()}
-      focusVisibleStyle={focusRing()}
+      hoverStyle={props.selected ? undefined : feedback.hoverStyle()}
+      focusVisibleStyle={feedback.focusRing()}
       style={{
         flexDirection: "row",
         gap: 10,

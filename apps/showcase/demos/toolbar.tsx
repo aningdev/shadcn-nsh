@@ -13,7 +13,7 @@ import {
   colors,
   controlHeight,
   surface,
-  hovered,
+  feedback,
   motion,
   terminal,
   TERMINAL_GAP,
@@ -1065,7 +1065,9 @@ function Palette() {
                 }}
                 // The thumb shows the chosen tool (a terminal's band is the on fill); no hover over it.
                 pressedStyle={terminal ? surface("accent").style : undefined}
-                hoverStyle={tool() === t().value || t().value === "eraser" ? undefined : hovered()}
+                hoverStyle={
+                  tool() === t().value || t().value === "eraser" ? undefined : feedback.hoverStyle()
+                }
               >
                 <ToolIcon
                   icon={t().icon}

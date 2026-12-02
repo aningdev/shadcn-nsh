@@ -9,7 +9,6 @@ import {
   colors,
   control,
   feedback,
-  focusRing,
   follow,
   metrics,
   motion,
@@ -121,7 +120,7 @@ export function Checkbox(props: CheckboxProps) {
       hoverStyle={[card?.hoverStyle ?? null, props.hoverStyle ?? null]}
       activeStyle={[card?.activeStyle ?? null, props.activeStyle ?? null]}
       focusVisibleStyle={[
-        card ? card.focusVisibleStyle : choiceInvalidFocus(field.invalid(), focusRing()),
+        card ? card.focusVisibleStyle : choiceInvalidFocus(field.invalid(), feedback.focusRing()),
         props.focusVisibleStyle ?? null,
       ]}
       disabledStyle={

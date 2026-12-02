@@ -13,9 +13,8 @@ import {
   alpha,
   colors,
   surface,
-  focusRing,
+  feedback,
   follow,
-  hovered,
   motion,
   rounded,
   terminal,
@@ -759,7 +758,7 @@ export function ChatDemo() {
                 <Pressable
                   onPress={() => play(s.id)}
                   accessibilityLabel={s.chip}
-                  hoverStyle={hovered()}
+                  hoverStyle={feedback.hoverStyle()}
                 >
                   <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 16 }}>
                     <Text
@@ -806,7 +805,7 @@ export function ChatDemo() {
                   <Pressable
                     onPress={() => play(s.id)}
                     accessibilityLabel={s.chip}
-                    hoverStyle={hovered()}
+                    hoverStyle={feedback.hoverStyle()}
                   >
                     <View
                       style={{
@@ -1049,9 +1048,9 @@ export function ChatDemo() {
                           height: 48,
                           paddingHorizontal: 16,
                         }}
-                        hoverStyle={hovered()}
+                        hoverStyle={feedback.hoverStyle()}
                         activeStyle={{ backgroundColor: alpha(colors.foreground, 0.06) }}
-                        focusVisibleStyle={focusRing()}
+                        focusVisibleStyle={feedback.focusRing()}
                       >
                         <Glyph
                           name={row().glyph}
@@ -1217,7 +1216,7 @@ export function ChatDemo() {
                   }}
                   hoverStyle={{ opacity: 0.86 }}
                   activeStyle={pressSink({ scale: 0.9 }).activeStyle}
-                  focusVisibleStyle={focusRing()}
+                  focusVisibleStyle={feedback.focusRing()}
                 >
                   <Icon icon={Square} size={16} tint={colors.primaryForeground} />
                 </View>
@@ -1296,7 +1295,7 @@ export function ChatDemo() {
                 }}
                 hoverStyle={chosen() ? undefined : { backgroundColor: colors.card }}
                 activeStyle={{ backgroundColor: token("accent") }}
-                focusVisibleStyle={focusRing()}
+                focusVisibleStyle={feedback.focusRing()}
               >
                 <Text
                   style={{

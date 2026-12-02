@@ -327,11 +327,11 @@ export const winui = defineTheme({
     default: { duration: 250, easing: "decelerate" },
     slow: { duration: 333, easing: "decelerate" },
     // zeta = damping / (2 * sqrt(stiffness * mass)) stays at or above 1: no overshoot.
-    spring: { stiffness: 500, damping: 46, mass: 1 },
+    spring: { stiffness: 500, damping: 46 },
     springs: {
-      snappy: { stiffness: 650, damping: 52, mass: 1 },
-      smooth: { stiffness: 420, damping: 42, mass: 1 },
-      bouncy: { stiffness: 360, damping: 40, mass: 1 },
+      snappy: { stiffness: 650, damping: 52 },
+      smooth: { stiffness: 420, damping: 42 },
+      bouncy: { stiffness: 360, damping: 40 },
     },
     presets: {
       popoverEnter: { fromScale: 0.98, fromY: -6, spring: "smooth" },
@@ -371,13 +371,19 @@ export const winui = defineTheme({
       edge: { color: "input", disabled: "input" },
       checked: { face: "primary" },
       radioChecked: { face: "primary" },
-      // RadioButton_themeresources.xaml: CheckGlyph 12 at rest, 14 pointer-over, 10 pressed.
-      mark: { pointer: 12, touch: 14 },
-      markHover: { pointer: 14, touch: 16 },
-      markPressed: { pointer: 10, touch: 12 },
-      // CheckGlyph's CircleElevationBorderBrush: a 1px stroke inside the dot. One color all round,
-      // the ControlStrokeColorDefault the slider's knob edge takes, for the brush's gradient.
-      markEdge: { light: "oklch(0 0 0 / 0.059)", dark: "oklch(1 0 0 / 0.071)" },
+    },
+    // RadioButton_themeresources.xaml: CheckGlyph 12 at rest, 14 pointer-over, 10 pressed; the
+    // Slider thumb's inner dot is the same dot. CircleElevationBorderBrush strokes it 1px inside
+    // one color all round, the ControlStrokeColorDefault the slider's knob edge takes.
+    indicator: {
+      size: { pointer: 12, touch: 14 },
+      hover: { pointer: 14, touch: 16 },
+      pressed: { pointer: 10, touch: 12 },
+      edge: {
+        width: 1,
+        color: { light: "oklch(0 0 0 / 0.059)", dark: "oklch(1 0 0 / 0.071)" },
+      },
+      color: "primary",
     },
     switch: {
       track: { pointer: [40, 20], touch: [44, 22] },
@@ -410,19 +416,13 @@ export const winui = defineTheme({
         // 22 all told, a 1 + 4 ring around the 12 dot as WinUI's. It stays put while pointer-over
         // and pressed change the inner dot (12 / 14 / 10).
         size: { pointer: 20, touch: 26 },
-        pressed: { pointer: 20, touch: 26 },
+        pressed: "same",
         // ControlSolidFillColorDefault: light #FFFFFF, dark #454545.
         background: { dark: "oklch(0.39042 0 0)" },
         gradient: null,
         // The raised control's bevel, the same edge a WinUI button uses for ControlElevationBorder.
         border: { light: "oklch(0 0 0 / 0.059)", dark: "oklch(1 0 0 / 0.071)" },
         shadow: null,
-        dot: {
-          size: { pointer: 12, touch: 16 },
-          hover: { pointer: 14, touch: 18 },
-          pressed: { pointer: 10, touch: 14 },
-          color: "primary",
-        },
       },
     },
     progress: {

@@ -17,7 +17,7 @@ import {
   alpha,
   chart,
   colors,
-  focusRing,
+  feedback,
   rounded,
   toneColor,
   type Tone,
@@ -1208,7 +1208,7 @@ function Revenue() {
             pointer: { stiffness: 420, damping: 40 },
           }}
           onHoverChange={({ index }) => hover.set(index)}
-          focusVisibleStyle={{ ...focusRing(4), borderRadius: RING / 2 }}
+          focusVisibleStyle={{ ...feedback.focusRing(4), borderRadius: RING / 2 }}
           style={{ width: RING, height: RING }}
           colorScale={{ type: "ordinal", range: palette() }}
         >
@@ -1455,7 +1455,7 @@ function Sales() {
           // The band of the month under the pointer: a faint tint over it.
           crossLine="band"
           onHoverChange={({ index }) => hover.set(index)}
-          focusVisibleStyle={focusRing(4)}
+          focusVisibleStyle={feedback.focusRing(4)}
           style={{ height: SALES_HEIGHT, marginRight: AXIS + 8, marginBottom: BELOW }}
         >
           <Grid y={[40, 80, 120]} style={plotGrid()} />
@@ -1686,7 +1686,7 @@ function Bridge() {
           }}
           crossLine="band"
           onHoverChange={({ index }) => hover.set(index)}
-          focusVisibleStyle={focusRing(4)}
+          focusVisibleStyle={feedback.focusRing(4)}
           style={{ height: BRIDGE_HEIGHT, marginRight: AXIS + 8, marginBottom: BELOW }}
         >
           <Grid y={[40, 80, 120]} style={plotGrid()} />
@@ -1967,7 +1967,7 @@ function Funnel() {
             crossLineClass="w-full h-full"
             crossLineStyle={{ backgroundColor: alpha(colors.foreground, 0.045), borderRadius: 6 }}
             onHoverChange={({ index }) => hover.set(index)}
-            focusVisibleStyle={focusRing(4)}
+            focusVisibleStyle={feedback.focusRing(4)}
             style={{ height: FUNNEL_HEIGHT }}
           >
             {/* The necks, beside the bars: from one bar's ends to the next one's, curving through the gap. Their
@@ -2340,7 +2340,7 @@ function Candles() {
           crossLineClass="w-full h-full"
           crossLineStyle={{ backgroundColor: alpha(colors.foreground, 0.06) }}
           onHoverChange={followTo("price")}
-          focusVisibleStyle={focusRing(4)}
+          focusVisibleStyle={feedback.focusRing(4)}
           style={{ height: PRICE_HEIGHT, marginRight: GUTTER }}
         >
           <Grid y={grid()} style={plotGrid()} />
@@ -2406,7 +2406,7 @@ function Candles() {
           crossLineClass="w-full h-full"
           crossLineStyle={{ backgroundColor: alpha(colors.foreground, 0.06) }}
           onHoverChange={followTo("volume")}
-          focusVisibleStyle={focusRing(4)}
+          focusVisibleStyle={feedback.focusRing(4)}
           style={{ height: VOLUME_HEIGHT, marginRight: GUTTER, marginBottom: BELOW }}
         >
           {/* A day's volume in one of two series, so each takes its tone, faded under the candles'. */}
@@ -2807,7 +2807,7 @@ function RiskReturn() {
               `${shown()!.name}: ${pct(shown()!.ret)} return, ${fixed(shown()!.vol, 1)}% volatility, Sharpe ${fixed(sharpe(shown()!))}`,
           }}
           onHoverChange={({ index }) => hover.set(index)}
-          focusVisibleStyle={focusRing(4)}
+          focusVisibleStyle={feedback.focusRing(4)}
           style={{ height: RISK_HEIGHT, marginRight: AXIS + 8, marginBottom: BELOW }}
         >
           <Grid x={VOL_TICKS} y={RET_TICKS} style={plotGrid()} />
@@ -3107,7 +3107,7 @@ function Targets() {
           crossLineClass="w-full h-full"
           crossLineStyle={{ backgroundColor: alpha(colors.foreground, 0.04), borderRadius: 6 }}
           onHoverChange={({ index }) => hover.set(index)}
-          focusVisibleStyle={focusRing(4)}
+          focusVisibleStyle={feedback.focusRing(4)}
           style={{ height: height(), marginLeft: 44, marginBottom: BELOW }}
         >
           <Grid x={UPSIDE_TICKS.filter((v) => v !== 0)} style={plotGrid()} />
@@ -3406,7 +3406,7 @@ function VolumePrice() {
           backgroundColor: colors.card,
         }}
         onHoverChange={({ index }) => hover.set(index)}
-        focusVisibleStyle={focusRing(4)}
+        focusVisibleStyle={feedback.focusRing(4)}
         style={{ height: TAPE_HEIGHT, marginLeft: SIDE, marginRight: SIDE, marginBottom: BELOW }}
       >
         {/* No values: the lines follow the aligned steps both axes share. */}
@@ -3576,7 +3576,7 @@ function Margins() {
         crossLineClass="w-full h-full"
         crossLineStyle={{ backgroundColor: alpha(colors.foreground, 0.05) }}
         onHoverChange={({ index }) => hover.set(index)}
-        focusVisibleStyle={focusRing(4)}
+        focusVisibleStyle={feedback.focusRing(4)}
         style={{
           height: MARGIN_HEIGHT,
           marginLeft: SIDE,
@@ -3748,7 +3748,7 @@ function Factors() {
               `${shown()!.name}: ${shown()!.ours}, ${benchName().toLowerCase()} ${theirs()}`,
           }}
           onHoverChange={({ index }) => hover.set(index)}
-          focusVisibleStyle={{ ...focusRing(4), borderRadius: RADAR / 2 }}
+          focusVisibleStyle={{ ...feedback.focusRing(4), borderRadius: RADAR / 2 }}
           style={{ width: RADAR, height: RADAR, marginHorizontal: 40, marginVertical: 10 }}
         >
           <RadialGrid rings={[25, 50, 75]} outerRadius={RADAR_RIM} style={plotGrid()} />
@@ -4066,7 +4066,7 @@ function Correlation() {
             text: shown() && `${shown()!.a} and ${shown()!.b}: ${coefficient(shown()!.r)}`,
           }}
           onHoverChange={({ index }) => hover.set(index)}
-          focusVisibleStyle={focusRing(4)}
+          focusVisibleStyle={feedback.focusRing(4)}
           style={{ aspectRatio: 1, marginLeft: compact() ? 34 : 40, marginTop: 20 }}
         >
           <Cell
@@ -4277,7 +4277,7 @@ function Seasonality() {
             text: shown() && `${shown()!.month} ${shown()!.year}: ${pct(shown()!.ret)}`,
           }}
           onHoverChange={({ index }) => hover.set(index)}
-          focusVisibleStyle={focusRing(4)}
+          focusVisibleStyle={feedback.focusRing(4)}
           style={{
             height: CAL_YEARS.length * (compact() ? 22 : 27),
             marginLeft: gutter(),
@@ -4508,7 +4508,7 @@ function Activity() {
               shown() && `${shown()!.day} ${shown()!.slot}: ${thousands(shown()!.trades)} trades`,
           }}
           onHoverChange={({ index }) => hover.set(index)}
-          focusVisibleStyle={focusRing(4)}
+          focusVisibleStyle={feedback.focusRing(4)}
           style={{ height: WEEKDAYS.length * (compact() ? 24 : 28), marginLeft: 36, marginTop: 20 }}
         >
           <Cell
@@ -4710,7 +4710,7 @@ function Flows() {
                 : `${ACCOUNTS[hover()!].name}: ${billions(through(quarter(), hover()!))}, ${margin(hover()!)} of revenue`,
           }}
           onHoverChange={({ index }) => hover.set(index)}
-          focusVisibleStyle={focusRing(4)}
+          focusVisibleStyle={feedback.focusRing(4)}
           // Room for the segments' names left of them, the results' right
           // and the rest's above: the chart's own margins.
           style={{
@@ -4956,7 +4956,7 @@ function MarketMap() {
           text: shown() && `${shown()!.name}: ${pct(readout().value, 2)}, ${readout().note}`,
         }}
         onHoverChange={({ index }) => hover.set(index)}
-        focusVisibleStyle={focusRing(4)}
+        focusVisibleStyle={feedback.focusRing(4)}
         style={{ height: MAP_HEIGHT, marginTop: size.gap + 4 }}
       >
         <Treemap
@@ -5148,7 +5148,7 @@ function Allocation() {
             `${shown()!.name}: ${kUsd(valueOf(shown()!))}, ${weight(valueOf(shown()!))} of the portfolio`,
         }}
         onHoverChange={({ index }) => tip.set(index)}
-        focusVisibleStyle={focusRing(4)}
+        focusVisibleStyle={feedback.focusRing(4)}
         style={{ height: ALLOCATION_HEIGHT, marginTop: size.gap + 4 }}
       >
         <Treemap

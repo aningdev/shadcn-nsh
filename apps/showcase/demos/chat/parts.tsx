@@ -6,7 +6,7 @@ import {
   alpha,
   colors,
   surface,
-  focusRing,
+  feedback,
   rounded,
   type Tone,
   toneColor,
@@ -110,7 +110,7 @@ export function ActionButton(props: {
       }}
       hoverStyle={{ opacity: 0.72 }}
       activeStyle={pressSink({ scale: 0.85 }).activeStyle}
-      focusVisibleStyle={focusRing()}
+      focusVisibleStyle={feedback.focusRing()}
     >
       <Glyph
         name={props.glyph}
@@ -415,7 +415,7 @@ export function ErrorRow(props: { message: string; onRetry: () => void }) {
         }}
         hoverStyle={{ opacity: 0.86 }}
         activeStyle={pressSink().activeStyle}
-        focusVisibleStyle={focusRing()}
+        focusVisibleStyle={feedback.focusRing()}
       >
         <Glyph name="regenerate" size={14} tint={colors.primaryForeground} />
         <Text style={{ fontSize: 13, fontWeight: "600", color: colors.primaryForeground }}>

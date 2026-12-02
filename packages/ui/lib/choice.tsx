@@ -8,7 +8,6 @@ import {
   colors,
   control,
   feedback,
-  focusRing,
   motion,
   rounded,
   shape,
@@ -209,7 +208,7 @@ export function choiceTileLook(on: Live<boolean>, o?: ChoiceTileOptions): Choice
       return sink.activeStyle;
     },
     get focusVisibleStyle(): ViewStyle {
-      return choiceInvalidFocus(!!read(o?.invalid), focusRing());
+      return choiceInvalidFocus(!!read(o?.invalid), feedback.focusRing());
     },
     get disabledStyle(): ViewStyle {
       return { opacity: feedback.disabled.contentOpacity };

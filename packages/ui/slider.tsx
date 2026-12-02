@@ -251,17 +251,18 @@ function sliderLook(o: SliderLookOptions = {}) {
           : sx === sy
             ? `active:scale-[${sx}]`
             : `active:scale-x-[${sx}] active:scale-y-[${sy}]`;
-      // A disc with its own dot (WinUI): the disc is the border, the dot is the fill. Hover and
-      // press change the border's width, so the dot grows and shrinks inside a disc that stays put.
-      // The resting width is a class too: a style outranks a class, so a width in `thumbStyle`
-      // would hold against the hover and press variants.
-      if (h.dot) {
-        const rim = (dot: number) => (h.knobWidth - dot) / 2;
+      // A disc with its own dot (WinUI): the disc is the border, the dot is the shared
+      // `indicator`'s fill. Hover and press change the border's width, so the dot grows and shrinks
+      // inside a disc that stays put. The resting width is a class too: a style outranks a class, so
+      // a width in `thumbStyle` would hold against the hover and press variants.
+      const dot = control("indicator");
+      if (dot.color !== null) {
+        const rim = (size: number) => (h.knobWidth - size) / 2;
         return [
-          `rounded-full border-solid border-[${rim(h.dot.size)}px]`,
+          `rounded-full border-solid border-[${rim(dot.size)}px]`,
           fade,
-          h.dot.hover === h.dot.size ? "" : `hover:border-[${rim(h.dot.hover)}px]`,
-          h.dot.pressed === h.dot.size ? "" : `active:border-[${rim(h.dot.pressed)}px]`,
+          dot.hover === dot.size ? "" : `hover:border-[${rim(dot.hover)}px]`,
+          dot.pressed === dot.size ? "" : `active:border-[${rim(dot.pressed)}px]`,
           ring,
         ]
           .filter(Boolean)
@@ -271,11 +272,12 @@ function sliderLook(o: SliderLookOptions = {}) {
     },
     get thumbStyle(): ViewStyle {
       const h = slots();
-      if (h.dot) {
+      const dot = control("indicator");
+      if (dot.color !== null) {
         return {
           width: h.knobWidth,
           height: h.knobHeight,
-          backgroundColor: h.dot.color,
+          backgroundColor: dot.color,
           borderColor: h.knobStyle.backgroundColor,
           boxShadow: outerEdge(h.knobEdgeColor ?? undefined, h.knobShadow, EDGE_WIDTH),
         };

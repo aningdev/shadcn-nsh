@@ -2,7 +2,7 @@
 // each a NavStack — the folders, a folder's notes, the note. The columns, their headers and the
 // sidebar button are this library's. Where the window is compact one column shows, and choosing a
 // row brings the next column in front. A window too narrow for three columns starts on two.
-import { alpha, colors, focusRing, hovered, rounded, shape } from "@shadcn-nsh/theme";
+import { alpha, colors, feedback, rounded, shape } from "@shadcn-nsh/theme";
 import { ChevronLeft } from "lucide";
 import { horizontalSizeClass, mount, Scroll, signal, Text, View, windowSize } from "nsh";
 
@@ -56,8 +56,8 @@ function BackButton(props: { title: string; onPress: () => void }) {
       role="button"
       accessibilityLabel={`Back to ${props.title}`}
       hitSlop={6}
-      hoverStyle={hovered()}
-      focusVisibleStyle={focusRing()}
+      hoverStyle={feedback.hoverStyle()}
+      focusVisibleStyle={feedback.focusRing()}
       style={{
         height: 28,
         flexDirection: "row",
@@ -84,8 +84,8 @@ function Row(props: { title: string; selected: boolean; onPress: () => void }) {
       role="button"
       accessibilityLabel={props.title}
       accessibilityState={{ selected: props.selected }}
-      hoverStyle={props.selected ? undefined : hovered()}
-      focusVisibleStyle={focusRing()}
+      hoverStyle={props.selected ? undefined : feedback.hoverStyle()}
+      focusVisibleStyle={feedback.focusRing()}
       style={{
         paddingHorizontal: 12,
         paddingVertical: 8,

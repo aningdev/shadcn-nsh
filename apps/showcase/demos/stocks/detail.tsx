@@ -2,7 +2,6 @@ import {
   colors,
   feedback,
   surface,
-  focusRing,
   TERMINAL_COLUMN,
   TERMINAL_GAP,
   TERMINAL_ROW,
@@ -404,7 +403,7 @@ function PauseButton(props: { market: Market }) {
       accessibilityLabel={label()}
       hoverStyle={props.market.running() ? feedback.hoverSurface() : { opacity: 0.94 }}
       activeStyle={pressSink({ scale: 0.97 }).activeStyle}
-      focusVisibleStyle={focusRing()}
+      focusVisibleStyle={feedback.focusRing()}
       style={{
         width: 32,
         height: 32,

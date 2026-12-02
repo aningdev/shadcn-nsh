@@ -103,25 +103,25 @@ test("double focus, timing motion, state-layer inks and platform material follow
 
   await app.press("text:Apple");
   expect(readJson("motionPresets")).toEqual({
-    pop: { scale: 0.94, y: -4, spring: { stiffness: 340, damping: 34, mass: 1 } },
-    dlg: { scale: 0.94, y: 8, spring: { stiffness: 380, damping: 26, mass: 1 } },
-    glide: { dur: 150, spring: { stiffness: 520, damping: 34, mass: 1 } },
+    pop: { scale: 0.94, y: -4, spring: { stiffness: 340, damping: 34 } },
+    dlg: { scale: 0.94, y: 8, spring: { stiffness: 380, damping: 26 } },
+    glide: { dur: 150, spring: { stiffness: 520, damping: 34 } },
     switch: { kind: "dissolve", duration: 240, shader: "shader" },
   });
 
   await app.press("text:Material");
   expect(readJson("motionPresets")).toEqual({
-    pop: { scale: 0.96, y: -4, spring: { stiffness: 360, damping: 38, mass: 1 } },
-    dlg: { scale: 0.94, y: 8, spring: { stiffness: 320, damping: 22, mass: 1 } },
-    glide: { dur: 150, spring: { stiffness: 520, damping: 32, mass: 1 } },
+    pop: { scale: 0.96, y: -4, spring: { stiffness: 360, damping: 38 } },
+    dlg: { scale: 0.94, y: 8, spring: { stiffness: 320, damping: 22 } },
+    glide: { dur: 150, spring: { stiffness: 520, damping: 32 } },
     switch: { kind: "radial-wipe", duration: 320, shader: "shader" },
   });
 
   await app.press("text:WinUI");
   expect(readJson("motionPresets")).toEqual({
-    pop: { scale: 0.98, y: -6, spring: { stiffness: 420, damping: 42, mass: 1 } },
-    dlg: { scale: 1.05, y: 0, spring: { stiffness: 360, damping: 40, mass: 1 } },
-    glide: { dur: 167, spring: { stiffness: 650, damping: 52, mass: 1 } },
+    pop: { scale: 0.98, y: -6, spring: { stiffness: 420, damping: 42 } },
+    dlg: { scale: 1.05, y: 0, spring: { stiffness: 360, damping: 40 } },
+    glide: { dur: 167, spring: { stiffness: 650, damping: 52 } },
     switch: { kind: "fade", duration: 167, shader: null },
   });
 

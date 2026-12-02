@@ -3,7 +3,7 @@
 import type { JSX, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { split, View } from "nsh";
 
-import { colors, dimmed, font } from "../theme";
+import { colors, feedback, font } from "../theme";
 import { joinFieldState } from "./lib/field-state";
 import { pressLabelTarget, useLabelPublish } from "./lib/label-target";
 import { controlSize } from "./lib/sizes";
@@ -102,7 +102,7 @@ function labelLook(o?: LabelLookOptions): LabelLook {
         flexDirection: "row",
         alignItems: "center",
         gap: 8,
-        opacity: o?.disabled ? dimmed.disabled : 1,
+        opacity: o?.disabled ? feedback.disabled.contentOpacity : 1,
       };
     },
     get text(): TextStyle {

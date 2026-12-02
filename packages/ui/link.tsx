@@ -5,7 +5,7 @@ import type { JSX, ViewStyle } from "nsh";
 import { platform, split, Text, View } from "nsh";
 import { Link as BaseLink, type LinkProps as BaseLinkProps } from "nsh/base";
 
-import { alpha, colors, focusRing, font } from "../theme";
+import { alpha, colors, feedback, font } from "../theme";
 import { pressedClass } from "./lib/feedback";
 import { ExternalLink, Icon } from "./lib/icons";
 import { motionClass } from "./lib/motion";
@@ -132,7 +132,7 @@ function linkLook(o?: { inline?: boolean }) {
   return {
     class: `group flex-row items-center gap-1 rounded-(--radius-md) ${pressedClass()} ${colorTransition()} ${o?.inline ? "align-text-bottom" : "self-start"}`,
     get focusVisibleStyle(): ViewStyle {
-      return focusRing(2);
+      return feedback.focusRing(2);
     },
   };
 }

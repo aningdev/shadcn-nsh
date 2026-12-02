@@ -4,7 +4,7 @@
 import {
   colors,
   surface,
-  focusRing,
+  feedback,
   rounded,
   terminal,
   TERMINAL_COLUMN,
@@ -90,7 +90,7 @@ function PhotoRow(props: { photo: Photo }) {
       accessibilityLabel={props.photo.title}
       hoverStyle={{ opacity: 0.86 }}
       activeStyle={pressSink({ scale: 0.985 }).activeStyle}
-      focusVisibleStyle={focusRing()}
+      focusVisibleStyle={feedback.focusRing()}
       style={{
         height: 76,
         flexDirection: "row",
@@ -164,7 +164,7 @@ function PhotoTile(props: { photo: Photo }) {
       accessibilityLabel={props.photo.title}
       hoverStyle={{ backgroundColor: colors.card }}
       activeStyle={pressSink({ scale: 0.97 }).activeStyle}
-      focusVisibleStyle={focusRing()}
+      focusVisibleStyle={feedback.focusRing()}
       style={{
         padding: 6,
         gap: 8,

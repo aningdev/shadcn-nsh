@@ -10,7 +10,7 @@ import {
   type RadioProps as BaseRadioGroupItemProps,
 } from "nsh/base";
 
-import { colors, feedback, follow, motion, terminal, TERMINAL_ROW } from "../theme";
+import { colors, control, feedback, follow, motion, terminal, TERMINAL_ROW } from "../theme";
 import {
   choiceInvalidFocus,
   ChoiceLight,
@@ -241,31 +241,31 @@ export function RadioRing(props: {
 }
 
 /**
- * The checked dot's size classes: the theme's mark at rest, and its pointer-over and pressed sizes
- * under the radio's row (`group`), so hovering the label grows the dot as hovering the ring does.
- * A theme that sets no hover or pressed size (`mark` again) gets one size.
+ * The checked dot's size classes: the shared `indicator`'s size at rest, and its pointer-over and
+ * pressed sizes under the radio's row (`group`), so hovering the label grows the dot as hovering
+ * the ring does. A theme that sets no hover or pressed size (`size` again) gets one size.
  */
 function radioDotClass(scale = 1): string {
-  const look = choiceLook();
+  const dot = control("indicator");
   const size = (n: number) => Math.round(n * scale);
   const box = (state: string, n: number) => `${state}w-[${size(n)}px] ${state}h-[${size(n)}px]`;
   return [
     "rounded-full",
-    box("", look.mark),
-    look.markHover === look.mark ? "" : box("group-hover:", look.markHover),
-    look.markPressed === look.mark ? "" : box("group-active:", look.markPressed),
+    box("", dot.size),
+    dot.hover === dot.size ? "" : box("group-hover:", dot.hover),
+    dot.pressed === dot.size ? "" : box("group-active:", dot.pressed),
   ]
     .filter(Boolean)
     .join(" ");
 }
 
 /**
- * The checked dot's stroke: the theme's `markEdge`, 1 point inside the dot in one color all round
- * (WinUI's glyph border), so the dot keeps its size. None where the theme sets none.
+ * The checked dot's stroke: the shared `indicator`'s edge, drawn inside the dot in one color all
+ * round (WinUI's glyph border), so the dot keeps its size. None where the theme sets none.
  */
 export function radioDotEdge(): ViewStyle {
-  const edge = choiceLook().markEdge;
-  return edge === null ? {} : { borderWidth: 1, borderColor: edge };
+  const edge = control("indicator").edge;
+  return edge === null ? {} : { borderWidth: edge.width, borderColor: edge.color };
 }
 
 const RadioInvalidContext = context<Live<boolean> | null>(null);

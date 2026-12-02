@@ -6,7 +6,7 @@ import { platform, reduceMotion, signal, split } from "nsh";
 import { TimeField as BaseTimeField, type TimeFieldProps as BaseTimeFieldProps } from "nsh/base";
 import { DateTimePicker as SystemDateTimePicker } from "nsh/mobile";
 
-import { colors, feedback, focusRing, motion, systemControls, terminal } from "../theme";
+import { colors, feedback, motion, systemControls, terminal } from "../theme";
 import { calendarLook, TimeSegment } from "./calendar";
 import {
   buttonTriggerEdge,
@@ -173,7 +173,7 @@ function timeFieldLook(o?: {
       return read(o?.invalid) || read(o?.disabled) ? undefined : feedback.hoverSurface();
     },
     get focusWithinStyle(): ViewStyle {
-      return triggerIsButton() ? focusRing() : well.focusWithinStyle;
+      return triggerIsButton() ? feedback.focusRing() : well.focusWithinStyle;
     },
     get disabledStyle(): ViewStyle {
       return well.disabledStyle;

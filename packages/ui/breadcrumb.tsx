@@ -5,7 +5,7 @@ import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { platform, split, Text, View } from "nsh";
 import { Link as BaseLink, type LinkProps as BaseLinkProps } from "nsh/base";
 
-import { colors, focusRing, font, rounded, shape, terminal } from "../theme";
+import { colors, feedback, font, rounded, shape, terminal } from "../theme";
 import { ChevronRight, Ellipsis, Icon } from "./lib/icons";
 import { motionClass } from "./lib/motion";
 import { AsText, joinClass } from "./lib/utils";
@@ -269,7 +269,7 @@ function breadcrumbLook(): BreadcrumbLook {
       return { ...rounded(shape.control) };
     },
     get focusVisible(): ViewStyle {
-      return focusRing(2);
+      return feedback.focusRing(2);
     },
     get linkTextClass(): string {
       return `text-muted-foreground group-hover:text-foreground ${motionClass("colors")}`;

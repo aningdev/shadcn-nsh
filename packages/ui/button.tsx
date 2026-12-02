@@ -22,7 +22,6 @@ import {
   control,
   controlHeight,
   feedback,
-  focusRing,
   font,
   iconSize,
   motion,
@@ -351,7 +350,7 @@ export function Action(props: ActionProps) {
             accessibilityHint={own.accessibilityHint ?? undefined}
             role={own.role ?? "button"}
             accessibilityState={{ disabled: own.disabled }}
-            focusVisibleStyle={[focusRing(), own.focusVisibleStyle ?? null]}
+            focusVisibleStyle={[feedback.focusRing(), own.focusVisibleStyle ?? null]}
             onPress={own.disabled ? undefined : own.onPress}
           >
             {kids}
@@ -458,7 +457,7 @@ export const buttonSizes: Record<ButtonSize, ButtonDimensions> = {
  * lightens, a ghost gets a whisper of the text color, a filled one a touch
  * of transparency; pressed it sinks by the theme's `press.scale` (none with reduced motion) and
  * shades (a raised button's inner shade, a filled one dims). Keyboard
- * focus: `focusRing()`. Disabled: half opacity, no hover or press (a filled one on the secondary surface, dimmed with its label). Pair it with
+ * focus: `feedback.focusRing()`. Disabled: half opacity, no hover or press (a filled one on the secondary surface, dimmed with its label). Pair it with
  * `buttonLabel` for the label and `buttonGlyph` for an icon.
  */
 export function buttonLook(variant: Live<ButtonVariant> = "secondary", o?: ButtonLookOptions) {
@@ -500,7 +499,7 @@ export function buttonLook(variant: Live<ButtonVariant> = "secondary", o?: Butto
       return intent === "surface" ? stateShade(pressed) : pressed;
     },
     get focusVisibleStyle(): ViewStyle {
-      return focusRing();
+      return feedback.focusRing();
     },
     get disabledStyle(): ViewStyle {
       return disabledDimmed();
@@ -654,7 +653,7 @@ export function iconButtonLook(o: IconButtonLookOptions = {}) {
       return intent === "surface" || intent === "outline" ? stateShade(pressed) : pressed;
     },
     get focusVisibleStyle(): ViewStyle {
-      return focusRing();
+      return feedback.focusRing();
     },
     get disabledStyle(): ViewStyle {
       return disabledDimmed();
@@ -951,7 +950,7 @@ function roundButtonLook(variant: RoundButtonVariant = "default", o: RoundButton
       return primary ? pressed : stateShade(pressed);
     },
     get focusVisibleStyle(): ViewStyle {
-      return focusRing();
+      return feedback.focusRing();
     },
     get disabledStyle(): ViewStyle {
       return disabledDimmed();

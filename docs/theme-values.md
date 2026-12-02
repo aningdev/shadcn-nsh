@@ -171,16 +171,12 @@
 | `motion.presets.press.spring` | 按压过渡的弹簧：true 用默认弹簧，或 snappy / smooth / bouncy | — | — | `snappy` | — | — |
 | `motion.spring.stiffness` | 物理弹性刚度 | — | — | 360 | 380 | 500 |
 | `motion.spring.damping` | 物理弹性阻尼 | — | — | 30 | 32 | 46 |
-| `motion.spring.mass` | 物理弹性质量 | — | — | 1 | 1 | 1 |
 | `motion.springs.snappy.stiffness` | 灵敏弹簧刚度 | — | — | 520 | 520 | 650 |
 | `motion.springs.snappy.damping` | 灵敏弹簧阻尼 | — | — | 34 | 32 | 52 |
-| `motion.springs.snappy.mass` | 灵敏弹簧质量 | — | — | 1 | 1 | 1 |
 | `motion.springs.smooth.stiffness` | 顺滑弹簧刚度 | — | — | 340 | 360 | 420 |
 | `motion.springs.smooth.damping` | 顺滑弹簧阻尼 | — | — | 34 | 38 | 42 |
-| `motion.springs.smooth.mass` | 顺滑弹簧质量 | — | — | 1 | 1 | 1 |
 | `motion.springs.bouncy.stiffness` | 回弹弹簧刚度 | — | — | 380 | 320 | 360 |
 | `motion.springs.bouncy.damping` | 回弹弹簧阻尼 | — | — | 26 | 22 | 40 |
-| `motion.springs.bouncy.mass` | 回弹弹簧质量 | — | — | 1 | 1 | 1 |
 
 ## 7 surfaces
 
@@ -270,7 +266,7 @@
 
 ## 9 controls
 
-13 个控件组的稀疏配方，消除了布尔特征分支；零星保留项通过数值退化实现（如 `switch.knob.on`）。滑杆与进度条共读 `rail`（面、阴影、边），各自只留尺寸与旋钮。
+14 个控件组的稀疏配方，消除了布尔特征分支；零星保留项通过数值退化实现（如 `switch.knob.on`）。滑杆与进度条共读 `rail`（面、阴影、边），单选框、进度点与滑杆手柄共读 `indicator`（指示点半径与状态尺寸）。
 
 | 字段 | 说明 | NSH Gallery | shadcn/ui | Apple | Material | WinUI |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -311,7 +307,7 @@
 | `controls.choice.edge.disabled` | 选择框禁用态描边色，`none` 表示禁用时无边 | `input` / `foreground/40` | `input` / `foreground/40` | `input` / `foreground/40` | `muted-foreground` | `input` |
 | `controls.choice.checked.face` | 复选框选中底面 | `surface(accent)` | `surface(accent)` | `surface(accent)` | `primary` | `primary` |
 | `controls.choice.radioChecked.face` | 单选框选中面 | `surface(accent)` | `none` | `surface(accent)` | `none` | `primary` |
-| `controls.choice.mark` | 单选框内圆点尺寸 | 6 / 8 | 8 / 10 | 6 / 8 | 10 / 12 | 12 / 14 |
+| `controls.indicator.size` | 单选框选中点、进度点与滑杆手柄内点的静止直径 | 6 / 8 | 8 / 10 | 6 / 8 | 10 / 12 | 12 / 14 |
 | `controls.switch.track` | 默认开关轨道宽高 `[w, h]` | `[36,20]` / `[44,24]` | `[32,18]` / `[44,24]` | `[54,24]` / `[63,28]` | `[40,24]` / `[52,32]` | `[40,20]` / `[44,22]` |
 | `controls.switch.trackOffFace` | 开关关闭态轨道底色 | `surface(inset)` | `input` / `oklch(0.28969 0 0)` | `oklch(0.928 0.004 286.3)` / `surface(inset)` | `muted` | `surface(inset)` |
 | `controls.switch.small.track` | 小号开关轨道宽高 `[w, h]` | `[28,16]` / `[36,20]` | `[24,14]` / `[36,20]` | `[40,18]` / `[48,22]` | `[32,20]` / `[40,24]` | `[32,16]` / `[36,18]` |
@@ -335,7 +331,7 @@
 | `controls.slider.rail` | 滑杆轨道粗细 | 6 / 8 | 6 / 8 | 4 / 6 | 4 / 6 | 4 / 6 |
 | `controls.slider.band` | 滑杆容器高度 | 20 / 32 | 20 / 32 | 24 / 32 | 20 / 32 | 32 / 36 |
 | `controls.slider.knob.size` | 滑杆手柄尺寸 | `{"pointer":14,"touch":20}` | `{"pointer":16,"touch":20}` | `{"pointer":[20,16],"touch":[37,24]}` | `{"pointer":16,"touch":20}` | `{"pointer":20,"touch":26}` |
-| `controls.slider.knob.pressed` | 滑杆手柄按下尺寸 | `{"pointer":14,"touch":32}` | `{"pointer":16,"touch":32}` | `{"pointer":[20,16],"touch":[49,32]}` | `{"pointer":16,"touch":32}` | `{"pointer":20,"touch":26}` |
+| `controls.slider.knob.pressed` | 滑杆手柄按下尺寸 | `{"pointer":14,"touch":32}` | `{"pointer":16,"touch":32}` | `{"pointer":[20,16],"touch":[49,32]}` | `{"pointer":16,"touch":32}` | `same` |
 | `controls.slider.knob.background` | 滑杆手柄底色 | `{"light":"oklch(1 0 0)","dark":"oklch(0.92199 0.00419 271.367)"}` | `{"light":"background","dark":"foreground"}` | `primary-foreground` | `primary` | `{"light":"oklch(1 0 0)","dark":"oklch(0.39042 0 0)"}` |
 | `controls.slider.knob.gradient` | 滑杆手柄渐变 | `{"light":"linear-gradient(180deg, oklch(1 0 0) 0%, {surface} 100%)","dark":"linear-gradient(180deg, {foreground} 0%, oklch(0.88185 0.00589 264.53) 100%)"}` | — | — | — | — |
 | `controls.slider.knob.border` | 滑杆手柄边色 | `{"light":"input","dark":"oklch(0.8324 0.00597 264.528)"}` | `primary` | `border` | `transparent` | `{"light":"oklch(0 0 0 / 0.059)","dark":"oklch(1 0 0 / 0.071)"}` |
@@ -350,7 +346,8 @@
 | `controls.tabs.track.edge` | 标签栏轨道边色 | `border` | `none` | `border` | `border` | `line` |
 | `controls.tabs.track.corner` | 标签栏轨道圆角策略 | `full` | `control` | `full` | `full` | `control` |
 | `controls.well.edge` | 输入井（Well）边框色 | `border` | `border` | `none` | `none` | `border` |
-| `controls.choice.markHover` | 单选框内圆点悬停尺寸（缺省与静止相同） | — | — | — | — | 14 / 16 |
-| `controls.choice.markPressed` | 单选框内圆点按下尺寸（缺省与静止相同） | — | — | — | — | 10 / 12 |
-| `controls.choice.markEdge` | 单选框内圆点 1pt 内描边色（缺省无描边） | — | — | — | — | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
-| `controls.slider.knob.dot` | 滑杆手柄内点（缺省则旋钮是单色盘） | — | — | — | — | `{"size":{"pointer":12,"touch":16},"hover":{"pointer":14,"touch":18},"pressed":{"pointer":10,"touch":14},"color":"primary"}` |
+| `controls.indicator.hover` | 指示点悬停直径（缺省与静止相同） | — | — | — | — | 14 / 16 |
+| `controls.indicator.pressed` | 指示点按下直径（缺省与静止相同） | — | — | — | — | 10 / 12 |
+| `controls.indicator.edge.width` | 指示点内描边线宽 | — | — | — | — | 1 |
+| `controls.indicator.edge.color` | 指示点内描边色；none 无描边 | — | — | — | — | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
+| `controls.indicator.color` | 滑杆手柄内点颜色；缺省时手柄是一整盘（无内点） | — | — | — | — | `primary` |

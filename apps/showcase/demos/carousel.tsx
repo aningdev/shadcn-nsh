@@ -1,4 +1,4 @@
-import { alpha, chart, colors, focusRing, rounded, shape } from "@shadcn-nsh/theme";
+import { alpha, chart, colors, feedback, rounded, shape } from "@shadcn-nsh/theme";
 // Carousel: the official gallery's scene (`references/nsh/examples/gallery/demos/CarouselDemo.tsx`)
 // with this library's parts — an onboarding the app steps through with its own buttons, a
 // product's photos with thumbnails and glass arrows over them, banners that roll on by
@@ -497,7 +497,7 @@ function Product(props: { log: (text: string) => void }) {
                 selectedStyle={{ borderColor: colors.brand, opacity: 1 }}
                 hoverStyle={{ opacity: 0.85 }}
                 activeStyle={{ transform: [{ scale: 0.94 }] }}
-                focusVisibleStyle={focusRing(1)}
+                focusVisibleStyle={feedback.focusRing(1)}
               >
                 <Image
                   src={photoUrl(p().name, "360x360")}
@@ -696,7 +696,7 @@ function Banners(props: { log: (text: string) => void }) {
                       justifyContent: "center",
                       ...rounded(4),
                     }}
-                    focusVisibleStyle={focusRing()}
+                    focusVisibleStyle={feedback.focusRing()}
                   >
                     <View
                       class="group-selected:opacity-0 opacity-70 group-hover:opacity-100"

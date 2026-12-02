@@ -76,7 +76,6 @@ export {
   alpha,
   chart,
   colors,
-  type Palette,
   resolveColor,
   tints,
   type Tone,
@@ -101,15 +100,11 @@ export {
 
 export {
   EDGE_WIDTH,
-  elevation,
-  type ElevationLevel,
-  elevationScale,
   faceColor,
   fillStyle,
   insetEdge,
   outerEdge,
   type PlatformMaterialProps,
-  type ResolvedFace,
   type ResolvedSurface,
   surface,
   surfaceBorderWidth,
@@ -117,24 +112,9 @@ export {
   surfaceShadow,
 } from "./runtime/surfaces";
 
-export {
-  animate,
-  type EnterSide,
-  follow,
-  motion,
-  type MotionPresetName,
-  type Timing,
-} from "./runtime/motion";
+export { animate, follow, motion, type Timing } from "./runtime/motion";
 
-export {
-  dimmed,
-  feedback,
-  focusRing,
-  HALO_ALPHA,
-  hovered,
-  press,
-  RING_SEPARATOR,
-} from "./runtime/feedback";
+export { feedback, HALO_ALPHA, press, RING_SEPARATOR } from "./runtime/feedback";
 
 export {
   control,

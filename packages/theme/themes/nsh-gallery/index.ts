@@ -344,8 +344,8 @@ export const baseSpec: ThemeSpec = {
       },
       checked: { face: { surface: "accent" } },
       radioChecked: { face: { surface: "accent" } },
-      mark: { pointer: 6, touch: 8 },
     },
+    indicator: { size: { pointer: 6, touch: 8 } },
     switch: {
       track: { pointer: [36, 20], touch: [44, 24] },
       trackOffFace: { surface: "inset" },
