@@ -160,7 +160,8 @@ export function MessageHeader(props: MessageHeaderProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[messageLook.header, props.style ?? null]}
+      // Who sent it and when: metadata, out of the turn's selection.
+      style={[messageLook.header, messageLook.chrome, props.style ?? null]}
     >
       <AsText style={messageLook.headerText}>{props.children}</AsText>
     </View>
@@ -177,7 +178,8 @@ export function MessageFooter(props: MessageFooterProps) {
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[messageLook.footer(align()), props.style ?? null]}
+      // A delivery status or a row of actions: chrome, out of the turn's selection.
+      style={[messageLook.footer(align()), messageLook.chrome, props.style ?? null]}
     >
       <AsText style={messageLook.footerText}>{props.children}</AsText>
     </View>
@@ -255,6 +257,9 @@ interface MessageLook {
   /** What is under the turn (`MessageFooter`): a row 12 points in from its edge, small and medium
    * in the muted ink, on the message's side. */
   footer(align: MessageAlign): ViewStyle;
+  /** Metadata around a turn — who sent it, when, and what became of it — stays out of the turn's
+   * selection: a copy of a message is the message, not its time stamp. */
+  readonly chrome: ViewStyle;
   /** Its type. */
   readonly footerText: TextStyle;
 }
@@ -306,4 +311,5 @@ const messageLook: MessageLook = {
   get footerText(): TextStyle {
     return noteType();
   },
+  chrome: { userSelect: "none" },
 };

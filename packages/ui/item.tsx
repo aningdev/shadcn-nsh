@@ -229,13 +229,14 @@ interface ItemLook {
   readonly separator: ViewStyle;
   /** A row: `variant` picks its surface, `size` its padding and gaps. */
   item(variant: ItemVariant, size: ItemSize): ViewStyle;
-  /** What sits before the content: the icon's tile or the image's frame. */
+  /** What sits before the content: the icon's tile or the image's frame, out of the row's
+   * selection (art and an icon say nothing a copy needs). */
   media(variant: ItemMediaVariant): ViewStyle;
   /** The title and its description: a column that takes the room the row leaves. */
   readonly content: ViewStyle;
   readonly title: TextStyle;
   readonly description: TextStyle;
-  /** The controls at the row's end. */
+  /** The controls at the row's end: a button or a menu, out of the row's selection. */
   readonly actions: ViewStyle;
   /** A line across the row before its content (a title and a trailing word). */
   readonly full: ViewStyle;
@@ -355,7 +356,7 @@ function pointerItem(variant: ItemVariant, size: ItemSize): ViewStyle {
 
 /** Media with no tile: the app's own avatar or dot, never shrunk. */
 function plainMedia(): ViewStyle {
-  return { flexShrink: 0, alignItems: "center", justifyContent: "center" };
+  return { flexShrink: 0, alignItems: "center", justifyContent: "center", userSelect: "none" };
 }
 
 /** An icon's tile: a square well with a hairline edge. */
@@ -370,6 +371,7 @@ function iconMedia(side: number): ViewStyle {
     borderWidth: stroke.hairline,
     borderColor: colors.border,
     backgroundColor: surface("inset").style.backgroundColor,
+    userSelect: "none",
   };
 }
 
@@ -384,6 +386,7 @@ function imageMedia(side: number): ViewStyle {
     overflow: "hidden",
     ...rounded(shape.control),
     backgroundColor: surface("inset").style.backgroundColor,
+    userSelect: "none",
   };
 }
 

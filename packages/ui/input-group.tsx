@@ -16,7 +16,7 @@ import { Input as BaseInput, type InputProps as BaseInputProps } from "nsh/base"
 
 import { colors, controlHeight, metrics, terminal } from "../theme";
 import { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./button";
-import { fieldLook, fieldSize, fieldText } from "./lib/field-look";
+import { fieldLook, fieldSize, fieldText, keyboardAppearance } from "./lib/field-look";
 import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { AsText, joinClass, type Live, read } from "./lib/utils";
 
@@ -175,6 +175,7 @@ export function InputGroupInput(props: InputGroupInputProps) {
   return (
     <BaseInput
       {...rest}
+      ios={{ keyboardAppearance: keyboardAppearance(), ...props.ios }}
       ref={(input) => hold(group, props.ref, input)}
       accessibilityLabel={control.label()}
       accessibilityDescribedBy={control.describedBy()}
@@ -201,6 +202,7 @@ export function InputGroupTextarea(props: InputGroupTextareaProps) {
   return (
     <BaseInput
       {...rest}
+      ios={{ keyboardAppearance: keyboardAppearance(), ...props.ios }}
       multiline
       ref={(input) => hold(group, props.ref, input)}
       accessibilityLabel={control.label()}

@@ -15,7 +15,7 @@ import {
 /** A node a document draws through `renderCustom`, from `nsh/base`. */
 export type { TextViewCustomNode } from "nsh/base";
 
-import { joinClass, mergeClasses } from "./lib/utils";
+import { joinClass, mergeClasses, selectionClass } from "./lib/utils";
 
 /** Every prop of `nsh/base` TextView; `streamingCaret` also takes `true`, the library's caret. Parsing stays in base. */
 export type TextViewProps = Omit<BaseTextViewProps, "streamingCaret"> & {
@@ -79,10 +79,15 @@ function drawnCaret(caret: TextViewProps["streamingCaret"]): JSX.Element | undef
   return caret === false ? undefined : caret;
 }
 
-/** A `TextView`'s default classes: brand-colored links over a faint underline, and a `tableGrid` bordered with `border`. */
+/**
+ * A `TextView`'s default classes: brand-colored links over a faint underline, a `tableGrid`
+ * bordered with `border`, and the selection highlight every selectable surface of the library
+ * uses, so a copied passage looks the same here and in a `CodeBlock` or a field.
+ */
 const textViewClasses: TextViewClasses = {
   link: "text-brand decoration-brand/40",
   tableGrid: "border-t border-l border-border",
+  root: selectionClass,
 };
 
 /** A streaming `TextView`'s caret: a brand-colored block a line high that pulses. Its corner is

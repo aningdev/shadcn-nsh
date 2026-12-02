@@ -12,6 +12,7 @@ import {
   fieldLook,
   fieldSize,
   fieldText,
+  keyboardAppearance,
   type FieldLookOptions,
   type InputVariant,
 } from "./lib/field-look";
@@ -26,6 +27,11 @@ import { joinClass, read } from "./lib/utils";
  * One field, one line or several: with `multiline` the content starts at the top of a box at least
  * one line tall, and Return writes a line break. `grow` sizes that box from `onContentSizeChange`
  * (`grownFieldHeight`); without it, `fieldText` keeps only a least height and the app sets the rest.
+ *
+ * The software keyboard it raises wears the theme's appearance (`keyboardAppearance`), so a light
+ * app does not raise a dark one; `ios={{ keyboardAppearance }}` overrides it. The keyboard's layout
+ * (`keyboardType`) and its return key (`returnKeyType`) are the app's: a field for an email, a URL
+ * or a number passes them, and `Input` never guesses one from a placeholder.
  */
 export type InputProps = BaseInputProps & {
   /** The id a `Label htmlFor` or a `FieldLabel` uses to focus this input. */
@@ -123,6 +129,7 @@ export function Input(props: InputProps) {
   return (
     <BaseInput
       {...rest}
+      ios={{ keyboardAppearance: keyboardAppearance(), ...props.ios }}
       ref={(input) => {
         fieldRef.set(input);
         if (typeof props.ref === "function") props.ref(input);

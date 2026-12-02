@@ -5,12 +5,18 @@ import { split, Text, token, View } from "nsh";
 
 import { colors, font, rounded, shape, terminal, TERMINAL_ROW } from "../theme";
 import { density } from "./lib/sizes";
+import { joinClass, selectionClass } from "./lib/utils";
 
 /** An empty state's media: `default`, the app's own art or icon as it is; `icon`, a tinted square behind it. */
 export type EmptyMediaVariant = "default" | "icon";
 
 /** An empty state's props: every `nsh` view prop passes through; `style` goes over the look's. */
-export type EmptyProps = ViewProps;
+export type EmptyProps = ViewProps & {
+  /** Its words are selected and copied together (default `true`), in the brand's tint; `false` leaves them to the platform.
+   * @default true
+   */
+  selectable?: boolean;
+};
 
 /** The media and the words under it: `EmptyMedia`, `EmptyTitle`, `EmptyDescription`. */
 export type EmptyHeaderProps = ViewProps;
@@ -40,13 +46,17 @@ export const EMPTY_ICON = 24;
  * leaves it (`flexGrow: 1`), padded 24. Its parts go in order — `EmptyHeader` holding
  * `EmptyMedia`, `EmptyTitle` and `EmptyDescription`, then `EmptyContent` for what the reader can do
  * about it. In the terminal the block is its lines: no padding, and one Cell row between them.
+ *
+ * The words are one selection (a drag or Select All takes the title and the line under it); the
+ * media and the actions stay chrome, out of it (`userSelect: "none"`).
  */
 export function Empty(props: EmptyProps) {
-  const [, rest] = split(props, ["children", "class", "classList", "style"]);
+  const [, rest] = split(props, ["selectable", "children", "class", "classList", "style"]);
   return (
     <View
       {...rest}
-      class={props.class}
+      selectable={props.selectable ?? true}
+      class={joinClass(selectionClass, props.class)}
       classList={props.classList}
       style={[emptyLook.root(), props.style ?? null]}
     >
@@ -141,7 +151,8 @@ interface EmptyLook {
   root(): ViewStyle;
   /** The media and the words under it, a step apart from them. */
   header(): ViewStyle;
-  /** The media's box: nothing at all, or a square of the muted fill with the corners of a surface. */
+  /** The media's box: nothing at all, or a square of the muted fill with the corners of a surface.
+   * Art is not words: it stays out of the block's selection. */
   media(variant: EmptyMediaVariant): ViewStyle;
   /** The line that says there is nothing here. */
   title(): TextStyle;
@@ -195,6 +206,7 @@ const emptyLook: EmptyLook = {
     marginBottom: 8,
     alignItems: "center",
     justifyContent: "center",
+    userSelect: "none",
     ...(variant === "icon"
       ? {
           width: mediaSide,
@@ -218,7 +230,7 @@ const emptyLook: EmptyLook = {
     color: colors.mutedForeground,
     textAlign: "center",
   }),
-  content: (): ViewStyle => centered(gap),
+  content: (): ViewStyle => ({ ...centered(gap), userSelect: "none" }),
 };
 
 // Terminal

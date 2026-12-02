@@ -242,6 +242,10 @@ export function Toaster() {
         bottom: 0,
         padding: 16,
         paddingBottom: "calc(env(safe-area-inset-bottom) + 16px)",
+        // Above the software keyboard: a toast that arrives while a field has it would otherwise
+        // sit behind the keyboard. `marginBottom` rather than padding, so the space below the
+        // stack stays the keyboard's own (a padding would paint the overlay's fill over it).
+        marginBottom: "env(keyboard-inset-height)",
         alignItems: wide() ? "flex-end" : "center",
       }}
     >

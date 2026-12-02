@@ -3,7 +3,18 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, TextProps, ViewProps, ViewStyle } from "nsh";
-import { cleanup, context, platform, safeArea, Scroll, signal, split, View, windowSize } from "nsh";
+import {
+  cleanup,
+  context,
+  keyboardFrame,
+  platform,
+  safeArea,
+  Scroll,
+  signal,
+  split,
+  View,
+  windowSize,
+} from "nsh";
 import type { Signal } from "nsh";
 import { Dialog as BaseDialog, type DialogProps as BaseDialogProps } from "nsh/base";
 
@@ -295,7 +306,10 @@ const cardWidth = pointer ? 360 : 320;
  *
  * It is never taller than the window holds inside the safe areas, 24 points
  * clear of either edge (`DialogContent` scrolls its body under that cap): a
- * card that outgrows the window scrolls instead of running off it.
+ * card that outgrows the window scrolls instead of running off it. While the
+ * software keyboard is up the cap is what it leaves, whichever of the home
+ * indicator and the keyboard is taller, so a dialog with a field keeps its
+ * title and its footer in sight.
  */
 function dialogCard(width?: number): ViewStyle {
   const modal = surface("modal").style;
@@ -310,7 +324,14 @@ function dialogCard(width?: number): ViewStyle {
       : surfaceBorderWidth(modal.borderColor as string | undefined),
     padding: 20,
     gap: 12,
-    maxHeight: windowSize().height - safeArea().top - safeArea().bottom - 48,
+    // Above the software keyboard, which the fields in a dialog's body raise: the cap is what the
+    // keyboard leaves, read as a frame so it follows the height as it animates (a `calc()` of it
+    // could not be combined with the safe areas in one value).
+    maxHeight:
+      windowSize().height -
+      safeArea().top -
+      Math.max(safeArea().bottom, keyboardFrame().height) -
+      48,
     ...(terminal
       ? { borderColor: colors.border }
       : {

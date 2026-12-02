@@ -5,6 +5,15 @@
 import type { JSX, TextProps } from "nsh";
 import { split, Text } from "nsh";
 
+/**
+ * A selection's highlight as a class on the view around the text (`selection:bg-*`): the brand at
+ * 25%, the tint `editorClasses.selection` gives a chosen passage and the one every field hands its
+ * text (`fieldText`'s `selectionColor`). A view wears it whether or not it is `selectable`: the
+ * texts inside a selectable view, and the ones that select on their own (`userSelect: "text"`),
+ * take the nearest view's color.
+ */
+export const selectionClass = "selection:bg-brand/25";
+
 /** A part's classes by name (`RichEditorClasses`'s `nodes`, `marks`): a node type's, a mark's. */
 export type PartMap = { [name: string]: string | null | undefined };
 
