@@ -23,7 +23,7 @@ bun run new:component <id> --view [--family]
 2. **Imports**，按组、组内排序：`../theme`（`lib/` 里是 `../../theme`）、`nsh` / `nsh/base`、`./lib/*`、同级组件。基础图标从 `./lib/icons` 来。
 3. **Public Types**。`Variant` / `Size` / `Props`。基于 `nsh/base` 的用 `Omit<BaseProps, …>` 接上事件与无障碍，再加自己的轴。每个导出的类型、prop、函数上方有 `/** … */`。
 4. **Public Component(s)**。`split(props, […])` 分开自有 props 与 `{...rest}`。根节点透传 `class`、`classList`、`style`。自带 `class` 写成 `joinClass(own, props.class)`，调用方的 class 在后。
-5. **Private Helpers & Looks**。不导出的 `*Look` / `*Sizes` / 几何放下半区。终端形态集中在文件底部的 `// Terminal` 区块。
+5. **Private Helpers & Looks**。不导出的 `*Look` / `*Sizes` / 几何放下半区。终端形态写进该零件的 look：`if (terminal)` 返回终端的那一份，主干读 look，不再按 `terminal ?` 分叉（只有元素树不同时才在主干留分支并注明）。只画终端字形的辅助放在文件底部的 `// Terminal` 区块。
 
 ## 三条原则
 

@@ -2,7 +2,7 @@
 // together, and the values a custom layout reads (`formatColor`, `inkOn`).
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { InputStyle, JSX, StyleProp, ViewRef, ViewStyle } from "nsh";
+import type { InputStyle, JSX, StyleProp, TextStyle, ViewRef, ViewStyle } from "nsh";
 import { Clipboard, platform, reduceMotion, signal, split, Text, token, View } from "nsh";
 import {
   type ColorChannel,
@@ -41,7 +41,7 @@ import { useLabelName, useLabelTarget } from "./lib/label-target";
 import { cssMotion } from "./lib/motion";
 import { MenuMark, menuIndicator, PopIn, popoverSurface } from "./lib/popup";
 import { useCopied } from "./lib/state";
-import { joinClass } from "./lib/utils";
+import { joinClass, type Live } from "./lib/utils";
 import { menuItemLabel, menuItemLook, menuItemNote, menuItemSize, menuPopup } from "./menu";
 import { Picker } from "./select";
 
@@ -160,24 +160,16 @@ export function ColorFields(props: ColorFieldsProps) {
   const fields = () => FORMAT_FIELDS[props.format];
   const label = () => colorFormats.find((f) => f.value === props.format)?.label ?? props.format;
   const hasKeys = signal(false);
-  const well = fieldLook({
-    hasKeys: () => hasKeys(),
-    style: { height: fieldSize.height, alignItems: "stretch", overflow: "hidden" },
-  });
+  const well = colorFieldsLook({ hasKeys: () => hasKeys() });
   return (
-    // In the terminal one row with no frame of its own, as the panel's other rows: a framed well is
-    // three rows for one line of numbers.
     <View
       {...rest}
-      {...(terminal ? {} : well)}
+      {...well}
       onFocusIn={() => hasKeys.set(true)}
       onFocusOut={() => hasKeys.set(false)}
-      class={joinClass(terminal ? undefined : well.class, props.class)}
+      class={joinClass(well.class, props.class)}
       classList={props.classList}
-      style={[
-        terminal ? { flexDirection: "row", height: TERMINAL_ROW } : well.style,
-        props.style ?? null,
-      ]}
+      style={[well.style, props.style ?? null]}
     >
       <Menu
         align="start"
@@ -242,22 +234,12 @@ export function ColorFields(props: ColorFieldsProps) {
             // Aligned against its suffix, as a number before its unit (a class: the field's style is a view's).
             class="text-end"
             style={{
-              ...joinedText({ width: terminal ? 3 * TERMINAL_COLUMN : 40 }),
+              ...joinedText({ width: alphaFieldWidth() }),
               paddingEnd: 0,
             }}
           />
           {/* Percent, as a field's suffix: quiet text inside the well after the number. */}
-          <Text
-            style={{
-              alignSelf: "center",
-              paddingStart: terminal ? 0 : 2,
-              paddingEnd: terminal ? 0 : 8,
-              fontSize: fieldSize.font,
-              color: colors.mutedForeground,
-            }}
-          >
-            %
-          </Text>
+          <Text style={percentLook()}>%</Text>
         </>
       ) : null}
     </View>
@@ -290,6 +272,7 @@ export function ColorCopy(props: {
       }}
     >
       {terminal ? (
+        // structural: a terminal draws its mark as text, no icons.
         <Text style={{ color: colors.mutedForeground }}>{copied() ? "✓" : "Copy"}</Text>
       ) : (
         <Icon
@@ -323,6 +306,7 @@ export function ColorDropper(props: {
       style={[iconButtonLook().style, props.style ?? null]}
     >
       {terminal ? (
+        // structural: a terminal draws its mark as text, no icons.
         <Text style={{ color: colors.mutedForeground }}>Pick</Text>
       ) : (
         <Icon icon={Pipette} size={16} tint={colors.mutedForeground} />
@@ -347,43 +331,27 @@ export function ColorSwatches(props: {
 }) {
   const [, rest] = split(props, ["colors", "class", "classList", "style"]);
   const checker = colorChecker();
+  const row = colorSwatchesLook();
+  const chip = colorSwatchLook();
   return (
     <View
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[
-        {
-          flexDirection: "row",
-          flexWrap: "wrap",
-          justifyContent: terminal ? "flex-start" : "space-between",
-          columnGap: terminal ? TERMINAL_COLUMN : 4,
-          rowGap: 6,
-        },
-        props.style ?? null,
-      ]}
+      style={[row, props.style ?? null]}
     >
       {() =>
         props.colors.map((color) => (
           <ColorSwatch
             color={color}
-            class={terminal ? undefined : `group items-center justify-center ${EDGE} bg-background`}
-            hoverStyle={terminal ? undefined : { transform: [{ scale: feedback.hoverGrow }] }}
-            style={
-              terminal
-                ? { width: 2 * TERMINAL_COLUMN, height: TERMINAL_ROW }
-                : {
-                    width: 24,
-                    height: 24,
-                    ...rounded(shape.control, 1),
-                    transitionProperty: reduceMotion() ? "none" : "transform",
-                    ...cssMotion(motion.state),
-                  }
-            }
+            class={chip.class}
+            hoverStyle={chip.hoverStyle}
+            style={chip.style}
             checkerboardColor={checker.checkerboardColor}
             checkerboardSize={checker.checkerboardSize}
           >
             {terminal ? null : (
+              // structural: a terminal's chip carries no check (it draws no icons).
               <View class="group-selected:flex hidden">
                 <Icon icon={Check} size={14} tint={inkOn(color)} />
               </View>
@@ -482,22 +450,21 @@ export function ColorPanel(props: ColorPanelProps) {
     "classList",
     "style",
   ]);
+  const look = colorPanelLook();
   return (
     <View
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[{ gap: terminal ? TERMINAL_ROW : 10 }, props.style ?? null]}
+      style={[look.style, props.style ?? null]}
     >
       <View>
         <ColorArea accessibilityLabel={`${props.name} saturation and brightness`} />
         <AreaEdge />
       </View>
-      <View
-        style={{ flexDirection: "row", alignItems: "center", gap: terminal ? TERMINAL_COLUMN : 8 }}
-      >
+      <View style={look.row}>
         <ColorDropper name={props.name} />
-        <View style={{ flex: 1, minWidth: 0, gap: terminal ? 0 : 8 }}>
+        <View style={look.sliders}>
           <ColorSlider colorSpace="hsb" channel="hue" accessibilityLabel={`${props.name} hue`} />
           {props.alpha ? (
             <ColorSlider channel="alpha" accessibilityLabel={`${props.name} opacity`} />
@@ -532,6 +499,7 @@ export function ColorTrigger(props: {
 }): JSX.Element {
   const [, rest] = split(props, ["open", "value", "class", "classList", "style"]);
   const checker = colorChecker();
+  const chip = colorTriggerChipLook();
   return (
     <Picker
       {...rest}
@@ -542,12 +510,8 @@ export function ColorTrigger(props: {
       style={props.style}
       lead={
         <ColorSwatch
-          class={terminal ? undefined : `${EDGE} bg-background`}
-          style={
-            terminal
-              ? { width: 2 * TERMINAL_COLUMN, height: TERMINAL_ROW }
-              : { width: 16, height: 16, borderRadius: 4 }
-          }
+          class={chip.class}
+          style={chip.style}
           checkerboardColor={checker.checkerboardColor}
           checkerboardSize={checker.checkerboardSize}
         />
@@ -752,6 +716,177 @@ function colorSliderLook(o?: { alpha?: boolean }): {
   };
 }
 
+/**
+ * The well the color's fields join: the field's own well, or one row with no frame in the terminal (a framed
+ * well is three rows for one line of numbers).
+ */
+function colorFieldsLook(o: { hasKeys: Live<boolean> }): { class: string; style: InputStyle } {
+  if (terminal) return { class: "", style: { flexDirection: "row", height: TERMINAL_ROW } };
+  const well = fieldLook({
+    hasKeys: o.hasKeys,
+    style: { height: fieldSize.height, alignItems: "stretch", overflow: "hidden" },
+  });
+  return {
+    get class(): string {
+      return well.class;
+    },
+    get style(): InputStyle {
+      return well.style;
+    },
+  };
+}
+
+/**
+ * The panel's shape: its rows a Cell apart in the terminal (10 points otherwise), the controls in one row, the
+ * hue and opacity sliders stacked (level in the terminal, 8 points apart otherwise).
+ */
+function colorPanelLook(): { style: ViewStyle; row: ViewStyle; sliders: ViewStyle } {
+  if (terminal) {
+    return {
+      style: { gap: TERMINAL_ROW },
+      row: { flexDirection: "row", alignItems: "center", gap: TERMINAL_COLUMN },
+      sliders: { flex: 1, minWidth: 0, gap: 0 },
+    };
+  }
+  return {
+    style: { gap: 10 },
+    get row(): ViewStyle {
+      return { flexDirection: "row", alignItems: "center", gap: 8 };
+    },
+    get sliders(): ViewStyle {
+      return { flex: 1, minWidth: 0, gap: 8 };
+    },
+  };
+}
+
+/**
+ * The row the presets wrap in: spread to the picker's width, or from its start a Cell apart in the terminal.
+ */
+function colorSwatchesLook(): ViewStyle {
+  if (terminal) {
+    return {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      justifyContent: "flex-start",
+      columnGap: TERMINAL_COLUMN,
+      rowGap: 6,
+    };
+  }
+  return {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    columnGap: 4,
+    rowGap: 6,
+  };
+}
+
+/**
+ * A preset's chip: 24 points with the control's corner less one, grown under the pointer; two Cells by a row in
+ * the terminal.
+ */
+function colorSwatchLook(): { class?: string; hoverStyle?: ViewStyle; style: ViewStyle } {
+  if (terminal) return { style: { width: 2 * TERMINAL_COLUMN, height: TERMINAL_ROW } };
+  return {
+    class: `group items-center justify-center ${EDGE} bg-background`,
+    hoverStyle: { transform: [{ scale: feedback.hoverGrow }] },
+    get style(): ViewStyle {
+      return {
+        width: 24,
+        height: 24,
+        ...rounded(shape.control, 1),
+        transitionProperty: reduceMotion() ? "none" : "transform",
+        ...cssMotion(motion.state),
+      };
+    },
+  };
+}
+
+/** The trigger's chip: the color in a 16-point square with a hairline; two Cells by a row in the terminal. */
+function colorTriggerChipLook(): { class?: string; style: ViewStyle } {
+  if (terminal) return { style: { width: 2 * TERMINAL_COLUMN, height: TERMINAL_ROW } };
+  return { class: `${EDGE} bg-background`, style: { width: 16, height: 16, borderRadius: 4 } };
+}
+
+/** The `%` after the opacity's field: quiet text inside the well, a Cell from the number in the terminal. */
+function percentLook(): TextStyle {
+  if (terminal) {
+    return {
+      alignSelf: "center",
+      paddingStart: 0,
+      paddingEnd: 0,
+      fontSize: fieldSize.font,
+      color: colors.mutedForeground,
+    };
+  }
+  return {
+    alignSelf: "center",
+    paddingStart: 2,
+    paddingEnd: 8,
+    fontSize: fieldSize.font,
+    color: colors.mutedForeground,
+  };
+}
+
+/** The opacity field's width: 40 points, three Cells for its three digits in the terminal. */
+function alphaFieldWidth(): number {
+  if (terminal) return 3 * TERMINAL_COLUMN;
+  return 40;
+}
+
+/** A rule between two of the joined fields: the field's inner line, a Cell of room in a terminal. */
+function dividerLook(): ViewStyle {
+  if (terminal) return { width: TERMINAL_COLUMN };
+  return { width: stroke.hairline, backgroundColor: colors.line };
+}
+
+/** A joined field's text room: none in the terminal (a Cell already parts the numbers), 8 and 4 points otherwise. */
+function joinedPad(): { paddingStart: number; paddingEnd: number } {
+  if (terminal) return { paddingStart: 0, paddingEnd: 0 };
+  return { paddingStart: 8, paddingEnd: 4 };
+}
+
+/**
+ * The format menu's button inside the fields' well: a quiet button, its name in a row of the terminal, under the
+ * pointer otherwise.
+ */
+function formatButtonLook(): { hoverStyle: ViewStyle | undefined; style: ViewStyle } {
+  if (terminal) {
+    return {
+      hoverStyle: undefined,
+      style: {
+        flexDirection: "row",
+        alignItems: "center",
+        alignSelf: "center",
+        gap: 2,
+        height: TERMINAL_ROW,
+        marginStart: 0,
+        marginEnd: TERMINAL_COLUMN,
+        paddingHorizontal: 0,
+        ...rounded(shape.control, 3),
+      },
+    };
+  }
+  return {
+    get hoverStyle(): ViewStyle | undefined {
+      return feedback.hoverStyle();
+    },
+    get style(): ViewStyle {
+      return {
+        flexDirection: "row",
+        alignItems: "center",
+        alignSelf: "center",
+        gap: 2,
+        height: fieldSize.height - 10,
+        marginStart: 4,
+        marginEnd: 4,
+        paddingHorizontal: 6,
+        ...rounded(shape.control, 3),
+      };
+    },
+  };
+}
+
 // Private helpers & looks
 
 /** `v` to `decimals` places, trailing zeros dropped (as the picker writes its numbers). */
@@ -808,6 +943,7 @@ const EDGE = "border border-foreground/10";
  */
 function AreaEdge() {
   return terminal ? null : (
+    // structural: a terminal draws no hairline frame.
     <View
       class="border-foreground/10 absolute inset-0 border"
       style={{ pointerEvents: "none", ...rounded(shape.control) }}
@@ -879,15 +1015,7 @@ const FORMAT_FIELDS: Record<
 
 /** A rule between two of the joined fields: the field's inner line, a Cell of room in a terminal. */
 function Divider() {
-  return (
-    <View
-      style={
-        terminal
-          ? { width: TERMINAL_COLUMN }
-          : { width: stroke.hairline, backgroundColor: colors.line }
-      }
-    />
-  );
+  return <View style={dividerLook()} />;
 }
 
 /** A joined field's text: the field's size and colors, no well of its own (the group is the well), tabular figures. */
@@ -898,33 +1026,29 @@ function joinedText(o?: { width?: number }): InputStyle {
     ...(o?.width ? { width: o.width } : { flex: 1 }),
     minWidth: 0,
     alignSelf: "stretch",
-    paddingStart: terminal ? 0 : 8,
-    paddingEnd: terminal ? 0 : 4,
+    ...joinedPad(),
     fontVariant: ["tabular-nums"],
   } as InputStyle;
 }
 
+/** The format button's label: the format's name, a terminal's followed by the `▾` it has no icon for. */
+function formatLabel(label: string): string {
+  if (terminal) return `${label} ▾`;
+  return label;
+}
+
 /** The format menu's button inside the fields' well: a quiet button, its name and a chevron. */
 function FormatButton(props: { label: string }) {
+  const look = formatButtonLook();
   return (
-    <View
-      hoverStyle={terminal ? undefined : feedback.hoverStyle()}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        alignSelf: "center",
-        gap: 2,
-        height: terminal ? TERMINAL_ROW : fieldSize.height - 10,
-        marginStart: terminal ? 0 : 4,
-        marginEnd: terminal ? TERMINAL_COLUMN : 4,
-        paddingHorizontal: terminal ? 0 : 6,
-        ...rounded(shape.control, 3),
-      }}
-    >
+    <View hoverStyle={look.hoverStyle} style={look.style}>
       <Text style={{ fontSize: 12, fontWeight: font.weight("label"), color: colors.foreground }}>
-        {terminal ? `${props.label} ▾` : props.label}
+        {formatLabel(props.label)}
       </Text>
-      {terminal ? null : <Icon icon={ChevronDown} size={12} tint={colors.mutedForeground} />}
+      {terminal ? null : (
+        // structural: the terminal's chevron is the glyph in the label, since it draws no icons.
+        <Icon icon={ChevronDown} size={12} tint={colors.mutedForeground} />
+      )}
     </View>
   );
 }

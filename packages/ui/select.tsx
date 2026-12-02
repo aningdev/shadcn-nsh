@@ -22,6 +22,7 @@ import {
   stroke,
   surface,
   surfaceHasEdgeLine,
+  surfaceIsTranslucent,
   terminal,
   TERMINAL_COLUMN,
 } from "../theme";
@@ -526,13 +527,14 @@ interface PickerLookOptions {
 
 /**
  * A raised face: the raised surface, its edge the outline button's when the surface draws none of its
- * own (a translucent face carries a `backdropFilter` instead of an edge, and keeps it).
+ * own. A surface that draws a bevel (`surfaceHasEdgeLine`) or is translucent (`surfaceIsTranslucent`,
+ * a glass or a blur instead of an edge) keeps its face.
  */
 function outlineFace(): ViewStyle {
   const face = surface("raised").style;
   const edge = face.borderColor;
   const drawsEdge = edge !== undefined && edge !== "transparent";
-  if (drawsEdge || face.backdropFilter) return face;
+  if (drawsEdge || surfaceHasEdgeLine("raised") || surfaceIsTranslucent("raised")) return face;
   return { ...face, borderColor: control("button").outlineEdge };
 }
 
