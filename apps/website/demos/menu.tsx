@@ -86,9 +86,7 @@ function App() {
           <Menu onOpenChange={({ open, reason }) => changed("File")({ open, reason })}>
             <MenuTrigger>File ▾</MenuTrigger>
             <MenuContent margin={8}>
-              <MenuItem variant="default" onSelect={() => choose("New")}>
-                New
-              </MenuItem>
+              <MenuItem onSelect={() => choose("New")}>New</MenuItem>
               {/* A row with a line under its label: it grows past a one-line row. */}
               <MenuItem onSelect={() => choose("Open…")}>
                 <View style={{ flexGrow: 1, flexShrink: 1, gap: 2 }}>
@@ -109,7 +107,7 @@ function App() {
                 </MenuSubContent>
               </MenuSub>
               <MenuSeparator />
-              <MenuItem variant="destructive" onSelect={() => choose("Delete")}>
+              <MenuItem destructive onSelect={() => choose("Delete")}>
                 Delete
               </MenuItem>
             </MenuContent>
@@ -119,7 +117,7 @@ function App() {
             <MenuTrigger variant="ghost" size="icon" icon={Ellipsis} accessibilityLabel="More" />
             <MenuContent margin={8}>
               <MenuItem onSelect={() => choose("Rename")}>Rename</MenuItem>
-              <MenuItem variant="destructive" onSelect={() => choose("Remove")}>
+              <MenuItem destructive onSelect={() => choose("Remove")}>
                 Remove
               </MenuItem>
             </MenuContent>
@@ -211,7 +209,7 @@ function App() {
               Rename
             </ContextMenuItem>
             <ContextMenuSeparator />
-            <ContextMenuItem inset variant="destructive" onSelect={() => choose("Delete")}>
+            <ContextMenuItem inset destructive onSelect={() => choose("Delete")}>
               Delete
             </ContextMenuItem>
           </ContextMenuContent>

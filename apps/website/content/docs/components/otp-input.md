@@ -63,9 +63,25 @@ A verdict tints every cell of the whole code.
 <OtpInput length={6} tone={() => verdict()} />
 ```
 
+### Letters and digits
+
+A code of letters too: `validationType="alphanumeric"` takes ASCII letters, upper-cases them and
+drops what is neither a letter nor a digit (so a full-width character typed through an East Asian
+input method lands as its ASCII letter). The default, `"numeric"`, takes digits only.
+
+```tsx
+<OtpInput
+  length={6}
+  validationType="alphanumeric"
+  value={code()}
+  onChange={({ value }) => code.set(value)}
+/>
+```
+
 ## API
 
-Every prop of [`nsh/base` OtpInput](https://nsh.dev/elements/otp-input) passes through. Cell and caret props go over the look's.
+Every prop of [`nsh/base` OtpInput](https://nsh.dev/elements/otp-input) passes through, `validationType`
+(`"numeric"` or `"alphanumeric"`) among them. Cell and caret props go over the look's.
 
 | Part       | Props                                                                                                                     | Description                                                                                                                     |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |

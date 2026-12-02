@@ -171,3 +171,15 @@ test("an element trigger receives the open state from the menu itself", async ()
   await app.wait(400);
   expect(app.viewStyle("role:button[Open N]")?.backgroundColor ?? null).toBe(resting);
 });
+
+test("a destructive row is a plain menuitem with the danger ink", async () => {
+  const app = await open("./menu.fixture.tsx", desktop);
+  const danger = app.spanStyle("text:danger tone").color;
+  await app.press("text:Open M");
+  await app.waitFor("text:Erase");
+  // The ink is the theme's danger tone, on the row base describes as destructive.
+  expect(app.spanStyle("text:Erase").color).toBe(danger);
+  expect(app.spanStyle("text:Erase").color).not.toBe(app.spanStyle("text:Item A").color);
+  // The role stays base's own: no extra one for the flag.
+  expect(app.count("role:menuitem[Erase]")).toBe(1);
+});

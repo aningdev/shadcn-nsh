@@ -29,6 +29,8 @@ function App() {
       <Text>sidebar {() => (sidebar() ? "on" : "off")}</Text>
       <Text>after</Text>
       <Text>sort {() => sort()}</Text>
+      {/* The danger tone itself, to compare a destructive row's ink with. */}
+      <Text style={{ color: token("destructive") }}>danger tone</Text>
       <Menu>
         <MenuTrigger>Open K</MenuTrigger>
         <MenuContent>
@@ -79,6 +81,9 @@ function App() {
           </MenuItem>
           <MenuItem disabled={off()}>
             <Text>Item B</Text>
+          </MenuItem>
+          <MenuItem destructive onSelect={() => selected.set(selected() + 1)}>
+            Erase
           </MenuItem>
           <MenuCheckboxItem checked>
             <Text>Checked</Text>

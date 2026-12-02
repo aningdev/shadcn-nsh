@@ -713,7 +713,7 @@ const _badgeOutline: BadgeProps = { children: "Draft", outline: true };
 const _badgeLabel: BadgeProps = { children: "12", label: "12" };
 // @ts-expect-error — a pager's edge is `variant="outline"`, not `outlined`.
 const _paginationOutlined: PaginationProps = { page: 1, totalPages: 2, outlined: true };
-// @ts-expect-error — a menu row's danger is `variant="destructive"`, not `danger`.
+// @ts-expect-error — a menu row's danger is `destructive`, not `danger`.
 const _menuItemDanger: MenuItemProps = { danger: true };
 // @ts-expect-error — an icon is a lucide node (`icon={ChevronRight}`), not a name.
 const _iconName: IconProps = { name: "chevron" };
