@@ -389,7 +389,7 @@ export function ComboboxChip(props: ComboboxChipProps) {
     hasLead: () => props.lead != null,
     removable: () => showRemove,
   });
-  const pop = terminal || reduceMotion() ? null : createMotion({ enter: "popIn", duration: 320 });
+  const pop = chipPop();
   cleanup(() => pop?.stop());
   const remove = () => ctx.change({ value: ctx.value().filter((value) => value !== props.value) });
   return (
@@ -411,6 +411,7 @@ export function ComboboxChip(props: ComboboxChipProps) {
           onPress={remove}
         >
           {terminal ? (
+            // structural: a terminal draws its mark as text, since it draws no icons.
             terminalChipRemove(look.removeGlyph.tint)
           ) : (
             <Icon icon={X} size={look.removeGlyph.size} tint={look.removeGlyph.tint} />
@@ -699,7 +700,7 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
           : { alignSelf: "stretch" }),
         minHeight: fieldSize.height,
         // The query starts where a select's title does (chips start 4 points in), and stops 4 points short of the toggle.
-        paddingStart: read(o?.hasChips) && !terminal ? 4 : triggerPadding(),
+        paddingStart: queryStart(read(o?.hasChips)),
         paddingEnd: 4,
         ...(button
           ? {
@@ -719,11 +720,7 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
                   ? { borderColor: colors.destructive }
                   : fieldRestEdge(field, field.shadow)),
             }),
-        ...(terminal
-          ? {}
-          : field.focusLine
-            ? { outlineStyle: "none", outlineWidth: 0 }
-            : fieldRing(fieldFocusTone(field, !!read(o?.invalid)))),
+        ...focusOutline(field.focusLine, fieldFocusTone(field, !!read(o?.invalid))),
         transitionProperty: reduceMotion()
           ? "none"
           : button
@@ -734,12 +731,11 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
       };
     },
     get class(): string {
-      return terminal
-        ? edgeClass({
-            rest: read(open) ? "border-faint" : "border-input",
-            hover: "border-faint",
-          })
-        : "";
+      if (!terminal) return "";
+      return edgeClass({
+        rest: read(open) ? "border-faint" : "border-input",
+        hover: "border-faint",
+      });
     },
     get hoverStyle(): ViewStyle | undefined {
       const field = control("field");
@@ -784,7 +780,7 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
         flex: 1,
         minWidth: 40,
         height: fieldSize.height - fieldEdgeThickness(control("field")),
-        ...(terminal ? {} : { outlineStyle: "none" }),
+        ...inputOutline(),
       };
     },
   };
@@ -816,20 +812,27 @@ function chipLook(o?: ChipLookOptions) {
       const chip = control("badge").field;
       const hasLead = !!read(o?.hasLead);
       const removable = read(o?.removable) ?? true;
-      // density: the badge's own 6-point text room with a pointer, 8 on touch.
-      const textPad = pointer ? 6 : 8;
-      return {
+      const face: ViewStyle = {
         flexDirection: "row",
         alignItems: "center",
         gap: 4,
-        height: terminal ? undefined : chipHeight,
-        paddingStart: terminal ? 0 : hasLead ? 2 : textPad,
-        paddingEnd: terminal || removable ? 0 : textPad,
-        ...(terminal ? {} : rounded(Math.min(chip.corner, chipHeight / 2))),
         backgroundColor: chip.ground ?? "transparent",
-        borderWidth: terminal || chip.edge ? stroke.control : 0,
         ...(chip.edge ? { borderColor: chip.edge } : {}),
         opacity: read(o?.disabled) ? feedback.disabled.contentOpacity : 1,
+      };
+      if (terminal) {
+        // The terminal's chip is its text in the field's row: no height, no corner, a Cell's edge.
+        return { ...face, paddingStart: 0, paddingEnd: 0, borderWidth: stroke.control };
+      }
+      // density: the badge's own 6-point text room with a pointer, 8 on touch.
+      const textPad = pointer ? 6 : 8;
+      return {
+        ...face,
+        height: chipHeight,
+        paddingStart: hasLead ? 2 : textPad,
+        paddingEnd: removable ? 0 : textPad,
+        ...rounded(Math.min(chip.corner, chipHeight / 2)),
+        borderWidth: chip.edge ? stroke.control : 0,
       };
     },
     get textStyle(): TextStyle {
@@ -841,11 +844,13 @@ function chipLook(o?: ChipLookOptions) {
       };
     },
     get removeClass(): string {
-      return terminal ? "" : "items-center justify-center opacity-50 enabled:hover:opacity-100";
+      if (terminal) return "";
+      return "items-center justify-center opacity-50 enabled:hover:opacity-100";
     },
     get removeStyle(): ViewStyle | undefined {
       // Its mark sits 4 points nearer the label than the chip's gap.
-      return terminal ? undefined : { width: chipHeight, height: chipHeight, marginStart: -4 };
+      if (terminal) return undefined;
+      return { width: chipHeight, height: chipHeight, marginStart: -4 };
     },
     get focusVisibleStyle(): ViewStyle {
       return feedback.focusRing();
@@ -864,7 +869,6 @@ function chipLook(o?: ChipLookOptions) {
  * centred in a resting field.
  */
 function chipsLook(): ViewStyle {
-  const inner = fieldSize.height - fieldEdgeThickness(control("field"));
   return {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -872,7 +876,7 @@ function chipsLook(): ViewStyle {
     gap: 4,
     flexShrink: 1,
     minWidth: 0,
-    paddingVertical: terminal ? 0 : Math.max((inner - chipHeight) / 2, 0),
+    paddingVertical: chipsPad(),
     paddingEnd: 4,
   };
 }
@@ -882,4 +886,35 @@ function chipsLook(): ViewStyle {
 /** A chip's remove mark in a terminal, which draws no icons. */
 function terminalChipRemove(tint: string) {
   return <Text style={{ color: tint }}>×</Text>;
+}
+
+/** A chip's entrance: it pops in; a terminal draws no transitions, so a chip appears still. */
+function chipPop() {
+  if (terminal || reduceMotion()) return null;
+  return createMotion({ enter: "popIn", duration: 320 });
+}
+
+/** Where the query starts: 4 points in beside chips, the field's own padding otherwise (and in a terminal). */
+function queryStart(hasChips: boolean | undefined): number {
+  if (terminal || !hasChips) return triggerPadding();
+  return 4;
+}
+
+/** The field's resting focus line: the theme's own line clears the outline, else the ring; a terminal draws neither. */
+function focusOutline(focusLine: boolean | undefined, tone: string): ViewStyle {
+  if (terminal) return {};
+  return focusLine ? { outlineStyle: "none", outlineWidth: 0 } : fieldRing(tone);
+}
+
+/** The input's own outline, taken off where the field draws its edge; a terminal has none. */
+function inputOutline(): ViewStyle {
+  if (terminal) return {};
+  return { outlineStyle: "none" };
+}
+
+/** A chips row's vertical room: the field's spare height each side, none in the terminal. */
+function chipsPad(): number {
+  if (terminal) return 0;
+  const inner = fieldSize.height - fieldEdgeThickness(control("field"));
+  return Math.max((inner - chipHeight) / 2, 0);
 }

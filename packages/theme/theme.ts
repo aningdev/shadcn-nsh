@@ -109,6 +109,7 @@ export {
   surface,
   surfaceBorderWidth,
   surfaceHasEdgeLine,
+  surfaceIsTranslucent,
   surfaceShadow,
 } from "./runtime/surfaces";
 

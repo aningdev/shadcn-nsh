@@ -216,6 +216,14 @@ export function surfaceHasEdgeLine(role: SurfaceRole): boolean {
   return edgeLines(mergeSurfaceSpec(activeSpec().surfaces[role])).length > 0;
 }
 
+/**
+ * Whether a surface asks for a material: its fill shows what is behind it through a glass or a blur.
+ * The terminal draws no material, so no surface is translucent there.
+ */
+export function surfaceIsTranslucent(role: SurfaceRole): boolean {
+  return !terminal && mergeSurfaceSpec(activeSpec().surfaces[role]).material != null;
+}
+
 /** Width in points for a surface border (`0` when `"transparent"` or absent, else `stroke.hairline`). */
 export function surfaceBorderWidth(borderColor: string | undefined): number {
   return !borderColor || borderColor === "transparent" ? 0 : stroke.hairline;
