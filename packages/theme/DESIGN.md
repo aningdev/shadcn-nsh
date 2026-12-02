@@ -231,7 +231,7 @@ Tactile layered elevation: inner top-edge highlights (`inset`), 1px hairline bor
 
 ## Shapes
 
-- Radii: `radius-md` (control) 8px, `radius-lg` (container) 12px, `radius-xl` (modal) 14px; A-layer `radius` equals `radius-md` (`curve: "continuous"`).
+- Radii: `radius-md` (control) 8px, `radius-lg` (container) 12px, `radius-xl` (modal) 14px; theme.json `radius` equals `radius-md` (`curve: "continuous"`).
 
 ## Motion & Micro-interaction
 

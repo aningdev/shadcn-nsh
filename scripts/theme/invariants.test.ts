@@ -68,6 +68,30 @@ describe("validateThemeInvariants", () => {
     expect(validateThemeInvariants(patch({ metrics: { hit: { touch: 48 } } }))).toEqual([]);
   });
 
+  test("rejects a mode override that restates the merged parent value", () => {
+    const restated = patch({
+      surfaces: {
+        raised: {
+          light: { shadow: ["edgeSurface", "sm"] },
+          dark: { shadow: ["edgeSurface", "sm"] },
+        },
+      },
+    });
+    expect(validateThemeInvariants(restated)).toContainEqual(
+      expect.stringContaining(
+        "overrides `surfaces.raised.light.shadow` with the value it inherits",
+      ),
+    );
+    expect(validateThemeInvariants(restated)).toContainEqual(
+      expect.stringContaining("overrides `surfaces.raised.dark.shadow` with the value it inherits"),
+    );
+
+    // A mode value that differs from the flat one is a real override.
+    expect(
+      validateThemeInvariants(patch({ surfaces: { raised: { light: { shadow: "sm" } } } })),
+    ).toEqual([]);
+  });
+
   test("rejects invalid switch knob overflow, slider touch band, and choice touch size", () => {
     const overflowingKnob = patch({
       controls: {

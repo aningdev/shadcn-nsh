@@ -109,7 +109,8 @@ export type FaceExpr = ColorExpr | { readonly surface: SurfaceRole };
 
 /**
  * One edge on a control slot: a stroke `width` points wide in `color`, or no edge when `color` is
- * `"none"`. `"none"` is the one way to state a fill-only edge (`docs/theme.md`).
+ * `"none"`. A zero `width` draws no stroke either; a switch uses that per state (off has a rim, on
+ * does not in the overlay themes).
  */
 export interface EdgeSpec {
   readonly color: ModeOrFlat<ColorExpr | "none">;

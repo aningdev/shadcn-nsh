@@ -142,7 +142,7 @@ components:
     height: "{spacing.height.md}"
     padding: "{spacing.density.gap}"
   button-secondary:
-    backgroundColor: "{colors.light.surface}"
+    backgroundColor: "{colors.light.secondary}"
     textColor: "{colors.light.foreground}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
@@ -231,7 +231,7 @@ Tonal surface stepping plus Material Web Level 1–3 shadows and Android native 
 
 ## Shapes
 
-- Radii: `radius-md` (control) 4px, `radius-lg` (container) 12px, `radius-xl` (modal) 28px; A-layer `radius` equals `radius-md` (`curve: "circular"`).
+- Radii: `radius-md` (control) 4px, `radius-lg` (container) 12px, `radius-xl` (modal) 28px; theme.json `radius` equals `radius-md` (`curve: "circular"`).
 
 ## Motion & Micro-interaction
 

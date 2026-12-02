@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, mock, test } from "bun:test";
 
 import { defineTheme, type NshThemeFile } from "../schema";
 import { controlHeights, controlSpacing } from "../terminal-metrics";
-import { apple, nshGallery, shadcn, winui } from "../themes";
+import { apple, material, nshGallery, shadcn, solidGlass, winui } from "../themes";
 
 // Minimal reactive NSH mock installed before dynamically importing `../runtime/*`.
 type Listener = () => void;
@@ -117,6 +117,7 @@ const colorsMod = await import("../runtime/colors");
 const surfacesMod = await import("../runtime/surfaces");
 const controlsMod = await import("../runtime/controls");
 const motionMod = await import("../runtime/motion");
+const feedbackMod = await import("../runtime/feedback");
 
 const { selectTheme } = stateMod;
 const { alpha, colors, readToken, resolveColor, resolveTokenAliases } = colorsMod;
@@ -130,6 +131,7 @@ const {
 } = surfacesMod;
 const { control } = controlsMod;
 const { follow, motion } = motionMod;
+const { feedback } = feedbackMod;
 
 describe("theme runtime caching, edge resolution, colors & controls", () => {
   beforeEach(() => {
@@ -143,6 +145,28 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     colorSchemeSig.set("light");
     reduceMotionSig.set(false);
     selectTheme(null);
+  });
+
+  test("glass blur comes from the theme: shadcn clears the base's, solid-glass keeps saturation in dark", () => {
+    selectTheme(shadcn);
+    expect(surface("glass").style.backdropFilter).toBeUndefined();
+
+    selectTheme(solidGlass);
+    colorSchemeSig.set("dark");
+    expect(surface("glass").style.backdropFilter).toBe("blur(14px) saturate(180%)");
+  });
+
+  test("feedback.hoverClass names the theme's hover fill for class-only nodes", () => {
+    selectTheme(shadcn);
+    const accent = resolveColor("accent")!;
+    expect(feedback.hoverClass).toBe(`hover:bg-[color:${accent.replace(/\s+/g, "_")}]`);
+
+    selectTheme(solidGlass);
+    expect(feedback.hoverClass).toBe("hover:bg-[color:oklch(0.3_0.02_265_/_0.1)]");
+
+    selectTheme(material);
+    expect(feedback.hoverClass).toContain("hover:bg-[color:color-mix(");
+    expect(feedback.hoverClass).toContain("8%");
   });
 
   test("surface, surfaceBody, surfaceShadow, surfaceHasEdgeLine and surfaceIsTranslucent hit cache and invalidate on theme/mode/motion change", () => {

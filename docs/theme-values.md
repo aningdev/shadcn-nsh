@@ -221,7 +221,7 @@
 | `surfaces.glass.foreground` | 玻璃面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
 | `surfaces.glass.border` | 玻璃面的边 | `border` | `border` | `border` | `transparent` | `line` |
 | `surfaces.glass.shadow` | 玻璃面的投影 | `["edgeSurface","sm"]` | `sm` | `["edgeSurface","sm"]` | `lg` | — |
-| `surfaces.glass.backdropFilter` | 玻璃面的背景模糊 | `blur(20px)` | `blur(20px)` | — | — | — |
+| `surfaces.glass.backdropFilter` | 玻璃面的背景模糊 | `blur(20px)` | — | — | — | — |
 | `surfaces.glass.background` | 玻璃面的底 | `popover/80` / `card/78` | `card/80` | `popover/60` | `popover` | `popover/80` / `popover/86` |
 | `surfaces.accent.background` | 强调填充面的底 | `primary` | `primary` | `primary` | `primary` | `primary` |
 | `surfaces.accent.foreground` | 强调填充面的前景色 | `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` |

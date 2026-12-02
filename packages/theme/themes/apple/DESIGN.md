@@ -142,7 +142,7 @@ components:
     height: "{spacing.height.md}"
     padding: "{spacing.density.gap}"
   button-secondary:
-    backgroundColor: "#efeff0b8"
+    backgroundColor: "{colors.light.surface}"
     textColor: "{colors.light.foreground}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
@@ -231,7 +231,7 @@ Apple Liquid Glass depth: `raised` (regular / thin, blur 24), `overlay` (regular
 
 ## Shapes
 
-- Radii: `radius-md` (control) 8px, `radius-lg` (container) 12px, `radius-xl` (modal) 16px; A-layer `radius` equals `radius-md` (`curve: "continuous"`).
+- Radii: `radius-md` (control) 8px, `radius-lg` (container) 12px, `radius-xl` (modal) 16px; theme.json `radius` equals `radius-md` (`curve: "continuous"`).
 
 ## Motion & Micro-interaction
 

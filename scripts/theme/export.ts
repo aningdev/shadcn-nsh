@@ -9,7 +9,9 @@ import {
   SHARED_TYPE_SCALE,
   type AppTheme,
   type ColorExpr,
+  type FaceExpr,
   type Mode,
+  type ModeOrFlat,
   type SurfaceLayer,
   type TypeRole,
 } from "../../packages/theme/schema";
@@ -324,6 +326,17 @@ export function exportDesignMd(entry: AppTheme): string {
   const surfaceFg = (role: keyof AppTheme["spec"]["surfaces"], fallback: string) =>
     colorHexOrRef(mergedSurface(entry, role, "light").foreground) ?? fallback;
 
+  // The face a control slot actually wears: a `{ surface }` face is that surface's background, so
+  // DESIGN.md cannot hard-code `raised` for every theme's secondary button.
+  const faceBg = (face: ModeOrFlat<FaceExpr> | FaceExpr | "none" | null | undefined) => {
+    if (!face || face === "none") return undefined;
+    const expr = typeof face === "object" && "light" in face ? face.light : (face as FaceExpr);
+    if (typeof expr === "object" && "surface" in expr) {
+      return mergedSurface(entry, expr.surface, "light").background;
+    }
+    return expr;
+  };
+
   const componentsYaml: Record<string, Record<string, string>> = {
     "button-primary": {
       backgroundColor: surfaceBg("accent", "{colors.light.primary}"),
@@ -334,7 +347,9 @@ export function exportDesignMd(entry: AppTheme): string {
       padding: "{spacing.density.gap}",
     },
     "button-secondary": {
-      backgroundColor: surfaceBg("raised", "{colors.light.surface}"),
+      backgroundColor:
+        colorHexOrRef(faceBg(spec.controls.button.secondary.face)) ??
+        surfaceBg("raised", "{colors.light.surface}"),
       textColor: "{colors.light.foreground}",
       typography: "{typography.label}",
       rounded: "{rounded.control}",
@@ -446,7 +461,7 @@ export function exportDesignMd(entry: AppTheme): string {
   lines.push("## Shapes");
   lines.push("");
   lines.push(
-    `- Radii: \`radius-md\` (control) ${spec.tokens.radius.control}px, \`radius-lg\` (container) ${spec.tokens.radius.container}px, \`radius-xl\` (modal) ${spec.tokens.radius.modal}px; A-layer \`radius\` equals \`radius-md\` (\`curve: "${spec.tokens.radius.curve}"\`).`,
+    `- Radii: \`radius-md\` (control) ${spec.tokens.radius.control}px, \`radius-lg\` (container) ${spec.tokens.radius.container}px, \`radius-xl\` (modal) ${spec.tokens.radius.modal}px; theme.json \`radius\` equals \`radius-md\` (\`curve: "${spec.tokens.radius.curve}"\`).`,
   );
   lines.push("");
   lines.push("## Motion & Micro-interaction");
