@@ -71,7 +71,7 @@ export type CodeBlockContentProps = Omit<
 > & {
   /** The block's selectable code, for `selectAll()` and `clearSelection()`: without a `language`
    * the lines share one selection. */
-  ref?: (view: ViewRef) => void;
+  ref?: ViewRef | ((view: ViewRef) => void);
   /** Whether the lines share one selection (default: yes without a `language`, where an Editor
    * selects inside itself). */
   selectable?: boolean;

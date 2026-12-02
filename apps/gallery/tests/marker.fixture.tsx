@@ -4,6 +4,7 @@ import { Marker, MarkerContent, MarkerIcon } from "../../../packages/ui";
 
 function App() {
   const pressed = signal(0);
+  const status = signal("Thinking…");
   return (
     <View style={{ padding: 12, gap: 8, width: 320 }}>
       <Marker testID="status" accessible accessibilityLabel="Compacted">
@@ -17,6 +18,15 @@ function App() {
       </Marker>
       <Marker testID="separator" variant="separator">
         <MarkerContent>Today</MarkerContent>
+      </Marker>
+      <Marker
+        testID="announced"
+        accessible
+        role="button"
+        accessibilityLabel="Streaming status"
+        onPress={() => status.set("Done")}
+      >
+        <MarkerContent announce={status()} />
       </Marker>
       <Marker
         testID="action"
