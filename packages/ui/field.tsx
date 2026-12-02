@@ -313,24 +313,25 @@ export function FieldError(props: FieldErrorProps) {
       </Each>
     );
   };
-  if (kids == null && messages().length === 0) return null;
   return (
-    <View
-      {...rest}
-      ref={(view) => {
-        describe(view);
-        if (typeof props.ref === "function") props.ref(view);
-      }}
-      role="alert"
-      class={props.class}
-      classList={props.classList}
-      // macOS and the web read a `role="alert"` by themselves; TalkBack reads
-      // this change through the live region (`docs` of the field page).
-      android={{ accessibilityLiveRegion: "assertive" }}
-      style={[fieldFamilyLook().error, props.style ?? null]}
-    >
-      {content()}
-    </View>
+    <If when={kids != null || messages().length > 0}>
+      <View
+        {...rest}
+        ref={(view) => {
+          describe(view);
+          if (typeof props.ref === "function") props.ref(view);
+        }}
+        role="alert"
+        class={props.class}
+        classList={props.classList}
+        // macOS and the web read a `role="alert"` by themselves; TalkBack reads
+        // this change through the live region (`docs` of the field page).
+        android={{ accessibilityLiveRegion: "assertive" }}
+        style={[fieldFamilyLook().error, props.style ?? null]}
+      >
+        {content()}
+      </View>
+    </If>
   );
 }
 

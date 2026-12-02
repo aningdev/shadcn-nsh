@@ -2,7 +2,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, ViewStyle } from "nsh";
-import { reduceMotion, split } from "nsh";
+import { reduceMotion, signal, split } from "nsh";
 import { Switch as BaseSwitch, type SwitchProps as BaseSwitchProps } from "nsh/base";
 import { Switch as SystemSwitch } from "nsh/mobile";
 
@@ -65,6 +65,7 @@ export function Switch(props: SwitchProps) {
     "id",
     "size",
     "invalid",
+    "checked",
     "children",
     "trackClass",
     "trackStyle",
@@ -80,18 +81,26 @@ export function Switch(props: SwitchProps) {
   const alone = children == null;
   const size = () => props.size ?? "default";
   const field = joinFieldState({ invalid: props.invalid, disabled: props.disabled });
-  const change: NonNullable<SwitchProps["onChange"]> = (event) => {
-    if (!field.disabled() && props.checked !== event.checked) selectionHaptic();
+  // The shell owns the one state both drawings show: the drawn switch and the system switch read
+  // it, so an uncontrolled `<Switch />` flips on both paths and survives a theme switch.
+  const own = signal(false);
+  const checked = () => props.checked ?? own();
+  const commit = (event: { checked: boolean }) => {
+    if (props.checked == null) own.set(event.checked);
     props.onChange?.(event);
+  };
+  const change: NonNullable<SwitchProps["onChange"]> = (event) => {
+    if (!field.disabled() && checked() !== event.checked) selectionHaptic();
+    commit(event);
   };
   const key = useLabelTarget(() => props.id, {
     press: () => {
       if (field.disabled()) return;
-      change({ checked: !props.checked });
+      change({ checked: !checked() });
     },
   });
   const name = useLabelName(key);
-  const look = switchLook(() => props.checked ?? false, {
+  const look = switchLook(checked, {
     size: () => props.size,
     disabled: field.disabled,
     disabledSurface: props.disabledStyle == null,
@@ -107,7 +116,7 @@ export function Switch(props: SwitchProps) {
     !field.invalid();
   const systemTrack = (label: string | null | undefined) => (
     <SystemSwitch
-      checked={props.checked ?? false}
+      checked={checked()}
       disabled={field.disabled()}
       accessibilityLabel={label}
       class={alone ? props.class : undefined}
@@ -119,7 +128,7 @@ export function Switch(props: SwitchProps) {
       ref={alone ? props.ref : undefined}
       // A flip on the system's switch plays the system's own feedback: it skips the library's
       // tick, which the row and a `Label` press make through `change`.
-      onChange={(event) => props.onChange?.(event)}
+      onChange={commit}
     />
   );
   // A labelled switch on the system path keeps the row (its press, role and label) and puts the
@@ -128,6 +137,7 @@ export function Switch(props: SwitchProps) {
   const row = (track: "drawn" | "system") => (
     <BaseSwitch
       {...rest}
+      checked={checked()}
       onChange={change}
       disabled={field.disabled()}
       accessibilityLabel={props.accessibilityLabel ?? name()}

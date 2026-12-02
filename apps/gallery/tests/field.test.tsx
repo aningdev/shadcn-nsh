@@ -99,3 +99,19 @@ test("a combobox and a time field follow a Field: its label names and opens, its
   expect(app.enabled("role:combobox")).toBe(true);
   expect(app.enabled("id:time")).toBe(true);
 });
+
+test("a mounted FieldError appears when errors are set and disappears when cleared", async () => {
+  const app = await open("./field.fixture.tsx", tall);
+  expect(app.shows("id:live-error")).toBe(false);
+  expect(app.texts()).not.toContain("Must be valid");
+  await app.press("text:Set error");
+  await app.wait(50);
+  expect(app.shows("id:live-error")).toBe(true);
+  expect(app.texts()).toContain("Must be valid");
+  expect(app.accessibility("id:live-error-input")?.description).toBe("Must be valid");
+  await app.press("text:Clear error");
+  await app.wait(50);
+  expect(app.shows("id:live-error")).toBe(false);
+  expect(app.texts()).not.toContain("Must be valid");
+  expect(app.accessibility("id:live-error-input")?.description ?? null).toBeNull();
+});

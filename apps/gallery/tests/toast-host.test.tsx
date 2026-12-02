@@ -22,3 +22,15 @@ test("an action dismisses with its label, and update misses an unknown id", asyn
   await app.press("Missing");
   await app.waitFor("text:status=no");
 });
+
+test("toast.update switches a loading toast from Spinner to its result icon", async () => {
+  const app = await open("./toast-host.fixture.tsx");
+  await app.press("Loading");
+  await app.waitFor("text:Saving");
+  expect(app.shows("id:toast-spinner")).toBe(true);
+  expect(app.shows("id:toast-mark-success")).toBe(false);
+  await app.press("Done");
+  await app.waitFor("text:Saved");
+  expect(app.shows("id:toast-spinner")).toBe(false);
+  expect(app.shows("id:toast-mark-success")).toBe(true);
+});

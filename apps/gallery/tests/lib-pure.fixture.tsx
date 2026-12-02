@@ -16,6 +16,7 @@ import apple from "../../../packages/theme/themes/apple/index";
 import material from "../../../packages/theme/themes/material/index";
 import solidGlass from "../../../packages/theme/themes/solid-glass/index";
 import winui from "../../../packages/theme/themes/winui/index";
+import { fitsSystemControl } from "../../../packages/ui/lib/system-props";
 
 type IconNode = Parameters<typeof drawIcon>[0];
 const CHECK_ICON: IconNode = [["path", { d: "M20 6 9 17l-5-5" }]];
@@ -548,6 +549,44 @@ const results: string[] = [
     } finally {
       selectTheme(null);
     }
+  }),
+  check("fitsSystemControl:skipsTakesGetters", () => {
+    let takesReads = 0;
+    const readCount = () => takesReads;
+    let currentSize: "default" | "sm" = "default";
+    const props = {};
+    Object.defineProperties(props, {
+      checked: {
+        enumerable: true,
+        get() {
+          takesReads += 1;
+          return true;
+        },
+      },
+      children: {
+        enumerable: true,
+        get() {
+          takesReads += 1;
+          return "Label";
+        },
+      },
+      size: {
+        enumerable: true,
+        get() {
+          return currentSize;
+        },
+      },
+    });
+    const spec = {
+      takes: ["checked", "children"] as const,
+      accepts: { size: (v: unknown) => v === "default" },
+    };
+    if (!fitsSystemControl(props, spec)) return "expected default size to fit";
+    if (readCount() !== 0) return `takes getters read ${String(readCount())} times on fit`;
+    currentSize = "sm";
+    if (fitsSystemControl(props, spec)) return "expected sm size to reject";
+    if (readCount() !== 0) return `takes getters read ${String(readCount())} times on reject`;
+    return null;
   }),
 ];
 

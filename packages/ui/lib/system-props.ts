@@ -11,16 +11,28 @@ export interface SystemControlProps {
   accepts?: Readonly<Record<string, (value: unknown) => boolean>>;
 }
 
+const takesCache = new WeakMap<readonly string[], ReadonlySet<string>>();
+
+function takesSet(takes: readonly string[]): ReadonlySet<string> {
+  let set = takesCache.get(takes);
+  if (!set) {
+    set = new Set(takes);
+    takesCache.set(takes, set);
+  }
+  return set;
+}
+
 /**
  * Whether every prop set here is one the system control can express. Read it where the control is
  * drawn, in a getter: it reads the props then, so one set later falls back to the drawn component.
  */
 export function fitsSystemControl(props: object, expressible: SystemControlProps): boolean {
   const values = props as Record<string, unknown>;
+  const takes = takesSet(expressible.takes);
   for (const key of Object.keys(values)) {
+    if (takes.has(key)) continue;
     const value = values[key];
     if (value == null) continue;
-    if (expressible.takes.includes(key)) continue;
     if (expressible.accepts?.[key]?.(value)) continue;
     return false;
   }

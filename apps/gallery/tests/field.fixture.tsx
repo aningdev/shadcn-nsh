@@ -27,6 +27,7 @@ function App() {
   const bad = signal(false);
   const off = signal(false);
   const start = signal("09:30");
+  const errs = signal<{ message?: string }[] | undefined>(undefined);
   const input = fieldLook();
   return (
     <View>
@@ -107,6 +108,13 @@ function App() {
         <FieldLabel testID="starts-label">Starts at</FieldLabel>
         <TimeField testID="time" value={start()} onChange={(e) => start.set(e.value)} />
       </Field>
+      <Field invalid={(errs()?.length ?? 0) > 0}>
+        <FieldLabel>Live error</FieldLabel>
+        <Input testID="live-error-input" defaultValue="Ada" />
+        <FieldError testID="live-error" errors={errs()} />
+      </Field>
+      <Text onPress={() => errs.set([{ message: "Must be valid" }])}>Set error</Text>
+      <Text onPress={() => errs.set([])}>Clear error</Text>
     </View>
   );
 }

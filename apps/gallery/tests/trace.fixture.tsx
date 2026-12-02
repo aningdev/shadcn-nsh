@@ -15,11 +15,12 @@ import {
 function App() {
   const running = signal(true);
   const pressed = signal(0);
+  const locked = signal(true);
   return (
     <View>
       <Trace>
         <TraceCollapsible>
-          <TraceCollapsibleTrigger>
+          <TraceCollapsibleTrigger accessibilityLabel="Thought trigger">
             <TraceLine>
               <TraceIcon>
                 <Text>◆</Text>
@@ -29,6 +30,14 @@ function App() {
             </TraceLine>
           </TraceCollapsibleTrigger>
           <TraceCollapsibleContent>The tide is low at noon.</TraceCollapsibleContent>
+        </TraceCollapsible>
+        <TraceCollapsible>
+          <TraceCollapsibleTrigger accessibilityLabel="Locked trigger" disabled={locked()}>
+            <TraceLine>
+              <TraceTitle>Locked step</TraceTitle>
+            </TraceLine>
+          </TraceCollapsibleTrigger>
+          <TraceCollapsibleContent>Unlocked details.</TraceCollapsibleContent>
         </TraceCollapsible>
         <TraceLine status={running() ? "running" : undefined}>
           <TraceIcon>
@@ -41,6 +50,7 @@ function App() {
         </TraceLine>
       </Trace>
       <Button onPress={() => running.set(false)}>Finish</Button>
+      <Button onPress={() => locked.set(!locked())}>Toggle lock</Button>
       <Text>{`pressed ${pressed()}`}</Text>
     </View>
   );

@@ -59,7 +59,7 @@ function statusDot(tint: string | undefined): ViewStyle {
     height: dotSide,
     borderRadius: dotSide / 2,
     backgroundColor: tint ?? colors.faint,
-    transitionProperty: reduceMotion() ? "none" : "colors",
+    transitionProperty: reduceMotion() ? "none" : "background-color",
     ...cssMotion(motion.state),
   };
 }

@@ -112,6 +112,7 @@ export function TraceLine(props: TraceLineProps) {
     "class",
     "classList",
     "style",
+    "focusVisibleStyle",
     "accessibilityLabel",
   ]);
   const collapsible = TraceCollapsibleContext();
@@ -135,7 +136,10 @@ export function TraceLine(props: TraceLineProps) {
         classList={props.classList}
         onPress={press()}
         style={[traceLook().line(props.status), props.style ?? null]}
-        focusVisibleStyle={props.onPress ? traceLook().focusVisible : undefined}
+        focusVisibleStyle={[
+          props.onPress ? traceLook().focusVisible : null,
+          props.focusVisibleStyle ?? null,
+        ]}
       >
         {props.children}
       </View>
@@ -237,7 +241,6 @@ export function TraceCollapsibleTrigger(props: TraceCollapsibleTriggerProps) {
   ]);
   const ctx = TraceCollapsibleContext();
   if (!ctx) throw new Error("TraceCollapsibleTrigger must be used within <TraceCollapsible>");
-  const disabled = Boolean(props.disabled);
   // The marker takes the line's status, in a terminal as on a canvas: a failed step's is destructive.
   const chevronInk = () => (ctx.status() === "error" ? colors.destructive : colors.mutedForeground);
   // Built once and handed to the content, which places it (as `CollapsibleTrigger` does).
@@ -246,11 +249,12 @@ export function TraceCollapsibleTrigger(props: TraceCollapsibleTriggerProps) {
       {...rest}
       accessible
       role="button"
+      disabled={Boolean(props.disabled)}
       accessibilityLabel={props.accessibilityLabel ?? undefined}
-      accessibilityState={{ expanded: ctx.open(), disabled }}
+      accessibilityState={{ expanded: ctx.open(), disabled: Boolean(props.disabled) }}
       class={joinClass(traceLook().lineClass, props.class)}
       classList={props.classList}
-      onPress={disabled ? undefined : () => ctx.setOpen(!ctx.open())}
+      onPress={props.disabled ? undefined : () => ctx.setOpen(!ctx.open())}
       style={[traceLook().trigger, props.style ?? null]}
       hoverStyle={props.hoverStyle}
       activeStyle={props.activeStyle}
@@ -414,7 +418,7 @@ function traceLook(): TraceLook {
       };
     },
     chevron: (open) => ({
-      transform: open ? "rotate(90deg)" : "rotate(0deg)",
+      transform: [{ rotate: open ? "90deg" : "0deg" }],
       transitionProperty: reduceMotion() ? "none" : "transform",
       ...cssMotion(motion.state),
     }),

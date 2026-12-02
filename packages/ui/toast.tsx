@@ -471,9 +471,23 @@ function closeLabel(value: boolean | string | undefined): string | undefined {
 
 /** The mark of a type: a spinner while loading, a lucide glyph otherwise. */
 function KindMark(props: { type: ToastType }) {
-  if (props.type === "loading") return <Spinner diameter={18} tint={surface("overlay").ink} />;
-  const spec = kinds[props.type];
-  return <Icon icon={spec.icon} size={18} tint={spec.tint()} />;
+  const spec = () => (props.type === "loading" ? undefined : kinds[props.type]);
+  return (
+    <If
+      when={props.type === "loading"}
+      else={
+        <If when={spec()}>
+          {(entry) => (
+            <View testID={`toast-mark-${props.type}`} style={{ flexShrink: 0 }}>
+              <Icon icon={entry().icon} size={18} tint={entry().tint()} />
+            </View>
+          )}
+        </If>
+      }
+    >
+      <Spinner testID="toast-spinner" diameter={18} tint={surface("overlay").ink} />
+    </If>
+  );
 }
 
 /** One toast in the stack. */
