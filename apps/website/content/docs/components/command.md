@@ -31,6 +31,10 @@ import { Command } from "@/components/ui/command";
 <Command items={items} onSelect={({ id }) => {}} />
 ```
 
+A palette wears the overlay's body — its fill, edge, corner and material — but not its elevation
+(`surfaceBody`). Inline on a page it casts no shadow; the dialog or popover that floats it keeps the
+overlay's shadow, drawn once on that container.
+
 ## Examples
 
 ### Groups
