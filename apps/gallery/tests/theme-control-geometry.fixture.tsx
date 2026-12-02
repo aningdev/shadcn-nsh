@@ -77,11 +77,12 @@ function switchLine(small = false) {
 const choiceBox = () => control("choice");
 
 /** The slider's parts as the theme states them: the rail's thickness, the band's, the knob's sizes,
- * the groove's colour and edge, and the dot a ringed knob leaves open. */
+ * the groove's colour and edge, and the inner dot a ringed knob leaves open. */
 const sliderLine = () => {
   const sl = control("slider");
   const r = control("rail");
-  const dot = sl.dot ? `${sl.dot.size}/${sl.dot.hover}/${sl.dot.pressed}` : "none";
+  const dot = control("indicator");
+  const dotLine = dot.color === null ? "none" : `${dot.size}/${dot.hover}/${dot.pressed}`;
   return [
     sl.rail,
     sl.band,
@@ -91,7 +92,7 @@ const sliderLine = () => {
     r.face === tints.brand,
     r.face === colors.input,
     r.face === colors.secondary,
-    dot,
+    dotLine,
   ].join("|");
 };
 
@@ -101,7 +102,7 @@ function App() {
       <Text>{`switch=${switchLine()}`}</Text>
       <Text>{`small=${switchLine(true)}`}</Text>
       <Text>{`slider=${sliderLine()}`}</Text>
-      <Text>{`choice=${choiceBox().box}|${choiceBox().face ?? "none"}|${choiceBox().mark}`}</Text>
+      <Text>{`choice=${choiceBox().box}|${choiceBox().face ?? "none"}|${control("indicator").size}`}</Text>
       <Text>{`progress=${progressRail().height}/${progressRail().backgroundImage ? "gradient" : "solid"}/${Boolean(progressRail().boxShadow)}`}</Text>
       <Text>{`line=${controlSize.tabs}|${stroke.hairline}`}</Text>
       {/* The sheet grabber is private to `sheet.tsx`: 36×5 in every theme. */}

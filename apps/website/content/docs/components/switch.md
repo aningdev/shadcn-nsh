@@ -156,7 +156,7 @@ It stays drawn — as under every other theme, on macOS and on the web — when 
 
 A labelled switch keeps its row on the system path: the `UISwitch` sits where the track was, a press anywhere on the row flips it once, and screen readers still hear one switch named by its label.
 
-A standalone switch adds `focusRing()` shaped to the capsule track and handles disabled appearance directly (dimming via `dimmed.disabled` when `controls.disabled.face` is `keep`, or switching to `disabled.*` surface/ink/edge on Material 3 and WinUI 3).
+A standalone switch adds `feedback.focusRing()` shaped to the capsule track and handles disabled appearance directly (dimming via `feedback.disabled.contentOpacity` when `controls.disabled.face` is `keep`, or switching to `disabled.*` surface/ink/edge on Material 3 and WinUI 3).
 
 ### Sizes
 

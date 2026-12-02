@@ -1,4 +1,4 @@
-import { alpha, colors, hovered } from "@shadcn-nsh/theme";
+import { alpha, colors, feedback } from "@shadcn-nsh/theme";
 // Popover: the official gallery's scene (`references/nsh/examples/gallery/demos/Popovers.tsx`)
 // with this library's parts. The trigger is one of the scene's own views, handed to
 // `PopoverTrigger` as its element: `nsh/base` puts the press, focus and open state on it, so its
@@ -223,7 +223,7 @@ function Share(props: {
                       accessibilityLabel={`${person().name}: ${person().role}`}
                       disabled={person().role === "Owner"}
                       onPress={() => toggleRole(person().email)}
-                      hoverStyle={hovered()}
+                      hoverStyle={feedback.hoverStyle()}
                       activeStyle={{
                         backgroundColor: alpha(colors.foreground, 0.09),
                         transform: [{ scale: 0.96 }],
@@ -471,7 +471,7 @@ function Reminder(props: {
                   accessibilityLabel={item().label}
                   accessibilityState={{ selected: chosen() === item().id }}
                   onPress={() => choose(item().id)}
-                  hoverStyle={hovered()}
+                  hoverStyle={feedback.hoverStyle()}
                   activeStyle={{ backgroundColor: alpha(colors.foreground, 0.1) }}
                   style={{
                     flexDirection: "row",
@@ -510,7 +510,7 @@ function Reminder(props: {
                 role="button"
                 accessibilityLabel="Clear reminder"
                 onPress={() => choose(null)}
-                hoverStyle={hovered()}
+                hoverStyle={feedback.hoverStyle()}
                 activeStyle={{ backgroundColor: alpha(colors.foreground, 0.1) }}
                 style={{
                   flexDirection: "row",

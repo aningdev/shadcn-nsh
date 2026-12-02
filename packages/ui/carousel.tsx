@@ -21,7 +21,7 @@ import {
   type CarouselProps as BaseCarouselProps,
 } from "nsh/base";
 
-import { alpha, colors, feedback, focusRing, stroke, surface, terminal } from "../theme";
+import { alpha, colors, feedback, stroke, surface, terminal } from "../theme";
 import { ChevronLeft, Icon } from "./lib/icons";
 import { pressTransition } from "./lib/motion";
 import { joinClass } from "./lib/utils";
@@ -272,7 +272,7 @@ export interface CarouselArrowOptions {
 /**
  * A carousel's arrow, the same under every theme: the gallery's pill, a circle raised on a card
  * or glass over a photo, a chevron of `carouselSizes.arrowIcon` in the text color. Under the
- * pointer it takes the hover fill; pressed it sinks by `press.compactScale`; keyboard focus: `focusRing(2)`; with
+ * pointer it takes the hover fill; pressed it sinks by `press.compactScale`; keyboard focus: `feedback.focusRing(2)`; with
  * nothing to move to it fades to 30%. A terminal sizes it to its glyph.
  */
 function carouselArrowLook(o?: CarouselArrowOptions) {
@@ -302,7 +302,7 @@ function carouselArrowLook(o?: CarouselArrowOptions) {
       return feedback.press("surface", { compact: true, ink: "foreground" }).activeStyle;
     },
     get focusVisibleStyle(): ViewStyle {
-      return focusRing(2);
+      return feedback.focusRing(2);
     },
     get disabledStyle(): ViewStyle {
       return { opacity: feedback.disabled.contentOpacity };
@@ -351,7 +351,7 @@ function carouselDotItemLook() {
           borderRadius: carouselSizes.hit / 2,
         }) satisfies ViewStyle,
     get focusVisibleStyle(): ViewStyle {
-      return focusRing();
+      return feedback.focusRing();
     },
   };
 }

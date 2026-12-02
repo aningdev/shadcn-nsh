@@ -1,4 +1,4 @@
-import { alpha, colors, focusRing, hovered } from "@shadcn-nsh/theme";
+import { alpha, colors, feedback } from "@shadcn-nsh/theme";
 // The block editor: the official gallery's scene
 // (`references/nsh/examples/gallery/demos/BlockEditorDemo.tsx`), ported to this library. A document
 // in the manner of Notion, built from `nsh/base`'s `RichEditor` and Tiptap's extensions; the view is
@@ -607,10 +607,10 @@ function plainText(node: { text?: string | null; content?: unknown[] | null }): 
 // --- The parts ---------------------------------------------------------------
 
 /** What every control answers: a fill under the pointer, a deeper one while pressed, and a ring where the keyboard is. */
-const feedback = () => ({
-  hoverStyle: hovered(),
+const rowFeedback = () => ({
+  hoverStyle: feedback.hoverStyle(),
   activeStyle: { backgroundColor: alpha(colors.foreground, 0.1) },
-  focusVisibleStyle: focusRing(1),
+  focusVisibleStyle: feedback.focusRing(1),
 });
 
 const pointer = platform.desktop;
@@ -942,7 +942,7 @@ function SlashMenu(props: {
                       selected={i() === props.index}
                       accessibilityLabel={block().title}
                       onPress={() => props.onPick(block())}
-                      {...feedback()}
+                      {...rowFeedback()}
                       style={{
                         height: ROW,
                         flexDirection: "row",
@@ -1001,7 +1001,7 @@ function BarButton(props: {
       variant="ghost"
       accessibilityLabel={props.label}
       onPress={props.onPress}
-      {...feedback()}
+      {...rowFeedback()}
       style={{
         width: 30,
         height: 30,
@@ -1035,7 +1035,7 @@ function MenuRow(props: {
       variant="ghost"
       accessibilityLabel={props.label}
       onPress={props.onPress}
-      {...feedback()}
+      {...rowFeedback()}
       style={{
         flexDirection: "row",
         alignItems: "center",
@@ -1737,7 +1737,7 @@ export function BlockEditorDemo() {
           <Button
             accessibilityLabel={t().open ? "Collapse" : "Expand"}
             onPress={() => flip(t())}
-            {...feedback()}
+            {...rowFeedback()}
             style={{
               position: "absolute",
               left: t().x,
@@ -1777,7 +1777,7 @@ export function BlockEditorDemo() {
             <Button
               accessibilityLabel="Add a block below"
               onPress={() => addBelow(h)}
-              {...feedback()}
+              {...rowFeedback()}
               style={{
                 width: 24,
                 height: 24,
@@ -1792,7 +1792,7 @@ export function BlockEditorDemo() {
               role="button"
               accessibilityLabel="Drag to move, press for the menu"
               onPress={() => openMenu(h)}
-              {...feedback()}
+              {...rowFeedback()}
               style={{
                 width: 24,
                 height: 24,
@@ -1905,7 +1905,7 @@ export function BlockEditorDemo() {
                     editor.run(command("setTextStyle", { color: color().name }));
                     coloring.set(false);
                   }}
-                  {...feedback()}
+                  {...rowFeedback()}
                   style={{
                     width: 30,
                     height: 30,
@@ -1924,7 +1924,7 @@ export function BlockEditorDemo() {
                 editor.run(command("unsetTextStyle"));
                 coloring.set(false);
               }}
-              {...feedback()}
+              {...rowFeedback()}
               style={{
                 height: 30,
                 paddingHorizontal: 8,
@@ -2028,7 +2028,7 @@ export function BlockEditorDemo() {
                       variant="ghost"
                       accessibilityLabel={action().label}
                       onPress={action().run}
-                      {...feedback()}
+                      {...rowFeedback()}
                       style={{
                         width: 40,
                         height: 40,

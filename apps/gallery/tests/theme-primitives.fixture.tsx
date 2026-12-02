@@ -3,9 +3,7 @@ import {
   colors,
   defineTheme,
   feedback,
-  focusRing,
   follow,
-  hovered,
   motion,
   selectTheme,
   surface,
@@ -141,7 +139,7 @@ function App() {
         </CarouselContent>
         <CarouselPrevious glass accessibilityLabel="Glass arrow" />
       </Carousel>
-      <Text>{`focus=${JSON.stringify(focusRing())}`}</Text>
+      <Text>{`focus=${JSON.stringify(feedback.focusRing())}`}</Text>
       <Text>{`ringTokens=${String(token("ring"))}|${String(token("card"))}`}</Text>
       <Text>{`motionFast=${showMotion(motion.fast)}`}</Text>
       <Text>{`motionDefault=${showMotion(motion.default)}`}</Text>
@@ -149,7 +147,7 @@ function App() {
       <Text>{`motionPresets=${showPresets()}`}</Text>
       <Text>{`selectedHover=${JSON.stringify(selectedHover.hoverStyle ?? null)}`}</Text>
       <Text>{`toastHover=${JSON.stringify(toastClose.hoverStyle)}`}</Text>
-      <Text>{`bareHover=${JSON.stringify(hovered())}`}</Text>
+      <Text>{`bareHover=${JSON.stringify(feedback.hoverStyle())}`}</Text>
       <Text>{`menuMaterial=${JSON.stringify(surface("overlay").platformProps)}`}</Text>
       <Text>{`tokens=${colors.primaryForeground}|${surface("inverse").ink}|${surface("accent").ink}`}</Text>
       <Roll value={step()}>{`roll=${step()}`}</Roll>

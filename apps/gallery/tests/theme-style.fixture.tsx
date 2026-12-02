@@ -1,11 +1,4 @@
-import {
-  cornerCurve,
-  defineTheme,
-  focusRing,
-  follow,
-  motion,
-  selectTheme,
-} from "@shadcn-nsh/theme";
+import { cornerCurve, defineTheme, feedback, follow, motion, selectTheme } from "@shadcn-nsh/theme";
 import { mount, signal, Text, View } from "nsh";
 
 import { nshGallery } from "../../../packages/theme/themes/nsh-gallery/index";
@@ -48,7 +41,7 @@ function App() {
       <Text testID="control">{`control:${controlSize.padding}`}</Text>
       <Text testID="plain">{`plain:${controlSize.row}`}</Text>
       <Text testID="press">{`press:${motion.fast.duration}`}</Text>
-      <Text testID="focus">{`focus:${focusRing().outlineWidth}`}</Text>
+      <Text testID="focus">{`focus:${feedback.focusRing().outlineWidth}`}</Text>
       <Text testID="curve">{`curve:${cornerCurve.borderCurve}`}</Text>
       <Button onPress={() => selectTheme(roomy)}>Roomy</Button>
       <Button onPress={() => selectTheme(null)}>Build-time</Button>

@@ -1,4 +1,4 @@
-import { surface, alpha, colors, focusRing, rounded, toneColor, font } from "@shadcn-nsh/theme";
+import { surface, alpha, colors, feedback, rounded, toneColor, font } from "@shadcn-nsh/theme";
 // Hover card: the official gallery's scene (`references/nsh/examples/gallery/demos/HoverCardDemo.tsx`).
 // Mentions, link previews, live quotes, delays, and a card the app pins open. The card's surface is
 // the popup surface on a `PopIn`. The trigger is one of the scene's own views, handed to
@@ -234,7 +234,7 @@ function Mention(props: {
           accessibilityLabel={`@${person.name}`}
           onPress={() => log(`onPress /people/${person.handle}`)}
           hoverStyle={{ backgroundColor: alpha(colors.brand, 0.12) }}
-          focusVisibleStyle={focusRing(1)}
+          focusVisibleStyle={feedback.focusRing(1)}
           style={{
             borderRadius: 4,
             paddingHorizontal: 2,
@@ -419,7 +419,7 @@ function Preview(props: {
           accessibilityLabel={props.label}
           onPress={() => log(`onPress ${site.href}`)}
           hoverStyle={{ borderBottomColor: colors.brand }}
-          focusVisibleStyle={focusRing(1)}
+          focusVisibleStyle={feedback.focusRing(1)}
           style={{ borderBottomWidth: 1, borderBottomColor: alpha(colors.brand, 0.35) }}
         >
           <Text style={{ fontSize: body, color: colors.brand }}>{props.label}</Text>
@@ -544,7 +544,7 @@ function Ticker(props: {
           focusable
           accessibilityLabel={`${quote.symbol} ${price().toFixed(2)}`}
           hoverStyle={{ backgroundColor: alpha(toneColor(tone()), 0.16) }}
-          focusVisibleStyle={focusRing(1)}
+          focusVisibleStyle={feedback.focusRing(1)}
           style={{
             flexDirection: "row",
             alignItems: "center",
@@ -717,7 +717,7 @@ function Delays(props: {
               focusable
               accessibilityLabel={pointer ? "Rest here" : "Tap here"}
               hoverStyle={{ backgroundColor: alpha(colors.foreground, 0.06) }}
-              focusVisibleStyle={focusRing(1)}
+              focusVisibleStyle={feedback.focusRing(1)}
               style={{
                 flexDirection: "row",
                 alignItems: "center",
@@ -771,7 +771,7 @@ function Pinned(props: {
             <View
               focusable
               accessibilityLabel="Build #4182"
-              focusVisibleStyle={focusRing(1)}
+              focusVisibleStyle={feedback.focusRing(1)}
               style={{ flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 8 }}
             >
               <Avatar

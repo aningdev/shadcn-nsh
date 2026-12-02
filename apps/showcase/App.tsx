@@ -10,8 +10,7 @@
 import {
   activeTheme,
   colors,
-  focusRing,
-  hovered,
+  feedback,
   rounded,
   shape,
   surface,
@@ -283,7 +282,7 @@ function SidebarRow(props: {
       role="button"
       accessibilityLabel={props.demo.name}
       accessibilityState={{ selected: active(), current: active() ? "page" : undefined }}
-      hoverStyle={active() ? undefined : hovered()}
+      hoverStyle={active() ? undefined : feedback.hoverStyle()}
       style={{
         height: 28,
         marginHorizontal: 8,
@@ -296,7 +295,7 @@ function SidebarRow(props: {
         borderColor: active() ? (edge() ?? colors.border) : "transparent",
         backgroundColor: active() ? (raised().backgroundColor ?? colors.card) : "transparent",
         boxShadow: active() ? raised().boxShadow : undefined,
-        ...(active() && props.focused ? focusRing() : {}),
+        ...(active() && props.focused ? feedback.focusRing() : {}),
       }}
     >
       <Icon

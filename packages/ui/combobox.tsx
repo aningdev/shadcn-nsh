@@ -25,7 +25,6 @@ import {
   colors,
   control,
   feedback,
-  focusRing,
   font,
   motion,
   rounded,
@@ -847,7 +846,7 @@ function chipLook(o?: ChipLookOptions) {
       return terminal ? undefined : { width: chipHeight, height: chipHeight, marginStart: -4 };
     },
     get focusVisibleStyle(): ViewStyle {
-      return focusRing();
+      return feedback.focusRing();
     },
     get removeGlyph(): { size: number; tint: string } {
       // A mark 12 points across with a pointer, 14 on a touch screen.

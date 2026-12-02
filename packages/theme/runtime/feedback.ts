@@ -204,19 +204,6 @@ export const feedback = {
   hoverLayerColor: (ink: AnyColorKey = "foreground") => stateLayerColor("hover", ink),
 };
 
-export const focusRing = (offset?: number): ViewStyle => feedback.focusRing(offset);
-export const hovered = (ink?: AnyColorKey): ViewStyle => feedback.hoverStyle(ink);
-export const dimmed = {
-  get rest() {
-    return activeSpec().feedback.passive.restOpacity;
-  },
-  get pressed() {
-    return activeSpec().feedback.passive.pressedOpacity;
-  },
-  get disabled() {
-    return activeSpec().feedback.disabled.contentOpacity;
-  },
-};
 export const press = {
   get scale() {
     return activeSpec().feedback.press.scale;

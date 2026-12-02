@@ -1,4 +1,4 @@
-import { alpha, colors, hovered } from "@shadcn-nsh/theme";
+import { alpha, colors, feedback } from "@shadcn-nsh/theme";
 // Sheet: the official gallery's scene (`references/nsh/examples/gallery/demos/Sheets.tsx`).
 // Filters, a profile form, comments at two heights, and a mailbox drawer. Edge panels on a wide
 // window, bottom panels on a narrow one. The Comments sheet rests at detents: it drags by the
@@ -688,7 +688,7 @@ function Drawer(props: {
                     open.set(false);
                     log(`mailbox ${mailbox().label}`);
                   }}
-                  hoverStyle={box() === mailbox().id ? undefined : hovered()}
+                  hoverStyle={box() === mailbox().id ? undefined : feedback.hoverStyle()}
                   activeStyle={{ backgroundColor: alpha(colors.foreground, 0.1) }}
                   style={{
                     flexDirection: "row",

@@ -1,4 +1,4 @@
-import { alpha, colors, focusRing, shape, font } from "@shadcn-nsh/theme";
+import { alpha, colors, feedback, shape, font } from "@shadcn-nsh/theme";
 import {
   Animated,
   cleanup,
@@ -327,7 +327,7 @@ function Ripple() {
                   accessibilityState={{ selected: speed() === value() }}
                   hoverStyle={{ opacity: 0.86 }}
                   activeStyle={pressSink().activeStyle}
-                  focusVisibleStyle={focusRing()}
+                  focusVisibleStyle={feedback.focusRing()}
                   style={{ paddingHorizontal: 6, paddingVertical: 2 }}
                 >
                   <Text

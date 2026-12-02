@@ -254,11 +254,11 @@ export const apple = defineTheme({
     },
   },
   motion: {
-    spring: { stiffness: 360, damping: 30, mass: 1 },
+    spring: { stiffness: 360, damping: 30 },
     springs: {
-      snappy: { stiffness: 520, damping: 34, mass: 1 },
-      smooth: { stiffness: 340, damping: 34, mass: 1 },
-      bouncy: { stiffness: 380, damping: 26, mass: 1 },
+      snappy: { stiffness: 520, damping: 34 },
+      smooth: { stiffness: 340, damping: 34 },
+      bouncy: { stiffness: 380, damping: 26 },
     },
     presets: {
       popoverEnter: { fromScale: 0.94, fromY: -4, spring: "smooth" },

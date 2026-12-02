@@ -55,7 +55,7 @@ export interface ListRowLook {
  * reaching `ROW_BLEED` (8) past the content on both sides with rounded
  * corners, so the content stays where the section's padding puts it: put
  * rows on a padded surface (`sectionSurface({ padded: true })`). Pressed it
- * dims to 70%, natively; keyboard focus is `focusRing()`; disabled, 50% and
+ * dims to 70%, natively; keyboard focus is `feedback.focusRing()`; disabled, 50% and
  * no hover. The hairline above a row that is not the first is a
  * `RowDivider` among its children; the point it takes stays in the padding,
  * so nothing moves.

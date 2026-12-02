@@ -9,8 +9,7 @@ import {
   animate,
   colors,
   surface,
-  focusRing,
-  hovered,
+  feedback,
   motion,
   rounded,
   shape,
@@ -370,9 +369,9 @@ function Views() {
         borderColor: "transparent",
         boxShadow: "none",
       }}
-      hoverStyle={view() === value ? undefined : hovered()}
+      hoverStyle={view() === value ? undefined : feedback.hoverStyle()}
       activeStyle={{ transform: [{ scale: 0.9 }] }}
-      focusVisibleStyle={focusRing(1)}
+      focusVisibleStyle={feedback.focusRing(1)}
     >
       {glyph(view() === value ? colors.foreground : colors.mutedForeground)}
     </Toggle>
@@ -532,8 +531,8 @@ function StarToggle(props: {
         backgroundColor: alpha(colors.brand, 0.12),
         borderColor: alpha(colors.brand, 0.3),
       }}
-      hoverStyle={props.on ? undefined : hovered()}
-      focusVisibleStyle={focusRing(1)}
+      hoverStyle={props.on ? undefined : feedback.hoverStyle()}
+      focusVisibleStyle={feedback.focusRing(1)}
     >
       {/* A terminal's star is a glyph, filled when on. */}
       <If when={terminal}>

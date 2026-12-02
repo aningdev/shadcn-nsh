@@ -1,5 +1,5 @@
 /**
- * The 13 control recipes, resolved from the active spec by a typed resolver per slot.
+ * The 14 control recipes, resolved from the active spec by a typed resolver per slot.
  *
  * Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
  */
@@ -198,10 +198,20 @@ const RESOLVERS: ResolverMap = {
       },
       checkedStyle: checkedFace?.style ?? null,
       radioCheckedStyle: radioCheckedFace?.style ?? null,
-      mark: readTiered(ch.mark),
-      markHover: readTiered(ch.markHover ?? ch.mark),
-      markPressed: readTiered(ch.markPressed ?? ch.mark),
-      markEdge: ch.markEdge === undefined ? null : resolveColor(ch.markEdge),
+    };
+  },
+  indicator(c) {
+    const dot = c.indicator;
+    const edgeColor = dot.edge === undefined ? null : resolveColor(dot.edge.color);
+    return {
+      size: readTiered(dot.size),
+      hover: readTiered(dot.hover ?? dot.size),
+      pressed: readTiered(dot.pressed ?? dot.size),
+      edge:
+        dot.edge === undefined || edgeColor === null
+          ? null
+          : { width: readTiered(dot.edge.width), color: edgeColor },
+      color: dot.color === undefined ? null : resolveColor(dot.color),
     };
   },
   switch(c) {
@@ -295,14 +305,6 @@ const RESOLVERS: ResolverMap = {
       hasKnobEdge: border !== null && border !== "transparent",
       knobEdgeColor: border,
       knobShadow: shadow,
-      dot: sl.knob.dot
-        ? {
-            size: readTiered(sl.knob.dot.size),
-            hover: readTiered(sl.knob.dot.hover ?? sl.knob.dot.size),
-            pressed: readTiered(sl.knob.dot.pressed ?? sl.knob.dot.size),
-            color: resolveColor(sl.knob.dot.color) ?? colors.primary,
-          }
-        : null,
     };
   },
   progress(c) {
@@ -395,13 +397,17 @@ export interface ResolvedControlMap {
     readonly edge: ResolvedChoiceEdge;
     readonly checkedStyle: ViewStyle | null;
     readonly radioCheckedStyle: ViewStyle | null;
-    readonly mark: number;
-    /** The checked dot under the pointer. Equals `mark` when the theme sets no hover size. */
-    readonly markHover: number;
-    /** The checked dot while pressed. Equals `mark` when the theme sets no pressed size. */
-    readonly markPressed: number;
-    /** The 1-point stroke inside the checked dot; `null` draws none. */
-    readonly markEdge: string | null;
+  };
+  indicator: {
+    readonly size: number;
+    /** The dot under the pointer. Equals `size` when the theme sets no hover size. */
+    readonly hover: number;
+    /** The dot while pressed. Equals `size` when the theme sets no pressed size. */
+    readonly pressed: number;
+    /** The stroke inside the dot (`null` draws none). */
+    readonly edge: { readonly width: number; readonly color: string } | null;
+    /** The slider thumb's inner dot (`null` leaves the thumb one disc). */
+    readonly color: string | null;
   };
   switch: {
     readonly width: number;
@@ -441,13 +447,6 @@ export interface ResolvedControlMap {
     readonly hasKnobEdge: boolean;
     readonly knobEdgeColor: string | null;
     readonly knobShadow: string | undefined;
-    /** An accent dot inside the outer disc. `null` when the theme sets none, which leaves the thumb one disc. */
-    readonly dot: {
-      readonly size: number;
-      readonly hover: number;
-      readonly pressed: number;
-      readonly color: string;
-    } | null;
   };
   progress: {
     readonly height: number;

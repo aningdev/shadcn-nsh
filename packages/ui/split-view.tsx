@@ -14,9 +14,8 @@ import {
 import {
   alpha,
   colors,
-  focusRing,
+  feedback,
   header,
-  hovered,
   rounded,
   font,
   shape,
@@ -301,9 +300,9 @@ function splitViewTriggerLook() {
       justifyContent: "center",
       ...rounded(shape.control),
     }),
-    hoverStyle: hovered,
+    hoverStyle: () => feedback.hoverStyle(),
     activeStyle: (): ViewStyle => ({ backgroundColor: alpha(colors.foreground, 0.09) }),
-    focusVisibleStyle: focusRing,
+    focusVisibleStyle: () => feedback.focusRing(),
     glyph: () => ({ size: 17, tint: colors.mutedForeground }),
   };
 }

@@ -3,7 +3,7 @@
 import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { split, Text, View } from "nsh";
 
-import { colors, controlHeight, dimmed, font, stroke, terminal } from "../theme";
+import { colors, controlHeight, feedback, font, stroke, terminal } from "../theme";
 import {
   FieldStateProvider,
   type JoinedFieldState,
@@ -341,7 +341,7 @@ export function fieldStateStyle(state?: JoinedFieldState): TextStyle {
   // No context (a look kept in a `const`) still follows the scheme, as the family's other styles do.
   if (!state) return {};
   if (state.invalid()) return { color: colors.destructive };
-  if (state.disabled()) return { opacity: dimmed.disabled };
+  if (state.disabled()) return { opacity: feedback.disabled.contentOpacity };
   return {};
 }
 
@@ -364,7 +364,7 @@ function fieldStateTextLabel(): TextStyle {
     fontSize: controlSize.label,
     fontWeight: font.weight("label"),
     ...(color ? { color } : {}),
-    ...(state.disabled() && !state.invalid() ? { opacity: dimmed.disabled } : {}),
+    ...(state.disabled() && !state.invalid() ? { opacity: feedback.disabled.contentOpacity } : {}),
   };
 }
 
@@ -418,7 +418,9 @@ function fieldFamilyLook(): FieldFamilyLook {
       fontSize: controlSize.label,
       fontWeight: font.weight("label"),
       color: ink ?? colors.foreground,
-      ...(state?.disabled() && !state.invalid() ? { opacity: dimmed.disabled } : {}),
+      ...(state?.disabled() && !state.invalid()
+        ? { opacity: feedback.disabled.contentOpacity }
+        : {}),
     };
   };
   return {
@@ -467,7 +469,7 @@ function fieldFamilyLook(): FieldFamilyLook {
     description: fieldStateStyleGetter((state) => ({
       fontSize: density.note,
       color: state?.invalid() ? colors.destructive : colors.mutedForeground,
-      opacity: state?.disabled() ? dimmed.disabled : 1,
+      opacity: state?.disabled() ? feedback.disabled.contentOpacity : 1,
     })),
     get separator(): ViewStyle {
       return {

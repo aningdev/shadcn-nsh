@@ -13,7 +13,7 @@
  * 6. motion    (`motion` timings, spring, and presets)
  * 7. surfaces  (11 surface roles, light/dark folded)
  * 8. elevation (`elevation` shadow scales, light/dark folded)
- * 9. controls  (13 sparse control recipes)
+ * 9. controls  (14 sparse control recipes)
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -318,7 +318,7 @@ export const SECTIONS: Section[] = [
   {
     id: "controls",
     field: "字段",
-    note: "13 个控件组的稀疏配方，消除了布尔特征分支；零星保留项通过数值退化实现（如 `switch.knob.on`）。滑杆与进度条共读 `rail`（面、阴影、边），各自只留尺寸与旋钮。",
+    note: "14 个控件组的稀疏配方，消除了布尔特征分支；零星保留项通过数值退化实现（如 `switch.knob.on`）。滑杆与进度条共读 `rail`（面、阴影、边），单选框、进度点与滑杆手柄共读 `indicator`（指示点半径与状态尺寸）。",
     rows: (t) => walkCells(t.spec.controls, "controls"),
   },
 ];
@@ -480,10 +480,12 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.choice.edge.disabled": "选择框禁用态描边色，`none` 表示禁用时无边",
   "controls.choice.checked.face": "复选框选中底面",
   "controls.choice.radioChecked.face": "单选框选中面",
-  "controls.choice.mark": "单选框内圆点尺寸",
-  "controls.choice.markHover": "单选框内圆点悬停尺寸（缺省与静止相同）",
-  "controls.choice.markPressed": "单选框内圆点按下尺寸（缺省与静止相同）",
-  "controls.choice.markEdge": "单选框内圆点 1pt 内描边色（缺省无描边）",
+  "controls.indicator.size": "单选框选中点、进度点与滑杆手柄内点的静止直径",
+  "controls.indicator.hover": "指示点悬停直径（缺省与静止相同）",
+  "controls.indicator.pressed": "指示点按下直径（缺省与静止相同）",
+  "controls.indicator.edge.width": "指示点内描边线宽",
+  "controls.indicator.edge.color": "指示点内描边色；none 无描边",
+  "controls.indicator.color": "滑杆手柄内点颜色；缺省时手柄是一整盘（无内点）",
   "controls.switch.track": "默认开关轨道宽高 `[w, h]`",
   "controls.switch.trackOffFace": "开关关闭态轨道底色",
   "controls.switch.small.track": "小号开关轨道宽高 `[w, h]`",
@@ -509,11 +511,6 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.slider.knob.gradient": "滑杆手柄渐变",
   "controls.slider.knob.border": "滑杆手柄边色",
   "controls.slider.knob.shadow": "滑杆手柄投影",
-  "controls.slider.knob.dot": "滑杆手柄内点（缺省则旋钮是单色盘）",
-  "controls.slider.knob.dot.size": "滑杆手柄内点静止直径（缺省则无内点）",
-  "controls.slider.knob.dot.hover": "滑杆手柄内点悬停直径",
-  "controls.slider.knob.dot.pressed": "滑杆手柄内点按下直径",
-  "controls.slider.knob.dot.color": "滑杆手柄内点颜色",
   "controls.progress.height": "进度条高度",
   "controls.rail.face": "滑杆与进度条轨道未填的底色；surface(inset) 为主题凹槽",
   "controls.rail.shade": "轨道借用的表面角色阴影（none 无阴影）",

@@ -448,7 +448,7 @@ function progressStepsLook(): ProgressStepsLook {
       ...(state === "current" ? { borderColor: colors.brand } : {}),
     }),
     get dot(): ViewStyle {
-      const size = control("choice").mark;
+      const size = control("indicator").size;
       return {
         position: "absolute",
         width: size,

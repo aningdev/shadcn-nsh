@@ -5,6 +5,21 @@
 import { defineTheme } from "../../schema";
 import { base } from "../nsh-gallery";
 
+/**
+ * One elevation scale for both appearances: Material's state layers carry light and dark, so its
+ * shadows do not change between them. Level 1 is the same shadow at `sm` and `md`.
+ */
+const level1 = "0 1px 2px oklch(0 0 0 / 0.3), 0 1px 3px 1px oklch(0 0 0 / 0.15)";
+const elevation = {
+  sm: level1,
+  md: level1,
+  lg: "0 1px 2px oklch(0 0 0 / 0.3), 0 2px 6px 2px oklch(0 0 0 / 0.15)",
+  xl: "0 1px 3px oklch(0 0 0 / 0.3), 0 4px 8px 3px oklch(0 0 0 / 0.15)",
+  inset: null,
+  edgeSurface: null,
+  edgeAccent: null,
+} as const;
+
 export const material = defineTheme({
   id: "material",
   label: "Material",
@@ -96,26 +111,7 @@ export const material = defineTheme({
       display: { fontWeight: 400 },
     },
   },
-  elevation: {
-    light: {
-      sm: "0 1px 2px oklch(0 0 0 / 0.3), 0 1px 3px 1px oklch(0 0 0 / 0.15)",
-      md: "0 1px 2px oklch(0 0 0 / 0.3), 0 1px 3px 1px oklch(0 0 0 / 0.15)",
-      lg: "0 1px 2px oklch(0 0 0 / 0.3), 0 2px 6px 2px oklch(0 0 0 / 0.15)",
-      xl: "0 1px 3px oklch(0 0 0 / 0.3), 0 4px 8px 3px oklch(0 0 0 / 0.15)",
-      inset: null,
-      edgeSurface: null,
-      edgeAccent: null,
-    },
-    dark: {
-      sm: "0 1px 2px oklch(0 0 0 / 0.3), 0 1px 3px 1px oklch(0 0 0 / 0.15)",
-      md: "0 1px 2px oklch(0 0 0 / 0.3), 0 1px 3px 1px oklch(0 0 0 / 0.15)",
-      lg: "0 1px 2px oklch(0 0 0 / 0.3), 0 2px 6px 2px oklch(0 0 0 / 0.15)",
-      xl: "0 1px 3px oklch(0 0 0 / 0.3), 0 4px 8px 3px oklch(0 0 0 / 0.15)",
-      inset: null,
-      edgeSurface: null,
-      edgeAccent: null,
-    },
-  },
+  elevation: { light: elevation, dark: elevation },
   surfaces: {
     card: { border: "transparent", elevation: 1 },
     chrome: {
@@ -221,11 +217,11 @@ export const material = defineTheme({
     fast: { duration: 150, easing: "standard" },
     default: { duration: 250, easing: "standard" },
     slow: { duration: 400, easing: "emphasized-decelerate" },
-    spring: { stiffness: 380, damping: 32, mass: 1 },
+    spring: { stiffness: 380, damping: 32 },
     springs: {
-      snappy: { stiffness: 520, damping: 32, mass: 1 },
-      smooth: { stiffness: 360, damping: 38, mass: 1 },
-      bouncy: { stiffness: 320, damping: 22, mass: 1 },
+      snappy: { stiffness: 520, damping: 32 },
+      smooth: { stiffness: 360, damping: 38 },
+      bouncy: { stiffness: 320, damping: 22 },
     },
     presets: {
       popoverEnter: { fromY: -4, spring: "smooth" },
@@ -259,8 +255,8 @@ export const material = defineTheme({
       edge: { width: 2, color: "muted-foreground", disabled: "muted-foreground" },
       checked: { face: "primary" },
       radioChecked: { face: "none" },
-      mark: { pointer: 10, touch: 12 },
     },
+    indicator: { size: { pointer: 10, touch: 12 } },
     switch: {
       track: { pointer: [40, 24], touch: [52, 32] },
       trackOffFace: "muted",

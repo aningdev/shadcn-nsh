@@ -2,17 +2,7 @@
 // Pan, pinch and rotation on one photo, a PanResponder ball, hover, wheel, raw touches, press
 // events, hit slop, pointer events and accessibility. Recognizers and the responder system are
 // `nsh`'s; buttons, badges, stats and press targets are this library's.
-import {
-  feedback,
-  surface,
-  alpha,
-  colors,
-  focusRing,
-  terminal,
-  tints,
-  shape,
-  font,
-} from "@shadcn-nsh/theme";
+import { feedback, surface, alpha, colors, terminal, tints, shape, font } from "@shadcn-nsh/theme";
 import { Bell, Play, Star, type IconNode } from "lucide";
 import type { GestureResponderEvent, JSX, MouseButton } from "nsh";
 import {
@@ -615,7 +605,7 @@ function HitSlop() {
           accessibilityLabel="Tiny dot"
           hoverStyle={{ opacity: 0.86 }}
           activeStyle={pressSink({ scale: 0.8 }).activeStyle}
-          focusVisibleStyle={focusRing()}
+          focusVisibleStyle={feedback.focusRing()}
           style={{ borderRadius: 6 }}
         >
           <View
@@ -652,7 +642,7 @@ function PointerEvents() {
           role="button"
           hoverStyle={{ opacity: 0.86 }}
           activeStyle={pressSink({ scale: 0.98 }).activeStyle}
-          focusVisibleStyle={focusRing()}
+          focusVisibleStyle={feedback.focusRing()}
           style={{ flex: 1 }}
         >
           <View

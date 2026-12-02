@@ -231,11 +231,11 @@ export const solidGlass = defineTheme({
     },
   },
   motion: {
-    spring: { stiffness: 280, damping: 26, mass: 1 },
+    spring: { stiffness: 280, damping: 26 },
     springs: {
-      snappy: { stiffness: 420, damping: 32, mass: 1 },
-      smooth: { stiffness: 280, damping: 30, mass: 1 },
-      bouncy: { stiffness: 300, damping: 24, mass: 1 },
+      snappy: { stiffness: 420, damping: 32 },
+      smooth: { stiffness: 280, damping: 30 },
+      bouncy: { stiffness: 300, damping: 24 },
     },
     presets: {
       popoverEnter: { spring: "smooth" },
