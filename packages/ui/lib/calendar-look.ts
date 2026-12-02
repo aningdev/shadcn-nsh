@@ -1,11 +1,18 @@
+import type { ViewStyle } from "nsh";
 // The calendar's look: a day's cell, the time row's well and the presets column, shared by the
 // calendar, the date picker and the time field.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
-
-import type { ViewStyle } from "nsh";
 import { platform } from "nsh";
 
-import { alpha, buttonCorner, colors, controlHeight, rounded, stroke, terminal } from "../../theme";
+import {
+  buttonCorner,
+  CAPSULE_RADIUS,
+  colors,
+  controlHeight,
+  rounded,
+  stroke,
+  terminal,
+} from "../../theme";
 import { pressedClass } from "./feedback";
 import { timeFieldClass } from "./field-look";
 import { motionClass } from "./motion";
@@ -32,10 +39,10 @@ export const calendarQuietFill = "bg-foreground/8";
 export const calendarQuietHover = "group-hover:bg-foreground/8";
 
 /** The quiet fill under the pointer, where the item is the one hovered. */
-export const calendarQuietHoverEnabled = "enabled:hover:bg-foreground/8";
+const calendarQuietHoverEnabled = "enabled:hover:bg-foreground/8";
 
 /** A step further than the quiet fill, while pressed. */
-export const calendarPressedActive = "enabled:active:bg-foreground/14";
+const calendarPressedActive = "enabled:active:bg-foreground/14";
 
 /**
  * The calendar's parts, besides its popup: `itemClass` its items (pressed
@@ -90,16 +97,16 @@ export const calendarLook = {
           paddingTop: 8,
           paddingEnd: 8,
           borderEndWidth: stroke.hairline,
-          borderColor: alpha(colors.foreground, 0.1),
+          borderColor: colors.line,
         }
       : { flexDirection: "row", flexWrap: "wrap", gap: 6 };
   },
   get preset() {
-    // A ghost button beside the calendar: 28 points with a pointer or in the terminal, a phone's 34-point chip with
-    // its hairline.
+    // A ghost button beside the calendar: a control row with a pointer or in the terminal, a
+    // phone's 34-point chip with its hairline.
     if (terminal || pointer)
       return {
-        height: 28,
+        height: controlHeight.md,
         paddingHorizontal: terminal ? 8 : 10,
         ...rounded(buttonCorner("default")),
         justifyContent: "center" as const,
@@ -110,7 +117,7 @@ export const calendarLook = {
     return {
       height: 34,
       paddingHorizontal: 12,
-      borderRadius: 17,
+      ...rounded(CAPSULE_RADIUS),
       borderWidth: stroke.hairline,
       borderColor: colors.border,
       justifyContent: "center" as const,
@@ -144,7 +151,7 @@ export const calendarLook = {
       marginTop: pointer ? 6 : 12,
       paddingTop: 12,
       borderTopWidth: stroke.hairline,
-      borderColor: alpha(colors.foreground, 0.1),
+      borderColor: colors.line,
       // density: the gallery's 6 points beside and under the time row with a pointer; a touch sheet keeps none.
       ...(pointer ? { paddingHorizontal: 6, paddingBottom: 6 } : {}),
     };

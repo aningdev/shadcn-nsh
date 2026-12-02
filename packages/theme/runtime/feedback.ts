@@ -200,8 +200,6 @@ export const feedback = {
   get pressOverlay() {
     return activeSpec().feedback.press.overlay;
   },
-  /** Hover overlay color helper for circular targets (checkbox/radio). */
-  hoverLayerColor: (ink: AnyColorKey = "foreground") => stateLayerColor("hover", ink),
 };
 
 export const press = {

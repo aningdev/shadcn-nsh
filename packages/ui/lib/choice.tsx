@@ -50,31 +50,6 @@ export const choiceWell = (o?: { disabled?: boolean; look?: ChoiceLook }): ViewS
 };
 
 /**
- * Centered circular state-layer halo for M3 checkboxes and radios (40dp target around 18dp/20dp indicator).
- * Zero layout impact and opacity 0 at rest; lights up with theme hover overlay on group hover/press.
- */
-export function ChoiceTarget(props: {
-  target: number;
-  innerW: number;
-  innerH: number;
-  checked: boolean;
-}) {
-  return (
-    <View
-      class={`pointer-events-none rounded-full opacity-0 ${motionClass("opacity")} group-hover:opacity-100 group-active:opacity-[1]`}
-      style={{
-        position: "absolute",
-        width: props.target,
-        height: props.target,
-        start: (props.innerW - props.target) / 2,
-        top: (props.innerH - props.target) / 2,
-        backgroundColor: feedback.hoverLayerColor(props.checked ? "primary" : "foreground"),
-      }}
-    />
-  );
-}
-
-/**
  * The press feedback of a box or a ring: it sinks to the theme's `press.compactScale` while its
  * row is pressed (the row is the `group`: give it `class="group"`), and eases back over
  * `motion.state`; still with reduced motion, and still at all on a theme that draws no press.

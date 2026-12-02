@@ -71,9 +71,12 @@ test("a select and a combobox are compact with a pointer and roomier on a touch 
   expect(touch.layout("id:fruit")?.height).toBe(40);
   expect(find(desktop.texts(), "combo-size=")).toBe("28|30");
   expect(find(touch.texts(), "combo-size=")).toBe("40|44");
-  // Pointer: floating popup, padding 6. Touch: bottom sheet, top radius 20, max 70%, pad 34.
+  // Pointer: floating popup, padding 6. Touch: bottom sheet, top radius 20, max 70%, and the
+  // home indicator's safe area plus 12 at the foot.
   expect(find(desktop.texts(), "popup=")).toBe("popup|4|4|none");
-  expect(find(touch.texts(), "popup=")).toBe("sheet|14|14|70%|8|34");
+  expect(find(touch.texts(), "popup=")).toBe(
+    "sheet|14|14|70%|8|calc(env(safe-area-inset-bottom) + 12px)",
+  );
   // The title is resolved after the item registers, not stuck on the placeholder.
   expect(desktop.texts().join("\n").includes("Apple pie")).toBe(true);
 });

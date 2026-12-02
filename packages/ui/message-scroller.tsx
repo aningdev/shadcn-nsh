@@ -1,7 +1,3 @@
-// A conversation that scrolls and keeps up with it: new turns follow the newest message while the
-// reader is at the end, and stay where they are when the reader has scrolled up. The viewport is
-// `nsh`'s virtualized `List`, so only the turns near the screen exist, however long it grows.
-
 import type {
   JSX,
   ListContentStyle,
@@ -13,9 +9,12 @@ import type {
   ViewProps,
   ViewStyle,
 } from "nsh";
+// A conversation that scrolls and keeps up with it: new turns follow the newest message while the
+// reader is at the end, and stay where they are when the reader has scrolled up. The viewport is
+// `nsh`'s virtualized `List`, so only the turns near the screen exist, however long it grows.
 import { cleanup, context, List, signal, split, View } from "nsh";
 
-import { follow, motion } from "../theme";
+import { CAPSULE_RADIUS, follow, motion } from "../theme";
 import {
   Button,
   buttonGlyph,
@@ -24,7 +23,6 @@ import {
   type ButtonVariant,
 } from "./button";
 import { ArrowDown, ArrowUp, Icon } from "./lib/icons";
-import { PILL_RADIUS } from "./lib/sizes";
 
 /** Which way a scroller's button sends the viewport: `end`, the newest message; `start`, the
  * oldest. */
@@ -520,7 +518,7 @@ function messageScrollerLook(): MessageScrollerLook {
       ...(direction === "end" ? { bottom: buttonInset } : { top: buttonInset }),
     }),
     get button(): ViewStyle {
-      return { borderRadius: PILL_RADIUS };
+      return { borderRadius: CAPSULE_RADIUS };
     },
   };
 }

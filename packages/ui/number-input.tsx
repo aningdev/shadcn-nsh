@@ -146,7 +146,7 @@ const numberInputClasses = {
       fieldCornerClass(field),
       "flex-row items-stretch overflow-hidden",
       fieldEdgeClass(field),
-      edgeClass({ rest: "border-input", hover: "border-faint", hoverVariant: "enabled:hover" }),
+      edgeClass({ rest: "border-input", hover: true, hoverVariant: "enabled:hover" }),
     ].join(" ");
   },
   /** The well while a `Field` rejects its value: the danger edge and focus ring. */

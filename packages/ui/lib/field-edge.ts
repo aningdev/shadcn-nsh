@@ -250,8 +250,8 @@ export function fieldFocusFace(field: FieldLook): ViewStyle {
 interface EdgeOptions {
   /** The edge at rest: a border color class (`border-input`). */
   rest: string;
-  /** The edge under the pointer (`border-faint`), none for a field that takes no hover. */
-  hover?: string;
+  /** Draw the edge under the pointer (`border-faint`); none for a field that takes no hover. */
+  hover?: boolean;
   /** The variant the hover takes (`hover`, `enabled:hover`). */
   hoverVariant?: string;
   /** The focus tone: the accent, or the danger tone while invalid. */
@@ -389,7 +389,7 @@ export function edgeClass(o: EdgeOptions): string {
   const usesRing = !line && drawn.focusUsesRing;
   const lineTone = o.invalid ? "destructive" : "brand";
   const ringTone = o.invalid ? "destructive" : usesRing ? "ring" : "brand";
-  const hoverEdge = own && (split || borderless) ? undefined : o.hover;
+  const hoverEdge = own && (split || borderless) ? false : o.hover === true;
   const restClass = borderless && own ? "" : own ? sides : o.rest;
   const focusEdge = lineOnBottom
     ? classes.bottom[lineTone]

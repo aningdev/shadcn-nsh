@@ -729,7 +729,7 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
       if (!terminal) return "";
       return edgeClass({
         rest: read(open) ? "border-faint" : "border-input",
-        hover: "border-faint",
+        hover: true,
       });
     },
     get hoverStyle(): ViewStyle | undefined {

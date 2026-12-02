@@ -1,11 +1,10 @@
+import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 // A bubble: the framed surface of one turn of a conversation, and the row of reactions that
 // hangs off its edge.
-
-import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { context, effect, platform, signal, split, Text, token, View } from "nsh";
 
-import { colors, rounded, tints, shape, stroke } from "../theme";
-import { density, PILL_RADIUS } from "./lib/sizes";
+import { CAPSULE_RADIUS, colors, rounded, tints, shape, stroke } from "../theme";
+import { density } from "./lib/sizes";
 import { AsText } from "./lib/utils";
 
 /**
@@ -354,7 +353,7 @@ function bubbleLook(): BubbleLook {
       gap: 4,
       paddingHorizontal: 6,
       paddingVertical: 3,
-      borderRadius: PILL_RADIUS,
+      borderRadius: CAPSULE_RADIUS,
       backgroundColor: token("muted"),
       boxShadow: `0 0 0 ${reactionsRing}px ${colors.card}`,
       ...(side === "bottom" ? { bottom: 0 } : { top: 0 }),

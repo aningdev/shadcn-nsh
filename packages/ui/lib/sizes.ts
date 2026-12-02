@@ -110,9 +110,6 @@ export const controlSize = {
   },
 };
 
-/** A pill's corners: half the tallest it gets, so any height rounds to a pill. */
-export const PILL_RADIUS = 999;
-
 /** The widest window that takes the phone's layout (a phone, or a narrow
  * desktop window), in points. */
 const NARROW = 600;

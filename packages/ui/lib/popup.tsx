@@ -112,10 +112,13 @@ export interface PopoverSurfaceOptions {
  * rows 12 apart; `compact` narrows it to 12 and 4.
  */
 export function popoverSurface(o?: PopoverSurfaceOptions): ViewStyle {
-  const room: ViewStyle = o?.compact
-    ? { padding: 12, gap: 4 }
-    : // density: a popover's 14-point padding with a pointer, 16 on touch, over the gallery's 12-point rows.
-      { padding: platform.desktop ? 14 : 16, gap: 12 };
+  const room: ViewStyle = terminal
+    ? // The terminal's padding and gap are one character column (`metrics.control`).
+      { padding: TERMINAL_COLUMN, gap: TERMINAL_COLUMN }
+    : o?.compact
+      ? { padding: 12, gap: 4 }
+      : // density: a popover's 14-point padding with a pointer, 16 on touch, over the gallery's 12-point rows.
+        { padding: platform.desktop ? 14 : 16, gap: 12 };
   return { ...popupSurface(), ...room, width: o?.width };
 }
 

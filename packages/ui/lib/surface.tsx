@@ -6,6 +6,7 @@ import type { JSX, StyleProp, ViewStyle } from "nsh";
 import { Shader, ShaderEffect, shadersAvailable, View } from "nsh";
 
 import {
+  CAPSULE_RADIUS,
   colors,
   frameUniforms,
   rounded,
@@ -57,6 +58,85 @@ export function sectionSurface(o?: SectionSurfaceOptions): ViewStyle {
   };
 }
 
+/** The Tailwind radius steps a bare `rounded-*` names, in points. */
+const RADIUS_STEP: Record<string, number> = {
+  none: 0,
+  xs: 2,
+  sm: 4,
+  md: 6,
+  lg: 8,
+  xl: 12,
+  "2xl": 16,
+  "3xl": 24,
+};
+
+/** The corners a `rounded-*` side prefix names, in `resolveFrameCorners` order. */
+const RADIUS_SIDES: Record<string, readonly number[]> = {
+  t: [0, 1],
+  r: [1, 2],
+  b: [2, 3],
+  l: [0, 3],
+  tl: [0],
+  tr: [1],
+  br: [2],
+  bl: [3],
+};
+
+/** The radius a `rounded-*` value names, or `undefined` for one this library does not read. */
+function classRadius(value: string): number | undefined {
+  if (value === "full") return CAPSULE_RADIUS;
+  if (value === "(--radius)" || value === "(--radius-md)") return shape.control;
+  if (value === "(--radius-lg)") return shape.container;
+  if (value === "(--radius-xl)") return shape.modal;
+  if (value.startsWith("[") && value.endsWith("]")) {
+    const raw = value.slice(1, -1).replace(/px$/, "");
+    const points = Number(raw);
+    return Number.isFinite(points) ? points : undefined;
+  }
+  return RADIUS_STEP[value];
+}
+
+/**
+ * The corner radii a frame's Tailwind `class` and `classList` draw, as the style a shader reads
+ * (`resolveFrameCorners`, which `frameUniforms` runs). A later class wins and a variant
+ * (`hover:rounded-*`) states no resting corner. `style` still wins over these: a frame lays this
+ * before its own style.
+ */
+export function classCornerStyle(
+  className?: string,
+  classList?: Record<string, boolean | null | undefined>,
+): ViewStyle | undefined {
+  const corners: (number | undefined)[] = [undefined, undefined, undefined, undefined];
+  let stated = false;
+  const read = (name: string) => {
+    // A variant states the corner only in that state; a bare `rounded` is the theme's base step.
+    if (name.includes(":")) return;
+    if (name === "rounded") {
+      // Tailwind's bare step is the theme's `--radius`, which this library states as the control tier.
+      for (let i = 0; i < corners.length; i++) corners[i] = shape.control;
+      stated = true;
+      return;
+    }
+    const match = /^rounded(?:-(t|r|b|l|tl|tr|br|bl))?-(.+)$/.exec(name);
+    if (!match) return;
+    const radius = classRadius(match[2]!);
+    if (radius === undefined) return;
+    const sides = match[1] ? RADIUS_SIDES[match[1]] : [0, 1, 2, 3];
+    if (!sides) return;
+    for (const side of sides) corners[side] = radius;
+    stated = true;
+  };
+  for (const name of className?.split(/\s+/) ?? []) if (name) read(name);
+  for (const [name, on] of Object.entries(classList ?? {})) if (on) read(name);
+  if (!stated) return undefined;
+  const style: ViewStyle = {};
+  if (corners[0] !== undefined) style.borderTopLeftRadius = corners[0];
+  if (corners[1] !== undefined) style.borderTopRightRadius = corners[1];
+  if (corners[2] !== undefined) style.borderBottomRightRadius = corners[2];
+  if (corners[3] !== undefined) style.borderBottomLeftRadius = corners[3];
+  return style;
+}
+
 /** Props of `SurfaceFrame`. */
 export interface SurfaceFrameProps {
   /** The resolved surface to paint (`surface(role)`). */
@@ -85,13 +165,18 @@ export function SurfaceFrame(props: SurfaceFrameProps) {
   // Read once in the body (`check:ui`); the surface's look is resolved by the caller.
   const kids = props.children;
   const effect = props.look.effect;
+  // The shader reads the corner the frame draws; a class states its corner too, and `style` wins.
+  const frameStyle: StyleProp<ViewStyle> = [
+    classCornerStyle(props.class, props.classList) ?? null,
+    props.style ?? null,
+  ];
   const { platformProps } = props.look;
   if (effect && shadersAvailable() && !terminal) {
     if (effect.sample === "content") {
       return (
         <ShaderEffect
           source={effect.source}
-          uniforms={frameUniforms(effect, props.style)}
+          uniforms={frameUniforms(effect, frameStyle)}
           maxSampleOffset={effect.maxSampleOffset}
           {...platformProps}
           testID={props.testID}
@@ -114,7 +199,7 @@ export function SurfaceFrame(props: SurfaceFrameProps) {
         >
           <ShaderEffect
             source={effect.source}
-            uniforms={frameUniforms(effect, props.style)}
+            uniforms={frameUniforms(effect, frameStyle)}
             maxSampleOffset={effect.maxSampleOffset}
             style={{
               position: "absolute",
@@ -132,7 +217,7 @@ export function SurfaceFrame(props: SurfaceFrameProps) {
     return (
       <Shader
         source={effect.source}
-        uniforms={frameUniforms(effect, props.style)}
+        uniforms={frameUniforms(effect, frameStyle)}
         {...platformProps}
         testID={props.testID}
         class={props.class}
@@ -234,6 +319,8 @@ export function progressiveBlurStyle(options?: ProgressiveBlurOptions): ViewStyl
 export interface ProgressiveBlurProps extends ProgressiveBlurOptions {
   readonly class?: string;
   readonly style?: StyleProp<ViewStyle>;
+  /** The id UI tests find the band by. */
+  readonly testID?: string;
 }
 
 /**
@@ -243,10 +330,10 @@ export interface ProgressiveBlurProps extends ProgressiveBlurOptions {
  */
 export function ProgressiveBlur(props: ProgressiveBlurProps) {
   if (terminal) return null;
-  const edge = props.edge ?? "top";
   return (
     <View
       class={props.class}
+      testID={props.testID}
       style={[
         {
           pointerEvents: "none",
@@ -254,8 +341,8 @@ export function ProgressiveBlur(props: ProgressiveBlurProps) {
           start: 0,
           end: 0,
           height: 64,
-          ...(edge === "bottom" ? { bottom: 0 } : { top: 0 }),
-          ...progressiveBlurStyle({ edge, blur: props.blur, fadeStop: props.fadeStop }),
+          ...(props.edge === "bottom" ? { bottom: 0 } : { top: 0 }),
+          ...progressiveBlurStyle({ edge: props.edge, blur: props.blur, fadeStop: props.fadeStop }),
         },
         props.style ?? null,
       ]}

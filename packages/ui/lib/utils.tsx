@@ -2,7 +2,7 @@
 // (`Live`, `read`), and string-to-Text child wrapping (`AsText`).
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, StyleProp, TextProps, TextStyle } from "nsh";
+import type { JSX, TextProps } from "nsh";
 import { split, Text } from "nsh";
 
 /** A part's classes by name (`RichEditorClasses`'s `nodes`, `marks`): a node type's, a mark's. */
@@ -101,24 +101,24 @@ export type AsTextProps = Omit<TextProps, "children"> & {
  */
 function draw(
   kids: JSX.Element,
-  textClass?: string,
-  style?: StyleProp<TextStyle>,
-  classList?: Record<string, boolean | null | undefined>,
+  text: AsTextProps,
   extra?: Partial<Omit<TextProps, "children" | "class" | "classList" | "style">>,
 ): JSX.Element {
   if (typeof kids === "string" || typeof kids === "number") {
+    // The text's own inputs are read here, on the node that wears them: a class or style that
+    // changes redraws the `Text`, not the children around it.
     return (
-      <Text {...extra} class={textClass} classList={classList} style={style}>
+      <Text {...extra} class={text.class} classList={text.classList} style={text.style}>
         {kids}
       </Text>
     );
   }
   if (Array.isArray(kids)) {
-    return kids.map((kid) => draw(kid, textClass, style, classList, extra));
+    return kids.map((kid) => draw(kid, text, extra));
   }
   if (typeof kids === "function") {
     const getter = kids as () => JSX.Element;
-    return () => draw(getter(), textClass, style, classList, extra);
+    return () => draw(getter(), text, extra);
   }
   return kids;
 }
@@ -143,8 +143,9 @@ export function AsText(props: AsTextProps) {
     <>
       {(() => {
         // Read once, here where the children are drawn: each string or number becomes text,
-        // anything else stays as it is.
-        return draw(props.children, props.class, props.style, props.classList, extra);
+        // anything else stays as it is. The text's class and style are read on the `Text` itself,
+        // so they follow where they are applied without rebuilding the children.
+        return draw(props.children, props, extra);
       })()}
     </>
   );

@@ -1,7 +1,7 @@
 // Press stretch and follow: a control that grows along a mouse drag and leans toward the pointer
 // while pressed, read from the theme's `feedback.press.stretch` / `feedback.press.follow`.
 import type { JSX, MouseEvent, ViewProps, ViewRef, ViewStyle } from "nsh";
-import { createAnimatedValue, effect, reduceMotion, View } from "nsh";
+import { createAnimatedValue, reduceMotion, View } from "nsh";
 
 import { motion, press, terminal } from "../../theme";
 import { type Live, read } from "./utils";
@@ -48,9 +48,10 @@ export interface PressStretch {
 /**
  * Whether `feedback.press.stretch` / `follow` own the press transform: the shell's animated
  * transform then carries the sink too, and a look leaves `transform` out of its `activeStyle`.
+ * Reduced motion gives the press back to the look: it animates nothing, so its own sink stands.
  */
 export function pressStretchOwnsPress(): boolean {
-  return !terminal && (press.stretch !== 0 || press.follow !== 0);
+  return !terminal && !reduceMotion() && (press.stretch !== 0 || press.follow !== 0);
 }
 
 /** A look's press style with `transform` left out: the animated stretch drives it instead. */
@@ -68,19 +69,28 @@ export function withoutPressTransform(style: ViewStyle | undefined): ViewStyle |
  * half its smaller side; release and cancellation spring back over `motion.presets.press`.
  */
 export function pressStretch(o?: PressStretchOptions): PressStretch {
-  const travelX = createAnimatedValue(0);
-  const travelY = createAnimatedValue(0);
-  const scaleX = createAnimatedValue(1);
-  const scaleY = createAnimatedValue(1);
-  const inverseX = createAnimatedValue(1);
-  const inverseY = createAnimatedValue(1);
+  // A theme that asks for no stretch and no follow (and every theme in the terminal) allocates
+  // nothing: the values are made on the first press that does ask for one.
+  const makeValues = () => ({
+    travelX: createAnimatedValue(0),
+    travelY: createAnimatedValue(0),
+    scaleX: createAnimatedValue(1),
+    scaleY: createAnimatedValue(1),
+    inverseX: createAnimatedValue(1),
+    inverseY: createAnimatedValue(1),
+  });
+  type Values = ReturnType<typeof makeValues>;
+  let values: Values | null = null;
+  const ensure = (): Values => (values ??= makeValues());
 
   let view: ViewRef | null = null;
   let pressed = false;
+  // A measure is async: a press that ends (or a newer press) makes its answer stale, and a
+  // pointer that arrives before the box is known carries no direction yet.
+  let measured = false;
   let pointer: { x: number; y: number } | null = null;
   let middle = { x: 0, y: 0 };
   let reach = 0;
-  // A measure is async: a press that ends (or a newer press) makes its answer stale.
   let epoch = 0;
 
   const sink = () => {
@@ -97,46 +107,36 @@ export function pressStretch(o?: PressStretchOptions): PressStretch {
     else value.set(target);
   };
 
-  const rest = () => {
-    const base = sink();
-    scaleX.set(base);
-    scaleY.set(base);
-    inverseX.set(1 / base);
-    inverseY.set(1 / base);
-  };
+  /** The sink a press draws: never zero, so its counter-scale is a number. */
+  const baseSink = () => Math.max(sink(), 0.01);
 
   const apply = () => {
-    if (!pressed) return;
+    if (!pressed || !measured || !values) return;
     const at = pointer;
-    if (!at) {
-      rest();
-      return;
-    }
+    if (!at) return;
+    const v = values;
     const dx = at.x - middle.x;
     const dy = at.y - middle.y;
     const d = Math.hypot(dx, dy);
     const share = d === 0 ? 0 : d / (d + Math.max(reach, 1));
     const ux = d === 0 ? 0 : dx / d;
     const uy = d === 0 ? 0 : dy / d;
-    const base = sink();
+    const base = baseSink();
     const stretch = press.stretch;
     const follow = press.follow;
     const nextX = base + stretch * Math.abs(ux) * share;
     const nextY = base + stretch * Math.abs(uy) * share;
-    travelX.set(ux * follow * share);
-    travelY.set(uy * follow * share);
-    scaleX.set(nextX);
-    scaleY.set(nextY);
-    inverseX.set(1 / nextX);
-    inverseY.set(1 / nextY);
+    v.travelX.set(ux * follow * share);
+    v.travelY.set(uy * follow * share);
+    v.scaleX.set(nextX);
+    v.scaleY.set(nextY);
+    v.inverseX.set(1 / nextX);
+    v.inverseY.set(1 / nextY);
   };
 
   const measure = (then: () => void) => {
     const current = epoch;
-    if (!view) {
-      then();
-      return;
-    }
+    if (!view) return;
     void view.measure().then((box) => {
       if (current !== epoch || !box) return;
       const width = box.bounds.size.width;
@@ -146,13 +146,14 @@ export function pressStretch(o?: PressStretchOptions): PressStretch {
         y: box.pagePosition.y + height / 2,
       };
       reach = Math.min(width, height) / 2;
+      measured = true;
       then();
     });
   };
 
   const at = (x: number, y: number) => {
     pointer = { x, y };
-    if (pressed) apply();
+    apply();
   };
 
   const on = () => !terminal && !reduceMotion() && (press.stretch !== 0 || press.follow !== 0);
@@ -160,16 +161,19 @@ export function pressStretch(o?: PressStretchOptions): PressStretch {
   const down = () => {
     if (!on() || pressed) return;
     pressed = true;
+    measured = false;
     epoch += 1;
-    measure(() => {
-      if (!pressed) return;
-      const base = sink();
-      animateTo(scaleX, base);
-      animateTo(scaleY, base);
-      animateTo(inverseX, 1 / base);
-      animateTo(inverseY, 1 / base);
-      apply();
-    });
+    const v = ensure();
+    const base = baseSink();
+    // The sink starts now, from rest: a press with no pointer (a touch, the keys, a screen
+    // reader) keeps it, and one with a pointer has its stretch added once the box is known.
+    v.travelX.set(0);
+    v.travelY.set(0);
+    animateTo(v.scaleX, base);
+    animateTo(v.scaleY, base);
+    animateTo(v.inverseX, 1 / base);
+    animateTo(v.inverseY, 1 / base);
+    measure(apply);
   };
 
   const up = () => {
@@ -177,20 +181,17 @@ export function pressStretch(o?: PressStretchOptions): PressStretch {
     pointer = null;
     if (!pressed) return;
     pressed = false;
+    measured = false;
     epoch += 1;
-    animateTo(travelX, 0);
-    animateTo(travelY, 0);
-    animateTo(scaleX, 1);
-    animateTo(scaleY, 1);
-    animateTo(inverseX, 1);
-    animateTo(inverseY, 1);
+    const v = values;
+    if (!v) return;
+    animateTo(v.travelX, 0);
+    animateTo(v.travelY, 0);
+    animateTo(v.scaleX, 1);
+    animateTo(v.scaleY, 1);
+    animateTo(v.inverseX, 1);
+    animateTo(v.inverseY, 1);
   };
-
-  // A theme that stops asking for the stretch (or a user who asks for less motion) releases the
-  // press: no value of the old press may survive into the drawn tree.
-  effect(() => {
-    if (!on()) up();
-  });
 
   return {
     get on() {
@@ -199,22 +200,30 @@ export function pressStretch(o?: PressStretchOptions): PressStretch {
     down,
     up,
     get surfaceStyle(): ViewStyle {
-      if (!on()) return {};
+      const v = values;
+      if (!on() || !v) return {};
       return {
-        transform: [{ translateX: travelX }, { translateY: travelY }, { scaleX }, { scaleY }],
+        transform: [
+          { translateX: v.travelX },
+          { translateY: v.travelY },
+          { scaleX: v.scaleX },
+          { scaleY: v.scaleY },
+        ],
         // The animated values own the transform; the rest of a press still eases over
         // `motion.state` as the look states it.
         transitionProperty: "background-color, border-color, box-shadow, opacity",
       };
     },
     get contentStyle(): ViewStyle {
-      if (!on()) return {};
-      return { transform: [{ scaleX: inverseX }, { scaleY: inverseY }] };
+      const v = values;
+      if (!on() || !v) return {};
+      return { transform: [{ scaleX: v.inverseX }, { scaleY: v.inverseY }] };
     },
     get pointerProps() {
       return {
         onMouseMove: (e: MouseEvent) => {
-          if (e.pressedButton !== null) at(e.pagePosition.x, e.pagePosition.y);
+          if (!on() || e.pressedButton === null) return;
+          at(e.pagePosition.x, e.pagePosition.y);
         },
         onMouseUp: up,
       };
