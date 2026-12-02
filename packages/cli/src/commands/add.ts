@@ -5,7 +5,7 @@ import { Command } from "commander";
 import { DEFAULT_CONFIG } from "../types";
 import { readApp } from "../utils/app";
 import { writeConfig } from "../utils/config";
-import { installDependencies } from "../utils/deps";
+import { installDependencies, installNshDependencies } from "../utils/deps";
 import { installItems } from "../utils/install";
 import { cacheIndex, fetchIndex, resolveTree } from "../utils/registry";
 import { warnShadowedTokens } from "../utils/tailwind-shadow";
@@ -30,7 +30,8 @@ export type AddOptions = {
  * theme (`nsh-ui.json`'s `theme`, what `nsh.json` points at) stays what it is — that is
  * `init --theme <name> --overwrite`. A component's `theme` dependency still resolves to the
  * app's build-time theme item, so `add` never writes another theme back. The packages the
- * items declare are installed with the app's own package manager (`utils/deps.ts`). With
+ * items declare are installed with the app's own package manager, and the NSH modules they
+ * declare (`nshDependencies`) with `nsh add` (`utils/deps.ts`). With
  * `--dry-run` nothing is written, not even `nsh-ui.json` or the theme, and the install is printed
  * instead of run.
  */
@@ -78,6 +79,7 @@ export async function runAdd(components: string[], opts: AddOptions): Promise<nu
     dryRun,
   });
   const installed = await installDependencies(ws.uiRoot, items, { dryRun });
+  const nshInstalled = await installNshDependencies(ws.uiRoot, items, { dryRun });
 
   if (dryRun) {
     const count = `${names.length} item${names.length === 1 ? "" : "s"}`;
@@ -95,8 +97,9 @@ export async function runAdd(components: string[], opts: AddOptions): Promise<nu
   // classes, so a control can draw two colors for one name: say so. `init` printed the line
   // when it ran above; a dry run writes nothing and is no place for it.
   if (hasConfig) await warnShadowedTokens(cwd);
-  // The files are in; the packages they import are not, so the app does not type check yet.
-  return installed?.ok === false ? 1 : 0;
+  // The files are in; the packages and the `nshm`s they import are not, so the app does not type
+  // check or build yet.
+  return installed?.ok === false || nshInstalled?.ok === false ? 1 : 0;
 }
 
 export const add = new Command()

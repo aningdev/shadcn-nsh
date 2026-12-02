@@ -215,3 +215,69 @@ describe("add", () => {
     expect(current.exists("nsh-ui.json")).toBe(false);
   });
 });
+
+describe("add with an item that declares an nshm", () => {
+  const system = (): Fixture =>
+    makeFixture({
+      items: [
+        "theme",
+        "utils",
+        "feedback",
+        "motion",
+        "press-stretch",
+        "icons",
+        "choice",
+        "field-state",
+        "haptics",
+        "switch",
+        "system-switch",
+      ],
+      installed: true,
+    });
+
+  test("--dry-run prints the `nsh add` it would run, and writes nothing", async () => {
+    current = system();
+    const out = await captured(() =>
+      runAdd(["system-switch"], {
+        cwd: current!.app,
+        registry: current!.url,
+        dryRun: true,
+      }),
+    );
+
+    expect(out.result).toBe(0);
+    expect(out.lines).toContain(
+      "would install nsh-system-controls@^0.2 (nsh add nsh-system-controls@^0.2)",
+    );
+    expect(current.read("nsh.json")).not.toContain("nsh-system-controls");
+    expect(current.exists("components/ui/system-switch.tsx")).toBe(false);
+  });
+
+  test("adds `nsh add` to an app whose nsh.json already holds the module in range", async () => {
+    current = system();
+    current.write(
+      "nsh.json",
+      `${JSON.stringify(
+        {
+          name: "T",
+          id: "dev.t",
+          version: "0.0.0",
+          build: 1,
+          dependencies: { "nsh-system-controls": "^0.2" },
+        },
+        null,
+        2,
+      )}\n`,
+    );
+    const out = await captured(() =>
+      runAdd(["system-switch"], {
+        cwd: current!.app,
+        registry: current!.url,
+        dryRun: true,
+      }),
+    );
+
+    expect(out.lines).toContain("keep nsh-system-controls (nsh.json has it in range)");
+    expect(out.lines.join("\n")).not.toContain("nsh add nsh-system-controls");
+  });
+});

@@ -127,6 +127,8 @@ export function parseRegistryItem(value: unknown, where: string): RegistryItem {
   if (registryDependencies !== undefined) item.registryDependencies = registryDependencies;
   const dependencies = optionalStrings(source.dependencies, `${where}: dependencies`);
   if (dependencies !== undefined) item.dependencies = dependencies;
+  const nshDependencies = optionalStrings(source.nshDependencies, `${where}: nshDependencies`);
+  if (nshDependencies !== undefined) item.nshDependencies = nshDependencies;
   return inSourceOrder(source, item);
 }
 

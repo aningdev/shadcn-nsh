@@ -46,6 +46,8 @@ fs.writeFileSync(path.join(dir, "themed.tsx"), 'import { colors } from "@shadcn-
 fs.writeFileSync(path.join(dir, "relative.tsx"), 'import { colors } from "../theme";\n');
 fs.writeFileSync(path.join(dir, "lib/deeper.tsx"), 'import { colors } from "../../theme";\n');
 
+fs.writeFileSync(path.join(dir, "system.tsx"), 'import { Switch } from "nsh-system-controls";\n');
+
 const picker = {
   name: "picker",
   type: "registry:ui",
@@ -164,6 +166,80 @@ describe("checkRegistryDependencies", () => {
     };
     expect(await checkRegistryDependencies(registry, dir)).toEqual([
       'label: declares "lucide@^1.66.0" but never imports it',
+    ]);
+  });
+
+  test("reports an nshm import the item does not install", async () => {
+    const registry: Registry = {
+      name: "t",
+      homepage: "",
+      items: [
+        {
+          name: "system",
+          type: "registry:ui",
+          files: [{ path: "system.tsx", type: "registry:ui" }],
+        },
+        {
+          name: "other",
+          type: "registry:ui",
+          nshDependencies: ["nsh-system-controls@^0.2"],
+          files: [{ path: "system.tsx", type: "registry:ui" }],
+        },
+      ],
+    };
+    expect(await checkRegistryDependencies(registry, dir)).toEqual([
+      'system: imports "nsh-system-controls" but does not declare it in nshDependencies',
+    ]);
+  });
+
+  test("reports an nshm import as a package when nothing in the registry declares it", async () => {
+    const registry: Registry = {
+      name: "t",
+      homepage: "",
+      items: [
+        {
+          name: "system",
+          type: "registry:ui",
+          files: [{ path: "system.tsx", type: "registry:ui" }],
+        },
+      ],
+    };
+    expect(await checkRegistryDependencies(registry, dir)).toEqual([
+      'system: imports "nsh-system-controls" but does not declare it in dependencies',
+    ]);
+  });
+
+  test("passes once the item declares the nshm it imports", async () => {
+    const registry: Registry = {
+      name: "t",
+      homepage: "",
+      items: [
+        {
+          name: "system",
+          type: "registry:ui",
+          nshDependencies: ["nsh-system-controls@^0.2"],
+          files: [{ path: "system.tsx", type: "registry:ui" }],
+        },
+      ],
+    };
+    expect(await checkRegistryDependencies(registry, dir)).toEqual([]);
+  });
+
+  test("reports an nshm it declares but nothing imports", async () => {
+    const registry: Registry = {
+      name: "t",
+      homepage: "",
+      items: [
+        {
+          name: "label",
+          type: "registry:ui",
+          nshDependencies: ["nsh-system-controls@^0.2"],
+          files: [{ path: "label.tsx", type: "registry:ui" }],
+        },
+      ],
+    };
+    expect(await checkRegistryDependencies(registry, dir)).toEqual([
+      'label: declares "nsh-system-controls@^0.2" in nshDependencies but never imports it',
     ]);
   });
 

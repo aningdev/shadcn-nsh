@@ -233,8 +233,9 @@ export function declaredPackage(entry: string): string {
 }
 
 /**
- * Compare each item's `registryDependencies` and `dependencies` with what its files actually
- * import. Returns one message per mismatch (declared but unused, or imported but undeclared).
+ * Compare each item's `registryDependencies`, `dependencies` and `nshDependencies` with what its
+ * files actually import. Returns one message per mismatch (declared but unused, or imported but
+ * undeclared).
  */
 export async function checkRegistryDependencies(
   registry: Registry,
@@ -259,6 +260,10 @@ export async function checkRegistryDependencies(
     registry.items.filter((item) => item.type === "registry:theme").map((item) => item.name),
   );
   const hasTheme = themeItems.has(DEFAULT_THEME);
+  /** Every `nshm` the registry's items declare: what `nshDependencies` names, like the runtime. */
+  const nshModules = new Set(
+    registry.items.flatMap((entry) => (entry.nshDependencies ?? []).map(declaredPackage)),
+  );
 
   const problems: string[] = [];
   for (const item of registry.items) {
@@ -266,6 +271,10 @@ export async function checkRegistryDependencies(
     const own = targets.get(item.name) ?? new Set<string>();
     /** The packages its files import that the runtime does not supply. */
     const packages = new Set<string>();
+    /** The `nshm`s it declares, by package: what it means to import, and `nsh add` installs. */
+    const ownModules = new Set((item.nshDependencies ?? []).map(declaredPackage));
+    /** The `nshm`s its files import, which `nsh add` installs. */
+    const importedModules = new Set<string>();
     for (const file of item.files) {
       const abs = path.resolve(baseDir, file.path);
       if (!/\.(ts|tsx)$/.test(abs)) continue;
@@ -294,6 +303,8 @@ export async function checkRegistryDependencies(
           if (target) usedSets.push(owners.get(target)!);
           else problems.push(`${item.name}: imports "${spec}", which no registry item ships`);
         }
+        // An `nshm` the item declares: `add` runs `nsh add` for it, as for a package.
+        else if (ownModules.has(packageOf(spec))) importedModules.add(packageOf(spec));
         // A package the app installs: the item says which, and `add` runs the install.
         else if (!fromRuntime(spec)) packages.add(packageOf(spec));
       }
@@ -319,12 +330,30 @@ export async function checkRegistryDependencies(
       (item.dependencies ?? []).map((entry) => [declaredPackage(entry), entry]),
     );
     for (const name of packages) {
-      if (!installed.has(name))
-        problems.push(`${item.name}: imports "${name}" but does not declare it in dependencies`);
+      if (installed.has(name)) continue;
+      // The registry may know the package as an `nshm` (another item declares it): then the
+      // field that is missing is `nshDependencies`, and `nsh add` is the install.
+      problems.push(
+        nshModules.has(name)
+          ? `${item.name}: imports "${name}" but does not declare it in nshDependencies`
+          : `${item.name}: imports "${name}" but does not declare it in dependencies`,
+      );
     }
     for (const [name, entry] of installed) {
       if (!packages.has(name))
         problems.push(`${item.name}: declares "${entry}" but never imports it`);
+    }
+
+    const modules = new Map(
+      (item.nshDependencies ?? []).map((entry) => [declaredPackage(entry), entry]),
+    );
+    for (const name of importedModules) {
+      if (!modules.has(name))
+        problems.push(`${item.name}: imports "${name}" but does not declare it in nshDependencies`);
+    }
+    for (const [name, entry] of modules) {
+      if (!importedModules.has(name))
+        problems.push(`${item.name}: declares "${entry}" in nshDependencies but never imports it`);
     }
   }
   return problems;
