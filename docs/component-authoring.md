@@ -78,7 +78,9 @@ bun run new:component <id> --view [--family]
   </If>
   ```
 - `when` 是模块加载时定下的条件（`terminal`、`platform.os`、固定 id）时仍可用三元；分支里只是值（`{on() ? "On" : "Off"}`）时也用三元或函数 child。
+- 元素是 prop 的值时也用三元（`leading={…}`、`fallback={…}`）：传了与没传（`undefined`）是两回事。
 - `{cond && <View />}` 不写，写成 `<If when={cond}>`。
+- 数 children 的组件例外：`ToolbarOverflow` 把 `false` 当“没有内容”，而 `<If>` 永远是一个 child（`when={false}` 的也一样），那里保留 `{cond && <MenuItem />}`（`toolbar-overflow.fixture.tsx`）。
 - `If` 的函数 child 拿到非空 accessor：`{(editor) => <EditorFindBar editor={editor()} />}`，`when` 从真变假时分支移除。
 - 随响应式值出现的多个元素用 `<Each of={…} key={…}>`，item 与 index 都是 accessor：
   ```tsx
