@@ -41,6 +41,7 @@ registry.json → public/r → shadcn-nsh add
 ## 工作约定
 
 - 新组件用 `bun run new:component` 起步，不从空文件或旧组件复制。
+- `nsh/base` 组件能力不足时提给用户，讨论是否报上游；自建组件的能力由本库补全。见 [`docs/component-authoring.md`](docs/component-authoring.md#能力缺口)。
 - `main` 受保护：每个改动一个分支（`<type>/<短描述>`）、一个 PR（标题是约定式提交信息，squash 合并）。bug 与新组件先有 issue，PR 写 `Closes #N`。用的人能感知到的改动在同一 PR 里写进 `CHANGELOG.md` 的 `Unreleased`。流程见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
 - 一个家族一个 PR。开 PR 前 `bun run check` 通过；改了演示布局再跑 `bun run check:narrow`。
 - 改 `registry.json` 或组件文件后运行 `bun run registry:build`。`bun run check` 里的 `registry:build --check` 会拦下没重建的提交。
