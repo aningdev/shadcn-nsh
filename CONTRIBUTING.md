@@ -25,10 +25,10 @@ bun run prepare:types
 | `bun run check:api`                                     | Fail when a component API prop table is stale                                                                |
 | `bun run docs:demos`                                    | Package every demo into `apps/website/public/demos`                                                          |
 | `bun run check:palette`                                 | Check that a packaged demo's first frame is drawn in the chosen theme                                        |
-| `bun run check:first-frame`                             | Check that every packaged demo paints within its first-frame budget                                          |
+| `bun run check:first-frame`                             | Check that every packaged demo paints within its first-frame budget (CI job `frames`)                        |
 | `bun run check`                                         | Format (in place), build and type-check the CLI, unit tests, catalog, theme, UI rules, registry, demos, docs |
 | `bun run check:demos`                                   | Verify demos cover every declared axis value                                                                 |
-| `bun run check:narrow`                                  | Verify 320pt narrow viewport layout                                                                          |
+| `bun run check:narrow`                                  | Verify 320pt narrow viewport layout (CI job `frames`, with `check:first-frame`)                              |
 | `bun run registry:build`                                | Rebuild `public/r/*.json` from `registry.json`                                                               |
 | `bun run test:unit`                                     | Run unit tests across CLI, theme, and scripts                                                                |
 | `bun run test:gallery`                                  | Run native Gallery behavioral tests                                                                          |
