@@ -13,7 +13,7 @@ export type { TreeRef } from "nsh/base";
 
 import { colors, terminal, TERMINAL_COLUMN, TERMINAL_GAP, font } from "../theme";
 import { disabledClass, focusRingClass, pressedClass } from "./lib/feedback";
-import { ChevronRight, File, Folder, FolderOpen, Icon, type IconNode } from "./lib/icons";
+import { ChevronRight, File, Folder, FolderOpen, Icon, type IconSource } from "./lib/icons";
 import { motionClass } from "./lib/motion";
 import { controlSize } from "./lib/sizes";
 import { joinClass } from "./lib/utils";
@@ -30,7 +30,9 @@ export type { TreeEntry };
  */
 export type TreeRowProps = Omit<ViewProps, "children"> & {
   entry: TreeEntry;
-  icon?: IconNode;
+  /** The row's icon (a file's, a folder's own), in place of the entry's: a lucide `IconNode`, or an
+   * image source, such as a set's SVG `data:` URI. */
+  icon?: IconSource;
   tint?: string;
   detail?: string;
 };

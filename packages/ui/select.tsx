@@ -56,7 +56,7 @@ import {
   triggerIsButton,
 } from "./lib/field-look";
 import { joinFieldState, useFieldControl, useFieldDescribedBy } from "./lib/field-state";
-import { Icon, type IconNode } from "./lib/icons";
+import { Icon, type IconSource } from "./lib/icons";
 import {
   Chevron,
   clearButtonLook,
@@ -140,8 +140,9 @@ export type SelectTriggerProps = {
   id?: string;
   /** A `SelectValue` (its placeholder); a string is the placeholder itself. */
   children?: string | JSX.Element;
-  /** An icon before the title, in the muted color (none in the terminal). */
-  icon?: IconNode;
+  /** An icon before the title, in the muted color (none in the terminal): a lucide `IconNode`, or
+   * an image source, such as a set's SVG `data:` URI. */
+  icon?: IconSource;
   /** Content before the title (a flag, a status's dot). */
   lead?: JSX.Element;
   /** Edged in the danger tone. A wrapping `Field` is invalid too.
@@ -443,8 +444,9 @@ export interface PickerProps {
   /** The app's own clear button lies over the end: room for it. */
   clearSpace?: boolean;
   invalid?: boolean;
-  /** An icon before the title, in the muted color (none in the terminal). */
-  icon?: IconNode;
+  /** An icon before the title, in the muted color (none in the terminal): a lucide `IconNode`, or
+   * an image source, such as a set's SVG `data:` URI. */
+  icon?: IconSource;
   lead?: JSX.Element;
   /** The chevron at the end (the default); a date picker's trigger has none, its calendar says what opens. */
   chevron?: boolean;

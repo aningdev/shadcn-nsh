@@ -47,7 +47,7 @@ import apple from "shadcn-nsh/themes/apple";
 selectTheme(apple);
 ```
 
-NSH 直接从模块解析组件与主题，无需安装 npm 包或生成 `node_modules`。组件自身所需的基础 UI 图标已内置（`IconNode` 结构完全兼容外部 `lucide` 图标）。通过 `selectTheme()` 即可在运行时切换内置主题；若你需要在应用自写视图里使用 `bg-surface`、`rounded-(--radius-md)` 等构建期 Tailwind token，可配合下方 CLI 写入 `theme.json`。
+NSH 直接从模块解析组件与主题，无需安装 npm 包或生成 `node_modules`。组件自身所需的基础 UI 图标已内置（`IconNode` 结构完全兼容外部 `lucide` 图标），凡是图标 prop 也能收图标集（`nsh-icon`）的 SVG 图片。通过 `selectTheme()` 即可在运行时切换内置主题；若你需要在应用自写视图里使用 `bg-surface`、`rounded-(--radius-md)` 等构建期 Tailwind token，可配合下方 CLI 写入 `theme.json`。
 
 ### 方式二：Copy-into-app CLI（源码拷入工程，完全可控）
 

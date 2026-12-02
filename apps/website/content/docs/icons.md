@@ -1,11 +1,13 @@
 ---
 title: Icons
-description: "Built-in UI icons, plus any lucide IconNode an app passes in."
+description: "Built-in UI icons, plus any lucide IconNode or icon set's image an app passes in."
 ---
 
 The components draw their own basic UI icons. `lib/ui/icons.tsx` ships those nodes, so a component does not need the `lucide` package at run time. `Icon` strokes a node on a canvas in its 24-unit box.
 
-An icon value from [`lucide`](https://lucide.dev/icons) has the same shape (`[tag, attrs][]`) and assigns to `IconNode`. Pass one anywhere a component takes an icon.
+An icon value from [`lucide`](https://lucide.dev/icons) has the same shape (`[tag, attrs][]`) and assigns to `IconNode`.
+
+Everything that takes an icon takes an `IconSource`: an `IconNode`, or a string image source, such as an [`nsh-icon`](#icons-from-other-sets) set's SVG `data:` URI. A node is drawn on a canvas; a string is drawn as an image tinted through its alpha, so it follows the same size and color as a node does.
 
 ## Installation
 
@@ -66,7 +68,36 @@ import { Icon } from "@/lib/ui/icons";
 | `alert`      | `ALERT_ICON` (the size; the color is `colors.foreground` or the tone's) |
 | `empty`      | `EMPTY_ICON`                                                            |
 
-A part that takes an icon as a prop, such as `SelectTrigger`'s `icon` or `MarkerIcon`'s, takes the lucide node itself (`icon={Calendar}`) and draws it in its own size and color.
+A part that takes an icon as a prop, such as `SelectTrigger`'s `icon` or `MarkerIcon`'s, takes the icon itself (`icon={Calendar}`) and draws it in its own size and color.
+
+## Icons from other sets
+
+`nsh-icon` draws the popular sets as vectors in the text color. Add the set an app uses and pass its icons anywhere a component takes one: they are SVG `data:` URIs, which is what an `IconSource`'s string is.
+
+```sh
+nsh add nsh-icon
+nsh add nsh-icon-lucide
+```
+
+```tsx
+import { Search } from "nsh-icon-lucide";
+
+import { Button, IconButton } from "@/components/ui/button";
+import { Marker, MarkerContent, MarkerIcon } from "@/components/ui/marker";
+
+<Button icon={Search} variant="outline">
+  Search
+</Button>;
+
+<IconButton icon={Search} accessibilityLabel="Search" onPress={search} />;
+
+<Marker>
+  <MarkerIcon icon={Search} />
+  <MarkerContent>4 results</MarkerContent>
+</Marker>;
+```
+
+The icon takes the control's own size and tint, so it reads like the built-in ones. What a string cannot do is what only nodes know: `weight` and `fill` are a node's, and mirroring a directional icon in a right-to-left layout is a node's — a set's icon is drawn as the set drew it.
 
 ## In a native menu
 
@@ -93,25 +124,25 @@ The application menu's items take it the same way (`Menu.setApplicationMenu`). `
 
 | Argument         | Type       | Default          | Description                                                                                                                       |
 | ---------------- | ---------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `icon`           | `IconNode` |                  | The icon, as `lucide` exports it.                                                                                                 |
+| `icon`           | `IconNode` |                  | The icon, as `lucide` exports it: a node, since `iconImage` draws no image source.                                                |
 | `options.weight` | `number`   | `2`              | The stroke in the 24-unit box (lucide's own is 2).                                                                                |
 | `options.ink`    | `string`   | `"currentColor"` | The stroke's color. A fixed ink makes the image a template image, which `tintColor` recolors instead (`CheckMark` passes `#000`). |
 
 ## Props
 
-| Prop     | Type       | Default | Description                                             |
-| -------- | ---------- | ------- | ------------------------------------------------------- |
-| `icon`   | `IconNode` |         | The icon, as `lucide` exports it.                       |
-| `size`   | `number`   | `20`    | The side of its square, in points.                      |
-| `tint`   | `string`   |         | The stroke color, and the fill with `fill`.             |
-| `weight` | `number`   | `2`     | The stroke in the 24-unit box (lucide's own is 2).      |
-| `fill`   | `boolean`  | `false` | Fill the shape instead of stroking it (a solid `Play`). |
+| Prop     | Type         | Default | Description                                                          |
+| -------- | ------------ | ------- | -------------------------------------------------------------------- |
+| `icon`   | `IconSource` |         | A lucide `IconNode`, or an image source (a set's SVG).               |
+| `size`   | `number`     | `20`    | The side of its square, in points.                                   |
+| `tint`   | `string`     |         | The stroke, and the fill with `fill`; an image's, through its alpha. |
+| `weight` | `number`     | `2`     | The stroke in the 24-unit box (lucide's own is 2).                   |
+| `fill`   | `boolean`    | `false` | Fill the shape instead of stroking it (a solid `Play`).              |
 
 The arrows and chevrons that point along the line (`ChevronLeft`, `ChevronRight`, `ArrowLeft`, `ArrowRight`) are mirrored in a right-to-left layout.
 
 ## In the terminal
 
-The terminal draws no icons: `Icon` shows nothing there, except `Check`, which is the mark `✓`. An icon-only control uses `IconLabel` instead, which shows a short word in the icon's place:
+The terminal draws no icons: `Icon` shows nothing there, whether it was given a node or an image source, except `Check`, which is the mark `✓`. An icon-only control uses `IconLabel` instead, which shows a short word in the icon's place:
 
 ```tsx
 import { IconLabel } from "@/lib/ui/icons";
@@ -123,4 +154,4 @@ import { IconLabel } from "@/lib/ui/icons";
 
 ## Changing them
 
-`lib/ui/icons.tsx` is the app's own after `add`. To use another set, keep `Icon`'s props and change what it draws: the components only ever pass an icon, a size, a tint and a weight.
+`lib/ui/icons.tsx` is the app's own after `add`. To use another set, pass its icons as they are (an image source, as [above](#icons-from-other-sets)); to redraw one, keep `Icon`'s props and change what it draws: the components only ever pass an icon, a size, a tint and a weight.

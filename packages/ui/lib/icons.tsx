@@ -12,6 +12,14 @@ export type IconNode = readonly (readonly [
   attrs: Record<string, string | number | undefined>,
 ])[];
 
+/**
+ * What a component takes as an icon: a lucide `IconNode` (`Plus`, `Search`, or an app's own), or an
+ * image source, such as an icon set's SVG `data:` URI (`Search` of `nsh-icon-lucide`). A string is
+ * drawn as an image, sized and tinted like a node, so the document it names should be drawn in
+ * `currentColor` and the tint colors it.
+ */
+export type IconSource = IconNode | string;
+
 /** The `ArrowDown` icon. */
 export const ArrowDown: IconNode = [
   ["path", { d: "M12 5v14" }],
@@ -488,24 +496,27 @@ const directional: ReadonlySet<IconNode> = new Set<IconNode>([
   ArrowRight,
 ]);
 
-/** What `Icon` draws: a lucide node, the side of its box, and the color and weight of its stroke. */
+/** What `Icon` draws: an icon, the side of its box, and the color and weight of its stroke. */
 export type IconProps = {
-  /** The icon itself, a lucide `IconNode` (for example `ChevronDown`). */
-  icon: IconNode;
+  /**
+   * The icon itself: a lucide `IconNode` (for example `ChevronDown`), or an image source, such as
+   * a set's SVG `data:` URI (`Search` from `nsh-icon-lucide`).
+   */
+  icon: IconSource;
   /** The side of its square, in points (20 by default). */
   size?: number;
-  /** Its color: the stroke, and the fill when `fill` is set. */
+  /** Its color: the stroke, and the fill when `fill` is set; an image's, through its alpha. */
   tint: string;
-  /** The stroke in the icon's 24-unit box (2 by default, lucide's own). */
+  /** The stroke in the icon's 24-unit box (2 by default, lucide's own); a node's only. */
   weight?: number;
-  /** Fill the shape in `tint` instead of stroking it (a solid icon, such as `Play`). */
+  /** Fill the shape in `tint` instead of stroking it (a solid icon, such as `Play`); a node's only. */
   fill?: boolean;
 };
 
 /**
- * An icon, stroked in `tint` at `size`: a lucide node drawn in its 24-unit box, so it reads the
- * same size and weight as everywhere else lucide is used. In the terminal, which draws no icons,
- * a check is a mark (`✓`); any other icon shows nothing there.
+ * An icon, drawn in `tint` at `size`: a lucide node stroked in its 24-unit box, or an image (an
+ * icon set's SVG) tinted through its alpha. In the terminal, which draws no icons, a check is a
+ * mark (`✓`); any other icon, node or image, shows nothing there.
  */
 export function Icon(props: IconProps) {
   // The terminal draws no icons; a check is a mark there too (a chosen
@@ -514,22 +525,41 @@ export function Icon(props: IconProps) {
     <If
       when={terminal && props.icon === Check}
       else={
-        <Canvas
-          class={directional.has(props.icon) ? "rtl:-scale-x-100" : undefined}
-          style={{ pointerEvents: "none", width: props.size ?? 20, height: props.size ?? 20 }}
-          draw={(cx, { width }) => {
-            cx.scale(width / ICON_BOX, width / ICON_BOX);
-            cx.strokeStyle = props.tint;
-            cx.fillStyle = props.tint;
-            cx.lineWidth = props.weight ?? ICON_WEIGHT;
-            cx.lineCap = "round";
-            cx.lineJoin = "round";
-            drawIcon(props.icon, cx as IconCanvas<Path2D>, {
-              fill: props.fill,
-              path: pathOf,
-            });
-          }}
-        />
+        <If
+          when={typeof props.icon === "string"}
+          else={
+            <Canvas
+              class={directional.has(props.icon as IconNode) ? "rtl:-scale-x-100" : undefined}
+              style={{ pointerEvents: "none", width: props.size ?? 20, height: props.size ?? 20 }}
+              draw={(cx, { width }) => {
+                cx.scale(width / ICON_BOX, width / ICON_BOX);
+                cx.strokeStyle = props.tint;
+                cx.fillStyle = props.tint;
+                cx.lineWidth = props.weight ?? ICON_WEIGHT;
+                cx.lineCap = "round";
+                cx.lineJoin = "round";
+                drawIcon(props.icon as IconNode, cx as IconCanvas<Path2D>, {
+                  fill: props.fill,
+                  path: pathOf,
+                });
+              }}
+            />
+          }
+        >
+          {/* An image is its own drawing: `weight` and `fill` are the node's, and the terminal
+              lays out no image. */}
+          <If when={!terminal}>
+            <Image
+              src={props.icon as string}
+              style={{
+                pointerEvents: "none",
+                width: props.size ?? 20,
+                height: props.size ?? 20,
+                tintColor: props.tint,
+              }}
+            />
+          </If>
+        </If>
       }
     >
       <Text style={{ color: props.tint }}>✓</Text>

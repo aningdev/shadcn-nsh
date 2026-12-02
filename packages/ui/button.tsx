@@ -35,7 +35,7 @@ import {
 } from "../theme";
 import type { AnyColorKey } from "../theme";
 import { disabledFade } from "./lib/feedback";
-import { Icon, IconLabel, type IconNode } from "./lib/icons";
+import { Icon, IconLabel, type IconSource } from "./lib/icons";
 import { pressTransition } from "./lib/motion";
 import {
   PressStretchContent,
@@ -63,11 +63,12 @@ export type ButtonProps = Omit<BaseButtonProps, "children"> & {
    */
   size?: ButtonSize;
   /**
-   * The icon before the label (a lucide `IconNode`, such as `Plus`), sized and
-   * tinted by the variant, the size and the state (`buttonGlyph`). The terminal draws none.
-   * @note (lucide)
+   * The icon before the label (a lucide `IconNode`, such as `Plus`, or an image source, such as a
+   * set's SVG `data:` URI), sized and tinted by the variant, the size and the state
+   * (`buttonGlyph`). The terminal draws none.
+   * @note (`IconNode` or an image source)
    */
-  icon?: IconNode;
+  icon?: IconSource;
   /** Work started by it is going on: a spinner in the icon's place, no presses, not dimmed.
    * @default false
    */
@@ -170,12 +171,12 @@ export type IconButtonProps = Omit<BaseButtonProps, "children" | "accessibilityL
    */
   accessibilityLabel: string;
   /**
-   * The icon (a lucide node), in `iconButtonGlyph`'s size and tint: `button.selected.ink` while
-   * selected, the danger tone as `destructive`. In the terminal, which draws no icons,
-   * `accessibilityLabel` is its text.
-   * @note (lucide)
+   * The icon (a lucide `IconNode`, or an image source, such as a set's SVG `data:` URI), in
+   * `iconButtonGlyph`'s size and tint: `button.selected.ink` while selected, the danger tone as
+   * `destructive`. In the terminal, which draws no icons, `accessibilityLabel` is its text.
+   * @note (`IconNode` or an image source)
    */
-  icon?: IconNode;
+  icon?: IconSource;
   /** Drawn after `icon`, as given: an icon of your own, a badge. */
   children?: JSX.Element;
 };
@@ -219,11 +220,12 @@ export type RoundButtonProps = Omit<BaseButtonProps, "children" | "accessibility
   /** The diameter in points, over the scale. */
   diameter?: number;
   /**
-   * The icon (a lucide node), in `roundButtonGlyph`'s size and tint. In the terminal, which draws
-   * no icons, `accessibilityLabel` is its text.
-   * @note (lucide)
+   * The icon (a lucide `IconNode`, or an image source, such as a set's SVG `data:` URI), in
+   * `roundButtonGlyph`'s size and tint. In the terminal, which draws no icons,
+   * `accessibilityLabel` is its text.
+   * @note (`IconNode` or an image source)
    */
-  icon?: IconNode;
+  icon?: IconSource;
   /**
    * What screen readers say. Required: an icon alone has no text to name it, so there is no
    * name to derive.

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- **An icon can come from any set.** Every public `icon` prop (`Button`, `IconButton`, `RoundButton`, `CommandRow`, `MarkerIcon`, `SelectTrigger`, `Picker`, `TabTitle`, `TreeRow`, `Icon`, `IconLabel`) takes an `IconSource`: a lucide `IconNode`, or a string image source, such as an `nsh-icon` set's SVG `data:` URI, tinted through its alpha. `weight` and `fill`, and right-to-left mirroring, stay the node's (#714).
+
 ## v0.15.0 — 2026-12-02
 
 Requires NSH v0.8.0. Read **Breaking** before upgrading; everything else needs no change in an app.

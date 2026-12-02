@@ -74,7 +74,7 @@ The same shell serves pointer, touch, and terminal. Heights, icons, padding, and
 
 The root `nsh.json` lists the exports: the component barrel, the theme runtime, each built-in theme, and every component. `public/r` is the registry the CLI copies from. Both are built from `packages/ui` and `packages/theme`.
 
-Icons are part of that source. `lib/ui/icons.tsx` ships 39 UI icons with the same `IconNode` shape as lucide, so a component does not need the `lucide` package at run time. An app can still pass a lucide icon into any prop that takes an `IconNode`. See [Icons](./icons).
+Icons are part of that source. `lib/ui/icons.tsx` ships 39 UI icons with the same `IconNode` shape as lucide, so a component does not need the `lucide` package at run time. Any prop that takes an icon (an `IconSource`) also takes an icon set's image (an `nsh-icon` SVG `data:` URI). See [Icons](./icons).
 
 ## Where to go next
 
