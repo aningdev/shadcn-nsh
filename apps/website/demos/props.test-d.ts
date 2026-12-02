@@ -382,6 +382,7 @@ type _datePickerContent = Assert<
     | "disabled"
     | "onCancel"
     | "onChange"
+    | "onChangeStart"
     | "onClose"
     | "onOpen"
     | "onOpenChange"

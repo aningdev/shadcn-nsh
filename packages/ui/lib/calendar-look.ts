@@ -1,4 +1,4 @@
-import type { ViewStyle } from "nsh";
+import type { TextStyle, ViewStyle } from "nsh";
 // The calendar's look: a day's cell, the time row's well and the presets column, shared by the
 // calendar, the date picker and the time field.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
@@ -9,6 +9,7 @@ import {
   CAPSULE_RADIUS,
   colors,
   controlHeight,
+  font,
   rounded,
   stroke,
   terminal,
@@ -103,10 +104,13 @@ export const calendarLook = {
   },
   get preset() {
     // A ghost button beside the calendar: a control row with a pointer or in the terminal, a
-    // phone's 34-point chip with its hairline.
+    // phone's 34-point chip with its hairline. A least height with its own padding, rather than a
+    // set one: a preset with a `description` grows by its second line, and a one-line preset keeps
+    // the row's size.
     if (terminal || pointer)
       return {
-        height: controlHeight.md,
+        minHeight: controlHeight.md,
+        paddingVertical: 4,
         paddingHorizontal: terminal ? 8 : 10,
         ...rounded(buttonCorner("default")),
         justifyContent: "center" as const,
@@ -115,7 +119,8 @@ export const calendarLook = {
         color: colors.foreground,
       };
     return {
-      height: 34,
+      minHeight: 34,
+      paddingVertical: 6,
       paddingHorizontal: 12,
       ...rounded(CAPSULE_RADIUS),
       borderWidth: stroke.hairline,
@@ -124,6 +129,13 @@ export const calendarLook = {
       // No type role has this size: a preset's 14 on a touch screen.
       fontSize: 14,
       color: colors.foreground,
+    };
+  },
+  get presetDescription(): TextStyle {
+    return {
+      fontSize: font.size("caption"),
+      color: colors.mutedForeground,
+      numberOfLines: 1,
     };
   },
   get presetClass(): string {

@@ -60,6 +60,9 @@ export type DatePickerProps = {
   placeholder?: string;
   children?: JSX.Element;
   onChange?: (event: { value: DatePickerValue }) => void;
+  /** With `range`, the user started one (`[start, null]`); `onChange` reports its end. The popup
+   * stays open for it. */
+  onChangeStart?: (event: { value: DatePickerValue }) => void;
   onOpenChange?: (event: { open: boolean; reason: DatePickerOpenChangeReason }) => void;
   onOpen?: () => void;
   onClose?: () => void;
@@ -81,6 +84,7 @@ export type DatePickerContentProps = Omit<
   | "cleanable"
   | "trigger"
   | "onChange"
+  | "onChangeStart"
   | "onOpenChange"
   | "onOpen"
   | "onClose"
@@ -125,6 +129,9 @@ export function DatePicker(props: DatePickerProps) {
   const trigger = createSlot<JSX.Element>();
   const picked = signal(false);
   const chosen = signal<DatePickerValue>(null);
+  // The last complete value: a range's start, kept while its end is picked, goes back to it when
+  // the popup closes, as `nsh/base`'s own value does.
+  const applied = signal<DatePickerValue>(props.defaultValue ?? null);
   const value = () => {
     if (props.value !== undefined) return props.value ?? null;
     if (picked()) return chosen();
@@ -134,14 +141,36 @@ export function DatePicker(props: DatePickerProps) {
     if (props.value === undefined) {
       picked.set(true);
       chosen.set(event.value);
+      applied.set(event.value);
     }
     props.onChange?.(event);
+  };
+  const start = (event: { value: DatePickerValue }) => {
+    if (props.value === undefined) {
+      picked.set(true);
+      chosen.set(event.value);
+    }
+    props.onChangeStart?.(event);
+  };
+  const close = (open: boolean, reason: OpenChangeReason) => {
+    // A half range the value leaves out while the popup closes is not the app's: the last complete
+    // value stands, and the next open starts a new range.
+    if (!open && props.value === undefined) {
+      const pending = chosen();
+      if (Array.isArray(pending) && pending[1] == null) {
+        chosen.set(applied());
+        picked.set(true);
+      }
+    }
+    state.setOpen(open, reason);
   };
   const ctx: DatePickerContextValue = {
     ...state,
     trigger,
     value,
     change,
+    start,
+    close,
     root: props,
   };
   return <DatePickerContext.Provider value={ctx}>{props.children}</DatePickerContext.Provider>;
@@ -211,6 +240,8 @@ export function DatePickerContent(props: DatePickerContentProps) {
     "bodyStyle",
     "itemClass",
     "renderItem",
+    "presetDescriptionClass",
+    "presetDescriptionStyle",
     "timeStyle",
     "timeFieldClass",
     "segmentClass",
@@ -252,6 +283,11 @@ export function DatePickerContent(props: DatePickerContentProps) {
             presetsStyle={[look.presetsStyle, props.presetsStyle ?? null]}
             presetStyle={[look.presetStyle, props.presetStyle ?? null]}
             presetClass={props.presetClass ?? look.presetClass}
+            presetDescriptionClass={props.presetDescriptionClass}
+            presetDescriptionStyle={[
+              look.presetDescriptionStyle,
+              props.presetDescriptionStyle ?? null,
+            ]}
             calendarStyle={[look.calendarStyle, props.calendarStyle ?? null]}
             headerStyle={[look.headerStyle, props.headerStyle ?? null]}
             bodyStyle={[look.bodyStyle, props.bodyStyle ?? null]}
@@ -263,7 +299,8 @@ export function DatePickerContent(props: DatePickerContentProps) {
             separatorStyle={[look.separatorStyle, props.separatorStyle ?? null]}
             renderSegment={props.renderSegment ?? look.renderSegment}
             onChange={ctx.change}
-            onOpenChange={({ open, reason }) => ctx.setOpen(open, reason)}
+            onChangeStart={ctx.start}
+            onOpenChange={({ open, reason }) => ctx.close(open, reason)}
             onOpen={ctx.root.onOpen}
             onClose={ctx.root.onClose}
             onCancel={ctx.root.onCancel}
@@ -292,6 +329,8 @@ type DatePickerContextValue = OpenState & {
   trigger: Slot<JSX.Element>;
   value: () => DatePickerValue;
   change: (event: { value: DatePickerValue }) => void;
+  start: (event: { value: DatePickerValue }) => void;
+  close: (open: boolean, reason: OpenChangeReason) => void;
   root: DatePickerProps;
 };
 
@@ -376,6 +415,9 @@ function datePickerLook(o?: DatePickerLookOptions) {
     },
     get presetClass(): string {
       return calendarLook.presetClass;
+    },
+    get presetDescriptionStyle() {
+      return calendarLook.presetDescription;
     },
     calendarStyle: calendarLook.calendar,
     headerStyle: calendarLook.header,

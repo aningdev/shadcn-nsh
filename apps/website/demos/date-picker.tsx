@@ -75,14 +75,29 @@ function App() {
   // The presets from today.
   const today = new Date();
   const monday = addDays(today, (8 - today.getDay()) % 7 || 7);
+  // A preset's second line is the dates its label stands for.
   const dues: DateRangePreset[] = [
-    { label: "Today", value: iso(today) },
-    { label: "Tomorrow", value: iso(addDays(today, 1)) },
-    { label: "Next Monday", value: iso(monday) },
+    { label: "Today", value: iso(today), description: monthDay(iso(today)) },
+    {
+      label: "Tomorrow",
+      value: iso(addDays(today, 1)),
+      description: monthDay(iso(addDays(today, 1))),
+    },
+    { label: "Next Monday", value: iso(monday), description: monthDay(iso(monday)) },
   ];
+  const weekEnd = iso(addDays(today, (7 - today.getDay()) % 7));
+  const nextWeek = iso(addDays(today, 7));
   const stays: DateRangePreset[] = [
-    { label: "This week", value: [iso(today), iso(addDays(today, (7 - today.getDay()) % 7))] },
-    { label: "Next 7 nights", value: [iso(today), iso(addDays(today, 7))] },
+    {
+      label: "This week",
+      value: [iso(today), weekEnd],
+      description: `${monthDay(iso(today))} – ${monthDay(weekEnd)}`,
+    },
+    {
+      label: "Next 7 nights",
+      value: [iso(today), nextWeek],
+      description: `${monthDay(iso(today))} – ${monthDay(nextWeek)}`,
+    },
   ];
   const stayTitle = () => {
     const r = stay();
@@ -153,12 +168,13 @@ function App() {
             label="Stay"
             detail={
               wide()
-                ? "A range over two months: the first press starts it"
-                : "A range: the first press starts it, the second ends it"
+                ? "A range over two months: the first press reports its start"
+                : "A range: the first press reports its start, the second ends it"
             }
           >
             <DatePicker
               value={stay()}
+              onChangeStart={({ value }) => log(`Stay start → ${JSON.stringify(value)}`)}
               onChange={({ value }) => {
                 stay.set(value);
                 log(`Stay → ${JSON.stringify(value)}`);

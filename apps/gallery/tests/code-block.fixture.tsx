@@ -1,4 +1,4 @@
-import { mount, signal, View } from "nsh";
+import { mount, signal, Text, View, type ViewRef } from "nsh";
 
 import { Button } from "../../../packages/ui/button";
 import {
@@ -20,6 +20,8 @@ const oneLine = "const answer = 42;\n";
 function App() {
   // The short block's code, which a press replaces: the highlighted block follows its child.
   const short = signal(oneLine);
+  const code = signal<ViewRef | undefined>(undefined);
+  const selected = signal("none");
   return (
     <View>
       <CodeBlock>
@@ -53,6 +55,19 @@ function App() {
       </View>
       <Button testID="grow" onPress={() => short.set(highlighted)}>
         Grow
+      </Button>
+      <CodeBlock>
+        <CodeBlockContent
+          lineNumbers
+          ref={(view) => code.set(view)}
+          onSelectionChange={({ text }) => selected.set(text)}
+        >
+          {"const a = 1;\nconst b = 2;\n"}
+        </CodeBlockContent>
+      </CodeBlock>
+      <Text>{`selected=${selected()}`}</Text>
+      <Button testID="select-all" onPress={() => code()?.selectAll()}>
+        Select all
       </Button>
     </View>
   );

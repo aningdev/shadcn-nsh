@@ -43,6 +43,10 @@ import { Calendar } from "@/components/ui/calendar";
 previews the range from the first to a later day under the pointer or the keyboard; the pick
 commits it. A day before the first starts the range again, so nothing is previewed there.
 
+With a `range`, `onChangeStart` reports the start as it is pressed (`[start, null]`), before the
+range is complete; `onChange` still waits for the second day. A screen that writes the start as its
+value keeps it there; one that does not hear it and goes on.
+
 ### Uncontrolled
 
 Without `value` the calendar keeps its own, starting at `defaultValue`.
@@ -55,10 +59,10 @@ Without `value` the calendar keeps its own, starting at `defaultValue`.
 
 Defaults from `CalendarItem`. Every prop of [`nsh/base` Calendar](https://nsh.dev/elements/calendar) passes through.
 
-| Part           | Props                                                  | Description                                                                                                                            |
-| -------------- | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `Calendar`     | `value`, `defaultValue`, `onChange`, `range`           | A month of days to pick a date or a range.                                                                                             |
-| `CalendarItem` | `item` (a `CalendarEntry`), `months`, `firstDayOfWeek` | One day of the grid (a square in the theme's `choice.cell` corner; a disc where that is `"full"`); what `renderItem` draws by default. |
+| Part           | Props                                                         | Description                                                                                                                            |
+| -------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `Calendar`     | `value`, `defaultValue`, `onChange`, `onChangeStart`, `range` | A month of days to pick a date or a range.                                                                                             |
+| `CalendarItem` | `item` (a `CalendarEntry`), `months`, `firstDayOfWeek`        | One day of the grid (a square in the theme's `choice.cell` corner; a disc where that is `"full"`); what `renderItem` draws by default. |
 
 ### CalendarItem
 
