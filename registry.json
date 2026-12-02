@@ -835,7 +835,7 @@
       "type": "registry:ui",
       "title": "Popover",
       "description": "A popup panel that grows from its trigger, on the shared menu surface.",
-      "registryDependencies": ["button", "popup", "state", "theme", "utils"],
+      "registryDependencies": ["button", "popup", "state", "utils"],
       "files": [
         {
           "path": "packages/ui/popover.tsx",
