@@ -80,7 +80,7 @@ An app that only needs different colors can edit the copied `theme.json`. A late
 
 `init` and `add` copy files into the app. After that they are the app's own. This section is that path. `nshm` does not copy a file to edit.
 
-Public component shells sit at the top of each file. Component-private `*Look` helpers live at the bottom. The shell is what you change to add a prop or a part. The private look is what you change to restyle that control. A look other files need is a public look — a whole style API an app or another component composes (`buttonLook`, `iconButtonLook`, `menuItemLook`), listed with its reason in the guard's allowlist — or it lives in `lib/` (`fieldLook`, `choiceLook`, `calendarLook`, the disclosure row). Shared geometry that is not a whole style API goes to `lib/` as well.
+Public component shells sit at the top of each file. Component-private `*Look` helpers live at the bottom. The shell is what you change to add a prop or a part. The private look is what you change to restyle that control. A look other files need is a public look — a whole style API an app or another component composes (`buttonLook`, `iconButtonLook`, `menuItemLook`, `inputGroupControlLook`, and the `toggleSizes` table), listed with its reason in the guard's allowlist — or it lives in `lib/` (`fieldLook`, `choiceLook`, `calendarLook`, the disclosure row). Shared geometry that is not a whole style API goes to `lib/` as well.
 
 | Change                  | Where                                                      | Reaches                                    |
 | ----------------------- | ---------------------------------------------------------- | ------------------------------------------ |

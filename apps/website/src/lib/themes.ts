@@ -104,7 +104,7 @@ const SURFACE_DUTIES: Record<SurfaceRole, { draws: string; reads: string }> = {
   },
   overlay: {
     draws: "A floating panel above the page: the popover ground with the largest lift.",
-    reads: "`Popover`, `DropdownMenu`, `Select`",
+    reads: "`Popover`, `DropdownMenu`, `Select`, `Toast`",
   },
   modal: {
     draws: "The heaviest floating ground: a dialog, a sheet, an alert.",
@@ -112,7 +112,7 @@ const SURFACE_DUTIES: Record<SurfaceRole, { draws: string; reads: string }> = {
   },
   inverse: {
     draws: "The flipped ground: dark on a light page, for a strip that has to stand apart.",
-    reads: "`Toast`, a caption over media",
+    reads: "`Tooltip`, a caption over media",
   },
   glass: {
     draws: "A translucent pane over content: blurred, tinted, lit along its top edge.",

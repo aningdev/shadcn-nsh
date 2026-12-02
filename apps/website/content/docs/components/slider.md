@@ -50,11 +50,13 @@ keeps reading whatever the app holds.
 
 ### The rail and the knob
 
-Both come from the theme, read where the slider draws: `controls.slider` gives the groove — `rail`
-for the line's thickness, `band` for the row that takes a press, and `face` / `shade` / `edge` for its
-fill and the inset line it hangs off — and its `knob` for the thumb: `size` (one number, or
-`[width, height]`), `pressed`, `background`, `border`, `shadow`, and WinUI's `dot`, a ring around an
-accent dot. A vertical rail is 128 points long (144 on a touch screen) in every theme.
+Both come from the theme, read where the slider draws: `controls.slider` gives the groove's thickness
+(`rail`) and the row that takes a press (`band`), and `controls.rail` its fill and the inset line it
+hangs off (`face`, `shade`, `edge`). The thumb is `controls.slider.knob`: `size` (one number, or
+`[width, height]`), `pressed`, `background`, `border`, `shadow`. WinUI's ring around an accent dot is
+the shared `controls.indicator` — its `color` is the dot, and `inset` / `hover` / `pressed` the ring
+that grows inside a disc that stays put. A vertical rail is 128 points long (144 on a touch screen) in
+every theme.
 
 ### Value column
 

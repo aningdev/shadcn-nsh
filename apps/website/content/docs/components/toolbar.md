@@ -86,7 +86,7 @@ and its own behavior inside a locked bar: a `Command` palette, a text field.
 
 ```tsx
 import { Toolbar, ToolbarSeparator, toolbarRule } from "@/components/ui/toolbar";
-import { toolbarTrack } from "@/lib/ui/tool";
+import { toolbarTrack } from "@/lib/ui/surface";
 
 <Toolbar style={toolbarTrack()}>
   <ToolbarSeparator style={toolbarRule()} />
@@ -332,4 +332,4 @@ not expose `onFocusIn`/`onFocusOut`, and `nsh/base`'s roving focus marks non-sto
 `focusable={false}` (`roving.rs`), focus cannot automatically move to `"⋯"` when a focused tool
 folds while an earlier tool remains visible.
 
-`toolbarTrack({ vertical })` (`@/lib/ui/tool`) and `toolbarRule(vertical)` are the look, for a bar of your own.
+`toolbarTrack({ vertical })` (`@/lib/ui/surface`) and `toolbarRule(vertical)` are the look, for a bar of your own.
