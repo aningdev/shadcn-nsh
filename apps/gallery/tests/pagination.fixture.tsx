@@ -20,6 +20,14 @@ function App() {
         previousAccessibilityLabel="Previous"
         nextAccessibilityLabel="Next"
       />
+      <Pagination
+        page={3}
+        totalPages={5}
+        accessibilityLabel="Stretched pages"
+        previousAccessibilityLabel="Previous"
+        nextAccessibilityLabel="Next"
+        itemClass="min-w-16"
+      />
     </View>
   );
 }

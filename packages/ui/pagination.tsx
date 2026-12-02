@@ -13,6 +13,7 @@ import { buttonCorner, colors, rounded, terminal } from "../theme";
 import { disabledClass, focusRingClass, pressedClass } from "./lib/feedback";
 import { ChevronRight, Icon } from "./lib/icons";
 import { motionClass } from "./lib/motion";
+import { joinClass } from "./lib/utils";
 
 /** A pagination's variants: `default`, quiet items; `outline`, an edge on each. */
 export type PaginationVariant = "default" | "outline";
@@ -45,9 +46,10 @@ export function Pagination(props: PaginationProps) {
   return (
     <BasePagination
       {...rest}
-      itemClass={
-        props.itemClass ?? paginationItemClass({ variant: props.variant, size: props.size })
-      }
+      itemClass={joinClass(
+        paginationItemClass({ variant: props.variant, size: props.size }),
+        props.itemClass,
+      )}
       itemStyle={[paginationItemStyle(), props.itemStyle ?? null]}
       renderItem={props.renderItem ?? paginationArrows}
     />

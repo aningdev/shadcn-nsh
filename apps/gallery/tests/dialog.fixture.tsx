@@ -18,6 +18,7 @@ const LINES = Array.from({ length: 60 }, (_, i) => `Line ${i + 1}`);
 function App() {
   const changes = signal(0);
   const off = signal(false);
+  const pinned = signal(true);
   return (
     <View>
       <Text>changes {() => changes()}</Text>
@@ -64,6 +65,20 @@ function App() {
         <DialogTrigger>Open Card</DialogTrigger>
         <DialogContent animation="none" testID="card-popup">
           <Text>Card body</Text>
+        </DialogContent>
+      </Dialog>
+      <Dialog>
+        <DialogTrigger>Open Footer</DialogTrigger>
+        <DialogContent animation="none" testID="footer-popup">
+          <Text>Footer body</Text>
+          <BaseButton onPress={() => pinned.set(!pinned())}>
+            <Text>Toggle the footer</Text>
+          </BaseButton>
+          <If when={pinned()}>
+            <DialogFooter>
+              <Text>Attach a file</Text>
+            </DialogFooter>
+          </If>
         </DialogContent>
       </Dialog>
       <Dialog>

@@ -291,7 +291,12 @@ export function EmojiPanel(props: {
   let picker: EmojiPickerRef | undefined;
   const groups = () =>
     emojiGroups.filter((g) => g.id !== "recent" || (props.recent?.length ?? 0) > 0);
-  const tabs = () => (
+  // One tabs element for the panel's life. The `header` slot is a builder that runs again whenever
+  // a signal it read changes, and a `tabs()` called there read `group()`: every group the grid
+  // reported built a new row, so the indicator's move started over and the keyboard focus on a tab
+  // was lost. Built here, once, its `group` is read where the tabs draw it and the selection still
+  // follows the grid.
+  const tabs = (
     <EmojiTabs
       group={group() || groups()[0].id}
       groups={groups()}
@@ -336,8 +341,8 @@ export function EmojiPanel(props: {
         <Icon icon={Search} size={platform.desktop ? 14 : 16} tint={colors.faint} />
       }
       searchSuffix={<EmojiTones tone={tone()} onChange={(next) => tone.set(next)} />}
-      header={props.fill ? undefined : tabs()}
-      footer={props.fill ? tabs() : <EmojiPreview entry={active()} hint="Pick an emoji…" />}
+      header={props.fill ? undefined : tabs}
+      footer={props.fill ? tabs : <EmojiPreview entry={active()} hint="Pick an emoji…" />}
       empty={
         <View
           style={{
