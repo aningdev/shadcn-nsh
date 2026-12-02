@@ -19,6 +19,8 @@ function App() {
   const ref = signal("none");
   const laidOut = signal("none");
   const themed = signal(true);
+  const loneState = signal("init");
+  const rowState = signal("init");
   return (
     <View style={{ padding: 24, gap: 16 }}>
       <Switch
@@ -69,6 +71,18 @@ function App() {
         accessibilityLabel="Hinted"
         accessibilityHint="Turns notifications on"
       />
+      <Switch
+        id="uncontrolled-lone-id"
+        testID="uncontrolled-lone"
+        accessibilityLabel="Uncontrolled lone"
+        onChange={({ checked }) => loneState.set(String(checked))}
+      />
+      <Label htmlFor="uncontrolled-lone-id" testID="uncontrolled-lone-label">
+        Uncontrolled lone label
+      </Label>
+      <Switch testID="uncontrolled-row" onChange={({ checked }) => rowState.set(String(checked))}>
+        Uncontrolled row
+      </Switch>
       <BaseButton
         testID="theme"
         onPress={() => {
@@ -80,6 +94,7 @@ function App() {
       </BaseButton>
       <Text>{`wifi:${wifi()}|bluetooth:${bluetooth()}|calls:${calls()}`}</Text>
       <Text>{`ref:${ref()}|layout:${laidOut()}`}</Text>
+      <Text>{`uncontrolled:${loneState()}|${rowState()}`}</Text>
     </View>
   );
 }

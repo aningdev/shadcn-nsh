@@ -382,7 +382,8 @@ export function ComboboxChip(props: ComboboxChipProps) {
     "classList",
     "style",
   ]);
-  const title = props.children ?? titleOf(ctx, props.value);
+  const label = props.children;
+  const title = () => label ?? titleOf(ctx, props.value);
   const showRemove = props.showRemove ?? true;
   const look = chipLook({
     disabled: () => ctx.field.disabled(),
@@ -400,10 +401,10 @@ export function ComboboxChip(props: ComboboxChipProps) {
       style={[look.style, pop?.style ?? null, props.style ?? null]}
     >
       {props.lead ?? null}
-      <Text style={look.textStyle}>{title}</Text>
+      <Text style={look.textStyle}>{title()}</Text>
       {showRemove ? (
         <BaseButton
-          accessibilityLabel={`Remove ${title}`}
+          accessibilityLabel={`Remove ${title()}`}
           disabled={ctx.field.disabled()}
           class={look.removeClass}
           style={look.removeStyle}
@@ -468,78 +469,72 @@ export function ComboboxContent(props: ComboboxContentProps) {
     "onQueryChange",
     "accessibilityLabel",
   ]);
+  const look = comboboxLook(ctx.open, {
+    hasKeys: () => hasKeys(),
+    filled: ctx.filled,
+    hasChips: () => Boolean(ctx.chips.get()) && ctx.value().length > 0,
+    invalid: () => ctx.field.invalid(),
+    disabled: () => ctx.field.disabled(),
+  });
+  const chrome = listboxProps({
+    get minWidth() {
+      return props.minWidth;
+    },
+    // On a touch screen a press opens the list with a selected row highlighted as if a
+    // pointer were on it. There is no pointer to move it, so keep the first row quiet until
+    // the query moves the highlight; pointer behavior stays as it is.
+    highlight: () => platform.desktop || moved(),
+  });
+  // The clear button of a cleanable field: in the row, after the input.
+  const clear = clearButtonLook();
   return (
     <View onFocusIn={() => hasKeys.set(true)} onFocusOut={() => hasKeys.set(false)}>
       {props.children}
-      {() => {
-        const look = comboboxLook(ctx.open, {
-          hasKeys: () => hasKeys(),
-          filled: ctx.filled,
-          hasChips: () => Boolean(ctx.chips.get()) && ctx.value().length > 0,
-          invalid: () => ctx.field.invalid(),
-          disabled: () => ctx.field.disabled(),
-        });
-        const chrome = listboxProps({
-          get minWidth() {
-            return props.minWidth;
-          },
-          // On a touch screen a press opens the list with a selected row highlighted as if a
-          // pointer were on it. There is no pointer to move it, so keep the first row quiet until
-          // the query moves the highlight; pointer behavior stays as it is.
-          highlight: () => platform.desktop || moved(),
-        });
-        // The clear button of a cleanable field: in the row, after the input.
-        const clear = clearButtonLook();
-        const empty = ctx.empty.get();
-        const chips = ctx.chips.get()?.();
-        return (
-          <BaseCombobox
-            {...rest}
-            accessibilityLabel={props.accessibilityLabel ?? name()}
-            items={props.items ?? ctx.items.items()}
-            multiple={ctx.root.multiple === true}
-            value={ctx.value()}
-            open={ctx.open()}
-            // Chips hold the chosen values: the input keeps the query, and its prompt is
-            // the empty field's alone (NSH's convention for a multiple combobox).
-            placeholder={chips && ctx.value().length > 0 ? "" : ctx.prompt()}
-            prefix={chips}
-            disabled={ctx.field.disabled()}
-            cleanable={ctx.root.cleanable}
-            clearButtonClass={props.clearButtonClass ?? clear.clearButtonClass}
-            clearButtonStyle={props.clearButtonStyle ?? clear.clearButtonStyle}
-            clearButton={props.clearButton ?? clear.clearButton}
-            class={joinClass(look.class, props.class)}
-            style={[look.style, props.style ?? null]}
-            hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
-            focusWithinStyle={[look.focusWithinStyle, props.focusWithinStyle ?? null]}
-            inputClass={joinClass(look.inputClass, props.inputClass)}
-            inputStyle={[look.inputStyle, props.inputStyle ?? null]}
-            triggerButton={triggerOf(ctx)}
-            offset={props.offset ?? chrome.offset}
-            margin={props.margin ?? chrome.margin}
-            popupStyle={[chrome.popupStyle, props.popupStyle ?? null]}
-            backdropStyle={[chrome.backdropStyle, props.backdropStyle ?? null]}
-            itemClass={props.itemClass ?? chrome.itemClass}
-            itemStyle={[chrome.itemStyle, props.itemStyle ?? null]}
-            renderItem={props.renderItem ?? ((item) => <OptionRow item={item} />)}
-            renderGroup={props.renderGroup ?? ((group) => <ListboxHeader group={group} />)}
-            empty={empty?.() ?? props.empty ?? <ListboxEmpty label="No results" />}
-            onChange={ctx.change}
-            onQueryChange={(event) => {
-              moved.set(true);
-              props.onQueryChange?.(event);
-            }}
-            onOpenChange={({ open, reason }) => {
-              if (!open) moved.set(false);
-              ctx.setOpen(open, reason);
-            }}
-            onOpen={ctx.root.onOpen}
-            onClose={ctx.root.onClose}
-            onCancel={ctx.root.onCancel}
-          />
-        );
-      }}
+      <BaseCombobox
+        {...rest}
+        accessibilityLabel={props.accessibilityLabel ?? name()}
+        items={props.items ?? ctx.items.items()}
+        multiple={ctx.root.multiple === true}
+        value={ctx.value()}
+        open={ctx.open()}
+        // Chips hold the chosen values: the input keeps the query, and its prompt is
+        // the empty field's alone (NSH's convention for a multiple combobox).
+        placeholder={ctx.chips.get() && ctx.value().length > 0 ? "" : ctx.prompt()}
+        prefix={ctx.chips.get() ? () => ctx.chips.get()?.() : props.prefix}
+        disabled={ctx.field.disabled()}
+        cleanable={ctx.root.cleanable}
+        clearButtonClass={props.clearButtonClass ?? clear.clearButtonClass}
+        clearButtonStyle={props.clearButtonStyle ?? clear.clearButtonStyle}
+        clearButton={props.clearButton ?? clear.clearButton}
+        class={joinClass(look.class, props.class)}
+        style={[look.style, props.style ?? null]}
+        hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
+        focusWithinStyle={[look.focusWithinStyle, props.focusWithinStyle ?? null]}
+        inputClass={joinClass(look.inputClass, props.inputClass)}
+        inputStyle={[look.inputStyle, props.inputStyle ?? null]}
+        triggerButton={triggerOf(ctx)}
+        offset={props.offset ?? chrome.offset}
+        margin={props.margin ?? chrome.margin}
+        popupStyle={[chrome.popupStyle, props.popupStyle ?? null]}
+        backdropStyle={[chrome.backdropStyle, props.backdropStyle ?? null]}
+        itemClass={props.itemClass ?? chrome.itemClass}
+        itemStyle={[chrome.itemStyle, props.itemStyle ?? null]}
+        renderItem={props.renderItem ?? ((item) => <OptionRow item={item} />)}
+        renderGroup={props.renderGroup ?? ((group) => <ListboxHeader group={group} />)}
+        empty={ctx.empty.get()?.() ?? props.empty ?? <ListboxEmpty label="No results" />}
+        onChange={ctx.change}
+        onQueryChange={(event) => {
+          moved.set(true);
+          props.onQueryChange?.(event);
+        }}
+        onOpenChange={({ open, reason }) => {
+          if (!open) moved.set(false);
+          ctx.setOpen(open, reason);
+        }}
+        onOpen={ctx.root.onOpen}
+        onClose={ctx.root.onClose}
+        onCancel={ctx.root.onCancel}
+      />
     </View>
   );
 }

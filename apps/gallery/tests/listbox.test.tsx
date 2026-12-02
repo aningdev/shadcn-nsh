@@ -89,3 +89,17 @@ test("a ComboboxTrigger takes the test id and the name it is given", async () =>
   expect(app.count("id:framework")).toBe(1);
   expect(app.count("label:Show frameworks")).toBe(1);
 });
+
+test("a multiple Combobox with chips keeps input focus and node identity across picks", async () => {
+  const app = await open("./listbox.fixture.tsx", { platform: "macos" });
+  expect(app.texts()).toContain("multi=|refs=1|q=");
+  await app.type("id:multi-input", "e");
+  await app.waitFor("text:Emerald");
+  await app.press("text:Emerald");
+  await app.press("text:Amber");
+  await app.wait(50);
+  expect(app.texts()).toContain("multi=emerald+amber|refs=1|q=e");
+  await app.keyboard.press("r");
+  await app.wait(50);
+  expect(app.texts()).toContain("multi=emerald+amber|refs=1|q=er");
+});

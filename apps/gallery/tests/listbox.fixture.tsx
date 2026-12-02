@@ -36,6 +36,9 @@ function App() {
   const tags = signal<string[]>([]);
   const tagged = signal<string[]>(["red"]);
   const locked = signal<string[]>(["blue"]);
+  const multi = signal<string[]>([]);
+  const multiRefs = signal(0);
+  const multiQuery = signal("");
   const frameworkOpen = signal(false);
   const tagsOpen = signal(false);
   const rowH = platform.desktop ? 30 : 44;
@@ -139,6 +142,23 @@ function App() {
         </SelectContent>
       </Select>
       <Text>tags-state={tagsOpen() ? "open" : "closed"}</Text>
+      <Combobox multiple value={multi()} onChange={({ value }) => multi.set(value)}>
+        <ComboboxChips />
+        <ComboboxContent
+          testID="multi-combo"
+          inputTestID="multi-input"
+          accessibilityLabel="Multi focus"
+          onQueryChange={({ query }) => multiQuery.set(query)}
+          ref={(node) => {
+            if (node) multiRefs.set(multiRefs() + 1);
+          }}
+        >
+          <ComboboxItem value="amber">Amber</ComboboxItem>
+          <ComboboxItem value="emerald">Emerald</ComboboxItem>
+          <ComboboxItem value="azure">Azure</ComboboxItem>
+        </ComboboxContent>
+      </Combobox>
+      <Text>{`multi=${multi().join("+")}|refs=${multiRefs()}|q=${multiQuery()}`}</Text>
     </View>
   );
 }

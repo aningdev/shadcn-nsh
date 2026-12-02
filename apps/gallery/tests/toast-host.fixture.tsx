@@ -41,6 +41,20 @@ function App() {
       <Button onPress={() => status.set(toast.update("missing", { title: "x" }) ? "yes" : "no")}>
         Missing
       </Button>
+      <Button
+        onPress={() => {
+          toast("Saving", { id: "load", type: "loading", duration: Infinity });
+        }}
+      >
+        Loading
+      </Button>
+      <Button
+        onPress={() => {
+          toast.update("load", { title: "Saved", type: "success" });
+        }}
+      >
+        Done
+      </Button>
       <Toaster />
     </View>
   );

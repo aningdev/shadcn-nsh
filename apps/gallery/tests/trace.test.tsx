@@ -24,3 +24,33 @@ test("a line with onPress is pressable", async () => {
   await app.press("text:Queued call");
   await app.waitFor("text:pressed 1");
 });
+
+test("a collapsible chevron rotates on open with motion enabled", async () => {
+  const app = await open("./trace.fixture.tsx", { platform: "macos", reducedMotion: false });
+  expect(app.accessibility("label:Thought trigger")?.expanded).toBe(false);
+  await app.press("label:Thought trigger");
+  await app.waitFor("text:The tide is low at noon.");
+  expect(app.accessibility("label:Thought trigger")?.expanded).toBe(true);
+  await app.press("label:Thought trigger");
+  await app.wait(300);
+  expect(app.accessibility("label:Thought trigger")?.expanded).toBe(false);
+});
+
+test("a disabled TraceCollapsibleTrigger blocks presses, applies disabledStyle, and follows dynamic disabled", async () => {
+  const app = await open("./trace.fixture.tsx", { platform: "macos", reducedMotion: true });
+  expect(app.enabled("label:Locked trigger")).toBe(false);
+  expect(app.accessibility("label:Locked trigger")?.disabled).toBe(true);
+  expect(app.viewStyle("label:Locked trigger")?.effectiveOpacity).toBe(0.5);
+  await expect(app.press("label:Locked trigger")).rejects.toMatchObject({
+    code: "ERR_NSH_TEST_DISABLED",
+  });
+  expect(app.shows("text:Unlocked details.")).toBe(false);
+
+  await app.press("text:Toggle lock");
+  await app.wait(50);
+  expect(app.enabled("label:Locked trigger")).toBe(true);
+  expect(app.accessibility("label:Locked trigger")?.disabled).toBe(false);
+  expect(app.viewStyle("label:Locked trigger")?.effectiveOpacity).toBe(1);
+  await app.press("label:Locked trigger");
+  await app.waitFor("text:Unlocked details.");
+});

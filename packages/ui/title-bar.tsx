@@ -253,7 +253,7 @@ function titleBarLook(): TitleBarLook {
       backgroundColor: active ? lightTone[control] : alpha(colors.foreground, 0.14),
       borderWidth: stroke.hairline,
       borderColor: lightEdge,
-      transitionProperty: reduceMotion() ? "none" : "colors",
+      transitionProperty: reduceMotion() ? "none" : "background-color, border-color",
       ...cssMotion(motion.state),
     }),
     glyph: (shown: boolean): ViewStyle => ({
