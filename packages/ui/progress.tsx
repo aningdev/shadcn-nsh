@@ -319,7 +319,7 @@ export function progressSweep(): ProgressSweep {
   };
 }
 
-/** A step's mark size: the page's control size (16 points with a pointer, 22 on a touch screen), the size of a radio's ring. */
+/** A step's mark size: the page's control size (16 points with a pointer, 20 on a touch screen); the dot it centres is the shared `indicator`'s dot at `choice.size`. */
 export const progressStepSize = (): number => controlSize.control;
 
 // Private helpers & looks
@@ -448,7 +448,8 @@ function progressStepsLook(): ProgressStepsLook {
       ...(state === "current" ? { borderColor: colors.brand } : {}),
     }),
     get dot(): ViewStyle {
-      const size = control("indicator").size;
+      // The dot the shared `indicator` leaves inside a step as wide as the radio's ring.
+      const size = control("indicator").dot(control("choice").size).size;
       return {
         position: "absolute",
         width: size,

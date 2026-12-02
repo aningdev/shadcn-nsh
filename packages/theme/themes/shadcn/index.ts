@@ -168,7 +168,8 @@ export const shadcn = defineTheme({
       shade: "none",
       radioChecked: { face: "none" },
     },
-    indicator: { size: { pointer: 8, touch: 10 } },
+    // The ring a 16 / 22 ring leaves round its 8 / 10 dot.
+    indicator: { inset: { pointer: 4, touch: 6 } },
     switch: {
       track: { pointer: [32, 18] },
       trackOffFace: { light: "input", dark: "oklch(0.28969 0 0)" },

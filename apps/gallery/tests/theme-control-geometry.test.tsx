@@ -15,8 +15,8 @@ test("control dimensions and component looks follow the active theme", async () 
   });
 
   // The choice box the radio paints: its size and the empty well's face are the theme's `choice`
-  // slots, the checked dot's size the shared `indicator`, so a change of theme shows in the drawn
-  // ring, not only in the recipe.
+  // slots, and the checked dot is the one the shared `indicator` ring leaves inside `choice.size`,
+  // so a change of theme shows in the drawn ring, not only in the recipe.
   const assertChoice = () => {
     const [box, , dot] = (find(app.texts(), "choice=") ?? "").split("|");
     expect(app.layout("id:choice-box")).toMatchObject({ width: Number(box), height: Number(box) });

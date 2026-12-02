@@ -554,15 +554,18 @@ export interface ControlsSpec {
     readonly radioChecked: { readonly face: FaceExpr | "none" };
   };
   /**
-   * The dot a checked radio draws, a progress step draws, and a slider thumb may draw inside it:
-   * one diameter at rest, under the pointer and while pressed. Shared by the controls that draw
-   * it, like `rail` is shared by slider and progress.
+   * The ring a checked radio, a progress step and a slider thumb leave between their container and
+   * one shared dot, at rest, under the pointer and while pressed. Each host draws the dot as
+   * `container - 2 * inset`: a radio and a progress step from `choice.size`, a slider from
+   * `slider.knob.size`. Shared by the controls that draw it, like `rail` is shared by slider and
+   * progress.
    */
   readonly indicator: {
-    readonly size: TieredOrFlat<number>;
-    /** Under the pointer; omitted, it is `size`. */
+    /** The ring at rest, in points. */
+    readonly inset: TieredOrFlat<number>;
+    /** The ring under the pointer; omitted, it is `inset`. */
     readonly hover?: TieredOrFlat<number>;
-    /** While pressed; omitted, it is `size`. */
+    /** The ring while pressed; omitted, it is `inset`. */
     readonly pressed?: TieredOrFlat<number>;
     /**
      * A stroke inside the dot, in one color all round (WinUI's glyph elevation border). Omitted or

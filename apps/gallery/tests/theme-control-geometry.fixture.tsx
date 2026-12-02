@@ -72,17 +72,20 @@ function switchLine(small = false) {
 
 /**
  * The choice box the shells draw, as the theme's recipe states it: box size, the empty well's
- * face, and the checked dot's size (a rendered probe for each, below).
+ * face, and the checked dot the shared ring leaves inside `choice.size` (a rendered probe for
+ * each, below).
  */
 const choiceBox = () => control("choice");
 
 /** The slider's parts as the theme states them: the rail's thickness, the band's, the knob's sizes,
- * the groove's colour and edge, and the inner dot a ringed knob leaves open. */
+ * the groove's colour and edge, and the inner dot a ringed knob leaves open (the knob less twice
+ * the shared ring). */
 const sliderLine = () => {
   const sl = control("slider");
   const r = control("rail");
   const dot = control("indicator");
-  const dotLine = dot.color === null ? "none" : `${dot.size}/${dot.hover}/${dot.pressed}`;
+  const inner = dot.dot(sl.knobWidth);
+  const dotLine = dot.color === null ? "none" : `${inner.size}/${inner.hover}/${inner.pressed}`;
   return [
     sl.rail,
     sl.band,
@@ -102,7 +105,7 @@ function App() {
       <Text>{`switch=${switchLine()}`}</Text>
       <Text>{`small=${switchLine(true)}`}</Text>
       <Text>{`slider=${sliderLine()}`}</Text>
-      <Text>{`choice=${choiceBox().box}|${choiceBox().face ?? "none"}|${control("indicator").size}`}</Text>
+      <Text>{`choice=${choiceBox().box}|${choiceBox().face ?? "none"}|${control("indicator").dot(choiceBox().size).size}`}</Text>
       <Text>{`progress=${progressRail().height}/${progressRail().backgroundImage ? "gradient" : "solid"}/${Boolean(progressRail().boxShadow)}`}</Text>
       <Text>{`line=${controlSize.tabs}|${stroke.hairline}`}</Text>
       {/* The sheet grabber is private to `sheet.tsx`: 36×5 in every theme. */}
