@@ -463,6 +463,33 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
             `surfaces.${role}.${mode} effect ${merged.effect.kind} intensity=${String(intensity)} outside (0, 1]`,
           );
         }
+        const optics = merged.effect.optics;
+        if (optics) {
+          const at = `surfaces.${role}.${mode} effect ${merged.effect.kind} optics`;
+          if (merged.effect.kind !== "liquid-glass") {
+            fail(`${at} set on a shader that reads none`);
+          }
+          if (optics.bevel !== undefined && !(optics.bevel > 0)) {
+            fail(`${at}.bevel=${String(optics.bevel)} must be positive`);
+          }
+          if (optics.bend !== undefined && !(optics.bend >= 0)) {
+            fail(`${at}.bend=${String(optics.bend)} must not be negative`);
+          }
+          if (
+            optics.dispersion !== undefined &&
+            !(optics.dispersion >= 0 && optics.dispersion <= 1)
+          ) {
+            fail(`${at}.dispersion=${String(optics.dispersion)} outside [0, 1]`);
+          }
+          if (optics.rim?.width !== undefined && !(optics.rim.width >= 0)) {
+            fail(`${at}.rim.width=${String(optics.rim.width)} must not be negative`);
+          }
+          for (const shine of [optics.rim?.shine?.light, optics.rim?.shine?.dark]) {
+            if (shine !== undefined && !(shine >= 0 && shine <= 1)) {
+              fail(`${at}.rim.shine=${String(shine)} outside [0, 1]`);
+            }
+          }
+        }
       }
     }
   }

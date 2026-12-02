@@ -61,7 +61,7 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 
 一个面可以要原生材质：`"glass"`、`"acrylic"`，或 `MaterialSpec`（`kind: "glass" | "acrylic" | "blur"`，以及 `blur`、`saturate`、`minOpacity`、`specular`、`glass: "regular" | "clear"`、`ios` 材质、`macos` backdrop）。macOS 26+ 上写出 `macos.backdrop` 会画 `NSVisualEffectView`，盖住 `NSGlassEffectView`；要原生 Liquid Glass 的主题就不写 `macos`，旧系统与 web 回落到 `backdropFilter`。
 
-面上的着色器是 `effect.kind`：`liquid-glass`、`acrylic-noise`、`specular-rim`、`paper-grain`。解析后的效果带 `sample`：`content`（画它的孩子）、`backdrop`（画视图背后）或 `none`（画在孩子下面）；组件按这个值选画法，不看 shader 源码文本。自定义 `wgsl` 用它已经读的图声明 `sample`，缺省随 `kind`。主题切换是 `motion.presets.themeSwitch`：`none` / `fade` / `dissolve` / `radial-wipe`。
+面上的着色器是 `effect.kind`：`liquid-glass`、`acrylic-noise`、`specular-rim`、`paper-grain`。`liquid-glass` 的光学量在 `effect.optics`，按物理量命名：`bevel`（斜面宽度，pt）、`bend`（弯折距离，pt）、`profile`（`convex` 或 `linear`）、`dispersion`（占 `bend` 的比例）、`rim`（亮边的 `width`（pt）与按明暗的 `shine`）。每个字段省略时取内置着色器的值（16pt / 4.5pt / `linear` / 0.7÷4.5 / 16pt / 0.65），所以不写 `optics` 的主题保持原样；`maxSampleOffset` 由 `bend × (1 + dispersion)` 取整得出。只有 `liquid-glass` 读这些值。着色器读不到视图的圆角（`nsh` 只给 `size` / `time` / `scale`），所以 `liquid-glass` 的角仍按 `min(min(w, h) × 0.28, 18)` 取，不随主题的 `radius` 与 `curve` 变。解析后的效果带 `sample`：`content`（画它的孩子）、`backdrop`（画视图背后）或 `none`（画在孩子下面）；组件按这个值选画法，不看 shader 源码文本。自定义 `wgsl` 用它已经读的图声明 `sample`，缺省随 `kind`。主题切换是 `motion.presets.themeSwitch`：`none` / `fade` / `dissolve` / `radial-wipe`。
 
 `motion.state|fast|default|slow` 是 `{ duration, easing }`，时长保持 `state ≤ fast ≤ default ≤ slow`。弹簧是 `stiffness` / `damping` / 可选 `mass`，阻尼比 `damping / (2 * sqrt(stiffness * mass))` 落在 `[0.55, 1.5]`。预设可以用 `spring: true` 或 `"snappy" | "smooth" | "bouncy"`。
 
