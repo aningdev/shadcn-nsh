@@ -14,14 +14,8 @@ import type {
 import { context, signal, split, View } from "nsh";
 import { Input as BaseInput, type InputProps as BaseInputProps } from "nsh/base";
 
-import { colors, metrics, terminal } from "../theme";
-import {
-  Button,
-  buttonSizes,
-  type ButtonProps,
-  type ButtonSize,
-  type ButtonVariant,
-} from "./button";
+import { colors, controlHeight, metrics, terminal } from "../theme";
+import { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./button";
 import { fieldLook, fieldSize, fieldText } from "./lib/field-look";
 import { joinFieldState, useFieldDescribedBy } from "./lib/field-state";
 import { useLabelName, useLabelTarget } from "./lib/label-target";
@@ -383,7 +377,10 @@ function groupButtonSize(size: InputGroupButtonSize): ButtonSize {
 /** A square group button (`icon-xs`, `icon-sm`): the height of the button it takes, no side padding. */
 function squareStyle(size: InputGroupButtonSize): ViewStyle | null {
   return size.startsWith("icon")
-    ? { width: buttonSizes[groupButtonSize(size)].height, paddingHorizontal: 0 }
+    ? {
+        width: groupButtonSize(size) === "default" ? controlHeight.md : controlHeight.sm,
+        paddingHorizontal: 0,
+      }
     : null;
 }
 

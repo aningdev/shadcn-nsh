@@ -8,9 +8,9 @@ import { platform, reduceMotion } from "nsh";
 import {
   colors,
   control,
+  controlHeight,
   feedback,
   font,
-  metrics,
   motion,
   rounded,
   shape,
@@ -71,19 +71,19 @@ const pointer = platform.desktop;
 /**
  * A text field's sizes, shared by every single-line field and picker
  * trigger (an input, a number input, a select, a combobox, a palette's
- * trigger): 32 points high, text 14 and 10 points in from its edges with a
- * pointer (shadcn's `text-sm`); the theme's touch target (`dimension.size.hit.touch`,
- * 44 on WinUI/Apple/shadcn, 48 on Material) high, text 15 and 14 in on a touch screen. In the
- * terminal a field is three rows (its border's and the text's), the text one
- * Cell inside the border's own column.
+ * trigger): the theme's middle control height (`controlHeight.md`, 28 with a
+ * pointer and 40 on a touch screen, 32 / 44 in Apple's metrics), text 14 and 10
+ * points in from its edges with a pointer (shadcn's `text-sm`), text 15 and 14 in
+ * on a touch screen. In the terminal a field is three rows (its border's and the
+ * text's), the text one Cell inside the border's own column.
  */
 export const fieldSize = terminal
   ? // The terminal's text is the character grid's size, not a type role's.
     { height: 3 * TERMINAL_ROW, font: 13, pad: 2 * TERMINAL_COLUMN - 1 }
   : {
-      /** 32 points with a pointer; the theme's touch target (`dimension.size.hit.touch`) on touch. */
+      /** The theme's middle control height, the one a `Button` of the default size draws. */
       get height() {
-        return pointer ? 32 : metrics.hit;
+        return controlHeight.md;
       },
       /** The `label` role: 14 with a pointer, 15 on a touch screen. */
       get font() {

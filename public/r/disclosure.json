@@ -1,0 +1,16 @@
+{
+  "name": "disclosure",
+  "type": "registry:lib",
+  "title": "Disclosure",
+  "description": "The disclosure row and panel shared by `Accordion` and `Collapsible`.",
+  "dependencies": [],
+  "registryDependencies": ["rows", "sizes"],
+  "files": [
+    {
+      "path": "packages/ui/lib/disclosure.ts",
+      "type": "registry:lib",
+      "target": "lib/ui/disclosure.ts",
+      "content": "// The disclosure row and panel an accordion and a collapsible share: one list row that turns a\n// chevron, and the room under it.\n// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.\n\nimport type { ViewStyle } from \"nsh\";\n\nimport { listRow, type ListRowOptions } from \"./rows\";\nimport { controlSize } from \"./sizes\";\n\n/** Options of `disclosureTriggerLook`: a row's (`listRow`). */\nexport type DisclosureTriggerOptions = ListRowOptions;\n\n/**\n * A trigger's props (spread them on an `AccordionTrigger`, or on the row\n * that flips a `Collapsible`): the list's row (`listRow`: its height, the\n * `accent` hover fill reaching past the content, pressed, focus and disabled\n * states; a `RowDivider` among its children above all but the first), with\n * the `group` class, so an accordion's `DisclosureChevron` turns with\n * `group-aria-expanded:`.\n */\nexport function disclosureTriggerLook(o?: DisclosureTriggerOptions) {\n  const row = listRow(o);\n  return {\n    class: \"group\",\n    get style(): ViewStyle {\n      return row.style;\n    },\n    get hoverStyle(): ViewStyle | undefined {\n      return row.hoverStyle;\n    },\n    get activeStyle(): ViewStyle {\n      return row.activeStyle;\n    },\n    get focusVisibleStyle(): ViewStyle {\n      return row.focusVisibleStyle;\n    },\n    get disabledStyle(): ViewStyle {\n      return row.disabledStyle;\n    },\n  };\n}\n\n/** Options of `disclosurePanel`. */\nexport interface DisclosurePanelOptions {\n  /** Room before the content: to line it up with the title, past a leading icon. */\n  start?: number;\n  /** Room after the content: as much as `start` keeps a row's hover fill (`listRow`) off both\n   * edges of the revealed region, which clips what reaches past it. */\n  end?: number;\n  /** The gap between its lines, default 6. */\n  gap?: number;\n}\n\n/**\n * A panel's content under its trigger (a view inside an `AccordionPanel`, or\n * a `Collapsible`'s `content`): padded at the bottom, 12 points with a\n * pointer, 14 on a touch screen. The padding is the content's, not the\n * panel's: a revealed panel is zero high while closed.\n */\nexport function disclosurePanel(o?: DisclosurePanelOptions): ViewStyle {\n  return {\n    paddingStart: o?.start ?? 0,\n    paddingEnd: o?.end ?? 0,\n    paddingBottom: controlSize.padding + 6,\n    gap: o?.gap ?? 6,\n  };\n}\n"
+    }
+  ]
+}

@@ -249,6 +249,61 @@ describe("import direction", () => {
   });
 });
 
+describe("private looks", () => {
+  const looks = (source: string, file = "packages/ui/example.tsx") =>
+    violations(source, file, THEME_IDS)
+      .filter((problem) => problem.rule === "private-look")
+      .map((problem) => problem.match);
+
+  test("flags an exported look, sizes or class map", () => {
+    expect(
+      looks(
+        `/** a size table */\nexport const buttonSizes = {};\n` +
+          `/** a look */\nexport function menuItemLook() {}\n` +
+          `/** a class map */\nexport const dataTableClasses = {};`,
+      ),
+    ).toEqual(["buttonSizes", "menuItemLook", "dataTableClasses"]);
+    expect(looks(`/** a part */\nexport function Button() {}`)).toEqual([]);
+    expect(looks(`/** options */\nexport interface ButtonLookOptions {}`)).toEqual([]);
+    expect(looks(`/** a value */\nexport const size = 1;`)).toEqual([]);
+  });
+
+  test("an allowlist entry excuses one look by name, and names why", () => {
+    const source = `/** a look */\nexport function buttonLook() {}`;
+    expect(
+      violations(source, "packages/ui/button.tsx", THEME_IDS, [
+        {
+          file: "packages/ui/button.tsx",
+          rule: "private-look",
+          match: "buttonLook",
+          reason: "probe",
+        },
+      ]),
+    ).toEqual([]);
+    expect(looks(source.replace("buttonLook", "iconButtonLook"))).toEqual(["iconButtonLook"]);
+  });
+
+  test("a shared module may export its look", () => {
+    expect(
+      looks(`/** a look */\nexport function fieldLook() {}`, "packages/ui/lib/field-look.ts"),
+    ).toEqual([]);
+  });
+});
+
+describe("lib re-exports", () => {
+  const reexports = (source: string, file = "packages/ui/example.tsx") =>
+    violations(source, file, THEME_IDS)
+      .filter((problem) => problem.rule === "lib-reexport")
+      .map((problem) => problem.match);
+
+  test("a component file does not re-export a shared module", () => {
+    expect(reexports(`export * from "./lib/icons";`)).toEqual(["./lib/icons"]);
+    expect(reexports(`export { Icon } from "./lib/icons";`)).toEqual(["./lib/icons"]);
+    expect(reexports(`import { Icon } from "./lib/icons";`)).toEqual([]);
+    expect(reexports(`export * from "./lib/icons";`, "packages/ui/index.ts")).toEqual([]);
+  });
+});
+
 describe("exported docs", () => {
   const docs = (source: string, file = "packages/ui/example.tsx") =>
     violations(source, file, THEME_IDS)

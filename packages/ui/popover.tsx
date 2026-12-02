@@ -11,7 +11,8 @@ import {
   type PopoverProps as BasePopoverProps,
 } from "nsh/base";
 
-import { Button, type ButtonProps, type ButtonSize, buttonSizes } from "./button";
+import { controlHeight } from "../theme";
+import { Button, type ButtonProps, type ButtonSize } from "./button";
 import { PopIn, popoverSurface } from "./lib/popup";
 import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
 import { AsText, joinClass } from "./lib/utils";
@@ -180,7 +181,7 @@ export function PopoverTrigger(props: PopoverTriggerProps) {
           props.accessibilityLabel ?? (typeof kids === "string" ? kids : undefined)
         }
         expanded={() => Boolean(props.selected) || ctx.open()}
-        style={[{ width: buttonSizes.default.height, paddingHorizontal: 0 }, props.style ?? null]}
+        style={[{ width: controlHeight.md, paddingHorizontal: 0 }, props.style ?? null]}
       />
     ) : typeof kids === "string" || props.icon != null ? (
       <Button {...button} variant={variant} expanded={ctx.open} />

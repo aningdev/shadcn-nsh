@@ -831,10 +831,11 @@ function PaletteWindow() {
     action.run();
   };
   return (
-    // The frame cannot take `windows`. This view only carries the acrylic backdrop the overlay asks
-    // for (a transparent palette window, on the platform whose in-app acrylic is a blurred window
-    // behind); every other theme keeps a plain window. No `PopIn`: its overlay fill would be a
-    // second layer over the command's own, so the palette window opens without the pop-in motion.
+    // This view carries the acrylic backdrop the overlay asks for (a transparent palette window, on
+    // the platform whose in-app acrylic is a blurred window behind); the command's frame carries
+    // the overlay's own platform props. Every other theme keeps a plain window. No `PopIn`: its
+    // overlay fill would be a second layer over the command's own, so the palette window opens
+    // without the pop-in motion.
     <View style={{ flex: 1 }} windows={paletteBackdrop()}>
       <Command
         items={actions().map((a) => a.item)}

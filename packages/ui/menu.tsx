@@ -36,7 +36,6 @@ import {
   type ButtonSize,
   buttonLabel,
   buttonLook,
-  buttonSizes,
   type ButtonVariant,
 } from "./button";
 import { ChevronLeft, ChevronRight, Icon } from "./lib/icons";
@@ -375,7 +374,7 @@ export function MenuTrigger(props: MenuTriggerProps) {
           props.accessibilityLabel ?? (typeof kids === "string" ? kids : undefined)
         }
         expanded={() => Boolean(props.selected) || ctx.open()}
-        style={[{ width: buttonSizes.default.height, paddingHorizontal: 0 }, props.style ?? null]}
+        style={[{ width: controlHeight.md, paddingHorizontal: 0 }, props.style ?? null]}
       />
     ) : typeof kids === "string" || props.icon != null ? (
       <Button {...button} variant={variant} expanded={ctx.open} />

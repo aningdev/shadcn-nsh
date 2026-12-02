@@ -5,8 +5,9 @@ import type { JSX, ViewStyle } from "nsh";
 import { platform, Text, View } from "nsh";
 import type { SelectEntry, SelectGroup } from "nsh/base";
 
-import { colors, control, cornerCurve, metrics, rounded, terminal, font, shape } from "../../theme";
+import { colors, control, cornerCurve, rounded, terminal, font, shape } from "../../theme";
 import { disabledClass, pressedClass } from "./feedback";
+import { fieldSize } from "./field-look";
 import { Check, ChevronRight, Icon, X } from "./icons";
 import { motionClass } from "./motion";
 import {
@@ -152,7 +153,7 @@ export interface ClearButtonOptions {
   over?: boolean;
 }
 
-const fieldHeight = () => (pointer ? 32 : metrics.hit);
+const fieldHeight = () => fieldSize.height;
 
 /**
  * A clear button's look (spread it with `cleanable` and the app's

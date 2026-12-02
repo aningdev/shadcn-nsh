@@ -92,6 +92,10 @@ const UI_ADVICE: Record<ReturnType<typeof uiRuleViolations>[number]["rule"], str
     "import inside the layer: a relative path in `packages/ui` (never a component from `lib/`), " +
     "`nsh` / `nsh/base`, or the theme entry (`../theme` from a component, `../../theme` from `lib/`)",
   jsdoc: "say with a `/** … */` above it what the export is for",
+  "private-look":
+    "keep it private: a shared style or geometry goes to `lib/`, and only a whole public look an app or another component composes is on `allowlist` with its reason",
+  "lib-reexport":
+    "import the `lib/` module where it is used; a component file does not re-export it",
 };
 
 function runUiRules(): string[] {
@@ -126,7 +130,7 @@ function runUiRules(): string[] {
         "the theme reader from theme roles or marked `// color:`, fonts from `font.sans` / " +
         "`font.mono`, class radii from the theme's tiers, classes joined with `joinClass`, " +
         "fixed widths capped by their container or marked `// fixed:`, props read in place, " +
-        "imports inside their layer, every export documented",
+        "imports inside their layer, every export documented, every look private or on the allowlist",
     );
   }
   return errors;

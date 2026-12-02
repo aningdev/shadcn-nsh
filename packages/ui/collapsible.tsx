@@ -1,5 +1,5 @@
-// A collapsible: `nsh/base`'s Collapsible in the disclosure look of `accordion.tsx` — a trigger row
-// and the panel it reveals.
+// A collapsible: `nsh/base`'s Collapsible in the shared disclosure look (`lib/disclosure`) — a
+// trigger row and the panel it reveals.
 
 import type { JSX, StyleProp, ViewStyle } from "nsh";
 import { context, split, View } from "nsh";
@@ -10,12 +10,12 @@ import {
 } from "nsh/base";
 
 import { motion } from "../theme";
+import { DisclosureChevron } from "./accordion";
 import {
   disclosurePanel,
   disclosureTriggerLook,
-  DisclosureChevron,
   type DisclosurePanelOptions,
-} from "./accordion";
+} from "./lib/disclosure";
 import { RowDivider, RowLabel } from "./lib/rows";
 import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
 import { joinClass } from "./lib/utils";
