@@ -38,6 +38,7 @@ import {
   buttonLook,
   type ButtonVariant,
 } from "./button";
+import { disabledStyle } from "./lib/feedback";
 import { ChevronLeft, ChevronRight, Icon } from "./lib/icons";
 import {
   backdrop,
@@ -692,7 +693,7 @@ export function menuItemLook(o?: MenuItemLookOptions) {
       return menuPressed();
     },
     get disabledStyle(): ViewStyle {
-      return { opacity: feedback.disabled.contentOpacity };
+      return disabledStyle();
     },
   };
 }

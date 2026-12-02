@@ -1,8 +1,6 @@
-// What a list's rows look like: a row that is a control, its label and detail, and the hairline
+import type { ViewStyle } from "nsh";
 // between rows, whose hover fill bleeds past the content.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
-
-import type { ViewStyle } from "nsh";
 import { platform, Text, View } from "nsh";
 
 import {
@@ -16,6 +14,8 @@ import {
   TERMINAL_COLUMN,
   TERMINAL_GAP,
 } from "../../theme";
+// What a list's rows look like: a row that is a control, its label and detail, and the hairline
+import { disabledStyle } from "./feedback";
 import { controlSize } from "./sizes";
 import { type Live, read } from "./utils";
 
@@ -87,7 +87,7 @@ export function listRow(o?: ListRowOptions): ListRowLook {
       return feedback.focusRing();
     },
     get disabledStyle(): ViewStyle {
-      return { opacity: feedback.disabled.contentOpacity };
+      return disabledStyle();
     },
   };
 }
@@ -133,14 +133,9 @@ const DETAIL_WIDTH = 24 * TERMINAL_COLUMN;
  * `controlSize.label` in the text color, regular weight (`strong`: 600, the
  * row that leads others, as a "Select all"), the detail 12 points with a
  * pointer, 13 on a touch screen, muted, wrapping rather than cut short
- * beside a control. `width`: the terminal's label column.
+ * beside a control.
  */
-export function RowLabel(props: {
-  label: string;
-  detail?: string;
-  strong?: boolean;
-  width?: number;
-}) {
+export function RowLabel(props: { label: string; detail?: string; strong?: boolean }) {
   return (
     // A terminal's gap is in the label's column: a row's gaps give first
     // when its detail wraps, which would move the details off their column.
@@ -153,7 +148,7 @@ export function RowLabel(props: {
     >
       <Text
         style={{
-          minWidth: terminal ? (props.width ?? LABEL_WIDTH) + TERMINAL_GAP : undefined,
+          minWidth: terminal ? LABEL_WIDTH + TERMINAL_GAP : undefined,
           // The gap is the label's own end padding, so a label longer than its column still keeps
           // it before the detail.
           paddingEnd: terminal ? TERMINAL_GAP : undefined,

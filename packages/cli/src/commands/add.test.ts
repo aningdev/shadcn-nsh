@@ -5,7 +5,7 @@ import { runAdd } from "./add";
 
 const fixture = (): Fixture =>
   makeFixture({
-    items: ["theme", "motion", "press-stretch", "spinner", "utils", "icons", "button"],
+    items: ["theme", "feedback", "motion", "press-stretch", "spinner", "utils", "icons", "button"],
     installed: true,
   });
 

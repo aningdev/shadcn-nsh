@@ -20,6 +20,7 @@ import {
   stroke,
 } from "../theme";
 import { choiceInvalidFocus } from "./lib/choice";
+import { disabledFade } from "./lib/feedback";
 import {
   joinFieldState,
   useFieldDescribedBy,
@@ -400,8 +401,7 @@ function switchLook(
       };
     },
     get disabledStyle(): ViewStyle {
-      const off = feedback.disabled;
-      return off.replaceFace ? {} : { opacity: off.contentOpacity };
+      return disabledFade();
     },
   };
 }

@@ -1,7 +1,5 @@
-// What a checkbox and a radio share: the choice recipe's well, edge, press, fill and tile.
-// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
-
 import type { AnimatedValue, ViewStyle } from "nsh";
+// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 import { reduceMotion, View } from "nsh";
 
 import {
@@ -21,6 +19,8 @@ import {
   tints,
 } from "../../theme";
 import type { ResolvedControlMap } from "../../theme";
+// What a checkbox and a radio share: the choice recipe's well, edge, press, fill and tile.
+import { disabledStyle } from "./feedback";
 import { Check, Icon, Minus, type IconNode } from "./icons";
 import { compactSinkClass, cssMotion, motionClass, pressSink } from "./motion";
 import { type Live, read } from "./utils";
@@ -289,7 +289,7 @@ export function choiceTileLook(on: Live<boolean>, o?: ChoiceTileOptions): Choice
       return choiceInvalidFocus(!!read(o?.invalid), feedback.focusRing());
     },
     get disabledStyle(): ViewStyle {
-      return { opacity: feedback.disabled.contentOpacity };
+      return disabledStyle();
     },
   };
 }

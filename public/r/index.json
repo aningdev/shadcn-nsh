@@ -299,7 +299,7 @@
       "name": "motion",
       "type": "registry:lib",
       "title": "Motion and press",
-      "description": "Shared CSS transitions, press sink feedback, touch hit-target slop, reject shake, and rolling counter.",
+      "description": "Shared CSS transitions, press sink feedback, reject shake, and rolling counter.",
       "files": [
         {
           "path": "packages/ui/lib/motion.tsx",

@@ -34,6 +34,7 @@ const fixture = (): Fixture =>
       "theme-material",
       "theme-winui",
       "theme-native",
+      "feedback",
       "motion",
       "press-stretch",
       "spinner",

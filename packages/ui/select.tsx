@@ -37,6 +37,7 @@ import {
   terminal,
   TERMINAL_COLUMN,
 } from "../theme";
+import { disabledFade } from "./lib/feedback";
 import {
   fieldCorners,
   fieldDrawn,
@@ -684,7 +685,7 @@ function pickerLook(o?: PickerLookOptions) {
       return terminal ? { borderColor: tone } : fieldFocusEdge(field, tone);
     },
     get disabledStyle(): ViewStyle {
-      return feedback.disabled.replaceFace ? {} : { opacity: feedback.disabled.contentOpacity };
+      return disabledFade();
     },
   };
 }

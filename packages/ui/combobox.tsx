@@ -35,6 +35,7 @@ import {
   stroke,
 } from "../theme";
 import { Button, type ButtonProps } from "./button";
+import { disabledStyle } from "./lib/feedback";
 import {
   edgeClass,
   fieldCorners,
@@ -752,9 +753,7 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
                     : fieldRestEdge(field, field.shadow)),
               }),
         ...focusOutline(field.focusLine, fieldFocusTone(field, !!read(o?.invalid))),
-        ...(read(o?.disabled) && !feedback.disabled.replaceFace
-          ? { opacity: feedback.disabled.contentOpacity }
-          : {}),
+        ...(read(o?.disabled) && !feedback.disabled.replaceFace ? disabledStyle() : {}),
         transitionProperty: reduceMotion()
           ? "none"
           : button
