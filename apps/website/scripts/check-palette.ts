@@ -30,7 +30,7 @@ import { fileURLToPath } from "node:url";
 
 import { ALL_THEMES } from "../../../packages/theme/themes/index";
 import { PALETTES, PALETTE_KEY, type PaletteId } from "../demos/palettes";
-import { packagedDemo, repo, servePackagedDemos, watchDemo } from "./demo-frames";
+import { packagedDemo, servePackagedDemos, watchDemo } from "./demo-frames";
 
 const docsRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -94,7 +94,11 @@ function rgb(value: string): string | null {
   if (hex) {
     const digits = hex[1]!;
     if (digits.length === 3 || digits.length === 4) {
-      return [...digits.slice(0, 3)].map((d) => parseInt(d + d, 16)).join(",");
+      return digits
+        .slice(0, 3)
+        .split("")
+        .map((d) => parseInt(d + d, 16))
+        .join(",");
     }
     if (digits.length === 6 || digits.length === 8) {
       return [0, 2, 4].map((at) => parseInt(digits.slice(at, at + 2), 16)).join(",");

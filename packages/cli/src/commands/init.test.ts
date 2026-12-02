@@ -153,6 +153,41 @@ describe("init --theme", () => {
     expect(recordedTheme(current)).toBe("theme-native");
   });
 
+  test("re-running init keeps the aliases and theme the app chose", async () => {
+    current = fixture();
+    current.write(
+      "nsh-ui.json",
+      `${JSON.stringify(
+        {
+          registry: current.url,
+          theme: "theme-shadcn",
+          aliases: {
+            components: "./src/components",
+            ui: "./src/components/ui",
+            lib: "./src/lib",
+            theme: "./src/lib/theme",
+          },
+        },
+        null,
+        2,
+      )}\n`,
+    );
+
+    await captured(() => runInit({ cwd: current!.app, registry: current!.url }));
+
+    const written = JSON.parse(current.read("nsh-ui.json")) as {
+      theme: string;
+      aliases: Record<string, string>;
+    };
+    expect(written.theme).toBe("theme-shadcn");
+    expect(written.aliases).toEqual({
+      components: "./src/components",
+      ui: "./src/components/ui",
+      lib: "./src/lib",
+      theme: "./src/lib/theme",
+    });
+  });
+
   test("--overwrite replaces colors the app has changed, and nothing else", async () => {
     current = fixture();
     await captured(() => runInit({ cwd: current!.app, registry: current!.url }));

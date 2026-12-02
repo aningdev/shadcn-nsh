@@ -35,7 +35,6 @@ import {
   Text,
   untracked,
   View,
-  windowSize,
 } from "nsh";
 import { TitleBar as WindowTitleBar } from "nsh/base";
 import { Application, isAvailable } from "nsh/desktop";
@@ -454,7 +453,7 @@ function Sidebar() {
       settled();
       return;
     }
-    Animated.timing(slide, {
+    void Animated.timing(slide, {
       toValue: open ? 0 : -SIDEBAR,
       duration: 220,
       easing: Easing.out(Easing.cubic),
@@ -763,7 +762,7 @@ const SIDEBAR_OPEN = "sidebarOpen";
  */
 function rememberSidebar() {
   if (!isAvailable) return;
-  Storage.getItem(SIDEBAR_OPEN).then((open) => {
+  void Storage.getItem(SIDEBAR_OPEN).then((open) => {
     if (open != null) sidebarOpen.set(open === "true");
   });
   Application.on("quit", () => Storage.setItem(SIDEBAR_OPEN, String(untracked(sidebarOpen))));

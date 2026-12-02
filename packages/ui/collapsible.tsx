@@ -6,12 +6,12 @@ import { context, split, View } from "nsh";
 import {
   Collapsible as BaseCollapsible,
   type CollapsibleProps as BaseCollapsibleProps,
-  type OpenChangeReason,
 } from "nsh/base";
 
 import { motion } from "../theme";
-import { DisclosureChevron } from "./accordion";
 import {
+  DisclosureChevron,
+  type DisclosureOpenChangeReason,
   disclosurePanel,
   disclosureTriggerLook,
   type DisclosurePanelOptions,
@@ -21,9 +21,13 @@ import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/st
 import { joinClass } from "./lib/utils";
 
 /** Why a collapsible opened or closed (`onOpenChange`'s `reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
-export type CollapsibleOpenChangeReason = OpenChangeReason;
+export type CollapsibleOpenChangeReason = DisclosureOpenChangeReason;
 
-/** The root: it owns whether the panel is open, and the trigger slot. */
+/**
+ * The root: it owns whether the panel is open, and the trigger slot. The same contract as
+ * `DisclosureProps` (`lib/disclosure`), which a trace line shares; written out because the API
+ * table is generated from this literal's members.
+ */
 export type CollapsibleProps = {
   /** Controlled; leave it out and the root keeps the state (`defaultOpen`). */
   open?: boolean | null;

@@ -154,6 +154,41 @@ describe("checkCatalog", () => {
     expect(checkCatalog(catalog(root))).toEqual([]);
   });
 
+  test("a namespace import of one module does not cover every component", () => {
+    const root = fixture({ items: [ui("alpha"), ui("beta")] });
+    remove(root, "apps/gallery/tests/beta.fixture.tsx");
+    fs.mkdirSync(path.join(root, "packages/ui/lib"), { recursive: true });
+    fs.writeFileSync(path.join(root, "packages/ui/lib/icons.ts"), "export const Icon = 1;\n");
+    fs.writeFileSync(
+      path.join(root, "apps/gallery/tests/icons.fixture.tsx"),
+      'import * as Icons from "../../../packages/ui/lib/icons";\n',
+    );
+
+    expect(checkCatalog(catalog(root))).toContain("beta: no gallery fixture or test imports it");
+  });
+
+  test("a namespace import of the barrel covers every component", () => {
+    const root = fixture({ items: [ui("alpha"), ui("beta")] });
+    remove(root, "apps/gallery/tests/beta.fixture.tsx");
+    fs.writeFileSync(
+      path.join(root, "apps/gallery/tests/smoke.fixture.tsx"),
+      'import * as UI from "../../../packages/ui";\n',
+    );
+
+    expect(checkCatalog(catalog(root))).toEqual([]);
+  });
+
+  test("a commented-out import is not coverage", () => {
+    const root = fixture({ items: [ui("alpha"), ui("beta")] });
+    remove(root, "apps/gallery/tests/beta.fixture.tsx");
+    fs.writeFileSync(
+      path.join(root, "apps/gallery/tests/smoke.fixture.tsx"),
+      '// import { Beta } from "../../../packages/ui/beta";\n',
+    );
+
+    expect(checkCatalog(catalog(root))).toContain("beta: no gallery fixture or test imports it");
+  });
+
   test("a gallery directory is required", () => {
     const root = fixture({ items: [ui("alpha")] });
     fs.rmSync(path.join(root, "apps/gallery/tests"), { recursive: true, force: true });

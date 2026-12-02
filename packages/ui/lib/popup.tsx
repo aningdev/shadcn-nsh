@@ -2,12 +2,13 @@
 // list, and the mark of a checkable menu item and the scrim behind what is modal.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, MotionSpec, StyleProp, ViewStyle } from "nsh";
+import type { JSX, MotionSpec, StyleProp, TextStyle, ViewStyle } from "nsh";
 import { createMotion, platform, reduceMotion, View } from "nsh";
 
 import {
   colors,
   control,
+  font,
   metrics,
   motion,
   rounded,
@@ -21,6 +22,25 @@ import {
 import { CheckMark } from "./icons";
 import { motionClass } from "./motion";
 import { SurfaceFrame } from "./surface";
+
+/** A card dialog's title: the gallery's 17 points with a pointer, 20 on a touch screen, in the title role. */
+export function dialogTitle(): TextStyle {
+  return {
+    // density: the gallery's card title, 17 with a pointer and 20 on touch; no type role has either.
+    fontSize: platform.desktop ? 17 : 20,
+    fontWeight: font.weight("title"),
+    color: colors.foreground,
+  };
+}
+
+/** A card dialog's text under its title: the body role in the muted colour. */
+export function dialogText(): TextStyle {
+  return {
+    fontSize: font.size("body"),
+    lineHeight: font.lineHeight("body"),
+    color: colors.mutedForeground,
+  };
+}
 
 /**
  * The scrim behind what is modal (a sheet, a dialog, a menu's sheet on a

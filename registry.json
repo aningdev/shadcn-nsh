@@ -563,12 +563,12 @@
       "title": "Disclosure",
       "description": "The disclosure row and panel shared by `Accordion` and `Collapsible`.",
       "dependencies": [],
-      "registryDependencies": ["rows", "sizes"],
+      "registryDependencies": ["icons", "motion", "rows", "sizes", "theme"],
       "files": [
         {
-          "path": "packages/ui/lib/disclosure.ts",
+          "path": "packages/ui/lib/disclosure.tsx",
           "type": "registry:lib",
-          "target": "lib/ui/disclosure.ts"
+          "target": "lib/ui/disclosure.tsx"
         }
       ]
     },
@@ -872,7 +872,7 @@
       "type": "registry:ui",
       "title": "Sheet",
       "description": "A panel that slides in from an edge of the screen over a scrim.",
-      "registryDependencies": ["button", "dialog", "popup", "state", "theme", "utils"],
+      "registryDependencies": ["button", "popup", "state", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/sheet.tsx",
@@ -1059,7 +1059,7 @@
       "type": "registry:ui",
       "title": "Accordion",
       "description": "List rows that reveal panels with a turning chevron.",
-      "registryDependencies": ["disclosure", "icons", "motion", "rows", "sizes", "theme", "utils"],
+      "registryDependencies": ["disclosure", "rows", "sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/accordion.tsx",
@@ -1073,7 +1073,7 @@
       "type": "registry:ui",
       "title": "Collapsible",
       "description": "A disclosure row that reveals a panel beneath it.",
-      "registryDependencies": ["accordion", "disclosure", "rows", "state", "theme", "utils"],
+      "registryDependencies": ["disclosure", "rows", "state", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/collapsible.tsx",
@@ -1764,7 +1764,7 @@
       "title": "Trace",
       "description": "An agent's steps, one line each: reasoning, a tool call, a source, a failed step. A line can open onto what it did.",
       "registryDependencies": [
-        "collapsible",
+        "disclosure",
         "icons",
         "motion",
         "spinner",

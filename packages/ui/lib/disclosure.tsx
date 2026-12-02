@@ -2,10 +2,28 @@
 // chevron, and the room under it.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { ViewStyle } from "nsh";
+import type { JSX, ViewStyle } from "nsh";
+import { View } from "nsh";
+import type { OpenChangeReason } from "nsh/base";
 
+import { colors } from "../../theme";
+import { ChevronDown, ChevronRight, Icon } from "./icons";
+import { motionClass } from "./motion";
 import { listRow, type ListRowOptions } from "./rows";
 import { controlSize } from "./sizes";
+
+/** Why a disclosure opened or closed: `nsh/base`'s `OpenChangeReason`, under the shared name. */
+export type DisclosureOpenChangeReason = OpenChangeReason;
+
+/** The controlled contract of a disclosure root: a collapsible and a trace line share it. */
+export type DisclosureProps = {
+  /** Controlled; leave it out and the root keeps the state (`defaultOpen`). */
+  open?: boolean | null;
+  defaultOpen?: boolean;
+  children?: JSX.Element;
+  /** Told whenever it opens or closes, and why. */
+  onOpenChange?: (event: { open: boolean; reason: DisclosureOpenChangeReason }) => void;
+};
 
 /** Options of `disclosureTriggerLook`: a row's (`listRow`). */
 export type DisclosureTriggerOptions = ListRowOptions;
@@ -64,4 +82,40 @@ export function disclosurePanel(o?: DisclosurePanelOptions): ViewStyle {
     paddingBottom: controlSize.padding + 6,
     gap: o?.gap ?? 6,
   };
+}
+
+/** The chevron's options. */
+type DisclosureChevronProps = {
+  /** Its own chevron points along the row and turns down as it opens (a collapsible's). */
+  open?: boolean;
+  /** Follow the trigger's `aria-expanded` instead (an accordion's). */
+  accordion?: boolean;
+};
+
+/**
+ * The chevron at a trigger's trailing edge, muted, the size of a row's
+ * icons (`controlSize.check`). A collapsible's (default) points along the
+ * row and turns down as it opens (`open`), in a lane as wide as its stroke
+ * (half its box), so it ends where the values below it end. An accordion's
+ * (`accordion`) points down and turns up with its trigger's `aria-expanded`
+ * (the trigger's `group` class), in its whole box. Both turn over the theme's
+ * `motion.state`, at once with reduced motion.
+ */
+export function DisclosureChevron(props: DisclosureChevronProps) {
+  const icon = controlSize.check;
+  return props.accordion ? (
+    <View
+      class={`${motionClass("transform")} group-aria-expanded:rotate-180`}
+      style={{ width: icon, height: icon, alignItems: "center", justifyContent: "center" }}
+    >
+      <Icon icon={ChevronDown} size={icon} tint={colors.mutedForeground} />
+    </View>
+  ) : (
+    <View
+      class={motionClass("transform")}
+      style={{ width: icon / 2, alignItems: "center", rotate: props.open ? "90deg" : "0deg" }}
+    >
+      <Icon icon={ChevronRight} size={icon} tint={colors.mutedForeground} />
+    </View>
+  );
 }

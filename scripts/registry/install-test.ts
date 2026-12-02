@@ -50,19 +50,15 @@ import path from "node:path";
 import { startRegistryServer, type RegistryServer } from "../../packages/cli/src/commands/serve";
 import type { RegistryIndexItem } from "../../packages/cli/src/types";
 import {
-  isNotFound,
   isRecord,
   parseRegistryItem,
   RegistryShapeError,
 } from "../../packages/cli/src/utils/registry-schema";
-import { buildRegistry, StepFailure } from "./build";
+import { buildRegistry, compareRegistry, StepFailure } from "./build";
 import { components } from "./catalog";
 
 const repo = path.resolve(import.meta.dir, "../..");
 const cli = path.join(repo, "packages/cli/src/index.ts");
-/** The built registry: what the docs site serves and `add` reads by default. */
-const published = path.join(repo, "public/r");
-
 const HELP = `The registry as an app receives it: install every item into a fresh NSH app, and type check it.
 
   bun run test:install [options]
@@ -228,45 +224,6 @@ function itemAt(value: unknown, where: string): Item {
   }
   const own = item.files.find((file) => file.type === "registry:ui");
   return { name: item.name, target: own?.target ?? "" };
-}
-
-/**
- * Compare the committed `public/r` with a fresh build of `registry.json`: an item that is out of
- * date, one the build adds, or one the registry no longer lists. `vp fmt` writes both sides the
- * same way, so a matching registry is byte-equal.
- */
-async function registryDrift(fresh: string): Promise<string[]> {
-  const [built, committed] = await Promise.all([list(fresh), list(published)]);
-  const outOfDate: string[] = [];
-  for (const name of built) {
-    if (committed.includes(name) && !(await same(fresh, published, name))) outOfDate.push(name);
-  }
-  const extra = committed.filter((name) => !built.includes(name));
-  const missing = built.filter((name) => !committed.includes(name));
-  const problems: string[] = [];
-  if (outOfDate.length > 0) problems.push(`out of date: ${outOfDate.join(", ")}`);
-  if (extra.length > 0) problems.push(`not in registry.json: ${extra.join(", ")}`);
-  if (missing.length > 0) problems.push(`missing from public/r: ${missing.join(", ")}`);
-  return problems;
-}
-
-async function list(dir: string): Promise<string[]> {
-  let entries: string[];
-  try {
-    entries = await fs.readdir(dir);
-  } catch (error) {
-    if (isNotFound(error)) return [];
-    throw error;
-  }
-  return entries.filter((name) => name.endsWith(".json")).sort();
-}
-
-async function same(a: string, b: string, name: string): Promise<boolean> {
-  const [left, right] = await Promise.all([
-    fs.readFile(path.join(a, name), "utf8"),
-    fs.readFile(path.join(b, name), "utf8"),
-  ]);
-  return left === right;
 }
 
 /**
@@ -885,14 +842,14 @@ async function main(): Promise<number> {
   try {
     const fresh = path.join(tmp, "registry");
     await buildFresh(fresh);
-    const drift = await registryDrift(fresh);
+    const drift = await compareRegistry(fresh);
     if (drift.length > 0) {
       console.error("install test: public/r is not what registry.json builds today");
       console.error("      run `bun run registry:build` and commit public/r");
       for (const problem of drift) console.error(`      ${problem}`);
       return 1;
     }
-    const files = await list(fresh);
+    const files = (await fs.readdir(fresh)).filter((name) => name.endsWith(".json"));
     console.log(`install test: public/r matches a fresh build (${files.length - 1} items)`);
 
     if (opts.filter === "nshm") {

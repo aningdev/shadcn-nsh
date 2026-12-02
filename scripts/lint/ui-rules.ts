@@ -153,7 +153,7 @@ const fixedMotionClass =
   /\bduration-\d|\b(?:hover|active|group-hover|group-active):scale-(?:x-|y-)?\d|\b(?:active|group-active):opacity-\d/;
 
 /** A font family written out (`fontFamily: "monospace"`). Read `font.mono` / `font.sans` instead. */
-const fontLiteral = /fontFamily\s*:\s*["']/;
+export const fontLiteral = /fontFamily\s*:\s*["']/;
 
 /**
  * A caller's `class` joined by hand: `props.class ? \`${own} ${props.class}\`` or `props.class ?? own`
@@ -206,16 +206,22 @@ const colourLiteral = [
 const fixedScaleRadius =
   /\brounded-(?:t-|b-|l-|r-|s-|e-|tl-|tr-|bl-|br-)?(?:sm|md|lg|xl|2xl|3xl)\b/;
 
-/** The line without its comment, so prose about a colour or a theme is not code. */
-const codeOf = (line: string): string => {
-  const trimmed = line.trimStart();
-  if (trimmed.startsWith("*") || trimmed.startsWith("//") || trimmed.startsWith("/*")) return "";
-  const at = line.indexOf("//");
-  if (at === -1) return line;
-  // A `//` inside a string is part of it (`https://…`): only strip one that follows code.
-  const before = line.slice(0, at);
-  const quotes = (before.match(/["'`]/g) ?? []).length;
-  return quotes % 2 === 0 ? before : line;
+/**
+ * The source with its comments blanked, newlines kept, so a line rule reads code only and a line
+ * number is still the file's. The parser's comment ranges know a `//` inside a string
+ * (`https://…`), a template, or a URL in a regex from a real comment, and a `/* … *\/` that
+ * spans lines.
+ */
+const codeOf = (source: string, file: string): string => {
+  const { comments } = parseSync(file, source);
+  let out = "";
+  let at = 0;
+  for (const comment of [...comments].sort((a, b) => a.start - b.start)) {
+    out += source.slice(at, comment.start);
+    out += source.slice(comment.start, comment.end).replace(/[^\n]/g, "");
+    at = comment.end;
+  }
+  return out + source.slice(at);
 };
 
 /** Whether the line or the one above it carries `marker`. */
@@ -462,13 +468,33 @@ const propsDestructure = (source: string, file: string): Violation[] => {
       text: lines[where.line - 1]?.trim() ?? "",
     });
   };
-  const firstParam = (fn: unknown): { type: string; start: number } | undefined =>
-    (fn as { params?: { type: string; start: number }[] }).params?.[0];
-  for (const node of nodes(program)) {
+  const firstParam = (fn: unknown): { type: string; start: number; name?: string } | undefined =>
+    (fn as { params?: { type: string; start: number; name?: string }[] }).params?.[0];
+  const all = [...nodes(program)];
+  // The names a component gives its props: its first parameter, whatever it is called (`props`,
+  // `p`). A later `const { … } = p` copies the same getters.
+  const propNames = new Set<string>();
+  for (const node of all) {
+    let fn: unknown = null;
+    if (node.type === "FunctionDeclaration" && pascal(identifier(node.id as never))) {
+      fn = node;
+    } else if (node.type === "VariableDeclarator" && pascal(identifier(node.id as never))) {
+      const init = node.init as { type?: string } | null;
+      if (init?.type === "ArrowFunctionExpression" || init?.type === "FunctionExpression")
+        fn = init;
+    }
+    const param = fn ? firstParam(fn) : undefined;
+    if (param?.type === "Identifier" && param.name) propNames.add(param.name);
+  }
+  const isProps = (node: { type: string; name?: string } | null | undefined) =>
+    node?.type === "Identifier" &&
+    node.name !== undefined &&
+    (node.name === "props" || propNames.has(node.name));
+  for (const node of all) {
     if (node.type === "VariableDeclarator") {
       const id = node.id as { type: string; start: number };
       const init = node.init as { type: string; name?: string; params?: unknown } | null;
-      if (id.type === "ObjectPattern" && init?.type === "Identifier" && init.name === "props") {
+      if (id.type === "ObjectPattern" && isProps(init)) {
         report(id.start);
       } else if (
         pascal(identifier(id as { type: string; name?: string })) &&
@@ -497,9 +523,10 @@ const propsDestructure = (source: string, file: string): Violation[] => {
  */
 export function colourViolations(source: string, file: string): Violation[] {
   const lines = source.split("\n");
+  const codeLines = codeOf(source, file).split("\n");
   const found: Violation[] = [];
   lines.forEach((raw, index) => {
-    const code = codeOf(raw);
+    const code = codeLines[index] ?? "";
     if (code.trim() === "" || marked(lines, index, "// color:")) return;
     for (const pattern of colourLiteral) {
       const hit = pattern.exec(code);
@@ -526,11 +553,12 @@ export function violations(
   allowed: Allowance[] = allowlist,
 ): Violation[] {
   const lines = source.split("\n");
+  const codeLines = codeOf(source, file).split("\n");
   const found: Violation[] = [];
   const themeIds = themeName(ids);
   lines.forEach((raw, index) => {
     const line = index + 1;
-    const code = codeOf(raw);
+    const code = codeLines[index] ?? "";
     if (code.trim() === "") return;
     const report = (rule: Violation["rule"], column: number) =>
       found.push({ file, line, column, rule, text: raw.trim() });
@@ -567,7 +595,7 @@ export function violations(
   const stateLines = new Set(found.filter((v) => v.rule === "state").map((v) => v.line));
   found.push(...colourViolations(source, file).filter((v) => !stateLines.has(v.line)));
   // Across lines: `props.class` and the `? \`` that follows it may not share a line.
-  const stripped = lines.map(codeOf).join("\n");
+  const stripped = codeLines.join("\n");
   classMerge.lastIndex = 0;
   for (const hit of stripped.matchAll(classMerge)) {
     const where = at(stripped, hit.index ?? 0);
