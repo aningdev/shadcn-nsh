@@ -213,11 +213,11 @@ export function DatePickerTrigger(props: DatePickerTriggerProps) {
   const name = useLabelName(key);
   // The trigger is an element, as an app hands one to `nsh/base` (`trigger={<View …>}`, the shape
   // upstream's demos use): built once, here, and placed by the field without building it again —
-  // not a thunk the field would call on every layout.
-  const kids = props.children;
+  // not a thunk the field would call on every layout. The child is only ever a string, so the
+  // title reads it where it is drawn and follows a child that changes.
   ctx.trigger.set(
     <DateTrigger
-      title={typeof kids === "string" ? kids : titleOf(ctx)}
+      title={props.children ?? titleOf(ctx)}
       muted={props.muted ?? ctx.value() == null}
       open={ctx.open()}
       disabled={field.disabled()}
