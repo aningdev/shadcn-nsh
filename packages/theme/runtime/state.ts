@@ -78,6 +78,9 @@ interface Memo {
   readonly charts: Map<number, string>;
   readonly surfaces: Map<SurfaceRole, ResolvedSurface>;
   readonly bodies: Map<SurfaceRole, ResolvedSurface>;
+  readonly shadows: Map<SurfaceRole, ViewStyle["boxShadow"]>;
+  readonly edgeFlags: Map<SurfaceRole, boolean>;
+  readonly translucentFlags: Map<SurfaceRole, boolean>;
   readonly layers: WeakMap<SurfaceLayer, ResolvedSurface>;
   readonly merged: WeakMap<SurfaceSpec, SurfaceLayer>;
   readonly controls: CachedControls;
@@ -95,6 +98,9 @@ const newMemo = (): Memo => ({
   charts: new Map(),
   surfaces: new Map(),
   bodies: new Map(),
+  shadows: new Map(),
+  edgeFlags: new Map(),
+  translucentFlags: new Map(),
   layers: new WeakMap(),
   merged: new WeakMap(),
   controls: {},

@@ -232,7 +232,8 @@ export const TRANSITION_SHADERS: Record<
     source: /* wgsl */ `${HASH}
 fn shade(uv: vec2f) -> vec4f {
   let n = hash(uv * nsh.size * max(nsh.scale, 1.0));
-  let t = 1.0 - smoothstep(nsh.progress - 0.06, nsh.progress + 0.06, n);
+  let edge = mix(-0.06, 1.06, nsh.progress);
+  let t = 1.0 - smoothstep(edge - 0.06, edge + 0.06, n);
   return mix(sample_from(uv), sample_to(uv), t);
 }`,
   },
@@ -242,7 +243,8 @@ fn shade(uv: vec2f) -> vec4f {
   let aspect = nsh.size.x / max(nsh.size.y, 1.0);
   let p = (uv - vec2f(0.5)) * vec2f(aspect, 1.0);
   let d = length(p);
-  let reach = nsh.progress * 1.15;
+  let max_d = length(vec2f(aspect * 0.5, 0.5));
+  let reach = mix(-0.12, max_d, nsh.progress);
   let t = 1.0 - smoothstep(reach, reach + 0.12, d);
   return mix(sample_from(uv), sample_to(uv), t);
 }`,
@@ -331,7 +333,9 @@ export function resolveSurfaceEffect(
   if (spec == null) return null;
   const built = SURFACE_SHADERS[spec.kind];
   const intensity = spec.intensity ?? built.defaultIntensity;
-  const optics = spec.kind === "liquid-glass" ? resolveOptics(spec.optics, mode) : null;
+  const isCustom = spec.wgsl !== undefined;
+  const optics =
+    !isCustom && spec.kind === "liquid-glass" ? resolveOptics(spec.optics, mode) : null;
   return {
     source: spec.wgsl ?? built.source,
     uniforms: optics
@@ -345,13 +349,15 @@ export function resolveSurfaceEffect(
           rimShine: optics.rimShine,
         }
       : { intensity },
-    // A surface whose reach is a constant states its budget; glass reads it off its own optics.
-    maxSampleOffset: optics
-      ? Math.ceil(optics.bend * (1 + optics.dispersion))
-      : (built.maxSampleOffset ?? 0),
+    // A custom source states its own sample budget (defaulting to 0); built-in glass reads its optics.
+    maxSampleOffset: isCustom
+      ? (spec.maxSampleOffset ?? 0)
+      : optics
+        ? Math.ceil(optics.bend * (1 + optics.dispersion))
+        : (built.maxSampleOffset ?? 0),
     sample: spec.sample ?? built.sample,
     // A custom source states its own struct, so only the built-in one takes the frame's corner.
-    frameCorner: spec.wgsl === undefined && built.readsCorner === true,
+    frameCorner: !isCustom && built.readsCorner === true,
   };
 }
 

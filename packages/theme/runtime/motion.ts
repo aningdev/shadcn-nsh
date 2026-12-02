@@ -218,8 +218,9 @@ export function animate(
 
 /** Reactive animated value that transitions whenever `target()` changes discreetly. */
 export function follow(target: () => number, config: Timing = motion.fast): AnimatedValue {
-  const v = createAnimatedValue(target());
-  let shown = target();
+  const initial = target();
+  const v = createAnimatedValue(initial);
+  let shown = initial;
   effect(() => {
     const next = target();
     if (next === shown) return;
