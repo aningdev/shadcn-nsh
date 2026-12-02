@@ -81,6 +81,25 @@ describe("sharePackaged", () => {
     expect(fs.existsSync(path.join(root, "demos/card/app.0cdef77941.js"))).toBe(true);
   });
 
+  test("leaves the chunks a page's manifest lists with the app", () => {
+    // A theme chunk has the same bytes in every app and imports `./bundle.js` from beside it.
+    const manifest = `<script type="application/json" id="nsh-app">{"chunks":{"shadcn.js":"shadcn.38a7f626c3.js"}}</script>`;
+    const own = {
+      "index.html": page("nsh.f7bcf3ed35.js") + manifest,
+      "nsh.f7bcf3ed35.js": "runtime",
+      "shadcn.38a7f626c3.js": 'import { t } from "./bundle.js";',
+    };
+    const { root, packages, read } = site({ button: { ...own }, card: { ...own } });
+
+    const sharing = sharePackaged(packages, root);
+
+    expect(sharing.files).toBe(1);
+    expect(fs.readdirSync(path.join(root, SHARED_ROOT))).toEqual(["nsh.f7bcf3ed35.js"]);
+    expect(read("button", "shadcn.38a7f626c3.js")).toContain("./bundle.js");
+    expect(read("card", "shadcn.38a7f626c3.js")).toContain("./bundle.js");
+    expect(read("card", "index.html")).toContain('"chunks":{"shadcn.js":"shadcn.38a7f626c3.js"}');
+  });
+
   test("keeps a name whose bytes differ, and names it", () => {
     const { root, packages, read } = site({
       button: { "index.html": page(), "nsh.5201d07cd0.wasm": "one feature set" },

@@ -167,10 +167,9 @@ jobs:
       - name: Install test
         run: bun run test:install
 
-  # What the demos draw in a browser: each demo's 320-point first frame (`check:narrow`) and how
-  # long every packaged demo takes to paint (`check:first-frame`). `check:palette` is not here: on
-  # nsh 0.8 the web runtime ignores `Tokens`, so a switched palette never reaches the page and the
-  # check fails on `main` (#687); it joins this job once a palette switch draws again.
+  # What the demos draw in a browser: each demo's 320-point first frame (`check:narrow`), that a
+  # switched palette draws its own colors from the first frame (`check:palette`), and how long
+  # every packaged demo takes to paint (`check:first-frame`).
   # `ubuntu-latest` carries Google Chrome, which `scripts/browser.ts` `findChrome()` finds; the
   # packaged demos are cached as `deploy-docs.yml` caches them.
   frames:
@@ -216,6 +215,9 @@ jobs:
 
       - name: Narrow
         run: bun run check:narrow
+
+      - name: Palette
+        run: bun run check:palette
 
       - name: First frame
         run: bun run check:first-frame
