@@ -312,6 +312,19 @@
       ]
     },
     {
+      "name": "press-stretch",
+      "type": "registry:lib",
+      "title": "Press stretch and follow",
+      "description": "A press that grows along the drag and leans toward the pointer, from the theme's feedback.press.stretch and follow.",
+      "files": [
+        {
+          "path": "packages/ui/lib/press-stretch.tsx",
+          "type": "registry:lib",
+          "target": "lib/ui/press-stretch.tsx"
+        }
+      ]
+    },
+    {
       "name": "choice",
       "type": "registry:lib",
       "title": "Choice",

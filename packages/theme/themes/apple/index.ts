@@ -251,6 +251,8 @@ export const apple = defineTheme({
       },
     },
     press: {
+      stretch: 0.12,
+      follow: 6,
       surface: {
         shadow: null,
         light: { background: { color: "foreground", alpha: 0.16 }, border: "transparent" },

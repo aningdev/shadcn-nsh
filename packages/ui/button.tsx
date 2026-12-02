@@ -36,6 +36,13 @@ import {
 import type { AnyColorKey } from "../theme";
 import { Icon, IconLabel, type IconNode } from "./lib/icons";
 import { pressTransition, touchSlop } from "./lib/motion";
+import {
+  PressStretchContent,
+  pressStretch,
+  pressStretchHost,
+  pressStretchOwnsPress,
+  withoutPressTransform,
+} from "./lib/press-stretch";
 import { AsText, type Live, read } from "./lib/utils";
 import { Spinner } from "./spinner";
 
@@ -103,6 +110,8 @@ export function Button(props: ButtonProps) {
   const trigger = props.expanded != null;
   const isOpen = () => trigger && Boolean(read(props.expanded));
   const pressing = signal(false);
+  const stretch = pressStretch();
+  const host = pressStretchHost(stretch, props);
   const options: ButtonLookOptions = {
     size: () => props.size,
     selected: () => props.selected,
@@ -114,27 +123,10 @@ export function Button(props: ButtonProps) {
   const look = buttonLook(variant, options);
   const glyph = buttonGlyph(variant, options);
   const grow = growOn(() => (props.busy ? "busy" : props.icon));
-  return (
-    <BaseButton
-      {...rest}
-      busy={props.busy}
-      // Busy, it keeps its focus and its look and takes no second press.
-      onPress={() => !props.busy && props.onPress?.()}
-      onPressDown={() => {
-        if (!props.disabled && !props.busy) pressing.set(true);
-        props.onPressDown?.();
-      }}
-      onPressUp={() => {
-        pressing.set(false);
-        props.onPressUp?.();
-      }}
-      hitSlop={props.hitSlop ?? look.hitSlop}
-      style={[look.style, props.style ?? null]}
-      hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
-      activeStyle={[look.activeStyle ?? null, props.activeStyle ?? null]}
-      focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
-      disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
-    >
+  // Read once, here where the button is made: the icon and the label are the content the
+  // stretch counter-scales, drawn bare or inside the counter-scale as the theme asks.
+  const content = (
+    <>
       <If when={props.busy || (props.icon && !terminal)}>
         <View style={grow}>
           <If when={props.busy} else={<Icon icon={props.icon!} {...glyph} />}>
@@ -143,6 +135,43 @@ export function Button(props: ButtonProps) {
         </View>
       </If>
       <AsText style={buttonLabel(variant, options)}>{props.children}</AsText>
+    </>
+  );
+  return (
+    <BaseButton
+      {...rest}
+      {...host}
+      busy={props.busy}
+      // Busy, it keeps its focus and its look and takes no second press.
+      onPress={() => !props.busy && props.onPress?.()}
+      onPressDown={() => {
+        if (!props.disabled && !props.busy) {
+          pressing.set(true);
+          stretch.down();
+        }
+        props.onPressDown?.();
+      }}
+      onPressUp={() => {
+        pressing.set(false);
+        stretch.up();
+        props.onPressUp?.();
+      }}
+      hitSlop={props.hitSlop ?? look.hitSlop}
+      style={[look.style, props.style ?? null, stretch.surfaceStyle]}
+      hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
+      activeStyle={[look.activeStyle ?? null, props.activeStyle ?? null]}
+      focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
+      disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
+    >
+      {() =>
+        stretch.on ? (
+          <PressStretchContent stretch={stretch} layout={BUTTON_CONTENT}>
+            {content}
+          </PressStretchContent>
+        ) : (
+          content
+        )
+      }
     </BaseButton>
   );
 }
@@ -180,7 +209,15 @@ export type IconButtonProps = Omit<BaseButtonProps, "children" | "accessibilityL
 
 /** A square icon button. `selected` (a base prop) shows it as chosen. */
 export function IconButton(props: IconButtonProps) {
-  const [, rest] = split(props, [...STYLE_KEYS, "variant", "size", "icon", "children"]);
+  const [, rest] = split(props, [
+    ...STYLE_KEYS,
+    "variant",
+    "size",
+    "icon",
+    "children",
+    "onPressDown",
+    "onPressUp",
+  ]);
   const options: IconButtonLookOptions = {
     selected: () => props.selected,
     variant: props.variant,
@@ -188,16 +225,10 @@ export function IconButton(props: IconButtonProps) {
     disabled: () => props.disabled,
   };
   const look = iconButtonLook(options);
-  return (
-    <BaseButton
-      {...rest}
-      hitSlop={props.hitSlop ?? look.hitSlop}
-      style={[look.style, props.style ?? null]}
-      hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
-      activeStyle={[look.activeStyle ?? null, props.activeStyle ?? null]}
-      focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
-      disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
-    >
+  const stretch = pressStretch({ compact: true });
+  const host = pressStretchHost(stretch, props);
+  const content = (
+    <>
       <If when={props.icon}>
         <IconLabel
           icon={props.icon!}
@@ -206,6 +237,36 @@ export function IconButton(props: IconButtonProps) {
         />
       </If>
       {props.children}
+    </>
+  );
+  return (
+    <BaseButton
+      {...rest}
+      {...host}
+      onPressDown={() => {
+        if (!props.disabled) stretch.down();
+        props.onPressDown?.();
+      }}
+      onPressUp={() => {
+        stretch.up();
+        props.onPressUp?.();
+      }}
+      hitSlop={props.hitSlop ?? look.hitSlop}
+      style={[look.style, props.style ?? null, stretch.surfaceStyle]}
+      hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
+      activeStyle={[look.activeStyle ?? null, props.activeStyle ?? null]}
+      focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
+      disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
+    >
+      {() =>
+        stretch.on ? (
+          <PressStretchContent stretch={stretch} layout={ICON_CONTENT}>
+            {content}
+          </PressStretchContent>
+        ) : (
+          content
+        )
+      }
     </BaseButton>
   );
 }
@@ -244,7 +305,16 @@ export type RoundButtonProps = Omit<BaseButtonProps, "children" | "accessibility
 
 /** A round icon button of a `variant`, a `size` or a `diameter`. */
 export function RoundButton(props: RoundButtonProps) {
-  const [, rest] = split(props, [...STYLE_KEYS, "variant", "size", "diameter", "icon", "children"]);
+  const [, rest] = split(props, [
+    ...STYLE_KEYS,
+    "variant",
+    "size",
+    "diameter",
+    "icon",
+    "children",
+    "onPressDown",
+    "onPressUp",
+  ]);
   const variant = props.variant ?? "default";
   const options: RoundButtonLookOptions = {
     size: props.size,
@@ -252,16 +322,10 @@ export function RoundButton(props: RoundButtonProps) {
     disabled: () => props.disabled,
   };
   const look = roundButtonLook(variant, options);
-  return (
-    <BaseButton
-      {...rest}
-      hitSlop={props.hitSlop ?? look.hitSlop}
-      style={[look.style, props.style ?? null]}
-      hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
-      activeStyle={[look.activeStyle ?? null, props.activeStyle ?? null]}
-      focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
-      disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
-    >
+  const stretch = pressStretch({ compact: true });
+  const host = pressStretchHost(stretch, props);
+  const content = (
+    <>
       <If when={props.icon}>
         <IconLabel
           icon={props.icon!}
@@ -270,6 +334,36 @@ export function RoundButton(props: RoundButtonProps) {
         />
       </If>
       {props.children}
+    </>
+  );
+  return (
+    <BaseButton
+      {...rest}
+      {...host}
+      onPressDown={() => {
+        if (!props.disabled) stretch.down();
+        props.onPressDown?.();
+      }}
+      onPressUp={() => {
+        stretch.up();
+        props.onPressUp?.();
+      }}
+      hitSlop={props.hitSlop ?? look.hitSlop}
+      style={[look.style, props.style ?? null, stretch.surfaceStyle]}
+      hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
+      activeStyle={[look.activeStyle ?? null, props.activeStyle ?? null]}
+      focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
+      disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
+    >
+      {() =>
+        stretch.on ? (
+          <PressStretchContent stretch={stretch} layout={ICON_CONTENT}>
+            {content}
+          </PressStretchContent>
+        ) : (
+          content
+        )
+      }
     </BaseButton>
   );
 }
@@ -409,6 +503,17 @@ export interface ButtonDimensions {
 
 const pointer = platform.desktop;
 
+/** The row a button's icon and label sit in: the look's own layout, and the stretch's counter-scale's. */
+const BUTTON_CONTENT: ViewStyle = {
+  flexDirection: "row",
+  alignItems: "center",
+  justifyContent: "center",
+  gap: pointer ? 6 : 8,
+};
+
+/** The column an icon-only button's glyph sits in; the stretch's counter-scale wraps it. */
+const ICON_CONTENT: ViewStyle = { alignItems: "center", justifyContent: "center" };
+
 /**
  * A button's heights, label and icon sizes and paddings, by size: compact with a pointer, roomier
  * on a touch screen. The height is the theme's `size.height` and the icon its `icon.size` (read
@@ -472,10 +577,7 @@ export function buttonLook(variant: Live<ButtonVariant> = "secondary", o?: Butto
         paddingHorizontal: terminal ? TERMINAL_COLUMN : dims.pad,
         ...rounded(buttonCorner(read(o?.size) ?? "default")),
         borderWidth: stroke.control,
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: pointer ? 6 : 8,
+        ...BUTTON_CONTENT,
         ...restLook(variant, !!read(o?.selected), !!read(o?.disabled)),
         ...(openFill(o, variant, idle()) ?? {}),
         ...transition,
@@ -489,14 +591,19 @@ export function buttonLook(variant: Live<ButtonVariant> = "secondary", o?: Butto
     get activeStyle(): ViewStyle | undefined {
       if (idle()) return undefined;
       const variant = v();
-      if (variant === "outline") return outlinePress();
-      const intent = filled(variant)
-        ? "accent"
-        : variant === "destructive"
-          ? "destructive"
-          : "surface";
-      const pressed = feedback.press(intent, { ink: buttonInk(variant) }).activeStyle;
-      return intent === "surface" ? stateShade(pressed) : pressed;
+      const pressed =
+        variant === "outline"
+          ? outlinePress()
+          : (() => {
+              const intent = filled(variant)
+                ? "accent"
+                : variant === "destructive"
+                  ? "destructive"
+                  : "surface";
+              const style = feedback.press(intent, { ink: buttonInk(variant) }).activeStyle;
+              return intent === "surface" ? stateShade(style) : style;
+            })();
+      return pressStretchOwnsPress() ? withoutPressTransform(pressed) : pressed;
     },
     get focusVisibleStyle(): ViewStyle {
       return feedback.focusRing();
@@ -651,7 +758,8 @@ export function iconButtonLook(o: IconButtonLookOptions = {}) {
               : "foreground",
         outlineBorder: control("button").outlineEdge,
       }).activeStyle;
-      return intent === "surface" || intent === "outline" ? stateShade(pressed) : pressed;
+      const style = intent === "surface" || intent === "outline" ? stateShade(pressed) : pressed;
+      return pressStretchOwnsPress() ? withoutPressTransform(style) : style;
     },
     get focusVisibleStyle(): ViewStyle {
       return feedback.focusRing();
@@ -965,7 +1073,8 @@ function roundButtonLook(variant: RoundButtonVariant = "default", o: RoundButton
         compact: true,
         ink: "primary-foreground",
       }).activeStyle;
-      return primary ? pressed : stateShade(pressed);
+      const style = primary ? pressed : stateShade(pressed);
+      return pressStretchOwnsPress() ? withoutPressTransform(style) : style;
     },
     get focusVisibleStyle(): ViewStyle {
       return feedback.focusRing();

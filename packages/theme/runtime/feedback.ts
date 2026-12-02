@@ -212,4 +212,12 @@ export const press = {
   get compactScale() {
     return activeSpec().feedback.press.compactScale;
   },
+  /** Extra scale along a mouse drag at full reach (`0` keeps the shape). */
+  get stretch() {
+    return activeSpec().feedback.press.stretch;
+  },
+  /** How far the control may travel toward a mouse pointer, in points (`0` pins it). */
+  get follow() {
+    return activeSpec().feedback.press.follow;
+  },
 };
