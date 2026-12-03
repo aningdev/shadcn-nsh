@@ -116,7 +116,7 @@ export type DatePickerTriggerProps = {
   classList?: Record<string, boolean | null | undefined>;
   /** The trigger's own style, over the look's. */
   style?: StyleProp<ViewStyle>;
-  /** The id UI tests find the trigger by. */
+  /** The trigger's test id. */
   testID?: string;
   /** What screen readers call it (the value or the placeholder by default; a `FieldLabel`'s text before that). */
   accessibilityLabel?: string;

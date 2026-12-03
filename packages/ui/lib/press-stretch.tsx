@@ -246,7 +246,7 @@ export function pressStretch(o?: PressStretchOptions): PressStretch {
  * measures through the ref, follows the mouse and springs back on release, and never drops a
  * caller's own ref or handlers.
  */
-export function pressStretchHost(
+function pressStretchHost(
   stretch: PressStretch,
   props: Pick<ViewProps, "ref" | "onMouseMove" | "onMouseUp">,
 ): Pick<ViewProps, "ref" | "onMouseMove" | "onMouseUp"> {
@@ -303,9 +303,10 @@ export interface PressStretchControlOptions {
 }
 
 /**
- * Everything a stretching control spreads on its base control: `pressStretchHost`'s ref and mouse
- * handlers, the press callbacks that drive the stretch (and still call the caller's), the look's
- * hit slop, and each style layer as the look's under the caller's, the stretch's transform last.
+ * Everything a stretching control spreads on its base control: the region's own `ref` (which
+ * measures the control once per press) and mouse handlers, composed with the caller's, the press
+ * callbacks that drive the stretch (and still call the caller's), the look's hit slop, and each
+ * style layer as the look's under the caller's, the stretch's transform last.
  */
 export function pressStretchControl(
   stretch: PressStretch,

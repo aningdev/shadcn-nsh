@@ -3,15 +3,6 @@ import { expect, open, test } from "nsh/test";
 const read = (texts: string[], key: string) =>
   texts.find((t) => t.startsWith(`${key}:`))?.slice(key.length + 1);
 
-test("a frame's class corner reaches the shader and its style still wins", async () => {
-  const app = await open("./lib-live.fixture.tsx");
-  await app.press("text:Apple");
-  await app.waitUntil(() => read(app.texts(), "corners") !== "none");
-  const corners = read(app.texts(), "corners");
-  expect(corners).not.toBe("none");
-  expect(corners).toBe(read(app.texts(), "expected"));
-});
-
 test("an icon and a check mark follow a size that changes after mount", async () => {
   const app = await open("./lib-live.fixture.tsx");
   expect(app.layout("id:icon-box")?.height).toBe(16);

@@ -273,7 +273,7 @@ export const menuIndicator = "group";
  * same way, over the theme's `motion.state` (at once with reduced motion); its `group-checked:`
  * classes follow the indicator part around it (`menuIndicator`).
  */
-export function menuMarkClass(): string {
+function menuMarkClass(): string {
   return `scale-75 items-center justify-center opacity-0 ${motionClass("all")} group-checked:scale-100 group-checked:opacity-100`;
 }
 

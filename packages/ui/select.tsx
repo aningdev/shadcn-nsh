@@ -171,7 +171,7 @@ export type SelectTriggerProps = {
    * fill, the edge, the padding) stays on the trigger.
    */
   style?: StyleProp<ViewStyle>;
-  /** The id UI tests find the trigger by. */
+  /** The trigger's test id. */
   testID?: string;
   /** What screen readers call the trigger, when it should say more than the value. */
   accessibilityLabel?: string;
@@ -467,7 +467,7 @@ export interface PickerProps {
   classList?: Record<string, boolean | null | undefined>;
   /** Its own style, over its look: where the app places it. */
   style?: StyleProp<ViewStyle>;
-  /** The id UI tests find the trigger by. */
+  /** The trigger's test id. */
   testID?: string;
   /** The underlying view's ref, so a label can focus the trigger. */
   ref?: ViewRef | ((view: ViewRef) => void);

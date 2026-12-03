@@ -73,7 +73,7 @@ export interface ToastOptions {
   progress?: number | null;
   /** Called once the toast is gone. The action's label when that closed it, otherwise `null`. */
   onDismiss?: (reason: string | null) => void;
-  /** Names the toast for tests; its mark is `<testID>-spinner` while loading, `<testID>-icon` after. */
+  /** The toast's test id; its mark is `<testID>-spinner` while loading, `<testID>-icon` after. */
   testID?: string;
 }
 

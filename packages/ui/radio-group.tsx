@@ -275,7 +275,7 @@ function radioDotClass(scale = 1): string {
  * The checked dot's stroke: the shared `indicator`'s edge, drawn inside the dot in one color all
  * round (WinUI's glyph border), so the dot keeps its size. None where the theme sets none.
  */
-export function radioDotEdge(): ViewStyle {
+function radioDotEdge(): ViewStyle {
   const edge = control("indicator").edge;
   return edge === null ? {} : { borderWidth: edge.width, borderColor: edge.color };
 }

@@ -11,7 +11,6 @@ import { Button, buttonLook, Pressable } from "../../../packages/ui";
 import {
   PressStretchContent,
   pressStretch,
-  pressStretchHost,
   pressStretchOwnsPress,
 } from "../../../packages/ui/lib/press-stretch";
 
@@ -32,11 +31,16 @@ function App() {
   const events = signal<string[]>([]);
   const region = pressStretch();
   const target = signal<ViewRef | null>(null);
-  const host = pressStretchHost(region, {
-    ref: (view) => {
+  // The control's ref and mouse handlers as `pressStretch` describes them: its own `ref` measures
+  // the base control once per press, and its `pointerProps` follow the mouse and spring back.
+  const host = {
+    ref: (view: ViewRef | null) => {
+      region.attach(view);
       target.set(view);
     },
-  });
+    onMouseMove: region.pointerProps.onMouseMove,
+    onMouseUp: region.pointerProps.onMouseUp,
+  };
 
   // The animated values are native: sample them where the test can read them. The press window is
   // short, so a held press samples every 50 ms; nothing runs at rest, so opening the app is quiet.
@@ -111,7 +115,7 @@ function App() {
       </View>
       <Text testID="theme">{() => `theme:${currentTheme() ?? "build-time"}`}</Text>
 
-      {/* The helper on a base control, with the same ref and mouse handlers a shell passes. */}
+      {/* The region on a base control, with the ref and mouse handlers its doc describes. */}
       <BaseButton
         testID="stretchTarget"
         {...host}

@@ -57,7 +57,8 @@ test("control dimensions and component looks follow the active theme", async () 
     assertChoice();
     expect(app.layout("label:Track")).toMatchObject({ width: 36, height: 20 });
     expect(app.layout("label:Small track")).toMatchObject({ width: 28, height: 16 });
-    expect(find(app.texts(), "progress=")).toBe("6/solid/true");
+    expect(find(app.texts(), "progress=")).toBe("6/true");
+    expect(app.layout("id:progress")?.height).toBe(6);
     assertLine();
     expect(find(app.texts(), "grabber=")).toBe("36x5");
     expect(find(app.texts(), "calendar=")).toBe("28");
@@ -84,7 +85,8 @@ test("control dimensions and component looks follow the active theme", async () 
   expect(app.layout("id:slider")?.height).toBe(20);
   expect(app.layout("label:Slider")).toMatchObject({ width: 16, height: 16 });
   assertChoice();
-  expect(find(app.texts(), "progress=")).toBe("4/solid/false");
+  expect(find(app.texts(), "progress=")).toBe("4/false");
+  expect(app.layout("id:progress")?.height).toBe(4);
   assertLine();
   expect(find(app.texts(), "grabber=")).toBe("36x5");
   expect(find(app.texts(), "calendar=")).toBe("32");
@@ -105,7 +107,8 @@ test("control dimensions and component looks follow the active theme", async () 
   expect(app.layout("id:slider")?.height).toBe(32);
   expect(app.layout("label:Slider")).toMatchObject({ width: 20, height: 20 });
   assertChoice();
-  expect(find(app.texts(), "progress=")).toBe("3/solid/false");
+  expect(find(app.texts(), "progress=")).toBe("3/false");
+  expect(app.layout("id:progress")?.height).toBe(3);
   assertLine();
   expect(find(app.texts(), "grabber=")).toBe("36x5");
   expect(find(app.texts(), "calendar=")).toBe("32");

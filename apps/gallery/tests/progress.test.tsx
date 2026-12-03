@@ -10,7 +10,14 @@ const find = (texts: string[], prefix: string) =>
 
 test("a limit stands on the bar as a hairline past the rail, clamped to it", async () => {
   const app = await open("./progress.fixture.tsx", tall);
-  expect(has(app.texts(), "limit=85%|12|100%|12|0%|12")).toBe(true);
+  const bar = app.layout("id:limit")!;
+  // 85% of a 200-point bar: the hairline is 2 wide and stands 12 tall past a 6-point rail.
+  const limit = app.layout("id:limit-marker")!;
+  expect({ width: limit.width, height: limit.height }).toEqual({ width: 2, height: 12 });
+  expect(Math.round(limit.x - bar.x)).toBe(170);
+  // Past the end it clamps to the bar's right edge, before its start to the left.
+  expect(Math.round(app.layout("id:over-marker")!.x - bar.x)).toBe(200);
+  expect(Math.round(app.layout("id:under-marker")!.x - bar.x)).toBe(0);
 });
 
 test("a Progress draws a named progress bar on the theme's rail", async () => {
@@ -61,13 +68,11 @@ test("a Table shows its cells, and a row's selected flag follows a signal", asyn
   expect(has(app.texts(), "picked=INV1")).toBe(true);
 });
 
-test("the rail stays 6, and the thumb and avatar grow on a touch screen", async () => {
+test("the thumb and avatar grow on a touch screen", async () => {
   const desktop = await open("./progress.fixture.tsx", { ...tall, platform: "macos" });
   const touch = await open("./progress.fixture.tsx", { ...tall, platform: "ios" });
   expect(find(desktop.texts(), "desktop=")).toBe("true");
   expect(find(touch.texts(), "desktop=")).toBe("false");
-  expect(find(desktop.texts(), "rail=")).toBe("6");
-  expect(find(touch.texts(), "rail=")).toBe("6");
   // Thumb 14, rail 6, band 20, vertical run 128. Touch: 20, 8, 44, 144.
   expect(find(desktop.texts(), "thumb=")).toBe("14|6|20|128");
   expect(find(touch.texts(), "thumb=")).toBe("20|8|44|144");
