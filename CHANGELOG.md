@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- **Apple tabs read in dark mode.** The track is `tertiarySystemFill` with no edge and the selected segment `systemGray` (#636366) in dark, as `UISegmentedControl` / `NSSegmentedControl` draw them; before, the selected segment sat a shade below its track.
+
 ### Changed
 
 - **Apple theme, closer to AppKit.** Measured against native macOS controls: a large pointer button is a capsule, control labels are regular (400), an unchecked checkbox or radio is a gray fill with no edge, a field's edge is the light separator hairline, and a progress bar is 8 points tall. Pointer heights stay 24 / 28 / 32.

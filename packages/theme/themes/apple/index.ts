@@ -153,6 +153,7 @@ export const apple = defineTheme({
         border: "transparent",
       },
       dark: {
+        background: "oklch(0.5007 0.0047 286.229)",
         border: "transparent",
       },
     },
@@ -335,9 +336,16 @@ export const apple = defineTheme({
     progress: { height: 8 },
     spinner: { trackOpacity: 0 },
     list: { item: { edge: "none" } },
+    // UISegmentedControl / NSSegmentedControl: the track is `tertiarySystemFill` (rgb 118 118 128 at
+    // 12% light, 24% dark) with no edge, so it reads on any ground; the selected segment is white in
+    // light and `systemGray` (#636366) in dark, a step above the track rather than a well below it.
     tabs: {
       track: {
-        face: { light: "oklch(0.946 0.004 286.3)", dark: { surface: "inset" } },
+        face: {
+          light: "oklch(0.56919 0.01523 285.906 / 0.12)",
+          dark: "oklch(0.56919 0.01523 285.906 / 0.24)",
+        },
+        edge: "none",
       },
     },
     well: { edge: "none" },
