@@ -177,34 +177,75 @@ const FILLS_THE_SCREEN: Record<string, string> = {
   "nav-stack": "a stack is the whole screen: its header rule and grouped list keep 14 points",
 };
 
+/**
+ * Derive a single-process test entry inside `shots/` when `--only` names two or more demos,
+ * keeping `narrow.test.tsx` as the single source of truth for viewport, clock, and photo rules.
+ */
+function writeBatchEntry(demosDir: string, shotsDir: string, ids: readonly string[]): string {
+  const source = fs.readFileSync(path.join(demosDir, "narrow.test.tsx"), "utf8");
+  const entry = path.join(demosDir, "shots", ".only.test.tsx");
+  const outPrefix = JSON.stringify(shotsDir);
+  const adapted = source
+    .replace(
+      'import { componentIds } from "./catalog.generated";',
+      `const componentIds = ${JSON.stringify(ids)} as const;`,
+    )
+    .replace("open(`./${id}.tsx`", "open(`../${id}.tsx`")
+    .replace("`shots/narrow/${id}.png`", `\`\${${outPrefix}}/\${id}.png\``);
+  if (
+    !adapted.includes("const componentIds =") ||
+    !adapted.includes("`../${id}.tsx`") ||
+    !adapted.includes(outPrefix)
+  ) {
+    throw new Error("narrow: failed to derive --only batch entry from narrow.test.tsx");
+  }
+  fs.writeFileSync(entry, adapted, "utf8");
+  return entry;
+}
+
 const demos = catalog().paths.demos;
 const shots = path.join(demos, "shots", "narrow");
 fs.rmSync(shots, { recursive: true, force: true });
 fs.mkdirSync(shots, { recursive: true });
 
 const only = onlyIds();
-const browserScript = softwareBrowser();
-const run = (filter?: string) =>
-  spawnSync(
-    "nsh",
-    [
-      "test",
-      "narrow.test.tsx",
-      "--target",
-      "web",
-      ...(browserScript.script ? ["--browser", browserScript.script] : []),
-      ...(filter ? ["--filter", filter] : []),
-    ],
-    { cwd: demos, stdio: "inherit" },
-  ).status ?? 1;
+const targets = only?.filter((id) => !(id in FILLS_THE_SCREEN));
+const skippedOnly = only?.filter((id) => id in FILLS_THE_SCREEN) ?? [];
+for (const id of skippedOnly) {
+  console.log(`narrow: skipped ${id} (${FILLS_THE_SCREEN[id]})`);
+}
 
 let status = 0;
-try {
-  for (const filter of only ? only.map((id) => `narrow id=${id}:`) : [undefined]) {
-    status ||= run(filter);
+if (targets === undefined || targets.length > 0) {
+  const browserScript = softwareBrowser();
+  const run = (entry: string, filter?: string) =>
+    spawnSync(
+      "nsh",
+      [
+        "test",
+        entry,
+        "--target",
+        "web",
+        ...(browserScript.script ? ["--browser", browserScript.script] : []),
+        ...(filter ? ["--filter", filter] : []),
+      ],
+      { cwd: demos, stdio: "inherit" },
+    ).status ?? 1;
+
+  let batchEntry: string | undefined;
+  try {
+    if (targets === undefined) {
+      status = run("narrow.test.tsx");
+    } else if (targets.length === 1) {
+      status = run("narrow.test.tsx", `narrow id=${targets[0]}:`);
+    } else {
+      batchEntry = writeBatchEntry(demos, shots, targets);
+      status = run(path.relative(demos, batchEntry));
+    }
+  } finally {
+    if (batchEntry) fs.rmSync(batchEntry, { force: true });
+    browserScript.done();
   }
-} finally {
-  browserScript.done();
 }
 
 /** The rows whose right margin is not bare page: `[first, last]` runs, in points. */
