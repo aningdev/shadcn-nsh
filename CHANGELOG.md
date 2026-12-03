@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- **Apple theme, closer to AppKit.** Measured against native macOS controls: a large pointer button is a capsule, control labels are regular (400), an unchecked checkbox or radio is a gray fill with no edge, a field's edge is the light separator hairline, and a progress bar is 8 points tall. Pointer heights stay 24 / 28 / 32.
+
 ### Added
 
 - **An icon can come from any set.** Every public `icon` prop (`Button`, `IconButton`, `RoundButton`, `CommandRow`, `MarkerIcon`, `SelectTrigger`, `Picker`, `TabTitle`, `TreeRow`, `Icon`, `IconLabel`) takes an `IconSource`: a lucide `IconNode`, or a string image source, such as an `nsh-icon` set's SVG `data:` URI, tinted through its alpha. `weight` and `fill`, and right-to-left mirroring, stay the node's (#714).

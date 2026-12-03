@@ -68,7 +68,7 @@ typography:
     letterSpacing: 0px
   label:
     fontSize: 14px
-    fontWeight: 500
+    fontWeight: 400
     lineHeight: 20px
     letterSpacing: 0px
   title:
@@ -216,7 +216,7 @@ Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBa
 - **`caption`**: 11px / 16px, weight 400, letter-spacing 0px
 - **`detail`**: 12px / 16px, weight 400, letter-spacing 0px
 - **`body`**: 13px / 20px, weight 400, letter-spacing 0px
-- **`label`**: 14px / 20px, weight 500, letter-spacing 0px
+- **`label`**: 14px / 20px, weight 400, letter-spacing 0px
 - **`title`**: 16px / 24px, weight 600, letter-spacing 0px
 - **`headline`**: 20px / 28px, weight 600, letter-spacing 0px
 - **`display`**: 26px / 32px, weight 600, letter-spacing 0px

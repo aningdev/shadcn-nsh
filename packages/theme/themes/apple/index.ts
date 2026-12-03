@@ -102,6 +102,7 @@ export const apple = defineTheme({
     density: { pointer: { pad: 16 }, touch: { pad: 16 } },
     item: { touch: { inset: 0, pad: 16 } },
     stroke: { hairline: 0.5 },
+    typography: { label: { fontWeight: 400 } },
   },
   elevation: {
     light: {
@@ -275,7 +276,7 @@ export const apple = defineTheme({
       corner: {
         sm: { pointer: 5, touch: "full" },
         md: { pointer: 6, touch: "full" },
-        lg: { pointer: 8, touch: "full" },
+        lg: { pointer: "full", touch: "full" },
       },
       selected: { face: { tint: "brand" }, ink: "brand" },
       secondary: { face: "surface", edge: "none" },
@@ -285,13 +286,18 @@ export const apple = defineTheme({
     badge: { corner: "full", field: { corner: "full" } },
     field: {
       ground: { dark: "surface" },
+      edge: {
+        color: { light: "border", dark: "input" },
+        bottom: { light: "border", dark: "input" },
+      },
       focus: { color: "ring" },
     },
     choice: {
       corner: { pointer: 4 },
       cell: "full",
-      face: { dark: "surface" },
+      face: { light: "muted", dark: "surface" },
       shade: "none",
+      edge: { color: "none", disabled: "none" },
     },
     switch: {
       track: { pointer: [54, 24], touch: [63, 28] },
@@ -326,6 +332,7 @@ export const apple = defineTheme({
         border: "border",
       },
     },
+    progress: { height: 8 },
     spinner: { trackOpacity: 0 },
     list: { item: { edge: "none" } },
     tabs: {
@@ -354,18 +361,6 @@ export const apple = defineTheme({
       },
       {
         fg: "field.edge",
-        bg: "card",
-        source:
-          "Apple separator is a 0.5px hairline (HIG `separator` colors); the control fill does not separate from this ground, so the edge stays below 3:1",
-      },
-      {
-        fg: "choice.edge",
-        bg: "background",
-        source:
-          "Apple separator is a 0.5px hairline (HIG `separator` colors); the control fill does not separate from this ground, so the edge stays below 3:1",
-      },
-      {
-        fg: "choice.edge",
         bg: "card",
         source:
           "Apple separator is a 0.5px hairline (HIG `separator` colors); the control fill does not separate from this ground, so the edge stays below 3:1",
