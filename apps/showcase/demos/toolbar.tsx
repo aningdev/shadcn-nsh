@@ -220,6 +220,7 @@ function Command(
     short?: string;
     text?: string;
     shortcut?: string;
+    tip?: boolean;
     disabled?: boolean;
     on?: boolean;
     onPress: () => void;
@@ -253,7 +254,10 @@ function Command(
     get disabled() {
       return props.disabled;
     },
-    tooltip: <Tip label={props.label} shortcut={props.shortcut} />,
+    tooltip:
+      !props.text && (props.shortcut || props.tip) ? (
+        <Tip label={props.label} shortcut={props.shortcut} />
+      ) : undefined,
     onPress: props.onPress,
   };
   return props.text ? (
@@ -273,6 +277,7 @@ function Mark(
     short?: string;
     text?: string;
     shortcut?: string;
+    tip?: boolean;
     pressed: boolean;
     disabled?: boolean;
     onChange: (pressed: boolean) => void;
@@ -285,7 +290,11 @@ function Mark(
       pressed={props.pressed}
       disabled={props.disabled}
       accessibilityLabel={props.label}
-      tooltip={<Tip label={props.label} shortcut={props.shortcut} />}
+      tooltip={
+        !props.text && (props.shortcut || props.tip) ? (
+          <Tip label={props.label} shortcut={props.shortcut} />
+        ) : undefined
+      }
       onChange={({ pressed: on }) => props.onChange(on)}
       text={!!props.text}
     >
@@ -515,7 +524,6 @@ function Formatting() {
               variant="ghost"
               icon={BLOCKS.find((b) => b.value === block())!.icon}
               accessibilityLabel={`Block: ${block()}`}
-              tooltip={<Tip label="Turn into" />}
             >
               <If when={pointer || terminal}>
                 <Text style={{ fontSize: toolText(), color: colors.foreground }}>{block()}</Text>
@@ -676,11 +684,7 @@ function Formatting() {
             </PopoverContent>
           </Popover>
         </ToolbarButton>
-        <ToolbarOverflow
-          accessibilityLabel="More formatting"
-          tooltip={<Tip label="More" />}
-          style={{ marginStart: "auto" }}
-        >
+        <ToolbarOverflow accessibilityLabel="More formatting" style={{ marginStart: "auto" }}>
           <Item
             label="Clear formatting"
             icon={X}
@@ -939,6 +943,7 @@ function Player() {
           glyph={repeat() === "one" ? "repeat-1" : "repeat"}
           label={`Repeat: ${repeat()}`}
           short="Repeat"
+          tip
           on={repeat() !== "off"}
           onPress={cycle}
         />

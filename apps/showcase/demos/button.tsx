@@ -77,10 +77,10 @@ import {
 } from "@/packages/ui/menu";
 import { Spinner } from "@/packages/ui/spinner";
 import { Switch } from "@/packages/ui/switch";
-import { Tooltip, TooltipTrigger } from "@/packages/ui/tooltip";
+import { tooltipBubble } from "@/packages/ui/tooltip";
 
 import { DemoPage, timers } from "../kit";
-import { Card, LastEvent, Tip } from "./actions-shared";
+import { Card, LastEvent } from "./actions-shared";
 import { CaptionRow, LabeledToggle } from "./navigation-shared";
 
 const pointer = platform.desktop;
@@ -113,13 +113,14 @@ function popOn(key: () => unknown): AnimatedValue {
 }
 
 /**
- * An icon button with its name in a tooltip (and its shortcut with a pointer). `on` keeps it
- * chosen (a favorite), its icon popping as it turns on or off.
+ * An icon button with an accessible name, and a tooltip only when `tip` or `shortcut` asks for
+ * one. `on` keeps it chosen (a favorite), its icon popping as it turns on or off.
  */
 function Tool(props: {
   icon: IconNode;
   label: string;
   shortcut?: string;
+  tip?: boolean;
   on?: boolean;
   variant?: "ghost" | "secondary" | "destructive";
   onPress: () => void;
@@ -127,21 +128,23 @@ function Tool(props: {
   const pop = popOn(() => props.on);
   const look = { selected: () => props.on, variant: props.variant };
   return (
-    <Tooltip disabled={!pointer}>
-      <TooltipTrigger>
-        <IconButton
-          accessibilityLabel={props.label}
-          variant={props.variant}
-          selected={props.on}
-          onPress={props.onPress}
-        >
-          <View style={{ transform: [{ scale: pop }] }}>
-            <Icon icon={props.icon} {...iconButtonGlyph(look)} />
-          </View>
-        </IconButton>
-      </TooltipTrigger>
-      <Tip label={props.label} shortcut={props.shortcut && pointer ? props.shortcut : undefined} />
-    </Tooltip>
+    <IconButton
+      accessibilityLabel={props.label}
+      tooltip={
+        props.shortcut || props.tip
+          ? tooltipBubble(props.label, {
+              shortcut: props.shortcut && pointer ? props.shortcut : undefined,
+            })
+          : undefined
+      }
+      variant={props.variant}
+      selected={props.on}
+      onPress={props.onPress}
+    >
+      <View style={{ transform: [{ scale: pop }] }}>
+        <Icon icon={props.icon} {...iconButtonGlyph(look)} />
+      </View>
+    </IconButton>
   );
 }
 
@@ -515,7 +518,7 @@ function Icons(props: Ctx) {
       title="Icon buttons"
       subtitle={
         pointer
-          ? "Rest the pointer on one for its name and shortcut"
+          ? "Each has a name; shortcuts and states show on hover"
           : "Each has a name for screen readers"
       }
     >
@@ -570,6 +573,7 @@ function Icons(props: Ctx) {
         <Tool
           icon={PanelLeft}
           label={pinned() ? "Hide the sidebar" : "Show the sidebar"}
+          tip
           variant="secondary"
           on={pinned()}
           onPress={() => pinned.set(!pinned())}

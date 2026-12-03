@@ -67,7 +67,6 @@ import {
   MenuSubTrigger,
   menuPopup,
 } from "@/packages/ui/menu";
-import { TooltipContent } from "@/packages/ui/tooltip";
 
 import { Caption, DemoPage } from "../kit";
 import { setAppearance } from "../theme";
@@ -678,7 +677,6 @@ function Rows(props: {
                       <MenuTrigger>
                         <View
                           accessibilityLabel={`Actions for ${file().name}`}
-                          tooltip={<TooltipContent>More actions</TooltipContent>}
                           hitSlop={8}
                           hoverStyle={menuHighlight()}
                           activeStyle={{ backgroundColor: alpha(colors.foreground, 0.1) }}
