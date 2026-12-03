@@ -513,11 +513,15 @@ let search: InputRef | undefined;
 
 ### Custom input
 
-A control of your own sits in a group as `InputGroupInput` does: give it `inputGroupControlLook`, so it draws no fill, edge or ring of its own, and the group's frame lights while it has the keys. A press on an addon puts the keys only in the group's own controls (`InputGroupInput`, `InputGroupTextarea`); a control of your own takes them from its own press.
+A group frames the fields it owns: `InputGroupInput` for one line, `InputGroupTextarea` for several.
+A control of the app's own is not a part — it keeps its own frame inside the group, as a `View`
+beside the group's fields or as its own `Input` outside the group. For an icon or a word before the
+field, `InputGroupText` sits where the control does.
 
 ```tsx
 <InputGroup>
-  <BaseInput {...inputGroupControlLook()} placeholder="Search" />
+  <InputGroupText>@</InputGroupText>
+  <InputGroupInput placeholder="handle" />
   <InputGroupAddon align="inline-end">
     <InputGroupButton size="sm" variant="default">
       Submit

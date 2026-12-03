@@ -2,6 +2,7 @@
 // icon in its header, and its caption row (a line of text with a monospaced note at the end).
 // Neither is a component of the library: the card builds on the library's `Card` and `CardAction`.
 import { colors, shape, font } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 import type { IconNode } from "lucide";
 import type { JSX, StyleProp, ViewStyle } from "nsh";
 import { Text, View, windowSize } from "nsh";
@@ -14,7 +15,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/packages/ui/card";
-import { Icon } from "@/packages/ui/lib/icons";
 
 /**
  * The gallery's card: an icon tile, a title and a subtitle, a `right` slot (a badge, a status),

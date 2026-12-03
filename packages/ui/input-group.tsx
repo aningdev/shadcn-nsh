@@ -298,7 +298,7 @@ export function InputGroupButton(props: InputGroupButtonProps) {
 }
 
 // Shared input group primitives
-// `inputGroupControlLook` stays shared for a control of the app's own in a group.
+// The group's own control look, private: `InputGroupInput` and `InputGroupTextarea` wear it.
 
 /** Options of `inputGroupLook`. */
 interface InputGroupLookOptions {
@@ -351,8 +351,8 @@ function inputGroupLook(o?: InputGroupLookOptions) {
   };
 }
 
-/** Options of `inputGroupControlLook`. */
-export interface InputGroupControlLookOptions {
+/** Options of `inputGroupControlLook` (private: the group's own controls wear it). */
+interface InputGroupControlLookOptions {
   /** Several lines: the content starts at the top and the group grows with it. */
   multiline?: Live<boolean | undefined>;
   /** More style (a width, a text style), over the look's. */
@@ -365,7 +365,7 @@ export interface InputGroupControlLookOptions {
  * no edge and no focus ring, because the group around it draws them. Its height is a lone field's
  * less the group's edge, so a group around one control is as tall as an `Input`.
  */
-export function inputGroupControlLook(o?: InputGroupControlLookOptions) {
+function inputGroupControlLook(o?: InputGroupControlLookOptions) {
   return {
     get style(): InputStyle {
       return {

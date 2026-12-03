@@ -20,11 +20,11 @@ import { cssMotion } from "./lib/motion";
 /** How tall a title bar is when the window reports no height of its own. */
 export const TITLE_BAR_HEIGHT = 40;
 
-/** The side of a traffic light. */
-export const TRAFFIC_LIGHT = 12;
+/** The side of a traffic light: the window controls' own geometry, private to this bar. */
+const TRAFFIC_LIGHT = 12;
 
-/** How wide a caption button is: the bar's height, a little wider. */
-export const CAPTION_BUTTON = 46;
+/** How wide a caption button is: the bar's height, a little wider; private to this bar. */
+const CAPTION_BUTTON = 46;
 
 /** A window's controls as the platform draws them: `traffic-lights`, macOS's three discs at the
  * leading end of the bar; `caption`, Windows' and Linux's cells at its trailing end. */

@@ -12,11 +12,9 @@ import {
 import type { JSX } from "nsh";
 import { Scroll, Text, View } from "nsh";
 
-import { density } from "@/packages/ui/lib/sizes";
-import { sectionSurface } from "@/packages/ui/lib/surface";
-
 import { PAGE_WIDTH } from "../kit";
 import { desktop, paneWidth } from "../layout";
+import { density, sectionSurface } from "../look";
 import { Appear } from "./apps-shared";
 
 /** The gallery's photographs: one set for every demo, so a session downloads few images. */

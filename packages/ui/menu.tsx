@@ -39,7 +39,7 @@ import {
   popupTriggerButton,
 } from "./button";
 import { disabledStyle } from "./lib/feedback";
-import { ChevronLeft, ChevronRight, Icon } from "./lib/icons";
+import { ChevronLeft, ChevronRight, Icon, type IconSource } from "./lib/icons";
 import {
   backdrop,
   MenuMark,
@@ -134,6 +134,8 @@ export type MenuContentProps = Omit<
   BaseMenuProps,
   "trigger" | "open" | "defaultOpen" | "onOpenChange" | "onOpen" | "onClose" | "onCancel"
 > & {
+  /** Least popup width in points, where the theme draws a popup (its own 200 when left out). */
+  minWidth?: number;
   children?: JSX.Element;
 };
 
@@ -168,6 +170,13 @@ export type MenuItemProps = Omit<BaseMenuItemProps, "children"> & {
   /** The label starts where a checkable row's does, so a plain row lines up with the checkable
    * rows of its menu (shadcn's `inset`). */
   inset?: boolean;
+  /** An icon before the label, in `menuItemGlyph`'s size and ink: a lucide `IconNode`, or an
+   * image source, such as a set's SVG `data:` URI. Drawn for a string label or none; custom
+   * children are drawn as given. */
+  icon?: IconSource;
+  /** A second line under a string label, in `menuItemNote`'s type and color, the column as wide
+   * as the row's free width; custom children keep their own layout. */
+  description?: string;
 };
 
 /** A row with a checkbox: `checked` shows a check. */
@@ -374,6 +383,9 @@ export function MenuContent(props: MenuContentProps) {
     get side() {
       return (props.placement ?? "bottom") as PopupSide;
     },
+    get minWidth() {
+      return props.minWidth;
+    },
   });
   return (
     <BaseMenu
@@ -406,6 +418,8 @@ export function MenuItem(props: MenuItemProps) {
   const [, rest] = split(props, [
     "children",
     "inset",
+    "icon",
+    "description",
     "indicator",
     "style",
     "hoverStyle",
@@ -437,8 +451,38 @@ export function MenuItem(props: MenuItemProps) {
       activeStyle={[look.activeStyle, props.activeStyle ?? null]}
       disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
     >
-      <AsText style={menuItemLabel({ destructive: props.destructive })}>{props.children}</AsText>
+      {menuItemContent(props)}
     </BaseMenuItem>
+  );
+}
+
+/**
+ * What a row draws: a string label (or none) with an `icon` or a `description` becomes the icon and
+ * a column of `menuItemLabel` over `menuItemNote`; anything else is the label's text, as before.
+ *
+ * The item's own look already lays its children out in a row with `ROW_GAP`, so the column only
+ * takes the free width (`flex: 1`, `minWidth: 0`): a long description cannot widen the popup.
+ */
+function menuItemContent(props: MenuItemProps) {
+  // Read once, here where the content is drawn (`MenuShortcut` reads in the same shape).
+  const kids = props.children;
+  const destructive = { destructive: props.destructive };
+  if (
+    !(typeof kids === "string" || kids == null) ||
+    (!props.icon && props.description === undefined)
+  ) {
+    return <AsText style={menuItemLabel(destructive)}>{kids}</AsText>;
+  }
+  return (
+    <>
+      {props.icon ? <Icon icon={props.icon} {...menuItemGlyph(destructive)} /> : null}
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={menuItemLabel(destructive)}>{kids}</Text>
+        {props.description ? (
+          <Text style={menuItemNote(destructive)}>{props.description}</Text>
+        ) : null}
+      </View>
+    </>
   );
 }
 
@@ -738,8 +782,8 @@ export function menuPopup(o?: MenuPopupOptions) {
   };
 }
 
-/** A separator between a menu's groups (`<MenuSeparator style={menuSeparator()} />`): a groove, a hairline with a lip of light under it (`surface("inset")`). */
-export function menuSeparator(): ViewStyle {
+/** A separator between groups, drawn by `MenuSeparator` (the public part): a groove, a hairline with a lip of light under it (`surface("inset")`). */
+function menuSeparator(): ViewStyle {
   return {
     height: stroke.hairline,
     marginTop: 4,

@@ -20,6 +20,8 @@ import {
   Combobox as BaseCombobox,
   type ComboboxProps as BaseComboboxProps,
   type OpenChangeReason,
+  type SelectEntry,
+  type SelectGroup,
   type SelectItem as SelectItemData,
 } from "nsh/base";
 import { t } from "nsh/i18n";
@@ -555,12 +557,55 @@ export function ComboboxContent(props: ComboboxContentProps) {
   );
 }
 
-/** What the list shows while the query matches nothing. */
+/**
+ * What the list shows while the query matches nothing, as `empty` draws it, or as a child of
+ * `ComboboxContent` (`ctx.empty`, which the content prefers over its `empty` prop).
+ */
 export function ComboboxEmpty(props: ComboboxEmptyProps) {
   const ctx = useCombobox();
   const label = props.children ?? t("ui.noResults");
   ctx.empty.set(() => <ListboxEmpty label={label} />);
   return null;
+}
+
+// List parts
+// The rows, the group headers and the empty note: `renderItem`, `renderGroup` and `empty`, without
+// reaching `lib/`.
+
+/** The props of `ComboboxOption`: the fields of a row's content. */
+export type ComboboxOptionProps = {
+  /** The entry the list hands `renderItem`: its `title` is the row's label, bolder while
+   * chosen. */
+  item: SelectEntry;
+  /** A trailing note (a count, a shortcut), in the note's type and color. */
+  note?: string;
+  /** Drawn before the title: a flag, a dot, a face, an `Icon`. */
+  lead?: JSX.Element;
+  /** A second line under the title, the row taller for it. */
+  detail?: string;
+};
+
+/**
+ * A row of the list, as `renderItem` draws it by default: the title, bolder while chosen
+ * (`group-selected:`), `lead` before it, `detail` under it and `note` after it.
+ *
+ * ```tsx
+ * <ComboboxContent renderItem={(item) => <ComboboxOption item={item} detail={places[item.value]} />} />
+ * ```
+ */
+export function ComboboxOption(props: ComboboxOptionProps) {
+  return <OptionRow item={props.item} note={props.note} lead={props.lead} detail={props.detail} />;
+}
+
+/** The props of `ComboboxGroupLabel`. */
+export type ComboboxGroupLabelProps = {
+  /** The group the list hands `renderGroup`, named as `ComboboxLabel` named it. */
+  group: SelectGroup;
+};
+
+/** A group's header, as `renderGroup` draws it by default. */
+export function ComboboxGroupLabel(props: ComboboxGroupLabelProps) {
+  return <ListboxHeader group={props.group} />;
 }
 
 /** A section of options: its items take `ComboboxLabel`'s name as their group. */

@@ -3,6 +3,7 @@
 // They are rebuilt here rather than reused from another batch's shared file, so this batch owns
 // what it draws. Colors come from the theme only, never a literal.
 import { alpha, colors, toneColor, type Tone, font } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 import { ChevronRight, type IconNode } from "lucide";
 import type { JSX, TextStyle } from "nsh";
 import { Text, View } from "nsh";
@@ -16,8 +17,8 @@ import {
   CardTitle,
 } from "@/packages/ui/card";
 import { ItemMedia } from "@/packages/ui/item";
-import { Icon } from "@/packages/ui/lib/icons";
-import { density } from "@/packages/ui/lib/sizes";
+
+import { density } from "../look";
 
 /** A card of the gallery's shape: a title and a quieter subtitle, a slot on the trailing edge of
  * the head (a badge, a control), then the scene. `kit`'s `DemoCard` has no trailing slot. */

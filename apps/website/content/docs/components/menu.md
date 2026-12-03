@@ -79,18 +79,22 @@ element child); `accessibilityLabel` (or a string child) names it, and the open 
 <MenuTrigger variant="ghost" size="icon" icon={Ellipsis} accessibilityLabel="More actions" />
 ```
 
-### A line under the label
+### An icon and a line under the label
 
-A row's height in the size table is its least: give it a `View` holding its label and a note under it (`menuItemNote`) and the row grows to hold both, growing over the theme's row inset so it never touches the row after it. A neighbour with one line keeps the one-line height.
+`icon` draws a row's leading glyph (`menuItemGlyph`'s size and ink, the danger tone with
+`destructive`), and `description` a second line under a string label (`menuItemNote`'s). The row
+grows to hold both, keeping its least height; a neighbour with one line keeps the one-line height.
+The description takes the row's free width, so a long one wraps under its own label rather than
+widening the popup.
 
 ```tsx
-<MenuItem onSelect={() => {}}>
-  <View style={{ flexGrow: 1, flexShrink: 1, gap: 2 }}>
-    <Text style={menuItemLabel()}>Open…</Text>
-    <Text style={menuItemNote()}>A file, a folder or a link</Text>
-  </View>
+<MenuItem icon={FolderOpen} description="A file, a folder or a link" onSelect={open}>
+  Open…
 </MenuItem>
 ```
+
+A row drawn with children of its own keeps them as given: build the column yourself
+(`menuItemLabel` over `menuItemNote`) and the icon is not added.
 
 ### A destructive item
 
@@ -162,7 +166,9 @@ A string child is the row's label and its name for screen readers; `accessibilit
 
 ## API
 
-Looks are `menuItemLook`, `menuItemLabel`, `menuItemNote`, `menuItemGlyph`, `menuPopup`, `menuSeparator` and `menuHighlight`; `menuItemSize.height` is a row's least height, not its height; `SubmenuRow` and `SubmenuBack` draw a submenu's row and its touch back row. Every prop of [`nsh/base` Menu](https://nsh.dev/elements/menu) on `MenuContent` passes through except open state and `trigger`. There is no radio-group part: a `MenuGroup` holds the rows, and each `MenuRadioItem` carries its own `checked`. `MenuCheckboxItem` and `MenuRadioItem` are controlled only (nsh/base): the app owns `checked`, passes it back in `onChange`, and reads the row's choice from `onSelect`.
+Looks are `menuItemLook`, `menuItemLabel`, `menuItemNote`, `menuItemGlyph`, `menuPopup` and
+`menuHighlight`; `menuItemSize.height` is a row's least height, not its height; `SubmenuRow` and
+`SubmenuBack` draw a submenu's row and its touch back row. Every prop of [`nsh/base` Menu](https://nsh.dev/elements/menu) on `MenuContent` passes through except open state and `trigger`. There is no radio-group part: a `MenuGroup` holds the rows, and each `MenuRadioItem` carries its own `checked`. `MenuCheckboxItem` and `MenuRadioItem` are controlled only (nsh/base): the app owns `checked`, passes it back in `onChange`, and reads the row's choice from `onSelect`.
 
 `menuIsPopup()` answers what a menu drawn by hand asks before it lays its rows out: a popup at its
 trigger, or a sheet. Read it in a getter or a binding — an iPad's window can be resized across it.
@@ -171,8 +177,8 @@ trigger, or a sheet. Read it in a getter or a binding — an iPad's window can b
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `Menu`             | `open`, `defaultOpen`, `onOpenChange({ open, reason })`, `onOpen`, `onClose`, `onCancel`                                     | Open state and the trigger slot                                                                            |
 | `MenuTrigger`      | every `Button` prop but `children`; `size` adds `"icon"`                                                                     | Registers the trigger; a string child is a `Button`, `size="icon"` a square one, an element is the trigger |
-| `MenuContent`      | every `nsh/base` Menu prop but open state and `trigger`; defaults bottom / start / 4                                         | The popup or sheet                                                                                         |
-| `MenuItem`         | every `nsh/base` MenuItem prop (`destructive` included); `inset`; a string child is the label                                | A row                                                                                                      |
+| `MenuContent`      | every `nsh/base` Menu prop but open state and `trigger`; `minWidth`; defaults bottom / start / 4                             | The popup or sheet                                                                                         |
+| `MenuItem`         | every `nsh/base` MenuItem prop (`destructive` included); `inset`, `icon`, `description`; a string child is the label         | A row                                                                                                      |
 | `MenuCheckboxItem` | as `MenuItem`, plus `checked`                                                                                                | A checkable row                                                                                            |
 | `MenuRadioItem`    | as `MenuItem`, plus `checked`                                                                                                | One of a group                                                                                             |
 | `MenuLabel`        | `children`, `inset`; every `nsh` text prop                                                                                   | A group's title                                                                                            |
@@ -229,6 +235,7 @@ trigger, or a sheet. Read it in a getter or a binding — an iPad's window can b
 
 | Prop       | Type          | Default |
 | ---------- | ------------- | ------- |
+| `minWidth` | `number`      |         |
 | `children` | `JSX.Element` |         |
 
 <!-- /api -->
@@ -248,10 +255,12 @@ trigger, or a sheet. Read it in a getter or a binding — an iPad's window can b
 
 <!-- api:MenuItem -->
 
-| Prop       | Type                    | Default |
-| ---------- | ----------------------- | ------- |
-| `children` | `string \| JSX.Element` |         |
-| `inset`    | `boolean`               |         |
+| Prop          | Type                    | Default |
+| ------------- | ----------------------- | ------- |
+| `children`    | `string \| JSX.Element` |         |
+| `inset`       | `boolean`               |         |
+| `icon`        | `IconSource`            |         |
+| `description` | `string`                |         |
 
 <!-- /api -->
 

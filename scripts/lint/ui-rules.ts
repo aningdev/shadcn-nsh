@@ -88,13 +88,6 @@ export const allowlist: Allowance[] = [
       "the icon button's whole style API: `ColorPicker` composes its swatches with it; an app composes `IconButton` instead",
   },
   {
-    file: "packages/ui/input-group.tsx",
-    rule: "private-look",
-    match: "inputGroupControlLook",
-    reason:
-      "an app's own control inside an `InputGroup` spreads it, so it wears the group without its own frame (input-group docs)",
-  },
-  {
     file: "packages/ui/menu.tsx",
     rule: "private-look",
     match: "menuItemLook",

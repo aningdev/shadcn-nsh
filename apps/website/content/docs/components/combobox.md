@@ -168,19 +168,21 @@ chevron with no text of its own).
 
 ## API
 
-The root owns the open flag and the chosen values; `ComboboxContent` mounts [`nsh/base` Combobox](https://nsh.dev/elements/combobox) and every base prop passes through except those, the query (`query`, `defaultQuery`, `onQueryChange`) among them: the field holds no query of its own beyond what the base keeps. The combobox look, `listboxProps` and `OptionRow` fill the field, the popup and the rows by default.
+The root owns the open flag and the chosen values; `ComboboxContent` mounts [`nsh/base` Combobox](https://nsh.dev/elements/combobox) and every base prop passes through except those, the query (`query`, `defaultQuery`, `onQueryChange`) among them: the field holds no query of its own beyond what the base keeps. The combobox look and `listboxProps` fill the field and the popup by default; `ComboboxOption`, `ComboboxGroupLabel` and `ComboboxEmpty` are the rows, the headers and the empty note an app draws itself in `renderItem`, `renderGroup` and `empty`.
 
-| Part              | Props                                                                                                                                                                                                               | Description                                                                                                                            |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `Combobox`        | `value` / `defaultValue` (`string \| null`, or `string[]` with `multiple`), `multiple`, `open` / `defaultOpen`, `disabled`, `cleanable`, `placeholder`, `onChange`, `onOpenChange`, `onOpen`, `onClose`, `onCancel` | The root: one value, or several when `multiple` is set. `onChange` follows that: `{ value: string \| null }` or `{ value: string[] }`. |
-| `ComboboxTrigger` | a `Button`'s props (`children`, `variant`, `size`, `icon`, `busy`, `disabled`, `class`, `classList`, `style`, `testID`, the accessibility ones)                                                                     | The disclosure at the field's end (a `ComboToggle` by default).                                                                        |
-| `ComboboxContent` | `items` (instead of `ComboboxItem` children), `minWidth`, `children`                                                                                                                                                | The field and the list anchored to it; it mounts `nsh/base` Combobox.                                                                  |
-| `ComboboxItem`    | `value`, `disabled`, `group`, `children` (a string is its title)                                                                                                                                                    | One choice in the list.                                                                                                                |
-| `ComboboxChips`   | `children`: a `(value) => JSX.Element` that draws each one, a `ComboboxChip` by default                                                                                                                             | The chosen values as chips at the field's start (NSH's `prefix`).                                                                      |
-| `ComboboxChip`    | `value`, `children` (its text, the item's title by default), `lead`, `showRemove` (default `true`), and every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                           | One value's chip. It has to sit inside `<Combobox>`.                                                                                   |
-| `ComboboxGroup`   | `children`, and every view prop                                                                                                                                                                                     | A section of the list.                                                                                                                 |
-| `ComboboxLabel`   | `children` (a string)                                                                                                                                                                                               | A section's name.                                                                                                                      |
-| `ComboboxEmpty`   | `children` (the message)                                                                                                                                                                                            | What the list shows while the query matches nothing.                                                                                   |
+| Part                 | Props                                                                                                                                                                                                               | Description                                                                                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `Combobox`           | `value` / `defaultValue` (`string \| null`, or `string[]` with `multiple`), `multiple`, `open` / `defaultOpen`, `disabled`, `cleanable`, `placeholder`, `onChange`, `onOpenChange`, `onOpen`, `onClose`, `onCancel` | The root: one value, or several when `multiple` is set. `onChange` follows that: `{ value: string \| null }` or `{ value: string[] }`. |
+| `ComboboxTrigger`    | a `Button`'s props (`children`, `variant`, `size`, `icon`, `busy`, `disabled`, `class`, `classList`, `style`, `testID`, the accessibility ones)                                                                     | The disclosure at the field's end (a `ComboToggle` by default).                                                                        |
+| `ComboboxContent`    | `items` (instead of `ComboboxItem` children), `minWidth`, `children`                                                                                                                                                | The field and the list anchored to it; it mounts `nsh/base` Combobox.                                                                  |
+| `ComboboxItem`       | `value`, `disabled`, `group`, `children` (a string is its title)                                                                                                                                                    | One choice in the list.                                                                                                                |
+| `ComboboxChips`      | `children`: a `(value) => JSX.Element` that draws each one, a `ComboboxChip` by default                                                                                                                             | The chosen values as chips at the field's start (NSH's `prefix`).                                                                      |
+| `ComboboxChip`       | `value`, `children` (its text, the item's title by default), `lead`, `showRemove` (default `true`), and every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                           | One value's chip. It has to sit inside `<Combobox>`.                                                                                   |
+| `ComboboxGroup`      | `children`, and every view prop                                                                                                                                                                                     | A section of the list.                                                                                                                 |
+| `ComboboxLabel`      | `children` (a string)                                                                                                                                                                                               | A section's name.                                                                                                                      |
+| `ComboboxEmpty`      | `children` (the message)                                                                                                                                                                                            | What the list shows while the query matches nothing.                                                                                   |
+| `ComboboxOption`     | `item`, `note`, `lead`, `detail`                                                                                                                                                                                    | A row, for `renderItem`.                                                                                                               |
+| `ComboboxGroupLabel` | `group`                                                                                                                                                                                                             | A group's header, for `renderGroup`.                                                                                                   |
 
 ### ComboboxSingle
 
@@ -273,6 +275,29 @@ The root owns the open flag and the chosen values; `ComboboxContent` mounts [`ns
 | Prop       | Type     | Default |
 | ---------- | -------- | ------- |
 | `children` | `string` |         |
+
+<!-- /api -->
+
+### ComboboxOption
+
+<!-- api:ComboboxOption -->
+
+| Prop     | Type          | Default |
+| -------- | ------------- | ------- |
+| `item`   | `SelectEntry` |         |
+| `note`   | `string`      |         |
+| `lead`   | `JSX.Element` |         |
+| `detail` | `string`      |         |
+
+<!-- /api -->
+
+### ComboboxGroupLabel
+
+<!-- api:ComboboxGroupLabel -->
+
+| Prop    | Type          | Default |
+| ------- | ------------- | ------- |
+| `group` | `SelectGroup` |         |
 
 <!-- /api -->
 
