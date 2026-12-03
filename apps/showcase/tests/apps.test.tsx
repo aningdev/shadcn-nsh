@@ -5,9 +5,9 @@
 import { expect, open, test } from "nsh/test";
 
 /** A desktop window: the navigation column and the chosen demo beside it. */
-const wide = { platform: "macos", width: 1024, height: 700 } as const;
+const wide = { platform: "macos", width: 1024, height: 700, clock: {} } as const;
 /** A phone: the index, demos pushed onto its stack. */
-const phone = { platform: "ios", width: 390, height: 844 } as const;
+const phone = { platform: "ios", width: 390, height: 844, clock: {} } as const;
 
 type App = Awaited<ReturnType<typeof open>>;
 
@@ -29,19 +29,17 @@ test("Stocks: the market ticks, filters, opens breadth and pauses", async () => 
   await show(app, "Stocks", "Composite");
   // A tick every 50 ms: half a second later the same screen says something else.
   const before = app.texts().join("|");
-  await app.wait(600);
+  await app.clock!.runFor(600);
   expect(app.texts().join("|")).not.toBe(before);
   // Breadth opens under the strip, with the sectors the issues are in, and closes again.
   await app.press("label:Show breadth");
   await app.waitFor("label:Hide breadth");
-  await app.wait(300);
-  expect(app.texts()).toContain("Technology");
+  await app.waitFor("text:Technology");
   expect(app.texts()).toContain("Industrials");
   await app.press("label:Hide breadth");
   // The filters re-sort the list: a gainer and a loser are counted, and the active ones are ten.
   await app.press("text:Gainers");
-  await app.wait(400);
-  expect(app.texts()).toContain("Active");
+  await app.waitFor("text:Active");
   // Pausing stops the market, and both of its round buttons then offer to resume it (the strip's
   // and the stock's).
   await app.press("label:Pause the market >> nth=0");
@@ -113,10 +111,10 @@ test("AI Chat: a reasoning line counts, then reads what it took and opens onto i
   expect(app.texts().some((text) => text.startsWith("Thought for"))).toBe(true);
   const wasOpen = reads();
   await app.press("label:Reasoning");
-  await app.wait(400);
+  await app.waitUntil(() => reads() === !wasOpen);
   expect(reads()).toBe(!wasOpen);
   await app.press("label:Reasoning");
-  await app.wait(400);
+  await app.waitUntil(() => reads() === wasOpen);
   expect(reads()).toBe(wasOpen);
 });
 
@@ -167,7 +165,7 @@ test("every App draws in the dark and the shadcn palette", async () => {
   await app.setColorScheme("dark");
   await app.press("label:App settings");
   await app.press("text:shadcn/ui");
-  await app.wait(300);
+  await app.waitUntil(() => app.storage()["palette"] === "shadcn");
   for (const [name, marker] of TOURS) {
     await app.press(`label:${name}`);
     await app.waitFor(`text:${marker}`);
