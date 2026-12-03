@@ -1,6 +1,7 @@
 import {
   activeSpec,
   buttonCorner,
+  control,
   controlHeight,
   currentTheme,
   defineTheme,
@@ -18,7 +19,6 @@ import { mount, Text, View } from "nsh";
 
 import nshGallery from "../../../packages/theme/themes/nsh-gallery/index";
 import { Button } from "../../../packages/ui";
-import { fieldFrame } from "../../../packages/ui/lib/field-look";
 
 /** A temporary theme with other corner roles, control heights, line widths and fades. */
 const reshaped = defineTheme({
@@ -56,7 +56,7 @@ function App() {
     <View>
       <Text>{`roles=${shape.control}|${shape.container}|${shape.modal}|${buttonCorner("default")}`}</Text>
       <Text>{`dialog=${rounded(shape.modal).borderRadius}|${surfaceBorderWidth(surface("modal").style.borderColor as string | undefined)}`}</Text>
-      <Text>{`field=${fieldFrame(undefined).borderRadius}|${fieldFrame(undefined).borderWidth}`}</Text>
+      <Text>{`field=${control("field").radius}|${control("field").width}`}</Text>
       <Text>{`concentric=${rounded(shape.control, 3).borderRadius}|${rounded(shape.control, 99).borderRadius}`}</Text>
       <Text>{`fade=${feedback.disabled.contentOpacity}|${feedback.passive.pressedOpacity}|${String(activeSpec().feedback.disabled.replaceFace)}`}</Text>
       <Text>{`sizes=${controlHeight.sm}|${controlHeight.lg}|${iconSize.md}|${hitTarget()}|${stroke.hairline}|${stroke.control}`}</Text>

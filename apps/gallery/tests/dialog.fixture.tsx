@@ -9,7 +9,6 @@ import {
   DialogFooter,
   DialogTitle,
   DialogTrigger,
-  dialogPage,
 } from "../../../packages/ui/dialog";
 
 /** A body longer than any window shows: the shell's scroll and its height cap are what make it fit. */
@@ -89,7 +88,6 @@ function App() {
           <Text>Presented body</Text>
         </DialogContent>
       </Dialog>
-      <View testID="page-view" style={[{ height: 20 }, dialogPage()]} />
     </View>
   );
 }

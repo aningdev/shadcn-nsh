@@ -7,7 +7,6 @@ import {
   AccordionPanel,
   AccordionTrigger,
 } from "../../../packages/ui/accordion";
-import { RowLabel } from "../../../packages/ui/lib/rows";
 
 function App() {
   // `nsh/base`'s accordion holds no state of its own: the app owns the open values and follows them.
@@ -19,7 +18,10 @@ function App() {
           <AccordionHeader>
             <AccordionTrigger first>
               <Text>★</Text>
-              <RowLabel label="Rich row" detail="an icon, the title, the chevron after them" />
+              <View style={{ flexDirection: "column", alignItems: "flex-start", gap: 2 }}>
+                <Text>Rich row</Text>
+                <Text>an icon, the title, the chevron after them</Text>
+              </View>
             </AccordionTrigger>
           </AccordionHeader>
           <AccordionPanel>

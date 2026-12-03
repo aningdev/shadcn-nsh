@@ -5,7 +5,6 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from "../../../packages/ui/collapsible";
-import { RowLabel } from "../../../packages/ui/lib/rows";
 
 function App() {
   const open = signal(false);
@@ -14,7 +13,10 @@ function App() {
       <Collapsible>
         <CollapsibleTrigger first chevron="down">
           <Text>★</Text>
-          <RowLabel label="Trash" detail="Emptied after 30 days" />
+          <View style={{ flexDirection: "column", alignItems: "flex-start", gap: 2 }}>
+            <Text>Trash</Text>
+            <Text>Emptied after 30 days</Text>
+          </View>
         </CollapsibleTrigger>
         <CollapsibleContent>
           <Text>Nothing in it.</Text>

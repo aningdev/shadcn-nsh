@@ -4,6 +4,7 @@
  * direction (`paddingStart`, `marginStart`, an icon before its label, the first crumb) moves with
  * it.
  */
+import { Search } from "lucide";
 import { mount, View } from "nsh";
 
 import {
@@ -20,7 +21,6 @@ import {
   InputGroupInput,
   InputGroupText,
 } from "../../../packages/ui/input-group";
-import { Search } from "../../../packages/ui/lib/icons";
 
 /** One panel's views in a direction: `prefix` names them, `<prefix>-row`, `<prefix>-lead`, ... */
 function Panel(props: { dir: "ltr" | "rtl"; prefix: string }) {

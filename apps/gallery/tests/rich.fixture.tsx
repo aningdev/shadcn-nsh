@@ -2,7 +2,6 @@ import { Text, View, mount, signal } from "nsh";
 import { ColorPicker, ColorSwatch } from "nsh/base";
 
 import { ColorPanel, DiffView, TextView } from "../../../packages/ui";
-import { fieldLook } from "../../../packages/ui/lib/field-look";
 
 function App() {
   const color = signal("none");
@@ -10,15 +9,8 @@ function App() {
   const link = signal("none");
   const stats = signal("none");
   const fill = signal("#336699ff");
-  const fieldMotion = () => {
-    const s = fieldLook().style;
-    return s.transitionProperty === "none"
-      ? "none|0"
-      : `${s.transitionProperty ?? ""}|${s.transitionDuration ?? ""}`;
-  };
   return (
     <View style={{ padding: 12, gap: 8 }}>
-      <Text>{`motion=${fieldMotion()}`}</Text>
       <ColorPicker
         value={fill()}
         onChange={({ value, formatted }) => {

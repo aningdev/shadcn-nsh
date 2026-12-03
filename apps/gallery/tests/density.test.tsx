@@ -59,8 +59,13 @@ test("a popover's padding and a dialog's type grow on a touch screen", async () 
   };
   expect(padding(desktop)).toBe(14);
   expect(padding(touch)).toBe(16);
-  expect(find(desktop.texts(), "type=")).toBe("17|13|20");
-  expect(find(touch.texts(), "type=")).toBe("20|15|20");
+  const type = (app: Awaited<ReturnType<typeof open>>) => {
+    const title = app.spanStyle("text:Calendar");
+    const body = app.spanStyle("text:Week of May 12.");
+    return `${title.fontSize}|${body.fontSize}|${body.lineHeight}`;
+  };
+  expect(type(desktop)).toBe("17|13|20");
+  expect(type(touch)).toBe("20|15|20");
 });
 
 test("a menu row is the theme's step under a row, its label a type role and its icon the middle one", async () => {

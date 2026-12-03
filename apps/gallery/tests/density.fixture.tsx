@@ -1,10 +1,13 @@
-import { control, hitTarget } from "@shadcn-nsh/theme";
+import { control, controlHeight, feedback, font, hitTarget, iconSize } from "@shadcn-nsh/theme";
 import { mount, platform, Text, View } from "nsh";
 
 import {
   Button,
   Checkbox,
-  menuItemSize,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
   Popover,
   PopoverContent,
   RadioGroup,
@@ -12,8 +15,6 @@ import {
   Switch,
   Toggle,
 } from "../../../packages/ui";
-import { choiceHitSlop } from "../../../packages/ui/lib/choice";
-import { dialogText, dialogTitle } from "../../../packages/ui/lib/popup";
 
 /** Knob travel a switch's thumb class is built from: the track less the knob and the gap at both ends. */
 function travel(small = false) {
@@ -36,10 +37,11 @@ function slop() {
   return { top: v, bottom: v, left: h, right: h };
 }
 
+/** A lone box's slop by size: the theme's hit target less the box, halved. */
+const slopOf = (scale: number) =>
+  feedback.touchSlop(Math.round(control("choice").box * scale)) ?? "none";
+
 function App() {
-  const title = dialogTitle();
-  const body = dialogText();
-  const row = menuItemSize;
   return (
     <View>
       {/* A lone box and ring take `choiceHitSlop`: the slop by size, read from the theme. */}
@@ -47,7 +49,7 @@ function App() {
       <RadioGroup accessibilityLabel="Lone choice">
         <RadioGroupItem accessibilityLabel="Lone ring" checked={false} />
       </RadioGroup>
-      <Text>{`choice=${[0.8, 1, 1.25].map((scale) => choiceHitSlop(scale) ?? "none").join("|")}`}</Text>
+      <Text>{`choice=${[0.8, 1, 1.25].map(slopOf).join("|")}`}</Text>
       <Text>{`desktop=${platform.desktop}`}</Text>
       <Button testID="button" variant="secondary">
         Button
@@ -65,10 +67,13 @@ function App() {
           <View testID="popover-content" style={{ width: 10, height: 10 }} />
         </PopoverContent>
       </Popover>
-      <Text style={title}>Calendar</Text>
-      <Text style={body}>Week of May 12.</Text>
-      <Text>{`type=${title.fontSize}|${body.fontSize}|${body.lineHeight}`}</Text>
-      <Text>{`menu=${row.height}|${row.font}|${row.note}|${row.icon}`}</Text>
+      <Dialog defaultOpen>
+        <DialogContent animation="none">
+          <DialogTitle>Calendar</DialogTitle>
+          <DialogDescription>Week of May 12.</DialogDescription>
+        </DialogContent>
+      </Dialog>
+      <Text>{`menu=${controlHeight.md}|${font.size("body")}|${font.size("detail")}|${iconSize.md}`}</Text>
     </View>
   );
 }

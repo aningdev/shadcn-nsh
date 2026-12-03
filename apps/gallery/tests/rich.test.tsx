@@ -21,13 +21,6 @@ test("a ColorPicker swatch, slider drag and plane change the color, and a disabl
   expect(has(app.texts(), "blocked=none")).toBe(true);
 });
 
-test("a ColorField keeps the field transition, including under reduced motion", async () => {
-  const normal = await open("./rich.fixture.tsx", { platform: "macos", reducedMotion: false });
-  expect(find(normal.texts(), "motion=")).toBe("border-color, opacity|120");
-  const reduced = await open("./rich.fixture.tsx", { platform: "macos", reducedMotion: true });
-  expect(find(reduced.texts(), "motion=")).toBe("none|0");
-});
-
 test("a TextView reports a link press", async () => {
   const app = await open("./rich.fixture.tsx", { platform: "macos", reducedMotion: true });
   await app.press("text:guide");

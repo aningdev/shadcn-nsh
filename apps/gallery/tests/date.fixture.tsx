@@ -11,20 +11,10 @@ import {
   Picker,
   TimeField,
 } from "../../../packages/ui";
-import { fieldSize } from "../../../packages/ui/lib/field-look";
-import { listboxPopup } from "../../../packages/ui/lib/listbox";
-
-function popupChrome() {
-  const p = listboxPopup();
-  if (platform.desktop) {
-    return `popup|${p.paddingHorizontal}|${p.paddingVertical}|none`;
-  }
-  return `sheet|${p.borderTopLeftRadius}|${p.borderTopRightRadius}|${p.maxHeight}|${p.paddingHorizontal}|${p.paddingBottom}`;
-}
 
 function pickerSize() {
   // Height is the shared field's. A pointer trigger is at least 180 wide; a touch one is not.
-  return `${fieldSize.height}|${platform.desktop ? 180 : 0}`;
+  return `${controlHeight.md}|${platform.desktop ? 180 : 0}`;
 }
 
 function App() {
@@ -47,7 +37,6 @@ function App() {
         testID="due-date-size"
         accessibilityLabel="Due date size"
       />
-      <Text>popup={popupChrome()}</Text>
       <Calendar
         value={day()}
         disabledMatcher={(date) => date === "2026-03-16"}

@@ -11,7 +11,6 @@ import {
   TableRow,
   ProgressStep,
   ProgressSteps,
-  progressSweep,
 } from "../../../packages/ui";
 
 function App() {
@@ -23,7 +22,6 @@ function App() {
   const picked = signal("");
   const step = signal(0);
   const stateOf = (i: number) => (i < step() ? "done" : i === step() ? "current" : "upcoming");
-  const sweep = progressSweep();
   const pointer = platform.desktop;
   const thumb = pointer ? 14 : 20;
   const railH = pointer ? 6 : 8;
@@ -36,7 +34,6 @@ function App() {
         style={{ width: 200 }}
         value={sent()}
         indeterminate={busy()}
-        sweep={sweep}
         accessibilityLabel="Upload"
       />
       <Text>{`sent=${sent()}`}</Text>

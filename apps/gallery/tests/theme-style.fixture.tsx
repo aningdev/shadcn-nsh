@@ -1,9 +1,16 @@
-import { cornerCurve, defineTheme, feedback, follow, motion, selectTheme } from "@shadcn-nsh/theme";
+import {
+  cornerCurve,
+  defineTheme,
+  feedback,
+  follow,
+  metrics,
+  motion,
+  selectTheme,
+} from "@shadcn-nsh/theme";
 import { mount, signal, Text, View } from "nsh";
 
 import { nshGallery } from "../../../packages/theme/themes/nsh-gallery/index";
 import { Button } from "../../../packages/ui";
-import { controlSize, density } from "../../../packages/ui/lib/sizes";
 
 /** The build-time theme with other style data: a taller large step, roomier padding, a faster
  * timing, a wider focus ring and circular corners. Its colors and surfaces are the build-time theme's. */
@@ -38,9 +45,9 @@ function App() {
   follow(() => (on() ? 1 : 0), motion.fast);
   return (
     <View>
-      <Text testID="density">{`density:${density.row}`}</Text>
-      <Text testID="control">{`control:${controlSize.padding}`}</Text>
-      <Text testID="plain">{`plain:${controlSize.row}`}</Text>
+      <Text testID="density">{`density:${metrics.height.lg}`}</Text>
+      <Text testID="control">{`control:${metrics.control.padding}`}</Text>
+      <Text testID="plain">{`plain:${metrics.height.lg}`}</Text>
       <Text testID="press">{`press:${motion.fast.duration}`}</Text>
       <Text testID="focus">{`focus:${feedback.focusRing().outlineWidth}`}</Text>
       <Text testID="curve">{`curve:${cornerCurve.borderCurve}`}</Text>

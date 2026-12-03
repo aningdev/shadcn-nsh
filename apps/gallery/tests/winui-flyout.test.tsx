@@ -41,7 +41,7 @@ test("WinUI flyouts share one popup face and one subtle highlight", async () => 
   for (const scheme of ["light", "dark"] as const) {
     await app.setColorScheme(scheme);
 
-    const face = background(app, "id:select-face");
+    const face = background(app, "id:overlay-face");
     const commandRow = background(app, "role:option[Alpha command]");
     expect(background(app, "id:cmd")).toBe(face);
     expect(background(app, "role:listbox[Commands]")).toBe("");
@@ -76,7 +76,7 @@ test("other themes draw the command palette on the overlay face, and the accent 
   await app.setColorScheme("light");
   await app.press("text:Gallery palette");
 
-  const face = background(app, "id:select-face");
+  const face = background(app, "id:overlay-face");
   const cmd = background(app, "id:cmd");
   // The palette's frame is the overlay surface, as a popup's is, in every theme.
   expect(cmd).toBe(face);

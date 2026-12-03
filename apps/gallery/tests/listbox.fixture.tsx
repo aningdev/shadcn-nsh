@@ -1,3 +1,4 @@
+import { controlHeight } from "@shadcn-nsh/theme";
 import { mount, platform, signal, Text, View } from "nsh";
 
 import {
@@ -12,23 +13,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  sliderFill,
 } from "../../../packages/ui";
-import { fieldSize } from "../../../packages/ui/lib/field-look";
-import { listboxPopup } from "../../../packages/ui/lib/listbox";
-
-/** A style edge as the fixture prints it: the percentage, or `native` when the fill leaves it unset. */
-function edge(value: unknown): string {
-  return typeof value === "string" ? value : "native";
-}
-
-function popupChrome() {
-  const p = listboxPopup();
-  if (platform.desktop) {
-    return `popup|${p.paddingHorizontal}|${p.paddingVertical}|none`;
-  }
-  return `sheet|${p.borderTopLeftRadius}|${p.borderTopRightRadius}|${p.maxHeight}|${p.paddingHorizontal}|${p.paddingBottom}`;
-}
 
 function App() {
   const fruit = signal<string | null>(null);
@@ -110,10 +95,10 @@ function App() {
       </Combobox>
       <Text>desktop={String(platform.desktop)}</Text>
       <Text>
-        select-size={fieldSize.height}|{platform.desktop ? 180 : 0}|{rowH}
+        select-size={controlHeight.md}|{platform.desktop ? 180 : 0}|{rowH}
       </Text>
       <Text>
-        combo-size={fieldSize.height}|{rowH}
+        combo-size={controlHeight.md}|{rowH}
       </Text>
       <View style={{ width: 96 }}>
         <Select value="apple">
@@ -131,8 +116,6 @@ function App() {
           <ComboboxItem value="side">Side</ComboboxItem>
         </ComboboxContent>
       </Combobox>
-      <Text>{`slider-fill=${edge(sliderFill(0.5, 0, true).bottom)}|${edge(sliderFill(0.5, 0, true).top)}|${edge(sliderFill(0, 0.4).left)}`}</Text>
-      <Text>popup={popupChrome()}</Text>
       <Select value="apple">
         <SelectTrigger>
           <SelectValue />

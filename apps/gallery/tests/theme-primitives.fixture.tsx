@@ -17,15 +17,14 @@ import winui from "../../../packages/theme/themes/winui/index";
 import {
   Button,
   ButtonGroup,
-  buttonGroupItem,
   Carousel,
   CarouselContent,
   CarouselItem,
   CarouselPrevious,
+  Roll,
   RoundButton,
   Toggle,
 } from "../../../packages/ui";
-import { Roll } from "../../../packages/ui/lib/motion";
 
 const { spec } = nshGallery;
 
@@ -123,9 +122,8 @@ function App() {
           <Text>R</Text>
         </RoundButton>
         <ButtonGroup>
-          <Button accessibilityLabel="Split" style={buttonGroupItem("first")}>
-            Save
-          </Button>
+          <Button accessibilityLabel="Split">Save</Button>
+          <Button accessibilityLabel="Join">Join</Button>
         </ButtonGroup>
       </View>
       <Carousel accessibilityLabel="Glass" looping>

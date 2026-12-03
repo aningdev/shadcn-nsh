@@ -1,7 +1,7 @@
 import { mount, signal, Text, View } from "nsh";
 import type { TreeItem } from "nsh/base";
 
-import { Tree, treeRowHeight } from "../../../packages/ui";
+import { Tree, TreeRow } from "../../../packages/ui";
 
 const files: TreeItem[] = [
   {
@@ -39,7 +39,10 @@ function App() {
         disabled
         style={{ width: 240, height: 64 }}
       />
-      <Text testID="row-height">height {treeRowHeight()}</Text>
+      <TreeRow
+        testID="row"
+        entry={{ id: "src", label: "src", depth: 0, folder: true, disabled: false }}
+      />
       <Text>expanded={expanded().join(",")}</Text>
       <Text>selected={selected()}</Text>
       <Text>action={action()}</Text>

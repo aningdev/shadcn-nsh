@@ -1,5 +1,5 @@
 import type { ViewStyle } from "nsh";
-import { Text, View, mount, safeArea, windowSize } from "nsh";
+import { View, mount, safeArea, windowSize } from "nsh";
 
 // Alert dialog, hover card, toolbar — open chrome in the first screen, nothing floating over it.
 import {
@@ -11,8 +11,16 @@ import {
   surfaceBorderWidth,
   terminal,
 } from "../../packages/theme";
-import { Button, Link, Toggle, Toolbar, ToolbarGroup, ToolbarSeparator } from "../../packages/ui";
-import { dialogText, dialogTitle } from "../../packages/ui/lib/popup";
+import {
+  Button,
+  DialogDescription,
+  DialogTitle,
+  Link,
+  Toggle,
+  Toolbar,
+  ToolbarGroup,
+  ToolbarSeparator,
+} from "../../packages/ui";
 import { Page, Panel, popoverFace, Row } from "./demo-kit";
 
 const box = { width: 220, flexShrink: 0, margin: 0, maxWidth: 220 };
@@ -51,8 +59,8 @@ mount(() => (
       {/* The card an alert would wear: `alert-dialog` asks the system, so the card is drawn here. */}
       <Row label="alert">
         <View style={[dialogFace(220), box]}>
-          <Text style={dialogTitle()}>Delete file?</Text>
-          <Text style={dialogText()}>This cannot be undone.</Text>
+          <DialogTitle>Delete file?</DialogTitle>
+          <DialogDescription>This cannot be undone.</DialogDescription>
           <View style={{ flexDirection: "row", gap: 8, paddingTop: 4, justifyContent: "flex-end" }}>
             <Button size="sm" variant="secondary">
               Cancel
@@ -65,8 +73,8 @@ mount(() => (
       </Row>
       <Row label="hover">
         <View style={[popoverFace(), box]}>
-          <Text style={dialogTitle()}>Ada Lovelace</Text>
-          <Text style={dialogText()}>First programmer.</Text>
+          <DialogTitle>Ada Lovelace</DialogTitle>
+          <DialogDescription>First programmer.</DialogDescription>
         </View>
       </Row>
       <Row label="tools">

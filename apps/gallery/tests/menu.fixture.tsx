@@ -1,3 +1,4 @@
+import { Ellipsis } from "lucide";
 import { mount, signal, Text, token, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 
@@ -14,7 +15,6 @@ import {
   MenuSubTrigger,
   MenuTrigger,
 } from "../../../packages/ui";
-import { Ellipsis } from "../../../packages/ui/lib/icons";
 
 function App() {
   const changes = signal(0);

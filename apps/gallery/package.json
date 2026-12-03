@@ -5,6 +5,7 @@
   "type": "module",
   "dependencies": {
     "@shadcn-nsh/theme": "workspace:*",
-    "@shadcn-nsh/ui": "workspace:*"
+    "@shadcn-nsh/ui": "workspace:*",
+    "lucide": "^1.82.0"
   }
 }

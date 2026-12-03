@@ -1,15 +1,14 @@
 import { colors, currentTheme, press, selectTheme } from "@shadcn-nsh/theme";
-import { mount, Text, View } from "nsh";
+import { X } from "lucide";
+import { mount, reduceMotion, Text, View } from "nsh";
 
 import apple from "../../../packages/theme/themes/apple/index";
 import shadcn from "../../../packages/theme/themes/shadcn/index";
-import { Button, IconButton, iconButtonLook } from "../../../packages/ui";
-import { Icon, X } from "../../../packages/ui/lib/icons";
-import { pressStretchOwnsPress } from "../../../packages/ui/lib/press-stretch";
+import { Button, Icon, IconButton } from "../../../packages/ui";
 
 /**
- * A ghost icon button's press under shadcn/ui and Apple: the look's `activeStyle` carries the
- * theme's depth (none at all when `press.scale` is 1, as shadcn/ui draws it).
+ * A ghost icon button's press under shadcn/ui and Apple: the theme's press depth, and whether its
+ * stretch owns the press (so the look itself states no transform).
  */
 function App() {
   return (
@@ -22,12 +21,11 @@ function App() {
         <Button onPress={() => selectTheme(apple)}>Apple</Button>
       </View>
       <Text testID="theme">{() => `theme:${currentTheme() ?? "build-time"}`}</Text>
-      <Text testID="press">
-        {() =>
-          `press:${JSON.stringify(iconButtonLook({ variant: "ghost" }).activeStyle?.transform ?? null)}`
-        }
+      <Text testID="sink">{() => `sink:${press.scale}`}</Text>
+      <Text testID="compact">{() => `compact:${press.compactScale}`}</Text>
+      <Text testID="owns">
+        {() => `owns:${!reduceMotion() && (press.stretch !== 0 || press.follow !== 0)}`}
       </Text>
-      <Text testID="owns">{() => `owns:${pressStretchOwnsPress()}`}</Text>
       <Text testID="depth">{() => `depth:${press.compactScale}`}</Text>
     </View>
   );

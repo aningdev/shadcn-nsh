@@ -79,14 +79,15 @@ test("a desktop ignores presentation: card and presented dialog share the card's
 
 test("a phone presents the dialog itself, and its body is the page's", async () => {
   const app = await open("./dialog.fixture.tsx", { platform: "ios" });
-  // The page look the shell gives a system-presented dialog (`dialogPage`): the theme's background,
-  // with nothing of the card's — no edge, corner, shadow, margin or height cap.
-  const page = app.viewStyle("id:page-view");
-  expect(page?.backgroundColor).toBeTruthy();
   await app.press("text:Open Presented");
   // `presentation` reaches `nsh/base`, whose system box draws the surface; the body is ours.
   await app.waitFor("text:Presented body");
   expect(app.texts()).toContain("Presented body");
+  // The page look the shell gives a system-presented dialog spans the window: no card's width or
+  // height cap.
+  const popup = app.layout("id:presented-popup");
+  expect(popup?.width).toBe(390);
+  expect(popup?.height).toBe(844);
 });
 
 test("a dialog's title is a heading, at level 2", async () => {

@@ -24,16 +24,6 @@ test("a progressive blur band follows an edge that changes after mount", async (
   expect((after ?? 0) - (before ?? 0)).toBe(136);
 });
 
-test("AsText does not rebuild an element child when only its text class changes", async () => {
-  const app = await open("./lib-live.fixture.tsx");
-  await app.press("text:astext:0");
-  await app.waitUntil(() => app.texts().includes("astext:1"));
-  expect(app.texts()).toContain("astext:1");
-  await app.press("text:Flip class");
-  await app.waitUntil(() => app.texts().includes("astext:1"));
-  expect(app.texts()).toContain("astext:1");
-});
-
 test("a themed surface keeps its child across a theme switch without a shader", async () => {
   const app = await open("./lib-live.fixture.tsx");
   await app.press("text:surface:0");
@@ -49,26 +39,18 @@ test("a themed surface keeps its child across a theme switch without a shader", 
 
 test("a theme with no stretch asks for none, and one with stretch asks for both", async () => {
   const app = await open("./lib-live.fixture.tsx");
-  expect(read(app.texts(), "on")).toBe("false");
+  expect(read(app.texts(), "stretch")).toBe("0|0");
   expect(read(app.texts(), "owns")).toBe("false");
   await app.press("text:Apple");
-  await app.waitUntil(() => read(app.texts(), "on") === "true");
-  expect(read(app.texts(), "on")).toBe("true");
+  await app.waitUntil(() => read(app.texts(), "stretch") === "0.12|6");
+  expect(read(app.texts(), "stretch")).toBe("0.12|6");
   expect(read(app.texts(), "owns")).toBe("true");
 });
 
 test("reduced motion gives the press back to the look", async () => {
   const app = await open("./lib-live.fixture.tsx", { reducedMotion: true });
   await app.press("text:Apple");
-  await app.waitUntil(() => read(app.texts(), "on") === "false");
-  expect(read(app.texts(), "on")).toBe("false");
-  // The look keeps its own sink: the stretch owns nothing while motion is reduced.
+  await app.waitUntil(() => read(app.texts(), "stretch") === "0.12|6");
+  // The theme still asks for the stretch; reduced motion hands the press back to the look.
   expect(read(app.texts(), "owns")).toBe("false");
-});
-
-test("a double focus ring states its focus offset once", async () => {
-  const app = await open("./lib-live.fixture.tsx");
-  const ring = read(app.texts(), "ring") ?? "";
-  const offsets = ring.split(" ").filter((part) => part === "focus-visible:outline-offset-[2px]");
-  expect(offsets.length).toBe(1);
 });

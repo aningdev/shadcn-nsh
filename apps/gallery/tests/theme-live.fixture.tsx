@@ -2,11 +2,11 @@
 // a tree row's height, a step mark's face and a slider's readout.
 
 import { selectTheme } from "@shadcn-nsh/theme";
-import { mount, signal, Text, View } from "nsh";
+import { mount, signal, View } from "nsh";
 import type { TreeEntry } from "nsh/base";
 
 import materialTheme from "../../../packages/theme/themes/material/index";
-import { Button, Slider, ProgressStepMark, TreeRow, treeRowHeight } from "../../../packages/ui";
+import { Button, Slider, ProgressStepMark, TreeRow } from "../../../packages/ui";
 
 const entry: TreeEntry = {
   id: "src",
@@ -23,7 +23,6 @@ function App() {
       <Button onPress={() => selectTheme(materialTheme)}>Apply Material</Button>
       <Button onPress={() => selectTheme(null)}>Apply NSH Gallery</Button>
 
-      <Text>{`row=${treeRowHeight()}`}</Text>
       <TreeRow entry={entry} testID="tree-row" />
 
       <ProgressStepMark state="current" testID="step-mark" />

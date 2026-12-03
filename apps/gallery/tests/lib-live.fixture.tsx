@@ -1,16 +1,12 @@
-import { colors, selectTheme } from "@shadcn-nsh/theme";
-import { mount, signal, Text, View } from "nsh";
+import { colors, press, selectTheme } from "@shadcn-nsh/theme";
+import { Check, ChevronDown } from "lucide";
+import { mount, reduceMotion, signal, Text, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 
 import apple from "../../../packages/theme/themes/apple/index";
 import shadcn from "../../../packages/theme/themes/shadcn/index";
 import solidGlass from "../../../packages/theme/themes/solid-glass/index";
-import { ProgressiveBlur, ThemedSurface } from "../../../packages/ui";
-import { focusRingClass } from "../../../packages/ui/lib/feedback";
-import { Icon, CheckMark } from "../../../packages/ui/lib/icons";
-import { ChevronDown } from "../../../packages/ui/lib/icons";
-import { pressStretch, pressStretchOwnsPress } from "../../../packages/ui/lib/press-stretch";
-import { AsText } from "../../../packages/ui/lib/utils";
+import { Icon, ProgressiveBlur, ThemedSurface } from "../../../packages/ui";
 
 /** A child that owns its state, so a rebuilt child loses the count. */
 function Counter(props: { label: string }) {
@@ -25,35 +21,24 @@ function Counter(props: { label: string }) {
 function App() {
   const edge = signal<"top" | "bottom">("top");
   const size = signal(16);
-  const nameClass = signal("text-brand");
-  const stretch = pressStretch();
 
   return (
     <View style={{ gap: 6 }}>
-      <Text testID="stretch-on">{() => `on:${stretch.on}`}</Text>
-      <Text testID="stretch-owns">{() => `owns:${pressStretchOwnsPress()}`}</Text>
-      <Text testID="ring">
-        {() =>
-          `ring:${focusRingClass("focus-visible", {
-            values: { style: "double", width: 2, offset: 1 },
-          })}`
-        }
+      <Text testID="stretch">{() => `stretch:${press.stretch}|${press.follow}`}</Text>
+      <Text testID="owns">
+        {() => `owns:${!reduceMotion() && (press.stretch !== 0 || press.follow !== 0)}`}
       </Text>
 
       <View testID="icon-box" style={{ flexDirection: "row", alignSelf: "flex-start" }}>
         <Icon icon={ChevronDown} size={size()} tint={colors.foreground} />
       </View>
       <View testID="mark-box" style={{ flexDirection: "row", alignSelf: "flex-start" }}>
-        <CheckMark size={size()} tint={colors.foreground} />
+        <Icon icon={Check} size={size()} tint={colors.foreground} />
       </View>
 
       <View testID="blur-area" style={{ position: "relative", height: 200, width: 200 }}>
         <ProgressiveBlur testID="blur" edge={edge()} />
       </View>
-
-      <AsText class={nameClass()}>
-        <Counter label="astext" />
-      </AsText>
 
       <ThemedSurface role="overlay" testID="surface">
         <Counter label="surface" />
@@ -64,13 +49,6 @@ function App() {
       </BaseButton>
       <BaseButton onPress={() => size.set(size() === 16 ? 32 : 16)}>
         <Text>Flip size</Text>
-      </BaseButton>
-      <BaseButton
-        onPress={() =>
-          nameClass.set(nameClass() === "text-brand" ? "text-destructive" : "text-brand")
-        }
-      >
-        <Text>Flip class</Text>
       </BaseButton>
       <BaseButton onPress={() => selectTheme(apple)}>
         <Text>Apple</Text>

@@ -1,0 +1,5 @@
+{
+  "extends": "../../../tsconfig.nsh.json",
+  "compilerOptions": { "noEmit": true, "types": ["bun"] },
+  "include": ["./*.ts"]
+}

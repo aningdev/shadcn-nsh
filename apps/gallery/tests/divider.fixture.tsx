@@ -1,15 +1,9 @@
-import { defineTheme, selectTheme } from "@shadcn-nsh/theme";
+import { colors, defineTheme, selectTheme, stroke } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 import type { DockAreaLayout } from "nsh/base";
 
 import apple from "../../../packages/theme/themes/apple/index";
-import {
-  DockArea,
-  dividerLine,
-  ResizablePanel,
-  ResizablePanelGroup,
-  Separator,
-} from "../../../packages/ui";
+import { DockArea, ResizablePanel, ResizablePanelGroup, Separator } from "../../../packages/ui";
 
 // A hairline the test can tell from a one-point line: layout rounds Apple's half point to a pixel.
 selectTheme(
@@ -26,14 +20,21 @@ const dockLayout: DockAreaLayout = {
   left: { layout: { type: "tabs", panels: ["Files"] }, size: 100 },
 };
 
+/** A hairline drawn elsewhere: the theme's stroke in the border's color, as a group draws it. */
+const line = (thickness: "width" | "height" | "flexBasis") => ({
+  [thickness]: stroke.hairline,
+  flexShrink: 0,
+  backgroundColor: colors.border,
+});
+
 function App() {
-  const across = dividerLine("width");
-  const along = dividerLine("height");
+  const across = line("width");
+  const along = line("height");
   return (
     <View style={{ width: 320, gap: 8, padding: 12 }}>
       <Text>{`across=${across.width}`}</Text>
       <Text>{`along=${along.height}`}</Text>
-      <Text>{`dock=${dividerLine("flexBasis").flexBasis}`}</Text>
+      <Text>{`dock=${line("flexBasis").flexBasis}`}</Text>
       <View testID="across" style={[across, { height: 10 }]} />
       <Separator testID="rule" />
       <ResizablePanelGroup

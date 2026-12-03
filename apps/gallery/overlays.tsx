@@ -2,50 +2,45 @@ import type { TextStyle, ViewStyle } from "nsh";
 import { Text, View, mount, safeArea, windowSize } from "nsh";
 
 // Family 6: tooltip, popover, dialog, sheet, toast — every surface, in the first screen.
+import { alpha, colors, font, rounded, shape, stroke, surface } from "../../packages/theme";
 import {
-  alpha,
-  colors,
-  feedback,
-  font,
-  rounded,
-  shape,
-  stroke,
-  surface,
-  surfaceBorderWidth,
-  terminal,
-} from "../../packages/theme";
-import { Button, Toast, ToastAction, sheetPanel } from "../../packages/ui";
-import { pressSink, pressTransition } from "../../packages/ui/lib/motion";
-import { dialogText, dialogTitle } from "../../packages/ui/lib/popup";
+  Button,
+  DialogDescription,
+  DialogTitle,
+  IconButton,
+  Toast,
+  ToastAction,
+} from "../../packages/ui";
 import { Page, Panel, popoverFace, Row } from "./demo-kit";
 
 const box = { width: 220, flexShrink: 0 };
 
 /** The card a dialog wears, from the public theme roles `dialogCard` reads. The look itself stays in `dialog.tsx`. */
 function dialogFace(width: number): ViewStyle {
-  const modal = surface("modal").style;
-  const glass: ViewStyle = {};
-  if (modal.backdropFilter !== undefined) glass.backdropFilter = modal.backdropFilter;
-  if (modal.glassEffect !== undefined) glass.glassEffect = modal.glassEffect;
   return {
     margin: "auto",
     width,
     maxWidth: "90%",
+    ...surface("modal").style,
     ...rounded(shape.modal),
-    borderWidth: terminal
-      ? stroke.hairline
-      : surfaceBorderWidth(modal.borderColor as string | undefined),
+    borderWidth: stroke.hairline,
     padding: 20,
     gap: 12,
     maxHeight: windowSize().height - safeArea().top - safeArea().bottom - 48,
-    ...(terminal
-      ? { borderColor: colors.border }
-      : {
-          backgroundColor: modal.backgroundColor,
-          boxShadow: modal.boxShadow,
-          borderColor: modal.borderColor,
-          ...glass,
-        }),
+  };
+}
+
+/** A sheet's panel: the modal surface against the edge it slides in from. */
+function sheetFace(side: "bottom" | "right"): ViewStyle {
+  return {
+    ...surface("modal").style,
+    ...rounded(shape.modal),
+    borderWidth: stroke.hairline,
+    paddingTop: 8,
+    paddingBottom: 12,
+    paddingHorizontal: 16,
+    gap: 6,
+    ...(side === "right" ? { height: "100%" } : null),
   };
 }
 
@@ -87,33 +82,6 @@ function toastTextFace(): TextStyle {
   return { fontSize: 13, color: surface("inverse").ink, fontVariant: ["tabular-nums"] };
 }
 
-function toastCloseFace() {
-  return {
-    style: {
-      width: 24,
-      height: 24,
-      alignItems: "center",
-      justifyContent: "center",
-      ...rounded(shape.container),
-      ...pressTransition("background-color"),
-    } as ViewStyle,
-    get hoverStyle(): ViewStyle {
-      return feedback.hoverStyle("foreground");
-    },
-    get activeStyle(): ViewStyle {
-      return {
-        ...(feedback.pressOverlay > 0
-          ? feedback.press("surface", { ink: "foreground" }).activeStyle
-          : { backgroundColor: alpha(surface("inverse").ink, 0.1) }),
-        ...pressSink({ scale: 0.9 }).activeStyle,
-      };
-    },
-    get focusVisibleStyle(): ViewStyle {
-      return feedback.focusRing();
-    },
-  };
-}
-
 function SheetFrame(props: { side: "bottom" | "right"; children: unknown }) {
   const bottom = props.side === "bottom";
   return (
@@ -149,19 +117,19 @@ mount(() => (
       </Row>
       <Row label="popover">
         <View style={[popoverFace(), box]}>
-          <Text style={dialogTitle()}>Calendar</Text>
-          <Text style={dialogText()}>Week of May 12.</Text>
+          <DialogTitle>Calendar</DialogTitle>
+          <DialogDescription>Week of May 12.</DialogDescription>
         </View>
       </Row>
       <Row label="compact">
         <View style={[popoverFace(true), box]}>
-          <Text style={dialogTitle()}>One short note</Text>
+          <DialogTitle>One short note</DialogTitle>
         </View>
       </Row>
       <Row label="dialog">
         <View style={[dialogFace(220), box, { margin: 0, maxWidth: 220, gap: 12 }]}>
-          <Text style={dialogTitle()}>Delete file?</Text>
-          <Text style={dialogText()}>This cannot be undone.</Text>
+          <DialogTitle>Delete file?</DialogTitle>
+          <DialogDescription>This cannot be undone.</DialogDescription>
           <View style={{ flexDirection: "row", gap: 8, justifyContent: "flex-end" }}>
             <Button size="sm" variant="secondary" disabled>
               Cancel
@@ -174,18 +142,18 @@ mount(() => (
       </Row>
       <Row label="bottom">
         <SheetFrame side="bottom">
-          <View style={sheetPanel("bottom") as ViewStyle}>
+          <View style={sheetFace("bottom")}>
             <View style={sheetGrabberFace()} />
-            <Text style={dialogTitle()}>Filters</Text>
-            <Text style={dialogText()}>Sort and price.</Text>
+            <DialogTitle>Filters</DialogTitle>
+            <DialogDescription>Sort and price.</DialogDescription>
           </View>
         </SheetFrame>
       </Row>
       <Row label="right">
         <SheetFrame side="right">
-          <View style={{ ...sheetPanel("right"), width: 156 }}>
-            <Text style={dialogTitle()}>Side sheet</Text>
-            <Text style={dialogText()}>From the edge.</Text>
+          <View style={{ ...sheetFace("right"), width: 156 }}>
+            <DialogTitle>Side sheet</DialogTitle>
+            <DialogDescription>From the edge.</DialogDescription>
           </View>
         </SheetFrame>
       </Row>
@@ -196,9 +164,9 @@ mount(() => (
             <Text style={toastTextFace()}>Undo to restore.</Text>
           </View>
           <ToastAction label="Undo" onPress={() => {}} />
-          <View {...toastCloseFace()} accessibilityLabel="Dismiss">
+          <IconButton variant="ghost" size="xs" accessibilityLabel="Dismiss">
             <Text style={{ fontSize: 14 }}>×</Text>
-          </View>
+          </IconButton>
         </Toast>
       </Row>
     </Panel>

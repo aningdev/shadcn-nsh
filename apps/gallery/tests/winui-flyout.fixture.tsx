@@ -1,5 +1,5 @@
 // WinUI flyouts: one overlay face, and a highlighted row that is not the accent token.
-import { colors, selectTheme } from "@shadcn-nsh/theme";
+import { colors, selectTheme, surfaceBody } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 
 import winui from "../../../packages/theme/themes/winui/index";
@@ -18,7 +18,6 @@ import {
   SelectItem,
   SelectTrigger,
 } from "../../../packages/ui";
-import { listboxPopup } from "../../../packages/ui/lib/listbox";
 
 selectTheme(winui);
 
@@ -52,8 +51,11 @@ function App() {
           <MenuItem>Menu row</MenuItem>
         </MenuContent>
       </Menu>
-      {/* The function Select spreads onto popupStyle. The base popup has no role or test id. */}
-      <View testID="select-face" style={{ width: 32, height: 32, ...listboxPopup() }} />
+      {/* The body every floating overlay wears, drawn as the test's reference face. */}
+      <View
+        testID="overlay-face"
+        style={{ width: 32, height: 32, ...surfaceBody("overlay").style }}
+      />
       <View
         testID="accent-swatch"
         style={{ width: 32, height: 32, backgroundColor: colors.accent }}

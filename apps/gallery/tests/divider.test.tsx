@@ -4,8 +4,8 @@ const find = (texts: string[], prefix: string) =>
   texts.find((line) => line.startsWith(prefix))?.slice(prefix.length);
 
 // `app.layout` around a group names the handle's band, the whole hit area, never the 1-point hairline
-// inside it: what a group draws on the line is read through `dividerLine`, the public style the group
-// spreads, and where the handle sits is read from the band.
+// inside it: the line the group draws is read from a view wearing the theme's hairline, and where the
+// handle sits is read from the band.
 test("a Separator and a line drawn elsewhere are the theme's hairline, in its color", async () => {
   const app = await open("./divider.fixture.tsx");
   const rule = app.layout("id:rule")?.height;

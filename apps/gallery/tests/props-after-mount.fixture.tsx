@@ -1,3 +1,4 @@
+import { Heart } from "lucide";
 import { mount, signal, Text, View } from "nsh";
 
 import {
@@ -24,7 +25,6 @@ import {
   SelectTrigger,
   Separator,
 } from "../../../packages/ui";
-import { Heart } from "../../../packages/ui/lib/icons";
 
 // Every axis below changes after mount: the part must follow it, not keep the value it had when
 // it was made.

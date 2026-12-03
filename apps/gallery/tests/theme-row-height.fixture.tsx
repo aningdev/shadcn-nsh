@@ -1,4 +1,4 @@
-import { selectTheme } from "@shadcn-nsh/theme";
+import { metrics, selectTheme } from "@shadcn-nsh/theme";
 import { mount, signal, Text, View } from "nsh";
 
 import materialTheme from "../../../packages/theme/themes/material/index";
@@ -13,7 +13,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "../../../packages/ui";
-import { controlSize } from "../../../packages/ui/lib/sizes";
 
 const PALETTES = [
   { value: "nsh-gallery", label: "NSH Gallery" },
@@ -25,7 +24,7 @@ function App() {
   const pickedDate = signal<string | null>(null);
   const fruit = signal<string | null>(null);
   const due = signal<string | null>(null);
-  const selectHeight = () => controlSize.line;
+  const selectHeight = () => metrics.height.lg;
 
   const choose = (val: string | null) => {
     palette.set(val);
@@ -43,7 +42,7 @@ function App() {
       <Button onPress={() => selectTheme(null)}>Apply NSH Gallery</Button>
 
       <Select value={palette()} onChange={({ value }) => choose(value)}>
-        <SelectTrigger style={{ height: controlSize.line }}>
+        <SelectTrigger style={{ height: metrics.height.lg }}>
           <SelectValue placeholder="Theme" />
         </SelectTrigger>
         <SelectContent accessibilityLabel="Theme picker">
@@ -62,7 +61,7 @@ function App() {
       >
         <DatePickerTrigger
           accessibilityLabel="Switch via date"
-          style={{ width: 200, height: controlSize.line }}
+          style={{ width: 200, height: metrics.height.lg }}
         />
         <DatePickerContent accessibilityLabel="Switch via date" />
       </DatePicker>
@@ -71,7 +70,7 @@ function App() {
         <SelectTrigger
           testID="fruit"
           accessibilityLabel="Fruit"
-          style={{ width: 200, height: controlSize.line }}
+          style={{ width: 200, height: metrics.height.lg }}
         >
           <SelectValue placeholder="Pick fruit" />
         </SelectTrigger>
@@ -88,7 +87,7 @@ function App() {
         <DatePickerTrigger
           testID="due"
           accessibilityLabel="Due date"
-          style={{ width: 200, height: controlSize.line }}
+          style={{ width: 200, height: metrics.height.lg }}
         />
         <DatePickerContent accessibilityLabel="Due date" />
       </DatePicker>

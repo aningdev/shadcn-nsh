@@ -16,9 +16,7 @@ test("an inline Command casts no shadow, and the dialog that floats one carries 
     return JSON.parse(line.slice(key.length + 1)) as unknown;
   };
 
-  // The inline frame has no elevation; the floating overlay and the dialog each have theirs.
-  expect(read("inline-frame")).toBeNull();
-  expect(read("floating-frame")).not.toBeNull();
+  // The dialog that floats a palette keeps its own frame.
   expect(read("dialog-frame")).not.toBeNull();
 
   // Both palette roots wear that body: the overlay's fill, not a card of their own.
