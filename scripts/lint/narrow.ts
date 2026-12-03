@@ -20,13 +20,13 @@ import { findChrome } from "../browser";
 import { catalog } from "../registry/catalog";
 
 /** A decoded picture: `channels` samples per pixel (3 RGB or 4 RGBA), rows top to bottom. */
-type Picture = { width: number; height: number; channels: number; data: Uint8Array };
+export type Picture = { width: number; height: number; channels: number; data: Uint8Array };
 
 const u32 = (bytes: Uint8Array, at: number) =>
   ((bytes[at]! << 24) | (bytes[at + 1]! << 16) | (bytes[at + 2]! << 8) | bytes[at + 3]!) >>> 0;
 
 /** Decodes a non-interlaced 8- or 16-bit PNG (RGB or RGBA). A 16-bit sample keeps its high byte. */
-function decodePng(bytes: Uint8Array): Picture {
+export function decodePng(bytes: Uint8Array): Picture {
   if (bytes.length < 8 || bytes[0] !== 0x89 || bytes[1] !== 0x50 || bytes[2] !== 0x4e) {
     throw new Error("not a PNG");
   }
@@ -203,53 +203,8 @@ function writeBatchEntry(demosDir: string, shotsDir: string, ids: readonly strin
   return entry;
 }
 
-const demos = catalog().paths.demos;
-const shots = path.join(demos, "shots", "narrow");
-fs.rmSync(shots, { recursive: true, force: true });
-fs.mkdirSync(shots, { recursive: true });
-
-const only = onlyIds();
-const targets = only?.filter((id) => !(id in FILLS_THE_SCREEN));
-const skippedOnly = only?.filter((id) => id in FILLS_THE_SCREEN) ?? [];
-for (const id of skippedOnly) {
-  console.log(`narrow: skipped ${id} (${FILLS_THE_SCREEN[id]})`);
-}
-
-let status = 0;
-if (targets === undefined || targets.length > 0) {
-  const browserScript = softwareBrowser();
-  const run = (entry: string, filter?: string) =>
-    spawnSync(
-      "nsh",
-      [
-        "test",
-        entry,
-        "--target",
-        "web",
-        ...(browserScript.script ? ["--browser", browserScript.script] : []),
-        ...(filter ? ["--filter", filter] : []),
-      ],
-      { cwd: demos, stdio: "inherit" },
-    ).status ?? 1;
-
-  let batchEntry: string | undefined;
-  try {
-    if (targets === undefined) {
-      status = run("narrow.test.tsx");
-    } else if (targets.length === 1) {
-      status = run("narrow.test.tsx", `narrow id=${targets[0]}:`);
-    } else {
-      batchEntry = writeBatchEntry(demos, shots, targets);
-      status = run(path.relative(demos, batchEntry));
-    }
-  } finally {
-    if (batchEntry) fs.rmSync(batchEntry, { force: true });
-    browserScript.done();
-  }
-}
-
 /** The rows whose right margin is not bare page: `[first, last]` runs, in points. */
-function overflow(picture: Picture): [number, number][] {
+export function overflow(picture: Picture): [number, number][] {
   const { width, height, channels, data } = picture;
   const at = (x: number, y: number) => (y * width + x) * channels;
   const page = data.slice(at(width - 1, height - 1), at(width - 1, height - 1) + 3);
@@ -268,21 +223,70 @@ function overflow(picture: Picture): [number, number][] {
   return runs;
 }
 
-const wide: string[] = [];
-for (const file of fs.readdirSync(shots).sort()) {
-  const id = path.basename(file, ".png");
-  if (id in FILLS_THE_SCREEN) continue;
-  const runs = overflow(decodePng(fs.readFileSync(path.join(shots, file))));
-  if (runs.length === 0) continue;
-  wide.push(id);
-  console.log(
-    `narrow: ${id} runs into the margin at y ${runs.map(([a, b]) => `${a}–${b}`).join(", ")}`,
-  );
+/** The check: screenshot every demo at 320 points, then name the ones that reach into the margin. */
+function main(): void {
+  const demos = catalog().paths.demos;
+  const shots = path.join(demos, "shots", "narrow");
+  fs.rmSync(shots, { recursive: true, force: true });
+  fs.mkdirSync(shots, { recursive: true });
+
+  const only = onlyIds();
+  const targets = only?.filter((id) => !(id in FILLS_THE_SCREEN));
+  const skippedOnly = only?.filter((id) => id in FILLS_THE_SCREEN) ?? [];
+  for (const id of skippedOnly) {
+    console.log(`narrow: skipped ${id} (${FILLS_THE_SCREEN[id]})`);
+  }
+
+  const status =
+    targets === undefined || targets.length > 0 ? screenshot(demos, shots, targets) : 0;
+
+  const wide: string[] = [];
+  for (const file of fs.readdirSync(shots).sort()) {
+    const id = path.basename(file, ".png");
+    if (id in FILLS_THE_SCREEN) continue;
+    const runs = overflow(decodePng(fs.readFileSync(path.join(shots, file))));
+    if (runs.length === 0) continue;
+    wide.push(id);
+    console.log(
+      `narrow: ${id} runs into the margin at y ${runs.map(([a, b]) => `${a}–${b}`).join(", ")}`,
+    );
+  }
+  console.log(`screenshots: ${path.relative(process.cwd(), shots)}`);
+  if (wide.length > 0) {
+    console.log(`narrow: ${wide.length} demo(s) wider than 320 points: ${wide.join(", ")}`);
+    process.exit(1);
+  }
+  if (status !== 0) process.exit(status);
+  console.log("narrow: every demo fits 320 points");
 }
-console.log(`screenshots: ${path.relative(process.cwd(), shots)}`);
-if (wide.length > 0) {
-  console.log(`narrow: ${wide.length} demo(s) wider than 320 points: ${wide.join(", ")}`);
-  process.exit(1);
+
+/** Runs `nsh test` over the demos (`targets` narrows it to those ids): its exit status. */
+function screenshot(demos: string, shots: string, targets: readonly string[] | undefined): number {
+  const browserScript = softwareBrowser();
+  const run = (entry: string, filter?: string) =>
+    spawnSync(
+      "nsh",
+      [
+        "test",
+        entry,
+        "--target",
+        "web",
+        ...(browserScript.script ? ["--browser", browserScript.script] : []),
+        ...(filter ? ["--filter", filter] : []),
+      ],
+      { cwd: demos, stdio: "inherit" },
+    ).status ?? 1;
+
+  let batchEntry: string | undefined;
+  try {
+    if (targets === undefined) return run("narrow.test.tsx");
+    if (targets.length === 1) return run("narrow.test.tsx", `narrow id=${targets[0]}:`);
+    batchEntry = writeBatchEntry(demos, shots, targets);
+    return run(path.relative(demos, batchEntry));
+  } finally {
+    if (batchEntry) fs.rmSync(batchEntry, { force: true });
+    browserScript.done();
+  }
 }
-if (status !== 0) process.exit(status);
-console.log("narrow: every demo fits 320 points");
+
+if (import.meta.main) main();
