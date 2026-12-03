@@ -61,7 +61,7 @@
 | `typography.detail.letterSpacing` | 分组标题的字距 | 0 | 0 | 0 | 0.4 | 0 |
 | `typography.body.fontWeight` | 正文的字重 | 400 | 400 | 400 | 400 | 400 |
 | `typography.body.letterSpacing` | 正文的字距 | 0 | 0 | 0 | 0.25 | 0 |
-| `typography.label.fontWeight` | 控件标签的字重 | 500 | 500 | 500 | 500 | 400 |
+| `typography.label.fontWeight` | 控件标签的字重 | 500 | 500 | 400 | 500 | 400 |
 | `typography.label.letterSpacing` | 控件标签的字距 | 0 | 0 | 0 | 0.1 | 0 |
 | `typography.title.fontWeight` | 区块标题的字重 | 600 | 600 | 600 | 500 | 600 |
 | `typography.title.letterSpacing` | 区块标题的字距 | 0 | 0 | 0 | 0.15 | 0 |
@@ -275,7 +275,7 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `controls.button.corner.sm` | 小号按钮圆角策略 | `control` | `control` | 5 / `full` | `full` | `control` |
 | `controls.button.corner.md` | 中号按钮圆角策略 | `control` | `control` | 6 / `full` | `full` | `control` |
-| `controls.button.corner.lg` | 大号按钮圆角策略 | `control` | `control` | 8 / `full` | `full` | `control` |
+| `controls.button.corner.lg` | 大号按钮圆角策略 | `control` | `control` | `full` | `full` | `control` |
 | `controls.button.selected.face` | 选中按钮的底面 | `surface(accent)` | `input` | `tint(brand)` | `surface(accent)` | `surface(accent)` |
 | `controls.button.selected.ink` | 选中按钮的前景色 | `primary-foreground` | `foreground` | `brand` | `primary-foreground` | `primary-foreground` |
 | `controls.button.secondary.face` | 次要按钮的底面 | `surface(raised)` | `surface(raised)` | `surface` | `secondary` | `oklch(1 0 0 / 0.702)` / `oklch(1 0 0 / 0.059)` |
@@ -293,8 +293,8 @@
 | `controls.field.hover.ground` | 指针悬停时输入框底色；none 沿用静止底色 | `none` | `none` | `none` | `none` | `oklch(0.98211 0 0 / 0.502)` / `oklch(1 0 0 / 0.082)` |
 | `controls.field.shade` | 输入框静止时取阴影的表面角色，只取 boxShadow，底色仍是 ground；none 无阴影 | `inset` | `inset` | `inset` | `inset` | `none` |
 | `controls.field.edge.sides` | 输入框是否绘制左右与上边框 | true | true | true | false | true |
-| `controls.field.edge.color` | 输入框四周边框色 | `input` | `input` | `input` | `input` | `line` |
-| `controls.field.edge.bottom` | 输入框底边颜色 | `input` | `input` | `input` | `muted-foreground` | `input` |
+| `controls.field.edge.color` | 输入框四周边框色 | `input` | `input` | `border` / `input` | `input` | `line` |
+| `controls.field.edge.bottom` | 输入框底边颜色 | `input` | `input` | `border` / `input` | `muted-foreground` | `input` |
 | `controls.field.focus.line` | 输入框获焦时是否加粗底线 | false | false | false | true | true |
 | `controls.field.focus.width` | 输入框获焦线宽 | 3 | 3 | 3 | 2 | 2 |
 | `controls.field.focus.color` | 输入框获焦高亮角色 | `brand` | `ring` | `ring` | `brand` | `brand` |
@@ -303,11 +303,11 @@
 | `controls.choice.box` | 选择控件框体尺寸 | 16 / 20 | 16 / 20 | 16 / 20 | 18 / 22 | 20 / 24 |
 | `controls.choice.corner` | 复选框圆角策略 | 5 / 7 | 4 / 6 | 4 / 7 | 2 / 3 | 4 / 6 |
 | `controls.choice.cell` | 网格单元选择（日历日期）的圆角策略；full 为圆 | `control` | `control` | `full` | `full` | `full` |
-| `controls.choice.face` | 未选中选择框底色 | `card` / `input/30` | `card` / `input/30` | `card` / `surface` | `none` | `surface(inset)` |
+| `controls.choice.face` | 未选中选择框底色 | `card` / `input/30` | `card` / `input/30` | `muted` / `surface` | `none` | `surface(inset)` |
 | `controls.choice.shade` | 选择框表面角色 | `inset` | `none` | `none` | `none` | `none` |
 | `controls.choice.edge.width` | 选择框描边宽 | 1 | 1 | 1 | 2 | 1 |
-| `controls.choice.edge.color` | 选择框默认描边色 | `input` / `foreground/20` | `input` / `foreground/20` | `input` / `foreground/20` | `muted-foreground` | `input` |
-| `controls.choice.edge.disabled` | 选择框禁用态描边色，`none` 表示禁用时无边 | `input` / `foreground/40` | `input` / `foreground/40` | `input` / `foreground/40` | `muted-foreground` | `input` |
+| `controls.choice.edge.color` | 选择框默认描边色 | `input` / `foreground/20` | `input` / `foreground/20` | `none` | `muted-foreground` | `input` |
+| `controls.choice.edge.disabled` | 选择框禁用态描边色，`none` 表示禁用时无边 | `input` / `foreground/40` | `input` / `foreground/40` | `none` | `muted-foreground` | `input` |
 | `controls.choice.checked.face` | 复选框选中底面 | `surface(accent)` | `surface(accent)` | `surface(accent)` | `primary` | `primary` |
 | `controls.choice.radioChecked.face` | 单选框选中面 | `surface(accent)` | `none` | `surface(accent)` | `none` | `primary` |
 | `controls.indicator.inset` | 单选框、进度点与滑杆手柄内点外围环的静止宽度；内点直径 = 容器 - 2 × 该值 | 5 / 7 | 4 / 6 | 5 / 7 | 5 / 6 | 4 / 5 |
@@ -339,7 +339,7 @@
 | `controls.slider.knob.gradient` | 滑杆手柄渐变 | `{"light":"linear-gradient(180deg, oklch(1 0 0) 0%, {surface} 100%)","dark":"linear-gradient(180deg, {foreground} 0%, oklch(0.88185 0.00589 264.53) 100%)"}` | — | — | — | — |
 | `controls.slider.knob.border` | 滑杆手柄边色 | `{"light":"input","dark":"oklch(0.8324 0.00597 264.528)"}` | `primary` | `border` | `transparent` | `{"light":"oklch(0 0 0 / 0.059)","dark":"oklch(1 0 0 / 0.071)"}` |
 | `controls.slider.knob.shadow` | 滑杆手柄投影 | `sm` | `sm` | `sm` | — | — |
-| `controls.progress.height` | 进度条高度 | 6 | 6 | 6 | 4 | 3 |
+| `controls.progress.height` | 进度条高度 | 6 | 6 | 8 | 4 | 3 |
 | `controls.spinner.trackOpacity` | 环形加载器底环透明度 | 0.25 | 0.25 | 0 | 0 | 0 |
 | `controls.popup.corner` | 弹出层圆角策略 | `container` | `control` | `container` | `control` | `container` |
 | `controls.list.item.highlight` | 列表选中/聚焦项高亮底色 | `tint(brand)` | `accent` | `tint(brand)` | `accent` | `oklch(0 0 0 / 0.035)` / `oklch(1 0 0 / 0.059)` |
