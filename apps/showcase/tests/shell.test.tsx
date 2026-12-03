@@ -7,9 +7,9 @@
 import { expect, open, test } from "nsh/test";
 
 /** A desktop window: the sidebar and the chosen demo beside it. */
-const wide = { platform: "macos", width: 1024, height: 700 } as const;
+const wide = { platform: "macos", width: 1024, height: 700, clock: {} } as const;
 /** A phone: the index, demos pushed onto its stack. */
-const phone = { platform: "ios" } as const;
+const phone = { platform: "ios", clock: {} } as const;
 
 test("the sidebar opens a demo, and its row is the selected one", async () => {
   const app = await open("../App.tsx", wide);
@@ -30,13 +30,15 @@ test("the settings menu at the sidebar's foot switches the palette and the appea
   // The palette choices of `palettes.ts`, then the appearances, in one menu.
   await app.press("label:App settings");
   await app.press("text:shadcn/ui");
-  await app.wait(300);
+  await app.waitUntil(
+    () => app.storage()["palette"] === "shadcn" && app.spanStyle("text:Showcase").color !== ink,
+  );
   expect(app.spanStyle("text:Showcase").color).not.toBe(ink);
   // The choice is kept in the app's storage.
   expect(app.storage()["palette"]).toBe("shadcn");
   await app.press("label:App settings");
   await app.press("text:Dark");
-  await app.wait(100);
+  await app.waitUntil(() => app.storage()["appearance"] === "dark");
   expect(app.storage()["appearance"]).toBe("dark");
 });
 
@@ -110,7 +112,7 @@ test("a phone shows the index and pushes a demo onto the stack", async () => {
   // twice (the header and its menu), so the first one opens it.
   await app.press("label:App settings >> nth=0");
   await app.press("text:Dark");
-  await app.wait(100);
+  await app.waitUntil(() => app.storage()["appearance"] === "dark");
   expect(app.storage()["appearance"]).toBe("dark");
   await app.press("label:Button");
   await app.waitFor("text:One main action; the others quieter");

@@ -4,9 +4,9 @@
 import { expect, open, test } from "nsh/test";
 
 /** A desktop window: the navigation column and the chosen demo beside it. */
-const wide = { platform: "macos", width: 1024, height: 700 } as const;
+const wide = { platform: "macos", width: 1024, height: 700, clock: {} } as const;
 /** A phone: the index, demos pushed onto its stack. */
-const phone = { platform: "ios", width: 390, height: 844 } as const;
+const phone = { platform: "ios", width: 390, height: 844, clock: {} } as const;
 
 type App = Awaited<ReturnType<typeof open>>;
 
@@ -42,7 +42,7 @@ test("Shader: the GPU scenes render, transition and push pages", async () => {
   await app.press("text:Open a dialog");
   await app.waitFor("text:Presented through the iris");
   await app.press("text:Close");
-  await app.wait(300);
+  await app.waitFor("text:Presented through the iris", { state: "gone" });
   // The iris page plays inside the scene's own stack: push it, then leave it.
   await app.press("text:Push a page");
   await app.waitFor("text:Leave the page");
@@ -78,7 +78,7 @@ test("every graphics scene draws in the dark and the shadcn palette", async () =
   await app.setColorScheme("dark");
   await app.press("label:App settings");
   await app.press("text:shadcn/ui");
-  await app.wait(300);
+  await app.waitUntil(() => app.storage()["palette"] === "shadcn");
   for (const [name, marker] of [
     ["Canvas", "Turbine 3 load"],
     ["Shader", "Glow"],

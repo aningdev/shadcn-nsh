@@ -36,6 +36,7 @@ test("Gestures: a drag moves the photo and the ball, and the hit slop counts a t
   await app.setColorScheme("light");
   await app.press("label:Gestures");
   await app.waitFor("id:photo");
+  await app.waitUntil(() => (app.layout("id:photo")?.width ?? 0) > 0);
   const drag = () => app.texts()[app.texts().indexOf("Drag") + 1];
   expect(drag()).toBe("0 pt");
   await app.drag("id:photo", { x: 60, y: 80 });

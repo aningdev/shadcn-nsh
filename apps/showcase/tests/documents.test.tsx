@@ -4,9 +4,9 @@
 import { expect, open, test } from "nsh/test";
 
 /** A desktop window: the navigation column and the chosen demo beside it. */
-const wide = { platform: "macos", width: 1024, height: 700 } as const;
+const wide = { platform: "macos", width: 1024, height: 700, clock: {} } as const;
 /** A phone: the index, demos pushed onto its stack. */
-const phone = { platform: "ios", width: 390, height: 760 } as const;
+const phone = { platform: "ios", width: 390, height: 760, clock: {} } as const;
 
 test("TextView: Markdown, then the HTML release", async () => {
   const app = await open("../App.tsx", wide);
@@ -39,11 +39,11 @@ test("Editor: the find bar counts the matches, and Replace all rewrites them", a
   // The editor finds the query and hands the bar its count; the bar steps and replaces through it.
   const counted = () =>
     app.texts().some((line) => /^\d+ (matches|of \d+)$/.test(line) || line === "No results");
-  await app.wait(300);
+  await app.waitUntil(counted);
   expect(counted()).toBe(true);
   await app.type("label:Replace", "let ");
   await app.press("label:Replace all matches");
-  await app.wait(300);
+  await app.waitUntil(() => app.texts().some((line) => line.startsWith("Replaced ")));
   expect(app.texts().some((line) => line.startsWith("Replaced "))).toBe(true);
 });
 
@@ -122,7 +122,9 @@ test("the shadcn palette redraws a TextView heading", async () => {
   const ink = app.spanStyle("text:Native Shell").color;
   await app.press("label:App settings");
   await app.press("text:shadcn/ui");
-  await app.wait(300);
+  await app.waitUntil(
+    () => app.storage()["palette"] === "shadcn" && app.spanStyle("text:Native Shell").color !== ink,
+  );
   expect(app.spanStyle("text:Native Shell").color).not.toBe(ink);
   expect(app.storage()["palette"]).toBe("shadcn");
 });

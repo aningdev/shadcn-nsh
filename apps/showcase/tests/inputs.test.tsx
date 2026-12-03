@@ -5,10 +5,10 @@
 import { expect, open, test } from "nsh/test";
 
 /** A desktop window: the navigation column and the chosen demo beside it. */
-const wide = { platform: "macos", width: 1024, height: 700 } as const;
+const wide = { platform: "macos", width: 1024, height: 700, clock: {} } as const;
 /** A phone: the index, demos pushed onto its stack. */
 // A 320-point phone: the narrowest the demos' pages claim to fit.
-const phone = { platform: "ios", width: 320, height: 640 } as const;
+const phone = { platform: "ios", width: 320, height: 640, clock: {} } as const;
 
 type App = Awaited<ReturnType<typeof open>>;
 
@@ -91,8 +91,7 @@ test("Select: a sort order is chosen from the list", async () => {
   await show(app, "Select", "Sort by");
   await app.press("text:Newest first");
   await app.press("text:Oldest first");
-  await app.wait(150);
-  expect(app.texts()).toContain("Oldest first");
+  await app.waitFor("text:Oldest first");
 });
 
 test("Combobox: a chosen topic comes off, another goes on", async () => {
@@ -121,7 +120,7 @@ test("DatePicker: a preset fills the deadline", async () => {
   const freeSlot = app.enabled("role:radio[09:30]") ? "role:radio[09:30]" : "role:radio[09:00]";
   await app.press(freeSlot);
   await app.press("id:book-slot");
-  await app.wait(200);
+  await app.waitUntil(() => app.texts().some((t) => t.startsWith("Booked:")));
   expect(app.texts().some((t) => t.startsWith("Booked:"))).toBe(true);
 });
 
@@ -132,7 +131,7 @@ test("ColorPicker: the area hands over a color", async () => {
   expect(app.texts()).toContain("#6366f1");
   // A press on the area takes its point's color: the field's own note reports it.
   await app.press("label:Fill color saturation and brightness");
-  await app.wait(300);
+  await app.waitUntil(() => app.texts().some((text) => text.startsWith("Fill color: #")));
   expect(app.texts().some((text) => text.startsWith("Fill color: #"))).toBe(true);
   expect(app.texts()).not.toContain("#6366f1");
 });
@@ -162,7 +161,7 @@ test("every Inputs demo draws in the dark and the shadcn palette", async () => {
   await app.setColorScheme("dark");
   await app.press("label:App settings");
   await app.press("text:shadcn/ui");
-  await app.wait(300);
+  await app.waitUntil(() => app.storage()["palette"] === "shadcn");
   for (const [name, marker] of TOURS) {
     await app.press(`label:${name}`);
     await app.waitFor(`text:${marker}`);

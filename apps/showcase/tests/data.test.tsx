@@ -5,9 +5,9 @@
 import { expect, open, test } from "nsh/test";
 
 /** A desktop window: the navigation column and the chosen demo beside it. */
-const wide = { platform: "macos", width: 1024, height: 700 } as const;
+const wide = { platform: "macos", width: 1024, height: 700, clock: {} } as const;
 /** A phone: the index, demos pushed onto its stack. */
-const phone = { platform: "ios", width: 390, height: 844 } as const;
+const phone = { platform: "ios", width: 390, height: 844, clock: {} } as const;
 
 type App = Awaited<ReturnType<typeof open>>;
 
@@ -32,7 +32,7 @@ test("DataTable: a million rows scroll, tick and pause", async () => {
   expect(app.texts().some((text) => text.startsWith("Rows 1–"))).toBe(true);
   // A press on a tool jumps the table a million rows down.
   await app.press("label:Go to row 500000");
-  await app.wait(200);
+  await app.waitUntil(() => app.texts().some((text) => text.startsWith("Rows 500000–")));
   expect(app.texts().some((text) => text.startsWith("Rows 500000–"))).toBe(true);
   // Live updates pause from the toggle, and the line says so.
   await app.press("label:Toggle live updates");
@@ -51,8 +51,7 @@ test("Plot: 21 charts turn, switch and read their bands", async () => {
   await app.press("text:3Q26");
   await app.waitFor("text:$131.2M");
   // The last charts of the page draw too, past the window.
-  await app.wait(200);
-  expect(app.texts()).toContain("Watchlist");
+  await app.waitFor("text:Watchlist");
 });
 
 test("DiffView: changes navigate, and the patch shows its hunks", async () => {
@@ -60,10 +59,10 @@ test("DiffView: changes navigate, and the patch shows its hunks", async () => {
   await app.setColorScheme("light");
   await show(app, "DiffView", "Long lines");
   // The diff counts its changes and lands on the first.
-  await app.wait(200);
+  await app.waitUntil(() => app.texts().some((text) => text.includes("Change 1 of")));
   expect(app.texts().some((text) => text.includes("Change 1 of"))).toBe(true);
   await app.press("label:Next change");
-  await app.wait(200);
+  await app.waitUntil(() => app.texts().some((text) => text.includes("Change 2 of")));
   expect(app.texts().some((text) => text.includes("Change 2 of"))).toBe(true);
   // A git patch is shown hunk by hunk, each with its own header.
   await app.press("text:Patch");
@@ -85,7 +84,7 @@ test("every Data demo draws in the dark and the shadcn palette", async () => {
   await app.setColorScheme("dark");
   await app.press("label:App settings");
   await app.press("text:shadcn/ui");
-  await app.wait(300);
+  await app.waitUntil(() => app.storage()["palette"] === "shadcn");
   for (const [name, marker] of TOURS) {
     await app.press(`label:${name}`);
     await app.waitFor(`text:${marker}`);

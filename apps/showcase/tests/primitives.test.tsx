@@ -5,9 +5,9 @@
 import { expect, open, test } from "nsh/test";
 
 /** A desktop window: the navigation column and the chosen demo beside it. */
-const wide = { platform: "macos", width: 1024, height: 700 } as const;
+const wide = { platform: "macos", width: 1024, height: 700, clock: {} } as const;
 /** A phone: the index, demos pushed onto its stack. */
-const phone = { platform: "ios", width: 390, height: 844 } as const;
+const phone = { platform: "ios", width: 390, height: 844, clock: {} } as const;
 
 type App = Awaited<ReturnType<typeof open>>;
 
@@ -84,7 +84,7 @@ test("WebView: the page is posted to and the site tab opens", async () => {
   await app.setColorScheme("light");
   await show(app, "WebView", "Web views");
   await app.press("text:Post to the page");
-  await app.wait(300);
+  await app.waitUntil(() => app.texts().some((text) => text.startsWith("To the page: hi #")));
   expect(app.texts().some((text) => text.startsWith("To the page: hi #"))).toBe(true);
   await app.press("role:tab[Web site]");
   await app.waitFor("text:Reload");
@@ -117,7 +117,7 @@ test("every Primitives demo draws in the dark and the shadcn palette", async () 
   await app.setColorScheme("dark");
   await app.press("label:App settings");
   await app.press("text:shadcn/ui");
-  await app.wait(300);
+  await app.waitUntil(() => app.storage()["palette"] === "shadcn");
   for (const [name, marker] of TOURS) {
     await app.press(`label:${name}`);
     await app.waitFor(`text:${marker}`);
