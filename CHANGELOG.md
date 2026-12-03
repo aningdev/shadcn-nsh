@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- **Apple separators read in dark mode.** `line` is now `UIColor.separator`, translucent (84 84 88 at 60% dark, 60 60 67 at 29% light), so a rule shows on whatever it crosses. Before, the dark line was nearly the shade of a field's fill, and a `NumberInput`'s stepper dividers, a separator in a card and a table's row rules all but vanished.
 - **Apple tabs read in dark mode.** The track is `tertiarySystemFill` with no edge and the selected segment `systemGray` (#636366) in dark, as `UISegmentedControl` / `NSSegmentedControl` draw them; before, the selected segment sat a shade below its track. In light the selected segment now carries `UISegmentedControl`'s two-layer shadow, and on touch its label is semibold (new `controls.tabs.selectedWeight`).
 
 ### Changed

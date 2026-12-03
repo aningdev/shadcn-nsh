@@ -18,7 +18,7 @@ iOS 与 macOS 的平台主题（`id: "apple"`）。`nativeTheme()` 在 `platform
 
 阴影是 0.5px 发丝描边加投影（`lg` / `xl`）。`card` 无投影。
 
-**圆角与曲线。** `control` / `container` / `modal` 为 8 / 12 / 16，`curve: "continuous"`。按钮角：指针档 `sm` / `md` 为 5 / 6 pt，`lg` 与触屏档为 `"full"`（macOS large push button 是胶囊）。控件文字（`typography.label`）为 400，与 AppKit 按钮的 regular 一致。`badge` 为胶囊，字段内徽章（`badge.field`，组合框的已选值）也是胶囊，对应 macOS token field 的扁平 token。发丝 `stroke.hairline` 为 0.5，控件描边为 1。
+**圆角与曲线。** `control` / `container` / `modal` 为 8 / 12 / 16，`curve: "continuous"`。按钮角：指针档 `sm` / `md` 为 5 / 6 pt，`lg` 与触屏档为 `"full"`（macOS large push button 是胶囊）。控件文字（`typography.label`）为 400，与 AppKit 按钮的 regular 一致。`badge` 为胶囊，字段内徽章（`badge.field`，组合框的已选值）也是胶囊，对应 macOS token field 的扁平 token。发丝 `stroke.hairline` 为 0.5，控件描边为 1。分隔线 `line` 取 `UIColor.separator`（亮 rgb 60 60 67 / 29%，暗 84 84 88 / 60%），半透明，压在卡片、字段填充或步进器上都浮得出来。
 
 **密度。** 指针高度继承 NSH Gallery 的 24 / 28 / 32；触屏覆写为 32 / 44 / 56。`density` 两档 `pad` 16、`gap` 12。触屏行 `inset` 0、`pad` 16。命中区继承指针 0、触屏 44。
 

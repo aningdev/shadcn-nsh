@@ -49,7 +49,9 @@ export const apple = defineTheme({
       secondary: "oklch(0.95241 0.00133 286.375)",
       accent: "oklch(0.93459 0.00268 286.348)",
       border: "oklch(0.89478 0.00135 286.373)",
-      line: "oklch(0.89478 0.00135 286.373)",
+      // UIColor.separator: rgb 60 60 67 at 29% light, 84 84 88 at 60% dark. Translucent, so a rule
+      // lifts off whatever it sits on — a card, a field's fill, a stepper's segments — as the system's does.
+      line: "oklch(0.35885 0.01198 285.781 / 0.29)",
       input: "oklch(0.82715 0.00276 286.339)",
       ring: "oklch(0.60276 0.21771 257.424)",
       info: "oklch(0.60276 0.21771 257.424)",
@@ -71,7 +73,7 @@ export const apple = defineTheme({
       secondary: "oklch(0.31868 0.00703 285.994)",
       accent: "oklch(0.31868 0.00703 285.994)",
       border: "oklch(0.3301 0.00522 286.11)",
-      line: "oklch(0.3301 0.00522 286.11)",
+      line: "oklch(0.44729 0.00645 286.136 / 0.6)",
       input: "oklch(0.36496 0.00509 286.145)",
       ring: "oklch(0.62425 0.20558 255.486)",
       info: "oklch(0.62425 0.20558 255.486)",
