@@ -2,9 +2,20 @@ import { describe, expect, test } from "bun:test";
 
 import { parseSync } from "oxc-parser";
 
-import { allPage, parseArgs, parseShard, sliceShard, type Item } from "./install-test";
+import {
+  allPage,
+  isNativeItem,
+  parseArgs,
+  partitionNativeItems,
+  resolveItemNshDependencies,
+  type Item,
+} from "./install-test";
 
-const item = (name: string): Item => ({ name, target: `components/ui/${name}.tsx` });
+const item = (name: string, nshDependencies?: string[]): Item => ({
+  name,
+  target: `components/ui/${name}.tsx`,
+  ...(nshDependencies ? { nshDependencies } : {}),
+});
 
 /** Parse generated TSX the way the checks do: a page that does not parse would fail `nsh check`. */
 const parses = (source: string): boolean => {
@@ -12,83 +23,89 @@ const parses = (source: string): boolean => {
   return result.errors.length === 0;
 };
 
-describe("parseShard", () => {
-  test("reads <i/n>", () => {
-    expect(parseShard("1/4")).toEqual({ index: 1, count: 4 });
-    expect(parseShard("4/4")).toEqual({ index: 4, count: 4 });
-    expect(parseShard(" 2/7 ")).toEqual({ index: 2, count: 7 });
-  });
-
-  test("refuses anything that is not <i/n>", () => {
-    for (const raw of ["", "1", "1/", "/4", "0/4", "5/4", "1/0", "-1/4", "1.5/4", "a/b", "1/4/2"]) {
-      expect(() => parseShard(raw)).toThrow();
-    }
-  });
-
-  test("names the count when the slice is past it", () => {
-    expect(() => parseShard("5/4")).toThrow("i must be 1..n");
-  });
-});
-
 describe("parseArgs", () => {
-  test("keeps the defaults without a shard", () => {
+  test("keeps the defaults", () => {
     const opts = parseArgs([]);
-    expect(opts.shard).toBeUndefined();
     expect(opts.filter).toBeUndefined();
+    expect(opts.skipNative).toBe(false);
     expect(opts.keep).toBe(false);
     expect(opts.jobs).toBeGreaterThanOrEqual(1);
   });
 
-  test("takes a shard, and the other options beside it", () => {
-    const opts = parseArgs(["--shard", "3/4", "--keep", "--jobs", "2"]);
-    expect(opts.shard).toEqual({ index: 3, count: 4 });
+  test("takes --skip-native, --filter and other options", () => {
+    const opts = parseArgs(["--filter", "all", "--skip-native", "--keep", "--jobs", "2"]);
+    expect(opts.filter).toBe("all");
+    expect(opts.skipNative).toBe(true);
     expect(opts.keep).toBe(true);
     expect(opts.jobs).toBe(2);
   });
 
-  test("takes --shard=<i/n> as one argument", () => {
-    // The brief's shape: `--shard ${{ matrix.shard }}` passes two arguments, the equals form one.
-    expect(parseArgs(["--shard", "2/4"]).shard).toEqual({ index: 2, count: 4 });
-    expect(() => parseArgs(["--shard=2/4"])).toThrow("unknown argument");
+  test("accepts --filter native", () => {
+    const opts = parseArgs(["--filter", "native"]);
+    expect(opts.filter).toBe("native");
+    expect(opts.skipNative).toBe(false);
   });
 
-  test("a bad shard is an error, not a default", () => {
-    expect(() => parseArgs(["--shard", "0/4"])).toThrow("--shard");
-    expect(() => parseArgs(["--shard"])).toThrow("--shard needs a value");
+  test("rejects --filter native combined with --skip-native", () => {
+    expect(() => parseArgs(["--filter", "native", "--skip-native"])).toThrow(
+      "contradict each other",
+    );
+    expect(() => parseArgs(["--skip-native", "--filter", "native"])).toThrow(
+      "contradict each other",
+    );
   });
 
-  test("--shard and --filter take turns", () => {
-    expect(() => parseArgs(["--shard", "1/4", "--filter", "button"])).toThrow(
-      "--shard and --filter take turns",
-    );
-    expect(() => parseArgs(["--filter", "button", "--shard", "1/4"])).toThrow(
-      "--shard and --filter take turns",
-    );
+  test("rejects unknown or incomplete flags", () => {
+    expect(() => parseArgs(["--shard", "1/4"])).toThrow("unknown argument");
+    expect(() => parseArgs(["--filter"])).toThrow("--filter needs a value");
+    expect(() => parseArgs(["--jobs", "0"])).toThrow("positive whole number");
   });
 });
 
-describe("sliceShard", () => {
-  const all = Array.from({ length: 79 }, (_, at) => item(`item-${String(at).padStart(2, "0")}`));
-
-  test("together the slices are the whole set, once each", () => {
-    for (const count of [1, 2, 3, 4, 7, 79, 80]) {
-      const seen = Array.from({ length: count }, (_, at) =>
-        sliceShard(all, { index: at + 1, count }),
-      ).flat();
-      expect(seen.map((entry) => entry.name).sort()).toEqual(all.map((entry) => entry.name));
-      expect(new Set(seen.map((entry) => entry.name)).size).toBe(all.length);
-    }
+describe("isNativeItem & partitionNativeItems", () => {
+  test("treats only items with non-empty nshDependencies as native", () => {
+    expect(isNativeItem(item("button"))).toBe(false);
+    expect(isNativeItem(item("button", []))).toBe(false);
+    expect(isNativeItem(item("system-switch", ["nsh-system-controls@^0.2"]))).toBe(true);
   });
 
-  test("a slice starts at its own position and keeps every count-th item", () => {
-    expect(sliceShard(all.slice(0, 8), { index: 2, count: 4 }).map((entry) => entry.name)).toEqual([
-      "item-01",
-      "item-05",
+  test("splits items into pure TSX and native groups while preserving order", () => {
+    const items = [
+      item("avatar"),
+      item("system-date-time-picker", ["nsh-system-controls@^0.2"]),
+      item("button"),
+      item("system-switch", ["nsh-system-controls@^0.2"]),
+    ];
+    const { pure, native } = partitionNativeItems(items);
+    expect(pure.map((entry) => entry.name)).toEqual(["avatar", "button"]);
+    expect(native.map((entry) => entry.name)).toEqual(["system-date-time-picker", "system-switch"]);
+  });
+
+  test("resolves transitive nshDependencies across registryDependencies", () => {
+    const entries = new Map([
+      [
+        "wrapper",
+        {
+          name: "wrapper",
+          type: "registry:ui" as const,
+          registryDependencies: ["system-switch"],
+          files: [],
+        },
+      ],
+      [
+        "system-switch",
+        {
+          name: "system-switch",
+          type: "registry:ui" as const,
+          registryDependencies: ["switch"],
+          nshDependencies: ["nsh-system-controls@^0.2"],
+          files: [],
+        },
+      ],
+      ["switch", { name: "switch", type: "registry:ui" as const, files: [] }],
     ]);
-  });
-
-  test("a slice larger than the set is empty, not a different slice", () => {
-    expect(sliceShard([item("only")], { index: 2, count: 4 })).toEqual([]);
+    expect(resolveItemNshDependencies("wrapper", entries)).toEqual(["nsh-system-controls@^0.2"]);
+    expect(resolveItemNshDependencies("switch", entries)).toEqual([]);
   });
 });
 
