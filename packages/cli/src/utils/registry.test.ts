@@ -48,6 +48,17 @@ fs.writeFileSync(path.join(dir, "lib/deeper.tsx"), 'import { colors } from "../.
 
 fs.writeFileSync(path.join(dir, "system.tsx"), 'import { Switch } from "nsh-system-controls";\n');
 
+fs.mkdirSync(path.join(dir, "locales"));
+fs.writeFileSync(path.join(dir, "locales/ui.yml"), "_version: 2\n\nui.close:\n  en: Close\n");
+fs.writeFileSync(
+  path.join(dir, "closer.tsx"),
+  'import { t } from "nsh/i18n";\nexport const label = t("ui.close");\n',
+);
+fs.writeFileSync(
+  path.join(dir, "plain.tsx"),
+  'import { Text } from "nsh";\nexport const label = "Close";\n',
+);
+
 const picker = {
   name: "picker",
   type: "registry:ui",
@@ -96,6 +107,25 @@ const themed = {
   name: "themed",
   type: "registry:ui",
   files: [{ path: "themed.tsx", type: "registry:ui" }],
+};
+
+/** The item that ships the words `t("ui.…")` looks up: a data file, not an import. */
+const translations = {
+  name: "i18n",
+  type: "registry:file" as const,
+  files: [{ path: "locales/ui.yml", type: "registry:file" as const, target: "locales/ui.yml" }],
+};
+
+const closer = {
+  name: "closer",
+  type: "registry:ui" as const,
+  files: [{ path: "closer.tsx", type: "registry:ui" as const }],
+};
+
+const plain = {
+  name: "plain",
+  type: "registry:ui" as const,
+  files: [{ path: "plain.tsx", type: "registry:ui" as const }],
 };
 
 describe("checkRegistryDependencies", () => {
@@ -324,6 +354,35 @@ describe("checkRegistryDependencies", () => {
         },
       ],
     };
+    expect(await checkRegistryDependencies(registry, dir)).toEqual([]);
+  });
+
+  test('a component that says t("ui.…") declares the item shipping the words', async () => {
+    const undeclared: Registry = { name: "t", homepage: "", items: [translations, closer] };
+    expect(await checkRegistryDependencies(undeclared, dir)).toEqual([
+      'closer: imports "i18n" but does not declare it',
+    ]);
+
+    const declared: Registry = {
+      ...undeclared,
+      items: [translations, { ...closer, registryDependencies: ["i18n"] }],
+    };
+    expect(await checkRegistryDependencies(declared, dir)).toEqual([]);
+  });
+
+  test("a component that says no ui.… word does not declare the words", async () => {
+    const registry: Registry = {
+      name: "t",
+      homepage: "",
+      items: [translations, { ...plain, registryDependencies: ["i18n"] }],
+    };
+    expect(await checkRegistryDependencies(registry, dir)).toEqual([
+      'plain: declares "i18n" but never imports it',
+    ]);
+  });
+
+  test('a t("ui.…") call needs no item when the registry ships no words', async () => {
+    const registry: Registry = { name: "t", homepage: "", items: [closer] };
     expect(await checkRegistryDependencies(registry, dir)).toEqual([]);
   });
 });
