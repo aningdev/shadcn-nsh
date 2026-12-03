@@ -19,6 +19,7 @@ import { IconButton } from "./button";
 import { Dialog, DialogContent, dialogPage, type DialogContentProps } from "./dialog";
 import { Icon, X } from "./lib/icons";
 import { backdrop } from "./lib/popup";
+import { partTestID } from "./lib/utils";
 import { tooltipBubble } from "./tooltip";
 
 /** The image a viewer shows: what `TextView`'s `onImagePress` reports. */
@@ -159,7 +160,7 @@ export function ImageViewer(props: ImageViewerProps) {
         style={[look.page(), props.style ?? null]}
       >
         <View
-          testID="image-viewer"
+          testID={partTestID(props.testID, "ground")}
           focusable={false}
           onPress={props.onClose}
           onLayout={({ bounds }) =>

@@ -859,7 +859,7 @@ ui.navStack.back:
   fr: Retour
   es: Atrás
 
-ui.progressStep.label:
+ui.progress.stepLabel:
   en: "%{label}, %{state}"
   zh: "%{label}，%{state}"
   zh-Hant: "%{label}，%{state}"
@@ -869,7 +869,7 @@ ui.progressStep.label:
   fr: "%{label}, %{state}"
   es: "%{label}, %{state}"
 
-ui.progressStep.upcoming:
+ui.progress.stepUpcoming:
   en: upcoming
   zh: 等待中
   zh-Hant: 待執行
@@ -879,7 +879,7 @@ ui.progressStep.upcoming:
   fr: à venir
   es: pendiente
 
-ui.progressStep.current:
+ui.progress.stepCurrent:
   en: current
   zh: 当前
   zh-Hant: 進行中
@@ -889,7 +889,7 @@ ui.progressStep.current:
   fr: en cours
   es: actual
 
-ui.progressStep.done:
+ui.progress.stepDone:
   en: done
   zh: 已完成
   zh-Hant: 已完成

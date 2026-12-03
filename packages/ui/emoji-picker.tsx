@@ -73,7 +73,7 @@ export function EmojiHeading(props: {
       classList={props.classList}
       style={[
         {
-          // density: the gallery's group heading, 11.5 with a pointer and 13 on touch.
+          // density: NSH Gallery's group heading, 11.5 with a pointer and 13 on touch.
           fontSize: platform.desktop ? 11.5 : 13,
           fontWeight: font.weight("title"),
           color: colors.mutedForeground,
@@ -87,7 +87,7 @@ export function EmojiHeading(props: {
 }
 
 /**
- * The gallery's group tabs: the group at the top selected, a press scrolls there. The row is 36
+ * NSH Gallery's group tabs: the group at the top selected, a press scrolls there. The row is 36
  * points with a pointer and 48 on a touch screen; a tab 32 square with a 17-point glyph with a
  * pointer, 44 tall and sharing the row with a 21-point glyph on touch.
  */
@@ -144,7 +144,7 @@ export function EmojiTabs(props: {
 }
 
 /**
- * The gallery's skin tone hand beside the search field: a press lays the six tones
+ * NSH Gallery's skin tone hand beside the search field: a press lays the six tones
  * out beside it, a press on one takes it (Slack's). A tone is a 24-point
  * well with a 15-point hand with a pointer, 32 with a 19-point hand on a
  * touch screen.
@@ -259,7 +259,7 @@ export function EmojiPreview(props: {
 /**
  * The whole picker: tabs, search with the skin tone hand, the grid, the
  * preview on a desktop (the tabs at the bottom on a phone, `fill`ing the
- * sheet). `recent` leads; the skin tone is kept here for the demo's life.
+ * sheet). `recent` leads; the skin tone is kept for the app's session.
  */
 export function EmojiPanel(props: {
   onSelect: (e: { emoji: string; base: string }) => void;
@@ -340,7 +340,7 @@ export function EmojiPanel(props: {
       groupClass={emojiPickerClasses.group}
       itemClass={emojiPickerClasses.item}
       searchPrefix={
-        // density: the gallery's 14-point search glyph with a pointer, 16 on touch.
+        // density: NSH Gallery's 14-point search glyph with a pointer, 16 on touch.
         <Icon icon={Search} size={platform.desktop ? 14 : 16} tint={colors.faint} />
       }
       searchSuffix={<EmojiTones tone={tone()} onChange={(next) => tone.set(next)} />}
@@ -405,7 +405,7 @@ const tones: { tone: EmojiSkinTone; hand: string; label: string }[] = [
 ];
 
 /**
- * The classes of the gallery's picker. With a pointer the search bar is 32 points high with
+ * The classes of NSH Gallery's picker. With a pointer the search bar is 32 points high with
  * 13-point text, a group's heading 12 points in; on a touch screen 40, 16 and 14. A cell is 36
  * points with a 22-point glyph with a pointer, 48 and 28 on touch.
  */

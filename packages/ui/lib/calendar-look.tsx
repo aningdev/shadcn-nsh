@@ -144,7 +144,7 @@ export const calendarLook = {
       ? `enabled:hover:bg-accent ${pressedClass()}`
       : `${motionClass("colors")} ${calendarQuietHoverEnabled} ${calendarPressedActive}`;
   },
-  // density: the gallery's calendar — its header 12 points over the grid with a pointer and 8 on
+  // density: NSH Gallery's calendar — its header 12 points over the grid with a pointer and 8 on
   // touch, the grid 6 in from the popup's edge with a pointer and flush on touch.
   header: { marginBottom: terminal ? 4 : pointer ? 12 : 8 },
   calendar: terminal ? { padding: 4 } : pointer ? { padding: 6 } : {},
@@ -165,7 +165,7 @@ export const calendarLook = {
       paddingTop: 12,
       borderTopWidth: stroke.hairline,
       borderColor: colors.line,
-      // density: the gallery's 6 points beside and under the time row with a pointer; a touch sheet keeps none.
+      // density: NSH Gallery's 6 points beside and under the time row with a pointer; a touch sheet keeps none.
       ...(pointer ? { paddingHorizontal: 6, paddingBottom: 6 } : {}),
     };
   },

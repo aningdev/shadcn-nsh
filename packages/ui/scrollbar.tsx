@@ -59,7 +59,7 @@ Scrollbar.setTheme = (theme?: ScrollbarTheme | null) => {
 /** The colors of a scrollbar's parts (`theme`), from `nsh/base`. */
 export type { ScrollbarTheme };
 
-// Shared scrollbar primitives. Gallery and the showcase spread `scrollbarTheme`.
+// Shared scrollbar primitives
 
 /**
  * The scroll bars every scroll view and list wears, in place of the

@@ -27,7 +27,7 @@ import {
 import { Button } from "./button";
 import { CircleCheck, CircleX, Icon, Info, TriangleAlert, X, type IconNode } from "./lib/icons";
 import { motionClass, pressTransition } from "./lib/motion";
-import { joinClass } from "./lib/utils";
+import { joinClass, partTestID } from "./lib/utils";
 import { Spinner } from "./spinner";
 
 /**
@@ -73,6 +73,8 @@ export interface ToastOptions {
   progress?: number | null;
   /** Called once the toast is gone. The action's label when that closed it, otherwise `null`. */
   onDismiss?: (reason: string | null) => void;
+  /** Names the toast for tests; its mark is `<testID>-spinner` while loading, `<testID>-icon` after. */
+  testID?: string;
 }
 
 /** A change `toast.update` applies in place. `null` clears `description`, `action` or `progress`. */
@@ -359,6 +361,7 @@ interface ToastRecord {
   closeButton?: boolean | string;
   progress?: number;
   onDismiss?: (reason: string | null) => void;
+  testID?: string;
 }
 
 const kinds: Record<Exclude<ToastType, "loading">, { icon: IconNode; tint: () => string }> = {
@@ -452,7 +455,7 @@ function raise(title: string, options?: ToastOptions): string {
     previous.onDismiss?.(null);
   }
   if (terminal) for (const entry of shown()) if (entry.id !== id) manager.dismiss(entry.id);
-  const record: ToastRecord = { title, onDismiss: options?.onDismiss };
+  const record: ToastRecord = { title, onDismiss: options?.onDismiss, testID: options?.testID };
   if (options?.description) record.description = options.description;
   if (options?.type) record.type = options.type;
   if (options?.action) record.action = options.action;
@@ -478,7 +481,7 @@ function closeLabel(value: boolean | string | undefined): string | undefined {
 }
 
 /** The mark of a type: a spinner while loading, a lucide glyph otherwise. */
-function KindMark(props: { type: ToastType }) {
+function KindMark(props: { type: ToastType; testID?: string }) {
   const spec = () => (props.type === "loading" ? undefined : kinds[props.type]);
   return (
     <If
@@ -486,14 +489,18 @@ function KindMark(props: { type: ToastType }) {
       else={
         <If when={spec()}>
           {(entry) => (
-            <View testID={`toast-mark-${props.type}`} style={{ flexShrink: 0 }}>
+            <View testID={partTestID(props.testID, "icon")} style={{ flexShrink: 0 }}>
               <Icon icon={entry().icon} size={18} tint={entry().tint()} />
             </View>
           )}
         </If>
       }
     >
-      <Spinner testID="toast-spinner" diameter={18} tint={surface("overlay").ink} />
+      <Spinner
+        testID={partTestID(props.testID, "spinner")}
+        diameter={18}
+        tint={surface("overlay").ink}
+      />
     </If>
   );
 }
@@ -507,6 +514,7 @@ function ToastItem(props: { entry: ToastEntry }) {
   const close = () => closeLabel(record().closeButton);
   return (
     <Toast
+      testID={record().testID}
       transitionStatus={props.entry.status}
       accessibilityLabel={[record().title, record().description].filter(Boolean).join(". ")}
       onDismissRequest={() => toast.dismiss(props.entry.id)}
@@ -516,7 +524,7 @@ function ToastItem(props: { entry: ToastEntry }) {
       swipingClass="transition-none"
     >
       <If when={type()}>
-        <KindMark type={type()!} />
+        <KindMark type={type()!} testID={record().testID} />
       </If>
       <View style={toastTextColumn}>
         <Text style={toastTitle()}>{record().title}</Text>

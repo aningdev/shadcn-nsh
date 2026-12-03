@@ -403,7 +403,6 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
 }
 
 // Shared toolbar primitives
-// Demos and the showcase read `toolbarRule`.
 
 /** A hairline between runs of a toolbar's tools (a `ToolbarSeparator`'s or a view's `style`): 18 points tall in a row, across a column. */
 export function toolbarRule(vertical = false): ViewStyle {

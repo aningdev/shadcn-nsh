@@ -210,7 +210,8 @@ const TOGGLE_CONTENT: ViewStyle = {
  * toggle's own (no scale has a step for it).
  *
  * Exported for a container that measures its tools itself (`Toolbar` budgets its folding by the
- * default side); a demo reads the theme's roles instead, so it follows `selectTheme`.
+ * default side); a view that only sizes itself to a toggle reads the theme's roles instead, so it follows
+ * `selectTheme`.
  */
 export const toggleSizes: Record<ToggleSize, ToggleDimensions> = {
   sm: {

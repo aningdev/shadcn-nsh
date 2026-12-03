@@ -304,7 +304,7 @@ export function ColorCopy(props: {
   );
 }
 
-/** The system's eyedropper as the gallery's ghost icon button; hidden where the platform has none. */
+/** The system's eyedropper as NSH Gallery's ghost icon button; hidden where the platform has none. */
 export function ColorDropper(props: {
   name: string;
   /** Tailwind classes on the button, after `disabled:hidden`. */
@@ -559,7 +559,7 @@ export function ColorTrigger(props: {
 
 /**
  * A picker opened from a field's trigger: `ColorTrigger` shows the color and its value in the fields' format, the
- * popover (the gallery's popover surface, popping in under the trigger) the whole `ColorPanel`.
+ * popover (NSH Gallery's popover surface, popping in under the trigger) the whole `ColorPanel`.
  */
 export function ColorPopover(props: ColorPopoverProps): JSX.Element {
   const [, rest] = split(props, [
@@ -655,7 +655,6 @@ export function ColorPopover(props: ColorPopoverProps): JSX.Element {
 }
 
 // Shared color picker values
-// Showcase reads `formatColor` and `inkOn`.
 
 /**
  * A color the picker reported (`value`: `#rrggbbaa`) written as `format` writes it, as the picker writes it: for the

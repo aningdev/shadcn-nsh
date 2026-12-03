@@ -35,6 +35,6 @@ test("the ground is the media role: the same near-black in either appearance", a
     const app = await open("./image-viewer.fixture.tsx", { ...desktop, colorScheme });
     await app.press("text:Open photo");
     await app.waitFor("text:A sunrise over the pad");
-    expect(app.viewStyle("id:image-viewer")?.backgroundColor).toBe("#10131aff");
+    expect(app.viewStyle("id:viewer-ground")?.backgroundColor).toBe("#10131aff");
   }
 });

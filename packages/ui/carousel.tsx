@@ -286,7 +286,7 @@ type LiveArrowOptions = {
 };
 
 /**
- * A carousel's arrow, the same under every theme: the gallery's pill, a circle raised on a card
+ * A carousel's arrow, the same under every theme: NSH Gallery's pill, a circle raised on a card
  * or glass over a photo, a chevron of `carouselSizes.arrowIcon` in the text color. Under the
  * pointer it takes the hover fill; pressed it sinks by `press.compactScale`; keyboard focus: `feedback.focusRing({ offset: 2 })`; with
  * nothing to move to it fades to 30%. A terminal sizes it to its glyph.

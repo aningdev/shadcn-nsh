@@ -1717,7 +1717,7 @@
       "type": "registry:ui",
       "title": "ImageViewer",
       "description": "One image full screen over a dimmed ground, fitted, with pinch to zoom, drag to pan and swipe down to close.",
-      "registryDependencies": ["button", "dialog", "icons", "popup", "theme", "tooltip"],
+      "registryDependencies": ["button", "dialog", "icons", "popup", "theme", "tooltip", "utils"],
       "files": [
         {
           "path": "packages/ui/image-viewer.tsx",

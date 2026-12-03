@@ -173,7 +173,7 @@ function Weekday(props: { day: number }) {
       style={{
         minWidth: calendarCell(),
         textAlign: "center",
-        // density: the gallery's weekday, 12.8 with a pointer and 13 on touch; no type role has either.
+        // density: NSH Gallery's weekday, 12.8 with a pointer and 13 on touch; no type role has either.
         fontSize: pointer ? 12.8 : 13,
         color: colors.mutedForeground,
       }}
@@ -346,7 +346,7 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
             <Text
               class={textClass()}
               style={{
-                // density: the gallery's day, 14 with a pointer and 16 on touch.
+                // density: NSH Gallery's day, 14 with a pointer and 16 on touch.
                 fontSize: pointer ? 14 : 16,
                 fontVariant: ["tabular-nums"],
               }}

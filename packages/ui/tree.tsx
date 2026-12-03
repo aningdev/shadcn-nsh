@@ -122,7 +122,6 @@ export function Tree(props: TreeProps) {
 }
 
 // Shared tree primitives
-// Demos size a well with `treeRowHeight`.
 
 const desktop = platform.desktop;
 

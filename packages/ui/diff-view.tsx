@@ -114,7 +114,6 @@ export function DiffHunkActions(props: DiffHunkActionsProps) {
 }
 
 // Shared diff view primitives
-// The demo and showcase read `diffHunkTone`.
 
 /**
  * The tone of the row a change's actions sit on (`DiffHunkActions`'s `tone`): split, the change's

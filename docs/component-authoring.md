@@ -128,16 +128,20 @@ bun run new:component <id> --view [--family]
 - **错误状态落在控件本身。** 三件套是 `Field invalid` + `FieldError` + 控件自己的 `accessibilityState.invalid`——只画红边不上报状态视为没做完。控件用 `controlAccessibilityState(field, props)`（`lib/field-state`）算这个状态，应用给的 `accessibilityState` 覆盖它（`Input`、`InputGroupInput`、`InputGroupTextarea`、`NumberInput`、`OtpInput`、`Select` / `DatePicker` / `ColorPicker` 的触发件都已经接上；`InputGroup` 的容器另外保留自己的 group 状态）。`AccessibilityState` 没有 `required`，必填只能靠可见标签说明，不要用 `accessibilityLabel` 后缀冒充。
 - **弹层的键位归 base。** 复合控件（`Select` / `Combobox` / `Command` / `DatePicker` / `EmojiPicker`）的 Tab / Enter / Escape 与列表内导航由 `nsh/base` 拥有，库不拦 `onKeyDown`；库只负责触发件的标签、描述与 `invalid`。弹层里 base 自建的搜索框、以及 `NumberInput` / `OtpInput` / `RichEditor`，都不接受键盘参数（`autoCorrect`、`keyboardAppearance`）：这是 base 的缺口，本库先在注释与文档页写明，不要在前面加一层自己的输入框去补。
 
+## 测试 id
+
+组件不给自己画的部件起测试 id。部件的 id 从应用给组件的 `testID` 推出：`partTestID(props.testID, "<part>")`（`lib/utils`），即 `<testID>-<part>`，应用没给就没有。嵌套部件接着推（`RadioRing` 的点是 `<testID>-dot`）；命令式 API 在选项里收 `testID`（`toast(…, { testID })`）。文档注释写出部件名，测试按它找。`testID="…"` 字面量与模板字符串由 `boundary.test.ts` 拦下。
+
 ## 文案
 
 组件自己说的话——可见文字、`placeholder`、无障碍标签、屏幕阅读器的播报——一律来自 `t("ui.…")`，不在代码里写英文或其他语言的 literal。
 
-- **一处真源。** 键与译文都在 `packages/ui/locales/ui.yml`（`_version: 2`；`en`、`zh`、`zh-Hant`、`ja`、`ko`、`de`、`fr`、`es`）。它以 registry 的 `i18n` 条目分发，装到应用的 `locales/ui.yml`，即 `nsh/i18n` 读的那份。三个应用经 `locales/ui.yml` 符号链接读同一个文件，没有第二份可抄。
-- **键名是 `ui.<组件>.<要说的东西>`**（`ui.editor.next`、`ui.colorPicker.channelHue`），不止一个组件说的同一句话放进 `ui.` 下（`ui.close`、`ui.more`、`ui.noResults`、`ui.copy`、`ui.copied`）。名字说用途，不说英文原文，改英文不用改键。
+- **一处真源。** 键与译文都在 `packages/ui/locales/ui.yml`（`_version: 2`；`en`、`zh`、`zh-Hant`、`ja`、`ko`、`de`、`fr`、`es`）。它以 registry 的 `i18n` 条目分发，装到应用的 `locales/ui.yml`，即 `nsh/i18n` 读的那份。仓里的演示、showcase 与 gallery 用符号链接代替这次安装：链接只读，没有第二份可抄。
+- **键名是 `ui.<组件>.<要说的东西>`**，`<组件>` 是组件文件 id 的 camelCase（`ui.editor.next`、`ui.colorPicker.channelHue`），没有对应组件文件的段不用；不止一个组件说的同一句话放进 `ui.` 下（`ui.close`、`ui.more`、`ui.noResults`、`ui.copy`、`ui.copied`）。名字说用途，不说英文原文，改英文不用改键。
 - **没有复数，也没有 ICU。** 随数量变形的句子不写：要计数就写 `<名词>：%{count}` 这种形状（`ui.editor.matches`），让词不跟着数变。整句放一个键，用 `%{name}` 填词，不把一句话拼成几段。
 - **props 优先。** 应用传进来的文字盖过 `t()`：`closeButton: true` 是 `t("ui.close")`，`closeButton: "Dismiss it"` 就是这句。默认值在用到的地方读 `t()`，不存进模块级常量——`t` 读当前语言，存一次就不跟着变。
 - **每个键都在每种语言里。** 少一条 `nsh check` 就报，`%{name}` 对不上也报。加键时八种语言一起加；漏了就先补上再提交。
-- **不改 `locales/ui.yml` 去适配某个应用。** 应用自己的文案放它自己的 `locales/app.yml`，键另起前缀（`shop.…`）。
+- **只放组件自己说的话。** 演示、showcase、gallery 或用户应用的文案不进 `ui.yml`，哪怕两个应用说同一句；应用放它自己的 `locales/app.yml`，键另起前缀（`shop.…`、`showcase.…`），不用 `ui.`。`scripts/lint/boundary.test.ts` 判定键名、链接与前缀。
 
 调用 `t("ui.…")` 的组件必须在 `registryDependencies` 里声明 `i18n`：那句话的译文由该条目分发。`registry:build` 会拦下没声明的组件。
 
@@ -168,7 +172,7 @@ bun run new:component <id> --view [--family]
 
 - 模块级 `const system = platform.os === "ios" || platform.os === "android";`（`system-segmented-control` 只有 iOS），按一次定下，不在渲染里判断。
 - 系统分支显式构造 `nsh-system-controls` 的 props，只传它认识的；本库独有的 props（`size`、`children`、各个 `*Class`）只在回退分支生效，文档页写清哪些在系统分支没有作用。
-- `packages/ui/index.ts` 不导出它们，根 `nsh.json` 也不列（`catalog` 从 `nshDependencies` 派生这条规则）。而 `tsconfig.nsh.json` 的 paths 与 `packages/ui/types/` 下的声明（`system-controls.d.ts`）和 stub（`nsh-system-controls.tsx`）让本仓库在没有该模块时也能类型检查、打包与跑 gallery：两个 app 的 `nsh.json` 把 `nsh-system-controls` alias 到那个 stub。
+- `packages/ui/index.ts` 不导出它们，根 `nsh.json` 也不列（`catalog` 从 `nshDependencies` 派生这条规则）。`tsconfig.nsh.json` 的 paths 指向 `packages/ui/types/system-controls.d.ts` 让组件能类型检查。替身 `packages/ui/types/nsh-system-controls.tsx` 是产品的一部分：随 `system-*` 条目装到应用的 `lib/ui/nsh-system-controls.tsx`，`nshDependencies` 的 `alias` 让 `targets` 以外的平台读它；本仓库的演示与 gallery 也 alias 到它，和用户的应用一样。
 
 ## 演示与窄屏
 

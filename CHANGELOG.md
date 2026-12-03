@@ -14,6 +14,8 @@
 
 ### Changed
 
+- **A part's test id comes from the `testID` you give.** A part a component draws itself is `<testID>-<part>` and has none when you give none: a `TabsList`'s rule (`-rule`), a `TextView`'s caret (`-caret`), an `ImageViewer`'s ground (`-ground`), a `RadioGroupItem`'s ring and dot (`-ring`, `-ring-dot`). The fixed ids they carried before (`tabs-rule`, `text-view-caret`, `image-viewer`, `toast-spinner`, `toast-mark-<type>`) are gone, as is `RadioRing`'s `markTestID`; a `RadioGroupItem`'s `testID` now names its row, not its dot. `toast()` takes a `testID` option, and its mark is `<testID>-spinner` while loading and `<testID>-icon` after.
+- **`ui.progressStep.*` is `ui.progress.step*`.** The keys `label`, `upcoming`, `current` and `done` are now `ui.progress.stepLabel`, `stepUpcoming`, `stepCurrent` and `stepDone`, so every key in `locales/ui.yml` names a component it ships with.
 - **A sheet's body scrolls, and a drag on it puts the keyboard away (#736).** `SheetContent` wraps its children in a `Scroll` the way `DialogContent` does, under the same cap (at the bottom, what the keyboard leaves), with the panel's 14-point row gap; `scroll={false}` draws the children as given, for a body that fits or one that scrolls itself. Forms in a sheet no longer need a `Scroll` of their own, and the demos that had one now give `scroll={false}`.
 - **Apple theme, closer to AppKit.** Measured against native macOS controls: a large pointer button is a capsule, control labels are regular (400), an unchecked checkbox or radio is a gray fill with no edge, a field's edge is the light separator hairline, and a progress bar is 8 points tall. Pointer heights stay 24 / 28 / 32.
 

@@ -66,6 +66,14 @@ function mergePartMap(base: PartMap | undefined, consumer: PartMap): PartMap {
 }
 
 /**
+ * The test id of a part a component draws itself, derived from the one the app gave the component:
+ * `<testID>-<part>`, and none when the app gave none. A component never names a part on its own.
+ */
+export function partTestID(testID: string | undefined, part: string): string | undefined {
+  return testID ? `${testID}-${part}` : undefined;
+}
+
+/**
  * `base`'s classes with `extra`'s after them: no `extra` keeps `base` as it is, and a `base` that
  * is absent leaves `extra` alone (a part with no default class of its own).
  */

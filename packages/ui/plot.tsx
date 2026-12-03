@@ -62,7 +62,7 @@ export type PlotProps<T = any> = BasePlotProps<T> & {
  * A plot (`nsh/base`'s `Plot`) wearing this library's hover parts: the cross line under the pointer
  * (a hairline by default, a band over bars; `crossLine`) and the hover's dot, 10 points and ringed.
  * Every base prop passes through, so an app sizes it and gives it its marks; a mark whose dot needs
- * its series' color styles it (`hoverDotStyle={plotHoverDot(color)}`, as the demos do).
+ * its series' color styles it (`hoverDotStyle={plotHoverDot(color)}`).
  */
 export function Plot<T = any>(props: PlotProps<T>) {
   const [own, rest] = split(props, ["crossLine", "dotClass", "crossLineClass", "crossLineStyle"]);
@@ -116,8 +116,7 @@ export function Legend(props: {
   );
 }
 
-// Shared plot primitives
-// Demos, the showcase and gallery read the series colors and the chart marks' own look.
+// Shared plot primitives: the series colors and the chart marks' own look, for marks an app draws.
 
 /** The series' colors, in order (`theme.json`'s `chart-1` to `chart-5`):
  * the brand's citrus first, then graphite from dark to light, so one series
