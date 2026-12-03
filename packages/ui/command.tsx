@@ -12,6 +12,7 @@ import {
   type CommandProps as BaseCommandProps,
   type CommandRef,
 } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import { colors, control, rounded, terminal, font } from "../theme";
 import { Kbd } from "./kbd";
@@ -227,7 +228,7 @@ export function Command(props: CommandProps) {
       groupStyle={over(commandStyles.group, props.groupStyle)}
       separatorClass={joinClass(commandClasses.separator, props.separatorClass)}
       separatorStyle={over(commandStyles.separator, props.separatorStyle)}
-      placeholder={props.placeholder ?? "Type a command or search…"}
+      placeholder={props.placeholder ?? t("ui.command.placeholder")}
       searchPrefix={
         props.searchPrefix === undefined ? (
           <Icon icon={Search} size={16} tint={colors.mutedForeground} />
@@ -243,7 +244,7 @@ export function Command(props: CommandProps) {
           ? (group) => <CommandHeading group={group} />
           : props.renderGroup
       }
-      empty={props.empty === undefined ? <CommandEmpty label="No results." /> : props.empty}
+      empty={props.empty === undefined ? <CommandEmpty label={t("ui.noResults")} /> : props.empty}
       style={over(commandClasses.rootStyle, props.style)}
     />
   );

@@ -939,6 +939,7 @@
         "field-edge",
         "field-look",
         "field-state",
+        "i18n",
         "icons",
         "listbox",
         "motion",
@@ -966,6 +967,7 @@
         "field-edge",
         "field-look",
         "field-state",
+        "i18n",
         "icons",
         "listbox",
         "motion",
@@ -1014,6 +1016,7 @@
         "calendar-look",
         "field-look",
         "field-state",
+        "i18n",
         "icons",
         "listbox",
         "popup",
@@ -1233,6 +1236,7 @@
       "description": "A command palette with search, groups, and shortcut keys.",
       "registryDependencies": [
         "feedback",
+        "i18n",
         "icons",
         "kbd",
         "motion",
@@ -1310,7 +1314,7 @@
       "type": "registry:ui",
       "title": "DiffView",
       "description": "Up/down tints for additions and deletions, with hunk actions.",
-      "registryDependencies": ["button", "icons", "theme", "utils"],
+      "registryDependencies": ["button", "i18n", "icons", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/diff-view.tsx",
@@ -1338,7 +1342,7 @@
       "type": "registry:ui",
       "title": "Emoji picker",
       "description": "Gallery look for nsh/base EmojiPicker: tabs, search, tones and preview.",
-      "registryDependencies": ["feedback", "icons", "motion", "theme", "tooltip", "utils"],
+      "registryDependencies": ["feedback", "i18n", "icons", "motion", "theme", "tooltip", "utils"],
       "files": [
         {
           "path": "packages/ui/emoji-picker.tsx",
@@ -1685,7 +1689,7 @@
       "type": "registry:ui",
       "title": "NavStack",
       "description": "Pages pushed on a stack: the themed header a desktop draws, the system one a phone shows.",
-      "registryDependencies": ["button", "icons", "theme", "tooltip", "utils"],
+      "registryDependencies": ["button", "i18n", "icons", "theme", "tooltip", "utils"],
       "files": [
         {
           "path": "packages/ui/nav-stack.tsx",
@@ -1796,7 +1800,7 @@
       "type": "registry:ui",
       "title": "TitleBar",
       "description": "The bar that drags a desktop window, the window buttons a frameless one draws for itself, and the edges that resize it.",
-      "registryDependencies": ["icons", "motion", "theme"],
+      "registryDependencies": ["i18n", "icons", "motion", "theme"],
       "files": [
         {
           "path": "packages/ui/title-bar.tsx",

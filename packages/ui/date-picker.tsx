@@ -10,6 +10,7 @@ import {
   type DatePickerValue,
   type OpenChangeReason,
 } from "nsh/base";
+import { t } from "nsh/i18n";
 
 /** Which days a rule picks (`disabled`, `modifiers`), from `nsh/base`. */
 export type { DateMatcher } from "nsh/base";
@@ -53,8 +54,8 @@ export type DatePickerProps = {
   disabled?: boolean;
   /** A clear button while there is a value. */
   cleanable?: boolean;
-  /** The trigger's words while there is no value (default "Pick a date").
-   * @default "Pick a date"
+  /** The trigger's words while there is no value: `ui.datePicker.placeholder` (`Pick a date`, in
+   * the app's language) without one.
    */
   placeholder?: string;
   children?: JSX.Element;
@@ -363,7 +364,7 @@ function titleOf(ctx: DatePickerContextValue): string {
   const value = ctx.value();
   if (typeof value === "string") return value.replace("T", " ");
   if (Array.isArray(value)) return `${value[0] ?? "…"} – ${value[1] ?? "…"}`;
-  return ctx.root.placeholder ?? "Pick a date";
+  return ctx.root.placeholder ?? t("ui.datePicker.placeholder");
 }
 
 /** The trigger the base root draws: the app's `DatePickerTrigger`, or a `DateTrigger` of the value. */

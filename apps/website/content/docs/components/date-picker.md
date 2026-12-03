@@ -159,22 +159,22 @@ Android adds [`nsh-system-controls`](https://github.com/longbridge/nsh-system-co
 
 <!-- api:DatePicker -->
 
-| Prop            | Type                                                                     | Default         |
-| --------------- | ------------------------------------------------------------------------ | --------------- |
-| `value`         | `DatePickerValue`                                                        |                 |
-| `defaultValue`  | `DatePickerValue`                                                        |                 |
-| `open`          | `boolean \| null`                                                        |                 |
-| `defaultOpen`   | `boolean`                                                                |                 |
-| `disabled`      | `boolean`                                                                |                 |
-| `cleanable`     | `boolean`                                                                |                 |
-| `placeholder`   | `string`                                                                 | `"Pick a date"` |
-| `children`      | `JSX.Element`                                                            |                 |
-| `onChange`      | `(event: { value: DatePickerValue }) => void`                            |                 |
-| `onChangeStart` | `(event: { value: DatePickerValue }) => void`                            |                 |
-| `onOpenChange`  | `(event: { open: boolean; reason: DatePickerOpenChangeReason }) => void` |                 |
-| `onOpen`        | `() => void`                                                             |                 |
-| `onClose`       | `() => void`                                                             |                 |
-| `onCancel`      | `() => void`                                                             |                 |
+| Prop            | Type                                                                     | Default |
+| --------------- | ------------------------------------------------------------------------ | ------- |
+| `value`         | `DatePickerValue`                                                        |         |
+| `defaultValue`  | `DatePickerValue`                                                        |         |
+| `open`          | `boolean \| null`                                                        |         |
+| `defaultOpen`   | `boolean`                                                                |         |
+| `disabled`      | `boolean`                                                                |         |
+| `cleanable`     | `boolean`                                                                |         |
+| `placeholder`   | `string`                                                                 |         |
+| `children`      | `JSX.Element`                                                            |         |
+| `onChange`      | `(event: { value: DatePickerValue }) => void`                            |         |
+| `onChangeStart` | `(event: { value: DatePickerValue }) => void`                            |         |
+| `onOpenChange`  | `(event: { open: boolean; reason: DatePickerOpenChangeReason }) => void` |         |
+| `onOpen`        | `() => void`                                                             |         |
+| `onClose`       | `() => void`                                                             |         |
+| `onCancel`      | `() => void`                                                             |         |
 
 <!-- /api -->
 

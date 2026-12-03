@@ -11,6 +11,7 @@ import {
   type WindowControl,
   type WindowRef,
 } from "nsh/desktop";
+import { t } from "nsh/i18n";
 
 import { alpha, colors, motion, stroke, surface, tints } from "../theme";
 import { Icon, Plus, X } from "./lib/icons";
@@ -151,19 +152,31 @@ const resizeBoxes: Record<ResizeEdge, ViewStyle> = {
   bottomRight: { bottom: 0, right: 0, width: resizeCorner, height: resizeCorner },
 };
 
-/** The words assistive technologies read for a window button: macOS's names for the traffic
- * lights, Windows' and Linux's for the caption buttons. */
-const lightLabel: Record<WindowControl, string> = {
-  close: "Close",
-  minimize: "Minimize",
-  maximize: "Zoom",
-};
+/** The words assistive technologies read for a traffic light: macOS's names, `Zoom` for the
+ * green one. Read where the light draws it, so a language change lands. */
+function lightLabel(control: WindowControl): string {
+  switch (control) {
+    case "close":
+      return t("ui.titleBar.close");
+    case "minimize":
+      return t("ui.titleBar.minimize");
+    case "maximize":
+      return t("ui.titleBar.zoom");
+  }
+}
 
-const cellLabel: Record<WindowControl, string> = {
-  close: "Close",
-  minimize: "Minimize",
-  maximize: "Maximize",
-};
+/** The words assistive technologies read for a caption button: Windows' and Linux's names,
+ * `Maximize` for the one macOS calls `Zoom`. */
+function cellLabel(control: WindowControl): string {
+  switch (control) {
+    case "close":
+      return t("ui.titleBar.close");
+    case "minimize":
+      return t("ui.titleBar.minimize");
+    case "maximize":
+      return t("ui.titleBar.maximize");
+  }
+}
 
 /**
  * The traffic lights' hues: macOS's own, fixed whatever the theme (they say which system the window
@@ -291,7 +304,7 @@ function Light(props: { control: WindowControl }) {
     <View
       desktop={{ windowControl: props.control }}
       role="button"
-      accessibilityLabel={lightLabel[props.control]}
+      accessibilityLabel={lightLabel(props.control)}
       style={[look.light(props.control, win ? (win.state()?.focused ?? true) : true)]}
     >
       <View class={glyphClass} style={look.glyph()}>
@@ -308,7 +321,7 @@ function Cell(props: { control: WindowControl }) {
     <View
       desktop={{ windowControl: props.control }}
       role="button"
-      accessibilityLabel={cellLabel[props.control]}
+      accessibilityLabel={cellLabel(props.control)}
       hoverStyle={{
         backgroundColor:
           props.control === "close" ? tints.destructive : alpha(colors.foreground, 0.06),
