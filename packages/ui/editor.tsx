@@ -256,7 +256,6 @@ export function EditorFindBar(props: EditorFindBarProps) {
           <InputGroupButton
             size="icon-xs"
             accessibilityLabel={t("ui.editor.close")}
-            tooltip={tooltipBubble(t("ui.editor.close"))}
             onPress={() => props.onClose?.()}
           >
             <Icon icon={X} {...glyph} />

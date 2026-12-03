@@ -16,7 +16,6 @@ import { colors, controlHeight, font, header, iconSize, stroke, tier } from "../
 import { IconButton } from "./button";
 import { ChevronLeft, Icon } from "./lib/icons";
 import type { Live } from "./lib/utils";
-import { tooltipBubble } from "./tooltip";
 
 // The stack and its routes are `nsh/base`'s, with nothing drawn on them: one module to import a
 // page's navigation from.
@@ -108,11 +107,7 @@ export function PageHeader(props: PageHeaderProps) {
       style={[look.header(), props.style ?? null]}
     >
       <If when={props.above()}>
-        <IconButton
-          accessibilityLabel={t("ui.navStack.back")}
-          tooltip={tooltipBubble(t("ui.navStack.back"))}
-          onPress={() => props.back?.()}
-        >
+        <IconButton accessibilityLabel={t("ui.navStack.back")} onPress={() => props.back?.()}>
           <Icon icon={ChevronLeft} size={look.backGlyph().size} tint={look.backGlyph().tint} />
         </IconButton>
       </If>

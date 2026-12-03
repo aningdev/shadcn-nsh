@@ -52,7 +52,6 @@ import { useCopied } from "./lib/state";
 import { joinClass, type Live, read } from "./lib/utils";
 import { menuItemLabel, menuItemLook, menuItemNote, menuItemSize, menuPopup } from "./menu";
 import { Picker } from "./select";
-import { tooltipBubble } from "./tooltip";
 
 /** Props of `ColorFields`. */
 export interface ColorFieldsProps {
@@ -300,7 +299,6 @@ export function ColorCopy(props: {
       classList={props.classList}
       style={props.style}
       accessibilityLabel={label()}
-      tooltip={tooltipBubble(label())}
       onPress={() => {
         void Clipboard.writeText(props.text());
         mark();

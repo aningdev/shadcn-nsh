@@ -1080,7 +1080,7 @@
       "type": "registry:ui",
       "title": "Carousel",
       "description": "Snapping slides with round arrows and a traveling dot pill.",
-      "registryDependencies": ["feedback", "i18n", "icons", "motion", "theme", "tooltip", "utils"],
+      "registryDependencies": ["feedback", "i18n", "icons", "motion", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/carousel.tsx",
@@ -1300,7 +1300,7 @@
       "type": "registry:ui",
       "title": "DockArea",
       "description": "Dockable workspace chrome: tabs, splits, and edge docks.",
-      "registryDependencies": ["feedback", "motion", "resizable", "theme", "tooltip", "utils"],
+      "registryDependencies": ["feedback", "motion", "resizable", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/dock-area.tsx",
@@ -1407,7 +1407,6 @@
         "select",
         "state",
         "theme",
-        "tooltip",
         "utils"
       ],
       "files": [
@@ -1689,7 +1688,7 @@
       "type": "registry:ui",
       "title": "NavStack",
       "description": "Pages pushed on a stack: the themed header a desktop draws, the system one a phone shows.",
-      "registryDependencies": ["button", "i18n", "icons", "theme", "tooltip", "utils"],
+      "registryDependencies": ["button", "i18n", "icons", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/nav-stack.tsx",
@@ -1717,16 +1716,7 @@
       "type": "registry:ui",
       "title": "CodeBlock",
       "description": "Code, a command's output or a log in a block, with a title, a copy button, line numbers and a footer.",
-      "registryDependencies": [
-        "button",
-        "i18n",
-        "icons",
-        "sizes",
-        "state",
-        "theme",
-        "tooltip",
-        "utils"
-      ],
+      "registryDependencies": ["button", "i18n", "icons", "sizes", "state", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/code-block.tsx",
@@ -1740,16 +1730,7 @@
       "type": "registry:ui",
       "title": "ImageViewer",
       "description": "One image full screen over a dimmed ground, fitted, with pinch to zoom, drag to pan and swipe down to close.",
-      "registryDependencies": [
-        "button",
-        "dialog",
-        "i18n",
-        "icons",
-        "popup",
-        "theme",
-        "tooltip",
-        "utils"
-      ],
+      "registryDependencies": ["button", "dialog", "i18n", "icons", "popup", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/image-viewer.tsx",

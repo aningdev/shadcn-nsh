@@ -21,7 +21,6 @@ import { Dialog, DialogContent, dialogPage, type DialogContentProps } from "./di
 import { Icon, X } from "./lib/icons";
 import { backdrop } from "./lib/popup";
 import { partTestID } from "./lib/utils";
-import { tooltipBubble } from "./tooltip";
 
 /** The image a viewer shows: what `TextView`'s `onImagePress` reports. */
 export type ImageViewerImage = {
@@ -210,7 +209,6 @@ export function ImageViewer(props: ImageViewerProps) {
           <View style={look.closeCorner()}>
             <IconButton
               accessibilityLabel={t("ui.close")}
-              tooltip={tooltipBubble(t("ui.close"))}
               size="sm"
               onPress={props.onClose}
               style={look.close()}
