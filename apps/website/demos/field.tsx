@@ -92,12 +92,7 @@ function App() {
             <FieldLabel>Email</FieldLabel>
             <FieldContent>
               <Input value="evil@rabbit" />
-              <FieldError
-                errors={[
-                  { message: "Enter an email address like name@example.com." },
-                  { message: "It must be one address, without spaces." },
-                ]}
-              />
+              <FieldError errors={[{ message: "Enter one address like name@example.com." }]} />
             </FieldContent>
           </Field>
         </Column>

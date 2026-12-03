@@ -72,12 +72,18 @@ toast("Deleted", {
 `toast` follows sonner. It returns an id. The same id replaces the toast that held it. `update` changes one where it is, which is how a loading note becomes its result — sonner does that by calling `toast` again with the same id, and this queue also has `toast.update` so the entrance does not restart. `progress` (0 to 1) is the bar under the text; sonner has none.
 
 ```tsx
-const id = toast.loading("Uploading 3 photos", {
+const id = toast.loading("Uploading…", {
   description: "0 of 3",
   progress: 0,
   duration: Infinity,
 });
-toast.update(id, { progress: 1, type: "success", title: "3 photos uploaded", duration: 4000 });
+toast.update(id, {
+  progress: 1,
+  type: "success",
+  title: "Uploaded",
+  description: "3 of 3",
+  duration: 4000,
+});
 toast.dismiss(id);
 ```
 

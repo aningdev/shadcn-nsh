@@ -100,7 +100,7 @@ surface's corners, an icon of `EMPTY_ICON` (24 points) in it.
     <Icon icon={Search} size={32} tint={colors.faint} />
   </EmptyMedia>
   <EmptyTitle>Nothing matched that search</EmptyTitle>
-  <EmptyDescription>Every field is required unless it is marked optional.</EmptyDescription>
+  <EmptyDescription>Try a shorter word, or clear the filters.</EmptyDescription>
 </EmptyHeader>
 ```
 

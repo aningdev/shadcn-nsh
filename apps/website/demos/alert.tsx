@@ -22,22 +22,20 @@ function App() {
           <Alert variant="default">
             <Icon icon={CheckCircle2} size={ALERT_ICON} tint={ui().text} />
             <AlertTitle>Changes saved</AlertTitle>
-            <AlertDescription>Your changes have been saved.</AlertDescription>
+            <AlertDescription>Available to everyone on the team.</AlertDescription>
           </Alert>
 
           <Alert>
             <Icon icon={CheckCircle2} size={ALERT_ICON} tint={ui().text} />
-            <AlertTitle>A title and an icon, and no note at all.</AlertTitle>
+            <AlertTitle>A title and an icon, and no note</AlertTitle>
           </Alert>
         </DemoSection>
 
         <DemoSection title="Destructive" axis="block">
           <Alert variant="destructive">
             <Icon icon={AlertCircle} size={ALERT_ICON} tint={ui().danger} />
-            <AlertTitle>Unable to process your payment.</AlertTitle>
-            <AlertDescription>
-              Please verify your billing information and try again.
-            </AlertDescription>
+            <AlertTitle>Payment failed</AlertTitle>
+            <AlertDescription>Check your billing details, then try again.</AlertDescription>
           </Alert>
           <Alert variant="destructive">
             <Icon icon={AlertCircle} size={ALERT_ICON} tint={ui().danger} />

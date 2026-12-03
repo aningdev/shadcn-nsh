@@ -54,9 +54,7 @@ function App() {
                 <Icon icon={Search} size={32} tint={ui().faint} />
               </EmptyMedia>
               <EmptyTitle>Nothing matched that search</EmptyTitle>
-              <EmptyDescription>
-                Every field is required unless it is marked optional.
-              </EmptyDescription>
+              <EmptyDescription>Try a shorter word, or clear the filters.</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
               <View style={{ flexDirection: "row", gap: 8 }}>
@@ -85,7 +83,7 @@ function App() {
             </EmptyHeader>
           </Empty>
           <Text style={{ fontSize: 12, color: ui().muted }}>
-            {copied() ? `Selected: ${copied()}` : "Nothing selected yet."}
+            {copied() ? `Selected: ${copied()}` : "Nothing selected yet"}
           </Text>
         </DemoSection>
 

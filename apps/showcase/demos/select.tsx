@@ -511,7 +511,7 @@ export function SelectDemo() {
               searchPlaceholder="Search countries"
               searchAccessibilityLabel="Search countries"
               minWidth={260}
-              empty={<ListboxEmpty label="We do not ship there" />}
+              empty={<ListboxEmpty label="We don't ship there" />}
               renderItem={(item) => (
                 <OptionRow
                   item={item}

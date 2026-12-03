@@ -63,7 +63,7 @@ it, the note a step quieter than the title.
 <Alert>
   <Icon icon={CheckCircle2} size={ALERT_ICON} tint={colors.foreground} />
   <AlertTitle>Changes saved</AlertTitle>
-  <AlertDescription>Your changes have been saved.</AlertDescription>
+  <AlertDescription>Available to everyone on the team.</AlertDescription>
 </Alert>
 ```
 
@@ -74,7 +74,7 @@ An icon and a title are a notice of one line.
 ```tsx
 <Alert>
   <Icon icon={CheckCircle2} size={ALERT_ICON} tint={colors.foreground} />
-  <AlertTitle>A title and an icon, and no note at all.</AlertTitle>
+  <AlertTitle>A title and an icon, and no note</AlertTitle>
 </Alert>
 ```
 
@@ -87,8 +87,8 @@ variant down.
 ```tsx
 <Alert variant="destructive">
   <Icon icon={AlertCircle} size={ALERT_ICON} tint={colors.destructive} />
-  <AlertTitle>Unable to process your payment.</AlertTitle>
-  <AlertDescription>Please verify your billing information and try again.</AlertDescription>
+  <AlertTitle>Payment failed</AlertTitle>
+  <AlertDescription>Check your billing details, then try again.</AlertDescription>
 </Alert>
 ```
 

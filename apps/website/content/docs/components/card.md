@@ -38,17 +38,17 @@ import {
 ```tsx
 <Card>
   <CardHeader>
-    <CardTitle>Login to your account</CardTitle>
-    <CardDescription>Enter your email below to login to your account.</CardDescription>
+    <CardTitle>Sign in</CardTitle>
+    <CardDescription>Enter your email to continue.</CardDescription>
     <CardAction>
-      <Button variant="ghost">Sign up</Button>
+      <Button variant="ghost">Create account</Button>
     </CardAction>
   </CardHeader>
   <CardContent>
     <Input placeholder="m@example.com" />
   </CardContent>
   <CardFooter>
-    <Button>Login</Button>
+    <Button>Sign in</Button>
   </CardFooter>
 </Card>
 ```
@@ -116,7 +116,7 @@ squeezing both.
 
 ```tsx
 <CardFooter>
-  <Button style={{ flexGrow: 1 }}>Login</Button>
+  <Button style={{ flexGrow: 1 }}>Sign in</Button>
   <Button variant="secondary" style={{ flexGrow: 1 }}>
     Google
   </Button>

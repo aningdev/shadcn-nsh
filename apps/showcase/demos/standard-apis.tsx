@@ -278,7 +278,7 @@ function Exit(props: { scene: Scene }) {
         } catch (error) {
           if (!(error instanceof Error) || !("code" in error) || error.code !== "ERR_ACCESS_DENIED")
             throw error;
-          return "Exit request blocked by showcase policy. You can continue exploring.";
+          return "Exit request blocked by showcase policy. The app stays open.";
         }
         return "Exit requested from the host";
       }}
