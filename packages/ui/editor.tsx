@@ -19,6 +19,7 @@ import { ArrowDown, ArrowUp, Icon, Replace, ReplaceAll, X } from "./lib/icons";
 import { popupSurface } from "./lib/popup";
 import { mergeClasses } from "./lib/utils";
 import { Toggle } from "./toggle";
+import { tooltipBubble } from "./tooltip";
 
 /**
  * Every prop of `nsh/base` Editor: the text model, the highlighting, the editing keys, folding,
@@ -209,6 +210,7 @@ export function EditorFindBar(props: EditorFindBarProps) {
             text
             size="sm"
             accessibilityLabel="Match case"
+            tooltip={tooltipBubble("Match case")}
           >
             Aa
           </Toggle>
@@ -218,6 +220,7 @@ export function EditorFindBar(props: EditorFindBarProps) {
             text
             size="sm"
             accessibilityLabel="Whole word"
+            tooltip={tooltipBubble("Whole word")}
           >
             W
           </Toggle>
@@ -227,12 +230,14 @@ export function EditorFindBar(props: EditorFindBarProps) {
             text
             size="sm"
             accessibilityLabel="Regular expression"
+            tooltip={tooltipBubble("Regular expression")}
           >
             .*
           </Toggle>
           <InputGroupButton
             size="icon-xs"
             accessibilityLabel="Previous match"
+            tooltip={tooltipBubble("Previous match")}
             onPress={() => props.editor?.run("findPrevious")}
           >
             <Icon icon={ArrowUp} {...glyph} />
@@ -240,6 +245,7 @@ export function EditorFindBar(props: EditorFindBarProps) {
           <InputGroupButton
             size="icon-xs"
             accessibilityLabel="Next match"
+            tooltip={tooltipBubble("Next match")}
             onPress={() => props.editor?.run("findNext")}
           >
             <Icon icon={ArrowDown} {...glyph} />
@@ -247,6 +253,7 @@ export function EditorFindBar(props: EditorFindBarProps) {
           <InputGroupButton
             size="icon-xs"
             accessibilityLabel="Close the find bar"
+            tooltip={tooltipBubble("Close the find bar")}
             onPress={() => props.onClose?.()}
           >
             <Icon icon={X} {...glyph} />
@@ -268,6 +275,7 @@ export function EditorFindBar(props: EditorFindBarProps) {
           <InputGroupButton
             size="icon-xs"
             accessibilityLabel="Replace this match"
+            tooltip={tooltipBubble("Replace this match")}
             onPress={replace}
           >
             <Icon icon={Replace} {...glyph} />
@@ -275,6 +283,7 @@ export function EditorFindBar(props: EditorFindBarProps) {
           <InputGroupButton
             size="icon-xs"
             accessibilityLabel="Replace all matches"
+            tooltip={tooltipBubble("Replace all matches")}
             onPress={replaceAll}
           >
             <Icon icon={ReplaceAll} {...glyph} />

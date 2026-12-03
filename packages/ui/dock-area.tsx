@@ -25,6 +25,7 @@ import { pressedClass } from "./lib/feedback";
 import { motionClass } from "./lib/motion";
 import { joinClass } from "./lib/utils";
 import { dividerLine, handleThumb, RESIZE_HANDLE_LABEL } from "./resizable";
+import { tooltipBubble } from "./tooltip";
 
 /** A dock's labels — a tab's title, a dragged chip's, an empty area's, the close cross: the body role
  * (13 points with a pointer, 15 on a touch screen). */
@@ -136,6 +137,7 @@ export function DockTab(props: {
       <If when={props.onClose != null && (platform.desktop || props.active)}>
         <BaseButton
           accessibilityLabel={props.closeAccessibilityLabel ?? `Close ${props.title}`}
+          tooltip={tooltipBubble(props.closeAccessibilityLabel ?? `Close ${props.title}`)}
           class={dockTabCloseClass()}
           // 20: the close button's `size-5`, so a finger gets the full touch target.
           hitSlop={feedback.touchSlop(20)}

@@ -26,6 +26,7 @@ import { disabledStyle } from "./lib/feedback";
 import { ChevronLeft, Icon } from "./lib/icons";
 import { pressTransition } from "./lib/motion";
 import { joinClass, read, type Live } from "./lib/utils";
+import { tooltipBubble } from "./tooltip";
 
 /** `nsh/base`'s Carousel: index, looping and swipes are base's; this adds the look around it. */
 export type CarouselProps = BaseCarouselProps;
@@ -117,6 +118,7 @@ export function CarouselPrevious(props: CarouselPreviousProps) {
     <BasePrevious
       {...rest}
       accessibilityLabel={props.accessibilityLabel ?? "Previous slide"}
+      tooltip={props.tooltip ?? tooltipBubble(props.accessibilityLabel ?? "Previous slide")}
       class={props.class}
       classList={props.classList}
       style={[look.style, props.style ?? null]}
@@ -154,6 +156,7 @@ export function CarouselNext(props: CarouselNextProps) {
     <BaseNext
       {...rest}
       accessibilityLabel={props.accessibilityLabel ?? "Next slide"}
+      tooltip={props.tooltip ?? tooltipBubble(props.accessibilityLabel ?? "Next slide")}
       class={props.class}
       classList={props.classList}
       style={[look.style, props.style ?? null]}

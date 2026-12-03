@@ -11,6 +11,7 @@ import { Check, Copy, IconLabel } from "./lib/icons";
 import { density } from "./lib/sizes";
 import { useCopied } from "./lib/state";
 import { AsText, selectionClass } from "./lib/utils";
+import { tooltipBubble } from "./tooltip";
 
 /** A code block's variants: `default`, an inset well; `destructive`, the danger tone's, for an error log. */
 export type CodeBlockVariant = "default" | "destructive";
@@ -214,6 +215,7 @@ export function CodeBlockCopyButton(props: CodeBlockCopyButtonProps) {
       variant="ghost"
       size={props.size ?? "sm"}
       accessibilityLabel={copied() ? "Copied" : "Copy"}
+      tooltip={props.tooltip ?? tooltipBubble(copied() ? "Copied" : "Copy")}
       onPress={() => {
         props.onPress?.();
         Clipboard.writeText(props.value).then(

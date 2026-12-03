@@ -10,13 +10,18 @@ import { platform, signal, Text, View } from "nsh";
 import { EmojiPanel } from "@/packages/ui/emoji-picker";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/packages/ui/input-group";
 import { Icon } from "@/packages/ui/lib/icons";
+import { pressSink } from "@/packages/ui/lib/motion";
 import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
 import { Sheet, SheetContent } from "@/packages/ui/sheet";
+import { tooltipBubble } from "@/packages/ui/tooltip";
 
 import { DemoCard, DemoPage } from "../kit";
 
 /** A pointer and a keyboard: the picker pops over its button; a phone opens it in a sheet. */
 const pointer = platform.desktop;
+
+/** Press feedback for the demo's bare buttons: the library's sink, not a scale of the demo's own. */
+const sink = pressSink();
 
 /** The most recent first, each once, at most `max`. */
 const remember = (list: string[], emoji: string, max = 18) =>
@@ -79,10 +84,12 @@ function SmileButton(props: { open: boolean; onPress?: () => void; label: string
     <View
       role="button"
       accessibilityLabel={props.label}
-      tooltip={pointer ? props.label : undefined}
+      tooltip={tooltipBubble(props.label)}
       onPress={props.onPress}
-      class="hover:bg-accent items-center justify-center transition duration-100 active:scale-95 motion-reduce:transition-none"
+      class="hover:bg-accent items-center justify-center"
+      activeStyle={sink.activeStyle}
       style={{
+        ...sink.transition,
         width: pointer ? 32 : 40,
         height: pointer ? 32 : 40,
         borderRadius: shape.control,
@@ -242,8 +249,10 @@ function Reactions() {
                 role="button"
                 accessibilityLabel={`React ${emoji()}`}
                 onPress={() => react(emoji())}
-                class="hover:bg-accent items-center justify-center active:scale-90"
+                class="hover:bg-accent items-center justify-center"
+                activeStyle={sink.activeStyle}
                 style={{
+                  ...sink.transition,
                   width: pointer ? 30 : 38,
                   height: pointer ? 30 : 38,
                   borderRadius: shape.control,

@@ -102,7 +102,8 @@ leaves the caption unreadable in one of them.
 
 `CarouselPrevious` and `CarouselNext` draw their own icon and size; `diameter` and `glass` change the
 chrome. Under every theme they are the same floating pill beside the dots; the arrows have no
-per-theme form to follow.
+per-theme form to follow. Each arrow shows its name as a tooltip on hover and keyboard focus; a
+`tooltip` you give replaces it.
 
 ```tsx
 <CarouselPrevious accessibilityLabel="Previous slide" />
@@ -130,7 +131,8 @@ draws nothing: pass the dot, and tell it which slide it is on.
 The carousel holds no timer: a slide that moves on by itself is the app's — a controlled `index` a
 timer advances, around the ends. Hold it while the user is at the carousel: the pointer over a
 `View` around it (`onMouseEnter` / `onMouseLeave`), the keyboard focus in it (`onFocus` /
-`onBlur`) and a drag (`onDragStart` / `onDragEnd`), and leave it off with `reduceMotion()`. Key the
+`onBlur`) and a drag (`onDragStart` / `onDragEnd`), and leave it off with `reduceMotion()`. The
+pointer here is behavior, not a look, so it takes the mouse events rather than a hover style. Key the
 effect on the index, so every change — a timer's, an arrow's, a dot's, the rotation control's —
 starts a whole interval, or a press would be cut short by the turn already under way. The rotation
 control comes first in the row, beside the dots, and names itself `Pause announcements` or

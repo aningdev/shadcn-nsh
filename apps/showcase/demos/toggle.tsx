@@ -61,6 +61,7 @@ import {
   type ToggleSize,
 } from "@/packages/ui/toggle";
 import { toolbarRule } from "@/packages/ui/toolbar";
+import { tooltipBubble } from "@/packages/ui/tooltip";
 
 import { DemoPage } from "../kit";
 import { Card, LastEvent } from "./actions-shared";
@@ -111,23 +112,22 @@ function Tool(
   const pressed = () => props.pressed;
   const glyph = toggleGlyph(pressed, look);
   return (
-    <View tooltip={props.text ? undefined : props.label}>
-      <Toggle
-        pressed={props.pressed}
-        disabled={props.disabled}
-        accessibilityLabel={props.label}
-        onChange={({ pressed: on }) => props.onChange(on)}
-        text={!!props.text}
-      >
-        <If when={!terminal && props.icon}>
-          <Icon icon={props.icon!} {...glyph} />
-        </If>
-        <If when={!terminal && props.glyph}>{props.glyph!(glyph.tint, glyph.size)}</If>
-        <If when={text()}>
-          <Text style={toggleLabel(pressed, look)}>{text()}</Text>
-        </If>
-      </Toggle>
-    </View>
+    <Toggle
+      pressed={props.pressed}
+      disabled={props.disabled}
+      accessibilityLabel={props.label}
+      tooltip={props.text ? undefined : tooltipBubble(props.label)}
+      onChange={({ pressed: on }) => props.onChange(on)}
+      text={!!props.text}
+    >
+      <If when={!terminal && props.icon}>
+        <Icon icon={props.icon!} {...glyph} />
+      </If>
+      <If when={!terminal && props.glyph}>{props.glyph!(glyph.tint, glyph.size)}</If>
+      <If when={text()}>
+        <Text style={toggleLabel(pressed, look)}>{text()}</Text>
+      </If>
+    </Toggle>
   );
 }
 
