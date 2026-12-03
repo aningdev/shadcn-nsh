@@ -147,7 +147,7 @@ the part's own.
 | ----------------- | ------------ | ---------------------------------------------------------------------------- |
 | `Card`            | —            | The flat surface holding related content.                                    |
 | `CardHeader`      | `selectable` | Title over description in the first column, the action at the trailing edge. |
-| `CardTitle`       | —            | A step larger than body, semibold, the text colour.                          |
+| `CardTitle`       | —            | A step larger than body, semibold, the text colour; a heading at level 2.    |
 | `CardDescription` | —            | Body size in the muted colour.                                               |
 | `CardAction`      | —            | The control at the trailing edge, beside title and description.              |
 | `CardContent`     | `flush`      | What the card is about. `flush` meets the card's side and bottom edges.      |
@@ -181,5 +181,8 @@ on `CardHeader` leaves its texts to the platform, as a card that is itself a con
 <!-- /api -->
 
 `CardTitle` and `CardDescription` are `Text`, so they take text props (`numberOfLines`, `role`).
+`CardTitle` reads as a heading — `role="header"` at `accessibilityLevel` 2, a card being a
+section of the page — so a screen reader can jump to it; a `role` or an `accessibilityLevel` you
+pass wins.
 `CardHeader` is a grid of two columns: the title over the description in the first and the action
 at the trailing edge of the first row, whichever order the three are written in.

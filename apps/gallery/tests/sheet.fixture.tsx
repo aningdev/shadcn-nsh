@@ -1,7 +1,7 @@
 import { mount, signal, Text, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 
-import { Sheet, SheetClose, SheetContent, SheetTrigger } from "../../../packages/ui";
+import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "../../../packages/ui";
 
 function App() {
   const changes = signal(0);
@@ -16,6 +16,7 @@ function App() {
       <Sheet onOpenChange={() => changes.set(changes() + 1)}>
         <SheetTrigger>Open A</SheetTrigger>
         <SheetContent side="bottom">
+          <SheetTitle>Sharing</SheetTitle>
           <Text>Body A</Text>
           <SheetClose>Close A</SheetClose>
         </SheetContent>
@@ -25,6 +26,7 @@ function App() {
           <Text>Open B</Text>
         </SheetTrigger>
         <SheetContent side="right">
+          <SheetTitle accessibilityLevel={3}>Filters</SheetTitle>
           <Text>Body B</Text>
         </SheetContent>
       </Sheet>

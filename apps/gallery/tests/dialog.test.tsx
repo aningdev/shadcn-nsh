@@ -88,3 +88,14 @@ test("a phone presents the dialog itself, and its body is the page's", async () 
   await app.waitFor("text:Presented body");
   expect(app.texts()).toContain("Presented body");
 });
+
+test("a dialog's title is a heading, at level 2", async () => {
+  for (const platform of ["macos", "ios"] as const) {
+    const app = await open("./dialog.fixture.tsx", { platform });
+    await app.press("text:Open Long");
+    await app.waitFor("text:Release notes");
+    const title = app.accessibility("role:header[Release notes]");
+    expect(title?.role).toBe("header");
+    expect(title?.level).toBe(2);
+  }
+});

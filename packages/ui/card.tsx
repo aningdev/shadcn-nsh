@@ -28,7 +28,12 @@ export type CardHeaderProps = ViewProps & {
   selectable?: boolean;
 };
 
-/** The card's title, drawn as text in the title's type. */
+/**
+ * The card's title, drawn as text in the title's type. It reads as a heading to assistive
+ * technologies (`role="header"` at `accessibilityLevel` 2): a card is a section of the page or the
+ * window, so a screen reader can jump to it. A `role` or an `accessibilityLevel` the app gives
+ * wins.
+ */
 export type CardTitleProps = TextProps;
 
 /** A quieter line under the title. */
@@ -84,11 +89,16 @@ export function CardHeader(props: CardHeaderProps) {
   );
 }
 
-/** A card's title. */
+/** A card's title, a heading at level 2 unless the app says otherwise. */
 export function CardTitle(props: CardTitleProps) {
-  const [, rest] = split(props, ["style", "children"]);
+  const [own, rest] = split(props, ["role", "accessibilityLevel", "style", "children"]);
   return (
-    <Text {...rest} style={[cardLook.title, props.style ?? null]}>
+    <Text
+      {...rest}
+      role={own.role ?? "header"}
+      accessibilityLevel={own.accessibilityLevel ?? 2}
+      style={[cardLook.title, props.style ?? null]}
+    >
       {props.children}
     </Text>
   );

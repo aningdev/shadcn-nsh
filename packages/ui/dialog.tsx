@@ -81,7 +81,14 @@ export type DialogCloseProps = DialogTriggerProps & {
   onPress?: () => void;
 };
 
-/** A text part of the card (`DialogTitle`, `DialogDescription`). An element child is drawn as given, so the text props do not reach it. */
+/**
+ * A text part of the card (`DialogTitle`, `DialogDescription`). An element child is drawn as given,
+ * so the text props do not reach it.
+ *
+ * `DialogTitle` reads as a heading to assistive technologies (`role="header"` at
+ * `accessibilityLevel` 2, the card being one region of the window); a `role` or an
+ * `accessibilityLevel` the app gives wins.
+ */
 export type DialogTextProps = Omit<TextProps, "children"> & {
   children?: string | JSX.Element;
 };
@@ -199,12 +206,21 @@ export function DialogContent(props: DialogContentProps) {
   );
 }
 
-/** The card's title; a string child takes `dialogTitle`'s type, anything else is drawn as given. */
+/** The card's title, a heading at level 2 unless the app says otherwise; a string child takes `dialogTitle`'s type, anything else is drawn as given. */
 export function DialogTitle(props: DialogTextProps) {
-  const [, rest] = split(props, ["children", "class", "classList", "style"]);
+  const [own, rest] = split(props, [
+    "role",
+    "accessibilityLevel",
+    "children",
+    "class",
+    "classList",
+    "style",
+  ]);
   return (
     <AsText
       {...rest}
+      role={own.role ?? "header"}
+      accessibilityLevel={own.accessibilityLevel ?? 2}
       class={props.class}
       classList={props.classList}
       style={[dialogTitle(), props.style ?? null]}
@@ -295,10 +311,13 @@ export function dialogPage(): ViewStyle {
 
 // Private helpers
 
+/** Whether the screen has a pointer: a dialog's footer sits at the trailing edge with one, and its
+ * card is drawn across a narrower width than a touch screen's. */
 const pointer = platform.desktop;
 
 /** A card's width where the app gives none: 360 points with a pointer, 320 on a touch screen
- * (upstream's dialog demo, `el-dialog`; never wider than 90% of the window). */
+ * (upstream's dialog demo, `el-dialog`; never wider than 90% of the window).
+ * density: upstream's `el-dialog`, 360 with a pointer and 320 on touch; no theme step has either. */
 const cardWidth = pointer ? 360 : 320;
 
 /**

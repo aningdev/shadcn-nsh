@@ -129,14 +129,14 @@ actions, the title and the description as plain text.
 
 ## API
 
-| Part               | Props                            | Description                                      |
-| ------------------ | -------------------------------- | ------------------------------------------------ |
-| `Empty`            | every `nsh` View prop            | A centered block that takes the room it is given |
-| `EmptyHeader`      | every `nsh` View prop            | The media and the words under it                 |
-| `EmptyMedia`       | `variant`; every `nsh` View prop | The media's box                                  |
-| `EmptyTitle`       | every `nsh` Text prop            | The line that says there is nothing here         |
-| `EmptyDescription` | every `nsh` Text prop            | The line under the title, a step quieter         |
-| `EmptyContent`     | every `nsh` View prop            | What the reader can do about it                  |
+| Part               | Props                            | Description                                                   |
+| ------------------ | -------------------------------- | ------------------------------------------------------------- |
+| `Empty`            | every `nsh` View prop            | A centered block that takes the room it is given              |
+| `EmptyHeader`      | every `nsh` View prop            | The media and the words under it                              |
+| `EmptyMedia`       | `variant`; every `nsh` View prop | The media's box                                               |
+| `EmptyTitle`       | every `nsh` Text prop            | The line that says there's nothing here; a heading at level 2 |
+| `EmptyDescription` | every `nsh` Text prop            | The line under the title, a step quieter                      |
+| `EmptyContent`     | every `nsh` View prop            | What the reader can do about it                               |
 
 The block's words are one selection — the title and the line under it, in the theme's brand tint —
 while its media and its action stay chrome: a copy of an empty state is its sentence, not its plus

@@ -132,7 +132,9 @@ The carousel holds no timer: a slide that moves on by itself is the app's — a 
 timer advances, around the ends. Hold it while the user is at the carousel: the pointer over a
 `View` around it (`onMouseEnter` / `onMouseLeave`), the keyboard focus in it (`onFocus` /
 `onBlur`) and a drag (`onDragStart` / `onDragEnd`), and leave it off with `reduceMotion()`. The
-pointer here is behavior, not a look, so it takes the mouse events rather than a hover style. Key the
+pointer here is behavior — hovering pauses the rotation — not a look: it takes the mouse events
+rather than a hover style, since a `state:`/`group-hover:` class can neither reach the timer nor say
+whether it should be held. What the carousel looks like under the pointer stays a state style. Key the
 effect on the index, so every change — a timer's, an arrow's, a dot's, the rotation control's —
 starts a whole interval, or a press would be cut short by the turn already under way. The rotation
 control comes first in the row, beside the dots, and names itself `Pause announcements` or

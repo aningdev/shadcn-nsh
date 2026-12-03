@@ -24,7 +24,12 @@ export type ItemSize = "default" | "sm";
  */
 export type ItemMediaVariant = "default" | "icon" | "image";
 
-/** A list of items: a column with `role="list"`. */
+/**
+ * A list of items: a column with `role="list"`, drawn as `ul` on the web (`web={{ element }}`
+ * overrides it), its rows there `li`. A row only counts as one of its items when it is a direct
+ * child of the group: a list that wraps its rows in something else keeps `role="list"` and reads
+ * as a list on the screens that take it, but the web sees a `ul` of that other thing.
+ */
 export type ItemGroupProps = ViewProps;
 
 /** A hairline between items. */
@@ -59,7 +64,10 @@ export type ItemMediaProps = ViewProps & {
 /** An item's title and description, beside its media and its actions. */
 export type ItemContentProps = ViewProps;
 
-/** An item's title. */
+/**
+ * An item's title. It is a row's label, not a section heading: a list of 200 rows would give a
+ * reader 200 headings to jump through. Give it `role="header"` when a row is a section of its own.
+ */
 export type ItemTitleProps = TextProps;
 
 /** A quieter line under an item's title, wrapping to two lines. */
@@ -74,13 +82,14 @@ export type ItemHeaderProps = ViewProps;
 /** A line across the whole row under its content. */
 export type ItemFooterProps = ViewProps;
 
-/** A list of items. */
+/** A list of items, a `ul` on the web. */
 export function ItemGroup(props: ItemGroupProps) {
-  const [, rest] = split(props, ["class", "classList", "style", "children"]);
+  const [own, rest] = split(props, ["web", "class", "classList", "style", "children"]);
   return (
     <View
       {...rest}
       role="list"
+      web={{ element: "ul", ...own.web }}
       class={props.class}
       classList={props.classList}
       style={[itemLook.group, props.style ?? null]}
@@ -90,12 +99,17 @@ export function ItemGroup(props: ItemGroupProps) {
   );
 }
 
-/** A hairline between items. */
+/**
+ * A hairline between items. On the web it is a `li` with `role="none"`: a list's children are
+ * `li`s, and a separator is none of its items.
+ */
 export function ItemSeparator(props: ItemSeparatorProps) {
-  const [, rest] = split(props, ["class", "classList", "style"]);
+  const [own, rest] = split(props, ["web", "class", "classList", "style"]);
   return (
     <View
       {...rest}
+      role="none"
+      web={{ element: "li", ...own.web }}
       class={props.class}
       classList={props.classList}
       style={[itemLook.separator, props.style ?? null]}
@@ -103,12 +117,13 @@ export function ItemSeparator(props: ItemSeparatorProps) {
   );
 }
 
-/** One row, `variant="default"` and `size="default"` unless told otherwise. */
+/** One row, `variant="default"` and `size="default"` unless told otherwise; a `li` on the web. */
 export function Item(props: ItemProps) {
-  const [, rest] = split(props, [
+  const [own, rest] = split(props, [
     "variant",
     "size",
     "selectable",
+    "web",
     "class",
     "classList",
     "style",
@@ -118,6 +133,7 @@ export function Item(props: ItemProps) {
     <View
       {...rest}
       selectable={props.selectable ?? true}
+      web={{ element: "li", ...own.web }}
       class={joinClass(selectionClass, props.class)}
       classList={props.classList}
       style={[

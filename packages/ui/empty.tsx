@@ -29,7 +29,11 @@ export type EmptyMediaProps = ViewProps & {
   variant?: EmptyMediaVariant;
 };
 
-/** The line that says there is nothing here. */
+/**
+ * The line that says there is nothing here. It reads as a heading to assistive technologies
+ * (`role="header"` at `accessibilityLevel` 2): an empty state is a region of the page, so a screen
+ * reader can jump to what it says. A `role` or an `accessibilityLevel` the app gives wins.
+ */
 export type EmptyTitleProps = TextProps;
 
 /** The line under the title, a step quieter. */
@@ -98,12 +102,21 @@ export function EmptyMedia(props: EmptyMediaProps) {
   );
 }
 
-/** The line that says there is nothing here: medium, a step above the body's size. */
+/** The line that says there is nothing here: medium, a step above the body's size, a heading at level 2 unless the app says otherwise. */
 export function EmptyTitle(props: EmptyTitleProps) {
-  const [, rest] = split(props, ["children", "class", "classList", "style"]);
+  const [own, rest] = split(props, [
+    "role",
+    "accessibilityLevel",
+    "children",
+    "class",
+    "classList",
+    "style",
+  ]);
   return (
     <Text
       {...rest}
+      role={own.role ?? "header"}
+      accessibilityLevel={own.accessibilityLevel ?? 2}
       class={props.class}
       classList={props.classList}
       style={[emptyLook.title(), props.style ?? null]}

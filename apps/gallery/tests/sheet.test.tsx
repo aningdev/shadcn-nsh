@@ -44,3 +44,21 @@ test("a bottom sheet's grabber is the one that drags, and it is labelled", async
   await app.waitUntil(() => app.texts().includes("detent large"));
   expect(app.texts()).toContain("detent large");
 });
+
+test("a sheet's title is a heading, at level 2", async () => {
+  for (const platform of ["macos", "ios"] as const) {
+    const app = await open("./sheet.fixture.tsx", { platform });
+    await app.press("text:Open A");
+    await app.waitFor("text:Sharing");
+    const title = app.accessibility("role:header[Sharing]");
+    expect(title?.role).toBe("header");
+    expect(title?.level).toBe(2);
+  }
+});
+
+test("an app sets a sheet title's level", async () => {
+  const app = await open("./sheet.fixture.tsx", { platform: "macos" });
+  await app.press("text:Open B");
+  await app.waitFor("text:Filters");
+  expect(app.accessibility("role:header[Filters]")?.level).toBe(3);
+});
