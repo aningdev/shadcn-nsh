@@ -4,12 +4,10 @@
  *
  * Four passes, because they catch different things (CONTRIBUTING.md):
  *
- * - **all at once (static + pure TSX)**: one app runs `init`, `add --all` (every item), `All.tsx`
- *   importing all items, and `nsh check` (~1s); a second app installs only the items that declare no
- *   native `nshDependencies` and runs `nsh check` + `nsh test` using the built-in test host without
- *   compiling Rust;
- * - **native runtime (`--filter native`)**: runs `nsh test` on the `add --all` app that includes items
- *   declaring `nshDependencies` (such as `nsh-system-controls`), compiling its native test host;
+ * - **all at once**: one app, `init`, `add --all`, verifies `nsh-system-controls` is scoped to
+ *   `["ios", "android"]` with its `lib/ui/nsh-system-controls.tsx` stand-in alias in `nsh.json`,
+ *   `nsh check`, then `nsh test` on a page that imports and runs every item using the built-in
+ *   test host without compiling Rust;
  * - **the neutral theme**: `init --theme shadcn`, `add --all`, `nsh check`, then `add …
  *   --overwrite`: the theme the app installed must still be the theme it has, and must be the
  *   one in `packages/theme/themes/shadcn/theme.json`;
@@ -41,10 +39,7 @@
  * lands, and the two must name the same `registry:ui` items. A sample naming no catalog component
  * fails the run instead of dropping out of the page it renders.
  *
- * `--skip-native` keeps the full `add --all` + `nsh check` pass across all items while running `nsh test`
- * only on the pure-TSX subset, deferring the Cargo build of native `nshDependencies` to `--filter native`.
- *
- *   bun run test:install [--filter <name|all|native|nshm>] [--skip-native] [--jobs <n>] [--keep]
+ *   bun run test:install [--filter <name|all|nshm>] [--jobs <n>] [--keep]
  *
  * The apps are temporary and removed at the end, failure or not (`--keep` leaves them for a
  * look). `NSH_BIN` picks the `nsh` to use, else the one on PATH.
@@ -70,19 +65,16 @@ const HELP = `The registry as an app receives it: install every item into a fres
 
   bun run test:install [options]
 
-  --filter <name>    only the registry:ui items whose name contains this (skips the other passes)
-  --filter all       only the all-at-once passes (static 79-item check + pure TSX test [+ native])
-  --filter native    only the runtime test for items with nshDependencies
-  --filter nshm      only the zero-dependency TSX nshm pass
-  --skip-native      skip \`nsh test\` on the app carrying nshDependencies (keeps \`add --all\` + \`nsh check\`)
-  --jobs <n>         how many items to install at a time (default: 8)
-  --keep             keep the temporary apps (they are removed even when the run fails)
-  -h, --help         this
+  --filter <name>  only the registry:ui items whose name contains this (skips the other passes)
+  --filter all     only the all-at-once pass
+  --filter nshm    only the zero-dependency TSX nshm pass
+  --jobs <n>       how many items to install at a time (default: 8)
+  --keep           keep the temporary apps (they are removed even when the run fails)
+  -h, --help       this
 `;
 
 type Options = {
   filter?: string;
-  skipNative: boolean;
   jobs: number;
   keep: boolean;
   help: boolean;
@@ -94,33 +86,14 @@ export type Item = {
   name: string;
   /** Where the item's own file lands in the app, relative to it. */
   target: string;
-  /** Native NSH modules (`nshm`) declared by this item, if any. */
-  nshDependencies?: string[];
 };
 
 type Failure = { step: string; detail: string };
 
 type Result<T> = { value: T; error: Failure | null; ms: number };
 
-/** True when `item` installs a native NSH module (`nshDependencies`). */
-export function isNativeItem(item: Item): boolean {
-  return (item.nshDependencies?.length ?? 0) > 0;
-}
-
-/** Split registry items into pure TSX items (built-in host) and native items (`nshDependencies`). */
-export function partitionNativeItems(items: Item[]): { pure: Item[]; native: Item[] } {
-  const pure: Item[] = [];
-  const native: Item[] = [];
-  for (const item of items) {
-    if (isNativeItem(item)) native.push(item);
-    else pure.push(item);
-  }
-  return { pure, native };
-}
-
 export function parseArgs(argv: string[]): Options {
   const opts: Options = {
-    skipNative: false,
     jobs: Math.max(2, Math.min(8, os.cpus().length)),
     keep: false,
     help: false,
@@ -128,7 +101,6 @@ export function parseArgs(argv: string[]): Options {
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i]!;
     if (arg === "--keep") opts.keep = true;
-    else if (arg === "--skip-native") opts.skipNative = true;
     else if (arg === "-h" || arg === "--help") opts.help = true;
     else if (arg === "--filter" || arg === "--jobs") {
       const value = argv[++i];
@@ -143,9 +115,6 @@ export function parseArgs(argv: string[]): Options {
         }
       }
     } else throw new Error(`unknown argument: ${arg}\n\n${HELP}`);
-  }
-  if (opts.filter === "native" && opts.skipNative) {
-    throw new Error(`--filter native and --skip-native contradict each other\n\n${HELP}`);
   }
   return opts;
 }
@@ -224,32 +193,7 @@ async function findNsh(): Promise<{ command: string; version: string } | null> {
   return null;
 }
 
-/**
- * Collect direct and transitive `nshDependencies` across `registryDependencies` so the pure-TSX
- * pass never installs a transitive dependency that drags a native `nshm` into `nsh.json`.
- */
-export function resolveItemNshDependencies(
-  name: string,
-  byName: Map<string, RegistryItem>,
-): string[] {
-  const deps = new Set<string>();
-  const visited = new Set<string>();
-  const queue = [name];
-  while (queue.length > 0) {
-    const current = queue.pop()!;
-    if (visited.has(current)) continue;
-    visited.add(current);
-    const entry = byName.get(current);
-    if (!entry) continue;
-    for (const nshDep of entry.nshDependencies ?? []) deps.add(nshDep);
-    for (const regDep of entry.registryDependencies ?? []) {
-      if (!visited.has(regDep)) queue.push(regDep);
-    }
-  }
-  return [...deps].sort();
-}
-
-/** The registry's `registry:ui` items, enriched with full per-item JSON (`nshDependencies`). */
+/** The registry's `registry:ui` items, as the CLI's catalog lists them, read from the index. */
 async function uiItems(url: string): Promise<Item[]> {
   const res = await fetch(`${url}/index.json`);
   if (!res.ok) {
@@ -267,45 +211,26 @@ async function uiItems(url: string): Promise<Item[]> {
   if (!isRecord(index) || !Array.isArray(index.items)) {
     throw new StepFailure("registry index", `${url}/index.json has no items array`);
   }
-  const summaryItems = index.items
+  return index.items
     .map((item, at) => ({ item, where: `${url}/index.json items[${at}]` }))
-    .map(({ item, where }) => parseItemSummary(item, where));
-
-  const fullEntries = await Promise.all(
-    summaryItems.map(async (entry) => {
-      const itemRes = await fetch(`${url}/${entry.name}.json`);
-      if (!itemRes.ok) {
-        throw new StepFailure(
-          "registry item",
-          `could not read ${url}/${entry.name}.json: ${itemRes.status} ${itemRes.statusText}`,
-        );
-      }
-      return parseItemSummary(await itemRes.json(), `${url}/${entry.name}.json`);
-    }),
-  );
-  const fullByName = new Map(fullEntries.map((entry) => [entry.name, entry]));
-
-  return fullEntries
-    .filter((entry) => entry.type === "registry:ui")
-    .map((entry) => {
-      const own = entry.files.find((file) => file.type === "registry:ui");
-      const nshDependencies = resolveItemNshDependencies(entry.name, fullByName);
-      return nshDependencies.length > 0
-        ? { name: entry.name, target: own?.target ?? "", nshDependencies }
-        : { name: entry.name, target: own?.target ?? "" };
-    })
+    .filter(({ item }) => isRecord(item) && item.type === "registry:ui")
+    .map(({ item, where }) => itemAt(item, where))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-function parseItemSummary(value: unknown, where: string): RegistryItem {
+/** One index entry: the name `add` takes and the file the item lands at, checked from JSON. */
+function itemAt(value: unknown, where: string): Item {
+  let item: RegistryItem;
   try {
-    return parseRegistryItem(value, where);
+    item = parseRegistryItem(value, where);
   } catch (error) {
     if (error instanceof RegistryShapeError) {
       throw new StepFailure("registry index", error.message, { cause: error });
     }
     throw error;
   }
+  const own = item.files.find((file) => file.type === "registry:ui");
+  return { name: item.name, target: own?.target ?? "" };
 }
 
 /**
@@ -437,37 +362,50 @@ async function assertRootDesignMd(dir: string, sourceSubdir: string) {
   }
 }
 
+/** Assert `nsh-system-controls` is scoped to mobile targets and aliased to the copied stand-in. */
+async function assertSystemControlsManifest(dir: string) {
+  await fs.access(path.join(dir, "lib/ui/nsh-system-controls.tsx")).catch(() => {
+    throw new StepFailure("add --all", "      missing lib/ui/nsh-system-controls.tsx stand-in");
+  });
+  const manifest = JSON.parse(await fs.readFile(path.join(dir, "nsh.json"), "utf8")) as {
+    dependencies?: Record<string, unknown>;
+    resolve?: { alias?: Record<string, unknown> };
+  };
+  const dep = manifest.dependencies?.["nsh-system-controls"];
+  if (
+    !isRecord(dep) ||
+    !Array.isArray(dep.targets) ||
+    !dep.targets.includes("ios") ||
+    !dep.targets.includes("android")
+  ) {
+    throw new StepFailure(
+      "add --all",
+      `      expected nsh-system-controls targets to include ios and android in nsh.json, got: ${JSON.stringify(dep)}`,
+    );
+  }
+  const alias = manifest.resolve?.alias?.["nsh-system-controls"];
+  if (alias !== "./lib/ui/nsh-system-controls.tsx") {
+    throw new StepFailure(
+      "add --all",
+      `      expected resolve.alias["nsh-system-controls"] to be "./lib/ui/nsh-system-controls.tsx", got: ${JSON.stringify(alias)}`,
+    );
+  }
+}
+
 /**
- * Pass A: `add --all` installs every item (checking for file conflicts and missing deps) and
- * `nsh check` type-checks all items together without triggering a native Rust test build.
+ * `add --all` installs every item together, verifies `nsh-system-controls` targets scoping and
+ * stand-in aliasing, and runs `nsh check` + `nsh test` across all items.
  */
-async function installAllStatic(template: string, dir: string, all: Item[], nsh: string) {
+async function installEveryItem(template: string, dir: string, all: Item[], nsh: string) {
   await copyApp(template, dir);
   await step("add --all", "bun", [cli, "add", "--all"], dir);
   await onlyLibUi(dir);
   await assertRootDesignMd(dir, "packages/theme");
+  await assertSystemControlsManifest(dir);
   await fs.writeFile(path.join(dir, "All.tsx"), allPage(all));
-  await step("nsh check", nsh, ["check", "."], dir);
-}
-
-/**
- * Pass B: install all pure-TSX items (no `nshDependencies`) and run `nsh check` + `nsh test`
- * using NSH's prebuilt test host without Cargo compilation.
- */
-async function installPureRuntime(template: string, dir: string, pure: Item[], nsh: string) {
-  await copyApp(template, dir);
-  await step("add pure items", "bun", [cli, "add", ...pure.map((item) => item.name)], dir);
-  await onlyLibUi(dir);
-  await fs.writeFile(path.join(dir, "All.tsx"), allPage(pure));
   await fs.writeFile(path.join(dir, "All.test.tsx"), ALL_TEST);
   await step("nsh check", nsh, ["check", "."], dir);
   await step("nsh test", nsh, ["test", "."], dir);
-}
-
-/** Pass C: run `nsh test` inside the Pass A `add --all` app to verify native `nshDependencies`. */
-async function runNativeRuntime(allDir: string, nsh: string) {
-  await fs.writeFile(path.join(allDir, "All.test.tsx"), ALL_TEST);
-  await step("nsh test", nsh, ["test", "."], allDir);
 }
 
 const NSHM_APP = `import { mount, View } from "nsh";
@@ -1001,15 +939,11 @@ async function main(): Promise<number> {
     }
     const byName = new Map(indexed.map((item) => [item.name, item]));
     const all = ids.map((name) => byName.get(name)!);
-    const { pure, native } = partitionNativeItems(all);
     const allOnly = opts.filter === "all";
-    const nativeOnly = opts.filter === "native";
     const unfiltered = opts.filter == null;
     const wholeSet = unfiltered;
     const items =
-      unfiltered || allOnly || nativeOnly
-        ? all
-        : all.filter((item) => item.name.includes(opts.filter!));
+      unfiltered || allOnly ? all : all.filter((item) => item.name.includes(opts.filter!));
     if (items.length === 0) {
       console.error(`install test: no registry:ui item matches "${opts.filter ?? ""}"`);
       return 1;
@@ -1028,74 +962,21 @@ async function main(): Promise<number> {
     }
     console.log(`  ✓ init, one template app ${seconds(performance.now() - scaffoldStart)}\n`);
 
-    if (nativeOnly && native.length === 0) {
-      console.log("native nshDependencies runtime test skipped (no item declares nshDependencies)");
-      return 0;
-    }
-
-    const allDir = path.join(tmp, "all");
-    if (unfiltered || allOnly || nativeOnly) {
-      console.log("all items in one app (static add --all + nsh check)");
-      const startedStatic = performance.now();
-      try {
-        await installAllStatic(template, allDir, all, nsh);
-      } catch (thrown) {
-        const failure = failureOf(thrown);
-        console.error(`  ✗ ${failure.step} ${seconds(performance.now() - startedStatic)}`);
-        console.error(failure.detail);
-        console.error(
-          "\ninstall test: an app with every item in it does not install or type check",
-        );
-        return 1;
-      }
-      console.log(
-        `  ✓ add --all (${all.length} items), nsh check ${seconds(performance.now() - startedStatic)}\n`,
-      );
-    }
-
     if (unfiltered || allOnly) {
-      console.log("pure TSX items in one app (runtime test without native nshDependencies)");
-      const startedPure = performance.now();
+      console.log("all items in one app");
+      const startedAll = performance.now();
       try {
-        await installPureRuntime(template, path.join(tmp, "pure"), pure, nsh);
+        await installEveryItem(template, path.join(tmp, "all"), all, nsh);
       } catch (thrown) {
         const failure = failureOf(thrown);
-        console.error(`  ✗ ${failure.step} ${seconds(performance.now() - startedPure)}`);
+        console.error(`  ✗ ${failure.step} ${seconds(performance.now() - startedAll)}`);
         console.error(failure.detail);
-        console.error("\ninstall test: pure TSX items do not type check or run");
+        console.error("\ninstall test: an app with every item in it does not type check or run");
         return 1;
       }
       console.log(
-        `  ✓ add ${pure.length} pure items, nsh check, nsh test ${seconds(performance.now() - startedPure)}\n`,
+        `  ✓ add --all (${all.length} items), nsh check, nsh test ${seconds(performance.now() - startedAll)}\n`,
       );
-    }
-
-    const shouldRunNative =
-      native.length > 0 && (nativeOnly || ((unfiltered || allOnly) && !opts.skipNative));
-    if (shouldRunNative) {
-      console.log(`native nshDependencies runtime test (${native.map((i) => i.name).join(", ")})`);
-      const startedNativeTest = performance.now();
-      try {
-        await runNativeRuntime(allDir, nsh);
-      } catch (thrown) {
-        const failure = failureOf(thrown);
-        console.error(`  ✗ ${failure.step} ${seconds(performance.now() - startedNativeTest)}`);
-        console.error(failure.detail);
-        console.error("\ninstall test: the app with native nshDependencies does not run");
-        return 1;
-      }
-      console.log(
-        `  ✓ nsh test (all ${all.length} items including native) ${seconds(performance.now() - startedNativeTest)}\n`,
-      );
-    } else if ((unfiltered || allOnly) && native.length > 0 && opts.skipNative) {
-      console.log(
-        `  ↷ native nshDependencies nsh test skipped (--skip-native; ${native.length} items checked statically)\n`,
-      );
-    }
-
-    if (nativeOnly) {
-      console.log(`install test: native pass (${seconds(performance.now() - started)})`);
-      return 0;
     }
 
     if (allOnly) {
@@ -1276,7 +1157,6 @@ async function main(): Promise<number> {
   }
 }
 
-// The tests import `parseArgs`, `isNativeItem`, `partitionNativeItems`,
-// `resolveItemNshDependencies` and `allPage`; running the CLI only from the entry point keeps
+// The tests import `parseArgs` and `allPage`; running the CLI only from the entry point keeps
 // importing this file from installing anything.
 if (import.meta.main) process.exit(await main());

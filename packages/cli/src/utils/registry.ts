@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-import type { NshUiConfig, Registry, RegistryIndex, RegistryItem } from "../types";
+import type { NshDependency, NshUiConfig, Registry, RegistryIndex, RegistryItem } from "../types";
 import { DEFAULT_THEME, NATIVE_THEME } from "../types";
 import { fetchJson } from "./fetch-cached";
 import { parseRegistryIndex, parseRegistryItem } from "./registry-schema";
@@ -238,6 +238,11 @@ export function declaredPackage(entry: string): string {
   return at === -1 ? entry : entry.slice(0, at);
 }
 
+/** The `name@version` spec string for a string or object `nshDependencies` entry. */
+export function nshDependencySpec(entry: NshDependency): string {
+  return typeof entry === "string" ? entry : entry.name;
+}
+
 /**
  * Compare each item's `registryDependencies`, `dependencies` and `nshDependencies` with what its
  * files actually import. Returns one message per mismatch (declared but unused, or imported but
@@ -276,7 +281,9 @@ export async function checkRegistryDependencies(
   const hasTheme = themeItems.has(DEFAULT_THEME);
   /** Every `nshm` the registry's items declare: what `nshDependencies` names, like the runtime. */
   const nshModules = new Set(
-    registry.items.flatMap((entry) => (entry.nshDependencies ?? []).map(declaredPackage)),
+    registry.items.flatMap((entry) =>
+      (entry.nshDependencies ?? []).map((dep) => declaredPackage(nshDependencySpec(dep))),
+    ),
   );
 
   const problems: string[] = [];
@@ -286,7 +293,9 @@ export async function checkRegistryDependencies(
     /** The packages its files import that the runtime does not supply. */
     const packages = new Set<string>();
     /** The `nshm`s it declares, by package: what it means to import, and `nsh add` installs. */
-    const ownModules = new Set((item.nshDependencies ?? []).map(declaredPackage));
+    const ownModules = new Set(
+      (item.nshDependencies ?? []).map((dep) => declaredPackage(nshDependencySpec(dep))),
+    );
     /** The `nshm`s its files import, which `nsh add` installs. */
     const importedModules = new Set<string>();
     for (const file of item.files) {
@@ -364,15 +373,44 @@ export async function checkRegistryDependencies(
     }
 
     const modules = new Map(
-      (item.nshDependencies ?? []).map((entry) => [declaredPackage(entry), entry]),
+      (item.nshDependencies ?? []).map((entry) => {
+        const spec = nshDependencySpec(entry);
+        return [declaredPackage(spec), entry] as const;
+      }),
     );
     for (const name of importedModules) {
       if (!modules.has(name))
         problems.push(`${item.name}: imports "${name}" but does not declare it in nshDependencies`);
     }
+    const itemsByName = new Map(registry.items.map((entry) => [entry.name, entry]));
+    const reachableTargets = (rootName: string): Set<string> => {
+      const seen = new Set<string>();
+      const out = new Set<string>();
+      const queue = [rootName];
+      while (queue.length > 0) {
+        const current = queue.pop()!;
+        if (seen.has(current)) continue;
+        seen.add(current);
+        for (const t of targets.get(current) ?? []) out.add(t);
+        for (const dep of itemsByName.get(current)?.registryDependencies ?? []) {
+          if (!seen.has(dep)) queue.push(dep);
+        }
+      }
+      return out;
+    };
     for (const [name, entry] of modules) {
       if (!importedModules.has(name))
-        problems.push(`${item.name}: declares "${entry}" in nshDependencies but never imports it`);
+        problems.push(
+          `${item.name}: declares "${nshDependencySpec(entry)}" in nshDependencies but never imports it`,
+        );
+      if (typeof entry !== "string" && entry.alias !== undefined) {
+        const itemTargets = reachableTargets(item.name);
+        if (!itemTargets.has(entry.alias)) {
+          problems.push(
+            `${item.name}: declares alias "${entry.alias}" for "${name}" which neither its files nor its registryDependencies ship`,
+          );
+        }
+      }
     }
   }
   return problems;

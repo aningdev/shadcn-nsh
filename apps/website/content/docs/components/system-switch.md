@@ -7,7 +7,7 @@ demo: system-switch
 
 ## Installation
 
-Adding it copies the component into the app and writes `nsh-system-controls` into the app's `nsh.json`. The app builds with Rust from then on — that is what a system control costs.
+Adding it copies the component and a `lib/ui/nsh-system-controls.tsx` stand-in into the app, adds `nsh-system-controls` (`"targets": ["ios", "android"]`) into `nsh.json`, and aliases `nsh-system-controls` to that stand-in for macOS, Windows, Linux and the web so desktop, web and headless tests do not compile Rust; mobile builds link the native crate (`nsh-system-controls`).
 
 ```npm
 npx shadcn-nsh@latest add system-switch

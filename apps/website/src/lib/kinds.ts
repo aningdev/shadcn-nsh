@@ -35,7 +35,7 @@ const ALIGNED: ReadonlySet<string> = new Set(NSH_ELEMENTS.flatMap((entry) => ent
  * The kind of a page: drawn by the platform when its registry item declares an `nshm`, aligned with
  * an NSH element when `official.ts` lists it, and ours otherwise.
  */
-export function kindOf(slug: string, nshDependencies: readonly string[] = []): ComponentKindId {
+export function kindOf(slug: string, nshDependencies: readonly unknown[] = []): ComponentKindId {
   if (nshDependencies.length > 0) return "system";
   return ALIGNED.has(slug) ? "official" : "own";
 }

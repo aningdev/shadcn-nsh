@@ -6,6 +6,7 @@
 import path from "node:path";
 
 import type {
+  NshDependency,
   Registry,
   RegistryFile,
   RegistryIndex,
@@ -41,6 +42,46 @@ function optionalStrings(value: unknown, where: string): string[] | undefined {
     throw new RegistryShapeError(`${where}: expected a list of strings`);
   }
   return value;
+}
+
+function optionalNshDependencies(value: unknown, where: string): NshDependency[] | undefined {
+  if (value === undefined) return undefined;
+  if (!Array.isArray(value)) {
+    throw new RegistryShapeError(`${where}: expected a list of nshDependencies`);
+  }
+  return value.map((entry, at) => {
+    const entryWhere = `${where}[${at}]`;
+    if (typeof entry === "string") {
+      if (entry.trim() === "") {
+        throw new RegistryShapeError(`${entryWhere}: expected a non-empty string`);
+      }
+      return entry;
+    }
+    if (!isRecord(entry)) {
+      throw new RegistryShapeError(`${entryWhere}: expected a string or object`);
+    }
+    const name = stringAt(entry.name, `${entryWhere}.name`);
+    if (name.trim() === "") {
+      throw new RegistryShapeError(`${entryWhere}.name: expected a non-empty string`);
+    }
+    const checked: NshDependency = { name };
+    if (entry.targets !== undefined) {
+      if (
+        !Array.isArray(entry.targets) ||
+        entry.targets.length === 0 ||
+        entry.targets.some((target) => typeof target !== "string" || target.trim() === "")
+      ) {
+        throw new RegistryShapeError(`${entryWhere}.targets: expected a non-empty list of strings`);
+      }
+      checked.targets = entry.targets;
+    }
+    const alias = optionalString(entry.alias, `${entryWhere}.alias`);
+    if (alias !== undefined) {
+      assertSafeRelativeTarget(alias, `${entryWhere}.alias`);
+      checked.alias = alias;
+    }
+    return inSourceOrder(entry, checked);
+  });
 }
 
 function assertSafeRelativeTarget(target: string, where: string) {
@@ -127,7 +168,10 @@ export function parseRegistryItem(value: unknown, where: string): RegistryItem {
   if (registryDependencies !== undefined) item.registryDependencies = registryDependencies;
   const dependencies = optionalStrings(source.dependencies, `${where}: dependencies`);
   if (dependencies !== undefined) item.dependencies = dependencies;
-  const nshDependencies = optionalStrings(source.nshDependencies, `${where}: nshDependencies`);
+  const nshDependencies = optionalNshDependencies(
+    source.nshDependencies,
+    `${where}: nshDependencies`,
+  );
   if (nshDependencies !== undefined) item.nshDependencies = nshDependencies;
   return inSourceOrder(source, item);
 }
