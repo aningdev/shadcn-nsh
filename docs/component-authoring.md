@@ -119,6 +119,19 @@ bun run new:component <id> --view [--family]
 - **错误状态落在控件本身。** 三件套是 `Field invalid` + `FieldError` + 控件自己的 `accessibilityState.invalid`——只画红边不上报状态视为没做完。控件用 `controlAccessibilityState(field, props)`（`lib/field-state`）算这个状态，应用给的 `accessibilityState` 覆盖它（`Input`、`InputGroupInput`、`InputGroupTextarea`、`NumberInput`、`OtpInput`、`Select` / `DatePicker` / `ColorPicker` 的触发件都已经接上；`InputGroup` 的容器另外保留自己的 group 状态）。`AccessibilityState` 没有 `required`，必填只能靠可见标签说明，不要用 `accessibilityLabel` 后缀冒充。
 - **弹层的键位归 base。** 复合控件（`Select` / `Combobox` / `Command` / `DatePicker` / `EmojiPicker`）的 Tab / Enter / Escape 与列表内导航由 `nsh/base` 拥有，库不拦 `onKeyDown`；库只负责触发件的标签、描述与 `invalid`。弹层里 base 自建的搜索框、以及 `NumberInput` / `OtpInput` / `RichEditor`，都不接受键盘参数（`autoCorrect`、`keyboardAppearance`）：这是 base 的缺口，本库先在注释与文档页写明，不要在前面加一层自己的输入框去补。
 
+## 文案
+
+组件自己说的话——可见文字、`placeholder`、无障碍标签、屏幕阅读器的播报——一律来自 `t("ui.…")`，不在代码里写英文或其他语言的 literal。
+
+- **一处真源。** 键与译文都在 `packages/ui/locales/ui.yml`（`_version: 2`；`en`、`zh`、`zh-Hant`、`ja`、`ko`、`de`、`fr`、`es`）。它以 registry 的 `i18n` 条目分发，装到应用的 `locales/ui.yml`，即 `nsh/i18n` 读的那份。三个应用经 `locales/ui.yml` 符号链接读同一个文件，没有第二份可抄。
+- **键名是 `ui.<组件>.<要说的东西>`**（`ui.editor.next`、`ui.colorPicker.channelHue`），不止一个组件说的同一句话放进 `ui.` 下（`ui.close`、`ui.more`、`ui.noResults`、`ui.copy`、`ui.copied`）。名字说用途，不说英文原文，改英文不用改键。
+- **没有复数，也没有 ICU。** 随数量变形的句子不写：要计数就写 `<名词>：%{count}` 这种形状（`ui.editor.matches`），让词不跟着数变。整句放一个键，用 `%{name}` 填词，不把一句话拼成几段。
+- **props 优先。** 应用传进来的文字盖过 `t()`：`closeButton: true` 是 `t("ui.close")`，`closeButton: "Dismiss it"` 就是这句。默认值在用到的地方读 `t()`，不存进模块级常量——`t` 读当前语言，存一次就不跟着变。
+- **每个键都在每种语言里。** 少一条 `nsh check` 就报，`%{name}` 对不上也报。加键时八种语言一起加；漏了就先补上再提交。
+- **不改 `locales/ui.yml` 去适配某个应用。** 应用自己的文案放它自己的 `locales/app.yml`，键另起前缀（`shop.…`）。
+
+调用 `t("ui.…")` 的组件必须在 `registryDependencies` 里声明 `i18n`：那句话的译文由该条目分发。`registry:build` 会拦下没声明的组件。
+
 ## 能力缺口
 
 - **`nsh/base` 组件能力不足**（缺 prop、缺事件、行为有 bug）：本库先绕行或在文档注释里写明限制，再把缺口、绕行和最小复现提给用户，讨论要不要向上游提 issue。不自行认定要报上游，也不改 `nsh` / `nsh/base`。

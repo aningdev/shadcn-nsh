@@ -209,6 +209,12 @@ export async function resolveTree(
 }
 
 const IMPORT_RE = /(?:import|export)\s[^;]*?from\s+["']([^"']+)["']|import\s+["']([^"']+)["']/g;
+/**
+ * A call to the runtime's translator, `t("ui.editor.next")`: the words it looks up come from the
+ * app's `locales/`, which one registry item ships.
+ */
+const T_CALL_RE = /\bt\(\s*["'`]ui\./;
+
 /** The theme entry, by package name or by the relative path `packages/ui` uses. */
 const THEME_SPECS = new Set(["@shadcn-nsh/theme", "../theme", "../../theme"]);
 const RESOLVE_SUFFIXES = ["", ".ts", ".tsx", ".json", "/index.ts", "/index.tsx"];
@@ -255,6 +261,14 @@ export async function checkRegistryDependencies(
     }
     targets.set(item.name, own);
   }
+  /**
+   * The item that ships the `ui.*` words, if the registry has one: every file whose basename is
+   * `ui.yml` under a `locales/` directory (`locales/ui.yml`). A component that calls `t("ui.…")`
+   * declares it.
+   */
+  const translationsItem = registry.items.find((item) =>
+    item.files.some((file) => /(^|\/)locales\/ui\.(yml|yaml|json|toml)$/.test(file.path)),
+  )?.name;
   /** Every item that ships `theme.ts`: a component depends on `theme`, an app installs one of them. */
   const themeItems = new Set(
     registry.items.filter((item) => item.type === "registry:theme").map((item) => item.name),
@@ -279,6 +293,11 @@ export async function checkRegistryDependencies(
       const abs = path.resolve(baseDir, file.path);
       if (!/\.(ts|tsx)$/.test(abs)) continue;
       const source = await fs.readFile(abs, "utf8");
+      // The words `t("ui.…")` looks up ship as one data file, not as an import this scan can
+      // resolve: the item that ships them is the dependency.
+      if (translationsItem !== undefined && T_CALL_RE.test(source)) {
+        usedSets.push(new Set([translationsItem]));
+      }
       for (const match of source.matchAll(IMPORT_RE)) {
         const spec = match[1] ?? match[2];
         if (spec == null) continue;

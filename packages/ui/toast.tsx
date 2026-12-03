@@ -10,6 +10,7 @@ import {
   type ToastEntry,
   type ToastProps as BaseToastProps,
 } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import {
   colors,
@@ -63,7 +64,10 @@ export interface ToastOptions {
   duration?: number;
   type?: ToastType;
   action?: ToastActionOptions;
-  /** `true` is a close button labelled "Close"; a string is that button's accessible label. */
+  /**
+   * `true` is a close button labelled with `ui.close` (`Close`, in the app's language); a string
+   * is that button's accessible label.
+   */
   closeButton?: boolean | string;
   /** A bar under the text, 0 to 1. `null` clears it. */
   progress?: number | null;
@@ -467,9 +471,10 @@ function choose(id: string, label: string) {
   toast.dismiss(id);
 }
 
+/** The close button's accessible label: the app's own words first, then `ui.close`. */
 function closeLabel(value: boolean | string | undefined): string | undefined {
   if (!value) return undefined;
-  return typeof value === "string" ? value : "Close";
+  return typeof value === "string" ? value : t("ui.close");
 }
 
 /** The mark of a type: a spinner while loading, a lucide glyph otherwise. */

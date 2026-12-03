@@ -257,6 +257,19 @@
       ]
     },
     {
+      "name": "i18n",
+      "type": "registry:file",
+      "title": "Interface text",
+      "description": "The words components say themselves, in English, Simplified and Traditional Chinese, Japanese, Korean, German, French and Spanish, for `nsh/i18n`'s `t()`: labels, placeholders, screen-reader announcements and the find bar's counts. Installs `locales/ui.yml` beside `nsh.json`, where an app's own translations go.",
+      "files": [
+        {
+          "path": "packages/ui/locales/ui.yml",
+          "type": "registry:file",
+          "target": "locales/ui.yml"
+        }
+      ]
+    },
+    {
       "name": "utils",
       "type": "registry:lib",
       "title": "Component utilities",
