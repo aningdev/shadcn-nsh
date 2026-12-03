@@ -37,7 +37,15 @@
  * lands, and the two must name the same `registry:ui` items. A sample naming no catalog component
  * fails the run instead of dropping out of the page it renders.
  *
- *   bun run test:install [--filter <name|all|nshm>] [--jobs <n>] [--keep]
+ * `--shard <i/n>` splits the run, so CI can pay for the per-item checks in parallel: the items are
+ * sorted, and a shard takes every `n`th of them starting at `i - 1`. The slices are disjoint and
+ * their union is the whole set, so together the shards cover everything the unsharded run does.
+ * The all-at-once app still installs every item (`add --all`: they share files and must not
+ * collide), while the page it mounts, and the per-item apps, are the shard's items only — that is
+ * the 79-import page that makes the cold build slow. The passes that are not per item (the themes,
+ * the merge, `nshm`) run from the first shard alone.
+ *
+ *   bun run test:install [--filter <name|all|nshm>] [--shard <i/n>] [--jobs <n>] [--keep]
  *
  * The apps are temporary and removed at the end, failure or not (`--keep` leaves them for a
  * look). `NSH_BIN` picks the `nsh` to use, else the one on PATH.
@@ -66,16 +74,20 @@ const HELP = `The registry as an app receives it: install every item into a fres
   --filter <name>  only the registry:ui items whose name contains this (skips the other passes)
   --filter all     only the all-at-once pass
   --filter nshm    only the zero-dependency TSX nshm pass
+  --shard <i/n>    one of n slices of the registry:ui items, 1-based (CI runs 1/4 … 4/4)
   --jobs <n>       how many items to install at a time (default: 8)
   --keep           keep the temporary apps (they are removed even when the run fails)
   -h, --help       this
 `;
 
-type Options = { filter?: string; jobs: number; keep: boolean; help: boolean };
+/** A shard of the sorted items: the `index`th of `count` slices, `1 <= index <= count`. */
+export type Shard = { index: number; count: number };
+
+type Options = { filter?: string; shard?: Shard; jobs: number; keep: boolean; help: boolean };
 
 type Run = { code: number; output: string };
 
-type Item = {
+export type Item = {
   name: string;
   /** Where the item's own file lands in the app, relative to it. */
   target: string;
@@ -85,7 +97,32 @@ type Failure = { step: string; detail: string };
 
 type Result<T> = { value: T; error: Failure | null; ms: number };
 
-function parseArgs(argv: string[]): Options {
+/** `i/n`: the `i`th of `n` slices, both whole numbers, `1 <= i <= n`. */
+export function parseShard(raw: string): Shard {
+  const match = /^(\d+)\/(\d+)$/.exec(raw.trim());
+  if (match == null) {
+    throw new Error(`--shard takes <i/n>, like 1/4, not "${raw}"`);
+  }
+  const index = Number(match[1]);
+  const count = Number(match[2]);
+  if (!Number.isSafeInteger(index) || !Number.isSafeInteger(count) || index < 1) {
+    throw new Error(`--shard takes <i/n> with i and n positive whole numbers, not "${raw}"`);
+  }
+  if (index > count) {
+    throw new Error(`--shard ${raw} names a slice past its count: i must be 1..n`);
+  }
+  return { index, count };
+}
+
+/**
+ * The shard's share of `items`: the sorted list read by position, so the slices are disjoint and
+ * their union is every item — one shard cannot pass while another stops seeing an item.
+ */
+export function sliceShard(items: Item[], shard: Shard): Item[] {
+  return items.filter((_, at) => at % shard.count === shard.index - 1);
+}
+
+export function parseArgs(argv: string[]): Options {
   const opts: Options = {
     jobs: Math.max(2, Math.min(8, os.cpus().length)),
     keep: false,
@@ -95,12 +132,18 @@ function parseArgs(argv: string[]): Options {
     const arg = argv[i]!;
     if (arg === "--keep") opts.keep = true;
     else if (arg === "-h" || arg === "--help") opts.help = true;
-    else if (arg === "--filter" || arg === "--jobs") {
+    else if (arg === "--filter" || arg === "--shard" || arg === "--jobs") {
       const value = argv[++i];
       if (value == null) throw new Error(`${arg} needs a value\n\n${HELP}`);
       if (arg === "--filter") {
         if (value.trim() === "") throw new Error(`--filter needs a name\n\n${HELP}`);
         opts.filter = value;
+      } else if (arg === "--shard") {
+        try {
+          opts.shard = parseShard(value);
+        } catch (error) {
+          throw new Error(`${error instanceof Error ? error.message : String(error)}\n\n${HELP}`);
+        }
       } else {
         opts.jobs = Number(value);
         if (!Number.isInteger(opts.jobs) || opts.jobs < 1) {
@@ -108,6 +151,11 @@ function parseArgs(argv: string[]): Options {
         }
       }
     } else throw new Error(`unknown argument: ${arg}\n\n${HELP}`);
+  }
+  // Both narrow the same set, one by name and one by position: run one of them, not two rules
+  // that would have to agree about which items a shard means.
+  if (opts.shard != null && opts.filter != null) {
+    throw new Error(`--shard and --filter take turns: --shard splits the full set\n\n${HELP}`);
   }
   return opts;
 }
@@ -279,7 +327,7 @@ const SAMPLES: { item: string; import: string; jsx: string }[] = [
 ];
 
 /** A page that imports every installed item, at the path the registry gives it. */
-function allPage(items: Item[]): string {
+export function allPage(items: Item[]): string {
   const sampled = new Map(SAMPLES.map((sample) => [sample.item, sample]));
   const imports = items
     .map((item) => sampled.get(item.name)?.import ?? `import "@/${moduleOf(item)}";`)
@@ -287,6 +335,9 @@ function allPage(items: Item[]): string {
   const rendered = items
     .filter((item) => sampled.has(item.name))
     .map((item) => `      ${sampled.get(item.name)!.jsx}`);
+  // A shard that holds no sample still renders the heading: the page mounts either way, and a
+  // slice whose components load is proven by its imports alone.
+  const body = rendered.length > 0 ? `\n${rendered.join("\n")}` : "";
   return `// Written by scripts/registry/install-test.ts; this app is temporary.
 import { mount, Text, View } from "nsh";
 import { colors } from "@/lib/ui/theme";
@@ -297,8 +348,7 @@ ${imports.join("\n")}
 function All() {
   return (
     <View class="items-center gap-4">
-      <Text style={{ color: colors.foreground }}>all items mounted</Text>
-${rendered.join("\n")}
+      <Text style={{ color: colors.foreground }}>all items mounted</Text>${body}
     </View>
   );
 }
@@ -353,8 +403,23 @@ async function assertRootDesignMd(dir: string, sourceSubdir: string) {
   }
 }
 
-async function installEveryItem(template: string, dir: string, items: Item[], nsh: string) {
+/**
+ * `add --all` installs every item whatever the shard (their files share a tree, so they must land
+ * together); the page mounts what this shard holds.
+ */
+async function installEveryItem(
+  template: string,
+  dir: string,
+  all: Item[],
+  items: Item[],
+  nsh: string,
+) {
   await copyApp(template, dir);
+  if (items.length < all.length) {
+    console.log(
+      `  add --all installs all ${all.length}; the page mounts this shard's ${items.length}`,
+    );
+  }
   await step("add --all", "bun", [cli, "add", "--all"], dir);
   await onlyLibUi(dir);
   await assertRootDesignMd(dir, "packages/theme");
@@ -897,11 +962,28 @@ async function main(): Promise<number> {
     const all = ids.map((name) => ({ name, target: targets.get(name) ?? "" }));
     const allOnly = opts.filter === "all";
     const unfiltered = opts.filter == null;
+    // The passes that are not per item cost about as much as the items do, and a shard's items
+    // do not change them: run them from the first shard alone.
+    const wholeSet = unfiltered && (opts.shard == null || opts.shard.index === 1);
     const items =
-      unfiltered || allOnly ? all : all.filter((item) => item.name.includes(opts.filter!));
+      opts.shard != null
+        ? sliceShard(all, opts.shard)
+        : unfiltered || allOnly
+          ? all
+          : all.filter((item) => item.name.includes(opts.filter!));
     if (items.length === 0) {
-      console.error(`install test: no registry:ui item matches "${opts.filter ?? ""}"`);
+      console.error(
+        opts.shard != null
+          ? `install test: shard ${opts.shard.index}/${opts.shard.count} has no item`
+          : `install test: no registry:ui item matches "${opts.filter ?? ""}"`,
+      );
       return 1;
+    }
+    if (opts.shard != null) {
+      console.log(
+        `install test: shard ${opts.shard.index}/${opts.shard.count}: ` +
+          `${items.length} of ${all.length} items\n`,
+      );
     }
     console.log(`install test: temporary apps in ${tmp}\n`);
 
@@ -921,7 +1003,7 @@ async function main(): Promise<number> {
       console.log("all items in one app");
       const startedAll = performance.now();
       try {
-        await installEveryItem(template, path.join(tmp, "all"), all, nsh);
+        await installEveryItem(template, path.join(tmp, "all"), all, items, nsh);
       } catch (thrown) {
         const failure = failureOf(thrown);
         console.error(`  ✗ ${failure.step} ${seconds(performance.now() - startedAll)}`);
@@ -929,7 +1011,7 @@ async function main(): Promise<number> {
         console.error("\ninstall test: an app with every item in it does not type check or run");
         return 1;
       }
-      const label = `add --all (${all.length} items), nsh check, nsh test`;
+      const label = `add --all (${all.length} items), ${items.length} mounted, nsh check, nsh test`;
       console.log(`  ✓ ${label} ${seconds(performance.now() - startedAll)}\n`);
     }
 
@@ -938,7 +1020,7 @@ async function main(): Promise<number> {
       return 0;
     }
 
-    if (unfiltered) {
+    if (wholeSet) {
       console.log("the neutral theme, in one app");
       const startedNeutral = performance.now();
       const neutralTemplate = path.join(tmp, "template-shadcn");
@@ -958,7 +1040,7 @@ async function main(): Promise<number> {
       console.log(`  ✓ ${label} ${seconds(performance.now() - startedNeutral)}\n`);
     }
 
-    if (unfiltered) {
+    if (wholeSet) {
       console.log("one more theme, at run time");
       const startedTheme = performance.now();
       try {
@@ -978,7 +1060,7 @@ async function main(): Promise<number> {
       console.log(`  ✓ ${label} ${seconds(performance.now() - startedTheme)}\n`);
     }
 
-    if (unfiltered) {
+    if (wholeSet) {
       console.log("the NSH Gallery theme, on top of another build-time theme");
       const startedSecond = performance.now();
       try {
@@ -998,7 +1080,7 @@ async function main(): Promise<number> {
       console.log(`  ✓ ${label} ${seconds(performance.now() - startedSecond)}\n`);
     }
 
-    if (unfiltered) {
+    if (wholeSet) {
       console.log("the platform's own theme: apple, material, winui, and native choosing them");
       const startedNative = performance.now();
       try {
@@ -1028,7 +1110,7 @@ async function main(): Promise<number> {
       console.log(`  ✓ ${label} ${seconds(performance.now() - startedNative)}\n`);
     }
 
-    if (unfiltered) {
+    if (wholeSet) {
       console.log("theme merge, on add");
       const startedMerge = performance.now();
       try {
@@ -1046,7 +1128,7 @@ async function main(): Promise<number> {
       console.log(`  ✓ ${label} ${seconds(performance.now() - startedMerge)}\n`);
     }
 
-    if (unfiltered) {
+    if (wholeSet) {
       console.log("tsx nshm, no package.json and no theme.json");
       const startedNshm = performance.now();
       try {
@@ -1091,7 +1173,7 @@ async function main(): Promise<number> {
       return 1;
     }
 
-    const runs = unfiltered ? ", one app with all of them runs, and the nshm install runs" : "";
+    const runs = wholeSet ? ", one app with all of them runs, and the nshm install runs" : "";
     console.log(
       `\ninstall test: ${items.length} of ${items.length} items install and type check${runs} ` +
         `(${seconds(performance.now() - eachStart)} for the items, ` +
@@ -1111,4 +1193,6 @@ async function main(): Promise<number> {
   }
 }
 
-process.exit(await main());
+// The tests import `parseArgs`, `sliceShard` and `allPage`; running the CLI only from the entry
+// point keeps importing this file from installing anything.
+if (import.meta.main) process.exit(await main());
