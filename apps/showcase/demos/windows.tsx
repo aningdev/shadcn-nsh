@@ -402,7 +402,6 @@ function WindowRow(props: { win: WindowRef; first: boolean }) {
           <If when={!props.win.main}>
             <IconButton
               accessibilityLabel={`Close ${info().title()}`}
-              tooltip={<Tip label="Close" />}
               onPress={() => props.win.close()}
               icon={X}
             />

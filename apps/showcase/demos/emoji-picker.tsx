@@ -14,7 +14,6 @@ import { Icon } from "@/packages/ui/lib/icons";
 import { pressSink } from "@/packages/ui/lib/motion";
 import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
 import { Sheet, SheetContent } from "@/packages/ui/sheet";
-import { tooltipBubble } from "@/packages/ui/tooltip";
 
 import { DemoCard, DemoPage } from "../kit";
 
@@ -85,7 +84,6 @@ function SmileButton(props: { open: boolean; onPress?: () => void; label: string
     <View
       role="button"
       accessibilityLabel={props.label}
-      tooltip={tooltipBubble(props.label)}
       onPress={props.onPress}
       class="hover:bg-accent items-center justify-center"
       activeStyle={sink.activeStyle}
