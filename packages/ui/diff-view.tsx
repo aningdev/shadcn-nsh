@@ -8,6 +8,7 @@ import {
   type DiffViewProps as BaseDiffViewProps,
   type DiffViewStyles,
 } from "nsh/base";
+import { t } from "nsh/i18n";
 
 /** A diff's added and removed line counts, from `nsh/base`. */
 export type { DiffStats } from "nsh/base";
@@ -28,7 +29,8 @@ export type DiffViewProps = BaseDiffViewProps;
  * Revert, secondary, and Keep, the primary citrus, as compact chips over
  * the end of the change's first row, so they cover as little code as they
  * can (gpui-component's diff); `iconOnly`, for a narrow view, shows their
- * icons (undo, check), named for screen readers ("Revert change 2").
+ * icons (undo, check), named for screen readers (`ui.diffView.change`, the
+ * action and the change's number).
  */
 export type DiffHunkActionsProps = {
   index: number;
@@ -95,7 +97,7 @@ export function DiffHunkActions(props: DiffHunkActionsProps) {
     >
       <HunkAction
         variant="secondary"
-        label="Revert"
+        label={t("ui.diffView.revert")}
         icon={Undo2}
         index={props.index}
         iconOnly={props.iconOnly}
@@ -103,7 +105,7 @@ export function DiffHunkActions(props: DiffHunkActionsProps) {
       />
       <HunkAction
         variant="default"
-        label="Keep"
+        label={t("ui.diffView.keep")}
         icon={Check}
         index={props.index}
         iconOnly={props.iconOnly}
@@ -204,7 +206,7 @@ function HunkAction(props: {
       size="sm"
       style={chip}
       onPress={props.onPress}
-      accessibilityLabel={`${props.label} change ${props.index + 1}`}
+      accessibilityLabel={t("ui.diffView.change", { label: props.label, index: props.index + 1 })}
     >
       {props.iconOnly && !terminal ? (
         <Icon {...buttonGlyph(props.variant, { size: "sm" })} icon={props.icon} size={11} />

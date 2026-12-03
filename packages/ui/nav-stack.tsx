@@ -10,6 +10,7 @@ import {
   type NavPageProps as BaseNavPageProps,
   type NavStackProps as BaseNavStackProps,
 } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import { colors, controlHeight, font, header, iconSize, stroke, tier } from "../theme";
 import { IconButton } from "./button";
@@ -108,8 +109,8 @@ export function PageHeader(props: PageHeaderProps) {
     >
       <If when={props.above()}>
         <IconButton
-          accessibilityLabel="Back"
-          tooltip={tooltipBubble("Back")}
+          accessibilityLabel={t("ui.navStack.back")}
+          tooltip={tooltipBubble(t("ui.navStack.back"))}
           onPress={() => props.back?.()}
         >
           <Icon icon={ChevronLeft} size={look.backGlyph().size} tint={look.backGlyph().tint} />

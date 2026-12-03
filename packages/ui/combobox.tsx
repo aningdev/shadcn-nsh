@@ -22,6 +22,7 @@ import {
   type OpenChangeReason,
   type SelectItem as SelectItemData,
 } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import {
   colors,
@@ -536,7 +537,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
         itemStyle={[chrome.itemStyle, props.itemStyle ?? null]}
         renderItem={props.renderItem ?? ((item) => <OptionRow item={item} />)}
         renderGroup={props.renderGroup ?? ((group) => <ListboxHeader group={group} />)}
-        empty={ctx.empty.get()?.() ?? props.empty ?? <ListboxEmpty label="No results" />}
+        empty={ctx.empty.get()?.() ?? props.empty ?? <ListboxEmpty label={t("ui.noResults")} />}
         onChange={ctx.change}
         onQueryChange={(event) => {
           moved.set(true);
@@ -557,7 +558,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
 /** What the list shows while the query matches nothing. */
 export function ComboboxEmpty(props: ComboboxEmptyProps) {
   const ctx = useCombobox();
-  const label = props.children ?? "No results";
+  const label = props.children ?? t("ui.noResults");
   ctx.empty.set(() => <ListboxEmpty label={label} />);
   return null;
 }
@@ -663,7 +664,7 @@ function titleOf(ctx: ComboboxContextValue, value: string): string {
 /** What the input shows: the chosen titles, or the placeholder while there are none. */
 function promptOf(ctx: ComboboxContextValue): string {
   const values = ctx.value();
-  if (values.length === 0) return ctx.root.placeholder ?? "Choose…";
+  if (values.length === 0) return ctx.root.placeholder ?? t("ui.combobox.placeholder");
   return values.map((value) => titleOf(ctx, value)).join(", ");
 }
 

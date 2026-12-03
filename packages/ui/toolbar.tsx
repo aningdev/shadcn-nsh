@@ -13,6 +13,7 @@ import {
   type ToolbarProps as BaseToolbarProps,
   type ToolbarSeparatorProps as BaseToolbarSeparatorProps,
 } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import { colors, stroke, terminal, TERMINAL_GAP } from "../theme";
 import { Ellipsis, Icon } from "./lib/icons";
@@ -348,7 +349,7 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
             testID={props.testID}
             class={props.class}
             classList={props.classList}
-            accessibilityLabel={props.accessibilityLabel ?? "More"}
+            accessibilityLabel={props.accessibilityLabel ?? t("ui.more")}
             disabled={isDisabled()}
             tooltip={props.tooltip}
             onLayout={({ bounds }) => bar.setOverflowWidth(bounds.size.width)}

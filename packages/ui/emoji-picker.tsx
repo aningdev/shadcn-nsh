@@ -15,6 +15,7 @@ import {
   type EmojiPickerRef,
   type EmojiSkinTone,
 } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import { colors, font, terminal } from "../theme";
 import { focusRingClass } from "./lib/feedback";
@@ -123,8 +124,8 @@ export function EmojiTabs(props: {
           <Tab
             selected={props.group === g().id}
             onPress={() => props.onPress(g().id)}
-            accessibilityLabel={g().label}
-            tooltip={tooltipBubble(g().label)}
+            accessibilityLabel={g().label()}
+            tooltip={tooltipBubble(g().label())}
             class={`hover:bg-surface items-center justify-center rounded-(--radius-md) ${focusRingClass()} ${platform.desktop ? "h-8 w-8 shrink" : "h-11 flex-1"}`}
           >
             {terminal ? (
@@ -161,14 +162,19 @@ export function EmojiTones(props: {
 }) {
   const [, rest] = split(props, ["tone", "onChange", "class", "classList", "style"]);
   const open = signal(false);
-  const current = () => tones.find((t) => t.tone === props.tone) ?? tones[0];
+  const current = () => tones.find((skin) => skin.tone === props.tone) ?? tones[0];
   // One hand: the chosen one sits on the page's fill, cut out of the panel — `selectedStyle`,
   // the same state it announces (`accessibilityState.selected`).
-  const hand = (t: (typeof tones)[number], onPress: () => void, selected = false, root = false) => (
+  const hand = (
+    skin: (typeof tones)[number],
+    onPress: () => void,
+    selected = false,
+    root = false,
+  ) => (
     <View
       {...(root ? rest : {})}
       role="button"
-      accessibilityLabel={t.label}
+      accessibilityLabel={skin.label()}
       accessibilityState={{ selected }}
       onPress={onPress}
       class={joinClass(
@@ -179,7 +185,7 @@ export function EmojiTones(props: {
       style={root ? props.style : undefined}
       selectedStyle={{ backgroundColor: colors.background }}
     >
-      <Text style={{ fontSize: platform.desktop ? 15 : 19 }}>{t.hand}</Text>
+      <Text style={{ fontSize: platform.desktop ? 15 : 19 }}>{skin.hand}</Text>
     </View>
   );
   return (
@@ -190,14 +196,14 @@ export function EmojiTones(props: {
         classList={props.classList}
         style={[{ flexDirection: "row", gap: 1 }, props.style ?? null]}
       >
-        {tones.map((t) =>
+        {tones.map((skin) =>
           hand(
-            t,
+            skin,
             () => {
-              props.onChange(t.tone);
+              props.onChange(skin.tone);
               open.set(false);
             },
-            t.tone === props.tone,
+            skin.tone === props.tone,
           ),
         )}
       </View>
@@ -246,7 +252,7 @@ export function EmojiPreview(props: {
                 {capitalized(entry().label)}
               </Text>
               <Text style={{ numberOfLines: 1, fontSize: 11.5, color: colors.faint }}>
-                {emojiGroups.find((g) => g.id === entry().group)?.label}
+                {emojiGroups.find((g) => g.id === entry().group)?.label()}
               </Text>
             </View>
           </>
@@ -274,7 +280,9 @@ export function EmojiPanel(props: {
   style?: StyleProp<ViewStyle>;
   /** The picker's test id. */
   testID?: string;
-  /** What screen readers call the grid and its search field (default "Emoji"). */
+  /** What screen readers call the grid and its search field: `ui.emojiPicker.label` (`Emoji`,
+   * in the app's language) without one.
+   */
   accessibilityLabel?: string;
 }) {
   const [, rest] = split(props, [
@@ -320,15 +328,15 @@ export function EmojiPanel(props: {
       style={props.style}
       recent={props.recent ?? []}
       skinTone={tone()}
-      groupLabels={emojiGroupLabels}
+      groupLabels={emojiGroupLabels()}
       // density: nine emoji a row with a pointer, eight on touch.
       columns={terminal ? 12 : platform.desktop ? 9 : 8}
       emojiVersion="15.1"
       autoFocus={platform.desktop}
-      placeholder="Search emoji"
+      placeholder={t("ui.emojiPicker.search")}
       testID={props.testID}
-      accessibilityLabel={props.accessibilityLabel ?? "Emoji"}
-      searchAccessibilityLabel="Search emoji"
+      accessibilityLabel={props.accessibilityLabel ?? t("ui.emojiPicker.label")}
+      searchAccessibilityLabel={t("ui.emojiPicker.search")}
       onSelect={({ emoji, base }) => props.onSelect({ emoji, base })}
       onCancel={props.onCancel}
       onGroupChange={({ group: next }) => group.set(next)}
@@ -345,7 +353,7 @@ export function EmojiPanel(props: {
       }
       searchSuffix={<EmojiTones tone={tone()} onChange={(next) => tone.set(next)} />}
       header={props.fill ? undefined : tabs}
-      footer={props.fill ? tabs : <EmojiPreview entry={active()} hint="Pick an emoji…" />}
+      footer={props.fill ? tabs : <EmojiPreview entry={active()} hint={t("ui.emojiPicker.hint")} />}
       empty={
         <View
           style={{
@@ -357,12 +365,14 @@ export function EmojiPanel(props: {
           }}
         >
           <Text style={{ fontSize: 28 }}>🔍</Text>
-          <Text style={{ fontSize: 13, color: colors.mutedForeground }}>No emoji found</Text>
+          <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
+            {t("ui.emojiPicker.empty")}
+          </Text>
         </View>
       }
       loading={
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-          <Text style={{ fontSize: 13, color: colors.faint }}>Loading emoji…</Text>
+          <Text style={{ fontSize: 13, color: colors.faint }}>{t("ui.emojiPicker.loading")}</Text>
         </View>
       }
       renderGroup={(g) => <EmojiHeading group={g} />}
@@ -374,34 +384,39 @@ export function EmojiPanel(props: {
 
 /**
  * The groups, their names and their tabs' icons; in the terminal, which draws no icons, an emoji of
- * the group (two Cells, no variation selector, whose width terminals disagree on).
+ * the group (two Cells, no variation selector, whose width terminals disagree on). A name is a
+ * function: `t` reads the language where the tab or the heading draws it.
  */
-const emojiGroups: { id: EmojiGroupId; label: string; icon: IconNode; emoji: string }[] = [
-  { id: "recent", label: "Frequently used", icon: Clock, emoji: "🕘" },
-  { id: "smileysEmotion", label: "Smileys & emotion", icon: Smile, emoji: "😀" },
-  { id: "peopleBody", label: "People & body", icon: User, emoji: "👋" },
-  { id: "animalsNature", label: "Animals & nature", icon: Leaf, emoji: "🐻" },
-  { id: "foodDrink", label: "Food & drink", icon: Utensils, emoji: "🍔" },
-  { id: "travelPlaces", label: "Travel & places", icon: Car, emoji: "🚗" },
-  { id: "activities", label: "Activities", icon: Volleyball, emoji: "⚽" },
-  { id: "objects", label: "Objects", icon: Lightbulb, emoji: "💡" },
-  { id: "symbols", label: "Symbols", icon: Heart, emoji: "🔣" },
-  { id: "flags", label: "Flags", icon: Flag, emoji: "🏁" },
+const emojiGroups: { id: EmojiGroupId; label: () => string; icon: IconNode; emoji: string }[] = [
+  { id: "recent", label: () => t("ui.emojiPicker.frequentlyUsed"), icon: Clock, emoji: "🕘" },
+  {
+    id: "smileysEmotion",
+    label: () => t("ui.emojiPicker.smileysEmotion"),
+    icon: Smile,
+    emoji: "😀",
+  },
+  { id: "peopleBody", label: () => t("ui.emojiPicker.peopleBody"), icon: User, emoji: "👋" },
+  { id: "animalsNature", label: () => t("ui.emojiPicker.animalsNature"), icon: Leaf, emoji: "🐻" },
+  { id: "foodDrink", label: () => t("ui.emojiPicker.foodDrink"), icon: Utensils, emoji: "🍔" },
+  { id: "travelPlaces", label: () => t("ui.emojiPicker.travelPlaces"), icon: Car, emoji: "🚗" },
+  { id: "activities", label: () => t("ui.emojiPicker.activities"), icon: Volleyball, emoji: "⚽" },
+  { id: "objects", label: () => t("ui.emojiPicker.objects"), icon: Lightbulb, emoji: "💡" },
+  { id: "symbols", label: () => t("ui.emojiPicker.symbols"), icon: Heart, emoji: "🔣" },
+  { id: "flags", label: () => t("ui.emojiPicker.flags"), icon: Flag, emoji: "🏁" },
 ];
 
-/** The groups' headings. */
-const emojiGroupLabels = Object.fromEntries(
-  emojiGroups.map((g) => [g.id, g.label]),
-) as EmojiGroupLabels;
+/** The groups' headings, read where the picker draws them, so a language change lands. */
+const emojiGroupLabels = () =>
+  Object.fromEntries(emojiGroups.map((g) => [g.id, g.label()])) as EmojiGroupLabels;
 
 /** The skin tones in the hand's order, and the hand that shows each. */
-const tones: { tone: EmojiSkinTone; hand: string; label: string }[] = [
-  { tone: "none", hand: "✋", label: "Default skin tone" },
-  { tone: "light", hand: "✋🏻", label: "Light skin tone" },
-  { tone: "mediumLight", hand: "✋🏼", label: "Medium-light skin tone" },
-  { tone: "medium", hand: "✋🏽", label: "Medium skin tone" },
-  { tone: "mediumDark", hand: "✋🏾", label: "Medium-dark skin tone" },
-  { tone: "dark", hand: "✋🏿", label: "Dark skin tone" },
+const tones: { tone: EmojiSkinTone; hand: string; label: () => string }[] = [
+  { tone: "none", hand: "✋", label: () => t("ui.emojiPicker.toneDefault") },
+  { tone: "light", hand: "✋🏻", label: () => t("ui.emojiPicker.toneLight") },
+  { tone: "mediumLight", hand: "✋🏼", label: () => t("ui.emojiPicker.toneMediumLight") },
+  { tone: "medium", hand: "✋🏽", label: () => t("ui.emojiPicker.toneMedium") },
+  { tone: "mediumDark", hand: "✋🏾", label: () => t("ui.emojiPicker.toneMediumDark") },
+  { tone: "dark", hand: "✋🏿", label: () => t("ui.emojiPicker.toneDark") },
 ];
 
 /**

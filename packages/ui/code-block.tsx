@@ -4,6 +4,7 @@
 import type { JSX, ScrollProps, TextProps, TextStyle, ViewProps, ViewRef, ViewStyle } from "nsh";
 import { Clipboard, context, Scroll, split, Text, View } from "nsh";
 import { Editor as BaseEditor, type EditorStyles } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import { alpha, colors, font, rounded, shape, stroke, surface, type TypeRole } from "../theme";
 import { IconButton, iconButtonGlyph, type IconButtonProps } from "./button";
@@ -198,8 +199,8 @@ export function CodeBlockActions(props: CodeBlockActionsProps) {
 
 /**
  * A ghost icon button that copies `value` to the system clipboard and shows a check for two
- * seconds, its `accessibilityLabel` reading "Copy" and then "Copied". The press is also passed to
- * `onPress`, before the copy.
+ * seconds, its `accessibilityLabel` reading `t("ui.copy")` and then `t("ui.copied")`. The press is
+ * also passed to `onPress`, before the copy.
  */
 export function CodeBlockCopyButton(props: CodeBlockCopyButtonProps) {
   const [, rest] = split(props, ["value", "size", "onPress", "class", "classList", "style"]);
@@ -214,8 +215,8 @@ export function CodeBlockCopyButton(props: CodeBlockCopyButtonProps) {
       style={props.style}
       variant="ghost"
       size={props.size ?? "sm"}
-      accessibilityLabel={copied() ? "Copied" : "Copy"}
-      tooltip={props.tooltip ?? tooltipBubble(copied() ? "Copied" : "Copy")}
+      accessibilityLabel={copied() ? t("ui.copied") : t("ui.copy")}
+      tooltip={props.tooltip ?? tooltipBubble(copied() ? t("ui.copied") : t("ui.copy"))}
       onPress={() => {
         props.onPress?.();
         Clipboard.writeText(props.value).then(
@@ -225,7 +226,7 @@ export function CodeBlockCopyButton(props: CodeBlockCopyButtonProps) {
       }}
     >
       <IconLabel
-        label={copied() ? "✓" : "Copy"}
+        label={copied() ? t("ui.copied") : t("ui.copy")}
         icon={copied() ? Check : Copy}
         size={glyph.size}
         tint={
@@ -303,7 +304,7 @@ export function CodeBlockContent(props: CodeBlockContentProps) {
               <BaseEditor
                 value={lines.join("\n")}
                 language={props.language}
-                accessibilityLabel="Code"
+                accessibilityLabel={t("ui.codeBlock.label")}
                 readOnly
                 highlighting
                 lineNumbers={props.lineNumbers ?? false}

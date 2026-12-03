@@ -22,6 +22,7 @@ import {
   type SelectItem as SelectItemData,
   type SelectProps as BaseSelectProps,
 } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import {
   colors,
@@ -236,7 +237,7 @@ export function Select(props: SelectProps) {
         triggerLayout,
         value,
         change,
-        prompt: () => prompt() ?? props.placeholder ?? "Select…",
+        prompt: () => prompt() ?? props.placeholder ?? t("ui.select.placeholder"),
         setPrompt: (next) => prompt.set(next),
         root: props,
       }}
@@ -368,7 +369,7 @@ export function SelectContent(props: SelectContentProps) {
         itemStyle={[chrome.itemStyle, props.itemStyle ?? null]}
         renderItem={props.renderItem ?? ((item: SelectEntry) => <OptionRow item={item} />)}
         renderGroup={props.renderGroup ?? ((group) => <ListboxHeader group={group} />)}
-        empty={props.empty ?? <ListboxEmpty label="No results" />}
+        empty={props.empty ?? <ListboxEmpty label={t("ui.noResults")} />}
         onChange={ctx.change}
         onOpenChange={({ open, reason }) => ctx.setOpen(open, reason)}
         onOpen={ctx.root.onOpen}
@@ -768,7 +769,7 @@ type SelectContextValue = OpenState & {
   triggerLayout: Slot<() => ViewStyle>;
   value: () => string | null;
   change: (event: { value: string | null }) => void;
-  /** The placeholder: `SelectValue`'s, else the root's, else "Select…". */
+  /** The placeholder: `SelectValue`'s, else the root's, else `ui.select.placeholder`. */
   prompt: () => string;
   setPrompt: (next: string | undefined) => void;
   root: SelectProps;

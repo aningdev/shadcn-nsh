@@ -28,6 +28,7 @@ import {
   MenuItem,
   Popover,
 } from "nsh/base";
+import { t, type TranslationKey } from "nsh/i18n";
 
 import {
   colors,
@@ -57,7 +58,7 @@ import { tooltipBubble } from "./tooltip";
 export interface ColorFieldsProps {
   /** The color as the picker last reported it (`#rrggbbaa`): the menu's previews. */
   value: string;
-  /** What the fields' labels start with ("Fill color"): screen readers hear "Fill color hex", "Fill color red value". */
+  /** What the fields' labels start with ("Fill color"): screen readers hear `t("ui.colorPicker.hex")` and `t("ui.colorPicker.channel")` with it. */
   name: string;
   /** The format the fields show: hex, or the channels of its space. */
   format: ColorFormat;
@@ -173,7 +174,10 @@ export function ColorFields(props: ColorFieldsProps) {
     "style",
   ]);
   const fields = () => FORMAT_FIELDS[props.format];
-  const label = () => colorFormats.find((f) => f.value === props.format)?.label ?? props.format;
+  const label = () => {
+    const format = colorFormats.find((f) => f.value === props.format);
+    return format ? t(format.label) : props.format;
+  };
   const hasKeys = signal(false);
   const well = colorFieldsLook({ hasKeys: () => hasKeys() });
   return (
@@ -195,7 +199,12 @@ export function ColorFields(props: ColorFieldsProps) {
         // The menu's root holds the trigger in a column: centered down the well's height, level with the fields' text.
         style={{ justifyContent: "center" }}
         trigger={
-          <View accessibilityLabel={`${props.name} format, ${label()}`}>
+          <View
+            accessibilityLabel={t("ui.colorPicker.format", {
+              name: props.name,
+              format: label(),
+            })}
+          >
             <FormatButton label={label()} />
           </View>
         }
@@ -209,7 +218,7 @@ export function ColorFields(props: ColorFieldsProps) {
             indicator={<MenuMark kind="dot" size={menuItemSize.icon} tint={colors.brand} />}
             {...menuItemLook()}
           >
-            <Text style={{ ...menuItemLabel(), flexGrow: 0, width: 52 }}>{f.label}</Text>
+            <Text style={{ ...menuItemLabel(), flexGrow: 0, width: 52 }}>{t(f.label)}</Text>
             {/* Whole, never ellipsized: the row (and the menu) takes its width. */}
             <Text style={{ ...menuItemNote(), flexShrink: 0, fontVariant: ["tabular-nums"] }}>
               {formatColor(props.value, f.value).replace(/^\w+\(|\)$/g, "")}
@@ -221,7 +230,11 @@ export function ColorFields(props: ColorFieldsProps) {
       <If
         when={fields()}
         else={
-          <ColorField format="hex" accessibilityLabel={`${props.name} hex`} style={joinedText()} />
+          <ColorField
+            format="hex"
+            accessibilityLabel={t("ui.colorPicker.hex", { name: props.name })}
+            style={joinedText()}
+          />
         }
       >
         {(f) => (
@@ -234,7 +247,10 @@ export function ColorFields(props: ColorFieldsProps) {
                 <ColorField
                   colorSpace={f().space}
                   channel={c().channel}
-                  accessibilityLabel={`${props.name} ${c().name.toLocaleLowerCase()} value`}
+                  accessibilityLabel={t("ui.colorPicker.channel", {
+                    name: props.name,
+                    channel: channelName(c().channel),
+                  })}
                   style={joinedText()}
                 />
               </>
@@ -247,7 +263,7 @@ export function ColorFields(props: ColorFieldsProps) {
           <Divider />
           <ColorField
             channel="alpha"
-            accessibilityLabel={`${props.name} opacity value`}
+            accessibilityLabel={t("ui.colorPicker.opacity", { name: props.name })}
             // Aligned against its suffix, as a number before its unit (a class: the field's style is a view's).
             class="text-end"
             style={{
@@ -276,7 +292,7 @@ export function ColorCopy(props: {
 }) {
   const [, rest] = split(props, ["name", "text", "class", "classList", "style"]);
   const { copied, mark } = useCopied();
-  const label = () => (copied() ? "Copied" : `Copy ${props.name.toLocaleLowerCase()}`);
+  const label = () => (copied() ? t("ui.copied") : t("ui.colorPicker.copy", { name: props.name }));
   return (
     <IconButton
       {...rest}
@@ -292,7 +308,9 @@ export function ColorCopy(props: {
     >
       {terminal ? (
         // structural: a terminal draws its mark as text, no icons.
-        <Text style={{ color: colors.mutedForeground }}>{copied() ? "✓" : "Copy"}</Text>
+        <Text style={{ color: colors.mutedForeground }}>
+          {copied() ? t("ui.copied") : t("ui.copy")}
+        </Text>
       ) : (
         <Icon
           icon={copied() ? Check : Copy}
@@ -318,7 +336,7 @@ export function ColorDropper(props: {
   return (
     <ColorEyeDropper
       {...rest}
-      accessibilityLabel={`Pick ${props.name.toLocaleLowerCase()} from the screen`}
+      accessibilityLabel={t("ui.colorPicker.dropper", { name: props.name })}
       {...iconButtonLook()}
       class={joinClass("disabled:hidden", props.class)}
       classList={props.classList}
@@ -326,7 +344,7 @@ export function ColorDropper(props: {
     >
       {terminal ? (
         // structural: a terminal draws its mark as text, no icons.
-        <Text style={{ color: colors.mutedForeground }}>Pick</Text>
+        <Text style={{ color: colors.mutedForeground }}>{t("ui.colorPicker.dropperShort")}</Text>
       ) : (
         <Icon icon={Pipette} size={16} tint={colors.mutedForeground} />
       )}
@@ -478,15 +496,22 @@ export function ColorPanel(props: ColorPanelProps) {
       style={[look.style, props.style ?? null]}
     >
       <View>
-        <ColorArea accessibilityLabel={`${props.name} saturation and brightness`} />
+        <ColorArea accessibilityLabel={t("ui.colorPicker.area", { name: props.name })} />
         <AreaEdge />
       </View>
       <View style={look.row}>
         <ColorDropper name={props.name} />
         <View style={look.sliders}>
-          <ColorSlider colorSpace="hsb" channel="hue" accessibilityLabel={`${props.name} hue`} />
+          <ColorSlider
+            colorSpace="hsb"
+            channel="hue"
+            accessibilityLabel={t("ui.colorPicker.hue", { name: props.name })}
+          />
           {props.alpha ? (
-            <ColorSlider channel="alpha" accessibilityLabel={`${props.name} opacity`} />
+            <ColorSlider
+              channel="alpha"
+              accessibilityLabel={t("ui.colorPicker.alpha", { name: props.name })}
+            />
           ) : null}
         </View>
         <ColorCopy name={props.name} text={() => formatColor(props.value, props.format)} />
@@ -622,7 +647,10 @@ export function ColorPopover(props: ColorPopoverProps): JSX.Element {
           <View
             ref={(view) => triggerRef.set(view)}
             disabled={field.disabled()}
-            accessibilityLabel={`${control.label() ?? props.name}, ${formatColor(value(), format())}`}
+            accessibilityLabel={t("ui.colorPicker.trigger", {
+              label: control.label() ?? props.name,
+              color: formatColor(value(), format()),
+            })}
             accessibilityState={controlAccessibilityState(field, props)}
           >
             <ColorTrigger
@@ -1012,54 +1040,62 @@ function colorChecker() {
   };
 }
 
-/** The formats the fields' menu offers, as their menu names them. */
-const colorFormats: readonly { value: ColorFormat; label: string }[] = [
-  { value: "hex", label: "HEX" },
-  { value: "rgb", label: "RGB" },
-  { value: "hsl", label: "HSL" },
-  { value: "hsb", label: "HSB" },
-  { value: "oklch", label: "OKLCH" },
+/** The formats the fields' menu offers, each with the key that names it. */
+const colorFormats: readonly { value: ColorFormat; label: TranslationKey }[] = [
+  { value: "hex", label: "ui.colorPicker.formatHex" },
+  { value: "rgb", label: "ui.colorPicker.formatRgb" },
+  { value: "hsl", label: "ui.colorPicker.formatHsl" },
+  { value: "hsb", label: "ui.colorPicker.formatHsb" },
+  { value: "oklch", label: "ui.colorPicker.formatOklch" },
 ];
+
+/** The channels a format's fields show: every space of the menu names these, and the opacity has a field of its own. */
+type FieldChannel = Exclude<ColorChannel, "alpha">;
+
+/** Each field channel's name, as a key: `ui.colorPicker.channelRed` is `Red` in English. */
+const CHANNEL_NAMES = {
+  red: "ui.colorPicker.channelRed",
+  green: "ui.colorPicker.channelGreen",
+  blue: "ui.colorPicker.channelBlue",
+  hue: "ui.colorPicker.channelHue",
+  saturation: "ui.colorPicker.channelSaturation",
+  lightness: "ui.colorPicker.channelLightness",
+  brightness: "ui.colorPicker.channelBrightness",
+  chroma: "ui.colorPicker.channelChroma",
+} as const satisfies Record<FieldChannel, TranslationKey>;
 
 /** The fields of a format: the whole color for hex, else the channels of its space. */
 const FORMAT_FIELDS: Record<
   ColorFormat,
-  { space: ColorSpace; channels: { channel: ColorChannel; name: string }[] } | null
+  { space: ColorSpace; channels: { channel: FieldChannel }[] } | null
 > = {
   hex: null,
   rgb: {
     space: "rgb",
-    channels: [
-      { channel: "red", name: "Red" }, // color: the channel's name, not a colour
-      { channel: "green", name: "Green" }, // color: the channel's name, not a colour
-      { channel: "blue", name: "Blue" }, // color: the channel's name, not a colour
-    ],
+    // color: the fields' channels by name, not a colour
+    channels: [{ channel: "red" }, { channel: "green" }, { channel: "blue" }],
   },
   hsl: {
     space: "hsl",
-    channels: [
-      { channel: "hue", name: "Hue" },
-      { channel: "saturation", name: "Saturation" },
-      { channel: "lightness", name: "Lightness" },
-    ],
+    channels: [{ channel: "hue" }, { channel: "saturation" }, { channel: "lightness" }],
   },
   hsb: {
     space: "hsb",
-    channels: [
-      { channel: "hue", name: "Hue" },
-      { channel: "saturation", name: "Saturation" },
-      { channel: "brightness", name: "Brightness" },
-    ],
+    channels: [{ channel: "hue" }, { channel: "saturation" }, { channel: "brightness" }],
   },
   oklch: {
     space: "oklch",
-    channels: [
-      { channel: "lightness", name: "Lightness" },
-      { channel: "chroma", name: "Chroma" },
-      { channel: "hue", name: "Hue" },
-    ],
+    channels: [{ channel: "lightness" }, { channel: "chroma" }, { channel: "hue" }],
   },
 };
+
+/**
+ * A channel's name as the languages say it: the field's label fills it in, after the name it
+ * belongs to (`ui.colorPicker.channel`).
+ */
+function channelName(channel: FieldChannel): string {
+  return t(CHANNEL_NAMES[channel]);
+}
 
 /** A rule between two of the joined fields: the field's inner line, a Cell of room in a terminal. */
 function Divider() {

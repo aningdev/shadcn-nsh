@@ -11,6 +11,10 @@
 #
 # Every language carries every key: `nsh check` warns about a key one of them lacks, and about
 # `%{name}` patterns that differ between them.
+#
+# A numbered family folds its number into the last part, as a key is at most three parts:
+# `ui.calendar.month1` … `month12`, `ui.calendar.weekday0` … `weekday6`, `weekdayShort0` …
+# `weekdayShort6` (`scripts/lint/boundary.test.ts` checks the shape).
 _version: 2
 
 # The words more than one component says.
@@ -104,6 +108,386 @@ ui.calendar.nextMonth:
   de: Nächster Monat
   fr: Mois suivant
   es: Mes siguiente
+
+ui.calendar.month1:
+  en: January
+  zh: 一月
+  zh-Hant: 一月
+  ja: 1月
+  ko: 1월
+  de: Januar
+  fr: janvier
+  es: enero
+
+ui.calendar.monthShort1:
+  en: Jan
+  zh: 1月
+  zh-Hant: 1月
+  ja: 1月
+  ko: 1월
+  de: Jan.
+  fr: janv.
+  es: ene.
+
+ui.calendar.month2:
+  en: February
+  zh: 二月
+  zh-Hant: 二月
+  ja: 2月
+  ko: 2월
+  de: Februar
+  fr: février
+  es: febrero
+
+ui.calendar.monthShort2:
+  en: Feb
+  zh: 2月
+  zh-Hant: 2月
+  ja: 2月
+  ko: 2월
+  de: Feb.
+  fr: févr.
+  es: feb.
+
+ui.calendar.month3:
+  en: March
+  zh: 三月
+  zh-Hant: 三月
+  ja: 3月
+  ko: 3월
+  de: März
+  fr: mars
+  es: marzo
+
+ui.calendar.monthShort3:
+  en: Mar
+  zh: 3月
+  zh-Hant: 3月
+  ja: 3月
+  ko: 3월
+  de: März
+  fr: mars
+  es: mar.
+
+ui.calendar.month4:
+  en: April
+  zh: 四月
+  zh-Hant: 四月
+  ja: 4月
+  ko: 4월
+  de: April
+  fr: avril
+  es: abril
+
+ui.calendar.monthShort4:
+  en: Apr
+  zh: 4月
+  zh-Hant: 4月
+  ja: 4月
+  ko: 4월
+  de: Apr.
+  fr: avr.
+  es: abr.
+
+ui.calendar.month5:
+  en: May
+  zh: 五月
+  zh-Hant: 五月
+  ja: 5月
+  ko: 5월
+  de: Mai
+  fr: mai
+  es: mayo
+
+ui.calendar.monthShort5:
+  en: May
+  zh: 5月
+  zh-Hant: 5月
+  ja: 5月
+  ko: 5월
+  de: Mai
+  fr: mai
+  es: may.
+
+ui.calendar.month6:
+  en: June
+  zh: 六月
+  zh-Hant: 六月
+  ja: 6月
+  ko: 6월
+  de: Juni
+  fr: juin
+  es: junio
+
+ui.calendar.monthShort6:
+  en: Jun
+  zh: 6月
+  zh-Hant: 6月
+  ja: 6月
+  ko: 6월
+  de: Juni
+  fr: juin
+  es: jun.
+
+ui.calendar.month7:
+  en: July
+  zh: 七月
+  zh-Hant: 七月
+  ja: 7月
+  ko: 7월
+  de: Juli
+  fr: juillet
+  es: julio
+
+ui.calendar.monthShort7:
+  en: Jul
+  zh: 7月
+  zh-Hant: 7月
+  ja: 7月
+  ko: 7월
+  de: Juli
+  fr: juil.
+  es: jul.
+
+ui.calendar.month8:
+  en: August
+  zh: 八月
+  zh-Hant: 八月
+  ja: 8月
+  ko: 8월
+  de: August
+  fr: août
+  es: agosto
+
+ui.calendar.monthShort8:
+  en: Aug
+  zh: 8月
+  zh-Hant: 8月
+  ja: 8月
+  ko: 8월
+  de: Aug.
+  fr: août
+  es: ago.
+
+ui.calendar.month9:
+  en: September
+  zh: 九月
+  zh-Hant: 九月
+  ja: 9月
+  ko: 9월
+  de: September
+  fr: septembre
+  es: septiembre
+
+ui.calendar.monthShort9:
+  en: Sep
+  zh: 9月
+  zh-Hant: 9月
+  ja: 9月
+  ko: 9월
+  de: Sept.
+  fr: sept.
+  es: sept.
+
+ui.calendar.month10:
+  en: October
+  zh: 十月
+  zh-Hant: 十月
+  ja: 10月
+  ko: 10월
+  de: Oktober
+  fr: octobre
+  es: octubre
+
+ui.calendar.monthShort10:
+  en: Oct
+  zh: 10月
+  zh-Hant: 10月
+  ja: 10月
+  ko: 10월
+  de: Okt.
+  fr: oct.
+  es: oct.
+
+ui.calendar.month11:
+  en: November
+  zh: 十一月
+  zh-Hant: 十一月
+  ja: 11月
+  ko: 11월
+  de: November
+  fr: novembre
+  es: noviembre
+
+ui.calendar.monthShort11:
+  en: Nov
+  zh: 11月
+  zh-Hant: 11月
+  ja: 11月
+  ko: 11월
+  de: Nov.
+  fr: nov.
+  es: nov.
+
+ui.calendar.month12:
+  en: December
+  zh: 十二月
+  zh-Hant: 十二月
+  ja: 12月
+  ko: 12월
+  de: Dezember
+  fr: décembre
+  es: diciembre
+
+ui.calendar.monthShort12:
+  en: Dec
+  zh: 12月
+  zh-Hant: 12月
+  ja: 12月
+  ko: 12월
+  de: Dez.
+  fr: déc.
+  es: dic.
+
+ui.calendar.weekdayShort0:
+  en: Su
+  zh: 日
+  zh-Hant: 日
+  ja: 日
+  ko: 일
+  de: So
+  fr: di
+  es: do
+
+ui.calendar.weekdayShort1:
+  en: Mo
+  zh: 一
+  zh-Hant: 一
+  ja: 月
+  ko: 월
+  de: Mo
+  fr: lu
+  es: lu
+
+ui.calendar.weekdayShort2:
+  en: Tu
+  zh: 二
+  zh-Hant: 二
+  ja: 火
+  ko: 화
+  de: Di
+  fr: ma
+  es: ma
+
+ui.calendar.weekdayShort3:
+  en: We
+  zh: 三
+  zh-Hant: 三
+  ja: 水
+  ko: 수
+  de: Mi
+  fr: me
+  es: mi
+
+ui.calendar.weekdayShort4:
+  en: Th
+  zh: 四
+  zh-Hant: 四
+  ja: 木
+  ko: 목
+  de: Do
+  fr: je
+  es: ju
+
+ui.calendar.weekdayShort5:
+  en: Fr
+  zh: 五
+  zh-Hant: 五
+  ja: 金
+  ko: 금
+  de: Fr
+  fr: ve
+  es: vi
+
+ui.calendar.weekdayShort6:
+  en: Sa
+  zh: 六
+  zh-Hant: 六
+  ja: 土
+  ko: 토
+  de: Sa
+  fr: sa
+  es: sá
+
+ui.calendar.weekday0:
+  en: Sunday
+  zh: 星期日
+  zh-Hant: 星期日
+  ja: 日曜日
+  ko: 일요일
+  de: Sonntag
+  fr: dimanche
+  es: domingo
+
+ui.calendar.weekday1:
+  en: Monday
+  zh: 星期一
+  zh-Hant: 星期一
+  ja: 月曜日
+  ko: 월요일
+  de: Montag
+  fr: lundi
+  es: lunes
+
+ui.calendar.weekday2:
+  en: Tuesday
+  zh: 星期二
+  zh-Hant: 星期二
+  ja: 火曜日
+  ko: 화요일
+  de: Dienstag
+  fr: mardi
+  es: martes
+
+ui.calendar.weekday3:
+  en: Wednesday
+  zh: 星期三
+  zh-Hant: 星期三
+  ja: 水曜日
+  ko: 수요일
+  de: Mittwoch
+  fr: mercredi
+  es: miércoles
+
+ui.calendar.weekday4:
+  en: Thursday
+  zh: 星期四
+  zh-Hant: 星期四
+  ja: 木曜日
+  ko: 목요일
+  de: Donnerstag
+  fr: jeudi
+  es: jueves
+
+ui.calendar.weekday5:
+  en: Friday
+  zh: 星期五
+  zh-Hant: 星期五
+  ja: 金曜日
+  ko: 금요일
+  de: Freitag
+  fr: vendredi
+  es: viernes
+
+ui.calendar.weekday6:
+  en: Saturday
+  zh: 星期六
+  zh-Hant: 星期六
+  ja: 土曜日
+  ko: 토요일
+  de: Samstag
+  fr: samedi
+  es: sábado
 
 ui.carousel.previous:
   en: Previous slide
@@ -410,14 +794,14 @@ ui.combobox.remove:
   es: Quitar %{title}
 
 ui.combobox.placeholder:
-  en: Choose…
+  en: Select…
   zh: 选择…
   zh-Hant: 選擇…
   ja: 選択…
   ko: 선택…
   de: Auswählen…
-  fr: Choisir…
-  es: Elegir…
+  fr: Sélectionner…
+  es: Seleccionar…
 
 ui.command.placeholder:
   en: Type a command or search…
@@ -430,14 +814,14 @@ ui.command.placeholder:
   es: Escribe un comando o busca…
 
 ui.datePicker.placeholder:
-  en: Pick a date
-  zh: 选择日期
-  zh-Hant: 選擇日期
-  ja: 日付を選択
-  ko: 날짜 선택
-  de: Datum wählen
-  fr: Choisir une date
-  es: Elegir una fecha
+  en: Pick a date…
+  zh: 选择日期…
+  zh-Hant: 選擇日期…
+  ja: 日付を選択…
+  ko: 날짜 선택…
+  de: Datum wählen…
+  fr: Choisir une date…
+  es: Elegir una fecha…
 
 ui.diffView.revert:
   en: Revert
@@ -460,14 +844,14 @@ ui.diffView.keep:
   es: Conservar
 
 ui.diffView.change:
-  en: "%{label} change %{index}"
-  zh: "%{label}更改 %{index}"
-  zh-Hant: "%{label}變更 %{index}"
+  en: "Change %{index}: %{label}"
+  zh: "更改 %{index}：%{label}"
+  zh-Hant: "變更 %{index}：%{label}"
   ja: "%{label}変更 %{index}"
   ko: "%{label} 변경 %{index}"
   de: "%{label}: Änderung %{index}"
-  fr: "%{label} la modification %{index}"
-  es: "%{label} el cambio %{index}"
+  fr: "Modification %{index} : %{label}"
+  es: "Cambio %{index}: %{label}"
 
 ui.editor.find:
   en: Find
@@ -570,14 +954,14 @@ ui.editor.replaceAll:
   es: Reemplazar todo
 
 ui.editor.invalidPattern:
-  en: Invalid pattern
+  en: Invalid regular expression
   zh: 无效的正则表达式
   zh-Hant: 無效的正規表示式
-  ja: 無効なパターン
-  ko: 잘못된 패턴
-  de: Ungültiges Muster
-  fr: Motif non valide
-  es: Patrón no válido
+  ja: 無効な正規表現
+  ko: 잘못된 정규식
+  de: Ungültiger regulärer Ausdruck
+  fr: Expression régulière non valide
+  es: Expresión regular no válida
 
 ui.editor.position:
   en: "%{current} of %{total}"
@@ -630,14 +1014,14 @@ ui.emojiPicker.label:
   es: Emoji
 
 ui.emojiPicker.hint:
-  en: Pick an emoji…
-  zh: 选择表情符号…
-  zh-Hant: 選擇表情符號…
-  ja: 絵文字を選択…
-  ko: 이모지 선택…
-  de: Emoji auswählen…
-  fr: Choisir un emoji…
-  es: Elegir un emoji…
+  en: Pick an emoji
+  zh: 选择表情符号
+  zh-Hant: 選擇表情符號
+  ja: 絵文字を選択
+  ko: 이모지 선택
+  de: Emoji auswählen
+  fr: Choisir un emoji
+  es: Elegir un emoji
 
 ui.emojiPicker.empty:
   en: No emoji found
@@ -871,8 +1255,8 @@ ui.progress.stepLabel:
 
 ui.progress.stepUpcoming:
   en: upcoming
-  zh: 等待中
-  zh-Hant: 待執行
+  zh: 待开始
+  zh-Hant: 待開始
   ja: 予定
   ko: 예정
   de: anstehend
@@ -881,7 +1265,7 @@ ui.progress.stepUpcoming:
 
 ui.progress.stepCurrent:
   en: current
-  zh: 当前
+  zh: 进行中
   zh-Hant: 進行中
   ja: 現在
   ko: 현재
@@ -920,14 +1304,14 @@ ui.select.placeholder:
   es: Seleccionar…
 
 ui.sheet.grabber:
-  en: Sheet
-  zh: 面板
-  zh-Hant: 面板
-  ja: シート
-  ko: 시트
-  de: Blatt
-  fr: Feuille
-  es: Hoja
+  en: Resize sheet
+  zh: 调整面板大小
+  zh-Hant: 調整面板大小
+  ja: シートのサイズを変更
+  ko: 시트 크기 조정
+  de: Blattgröße ändern
+  fr: Redimensionner la feuille
+  es: Cambiar el tamaño de la hoja
 
 ui.splitView.hideSidebar:
   en: Hide the sidebar

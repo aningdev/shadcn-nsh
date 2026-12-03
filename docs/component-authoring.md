@@ -137,11 +137,25 @@ bun run new:component <id> --view [--family]
 组件自己说的话——可见文字、`placeholder`、无障碍标签、屏幕阅读器的播报——一律来自 `t("ui.…")`，不在代码里写英文或其他语言的 literal。
 
 - **一处真源。** 键与译文都在 `packages/ui/locales/ui.yml`（`_version: 2`；`en`、`zh`、`zh-Hant`、`ja`、`ko`、`de`、`fr`、`es`）。它以 registry 的 `i18n` 条目分发，装到应用的 `locales/ui.yml`，即 `nsh/i18n` 读的那份。仓里的演示、showcase 与 gallery 用符号链接代替这次安装：链接只读，没有第二份可抄。
-- **键名是 `ui.<组件>.<要说的东西>`**，`<组件>` 是组件文件 id 的 camelCase（`ui.editor.next`、`ui.colorPicker.channelHue`），没有对应组件文件的段不用；不止一个组件说的同一句话放进 `ui.` 下（`ui.close`、`ui.more`、`ui.noResults`、`ui.copy`、`ui.copied`）。名字说用途，不说英文原文，改英文不用改键。
+- **键名是 `ui.<组件>.<要说的东西>`**，`<组件>` 是组件文件 id 的 camelCase（`ui.editor.next`、`ui.colorPicker.channelHue`），没有对应组件文件的段不用；不止一个组件说的同一句话放进 `ui.` 下（`ui.close`、`ui.more`、`ui.noResults`、`ui.copy`、`ui.copied`）。名字说用途，不说英文原文，改英文不用改键。编号成组的东西把号码并入最后一段（`ui.calendar.month1` … `month12`、`ui.calendar.weekday0` … `weekday6`）：键名最多三段，`boundary.test.ts` 按这一点判定。
 - **没有复数，也没有 ICU。** 随数量变形的句子不写：要计数就写 `<名词>：%{count}` 这种形状（`ui.editor.matches`），让词不跟着数变。整句放一个键，用 `%{name}` 填词，不把一句话拼成几段。
 - **props 优先。** 应用传进来的文字盖过 `t()`：`closeButton: true` 是 `t("ui.close")`，`closeButton: "Dismiss it"` 就是这句。默认值在用到的地方读 `t()`，不存进模块级常量——`t` 读当前语言，存一次就不跟着变。
 - **每个键都在每种语言里。** 少一条 `nsh check` 就报，`%{name}` 对不上也报。加键时八种语言一起加；漏了就先补上再提交。
 - **只放组件自己说的话。** 演示、showcase、gallery 或用户应用的文案不进 `ui.yml`，哪怕两个应用说同一句；应用放它自己的 `locales/app.yml`，键另起前缀（`shop.…`、`showcase.…`），不用 `ui.`。`scripts/lint/boundary.test.ts` 判定键名、链接与前缀。
+
+上面的键管文字从哪来，下面管这句字怎么写——演示与文档页的示例同样遵守：
+
+- **句子式大写，菜单元件例外。** 句子式大写（sentence case）是默认写法，按钮、标签、占位符、标题都如此；菜单项照 macOS 用标题大写（Title Case），平台既有的词（`Zoom`、`Maximize`）照平台写。
+- **标点按角色定。** 按钮、占位符、标题、导航、提示气泡、空状态标题、单行 toast 结尾不加句号；进行中的动作与还要再开一层输入的控件（选择、更多输入、面板）用 `…`；只有真问题才用 `?`；不用 `!`，句中不用 `;`。
+- **按钮先动词后名词。** 上下文已经说清对象时只留动词，不复述标题里的名词（标题 `Delete account`，按钮 `Delete`）；`Done`、`Close`、`Cancel` 照约定写。
+- **提示说发生了什么。** 通知与 toast 写实际发生的事，不写 `successfully` 这类副词，不加 `Please`；正文不复述标题；只给一个动作，不给 `OK` / `Got it`。
+- **空状态说这里没有什么。** 标题说清缺什么，正文一到两句说为什么、下一步做什么。
+- **确认框复用标题的动词。** 标题写成「动词 + 名词」或一个真问题，按钮用标题里的动词（标题 `Delete account`，按钮 `Delete`），取消永远是 `Cancel`。
+- **错误先说问题再说怎么办。** 一句话说完，不道歉、不怪用户，不写没主语的 `It`；一个字段只挂一条错误；引用户输入时原样引。
+- **提示气泡只有一行。** 不写句末标点，不放链接与按钮。
+- **一个动作一个词。** `Create` / `Add` / `Delete` / `Remove` / `Copy` / `Select` 各管各的；中文用「你」不用「您」，「账号」「登录」「退出登录」「时区」「其他」；`Create account` 不写成 Register / Sign up；平台既有的词（macOS 的 `Trash`）照平台写。
+- **日期与数字只给词，不给格式。** 月份给两个键：全名（`January`）与日期里的短名（`Sep`），月视图用短名；星期给两个键：表头两字母（`Su`）与读屏用的全名（`Sunday`）。12/24 小时由 `hourCycle` 决定，12 小时制必须带 AM/PM；没有复数（写 `Matches: %{count}`）；千分位与日期的本地化格式归应用；运行时不保证有 `Intl`，所以月份、星期与其它名字都必须是 `ui.yml` 的键。
+- **无障碍标签是可执行的动作或名字。** 用句子式大写写动作（`Close the find bar`），不用符号（`✓`），也不写「这是什么」（`Image`、`Sheet`）；播报可以把标题与正文用句号连起来，可见文字不必；`%{name}` 原样插入，不改大小写。
 
 调用 `t("ui.…")` 的组件必须在 `registryDependencies` 里声明 `i18n`：那句话的译文由该条目分发。`registry:build` 会拦下没声明的组件。
 

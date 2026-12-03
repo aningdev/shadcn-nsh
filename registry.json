@@ -735,7 +735,7 @@
       "type": "registry:ui",
       "title": "Toolbar",
       "description": "An inset track of tools, with groups, hairline separators and an overflow menu.",
-      "registryDependencies": ["icons", "menu", "state", "surface", "theme", "toggle"],
+      "registryDependencies": ["i18n", "icons", "menu", "state", "surface", "theme", "toggle"],
       "files": [
         {
           "path": "packages/ui/toolbar.tsx",
@@ -864,7 +864,7 @@
       "type": "registry:ui",
       "title": "Sheet",
       "description": "A panel that slides in from an edge of the screen over a scrim.",
-      "registryDependencies": ["button", "popup", "state", "theme", "utils"],
+      "registryDependencies": ["button", "i18n", "popup", "state", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/sheet.tsx",
@@ -939,6 +939,7 @@
         "field-edge",
         "field-look",
         "field-state",
+        "i18n",
         "icons",
         "listbox",
         "motion",
@@ -966,6 +967,7 @@
         "field-edge",
         "field-look",
         "field-state",
+        "i18n",
         "icons",
         "listbox",
         "motion",
@@ -987,7 +989,15 @@
       "type": "registry:ui",
       "title": "Calendar",
       "description": "A month of days to pick a date or a range, on the shared calendar look.",
-      "registryDependencies": ["calendar-look", "feedback", "icons", "motion", "sizes", "theme"],
+      "registryDependencies": [
+        "calendar-look",
+        "feedback",
+        "i18n",
+        "icons",
+        "motion",
+        "sizes",
+        "theme"
+      ],
       "files": [
         {
           "path": "packages/ui/calendar.tsx",
@@ -1006,6 +1016,7 @@
         "calendar-look",
         "field-look",
         "field-state",
+        "i18n",
         "icons",
         "listbox",
         "popup",
@@ -1069,7 +1080,7 @@
       "type": "registry:ui",
       "title": "Carousel",
       "description": "Snapping slides with round arrows and a traveling dot pill.",
-      "registryDependencies": ["feedback", "icons", "motion", "theme", "tooltip", "utils"],
+      "registryDependencies": ["feedback", "i18n", "icons", "motion", "theme", "tooltip", "utils"],
       "files": [
         {
           "path": "packages/ui/carousel.tsx",
@@ -1225,6 +1236,7 @@
       "description": "A command palette with search, groups, and shortcut keys.",
       "registryDependencies": [
         "feedback",
+        "i18n",
         "icons",
         "kbd",
         "motion",
@@ -1302,7 +1314,7 @@
       "type": "registry:ui",
       "title": "DiffView",
       "description": "Up/down tints for additions and deletions, with hunk actions.",
-      "registryDependencies": ["button", "icons", "theme", "utils"],
+      "registryDependencies": ["button", "i18n", "icons", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/diff-view.tsx",
@@ -1330,7 +1342,7 @@
       "type": "registry:ui",
       "title": "Emoji picker",
       "description": "Gallery look for nsh/base EmojiPicker: tabs, search, tones and preview.",
-      "registryDependencies": ["feedback", "icons", "motion", "theme", "tooltip", "utils"],
+      "registryDependencies": ["feedback", "i18n", "icons", "motion", "theme", "tooltip", "utils"],
       "files": [
         {
           "path": "packages/ui/emoji-picker.tsx",
@@ -1361,6 +1373,7 @@
       "registryDependencies": [
         "button",
         "field-edge",
+        "i18n",
         "icons",
         "input-group",
         "popup",
@@ -1386,6 +1399,7 @@
         "button",
         "field-look",
         "field-state",
+        "i18n",
         "icons",
         "menu",
         "motion",
@@ -1577,7 +1591,7 @@
       "type": "registry:ui",
       "title": "Breadcrumb",
       "description": "The trail from the app's root to the page it shows: links a chevron parts, the page itself last.",
-      "registryDependencies": ["icons", "motion", "theme", "utils"],
+      "registryDependencies": ["i18n", "icons", "motion", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/breadcrumb.tsx",
@@ -1675,7 +1689,7 @@
       "type": "registry:ui",
       "title": "NavStack",
       "description": "Pages pushed on a stack: the themed header a desktop draws, the system one a phone shows.",
-      "registryDependencies": ["button", "icons", "theme", "tooltip", "utils"],
+      "registryDependencies": ["button", "i18n", "icons", "theme", "tooltip", "utils"],
       "files": [
         {
           "path": "packages/ui/nav-stack.tsx",
@@ -1703,7 +1717,16 @@
       "type": "registry:ui",
       "title": "CodeBlock",
       "description": "Code, a command's output or a log in a block, with a title, a copy button, line numbers and a footer.",
-      "registryDependencies": ["button", "icons", "sizes", "state", "theme", "tooltip", "utils"],
+      "registryDependencies": [
+        "button",
+        "i18n",
+        "icons",
+        "sizes",
+        "state",
+        "theme",
+        "tooltip",
+        "utils"
+      ],
       "files": [
         {
           "path": "packages/ui/code-block.tsx",
@@ -1717,7 +1740,16 @@
       "type": "registry:ui",
       "title": "ImageViewer",
       "description": "One image full screen over a dimmed ground, fitted, with pinch to zoom, drag to pan and swipe down to close.",
-      "registryDependencies": ["button", "dialog", "icons", "popup", "theme", "tooltip", "utils"],
+      "registryDependencies": [
+        "button",
+        "dialog",
+        "i18n",
+        "icons",
+        "popup",
+        "theme",
+        "tooltip",
+        "utils"
+      ],
       "files": [
         {
           "path": "packages/ui/image-viewer.tsx",
@@ -1768,7 +1800,7 @@
       "type": "registry:ui",
       "title": "TitleBar",
       "description": "The bar that drags a desktop window, the window buttons a frameless one draws for itself, and the edges that resize it.",
-      "registryDependencies": ["icons", "motion", "theme"],
+      "registryDependencies": ["i18n", "icons", "motion", "theme"],
       "files": [
         {
           "path": "packages/ui/title-bar.tsx",

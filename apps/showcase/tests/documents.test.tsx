@@ -38,13 +38,13 @@ test("Editor: the find bar counts the matches, and Replace all rewrites them", a
   await app.type("label:Find", "const ");
   // The editor finds the query and hands the bar its count; the bar steps and replaces through it.
   const counted = () =>
-    app.texts().some((line) => /^\d+ (matches|of \d+)$/.test(line) || line === "No results");
+    app.texts().some((line) => /^(Matches: \d+|\d+ of \d+)$/.test(line) || line === "No results");
   await app.waitUntil(counted);
   expect(counted()).toBe(true);
   await app.type("label:Replace", "let ");
   await app.press("label:Replace all matches");
-  await app.waitUntil(() => app.texts().some((line) => line.startsWith("Replaced ")));
-  expect(app.texts().some((line) => line.startsWith("Replaced "))).toBe(true);
+  await app.waitUntil(() => app.texts().some((line) => line.startsWith("Replaced: ")));
+  expect(app.texts().some((line) => line.startsWith("Replaced: "))).toBe(true);
 });
 
 test("RichEditor: Markdown shows the document's source", async () => {
