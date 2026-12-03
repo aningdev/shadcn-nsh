@@ -79,7 +79,10 @@ export async function runAdd(components: string[], opts: AddOptions): Promise<nu
     dryRun,
   });
   const installed = await installDependencies(ws.uiRoot, items, { dryRun });
-  const nshInstalled = await installNshDependencies(ws.uiRoot, items, { dryRun });
+  const nshInstalled = await installNshDependencies(ws.uiRoot, items, {
+    dryRun,
+    apps: ws.apps,
+  });
 
   if (dryRun) {
     const count = `${names.length} item${names.length === 1 ? "" : "s"}`;

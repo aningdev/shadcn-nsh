@@ -1514,6 +1514,11 @@
           "path": "packages/ui/system-switch.tsx",
           "type": "registry:ui",
           "target": "components/ui/system-switch.tsx"
+        },
+        {
+          "path": "packages/ui/types/nsh-system-controls.tsx",
+          "type": "registry:lib",
+          "target": "lib/ui/nsh-system-controls.tsx"
         }
       ]
     },
@@ -1527,6 +1532,11 @@
           "path": "packages/ui/system-segmented-control.tsx",
           "type": "registry:ui",
           "target": "components/ui/system-segmented-control.tsx"
+        },
+        {
+          "path": "packages/ui/types/nsh-system-controls.tsx",
+          "type": "registry:lib",
+          "target": "lib/ui/nsh-system-controls.tsx"
         }
       ]
     },
@@ -1540,6 +1550,11 @@
           "path": "packages/ui/system-date-time-picker.tsx",
           "type": "registry:ui",
           "target": "components/ui/system-date-time-picker.tsx"
+        },
+        {
+          "path": "packages/ui/types/nsh-system-controls.tsx",
+          "type": "registry:lib",
+          "target": "lib/ui/nsh-system-controls.tsx"
         }
       ]
     }

@@ -32,7 +32,6 @@ jobs:
     timeout-minutes: 5
     outputs:
       install: ${{ steps.paths.outputs.install }}
-      install_native: ${{ steps.paths.outputs.install_native }}
       gallery: ${{ steps.paths.outputs.gallery }}
       frames: ${{ steps.paths.outputs.frames }}
     steps:
@@ -55,7 +54,6 @@ jobs:
           # the one packaged-demos cache key: neither run finds it, both package, one write is lost.
           if [ "$EVENT" = "push" ]; then
             echo "install=false" >> "$GITHUB_OUTPUT"
-            echo "install_native=false" >> "$GITHUB_OUTPUT"
             echo "gallery=false" >> "$GITHUB_OUTPUT"
             echo "frames=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -65,7 +63,6 @@ jobs:
           # A dispatch, the nightly schedule and the tag gate itself check the whole tree.
           if [ "$EVENT" != "pull_request" ] || [[ "$HEAD_REF" == chore/release-* ]]; then
             echo "install=true" >> "$GITHUB_OUTPUT"
-            echo "install_native=true" >> "$GITHUB_OUTPUT"
             echo "gallery=true" >> "$GITHUB_OUTPUT"
             echo "frames=true" >> "$GITHUB_OUTPUT"
             exit 0
@@ -77,16 +74,6 @@ jobs:
           # `nsh.json` decides what an installed app can import: the install test is the only place
           # that sees it, so a change to it is the install test's.
           install='^(packages/cli/|packages/ui/|packages/theme/|registry\.json|public/r/|nsh\.json)'
-          # Items declaring `nshDependencies` trigger a cold Cargo host build inside `nsh test`.
-          # Only re-run the native pass on PRs that touch those items, the CLI, toolchain version,
-          # `install-test`, or this workflow (plus any `nshDependencies` diff in `registry.json`).
-          native_paths='^(packages/ui/(system-|types/)|packages/cli/|package\.json$|scripts/registry/install-test\.ts$|\.github/workflows/check\.yml$|\.github/actions/setup-nsh/)'
-          install_native=$(matches "$native_paths")
-          if [ "$install_native" != true ] && grep -qE '^registry\.json$' <<< "$files"; then
-            if git diff "$BASE" HEAD -- registry.json | grep -q 'nshDependencies'; then
-              install_native=true
-            fi
-          fi
           gallery='^(packages/ui/|packages/theme/|apps/gallery/|apps/showcase/)'
           # The browser checks read the demos: their source, the components and themes they
           # import, and `nsh.json`'s aliases (packaging resolves them). Not the docs site: the
@@ -94,12 +81,10 @@ jobs:
           frames='^(packages/ui/|packages/theme/|apps/website/demos/|apps/website/scripts/|apps/showcase/|nsh\.json)'
           if [ "$(matches "$all")" = true ]; then
             echo "install=true" >> "$GITHUB_OUTPUT"
-            echo "install_native=$install_native" >> "$GITHUB_OUTPUT"
             echo "gallery=true" >> "$GITHUB_OUTPUT"
             echo "frames=true" >> "$GITHUB_OUTPUT"
           else
             echo "install=$(matches "$install")" >> "$GITHUB_OUTPUT"
-            echo "install_native=$install_native" >> "$GITHUB_OUTPUT"
             echo "gallery=$(matches "$gallery")" >> "$GITHUB_OUTPUT"
             echo "frames=$(matches "$frames")" >> "$GITHUB_OUTPUT"
           fi
@@ -180,14 +165,14 @@ jobs:
         run: nsh test apps/showcase
 
   # The registry as an app receives it: `init` + `add` copy every item into a real NSH app,
-  # type-check all items together, and run `nsh test` on the pure-TSX subset in seconds. Items
-  # declaring native `nshDependencies` trigger a Cargo host build, so their runtime test runs
-  # conditionally (with a dedicated host cache) instead of blocking routine PRs.
+  # scope native `nshDependencies` (`nsh-system-controls`) to their mobile targets alongside the
+  # shipped JS stand-in alias so `nsh test` uses NSH's prebuilt host without compiling Cargo,
+  # and cache the small `describe` helper used by `nsh check`.
   install:
     needs: changes
     if: needs.changes.outputs.install == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -203,7 +188,7 @@ jobs:
         run: |
           deps="$(bun -e '
             const reg = await Bun.file("registry.json").json();
-            const list = [...new Set((reg.items ?? []).flatMap((i: any) => i.nshDependencies ?? []))].sort();
+            const list = [...new Set((reg.items ?? []).flatMap((i: any) => (i.nshDependencies ?? []).map((d: any) => JSON.stringify(d))))].sort();
             const data = new TextEncoder().encode(JSON.stringify(list));
             const digest = await crypto.subtle.digest("SHA-256", data);
             const hex = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
@@ -220,23 +205,8 @@ jobs:
             ~/.nsh/target/debug/nsh-app-*-describe
           key: nsh-native-describe-${{ runner.os }}-${{ steps.nsh.outputs.nsh-version }}-${{ steps.native_deps.outputs.hash }}
 
-      - name: Install test (pure TSX + static all-at-once)
-        run: bun run test:install --skip-native
-
-      - name: Cache native test host
-        if: needs.changes.outputs.install_native == 'true'
-        uses: actions/cache@v6
-        with:
-          path: |
-            ~/.nsh/builds
-            ~/.nsh/nshms
-            ~/.nsh/target/debug/nsh-app-*-describe
-            ~/.nsh/target/debug/nsh-app-*-test
-          key: nsh-native-test-host-v2-${{ runner.os }}-${{ steps.nsh.outputs.nsh-version }}-${{ steps.native_deps.outputs.hash }}
-
-      - name: Install test (native nshDependencies)
-        if: needs.changes.outputs.install_native == 'true'
-        run: bun run test:install --filter native
+      - name: Install test
+        run: bun run test:install
 
   # Every demo at 320 points wide: one page per demo, one screenshot each, and the page's right
   # margin read back. It builds no demos, so it does not wait for the packaging `frames` does.

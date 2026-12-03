@@ -1800,9 +1800,20 @@
           "path": "packages/ui/system-switch.tsx",
           "type": "registry:ui",
           "target": "components/ui/system-switch.tsx"
+        },
+        {
+          "path": "packages/ui/types/nsh-system-controls.tsx",
+          "type": "registry:lib",
+          "target": "lib/ui/nsh-system-controls.tsx"
         }
       ],
-      "nshDependencies": ["nsh-system-controls@^0.2"]
+      "nshDependencies": [
+        {
+          "name": "nsh-system-controls@^0.2",
+          "targets": ["ios", "android"],
+          "alias": "lib/ui/nsh-system-controls.tsx"
+        }
+      ]
     },
     {
       "name": "system-segmented-control",
@@ -1815,9 +1826,20 @@
           "path": "packages/ui/system-segmented-control.tsx",
           "type": "registry:ui",
           "target": "components/ui/system-segmented-control.tsx"
+        },
+        {
+          "path": "packages/ui/types/nsh-system-controls.tsx",
+          "type": "registry:lib",
+          "target": "lib/ui/nsh-system-controls.tsx"
         }
       ],
-      "nshDependencies": ["nsh-system-controls@^0.2"]
+      "nshDependencies": [
+        {
+          "name": "nsh-system-controls@^0.2",
+          "targets": ["ios"],
+          "alias": "lib/ui/nsh-system-controls.tsx"
+        }
+      ]
     },
     {
       "name": "system-date-time-picker",
@@ -1830,9 +1852,20 @@
           "path": "packages/ui/system-date-time-picker.tsx",
           "type": "registry:ui",
           "target": "components/ui/system-date-time-picker.tsx"
+        },
+        {
+          "path": "packages/ui/types/nsh-system-controls.tsx",
+          "type": "registry:lib",
+          "target": "lib/ui/nsh-system-controls.tsx"
         }
       ],
-      "nshDependencies": ["nsh-system-controls@^0.2"]
+      "nshDependencies": [
+        {
+          "name": "nsh-system-controls@^0.2",
+          "targets": ["ios", "android"],
+          "alias": "lib/ui/nsh-system-controls.tsx"
+        }
+      ]
     }
   ]
 }

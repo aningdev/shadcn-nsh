@@ -255,6 +255,56 @@ describe("checkRegistryDependencies", () => {
     expect(await checkRegistryDependencies(registry, dir)).toEqual([]);
   });
 
+  test("passes when object nshDependencies ships its stand-in alias file", async () => {
+    fs.writeFileSync(path.join(dir, "stub.tsx"), "export function Switch() { return null; }\n");
+    const registry: Registry = {
+      name: "t",
+      homepage: "",
+      items: [
+        {
+          name: "system",
+          type: "registry:ui",
+          nshDependencies: [
+            {
+              name: "nsh-system-controls@^0.2",
+              targets: ["ios", "android"],
+              alias: "lib/ui/nsh-system-controls.tsx",
+            },
+          ],
+          files: [
+            { path: "system.tsx", type: "registry:ui", target: "components/ui/system.tsx" },
+            { path: "stub.tsx", type: "registry:lib", target: "lib/ui/nsh-system-controls.tsx" },
+          ],
+        },
+      ],
+    };
+    expect(await checkRegistryDependencies(registry, dir)).toEqual([]);
+  });
+
+  test("reports an nshDependencies alias whose target is not shipped by the item", async () => {
+    const registry: Registry = {
+      name: "t",
+      homepage: "",
+      items: [
+        {
+          name: "system",
+          type: "registry:ui",
+          nshDependencies: [
+            {
+              name: "nsh-system-controls@^0.2",
+              targets: ["ios"],
+              alias: "lib/ui/missing.tsx",
+            },
+          ],
+          files: [{ path: "system.tsx", type: "registry:ui" }],
+        },
+      ],
+    };
+    expect(await checkRegistryDependencies(registry, dir)).toEqual([
+      'system: declares alias "lib/ui/missing.tsx" for "nsh-system-controls" which neither its files nor its registryDependencies ship',
+    ]);
+  });
+
   test("reports an nshm it declares but nothing imports", async () => {
     const registry: Registry = {
       name: "t",
