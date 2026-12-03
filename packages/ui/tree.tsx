@@ -126,10 +126,14 @@ export function Tree(props: TreeProps) {
 const desktop = platform.desktop;
 
 /**
- * A row's height: 4 points under a pointer's 32-point row (28), or a touch screen's 44-point
- * target whole. A well is as tall as its rows are: `height: rows * treeRowHeight()` (plus the
- * list's padding) shows `rows` of them, and more scroll. Read where it is drawn, so a theme
- * switch redraws the rows and every well sized from it.
+ * A row's height: 4 points under a pointer's 32-point row (28), or the theme's tallest height on a
+ * touch screen, a finger's target whole. A well is as tall as its rows are:
+ * `height: rows * treeRowHeight()` (plus the list's padding) shows `rows` of them, and more scroll.
+ * Read where it is drawn, so a theme switch redraws the rows and every well sized from it.
+ *
+ * density: NSH Gallery's tree row, a fixed 32-point row less 4 with a pointer (28) and the theme's
+ * tallest height whole on touch (48 in NSH Gallery); `controlHeight.md` is 28/40, so no step lands
+ * on 28/48.
  */
 export const treeRowHeight = (): number => {
   const row = desktop ? 32 : controlSize.row;

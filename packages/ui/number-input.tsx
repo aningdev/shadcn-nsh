@@ -240,6 +240,8 @@ function numberInputSteps(o: { kind: () => "split" | "pair" }) {
   if (terminal) return terminalNumberSteps();
   // Upstream's widths: a pair of chevrons sits in a narrower lane (`w-6` / `w-9`) than a − and
   // + either side of the field (`w-8` / `w-11`).
+  // density: NSH's `el-number-input` demo, 24 / 36 for a pair and 32 / 44 for − and +; no
+  // `metrics.height` step is 24/36 and the field's own step is 28/40.
   const width = () => {
     const lanes =
       o.kind() === "pair" ? { desktop: "w-6", touch: "w-9" } : { desktop: "w-8", touch: "w-11" };

@@ -124,7 +124,11 @@ export function CalendarItem(props: CalendarItemProps) {
 
 const pointer = platform.desktop;
 
-/** The header's arrows: 16 points with a pointer (shadcn's `size-4`), 18 on a touch screen. */
+/**
+ * The header's arrows: 16 points with a pointer, 18 on a touch screen.
+ *
+ * density: shadcn/ui's `size-4` with a pointer, NSH Gallery's 18 on touch; `iconSize.md` is 16/20.
+ */
 const arrowIcon = pointer ? 16 : 18;
 
 /** The gap over each week: rows of a cell plus this (`mt-2` in shadcn's calendar). */

@@ -113,6 +113,9 @@ const pointer = platform.desktop;
  * The cells of a code of six: 36 × 44 with a pointer, 44 × 52 on a touch screen — NSH Gallery's
  * cells, each the width of its digit and a touch taller than `metrics.height` holds. They narrow
  * together (`shrink min-w-0`) where the code is wider than the room it has, a narrow phone's card.
+ *
+ * density: NSH Gallery's cells, the digit at 18 with a pointer and 20 on touch; no `metrics.height`
+ * step is 44/52 and no type role is 18/20.
  */
 export const otpCells = pointer
   ? "w-9 h-11 text-lg shrink min-w-0"
