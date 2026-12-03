@@ -198,11 +198,7 @@ jobs:
         with:
           nsh-channel: ${{ vars.NSH_CHANNEL }}
 
-      - name: Install test (pure TSX + static all-at-once)
-        run: bun run test:install --skip-native
-
       - name: Hash native nshm dependencies
-        if: needs.changes.outputs.install_native == 'true'
         id: native_deps
         run: |
           deps="$(bun -e '
@@ -215,6 +211,18 @@ jobs:
           ')"
           echo "hash=$deps" >> "$GITHUB_OUTPUT"
 
+      - name: Cache native describe helper
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.nsh/builds
+            ~/.nsh/nshms
+            ~/.nsh/target/debug/nsh-app-*-describe
+          key: nsh-native-describe-${{ runner.os }}-${{ steps.nsh.outputs.nsh-version }}-${{ steps.native_deps.outputs.hash }}
+
+      - name: Install test (pure TSX + static all-at-once)
+        run: bun run test:install --skip-native
+
       - name: Cache native test host
         if: needs.changes.outputs.install_native == 'true'
         uses: actions/cache@v6
@@ -222,8 +230,9 @@ jobs:
           path: |
             ~/.nsh/builds
             ~/.nsh/nshms
+            ~/.nsh/target/debug/nsh-app-*-describe
             ~/.nsh/target/debug/nsh-app-*-test
-          key: nsh-native-test-host-${{ runner.os }}-${{ steps.nsh.outputs.nsh-version }}-${{ steps.native_deps.outputs.hash }}
+          key: nsh-native-test-host-v2-${{ runner.os }}-${{ steps.nsh.outputs.nsh-version }}-${{ steps.native_deps.outputs.hash }}
 
       - name: Install test (native nshDependencies)
         if: needs.changes.outputs.install_native == 'true'
