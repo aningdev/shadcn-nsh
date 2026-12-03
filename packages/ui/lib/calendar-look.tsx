@@ -77,6 +77,8 @@ export const calendarLook = {
   get timeFieldClass(): string {
     return timeFieldClass();
   },
+  // density: NSH Gallery's calendar — 6 points between the grid and the presets with a pointer, 12
+  // on touch, where the presets sit under the grid; no `metrics.density` step is 6/12.
   content: terminal
     ? { flexDirection: "row" as const, gap: 10 }
     : pointer
@@ -93,6 +95,8 @@ export const calendarLook = {
       };
     // With a pointer a column of small ghost buttons beside the calendar, its first level with the header, parted
     // from the calendar by a hairline that holds in dark too.
+    // density: NSH Gallery's presets, 2 apart in a wrapped row at 6 on touch; no `metrics.density`
+    // step is 2/6.
     return pointer
       ? {
           gap: 2,
@@ -120,6 +124,8 @@ export const calendarLook = {
         color: colors.foreground,
       };
     return {
+      // density: NSH Gallery's 34-point preset chip on touch, 6 above and below its line, 12 in at
+      // the sides; the pointer's row is `controlHeight.md`.
       minHeight: 34,
       paddingVertical: 6,
       paddingHorizontal: 12,
@@ -161,6 +167,7 @@ export const calendarLook = {
     // Under the calendar's last week, as far from the hairline as the calendar's padding is from the popup's edge.
     return {
       gap: 10,
+      // density: NSH Gallery's time row, 6 points under the grid with a pointer and 12 on touch.
       marginTop: pointer ? 6 : 12,
       paddingTop: 12,
       borderTopWidth: stroke.hairline,
