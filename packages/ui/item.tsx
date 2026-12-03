@@ -65,10 +65,8 @@ export type ItemMediaProps = ViewProps & {
 export type ItemContentProps = ViewProps;
 
 /**
- * An item's title. It reads as a heading to assistive technologies (`role="header"` at
- * `accessibilityLevel` 3): a row of a list sits a level under the card or page its group is in, so
- * a screen reader can jump from one row to the next. A `role` or an `accessibilityLevel` the app
- * gives wins.
+ * An item's title. It is a row's label, not a section heading: a list of 200 rows would give a
+ * reader 200 headings to jump through. Give it `role="header"` when a row is a section of its own.
  */
 export type ItemTitleProps = TextProps;
 
@@ -178,21 +176,12 @@ export function ItemContent(props: ItemContentProps) {
   );
 }
 
-/** An item's title, a heading at level 3 unless the app says otherwise. */
+/** An item's title. */
 export function ItemTitle(props: ItemTitleProps) {
-  const [own, rest] = split(props, [
-    "role",
-    "accessibilityLevel",
-    "class",
-    "classList",
-    "style",
-    "children",
-  ]);
+  const [, rest] = split(props, ["class", "classList", "style", "children"]);
   return (
     <Text
       {...rest}
-      role={own.role ?? "header"}
-      accessibilityLevel={own.accessibilityLevel ?? 3}
       class={props.class}
       classList={props.classList}
       style={[itemLook.title, props.style ?? null]}

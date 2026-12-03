@@ -65,8 +65,7 @@ The examples draw icons with `Icon` from `lib/ui/icons`; see [Icons](../icons) f
 
 `ItemGroup` is a `role="list"` column of rows, `density.gap` apart, and on the web a `ul` of
 `li` rows (`web={{ element }}` overrides either); `ItemSeparator` is the hairline between them.
-`ItemTitle` reads as a heading at level 3 — a row sits under the card or page its group is in — so
-a screen reader can jump from one row to the next; `role` and `accessibilityLevel` you pass win. `Item` is the row: `ItemMedia` before its content, `ItemContent` for the title and
+`Item` is the row: `ItemMedia` before its content, `ItemContent` for the title and
 the note, `ItemActions` for its controls. `ItemHeader` and `ItemFooter` are lines across the whole
 row — a header above the content, a footer under it.
 
@@ -220,7 +219,7 @@ The heading is the app's: a row of the letter and its count on `colors.card`, 34
 | `Item`            | `variant`: `"default"`, `"outline"` or `"muted"`; `size`: `"default"` or `"sm"` | The row; a `li` on the web                                                              |
 | `ItemMedia`       | `variant`: `"default"`, `"icon"` or `"image"`                                   | What sits before the content                                                            |
 | `ItemContent`     | every view prop                                                                 | A column that takes the room the row leaves                                             |
-| `ItemTitle`       | every text prop                                                                 | The label's size, medium, in the text colour; a heading at level 3                      |
+| `ItemTitle`       | every text prop                                                                 | The label's size, medium, in the text colour                                            |
 | `ItemDescription` | every text prop                                                                 | A step quieter, muted, two lines (`numberOfLines: 2`); a reader hears the text it shows |
 | `ItemActions`     | every view prop                                                                 | A row, 8 points apart                                                                   |
 | `ItemHeader`      | every view prop                                                                 | A line across the row, above the content                                                |

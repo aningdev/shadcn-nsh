@@ -29,14 +29,16 @@ function App() {
         <ItemSeparator />
         <Item>
           <ItemContent>
-            <ItemTitle accessibilityLevel={4}>Joined the team</ItemTitle>
+            <ItemTitle role="header" accessibilityLevel={3}>
+              Joined the team
+            </ItemTitle>
             <ItemDescription>Designer, shipping the settings screens.</ItemDescription>
           </ItemContent>
         </Item>
         <ItemSeparator />
         <Item>
           <ItemContent>
-            <ItemTitle role="none">Cover art</ItemTitle>
+            <ItemTitle>Cover art</ItemTitle>
             <ItemDescription>1920 × 1080, ready to publish.</ItemDescription>
           </ItemContent>
         </Item>
