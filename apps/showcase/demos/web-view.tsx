@@ -13,6 +13,9 @@ import { Icon } from "@/packages/ui/lib/icons";
 import { Caption, DemoCard, DemoPage } from "../kit";
 import { Choice } from "./primitives-shared";
 
+/** The page's button edge: a highlight, the light itself, so it follows no theme role. */
+const buttonEdge = () => `rgba(255,255,255,${isDark() ? 0.45 : 0.6})`; // color: a highlight edge, the light itself
+
 /** An inline page in the theme's colors (for the appearance shown: the page reloads when it changes). */
 const page =
   () => `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -21,7 +24,7 @@ const page =
   body {margin: 0; padding: 16px; background: ${colors.muted}; color: ${colors.foreground}; font-family: -apple-system, system-ui, sans-serif; font-size: 15px; line-height: 1.4;}
   h3 {margin: 0 0 4px; font-size: 17px; font-weight: 600;}
   p {margin: 0 0 12px; color: ${colors.mutedForeground}; font-size: 15px;}
-  button {height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: ${colors.primary}; color: ${colors.primaryForeground}; font-family: inherit; font-size: 15px; font-weight: 600; box-shadow: inset 0 1px 0 rgba(255,255,255,${isDark() ? 0.45 : 0.6});}
+  button {height: 44px; padding: 0 18px; border: 0; border-radius: 10px; background: ${colors.primary}; color: ${colors.primaryForeground}; font-family: inherit; font-size: 15px; font-weight: 600; box-shadow: inset 0 1px 0 ${buttonEdge()};}
   #got {margin-top: 12px; padding: 10px 12px; border-radius: 10px; border: 1px solid ${colors.border}; color: ${colors.mutedForeground}; font-size: 15px;}
 </style></head>
 <body>

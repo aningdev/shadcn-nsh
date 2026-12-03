@@ -74,9 +74,9 @@ const PROJECT: {
     icon: Sparkles,
     count: 12,
     rows: [
-      ["Text clips when the window shrinks", "#482"],
-      ["A slower first frame on Android 12", "#476"],
-      ["Support right-to-left menus", "#451"],
+      ["Text clips when the window shrinks", "#482"], // color: an issue number, not a colour
+      ["A slower first frame on Android 12", "#476"], // color: an issue number, not a colour
+      ["Support right-to-left menus", "#451"], // color: an issue number, not a colour
     ],
   },
   {
@@ -84,9 +84,9 @@ const PROJECT: {
     icon: GitPullRequest,
     count: 3,
     rows: [
-      ["Animate the controls' state changes", "#601"],
-      ["Sort the gallery's components", "#600"],
-      ["Read fonts from the bundle", "#597"],
+      ["Animate the controls' state changes", "#601"], // color: an issue number, not a colour
+      ["Sort the gallery's components", "#600"], // color: an issue number, not a colour
+      ["Read fonts from the bundle", "#597"], // color: an issue number, not a colour
     ],
   },
   { name: "Wiki", icon: FileText, rows: [], disabled: true },

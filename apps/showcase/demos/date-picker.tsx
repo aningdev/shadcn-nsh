@@ -5,7 +5,7 @@
 // popup is sized by its calendar and aligned to its trigger rather than stretched across the card.
 import { surface, colors, rounded, shape, type Tone } from "@shadcn-nsh/theme";
 import type { JSX } from "nsh";
-import { platform, signal, Text, View, windowSize } from "nsh";
+import { locale, platform, signal, Text, View, windowSize } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
@@ -26,43 +26,32 @@ import { Caption, DemoPage, plainRow } from "../kit";
 
 const pointer = platform.desktop;
 
-const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
 /** A day's ISO date (`"2026-10-28"`), in local time as the calendar's days are. */
 const iso = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const addDays = (d: Date, days: number) =>
   new Date(d.getFullYear(), d.getMonth(), d.getDate() + days);
 
-/** An ISO date's month and day as a trigger shows them: `Oct 28`. */
+/** An ISO date's day, in local time. */
+const dateOf = (value: string) =>
+  new Date(Number(value.slice(0, 4)), Number(value.slice(5, 7)) - 1, Number(value.slice(8, 10)));
+
+/** An ISO date's month and day in the app's locale (`Oct 28`), the way `Intl` spells them. */
 const monthDay = (value: string) =>
-  `${MONTHS[Number(value.slice(5, 7)) - 1].slice(0, 3)} ${Number(value.slice(8, 10))}`;
+  new Intl.DateTimeFormat(locale(), { month: "short", day: "numeric" }).format(dateOf(value));
 
 /** An ISO date (and time) as a trigger shows it: `Oct 28, 2026`, `Oct 28, 2026 · 09:30`. */
 const shortDate = (value: string) =>
   `${monthDay(value)}, ${value.slice(0, 4)}${value.length > 10 ? ` · ${value.slice(11, 16)}` : ""}`;
 
-/** An ISO date's day, in local time. */
-const dateOf = (value: string) =>
-  new Date(Number(value.slice(0, 4)), Number(value.slice(5, 7)) - 1, Number(value.slice(8, 10)));
+/** An ISO date's weekday as a number (`0` is Sunday), in local time. */
 const weekday = (value: string) => dateOf(value).getDay();
 
-/** An ISO date as a row of a booking or deadline shows it: `Thu, Oct 29`. */
-const dayTitle = (value: string) => `${DAY_NAMES[weekday(value)]}, ${monthDay(value)}`;
+/** An ISO date as a row of a booking or deadline shows it: `Thu, Oct 29`, in the app's locale. */
+const dayTitle = (value: string) =>
+  new Intl.DateTimeFormat(locale(), { weekday: "short", month: "short", day: "numeric" }).format(
+    dateOf(value),
+  );
 
 /** The days from one ISO date to another. */
 const daysBetween = (from: string, to: string) => {

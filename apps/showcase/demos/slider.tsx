@@ -8,6 +8,7 @@ import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { Icon } from "@/packages/ui/lib/icons";
+import { motionClass } from "@/packages/ui/lib/motion";
 import { RowLabel } from "@/packages/ui/lib/rows";
 import { controlSize } from "@/packages/ui/lib/sizes";
 import { Slider, sliderFill } from "@/packages/ui/slider";
@@ -130,7 +131,7 @@ export function SliderDemo() {
               <Each of={HISTOGRAM} key="index">
                 {(n, i) => (
                   <View
-                    class="transition-colors duration-150 motion-reduce:transition-none"
+                    class={motionClass("colors")}
                     style={{
                       flex: 1,
                       height: `${Math.round((n() / HISTOGRAM_MAX) * 100)}%`,

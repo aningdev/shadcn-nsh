@@ -19,7 +19,9 @@ import {
 import { Image, type JSX, platform, signal, Text, View } from "nsh";
 import { Input } from "nsh/base";
 
+import { disabledClass } from "@/packages/ui/lib/feedback";
 import { Icon } from "@/packages/ui/lib/icons";
+import { motionClass, pressSink } from "@/packages/ui/lib/motion";
 
 import { DemoPage } from "../kit";
 
@@ -62,7 +64,7 @@ function Hero(props: { count: number }) {
       <View class="flex-row flex-wrap items-center gap-2">
         <View class="bg-surface ring-line h-[26px] flex-row items-center gap-1.5 rounded-full px-2.5 ring-1 ring-inset">
           <View class="size-2 items-center justify-center">
-            <View class="bg-primary absolute size-2 animate-ping rounded-full" />
+            <View class="bg-primary absolute size-2 animate-ping rounded-full motion-reduce:animate-none" />
             <View class="bg-primary size-1.5 rounded-full" />
           </View>
           <Text class="text-foreground text-xs font-medium">Resolved natively</Text>
@@ -143,16 +145,20 @@ function Stats() {
   );
 }
 
-/** Buttons: press states without JS, transitions, `disabled:`. */
+/** Buttons: the theme's press sink and transition, `disabled:`. */
 function Buttons() {
   const count = signal(0);
   const busy = signal(false);
+  /* The theme's press and disabled states, not a scale and an opacity of the card's own. */
+  const sink = pressSink();
   return (
-    <Card icon={Component} title="Buttons" subtitle="active: hover: transition disabled:">
+    <Card icon={Component} title="Buttons" subtitle="pressSink motionClass disabled:">
       <View
         onPress={() => count.set(count() + 1)}
         role="button"
-        class="border-border bg-primary h-11 flex-row items-center justify-center rounded-[10px] border transition duration-150 active:scale-[0.97] active:opacity-90"
+        activeStyle={sink.activeStyle}
+        style={sink.transition}
+        class={`border-border bg-primary h-11 flex-row items-center justify-center rounded-[10px] border ${motionClass("all")}`}
       >
         <Text class="text-primary-foreground text-[15px] font-semibold">{`Pressed ${count()}×`}</Text>
       </View>
@@ -160,7 +166,9 @@ function Buttons() {
         <View
           onPress={() => count.set(0)}
           role="button"
-          class="border-border bg-surface h-11 flex-1 items-center justify-center rounded-[10px] border transition active:scale-95 active:opacity-80"
+          activeStyle={sink.activeStyle}
+          style={sink.transition}
+          class={`border-border bg-surface h-11 flex-1 items-center justify-center rounded-[10px] border ${motionClass("all")}`}
         >
           <Text class="text-foreground text-[15px] font-semibold">Reset</Text>
         </View>
@@ -168,7 +176,9 @@ function Buttons() {
           onPress={() => busy.set(!busy())}
           disabled={busy()}
           role="button"
-          class="border-border bg-primary h-11 flex-1 items-center justify-center rounded-[10px] border transition hover:opacity-90 active:scale-95 disabled:opacity-50"
+          activeStyle={sink.activeStyle}
+          style={sink.transition}
+          class={`border-border bg-primary h-11 flex-1 items-center justify-center rounded-[10px] border ${motionClass("all")} hover:opacity-90 ${disabledClass()}`}
         >
           <Text class="text-primary-foreground text-[15px] font-semibold">
             {busy() ? "Disabled" : "Disable me"}
@@ -198,7 +208,9 @@ function Cards() {
   ];
   return (
     <Card icon={Layers} title="Cards and badges" subtitle="group-active: ring-inset shadow-*">
-      <View class="group from-card to-muted ring-line flex-row items-center gap-3 rounded-xl bg-linear-to-b p-3 shadow-md ring-1 transition-transform duration-200 ring-inset active:scale-[0.98]">
+      <View
+        class={`group from-card to-muted ring-line flex-row items-center gap-3 rounded-xl bg-linear-to-b p-3 shadow-md ring-1 ring-inset active:scale-[0.98] ${motionClass("transform")}`}
+      >
         <Image src={photo} class="size-12 rounded-[10px]" />
         <View class="flex-1 gap-0.5">
           <Text class="text-foreground text-base font-semibold">Group press</Text>
@@ -206,7 +218,9 @@ function Cards() {
             Press the card: this line changes color
           </Text>
         </View>
-        <Text class="text-faint text-2xl transition-transform group-active:translate-x-1">›</Text>
+        <Text class={`text-faint text-2xl group-active:translate-x-1 ${motionClass("transform")}`}>
+          ›
+        </Text>
       </View>
       <View class="flex-row flex-wrap gap-2">
         <Each of={["Filled", "Live", "Pending", "Outline"]}>
@@ -251,7 +265,13 @@ function Layout() {
   );
 }
 
-const palette = ["red", "orange", "amber", "emerald", "sky", "indigo", "pink", "zinc"];
+const palette = ["red", "orange", "amber", "emerald", "sky", "indigo", "pink", "zinc"]; // color: Tailwind's own palette, the card's subject
+
+// The photo card's glass: the photo's light, not a theme surface. The theme states no ink over an
+// `info` fill, so the info chip's text is white in both appearances.
+const GLASS = "border-white/10 bg-black/40"; // color: the glass over a photo, the photo's light
+const GLASS_INK = "text-white"; // color: ink over the photo's glass
+const INFO_INK = "text-white"; // color: ink over the info fill, the theme states none
 const shades = ["100", "300", "500", "700", "900"];
 
 /**
@@ -358,7 +378,7 @@ function Typography() {
         classes reach it through the same style path as everything else, so the third line of this
         paragraph never shows.
       </Text>
-      <Text class="bg-info self-start rounded-md px-2 text-xl font-bold text-white shadow-sm">
+      <Text class={`bg-info self-start rounded-md px-2 text-xl font-bold shadow-sm ${INFO_INK}`}>
         text-shadow
       </Text>
     </Card>
@@ -384,8 +404,12 @@ function Effects() {
       </View>
       <View class="h-32 overflow-hidden rounded-xl">
         <Image src={photo} class="absolute inset-0 size-full" />
-        <View class="absolute inset-x-3 bottom-3 rounded-lg border border-white/10 bg-black/40 px-3 py-2 backdrop-blur-md">
-          <Text class="text-[13px] font-semibold text-white">backdrop-blur-md bg-black/40</Text>
+        <View
+          class={`absolute inset-x-3 bottom-3 rounded-lg border px-3 py-2 backdrop-blur-md ${GLASS}`}
+        >
+          <Text
+            class={`text-[13px] font-semibold ${GLASS_INK}`}
+          >{`backdrop-blur-md ${GLASS}`}</Text>
         </View>
         <View class="bg-warning absolute top-3 right-3 size-10 rounded-full mix-blend-multiply" />
       </View>
@@ -402,22 +426,22 @@ function Motion() {
     >
       <View class="flex-row items-center justify-between px-1 py-2">
         <View class="items-center gap-2.5">
-          <View class="bg-brand size-8 animate-spin rounded-lg" />
+          <View class="bg-brand size-8 animate-spin rounded-lg motion-reduce:animate-none" />
           <Label>Spin</Label>
         </View>
         <View class="items-center gap-2.5">
           <View class="size-8 items-center justify-center">
-            <View class="bg-info absolute size-4 animate-ping rounded-full" />
+            <View class="bg-info absolute size-4 animate-ping rounded-full motion-reduce:animate-none" />
             <View class="bg-info size-4 rounded-full" />
           </View>
           <Label>Ping</Label>
         </View>
         <View class="items-center gap-2.5">
-          <View class="bg-accent h-8 w-14 animate-pulse rounded-lg" />
+          <View class="bg-accent h-8 w-14 animate-pulse rounded-lg motion-reduce:animate-none" />
           <Label>Pulse</Label>
         </View>
         <View class="items-center gap-2.5">
-          <View class="bg-warning size-8 animate-bounce rounded-full" />
+          <View class="bg-warning size-8 animate-bounce rounded-full motion-reduce:animate-none" />
           <Label>Bounce</Label>
         </View>
         <View class="items-center gap-2.5">

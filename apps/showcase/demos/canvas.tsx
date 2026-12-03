@@ -212,7 +212,7 @@ function Dial() {
           cx.save();
           cx.translate(centerX, centerY);
           cx.rotate(angle);
-          cx.shadowColor = "rgba(0,0,0,0.5)";
+          cx.shadowColor = "rgba(0,0,0,0.5)"; // color: a shadow, the light itself
           cx.shadowBlur = 6;
           cx.fillStyle = colors.foreground;
           cx.beginPath();
@@ -809,7 +809,7 @@ function Compositing() {
         style={{ height: 132 }}
         draw={(cx, { width, height }) => {
           const centerY = height / 2;
-          const shadow = isDark() ? "rgba(0,0,0,0.55)" : "rgba(0,0,0,0.2)";
+          const shadow = isDark() ? "rgba(0,0,0,0.55)" : "rgba(0,0,0,0.2)"; // color: a shadow, the light itself
           const first = width / 6;
           cx.save();
           cx.shadowColor = shadow;

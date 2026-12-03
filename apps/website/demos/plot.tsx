@@ -8,6 +8,7 @@ import { alpha } from "@shadcn-nsh/theme";
 import type { JSX } from "nsh";
 import { mount, signal, Text, View } from "nsh";
 
+import { motionClass } from "@/packages/ui/lib/motion";
 import { controlSize } from "@/packages/ui/lib/sizes";
 import { sectionSurface } from "@/packages/ui/lib/surface";
 import {
@@ -1507,7 +1508,7 @@ function PieScene() {
             {/* The hovered part, or the total, in the hole: it fades with the hole opening and
                 closing. */}
             <View
-              class="transition-opacity duration-300 motion-reduce:transition-none"
+              class={motionClass("opacity")}
               style={{
                 pointerEvents: "none",
                 position: "absolute",
@@ -1559,7 +1560,7 @@ function PieScene() {
             <Each of={parts()} key={(p) => p.name}>
               {(p, i) => (
                 <View
-                  class="transition-opacity duration-150 motion-reduce:transition-none"
+                  class={motionClass("opacity")}
                   style={{
                     flexDirection: "row",
                     alignItems: "center",

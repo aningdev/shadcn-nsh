@@ -24,6 +24,7 @@ import { Avatar } from "@/packages/ui/avatar";
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
 import { Icon } from "@/packages/ui/lib/icons";
+import { motionClass } from "@/packages/ui/lib/motion";
 import type { PopupSide } from "@/packages/ui/lib/popup";
 import {
   Popover,
@@ -38,9 +39,11 @@ import { Caption, DemoCard, DemoPage } from "../kit";
 import { Choices, createEvents, hint, pointer } from "./overlays-shared";
 
 const exit = {
-  popupClass: "transition-opacity duration-150 ease-in motion-reduce:transition-none",
+  popupClass: motionClass("opacity"),
   popupEndingClass: "opacity-0",
 };
+/** A build's label: the sample's own text, its `#` a number and not a colour. */
+const BUILD = "Build #4182"; // color: a build number, not a colour
 const small = pointer ? 12 : 13;
 const body = pointer ? 13 : 15;
 
@@ -770,7 +773,7 @@ function Pinned(props: {
           <PopoverTrigger>
             <View
               focusable
-              accessibilityLabel="Build #4182"
+              accessibilityLabel={BUILD}
               focusVisibleStyle={feedback.focusRing({ offset: 1 })}
               style={{ flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 8 }}
             >
@@ -778,7 +781,7 @@ function Pinned(props: {
                 name="Ravi Patel"
                 style={{ width: pointer ? 28 : 34, height: pointer ? 28 : 34 }}
               />
-              <Text style={{ fontSize: body, color: colors.foreground }}>Build #4182</Text>
+              <Text style={{ fontSize: body, color: colors.foreground }}>{BUILD}</Text>
             </View>
           </PopoverTrigger>
           <PopoverContent

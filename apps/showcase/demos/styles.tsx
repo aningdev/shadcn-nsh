@@ -39,7 +39,7 @@ const stage = (): ViewStyle => ({
   backgroundColor: colors.muted,
   borderWidth: 1,
   borderColor: colors.line,
-  boxShadow: isDark() ? "inset 0 1px 0 rgba(255,255,255,0.05)" : "inset 0 1px 0 #ffffff",
+  boxShadow: isDark() ? "inset 0 1px 0 rgba(255,255,255,0.05)" : "inset 0 1px 0 #ffffff", // color: a highlight edge, the light itself
 });
 
 /** A specimen box: a raised surface the styles are tried on. */
@@ -399,7 +399,7 @@ function Shadows() {
               borderTopLeftRadius: 28,
               borderBottomRightRadius: 28,
               backgroundColor: colors.surface,
-              boxShadow: isDark() ? "0 8px 12px rgb(0 0 0 / 0.6)" : "0 8px 12px rgb(0 0 0 / 0.22)",
+              boxShadow: isDark() ? "0 8px 12px rgb(0 0 0 / 0.6)" : "0 8px 12px rgb(0 0 0 / 0.22)", // color: a shadow, the light itself
             }}
           />
         </Tile>
@@ -441,7 +441,7 @@ function Shadows() {
               ...box(),
               borderRadius: 16,
               backgroundColor: colors.surface,
-              boxShadow: "0 6px 10px rgb(0 0 0 / 0.5)",
+              boxShadow: "0 6px 10px rgb(0 0 0 / 0.5)", // color: a shadow, the light itself
             }}
           >
             <Label>Elevation</Label>
@@ -519,8 +519,8 @@ function Layers() {
                     borderColor: colors.foreground,
                     zIndex: front() === i() ? 10 : 0,
                     boxShadow: isDark()
-                      ? "0 3px 6px rgb(0 0 0 / 0.5)"
-                      : "0 3px 6px rgb(0 0 0 / 0.18)",
+                      ? "0 3px 6px rgb(0 0 0 / 0.5)" // color: a shadow, the light itself
+                      : "0 3px 6px rgb(0 0 0 / 0.18)", // color: a shadow, the light itself
                   }}
                 />
               )}

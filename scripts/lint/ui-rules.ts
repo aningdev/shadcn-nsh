@@ -15,7 +15,9 @@
  * is on `allowlist` (`private-look`), and a component file never re-exports `lib/` (`lib-reexport`).
  * Props stay an object: destructuring them reads each getter once and the binding stops following the
  * owner, so a component reads `props.x` where it draws, or splits with `split()` (`// props: <why>` excuses one).
- * The colour rule is also what `check:ui` runs over the demos and the theme reader (`scripts/lint/ui.ts`).
+ * The colour rule is also what `check:ui` runs over the demos and the theme reader, and the class
+ * rules (a state's colour, look and motion, and the radius tiers) are what it runs over the demos of
+ * both apps (`scripts/lint/ui.ts`).
  * The theme ids a component must not name are the directories of `packages/theme/themes`, handed in
  * by the caller (`scripts/theme/theme-ids.ts`), so a new theme is covered without editing a list.
  *
@@ -206,8 +208,9 @@ const pinned = (hit: RegExpMatchArray): { points: number; least: boolean } => {
 };
 
 const colourLiteral = [
-  // Not after a word character: `nsh#810` is an issue reference, not a colour.
-  /(?<![\w#])#[0-9a-fA-F]{3,8}\b/,
+  // Not after a word character or an `&`: `nsh#810` is an issue reference and `&#10003;` a
+  // character entity, neither a colour.
+  /(?<![\w#&])#[0-9a-fA-F]{3,8}\b/,
   // A notation followed by a channel value; `oklch(${…})` names a format, and `function oklch(` is
   // a converter, not a colour.
   /\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(\s*[\d.]/,
@@ -565,6 +568,52 @@ function colourFindings(source: string, codeLines: string[], file: string): Viol
   return found;
 }
 
+/**
+ * The class discipline in one file: a state's colour, look or motion written as a fixed class
+ * instead of read from `feedback` / `motion.*`, and a colour literal. This is what `check:ui` runs
+ * over the demos of both apps (`scripts/lint/ui.ts`), which have no component rules of their own.
+ * The radius tiers stay a component rule: a demo's subject may be Tailwind's own steps.
+ */
+export function classViolations(source: string, file: string): Violation[] {
+  const { comments } = parseSync(file, source);
+  const codeLines = codeOf(source, comments).split("\n");
+  return classFindings(source, codeLines, source.split("\n"), file, false);
+}
+
+/** The class findings of one file, given its lines with and without comments. */
+function classFindings(
+  source: string,
+  codeLines: string[],
+  lines: string[],
+  file: string,
+  radius: boolean,
+): Violation[] {
+  const found: Violation[] = [];
+  lines.forEach((raw, index) => {
+    const line = index + 1;
+    const code = codeLines[index] ?? "";
+    if (code.trim() === "") return;
+    const report = (rule: Violation["rule"], column: number) =>
+      found.push({ file, line, column, rule, text: raw.trim() });
+    const stateHit = marked(lines, index, "// state:")
+      ? null
+      : (stateColour.exec(code) ?? stateComposed.exec(code));
+    if (stateHit) report("state", stateHit.index + 1);
+    const lookHit = fixedStateLook.exec(code);
+    if (lookHit) report("state-look", lookHit.index + 1);
+    const motionHit = fixedMotionClass.exec(code);
+    if (motionHit) report("motion-class", motionHit.index + 1);
+    if (radius && !marked(lines, index, "// radius:")) {
+      const radiusHit = fixedScaleRadius.exec(code);
+      if (radiusHit) report("radius-class", radiusHit.index + 1);
+    }
+  });
+  // A state colour is `state`'s finding, not a second colour one on the same line.
+  const stateLines = new Set(found.filter((v) => v.rule === "state").map((v) => v.line));
+  found.push(...colourFindings(source, codeLines, file).filter((v) => !stateLines.has(v.line)));
+  return found;
+}
+
 /** The violations of one file's source, in line order. `ids` are the theme ids a component cannot name. */
 export function violations(
   source: string,
@@ -586,14 +635,6 @@ export function violations(
 
     const name = themeIds?.exec(code);
     if (name) report("theme-name", name.index + 1);
-    const stateHit = marked(lines, index, "// state:")
-      ? null
-      : (stateColour.exec(code) ?? stateComposed.exec(code));
-    if (stateHit) report("state", stateHit.index + 1);
-    const lookHit = fixedStateLook.exec(code);
-    if (lookHit) report("state-look", lookHit.index + 1);
-    const motionHit = fixedMotionClass.exec(code);
-    if (motionHit) report("motion-class", motionHit.index + 1);
     if (!marked(lines, index, "// fixed:")) {
       for (const hit of code.matchAll(fixedWidth)) {
         const { points, least } = pinned(hit);
@@ -607,14 +648,8 @@ export function violations(
       const fontHit = fontLiteral.exec(code);
       if (fontHit) report("font-literal", fontHit.index + 1);
     }
-    if (!marked(lines, index, "// radius:")) {
-      const radiusHit = fixedScaleRadius.exec(code);
-      if (radiusHit) report("radius-class", radiusHit.index + 1);
-    }
   });
-  // A state colour is `state`'s finding, not a second colour one on the same line.
-  const stateLines = new Set(found.filter((v) => v.rule === "state").map((v) => v.line));
-  found.push(...colourFindings(source, codeLines, file).filter((v) => !stateLines.has(v.line)));
+  found.push(...classFindings(source, codeLines, lines, file, true));
   // Across lines: `props.class` and the `? \`` that follows it may not share a line.
   const stripped = codeLines.join("\n");
   classMerge.lastIndex = 0;

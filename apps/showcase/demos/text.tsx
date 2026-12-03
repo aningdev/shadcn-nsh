@@ -205,14 +205,14 @@ function Fonts() {
           <ShadowPhoto
             photo="booster"
             label="Glow"
-            color="#ffe9c7"
-            shadow="0 0 12px rgba(255,150,60,1)"
+            color="#ffe9c7" // color: the photo's own warm light
+            shadow="0 0 12px rgba(255,150,60,1)" // color: the photo's own light
           />
           <ShadowPhoto
             photo="day"
             label="Drop shadow"
             color={colors.onMedia}
-            shadow="0 1px 8px rgba(5,25,45,0.75)"
+            shadow="0 1px 8px rgba(5,25,45,0.75)" // color: a shadow, the light itself
           />
         </View>
       </Specimen>

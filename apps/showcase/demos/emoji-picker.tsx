@@ -9,6 +9,7 @@ import { platform, signal, Text, View } from "nsh";
 
 import { EmojiPanel } from "@/packages/ui/emoji-picker";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/packages/ui/input-group";
+import { pressedClass } from "@/packages/ui/lib/feedback";
 import { Icon } from "@/packages/ui/lib/icons";
 import { pressSink } from "@/packages/ui/lib/motion";
 import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
@@ -217,7 +218,7 @@ function Reactions() {
                 accessibilityLabel={`${r().emoji} ${r().count}`}
                 accessibilityState={{ selected: r().mine }}
                 onPress={() => react(r().emoji)}
-                class="flex-row items-center gap-1 rounded-full border px-2 active:opacity-70"
+                class={`flex-row items-center gap-1 rounded-full border px-2 ${pressedClass()}`}
                 style={{
                   height: 26,
                   borderColor: r().mine ? colors.primary : colors.border,

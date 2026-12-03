@@ -417,12 +417,12 @@ const column = defineExtension({
 
 /** The colors text takes (the `textStyle` mark's `color`), each a class of the theme's tokens. */
 const TEXT_COLORS: { name: string; label: string; class: string }[] = [
-  { name: "gray", label: "Gray", class: "text-muted-foreground" },
-  { name: "red", label: "Red", class: "text-destructive" },
-  { name: "orange", label: "Orange", class: "text-warning" },
-  { name: "green", label: "Green", class: "text-success" },
-  { name: "blue", label: "Blue", class: "text-info" },
-  { name: "purple", label: "Brand", class: "text-brand" },
+  { name: "gray", label: "Gray", class: "text-muted-foreground" }, // color: the mark's name, its class is a theme token
+  { name: "red", label: "Red", class: "text-destructive" }, // color: the mark's name, its class is a theme token
+  { name: "orange", label: "Orange", class: "text-warning" }, // color: the mark's name, its class is a theme token
+  { name: "green", label: "Green", class: "text-success" }, // color: the mark's name, its class is a theme token
+  { name: "blue", label: "Blue", class: "text-info" }, // color: the mark's name, its class is a theme token
+  { name: "purple", label: "Brand", class: "text-brand" }, // color: the mark's name, its class is a theme token
 ];
 
 /**

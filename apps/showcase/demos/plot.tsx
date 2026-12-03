@@ -36,6 +36,7 @@ import {
 } from "nsh";
 
 import { Button } from "@/packages/ui/button";
+import { motionClass } from "@/packages/ui/lib/motion";
 import {
   Arc,
   Area,
@@ -193,7 +194,7 @@ function Live() {
           <View style={{ width: 6, height: 6 }}>
             <If when={running()}>
               <View
-                class="animate-ping"
+                class="animate-ping motion-reduce:animate-none"
                 style={{
                   position: "absolute",
                   left: 0,
@@ -323,7 +324,7 @@ function Live() {
         >
           <If when={running()}>
             <View
-              class="animate-ping"
+              class="animate-ping motion-reduce:animate-none"
               style={{
                 position: "absolute",
                 left: -6,
@@ -1237,7 +1238,7 @@ function Revenue() {
           />
           {/* The total in the hole fades as it opens and closes. */}
           <View
-            class="transition-opacity duration-300 motion-reduce:transition-none"
+            class={motionClass("opacity")}
             style={{
               pointerEvents: "none",
               position: "absolute",
@@ -1288,7 +1289,7 @@ function Revenue() {
               const region = r();
               return (
                 <View
-                  class="transition-opacity duration-150 motion-reduce:transition-none"
+                  class={motionClass("opacity")}
                   style={{
                     flexDirection: "row",
                     alignItems: "center",
@@ -1860,7 +1861,7 @@ function Funnel() {
   const plotWidth = signal(0);
   /** A row's fade with the hover. */
   const dim = (i: number) => ({ opacity: lit(i) ? 1 : 0.35 });
-  const fading = "transition-opacity duration-150 motion-reduce:transition-none";
+  const fading = motionClass("opacity");
   const channelName = () => CHANNELS.find((c) => c.value === channel())!.label;
   return (
     <ChartCard title="Conversion funnel" subtitle="From a first visit to a first trade">
