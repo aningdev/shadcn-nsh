@@ -1,6 +1,6 @@
 /**
  * Unified UI static checks for `packages/ui` (`docs/ARCHITECTURE.md`):
- * - `rules`    (`scripts/lint/ui-rules.ts`): no theme name/preset, colour/state/font/radius discipline, capped widths, props never destructured, layered imports, documented exports. The colour rule also covers the demos and the theme reader, which have no component rules of their own.
+ * - `rules`    (`scripts/lint/ui-rules.ts`): no theme name/preset, colour/state/font/radius discipline, capped widths, props never destructured, layered imports, documented exports. The colour and class rules also cover the demos of both apps, which have no component rules of their own, and the colour rule the theme reader.
  * - `children` (`scripts/lint/children.ts`): each control reads `props.children` at most once in its body
  * - `rtl`      (`scripts/lint/rtl.ts`): asymmetric sides use logical `start`/`end` properties
  *
@@ -13,7 +13,12 @@ import path from "node:path";
 import { themeIds } from "../theme/theme-ids";
 import { files as childrenFiles, violations as childrenViolations } from "./children";
 import { violations as rtlViolations } from "./rtl";
-import { allowlist, colourViolations, violations as uiRuleViolations } from "./ui-rules";
+import {
+  allowlist,
+  classViolations,
+  colourViolations,
+  violations as uiRuleViolations,
+} from "./ui-rules";
 
 type CheckKind = "rules" | "children" | "rtl";
 const ALL_CHECKS: readonly CheckKind[] = ["rules", "children", "rtl"];
@@ -22,13 +27,9 @@ const repo = path.resolve(import.meta.dir, "../..");
 const uiDir = path.join(repo, "packages/ui");
 const ids = themeIds(path.join(repo, "packages/theme/themes"));
 
-/** The files the colour rule reads beside the components: the demos and the theme reader. */
-function colourSources(): string[] {
-  const demos = path.join(repo, "apps/website/demos");
+/** The theme reader's files, which the colour rule reads and the class rules do not. */
+function themeSources(): string[] {
   return [
-    ...walkUiFiles(demos, false)
-      .filter((file) => file.endsWith(".tsx"))
-      .map((file) => path.relative(repo, file)),
     "packages/theme/theme.ts",
     "packages/theme/index.ts",
     ...fs
@@ -37,6 +38,19 @@ function colourSources(): string[] {
       .sort()
       .map((file) => `packages/theme/runtime/${file}`),
   ];
+}
+
+/**
+ * The demos of both apps: the pages a user copies a snippet from, so the class rules hold there too
+ * — a demo that writes `duration-150` or `active:scale-95` by hand teaches the look the library
+ * already states. `apps/showcase` is an app like any other (`docs/ARCHITECTURE.md`).
+ */
+function demoSources(): string[] {
+  return ["apps/website/demos", "apps/showcase"].flatMap((dir) =>
+    walkUiFiles(path.join(repo, dir), false)
+      .filter((file) => file.endsWith(".tsx"))
+      .map((file) => path.relative(repo, file)),
+  );
 }
 
 function parseOnly(argv: string[]): CheckKind[] {
@@ -103,7 +117,10 @@ function runUiRules(): string[] {
     ...walkUiFiles(uiDir, false).flatMap((file) =>
       uiRuleViolations(fs.readFileSync(file, "utf8"), path.relative(repo, file), ids),
     ),
-    ...colourSources().flatMap((file) =>
+    ...demoSources().flatMap((file) =>
+      classViolations(fs.readFileSync(path.join(repo, file), "utf8"), file),
+    ),
+    ...themeSources().flatMap((file) =>
       colourViolations(fs.readFileSync(path.join(repo, file), "utf8"), file),
     ),
   ];
@@ -127,10 +144,12 @@ function runUiRules(): string[] {
   if (errors.length === 0) {
     console.log(
       "ui rules: OK — no theme preset or name in a component, colours in components, demos and " +
-        "the theme reader from theme roles or marked `// color:`, fonts from `font.sans` / " +
-        "`font.mono`, class radii from the theme's tiers, classes joined with `joinClass`, " +
-        "fixed widths capped by their container or marked `// fixed:`, props read in place, " +
-        "imports inside their layer, every export documented, every look private or on the allowlist",
+        "the theme reader from theme roles or marked `// color:`, no state colour, disabled fade, " +
+        "focus ring or motion written as a fixed class in a component or a demo, fonts from " +
+        "`font.sans` / `font.mono`, class radii from the theme's tiers, classes joined with " +
+        "`joinClass`, fixed widths capped by their container or marked `// fixed:`, props read in " +
+        "place, imports inside their layer, every export documented, every look private or on the " +
+        "allowlist",
     );
   }
   return errors;

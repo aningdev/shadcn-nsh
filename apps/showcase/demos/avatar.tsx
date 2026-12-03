@@ -5,7 +5,7 @@ import { Trash2 } from "lucide";
 // is `AvatarGroup`, the overflow count `AvatarGroupCount`, and the presence mark `AvatarBadge`.
 // A team row is the library's `Pressable`: `Button` is a filled control, not a list row.
 import type { JSX } from "nsh";
-import { reduceMotion, signal, Text, View } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { avatarPortrait, AVATAR_BROKEN } from "@/apps/website/demos/avatar-data";
 import { photoUrl } from "@/apps/website/demos/photos";
@@ -18,6 +18,7 @@ import {
 } from "@/packages/ui/avatar";
 import { Badge } from "@/packages/ui/badge";
 import { Button as UiButton } from "@/packages/ui/button";
+import { motionClass } from "@/packages/ui/lib/motion";
 import { Pressable } from "@/packages/ui/pressable";
 
 import { DemoPage } from "../kit";
@@ -46,7 +47,8 @@ const presenceColor = (presence: Presence) =>
         ? colors.destructive
         : colors.faint;
 
-const fade = (ms: number) => (reduceMotion() ? "" : `transition-opacity duration-${ms} ease-out`);
+/** A portrait fades in over the theme's opacity transition, none under reduced motion. */
+const fade = () => motionClass("opacity");
 
 function Person(props: {
   name?: string;
@@ -80,7 +82,7 @@ function Person(props: {
         fallbackDelay={props.delay}
         onStatusChange={({ status }) => props.onStatus?.(status)}
         style={{ flex: 1 }}
-        imageClass={`${round} border border-foreground/10 bg-muted ${props.fadeIn ? fade(300) : ""}`}
+        imageClass={`${round} border border-foreground/10 bg-muted ${props.fadeIn ? fade() : ""}`}
         fallbackClass={`${round} items-center justify-center font-semibold text-[${Math.round(props.side / 2.8)}px]${id() ? ` text-[${id()!.foreground}]` : ""}`}
         fallback={props.fallback}
       >
@@ -211,7 +213,7 @@ function Team(props: { last: { (): string; set: (value: string) => void } }) {
                   label={`${member().name}, ${current()}`}
                 >
                   <AvatarBadge
-                    class={reduceMotion() ? "" : "transition-colors duration-200"}
+                    class={motionClass("colors")}
                     style={{
                       width: Math.max(8, Math.round(row / 4)),
                       height: Math.max(8, Math.round(row / 4)),
@@ -258,7 +260,7 @@ function Stacked(props: { last: { (): string; set: (value: string) => void } }) 
         <AvatarGroup
           limit={shown()}
           accessibilityLabel={`${count()} members`}
-          overflowClass={reduceMotion() ? "" : "transition-colors duration-200"}
+          overflowClass={motionClass("colors")}
           overflowStyle={{
             width: side,
             height: side,

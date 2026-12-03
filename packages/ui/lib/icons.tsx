@@ -308,10 +308,10 @@ export const X: IconNode = [
 ];
 
 /** lucide's box: 24 units square, its viewBox and the unit a stroke's weight is measured in. */
-export const ICON_BOX = 24;
+const ICON_BOX = 24;
 
 /** lucide's own stroke: 2 of the box's 24 units, round ends and joins. */
-export const ICON_WEIGHT = 2;
+const ICON_WEIGHT = 2;
 
 /** One element of an `IconNode`: its tag and its SVG attributes. */
 type IconElement = IconNode[number];

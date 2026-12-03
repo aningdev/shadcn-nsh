@@ -5,7 +5,7 @@
 
 import { computed, fontScale, windowSize } from "nsh";
 
-import { font, metrics, terminal, TERMINAL_COLUMN, TERMINAL_ROW, type TypeRole } from "../../theme";
+import { font, metrics, terminal, TERMINAL_COLUMN, TERMINAL_ROW } from "../../theme";
 
 /**
  * The page's density: compact with a pointer (desktops), roomier on a touch
@@ -128,15 +128,6 @@ export const CAPSULE_TEXT_CAP = 1.2;
  */
 export function textScaleCap(cap = BAR_TEXT_CAP): number {
   return Math.min(fontScale(), cap);
-}
-
-/**
- * A type role's line at the user's text size, up to `cap`: the least room a fixed box keeps for one
- * line of that role. A box that may grow does not need it — it takes `minHeight` and the line itself
- * grows it.
- */
-export function scaledLine(role: TypeRole, cap = BAR_TEXT_CAP): number {
-  return Math.round(font.lineHeight(role) * textScaleCap(cap));
 }
 
 /**

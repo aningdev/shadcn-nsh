@@ -18,6 +18,7 @@ import {
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
 import { Icon } from "@/packages/ui/lib/icons";
+import { motionClass } from "@/packages/ui/lib/motion";
 import { listRow, RowLabel } from "@/packages/ui/lib/rows";
 import { controlSize } from "@/packages/ui/lib/sizes";
 import { RadioGroupItem, RadioGroup, RadioRing } from "@/packages/ui/radio-group";
@@ -137,7 +138,7 @@ function Faq(props: { log: (text: string) => void }) {
                         ? surface("accent").style.boxShadow
                         : surface("raised").style.boxShadow,
                     }}
-                    class="transition-colors duration-200 motion-reduce:transition-none"
+                    class={motionClass("colors")}
                   >
                     <Icon
                       icon={q().icon}

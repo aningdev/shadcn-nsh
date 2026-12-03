@@ -12,6 +12,7 @@ import {
   RoundButton,
   roundButtonGlyph,
 } from "@/packages/ui/button";
+import { pressedClass } from "@/packages/ui/lib/feedback";
 import { Icon } from "@/packages/ui/lib/icons";
 import { Switch } from "@/packages/ui/switch";
 import { toggleLabel } from "@/packages/ui/toggle";
@@ -93,7 +94,7 @@ function App() {
               <Switch
                 checked={disabled()}
                 onChange={({ checked }) => disabled.set(checked)}
-                class="flex-row items-center gap-2 active:opacity-70"
+                class={`flex-row items-center gap-2 ${pressedClass()}`}
               >
                 <Text style={label()}>{disabled() ? "Enable it" : "Disable it"}</Text>
               </Switch>

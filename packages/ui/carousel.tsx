@@ -268,6 +268,8 @@ const pointer = platform.desktop;
 /** A carousel's controls: an arrow's diameter and its icon, a pagination dot
  * and the touch-sized item around it. Compact with a pointer, roomier on a
  * touch screen. */
+// density: the gallery's carousel controls, 30 / 38 across and 16 / 18 of icon; no `iconSize` step
+// is 18, and the dots and their touch targets are the control's own.
 const carouselSizes = pointer
   ? { arrow: 30, arrowIcon: 16, dot: 7, hit: 15 }
   : { arrow: 38, arrowIcon: 18, dot: 8, hit: 22 };

@@ -86,6 +86,11 @@ Numbers come from the gallery's benchmarks.[^1]
 [^1]: Release builds on a mid-range phone and a 2021 laptop.
 `;
 
+// The sample page's own marks: its subject, not the interface's look.
+const MARK_COLOR = "yellow"; // color: the sample's mark, its subject
+const MARK_BG = "#fecaca"; // color: the sample's inline style, its subject
+const SAMPLE_CLASS = "bg-sky-500/15"; // color: a class name quoted in the sample, its subject
+
 const HTML = `<article>
   <header>
     <h1 id="nsh-0-1-0">NSH 0.1.0: native UI from TSX</h1>
@@ -98,11 +103,11 @@ const HTML = `<article>
       NSH    0.1.0 is our <b>first</b> release:   apps written in TSX load
       <i>at run time</i> into native apps, render with <u>each platform's own views</u>, and the
       <s>Node.js</s> <mark>pure Rust</mark> toolchain needs nothing else. Hot reload is
-      <mark color="yellow">about 120 ms</mark>, and every bundle is checked before it
-      <mark style="background-color: #fecaca">runs</mark>.
+      <mark color="${MARK_COLOR}">about 120 ms</mark>, and every bundle is checked before it
+      <mark style="background-color: ${MARK_BG}">runs</mark>.
     </p>
     <p>
-      Styles mean what they mean in a browser: <code>w-1/2</code> or <code>bg-sky-500/15</code>, spacing in
+      Styles mean what they mean in a browser: <code>w-1/2</code> or <code>${SAMPLE_CLASS}</code>, spacing in
       steps of 2<sup>2</sup> pt, and text sets H<sub>2</sub>O as you would expect. Press <kbd>Ctrl</kbd> + <kbd>B</kbd>
       to fold the gallery's sidebar, or run <code>nsh run examples/gallery</code> to try it. Our first rule says it
       best: <q>QuickJS is the slowest link: JS does as little as possible</q>. The <abbr title="Just-in-time">JIT</abbr>-free
@@ -205,7 +210,10 @@ mount(Counter);</code></pre>
   </details>
 </article>`;
 
-const EXTENDED = `Thanks @huacnlee and @sunli829 for the review! Fixed in #775 and #799.
+// A sample's copy, its issue numbers not the interface's look.
+const THANKS = "Thanks @huacnlee and @sunli829 for the review! Fixed in #775 and #799."; // color: issue numbers, not a colour
+
+const EXTENDED = `${THANKS}
 
 \`\`\`chart
 Mon 12

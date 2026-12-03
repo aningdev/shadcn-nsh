@@ -35,6 +35,8 @@ import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/packages/ui/dialog";
 import { Input } from "@/packages/ui/input";
+import { disabledClass, focusRingClass } from "@/packages/ui/lib/feedback";
+import { pressSink } from "@/packages/ui/lib/motion";
 import { listRow, RowDivider, RowLabel } from "@/packages/ui/lib/rows";
 import { Sheet, SheetContent, SheetClose } from "@/packages/ui/sheet";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
@@ -138,12 +140,12 @@ function PressFeedback() {
         style={tile()}
         disabled={disabled()}
         activeStyle={{ backgroundColor: tints.destructive }}
-        class="disabled:opacity-50"
+        class={disabledClass()}
         onPress={() => pressed.set("Enabled tile")}
       >
         <Tile
           title={disabled() ? "Takes no presses" : "Enabled"}
-          note="disabled + disabled:opacity-50"
+          note="disabled + the theme's fade"
         >
           <Badge tone={disabled() ? "neutral" : "success"}>{disabled() ? "Off" : "On"}</Badge>
         </Tile>
@@ -170,20 +172,23 @@ function PressFeedback() {
 
 function PressableSheet() {
   const open = signal(false);
+  /* The theme's sink and ring, not a scale and a ring of the demo's own. */
+  const sink = pressSink();
   return (
-    <Card title="Sheet" subtitle="A Tailwind active: variant opens it">
+    <Card title="Sheet" subtitle="The theme's press sink opens it">
       <View
         onPress={() => open.set(true)}
         role="button"
         accessibilityLabel="Open a sheet"
-        style={{ boxShadow: surface("accent").style.boxShadow }}
-        class="bg-primary focus-visible:outline-ring h-12 flex-row items-center justify-center gap-2 rounded-[12px] transition focus-visible:outline-2 active:scale-[0.97] active:opacity-85 motion-reduce:transition-none"
+        activeStyle={sink.activeStyle}
+        style={{ boxShadow: surface("accent").style.boxShadow, ...sink.transition }}
+        class={`bg-primary h-12 flex-row items-center justify-center gap-2 rounded-[12px] ${focusRingClass()}`}
       >
         <Text style={{ fontSize: 15, fontWeight: "600", color: colors.primaryForeground }}>
           Open a sheet
         </Text>
       </View>
-      <CaptionRow label="Scales and dims while pressed" note="active:scale-[0.97]" />
+      <CaptionRow label="Scales while pressed" note="pressSink()" />
       <Sheet open={open()} onOpenChange={({ open: next }) => open.set(next)}>
         <SheetContent side="bottom" popupStyle={{ gap: 16 }}>
           <View style={{ gap: 8 }}>

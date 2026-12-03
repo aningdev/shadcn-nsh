@@ -7,6 +7,7 @@ import { Image, mount, signal, Text, View } from "nsh";
 
 import { Avatar, AvatarBadge, AvatarGroup, AvatarGroupCount } from "@/packages/ui/avatar";
 import { Button } from "@/packages/ui/button";
+import { motionClass } from "@/packages/ui/lib/motion";
 import { listRow, RowLabel } from "@/packages/ui/lib/rows";
 import { sectionSurface } from "@/packages/ui/lib/surface";
 
@@ -142,7 +143,7 @@ function App() {
                   style={{ width: side, height: side }}
                 >
                   <AvatarBadge
-                    class="transition-colors duration-200 motion-reduce:transition-none"
+                    class={motionClass("colors")}
                     style={{
                       width: 11,
                       height: 11,

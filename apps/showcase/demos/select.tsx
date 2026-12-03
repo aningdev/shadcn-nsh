@@ -10,6 +10,7 @@ import { computed, platform, signal, Text, View } from "nsh";
 import { Button } from "@/packages/ui/button";
 import { Icon } from "@/packages/ui/lib/icons";
 import { ListboxEmpty, ListboxHeader, OptionRow } from "@/packages/ui/lib/listbox";
+import { motionClass } from "@/packages/ui/lib/motion";
 import { RowLabel } from "@/packages/ui/lib/rows";
 import { controlSize, narrowWindow } from "@/packages/ui/lib/sizes";
 import {
@@ -448,7 +449,7 @@ export function SelectDemo() {
               style={{ width: platform.desktop ? 26 : 34, height: platform.desktop ? 26 : 34 }}
             >
               <View
-                class="transition-transform duration-200 motion-reduce:transition-none"
+                class={motionClass("transform")}
                 style={{ transform: [{ rotate: down() ? "0deg" : "180deg" }] }}
               >
                 <Icon

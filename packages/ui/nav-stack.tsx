@@ -241,6 +241,8 @@ const navPageSize = {
     return Math.max(controlHeight.lg, HEADER);
   },
   get padding() {
+    // density: shadcn's `px-3` with a pointer and the touch screen's 16; no theme states 12/16 as
+    // `metrics.density.pad` (NSH Gallery's is 12/12, the platform themes' 16/16).
     return pointer ? 12 : 16;
   },
   gap: 8,

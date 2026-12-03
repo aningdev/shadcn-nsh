@@ -7,8 +7,8 @@ import { fontLiteral } from "./ui-rules";
  * The guards that are not a line rule: a finish is handed out as a copy, a font family is never
  * written out, and a class transition or looping animation always switches off under reduced
  * motion. Colours and class radii are `check:ui`'s (`scripts/lint/ui-rules.ts`), which reads the
- * components, the demos and the theme reader in one pass, with `// color: <why>` / `// radius: <why>`
- * on an exempt line.
+ * components, the demos of both apps and the theme reader in one pass, with `// color: <why>` /
+ * `// radius: <why>` on an exempt line.
  */
 
 const root = new URL("../../", import.meta.url);
@@ -31,6 +31,10 @@ const adapter = ["apps/website/demos/kit.tsx", "apps/website/demos/stage.tsx"];
 const demos = readdirSync(new URL("apps/website/demos/", root))
   .filter((file) => file.endsWith(".tsx") && !file.endsWith(".test.tsx"))
   .map((file) => `apps/website/demos/${file}`);
+/** The showcase's own pages: an app like any other, and the same look is read in them (`docs/component-authoring.md`). */
+const showcase = readdirSync(new URL("apps/showcase/demos/", root))
+  .filter((file) => file.endsWith(".tsx") && !file.endsWith(".test.tsx"))
+  .map((file) => `apps/showcase/demos/${file}`);
 
 /**
  * A finish (`finish.raised`, `finish.inset`, …) is one shared object whose properties are getters.
@@ -61,6 +65,15 @@ function sharedFinishes(source: string): string[] {
 }
 
 /**
+ * A string of classes, told from prose. Every word of a class list is lowercase utilities — hyphens,
+ * brackets, colons, a slash — and at least one carries a hyphen or a variant (`text-faint`,
+ * `group-active:`); a sentence that happens to say "transition" ("no transition yet", "Both
+ * listeners hear every transition once, …") has a capital, a comma or a full stop in it.
+ */
+const isClassList = (text: string): boolean =>
+  /[-:]/.test(text) && text.split(/\s+/).every((word) => /^[a-z0-9:[\]_/%-]+$/.test(word));
+
+/**
  * A class that declares a transition (`transition`, `transition-colors`, …) must switch it off
  * under `motion-reduce:transition-none`: a class look leaves reduced motion to that utility, and a
  * gallery test reading the class string is not what keeps it there. `transition-none` is already
@@ -70,6 +83,7 @@ function transitionsWithoutReducedMotion(source: string): string[] {
   const found: string[] = [];
   for (const match of source.matchAll(/(["'`])((?:\\.|(?!\1)[^\\])*)\1/g)) {
     const classes = match[2];
+    if (!isClassList(classes)) continue;
     if (!/(?<![\w-])transition(?:-[a-z0-9-]+)?(?![\w-])/.test(classes)) continue;
     if (/(?<![\w-])transition-none(?![\w-])/.test(classes)) continue;
     if (classes.includes("motion-reduce:transition-none")) continue;
@@ -88,6 +102,7 @@ function animationsWithoutReducedMotion(source: string): string[] {
   const found: string[] = [];
   for (const match of source.matchAll(/(["'`])((?:\\.|(?!\1)[^\\])*)\1/g)) {
     const classes = match[2];
+    if (!isClassList(classes)) continue;
     if (!/(?<![\w-])animate-(?!none(?![\w-]))(?:[a-z0-9-]+|\[[^\]]+\])(?![\w-])/.test(classes))
       continue;
     if (classes.includes("motion-reduce:animate-none")) continue;
@@ -98,7 +113,7 @@ function animationsWithoutReducedMotion(source: string): string[] {
 
 describe("component sources (a finish is handed out as a copy)", () => {
   test("no look passes a shared finish object as a style", () => {
-    const offenders = [...components, ...lib, ...adapter, ...demos].flatMap((path) =>
+    const offenders = [...components, ...lib, ...adapter, ...demos, ...showcase].flatMap((path) =>
       sharedFinishes(code(path)).map((hit) => `${path}: ${hit}`),
     );
     expect(offenders, `shared finish objects:\n${offenders.join("\n")}`).toEqual([]);
@@ -116,7 +131,7 @@ describe("component sources (a finish is handed out as a copy)", () => {
 });
 
 describe("class looks (a transition honors reduced motion)", () => {
-  const paths = [...components, ...lib, ...demos];
+  const paths = [...components, ...lib, ...demos, ...showcase];
 
   test("every class transition switches off with motion-reduce", () => {
     const offenders = paths.flatMap((path) =>
@@ -129,6 +144,7 @@ describe("class looks (a transition honors reduced motion)", () => {
     expect(transitionsWithoutReducedMotion('class="transition-colors duration-150"')).toHaveLength(
       1,
     );
+    expect(transitionsWithoutReducedMotion("<Text>no transition yet</Text>")).toEqual([]);
     expect(
       transitionsWithoutReducedMotion('"transition duration-150 motion-reduce:transition-none"'),
     ).toEqual([]);
@@ -138,7 +154,7 @@ describe("class looks (a transition honors reduced motion)", () => {
 });
 
 describe("class looks (a looping animation honors reduced motion)", () => {
-  const paths = [...components, ...lib, ...demos];
+  const paths = [...components, ...lib, ...demos, ...showcase];
 
   test("every looping class animation stops with motion-reduce", () => {
     const offenders = paths.flatMap((path) =>
@@ -162,7 +178,7 @@ describe("class looks (a looping animation honors reduced motion)", () => {
 
 describe("component sources (fonts and radius tokens)", () => {
   const legacyRadius = /\bradius-(?:control|container|modal)\b/;
-  const paths = [...components, ...lib, ...demos];
+  const paths = [...components, ...lib, ...demos, ...showcase];
 
   test("no source writes a font family or a retired radius token", () => {
     const offenders = paths.flatMap((path) => {

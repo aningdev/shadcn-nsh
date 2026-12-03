@@ -745,6 +745,8 @@ function colorAreaLook(): {
 } {
   if (terminal) return { style: { height: 8 * TERMINAL_ROW } };
   return {
+    // density: the area's 160 points with a pointer and 192 on a touch screen; no `metrics` step is
+    // either, and a terminal's is its eight rows.
     style: { height: pointer ? 160 : 192 },
     get panelStyle(): ViewStyle {
       return { ...rounded(shape.control) };
@@ -998,6 +1000,8 @@ const DEFAULT_COLOR = "#000000ff"; // color: nsh/base's default color, not a the
 const pointer = platform.desktop;
 
 /** The thumbs' side and the sliders' tracks' height: 16 and 12 with a pointer, 22 and 14 on a touch screen. */
+// density: the picker's thumbs and tracks, 16 / 22 and 12 / 14; no theme's `slider.knob.size` or
+// `slider.rail` is either pair on the picker's own sliders (they read one value, not a band).
 const THUMB = pointer ? 16 : 22;
 
 const TRACK = pointer ? 12 : 14;

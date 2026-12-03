@@ -84,15 +84,21 @@ half, `onChange` reports the last complete range, so the app's state returns to 
 ### Presets
 
 A preset's `description` is a second, quieter line inside its button: the dates a label stands
-for. The button grows by it; a preset without one keeps the control row's height.
+for. The button grows by it; a preset without one keeps the control row's height. It is the app's
+text to spell, in its own locale:
 
 ```tsx
+const dates = (from: string, to: string) => {
+  const format = new Intl.DateTimeFormat(locale(), { month: "short", day: "numeric" });
+  return `${format.format(new Date(from))} – ${format.format(new Date(to))}`;
+};
+
 <DatePickerContent
   presets={[
-    { label: "Today", value: today, description: "Oct 28" },
-    { label: "Last 7 days", value: lastWeek, description: "Oct 22 – Oct 28" },
+    { label: "Today", value: today, description: dates(today, today) },
+    { label: "Last 7 days", value: lastWeek, description: dates(lastWeek, today) },
   ]}
-/>
+/>;
 ```
 
 ### A header and a footer

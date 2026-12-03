@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { themeIds } from "../theme/theme-ids";
-import { violations } from "./ui-rules";
+import { classViolations, violations } from "./ui-rules";
 
 const THEME_IDS = themeIds(new URL("../../packages/theme/themes", import.meta.url).pathname);
 
@@ -150,6 +150,44 @@ const btn = control("button");`),
     expect(rules("itemClass={props.itemClass ?? calendarLook.itemClass}")).toEqual([]);
     expect(rules("clearButtonClass={props.clearButtonClass ?? look.clear}")).toEqual([]);
     expect(rules("classList={props.classList}")).toEqual([]);
+  });
+});
+
+describe("the class rules the demos are held to", () => {
+  const demo = (source: string, file = "apps/showcase/demos/example.tsx") =>
+    classViolations(source, file).map((problem) => problem.rule);
+
+  test("a demo's fixed state look, motion and colour are the library's to state", () => {
+    expect(demo(`class="transition-colors duration-150 motion-reduce:transition-none"`)).toEqual([
+      "motion-class",
+    ]);
+    expect(demo(`class="active:scale-95 active:opacity-80"`)).toEqual(["motion-class"]);
+    expect(demo(`class="disabled:opacity-50"`)).toEqual(["state-look"]);
+    expect(demo(`class="hover:bg-white"`)).toEqual(["state"]);
+    expect(demo(`const edge = "border-white";`)).toEqual(["colour"]);
+  });
+
+  test("a demo keeps its own radius steps, which the class rules do not read", () => {
+    expect(demo(`class="rounded-md rounded-2xl"`)).toEqual([]);
+  });
+
+  test("the theme's press, motion and feedback exports pass", () => {
+    expect(
+      demo(
+        `class={\`bg-primary \${motionClass("colors")} \${pressedClass()} \${disabledClass()}\`}`,
+      ),
+    ).toEqual([]);
+  });
+
+  test("a demo's own subject may name a colour, and a character entity is not one", () => {
+    expect(demo(`const BUILD = "Build #4182"; // color: a build number, not a colour`)).toEqual([]);
+    expect(demo(`<td align="center">&#10003;</td>`)).toEqual([]);
+  });
+
+  test("a marked line passes in a demo too", () => {
+    expect(
+      demo(`const GLASS = "border-white/10 bg-black/40"; // color: the photo's light`),
+    ).toEqual([]);
   });
 });
 

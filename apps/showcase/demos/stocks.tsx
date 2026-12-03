@@ -425,8 +425,8 @@ function Sparkline(props: { stock: Stock }) {
         // ...and faded in over the first fifth (erased, not overdrawn).
         const fadeTo = left + (right - left) * 0.2;
         const fade = cx.createLinearGradient(left, 0, fadeTo, 0);
-        fade.addColorStop(0, "rgba(0,0,0,1)");
-        fade.addColorStop(1, "rgba(0,0,0,0)");
+        fade.addColorStop(0, "rgba(0,0,0,1)"); // color: a destination-out mask, not a painted colour
+        fade.addColorStop(1, "rgba(0,0,0,0)"); // color: a destination-out mask, not a painted colour
         cx.globalCompositeOperation = "destination-out";
         cx.fillStyle = fade;
         cx.fillRect(0, 0, fadeTo, height);

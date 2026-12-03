@@ -3,7 +3,7 @@
 // stay picked as a range over two months in a wide window, and a meeting's date and time on the
 // clock the inspector picks; the values and every `onChange` beside them.
 import type { JSX } from "nsh";
-import { mount, signal, Text, View } from "nsh";
+import { locale, mount, signal, Text, View } from "nsh";
 
 import {
   DatePicker,
@@ -18,29 +18,18 @@ import { sectionSurface } from "@/packages/ui/lib/surface";
 import { DemoPage } from "./kit";
 import { desktop, Log, Panel, Segmented, Split, ui, wide } from "./stage";
 
-const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-
 /** A day's ISO date (`"2026-10-28"`), in local time as the calendar's days are. */
 const iso = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const addDays = (d: Date, days: number) =>
   new Date(d.getFullYear(), d.getMonth(), d.getDate() + days);
-/** An ISO date's month and day: `Oct 28`. */
+/** An ISO date's day, in local time. */
+const dateOf = (value: string) =>
+  new Date(Number(value.slice(0, 4)), Number(value.slice(5, 7)) - 1, Number(value.slice(8, 10)));
+
+/** An ISO date's month and day in the app's locale (`Oct 28`), the way `Intl` spells them. */
 const monthDay = (value: string) =>
-  `${MONTHS[Number(value.slice(5, 7)) - 1].slice(0, 3)} ${Number(value.slice(8, 10))}`;
+  new Intl.DateTimeFormat(locale(), { month: "short", day: "numeric" }).format(dateOf(value));
 
 /** A time `"HH:MM"` on the picked clock: `14:30`, or `2:30 PM`. */
 function clock(time: string, cycle: HourCycle) {
