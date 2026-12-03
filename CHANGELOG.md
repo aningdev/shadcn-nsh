@@ -4,7 +4,7 @@
 
 ### Fixed
 
-- **Apple tabs read in dark mode.** The track is `tertiarySystemFill` with no edge and the selected segment `systemGray` (#636366) in dark, as `UISegmentedControl` / `NSSegmentedControl` draw them; before, the selected segment sat a shade below its track.
+- **Apple tabs read in dark mode.** The track is `tertiarySystemFill` with no edge and the selected segment `systemGray` (#636366) in dark, as `UISegmentedControl` / `NSSegmentedControl` draw them; before, the selected segment sat a shade below its track. In light the selected segment now carries `UISegmentedControl`'s two-layer shadow, and on touch its label is semibold (new `controls.tabs.selectedWeight`).
 
 ### Changed
 

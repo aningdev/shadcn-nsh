@@ -340,6 +340,8 @@ const RESOLVERS: ResolverMap = {
       face: faceColor(tr.face),
       edge: tr.edge === "none" ? null : resolveColor(tr.edge),
       corner: resolveCorner(tr.corner),
+      selectedWeight:
+        c.tabs.selectedWeight === undefined ? null : readTiered(c.tabs.selectedWeight),
     };
   },
   well(c) {
@@ -481,6 +483,8 @@ export interface ResolvedControlMap {
     readonly face: string | null;
     readonly edge: string | null;
     readonly corner: number;
+    /** The selected label's weight; `null`, the `label` weight. */
+    readonly selectedWeight: number | null;
   };
   well: { readonly edge: string | null };
 }

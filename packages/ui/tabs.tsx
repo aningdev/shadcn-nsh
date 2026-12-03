@@ -341,7 +341,8 @@ export function TabTitle(props: {
           // No type role has this size: a tab's label is 13 in both tiers (`label` is 14 / 15), 12 on
           // a small strip.
           fontSize: size() === "sm" ? 12 : 13,
-          fontWeight: font.weight("label"),
+          // A theme may set the selected label heavier (iOS's semibold segment title).
+          fontWeight: (props.selected && control("tabs").selectedWeight) || font.weight("label"),
           color: on.interpolate({
             inputRange: [0, 1],
             outputRange: [colors.mutedForeground, chosenInk()],

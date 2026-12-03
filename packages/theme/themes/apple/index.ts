@@ -149,12 +149,15 @@ export const apple = defineTheme({
     },
     plate: {
       border: "transparent",
+      // The selected segment's lift: UISegmentedControl's two light shadows; dark draws none.
       light: {
         border: "transparent",
+        shadow: "0 3px 8px oklch(0 0 0 / 0.12), 0 3px 1px oklch(0 0 0 / 0.04)",
       },
       dark: {
         background: "oklch(0.5007 0.0047 286.229)",
         border: "transparent",
+        shadow: null,
       },
     },
     // Reading panels (menus, popovers, dialogs, tooltips) carry no `liquid-glass` refraction and keep a
@@ -347,6 +350,8 @@ export const apple = defineTheme({
         },
         edge: "none",
       },
+      // UISegmentedControl's selected title is semibold; NSSegmentedControl keeps it regular.
+      selectedWeight: { pointer: 400, touch: 600 },
     },
     well: { edge: "none" },
   },

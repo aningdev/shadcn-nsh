@@ -203,7 +203,7 @@
 | `surfaces.raised.shadow` | 凸起控件面的投影 | `["edgeSurface","sm"]` | `sm` | `["edgeSurface","sm"]` | `sm` | — |
 | `surfaces.raised.border` | 凸起控件面的边 | `border` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `surfaces.plate.foreground` | 井内选中滑块面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
-| `surfaces.plate.shadow` | 井内选中滑块面的投影 | `["edgeSurface","sm"]` | `sm` | `["edgeSurface","sm"]` | — | — |
+| `surfaces.plate.shadow` | 井内选中滑块面的投影 | `["edgeSurface","sm"]` | `sm` | `0 3px 8px oklch(0 0 0 / 0.12), 0 3px 1px oklch(0 0 0 / 0.04)` / — | — | — |
 | `surfaces.plate.background` | 井内选中滑块面的底 | `card` / `surface` | `card` / `input/30` | `card` / `oklch(0.5007 0.0047 286.229)` | `secondary` | `card` |
 | `surfaces.plate.border` | 井内选中滑块面的边 | `border` / `oklch(0 0 0 / 0.5)` | `transparent` / `input` | `transparent` | `transparent` | `transparent` |
 | `surfaces.overlay.background` | 菜单与浮层面的底 | `popover` | `card` | `popover/88` | `popover` | `popover/85` / `popover/90` |
@@ -349,6 +349,7 @@
 | `controls.tabs.track.edge` | 标签栏轨道边色 | `border` | `none` | `none` | `border` | `line` |
 | `controls.tabs.track.corner` | 标签栏轨道圆角策略 | `full` | `control` | `full` | `full` | `control` |
 | `controls.well.edge` | 输入井（Well）边框色 | `border` | `border` | `none` | `none` | `border` |
+| `controls.tabs.selectedWeight` | 选中标签的文字字重（缺省为 `label` 字重） | — | — | 400 / 600 | — | — |
 | `controls.indicator.hover` | 外围环悬停宽度（缺省与静止相同） | — | — | — | — | 3 / 4 |
 | `controls.indicator.pressed` | 外围环按下宽度（缺省与静止相同） | — | — | — | — | 5 / 6 |
 | `controls.indicator.edge.width` | 指示点内描边线宽 | — | — | — | — | 1 |
