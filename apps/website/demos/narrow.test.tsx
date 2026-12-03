@@ -8,8 +8,19 @@ import { open, test } from "nsh/test";
 
 import { componentIds } from "./catalog.generated";
 
-/** Demos that draw photographs and need a live network so the first frame can settle. */
-const PHOTO_DEMOS = new Set(["avatar", "carousel", "image-viewer", "pressable", "text-view"]);
+/**
+ * Demos that draw photographs and need a live network so the first frame can settle.
+ * (`nsh 0.8.0` `--target web` `StubResponse.body` only sends text/JSON, so `<Image>` cannot consume
+ * stubbed binary images offline yet.)
+ */
+const PHOTO_DEMOS = new Set([
+  "avatar",
+  "carousel",
+  "color-picker",
+  "image-viewer",
+  "pressable",
+  "text-view",
+]);
 
 /**
  * Noon on 2026-11-12, local time: the calendar and the date picker mark "today" from the clock.
