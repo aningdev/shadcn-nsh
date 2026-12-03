@@ -15,9 +15,14 @@
  * (`share-packaged.ts`) — the difference between 1.1 GB and a couple of hundred MB. `--only`
  * leaves that alone: rebuilding `_nsh` from a few apps would break the other demos' pages.
  *
+ * A full run first drops `public/demos/<id>/` for an `id` the catalog no longer packages: a renamed
+ * or removed demo would otherwise stay behind as a page the checks keep measuring (`check:first-frame`
+ * reads the directory, not the catalog) and keep shipping.
+ *
  *   bun apps/website/scripts/build-demos.ts [--only <id>,<id>]   # one or a few, while iterating;
  *                                                                # `--only showcase` the app alone
  */
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -81,6 +86,8 @@ if (entries.length === 0) {
   process.exit(1);
 }
 
+if (!only) pruneStaleDemos();
+
 ensureWebRuntime();
 
 const started = Date.now();
@@ -108,6 +115,24 @@ if (!only) {
     );
     process.exitCode = 1;
   }
+}
+
+/** Remove the packaged demos the catalog no longer has; `--only` leaves the rest alone. */
+function pruneStaleDemos(): void {
+  const demosDir = path.join(docsRoot, "public", "demos");
+  if (!fs.existsSync(demosDir)) return;
+  const keep = new Set(
+    entries
+      .filter((app) => app.outDir.startsWith(demosDir))
+      .map((app) => path.basename(app.outDir)),
+  );
+  const stale = fs
+    .readdirSync(demosDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !keep.has(entry.name))
+    .map((entry) => entry.name)
+    .sort();
+  for (const name of stale) fs.rmSync(path.join(demosDir, name), { recursive: true, force: true });
+  if (stale.length > 0) console.log(`pruned stale demo(s): ${stale.join(", ")}`);
 }
 
 /** A byte count in MB, to one decimal. */

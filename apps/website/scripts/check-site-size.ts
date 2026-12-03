@@ -6,7 +6,7 @@
  * at every deploy and fails the upload past it). Half a gigabyte a channel leaves the artifact
  * room for two, so `BUDGET` is what one channel may take.
  *
- * The bytes that mattered were the runtime copied into each of the 84 demos
+ * The bytes that mattered were the runtime copied into each of the 80 demos
  * (`share-packaged.ts`); this check is what keeps a new per-app copy from creeping back.
  *
  *   bun apps/website/scripts/check-site-size.ts   # after `bun run build:docs`
