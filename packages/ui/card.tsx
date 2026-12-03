@@ -172,7 +172,7 @@ interface CardLook {
 }
 
 /**
- * A card's look, after shadcn/ui's secondary card and the gallery's `Card`
+ * A card's look, after shadcn/ui's secondary card and NSH Gallery's `Card`
  * (`sectionSurface`): the theme's card finish — its ground, its edge where the
  * finish draws one, its shadow where one is stated — and the density's corners
  * (10 with a pointer, 16 on a touch screen); a column of parts a `gap` apart,

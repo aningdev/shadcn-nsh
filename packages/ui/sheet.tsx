@@ -299,7 +299,7 @@ export function SheetDescription(props: SheetDescriptionProps) {
 }
 
 // Shared sheet primitives
-// `sheetPanel` is the panel's look, for a panel drawn without `SheetContent` (the gallery's frames).
+// `sheetPanel` is the panel's look, for a panel drawn without `SheetContent` (a frame that shows a sheet in place).
 
 /**
  * A sheet's panel (`nsh/base`'s `Sheet`'s `popupStyle`): the modal surface's

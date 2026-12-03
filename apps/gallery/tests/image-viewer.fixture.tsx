@@ -18,6 +18,7 @@ function App() {
         <Text>Open photo</Text>
       </BaseButton>
       <ImageViewer
+        testID="viewer"
         image={image()}
         animation="none"
         onClose={() => {

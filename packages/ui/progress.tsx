@@ -257,7 +257,6 @@ export function ProgressStep(props: ProgressStepProps) {
 }
 
 // Shared progress primitives
-// Gallery, the progress demo and the showcase wear these.
 
 /**
  * A determinate fill's classes: the whole track's width, slid back by what

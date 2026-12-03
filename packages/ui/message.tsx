@@ -189,7 +189,7 @@ export function MessageFooter(props: MessageFooterProps) {
 // Private helpers & looks
 
 /** The side of a message's avatar: 32 points with a pointer (shadcn/ui's `size-8`), 36 on a touch
- * screen — the gallery's, since no `metrics.height` step is 36 in both tiers. */
+ * screen — NSH Gallery's, since no `metrics.height` step is 36 in both tiers. */
 const avatarSide = platform.desktop ? 32 : 36;
 
 /** The round place an avatar takes: muted, at the bottom of the row. Read where it is drawn, so

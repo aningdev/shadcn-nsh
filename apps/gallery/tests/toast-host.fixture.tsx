@@ -60,7 +60,7 @@ function App() {
       </Button>
       <Button
         onPress={() => {
-          toast("Saving", { id: "load", type: "loading", duration: Infinity });
+          toast("Saving", { id: "load", testID: "load", type: "loading", duration: Infinity });
         }}
       >
         Loading

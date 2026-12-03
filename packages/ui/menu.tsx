@@ -253,7 +253,7 @@ export function MenuLabel(props: MenuLabelProps) {
       {...rest}
       style={[
         {
-          // density: the gallery's group heading, 11 with a pointer and 13 on touch; no type role has either.
+          // density: NSH Gallery's group heading, 11 with a pointer and 13 on touch; no type role has either.
           fontSize: pointer ? 11 : 13,
           fontWeight: font.weight("title"),
           color: colors.faint,
@@ -769,7 +769,7 @@ const menuPressed = (): ViewStyle => {
 };
 
 /** The side of a submenu row's chevron: 12 points with a pointer, 14 on a touch screen — the
- * gallery's chevron; `iconSize` has 12/16 with a pointer and 16/20 on touch. */
+ * NSH Gallery's chevron; `iconSize` has 12/16 with a pointer and 16/20 on touch. */
 const submenuChevron = pointer ? 12 : 14;
 
 /** A submenu's row, whether `SubmenuRow` drew it or a `MenuSubTrigger`'s own

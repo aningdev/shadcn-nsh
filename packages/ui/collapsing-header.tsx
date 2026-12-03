@@ -47,7 +47,7 @@ export type CollapsingHeaderProps = ViewProps & {
 };
 
 /**
- * A page's header that collapses to a bar as the page scrolls, after the gallery's scene: the
+ * A page's header that collapses to a bar as the page scrolls, after NSH Gallery's scene: the
  * picture behind the title travels at half the scroll and stretches when the page is pulled past
  * its top, a surface of the header's fill closes over it, the title shrinks into the bar, and a
  * description over the bar fades out. All of it an animated style, so no code of the app's runs

@@ -8,7 +8,9 @@
 
 **写或改任何组件、主题、演示之前，读 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)、[`docs/component-authoring.md`](docs/component-authoring.md) 和 [`docs/theme.md`](docs/theme.md)。** 现行文档就是这四篇（含 [`docs/theme-values.md`](docs/theme-values.md)，由 `docs:semantics` 生成）。
 
-**不做**：改 `nsh` / `nsh/base`；在组件代码里写颜色字面量；把演示适配层（`Stage` / `Split` / `Inspector` / `Panel` / `Log` / `Segmented`）放进组件库或 registry；为旧 registry id 提供别名；删掉根目录 `NOTICE` 或已有文件头的 Apache-2.0 致谢行。
+**产品与应用分开。** `packages/ui`（含 `lib/`、`locales/ui.yml`）、`packages/theme`、`packages/cli` 是给用户的产品；`apps/website/demos`、`apps/showcase`、`apps/gallery` 是用它的应用，地位与用户的应用相同。依赖只从应用指向产品。见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#产品与应用)。
+
+**不做**：改 `nsh` / `nsh/base`；为某个应用在产品里加导出、props、测试 id、`ui.yml` 键或桩；在组件代码里写颜色字面量；把演示适配层（`Stage` / `Split` / `Inspector` / `Panel` / `Log` / `Segmented`）放进组件库或 registry；为旧 registry id 提供别名；删掉根目录 `NOTICE` 或已有文件头的 Apache-2.0 致谢行。
 
 ## 目录
 
@@ -16,12 +18,12 @@
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | `docs/`                      | 四篇：架构与词汇、组件写法、主题契约、主题值表                                                                         |
 | `packages/theme`             | 真源 `themes/<id>/index.ts`；`theme:build` 导出 `theme.json`、`{light,dark}.tokens.json`、`DESIGN.md`；`theme.ts` 读取 |
-| `packages/ui`                | 组件（look + 外壳）。`lib/` 为共享模块                                                                                 |
-| `apps/website/demos`         | 验收演示、演示适配层 `stage.tsx`                                                                                       |
+| `packages/ui`                | 产品：组件（look + 外壳）。`lib/` 为共享模块，`locales/ui.yml` 只有组件自己说的话                                      |
+| `apps/website/demos`         | 应用：验收演示、演示适配层 `stage.tsx`                                                                                 |
 | `apps/website/content/docs`  | 文档站页面。路由在 `apps/website/src/routes/`                                                                          |
-| `apps/showcase`              | 展示应用。首页 “See it running” 嵌入其打包产物                                                                         |
+| `apps/showcase`              | 应用：展示应用。首页 “See it running” 嵌入其打包产物                                                                   |
 | `registry.json` → `public/r` | shadcn registry 产物                                                                                                   |
-| `apps/gallery`               | 原生行为测试与冒烟页                                                                                                   |
+| `apps/gallery`               | 应用：原生行为测试与冒烟页                                                                                             |
 | `packages/cli`               | `shadcn-nsh` CLI                                                                                                       |
 
 ## 分层

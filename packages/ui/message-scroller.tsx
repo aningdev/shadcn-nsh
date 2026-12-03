@@ -334,7 +334,6 @@ export function MessageScrollerButton(props: MessageScrollerButtonProps) {
 }
 
 // Shared message-scroller primitives
-// Gallery fixtures call `useMessageScroller`.
 
 /**
  * A scroller's commands and edge state, for a control beside the transcript: under

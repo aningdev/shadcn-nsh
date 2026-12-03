@@ -23,10 +23,10 @@ import { CheckMark } from "./icons";
 import { motionClass } from "./motion";
 import { SurfaceFrame } from "./surface";
 
-/** A card dialog's title: the gallery's 17 points with a pointer, 20 on a touch screen, in the title role. */
+/** A card dialog's title: NSH Gallery's 17 points with a pointer, 20 on a touch screen, in the title role. */
 export function dialogTitle(): TextStyle {
   return {
-    // density: the gallery's card title, 17 with a pointer and 20 on touch; no type role has either.
+    // density: NSH Gallery's card title, 17 with a pointer and 20 on touch; no type role has either.
     fontSize: platform.desktop ? 17 : 20,
     fontWeight: font.weight("title"),
     color: colors.foreground,
@@ -117,7 +117,7 @@ export function popoverSurface(o?: PopoverSurfaceOptions): ViewStyle {
       { padding: TERMINAL_COLUMN, gap: TERMINAL_COLUMN }
     : o?.compact
       ? { padding: 12, gap: 4 }
-      : // density: a popover's 14-point padding with a pointer, 16 on touch, over the gallery's 12-point rows.
+      : // density: a popover's 14-point padding with a pointer, 16 on touch, over NSH Gallery's 12-point rows.
         { padding: platform.desktop ? 14 : 16, gap: 12 };
   return { ...popupSurface(), ...room, width: o?.width };
 }

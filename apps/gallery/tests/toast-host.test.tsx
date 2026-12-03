@@ -27,12 +27,12 @@ test("toast.update switches a loading toast from Spinner to its result icon", as
   const app = await open("./toast-host.fixture.tsx");
   await app.press("Loading");
   await app.waitFor("text:Saving");
-  expect(app.shows("id:toast-spinner")).toBe(true);
-  expect(app.shows("id:toast-mark-success")).toBe(false);
+  expect(app.shows("id:load-spinner")).toBe(true);
+  expect(app.shows("id:load-icon")).toBe(false);
   await app.press("Done");
   await app.waitFor("text:Saved");
-  expect(app.shows("id:toast-spinner")).toBe(false);
-  expect(app.shows("id:toast-mark-success")).toBe(true);
+  expect(app.shows("id:load-spinner")).toBe(false);
+  expect(app.shows("id:load-icon")).toBe(true);
 });
 
 test("a close button says ui.close, and a locale argument replaces it", async () => {

@@ -23,7 +23,7 @@ test("control dimensions and component looks follow the active theme", async () 
     expect(app.viewStyle("id:choice-box")?.backgroundColor).toBe(
       app.viewStyle("id:choice-face")?.backgroundColor,
     );
-    expect(app.layout("id:choice-dot")).toMatchObject({
+    expect(app.layout("id:choice-on-dot")).toMatchObject({
       width: Number(dot),
       height: Number(dot),
     });
@@ -34,8 +34,8 @@ test("control dimensions and component looks follow the active theme", async () 
   const assertLine = () => {
     const [height, hairline] = (find(app.texts(), "line=") ?? "").split("|").map(Number);
     expect(app.layout("id:tabs-line-tab")?.height).toBe(height);
-    expect(app.layout("id:tabs-rule")?.height).toBe(hairline);
-    expect(app.viewStyle("id:tabs-rule")?.backgroundColor).toBe(
+    expect(app.layout("id:tabs-line-rule")?.height).toBe(hairline);
+    expect(app.viewStyle("id:tabs-line-rule")?.backgroundColor).toBe(
       app.viewStyle("id:tabs-line-ink")?.backgroundColor,
     );
   };

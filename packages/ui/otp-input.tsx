@@ -105,12 +105,12 @@ export function OtpInput(props: OtpInputProps) {
   );
 }
 
-// Shared OTP primitives. Showcase and the demo pass `otpCells`.
+// Shared OTP primitives
 
 const pointer = platform.desktop;
 
 /**
- * The cells of a code of six: 36 × 44 with a pointer, 44 × 52 on a touch screen — the gallery's
+ * The cells of a code of six: 36 × 44 with a pointer, 44 × 52 on a touch screen — NSH Gallery's
  * cells, each the width of its digit and a touch taller than `metrics.height` holds. They narrow
  * together (`shrink min-w-0`) where the code is wider than the room it has, a narrow phone's card.
  */

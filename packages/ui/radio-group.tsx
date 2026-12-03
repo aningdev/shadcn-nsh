@@ -27,7 +27,7 @@ import { disabledStyle } from "./lib/feedback";
 import { joinFieldState, useFieldControl, useLabelTarget } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { cssMotion } from "./lib/motion";
-import { AsText, joinClass, type Live, read } from "./lib/utils";
+import { AsText, joinClass, type Live, partTestID, read } from "./lib/utils";
 
 /**
  * `nsh/base`'s RadioGroup. Every base prop passes through.
@@ -43,7 +43,7 @@ export type RadioGroupProps = BaseRadioGroupProps & {
  * One option of a `RadioGroup`, in the look of `RadioRing` (or a choice card when `variant` is
  * `tile`). Every base prop passes through; the style props go over the look's. A string child is
  * the label. `nsh/base` has no `defaultChecked`: the app owns `checked` and passes it back in
- * `onChange`. `testID` names the part it paints: the dot, or the row where `indicator` is `false`.
+ * `onChange`. `testID` names the row; its ring is `<testID>-ring` and the ring's dot `<testID>-ring-dot`.
  */
 export type RadioGroupItemProps = Omit<BaseRadioGroupItemProps, "children"> & {
   /** The id a `Label htmlFor` or a `FieldLabel` uses to select this radio. */
@@ -136,8 +136,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
   return (
     <BaseRadioGroupItem
       {...rest}
-      // The dot is the part it paints; a segment (`indicator` false) names its row instead.
-      testID={props.indicator === false ? props.testID : undefined}
+      testID={props.testID}
       onChange={change}
       disabled={field.disabled()}
       // Alone (a ring with no label, not a tile or a segment) a finger gets the theme's hit target.
@@ -165,7 +164,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
           scale={scale}
           disabled={field.disabled()}
           invalid={invalid()}
-          markTestID={props.testID}
+          testID={partTestID(props.testID, "ring")}
         />
       </If>
       {/* The page's ink, read here so it follows the appearance: a bare Text is nsh's black. */}
@@ -179,17 +178,15 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
  * responds to row hover/press): outer diameter, dot diameter, stroke, interior well, whether the
  * face turns over or the ring stays a ring, and its mark all come from the theme's choice recipe
  * (`control("choice")`), read here so the ring follows `selectTheme`. `testID` names the ring,
- * `markTestID` the dot inside it.
+ * and `<testID>-dot` the dot inside it.
  */
 export function RadioRing(props: {
   on: boolean;
   scale?: Live<number>;
   disabled?: boolean;
   invalid?: boolean;
-  /** Names the ring it paints. */
+  /** Names the ring it paints; the dot inside it is `<testID>-dot`. */
   testID?: string;
-  /** Names the dot it paints. */
-  markTestID?: string;
 }) {
   const scale = () => read(props.scale) ?? 1;
   const look = () => choiceLook();
@@ -245,7 +242,11 @@ export function RadioRing(props: {
           fill={look().radioCheckedStyle}
         />
       )}
-      <View testID={props.markTestID} class={radioDotClass(scale())} style={dotStyle()} />
+      <View
+        testID={partTestID(props.testID, "dot")}
+        class={radioDotClass(scale())}
+        style={dotStyle()}
+      />
     </View>
   );
 }

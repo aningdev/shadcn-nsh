@@ -252,7 +252,7 @@ function splitViewColumnLook(column: SplitViewColumn) {
 }
 
 /**
- * The header bar the desktops and the web draw, the gallery's page header: 44 points, the title 15
+ * The header bar the desktops and the web draw, NSH Gallery's page header: 44 points, the title 15
  * semibold, on the page's fill — the sidebar's on the window's frame. The sidebar's bar carries no
  * hairline; the others have `colors.line` under them.
  */
@@ -260,7 +260,7 @@ function splitViewHeaderLook(column: SplitViewColumn = "content") {
   const sidebar = column === "sidebar";
   return {
     bar: (): ViewStyle => ({
-      // density: the gallery's 44-point page header; no `metrics.height` step is 44 in both tiers.
+      // density: NSH Gallery's 44-point page header; no `metrics.height` step is 44 in both tiers.
       height: 44,
       flexShrink: 0,
       flexDirection: "row",
@@ -290,7 +290,7 @@ function splitViewHeaderLook(column: SplitViewColumn = "content") {
 /**
  * The sidebar button: a 28-point target, the theme's hover and press, the keyboard's ring. The
  * glyph is `colors.mutedForeground` either way — the button's selected state says whether the
- * sidebar is showing, as the gallery's tool button does.
+ * sidebar is showing, as NSH Gallery's tool button does.
  */
 const splitViewTriggerLook = {
   style: (): ViewStyle => ({
@@ -352,7 +352,7 @@ function columnPage(column: SplitViewColumn, props: SplitViewColumnProps) {
       style={[look.page(), props.style ?? null]}
     >
       {/* The page's own fill stops at the header on the desktop host. The content sits on the
-          column's surface, which is what the gallery's column paints under its rows. */}
+          column's surface, which is what NSH Gallery's column paints under its rows. */}
       <View style={{ flex: 1, backgroundColor: look.page().backgroundColor }}>
         {props.children}
       </View>

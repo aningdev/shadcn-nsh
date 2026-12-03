@@ -164,7 +164,6 @@ export function AvatarBadge(props: AvatarBadgeProps) {
 }
 
 // Shared avatar primitives
-// `avatarIdentity` stays public: the popover pages and the showcase paint a named fallback with it.
 
 /**
  * The colors a fallback with `name`'s initials draws itself in, as

@@ -17,6 +17,25 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
 
 **许可**：MIT。改编自 NSH 的文件保持 Apache-2.0，文件头致谢行与根目录 `NOTICE` 注明来源。
 
+## 产品与应用
+
+仓库里是一个产品和三个用它的应用，依赖只从应用指向产品：
+
+| 是什么       | 路径                                                                                     | 给谁                             |
+| ------------ | ---------------------------------------------------------------------------------------- | -------------------------------- |
+| **产品**     | `packages/ui`（含 `lib/`、`locales/ui.yml`）、`packages/theme`、`packages/cli`、registry | 装进自己应用的用户               |
+| **文档演示** | `apps/website/demos`                                                                     | 文档站的每页演示                 |
+| **Showcase** | `apps/showcase`                                                                          | 首页 “See it running” 的整个应用 |
+| **Gallery**  | `apps/gallery`                                                                           | 原生行为测试与冒烟               |
+
+三个应用和用户的应用地位相同：只用产品公开的东西，产品里没有为它们而在的东西——没有只给某个应用用的导出、props、模块或桩，没有写死的测试 id，`ui.yml` 里没有应用的话，注释也不拿某个应用来解释一个导出为什么在。
+
+- **测试 id 由应用给。** 组件自己画的部件，测试 id 从应用给组件的 `testID` 推出：`<testID>-<part>`（`partTestID`，`lib/utils`），应用没给就没有。
+- **译文各管各的。** `packages/ui/locales/ui.yml` 只有组件自己说的话。应用的 `locales/ui.yml` 是指向它的符号链接，代替装好的 `i18n` 条目，只读；应用自己的话放它自己的文件（如 `locales/app.yml`），键另起前缀，不用 `ui.`。
+- **测试替身只在用户也要时进产品。** `packages/ui/types/nsh-system-controls.tsx` 随 `system-*` 条目分发给用户，演示与 gallery 像用户一样 alias 到它；只有仓里应用要的替身放进该应用。
+
+判定：`scripts/lint/boundary.test.ts`（键名、符号链接、应用键前缀、测试 id 字面量、`packages/ui` 不 import `apps/`）。
+
 ## Layout
 
 - `registry.json`：组件集合的真源。`registry:ui` 条目就是组件。
@@ -28,9 +47,8 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
 - `apps/website/content/docs/`：文档页。组件页章节见 [`component-authoring.md`](component-authoring.md#文档页)。`official.ts` 是唯一手写的来源表，登记 shadcn/ui 与 NSH 元素的来源、去向和没做的理由；`kinds.ts` 由此推出 Base / Enhanced，`components.generated.ts` 由 `docs:components` 生成，不手改。
 - `apps/website/public/demos/`：`docs:demos` 的打包产物，不进仓库。`player-options.ts` 让页面认面板的 `?idiom=` / `?theme=`。
 - `apps/website/public/_nsh/`：打包产物共用的运行时与表（`browser.<hash>/`、启动与预取脚本、语法与数学表、按内容去重后的 wasm；每个 demo 只留差异部分）。`share-packaged.ts` 把各 app 的 `index.html` 指向 `../_nsh/`，`check:size` 守住单通道 450 MB 的预算。
-- `apps/showcase/`：展示应用。壳与场景用 `packages/ui` 重建，`nsh test apps/showcase` 测壳，首页 “See it running” 嵌入其打包产物。
-- `apps/gallery/`：原生行为测试与冒烟，不比截图。
-- `packages/cli/`：`init`、`add`、`list`、`view`、`diff`、`build`、`serve`。
+- `apps/showcase/`：展示应用。壳与场景用 `packages/ui` 重建，只用产品公开的组件与 `lib/` 模块，`nsh test apps/showcase` 测壳，首页 “See it running” 嵌入其打包产物。
+- `apps/gallery/`：原生行为测试与冒烟，不比截图。部件按 `<testID>-<part>` 找。- `packages/cli/`：`init`、`add`、`list`、`view`、`diff`、`build`、`serve`。
 - 根 `nsh.json`：TSX `nshm` 清单。`version` 与 `packages/cli/package.json` 相同，`bun run catalog` 按 CLI 版本重写它。`exports` 覆盖 `shadcn-nsh`、主题和每个 `registry:ui` 组件。
 - `scripts/registry/catalog.ts`：读写 `registry.json` 的唯一入口，并生成 `catalog.generated.ts` 与根 `nsh.json`（不手改）。
 - `scripts/` 按职能分目录：`lint/`（UI 静态检查与演示覆盖）、`theme/`（主题构建、对比度、不变量、语义表与 diff）、`registry/`（目录、构建与安装端到端）、`scaffold/`（新组件脚手架与模板）、`docs/`（组件 API 表）、`release/`（发版校验）。
@@ -47,6 +65,7 @@ flowchart TD
   nsh["nsh"]
   demos["apps/website/demos"]
   gallery["apps/gallery"]
+  showcase["apps/showcase"]
   site["apps/website"]
   registry["registry.json → public/r"]
   cli["packages/cli"]
@@ -55,8 +74,8 @@ flowchart TD
   ui --> theme
   ui & lib --> base --> nsh
   theme --> nsh
-  demos & gallery --> ui
-  site -. 嵌入打包产物 .-> demos
+  demos & gallery & showcase --> ui
+  site -. 嵌入打包产物 .-> demos & showcase
   ui & lib & theme & locales -. registry:build .-> registry
   cli -. 读取 .-> registry
 ```
@@ -111,6 +130,7 @@ _Avoid_: `theme.id === "apple"` 或单看 `platform.os === "ios"` 就换控件�
 | **循环动画随减弱动态** | 类里声明了 `animate-*`（`animate-none` 除外）就带 `motion-reduce:animate-none`；`animate()` 与样式里的循环动画读 `reduceMotion()`，减弱动态时留住静止的一笔。`ui-guards.test.ts`                                                                                                                                                         |
 | **props 不解构**       | 不写 `const { … } = props`，组件函数的首参不写对象模式：解构只读一次 getter，之后不再跟着变。在用处读 `props.x`，要分组用 `split()`。例外标 `// props: <原因>`。`check:ui`                                                                                                                                                               |
 | **分层与导出说明**     | `lib` 不 import 组件；组件只 import 另一个组件的公开部件与公开 look；`packages/ui` 不 import `apps/**`、`scripts/**`，不直接读主题文件；组件文件不重新导出 `lib/`。`*Look` / `*Sizes` / `*Classes` 默认不导出，公开 look 与其它例外逐条写在 `scripts/lint/ui-rules.ts` 的 `allowlist`，并写明理由。每个导出上方有 `/** … */`。`check:ui` |
+| **产品不为应用而写**   | `ui.yml` 的键是 `ui.<word>` 或 `ui.<组件>.<word>`；应用的 `locales/ui.yml` 是指向它的符号链接，应用自己的键不用 `ui.`；`packages/ui` 不写测试 id 字面量、不 import `apps/`。`boundary.test.ts`（`test:unit`）                                                                                                                            |
 
 **`class` 与 `style`。** `style` 优先于 `class`。根节点透传 `class` 与 `classList`。布局和静态微调用 `class`；要盖过主题或跟着状态走的，用 `style`。
 
@@ -120,7 +140,7 @@ _Avoid_: `theme.id === "apple"` 或单看 `platform.os === "ios"` 就换控件�
 
 **Credit Line** 是来源标注，不是只读区：`Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.` 本库自己的组件没有这一行。
 
-不做：改 `nsh` / `nsh/base`；在组件里写颜色字面量；把演示适配层放进组件库或 registry；为旧 registry id 提供别名。
+不做：改 `nsh` / `nsh/base`；在组件里写颜色字面量；把演示适配层放进组件库或 registry；为某个应用在产品里加导出、props、测试 id、译文或桩；为旧 registry id 提供别名。
 
 ## 词汇
 

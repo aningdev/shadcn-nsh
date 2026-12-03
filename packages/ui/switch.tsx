@@ -308,7 +308,7 @@ function knobFeedbackClasses(g: ResolvedSwitchGeometry, disabled: boolean): stri
 }
 
 /**
- * The gallery's switch, as the props of `Switch`'s parts (spread them:
+ * NSH Gallery's switch, as the props of `Switch`'s parts (spread them:
  * `<Switch {...switchLook(() => on())}>`): track, knob geometry, border, and
  * hover/press knob feedback come from the theme's `switch.*` slots (`geometry`). `on` is the
  * value the app owns: the knob follows it, from a press or from elsewhere.

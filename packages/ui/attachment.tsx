@@ -259,7 +259,6 @@ export function AttachmentTrigger(props: AttachmentTriggerProps) {
 }
 
 // Shared attachment primitives
-// Demos size an icon with `attachmentGlyph`.
 
 /** The gaps and sizes of an attachment, by `size`. Its corners and title size are not here: a theme
  * is read where the frame is drawn (`corners`, `density`), never into a module's constant. */

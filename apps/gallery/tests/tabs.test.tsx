@@ -36,12 +36,12 @@ test("a tab added by If can be chosen through the same list", async () => {
 test("a list that switches to line after mount gets its rule, and loses it again", async () => {
   const app = await open("./tabs.fixture.tsx");
 
-  expect(app.layout("id:tabs-rule")).toBeNull();
+  expect(app.layout("id:switched-rule")).toBeNull();
   await app.press("role:button[Toggle variant]");
   await app.waitUntil(() => app.texts().includes("variant:line"));
-  expect(app.layout("id:tabs-rule")).not.toBeNull();
+  expect(app.layout("id:switched-rule")).not.toBeNull();
 
   await app.press("role:button[Toggle variant]");
   await app.waitUntil(() => app.texts().includes("variant:default"));
-  expect(app.layout("id:tabs-rule")).toBeNull();
+  expect(app.layout("id:switched-rule")).toBeNull();
 });

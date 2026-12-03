@@ -52,7 +52,7 @@ export function RefreshIndicator(props: RefreshIndicatorProps) {
   );
 }
 
-// Shared refresh-indicator primitive: gallery and the demos read `REFRESH_INDICATOR_HEIGHT`.
+// Shared refresh-indicator primitive
 
 /** How tall the indicator is unless told otherwise: where a pull refreshes, and the room it keeps. */
 export const REFRESH_INDICATOR_HEIGHT = 72;

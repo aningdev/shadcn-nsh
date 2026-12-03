@@ -31,7 +31,7 @@ import { disabledStyle } from "./lib/feedback";
 import { selectionHaptic } from "./lib/haptics";
 import { Icon, type IconSource } from "./lib/icons";
 import { controlSize } from "./lib/sizes";
-import { joinClass, type Live, read } from "./lib/utils";
+import { joinClass, type Live, partTestID, read } from "./lib/utils";
 
 /** Pill track (`default`) or underlined (`line`) tab list. */
 export type TabsListVariant = "default" | "line";
@@ -186,7 +186,10 @@ export function TabsList(props: TabsListProps) {
   return (
     <If when={variant() === "line"} else={list}>
       <View style={{ alignSelf: "stretch" }}>
-        <View testID="tabs-rule" style={underlineTabsLook({ orientation }).rule} />
+        <View
+          testID={partTestID(props.testID, "rule")}
+          style={underlineTabsLook({ orientation }).rule}
+        />
         {list}
       </View>
     </If>

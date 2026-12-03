@@ -126,7 +126,7 @@ function App() {
       />
       {/* The choice box as a radio ring draws it: its size, the empty well's face and the dot. */}
       <RadioRing testID="choice-box" on={false} />
-      <RadioRing testID="choice-on" markTestID="choice-dot" on />
+      <RadioRing testID="choice-on" on />
       {/* The recipe's face itself, for the test to compare the drawn well against. */}
       <View
         testID="choice-face"
@@ -135,7 +135,7 @@ function App() {
       {/* The underlined strip, drawn: a tab the theme's tab height, the hairline under it the
           theme's `line`. */}
       <Tabs defaultValue="one">
-        <TabsList variant="line">
+        <TabsList testID="tabs-line" variant="line">
           <TabsTrigger value="one" testID="tabs-line-tab">
             One
           </TabsTrigger>
