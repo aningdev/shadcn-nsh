@@ -1,7 +1,7 @@
 // An image viewer: one image full screen over the media ground, fitted, pinched, panned and
 // swiped away.
 
-import type { TextStyle, ViewStyle } from "nsh";
+import type { TextStyle, ViewStyle, WheelEvent } from "nsh";
 import {
   createAnimatedValue,
   effect,
@@ -19,6 +19,7 @@ import { IconButton } from "./button";
 import { Dialog, DialogContent, dialogPage, type DialogContentProps } from "./dialog";
 import { Icon, X } from "./lib/icons";
 import { backdrop } from "./lib/popup";
+import { tooltipBubble } from "./tooltip";
 
 /** The image a viewer shows: what `TextView`'s `onImagePress` reports. */
 export type ImageViewerImage = {
@@ -136,6 +137,19 @@ export function ImageViewer(props: ImageViewerProps) {
     });
   };
 
+  // Windows and most browsers report a touchpad pinch as Control + wheel, and Ctrl / Cmd + a mouse
+  // wheel zooms as well; the point under the pointer stays under it.
+  const wheelZoom = (e: WheelEvent) => {
+    if (!e.modifiers.control && !e.modifiers.platform) return;
+    const step = e.deltaMode === "lines" ? WHEEL_LINE_ZOOM : WHEEL_POINT_ZOOM;
+    const next = Math.max(1, Math.min(MAX_ZOOM, atScale() * Math.exp(-e.delta.y * step)));
+    const v = viewport();
+    const dx = e.position.x - v.width / 2;
+    const dy = e.position.y - v.height / 2;
+    const k = next / atScale();
+    settle({ scale: next, x: dx - (dx - atX()) * k, y: dy - (dy - atY()) * k });
+  };
+
   return (
     <Dialog open={!!props.image} onOpenChange={({ open }) => !open && props.onClose()}>
       <DialogContent
@@ -152,6 +166,7 @@ export function ImageViewer(props: ImageViewerProps) {
             viewport.set({ width: bounds.size.width, height: bounds.size.height })
           }
           pinch={{ scale }}
+          onWheel={wheelZoom}
           pan={{ x, y }}
           onPinchEnd={async () => settle({ scale: await scale.getValue(), x: atX(), y: atY() })}
           onPanEnd={(e) => {
@@ -193,6 +208,7 @@ export function ImageViewer(props: ImageViewerProps) {
           <View style={look.closeCorner()}>
             <IconButton
               accessibilityLabel="Close"
+              tooltip={tooltipBubble("Close")}
               size="sm"
               onPress={props.onClose}
               style={look.close()}
@@ -269,6 +285,9 @@ const imageViewerLook: ImageViewerLook = {
 /** The deepest zoom, and where a double tap zooms in to. */
 const MAX_ZOOM = 4;
 const DOUBLE_TAP_ZOOM = 2.5;
+/** Zoom per point of a touchpad's Control + wheel, and per line of a mouse wheel's notch. */
+const WHEEL_POINT_ZOOM = 0.01;
+const WHEEL_LINE_ZOOM = 0.05;
 /** Two taps this close in time (ms) are a double tap. */
 const DOUBLE_TAP_MS = 300;
 /** A drag this far down (points) at 1× closes the viewer. */

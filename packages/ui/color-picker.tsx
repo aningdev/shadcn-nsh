@@ -51,6 +51,7 @@ import { useCopied } from "./lib/state";
 import { joinClass, type Live, read } from "./lib/utils";
 import { menuItemLabel, menuItemLook, menuItemNote, menuItemSize, menuPopup } from "./menu";
 import { Picker } from "./select";
+import { tooltipBubble } from "./tooltip";
 
 /** Props of `ColorFields`. */
 export interface ColorFieldsProps {
@@ -275,13 +276,15 @@ export function ColorCopy(props: {
 }) {
   const [, rest] = split(props, ["name", "text", "class", "classList", "style"]);
   const { copied, mark } = useCopied();
+  const label = () => (copied() ? "Copied" : `Copy ${props.name.toLocaleLowerCase()}`);
   return (
     <IconButton
       {...rest}
       class={props.class}
       classList={props.classList}
       style={props.style}
-      accessibilityLabel={copied() ? "Copied" : `Copy ${props.name.toLocaleLowerCase()}`}
+      accessibilityLabel={label()}
+      tooltip={tooltipBubble(label())}
       onPress={() => {
         void Clipboard.writeText(props.text());
         mark();

@@ -24,6 +24,7 @@ import {
   surfaceBorderWidth,
 } from "../theme";
 import { Icon, PanelLeft } from "./lib/icons";
+import { tooltipBubble } from "./tooltip";
 
 export type { ColumnVisibility };
 
@@ -162,6 +163,8 @@ export function SplitViewTrigger(props: SplitViewTriggerProps) {
   const parent = SplitViewContext();
   const threeColumns = () => parent?.threeColumns() ?? false;
   const shown = () => sidebarShown(props.columnVisibility, threeColumns());
+  const label = () =>
+    props.accessibilityLabel ?? (shown() ? "Hide the sidebar" : "Show the sidebar");
   const look = splitViewTriggerLook;
   const [, rest] = split(props, [
     "columnVisibility",
@@ -184,9 +187,8 @@ export function SplitViewTrigger(props: SplitViewTriggerProps) {
         });
       }}
       role="button"
-      accessibilityLabel={
-        props.accessibilityLabel ?? (shown() ? "Hide the sidebar" : "Show the sidebar")
-      }
+      accessibilityLabel={label()}
+      tooltip={props.tooltip ?? tooltipBubble(label())}
       accessibilityState={{ selected: shown() }}
       hitSlop={6}
       hoverStyle={look.hoverStyle()}

@@ -45,6 +45,8 @@ bun run new:component <id> --view [--family]
 - 字符串 children 渲染成带 look 字体的 `Text`，其余原样。函数 child（`<View>{() => …}</View>`）是一次响应式插入，只重跑它读到的值。需要自己的状态或 cleanup 的部分写成组件。读 `props.children` 的函数 child 只有门户的内容构建函数，并带 `children-lint: <原因>`。
 - **主题在绘制时读。** 模块顶层不读主题。look 的成员写成 getter，或直接在 JSX / `style` 里读。不带参数的 look 写成模块级常量对象（`const xLook: XLook = { get … }`），不写每次调用都新建对象的工厂。组件体里的 `const h = controlHeight.md` 只读一次，换主题后留在旧值。
 - **几何走刻度。** 行高 `controlHeight.*`，图标 `iconSize.*`，边宽 `stroke.*`，圆角 `rounded()`，字号与字重走字体角色。同一行的按钮、图标按钮与字段取同一档高度，字段不另读 `metrics.hit`（见 [`theme.md`](theme.md) 的「控件槽位」）。控件外观从主题槽经 `lib` 解开（`fieldLook()`、`choiceLook()`、`switchLook()` 等）。不按主题名分支。刻度上没有的数字就地注释来源。
+- **平台差异先用平台属性对象。** 元素自己已按平台分的属性写成 `ios={{…}}` / `android={{…}}` / `desktop={{…}}` / `web={{…}}`，只发当前平台那一个，不写 `platform.ios ? … : …`。`platform.*` 只留给结构、颜色、圆角与密度真的不同的地方，并在该处写明为什么。
+- **提示用 `tooltip` 属性，不自己记悬停。** `tooltip` 接元素：传 `tooltipBubble("Copy")`（`tooltip.tsx`），传字符串只会浮出一段裸文字。桌面悬停 0.5 秒、任意设备键盘聚焦时由元素自己显示，Escape 收起，所以不按 `platform.desktop` 关掉，不写悬停计时器。只有图标的按钮既有 `accessibilityLabel` 也有提示，两者同一个词；组件把调用方给的 `tooltip` 放在默认之前。只换外观的悬停写在 state 样式或 `group-hover:` 里；`onMouseEnter` 留给要坐标或要跨过边界的行为，并在那行注释为什么。
 - **宽度随容器，形态随设备。** `platform.desktop` 只决定命中区、hover、快捷键与密度。宽度是流式的：理想宽度加容器上限（`w-[342px] max-w-full`、`width: 340, maxWidth: "100%"`），格子与列平分可用宽度，不各自写死。确需固定的（侧栏的列框、弹出层的最小宽度）标 `// fixed: <原因>`（`check:ui`）。
 - **密度随设备，结构不随。** 指针与触屏只差密度：命中区、hover 与按下、控件与行的高、内边距、间距、图标与字号；结构、颜色与圆角不因指针改。密度值先找刻度——控件高 `controlHeight.*` / `metrics.height`，图标 `iconSize.*`，页面与控件间距 `metrics.density` / `metrics.control`，列表 `itemSpacing`，字号与字重走字体角色——刻度上有一个在两档都相符的值就用它。刻度上没有（按钮各档的 12/13/14 与 14/15/17 就没有哪个角色同时对上两档），或角色与两档对不上时，值留在原地并注明来源：同一行或上一行写 `// density: <来源>`，写成命名常量的在它的文档注释里说明。来源是平台规范、上游实现，还是本库自己的取值。
 - **时长走 `motion.*`。** 状态过渡用 `motion.state`，浮层入场用主题的入场预设。样式路径展开 `cssMotion(motion.state)`，减弱动态时把 `transitionProperty` 设为 `"none"`；类路径用 `motionClass("colors" | "transform" | "opacity" | "all")`。不写 `duration-N`、`hover:scale-N`、`active:scale-N` 或 `active:opacity-N`。循环动画留常量并注释原因。
@@ -177,6 +179,8 @@ bun run new:component <id> --view [--family]
 `Log` 的 `grow` 默认在并排时吃掉检查器剩下的高度。页面级的一条日志在窄窗口不伸、在宽窗口跟着长。页面内容高于窗口时滚动。预览框固定为手机 390 × 640、桌面 1024 × 640（列宽不够时只收窄），不随内容伸缩。切换布局会重载 frame（idiom 在启动时定下）；主题变化发给运行中的应用（`apps/website/scripts/player-options.ts`）。
 
 照片在 `photos.ts` 与 `avatar-data.ts`，只供演示。页面先 `Image.prefetch`，全部到位后再画。
+
+演示是会被复制走的样例，组件的写法规则同样适用：提示、悬停、按下与平台属性照上文写，不因为 `check:ui` 不读 `apps/showcase` 就放宽。
 
 **窄屏。** `bun run check:narrow` 在 320 × 2000 下截每页首帧到 `shots/narrow/<id>.png`，页面右边 16 点必须是空白。写演示时：固定宽度同时写 `maxWidth: "100%"`；行里的文字列写 `flexShrink: 1, minWidth: 0`；一行放不下的块用 `flexWrap: "wrap"` 或 `axis="block"`。占满整屏、自带边距的演示登记在 `scripts/lint/narrow.ts` 的 `FILLS_THE_SCREEN`，并写明理由。
 

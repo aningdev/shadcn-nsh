@@ -512,23 +512,22 @@ function Shortcuts() {
 /** A context menu on a right click (desktops: `Menu.popup`). */
 function ContextMenu() {
   const chosen = signal("");
-  const menu = () =>
-    Menu.popup([
-      { label: "Copy", icon: iconImage(Copy), onSelect: () => chosen.set("Copy") },
-      { label: "Paste", icon: iconImage(ClipboardPaste), disabled: true },
-      {
-        label: "Share",
-        icon: iconImage(Share2),
-        submenu: [
-          { label: "Mail", icon: iconImage(Mail), onSelect: () => chosen.set("Share > Mail") },
-        ],
-      },
-    ]);
+  const items = () => [
+    { label: "Copy", icon: iconImage(Copy), onSelect: () => chosen.set("Copy") },
+    { label: "Paste", icon: iconImage(ClipboardPaste), disabled: true },
+    {
+      label: "Share",
+      icon: iconImage(Share2),
+      submenu: [
+        { label: "Mail", icon: iconImage(Mail), onSelect: () => chosen.set("Share > Mail") },
+      ],
+    },
+  ];
   return (
     <Card title="Context menu" subtitle="nsh/desktop · right click">
       <View
         testID="menu-target"
-        onContextMenu={() => void menu()}
+        onContextMenu={(e) => void Menu.popup(items(), e.pagePosition)}
         style={{
           height: 72,
           borderRadius: 12,

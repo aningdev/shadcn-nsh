@@ -35,6 +35,7 @@ import {
 } from "./lib/icons";
 import { compactSinkClass, motionClass } from "./lib/motion";
 import { joinClass } from "./lib/utils";
+import { tooltipBubble } from "./tooltip";
 
 /** An emoji as the picker hands it over (`onSelect`, `renderItem`), from `nsh/base`. */
 export type { EmojiEntry };
@@ -123,7 +124,7 @@ export function EmojiTabs(props: {
             selected={props.group === g().id}
             onPress={() => props.onPress(g().id)}
             accessibilityLabel={g().label}
-            tooltip={platform.desktop ? g().label : undefined}
+            tooltip={tooltipBubble(g().label)}
             class={`hover:bg-surface items-center justify-center rounded-(--radius-md) ${focusRingClass()} ${platform.desktop ? "h-8 w-8 shrink" : "h-11 flex-1"}`}
           >
             {terminal ? (

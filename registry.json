@@ -1069,7 +1069,7 @@
       "type": "registry:ui",
       "title": "Carousel",
       "description": "Snapping slides with round arrows and a traveling dot pill.",
-      "registryDependencies": ["feedback", "icons", "motion", "theme", "utils"],
+      "registryDependencies": ["feedback", "icons", "motion", "theme", "tooltip", "utils"],
       "files": [
         {
           "path": "packages/ui/carousel.tsx",
@@ -1288,7 +1288,7 @@
       "type": "registry:ui",
       "title": "DockArea",
       "description": "Dockable workspace chrome: tabs, splits, and edge docks.",
-      "registryDependencies": ["feedback", "motion", "resizable", "theme", "utils"],
+      "registryDependencies": ["feedback", "motion", "resizable", "theme", "tooltip", "utils"],
       "files": [
         {
           "path": "packages/ui/dock-area.tsx",
@@ -1330,7 +1330,7 @@
       "type": "registry:ui",
       "title": "Emoji picker",
       "description": "Gallery look for nsh/base EmojiPicker: tabs, search, tones and preview.",
-      "registryDependencies": ["feedback", "icons", "motion", "theme", "utils"],
+      "registryDependencies": ["feedback", "icons", "motion", "theme", "tooltip", "utils"],
       "files": [
         {
           "path": "packages/ui/emoji-picker.tsx",
@@ -1366,6 +1366,7 @@
         "popup",
         "theme",
         "toggle",
+        "tooltip",
         "utils"
       ],
       "files": [
@@ -1392,6 +1393,7 @@
         "select",
         "state",
         "theme",
+        "tooltip",
         "utils"
       ],
       "files": [
@@ -1673,7 +1675,7 @@
       "type": "registry:ui",
       "title": "NavStack",
       "description": "Pages pushed on a stack: the themed header a desktop draws, the system one a phone shows.",
-      "registryDependencies": ["button", "icons", "theme", "utils"],
+      "registryDependencies": ["button", "icons", "theme", "tooltip", "utils"],
       "files": [
         {
           "path": "packages/ui/nav-stack.tsx",
@@ -1687,7 +1689,7 @@
       "type": "registry:ui",
       "title": "SplitView",
       "description": "Columns of navigation stacks, with the column header and the sidebar button in the theme's look.",
-      "registryDependencies": ["icons", "theme"],
+      "registryDependencies": ["icons", "theme", "tooltip"],
       "files": [
         {
           "path": "packages/ui/split-view.tsx",
@@ -1701,7 +1703,7 @@
       "type": "registry:ui",
       "title": "CodeBlock",
       "description": "Code, a command's output or a log in a block, with a title, a copy button, line numbers and a footer.",
-      "registryDependencies": ["button", "icons", "sizes", "state", "theme", "utils"],
+      "registryDependencies": ["button", "icons", "sizes", "state", "theme", "tooltip", "utils"],
       "files": [
         {
           "path": "packages/ui/code-block.tsx",
@@ -1715,7 +1717,7 @@
       "type": "registry:ui",
       "title": "ImageViewer",
       "description": "One image full screen over a dimmed ground, fitted, with pinch to zoom, drag to pan and swipe down to close.",
-      "registryDependencies": ["button", "dialog", "icons", "popup", "theme"],
+      "registryDependencies": ["button", "dialog", "icons", "popup", "theme", "tooltip"],
       "files": [
         {
           "path": "packages/ui/image-viewer.tsx",
@@ -1766,7 +1768,7 @@
       "type": "registry:ui",
       "title": "TitleBar",
       "description": "The bar that drags a desktop window, the window buttons a frameless one draws for itself, and the edges that resize it.",
-      "registryDependencies": ["icons", "motion", "theme", "utils"],
+      "registryDependencies": ["icons", "motion", "theme"],
       "files": [
         {
           "path": "packages/ui/title-bar.tsx",
