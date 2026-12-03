@@ -25,9 +25,10 @@ export type BreadcrumbProps = ViewProps & {
 
 /**
  * The trail's steps: a wrapping row. Every `nsh` view prop passes through; `style` goes over the
- * look's. No `role="list"`: `nsh` has no `listitem` role, so the steps could not be its items and
- * a list without items is worse for a screen reader than a plain row (`ItemGroup` makes the same
- * call).
+ * look's. No `role="list"` and no `web={{ element: "ul" }}`: `nsh` has no `listitem` role, so on
+ * the screens that read one the steps could not be its items and a list without items is worse
+ * for a screen reader than a plain row. The web needs no role for a `ul` and no `li` to make one,
+ * so `ItemGroup` draws those (its doc says why it draws `role="list"` as well).
  */
 export type BreadcrumbListProps = ViewProps;
 

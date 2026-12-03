@@ -111,7 +111,8 @@ export type SheetFooterProps = Omit<ViewProps, "children"> & {
  * A sheet's title, in `DialogTitle`'s type: 17 points with a pointer, 20 on a touch screen. A
  * string title also names the sheet's dialog for screen readers, unless `SheetContent` has an
  * `accessibilityLabel` of its own. An element child is drawn as given, so the text props do not
- * reach it.
+ * reach it. It reads as a heading (`role="header"` at `accessibilityLevel` 2, the panel being one
+ * region of the window); a `role` or an `accessibilityLevel` the app gives wins.
  */
 export type SheetTitleProps = Omit<TextProps, "children"> & {
   children?: string | JSX.Element;
@@ -263,18 +264,28 @@ export function SheetFooter(props: SheetFooterProps) {
 }
 
 /**
- * A sheet's title, in `DialogTitle`'s type. A string title also names the sheet's dialog for
- * screen readers, unless `SheetContent` has an `accessibilityLabel` of its own.
+ * A sheet's title, in `DialogTitle`'s type, a heading at level 2 unless the app says otherwise. A
+ * string title also names the sheet's dialog for screen readers, unless `SheetContent` has an
+ * `accessibilityLabel` of its own.
  */
 export function SheetTitle(props: SheetTitleProps) {
   const ctx = useSheet();
-  const [, rest] = split(props, ["children", "class", "classList", "style"]);
+  const [own, rest] = split(props, [
+    "role",
+    "accessibilityLevel",
+    "children",
+    "class",
+    "classList",
+    "style",
+  ]);
   const kids = props.children;
   const text = typeof kids === "string" ? kids : null;
   if (ctx.title() !== text) ctx.setTitle(text);
   return (
     <AsText
       {...rest}
+      role={own.role ?? "header"}
+      accessibilityLevel={own.accessibilityLevel ?? 2}
       class={joinClass(undefined, props.class)}
       classList={props.classList}
       style={[dialogTitle(), props.style ?? null]}

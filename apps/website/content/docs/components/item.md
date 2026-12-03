@@ -63,8 +63,10 @@ The examples draw icons with `Icon` from `lib/ui/icons`; see [Icons](../icons) f
 </ItemGroup>
 ```
 
-`ItemGroup` is a `role="list"` column of rows, `density.gap` apart; `ItemSeparator` is the hairline
-between them. `Item` is the row: `ItemMedia` before its content, `ItemContent` for the title and
+`ItemGroup` is a `role="list"` column of rows, `density.gap` apart, and on the web a `ul` of
+`li` rows (`web={{ element }}` overrides either); `ItemSeparator` is the hairline between them.
+`ItemTitle` reads as a heading at level 3 — a row sits under the card or page its group is in — so
+a screen reader can jump from one row to the next; `role` and `accessibilityLevel` you pass win. `Item` is the row: `ItemMedia` before its content, `ItemContent` for the title and
 the note, `ItemActions` for its controls. `ItemHeader` and `ItemFooter` are lines across the whole
 row — a header above the content, a footer under it.
 
@@ -151,11 +153,11 @@ say what the icon means.
 
 An `Item` is layout only: it draws a row and takes no presses, so the container decides what a row
 does. For a row that is a control — hover fill, keyboard focus, disabled — use the same content on
-`listRow` instead, or wrap it in a view with `onPress` and `role="button"`. `ItemGroup` is
-`role="list"`, but NSH has no `listitem` role, so an `Item` is a plain view and a reader moves
-through its text element by element: when the rows can be pressed, mark the pressable view
-`role="button"` and give it an `accessibilityLabel` that says the whole row (or use `listRow`,
-which does).
+`listRow` instead, or wrap it in a view with `onPress` and `role="button"`. `Item` carries no role:
+NSH has no `listitem` role, so on the screens that read one an item is a plain view and a reader
+moves through its text element by element, while on the web `ItemGroup` and `Item` are a `ul` and
+its `li`s. When the rows can be pressed, mark the pressable view `role="button"` and give it an
+`accessibilityLabel` that says the whole row (or use `listRow`, which does).
 
 ```tsx
 <View role="button" onPress={() => open(item)} {...listRow()}>
@@ -213,12 +215,12 @@ The heading is the app's: a row of the letter and its count on `colors.card`, 34
 
 | Part              | Props                                                                           | Description                                                                             |
 | ----------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `ItemGroup`       | every view prop                                                                 | `role="list"`, a column `density.gap` apart                                             |
-| `ItemSeparator`   | every view prop                                                                 | A hairline, 4 points above and below                                                    |
-| `Item`            | `variant`: `"default"`, `"outline"` or `"muted"`; `size`: `"default"` or `"sm"` | The row                                                                                 |
+| `ItemGroup`       | every view prop                                                                 | `role="list"`, a column `density.gap` apart; a `ul` on the web                          |
+| `ItemSeparator`   | every view prop                                                                 | A hairline, 4 points above and below; a `li` with `role="none"` on the web              |
+| `Item`            | `variant`: `"default"`, `"outline"` or `"muted"`; `size`: `"default"` or `"sm"` | The row; a `li` on the web                                                              |
 | `ItemMedia`       | `variant`: `"default"`, `"icon"` or `"image"`                                   | What sits before the content                                                            |
 | `ItemContent`     | every view prop                                                                 | A column that takes the room the row leaves                                             |
-| `ItemTitle`       | every text prop                                                                 | The label's size, medium, in the text colour                                            |
+| `ItemTitle`       | every text prop                                                                 | The label's size, medium, in the text colour; a heading at level 3                      |
 | `ItemDescription` | every text prop                                                                 | A step quieter, muted, two lines (`numberOfLines: 2`); a reader hears the text it shows |
 | `ItemActions`     | every view prop                                                                 | A row, 8 points apart                                                                   |
 | `ItemHeader`      | every view prop                                                                 | A line across the row, above the content                                                |

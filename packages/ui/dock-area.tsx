@@ -91,9 +91,10 @@ export function DockTab(props: {
   /** The test id on the tab. */
   testID?: string;
   /**
-   * The tab can be closed: it draws a close button that calls this. With a pointer it sits at the
-   * tab's end, faded in while the pointer is on the tab; a touch screen keeps it beside the title,
-   * on the shown tab; a terminal sets it beside the title, shown while the pointer is on the tab.
+   * The tab can be closed: it draws a close button that calls this. With a pointer it sits over
+   * the tab's end, faded in while the pointer is on the tab; a touch screen keeps it beside the
+   * title, on the shown tab alone; a terminal sets it beside the title, shown while the pointer is
+   * on the tab (`dockTabCloseClass` spells the three out).
    */
   onClose?: () => void;
   /** What screen readers say for the close button.
@@ -134,6 +135,8 @@ export function DockTab(props: {
         {props.title}
       </Text>
       {props.children}
+      {/* Every tab's close button with a pointer, the shown tab's alone on a touch screen: a tap on
+          another tab should select it, not close it by accident. */}
       <If when={props.onClose != null && (platform.desktop || props.active)}>
         <BaseButton
           accessibilityLabel={props.closeAccessibilityLabel ?? `Close ${props.title}`}
@@ -256,10 +259,23 @@ export function DockArea(props: DockAreaProps) {
 // Private helpers & looks
 
 /**
- * A `DockTab`'s close button (`class`), its glyph `×` in the muted text color: with a pointer it
- * fades in over the tab's end while the pointer is on the tab; a touch screen keeps it beside the
- * title; a terminal's tab, with no room at its end, sets it beside the title, shown while the
- * pointer is on the tab.
+ * A `DockTab`'s close button (`class`), its glyph `×` in the muted text color. Where it goes and
+ * when it shows follow the platform's own tab strips:
+ *
+ * - With a pointer, it sits over the tab's trailing edge (`absolute right-1 top-2`) and fades in
+ *   while the pointer is on the tab (`opacity-0 group-hover:opacity-100`, the tab being the
+ *   hover group). Absolute, so the button takes no room in the row: the title keeps its full
+ *   width, the fade moves nothing, and a tab is as wide with the pointer on it as without. Its
+ *   own `hover:bg-surface` reads against the tab's fill as the tab does.
+ * - A touch screen has no hover to bring a faded button in, so it sits in the row beside the
+ *   title (`-mr-1.5` pulls it out to the tab's edge) and is always visible.
+ * - A terminal has no room past the title, so its button is in the row too; there a pointer can
+ *   arrive (a mouse in a terminal emulator), so it fades in on the tab's hover as the pointer's
+ *   does, with no fill of its own.
+ *
+ * Which tabs draw it is the other half of the convention (`DockTab`'s `onClose`): a pointer shows
+ * every tab's, since one can be closed without looking at it first; a touch screen shows only the
+ * active tab's, so a tap on any other tab selects it instead of closing it by accident.
  */
 const dockTabCloseClass = (): string =>
   terminal

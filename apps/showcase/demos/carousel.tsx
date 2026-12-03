@@ -110,7 +110,11 @@ function rotation(count: number, ms: number, onTick?: (index: number) => void) {
           : held()
             ? "On hold"
             : "Playing",
-    /** The pointer's half: on a view around the carousel. */
+    /**
+     * The pointer's half: on a view around the carousel. Hover here is behavior — the timer holds
+     * while the pointer is on the slides — not a look: what a carousel looks like under the pointer
+     * is a state style or a `group-hover:` class.
+     */
     hover: {
       onMouseEnter: () => hovered.set(true),
       onMouseLeave: () => hovered.set(false),

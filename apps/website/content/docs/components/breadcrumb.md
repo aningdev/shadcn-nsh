@@ -131,7 +131,9 @@ of [`nsh` Text](https://nsh.dev/elements/text) on `BreadcrumbPage`; `BreadcrumbL
 
 The trail is a `navigation` landmark named `"Breadcrumb"`; the rows under it carry no role. `nsh`
 has no `listitem` role, so `BreadcrumbList` is not a `list` either: a list whose children are not
-its items reads worse than a plain row, and `ItemGroup` makes the same call.
+its items reads worse than a plain row, and the steps could not be its items on any platform that
+reads one. (`ItemGroup` draws `role="list"` and, on the web, a `ul` with `li` rows, where the
+browser supplies the items.)
 
 | Part                  | Props                                  | Description                                                                          |
 | --------------------- | -------------------------------------- | ------------------------------------------------------------------------------------ |
