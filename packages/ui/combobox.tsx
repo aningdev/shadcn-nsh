@@ -68,7 +68,7 @@ import {
   triggerPadding,
 } from "./lib/listbox";
 import { cssMotion } from "./lib/motion";
-import { narrowWindow } from "./lib/sizes";
+import { BAR_TEXT_CAP, capsuleHeight, narrowWindow } from "./lib/sizes";
 import {
   createItemRegistry,
   createOpenState,
@@ -409,7 +409,9 @@ export function ComboboxChip(props: ComboboxChipProps) {
       style={[look.style, pop?.style ?? null, props.style ?? null]}
     >
       {props.lead ?? null}
-      <Text style={look.textStyle}>{title()}</Text>
+      <Text style={look.textStyle} maxFontSizeMultiplier={BAR_TEXT_CAP}>
+        {title()}
+      </Text>
       <If when={showRemove()}>
         <BaseButton
           accessibilityLabel={`Remove ${title()}`}
@@ -832,8 +834,17 @@ interface ChipLookOptions {
 const chipHeight = pointer ? 20 : 28;
 
 /**
+ * A chip's height at the user's text size: the rest height grown by the same step its label is capped
+ * at, so the chip never cuts its word.
+ */
+function chipBoxHeight(): number {
+  return capsuleHeight(chipHeight, BAR_TEXT_CAP);
+}
+
+/**
  * A chip's look, shadcn/ui's: one chosen value as a badge inside the field (`badge.field`), flat,
- * on the slot's ground and edge, with its corner; the label in the badge's size and weight. `lead`
+ * on the slot's ground and edge, with its corner; the label in the badge's size and weight, stopped
+ * at `BAR_TEXT_CAP` with the chip growing to hold it. `lead`
  * goes at the start, the remove button at the end: a square as tall as the chip, its mark in the
  * text color at half strength, whole under the pointer (a terminal's mark is text, so that part
  * draws it). A disabled chip dims to half.
@@ -858,12 +869,13 @@ function chipLook(o?: ChipLookOptions) {
       }
       // density: the badge's own 6-point text room with a pointer, 8 on touch.
       const textPad = pointer ? 6 : 8;
+      const boxHeight = chipBoxHeight();
       return {
         ...face,
-        height: chipHeight,
+        height: boxHeight,
         paddingStart: hasLead ? 2 : textPad,
         paddingEnd: removable ? 0 : textPad,
-        ...rounded(Math.min(chip.corner, chipHeight / 2)),
+        ...rounded(Math.min(chip.corner, boxHeight / 2)),
         borderWidth: chip.edge ? stroke.control : 0,
       };
     },
@@ -882,7 +894,8 @@ function chipLook(o?: ChipLookOptions) {
     get removeStyle(): ViewStyle | undefined {
       // Its mark sits 4 points nearer the label than the chip's gap.
       if (terminal) return undefined;
-      return { width: chipHeight, height: chipHeight, marginStart: -4 };
+      const boxHeight = chipBoxHeight();
+      return { width: boxHeight, height: boxHeight, marginStart: -4 };
     },
     get focusVisibleStyle(): ViewStyle {
       return feedback.focusRing();

@@ -208,6 +208,7 @@ const buttonGroupLook: ButtonGroupLook = {
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
+    // A word takes the least height its text needs; the frame grows with a larger system text size.
     minHeight: controlHeight.md,
     paddingHorizontal: terminal ? TERMINAL_COLUMN : 12,
     backgroundColor: colors.muted,

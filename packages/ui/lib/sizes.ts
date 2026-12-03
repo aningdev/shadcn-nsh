@@ -1,10 +1,11 @@
 // The sizes components and pages lay themselves out with: the page's density, the theme's sizes
-// for a list of controls, a pill's corner and the width below which the layout narrows.
+// for a list of controls, a text box's least height at the user's text size, and the width below
+// which the layout narrows.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import { computed, windowSize } from "nsh";
+import { computed, fontScale, windowSize } from "nsh";
 
-import { font, metrics, terminal, TERMINAL_COLUMN, TERMINAL_ROW } from "../../theme";
+import { font, metrics, terminal, TERMINAL_COLUMN, TERMINAL_ROW, type TypeRole } from "../../theme";
 
 /**
  * The page's density: compact with a pointer (desktops), roomier on a touch
@@ -109,6 +110,44 @@ export const controlSize = {
     return terminal ? terminalSizes.clear : metrics.icon.md;
   },
 };
+
+/**
+ * The most a fixed bar's text grows: 1.35. Apple's tab bar does not follow the system text size at
+ * all, and Android's 2.0 and WinUI's 2.25 are not followed whole by their own bars either; 1.35 is
+ * the one step every bar's text takes.
+ */
+export const BAR_TEXT_CAP = 1.35;
+
+/** The most a capsule under 12 points grows: 1.2, a badge's label. */
+export const CAPSULE_TEXT_CAP = 1.2;
+
+/**
+ * How far the user's text size grows a box, up to `cap`: `fontScale()` under a bar's `1.35` unless a
+ * smaller capsule asks for less. A `Text` in a box that cannot grow carries the same number as its
+ * `maxFontSizeMultiplier`, and the box takes the same step, so the two never part.
+ */
+export function textScaleCap(cap = BAR_TEXT_CAP): number {
+  return Math.min(fontScale(), cap);
+}
+
+/**
+ * A type role's line at the user's text size, up to `cap`: the least room a fixed box keeps for one
+ * line of that role. A box that may grow does not need it — it takes `minHeight` and the line itself
+ * grows it.
+ */
+export function scaledLine(role: TypeRole, cap = BAR_TEXT_CAP): number {
+  return Math.round(font.lineHeight(role) * textScaleCap(cap));
+}
+
+/**
+ * A capsule's height at the user's text size: its rest height grown by the step its label is capped
+ * at. At rest it is the rest height, so a user who left the system text size alone sees no change,
+ * and past the cap neither the label nor the capsule grows: the two keep their proportion, so a
+ * badge, a key or a chip never cuts its word.
+ */
+export function capsuleHeight(rest: number, cap = BAR_TEXT_CAP): number {
+  return Math.max(rest, Math.round(rest * textScaleCap(cap)));
+}
 
 /** The widest window that takes the phone's layout (a phone, or a narrow
  * desktop window), in points. */

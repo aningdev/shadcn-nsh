@@ -17,6 +17,7 @@ import {
   stroke,
 } from "../theme";
 import { cssMotion } from "./lib/motion";
+import { CAPSULE_TEXT_CAP, capsuleHeight } from "./lib/sizes";
 import { type Live, read } from "./lib/utils";
 
 /** A badge's variants: `default`, the tone's fill; `outline`, an edge in the tone's color. */
@@ -52,7 +53,8 @@ export type BadgeProps = Omit<ViewProps, "children"> & {
  * tone's tint in the tone's color, and as `variant="outline"` an edge in
  * the tone's color. `size` is the bar's height: 20, or 18 at `sm`. The
  * children are the label; `tone` is read where it is drawn, so a function
- * follows a value the app changes.
+ * follows a value the app changes. The label follows the system text size
+ * up to `CAPSULE_TEXT_CAP` and the capsule grows with it.
  */
 export function Badge(props: BadgeProps) {
   const [, rest] = split(props, ["children", "tone", "variant", "size", "style"]);
@@ -65,7 +67,7 @@ export function Badge(props: BadgeProps) {
       style={[
         {
           paddingHorizontal: terminal ? 0 : size().pad,
-          height: terminal ? TERMINAL_ROW : size().height,
+          height: terminal ? TERMINAL_ROW : capsuleHeight(size().height, CAPSULE_TEXT_CAP),
           ...rounded(control("badge").corner),
           justifyContent: "center",
           backgroundColor: outline()
@@ -83,8 +85,9 @@ export function Badge(props: BadgeProps) {
       ]}
     >
       <Text
-        // The pill is a fixed height: the text follows the system size, but only so far.
-        maxFontSizeMultiplier={1.2}
+        // The pill cannot grow far: the label follows the system size, but only so far, and the
+        // capsule takes the same step so the word is never cut.
+        maxFontSizeMultiplier={CAPSULE_TEXT_CAP}
         style={{
           fontSize: size().font,
           fontWeight: font.weight("label"),
