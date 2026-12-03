@@ -151,6 +151,10 @@ The root holds the value; an app can use the list without any panels and read th
 | `TabsContent` | `value`                                                       | The panel for one value, hidden (not unmounted) while another is selected                             |
 | `TabTitle`    | `name`, `selected`, `count`, `icon`, `underline`, `onWidth`   | The label to pair with a tab: the icon's two tints crossing over, a count in a capsule                |
 
+A `TabTitle` reports its label's width without the icon (`onWidth`), so one number serves whether the
+icon shows or not; the room an icon takes, `TAB_ICON_ROOM`, is what a row of tabs adds to it while it
+shows its icons whenever every title fits its share.
+
 ### Tabs
 
 <!-- api:Tabs -->

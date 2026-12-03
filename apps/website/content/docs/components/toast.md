@@ -102,6 +102,7 @@ Every prop of [`nsh/base` Toast](https://nsh.dev/elements/toast) passes through.
 | `toast.update`  | `(id, change) → boolean`                                                                  | Changes a toast in place. `null` clears `description`, `action` or `progress`          |
 | `toast.dismiss` | `(id?)`                                                                                   | Closes one toast, or every toast when `id` is omitted                                  |
 | `Toaster`       |                                                                                           | The stack at the foot of the window. Mount it once                                     |
+| `onToastEvent`  | `(listener: (event: ToastEvent) => void) => () => void`                                   | Hears every push, present, end, removal and expand; returns the unsubscribe            |
 
 The stack sits at the foot of the window, above the home indicator and above the software keyboard:
 a toast that arrives while a field has the keyboard still shows, and the overlay keeps the keyboard's
