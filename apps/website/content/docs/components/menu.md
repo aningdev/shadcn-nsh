@@ -164,6 +164,9 @@ A string child is the row's label and its name for screen readers; `accessibilit
 
 Looks are `menuItemLook`, `menuItemLabel`, `menuItemNote`, `menuItemGlyph`, `menuPopup`, `menuSeparator` and `menuHighlight`; `menuItemSize.height` is a row's least height, not its height; `SubmenuRow` and `SubmenuBack` draw a submenu's row and its touch back row. Every prop of [`nsh/base` Menu](https://nsh.dev/elements/menu) on `MenuContent` passes through except open state and `trigger`. There is no radio-group part: a `MenuGroup` holds the rows, and each `MenuRadioItem` carries its own `checked`. `MenuCheckboxItem` and `MenuRadioItem` are controlled only (nsh/base): the app owns `checked`, passes it back in `onChange`, and reads the row's choice from `onSelect`.
 
+`menuIsPopup()` answers what a menu drawn by hand asks before it lays its rows out: a popup at its
+trigger, or a sheet. Read it in a getter or a binding — an iPad's window can be resized across it.
+
 | Part               | Props                                                                                                                        | Description                                                                                                |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
 | `Menu`             | `open`, `defaultOpen`, `onOpenChange({ open, reason })`, `onOpen`, `onClose`, `onCancel`                                     | Open state and the trigger slot                                                                            |

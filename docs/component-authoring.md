@@ -27,7 +27,7 @@ bun run new:component <id> --view [--family]
 
 ## 三条原则
 
-**默认私有 Look。** `*Look`、`*Sizes`、`*Classes` 和内部几何函数不导出。只复用样式或几何的辅助放进 `packages/ui/lib/`。整个样式 API 给应用或另一个组件拼的公开 look（`buttonLook`、`menuItemLook`、`toggleSizes`）留在组件文件，并在 `scripts/lint/ui-rules.ts` 的 `allowlist` 里写明理由；`check:ui` 的 `private-look` 只放行这些。组件文件不重新导出 `lib/` 的声明（`lib-reexport`）。
+**默认私有 Look。** `*Look`、`*Sizes`、`*Classes` 和内部几何函数不导出。只复用样式或几何的辅助放进 `packages/ui/lib/`。整个样式 API 给应用或另一个组件拼的公开 look（`buttonLook`、`menuItemLook`、`toggleSizes`）留在组件文件，并在 `scripts/lint/ui-rules.ts` 的 `allowlist` 里写明理由；`check:ui` 的 `private-look` 只放行这些。组件文件不重新导出 `lib/` 的声明（`lib-reexport`）。导出一个值（不是类型，也不是 `nsh/base` 的重导出）的判据不是“应用读得到”，而是**别的文件读它，或文档页点它的名**：只被某个应用读、又没有页面提过的值，是为那个应用而留在产品里的东西（`docs/ARCHITECTURE.md` 的产品与应用）。`scripts/lint/exports.ts` 在单元测试里逐文件检查这条。
 
 **文件拆分。** 行数本身不是拆分的理由：一个组件一个文件，平台分叉也写在同一个文件里，大文件常是这两条的结果；拆文件会多出 registry id，是对外的改动。独立控制族拆成自己的文件。跨至少两个组件复用的原语归入 `packages/ui/lib/`。`lib/` 不 import 任何 `packages/ui/<component>`。
 

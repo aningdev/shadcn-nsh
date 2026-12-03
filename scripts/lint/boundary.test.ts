@@ -2,6 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { lstatSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { join, relative } from "node:path";
 
+import { unreadExports, valueExports } from "./exports";
+
 /**
  * `packages/ui` is what users install; the website demos, the showcase and the gallery are apps that
  * use it. Nothing in it is there for one of them: no part named for a test (a part's test id comes
@@ -103,5 +105,57 @@ describe("the library's parts", () => {
       /from\s+["'][^"']*\bapps\//.test(readFileSync(join(ui, file), "utf8")),
     );
     expect(reaching).toEqual([]);
+  });
+});
+
+describe("the library's exports", () => {
+  const pages = (dir: string): string[] => {
+    const found: string[] = [];
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (/^(node_modules|dist|\.nsh|\.astro)$/.test(entry.name)) continue;
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) found.push(...pages(path));
+      else if (entry.name.endsWith(".md")) found.push(path);
+    }
+    return found;
+  };
+
+  const product = [
+    ...readdirSync(ui)
+      .filter((file) => file.endsWith(".tsx"))
+      .map((file) => ({
+        file: `packages/ui/${file}`,
+        source: readFileSync(join(ui, file), "utf8"),
+      })),
+    ...readdirSync(join(ui, "lib"))
+      .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file))
+      .map((file) => ({
+        file: `packages/ui/lib/${file}`,
+        source: readFileSync(join(ui, "lib", file), "utf8"),
+      })),
+  ];
+
+  test("a value a component file exports is read by the library, or named by a docs page", () => {
+    const docs = pages(join(root, "apps/website/content/docs"))
+      .map((page) => readFileSync(page, "utf8"))
+      .join("\n");
+    const components = product.filter(({ file }) => /^packages\/ui\/[^/]+$/.test(file));
+    expect(
+      unreadExports(components, product, docs).map(({ file, name }) => `${file}: ${name}`),
+    ).toEqual([]);
+  });
+
+  test("reads a declared value, not a type, a re-export or a props type", () => {
+    expect(
+      valueExports(
+        [
+          "export function buttonGlyph(props: ButtonGlyphProps): string {",
+          "export const TAB_ICON_ROOM = 20;",
+          "export type ButtonGlyphProps = { size: string };",
+          'export { Button, buttonLabel } from "./lib/button";',
+          "export async function open(items: string[]) {",
+        ].join("\n"),
+      ),
+    ).toEqual(["buttonGlyph", "TAB_ICON_ROOM", "open"]);
   });
 });

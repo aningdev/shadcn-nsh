@@ -239,6 +239,12 @@ through, the cross line's own `crossLineClass` and `crossLineStyle` too, which g
 
 Also export `Legend` for a colored square and label beside a chart.
 
+An app that draws marks of its own takes the library's colors and looks: `seriesColor(i)` and
+`seriesColors()` are the five series (`chart-1`…`chart-5`, the brand's lead first), `categoryColors()`
+the colors categories that must read apart go by, `plotGrid()`, `plotBaseline()`, `plotAxisText()` and
+`plotHoverDot(color)` the grid line, the baseline, an axis label's type and the hover dot, `plotTooltip()`
+and `plotTooltipTitle()` the card and its title, and `plotWash()` the wash over a band.
+
 | Part     | Props                                                       | Description                                                 |
 | -------- | ----------------------------------------------------------- | ----------------------------------------------------------- |
 | `Plot`   | `crossLine` (`false \| "line" \| "band"`, default `"line"`) | The cross line under the pointer; a mark styles its own dot |
