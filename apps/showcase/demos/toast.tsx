@@ -121,7 +121,7 @@ function Upload(props: { log: Log; toast: ShowToast; updateToast: UpdateToast })
     void toast({
       id: "upload",
       kind: "loading",
-      title: `Uploading ${photos} photos`,
+      title: "Uploading…",
       description: `0 of ${photos}`,
       progress: 0,
       close: "Cancel the upload",
@@ -138,7 +138,7 @@ function Upload(props: { log: Log; toast: ShowToast; updateToast: UpdateToast })
         updateToast("upload", {
           kind: "error",
           title: "Upload failed",
-          description: `${done - 1} of ${photos} uploaded`,
+          description: `${done - 1} of ${photos}`,
           action: "Retry",
           progress: undefined,
           duration: 8000,
@@ -156,8 +156,8 @@ function Upload(props: { log: Log; toast: ShowToast; updateToast: UpdateToast })
         wait(300, () =>
           updateToast("upload", {
             kind: "success",
-            title: `${photos} photos uploaded`,
-            description: "Added to Trip photos",
+            title: "Uploaded",
+            description: `${photos} of ${photos} · Added to Trip photos`,
             action: "View",
             duration: 4000,
           }),
@@ -184,7 +184,7 @@ function Upload(props: { log: Log; toast: ShowToast; updateToast: UpdateToast })
         <>
           <Icon icon={ArrowUp} size={pointer ? 14 : 16} tint={colors.primaryForeground} />
           <Text style={buttonLabel("default", { disabled: () => running() })}>
-            {running() ? "Uploading…" : `Upload ${photos} photos`}
+            {running() ? "Uploading…" : "Upload photos"}
           </Text>
         </>
       </Button>

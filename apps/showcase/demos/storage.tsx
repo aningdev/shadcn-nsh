@@ -204,7 +204,7 @@ export function StorageDemo() {
           <AlertDialogHeader>
             <AlertDialogTitle>Clear the storage?</AlertDialogTitle>
             <AlertDialogDescription>
-              Removes every key the app keeps, the launch count and the note among them.
+              Deletes every key the app keeps, including the launch count and the note.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

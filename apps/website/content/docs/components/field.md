@@ -111,7 +111,7 @@ row, the label as wide as its text and the control taking the rest.
   <FieldLabel>Email</FieldLabel>
   <FieldContent>
     <Input />
-    <FieldError errors={[{ message: "Enter an email address like name@example.com." }]} />
+    <FieldError errors={[{ message: "Enter one address like name@example.com." }]} />
   </FieldContent>
 </Field>
 ```
@@ -185,7 +185,7 @@ A `FieldSeparator` is a hairline between fields; with children it is a hairline 
 <Field invalid={!valid()}>
   <FieldLabel>Email</FieldLabel>
   <Input value={email()} onChange={({ value }) => email.set(value)} />
-  <FieldError errors={[{ message: "Enter an email address like name@example.com." }]} />
+  <FieldError errors={[{ message: "Enter one address like name@example.com." }]} />
 </Field>
 ```
 

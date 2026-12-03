@@ -45,13 +45,13 @@ function App() {
   return (
     <DemoPage title="Card">
       <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "flex-start", gap: 16 }}>
-        <Card style={cardStyle} accessibilityLabel="Login">
+        <Card style={cardStyle} accessibilityLabel="Sign in">
           <CardHeader>
-            <CardTitle>Login to your account</CardTitle>
-            <CardDescription>Enter your email below to login to your account.</CardDescription>
+            <CardTitle>Sign in</CardTitle>
+            <CardDescription>Enter your email to continue.</CardDescription>
             <CardAction>
               <Button variant="ghost" size="sm">
-                Sign up
+                Create account
               </Button>
             </CardAction>
           </CardHeader>
@@ -67,7 +67,7 @@ function App() {
           </CardContent>
           <CardFooter>
             <Button variant="secondary" style={{ flexGrow: 1 }}>
-              Login
+              Sign in
             </Button>
             <Button variant="ghost" style={{ flexGrow: 1 }}>
               Google

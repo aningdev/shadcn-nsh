@@ -54,7 +54,7 @@ function App() {
       </Text>
 
       <DemoCard>
-        <DemoSection title="Surfaces & Glass" axis="block">
+        <DemoSection title="Surfaces and glass" axis="block">
           <View
             style={{
               position: "relative",
@@ -154,7 +154,7 @@ function App() {
           </View>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
             <Popover>
-              <PopoverTrigger>Open Glass Popover</PopoverTrigger>
+              <PopoverTrigger>Open glass popover</PopoverTrigger>
               <PopoverContent>
                 <Text style={{ color: colors.foreground }}>
                   Overlay material with the active theme&apos;s popover spring.
@@ -162,12 +162,12 @@ function App() {
               </PopoverContent>
             </Popover>
             <Button variant="outline" onPress={() => glassDialog.set(true)}>
-              Open Glass Dialog
+              Open glass dialog
             </Button>
           </View>
           <Dialog open={glassDialog()} onOpenChange={({ open }) => glassDialog.set(open)}>
             <DialogContent>
-              <DialogTitle>Modal Surface</DialogTitle>
+              <DialogTitle>Modal surface</DialogTitle>
               <DialogDescription>
                 Backdrop blur, tint, and specular highlight in the selected theme.
               </DialogDescription>
