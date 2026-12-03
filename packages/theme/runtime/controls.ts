@@ -7,7 +7,7 @@ import type { ViewStyle } from "nsh";
 
 import type { ColorExpr, ControlsSpec, ModeOrFlat, SlotSize } from "../schema";
 import { colors, resolveColor, resolveTokenAliases, tints } from "./colors";
-import { buttonCorner, resolveCorner, shape, stroke } from "./metrics";
+import { buttonCorner, resolveCorner, shape, snapStroke, stroke } from "./metrics";
 import { activeSpec, cache, readMode, readTiered } from "./state";
 import {
   type EdgeSides,
@@ -188,7 +188,7 @@ const RESOLVERS: ResolverMap = {
       face: faceColor(ch.face),
       shadow: ch.shade === "none" ? "none" : (surfaceShadow(ch.shade) ?? "none"),
       edge: {
-        width: edgeColor === null ? 0 : readTiered(ch.edge.width),
+        width: edgeColor === null ? 0 : snapStroke(readTiered(ch.edge.width)),
         color: edgeColor,
         disabledColor,
       },
@@ -214,7 +214,7 @@ const RESOLVERS: ResolverMap = {
       edge:
         dot.edge === undefined || edgeColor === null
           ? null
-          : { width: readTiered(dot.edge.width), color: edgeColor },
+          : { width: snapStroke(readTiered(dot.edge.width)), color: edgeColor },
       color: dot.color === undefined ? null : resolveColor(dot.color),
     };
   },
@@ -256,8 +256,8 @@ const RESOLVERS: ResolverMap = {
       smallHeight: smallTrack[1],
       trackOffFace: faceColor(sw.trackOffFace) ?? colors.muted,
       edge: {
-        off: readTiered(sw.edge.off),
-        on: readTiered(sw.edge.on),
+        off: snapStroke(readTiered(sw.edge.off)),
+        on: snapStroke(readTiered(sw.edge.on)),
         color: sw.edge.color === "none" ? null : resolveColor(sw.edge.color),
       },
       knobWidth: knob[0],

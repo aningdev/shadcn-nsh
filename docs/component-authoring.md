@@ -47,7 +47,7 @@ bun run new:component <id> --view [--family]
 - **几何走刻度。** 行高 `controlHeight.*`，图标 `iconSize.*`，边宽 `stroke.*`，圆角 `rounded()`，字号与字重走字体角色。同一行的按钮、图标按钮与字段取同一档高度，字段不另读 `metrics.hit`（见 [`theme.md`](theme.md) 的「控件槽位」）。控件外观从主题槽经 `lib` 解开（`fieldLook()`、`choiceLook()`、`switchLook()` 等）。不按主题名分支。刻度上没有的数字就地注释来源。
 - **宽度随容器，形态随设备。** `platform.desktop` 只决定命中区、hover、快捷键与密度。宽度是流式的：理想宽度加容器上限（`w-[342px] max-w-full`、`width: 340, maxWidth: "100%"`），格子与列平分可用宽度，不各自写死。确需固定的（侧栏的列框、弹出层的最小宽度）标 `// fixed: <原因>`（`check:ui`）。
 - **密度随设备，结构不随。** 指针与触屏只差密度：命中区、hover 与按下、控件与行的高、内边距、间距、图标与字号；结构、颜色与圆角不因指针改。密度值先找刻度——控件高 `controlHeight.*` / `metrics.height`，图标 `iconSize.*`，页面与控件间距 `metrics.density` / `metrics.control`，列表 `itemSpacing`，字号与字重走字体角色——刻度上有一个在两档都相符的值就用它。刻度上没有（按钮各档的 12/13/14 与 14/15/17 就没有哪个角色同时对上两档），或角色与两档对不上时，值留在原地并注明来源：同一行或上一行写 `// density: <来源>`，写成命名常量的在它的文档注释里说明。来源是平台规范、上游实现，还是本库自己的取值。
-- **时长走 `motion.*`。** 状态过渡用 `motion.state`，浮层入场用主题的入场预设。样式路径展开 `cssMotion(motion.state)`，减弱动态时把 `transitionProperty` 设为 `"none"`；类路径用 `motionClass("colors" | "transform" | "opacity" | "all")`。不写 `duration-N`、`hover:scale-N`、`active:scale-N` 或 `active:opacity-N`。循环动画留常量并注释原因。
+- **时长走 `motion.*`。** 状态过渡用 `motion.state`，浮层入场用主题的入场预设。样式路径展开 `cssMotion(motion.state)`，减弱动态时把 `transitionProperty` 设为 `"none"`；类路径用 `motionClass("colors" | "transform" | "opacity" | "all")`。不写 `duration-N`、`hover:scale-N`、`active:scale-N` 或 `active:opacity-N`。循环动画留常量并注释原因，类路径带上 `motion-reduce:animate-none`（见「设备与环境」）。
 - 每个导出部件透传它所画节点的 props。不画自己视图的根在 doc comment 里说明 props 去了哪。`class` 用 `joinClass`，不写 `props.class ? …` 或 `props.class ?? …`。
 - 等宽字体读 `font.mono`（或 class `font-mono`），界面字体读 `font.sans`。不写 `fontFamily: "…"`；例外标 `// font: <原因>`。
 - 定时器、订阅、快捷键在 `cleanup` 里释放（样板 `lib/state.ts` 的 `useCopied`）。同一段形状出现在两个组件里，就搬进 `lib/`，不复制第二份。
@@ -103,10 +103,6 @@ bun run new:component <id> --view [--family]
 - `.map` 只用于常量数组、值转换，或渲染回调拿到固定 item 的参数（`renderItem={(item) => …}`）。
 - 行数无界或很长用 `List`，不用 `Each`：`Each` 一次建出所有行。
 
-## 安全区
-
-纯 `padding*` / `margin*` 写 `"env(safe-area-inset-*)"` 或 `"calc(env(safe-area-inset-*) + …)"`，Tailwind 写成 `pt-[env(safe-area-inset-top)]`。只有拿数值做算术或定位时才读 `safeArea()`。
-
 ## 文字选择
 
 **内容可选，chrome 不可选。** 读一段文字的部件，其文字是一块可选择的内容：根或内容子节点上 `selectable`（默认 `true`），外壳、操作与元数据标 `userSelect: "none"`。
@@ -142,6 +138,20 @@ bun run new:component <id> --view [--family]
 - **不改 `locales/ui.yml` 去适配某个应用。** 应用自己的文案放它自己的 `locales/app.yml`，键另起前缀（`shop.…`）。
 
 调用 `t("ui.…")` 的组件必须在 `registryDependencies` 里声明 `i18n`：那句话的译文由该条目分发。`registry:build` 会拦下没声明的组件。
+
+## 设备与环境
+
+设备与系统偏好只在读取它的那一层决定，组件不自带平台分支：
+
+- **语言偏好从 `localeSettings()` 来。** 周首 `localeSettings().firstDayOfWeek % 7`（ISO 1..7，周日是 0），`hourCycle` 在 `"h11"` / `"h12"` 时为 `"h12"`，否则 `"h23"`。组件给这两个默认值，显式 prop 仍能覆盖。`timeZone`、`measurementSystem`、`temperatureUnit` 只在该组件显示它时读，不猜。
+- **安全区四面都要让。** 贴哪条边就让哪条边：`env(safe-area-inset-top|right|bottom|left)`，纯 `padding*` / `margin*` 写成 `"env(safe-area-inset-*)"` 或 `"calc(env(safe-area-inset-*) + …)"`，Tailwind 写成 `pt-[env(safe-area-inset-top)]`。`env()` 一项只能写一个值，所以左右两侧各写一项（`paddingStart` / `paddingEnd`），或用 `calc` 合成 `paddingHorizontal`。只有拿数值做算术或定位时才读 `safeArea()`，它只有物理四面。
+- **状态栏随底面。** 盖住窗口的深色面在 `nsh/base` 的页或 Dialog 上设 `statusBar`：`foreground: "light"` 给深色 scrim 后的对话框与 `media` 底，全屏看图再 `hidden: true` 与 `animated: true`。`Sheet` 没有这个 host prop，需要时由应用放在页里。
+- **读屏在场时不自动消失。** 会自己消失的东西先读 `screenReaderEnabled()`：在场就不倒数，等用户关。计时器读 `lifecycle()`，不在 `background` 里跑。
+- **线宽随像素密度。** 线宽只从主题的 `stroke.hairline` / `stroke.control` 来（主题按 `1 / pixelRatio()` 落到设备像素，见 [`theme.md`](theme.md)），组件不写 `0.5`、`1` 这类字面量，也不要有自己的发丝常量。位置要对齐到设备像素时按 `Math.round(x * pixelRatio()) / pixelRatio()`。
+- **方向只走逻辑与类。** `start` / `end`、`marginStart` / `marginEnd`、`paddingStart` / `paddingEnd`、`textAlign: "start"`，镜像的图形用 `rtl:` 类（`rtl:-scale-x-100`、`origin-left rtl:origin-right`）。JS 读不到阅读方向，带方向的定位写成 class，不写成 `left: 数值`。
+- **代码与数字固定 LTR。** 代码块、diff、终端、OTP、行号这些“数字即内容”的块写 `direction: "ltr"`，不随界面翻转；行号靠哪一侧由外层 `marginStart` 决定。
+- **折叠与挖孔只在对被挡住时让。** 铺满窗口的画布（看图、全屏表单、整幅图）读 `reservedRegions()`，把 `division` / `occlusion` 的 bounds 让出来；不铺满的浮层不用读，系统自己的控件会自己让。
+- **类上的循环动画配 `motion-reduce:animate-none`。** `animate-*` 类一律带上它，与「外壳写法」里 `transition` 那条同一条道理；`animate()` 与样式里的循环动画读 `reduceMotion()`，减弱动态时留住静止的一笔（spinner 留一圈静止的环，不是什么都不画）。
 
 ## 能力缺口
 

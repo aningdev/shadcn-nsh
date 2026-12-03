@@ -288,7 +288,7 @@ export const SECTIONS: Section[] = [
   {
     id: "metrics",
     field: "字段",
-    note: "指针（左）与触屏（右）两档的尺寸、密度、命中范围、图标与线宽。",
+    note: "指针（左）与触屏（右）两档的尺寸、密度、命中范围、图标与线宽。线宽是主题写的点值：运行时不足 1 点取一个设备像素（`1 / pixelRatio()`），1 点及以上取整到设备像素。",
     rows: metricsCells,
   },
   {
@@ -371,7 +371,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "metrics.item.pad": "列表行内边距",
   "metrics.item.bleed": "列表首行之上与末行之下留白",
   "metrics.hit": "触控目标最小边长（0 表示不补范围）",
-  "metrics.stroke.hairline": "发丝线宽",
+  "metrics.stroke.hairline": "发丝线宽（点，不足 1 点即一个设备像素）",
   "metrics.stroke.control": "控件描边线宽",
 
   // feedback

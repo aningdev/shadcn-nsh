@@ -5,9 +5,10 @@ import { fontLiteral } from "./ui-rules";
 
 /**
  * The guards that are not a line rule: a finish is handed out as a copy, a font family is never
- * written out, and a class transition always switches off under reduced motion. Colours and class
- * radii are `check:ui`'s (`scripts/lint/ui-rules.ts`), which reads the components, the demos and
- * the theme reader in one pass, with `// color: <why>` / `// radius: <why>` on an exempt line.
+ * written out, and a class transition or looping animation always switches off under reduced
+ * motion. Colours and class radii are `check:ui`'s (`scripts/lint/ui-rules.ts`), which reads the
+ * components, the demos and the theme reader in one pass, with `// color: <why>` / `// radius: <why>`
+ * on an exempt line.
  */
 
 const root = new URL("../../", import.meta.url);
@@ -77,6 +78,24 @@ function transitionsWithoutReducedMotion(source: string): string[] {
   return found;
 }
 
+/**
+ * A class that loops an animation (`animate-pulse`, `animate-spin`, …) must stop it under
+ * `motion-reduce:animate-none`: the same rule as a transition, for a motion that repeats until the
+ * state changes. `animate-none` is already off; an entrance that plays once is a transition or a
+ * keyframe a look switches off itself.
+ */
+function animationsWithoutReducedMotion(source: string): string[] {
+  const found: string[] = [];
+  for (const match of source.matchAll(/(["'`])((?:\\.|(?!\1)[^\\])*)\1/g)) {
+    const classes = match[2];
+    if (!/(?<![\w-])animate-(?!none(?![\w-]))(?:[a-z0-9-]+|\[[^\]]+\])(?![\w-])/.test(classes))
+      continue;
+    if (classes.includes("motion-reduce:animate-none")) continue;
+    found.push(`line ${source.slice(0, match.index).split("\n").length}: ${classes}`);
+  }
+  return found;
+}
+
 describe("component sources (a finish is handed out as a copy)", () => {
   test("no look passes a shared finish object as a style", () => {
     const offenders = [...components, ...lib, ...adapter, ...demos].flatMap((path) =>
@@ -115,6 +134,29 @@ describe("class looks (a transition honors reduced motion)", () => {
     ).toEqual([]);
     expect(transitionsWithoutReducedMotion('class="transition-none"')).toEqual([]);
     expect(transitionsWithoutReducedMotion("style={{ transitionDuration: 150 }}")).toEqual([]);
+  });
+});
+
+describe("class looks (a looping animation honors reduced motion)", () => {
+  const paths = [...components, ...lib, ...demos];
+
+  test("every looping class animation stops with motion-reduce", () => {
+    const offenders = paths.flatMap((path) =>
+      animationsWithoutReducedMotion(code(path)).map((hit) => `${path}: ${hit}`),
+    );
+    expect(offenders, `bare animations:\n${offenders.join("\n")}`).toEqual([]);
+  });
+
+  test("the guard tells a stopped animation from a looping one", () => {
+    expect(animationsWithoutReducedMotion('class="h-4 w-2 animate-pulse bg-brand"')).toHaveLength(
+      1,
+    );
+    expect(
+      animationsWithoutReducedMotion('class="animate-[spin_1s_linear_infinite]"'),
+    ).toHaveLength(1);
+    expect(animationsWithoutReducedMotion('"animate-spin motion-reduce:animate-none"')).toEqual([]);
+    expect(animationsWithoutReducedMotion('class="animate-none"')).toEqual([]);
+    expect(animationsWithoutReducedMotion("style={{ animationDuration: 800 }}")).toEqual([]);
   });
 });
 
