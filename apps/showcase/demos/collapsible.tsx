@@ -1,16 +1,99 @@
-import { colors } from "@shadcn-nsh/theme";
+import { colors, feedback, font, rounded, shape, stroke, terminal } from "@shadcn-nsh/theme";
 // Collapsible: the official gallery's scene (`references/nsh/examples/gallery/demos/Controls.tsx`,
 // the Collapsible demo) with this library's parts — details under a summary, kept while
 // collapsed: what storage holds, a switch among the advanced options, and questions whose one
 // answer open at a time makes them an accordion.
-import { signal, Text, View } from "nsh";
+import { platform, signal, Text, View, type ViewStyle } from "nsh";
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/packages/ui/collapsible";
-import { listRow, RowDivider, RowLabel } from "@/packages/ui/lib/rows";
-import { controlSize } from "@/packages/ui/lib/sizes";
 import { Switch } from "@/packages/ui/switch";
 
 import { DemoCard, DemoPage } from "../kit";
+import { controlSize } from "../look";
+
+/** How far a row's hover fill reaches past its content on each side (none in the terminal). */
+const ROW_BLEED = terminal ? 0 : 8;
+
+/**
+ * A row that is a control (a `Switch`, a `Checkbox`, a `RadioGroupItem`): at least
+ * `controlSize.row` tall, its items on one line, `controlSize.padding` off its edges, its fill
+ * reaching `ROW_BLEED` past the content so the content stays where the section's padding puts it.
+ * Hovered it takes the accent wash, pressed it dims, focused it keeps the ring, disabled it fades.
+ */
+function listRow(o?: { first?: boolean; start?: number; style?: ViewStyle }) {
+  return {
+    get style(): ViewStyle {
+      return {
+        minHeight: controlSize.row,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: controlSize.gap,
+        paddingVertical: controlSize.padding,
+        paddingTop: controlSize.padding + (o?.first || terminal ? 0 : 1),
+        marginHorizontal: -ROW_BLEED,
+        paddingStart: ROW_BLEED + (o?.start ?? 0),
+        paddingEnd: ROW_BLEED,
+        ...rounded(shape.control),
+        ...o?.style,
+      };
+    },
+    get hoverStyle(): ViewStyle {
+      return { backgroundColor: colors.accent };
+    },
+    get activeStyle(): ViewStyle {
+      return { opacity: feedback.passive.pressedOpacity };
+    },
+    get focusVisibleStyle(): ViewStyle {
+      return feedback.focusRing();
+    },
+    get disabledStyle(): ViewStyle {
+      return { opacity: feedback.disabled.contentOpacity };
+    },
+  };
+}
+
+/** The hairline above a row that is not the first, inset `ROW_BLEED` from its fill's edge. */
+function RowDivider(props: { show: boolean }) {
+  if (!props.show || terminal) return null;
+  return (
+    <View
+      style={{
+        pointerEvents: "none",
+        position: "absolute",
+        top: 0,
+        left: ROW_BLEED,
+        right: ROW_BLEED,
+        height: stroke.hairline,
+        backgroundColor: colors.line,
+      }}
+    />
+  );
+}
+
+/** A row's label, with a quieter line under it when there is one (`strong`: the row that leads others). */
+function RowLabel(props: { label: string; detail?: string; strong?: boolean }) {
+  return (
+    <View style={{ flex: 1, minWidth: platform.desktop ? 96 : undefined, gap: 2 }}>
+      <Text
+        style={{
+          flexShrink: 0,
+          fontSize: controlSize.label,
+          fontWeight: props.strong ? font.weight("title") : font.weight("body"),
+          color: colors.foreground,
+        }}
+      >
+        {props.label}
+      </Text>
+      {props.detail ? (
+        <Text
+          style={{ flexShrink: 1, fontSize: controlSize.detail, color: colors.mutedForeground }}
+        >
+          {props.detail}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
 import { settle, settleOn } from "./navigation-shared";
 
 /** The page's sizes, as the controls' tier gives them. */

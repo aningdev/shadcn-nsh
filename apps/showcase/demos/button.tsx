@@ -11,7 +11,9 @@ import {
   alpha,
   animate,
   colors,
+  control,
   controlHeight,
+  iconSize,
   surface,
   motion,
   rounded,
@@ -20,6 +22,7 @@ import {
   tints,
   font,
 } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 import {
   ArrowUp,
   Check,
@@ -53,29 +56,14 @@ import {
   signal,
   Text,
   View,
+  type ViewStyle,
 } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
-import {
-  Button,
-  buttonGlyph,
-  buttonLabel,
-  IconButton,
-  iconButtonGlyph,
-  type ButtonSize,
-} from "@/packages/ui/button";
-import { ButtonGroup, ButtonGroupSeparator, buttonGroupItem } from "@/packages/ui/button-group";
-import { Icon } from "@/packages/ui/lib/icons";
+import { Button, IconButton } from "@/packages/ui/button";
+import { ButtonGroup, ButtonGroupSeparator } from "@/packages/ui/button-group";
 import { Link } from "@/packages/ui/link";
-import {
-  Menu,
-  MenuContent,
-  MenuItem,
-  menuItemLabel,
-  menuItemNote,
-  menuPopup,
-  MenuTrigger,
-} from "@/packages/ui/menu";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/packages/ui/menu";
 import { Spinner } from "@/packages/ui/spinner";
 import { Switch } from "@/packages/ui/switch";
 import { tooltipBubble } from "@/packages/ui/tooltip";
@@ -85,6 +73,34 @@ import { Card, LastEvent } from "./actions-shared";
 import { CaptionRow, LabeledToggle } from "./navigation-shared";
 
 const pointer = platform.desktop;
+
+/** The glyph inside an icon button: the button's compact size, in the ink its variant and selection give it. */
+const iconGlyph = (o: { selected?: boolean; variant?: "ghost" | "secondary" | "destructive" }) => ({
+  size: pointer ? 15 : 18,
+  tint: o.selected
+    ? control("button").selected.ink
+    : o.variant === "destructive"
+      ? colors.destructive
+      : o.variant === "secondary"
+        ? colors.foreground
+        : colors.mutedForeground,
+});
+
+/** A button's label: its type and weight, in whatever ink the scene gives it. */
+const labelLook = (size = pointer ? 13 : 15) => ({
+  get fontSize() {
+    return size;
+  },
+  get fontWeight() {
+    return font.weight("label");
+  },
+});
+
+/** The join a button gives up inside a group: its sides that touch square, and one edge per join. */
+const groupItem = (position: "first" | "last"): ViewStyle =>
+  position === "first"
+    ? { borderTopEndRadius: 0, borderBottomEndRadius: 0 }
+    : { borderTopStartRadius: 0, borderBottomStartRadius: 0, borderStartWidth: 0 };
 
 /** The next commit's frames ease to their new sizes (a label growing or shrinking), unless motion is reduced. */
 const resize = () => {
@@ -128,7 +144,6 @@ function Tool(props: {
   onPress: () => void;
 }) {
   const pop = popOn(() => props.on);
-  const look = { selected: () => props.on, variant: props.variant };
   const bubble =
     props.shortcut || props.tip
       ? tooltipBubble(props.label, { shortcut: props.shortcut })
@@ -142,7 +157,10 @@ function Tool(props: {
       onPress={props.onPress}
     >
       <View style={{ transform: [{ scale: pop }] }}>
-        <Icon icon={props.icon} {...iconButtonGlyph(look)} />
+        <Icon
+          icon={props.icon}
+          {...iconGlyph({ selected: props.on === true, variant: props.variant })}
+        />
       </View>
     </IconButton>
   );
@@ -191,9 +209,9 @@ function FillButton(props: {
       />
       {/* The icon is the scene's own, so it takes the run's tone; busy, `Button` draws its spinner. */}
       <If when={props.icon && !props.busy}>
-        <Icon icon={props.icon!} {...buttonGlyph("secondary")} tint={tint()} />
+        <Icon icon={props.icon!} size={iconSize.md} tint={tint()} />
       </If>
-      <Text style={[buttonLabel("secondary"), { color: tint(), fontVariant: ["tabular-nums"] }]}>
+      <Text style={[labelLook(), { color: tint(), fontVariant: ["tabular-nums"] }]}>
         {props.label}
       </Text>
     </Button>
@@ -321,20 +339,18 @@ function Split(props: Ctx) {
             onPress={merge}
             disabled={state() !== "idle"}
             accessibilityLabel={label()}
-            style={[buttonGroupItem("first"), doneFrame() ?? null]}
+            style={[groupItem("first"), doneFrame() ?? null]}
             disabledStyle={doneDim()}
           >
             <View style={{ transform: [{ scale: pop }] }}>
               <If
                 when={state() === "busy"}
-                else={
-                  <Icon icon={done() ? Check : GitMerge} {...buttonGlyph("default")} tint={ink()} />
-                }
+                else={<Icon icon={done() ? Check : GitMerge} size={iconSize.md} tint={ink()} />}
               >
-                <Spinner diameter={buttonGlyph("default").size} tint={colors.primaryForeground} />
+                <Spinner diameter={iconSize.md} tint={colors.primaryForeground} />
               </If>
             </View>
-            <Text style={[buttonLabel("default"), { color: ink() }]}>{label()}</Text>
+            <Text style={[labelLook(), { color: ink() }]}>{label()}</Text>
           </Button>
           <ButtonGroupSeparator
             style={done() ? { backgroundColor: alpha(colors.success, 0.3) } : undefined}
@@ -348,7 +364,7 @@ function Split(props: Ctx) {
                 disabled={state() !== "idle"}
                 disabledStyle={doneDim()}
                 style={[
-                  buttonGroupItem("last"),
+                  groupItem("last"),
                   // On a touch screen the half is square: a capsule's end needs the height in width.
                   terminal
                     ? null
@@ -367,17 +383,11 @@ function Split(props: Ctx) {
                     transitionDuration: reduceMotion() ? 0 : 180,
                   }}
                 >
-                  <Icon
-                    icon={ChevronDown}
-                    {...buttonGlyph("default")}
-                    size={pointer ? 12 : 14}
-                    tint={ink()}
-                    weight={2}
-                  />
+                  <Icon icon={ChevronDown} size={pointer ? 12 : 14} tint={ink()} weight={2} />
                 </View>
               </Button>
             </MenuTrigger>
-            <MenuContent align="end" offset={6} margin={8} {...menuPopup({ minWidth: 260 })}>
+            <MenuContent align="end" offset={6} margin={8} minWidth={260}>
               <Each of={strategies}>
                 {(s) => (
                   <MenuItem
@@ -388,8 +398,12 @@ function Split(props: Ctx) {
                     }}
                   >
                     <View style={{ flexGrow: 1, flexShrink: 1, gap: 2 }}>
-                      <Text style={menuItemLabel()}>{s().label}</Text>
-                      <Text style={menuItemNote()}>{s().note}</Text>
+                      <Text style={{ fontSize: font.size("body"), color: colors.foreground }}>
+                        {s().label}
+                      </Text>
+                      <Text style={{ fontSize: font.size("detail"), color: colors.faint }}>
+                        {s().note}
+                      </Text>
                     </View>
                     {/* The check at the trailing edge, as every menu's. */}
                     <View style={{ width: 16, alignItems: "center" }}>
@@ -641,7 +655,7 @@ function Hold(props: Ctx) {
                 transform: [{ scale: pop }],
               }}
             >
-              <Icon icon={Check} {...buttonGlyph("default")} tint={colors.destructive} />
+              <Icon icon={Check} size={iconSize.md} tint={colors.destructive} />
               <Text style={{ fontSize: small, fontWeight: "500", color: colors.destructive }}>
                 Deleted
               </Text>
@@ -748,7 +762,7 @@ function CopyCard(props: Ctx) {
 
 function Sizes(props: Ctx) {
   const { last } = props;
-  const sizes: { size: ButtonSize; label: string }[] = [
+  const sizes: { size: "sm" | "default" | "lg"; label: string }[] = [
     { size: "sm", label: "Small" },
     { size: "default", label: "Regular" },
     { size: "lg", label: "Large" },

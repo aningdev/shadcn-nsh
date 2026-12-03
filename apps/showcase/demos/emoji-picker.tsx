@@ -2,16 +2,14 @@
 // with this library's parts — `PickerFrom` opens `EmojiPanel` in a `Popover` anchored on the smile button
 // with a pointer (or a bottom `Sheet` on touch), a composer field with the smile button inside it, and a
 // message with toggleable reaction chips and a quick-reactions bar.
-import { alpha, colors, shape } from "@shadcn-nsh/theme";
+import { alpha, colors, feedback, motion, press, shape } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 import { Smile } from "lucide";
 import type { JSX } from "nsh";
-import { platform, signal, Text, View } from "nsh";
+import { platform, reduceMotion, signal, Text, View, type ViewStyle } from "nsh";
 
 import { EmojiPanel } from "@/packages/ui/emoji-picker";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/packages/ui/input-group";
-import { pressedClass } from "@/packages/ui/lib/feedback";
-import { Icon } from "@/packages/ui/lib/icons";
-import { pressSink } from "@/packages/ui/lib/motion";
 import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
 import { Sheet, SheetContent } from "@/packages/ui/sheet";
 
@@ -20,8 +18,34 @@ import { DemoCard, DemoPage } from "../kit";
 /** A pointer and a keyboard: the picker pops over its button; a phone opens it in a sheet. */
 const pointer = platform.desktop;
 
-/** Press feedback for the demo's bare buttons: the library's sink, not a scale of the demo's own. */
-const sink = pressSink();
+/** The pressed shade as a class, for the chips that take classes. */
+const pressedClass = () => `active:opacity-[${feedback.passive.pressedOpacity}]`;
+
+/**
+ * Press feedback for the demo's bare buttons, as deep as the theme's press: none under reduced
+ * motion, or on a theme that draws none.
+ */
+const sink = {
+  get activeStyle(): ViewStyle {
+    return reduceMotion() || press.scale >= 1 ? {} : { transform: [{ scale: press.scale }] };
+  },
+  get transition(): ViewStyle {
+    const spring = reduceMotion() ? undefined : motion.pressSpring;
+    if (spring)
+      return {
+        transitionProperty: "transform",
+        transitionTimingFunction: motion.springCss(spring),
+      };
+    const curve = motion.state.timingFunction;
+    return {
+      transitionProperty: "transform",
+      transitionDuration: motion.state.duration,
+      transitionTimingFunction: Array.isArray(curve)
+        ? `cubic-bezier(${curve.join(", ")})`
+        : "ease-out",
+    };
+  },
+};
 
 /** The most recent first, each once, at most `max`. */
 const remember = (list: string[], emoji: string, max = 18) =>

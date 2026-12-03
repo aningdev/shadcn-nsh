@@ -16,11 +16,13 @@ import {
   feedback,
   follow,
   motion,
+  press,
   rounded,
   terminal,
   tints,
   shape,
 } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 import {
   Brain,
   FileText,
@@ -41,6 +43,7 @@ import {
   LayoutAnimation,
   Picker,
   platform,
+  reduceMotion,
   Scroll,
   signal,
   Text,
@@ -53,10 +56,8 @@ import {
 
 import { Badge } from "@/packages/ui/badge";
 import { Bubble, BubbleContent, BubbleText } from "@/packages/ui/bubble";
-import { Button, roundButtonGlyph, RoundButton } from "@/packages/ui/button";
+import { Button, RoundButton } from "@/packages/ui/button";
 import { InputGroup, InputGroupAddon, InputGroupTextarea } from "@/packages/ui/input-group";
-import { Icon } from "@/packages/ui/lib/icons";
-import { pressSink } from "@/packages/ui/lib/motion";
 import { Marker, MarkerContent, MarkerIcon } from "@/packages/ui/marker";
 import {
   MessageScroller,
@@ -123,6 +124,10 @@ const featured: { id: string; icon: IconNode; note: string }[] = [
 
 /** Thrown into a run that was stopped. */
 class Stopped extends Error {}
+
+/** A pressed target's sink, as deep as `scale`: none under reduced motion, or on a theme that draws none. */
+const sink = (scale: number): ViewStyle =>
+  reduceMotion() || press.scale >= 1 ? {} : { transform: [{ scale }] };
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -1167,10 +1172,9 @@ export function ChatDemo() {
                 <RoundButton
                   variant="secondary"
                   accessibilityLabel="Add"
+                  icon={Plus}
                   onPress={() => menu.set(!menu())}
-                >
-                  <Icon icon={Plus} {...roundButtonGlyph("secondary")} />
-                </RoundButton>
+                />
               </View>
               <View style={{ flex: 1 }}>
                 <Tabs
@@ -1195,9 +1199,7 @@ export function ChatDemo() {
                       opacity: canSend() ? 1 : 0.35,
                     }}
                   >
-                    <RoundButton accessibilityLabel="Send" onPress={send}>
-                      <Icon icon={ArrowUpIcon} {...roundButtonGlyph("default")} />
-                    </RoundButton>
+                    <RoundButton accessibilityLabel="Send" icon={ArrowUpIcon} onPress={send} />
                   </View>
                 }
               >
@@ -1215,7 +1217,7 @@ export function ChatDemo() {
                     ...surface("accent").style,
                   }}
                   hoverStyle={{ opacity: 0.86 }}
-                  activeStyle={pressSink({ scale: 0.9 }).activeStyle}
+                  activeStyle={sink(0.9)}
                   focusVisibleStyle={feedback.focusRing()}
                 >
                   <Icon icon={Square} size={16} tint={colors.primaryForeground} />

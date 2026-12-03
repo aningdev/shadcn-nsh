@@ -1,4 +1,5 @@
-import { alpha, colors, isDark, terminal, font } from "@shadcn-nsh/theme";
+import { alpha, colors, control, font, iconSize, isDark, terminal } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 // Menu: the official gallery's scene (`references/nsh/examples/gallery/demos/Menus.tsx`).
 // The rows, marks, popup and labels are this library's, and so are its `MenuTrigger`,
 // `MenuSubTrigger` and `MenuButton`; the trigger is one of the scene's own chips or rows, which
@@ -35,7 +36,18 @@ import {
   type IconNode,
 } from "lucide";
 import type { JSX } from "nsh";
-import { keymap, LayoutAnimation, platform, reduceMotion, signal, Text, token, View } from "nsh";
+import {
+  horizontalSizeClass,
+  keymap,
+  LayoutAnimation,
+  platform,
+  reduceMotion,
+  signal,
+  Text,
+  token,
+  View,
+  type TextStyle,
+} from "nsh";
 import { Toolbar } from "nsh/base";
 
 import { Button } from "@/packages/ui/button";
@@ -46,7 +58,6 @@ import {
   ContextMenuTrigger,
 } from "@/packages/ui/context-menu";
 import { Kbd } from "@/packages/ui/kbd";
-import { Icon } from "@/packages/ui/lib/icons";
 import {
   Menu,
   MenuButton,
@@ -54,18 +65,13 @@ import {
   MenuContent,
   MenuItem,
   MenuLabel,
-  menuItemGlyph,
-  menuItemLabel,
-  menuIsPopup,
   MenuRadioItem,
   MenuSeparator,
   MenuShortcut,
   MenuTrigger,
-  menuHighlight,
   MenuSub,
   MenuSubContent,
   MenuSubTrigger,
-  menuPopup,
 } from "@/packages/ui/menu";
 
 import { Caption, DemoPage } from "../kit";
@@ -127,6 +133,28 @@ const sorted = (by: SortBy) =>
 
 const LINES = [0.62, 0.38, 0.84, 0.7, 0.26, 0.55, 0.9, 0.44];
 
+/** Whether a menu opens as a popup panel and not a sheet: a pointer, or an iPad at a regular width. */
+const menuIsPopup = () =>
+  pointer ||
+  (platform.os === "ios" && platform.idiom === "pad" && !platform.catalyst
+    ? horizontalSizeClass() === "regular"
+    : false);
+
+/** A row's icon: the theme's menu touch, in the danger ink on a destructive row. */
+const itemGlyph = (o?: { destructive?: boolean }) => ({
+  size: iconSize.md,
+  tint: o?.destructive ? colors.destructive : colors.mutedForeground,
+});
+
+/** A row's label: one line taking the row's free width, in the danger ink on a destructive row. */
+const itemLabel = (o?: { destructive?: boolean }): TextStyle => ({
+  numberOfLines: 1,
+  flexGrow: 1,
+  flexShrink: 0,
+  fontSize: font.size("body"),
+  color: o?.destructive ? colors.destructive : colors.foreground,
+});
+
 /** A row with an icon, a label and a note. A checkable row is `MarkItem`. */
 function Item(props: {
   label: string;
@@ -146,9 +174,9 @@ function Item(props: {
     >
       <>
         <If when={props.icon}>
-          <Icon icon={props.icon!} {...menuItemGlyph({ destructive: props.danger })} />
+          <Icon icon={props.icon!} {...itemGlyph({ destructive: props.danger })} />
         </If>
-        <Text style={menuItemLabel({ destructive: props.danger })}>{props.label}</Text>
+        <Text style={itemLabel({ destructive: props.danger })}>{props.label}</Text>
         <If when={props.shortcut ?? props.note}>
           <MenuShortcut>{props.shortcut ?? props.note}</MenuShortcut>
         </If>
@@ -168,7 +196,7 @@ function MarkItem(props: {
 }) {
   const body = (
     <>
-      <Text style={menuItemLabel()}>{props.label}</Text>
+      <Text style={itemLabel()}>{props.label}</Text>
       <If when={props.shortcut}>
         <MenuShortcut>{props.shortcut}</MenuShortcut>
       </If>
@@ -207,9 +235,7 @@ function SubmenuOf(props: {
 }) {
   return (
     <MenuSub disabled={props.disabled}>
-      <MenuSubTrigger
-        lead={props.icon ? <Icon icon={props.icon} {...menuItemGlyph()} /> : undefined}
-      >
+      <MenuSubTrigger lead={props.icon ? <Icon icon={props.icon} {...itemGlyph()} /> : undefined}>
         {props.label}
       </MenuSubTrigger>
       <MenuSubContent offset={4}>{props.children}</MenuSubContent>
@@ -440,7 +466,7 @@ function MenuBar(props: {
           <MenuTrigger>
             <Chip bar label="File" open={isOpen("File")} />
           </MenuTrigger>
-          <MenuContent offset={4} margin={8} {...menuPopup()}>
+          <MenuContent offset={4} margin={8}>
             <Item
               label="New document"
               icon={FilePlus}
@@ -490,7 +516,7 @@ function MenuBar(props: {
           <MenuTrigger>
             <Chip bar label="Edit" open={isOpen("Edit")} />
           </MenuTrigger>
-          <MenuContent offset={4} margin={8} {...menuPopup()}>
+          <MenuContent offset={4} margin={8}>
             <Item
               label={history().length ? `Undo ${history().at(-1)}` : "Undo"}
               icon={Undo2}
@@ -516,7 +542,7 @@ function MenuBar(props: {
           <MenuTrigger>
             <Chip bar label="View" open={isOpen("View")} />
           </MenuTrigger>
-          <MenuContent offset={4} margin={8} {...menuPopup()}>
+          <MenuContent offset={4} margin={8}>
             <MarkItem
               label="Show sidebar"
               checked={sidebar()}
@@ -678,7 +704,7 @@ function Rows(props: {
                         <View
                           accessibilityLabel={`Actions for ${file().name}`}
                           hitSlop={8}
-                          hoverStyle={menuHighlight()}
+                          hoverStyle={{ backgroundColor: control("list").hover }}
                           activeStyle={{ backgroundColor: alpha(colors.foreground, 0.1) }}
                           expandedStyle={{ backgroundColor: token("accent") }}
                           style={{
@@ -697,15 +723,13 @@ function Rows(props: {
                           </If>
                         </View>
                       </MenuTrigger>
-                      <MenuContent align="end" offset={4} margin={8} {...menuPopup()}>
+                      <MenuContent align="end" offset={4} margin={8}>
                         {actions(file)}
                       </MenuContent>
                     </Menu>
                   </View>
                 </ContextMenuTrigger>
-                <ContextMenuContent margin={8} {...menuPopup()}>
-                  {actions(file)}
-                </ContextMenuContent>
+                <ContextMenuContent margin={8}>{actions(file)}</ContextMenuContent>
               </ContextMenu>
             )}
           </Each>
@@ -764,17 +788,7 @@ function Placement(props: {
               open={isOpen("Placed")}
             />
           </MenuTrigger>
-          <MenuContent
-            placement={placement()}
-            align={align()}
-            offset={6}
-            margin={8}
-            {...menuPopup({
-              get side() {
-                return placement();
-              },
-            })}
-          >
+          <MenuContent placement={placement()} align={align()} offset={6} margin={8}>
             <Item label="One" onSelect={() => log("chose One")} />
             <Item label="Two" onSelect={() => log("chose Two")} />
             <Item label="Three" onSelect={() => log("chose Three")} />
@@ -799,7 +813,7 @@ function LongList(props: {
         <MenuTrigger>
           <Chip label={zone()} icon={terminal ? undefined : Search} open={isOpen("Time zone")} />
         </MenuTrigger>
-        <MenuContent offset={4} margin={8} {...menuPopup()}>
+        <MenuContent offset={4} margin={8}>
           <Each of={ZONES}>
             {(zoneName) => (
               <MarkItem
@@ -854,7 +868,7 @@ function Commands(props: {
         <MenuTrigger>
           <Chip label="Commands" icon={terminal ? undefined : Plus} open={open()} />
         </MenuTrigger>
-        <MenuContent offset={4} margin={8} {...menuPopup()}>
+        <MenuContent offset={4} margin={8}>
           <MenuLabel>Commands</MenuLabel>
           <Item label="New note" icon={FilePlus} onSelect={() => log("ran New note")} />
           <Item
@@ -994,7 +1008,6 @@ function SystemMenu(props: {
         </ContextMenuTrigger>
         <ContextMenuContent
           margin={8}
-          {...menuPopup()}
           title={`${note}.key`}
           items={[
             {

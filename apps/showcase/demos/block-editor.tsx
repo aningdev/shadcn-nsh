@@ -1,4 +1,16 @@
-import { alpha, colors, feedback } from "@shadcn-nsh/theme";
+import {
+  alpha,
+  colors,
+  control,
+  feedback,
+  motion,
+  rounded,
+  stroke,
+  surface,
+  surfaceBorderWidth,
+  terminal,
+} from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 // The block editor: the official gallery's scene
 // (`references/nsh/examples/gallery/demos/BlockEditorDemo.tsx`), ported to this library. A document
 // in the manner of Notion, built from `nsh/base`'s `RichEditor` and Tiptap's extensions; the view is
@@ -45,6 +57,7 @@ import {
   type IconNode,
 } from "lucide";
 import {
+  createMotion,
   type JSX,
   Overlay,
   platform,
@@ -54,6 +67,7 @@ import {
   signal,
   Text,
   View,
+  type ViewStyle,
 } from "nsh";
 import { openUrl } from "nsh";
 import {
@@ -82,8 +96,6 @@ import {
 
 import { Button, IconButton } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
-import { Icon } from "@/packages/ui/lib/icons";
-import { PopIn, popupSurface } from "@/packages/ui/lib/popup";
 import { RichEditor } from "@/packages/ui/rich-editor";
 
 /** The gallery's icon names, as the icons themselves: the scene's table. */
@@ -612,6 +624,46 @@ const rowFeedback = () => ({
   activeStyle: { backgroundColor: alpha(colors.foreground, 0.1) },
   focusVisibleStyle: feedback.focusRing({ offset: 1 }),
 });
+
+/** A panel's room around its rows, as every popup of the library keeps. */
+const PANEL_PAD = 4;
+
+/** Where a panel grows from: the edge that faces its trigger. */
+const ORIGINS = { bottom: "top", top: "bottom", left: "right", right: "left" } as const;
+
+/** The side of its trigger a panel opens on. */
+type PopupSide = keyof typeof ORIGINS;
+
+/** The surface the editor's floating panels share: the overlay tier, the popup's corners and room. */
+function popupSurface(): ViewStyle {
+  const overlay = surface("overlay");
+  // A terminal draws a panel as its line alone, over no fill of its own.
+  return terminal
+    ? {
+        ...rounded(control("popup").corner),
+        borderWidth: stroke.hairline,
+        padding: PANEL_PAD,
+        borderColor: overlay.style.borderColor as string | undefined,
+      }
+    : {
+        ...rounded(control("popup").corner),
+        borderWidth: surfaceBorderWidth(overlay.style.borderColor as string | undefined),
+        padding: PANEL_PAD,
+        ...overlay.style,
+      };
+}
+
+/**
+ * A floating panel of the editor, in from `side` over the theme's `popoverEnter` (at once under
+ * reduced motion). It draws no surface of its own: the panel inside it does, and a role stays on it.
+ */
+function PopIn(props: { side?: PopupSide; children: JSX.Element }) {
+  const side = props.side ?? "bottom";
+  const preset = motion.preset("popoverEnter");
+  const distance = preset.fromY !== 0 ? Math.abs(preset.fromY) : 4;
+  const m = createMotion({ enter: motion.enterSpec("popoverEnter", { side, distance }) });
+  return <View style={{ transformOrigin: ORIGINS[side], ...m.style }}>{props.children}</View>;
+}
 
 const pointer = platform.desktop;
 

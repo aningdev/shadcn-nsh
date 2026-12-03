@@ -1,4 +1,5 @@
 import { surface, colors, type Tone, toneColor, toneTint, shape, font } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 import { ArrowDown, ArrowUp, Plus } from "lucide";
 // Lists: the official gallery's Lists scene (`references/nsh/examples/gallery/demos/Lists.tsx`)
 // in five tabs — a grid of columns with viewability, sticky contact sections, a chat, two lists
@@ -21,7 +22,6 @@ import { Bubble, BubbleContent } from "@/packages/ui/bubble";
 import { Button, RoundButton } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
 import { ItemMedia } from "@/packages/ui/item";
-import { Icon } from "@/packages/ui/lib/icons";
 import { REFRESH_INDICATOR_HEIGHT, RefreshIndicator } from "@/packages/ui/refresh-indicator";
 import { Toggle } from "@/packages/ui/toggle";
 

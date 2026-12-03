@@ -16,6 +16,7 @@ import {
   surface,
   surfaceBorderWidth,
 } from "@shadcn-nsh/theme";
+import { Icon, ThemeTransition } from "@shadcn-nsh/ui";
 import { ChevronRight, PanelLeft, Search as SearchIcon, Settings } from "lucide";
 import type { Bounds, InputRef, ScrollRef } from "nsh";
 import {
@@ -48,8 +49,6 @@ import {
   InputGroupInput,
   InputGroupText,
 } from "@/packages/ui/input-group";
-import { Icon } from "@/packages/ui/lib/icons";
-import { ThemeTransition } from "@/packages/ui/lib/motion";
 import {
   Menu,
   MenuContent,

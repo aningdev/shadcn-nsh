@@ -3,7 +3,16 @@
 // keywords), the sections, the highlight, the keyboard and what screen readers hear; its rows are
 // virtualized, so 5 000 files filter at every keystroke. The shell sets the search bar's row and
 // the placeholder color, and `CommandRow` draws an icon, the label and the shortcut's keys.
-import { colors, terminal, TERMINAL_GAP, shape } from "@shadcn-nsh/theme";
+import {
+  colors,
+  controlHeight,
+  font,
+  hitTarget,
+  metrics,
+  terminal,
+  TERMINAL_GAP,
+} from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 import {
   Archive,
   ArrowLeft,
@@ -25,6 +34,7 @@ import {
 } from "lucide";
 import { keymap, platform, signal, Text, View } from "nsh";
 
+import { Button } from "@/packages/ui/button";
 import {
   Command,
   CommandEmpty,
@@ -35,10 +45,6 @@ import {
 } from "@/packages/ui/command";
 import { Dialog, DialogContent } from "@/packages/ui/dialog";
 import { Kbd } from "@/packages/ui/kbd";
-import { fieldLook, fieldSize } from "@/packages/ui/lib/field-look";
-import { Icon } from "@/packages/ui/lib/icons";
-import { backdrop } from "@/packages/ui/lib/popup";
-import { Pressable } from "@/packages/ui/pressable";
 import { Spinner } from "@/packages/ui/spinner";
 
 import { DemoPage } from "../kit";
@@ -235,31 +241,28 @@ function Palette() {
           : "A dialog of commands, recent ones first"
       }
     >
-      {/* A search field that opens the palette, as shadcn's: the fields' well and height, a
-          muted prompt and the shortcut's key cap at its end. */}
-      <Pressable
+      {/* What opens the palette, as shadcn's is: an outlined button wearing a search field's box,
+          a muted prompt and the shortcut's key cap at its end. It is a button, so it is a
+          `Button`, not a field that does nothing when typed in. */}
+      <Button
+        variant="outline"
         onPress={() => show(true)}
         accessibilityLabel="Search commands"
-        class={fieldLook().class}
         style={{
-          ...fieldLook().style,
-          height: desktop ? fieldSize.height : 44,
-          paddingLeft: fieldSize.pad,
-          paddingRight: 6,
-          borderRadius: shape.control,
-          flexDirection: "row",
-          alignItems: "center",
+          height: desktop ? controlHeight.md : hitTarget(),
+          paddingHorizontal: metrics.control.padding,
+          justifyContent: "flex-start",
           gap: 8,
         }}
       >
         <Icon icon={Search} size={16} tint={colors.mutedForeground} />
-        <Text style={{ flex: 1, fontSize: fieldSize.font, color: colors.mutedForeground }}>
+        <Text style={{ flex: 1, fontSize: font.size("label"), color: colors.mutedForeground }}>
           Search commands…
         </Text>
         <If when={desktop}>
           <Kbd>{keymap.label("mod+k")}</Kbd>
         </If>
-      </Pressable>
+      </Button>
       <CaptionRow
         label={`Recent: ${recent()
           .map((id) => actionOf(id)!.item.label)
@@ -267,7 +270,7 @@ function Palette() {
       />
       <Dialog open={open()} onOpenChange={({ open: next }) => show(next)}>
         <DialogContent
-          backdropStyle={backdrop()}
+          backdropStyle={{ backgroundColor: colors.scrim }}
           style={
             desktop
               ? {

@@ -2,7 +2,18 @@
 // Pan, pinch and rotation on one photo, a PanResponder ball, hover, wheel, raw touches, press
 // events, hit slop, pointer events and accessibility. Recognizers and the responder system are
 // `nsh`'s; buttons, badges, stats and press targets are this library's.
-import { feedback, surface, alpha, colors, terminal, tints, shape, font } from "@shadcn-nsh/theme";
+import {
+  alpha,
+  colors,
+  feedback,
+  font,
+  press,
+  shape,
+  surface,
+  terminal,
+  tints,
+} from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 import { Bell, Play, Star, type IconNode } from "lucide";
 import type { GestureResponderEvent, JSX, MouseButton } from "nsh";
 import {
@@ -12,22 +23,26 @@ import {
   Easing,
   Image,
   PanResponder,
+  reduceMotion,
   signal,
   Text,
   View,
+  type ViewStyle,
 } from "nsh";
 import { Animated } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { ItemMedia } from "@/packages/ui/item";
-import { Icon } from "@/packages/ui/lib/icons";
-import { pressSink } from "@/packages/ui/lib/motion";
-import { density } from "@/packages/ui/lib/sizes";
 import { Pressable } from "@/packages/ui/pressable";
 import { Stat } from "@/packages/ui/stat";
 
 import { DemoPage } from "../kit";
+import { density } from "../look";
 import { Api, Appear, hint, knobDrop, pointer, Scene, stage, StatusBadge } from "./motion-shared";
+
+/** A pressed target's sink, as deep as `scale`: none under reduced motion, or on a theme that draws none. */
+const sink = (scale: number): ViewStyle =>
+  reduceMotion() || press.scale >= 1 ? {} : { transform: [{ scale }] };
 
 /** The dots of a matrix `step` apart along `length`, centered. */
 function along(length: number, step: number): number[] {
@@ -604,7 +619,7 @@ function HitSlop() {
           hitSlop={30}
           accessibilityLabel="Tiny dot"
           hoverStyle={{ opacity: 0.86 }}
-          activeStyle={pressSink({ scale: 0.8 }).activeStyle}
+          activeStyle={sink(0.8)}
           focusVisibleStyle={feedback.focusRing()}
           style={{ borderRadius: 6 }}
         >
@@ -641,7 +656,7 @@ function PointerEvents() {
           onPress={() => through.set(through() + 1)}
           role="button"
           hoverStyle={{ opacity: 0.86 }}
-          activeStyle={pressSink({ scale: 0.98 }).activeStyle}
+          activeStyle={sink(0.98)}
           focusVisibleStyle={feedback.focusRing()}
           style={{ flex: 1 }}
         >

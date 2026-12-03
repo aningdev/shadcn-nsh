@@ -1,4 +1,5 @@
 import { colors, feedback, rounded, shape, font } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 // Dock: the official gallery's scene (`references/nsh/examples/gallery/demos/Dock.tsx`) with this
 // library's dock — editor tabs dragged between groups, files in a left dock, a terminal under
 // them, closed, zoomed and resized. The shell gives the screen a flex view, so the workspace
@@ -9,7 +10,6 @@ import { signal, Text, untracked, View, windowSize } from "nsh";
 import { Button } from "@/packages/ui/button";
 import type { DockAreaLayout, DockAreaRef } from "@/packages/ui/dock-area";
 import { DockArea, DockDragPreview, DockTab, type DockTabValue } from "@/packages/ui/dock-area";
-import { Icon } from "@/packages/ui/lib/icons";
 import { Toggle } from "@/packages/ui/toggle";
 
 import { desktop } from "../layout";
