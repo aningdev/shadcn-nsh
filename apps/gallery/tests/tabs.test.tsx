@@ -45,3 +45,13 @@ test("a list that switches to line after mount gets its rule, and loses it again
   await app.waitUntil(() => app.texts().includes("variant:default"));
   expect(app.layout("id:switched-rule")).toBeNull();
 });
+
+test("short labels in an inline pill TabsList stay at least as wide as their segment height", async () => {
+  const app = await open("./tabs.fixture.tsx", { platform: "ios" });
+  const a = app.layout("id:inline-10");
+  const b = app.layout("id:inline-25");
+  expect(a).not.toBeNull();
+  expect(b).not.toBeNull();
+  expect(a!.width).toBeGreaterThanOrEqual(a!.height);
+  expect(b!.width).toBeGreaterThanOrEqual(b!.height);
+});

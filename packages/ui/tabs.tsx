@@ -216,6 +216,7 @@ export function TabsTrigger(props: TabsTriggerProps) {
     "focusVisibleStyle",
     "disabledStyle",
     "selectedStyle",
+    "hitSlop",
     "onPress",
   ]);
   const orientation = (): "horizontal" | "vertical" => ctx?.orientation() ?? "horizontal";
@@ -246,6 +247,7 @@ export function TabsTrigger(props: TabsTriggerProps) {
       focusVisibleStyle={[tab().focusVisibleStyle, props.focusVisibleStyle ?? null]}
       disabledStyle={[tab().disabledStyle, props.disabledStyle ?? null]}
       selectedStyle={props.selectedStyle}
+      hitSlop={props.hitSlop ?? tab().hitSlop}
     >
       {typeof kids === "string" ? (
         <TabTitle name={kids} count={props.count} selected={selected()} />
@@ -402,12 +404,13 @@ interface TabLook {
   readonly activeStyle?: ViewStyle;
   readonly focusVisibleStyle: ViewStyle;
   readonly disabledStyle: ViewStyle;
+  readonly hitSlop?: { top: number; bottom: number };
 }
 
 /** Options of `tabsLook`. */
 interface TabsLookOptions {
   /**
-   * `default`: `controlSize.tabs` (the theme's tallest control); `sm`: `controlHeight.sm`.
+   * `default`: `controlSize.tabs` (the theme's medium control height); `sm`: `controlHeight.sm`.
    * Read where it is drawn.
    */
   size?: Live<TabsSize>;
@@ -437,6 +440,8 @@ function tabsLook(o?: TabsLookOptions) {
   // The track's corner, and the plate's one step inside it — concentric: `tabs.track.corner`
   // (`full` snaps to half the strip's height), with the curve the theme states for corners.
   const height = () => (small() ? controlHeight.sm : controlSize.tabs);
+  const pill = () => control("tabs").corner === CAPSULE_RADIUS;
+  const plateHeight = () => height() - inset() * 2;
   const radius = () => {
     const c = control("tabs").corner;
     return c === CAPSULE_RADIUS ? height() / 2 : c;
@@ -493,10 +498,20 @@ function tabsLook(o?: TabsLookOptions) {
             // A column's tabs keep the control's height and span its width; a row's share its width.
             ...(vertical()
               ? { alignSelf: "stretch", flexShrink: 0, height: height(), paddingHorizontal: 8 }
-              : spread()
-                ? { flex: 1, paddingHorizontal: 7 }
-                : { flexShrink: 0, paddingHorizontal: 8 }),
+              : {
+                  ...(spread() ? { flex: 1 } : { flexShrink: 0 }),
+                  // Concentric with a capsule track: a segment's plate is never narrower than it is
+                  // tall, so a short label ("10", "1") stays a round or horizontal capsule instead
+                  // of standing on end against the track's semicircle.
+                  ...(pill() ? { minWidth: plateHeight() } : {}),
+                  paddingHorizontal: pill() ? (small() ? 10 : 12) : spread() ? 8 : 10,
+                }),
           };
+        },
+        get hitSlop() {
+          if (vertical()) return undefined;
+          const slop = feedback.touchSlop(height());
+          return slop === undefined ? undefined : { top: slop, bottom: slop };
         },
         get hoverStyle() {
           return hoverOf(state);

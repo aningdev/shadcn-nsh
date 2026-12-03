@@ -306,6 +306,7 @@ export function Segmented<T extends string | number>(props: {
   label?: string;
   options: readonly T[];
   value: T;
+  size?: "sm" | "default";
   onChange: (value: T) => void;
 }) {
   return __View({
@@ -324,7 +325,7 @@ export function Segmented<T extends string | number>(props: {
           },
           onChange: (value) =>
             props.onChange(props.options.find((option) => String(option) === value)!),
-          size: desktop ? "sm" : "default",
+          size: props.size ?? (desktop ? "sm" : "default"),
         }),
       ];
     },

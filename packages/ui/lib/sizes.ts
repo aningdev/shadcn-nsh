@@ -66,10 +66,11 @@ const terminalSizes: ControlSizeSet = {
 
 /**
  * The sizes of a list of controls (a settings list, a filter, a plan
- * picker). Rows, value lines and tab strips are the tallest of the theme's
- * three heights; a checkbox's or radio's side and a clear button are the
- * middle icon, a check mark the smallest. The terminal's rows are one Cell
- * row each, an indicator's box three Cells wide for its glyph (`[x]`).
+ * picker). Rows and value lines are the tallest of the theme's three heights,
+ * tab strips the middle (matching buttons and fields); a checkbox's or radio's
+ * side and a clear button are the middle icon, a check mark the smallest. The
+ * terminal's rows are one Cell row each, an indicator's box three Cells wide
+ * for its glyph (`[x]`).
  * `row` is a pressable row's least height, `line` a row of values', `tabs`
  * a tab strip's, `control` a checkbox's or radio's side, `check` its mark's,
  * `clear` a clear button's side; `padding` and `gap` are
@@ -101,7 +102,7 @@ export const controlSize = {
     return terminal ? terminalSizes.check : metrics.icon.sm;
   },
   get tabs() {
-    return terminal ? terminalSizes.tabs : metrics.height.lg;
+    return terminal ? terminalSizes.tabs : metrics.height.md;
   },
   get line() {
     return terminal ? terminalSizes.line : metrics.height.lg;

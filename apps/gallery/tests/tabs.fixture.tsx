@@ -48,6 +48,19 @@ function App() {
           </TabsTrigger>
         </TabsList>
       </Tabs>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+        <Text>Showing 1–10</Text>
+        <Tabs value="10">
+          <TabsList testID="inline-pill">
+            <TabsTrigger value="10" testID="inline-10">
+              10
+            </TabsTrigger>
+            <TabsTrigger value="25" testID="inline-25">
+              25
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+      </View>
       <Text>{`variant:${variant()}`}</Text>
       <Button onPress={() => variant.set(variant() === "line" ? "default" : "line")}>
         Toggle variant
