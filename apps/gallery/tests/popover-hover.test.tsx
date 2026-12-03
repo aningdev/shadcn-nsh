@@ -1,6 +1,6 @@
 import { expect, open, test } from "nsh/test";
 
-const desktop = { platform: "macos" as const };
+const desktop = { platform: "macos" as const, clock: {} };
 
 test("a hover popover opens after the pointer rests and closes on Escape", async () => {
   const app = await open("./popover-hover.fixture.tsx", desktop);

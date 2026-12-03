@@ -1,7 +1,11 @@
 import { expect, open, test } from "nsh/test";
 
 test("copy writes the value to the clipboard, flips to Copied, and flips back after two seconds", async () => {
-  const app = await open("./code-block.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await open("./code-block.fixture.tsx", {
+    platform: "macos",
+    reducedMotion: true,
+    clock: {},
+  });
   expect(app.count("label:Copy")).toBe(1);
   expect(app.shows("label:Copied")).toBe(false);
   await app.press("label:Copy");
@@ -14,7 +18,11 @@ test("copy writes the value to the clipboard, flips to Copied, and flips back af
 });
 
 test("lines are numbered from startLine, and lines of your own count in the order they are drawn", async () => {
-  const app = await open("./code-block.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await open("./code-block.fixture.tsx", {
+    platform: "macos",
+    reducedMotion: true,
+    clock: {},
+  });
   expect(app.shows("text:8")).toBe(true);
   expect(app.shows("text:9")).toBe(true);
   // One trailing newline does not make a third line.
@@ -25,7 +33,11 @@ test("lines are numbered from startLine, and lines of your own count in the orde
 });
 
 test("a language draws read-only highlighted code that grows and numbers from 1", async () => {
-  const app = await open("./code-block.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await open("./code-block.fixture.tsx", {
+    platform: "macos",
+    reducedMotion: true,
+    clock: {},
+  });
   const tallEditor = "id:highlighted-tall >> label:Code";
   expect(app.count("label:Code")).toBe(2);
   // A read-only Editor stays selectable, but typing into it changes nothing.
@@ -43,7 +55,11 @@ test("a language draws read-only highlighted code that grows and numbers from 1"
 });
 
 test("a highlighted block follows a new string child", async () => {
-  const app = await open("./code-block.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await open("./code-block.fixture.tsx", {
+    platform: "macos",
+    reducedMotion: true,
+    clock: {},
+  });
   const before = app.layout("id:highlighted-short")?.height ?? 0;
   await app.press("id:grow");
   await app.waitFor("id:highlighted-short");
@@ -51,7 +67,11 @@ test("a highlighted block follows a new string child", async () => {
 });
 
 test("Select All takes the whole block through the content's ref", async () => {
-  const app = await open("./code-block.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const app = await open("./code-block.fixture.tsx", {
+    platform: "macos",
+    reducedMotion: true,
+    clock: {},
+  });
   await app.press("id:select-all");
   await app.waitUntil(() =>
     (app.texts().find((line) => line.startsWith("selected=")) ?? "").includes("const a = 1;"),
