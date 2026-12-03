@@ -1,19 +1,19 @@
 import { expect, open, test } from "nsh/test";
 
 test("hovering a string trigger shows the tip", async () => {
-  const app = await open("./tooltip.fixture.tsx", { platform: "macos" });
+  const app = await open("./tooltip.fixture.tsx", { platform: "macos", clock: {} });
   await app.hover("text:Hover A");
   await app.waitFor("text:Tip A");
 });
 
 test("hovering a custom trigger shows the tip", async () => {
-  const app = await open("./tooltip.fixture.tsx", { platform: "macos" });
+  const app = await open("./tooltip.fixture.tsx", { platform: "macos", clock: {} });
   await app.hover("text:Hover B");
   await app.waitFor("text:Tip B");
 });
 
 test("a shortcut tooltip shows the label and its key in one row", async () => {
-  const app = await open("./tooltip.fixture.tsx", { platform: "macos" });
+  const app = await open("./tooltip.fixture.tsx", { platform: "macos", clock: {} });
   await app.hover("text:Hover C");
   await app.waitFor("text:Delete forever");
   await app.waitFor("text:mod+k");
@@ -26,7 +26,7 @@ test("a shortcut tooltip shows the label and its key in one row", async () => {
 });
 
 test("a rich tooltip shows its title, a row per item and their notes", async () => {
-  const app = await open("./tooltip.fixture.tsx", { platform: "macos" });
+  const app = await open("./tooltip.fixture.tsx", { platform: "macos", clock: {} });
   await app.hover("text:Hover D");
   await app.waitFor("text:Approved by 3 reviewers");
   await app.waitFor("text:Alex Chen");
@@ -38,14 +38,14 @@ test("a rich tooltip shows its title, a row per item and their notes", async () 
 });
 
 test("trigger follows a disabled that changes after mount", async () => {
-  const app = await open("./tooltip.fixture.tsx", { platform: "macos" });
+  const app = await open("./tooltip.fixture.tsx", { platform: "macos", clock: {} });
   await app.press("text:Flip");
   await app.waitUntil(() => !app.enabled("text:Hover A"));
   expect(app.enabled("text:Hover A")).toBe(false);
 });
 
 test("a tooltip on a menu trigger shows the tip and keeps the press", async () => {
-  const app = await open("./tooltip.fixture.tsx", { platform: "macos" });
+  const app = await open("./tooltip.fixture.tsx", { platform: "macos", clock: {} });
   await app.hover("text:Actions");
   await app.waitFor("text:More actions");
   await app.press("text:Actions");
