@@ -43,7 +43,7 @@ registry.json → public/r → shadcn-nsh add
 - 新组件用 `bun run new:component` 起步，不从空文件或旧组件复制。
 - `nsh/base` 组件能力不足时提给用户，讨论是否报上游；自建组件的能力由本库补全。见 [`docs/component-authoring.md`](docs/component-authoring.md#能力缺口)。
 - `main` 受保护：每个改动一个分支（`<type>/<短描述>`）、一个 PR（标题是约定式提交信息，squash 合并）。bug 与新组件先有 issue，PR 写 `Closes #N`。用的人能感知到的改动在同一 PR 里写进 `CHANGELOG.md` 的 `Unreleased`。流程见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
-- 一个家族一个 PR。开 PR 前 `bun run check` 通过；改了演示布局再跑 `bun run check:narrow`。
+- 一个家族一个 PR。开 PR 前 `bun run check` 通过（只读门禁，与 CI 一致）；需要就地格式化与自动修复时跑 `bun run check:fix`。改了演示布局再跑 `bun run check:narrow`。
 - 改 `registry.json` 或组件文件后运行 `bun run registry:build`。`bun run check` 里的 `registry:build --check` 会拦下没重建的提交。
 - 发版按 [`CONTRIBUTING.md`](CONTRIBUTING.md#releasing)：改 `packages/cli/package.json` 的版本号、切 CHANGELOG、`bun run registry:build`、合并后打 `v*` 标签。
 - Gallery 是原生行为与冒烟。一族增加 `packages/ui` 组件、`apps/gallery/tests/<family>.fixture.tsx` 与 `.test.tsx`，需要时在 `App.tsx` 加一节。`catalog --check` 要求每个组件至少被一个 gallery fixture 或 test 引用；确实覆盖不了的写进 `scripts/registry/catalog.ts` 的 `GALLERY_EXEMPT` 并写明原因。
@@ -64,7 +64,8 @@ bun run new:component <id> --view [--family]
 bun run catalog --check
 bun run check:demos          # variant / size / tone 与共享 Tone 在演示里都出现
 bun run check:narrow         # 320 宽首帧，右边距是空白页面
-bun run check                # 见 CONTRIBUTING.md 的拆解
+bun run check                # 只读全量门禁，见 CONTRIBUTING.md 的拆解
+bun run check:fix            # 就地格式化与自动修复（vp check --fix）
 bun run test:unit
 bun run test:gallery
 nsh test apps/showcase
