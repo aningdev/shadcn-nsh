@@ -64,9 +64,9 @@ Tabs
 
 ### Size
 
-`size` belongs to the `default` variant: `default` uses `controlSize.tabs` (the theme's tallest
-control), `sm` the theme's small control height with a smaller label. The `line` variant ignores
-`size`.
+`size` belongs to the `default` variant: `default` uses `controlSize.tabs` (the theme's medium
+control height), `sm` the theme's small control height with a smaller label. The `line` variant
+ignores `size`.
 
 ```tsx
 <Tabs defaultValue="left">

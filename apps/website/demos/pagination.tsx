@@ -120,6 +120,7 @@ function App() {
               {`Showing ${first()}–${last()} of ${total} results`}
             </Text>
             <Segmented
+              size="sm"
               options={["10", "25"] as const}
               value={perPage()}
               onChange={(next) => {
