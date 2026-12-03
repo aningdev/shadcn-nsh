@@ -77,6 +77,9 @@ interface PaginationItemClassOptions {
 function paginationItemClass(o?: PaginationItemClassOptions): string {
   const bordered = o?.variant === "outline";
   const tight = o?.size === "sm";
+  // density: 32 points wide and high with a pointer, 44 on touch — a finger's target, which no
+  // `metrics.height` step is (32/44 and 40/52 are listbox's); 40 tall for `outline` with a pointer,
+  // shadcn's `h-10`.
   const width = pointer ? (tight ? "min-w-7" : "min-w-8") : "min-w-11";
   const height = pointer ? (bordered ? "h-10" : "h-8") : "h-11";
   const padding = tight ? "px-1" : bordered ? "px-3" : "px-2";
@@ -105,7 +108,9 @@ export function paginationArrows(item: PaginationItemState): JSX.Element {
 
 const pointer = platform.desktop;
 
-/** The side of an arrow's chevron: 14 points with a pointer, 16 on a touch screen. */
+/** The side of an arrow's chevron: 14 points with a pointer, 16 on a touch screen.
+ *
+ * density: no `iconSize` step is 14/16 (`sm` is 12/16, `md` 16/20). */
 const arrowSize = pointer ? 14 : 16;
 
 /** What every pagination item shares: quiet until hovered, the current page

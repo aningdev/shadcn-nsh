@@ -831,7 +831,12 @@ interface ChipLookOptions {
   removable?: Live<boolean | undefined>;
 }
 
-/** A chip's height: a badge's 20 with a pointer, 28 on a touch screen. */
+/**
+ * A chip's height: a badge's own 20 with a pointer, 28 on a touch screen — the library's touch
+ * step, since a badge keeps one height in both tiers.
+ *
+ * density: the library's own chip, 20 / 28; no `metrics.height` step is 20/28.
+ */
 const chipHeight = pointer ? 20 : 28;
 
 /**
@@ -881,7 +886,8 @@ function chipLook(o?: ChipLookOptions) {
       };
     },
     get textStyle(): TextStyle {
-      // A badge's label: 12 with a pointer, 14 on a touch screen.
+      // density: shadcn/ui's `text-xs` 12 with a pointer, 14 on touch; no type role is 12/14
+      // (`detail` is 12/13).
       return {
         fontSize: pointer ? 12 : 14,
         fontWeight: font.weight("label"),
@@ -902,7 +908,8 @@ function chipLook(o?: ChipLookOptions) {
       return feedback.focusRing();
     },
     get removeGlyph(): { size: number; tint: string } {
-      // A mark 12 points across with a pointer, 14 on a touch screen.
+      // density: 12 with a pointer, 14 on touch — the chip's own label size grown a step;
+      // `iconSize.sm` is 12/16.
       return { size: pointer ? 12 : 14, tint: colors.foreground };
     },
   };

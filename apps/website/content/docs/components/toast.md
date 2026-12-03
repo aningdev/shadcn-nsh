@@ -58,7 +58,7 @@ toast("Deleted", {
 
 ### Action button
 
-`ToastAction` is the action button inside a `Toast` you draw yourself: the theme's primary button, sized by the toast (28 points tall with a pointer, 36 on a touch screen). Through `toast`, `action` draws it for you.
+`ToastAction` is the action button inside a `Toast` you draw yourself: the theme's primary button, sized by the toast — the `default` step with a pointer and the small one on a touch screen, with 10 points at its sides rather than the button's 12, so the toast stays one compact row. Through `toast`, `action` draws it for you.
 
 ```tsx
 <Toast>

@@ -324,7 +324,10 @@ const breadcrumbLook: BreadcrumbLook = {
 const pointer = platform.desktop;
 
 /** The gap between two steps: 6 points with a pointer, 10 on a touch screen (shadcn's `gap-1.5`,
- * `sm:gap-2.5`). */
+ * `sm:gap-2.5`).
+ *
+ * density: shadcn's own trail gap, `gap-1.5` with a pointer and `sm:gap-2.5` on touch; no
+ * `metrics.density` step is 6/10 and no `control.gap` one either. */
 const stepGap = pointer ? 6 : 10;
 
 /** The gap inside a step, between its link and the separator after it (shadcn's `gap-1.5`). */

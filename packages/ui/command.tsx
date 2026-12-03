@@ -278,7 +278,13 @@ const commandClasses = {
    * its own padding sets its text where theirs starts.
    */
   searchBar: `flex-row flex-nowrap items-center gap-2 border-b border-border ${terminal ? "" : "px-3"}`,
-  /** The search field. */
+  /**
+   * The search field: shadcn/ui's `h-11` and `text-sm` with a pointer (44 and 14), NSH Gallery's
+   * taller 48 and 16 on a touch screen.
+   *
+   * density: 44/48 with 14/16 text; no `metrics.height` step is 44/48 and no type role is 14/16
+   * (`label` is 14/15).
+   */
   search: `min-w-0 flex-1 ${terminal ? "px-2 " : ""}${desktop ? "h-11 text-sm" : "h-12 text-base"} text-foreground placeholder:text-muted-foreground`,
   /** A section's header: its sides are the group's padding. */
   group: "pt-2.5 pb-1",
@@ -303,14 +309,17 @@ function commandOverlayStyle(): ViewStyle {
 // Private helpers & looks
 
 /**
- * A palette row's sizes: the theme's tallest control height, 32 with a pointer, and the theme's
- * detail type size. Read where the row is drawn, so a theme switch redraws them.
+ * A palette row's sizes: the theme's tallest control height, and the theme's detail type size. Read
+ * where the row is drawn, so a theme switch redraws them.
  */
 const size = {
   get row() {
     return controlSize.row;
   },
   get rowSm() {
+    // density: NSH Gallery's palette row, 32 with a pointer and the theme's tallest height on
+    // touch; `controlHeight.lg` is not 32/48 in every theme (Material 40/56, WinUI 40/48), so the
+    // pointer value stays a literal.
     return desktop ? 32 : controlSize.row;
   },
   get detail() {

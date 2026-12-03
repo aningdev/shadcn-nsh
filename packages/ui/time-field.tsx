@@ -103,6 +103,8 @@ function timeFieldLook(o?: {
 }) {
   const box = (): ViewStyle => ({
     height: fieldSize.height,
+    // density: NSH Gallery's time well, 8 points in with a pointer and 12 on touch; the same
+    // well `timeFieldClass` draws in a terminal.
     paddingHorizontal: pointer ? 8 : 12,
     ...read(o?.style),
   });

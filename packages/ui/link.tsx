@@ -2,7 +2,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, ViewStyle } from "nsh";
-import { platform, split, Text, View } from "nsh";
+import { split, Text, View } from "nsh";
 import { Link as BaseLink, type LinkProps as BaseLinkProps } from "nsh/base";
 
 import { alpha, colors, feedback, font } from "../theme";
@@ -86,11 +86,6 @@ export function Link(props: LinkProps) {
 
 // Private helpers
 
-const pointer = platform.desktop;
-
-/** A link's text size: the body's, 13 points with a pointer, 15 on a touch screen. */
-const linkSize = pointer ? 13 : 15;
-
 /** The text's color, eased over the theme's `motion.state`; none with reduced motion. */
 const colorTransition = () => motionClass("colors");
 
@@ -148,7 +143,7 @@ function linkLook(o?: { inline?: boolean }) {
 function LinkText(
   props: LinkState & { label: string; color: string; size?: number; icon?: boolean },
 ) {
-  const size = () => props.size ?? linkSize;
+  const size = () => props.size ?? font.size("body");
   return (
     <>
       <View>

@@ -768,8 +768,12 @@ const menuPressed = (): ViewStyle => {
   return feedback.press("ghost", { ink: "foreground" }).activeStyle;
 };
 
-/** The side of a submenu row's chevron: 12 points with a pointer, 14 on a touch screen — the
- * NSH Gallery's chevron; `iconSize` has 12/16 with a pointer and 16/20 on touch. */
+/**
+ * The side of a submenu row's chevron: 12 points with a pointer, 14 on a touch screen.
+ *
+ * density: NSH Gallery's chevron, 12 with a pointer and 14 on touch; `iconSize.sm` is 12/16 and
+ * no step is 12/14.
+ */
 const submenuChevron = pointer ? 12 : 14;
 
 /** A submenu's row, whether `SubmenuRow` drew it or a `MenuSubTrigger`'s own

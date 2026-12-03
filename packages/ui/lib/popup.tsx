@@ -145,7 +145,7 @@ export const itemSpacing = {
 
 /** The least room a popup keeps around its rows: 4 points, which is also the least room a row
  * keeps above and below its own content (`rowVerticalPad`). */
-export const POPUP_PAD = 4;
+const POPUP_PAD = 4;
 
 /**
  * The room above and below a row's content, so a row can hold a line under its title
