@@ -596,7 +596,7 @@
       "type": "registry:ui",
       "title": "Badge",
       "description": "A small capsule label in neutral, toned, or outline styles.",
-      "registryDependencies": ["motion", "theme", "utils"],
+      "registryDependencies": ["motion", "sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/badge.tsx",
@@ -1491,7 +1491,7 @@
       "type": "registry:ui",
       "title": "Kbd",
       "description": "A key of a shortcut: a small cap in the muted fill, alone or in a group.",
-      "registryDependencies": ["theme", "utils"],
+      "registryDependencies": ["sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/kbd.tsx",

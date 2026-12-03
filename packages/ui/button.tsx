@@ -497,7 +497,8 @@ const buttonSizes: Record<ButtonSize, ButtonDimensions> = {
  * on a `View` with `onPress`): its style and its states. One row, its label
  * centered, `shape.button` with continuous corners; 28 points tall with a
  * pointer, 40 on a touch screen (`sm` 24 / 36, `lg` 34 / 48), a hit
- * slop making a touch target 44 points. Under the pointer a raised button
+ * slop making a touch target 44 points. That height is a least one: a label the user's text size
+ * grows takes the button past it, so the glyphs are never cut. Under the pointer a raised button
  * lightens, a ghost gets a whisper of the text color, a filled one a touch
  * of transparency; pressed it sinks by the theme's `press.scale` (none with reduced motion) and
  * shades (a raised button's inner shade, a filled one dims). Keyboard
@@ -512,7 +513,8 @@ export function buttonLook(variant: Live<ButtonVariant> = "secondary", o?: Butto
       const dims = dimensions(o);
       const variant = v();
       return {
-        height: dims.height,
+        // The least height is the size's: a label the user's text size grows takes the button past it.
+        minHeight: dims.height,
         paddingHorizontal: terminal ? TERMINAL_COLUMN : dims.pad,
         ...rounded(buttonCorner(read(o?.size) ?? "default")),
         borderWidth: stroke.control,

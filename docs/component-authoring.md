@@ -57,6 +57,17 @@ bun run new:component <id> --view [--family]
 
 **Provider 的 children 在 Provider 里求值。** 子元素要看见 Provider 的值，所以只在它内部求值：就地执行的 `(() => …)()` 既在孩子们建出来的位置读，又只读一次。`props.children` 每读一次都会把子元素重新建一遍。字符串 child 就地交给 `AsText`（`lib/utils.tsx`）。
 
+## 文字大小与截断
+
+`fontScale()`（`nsh`）是用户的文字倍率，默认 1，iOS 的 AX5 约 3.12。字号与行高都跟着它放大，引擎的自动行盒约 1.26 × 字号。四条：
+
+- **容器随字长。** 能长的容器写 `minHeight`，不写 `height`：`minHeight: controlHeight.md`，行本身把它撑高；有纵向内边距的就在其外再加。行盒自带约 1.26 × 字号的余量，所以盒高等于行盒时字仍不贴边。只有字形网格与不随字长变的条是固定高度。
+- **固定盒按倍率算。** 单行固定盒（胶囊、`kbd`、chip）的高取 `capsuleHeight(rest, cap)`，留一行的地方取 `scaledLine(role)`（都在 `lib/sizes.ts`），文字上的 `maxFontSizeMultiplier` 取同一个 `cap`，否则一侧先停、另一侧继续，必然切字。正文、标题、描述与列表内容不设 `maxFontSizeMultiplier`。
+- **只在长不了的地方封顶。** 封顶的只有固定盒：条、`kbd`、chip 取 `BAR_TEXT_CAP`（1.35）——Apple 的标签栏完全不跟随，Android 的 2.0 与 WinUI 的 2.25 也没被各自的条整段跟随，1.35 是各条都迈得动的一步；不到 12 点的胶囊（徽标、计数）取 `CAPSULE_TEXT_CAP`（1.2）。能长的东西不封顶：按钮、下划线标签页都没有上限。
+- **截断是最后一招。** 只在完整文字另有出处时用。单行身份文字（标签名、胶囊、`kbd`、状态词、按钮名）用 `numberOfLines: 1` 加尾部省略，并且允许收窄：`flexShrink: 1` 与 `minWidth: 0`；不要用 `flexShrink: 0` 把弹出层撑宽。路径、附件名与仓库名用 `textOverflow: "ellipsis-middle"`。正文、标题、描述、菜单描述换行，列表行至多两行。`"clip"` 只出现在终端的字形网格里；`adjustsFontSizeToFit` 只给必须保持单行的固定胶囊，`minimumFontScale ≥ 0.8`。`allowFontScaling` 从不关掉（终端是例外，见 `terminal` 分支）。
+
+检查：headless 读不了 `fontScale`，所以 gallery 测试只锁静息几何：每个动过的族断言 1.0 下盒高与 `spanStyle()` 的字号不变。倍率本身在模拟器上看（`xcrun simctl ui booted content_size accessibility-extra-extra-extra-large`，然后 `nsh test apps/gallery --target ios --filter <测试名>` 读印出的高度，看完改回 `large`），或跑 `nsh run apps/website/demos/<id>.tsx` 拖窗口看。
+
 ## 响应式
 
 和规则同一套检查，写的时候守这几条：
