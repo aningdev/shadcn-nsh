@@ -1,5 +1,5 @@
-// Command: the palette's parts (`CommandRow`, `CommandHeading`, `CommandEmpty`, `CommandKeys`)
-// and the `Command` that wears its look.
+// Command: the palette's parts (`CommandRow`, `CommandHeading`, `CommandEmpty`) and the `Command`
+// that wears its look.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { InputStyle, StyleProp, TextStyle, ViewStyle } from "nsh";
@@ -38,7 +38,7 @@ export type { CommandGroup };
 export type { CommandRef };
 
 /** A shortcut's keys, as hints show them here (`entry.shortcutLabel`): the library's one keycap, `kbd`'s. */
-export function CommandKeys(props: {
+function CommandKeys(props: {
   label: string;
   /** Tailwind classes on the key, after `Kbd`. */
   class?: string;

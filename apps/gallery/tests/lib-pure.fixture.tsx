@@ -502,7 +502,7 @@ const results: string[] = [
       selectTheme(null);
     }
   }),
-  check("fieldFocusLine:noBlackOutlineFlash", () => {
+  check("field:noBlackOutlineFlash", () => {
     try {
       for (const theme of [winui, material] as const) {
         selectTheme(theme);

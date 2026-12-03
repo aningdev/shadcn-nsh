@@ -321,7 +321,11 @@ type IconPathOf<P> = (d: string) => P;
 
 /**
  * The canvas calls an icon makes (a `CanvasRenderingContext2D` subset, so the two agree), with
- * `P` whatever a stroke's path is: the platform's `Path2D` in the app, a note of the data in a test.
+ * `P` whatever a stroke's path is: the platform's `Path2D` in the app, a recorder's own note
+ * wherever a canvas is not what draws the icon.
+ *
+ * For an app that draws an icon into a canvas of its own — several icons in one bitmap, a canvas
+ * it exports or measures — rather than through `Icon`.
  */
 export interface IconCanvas<P> {
   beginPath(): void;
@@ -431,7 +435,11 @@ function drawElement<P>(
 /**
  * Draws `icon` (a lucide `IconNode`) with canvas calls, each element on a path of its own:
  * stroked, or filled in the same color with `fill` (the solid icons, such as `Play`). `path` says
- * how a `d` becomes a drawable path: `new Path2D(d)` in the app, a recorder's note in a test.
+ * how a `d` becomes a drawable path: `new Path2D(d)` in the app, a recorder's own note wherever a
+ * canvas is not what draws the icon.
+ *
+ * For an app that draws an icon into a canvas of its own, with the same node and the same strokes
+ * `Icon` draws; `Icon` is the one-icon case.
  */
 export function drawIcon<P>(
   icon: IconNode,

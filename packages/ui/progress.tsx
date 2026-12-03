@@ -30,7 +30,7 @@ import {
 import { CheckboxMark } from "./lib/choice";
 import { motionClass } from "./lib/motion";
 import { controlSize } from "./lib/sizes";
-import { joinClass, type Live, read } from "./lib/utils";
+import { joinClass, type Live, partTestID, read } from "./lib/utils";
 
 /** An indeterminate bar's sweep (`progressSweep()`), for the `Progress`'s `sweep`. */
 export interface ProgressSweep {
@@ -48,7 +48,7 @@ export interface ProgressSweep {
  * `ease-in-out`. Its length is the bar's own — not a state change the theme eases — and any
  * shorter than the theme's slowest role would read as a flicker.
  */
-export const progressSweepCycle = {
+const progressSweepCycle = {
   duration: 800,
   easing: Easing.bezier(0.42, 0, 0.58, 1),
   iterations: "infinite" as const,
@@ -67,8 +67,9 @@ export type ProgressProps = BaseProgressProps & {
   /** Shared sweep for indeterminate bars. */
   sweep?: ProgressSweep;
   /** Where a limit stands, `value` percent along the bar (0 to 100, clamped): a hairline crossing
-   * the rail and standing past it (`progressMarker`). It sits on the bar's frame, so the rail comes
-   * first in the bar's row and a label after it (`children`); left out, there is no marker. */
+   * the rail and standing past it, named `<testID>-marker` when the bar has a `testID`. It sits on
+   * the bar's frame, so the rail comes first in the bar's row and a label after it (`children`);
+   * left out, there is no marker. */
   marker?: number;
 };
 
@@ -131,7 +132,10 @@ export function Progress(props: ProgressProps) {
         indicatorStyle={[look.indicatorStyle, props.indicatorStyle ?? null]}
       >
         <If when={props.marker !== undefined}>
-          <View style={progressMarker(props.marker ?? 0, props.height)} />
+          <View
+            testID={partTestID(props.testID, "marker")}
+            style={progressMarker(props.marker ?? 0, props.height)}
+          />
         </If>
         {props.children}
       </BaseProgress>
@@ -263,12 +267,12 @@ export function ProgressStep(props: ProgressStepProps) {
  * is left to do (`progressRemaining`), so a new value glides there over the theme's
  * `motion.state` (and a new tone fades in); the track clips it. At once with reduced motion.
  */
-export const progressGlide = (): string => `w-full ${motionClass("all")}`;
+const progressGlide = (): string => `w-full ${motionClass("all")}`;
 
 /** A bar's rail, `height` points tall (default the `progress` recipe's height): the groove the
  * shared `rail` states — its fill, edge and shade — so one recipe settles a slider's and a bar's
  * rail instead of a per-theme table. */
-export function progressRail(height?: number): ViewStyle {
+function progressRail(height?: number): ViewStyle {
   const h = height ?? progressHeight();
   const r = control("rail");
   return {
@@ -284,7 +288,7 @@ export function progressRail(height?: number): ViewStyle {
  * page's ink, standing past a `height`-point rail on both sides. The rail clips its fill, so the
  * hairline is a view of its own on the bar's frame: the rail comes first in the bar's row, a
  * label after it. */
-export function progressMarker(value: number, height?: number): ViewStyle {
+function progressMarker(value: number, height?: number): ViewStyle {
   const h = height ?? progressHeight();
   return {
     position: "absolute",
@@ -339,8 +343,8 @@ interface ProgressLookOptions {
 }
 
 /**
- * A `Progress`'s parts: the rail (`progressRail`), and a fill (`progressFill`) that glides to each
- * new value (`progressGlide`), or, indeterminate, a third of the track following `sweep`.
+ * A `Progress`'s parts: the rail on the shared `rail` at the recipe's height, and a fill that
+ * glides to each new value, or, indeterminate, a third of the track following `sweep`.
  */
 function progressLook(value: Live<number>, o?: ProgressLookOptions) {
   const height = () => o?.height ?? progressHeight();

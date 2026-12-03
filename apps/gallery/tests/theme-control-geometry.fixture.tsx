@@ -19,7 +19,7 @@ import winuiTheme from "../../../packages/theme/themes/winui/index";
 import {
   Button,
   Checkbox,
-  progressRail,
+  Progress,
   RadioRing,
   Slider,
   Spinner,
@@ -33,6 +33,10 @@ import { controlSize } from "../../../packages/ui/lib/sizes";
 
 /** The theme's rail fill (`rail.face`), resolved for the appearance in use. */
 const railFace = () => faceColor(activeSpec().controls.rail.face);
+
+/** A bar's rail as the theme states it: the recipe's height, and whether the shared rail takes a
+ * shadow (`rail.shade`), which is what the drawn track hangs off. */
+const progressLine = () => `${control("progress").height}/${Boolean(control("rail").shadow)}`;
 
 /** The switch track and the thumb class its look builds from the theme's `switch` recipe. */
 function switchLine(small = false) {
@@ -109,7 +113,7 @@ function App() {
       <Text>{`small=${switchLine(true)}`}</Text>
       <Text>{`slider=${sliderLine()}`}</Text>
       <Text>{`choice=${choiceBox().box}|${choiceBox().face ?? "none"}|${control("indicator").dot(choiceBox().size).size}`}</Text>
-      <Text>{`progress=${progressRail().height}/${progressRail().backgroundImage ? "gradient" : "solid"}/${Boolean(progressRail().boxShadow)}`}</Text>
+      <Text>{`progress=${progressLine()}`}</Text>
       <Text>{`line=${controlSize.tabs}|${stroke.hairline}`}</Text>
       {/* The sheet grabber is private to `sheet.tsx`: 36×5 in every theme. */}
       <Text>{`grabber=36x5`}</Text>
@@ -117,6 +121,8 @@ function App() {
       <Text>{`edge=${EDGE_WIDTH}|${outerEdge("red", "none")}|${outerEdge("red", "0 1px 2px black")}|${outerEdge(undefined, "none")}|${insetEdge("red", "none")}`}</Text>
       <Text testID="theme">{`theme:${currentTheme() ?? "build-time"}`}</Text>
       <Checkbox accessibilityLabel="Box">Accept</Checkbox>
+      {/* The bar itself: the rail the theme's `progress` height and `rail` slots draw. */}
+      <Progress testID="progress" value={40} style={{ width: 120 }} accessibilityLabel="Bar" />
       {/* The parts themselves: the band is the root's height, the knob the thumb's size. */}
       <Slider
         testID="slider"

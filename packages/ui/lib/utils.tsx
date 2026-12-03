@@ -14,7 +14,9 @@ import { split, Text } from "nsh";
  */
 export const selectionClass = "selection:bg-brand/25";
 
-/** A part's classes by name (`RichEditorClasses`'s `nodes`, `marks`): a node type's, a mark's. */
+/** A part's classes by name (`RichEditorClasses`'s `nodes`, `marks`): a node type's, a mark's. The
+ * map an app writes to restyle one node or mark and keep the look's others, through
+ * `mergeClasses`. */
 export type PartMap = { [name: string]: string | null | undefined };
 
 /** A part's classes: the classes themselves, or a map of them by name, as a rich document has. */

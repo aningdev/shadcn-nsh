@@ -9,8 +9,6 @@ import {
   TableBody,
   TableCell,
   TableRow,
-  progressMarker,
-  progressRail,
   ProgressStep,
   ProgressSteps,
   progressSweep,
@@ -26,11 +24,6 @@ function App() {
   const step = signal(0);
   const stateOf = (i: number) => (i < step() ? "done" : i === step() ? "current" : "upcoming");
   const sweep = progressSweep();
-  /** A limit's hairline as text: where it stands and how tall it is (`85%|12`). */
-  const hairline = (marker: number) => {
-    const { left, height } = progressMarker(marker);
-    return `${typeof left === "string" ? left : "?"}|${String(height)}`;
-  };
   const pointer = platform.desktop;
   const thumb = pointer ? 14 : 20;
   const railH = pointer ? 6 : 8;
@@ -48,7 +41,8 @@ function App() {
       />
       <Text>{`sent=${sent()}`}</Text>
       <Progress testID="limit" style={{ width: 200 }} value={sent()} marker={85} />
-      <Text>{`limit=${hairline(85)}|${hairline(140)}|${hairline(-5)}`}</Text>
+      <Progress testID="over" style={{ width: 200 }} value={sent()} marker={140} />
+      <Progress testID="under" style={{ width: 200 }} value={sent()} marker={-5} />
       <Progress style={{ width: 200 }} value={step() * 50} height={4} accessibilityLabel="Setup">
         <ProgressSteps>
           <ProgressStep state={stateOf(0)}>One</ProgressStep>
@@ -118,7 +112,6 @@ function App() {
       <Text>{`motion=${reduceMotion()}`}</Text>
       <Text>{`thumb=${thumb}|${railH}|${band}|${run}`}</Text>
       <Text>{`avatar=${pointer ? "32|11" : "40|14"}`}</Text>
-      <Text>{`rail=${progressRail().height}`}</Text>
     </View>
   );
 }

@@ -272,7 +272,7 @@ export function EmojiPanel(props: {
   classList?: Record<string, boolean | null | undefined>;
   /** Style over the picker. `style` wins over `class`. */
   style?: StyleProp<ViewStyle>;
-  /** The id UI tests find the picker by. */
+  /** The picker's test id. */
   testID?: string;
   /** What screen readers call the grid and its search field (default "Emoji"). */
   accessibilityLabel?: string;

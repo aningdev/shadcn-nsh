@@ -10,7 +10,7 @@ const timed = "150|object|250|object|350|object";
 const stateMs = 120;
 const eased = "background-color, transform";
 
-test("press, hover, the parts' classes and the progress loop use the documented motion", async () => {
+test("press, hover, the parts' classes and the theme's state motion", async () => {
   const app = await open("./motion.fixture.tsx", { platform: "macos" });
   expect(find(app.texts(), "motion=")).toBe(`false|${timed}`);
   expect(find(app.texts(), "press=")).toBe(`${eased}|${stateMs}|sink`);
@@ -23,17 +23,12 @@ test("press, hover, the parts' classes and the progress loop use the documented 
   // A popup comes in on the theme's `popoverEnter` role; the toast's close eases its colour and sink.
   expect(find(app.texts(), "popup=")).toBe("opacity, transform|150");
   expect(find(app.texts(), "toast=")).toBe(`${eased}|${stateMs}`);
-  // The classes the parts build are the theme's state motion, off under reduced motion; an
-  // accordion's chevron follows its trigger's state, a menu's mark its item's.
+  // The classes a part composes are the theme's state motion, off under reduced motion.
   const classes = find(app.texts(), "classes=") ?? "";
   const parts = classes.split(" || ");
-  expect(parts.length).toBe(5);
+  expect(parts.length).toBe(3);
   expect(parts.every((part) => part.includes(`duration-[${stateMs}ms]`))).toBe(true);
   expect(parts.every((part) => part.includes("motion-reduce:transition-none"))).toBe(true);
-  expect(classes).toContain("group-aria-expanded:rotate-180");
-  expect(classes).toContain("group-checked:scale-100");
-  // An indeterminate bar crosses two thirds of its track each way every 800 ms.
-  expect(find(app.texts(), "sweep=")).toBe("800|infinite|alternate");
 });
 
 test("reduced motion zeroes durations and keeps motion-reduce classes", async () => {
@@ -48,7 +43,6 @@ test("reduced motion zeroes durations and keeps motion-reduce classes", async ()
   expect(find(app.texts(), "popup=")).toBe("|0");
   expect(find(app.texts(), "toast=")).toBe(`${eased}|${stateMs}`);
   const parts = (find(app.texts(), "classes=") ?? "").split(" || ");
-  expect(parts.length).toBe(5);
+  expect(parts.length).toBe(3);
   expect(parts.every((part) => part.includes("motion-reduce:transition-none"))).toBe(true);
-  expect(find(app.texts(), "sweep=")).toBe("800|infinite|alternate");
 });

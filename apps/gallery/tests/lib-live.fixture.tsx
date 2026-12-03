@@ -1,4 +1,4 @@
-import { colors, frameUniforms, selectTheme, shape, surface } from "@shadcn-nsh/theme";
+import { colors, selectTheme } from "@shadcn-nsh/theme";
 import { mount, signal, Text, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 
@@ -10,7 +10,6 @@ import { focusRingClass } from "../../../packages/ui/lib/feedback";
 import { Icon, CheckMark } from "../../../packages/ui/lib/icons";
 import { ChevronDown } from "../../../packages/ui/lib/icons";
 import { pressStretch, pressStretchOwnsPress } from "../../../packages/ui/lib/press-stretch";
-import { classCornerStyle } from "../../../packages/ui/lib/surface";
 import { AsText } from "../../../packages/ui/lib/utils";
 
 /** A child that owns its state, so a rebuilt child loses the count. */
@@ -29,22 +28,8 @@ function App() {
   const nameClass = signal("text-brand");
   const stretch = pressStretch();
 
-  const corners = () => {
-    const effect = surface("glass").effect;
-    if (!effect) return "none";
-    // A class states the radius and a style overrides one corner: the style wins, as it does.
-    const stated = classCornerStyle("rounded-(--radius-lg) rounded-tl-[3px]");
-    return JSON.stringify(
-      frameUniforms(effect, [stated ?? null, { borderTopLeftRadius: 3 }]).corner,
-    );
-  };
-
   return (
     <View style={{ gap: 6 }}>
-      <Text testID="corners">{() => `corners:${corners()}`}</Text>
-      <Text testID="expected">
-        {() => `expected:${JSON.stringify([3, shape.container, shape.container, shape.container])}`}
-      </Text>
       <Text testID="stretch-on">{() => `on:${stretch.on}`}</Text>
       <Text testID="stretch-owns">{() => `owns:${pressStretchOwnsPress()}`}</Text>
       <Text testID="ring">

@@ -20,8 +20,7 @@ export type RefreshIndicatorProps = Omit<ViewProps, "children"> & {
     * @default 72
    */
   height?: number;
-  /** The id UI tests find the chip by. It names the chip (the painted surface), not the strip
-   * around it. */
+  /** The chip's test id. It names the chip (the painted surface), not the strip around it. */
   testID?: string;
 };
 
