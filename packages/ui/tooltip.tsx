@@ -185,7 +185,7 @@ export function TooltipContent(props: TooltipContentProps) {
 
 /**
  * A one-line bubble for an element's `tooltip` prop, outside the parts:
- * `tooltip={tooltipBubble("Copy")}`. The prop takes an element, never a string (a string floats
+ * `tooltip={tooltipBubble("Match case")}`. The prop takes an element, never a string (a string floats
  * as bare text). Unlike `TooltipContent`, it never feeds an enclosing `Tooltip`, so a component
  * can name its own icon controls inside an app's tooltip.
  */
