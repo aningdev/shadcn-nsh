@@ -22,7 +22,7 @@
  * Pure: no `node:fs`, so the unit test reads it and the script walks the files.
  */
 import { parseSync } from "oxc-parser";
-import type { Comment, Declaration } from "oxc-parser";
+import type { Comment, Declaration, Program } from "oxc-parser";
 
 export interface Violation {
   /** The file, relative to the repository root. */
@@ -233,8 +233,7 @@ const fixedScaleRadius =
  * (`https://…`), a template, or a URL in a regex from a real comment, and a `/* … *\/` that
  * spans lines.
  */
-const codeOf = (source: string, file: string): string => {
-  const { comments } = parseSync(file, source);
+const codeOf = (source: string, comments: readonly Comment[]): string => {
   let out = "";
   let at = 0;
   for (const comment of [...comments].sort((a, b) => a.start - b.start)) {
@@ -291,8 +290,7 @@ const isComponent = (path: string): boolean =>
  * `packages/ui` file imports `apps/*`, `scripts/*`, another package, or one of the theme's JSON
  * files. Relative paths inside `packages/ui`, the theme entry, and `nsh` / `nsh/base` are it.
  */
-const imports = (source: string, file: string): Violation[] => {
-  const { program } = parseSync(file, source);
+const imports = (source: string, file: string, program: Program): Violation[] => {
   const found: Violation[] = [];
   for (const statement of program.body) {
     if (
@@ -359,8 +357,7 @@ const signature = (declaration: Declaration | null): string | null =>
  * above it saying what it is, in a sentence. A re-export (`export * from`, `export { … }`) is the
  * other file's doc, and the second and later signatures of one overloaded function take the first's.
  */
-const docs = (source: string, file: string): Violation[] => {
-  const { program, comments } = parseSync(file, source);
+const docs = (source: string, file: string, program: Program, comments: Comment[]): Violation[] => {
   const found: Violation[] = [];
   let previous: Declaration | null = null;
   for (const statement of program.body) {
@@ -394,9 +391,8 @@ const privateLookName = /.+(?:Look|Sizes|Classes)$/;
  * another component composes, which `allowlist` names with its reason. A variable or a function is
  * the shape such a value takes; `lib/` is where shared geometry goes instead, and it may export.
  */
-const privateLooks = (source: string, file: string): Violation[] => {
+const privateLooks = (source: string, file: string, program: Program): Violation[] => {
   if (!isComponent(file)) return [];
-  const { program } = parseSync(file, source);
   const found: Violation[] = [];
   for (const statement of program.body) {
     if (statement.type !== "ExportNamedDeclaration" || !statement.declaration) continue;
@@ -429,9 +425,8 @@ const privateLooks = (source: string, file: string): Violation[] => {
  * A component file does not re-export `lib/`: the shared module is imported where it is used, so a
  * copied component's public surface stays its own parts. `index.ts` (the barrel) may re-export.
  */
-const libReexports = (source: string, file: string): Violation[] => {
+const libReexports = (source: string, file: string, program: Program): Violation[] => {
   if (!isComponent(file)) return [];
-  const { program } = parseSync(file, source);
   const found: Violation[] = [];
   for (const statement of program.body) {
     if (statement.type !== "ExportNamedDeclaration" && statement.type !== "ExportAllDeclaration") {
@@ -475,8 +470,7 @@ const pascal = (name: string | null): boolean => name !== null && /^[A-Z]/.test(
  * parameter of a component (a PascalCase function, or an arrow bound to a PascalCase name). Each read
  * copies the getter's value once, so the binding no longer follows the owner.
  */
-const propsDestructure = (source: string, file: string): Violation[] => {
-  const { program } = parseSync(file, source);
+const propsDestructure = (source: string, file: string, program: Program): Violation[] => {
   const lines = source.split("\n");
   const found: Violation[] = [];
   const report = (start: number) => {
@@ -543,8 +537,13 @@ const propsDestructure = (source: string, file: string): Violation[] => {
  * swatch, an identity ring) is marked `// color: <why>` on the line or the one above.
  */
 export function colourViolations(source: string, file: string): Violation[] {
+  const { comments } = parseSync(file, source);
+  return colourFindings(source, codeOf(source, comments).split("\n"), file);
+}
+
+/** The colour rule over a file whose `codeLines` already have their comments blanked. */
+function colourFindings(source: string, codeLines: string[], file: string): Violation[] {
   const lines = source.split("\n");
-  const codeLines = codeOf(source, file).split("\n");
   const found: Violation[] = [];
   lines.forEach((raw, index) => {
     const code = codeLines[index] ?? "";
@@ -573,8 +572,9 @@ export function violations(
   ids: readonly string[],
   allowed: Allowance[] = allowlist,
 ): Violation[] {
+  const { program, comments } = parseSync(file, source);
   const lines = source.split("\n");
-  const codeLines = codeOf(source, file).split("\n");
+  const codeLines = codeOf(source, comments).split("\n");
   const found: Violation[] = [];
   const themeIds = themeName(ids);
   lines.forEach((raw, index) => {
@@ -614,7 +614,7 @@ export function violations(
   });
   // A state colour is `state`'s finding, not a second colour one on the same line.
   const stateLines = new Set(found.filter((v) => v.rule === "state").map((v) => v.line));
-  found.push(...colourViolations(source, file).filter((v) => !stateLines.has(v.line)));
+  found.push(...colourFindings(source, codeLines, file).filter((v) => !stateLines.has(v.line)));
   // Across lines: `props.class` and the `? \`` that follows it may not share a line.
   const stripped = codeLines.join("\n");
   classMerge.lastIndex = 0;
@@ -630,11 +630,11 @@ export function violations(
         entry.match === (violation.match ?? violation.text),
     );
   found.push(
-    ...imports(source, file),
-    ...docs(source, file),
-    ...propsDestructure(source, file),
-    ...privateLooks(source, file),
-    ...libReexports(source, file),
+    ...imports(source, file, program),
+    ...docs(source, file, program, comments),
+    ...propsDestructure(source, file, program),
+    ...privateLooks(source, file, program),
+    ...libReexports(source, file, program),
   );
   return found
     .filter((violation) => !excused(violation))
