@@ -96,9 +96,9 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 | `field`     | 底色（静止、悬停、焦点）、静止时铺的表面、四边还是只有底边、焦点画法、选择器触发器静止时的样子                                                                                                            |
 | `choice`    | 盒尺寸、圆角、未选底、边宽、勾选后面；选中点读共享的 `indicator`；网格单元（日历的日期）的圆角 `cell`（`"full"`：Apple、Material、WinUI）                                                                 |
 | `indicator` | 指示点外围环的静止 / 悬停 / 按下宽度与内描边：单选框选中点、进度点与滑杆手柄内点共用，内点 = 容器 - 2 × 环宽（单选框与进度点从 `choice.size` 取容器，滑杆从 `slider.knob.size`）；内点色只给滑杆（WinUI） |
-| `switch`    | 轨道与旋钮的宽高、关时的边、按下时旋钮是否变大；旋钮渐变只给立体的 NSH Gallery                                                                                                                            |
+| `switch`    | 轨道与旋钮的宽高、关时的边；旋钮在指针下（`knob.hover`）与按下时（`knob.pressed`）的尺寸，按下时的不透明度（`knob.pressedOpacity`，Apple 的玻璃旋钮按下变清）；旋钮渐变只给立体的 NSH Gallery             |
 | `rail`      | 滑杆与进度条共用的轨道：未填的底、借用的表面阴影、边色与边宽                                                                                                                                              |
-| `slider`    | 轨高、带宽、旋钮尺寸；盘内的强调点读 `indicator`（WinUI）                                                                                                                                                 |
+| `slider`    | 轨高、带宽、旋钮静止与按下的尺寸、拖动时的不透明度（`knob.pressedOpacity`）；盘内的强调点读 `indicator`（WinUI）                                                                                          |
 | `progress`  | 条高；步骤点读 `indicator`                                                                                                                                                                                |
 | `spinner`   | 槽的不透明度（`0` 是无槽；Apple、Material、WinUI）                                                                                                                                                        |
 | `popup`     | 弹出层圆角                                                                                                                                                                                                |

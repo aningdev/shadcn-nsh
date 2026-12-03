@@ -42,10 +42,13 @@ test("control dimensions and component looks follow the active theme", async () 
 
   const assertBase = () => {
     const sw = find(app.texts(), "switch=") ?? "";
-    expect(sw.startsWith("36x20|1|16|checked:translate-x-[16px]")).toBe(true);
+    // The gallery's knob grows 16 → 18 under a press.
+    expect(sw).toBe("36x20|1|16|checked:translate-x-[16px] active:scale-[1.125]");
     // A small switch is the theme's `switch.small.*` slots: a knob one icon step down, its
     // hover and press scaled by the same ratio, its travel the smaller track's.
-    expect(find(app.texts(), "small=")).toBe("28x16|12|checked:translate-x-[12px]");
+    expect(find(app.texts(), "small=")).toBe(
+      "28x16|12|checked:translate-x-[12px] active:scale-[1.125]",
+    );
     // The theme's recipe, and the parts it sizes: the band is the slider's height and the knob the
     // thumb's, so a theme's slots reach the drawn control.
     expect(find(app.texts(), "slider=")).toBe("6|20|14x14|true|true|false|false|false|none");
@@ -89,7 +92,11 @@ test("control dimensions and component looks follow the active theme", async () 
   // WinUI 3 ("winui")
   await app.press("text:WinUI");
   expect(app.texts()).toContain("theme:winui");
-  expect(find(app.texts(), "switch=")).toBe("40x20|1|12|checked:translate-x-[20px]");
+  // WinUI's knob: 12 at rest, 14 under the pointer (over the label too: the switch is the group),
+  // 17 × 14 pressed.
+  expect(find(app.texts(), "switch=")).toBe(
+    "40x20|1|12|checked:translate-x-[20px] group-hover:scale-[1.1667] active:scale-x-[1.4167] active:scale-y-[1.1667]",
+  );
   expect(app.layout("label:Track")).toMatchObject({ width: 40, height: 20 });
   // The disc stays 20 (22 with its edge); the inner dot (12 / 14 / 10) is the hole its border
   // leaves, which no layout reports — the recipe's three sizes are what the border widths are cut

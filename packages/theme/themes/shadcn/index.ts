@@ -178,6 +178,8 @@ export const shadcn = defineTheme({
       small: { track: { pointer: [24, 14] } },
       edge: { off: 0, on: 0, color: "none" },
       knob: {
+        // shadcn/ui's switch thumb keeps its size under a press.
+        pressed: "same",
         background: { light: "background", dark: "foreground" },
         gradient: null,
         border: "transparent",
@@ -193,7 +195,6 @@ export const shadcn = defineTheme({
     slider: {
       knob: {
         size: { pointer: 16 },
-        pressed: { pointer: 16 },
         background: { light: "background", dark: "foreground" },
         gradient: null,
         border: "primary",

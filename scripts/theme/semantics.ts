@@ -501,6 +501,9 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.switch.knob.size": "开关滑块常态尺寸",
   "controls.switch.knob.on": "开关滑块打开态尺寸（`same` 表示不变，Material 为放大）",
   "controls.switch.knob.pressed": "开关滑块按下态尺寸",
+  "controls.switch.knob.hover": "开关滑块悬停态尺寸（省略同常态，WinUI 为放大）",
+  "controls.switch.knob.pressedOpacity":
+    "开关滑块按下时的不透明度（Liquid Glass 抬起变透明；省略为 1）",
   "controls.switch.knob.background": "开关滑块常态底色",
   "controls.switch.knob.gradient": "开关滑块常态渐变",
   "controls.switch.knob.border": "开关滑块常态边色",
@@ -512,6 +515,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.slider.band": "滑杆容器高度",
   "controls.slider.knob.size": "滑杆手柄尺寸",
   "controls.slider.knob.pressed": "滑杆手柄按下尺寸",
+  "controls.slider.knob.pressedOpacity": "滑杆手柄拖动时的不透明度（省略为 1）",
   "controls.slider.knob.background": "滑杆手柄底色",
   "controls.slider.knob.gradient": "滑杆手柄渐变",
   "controls.slider.knob.border": "滑杆手柄边色",
