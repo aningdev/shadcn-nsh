@@ -544,7 +544,9 @@ const minTriggerWidth = 180; // fixed: a pointer's least width; touch has none
 /** The space between a trigger's icon, its title and the chevron. */
 const triggerGap = 8;
 
-/** The icon of a trigger: 16 points with a pointer (shadcn's `size-4`), 18 on a touch screen. */
+/** The icon of a trigger: 16 points with a pointer (shadcn's `size-4`), 18 on a touch screen.
+ *
+ * density: no `iconSize` step is 16/18 (`md` is 16/20); the pointer's 16 is shadcn's `size-4`. */
 const triggerIcon = pointer ? 16 : 18;
 
 /** Options of `pickerLook`. */

@@ -447,6 +447,8 @@ const BUTTON_CONTENT: ViewStyle = {
   flexDirection: "row",
   alignItems: "center",
   justifyContent: "center",
+  // density: the button's own icon-to-label gap, 6 with a pointer and 8 on touch; no `metrics.control.gap`
+  // step is 6/8 (it is 8/8, 8/12 in WinUI).
   gap: pointer ? 6 : 8,
 };
 
@@ -458,6 +460,10 @@ const ICON_CONTENT: ViewStyle = { alignItems: "center", justifyContent: "center"
  * on a touch screen. The height is the theme's `size.height` and the icon its `icon.size` (read
  * where they are used, so they follow `selectTheme`); the label size and the padding are the
  * button's own (no type role has the 12 / 13 / 14 of a button's steps).
+ *
+ * density: the label is the button's own 12 / 13 / 14 with a pointer and 14 / 15 / 17 on touch —
+ * no type role has either tier's numbers (`caption` is 11/12, `detail` 12/13, `body` 13/15,
+ * `label` 14/15) — and so is the padding, marked at each step.
  */
 const buttonSizes: Record<ButtonSize, ButtonDimensions> = {
   sm: {
@@ -468,6 +474,8 @@ const buttonSizes: Record<ButtonSize, ButtonDimensions> = {
     get icon() {
       return iconSize.sm;
     },
+    // density: the button's own side padding, 8 with a pointer and 12 on touch; no `metrics` step
+    // is 8/12 (`control.padding` is 8/8).
     pad: pointer ? 8 : 12,
   },
   default: {
@@ -478,6 +486,7 @@ const buttonSizes: Record<ButtonSize, ButtonDimensions> = {
     get icon() {
       return iconSize.md;
     },
+    // density: the button's own side padding, 12 with a pointer and 16 on touch.
     pad: pointer ? 12 : 16,
   },
   lg: {
@@ -488,6 +497,7 @@ const buttonSizes: Record<ButtonSize, ButtonDimensions> = {
     get icon() {
       return iconSize.lg;
     },
+    // density: the button's own side padding, 16 with a pointer and 20 on touch.
     pad: pointer ? 16 : 20,
   },
 };
@@ -994,6 +1004,10 @@ function ink(live: Live<ButtonVariant>, o?: ButtonLookOptions) {
  * An icon-only button's side and glyph size, by size: the side is the theme's control height at
  * that step (`xs` has no step of its own, so it sits 4 points under `sm`); the glyph is the
  * button's own, compact with a pointer and roomier on a touch screen.
+ *
+ * density: no `iconSize` step is 12/16, 13/16, 15/18 or 16/18 in both tiers (`sm` is 12/16 but
+ * `sm`'s button glyph is 13 on a pointer; `md` is 16/20, `lg` 20/24), so each glyph stays the
+ * button's own.
  */
 const iconButtonSizes: Record<IconButtonSize, { get side(): number; glyph: number }> = {
   xs: {

@@ -209,6 +209,10 @@ const TOGGLE_CONTENT: ViewStyle = {
  * type role, all read where they are used so they follow `selectTheme`; the padding is the
  * toggle's own (no scale has a step for it).
  *
+ * density: the padding is the toggle's own 8 / 10 / 12 with a pointer and 10 / 12 / 14 on touch;
+ * no `metrics.control.padding` step has a second tier (`8/8`, and 6/8 in WinUI) and no
+ * `metrics.density.pad` one is 8/10.
+ *
  * Exported for a container that measures its tools itself (`Toolbar` budgets its folding by the
  * default side); a view that only sizes itself to a toggle reads the theme's roles instead, so it follows
  * `selectTheme`.

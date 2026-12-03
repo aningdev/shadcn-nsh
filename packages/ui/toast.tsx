@@ -134,7 +134,12 @@ export type ToastActionProps = {
 
 /**
  * The action button of a toast (an Undo, a Retry): the theme's primary `Button`, sized by the
- * toast — 28 points tall with a pointer, 36 on a touch screen, its hit slop making 44.
+ * toast — the default step with a pointer, the small one on a touch screen (`sm`'s height, a hit
+ * slop making the target 44).
+ *
+ * density: the pointer takes the button's `default` step with 10 points of side padding, the touch
+ * screen its `sm` one; no `metrics.height` step is that pair (`sm` is 24/32, `md` 28/40, `lg`
+ * 32/48).
  */
 export function ToastAction(props: ToastActionProps) {
   return (
@@ -317,9 +322,12 @@ function toastText(): TextStyle {
 }
 
 /**
- * The size of a toast's action: 28 points tall with a pointer, 10 points of padding at its sides
- * (the default button has 12); `small` on a touch screen (36, a hit slop making 44), so the toast
- * stays a compact row.
+ * The size of a toast's action: 10 points of padding at its sides with a pointer (the `default`
+ * button has 12); `small` on a touch screen (the theme's small height, a hit slop making the
+ * target 44), so the toast stays a compact row.
+ *
+ * density: the same step `ToastAction` takes (the `default` button with a pointer, `sm` on touch);
+ * no `metrics.height` step is that pair.
  */
 const toastActionInset: ViewStyle = { paddingHorizontal: 10 };
 
