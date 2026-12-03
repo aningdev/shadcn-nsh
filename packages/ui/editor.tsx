@@ -240,7 +240,6 @@ export function EditorFindBar(props: EditorFindBarProps) {
           <InputGroupButton
             size="icon-xs"
             accessibilityLabel={t("ui.editor.previous")}
-            tooltip={tooltipBubble(t("ui.editor.previous"))}
             onPress={() => props.editor?.run("findPrevious")}
           >
             <Icon icon={ArrowUp} {...glyph} />
@@ -248,7 +247,6 @@ export function EditorFindBar(props: EditorFindBarProps) {
           <InputGroupButton
             size="icon-xs"
             accessibilityLabel={t("ui.editor.next")}
-            tooltip={tooltipBubble(t("ui.editor.next"))}
             onPress={() => props.editor?.run("findNext")}
           >
             <Icon icon={ArrowDown} {...glyph} />

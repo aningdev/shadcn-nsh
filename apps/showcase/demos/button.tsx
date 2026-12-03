@@ -1,8 +1,9 @@
 // Button: the official gallery's scene (`references/nsh/examples/gallery/demos/ButtonDemo.tsx`)
 // with this library's parts, card by card in its order — the kinds and a link that opens outside the
 // app, a split button with a menu (busy, then done in the `up` tone), work that takes a while (a
-// spinner, an upload's progress fill), icon buttons with tooltips and their shortcut, a hold to
-// confirm, copy buttons, the sizes, a button disabled with its reason, and the last event.
+// spinner, an upload's progress fill), icon buttons named to a screen reader (the favorite also
+// showing its shortcut), a hold to confirm, copy buttons, the sizes, a button disabled with its
+// reason, and the last event.
 // `nsh/base`'s Button owns the press, the disabled state, the focus and the role; the library's
 // `Button` and `IconButton` wear the themes' looks. `FillButton` is the scene's own: a raised
 // `Button` with a run of color filling it. The upstream's sounds are not played.
@@ -77,10 +78,10 @@ import {
 } from "@/packages/ui/menu";
 import { Spinner } from "@/packages/ui/spinner";
 import { Switch } from "@/packages/ui/switch";
-import { Tooltip, TooltipTrigger } from "@/packages/ui/tooltip";
+import { tooltipBubble } from "@/packages/ui/tooltip";
 
 import { DemoPage, timers } from "../kit";
-import { Card, LastEvent, Tip } from "./actions-shared";
+import { Card, LastEvent } from "./actions-shared";
 import { CaptionRow, LabeledToggle } from "./navigation-shared";
 
 const pointer = platform.desktop;
@@ -113,35 +114,37 @@ function popOn(key: () => unknown): AnimatedValue {
 }
 
 /**
- * An icon button with its name in a tooltip (and its shortcut with a pointer). `on` keeps it
- * chosen (a favorite), its icon popping as it turns on or off.
+ * An icon button whose glyph carries its name to a screen reader, and a tooltip only where the glyph
+ * leaves something unsaid: a hidden shortcut (`shortcut`), or a state a glyph cannot carry (`tip`).
+ * `on` keeps it chosen (a favorite), its icon popping as it turns on or off.
  */
 function Tool(props: {
   icon: IconNode;
   label: string;
   shortcut?: string;
+  tip?: boolean;
   on?: boolean;
   variant?: "ghost" | "secondary" | "destructive";
   onPress: () => void;
 }) {
   const pop = popOn(() => props.on);
   const look = { selected: () => props.on, variant: props.variant };
+  const bubble =
+    props.shortcut || props.tip
+      ? tooltipBubble(props.label, { shortcut: props.shortcut })
+      : undefined;
   return (
-    <Tooltip disabled={!pointer}>
-      <TooltipTrigger>
-        <IconButton
-          accessibilityLabel={props.label}
-          variant={props.variant}
-          selected={props.on}
-          onPress={props.onPress}
-        >
-          <View style={{ transform: [{ scale: pop }] }}>
-            <Icon icon={props.icon} {...iconButtonGlyph(look)} />
-          </View>
-        </IconButton>
-      </TooltipTrigger>
-      <Tip label={props.label} shortcut={props.shortcut && pointer ? props.shortcut : undefined} />
-    </Tooltip>
+    <IconButton
+      accessibilityLabel={props.label}
+      variant={props.variant}
+      selected={props.on}
+      tooltip={bubble}
+      onPress={props.onPress}
+    >
+      <View style={{ transform: [{ scale: pop }] }}>
+        <Icon icon={props.icon} {...iconButtonGlyph(look)} />
+      </View>
+    </IconButton>
   );
 }
 
@@ -515,7 +518,7 @@ function Icons(props: Ctx) {
       title="Icon buttons"
       subtitle={
         pointer
-          ? "Rest the pointer on one for its name and shortcut"
+          ? "The favorite shows its shortcut and the sidebar its state; the rest are named to a reader"
           : "Each has a name for screen readers"
       }
     >
@@ -570,6 +573,7 @@ function Icons(props: Ctx) {
         <Tool
           icon={PanelLeft}
           label={pinned() ? "Hide the sidebar" : "Show the sidebar"}
+          tip
           variant="secondary"
           on={pinned()}
           onPress={() => pinned.set(!pinned())}
@@ -855,9 +859,10 @@ function Disabled(props: Ctx) {
 type Ctx = { last: Signal<string>; after: ReturnType<typeof timers> };
 
 /**
- * Button: the kinds a decision area uses and their sizes, icon buttons with tooltips, a split
- * button with a menu, work that takes a while (a spinner, a progress fill, a check when done), a
- * copy button, a destructive action held to confirm, and a button disabled with its reason shown.
+ * Button: the kinds a decision area uses and their sizes, icon buttons named to a screen reader (a
+ * favorite showing its shortcut, a sidebar toggle its state), a split button with a menu, work that
+ * takes a while (a spinner, a progress fill, a check when done), a copy button, a destructive action
+ * held to confirm, and a button disabled with its reason shown.
  */
 export function ButtonDemo() {
   const ctx: Ctx = { last: signal("—"), after: timers() };

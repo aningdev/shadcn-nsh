@@ -212,7 +212,8 @@ function ToolIcon(
 
 /**
  * A command of a toolbar: an `IconButton` (`Button` when it carries text), its label what screen
- * readers say and, with a pointer, its tooltip. `on` shows it as a running mode does.
+ * readers say, and a tooltip that carries the shortcut a glyph cannot. `on` shows it as a running
+ * mode does.
  */
 function Command(
   props: IconPart & {
@@ -253,7 +254,7 @@ function Command(
     get disabled() {
       return props.disabled;
     },
-    tooltip: <Tip label={props.label} shortcut={props.shortcut} />,
+    tooltip: props.shortcut ? <Tip label={props.label} shortcut={props.shortcut} /> : undefined,
     onPress: props.onPress,
   };
   return props.text ? (
@@ -515,7 +516,6 @@ function Formatting() {
               variant="ghost"
               icon={BLOCKS.find((b) => b.value === block())!.icon}
               accessibilityLabel={`Block: ${block()}`}
-              tooltip={<Tip label="Turn into" />}
             >
               <If when={pointer || terminal}>
                 <Text style={{ fontSize: toolText(), color: colors.foreground }}>{block()}</Text>
@@ -676,11 +676,7 @@ function Formatting() {
             </PopoverContent>
           </Popover>
         </ToolbarButton>
-        <ToolbarOverflow
-          accessibilityLabel="More formatting"
-          tooltip={<Tip label="More" />}
-          style={{ marginStart: "auto" }}
-        >
+        <ToolbarOverflow accessibilityLabel="More formatting" style={{ marginStart: "auto" }}>
           <Item
             label="Clear formatting"
             icon={X}
