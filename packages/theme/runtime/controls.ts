@@ -226,9 +226,7 @@ const RESOLVERS: ResolverMap = {
     const knob = resolveBoxSize(sw.knob.size);
     const knobOn = resolveBoxSize(sw.knob.on, knob);
     const knobPressed = resolveBoxSize(sw.knob.pressed, knob);
-    const [bw, bh] = knob;
-    const [pw, ph] = knobPressed;
-    const feedbackKind = pw === bw && ph === bh ? ("none" as const) : ("expand" as const);
+    const knobHover = resolveBoxSize(sw.knob.hover ?? "same", knob);
     const shadow = resolveShadow(sw.knob.shadow);
     const buildKnobStyle = (checked: boolean): ViewStyle => {
       const bg = resolveColor(
@@ -270,7 +268,9 @@ const RESOLVERS: ResolverMap = {
       knobOnHeight: knobOn[1],
       knobPressedWidth: knobPressed[0],
       knobPressedHeight: knobPressed[1],
-      feedback: feedbackKind,
+      knobHoverWidth: knobHover[0],
+      knobHoverHeight: knobHover[1],
+      knobPressedOpacity: sw.knob.pressedOpacity ?? 1,
       knobStyle: (checked: boolean): ViewStyle => (checked ? onStyle : offStyle),
     };
   },
@@ -303,6 +303,7 @@ const RESOLVERS: ResolverMap = {
       knobHeight: knob[1],
       knobPressedWidth: pressed[0],
       knobPressedHeight: pressed[1],
+      knobPressedOpacity: sl.knob.pressedOpacity ?? 1,
       knobStyle: {
         backgroundColor: resolveColor(sl.knob.background) ?? colors.card,
         ...(grad ? { backgroundImage: resolveTokenAliases(grad) } : {}),
@@ -443,7 +444,11 @@ export interface ResolvedControlMap {
     readonly knobOnHeight: number;
     readonly knobPressedWidth: number;
     readonly knobPressedHeight: number;
-    readonly feedback: "none" | "expand";
+    /** The knob under the pointer; equals the resting knob when the theme sets none. */
+    readonly knobHoverWidth: number;
+    readonly knobHoverHeight: number;
+    /** The knob's opacity while held (1: it stays opaque). */
+    readonly knobPressedOpacity: number;
     readonly knobStyle: (checked: boolean) => ViewStyle;
   };
   rail: {
@@ -462,6 +467,8 @@ export interface ResolvedControlMap {
     readonly knobHeight: number;
     readonly knobPressedWidth: number;
     readonly knobPressedHeight: number;
+    /** The knob's opacity while dragged (1: it stays opaque). */
+    readonly knobPressedOpacity: number;
     readonly knobStyle: ViewStyle;
     readonly hasKnobEdge: boolean;
     readonly knobEdgeColor: string | null;

@@ -631,6 +631,13 @@ export interface ControlsSpec {
       /** Retained numeric degenerate slot: Material grows knob when checked; others use `"same"`. */
       readonly on: TieredOrFlat<SlotSize>;
       readonly pressed: TieredOrFlat<SlotSize>;
+      /** The knob under the pointer, grown about its centre; omitted, it is `size`. */
+      readonly hover?: TieredOrFlat<SlotSize>;
+      /**
+       * The knob's opacity while held, so a glass knob turns clear as it lifts (Liquid Glass) and the
+       * track shows through it; omitted, 1.
+       */
+      readonly pressedOpacity?: number;
       readonly background: ModeOrFlat<ColorExpr>;
       readonly gradient?: ModeOrFlat<string | null>;
       readonly border: ModeOrFlat<ColorExpr>;
@@ -654,6 +661,8 @@ export interface ControlsSpec {
     readonly knob: {
       readonly size: TieredOrFlat<SlotSize>;
       readonly pressed: TieredOrFlat<SlotSize>;
+      /** The knob's opacity while dragged, as `switch.knob.pressedOpacity`; omitted, 1. */
+      readonly pressedOpacity?: number;
       readonly background: ModeOrFlat<ColorExpr>;
       readonly gradient?: ModeOrFlat<string | null>;
       readonly border: ModeOrFlat<ColorExpr | "none">;

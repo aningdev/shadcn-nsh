@@ -394,6 +394,9 @@ export const winui = defineTheme({
       edge: { on: 0, color: "input" },
       knob: {
         size: { pointer: 12, touch: 14 },
+        // `ToggleSwitch_themeresources.xaml`: the knob is 12, 14 under the pointer, 17 × 14 pressed.
+        hover: { pointer: 14, touch: 16 },
+        pressed: { pointer: [17, 14], touch: [20, 16] },
         background: { light: "muted-foreground", dark: "muted-foreground" },
         gradient: null,
         border: "transparent",

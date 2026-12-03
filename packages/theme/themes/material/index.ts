@@ -289,7 +289,6 @@ export const material = defineTheme({
       rail: { pointer: 4, touch: 6 },
       knob: {
         size: { pointer: 16 },
-        pressed: { pointer: 16 },
         background: "primary",
         gradient: null,
         border: "transparent",

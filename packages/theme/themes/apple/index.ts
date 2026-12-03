@@ -313,6 +313,9 @@ export const apple = defineTheme({
       edge: { off: 0, on: 0, color: "none" },
       knob: {
         size: { pointer: [31, 20], touch: [37, 24] },
+        // Liquid Glass: a held knob lifts out of the track, about a third larger, and turns clear.
+        pressed: { pointer: [41, 27], touch: [49, 32] },
+        pressedOpacity: 0.5,
         background: "primary-foreground",
         gradient: null,
         border: "transparent",
@@ -330,7 +333,8 @@ export const apple = defineTheme({
       band: { pointer: 24 },
       knob: {
         size: { pointer: [20, 16], touch: [37, 24] },
-        pressed: { pointer: [20, 16], touch: [49, 32] },
+        pressed: { pointer: [27, 21], touch: [49, 32] },
+        pressedOpacity: 0.5,
         background: "primary-foreground",
         gradient: null,
         border: "border",

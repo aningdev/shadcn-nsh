@@ -50,20 +50,23 @@ function switchLine(small = false) {
   const onKnobHeight = look.knobOnHeight * ratioH;
   const pressedW = look.knobPressedWidth * ratioW;
   const pressedH = look.knobPressedHeight * ratioH;
+  const hoverW = look.knobHoverWidth * ratioW;
+  const hoverH = look.knobHoverHeight * ratioH;
   const of = (size: number, box: number) => Number((size / box).toFixed(4));
   const scale = (w: number, h: number) =>
-    of(w, knob) === of(h, knobHeight)
-      ? [`scale-[${of(w, knob)}]`]
-      : [`scale-x-[${of(w, knob)}]`, `scale-y-[${of(h, knobHeight)}]`];
+    of(w, knob) === 1 && of(h, knobHeight) === 1
+      ? []
+      : of(w, knob) === of(h, knobHeight)
+        ? [`scale-[${of(w, knob)}]`]
+        : [`scale-x-[${of(w, knob)}]`, `scale-y-[${of(h, knobHeight)}]`];
   const under = (variant: string, utilities: string[]) =>
     utilities.map((utility) => `${variant}:${utility}`);
-  const feedback =
-    look.feedback === "none"
-      ? []
-      : [
-          ...under("checked", scale(onKnobWidth, onKnobHeight)),
-          ...under("active", scale(pressedW, pressedH)),
-        ];
+  const feedback = [
+    ...under("checked", scale(onKnobWidth, onKnobHeight)),
+    ...under("group-hover", scale(hoverW, hoverH)),
+    ...under("active", scale(pressedW, pressedH)),
+    ...(look.knobPressedOpacity === 1 ? [] : [`active:opacity-[${look.knobPressedOpacity}]`]),
+  ];
   const thumb = [`checked:translate-x-[${travel}px]`, ...feedback].join(" ");
   return small
     ? `${width}x${height}|${knob}|${thumb}`
