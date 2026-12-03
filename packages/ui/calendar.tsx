@@ -7,6 +7,7 @@ import {
   type CalendarEntry,
   type CalendarProps as BaseCalendarProps,
 } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import {
   buttonCorner,
@@ -35,7 +36,11 @@ export interface CalendarItemProps {
   item: CalendarEntry;
   /** Months side by side (`numberOfMonths`): each month's title over its month. */
   months?: number;
-  /** The calendar's `firstDayOfWeek` (`0` Sunday, the default): a range's band rounds at its weeks' ends.
+  /**
+   * The calendar's `firstDayOfWeek` (`0` Sunday, the default): a range's band
+   * rounds at its weeks' ends. The week's first day is the app's call, from its
+   * locale (`1` Monday in much of Europe), as in shadcn; a calendar left alone
+   * starts on Sunday.
    * @default 0
    */
   firstDayOfWeek?: number;
@@ -122,27 +127,6 @@ const pointer = platform.desktop;
 /** The header's arrows: 16 points with a pointer (shadcn's `size-4`), 18 on a touch screen. */
 const arrowIcon = pointer ? 16 : 18;
 
-const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-
-/** The weekdays' initials in the terminal, one to its two-Cell column. */
-const WEEKDAY_INITIALS = ["S", "M", "T", "W", "T", "F", "S"];
-
-/** The weekdays over the days elsewhere, shadcn's two letters. */
-const WEEKDAYS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
-
 /** The gap over each week: rows of a cell plus this (`mt-2` in shadcn's calendar). */
 const weekGap = 4;
 
@@ -166,10 +150,93 @@ function columnOf(date: string, firstDay: number) {
 
 // Private helpers
 
-/** The weekdays over the days: two letters in the muted color, as wide as a day. */
+// The calendar's words: this package's `ui.calendar.*` keys, so a month and a
+// weekday are named in the language the app shows, and again when it changes
+// (the keys are read where a cell draws, not once at load). Keys rather than
+// `Intl` calls, which the runtime has not.
+
+/** The months' names, from January. Thunks: `t` reads the language where a cell draws. */
+const monthWords: readonly (() => string)[] = [
+  () => t("ui.calendar.month1"),
+  () => t("ui.calendar.month2"),
+  () => t("ui.calendar.month3"),
+  () => t("ui.calendar.month4"),
+  () => t("ui.calendar.month5"),
+  () => t("ui.calendar.month6"),
+  () => t("ui.calendar.month7"),
+  () => t("ui.calendar.month8"),
+  () => t("ui.calendar.month9"),
+  () => t("ui.calendar.month10"),
+  () => t("ui.calendar.month11"),
+  () => t("ui.calendar.month12"),
+];
+
+/** The months' short names, a key of its own in each language (no `slice(0, 3)`). */
+const monthShortWords: readonly (() => string)[] = [
+  () => t("ui.calendar.monthShort1"),
+  () => t("ui.calendar.monthShort2"),
+  () => t("ui.calendar.monthShort3"),
+  () => t("ui.calendar.monthShort4"),
+  () => t("ui.calendar.monthShort5"),
+  () => t("ui.calendar.monthShort6"),
+  () => t("ui.calendar.monthShort7"),
+  () => t("ui.calendar.monthShort8"),
+  () => t("ui.calendar.monthShort9"),
+  () => t("ui.calendar.monthShort10"),
+  () => t("ui.calendar.monthShort11"),
+  () => t("ui.calendar.monthShort12"),
+];
+
+/** The weekdays' full names, for screen readers; the days show `weekdayWords`' two letters. */
+const weekdayNameWords: readonly (() => string)[] = [
+  () => t("ui.calendar.weekday0"),
+  () => t("ui.calendar.weekday1"),
+  () => t("ui.calendar.weekday2"),
+  () => t("ui.calendar.weekday3"),
+  () => t("ui.calendar.weekday4"),
+  () => t("ui.calendar.weekday5"),
+  () => t("ui.calendar.weekday6"),
+];
+
+/** The weekdays over the days, from Sunday: shadcn's two letters. */
+const weekdayWords: readonly (() => string)[] = [
+  () => t("ui.calendar.weekdayShort0"),
+  () => t("ui.calendar.weekdayShort1"),
+  () => t("ui.calendar.weekdayShort2"),
+  () => t("ui.calendar.weekdayShort3"),
+  () => t("ui.calendar.weekdayShort4"),
+  () => t("ui.calendar.weekdayShort5"),
+  () => t("ui.calendar.weekdayShort6"),
+];
+
+/** A month's name (the header's title): `1` is January. */
+function month(value: number): string {
+  return (monthWords[value - 1] ?? monthWords[0])();
+}
+
+/** A month's short name: `1` is Jan. */
+function monthShort(value: number): string {
+  return (monthShortWords[value - 1] ?? monthShortWords[0])();
+}
+
+/** A weekday's two letters over the days: `0` is Sunday. */
+function weekday(value: number): string {
+  return (weekdayWords[value] ?? weekdayWords[0])();
+}
+
+/** A weekday's full name, what its two letters stand for: `0` is Sunday. */
+function weekdayName(value: number): string {
+  return (weekdayNameWords[value] ?? weekdayNameWords[0])();
+}
+
+/**
+ * The weekdays over the days: two letters in the muted color, as wide as a day,
+ * named in full for screen readers (two `S`s and two `T`s say nothing there).
+ */
 function Weekday(props: { day: number }) {
   return (
     <Text
+      accessibilityLabel={weekdayName(props.day)}
       style={{
         minWidth: calendarCell(),
         textAlign: "center",
@@ -178,7 +245,7 @@ function Weekday(props: { day: number }) {
         color: colors.mutedForeground,
       }}
     >
-      {WEEKDAYS[props.day]}
+      {weekday(props.day)}
     </Text>
   );
 }
@@ -237,7 +304,7 @@ function MonthOrYear(props: { kind: "month" | "year"; value: number }) {
           class="text-foreground group-aria-selected:text-primary-foreground"
           style={{ fontSize: controlSize.label }}
         >
-          {props.kind === "month" ? MONTHS[props.value - 1].slice(0, 3) : String(props.value)}
+          {props.kind === "month" ? monthShort(props.value) : String(props.value)}
         </Text>
       </View>
     </View>
@@ -366,9 +433,9 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
  */
 function heading(props: CalendarItemProps) {
   return props.item.kind === "monthToggle" && (props.months ?? 1) > 1
-    ? `${MONTHS[props.item.value - 1]} ${props.item.year}`
+    ? `${month(props.item.value)} ${props.item.year}`
     : props.item.kind === "monthToggle"
-      ? MONTHS[props.item.value - 1]
+      ? month(props.item.value)
       : String(props.item.value);
 }
 
@@ -381,7 +448,7 @@ function heading(props: CalendarItemProps) {
 function terminalCalendarItem(props: CalendarItemProps) {
   const kind = props.item.kind;
   if (kind === "weekday")
-    return <Text style={{ color: colors.faint }}>{WEEKDAY_INITIALS[props.item.value]}</Text>;
-  if (kind === "month") return <Text>{MONTHS[props.item.value - 1].slice(0, 3)}</Text>;
+    return <Text style={{ color: colors.faint }}>{weekday(props.item.value)}</Text>;
+  if (kind === "month") return <Text>{monthShort(props.item.value)}</Text>;
   return <Text style={{ fontWeight: font.weight("title") }}>{heading(props)}</Text>;
 }

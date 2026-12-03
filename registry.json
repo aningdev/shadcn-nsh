@@ -987,7 +987,15 @@
       "type": "registry:ui",
       "title": "Calendar",
       "description": "A month of days to pick a date or a range, on the shared calendar look.",
-      "registryDependencies": ["calendar-look", "feedback", "icons", "motion", "sizes", "theme"],
+      "registryDependencies": [
+        "calendar-look",
+        "feedback",
+        "i18n",
+        "icons",
+        "motion",
+        "sizes",
+        "theme"
+      ],
       "files": [
         {
           "path": "packages/ui/calendar.tsx",
