@@ -1,4 +1,5 @@
-import { colors, toneColor } from "@shadcn-nsh/theme";
+import { colors, font, toneColor } from "@shadcn-nsh/theme";
+import { Icon, Roll } from "@shadcn-nsh/ui";
 // Number input: the official gallery's three scenes (`references/nsh/examples/gallery/demos/Controls.tsx`,
 // `Quantities`, `Cart`, `Units`) with this library's parts — seats typed or stepped inside a range, a cart
 // held to its stock with totals that follow, and the awkward units a number carries.
@@ -8,14 +9,11 @@ import { computed, platform, signal, Text, View } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
-import { Icon } from "@/packages/ui/lib/icons";
-import { Roll } from "@/packages/ui/lib/motion";
-import { RowLabel } from "@/packages/ui/lib/rows";
-import { controlSize, narrowWindow } from "@/packages/ui/lib/sizes";
 import { NumberInput } from "@/packages/ui/number-input";
 import { Progress } from "@/packages/ui/progress";
 
 import { DemoCard, DemoPage } from "../kit";
+import { controlSize, narrowWindow } from "../look";
 
 const CART = [
   { name: "Linen shirt", detail: "Sand, M", price: 48, stock: 10 },
@@ -28,6 +26,27 @@ const SHIPPING = 8;
 /** A price as money: `$48`, `$24.50`. */
 const money = (n: number) => `$${Number.isInteger(n) ? n.toLocaleString("en-US") : n.toFixed(2)}`;
 const show = (v: number | null) => (v === null ? "none" : `${v}`);
+
+/** A row's label in the label size and the text colour, with a quieter line under it. */
+function RowLabel(props: { label: string; detail: string }) {
+  return (
+    <View style={{ flex: 1, gap: 2 }}>
+      <Text
+        style={{
+          flexShrink: 0,
+          fontSize: controlSize.label,
+          fontWeight: font.weight("body"),
+          color: colors.foreground,
+        }}
+      >
+        {props.label}
+      </Text>
+      <Text style={{ flexShrink: 1, fontSize: controlSize.detail, color: colors.mutedForeground }}>
+        {props.detail}
+      </Text>
+    </View>
+  );
+}
 
 /** A label and its field on one line, a hairline between the rows. */
 function Row(props: { label: string; detail: string; first?: boolean; children: JSX.Element }) {

@@ -1,4 +1,5 @@
 import { colors, isDark, tints, type Tone, toneColor } from "@shadcn-nsh/theme";
+import { iconImage } from "@shadcn-nsh/ui";
 import { Bell, Check, ClipboardPaste, Copy, List, Mail, Share2, Sparkles, Star } from "lucide";
 // nsh's environment and system surfaces: the window, its insets and keyboard, a dialog's status
 // bar, the system's alerts, frames and timers, the app's shortcuts, a context menu
@@ -27,7 +28,6 @@ import { Menu } from "nsh/desktop";
 
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
-import { iconImage } from "@/packages/ui/lib/icons";
 import { Progress } from "@/packages/ui/progress";
 import { Stat } from "@/packages/ui/stat";
 import { Switch } from "@/packages/ui/switch";

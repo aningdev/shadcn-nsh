@@ -1,9 +1,20 @@
 // `Tray` of nsh/desktop: the app's icon in the system tray with a tooltip, a click and a menu. A
 // click opens a panel next to the icon, placed from the frame the click reports (macOS, Windows);
 // where the system reports no frame (Linux), it brings the showcase forward.
-import { surface, alpha, colors } from "@shadcn-nsh/theme";
+import { surface, alpha, colors, motion } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 import { Star } from "lucide";
-import { cleanup, effect, type Bounds, type Point, type Size, signal, Text, View } from "nsh";
+import {
+  cleanup,
+  createMotion,
+  effect,
+  type Bounds,
+  type Point,
+  type Size,
+  signal,
+  Text,
+  View,
+} from "nsh";
 import {
   currentWindow,
   displays,
@@ -16,8 +27,6 @@ import {
 
 import { Button } from "@/packages/ui/button";
 import { ItemMedia } from "@/packages/ui/item";
-import { Icon } from "@/packages/ui/lib/icons";
-import { PopIn } from "@/packages/ui/lib/popup";
 import { Status } from "@/packages/ui/status";
 import { Switch } from "@/packages/ui/switch";
 
@@ -167,9 +176,17 @@ function TrayPanel(props: {
     const y = props.bottom - bounds.size.height;
     if (Math.abs(bounds.origin.y - y) > 0.5) win.setBounds({ origin: { y } });
   });
+  /* The panel comes in from its edge, as a popup does: the theme's `popoverEnter`, sliding the
+   * 4 points it slides when the theme names no offset, and landing at once under reduced motion. */
+  const preset = motion.preset("popoverEnter");
+  const entering = createMotion({
+    enter: motion.enterSpec("popoverEnter", {
+      side: props.below ? "bottom" : "top",
+      distance: preset.fromY !== 0 ? Math.abs(preset.fromY) : 4,
+    }),
+  });
   return (
-    <PopIn
-      side={props.below ? "bottom" : "top"}
+    <View
       style={[
         surface("card").style,
         {
@@ -179,6 +196,8 @@ function TrayPanel(props: {
           borderCurve: "continuous",
           borderWidth: 1,
           borderColor: colors.border,
+          transformOrigin: props.below ? "top" : "bottom",
+          ...entering.style,
         },
       ]}
     >
@@ -230,7 +249,7 @@ function TrayPanel(props: {
         />
       </View>
       <Button onPress={props.onOpen}>Open showcase</Button>
-    </PopIn>
+    </View>
   );
 }
 

@@ -1,22 +1,26 @@
 import { colors, follow, motion, toneColor, type Tone } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 // Progress: the official gallery's Progress scene (`Controls` `show="Progress"`: transfers, several
 // files, steps, and meters). The bar is this library's `Progress`. The step dots and the check
 // that pops in are the library's `ProgressSteps`.
 import { Check, FileText, Film, Image as ImageIcon, type IconNode } from "lucide";
-import { cleanup, signal, Text, View } from "nsh";
+import {
+  cleanup,
+  createAnimatedValue,
+  Easing,
+  effect,
+  reduceMotion,
+  signal,
+  Text,
+  View,
+} from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
-import { Icon } from "@/packages/ui/lib/icons";
-import {
-  Progress,
-  ProgressStep,
-  ProgressSteps,
-  progressStepSize,
-  progressSweep,
-} from "@/packages/ui/progress";
+import { Progress, ProgressStep, ProgressSteps, type ProgressSweep } from "@/packages/ui/progress";
 
 import { DemoCard, DemoPage } from "../kit";
+import { controlSize } from "../look";
 import { pointer, SceneCard } from "./overlays-shared";
 
 const FILES: { name: string; size: string; icon: IconNode; pace: number }[] = [
@@ -26,6 +30,32 @@ const FILES: { name: string; size: string; icon: IconNode; pace: number }[] = [
 ];
 
 const STEPS = ["Account", "Profile", "Team", "Review"];
+
+/**
+ * The app's sweep for an indeterminate bar: a third of the track crossing it and back every
+ * 800 ms, eased in and out, looped natively; it rests in the middle with reduced motion. Spread
+ * its `onLayout` on the bar and pass the rest to `sweep`.
+ */
+function createSweep(): ProgressSweep {
+  const sweep = createAnimatedValue(0);
+  const travel = createAnimatedValue(0);
+  effect(() => {
+    if (reduceMotion()) sweep.set(0.5);
+    else
+      void sweep.keyframes([0, 1], {
+        duration: 800,
+        easing: Easing.bezier(0.42, 0, 0.58, 1),
+        iterations: "infinite",
+        direction: "alternate",
+      });
+  });
+  cleanup(() => void sweep.stop());
+  return {
+    onLayout: ({ bounds }) => travel.set((bounds.size.width * 2) / 3),
+    sweep,
+    travel,
+  };
+}
 
 const METERS: { name: string; height: number; note: (value: number) => string; limit?: number }[] =
   [
@@ -69,7 +99,7 @@ function Transfers(props: { report: (line: string) => void }) {
     running.set(false);
   };
   cleanup(stop);
-  const sweep = progressSweep();
+  const sweep = createSweep();
   const start = () => {
     if (sent() >= 100) sent.set(0);
     running.set(true);
@@ -142,7 +172,7 @@ function Transfer(props: {
   value: number;
   indeterminate?: boolean;
   first?: boolean;
-  sweep?: ReturnType<typeof progressSweep>;
+  sweep?: ProgressSweep;
 }) {
   return (
     <Progress
@@ -320,7 +350,7 @@ function Steps(props: { report: (line: string) => void }) {
         </Badge>
       }
     >
-      <View style={{ paddingHorizontal: progressStepSize() / 2, marginTop: 8 }}>
+      <View style={{ paddingHorizontal: controlSize.control / 2, marginTop: 8 }}>
         <Progress value={value()} height={4} accessibilityLabel="Setup">
           <ProgressSteps>
             <Each of={STEPS}>

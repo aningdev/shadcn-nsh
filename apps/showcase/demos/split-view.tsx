@@ -1,4 +1,5 @@
 import { alpha, colors, feedback, rounded, shape } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 // SplitView: the official gallery's mail scene
 // (`references/nsh/examples/gallery/demos/SplitViewDemo.tsx`) in three columns — the mailboxes, a
 // mailbox's messages, the message, which pushes a reply — each a stack of its own. The columns,
@@ -11,8 +12,6 @@ import { BackHandler } from "nsh/mobile";
 
 import { IconButton } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
-import { Icon } from "@/packages/ui/lib/icons";
-import { density } from "@/packages/ui/lib/sizes";
 import { createNavStack, NavStack } from "@/packages/ui/nav-stack";
 import {
   SplitView,
@@ -22,6 +21,8 @@ import {
   SplitViewTrigger,
   type ColumnVisibility,
 } from "@/packages/ui/split-view";
+
+import { density } from "../look";
 
 type Mailbox = { id: string; title: string; icon: typeof Inbox };
 

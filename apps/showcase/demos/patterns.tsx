@@ -6,12 +6,16 @@
 import {
   surface,
   colors,
+  feedback,
+  rounded,
+  stroke,
   tints,
   toneColor,
   toneTint,
   type Tone,
   shape,
   font,
+  terminal,
 } from "@shadcn-nsh/theme";
 import {
   announce,
@@ -28,6 +32,7 @@ import {
   Text,
   View,
   type ViewRef,
+  type ViewStyle,
 } from "nsh";
 import { InputAccessoryView } from "nsh/mobile";
 
@@ -35,18 +40,62 @@ import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/packages/ui/dialog";
 import { Input } from "@/packages/ui/input";
-import { disabledClass, focusRingClass } from "@/packages/ui/lib/feedback";
-import { pressSink } from "@/packages/ui/lib/motion";
-import { listRow, RowDivider, RowLabel } from "@/packages/ui/lib/rows";
+import { Pressable } from "@/packages/ui/pressable";
 import { Sheet, SheetContent, SheetClose } from "@/packages/ui/sheet";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { DemoPage } from "../kit";
+import { controlSize } from "../look";
 import { Card } from "./actions-shared";
 import { CaptionRow, hint, LabeledToggle } from "./navigation-shared";
 
 // One device pixel, in points (reading it in a binding follows the screen).
 const hairline = () => 1 / pixelRatio();
+
+/** How far a row's hover fill reaches past its content on each side: 8 points, none in a terminal. */
+const ROW_BLEED = terminal ? 0 : 8;
+
+/** A settings row: at least a row tall, its hover fill bleeding past its content. */
+const listRowStyle = (first: boolean): ViewStyle => ({
+  minHeight: controlSize.row,
+  flexDirection: "row",
+  alignItems: "center",
+  gap: controlSize.gap,
+  paddingVertical: controlSize.padding,
+  paddingTop: controlSize.padding + (first || terminal ? 0 : 1),
+  marginHorizontal: -ROW_BLEED,
+  paddingStart: ROW_BLEED,
+  paddingEnd: ROW_BLEED,
+  ...rounded(shape.control),
+});
+
+/** The hairline above a row that is not the first, inset where the hover fill starts. */
+function RowDivider(props: { show: boolean }) {
+  return (
+    <If when={props.show && !terminal}>
+      <View
+        style={{
+          pointerEvents: "none",
+          position: "absolute",
+          top: 0,
+          left: ROW_BLEED,
+          right: ROW_BLEED,
+          height: stroke.hairline,
+          backgroundColor: colors.line,
+        }}
+      />
+    </If>
+  );
+}
+
+/** A row's label in the label size and the text colour, taking the room the value leaves. */
+function RowLabel(props: { label: string }) {
+  return (
+    <Text style={{ flex: 1, fontSize: controlSize.label, color: colors.foreground }}>
+      {props.label}
+    </Text>
+  );
+}
 
 /** A cell of a row of equal widths. */
 function Cell(props: { children: JSX.Element }) {
@@ -140,7 +189,8 @@ function PressFeedback() {
         style={tile()}
         disabled={disabled()}
         activeStyle={{ backgroundColor: tints.destructive }}
-        class={disabledClass()}
+        // The theme's disabled fade, as the class Tailwind draws it.
+        class={`disabled:opacity-[${feedback.disabled.contentOpacity}]`}
         onPress={() => pressed.set("Enabled tile")}
       >
         <Tile
@@ -172,23 +222,20 @@ function PressFeedback() {
 
 function PressableSheet() {
   const open = signal(false);
-  /* The theme's sink and ring, not a scale and a ring of the demo's own. */
-  const sink = pressSink();
   return (
     <Card title="Sheet" subtitle="The theme's press sink opens it">
-      <View
+      {/* A region that owns its look and takes only the theme's press: the sink, the ring. */}
+      <Pressable
         onPress={() => open.set(true)}
-        role="button"
         accessibilityLabel="Open a sheet"
-        activeStyle={sink.activeStyle}
-        style={{ boxShadow: surface("accent").style.boxShadow, ...sink.transition }}
-        class={`bg-primary h-12 flex-row items-center justify-center gap-2 rounded-[12px] ${focusRingClass()}`}
+        style={{ boxShadow: surface("accent").style.boxShadow }}
+        class="bg-primary h-12 flex-row items-center justify-center gap-2 rounded-[12px]"
       >
         <Text style={{ fontSize: 15, fontWeight: "600", color: colors.primaryForeground }}>
           Open a sheet
         </Text>
-      </View>
-      <CaptionRow label="Scales while pressed" note="pressSink()" />
+      </Pressable>
+      <CaptionRow label="Scales while pressed" note="<Pressable>" />
       <Sheet open={open()} onOpenChange={({ open: next }) => open.set(next)}>
         <SheetContent side="bottom" popupStyle={{ gap: 16 }}>
           <View style={{ gap: 8 }}>
@@ -506,7 +553,7 @@ function PlatformInfo() {
       <View>
         <Each of={rows()}>
           {(row, i) => (
-            <View style={listRow({ first: i() === 0 }).style}>
+            <View style={listRowStyle(i() === 0)}>
               <RowDivider show={i() !== 0} />
               <RowLabel label={row()[0]} />
               <Text

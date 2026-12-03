@@ -10,6 +10,7 @@ import {
   type Tone,
   shape,
 } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 // NavStack: the official gallery's scene (`references/nsh/examples/gallery/demos/Navigation.tsx`)
 // with this library's parts — the safe area it renders in, a page pushed for every header
 // option (a large title, a transparent or custom header, native bar buttons, no swipe back,
@@ -69,14 +70,13 @@ import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
 import { Dialog, DialogContent } from "@/packages/ui/dialog";
 import { Input } from "@/packages/ui/input";
-import { Icon } from "@/packages/ui/lib/icons";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 import { createNavStack, NavPage, NavStack } from "@/packages/ui/nav-stack";
 import { Pressable } from "@/packages/ui/pressable";
 import type { SheetDetent } from "@/packages/ui/sheet";
 import { Stat } from "@/packages/ui/stat";
 
 import { PAGE_WIDTH } from "../kit";
+import { sectionSurface } from "../look";
 import { hint, LabeledToggle, PageBar } from "./navigation-shared";
 
 /** The device's tiers the scenes name: a pointer's compact one, a touch screen's roomier one. */

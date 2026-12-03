@@ -5,6 +5,8 @@ import {
   colors,
   surface,
   feedback,
+  motion,
+  press,
   rounded,
   terminal,
   TERMINAL_COLUMN,
@@ -13,6 +15,7 @@ import {
   type Tone,
   shape,
 } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 import { ArrowDown } from "lucide";
 import {
   computed,
@@ -20,32 +23,37 @@ import {
   Image,
   keymap,
   List,
+  type ListRef,
   platform,
+  reduceMotion,
   signal,
   Text,
   untracked,
   View,
+  type ViewStyle,
 } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
-import { Icon } from "@/packages/ui/lib/icons";
-import { pressSink } from "@/packages/ui/lib/motion";
-import { scrollbarTheme } from "@/packages/ui/scrollbar";
+import { Scrollbar } from "@/packages/ui/scrollbar";
 import { Stat } from "@/packages/ui/stat";
 
 import logo from "../assets/logo@2x.png";
 import { desktop, paneWidth } from "../layout";
 import { columnsFor, photoNames, photoUrl } from "./graphics-shared";
 
-/** The gallery's scroll bar, starting below the compact bar laid over the list's top. */
-const belowBar = {
-  ...scrollbarTheme,
-  vertical: {
-    ...scrollbarTheme.vertical,
-    class: scrollbarTheme.vertical?.class?.replace("inset-y-0", "top-11 bottom-0"),
+/**
+ * The theme's press at the depth this scene sinks a picture: none under reduced motion, and none
+ * for a theme whose presses don't sink (`press.scale` of 1), as the library's parts do.
+ */
+const sink = (depth: number): { activeStyle: ViewStyle; transition: ViewStyle } => ({
+  get activeStyle(): ViewStyle {
+    return reduceMotion() || press.scale >= 1 ? {} : { transform: [{ scale: depth }] };
   },
-};
+  get transition(): ViewStyle {
+    return motion.transition("transform", "state", motion.pressSpring);
+  },
+});
 
 type Photo = { id: number; title: string; author: string; tone: Tone; views: number };
 
@@ -89,7 +97,7 @@ function PhotoRow(props: { photo: Photo }) {
       role="button"
       accessibilityLabel={props.photo.title}
       hoverStyle={{ opacity: 0.86 }}
-      activeStyle={pressSink({ scale: 0.985 }).activeStyle}
+      activeStyle={sink(0.985).activeStyle}
       focusVisibleStyle={feedback.focusRing()}
       style={{
         height: 76,
@@ -97,6 +105,7 @@ function PhotoRow(props: { photo: Photo }) {
         alignItems: "center",
         gap: 12,
         paddingHorizontal: 16,
+        ...sink(0.985).transition,
       }}
     >
       <Image
@@ -163,13 +172,14 @@ function PhotoTile(props: { photo: Photo }) {
       role="button"
       accessibilityLabel={props.photo.title}
       hoverStyle={{ backgroundColor: colors.card }}
-      activeStyle={pressSink({ scale: 0.97 }).activeStyle}
+      activeStyle={sink(0.97).activeStyle}
       focusVisibleStyle={feedback.focusRing()}
       style={{
         padding: 6,
         gap: 8,
         borderRadius: shape.container,
         borderCurve: "continuous",
+        ...sink(0.97).transition,
       }}
     >
       <Image
@@ -376,6 +386,9 @@ export function PhotosDemo() {
   const refreshing = signal(false);
   const refreshes = signal(0);
   const scrollY = createAnimatedValue(0);
+  // The grid's bar follows the list itself (the phone's list keeps the one it is given).
+  // eslint-disable-next-line no-unassigned-vars -- `ref` binds the list to it.
+  let grid: ListRef | undefined;
 
   const refresh = () => {
     refreshing.set(true);
@@ -426,23 +439,28 @@ export function PhotosDemo() {
           const count = columns();
           const tile = untracked(() => ((paneWidth() - 48) / count) * 0.75 + 60);
           return (
-            <List
-              testID="photos"
-              each={photos()}
-              numColumns={count}
-              estimatedItemSize={tile}
-              style={{ flex: 1 }}
-              contentStyle={{ padding: 24, rowGap: 16, columnGap: terminal ? 24 : 16 }}
-              scrollValue={scrollY}
-              refreshing={refreshing()}
-              onRefresh={refresh}
-              onLoadMore={loadMore}
-              header={hero()}
-              footer={<Footer />}
-              scrollbar={belowBar}
-            >
-              {(photo) => <PhotoTile photo={photo()} />}
-            </List>
+            <View style={{ flex: 1 }}>
+              <List
+                ref={grid}
+                testID="photos"
+                each={photos()}
+                numColumns={count}
+                estimatedItemSize={tile}
+                style={{ flex: 1 }}
+                contentStyle={{ padding: 24, rowGap: 16, columnGap: terminal ? 24 : 16 }}
+                scrollValue={scrollY}
+                refreshing={refreshing()}
+                onRefresh={refresh}
+                onLoadMore={loadMore}
+                header={hero()}
+                footer={<Footer />}
+                scrollbar={false}
+              >
+                {(photo) => <PhotoTile photo={photo()} />}
+              </List>
+              {/* The library's bar, placed below the compact bar laid over the list's top. */}
+              <Scrollbar scroll={grid} class="absolute top-11 right-0 bottom-0 w-4 p-1" />
+            </View>
           );
         })()}
       </If>

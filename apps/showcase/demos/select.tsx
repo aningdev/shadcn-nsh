@@ -1,4 +1,5 @@
-import { colors, toneColor, type Tone } from "@shadcn-nsh/theme";
+import { colors, font, motion, toneColor, type Tone } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 // Select: the official gallery's four scenes (`references/nsh/examples/gallery/demos/Controls.tsx`,
 // `Choices`, `Downloads`, `Shipping`, `Issue`) with this library's parts — a sort order, fonts in
 // sections with search, countries by region with flags, and a status whose dot follows it beside a
@@ -8,21 +9,19 @@ import type { JSX } from "nsh";
 import { computed, platform, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import { Icon } from "@/packages/ui/lib/icons";
-import { ListboxEmpty, ListboxHeader, OptionRow } from "@/packages/ui/lib/listbox";
-import { motionClass } from "@/packages/ui/lib/motion";
-import { RowLabel } from "@/packages/ui/lib/rows";
-import { controlSize, narrowWindow } from "@/packages/ui/lib/sizes";
 import {
   Select,
   SelectContent,
+  SelectEmpty,
   SelectGroup,
   SelectItem,
   SelectLabel,
+  SelectOption,
   SelectTrigger,
 } from "@/packages/ui/select";
 
 import { Caption, DemoCard, DemoPage, listboxSearch } from "../kit";
+import { controlSize, narrowWindow } from "../look";
 
 const SORTS = [
   { value: "newest", title: "Newest first" },
@@ -223,6 +222,27 @@ const titleOf = (items: { value: string; title: string }[], value: string | null
 /** The list widths: a fixed one with a pointer, the field's room on a phone. */
 const controlWidth = () => (narrowWindow() ? 168 : 200);
 
+/** A row's label in the label size and the text colour, with a quieter line under it. */
+function RowLabel(props: { label: string; detail?: string }) {
+  return (
+    <View style={{ flex: 1, gap: 2 }}>
+      <Text
+        style={{
+          flexShrink: 0,
+          fontSize: controlSize.label,
+          fontWeight: font.weight("body"),
+          color: colors.foreground,
+        }}
+      >
+        {props.label}
+      </Text>
+      <Text style={{ flexShrink: 1, fontSize: controlSize.detail, color: colors.mutedForeground }}>
+        {props.detail}
+      </Text>
+    </View>
+  );
+}
+
 /** A label and its control on one line, a hairline between the rows. */
 function Row(props: { label: string; detail: string; first?: boolean; children: JSX.Element }) {
   return (
@@ -348,12 +368,11 @@ export function SelectDemo() {
                 searchPlaceholder="Search fonts"
                 searchAccessibilityLabel="Search fonts"
                 minWidth={260}
-                empty={<ListboxEmpty label="No font matches" />}
+                empty={<SelectEmpty label="No font matches" />}
                 clearButtonAccessibilityLabel="Clear the font"
                 renderItem={(item) => (
-                  <OptionRow item={item} note={item.disabled ? "Not installed" : undefined} />
+                  <SelectOption item={item} note={item.disabled ? "Not installed" : undefined} />
                 )}
-                renderGroup={(group) => <ListboxHeader group={group} />}
                 {...listboxSearch()}
               >
                 <Each of={["Sans serif", "Serif", "Monospace"]}>
@@ -449,8 +468,10 @@ export function SelectDemo() {
               style={{ width: platform.desktop ? 26 : 34, height: platform.desktop ? 26 : 34 }}
             >
               <View
-                class={motionClass("transform")}
-                style={{ transform: [{ rotate: down() ? "0deg" : "180deg" }] }}
+                style={{
+                  transform: [{ rotate: down() ? "0deg" : "180deg" }],
+                  ...motion.transition("transform"),
+                }}
               >
                 <Icon
                   icon={ArrowDown}
@@ -512,9 +533,9 @@ export function SelectDemo() {
               searchPlaceholder="Search countries"
               searchAccessibilityLabel="Search countries"
               minWidth={260}
-              empty={<ListboxEmpty label="We don't ship there" />}
+              empty={<SelectEmpty label="We don't ship there" />}
               renderItem={(item) => (
-                <OptionRow
+                <SelectOption
                   item={item}
                   lead={<Flag country={COUNTRIES.find((c) => c.value === item.value)!} />}
                   note={
@@ -522,7 +543,6 @@ export function SelectDemo() {
                   }
                 />
               )}
-              renderGroup={(group) => <ListboxHeader group={group} />}
               {...listboxSearch()}
             >
               <Each of={["Asia", "Europe", "Americas"]}>
@@ -609,7 +629,7 @@ export function SelectDemo() {
                 accessibilityLabel="Status"
                 minWidth={180}
                 renderItem={(item) => (
-                  <OptionRow item={item} lead={<Dot color={statusColor(item.value)} />} />
+                  <SelectOption item={item} lead={<Dot color={statusColor(item.value)} />} />
                 )}
               >
                 <Each of={STATUSES}>

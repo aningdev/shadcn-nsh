@@ -9,6 +9,7 @@ import {
   tints,
   shape,
 } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 import { Check, Minus, Plus } from "lucide";
 // The order ticket: side, a limit price stepper, quantity chips, the estimated cost, then the
 // review that places it — and the banner that confirms it, which drops in and leaves by itself.
@@ -26,7 +27,6 @@ import {
 } from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import { Icon } from "@/packages/ui/lib/icons";
 import { Pressable } from "@/packages/ui/pressable";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 

@@ -4,10 +4,10 @@ import { colors } from "@shadcn-nsh/theme";
 // within the panels' ranges, the console hidden and brought back at its size.
 import { signal, Text, untracked, View, windowSize } from "nsh";
 
-import { sectionSurface } from "@/packages/ui/lib/surface";
 import { ResizablePanel, ResizablePanelGroup } from "@/packages/ui/resizable";
 import { Toggle } from "@/packages/ui/toggle";
 
+import { sectionSurface } from "../look";
 import { hint } from "./documents-shared";
 
 /** Two panels' sizes in words: `sidebar 220 pt, editor area 580 pt`. */

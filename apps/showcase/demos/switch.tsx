@@ -1,16 +1,73 @@
-import { colors } from "@shadcn-nsh/theme";
+import { colors, rounded, shape, stroke, terminal } from "@shadcn-nsh/theme";
 // Switch: the official gallery's scene (`references/nsh/examples/gallery/demos/Controls.tsx`)
 // with this library's parts — settings that take effect at once, two of them needing another on,
 // the settings row shadcn composes (a Field in a row with the control), and the two sizes.
 import { Bell, Hand, HardDrive, type IconNode, MessageCircle, Sparkles } from "lucide";
-import { platform, signal, Text, View } from "nsh";
+import { platform, signal, Text, View, type ViewStyle } from "nsh";
 
 import { Field, FieldContent, FieldDescription, FieldGroup, FieldLabel } from "@/packages/ui/field";
-import { listRow, RowDivider, RowLabel } from "@/packages/ui/lib/rows";
 import { Switch } from "@/packages/ui/switch";
 
 import { Caption, DemoCard, DemoPage, DemoSection } from "../kit";
+import { controlSize } from "../look";
 import { IconTile } from "./apps-shared";
+
+/** How far a row's hover fill reaches past its content on each side: 8 points, none in a terminal. */
+const ROW_BLEED = terminal ? 0 : 8;
+
+/**
+ * A settings row: the row is the switch — at least a row tall, its hover fill bleeding past the
+ * content, the track at the trailing edge.
+ */
+const settingRow = (o: { first?: boolean; disabled?: boolean }): ViewStyle => ({
+  minHeight: controlSize.row,
+  flexDirection: "row-reverse",
+  alignItems: "center",
+  gap: controlSize.gap,
+  paddingVertical: controlSize.padding,
+  paddingTop: controlSize.padding + (o.first || terminal ? 0 : 1),
+  marginHorizontal: -ROW_BLEED,
+  paddingStart: ROW_BLEED,
+  paddingEnd: ROW_BLEED,
+  ...rounded(shape.control),
+});
+
+/** The hairline above a row that is not the first, inset where the hover fill starts. */
+function RowDivider(props: { show: boolean }) {
+  return (
+    <If when={props.show && !terminal}>
+      <View
+        style={{
+          pointerEvents: "none",
+          position: "absolute",
+          top: 0,
+          left: ROW_BLEED,
+          right: ROW_BLEED,
+          height: stroke.hairline,
+          backgroundColor: colors.line,
+        }}
+      />
+    </If>
+  );
+}
+
+/** A row's label, in the label size and the text colour, with a quieter line under it. */
+function RowLabel(props: { label: string; detail?: string }) {
+  return (
+    <View style={{ flex: 1, minWidth: terminal ? undefined : 96, gap: 2 }}>
+      <Text style={{ flexShrink: 0, fontSize: controlSize.label, color: colors.foreground }}>
+        {props.label}
+      </Text>
+      <If when={props.detail}>
+        <Text
+          style={{ flexShrink: 1, fontSize: controlSize.detail, color: colors.mutedForeground }}
+        >
+          {props.detail}
+        </Text>
+      </If>
+    </View>
+  );
+}
 
 /**
  * A settings row at the call site, as shadcn composes it: a `Field` in a row, its title and its
@@ -60,7 +117,7 @@ export function SwitchDemo() {
   return (
     <DemoPage title="Switch" note={() => `Last event: ${last()}`}>
       <DemoCard title="Settings" subtitle="Two groups; two settings need another on">
-        {/* Each row is the switch itself (`listRow`), straight in the card's padding, which the
+        {/* Each row is the switch itself, straight in the card's padding, which the
             hover fill reaches into: its icon leads, its track at the trailing edge. */}
         <View>
           <Group first title="Alerts" />
@@ -166,7 +223,7 @@ export function SwitchDemo() {
 }
 
 /**
- * A setting that takes effect at once: the row is the switch (`listRow`), its icon tile leading
+ * A setting that takes effect at once: the row is the switch, its icon tile leading
  * (lit in the brand while on), its label and detail, the track at the trailing edge; a hairline
  * above all but a group's first row.
  */
@@ -184,11 +241,8 @@ function Setting(props: {
       checked={props.on}
       disabled={props.disabled}
       onChange={props.onChange}
-      {...listRow({
-        first: props.first,
-        disabled: () => props.disabled,
-        style: { flexDirection: "row-reverse" },
-      })}
+      style={settingRow({ first: props.first, disabled: props.disabled })}
+      hoverStyle={props.disabled ? undefined : { backgroundColor: colors.accent }}
     >
       <RowDivider show={!props.first} />
       <RowLabel label={props.label} detail={props.detail} />

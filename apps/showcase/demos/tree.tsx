@@ -21,16 +21,20 @@ import {
 import { platform, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import { Tree, TreeRow, treeRowHeight, type TreeItem, type TreeRef } from "@/packages/ui/tree";
+import { Tree, TreeRow, type TreeItem, type TreeRef } from "@/packages/ui/tree";
 
 import { DemoCard, DemoPage } from "../kit";
+import { controlSize } from "../look";
 import { CaptionRow, LabeledToggle } from "./navigation-shared";
 
 const pointer = platform.desktop;
 
+/** A row's height: 4 points under a pointer's 32-point row, the theme's tallest height on touch. */
+const rowHeight = () => (pointer ? 28 : controlSize.row);
+
 /** A well as tall as its first `rows` rows and the list's padding, so nothing is left blank below
- * the last one; more rows scroll (`treeRowHeight` is the library's own row height). */
-const tall = (rows: number) => ({ height: rows * treeRowHeight() + 12 });
+ * the last one; more rows scroll. */
+const tall = (rows: number) => ({ height: rows * rowHeight() + 12 });
 
 const project: TreeItem[] = [
   {

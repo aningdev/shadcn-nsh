@@ -8,13 +8,17 @@ import {
   alpha,
   animate,
   colors,
+  control,
+  font,
   surface,
   feedback,
   motion,
   rounded,
   shape,
+  stroke,
   terminal,
 } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 import {
   Bell,
   Blocks,
@@ -51,16 +55,7 @@ import {
 } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
-import { Icon } from "@/packages/ui/lib/icons";
-import {
-  Toggle,
-  ToggleGroup,
-  toggleGlyph,
-  toggleLabel,
-  type ToggleLookOptions,
-  type ToggleSize,
-} from "@/packages/ui/toggle";
-import { toolbarRule } from "@/packages/ui/toolbar";
+import { Toggle, ToggleGroup, toggleSizes, type ToggleSize } from "@/packages/ui/toggle";
 import { tooltipBubble } from "@/packages/ui/tooltip";
 
 import { DemoPage } from "../kit";
@@ -68,6 +63,25 @@ import { Card, LastEvent } from "./actions-shared";
 import { CaptionRow, LabeledToggle } from "./navigation-shared";
 
 const pointer = platform.desktop;
+
+/** A tool's icon size and label type, from the toggle's sizes for the size it is. */
+const sizes = (size?: ToggleSize) => toggleSizes[size ?? "default"];
+
+/** A toggle's ink: the on fill's while pressed, the muted text's while off, the disabled ink when shut. */
+const ink = (pressed: boolean, disabled?: boolean) =>
+  disabled
+    ? feedback.disabled.ink
+    : pressed
+      ? control("button").selected.ink || colors.foreground
+      : colors.mutedForeground;
+
+/** A hairline between runs of a toolbar's items: as tall as the row's controls, the theme's line. */
+const rule = (): ViewStyle => ({
+  width: stroke.hairline,
+  height: 18,
+  marginHorizontal: 4,
+  backgroundColor: colors.line,
+});
 
 /** The fades and the sink of the view switcher's segments; nothing moves with reduced motion. */
 const transition = (): ViewStyle => ({
@@ -103,14 +117,9 @@ function Tool(
   },
 ) {
   const text = () => props.text ?? (terminal ? (props.short ?? props.label) : undefined);
-  const look: ToggleLookOptions = {
-    size: () => props.size,
-    variant: props.variant,
-    text: !!props.text,
-    disabled: () => props.disabled,
-  };
   const pressed = () => props.pressed;
-  const glyph = toggleGlyph(pressed, look);
+  const tint = () => ink(pressed(), props.disabled);
+  const glyphSize = () => sizes(props.size).icon;
   return (
     <Toggle
       pressed={props.pressed}
@@ -121,11 +130,19 @@ function Tool(
       text={!!props.text}
     >
       <If when={!terminal && props.icon}>
-        <Icon icon={props.icon!} {...glyph} />
+        <Icon icon={props.icon!} size={glyphSize()} tint={tint()} />
       </If>
-      <If when={!terminal && props.glyph}>{props.glyph!(glyph.tint, glyph.size)}</If>
+      <If when={!terminal && props.glyph}>{props.glyph!(tint(), glyphSize())}</If>
       <If when={text()}>
-        <Text style={toggleLabel(pressed, look)}>{text()}</Text>
+        <Text
+          style={{
+            fontSize: sizes(props.size).text,
+            fontWeight: font.weight("label"),
+            color: tint(),
+          }}
+        >
+          {text()}
+        </Text>
       </If>
     </Toggle>
   );
@@ -277,7 +294,7 @@ function Formatting() {
             />
           )}
         </Each>
-        <View style={toolbarRule()} />
+        <View style={rule()} />
         <Each of={ALIGNS}>
           {(a) => (
             <Tool

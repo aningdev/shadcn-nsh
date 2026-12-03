@@ -1,4 +1,16 @@
-import { alpha, colors, rounded, shape, font } from "@shadcn-nsh/theme";
+import {
+  alpha,
+  colors,
+  control,
+  rounded,
+  shape,
+  font,
+  stroke,
+  surface,
+  surfaceBorderWidth,
+  terminal,
+} from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 // RichEditor: the official gallery's scene
 // (`references/nsh/examples/gallery/demos/RichEditorDemo.tsx`, with its link menu, toolbar and
 // node views). The document is this library's session API (`nsh/base`'s, re-exported beside the
@@ -47,12 +59,10 @@ import {
   X,
   type IconNode,
 } from "lucide";
-import { openUrl, Overlay, signal, Text, View } from "nsh";
+import { openUrl, Overlay, signal, Text, View, type ViewStyle } from "nsh";
 
 import { IconButton } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
-import { Icon } from "@/packages/ui/lib/icons";
-import { popupSurface } from "@/packages/ui/lib/popup";
 import {
   chain,
   command,
@@ -255,13 +265,35 @@ function createLinkMenu(editor: RichEditorSession, revision: () => number) {
 
 type LinkMenu = ReturnType<typeof createLinkMenu>;
 
+/**
+ * The bubble's chrome: the theme's popup surface — its corners, its edge and a little padding
+ * around what it holds; a terminal draws the line alone, with no fill of its own.
+ */
+const bubble = (): ViewStyle => {
+  const overlay = surface("overlay").style;
+  const edge = overlay.borderColor as string | undefined;
+  return terminal
+    ? {
+        ...rounded(control("popup").corner),
+        borderWidth: stroke.hairline,
+        borderColor: edge,
+        padding: 4,
+      }
+    : {
+        ...rounded(control("popup").corner),
+        borderWidth: surfaceBorderWidth(edge),
+        padding: 4,
+        ...overlay,
+      };
+};
+
 /** The bubble menu: a link's address and actions, or the address field. */
 function LinkBubble(props: { menu: LinkMenu }) {
   const menu = props.menu;
   return (
     <View
       testID="link-menu"
-      style={{ ...popupSurface(), flexDirection: "row", alignItems: "center", gap: 2 }}
+      style={{ ...bubble(), flexDirection: "row", alignItems: "center", gap: 2 }}
     >
       <If
         when={menu.mode() === "edit"}

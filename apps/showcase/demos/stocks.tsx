@@ -2,12 +2,15 @@ import {
   alpha,
   colors,
   feedback,
+  motion,
+  press,
   surface,
   TERMINAL_COLUMN,
   TERMINAL_GAP,
   TERMINAL_ROW,
   terminal,
 } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 import { ChevronDown, Pause, Play } from "lucide";
 // The market: a watchlist that quotes every 50 ms under a one-line market strip (open it for breadth
 // and sectors), rows with today's sparkline, sorted filters, and a stock opened over the list — or
@@ -20,16 +23,16 @@ import {
   Easing,
   effect,
   LayoutAnimation,
+  reduceMotion,
   Scroll,
   signal,
   Text,
   token,
   untracked,
   View,
+  type ViewStyle,
 } from "nsh";
 
-import { Icon } from "@/packages/ui/lib/icons";
-import { pressSink } from "@/packages/ui/lib/motion";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { desktop, paneWidth } from "../layout";
@@ -49,6 +52,19 @@ import {
   toneOf,
 } from "./stocks/market";
 import { calm, SpringBar } from "./stocks/parts";
+
+/**
+ * The theme's press at the depth this control sinks: none under reduced motion, and none for a
+ * theme whose presses don't sink (`press.scale` of 1), as the library's parts do.
+ */
+const sink = (depth: number): { activeStyle: ViewStyle; transition: ViewStyle } => ({
+  get activeStyle(): ViewStyle {
+    return reduceMotion() || press.scale >= 1 ? {} : { transform: [{ scale: depth }] };
+  },
+  get transition(): ViewStyle {
+    return motion.transition("transform", "state", motion.pressSpring);
+  },
+});
 
 type Filter = "all" | "gainers" | "losers" | "active";
 
@@ -292,7 +308,7 @@ function MarketStrip(props: { market: Market }) {
             hitSlop={6}
             accessibilityLabel={pauseLabel()}
             hoverStyle={running() ? feedback.hoverSurface() : { opacity: 0.94 }}
-            activeStyle={pressSink({ scale: 0.97 }).activeStyle}
+            activeStyle={sink(0.97).activeStyle}
             focusVisibleStyle={feedback.focusRing()}
             style={{
               width: 32,
@@ -302,6 +318,7 @@ function MarketStrip(props: { market: Market }) {
               borderWidth: 1,
               borderRadius: 16,
               ...(running() ? surface("raised").style : surface("accent").style),
+              ...sink(0.97).transition,
             }}
           >
             <Icon

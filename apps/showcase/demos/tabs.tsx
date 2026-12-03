@@ -1,4 +1,5 @@
 import { colors } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 // Tabs: the official gallery's scene (`references/nsh/examples/gallery/demos/Controls.tsx`, the
 // Tabs demo) with this library's parts — a section switcher on a pill track whose tabs share the
 // width (`fill`) with their icons showing while they fit, and an underlined strip as wide as its
@@ -16,7 +17,6 @@ import {
 } from "lucide";
 import { signal, Scroll, Text, View } from "nsh";
 
-import { Icon } from "@/packages/ui/lib/icons";
 import { TabTitle, TAB_ICON_ROOM, Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { DemoCard, DemoPage, plainRow } from "../kit";

@@ -1,4 +1,5 @@
 import { colors, toneColor, type Tone } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 // One-time code: the official gallery's three scenes (`references/nsh/examples/gallery/demos/Controls.tsx`,
 // `Verify`, `SignIn`, `Pin`) with this library's parts — six cells in two groups with a verdict, a code sent
 // on request with a countdown and three tries, and a PIN chosen then confirmed.
@@ -7,11 +8,10 @@ import { cleanup, computed, platform, signal, Text, View } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
-import { Icon } from "@/packages/ui/lib/icons";
-import { controlSize } from "@/packages/ui/lib/sizes";
-import { OtpInput, otpCells } from "@/packages/ui/otp-input";
+import { OtpInput } from "@/packages/ui/otp-input";
 
 import { Caption, DemoCard, DemoPage } from "../kit";
+import { controlSize } from "../look";
 
 const CODE = "246810";
 const SIGN_IN_CODE = "135790";
@@ -164,7 +164,6 @@ export function OtpInputDemo() {
             accessibilityLabel="Verification code, 6 digits"
             class="flex-row items-center gap-3"
             groupClass="flex-row gap-1.5"
-            cells={otpCells}
             tone={verifyTone}
             reject={verifyReject()}
           />
@@ -231,7 +230,6 @@ export function OtpInputDemo() {
             accessibilityLabel="Sign-in code, 6 digits"
             class="flex-row items-center gap-3"
             groupClass="flex-row gap-1.5"
-            cells={otpCells}
             tone={() =>
               phase() === locked ? "destructive" : phase() === done ? "success" : undefined
             }
@@ -329,7 +327,6 @@ export function OtpInputDemo() {
             accessibilityLabel="PIN, 4 digits"
             class="flex-row items-center gap-3"
             groupClass="flex-row gap-1.5"
-            cells={otpCells}
             tone={() => (mismatch() ? "destructive" : setPin() !== null ? "success" : undefined)}
           />
           <Message

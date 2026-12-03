@@ -1,12 +1,15 @@
 import {
   colors,
   feedback,
+  motion,
+  press,
   surface,
   TERMINAL_COLUMN,
   TERMINAL_GAP,
   TERMINAL_ROW,
   terminal,
 } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 import { ArrowDown, ArrowUp, ChevronLeft, Pause, Play } from "lucide";
 // A stock, opened: the quote, the chart with its ranges, and the book, the tape, the flow beside it
 // — all live, with Buy / Sell raising the order ticket. Ported from `stocks/Detail.tsx`.
@@ -16,6 +19,7 @@ import {
   computed,
   createAnimatedValue,
   effect,
+  reduceMotion,
   safeAreaInsets,
   Scroll,
   signal,
@@ -23,12 +27,11 @@ import {
   type TextStyle,
   untracked,
   View,
+  type ViewStyle,
 } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { Dialog, DialogContent } from "@/packages/ui/dialog";
-import { Icon } from "@/packages/ui/lib/icons";
-import { pressSink } from "@/packages/ui/lib/motion";
 import { Pressable } from "@/packages/ui/pressable";
 import { Sheet, SheetContent } from "@/packages/ui/sheet";
 import { Stat } from "@/packages/ui/stat";
@@ -49,6 +52,19 @@ import {
 import { Block, Head, LiveDot } from "./parts";
 import { Flow, Tape } from "./tape";
 import { createBanner, type Side, Ticket } from "./ticket";
+
+/**
+ * The theme's press at the depth this control sinks: none under reduced motion, and none for a
+ * theme whose presses don't sink (`press.scale` of 1), as the library's parts do.
+ */
+const sink = (depth: number): { activeStyle: ViewStyle; transition: ViewStyle } => ({
+  get activeStyle(): ViewStyle {
+    return reduceMotion() || press.scale >= 1 ? {} : { transform: [{ scale: depth }] };
+  },
+  get transition(): ViewStyle {
+    return motion.transition("transform", "state", motion.pressSpring);
+  },
+});
 
 /**
  * Where the last price sits in the day, in one line: the low–high span filled, the previous close
@@ -402,7 +418,7 @@ function PauseButton(props: { market: Market }) {
       hitSlop={6}
       accessibilityLabel={label()}
       hoverStyle={props.market.running() ? feedback.hoverSurface() : { opacity: 0.94 }}
-      activeStyle={pressSink({ scale: 0.97 }).activeStyle}
+      activeStyle={sink(0.97).activeStyle}
       focusVisibleStyle={feedback.focusRing()}
       style={{
         width: 32,
@@ -412,6 +428,7 @@ function PauseButton(props: { market: Market }) {
         justifyContent: "center",
         borderWidth: 1,
         ...(props.market.running() ? surface("raised").style : surface("accent").style),
+        ...sink(0.97).transition,
       }}
     >
       <Icon

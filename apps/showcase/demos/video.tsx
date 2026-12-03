@@ -1,4 +1,5 @@
 import { colors, shape } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 import { Pause, Play } from "lucide";
 // Video: the official gallery's player scene
 // (`references/nsh/examples/gallery/demos/Media.tsx`) — a paused, muted, looping clip with the
@@ -8,7 +9,6 @@ import { signal, Text, Video, type VideoRef, View } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
 import { Button, RoundButton } from "@/packages/ui/button";
-import { Icon } from "@/packages/ui/lib/icons";
 
 import { Caption, DemoCard, DemoPage } from "../kit";
 import { Choice, Meter } from "./primitives-shared";
