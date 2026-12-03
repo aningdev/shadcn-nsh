@@ -18,6 +18,7 @@ import {
   type OpenChangeReason,
   type SheetProps as BaseSheetProps,
 } from "nsh/base";
+import { t } from "nsh/i18n";
 
 /** A height the sheet rests at (`detents`, `detent`), from `nsh/base`. */
 export type { SheetDetent } from "nsh/base";
@@ -205,7 +206,7 @@ export function SheetContent(props: SheetContentProps) {
       side={side()}
       closeOnSwipe={props.closeOnSwipe ?? side() === "bottom"}
       grabber={props.grabber ?? side() === "bottom"}
-      grabberAccessibilityLabel={props.grabberAccessibilityLabel ?? "Sheet"}
+      grabberAccessibilityLabel={props.grabberAccessibilityLabel ?? t("ui.sheet.grabber")}
       grabberStyle={[sheetGrabber(), props.grabberStyle ?? null]}
       accessibilityLabel={props.accessibilityLabel ?? ctx.title() ?? undefined}
       open={ctx.open()}

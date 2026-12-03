@@ -13,6 +13,7 @@ import {
   untracked,
   View,
 } from "nsh";
+import { t } from "nsh/i18n";
 
 import { alpha, animate, colors, font, motion } from "../theme";
 import { IconButton } from "./button";
@@ -179,7 +180,7 @@ export function ImageViewer(props: ImageViewerProps) {
           style={look.ground()}
         >
           <View
-            accessibilityLabel={shown()?.alt || "Image"}
+            accessibilityLabel={shown()?.alt || t("ui.imageViewer.label")}
             role="image"
             onTouchStart={(e) => {
               tapX.set(e.locationX);
@@ -208,8 +209,8 @@ export function ImageViewer(props: ImageViewerProps) {
           </If>
           <View style={look.closeCorner()}>
             <IconButton
-              accessibilityLabel="Close"
-              tooltip={tooltipBubble("Close")}
+              accessibilityLabel={t("ui.close")}
+              tooltip={tooltipBubble(t("ui.close"))}
               size="sm"
               onPress={props.onClose}
               style={look.close()}

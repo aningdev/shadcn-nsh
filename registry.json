@@ -864,7 +864,7 @@
       "type": "registry:ui",
       "title": "Sheet",
       "description": "A panel that slides in from an edge of the screen over a scrim.",
-      "registryDependencies": ["button", "popup", "state", "theme", "utils"],
+      "registryDependencies": ["button", "i18n", "popup", "state", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/sheet.tsx",
@@ -1369,6 +1369,7 @@
       "registryDependencies": [
         "button",
         "field-edge",
+        "i18n",
         "icons",
         "input-group",
         "popup",
@@ -1394,6 +1395,7 @@
         "button",
         "field-look",
         "field-state",
+        "i18n",
         "icons",
         "menu",
         "motion",
@@ -1711,7 +1713,16 @@
       "type": "registry:ui",
       "title": "CodeBlock",
       "description": "Code, a command's output or a log in a block, with a title, a copy button, line numbers and a footer.",
-      "registryDependencies": ["button", "icons", "sizes", "state", "theme", "tooltip", "utils"],
+      "registryDependencies": [
+        "button",
+        "i18n",
+        "icons",
+        "sizes",
+        "state",
+        "theme",
+        "tooltip",
+        "utils"
+      ],
       "files": [
         {
           "path": "packages/ui/code-block.tsx",
@@ -1725,7 +1736,16 @@
       "type": "registry:ui",
       "title": "ImageViewer",
       "description": "One image full screen over a dimmed ground, fitted, with pinch to zoom, drag to pan and swipe down to close.",
-      "registryDependencies": ["button", "dialog", "icons", "popup", "theme", "tooltip", "utils"],
+      "registryDependencies": [
+        "button",
+        "dialog",
+        "i18n",
+        "icons",
+        "popup",
+        "theme",
+        "tooltip",
+        "utils"
+      ],
       "files": [
         {
           "path": "packages/ui/image-viewer.tsx",

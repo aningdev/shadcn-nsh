@@ -55,7 +55,7 @@ test("an EditorFindBar finds what is typed, and steps the matches", async () => 
   await app.waitUntil(() => find(app.texts(), "count=") === "2");
   // The editor finds it (it owns the search) and the bar says how many there are.
   expect(find(app.texts(), "count=")).toBe("2");
-  expect(app.texts()).toContain("2 matches");
+  expect(app.texts()).toContain("Matches: 2");
   await app.press("label:Next match");
   await app.waitUntil(() => app.texts().includes("1 of 2"));
   expect(app.texts()).toContain("1 of 2");
@@ -69,7 +69,7 @@ test("an EditorFindBar replaces every match, and its close button hides it", asy
   await app.waitUntil(() => (find(app.texts(), "found=") ?? "").includes("let a = 1;"));
   expect(find(app.texts(), "found=")).toContain("let a = 1;");
   expect(find(app.texts(), "found=")).toContain("let b = 2;");
-  expect(app.texts()).toContain("Replaced 2");
+  expect(app.texts()).toContain("Replaced: 2");
   await app.press("label:Close the find bar");
   await app.waitUntil(() => find(app.texts(), "finding=") === "no");
   expect(find(app.texts(), "finding=")).toBe("no");
