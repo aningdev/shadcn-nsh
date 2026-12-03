@@ -173,17 +173,20 @@ its own, and it opens empty.
 
 ## API
 
-The root owns the open flag and the value; `SelectContent` mounts [`nsh/base` Select](https://nsh.dev/elements/select) and every base prop passes through except those, `searchable` and the query (`query`, `defaultQuery`, `onQueryChange`) among them. `listboxProps` and `OptionRow` fill the popup, the scrim and the rows by default.
+The root owns the open flag and the value; `SelectContent` mounts [`nsh/base` Select](https://nsh.dev/elements/select) and every base prop passes through except those, `searchable` and the query (`query`, `defaultQuery`, `onQueryChange`) among them. `listboxProps` fills the popup, the scrim and the rows by default; `SelectOption`, `SelectGroupLabel` and `SelectEmpty` are the rows, the headers and the empty note an app draws itself in `renderItem`, `renderGroup` and `empty`.
 
-| Part            | Props                                                                                                                                                                            | Description                                                                                                               |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `Select`        | `value`, `defaultValue`, `open`, `defaultOpen`, `disabled`, `cleanable`, `placeholder`, `onChange`, `onOpenChange`, `onOpen`, `onClose`, `onCancel`                              | The root owns the open flag and the value                                                                                 |
-| `SelectTrigger` | `id`: `string`, `children`, `icon`, `lead`, `invalid`, `variant`, `chevron`, `clearSpace`, and every picker prop (`class`, `classList`, `style`, `testID`, `accessibilityLabel`) | A `Picker`. The layout keys on `style` place it where the app puts it; a `width` there also overrides the 180-point floor |
-| `SelectValue`   | `placeholder`                                                                                                                                                                    | The placeholder while nothing is chosen                                                                                   |
-| `SelectContent` | `items`, `minWidth`; every base prop (`searchable`, `query`, `defaultQuery`, `onQueryChange`, …)                                                                                 | The list; `items` instead of `SelectItem` children                                                                        |
-| `SelectItem`    | `value`, `disabled`, `group`                                                                                                                                                     | A string child is its title                                                                                               |
-| `SelectGroup`   |                                                                                                                                                                                  | A section                                                                                                                 |
-| `SelectLabel`   |                                                                                                                                                                                  | The section's name                                                                                                        |
+| Part               | Props                                                                                                                                                                            | Description                                                                                                               |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `Select`           | `value`, `defaultValue`, `open`, `defaultOpen`, `disabled`, `cleanable`, `placeholder`, `onChange`, `onOpenChange`, `onOpen`, `onClose`, `onCancel`                              | The root owns the open flag and the value                                                                                 |
+| `SelectTrigger`    | `id`: `string`, `children`, `icon`, `lead`, `invalid`, `variant`, `chevron`, `clearSpace`, and every picker prop (`class`, `classList`, `style`, `testID`, `accessibilityLabel`) | A `Picker`. The layout keys on `style` place it where the app puts it; a `width` there also overrides the 180-point floor |
+| `SelectValue`      | `placeholder`                                                                                                                                                                    | The placeholder while nothing is chosen                                                                                   |
+| `SelectContent`    | `items`, `minWidth`; every base prop (`searchable`, `query`, `defaultQuery`, `onQueryChange`, …)                                                                                 | The list; `items` instead of `SelectItem` children                                                                        |
+| `SelectItem`       | `value`, `disabled`, `group`                                                                                                                                                     | A string child is its title                                                                                               |
+| `SelectGroup`      |                                                                                                                                                                                  | A section                                                                                                                 |
+| `SelectLabel`      |                                                                                                                                                                                  | The section's name                                                                                                        |
+| `SelectOption`     | `item`, `note`, `lead`, `detail`                                                                                                                                                 | A row, for `renderItem`                                                                                                   |
+| `SelectGroupLabel` | `group`                                                                                                                                                                          | A group's header, for `renderGroup`                                                                                       |
+| `SelectEmpty`      | `label`                                                                                                                                                                          | The note an empty list shows, for `empty`                                                                                 |
 
 ### Select
 
@@ -283,6 +286,39 @@ The root owns the open flag and the value; `SelectContent` mounts [`nsh/base` Se
 | Prop       | Type     | Default |
 | ---------- | -------- | ------- |
 | `children` | `string` |         |
+
+<!-- /api -->
+
+### SelectOption
+
+<!-- api:SelectOption -->
+
+| Prop     | Type          | Default |
+| -------- | ------------- | ------- |
+| `item`   | `SelectEntry` |         |
+| `note`   | `string`      |         |
+| `lead`   | `JSX.Element` |         |
+| `detail` | `string`      |         |
+
+<!-- /api -->
+
+### SelectGroupLabel
+
+<!-- api:SelectGroupLabel -->
+
+| Prop    | Type          | Default |
+| ------- | ------------- | ------- |
+| `group` | `SelectGroup` |         |
+
+<!-- /api -->
+
+### SelectEmpty
+
+<!-- api:SelectEmpty -->
+
+| Prop    | Type     | Default |
+| ------- | -------- | ------- |
+| `label` | `string` |         |
 
 <!-- /api -->
 

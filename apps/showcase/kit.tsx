@@ -15,10 +15,16 @@ import {
 import type { JSX, ViewStyle } from "nsh";
 import { cleanup, platform, Scroll, Text, View } from "nsh";
 
-import { fieldCorners, fieldEdgeWidths, fieldRestEdge } from "@/packages/ui/lib/field-edge";
-import { itemSpacing } from "@/packages/ui/lib/popup";
-import { controlSize, density, narrowWindow } from "@/packages/ui/lib/sizes";
-import { sectionSurface } from "@/packages/ui/lib/surface";
+import {
+  controlSize,
+  density,
+  fieldCorners,
+  fieldEdgeWidths,
+  fieldRestEdge,
+  itemSpacing,
+  narrowWindow,
+  sectionSurface,
+} from "./look";
 /** Waits `ms`, cancelled with the component that started it. Shared by the scenes that stage a
  * delay, so one helper stays in one place. */
 export function timers() {

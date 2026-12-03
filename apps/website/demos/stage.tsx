@@ -18,12 +18,18 @@ import type { JSX as __JSX, ViewStyle } from "nsh";
 import { Text as __Text, View as __View } from "nsh";
 import { platform as __platform, token, windowSize as __windowSize } from "nsh";
 
-import { fieldCorners, fieldEdgeWidths, fieldRestEdge } from "@/packages/ui/lib/field-edge";
-import { itemSpacing } from "@/packages/ui/lib/popup";
-import { controlSize, narrowWindow } from "@/packages/ui/lib/sizes";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 import { Tabs as TabsRoot, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 import { Toggle } from "@/packages/ui/toggle";
+
+import {
+  controlSize,
+  fieldCorners,
+  fieldEdgeWidths,
+  fieldRestEdge,
+  itemSpacing,
+  narrowWindow,
+  sectionSurface,
+} from "./look";
 
 // A view this file makes is made once: it holds its children as a value, not behind a `children`
 // getter. A getter is read again whenever the view is (a window resized re-reads the styles), and

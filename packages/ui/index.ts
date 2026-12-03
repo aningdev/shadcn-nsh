@@ -84,6 +84,7 @@ export * from "./collapsing-header";
 // primitives an application composes its own surfaces, transitions, blur bands and tickers with are
 // the only ones that belong here, so the rest of a module's internals cannot leak into the public
 // surface by accident.
+export { Icon, iconImage, type IconNode, type IconProps, type IconSource } from "./lib/icons";
 export { Roll, ThemeTransition, type ThemeTransitionProps } from "./lib/motion";
 export {
   ProgressiveBlur,

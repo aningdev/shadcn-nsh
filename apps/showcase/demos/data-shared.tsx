@@ -3,15 +3,15 @@
 // charts read. A chart's figures are `Stat` (`plot.tsx`). The gallery's `Card` puts a title and its one line
 // above a padded surface; our `Card` is header/content, so this draws the gallery's arrangement
 // from the same `sectionSurface` and `density`.
-import { alpha, colors } from "@shadcn-nsh/theme";
-import { Text, View, type ViewStyle } from "nsh";
+import { alpha, colors, font } from "@shadcn-nsh/theme";
+import { Text, View, type TextStyle, type ViewStyle } from "nsh";
 import type { JSX } from "nsh";
 
-import { density } from "@/packages/ui/lib/sizes";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 import { plotAxisText } from "@/packages/ui/plot";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
-import { toggleLabel, Toggle } from "@/packages/ui/toggle";
+import { Toggle } from "@/packages/ui/toggle";
+
+import { density, sectionSurface } from "../look";
 
 /** The type of an axis' labels (d3's default family and size). */
 export const axis = plotAxisText;
@@ -117,6 +117,16 @@ export function Choice<T extends string>(props: {
   );
 }
 
+/** The label of this row's toggle: the theme's `detail` size (a small toggle's), in the ink of its
+ * state. */
+function toggleText(pressed: boolean): TextStyle {
+  return {
+    color: pressed ? colors.foreground : colors.mutedForeground,
+    fontSize: font.size("detail"),
+    fontWeight: font.weight("label"),
+  };
+}
+
 /** The gallery's `ToggleButton`: a small segmented-looking press with a dot that fills when on. */
 export function ToggleButton(props: {
   label: string;
@@ -143,7 +153,7 @@ export function ToggleButton(props: {
           backgroundColor: props.on ? colors.brand : colors.faint,
         }}
       />
-      <Text style={toggleLabel(pressed)}>{props.label}</Text>
+      <Text style={toggleText(pressed())}>{props.label}</Text>
     </Toggle>
   );
 }

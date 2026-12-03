@@ -155,7 +155,10 @@ A bar of the app's own takes `desktop={{ windowDrag: true }}` to drag the window
 
 `TitleBar` is at least `TITLE_BAR_HEIGHT` (40 points) tall, or the height the system's title bar has, on
 the inset fill with a hairline under it; its children start `12` points after the system's buttons.
-A traffic light is `TRAFFIC_LIGHT` (12 points) wide, in macOS's own close, minimize and zoom hues wherever the theme goes, with glyphs in black at half and a hairline of black at an eighth around the disc, and `CAPTION_BUTTON` (46) is a caption cell's width; the close cell
+A traffic light is 12 points wide, in macOS's own close, minimize and zoom hues wherever the theme
+goes, with glyphs in black at half and a hairline of black at an eighth around the disc; a caption
+cell is 46 points wide, its bar's height a little wider. Neither number is a theme role, so neither
+is exported, and the bar draws its own controls. The close cell
 washes the destructive tint while the pointer is on it. `WindowResizeEdges` draws eight strips —
 `5` points along the edges, `12` at the corners — as the last child of the window's root.
 A bar the app lays out itself takes `desktop={{ windowDrag: true }}` and pads by `titleBar().left` and `titleBar().right`.

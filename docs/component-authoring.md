@@ -203,7 +203,7 @@ bun run new:component <id> --view [--family]
 | `Chips`                                 | 选项多到一条轨道放不下时，换行的小块                   |
 | `DemoPage` / `DemoSection`（`kit.tsx`） | 页面外框；小控件用 `inline`，整宽控件用 `axis="block"` |
 
-这些适配层都在 `apps/website/demos/stage.tsx`，外观取 `@shadcn-nsh/theme` 与 `packages/ui/lib/sizes`、`packages/ui/lib/rows`、`packages/ui/lib/surface`，不进 `packages/ui`，不进 registry。`desktop` / `wide` 表示指针与键盘（文案用 “Click”）；窗口 ≥ 700 才用桌面布局。`ui()` 是演示自己的调色板，角色来自主题 token。
+这些适配层都在 `apps/website/demos/stage.tsx`，外观由演示自己的 `apps/website/demos/look.ts` 从 `@shadcn-nsh/theme` 的角色搭出来（页宽、行、卡片、字段的边），`apps/showcase/look.ts` 同理；两者读组件库的公开面（含 `Icon`），不从 `packages/ui/lib/` 取，不进 `packages/ui`，不进 registry。`desktop` / `wide` 表示指针与键盘（文案用 “Click”）；窗口 ≥ 700 才用桌面布局。`ui()` 是演示自己的调色板，角色来自主题 token。
 
 `Log` 的 `grow` 默认在并排时吃掉检查器剩下的高度。页面级的一条日志在窄窗口不伸、在宽窗口跟着长。页面内容高于窗口时滚动。预览框固定为手机 390 × 640、桌面 1024 × 640（列宽不够时只收窄），不随内容伸缩。切换布局会重载 frame（idiom 在启动时定下）；主题变化发给运行中的应用（`apps/website/scripts/player-options.ts`）。
 

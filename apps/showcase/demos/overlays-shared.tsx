@@ -8,14 +8,15 @@ import {
   shape,
   font,
 } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 // Helpers the overlay demos share: a trigger, a field, the event log, and a toast host that
 // delegates to the library's `toast` / `Toaster`. Menu, popover and sheet still call
 // `createToaster` and resolve with the action label. Sounds stay out.
 import { type IconNode } from "lucide";
-import type { JSX } from "nsh";
+import type { JSX, TextStyle } from "nsh";
 import { platform, signal, Text, token, View } from "nsh";
 
-import { Button, buttonLabel, type ButtonVariant } from "@/packages/ui/button";
+import { Button, type ButtonVariant } from "@/packages/ui/button";
 import {
   Card,
   CardAction,
@@ -25,7 +26,6 @@ import {
   CardTitle,
 } from "@/packages/ui/card";
 import { Input, type InputProps } from "@/packages/ui/input";
-import { Icon } from "@/packages/ui/lib/icons";
 import { Separator } from "@/packages/ui/separator";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 import { toast as raiseToast, Toaster as ToastHost } from "@/packages/ui/toast";
@@ -76,6 +76,12 @@ export function createEvents(empty: string) {
   return { log, events, Events };
 }
 
+/** The label of a trigger in its own ink: the default button's label, 13 or 15 points (the theme's
+ * `body` size), in that colour over the variant's. */
+function labelIn(ink: string): TextStyle {
+  return { color: ink, fontSize: font.size("body"), fontWeight: font.weight("label") };
+}
+
 /**
  * What opens a popup: the library's `Button`. A popup's trigger slot takes its presses, so
  * `onPress` is set only when the button does something of its own (a sheet's opener). `open`
@@ -119,7 +125,7 @@ export function Trigger(props: {
       }
     >
       {props.label === undefined ? undefined : props.ink ? (
-        <Text style={[buttonLabel(variant()), { color: props.ink }]}>{props.label}</Text>
+        <Text style={labelIn(props.ink)}>{props.label}</Text>
       ) : (
         props.label
       )}

@@ -25,8 +25,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/packages/ui/card";
-import { density } from "@/packages/ui/lib/sizes";
 import { Toggle, ToggleGroup } from "@/packages/ui/toggle";
+
+import { density } from "../look";
 
 /** The device's input: `touch` on phones and tablets, `pointer` on desktops. */
 export const hint = (touch: string, pointerText: string) =>
