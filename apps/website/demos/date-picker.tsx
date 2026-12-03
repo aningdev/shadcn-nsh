@@ -13,9 +13,9 @@ import {
   type DateRangePreset,
   type HourCycle,
 } from "@/packages/ui/date-picker";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 
 import { DemoPage } from "./kit";
+import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Segmented, Split, ui, wide } from "./stage";
 
 /** A day's ISO date (`"2026-10-28"`), in local time as the calendar's days are. */

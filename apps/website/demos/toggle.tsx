@@ -2,14 +2,13 @@
 // parts: one toolbar of marks (any number at once) and an alignment (exactly one), the text they
 // format, and a toggle on its own whose accent tint stands in for the on fill; an inspector logs
 // what each reported, and a second card lists the variants and the sizes.
-import { alpha } from "@shadcn-nsh/theme";
+import { alpha, iconSize } from "@shadcn-nsh/theme";
 import { Canvas, mount, signal, Text, View } from "nsh";
 
-import { sectionSurface, toolbarTrack } from "@/packages/ui/lib/surface";
-import { Toggle, ToggleGroup, toggleGlyph, toggleLabel } from "@/packages/ui/toggle";
-import { toolbarRule } from "@/packages/ui/toolbar";
+import { Toggle, ToggleGroup } from "@/packages/ui/toggle";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
+import { labelInk, sectionSurface, toolbarRule, toolbarTrack } from "./look";
 import { desktop, Log, Split, ui } from "./stage";
 
 type Mark = "bold" | "italic" | "underline";
@@ -95,7 +94,7 @@ function App() {
             >
               <Text
                 style={{
-                  ...toggleLabel(() => has(m.id)),
+                  ...labelInk(has(m.id)),
                   fontWeight: m.id === "bold" ? "800" : "500",
                   fontStyle: m.id === "italic" ? "italic" : "normal",
                   textDecorationLine: m.id === "underline" ? "underline" : "none",
@@ -105,6 +104,8 @@ function App() {
               </Text>
             </Toggle>
           ))}
+          {/* A rule inside a toggle group, as the official scene draws it: `ToolbarSeparator`
+              needs a `Toolbar` above it, so the mark is a view wearing the same rule. */}
           <View style={toolbarRule()} />
           {aligns.map((a) => (
             <Toggle
@@ -116,7 +117,11 @@ function App() {
                 log(`${a.label}: ${pressed}`);
               }}
             >
-              <Lines align={a.id} {...toggleGlyph(() => align() === a.id)} />
+              <Lines
+                align={a.id}
+                size={iconSize.md}
+                tint={align() === a.id ? ui().text : ui().muted}
+              />
             </Toggle>
           ))}
         </ToggleGroup>
@@ -153,10 +158,10 @@ function App() {
             borderColor: alpha(ui().accent, 0.3),
           }}
         >
-          <Text style={{ ...toggleLabel(starred), color: starred() ? ui().accent : ui().muted }}>
+          <Text style={{ ...labelInk(starred()), color: starred() ? ui().accent : ui().muted }}>
             {starred() ? "★" : "☆"}
           </Text>
-          <Text style={toggleLabel(starred)}>{starred() ? "Starred" : "Star"}</Text>
+          <Text style={labelInk(starred())}>{starred() ? "Starred" : "Star"}</Text>
         </Toggle>
       </Split>
 

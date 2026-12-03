@@ -1,11 +1,12 @@
 // shadcn's empty scenes with this library's parts: the empty state of a search, the `icon` variant
 // over a list that has nothing in it, and a state that is the app's own art and nothing else.
+import { iconSize } from "@shadcn-nsh/theme";
 import { Inbox, Plus, Search } from "lucide";
 import { mount, signal, Text, View } from "nsh";
 
-import { Button, buttonLabel } from "@/packages/ui/button";
+import { Icon } from "@/packages/ui";
+import { Button } from "@/packages/ui/button";
 import {
-  EMPTY_ICON,
   Empty,
   EmptyContent,
   EmptyDescription,
@@ -13,7 +14,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/packages/ui/empty";
-import { Icon } from "@/packages/ui/lib/icons";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { ui } from "./stage";
@@ -31,7 +31,7 @@ function App() {
           <Empty>
             <EmptyHeader>
               <EmptyMedia variant="icon">
-                <Icon icon={Inbox} size={EMPTY_ICON} tint={ui().text} />
+                <Icon icon={Inbox} size={iconSize.lg} tint={ui().text} />
               </EmptyMedia>
               <EmptyTitle>No messages yet</EmptyTitle>
               <EmptyDescription>
@@ -39,10 +39,7 @@ function App() {
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
-              <Button>
-                <Icon icon={Plus} size={16} tint={ui().onPrimary} />
-                <Text style={buttonLabel("default")}>New message</Text>
-              </Button>
+              <Button icon={Plus}>New message</Button>
             </EmptyContent>
           </Empty>
         </DemoSection>
@@ -58,12 +55,8 @@ function App() {
             </EmptyHeader>
             <EmptyContent>
               <View style={{ flexDirection: "row", gap: 8 }}>
-                <Button variant="secondary">
-                  <Text style={buttonLabel("secondary")}>Clear filters</Text>
-                </Button>
-                <Button variant="ghost">
-                  <Text style={buttonLabel("ghost")}>Save this search</Text>
-                </Button>
+                <Button variant="secondary">Clear filters</Button>
+                <Button variant="ghost">Save this search</Button>
               </View>
             </EmptyContent>
           </Empty>
@@ -74,7 +67,7 @@ function App() {
           <Empty onSelectionChange={({ text }) => copied.set(text)}>
             <EmptyHeader>
               <EmptyMedia variant="icon">
-                <Icon icon={Inbox} size={EMPTY_ICON} tint={ui().text} />
+                <Icon icon={Inbox} size={iconSize.lg} tint={ui().text} />
               </EmptyMedia>
               <EmptyTitle>Drag across these words</EmptyTitle>
               <EmptyDescription>

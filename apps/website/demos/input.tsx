@@ -11,9 +11,9 @@ import { Check } from "lucide";
 import type { InputRef, JSX } from "nsh";
 import { mount, signal, Text, View } from "nsh";
 
+import { Icon } from "@/packages/ui";
 import { Button } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
-import { Icon } from "@/packages/ui/lib/icons";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { buttonStyle, desktop, Panel, Split, ui } from "./stage";

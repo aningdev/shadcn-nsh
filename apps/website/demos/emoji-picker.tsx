@@ -6,6 +6,7 @@ import { alpha, colors } from "@shadcn-nsh/theme";
 import { Plus, Smile } from "lucide";
 import { mount, signal, Text, View } from "nsh";
 
+import { Icon } from "@/packages/ui";
 import { Bubble, BubbleContent, BubbleReactions } from "@/packages/ui/bubble";
 import { EmojiPanel } from "@/packages/ui/emoji-picker";
 import {
@@ -14,13 +15,12 @@ import {
   InputGroupButton,
   InputGroupInput,
 } from "@/packages/ui/input-group";
-import { Icon } from "@/packages/ui/lib/icons";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 import { Message, MessageAvatar, MessageContent } from "@/packages/ui/message";
 import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
 import { Pressable } from "@/packages/ui/pressable";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
+import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Split, ui } from "./stage";
 
 /** What is typed in the composer, and in the message the panel under inspection appends to. */

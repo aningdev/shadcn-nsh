@@ -7,15 +7,14 @@
 import { colors, stroke } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 
-import {
-  TITLE_BAR_HEIGHT,
-  WindowControls,
-  type WindowControlsVariant,
-} from "@/packages/ui/title-bar";
+import { WindowControls, type WindowControlsVariant } from "@/packages/ui/title-bar";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 
 /** A window as a page can draw one: a bar over a document, the shell a window's parts sit in. */
+/** The bar's height: the same 40 the window's own bar takes (`TitleBar`), the same in every theme. */
+const BAR_HEIGHT = 40;
+
 function Window(props: { variant: WindowControlsVariant; title: string; lines: [string, string] }) {
   return (
     <View
@@ -29,7 +28,7 @@ function Window(props: { variant: WindowControlsVariant; title: string; lines: [
     >
       <View
         style={{
-          height: TITLE_BAR_HEIGHT,
+          height: BAR_HEIGHT,
           flexShrink: 0,
           flexDirection: "row",
           alignItems: "center",

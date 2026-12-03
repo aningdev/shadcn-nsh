@@ -6,20 +6,21 @@ import type { JSX } from "nsh";
 import { mount, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import { ListboxEmpty, ListboxHeader, OptionRow } from "@/packages/ui/lib/listbox";
-import { listRow, RowLabel } from "@/packages/ui/lib/rows";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 import {
   Select,
   SelectContent,
+  SelectEmpty,
   SelectGroup,
+  SelectGroupLabel,
   SelectItem,
   SelectLabel,
+  SelectOption,
   SelectTrigger,
 } from "@/packages/ui/select";
 import { Switch } from "@/packages/ui/switch";
 
-import { DemoPage } from "./kit";
+import { DemoPage, RowLabel } from "./kit";
+import { listRow, sectionSurface } from "./look";
 import { buttonStyle, desktop, listboxSearch, Log, Panel, Split, ui } from "./stage";
 
 /**
@@ -160,7 +161,7 @@ function App() {
               <SelectTrigger variant="default" style={trigger} />
               <SelectContent
                 accessibilityLabel="Language"
-                renderItem={(item) => <OptionRow item={item} detail={englishOf(item.value)} />}
+                renderItem={(item) => <SelectOption item={item} detail={englishOf(item.value)} />}
               >
                 {LANGUAGES.map((item) => (
                   <SelectItem value={item.value}>{item.title}</SelectItem>
@@ -188,12 +189,12 @@ function App() {
                 searchAccessibilityLabel="Search regions"
                 minWidth={340}
                 style={trigger}
-                empty={<ListboxEmpty label="No region matches" />}
+                empty={<SelectEmpty label="No region matches" />}
                 clearButtonAccessibilityLabel="Clear the region"
                 renderItem={(item) => (
-                  <OptionRow item={item} note={item.disabled ? "At capacity" : item.value} />
+                  <SelectOption item={item} note={item.disabled ? "At capacity" : item.value} />
                 )}
-                renderGroup={(group) => <ListboxHeader group={group} />}
+                renderGroup={(group) => <SelectGroupLabel group={group} />}
                 {...listboxSearch()}
               >
                 <SelectGroup>
@@ -231,7 +232,7 @@ function App() {
               <SelectTrigger variant="outline" style={trigger} />
               <SelectContent
                 accessibilityLabel="Language, outline"
-                renderItem={(item) => <OptionRow item={item} detail={englishOf(item.value)} />}
+                renderItem={(item) => <SelectOption item={item} detail={englishOf(item.value)} />}
               >
                 {LANGUAGES.map((item) => (
                   <SelectItem value={item.value}>{item.title}</SelectItem>

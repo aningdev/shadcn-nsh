@@ -16,9 +16,9 @@ import {
   CardTitle,
 } from "@/packages/ui/card";
 import { Input } from "@/packages/ui/input";
-import { density } from "@/packages/ui/lib/sizes";
 
 import { DemoPage } from "./kit";
+import { density } from "./look";
 import { ui } from "./stage";
 
 /** A card's width: two side by side in a wide window, one across a phone — and narrower than its

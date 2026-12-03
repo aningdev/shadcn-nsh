@@ -11,7 +11,6 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from "@/packages/ui/context-menu";
-import { menuItemLabel, menuItemNote } from "@/packages/ui/menu";
 
 import { DemoPage } from "./kit";
 import { desktop, Log, Panel, Split, ui, wide } from "./stage";
@@ -83,11 +82,12 @@ function App() {
               Cut
             </ContextMenuItem>
             {/* A row with a line under its label: it grows past a one-line row. */}
-            <ContextMenuItem inset onSelect={() => last.set("Copy")}>
-              <View style={{ flexGrow: 1, flexShrink: 1, gap: 2 }}>
-                <Text style={menuItemLabel()}>Copy</Text>
-                <Text style={menuItemNote()}>With the formatting</Text>
-              </View>
+            <ContextMenuItem
+              inset
+              onSelect={() => last.set("Copy")}
+              description="With the formatting"
+            >
+              Copy
             </ContextMenuItem>
             <ContextMenuItem inset disabled>
               Paste

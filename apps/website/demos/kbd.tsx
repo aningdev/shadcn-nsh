@@ -2,7 +2,7 @@
 // shortcut as caps of their own, a shortcut inside a sentence, and keys beside a button's label.
 import { mount, Text, View } from "nsh";
 
-import { Button, buttonLabel } from "@/packages/ui/button";
+import { Button } from "@/packages/ui/button";
 import { Kbd, KbdGroup } from "@/packages/ui/kbd";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
@@ -43,7 +43,7 @@ function App() {
 
         <DemoSection title="Beside a label">
           <Button variant="secondary">
-            <Text style={buttonLabel("secondary")}>Search</Text>
+            Search
             <KbdGroup>
               <Kbd>⌘</Kbd>
               <Kbd>K</Kbd>

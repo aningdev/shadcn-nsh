@@ -15,10 +15,10 @@ import {
   CodeBlockLine,
   CodeBlockTitle,
 } from "@/packages/ui/code-block";
-import { density } from "@/packages/ui/lib/sizes";
 
 import { failure, highlighted, output, route } from "./code-block-data";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
+import { density } from "./look";
 import { ui } from "./stage";
 
 function App() {

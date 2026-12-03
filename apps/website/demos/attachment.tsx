@@ -1,29 +1,34 @@
 // shadcn/ui's attachment page has no example in this repo, so this page is the library's own: files
 // under a message, every state an upload goes through, the three sizes, a strip of pictures, and a
 // frame that opens when pressed. Pressing anything writes to the log beside it.
+import { iconSize } from "@shadcn-nsh/theme";
 import { FileArchive, FileImage, FileText, RotateCcw, X } from "lucide";
 import { mount, signal, Text, View } from "nsh";
 
+import { Icon } from "@/packages/ui";
 import {
   Attachment,
   AttachmentAction,
   AttachmentActions,
   AttachmentContent,
   AttachmentDescription,
-  attachmentGlyph,
   AttachmentGroup,
   AttachmentMedia,
   AttachmentTitle,
   AttachmentTrigger,
+  type AttachmentSize,
 } from "@/packages/ui/attachment";
 import { Bubble, BubbleContent } from "@/packages/ui/bubble";
-import { iconButtonGlyph, IconButton } from "@/packages/ui/button";
-import { Icon } from "@/packages/ui/lib/icons";
+import { IconButton } from "@/packages/ui/button";
 import { Message, MessageAvatar, MessageContent } from "@/packages/ui/message";
 import { Spinner } from "@/packages/ui/spinner";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { Log, Split, ui } from "./stage";
+
+/** An attachment's glyph: 16 in a default or a small frame, 14 in an xs one, 24 when it stands. */
+const glyphSize = (size: AttachmentSize = "default", vertical = false): number =>
+  vertical ? 24 : size === "xs" ? 14 : iconSize.md;
 
 function App() {
   const events = signal<string[]>([]);
@@ -48,11 +53,7 @@ function App() {
                 <AttachmentGroup>
                   <Attachment>
                     <AttachmentMedia>
-                      <Icon
-                        icon={FileText}
-                        size={attachmentGlyph("default", "horizontal")}
-                        tint={ui().muted}
-                      />
+                      <Icon icon={FileText} size={glyphSize()} tint={ui().muted} />
                     </AttachmentMedia>
                     <AttachmentContent>
                       <AttachmentTitle>build.log</AttachmentTitle>
@@ -61,11 +62,7 @@ function App() {
                   </Attachment>
                   <Attachment>
                     <AttachmentMedia>
-                      <Icon
-                        icon={FileImage}
-                        size={attachmentGlyph("default", "horizontal")}
-                        tint={ui().muted}
-                      />
+                      <Icon icon={FileImage} size={glyphSize()} tint={ui().muted} />
                     </AttachmentMedia>
                     <AttachmentContent>
                       <AttachmentTitle>screenshot.png</AttachmentTitle>
@@ -80,11 +77,7 @@ function App() {
           <DemoSection title="States" axis="block">
             <Attachment state="idle">
               <AttachmentMedia>
-                <Icon
-                  icon={FileText}
-                  size={attachmentGlyph("default", "horizontal")}
-                  tint={ui().muted}
-                />
+                <Icon icon={FileText} size={glyphSize()} tint={ui().muted} />
               </AttachmentMedia>
               <AttachmentContent>
                 <AttachmentTitle>notes.md</AttachmentTitle>
@@ -93,7 +86,7 @@ function App() {
             </Attachment>
             <Attachment state="uploading">
               <AttachmentMedia>
-                <Spinner diameter={attachmentGlyph("default", "horizontal")} tint={ui().muted} />
+                <Spinner diameter={glyphSize()} tint={ui().muted} />
               </AttachmentMedia>
               <AttachmentContent>
                 <AttachmentTitle>registry.zip</AttachmentTitle>
@@ -102,11 +95,7 @@ function App() {
             </Attachment>
             <Attachment state="processing">
               <AttachmentMedia>
-                <Icon
-                  icon={FileArchive}
-                  size={attachmentGlyph("default", "horizontal")}
-                  tint={ui().muted}
-                />
+                <Icon icon={FileArchive} size={glyphSize()} tint={ui().muted} />
               </AttachmentMedia>
               <AttachmentContent>
                 <AttachmentTitle>registry.zip</AttachmentTitle>
@@ -115,11 +104,7 @@ function App() {
             </Attachment>
             <Attachment state="error">
               <AttachmentMedia>
-                <Icon
-                  icon={FileText}
-                  size={attachmentGlyph("default", "horizontal")}
-                  tint={ui().danger}
-                />
+                <Icon icon={FileText} size={glyphSize()} tint={ui().danger} />
               </AttachmentMedia>
               <AttachmentContent>
                 <AttachmentTitle>build.log</AttachmentTitle>
@@ -133,11 +118,7 @@ function App() {
             </Attachment>
             <Attachment state="done">
               <AttachmentMedia variant="icon">
-                <Icon
-                  icon={FileText}
-                  size={attachmentGlyph("default", "horizontal")}
-                  tint={ui().muted}
-                />
+                <Icon icon={FileText} size={glyphSize()} tint={ui().muted} />
               </AttachmentMedia>
               <AttachmentContent>
                 <AttachmentTitle>build.log</AttachmentTitle>
@@ -158,11 +139,7 @@ function App() {
           <DemoSection title="Sizes" axis="block">
             <Attachment size="default" state="done">
               <AttachmentMedia>
-                <Icon
-                  icon={FileText}
-                  size={attachmentGlyph("default", "horizontal")}
-                  tint={ui().muted}
-                />
+                <Icon icon={FileText} size={glyphSize()} tint={ui().muted} />
               </AttachmentMedia>
               <AttachmentContent>
                 <AttachmentTitle>changelog.md</AttachmentTitle>
@@ -171,11 +148,7 @@ function App() {
             </Attachment>
             <Attachment size="sm" state="done">
               <AttachmentMedia>
-                <Icon
-                  icon={FileText}
-                  size={attachmentGlyph("sm", "horizontal")}
-                  tint={ui().muted}
-                />
+                <Icon icon={FileText} size={glyphSize("sm")} tint={ui().muted} />
               </AttachmentMedia>
               <AttachmentContent>
                 <AttachmentTitle>changelog.md</AttachmentTitle>
@@ -184,11 +157,7 @@ function App() {
             </Attachment>
             <Attachment size="xs" state="done">
               <AttachmentMedia>
-                <Icon
-                  icon={FileText}
-                  size={attachmentGlyph("xs", "horizontal")}
-                  tint={ui().muted}
-                />
+                <Icon icon={FileText} size={glyphSize("xs")} tint={ui().muted} />
               </AttachmentMedia>
               <AttachmentContent>
                 <AttachmentTitle>changelog.md</AttachmentTitle>
@@ -202,11 +171,7 @@ function App() {
             <AttachmentGroup>
               <Attachment orientation="vertical">
                 <AttachmentMedia variant="image">
-                  <Icon
-                    icon={FileImage}
-                    size={attachmentGlyph("default", "vertical")}
-                    tint={ui().muted}
-                  />
+                  <Icon icon={FileImage} size={glyphSize("default", true)} tint={ui().muted} />
                 </AttachmentMedia>
                 <AttachmentContent>
                   <AttachmentTitle>dark mode.png</AttachmentTitle>
@@ -224,11 +189,7 @@ function App() {
               </Attachment>
               <Attachment orientation="vertical" state="uploading">
                 <AttachmentMedia variant="image">
-                  <Icon
-                    icon={FileImage}
-                    size={attachmentGlyph("default", "vertical")}
-                    tint={ui().muted}
-                  />
+                  <Icon icon={FileImage} size={glyphSize("default", true)} tint={ui().muted} />
                 </AttachmentMedia>
                 <AttachmentContent>
                   <AttachmentTitle>light mode.png</AttachmentTitle>
@@ -241,11 +202,7 @@ function App() {
           <DemoSection title="A frame that opens" axis="block">
             <Attachment>
               <AttachmentMedia>
-                <Icon
-                  icon={FileText}
-                  size={attachmentGlyph("default", "horizontal")}
-                  tint={ui().muted}
-                />
+                <Icon icon={FileText} size={glyphSize()} tint={ui().muted} />
               </AttachmentMedia>
               <AttachmentContent>
                 <AttachmentTitle>README.md</AttachmentTitle>

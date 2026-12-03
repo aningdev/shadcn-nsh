@@ -117,6 +117,7 @@ import type {
   DialogFooterProps,
   DialogTextProps,
   DialogTriggerProps,
+  IconProps,
   PopoverDescriptionProps,
   PopoverHeaderProps,
   PopoverTitleProps,
@@ -250,8 +251,6 @@ import type {
   TooltipContentProps,
   TreeProps,
 } from "@/packages/ui/index";
-import type { InputVariant } from "@/packages/ui/lib/field-look";
-import type { IconProps } from "@/packages/ui/lib/icons";
 import type { MenuOpenChangeReason } from "@/packages/ui/menu";
 import type { TextViewClasses, TextViewImage, TextViewRef } from "@/packages/ui/text-view";
 
@@ -659,6 +658,9 @@ const _textViewRef: TextViewRef | null = null;
 /** The same treatment where the base's name is taken here: the reasons, the roles. */
 const _menuReason: MenuOpenChangeReason = "cancel";
 const _alertDialogRole: AlertDialogRole = "destructive";
+
+/** An input's own axis, read off the props that declare it. */
+type InputVariant = NonNullable<InputProps["variant"]>;
 
 type Row = { id: number; name: string };
 

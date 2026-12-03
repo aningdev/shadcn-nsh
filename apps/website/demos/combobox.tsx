@@ -8,22 +8,24 @@ import { Plus } from "lucide";
 import type { JSX } from "nsh";
 import { computed, mount, signal, Text, View } from "nsh";
 
+import { Icon } from "@/packages/ui";
 import { Avatar } from "@/packages/ui/avatar";
 import {
   Combobox,
   ComboboxChip,
   ComboboxChips,
   ComboboxContent,
+  ComboboxEmpty,
   ComboboxGroup,
+  ComboboxGroupLabel,
   ComboboxItem,
   ComboboxLabel,
+  ComboboxOption,
   ComboboxTrigger,
 } from "@/packages/ui/combobox";
-import { Icon } from "@/packages/ui/lib/icons";
-import { ListboxEmpty, ListboxHeader, OptionRow } from "@/packages/ui/lib/listbox";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 
 import { DemoPage } from "./kit";
+import { sectionSurface } from "./look";
 import { desktop, listboxFooter, Log, Panel, Split, ui } from "./stage";
 
 const LABELS: { value: string; title: string; group: string; tone: Tone; disabled?: boolean }[] = [
@@ -165,16 +167,16 @@ function App() {
               onOpenChange={opened("Labels", (next) => labelsOpen.set(next))}
             >
               <ComboboxTrigger />
+              <ComboboxEmpty>No label matches</ComboboxEmpty>
               <ComboboxContent
                 accessibilityLabel="Labels"
                 style={{ width: "100%" }}
-                empty={<ListboxEmpty label="No label matches" />}
                 clearButtonAccessibilityLabel="Clear the labels"
                 footerStyle={listboxFooter.style}
                 footer={<Text style={listboxFooter.text}>{`${labels().length} selected`}</Text>}
                 onConfirm={({ value }) => log(`Confirmed ${value.length} labels`)}
                 renderItem={(item) => (
-                  <OptionRow
+                  <ComboboxOption
                     item={item}
                     lead={
                       <View style={{ paddingStart: 2 }}>
@@ -183,7 +185,7 @@ function App() {
                     }
                   />
                 )}
-                renderGroup={(group) => <ListboxHeader group={group} />}
+                renderGroup={(group) => <ComboboxGroupLabel group={group} />}
               >
                 {SECTIONS.map((section) => (
                   <ComboboxGroup>
@@ -212,7 +214,7 @@ function App() {
               <ComboboxContent
                 accessibilityLabel="Assignee"
                 style={{ width: "100%" }}
-                renderItem={(item) => <OptionRow item={item} detail={teamOf(item.value)} />}
+                renderItem={(item) => <ComboboxOption item={item} detail={teamOf(item.value)} />}
               >
                 {PEOPLE.map((item) => (
                   <ComboboxItem value={item.value}>{item.title}</ComboboxItem>
@@ -260,22 +262,22 @@ function App() {
                 )}
               </ComboboxChips>
               <ComboboxTrigger />
+              <ComboboxEmpty>No tag matches</ComboboxEmpty>
               <ComboboxContent
                 accessibilityLabel="Tags"
                 style={{ width: "100%" }}
                 items={tagItems()}
                 query={tagQuery()}
                 onQueryChange={({ query: next }) => tagQuery.set(next)}
-                empty={<ListboxEmpty label="No tag matches" />}
                 renderItem={(item) =>
                   item.value.startsWith(NEW_TAG) && !tagOf(item.value) ? (
-                    <OptionRow
+                    <ComboboxOption
                       item={item}
                       lead={<Icon icon={Plus} size={14} tint={colors.brand} />}
                       note={desktop ? "Return" : undefined}
                     />
                   ) : (
-                    <OptionRow
+                    <ComboboxOption
                       item={item}
                       lead={
                         <View style={{ paddingStart: 2 }}>
@@ -318,7 +320,7 @@ function App() {
               <ComboboxContent
                 accessibilityLabel="Reviewers"
                 style={{ width: "100%" }}
-                renderItem={(item) => <OptionRow item={item} detail={teamOf(item.value)} />}
+                renderItem={(item) => <ComboboxOption item={item} detail={teamOf(item.value)} />}
               >
                 {PEOPLE.map((item) => (
                   <ComboboxItem value={item.value}>{item.title}</ComboboxItem>
@@ -333,7 +335,7 @@ function App() {
                 accessibilityLabel="Archived"
                 style={{ width: "100%" }}
                 renderItem={(item) => (
-                  <OptionRow
+                  <ComboboxOption
                     item={item}
                     lead={
                       <View style={{ paddingStart: 2 }}>

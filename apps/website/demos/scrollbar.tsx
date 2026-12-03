@@ -4,11 +4,10 @@
 // The messages are a `List`: only the rows on screen mount, not all 60.
 import { List, mount, signal, Text, View, type ListRef } from "nsh";
 
-import { controlSize } from "@/packages/ui/lib/sizes";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 import { Scrollbar, type ScrollbarMode } from "@/packages/ui/scrollbar";
 
 import { DemoPage } from "./kit";
+import { controlSize, sectionSurface } from "./look";
 import { desktop, Panel, Segmented, Split, ui } from "./stage";
 
 // The bar shows while the content scrolls and while the pointer is over it, fades in over 300 ms

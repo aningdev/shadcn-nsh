@@ -6,10 +6,13 @@
  * `nsh/ui`'s `lib/`. Colours come from the theme only.
  */
 import {
+  buttonCorner,
   colors,
   cornerCurve,
+  feedback,
   font,
   metrics,
+  motion as themeMotion,
   rounded,
   shape,
   stroke,
@@ -17,10 +20,13 @@ import {
   surfaceBorderWidth,
   terminal,
   TERMINAL_COLUMN,
+  TERMINAL_GAP,
   TERMINAL_ROW,
   type ResolvedControlMap,
+  type Timing,
 } from "@shadcn-nsh/theme";
-import { computed, windowSize, type ViewStyle } from "nsh";
+import type { TextStyle, ViewStyle } from "nsh";
+import { computed, windowSize } from "nsh";
 
 /** Theme scales the demos draw with: the text sizes, the row heights, the padding and the gaps a
  * list's rows take. */
@@ -202,4 +208,167 @@ export function fieldRestEdge(field: FieldLook, shade?: ViewStyle["boxShadow"]):
     return { borderColor: side, ...fieldShade(shade) };
   }
   return { borderColor: side, borderBottomColor: look.bottomColor, ...fieldShade(shade) };
+}
+
+/** A value, or a function reading it where the look is applied (a signal). */
+type Live<T> = T | (() => T);
+
+/** `v`, read where it is applied: the value itself, or what its accessor returns then. */
+const read = <T>(v: Live<T> | undefined): T | undefined =>
+  typeof v === "function" ? (v as () => T)() : v;
+
+/** How far a row's hover fill reaches past its content on each side: none in the terminal. */
+/** How far a row's hover fill bleeds past its column on both sides, and where its hairline starts. */
+export const rowBleed = terminal ? 0 : 8;
+
+/** Options of `listRow`. */
+export interface ListRowOptions {
+  /** The first row of its list: no divider above it, so no room for one. */
+  first?: boolean;
+  /** More room before the content (a child row under a "Select all"). */
+  start?: number;
+  /** No hover; dimmed. Pass the same value to the control's `disabled`. */
+  disabled?: Live<boolean | undefined>;
+  /** More style (`flexDirection: "row-reverse"` for a control at the trailing edge), over the row's. */
+  style?: Live<ViewStyle | undefined>;
+}
+
+/** The props `listRow` gives a pressable row. */
+export interface ListRowLook {
+  readonly style: ViewStyle;
+  readonly hoverStyle: ViewStyle | undefined;
+  readonly activeStyle: ViewStyle;
+  readonly focusVisibleStyle: ViewStyle;
+  readonly disabledStyle: ViewStyle;
+}
+
+/**
+ * A row that is a control (a `Switch`, `Checkbox`, `RadioGroupItem` or an accordion's trigger, its
+ * label included): spread it (`<Checkbox {...listRow()}>`). At least `controlSize.row` high, its
+ * items on one line; the theme's `accent` fills it under the pointer, `rowBleed` past the content
+ * on both sides, so put rows on a padded surface (`sectionSurface({ padded: true })`). Pressed it
+ * dims, keyboard focus is `feedback.focusRing()`, disabled it dims and takes no hover.
+ */
+export function listRow(o?: ListRowOptions): ListRowLook {
+  return {
+    get style(): ViewStyle {
+      return {
+        minHeight: controlSize.row,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: controlSize.gap,
+        paddingVertical: controlSize.padding,
+        paddingTop: controlSize.padding + (o?.first || terminal ? 0 : 1),
+        marginHorizontal: -rowBleed,
+        paddingStart: rowBleed + (o?.start ?? 0),
+        paddingEnd: rowBleed,
+        ...rounded(shape.control),
+        ...(read(o?.style) ?? {}),
+      };
+    },
+    get hoverStyle(): ViewStyle | undefined {
+      return read(o?.disabled) ? undefined : { backgroundColor: colors.accent };
+    },
+    get activeStyle(): ViewStyle {
+      return { opacity: feedback.passive.pressedOpacity };
+    },
+    get focusVisibleStyle(): ViewStyle {
+      return feedback.focusRing();
+    },
+    get disabledStyle(): ViewStyle {
+      return { opacity: feedback.disabled.contentOpacity };
+    },
+  };
+}
+
+/**
+ * A theme motion role as a class for a node that takes only classes: `transition-<property>
+ * duration-[…] ease-…`, off under reduced motion. A named curve has no CSS spelling, so it falls
+ * back to `ease-out`, as a spring is not expressible in a class either.
+ */
+export function motionClass(property = "all", timing: Timing = themeMotion.state): string {
+  const curve = timing.timingFunction;
+  const ease = Array.isArray(curve) ? `ease-[cubic-bezier(${curve.join(",")})]` : "ease-out";
+  return `transition-${property} duration-[${timing.duration}ms] ${ease} motion-reduce:transition-none`;
+}
+
+/**
+ * The track a toolbar or a toggle group sits in: a row (`vertical`: a column) on the inset
+ * surface, inside a hairline, at the theme's control corners.
+ */
+export function toolbarTrack(o?: { vertical?: boolean }): ViewStyle {
+  return {
+    flexDirection: o?.vertical ? "column" : "row",
+    alignItems: o?.vertical && terminal ? "flex-start" : "center",
+    gap: terminal ? TERMINAL_GAP : 2,
+    flexWrap: terminal && !o?.vertical ? "wrap" : undefined,
+    padding: 3,
+    ...rounded(shape.control),
+    borderWidth: stroke.control,
+    borderColor: colors.line,
+    backgroundColor: surface("inset").style.backgroundColor,
+  };
+}
+
+/**
+ * A rule between two runs of a bar (`ToolbarSeparator`'s look, and the mark a `ToggleGroup` draws
+ * where a `Toolbar`'s separator would be): a hairline 18 high between a row's tools, across a
+ * column (`vertical`).
+ */
+export function toolbarRule(vertical = false): ViewStyle {
+  return vertical
+    ? {
+        height: stroke.hairline,
+        alignSelf: "stretch",
+        marginVertical: 4,
+        marginHorizontal: 6,
+        backgroundColor: colors.line,
+      }
+    : { width: stroke.hairline, height: 18, marginHorizontal: 4, backgroundColor: colors.line };
+}
+
+/**
+ * The type and ink of a control's own label, for the demos that draw it themselves (a mark's glyph,
+ * a star): the theme's body text, the text color while the control is on and the muted one while
+ * it is off — the same roles a `Toggle`'s or a `Button`'s label reads.
+ */
+export function labelInk(on: boolean | undefined): TextStyle {
+  return {
+    color: on ? colors.foreground : colors.mutedForeground,
+    fontSize: font.size("body"),
+    fontWeight: font.weight("label"),
+  };
+}
+
+/**
+ * The corners and the edge a control gives up to join the one beside it in a `ButtonGroup`: the
+ * outer sides keep theirs, the sides that touch are squared, and each join keeps the edge before
+ * it (shadcn's join). `orientation` is the group's; unset, a row.
+ */
+export function groupJoin(
+  position: "first" | "middle" | "last",
+  orientation: "horizontal" | "vertical" = "horizontal",
+): ViewStyle {
+  const before = position !== "first";
+  const after = position !== "last";
+  if (orientation === "horizontal") {
+    return {
+      ...(before
+        ? { borderTopStartRadius: 0, borderBottomStartRadius: 0, borderStartWidth: 0 }
+        : {}),
+      ...(after ? { borderTopEndRadius: 0, borderBottomEndRadius: 0 } : {}),
+    };
+  }
+  // A column clamps its outer corners to the container's, and drops the raised face's shade so
+  // the seams stay clean; the button's own outer corners keep the theme's control corner.
+  const cap = Math.min(buttonCorner("default"), shape.container);
+  return {
+    boxShadow: "none",
+    ...(before
+      ? { borderTopLeftRadius: 0, borderTopRightRadius: 0, borderTopWidth: 0 }
+      : { borderTopLeftRadius: cap, borderTopRightRadius: cap }),
+    ...(after
+      ? { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }
+      : { borderBottomLeftRadius: cap, borderBottomRightRadius: cap }),
+  };
 }

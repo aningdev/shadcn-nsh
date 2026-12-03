@@ -5,12 +5,10 @@
 import type { JSX } from "nsh";
 import { mount, signal, Text, View } from "nsh";
 
-import { RowLabel } from "@/packages/ui/lib/rows";
-import { controlSize } from "@/packages/ui/lib/sizes";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 import { Slider, type SliderValue } from "@/packages/ui/slider";
 
-import { DemoPage } from "./kit";
+import { DemoPage, RowLabel } from "./kit";
+import { controlSize, sectionSurface } from "./look";
 import { desktop, Log, Panel, plainRow, Split, ui } from "./stage";
 
 const show = (v: SliderValue) => (typeof v === "number" ? `${v}` : `${v[0]}–${v[1]}`);

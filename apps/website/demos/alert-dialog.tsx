@@ -3,8 +3,7 @@
 // with what it is about and opened by its own card (a phone) or button, and an inspector holding
 // what the last one resolved with. The parts register the text; `AlertDialogContent` shows the
 // system's alert.
-import { feedback } from "@shadcn-nsh/theme";
-import { mount, signal, Text, token, View } from "nsh";
+import { mount, signal, Text, View } from "nsh";
 
 import {
   AlertDialog,
@@ -17,11 +16,10 @@ import {
   AlertDialogTrigger,
 } from "@/packages/ui/alert-dialog";
 import { Button } from "@/packages/ui/button";
-import { pressSink } from "@/packages/ui/lib/motion";
-import { controlSize } from "@/packages/ui/lib/sizes";
-import { sectionSurface } from "@/packages/ui/lib/surface";
+import { Pressable } from "@/packages/ui/pressable";
 
 import { DemoPage } from "./kit";
+import { controlSize, sectionSurface } from "./look";
 import { desktop, Panel, Split, ui, wide } from "./stage";
 
 type Role = "cancel" | "destructive" | undefined;
@@ -87,8 +85,6 @@ function App() {
   const shown = signal(0);
   // The app's own copy of the open state: the component reports every change, the app follows.
   const open = signal<string | null>(null);
-  // A card sinks while pressed, natively, as every button does.
-  const sink = pressSink();
   const opened = (id: string) => {
     shown.update((n) => n + 1);
     open.set(id);
@@ -164,14 +160,7 @@ function App() {
         <If when={!wide()}>
           <View style={{ gap: 10 }}>
             {alerts.map((alert) => (
-              <View
-                role="button"
-                onPress={() => opened(alert.id)}
-                style={{ ...sectionSurface({ padded: true }), ...sink.transition }}
-                hoverStyle={{ backgroundColor: token("accent") }}
-                activeStyle={sink.activeStyle}
-                focusVisibleStyle={feedback.focusRing()}
-              >
+              <Pressable onPress={() => opened(alert.id)} style={sectionSurface({ padded: true })}>
                 <View style={{ gap: 2 }}>
                   <Text
                     style={{
@@ -196,7 +185,7 @@ function App() {
                 >
                   <TheAlert alert={alert} />
                 </AlertDialog>
-              </View>
+              </Pressable>
             ))}
           </View>
         </If>

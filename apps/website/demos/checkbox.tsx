@@ -7,11 +7,9 @@ import type { JSX } from "nsh";
 import { mount, signal, Text, View } from "nsh";
 
 import { Checkbox } from "@/packages/ui/checkbox";
-import { listRow, RowDivider, RowLabel } from "@/packages/ui/lib/rows";
-import { controlSize } from "@/packages/ui/lib/sizes";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 
-import { DemoCard, DemoPage, DemoSection } from "./kit";
+import { DemoCard, DemoPage, DemoSection, RowDivider, RowLabel } from "./kit";
+import { controlSize, listRow, sectionSurface } from "./look";
 import { desktop, Log, Panel, Split, ui } from "./stage";
 const items = [
   { id: "photos", label: "Photos", detail: "2,418 items · 6.1 GB" },

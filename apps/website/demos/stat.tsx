@@ -4,11 +4,11 @@
 import { alpha, type Tone } from "@shadcn-nsh/theme";
 import { mount, signal, Text, View } from "nsh";
 
-import { sectionSurface } from "@/packages/ui/lib/surface";
 import { Area, Dot, Grid, Line, Plot, plotReference, plotWash } from "@/packages/ui/plot";
 import { Stat, StatGroup } from "@/packages/ui/stat";
 
 import { DemoPage } from "./kit";
+import { sectionSurface } from "./look";
 import { Log, Panel, Segmented, Split, ui } from "./stage";
 
 const PERIODS = ["today", "7 days", "30 days"] as const;

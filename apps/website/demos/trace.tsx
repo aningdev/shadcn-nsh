@@ -5,6 +5,7 @@ import { colors } from "@shadcn-nsh/theme";
 import { Brain, CircleAlert, FileText, Terminal } from "lucide";
 import { mount, signal, Text, View } from "nsh";
 
+import { Icon } from "@/packages/ui";
 import { Button } from "@/packages/ui/button";
 import {
   CodeBlock,
@@ -14,7 +15,6 @@ import {
   CodeBlockTitle,
   CodeBlockActions,
 } from "@/packages/ui/code-block";
-import { Icon } from "@/packages/ui/lib/icons";
 import {
   Trace,
   TraceCollapsible,

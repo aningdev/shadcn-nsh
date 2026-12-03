@@ -8,9 +8,6 @@ import { alpha } from "@shadcn-nsh/theme";
 import type { JSX } from "nsh";
 import { mount, signal, Text, View } from "nsh";
 
-import { motionClass } from "@/packages/ui/lib/motion";
-import { controlSize } from "@/packages/ui/lib/sizes";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 import {
   Arc,
   Area,
@@ -36,6 +33,7 @@ import {
 import { Pressable } from "@/packages/ui/pressable";
 
 import { DemoPage } from "./kit";
+import { controlSize, motionClass, sectionSurface } from "./look";
 import { desktop, Log, Panel, Segmented, Split, ui, wide } from "./stage";
 
 /** The label and detail sizes the demos read under `size`. */

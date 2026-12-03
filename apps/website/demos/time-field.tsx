@@ -3,10 +3,10 @@
 // precision the inspector picks, a disabled one, and the values and changes beside them.
 import { mount, signal, Text, View } from "nsh";
 
-import { sectionSurface } from "@/packages/ui/lib/surface";
 import { TimeField } from "@/packages/ui/time-field";
 
 import { DemoSection, DemoPage } from "./kit";
+import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Segmented, Split, ui } from "./stage";
 
 const PRECISIONS = ["minute", "second"] as const;

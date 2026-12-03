@@ -3,29 +3,63 @@
 // standing for a library) with Start, Pause and Reset, a switch for the unknown size, and what the
 // app heard beside them. The tones below are the axis the scene itself does not use.
 import { type Tone, toneColor } from "@shadcn-nsh/theme";
-import { cleanup, mount, signal, Text, View } from "nsh";
+import {
+  cleanup,
+  createAnimatedValue,
+  Easing,
+  effect,
+  mount,
+  reduceMotion,
+  signal,
+  Text,
+  View,
+} from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import { listRow, RowLabel } from "@/packages/ui/lib/rows";
-import { controlSize } from "@/packages/ui/lib/sizes";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 import {
   Progress,
   ProgressStep,
   ProgressSteps,
-  progressStepSize,
-  progressSweep,
   type ProgressStepState,
   type ProgressSweep,
 } from "@/packages/ui/progress";
 import { Switch } from "@/packages/ui/switch";
 
-import { DemoCard, DemoPage, DemoSection } from "./kit";
+import { DemoCard, DemoPage, DemoSection, RowLabel } from "./kit";
+import { controlSize, listRow, sectionSurface } from "./look";
 import { desktop, Log, Panel, plainRow, Split, ui } from "./stage";
 
 const TONES: Tone[] = ["neutral", "accent", "info", "warning", "success", "destructive"];
 
 const SETUP = ["Account", "Profile", "Team", "Review"];
+
+/**
+ * The sweep of the indeterminate bars, shared by all of them: a third of the track, across and
+ * back, looped on CSS's ease-in-out — the length is the bar's own, not a state change the theme
+ * eases. At rest at once with reduced motion.
+ */
+function sweepLook(): ProgressSweep {
+  const sweep = createAnimatedValue(0);
+  const travel = createAnimatedValue(0);
+  effect(() => {
+    if (reduceMotion()) {
+      sweep.set(0.5);
+      return;
+    }
+    sweep.keyframes([0, 1], {
+      duration: 800,
+      easing: Easing.bezier(0.42, 0, 0.58, 1),
+      iterations: "infinite",
+      direction: "alternate",
+    });
+  });
+  cleanup(() => void sweep.stop());
+  return {
+    onLayout: ({ bounds }) => travel.set((bounds.size.width * 2) / 3),
+    sweep,
+    travel,
+  };
+}
 
 /** Where step `i` stands when `current` is the one shown (past the last, all are done). */
 const stateOf = (i: number, current: number): ProgressStepState =>
@@ -92,7 +126,7 @@ function App() {
   const step = signal(1);
   const stepValue = () => (Math.min(step(), SETUP.length - 1) / (SETUP.length - 1)) * 100;
   // The sweep of the indeterminate bars, one for all of them.
-  const sweep = progressSweep();
+  const sweep = sweepLook();
   let timer: ReturnType<typeof setInterval> | undefined;
   const stop = () => {
     if (timer !== undefined) clearInterval(timer);
@@ -213,7 +247,7 @@ function App() {
         {/* Steps on a bar: the bar runs from the first mark's middle to the last's, so the
             Progress keeps half a mark at either side. */}
         <DemoSection title="Steps" axis="block">
-          <View style={{ paddingHorizontal: progressStepSize() / 2 }}>
+          <View style={{ paddingHorizontal: controlSize.control / 2 }}>
             <Progress value={stepValue()} height={4} accessibilityLabel="Setup">
               <ProgressSteps>
                 {SETUP.map((name, i) => (

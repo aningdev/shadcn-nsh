@@ -8,6 +8,7 @@
 import { Bell } from "lucide";
 import { Image, mount, signal, Text, View } from "nsh";
 
+import { Icon } from "@/packages/ui";
 import { Badge } from "@/packages/ui/badge";
 import {
   Item,
@@ -17,7 +18,6 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@/packages/ui/item";
-import { Icon } from "@/packages/ui/lib/icons";
 import { Pressable } from "@/packages/ui/pressable";
 
 import { DemoCard, DemoPage } from "./kit";

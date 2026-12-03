@@ -3,11 +3,11 @@
 // The palette goes on as the page starts, before its frame is shown (every page reaches the kit):
 // the first frame the visitor can see is already the theme the docs site chose.
 import "./apply-palette";
-import { colors } from "@shadcn-nsh/theme";
+import { colors, font, stroke, terminal, TERMINAL_COLUMN, TERMINAL_GAP } from "@shadcn-nsh/theme";
 import type { JSX, ViewStyle } from "nsh";
-import { Scroll, Text, View } from "nsh";
+import { platform, Scroll, Text, View } from "nsh";
 
-import { density, sectionSurface } from "./look";
+import { controlSize, density, rowBleed, sectionSurface } from "./look";
 
 /**
  * The page: background, padding, a title, then the demo's body. It scrolls when the body is
@@ -103,6 +103,81 @@ export function DemoSection(props: {
       >
         {props.children}
       </View>
+    </View>
+  );
+}
+
+/**
+ * The hairline above a `listRow` that is not the first, among its children: as long as the row's
+ * content, inset `rowBleed` from the hover fill's edge on both sides (none in the terminal).
+ */
+export function RowDivider(props: { show: boolean }) {
+  return (
+    <If when={props.show && !terminal}>
+      <View
+        style={{
+          pointerEvents: "none",
+          position: "absolute",
+          top: 0,
+          left: rowBleed,
+          right: rowBleed,
+          height: stroke.hairline,
+          backgroundColor: colors.line,
+        }}
+      />
+    </If>
+  );
+}
+
+/** The terminal's labels' column, so the details after them line up. */
+const LABEL_WIDTH = 16 * TERMINAL_COLUMN;
+
+/** The least a label keeps, with a pointer, beside a wide control. */
+const LABEL_MIN = 96;
+
+/** The least a terminal's detail keeps beside its label: narrower, it wraps under it. */
+const DETAIL_WIDTH = 24 * TERMINAL_COLUMN;
+
+/**
+ * A row's label and a quieter line under it (after it in the terminal): `controlSize.label` in the
+ * text color, regular weight (`strong`: the theme's title weight, for a row that leads others),
+ * the detail muted, wrapping rather than cut short beside a control.
+ */
+export function RowLabel(props: { label: string; detail?: string; strong?: boolean }) {
+  return (
+    // A terminal's gap is in the label's column: a row's gaps give first when its detail wraps,
+    // which would move the details off their column.
+    <View
+      style={
+        terminal
+          ? { flex: 1, flexDirection: "row", flexWrap: "wrap" }
+          : { flex: 1, minWidth: platform.desktop ? LABEL_MIN : undefined, gap: 2 }
+      }
+    >
+      <Text
+        style={{
+          minWidth: terminal ? LABEL_WIDTH + TERMINAL_GAP : undefined,
+          paddingEnd: terminal ? TERMINAL_GAP : undefined,
+          flexShrink: 0,
+          fontSize: controlSize.label,
+          fontWeight: props.strong ? font.weight("title") : font.weight("body"),
+          color: colors.foreground,
+        }}
+      >
+        {props.label}
+      </Text>
+      <If when={props.detail}>
+        <Text
+          style={{
+            flexShrink: 1,
+            ...(terminal ? { flexGrow: 1, flexBasis: DETAIL_WIDTH } : {}),
+            fontSize: controlSize.detail,
+            color: colors.mutedForeground,
+          }}
+        >
+          {props.detail}
+        </Text>
+      </If>
     </View>
   );
 }

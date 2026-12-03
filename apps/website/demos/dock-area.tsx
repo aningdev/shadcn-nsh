@@ -11,10 +11,10 @@ import {
   type DockAreaLayout,
   type DockAreaRef,
 } from "@/packages/ui/dock-area";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 import { Toggle } from "@/packages/ui/toggle";
 
 import { DemoPage } from "./kit";
+import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Split, wide } from "./stage";
 
 // The panels' keys and what each shows. The layout lists the keys; the app renders a panel's

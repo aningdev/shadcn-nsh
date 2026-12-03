@@ -22,6 +22,7 @@ import {
 } from "lucide";
 import { keymap, mount, signal, Text, View } from "nsh";
 
+import { Icon } from "@/packages/ui";
 import {
   Command,
   CommandEmpty,
@@ -30,7 +31,6 @@ import {
   type CommandItem,
   type CommandRef,
 } from "@/packages/ui/command";
-import { Icon } from "@/packages/ui/lib/icons";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { desktop, Log, Panel, Split, ui, wide } from "./stage";
