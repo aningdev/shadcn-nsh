@@ -647,14 +647,19 @@ export function StockView(props: {
       </View>
       {banner.view}
       {/* The ticket: a bottom sheet on phones, a dialog card in the middle of the window on
-          desktops (Escape or a click outside closes it). The card's body scrolls under its height
-          cap; the sheet scrolls its own, so the whole ticket shows on a short window too. */}
+          desktops (Escape or a click outside closes it). The ticket scrolls inside either, under
+          the height cap the keyboard and the status bar leave, so all of it shows on a short
+          window too. */}
       <If
         when={props.wide}
         else={
           <Sheet open={ticket()} onOpenChange={({ open }) => ticket.set(open)}>
-            <SheetContent side="bottom">
-              <Scroll style={{ flexGrow: 1, flexShrink: 1 }}>{ticketView}</Scroll>
+            {/* `scroll={false}`: the ticket scrolls on its own, and a drag on it is the
+                ticket's, not the panel's. */}
+            <SheetContent side="bottom" scroll={false}>
+              <Scroll style={{ flexGrow: 1, flexShrink: 1 }} keyboardDismissMode="on-drag">
+                {ticketView}
+              </Scroll>
             </SheetContent>
           </Sheet>
         }

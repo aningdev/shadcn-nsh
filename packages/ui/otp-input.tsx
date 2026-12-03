@@ -13,7 +13,7 @@ import { colors, control, terminal, type Tone, toneColor, toneTint } from "../th
 import { disabledClass } from "./lib/feedback";
 import { edgeClass, fieldCornerClass, fieldDrawn, fieldEdgeClass } from "./lib/field-edge";
 import { insetShade } from "./lib/field-look";
-import { joinFieldState, useFieldControl } from "./lib/field-state";
+import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { createRejectShake } from "./lib/motion";
 import { joinClass, type Live, read } from "./lib/utils";
 
@@ -58,6 +58,7 @@ export function OtpInput(props: OtpInputProps) {
     "caretClass",
     "caretStyle",
     "accessibilityLabel",
+    "accessibilityState",
   ]);
   const field = joinFieldState({
     invalid: () => !!props.invalid,
@@ -92,6 +93,7 @@ export function OtpInput(props: OtpInputProps) {
       disabled={field.disabled()}
       accessibilityLabel={control.label()}
       accessibilityDescribedBy={control.describedBy()}
+      accessibilityState={controlAccessibilityState(field, props)}
       style={fieldStyle()}
       class={joinClass(fit, props.class)}
       groupClass={joinClass(fit, props.groupClass)}

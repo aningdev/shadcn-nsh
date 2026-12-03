@@ -1,8 +1,11 @@
 // The official input scene (`references/nsh/website/demos/el-input.tsx`) with this library's
 // parts: a name (controlled, 20 characters at most), a password (masked) the name's Return goes
 // to, its strength meter and the rules it ticks, notes (multiline, its box as tall as its text),
-// and a sign-in button whose result the inspector shows. A second card lists the read only, the
-// invalid and the disabled field, and a third the same states on a multiline one.
+// and a sign-in button whose result the inspector shows. A second card is a sign-in form as an app
+// writes one: an address (no capital, no correction, the email keyboard), a current password and a
+// one-time code, each told to autofill what it holds, with Return walking the chain to its end. Two
+// more list the read only, the invalid and the disabled field, and the same states on a multiline
+// one.
 import { alpha } from "@shadcn-nsh/theme";
 import { Check } from "lucide";
 import type { InputRef, JSX } from "nsh";
@@ -122,8 +125,14 @@ function App() {
   const password = signal("");
   const notes = signal(NOTE);
   const submitted = signal("");
+  const email = signal("ada@example.com");
+  const secret = signal("");
+  const code = signal("");
   let passwordInput!: InputRef;
+  let secretInput!: InputRef;
+  let codeInput!: InputRef;
   const signIn = () => submitted.set(`Signed in as ${name() || "nobody"}`);
+  const verify = () => submitted.set(`Signed in as ${email()}`);
 
   return (
     <DemoPage title="Input">
@@ -200,6 +209,57 @@ function App() {
           </Button>
         </View>
       </Split>
+
+      <DemoCard>
+        <DemoSection title="Autofill and the Return chain" axis="block">
+          <View style={{ gap: 16 }}>
+            {/* An address, not a sentence: the email keyboard, no capital and no correction,
+                autofill told what it is, and Return going to the next field. */}
+            <Field label="Email">
+              <Input
+                value={email()}
+                onChange={({ value }) => email.set(value)}
+                keyboardType="email-address"
+                autoComplete="email"
+                autoCapitalize="none"
+                autoCorrect={false}
+                returnKeyType="next"
+                accessibilityLabel="Email"
+                onSubmit={() => secretInput.focus()}
+              />
+            </Field>
+            <Field label="Password (current)">
+              <Input
+                ref={secretInput}
+                value={secret()}
+                onChange={({ value }) => secret.set(value)}
+                masked
+                autoComplete="current-password"
+                returnKeyType="next"
+                accessibilityLabel="Password (current)"
+                onSubmit={() => codeInput.focus()}
+              />
+            </Field>
+            {/* The last field submits, so Return is `done` and the chain ends where the form does. */}
+            <Field label="One-time code">
+              <Input
+                ref={codeInput}
+                value={code()}
+                onChange={({ value }) => code.set(value)}
+                keyboardType="number-pad"
+                autoComplete="one-time-code"
+                maxLength={6}
+                returnKeyType="done"
+                accessibilityLabel="One-time code"
+                onSubmit={verify}
+              />
+            </Field>
+            <Button variant="default" disabled={secret().length === 0} onPress={verify}>
+              Verify
+            </Button>
+          </View>
+        </DemoSection>
+      </DemoCard>
 
       <DemoCard>
         <DemoSection title="Ghost">

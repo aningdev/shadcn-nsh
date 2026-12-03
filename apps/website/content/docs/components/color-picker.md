@@ -131,17 +131,17 @@ the base shapes.
 
 Parts: `ColorFields`, `ColorArea`, `ColorSlider`, `ColorTrigger`, `ColorSwatches`, `ColorCopy`, `ColorDropper`; `formatColor` writes the value the user picked in a format, and `inkOn` names the ink that reads on it. Behavior stays in [`nsh/base` ColorPicker](https://nsh.dev/elements/color-picker) parts.
 
-| Part            | Props                                                                                                                                           | Description                                                         |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `ColorFields`   | `value`, `name`, `format`, `onFormatChange`, `alpha`                                                                                            | The fields of a color, with the format's menu.                      |
-| `ColorArea`     | every `nsh/base` `ColorArea` prop                                                                                                               | The saturation and brightness area, wearing its look.               |
-| `ColorSlider`   | every `nsh/base` `ColorSlider` prop                                                                                                             | A slider of one channel, wearing its look.                          |
-| `ColorPanel`    | every `ColorFields` prop, `swatches`                                                                                                            | The fields with a row of swatches under them; inside `ColorPicker`. |
-| `ColorPopover`  | `name`, `value`, `defaultValue`, `format`, `defaultFormat`, `alpha`, `disabled`, `style`, `testID`, `onChange`, `onFormatChange`, `onChangeEnd` | The panel wrapped in a field trigger.                               |
-| `ColorTrigger`  | `open`, `value`, `disabled`, `testID`, `style`                                                                                                  | The field that shows the color and opens the panel.                 |
-| `ColorSwatches` | `colors`                                                                                                                                        | The row of swatches, one of them chosen.                            |
-| `ColorCopy`     | `name`, `text`                                                                                                                                  | Copies the value; a check shows for a moment.                       |
-| `ColorDropper`  | `name`                                                                                                                                          | The system eyedropper, hidden where the platform has none.          |
+| Part            | Props                                                                                                                                                                 | Description                                                         |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `ColorFields`   | `value`, `name`, `format`, `onFormatChange`, `alpha`                                                                                                                  | The fields of a color, with the format's menu.                      |
+| `ColorArea`     | every `nsh/base` `ColorArea` prop                                                                                                                                     | The saturation and brightness area, wearing its look.               |
+| `ColorSlider`   | every `nsh/base` `ColorSlider` prop                                                                                                                                   | A slider of one channel, wearing its look.                          |
+| `ColorPanel`    | every `ColorFields` prop, `swatches`                                                                                                                                  | The fields with a row of swatches under them; inside `ColorPicker`. |
+| `ColorPopover`  | `name`, `value`, `defaultValue`, `format`, `defaultFormat`, `alpha`, `disabled`, `style`, `testID`, `accessibilityState`, `onChange`, `onFormatChange`, `onChangeEnd` | The panel wrapped in a field trigger.                               |
+| `ColorTrigger`  | `open`, `value`, `disabled`, `testID`, `style`, `accessibilityState`                                                                                                  | The field that shows the color and opens the panel.                 |
+| `ColorSwatches` | `colors`                                                                                                                                                              | The row of swatches, one of them chosen.                            |
+| `ColorCopy`     | `name`, `text`                                                                                                                                                        | Copies the value; a check shows for a moment.                       |
+| `ColorDropper`  | `name`                                                                                                                                                                | The system eyedropper, hidden where the platform has none.          |
 
 ### ColorArea
 
@@ -201,21 +201,22 @@ Parts: `ColorFields`, `ColorArea`, `ColorSlider`, `ColorTrigger`, `ColorSwatches
 
 <!-- api:ColorPopover -->
 
-| Prop             | Type                                                    | Default       |
-| ---------------- | ------------------------------------------------------- | ------------- |
-| `name`           | `string`                                                |               |
-| `value`          | `string`                                                |               |
-| `defaultValue`   | `string`                                                | `"#000000ff"` |
-| `format`         | `ColorFormat`                                           | `"hex"`       |
-| `defaultFormat`  | `ColorFormat`                                           | `"hex"`       |
-| `alpha`          | `boolean`                                               |               |
-| `disabled`       | `boolean`                                               |               |
-| `class`          | `string`                                                |               |
-| `classList`      | `Record<string, boolean \| null \| undefined>`          |               |
-| `style`          | `StyleProp<ViewStyle>`                                  |               |
-| `testID`         | `string`                                                |               |
-| `onChange`       | `(event: { value: string; formatted: string }) => void` |               |
-| `onFormatChange` | `(event: { format: ColorFormat }) => void`              |               |
-| `onChangeEnd`    | `(event: { value: string; formatted: string }) => void` |               |
+| Prop                 | Type                                                    | Default       |
+| -------------------- | ------------------------------------------------------- | ------------- |
+| `name`               | `string`                                                |               |
+| `value`              | `string`                                                |               |
+| `defaultValue`       | `string`                                                | `"#000000ff"` |
+| `format`             | `ColorFormat`                                           | `"hex"`       |
+| `defaultFormat`      | `ColorFormat`                                           | `"hex"`       |
+| `alpha`              | `boolean`                                               |               |
+| `disabled`           | `boolean`                                               |               |
+| `class`              | `string`                                                |               |
+| `classList`          | `Record<string, boolean \| null \| undefined>`          |               |
+| `style`              | `StyleProp<ViewStyle>`                                  |               |
+| `testID`             | `string`                                                |               |
+| `accessibilityState` | `AccessibilityState`                                    |               |
+| `onChange`           | `(event: { value: string; formatted: string }) => void` |               |
+| `onFormatChange`     | `(event: { format: ColorFormat }) => void`              |               |
+| `onChangeEnd`        | `(event: { value: string; formatted: string }) => void` |               |
 
 <!-- /api -->

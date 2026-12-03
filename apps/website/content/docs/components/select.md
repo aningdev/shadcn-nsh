@@ -239,6 +239,7 @@ The root owns the open flag and the value; `SelectContent` mounts [`nsh/base` Se
 | `testID`                   | `string`                                       |         |
 | `accessibilityLabel`       | `string`                                       |         |
 | `accessibilityDescribedBy` | `ViewRef`                                      |         |
+| `accessibilityState`       | `AccessibilityState`                           |         |
 
 <!-- /api -->
 
@@ -308,5 +309,6 @@ The root owns the open flag and the value; `SelectContent` mounts [`nsh/base` Se
 | `ref`                      | `ViewRef \| ((view: ViewRef) => void)`         |         |
 | `accessibilityLabel`       | `string`                                       |         |
 | `accessibilityDescribedBy` | `ViewRef`                                      |         |
+| `accessibilityState`       | `AccessibilityState`                           |         |
 
 <!-- /api -->

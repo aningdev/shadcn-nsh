@@ -2,7 +2,7 @@
 // `SelectTrigger`, `SelectContent`), which wear the shared listbox look.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, StyleProp, ViewRef, ViewStyle } from "nsh";
+import type { AccessibilityState, JSX, StyleProp, ViewRef, ViewStyle } from "nsh";
 import {
   cleanup,
   context,
@@ -55,7 +55,12 @@ import {
   insetShade,
   triggerIsButton,
 } from "./lib/field-look";
-import { joinFieldState, useFieldControl, useFieldDescribedBy } from "./lib/field-state";
+import {
+  controlAccessibilityState,
+  joinFieldState,
+  useFieldControl,
+  useFieldDescribedBy,
+} from "./lib/field-state";
 import { Icon, type IconSource } from "./lib/icons";
 import {
   Chevron,
@@ -172,6 +177,9 @@ export type SelectTriggerProps = {
   accessibilityLabel?: string;
   /** The views that describe the trigger for screen readers, over its field's description and error. */
   accessibilityDescribedBy?: ViewRef;
+  /** What screen readers are told of the trigger's state (a rejected field's `invalid`), over the
+   * one its field gives it. */
+  accessibilityState?: AccessibilityState;
 };
 
 /** The chosen title, or the placeholder: set by `SelectValue`, else the root's `placeholder`. */
@@ -281,6 +289,7 @@ export function SelectTrigger(props: SelectTriggerProps) {
       testID={props.testID}
       accessibilityLabel={control.label()}
       accessibilityDescribedBy={control.describedBy()}
+      accessibilityState={controlAccessibilityState(field, props)}
     />,
   );
   // A string child is the placeholder, as `SelectValue` sets it; anything else is drawn where the
@@ -466,6 +475,8 @@ export interface PickerProps {
   accessibilityLabel?: string;
   /** The views that describe the trigger for screen readers (its field's description or error). */
   accessibilityDescribedBy?: ViewRef;
+  /** What screen readers are told of the trigger's state (a rejected field's `invalid`). */
+  accessibilityState?: AccessibilityState;
 }
 
 /**
@@ -491,6 +502,7 @@ export function Picker(props: PickerProps) {
       testID={props.testID}
       accessibilityLabel={props.accessibilityLabel}
       accessibilityDescribedBy={props.accessibilityDescribedBy}
+      accessibilityState={props.accessibilityState}
       ref={(view) => {
         if (typeof props.ref === "function") props.ref(view);
       }}
@@ -796,6 +808,7 @@ function triggerOf(ctx: SelectContextValue): JSX.Element {
       disabled={field.disabled()}
       invalid={field.invalid()}
       accessibilityDescribedBy={describedBy()}
+      accessibilityState={controlAccessibilityState(field, {})}
       // The clear button shows only while an item is chosen; until then the chevron stays.
       clearSpace={ctx.root.cleanable && ctx.value() != null}
     />

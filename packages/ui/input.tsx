@@ -16,7 +16,7 @@ import {
   type FieldLookOptions,
   type InputVariant,
 } from "./lib/field-look";
-import { joinFieldState, useFieldControl } from "./lib/field-state";
+import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { createRejectShake } from "./lib/motion";
 import { joinClass, read } from "./lib/utils";
 
@@ -94,6 +94,7 @@ export function Input(props: InputProps) {
     "reject",
     "accessibilityLabel",
     "accessibilityDescribedBy",
+    "accessibilityState",
     "onContentSizeChange",
     "onFocus",
     "onBlur",
@@ -137,6 +138,7 @@ export function Input(props: InputProps) {
       disabled={field.disabled()}
       accessibilityLabel={control.label()}
       accessibilityDescribedBy={control.describedBy()}
+      accessibilityState={controlAccessibilityState(field, props)}
       onFocus={() => {
         focused.set(true);
         props.onFocus?.();

@@ -197,6 +197,15 @@ announcement is the app's call, and NSH does not expose it — put the message i
 `Field`: the label, title and description take the danger tone and every control in it joins the
 field's state with its own, so a control that is already invalid stays invalid.
 
+The state reaches the controls themselves, not only the frame around them: `Input`,
+`InputGroupInput`, `InputGroupTextarea`, `NumberInput`, `OtpInput`, and a `Select`'s, a
+`DatePicker`'s or a `ColorPicker`'s trigger carry `accessibilityState.invalid` while their field is
+invalid, so a screen reader says it on the control. A `Combobox`'s input cannot yet: `nsh/base`'s
+`Combobox` takes a label and a description but no state to set. An `accessibilityState` the app
+gives a control wins, member by member: `accessibilityState={{ invalid: false }}` opts one control
+out. `AccessibilityState` has no `required` — `nsh/base` does not offer one — so say what a field
+needs in its visible label, not in a label suffix that only a screen reader hears.
+
 ## API
 
 | Part               | Props                                                         | Description                                       |

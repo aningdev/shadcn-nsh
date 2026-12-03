@@ -516,6 +516,7 @@ function CommentsSheet(props: {
         <Sheet open={open()} onOpenChange={changed("comments", (value) => open.set(value))}>
           <SheetContent
             accessibilityLabel="Comments"
+            scroll={false}
             detents={["medium", "large"]}
             detent={detent()}
             onDetentChange={({ detent: next }) => {
@@ -578,6 +579,7 @@ function CommentsSheet(props: {
             <Scroll
               style={{ flex: 1, marginHorizontal: -16 }}
               contentStyle={{ paddingHorizontal: 16, gap: 16, paddingBottom: 8 }}
+              keyboardDismissMode="on-drag"
             >
               <Each of={thread()}>
                 {(comment) => (

@@ -2,6 +2,7 @@
 // trailing button, a unit), after shadcn/ui's InputGroup.
 
 import type {
+  AccessibilityState,
   InputRef,
   InputStyle,
   JSX,
@@ -17,7 +18,7 @@ import { Input as BaseInput, type InputProps as BaseInputProps } from "nsh/base"
 import { colors, controlHeight, metrics, terminal } from "../theme";
 import { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./button";
 import { fieldLook, fieldSize, fieldText, keyboardAppearance } from "./lib/field-look";
-import { joinFieldState, useFieldControl } from "./lib/field-state";
+import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { AsText, joinClass, type Live, read } from "./lib/utils";
 
 /**
@@ -114,6 +115,7 @@ export function InputGroup(props: InputGroupProps) {
     "hoverStyle",
     "focusWithinStyle",
     "disabledStyle",
+    "accessibilityState",
     "onFocusIn",
     "onFocusOut",
     "children",
@@ -135,7 +137,13 @@ export function InputGroup(props: InputGroupProps) {
           a line of its own, above or below the control's (`InputGroup`). */}
       <View
         role="group"
-        accessibilityState={{ invalid: field.invalid(), disabled: field.disabled() }}
+        // The group says what its field says, with the app's own state over it; each control inside
+        // says it too, so a screen reader hears it on the node it lands on. Off is the group's own:
+        // the view is disabled, whatever state the app gives it.
+        accessibilityState={{
+          ...controlAccessibilityState(field, props),
+          disabled: field.disabled(),
+        }}
         {...rest}
         disabled={field.disabled()}
         onFocusIn={() => {
@@ -169,6 +177,7 @@ export function InputGroupInput(props: InputGroupInputProps) {
     "ref",
     "accessibilityLabel",
     "accessibilityDescribedBy",
+    "accessibilityState",
   ]);
   const look = inputGroupControlLook({ multiline: () => !!props.multiline });
   const control = useGroupControl(props);
@@ -179,6 +188,7 @@ export function InputGroupInput(props: InputGroupInputProps) {
       ref={(input) => hold(group, props.ref, input)}
       accessibilityLabel={control.label()}
       accessibilityDescribedBy={control.describedBy()}
+      accessibilityState={control.state()}
       class={props.class}
       classList={props.classList}
       style={[look.style, props.style ?? null]}
@@ -196,6 +206,7 @@ export function InputGroupTextarea(props: InputGroupTextareaProps) {
     "ref",
     "accessibilityLabel",
     "accessibilityDescribedBy",
+    "accessibilityState",
   ]);
   const look = inputGroupControlLook({ multiline: true });
   const control = useGroupControl(props);
@@ -207,6 +218,7 @@ export function InputGroupTextarea(props: InputGroupTextareaProps) {
       ref={(input) => hold(group, props.ref, input)}
       accessibilityLabel={control.label()}
       accessibilityDescribedBy={control.describedBy()}
+      accessibilityState={control.state()}
       class={props.class}
       classList={props.classList}
       style={[look.style, props.style ?? null]}
@@ -214,19 +226,22 @@ export function InputGroupTextarea(props: InputGroupTextareaProps) {
   );
 }
 
-/** What a group's control takes from its field: a label's press focuses the group's input. */
+/** What a group's control takes from its field: a label's press focuses the group's input, and the
+ * control reports the field's state itself. */
 function useGroupControl(props: {
   id?: string;
   accessibilityLabel?: string | null;
   accessibilityDescribedBy?: ViewRef | null;
+  accessibilityState?: AccessibilityState;
 }) {
   const group = useInputGroup();
   const field = joinFieldState({});
-  return useFieldControl(props, {
+  const control = useFieldControl(props, {
     focus: () => {
       if (!field.disabled()) group.input()?.focus();
     },
   });
+  return { ...control, state: () => controlAccessibilityState(field, props) };
 }
 
 /** What sits before or after the control, on its line or on one of its own. */
