@@ -61,6 +61,7 @@ function runEffect(fn: () => void | (() => void)): void {
 
 const colorSchemeSig = makeSignal<"light" | "dark">("light");
 const reduceMotionSig = makeSignal(false);
+const pixelRatioSig = makeSignal(2);
 let activeThemeFile: NshThemeFile = nshGallery.theme;
 const tokenCalls = new Map<string, number>();
 
@@ -68,6 +69,7 @@ await mock.module("nsh", () => ({
   platform: { os: "macos", desktop: true, idiom: "desktop" },
   colorScheme: () => colorSchemeSig(),
   reduceMotion: () => reduceMotionSig(),
+  pixelRatio: () => pixelRatioSig(),
   signal: <T>(initial: T) => makeSignal(initial),
   computed: <T>(fn: () => T) => makeComputed(fn),
   effect: (fn: () => void | (() => void)) => runEffect(fn),
@@ -116,6 +118,7 @@ const stateMod = await import("../runtime/state");
 const colorsMod = await import("../runtime/colors");
 const surfacesMod = await import("../runtime/surfaces");
 const controlsMod = await import("../runtime/controls");
+const metricsMod = await import("../runtime/metrics");
 const motionMod = await import("../runtime/motion");
 const feedbackMod = await import("../runtime/feedback");
 
@@ -130,6 +133,7 @@ const {
   surfaceShadow,
 } = surfacesMod;
 const { control } = controlsMod;
+const { snapStroke, stroke } = metricsMod;
 const { follow, motion } = motionMod;
 const { feedback } = feedbackMod;
 
@@ -137,6 +141,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
   beforeEach(() => {
     colorSchemeSig.set("light");
     reduceMotionSig.set(false);
+    pixelRatioSig.set(2);
     selectTheme(null);
     tokenCalls.clear();
   });
@@ -144,6 +149,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
   afterEach(() => {
     colorSchemeSig.set("light");
     reduceMotionSig.set(false);
+    pixelRatioSig.set(2);
     selectTheme(null);
   });
 
@@ -154,6 +160,34 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     selectTheme(solidGlass);
     colorSchemeSig.set("dark");
     expect(surface("glass").style.backdropFilter).toBe("blur(14px) saturate(180%)");
+  });
+
+  test("a stroke is one device pixel or a whole one: dense screens sharpen it, 1x keeps it visible", () => {
+    // The build-time NSH Gallery states a whole point for both strokes.
+    expect(stroke.hairline).toBe(1);
+    expect(stroke.control).toBe(1);
+    pixelRatioSig.set(3);
+    expect(stroke.hairline).toBe(1);
+    expect(stroke.control).toBe(1);
+
+    // Apple's 0.5-point hairline is the thinnest a screen draws: exactly one device pixel, so it
+    // thins on a dense screen and thickens on a 1x one.
+    selectTheme(apple);
+    expect(stroke.hairline).toBeCloseTo(1 / 3, 10);
+    pixelRatioSig.set(2);
+    expect(stroke.hairline).toBe(0.5);
+    pixelRatioSig.set(1);
+    expect(stroke.hairline).toBe(1);
+
+    // A point value rounds to whole device pixels, never below one; a stated 0 stays off.
+    expect(snapStroke(0)).toBe(0);
+    expect(snapStroke(1.4)).toBe(1);
+    expect(snapStroke(1.6)).toBe(2);
+    expect(snapStroke(3)).toBe(3);
+    pixelRatioSig.set(2);
+    expect(snapStroke(0.5)).toBe(0.5);
+    expect(snapStroke(1.4)).toBe(1.5);
+    expect(snapStroke(1.6)).toBe(1.5);
   });
 
   test("feedback.hoverClass names the theme's hover fill for class-only nodes", () => {

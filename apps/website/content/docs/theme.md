@@ -208,7 +208,7 @@ const ring = feedback.focusRing(); // the keyboard focus outline
 const dim = alpha(colors.foreground, 0.4); // a color at 40%
 ```
 
-`elevation("sm" | "md" | "lg" | "xl" | "inset")` resolves the theme's shadow scale for the active appearance, and a surface's `shadow` names those parts rather than writing them. `alpha(color, a)` is a `color-mix` of that color with transparency. `metrics`, `font`, `iconSize`, `controlHeight`, `stroke` and `motion` read the rest of the spec — sizes per input tier, the type scale, the timings — and `activeSpec()` is the whole `ThemeSpec` when a look needs a value the readers do not name. All of them are reactive: read them where they are used.
+`elevation("sm" | "md" | "lg" | "xl" | "inset")` resolves the theme's shadow scale for the active appearance, and a surface's `shadow` names those parts rather than writing them. `alpha(color, a)` is a `color-mix` of that color with transparency. `metrics`, `font`, `iconSize`, `controlHeight`, `stroke` and `motion` read the rest of the spec — sizes per input tier, the type scale, the timings — and `activeSpec()` is the whole `ThemeSpec` when a look needs a value the readers do not name. All of them are reactive: read them where they are used. A theme states its strokes in points; `stroke.hairline` and `stroke.control` resolve them to whole device pixels — a stroke under one point is exactly one device pixel (`1 / pixelRatio()`), one point or wider rounds to the nearest device pixel — so a 0.5-point hairline is a crisp single pixel on Retina and still a line on a 1x screen.
 
 ## Override from nsh.json
 

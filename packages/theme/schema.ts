@@ -111,7 +111,8 @@ export type FaceExpr = ColorExpr | { readonly surface: SurfaceRole };
 /**
  * One edge on a control slot: a stroke `width` points wide in `color`, or no edge when `color` is
  * `"none"`. A zero `width` draws no stroke either; a switch uses that per state (off has a rim, on
- * does not in the overlay themes).
+ * does not in the overlay themes). A width is resolved to whole device pixels like
+ * `metrics.stroke`, so an edge under a point is exactly one device pixel.
  */
 export interface EdgeSpec {
   readonly color: ModeOrFlat<ColorExpr | "none">;
@@ -369,6 +370,12 @@ export interface MetricsSpec {
     readonly bleed: number;
   }>;
   readonly hit: Tiered<number>;
+  /**
+   * Stroke widths in points: `hairline` is the thinnest line, `control` a control's edge. The runtime
+   * resolves both to whole device pixels — under a point is exactly one device pixel, one point and
+   * wider rounds to the nearest — so a theme states the line it means, not the pixels of one screen.
+   * `0` draws nothing.
+   */
   readonly stroke: { readonly hairline: number; readonly control: number };
   readonly typography: Record<TypeRole, TypographyMetric>;
 }
