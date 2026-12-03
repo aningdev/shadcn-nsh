@@ -303,6 +303,7 @@ function App() {
         <SheetContent
           side="bottom"
           detents={["medium", "large"]}
+          scroll={false}
           detent={detent()}
           onDetentChange={({ detent: next }) => {
             const value = next === "large" ? "large" : "medium";
@@ -333,7 +334,11 @@ function App() {
               Done
             </SheetClose>
           </View>
-          <Scroll style={{ flexShrink: 1 }} contentStyle={{ gap: 12 }}>
+          <Scroll
+            style={{ flexShrink: 1 }}
+            contentStyle={{ gap: 12 }}
+            keyboardDismissMode="on-drag"
+          >
             <Each of={thread()} key={(line) => `${line.who} · ${line.at}`}>
               {(line) => (
                 <View style={{ gap: 2 }}>

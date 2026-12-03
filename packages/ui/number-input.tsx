@@ -13,7 +13,7 @@ import { colors, control, terminal } from "../theme";
 import { disabledClass } from "./lib/feedback";
 import { edgeClass, fieldCornerClass, fieldDrawn, fieldEdgeClass } from "./lib/field-edge";
 import { fieldLook as fieldWellLook, fieldSize } from "./lib/field-look";
-import { joinFieldState, useFieldControl } from "./lib/field-state";
+import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { ChevronDown, ChevronUp, Icon, Minus, Plus, type IconNode } from "./lib/icons";
 import { motionClass } from "./lib/motion";
 import { joinClass, type Live } from "./lib/utils";
@@ -59,6 +59,8 @@ export function NumberInput(props: NumberInputProps) {
     "decrementButton",
     "incrementButton",
     "accessibilityLabel",
+    "accessibilityDescribedBy",
+    "accessibilityState",
   ]);
   const focused = signal(false);
   const field = joinFieldState({
@@ -94,6 +96,7 @@ export function NumberInput(props: NumberInputProps) {
       disabled={field.disabled()}
       accessibilityLabel={control.label()}
       accessibilityDescribedBy={control.describedBy()}
+      accessibilityState={controlAccessibilityState(field, props)}
       onFocus={() => {
         focused.set(true);
         props.onFocus?.();

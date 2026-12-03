@@ -2,7 +2,15 @@
 // together, and the values a custom layout reads (`formatColor`, `inkOn`).
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { InputStyle, JSX, StyleProp, TextStyle, ViewRef, ViewStyle } from "nsh";
+import type {
+  AccessibilityState,
+  InputStyle,
+  JSX,
+  StyleProp,
+  TextStyle,
+  ViewRef,
+  ViewStyle,
+} from "nsh";
 import { Clipboard, platform, reduceMotion, signal, split, Text, token, View } from "nsh";
 import {
   type ColorChannel,
@@ -35,7 +43,7 @@ import {
 } from "../theme";
 import { IconButton, iconButtonLook } from "./button";
 import { fieldLook, fieldSize, fieldText } from "./lib/field-look";
-import { joinFieldState, useFieldControl } from "./lib/field-state";
+import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { Check, ChevronDown, Copy, Icon, Pipette } from "./lib/icons";
 import { cssMotion } from "./lib/motion";
 import { MenuMark, menuIndicator, PopIn, popoverSurface } from "./lib/popup";
@@ -106,6 +114,9 @@ export interface ColorPopoverProps {
   style?: StyleProp<ViewStyle>;
   /** Its test id (`ColorTrigger`'s). */
   testID?: string;
+  /** What screen readers are told of the trigger's state, over the one its field gives it (a
+   * rejected field's `invalid`). */
+  accessibilityState?: AccessibilityState;
   /** The user changed the color: the color, and the color written as `format` says. */
   onChange?: (event: { value: string; formatted: string }) => void;
   /** The user chose a format from the fields' menu. */
@@ -505,6 +516,8 @@ export function ColorTrigger(props: {
   /** Tailwind classes toggled on the field. */
   classList?: Record<string, boolean | null | undefined>;
   style?: StyleProp<ViewStyle>;
+  /** What screen readers are told of the field's state (a rejected field's `invalid`). */
+  accessibilityState?: AccessibilityState;
 }): JSX.Element {
   const [, rest] = split(props, [
     "open",
@@ -514,6 +527,7 @@ export function ColorTrigger(props: {
     "class",
     "classList",
     "style",
+    "accessibilityState",
   ]);
   const checker = colorChecker();
   const chip = colorTriggerChipLook();
@@ -527,6 +541,7 @@ export function ColorTrigger(props: {
       class={props.class}
       classList={props.classList}
       style={props.style}
+      accessibilityState={props.accessibilityState}
       lead={
         <ColorSwatch
           class={chip.class}
@@ -556,6 +571,7 @@ export function ColorPopover(props: ColorPopoverProps): JSX.Element {
     "classList",
     "style",
     "testID",
+    "accessibilityState",
     "onChange",
     "onFormatChange",
     "onChangeEnd",
@@ -604,6 +620,7 @@ export function ColorPopover(props: ColorPopoverProps): JSX.Element {
             ref={(view) => triggerRef.set(view)}
             disabled={field.disabled()}
             accessibilityLabel={`${control.label() ?? props.name}, ${formatColor(value(), format())}`}
+            accessibilityState={controlAccessibilityState(field, props)}
           >
             <ColorTrigger
               open={open()}

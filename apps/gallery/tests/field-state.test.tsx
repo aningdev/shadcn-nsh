@@ -105,3 +105,33 @@ test("a Label htmlFor presses a Combobox with that id open", async () => {
   await app.waitUntil(() => app.accessibility(combobox)?.expanded === true);
   expect(app.accessibility(combobox)?.expanded).toBe(true);
 });
+
+/**
+ * A rejected field's controls say so themselves, not only the frame around them: an `aria-invalid`
+ * class the app gave each control dims while its field is invalid. (The accessibility tree reports
+ * `disabled`, `selected`, `expanded` but not `invalid`, so this is how a test sees the state land on
+ * the control.)
+ */
+const rejected: readonly (readonly [string, number])[] = [
+  ["id:input", 0.5],
+  ["id:number", 0.25],
+  ["id:otp", 0.75],
+  ["id:select", 0.4],
+  ["id:group-input", 0.6],
+];
+
+test("a Field's invalid state reaches each control itself, and the app's own state wins", async () => {
+  const app = await open("./field-state.fixture.tsx", tall);
+  const opacity = (id: string) => app.viewStyle(id)?.opacity;
+  expect(rejected.map(([id]) => opacity(id))).toEqual(rejected.map(() => 1));
+
+  await app.press("text:Invalid");
+  expect(rejected.map(([id]) => Math.round((opacity(id) ?? 0) * 100) / 100)).toEqual(
+    rejected.map(([, dim]) => dim),
+  );
+  // The one that says it is not invalid stays as it says, whatever the field does.
+  expect(opacity("id:pinned")).toBe(1);
+
+  await app.press("text:Plain");
+  expect(rejected.map(([id]) => opacity(id))).toEqual(rejected.map(() => 1));
+});

@@ -2,7 +2,17 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, TextProps, ViewProps, ViewStyle } from "nsh";
-import { cleanup, context, keyboardFrame, safeArea, signal, split, View, windowSize } from "nsh";
+import {
+  cleanup,
+  context,
+  keyboardFrame,
+  safeArea,
+  Scroll,
+  signal,
+  split,
+  View,
+  windowSize,
+} from "nsh";
 import {
   Sheet as BaseSheet,
   type OpenChangeReason,
@@ -61,6 +71,12 @@ export type SheetContentProps = Omit<
    * @default side === "bottom"
    */
   closeOnSwipe?: boolean;
+  /** The body scrolls inside the panel, and a drag on it puts the keyboard away (a form's fields
+   * come and go in a sheet: the body is where a finger lands to see what is under it). Give
+   * `scroll={false}` for a body that fits, or one that scrolls itself.
+   * @default true
+   */
+  scroll?: boolean;
   children?: JSX.Element;
 };
 
@@ -163,7 +179,8 @@ export function SheetClose(props: SheetCloseProps) {
 }
 
 /**
- * The panel that slides in from `side`, over the theme's scrim. A bottom one shows the grabber
+ * The panel that slides in from `side`, over the theme's scrim. Its body scrolls (`scroll`), a
+ * drag on it putting the keyboard away. A bottom one shows the grabber
  * `nsh/base` gives it (`grabber`, default on), in the grabber's look; give `grabber={false}`
  * for a sheet the app drags by something of its own. A bottom one also closes on a downward
  * swipe (`closeOnSwipe`, default on); the other sides do not follow a drag.
@@ -173,12 +190,15 @@ export function SheetContent(props: SheetContentProps) {
   const [, rest] = split(props, [
     "side",
     "closeOnSwipe",
+    "scroll",
     "children",
     "popupStyle",
     "backdropStyle",
   ]);
   const side = () => props.side ?? "bottom";
   cleanup(() => ctx.setTitle(null));
+  // Read once, here where the body is drawn; the branch below is the one that draws it.
+  const body = props.children;
   return (
     <BaseSheet
       {...rest}
@@ -196,7 +216,17 @@ export function SheetContent(props: SheetContentProps) {
       backdropStyle={[backdrop(), props.backdropStyle ?? null]}
       popupStyle={[sheetPanel(side()), props.popupStyle ?? null]}
     >
-      {props.children}
+      {props.scroll === false ? (
+        body
+      ) : (
+        <Scroll
+          style={{ flexGrow: 1, flexShrink: 1 }}
+          contentStyle={{ gap: 14 }}
+          keyboardDismissMode="on-drag"
+        >
+          {body}
+        </Scroll>
+      )}
     </BaseSheet>
   );
 }

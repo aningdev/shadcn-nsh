@@ -109,11 +109,15 @@ bun run new:component <id> --view [--family]
 
 ## 键盘
 
-软件键盘只影响三件事，都在这里定死：
+软件键盘只影响这几件事，都在这里定死：
 
 - **底部固定面要让开键盘。** `toast` 的 `Toaster`、`dialog` 的卡片高度、任何贴底浮层用 `env(keyboard-inset-height)`；`env()` 只能出现一项，所以要么 `marginBottom: "env(keyboard-inset-height)"`（底面透明，不吃安全区），要么把它并进已有的 `calc(env(safe-area-inset-bottom) + …)`。要按数值算（与安全区取最大）时读 `keyboardFrame().height`。
-- **可滚动的内容在拖拽时收键盘。** `keyboardDismissMode`：对话框与表单用 `"on-drag"`，会话列表用 `"interactive"`（拖回时键盘回来），页面级列表的 `"none"` 保持默认。
-- **输入表面透传键盘属性并给默认外观。** `Input`、`InputGroupInput`、`InputGroupTextarea` 一律 `ios={{ keyboardAppearance: keyboardAppearance(), ...props.ios }}`（`lib/field-look`，读 `isDark()`）。`keyboardType` / `returnKeyType` / `autoCapitalize` / `autoCorrect` 是应用的事，本库不猜；只有本库自己的固定用途字段（查找框、搜索）才设一个。`nsh/base` 的 `NumberInput` / `OtpInput` / `RichEditor` 不接受键盘属性，这是已知的能力缺口（见「能力缺口」）。
+- **可滚动的内容在拖拽时收键盘。** `keyboardDismissMode`：对话框与表单用 `"on-drag"`，会话列表用 `"interactive"`（拖回时键盘回来），页面级列表的 `"none"` 保持默认。`DialogContent` 与 `SheetContent` 各自把 body 包进这样一个 `Scroll`（`scroll={false}` 让应用自己管），弹层里就不必再套一层。
+- **输入表面透传键盘属性并给默认外观。** `Input`、`InputGroupInput`、`InputGroupTextarea` 一律 `ios={{ keyboardAppearance: keyboardAppearance(), ...props.ios }}`（`lib/field-look`，读 `isDark()`）。`keyboardType` / `returnKeyType` / `autoCapitalize` / `autoCorrect` / `autoComplete` 是应用的事，本库不猜，也不在 `onChange` 里改写值、不拦按键：受控转换只交给 base（`NumberInput` / `OtpInput` / `ColorField` 已经这么做）。只有本库自己的固定用途字段（查找框、搜索）才设一个，并在注释里写为什么。
+- **标识符与搜索没有自动大写。** 邮箱、用户名、URL、代码、搜索一律 `autoCapitalize="none"`；邮箱、URL、代码再 `autoCorrect={false}`（base 默认 `"sentences"` 与 `true`，手机端会把 `ada` 变成 `Ada`）。自动填充用 `autoComplete` 说明字段是什么（`email` / `username` / `tel` / `url` / `one-time-code` / `current-password`），不要用 `off` 挡掉正当的自动填充。`apps/website/demos/input.tsx` 的「Autofill and the Return chain」卡是这一条的示范。
+- **Return 走一条链。** 一串字段用 `returnKeyType="next"`，`onSubmit` 里 `ref.focus()` 下一个；最后一个用 `done`（收键盘）或 `submit`（提交且留着键盘）。多行提交用 `submitBehavior="submit"`，桌面与触屏的差异由应用判断。没有隐式提交，也不监听全局回车：Enter 提交就挂在最后一个字段的 `onSubmit` 上。
+- **错误状态落在控件本身。** 三件套是 `Field invalid` + `FieldError` + 控件自己的 `accessibilityState.invalid`——只画红边不上报状态视为没做完。控件用 `controlAccessibilityState(field, props)`（`lib/field-state`）算这个状态，应用给的 `accessibilityState` 覆盖它（`Input`、`InputGroupInput`、`InputGroupTextarea`、`NumberInput`、`OtpInput`、`Select` / `DatePicker` / `ColorPicker` 的触发件都已经接上；`InputGroup` 的容器另外保留自己的 group 状态）。`AccessibilityState` 没有 `required`，必填只能靠可见标签说明，不要用 `accessibilityLabel` 后缀冒充。
+- **弹层的键位归 base。** 复合控件（`Select` / `Combobox` / `Command` / `DatePicker` / `EmojiPicker`）的 Tab / Enter / Escape 与列表内导航由 `nsh/base` 拥有，库不拦 `onKeyDown`；库只负责触发件的标签、描述与 `invalid`。弹层里 base 自建的搜索框、以及 `NumberInput` / `OtpInput` / `RichEditor`，都不接受键盘参数（`autoCorrect`、`keyboardAppearance`）：这是 base 的缺口，本库先在注释与文档页写明，不要在前面加一层自己的输入框去补。
 
 ## 能力缺口
 

@@ -80,6 +80,35 @@ A sheet at the bottom is the phone's panel: it closes when dragged down past a t
 is on at the bottom edge and off at the others; `closeOnSwipe={false}` turns it off. Escape,
 Android's back and a press on the scrim close every side through `nsh/base`.
 
+### Scrolling
+
+The panel is never taller than the window holds inside the safe areas — at the bottom, what the
+software keyboard leaves and 24 points below the status bar — and its body scrolls under that cap,
+its rows 14 points apart. A drag on the body puts the keyboard away: a form's fields come and go in
+a sheet, and the body is where a finger lands when the reader wants to see what is under it.
+
+```tsx
+<SheetContent>
+  <SheetHeader>
+    <SheetTitle>Filters</SheetTitle>
+    <SheetDescription>Sort, price and availability.</SheetDescription>
+  </SheetHeader>
+  {/* the fields, in the body: they scroll, the footer does not */}
+</SheetContent>
+```
+
+`scroll={false}` draws the children as given, with no scroll of the shell's: for a body that fits,
+or one that takes gestures of its own — a `Scroll` of the app's, so a downward drag at its top is
+the drag that closes the sheet.
+
+```tsx
+<SheetContent side="bottom" scroll={false}>
+  <Scroll style={{ flexGrow: 1, flexShrink: 1 }} keyboardDismissMode="on-drag">
+    {thread}
+  </Scroll>
+</SheetContent>
+```
+
 ### A bottom sheet as a drawer
 
 A bottom sheet with a grabber and a stacked footer is the drawer of a phone screen. Its actions sit
@@ -209,15 +238,15 @@ press. `Reset` clears the draft only; the footer's other button is still what ap
 
 Every prop of [`nsh/base` Sheet](https://nsh.dev/elements/sheet) passes through on `SheetContent`. `popupStyle` and `backdropStyle` go over the look's.
 
-| Part               | Props                                                                                                                                                                                                                                           | Description                                                                                                                                                      |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SheetHeader`      | every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                                                                                                                                               | The heading block: a title and its description, 2 points apart                                                                                                   |
-| `SheetFooter`      | every view prop                                                                                                                                                                                                                                 | The actions, one under the other, each as wide as the panel, 8 points apart                                                                                      |
-| `SheetTitle`       | `children`, and every text prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                                                                                                                               | The title in `DialogTitle`'s type; a string also names the sheet's dialog for screen readers, unless `SheetContent`'s `accessibilityLabel` says otherwise        |
-| `SheetDescription` | `children`, and every text prop                                                                                                                                                                                                                 | The description in `DialogDescription`'s type. `nsh/base`'s sheet has no description prop, so it is read as content                                              |
-| `SheetTrigger`     | a `Button`'s props (`children`, `variant`, `size`, `icon`, `busy`, `disabled`, `class`, `classList`, `style`, `testID`, the accessibility ones)                                                                                                 | What opens the sheet; a string child is a `Button`, an element child keeps its own look and press                                                                |
-| `SheetClose`       | as `SheetTrigger`, plus `onPress` before it closes                                                                                                                                                                                              | What closes the sheet                                                                                                                                            |
-| `SheetContent`     | `side` (`"bottom" \| "top" \| "left" \| "right"`, default `"bottom"`), `grabber` (on for `side="bottom"`), `grabberAccessibilityLabel`, `detents`, `detent`, `onDetentChange`, `closeOnSwipe` (on for `side="bottom"`), `footer`, `footerStyle` | Every prop of `nsh/base` Sheet passes through; `popupStyle` and `backdropStyle` go over the look's. `footer` stays at the visible panel's bottom at every detent |
+| Part               | Props                                                                                                                                                                                                                                                          | Description                                                                                                                                                                                                                                                            |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SheetHeader`      | every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                                                                                                                                                              | The heading block: a title and its description, 2 points apart                                                                                                                                                                                                         |
+| `SheetFooter`      | every view prop                                                                                                                                                                                                                                                | The actions, one under the other, each as wide as the panel, 8 points apart                                                                                                                                                                                            |
+| `SheetTitle`       | `children`, and every text prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                                                                                                                                              | The title in `DialogTitle`'s type; a string also names the sheet's dialog for screen readers, unless `SheetContent`'s `accessibilityLabel` says otherwise                                                                                                              |
+| `SheetDescription` | `children`, and every text prop                                                                                                                                                                                                                                | The description in `DialogDescription`'s type. `nsh/base`'s sheet has no description prop, so it is read as content                                                                                                                                                    |
+| `SheetTrigger`     | a `Button`'s props (`children`, `variant`, `size`, `icon`, `busy`, `disabled`, `class`, `classList`, `style`, `testID`, the accessibility ones)                                                                                                                | What opens the sheet; a string child is a `Button`, an element child keeps its own look and press                                                                                                                                                                      |
+| `SheetClose`       | as `SheetTrigger`, plus `onPress` before it closes                                                                                                                                                                                                             | What closes the sheet                                                                                                                                                                                                                                                  |
+| `SheetContent`     | `side` (`"bottom" \| "top" \| "left" \| "right"`, default `"bottom"`), `grabber` (on for `side="bottom"`), `grabberAccessibilityLabel`, `detents`, `detent`, `onDetentChange`, `closeOnSwipe` (on for `side="bottom"`), `scroll` (on), `footer`, `footerStyle` | Every prop of `nsh/base` Sheet passes through; `popupStyle` and `backdropStyle` go over the look's. The body scrolls under the panel's cap and dismisses the keyboard on a drag, unless `scroll={false}`; `footer` stays at the visible panel's bottom at every detent |
 
 ### Sheet
 
@@ -243,6 +272,7 @@ Every prop of [`nsh/base` Sheet](https://nsh.dev/elements/sheet) passes through 
 | -------------- | ---------------------------------------- | ------------------- |
 | `side`         | `"bottom" \| "top" \| "left" \| "right"` | `"bottom"`          |
 | `closeOnSwipe` | `boolean`                                | `side === "bottom"` |
+| `scroll`       | `boolean`                                | `true`              |
 | `children`     | `JSX.Element`                            |                     |
 
 <!-- /api -->
