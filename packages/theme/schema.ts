@@ -685,6 +685,8 @@ export interface ControlsSpec {
       readonly edge: ColorExpr | "none";
       readonly corner: SlotCorner;
     };
+    /** The selected tab's label weight (UISegmentedControl's selected title is semibold); omitted, the `label` weight. */
+    readonly selectedWeight?: TieredOrFlat<number>;
   };
   readonly well: { readonly edge: ColorExpr | "none" };
 }

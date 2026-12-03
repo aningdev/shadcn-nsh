@@ -529,6 +529,7 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.tabs.track.face": "标签栏轨道底色",
   "controls.tabs.track.edge": "标签栏轨道边色",
   "controls.tabs.track.corner": "标签栏轨道圆角策略",
+  "controls.tabs.selectedWeight": "选中标签的文字字重（缺省为 `label` 字重）",
   "controls.well.edge": "输入井（Well）边框色",
 };
 

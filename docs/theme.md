@@ -103,7 +103,7 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 | `spinner`   | 槽的不透明度（`0` 是无槽；Apple、Material、WinUI）                                                                                                                                                        |
 | `popup`     | 弹出层圆角                                                                                                                                                                                                |
 | `list`      | 行的聚焦高亮、指针悬停色与行边                                                                                                                                                                            |
-| `tabs`      | 轨道的面、边、圆角                                                                                                                                                                                        |
+| `tabs`      | 轨道的面、边、圆角；选中标签字重                                                                                                                                                                          |
 | `well`      | 井的边，或 `"none"`                                                                                                                                                                                       |
 
 `button.outline.face` 写 `"none"` 时描边按钮静止为空底、悬停取 `feedback.hover.fill`；给了面（颜色或 `{ surface }`）它就是凸起控件，悬停与按下走 `feedback.hover.surface` / `feedback.press.surface`（WinUI 的标准按钮）。`secondary.edge` 与 `outline.edge` 写 `{ surface }` 时取该面的整条描边，`borderTop` / `borderBottom` 的斜面一并带上。斜面是这一边自己的描边色（`borderTopColor` / `borderBottomColor`），与 `border` 不同的边才写，圆角照常画全；与 `border` 相同或 `transparent` 的边不写。控件的 `shade`（`field.shade`、`button.shade` 等）只借面的阴影，不带这些边。
