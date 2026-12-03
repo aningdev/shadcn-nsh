@@ -20,6 +20,7 @@ import {
   type CarouselPreviousProps as BasePreviousProps,
   type CarouselProps as BaseCarouselProps,
 } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import { alpha, colors, feedback, stroke, surface, terminal } from "../theme";
 import { disabledStyle } from "./lib/feedback";
@@ -117,8 +118,10 @@ export function CarouselPrevious(props: CarouselPreviousProps) {
   return (
     <BasePrevious
       {...rest}
-      accessibilityLabel={props.accessibilityLabel ?? "Previous slide"}
-      tooltip={props.tooltip ?? tooltipBubble(props.accessibilityLabel ?? "Previous slide")}
+      accessibilityLabel={props.accessibilityLabel ?? t("ui.carousel.previous")}
+      tooltip={
+        props.tooltip ?? tooltipBubble(props.accessibilityLabel ?? t("ui.carousel.previous"))
+      }
       class={props.class}
       classList={props.classList}
       style={[look.style, props.style ?? null]}
@@ -155,8 +158,8 @@ export function CarouselNext(props: CarouselNextProps) {
   return (
     <BaseNext
       {...rest}
-      accessibilityLabel={props.accessibilityLabel ?? "Next slide"}
-      tooltip={props.tooltip ?? tooltipBubble(props.accessibilityLabel ?? "Next slide")}
+      accessibilityLabel={props.accessibilityLabel ?? t("ui.carousel.next")}
+      tooltip={props.tooltip ?? tooltipBubble(props.accessibilityLabel ?? t("ui.carousel.next"))}
       class={props.class}
       classList={props.classList}
       style={[look.style, props.style ?? null]}
@@ -184,7 +187,7 @@ export function CarouselPagination(props: CarouselPaginationProps) {
   return (
     <BasePagination
       {...rest}
-      accessibilityLabel={props.accessibilityLabel ?? "Choose a slide"}
+      accessibilityLabel={props.accessibilityLabel ?? t("ui.carousel.choose")}
       class={props.class}
       classList={props.classList}
       style={[look.style, props.style ?? null]}

@@ -4,6 +4,7 @@
 import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { platform, split, Text, View } from "nsh";
 import { Link as BaseLink, type LinkProps as BaseLinkProps } from "nsh/base";
+import { t } from "nsh/i18n";
 
 import { colors, feedback, font, rounded, shape, terminal } from "../theme";
 import { ChevronRight, Ellipsis, Icon } from "./lib/icons";
@@ -90,7 +91,7 @@ export function Breadcrumb(props: BreadcrumbProps) {
     <View
       role="navigation"
       {...rest}
-      accessibilityLabel={props.accessibilityLabel ?? "Breadcrumb"}
+      accessibilityLabel={props.accessibilityLabel ?? t("ui.breadcrumb.label")}
       class={props.class}
       classList={props.classList}
       style={[breadcrumbLook.root, props.style ?? null]}
@@ -189,7 +190,7 @@ export function BreadcrumbEllipsis(props: BreadcrumbEllipsisProps) {
     <View
       accessible
       {...rest}
-      accessibilityLabel={props.accessibilityLabel ?? "More"}
+      accessibilityLabel={props.accessibilityLabel ?? t("ui.more")}
       class={props.class}
       classList={props.classList}
       style={[breadcrumbLook.ellipsis, props.style ?? null]}

@@ -54,7 +54,7 @@ export type DatePickerProps = {
   disabled?: boolean;
   /** A clear button while there is a value. */
   cleanable?: boolean;
-  /** The trigger's words while there is no value: `ui.datePicker.placeholder` (`Pick a date`, in
+  /** The trigger's words while there is no value: `ui.datePicker.placeholder` (`Pick a date…`, in
    * the app's language) without one.
    */
   placeholder?: string;

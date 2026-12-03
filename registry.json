@@ -735,7 +735,7 @@
       "type": "registry:ui",
       "title": "Toolbar",
       "description": "An inset track of tools, with groups, hairline separators and an overflow menu.",
-      "registryDependencies": ["icons", "menu", "state", "surface", "theme", "toggle"],
+      "registryDependencies": ["i18n", "icons", "menu", "state", "surface", "theme", "toggle"],
       "files": [
         {
           "path": "packages/ui/toolbar.tsx",
@@ -1080,7 +1080,7 @@
       "type": "registry:ui",
       "title": "Carousel",
       "description": "Snapping slides with round arrows and a traveling dot pill.",
-      "registryDependencies": ["feedback", "icons", "motion", "theme", "tooltip", "utils"],
+      "registryDependencies": ["feedback", "i18n", "icons", "motion", "theme", "tooltip", "utils"],
       "files": [
         {
           "path": "packages/ui/carousel.tsx",
@@ -1591,7 +1591,7 @@
       "type": "registry:ui",
       "title": "Breadcrumb",
       "description": "The trail from the app's root to the page it shows: links a chevron parts, the page itself last.",
-      "registryDependencies": ["icons", "motion", "theme", "utils"],
+      "registryDependencies": ["i18n", "icons", "motion", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/breadcrumb.tsx",

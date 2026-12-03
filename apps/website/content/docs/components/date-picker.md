@@ -134,7 +134,7 @@ const open = signal(false);
 
 ### Clearable, and a placeholder
 
-Without a value the trigger shows `placeholder` (default "Pick a date") muted.
+Without a value the trigger shows `placeholder` (default `ui.datePicker.placeholder`, "Pick a date…" in English) muted.
 
 ```tsx
 <DatePicker cleanable placeholder="Due date">
