@@ -151,10 +151,12 @@ export const apple = defineTheme({
     },
     plate: {
       border: "transparent",
-      // The selected segment's lift: UISegmentedControl's two light shadows; dark draws none.
+      // The selected segment's lift: a Retina hairline for its outline and one shallow shadow; dark
+      // draws none. UISegmentedControl's own two-layer shadow (`0 3px 8px` at 12%) turns into a gray
+      // halo at 3x, so the outline carries the separation and the shadow only seats the segment.
       light: {
         border: "transparent",
-        shadow: "0 3px 8px oklch(0 0 0 / 0.12), 0 3px 1px oklch(0 0 0 / 0.04)",
+        shadow: "0 0 0 0.5px oklch(0 0 0 / 0.06), 0 1px 2px oklch(0 0 0 / 0.06)",
       },
       dark: {
         background: "oklch(0.5007 0.0047 286.229)",
