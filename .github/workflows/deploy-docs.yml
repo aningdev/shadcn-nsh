@@ -16,14 +16,19 @@ on:
       - "CONTRIBUTING.md"
       - ".agents/**"
       - "apps/gallery/**"
+      - "docs/**"
+      - "README*.md"
+      - "NOTICE"
+      - "CHANGELOG.md"
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: pages-docs
-  cancel-in-progress: false
+# The locks are on the jobs, not on the workflow: `build` is cancelled by a newer commit on the
+# same branch, so consecutive pushes to `main` do not each queue a full build behind a lock they
+# will never read; `deploy` stays serial and uncancelled, because a half-deployed Pages site is
+# worse than a later one.
 
 jobs:
   plan:
@@ -81,8 +86,11 @@ jobs:
     needs: plan
     if: needs.plan.outputs.deploy == 'true'
     runs-on: ubuntu-latest
-    # `cancel-in-progress: false`: a run that hangs here holds the `pages-docs` group and every
-    # later deploy waits behind it.
+    # Only a same-branch push replaces a running build; a tag build is never cancelled by
+    # another tag's run.
+    concurrency:
+      group: pages-docs-build-${{ github.ref }}
+      cancel-in-progress: ${{ github.ref_type == 'branch' }}
     timeout-minutes: 30
     strategy:
       matrix:
@@ -141,6 +149,11 @@ jobs:
   deploy:
     needs: [plan, build]
     runs-on: ubuntu-latest
+    # One deployment at a time: Pages serves what the last deploy published, so two overlapping
+    # deployments race each other. A deploy is short, and cancelling one leaves the site uncertain.
+    concurrency:
+      group: pages-docs-deploy
+      cancel-in-progress: false
     timeout-minutes: 15
     permissions:
       pages: write
@@ -162,6 +175,28 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
+
+      # `deploy-pages` looks the artifact up as soon as it starts and fails with `No artifacts
+      # named "github-pages"` if the upload has not registered yet (run 46956840401). The upload
+      # step succeeding only means the request was accepted, so wait for the artifact to exist.
+      - name: Wait for Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for attempt in $(seq 1 10); do
+            artifacts="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" --paginate)"
+            if jq -e '.artifacts[] | select(.name == "github-pages" and .expired == false)' <<< "$artifacts" >/dev/null; then
+              echo "pages artifact is there (attempt ${attempt})"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "::group::artifacts of this run"
+          jq -r '.artifacts[] | "\(.name)\t\(.expired)"' <<< "$artifacts"
+          echo "::endgroup::"
+          echo "::error::no live github-pages artifact registered 30 seconds after the upload"
+          exit 1
 
       - name: Deploy to GitHub Pages
         id: deployment

@@ -7,6 +7,10 @@ on:
   workflow_dispatch:
   # A release runs the same gate first (publish-cli.yml).
   workflow_call:
+  # The push run only repeats `fast`, so this is what catches a broken `main` (a stale cache,
+  # a dependency that moved, a runner image that changed) with nobody having opened a PR.
+  schedule:
+    - cron: "0 18 * * *"
 
 permissions:
   contents: read
@@ -21,7 +25,8 @@ concurrency:
 jobs:
   # Which of the slow checks this change can affect. A pull request runs them only when it
   # touches what they check; anything that drives every check (scripts, dependencies, CI
-  # itself) runs them all, and so does a release pull request or a run that is not a pull request.
+  # itself) runs them all, and so does a release pull request or a dispatched/called/scheduled
+  # run. A `push` to `main` runs none of them, and `fast` always runs.
   changes:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -43,8 +48,19 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD_REF: ${{ github.head_ref }}
         run: |
+          # A `push` to `main` is a squash-merged pull request that branch protection let through:
+          # its tree is the one the pull request ran every check on, so repeating them there only
+          # spends runners. It would also race `deploy-docs.yml`, which the same push triggers, for
+          # the one packaged-demos cache key: neither run finds it, both package, one write is lost.
+          if [ "$EVENT" = "push" ]; then
+            echo "install=false" >> "$GITHUB_OUTPUT"
+            echo "gallery=false" >> "$GITHUB_OUTPUT"
+            echo "frames=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           # A release pull request (CONTRIBUTING.md, Releasing) touches little, but the tag gate
           # runs every check on its commit: run them all here so a failure shows up before the tag.
+          # A dispatch, the nightly schedule and the tag gate itself check the whole tree.
           if [ "$EVENT" != "pull_request" ] || [[ "$HEAD_REF" == chore/release-* ]]; then
             echo "install=true" >> "$GITHUB_OUTPUT"
             echo "gallery=true" >> "$GITHUB_OUTPUT"
@@ -78,7 +94,7 @@ jobs:
   # `prepare:types` is the three `nsh check`s.
   fast:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -132,7 +148,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.gallery == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -210,7 +226,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.frames == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v7

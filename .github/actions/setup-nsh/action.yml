@@ -52,6 +52,11 @@ runs:
       with:
         path: ~/.nsh
         key: nsh-${{ steps.day.outputs.channel }}-${{ runner.os }}-${{ steps.day.outputs.day }}
+        # The nightly's key turns over at midnight UTC, so an untouched key would leave every
+        # job of a new day installing from scratch: start from the channel's previous day
+        # instead. The install step adds the web runtime when the restored cache lacks it.
+        restore-keys: |
+          nsh-${{ steps.day.outputs.channel }}-${{ runner.os }}-
 
     - name: Install the CLI
       id: install
