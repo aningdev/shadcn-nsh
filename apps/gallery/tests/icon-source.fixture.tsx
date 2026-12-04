@@ -4,11 +4,12 @@
  * stroked in `currentColor`, as a set ships it.
  */
 import { colors } from "@shadcn-nsh/theme";
+import { Search } from "lucide";
 import { mount, signal, Text, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 
+import { Icon } from "../../../packages/ui";
 import { Button } from "../../../packages/ui/button";
-import { Icon, Search } from "../../../packages/ui/lib/icons";
 
 /** A lucide search glyph as a set hands it over: an SVG `data:` URI stroked in `currentColor`. */
 const SEARCH_URI = `data:image/svg+xml,${encodeURIComponent(

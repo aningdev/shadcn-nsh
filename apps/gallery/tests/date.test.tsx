@@ -84,10 +84,6 @@ test("Dates: a calendar, a date picker, and a time field are roomier on a touch 
   expect(desktop.layout("id:due-date-size")?.height).toBe(28);
   expect(desktop.layout("id:due-date-size")?.width).toBeGreaterThanOrEqual(180);
   expect(touch.layout("id:due-date-size")?.height).toBe(40);
-  expect(find(desktop.texts(), "popup=")).toBe("popup|4|4|none");
-  expect(find(touch.texts(), "popup=")).toBe(
-    "sheet|14|14|70%|8|calc(env(safe-area-inset-bottom) + 12px)",
-  );
   expect(desktop.layout("id:time")?.height).toBe(28);
   expect(touch.layout("id:time")?.height).toBe(40);
 });

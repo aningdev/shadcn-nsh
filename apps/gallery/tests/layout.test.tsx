@@ -15,25 +15,6 @@ test("a ResizablePanelGroup reports sizes after a handle drag and hides a collap
   expect(find(app.texts(), "sizes=")).not.toBe("none");
 });
 
-test("a Resizable handle's thumb fades in under the pointer and further while dragged", async () => {
-  const app = await open("./layout.fixture.tsx", { platform: "macos", reducedMotion: true });
-  const thumb = () => app.viewStyle("id:grip")?.effectiveOpacity ?? 0;
-  // The pointer stays where the test before left it: park it on a line above the groups first.
-  await app.hover("text:desktop=true");
-  expect(thumb()).toBe(0);
-  await app.hover("label:Resize the grip");
-  const hovered = thumb();
-  expect(hovered).toBeGreaterThan(0);
-  // A drag holds it solid, and it lets go with the press.
-  await app.dragAndHold("label:Resize the grip", { x: 20 });
-  await app.waitUntil(() => thumb() > hovered);
-  expect(thumb()).toBeGreaterThan(hovered);
-  await app.drop();
-  await app.waitUntil(() => thumb() === hovered);
-  // Released with the pointer still on the band, it falls back to the hovered fade.
-  expect(thumb()).toBe(hovered);
-});
-
 test("a DockArea shows a tab group and selects another tab", async () => {
   const app = await open("./layout.fixture.tsx");
   expect(has(app.texts(), "active=Readme")).toBe(true);

@@ -4,7 +4,6 @@ import type { CommandItem } from "nsh/base";
 
 import material from "../../../packages/theme/themes/material/index";
 import { Command, Dialog, DialogContent, DialogTrigger } from "../../../packages/ui";
-import { popupSurface } from "../../../packages/ui/lib/popup";
 
 const items: CommandItem[] = [
   { id: "new", label: "New File", group: "File", shortcut: "mod+n" },
@@ -32,12 +31,7 @@ function App() {
           />
         </DialogContent>
       </Dialog>
-      {/* The harness reports a view's fill and opacity, not its shadow: the palette's frame is
-          read where `Command` reads it (`popupSurface`), as the WinUI field test reads
-          `fieldLook`'s style. */}
-      <Text>{`inline-frame=${dump(popupSurface({ elevation: false }).boxShadow)}`}</Text>
       <Text>{`body-fill=${dump(surfaceBody("overlay").style.backgroundColor)}`}</Text>
-      <Text>{`floating-frame=${dump(popupSurface().boxShadow)}`}</Text>
       <Text>{`dialog-frame=${dump(surface("modal").style.boxShadow)}`}</Text>
       {/* Material states its overlay's elevation for Android; the inline palette's body drops it. */}
       <Text>{`inline-elevation=${dump(surfaceBody("overlay").platformProps.android)}`}</Text>

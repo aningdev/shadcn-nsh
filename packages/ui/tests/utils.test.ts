@@ -1,0 +1,127 @@
+// The part map's merge rules: a tailwind part added to a base's part, a null removing one, and a
+// map merged key by key without touching the base it came from.
+
+import { expect, mock, test } from "bun:test";
+
+await mock.module("react/jsx-dev-runtime", () => ({ jsxDEV: () => null, Fragment: null }));
+await mock.module("react/jsx-runtime", () => ({
+  jsx: () => null,
+  jsxs: () => null,
+  Fragment: null,
+}));
+await mock.module("nsh", () => ({
+  platform: {
+    desktop: true,
+    ios: false,
+    android: false,
+    macos: true,
+    windows: false,
+    linux: false,
+  },
+  reduceMotion: () => false,
+  fontScale: () => 1,
+  split: (props: Record<string, unknown>, keys: string[]) => [
+    Object.fromEntries(keys.map((key) => [key, props[key]])),
+    Object.fromEntries(Object.entries(props).filter(([key]) => !keys.includes(key))),
+  ],
+  effect: () => {},
+  cleanup: () => {},
+  signal: (value: unknown) => Object.assign(() => value, { set: () => {} }),
+  computed: (fn: unknown) => fn,
+  untracked: (fn: () => unknown) => fn(),
+  createAnimatedValue: () => ({ set: () => {}, get: () => 0, keyframes: () => {}, stop: () => {} }),
+  createMotion: () => ({}),
+  token: (value: unknown) => value,
+  windowSize: () => ({ width: 1024, height: 768 }),
+  setTheme: () => {},
+  theme: () => "light",
+  shadersAvailable: () => false,
+  horizontalSizeClass: () => "regular",
+  batch: (fn: () => unknown) => fn(),
+  context: () => () => undefined,
+  announce: () => {},
+  Path2D: class {
+    constructor(_d?: string) {}
+  },
+  Overlay: () => null,
+  Shader: () => null,
+  ShaderEffect: () => null,
+  Clipboard: {},
+  ScreenTransition: () => null,
+  colorScheme: () => "light",
+  pixelRatio: () => 2,
+  Text: () => null,
+  View: () => null,
+  Image: () => null,
+  Canvas: () => null,
+  Easing: Object.assign((t: number) => t, {
+    bezier: () => (t: number) => t,
+    cubic: (t: number) => t,
+    in: (fn: unknown) => fn,
+    inOut: (fn: unknown) => fn,
+    out: (fn: unknown) => fn,
+  }),
+}));
+await mock.module("nsh/mobile", () => ({
+  Haptics: { impact: () => {}, selection: () => {}, notification: () => {} },
+  isAvailable: () => true,
+}));
+await mock.module("nsh/base", () => ({}));
+
+const { mergeClasses } = await import("../lib/utils");
+import type { PartMap } from "../lib/utils";
+
+type Look = {
+  root?: string | null;
+  content?: string | null;
+  caret?: string | null;
+  nodes?: PartMap;
+  marks?: PartMap;
+};
+
+const look: Look = {
+  root: "flex",
+  content: "gap-3 px-6 py-5",
+  caret: "w-px",
+  nodes: { paragraph: "leading-relaxed", "heading[level=2]": "text-2xl" },
+  marks: { bold: "font-bold", italic: "italic" },
+};
+
+test("mergeClasses keeps a base with no patch, and appends a part's class", () => {
+  expect(mergeClasses(look)).toEqual(look);
+  expect(mergeClasses(look, null)).toEqual(look);
+  expect(mergeClasses(look, { root: "p-4" })).toEqual({ ...look, root: "flex p-4" });
+});
+
+test("mergeClasses drops a part set to null and leaves one left undefined", () => {
+  expect(mergeClasses(look, { caret: null, content: undefined })).toEqual({
+    root: "flex",
+    content: "gap-3 px-6 py-5",
+    nodes: look.nodes,
+    marks: look.marks,
+  });
+});
+
+test("mergeClasses merges the part maps key by key", () => {
+  expect(
+    mergeClasses(look, {
+      nodes: { paragraph: "text-xl", blockquote: "italic" },
+      marks: { bold: null, link: "underline" },
+    }),
+  ).toEqual({
+    root: "flex",
+    content: "gap-3 px-6 py-5",
+    caret: "w-px",
+    nodes: {
+      paragraph: "leading-relaxed text-xl",
+      "heading[level=2]": "text-2xl",
+      blockquote: "italic",
+    },
+    marks: { italic: "italic", link: "underline" },
+  });
+});
+
+test("mergeClasses does not mutate the base it merges into", () => {
+  mergeClasses(look, { nodes: { paragraph: "text-xl" } });
+  expect(look.nodes).toEqual({ paragraph: "leading-relaxed", "heading[level=2]": "text-2xl" });
+});

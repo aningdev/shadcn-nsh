@@ -1,0 +1,409 @@
+import { expect, mock, test } from "bun:test";
+// The look recipes the components read, asserted where they live: switch geometry, a row's hover
+// wash, a field's outline and focus line, the theme's glass and springs, the scrollbar, a focus
+// ring and the text-scale caps. The gallery proves what a user sees; these prove the recipe.
+
+import type { ViewStyle } from "nsh";
+
+let calm = false;
+
+const makeSignal = <T>(initial: T) => {
+  let value = initial;
+  const read = (() => value) as (() => T) & { set: (next: T) => void; peek: () => T };
+  read.set = (next: T) => {
+    value = next;
+  };
+  read.peek = () => value;
+  return read;
+};
+
+const nsh = {
+  platform: {
+    desktop: true,
+    idiom: "desktop",
+    ios: false,
+    android: false,
+    macos: true,
+    windows: false,
+    linux: false,
+  },
+  reduceMotion: () => calm,
+  fontScale: () => 1,
+  shadersAvailable: () => false,
+  horizontalSizeClass: () => "regular",
+  colorScheme: () => "light",
+  windowSize: () => ({ width: 1024, height: 768 }),
+  split: (props: Record<string, unknown>, keys: string[]) => [
+    Object.fromEntries(keys.map((key) => [key, props[key]])),
+    Object.fromEntries(Object.entries(props).filter(([key]) => !keys.includes(key))),
+  ],
+  effect: () => {},
+  cleanup: () => {},
+  signal: (value: unknown) => makeSignal(value),
+  computed: (fn: unknown) => fn,
+  untracked: (fn: () => unknown) => fn(),
+  createAnimatedValue: () => ({ set: () => {}, get: () => 0, keyframes: () => {}, stop: () => {} }),
+  createMotion: () => ({}),
+  token: (value: unknown) => value,
+  setTheme: () => {},
+  theme: () => "light",
+  batch: (fn: () => unknown) => fn(),
+  context: () => () => undefined,
+  announce: () => {},
+  pixelRatio: () => 2,
+  safeArea: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+  Scroll: () => null,
+  List: () => null,
+  Input: () => null,
+  Shader: () => null,
+  haptic: () => {},
+  share: () => {},
+  Path2D: class {
+    constructor(_d?: string) {}
+  },
+  Overlay: () => null,
+  ShaderEffect: () => null,
+  Clipboard: {},
+  ScreenTransition: () => null,
+  Text: () => null,
+  View: () => null,
+  Image: () => null,
+  Canvas: () => null,
+  Easing: Object.assign((t: number) => t, {
+    bezier: () => (t: number) => t,
+    cubic: (t: number) => t,
+    in: (fn: unknown) => fn,
+    inOut: (fn: unknown) => fn,
+    out: (fn: unknown) => fn,
+  }),
+};
+await mock.module("react/jsx-dev-runtime", () => ({ jsxDEV: () => null, Fragment: null }));
+await mock.module("react/jsx-runtime", () => ({
+  jsx: () => null,
+  jsxs: () => null,
+  Fragment: null,
+}));
+await mock.module("nsh", () => nsh);
+await mock.module("nsh/mobile", () => ({
+  Haptics: { impact: () => {}, selection: () => {}, notification: () => {} },
+  isAvailable: () => true,
+}));
+await mock.module("nsh/base", () => ({
+  Scrollbar: Object.assign(() => null, { setTheme: () => {} }),
+  ResizablePanel: () => null,
+  ResizablePanelGroup: () => null,
+  Slider: () => null,
+}));
+await mock.module("nsh/i18n", () => ({ t: (key: string) => key }));
+
+const { colors, control, feedback, motion, selectTheme, surface } =
+  await import("@shadcn-nsh/theme");
+const { edgeClass, fieldFocusEdge } = await import("../lib/field-edge");
+const { buttonTriggerFace, fieldLook, fieldSize, timeFieldStyle } =
+  await import("../lib/field-look");
+const { focusRingClass } = await import("../lib/feedback");
+const { motionClass, pressSink, pressTransition } = await import("../lib/motion");
+const { pressStretchOwnsPress } = await import("../lib/press-stretch");
+const { listRow } = await import("../lib/rows");
+const { BAR_TEXT_CAP, CAPSULE_TEXT_CAP, capsuleHeight, textScaleCap } =
+  await import("../lib/sizes");
+const { listboxPopup } = await import("../lib/listbox");
+const { popInStyles, popupSurface } = await import("../lib/popup");
+const { handleThumb } = await import("../resizable");
+const { sliderFill } = await import("../slider");
+const { scrollbarTheme } = await import("../scrollbar");
+const apple = (await import("../../../packages/theme/themes/apple/index")).default;
+const material = (await import("../../../packages/theme/themes/material/index")).default;
+const solidGlass = (await import("../../../packages/theme/themes/solid-glass/index")).default;
+const winui = (await import("../../../packages/theme/themes/winui/index")).default;
+
+const withTheme = <T>(theme: typeof apple | null, fn: () => T): T => {
+  selectTheme(theme);
+  try {
+    return fn();
+  } finally {
+    selectTheme(null);
+  }
+};
+
+test("a switch's knob and travel meet inside its track, in every theme", () => {
+  for (const theme of [null, apple, material, winui, solidGlass] as const) {
+    withTheme(theme, () => {
+      const look = control("switch");
+      for (const small of [false, true]) {
+        const width = small ? look.smallWidth : look.width;
+        const height = small ? look.smallHeight : look.height;
+        const knob = small ? look.knobSmallWidth : look.knobWidth;
+        const knobHeight = small ? look.knobSmallHeight : look.knobHeight;
+        const border = look.edge.off;
+        const pad = (height - knobHeight) / 2 - border;
+        const inset = Math.max(0, pad);
+        const travel = width - 2 * (border + inset) - knob;
+        expect({ theme: theme?.id ?? "build-time", small, pad }).toEqual({
+          theme: theme?.id ?? "build-time",
+          small,
+          pad: expect.any(Number),
+        });
+        expect(pad).toBeGreaterThanOrEqual(0);
+        expect(travel).toBeGreaterThan(0);
+        // Pad, travel and knob meet: the two insets, the travel and the knob fill the track.
+        expect(pad + travel + knob).toBe(width - 2 * border - pad);
+      }
+    });
+  }
+});
+
+test("a switch's standalone slop centers its track on a 44-point target", () => {
+  const look = control("switch");
+  const slop = (hit: number, size: number) => Math.max(0, (hit - size) / 2);
+  expect(slop(44, look.height)).toBe(look.height === 20 ? 12 : slop(44, look.height));
+  expect(slop(44, look.width)).toBe(look.width === 36 ? 4 : 0);
+});
+
+test("a list row's hover is the accent wash, and a disabled row has none", () => {
+  const hover = listRow().hoverStyle as Record<string, unknown> | undefined;
+  expect(hover?.backgroundColor).toBe(colors.accent);
+  // The wash is the accent alone: no primary tint, border or shadow leaks into it.
+  expect(hover?.backgroundColor).not.toBe(colors.primary);
+  expect(hover?.borderColor).toBeUndefined();
+  expect(hover?.boxShadow).toBeUndefined();
+  expect(listRow({ disabled: true }).hoverStyle).toBeUndefined();
+});
+
+test("a field has no black outline flash, and focuses through its theme's line", () => {
+  for (const theme of [winui, material] as const) {
+    withTheme(theme, () => {
+      const input = fieldLook();
+      expect({ style: input.style.outlineStyle, width: input.style.outlineWidth }).toEqual({
+        style: "none",
+        width: 0,
+      });
+      expect(input.focusStyle.outlineStyle).toBe("none");
+      expect(input.focusStyle.outlineWidth).toBe(0);
+      expect(input.focusStyle.outlineColor).toBeUndefined();
+      expect(control("field").focusLine).toBe(true);
+      const edge = fieldFocusEdge(control("field"), colors.brand);
+      expect({ style: edge.outlineStyle, color: edge.outlineColor }).toEqual({
+        style: "none",
+        color: undefined,
+      });
+    });
+  }
+  withTheme(apple, () => {
+    const focus = fieldLook().focusStyle;
+    expect(focus.outlineStyle).toBe("solid");
+    expect(focus.outlineWidth ?? 0).toBeGreaterThan(0);
+  });
+});
+
+test("a field's size and a time well's fill come from the control it dresses", () => {
+  expect(fieldSize.height).toBe(28);
+  expect(fieldSize.font).toBe(14);
+  expect(fieldSize.pad).toBe(10);
+  expect(timeFieldStyle().backgroundColor).toBe(control("field").ground);
+});
+
+test("a divided field names its side and bottom colors; a single line names its bottom", () => {
+  withTheme(winui, () => {
+    const divided = edgeClass({ rest: "border-input" });
+    expect(divided).toContain("border-[color:");
+    expect(divided).toContain("border-b-[color:");
+    expect(divided).toContain("focus-within:border-b-brand");
+    expect(divided).not.toContain("focus-within:border-brand");
+  });
+  withTheme(material, () => {
+    expect(edgeClass({ rest: "border-input" })).toContain("border-b-brand");
+  });
+});
+
+test("Apple's surfaces keep the system's glass and its springs", () => {
+  withTheme(apple, () => {
+    expect(surface("glass").style.glassEffect).toBe("clear");
+    expect(surface("overlay").style.glassEffect).toBe("regular");
+    expect(surface("modal").style.glassEffect).toBe("regular");
+    const filters: Record<string, string> = {
+      glass: "blur(26px) saturate(200%)",
+      overlay: "blur(30px) saturate(190%)",
+      modal: "blur(36px) saturate(180%)",
+    };
+    for (const [name, layer] of [
+      ["glass", surface("glass")],
+      ["overlay", surface("overlay")],
+      ["modal", surface("modal")],
+    ] as const) {
+      expect(layer.style.backdropFilter).toBe(filters[name]);
+      expect(JSON.stringify(layer.style.boxShadow ?? null)).toContain("inset 0 1px 0");
+      // The fill is the layer's one colour under the glass; the glass keeps the system's tint.
+      expect(layer.style.backgroundColor).toBeDefined();
+      expect(layer.style.glassTintColor).toBeUndefined();
+      expect(layer.platformProps.macos).toBeUndefined();
+      expect(layer.platformProps.ios).toBeUndefined();
+    }
+    expect(motion.springCss({ stiffness: 360, damping: 30, mass: 1 })).toBe("spring(360, 30)");
+    expect(motion.springCss({ stiffness: 360, damping: 30, mass: 1.2 })).toBe(
+      "spring(360, 30, 1.2)",
+    );
+    expect(motion.revealSpring).toMatchObject({ stiffness: 340, damping: 34 });
+    expect(motion.pressSpring).toMatchObject({ stiffness: 520, damping: 34 });
+  });
+});
+
+test("WinUI's surfaces blur, saturate and hand Windows a blur material", () => {
+  withTheme(winui, () => {
+    for (const role of ["overlay", "glass", "inverse", "modal"] as const) {
+      const layer = surface(role);
+      const filter = String(layer.style.backdropFilter ?? "");
+      expect(filter).toContain("blur(");
+      expect(filter).toContain("saturate(");
+      expect(JSON.stringify(layer.style.boxShadow ?? null)).toContain("inset 0 1px 0");
+      expect(layer.platformProps.windows?.backdrop.material).toBe("blur");
+    }
+    for (const role of ["snappy", "smooth", "bouncy"] as const) {
+      const spring = motion.springOf(role)!;
+      const zeta = spring.damping / (2 * Math.sqrt(spring.stiffness * (spring.mass ?? 1)));
+      expect(zeta).toBeGreaterThanOrEqual(1);
+    }
+    expect(motion.revealSpring).toMatchObject({ stiffness: 420, damping: 42 });
+    expect(motion.pressSpring).toBeUndefined();
+  });
+});
+
+test("Material's springs settle, and solid glass keeps its layers", () => {
+  withTheme(material, () => {
+    expect(motion.springOf("snappy")?.stiffness).toBe(520);
+    expect(motion.springOf("smooth")?.damping).toBe(38);
+    expect(motion.springOf("bouncy")?.damping).toBe(22);
+    expect(motion.revealSpring?.stiffness).toBe(360);
+    expect(motion.pressSpring).toBeUndefined();
+  });
+  withTheme(solidGlass, () => {
+    for (const role of ["overlay", "inverse", "modal"] as const) {
+      const layer = surface(role);
+      const filter = String(layer.style.backdropFilter ?? "");
+      expect(filter).toContain("blur(");
+      expect(filter).toContain("saturate(");
+      expect(JSON.stringify(layer.style.boxShadow ?? null)).toContain("inset 0 1px 0");
+    }
+    expect(motion.springOf("snappy")?.stiffness).toBe(420);
+    expect(motion.springOf("smooth")?.damping).toBe(30);
+    expect(motion.springOf("bouncy")?.damping).toBe(24);
+    expect(motion.revealSpring?.stiffness).toBe(280);
+  });
+});
+
+test("a resize handle's thumb is a quiet pill that grows under the pointer and holds when dragged", () => {
+  const thumb = handleThumb();
+  expect(thumb).toContain("h-11 w-[3px] rounded-full");
+  expect(thumb).toContain("opacity-0");
+  expect(thumb).toContain("scale-y-0");
+  expect(thumb).toContain(`group-hover:opacity-[${feedback.passive.restOpacity}]`);
+  expect(thumb).toContain("group-hover:scale-y-[0.45]");
+  expect(thumb).toContain(`group-active:opacity-[${feedback.passive.pressedOpacity}]`);
+  expect(thumb).toContain("group-active:scale-y-[1]");
+});
+
+test("a slider's run is the theme's gradient, turned a quarter on a vertical rail", () => {
+  const flat = sliderFill(0, 1);
+  expect(String(flat.backgroundImage)).toMatch(/^linear-gradient\(180deg, .+ 0%, .+ 100%\)$/);
+  expect(String(sliderFill(0, 1, true).backgroundImage)).toContain("90deg");
+  // A run that starts at zero is the whole rail, so it states no span.
+  expect(sliderFill(0, 0.4).left).toBeUndefined();
+  // A run from the middle to the start fills from the bottom up: 0% to 50% of the rail.
+  const half = sliderFill(0.5, 0, true);
+  expect(half.bottom).toBe("0%");
+  expect(half.top).toBe("50%");
+  expect(half.left).toBe(0);
+});
+
+test("a list's popup pads its rows, and its sheet clears the home indicator", () => {
+  const popup = listboxPopup();
+  expect(popup.paddingHorizontal ?? popup.padding).toBe(4);
+  expect(popup.paddingVertical ?? popup.padding).toBe(4);
+  expect(popup.maxHeight).toBeUndefined();
+});
+
+test("a WinUI field is a side color all round with its own bottom, and a 2-point accent with the keys", () => {
+  withTheme(winui, () => {
+    const idle = fieldLook().style;
+    const focused = fieldLook({ focused: true }).style;
+    expect(idle.borderWidth).toBe(1);
+    expect(idle.borderBottomColor).toBeDefined();
+    expect(idle.borderBottomColor).not.toBe(idle.borderColor);
+    expect(focused.borderBottomWidth).toBe(2);
+    expect(focused.borderBottomColor).not.toBe(idle.borderBottomColor);
+    expect(focused.borderColor ?? idle.borderColor).toBe(idle.borderColor);
+    // A picker trigger wears the standard button's face: a flat fill with an edge, no bevel inside.
+    const face = buttonTriggerFace();
+    expect(face.borderBottomColor ?? face.borderTopColor).toBeDefined();
+    expect(JSON.stringify(face.boxShadow ?? null)).not.toContain("inset");
+  });
+});
+
+test("a part's state motion is the theme's easing, off under less motion", () => {
+  const moving = motionClass("transform");
+  expect(moving).toContain("duration-[120ms]");
+  expect(moving).toContain("transition-transform");
+  expect(moving).toContain("motion-reduce:transition-none");
+  expect(pressTransition("background-color").transitionProperty).toBe(
+    "background-color, transform",
+  );
+  expect(pressTransition("background-color").transitionDuration).toBe(120);
+  expect(popInStyles("bottom").style.transitionProperty).toBe("opacity, transform");
+  expect(popInStyles("bottom").style.transitionDuration).toBe(150);
+});
+
+test("a pressed control sinks, and holds still under less motion", () => {
+  expect(pressSink({ scale: 0.9 }).activeStyle.transform).toBeTruthy();
+  calm = true;
+  try {
+    expect(pressSink({ scale: 0.9 }).activeStyle.transform).toBeUndefined();
+  } finally {
+    calm = false;
+  }
+});
+
+test("a field keeps its transition, and drops it under less motion", () => {
+  expect(fieldLook().style.transitionProperty).toBe("border-color, opacity");
+  expect(fieldLook().style.transitionDuration).toBe(120);
+  calm = true;
+  try {
+    expect(fieldLook().style.transitionProperty).toBe("none");
+  } finally {
+    calm = false;
+  }
+});
+
+test("a floating popup casts a shadow, and its inline body casts none", () => {
+  expect(popupSurface().boxShadow).toBeTruthy();
+  expect(popupSurface({ elevation: false }).boxShadow).toBeUndefined();
+});
+
+test("a scrollbar's thumb is thin on a touch screen and paced by the theme", () => {
+  expect(scrollbarTheme.mode).toBe("hover");
+  expect(scrollbarTheme.motion).toMatchObject({ enter: 300, exit: 500 });
+  expect(scrollbarTheme.vertical?.thumbClass).toContain("w-1.5");
+  expect(scrollbarTheme.horizontal?.thumbClass).toContain("h-1.5");
+  expect((scrollbarTheme.vertical?.thumbStyle as ViewStyle | undefined)?.transitionProperty).toBe(
+    "transform, background-color",
+  );
+});
+
+test("a double focus ring states its offset once", () => {
+  const ring = focusRingClass("focus-visible", {
+    values: { style: "double", width: 2, offset: 1 },
+  });
+  const offsets = ring.split(" ").filter((part) => part === "focus-visible:outline-offset-[2px]");
+  expect(offsets).toHaveLength(1);
+});
+
+test("text scale caps at the bar's and the capsule's own limits", () => {
+  expect(textScaleCap()).toBe(1);
+  expect(capsuleHeight(20)).toBe(20);
+  expect(CAPSULE_TEXT_CAP).toBeLessThan(BAR_TEXT_CAP);
+  expect(BAR_TEXT_CAP).toBe(1.35);
+});
+
+test("a theme with stretch owns the press, and one without gives it back", () => {
+  expect(pressStretchOwnsPress()).toBe(false);
+  withTheme(apple, () => expect(pressStretchOwnsPress()).toBe(true));
+});

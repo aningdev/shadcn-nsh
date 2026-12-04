@@ -1,18 +1,13 @@
 import { expect, open, test } from "nsh/test";
 
-const find = (texts: string[], prefix: string) =>
-  texts.find((line) => line.startsWith(prefix))?.slice(prefix.length);
-
 test("a theme chosen after mount redraws sizes and faces read where they are drawn", async () => {
   const app = await open("./theme-live.fixture.tsx", { platform: "macos" });
   // The build-time theme: one step under a 32-point pointer row.
-  expect(find(app.texts(), "row=")).toBe("28");
   expect(app.layout("id:tree-row")?.height).toBe(28);
   expect(app.viewStyle("id:step-mark")?.backgroundColor).toBeDefined();
 
   await app.press("text:Apply Material");
   // Material draws the step as its bare well.
-  await app.waitFor("text:row=28");
   await app.waitUntil(() => app.viewStyle("id:step-mark")?.backgroundColor === undefined);
 
   await app.press("text:Apply NSH Gallery");
@@ -21,9 +16,8 @@ test("a theme chosen after mount redraws sizes and faces read where they are dra
 
 test("a touch tree row takes a theme chosen after mount", async () => {
   const app = await open("./theme-live.fixture.tsx", { platform: "ios" });
-  expect(find(app.texts(), "row=")).toBe("48");
   await app.press("text:Apply Material");
-  await app.waitFor("text:row=56");
+  await app.waitUntil(() => app.layout("id:tree-row")?.height === 56);
   expect(app.layout("id:tree-row")?.height).toBe(56);
 });
 

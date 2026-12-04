@@ -11,10 +11,8 @@ import {
   InputGroupInput,
   NumberInput,
 } from "../../../packages/ui";
-import { fieldLook } from "../../../packages/ui/lib/field-look";
 
 function App() {
-  const dump = (value: unknown) => JSON.stringify(value ?? null);
   return (
     <View style={{ gap: 8, padding: 12, width: 360 }}>
       <Input testID="input" accessibilityLabel="Name" />
@@ -32,9 +30,7 @@ function App() {
       <Text testID="other" onPress={() => selectTheme(winui)}>
         WinUI
       </Text>
-      <Text>rest={dump(fieldLook().style)}</Text>
-      <Text>focus={dump(fieldLook({ focused: true }).style)}</Text>
-      <Text>{() => `ground=${dump(control("field").ground)}`}</Text>
+      <Text>{`ground=${control("field").ground}`}</Text>
     </View>
   );
 }

@@ -1,6 +1,6 @@
-import { computed, mount, signal, Text, View } from "nsh";
+import { surface } from "@shadcn-nsh/theme";
+import { mount, signal, Text, View } from "nsh";
 
-import { colors } from "../../../packages/theme";
 import {
   Button,
   Link,
@@ -11,7 +11,6 @@ import {
   ToolbarButton,
   ToolbarSeparator,
 } from "../../../packages/ui";
-import { toolbarTrack } from "../../../packages/ui/lib/surface";
 
 function App() {
   const bold = signal(0);
@@ -20,11 +19,6 @@ function App() {
   const locked = signal(false);
   const share = signal(0);
   const marks = signal(false);
-  const track = computed(() => {
-    const value = toolbarTrack().backgroundColor;
-    return typeof value === "string" ? value : "gone";
-  });
-  const ink = computed(() => colors.foreground);
   return (
     <View style={{ gap: 12, padding: 16 }}>
       <Text>{() => `bold ${bold()}`}</Text>
@@ -33,10 +27,11 @@ function App() {
       <Text>{() => `locked ${locked() ? "yes" : "no"}`}</Text>
       <Text>{() => `share ${share()}`}</Text>
       <Text>{() => `marks ${marks() ? "on" : "off"}`}</Text>
-      <Text style={{ backgroundColor: colors.mutedForeground, color: ink() }}>
-        {() => `track ${track()}`}
-      </Text>
-      <Toolbar accessibilityLabel="Formatting">
+      <View
+        testID="track-swatch"
+        style={{ width: 1, height: 1, backgroundColor: surface("inset").style.backgroundColor }}
+      />
+      <Toolbar testID="formatting" accessibilityLabel="Formatting">
         <ToolbarGroup accessibilityLabel="Marks">
           <Button accessibilityLabel="Bold" variant="ghost" onPress={() => bold.set(bold() + 1)}>
             Bold

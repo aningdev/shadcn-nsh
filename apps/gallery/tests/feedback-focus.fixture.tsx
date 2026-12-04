@@ -5,7 +5,6 @@ import material from "../../../packages/theme/themes/material/index";
 import nshGallery from "../../../packages/theme/themes/nsh-gallery/index";
 import winui from "../../../packages/theme/themes/winui/index";
 import { Button, Calendar, Pagination, Slider } from "../../../packages/ui";
-import { focusRingClass } from "../../../packages/ui/lib/feedback";
 
 /**
  * A disabled slider, a pager's disabled ends and a disabled calendar day, under the build-time
@@ -33,7 +32,6 @@ function App() {
         <Button onPress={() => selectTheme(nshGallery)}>Gallery</Button>
       </View>
       <Text testID="theme">{() => `theme:${currentTheme() ?? "build-time"}`}</Text>
-      <Text testID="ring">{() => `ring:${focusRingClass()}`}</Text>
     </View>
   );
 }

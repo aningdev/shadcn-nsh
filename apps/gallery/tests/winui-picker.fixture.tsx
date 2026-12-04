@@ -15,10 +15,8 @@ import {
   SelectTrigger,
   TimeField,
 } from "../../../packages/ui";
-import { buttonTriggerFace } from "../../../packages/ui/lib/field-look";
 
 function App() {
-  const dump = (value: unknown) => JSON.stringify(value ?? null);
   return (
     <View style={{ gap: 8, padding: 12, width: 320 }}>
       <Select>
@@ -44,7 +42,6 @@ function App() {
         </ComboboxContent>
       </Combobox>
       <Text onPress={() => selectTheme(winui)}>WinUI</Text>
-      <Text>button={dump(buttonTriggerFace())}</Text>
     </View>
   );
 }

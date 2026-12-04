@@ -9,7 +9,7 @@ const find = (texts: string[], prefix: string) =>
  * redraws it on the next frame: no component keeps a value of its own. The drawn button is read
  * back for its height, its disabled fade and its label's ink: `app.viewStyle` reports a view's
  * fill, opacity and effective opacity only, so the corner radius and the edge width are asserted
- * at the roles both the button and `fieldFrame` read.
+ * at the roles both the button and the field read.
  */
 test("corners, strokes, heights and fades follow the theme's roles when the theme is switched", async () => {
   const app = await open("./theme-shape.fixture.tsx", { platform: "macos", colorScheme: "light" });

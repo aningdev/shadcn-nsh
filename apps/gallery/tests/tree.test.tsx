@@ -36,9 +36,9 @@ test("Right expands a Tree folder, and a disabled Tree takes no press", async ()
   expect(has(app.texts(), "selected=src")).toBe(true);
 });
 
-test("treeRowHeight is the row a tree draws: one step under the tallest height on either tier", async () => {
+test("a tree row is one step under the tallest height on either tier", async () => {
   const desktop = await open("./tree.fixture.tsx", { platform: "macos" });
-  expect(desktop.texts()).toContain("height 28");
+  expect(desktop.layout("id:row")?.height).toBe(28);
   const phone = await open("./tree.fixture.tsx", { platform: "ios" });
-  expect(phone.texts()).toContain("height 48");
+  expect(phone.layout("id:row")?.height).toBe(48);
 });

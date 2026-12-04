@@ -4,12 +4,6 @@ const triggers = ["select", "select-outline", "date", "time", "combobox"];
 
 const faces = (app: App) => triggers.map((id) => app.viewStyle(`id:${id}`)?.backgroundColor);
 
-function dumped(app: App, name: string): Record<string, unknown> {
-  const line = app.texts().find((text) => text.startsWith(`${name}=`));
-  if (!line) throw new Error(`missing ${name}`);
-  return JSON.parse(line.slice(name.length + 1));
-}
-
 for (const scheme of ["light", "dark"] as const) {
   test(`WinUI picker triggers rest as the standard button, ${scheme}`, async () => {
     const app = await open("./winui-picker.fixture.tsx", {
@@ -32,10 +26,7 @@ for (const scheme of ["light", "dark"] as const) {
     expect(faces(app)).toEqual(triggers.map(() => rest));
 
     // The time field's own view rests on the standard button's face.
-    const button = dumped(app, "button");
     expect(app.viewStyle("id:time")?.backgroundColor).toBe(rest);
-    expect(light ? button.borderBottomColor : button.borderTopColor).toBeDefined();
-    expect(JSON.stringify(button.boxShadow)).not.toContain('"inset":true');
 
     for (const id of triggers) {
       await app.hover(`id:${id}`);

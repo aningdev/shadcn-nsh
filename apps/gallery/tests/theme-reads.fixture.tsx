@@ -2,7 +2,7 @@
 // row, an item's icon tile, a refresh indicator's chip, the corners a card gets from `rounded`,
 // and a code block's title weight.
 
-import { rounded, selectTheme, shape } from "@shadcn-nsh/theme";
+import { metrics, rounded, selectTheme, shape } from "@shadcn-nsh/theme";
 import type { Bounds, Signal } from "nsh";
 import { createAnimatedValue, mount, signal, Text, View } from "nsh";
 
@@ -18,7 +18,6 @@ import {
   ItemMedia,
   RefreshIndicator,
 } from "../../../packages/ui";
-import { controlSize } from "../../../packages/ui/lib/sizes";
 
 function App() {
   const row = signal(-1);
@@ -32,7 +31,7 @@ function App() {
     };
   return (
     <View style={{ gap: 8, padding: 12 }}>
-      <Text>{`row-min=${controlSize.row}`}</Text>
+      <Text>{`row-min=${metrics.height.lg}`}</Text>
       <Text>{`row=${row()}`}</Text>
       <Text>{`tile=${tile()}`}</Text>
       {/* A card spreads `rounded(shape.container)`, which is where `borderCurve` comes from. */}

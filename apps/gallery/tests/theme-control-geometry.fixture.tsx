@@ -7,6 +7,7 @@ import {
   EDGE_WIDTH,
   faceColor,
   insetEdge,
+  metrics,
   outerEdge,
   selectTheme,
   stroke,
@@ -28,8 +29,6 @@ import {
   TabsList,
   TabsTrigger,
 } from "../../../packages/ui";
-import { CheckboxMark } from "../../../packages/ui/lib/choice";
-import { controlSize } from "../../../packages/ui/lib/sizes";
 
 /** The theme's rail fill (`rail.face`), resolved for the appearance in use. */
 const railFace = () => faceColor(activeSpec().controls.rail.face);
@@ -114,7 +113,7 @@ function App() {
       <Text>{`slider=${sliderLine()}`}</Text>
       <Text>{`choice=${choiceBox().box}|${choiceBox().face ?? "none"}|${control("indicator").dot(choiceBox().size).size}`}</Text>
       <Text>{`progress=${progressLine()}`}</Text>
-      <Text>{`line=${controlSize.tabs}|${stroke.hairline}`}</Text>
+      <Text>{`line=${metrics.height.md}|${stroke.hairline}`}</Text>
       {/* The sheet grabber is private to `sheet.tsx`: 36×5 in every theme. */}
       <Text>{`grabber=36x5`}</Text>
       <Text>{`calendar=${controlHeight.md}`}</Text>
@@ -152,7 +151,9 @@ function App() {
       <View testID="tabs-line-ink" style={{ width: 1, height: 1, backgroundColor: colors.line }} />
       <Switch accessibilityLabel="Track" />
       <Switch accessibilityLabel="Small track" size="sm" />
-      <CheckboxMark mark="check" />
+      <Checkbox accessibilityLabel="Mark" checked onChange={() => {}}>
+        Mark
+      </Checkbox>
       <RadioRing on />
       <Spinner diameter={40} tint={colors.brand} />
       <Button onPress={() => selectTheme(materialTheme)}>Material</Button>

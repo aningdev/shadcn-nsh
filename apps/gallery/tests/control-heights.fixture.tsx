@@ -1,6 +1,7 @@
 // A button, an icon button and a field at each size, with every built-in theme a press away, so a
 // test can read the heights the three draw on one theme and the next.
 import { selectTheme } from "@shadcn-nsh/theme";
+import { Heart } from "lucide";
 import { mount, View } from "nsh";
 
 import apple from "../../../packages/theme/themes/apple/index";
@@ -9,7 +10,6 @@ import shadcn from "../../../packages/theme/themes/shadcn/index";
 import solidGlass from "../../../packages/theme/themes/solid-glass/index";
 import winui from "../../../packages/theme/themes/winui/index";
 import { Button, IconButton, Input } from "../../../packages/ui";
-import { Heart } from "../../../packages/ui/lib/icons";
 
 function App() {
   return (

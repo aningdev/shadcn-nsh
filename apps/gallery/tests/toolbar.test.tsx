@@ -52,13 +52,6 @@ test("a disabled ToggleGroup locks every toggle in it", async () => {
   expect(app.shows("marks on")).toBe(false);
 });
 
-/** Channel 0–255 of a `#rrggbb` / `#rrggbbaa` color. */
-/** The lightness of the theme's `oklch()` colour, 0–1; a value the engine resolves, not a hex. */
-function lightness(color: string) {
-  const match = /^oklch\(\s*([\d.]+)/.exec(color);
-  return match ? Number(match[1]) : Number.NaN;
-}
-
 test("Toolbar ink follows the scheme, the track stays light-on-dark, and Site is a link", async () => {
   const app = await open("./toolbar.fixture.tsx");
   expect(app.count("role:link[Docs]")).toBe(1);
@@ -70,15 +63,15 @@ test("Toolbar ink follows the scheme, the track stays light-on-dark, and Site is
     await app.waitUntil(() => app.spanStyle("text:Bold").color.toLowerCase().startsWith(ink));
     const bold = app.spanStyle("text:Bold").color;
     const site = app.spanStyle("text:Docs").color;
-    const track = (app.texts().find((text) => text.startsWith("track ")) ?? "").slice(6);
+    const track = app.viewStyle("id:formatting")?.backgroundColor ?? "";
     tracks.push(track);
     // Ghost label is foreground. Off is that button, disabled, dimmed by disabledOpacity.
     expect(app.enabled("label:Off")).toBe(false);
     expect(bold.toLowerCase().startsWith(ink)).toBe(true);
     // Site is a link: primary ink, not the button's foreground, and it flips with the scheme.
     expect(site).not.toBe(bold);
-    // The track is the theme's own quiet fill: near-white in light, the dark step in dark.
-    expect(lightness(track) > 0.9).toBe(scheme === "light");
+    // The track is the theme's inset surface, drawn as the bar draws it.
+    expect(track).toBe(app.viewStyle("id:track-swatch")?.backgroundColor);
   }
   expect(tracks[0]).not.toBe(tracks[1]);
 });

@@ -1,3 +1,4 @@
+import { controlHeight } from "@shadcn-nsh/theme";
 import { mount, platform, signal, Text, View } from "nsh";
 import { Button as BaseButton } from "nsh/base";
 
@@ -15,7 +16,6 @@ import {
   OtpInput,
   TimeField,
 } from "../../../packages/ui";
-import { fieldLook, fieldSize } from "../../../packages/ui/lib/field-look";
 
 function App() {
   const text = signal("");
@@ -27,7 +27,6 @@ function App() {
   const off = signal(false);
   const start = signal("09:30");
   const errs = signal<{ message?: string }[] | undefined>(undefined);
-  const input = fieldLook();
   return (
     <View>
       <Input
@@ -72,7 +71,7 @@ function App() {
       <Text>{`code=${code()}`}</Text>
       <Text>{`done=${done()}`}</Text>
       <Text>{`desktop=${platform.desktop}`}</Text>
-      <Text>{`input=${input.style.minHeight ?? fieldSize.height}`}</Text>
+      <Text>{`input=${controlHeight.md}`}</Text>
       <Text>{`otp=${platform.desktop ? "36|44|18" : "44|52|20"}`}</Text>
       <Field invalid={bad()}>
         <FieldLabel>Card name</FieldLabel>

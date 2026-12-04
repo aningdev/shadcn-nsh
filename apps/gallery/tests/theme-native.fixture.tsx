@@ -2,8 +2,7 @@ import { selectTheme, surface } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 
 import { nativeTheme } from "../../../packages/theme/themes/native";
-import { Button } from "../../../packages/ui";
-import { PopIn } from "../../../packages/ui/lib/popup";
+import { Button, Popover, PopoverContent } from "../../../packages/ui";
 
 const glassKeys = (style: object) =>
   Object.keys(style)
@@ -19,10 +18,12 @@ function App() {
       <Text>{`glassEffect=${surface("glass").style.glassEffect ?? "none"}`}</Text>
       <Text>{`raisedEffect=${surface("raised").style.glassEffect ?? "none"}`}</Text>
       <Text>{`card=${glassKeys(surface("card").style)}|${JSON.stringify(surface("card").platformProps)}`}</Text>
-      {/* What a popover draws: PopIn spreads surface("overlay").platformProps and the surface's style. */}
-      <PopIn style={{ ...surface("overlay").style }}>
-        <Text>popover</Text>
-      </PopIn>
+      {/* What a popover draws: its panel wears surface("overlay")'s style and platform props. */}
+      <Popover defaultOpen>
+        <PopoverContent>
+          <Text>popover</Text>
+        </PopoverContent>
+      </Popover>
       <Button onPress={() => selectTheme(nativeTheme())}>Native</Button>
       <Button onPress={() => selectTheme(null)}>Build-time</Button>
     </View>

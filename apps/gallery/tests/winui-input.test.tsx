@@ -11,11 +11,9 @@ const fields = [
 
 const ground = (app: App, selector: string) => app.viewStyle(selector)?.backgroundColor;
 
-function dumped(app: App, name: string): Record<string, unknown> {
-  const line = app.texts().find((text) => text.startsWith(`${name}=`));
-  if (!line) throw new Error(`missing ${name}`);
-  return JSON.parse(line.slice(name.length + 1));
-}
+/** The value after a `key=` line the fixture prints. */
+const read = (texts: string[], prefix: string) =>
+  texts.find((line) => line.startsWith(prefix))?.slice(prefix.length) ?? "";
 
 const opened = (colorScheme: "light" | "dark") =>
   open("./winui-input.fixture.tsx", { platform: "windows", colorScheme, reducedMotion: true });
@@ -56,17 +54,6 @@ for (const scheme of ["light", "dark"] as const) {
       await app.hover(frame);
       expect(ground(app, frame)).toBe(hover);
     }
-
-    // The edge is a side color all round and the bottom its own: 1 point at rest, a 2-point
-    // accent with the keys, the corners drawn whole.
-    const idle = dumped(app, "rest");
-    const focused = dumped(app, "focus");
-    expect(idle.borderWidth).toBe(1);
-    expect(idle.borderBottomColor).toBeDefined();
-    expect(idle.borderBottomColor).not.toBe(idle.borderColor);
-    expect(focused.borderBottomWidth).toBe(2);
-    expect(focused.borderBottomColor).not.toBe(idle.borderBottomColor);
-    expect(focused.borderColor ?? idle.borderColor).toBe(idle.borderColor);
   });
 }
 
@@ -74,7 +61,7 @@ test("Gallery text fields rest on field.ground under the inset shade, and keep i
   const app = await opened("light");
   await app.setViewport(900, 1400);
   // `field.shade: "inset"` lends its shadow only: the ground is the theme's `field.ground`.
-  const stated = dumped(app, "ground") as unknown as string;
+  const stated = read(app.texts(), "ground=");
   for (const { frame } of fields) expect(ground(app, frame)).toBe(stated);
   const rest = fields.map(({ frame }) => ground(app, frame));
   for (const [index, { frame, keys }] of fields.entries()) {

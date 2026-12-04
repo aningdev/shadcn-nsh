@@ -2,15 +2,7 @@ import { colors, control, currentTheme, selectTheme, type AppTheme } from "@shad
 import { colorScheme, mount, signal, Text, View } from "nsh";
 
 import { shadcn } from "../../../packages/theme/themes/shadcn/index";
-import { Button, sliderFill } from "../../../packages/ui";
-
-/** A slider's run, as the page reads it out: the gradient it lays (its stops, with the aliases
- * already named), or the color under it when a theme states no gradient. */
-const run = () => {
-  const fill = sliderFill(0, 1);
-  if (typeof fill.backgroundImage === "string") return fill.backgroundImage;
-  return typeof fill.backgroundColor === "string" ? fill.backgroundColor : "none";
-};
+import { Button } from "../../../packages/ui";
 
 /** A slider's rail, as the page reads it out: its edge and its shade, joined where the theme
  * gives each, or `"none"` when the rail is flat. */
@@ -43,7 +35,6 @@ function App() {
   };
   return (
     <View>
-      <Text testID="run">{`run:${run()}`}</Text>
       <Text testID="rail">{`rail:${rail()}`}</Text>
       {/* The raised control, drawn: its fill is what a test reads back from the real component. */}
       <Button testID="raised" variant="secondary">
