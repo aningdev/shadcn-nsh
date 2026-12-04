@@ -5,10 +5,10 @@
 import { font } from "@shadcn-nsh/theme";
 import { mount, signal, Text, View } from "nsh";
 
-import { sectionSurface } from "@/packages/ui/lib/surface";
 import { Link } from "@/packages/ui/link";
 
 import { DemoPage } from "./kit";
+import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Split, ui } from "./stage";
 
 const visited = signal(new Set<string>());

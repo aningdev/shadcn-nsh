@@ -3,12 +3,11 @@
 // (Team locked), and the inspector holding both values beside the log of every change.
 import { mount, signal, Text, View } from "nsh";
 
-import { listRow, RowDivider, RowLabel } from "@/packages/ui/lib/rows";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 import { RadioGroupItem, RadioGroup } from "@/packages/ui/radio-group";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
-import { DemoCard, DemoPage, DemoSection } from "./kit";
+import { DemoCard, DemoPage, DemoSection, RowDivider, RowLabel } from "./kit";
+import { listRow, sectionSurface } from "./look";
 import { desktop, Log, Panel, Split, ui } from "./stage";
 
 const plans = [

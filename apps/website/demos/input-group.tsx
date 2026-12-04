@@ -1,4 +1,4 @@
-import { font } from "@shadcn-nsh/theme";
+import { controlHeight, font } from "@shadcn-nsh/theme";
 // The input group's scenes with this library's parts: a search field (a magnifier before the
 // control, a spinner while the query settles, a clear button after it, the matches under it), an
 // amount with its unit after it, a composer on a 22-point radius whose plus opens a menu and whose
@@ -23,9 +23,9 @@ import {
 } from "lucide";
 import { cleanup, mount, signal, Text, View } from "nsh";
 
+import { Icon } from "@/packages/ui";
 import { Bubble, BubbleContent } from "@/packages/ui/bubble";
-import { buttonGlyph, RoundButton, roundButtonGlyph } from "@/packages/ui/button";
-import { grownFieldHeight } from "@/packages/ui/input";
+import { RoundButton } from "@/packages/ui/button";
 import {
   InputGroup,
   InputGroupAddon,
@@ -35,8 +35,6 @@ import {
   InputGroupTextarea,
 } from "@/packages/ui/input-group";
 import { Kbd, KbdGroup } from "@/packages/ui/kbd";
-import { Icon } from "@/packages/ui/lib/icons";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/packages/ui/menu";
 import { Message, MessageAvatar, MessageContent } from "@/packages/ui/message";
 import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
@@ -44,7 +42,15 @@ import { Pressable } from "@/packages/ui/pressable";
 import { Spinner } from "@/packages/ui/spinner";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
+import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Split, ui } from "./stage";
+
+/** The room a composer's text keeps above and below itself: the field's own padding, twice. */
+const COMPOSER_PAD = 16;
+
+/** How tall the composer is for the text it reports: the text plus its padding, five rows at most. */
+const composerHeight = (content: number): number =>
+  Math.min(content + COMPOSER_PAD, 5 * controlHeight.md);
 
 /** What the search field finds: a stub, as in an app that has the list in memory. */
 const cities = [
@@ -220,9 +226,8 @@ function App() {
                     size="icon-xs"
                     accessibilityLabel="Clear the search"
                     onPress={clearSearch}
-                  >
-                    <Icon icon={CircleX} {...buttonGlyph("ghost", { size: "sm" })} />
-                  </InputGroupButton>
+                    icon={CircleX}
+                  />
                 </If>
               </InputGroupAddon>
             </InputGroup>
@@ -336,7 +341,7 @@ function App() {
                   say("message", value);
                 }}
                 onContentSizeChange={({ size }) => grown.set(size.height)}
-                style={grown() > 0 ? { height: grownFieldHeight(grown(), 5) } : undefined}
+                style={grown() > 0 ? { height: composerHeight(grown()) } : undefined}
                 placeholder="Ask anything"
                 accessibilityLabel="Message"
                 submitBehavior={desktop ? "submit" : "newline"}
@@ -358,9 +363,8 @@ function App() {
                         transitionDuration: 200,
                         transitionTimingFunction: "ease-out",
                       }}
-                    >
-                      <Icon icon={Plus} {...roundButtonGlyph("secondary", { size: "sm" })} />
-                    </RoundButton>
+                      icon={Plus}
+                    />
                   </PopoverTrigger>
                   <PopoverContent placement="top" offset={10} width={200} compact>
                     <Pressable
@@ -401,9 +405,8 @@ function App() {
                       accessibilityLabel="Send"
                       disabled={message().trim().length === 0}
                       onPress={send}
-                    >
-                      <Icon icon={Send} {...roundButtonGlyph("default", { size: "sm" })} />
-                    </RoundButton>
+                      icon={Send}
+                    />
                   }
                 >
                   <RoundButton
@@ -413,9 +416,8 @@ function App() {
                       stop();
                       log("reply stopped");
                     }}
-                  >
-                    <Icon icon={Square} {...roundButtonGlyph("default", { size: "sm" })} />
-                  </RoundButton>
+                    icon={Square}
+                  />
                 </If>
               </InputGroupAddon>
             </InputGroup>
@@ -470,18 +472,14 @@ function App() {
           <InputGroup>
             <InputGroupInput placeholder="Filter the list" accessibilityLabel="Filter the list" />
             <InputGroupAddon align="inline-end">
-              <InputGroupButton size="xs" accessibilityLabel="Apply the filter">
-                <Icon icon={Search} {...buttonGlyph("ghost", { size: "sm" })} />
-              </InputGroupButton>
-              <InputGroupButton size="sm" accessibilityLabel="Clear the filter">
-                <Icon icon={X} {...buttonGlyph("ghost", { size: "default" })} />
-              </InputGroupButton>
-              <InputGroupButton size="icon-xs" accessibilityLabel="Copy the filter">
-                <Icon icon={CircleX} {...buttonGlyph("ghost", { size: "sm" })} />
-              </InputGroupButton>
-              <InputGroupButton size="icon-sm" accessibilityLabel="Save the filter">
-                <Icon icon={Send} {...buttonGlyph("ghost", { size: "default" })} />
-              </InputGroupButton>
+              <InputGroupButton size="xs" accessibilityLabel="Apply the filter" icon={Search} />
+              <InputGroupButton size="sm" accessibilityLabel="Clear the filter" icon={X} />
+              <InputGroupButton
+                size="icon-xs"
+                accessibilityLabel="Copy the filter"
+                icon={CircleX}
+              />
+              <InputGroupButton size="icon-sm" accessibilityLabel="Save the filter" icon={Send} />
             </InputGroupAddon>
           </InputGroup>
         </DemoSection>
@@ -605,9 +603,8 @@ function App() {
                 size="icon-xs"
                 accessibilityLabel="Copy the code"
                 onPress={() => log("code copied")}
-              >
-                <Icon icon={Copy} {...buttonGlyph("ghost", { size: "sm" })} />
-              </InputGroupButton>
+                icon={Copy}
+              />
             </InputGroupAddon>
             <InputGroupTextarea
               value={code()}

@@ -5,12 +5,11 @@
 import type { JSX } from "nsh";
 import { mount, signal, Text, View } from "nsh";
 
-import { listRow, RowLabel } from "@/packages/ui/lib/rows";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 import { NumberInput } from "@/packages/ui/number-input";
 import { Switch } from "@/packages/ui/switch";
 
-import { DemoPage } from "./kit";
+import { DemoPage, RowLabel } from "./kit";
+import { listRow, sectionSurface } from "./look";
 import { desktop, Log, Panel, plainRow, Split, ui } from "./stage";
 
 const show = (v: number | null) => (v === null ? "null" : `${v}`);

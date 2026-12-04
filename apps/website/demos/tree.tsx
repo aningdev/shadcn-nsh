@@ -4,10 +4,10 @@
 import { mount, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 import { Tree, TreeRow, type TreeItem, type TreeRef } from "@/packages/ui/tree";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
+import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Split, ui, wide } from "./stage";
 
 // A project's files: folders that open with their chevron, files, sizes at the end, a folder the

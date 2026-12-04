@@ -2,13 +2,14 @@
 // library's DiffView: a Rust file changed in two places, reverted or kept a change at a time, with
 // the layout, the inline style and the stats in the inspector. The chips over a change are the
 // shared look's, in the tone of the row they sit on.
+import { type Tone } from "@shadcn-nsh/theme";
 import { mount, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import { DiffHunkActions, DiffView, diffHunkTone, type DiffViewRef } from "@/packages/ui/diff-view";
-import { sectionSurface } from "@/packages/ui/lib/surface";
+import { DiffHunkActions, DiffView, type DiffViewRef } from "@/packages/ui/diff-view";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
+import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Segmented, Split, ui, wide } from "./stage";
 
 const OLD = `fn greet(name: &str) -> String {
@@ -34,6 +35,16 @@ fn main() {
     }
 }
 `;
+
+/** The tone of the actions over a change: in the unified layout, a row that removes reads as
+ * danger and one that adds as success; split, the new side says which. */
+function hunkTone(
+  hunk: { oldLines: number; newLines: number },
+  layout: "split" | "unified",
+): Tone | undefined {
+  if (layout === "unified") return hunk.oldLines > 0 ? "destructive" : "success";
+  return hunk.newLines > 0 ? "success" : undefined;
+}
 
 // The texts are the app's: a change reverted or kept is reported (`onChange`) and set back as
 // `oldValue` and `newValue`.
@@ -114,7 +125,7 @@ function App() {
               <DiffHunkActions
                 index={hunk.index}
                 iconOnly={!wide()}
-                tone={diffHunkTone(hunk, layout())}
+                tone={hunkTone(hunk, layout())}
                 onRevert={() => diff?.revertHunk(hunk.index)}
                 onKeep={() => diff?.acceptHunk(hunk.index)}
               />

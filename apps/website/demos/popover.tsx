@@ -7,9 +7,9 @@ import { alpha, feedback } from "@shadcn-nsh/theme";
 import { Code, Ellipsis } from "lucide";
 import { mount, signal, Text, View } from "nsh";
 
-import { avatarIdentity } from "@/packages/ui/avatar";
+import { Icon } from "@/packages/ui";
+import { Avatar } from "@/packages/ui/avatar";
 import { Button } from "@/packages/ui/button";
-import { Icon } from "@/packages/ui/lib/icons";
 import {
   Popover,
   PopoverContent,
@@ -45,7 +45,6 @@ function App() {
     (name: string) =>
     ({ open, reason }: { open: boolean; reason: PopoverOpenChangeReason }) =>
       events.set([`${name} ${open ? "opened" : "closed"} · ${reason}`, ...events()].slice(0, 6));
-  const ada = avatarIdentity("Ada Lovelace");
   const hoverProps = () => ({
     openOnHover: true,
     openDelay: openDelay(),
@@ -79,20 +78,7 @@ function App() {
       </PopoverTrigger>
       <PopoverContent width={240}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-          <View
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: 20,
-              borderWidth: 1,
-              borderColor: ada.border,
-              backgroundColor: ada.background,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Text style={{ fontSize: 15, fontWeight: "600", color: ada.foreground }}>AL</Text>
-          </View>
+          <Avatar name="Ada Lovelace" style={{ width: 40, height: 40 }} />
           <View style={{ flex: 1, gap: 2 }}>
             <Text style={{ fontSize: 15, fontWeight: "600", color: ui().text }}>Ada Lovelace</Text>
             <Text style={{ fontSize: 12, color: ui().muted }}>Analyst · Engines</Text>

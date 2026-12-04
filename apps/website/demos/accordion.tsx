@@ -10,10 +10,9 @@ import {
   AccordionPanel,
   AccordionTrigger,
 } from "@/packages/ui/accordion";
-import { controlSize } from "@/packages/ui/lib/sizes";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 
 import { DemoPage } from "./kit";
+import { controlSize, sectionSurface } from "./look";
 import { desktop, Log, Panel, Segmented, Split, ui } from "./stage";
 
 const FAQ: { value: string; question: string; answer: string; disabled?: boolean }[] = [

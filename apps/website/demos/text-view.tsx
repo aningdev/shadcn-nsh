@@ -7,10 +7,10 @@ import { cleanup, Image, mount, signal, Text, View } from "nsh";
 import { Button } from "@/packages/ui/button";
 import { ImageViewer, type ImageViewerImage } from "@/packages/ui/image-viewer";
 import { Input } from "@/packages/ui/input";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 import { TextView } from "@/packages/ui/text-view";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
+import { sectionSurface } from "./look";
 import { photoUrl } from "./photos";
 import { desktop, ui } from "./stage";
 

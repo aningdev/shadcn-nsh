@@ -2,14 +2,15 @@
 // conversation with avatars, a group from one sender under a name, a reply that streams and can be
 // stopped, a turn that fails and is retried, the rating a reply carries, and the actions under it.
 // Pressing an action writes to the log beside it.
+import { iconSize } from "@shadcn-nsh/theme";
 import { AlertCircle, Bot, Check, Copy, RefreshCcw, Square, ThumbsDown, ThumbsUp } from "lucide";
 import { cleanup, Clipboard, mount, signal, Text, View } from "nsh";
 
-import { Alert, ALERT_ICON, AlertDescription, AlertTitle } from "@/packages/ui/alert";
+import { Icon } from "@/packages/ui";
+import { Alert, AlertDescription, AlertTitle } from "@/packages/ui/alert";
 import { Badge } from "@/packages/ui/badge";
 import { Bubble, BubbleContent, BubbleReactions } from "@/packages/ui/bubble";
-import { Button, IconButton, iconButtonGlyph } from "@/packages/ui/button";
-import { Icon } from "@/packages/ui/lib/icons";
+import { Button, IconButton } from "@/packages/ui/button";
 import {
   Message,
   MessageAvatar,
@@ -286,7 +287,7 @@ function App() {
                 </If>
                 <If when={turn() === "failed"}>
                   <Alert variant="destructive" style={{ width: "100%" }}>
-                    <Icon icon={AlertCircle} size={ALERT_ICON} tint={ui().danger} />
+                    <Icon icon={AlertCircle} size={iconSize.md} tint={ui().danger} />
                     <AlertTitle>The reply failed</AlertTitle>
                     <AlertDescription>
                       <View style={{ alignItems: "flex-start", gap: 10 }}>

@@ -5,11 +5,14 @@ import { createAnimatedValue, mount, Scroll, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { Item, ItemContent, ItemGroup, ItemTitle } from "@/packages/ui/item";
-import { sectionSurface } from "@/packages/ui/lib/surface";
-import { RefreshIndicator, REFRESH_INDICATOR_HEIGHT } from "@/packages/ui/refresh-indicator";
+import { RefreshIndicator } from "@/packages/ui/refresh-indicator";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
+import { sectionSurface } from "./look";
 import { desktop, insetSurface, Segmented, ui } from "./stage";
+
+/** The room a pull keeps above the list: the indicator's height, and the pull that refreshes. */
+const PULL_ROOM = 72;
 
 const ROWS = [
   "Inbox",
@@ -62,7 +65,7 @@ function Reload() {
           refreshing={refreshing()}
           onRefresh={refresh}
           pullValue={pull}
-          refreshIndicator={custom() ? { height: REFRESH_INDICATOR_HEIGHT } : undefined}
+          refreshIndicator={custom() ? { height: PULL_ROOM } : undefined}
         >
           <ItemGroup>
             <Each of={ROWS}>
@@ -88,8 +91,8 @@ function Reload() {
 const STEPS = [
   { label: "Just begun", pull: 24, refreshing: false },
   { label: "Halfway", pull: 36, refreshing: false },
-  { label: "Release to refresh", pull: 72, refreshing: false },
-  { label: "Refreshing", pull: 72, refreshing: true },
+  { label: "Release to refresh", pull: PULL_ROOM, refreshing: false },
+  { label: "Refreshing", pull: PULL_ROOM, refreshing: true },
 ] as const;
 
 function Steps() {
@@ -100,7 +103,7 @@ function Steps() {
           const pull = createAnimatedValue(step().pull);
           return (
             <View style={{ alignItems: "center", gap: 6 }}>
-              <View style={{ width: 120, height: 72, ...insetSurface() }}>
+              <View style={{ width: 120, height: PULL_ROOM, ...insetSurface() }}>
                 <RefreshIndicator pull={pull} refreshing={step().refreshing} />
               </View>
               <Text style={{ color: ui().muted, fontSize: 12 }}>{step().label}</Text>

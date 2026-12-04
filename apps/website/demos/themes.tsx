@@ -6,6 +6,7 @@ import { activeTheme, chart, colors, shape } from "@shadcn-nsh/theme";
 import type { JSX } from "nsh";
 import { mount, signal, Text, View } from "nsh";
 
+import { ProgressiveBlur, ThemeTransition, ThemedSurface } from "@/packages/ui";
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
 import {
@@ -18,8 +19,6 @@ import {
 } from "@/packages/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/packages/ui/dialog";
 import { Input } from "@/packages/ui/input";
-import { ThemeTransition } from "@/packages/ui/lib/motion";
-import { ProgressiveBlur, ThemedSurface } from "@/packages/ui/lib/surface";
 import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
 import { Progress } from "@/packages/ui/progress";
 import { Slider } from "@/packages/ui/slider";

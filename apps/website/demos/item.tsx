@@ -7,6 +7,7 @@ import { colors, stroke } from "@shadcn-nsh/theme";
 import { Bell, Image as ImageIcon } from "lucide";
 import { List, mount, Text, View } from "nsh";
 
+import { Icon } from "@/packages/ui";
 import { Avatar } from "@/packages/ui/avatar";
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
@@ -22,11 +23,10 @@ import {
   ItemSeparator,
   ItemTitle,
 } from "@/packages/ui/item";
-import { Icon } from "@/packages/ui/lib/icons";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 
 import { type Contact, type ContactHeading, contactRows } from "./contacts";
 import { DemoCard, DemoPage, DemoSection } from "./kit";
+import { sectionSurface } from "./look";
 import { ui } from "./stage";
 
 const { rows: contacts, headings } = contactRows();

@@ -1,19 +1,16 @@
 // shadcn's button-group scenes with this library's parts: a row of outline buttons joined into
 // one control, a column of them, a row of filled buttons divided by separators, a text addon,
 // and a split button (a main action, a hairline, and the menu or icon button).
+import { colors, iconSize } from "@shadcn-nsh/theme";
 import { ArrowLeft, ArrowRight, ChevronDown, Plus } from "lucide";
 import { mount, Text } from "nsh";
 
-import { Button, buttonGlyph, buttonLabel } from "@/packages/ui/button";
-import {
-  ButtonGroup,
-  ButtonGroupSeparator,
-  ButtonGroupText,
-  buttonGroupItem,
-} from "@/packages/ui/button-group";
-import { Icon } from "@/packages/ui/lib/icons";
+import { Icon } from "@/packages/ui";
+import { Button } from "@/packages/ui/button";
+import { ButtonGroup, ButtonGroupSeparator, ButtonGroupText } from "@/packages/ui/button-group";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
+import { groupJoin } from "./look";
 import { ui } from "./stage";
 
 function App() {
@@ -26,28 +23,28 @@ function App() {
       <DemoCard>
         <DemoSection title="A row">
           <ButtonGroup>
-            <Button variant="outline" icon={ArrowLeft} style={buttonGroupItem("first")}>
+            <Button variant="outline" icon={ArrowLeft} style={groupJoin("first")}>
               Back
             </Button>
-            <Button variant="outline" style={buttonGroupItem("middle")}>
+            <Button variant="outline" style={groupJoin("middle")}>
               Archive
             </Button>
-            <Button variant="outline" style={buttonGroupItem("last")}>
-              <Text style={buttonLabel("outline")}>Next</Text>
-              <Icon icon={ArrowRight} {...buttonGlyph("outline")} />
+            <Button variant="outline" style={groupJoin("last")}>
+              Next
+              <Icon icon={ArrowRight} size={iconSize.md} tint={colors.foreground} />
             </Button>
           </ButtonGroup>
         </DemoSection>
 
         <DemoSection title="A column">
           <ButtonGroup orientation="vertical">
-            <Button variant="outline" style={buttonGroupItem("first")}>
+            <Button variant="outline" style={groupJoin("first")}>
               Copy the path
             </Button>
-            <Button variant="outline" style={buttonGroupItem("middle")}>
+            <Button variant="outline" style={groupJoin("middle")}>
               Open in a new window
             </Button>
-            <Button variant="outline" style={buttonGroupItem("last")}>
+            <Button variant="outline" style={groupJoin("last")}>
               Reveal in the file manager
             </Button>
           </ButtonGroup>
@@ -55,15 +52,15 @@ function App() {
 
         <DemoSection title="With a separator">
           <ButtonGroup>
-            <Button variant="secondary" style={buttonGroupItem("first")}>
+            <Button variant="secondary" style={groupJoin("first")}>
               Cut
             </Button>
             <ButtonGroupSeparator />
-            <Button variant="secondary" style={buttonGroupItem("middle")}>
+            <Button variant="secondary" style={groupJoin("middle")}>
               Copy
             </Button>
             <ButtonGroupSeparator />
-            <Button variant="secondary" style={buttonGroupItem("last")}>
+            <Button variant="secondary" style={groupJoin("last")}>
               Paste
             </Button>
           </ButtonGroup>
@@ -71,8 +68,8 @@ function App() {
 
         <DemoSection title="With a text addon">
           <ButtonGroup>
-            <ButtonGroupText style={buttonGroupItem("first")}>Path</ButtonGroupText>
-            <Button variant="outline" style={buttonGroupItem("last")}>
+            <ButtonGroupText style={groupJoin("first")}>Path</ButtonGroupText>
+            <Button variant="outline" style={groupJoin("last")}>
               Copy
             </Button>
           </ButtonGroup>
@@ -80,42 +77,39 @@ function App() {
 
         <DemoSection title="Split button">
           <ButtonGroup>
-            <Button variant="default" style={buttonGroupItem("first")}>
+            <Button variant="default" style={groupJoin("first")}>
               Save
             </Button>
             <ButtonGroupSeparator />
             <Button
               variant="default"
               accessibilityLabel="More save options"
-              style={buttonGroupItem("last")}
-            >
-              <Icon icon={ChevronDown} {...buttonGlyph("default")} />
-            </Button>
+              style={groupJoin("last")}
+              icon={ChevronDown}
+            />
           </ButtonGroup>
           <ButtonGroup>
-            <Button variant="secondary" style={buttonGroupItem("first")}>
+            <Button variant="secondary" style={groupJoin("first")}>
               Export
             </Button>
             <ButtonGroupSeparator />
             <Button
               variant="secondary"
               accessibilityLabel="More export options"
-              style={buttonGroupItem("last")}
-            >
-              <Icon icon={Plus} {...buttonGlyph("secondary")} />
-            </Button>
+              style={groupJoin("last")}
+              icon={Plus}
+            />
           </ButtonGroup>
           <ButtonGroup>
-            <Button variant="outline" style={buttonGroupItem("first")}>
+            <Button variant="outline" style={groupJoin("first")}>
               Follow
             </Button>
             <Button
               variant="outline"
               accessibilityLabel="More follow options"
-              style={buttonGroupItem("last")}
-            >
-              <Icon icon={ChevronDown} {...buttonGlyph("outline")} />
-            </Button>
+              style={groupJoin("last")}
+              icon={ChevronDown}
+            />
           </ButtonGroup>
         </DemoSection>
       </DemoCard>

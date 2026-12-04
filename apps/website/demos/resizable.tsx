@@ -4,10 +4,10 @@
 // sizes, the console's visibility and the resize events.
 import { mount, signal, Text, View } from "nsh";
 
-import { sectionSurface } from "@/packages/ui/lib/surface";
 import { ResizablePanel, ResizablePanelGroup } from "@/packages/ui/resizable";
 
 import { DemoPage } from "./kit";
+import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Segmented, Split, ui, wide } from "./stage";
 
 // The handles take the shared look: a hairline that stays as it is, and a thumb on it, a pill that

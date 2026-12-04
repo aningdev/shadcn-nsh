@@ -5,9 +5,8 @@
 import { Redo2, Undo2 } from "lucide";
 import { mount, signal, Text, View } from "nsh";
 
-import { Button, buttonGlyph } from "@/packages/ui/button";
-import { Icon } from "@/packages/ui/lib/icons";
-import { sectionSurface, toolbarTrack } from "@/packages/ui/lib/surface";
+import { Icon } from "@/packages/ui";
+import { Button } from "@/packages/ui/button";
 import {
   Menu,
   MenuCheckboxItem,
@@ -18,17 +17,17 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "@/packages/ui/menu";
-import { Toggle, ToggleGroup, toggleLabel } from "@/packages/ui/toggle";
+import { Toggle, ToggleGroup } from "@/packages/ui/toggle";
 import {
   Toolbar,
   ToolbarGroup,
   ToolbarButton,
   ToolbarOverflow,
   ToolbarSeparator,
-  toolbarRule,
 } from "@/packages/ui/toolbar";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
+import { labelInk, sectionSurface, toolbarTrack } from "./look";
 import { desktop, Log, Segmented, Split, ui, wide } from "./stage";
 
 type Mark = "bold" | "italic" | "underline";
@@ -131,7 +130,7 @@ function App() {
   // focus ring; its glyph muted until it is on. A command (undo, clear) is a `Button` in the
   // same look.
   const glyph = (text: string, active: () => boolean) => (
-    <Text style={{ ...toggleLabel(active), fontWeight: "600" }}>{text}</Text>
+    <Text style={{ ...labelInk(active()), fontWeight: "600" }}>{text}</Text>
   );
 
   return (
@@ -161,20 +160,16 @@ function App() {
           <ToolbarGroup accessibilityLabel="History">
             <Button
               variant="ghost"
+              icon={Undo2}
               accessibilityLabel="Undo"
               disabled={history().length === 0}
               onPress={() => {
                 history.set(history().slice(0, -1));
                 log("Undo");
               }}
-            >
-              <Icon
-                icon={Undo2}
-                {...buttonGlyph("ghost", { disabled: () => history().length === 0 })}
-              />
-            </Button>
+            />
           </ToolbarGroup>
-          <ToolbarSeparator style={toolbarRule()} />
+          <ToolbarSeparator />
           <ToggleGroup inset={false}>
             {marks.map((m) => (
               <Toggle
@@ -189,7 +184,7 @@ function App() {
               </Toggle>
             ))}
           </ToggleGroup>
-          <ToolbarSeparator style={toolbarRule()} />
+          <ToolbarSeparator />
           <ToolbarGroup accessibilityLabel="Alignment" style={{ gap: 2 }}>
             {aligns.map((a) => (
               <Toggle
@@ -227,7 +222,7 @@ function App() {
                 {glyph(t.glyph, () => tool() === t.id)}
               </Toggle>
             ))}
-            <ToolbarSeparator style={toolbarRule(true)} />
+            <ToolbarSeparator />
             <Button
               variant="ghost"
               accessibilityLabel="Clear canvas"
@@ -276,28 +271,20 @@ function App() {
             <ToolbarGroup accessibilityLabel="History">
               <Button
                 variant="ghost"
+                icon={Undo2}
                 accessibilityLabel="Undo"
                 disabled={past().length === 0}
                 onPress={undo}
-              >
-                <Icon
-                  icon={Undo2}
-                  {...buttonGlyph("ghost", { disabled: () => past().length === 0 })}
-                />
-              </Button>
+              />
               <Button
                 variant="ghost"
+                icon={Redo2}
                 accessibilityLabel="Redo"
                 disabled={future().length === 0}
                 onPress={redo}
-              >
-                <Icon
-                  icon={Redo2}
-                  {...buttonGlyph("ghost", { disabled: () => future().length === 0 })}
-                />
-              </Button>
+              />
             </ToolbarGroup>
-            <ToolbarSeparator style={toolbarRule()} />
+            <ToolbarSeparator />
             <Menu open={blockOpen()} onOpenChange={({ open }) => blockOpen.set(open)}>
               <MenuTrigger>
                 <Button
@@ -305,16 +292,16 @@ function App() {
                   expanded={blockOpen()}
                   accessibilityLabel={`Block: ${doc().block}`}
                 >
-                  <Text style={{ ...toggleLabel(blockOpen), fontSize: 14 }}>
+                  <Text style={{ ...labelInk(blockOpen()), fontSize: 14 }}>
                     {blocks.find((b) => b.value === doc().block)!.glyph}
                   </Text>
                   <If when={wide()}>
-                    <Text style={toggleLabel(blockOpen)}>{doc().block}</Text>
+                    <Text style={labelInk(blockOpen())}>{doc().block}</Text>
                   </If>
                   <Text
                     style={{
                       fontSize: 9,
-                      color: blockOpen() ? toggleLabel(blockOpen).color : ui().faint,
+                      color: blockOpen() ? ui().text : ui().faint,
                     }}
                   >
                     {blockOpen() ? "▴" : "▾"}
@@ -334,7 +321,7 @@ function App() {
                 ))}
               </MenuContent>
             </Menu>
-            <ToolbarSeparator style={toolbarRule()} />
+            <ToolbarSeparator />
             <ToggleGroup inset={false}>
               {marks.map((m) => (
                 <Toggle
@@ -355,7 +342,7 @@ function App() {
                 </Toggle>
               ))}
             </ToggleGroup>
-            <ToolbarSeparator style={toolbarRule()} />
+            <ToolbarSeparator />
             <ToolbarGroup accessibilityLabel="Alignment" style={{ gap: 2 }}>
               {aligns.map((a) => (
                 <Toggle
@@ -418,15 +405,11 @@ function App() {
                 >
                   <Button
                     variant="ghost"
+                    icon={Undo2}
                     accessibilityLabel="Undo"
                     disabled={past().length === 0}
                     onPress={undo}
-                  >
-                    <Icon
-                      icon={Undo2}
-                      {...buttonGlyph("ghost", { disabled: () => past().length === 0 })}
-                    />
-                  </Button>
+                  />
                 </ToolbarButton>
                 <ToolbarButton
                   priority={3}
@@ -438,15 +421,11 @@ function App() {
                 >
                   <Button
                     variant="ghost"
+                    icon={Redo2}
                     accessibilityLabel="Redo"
                     disabled={future().length === 0}
                     onPress={redo}
-                  >
-                    <Icon
-                      icon={Redo2}
-                      {...buttonGlyph("ghost", { disabled: () => future().length === 0 })}
-                    />
-                  </Button>
+                  />
                 </ToolbarButton>
               </ToolbarGroup>
               <ToolbarButton foldable={false}>
@@ -460,15 +439,13 @@ function App() {
                       expanded={overflowBlockOpen()}
                       accessibilityLabel={`Block: ${doc().block}`}
                     >
-                      <Text style={{ ...toggleLabel(overflowBlockOpen), fontSize: 14 }}>
+                      <Text style={{ ...labelInk(overflowBlockOpen()), fontSize: 14 }}>
                         {blocks.find((b) => b.value === doc().block)!.glyph}
                       </Text>
                       <Text
                         style={{
                           fontSize: 9,
-                          color: overflowBlockOpen()
-                            ? toggleLabel(overflowBlockOpen).color
-                            : ui().faint,
+                          color: overflowBlockOpen() ? ui().text : ui().faint,
                         }}
                       >
                         {overflowBlockOpen() ? "▴" : "▾"}

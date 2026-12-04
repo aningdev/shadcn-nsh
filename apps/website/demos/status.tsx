@@ -5,11 +5,10 @@ import { type Tone } from "@shadcn-nsh/theme";
 import { mount, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import { RowLabel } from "@/packages/ui/lib/rows";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 import { Status } from "@/packages/ui/status";
 
-import { DemoPage } from "./kit";
+import { DemoPage, RowLabel } from "./kit";
+import { sectionSurface } from "./look";
 import { Chips, Log, Panel, plainRow, Split, ui } from "./stage";
 
 const TONES: Tone[] = ["neutral", "accent", "info", "warning", "success", "destructive"];

@@ -5,12 +5,12 @@
 import { mount, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuTrigger } from "@/packages/ui/menu";
 import { Pagination, paginationArrows, type PaginationItemState } from "@/packages/ui/pagination";
 import { Toggle } from "@/packages/ui/toggle";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
+import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Segmented, Split, ui, wide } from "./stage";
 
 // Five pages show in a narrow frame, seven in a wide one.

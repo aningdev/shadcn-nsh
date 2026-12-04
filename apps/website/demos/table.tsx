@@ -3,7 +3,6 @@
 // them, in the table's own card on a stage.
 import { mount, Text } from "nsh";
 
-import { controlSize } from "@/packages/ui/lib/sizes";
 import {
   Table,
   TableBody,
@@ -16,6 +15,7 @@ import {
 } from "@/packages/ui/table";
 
 import { DemoPage } from "./kit";
+import { controlSize } from "./look";
 import { Stage, wide } from "./stage";
 
 // A few rows the app writes out: the parts give screen readers a table, the look gives it its

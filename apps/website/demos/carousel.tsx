@@ -10,6 +10,7 @@ import { alpha, colors } from "@shadcn-nsh/theme";
 import { Pause, Play } from "lucide";
 import { cleanup, effect, Image, mount, reduceMotion, signal, Text, token, View } from "nsh";
 
+import { Icon } from "@/packages/ui";
 import { IconButton } from "@/packages/ui/button";
 import {
   Carousel,
@@ -21,7 +22,6 @@ import {
   CarouselPaginationItem,
   CarouselPrevious,
 } from "@/packages/ui/carousel";
-import { Icon } from "@/packages/ui/lib/icons";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { photoUrl, type PhotoName } from "./photos";

@@ -8,10 +8,10 @@ import type { JSX } from "nsh";
 import { Image, mount, signal, Text, View } from "nsh";
 import { ColorPicker } from "nsh/base";
 
-import { ColorPanel, ColorPopover, inkOn, type ColorFormat } from "@/packages/ui/color-picker";
-import { sectionSurface } from "@/packages/ui/lib/surface";
+import { ColorPanel, ColorPopover, type ColorFormat } from "@/packages/ui/color-picker";
 
 import { DemoPage } from "./kit";
+import { sectionSurface } from "./look";
 import { photoUrl } from "./photos";
 import { desktop, insetSurface, Log, Panel, Split, ui } from "./stage";
 
@@ -26,6 +26,37 @@ const SWATCHES = [
   "#8b5cf6", // color: a swatch the user picks, not the interface's
   "#ec4899", // color: a swatch the user picks, not the interface's
 ];
+
+/** Ink that reads on a colour the user picked (not the theme's): black on a light one, white on
+ * a dark one — the picker's field writes hex, `rgb(…)` or `oklch(…)`. */
+function inkOn(value: string): string {
+  const brightness = brightnessOf(value);
+  return brightness > 140 ? "black" : "white"; // color: ink over the user's own colour
+}
+
+/** How bright a colour is, 0–255: its channels, from whichever format the picker's field wrote. */
+function brightnessOf(value: string): number {
+  const text = value.trim();
+  const oklch = /^oklch\(\s*([\d.]+)(%?)/i.exec(text);
+  if (oklch) {
+    // Its own lightness, 0 to 1 (a percentage with the sign).
+    const lightness = Number(oklch[1]) / (oklch[2] === "%" ? 100 : 1);
+    return lightness * 255;
+  }
+  const hex = /^#([0-9a-f]{3,8})$/i.exec(text);
+  const rgb = /^rgba?\(([^)]+)\)$/i.exec(text);
+  const [r, g, b] = hex
+    ? hex[1].length <= 4
+      ? [...hex[1].slice(0, 3)].map((c) => Number.parseInt(c + c, 16))
+      : [0, 2, 4].map((i) => Number.parseInt(hex[1].slice(i, i + 2), 16))
+    : rgb
+      ? rgb[1]
+          .split(/[\s,/]+/)
+          .slice(0, 3)
+          .map(Number)
+      : [255, 255, 255];
+  return 0.299 * r + 0.587 * g + 0.114 * b;
+}
 
 /** A label over its control, a quieter line under the label. */
 function Field(props: { label: string; detail: string; children: JSX.Element }) {

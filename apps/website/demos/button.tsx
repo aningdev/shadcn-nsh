@@ -5,20 +5,12 @@
 import { Play, Plus, Save, Search, Star, Trash } from "lucide";
 import { mount, signal, Text, View } from "nsh";
 
-import {
-  Button,
-  IconButton,
-  iconButtonGlyph,
-  RoundButton,
-  roundButtonGlyph,
-} from "@/packages/ui/button";
-import { pressedClass } from "@/packages/ui/lib/feedback";
-import { Icon } from "@/packages/ui/lib/icons";
+import { Button, IconButton, RoundButton } from "@/packages/ui/button";
 import { Switch } from "@/packages/ui/switch";
-import { toggleLabel } from "@/packages/ui/toggle";
 import { Toggle } from "@/packages/ui/toggle";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
+import { labelInk } from "./look";
 import { desktop, Log, Panel, Split, ui } from "./stage";
 
 /** A caption over a cluster of controls. */
@@ -94,7 +86,7 @@ function App() {
               <Switch
                 checked={disabled()}
                 onChange={({ checked }) => disabled.set(checked)}
-                class={`flex-row items-center gap-2 ${pressedClass()}`}
+                class="flex-row items-center gap-2"
               >
                 <Text style={label()}>{disabled() ? "Enable it" : "Disable it"}</Text>
               </Switch>
@@ -115,7 +107,7 @@ function App() {
                 }}
                 accessibilityLabel="Bold"
               >
-                <Text style={{ ...toggleLabel(bold), fontWeight: "800" }}>B</Text>
+                <Text style={{ ...labelInk(bold()), fontWeight: "800" }}>B</Text>
               </Toggle>
               <Toggle
                 variant="outline"
@@ -126,7 +118,7 @@ function App() {
                 }}
                 accessibilityLabel="Italic"
               >
-                <Text style={{ ...toggleLabel(italic), fontStyle: "italic" }}>I</Text>
+                <Text style={{ ...labelInk(italic()), fontStyle: "italic" }}>I</Text>
               </Toggle>
             </View>
           </View>
@@ -246,12 +238,13 @@ function App() {
             onPress={() => press("delete")}
             icon={Trash}
           />
-          <RoundButton accessibilityLabel="Play" onPress={() => press("play")}>
-            <Icon icon={Play} fill {...roundButtonGlyph("default")} />
-          </RoundButton>
-          <RoundButton accessibilityLabel="Plus" variant="secondary" onPress={() => press("plus")}>
-            <Icon icon={Plus} {...roundButtonGlyph("secondary")} />
-          </RoundButton>
+          <RoundButton accessibilityLabel="Play" onPress={() => press("play")} icon={Play} />
+          <RoundButton
+            accessibilityLabel="Plus"
+            variant="secondary"
+            onPress={() => press("plus")}
+            icon={Plus}
+          />
         </DemoSection>
       </DemoCard>
     </DemoPage>

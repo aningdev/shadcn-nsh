@@ -7,12 +7,10 @@ import { Image, mount, signal, Text, View } from "nsh";
 
 import { Avatar, AvatarBadge, AvatarGroup, AvatarGroupCount } from "@/packages/ui/avatar";
 import { Button } from "@/packages/ui/button";
-import { motionClass } from "@/packages/ui/lib/motion";
-import { listRow, RowLabel } from "@/packages/ui/lib/rows";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 
 import { AVATAR_BROKEN, avatarPortrait } from "./avatar-data";
-import { DemoPage } from "./kit";
+import { DemoPage, RowLabel } from "./kit";
+import { listRow, motionClass, sectionSurface } from "./look";
 import { desktop, Log, Panel, Segmented, Split, ui } from "./stage";
 
 type Presence = "online" | "away" | "busy";

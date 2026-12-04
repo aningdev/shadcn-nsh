@@ -30,6 +30,7 @@ import {
 import type { JSX } from "nsh";
 import { mount, Scroll, signal, Text, View } from "nsh";
 
+import { Icon } from "@/packages/ui";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -51,12 +52,11 @@ import {
   ItemSeparator,
   ItemTitle,
 } from "@/packages/ui/item";
-import { Icon } from "@/packages/ui/lib/icons";
-import { density } from "@/packages/ui/lib/sizes";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 import { createNavStack, NavPage, NavStack, PageHeader } from "@/packages/ui/nav-stack";
 import { Pressable } from "@/packages/ui/pressable";
 import { Switch } from "@/packages/ui/switch";
+
+import { density, sectionSurface } from "./look";
 
 /** The pages: the settings' list, the pages it opens, and the two the examples draw. */
 type Route =

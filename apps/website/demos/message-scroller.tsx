@@ -5,22 +5,21 @@
 // that is selected across as one; and a copy of a long conversation that opens at the oldest so its
 // button has somewhere to go. Only the turns near the screen exist, so four hundred of them cost
 // what four do.
-import { alpha } from "@shadcn-nsh/theme";
+import { alpha, iconSize } from "@shadcn-nsh/theme";
 import { ArrowUp, FileText, GitPullRequest, Sparkles } from "lucide";
 import { cleanup, mount, signal, Text, View } from "nsh";
 
+import { Icon } from "@/packages/ui";
 import {
   Attachment,
   AttachmentContent,
   AttachmentDescription,
-  attachmentGlyph,
   AttachmentMedia,
   AttachmentTitle,
 } from "@/packages/ui/attachment";
 import { Bubble, BubbleContent } from "@/packages/ui/bubble";
-import { Button, RoundButton, roundButtonGlyph } from "@/packages/ui/button";
+import { Button, RoundButton } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
-import { Icon } from "@/packages/ui/lib/icons";
 import { Message, MessageAvatar, MessageContent } from "@/packages/ui/message";
 import {
   MessageScroller,
@@ -158,11 +157,7 @@ function turnRow(item: () => Turn) {
         <If when={item().file}>
           <Attachment>
             <AttachmentMedia>
-              <Icon
-                icon={FileText}
-                size={attachmentGlyph("default", "horizontal")}
-                tint={ui().muted}
-              />
+              <Icon icon={FileText} size={iconSize.md} tint={ui().muted} />
             </AttachmentMedia>
             <AttachmentContent>
               <AttachmentTitle>{item().file}</AttachmentTitle>
@@ -339,9 +334,8 @@ function App() {
                     accessibilityLabel="Send"
                     disabled={draft().trim().length === 0}
                     onPress={() => send()}
-                  >
-                    <Icon icon={ArrowUp} {...roundButtonGlyph("default", { diameter: 40 })} />
-                  </RoundButton>
+                    icon={ArrowUp}
+                  />
                 </View>
               </View>
             </MessageScrollerProvider>

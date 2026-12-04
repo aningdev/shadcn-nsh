@@ -5,9 +5,9 @@
 import { mount, signal, Text, View } from "nsh";
 
 import { Calendar } from "@/packages/ui/calendar";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 
 import { DemoSection, DemoPage } from "./kit";
+import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Segmented, Split, ui } from "./stage";
 
 const WEEKS = ["Sunday", "Monday"] as const;

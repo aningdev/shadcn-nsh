@@ -4,11 +4,10 @@
 // Every change is added to the inspector's log.
 import { mount, signal, Text, View } from "nsh";
 
-import { controlSize } from "@/packages/ui/lib/sizes";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 import { TabTitle, Tabs, TabsContent, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { DemoPage, DemoSection } from "./kit";
+import { controlSize, sectionSurface } from "./look";
 import { desktop, Log, plainRow, Split, ui } from "./stage";
 
 // What each section shows: the app switches the content by its own value.

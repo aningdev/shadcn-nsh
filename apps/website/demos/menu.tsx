@@ -2,9 +2,11 @@
 // a File menu with a submenu, a View menu with settings and a choice of one, the platform's own
 // menu (`MenuButton`) beside them, a dashed area that opens the same rows as a context menu, and an
 // inspector holding the last choice, the settings and the last eight open or close lines.
+import { iconSize } from "@shadcn-nsh/theme";
 import { Ellipsis, Share2 } from "lucide";
 import { mount, platform, signal, Text, View } from "nsh";
 
+import { Icon } from "@/packages/ui";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -12,7 +14,6 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from "@/packages/ui/context-menu";
-import { Icon } from "@/packages/ui/lib/icons";
 import {
   Menu,
   MenuButton,
@@ -26,9 +27,6 @@ import {
   MenuSubContent,
   MenuSubTrigger,
   MenuTrigger,
-  menuItemGlyph,
-  menuItemLabel,
-  menuItemNote,
 } from "@/packages/ui/menu";
 
 import { DemoPage } from "./kit";
@@ -88,16 +86,13 @@ function App() {
             <MenuContent margin={8}>
               <MenuItem onSelect={() => choose("New")}>New</MenuItem>
               {/* A row with a line under its label: it grows past a one-line row. */}
-              <MenuItem onSelect={() => choose("Open…")}>
-                <View style={{ flexGrow: 1, flexShrink: 1, gap: 2 }}>
-                  <Text style={menuItemLabel()}>Open…</Text>
-                  <Text style={menuItemNote()}>A file, a folder or a link</Text>
-                </View>
+              <MenuItem onSelect={() => choose("Open…")} description="A file, a folder or a link">
+                Open…
               </MenuItem>
               <MenuItem disabled>Paste</MenuItem>
               <MenuSeparator />
               <MenuSub>
-                <MenuSubTrigger lead={<Icon icon={Share2} {...menuItemGlyph()} />}>
+                <MenuSubTrigger lead={<Icon icon={Share2} size={iconSize.md} tint={ui().muted} />}>
                   Share
                 </MenuSubTrigger>
                 <MenuSubContent offset={4}>

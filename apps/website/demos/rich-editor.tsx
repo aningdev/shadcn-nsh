@@ -2,14 +2,13 @@
 // library's RichEditor: its toolbar, its markdown and its events. The editor is
 // `editor.tsx`.
 
-import { control, font, rounded, surface } from "@shadcn-nsh/theme";
+import { control, font, iconSize, rounded, surface } from "@shadcn-nsh/theme";
 import { Check, ExternalLink, Pencil, Undo2, Unlink, X } from "lucide";
 import { mount, openUrl, signal, Text, type TextStyle, View, type ViewStyle } from "nsh";
 
-import { Button, buttonGlyph, IconButton, iconButtonGlyph } from "@/packages/ui/button";
+import { Icon } from "@/packages/ui";
+import { Button, IconButton } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
-import { Icon } from "@/packages/ui/lib/icons";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuTrigger } from "@/packages/ui/menu";
 import {
   chain,
@@ -25,10 +24,11 @@ import {
   StarterKit,
   undo,
 } from "@/packages/ui/rich-editor";
-import { Toggle, toggleLabel } from "@/packages/ui/toggle";
+import { Toggle } from "@/packages/ui/toggle";
 import { Toolbar, ToolbarGroup, ToolbarSeparator } from "@/packages/ui/toolbar";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
+import { labelInk, sectionSurface } from "./look";
 import { desktop, Log, Panel, Split, ui, wide } from "./stage";
 
 /** The link bubble's card: the overlay surface, the popup's corners and a small note's room. */
@@ -165,7 +165,7 @@ function App() {
       onPress={() => run(cmd())}
     >
       <View style={mirrored ? { transform: [{ scaleX: -1 }] } : undefined}>
-        <Icon icon={Undo2} {...buttonGlyph("ghost", { size: "sm", disabled: () => !can(cmd()) })} />
+        <Icon icon={Undo2} size={iconSize.sm} tint={can(cmd()) ? ui().muted : ui().faint} />
       </View>
     </Button>
   );
@@ -206,7 +206,7 @@ function App() {
       disabled={!notesCan(cmd)}
       onChange={() => notesRun(cmd)}
     >
-      <Text style={{ ...toggleLabel(on), ...ink }}>{glyphText}</Text>
+      <Text style={{ ...labelInk(on()), ...ink }}>{glyphText}</Text>
     </Toggle>
   );
   /** An icon action of the bar (undo, redo, the indents), enabled while its command can run. */

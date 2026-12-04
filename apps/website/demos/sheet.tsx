@@ -6,7 +6,6 @@ import { mount, Scroll, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 import {
   Sheet,
   SheetClose,
@@ -20,6 +19,7 @@ import {
 import { Switch } from "@/packages/ui/switch";
 
 import { DemoPage } from "./kit";
+import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Segmented, Split, ui, wide } from "./stage";
 
 const SIDES: SheetSide[] = ["top", "left", "right", "bottom"];

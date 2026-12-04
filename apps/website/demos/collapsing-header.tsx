@@ -12,10 +12,9 @@ import {
   CollapsingHeaderDescription,
   CollapsingHeaderTitle,
 } from "@/packages/ui/collapsing-header";
-import { density } from "@/packages/ui/lib/sizes";
-import { sectionSurface } from "@/packages/ui/lib/surface";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
+import { density, sectionSurface } from "./look";
 import { desktop, ui } from "./stage";
 
 /** How tall the header is open and the bar it comes to: a phone's header, a desktop's toolbar. */

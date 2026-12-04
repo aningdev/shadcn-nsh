@@ -6,8 +6,7 @@ import { alpha, colors, feedback, rounded, shape } from "@shadcn-nsh/theme";
 import { ChevronLeft } from "lucide";
 import { horizontalSizeClass, mount, Scroll, signal, Text, View, windowSize } from "nsh";
 
-import { Icon } from "@/packages/ui/lib/icons";
-import { sectionSurface } from "@/packages/ui/lib/surface";
+import { Icon } from "@/packages/ui";
 import { createNavStack, NavStack } from "@/packages/ui/nav-stack";
 import {
   SplitView,
@@ -19,6 +18,7 @@ import {
 } from "@/packages/ui/split-view";
 
 import { DemoPage } from "./kit";
+import { sectionSurface } from "./look";
 import { Log, Panel, Segmented, Split, ui, wide } from "./stage";
 
 const folders = ["Inbox", "Drafts", "Archive"] as const;

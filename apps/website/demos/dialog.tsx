@@ -13,10 +13,10 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/packages/ui/dialog";
-import { listRow, RowLabel } from "@/packages/ui/lib/rows";
 import { Switch } from "@/packages/ui/switch";
 
-import { DemoPage } from "./kit";
+import { DemoPage, RowLabel } from "./kit";
+import { listRow } from "./look";
 import { desktop, Panel, Split, ui, wide } from "./stage";
 
 function App() {
