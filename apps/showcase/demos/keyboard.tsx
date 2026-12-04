@@ -6,6 +6,7 @@
 // run; `defaultPrevented` reports that decision on each transition. It is not a callback that could
 // veto natively from JS: both listeners hear every transition, the capture decision included.
 import { alpha, colors, TERMINAL_ROW, terminal, shape, font } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 import { Check, GitBranch, Keyboard, Move, Terminal, TextCursorInput } from "lucide";
 import {
   Canvas,
@@ -23,7 +24,6 @@ import {
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
-import { Icon } from "@/packages/ui/lib/icons";
 import { Stat } from "@/packages/ui/stat";
 
 import { DemoPage, insetSurface } from "../kit";

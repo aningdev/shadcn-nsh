@@ -1,4 +1,4 @@
-import { alpha, colors, feedback } from "@shadcn-nsh/theme";
+import { alpha, colors, feedback, motion } from "@shadcn-nsh/theme";
 import { Trash2 } from "lucide";
 // Avatar: the official gallery's scene (`references/nsh/examples/gallery/demos/AvatarDemo.tsx`).
 // The picture, the initials and the identity colors are this library's `Avatar`. A stacked row
@@ -9,16 +9,9 @@ import { signal, Text, View } from "nsh";
 
 import { avatarPortrait, AVATAR_BROKEN } from "@/apps/website/demos/avatar-data";
 import { photoUrl } from "@/apps/website/demos/photos";
-import {
-  Avatar,
-  AvatarBadge,
-  AvatarGroup,
-  AvatarGroupCount,
-  avatarIdentity,
-} from "@/packages/ui/avatar";
+import { Avatar, AvatarBadge, AvatarGroup, AvatarGroupCount } from "@/packages/ui/avatar";
 import { Badge } from "@/packages/ui/badge";
 import { Button as UiButton } from "@/packages/ui/button";
-import { motionClass } from "@/packages/ui/lib/motion";
 import { Pressable } from "@/packages/ui/pressable";
 
 import { DemoPage } from "../kit";
@@ -47,6 +40,14 @@ const presenceColor = (presence: Presence) =>
         ? colors.destructive
         : colors.faint;
 
+/** A theme motion role as a transition class, off while the user asks for less motion. */
+function motionClass(property = "all"): string {
+  const timing = motion.state;
+  const curve = timing.timingFunction;
+  const ease = Array.isArray(curve) ? `ease-[cubic-bezier(${curve.join(",")})]` : "ease-out";
+  return `transition-${property} duration-[${timing.duration}ms] ${ease} motion-reduce:transition-none`;
+}
+
 /** A portrait fades in over the theme's opacity transition, none under reduced motion. */
 const fade = () => motionClass("opacity");
 
@@ -62,7 +63,6 @@ function Person(props: {
   onStatus?: (status: string) => void;
   children?: JSX.Element;
 }) {
-  const id = () => (props.name ? avatarIdentity(props.name) : null);
   const round = "rounded-full overflow-hidden";
   return (
     <View
@@ -83,7 +83,7 @@ function Person(props: {
         onStatusChange={({ status }) => props.onStatus?.(status)}
         style={{ flex: 1 }}
         imageClass={`${round} border border-foreground/10 bg-muted ${props.fadeIn ? fade() : ""}`}
-        fallbackClass={`${round} items-center justify-center font-semibold text-[${Math.round(props.side / 2.8)}px]${id() ? ` text-[${id()!.foreground}]` : ""}`}
+        fallbackClass={`${round} items-center justify-center font-semibold text-[${Math.round(props.side / 2.8)}px]`}
         fallback={props.fallback}
       >
         {props.children}

@@ -1,4 +1,5 @@
 import { alpha, chart, colors, feedback, rounded, shape } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 // Carousel: the official gallery's scene (`references/nsh/examples/gallery/demos/CarouselDemo.tsx`)
 // with this library's parts — an onboarding the app steps through with its own buttons, a
 // product's photos with thumbnails and glass arrows over them, banners that roll on by
@@ -51,7 +52,6 @@ import {
   CarouselPaginationItem,
   CarouselPrevious,
 } from "@/packages/ui/carousel";
-import { Icon } from "@/packages/ui/lib/icons";
 
 import { DemoCard, DemoPage } from "../kit";
 import { CaptionRow, hint } from "./navigation-shared";

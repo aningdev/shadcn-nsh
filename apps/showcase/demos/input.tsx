@@ -1,11 +1,23 @@
 import { alpha, colors, toneColor, type Tone } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 // Input: the official gallery's form scenes (`references/nsh/examples/gallery/demos/Form.tsx`,
 // `Form`, `Search`, `SelectionDemo`) with this library's parts — a field that checks itself as it is
 // typed, input groups with a prefix and a suffix, a search that waits for the typing to stop, and
 // the text a field carries (uppercased, read-only, disabled, a growing message).
 import { Check, CircleX, Eye, EyeOff, Lock, Mail, Search } from "lucide";
 import type { InputRef, JSX } from "nsh";
-import { cleanup, computed, platform, signal, Text, View } from "nsh";
+import {
+  cleanup,
+  computed,
+  createMotion,
+  effect,
+  platform,
+  reduceMotion,
+  signal,
+  Text,
+  View,
+  type ViewStyle,
+} from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
@@ -16,14 +28,52 @@ import {
   InputGroupInput,
   InputGroupText,
 } from "@/packages/ui/input-group";
-import { Icon } from "@/packages/ui/lib/icons";
-import { createRejectShake } from "@/packages/ui/lib/motion";
-import { controlSize, narrowWindow } from "@/packages/ui/lib/sizes";
 import { Progress } from "@/packages/ui/progress";
 
 import { Caption, DemoCard, DemoPage } from "../kit";
+import { controlSize, narrowWindow } from "../look";
 
 const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+/**
+ * A shake the scene plays each time `tick` reports a new rejection (a refused submit): the theme's
+ * `shake` motion, none under reduced motion, its transform while it runs. A newer rejection owns
+ * the flag until its own shake ends.
+ */
+function createRejectShake(tick: () => number | undefined): { style: () => ViewStyle | null } {
+  const shake = createMotion();
+  const shaking = signal(false);
+  let seen: number | undefined;
+  let ready = false;
+  // Each shake owns the flag until a newer one starts: a fast second rejection must not be
+  // cleared by the first shake finishing.
+  let generation = 0;
+  effect(() => {
+    const next = tick();
+    if (!ready) {
+      ready = true;
+      seen = next;
+      return;
+    }
+    if (next === undefined || next === seen) {
+      seen = next;
+      return;
+    }
+    seen = next;
+    if (reduceMotion()) return;
+    const current = ++generation;
+    shaking.set(true);
+    void Promise.resolve(shake.play("shake")).then(
+      () => {
+        if (current === generation) shaking.set(false);
+      },
+      () => {
+        if (current === generation) shaking.set(false);
+      },
+    );
+  });
+  return { style: () => (shaking() ? { transform: shake.transform } : null) };
+}
 
 /** What a strong password has, each checked on its own. */
 /** The four segments of the strength bar. */

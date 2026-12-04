@@ -4,6 +4,7 @@
 // on `nsh` (`Animated`, `createMotion`, `LayoutAnimation`); the cards, buttons, badges and
 // segmented choices are this library's.
 import { feedback, surface, alpha, colors, isDark, tints, shape, font } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 import { Activity, Search, Star } from "lucide";
 import type {
   AnimatedNode,
@@ -33,7 +34,6 @@ import {
 } from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import { Icon } from "@/packages/ui/lib/icons";
 import { Pressable } from "@/packages/ui/pressable";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 

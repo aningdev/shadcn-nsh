@@ -1,3 +1,4 @@
+import { Icon } from "@shadcn-nsh/ui";
 // The chat's small line glyphs. Upstream draws them itself (`demos/chat/glyphs.tsx` in the
 // gallery); the library's `Icon` already carries these shapes, so they are named here and drawn
 // from `lucide` — same names at the call sites, one icon set for the whole showcase.
@@ -23,8 +24,6 @@ import {
   X,
   type IconNode,
 } from "lucide";
-
-import { Icon } from "@/packages/ui/lib/icons";
 
 /** A chat glyph by name. */
 export type GlyphName =

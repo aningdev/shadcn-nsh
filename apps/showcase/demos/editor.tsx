@@ -1,10 +1,21 @@
-import { colors, feedback, font } from "@shadcn-nsh/theme";
+import {
+  colors,
+  control,
+  feedback,
+  font,
+  iconSize,
+  rounded,
+  stroke,
+  surface,
+  surfaceBorderWidth,
+  terminal,
+} from "@shadcn-nsh/theme";
 // Editor: the official gallery's scene (`references/nsh/examples/gallery/demos/EditorDemo.tsx`)
 // with this library's editor and dock. The session around it — find bar, problems, hover,
 // code actions, the simulated language server — is the app's, as upstream's is. The shell gives
 // the screen a flex view, so the editor fills it as upstream's does.
 import { Code, Search, SlidersHorizontal } from "lucide";
-import type { Bounds, Point, ViewRef } from "nsh";
+import type { Bounds, Point, ViewRef, ViewStyle } from "nsh";
 import {
   cleanup,
   computed,
@@ -39,7 +50,6 @@ import {
   type EditorSearchResult,
   type EditorSelection,
 } from "@/packages/ui/editor";
-import { popupSurface } from "@/packages/ui/lib/popup";
 import {
   Menu,
   MenuCheckboxItem,
@@ -50,16 +60,33 @@ import {
   MenuRadioItem,
   MenuSeparator,
   MenuShortcut,
-  menuHighlight,
-  menuItemLabel,
-  menuItemNote,
-  menuItemSize,
-  menuPopup,
 } from "@/packages/ui/menu";
 import { TextView } from "@/packages/ui/text-view";
 
 import { SAMPLE } from "./editor-sample";
 import { LanguageServer, type CodeAction, type DocumentColor, type Problem } from "./editor-server";
+
+/** A panel's room around its rows, as every popup of the library keeps. */
+const PANEL_PAD = 4;
+
+/** The surface the editor's own panels share: the overlay tier, the popup's corners and room. */
+function popupSurface(): ViewStyle {
+  const overlay = surface("overlay");
+  // A terminal draws a panel as its line alone, over no fill of its own.
+  return terminal
+    ? {
+        ...rounded(control("popup").corner),
+        borderWidth: stroke.hairline,
+        padding: PANEL_PAD,
+        borderColor: overlay.style.borderColor as string | undefined,
+      }
+    : {
+        ...rounded(control("popup").corner),
+        borderWidth: surfaceBorderWidth(overlay.style.borderColor as string | undefined),
+        padding: PANEL_PAD,
+        ...overlay.style,
+      };
+}
 
 type Language = "rust" | "typescript" | "python" | "json";
 
@@ -564,11 +591,21 @@ function QuickFixMenu() {
                     m.apply(action());
                   }}
                   role="button"
-                  hoverStyle={menuHighlight()}
-                  focusStyle={menuHighlight()}
+                  hoverStyle={{ backgroundColor: control("list").hover }}
+                  focusStyle={{ backgroundColor: control("list").hover }}
                   style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}
                 >
-                  <Text style={menuItemLabel()}>{action().title}</Text>
+                  <Text
+                    style={{
+                      numberOfLines: 1,
+                      flexGrow: 1,
+                      flexShrink: 0,
+                      fontSize: font.size("body"),
+                      color: colors.foreground,
+                    }}
+                  >
+                    {action().title}
+                  </Text>
                 </View>
               )}
             </Each>
@@ -598,7 +635,7 @@ function EditorToolbar() {
         <MenuTrigger variant="ghost" size="sm" icon={Code} accessibilityLabel="Language">
           {LANGUAGES.find((item) => item.value === m.language())!.label}
         </MenuTrigger>
-        <MenuContent offset={4} margin={8} popupStyle={menuPopup({ minWidth: 220 }).popupStyle}>
+        <MenuContent offset={4} margin={8} minWidth={220}>
           <Each of={LANGUAGES}>
             {(item) => (
               <MenuRadioItem
@@ -628,12 +665,7 @@ function EditorToolbar() {
           icon={SlidersHorizontal}
           accessibilityLabel="Editor options"
         />
-        <MenuContent
-          align="end"
-          offset={4}
-          margin={8}
-          popupStyle={menuPopup({ minWidth: 256 }).popupStyle}
-        >
+        <MenuContent align="end" offset={4} margin={8} minWidth={256}>
           <MenuCheckboxItem
             checked={m.softWrap()}
             closeOnSelect={false}
@@ -661,9 +693,9 @@ function EditorToolbar() {
             {(tip) => (
               <Text
                 style={{
-                  ...menuItemNote(),
+                  fontSize: font.size("detail"),
                   color: colors.mutedForeground,
-                  paddingLeft: menuItemSize.icon + 16,
+                  paddingLeft: iconSize.md + 16,
                   paddingRight: 8,
                   paddingVertical: 2,
                 }}

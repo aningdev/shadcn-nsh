@@ -1,4 +1,14 @@
-import { surface, colors, rounded } from "@shadcn-nsh/theme";
+import {
+  colors,
+  feedback,
+  font,
+  motion,
+  rounded,
+  shape,
+  surface,
+  terminal,
+} from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 // Accordion: the official gallery's scene (`references/nsh/examples/gallery/demos/AccordionDemo.tsx`)
 // with this library's parts — an FAQ that opens one answer at a time (gift wrap coming later), and
 // a settings page whose sections open together, with switches, a radio group and a nested accordion
@@ -6,7 +16,7 @@ import { surface, colors, rounded } from "@shadcn-nsh/theme";
 // reveal; the app owns `value` (the open items) and every look.
 import { ArrowDown, ArrowUp, Bell, Star, type IconNode } from "lucide";
 import type { JSX } from "nsh";
-import { platform, signal, Text, View } from "nsh";
+import { platform, signal, Text, View, type ViewStyle } from "nsh";
 
 import {
   Accordion,
@@ -17,19 +27,90 @@ import {
 } from "@/packages/ui/accordion";
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
-import { Icon } from "@/packages/ui/lib/icons";
-import { motionClass } from "@/packages/ui/lib/motion";
-import { listRow, RowLabel } from "@/packages/ui/lib/rows";
-import { controlSize } from "@/packages/ui/lib/sizes";
 import { RadioGroupItem, RadioGroup, RadioRing } from "@/packages/ui/radio-group";
 import { Switch } from "@/packages/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { DemoCard, DemoPage, insetSurface } from "../kit";
+import { controlSize } from "../look";
 
 const pointer = platform.desktop;
 /** The sizes of the page: a pointer's compact tier, a touch screen's roomier one. */
 const size = controlSize;
+
+/** How far a row's hover fill reaches past its content on each side (none in the terminal). */
+const ROW_BLEED = terminal ? 0 : 8;
+
+/**
+ * A row that is a control (a `Switch`, a `Checkbox`, a `RadioGroupItem`): at least
+ * `controlSize.row` tall, its items on one line, `controlSize.padding` off its edges, its fill
+ * reaching `ROW_BLEED` past the content so the content stays where the section's padding puts it.
+ * Hovered it takes the accent wash, pressed it dims, focused it keeps the ring, disabled it fades.
+ */
+function listRow(o?: { first?: boolean; start?: number; style?: ViewStyle }) {
+  return {
+    get style(): ViewStyle {
+      return {
+        minHeight: controlSize.row,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: controlSize.gap,
+        paddingVertical: controlSize.padding,
+        paddingTop: controlSize.padding + (o?.first || terminal ? 0 : 1),
+        marginHorizontal: -ROW_BLEED,
+        paddingStart: ROW_BLEED + (o?.start ?? 0),
+        paddingEnd: ROW_BLEED,
+        ...rounded(shape.control),
+        ...o?.style,
+      };
+    },
+    get hoverStyle(): ViewStyle {
+      return { backgroundColor: colors.accent };
+    },
+    get activeStyle(): ViewStyle {
+      return { opacity: feedback.passive.pressedOpacity };
+    },
+    get focusVisibleStyle(): ViewStyle {
+      return feedback.focusRing();
+    },
+    get disabledStyle(): ViewStyle {
+      return { opacity: feedback.disabled.contentOpacity };
+    },
+  };
+}
+
+/** A row's label, with a quieter line under it when there is one (`strong`: the row that leads others). */
+function RowLabel(props: { label: string; detail?: string; strong?: boolean }) {
+  return (
+    <View style={{ flex: 1, minWidth: platform.desktop ? 96 : undefined, gap: 2 }}>
+      <Text
+        style={{
+          flexShrink: 0,
+          fontSize: controlSize.label,
+          fontWeight: props.strong ? font.weight("title") : font.weight("body"),
+          color: colors.foreground,
+        }}
+      >
+        {props.label}
+      </Text>
+      {props.detail ? (
+        <Text
+          style={{ flexShrink: 1, fontSize: controlSize.detail, color: colors.mutedForeground }}
+        >
+          {props.detail}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+/** A colour role as a transition class, off while the user asks for less motion. */
+function motionClass(): string {
+  const timing = motion.state;
+  const curve = timing.timingFunction;
+  const ease = Array.isArray(curve) ? `ease-[cubic-bezier(${curve.join(",")})]` : "ease-out";
+  return `transition-colors duration-[${timing.duration}ms] ${ease} motion-reduce:transition-none`;
+}
 
 /** The hairline between two items. */
 function Divider(props: { show: boolean }) {
@@ -138,7 +219,7 @@ function Faq(props: { log: (text: string) => void }) {
                         ? surface("accent").style.boxShadow
                         : surface("raised").style.boxShadow,
                     }}
-                    class={motionClass("colors")}
+                    class={motionClass()}
                   >
                     <Icon
                       icon={q().icon}

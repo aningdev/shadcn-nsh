@@ -13,9 +13,11 @@ import {
   toneTint,
   shape,
   font,
+  press,
 } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 import { Globe, Sparkles, Sun, Terminal, X, type IconNode } from "lucide";
-import { type JSX, Image, signal, Text, View, type ViewStyle } from "nsh";
+import { type JSX, Image, reduceMotion, signal, Text, View, type ViewStyle } from "nsh";
 
 import {
   Attachment,
@@ -28,8 +30,6 @@ import {
 import { IconButton } from "@/packages/ui/button";
 import { CodeBlock, CodeBlockContent, CodeBlockFooter } from "@/packages/ui/code-block";
 import { ItemMedia } from "@/packages/ui/item";
-import { Icon } from "@/packages/ui/lib/icons";
-import { pressSink } from "@/packages/ui/lib/motion";
 import {
   Trace,
   TraceCollapsible,
@@ -40,6 +40,11 @@ import {
   TraceLine,
   TraceTitle,
 } from "@/packages/ui/trace";
+
+/** A pressed target's sink, as deep as `scale` (default the theme's press): none under reduced motion,
+ * or on a theme that draws none. */
+const sink = (scale?: number): ViewStyle =>
+  reduceMotion() || press.scale >= 1 ? {} : { transform: [{ scale: scale ?? press.scale }] };
 
 import { Glyph, type GlyphName } from "./glyphs";
 import type { FileRef, Source, Tool, ToolState } from "./scripts";
@@ -109,7 +114,7 @@ export function ActionButton(props: {
         transitionDuration: 180,
       }}
       hoverStyle={{ opacity: 0.72 }}
-      activeStyle={pressSink({ scale: 0.85 }).activeStyle}
+      activeStyle={sink(0.85)}
       focusVisibleStyle={feedback.focusRing()}
     >
       <Glyph
@@ -414,7 +419,7 @@ export function ErrorRow(props: { message: string; onRetry: () => void }) {
           ...surface("accent").style,
         }}
         hoverStyle={{ opacity: 0.86 }}
-        activeStyle={pressSink().activeStyle}
+        activeStyle={sink()}
         focusVisibleStyle={feedback.focusRing()}
       >
         <Glyph name="regenerate" size={14} tint={colors.primaryForeground} />

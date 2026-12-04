@@ -1,4 +1,14 @@
-import { surface, alpha, colors, feedback, rounded, toneColor, font } from "@shadcn-nsh/theme";
+import {
+  alpha,
+  colors,
+  feedback,
+  font,
+  motion,
+  rounded,
+  surface,
+  toneColor,
+} from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 // Hover card: the official gallery's scene (`references/nsh/examples/gallery/demos/HoverCardDemo.tsx`).
 // Mentions, link previews, live quotes, delays, and a card the app pins open. The card's surface is
 // the popup surface on a `PopIn`. The trigger is one of the scene's own views, handed to
@@ -23,9 +33,6 @@ import { signal, Text, View } from "nsh";
 import { Avatar } from "@/packages/ui/avatar";
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
-import { Icon } from "@/packages/ui/lib/icons";
-import { motionClass } from "@/packages/ui/lib/motion";
-import type { PopupSide } from "@/packages/ui/lib/popup";
 import {
   Popover,
   PopoverContent,
@@ -38,6 +45,18 @@ import { Switch } from "@/packages/ui/switch";
 import { Caption, DemoCard, DemoPage } from "../kit";
 import { Choices, createEvents, hint, pointer } from "./overlays-shared";
 
+/** The side of its trigger a popup opens on. */
+type PopupSide = "top" | "bottom" | "left" | "right";
+
+/** A theme motion role as a transition class, off while the user asks for less motion. */
+function motionClass(property = "all"): string {
+  const timing = motion.state;
+  const curve = timing.timingFunction;
+  const ease = Array.isArray(curve) ? `ease-[cubic-bezier(${curve.join(",")})]` : "ease-out";
+  return `transition-${property} duration-[${timing.duration}ms] ${ease} motion-reduce:transition-none`;
+}
+
+/** The card leaves over the theme's opacity transition, its end state set by the class beside it. */
 const exit = {
   popupClass: motionClass("opacity"),
   popupEndingClass: "opacity-0",

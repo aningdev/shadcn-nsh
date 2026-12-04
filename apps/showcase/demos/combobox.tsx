@@ -1,4 +1,5 @@
-import { alpha, colors, toneColor, type Tone } from "@shadcn-nsh/theme";
+import { alpha, colors, font, toneColor, type Tone } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 // Combobox: the official gallery's four scenes (`references/nsh/examples/gallery/demos/Controls.tsx`,
 // `Tags`, `People`, `Labels`, `Commands`) with this library's parts — several topics with search, four
 // assignees as chips with faces, a label created from what is typed, and grouped commands with their
@@ -24,16 +25,41 @@ import {
   ComboboxChips,
   ComboboxContent,
   ComboboxGroup,
+  ComboboxEmpty,
+  ComboboxGroupLabel,
   ComboboxItem,
   ComboboxLabel,
+  ComboboxOption,
   ComboboxTrigger,
 } from "@/packages/ui/combobox";
-import { Icon } from "@/packages/ui/lib/icons";
-import { ListboxEmpty, ListboxHeader, OptionRow } from "@/packages/ui/lib/listbox";
-import { RowLabel } from "@/packages/ui/lib/rows";
-import { controlSize, narrowWindow } from "@/packages/ui/lib/sizes";
 
 import { Caption, DemoCard, DemoPage } from "../kit";
+import { controlSize, narrowWindow } from "../look";
+
+/** A row's label, with a quieter line under it when there is one (`strong`: the row that leads others). */
+function RowLabel(props: { label: string; detail?: string; strong?: boolean }) {
+  return (
+    <View style={{ flex: 1, minWidth: platform.desktop ? 96 : undefined, gap: 2 }}>
+      <Text
+        style={{
+          flexShrink: 0,
+          fontSize: controlSize.label,
+          fontWeight: props.strong ? font.weight("title") : font.weight("body"),
+          color: colors.foreground,
+        }}
+      >
+        {props.label}
+      </Text>
+      {props.detail ? (
+        <Text
+          style={{ flexShrink: 1, fontSize: controlSize.detail, color: colors.mutedForeground }}
+        >
+          {props.detail}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
 
 const TOPICS = [
   { value: "layout", title: "Layout", group: "Core" },
@@ -274,7 +300,7 @@ export function ComboboxDemo() {
               <ComboboxContent
                 accessibilityLabel="Reviewer"
                 minWidth={180}
-                empty={<ListboxEmpty label="Nobody by that name" />}
+                empty={<ComboboxEmpty>Nobody by that name</ComboboxEmpty>}
               >
                 <Each of={REVIEWERS}>
                   {(item) => <ComboboxItem value={item().value}>{item().title}</ComboboxItem>}
@@ -322,7 +348,7 @@ export function ComboboxDemo() {
               accessibilityLabel="Assignees"
               minWidth={240}
               renderItem={(item) => (
-                <OptionRow
+                <ComboboxOption
                   item={item}
                   lead={
                     <Avatar
@@ -342,7 +368,7 @@ export function ComboboxDemo() {
                     : `${MAX_PEOPLE - people().length} more can be added`}
                 </Text>
               }
-              empty={<ListboxEmpty label="Nobody by that name" />}
+              empty={<ComboboxEmpty>Nobody by that name</ComboboxEmpty>}
             />
           </Combobox>
         </Row>
@@ -402,13 +428,13 @@ export function ComboboxDemo() {
               onQueryChange={({ query: q }) => query.set(q)}
               renderItem={(item) =>
                 item.value.startsWith(NEW_LABEL) && !label(item.value) ? (
-                  <OptionRow
+                  <ComboboxOption
                     item={item}
                     lead={<Icon icon={Plus} size={14} tint={colors.brand} />}
                     note={platform.desktop ? "Return" : undefined}
                   />
                 ) : (
-                  <OptionRow
+                  <ComboboxOption
                     item={item}
                     lead={
                       <View style={{ paddingLeft: 2 }}>
@@ -443,10 +469,10 @@ export function ComboboxDemo() {
           <ComboboxContent
             accessibilityLabel="Command"
             minWidth={240}
-            empty={<ListboxEmpty label="No command matches" />}
-            renderGroup={(group) => <ListboxHeader group={group} />}
+            empty={<ComboboxEmpty>No command matches</ComboboxEmpty>}
+            renderGroup={(group) => <ComboboxGroupLabel group={group} />}
             renderItem={(item) => (
-              <OptionRow
+              <ComboboxOption
                 item={item}
                 lead={
                   <Icon
