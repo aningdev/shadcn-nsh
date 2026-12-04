@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.16.0 — 2026-12-04
+
 ### Fixed
 
 - **Short labels in a pill `TabsList` stay horizontal capsules (#771).** `controlSize.tabs` now reads the theme's `md` control height instead of `lg` (avoiding 56pt touch tracks in Apple and Material), horizontal triggers extend their touch target vertically with `hitSlop`, and capsule-cornered segments enforce a minimum width of their plate height with roomier side padding so inline two-digit pickers (`10` / `25`) never stand on end against the track's semicircle.
