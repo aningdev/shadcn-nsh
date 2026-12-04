@@ -1,4 +1,5 @@
 import { colors, font } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 // Pagination: the official gallery's scene
 // (`references/nsh/examples/gallery/demos/PaginationDemo.tsx`) with this library's parts — search
 // results with a count, a table's footer with its page size, a compact pager for a phone, and an
@@ -8,15 +9,7 @@ import { ChevronRight } from "lucide";
 import { platform, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import { Icon } from "@/packages/ui/lib/icons";
-import {
-  menuItemLabel,
-  menuPopup,
-  Menu,
-  MenuContent,
-  MenuItem,
-  MenuTrigger,
-} from "@/packages/ui/menu";
+import { Menu, MenuContent, MenuItem, menuItemSize, MenuTrigger } from "@/packages/ui/menu";
 import { Pagination, paginationArrows, type PaginationItemState } from "@/packages/ui/pagination";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
@@ -60,11 +53,17 @@ function JumpMenu(props: {
           <Text style={{ color: colors.mutedForeground, fontSize: 13 }}>…</Text>
         </View>
       </MenuTrigger>
-      <MenuContent offset={4} margin={8} popupStyle={menuPopup({ minWidth: 80 }).popupStyle}>
+      <MenuContent offset={4} margin={8} minWidth={80}>
         <Each of={pages()}>
           {(page) => (
             <MenuItem onSelect={() => props.onPick(page())}>
-              <Text style={{ ...menuItemLabel(), fontVariant: ["tabular-nums"] }}>
+              <Text
+                style={{
+                  fontSize: menuItemSize.font,
+                  color: colors.foreground,
+                  fontVariant: ["tabular-nums"],
+                }}
+              >
                 {grouped(page())}
               </Text>
             </MenuItem>

@@ -1,20 +1,28 @@
-import { alpha, colors, toneColor } from "@shadcn-nsh/theme";
+import {
+  alpha,
+  colors,
+  control,
+  fillStyle,
+  font,
+  motion,
+  stroke,
+  surface,
+  toneColor,
+} from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 // Slider: the official gallery's two scenes (`references/nsh/examples/gallery/demos/Controls.tsx`,
 // `Levels`, `Equalizer`) with this library's parts — a volume that can be muted, a price range over
-// a histogram of what each price holds, and five vertical bands lit from 0 dB (`sliderFill`) with
-// the dB above each rail (`showValue`'s formatter).
+// a histogram of what each price holds, and five vertical bands lit from 0 dB with the dB above
+// each rail (`showValue`'s formatter).
 import { Volume1, Volume2 } from "lucide";
-import { signal, Text, View } from "nsh";
+import { signal, Text, View, type ViewStyle } from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import { Icon } from "@/packages/ui/lib/icons";
-import { motionClass } from "@/packages/ui/lib/motion";
-import { RowLabel } from "@/packages/ui/lib/rows";
-import { controlSize } from "@/packages/ui/lib/sizes";
-import { Slider, sliderFill } from "@/packages/ui/slider";
+import { Slider } from "@/packages/ui/slider";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { Caption, DemoCard, DemoPage } from "../kit";
+import { controlSize } from "../look";
 
 const HISTOGRAM = [3, 6, 11, 18, 26, 31, 34, 29, 24, 22, 19, 15, 12, 10, 8, 6, 5, 3, 2, 1];
 const HISTOGRAM_MAX = Math.max(...HISTOGRAM);
@@ -40,6 +48,50 @@ const db = (n: number) => `${n > 0 ? "+" : ""}${n}`;
 
 /** Where a band sits on its rail: 0 at −12 dB, 0.5 at 0 dB, 1 at +12 dB. */
 const bandAt = (value: number) => (value + 12) / 24;
+
+/**
+ * A band's fill, lit from 0 dB out to its value: the theme's fill a quarter turn for a vertical
+ * rail, placed between the middle of the rail and the thumb.
+ */
+const litBand = (value: number): ViewStyle => {
+  const at = bandAt(value);
+  const lo = Math.min(0.5, at);
+  const hi = Math.max(0.5, at);
+  const fill = fillStyle();
+  return {
+    ...(fill.backgroundImage
+      ? { ...fill, backgroundImage: fill.backgroundImage.replace("180deg", "90deg") }
+      : fill),
+    ...(control("rail").hasShade
+      ? { borderWidth: stroke.control, borderColor: surface("fill").style.borderColor }
+      : {}),
+    bottom: `${lo * 100}%`,
+    top: `${(1 - hi) * 100}%`,
+    left: 0,
+    right: 0,
+  };
+};
+
+/** A row's label in the label size and the text colour, with a quieter line under it. */
+function RowLabel(props: { label: string; detail: string }) {
+  return (
+    <View style={{ flex: 1, gap: 2 }}>
+      <Text
+        style={{
+          flexShrink: 0,
+          fontSize: controlSize.label,
+          fontWeight: font.weight("body"),
+          color: colors.foreground,
+        }}
+      >
+        {props.label}
+      </Text>
+      <Text style={{ flexShrink: 1, fontSize: controlSize.detail, color: colors.mutedForeground }}>
+        {props.detail}
+      </Text>
+    </View>
+  );
+}
 
 export function SliderDemo() {
   const last = signal("—");
@@ -131,7 +183,6 @@ export function SliderDemo() {
               <Each of={HISTOGRAM} key="index">
                 {(n, i) => (
                   <View
-                    class={motionClass("colors")}
                     style={{
                       flex: 1,
                       height: `${Math.round((n() / HISTOGRAM_MAX) * 100)}%`,
@@ -141,6 +192,7 @@ export function SliderDemo() {
                       backgroundColor: inRange(i(), price())
                         ? colors.primary
                         : alpha(colors.foreground, 0.1),
+                      ...motion.transition("background-color"),
                     }}
                   />
                 )}
@@ -207,11 +259,7 @@ export function SliderDemo() {
                     preset.set("Flat");
                   }}
                   onChangeEnd={({ value }) => last.set(`${name()}: ${String(value)} dB`)}
-                  rangeStyle={sliderFill(
-                    Math.max(0.5, bandAt(bands[i()]())),
-                    Math.min(0.5, bandAt(bands[i()]())),
-                    true,
-                  )}
+                  rangeStyle={litBand(bands[i()]())}
                 />
                 <Text style={{ fontSize: controlSize.detail, color: colors.mutedForeground }}>
                   {name()}

@@ -1,4 +1,5 @@
 import { colors, rounded, tints, shape, font } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 // TextView: the official gallery's scene (`references/nsh/examples/gallery/demos/TextViewDemo.tsx`)
 // with this library's text view — Markdown, HTML, extensions, a streaming reply, and a selection
 // that crosses views. Images open in this library's `ImageViewer`.
@@ -8,7 +9,6 @@ import { cleanup, keymap, signal, Text, View } from "nsh";
 import { Button } from "@/packages/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/packages/ui/card";
 import { ImageViewer } from "@/packages/ui/image-viewer";
-import { Icon } from "@/packages/ui/lib/icons";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 import {
   TextView,

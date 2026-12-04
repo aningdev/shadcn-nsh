@@ -1,6 +1,7 @@
 // nsh/storage: a count of this demo's openings, a note saved as it is typed, and every key the app
 // keeps, all still there after a restart. The scenes follow the official gallery's Storage demo.
 import { colors } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 import { Check } from "lucide";
 import { type Accessor, signal } from "nsh";
 import { Storage } from "nsh";
@@ -18,7 +19,6 @@ import {
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
-import { Icon } from "@/packages/ui/lib/icons";
 
 import { DemoPage } from "../kit";
 import { Caption, Card, Figure, Note as Footnote, Row, count, monoText } from "./platform-shared";

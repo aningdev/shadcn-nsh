@@ -3,12 +3,12 @@
 // with a canvas tether drawn from the same animated values. The segmented choices, the badge
 // and the figures are this library's; the spring, the decay and the pan are `nsh`'s.
 import { surface, colors, terminal, tints, shape, font } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 import { Hand, Orbit } from "lucide";
 import type { AnimatedValue, PanEvent } from "nsh";
 import { Canvas, computed, createAnimatedValue, Scroll, signal, Text, View, windowSize } from "nsh";
 
 import { ItemMedia } from "@/packages/ui/item";
-import { Icon } from "@/packages/ui/lib/icons";
 import { Stat } from "@/packages/ui/stat";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 

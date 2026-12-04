@@ -18,6 +18,7 @@ import {
   chart,
   colors,
   feedback,
+  motion,
   rounded,
   toneColor,
   type Tone,
@@ -36,7 +37,6 @@ import {
 } from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import { motionClass } from "@/packages/ui/lib/motion";
 import {
   Arc,
   Area,
@@ -1238,8 +1238,8 @@ function Revenue() {
           />
           {/* The total in the hole fades as it opens and closes. */}
           <View
-            class={motionClass("opacity")}
             style={{
+              ...motion.transition("opacity"),
               pointerEvents: "none",
               position: "absolute",
               left: 0,
@@ -1289,8 +1289,8 @@ function Revenue() {
               const region = r();
               return (
                 <View
-                  class={motionClass("opacity")}
                   style={{
+                    ...motion.transition("opacity"),
                     flexDirection: "row",
                     alignItems: "center",
                     gap: 10,
@@ -1861,7 +1861,7 @@ function Funnel() {
   const plotWidth = signal(0);
   /** A row's fade with the hover. */
   const dim = (i: number) => ({ opacity: lit(i) ? 1 : 0.35 });
-  const fading = motionClass("opacity");
+  const fading = motion.transition("opacity");
   const channelName = () => CHANNELS.find((c) => c.value === channel())!.label;
   return (
     <ChartCard title="Conversion funnel" subtitle="From a first visit to a first trade">
@@ -1912,7 +1912,7 @@ function Funnel() {
                     justifyContent: "center",
                   }}
                 >
-                  <View class={fading} style={{ alignItems: "flex-end", gap: 2, ...dim(i()) }}>
+                  <View style={{ alignItems: "flex-end", gap: 2, ...fading, ...dim(i()) }}>
                     <Text style={{ fontSize: 11, color: colors.mutedForeground, numberOfLines: 1 }}>
                       {name()}
                     </Text>
@@ -2044,8 +2044,8 @@ function Funnel() {
               return (
                 <View style={{ position: "absolute", right: 0, top: row.middle - 9, height: 18 }}>
                   <View
-                    class={fading}
                     style={{
+                      ...fading,
                       height: 18,
                       justifyContent: "center",
                       paddingHorizontal: 6,
@@ -2077,8 +2077,8 @@ function Funnel() {
                 }}
               >
                 <Text
-                  class={fading}
                   style={{
+                    ...fading,
                     ...axis(),
                     fontSize: 10,
                     paddingRight: 6,

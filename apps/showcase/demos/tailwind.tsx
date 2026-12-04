@@ -1,3 +1,5 @@
+import { feedback, motion, press } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 // Tailwind: the official gallery's scene (`references/nsh/examples/gallery/demos/Tailwind.tsx`)
 // drawn from class strings alone — theme tokens switch with the appearance by themselves, the depth
 // is arbitrary shadows, everything else is stock Tailwind resolved natively.
@@ -16,16 +18,34 @@ import {
   Wind,
   type IconNode,
 } from "lucide";
-import { Image, type JSX, platform, signal, Text, View } from "nsh";
+import { Image, type JSX, platform, reduceMotion, signal, Text, View, type ViewStyle } from "nsh";
 import { Input } from "nsh/base";
-
-import { disabledClass } from "@/packages/ui/lib/feedback";
-import { Icon } from "@/packages/ui/lib/icons";
-import { motionClass, pressSink } from "@/packages/ui/lib/motion";
 
 import { DemoPage } from "../kit";
 
 const photo = "https://pbs.twimg.com/media/HS6UGjvXkAAyHtp?format=jpg&name=small";
+
+/**
+ * The theme's press at a depth of the card's own: the theme's own unless a caller says otherwise,
+ * none under reduced motion and none for a theme whose presses don't sink.
+ */
+const sinkLook = (depth?: number): { activeStyle: ViewStyle; transition: ViewStyle } => ({
+  get activeStyle(): ViewStyle {
+    return reduceMotion() || press.scale >= 1
+      ? {}
+      : { transform: [{ scale: depth ?? press.scale }] };
+  },
+  get transition(): ViewStyle {
+    return motion.transition("transform", "state", motion.pressSpring);
+  },
+});
+
+/** The theme's state motion as classes for a property (`all`, `transform`), off under reduced motion. */
+const motionOn = (property: string): string =>
+  `transition-${property} duration-[${motion.state.duration}ms] ease-out motion-reduce:transition-none`;
+
+/** The theme's disabled fade, as the class Tailwind draws it. */
+const fade = (): string => `disabled:opacity-[${feedback.disabled.contentOpacity}]`;
 
 /** A card: an icon tile, a title and the classes it shows, over a darker inset. */
 function Card(props: { icon: IconNode; title: string; subtitle: string; children: JSX.Element }) {
@@ -150,15 +170,15 @@ function Buttons() {
   const count = signal(0);
   const busy = signal(false);
   /* The theme's press and disabled states, not a scale and an opacity of the card's own. */
-  const sink = pressSink();
+  const sink = sinkLook();
   return (
-    <Card icon={Component} title="Buttons" subtitle="pressSink motionClass disabled:">
+    <Card icon={Component} title="Buttons" subtitle="The theme's press, motion and disabled:">
       <View
         onPress={() => count.set(count() + 1)}
         role="button"
         activeStyle={sink.activeStyle}
         style={sink.transition}
-        class={`border-border bg-primary h-11 flex-row items-center justify-center rounded-[10px] border ${motionClass("all")}`}
+        class={`border-border bg-primary h-11 flex-row items-center justify-center rounded-[10px] border ${motionOn("all")}`}
       >
         <Text class="text-primary-foreground text-[15px] font-semibold">{`Pressed ${count()}×`}</Text>
       </View>
@@ -168,7 +188,7 @@ function Buttons() {
           role="button"
           activeStyle={sink.activeStyle}
           style={sink.transition}
-          class={`border-border bg-surface h-11 flex-1 items-center justify-center rounded-[10px] border ${motionClass("all")}`}
+          class={`border-border bg-surface h-11 flex-1 items-center justify-center rounded-[10px] border ${motionOn("all")}`}
         >
           <Text class="text-foreground text-[15px] font-semibold">Reset</Text>
         </View>
@@ -178,7 +198,7 @@ function Buttons() {
           role="button"
           activeStyle={sink.activeStyle}
           style={sink.transition}
-          class={`border-border bg-primary h-11 flex-1 items-center justify-center rounded-[10px] border ${motionClass("all")} hover:opacity-90 ${disabledClass()}`}
+          class={`border-border bg-primary h-11 flex-1 items-center justify-center rounded-[10px] border ${motionOn("all")} hover:opacity-90 ${fade()}`}
         >
           <Text class="text-primary-foreground text-[15px] font-semibold">
             {busy() ? "Disabled" : "Disable me"}
@@ -209,7 +229,7 @@ function Cards() {
   return (
     <Card icon={Layers} title="Cards and badges" subtitle="group-active: ring-inset shadow-*">
       <View
-        class={`group from-card to-muted ring-line flex-row items-center gap-3 rounded-xl bg-linear-to-b p-3 shadow-md ring-1 ring-inset active:scale-[0.98] ${motionClass("transform")}`}
+        class={`group from-card to-muted ring-line flex-row items-center gap-3 rounded-xl bg-linear-to-b p-3 shadow-md ring-1 ring-inset active:scale-[0.98] ${motionOn("transform")}`}
       >
         <Image src={photo} class="size-12 rounded-[10px]" />
         <View class="flex-1 gap-0.5">
@@ -218,7 +238,7 @@ function Cards() {
             Press the card: this line changes color
           </Text>
         </View>
-        <Text class={`text-faint text-2xl group-active:translate-x-1 ${motionClass("transform")}`}>
+        <Text class={`text-faint text-2xl group-active:translate-x-1 ${motionOn("transform")}`}>
           ›
         </Text>
       </View>

@@ -1,4 +1,5 @@
 import { alpha, colors, feedback } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 // Popover: the official gallery's scene (`references/nsh/examples/gallery/demos/Popovers.tsx`)
 // with this library's parts. The trigger is one of the scene's own views, handed to
 // `PopoverTrigger` as its element: `nsh/base` puts the press, focus and open state on it, so its
@@ -24,8 +25,6 @@ import { signal, Text, View } from "nsh";
 import { Avatar } from "@/packages/ui/avatar";
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
-import { Icon } from "@/packages/ui/lib/icons";
-import type { PopupSide } from "@/packages/ui/lib/popup";
 import {
   Popover,
   PopoverContent,
@@ -533,6 +532,9 @@ function Reminder(props: {
     </DemoCard>
   );
 }
+
+/** The sides a popover can be asked for. */
+type PopupSide = "top" | "bottom" | "left" | "right";
 
 function Placement(props: {
   changed: (name: string) => (event: { open: boolean; reason: PopoverOpenChangeReason }) => void;

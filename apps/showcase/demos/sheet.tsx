@@ -1,4 +1,5 @@
 import { alpha, colors, feedback } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 // Sheet: the official gallery's scene (`references/nsh/examples/gallery/demos/Sheets.tsx`).
 // Filters, a profile form, comments at two heights, and a mailbox drawer. Edge panels on a wide
 // window, bottom panels on a narrow one. The Comments sheet rests at detents: it drags by the
@@ -22,7 +23,6 @@ import { safeArea, Scroll, signal, Text, token, View, windowSize } from "nsh";
 import { Avatar } from "@/packages/ui/avatar";
 import { Badge } from "@/packages/ui/badge";
 import { Button, IconButton } from "@/packages/ui/button";
-import { Icon } from "@/packages/ui/lib/icons";
 import {
   Sheet,
   SheetContent,

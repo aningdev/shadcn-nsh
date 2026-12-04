@@ -14,6 +14,7 @@ import {
   shape,
   font as themeFont,
 } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 import {
   AppWindow,
   Check,
@@ -58,7 +59,6 @@ import { Button, IconButton } from "@/packages/ui/button";
 import { Command, CommandEmpty, CommandRow, type CommandItem } from "@/packages/ui/command";
 import { Input } from "@/packages/ui/input";
 import { ItemMedia } from "@/packages/ui/item";
-import { Icon } from "@/packages/ui/lib/icons";
 import { Pressable } from "@/packages/ui/pressable";
 import { Progress } from "@/packages/ui/progress";
 import { Stat } from "@/packages/ui/stat";

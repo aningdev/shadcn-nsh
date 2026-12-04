@@ -1,4 +1,4 @@
-import { alpha, colors, feedback, shape, font } from "@shadcn-nsh/theme";
+import { alpha, colors, feedback, motion, press, shape, font } from "@shadcn-nsh/theme";
 import {
   Animated,
   cleanup,
@@ -9,20 +9,36 @@ import {
   Shader,
   ShaderEffect,
   ShaderTransition,
+  reduceMotion,
   signal,
   Text,
   token,
   View,
+  type ViewStyle,
 } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { Dialog, DialogClose, DialogContent } from "@/packages/ui/dialog";
-import { pressSink } from "@/packages/ui/lib/motion";
 import { createNavStack, NavPage, NavStack } from "@/packages/ui/nav-stack";
 import { Switch } from "@/packages/ui/switch";
 
 import logo from "../assets/logo-dark.svg";
 import { Caption, photoUrl, SceneCard, ScenePage } from "./graphics-shared";
+
+/**
+ * The theme's press at the depth a chip sinks: the theme's own unless a caller says otherwise,
+ * none under reduced motion and none for a theme whose presses don't sink.
+ */
+const sink = (depth?: number): { activeStyle: ViewStyle; transition: ViewStyle } => ({
+  get activeStyle(): ViewStyle {
+    return reduceMotion() || press.scale >= 1
+      ? {}
+      : { transform: [{ scale: depth ?? press.scale }] };
+  },
+  get transition(): ViewStyle {
+    return motion.transition("transform", "state", motion.pressSpring);
+  },
+});
 
 const NOISE = /* wgsl */ `
 fn hash(p: vec2f) -> f32 {
@@ -326,9 +342,9 @@ function Ripple() {
                   accessibilityLabel={`${value()}×`}
                   accessibilityState={{ selected: speed() === value() }}
                   hoverStyle={{ opacity: 0.86 }}
-                  activeStyle={pressSink().activeStyle}
+                  activeStyle={sink().activeStyle}
                   focusVisibleStyle={feedback.focusRing()}
-                  style={{ paddingHorizontal: 6, paddingVertical: 2 }}
+                  style={{ paddingHorizontal: 6, paddingVertical: 2, ...sink().transition }}
                 >
                   <Text
                     style={{

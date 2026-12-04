@@ -11,13 +11,20 @@ import {
   animate,
   chart,
   colors,
+  control,
   controlHeight,
+  fillStyle,
+  font,
   surface,
   feedback,
   motion,
+  rounded,
+  shape,
+  stroke,
   terminal,
   TERMINAL_GAP,
 } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 import {
   Bold,
   Check,
@@ -60,22 +67,19 @@ import {
 } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
-import { Button, IconButton, iconButtonGlyph, RoundButton } from "@/packages/ui/button";
+import { Button, IconButton, RoundButton } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
-import { Icon } from "@/packages/ui/lib/icons";
-import { toolbarTrack } from "@/packages/ui/lib/surface";
 import { Link } from "@/packages/ui/link";
-import { Menu, MenuContent, MenuItem, MenuTrigger, menuPopup } from "@/packages/ui/menu";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/packages/ui/menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
-import { Slider, sliderFill } from "@/packages/ui/slider";
-import { Toggle, toggleGlyph, toggleLabel, type ToggleLookOptions } from "@/packages/ui/toggle";
+import { Slider } from "@/packages/ui/slider";
+import { Toggle, toggleSizes } from "@/packages/ui/toggle";
 import {
   Toolbar,
   ToolbarGroup,
   ToolbarButton,
   ToolbarOverflow,
   ToolbarSeparator,
-  toolbarRule,
 } from "@/packages/ui/toolbar";
 
 import { DemoPage } from "../kit";
@@ -87,9 +91,17 @@ const pointer = platform.idiom === "desktop";
 /** A whole number below `n`: a shuffle is random by nature, and nothing about it is reactive. */
 const below = (n: number) => Math.floor(Math.random() * n);
 
-/** A tool's icon size and label type, from the toggle's public parts (its square is the theme's). */
-const toolIcon = () => toggleGlyph(false).size;
-const toolText = () => toggleLabel(false).fontSize;
+/** A tool's icon size and label type, from the toggle's sizes (its square is the theme's). */
+const toolIcon = () => toggleSizes.default.icon;
+const toolText = () => toggleSizes.default.text;
+
+/** A tool's ink: the on fill's while pressed, the muted text's while off, the disabled ink when shut. */
+const toolInk = (pressed: boolean, disabled?: boolean) =>
+  disabled
+    ? feedback.disabled.ink
+    : pressed
+      ? control("button").selected.ink || colors.foreground
+      : colors.mutedForeground;
 
 /** The gap between a toolbar's tools: two columns in a terminal, where each tool is its label. */
 const GAP = terminal ? TERMINAL_GAP : 2;
@@ -101,13 +113,48 @@ const transition = (): ViewStyle => ({
   transitionTimingFunction: "ease-out",
 });
 
-/** The inset track a horizontal toolbar sits in, as wide as its card. */
-const track = (): ViewStyle => ({ ...toolbarTrack(), alignSelf: "stretch" });
+/** The inset track a toolbar sits in: the theme's line around it, the inset fill, the tools' gap. */
+const track = (o?: { vertical?: boolean }): ViewStyle => ({
+  flexDirection: o?.vertical ? "column" : "row",
+  alignItems: o?.vertical && terminal ? "flex-start" : "center",
+  gap: GAP,
+  flexWrap: terminal && !o?.vertical ? "wrap" : undefined,
+  padding: 3,
+  ...rounded(shape.control),
+  borderWidth: stroke.control,
+  borderColor: colors.line,
+  backgroundColor: surface("inset").style.backgroundColor,
+});
 
-/** A hairline between runs of a toolbar's items. */
+/** A horizontal track, as wide as its card. */
+const wideTrack = (): ViewStyle => ({ ...track(), alignSelf: "stretch" });
+
+/** A hairline between runs of a toolbar's items: across a row, down a column. */
+const rule = (vertical?: boolean): ViewStyle =>
+  vertical
+    ? {
+        height: stroke.hairline,
+        alignSelf: "stretch",
+        marginVertical: 4,
+        marginHorizontal: 6,
+        backgroundColor: colors.line,
+      }
+    : { width: stroke.hairline, height: 18, marginHorizontal: 4, backgroundColor: colors.line };
+
 function Rule(props: { vertical?: boolean }) {
-  return <ToolbarSeparator style={toolbarRule(props.vertical)} />;
+  return <ToolbarSeparator style={rule(props.vertical)} />;
 }
+
+/**
+ * The theme's fill for the run of a slider: its colour, edged where the rail is graved into the
+ * surface, so the run sits in the hollow the rail is.
+ */
+const rangeFill = (): ViewStyle => ({
+  ...fillStyle(),
+  ...(control("rail").hasShade
+    ? { borderWidth: stroke.control, borderColor: surface("fill").style.borderColor }
+    : { borderWidth: 0 }),
+});
 
 // Glyphs the gallery's Lucide subset lacks, drawn on Lucide's 24-point grid and pen.
 const GLYPHS = {
@@ -279,7 +326,6 @@ function Mark(
     onChange: (pressed: boolean) => void;
   },
 ) {
-  const look: ToggleLookOptions = { text: !!props.text, disabled: () => props.disabled };
   const pressed = () => props.pressed;
   return (
     <Toggle
@@ -296,11 +342,19 @@ function Mark(
           glyph={props.glyph}
           label={props.label}
           short={props.short}
-          tint={toggleGlyph(pressed, look).tint}
+          tint={toolInk(pressed(), props.disabled)}
         />
       </If>
       <If when={props.text}>
-        <Text style={toggleLabel(pressed, look)}>{props.text}</Text>
+        <Text
+          style={{
+            fontSize: toolText(),
+            fontWeight: font.weight("label"),
+            color: toolInk(pressed(), props.disabled),
+          }}
+        >
+          {props.text}
+        </Text>
       </If>
     </Toggle>
   );
@@ -481,7 +535,7 @@ function Formatting() {
       subtitle="Marks, blocks, alignment: one Tab stop"
       right={<Badge>{`${past().length} edits`}</Badge>}
     >
-      <Toolbar accessibilityLabel="Formatting" style={track()}>
+      <Toolbar accessibilityLabel="Formatting" style={wideTrack()}>
         <ToolbarGroup accessibilityLabel="History" fold="none" style={{ gap: GAP }}>
           <ToolbarButton
             priority={4}
@@ -529,7 +583,7 @@ function Formatting() {
                 <Text style={{ fontSize: 9, color: colors.faint }}>▾</Text>
               </View>
             </MenuTrigger>
-            <MenuContent offset={6} margin={8} popupStyle={menuPopup({ minWidth: 190 }).popupStyle}>
+            <MenuContent offset={6} margin={8} minWidth={190}>
               <Each of={BLOCKS}>
                 {(b) => (
                   <Item
@@ -632,11 +686,7 @@ function Formatting() {
               accessibilityLabel="Link"
               tooltip={<Tip label="Link" shortcut={keymap.label("mod+k")} />}
             >
-              <Icon
-                icon={LinkIcon}
-                size={iconButtonGlyph({ selected: linkOn() }).size}
-                tint={linkTint()}
-              />
+              <Icon icon={LinkIcon} size={toolIcon()} tint={linkTint()} />
             </PopoverTrigger>
             {/* The popover's field and buttons are stops of their own, not the toolbar's items. */}
             <PopoverContent
@@ -960,7 +1010,7 @@ function Player() {
             disabled={muted()}
             onChange={({ value }) => volume.set(value as number)}
             onChangeEnd={({ value }) => last.set(`Volume: ${String(value)}`)}
-            rangeStyle={sliderFill(0, volume() / 100)}
+            rangeStyle={rangeFill()}
             style={{ width: pointer ? 96 : 120 }}
           />
         </ToolbarGroup>
@@ -1029,7 +1079,7 @@ function Palette() {
         <Toolbar
           axis="vertical"
           accessibilityLabel="Tools"
-          style={{ ...toolbarTrack({ vertical: true }), alignSelf: "flex-start", gap: 2 }}
+          style={{ ...track({ vertical: true }), alignSelf: "flex-start", gap: 2 }}
         >
           <If when={!terminal}>
             <View
@@ -1187,7 +1237,7 @@ function Disabled() {
       <Toolbar
         accessibilityLabel="Review"
         disabled={locked()}
-        style={{ ...track(), flexWrap: "wrap" }}
+        style={{ ...wideTrack(), flexWrap: "wrap" }}
       >
         {/* Approved or not is on or off: a toggle, as the comments are. */}
         <Mark

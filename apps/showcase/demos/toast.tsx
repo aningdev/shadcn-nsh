@@ -1,4 +1,5 @@
 import { colors } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 // Toast: the official gallery's scene (`references/nsh/examples/gallery/demos/Toasts.tsx`).
 // Kinds, a loading toast that becomes its result, an undo, and a stack. `createToaster` is a
 // thin promise over the library's `toast` / `Toaster` (sonner returns an id; this scene resolves
@@ -8,7 +9,6 @@ import { LayoutAnimation, signal, Text, View } from "nsh";
 
 import { Avatar } from "@/packages/ui/avatar";
 import { Button, buttonLabel } from "@/packages/ui/button";
-import { Icon } from "@/packages/ui/lib/icons";
 import { Switch } from "@/packages/ui/switch";
 
 import { Caption, DemoCard, DemoPage, DemoRow, timers } from "../kit";

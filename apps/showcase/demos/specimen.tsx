@@ -12,6 +12,7 @@ import {
   type SurfaceRole,
 } from "@shadcn-nsh/theme";
 import { ALL_THEMES, nshGallery } from "@shadcn-nsh/theme/themes";
+import { ProgressiveBlur, ThemedSurface } from "@shadcn-nsh/ui";
 import { signal, Text, View } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
@@ -19,7 +20,6 @@ import { Button } from "@/packages/ui/button";
 import { Checkbox } from "@/packages/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/packages/ui/dialog";
 import { Input } from "@/packages/ui/input";
-import { ProgressiveBlur, ThemedSurface } from "@/packages/ui/lib/surface";
 import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
 import { Slider } from "@/packages/ui/slider";
 import { Switch } from "@/packages/ui/switch";

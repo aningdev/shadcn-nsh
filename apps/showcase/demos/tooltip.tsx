@@ -1,4 +1,5 @@
 import { colors } from "@shadcn-nsh/theme";
+import { Icon } from "@shadcn-nsh/ui";
 // Tooltip: the official gallery's scene (`references/nsh/examples/gallery/demos/Tooltips.tsx`)
 // with this library's parts. A toolbar, delays, sides, a rich card of reviewers, and one the app
 // pins open. Touch screens show a tooltip only when the app opens it.
@@ -21,7 +22,6 @@ import { keymap, signal, View } from "nsh";
 import { Avatar } from "@/packages/ui/avatar";
 import { Badge } from "@/packages/ui/badge";
 import { Button, IconButton } from "@/packages/ui/button";
-import { Icon } from "@/packages/ui/lib/icons";
 import { Separator } from "@/packages/ui/separator";
 import { Tooltip, TooltipContent, TooltipRow, TooltipTrigger } from "@/packages/ui/tooltip";
 
