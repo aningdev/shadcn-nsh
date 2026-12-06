@@ -1,5 +1,5 @@
 /**
- * The sparse theme merge: one spec merged onto another, key by key, with the
+ * The sparse theme merge (`docs/theme.md`): one spec merged onto another, key by key, with the
  * values that describe one thing replaced as a whole.
  *
  * `defineTheme` folds a theme's own L2 fields with it, and `expandParadigm` folds the patches of a

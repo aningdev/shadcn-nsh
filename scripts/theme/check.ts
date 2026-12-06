@@ -1,5 +1,5 @@
 /**
- * Unified Theme v5 verification CLI:
+ * Unified Theme v5 verification CLI (`docs/theme.md`):
  * - `build`     (`scripts/theme/build.ts`): compiled artifacts match TS sources
  * - `lint`      (role keyset, color resolution, surface/ergonomic/motion invariants)
  * - `contrast`  (`scripts/theme/contrast.ts`): WCAG 2.2 AA contrast & fill separation

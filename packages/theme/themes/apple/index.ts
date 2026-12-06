@@ -1,6 +1,6 @@
 /**
  * Apple HIG / UIKit theme (`systemBlue`, continuous corners, Liquid Glass) as a sparse Theme v5
- * override over `base`.
+ * override over `base` (`docs/theme.md`).
  */
 import { defineTheme, type MaterialSpec } from "../../schema";
 import { base } from "../nsh-gallery";

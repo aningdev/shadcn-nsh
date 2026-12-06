@@ -46,7 +46,7 @@ shadcn-nsh add button --overwrite
 - `--all` (`-a`) adds every `registry:ui` item the catalog lists, dependencies included.
 - Naming a theme (`add theme-shadcn`) installs **one more theme**: the module at
   `themes/<name>.ts`, its data under `themes/<name>/` (`theme.json`, `DESIGN.md`), switchable while
-  the app runs (`selectTheme`, see [Customizing](https://shadcn-nsh.aning.dev/docs/customizing)). It does not touch the
+  the app runs (`selectTheme`, see [`packages/theme/README.md`](../theme/README.md)). It does not touch the
   app's build-time theme, and `nsh-ui.json` stays as it is. To make a theme the build-time one,
   re-run `init --theme <name> --overwrite`.
 - **This library's own theme is one of them**: `add theme-nsh-gallery` installs NSH Gallery at

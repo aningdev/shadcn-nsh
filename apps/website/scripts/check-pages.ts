@@ -7,7 +7,7 @@
  *   and nothing else; Composition is a one-line lead and
  *   one `text` fence whose tree names only parts the component exports; Examples' subsections run
  *   variant, size, state, the rest, controlled; API opens with the | Part | Props | Description |
- *   table;
+ *   table (docs/component-authoring.md, 文档页);
  * - a `demo:` names the page's own demo;
  * - every name a fenced snippet imports from `@/components/ui/<id>` is
  *   exported by that component's file; `@/lib/ui/<name>` is
@@ -113,7 +113,7 @@ export function outline(source: string): Section[] {
 }
 
 /**
- * Where an Examples subsection sits: variants, then sizes, then states, then
+ * Where an Examples subsection sits (docs/component-authoring.md, 文档页): variants, then sizes, then states, then
  * everything else, then controlled. A title is placed by its first word.
  */
 function exampleRank(title: string): number {
@@ -173,7 +173,7 @@ export function exportNames(source: string): Set<string> {
   return names;
 }
 
-/** The check: every page follows the docs' page contract. */
+/** The check: every page follows the docs' page contract (`docs/component-authoring.md`, 文档页). */
 function main(): void {
   const cat = catalog();
   const repo = cat.root;
@@ -277,7 +277,7 @@ function main(): void {
       if (old.has(section)) fail(`${where}: old section "## ${section}"`);
     }
 
-    // The sections, in their order, and nothing else at `##`.
+    // The sections, in their order, and nothing else at `##` (docs/component-authoring.md, 文档页).
     const sections = outline(source);
     const titles = sections.map((section) => section.title);
     const expected = ["Installation", "Usage"];

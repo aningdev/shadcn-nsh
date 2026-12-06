@@ -1,0 +1,194 @@
+# 组件编写
+
+动手前读 [`ARCHITECTURE.md`](ARCHITECTURE.md)（目录、分层、规则、词汇）和 [`theme.md`](theme.md)。本文写脚手架、文件怎么排、外壳与演示怎么写、文档页的章节，以及提交前要跑的检查。
+
+规则里有脚本判定的部分（颜色、状态、动效、几何、平台属性、翻译）不在这里复述：`bun run check:ui` 的报错行会说哪条规则、怎么改，规则原文在 `scripts/lint/ui-rules.ts` 的头注释。
+
+## 新增组件
+
+```sh
+bun run new:component <id> --base <Symbol> [--family]
+bun run new:component <id> --view [--family]
+```
+
+`--base <Symbol>` 是该控件在 `nsh/base` 上的符号（`Button`、`Popover`）。`--view` 只排版上色，画在 `nsh` 的 `View` / `Text` 上，不配 `--base`。`--family` 生成 Root / Trigger / Content 这一组零件；`--view --family` 生成 Root / Title / Description。脚手架写组件、演示、文档页与 gallery 的 fixture 和 test，在 `registry.json` 与 `packages/ui/index.ts` 加条目，然后格式化；id 用 kebab-case，已有同名条目或文件时退出，不覆盖。
+
+然后补外观、演示、文档和 gallery 测试。每个组件都要被 `apps/gallery/tests` 里的一个 fixture 或 test 渲染：`catalog --check` 会拦下没有引用的组件，确实覆盖不了的写进 `scripts/registry/catalog.ts` 的 `GALLERY_EXEMPT` 并写明原因。`bun run catalog` 重写 `catalog.generated.ts`；`catalog --check` 在它过期时失败。
+
+## 文件从上到下
+
+一个组件一个文件。第一屏是对外的部件，往下才是不导出的 look。
+
+1. **用途**。顶部一两行：这文件画出什么。起源于 NSH gallery 的，下一行是 Credit Line：`Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.` 本库自己的组件没有这一行。不写搬运史。
+2. **Imports**，按组、组内排序：`../theme`（`lib/` 里是 `../../theme`）、`nsh` / `nsh/base`、`./lib/*`、同级组件。基础图标从 `./lib/icons` 来。
+3. **Public Types**。`Variant` / `Size` / `Props`。基于 `nsh/base` 的用 `Omit<BaseProps, …>` 接上事件与无障碍，再加自己的轴。每个导出的类型、prop、函数上方有 `/** … */`。
+4. **Public Component(s)**。`split(props, […])` 分开自有 props 与 `{...rest}`。根节点透传 `class`、`classList`、`style`。自带 `class` 写成 `joinClass(own, props.class)`，调用方的 class 在后。
+5. **Private Helpers & Looks**。不导出的 `*Look` / `*Sizes` / 几何放下半区。终端形态写进该零件的 look：`if (terminal)` 返回终端的那一份，主干读 look，不再按 `terminal ?` 分叉（只有元素树不同时才在主干留分支并注明）。只画终端字形的辅助放在文件底部的 `// Terminal` 区块。
+
+## 三条原则
+
+**默认私有 Look。** `*Look`、`*Sizes`、`*Classes` 和内部几何函数不导出；只复用样式或几何的辅助放进 `packages/ui/lib/`。整个样式 API 给应用或另一个组件拼的公开 look（`buttonLook`、`menuItemLook`、`toggleSizes`）留在组件文件，并在 `scripts/lint/ui-rules.ts` 的 `allowlist` 里写明理由；`check:ui` 的 `private-look` 只放行这些，组件文件不重新导出 `lib/` 的声明（`lib-reexport`）。导出一个值的判据不是“应用读得到”，而是别的文件读它、或文档页点它的名：只被某个应用读、又没有页面提过的值，是为那个应用而留在产品里的东西（`scripts/lint/exports.ts` 在单元测试里逐文件检查）。
+
+**文件拆分。** 行数本身不是拆分的理由：一个组件一个文件，平台分叉也写在同一个文件里，大文件常是这两条的结果；拆文件会多出 registry id，是对外的改动。独立控制族拆成自己的文件。跨至少两个组件复用的原语归入 `packages/ui/lib/`，`lib/` 不 import 任何 `packages/ui/<component>`。
+
+**TUI 尺寸下沉主题。** 行高和内边距从 `../theme` 读：`controlHeight`、`metrics.height`、`metrics.control`。终端里高度三档都是 `TERMINAL_ROW`（16），`metrics.control` 的 `padding` 与 `gap` 都是 `TERMINAL_COLUMN`（8）。组件主干不写满屏 `terminal ? TERMINAL_ROW : …`。例外：`controlSize`（`lib/sizes.ts`）在终端里 padding 仍是 `0`、gap 仍是一列、行高仍是一行。`control(name)` 是配方（`control("field")`），不是 `metrics.control`。
+
+## 外壳写法
+
+样板：单部件 `packages/ui/button.tsx`，复合 `packages/ui/dialog.tsx`。
+
+- props 不解构：`split(props, […])` 取走外壳处理的键，其余 `{...rest}` 透传，look 的选项传读取函数（`size: () => props.size`）。样式类 props 写成数组，调用方在后：`style={[look.style, props.style ?? null]}`。`classList` 的值与 NSH 的 View 相同：`boolean | null | undefined`，`null` 关掉该类。
+- 状态的静态外观进对应的 state 样式，不在 `style` 里按 `disabled`、`open`、`selected` 再算一遍。一个状态的外观实在进不了 state 样式（边画在触发器上、状态在列表里）时，在那一行注释为什么。元素已经 `disabled` 时，不必再用 JS 关掉 `hoverStyle` / `activeStyle`。
+- **按下深度与状态蒙色由主题给。** 每次按下走 `feedback.press(...)`（样式）或 `pressSink(...)`（只沉不换面）；不传数值 `scale`，小控件传 `compact: true` 读 `press.compactScale`，主题的 `press.scale` 为 1 时两者都不缩。填充面的悬停与选中淡化读 `feedback.hoverFaceOpacity` / `selectedFaceOpacity`，裸控件的蒙色读 `hoverDestructiveTint` / `selectedDestructiveTint` / `press.tint` / `press.destructiveTint`。
+- 字符串 children 渲染成带 look 字体的 `Text`，其余原样。函数 child（`<View>{() => …}</View>`）是一次响应式插入，只重跑它读到的值；需要自己的状态或 cleanup 的部分写成组件。读 `props.children` 的函数 child 只有门户的内容构建函数。
+- **主题在绘制时读。** look 的成员写成 getter，或直接在 JSX / `style` 里读。不带参数的 look 写成模块级常量对象（`const xLook: XLook = { get … }`），不写每次调用都新建对象的工厂。
+- **提示用 `tooltip` 属性，不自己记悬停，也不复述自明操作。** `tooltip` 接元素：传 `tooltipBubble("Match case")`（`tooltip.tsx`），传字符串只会浮出一段裸文字。桌面悬停 0.5 秒、任意设备键盘聚焦时由元素自己显示，Escape 收起，所以不按 `platform.desktop` 关掉，不写悬停计时器。无字图标按钮一律给 `accessibilityLabel`；`tooltip` 只留给符号不熟、作用范围有歧义或带隐藏快捷键的控件（查找栏的匹配与替换项、表情分组、侧栏开关），返回、关闭、翻页、复制这类自明操作不挂默认提示；带默认提示的部件优先用调用方给的 `tooltip`。只换外观的悬停写在 state 样式或 `group-hover:` 里；`onMouseEnter` 留给要坐标或要跨过边界的行为，并在那行注释为什么。
+- **宽度随容器，形态随设备。** `platform.desktop` 只决定命中区、hover、快捷键与密度。宽度是流式的：理想宽度加容器上限（`w-[342px] max-w-full`、`width: 340, maxWidth: "100%"`），格子与列平分可用宽度，不各自写死；确需固定的（侧栏的列框、弹出层的最小宽度）标 `// fixed: <原因>`。
+- **密度随设备，结构不随。** 指针与触屏只差密度：命中区、hover 与按下、控件与行的高、内边距、间距、图标与字号；结构、颜色与圆角不因指针改。密度值先找刻度——控件高 `controlHeight.*` / `metrics.height`，图标 `iconSize.*`，页面与控件间距 `metrics.density` / `metrics.control`，列表 `itemSpacing`，字号与字重走字体角色。刻度上没有（按钮各档的 12/13/14 与 14/15/17 就没有哪个角色同时对上两档），或角色与两档对不上时，值留在原地并注明来源（`// density: <来源>`，命名常量写进它的文档注释）：平台规范、上游实现，还是本库自己的取值。
+- **时长走 `motion.*`。** 状态过渡用 `motion.state`，浮层入场用主题的入场预设；样式路径展开 `cssMotion(motion.state)`，减弱动态时把 `transitionProperty` 设为 `"none"`，类路径用 `motionClass(…)`。循环动画留常量并注释原因。
+- **标题读成标题。** 会被当成小节标题的部件（`CardTitle`、`DialogTitle`、`SheetTitle`、`EmptyTitle`）在透传的 props 上给 `role="header"` 与 `accessibilityLevel` 的默认值，应用给的盖过默认。层级按部件在页面里的位置定：对话框、卡片、空状态是窗口或页面的一块，2。列表行的标签（`ItemTitle`）不是标题：一列几百行就是几百个标题，读屏的按标题跳转就废了。`nsh` 没有 `heading` role，`header` 是它，web 上自动画成 `h1`–`h6`。`nsh` 没有 `listitem` role，所以列表部件不用 `role="list"` 撑门面；网页上要真列表就给 `web={{ element: "ul" }}` 和行上的 `"li"`，其余平台保持视图。
+- 每个导出部件透传它所画节点的 props。不画自己视图的根在 doc comment 里说明 props 去了哪。
+- 定时器、订阅、快捷键在 `cleanup` 里释放（样板 `lib/state.ts` 的 `useCopied`）。同一段形状出现在两个组件里，就搬进 `lib/`，不复制第二份。
+- 轴的 prop 名用 `variant`、`size`、`tone`。复合控件的 Root 只持有 `createOpenState()` 与生命周期回调；Content 持有 `nsh/base` 根并透传它的全部 props；Trigger / Close 对字符串 child 渲染 `Button`。
+
+**Provider 的 children 在 Provider 里求值。** 子元素要看见 Provider 的值，所以只在它内部求值：就地执行的 `(() => …)()` 既在孩子们建出来的位置读，又只读一次。`props.children` 每读一次都会把子元素重新建一遍。字符串 child 就地交给 `AsText`（`lib/utils.tsx`）。
+
+## 文字大小与截断
+
+`fontScale()`（`nsh`）是用户的文字倍率，默认 1，iOS 的 AX5 约 3.12。字号与行高都跟着它放大，引擎的自动行盒约 1.26 × 字号。四条：
+
+- **容器随字长。** 能长的容器写 `minHeight`，不写 `height`：`minHeight: controlHeight.md`，行本身把它撑高；有纵向内边距的就在其外再加。只有字形网格与不随字长变的条是固定高度。
+- **固定盒按倍率算。** 单行固定盒（胶囊、`kbd`、chip）的高取 `capsuleHeight(rest, cap)`（`lib/sizes.ts`），文字上的 `maxFontSizeMultiplier` 取同一个 `cap`，否则一侧先停、另一侧继续，必然切字。正文、标题、描述与列表内容不设 `maxFontSizeMultiplier`。
+- **只在长不了的地方封顶。** 封顶的只有固定盒：条、`kbd`、chip 取 `BAR_TEXT_CAP`（1.35）——Apple 的标签栏完全不跟随，Android 的 2.0 与 WinUI 的 2.25 也没被各自的条整段跟随，1.35 是各条都迈得动的一步；不到 12 点的胶囊（徽标、计数）取 `CAPSULE_TEXT_CAP`（1.2）。按钮、下划线标签页都没有上限。
+- **截断是最后一招。** 只在完整文字另有出处时用。单行身份文字（标签名、胶囊、`kbd`、状态词、按钮名）用 `numberOfLines: 1` 加尾部省略，并且允许收窄：`flexShrink: 1` 与 `minWidth: 0`；不要用 `flexShrink: 0` 把弹出层撑宽。路径、附件名与仓库名用 `textOverflow: "ellipsis-middle"`。正文、标题、描述、菜单描述换行，列表行至多两行。`"clip"` 只出现在终端的字形网格里；`adjustsFontSizeToFit` 只给必须保持单行的固定胶囊，`minimumFontScale ≥ 0.8`。`allowFontScaling` 从不关掉（终端是例外）。
+
+检查：headless 读不了 `fontScale`，所以 gallery 测试只锁静息几何：每个动过的族断言 1.0 下盒高与 `spanStyle()` 的字号不变。倍率本身在模拟器上看（`xcrun simctl ui booted content_size accessibility-extra-extra-extra-large`，然后 `nsh test apps/gallery --target ios --filter <测试名>` 读印出的高度，看完改回 `large`），或跑 `nsh run apps/website/demos/<id>.tsx` 拖窗口看。
+
+## 响应式
+
+颜色与 `surface()` / `control()` 在 JSX 或 getter 里读，不在模块顶层或组件体里存一次；不写 `theme.id` 分支，不与主题名比较；`children` 只读一次，读在画它的 JSX 里；不对称的左右用 `start` / `end`（同一对象里左右同值的对称对可以留 `left` / `right`）；每个导出都有 `/** … */`；`registryDependencies` 等于实际 import。这几条由 `check:ui`（`--only rtl`、`--only children` 可单跑）与 `registry:build` 判定。
+
+## 条件与列表
+
+随响应式值出现的元素，交给 `If` / `Each`（`check:ui` 的 `jsx-conditional` / `jsx-list`），不交给三元或 `.map`。检查放过这几种：
+
+- `when` 是模块加载时定下的条件（`terminal`、`platform.os`、固定 id）时仍可用三元；分支里只是值（`{on() ? "On" : "Off"}`）时也用三元或函数 child。
+- 元素是 prop 的值时用三元（`leading={…}`、`fallback={…}`）：传了与没传（`undefined`）是两回事。
+- 数 children 的组件例外：`ToolbarOverflow` 把 `false` 当“没有内容”，而 `<If>` 永远是一个 child（`when={false}` 的也一样），那里保留 `{cond && <MenuItem />}`（`toolbar-overflow.fixture.tsx`）。
+- `.map` 只用于常量数组、值转换，或渲染回调拿到固定 item 的参数（`renderItem={(item) => …}`）。
+
+`<If when={…} else={…}>` 的两个分支只在 `when` 翻转时建立或移除；`<Each of={…} key={…}>` 的 item 与 index 都是 accessor，不可变替换对象（`{...turn, done: true}`）时 `key` 用稳定 id，字符串 / 数字数组按值比较、不用 `key`。行数无界或很长用 `List`，不用 `Each`：`Each` 一次建出所有行。
+
+## 文字选择
+
+**内容可选，chrome 不可选。** 读一段文字的部件，其文字是一块可选择的内容：根或内容子节点上 `selectable`（默认 `true`），外壳、操作与元数据标 `userSelect: "none"`。
+
+- 选中的强调色只有一处：`lib/utils` 的 `selectionClass`（`selection:bg-brand/25`），与 `editorClasses.selection` 同值，与 `fieldText` 的 `selectionColor` 同取 `brand`。不要为某个组件另取一个色。主题没有单独的选中色角色是有意的（`docs/theme.md` 的加槽门槛）。
+- `selectable` 的写法照 `code-block.tsx`：布尔 prop、默认 `true`、在 `split` 里取走；应用可以把整块关掉（那块自己按下或拖拽时）。
+- chrome 的判定：按钮、图标与图标砖、头像、时间戳与作者、reactions、分页与指示器、卡片的 action、diff 的行号 → `userSelect: "none"`；标题、描述、正文、单元格、代码 → 进选择。
+- 装应用任意内容的容器（`Card` 的 body 与 footer、`Dialog` 的 body、面板）不设 `selectable`：选择会抢走里面滑块、拖拽视图的拖动。`selectable` 只放在本库自己排好文字的那一块（如 `CardHeader`）。
+- 一个视图上同时有拖拽/长按手势与选择时，让手势赢：`selectable={false}`，理由写在 prop 的注释里。
+- 终端没有选择：那里 `selectable` 与 `userSelect` 不起作用，不需要为终端分叉。
+
+## 键盘
+
+软件键盘只影响这几件事，都在这里定死：
+
+- **底部固定面要让开键盘。** `toast` 的 `Toaster`、`dialog` 的卡片高度、任何贴底浮层用 `env(keyboard-inset-height)`；`env()` 只能出现一项，所以要么 `marginBottom: "env(keyboard-inset-height)"`（底面透明，不吃安全区），要么把它并进已有的 `calc(env(safe-area-inset-bottom) + …)`。要按数值算（与安全区取最大）时读 `keyboardFrame().height`。
+- **可滚动的内容在拖拽时收键盘。** `keyboardDismissMode`：对话框与表单用 `"on-drag"`，会话列表用 `"interactive"`（拖回时键盘回来），页面级列表的 `"none"` 保持默认。`DialogContent` 与 `SheetContent` 各自把 body 包进这样一个 `Scroll`（`scroll={false}` 让应用自己管），弹层里就不必再套一层。
+- **输入表面透传键盘属性并给默认外观。** `Input`、`InputGroupInput`、`InputGroupTextarea` 一律 `ios={{ keyboardAppearance: keyboardAppearance(), ...props.ios }}`（`lib/field-look`，读 `isDark()`）。`keyboardType` / `returnKeyType` / `autoCapitalize` / `autoCorrect` / `autoComplete` 是应用的事，本库不猜，也不在 `onChange` 里改写值、不拦按键：受控转换只交给 base。只有本库自己的固定用途字段（查找框、搜索）才设一个，并注释为什么。
+- **标识符与搜索没有自动大写。** 邮箱、用户名、URL、代码、搜索一律 `autoCapitalize="none"`；邮箱、URL、代码再 `autoCorrect={false}`（base 默认 `"sentences"` 与 `true`，手机端会把 `ada` 变成 `Ada`）。自动填充用 `autoComplete` 说明字段是什么，不要用 `off` 挡掉正当的自动填充。`apps/website/demos/input.tsx` 的「Autofill and the Return chain」卡是示范。
+- **Return 走一条链。** 一串字段用 `returnKeyType="next"`，`onSubmit` 里 `ref.focus()` 下一个；最后一个用 `done`（收键盘）或 `submit`（提交且留着键盘）。多行提交用 `submitBehavior="submit"`，桌面与触屏的差异由应用判断。没有隐式提交，也不监听全局回车。
+- **错误状态落在控件本身。** 三件套是 `Field invalid` + `FieldError` + 控件自己的 `accessibilityState.invalid`——只画红边不上报状态视为没做完。控件用 `controlAccessibilityState(field, props)`（`lib/field-state`）算这个状态，应用给的 `accessibilityState` 覆盖它。`AccessibilityState` 没有 `required`，必填只能靠可见标签说明，不要用 `accessibilityLabel` 后缀冒充。
+- **弹层的键位归 base。** 复合控件的 Tab / Enter / Escape 与列表内导航由 `nsh/base` 拥有，库不拦 `onKeyDown`；库只负责触发件的标签、描述与 `invalid`。弹层里 base 自建的搜索框、以及 `NumberInput` / `OtpInput` / `RichEditor`，都不接受键盘参数：这是 base 的缺口，本库先在注释与文档页写明，不要在前面加一层自己的输入框去补。
+
+## 测试 id
+
+组件不给自己画的部件起测试 id。部件的 id 从应用给组件的 `testID` 推出：`partTestID(props.testID, "<part>")`（`lib/utils`），即 `<testID>-<part>`，应用没给就没有；嵌套部件接着推（`RadioRing` 的点是 `<testID>-dot`），命令式 API 在选项里收 `testID`（`toast(…, { testID })`）。文档注释写出部件名，测试按它找。`testID="…"` 字面量与模板字符串由 `boundary.test.ts` 拦下。
+
+## 文案
+
+组件自己说的话——可见文字、`placeholder`、无障碍标签、屏幕阅读器的播报——一律来自 `t("ui.…")`，不在代码里写英文或其他语言的 literal。
+
+- **一处真源。** 键与译文都在 `packages/ui/locales/ui.yml`（`_version: 2`；八种语言），以 registry 的 `i18n` 条目分发，装到应用的 `locales/ui.yml`，即 `nsh/i18n` 读的那份。仓里的演示、showcase 与 gallery 用符号链接代替这次安装：链接只读，没有第二份可抄。
+- **键名是 `ui.<组件>.<要说的东西>`**，`<组件>` 是组件文件 id 的 camelCase（`ui.editor.next`、`ui.colorPicker.channelHue`），没有对应组件文件的段不用；不止一个组件说的同一句话放进 `ui.` 下（`ui.close`、`ui.more`、`ui.noResults`、`ui.copy`、`ui.copied`）。名字说用途，不说英文原文。编号成组的东西把号码并入最后一段（`ui.calendar.month1` … `month12`）：键名最多三段，`boundary.test.ts` 按这一点判定。
+- **没有复数，也没有 ICU。** 随数量变形的句子不写：要计数就写 `<名词>：%{count}` 这种形状（`ui.editor.matches`），让词不跟着数变。整句放一个键，用 `%{name}` 填词，不把一句话拼成几段。
+- **props 优先。** 应用传进来的文字盖过 `t()`：`closeButton: true` 是 `t("ui.close")`，`closeButton: "Dismiss it"` 就是这句。默认值在用到的地方读 `t()`，不存进模块级常量——`t` 读当前语言，存一次就不跟着变。
+- **每个键都在每种语言里。** 少一条 `nsh check` 就报，`%{name}` 对不上也报。加键时八种语言一起加。
+- **只放组件自己说的话。** 演示、showcase、gallery 或用户应用的文案不进 `ui.yml`，哪怕两个应用说同一句；应用放它自己的 `locales/app.yml`，键另起前缀（`shop.…`、`showcase.…`），不用 `ui.`。
+
+上面的键管文字从哪来，下面管这句字怎么写——演示与文档页的示例同样遵守：
+
+- **句子式大写，菜单元件例外。** 按钮、标签、占位符、标题都如此；菜单项照 macOS 用标题大写（Title Case），平台既有的词（`Zoom`、`Maximize`）照平台写。
+- **标点按角色定。** 按钮、占位符、标题、导航、提示气泡、空状态标题、单行 toast 结尾不加句号；进行中的动作与还要再开一层输入的控件用 `…`；只有真问题才用 `?`；不用 `!`，句中不用 `;`。
+- **按钮先动词后名词。** 上下文已经说清对象时只留动词，不复述标题里的名词（标题 `Delete account`，按钮 `Delete`）；`Done`、`Close`、`Cancel` 照约定写。
+- **提示说发生了什么。** 通知与 toast 写实际发生的事，不写 `successfully` 这类副词，不加 `Please`；正文不复述标题；只给一个动作，不给 `OK` / `Got it`。
+- **空状态说这里没有什么。** 标题说清缺什么，正文一到两句说为什么、下一步做什么。
+- **确认框复用标题的动词。** 标题写成「动词 + 名词」或一个真问题；取消永远是 `Cancel`。
+- **错误先说问题再说怎么办。** 一句话说完，不道歉、不怪用户，不写没主语的 `It`；一个字段只挂一条错误；引用户输入时原样引。
+- **提示气泡只有一行。** 不写句末标点，不放链接与按钮。
+- **一个动作一个词。** `Create` / `Add` / `Delete` / `Remove` / `Copy` / `Select` 各管各的；中文用「你」不用「您」，「账号」「登录」「退出登录」「时区」「其他」；`Create account` 不写成 Register / Sign up；平台既有的词（macOS 的 `Trash`）照平台写。
+- **日期与数字只给词，不给格式。** 月份给两个键：全名（`January`）与日期里的短名（`Sep`），月视图用短名；星期给两个键：表头两字母（`Su`）与读屏用的全名（`Sunday`）。12/24 小时由 `hourCycle` 决定，12 小时制必须带 AM/PM；没有复数；千分位与日期的本地化格式归应用；运行时不保证有 `Intl`，所以月份、星期与其它名字都必须是 `ui.yml` 的键。
+- **无障碍标签是可执行的动作或名字。** 用句子式大写写动作（`Close the find bar`），不用符号（`✓`），也不写「这是什么」（`Image`、`Sheet`）；播报可以把标题与正文用句号连起来，可见文字不必；`%{name}` 原样插入，不改大小写。
+
+`en` 的这几条由 `check:ui` 读 `ui.yml` 判定：`!`、句中的 `;`、标签或标题结尾的句号、`successfully` / `Please` / `OK` / `Got it`。调用 `t("ui.…")` 的组件必须在 `registryDependencies` 里声明 `i18n`，`registry:build` 会拦下没声明的组件。
+
+## 设备与环境
+
+设备与系统偏好只在读取它的那一层决定，组件不自带平台分支：
+
+- **语言偏好从 `localeSettings()` 来。** 周首 `localeSettings().firstDayOfWeek % 7`（ISO 1..7，周日是 0），`hourCycle` 在 `"h11"` / `"h12"` 时为 `"h12"`，否则 `"h23"`。组件给这两个默认值，显式 prop 仍能覆盖。`timeZone`、`measurementSystem`、`temperatureUnit` 只在该组件显示它时读，不猜。
+- **安全区四面都要让。** 贴哪条边就让哪条边：`env(safe-area-inset-top|right|bottom|left)`，纯 `padding*` / `margin*` 写成 `"env(safe-area-inset-*)"` 或 `"calc(env(safe-area-inset-*) + …)"`，Tailwind 写成 `pt-[env(safe-area-inset-top)]`。`env()` 一项只能写一个值，所以左右两侧各写一项（`paddingStart` / `paddingEnd`），或用 `calc` 合成 `paddingHorizontal`。只有拿数值做算术或定位时才读 `safeArea()`，它只有物理四面。
+- **状态栏随底面。** 盖住窗口的深色面在 `nsh/base` 的页或 Dialog 上设 `statusBar`：`foreground: "light"` 给深色 scrim 后的对话框与 `media` 底，全屏看图再 `hidden: true` 与 `animated: true`。`Sheet` 没有这个 host prop，需要时由应用放在页里。
+- **读屏在场时不自动消失。** 会自己消失的东西先读 `screenReaderEnabled()`：在场就不倒数，等用户关。计时器读 `lifecycle()`，不在 `background` 里跑。
+- **线宽随像素密度。** 线宽只从主题的 `stroke.hairline` / `stroke.control` 来（主题按 `1 / pixelRatio()` 落到设备像素，见 [`theme.md`](theme.md)），组件不写 `0.5`、`1` 这类字面量，也不要有自己的发丝常量；确实要一个刻度上没有的线宽，就标 `// fixed: <原因>`。位置要对齐到设备像素时按 `Math.round(x * pixelRatio()) / pixelRatio()`。
+- **方向只走逻辑与类。** `start` / `end`、`marginStart` / `marginEnd`、`paddingStart` / `paddingEnd`、`textAlign: "start"`，镜像的图形用 `rtl:` 类（`rtl:-scale-x-100`、`origin-left rtl:origin-right`）。JS 读不到阅读方向，带方向的定位写成 class，不写成 `left: 数值`。
+- **代码与数字固定 LTR。** 代码块、diff、终端、OTP、行号这些“数字即内容”的块写 `direction: "ltr"`，不随界面翻转；行号靠哪一侧由外层 `marginStart` 决定。
+- **折叠与挖孔只在对被挡住时让。** 铺满窗口的画布（看图、全屏表单、整幅图）读 `reservedRegions()`，把 `division` / `occlusion` 的 bounds 让出来；不铺满的浮层不用读，系统自己的控件会自己让。
+- **类上的循环动画配 `motion-reduce:animate-none`。** `animate-*` 类一律带上它；`animate()` 与样式里的循环动画读 `reduceMotion()`，减弱动态时留住静止的一笔（spinner 留一圈静止的环，不是什么都不画）。
+
+## 能力缺口
+
+- **`nsh/base` 组件能力不足**（缺 prop、缺事件、行为有 bug）：本库先绕行或在文档注释里写明限制，再把缺口、绕行和最小复现提给用户，讨论要不要向上游提 issue。不自行认定要报上游，也不改 `nsh` / `nsh/base`。
+- **自建组件**（`--view`，画在 `nsh` 的 `View` / `Text` 上，`nsh/base` 没有对应控件）：能力由本库补全。用 `nsh` 已有的原语（现有 role、`accessibilityLabel`、`announce()` 等）组合出最接近的行为，在文档注释里写明取舍；不以“`nsh` 没有某个 role”为由向上游要能力。
+
+## 系统控件
+
+普通组件不调用平台系统控件：每个平台都画自己的 look，主题槽值照常作用。要系统控件是应用的 opt-in：`system-*` 组件（`system-switch`、`system-segmented-control`、`system-date-time-picker`）在一个文件里按 `platform.os` 选一次——有系统控件的平台用 `nsh-system-controls`，其余平台用本库的控件——并保持同一套 props 和同一个 value 契约。它们的 registry item 用 `nshDependencies` 声明 `nsh-system-controls@^0.2`，`shadcn-nsh add` 会执行 `nsh add` 把它写进应用的 `nsh.json`。
+
+写 `system-*` 时：
+
+- 模块级 `const system = platform.os === "ios" || platform.os === "android";`（`system-segmented-control` 只有 iOS），按一次定下，不在渲染里判断。
+- 系统分支显式构造 `nsh-system-controls` 的 props，只传它认识的；本库独有的 props（`size`、`children`、各个 `*Class`）只在回退分支生效，文档页写清哪些在系统分支没有作用。
+- `packages/ui/index.ts` 不导出它们，根 `nsh.json` 也不列（`catalog` 从 `nshDependencies` 派生这条规则）。`tsconfig.nsh.json` 的 paths 指向 `packages/ui/types/system-controls.d.ts` 让组件能类型检查。替身 `packages/ui/types/nsh-system-controls.tsx` 是产品的一部分：随 `system-*` 条目装到应用的 `lib/ui/nsh-system-controls.tsx`，`nshDependencies` 的 `alias` 让 `targets` 以外的平台读它；本仓库的演示与 gallery 也 alias 到它，和用户的应用一样。
+
+## 演示与窄屏
+
+演示是一个场景，不是变体矩阵。主体放进 `Split`，`inspector` 里放状态（`Panel`）和事件（`Log`）。组件声明的每个 `variant`、`size`、`tone` 以及共享 `Tone` 都要在 `apps/website/demos/<id>.tsx` 里出现（`bun run check:demos`）。场景里放不下时，用 `Segmented` 或 `Chips`。
+
+适配层都在 `apps/website/demos/stage.tsx`（`Split`、`Stage`、`Panel`、`Log`、`Segmented`、`Chips`），页面外框是 `kit.tsx` 的 `DemoPage` / `DemoSection`（小控件用 `inline`，整宽控件用 `axis="block"`）。外观由演示自己的 `apps/website/demos/look.ts` 从 `@shadcn-nsh/theme` 的角色搭出来（页宽、行、卡片、字段的边），`apps/showcase/look.ts` 同理；两者读组件库的公开面（含 `Icon`），不从 `packages/ui/lib/` 取，不进 `packages/ui`，不进 registry。`desktop` / `wide` 表示指针与键盘（文案用 “Click”）；窗口 ≥ 700 才用桌面布局。`ui()` 是演示自己的调色板，角色来自主题 token。
+
+`Log` 的 `grow` 默认在并排时吃掉检查器剩下的高度。页面级的一条日志在窄窗口不伸、在宽窗口跟着长。页面内容高于窗口时滚动。预览框固定为手机 390 × 640、桌面 1024 × 640（列宽不够时只收窄），不随内容伸缩。切换布局会重载 frame（idiom 在启动时定下）；主题变化发给运行中的应用。
+
+照片在 `photos.ts` 与 `avatar-data.ts`，只供演示。页面先 `Image.prefetch`，全部到位后再画；照片类演示（`avatar`、`carousel`、`image-viewer`、`pressable`、`text-view`）用活网络打开，等图片到位再截。
+
+演示是会被复制走的样例，组件的写法规则同样适用。`check:ui` 的 class 规则也读 `apps/website/demos` 与 `apps/showcase`，在哪一处都不放宽。
+
+**窄屏。** `bun run check:narrow` 在 320 × 2000 下截每页首帧到 `shots/narrow/<id>.png`，页面右边 20 点是空白。写演示时：固定宽度同时写 `maxWidth: "100%"`；行里的文字列写 `flexShrink: 1, minWidth: 0`；一行放不下的块用 `flexWrap: "wrap"` 或 `axis="block"`。占满整屏、自带边距的演示登记在 `scripts/lint/narrow.ts` 的 `FILLS_THE_SCREEN`，并写明理由。
+
+## 文档页
+
+`apps/website/content/docs/components/<id>.md` 的 `##` 按 `Installation`、`Usage`、`Composition`（可选）、`Examples`、`API` 的顺序，除可选节外都要有，不加别的。`bun run check:pages` 检查章节、Composition 的引言与树（每个名字都必须是该文件导出的）、示例档次和 API 表头，以及每段 `tsx` 里 import 的名字：组件从 `@/components/ui/<id>` 取，`lib/` 模块从 `@/lib/ui/<name>` 取（CLI 把 `packages/ui/lib` 与主题模块装到这里，`@/components/ui/lib/` 是错误路径）。
+
+- **Installation**：先一个 `npm` 代码块 `npx shadcn-nsh@latest add <id>`；再一行 `As a TSX module, added once per app — nothing is copied into it:`，一个 `sh` 代码块 `nsh add github:aningdev/shadcn-nsh`，一个 `tsx` 代码块 `import { <Name> } from "shadcn-nsh/<id>";`。
+- **Usage**：import 和一段最简用法。
+- **Examples**：每个轴一个 `###`，只写代码，次序是变体（`Variant`、`Tone`）、尺寸（`Size`）、状态（`Disabled`、`Invalid`、`Read-only`、`Loading`）、其余组合、受控（`Controlled`、`Uncontrolled`）。
+- **API**：第一张表的表头是 `| Part | Props | Description |`，只列外壳自己加的 props，其余指向 `nsh/base`。零件的 `| Prop | Type | Default |` 表由 `bun run docs:api` 从该文件导出的 `<Part>Props` 生成：只取该类型里直接声明的属性签名（`Omit<BaseProps, …>` 和其它引用都不算外壳自己的 prop），本地字面量联合别名在表里展开；默认值与补充文字来自属性 JSDoc 的 `@default` 与 `@note`。生成的表夹在 `<!-- api:<Part> -->` 与 `<!-- /api -->` 之间，位于已有的 `### <Part>` 下；代码里的类型或注释变了，就先改注释再跑 `bun run docs:api`，`check:api` 会指出哪一页的哪个零件过期。
+
+对得上某个官方组件时，在 `apps/website/src/lib/official.ts` 登记。分类由 `kinds.ts` 推出，页面不手写。
+
+## 提交前
+
+`bun run check` 是与 CI 同一门禁，覆盖格式、CLI 构建与类型、单元测试、catalog、主题、UI 规则、registry、演示轴覆盖、文档页与文档站、markdown 与 gallery 类型。按改动的补充检查（窄屏、首帧、安装、发版）见 [`CONTRIBUTING.md`](../CONTRIBUTING.md#pull-requests)。
+
+用的人能感知到的改动，在同一个 PR 里写入 `CHANGELOG.md` 的 `## Unreleased`。

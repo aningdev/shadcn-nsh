@@ -8,26 +8,26 @@
 
 - **外观完全数据驱动。** 组件从主题层读取颜色、圆角、表面材质、控件槽与动效参数，不写死视觉常量，切换一套主题即可重绘整套界面。
 - **该原生处原生。** 交互、键盘焦点与无障碍能力由 `nsh/base` 提供；组件外壳只负责样式与结构组合，并在指针、触屏与终端下自适应。
-- **设计架构。** 有关 `nsh/base`、两层主题契约与组件外壳如何分层协作，见[架构说明](https://shadcn-nsh.aning.dev/docs/architecture)。
+- **设计架构。** 有关 `nsh/base`、两层主题契约与组件外壳如何分层协作，见[架构说明](https://shadcn-nsh.aning.dev/docs/architecture)与 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
 
 ## 内置主题
 
 内置六套完整主题，另带按 `platform.os` 运行时自动匹配的 `native` 预设（`nativeTheme()`）：
 
-| 主题          | 风格特点                                                                     | 参考规范                                                                                           | 实现说明                                                                 |
-| ------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `nsh-gallery` | 默认主题：石墨表面、柑橘强调色、8pt 控件圆角                                 | [NSH Gallery](https://github.com/longbridge/nsh)                                                   | [`packages/theme/themes/nsh-gallery`](packages/theme/themes/nsh-gallery) |
-| `shadcn`      | shadcn 中性黑白灰调色板与克制扁平表面                                        | [shadcn/ui](https://ui.shadcn.com/)                                                                | [`packages/theme/themes/shadcn`](packages/theme/themes/shadcn)           |
-| `solid-glass` | 烟熏玻璃表面、顶部高光棱线、柔和弹簧动效                                     | [Solid Glass](https://github.com/deeplethe/solid-glass)                                            | [`packages/theme/themes/solid-glass`](packages/theme/themes/solid-glass) |
-| `apple`       | Liquid Glass 玻璃层、系统色、连续曲率圆角（`ios` / `macos`）                 | [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) | `packages/theme/themes/apple`                                            |
-| `material`    | Tonal 层次表面、胶囊按钮、圆形圆角、8/10/10% 状态层（`android`）             | [Material Design 3](https://m3.material.io/)                                                       | `packages/theme/themes/material`                                         |
-| `winui`       | Fluent 2 Acrylic 亚克力层、4/8pt 圆形圆角、双焦点环与无过冲动效（`windows`） | [Windows App Design](https://learn.microsoft.com/windows/apps/design/)                             | `packages/theme/themes/winui`                                            |
+| 主题          | 风格特点                                                                     | 参考规范                                                                                           | 实现说明                                                                     |
+| ------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `nsh-gallery` | 默认主题：石墨表面、柑橘强调色、8pt 控件圆角                                 | [NSH Gallery](https://github.com/longbridge/nsh)                                                   | [`packages/theme/themes/nsh-gallery`](packages/theme/themes/nsh-gallery)     |
+| `shadcn`      | shadcn 中性黑白灰调色板与克制扁平表面                                        | [shadcn/ui](https://ui.shadcn.com/)                                                                | [`packages/theme/themes/shadcn`](packages/theme/themes/shadcn)               |
+| `solid-glass` | 烟熏玻璃表面、顶部高光棱线、柔和弹簧动效                                     | [Solid Glass](https://github.com/deeplethe/solid-glass)                                            | [`packages/theme/themes/solid-glass`](packages/theme/themes/solid-glass)     |
+| `apple`       | Liquid Glass 玻璃层、系统色、连续曲率圆角（`ios` / `macos`）                 | [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) | [`packages/theme/themes/apple`](packages/theme/themes/apple/README.md)       |
+| `material`    | Tonal 层次表面、胶囊按钮、圆形圆角、8/10/10% 状态层（`android`）             | [Material Design 3](https://m3.material.io/)                                                       | [`packages/theme/themes/material`](packages/theme/themes/material/README.md) |
+| `winui`       | Fluent 2 Acrylic 亚克力层、4/8pt 圆形圆角、双焦点环与无过冲动效（`windows`） | [Windows App Design](https://learn.microsoft.com/windows/apps/design/)                             | [`packages/theme/themes/winui`](packages/theme/themes/winui/README.md)       |
 
 > **风格取材，而非 1:1 像素级还原。** 这些内置主题提炼了对应设计语言的色彩、圆角、表面材质与动效节奏，落在同一套共享 `nsh/base` 控件契约上，并非对平台原生控件逐像素复刻；具体的取舍与降级边界记录在各主题目录的 README 中。
 
 ### 定制主题
 
-基于 `defineTheme({ extends: base, ... })` 即可衍生自己的品牌主题并经 `selectTheme()` 实时切换；也可直接编辑 `theme.json` 覆写构建期 token，并生成 W3C DTCG 2025.10 文件与 `DESIGN.md`。详情见[定制指南](https://shadcn-nsh.aning.dev/docs/customizing)。
+基于 `defineTheme({ extends: base, ... })` 即可衍生自己的品牌主题并经 `selectTheme()` 实时切换；也可直接编辑 `theme.json` 覆写构建期 token，并生成 W3C DTCG 2025.10 文件与 `DESIGN.md`。详情见[定制指南](https://shadcn-nsh.aning.dev/docs/customizing)与 [`docs/theme.md`](docs/theme.md)。
 
 ## 使用方式
 
@@ -68,7 +68,7 @@ shadcn-nsh 0.16.x 需要 NSH CLI v0.8.0。旧版本的要求见对应 tag 下的
 
 ## 本地开发
 
-需要 Bun 与 [NSH CLI](https://nsh.dev/)（版本见 [`package.json`](package.json) 的 `engines.nsh`）。安装、门禁与贡献流程见 [`CONTRIBUTING.md`](CONTRIBUTING.md)，架构与设计规则见 [`AGENTS.md`](AGENTS.md)。
+需要 Bun 与 [NSH CLI](https://nsh.dev/)（版本见 [`package.json`](package.json) 的 `engines.nsh`）。安装、门禁与贡献流程见 [`CONTRIBUTING.md`](CONTRIBUTING.md)，架构与设计规则见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
 
 ## 致谢与开源协议
 

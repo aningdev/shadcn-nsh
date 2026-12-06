@@ -29,7 +29,8 @@ const repo = path.resolve(import.meta.dir, "../..");
 type Node = { type: string; start?: number; end?: number; [key: string]: unknown };
 
 /**
- * The prop names that are axes of a component's look. `variant` carries what a `kind` used to: a trigger's field-or-outline is a variant too.
+ * The prop names that are axes of a component's look. `variant` carries what a `kind` used to
+ * (`docs/ARCHITECTURE.md`): a trigger's field-or-outline is a variant too.
  */
 const AXES = new Set(["variant", "size", "tone"]);
 
