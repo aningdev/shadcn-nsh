@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- **Requires NSH v0.8.1.** The patch release brings performance and bug fixes with no API change (tooltips under a sidebar, `Menu`, `Listbox`, `DatePicker`, `SplitView`, `Resizable`, `Dock` and text clipping among them); `engines.nsh` now reads `v0.8.1`.
+
 ## v0.16.1 — 2026-12-04
 
 - **The first 0.16 release on npm.** The code is exactly `v0.16.0`'s — that tag's npm publish stopped at npm's staging step and never went live — so the `v0.16.0` notes below are this version's notes. `v0.16.1` exists so the release reaches npm under a fresh version; `v0.16.0`'s GitHub release stays.
