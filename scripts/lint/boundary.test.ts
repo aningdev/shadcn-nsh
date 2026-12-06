@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { lstatSync, readdirSync, readFileSync, realpathSync } from "node:fs";
-import { join, relative } from "node:path";
+import { dirname, join, relative, resolve, sep } from "node:path";
 
 import { unreadExports, valueExports } from "./exports";
 
@@ -157,5 +157,104 @@ describe("the library's exports", () => {
         ].join("\n"),
       ),
     ).toEqual(["buttonGlyph", "TAB_ICON_ROOM", "open"]);
+  });
+});
+
+describe("the layers", () => {
+  const sourceFiles = (dir: string): string[] => {
+    const found: string[] = [];
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (/^(node_modules|dist|\.nsh|\.astro)$/.test(entry.name)) continue;
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name !== "tests") found.push(...sourceFiles(path));
+      } else if (/\.tsx?$/.test(entry.name) && !/\.(?:test|spec)\.tsx?$/.test(entry.name)) {
+        found.push(path);
+      }
+    }
+    return found;
+  };
+
+  const specifiers = (source: string): string[] =>
+    [
+      ...source.matchAll(
+        /\bfrom\s+["']([^"']+)["']|\bimport\s*\(\s*["']([^"']+)["']\s*\)|\bimport\s+["']([^"']+)["']/g,
+      ),
+    ].flatMap((match) => match.slice(1).filter((spec): spec is string => Boolean(spec)));
+
+  const target = (file: string, spec: string): string | null => {
+    if (spec.startsWith(".")) {
+      return relative(root, resolve(join(root, dirname(file)), spec))
+        .split(sep)
+        .join("/");
+    }
+    if (spec.startsWith("@/")) return spec.slice(2);
+    if (spec === "@shadcn-nsh/ui" || spec.startsWith("@shadcn-nsh/ui/")) return "packages/ui";
+    if (spec === "shadcn-nsh/ui" || spec.startsWith("shadcn-nsh/ui/")) return "packages/ui";
+    return null;
+  };
+
+  const violations = (files: { file: string; source: string }[]): string[] =>
+    files.flatMap(({ file, source }) =>
+      specifiers(source).flatMap((spec) => {
+        const resolved = target(file, spec);
+        return resolved && /^(?:packages\/ui|apps|scripts)(?:\/|$)/.test(resolved)
+          ? [`${file}: ${spec}`]
+          : [];
+      }),
+    );
+
+  const reaching = (dir: string): string[] =>
+    violations(
+      sourceFiles(join(root, dir)).map((path) => ({
+        file: relative(root, path).split(sep).join("/"),
+        source: readFileSync(path, "utf8"),
+      })),
+    );
+
+  test("theme and CLI reach the library, never an app, a script or the UI package", () => {
+    expect([...reaching("packages/theme"), ...reaching("packages/cli")]).toEqual([]);
+  });
+
+  test("an upward import is reported", () => {
+    expect(
+      violations([
+        {
+          file: "packages/theme/runtime/colors.ts",
+          source: 'import { Button } from "../../ui/button";\nimport x from "@/scripts/x";',
+        },
+      ]),
+    ).toEqual([
+      "packages/theme/runtime/colors.ts: ../../ui/button",
+      "packages/theme/runtime/colors.ts: @/scripts/x",
+    ]);
+  });
+});
+
+describe("the apps", () => {
+  /** Source files under an app, build output and installed packages aside. */
+  const sources = (dir: string): string[] => {
+    const found: string[] = [];
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (/^(node_modules|dist|public|\.nsh|\.astro)$/.test(entry.name)) continue;
+      const path = join(dir, entry.name);
+      if (entry.isDirectory()) found.push(...sources(path));
+      else if (/\.tsx?$/.test(entry.name)) found.push(path);
+    }
+    return found;
+  };
+
+  test("an app reaches the library through its public parts, never its lib", () => {
+    const apps = ["apps/website/demos", "apps/showcase", "apps/gallery"].map((dir) =>
+      join(root, dir),
+    );
+    const reaching = apps
+      .flatMap(sources)
+      .flatMap((path) =>
+        [...readFileSync(path, "utf8").matchAll(/from\s+["']([^"']*\bui\/lib\/[^"']*)["']/g)].map(
+          (match) => `${relative(root, path)}: ${match[1]}`,
+        ),
+      );
+    expect(reaching).toEqual([]);
   });
 });

@@ -18,6 +18,14 @@
  * The colour rule is also what `check:ui` runs over the demos and the theme reader, and the class
  * rules (a state's colour, look and motion, and the radius tiers) are what it runs over the demos of
  * both apps (`scripts/lint/ui.ts`).
+ * What a component draws and says is held to `docs/component-authoring.md` too: JSX draws elements
+ * with `<If>` / `<Each>` (`jsx-conditional`, `jsx-list`), an attribute takes a platform's own props
+ * rather than a `platform.ios ? … : …` (`platform-branch`), a theme value is read where it draws and
+ * not into a `const` (`theme-read`, `// theme: <why>`), a stroke is `stroke.hairline` /
+ * `stroke.control` and a `*Sizes` table's height is a control slot (`stroke-width`, `size-height`,
+ * `// fixed:` / `// density:` when the number is the look), and the English copy in
+ * `packages/ui/locales/ui.yml` is a short label without a shout, a semicolon or a closing period,
+ * and a notification without `Please` / `successfully` / `OK` / `Got it` (`copyViolations`).
  * The theme ids a component must not name are the directories of `packages/theme/themes`, handed in
  * by the caller (`scripts/theme/theme-ids.ts`), so a new theme is covered without editing a list.
  *
@@ -48,7 +56,14 @@ export interface Violation {
     | "layer"
     | "jsdoc"
     | "private-look"
-    | "lib-reexport";
+    | "lib-reexport"
+    | "copy"
+    | "jsx-conditional"
+    | "jsx-list"
+    | "platform-branch"
+    | "theme-read"
+    | "stroke-width"
+    | "size-height";
   /** The line's text, trimmed. */
   text: string;
   /** What an `Allowance` names to excuse this line: an import's specifier, or an export's name. */
@@ -561,6 +576,398 @@ function colourFindings(source: string, codeLines: string[], file: string): Viol
   return found;
 }
 
+/** A node's fields, without the parser's types in the way: a read of `x.y` or of `x`. */
+interface Shape {
+  type?: string;
+  start?: number;
+  end?: number;
+  name?: string;
+  computed?: boolean;
+  object?: Shape;
+  property?: Shape;
+  value?: unknown;
+  key?: Shape;
+  argument?: Shape | null;
+  body?: unknown;
+  init?: unknown;
+  id?: Shape;
+  declarations?: { id?: Shape; init?: unknown }[];
+}
+
+const shape = (node: unknown): Shape | null =>
+  node !== null && typeof node === "object" ? (node as Shape) : null;
+
+/** Whether `node` is a JSX element or fragment. */
+const jsx = (node: unknown): boolean => {
+  const type = shape(node)?.type;
+  return type === "JSXElement" || type === "JSXFragment";
+};
+
+/** Whether a function's own `return` draws an element (the body of a component, not of a helper). */
+const draws = (node: unknown): boolean => {
+  const fn = shape(node);
+  const component =
+    fn?.type === "ArrowFunctionExpression" ||
+    fn?.type === "FunctionExpression" ||
+    fn?.type === "FunctionDeclaration";
+  if (!fn || !component) return false;
+  if (jsx(fn.body)) return true;
+  const block = shape(fn.body);
+  if (block?.type !== "BlockStatement") return false;
+  const statements = block.body as unknown[] | undefined;
+  return (
+    statements?.some((statement) => {
+      const entry = shape(statement);
+      return entry?.type === "ReturnStatement" && jsx(entry.argument);
+    }) ?? false
+  );
+};
+
+/**
+ * The theme entry's values: colour, geometry, type, stroke and the controls and surfaces built from
+ * them. `motion.*` is not one — a timing handed to `follow()` / `animate()` is read where it is used.
+ */
+const themeValues = new Set([
+  "chart",
+  "colors",
+  "control",
+  "controlHeight",
+  "font",
+  "header",
+  "hitTarget",
+  "iconSize",
+  "metrics",
+  "rounded",
+  "stroke",
+  "surface",
+  "tints",
+]);
+
+/** Whether `node` reads a theme value: `controlHeight.md`, or the whole `controlHeight`. */
+const themeRead = (node: unknown): boolean => {
+  const read = shape(node);
+  if (!read) return false;
+  if (read.type === "Identifier") return read.name !== undefined && themeValues.has(read.name);
+  if (read.type !== "MemberExpression" || read.computed) return false;
+  const object = read.object;
+  return object?.type === "Identifier" && object.name !== undefined && themeValues.has(object.name);
+};
+
+/**
+ * The theme is read where it draws, never into a constant: `const h = controlHeight.md` in a
+ * component body or a module-level `const` copies the value once and keeps it after the theme
+ * switches. `docs/component-authoring.md` (§ 外壳写法), marked `// theme: <why>` where a copy is right.
+ */
+const cachedThemeReads = (source: string, file: string, program: Program): Violation[] => {
+  const lines = source.split("\n");
+  const found: Violation[] = [];
+  const report = (start: number) => {
+    const where = at(source, start);
+    if (marked(lines, where.line - 1, "// theme:")) return;
+    found.push({ file, ...where, rule: "theme-read", text: lines[where.line - 1]?.trim() ?? "" });
+  };
+  const declarators = (declaration: unknown): { id?: Shape; init?: unknown; start: number }[] => {
+    const record = shape(declaration);
+    if (record?.type !== "VariableDeclaration") return [];
+    return (record.declarations ?? []).map((entry) => ({
+      id: entry.id,
+      init: entry.init,
+      start: entry.id?.start ?? 0,
+    }));
+  };
+  const all = [...nodes(program)];
+  // Module level: nothing is drawn yet, so the value cannot follow a theme switch.
+  for (const statement of program.body) {
+    const declaration =
+      statement.type === "VariableDeclaration"
+        ? statement
+        : statement.type === "ExportNamedDeclaration"
+          ? statement.declaration
+          : null;
+    for (const entry of declarators(declaration)) if (themeRead(entry.init)) report(entry.start);
+  }
+  // A component's own body: its direct statements, not the ones inside a function it draws with.
+  for (const node of all) {
+    if (!draws(node)) continue;
+    const block = shape(shape(node)?.body);
+    if (block?.type !== "BlockStatement") continue;
+    const inner = (block.body as unknown[]).flatMap(declarators);
+    const nested = all
+      .filter(
+        (child) =>
+          child !== node &&
+          child.start > node.start &&
+          ((child.end as number | undefined) ?? 0) <= ((node.end as number | undefined) ?? 0) &&
+          (child.type === "ArrowFunctionExpression" ||
+            child.type === "FunctionExpression" ||
+            child.type === "FunctionDeclaration"),
+      )
+      .map((child) => [child.start, (child.end as number | undefined) ?? 0] as const);
+    for (const entry of inner) {
+      if (nested.some(([start, end]) => entry.start > start && entry.start < end)) continue;
+      if (themeRead(entry.init)) report(entry.start);
+    }
+  }
+  return found;
+};
+
+/** The words a component's English copy does not use, with the reason it does not. */
+const copyProblems: { pattern: RegExp; why: string }[] = [
+  { pattern: /[!！]/, why: "an exclamation mark shouts" },
+  { pattern: /;/, why: "a semicolon runs two clauses into one line" },
+  { pattern: /\.\s*$/, why: "a label, a placeholder or a title ends without a period" },
+  {
+    pattern: /\b(?:successfully|please|okay|ok)\b/i,
+    why: "a notification says what happened, not `Please` / `successfully` / `OK`",
+  },
+  { pattern: /\bgot it\b/i, why: "an action names what it does, never `Got it`" },
+];
+
+/**
+ * The English copy of one `ui.yml`: each `en` value is what a component says — a label, a
+ * placeholder, a title, a short hint — so it is a sentence fragment that does not shout, does not
+ * run two clauses into one line, and ends without a period; a notification says what happened and
+ * offers one action. `docs/component-authoring.md` (§ 文案).
+ *
+ * Read line by line (`ui.<a>.<b>:`, then `  en: …`), so the line a failure names is the line to
+ * edit, no YAML parser is needed, and the file's other locales are left to their own reviewers.
+ */
+export function copyViolations(source: string, file: string): Violation[] {
+  const found: Violation[] = [];
+  source.split("\n").forEach((raw, index) => {
+    const entry = /^\s*en:\s?(.*)$/.exec(raw);
+    if (!entry) return;
+    const inline = entry[1] ?? "";
+    const quoted = /^["']/.test(inline);
+    const value = inline.replace(/^(["'])(.*)\1$/, "$2");
+    const offset = raw.length - inline.length + (quoted ? 1 : 0);
+    for (const { pattern, why } of copyProblems) {
+      const hit = pattern.exec(value);
+      if (!hit) continue;
+      found.push({
+        file,
+        line: index + 1,
+        column: offset + hit.index + 1,
+        rule: "copy",
+        text: `${value} — ${why}`,
+      });
+      break;
+    }
+  });
+  return found;
+}
+
+/** The fields of the callbacks `.map` hands an item to, and the operator that renders conditionally. */
+const listCall = (node: unknown): { of: Shape | null; element: Shape | null } | null => {
+  const call = shape(node);
+  if (call?.type !== "CallExpression") return null;
+  const callee = shape((call as { callee?: unknown }).callee);
+  if (callee?.type !== "MemberExpression" || callee.computed) return null;
+  const name = callee.property?.name;
+  if (name !== "map") return null;
+  const args = (call as { arguments?: unknown[] }).arguments ?? [];
+  return { of: callee.object ?? null, element: (args[0] as Shape | undefined) ?? null };
+};
+
+/** The arrays a module declares as a constant, the ones a `.map` may render. */
+const constantArrays = (program: Program): Set<string> => {
+  const names = new Set<string>();
+  for (const statement of program.body) {
+    const declaration =
+      statement.type === "VariableDeclaration"
+        ? statement
+        : statement.type === "ExportNamedDeclaration"
+          ? statement.declaration
+          : null;
+    if (declaration?.type !== "VariableDeclaration") continue;
+    for (const entry of declaration.declarations) {
+      const name = identifier(entry.id);
+      if (name && entry.init?.type === "ArrayExpression") names.add(name);
+    }
+  }
+  return names;
+};
+
+/**
+ * Which elements are drawn, and which list is drawn element by element: JSX says `<If when={…}>` /
+ * `<Each of={…} key={…}>`, not `{cond && <View />}`, and a `.map` renders a module-level constant
+ * array or converts a value — not the items of a prop, which is `<Each>`'s. A prop's value is a
+ * ternary (`leading={on ? <A /> : <B />}`). `docs/component-authoring.md` (§ 条件与列表).
+ */
+const jsxShapes = (source: string, file: string, program: Program): Violation[] => {
+  const found: Violation[] = [];
+  const report = (rule: Violation["rule"], start: number) =>
+    found.push({ file, ...at(source, start), rule });
+  const arrays = constantArrays(program);
+  for (const node of nodes(program)) {
+    if (node.type === "JSXExpressionContainer") {
+      const expression = shape((node as { expression?: unknown }).expression);
+      const drawsOnCondition =
+        expression?.type === "LogicalExpression" &&
+        (expression as { operator?: string }).operator === "&&" &&
+        jsx((expression as { right?: unknown }).right);
+      if (drawsOnCondition) report("jsx-conditional", node.start);
+    }
+    const call = listCall(node);
+    if (!call?.element || !draws(call.element)) continue;
+    const of = shape(call.of);
+    const constant =
+      of?.type === "ArrayExpression" ||
+      (of?.type === "Identifier" && of.name !== undefined && arrays.has(of.name));
+    if (!constant) report("jsx-list", of?.start ?? node.start);
+  }
+  return found;
+};
+
+/** The platform flags an attribute may branch on: `platform.ios` is one platform, `platform.desktop` a family. */
+const platformFlag = (node: unknown): string | null => {
+  const test = shape(node);
+  if (test?.type !== "MemberExpression" || test.computed) return null;
+  const object = test.object;
+  if (object?.type !== "Identifier" || object.name !== "platform") return null;
+  return test.property?.type === "Identifier" ? (test.property.name ?? null) : null;
+};
+
+/** Whether a branch leaves the prop out (`undefined` / `null`) instead of stating this platform's value. */
+const absent = (node: unknown): boolean => {
+  const branch = shape(node);
+  if (branch?.type === "Identifier") return branch.name === "undefined";
+  return branch?.type === "Literal" && (branch as { value?: unknown }).value === null;
+};
+
+/**
+ * An element's attributes take the platform objects (`ios={{…}}`, `android={{…}}`,
+ * `desktop={{…}}`, `web={{…}}`), not a `platform.ios ? … : …`: only the current platform's value is
+ * sent, and a platform that has none is not sent an `undefined`. `platform.*` is for structure,
+ * colour, corner and density that really differ, marked `// platform: <why>`.
+ * `docs/component-authoring.md` (§ 外壳写法, 平台差异).
+ */
+const platformBranches = (source: string, file: string, program: Program): Violation[] => {
+  const lines = source.split("\n");
+  const found: Violation[] = [];
+  for (const node of nodes(program)) {
+    if (node.type !== "JSXAttribute") continue;
+    const value = shape((node as { value?: unknown }).value);
+    if (value?.type !== "JSXExpressionContainer") continue;
+    const expression = (value as { expression?: unknown }).expression;
+    const where = at(source, node.start);
+    if (marked(lines, where.line - 1, "// platform:")) continue;
+    for (const child of nodes(expression)) {
+      if (child.type !== "ConditionalExpression") continue;
+      const conditional = child as {
+        test?: unknown;
+        consequent?: unknown;
+        alternate?: unknown;
+        start: number;
+      };
+      const flag = platformFlag(conditional.test);
+      if (flag === null) continue;
+      if (flag !== "desktop" || absent(conditional.consequent) || absent(conditional.alternate)) {
+        found.push({ file, ...at(source, conditional.start), rule: "platform-branch" });
+        break;
+      }
+    }
+  }
+  return found;
+};
+
+/** The style keys that draw a line around an element. */
+const strokeWidth = /^border[A-Za-z]*Width$/;
+
+/** A number written where the style takes one, when it is not `0` (no line is not a hairline). */
+const widthNumber = (node: unknown): number | null => {
+  const literal = shape(node);
+  if (literal?.type === "JSXExpressionContainer")
+    return widthNumber((literal as { expression?: unknown }).expression);
+  if (literal?.type !== "Literal" || typeof (literal as { value?: unknown }).value !== "number") {
+    return null;
+  }
+  const value = (literal as { value?: number }).value ?? 0;
+  return value > 0 ? value : null;
+};
+
+/**
+ * A stroke is the theme's: `stroke.hairline` for a line, `stroke.control` for a control's own, and
+ * neither `0.5` nor `1` written where it draws (a hairline is 0.5 pt on one theme and 1 on
+ * another). A fixed number is marked `// fixed: <why>`. `docs/component-authoring.md` (§ 设备与环境).
+ */
+const strokeWidths = (source: string, file: string, program: Program): Violation[] => {
+  const lines = source.split("\n");
+  const found: Violation[] = [];
+  const report = (start: number) => {
+    const where = at(source, start);
+    if (marked(lines, where.line - 1, "// fixed:")) return;
+    found.push({ file, ...where, rule: "stroke-width" });
+  };
+  for (const node of nodes(program)) {
+    if (node.type === "Property") {
+      const property = node as { key?: Shape; value?: unknown; computed?: boolean };
+      if (property.computed) continue;
+      const name = property.key?.name ?? null;
+      if (name === null || !strokeWidth.test(name)) continue;
+      if (widthNumber(property.value) !== null) report(shape(property.value)?.start ?? node.start);
+    } else if (node.type === "JSXAttribute") {
+      const attribute = node as { name?: Shape; value?: unknown };
+      const name = attribute.name?.name ?? null;
+      if (name === null || !strokeWidth.test(name)) continue;
+      if (widthNumber(attribute.value) !== null)
+        report(shape(attribute.value)?.start ?? node.start);
+    }
+  }
+  return found;
+};
+
+/** A table of sizes: `badgeSizes`, `buttonSizes`, `toggleSizes`. */
+const sizeTable = /(?:Sizes)$/;
+
+/** The style keys a table states a size in. */
+const sizeKey = new Set(["height", "side"]);
+
+/**
+ * A size table's heights are the control slots' (`controlHeight.sm` / `md` / `lg`), so a control keeps
+ * its tier when a theme changes its density; a table with its own row states why on the line
+ * (`// density: <source>`) or above the table. `docs/component-authoring.md` (§ 外壳写法, 几何走刻度).
+ */
+const sizeHeights = (
+  source: string,
+  file: string,
+  program: Program,
+  comments: Comment[],
+): Violation[] => {
+  const lines = source.split("\n");
+  const found: Violation[] = [];
+  for (const node of nodes(program)) {
+    if (node.type !== "VariableDeclaration") continue;
+    const declarations =
+      (node as { declarations?: { id?: { type: string; name?: string }; init?: unknown }[] })
+        .declarations ?? [];
+    // A doc comment on the table says where its own row comes from, in words.
+    const explained = documented(comments, node.start, source);
+    for (const entry of declarations) {
+      const name = identifier(entry.id);
+      if (name === null || !sizeTable.test(name)) continue;
+      const init = entry.init;
+      const initial = shape(init);
+      if (initial?.type !== "ObjectExpression" && initial?.type !== "ConditionalExpression") {
+        continue;
+      }
+      if (explained) continue;
+      for (const child of nodes(init)) {
+        if (child.type !== "Property") continue;
+        const property = child as { key?: Shape; value?: unknown; computed?: boolean };
+        if (property.computed) continue;
+        const key = property.key?.name ?? null;
+        if (key === null || !sizeKey.has(key)) continue;
+        if (widthNumber(property.value) === null) continue;
+        const where = at(source, child.start);
+        if (marked(lines, where.line - 1, "// density:")) continue;
+        found.push({ file, ...where, rule: "size-height" });
+      }
+    }
+  }
+  return found;
+};
+
 /**
  * The class discipline in one file: a state's colour, look or motion written as a fixed class
  * instead of read from `feedback` / `motion.*`, and a colour literal. This is what `check:ui` runs
@@ -663,6 +1070,11 @@ export function violations(
     ...propsDestructure(source, file, program),
     ...privateLooks(source, file, program),
     ...libReexports(source, file, program),
+    ...jsxShapes(source, file, program),
+    ...platformBranches(source, file, program),
+    ...cachedThemeReads(source, file, program),
+    ...strokeWidths(source, file, program),
+    ...sizeHeights(source, file, program, comments),
   );
   return found
     .filter((violation) => !excused(violation))

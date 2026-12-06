@@ -61,6 +61,29 @@ export async function buildRegistry(output: string): Promise<void> {
   await formatRegistry(output);
 }
 
+/** A registry item as this check reads it: only its name, type and dependencies matter. */
+export type RegistryItem = {
+  name?: string;
+  type?: string;
+  dependencies?: string[];
+};
+
+/**
+ * A `registry:ui` item has no `dependencies`: a component's runtime is `nsh` and `nsh/base`, which
+ * the CLI installs, and its look comes from the theme files the item lists in `registryDependencies`.
+ * A package dependency on a component would install two of it.
+ */
+export function dependencyProblems(items: RegistryItem[]): string[] {
+  return items.flatMap((item) => {
+    if (item.type !== "registry:ui" || !item.dependencies || item.dependencies.length === 0) {
+      return [];
+    }
+    return [
+      `registry.json: ${item.name ?? "(unnamed)"} (registry:ui) declares dependencies: ${item.dependencies.join(", ")}`,
+    ];
+  });
+}
+
 /** The files of `dir` and their contents, by name. */
 async function contents(dir: string): Promise<Map<string, string>> {
   const names = (await readdir(dir)).sort();
@@ -91,10 +114,14 @@ export async function compareRegistry(built: string): Promise<string[]> {
  * Build into a temporary directory and compare it with the committed `public/r`.
  */
 async function checkRegistry(): Promise<string[]> {
+  const registry = JSON.parse(await readFile(path.join(repo, "registry.json"), "utf8")) as {
+    items?: RegistryItem[];
+  };
   const fresh = await mkdtemp(path.join(tmpdir(), "registry-check-"));
   try {
     await buildRegistry(fresh);
-    return await compareRegistry(fresh);
+    const problems = dependencyProblems(registry.items ?? []);
+    return [...problems, ...(await compareRegistry(fresh))];
   } finally {
     await rm(fresh, { recursive: true, force: true });
   }

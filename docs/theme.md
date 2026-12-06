@@ -2,7 +2,7 @@
 
 Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`nsh-gallery` 写出完整的 `base` `ThemeSpec`，`shadcn`、`solid-glass`、`apple`、`material`、`winui` 用 `defineTheme({ extends: base })` 只写差异。`themes/native` 的 `nativeTheme()` 在 `platform.os` 为 `ios` / `macos` 时返回 Apple，`android` 返回 Material，`windows` 返回 WinUI 3，其余返回 NSH Gallery。
 
-`bun run theme:build` 从解析后的 spec 单向导出三样东西，运行时只读前两样里的 `theme.json` 与 TypeScript spec：
+`bun run theme:build` 从解析后的 spec 单向导出三样东西。运行时只读 `theme.json` 与 TypeScript spec：
 
 | 产物                       | 用途                                     |
 | -------------------------- | ---------------------------------------- |
@@ -50,7 +50,12 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 
 颜色只来自角色。组件、`lib` 与演示里不写颜色字面量。带透明度写成 `oklch(L C H / a)`，或 `{ color, alpha }` / `{ tint, alpha }`。`tints.brand|info|success|warning|destructive` 默认由 `tintAlpha` 从对应角色算出；主题可以在 `tokens.tints` 里改成实色（Material 的 tonal container、WinUI 的浅底就是这样）。`chart` 默认是 `[brand, info, success, warning, destructive]` 五色，主题可以整组换掉。
 
-`bun run theme:contrast` 查 WCAG 2.2 对比，每一对带自己的 `required` 档：文字与它所在的面至少 4.5:1（1.4.3）；非文字至少 3:1（1.4.11）——焦点环 `ring` 对 `background` / `card` / `popover`，画出来的控件边（`controls.field.edge`、`controls.choice.edge`）对 `background` / `card`，但只在控件的填充**不**与所在的面分离（达不到下面的填充分离门槛，或没有填充）时才查——填充已经分离，它就是辨认控件的依据，边不查也不豁免。边为 `"none"` 的纯填充控件不查边；图标随所在文字角色一起查，不单列。对子按主题角色命名，不按组件。平台官方画法低于所在档的对子写在该主题的 `meta.contrastWaivers`（`fg`、`bg`、`source`），不再失败的豁免或指向不存在的角色都是错误。选中或悬停的填充与 `background` / `card` / `popover` 的 OKLCH 亮度差至少 `0.015`，没有豁免。
+`bun run theme:contrast` 查 WCAG 2.2 对比，每一对带自己的 `required` 档。对子按主题角色命名，不按组件：
+
+- **文字**与它所在的面至少 4.5:1（1.4.3）。图标随所在文字角色一起查，不单列。
+- **非文字**至少 3:1（1.4.11）：焦点环 `ring` 对 `background` / `card` / `popover`；画出来的控件边（`controls.field.edge`、`controls.choice.edge`）对 `background` / `card`，但只在控件的填充**不**与所在的面分离（达不到下面的填充分离门槛，或没有填充）时才查。填充已经分离，它就是辨认控件的依据，边不查也不豁免。边为 `"none"` 的纯填充控件不查边。
+- **填充分离**：选中或悬停的填充与 `background` / `card` / `popover` 的 OKLCH 亮度差至少 `0.015`，没有豁免。
+- **豁免**：平台官方画法低于所在档的对子写在该主题的 `meta.contrastWaivers`（`fg`、`bg`、`source`）。不再失败的豁免或指向不存在的角色都是错误。
 
 圆角三层：控件 `radius-md`，卡片与弹出层 `radius-lg`，对话框 `radius-xl`，且 `control ≤ container ≤ modal`。`tokens.radius.curve` 是 `continuous`（连续曲率）或 `circular`。嵌套的面用 `rounded(outer, inset)` 收成同心圆角。按钮角不单走层圆角：`controls.button.corner` 可以是点数、`"control"` / `"container"`，或 `"full"`（胶囊，`999`）。
 
@@ -75,11 +80,23 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 
 材质配方写出的 `windows.backdrop`（`acrylic`）与面上的 `android.elevation` 各只到自己的平台。旧系统与 web 回落到 `backdropFilter`。
 
-面上的着色器是 `effect.kind`：`liquid-glass`、`acrylic-noise`、`specular-rim`、`paper-grain`。`liquid-glass` 的光学量在 `effect.optics`，按物理量命名：`bevel`（斜面宽度，pt）、`bend`（弯折距离，pt）、`profile`（`convex` 或 `linear`）、`dispersion`（占 `bend` 的比例）、`rim`（亮边的 `width`（pt）与按明暗的 `shine`）。每个字段省略时取内置着色器的值（16pt / 4.5pt / `linear` / 0.7÷4.5 / 16pt / 0.65），所以不写 `optics` 的主题保持原样；`maxSampleOffset` 由 `bend × (1 + dispersion)` 取整得出。只有 `liquid-glass` 读这些值。着色器拿不到视图的圆角（`nsh` 只给 `size` / `time` / `scale`），所以画这个面的 `SurfaceFrame` 从 frame 的 `style` 读出它画出的圆角（扁平的 `borderRadius`，或四个角各自的值；胶囊是 `CAPSULE_RADIUS`，跨成哨兵 `CAPSULE_CORNER`，由着色器取较短边的一半），作为 `uniforms.corner` 传给 `liquid-glass`；它也读 `class` / `classList` 里的 `rounded-*`（`rounded-(--radius-md|lg|xl)`、`rounded-full`、`rounded-[Npx]` 与各角/边前缀，带状态的变体不算静息圆角），`style` 仍优先。因此玻璃的亮边与折射跟着画出来的角走，不再按尺寸猜。解析后的效果带 `sample`：`content`（画它的孩子）、`backdrop`（画视图背后）或 `none`（画在孩子下面）；组件按这个值选画法，不看 shader 源码文本。自定义 `wgsl` 用它已经读的图声明 `sample`，缺省随 `kind`。主题切换是 `motion.presets.themeSwitch`：`none` / `fade` / `dissolve` / `radial-wipe`。
+面上的着色器是 `effect.kind`：`liquid-glass`、`acrylic-noise`、`specular-rim`、`paper-grain`。
+
+- **光学量**（只有 `liquid-glass` 读）在 `effect.optics`，按物理量命名：`bevel`（斜面宽度，pt）、`bend`（弯折距离，pt）、`profile`（`convex` 或 `linear`）、`dispersion`（占 `bend` 的比例）、`rim`（亮边的 `width`（pt）与按明暗的 `shine`）。省略的字段取内置着色器的值（16pt / 4.5pt / `linear` / 0.7÷4.5 / 16pt / 0.65），所以不写 `optics` 的主题保持原样；`maxSampleOffset` 由 `bend × (1 + dispersion)` 取整得出。
+- **圆角**：着色器拿不到视图的圆角（`nsh` 只给 `size` / `time` / `scale`），所以 `SurfaceFrame` 读出画出的圆角，作为 `uniforms.corner` 传给 `liquid-glass`，玻璃的亮边与折射跟着画出来的角走，不按尺寸猜。来源先是 frame 的 `style`（扁平的 `borderRadius`，或四个角各自的值；胶囊是 `CAPSULE_RADIUS`，跨成哨兵 `CAPSULE_CORNER`，由着色器取较短边的一半），其次是 `class` / `classList` 里的 `rounded-*`（`rounded-(--radius-md|lg|xl)`、`rounded-full`、`rounded-[Npx]` 与各角/边前缀；带状态的变体不算静息圆角）。
+- **采样**：解析后的效果带 `sample`：`content`（画它的孩子）、`backdrop`（画视图背后）或 `none`（画在孩子下面）。组件按这个值选画法，不看 shader 源码文本。自定义 `wgsl` 用它已经读的图声明 `sample`，缺省随 `kind`。
+
+主题切换是 `motion.presets.themeSwitch`：`none` / `fade` / `dissolve` / `radial-wipe`。
 
 `motion.state|fast|default|slow` 是 `{ duration, easing }`，时长保持 `state ≤ fast ≤ default ≤ slow`。弹簧是 `stiffness` / `damping` / 可选 `mass`，阻尼比 `damping / (2 * sqrt(stiffness * mass))` 落在 `[0.55, 1.5]`。预设可以用 `spring: true` 或 `"snappy" | "smooth" | "bouncy"`。
 
-`feedback` 是交互状态的共享值，不按控件分叉：`press.scale` / `press.compactScale` 是按下深度（`1` 为不缩；紧凑控件读第二档 `compactScale`，但 `scale` 为 `1` 时两档都不缩），`press.stretch` / `press.follow` 是鼠标按下拖动时沿指针方向的拉伸（无单位比例，`0` 不变形）与跟随距离（pt，`0` 不移动）；触摸、键盘与读屏的按下没有指针位置，只取按下深度与 `press.translateY` 的纵向位移：`travel = follow × d/(d + h)`，`scaleX/Y = scale + stretch × |ux|/|uy| × d/(d + h)`，`d` 是指针到控件中心的距离，`h` 是较短边的一半，松开与取消按 `motion.presets.press` 弹回，`hover.faceOpacity` / `selected.faceOpacity` 是填充面在指针下与选中时的不透明度，`hover.destructiveTint` / `selected.destructiveTint` / `press.destructiveTint` / `press.tint` 是蒙色浓度，`disabled.triggerOpacity` 是自身即触发器的禁用行，`passive.valueOpacity` 是只读数值。组件按这些值画，不自行决定深度或蒙色。焦点环的 halo 透明度（30%）与 `double` 环内分隔线宽度（1pt）是环的画法，不在主题值里：主题用 `feedback.focus.style` 选一种环。
+`feedback` 是交互状态的共享值，不按控件分叉。组件按这些值画，不自行决定深度或蒙色：
+
+- **按下深度**：`press.scale` / `press.compactScale`（`1` 为不缩；紧凑控件读 `compactScale`，但 `scale` 为 `1` 时两档都不缩），外加 `press.translateY` 的纵向位移。
+- **指针拉伸**：`press.stretch`（无单位比例，`0` 不变形）与 `press.follow`（pt，`0` 不移动）是鼠标按下拖动时沿指针方向的拉伸与跟随：`travel = follow × d/(d + h)`，`scaleX/Y = scale + stretch × |ux|/|uy| × d/(d + h)`，`d` 是指针到控件中心的距离，`h` 是较短边的一半。松开与取消按 `motion.presets.press` 弹回。触摸、键盘与读屏的按下没有指针位置，只取按下深度与纵向位移。
+- **填充与蒙色**：`hover.faceOpacity` / `selected.faceOpacity` 是填充面在指针下与选中时的不透明度；`hover.destructiveTint` / `selected.destructiveTint` / `press.destructiveTint` / `press.tint` 是蒙色浓度。
+- **禁用与只读**：`disabled.triggerOpacity` 是自身即触发器的禁用行，`passive.valueOpacity` 是只读数值。
+- **焦点环**：主题用 `feedback.focus.style` 选一种环。halo 透明度（30%）与 `double` 环内分隔线宽度（1pt）是环的画法，不在主题值里。
 
 `metrics` 的指针与触屏尺寸在 4px 格子上，触屏不小于对应的指针档。`hit.pointer` 是 `0`，`hit.touch` 至少 `44`。间距取 `4 / 8 / 12 / 16 / 24 / 32`，平台官方的例外写进 `meta.scaleCitations`。`item.inset` 是行的填充相对列表边的缩进，`item.bleed` 是列表首行之上与末行之下的留白：行不缩进的主题（Material、Apple 的触屏档）靠它让首末行避开容器的圆角，其余主题与 `inset` 同值。
 
@@ -126,11 +143,11 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 
 控件组按控件命名（`slider`、`progress`），两件以上控件共用的按角色命名：轨道叫 `rail`，指示点叫 `indicator`。组内的值按角色命名（`face`、`shade`、`edge`、`ink`、`height`），不为某个组件的部位另起一套。
 
-[`theme-values.md`](theme-values.md) 列出五套基准主题（NSH Gallery、shadcn/ui、Apple、Material、WinUI）解析后的值；`solid-glass` 是玻璃示例主题，不在列。平台有意不做的原生差异写在 `themes/apple`、`themes/material`、`themes/winui` 的 README，不在组件里加分支。
+[`theme-values.md`](theme-values.md) 列出五套基准主题（NSH Gallery、shadcn/ui、Apple、Material、WinUI）解析后的值；`solid-glass` 是玻璃示例主题，不在列。平台主题的依据与有意不做的原生差异写在 `themes/apple`、`themes/material`、`themes/winui` 的 README，不在组件里加分支。
 
 ## 系统控件
 
-主题不决定控件由谁来画：`Switch`、`Tabs`、`DatePicker`、`TimeField` 在每个平台都画本库的 look，槽值照常作用。要 iOS / Android 的系统控件，应用自己加 [`nsh-system-controls`](https://github.com/longbridge/nsh-system-controls)（`nsh add nsh-system-controls`），按 `platform.os` 选它或本库的版本；系统控件的外观、动效、触感与读屏由系统负责，不读主题。
+主题不决定控件由谁来画：`Switch`、`Tabs`、`DatePicker`、`TimeField` 在每个平台都画本库的 look，槽值照常作用。系统控件由应用 opt-in [`nsh-system-controls`](https://github.com/longbridge/nsh-system-controls)（见 [`ARCHITECTURE.md`](ARCHITECTURE.md#platform-modules)），它的外观、动效、触感与读屏由系统负责，不读主题。
 
 ## 作者工作流
 
