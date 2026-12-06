@@ -5,6 +5,7 @@
 ### Changed
 
 - **The contributor docs are the checks now.** `docs/ARCHITECTURE.md`, `docs/component-authoring.md`, `docs/theme.md`, the package, app and theme READMEs (except the CLI's npm page) and the vendored agent skills are gone: their enforceable rules are lints and tests, and what no check can hold is the short list in `AGENTS.md`. A blinded ablation over 30 agent runs found no task that scored better with the long docs. The site's theme pages link `docs/theme-values.md` instead of the removed spec, and `check:markdown` now fails on a source file that cites a doc which does not exist.
+- **Requires NSH v0.8.1.** The patch release brings performance and bug fixes with no API change (tooltips under a sidebar, `Menu`, `Listbox`, `DatePicker`, `SplitView`, `Resizable`, `Dock` and text clipping among them); `engines.nsh` now reads `v0.8.1`.
 
 ## v0.16.1 — 2026-12-04
 
