@@ -68,16 +68,7 @@ shadcn-nsh 0.16.x requires NSH CLI v0.8.0. For an older release, read the README
 
 ## Developing in this repo
 
-Requires Bun and the [NSH CLI](https://nsh.dev/) (see `engines.nsh` in [`package.json`](package.json)):
-
-```sh
-bun install
-bun run prepare:types
-bun run dev:docs
-bun run check
-```
-
-Contribution workflow and architecture rules: [`CONTRIBUTING.md`](CONTRIBUTING.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+Requires Bun and the [NSH CLI](https://nsh.dev/) (see `engines.nsh` in [`package.json`](package.json)). Setup, checks and the contribution workflow: [`CONTRIBUTING.md`](CONTRIBUTING.md). Architecture and design rules: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
 
 ## Acknowledgments and license
 
