@@ -1,5 +1,6 @@
 // The list highlight takes the active palette's own color, and a card dialog stays centered even
-// when the app adds its margins. Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
+// when the app adds its margins.
+// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 import { selectTheme } from "@shadcn-nsh/theme";
 import { mount, signal, Text, View } from "nsh";
 import type { CommandItem } from "nsh/base";

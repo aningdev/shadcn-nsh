@@ -84,6 +84,7 @@ bun run check
 - 感谢 [Native Shell (NSH)](https://github.com/longbridge/nsh) 提供原生底座与 `nsh/base` 行为层；借鉴自 `nsh-gallery-ui` 外观的部分保持 Apache License 2.0（详见 [`NOTICE`](NOTICE)）。
 - 感谢 [shadcn/ui](https://github.com/shadcn-ui/ui) 提供的 Copy-into-app、registry 与组件组合设计模型。
 - 感谢 [Solid Glass](https://github.com/deeplethe/solid-glass) 为 `solid-glass` 主题提供的色彩与玻璃表面灵感（MIT License）。
+- 感谢 [glisse](https://github.com/0kzh/glisse) 为液态玻璃光学（凸起边框、色散、边缘光）提供的灵感（MIT License）。
 - 感谢 [Lucide](https://lucide.dev/) 提供的内置基础图标路径数据（ISC License；部分图标源自 Feather，MIT License）。
 
 本仓库主体遵循 **MIT License** 开源，详见 [`LICENSE`](LICENSE) 与 [`NOTICE`](NOTICE)。
