@@ -10,7 +10,7 @@ import { componentIds } from "./catalog.generated";
 
 /**
  * Demos that draw photographs and need a live network so the first frame can settle.
- * (`nsh 0.8.0` `--target web` `StubResponse.body` only sends text/JSON, so `<Image>` cannot consume
+ * (`nsh 0.8.1` `--target web` `StubResponse.body` only sends text/JSON, so `<Image>` cannot consume
  * stubbed binary images offline yet.)
  */
 const PHOTO_DEMOS = new Set([
