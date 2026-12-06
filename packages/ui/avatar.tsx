@@ -89,6 +89,7 @@ export function AvatarGroup(props: AvatarGroupProps) {
       )}
       overflowStyle={[
         {
+          // fixed: shadcn's ring-2, the gap that sets the count into the avatars it counts.
           borderWidth: 2,
           borderColor: colors.background,
           backgroundColor: token("muted"),
@@ -151,6 +152,7 @@ export function AvatarBadge(props: AvatarBadgeProps) {
           width: 10,
           height: 10,
           borderRadius: 5,
+          // fixed: shadcn's ring-2, the cut a status dot makes in the avatar it sits on.
           borderWidth: 2,
           borderColor: colors.background,
           backgroundColor: colors.primary,

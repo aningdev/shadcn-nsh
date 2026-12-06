@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { themeIds } from "../theme/theme-ids";
-import { classViolations, violations } from "./ui-rules";
+import { classViolations, copyViolations, violations } from "./ui-rules";
 
 const THEME_IDS = themeIds(new URL("../../packages/theme/themes", import.meta.url).pathname);
 
@@ -447,5 +447,146 @@ describe("exported docs", () => {
       rules(`// props: read once on purpose, the value is static\nconst { a } = props;`),
     ).toEqual([]);
     expect(rules(`const { a } = props; // props: static`)).toEqual([]);
+  });
+});
+
+describe("the rules a component's look and copy are held to", () => {
+  const copy = (source: string) => copyViolations(source, "packages/ui/locales/ui.yml");
+
+  test("flags a line of English copy that shouts, runs on or closes a label", () => {
+    expect(copy("ui.toast.saved:\n  en: Saved!\n")).toHaveLength(1);
+    expect(copy("ui.dialog.body:\n  en: Save your changes; then close\n")).toHaveLength(1);
+    expect(copy("ui.button.done:\n  en: Done.\n")).toHaveLength(1);
+    expect(copy("ui.toast.deleted:\n  en: File deleted successfully\n")).toHaveLength(1);
+    expect(copy("ui.toast.closed:\n  en: Got it\n")).toHaveLength(1);
+    expect(copy('ui.toast.polite:\n  en: "Please try again"\n')).toHaveLength(1);
+  });
+
+  test("leaves a label, a placeholder, a title and a hint without a period", () => {
+    expect(copy("ui.common.copy:\n  en: Copy code\n")).toEqual([]);
+    expect(copy("ui.input.placeholder:\n  en: Search %{name}\n")).toEqual([]);
+    expect(copy("ui.empty.title:\n  en: No results\n")).toEqual([]);
+    expect(copy("ui.editor.position:\n  en: Line %{line}, column %{column}\n")).toEqual([]);
+  });
+
+  test("names the line and the column of the copy it flags", () => {
+    const [problem] = copy("ui.common.copy:\n  en: Copy code!\n");
+    expect(problem).toMatchObject({ file: "packages/ui/locales/ui.yml", line: 2 });
+    expect(problem?.column).toBe("  en: ".length + "Copy code".length + 1);
+  });
+
+  test("flags an element drawn with `&&`, not with `If`", () => {
+    expect(rules(`const a = <View>{props.busy && <Spinner />}</View>;`)).toEqual([
+      "jsx-conditional",
+    ]);
+    expect(rules(`const a = <View leading={props.busy && <Spinner />} />;`)).toEqual([
+      "jsx-conditional",
+    ]);
+  });
+
+  test("leaves a ternary, a value branch and an `If`", () => {
+    expect(rules(`const a = <View>{props.busy ? <Spinner /> : null}</View>;`)).toEqual([]);
+    expect(rules(`const a = <View>{props.on ? "On" : "Off"}</View>;`)).toEqual([]);
+    expect(rules(`const a = <If when={props.busy}>\n  <Spinner />\n</If>;`)).toEqual([]);
+    expect(rules(`const a = props.busy && props.on;`)).toEqual([]);
+  });
+
+  test("flags a `.map` over a prop's items, leaves a constant array and a conversion", () => {
+    expect(rules(`const a = <View>{props.items.map((item) => <Row />)}</View>;`)).toEqual([
+      "jsx-list",
+    ]);
+    expect(
+      rules(
+        `const tones = [1, 2];\nconst a = <View>{tones.map((tone) => <Row key={tone} />)}</View>;`,
+      ),
+    ).toEqual([]);
+    expect(rules(`const a = <View>{props.items.map((item) => item.id)}</View>;`)).toEqual([]);
+    expect(rules(`const a = <Each of={props.items} key={(item) => item.id} />;`)).toEqual([]);
+  });
+
+  test("flags a platform ternary on an element's attribute", () => {
+    expect(rules(`const a = <View borderWidth={platform.ios ? 1 : 0} />;`)).toEqual([
+      "platform-branch",
+    ]);
+    expect(rules(`const a = <View width={platform.desktop ? 120 : undefined} />;`)).toEqual([
+      "platform-branch",
+    ]);
+  });
+
+  test("leaves the platform props, a density branch and a marked branch", () => {
+    expect(rules(`const a = <View ios={{ scrollEdgeElement: "statusBar" }} />;`)).toEqual([]);
+    expect(rules(`const a = <View width={platform.desktop ? 120 : 96} />;`)).toEqual([]);
+    expect(
+      rules(
+        `const a = <View\n  // platform: iOS layers the scroll edge itself\n  x={platform.ios ? 1 : 0} />;`,
+      ),
+    ).toEqual([]);
+  });
+
+  test("flags a theme value copied into a constant", () => {
+    expect(rules(`const h = controlHeight.md;`)).toEqual(["theme-read"]);
+    expect(
+      rules(
+        `function Card(props) {\n  const h = controlHeight.md;\n  return <View style={{ height: h }} />;\n}`,
+      ),
+    ).toEqual(["theme-read"]);
+    expect(rules(`const { md } = controlHeight;`)).toEqual(["theme-read"]);
+  });
+
+  test("leaves a getter, a timing, a JSX value and a helper's copy", () => {
+    expect(
+      rules(`const cardLook = {\n  get height() {\n    return controlHeight.md;\n  },\n};`),
+    ).toEqual([]);
+    expect(rules(`const t = motion.default;`)).toEqual([]);
+    expect(rules(`const a = <Text style={{ color: colors.foreground }} />;`)).toEqual([]);
+    expect(
+      rules(
+        `function Card(props) {\n  const f = () => {\n    const h = controlHeight.md;\n    return h;\n  };\n  return <View>{f()}</View>;\n}`,
+      ),
+    ).toEqual([]);
+    expect(
+      rules(`// theme: the terminal grid is fixed at load\nconst row = metrics.height;`),
+    ).toEqual([]);
+  });
+
+  test("flags a stroke written as a number", () => {
+    expect(rules(`const s = { borderWidth: 2 };`)).toEqual(["stroke-width"]);
+    expect(rules(`const a = <View style={{ borderTopWidth: 1 }} />;`)).toEqual(["stroke-width"]);
+    expect(rules(`const a = <View borderWidth={2} />;`)).toEqual(["stroke-width"]);
+  });
+
+  test("leaves the theme's strokes, no line, and a marked one", () => {
+    expect(rules(`const s = { borderWidth: stroke.hairline };`)).toEqual([]);
+    expect(rules(`const s = { borderWidth: stroke.control };`)).toEqual([]);
+    expect(rules(`const s = { borderWidth: 0 };`)).toEqual([]);
+    expect(rules(`const s = { borderWidth: e.width };`)).toEqual([]);
+    expect(
+      rules(`// fixed: a 2 pt notch is the look of the dot\nconst s = { borderWidth: 2 };`),
+    ).toEqual([]);
+  });
+
+  test("flags a size table's own height", () => {
+    expect(rules(`const badgeSizes = { sm: { height: 18 } };`)).toEqual(["size-height"]);
+    expect(rules(`const toggleSizes = { sm: { side: 28 } };`)).toEqual(["size-height"]);
+    expect(
+      rules(`const carouselSizes = pointer\n  ? { arrow: 30 }\n  : { arrow: 38, side: 38 };`),
+    ).toEqual(["size-height"]);
+  });
+
+  test("leaves a size table on the theme's tiers, a documented one and a marked one", () => {
+    expect(
+      rules(
+        `const buttonSizes = {\n  sm: { height: controlHeight.sm },\n  md: { height: controlHeight.md },\n};`,
+      ),
+    ).toEqual([]);
+    expect(
+      rules(
+        `/** The 18 pt bar sits between the font roles. */\nconst badgeSizes = { sm: { height: 18 } };`,
+      ),
+    ).toEqual([]);
+    expect(
+      rules(`// density: the pointer row is taller\nconst carouselSizes = { side: 38 };`),
+    ).toEqual([]);
+    expect(rules(`const cardHeights = { height: 40 };`)).toEqual([]);
   });
 });
