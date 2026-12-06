@@ -4,8 +4,8 @@ import { posix } from "node:path";
 
 /**
  * The docs' checkable facts: commands that exist, versions that agree with the manifests, READMEs
- * that say the same thing in both languages, relative links that resolve, examples that stay out of
- * the product, and the Apache-2.0 credit line every derived file keeps.
+ * that say the same thing in both languages, relative links that resolve, docs the code cites that
+ * exist, examples that stay out of the product, and the Apache-2.0 credit line every derived file keeps.
  */
 
 export type NamedSource = { file: string; source: string };
@@ -335,6 +335,21 @@ export function deletedCreditLines(diff: string): string[] {
   return [`git diff: removed ${removed} credit line(s), added ${added}: ${details.join("; ")}`];
 }
 
+const CITED_DOC = /(?<![\w/.-])docs\/[\w.-]+\.md\b/g;
+
+/** A doc a source file names in a comment or message: deleting the doc leaves the code pointing nowhere. */
+export function checkCitations(files: NamedSource[], exists: LinkExists): string[] {
+  const problems: string[] = [];
+  for (const { file, source } of files) {
+    for (const [index, line] of source.split("\n").entries()) {
+      for (const [doc] of line.matchAll(CITED_DOC)) {
+        if (!exists(doc)) problems.push(`${file}:${index + 1}: cites ${doc}, which has no file`);
+      }
+    }
+  }
+  return problems;
+}
+
 function trackedFiles(root: string): string[] {
   try {
     return execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8" })
@@ -417,10 +432,9 @@ function main(): void {
     (file) => /\.(?:ts|tsx)$/.test(file) && !/\.(?:test|spec)\./.test(file),
   ).map(text);
   const adapters = ["apps/website/demos/stage.tsx"].filter(present).map(text);
-  const derived = [...tracked]
-    .filter((file) => /\.(?:ts|tsx)$/.test(file))
-    .map(text)
-    .filter((file) => file.source.includes("Derived from NSH"));
+  const code = [...tracked].filter((file) => /\.(?:ts|tsx)$/.test(file)).map(text);
+  const derived = code.filter((file) => file.source.includes("Derived from NSH"));
+  const citing = code.filter((file) => !file.file.startsWith("scripts/lint/markdown"));
 
   const problems = [
     ...checkCommands(docs, new Set(Object.keys(packageJson.scripts ?? {}))),
@@ -442,6 +456,7 @@ function main(): void {
       product,
       (registry.items ?? []).flatMap((item) => (item.name ? [item.name] : [])),
     ),
+    ...checkCitations(citing, present),
     ...checkCredits(derived, read(root, "NOTICE")),
     ...deletedCreditLines(diffFromBase(root)),
   ];

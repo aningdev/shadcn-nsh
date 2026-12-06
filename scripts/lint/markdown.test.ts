@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import {
   CREDIT,
   checkAdapterNames,
+  checkCitations,
   checkCommands,
   checkCompatibility,
   checkCredits,
@@ -172,5 +173,19 @@ describe("credits", () => {
     expect(deletedCreditLines(moved)).toEqual([]);
     const removed = moved.split("\n").slice(0, 3).join("\n");
     expect(deletedCreditLines(removed)).toHaveLength(1);
+  });
+});
+
+describe("citations", () => {
+  test("a doc the code names must exist", () => {
+    const files = [
+      {
+        file: "scripts/a.ts",
+        source: "// see `docs/theme.md`, nsh/website/docs/other.md\nconst x = 1; // docs/gone.md",
+      },
+    ];
+    expect(checkCitations(files, (doc) => doc === "docs/theme.md")).toEqual([
+      "scripts/a.ts:2: cites docs/gone.md, which has no file",
+    ]);
   });
 });
