@@ -64,7 +64,7 @@ Copied files belong entirely to your app. Built-in UI icons are included automat
 
 ## Compatibility
 
-shadcn-nsh 0.16.x requires NSH CLI v0.8.0. For an older release, read the README at its tag.
+shadcn-nsh 0.16.x requires NSH CLI v0.8.1. For an older release, read the README at its tag.
 
 ## Developing in this repo
 
