@@ -55,7 +55,7 @@ export default defineConfig({
     plugins: ["eslint", "typescript", "react", "import", "promise", "node", "vitest"],
     ignorePatterns: ignoreLint,
     // A few looks keep a pattern the rule would reject. Each entry names the file, so a change
-    // is made in that look, not by turning the rule off everywhere (`docs/ARCHITECTURE.md`).
+    // is made in that look, not by turning the rule off everywhere.
     overrides: [
       // progress.tsx's sweep: `sweep.keyframes(…)` returns the animation's promise, dropped on purpose.
       {

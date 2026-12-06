@@ -17,7 +17,7 @@ test("nativeTheme() is apple on macOS, and its glass reaches a popover's finish"
   expect(find(app.texts(), "menu=")).toBe("");
 
   await app.press("text:Native");
-  // Glass is the effect; the layer's fill is drawn under it as its one colour (`docs/theme.md`).
+  // Glass is the effect; the layer's fill is drawn under it as its one colour.
   expect(find(app.texts(), "menu=")).toBe("glassEffect");
   expect(find(app.texts(), "menuEffect=")).toBe("regular");
   expect(find(app.texts(), "glassEffect=")).toBe("clear");

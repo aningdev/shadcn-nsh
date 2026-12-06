@@ -8,26 +8,26 @@ Docs, live previews, and API reference: **https://shadcn-nsh.aning.dev/**
 
 - **Data-driven appearance.** Components read colors, radii, surfaces, control slots, and motion from the theme layer — never hardcoded literals — so switching a theme transforms the entire UI.
 - **Native behavior where it matters.** Interaction, keyboard navigation, and accessibility live in `nsh/base`; each component adds styled shells that adapt automatically across pointer, touch, and terminal tiers.
-- **Design architecture.** See the [Architecture guide](https://shadcn-nsh.aning.dev/docs/architecture) (and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)) for how `nsh/base`, the two-layer theme contract, and component shells fit together.
+- **Design architecture.** See the [Architecture guide](https://shadcn-nsh.aning.dev/docs/architecture) for how `nsh/base`, the two-layer theme contract, and component shells fit together.
 
 ## Built-in themes
 
 Six themes ship out of the box, plus a `native` preset (`nativeTheme()`) that selects `apple`, `material`, or `winui` from `platform.os` at runtime:
 
-| Theme         | Character                                                                                      | Reference                                                                                          | Details                                                                      |
-| ------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `nsh-gallery` | Default palette: graphite surfaces, citrus accent, 8pt controls                                | [NSH Gallery](https://github.com/longbridge/nsh)                                                   | [`packages/theme/themes/nsh-gallery`](packages/theme/themes/nsh-gallery)     |
-| `shadcn`      | Neutral black-and-white palette and flat surfaces                                              | [shadcn/ui](https://ui.shadcn.com/)                                                                | [`packages/theme/themes/shadcn`](packages/theme/themes/shadcn)               |
-| `solid-glass` | Smoky glass panes, specular top rims, soft springs                                             | [Solid Glass](https://github.com/deeplethe/solid-glass)                                            | [`packages/theme/themes/solid-glass`](packages/theme/themes/solid-glass)     |
-| `apple`       | Liquid Glass surfaces, system colors, continuous corners (`ios` / `macos`)                     | [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) | [`packages/theme/themes/apple`](packages/theme/themes/apple/README.md)       |
-| `material`    | Tonal surfaces, capsule controls, circular corners, 8/10/10% state layers (`android`)          | [Material Design 3](https://m3.material.io/)                                                       | [`packages/theme/themes/material`](packages/theme/themes/material/README.md) |
-| `winui`       | Fluent 2 acrylic layers, 4/8pt circular corners, double focus rings, damped motion (`windows`) | [Windows App Design](https://learn.microsoft.com/windows/apps/design/)                             | [`packages/theme/themes/winui`](packages/theme/themes/winui/README.md)       |
+| Theme         | Character                                                                                      | Reference                                                                                          | Details                                                                  |
+| ------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `nsh-gallery` | Default palette: graphite surfaces, citrus accent, 8pt controls                                | [NSH Gallery](https://github.com/longbridge/nsh)                                                   | [`packages/theme/themes/nsh-gallery`](packages/theme/themes/nsh-gallery) |
+| `shadcn`      | Neutral black-and-white palette and flat surfaces                                              | [shadcn/ui](https://ui.shadcn.com/)                                                                | [`packages/theme/themes/shadcn`](packages/theme/themes/shadcn)           |
+| `solid-glass` | Smoky glass panes, specular top rims, soft springs                                             | [Solid Glass](https://github.com/deeplethe/solid-glass)                                            | [`packages/theme/themes/solid-glass`](packages/theme/themes/solid-glass) |
+| `apple`       | Liquid Glass surfaces, system colors, continuous corners (`ios` / `macos`)                     | [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/) | `packages/theme/themes/apple`                                            |
+| `material`    | Tonal surfaces, capsule controls, circular corners, 8/10/10% state layers (`android`)          | [Material Design 3](https://m3.material.io/)                                                       | `packages/theme/themes/material`                                         |
+| `winui`       | Fluent 2 acrylic layers, 4/8pt circular corners, double focus rings, damped motion (`windows`) | [Windows App Design](https://learn.microsoft.com/windows/apps/design/)                             | `packages/theme/themes/winui`                                            |
 
 > **Style-inspired, not 1:1 native clones.** Each built-in theme distills the colors, corners, surface materials, and motion cadence of its design language onto shared `nsh/base` controls rather than replicating every platform widget pixel-for-pixel. Exact mappings and deliberate trade-offs are documented in each theme's README.
 
 ### Custom themes
 
-Derive your own theme cleanly with `defineTheme({ extends: base, ... })` (colors, layer radii, surfaces, or control slots) and apply it at runtime with `selectTheme()`, or override tokens in `theme.json` and export W3C DTCG 2025.10 files and `DESIGN.md`. See the [Customizing guide](https://shadcn-nsh.aning.dev/docs/customizing) and [`docs/theme.md`](docs/theme.md).
+Derive your own theme cleanly with `defineTheme({ extends: base, ... })` (colors, layer radii, surfaces, or control slots) and apply it at runtime with `selectTheme()`, or override tokens in `theme.json` and export W3C DTCG 2025.10 files and `DESIGN.md`. See the [Customizing guide](https://shadcn-nsh.aning.dev/docs/customizing).
 
 ## Usage
 
@@ -68,7 +68,7 @@ shadcn-nsh 0.16.x requires NSH CLI v0.8.0. For an older release, read the README
 
 ## Developing in this repo
 
-Requires Bun and the [NSH CLI](https://nsh.dev/) (see `engines.nsh` in [`package.json`](package.json)). Setup, checks and the contribution workflow: [`CONTRIBUTING.md`](CONTRIBUTING.md). Architecture and design rules: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+Requires Bun and the [NSH CLI](https://nsh.dev/) (see `engines.nsh` in [`package.json`](package.json)). Setup, checks and the contribution workflow: [`CONTRIBUTING.md`](CONTRIBUTING.md). Architecture and design rules: [`AGENTS.md`](AGENTS.md).
 
 ## Acknowledgments and license
 

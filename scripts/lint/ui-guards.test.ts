@@ -31,7 +31,7 @@ const adapter = ["apps/website/demos/kit.tsx", "apps/website/demos/stage.tsx"];
 const demos = readdirSync(new URL("apps/website/demos/", root))
   .filter((file) => file.endsWith(".tsx") && !file.endsWith(".test.tsx"))
   .map((file) => `apps/website/demos/${file}`);
-/** The showcase's own pages: an app like any other, and the same look is read in them (`docs/component-authoring.md`). */
+/** The showcase's own pages: an app like any other, and the same look is read in them. */
 const showcase = readdirSync(new URL("apps/showcase/demos/", root))
   .filter((file) => file.endsWith(".tsx") && !file.endsWith(".test.tsx"))
   .map((file) => `apps/showcase/demos/${file}`);

@@ -1,5 +1,5 @@
 /**
- * Structural invariants across all Theme v5 themes (`docs/theme.md`).
+ * Structural invariants across all Theme v5 themes.
  */
 import { describe, expect, test } from "bun:test";
 import fs from "node:fs";

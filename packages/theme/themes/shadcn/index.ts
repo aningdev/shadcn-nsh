@@ -1,6 +1,5 @@
 /**
- * shadcn neutral (`new-york-v4`, `neutral`) as a sparse Theme v5 override over `base`
- * (`docs/theme.md`).
+ * shadcn neutral (`new-york-v4`, `neutral`) as a sparse Theme v5 override over `base`.
  */
 import { defineTheme } from "../../schema";
 import { base } from "../nsh-gallery";

@@ -1,6 +1,6 @@
 /**
- * The rules `packages/ui` holds beyond what TypeScript and the theme check see
- * (`docs/ARCHITECTURE.md`): a component never picks a theme's geometry by name, never paints a colour that is
+ * The rules `packages/ui` holds beyond what TypeScript and the theme check see:
+ * a component never picks a theme's geometry by name, never paints a colour that is
  * not a theme role, never writes a state's colour into a Tailwind class, and never writes a disabled
  * fade or a focus-visible ring as a fixed number instead of reading `feedback`; an import stays
  * inside the layer it is written in; and every export says with a doc comment what it is for. A font family
@@ -18,7 +18,7 @@
  * The colour rule is also what `check:ui` runs over the demos and the theme reader, and the class
  * rules (a state's colour, look and motion, and the radius tiers) are what it runs over the demos of
  * both apps (`scripts/lint/ui.ts`).
- * What a component draws and says is held to `docs/component-authoring.md` too: JSX draws elements
+ * What a component draws and says is held to rules too: JSX draws elements
  * with `<If>` / `<Each>` (`jsx-conditional`, `jsx-list`), an attribute takes a platform's own props
  * rather than a `platform.ios ? … : …` (`platform-branch`), a theme value is read where it draws and
  * not into a `const` (`theme-read`, `// theme: <why>`), a stroke is `stroke.hairline` /
@@ -656,7 +656,7 @@ const themeRead = (node: unknown): boolean => {
 /**
  * The theme is read where it draws, never into a constant: `const h = controlHeight.md` in a
  * component body or a module-level `const` copies the value once and keeps it after the theme
- * switches. `docs/component-authoring.md` (§ 外壳写法), marked `// theme: <why>` where a copy is right.
+ * switches. A copy is marked `// theme: <why>` where a copy is right.
  */
 const cachedThemeReads = (source: string, file: string, program: Program): Violation[] => {
   const lines = source.split("\n");
@@ -727,7 +727,7 @@ const copyProblems: { pattern: RegExp; why: string }[] = [
  * The English copy of one `ui.yml`: each `en` value is what a component says — a label, a
  * placeholder, a title, a short hint — so it is a sentence fragment that does not shout, does not
  * run two clauses into one line, and ends without a period; a notification says what happened and
- * offers one action. `docs/component-authoring.md` (§ 文案).
+ * offers one action.
  *
  * Read line by line (`ui.<a>.<b>:`, then `  en: …`), so the line a failure names is the line to
  * edit, no YAML parser is needed, and the file's other locales are left to their own reviewers.
@@ -792,7 +792,7 @@ const constantArrays = (program: Program): Set<string> => {
  * Which elements are drawn, and which list is drawn element by element: JSX says `<If when={…}>` /
  * `<Each of={…} key={…}>`, not `{cond && <View />}`, and a `.map` renders a module-level constant
  * array or converts a value — not the items of a prop, which is `<Each>`'s. A prop's value is a
- * ternary (`leading={on ? <A /> : <B />}`). `docs/component-authoring.md` (§ 条件与列表).
+ * ternary (`leading={on ? <A /> : <B />}`).
  */
 const jsxShapes = (source: string, file: string, program: Program): Violation[] => {
   const found: Violation[] = [];
@@ -840,7 +840,6 @@ const absent = (node: unknown): boolean => {
  * `desktop={{…}}`, `web={{…}}`), not a `platform.ios ? … : …`: only the current platform's value is
  * sent, and a platform that has none is not sent an `undefined`. `platform.*` is for structure,
  * colour, corner and density that really differ, marked `// platform: <why>`.
- * `docs/component-authoring.md` (§ 外壳写法, 平台差异).
  */
 const platformBranches = (source: string, file: string, program: Program): Violation[] => {
   const lines = source.split("\n");
@@ -889,7 +888,7 @@ const widthNumber = (node: unknown): number | null => {
 /**
  * A stroke is the theme's: `stroke.hairline` for a line, `stroke.control` for a control's own, and
  * neither `0.5` nor `1` written where it draws (a hairline is 0.5 pt on one theme and 1 on
- * another). A fixed number is marked `// fixed: <why>`. `docs/component-authoring.md` (§ 设备与环境).
+ * another). A fixed number is marked `// fixed: <why>`.
  */
 const strokeWidths = (source: string, file: string, program: Program): Violation[] => {
   const lines = source.split("\n");
@@ -926,7 +925,7 @@ const sizeKey = new Set(["height", "side"]);
 /**
  * A size table's heights are the control slots' (`controlHeight.sm` / `md` / `lg`), so a control keeps
  * its tier when a theme changes its density; a table with its own row states why on the line
- * (`// density: <source>`) or above the table. `docs/component-authoring.md` (§ 外壳写法, 几何走刻度).
+ * (`// density: <source>`) or above the table.
  */
 const sizeHeights = (
   source: string,

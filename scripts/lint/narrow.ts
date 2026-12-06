@@ -7,8 +7,7 @@
  *   bun run check:narrow [--only <id,...>]
  *
  * Why a picture and not the layout: what a visitor sees is the page as drawn, whichever view is
- * too wide (a fixed width with no `maxWidth`, a text column that will not shrink). The rule the
- * demos follow is in `docs/component-authoring.md`.
+ * too wide (a fixed width with no `maxWidth`, a text column that will not shrink).
  */
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";

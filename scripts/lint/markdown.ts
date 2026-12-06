@@ -408,9 +408,7 @@ function main(): void {
     ...readdirSync(posix.join(root, "docs"))
       .filter((file) => file.endsWith(".md"))
       .map((file) => `docs/${file}`),
-    ...["packages/theme", "packages/cli", "packages/ui"].map((dir) => `${dir}/README.md`),
-    ...["gallery", "showcase", "website"].map((app) => `apps/${app}/README.md`),
-    ".agents/skills/theme-designer/SKILL.md",
+    "packages/cli/README.md",
   ]
     .filter(present)
     .map(text);

@@ -1,5 +1,5 @@
 /**
- * Theme v5 schema and sparse inheritance builder (`docs/theme.md`).
+ * Theme v5 schema and sparse inheritance builder.
  *
  * A theme is five orthogonal TypeScript layers derived from one `base` theme via `defineTheme()`:
  * 1. `tokens`   — the core CSS variables compiled into `theme.json`, including `font-sans` / `font-mono`

@@ -1,6 +1,6 @@
 # Contributing
 
-Start by reading [`AGENTS.md`](AGENTS.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/component-authoring.md`](docs/component-authoring.md), and [`docs/theme.md`](docs/theme.md).
+Start by reading [`AGENTS.md`](AGENTS.md).
 
 ## Setup
 
@@ -57,8 +57,8 @@ Before opening a PR, run `bun run check` and supplement based on scope:
 ## Adding a Component
 
 1. Run `bun run new:component <id> --base <Symbol>` (or `--view`), adding `--family` for multi-part components.
-2. Derive all colors and finishes from theme tokens (`docs/theme.md`); document intentional look decisions in the component's docs page.
-3. Add `@default` / `@note` JSDoc tags to the shell's exported `<Part>Props` so the API table can show them; see [`docs/component-authoring.md`](docs/component-authoring.md#文档页).
+2. Derive all colors and finishes from theme tokens; document intentional look decisions in the component's docs page.
+3. Add `@default` / `@note` JSDoc tags to the shell's exported `<Part>Props` so the API table can show them.
 4. Fill the gallery fixture and test the scaffold wrote (`apps/gallery/tests/<id>.fixture.tsx` and `.test.tsx`), then add phone and desktop scenarios in `apps/website/demos/<id>.tsx` and register official parity in `apps/website/src/lib/official.ts` when applicable.
 5. Run `bun run docs:api`, then `bun run catalog --check` (it requires a gallery reference for every component), `bun run check:demos`, `bun run registry:build`, and `bun run check`.
 

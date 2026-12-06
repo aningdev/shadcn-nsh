@@ -180,8 +180,7 @@ function cellLabel(control: WindowControl): string {
 
 /**
  * The traffic lights' hues: macOS's own, fixed whatever the theme (they say which system the window
- * is on, not which theme the app wears — the one place this library writes colours, `ARCHITECTURE.md`
- * P3). The glyph's ink is half-black over them, their hairline edge an eighth of it, and an inactive
+ * is on, not which theme the app wears — the one place this library writes colours). The glyph's ink is half-black over them, their hairline edge an eighth of it, and an inactive
  * window's discs a light wash of the theme's ink.
  */
 const lightTone: Record<WindowControl, string> = {

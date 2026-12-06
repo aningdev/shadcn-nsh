@@ -76,7 +76,7 @@ export interface ResolvedSwitchEdge {
 }
 
 /**
- * Strongly typed reactive reader for every control group in `controls` (`docs/theme.md`).
+ * Strongly typed reactive reader for every control group in `controls`.
  */
 export function control<K extends keyof ResolvedControlMap>(name: K): ResolvedControlMap[K] {
   const m = cache();

@@ -1,8 +1,8 @@
 /**
- * An export of a component file is for every app, never for one (`docs/ARCHITECTURE.md`): a value a
+ * An export of a component file is for every app, never for one: a value a
  * component file exports is either read by another file of the library or named by a docs page an
  * app can find it in. A value left over — one app reads it, nothing else does, and no page says it
- * exists — is something a demo needed, kept in the product: the shape `docs/ARCHITECTURE.md` calls
+ * exists — is something a demo needed, kept in the product: the shape this check calls
  * out, and what `#753`, `#760` and `#764` cleared from the modules and the props.
  *
  * Only declared values are read. A type is compile-time surface, and a re-export

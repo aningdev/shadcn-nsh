@@ -135,8 +135,7 @@ export function joinFieldState(own: { invalid?: () => boolean; disabled?: () => 
  * it — the app's answer wins where both say something.
  *
  * The control puts it on the node it is, where a screen reader lands, not on a frame around it.
- * `AccessibilityState` has no `required`, so a required field is not among the states (see
- * `docs/component-authoring.md`).
+ * `AccessibilityState` has no `required`, so a required field is not among the states.
  */
 export function controlAccessibilityState(
   field: { invalid: () => boolean },
