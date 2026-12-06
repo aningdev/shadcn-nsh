@@ -68,7 +68,16 @@ shadcn-nsh 0.16.x 需要 NSH CLI v0.8.1。旧版本的要求见对应 tag 下的
 
 ## 本地开发
 
-需要 Bun 与 [NSH CLI](https://nsh.dev/)（版本见 [`package.json`](package.json) 的 `engines.nsh`）。安装、门禁与贡献流程见 [`CONTRIBUTING.md`](CONTRIBUTING.md)，架构与设计规则见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
+需要 Bun 与 [NSH CLI](https://nsh.dev/)（版本见 [`package.json`](package.json) 的 `engines.nsh`）：
+
+```sh
+bun install
+bun run prepare:types
+bun run dev:docs
+bun run check
+```
+
+贡献规范与架构约定见 [`CONTRIBUTING.md`](CONTRIBUTING.md) 与 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
 
 ## 致谢与开源协议
 

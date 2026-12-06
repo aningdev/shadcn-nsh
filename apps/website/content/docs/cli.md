@@ -60,7 +60,7 @@ npx shadcn-nsh@latest add button --overwrite
 
 A file the app lacks is written, one identical to the registry's is skipped, and one the app changed is kept unless `--overwrite`. Without `--overwrite`, `theme.json` gains only the keys it lacks (keeping the app's own colors). `theme` — named, or the dependency every component has — is the theme `nsh-ui.json` records, so in an app on `theme-shadcn`, `add theme --overwrite` writes shadcn's data back, not the default one's.
 
-The components of this library import no npm package: their icons are the built-in paths in `lib/ui/icons.tsx`, so adding one installs nothing else. A custom registry item that declares npm `dependencies` gets them installed with the app's own package manager, keeping a version the app's `package.json` already declares in range (`keep <pkg> (package.json has it in range)`). `registry:build` rejects an item that imports a package it does not declare, or declares one it never imports.
+The packages the items import (`lucide`) are installed with the app's own package manager, unless its `package.json` already declares them at a version in range: an exact `"lucide": "1.66.0"` is left as written.
 
 Naming a theme (`add theme-shadcn`) installs **one more**: `themes/shadcn.ts`, plus `themes/shadcn/theme.json` and `DESIGN.md`. The app switches to it with `selectTheme`. The module is a sparse `defineTheme()` delta, so it states only what it changes. It writes nothing over the app's build-time theme, and `nsh-ui.json` stays as it is; that theme is `init --theme <name> --overwrite`.
 

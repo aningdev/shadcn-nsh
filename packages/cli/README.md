@@ -44,14 +44,14 @@ shadcn-nsh add button --overwrite
   A customized `theme.json` with no missing keys is kept (`kept theme.json (the app's colors stay)`).
   `DESIGN.md` is an ordinary file: a local edit is kept unless `--overwrite` replaces it.
 - `--all` (`-a`) adds every `registry:ui` item the catalog lists, dependencies included.
-- Naming a theme (`add theme-shadcn`) installs **one more theme**: the module at
-  `themes/<name>.ts`, its data under `themes/<name>/` (`theme.json`, `DESIGN.md`), switchable while
-  the app runs (`selectTheme`, see [`packages/theme/README.md`](../theme/README.md)). It does not touch the
+- Naming a theme (`add theme-shadcn`) installs **one more theme**: its files land in
+  `themes/<name>/` and can be switched to while the app runs (`selectTheme`, see
+  [`packages/theme/README.md`](../theme/README.md)). It does not touch the
   app's build-time theme, and `nsh-ui.json` stays as it is. To make a theme the build-time one,
   re-run `init --theme <name> --overwrite`.
-- **This library's own theme is one of them**: `add theme-nsh-gallery` installs NSH Gallery at
-  `themes/nsh-gallery.ts` with its data under `themes/nsh-gallery/` (its `theme.json` is the one an
-  app is built with, and the module exports `nshGallery`). An app built with `init --theme shadcn` lists both and switches between them;
+- **This library's own theme is one of them**: `add theme-nsh-gallery` installs NSH Gallery into
+  `themes/nsh-gallery/` (its `theme.json` is the one an app is built with, and an `index.ts` exports
+  `nshGallery`). An app built with `init --theme shadcn` lists both and switches between them;
   `selectTheme(null)` still means its build-time theme.
 - `theme`, named or as a dependency, is the theme in `nsh-ui.json`: in an app on `theme-shadcn`
   it writes shadcn's data at the build-time paths, the roles module and `themes/shadcn/`, so
