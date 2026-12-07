@@ -244,6 +244,7 @@
 | `surfaces.modal.elevation` | 对话框与抽屉面的平台阴影高度（dp） | — | — | — | 6 | — |
 | `surfaces.inverse.elevation` | 反色面的平台阴影高度（dp） | — | — | — | 6 | — |
 | `surfaces.glass.elevation` | 玻璃面的平台阴影高度（dp） | — | — | — | 3 | — |
+| `surfaces.chrome.material` | 窗口边框面的材质 | — | — | — | — | `{"kind":"fluent-mica","variant":"base","fallbackOpacity":0.94}` / `{"kind":"fluent-mica","variant":"base","fallbackOpacity":0.95}` |
 | `surfaces.inset.borderBottom` | 凹槽井面的下边 | — | — | — | — | `oklch(0 0 0 / 0.447)` / `oklch(1 0 0 / 0.545)` |
 | `surfaces.raised.borderBottom` | 凸起控件面的下边 | — | — | — | — | `oklch(0 0 0 / 0.161)` |
 | `surfaces.raised.borderTop` | 凸起控件面的上边 | — | — | — | — | `oklch(1 0 0 / 0.094)` |

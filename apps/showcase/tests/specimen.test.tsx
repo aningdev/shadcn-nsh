@@ -9,6 +9,8 @@ test("Theme Specimen switches Apple, Material, WinUI 3, Editorial Paper, and bac
   await app.setColorScheme("light");
   await app.press("label:Theme Specimen");
   await app.waitFor("text:Theme contract");
+  await app.waitFor("text:Foundation Materials — Side-by-Side Stage");
+  await app.waitFor("text:Radial Lens");
   await app.waitFor("text:Theme: NSH Gallery");
   await app.waitFor("text:Liquid Glass & Physics");
 

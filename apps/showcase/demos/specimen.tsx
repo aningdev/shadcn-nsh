@@ -6,19 +6,24 @@ import {
   activeTheme,
   chart,
   colors,
+  compileSurfaceLayer,
   control,
   defineTheme,
+  frameUniforms,
   isDark,
   resolveMaterial,
   selectTheme,
   shape,
+  stroke,
   type FoundationMaterialKind,
+  type SurfaceMaterial,
   type SurfaceRole,
   type ThemeParadigm,
 } from "@shadcn-nsh/theme";
 import { ALL_THEMES, nshGallery } from "@shadcn-nsh/theme/themes";
 import { ProgressiveBlur, ThemedSurface } from "@shadcn-nsh/ui";
-import { signal, Text, View } from "nsh";
+import type { JSX, ViewStyle } from "nsh";
+import { Shader, ShaderEffect, shadersAvailable, signal, Text, View } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
@@ -68,7 +73,10 @@ function materialChoice(material: FoundationMaterialKind, label: string) {
     label,
     extends: nshGallery.spec,
     paradigm: axes,
-    controls: { button: { secondary: { face: { surface: "glass" }, edge: "border" } } },
+    controls: {
+      button: { secondary: { face: { surface: "glass" }, edge: "border" } },
+      slider: { knob: { background: { surface: "glass" }, gradient: null, border: "line" } },
+    },
   });
   return { name: label, theme, axes };
 }
@@ -134,12 +142,178 @@ function motionLine(): string {
   return `Easing: ${motion.default.easing}`;
 }
 
+const FOUNDATION_SAMPLES: readonly {
+  readonly id: string;
+  readonly title: string;
+  readonly subtitle: string;
+  readonly material: SurfaceMaterial;
+}[] = [
+  {
+    id: "vibrancy",
+    title: "Vibrancy",
+    subtitle: "regular · CSS blur + 1px rim",
+    material: { kind: "vibrancy", variant: "regular" },
+  },
+  {
+    id: "liquid-glass-clear",
+    title: "Liquid Glass · Clear",
+    subtitle: "clear · 26pt bend + 7-tap dispersion",
+    material: { kind: "liquid-glass", variant: "clear" },
+  },
+  {
+    id: "liquid-glass-regular",
+    title: "Liquid Glass · Regular",
+    subtitle: "regular · 12-tap frost + caustic",
+    material: { kind: "liquid-glass", variant: "regular" },
+  },
+  {
+    id: "fluent-acrylic",
+    title: "Fluent Acrylic",
+    subtitle: "regular · CSS blur + pixel noise",
+    material: { kind: "fluent-acrylic", variant: "regular" },
+  },
+  {
+    id: "fluent-mica",
+    title: "Fluent Mica",
+    subtitle: "base · zero backdrop bleed + brand wash",
+    material: { kind: "fluent-mica", variant: "base" },
+  },
+];
+
+const sampleGlassLens = () =>
+  compileSurfaceLayer({
+    background: "popover",
+    border: "line",
+    shadow: "lg",
+    material: {
+      kind: "liquid-glass",
+      variant: "clear",
+      optics: {
+        mode: "radial",
+        bend: 28,
+        convexity: 1.1,
+        zoom: 1.14,
+        dispersion: 0.48,
+        frost: 0.4,
+        fresnel: 0.65,
+        caustic: 0.45,
+      },
+    },
+  });
+
+/** App-local renderer for `compileSurfaceLayer()` showcase swatches. */
+function SpecimenSurface(props: {
+  readonly look: ReturnType<typeof compileSurfaceLayer>;
+  readonly style: ViewStyle;
+  readonly children?: JSX.Element;
+}) {
+  const kids = props.children;
+  return (
+    <>
+      {() => {
+        const eff = props.look.effect;
+        const merged = [props.look.style, props.style];
+        if (eff && shadersAvailable()) {
+          const uniforms = frameUniforms(eff, merged);
+          if (eff.sample === "backdrop") {
+            return (
+              <View {...props.look.platformProps} style={merged}>
+                <ShaderEffect
+                  source={eff.source}
+                  uniforms={uniforms}
+                  maxSampleOffset={eff.maxSampleOffset}
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    pointerEvents: "none",
+                  }}
+                />
+                {kids}
+              </View>
+            );
+          }
+          return (
+            <Shader
+              source={eff.source}
+              uniforms={uniforms}
+              {...props.look.platformProps}
+              style={merged}
+            >
+              {kids}
+            </Shader>
+          );
+        }
+        return (
+          <View {...props.look.platformProps} style={merged}>
+            {kids}
+          </View>
+        );
+      }}
+    </>
+  );
+}
+
+/** High-contrast geometric backdrop so refraction, blur and opacity differences read at a glance. */
+function PatternBackdrop() {
+  return (
+    <View
+      style={{
+        position: "absolute",
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        padding: 12,
+        justifyContent: "space-between",
+        backgroundImage: `linear-gradient(125deg, ${chart.chart1} 0%, ${chart.chart3} 35%, ${chart.chart2} 68%, ${chart.chart5} 100%)`,
+        pointerEvents: "none",
+      }}
+    >
+      <View style={{ flexDirection: "row", gap: 8, height: 26 }}>
+        <View style={{ flex: 1, borderRadius: shape.control, backgroundColor: chart.chart4 }} />
+        <View style={{ flex: 1, borderRadius: shape.control, backgroundColor: chart.chart2 }} />
+        <View style={{ flex: 1, borderRadius: shape.control, backgroundColor: chart.chart5 }} />
+        <View style={{ flex: 1, borderRadius: shape.control, backgroundColor: chart.chart1 }} />
+      </View>
+      <View style={{ flexDirection: "row", gap: 14, alignItems: "center" }}>
+        <View
+          style={{
+            width: 52,
+            height: 52,
+            borderRadius: 26,
+            backgroundColor: chart.chart5,
+          }}
+        />
+        <Text
+          style={{
+            flex: 1,
+            fontSize: 20,
+            fontWeight: "700",
+            color: colors.primaryForeground,
+          }}
+        >
+          Refraction · Specular · Vibrancy · Mica
+        </Text>
+      </View>
+      <View style={{ flexDirection: "row", gap: 8, height: 22 }}>
+        <View style={{ flex: 2, borderRadius: shape.control, backgroundColor: chart.chart1 }} />
+        <View style={{ flex: 1, borderRadius: shape.control, backgroundColor: chart.chart4 }} />
+        <View style={{ flex: 2, borderRadius: shape.control, backgroundColor: chart.chart3 }} />
+      </View>
+    </View>
+  );
+}
+
 /** Live theme contract: built-in and L1 paradigm themes, read as they switch. */
 export function SpecimenDemo() {
   const title = signal("Morning edition");
   const alerts = signal(true);
   const publish = signal(false);
   const volume = signal(40);
+  const lensX = signal(50);
   const column = signal("type");
   const springOn = signal(true);
   const glassDialog = signal(false);
@@ -162,13 +336,73 @@ export function SpecimenDemo() {
             </Each>
           </DemoRow>
         </DemoCard>
+        <DemoCard
+          title="Foundation Materials — Side-by-Side Stage"
+          subtitle="All four cross-platform foundation materials rendered over one saturated pattern"
+        >
+          <View
+            style={{
+              position: "relative",
+              borderRadius: shape.container,
+              overflow: "hidden",
+              padding: 14,
+            }}
+          >
+            <PatternBackdrop />
+            <DemoRow>
+              <Each of={FOUNDATION_SAMPLES} key={(item) => item.id}>
+                {(sample) => {
+                  const look = () =>
+                    compileSurfaceLayer({
+                      background: "popover",
+                      border: "line",
+                      shadow: "md",
+                      material: sample().material,
+                    });
+                  return (
+                    <SpecimenSurface
+                      look={look()}
+                      style={{
+                        flexGrow: 1,
+                        flexBasis: 156,
+                        minHeight: 110,
+                        padding: 12,
+                        borderRadius: shape.container,
+                        borderWidth: stroke.hairline,
+                        justifyContent: "space-between",
+                      }}
+                    >
+                      <Text style={{ color: colors.foreground, fontWeight: "700", fontSize: 13 }}>
+                        {sample().title}
+                      </Text>
+                      <Text style={{ color: colors.mutedForeground, fontSize: 11 }}>
+                        {sample().subtitle}
+                      </Text>
+                    </SpecimenSurface>
+                  );
+                }}
+              </Each>
+            </DemoRow>
+          </View>
+        </DemoCard>
         <DemoCard title="Optical materials" subtitle="Chrome, glass, overlay, card, and plate">
           <DemoRow>
             <Each of={ROLES} key="index">
               {(role) => (
                 <View style={{ gap: 6, flexGrow: 1, flexBasis: 180 }}>
-                  <View style={{ borderRadius: shape.control, overflow: "hidden" }}>
-                    <ThemedSurface role={role()} style={{ minHeight: 88, padding: 12 }}>
+                  <View
+                    style={{
+                      position: "relative",
+                      borderRadius: shape.control,
+                      overflow: "hidden",
+                      padding: 8,
+                    }}
+                  >
+                    <PatternBackdrop />
+                    <ThemedSurface
+                      role={role()}
+                      style={{ minHeight: 76, padding: 12, borderRadius: shape.control }}
+                    >
                       <Text style={{ color: colors.foreground, fontWeight: "600" }}>{role()}</Text>
                     </ThemedSurface>
                   </View>
@@ -182,7 +416,7 @@ export function SpecimenDemo() {
         </DemoCard>
         <DemoCard
           title="Liquid Glass & Physics"
-          subtitle="The theme's materials over a saturated plate, with spring controls"
+          subtitle="Drag the lens slider or press glass controls over the saturated stage"
         >
           <View
             style={{
@@ -194,74 +428,17 @@ export function SpecimenDemo() {
             <View
               style={{
                 position: "relative",
-                minHeight: 220,
+                minHeight: 248,
                 padding: 16,
-                justifyContent: "center",
-                backgroundImage: `linear-gradient(120deg, ${chart.chart1} 0%, ${chart.chart3} 34%, ${chart.chart2} 67%, ${chart.chart5} 100%)`,
+                gap: 14,
+                justifyContent: "space-between",
               }}
             >
-              <View
-                style={{
-                  position: "absolute",
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  padding: 16,
-                  justifyContent: "space-between",
-                  pointerEvents: "none",
-                }}
-              >
-                <View style={{ flexDirection: "row", gap: 8, height: 34 }}>
-                  <View
-                    style={{ flex: 1, borderRadius: shape.control, backgroundColor: chart.chart4 }}
-                  />
-                  <View
-                    style={{ flex: 1, borderRadius: shape.control, backgroundColor: chart.chart2 }}
-                  />
-                  <View
-                    style={{ flex: 1, borderRadius: shape.control, backgroundColor: chart.chart5 }}
-                  />
-                  <View
-                    style={{ flex: 1, borderRadius: shape.control, backgroundColor: chart.chart1 }}
-                  />
-                </View>
-                <View style={{ flexDirection: "row", gap: 16, alignItems: "center" }}>
-                  <View
-                    style={{
-                      width: 68,
-                      height: 68,
-                      borderRadius: 34,
-                      backgroundColor: chart.chart5,
-                    }}
-                  />
-                  <Text
-                    style={{
-                      flex: 1,
-                      fontSize: 22,
-                      fontWeight: "700",
-                      color: colors.primaryForeground,
-                    }}
-                  >
-                    Refraction · Backdrop · Specular · Vibrancy
-                  </Text>
-                </View>
-                <View style={{ flexDirection: "row", gap: 8, height: 28 }}>
-                  <View
-                    style={{ flex: 2, borderRadius: shape.control, backgroundColor: chart.chart1 }}
-                  />
-                  <View
-                    style={{ flex: 1, borderRadius: shape.control, backgroundColor: chart.chart4 }}
-                  />
-                  <View
-                    style={{ flex: 2, borderRadius: shape.control, backgroundColor: chart.chart3 }}
-                  />
-                </View>
-              </View>
+              <PatternBackdrop />
               <View style={{ flexDirection: "row", gap: 12 }}>
                 <ThemedSurface
                   role="glass"
-                  style={{ flex: 1, minHeight: 112, padding: 14, borderRadius: shape.control }}
+                  style={{ flex: 1, minHeight: 100, padding: 14, borderRadius: shape.control }}
                 >
                   <Text style={{ color: colors.foreground, fontWeight: "600" }}>
                     {() => `glass · ${materialLabel("glass")}`}
@@ -269,7 +446,7 @@ export function SpecimenDemo() {
                 </ThemedSurface>
                 <ThemedSurface
                   role="overlay"
-                  style={{ flex: 1, minHeight: 112, padding: 14, borderRadius: shape.control }}
+                  style={{ flex: 1, minHeight: 100, padding: 14, borderRadius: shape.control }}
                 >
                   <Text style={{ color: colors.foreground, fontWeight: "600" }}>
                     {() => `overlay · ${materialLabel("overlay")}`}
@@ -277,15 +454,64 @@ export function SpecimenDemo() {
                 </ThemedSurface>
                 <ThemedSurface
                   role="raised"
-                  style={{ flex: 1, minHeight: 112, padding: 14, borderRadius: shape.control }}
+                  style={{ flex: 1, minHeight: 100, padding: 14, borderRadius: shape.control }}
                 >
                   <Text style={{ color: colors.foreground, fontWeight: "600" }}>raised</Text>
                 </ThemedSurface>
               </View>
+              <View
+                style={{
+                  height: 76,
+                  justifyContent: "center",
+                  alignItems: "flex-start",
+                  position: "relative",
+                }}
+              >
+                <SpecimenSurface
+                  look={sampleGlassLens()}
+                  style={{
+                    width: 152,
+                    height: 68,
+                    borderRadius: 34,
+                    borderWidth: stroke.hairline,
+                    paddingHorizontal: 14,
+                    justifyContent: "center",
+                    alignItems: "center",
+                    transform: [{ translateX: (lensX() / 100) * 320 }],
+                  }}
+                >
+                  <Text style={{ color: colors.foreground, fontWeight: "700", fontSize: 12 }}>
+                    Radial Lens
+                  </Text>
+                </SpecimenSurface>
+              </View>
+              <DemoRow>
+                <Button variant="secondary" accessibilityLabel="Glass lens button">
+                  Glass Lens
+                </Button>
+                <Popover>
+                  <PopoverTrigger>Popover</PopoverTrigger>
+                  <PopoverContent>
+                    <Text style={{ color: colors.foreground }}>Spring popover</Text>
+                  </PopoverContent>
+                </Popover>
+                <Button
+                  accessibilityLabel="Open glass dialog"
+                  onPress={() => glassDialog.set(true)}
+                >
+                  Dialog
+                </Button>
+              </DemoRow>
             </View>
             <ProgressiveBlur edge="top" />
           </View>
           <DemoRow>
+            <Slider
+              value={lensX()}
+              onChange={({ value }) => lensX.set(typeof value === "number" ? value : value[0])}
+              accessibilityLabel="Lens position"
+              style={{ width: 240 }}
+            />
             <Switch
               checked={springOn()}
               onChange={({ checked }) => springOn.set(checked)}
@@ -293,15 +519,6 @@ export function SpecimenDemo() {
             >
               Spring
             </Switch>
-            <Popover>
-              <PopoverTrigger>Popover</PopoverTrigger>
-              <PopoverContent>
-                <Text style={{ color: colors.foreground }}>Spring popover</Text>
-              </PopoverContent>
-            </Popover>
-            <Button accessibilityLabel="Open glass dialog" onPress={() => glassDialog.set(true)}>
-              Dialog
-            </Button>
           </DemoRow>
           <Dialog open={glassDialog()} onOpenChange={({ open }) => glassDialog.set(open)}>
             <DialogContent>

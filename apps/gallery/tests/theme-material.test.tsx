@@ -43,8 +43,9 @@ test("the four foundation materials resolve to their own style and shader", asyn
   expect(glass.material).toBe("liquid-glass");
   expect(glass.filter).toBe(null);
   expect(glass.effect).toMatchObject({ kind: "liquid-glass", sample: "backdrop", shade: true });
-  // The shader tints with the layer's semantic fill, here the primary role.
-  expect(glass.effect!.uniforms.tint).toEqual(JSON.parse(find(app, "primary=")));
+  // The shader tints with the layer's semantic RGB and clamps opaque tokens to `tintAlpha` (0.06).
+  const primary = JSON.parse(find(app, "primary=")) as [number, number, number, number];
+  expect(glass.effect!.uniforms.tint).toEqual([primary[0], primary[1], primary[2], 0.06]);
 
   const vibrancy = role(app, "overlay");
   expect(vibrancy.material).toBe("vibrancy");
@@ -154,12 +155,13 @@ test("built-in themes expose their materials, textures and theme-switch shader",
   expect(role(app, "glass").effect!.uniforms.noise).toBe(0.045);
   expect(find(app, "sw=")).toBe("fade:none");
 
-  // A texture takes the layer's one shader slot, and the material under it draws as CSS.
+  // Solid Glass drives `glass` directly with the cross-platform `liquid-glass` shader.
   await app.press("text:Solid Glass");
   expect(role(app, "glass")).toMatchObject({
-    material: "vibrancy",
-    filter: "blur(14px) saturate(180%)",
-    effect: { kind: "specular-rim", sample: "none", uniforms: { intensity: 0.4 } },
+    material: "liquid-glass",
+    background: "transparent",
+    filter: null,
+    effect: { kind: "liquid-glass", sample: "backdrop", shade: true },
   });
   expect(find(app, "sw=")).toBe("dissolve:shader");
 

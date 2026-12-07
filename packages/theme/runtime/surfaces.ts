@@ -181,14 +181,32 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
     // `fluent-acrylic` use `sample: "none"` shaders and keep the host `backdropFilter`.
     style.backdropFilter = backdropFilterFor(resolved);
   }
-  if (shaded && resolved.kind === "liquid-glass") {
-    // Pass the semantic fill into `uniforms.tint` instead of painting an opaque/semi-opaque host
-    // background that would occlude `sample_backdrop`.
+  const rawBg = resolveColor(layer.background);
+  const [bgR, bgG, bgB, intrinsicAlpha] = parseCssColorToRgba(rawBg ?? "transparent", 1);
+  const resolvedTintAlpha =
+    resolved === undefined
+      ? 0
+      : rawBg === null
+        ? 0
+        : intrinsicAlpha < 0.999
+          ? Math.min(intrinsicAlpha, resolved.tintAlpha)
+          : resolved.tintAlpha;
+
+  if (shaded && (resolved.kind === "liquid-glass" || resolved.kind === "fluent-mica")) {
+    // Pass the semantic fill into shader uniforms (`tint` / `baseColor`) instead of painting a
+    // host background that would occlude `sample_backdrop` or double-blend the mica base.
     style.backgroundColor = "transparent";
+  } else if (
+    shaded &&
+    resolved &&
+    (resolved.kind === "vibrancy" || resolved.kind === "fluent-acrylic")
+  ) {
+    // Keep host `backdropFilter` visible by clamping opaque palette tokens (e.g. `#rrggbbff`) to
+    // `resolved.tintAlpha`.
+    style.backgroundColor = `rgba(${Math.round(bgR * 255)}, ${Math.round(bgG * 255)}, ${Math.round(bgB * 255)}, ${resolvedTintAlpha})`;
   } else if (resolved && !shaded && !native && typeof style.backgroundColor === "string") {
-    const [r, g, b, alpha] = parseCssColorToRgba(style.backgroundColor);
-    const a = Math.max(alpha, resolved.fallbackOpacity);
-    style.backgroundColor = `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${a})`;
+    const a = Math.max(intrinsicAlpha, resolved.fallbackOpacity);
+    style.backgroundColor = `rgba(${Math.round(bgR * 255)}, ${Math.round(bgG * 255)}, ${Math.round(bgB * 255)}, ${a})`;
     if (resolved.kind === "fluent-mica" && !layer.gradient) {
       const [ar, ag, ab] = parseCssColorToRgba(colors.brand ?? colors.primary ?? "transparent");
       const strength = resolved.tintStrength ?? 0.06;
@@ -229,11 +247,10 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
   let effect: ResolvedSurfaceEffect | null = null;
   if (gpu) {
     if (shaded) {
-      const tint = parseCssColorToRgba(
-        resolveColor(layer.background) ?? "transparent",
-        resolved.tintAlpha,
-      );
-      const accent = parseCssColorToRgba(colors.primary ?? "transparent");
+      const tintAlphaForShader =
+        resolved.kind === "fluent-mica" && rawBg === null ? resolved.tintAlpha : resolvedTintAlpha;
+      const tint: readonly [number, number, number, number] = [bgR, bgG, bgB, tintAlphaForShader];
+      const accent = parseCssColorToRgba(colors.brand ?? colors.primary ?? "transparent", 1);
       // Tier 2: reduced motion keeps the glass still, with no bend, dispersion or zoom.
       effect = resolveMaterialEffect(resolved, mode, { tint, accent }, reduceMotion());
     } else if (textured) {

@@ -146,8 +146,8 @@ export function Button(props: ButtonProps) {
       onPress={() => !props.busy && props.onPress?.()}
     >
       <MaterialLayer
-        look={buttonMaterial(variant(), !!props.selected, !!props.disabled)}
-        corner={look.style}
+        look={() => buttonMaterial(variant(), !!props.selected, !!props.disabled)}
+        corner={() => look.style}
         uniforms={{ pressLight: stretch.light }}
       />
       <PressStretchContent stretch={stretch} layout={BUTTON_CONTENT}>
@@ -898,8 +898,8 @@ function stretchButton(
   return (
     <BaseButton {...rest} {...pressStretchControl(stretch, props, look)}>
       <MaterialLayer
-        look={material()}
-        corner={look.style}
+        look={() => material()}
+        corner={() => look.style}
         uniforms={{ pressLight: stretch.light }}
       />
       <PressStretchContent stretch={stretch} layout={ICON_CONTENT}>

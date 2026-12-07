@@ -134,14 +134,18 @@ fn luma_of(c: vec3f) -> f32 {
   return dot(c, vec3f(0.2126, 0.7152, 0.0722));
 }
 
-// Five taps: the centre and four around it. The spatial differences, not a Gaussian, are the frost.
-fn frost5(uv: vec2f, r: vec2f) -> vec3f {
-  let c = sample_backdrop(uv).rgb * 0.4;
-  let a = sample_backdrop(uv + vec2f(r.x, 0.0)).rgb * 0.15;
-  let b = sample_backdrop(uv - vec2f(r.x, 0.0)).rgb * 0.15;
-  let d = sample_backdrop(uv + vec2f(0.0, r.y)).rgb * 0.15;
-  let e = sample_backdrop(uv - vec2f(0.0, r.y)).rgb * 0.15;
-  return c + a + b + d + e;
+// Twelve-tap Vogel disk (golden-angle spiral) avoids cross ghosting at larger frost radii.
+fn frost12(uv: vec2f, r: vec2f) -> vec3f {
+  var acc = vec3f(0.0);
+  let golden = 2.39996323;
+  for (var i = 0; i < 12; i = i + 1) {
+    let fi = f32(i);
+    let radius = sqrt((fi + 0.5) / 12.0);
+    let angle = fi * golden;
+    let tap_uv = uv + vec2f(cos(angle), sin(angle)) * radius * r;
+    acc = acc + sample_backdrop(tap_uv).rgb;
+  }
+  return acc / 12.0;
 }
 
 fn shade(uv: vec2f) -> vec4f {
@@ -155,17 +159,22 @@ fn shade(uv: vec2f) -> vec4f {
   // How far in from the edge, as a share of the bevel: 0 at the rim, 1 at the flat.
   let x = clamp(depth / max(uniforms.bevel, 0.001), 0.0, 1.0);
 
+  // When held/dragged (clearMix -> 1), frost clears, tint thins, and refraction tightens.
+  let eff_bend = uniforms.bend * (1.0 + uniforms.clearMix * 0.25);
+  let eff_frost = uniforms.frost * (1.0 - uniforms.clearMix * 0.85);
+  let eff_tint_a = uniforms.tint.a * (1.0 - uniforms.clearMix * 0.75);
+
   // Height field -> the offset each point reads from, in points.
   var offset = vec2f(0.0);
   if (uniforms.mode > 0.5) {
     // Radial: each point looks toward the centre, most near the rim.
     let r = clamp(length(p / half), 0.0, 1.0);
-    offset = -p * (pow(r, 2.0 + 2.0 * uniforms.convexity) * uniforms.bend / max(min(half.x, half.y), 1.0));
+    offset = -p * (pow(r, 2.0 + 2.0 * uniforms.convexity) * eff_bend / max(min(half.x, half.y), 1.0));
   } else {
     // Bezel: glisse's profile, eased between linear and convex.
     let convex = 1.0 - sqrt((2.0 - x) * x);
     let linear = 1.0 - x;
-    offset = -nrm * (mix(linear, convex, uniforms.convexity) * uniforms.bend) * inside;
+    offset = -nrm * (mix(linear, convex, uniforms.convexity) * eff_bend) * inside;
   }
   let centre = uv + (p / max(uniforms.zoom, 0.001) - p) / size;
 
@@ -190,16 +199,16 @@ fn shade(uv: vec2f) -> vec4f {
   }
 
   // Frost: wider at the rim than in the middle.
-  let frost_r = uniforms.frost * mix(uniforms.frostEdge, 1.0, x);
+  let frost_r = eff_frost * mix(uniforms.frostEdge, 1.0, x);
   if (frost_r > 0.05) {
-    let blurred = frost5(centre + offset / size, vec2f(frost_r) / size);
-    lens = mix(lens, blurred, clamp(frost_r * 0.5, 0.0, 1.0));
+    let blurred = frost12(centre + offset / size, vec2f(frost_r) / size);
+    lens = mix(lens, blurred, clamp(frost_r * 0.45, 0.0, 0.92));
   }
 
   // What shows through is more vivid, then tinted by the glass's own colour.
   let lum = luma_of(lens);
   var col = clamp(mix(vec3f(lum), lens, uniforms.saturation), vec3f(0.0), vec3f(1.0));
-  col = mix(col, uniforms.tint.rgb, uniforms.tint.a);
+  col = mix(col, uniforms.tint.rgb, eff_tint_a);
 
   // Inner volume: top light, bottom shade, and a soft band along the bevel.
   let dark = uniforms.isDark;
@@ -210,13 +219,14 @@ fn shade(uv: vec2f) -> vec4f {
   col = col - vec3f(1.0) * shade_bottom * uniforms.inner * mix(0.10, 0.16, dark);
   col = col + vec3f(1.0) * band * clamp(-nrm.y * 0.5 + 0.5, 0.0, 1.0) * uniforms.inner * 0.08;
 
-  // Studio rim: a line lit from the upper left, and its echo at the lower right.
+  // Studio rim: soft bevel band plus a 1.5pt anti-aliased specular lip.
   let towards = normalize(vec2f(-0.6, -0.8));
   let key = clamp(dot(nrm, towards), 0.0, 1.0);
   let echo = clamp(dot(nrm, -towards), 0.0, 1.0);
-  let rim_line = (1.0 - smoothstep(0.0, max(uniforms.rimWidth, 0.001), depth)) * inside;
-  let rim_light = rim_line * (key + echo * 0.45) * uniforms.rimShine;
-  col = col + vec3f(rim_light);
+  let rim_band = (1.0 - smoothstep(0.0, max(uniforms.rimWidth, 0.001), depth)) * inside;
+  let rim_light = rim_band * (key + echo * 0.45) * uniforms.rimShine * 0.35;
+  let sharp_lip = (1.0 - smoothstep(0.0, 1.6, depth)) * inside * (0.35 + 0.65 * (key + echo * 0.5)) * uniforms.rimShine;
+  col = col + vec3f(rim_light + sharp_lip);
   // Fresnel: a soft glow that gathers on the lit side of the bevel.
   let fres = pow(1.0 - x, 3.0) * key * uniforms.fresnel * 0.25;
   col = col + vec3f(fres);
@@ -224,10 +234,9 @@ fn shade(uv: vec2f) -> vec4f {
   let pool = smoothstep(0.8, 1.0, uv.y) * (1.0 - smoothstep(0.0, max(uniforms.bevel * 2.0, 1.0), depth));
   col = col + vec3f(1.0, 0.85, 0.6) * pool * uniforms.caustic * 0.2;
 
-  // A press lets light in, and turns the glass clear.
+  // A press lets light in.
   let radial = 1.0 - clamp(length((uv - vec2f(0.5)) * 2.0) * 0.5, 0.0, 1.0);
-  col = mix(col, vec3f(1.0), uniforms.pressLight * 0.18 * radial);
-  col = mix(col, sample_backdrop(uv).rgb, uniforms.clearMix);
+  col = mix(col, vec3f(1.0), uniforms.pressLight * 0.22 * radial);
 
   return vec4f(clamp(col, vec3f(0.0), vec3f(1.0)), inside);
 }`,
@@ -334,7 +343,7 @@ fn shade(uv: vec2f) -> vec4f {
   let q = vec2f(uv.x * aspect, uv.y);
   let tl = glow(q, vec2f(0.15 * aspect, 0.1), vec2f(0.7 * aspect, 0.6));
   let br = glow(q, vec2f(0.9 * aspect, 0.95), vec2f(0.6 * aspect, 0.5));
-  let wash = clamp((tl + br * 0.6) * uniforms.tintStrength * 0.18, 0.0, 1.0);
+  let wash = clamp((tl + br * 0.6) * uniforms.tintStrength * 0.30, 0.0, 1.0);
   var rgb = mix(uniforms.baseColor.rgb, uniforms.accentColor.rgb, wash * uniforms.accentColor.a);
   // Dither of plus or minus 0.6/255 breaks the banding of a long soft gradient.
   let n = hash(uv * size * max(nsh.scale, 1.0)) - 0.5;

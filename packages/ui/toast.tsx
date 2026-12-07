@@ -532,7 +532,7 @@ function ToastItem(props: { entry: ToastEntry }) {
       endingClass="opacity-0 scale-95"
       swipingClass="transition-none"
     >
-      <MaterialLayer look={surface("overlay")} corner={toastLook()} />
+      <MaterialLayer look={() => surface("overlay")} corner={() => toastLook()} />
       <If when={type()}>
         <KindMark type={type()!} testID={record().testID} />
       </If>

@@ -147,8 +147,16 @@ export const winui = defineTheme({
       dark: { border: "oklch(0 0 0 / 0.102)" },
     },
     chrome: {
-      light: { background: "oklch(0.93911 0 0)", border: "line" },
-      dark: { background: "oklch(0.2178 0 0)", border: "line" },
+      light: {
+        background: "oklch(0.93911 0 0)",
+        border: "line",
+        material: { kind: "fluent-mica", variant: "base", fallbackOpacity: 0.94 },
+      },
+      dark: {
+        background: "oklch(0.2178 0 0)",
+        border: "line",
+        material: { kind: "fluent-mica", variant: "base", fallbackOpacity: 0.95 },
+      },
     },
     inset: {
       shadow: null,

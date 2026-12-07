@@ -155,13 +155,20 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     selectTheme(null);
   });
 
-  test("glass blur comes from the theme: shadcn clears the base's, solid-glass keeps saturation in dark", () => {
+  test("glass blur comes from the theme: shadcn clears the base's, solid-glass uses liquid-glass under GPU and CSS blur without GPU", () => {
     selectTheme(shadcn);
     expect(surface("glass").style.backdropFilter).toBeUndefined();
 
     selectTheme(solidGlass);
     colorSchemeSig.set("dark");
-    expect(surface("glass").style.backdropFilter).toBe("blur(14px) saturate(180%)");
+    expect(surface("glass").effect?.kind).toBe("liquid-glass");
+    expect(surface("glass").style.backgroundColor).toBe("transparent");
+    expect(surface("glass").style.backdropFilter).toBeUndefined();
+    expect((surface("glass").effect!.uniforms.tint as readonly number[])[3]).toBeLessThan(0.2);
+
+    shadersSig.set(false);
+    expect(surface("glass").style.backdropFilter).toBe("blur(4px) saturate(140%)");
+    shadersSig.set(true);
   });
 
   test("a stroke is one device pixel or a whole one: dense screens sharpen it, 1x keeps it visible", () => {

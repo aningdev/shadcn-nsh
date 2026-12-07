@@ -147,16 +147,16 @@ describe("built-in surface and transition shaders", () => {
       sample: "backdrop",
       frameCorner: true,
       uniforms: {
-        bend: 18,
-        dispersion: 0.3,
-        zoom: 1.02,
-        rimShine: 0.4,
+        bend: 20,
+        dispersion: 0.32,
+        zoom: 1.03,
+        rimShine: 0.52,
         isDark: 1,
         tint: COLORS.tint,
       },
     });
-    // Bend 18 + dispersion 30% (ceil 24), frost 6 x 1.6 (ceil 10), and 24 for the zoom.
-    expect(glass.maxSampleOffset).toBe(24 + 10 + 24);
+    // Bend 20 + dispersion 32% (ceil 27), frost 5.5 x 1.5 (ceil 9), and 24 for the zoom.
+    expect(glass.maxSampleOffset).toBe(27 + 9 + 24);
 
     const vibrancy = resolveMaterialEffect(resolveMaterial("vibrancy", "light"), "light", COLORS);
     expect(vibrancy).toMatchObject({ kind: "vibrancy", sample: "none", maxSampleOffset: 0 });
@@ -188,8 +188,8 @@ describe("built-in surface and transition shaders", () => {
       COLORS,
       true,
     );
-    expect(calm.uniforms).toMatchObject({ bend: 0, dispersion: 0, zoom: 1, frost: 6 });
-    expect(calm.maxSampleOffset).toBe(10);
+    expect(calm.uniforms).toMatchObject({ bend: 0, dispersion: 0, zoom: 1, frost: 5.5 });
+    expect(calm.maxSampleOffset).toBe(9);
   });
 
   test("optics stated by a spec override the preset", () => {
@@ -205,7 +205,7 @@ describe("built-in surface and transition shaders", () => {
       bend: 12,
       dispersion: 0.25,
       rimWidth: 2,
-      rimShine: 0.6,
+      rimShine: 0.72,
     });
   });
 

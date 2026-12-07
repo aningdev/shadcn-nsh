@@ -128,8 +128,8 @@ export function CarouselPrevious(props: CarouselPreviousProps) {
       disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
     >
       <MaterialLayer
-        look={props.glass ? surface("glass") : null}
-        corner={rounded((props.diameter ?? carouselSizes.arrow) / 2)}
+        look={() => (props.glass ? surface("glass") : null)}
+        corner={() => rounded((props.diameter ?? carouselSizes.arrow) / 2)}
       />
       {mergeArrowChild("previous", props.children)}
     </BasePrevious>
@@ -169,8 +169,8 @@ export function CarouselNext(props: CarouselNextProps) {
       disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
     >
       <MaterialLayer
-        look={props.glass ? surface("glass") : null}
-        corner={rounded((props.diameter ?? carouselSizes.arrow) / 2)}
+        look={() => (props.glass ? surface("glass") : null)}
+        corner={() => rounded((props.diameter ?? carouselSizes.arrow) / 2)}
       />
       {mergeArrowChild("next", props.children)}
     </BaseNext>

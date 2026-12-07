@@ -159,70 +159,76 @@ export interface SurfaceFrameProps extends Omit<ViewProps, "children"> {
  */
 export function SurfaceFrame(props: SurfaceFrameProps) {
   const [, rest] = split(props, ["look", "uniforms", "children"]);
-  // Read once in the body (`check:ui`); the surface's look is resolved by the caller.
+  // Read once in the body (`check:ui`); reactive render re-evaluates on theme or GPU changes.
   const kids = props.children;
-  const effect = props.look.effect;
-  const { platformProps } = props.look;
-  if (effect && shadersAvailable() && !terminal) {
-    // The shader reads the corner the frame draws; a class states its corner too, and `style` wins.
-    const uniforms = () =>
-      frameUniforms(
-        effect,
-        [classCornerStyle(props.class, props.classList) ?? null, props.style ?? null],
-        props.uniforms,
-      );
-    if (effect.sample === "content") {
-      return (
-        <ShaderEffect
-          source={effect.source}
-          uniforms={uniforms()}
-          maxSampleOffset={effect.maxSampleOffset}
-          {...platformProps}
-          {...rest}
-        >
-          {kids}
-        </ShaderEffect>
-      );
-    }
-    if (effect.sample === "backdrop") {
-      return (
-        <View {...platformProps} {...rest}>
-          <ShaderEffect
-            source={effect.source}
-            uniforms={uniforms()}
-            maxSampleOffset={effect.maxSampleOffset}
-            style={{
-              position: "absolute",
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              pointerEvents: "none",
-            }}
-          />
-          {kids}
-        </View>
-      );
-    }
-    return (
-      <Shader source={effect.source} uniforms={uniforms()} {...platformProps} {...rest}>
-        {kids}
-      </Shader>
-    );
-  }
   return (
-    <View {...platformProps} {...rest}>
-      {kids}
-    </View>
+    <>
+      {() => {
+        const effect = props.look.effect;
+        const { platformProps } = props.look;
+        if (effect && shadersAvailable() && !terminal) {
+          // The shader reads the corner the frame draws; a class states its corner too, and `style` wins.
+          const uniforms = () =>
+            frameUniforms(
+              effect,
+              [classCornerStyle(props.class, props.classList) ?? null, props.style ?? null],
+              props.uniforms,
+            );
+          if (effect.sample === "content") {
+            return (
+              <ShaderEffect
+                source={effect.source}
+                uniforms={uniforms()}
+                maxSampleOffset={effect.maxSampleOffset}
+                {...platformProps}
+                {...rest}
+              >
+                {kids}
+              </ShaderEffect>
+            );
+          }
+          if (effect.sample === "backdrop") {
+            return (
+              <View {...platformProps} {...rest}>
+                <ShaderEffect
+                  source={effect.source}
+                  uniforms={uniforms()}
+                  maxSampleOffset={effect.maxSampleOffset}
+                  style={{
+                    position: "absolute",
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    pointerEvents: "none",
+                  }}
+                />
+                {kids}
+              </View>
+            );
+          }
+          return (
+            <Shader source={effect.source} uniforms={uniforms()} {...platformProps} {...rest}>
+              {kids}
+            </Shader>
+          );
+        }
+        return (
+          <View {...platformProps} {...rest}>
+            {kids}
+          </View>
+        );
+      }}
+    </>
   );
 }
 
 /** Props of `MaterialLayer`. */
 export interface MaterialLayerProps {
-  /** The surface whose effect is drawn; `null` or one without an effect draws nothing. */
-  readonly look: ResolvedSurface | null | undefined;
-  /** The host's style, of which the layer takes the corners. */
-  readonly corner: ViewStyle;
+  /** The surface whose effect is drawn, or a reactive reader; `null` or no effect draws nothing. */
+  readonly look: ResolvedSurface | null | undefined | (() => ResolvedSurface | null | undefined);
+  /** The host's style (or reader), of which the layer takes the corners. */
+  readonly corner: ViewStyle | (() => ViewStyle);
   /** Animated uniforms; only those the effect declares are passed on. */
   readonly uniforms?: DynamicSurfaceUniforms;
 }
@@ -236,11 +242,12 @@ export function MaterialLayer(props: MaterialLayerProps) {
   return (
     <>
       {() => {
-        const look = props.look;
+        const look = typeof props.look === "function" ? props.look() : props.look;
         const effect = look?.effect;
         if (!look || !effect || terminal || !shadersAvailable()) return null;
+        const corner = typeof props.corner === "function" ? props.corner() : props.corner;
         const corners = Object.fromEntries(
-          Object.entries(props.corner).filter(([key]) => /Radius$|^cornerCurve$/.test(key)),
+          Object.entries(corner).filter(([key]) => /Radius$|^cornerCurve$/.test(key)),
         ) as ViewStyle;
         const declared = Object.fromEntries(
           Object.entries(props.uniforms ?? {}).filter(([key]) => key in (effect.uniforms ?? {})),

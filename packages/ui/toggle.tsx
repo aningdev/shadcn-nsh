@@ -165,12 +165,14 @@ export function Toggle(props: ToggleProps) {
       pressedStyle={[look.pressedStyle, props.pressedStyle ?? null]}
     >
       <MaterialLayer
-        look={buttonMaterial(
-          props.variant === "outline" ? "outline" : "ghost",
-          !!props.pressed,
-          !!props.disabled,
-        )}
-        corner={look.style}
+        look={() =>
+          buttonMaterial(
+            props.variant === "outline" ? "outline" : "ghost",
+            !!props.pressed,
+            !!props.disabled,
+          )
+        }
+        corner={() => look.style}
         uniforms={{ pressLight: stretch.light }}
       />
       <PressStretchContent stretch={stretch} layout={TOGGLE_CONTENT}>

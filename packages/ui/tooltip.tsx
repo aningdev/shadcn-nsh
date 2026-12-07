@@ -316,8 +316,8 @@ function Bubble(props: TooltipContentProps) {
       style={[look.style, props.style ?? null]}
     >
       <MaterialLayer
-        look={surface("inverse")}
-        corner={rounded(props.rich ? shape.container : shape.control)}
+        look={() => surface("inverse")}
+        corner={() => rounded(props.rich ? shape.container : shape.control)}
       />
       {props.title !== undefined ? <AsText style={tooltipTitle()}>{props.title}</AsText> : null}
       <AsText style={tooltipLabel()}>{props.children}</AsText>

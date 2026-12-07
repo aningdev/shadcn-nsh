@@ -16,7 +16,7 @@ import {
   surface,
   surfaceBorderWidth,
 } from "@shadcn-nsh/theme";
-import { Icon, ThemeTransition } from "@shadcn-nsh/ui";
+import { Icon, ThemedSurface, ThemeTransition } from "@shadcn-nsh/ui";
 import { ChevronRight, PanelLeft, Search as SearchIcon, Settings } from "lucide";
 import type { Bounds, InputRef, ScrollRef } from "nsh";
 import {
@@ -459,14 +459,15 @@ function Sidebar() {
       easing: Easing.out(Easing.cubic),
     }).start(settled);
   });
-  const chrome = () => surface("chrome").style;
+  const chrome = () => surface("chrome");
   const frameEdge = () => {
-    const color = chrome().borderColor;
+    const color = chrome().style.borderColor;
     return typeof color === "string" ? color : undefined;
   };
   return (
     <View style={{ width: sidebarOpen() ? SIDEBAR : 0, flexShrink: 0, zIndex: 1 }}>
-      <View
+      <ThemedSurface
+        role="chrome"
         style={{
           position: "absolute",
           top: 0,
@@ -475,7 +476,6 @@ function Sidebar() {
           width: SIDEBAR,
           translate: [slide, 0],
           display: panelShown() ? undefined : "none",
-          ...chrome(),
           borderEndWidth: surfaceBorderWidth(frameEdge()),
           borderEndColor: frameEdge() ?? colors.line,
         }}
@@ -540,7 +540,7 @@ function Sidebar() {
           </Text>
           <SettingsMenu />
         </View>
-      </View>
+      </ThemedSurface>
     </View>
   );
 }

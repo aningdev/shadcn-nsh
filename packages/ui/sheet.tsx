@@ -219,7 +219,7 @@ export function SheetContent(props: SheetContentProps) {
       backdropStyle={[backdrop(), props.backdropStyle ?? null]}
       popupStyle={[sheetPanel(side()), props.popupStyle ?? null]}
     >
-      <MaterialLayer look={surface("modal")} corner={sheetPanel(side())} />
+      <MaterialLayer look={() => surface("modal")} corner={() => sheetPanel(side())} />
       {props.scroll === false ? (
         body
       ) : (

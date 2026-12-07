@@ -164,20 +164,16 @@ export function Slider(props: SliderProps) {
       {...rest}
       onChange={change}
       onChangeEnd={changeEnd}
-      renderThumb={
-        glass.material() || props.renderThumb
-          ? (thumb) => (
-              <>
-                <MaterialLayer
-                  look={glass.material()}
-                  corner={rounded(CAPSULE_RADIUS)}
-                  uniforms={{ clearMix: glass.clearMix() }}
-                />
-                {props.renderThumb?.(thumb)}
-              </>
-            )
-          : undefined
-      }
+      renderThumb={(thumb) => (
+        <>
+          <MaterialLayer
+            look={() => glass.material()}
+            corner={() => rounded(CAPSULE_RADIUS)}
+            uniforms={{ clearMix: glass.clearMix() }}
+          />
+          {props.renderThumb?.(thumb)}
+        </>
+      )}
       ref={(slider) => {
         fieldRef.set(slider);
         if (typeof props.ref === "function") props.ref(slider);

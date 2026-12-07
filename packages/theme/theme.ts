@@ -110,6 +110,7 @@ export {
 
 export {
   EDGE_WIDTH,
+  compileSurfaceLayer,
   faceColor,
   fillStyle,
   insetEdge,

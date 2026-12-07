@@ -70,7 +70,7 @@ describe("MaterialSpec", () => {
 
     const glass = resolveMaterial({ kind: "liquid-glass", variant: "clear", native: true }, "dark");
     expect(glass).toMatchObject({ glassEffect: "clear", props: {}, fallbackOpacity: 0.75 });
-    expect(glass.optics?.rim.shine.dark).toBe(0.5);
+    expect(glass.optics?.rim.shine.dark).toBe(0.62);
     expect(resolveMaterial("liquid-glass", "light").glassEffect).toBeUndefined();
 
     expect(resolveMaterial({ kind: "fluent-acrylic", native: true }, "light")).toMatchObject({
