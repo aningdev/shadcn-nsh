@@ -16,6 +16,7 @@ import {
   resolveEdge,
   resolveFaceExpr,
   resolveShadow,
+  type ResolvedFace,
   surfaceShadow,
 } from "./surfaces";
 
@@ -228,10 +229,15 @@ const RESOLVERS: ResolverMap = {
     const knobPressed = resolveBoxSize(sw.knob.pressed, knob);
     const knobHover = resolveBoxSize(sw.knob.hover ?? "same", knob);
     const shadow = resolveShadow(sw.knob.shadow);
-    const buildKnobStyle = (checked: boolean): ViewStyle => {
-      const bg = resolveColor(
-        checked && sw.knob.checkedBackground ? sw.knob.checkedBackground : sw.knob.background,
+    const knobFace = (checked: boolean) =>
+      resolveFaceExpr(
+        readMode(
+          checked && sw.knob.checkedBackground ? sw.knob.checkedBackground : sw.knob.background,
+        ),
       );
+    const buildKnobStyle = (checked: boolean): ViewStyle => {
+      const face = knobFace(checked);
+      const bg = face?.color ?? null;
       const border = resolveColor(
         checked && sw.knob.checkedBorder ? sw.knob.checkedBorder : sw.knob.border,
       );
@@ -247,6 +253,8 @@ const RESOLVERS: ResolverMap = {
         ...(shadow !== undefined ? { boxShadow: shadow } : {}),
       };
     };
+    const offFace = knobFace(false);
+    const onFace = knobFace(true);
     const offStyle = buildKnobStyle(false);
     const onStyle = buildKnobStyle(true);
     return {
@@ -272,6 +280,7 @@ const RESOLVERS: ResolverMap = {
       knobHoverHeight: knobHover[1],
       knobPressedOpacity: sw.knob.pressedOpacity ?? 1,
       knobStyle: (checked: boolean): ViewStyle => (checked ? onStyle : offStyle),
+      knobFace: (checked: boolean): ResolvedFace | null => (checked ? onFace : offFace),
     };
   },
   rail(c) {
@@ -296,6 +305,11 @@ const RESOLVERS: ResolverMap = {
     const grad = readMode(sl.knob.gradient ?? null);
     const border = resolveColor(sl.knob.border);
     const shadow = resolveShadow(sl.knob.shadow);
+    const face = resolveFaceExpr(readMode(sl.knob.background));
+    const pressedFace =
+      sl.knob.pressedBackground === undefined
+        ? null
+        : resolveFaceExpr(readMode(sl.knob.pressedBackground));
     return {
       rail: readTiered(sl.rail),
       band: readTiered(sl.band),
@@ -305,11 +319,13 @@ const RESOLVERS: ResolverMap = {
       knobPressedHeight: pressed[1],
       knobPressedOpacity: sl.knob.pressedOpacity ?? 1,
       knobStyle: {
-        backgroundColor: resolveColor(sl.knob.background) ?? colors.card,
+        backgroundColor: face?.color ?? colors.card,
         ...(grad ? { backgroundImage: resolveTokenAliases(grad) } : {}),
         borderColor: border ?? "transparent",
         ...(shadow !== undefined ? { boxShadow: shadow } : {}),
       } satisfies ViewStyle,
+      knobFace: face,
+      knobPressedBackground: pressedFace?.color ?? null,
       hasKnobEdge: border !== null && border !== "transparent",
       knobEdgeColor: border,
       knobShadow: shadow,
@@ -450,6 +466,8 @@ export interface ResolvedControlMap {
     /** The knob's opacity while held (1: it stays opaque). */
     readonly knobPressedOpacity: number;
     readonly knobStyle: (checked: boolean) => ViewStyle;
+    /** The knob's resolved face (platform props and GPU effect of a `{ surface }` fill), or `null` when it has none. */
+    readonly knobFace: (checked: boolean) => ResolvedFace | null;
   };
   rail: {
     /** The groove's unfilled fill. */
@@ -470,6 +488,10 @@ export interface ResolvedControlMap {
     /** The knob's opacity while dragged (1: it stays opaque). */
     readonly knobPressedOpacity: number;
     readonly knobStyle: ViewStyle;
+    /** The knob's resolved face (platform props and GPU effect of a `{ surface }` fill), or `null`. */
+    readonly knobFace: ResolvedFace | null;
+    /** The knob's fill while dragged, or `null` to keep `knobStyle`'s. */
+    readonly knobPressedBackground: string | null;
     readonly hasKnobEdge: boolean;
     readonly knobEdgeColor: string | null;
     readonly knobShadow: string | undefined;

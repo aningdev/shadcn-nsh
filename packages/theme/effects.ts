@@ -5,19 +5,23 @@
  * tests can read it. NSH supplies `nsh`, `uniforms`, `sample_content`, `sample_backdrop`,
  * `sample_from` and `sample_to` when it compiles a source.
  *
- * The liquid-glass bevel profile, seven-tap dispersion and rim light are ported from glisse (MIT, ©
- * Kelvin Zhang). See NOTICE.
+ * Four foundation materials draw here (`liquid-glass` reads the backdrop; `vibrancy`,
+ * `fluent-acrylic` and `fluent-mica` draw one still frame and read nothing), beside the two
+ * non-translucent textures. Drop shadows are never drawn here: they are CSS `boxShadow`. No shader
+ * reads `nsh.time`.
+ *
+ * The liquid-glass bevel profile, dispersion and rim light descend from glisse (MIT, © Kelvin
+ * Zhang) and the Liquid Glass reference kit (MIT). See NOTICE.
  */
 import type { StyleProp, ViewStyle } from "nsh";
 
-import { resolveFrameCorners, type FrameCorners } from "./corners";
+import { resolveFrameCorners } from "./corners";
+import type { ResolvedMaterial } from "./materials";
 import type {
   Mode,
-  SurfaceBendProfile,
-  SurfaceEffectKind,
-  SurfaceEffectSpec,
-  SurfaceOpticsSpec,
   SurfaceSample,
+  SurfaceTextureKind,
+  SurfaceTextureSpec,
   ThemeSwitchKind,
 } from "./schema";
 
@@ -43,41 +47,8 @@ fn noise(p: vec2f) -> f32 {
   );
 }`;
 
-/**
- * Built-in surface shaders, keyed by `SurfaceEffectKind`. Every source declares `fn shade(uv: vec2f)
- * -> vec4f`; `liquid-glass` reads the optics in its `struct Uniforms`, the others read `intensity`.
- * `maxSampleOffset` is stated only by a shader whose reach is a constant; `liquid-glass` derives it
- * from its optics.
- */
-export const SURFACE_SHADERS: Record<
-  SurfaceEffectKind,
-  {
-    readonly source: string;
-    readonly defaultIntensity: number;
-    readonly maxSampleOffset?: number;
-    readonly sample: SurfaceSample;
-    /** The shader reads the frame's corner radii in `uniforms.corner`. */
-    readonly readsCorner?: boolean;
-  }
-> = {
-  "liquid-glass": {
-    defaultIntensity: 0.35,
-    sample: "backdrop",
-    readsCorner: true,
-    source: /* wgsl */ `
-struct Uniforms {
-  intensity: f32,
-  bevel: f32,
-  bend: f32,
-  dispersion: f32,
-  profile: f32,
-  rimWidth: f32,
-  rimShine: f32,
-  // The frame's corner radii: top-left, top-right, bottom-right, bottom-left in points. A negative
-  // one is a capsule and takes half the shorter side, which only the drawn frame knows.
-  corner: vec4f,
-}
-
+/** Rounded-box geometry shared by every shader that reads the frame's corner (`uniforms.corner`). */
+const GEOMETRY = /* wgsl */ `
 fn corner_radius(p: vec2f, half: vec2f, corners: vec4f) -> f32 {
   let cap = min(half.x, half.y);
   let stated = clamp(corners, vec4f(0.0), vec4f(cap));
@@ -107,76 +78,268 @@ fn box_normal(p: vec2f, half: vec2f, corners: vec4f) -> vec2f {
   return select(axis, curved, corner);
 }
 
+`;
+
+/** The kinds a built-in surface shader exists for: the four materials and the two textures. */
+export type SurfaceShaderKind = ResolvedMaterial["kind"] | SurfaceTextureKind;
+
+/**
+ * Built-in surface shaders. Every source declares `fn shade(uv: vec2f) -> vec4f`. `maxSampleOffset`
+ * is stated only by a shader whose reach is a constant; `liquid-glass` derives it from its optics.
+ */
+export const SURFACE_SHADERS: Record<
+  SurfaceShaderKind,
+  {
+    readonly source: string;
+    readonly defaultIntensity: number;
+    readonly maxSampleOffset?: number;
+    readonly sample: SurfaceSample;
+    /** The shader reads the frame's corner radii in `uniforms.corner`. */
+    readonly readsCorner?: boolean;
+  }
+> = {
+  "liquid-glass": {
+    defaultIntensity: 1,
+    sample: "backdrop",
+    readsCorner: true,
+    source: /* wgsl */ `
+struct Uniforms {
+  bevel: f32,
+  bend: f32,
+  convexity: f32,
+  zoom: f32,
+  dispersion: f32,
+  frost: f32,
+  frostEdge: f32,
+  saturation: f32,
+  inner: f32,
+  rimWidth: f32,
+  rimShine: f32,
+  fresnel: f32,
+  caustic: f32,
+  // 0 = bezel, 1 = radial.
+  mode: f32,
+  isDark: f32,
+  // Dynamic: light let in by a press, and how clear the glass turns while it is held.
+  pressLight: f32,
+  clearMix: f32,
+  // The frame's corner radii: top-left, top-right, bottom-right, bottom-left in points.
+  corner: vec4f,
+  // The semantic fill, straight alpha: transmitted over the refracted backdrop.
+  tint: vec4f,
+}
+${GEOMETRY}
+
+fn luma_of(c: vec3f) -> f32 {
+  return dot(c, vec3f(0.2126, 0.7152, 0.0722));
+}
+
+// Five taps: the centre and four around it. The spatial differences, not a Gaussian, are the frost.
+fn frost5(uv: vec2f, r: vec2f) -> vec3f {
+  let c = sample_backdrop(uv).rgb * 0.4;
+  let a = sample_backdrop(uv + vec2f(r.x, 0.0)).rgb * 0.15;
+  let b = sample_backdrop(uv - vec2f(r.x, 0.0)).rgb * 0.15;
+  let d = sample_backdrop(uv + vec2f(0.0, r.y)).rgb * 0.15;
+  let e = sample_backdrop(uv - vec2f(0.0, r.y)).rgb * 0.15;
+  return c + a + b + d + e;
+}
+
+fn shade(uv: vec2f) -> vec4f {
+  let size = max(nsh.size, vec2f(1.0));
+  let half = size * 0.5;
+  let p = (uv - vec2f(0.5)) * size;
+  let sd = sd_round_box(p, half, uniforms.corner);
+  let inside = smoothstep(0.5, -0.5, sd);
+  let nrm = box_normal(p, half, uniforms.corner);
+  let depth = max(-sd, 0.0);
+  // How far in from the edge, as a share of the bevel: 0 at the rim, 1 at the flat.
+  let x = clamp(depth / max(uniforms.bevel, 0.001), 0.0, 1.0);
+
+  // Height field -> the offset each point reads from, in points.
+  var offset = vec2f(0.0);
+  if (uniforms.mode > 0.5) {
+    // Radial: each point looks toward the centre, most near the rim.
+    let r = clamp(length(p / half), 0.0, 1.0);
+    offset = -p * (pow(r, 2.0 + 2.0 * uniforms.convexity) * uniforms.bend / max(min(half.x, half.y), 1.0));
+  } else {
+    // Bezel: glisse's profile, eased between linear and convex.
+    let convex = 1.0 - sqrt((2.0 - x) * x);
+    let linear = 1.0 - x;
+    offset = -nrm * (mix(linear, convex, uniforms.convexity) * uniforms.bend) * inside;
+  }
+  let centre = uv + (p / max(uniforms.zoom, 0.001) - p) / size;
+
+  // Dispersion: seven taps across the bend; a bend that barely splits reads once.
+  let spread = offset * uniforms.dispersion;
+  var lens: vec3f;
+  if (length(spread) < 0.2) {
+    lens = sample_backdrop(centre + offset / size).rgb;
+  } else {
+    let a = sample_backdrop(centre + (offset + spread) / size).rgb;
+    let b = sample_backdrop(centre + (offset + spread * 0.6667) / size).rgb;
+    let c = sample_backdrop(centre + (offset + spread * 0.3333) / size).rgb;
+    let d = sample_backdrop(centre + offset / size).rgb;
+    let e = sample_backdrop(centre + (offset - spread * 0.3333) / size).rgb;
+    let f = sample_backdrop(centre + (offset - spread * 0.6667) / size).rgb;
+    let g = sample_backdrop(centre + (offset - spread) / size).rgb;
+    lens = vec3f(
+      (a.r + b.r * 0.6667 + c.r * 0.3333) * 0.5,
+      (b.g * 0.3333 + c.g * 0.6667 + d.g + e.g * 0.6667 + f.g * 0.3333) / 3.0,
+      (e.b * 0.3333 + f.b * 0.6667 + g.b) * 0.5
+    );
+  }
+
+  // Frost: wider at the rim than in the middle.
+  let frost_r = uniforms.frost * mix(uniforms.frostEdge, 1.0, x);
+  if (frost_r > 0.05) {
+    let blurred = frost5(centre + offset / size, vec2f(frost_r) / size);
+    lens = mix(lens, blurred, clamp(frost_r * 0.5, 0.0, 1.0));
+  }
+
+  // What shows through is more vivid, then tinted by the glass's own colour.
+  let lum = luma_of(lens);
+  var col = clamp(mix(vec3f(lum), lens, uniforms.saturation), vec3f(0.0), vec3f(1.0));
+  col = mix(col, uniforms.tint.rgb, uniforms.tint.a);
+
+  // Inner volume: top light, bottom shade, and a soft band along the bevel.
+  let dark = uniforms.isDark;
+  let lit_top = smoothstep(0.6, 0.0, uv.y);
+  let shade_bottom = smoothstep(0.55, 1.0, uv.y);
+  let band = 1.0 - smoothstep(0.0, max(uniforms.bevel * 1.5, 1.0), depth);
+  col = col + vec3f(1.0) * lit_top * uniforms.inner * mix(0.10, 0.06, dark);
+  col = col - vec3f(1.0) * shade_bottom * uniforms.inner * mix(0.10, 0.16, dark);
+  col = col + vec3f(1.0) * band * clamp(-nrm.y * 0.5 + 0.5, 0.0, 1.0) * uniforms.inner * 0.08;
+
+  // Studio rim: a line lit from the upper left, and its echo at the lower right.
+  let towards = normalize(vec2f(-0.6, -0.8));
+  let key = clamp(dot(nrm, towards), 0.0, 1.0);
+  let echo = clamp(dot(nrm, -towards), 0.0, 1.0);
+  let rim_line = (1.0 - smoothstep(0.0, max(uniforms.rimWidth, 0.001), depth)) * inside;
+  let rim_light = rim_line * (key + echo * 0.45) * uniforms.rimShine;
+  col = col + vec3f(rim_light);
+  // Fresnel: a soft glow that gathers on the lit side of the bevel.
+  let fres = pow(1.0 - x, 3.0) * key * uniforms.fresnel * 0.25;
+  col = col + vec3f(fres);
+  // Caustic: warm light pooling along the bottom edge.
+  let pool = smoothstep(0.8, 1.0, uv.y) * (1.0 - smoothstep(0.0, max(uniforms.bevel * 2.0, 1.0), depth));
+  col = col + vec3f(1.0, 0.85, 0.6) * pool * uniforms.caustic * 0.2;
+
+  // A press lets light in, and turns the glass clear.
+  let radial = 1.0 - clamp(length((uv - vec2f(0.5)) * 2.0) * 0.5, 0.0, 1.0);
+  col = mix(col, vec3f(1.0), uniforms.pressLight * 0.18 * radial);
+  col = mix(col, sample_backdrop(uv).rgb, uniforms.clearMix);
+
+  return vec4f(clamp(col, vec3f(0.0), vec3f(1.0)), inside);
+}`,
+  },
+  vibrancy: {
+    defaultIntensity: 1,
+    sample: "none",
+    readsCorner: true,
+    maxSampleOffset: 0,
+    // The blur and tint live on the host layer; this is the optical top edge and a micro bevel.
+    source: /* wgsl */ `${HASH}
+struct Uniforms {
+  dither: f32,
+  edge: f32,
+  isDark: f32,
+  pressLight: f32,
+  corner: vec4f,
+}
+${GEOMETRY}
+
 fn shade(uv: vec2f) -> vec4f {
   let size = max(nsh.size, vec2f(1.0));
   let p = (uv - vec2f(0.5)) * size;
   let sd = sd_round_box(p, size * 0.5, uniforms.corner);
   let inside = smoothstep(0.5, -0.5, sd);
   let nrm = box_normal(p, size * 0.5, uniforms.corner);
-  // How far in from the edge this point is, as a share of the bevel: 0 at the rim, 1 at the flat.
-  let x = clamp(-sd / max(uniforms.bevel, 0.001), 0.0, 1.0);
-  // Convex is glisse's bezel: most of the pull at the very rim, easing to none where the bevel
-  // meets the flat. Linear is the smoothstep ramp the shader had before optics were a value.
-  let convex = 1.0 - sqrt((2.0 - x) * x);
-  let linear = 1.0 - smoothstep(0.0, 1.0, x);
-  let bevel = select(linear, convex, uniforms.profile > 0.5) * inside;
-  let rim = (1.0 - smoothstep(0.0, max(uniforms.rimWidth, 0.001), -sd)) * inside;
-
-  // Transparent optical rim overlay: leave the center clear so native NSGlassEffectView / CSS
-  // backdropFilter and surface fill show through, while refracting and highlighting the bezel.
-  let pull = nrm * bevel * uniforms.intensity * uniforms.bend;
-  // Seven taps across the bend: red reads the far end, blue the near end, so the rim fringes.
-  let spread = pull * uniforms.dispersion;
-  let a = sample_backdrop(uv + (pull + spread) / size);
-  let b = sample_backdrop(uv + (pull + spread * 0.6667) / size);
-  let c = sample_backdrop(uv + (pull + spread * 0.3333) / size);
-  let d = sample_backdrop(uv + pull / size);
-  let e = sample_backdrop(uv + (pull - spread * 0.3333) / size);
-  let f = sample_backdrop(uv + (pull - spread * 0.6667) / size);
-  let g = sample_backdrop(uv + (pull - spread) / size);
-  let lens = vec3f(
-    (a.r + b.r * 0.6667 + c.r * 0.3333) * 0.5,
-    (b.g * 0.3333 + c.g * 0.6667 + d.g + e.g * 0.6667 + f.g * 0.3333) / 3.0,
-    (e.b * 0.3333 + f.b * 0.6667 + g.b) * 0.5
-  );
-  let luma = dot(lens, vec3f(0.2126, 0.7152, 0.0722));
-  let vivid = clamp(mix(vec3f(luma), lens, 1.0 + uniforms.intensity * 0.45), vec3f(0.0), vec3f(1.0));
-  let refract_a = bevel * bevel * uniforms.intensity * 0.55 * d.a;
-
-  let top = clamp(-nrm.y, 0.0, 1.0) * rim;
-  let sheen_a = clamp(top * uniforms.intensity * uniforms.rimShine, 0.0, 1.0);
-  let edge = smoothstep(1.5, 0.0, abs(sd)) * inside;
-  let edge_a = clamp(edge * uniforms.intensity * 0.45, 0.0, 1.0);
-  let bottom = clamp(nrm.y, 0.0, 1.0) * bevel;
-  let shadow_a = clamp(bottom * uniforms.intensity * 0.22, 0.0, 1.0);
-
-  let light_a = clamp(sheen_a + edge_a, 0.0, 1.0);
-  let base_rgb = mix(vivid, vec3f(0.0), shadow_a);
-  let base_a = clamp(refract_a + shadow_a, 0.0, 1.0);
-  let total_a = clamp(base_a + light_a * (1.0 - base_a), 0.0, 1.0);
-  let rgb = select(vec3f(0.0), mix(base_rgb * base_a, vec3f(1.0), light_a) / total_a, total_a > 0.001);
-  return vec4f(clamp(rgb, vec3f(0.0), vec3f(1.0)), total_a * inside);
+  let depth = max(-sd, 0.0);
+  let top = clamp(-nrm.y * 0.5 + 0.5, 0.0, 1.0);
+  // A one-point anti-aliased line along the top of the rim, and a wider soft bevel under it.
+  let line = (1.0 - smoothstep(0.0, 1.0, depth)) * top * inside;
+  let bevel = (1.0 - smoothstep(0.0, 3.0, depth)) * top * inside;
+  let light_a = clamp((line * 0.5 + bevel * 0.12) * uniforms.edge * mix(1.0, 0.6, uniforms.isDark), 0.0, 1.0);
+  let radial = 1.0 - clamp(length((uv - vec2f(0.5)) * 2.0) * 0.5, 0.0, 1.0);
+  let press_a = uniforms.pressLight * 0.12 * radial * inside;
+  let white_a = clamp(light_a + press_a * (1.0 - light_a), 0.0, 1.0);
+  // Dither breaks the banding a smooth blur leaves.
+  let n = hash(uv * size * max(nsh.scale, 1.0)) - 0.5;
+  let dither_a = abs(n) * uniforms.dither * (2.0 / 255.0) * inside;
+  let dither_rgb = select(0.0, 1.0, n > 0.0);
+  let total_a = clamp(white_a + dither_a * (1.0 - white_a), 0.0, 1.0);
+  let rgb = select(vec3f(0.0), mix(vec3f(dither_rgb) * dither_a, vec3f(1.0), white_a) / total_a, total_a > 0.001);
+  return vec4f(clamp(rgb, vec3f(0.0), vec3f(1.0)), total_a);
 }`,
   },
-  "acrylic-noise": {
-    defaultIntensity: 0.04,
+  "fluent-acrylic": {
+    defaultIntensity: 1,
     sample: "none",
-    // Pure grain + 1px specular highlight overlay; backdrop blur & tint live on the host layer.
+    readsCorner: true,
     maxSampleOffset: 0,
+    // Frosted grain on physical pixels, a luminosity wash and a one-point top highlight; the blur
+    // and tint live on the host layer.
     source: /* wgsl */ `${HASH}
-struct Uniforms { intensity: f32 }
+struct Uniforms {
+  noise: f32,
+  luminosity: f32,
+  isDark: f32,
+  corner: vec4f,
+}
+${GEOMETRY}
+
 fn shade(uv: vec2f) -> vec4f {
   let size = max(nsh.size, vec2f(1.0));
-  let grain = hash(uv * nsh.size * max(nsh.scale, 1.0)) - 0.5;
-  let px = 1.0 / max(nsh.scale, 1.0);
-  let top = smoothstep(px, 0.0, uv.y * size.y);
-
-  let grain_rgb = select(vec3f(0.0), vec3f(1.0), grain > 0.0);
-  let grain_a = clamp(abs(grain) * uniforms.intensity * 1.6, 0.0, 1.0);
-  let top_a = clamp(top * 0.22, 0.0, 1.0);
-  let total_a = clamp(grain_a + top_a * (1.0 - grain_a), 0.0, 1.0);
-  let rgb = select(vec3f(0.0), mix(grain_rgb * grain_a, vec3f(1.0), top_a) / total_a, total_a > 0.001);
+  let scale = max(nsh.scale, 1.0);
+  let p = (uv - vec2f(0.5)) * size;
+  let sd = sd_round_box(p, size * 0.5, uniforms.corner);
+  let inside = smoothstep(0.5, -0.5, sd);
+  let depth = max(-sd, 0.0);
+  // Whole physical pixels: the grain does not shimmer between pixel boundaries.
+  let grain = hash(floor(uv * size * scale)) - 0.5;
+  let grain_rgb = select(0.0, 1.0, grain > 0.0);
+  let grain_a = clamp(abs(grain) * uniforms.noise * 1.6, 0.0, 1.0) * inside;
+  let wash_a = clamp(uniforms.luminosity * 0.06, 0.0, 1.0) * inside;
+  let wash_rgb = mix(1.0, 0.0, uniforms.isDark);
+  let top_a = clamp((1.0 - smoothstep(0.0, 1.0, depth)) * smoothstep(0.5, 0.0, uv.y) * 0.18, 0.0, 1.0) * inside;
+  let under_a = clamp(wash_a + grain_a * (1.0 - wash_a), 0.0, 1.0);
+  let under_rgb = select(vec3f(0.0), (vec3f(wash_rgb) * wash_a * (1.0 - grain_a) + vec3f(grain_rgb) * grain_a) / under_a, under_a > 0.001);
+  let total_a = clamp(top_a + under_a * (1.0 - top_a), 0.0, 1.0);
+  let rgb = select(vec3f(0.0), mix(under_rgb * under_a, vec3f(1.0), top_a) / total_a, total_a > 0.001);
   return vec4f(clamp(rgb, vec3f(0.0), vec3f(1.0)), total_a);
+}`,
+  },
+  "fluent-mica": {
+    defaultIntensity: 1,
+    sample: "none",
+    readsCorner: false,
+    maxSampleOffset: 0,
+    // Mica is the wallpaper's brand wash: two soft ellipses of the accent over a flat base. It reads
+    // nothing and draws one still frame.
+    source: /* wgsl */ `${HASH}
+struct Uniforms {
+  baseColor: vec4f,
+  accentColor: vec4f,
+  tintStrength: f32,
+}
+
+fn glow(uv: vec2f, centre: vec2f, radius: vec2f) -> f32 {
+  let d = length((uv - centre) / radius);
+  return 1.0 - smoothstep(0.0, 1.0, d);
+}
+
+fn shade(uv: vec2f) -> vec4f {
+  let size = max(nsh.size, vec2f(1.0));
+  let aspect = size.x / size.y;
+  let q = vec2f(uv.x * aspect, uv.y);
+  let tl = glow(q, vec2f(0.15 * aspect, 0.1), vec2f(0.7 * aspect, 0.6));
+  let br = glow(q, vec2f(0.9 * aspect, 0.95), vec2f(0.6 * aspect, 0.5));
+  let wash = clamp((tl + br * 0.6) * uniforms.tintStrength * 0.18, 0.0, 1.0);
+  var rgb = mix(uniforms.baseColor.rgb, uniforms.accentColor.rgb, wash * uniforms.accentColor.a);
+  // Dither of plus or minus 0.6/255 breaks the banding of a long soft gradient.
+  let n = hash(uv * size * max(nsh.scale, 1.0)) - 0.5;
+  rgb = rgb + vec3f(n * 1.2 / 255.0);
+  return vec4f(clamp(rgb, vec3f(0.0), vec3f(1.0)), uniforms.baseColor.a);
 }`,
   },
   "specular-rim": {
@@ -251,30 +414,15 @@ fn shade(uv: vec2f) -> vec4f {
   },
 };
 
-/** The uniforms a built-in surface shader reads. `liquid-glass` reads its optics, the others `intensity`. */
-export type SurfaceUniforms = {
-  readonly intensity: number;
-  /** `liquid-glass`: width of the bevel that bends the backdrop, in points. */
-  readonly bevel?: number;
-  /** `liquid-glass`: how far the bevel pulls the backdrop, in points. */
-  readonly bend?: number;
-  /** `liquid-glass`: how far red bends past blue, as a fraction of `bend`. */
-  readonly dispersion?: number;
-  /** `liquid-glass`: `0` for the linear ramp, `1` for the convex bezel. */
-  readonly profile?: number;
-  /** `liquid-glass`: width of the lit rim, in points. */
-  readonly rimWidth?: number;
-  /** `liquid-glass`: peak opacity of the rim light in the resolved appearance. */
-  readonly rimShine?: number;
-  /**
-   * `liquid-glass`: the frame's corner radii, top-left to bottom-left (`resolveFrameCorners`).
-   * `CAPSULE_CORNER` in a slot is a capsule: half the frame's shorter side.
-   */
-  readonly corner?: FrameCorners;
-};
+/** A four-component uniform: `vec4f` in WGSL. */
+export type Vec4 = readonly [number, number, number, number];
 
-/** A surface effect ready to hand to a surface renderer (`SurfaceFrame` in `lib/surface`). */
+/** The uniforms a built-in surface shader reads: numbers and `vec4f` tuples by struct field name. */
+export type SurfaceUniforms = { readonly [field: string]: number | Vec4 };
+
+/** A surface shader ready to hand to a surface renderer (`SurfaceFrame` in `lib/surface`). */
 export interface ResolvedSurfaceEffect {
+  readonly kind: SurfaceShaderKind;
   /** WGSL source (`fn shade`). */
   readonly source: string;
   /** Uniforms the source's `struct Uniforms` reads. */
@@ -287,91 +435,221 @@ export interface ResolvedSurfaceEffect {
   readonly frameCorner: boolean;
 }
 
-/** Optics with every value resolved for one appearance. */
-interface ResolvedOptics {
-  readonly bevel: number;
-  readonly bend: number;
-  readonly profile: SurfaceBendProfile;
-  readonly dispersion: number;
-  readonly rimWidth: number;
-  readonly rimShine: number;
+const clamp01 = (n: number): number => Math.min(1, Math.max(0, n));
+
+/** sRGB-encoded component from a linear one. */
+const encode = (c: number): number => (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
+
+function hslToRgb(h: number, s: number, l: number): [number, number, number] {
+  const k = (n: number) => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n: number) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return [f(0), f(8), f(4)];
+}
+
+function oklabToRgb(L: number, a: number, b: number): [number, number, number] {
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+  const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+  const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  const r = 4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s;
+  const g = -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s;
+  const bl = -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s;
+  return [clamp01(encode(r)), clamp01(encode(g)), clamp01(encode(bl))];
+}
+
+/** One channel or alpha token: `50%`, `0.5`, or (for 0–255 channels) `128`. */
+function component(token: string, scale: number): number {
+  const t = token.trim();
+  return t.endsWith("%") ? (Number.parseFloat(t) / 100) * scale : Number.parseFloat(t);
 }
 
 /**
- * The optics of a `liquid-glass` effect that names none: the shader's original constants. The
- * 0.7-point chroma is `dispersion` as a share of the 4.5-point bend.
+ * Parse a CSS color into straight 0–1 RGBA, in pure TypeScript (no `nsh`, no DOM). Reads `#rgb`,
+ * `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()`/`rgba()`, `hsl()`/`hsla()`, `oklch()`, `oklab()` and
+ * `transparent`, with comma or space syntax. A color that states no alpha takes `fallbackAlpha`;
+ * one that cannot be read is black at `fallbackAlpha`.
  */
-const DEFAULT_OPTICS: ResolvedOptics = {
-  bevel: 16,
-  bend: 4.5,
-  profile: "linear",
-  dispersion: 0.7 / 4.5,
-  rimWidth: 16,
-  rimShine: 0.65,
-};
-
-/** Fill a `liquid-glass` optics spec's gaps with the shader's defaults and the rim light's mode. */
-function resolveOptics(optics: SurfaceOpticsSpec | undefined, mode: Mode): ResolvedOptics {
-  return {
-    bevel: optics?.bevel ?? DEFAULT_OPTICS.bevel,
-    bend: optics?.bend ?? DEFAULT_OPTICS.bend,
-    profile: optics?.profile ?? DEFAULT_OPTICS.profile,
-    dispersion: optics?.dispersion ?? DEFAULT_OPTICS.dispersion,
-    rimWidth: optics?.rim?.width ?? DEFAULT_OPTICS.rimWidth,
-    rimShine: optics?.rim?.shine?.[mode] ?? DEFAULT_OPTICS.rimShine,
-  };
+export function parseCssColorToRgba(css: string, fallbackAlpha = 1): Vec4 {
+  const s = css.trim().toLowerCase();
+  const black: Vec4 = [0, 0, 0, fallbackAlpha];
+  if (s === "transparent") return [0, 0, 0, 0];
+  if (s.startsWith("#")) {
+    const hex = s.slice(1);
+    if (!/^[0-9a-f]+$/.test(hex) || ![3, 4, 6, 8].includes(hex.length)) return black;
+    const full = hex.length <= 4 ? [...hex].map((c) => c + c).join("") : hex;
+    const n = (i: number) => Number.parseInt(full.slice(i, i + 2), 16) / 255;
+    return [n(0), n(2), n(4), full.length === 8 ? n(6) : fallbackAlpha];
+  }
+  const m = /^([a-z]+)\(([^)]*)\)$/.exec(s);
+  if (!m) return black;
+  const parts = m[2]!
+    .replace(/\//g, " / ")
+    .split(/[\s,]+/)
+    .filter(Boolean);
+  const slash = parts.indexOf("/");
+  const colorParts = slash === -1 ? parts : parts.slice(0, slash);
+  const alphaToken = slash === -1 ? (colorParts.length === 4 ? colorParts[3] : undefined) : parts[slash + 1];
+  const alpha = alphaToken === undefined ? fallbackAlpha : clamp01(component(alphaToken, 1));
+  const v = colorParts.slice(0, 3);
+  if (v.length < 3 || v.some((t) => Number.isNaN(Number.parseFloat(t)))) return black;
+  switch (m[1]) {
+    case "rgb":
+    case "rgba":
+      return [
+        clamp01(component(v[0]!, 255) / 255),
+        clamp01(component(v[1]!, 255) / 255),
+        clamp01(component(v[2]!, 255) / 255),
+        alpha,
+      ];
+    case "hsl":
+    case "hsla": {
+      const [r, g, b] = hslToRgb(
+        ((Number.parseFloat(v[0]!) % 360) + 360) % 360,
+        clamp01(component(v[1]!, 1) / (v[1]!.endsWith("%") ? 1 : 100)),
+        clamp01(component(v[2]!, 1) / (v[2]!.endsWith("%") ? 1 : 100)),
+      );
+      return [r, g, b, alpha];
+    }
+    case "oklab": {
+      const [r, g, b] = oklabToRgb(component(v[0]!, 1), component(v[1]!, 0.4), component(v[2]!, 0.4));
+      return [r, g, b, alpha];
+    }
+    case "oklch": {
+      const hue = (Number.parseFloat(v[2]!) * Math.PI) / 180;
+      const chroma = component(v[1]!, 0.4);
+      const [r, g, b] = oklabToRgb(component(v[0]!, 1), chroma * Math.cos(hue), chroma * Math.sin(hue));
+      return [r, g, b, alpha];
+    }
+    default:
+      return black;
+  }
 }
 
 /**
- * Resolve a surface effect spec to shader source and uniforms, or `null` when unset. `mode` picks
- * the rim light a `liquid-glass` effect's per-appearance `shine` names.
+ * Resolve a texture spec to shader source and uniforms, or `null` when unset. A custom `wgsl`
+ * states its own sample budget (default `0`).
  */
 export function resolveSurfaceEffect(
-  spec: SurfaceEffectSpec | null | undefined,
-  mode: Mode,
+  spec: SurfaceTextureSpec | null | undefined,
 ): ResolvedSurfaceEffect | null {
   if (spec == null) return null;
   const built = SURFACE_SHADERS[spec.kind];
-  const intensity = spec.intensity ?? built.defaultIntensity;
   const isCustom = spec.wgsl !== undefined;
-  const optics =
-    !isCustom && spec.kind === "liquid-glass" ? resolveOptics(spec.optics, mode) : null;
   return {
+    kind: spec.kind,
     source: spec.wgsl ?? built.source,
-    uniforms: optics
-      ? {
-          intensity,
-          bevel: optics.bevel,
-          bend: optics.bend,
-          dispersion: optics.dispersion,
-          profile: optics.profile === "convex" ? 1 : 0,
-          rimWidth: optics.rimWidth,
-          rimShine: optics.rimShine,
-        }
-      : { intensity },
-    // A custom source states its own sample budget (defaulting to 0); built-in glass reads its optics.
-    maxSampleOffset: isCustom
-      ? (spec.maxSampleOffset ?? 0)
-      : optics
-        ? Math.ceil(optics.bend * (1 + optics.dispersion))
-        : (built.maxSampleOffset ?? 0),
+    uniforms: { intensity: spec.intensity ?? built.defaultIntensity },
+    maxSampleOffset: isCustom ? (spec.maxSampleOffset ?? 0) : (built.maxSampleOffset ?? 0),
     sample: spec.sample ?? built.sample,
-    // A custom source states its own struct, so only the built-in one takes the frame's corner.
-    frameCorner: !isCustom && built.readsCorner === true,
+    frameCorner: false,
   };
 }
 
+/** What a material shader needs beyond the material itself: the colors it mixes in. */
+export interface MaterialEffectColors {
+  /** The layer's semantic fill, alpha already `tintAlpha`. `liquid-glass` transmits it, `fluent-mica` is based on it. */
+  readonly tint: Vec4;
+  /** The brand accent `fluent-mica` washes with. */
+  readonly accent?: Vec4;
+}
+
 /**
- * The uniforms a frame hands its shader: the effect's own, and — for an effect whose shader reads
- * the frame's corner — the radii the frame draws. Other effects get their uniforms unchanged.
+ * The built-in shader of a resolved material for one appearance. `calm` is the reduced-motion tier:
+ * the static frame stays, and a `liquid-glass` bend, dispersion and zoom go to nothing.
+ */
+export function resolveMaterialEffect(
+  material: ResolvedMaterial,
+  mode: Mode,
+  colors: MaterialEffectColors,
+  calm = false,
+): ResolvedSurfaceEffect {
+  const built = SURFACE_SHADERS[material.kind];
+  const isDark = mode === "dark" ? 1 : 0;
+  const base = {
+    kind: material.kind,
+    source: built.source,
+    sample: built.sample,
+    frameCorner: built.readsCorner === true,
+  } as const;
+  switch (material.kind) {
+    case "liquid-glass": {
+      const o = material.optics!;
+      const bend = calm ? 0 : o.bend;
+      const dispersion = calm ? 0 : o.dispersion;
+      const zoom = calm ? 1 : o.zoom;
+      return {
+        ...base,
+        uniforms: {
+          bevel: o.bevel,
+          bend,
+          convexity: o.convexity,
+          zoom,
+          dispersion,
+          frost: o.frost,
+          frostEdge: o.frostEdge,
+          saturation: o.saturation,
+          inner: o.inner,
+          rimWidth: o.rim.width,
+          rimShine: o.rim.shine[mode],
+          fresnel: o.fresnel,
+          caustic: o.caustic,
+          mode: o.mode === "radial" ? 1 : 0,
+          isDark,
+          pressLight: 0,
+          clearMix: 0,
+          corner: [0, 0, 0, 0],
+          tint: colors.tint,
+        },
+        maxSampleOffset:
+          Math.ceil(bend * (1 + dispersion)) +
+          Math.ceil(o.frost * Math.max(o.frostEdge, 1)) +
+          (zoom === 1 ? 0 : 24),
+      };
+    }
+    case "vibrancy":
+      return {
+        ...base,
+        uniforms: { dither: material.dither ?? 0.5, edge: 1, isDark, pressLight: 0, corner: [0, 0, 0, 0] },
+        maxSampleOffset: 0,
+      };
+    case "fluent-acrylic":
+      return {
+        ...base,
+        uniforms: {
+          noise: material.noise ?? 0.035,
+          luminosity: material.luminosity ?? 0.5,
+          isDark,
+          corner: [0, 0, 0, 0],
+        },
+        maxSampleOffset: 0,
+      };
+    case "fluent-mica":
+      return {
+        ...base,
+        uniforms: {
+          baseColor: colors.tint,
+          accentColor: colors.accent ?? [0, 0, 0, 0],
+          tintStrength: material.tintStrength ?? 0.6,
+        },
+        maxSampleOffset: 0,
+      };
+  }
+}
+
+/**
+ * The uniforms a frame hands its shader: the effect's own, the radii the frame draws when the
+ * shader reads its corner, and `extraUniforms` — the dynamic ones a press moves (`pressLight`,
+ * `clearMix`) — on top.
  */
 export function frameUniforms(
   effect: ResolvedSurfaceEffect,
   style: StyleProp<ViewStyle> | undefined,
+  extraUniforms?: SurfaceUniforms,
 ): SurfaceUniforms {
-  return effect.frameCorner
+  const withCorner: SurfaceUniforms = effect.frameCorner
     ? { ...effect.uniforms, corner: resolveFrameCorners(style) }
     : effect.uniforms;
+  return extraUniforms ? { ...withCorner, ...extraUniforms } : withCorner;
 }
 
 /** WGSL for a theme-switch kind, or `null` for `"none"` and `"fade"`. */

@@ -1,5 +1,5 @@
 /**
- * Theme v5 runtime entry: the public reader for colors, shape, metrics, surfaces, feedback, motion
+ * Theme v6 runtime entry: the public reader for colors, shape, metrics, surfaces, feedback, motion
  * and control recipes (`docs/theme.md`). The sections live in `runtime/`.
  *
  * Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
@@ -23,15 +23,19 @@ export type {
   SpringRole,
   SlotCorner,
   SlotSize,
-  SurfaceBendProfile,
-  SurfaceEffectKind,
-  SurfaceEffectSpec,
+  FoundationMaterialKind,
+  FluentAcrylicVariant,
+  FluentMicaVariant,
+  LiquidGlassOpticsSpec,
+  LiquidGlassVariant,
   SurfaceMaterial,
-  SurfaceOpticsSpec,
   SurfaceRimSpec,
   SurfaceRole,
   SurfaceSample,
   SurfaceSpec,
+  SurfaceTextureKind,
+  SurfaceTextureSpec,
+  VibrancyVariant,
   ThemeSpec,
   ThemeSwitchKind,
   Tiered,
@@ -44,17 +48,20 @@ export {
   SURFACE_SHADERS,
   TRANSITION_SHADERS,
   frameUniforms,
+  parseCssColorToRgba,
+  resolveMaterialEffect,
   resolveSurfaceEffect,
   resolveTransitionShader,
 } from "./effects";
 export { CAPSULE_CORNER, CAPSULE_RADIUS, resolveFrameCorners, type FrameCorners } from "./corners";
-export { resolveMaterial } from "./materials";
+export { resolveMaterial, type ResolvedMaterial } from "./materials";
 
 /** L1 axes. `defineTheme` expands them and does not store them on `ThemeSpec`. */
 export type {
   ParadigmDensity,
-  ParadigmDepth,
+  ParadigmElevation,
   ParadigmFeedback,
+  ParadigmMaterial,
   ParadigmMotion,
   ParadigmPatch,
   ParadigmShape,
@@ -108,7 +115,9 @@ export {
   insetEdge,
   outerEdge,
   type PlatformMaterialProps,
+  type ResolvedFace,
   type ResolvedSurface,
+  resolveFaceExpr,
   surface,
   surfaceBody,
   surfaceBorderWidth,

@@ -4,7 +4,16 @@
  * Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
  */
 import type { Theme, ViewStyle } from "nsh";
-import { colorScheme, computed, pixelRatio, platform, reduceMotion, setTheme, signal } from "nsh";
+import {
+  colorScheme,
+  computed,
+  pixelRatio,
+  platform,
+  reduceMotion,
+  setTheme,
+  shadersAvailable,
+  signal,
+} from "nsh";
 
 import { presetTheme } from "../preset";
 import type {
@@ -65,6 +74,7 @@ const epoch = computed(() => {
   void selected();
   void colorScheme();
   void reduceMotion();
+  void shadersAvailable();
   void pixelRatio();
   return ++epochs;
 });

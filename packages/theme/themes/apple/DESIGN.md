@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Apple
-description: "Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and layered Liquid Glass: native regular/clear glass (prioritizing macOS 26+ NSGlassEffectView), iOS backdrop materials, saturate blur, specular hairlines, and a liquid-glass refraction shader with a convex bezel, seven-tap dispersion and a 1.22-point rim light."
+description: "Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and layered Liquid Glass: native regular/clear glass (prioritizing macOS 26+ NSGlassEffectView), iOS backdrop materials, saturate blur, specular hairlines, and a Liquid Glass refraction shader with a convex bezel, seven-tap dispersion and a 1.22-point rim light."
 colors:
   scrim: "#00000066"
   media: "#10131a"
@@ -184,7 +184,7 @@ components:
 
 ## Overview
 
-Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and layered Liquid Glass: native regular/clear glass (prioritizing macOS 26+ NSGlassEffectView), iOS backdrop materials, saturate blur, specular hairlines, and a liquid-glass refraction shader with a convex bezel, seven-tap dispersion and a 1.22-point rim light.
+Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and layered Liquid Glass: native regular/clear glass (prioritizing macOS 26+ NSGlassEffectView), iOS backdrop materials, saturate blur, specular hairlines, and a Liquid Glass refraction shader with a convex bezel, seven-tap dispersion and a 1.22-point rim light.
 
 ## Colors
 
@@ -227,7 +227,7 @@ Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBa
 
 ## Elevation & Depth
 
-Apple Liquid Glass depth: `raised` (regular / thin, blur 24), `overlay` (regular / regular, blur 30, fill 0.88), `modal` (regular / thick, blur 36, fill 0.90), `inverse` (regular / regular, blur 28, fill 0.88), and `glass` (clear / ultraThin, blur 26, liquid-glass 0.50 over a convex bezel with 12% dispersion). Reading panels carry no refraction and a fill that reads without the blur. Each fill stays at or above its material minOpacity; `macos.backdrop` is omitted so NSGlassEffectView renders natively on macOS 26+. Motion uses snappy, smooth, and bouncy springs.
+Apple Liquid Glass depth: `raised` (vibrancy thin), `overlay` (vibrancy regular, fill 0.88), `modal` (vibrancy thick, fill 0.90), `inverse` (vibrancy regular, fill 0.88), and `glass` (liquid-glass clear, native `glassEffect` where available, convex bezel with 12% dispersion). Reading panels carry no refraction and a fill that reads without the blur; `macos.backdrop` is omitted so NSGlassEffectView renders natively on macOS 26+. Motion uses snappy, smooth, and bouncy springs.
 
 ## Shapes
 

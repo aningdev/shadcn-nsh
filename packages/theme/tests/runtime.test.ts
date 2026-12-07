@@ -62,6 +62,7 @@ function runEffect(fn: () => void | (() => void)): void {
 const colorSchemeSig = makeSignal<"light" | "dark">("light");
 const reduceMotionSig = makeSignal(false);
 const pixelRatioSig = makeSignal(2);
+const shadersSig = makeSignal(true);
 let activeThemeFile: NshThemeFile = nshGallery.theme;
 const tokenCalls = new Map<string, number>();
 
@@ -70,6 +71,7 @@ await mock.module("nsh", () => ({
   colorScheme: () => colorSchemeSig(),
   reduceMotion: () => reduceMotionSig(),
   pixelRatio: () => pixelRatioSig(),
+  shadersAvailable: () => shadersSig(),
   signal: <T>(initial: T) => makeSignal(initial),
   computed: <T>(fn: () => T) => makeComputed(fn),
   effect: (fn: () => void | (() => void)) => runEffect(fn),
@@ -228,10 +230,24 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     expect(surfaceShadow("raised")).toBe("none");
     expect(surfaceShadow("raised")).toBe("none");
 
+    // Tier 4: apple's glass is native `glassEffect` on macOS, so no shader runs.
     selectTheme(apple);
     expect(surfaceIsTranslucent("glass")).toBe(true);
     expect(surfaceIsTranslucent("card")).toBe(false);
-    expect(surface("glass").effect).not.toBeNull();
+    expect(surface("glass").effect).toBeNull();
+    expect(surface("glass").style.glassEffect).toBe("clear");
+
+    // Tier 1: winui's acrylic shades on the GPU and leaves the blur to the shader.
+    selectTheme(winui);
+    expect(surface("glass").effect?.kind).toBe("fluent-acrylic");
+    expect(surface("glass").style.backdropFilter).toBeUndefined();
+    // Tier 3: no GPU, so a CSS blur over a fill at the material's fallback opacity.
+    shadersSig.set(false);
+    expect(surface("glass").effect).toBeNull();
+    expect(surface("glass").style.backdropFilter).toContain("blur(");
+    expect(String(surface("glass").style.backgroundColor)).toMatch(/^rgba\(/);
+    shadersSig.set(true);
+    selectTheme(apple);
 
     // Appearance change invalidates memo tables
     const appleLightCard = surface("card");
@@ -240,9 +256,12 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     expect(surface("card")).not.toBe(appleLightCard);
     expect(surfaceShadow("raised")).not.toBe(appleLightShadow);
 
-    // Reduced motion change invalidates memo tables and disables surface effects & transitions
+    // Reduced motion change invalidates memo tables; a glass shader stays but holds still (tier 2)
+    selectTheme(winui);
+    const lit = surface("glass");
     reduceMotionSig.set(true);
-    expect(surface("glass").effect).toBeNull();
+    expect(surface("glass")).not.toBe(lit);
+    expect(surface("glass").effect?.kind).toBe("fluent-acrylic");
     expect(motion.transition("opacity", "fast")).toEqual({ transitionProperty: "none" });
 
     // Surface with shadow: undefined caches the undefined result via Map.has

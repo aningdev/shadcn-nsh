@@ -4,9 +4,14 @@
  * Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
  */
 import type { BackdropMaterial, MacOsBackdrop, ViewStyle, WindowsBackdropMaterial } from "nsh";
-import { reduceMotion } from "nsh";
+import { platform, reduceMotion, shadersAvailable } from "nsh";
 
-import { resolveSurfaceEffect, type ResolvedSurfaceEffect } from "../effects";
+import {
+  parseCssColorToRgba,
+  resolveMaterialEffect,
+  resolveSurfaceEffect,
+  type ResolvedSurfaceEffect,
+} from "../effects";
 import { resolveMaterial, type ResolvedMaterial } from "../materials";
 import type {
   ElevationScale,
@@ -75,8 +80,29 @@ export interface ResolvedSurface {
   readonly style: ViewStyle;
   readonly ink: string;
   readonly platformProps: PlatformMaterialProps;
-  /** GPU surface shader, or `null` in the terminal, under reduced motion, or when the layer asks for none. */
+  /**
+   * GPU surface shader: the layer's texture when it states one, else the material's. `null` in the terminal, where the
+   * platform draws the material natively, without shaders, or when the layer asks for none.
+   */
   readonly effect: ResolvedSurfaceEffect | null;
+  /** The material the layer asked for, resolved for the active appearance. */
+  readonly material: ResolvedMaterial | null;
+}
+
+/**
+ * Whether the platform draws this material itself (tier 4): the system glass on iOS and macOS, the
+ * system backdrop on macOS, or the Windows acrylic, and iOS's backdrop blur for `vibrancy`. Only a material that asked for `native` and
+ * whose platform reads its props is drawn that way; anywhere else the GPU or CSS path draws it.
+ */
+function drawnNatively(resolved: ResolvedMaterial): boolean {
+  const os = platform.os;
+  // iOS draws the `backdropFilter` blur as the system's own material (`ios.backdropMaterial`).
+  if (resolved.kind === "vibrancy" && os === "ios") return true;
+  if (!resolved.native) return false;
+  if (resolved.glassEffect !== undefined) return os === "ios" || os === "macos";
+  if (resolved.props.macos) return os === "macos";
+  if (resolved.props.windows) return os === "windows";
+  return false;
 }
 
 function backdropFilterFor(resolved: ResolvedMaterial): string {
@@ -136,18 +162,32 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
   if (border !== null) style.borderColor = border;
   if (sides) Object.assign(style, edgeSides(layer));
 
-  const resolved = layer.material ? resolveMaterial(layer.material) : undefined;
+  const mode: Mode = isDark() ? "dark" : "light";
+  const resolved = layer.material && !terminal ? resolveMaterial(layer.material, mode) : undefined;
+  const gpu = !terminal && shadersAvailable();
+  // Tier 4: the platform draws the material, so no shader runs. Tier 1/2: the shader blends the tint
+  // and samples the backdrop itself. Tier 3: no GPU, so a CSS blur over a fill at `fallbackOpacity`.
+  // A texture a layer states itself takes the layer's one shader slot from the material's, so the
+  // material then draws as its CSS fallback under it.
+  const textured = layer.texture != null;
+  const native = resolved !== undefined && drawnNatively(resolved);
+  const shaded = resolved !== undefined && gpu && !native && !textured;
   // A string is a hand-written filter. `null` clears an inherited one and still lets a material
   // generate `blur()` / `saturate()`. `undefined` does the same when a material is present.
   if (typeof layer.backdropFilter === "string") {
     style.backdropFilter = layer.backdropFilter;
-  } else if (resolved) {
+  } else if (resolved && !shaded && resolved.blur > 0) {
     style.backdropFilter = backdropFilterFor(resolved);
+  }
+  if (resolved && !shaded && !native && typeof style.backgroundColor === "string") {
+    const [r, g, b, alpha] = parseCssColorToRgba(style.backgroundColor);
+    const a = Math.max(alpha, resolved.fallbackOpacity);
+    style.backgroundColor = `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${a})`;
   }
   // The layer's fill is its one colour on every backend: `backgroundColor` is drawn under the native
   // glass, and the glass keeps the system's own tint. Passing the fill as `glassTintColor` as well
   // applies it twice on iOS, which honours the tint's alpha.
-  if (resolved?.glassEffect !== undefined) style.glassEffect = resolved.glassEffect;
+  if (native && resolved?.glassEffect !== undefined) style.glassEffect = resolved.glassEffect;
   if (resolved?.specular) {
     const specColor = resolveColor(resolved.specular);
     if (specColor) {
@@ -172,12 +212,22 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
       ? { android: { elevation: layer.elevation } }
       : {}),
   };
-  const effect =
-    terminal || reduceMotion()
-      ? null
-      : resolveSurfaceEffect(layer.effect, isDark() ? "dark" : "light");
+  let effect: ResolvedSurfaceEffect | null = null;
+  if (gpu) {
+    if (shaded) {
+      const tint = parseCssColorToRgba(
+        resolveColor(layer.background) ?? "transparent",
+        resolved.tintAlpha,
+      );
+      const accent = parseCssColorToRgba(colors.primary ?? "transparent");
+      // Tier 2: reduced motion keeps the glass still, with no bend, dispersion or zoom.
+      effect = resolveMaterialEffect(resolved, mode, { tint, accent }, reduceMotion());
+    } else if (textured) {
+      effect = resolveSurfaceEffect(layer.texture);
+    }
+  }
 
-  return { style, ink, platformProps, effect };
+  return { style, ink, platformProps, effect, material: resolved ?? null };
 }
 
 export function mergeSurfaceSpec(spec: SurfaceSpec): SurfaceLayer {
@@ -322,6 +372,12 @@ export interface ResolvedFace {
   readonly color: string;
   readonly borderColor?: string;
   readonly ink?: string;
+  /** Native material props, `{}` for a plain color. */
+  readonly platformProps: PlatformMaterialProps;
+  /** GPU shader of a `{ surface }` face, else `null`. */
+  readonly effect: ResolvedSurfaceEffect | null;
+  /** The resolved surface a `{ surface }` face names, else `null`. */
+  readonly surface: ResolvedSurface | null;
 }
 
 export function resolveFaceExpr(expr: FaceExpr | "none" | null | undefined): ResolvedFace | null {
@@ -334,11 +390,21 @@ export function resolveFaceExpr(expr: FaceExpr | "none" | null | undefined): Res
       color: (s.style.backgroundColor as string | undefined) ?? "transparent",
       borderColor: s.style.borderColor as string | undefined,
       ink: s.ink,
+      platformProps: s.platformProps,
+      effect: s.effect,
+      surface: s,
     };
   }
   const color = resolveColor(expr);
   if (color === null) return null;
-  return { kind: "color", style: { backgroundColor: color }, color };
+  return {
+    kind: "color",
+    style: { backgroundColor: color },
+    color,
+    platformProps: {},
+    effect: null,
+    surface: null,
+  };
 }
 
 /** A face's fill alone (`{ surface }` takes that surface's background). */

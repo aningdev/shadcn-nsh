@@ -1,14 +1,26 @@
 /**
- * L1 theme paradigm: six semantic axes expanded into a sparse L2 patch.
+ * L1 theme paradigm: seven orthogonal semantic axes expanded into a sparse L2 patch.
  *
  * Pure TypeScript. This module does not import `nsh`, so build scripts and unit tests can load it.
- * Durations, hit targets, and material opacity stay inside `scripts/theme/invariants.ts`.
+ * Durations, hit targets, and material fallback opacity stay inside `scripts/theme/invariants.ts`.
  */
 import { mergeSpec } from "./merge-spec";
-import type { EasingName, ElevationScale, SlotCorner, ThemePatch, TimingSpec } from "./schema";
+import type {
+  EasingName,
+  ElevationScale,
+  FoundationMaterialKind,
+  MaterialSpec,
+  SlotCorner,
+  SurfaceRole,
+  ThemePatch,
+  TimingSpec,
+} from "./schema";
 
-/** How far a surface lifts off the page. */
-export type ParadigmDepth = "flat" | "hairline" | "soft-shadow" | "glass" | "acrylic";
+/** How far a surface lifts off the page: geometry and drop shadow only, never a material. */
+export type ParadigmElevation = "flat" | "hairline" | "soft-shadow";
+
+/** The foundation material the translucent surfaces wear, or `"none"` for opaque fills. */
+export type ParadigmMaterial = "none" | FoundationMaterialKind;
 
 /** Corner family for controls and containers. */
 export type ParadigmShape = "sharp" | "rounded" | "soft" | "pill";
@@ -27,8 +39,14 @@ export type ParadigmDensity = "compact" | "balanced" | "airy";
 
 /** Optional semantic axes. An omitted axis leaves the base theme's L2 fields alone. */
 export interface ThemeParadigm {
-  /** Surface lift: flat fill, hairline, soft shadow, glass, or acrylic. */
-  readonly depth?: ParadigmDepth;
+  /** Surface lift: flat fill, hairline, or soft shadow. */
+  readonly elevation?: ParadigmElevation;
+  /**
+   * Foundation material of `chrome`, `overlay`, `modal`, `glass` and `plate`. Also lays down the
+   * physics that belongs to it (spring damping, press deformation, popup entry); an explicit
+   * `motion`, `feedback` or L2 field wins.
+   */
+  readonly material?: ParadigmMaterial;
   /** Corner family. `"pill"` capsules controls and keeps container radii. */
   readonly shape?: ParadigmShape;
   /** Stroke width, and for `"translucent"` a quieter edge. */
@@ -91,14 +109,11 @@ const softDark: ElevationScale = {
   edgeAccent: null,
 };
 
-function depthPatch(depth: ParadigmDepth): ParadigmPatch {
-  if (depth === "flat") {
+function elevationPatch(elevation: ParadigmElevation): ParadigmPatch {
+  if (elevation === "flat") {
     const clear = {
       shadow: null,
       gradient: null,
-      backdropFilter: null,
-      material: null,
-      effect: null,
       border: "border" as const,
     };
     return {
@@ -133,92 +148,145 @@ function depthPatch(depth: ParadigmDepth): ParadigmPatch {
       },
     };
   }
-  if (depth === "hairline") {
+  if (elevation === "hairline") {
     return {
       elevation: {
         light: hairlineElevation("0 0 0 1px oklch(0 0 0 / 0.12)"),
         dark: hairlineElevation("0 0 0 1px oklch(1 0 0 / 0.16)"),
       },
       surfaces: {
-        card: {
-          border: "border",
-          shadow: "sm",
-          material: null,
-          effect: null,
-          backdropFilter: null,
-        },
-        raised: {
-          border: "border",
-          shadow: "sm",
-          material: null,
-          effect: null,
-          backdropFilter: null,
-        },
-        overlay: {
-          border: "border",
-          shadow: "sm",
-          material: null,
-          effect: null,
-          backdropFilter: null,
-        },
-        plate: {
-          border: "border",
-          shadow: "sm",
-          material: null,
-          effect: null,
-          backdropFilter: null,
-        },
-        modal: {
-          border: "border",
-          shadow: "sm",
-          material: null,
-          effect: null,
-          backdropFilter: null,
-        },
+        card: { border: "border", shadow: "sm" },
+        raised: { border: "border", shadow: "sm" },
+        overlay: { border: "border", shadow: "sm" },
+        plate: { border: "border", shadow: "sm" },
+        modal: { border: "border", shadow: "sm" },
       },
     };
   }
-  if (depth === "soft-shadow") {
-    return {
-      elevation: { light: softLight, dark: softDark },
-      surfaces: {
-        card: { shadow: "md", material: null, effect: null, backdropFilter: null },
-        overlay: { shadow: "lg", material: null, effect: null, backdropFilter: null },
-        modal: { shadow: "xl", material: null, effect: null, backdropFilter: null },
-      },
-    };
-  }
-  // Preset floors: glass 0.72, acrylic 0.85 (`materials.ts`). Fills sit strictly above them.
-  const glassAlpha = depth === "acrylic" ? 0.9 : 0.78;
-  const material = depth === "acrylic" ? "acrylic" : "glass";
-  const effect =
-    depth === "acrylic"
-      ? { kind: "acrylic-noise" as const, intensity: 0.035 }
-      : { kind: "liquid-glass" as const, intensity: 0.35 };
-  const overlayEffect =
-    depth === "acrylic"
-      ? { kind: "acrylic-noise" as const, intensity: 0.035 }
-      : { kind: "specular-rim" as const, intensity: 0.4 };
-  const fill = {
-    light: { background: { color: "popover" as const, alpha: glassAlpha } },
-    dark: { background: { color: "popover" as const, alpha: glassAlpha } },
-  };
   return {
+    elevation: { light: softLight, dark: softDark },
     surfaces: {
-      glass: {
-        material,
-        effect,
-        backdropFilter: "blur(30px)",
-        ...fill,
+      card: { shadow: "md" },
+      overlay: { shadow: "lg" },
+      modal: { shadow: "xl" },
+    },
+  };
+}
+
+/** The five roles a paradigm material is laid on. */
+type MaterialRole = Extract<SurfaceRole, "chrome" | "overlay" | "modal" | "glass" | "plate">;
+
+/**
+ * Which material each role wears under each paradigm kind. A reading surface (`overlay`, `modal`)
+ * never takes `liquid-glass` `clear`; `chrome` is diffuse (`vibrancy`) or zero-penetration
+ * (`fluent-mica`); mica never sits on a floating layer because it never blurs.
+ */
+const MATERIAL_ROLES: Record<FoundationMaterialKind, Record<MaterialRole, MaterialSpec>> = {
+  vibrancy: {
+    chrome: { kind: "vibrancy", variant: "chrome" },
+    overlay: { kind: "vibrancy", variant: "regular" },
+    modal: { kind: "vibrancy", variant: "thick" },
+    glass: { kind: "vibrancy", variant: "thin" },
+    plate: { kind: "vibrancy", variant: "thin" },
+  },
+  "liquid-glass": {
+    chrome: { kind: "vibrancy", variant: "chrome" },
+    overlay: { kind: "liquid-glass", variant: "regular" },
+    modal: { kind: "liquid-glass", variant: "regular" },
+    glass: { kind: "liquid-glass", variant: "clear" },
+    plate: { kind: "liquid-glass", variant: "regular" },
+  },
+  "fluent-acrylic": {
+    chrome: { kind: "fluent-mica", variant: "base" },
+    overlay: { kind: "fluent-acrylic", variant: "regular" },
+    modal: { kind: "fluent-acrylic", variant: "regular" },
+    glass: { kind: "fluent-acrylic", variant: "thin" },
+    plate: { kind: "fluent-acrylic", variant: "thin" },
+  },
+  "fluent-mica": {
+    chrome: { kind: "fluent-mica", variant: "base" },
+    overlay: { kind: "fluent-acrylic", variant: "regular" },
+    modal: { kind: "fluent-acrylic", variant: "regular" },
+    glass: { kind: "fluent-acrylic", variant: "thin" },
+    plate: { kind: "fluent-mica", variant: "alt" },
+  },
+};
+
+const MATERIAL_ROLE_NAMES = ["chrome", "overlay", "modal", "glass", "plate"] as const;
+
+/**
+ * The physical base each material lays down: spring damping ratio (zeta = damping / (2 * sqrt(stiffness
+ * * mass)), at stiffness 420 and mass 1), press deformation and the entry of popovers and dialogs.
+ * Applied before the explicit `feedback` and `motion` axes, so those win.
+ */
+function materialPhysics(material: ParadigmMaterial): ParadigmPatch {
+  if (material === "liquid-glass") {
+    // zeta = 30 / 40.99 ≈ 0.73: a droplet that overshoots a little.
+    return {
+      feedback: { press: { scale: 0.98, compactScale: 0.96, stretch: 0.12, light: 0.35 } },
+      motion: {
+        spring: { stiffness: 420, damping: 30, mass: 1 },
+        presets: {
+          popoverEnter: { fromScale: 0.94, fromY: 0, fromBlur: 4, exitTiming: "fast", spring: true },
+          dialogEnter: { fromScale: 0.94, fromY: 0, fromBlur: 4, exitTiming: "fast", spring: true },
+          indicatorGlide: { spring: true },
+        },
       },
-      overlay: {
-        material,
-        effect: overlayEffect,
-        backdropFilter: "blur(30px)",
-        ...fill,
+    };
+  }
+  if (material === "vibrancy") {
+    // zeta = 38 / 40.99 ≈ 0.93: nearly critical, smooth.
+    return {
+      feedback: { press: { scale: 0.97, compactScale: 0.95, stretch: 0, light: 0, overlay: 0.08 } },
+      motion: {
+        springs: { smooth: { stiffness: 420, damping: 38, mass: 1 } },
+        presets: {
+          popoverEnter: { fromScale: 0.96, fromY: 0, fromBlur: 0, exitTiming: "fast", spring: "smooth" },
+          dialogEnter: { fromScale: 0.96, fromY: 0, fromBlur: 0, exitTiming: "fast", spring: "smooth" },
+          indicatorGlide: { spring: "smooth" },
+        },
+      },
+    };
+  }
+  if (material === "fluent-acrylic" || material === "fluent-mica") {
+    // zeta = 42 / 40.99 ≈ 1.02: critically damped, no overshoot.
+    return {
+      feedback: { press: { scale: 1, compactScale: 1, translateY: 0, stretch: 0, light: 0 } },
+      motion: {
+        spring: { stiffness: 420, damping: 42, mass: 1 },
+        presets: {
+          popoverEnter: { fromScale: 0.98, fromY: -6, fromBlur: 0, exitTiming: "state", spring: true },
+          dialogEnter: { fromScale: 0.98, fromY: -6, fromBlur: 0, exitTiming: "state", spring: true },
+          indicatorGlide: { spring: true },
+        },
+      },
+    };
+  }
+  return {
+    feedback: { press: { scale: 0.98, compactScale: 0.96, stretch: 0, light: 0 } },
+    motion: {
+      state: timing(80, "out-cubic"),
+      fast: timing(100, "out-cubic"),
+      presets: {
+        popoverEnter: { fromScale: 0.96, fromY: 0, fromBlur: 0, exitTiming: "state", timing: "fast" },
+        dialogEnter: { fromScale: 0.96, fromY: 0, fromBlur: 0, exitTiming: "state", timing: "fast" },
       },
     },
   };
+}
+
+function materialPatch(material: ParadigmMaterial): ParadigmPatch {
+  const surfaces: Partial<Record<MaterialRole, { material: MaterialSpec | null; backdropFilter: null; texture: null }>> =
+    {};
+  for (const role of MATERIAL_ROLE_NAMES) {
+    surfaces[role] = {
+      material: material === "none" ? null : MATERIAL_ROLES[material][role],
+      // The material states its own blur; a stray `backdropFilter` would stack a second one.
+      backdropFilter: null,
+      texture: null,
+    };
+  }
+  return mergeSpec({ surfaces }, materialPhysics(material)) as ParadigmPatch;
 }
 
 function radii(
@@ -500,7 +568,9 @@ function densityPatch(density: ParadigmDensity): ParadigmPatch {
  */
 export function expandParadigm(paradigm: ThemeParadigm): ParadigmPatch {
   const parts: ParadigmPatch[] = [];
-  if (paradigm.depth) parts.push(depthPatch(paradigm.depth));
+  if (paradigm.elevation) parts.push(elevationPatch(paradigm.elevation));
+  // The material's physics lands before the explicit `motion` and `feedback` axes below.
+  if (paradigm.material) parts.push(materialPatch(paradigm.material));
   if (paradigm.shape) parts.push(shapePatch(paradigm.shape));
   if (paradigm.stroke) parts.push(strokePatch(paradigm.stroke));
   if (paradigm.motion) parts.push(motionPatch(paradigm.motion));

@@ -1,22 +1,24 @@
 /**
- * Solid Glass (`deeplethe/solid-glass`, MIT) as a sparse Theme v5 override over `base`
+ * Solid Glass (`deeplethe/solid-glass`, MIT) as a sparse Theme v6 override over `base`
  * (`docs/theme.md`).
  */
 import { defineTheme, type MaterialSpec } from "../../schema";
 import { base } from "../nsh-gallery";
 
-/** Smoky blur + specular top rim per appearance (`solidBlur` keeps `kind: "blur"`). */
+/** Smoky `vibrancy` blur + specular top rim per appearance. */
 function solidBlur(
+  variant: "thin" | "regular" | "thick",
   blur: number,
   saturate: number,
-  minOpacity: number,
+  fallbackOpacity: number,
   mode: "light" | "dark",
 ): MaterialSpec {
   return {
-    kind: "blur",
+    kind: "vibrancy",
+    variant,
     blur,
     saturate,
-    minOpacity,
+    fallbackOpacity,
     specular: mode === "light" ? "oklch(1 0 0 / 0.65)" : "oklch(1 0 0 / 0.14)",
   };
 }
@@ -138,51 +140,51 @@ export const solidGlass = defineTheme({
       dark: { background: "oklch(1 0 0 / 0.06)", border: "line" },
     },
     overlay: {
-      effect: { kind: "specular-rim", intensity: 0.35 },
+      texture: { kind: "specular-rim", intensity: 0.35 },
       light: {
         background: { color: "popover", alpha: 0.8 },
         border: "oklch(0.38 0.03 265 / 0.22)",
-        material: solidBlur(18, 1.5, 0.72, "light"),
+        material: solidBlur("regular", 18, 1.5, 0.78, "light"),
       },
       dark: {
         background: { color: "popover", alpha: 0.82 },
         border: "oklch(1 0 0 / 0.13)",
-        material: solidBlur(18, 1.4, 0.72, "dark"),
+        material: solidBlur("regular", 18, 1.4, 0.78, "dark"),
       },
     },
     modal: {
-      effect: { kind: "specular-rim", intensity: 0.25 },
+      texture: { kind: "specular-rim", intensity: 0.25 },
       light: {
         background: { color: "card", alpha: 0.86 },
-        material: solidBlur(22, 1.35, 0.8, "light"),
+        material: solidBlur("thick", 22, 1.35, 0.8, "light"),
       },
       dark: {
         background: { color: "card", alpha: 0.88 },
-        material: solidBlur(22, 1.3, 0.8, "dark"),
+        material: solidBlur("thick", 22, 1.3, 0.8, "dark"),
       },
     },
     inverse: {
-      effect: { kind: "specular-rim", intensity: 0.3 },
+      texture: { kind: "specular-rim", intensity: 0.3 },
       light: {
         background: { color: "popover", alpha: 0.82 },
         border: "oklch(0.38 0.03 265 / 0.22)",
-        material: solidBlur(16, 1.4, 0.75, "light"),
+        material: solidBlur("thin", 16, 1.4, 0.75, "light"),
       },
       dark: {
         background: { color: "popover", alpha: 0.84 },
         border: "oklch(1 0 0 / 0.13)",
-        material: solidBlur(16, 1.3, 0.75, "dark"),
+        material: solidBlur("thin", 16, 1.3, 0.75, "dark"),
       },
     },
     glass: {
       background: "surface",
       border: "line",
-      material: { kind: "blur", blur: 14, saturate: 1.8, minOpacity: 0.55 },
-      effect: { kind: "specular-rim", intensity: 0.4 },
+      material: { kind: "vibrancy", variant: "thin", blur: 14, saturate: 1.8, fallbackOpacity: 0.75 },
+      texture: { kind: "specular-rim", intensity: 0.4 },
       // The material writes both modes' blur and saturation; the base layer's blur would win over it.
       backdropFilter: null,
       light: { background: "surface" },
-      // Dark `surface` is white at 0.07. The blur floor is 0.55, so this face uses the
+      // Dark `surface` is white at 0.07. The fallback opacity is 0.75, so this face uses the
       // dark card at 0.72 instead of raising the shared `surface` token.
       dark: { background: { color: "card", alpha: 0.72 } },
     },

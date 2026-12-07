@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: "WinUI 3"
-description: "Windows 11 WinUI 3: crisp 4px control corners, bevel elevation strokes, layered Fluent 2 Acrylic (overlay, glass, inverse, modal) with backdrop blur, specular rim and acrylic-noise grain, double focus rings, and critically damped motion (83/167/250/333 ms, zeta >= 1, no press spring)."
+description: "Windows 11 WinUI 3: crisp 4px control corners, bevel elevation strokes, layered Fluent 2 Acrylic (overlay, glass, inverse, modal) with backdrop blur, specular rim and acrylic noise grain, double focus rings, and critically damped motion (83/167/250/333 ms, zeta >= 1, no press spring)."
 colors:
   scrim: "#0000004d"
   media: "#10131a"
@@ -184,7 +184,7 @@ components:
 
 ## Overview
 
-Windows 11 WinUI 3: crisp 4px control corners, bevel elevation strokes, layered Fluent 2 Acrylic (overlay, glass, inverse, modal) with backdrop blur, specular rim and acrylic-noise grain, double focus rings, and critically damped motion (83/167/250/333 ms, zeta >= 1, no press spring).
+Windows 11 WinUI 3: crisp 4px control corners, bevel elevation strokes, layered Fluent 2 Acrylic (overlay, glass, inverse, modal) with backdrop blur, specular rim and acrylic noise grain, double focus rings, and critically damped motion (83/167/250/333 ms, zeta >= 1, no press spring).
 
 ## Colors
 
@@ -227,7 +227,7 @@ Windows 11 WinUI 3: crisp 4px control corners, bevel elevation strokes, layered 
 
 ## Elevation & Depth
 
-WinUI 3 soft ambient elevation (`md`, `lg`, `xl`) and beveled 1px strokes on raised controls. Acrylic layers: `overlay` blur 30 saturate 1.25 minOpacity 0.85 (noise 0.04), `glass` blur 32 saturate 1.3 minOpacity 0.78 (noise 0.045), `inverse` blur 24 saturate 1.2 minOpacity 0.85 (noise 0.03), `modal` blur 24 saturate 1.15 minOpacity 0.9 (noise 0.025). Each fill stays at or above its minOpacity. Motion uses critically damped snappy, smooth, and bouncy springs; press stays a color change.
+WinUI 3 soft ambient elevation (`md`, `lg`, `xl`) and beveled 1px strokes on raised controls. `fluent-acrylic` layers: `overlay` regular blur 30 saturate 1.25 fallbackOpacity 0.85 (noise 0.04), `glass` thin blur 32 saturate 1.3 fallbackOpacity 0.78 (noise 0.045), `inverse` regular blur 24 saturate 1.2 fallbackOpacity 0.85 (noise 0.03), `modal` regular blur 24 saturate 1.15 fallbackOpacity 0.9 (noise 0.025). Each fallback opacity keeps reading text legible without the GPU. Motion uses critically damped snappy, smooth, and bouncy springs; press stays a color change.
 
 ## Shapes
 

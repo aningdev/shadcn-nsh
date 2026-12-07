@@ -83,6 +83,9 @@ function asBox(
   return typeof v === "number" ? [v, v] : v;
 }
 
+/** Surfaces whose text must stay legible with no GPU. */
+const READING_ROLES: ReadonlySet<SurfaceRole> = new Set(["overlay", "modal", "inverse"]);
+
 function materialLabel(material: SurfaceMaterial): string {
   return typeof material === "string" ? material : material.kind;
 }
@@ -202,7 +205,7 @@ function checkInheritedOverrides(entry: AppTheme, fail: (message: string) => voi
 
 /**
  * Validate ergonomics (pointer vs touch bounds and hit targets), control geometry safety,
- * motion timing/spring physics stability, feedback opacity/scale bounds, and material opacity floors.
+ * motion timing/spring physics stability, feedback opacity/scale bounds, and material bounds with the reading-panel opacity floor.
  * Returns human-readable failure messages; empty array means valid.
  */
 export function validateThemeInvariants(entry: AppTheme): string[] {
@@ -384,8 +387,14 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
   }
 
   // 5. Feedback invariants
-  if (spec.feedback.press.scale <= 0.85 || spec.feedback.press.scale > 1) {
-    fail(`feedback.press.scale=${spec.feedback.press.scale} must be in (0.85, 1]`);
+  for (const key of ["scale", "compactScale"] as const) {
+    const value = spec.feedback.press[key];
+    if (value < 0.85 || value > 1.1) {
+      fail(`feedback.press.${key}=${value} must be in [0.85, 1.10]`);
+    }
+  }
+  if (spec.feedback.press.light !== undefined && !(spec.feedback.press.light >= 0 && spec.feedback.press.light <= 1)) {
+    fail(`feedback.press.light=${spec.feedback.press.light} must be in [0, 1]`);
   }
   if (Math.abs(spec.feedback.press.translateY) > 4) {
     fail(`feedback.press.translateY=${spec.feedback.press.translateY} magnitude exceeds 4px`);
@@ -456,79 +465,65 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
     fail('motion.presets.themeSwitch.duration must be 0 when kind is "none"');
   }
 
-  // 7. Material fallback opacity floor, parameterized bounds, and effect strength
+  // 7. Materials: bounds, the no-GPU opacity floor of reading panels, and texture strength
   for (const role of SURFACE_ROLES) {
     const s = spec.surfaces[role];
     for (const mode of ["light", "dark"] as const) {
       const merged = { ...s, ...s[mode] };
       if (merged.material) {
         const label = materialLabel(merged.material);
+        const at = `surfaces.${role}.${mode} material ${label}`;
+        const resolved = resolveMaterial(merged.material, mode);
         if (typeof merged.material === "object") {
-          const specMaterial = merged.material;
-          if (
-            specMaterial.blur !== undefined &&
-            (specMaterial.blur < 4 || specMaterial.blur > 60)
-          ) {
-            fail(
-              `surfaces.${role}.${mode} material ${label} blur=${specMaterial.blur} outside [4, 60]`,
-            );
+          const { blur, saturate, fallbackOpacity } = merged.material;
+          if (blur !== undefined && (blur < 4 || blur > 60)) {
+            fail(`${at} blur=${blur} outside [4, 60]`);
           }
-          if (
-            specMaterial.saturate !== undefined &&
-            (specMaterial.saturate < 0.8 || specMaterial.saturate > 2.5)
-          ) {
-            fail(
-              `surfaces.${role}.${mode} material ${label} saturate=${specMaterial.saturate} outside [0.8, 2.5]`,
-            );
+          if (saturate !== undefined && (saturate < 0.8 || saturate > 2.5)) {
+            fail(`${at} saturate=${saturate} outside [0.8, 2.5]`);
           }
-          if (
-            specMaterial.minOpacity !== undefined &&
-            (specMaterial.minOpacity < 0.55 || specMaterial.minOpacity > 1)
-          ) {
-            fail(
-              `surfaces.${role}.${mode} material ${label} minOpacity=${specMaterial.minOpacity} outside [0.55, 1]`,
-            );
-          }
-        }
-        const minOpacity = resolveMaterial(merged.material).minOpacity;
-        const alpha = backgroundAlpha(merged.background, entry, mode);
-        if (alpha !== undefined && alpha < minOpacity) {
-          fail(`surfaces.${role}.${mode} material ${label} alpha ${alpha} < ${minOpacity}`);
-        }
-      }
-      if (merged.effect) {
-        const intensity = merged.effect.intensity;
-        if (!(intensity === undefined || (intensity > 0 && intensity <= 1))) {
-          fail(
-            `surfaces.${role}.${mode} effect ${merged.effect.kind} intensity=${String(intensity)} outside (0, 1]`,
-          );
-        }
-        const optics = merged.effect.optics;
-        if (optics) {
-          const at = `surfaces.${role}.${mode} effect ${merged.effect.kind} optics`;
-          if (merged.effect.kind !== "liquid-glass") {
-            fail(`${at} set on a shader that reads none`);
-          }
-          if (optics.bevel !== undefined && !(optics.bevel > 0)) {
-            fail(`${at}.bevel=${String(optics.bevel)} must be positive`);
-          }
-          if (optics.bend !== undefined && !(optics.bend >= 0)) {
-            fail(`${at}.bend=${String(optics.bend)} must not be negative`);
-          }
-          if (
-            optics.dispersion !== undefined &&
-            !(optics.dispersion >= 0 && optics.dispersion <= 1)
-          ) {
-            fail(`${at}.dispersion=${String(optics.dispersion)} outside [0, 1]`);
-          }
-          if (optics.rim?.width !== undefined && !(optics.rim.width >= 0)) {
-            fail(`${at}.rim.width=${String(optics.rim.width)} must not be negative`);
-          }
-          for (const shine of [optics.rim?.shine?.light, optics.rim?.shine?.dark]) {
-            if (shine !== undefined && !(shine >= 0 && shine <= 1)) {
-              fail(`${at}.rim.shine=${String(shine)} outside [0, 1]`);
+          if (fallbackOpacity !== undefined) {
+            const value =
+              typeof fallbackOpacity === "number" ? fallbackOpacity : fallbackOpacity[mode];
+            if (value < 0.55 || value > 1) {
+              fail(`${at} fallbackOpacity=${value} outside [0.55, 1]`);
             }
           }
+        }
+        if (READING_ROLES.has(role)) {
+          if (resolved.fallbackOpacity < 0.75) {
+            fail(
+              `${at} fallbackOpacity=${resolved.fallbackOpacity} below 0.75; a reading panel must read without the GPU`,
+            );
+          }
+          if (resolved.kind === "liquid-glass" && resolved.variant === "clear") {
+            fail(`${at} is liquid-glass clear; a reading panel needs the regular variant or another material`);
+          }
+        }
+        if (resolved.kind === "fluent-mica" && typeof merged.backdropFilter === "string") {
+          fail(`${at} cannot carry a backdropFilter; mica does not blur`);
+        }
+        if (resolved.optics) {
+          const optics = resolved.optics;
+          if (!(optics.bevel > 0)) fail(`${at} optics.bevel=${optics.bevel} must be positive`);
+          if (!(optics.bend >= 0)) fail(`${at} optics.bend=${optics.bend} must not be negative`);
+          if (!(optics.dispersion >= 0 && optics.dispersion <= 1)) {
+            fail(`${at} optics.dispersion=${optics.dispersion} outside [0, 1]`);
+          }
+          if (!(optics.rim.width >= 0)) {
+            fail(`${at} optics.rim.width=${optics.rim.width} must not be negative`);
+          }
+          for (const shine of [optics.rim.shine.light, optics.rim.shine.dark]) {
+            if (!(shine >= 0 && shine <= 1)) fail(`${at} optics.rim.shine=${shine} outside [0, 1]`);
+          }
+        }
+      }
+      if (merged.texture) {
+        const intensity = merged.texture.intensity;
+        if (!(intensity === undefined || (intensity > 0 && intensity <= 1))) {
+          fail(
+            `surfaces.${role}.${mode} texture ${merged.texture.kind} intensity=${String(intensity)} outside (0, 1]`,
+          );
         }
       }
     }

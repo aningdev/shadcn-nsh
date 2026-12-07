@@ -15,7 +15,8 @@ const themed = (id: string, paradigm: ThemeParadigm) =>
     paradigm,
   });
 
-const DEPTHS = ["flat", "hairline", "soft-shadow", "glass", "acrylic"] as const;
+const ELEVATIONS = ["flat", "hairline", "soft-shadow"] as const;
+const MATERIALS = ["none", "vibrancy", "liquid-glass", "fluent-acrylic", "fluent-mica"] as const;
 const SHAPES = ["sharp", "rounded", "soft", "pill"] as const;
 const STROKES = ["crisp", "hairline", "translucent"] as const;
 const MOTIONS = ["snappy", "fluid", "springy", "instant"] as const;
@@ -25,7 +26,8 @@ const DENSITIES = ["compact", "balanced", "airy"] as const;
 describe("expandParadigm", () => {
   test("every single axis value passes the theme invariants", () => {
     const cases: ThemeParadigm[] = [
-      ...DEPTHS.map((depth) => ({ depth })),
+      ...ELEVATIONS.map((elevation) => ({ elevation })),
+      ...MATERIALS.map((material) => ({ material })),
       ...SHAPES.map((shape) => ({ shape })),
       ...STROKES.map((stroke) => ({ stroke })),
       ...MOTIONS.map((motion) => ({ motion })),
@@ -42,7 +44,8 @@ describe("expandParadigm", () => {
   test("mixed axes pass the theme invariants", () => {
     const mixes: ThemeParadigm[] = [
       {
-        depth: "glass",
+        elevation: "soft-shadow",
+        material: "liquid-glass",
         shape: "pill",
         stroke: "translucent",
         motion: "springy",
@@ -50,7 +53,8 @@ describe("expandParadigm", () => {
         density: "airy",
       },
       {
-        depth: "flat",
+        elevation: "flat",
+        material: "none",
         shape: "sharp",
         stroke: "crisp",
         motion: "instant",
@@ -58,7 +62,8 @@ describe("expandParadigm", () => {
         density: "compact",
       },
       {
-        depth: "acrylic",
+        elevation: "hairline",
+        material: "fluent-acrylic",
         shape: "rounded",
         stroke: "hairline",
         motion: "fluid",
@@ -67,23 +72,36 @@ describe("expandParadigm", () => {
       },
     ];
     for (const paradigm of mixes) {
-      const theme = themed(`mix-${paradigm.depth}`, paradigm);
+      const theme = themed(`mix-${paradigm.material}`, paradigm);
       expect(validateThemeInvariants(theme), JSON.stringify(paradigm)).toEqual([]);
     }
   });
 
-  test("maps glass and acrylic onto preset materials and built-in effects", () => {
-    const glass = themed("depth-glass", { depth: "glass" });
-    expect(glass.spec.surfaces.glass.material).toBe("glass");
-    expect(glass.spec.surfaces.glass.effect).toEqual({ kind: "liquid-glass", intensity: 0.35 });
-    expect(glass.spec.surfaces.overlay.effect).toEqual({ kind: "specular-rim", intensity: 0.4 });
-    expect(glass.spec.surfaces.glass.light?.background).toEqual({ color: "popover", alpha: 0.78 });
+  test("material lays its foundation on the five roles and its physics under the explicit axes", () => {
+    const glass = themed("m-glass", { material: "liquid-glass" });
+    expect(glass.spec.surfaces.glass.material).toEqual({ kind: "liquid-glass", variant: "clear" });
+    // A reading surface never wears clear glass.
+    expect(glass.spec.surfaces.overlay.material).toEqual({ kind: "liquid-glass", variant: "regular" });
+    expect(glass.spec.surfaces.chrome.material).toEqual({ kind: "vibrancy", variant: "chrome" });
+    expect(glass.spec.feedback.press).toMatchObject({ scale: 0.98, light: 0.35 });
+    expect(glass.spec.motion.presets.popoverEnter).toMatchObject({ fromBlur: 4, exitTiming: "fast" });
 
-    const acrylic = themed("depth-acrylic", { depth: "acrylic" });
-    expect(acrylic.spec.surfaces.glass.material).toBe("acrylic");
-    expect(acrylic.spec.surfaces.overlay.material).toBe("acrylic");
-    expect(acrylic.spec.surfaces.glass.effect).toEqual({ kind: "acrylic-noise", intensity: 0.035 });
-    expect(acrylic.spec.surfaces.glass.light?.background).toEqual({ color: "popover", alpha: 0.9 });
+    const acrylic = themed("m-acrylic", { material: "fluent-acrylic" });
+    expect(acrylic.spec.surfaces.overlay.material).toEqual({ kind: "fluent-acrylic", variant: "regular" });
+    expect(acrylic.spec.surfaces.chrome.material).toEqual({ kind: "fluent-mica", variant: "base" });
+    expect(acrylic.spec.feedback.press).toMatchObject({ scale: 1, light: 0 });
+
+    // An explicit feedback axis wins over the material's physics.
+    const lift = themed("m-lift", { material: "liquid-glass", feedback: "lift" });
+    expect(lift.spec.feedback.press.light).toBe(0.35);
+  });
+
+  test("elevation never touches a material, and the order is elevation, material, then the rest", () => {
+    expect(expandParadigm({ elevation: "soft-shadow" }).surfaces?.overlay?.material).toBeUndefined();
+    expect(expandParadigm({ material: "vibrancy" }).surfaces?.card).toBeUndefined();
+    const both = themed("both", { elevation: "flat", material: "vibrancy" });
+    expect(both.spec.surfaces.overlay.material).toEqual({ kind: "vibrancy", variant: "regular" });
+    expect(both.spec.surfaces.overlay.shadow).toBe(themed("flat", { elevation: "flat" }).spec.surfaces.overlay.shadow);
   });
 
   test("maps the other axes onto the L2 fields they own", () => {
@@ -164,7 +182,7 @@ describe("expandParadigm", () => {
       label: "Editorial Paper",
       extends: base,
       paradigm: {
-        depth: "hairline",
+        elevation: "hairline",
         shape: "sharp",
         stroke: "crisp",
         motion: "fluid",
@@ -172,13 +190,13 @@ describe("expandParadigm", () => {
         density: "airy",
       },
       surfaces: {
-        card: { effect: { kind: "paper-grain" } },
-        plate: { effect: { kind: "paper-grain" } },
+        card: { texture: { kind: "paper-grain" } },
+        plate: { texture: { kind: "paper-grain" } },
       },
     });
     expect(validateThemeInvariants(editorial)).toEqual([]);
-    expect(editorial.spec.surfaces.card.effect).toEqual({ kind: "paper-grain" });
-    expect(editorial.spec.surfaces.plate.effect).toEqual({ kind: "paper-grain" });
+    expect(editorial.spec.surfaces.card.texture).toEqual({ kind: "paper-grain" });
+    expect(editorial.spec.surfaces.plate.texture).toEqual({ kind: "paper-grain" });
     expect(editorial.spec.tokens.radius.control).toBe(4);
     expect(editorial.spec.motion.presets.themeSwitch).toEqual({ kind: "dissolve", duration: 280 });
     expect(editorial.spec.metrics.height.touch.md).toBe(52);
