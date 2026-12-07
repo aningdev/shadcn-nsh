@@ -179,3 +179,7 @@ bun.lockb
 /shots-*/
 /PI-BRIEF.md
 /PI-SUMMARY.md
+
+# Rex agent worktrees
+.worktree/
+
