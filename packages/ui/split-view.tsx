@@ -21,9 +21,11 @@ import {
   shape,
   stroke,
   surface,
+  terminal,
   surfaceBorderWidth,
 } from "../theme";
 import { Icon, PanelLeft } from "./lib/icons";
+import { SurfaceFrame } from "./lib/surface";
 import { tooltipBubble } from "./tooltip";
 
 export type { ColumnVisibility };
@@ -322,6 +324,8 @@ function sidebarShown(columnVisibility: ColumnVisibility | undefined, threeColum
 /** One column's page: the surface, the hairline, and the header for `column`. */
 function columnPage(column: SplitViewColumn, props: SplitViewColumnProps) {
   const look = splitViewColumnLook(column);
+  // Read once (`check:ui`); one branch below draws it.
+  const kids = props.children;
   const [, rest] = split(props, [
     "leading",
     "trailing",
@@ -353,9 +357,25 @@ function columnPage(column: SplitViewColumn, props: SplitViewColumnProps) {
     >
       {/* The page's own fill stops at the header on the desktop host. The content sits on the
           column's surface, which is what NSH Gallery's column paints under its rows. */}
-      <View style={{ flex: 1, backgroundColor: look.page().backgroundColor }}>
-        {props.children}
-      </View>
+      <If
+        when={column === "sidebar" && platform.desktop}
+        else={<View style={{ flex: 1, backgroundColor: look.page().backgroundColor }}>{kids}</View>}
+      >
+        {() => {
+          const chrome = surface("chrome");
+          return (
+            <SurfaceFrame
+              look={chrome}
+              style={[
+                terminal ? null : chrome.style,
+                { flex: 1, backgroundColor: look.page().backgroundColor },
+              ]}
+            >
+              {kids}
+            </SurfaceFrame>
+          );
+        }}
+      </If>
     </BaseNavPage>
   );
 }

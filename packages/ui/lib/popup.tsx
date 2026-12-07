@@ -20,7 +20,7 @@ import {
   TERMINAL_COLUMN,
 } from "../../theme";
 import { CheckMark } from "./icons";
-import { motionClass } from "./motion";
+import { createBlurEnter, motionClass } from "./motion";
 import { SurfaceFrame } from "./surface";
 
 /** A card dialog's title: NSH Gallery's 17 points with a pointer, 20 on a touch screen, in the title role. */
@@ -203,7 +203,8 @@ function popIn(side: PopupSide = "bottom", distance?: number): MotionSpec {
  * `popIn` on a popup's own box, which `nsh/base` makes on each opening (a `Menu`'s and its
  * submenus', whose surface is that box so it stays put around the items scrolling in it): `style`
  * the theme's `popoverEnter` transition and edge origin, `starting` its first frame's look from
- * the theme's `fromScale` and `distance`. Reduced motion, and a terminal, land it at once.
+ * the theme's `fromScale`, `fromBlur` and `distance`. Reduced motion, and a terminal, land it at
+ * once.
  */
 export function popInStyles(
   side: PopupSide = "bottom",
@@ -214,12 +215,21 @@ export function popInStyles(
   const resolved = distance ?? (preset.fromY !== 0 ? Math.abs(preset.fromY) : ENTER_DISTANCE);
   const away = side === "top" || side === "left" ? resolved : -resolved;
   const slide = side === "top" || side === "bottom" ? { translateY: away } : { translateX: away };
+  const blurred = preset.fromBlur > 0;
   return {
     style: {
       transformOrigin: origins[side],
-      ...motion.transition("opacity, transform", preset.role, preset.spring),
+      ...motion.transition(
+        blurred ? "opacity, transform, filter" : "opacity, transform",
+        preset.role,
+        preset.spring,
+      ),
     },
-    starting: { opacity: 0, transform: [{ scale: preset.fromScale }, slide] },
+    starting: {
+      opacity: 0,
+      transform: [{ scale: preset.fromScale }, slide],
+      ...(blurred ? { filter: `blur(${preset.fromBlur}px)` } : {}),
+    },
   };
 }
 
@@ -239,6 +249,8 @@ export function PopIn(props: {
   children: JSX.Element;
 }) {
   const m = createMotion({ enter: popIn(props.side) });
+  const blur = createBlurEnter("popoverEnter");
+  blur.play();
   // Read once (`check:ui`); the branch below reads `surface("overlay")` on theme switches.
   const kids = props.children;
   return (
@@ -254,6 +266,7 @@ export function PopIn(props: {
             style={[
               props.style ?? null,
               { transformOrigin: origins[props.side ?? "bottom"], ...m.style },
+              blur.style,
             ]}
           >
             {kids}

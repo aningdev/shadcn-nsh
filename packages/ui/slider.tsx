@@ -2,7 +2,16 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { TextStyle, ViewRef, ViewStyle } from "nsh";
-import { effect, signal, split, Text } from "nsh";
+import {
+  createAnimatedValue,
+  effect,
+  reduceMotion,
+  shadersAvailable,
+  signal,
+  split,
+  Text,
+  type AnimatedValue,
+} from "nsh";
 import {
   Slider as BaseSlider,
   type SliderProps as BaseSliderProps,
@@ -14,20 +23,25 @@ export type { SliderValue } from "nsh/base";
 
 import {
   alpha,
+  CAPSULE_RADIUS,
   colors,
   control,
   EDGE_WIDTH,
   feedback,
   fillStyle,
+  motion,
   outerEdge,
+  rounded,
   stroke,
   surface,
+  terminal,
   tier,
 } from "../theme";
 import { disabledClass, focusRingClass } from "./lib/feedback";
 import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { motionClass } from "./lib/motion";
+import { MaterialLayer } from "./lib/surface";
 import { joinClass } from "./lib/utils";
 
 /**
@@ -71,6 +85,7 @@ export function Slider(props: SliderProps) {
     "children",
     "onChange",
     "onChangeEnd",
+    "renderThumb",
     "accessibilityLabel",
   ]);
   const vertical = () => props.axis === "vertical";
@@ -96,7 +111,9 @@ export function Slider(props: SliderProps) {
   });
   // One tick per step the user crosses; a free slider has no steps, so it ticks when the
   // user's change ends instead of on every pointer move.
+  const glass = createKnobGlass();
   const change: NonNullable<SliderProps["onChange"]> = (event) => {
+    if (!field.disabled()) glass.hold(true);
     // An uncontrolled slider's readout follows the user, as its value does.
     if (props.value == null) own.set(event.value);
     if (!field.disabled() && step() !== 0) {
@@ -111,6 +128,7 @@ export function Slider(props: SliderProps) {
     props.onChange?.(event);
   };
   const changeEnd: NonNullable<SliderProps["onChangeEnd"]> = (event) => {
+    glass.hold(false);
     if (!field.disabled() && step() === 0) selectionHaptic();
     props.onChangeEnd?.(event);
   };
@@ -146,6 +164,20 @@ export function Slider(props: SliderProps) {
       {...rest}
       onChange={change}
       onChangeEnd={changeEnd}
+      renderThumb={
+        glass.material() || props.renderThumb
+          ? (thumb) => (
+              <>
+                <MaterialLayer
+                  look={glass.material()}
+                  corner={rounded(CAPSULE_RADIUS)}
+                  uniforms={{ clearMix: glass.clearMix() }}
+                />
+                {props.renderThumb?.(thumb)}
+              </>
+            )
+          : undefined
+      }
       ref={(slider) => {
         fieldRef.set(slider);
         if (typeof props.ref === "function") props.ref(slider);
@@ -163,7 +195,7 @@ export function Slider(props: SliderProps) {
       // can place a run that starts later, and it wins where the two name the same edge.
       rangeStyle={[sliderFill(0, 0, vertical()), props.rangeStyle ?? null]}
       thumbClass={joinClass(look.thumbClass, props.thumbClass)}
-      thumbStyle={[look.thumbStyle, props.thumbStyle ?? null]}
+      thumbStyle={[look.thumbStyle, glass.hostStyle(), props.thumbStyle ?? null]}
     >
       {label}
     </BaseSlider>
@@ -276,9 +308,12 @@ function sliderLook(o: SliderLookOptions) {
           .filter(Boolean)
           .join(" ");
       }
-      // A glass knob turns clear while it is held (`pressedOpacity`), so the rail shows through it.
+      // A glass knob turns clear while it is held (`pressedOpacity`), so the rail shows through it;
+      // one whose material is drawn clears in the shader instead (`createKnobGlass`).
       const lift =
-        h.knobPressedOpacity === 1 ? "" : `data-dragging:opacity-[${h.knobPressedOpacity}]`;
+        h.knobPressedOpacity === 1 || knobMaterial()
+          ? ""
+          : `data-dragging:opacity-[${h.knobPressedOpacity}]`;
       return ["rounded-full", fade(), pressMod, lift, ring].filter(Boolean).join(" ");
     },
     get thumbStyle(): ViewStyle {
@@ -304,6 +339,41 @@ function sliderLook(o: SliderLookOptions) {
           ? { borderWidth: stroke.control, borderColor: h.knobEdgeColor ?? "transparent" }
           : { borderWidth: 0 }),
       };
+    },
+  };
+}
+
+/** The knob's material where the theme gives it one and this device can draw it. */
+function knobMaterial() {
+  const face = slots().knobFace;
+  if (!face?.effect || terminal || !shadersAvailable()) return null;
+  return face.surface;
+}
+
+/**
+ * A glass knob's drawing: its material, the `clearMix` that runs to 1 while the user moves the
+ * value (a drag, a press on the track) and back as the change ends, and the host's style under a
+ * material that paints the knob's fill itself.
+ */
+function createKnobGlass() {
+  let value: AnimatedValue | undefined;
+  let held = false;
+  const clearMix = () => (value ??= createAnimatedValue(0));
+  return {
+    material: knobMaterial,
+    clearMix,
+    hold(next: boolean) {
+      if (held === next || !knobMaterial()) return;
+      held = next;
+      const physics = reduceMotion() ? undefined : (motion.pressSpring ?? motion.spring);
+      if (physics) void clearMix().spring(next ? 1 : 0, physics);
+      else clearMix().set(next ? 1 : 0);
+    },
+    hostStyle(): ViewStyle | null {
+      const effect = knobMaterial()?.effect;
+      return effect?.sample === "backdrop"
+        ? { backgroundColor: "transparent", backgroundImage: "none" }
+        : null;
     },
   };
 }

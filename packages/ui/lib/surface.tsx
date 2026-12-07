@@ -2,12 +2,13 @@
 // renderer of its shader, the backdrop blur band, and the inset track a toolbar sits in.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, StyleProp, ViewStyle } from "nsh";
-import { Shader, ShaderEffect, shadersAvailable, View } from "nsh";
+import type { JSX, StyleProp, ViewProps, ViewStyle } from "nsh";
+import { Shader, ShaderEffect, shadersAvailable, split, View } from "nsh";
 
 import {
   CAPSULE_RADIUS,
   colors,
+  control,
   frameUniforms,
   rounded,
   shape,
@@ -18,6 +19,7 @@ import {
   TERMINAL_COLUMN,
   TERMINAL_GAP,
   TERMINAL_ROW,
+  type DynamicSurfaceUniforms,
   type ResolvedSurface,
   type SurfaceRole,
 } from "../../theme";
@@ -137,18 +139,12 @@ function classCornerStyle(
   return style;
 }
 
-/** Props of `SurfaceFrame`. */
-export interface SurfaceFrameProps {
+/** Props of `SurfaceFrame`: every view prop, plus the surface to paint. */
+export interface SurfaceFrameProps extends Omit<ViewProps, "children"> {
   /** The resolved surface to paint (`surface(role)`). */
   readonly look: ResolvedSurface;
-  /** Extra classes on the view. */
-  readonly class?: string;
-  /** Tailwind classes toggled on the view. */
-  readonly classList?: Record<string, boolean | null | undefined>;
-  /** The view's style; a caller that wants the surface's own style too puts it first. */
-  readonly style?: StyleProp<ViewStyle>;
-  /** The view's test id. */
-  readonly testID?: string;
+  /** Uniforms laid over the effect's own, such as an animated `pressLight` or `clearMix`. */
+  readonly uniforms?: DynamicSurfaceUniforms;
   /** Content drawn in the surface. Read once. */
   readonly children?: JSX.Element;
 }
@@ -159,30 +155,30 @@ export interface SurfaceFrameProps {
  * reads neither draws under them as a `Shader`. An effect that reads the frame's corner
  * (`liquid-glass`) gets the radii the frame's `style` draws, so its rim follows the drawn corner.
  * Without an effect, in the terminal or wherever shaders are unavailable, the same props paint a
- * plain `View`.
+ * plain `View`. Every other view prop lands on the outer node.
  */
 export function SurfaceFrame(props: SurfaceFrameProps) {
+  const [, rest] = split(props, ["look", "uniforms", "children"]);
   // Read once in the body (`check:ui`); the surface's look is resolved by the caller.
   const kids = props.children;
   const effect = props.look.effect;
-  // The shader reads the corner the frame draws; a class states its corner too, and `style` wins.
-  const frameStyle: StyleProp<ViewStyle> = [
-    classCornerStyle(props.class, props.classList) ?? null,
-    props.style ?? null,
-  ];
   const { platformProps } = props.look;
   if (effect && shadersAvailable() && !terminal) {
+    // The shader reads the corner the frame draws; a class states its corner too, and `style` wins.
+    const uniforms = () =>
+      frameUniforms(
+        effect,
+        [classCornerStyle(props.class, props.classList) ?? null, props.style ?? null],
+        props.uniforms,
+      );
     if (effect.sample === "content") {
       return (
         <ShaderEffect
           source={effect.source}
-          uniforms={frameUniforms(effect, frameStyle)}
+          uniforms={uniforms()}
           maxSampleOffset={effect.maxSampleOffset}
           {...platformProps}
-          testID={props.testID}
-          class={props.class}
-          classList={props.classList}
-          style={props.style}
+          {...rest}
         >
           {kids}
         </ShaderEffect>
@@ -190,16 +186,10 @@ export function SurfaceFrame(props: SurfaceFrameProps) {
     }
     if (effect.sample === "backdrop") {
       return (
-        <View
-          {...platformProps}
-          testID={props.testID}
-          class={props.class}
-          classList={props.classList}
-          style={props.style}
-        >
+        <View {...platformProps} {...rest}>
           <ShaderEffect
             source={effect.source}
-            uniforms={frameUniforms(effect, frameStyle)}
+            uniforms={uniforms()}
             maxSampleOffset={effect.maxSampleOffset}
             style={{
               position: "absolute",
@@ -215,30 +205,84 @@ export function SurfaceFrame(props: SurfaceFrameProps) {
       );
     }
     return (
-      <Shader
-        source={effect.source}
-        uniforms={frameUniforms(effect, frameStyle)}
-        {...platformProps}
-        testID={props.testID}
-        class={props.class}
-        classList={props.classList}
-        style={props.style}
-      >
+      <Shader source={effect.source} uniforms={uniforms()} {...platformProps} {...rest}>
         {kids}
       </Shader>
     );
   }
   return (
-    <View
-      {...platformProps}
-      testID={props.testID}
-      class={props.class}
-      classList={props.classList}
-      style={props.style}
-    >
+    <View {...platformProps} {...rest}>
       {kids}
     </View>
   );
+}
+
+/** Props of `MaterialLayer`. */
+export interface MaterialLayerProps {
+  /** The surface whose effect is drawn; `null` or one without an effect draws nothing. */
+  readonly look: ResolvedSurface | null | undefined;
+  /** The host's style, of which the layer takes the corners. */
+  readonly corner: ViewStyle;
+  /** Animated uniforms; only those the effect declares are passed on. */
+  readonly uniforms?: DynamicSurfaceUniforms;
+}
+
+/**
+ * A surface's GPU effect as a layer filling a host that keeps its own native frame (a button, a
+ * sheet's panel): put it first among the host's children. It takes no presses and is no node at
+ * all without an effect, in the terminal or wherever shaders are unavailable.
+ */
+export function MaterialLayer(props: MaterialLayerProps) {
+  return (
+    <>
+      {() => {
+        const look = props.look;
+        const effect = look?.effect;
+        if (!look || !effect || terminal || !shadersAvailable()) return null;
+        const corners = Object.fromEntries(
+          Object.entries(props.corner).filter(([key]) => /Radius$|^cornerCurve$/.test(key)),
+        ) as ViewStyle;
+        const declared = Object.fromEntries(
+          Object.entries(props.uniforms ?? {}).filter(([key]) => key in (effect.uniforms ?? {})),
+        ) as DynamicSurfaceUniforms;
+        return (
+          <SurfaceFrame
+            look={look}
+            uniforms={declared}
+            style={[
+              {
+                position: "absolute",
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                pointerEvents: "none",
+              },
+              corners,
+            ]}
+          />
+        );
+      }}
+    </>
+  );
+}
+
+/**
+ * The material a quiet button or toggle wears: the theme's face of its `secondary` or `outline`
+ * variant, or of its selected state. `null` for the filled and destructive variants, a bare one at
+ * rest, a disabled one, and a face with no surface of its own.
+ */
+export function buttonMaterial(
+  variant: string,
+  selected: boolean,
+  disabled: boolean,
+): ResolvedSurface | null {
+  if (disabled || variant === "default" || variant === "destructive") return null;
+  const button = control("button");
+  if (selected) return button.selected.face?.surface ?? null;
+  if (variant === "outline") return button.outline.resolvedFace?.surface ?? null;
+  if (variant === "secondary") return button.secondary.face?.surface ?? null;
+  return null;
 }
 
 /** Props of `ThemedSurface`. */

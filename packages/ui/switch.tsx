@@ -270,7 +270,14 @@ function geometry(size: SwitchSize): ResolvedSwitchGeometry {
  * edge and gradient in its own words (a field it leaves out keeps the unchecked knob's).
  */
 function knobLook(on: boolean): ViewStyle {
-  return control("switch").knobStyle(on);
+  const look = control("switch");
+  const face = look.knobFace(on);
+  const style = look.knobStyle(on);
+  if (face?.kind !== "surface") return style;
+  // A knob that wears a surface takes the whole of it, and a recipe without a gradient of its own
+  // keeps the surface's.
+  const gradient = style.backgroundImage === "none" ? face.style.backgroundImage : undefined;
+  return { ...face.style, ...style, ...(gradient ? { backgroundImage: gradient } : {}) };
 }
 
 /**

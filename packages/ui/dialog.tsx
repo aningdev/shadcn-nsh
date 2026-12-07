@@ -2,26 +2,42 @@
 // wear it below. `nsh/base`'s `Dialog` is the box; what this file adds is its card.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, TextProps, ViewProps, ViewStyle } from "nsh";
+import type { JSX, StyleProp, TextProps, ViewProps, ViewStyle } from "nsh";
 import {
   cleanup,
   context,
+  createMotion,
+  effect,
   keyboardFrame,
   platform,
+  reduceMotion,
   safeArea,
   Scroll,
   signal,
   split,
+  untracked,
   View,
   windowSize,
 } from "nsh";
 import type { Signal } from "nsh";
 import { Dialog as BaseDialog, type DialogProps as BaseDialogProps } from "nsh/base";
 
-import { colors, rounded, surface, surfaceBorderWidth, terminal, shape, stroke } from "../theme";
+import {
+  colors,
+  motion,
+  rounded,
+  surface,
+  surfaceBorderWidth,
+  terminal,
+  shape,
+  stroke,
+  type ResolvedSurface,
+} from "../theme";
 import { Action, type ButtonProps } from "./button";
+import { createBlurEnter } from "./lib/motion";
 import { backdrop, dialogText, dialogTitle } from "./lib/popup";
 import { createOpenState, type OpenState } from "./lib/state";
+import { SurfaceFrame } from "./lib/surface";
 import { AsText } from "./lib/utils";
 
 /** Why a dialog's open state changed (`onOpenChange`'s `reason`): `nsh/base`'s reasons, under this part's name. */
@@ -48,6 +64,11 @@ export type DialogProps = {
  * (`dialogPage`), the system's own surface taking its place. Every prop of `nsh/base`'s Dialog
  * passes through but the ones the root owns; `style` and `backdropStyle` go over the look's.
  * `animation` defaults to `fade`, a card's.
+ *
+ * The card is the theme's modal surface (its material included) inside the dialog's box: the
+ * size, margin and flex of `style` place the box, the rest of `style` and `class` go on the card,
+ * and a `backgroundColor` there replaces the material. It comes in with the theme's
+ * `dialogEnter` preset.
  */
 export type DialogContentProps = Omit<
   BaseDialogProps,
@@ -165,29 +186,31 @@ export function DialogContent(props: DialogContentProps) {
     "animation",
     "presentation",
     "scroll",
+    "class",
   ]);
   const presentation = () => props.presentation;
   // The system presents it itself on a phone or a tablet; anywhere else the presentation is
   // ignored and the card stands.
   const presented = () => presentation() !== undefined && !platform.desktop;
-  // Read once, here where the body is drawn; the branch below is the one that draws it.
+  // The card's own entrance, played on each opening.
+  const entrance = createMotion();
+  const blur = createBlurEnter("dialogEnter");
+  effect(() => {
+    if (!ctx.open()) return;
+    untracked(() => {
+      if (terminal || reduceMotion()) return;
+      const preset = motion.preset("dialogEnter");
+      entrance.opacity.set(0);
+      entrance.scale.set(preset.fromScale);
+      entrance.translateY.set(preset.fromY);
+      void entrance.play(motion.enterSpec("dialogEnter"));
+      blur.play();
+    });
+  });
+  // Read once, here where the body is drawn; the branches below place the same nodes.
   const body = props.children;
-  return (
-    <BaseDialog
-      {...rest}
-      presentation={presentation()}
-      open={ctx.open()}
-      animation={props.animation ?? "fade"}
-      onOpenChange={({ open, reason }) => ctx.setOpen(open, reason)}
-      onOpen={ctx.onOpen}
-      onClose={ctx.onClose}
-      onCancel={ctx.onCancel}
-      backdropStyle={[backdrop(), props.backdropStyle ?? null]}
-      style={[
-        presented() ? dialogPage() : dialogCard(props.width ?? cardWidth),
-        props.style ?? null,
-      ]}
-    >
+  const content = (
+    <>
       {props.scroll === false ? (
         <View style={{ flexGrow: 1, flexShrink: 1 }}>{body}</View>
       ) : (
@@ -202,6 +225,52 @@ export function DialogContent(props: DialogContentProps) {
         </Scroll>
       )}
       {ctx.footer()}
+    </>
+  );
+  return (
+    <BaseDialog
+      {...rest}
+      presentation={presentation()}
+      open={ctx.open()}
+      animation={props.animation ?? "fade"}
+      onOpenChange={({ open, reason }) => ctx.setOpen(open, reason)}
+      onOpen={ctx.onOpen}
+      onClose={ctx.onClose}
+      onCancel={ctx.onCancel}
+      backdropStyle={[backdrop(), props.backdropStyle ?? null]}
+      class={presented() ? props.class : undefined}
+      style={
+        presented()
+          ? [dialogPage(), props.style ?? null]
+          : [dialogBox(props.width ?? cardWidth), splitStyle(props.style).box]
+      }
+    >
+      <If
+        when={presented()}
+        else={
+          <>
+            {() => {
+              const modal = surface("modal");
+              return (
+                <SurfaceFrame
+                  look={cardSurface(modal, splitStyle(props.style).card)}
+                  class={props.class}
+                  style={[
+                    dialogCard(),
+                    splitStyle(props.style).card,
+                    terminal ? null : entrance.style,
+                    blur.style,
+                  ]}
+                >
+                  {content}
+                </SurfaceFrame>
+              );
+            }}
+          </>
+        }
+      >
+        {content}
+      </If>
     </BaseDialog>
   );
 }
@@ -321,13 +390,8 @@ const pointer = platform.desktop;
 const cardWidth = pointer ? 360 : 320;
 
 /**
- * A dialog shown as a card in the middle of the window, over `backdrop()`:
- * the modal face (`finish.modal`: the card's colour, the border's edge and the
- * floating shadow of a menu), the theme's card radius, 20 points of
- * padding, its rows 12 apart. Given a `width`, it is `nsh/base`'s `Dialog`'s `style` itself:
- * centered, `width` across and never wider than 90% of the window; without
- * one, the look alone, for a view inside the dialog (one that springs in).
- * A terminal draws its edge alone.
+ * The box a card dialog sits in, which is `nsh/base`'s `Dialog`'s `style`: centered, `width`
+ * across and never wider than 90% of the window. It paints nothing; the card inside does.
  *
  * It is never taller than the window holds inside the safe areas, 24 points
  * clear of either edge (`DialogContent` scrolls its body under that cap): a
@@ -336,19 +400,12 @@ const cardWidth = pointer ? 360 : 320;
  * indicator and the keyboard is taller, so a dialog with a field keeps its
  * title and its footer in sight.
  */
-function dialogCard(width?: number): ViewStyle {
-  const modal = surface("modal").style;
-  const glass: ViewStyle = {};
-  if (modal.backdropFilter !== undefined) glass.backdropFilter = modal.backdropFilter;
-  if (modal.glassEffect !== undefined) glass.glassEffect = modal.glassEffect;
+function dialogBox(width: number): ViewStyle {
   return {
-    ...(width === undefined ? {} : { margin: "auto", width, maxWidth: "90%", alignSelf: "center" }),
-    ...rounded(shape.modal),
-    borderWidth: terminal
-      ? stroke.hairline
-      : surfaceBorderWidth(modal.borderColor as string | undefined),
-    padding: 20,
-    gap: 12,
+    margin: "auto",
+    width,
+    maxWidth: "90%",
+    alignSelf: "center",
     // Above the software keyboard, which the fields in a dialog's body raise: the cap is what the
     // keyboard leaves, read as a frame so it follows the height as it animates (a `calc()` of it
     // could not be combined with the safe areas in one value).
@@ -357,6 +414,29 @@ function dialogCard(width?: number): ViewStyle {
       safeArea().top -
       Math.max(safeArea().bottom, keyboardFrame().height) -
       48,
+  };
+}
+
+/**
+ * A dialog's card, filling its box over `backdrop()`: the modal face (`finish.modal`: the card's
+ * colour, the border's edge and the floating shadow of a menu), the theme's card radius, 20 points
+ * of padding, its rows 12 apart. A terminal draws its edge alone.
+ */
+function dialogCard(): ViewStyle {
+  const modal = surface("modal").style;
+  const glass: ViewStyle = {};
+  if (modal.backdropFilter !== undefined) glass.backdropFilter = modal.backdropFilter;
+  if (modal.glassEffect !== undefined) glass.glassEffect = modal.glassEffect;
+  return {
+    flexGrow: 1,
+    flexShrink: 1,
+    minHeight: 0,
+    ...rounded(shape.modal),
+    borderWidth: terminal
+      ? stroke.hairline
+      : surfaceBorderWidth(modal.borderColor as string | undefined),
+    padding: 20,
+    gap: 12,
     ...(terminal
       ? { borderColor: colors.border }
       : {
@@ -366,6 +446,32 @@ function dialogCard(width?: number): ViewStyle {
           ...glass,
         }),
   };
+}
+
+/** The modal surface a card paints: a caller's own fill replaces its material. */
+function cardSurface(modal: ResolvedSurface, own: ViewStyle): ResolvedSurface {
+  return own.backgroundColor === undefined ? modal : { ...modal, effect: null, platformProps: {} };
+}
+
+/** The style keys that place and size a box; everything else paints or lays out its content. */
+const BOX_KEYS =
+  /^(margin|flex$|flexGrow|flexShrink|flexBasis|alignSelf|position|zIndex|inset)|^(min|max)?(width|height)$|^(top|bottom|left|right|start|end)$/i;
+
+/** A caller's `style` parted into what places the dialog's box and what goes on its card. */
+function splitStyle(style: StyleProp<ViewStyle>): { box: ViewStyle; card: ViewStyle } {
+  const box: Record<string, unknown> = {};
+  const card: Record<string, unknown> = {};
+  const add = (layer: unknown) => {
+    if (Array.isArray(layer)) {
+      for (const inner of layer) add(inner);
+    } else if (layer && typeof layer === "object") {
+      for (const [key, value] of Object.entries(layer)) {
+        (BOX_KEYS.test(key) ? box : card)[key] = value;
+      }
+    }
+  };
+  add(style);
+  return { box: box as ViewStyle, card: card as ViewStyle };
 }
 
 type DialogContextValue = OpenState &

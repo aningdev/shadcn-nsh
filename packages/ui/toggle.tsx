@@ -36,7 +36,7 @@ import {
   pressStretchOwnsPress,
   withoutPressTransform,
 } from "./lib/press-stretch";
-import { toolbarTrack } from "./lib/surface";
+import { buttonMaterial, MaterialLayer, toolbarTrack } from "./lib/surface";
 import { type Live, read } from "./lib/utils";
 
 /** A toggle's size: the theme's three heights, `default` the middle (`sm` and `lg` the steps under
@@ -164,6 +164,15 @@ export function Toggle(props: ToggleProps) {
       onChange={change}
       pressedStyle={[look.pressedStyle, props.pressedStyle ?? null]}
     >
+      <MaterialLayer
+        look={buttonMaterial(
+          props.variant === "outline" ? "outline" : "ghost",
+          !!props.pressed,
+          !!props.disabled,
+        )}
+        corner={look.style}
+        uniforms={{ pressLight: stretch.light }}
+      />
       <PressStretchContent stretch={stretch} layout={TOGGLE_CONTENT}>
         {content}
       </PressStretchContent>

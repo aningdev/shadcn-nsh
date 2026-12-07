@@ -36,6 +36,7 @@ import {
 import { Action, type ButtonProps } from "./button";
 import { backdrop, dialogText, dialogTitle } from "./lib/popup";
 import { createOpenState, type OpenState } from "./lib/state";
+import { MaterialLayer } from "./lib/surface";
 import { AsText, joinClass } from "./lib/utils";
 
 /** The edge of the screen a sheet comes from. */
@@ -218,6 +219,7 @@ export function SheetContent(props: SheetContentProps) {
       backdropStyle={[backdrop(), props.backdropStyle ?? null]}
       popupStyle={[sheetPanel(side()), props.popupStyle ?? null]}
     >
+      <MaterialLayer look={surface("modal")} corner={sheetPanel(side())} />
       {props.scroll === false ? (
         body
       ) : (

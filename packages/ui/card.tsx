@@ -6,7 +6,7 @@ import { split, Text, View } from "nsh";
 
 import { colors, surface, TERMINAL_GAP, terminal, font } from "../theme";
 import { density } from "./lib/sizes";
-import { sectionSurface } from "./lib/surface";
+import { sectionSurface, SurfaceFrame } from "./lib/surface";
 import { joinClass, selectionClass } from "./lib/utils";
 
 /**
@@ -55,22 +55,28 @@ export type CardContentProps = ViewProps & {
 /** The card's last row, for actions. */
 export type CardFooterProps = ViewProps;
 
-/** A card's surface. */
+/** A card's surface: the theme's card face, with its material where the theme gives one. */
 export function Card(props: CardProps) {
   const [, rest] = split(props, ["style", "hoverStyle", "children"]);
   const look = cardLook;
+  // Read once (`check:ui`); the branch below reads `surface("card")` on theme switches.
+  const kids = props.children;
   return (
-    <View
-      {...rest}
-      ios={surface("card").platformProps.ios}
-      macos={surface("card").platformProps.macos}
-      windows={surface("card").platformProps.windows}
-      android={surface("card").platformProps.android}
-      style={[look.card, props.style ?? null]}
-      hoverStyle={props.hoverStyle}
-    >
-      {props.children}
-    </View>
+    <>
+      {() => {
+        const card = surface("card");
+        return (
+          <SurfaceFrame
+            {...rest}
+            look={card}
+            style={[terminal ? null : card.style, look.card, props.style ?? null]}
+            hoverStyle={props.hoverStyle}
+          >
+            {kids}
+          </SurfaceFrame>
+        );
+      }}
+    </>
   );
 }
 

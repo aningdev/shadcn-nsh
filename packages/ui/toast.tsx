@@ -27,6 +27,7 @@ import {
 import { Button } from "./button";
 import { CircleCheck, CircleX, Icon, Info, TriangleAlert, X, type IconNode } from "./lib/icons";
 import { motionClass, pressTransition } from "./lib/motion";
+import { MaterialLayer } from "./lib/surface";
 import { joinClass, partTestID } from "./lib/utils";
 import { Spinner } from "./spinner";
 
@@ -531,6 +532,7 @@ function ToastItem(props: { entry: ToastEntry }) {
       endingClass="opacity-0 scale-95"
       swipingClass="transition-none"
     >
+      <MaterialLayer look={surface("overlay")} corner={toastLook()} />
       <If when={type()}>
         <KindMark type={type()!} testID={record().testID} />
       </If>

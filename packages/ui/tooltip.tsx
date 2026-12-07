@@ -10,9 +10,10 @@ import {
   type TooltipProps as BaseTooltipProps,
 } from "nsh/base";
 
-import { alpha, font, surface, surfaceBorderWidth } from "../theme";
+import { alpha, font, rounded, shape, surface, surfaceBorderWidth } from "../theme";
 import { Button, type ButtonProps } from "./button";
 import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
+import { MaterialLayer } from "./lib/surface";
 import { AsText, joinClass } from "./lib/utils";
 
 /** Why a tooltip closed (`onOpenChange`'s `reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
@@ -314,6 +315,10 @@ function Bubble(props: TooltipContentProps) {
       class={joinClass(look.class, props.class)}
       style={[look.style, props.style ?? null]}
     >
+      <MaterialLayer
+        look={surface("inverse")}
+        corner={rounded(props.rich ? shape.container : shape.control)}
+      />
       {props.title !== undefined ? <AsText style={tooltipTitle()}>{props.title}</AsText> : null}
       <AsText style={tooltipLabel()}>{props.children}</AsText>
       {props.shortcut !== undefined ? (

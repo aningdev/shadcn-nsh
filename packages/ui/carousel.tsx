@@ -22,10 +22,11 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { alpha, colors, feedback, stroke, surface, terminal } from "../theme";
+import { alpha, colors, feedback, rounded, stroke, surface, terminal } from "../theme";
 import { disabledStyle } from "./lib/feedback";
 import { ChevronLeft, Icon } from "./lib/icons";
 import { pressTransition } from "./lib/motion";
+import { MaterialLayer } from "./lib/surface";
 import { joinClass, read, type Live } from "./lib/utils";
 
 /** `nsh/base`'s Carousel: index, looping and swipes are base's; this adds the look around it. */
@@ -126,6 +127,10 @@ export function CarouselPrevious(props: CarouselPreviousProps) {
       focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
       disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
     >
+      <MaterialLayer
+        look={props.glass ? surface("glass") : null}
+        corner={rounded((props.diameter ?? carouselSizes.arrow) / 2)}
+      />
       {mergeArrowChild("previous", props.children)}
     </BasePrevious>
   );
@@ -163,6 +168,10 @@ export function CarouselNext(props: CarouselNextProps) {
       focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
       disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
     >
+      <MaterialLayer
+        look={props.glass ? surface("glass") : null}
+        corner={rounded((props.diameter ?? carouselSizes.arrow) / 2)}
+      />
       {mergeArrowChild("next", props.children)}
     </BaseNext>
   );

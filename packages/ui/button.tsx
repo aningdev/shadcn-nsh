@@ -32,6 +32,7 @@ import {
   terminal,
   TERMINAL_COLUMN,
   tints,
+  type ResolvedSurface,
 } from "../theme";
 import type { AnyColorKey } from "../theme";
 import { disabledFade } from "./lib/feedback";
@@ -44,6 +45,7 @@ import {
   pressStretchOwnsPress,
   withoutPressTransform,
 } from "./lib/press-stretch";
+import { buttonMaterial, MaterialLayer } from "./lib/surface";
 import { AsText, type Live, read } from "./lib/utils";
 import { Spinner } from "./spinner";
 
@@ -143,6 +145,11 @@ export function Button(props: ButtonProps) {
       // Busy, it keeps its focus and its look and takes no second press.
       onPress={() => !props.busy && props.onPress?.()}
     >
+      <MaterialLayer
+        look={buttonMaterial(variant(), !!props.selected, !!props.disabled)}
+        corner={look.style}
+        uniforms={{ pressLight: stretch.light }}
+      />
       <PressStretchContent stretch={stretch} layout={BUTTON_CONTENT}>
         {content}
       </PressStretchContent>
@@ -200,7 +207,9 @@ export function IconButton(props: IconButtonProps) {
   };
   const look = iconButtonLook(options);
   const glyph = iconButtonGlyph(options);
-  return stretchButton(props, rest, look, glyph);
+  const material = () =>
+    buttonMaterial(props.variant ?? "ghost", !!props.selected, !!props.disabled);
+  return stretchButton(props, rest, look, glyph, material);
 }
 
 /**
@@ -256,7 +265,8 @@ export function RoundButton(props: RoundButtonProps) {
   };
   const look = roundButtonLook(variant, options);
   const glyph = roundButtonGlyph(variant, options);
-  return stretchButton(props, rest, look, glyph);
+  const material = () => buttonMaterial(variant(), false, !!props.disabled);
+  return stretchButton(props, rest, look, glyph, material);
 }
 
 /**
@@ -860,8 +870,8 @@ type StretchButtonGlyph = Pick<ReturnType<typeof iconButtonGlyph>, "size" | "tin
 
 /**
  * The base button `IconButton` and `RoundButton` share: the press stretch (the button follows the
- * pointer and its glyph counter-scales), the host that reports the pointer, and the glyph in the
- * look's size and tint. `props` is the component's own, read where the node is drawn; `rest` is
+ * pointer and its glyph counter-scales), the host that reports the pointer, the theme's
+ * `material` under the glyph, and the glyph in the look's size and tint. `props` is the component's own, read where the node is drawn; `rest` is
  * every base prop the component leaves alone.
  */
 function stretchButton(
@@ -869,6 +879,7 @@ function stretchButton(
   rest: BaseButtonProps,
   look: StretchButtonLook,
   glyph: StretchButtonGlyph,
+  material: () => ResolvedSurface | null,
 ): JSX.Element {
   const stretch = pressStretch({ compact: true });
   const content = (
@@ -886,6 +897,11 @@ function stretchButton(
   );
   return (
     <BaseButton {...rest} {...pressStretchControl(stretch, props, look)}>
+      <MaterialLayer
+        look={material()}
+        corner={look.style}
+        uniforms={{ pressLight: stretch.light }}
+      />
       <PressStretchContent stretch={stretch} layout={ICON_CONTENT}>
         {content}
       </PressStretchContent>
