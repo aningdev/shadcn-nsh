@@ -441,7 +441,8 @@ export interface ResolvedSurfaceEffect {
 const clamp01 = (n: number): number => Math.min(1, Math.max(0, n));
 
 /** sRGB-encoded component from a linear one. */
-const encode = (c: number): number => (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055);
+const encode = (c: number): number =>
+  c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
 
 function hslToRgb(h: number, s: number, l: number): [number, number, number] {
   const k = (n: number) => (n + h / 30) % 12;
@@ -466,20 +467,70 @@ function component(token: string, scale: number): number {
   return t.endsWith("%") ? (Number.parseFloat(t) / 100) * scale : Number.parseFloat(t);
 }
 
+/** Split top-level comma-separated arguments inside `color-mix(...)` without splitting nested `rgb(...)` / `oklch(...)`. */
+function splitTopLevelCommas(input: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (ch === "(") depth += 1;
+    else if (ch === ")") depth = Math.max(0, depth - 1);
+    else if (ch === "," && depth === 0) {
+      parts.push(input.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  parts.push(input.slice(start).trim());
+  return parts;
+}
+
+function parseColorMixStop(stop: string): { color: string; pct: number | null } {
+  const match = /^(.+?)\s+([0-9.]+)%$/.exec(stop.trim());
+  if (!match) return { color: stop.trim(), pct: null };
+  const pct = Number.parseFloat(match[2]!);
+  return Number.isFinite(pct)
+    ? { color: match[1]!.trim(), pct }
+    : { color: stop.trim(), pct: null };
+}
+
 /**
  * Parse a CSS color into straight 0–1 RGBA, in pure TypeScript (no `nsh`, no DOM). Reads `#rgb`,
- * `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()`/`rgba()`, `hsl()`/`hsla()`, `oklch()`, `oklab()` and
- * `transparent`, with comma or space syntax. A color that states no alpha takes `fallbackAlpha`;
- * one that cannot be read is black at `fallbackAlpha`.
+ * `#rgba`, `#rrggbb`, `#rrggbbaa`, `rgb()`/`rgba()`, `hsl()`/`hsla()`, `oklch()`, `oklab()`,
+ * `color-mix()`, and `transparent`, with comma or space syntax. A color that states no alpha takes
+ * `fallbackAlpha`; one that cannot be read is black at `fallbackAlpha`.
  */
 export function parseCssColorToRgba(css: string, fallbackAlpha = 1): Vec4 {
   const s = css.trim().toLowerCase();
   const black: Vec4 = [0, 0, 0, fallbackAlpha];
   if (s === "transparent") return [0, 0, 0, 0];
+  if (s.startsWith("color-mix(") && s.endsWith(")")) {
+    const inner = s.slice("color-mix(".length, -1);
+    const args = splitTopLevelCommas(inner);
+    if (args.length === 3) {
+      const a = parseColorMixStop(args[1]!);
+      const b = parseColorMixStop(args[2]!);
+      const p1 = a.pct ?? (b.pct === null ? 50 : Math.max(0, 100 - b.pct));
+      const p2 = b.pct ?? (a.pct === null ? 50 : Math.max(0, 100 - a.pct));
+      const sum = p1 + p2;
+      if (sum <= 0) return [0, 0, 0, 0];
+      const w1 = p1 / sum;
+      const w2 = p2 / sum;
+      const alphaScale = Math.min(1, sum / 100);
+      const c1 = parseCssColorToRgba(a.color, 1);
+      const c2 = parseCssColorToRgba(b.color, 1);
+      const outA = (c1[3] * w1 + c2[3] * w2) * alphaScale;
+      if (outA <= 0.0001) return [0, 0, 0, 0];
+      const r = ((c1[0] * c1[3] * w1 + c2[0] * c2[3] * w2) * alphaScale) / outA;
+      const g = ((c1[1] * c1[3] * w1 + c2[1] * c2[3] * w2) * alphaScale) / outA;
+      const bl = ((c1[2] * c1[3] * w1 + c2[2] * c2[3] * w2) * alphaScale) / outA;
+      return [clamp01(r), clamp01(g), clamp01(bl), clamp01(outA)];
+    }
+  }
   if (s.startsWith("#")) {
     const hex = s.slice(1);
     if (!/^[0-9a-f]+$/.test(hex) || ![3, 4, 6, 8].includes(hex.length)) return black;
-    const full = hex.length <= 4 ? [...hex].map((c) => c + c).join("") : hex;
+    const full = hex.length <= 4 ? hex.replace(/./g, (c) => c + c) : hex;
     const n = (i: number) => Number.parseInt(full.slice(i, i + 2), 16) / 255;
     return [n(0), n(2), n(4), full.length === 8 ? n(6) : fallbackAlpha];
   }
@@ -491,7 +542,8 @@ export function parseCssColorToRgba(css: string, fallbackAlpha = 1): Vec4 {
     .filter(Boolean);
   const slash = parts.indexOf("/");
   const colorParts = slash === -1 ? parts : parts.slice(0, slash);
-  const alphaToken = slash === -1 ? (colorParts.length === 4 ? colorParts[3] : undefined) : parts[slash + 1];
+  const alphaToken =
+    slash === -1 ? (colorParts.length === 4 ? colorParts[3] : undefined) : parts[slash + 1];
   const alpha = alphaToken === undefined ? fallbackAlpha : clamp01(component(alphaToken, 1));
   const v = colorParts.slice(0, 3);
   if (v.length < 3 || v.some((t) => Number.isNaN(Number.parseFloat(t)))) return black;
@@ -514,13 +566,21 @@ export function parseCssColorToRgba(css: string, fallbackAlpha = 1): Vec4 {
       return [r, g, b, alpha];
     }
     case "oklab": {
-      const [r, g, b] = oklabToRgb(component(v[0]!, 1), component(v[1]!, 0.4), component(v[2]!, 0.4));
+      const [r, g, b] = oklabToRgb(
+        component(v[0]!, 1),
+        component(v[1]!, 0.4),
+        component(v[2]!, 0.4),
+      );
       return [r, g, b, alpha];
     }
     case "oklch": {
       const hue = (Number.parseFloat(v[2]!) * Math.PI) / 180;
       const chroma = component(v[1]!, 0.4);
-      const [r, g, b] = oklabToRgb(component(v[0]!, 1), chroma * Math.cos(hue), chroma * Math.sin(hue));
+      const [r, g, b] = oklabToRgb(
+        component(v[0]!, 1),
+        chroma * Math.cos(hue),
+        chroma * Math.sin(hue),
+      );
       return [r, g, b, alpha];
     }
     default:
@@ -612,7 +672,13 @@ export function resolveMaterialEffect(
     case "vibrancy":
       return {
         ...base,
-        uniforms: { dither: material.dither ?? 0.5, edge: 1, isDark, pressLight: 0, corner: [0, 0, 0, 0] },
+        uniforms: {
+          dither: material.dither ?? 0.5,
+          edge: 1,
+          isDark,
+          pressLight: 0,
+          corner: [0, 0, 0, 0],
+        },
         maxSampleOffset: 0,
       };
     case "fluent-acrylic":

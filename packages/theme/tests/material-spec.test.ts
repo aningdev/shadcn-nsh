@@ -47,7 +47,10 @@ describe("MaterialSpec", () => {
   });
 
   test("each kind resolves its preset, platform props and fallback floor", () => {
-    const vibrancy = resolveMaterial({ kind: "vibrancy", variant: "thin", macos: "sidebar", native: true }, "light");
+    const vibrancy = resolveMaterial(
+      { kind: "vibrancy", variant: "thin", macos: "sidebar", native: true },
+      "light",
+    );
     expect(vibrancy).toMatchObject({
       kind: "vibrancy",
       variant: "thin",

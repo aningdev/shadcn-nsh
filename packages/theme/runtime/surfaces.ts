@@ -176,13 +176,27 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
   // generate `blur()` / `saturate()`. `undefined` does the same when a material is present.
   if (typeof layer.backdropFilter === "string") {
     style.backdropFilter = layer.backdropFilter;
-  } else if (resolved && !shaded && resolved.blur > 0) {
+  } else if (resolved && resolved.blur > 0 && !(shaded && resolved.kind === "liquid-glass")) {
+    // `liquid-glass` samples and blurs/refracts the backdrop in WGSL; `vibrancy` and
+    // `fluent-acrylic` use `sample: "none"` shaders and keep the host `backdropFilter`.
     style.backdropFilter = backdropFilterFor(resolved);
   }
-  if (resolved && !shaded && !native && typeof style.backgroundColor === "string") {
+  if (shaded && resolved.kind === "liquid-glass") {
+    // Pass the semantic fill into `uniforms.tint` instead of painting an opaque/semi-opaque host
+    // background that would occlude `sample_backdrop`.
+    style.backgroundColor = "transparent";
+  } else if (resolved && !shaded && !native && typeof style.backgroundColor === "string") {
     const [r, g, b, alpha] = parseCssColorToRgba(style.backgroundColor);
     const a = Math.max(alpha, resolved.fallbackOpacity);
     style.backgroundColor = `rgba(${Math.round(r * 255)}, ${Math.round(g * 255)}, ${Math.round(b * 255)}, ${a})`;
+    if (resolved.kind === "fluent-mica" && !layer.gradient) {
+      const [ar, ag, ab] = parseCssColorToRgba(colors.brand ?? colors.primary ?? "transparent");
+      const strength = resolved.tintStrength ?? 0.06;
+      const r255 = Math.round(ar * 255);
+      const g255 = Math.round(ag * 255);
+      const b255 = Math.round(ab * 255);
+      style.backgroundImage = `radial-gradient(ellipse 90% 70% at 15% 10%, rgba(${r255}, ${g255}, ${b255}, ${strength}), transparent 70%), radial-gradient(ellipse 80% 60% at 85% 90%, rgba(${r255}, ${g255}, ${b255}, ${(strength * 0.6).toFixed(3)}), transparent 70%)`;
+    }
   }
   // The layer's fill is its one colour on every backend: `backgroundColor` is drawn under the native
   // glass, and the glass keeps the system's own tint. Passing the fill as `glassTintColor` as well

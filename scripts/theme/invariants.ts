@@ -90,33 +90,6 @@ function materialLabel(material: SurfaceMaterial): string {
   return typeof material === "string" ? material : material.kind;
 }
 
-function cssAlpha(expr: string, entry: AppTheme, mode: "light" | "dark"): number | undefined {
-  const cssVars = { ...entry.theme.cssVars.theme, ...entry.theme.cssVars[mode] };
-  const raw = expr in cssVars ? cssVars[expr]! : expr;
-  try {
-    const rgb = resolveColour(raw, varsOf(cssVars));
-    return rgb.a ?? 1;
-  } catch {
-    return undefined;
-  }
-}
-
-/** Effective opacity of a layer fill: a color-key's own alpha, or that alpha times a spec's `alpha`. */
-function backgroundAlpha(
-  bg: SurfaceLayer["background"],
-  entry: AppTheme,
-  mode: "light" | "dark",
-): number | undefined {
-  if (bg === undefined || bg === null) return undefined;
-  if (typeof bg === "string") return cssAlpha(bg, entry, mode);
-  if ("color" in bg) {
-    const base = cssAlpha(bg.color, entry, mode) ?? 1;
-    return base * bg.alpha;
-  }
-  if ("tint" in bg) return bg.alpha ?? entry.spec.tokens.tintAlpha[mode];
-  return undefined;
-}
-
 /** A layer fill as a colour: a token, a literal, or a token with an alpha. */
 function layerColor(
   bg: SurfaceLayer["background"],
@@ -393,7 +366,10 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
       fail(`feedback.press.${key}=${value} must be in [0.85, 1.10]`);
     }
   }
-  if (spec.feedback.press.light !== undefined && !(spec.feedback.press.light >= 0 && spec.feedback.press.light <= 1)) {
+  if (
+    spec.feedback.press.light !== undefined &&
+    !(spec.feedback.press.light >= 0 && spec.feedback.press.light <= 1)
+  ) {
     fail(`feedback.press.light=${spec.feedback.press.light} must be in [0, 1]`);
   }
   if (Math.abs(spec.feedback.press.translateY) > 4) {
@@ -497,7 +473,9 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
             );
           }
           if (resolved.kind === "liquid-glass" && resolved.variant === "clear") {
-            fail(`${at} is liquid-glass clear; a reading panel needs the regular variant or another material`);
+            fail(
+              `${at} is liquid-glass clear; a reading panel needs the regular variant or another material`,
+            );
           }
         }
         if (resolved.kind === "fluent-mica" && typeof merged.backdropFilter === "string") {

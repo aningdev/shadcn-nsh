@@ -616,6 +616,7 @@
         "motion",
         "press-stretch",
         "spinner",
+        "surface",
         "theme",
         "utils"
       ],
@@ -654,7 +655,7 @@
       "type": "registry:ui",
       "title": "Dialog",
       "description": "A card dialog: Trigger, Content, Title, Description, Footer and Close.",
-      "registryDependencies": ["button", "popup", "state", "theme", "utils"],
+      "registryDependencies": ["button", "motion", "popup", "state", "surface", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/dialog.tsx",
@@ -837,7 +838,7 @@
       "type": "registry:ui",
       "title": "Tooltip",
       "description": "A popover-coloured hint bubble on any element's tooltip prop.",
-      "registryDependencies": ["button", "state", "theme", "utils"],
+      "registryDependencies": ["button", "state", "surface", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/tooltip.tsx",
@@ -865,7 +866,7 @@
       "type": "registry:ui",
       "title": "Sheet",
       "description": "A panel that slides in from an edge of the screen over a scrim.",
-      "registryDependencies": ["button", "i18n", "popup", "state", "theme", "utils"],
+      "registryDependencies": ["button", "i18n", "popup", "state", "surface", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/sheet.tsx",
@@ -879,7 +880,16 @@
       "type": "registry:ui",
       "title": "Toast",
       "description": "A raised banner, and a toaster: toast(), update and dismiss on nsh/base's queue.",
-      "registryDependencies": ["button", "i18n", "icons", "motion", "spinner", "theme", "utils"],
+      "registryDependencies": [
+        "button",
+        "i18n",
+        "icons",
+        "motion",
+        "spinner",
+        "surface",
+        "theme",
+        "utils"
+      ],
       "files": [
         {
           "path": "packages/ui/toast.tsx",
@@ -1081,7 +1091,7 @@
       "type": "registry:ui",
       "title": "Carousel",
       "description": "Snapping slides with round arrows and a traveling dot pill.",
-      "registryDependencies": ["feedback", "i18n", "icons", "motion", "theme", "utils"],
+      "registryDependencies": ["feedback", "i18n", "icons", "motion", "surface", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/carousel.tsx",
@@ -1165,7 +1175,15 @@
       "type": "registry:ui",
       "title": "Slider",
       "description": "A sunk rail with the theme's fill and a round thumb.",
-      "registryDependencies": ["feedback", "field-state", "haptics", "motion", "theme", "utils"],
+      "registryDependencies": [
+        "feedback",
+        "field-state",
+        "haptics",
+        "motion",
+        "surface",
+        "theme",
+        "utils"
+      ],
       "files": [
         {
           "path": "packages/ui/slider.tsx",
@@ -1703,7 +1721,7 @@
       "type": "registry:ui",
       "title": "SplitView",
       "description": "Columns of navigation stacks, with the column header and the sidebar button in the theme's look.",
-      "registryDependencies": ["icons", "theme", "tooltip"],
+      "registryDependencies": ["icons", "surface", "theme", "tooltip"],
       "files": [
         {
           "path": "packages/ui/split-view.tsx",

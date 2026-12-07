@@ -237,10 +237,27 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     expect(surface("glass").effect).toBeNull();
     expect(surface("glass").style.glassEffect).toBe("clear");
 
-    // Tier 1: winui's acrylic shades on the GPU and leaves the blur to the shader.
+    // Tier 1: winui's acrylic uses a `sample: "none"` noise shader alongside host `backdropFilter`.
     selectTheme(winui);
     expect(surface("glass").effect?.kind).toBe("fluent-acrylic");
+    expect(surface("glass").style.backdropFilter).toContain("blur(");
+    // Tier 1: liquid-glass samples the backdrop in WGSL, so host `backgroundColor` is transparent and no `backdropFilter` is emitted.
+    const liquidGlassTheme = defineTheme({
+      extends: nshGallery.spec,
+      id: "test-liquid-glass",
+      label: "Test Liquid Glass",
+      surfaces: {
+        glass: {
+          backdropFilter: null,
+          material: { kind: "liquid-glass", variant: "regular" },
+        },
+      },
+    });
+    selectTheme(liquidGlassTheme);
+    expect(surface("glass").effect?.kind).toBe("liquid-glass");
+    expect(surface("glass").style.backgroundColor).toBe("transparent");
     expect(surface("glass").style.backdropFilter).toBeUndefined();
+    selectTheme(winui);
     // Tier 3: no GPU, so a CSS blur over a fill at the material's fallback opacity.
     shadersSig.set(false);
     expect(surface("glass").effect).toBeNull();

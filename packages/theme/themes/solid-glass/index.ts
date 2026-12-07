@@ -179,7 +179,13 @@ export const solidGlass = defineTheme({
     glass: {
       background: "surface",
       border: "line",
-      material: { kind: "vibrancy", variant: "thin", blur: 14, saturate: 1.8, fallbackOpacity: 0.75 },
+      material: {
+        kind: "vibrancy",
+        variant: "thin",
+        blur: 14,
+        saturate: 1.8,
+        fallbackOpacity: 0.75,
+      },
       texture: { kind: "specular-rim", intensity: 0.4 },
       // The material writes both modes' blur and saturation; the base layer's blur would win over it.
       backdropFilter: null,

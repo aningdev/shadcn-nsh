@@ -12,7 +12,10 @@ const specular = (mode: "light" | "dark") =>
  * Apple's reading panels (menus, popovers, dialogs, sheets): `vibrancy`, the system backdrop
  * material, with no refraction. Where the backdrop blur is missing the fill still reads on its own.
  */
-function appleVibrancy(variant: "thin" | "regular" | "thick", mode: "light" | "dark"): MaterialSpec {
+function appleVibrancy(
+  variant: "thin" | "regular" | "thick",
+  mode: "light" | "dark",
+): MaterialSpec {
   return { kind: "vibrancy", variant, specular: specular(mode) };
 }
 

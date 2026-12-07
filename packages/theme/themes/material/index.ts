@@ -1,5 +1,5 @@
 /**
- * Material 3 Expressive (`material-web` v34.0.21 / Compose Material 3 1.5.0) as a sparse Theme v5
+ * Material 3 Expressive (`material-web` v34.0.21 / Compose Material 3 1.5.0) as a sparse Theme v6
  * override over `base` (`docs/theme.md`).
  */
 import { defineTheme } from "../../schema";

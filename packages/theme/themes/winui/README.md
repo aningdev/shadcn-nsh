@@ -8,8 +8,8 @@ Windows 的平台主题（`id: "winui"`，标签 WinUI 3）。`nativeTheme()` �
 
 **Surface、Acrylic 与阴影。** 组件材质是 in-app Acrylic（`winuiAcrylic`：`kind: "fluent-acrylic"`，噪点是材质自带的 `noise`），不是窗口级 Mica。真 Mica 是应用壳的 `window.backdrop`，本库用 Acrylic 或不透明底降级。高光亮色 `oklch(1 0 0 / 0.6)`、暗色 `/ 0.09`。`raised` 用半透明上下边做斜面，无投影。
 
-| 角色      | Acrylic                                                              | 噪声  | 填充                    |
-| --------- | -------------------------------------------------------------------- | ----- | ----------------------- |
+| 角色      | Acrylic                                                                   | 噪声  | 填充                    |
+| --------- | ------------------------------------------------------------------------- | ----- | ----------------------- |
 | `overlay` | blur 30，saturate 1.25，fallbackOpacity 0.85；投影 `lg`                   | 0.04  | `popover` α 0.85 / 0.9  |
 | `modal`   | blur 24，saturate 1.15，fallbackOpacity 0.9；边 `oklch(0.5624 0 0 / 0.4)` | 0.025 | `background` α 0.94     |
 | `inverse` | blur 24，saturate 1.2，fallbackOpacity 0.85；投影 `md`                    | 0.03  | `popover` α 0.88 / 0.92 |

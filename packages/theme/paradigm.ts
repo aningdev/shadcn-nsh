@@ -227,7 +227,13 @@ function materialPhysics(material: ParadigmMaterial): ParadigmPatch {
       motion: {
         spring: { stiffness: 420, damping: 30, mass: 1 },
         presets: {
-          popoverEnter: { fromScale: 0.94, fromY: 0, fromBlur: 4, exitTiming: "fast", spring: true },
+          popoverEnter: {
+            fromScale: 0.94,
+            fromY: 0,
+            fromBlur: 4,
+            exitTiming: "fast",
+            spring: true,
+          },
           dialogEnter: { fromScale: 0.94, fromY: 0, fromBlur: 4, exitTiming: "fast", spring: true },
           indicatorGlide: { spring: true },
         },
@@ -241,8 +247,20 @@ function materialPhysics(material: ParadigmMaterial): ParadigmPatch {
       motion: {
         springs: { smooth: { stiffness: 420, damping: 38, mass: 1 } },
         presets: {
-          popoverEnter: { fromScale: 0.96, fromY: 0, fromBlur: 0, exitTiming: "fast", spring: "smooth" },
-          dialogEnter: { fromScale: 0.96, fromY: 0, fromBlur: 0, exitTiming: "fast", spring: "smooth" },
+          popoverEnter: {
+            fromScale: 0.96,
+            fromY: 0,
+            fromBlur: 0,
+            exitTiming: "fast",
+            spring: "smooth",
+          },
+          dialogEnter: {
+            fromScale: 0.96,
+            fromY: 0,
+            fromBlur: 0,
+            exitTiming: "fast",
+            spring: "smooth",
+          },
           indicatorGlide: { spring: "smooth" },
         },
       },
@@ -255,8 +273,20 @@ function materialPhysics(material: ParadigmMaterial): ParadigmPatch {
       motion: {
         spring: { stiffness: 420, damping: 42, mass: 1 },
         presets: {
-          popoverEnter: { fromScale: 0.98, fromY: -6, fromBlur: 0, exitTiming: "state", spring: true },
-          dialogEnter: { fromScale: 0.98, fromY: -6, fromBlur: 0, exitTiming: "state", spring: true },
+          popoverEnter: {
+            fromScale: 0.98,
+            fromY: -6,
+            fromBlur: 0,
+            exitTiming: "state",
+            spring: true,
+          },
+          dialogEnter: {
+            fromScale: 0.98,
+            fromY: -6,
+            fromBlur: 0,
+            exitTiming: "state",
+            spring: true,
+          },
           indicatorGlide: { spring: true },
         },
       },
@@ -268,16 +298,29 @@ function materialPhysics(material: ParadigmMaterial): ParadigmPatch {
       state: timing(80, "out-cubic"),
       fast: timing(100, "out-cubic"),
       presets: {
-        popoverEnter: { fromScale: 0.96, fromY: 0, fromBlur: 0, exitTiming: "state", timing: "fast" },
-        dialogEnter: { fromScale: 0.96, fromY: 0, fromBlur: 0, exitTiming: "state", timing: "fast" },
+        popoverEnter: {
+          fromScale: 0.96,
+          fromY: 0,
+          fromBlur: 0,
+          exitTiming: "state",
+          timing: "fast",
+        },
+        dialogEnter: {
+          fromScale: 0.96,
+          fromY: 0,
+          fromBlur: 0,
+          exitTiming: "state",
+          timing: "fast",
+        },
       },
     },
   };
 }
 
 function materialPatch(material: ParadigmMaterial): ParadigmPatch {
-  const surfaces: Partial<Record<MaterialRole, { material: MaterialSpec | null; backdropFilter: null; texture: null }>> =
-    {};
+  const surfaces: Partial<
+    Record<MaterialRole, { material: MaterialSpec | null; backdropFilter: null; texture: null }>
+  > = {};
   for (const role of MATERIAL_ROLE_NAMES) {
     surfaces[role] = {
       material: material === "none" ? null : MATERIAL_ROLES[material][role],

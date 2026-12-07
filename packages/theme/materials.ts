@@ -33,7 +33,10 @@ interface TierPreset {
 
 /** Liquid Glass optics with every field resolved; `rim.shine` per appearance. */
 export type ResolvedGlassOptics = Required<Omit<LiquidGlassOpticsSpec, "rim">> & {
-  readonly rim: { readonly width: number; readonly shine: { readonly light: number; readonly dark: number } };
+  readonly rim: {
+    readonly width: number;
+    readonly shine: { readonly light: number; readonly dark: number };
+  };
 };
 
 /**
@@ -122,8 +125,20 @@ const ACRYLIC: Record<string, TierPreset> = {
 };
 
 const MICA: Record<string, TierPreset & { readonly tintStrength: number }> = {
-  base: { blur: 0, saturate: 1, tintAlpha: [0.9, 0.95], fallbackOpacity: [0.95, 0.96], tintStrength: 0.6 },
-  alt: { blur: 0, saturate: 1, tintAlpha: [0.8, 0.88], fallbackOpacity: [0.92, 0.94], tintStrength: 0.4 },
+  base: {
+    blur: 0,
+    saturate: 1,
+    tintAlpha: [0.9, 0.95],
+    fallbackOpacity: [0.95, 0.96],
+    tintStrength: 0.6,
+  },
+  alt: {
+    blur: 0,
+    saturate: 1,
+    tintAlpha: [0.8, 0.88],
+    fallbackOpacity: [0.92, 0.94],
+    tintStrength: 0.4,
+  },
 };
 
 const DEFAULT_VARIANT: Record<FoundationMaterialKind, string> = {
@@ -138,7 +153,8 @@ const pick = <T>(value: ModeOrFlat<T>, mode: Mode): T =>
     ? (value as { light: T; dark: T })[mode]
     : (value as T);
 
-const byMode = (pair: readonly [number, number], mode: Mode): number => pair[mode === "dark" ? 1 : 0];
+const byMode = (pair: readonly [number, number], mode: Mode): number =>
+  pair[mode === "dark" ? 1 : 0];
 
 /** Fill AppKit's backdrop defaults. An explicit blending or state wins. */
 function macosBackdrop(spec: MacOsBackdropSpec): { readonly backdrop: MacOsBackdrop } {
@@ -190,13 +206,15 @@ function glassOptics(variant: string, spec?: LiquidGlassOpticsSpec): ResolvedGla
  *   exposes no Mica backdrop, so `native` has no effect on it.
  */
 export function resolveMaterial(material: SurfaceMaterial, mode: Mode): ResolvedMaterial {
-  const spec: MaterialSpec = typeof material === "string" ? ({ kind: material } as MaterialSpec) : material;
+  const spec: MaterialSpec =
+    typeof material === "string" ? ({ kind: material } as MaterialSpec) : material;
   const native = spec.native === true;
   const shared = (preset: TierPreset) => ({
     native,
     blur: spec.blur ?? preset.blur,
     saturate: spec.saturate ?? preset.saturate,
-    tintAlpha: spec.tintAlpha !== undefined ? pick(spec.tintAlpha, mode) : byMode(preset.tintAlpha, mode),
+    tintAlpha:
+      spec.tintAlpha !== undefined ? pick(spec.tintAlpha, mode) : byMode(preset.tintAlpha, mode),
     fallbackOpacity:
       spec.fallbackOpacity !== undefined
         ? pick(spec.fallbackOpacity, mode)

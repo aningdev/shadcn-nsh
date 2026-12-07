@@ -135,9 +135,9 @@ describe("built-in surface and transition shaders", () => {
     expect(
       resolveSurfaceEffect({ kind: "specular-rim", wgsl, maxSampleOffset: 10 })?.maxSampleOffset,
     ).toBe(10);
-    expect(resolveSurfaceEffect({ kind: "specular-rim", maxSampleOffset: 10 })?.maxSampleOffset).toBe(
-      0,
-    );
+    expect(
+      resolveSurfaceEffect({ kind: "specular-rim", maxSampleOffset: 10 })?.maxSampleOffset,
+    ).toBe(0);
   });
 
   test("a material's shader carries its preset, per appearance, with the tint it mixes in", () => {
@@ -146,7 +146,14 @@ describe("built-in surface and transition shaders", () => {
       kind: "liquid-glass",
       sample: "backdrop",
       frameCorner: true,
-      uniforms: { bend: 18, dispersion: 0.3, zoom: 1.02, rimShine: 0.4, isDark: 1, tint: COLORS.tint },
+      uniforms: {
+        bend: 18,
+        dispersion: 0.3,
+        zoom: 1.02,
+        rimShine: 0.4,
+        isDark: 1,
+        tint: COLORS.tint,
+      },
     });
     // Bend 18 + dispersion 30% (ceil 24), frost 6 x 1.6 (ceil 10), and 24 for the zoom.
     expect(glass.maxSampleOffset).toBe(24 + 10 + 24);
@@ -175,7 +182,12 @@ describe("built-in surface and transition shaders", () => {
   });
 
   test("reduced motion keeps the glass but stills its bend, dispersion and zoom", () => {
-    const calm = resolveMaterialEffect(resolveMaterial("liquid-glass", "light"), "light", COLORS, true);
+    const calm = resolveMaterialEffect(
+      resolveMaterial("liquid-glass", "light"),
+      "light",
+      COLORS,
+      true,
+    );
     expect(calm.uniforms).toMatchObject({ bend: 0, dispersion: 0, zoom: 1, frost: 6 });
     expect(calm.maxSampleOffset).toBe(10);
   });
@@ -189,7 +201,12 @@ describe("built-in surface and transition shaders", () => {
       "light",
       COLORS,
     );
-    expect(effect.uniforms).toMatchObject({ bend: 12, dispersion: 0.25, rimWidth: 2, rimShine: 0.6 });
+    expect(effect.uniforms).toMatchObject({
+      bend: 12,
+      dispersion: 0.25,
+      rimWidth: 2,
+      rimShine: 0.6,
+    });
   });
 
   test("a frame's corner reaches the shader as its radii, or as the capsule sentinel", () => {

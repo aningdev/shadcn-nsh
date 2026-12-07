@@ -81,13 +81,22 @@ describe("expandParadigm", () => {
     const glass = themed("m-glass", { material: "liquid-glass" });
     expect(glass.spec.surfaces.glass.material).toEqual({ kind: "liquid-glass", variant: "clear" });
     // A reading surface never wears clear glass.
-    expect(glass.spec.surfaces.overlay.material).toEqual({ kind: "liquid-glass", variant: "regular" });
+    expect(glass.spec.surfaces.overlay.material).toEqual({
+      kind: "liquid-glass",
+      variant: "regular",
+    });
     expect(glass.spec.surfaces.chrome.material).toEqual({ kind: "vibrancy", variant: "chrome" });
     expect(glass.spec.feedback.press).toMatchObject({ scale: 0.98, light: 0.35 });
-    expect(glass.spec.motion.presets.popoverEnter).toMatchObject({ fromBlur: 4, exitTiming: "fast" });
+    expect(glass.spec.motion.presets.popoverEnter).toMatchObject({
+      fromBlur: 4,
+      exitTiming: "fast",
+    });
 
     const acrylic = themed("m-acrylic", { material: "fluent-acrylic" });
-    expect(acrylic.spec.surfaces.overlay.material).toEqual({ kind: "fluent-acrylic", variant: "regular" });
+    expect(acrylic.spec.surfaces.overlay.material).toEqual({
+      kind: "fluent-acrylic",
+      variant: "regular",
+    });
     expect(acrylic.spec.surfaces.chrome.material).toEqual({ kind: "fluent-mica", variant: "base" });
     expect(acrylic.spec.feedback.press).toMatchObject({ scale: 1, light: 0 });
 
@@ -97,11 +106,15 @@ describe("expandParadigm", () => {
   });
 
   test("elevation never touches a material, and the order is elevation, material, then the rest", () => {
-    expect(expandParadigm({ elevation: "soft-shadow" }).surfaces?.overlay?.material).toBeUndefined();
+    expect(
+      expandParadigm({ elevation: "soft-shadow" }).surfaces?.overlay?.material,
+    ).toBeUndefined();
     expect(expandParadigm({ material: "vibrancy" }).surfaces?.card).toBeUndefined();
     const both = themed("both", { elevation: "flat", material: "vibrancy" });
     expect(both.spec.surfaces.overlay.material).toEqual({ kind: "vibrancy", variant: "regular" });
-    expect(both.spec.surfaces.overlay.shadow).toBe(themed("flat", { elevation: "flat" }).spec.surfaces.overlay.shadow);
+    expect(both.spec.surfaces.overlay.shadow).toBe(
+      themed("flat", { elevation: "flat" }).spec.surfaces.overlay.shadow,
+    );
   });
 
   test("maps the other axes onto the L2 fields they own", () => {
