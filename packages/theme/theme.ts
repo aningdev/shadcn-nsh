@@ -4,9 +4,9 @@
  *
  * Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
  */
-import type { ResolvedSurfaceEffect, SurfaceUniforms } from "./effects";
+import type { DynamicSurfaceUniforms, ResolvedSurfaceEffect, SurfaceUniforms } from "./effects";
 
-export type { ResolvedSurfaceEffect, SurfaceUniforms };
+export type { DynamicSurfaceUniforms, ResolvedSurfaceEffect, SurfaceUniforms };
 
 export type {
   AnyColorKey,

@@ -113,6 +113,7 @@ const RESOLVERS: ResolverMap = {
           ...(selFace?.style ?? {}),
         } satisfies ViewStyle,
         ink: resolveColor(b.selected.ink) ?? colors.primaryForeground,
+        face: selFace,
       },
       secondary: {
         style: {
@@ -120,8 +121,9 @@ const RESOLVERS: ResolverMap = {
           ...(secEdge ? edgeStyle(secEdge) : { borderColor: "transparent" }),
           boxShadow: shadeStyle,
         } satisfies ViewStyle,
+        face: secFace,
       },
-      outline: { face: outFace?.color ?? null, edge: edgeStyle(outEdge) },
+      outline: { face: outFace?.color ?? null, resolvedFace: outFace, edge: edgeStyle(outEdge) },
       outlineEdge: outEdge.borderColor,
       destructive: {
         edge: desEdge,
@@ -370,10 +372,18 @@ export interface ResolvedControlMap {
   button: {
     readonly corner: (size: "sm" | "default" | "lg") => number;
     readonly shadow: ViewStyle["boxShadow"];
-    readonly selected: { readonly style: ViewStyle; readonly ink: string };
-    readonly secondary: { readonly style: ViewStyle };
-    /** The outline button's own face (`null` bare) and its whole edge, bevel included. */
-    readonly outline: { readonly face: string | null; readonly edge: ViewStyle };
+    readonly selected: {
+      readonly style: ViewStyle;
+      readonly ink: string;
+      readonly face: ResolvedFace | null;
+    };
+    readonly secondary: { readonly style: ViewStyle; readonly face: ResolvedFace | null };
+    /** The outline button's own face (`null` bare), full resolved face, and its whole edge, bevel included. */
+    readonly outline: {
+      readonly face: string | null;
+      readonly resolvedFace: ResolvedFace | null;
+      readonly edge: ViewStyle;
+    };
     /** The outline edge's side color, for a rule or a frame drawn beside outline buttons. */
     readonly outlineEdge: string;
     readonly destructive: {

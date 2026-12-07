@@ -13,7 +13,7 @@
  * The liquid-glass bevel profile, dispersion and rim light descend from glisse (MIT, © Kelvin
  * Zhang) and the Liquid Glass reference kit (MIT). See NOTICE.
  */
-import type { StyleProp, ViewStyle } from "nsh";
+import type { AnimatedNode, StyleProp, ViewStyle } from "nsh";
 
 import { resolveFrameCorners } from "./corners";
 import type { ResolvedMaterial } from "./materials";
@@ -420,6 +420,9 @@ export type Vec4 = readonly [number, number, number, number];
 /** The uniforms a built-in surface shader reads: numbers and `vec4f` tuples by struct field name. */
 export type SurfaceUniforms = { readonly [field: string]: number | Vec4 };
 
+/** Surface uniforms with reactive `AnimatedNode` values overlaid at render time (`pressLight`, `clearMix`). */
+export type DynamicSurfaceUniforms = { readonly [field: string]: number | Vec4 | AnimatedNode };
+
 /** A surface shader ready to hand to a surface renderer (`SurfaceFrame` in `lib/surface`). */
 export interface ResolvedSurfaceEffect {
   readonly kind: SurfaceShaderKind;
@@ -644,9 +647,9 @@ export function resolveMaterialEffect(
 export function frameUniforms(
   effect: ResolvedSurfaceEffect,
   style: StyleProp<ViewStyle> | undefined,
-  extraUniforms?: SurfaceUniforms,
-): SurfaceUniforms {
-  const withCorner: SurfaceUniforms = effect.frameCorner
+  extraUniforms?: DynamicSurfaceUniforms,
+): DynamicSurfaceUniforms {
+  const withCorner: DynamicSurfaceUniforms = effect.frameCorner
     ? { ...effect.uniforms, corner: resolveFrameCorners(style) }
     : effect.uniforms;
   return extraUniforms ? { ...withCorner, ...extraUniforms } : withCorner;
