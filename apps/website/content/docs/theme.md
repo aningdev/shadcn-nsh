@@ -71,7 +71,7 @@ Read a role where it is drawn (in JSX, a `draw`, or an effect): the getters read
 
 ## Surfaces
 
-A surface is light and depth: what a layer is filled with, and how it sits above what is behind it. There are eleven, and each states the same fields in every theme — `background`, `ink`, `gradient`, `border`, `borderTop`, `borderBottom`, `shadow`, `backdropFilter`, `material` and `elevation` — either for both appearances or split into `light` and `dark`. A field a surface leaves out is not missing: it is a neutral (no gradient, no material, no shadow), and a shadow names the parts of the theme's own scale (`["edgeSurface", "sm"]`) instead of writing one, so `elevation("md")` gives the same values on its own.
+A surface is light and depth: what a layer is filled with, and how it sits above what is behind it. There are eleven, and each states the same fields in every theme — `background`, `ink`, `gradient`, `border`, `borderTop`, `borderBottom`, `shadow`, `backdropFilter`, `material`, `texture` and `elevation` — either for both appearances or split into `light` and `dark`. A field a surface leaves out is not missing: it is a neutral (no gradient, no material, no texture, no shadow), and a shadow names the parts of the theme's own scale (`["edgeSurface", "sm"]`) instead of writing one, so `elevation("md")` gives the same values on its own.
 
 | Role      | Use                                                                          |
 | --------- | ---------------------------------------------------------------------------- |
@@ -102,7 +102,18 @@ surface("accent").ink; // the ink that reads on it
 <View {...surface("overlay").platformProps} style={{ ...surface("overlay").style }} />
 ```
 
-The `material` says what the platform's material should be: `null` (every theme but the glassed ones), `glass` or `acrylic` on the `apple` and `winui` surfaces that float, or a per-platform name. The `apple` theme fills in `glass`, `overlay` and `raised` (Liquid Glass on iOS and macOS 26+), and every other surface is a flat fill with a hairline edge; the `material` theme uses Material 3 Expressive tonal surfaces, circular corners, 8/10/10% state layers, press ripple and Android elevation on raised surfaces; the `winui` theme uses WinUI 3 (Windows 11) fills and strokes, 4/8-point circular corners, Segoe UI Variable, double focus rings and Windows blur on `glass`, `overlay` and `inverse`. `nativeTheme()` from `themes/native` picks the theme of the platform the app runs on — Apple's on iOS and macOS, Material on Android, WinUI 3 on Windows, and the NSH Gallery theme everywhere else:
+The `material` is what a translucent surface is made of: `null`, or one of four foundation materials, written as its name or as a spec that picks a `variant` and tunes it.
+
+| Material         | Variants                                          | What it is                                          |
+| ---------------- | ------------------------------------------------- | --------------------------------------------------- |
+| `vibrancy`       | `ultraThin`, `thin`, `regular`, `thick`, `chrome` | A blurred, saturated backdrop for reading panels    |
+| `liquid-glass`   | `clear`, `regular`                                | Refracting glass for a decorative layer             |
+| `fluent-acrylic` | `thin`, `regular`                                 | A blurred tint with a noise grain                   |
+| `fluent-mica`    | `base`, `alt`                                     | An opaque tint for the window's frame, with no blur |
+
+A `texture` (`paper-grain`, `specular-rim`) is paint on a surface, not a material. A control slot that takes a face can borrow a surface's material by naming the surface: `{ surface: "glass" }`. A reading panel (`overlay`, `modal`, `inverse`) keeps a `fallbackOpacity` of at least 0.75 and never uses `liquid-glass` `clear`.
+
+The `apple` theme uses `vibrancy` on `raised`, `overlay`, `modal` and `inverse` and Liquid Glass on `glass` (the system's own on iOS and macOS 26+); the `material` theme uses Material 3 Expressive tonal surfaces, circular corners, 8/10/10% state layers, press ripple and Android elevation on raised surfaces; the `winui` theme uses WinUI 3 (Windows 11) fills and strokes, 4/8-point circular corners, Segoe UI Variable, double focus rings and `fluent-acrylic` on `glass`, `overlay`, `modal` and `inverse`. `nativeTheme()` from `themes/native` picks the theme of the platform the app runs on — Apple's on iOS and macOS, Material on Android, WinUI 3 on Windows, and the NSH Gallery theme everywhere else:
 
 ```npm
 npx shadcn-nsh@latest init --theme native
@@ -115,7 +126,7 @@ import { nativeTheme } from "./themes/native";
 selectTheme(nativeTheme());
 ```
 
-Windows' Mica is not a surface: it is the window's own `backdrop` in `nsh-desktop` (Windows 11 maps it to Mica or Acrylic, macOS to a visual effect material), set once by the app in `nsh.json` and shown through surfaces whose fill is translucent:
+The window's Mica is separate from the `fluent-mica` material: it is the window's own `backdrop` in `nsh-desktop` (Windows 11 maps it to Mica or Acrylic, macOS to a visual effect material), set once by the app in `nsh.json` and shown through surfaces whose fill is translucent:
 
 ```json
 { "window": { "backdrop": "window" } }

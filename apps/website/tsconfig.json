@@ -16,7 +16,10 @@
     "allowJs": true,
     "forceConsistentCasingInFileNames": true,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      // `packages/theme/materials.ts`, which the theme pages read, imports types from "nsh":
+      // the generated types `bun run prepare:types` writes.
+      "nsh": ["../gallery/.nsh/types/nsh/index.d.ts"]
     },
     "noEmit": true
   }

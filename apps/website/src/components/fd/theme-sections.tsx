@@ -95,7 +95,7 @@ export function ThemeIntro({ id }: { id: PaletteId }) {
         elevation, surfaces, feedback, motion and controls <code>defineTheme()</code> compiles — and
         two files that same build exports from it: <code>theme.json</code> for NSH&apos;s variables
         and <code>DESIGN.md</code> for the language in words. Which tokens there are, and what each
-        surface draws, is <a href={THEME_DOC_URL}>the Theme v5 spec on GitHub</a>; this page reads
+        surface draws, is <a href={THEME_DOC_URL}>the Theme v6 spec on GitHub</a>; this page reads
         the specs themselves.
       </p>
       <p>
