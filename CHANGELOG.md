@@ -4,6 +4,7 @@
 
 ### Changed
 
+- **Theme v6: four foundation materials, and `elevation` apart from `material`.** Surfaces are made of `vibrancy`, `liquid-glass`, `fluent-acrylic` or `fluent-mica`, each with its variants, in any theme. Breaking for a theme you wrote: the L1 `depth` axis is now `elevation` (`flat`, `hairline`, `soft-shadow`) and `material`; the material kinds `glass`, `acrylic` and `blur` and `minOpacity` are gone (use a foundation material and `fallbackOpacity`); a surface's `effect` is now `texture` (`paper-grain`, `specular-rim`). A control face written as `{ surface: "glass" }` borrows that surface's material, reduced motion keeps the static shaders, and `press.scale` may range over `[0.85, 1.10]`.
 - **Requires NSH v0.8.1.** The patch release brings performance and bug fixes with no API change (tooltips under a sidebar, `Menu`, `Listbox`, `DatePicker`, `SplitView`, `Resizable`, `Dock` and text clipping among them); `engines.nsh` now reads `v0.8.1`.
 
 ## v0.16.1 — 2026-12-04

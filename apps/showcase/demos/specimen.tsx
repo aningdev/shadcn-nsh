@@ -1,15 +1,20 @@
-// Theme Specimen: the six built-in themes beside one L1 paradigm, switched live.
+// Theme Specimen: the six built-in themes beside L1 paradigm themes (the four foundation
+// materials and one paper theme), switched live.
 // ThemeTransition has no children; it sits beside the page and watches `shown`.
 import {
   activeSpec,
   activeTheme,
   chart,
   colors,
+  control,
   defineTheme,
   isDark,
+  resolveMaterial,
   selectTheme,
   shape,
+  type FoundationMaterialKind,
   type SurfaceRole,
+  type ThemeParadigm,
 } from "@shadcn-nsh/theme";
 import { ALL_THEMES, nshGallery } from "@shadcn-nsh/theme/themes";
 import { ProgressiveBlur, ThemedSurface } from "@shadcn-nsh/ui";
@@ -28,56 +33,98 @@ import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 import { DemoCard, DemoPage, DemoRow } from "../kit";
 
 /** L1 showcase theme: hairline paper, sharp type, fluid motion, airy touch targets. */
+const PAPER_AXES = {
+  elevation: "hairline",
+  material: "none",
+  shape: "sharp",
+  stroke: "crisp",
+  motion: "fluid",
+  feedback: "underline",
+  density: "airy",
+} as const satisfies ThemeParadigm;
+
 const editorialPaper = defineTheme({
   id: "editorial-paper",
   label: "Editorial Paper",
   extends: nshGallery.spec,
-  paradigm: {
-    depth: "hairline",
-    shape: "sharp",
-    stroke: "crisp",
-    motion: "fluid",
-    feedback: "underline",
-    density: "airy",
-  },
+  paradigm: PAPER_AXES,
+  // A texture is paint on an opaque surface; it is not a material.
   surfaces: {
-    card: { effect: { kind: "paper-grain" } },
-    plate: { effect: { kind: "paper-grain" } },
+    card: { texture: { kind: "paper-grain" } },
+    plate: { texture: { kind: "paper-grain" } },
   },
 });
 
-const CHOICES = [
-  ...ALL_THEMES.map((theme) => ({ name: theme.label, theme })),
-  { name: "Editorial Paper (L1 Paradigm)", theme: editorialPaper },
-] as const;
+/** One L1 theme per foundation material; its secondary button borrows the `glass` surface. */
+function materialChoice(material: FoundationMaterialKind, label: string) {
+  const axes: ThemeParadigm = {
+    elevation: "soft-shadow",
+    material,
+    shape: "rounded",
+    stroke: "translucent",
+  };
+  const theme = defineTheme({
+    id: material,
+    label,
+    extends: nshGallery.spec,
+    paradigm: axes,
+    controls: { button: { secondary: { face: { surface: "glass" }, edge: "border" } } },
+  });
+  return { name: label, theme, axes };
+}
 
-const ROLES = ["glass", "overlay", "card", "plate"] as const satisfies readonly SurfaceRole[];
+const CHOICES = [
+  ...ALL_THEMES.map((theme) => ({ name: theme.label, theme, axes: null })),
+  materialChoice("vibrancy", "Vibrancy"),
+  materialChoice("liquid-glass", "Liquid Glass"),
+  materialChoice("fluent-acrylic", "Fluent Acrylic"),
+  materialChoice("fluent-mica", "Fluent Mica"),
+  { name: "Editorial Paper (L1 Paradigm)", theme: editorialPaper, axes: PAPER_AXES },
+];
+
+const ROLES = [
+  "chrome",
+  "glass",
+  "overlay",
+  "card",
+  "plate",
+] as const satisfies readonly SurfaceRole[];
 
 function layerOf(role: SurfaceRole) {
   const spec = activeSpec().surfaces[role];
   return { ...spec, ...(isDark() ? spec.dark : spec.light) };
 }
 
-function materialLabel(role: SurfaceRole): string {
+function materialOf(role: SurfaceRole) {
   const material = layerOf(role).material;
-  if (material == null) return "none";
-  return typeof material === "string" ? material : material.kind;
+  return material == null ? null : resolveMaterial(material, isDark() ? "dark" : "light");
 }
 
-function effectLabel(role: SurfaceRole): string {
-  return layerOf(role).effect?.kind ?? "none";
-}
-
-function opacityLabel(role: SurfaceRole): string {
-  const background = layerOf(role).background;
-  if (background == null) return "none";
-  if (typeof background !== "object") return "solid";
-  return "alpha" in background ? String(background.alpha) : "solid";
+function materialLabel(role: SurfaceRole): string {
+  const material = materialOf(role);
+  return material ? `${material.kind} ${material.variant}` : "none";
 }
 
 function optics(role: SurfaceRole): string {
-  const blur = layerOf(role).backdropFilter ?? "none";
-  return `${role}: material ${materialLabel(role)}, effect ${effectLabel(role)}, blur ${blur}, opacity ${opacityLabel(role)}`;
+  const material = materialOf(role);
+  const texture = layerOf(role).texture?.kind ?? "none";
+  return `${role}: material ${materialLabel(role)}, texture ${texture}, blur ${material?.blur ?? "none"}, fallback ${material?.fallbackOpacity ?? "none"}`;
+}
+
+/** The L1 axes a paradigm theme states; the built-in themes are written in L2. */
+function axesLine(): string {
+  const axes = CHOICES.find((choice) => choice.theme.id === activeTheme().id)?.axes;
+  if (!axes) return "L1 axes: none, written in L2";
+  return `L1 axes: ${Object.entries(axes)
+    .map(([axis, value]) => `${axis} ${value}`)
+    .join(", ")}`;
+}
+
+/** What the secondary button's face is: a plain color, or a surface and the material it carries. */
+function lensLine(): string {
+  const lens = control("button").secondary.face?.surface;
+  if (!lens) return "Control lens: color";
+  return `Control lens: ${lens.material?.kind ?? "opaque surface"}`;
 }
 
 function motionLine(): string {
@@ -87,7 +134,7 @@ function motionLine(): string {
   return `Easing: ${motion.default.easing}`;
 }
 
-/** Live theme contract: built-in themes and the Editorial Paper paradigm, read as they switch. */
+/** Live theme contract: built-in and L1 paradigm themes, read as they switch. */
 export function SpecimenDemo() {
   const title = signal("Morning edition");
   const alerts = signal(true);
@@ -100,7 +147,7 @@ export function SpecimenDemo() {
   return (
     <DemoPage title="Theme Specimen">
       <View style={{ gap: 16 }}>
-        <DemoCard title="Themes" subtitle="Six built-in themes and one L1 paradigm">
+        <DemoCard title="Themes" subtitle="Six built-in themes and five L1 paradigm themes">
           <DemoRow>
             <Each of={CHOICES} key="index">
               {(choice) => (
@@ -115,7 +162,7 @@ export function SpecimenDemo() {
             </Each>
           </DemoRow>
         </DemoCard>
-        <DemoCard title="Optical materials" subtitle="Glass, overlay, card, and plate">
+        <DemoCard title="Optical materials" subtitle="Chrome, glass, overlay, card, and plate">
           <DemoRow>
             <Each of={ROLES} key="index">
               {(role) => (
@@ -135,7 +182,7 @@ export function SpecimenDemo() {
         </DemoCard>
         <DemoCard
           title="Liquid Glass & Physics"
-          subtitle="Clear and regular glass over a saturated plate, with spring controls"
+          subtitle="The theme's materials over a saturated plate, with spring controls"
         >
           <View
             style={{
@@ -216,14 +263,16 @@ export function SpecimenDemo() {
                   role="glass"
                   style={{ flex: 1, minHeight: 112, padding: 14, borderRadius: shape.control }}
                 >
-                  <Text style={{ color: colors.foreground, fontWeight: "600" }}>glass clear</Text>
+                  <Text style={{ color: colors.foreground, fontWeight: "600" }}>
+                    {() => `glass · ${materialLabel("glass")}`}
+                  </Text>
                 </ThemedSurface>
                 <ThemedSurface
                   role="overlay"
                   style={{ flex: 1, minHeight: 112, padding: 14, borderRadius: shape.control }}
                 >
                   <Text style={{ color: colors.foreground, fontWeight: "600" }}>
-                    overlay regular
+                    {() => `overlay · ${materialLabel("overlay")}`}
                   </Text>
                 </ThemedSurface>
                 <ThemedSurface
@@ -307,9 +356,8 @@ export function SpecimenDemo() {
                 `Pointer height: ${activeSpec().metrics.height.pointer.md} Touch height: ${activeSpec().metrics.height.touch.md}`
               }
             </Text>
-            <Text style={{ color: colors.foreground }}>
-              {() => `Glass effect: ${effectLabel("glass")}`}
-            </Text>
+            <Text style={{ color: colors.foreground }}>{() => axesLine()}</Text>
+            <Text style={{ color: colors.foreground }}>{() => lensLine()}</Text>
           </View>
         </DemoCard>
       </View>

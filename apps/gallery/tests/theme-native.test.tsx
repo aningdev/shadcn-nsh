@@ -4,29 +4,31 @@ const find = (texts: string[], prefix: string) =>
   texts.find((t) => t.startsWith(prefix))?.slice(prefix.length);
 
 /**
- * `nativeTheme()` is Apple's on macOS (and iOS); selecting it puts Liquid Glass on the finishes that
- * float (`menu`, `glass`, `raised`) and leaves a card flat, and `selectTheme(null)` takes it back.
+ * `nativeTheme()` is Apple's on macOS (and iOS); selecting it puts `vibrancy` on the finishes that
+ * float (`overlay`, `raised`) and the system's Liquid Glass on `glass`, leaves a card flat, and
+ * `selectTheme(null)` takes it back.
  */
-test("nativeTheme() is apple on macOS, and its glass reaches a popover's finish", async () => {
+test("nativeTheme() is apple on macOS, and its material reaches a popover's finish", async () => {
   const app = await open("./theme-native.fixture.tsx", {
     platform: "macos",
     colorScheme: "light",
   });
   expect(find(app.texts(), "native=")).toBe("apple");
   // The build-time theme asks for no material.
-  expect(find(app.texts(), "menu=")).toBe("");
+  expect(find(app.texts(), "menu=")).toBe("none");
 
   await app.press("text:Native");
-  // Glass is the effect; the layer's fill is drawn under it as its one colour (`docs/theme.md`).
-  expect(find(app.texts(), "menu=")).toBe("glassEffect");
-  expect(find(app.texts(), "menuEffect=")).toBe("regular");
+  // A reading panel is `vibrancy`, with no refraction; only the decorative `glass` layer asks for
+  // the system's glass (`docs/theme.md`).
+  expect(find(app.texts(), "menu=")).toBe("vibrancy");
+  expect(find(app.texts(), "menuEffect=")).toBe("none");
   expect(find(app.texts(), "glassEffect=")).toBe("clear");
-  expect(find(app.texts(), "raisedEffect=")).toBe("regular");
+  expect(find(app.texts(), "raised=")).toBe("vibrancy");
   // A card stays flat: no glass keys, no platform props.
   expect(find(app.texts(), "card=")).toBe("|{}");
 
   await app.press("text:Build-time");
-  expect(find(app.texts(), "menu=")).toBe("");
+  expect(find(app.texts(), "menu=")).toBe("none");
 });
 
 test("nativeTheme() is apple on iOS too", async () => {

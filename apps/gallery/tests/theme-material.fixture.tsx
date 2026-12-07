@@ -1,4 +1,13 @@
-import { activeSpec, defineTheme, isDark, motion, selectTheme, surface } from "@shadcn-nsh/theme";
+import {
+  colors,
+  defineTheme,
+  motion,
+  parseCssColorToRgba,
+  selectTheme,
+  surface,
+  type FoundationMaterialKind,
+  type SurfaceRole,
+} from "@shadcn-nsh/theme";
 import { mount, signal, Text, View } from "nsh";
 
 import apple from "../../../packages/theme/themes/apple/index";
@@ -8,73 +17,72 @@ import solidGlass from "../../../packages/theme/themes/solid-glass/index";
 import winui from "../../../packages/theme/themes/winui/index";
 import { Button, ThemedSurface, ThemeTransition } from "../../../packages/ui";
 
-/** The three spec kinds, each stating what the platform that draws it reads. */
-const specs = defineTheme({
+/** One foundation material per role, so all four resolve side by side. */
+const lab = defineTheme({
   extends: nshGallery.spec,
-  id: "specs",
-  label: "Specs",
+  id: "lab",
+  label: "Lab",
   surfaces: {
+    // `null` drops the inherited hand-written filter, so the material's own blur is the one drawn.
     glass: {
-      // `null` drops the inherited hand-written filter, so the spec's own blur is the one drawn.
+      light: { background: "primary" },
+      dark: { background: "primary" },
       backdropFilter: null,
-      material: {
-        kind: "glass",
-        glass: "clear",
-        blur: 22,
-        saturate: 1.6,
-        minOpacity: 0.6,
-        specular: "border",
-        macos: "sidebar",
-      },
+      material: { kind: "liquid-glass", variant: "clear" },
     },
-    overlay: {
-      material: {
-        kind: "blur",
-        blur: 18,
-        saturate: 1.2,
-        minOpacity: 0.6,
-        ios: "thin",
-        macos: { blending: "behindWindow" },
-      },
-    },
-    raised: { material: { kind: "acrylic", blur: 26, saturate: 1.4, minOpacity: 0.9 } },
-    inset: {
-      // @ts-expect-error — acrylic draws the window's backdrop, so a glass style is not written on it
-      // and never read. `resolveMaterial` ignores it if it is there anyway.
-      material: { kind: "acrylic", glass: "clear" },
-    },
+    overlay: { backdropFilter: null, material: "vibrancy" },
+    raised: { backdropFilter: null, material: { kind: "fluent-acrylic", variant: "thin" } },
+    chrome: { backdropFilter: null, material: "fluent-mica" },
   },
 });
 
-/** A temporary theme whose surfaces ask for the platform's own materials, and for an elevation. */
-const glassy = defineTheme({
-  extends: nshGallery.spec,
-  id: "glassy",
-  label: "Glassy",
-  surfaces: {
-    glass: { light: { material: "glass" }, dark: { material: "acrylic" } },
-    overlay: { light: { material: "glass", elevation: 6 }, dark: { material: null } },
-    raised: { light: { material: "acrylic" }, dark: { material: null } },
-  },
-});
+/** The L1 `material` axis on its own: what each foundation material spreads over the roles. */
+const paradigm = (kind: FoundationMaterialKind, label: string) =>
+  defineTheme({
+    extends: nshGallery.spec,
+    id: kind,
+    label,
+    paradigm: { material: kind },
+  });
 
-const keys = (style: object) =>
-  Object.keys(style)
-    .filter((key) => key.startsWith("glass"))
-    .join(",");
+const themes = [
+  ["Build-time", null],
+  ["Lab", lab],
+  ["Vibrancy", paradigm("vibrancy", "Vibrancy")],
+  ["Liquid", paradigm("liquid-glass", "Liquid")],
+  ["Acrylic", paradigm("fluent-acrylic", "Acrylic")],
+  ["Mica", paradigm("fluent-mica", "Mica")],
+  ["Apple", apple],
+  ["WinUI", winui],
+  ["Solid Glass", solidGlass],
+  ["Material", material],
+] as const;
 
-const shown = signal("base");
+const ROLES = [
+  "chrome",
+  "overlay",
+  "modal",
+  "raised",
+  "glass",
+  "plate",
+] as const satisfies readonly SurfaceRole[];
 
-const effectLine = () => {
-  const effect = surface("glass").effect;
-  if (!effect) return "none";
-  return [
-    `i=${effect.uniforms.intensity}`,
-    `off=${effect.maxSampleOffset}`,
-    `shade=${effect.source.includes("fn shade(uv: vec2f) -> vec4f")}`,
-    `bd=${effect.source.includes("sample_backdrop")}`,
-    `ct=${effect.source.includes("sample_content")}`,
-  ].join(";");
+/** One surface as it reaches the view: its material, style, platform props and shader. */
+const roleLine = (role: SurfaceRole) => {
+  const { material: resolved, style, platformProps, effect } = surface(role);
+  return JSON.stringify({
+    material: resolved?.kind ?? null,
+    background: style.backgroundColor ?? null,
+    filter: style.backdropFilter ?? null,
+    glass: style.glassEffect ?? null,
+    props: platformProps,
+    effect: effect && {
+      kind: effect.kind,
+      sample: effect.sample,
+      shade: effect.source.includes("fn shade(uv: vec2f) -> vec4f"),
+      uniforms: effect.uniforms,
+    },
+  });
 };
 
 const switchLine = () => {
@@ -90,69 +98,39 @@ const switchLine = () => {
   return `${sw.kind}:${shader}`;
 };
 
-/** One spec-kind layer as it reaches the view: glass keys, filter, and platform props. */
-const kindLine = (role: "glass" | "overlay" | "raised" | "inset") => {
-  const { style, platformProps } = surface(role);
-  return [
-    style.glassEffect ?? "none",
-    String(style.backdropFilter ?? "none"),
-    JSON.stringify(platformProps),
-  ].join("|");
-};
-
-const fillAlpha = (role: "glass" | "overlay") => {
-  const spec = activeSpec().surfaces[role];
-  const layer = { ...spec, ...(isDark() ? spec.dark : spec.light) };
-  const background = layer.background;
-  if (background && typeof background === "object" && "alpha" in background) {
-    return background.alpha === undefined ? "solid" : String(background.alpha);
-  }
-  return "solid";
-};
-
-const useTheme = (id: string, theme: Parameters<typeof selectTheme>[0]) => {
-  shown.set(id);
-  selectTheme(theme);
-};
+const shown = signal("Build-time");
 
 function App() {
   return (
     <View>
-      <Text>{`glass=${keys(surface("glass").style)}`}</Text>
-      <Text>{`glassEffect=${surface("glass").style.glassEffect ?? "none"}`}</Text>
-      <Text>{`tint=${surface("glass").style.glassTintColor ?? "none"}`}</Text>
-      <Text>{`menu=${keys(surface("overlay").style)}`}</Text>
-      <Text>{`menuEffect=${surface("overlay").style.glassEffect ?? "none"}`}</Text>
-      <Text>{`glassProps=${JSON.stringify(surface("glass").platformProps)}`}</Text>
-      <Text>{`menuProps=${JSON.stringify(surface("overlay").platformProps)}`}</Text>
-      <Text>{`raisedProps=${JSON.stringify(surface("raised").platformProps)}`}</Text>
-      <Text>{`card=${keys(surface("card").style)}|${JSON.stringify(surface("card").platformProps)}`}</Text>
-      {/* The view a component draws: the props on the view, the glass keys in its style. */}
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4 }}>
+        <Each of={themes} key="index">
+          {(entry) => (
+            <Button
+              variant="ghost"
+              onPress={() => {
+                shown.set(entry()[0]);
+                selectTheme(entry()[1]);
+              }}
+            >
+              {entry()[0]}
+            </Button>
+          )}
+        </Each>
+      </View>
+      <ThemeTransition value={shown()} />
+      <ThemedSurface role="glass">
+        <Text>live</Text>
+      </ThemedSurface>
+      <Each of={ROLES} key="index">
+        {(role) => <Text>{`${role()}=${roleLine(role())}`}</Text>}
+      </Each>
+      <Text>{`primary=${JSON.stringify(parseCssColorToRgba(colors.primary))}`}</Text>
+      <Text>{`sw=${switchLine()}`}</Text>
+      {/* The view a component draws: the props on the view, the material's keys in its style. */}
       <View {...surface("overlay").platformProps} style={{ ...surface("overlay").style }}>
         <Text>panel</Text>
       </View>
-      <Text>{`fx=${effectLine()}`}</Text>
-      <Text>{`glassBlur=${String(surface("glass").style.backdropFilter ?? "none")}`}</Text>
-      <Text>{`menuBlur=${String(surface("overlay").style.backdropFilter ?? "none")}`}</Text>
-      <Text>{`glassAlpha=${fillAlpha("glass")}`}</Text>
-      <Text>{`menuAlpha=${fillAlpha("overlay")}`}</Text>
-      <Text>{`sw=${switchLine()}`}</Text>
-      <Text>{`kGlass=${kindLine("glass")}`}</Text>
-      <Text>{`kOverlay=${kindLine("overlay")}`}</Text>
-      <Text>{`kRaised=${kindLine("raised")}`}</Text>
-      <Text>{`kInset=${kindLine("inset")}`}</Text>
-      <Text>live</Text>
-      <ThemedSurface role="glass">
-        <Text>inside-glass</Text>
-      </ThemedSurface>
-      <ThemeTransition value={shown()} />
-      <Button onPress={() => selectTheme(glassy)}>Glassy</Button>
-      <Button onPress={() => useTheme("apple", apple)}>Apple</Button>
-      <Button onPress={() => useTheme("winui", winui)}>WinUI</Button>
-      <Button onPress={() => useTheme("solid-glass", solidGlass)}>Solid Glass</Button>
-      <Button onPress={() => useTheme("material", material)}>Material</Button>
-      <Button onPress={() => useTheme("specs", specs)}>Specs</Button>
-      <Button onPress={() => useTheme("base", null)}>Build-time</Button>
     </View>
   );
 }
