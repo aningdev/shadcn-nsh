@@ -29,6 +29,7 @@ import {
 import { disabledStyle } from "./lib/feedback";
 import { selectionHaptic } from "./lib/haptics";
 import { Icon, type IconSource } from "./lib/icons";
+import { motionClass } from "./lib/motion";
 import { controlSize } from "./lib/sizes";
 import { hostBackdrop } from "./lib/surface";
 import { joinClass, type Live, lookClasses, partTestID, read } from "./lib/utils";
@@ -391,6 +392,10 @@ export function TabTitle(props: {
         </View>
       </If>
       <Text
+        // The ink is the tab's, as a class: this text sets none, so it inherits the tab's and an
+        // app's `class` on the tab reaches it. Its own `transition-colors` eases that inherited
+        // ink between the resting and the chosen one (the tab's transition does not reach a text).
+        class={motionClass("colors")}
         // The tab strip is a fixed height: the text follows the system size, but only so far.
         maxFontSizeMultiplier={1.2}
         style={{
@@ -400,10 +405,6 @@ export function TabTitle(props: {
           fontSize: size() === "sm" ? 12 : 13,
           // A theme may set the selected label heavier (iOS's semibold segment title).
           fontWeight: (props.selected && control("tabs").selectedWeight) || font.weight("label"),
-          // The ink is the tab's, as a class: this text sets none, so it inherits the tab's and an
-          // app's `class` on the tab reaches it. It takes no crossfade: NSH eases no text colour a
-          // class sets (a `transition-colors` here snaps), and an ink on this text would beat the
-          // app's class — the look before the classes eased it as an animated style value.
           textDecorationLine: terminal && props.underline && props.selected ? "underline" : "none",
         }}
       >
