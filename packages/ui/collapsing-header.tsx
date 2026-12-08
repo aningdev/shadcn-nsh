@@ -14,7 +14,7 @@ import { context, effect, reduceMotion, split, Text, untracked, View } from "nsh
 
 import { alpha, colors, font, stroke, surface, terminal, TERMINAL_ROW } from "../theme";
 import { density } from "./lib/sizes";
-import { AsText, joinClass } from "./lib/utils";
+import { AsText, joinClass, lookClasses } from "./lib/utils";
 
 /** A collapsing header's heights as it draws them, and the scroll it collapses over. */
 export interface CollapsingHeaderHeights {
@@ -96,9 +96,9 @@ export function CollapsingHeader(props: CollapsingHeaderProps) {
     <CollapsingHeaderContext.Provider value={{ scroll: mine.scroll, heights, collapsed }}>
       <View
         {...rest}
-        class={mine.class}
+        class={joinClass(lookClasses(look.root(heights)).class, mine.class)}
         classList={mine.classList}
-        style={[look.root(heights), mine.style ?? null]}
+        style={[lookClasses(look.root(heights)).style, mine.style ?? null]}
       >
         {props.children}
       </View>
@@ -147,7 +147,10 @@ export function CollapsingHeaderBackdrop(props: CollapsingHeaderBackdropProps) {
       >
         {props.children}
       </View>
-      <View style={look.cover(state.collapsed)} />
+      <View
+        class={lookClasses(look.cover(state.collapsed)).class}
+        style={lookClasses(look.cover(state.collapsed)).style}
+      />
     </>
   );
 }
@@ -168,7 +171,12 @@ export function CollapsingHeaderDescription(props: CollapsingHeaderDescriptionPr
       classList={props.classList}
       style={[look.description(state.collapsed, state.heights), props.style ?? null]}
     >
-      <AsText style={look.descriptionText()}>{props.children}</AsText>
+      <AsText
+        class={lookClasses(look.descriptionText()).class}
+        style={lookClasses(look.descriptionText()).style}
+      >
+        {props.children}
+      </AsText>
     </View>
   );
 }
@@ -207,9 +215,12 @@ export function CollapsingHeaderTitle(props: CollapsingHeaderTitleProps) {
   return (
     <Text
       {...rest}
-      class={joinClass(look.titleClass, mine.class)}
+      class={joinClass(
+        look.titleClass,
+        joinClass(lookClasses(look.title(state.collapsed)).class, mine.class),
+      )}
       classList={mine.classList}
-      style={[look.title(state.collapsed), mine.style ?? null]}
+      style={[lookClasses(look.title(state.collapsed)).style, mine.style ?? null]}
     >
       {props.children}
     </Text>

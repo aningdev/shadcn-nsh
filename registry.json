@@ -79,6 +79,11 @@
           "target": "lib/ui/runtime/colors.ts"
         },
         {
+          "path": "packages/theme/runtime/platform-chrome.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/runtime/platform-chrome.ts"
+        },
+        {
           "path": "packages/theme/runtime/metrics.ts",
           "type": "registry:lib",
           "target": "lib/ui/runtime/metrics.ts"
@@ -1738,7 +1743,7 @@
       "type": "registry:ui",
       "title": "SplitView",
       "description": "Columns of navigation stacks, with the column header and the sidebar button in the theme's look.",
-      "registryDependencies": ["icons", "surface", "theme", "tooltip"],
+      "registryDependencies": ["icons", "surface", "theme", "tooltip", "utils"],
       "files": [
         {
           "path": "packages/ui/split-view.tsx",
@@ -1817,7 +1822,7 @@
       "type": "registry:ui",
       "title": "TitleBar",
       "description": "The bar that drags a desktop window, the window buttons a frameless one draws for itself, and the edges that resize it.",
-      "registryDependencies": ["i18n", "icons", "motion", "theme"],
+      "registryDependencies": ["i18n", "icons", "motion", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/title-bar.tsx",

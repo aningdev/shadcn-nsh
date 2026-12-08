@@ -86,7 +86,7 @@ ResizablePanelGroup
 
 `ResizablePanelGroup` draws its handles: the hairline across the boundary, and a thumb that grows under the pointer and while dragged. Every prop of [`nsh/base` ResizablePanelGroup](https://nsh.dev/elements/resizable) passes through.
 
-A line drawn elsewhere — beside the group, or between panes of the app's own — is `dividerLine(thickness)`: `Separator`'s hairline (`stroke.hairline` in the theme's `border` color) on the `width`, `height` or `flexBasis` axis. `handleThumb()` returns the grip's class, for a handle the app lays out itself.
+A line drawn elsewhere — beside the group, or between panes of the app's own — is `dividerLine(thickness)`: `Separator`'s hairline (`stroke.hairline` in the theme's `border` color) on the `width`, `height` or `flexBasis` axis. It returns the line's `class` (the color, so the app's own class after it restyles the line) and its `style` (the thickness); spread the style and join the class on the view. `handleThumb()` returns the grip's class, for a handle the app lays out itself.
 
 | Part                  | Props | Description                                              |
 | --------------------- | ----- | -------------------------------------------------------- |

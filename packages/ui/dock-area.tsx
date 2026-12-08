@@ -23,7 +23,7 @@ import {
 import { colors, feedback, font, stroke, surface, terminal } from "../theme";
 import { pressedClass } from "./lib/feedback";
 import { motionClass } from "./lib/motion";
-import { joinClass } from "./lib/utils";
+import { joinClass, lookClasses } from "./lib/utils";
 import { dividerLine, handleThumb, RESIZE_HANDLE_LABEL } from "./resizable";
 
 /** A dock's labels — a tab's title, a dragged chip's, an empty area's, the close cross: the body role
@@ -175,9 +175,12 @@ export function DockDragPreview(props: {
   return (
     <View
       {...rest}
-      class={joinClass("border-border rounded-(--radius-md) border px-3 py-1.5", props.class)}
+      class={joinClass(
+        "border-border rounded-(--radius-md) border px-3 py-1.5",
+        joinClass(lookClasses(surface("raised").style).class, props.class),
+      )}
       classList={props.classList}
-      style={[surface("raised").style, props.style ?? null]}
+      style={[lookClasses(surface("raised").style).style, props.style ?? null]}
     >
       <Text class="text-foreground font-medium" style={dockLabel()}>
         {props.title}
@@ -228,13 +231,13 @@ export function DockArea(props: DockAreaProps) {
       groupClass={joinClass(dockClasses.groupClass, props.groupClass)}
       groupStyle={props.groupStyle}
       tabBarClass={joinClass(dockClasses.tabBarClass, props.tabBarClass)}
-      tabBarStyle={[dockTabBarEdge(), props.tabBarStyle ?? null]}
+      tabBarStyle={[lookClasses(dockTabBarEdge()).style, props.tabBarStyle ?? null]}
       tabClass={joinClass(dockClasses.tabClass, props.tabClass)}
       tabStyle={props.tabStyle}
       contentClass={joinClass(dockClasses.contentClass, props.contentClass)}
       contentStyle={props.contentStyle}
-      handleClass={props.handleClass}
-      handleStyle={[dividerLine("flexBasis"), props.handleStyle ?? null]}
+      handleClass={joinClass(dividerLine("flexBasis").class, props.handleClass)}
+      handleStyle={[dividerLine("flexBasis").style, props.handleStyle ?? null]}
       handleThumbClass={joinClass(dockClasses.handleThumbClass, props.handleThumbClass)}
       handleThumbStyle={props.handleThumbStyle}
       dockClass={joinClass(dockClasses.dockClass, props.dockClass)}
@@ -285,14 +288,17 @@ const dockTabCloseClass = (): string =>
 /**
  * A `DockArea`'s parts (spread it): groups and docks on the inset, a tab
  * bar (its tabs drawn by `DockTab`, a margin apart: they scroll in a row of
- * their own, which the bar's `gap` does not space; its edge and the handles'
- * hairlines are styles, `dockTabBarEdge` and `dividerLine`), the handles' thumbs, a drop target edged and tinted in the brand color, the
+ * their own, which the bar's `gap` does not space; its edge's colour is a class
+ * (`dockTabBarEdge` through `lookClasses`), the handles' hairlines classes too,
+ * `dividerLine`), the handles' thumbs, a drop target edged and tinted in the brand color, the
  * compact presentation's drawer and sheet on the card's surface over the
  * theme's `scrim`, every modal's backdrop.
  */
 const dockClasses = {
   groupClass: "flex-1 bg-muted",
-  tabBarClass: "flex-row",
+  get tabBarClass(): string {
+    return joinClass("flex-row", lookClasses(dockTabBarEdge()).class);
+  },
   tabClass: "group ml-1 first:ml-0",
   contentClass: "flex-1",
   get handleThumbClass(): string {
