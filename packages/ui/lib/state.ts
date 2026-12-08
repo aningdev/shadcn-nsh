@@ -25,7 +25,7 @@ export type ChangeSource =
  * has `reason: "none"` and no `source` — it will carry the reason once `nsh/base` reports one.
  */
 export type ChangeDetails<Reason extends string = string> = {
-  /** Why it changed, like `"close-press"`. `"none"` when `nsh/base` reported it without saying why. */
+  /** Why it changed, like `"triggerPress"`; `"none"` when `nsh/base` reported it without saying why. */
   reason: Reason | "none";
   /** How the user caused it. Left out when only `nsh/base` reported the change. */
   source?: ChangeSource;
