@@ -1,6 +1,11 @@
 import { describe, expect, test } from "bun:test";
 
-import { resolveMaterial } from "../materials";
+import {
+  DECORATIVE_MATERIALS,
+  isDecorativeMaterial,
+  presetReadability,
+  resolveMaterial,
+} from "../materials";
 import { defineTheme, type MaterialSpec, type SurfaceLayer, type SurfaceMaterial } from "../schema";
 import { baseSpec } from "../themes/nsh-gallery";
 
@@ -130,5 +135,48 @@ describe("MaterialSpec", () => {
     expect(() => resolveMaterial("vibrancy", "light")).toThrow("Unknown material preset");
     // @ts-expect-error — channels take no vendor kind.
     layer({ kind: "vibrancy" });
+  });
+});
+
+describe("decorative presets", () => {
+  test("every decorative id is a preset with channels, and system ids are not decorative", () => {
+    expect(DECORATIVE_MATERIALS).toHaveLength(10);
+    for (const id of DECORATIVE_MATERIALS) {
+      expect(isDecorativeMaterial(id)).toBe(true);
+      expect(resolveMaterial(id, "dark").preset).toBe(id);
+    }
+    expect(isDecorativeMaterial("vibrancy/thin")).toBe(false);
+  });
+
+  test("channels follow the design values", () => {
+    expect(resolveMaterial("frosted", "dark")).toMatchObject({
+      fill: "#FFFFFF59",
+      backdrop: { blur: 24, saturate: 1.4 },
+      edge: "#FFFFFF8C",
+    });
+    expect(resolveMaterial("liquid", "dark").sheen).toHaveLength(3);
+    expect(resolveMaterial("smoked", "light")).toMatchObject({ fill: "#14141473", ink: "#F5F5F5" });
+    expect(resolveMaterial("chrome-metal", "light")).toMatchObject({ backdrop: null, blur: 0 });
+    // Following presets differ by mode; fixed ones do not.
+    expect(resolveMaterial("satin", "light").fill).not.toBe(resolveMaterial("satin", "dark").fill);
+    expect(resolveMaterial("satin", "dark").ink).toBe("#1A1A1A");
+    expect(resolveMaterial("amber", "light").fill).toBe(resolveMaterial("amber", "dark").fill);
+  });
+
+  test("readability is computed from the channels", () => {
+    // Opaque metals: live equals the fallback path.
+    const aluminium = presetReadability("aluminium", "light");
+    expect(aluminium.live).toBeCloseTo(aluminium.fallback, 5);
+    expect(aluminium.readable).toBe(true);
+    // A dark band in the chrome stops takes the dark ink under 4.5.
+    expect(presetReadability("chrome-metal", "light").readable).toBe(false);
+    // Blur >= 12 rescues a low live ratio, but only when the fallback path reads.
+    const smoked = presetReadability("smoked", "dark");
+    expect(smoked.live).toBeLessThan(4.5);
+    expect(smoked.blur).toBeGreaterThanOrEqual(12);
+    expect(smoked.readable).toBe(true);
+    // White glass with light ink cannot read on white in dark mode.
+    expect(presetReadability("frosted", "dark").readable).toBe(false);
+    expect(presetReadability("frosted", "light").readable).toBe(true);
   });
 });

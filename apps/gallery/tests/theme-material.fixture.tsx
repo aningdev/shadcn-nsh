@@ -5,6 +5,7 @@ import {
   parseCssColorToRgba,
   selectTheme,
   surface,
+  type DecorativeMaterialId,
   type FoundationMaterialKind,
   type SurfaceRole,
 } from "@shadcn-nsh/theme";
@@ -85,6 +86,18 @@ const roleLine = (role: SurfaceRole) => {
   });
 };
 
+/** A decorative material laid over a role: what it paints, as it reaches the view. */
+const decorativeLine = (id: DecorativeMaterialId) => {
+  const { style, ink } = surface("card", { material: id });
+  return JSON.stringify({
+    background: style.backgroundColor ?? null,
+    image: style.backgroundImage ?? null,
+    filter: style.backdropFilter ?? null,
+    border: style.borderColor ?? null,
+    ink,
+  });
+};
+
 const switchLine = () => {
   const sw = motion.themeSwitch;
   const shader =
@@ -127,6 +140,14 @@ function App() {
       </Each>
       <Text>{`primary=${JSON.stringify(parseCssColorToRgba(colors.primary))}`}</Text>
       <Text>{`sw=${switchLine()}`}</Text>
+      {/* `ThemedSurface`'s `material`: a decorative preset over the card role. */}
+      <ThemedSurface role="card" material="smoked" testID="material-smoked">
+        <Text>{`smoked=${decorativeLine("smoked")}`}</Text>
+      </ThemedSurface>
+      <ThemedSurface role="card" material="chrome-metal" testID="material-chrome-metal">
+        <Text>{`chrome-metal=${decorativeLine("chrome-metal")}`}</Text>
+      </ThemedSurface>
+      <Text>{`pearl=${decorativeLine("pearl")}`}</Text>
       {/* The view a component draws: the props on the view, the material's keys in its style. */}
       <View {...surface("overlay").platformProps} style={{ ...surface("overlay").style }}>
         <Text>panel</Text>

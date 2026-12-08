@@ -127,6 +127,7 @@ export {
   resolveFaceExpr,
   surface,
   surfaceBody,
+  type SurfaceOptions,
   surfaceBorderWidth,
   surfaceHasEdgeLine,
   surfaceIsTranslucent,

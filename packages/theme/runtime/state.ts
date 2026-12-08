@@ -101,6 +101,7 @@ interface Memo {
   readonly charts: Map<number, string>;
   readonly surfaces: Map<SurfaceRole, ResolvedSurface>;
   readonly bodies: Map<SurfaceRole, ResolvedSurface>;
+  readonly materialSurfaces: Map<string, ResolvedSurface>;
   readonly shadows: Map<SurfaceRole, ViewStyle["boxShadow"]>;
   readonly edgeFlags: Map<SurfaceRole, boolean>;
   readonly translucentFlags: Map<SurfaceRole, boolean>;
@@ -121,6 +122,7 @@ const newMemo = (): Memo => ({
   charts: new Map(),
   surfaces: new Map(),
   bodies: new Map(),
+  materialSurfaces: new Map(),
   shadows: new Map(),
   edgeFlags: new Map(),
   translucentFlags: new Map(),

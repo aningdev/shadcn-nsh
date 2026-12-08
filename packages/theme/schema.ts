@@ -175,8 +175,25 @@ export type MacOsBackdropSpec =
  */
 export type FoundationMaterialKind = "vibrancy" | "liquid-glass" | "fluent-acrylic" | "fluent-mica";
 
-/** The built-in system presets (`packages/theme/materials.ts`), `<family>/<tier>`. */
+/**
+ * The built-in decorative presets an app may lay over a surface (`ThemedSurface`'s `material`,
+ * `surface(role, { material })`): translucent looks and two opaque metals. Not system materials.
+ */
+export type DecorativeMaterialId =
+  | "clear"
+  | "frosted"
+  | "liquid"
+  | "satin"
+  | "smoked"
+  | "amber"
+  | "pearl"
+  | "obsidian"
+  | "chrome-metal"
+  | "aluminium";
+
+/** The built-in presets (`packages/theme/materials.ts`): system ones are `<family>/<tier>`, then the decorative ids. */
 export type MaterialPresetId =
+  | DecorativeMaterialId
   | "vibrancy/ultraThin"
   | "vibrancy/thin"
   | "vibrancy/regular"
@@ -275,6 +292,12 @@ export interface MaterialBackdrop {
   readonly blur: number;
   /** Saturation multiplier (`1.8` is `saturate(180%)`). */
   readonly saturate?: number;
+  /**
+   * Blur by exactly `blur` points, untinted, instead of the platform's blur material. On macOS and
+   * iOS a plain `backdropFilter` is a system material (grey, with a fixed radius); a masked one is a
+   * plain blur of that radius, so an opaque mask turns the material off. Clear glass needs it.
+   */
+  readonly exact?: boolean;
 }
 
 /**

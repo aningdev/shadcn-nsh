@@ -1,4 +1,10 @@
-import { resolveMaterial } from "../../packages/theme/materials";
+import {
+  DECORATIVE_MATERIALS,
+  READABLE_BLUR,
+  presetReadability,
+  resolveMaterial,
+  type PresetReadability,
+} from "../../packages/theme/materials";
 /**
  * WCAG 2.2 contrast & fill-separation checks across all Theme v5 themes (`light` and `dark`).
  *
@@ -256,8 +262,16 @@ export function themePairs(entry: AppTheme, mode: Mode): Result[] {
   return results;
 }
 
-/** A material blurring at least this much (points) is read as live-blurred: the backdrop cannot show through legibly. */
-export const READABLE_BLUR = 12;
+export { READABLE_BLUR };
+
+export type PresetReport = PresetReadability & { id: string; mode: Mode };
+
+/** Readability of every decorative preset in both modes (the theme's roles do not apply to them). */
+export function presetReadabilityReport(): PresetReport[] {
+  return DECORATIVE_MATERIALS.flatMap((id) =>
+    (["light", "dark"] as const).map((mode) => ({ id, mode, ...presetReadability(id, mode) })),
+  );
+}
 
 export type MaterialReadability = {
   theme: string;
@@ -455,6 +469,13 @@ export function checkContrast(themes?: readonly string[]): {
           `theme:contrast: ${m.theme} ${m.mode} surface.${m.role}: fallback ${m.fallback.toFixed(2)}, live ${m.live.toFixed(2)}, blur ${m.blur}, readable=${m.readable}`,
         );
       }
+    }
+  }
+  if (!themes) {
+    for (const p of presetReadabilityReport()) {
+      log.push(
+        `theme:contrast: material ${p.id} ${p.mode}: fallback ${p.fallback.toFixed(2)}, live ${p.live.toFixed(2)}, blur ${p.blur}, readable=${p.readable}`,
+      );
     }
   }
   const stale = pool.flatMap((t) =>

@@ -535,4 +535,58 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     expect(s1).toEqual({ padding: 8, gap: 8 });
     expect(Object.isFrozen(s1)).toBe(true);
   });
+
+  test("a decorative material paints its fill, edge, sheen and ink over the role", () => {
+    const smoked = surface("card", { material: "smoked" });
+    expect(smoked.style.backgroundColor).toMatch(/^rgba\(20, 20, 20, 0\.4/);
+    expect(smoked.style.backdropFilter).toBe("blur(16px) saturate(120%)");
+    expect(smoked.style.borderColor).toBe("#FFFFFF24");
+    expect(smoked.style.borderWidth).toBe(stroke.hairline);
+    expect(smoked.ink).toBe("#F5F5F5");
+    // The role keeps its own shadow and corner; the material only replaces what it states.
+    expect(smoked.style.boxShadow).toBe(surface("card").style.boxShadow);
+    expect(surface("card", { material: "smoked" })).toBe(smoked);
+
+    const clear = surface("card", { material: "clear" });
+    expect(clear.style.boxShadow).toContain("inset 0 1px 0 #FFFFFF");
+    expect(clear.ink).toBe(surface("card").ink);
+  });
+
+  test("a following preset has a value per mode; a fixed one ignores the mode", () => {
+    const light = surface("card", { material: "frosted" }).style.backgroundColor;
+    const lightSmoked = surface("card", { material: "smoked" }).style.backgroundColor;
+    colorSchemeSig.set("dark");
+    const dark = surface("card", { material: "frosted" }).style.backgroundColor;
+    expect(light).not.toBe(dark);
+    expect(surface("card", { material: "smoked" }).style.backgroundColor).toBe(lightSmoked);
+  });
+
+  test("gradient presets paint backgroundImage, repeating layers included", () => {
+    const pearl = surface("card", { material: "pearl" });
+    expect(pearl.style.backgroundImage).toContain("linear-gradient(140deg, #FFFFFFA6");
+    expect(pearl.style.backgroundImage).toContain("#ECE8F459 45%");
+    expect(pearl.ink).toBe("#1A1A1A");
+    // tintAlpha 0: the gradient is the whole fill, the role's background does not tint it.
+    expect(pearl.style.backgroundColor).toMatch(/, 0\)$/);
+
+    const aluminium = surface("card", { material: "aluminium" });
+    expect(aluminium.style.backgroundImage).toContain(
+      "repeating-linear-gradient(90deg, #FFFFFF14 0 1px, transparent 1px 3px)",
+    );
+    expect(aluminium.style.backgroundImage).toContain("linear-gradient(180deg, #D9D9D6");
+    // An opaque metal draws no blur.
+    expect(aluminium.style.backdropFilter).toBeUndefined();
+  });
+
+  test("where the OS cannot blur a decorative fill is raised to its fallbackOpacity", () => {
+    platformMock.os = "android";
+    try {
+      selectTheme(null);
+      const frosted = surface("card", { material: "frosted" });
+      expect(frosted.style.backdropFilter).toBeUndefined();
+      expect(frosted.style.backgroundColor).toMatch(/, 0\.7\)$/);
+    } finally {
+      platformMock.os = "macos";
+    }
+  });
 });

@@ -113,6 +113,27 @@ The `material` is what a translucent surface is made of: `null`, or one of four 
 
 A `texture` (`paper-grain`, `specular-rim`) is paint on a surface, not a material. A control slot that takes a face can borrow a surface's material by naming the surface: `{ surface: "glass" }`. A reading panel (`overlay`, `modal`, `inverse`) keeps a `fallbackOpacity` of at least 0.75 and never uses `liquid-glass` `clear`.
 
+### Decorative materials
+
+An app can lay one of ten built-in looks over a role's surface with `ThemedSurface`'s `material` prop, or with `surface(role, { material })` where it reads the surface itself. The material replaces the role's fill, edge, sheen, blur and ink; the role keeps its corner, shadow and elevation. Library components use roles only.
+
+```tsx
+<ThemedSurface role="card" material="frosted">
+  <Text style={{ color: surface("card", { material: "frosted" }).ink }}>Frosted</Text>
+</ThemedSurface>
+```
+
+| Preset                                | Class                         | What it is                                                                                                                        |
+| ------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `clear`, `frosted`, `liquid`, `satin` | translucent, follows the mode | White glass: a faint wash with a lit edge, a frosted pane, a pane with three inner lights, a cream satin (dark ink in both modes) |
+| `smoked`, `amber`                     | translucent, fixed            | A dark tint and a warm tint, each with its own ink                                                                                |
+| `pearl`, `obsidian`                   | translucent, fixed            | A light and a dark gradient pane, each with its own ink                                                                           |
+| `chrome-metal`, `aluminium`           | metal, opaque                 | Banded chrome and brushed aluminium: gradient layers, no blur                                                                     |
+
+A preset that follows the mode states a value per appearance: its light fill is the same white a little stronger, because a white wash does nothing on a light page at the dark value. A fixed preset states its own `ink` and ignores the mode; read it from `surface(role, { material }).ink`. The blur of a decorative preset is exactly its radius, untinted (`backdrop.exact`), so a clear pane stays clear on macOS and iOS instead of turning into the system's grey blur material.
+
+Each preset carries a computed `readable` flag: its ink on the fill raised to `fallbackOpacity` and at its own alpha, over pure black and pure white, must reach 4.5, or the blur must be at least 12 points for the live case. `presetReadability(id, mode)` returns it and `bun run theme:contrast` prints it. The glass looks with a light ink on a pale fill (`frosted`, `clear`, `liquid` in the dark) and the banded `chrome-metal` are not readable; use them for decoration, not for text.
+
 The `apple` theme uses `vibrancy` on `raised`, `overlay`, `modal` and `inverse` and Liquid Glass on `glass` (the system's own on iOS and macOS 26+); the `material` theme uses Material 3 Expressive tonal surfaces, circular corners, 8/10/10% state layers, press ripple and Android elevation on raised surfaces; the `winui` theme uses WinUI 3 (Windows 11) fills and strokes, 4/8-point circular corners, Segoe UI Variable, double focus rings and `fluent-acrylic` on `glass`, `overlay`, `modal` and `inverse`. `nativeTheme()` from `themes/native` picks the theme of the platform the app runs on — Apple's on iOS and macOS, Material on Android, WinUI 3 on Windows, and the NSH Gallery theme everywhere else:
 
 ```npm

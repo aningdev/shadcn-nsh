@@ -169,3 +169,34 @@ test("built-in themes expose their materials, textures and theme-switch shader",
   expect(find(app, "sw=")).toBe("radial-wipe:shader");
   expect(app.texts()).toContain("live");
 });
+
+test("ThemedSurface material lays a decorative preset over the role", async () => {
+  const app = await launch();
+  const line = (name: string) =>
+    JSON.parse(find(app, `${name}=`)) as {
+      background: string | null;
+      image: string | null;
+      filter: string | null;
+      border: string | null;
+      ink: string;
+    };
+
+  // A translucent preset: its fill, its exact blur, its edge and its fixed ink.
+  const smoked = line("smoked");
+  expect(smoked.background).toMatch(/^rgba\(20, 20, 20, 0\.4/);
+  expect(smoked.filter).toBe("blur(16px) saturate(120%)");
+  expect(smoked.border).toBe("#FFFFFF24");
+  expect(smoked.ink).toBe("#F5F5F5");
+
+  // An opaque metal: gradient layers, no blur.
+  const chrome = line("chrome-metal");
+  expect(chrome.image).toContain("linear-gradient(180deg, #F7F7F5");
+  expect(chrome.filter).toBe(null);
+
+  // A gradient fill with a tint of zero is the gradient alone.
+  expect(line("pearl").image).toContain("linear-gradient(140deg");
+
+  // The views themselves are in the tree.
+  await app.waitFor("id:material-smoked");
+  await app.waitFor("id:material-chrome-metal");
+});

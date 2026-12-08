@@ -19,6 +19,7 @@ import {
   TERMINAL_COLUMN,
   TERMINAL_GAP,
   TERMINAL_ROW,
+  type DecorativeMaterialId,
   type DynamicSurfaceUniforms,
   type ResolvedSurface,
   type SurfaceRole,
@@ -303,6 +304,12 @@ export function buttonMaterial(
 export interface ThemedSurfaceProps {
   /** Semantic surface the view paints (`surface(role)`). */
   readonly role: SurfaceRole;
+  /**
+   * A decorative material laid over the role (`"frosted"`, `"smoked"`, `"chrome-metal"`, ...): its
+   * fill, edge, sheen and blur replace the role's material; the role keeps its corner, shadow and
+   * elevation. A fixed-ink preset's text colour is `surface(role, { material }).ink`. Library components use roles only; this is for an app's own surfaces.
+   */
+  readonly material?: DecorativeMaterialId;
   /** Extra classes on the view. */
   readonly class?: string;
   /** Tailwind classes toggled on the view. */
@@ -324,13 +331,14 @@ export interface ThemedSurfaceProps {
 export function ThemedSurface(props: ThemedSurfaceProps) {
   // Read once in the body (`check:ui`); the frame follows `surface(role)` across theme switches.
   const kids = props.children;
+  const look = () => surface(props.role, { material: props.material });
   return (
     <SurfaceFrame
-      look={surface(props.role)}
+      look={look()}
       testID={props.testID}
       class={props.class}
       classList={props.classList}
-      style={[surface(props.role).style, props.style ?? null]}
+      style={[look().style, props.style ?? null]}
     >
       {kids}
     </SurfaceFrame>

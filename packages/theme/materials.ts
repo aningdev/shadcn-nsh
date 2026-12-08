@@ -3,6 +3,7 @@
 // to change.
 import type { BackdropMaterial, MacOsBackdrop, WindowsBackdropMaterial } from "nsh";
 
+import { parseCssColorToRgba } from "./effects";
 import type {
   IosBackdropMaterial,
   LiquidGlassOpticsSpec,
@@ -12,6 +13,8 @@ import type {
   MaterialGrain,
   MaterialPresetId,
   ColorExpr,
+  DecorativeMaterialId,
+  GradientSpec,
   MaterialSpec,
   Mode,
   ModeOrFlat,
@@ -217,6 +220,171 @@ function mica(
   };
 }
 
+/** The ink a fixed preset carries, in the two tones the decorative presets use. */
+const INK_LIGHT = "#F5F5F5";
+const INK_DARK = "#1A1A1A";
+
+/** Light-on-light and dark-on-dark glass use white; "following" presets pick a value per mode. */
+const white = (alpha: string) => `#FFFFFF${alpha}`;
+
+/**
+ * Decorative presets: looks an app lays over a role's surface (`ThemedSurface`'s `material`).
+ * "Following" presets (`clear`, `frosted`, `liquid`, `satin`) have no ink of their own and follow
+ * light and dark. Their dark values are the white-on-dark-page design values; their light values
+ * keep the same white tint a little stronger (a white wash does nothing on a light page at the
+ * dark alpha) and the same white edge and sheen. "Fixed" presets carry their own `ink` and ignore
+ * the mode. `chrome-metal` and `aluminium` are opaque metals.
+ */
+const DECORATIVE: Readonly<Record<DecorativeMaterialId, PresetDef>> = {
+  clear: {
+    spec: {
+      fill: { light: white("1F"), dark: white("0A") },
+      backdrop: { blur: 2, exact: true },
+      edge: "#FFFFFFB3",
+      sheen: [{ y: 1, blur: 0, color: "#FFFFFF" }],
+      fallbackOpacity: 0.5,
+    },
+    platform: {},
+  },
+  frosted: {
+    spec: {
+      fill: { light: white("A6"), dark: white("59") },
+      backdrop: { blur: 24, saturate: 1.4, exact: true },
+      edge: "#FFFFFF8C",
+      fallbackOpacity: 0.7,
+    },
+    platform: {},
+  },
+  liquid: {
+    spec: {
+      fill: { light: white("26"), dark: white("0F") },
+      backdrop: { blur: 4, saturate: 1.8, exact: true },
+      sheen: [
+        { y: 2, blur: 1, color: "#FFFFFFE6" },
+        { y: -2, blur: 1, color: "#FFFFFF59" },
+        { y: 0, blur: 28, color: "#FFFFFF59" },
+      ],
+      fallbackOpacity: 0.5,
+    },
+    platform: {},
+  },
+  satin: {
+    spec: {
+      fill: { light: "#FAF9F6BF", dark: "#FAF9F68C" },
+      backdrop: { blur: 48, exact: true },
+      edge: "#FFFFFF66",
+      // A cream paper: its text is dark in both modes.
+      ink: INK_DARK,
+      fallbackOpacity: 0.85,
+    },
+    platform: {},
+  },
+  smoked: {
+    spec: {
+      fill: "#14141473",
+      backdrop: { blur: 16, saturate: 1.2, exact: true },
+      edge: "#FFFFFF24",
+      ink: INK_LIGHT,
+      fallbackOpacity: 0.8,
+    },
+    platform: {},
+  },
+  amber: {
+    spec: {
+      fill: "#E5522B38",
+      backdrop: { blur: 18, saturate: 1.6, exact: true },
+      edge: "#FFFFFF59",
+      ink: INK_LIGHT,
+      fallbackOpacity: 0.75,
+    },
+    platform: {},
+  },
+  pearl: {
+    spec: {
+      fill: [
+        {
+          type: "linear",
+          angle: 140,
+          stops: [{ color: "#FFFFFFA6" }, { color: "#ECE8F459", at: 0.45 }, { color: "#E8F2EE73" }],
+        },
+      ],
+      tintAlpha: 0,
+      backdrop: { blur: 28, exact: true },
+      ink: INK_DARK,
+      fallbackOpacity: 0.85,
+    },
+    platform: {},
+  },
+  obsidian: {
+    spec: {
+      fill: [
+        {
+          type: "linear",
+          angle: 165,
+          stops: [{ color: "#FFFFFF29" }, { color: "#0A0A0AB8", at: 0.4 }],
+        },
+      ],
+      tintAlpha: 0,
+      backdrop: { blur: 10, exact: true },
+      sheen: [{ y: 1, blur: 0, color: "#FFFFFF59" }],
+      ink: INK_LIGHT,
+      fallbackOpacity: 0.85,
+    },
+    platform: {},
+  },
+  "chrome-metal": {
+    spec: {
+      fill: [
+        {
+          type: "linear",
+          angle: 180,
+          stops: [
+            { color: "#F7F7F5" },
+            { color: "#9C9B97", at: 0.36 },
+            { color: "#EDEDEA", at: 0.5 },
+            { color: "#55544F", at: 0.64 },
+            { color: "#D4D3CF" },
+          ],
+        },
+      ],
+      backdrop: null,
+      sheen: [{ y: 1, blur: 0, color: "#FFFFFF" }],
+      ink: INK_DARK,
+    },
+    platform: {},
+  },
+  aluminium: {
+    spec: {
+      fill: [
+        {
+          type: "linear",
+          repeating: true,
+          angle: 90,
+          stops: [
+            { color: "#FFFFFF14", at: [0, 1] },
+            { color: "transparent", at: [1, 3] },
+          ],
+        },
+        {
+          type: "linear",
+          angle: 180,
+          stops: [{ color: "#D9D9D6" }, { color: "#B7B6B2", at: 0.55 }, { color: "#CFCECA" }],
+        },
+      ],
+      backdrop: null,
+      ink: INK_DARK,
+    },
+    platform: {},
+  },
+};
+
+/** The decorative preset ids, in the order a gallery lists them. */
+export const DECORATIVE_MATERIALS = Object.keys(DECORATIVE) as readonly DecorativeMaterialId[];
+
+export function isDecorativeMaterial(value: unknown): value is DecorativeMaterialId {
+  return typeof value === "string" && Object.hasOwn(DECORATIVE, value);
+}
+
 /** The system presets, `<family>/<tier>`: the numbers of the platform's own materials. */
 export const MATERIAL_PRESETS: Readonly<Record<MaterialPresetId, PresetDef>> = {
   "vibrancy/ultraThin": vibrancy("ultraThin", 12, 1.6, [0.3, 0.25], 0.8),
@@ -226,7 +394,7 @@ export const MATERIAL_PRESETS: Readonly<Record<MaterialPresetId, PresetDef>> = {
   "vibrancy/chrome": vibrancy("chrome", 40, 1.9, [0.8, 0.76], 0.94),
   "liquid-glass/clear": {
     spec: {
-      backdrop: { blur: 4, saturate: 1.4 },
+      backdrop: { blur: 4, saturate: 1.4, exact: true },
       tintAlpha: pair(0.06, 0.04),
       fallbackOpacity: 0.75,
       sheen: glassSheen(0.55),
@@ -236,7 +404,7 @@ export const MATERIAL_PRESETS: Readonly<Record<MaterialPresetId, PresetDef>> = {
   },
   "liquid-glass/regular": {
     spec: {
-      backdrop: { blur: 12, saturate: 1.6 },
+      backdrop: { blur: 12, saturate: 1.6, exact: true },
       tintAlpha: pair(0.25, 0.2),
       fallbackOpacity: 0.8,
       sheen: glassSheen(0.4),
@@ -248,6 +416,7 @@ export const MATERIAL_PRESETS: Readonly<Record<MaterialPresetId, PresetDef>> = {
   "fluent-acrylic/regular": acrylic(30, [0.85, 0.96], [0.9, 0.96]),
   "fluent-mica/base": mica([0.9, 0.95], [0.95, 0.96], 0.6),
   "fluent-mica/alt": mica([0.8, 0.88], [0.92, 0.94], 0.4),
+  ...DECORATIVE,
 };
 
 /** The preset a paradigm family or a bare family name starts from. */
@@ -436,3 +605,120 @@ export function resolveMaterial(material: SurfaceMaterial, mode: Mode): Resolved
     ...(inkField !== undefined ? { ink: pick(inkField, mode) } : {}),
   };
 }
+
+/** A material blurring at least this much (points) is read as live-blurred: the backdrop cannot show through legibly. */
+export const READABLE_BLUR = 12;
+
+/** WCAG text contrast a reading material must reach. */
+export const READABLE_TEXT = 4.5;
+
+/** How readable a preset is, computed from its channels (never written by hand). */
+export interface PresetReadability {
+  /** Worst contrast of the ink on the fill raised to `fallbackOpacity`, over pure black and pure white. */
+  readonly fallback: number;
+  /** Worst contrast of the ink on the fill at its own alpha (each gradient stop), over pure black and pure white. */
+  readonly live: number;
+  readonly blur: number;
+  readonly fallbackOpacity: number;
+  /** `fallback` >= 4.5 and (`live` >= 4.5 or `blur` >= 12). */
+  readonly readable: boolean;
+}
+
+type Rgba = readonly [number, number, number, number];
+
+const channelLuminance = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const luminanceOf = ([r, g, b]: Rgba) =>
+  0.2126 * channelLuminance(r) + 0.7152 * channelLuminance(g) + 0.0722 * channelLuminance(b);
+const ratioOf = (a: Rgba, b: Rgba) => {
+  const [hi, lo] = [luminanceOf(a), luminanceOf(b)].sort((x, y) => y - x);
+  return (hi! + 0.05) / (lo! + 0.05);
+};
+const compose = (top: Rgba, under: Rgba): Rgba => {
+  const a = top[3];
+  return [
+    top[0] * a + under[0] * (1 - a),
+    top[1] * a + under[1] * (1 - a),
+    top[2] * a + under[2] * (1 - a),
+    1,
+  ];
+};
+
+/** What a "following" preset reads on: a neutral page of each mode, and its neutral ink. */
+const REFERENCE = {
+  light: { ground: "#FFFFFF", ink: INK_DARK },
+  dark: { ground: "#141414", ink: INK_LIGHT },
+} as const;
+
+/** A colour a preset states, as a hex string; a preset's fill, stops and ink are all literals. */
+function literal(expr: ColorExpr | null | undefined, fallback: string): string {
+  if (typeof expr !== "string" || (!expr.startsWith("#") && expr !== "transparent"))
+    return fallback;
+  return expr;
+}
+
+/**
+ * Readability of a built-in preset in `mode`, composited the way the surface compiler draws it:
+ * the fill (or, for a gradient preset, the neutral reference ground at its tint alpha, with each
+ * gradient stop painted over) at `fallbackOpacity` and at its own alpha, over pure black and pure
+ * white; the worst case counts. The ink is the preset's own, else the neutral ink of the mode.
+ * Presets whose colours are not hex literals (the system presets) are measured by
+ * `theme:contrast` against the theme's own surface instead.
+ */
+export function presetReadability(id: MaterialPresetId, mode: Mode): PresetReadability {
+  const resolved = resolveMaterial(id, mode);
+  const ref = REFERENCE[mode];
+  const ink = parseCssColorToRgba(literal(resolved.ink, ref.ink), 1);
+  // A fixed preset's ink says the ground it was designed for; a following one reads on its mode's.
+  const ground =
+    resolved.ink === undefined
+      ? ref.ground
+      : luminanceOf(ink) > 0.5
+        ? REFERENCE.dark.ground
+        : REFERENCE.light.ground;
+  const fill = resolved.fill;
+  const washes: Rgba[] = [];
+  let base: Rgba;
+  let liveAlpha: number;
+  let fallbackAlpha: number;
+  if (typeof fill === "string") {
+    base = parseCssColorToRgba(literal(fill, ground), 1);
+    liveAlpha = base[3];
+    fallbackAlpha = Math.max(base[3], resolved.fallbackOpacity);
+  } else {
+    base = parseCssColorToRgba(ground, 1);
+    liveAlpha = resolved.tintAlpha;
+    fallbackAlpha = Math.max(resolved.tintAlpha, resolved.fallbackOpacity);
+    if (Array.isArray(fill)) {
+      for (const layer of fill as readonly GradientSpec[]) {
+        for (const stop of layer.stops) {
+          const wash = parseCssColorToRgba(literal(stop.color, "transparent"), 1);
+          if (wash[3] > 0) washes.push(wash);
+        }
+      }
+    }
+  }
+  const worst = (alpha: number) => {
+    const ratios: number[] = [];
+    for (const back of [BLACK, WHITE_RGBA]) {
+      const under = compose([base[0], base[1], base[2], alpha], back);
+      for (const wash of washes.length > 0 ? washes : [null]) {
+        const face = wash ? compose(wash, under) : under;
+        ratios.push(ratioOf(compose(ink, face), face));
+      }
+    }
+    return Math.min(...ratios);
+  };
+  const fallback = worst(fallbackAlpha);
+  const live = worst(liveAlpha);
+  return {
+    fallback,
+    live,
+    blur: resolved.blur,
+    fallbackOpacity: resolved.fallbackOpacity,
+    readable:
+      fallback >= READABLE_TEXT && (live >= READABLE_TEXT || resolved.blur >= READABLE_BLUR),
+  };
+}
+
+const BLACK: Rgba = [0, 0, 0, 1];
+const WHITE_RGBA: Rgba = [1, 1, 1, 1];

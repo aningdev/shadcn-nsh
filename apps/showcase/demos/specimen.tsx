@@ -4,14 +4,16 @@
 import {
   activeSpec,
   activeTheme,
-  chart,
   colors,
   compileSurfaceLayer,
   control,
   defineTheme,
   frameUniforms,
+  DECORATIVE_MATERIALS,
   isDark,
+  presetReadability,
   resolveMaterial,
+  surface,
   selectTheme,
   shape,
   stroke,
@@ -185,19 +187,7 @@ const sampleGlassLens = () =>
     background: "popover",
     border: "line",
     shadow: "lg",
-    material: {
-      preset: "liquid-glass/clear",
-      optics: {
-        mode: "radial",
-        bend: 28,
-        convexity: 1.1,
-        zoom: 1.14,
-        dispersion: 0.48,
-        frost: 0.4,
-        fresnel: 0.65,
-        caustic: 0.45,
-      },
-    },
+    material: "liquid-glass/clear",
   });
 
 /**
@@ -258,15 +248,17 @@ function PatternBackdrop() {
         bottom: 0,
         padding: 12,
         justifyContent: "space-between",
-        backgroundImage: `linear-gradient(125deg, ${chart.chart1} 0%, ${chart.chart3} 35%, ${chart.chart2} 68%, ${chart.chart5} 100%)`,
+        backgroundImage: `linear-gradient(125deg, ${colors.info} 0%, ${colors.success} 35%, ${colors.warning} 68%, ${colors.destructive} 100%)`,
         pointerEvents: "none",
       }}
     >
       <View style={{ flexDirection: "row", gap: 8, height: 26 }}>
-        <View style={{ flex: 1, borderRadius: shape.control, backgroundColor: chart.chart4 }} />
-        <View style={{ flex: 1, borderRadius: shape.control, backgroundColor: chart.chart2 }} />
-        <View style={{ flex: 1, borderRadius: shape.control, backgroundColor: chart.chart5 }} />
-        <View style={{ flex: 1, borderRadius: shape.control, backgroundColor: chart.chart1 }} />
+        <View
+          style={{ flex: 1, borderRadius: shape.control, backgroundColor: colors.destructive }}
+        />
+        <View style={{ flex: 1, borderRadius: shape.control, backgroundColor: colors.warning }} />
+        <View style={{ flex: 1, borderRadius: shape.control, backgroundColor: colors.primary }} />
+        <View style={{ flex: 1, borderRadius: shape.control, backgroundColor: colors.info }} />
       </View>
       <View style={{ flexDirection: "row", gap: 14, alignItems: "center" }}>
         <View
@@ -274,7 +266,7 @@ function PatternBackdrop() {
             width: 52,
             height: 52,
             borderRadius: 26,
-            backgroundColor: chart.chart5,
+            backgroundColor: colors.primary,
           }}
         />
         <Text
@@ -289,10 +281,110 @@ function PatternBackdrop() {
         </Text>
       </View>
       <View style={{ flexDirection: "row", gap: 8, height: 22 }}>
-        <View style={{ flex: 2, borderRadius: shape.control, backgroundColor: chart.chart1 }} />
-        <View style={{ flex: 1, borderRadius: shape.control, backgroundColor: chart.chart4 }} />
-        <View style={{ flex: 2, borderRadius: shape.control, backgroundColor: chart.chart3 }} />
+        <View style={{ flex: 2, borderRadius: shape.control, backgroundColor: colors.info }} />
+        <View
+          style={{ flex: 1, borderRadius: shape.control, backgroundColor: colors.destructive }}
+        />
+        <View style={{ flex: 2, borderRadius: shape.control, backgroundColor: colors.success }} />
       </View>
+    </View>
+  );
+}
+
+/**
+ * A busy picture for glass to sit on: a gradient, a circle and bars that cross the glass's edge and a
+ * line of real text behind it, so blur, tint, refraction and the edge each read.
+ */
+function BusyBackdrop() {
+  const fill: ViewStyle = { position: "absolute", top: 0, left: 0, right: 0, bottom: 0 };
+  const shapeAt = (style: ViewStyle) => <View style={{ position: "absolute", ...style }} />;
+  return (
+    <View
+      style={{
+        ...fill,
+        backgroundImage: `linear-gradient(135deg, ${colors.info} 0%, ${colors.success} 45%, ${colors.warning} 100%)`,
+        pointerEvents: "none",
+      }}
+    >
+      {shapeAt({
+        left: -12,
+        top: 4,
+        width: 64,
+        height: 64,
+        borderRadius: 32,
+        backgroundColor: colors.destructive,
+      })}
+      {shapeAt({
+        right: -8,
+        bottom: -10,
+        width: 76,
+        height: 76,
+        borderRadius: 38,
+        backgroundColor: colors.info,
+      })}
+      {shapeAt({ left: 0, right: 0, top: 44, height: 12, backgroundColor: colors.foreground })}
+      {shapeAt({
+        left: 24,
+        right: 24,
+        bottom: 26,
+        height: 8,
+        borderRadius: 4,
+        backgroundColor: colors.primary,
+      })}
+      <Text
+        style={{
+          position: "absolute",
+          left: 0,
+          right: 0,
+          top: 26,
+          textAlign: "center",
+          fontSize: 24,
+          fontWeight: "800",
+          color: colors.background,
+        }}
+      >
+        Backdrop 123
+      </Text>
+    </View>
+  );
+}
+
+/** One preset of the Materials wall: the glass over the busy picture, its id and its computed readable flag. */
+function MaterialTile(props: { readonly id: (typeof DECORATIVE_MATERIALS)[number] }) {
+  const ink = () => surface("card", { material: props.id }).ink;
+  const readable = () => presetReadability(props.id, isDark() ? "dark" : "light").readable;
+  return (
+    <View
+      style={{
+        position: "relative",
+        flexGrow: 1,
+        flexBasis: 140,
+        height: 120,
+        borderRadius: shape.container,
+        overflow: "hidden",
+      }}
+    >
+      <BusyBackdrop />
+      <ThemedSurface
+        role="card"
+        material={props.id}
+        testID={`material-${props.id}`}
+        style={{
+          position: "absolute",
+          left: 12,
+          right: 12,
+          top: 16,
+          bottom: 12,
+          padding: 8,
+          justifyContent: "space-between",
+          borderRadius: shape.control,
+        }}
+      >
+        <Text style={{ color: ink(), fontWeight: "700", fontSize: 14 }}>{props.id}</Text>
+        <Text style={{ color: ink(), fontSize: 11 }}>
+          {() => `readable: ${readable() ? "yes" : "no"}`}
+        </Text>
+      </ThemedSurface>
     </View>
   );
 }
@@ -323,6 +415,16 @@ export function SpecimenDemo() {
                   {choice().name}
                 </Button>
               )}
+            </Each>
+          </DemoRow>
+        </DemoCard>
+        <DemoCard
+          title="Materials"
+          subtitle="The ten built-in decorative presets over a busy picture, with their computed readable flag"
+        >
+          <DemoRow>
+            <Each of={DECORATIVE_MATERIALS} key={(id) => id}>
+              {(id) => <MaterialTile id={id()} />}
             </Each>
           </DemoRow>
         </DemoCard>
@@ -471,7 +573,7 @@ export function SpecimenDemo() {
                   }}
                 >
                   <Text style={{ color: colors.foreground, fontWeight: "700", fontSize: 12 }}>
-                    Radial Lens
+                    Clear Lens
                   </Text>
                 </SpecimenSurface>
               </View>

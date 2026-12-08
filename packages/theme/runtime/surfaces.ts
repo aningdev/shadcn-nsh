@@ -20,6 +20,7 @@ import type {
   FaceExpr,
   GradientSpec,
   MaterialBackdrop,
+  MaterialPresetId,
   SheenSpec,
   Mode,
   ModeOrFlat,
@@ -248,6 +249,8 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
     style.backdropFilter = layer.backdropFilter;
   } else if (resolved?.backdrop && blurs) {
     style.backdropFilter = backdropFilterFor(resolved.backdrop);
+    // A masked backdrop blur is a plain blur of its radius (nsh `PlainBlur`); an opaque mask keeps all of it.
+    if (resolved.backdrop.exact) style.maskImage = "linear-gradient(black, black)";
   }
   if (resolved && !native) {
     if (fillSpec === null) {
@@ -266,7 +269,11 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
   }
   if (resolved?.edge) {
     const edge = resolveColor(resolved.edge);
-    if (edge !== null) style.borderColor = edge;
+    if (edge !== null) {
+      style.borderColor = edge;
+      // The material's edge is one hairline of its own colour, drawn even where the layer has none.
+      if (style.borderWidth === undefined) style.borderWidth = stroke.hairline;
+    }
   }
   // The layer's fill is its one colour on every backend: `backgroundColor` is drawn under the native
   // glass, and the glass keeps the system's own tint. Passing the fill as `glassTintColor` as well
@@ -293,7 +300,9 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
     }
   }
 
-  const ink = resolveColor(layer.foreground) ?? colors.foreground;
+  // A material that carries its own ink (a fixed-colour preset) sets the foreground.
+  const materialInk = resolved?.ink !== undefined ? resolveColor(resolved.ink) : null;
+  const ink = materialInk ?? resolveColor(layer.foreground) ?? colors.foreground;
   const platformProps: PlatformMaterialProps = {
     ...(resolved?.props.ios ? { ios: resolved.props.ios } : {}),
     ...(resolved?.props.windows ? { windows: resolved.props.windows } : {}),
@@ -335,14 +344,43 @@ export function mergeSurfaceSpec(spec: SurfaceSpec): SurfaceLayer {
   return merged;
 }
 
-/** Resolve one named semantic surface (`card`, `raised`, `inset`, `overlay`, `modal`, `inverse`, `glass`, `accent`, `fill`, ...). */
-export function surface(role: SurfaceRole): ResolvedSurface {
+/**
+ * Resolve one named semantic surface (`card`, `raised`, `inset`, `overlay`, `modal`, `inverse`, `glass`, `accent`, `fill`, ...).
+ * With `options.material` the role's own backdrop filter and texture are dropped, so the material's
+ * blur is the one drawn.
+ */
+export function surface(role: SurfaceRole, options?: SurfaceOptions): ResolvedSurface {
   const m = cache();
+  const material = options?.material;
+  if (material !== undefined) {
+    const key = `${role}|${material}`;
+    const hit = m.materialSurfaces.get(key);
+    if (hit !== undefined) return hit;
+    const base = mergeSurfaceSpec(activeSpec().surfaces[role]);
+    const made = compileSurfaceLayer({
+      ...base,
+      material,
+      backdropFilter: null,
+      texture: undefined,
+    });
+    m.materialSurfaces.set(key, made);
+    return made;
+  }
   const cached = m.surfaces.get(role);
   if (cached !== undefined) return cached;
   const out = compileSurfaceLayer(mergeSurfaceSpec(activeSpec().surfaces[role]));
   m.surfaces.set(role, out);
   return out;
+}
+
+/** Options of `surface(role, options)`. */
+export interface SurfaceOptions {
+  /**
+   * A built-in preset laid over the role: its fill, edge, sheen, ink and blur replace the role's
+   * material, while the role keeps its corner, shadow and elevation. Any preset id; apps pick a
+   * decorative one (`DecorativeMaterialId`).
+   */
+  readonly material?: MaterialPresetId;
 }
 
 /**
