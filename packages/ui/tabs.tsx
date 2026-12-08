@@ -24,7 +24,6 @@ import {
   shape,
   stroke,
   surface,
-  surfaceShadow,
   terminal,
 } from "../theme";
 import { disabledStyle } from "./lib/feedback";
@@ -441,10 +440,10 @@ function tabsLook(o?: TabsLookOptions) {
   // The track's corner, and the plate's one step inside it — concentric: `tabs.track.corner`
   // (`full` snaps to half the strip's height), with the curve the theme states for corners.
   const height = () => (small() ? controlHeight.sm : controlSize.tabs);
-  const pill = () => control("tabs").corner === CAPSULE_RADIUS;
+  const pill = () => control("tabs").track.corner === CAPSULE_RADIUS;
   const plateHeight = () => height() - inset() * 2;
   const radius = () => {
-    const c = control("tabs").corner;
+    const c = control("tabs").track.corner;
     return c === CAPSULE_RADIUS ? height() / 2 : c;
   };
   const corners = (step = 0) => rounded(radius(), step);
@@ -463,7 +462,6 @@ function tabsLook(o?: TabsLookOptions) {
   });
   return {
     get style(): ViewStyle {
-      const track = control("tabs");
       const column = vertical();
       return {
         // A column is as tall as its tabs; a row is one control high.
@@ -473,10 +471,7 @@ function tabsLook(o?: TabsLookOptions) {
         gap: 2,
         padding: inset(),
         ...corners(),
-        borderWidth: track.edge === null ? 0 : stroke.control,
-        borderColor: track.edge ?? "transparent",
-        backgroundColor: track.face ?? "transparent",
-        boxShadow: surfaceShadow("inset"),
+        ...control("tabs").track.style,
       };
     },
     get indicatorStyle(): ViewStyle {

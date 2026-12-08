@@ -17,7 +17,6 @@ import {
   surface,
   motion,
   rounded,
-  shape,
   stroke,
   terminal,
   TERMINAL_GAP,
@@ -114,10 +113,9 @@ const track = (o?: { vertical?: boolean }): ViewStyle => ({
   gap: GAP,
   flexWrap: terminal && !o?.vertical ? "wrap" : undefined,
   padding: 3,
-  ...rounded(shape.control),
-  borderWidth: stroke.control,
-  borderColor: colors.line,
-  backgroundColor: control("toolbar").trackFace ?? "transparent",
+  // The fill, edge and corner are the toolbar's own track (`control("toolbar").track`).
+  ...rounded(control("toolbar").track.corner),
+  ...control("toolbar").track.style,
 });
 
 /** A horizontal track, as wide as its card. */

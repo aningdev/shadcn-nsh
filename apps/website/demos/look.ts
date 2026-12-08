@@ -304,10 +304,8 @@ export function toolbarTrack(o?: { vertical?: boolean }): ViewStyle {
     gap: terminal ? TERMINAL_GAP : 2,
     flexWrap: terminal && !o?.vertical ? "wrap" : undefined,
     padding: 3,
-    ...rounded(shape.control),
-    borderWidth: stroke.control,
-    borderColor: colors.line,
-    backgroundColor: control("toolbar").trackFace ?? "transparent",
+    ...rounded(control("toolbar").track.corner),
+    ...control("toolbar").track.style,
   };
 }
 

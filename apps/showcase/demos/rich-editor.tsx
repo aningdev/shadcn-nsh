@@ -554,7 +554,7 @@ function DocumentPanel(props: {
           borderBottomWidth: 1,
           borderColor: colors.border,
           // The bar is a toolbar's track: the theme's track fill, the card itself where it has none.
-          backgroundColor: control("toolbar").trackFace ?? "transparent",
+          backgroundColor: control("toolbar").track.face ?? undefined,
         }}
       >
         <Toolbar

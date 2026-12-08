@@ -533,8 +533,12 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.tabs.track.face": "标签栏轨道底色",
   "controls.tabs.track.edge": "标签栏轨道边色",
   "controls.tabs.track.corner": "标签栏轨道圆角策略",
+  "controls.tabs.track.shade": "标签栏轨道投影所借的表面角色（`none` 为无投影）",
   "controls.tabs.selectedWeight": "选中标签的文字字重（缺省为 `label` 字重）",
   "controls.toolbar.track.face": "工具栏与 ToggleGroup 轨道底色（`none` 为无底色）",
+  "controls.toolbar.track.edge": "工具栏与 ToggleGroup 轨道边色（`none` 为无边）",
+  "controls.toolbar.track.corner": "工具栏与 ToggleGroup 轨道圆角策略",
+  "controls.toolbar.track.shade": "工具栏与 ToggleGroup 轨道投影所借的表面角色（`none` 为无投影）",
   "controls.well.edge": "输入井（Well）边框色",
 };
 

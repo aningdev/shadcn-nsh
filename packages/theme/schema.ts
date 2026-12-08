@@ -660,6 +660,21 @@ export interface MotionSpec {
 export type SlotCorner = number | "control" | "container" | "full";
 export type SlotSize = number | readonly [number, number] | "same";
 
+/**
+ * A track a row of controls sits in (a tab list, a toolbar): one shape for every track, so a theme
+ * states each the same way and a component reads each through `control(…).track.style`. `"none"`
+ * draws nothing for that part; the component sets no style for it.
+ */
+export interface TrackSpec {
+  /** The fill; `{ surface: "inset" }` is the theme's well. */
+  readonly face: ModeOrFlat<FaceExpr | "none">;
+  /** The edge's colour; its width is `metrics.stroke.control`. */
+  readonly edge: ColorExpr | "none";
+  readonly corner: SlotCorner;
+  /** The surface whose shadow the track takes. */
+  readonly shade: SurfaceRole | "none";
+}
+
 export interface ControlsSpec {
   readonly button: {
     readonly corner: {
@@ -831,23 +846,13 @@ export interface ControlsSpec {
     };
   };
   readonly tabs: {
-    readonly track: {
-      /** The track's fill; a theme whose track is its well writes `{ surface: "inset" }`. */
-      readonly face: ModeOrFlat<FaceExpr | "none">;
-      readonly edge: ColorExpr | "none";
-      readonly corner: SlotCorner;
-    };
+    readonly track: TrackSpec;
     /** The selected tab's label weight (UISegmentedControl's selected title is semibold); omitted, the `label` weight. */
     readonly selectedWeight?: TieredOrFlat<number>;
   };
+  /** The track a toolbar or a `ToggleGroup` sits in. */
   readonly toolbar: {
-    readonly track: {
-      /**
-       * The fill of the track a toolbar or a `ToggleGroup` sits in; `"none"` leaves the tools on the
-       * ground behind it, a hairline edge around them, as shadcn's ToggleGroup draws no track.
-       */
-      readonly face: ModeOrFlat<FaceExpr | "none">;
-    };
+    readonly track: TrackSpec;
   };
   readonly well: { readonly edge: ColorExpr | "none" };
 }

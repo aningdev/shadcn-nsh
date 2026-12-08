@@ -5,7 +5,7 @@
  */
 import type { ViewStyle } from "nsh";
 
-import type { ColorExpr, ControlsSpec, ModeOrFlat, SlotSize } from "../schema";
+import type { ColorExpr, ControlsSpec, ModeOrFlat, SlotSize, TrackSpec } from "../schema";
 import { colors, resolveColor, resolveTokenAliases, tints } from "./colors";
 import { buttonCorner, resolveCorner, shape, snapStroke, stroke } from "./metrics";
 import { activeSpec, cache, readMode, readTiered } from "./state";
@@ -19,6 +19,37 @@ import {
   type ResolvedFace,
   surfaceShadow,
 } from "./surfaces";
+
+/** A track as a component draws it: its parts, and the style that paints them. */
+export interface ResolvedTrack {
+  /** The fill; `null`, none. */
+  readonly face: string | null;
+  /** The edge's colour; `null`, none. */
+  readonly edge: string | null;
+  readonly corner: number;
+  /**
+   * The fill, the edge and the shade, each only when the theme draws it: a part a theme writes
+   * `"none"` sets no style, so a component spreads this and adds only its own geometry.
+   */
+  readonly style: ViewStyle;
+}
+
+/** One reading for every track (`tabs.track`, `toolbar.track`). */
+function resolveTrack(t: TrackSpec): ResolvedTrack {
+  const face = faceColor(t.face);
+  const edge = t.edge === "none" ? null : resolveColor(t.edge);
+  const shadow = t.shade === "none" ? undefined : surfaceShadow(t.shade);
+  return {
+    face,
+    edge,
+    corner: resolveCorner(t.corner),
+    style: {
+      ...(face === null ? {} : { backgroundColor: face }),
+      ...(edge === null ? { borderWidth: 0 } : { borderWidth: stroke.control, borderColor: edge }),
+      ...(shadow === undefined ? {} : { boxShadow: shadow }),
+    },
+  };
+}
 
 function resolveBoxSize(
   raw: SlotSize | { readonly pointer: SlotSize; readonly touch: SlotSize },
@@ -354,17 +385,14 @@ const RESOLVERS: ResolverMap = {
     };
   },
   tabs(c) {
-    const tr = c.tabs.track;
     return {
-      face: faceColor(tr.face),
-      edge: tr.edge === "none" ? null : resolveColor(tr.edge),
-      corner: resolveCorner(tr.corner),
+      track: resolveTrack(c.tabs.track),
       selectedWeight:
         c.tabs.selectedWeight === undefined ? null : readTiered(c.tabs.selectedWeight),
     };
   },
   toolbar(c) {
-    return { trackFace: faceColor(c.toolbar.track.face) };
+    return { track: resolveTrack(c.toolbar.track) };
   },
   well(c) {
     return { edge: c.well.edge === "none" ? null : resolveColor(c.well.edge) };
@@ -522,15 +550,10 @@ export interface ResolvedControlMap {
     readonly hover: string;
   };
   tabs: {
-    readonly face: string | null;
-    readonly edge: string | null;
-    readonly corner: number;
+    readonly track: ResolvedTrack;
     /** The selected label's weight; `null`, the `label` weight. */
     readonly selectedWeight: number | null;
   };
-  toolbar: {
-    /** The track's fill; `null`, no fill. */
-    readonly trackFace: string | null;
-  };
+  toolbar: { readonly track: ResolvedTrack };
   well: { readonly edge: string | null };
 }

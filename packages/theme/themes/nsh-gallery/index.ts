@@ -432,9 +432,12 @@ export const baseSpec: ThemeSpec = {
         face: { surface: "inset" },
         edge: "border",
         corner: "full",
+        shade: "inset",
       },
     },
-    toolbar: { track: { face: { surface: "inset" } } },
+    toolbar: {
+      track: { face: { surface: "inset" }, edge: "line", corner: "control", shade: "none" },
+    },
     well: { edge: "border" },
   },
   meta: {
