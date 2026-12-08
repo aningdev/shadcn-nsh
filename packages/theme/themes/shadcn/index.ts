@@ -157,7 +157,7 @@ export const shadcn = defineTheme({
   },
   controls: {
     button: {
-      selected: { face: "input", ink: "foreground" },
+      selected: { face: "accent", ink: "foreground" },
       // shadcn's secondary is a borderless `bg-secondary shadow-xs`.
       secondary: { edge: "none" },
       destructive: { edge: "none" },

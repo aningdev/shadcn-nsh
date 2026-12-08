@@ -288,7 +288,8 @@ export const apple = defineTheme({
         md: { pointer: 6, touch: "full" },
         lg: { pointer: "full", touch: "full" },
       },
-      selected: { face: { tint: "brand" }, ink: "brand" },
+      // On reads as the accent tint with the foreground ink (shadcn's `bg-accent text-accent-foreground`).
+      selected: { face: "accent", ink: "foreground" },
       secondary: { face: "surface", edge: "none" },
       destructive: { edge: "none" },
       shade: "none",
