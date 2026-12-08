@@ -53,7 +53,7 @@ import {
   rowVerticalPad,
 } from "./lib/popup";
 import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
-import { AsText, joinClass, lookClasses } from "./lib/utils";
+import { AsText, joinClass, lookClasses, tintClass } from "./lib/utils";
 
 /** A menu row's least height and its type: compact with a pointer, a
  * finger's row on a touch screen. */
@@ -485,7 +485,9 @@ function menuItemContent(props: MenuItemProps) {
   }
   return (
     <>
-      {props.icon ? <Icon icon={props.icon} {...menuItemGlyph(destructive)} /> : null}
+      {props.icon ? (
+        <Icon icon={props.icon} {...menuItemGlyph(destructive)} class={tintClass(props.class)} />
+      ) : null}
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={menuItemLabel()}>{kids}</Text>
         {props.description ? (

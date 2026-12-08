@@ -47,7 +47,7 @@ import {
   withoutPressTransform,
 } from "./lib/press-stretch";
 import { buttonMaterial, classCornerStyle, MaterialLayer } from "./lib/surface";
-import { AsText, joinClass, type Live, lookClasses, read } from "./lib/utils";
+import { AsText, joinClass, type Live, lookClasses, read, tintClass } from "./lib/utils";
 import { Spinner } from "./spinner";
 
 // Public components
@@ -127,7 +127,10 @@ export function Button(props: ButtonProps) {
     <>
       <If when={props.busy || (props.icon && !terminal)}>
         <View style={grow}>
-          <If when={props.busy} else={<Icon icon={props.icon!} {...glyph} />}>
+          <If
+            when={props.busy}
+            else={<Icon icon={props.icon!} {...glyph} class={tintClass(props.class)} />}
+          >
             <Spinner diameter={glyph.size} tint={glyph.tint} />
           </If>
         </View>
@@ -967,6 +970,7 @@ function stretchButton(
           label={props.accessibilityLabel}
           size={glyph.size}
           tint={glyph.tint}
+          class={tintClass(props.class)}
         />
       </If>
       {props.children}

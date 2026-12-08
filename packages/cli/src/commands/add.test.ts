@@ -109,7 +109,7 @@ describe("add", () => {
   });
 
   test("--dry-run of icons installs no package, and writes no package.json", async () => {
-    current = makeFixture({ items: ["theme", "icons"] });
+    current = makeFixture({ items: ["theme", "utils", "icons"] });
     const out = await captured(() =>
       runAdd(["icons"], { cwd: current!.app, registry: current!.url, dryRun: true }),
     );

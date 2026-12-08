@@ -32,7 +32,7 @@ import { Icon, type IconSource } from "./lib/icons";
 import { motionClass } from "./lib/motion";
 import { controlSize } from "./lib/sizes";
 import { hostBackdrop } from "./lib/surface";
-import { joinClass, type Live, lookClasses, partTestID, read } from "./lib/utils";
+import { joinClass, type Live, lookClasses, partTestID, read, tintClass } from "./lib/utils";
 
 /** Pill track (`default`) or underlined (`line`) tab list. */
 export type TabsListVariant = "default" | "line";
@@ -384,10 +384,20 @@ export function TabTitle(props: {
       <If when={props.icon}>
         <View style={{ width: TAB_ICON, height: TAB_ICON }}>
           <View style={{ position: "absolute", opacity: away }}>
-            <Icon icon={props.icon!} size={TAB_ICON} tint={colors.mutedForeground} />
+            <Icon
+              icon={props.icon!}
+              size={TAB_ICON}
+              tint={colors.mutedForeground}
+              class={tintClass(props.class)}
+            />
           </View>
           <View style={{ position: "absolute", opacity: on }}>
-            <Icon icon={props.icon!} size={TAB_ICON} tint={chosenInk()} />
+            <Icon
+              icon={props.icon!}
+              size={TAB_ICON}
+              tint={chosenInk()}
+              class={tintClass(props.class)}
+            />
           </View>
         </View>
       </If>
