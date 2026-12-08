@@ -9,7 +9,7 @@
 
 ### Changed
 
-- **An identity's colours come from the theme.** `identityColor(key)` in `packages/theme` hashes a key to one of twelve OkLCH hues and returns its ground, edge and ink for the current appearance; `Avatar` calls it instead of carrying the colour formula, so a theme can take the role over. Avatar pixels are unchanged in all six themes.
+- **An identity's colours come from the theme.** `identityColor(key)` in `packages/theme` hashes a key to one of twelve OkLCH hues and returns its ground, edge and ink for the current appearance; `Avatar` calls it instead of carrying the colour formula, so a theme can take the role over. `avatarIdentity` is gone from `avatar`: call `identityColor(name)` from the theme, which returns the same `{ background, foreground, border }`. Avatar pixels are unchanged in all six themes.
 
 - **The display family draws its look as classes.** `Card`, `Item`, `Alert`, `Empty`, `Badge`, `Status`, `Stat`, `Spinner`, `Skeleton`, `RefreshIndicator`, `Avatar` and `Progress` put their ground, edge, ink, corners and state variants in classes, so an app's `class` (and the new `dotClass` / `labelClass` / `valueClass` / `unitClass` / `noteClass` / `chipClass` parts) restyles them where they are used; shadows, transforms, transitions, materials, sizes and layout stay styles. Every component's rendering is otherwise unchanged in every theme.
 
