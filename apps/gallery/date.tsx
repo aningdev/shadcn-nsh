@@ -85,7 +85,7 @@ function DatesPage() {
             open={clearOpen()}
             cleanable
             onOpenChange={(next) => clearOpen.set(next)}
-            onChange={({ value }) => {
+            onValueChange={(value) => {
               if (typeof value === "string") clearVal.set(value);
             }}
           >

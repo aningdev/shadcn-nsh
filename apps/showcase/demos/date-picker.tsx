@@ -277,7 +277,7 @@ export function DatePickerDemo() {
             <DatePicker
               value={dueBasic()}
               cleanable
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 const next = typeof value === "string" ? value : null;
                 dueBasic.set(next);
                 last.set(`Due: ${next ?? "none"}`);
@@ -301,7 +301,7 @@ export function DatePickerDemo() {
             />
             <DatePicker
               value={trip()}
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 const next = Array.isArray(value) ? value : null;
                 trip.set(next);
                 last.set(next ? `Trip: ${next[0]} → ${next[1]}` : "Trip: none");
@@ -323,7 +323,7 @@ export function DatePickerDemo() {
             <RowLabel label="Meeting" detail="A day, then its time" />
             <DatePicker
               value={meeting()}
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 const next = typeof value === "string" ? value : null;
                 meeting.set(next);
                 last.set(`Meeting: ${next ?? "none"}`);
@@ -362,7 +362,7 @@ export function DatePickerDemo() {
         <View style={{ alignSelf: "flex-start" }}>
           <DatePicker
             value={stay()}
-            onChange={({ value }) => {
+            onValueChange={(value) => {
               const next = Array.isArray(value) ? value : null;
               stay.set(next);
               last.set(next ? `Stay: ${next[0]} → ${next[1]}` : "Stay: none");
@@ -419,7 +419,7 @@ export function DatePickerDemo() {
             <DatePicker
               value={due()}
               cleanable
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 const next = typeof value === "string" ? value : null;
                 due.set(next);
                 last.set(`Deadline: ${next ?? "none"}`);
@@ -458,7 +458,7 @@ export function DatePickerDemo() {
           <RowLabel label="Day" detail="From tomorrow, on weekdays" />
           <DatePicker
             value={openDay()}
-            onChange={({ value }) => {
+            onValueChange={(value) => {
               const next = typeof value === "string" ? value : null;
               openDay.set(next);
               slot.set(null);

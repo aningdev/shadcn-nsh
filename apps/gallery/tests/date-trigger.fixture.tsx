@@ -16,7 +16,7 @@ function App() {
       {/* A title of the app's own that follows the value. */}
       <DatePicker
         value={picked()}
-        onChange={({ value }) => picked.set(typeof value === "string" ? value : null)}
+        onValueChange={(value) => picked.set(typeof value === "string" ? value : null)}
       >
         <DatePickerTrigger testID="picked">
           {picked() ? `On ${picked()}` : "No date"}

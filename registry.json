@@ -1913,7 +1913,7 @@
       "type": "registry:ui",
       "title": "SystemDateTimePicker",
       "description": "The system's date and time picker on iOS and Android (`nsh-system-controls`), this library's date picker and time field everywhere else.",
-      "registryDependencies": ["date-picker", "time-field"],
+      "registryDependencies": ["date-picker", "state", "time-field"],
       "files": [
         {
           "path": "packages/ui/system-date-time-picker.tsx",

@@ -74,6 +74,7 @@ import { cssMotion } from "./lib/motion";
 import { type PopupPositioning } from "./lib/popup";
 import { BAR_TEXT_CAP, capsuleHeight, narrowWindow } from "./lib/sizes";
 import {
+  baseChange,
   createItemRegistry,
   createOpenState,
   createSlot,
@@ -128,8 +129,9 @@ export type ComboboxSingleProps = ComboboxSharedProps & {
   /** The chosen item (controlled); leave it out and the root keeps it (`defaultValue`). */
   value?: string | null;
   defaultValue?: string | null;
-  /** The user chose an item, or cleared it: the value, or `null`. */
-  onChange?: (event: { value: string | null }) => void;
+  /** The user chose an item, or cleared it: the value, or `null`; `details` says how
+   * (`reason: "none"`: `nsh/base` carries no reason for a choice). */
+  onValueChange?: (value: string | null, details: ChangeDetails) => void;
 };
 
 /**
@@ -141,8 +143,9 @@ export type ComboboxMultipleProps = ComboboxSharedProps & {
   /** The chosen items (controlled); leave it out and the root keeps them (`defaultValue`). */
   value?: string[] | null;
   defaultValue?: string[];
-  /** The user chose or toggled items: their values. */
-  onChange?: (event: { value: string[] }) => void;
+  /** The user chose or toggled items: their values; `details` says how (`reason: "none"`:
+   * `nsh/base` carries no reason for a choice). */
+  onValueChange?: (value: string[], details: ChangeDetails) => void;
 };
 
 /** The root: it owns the open flag, the chosen values and the items its parts register. */
@@ -315,7 +318,7 @@ export function Combobox(props: ComboboxProps) {
         picked.set(true);
         chosen.set(event.value);
       }
-      props.onChange?.(event);
+      props.onValueChange?.(event.value, baseChange());
       return;
     }
     const next = event.value.find((item) => item !== "") ?? null;
@@ -323,7 +326,7 @@ export function Combobox(props: ComboboxProps) {
       picked.set(true);
       chosen.set(next == null ? [] : [next]);
     }
-    props.onChange?.({ value: next });
+    props.onValueChange?.(next, baseChange());
   };
   const filled = () => value().length > 0;
   const field = joinFieldState({ disabled: () => !!props.disabled });

@@ -20,12 +20,10 @@ function App() {
   const start = signal<string | null>("09:30");
   const meeting = signal<string | null>("2026-11-17T09:30");
   const events = signal<string[]>([]);
-  const change =
-    (name: string, set: (next: string) => void) =>
-    ({ value }: { value: string }) => {
-      set(value);
-      events.set([`${name} → ${value}`, ...events()].slice(0, 3));
-    };
+  const change = (name: string, set: (next: string) => void) => (value: string) => {
+    set(value);
+    events.set([`${name} → ${value}`, ...events()].slice(0, 3));
+  };
   const ended = () => due() == null && start() == null && meeting() == null;
 
   return (
@@ -58,7 +56,7 @@ function App() {
                 mode="date"
                 value={due()}
                 accessibilityLabel="Due date"
-                onChange={change("due", due.set)}
+                onValueChange={change("due", due.set)}
               />
             </Field>
             <Field>
@@ -68,7 +66,7 @@ function App() {
                 mode="time"
                 value={start()}
                 accessibilityLabel="Start time"
-                onChange={change("start", start.set)}
+                onValueChange={change("start", start.set)}
               />
             </Field>
             <Field>
@@ -78,7 +76,7 @@ function App() {
                 mode="dateTime"
                 value={meeting()}
                 accessibilityLabel="Meeting"
-                onChange={change("meeting", meeting.set)}
+                onValueChange={change("meeting", meeting.set)}
               />
             </Field>
           </DemoSection>
@@ -91,7 +89,7 @@ function App() {
               max="2026-12-31T23:59"
               minuteInterval={15}
               accessibilityLabel="Booking"
-              onChange={change("booking", meeting.set)}
+              onValueChange={change("booking", meeting.set)}
             />
             <Text style={{ fontSize: 13, color: ui().muted }}>
               {
@@ -112,7 +110,7 @@ function App() {
                 mode="date"
                 value={null}
                 accessibilityLabel="Not set"
-                onChange={change("not set", () => {})}
+                onValueChange={change("not set", () => {})}
               />
             </View>
           </DemoSection>

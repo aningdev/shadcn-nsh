@@ -41,7 +41,7 @@ function App() {
       <Button onPress={() => selectTheme(materialTheme)}>Apply Material</Button>
       <Button onPress={() => selectTheme(null)}>Apply NSH Gallery</Button>
 
-      <Select value={palette()} onChange={({ value }) => choose(value)}>
+      <Select value={palette()} onValueChange={(value) => choose(value)}>
         <SelectTrigger style={{ height: metrics.height.lg }}>
           <SelectValue placeholder="Theme" />
         </SelectTrigger>
@@ -54,7 +54,7 @@ function App() {
 
       <DatePicker
         value={pickedDate()}
-        onChange={({ value }) => {
+        onValueChange={(value) => {
           pickedDate.set(typeof value === "string" ? value : null);
           void Promise.resolve().then(() => selectTheme(materialTheme));
         }}
@@ -66,7 +66,7 @@ function App() {
         <DatePickerContent accessibilityLabel="Switch via date" />
       </DatePicker>
 
-      <Select value={fruit()} onChange={({ value }) => fruit.set(value)}>
+      <Select value={fruit()} onValueChange={(value) => fruit.set(value)}>
         <SelectTrigger
           testID="fruit"
           accessibilityLabel="Fruit"
@@ -82,7 +82,7 @@ function App() {
 
       <DatePicker
         value={due()}
-        onChange={({ value }) => due.set(typeof value === "string" ? value : null)}
+        onValueChange={(value) => due.set(typeof value === "string" ? value : null)}
       >
         <DatePickerTrigger
           testID="due"

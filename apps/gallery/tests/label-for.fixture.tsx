@@ -147,7 +147,7 @@ function App() {
         Pro plan label
       </Label>
 
-      <Select value={fruit()} onChange={(event) => fruit.set(event.value)}>
+      <Select value={fruit()} onValueChange={(value) => fruit.set(value)}>
         <SelectTrigger id="fruit" testID="fruit">
           <SelectValue placeholder="Fruit…" />
         </SelectTrigger>

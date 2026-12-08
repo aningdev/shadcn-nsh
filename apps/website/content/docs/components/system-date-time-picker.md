@@ -35,7 +35,7 @@ import { SystemDateTimePicker } from "@/components/ui/system-date-time-picker";
 <SystemDateTimePicker
   mode="dateTime"
   value={meeting()}
-  onChange={({ value }) => meeting.set(value)}
+  onValueChange={(value) => meeting.set(value)}
 />
 ```
 
@@ -54,7 +54,7 @@ One string carries the value whatever the mode and the platform: `"2026-11-17"` 
   mode="date"
   value={due()}
   accessibilityLabel="Due date"
-  onChange={({ value }) => due.set(value)}
+  onValueChange={(value) => due.set(value)}
 />
 ```
 
@@ -67,7 +67,7 @@ One string carries the value whatever the mode and the platform: `"2026-11-17"` 
   mode="time"
   value={start()}
   accessibilityLabel="Start time"
-  onChange={({ value }) => start.set(value)}
+  onValueChange={(value) => start.set(value)}
 />
 ```
 
@@ -83,7 +83,7 @@ One string carries the value whatever the mode and the platform: `"2026-11-17"` 
   max="2026-12-31T23:59"
   minuteInterval={15}
   accessibilityLabel="Booking"
-  onChange={({ value }) => booked.set(value)}
+  onValueChange={(value) => booked.set(value)}
 />
 ```
 
@@ -93,34 +93,34 @@ One string carries the value whatever the mode and the platform: `"2026-11-17"` 
 
 ```tsx
 <SystemDateTimePicker mode="date" value={due()} disabled accessibilityLabel="Locked" />
-<SystemDateTimePicker mode="date" value={null} onChange={({ value }) => due.set(value)} />
+<SystemDateTimePicker mode="date" value={null} onValueChange={(value) => due.set(value)} />
 ```
 
 ## API
 
-| Part                   | Props                                                                                                                     | Description                                                                                                      |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `SystemDateTimePicker` | `mode`, `value`, `onChange`, `min`, `max`, `minuteInterval`, `disabled`, `accessibilityLabel`, `class`, `style`, `testID` | A day, a time of day, or both, as one string: the platform's picker on iOS and Android, this library's elsewhere |
+| Part                   | Props                                                                                                                          | Description                                                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `SystemDateTimePicker` | `mode`, `value`, `onValueChange`, `min`, `max`, `minuteInterval`, `disabled`, `accessibilityLabel`, `class`, `style`, `testID` | A day, a time of day, or both, as one string: the platform's picker on iOS and Android, this library's elsewhere |
 
-`mode`, `value`, `onChange`, `min`, `max`, `disabled` and `accessibilityLabel` mean the same thing wherever the picker comes from. `minuteInterval` (1 to 30, a divisor of 60) reaches the platform's picker only, and only steps the minutes it offers — it never rules a value out. Everything that places and draws the popup — `side`, `align`, `sideOffset`, `collisionPadding`, `numberOfMonths`, `firstDayOfWeek`, `hourCycle`, `cleanable`, `presets`, `popupStyle` — belongs to the drawn picker and is not part of this component's props; a screen that needs one uses `DatePicker` itself.
+`mode`, `value`, `onValueChange`, `min`, `max`, `disabled` and `accessibilityLabel` mean the same thing wherever the picker comes from. `minuteInterval` (1 to 30, a divisor of 60) reaches the platform's picker only, and only steps the minutes it offers — it never rules a value out. Everything that places and draws the popup — `side`, `align`, `sideOffset`, `collisionPadding`, `numberOfMonths`, `firstDayOfWeek`, `hourCycle`, `cleanable`, `presets`, `popupStyle` — belongs to the drawn picker and is not part of this component's props; a screen that needs one uses `DatePicker` itself.
 
 ### SystemDateTimePicker
 
 <!-- api:SystemDateTimePicker -->
 
-| Prop                 | Type                                 | Default  |
-| -------------------- | ------------------------------------ | -------- |
-| `mode`               | `SystemDateTimePickerMode`           | `"date"` |
-| `value`              | `string \| null`                     |          |
-| `onChange`           | `(event: { value: string }) => void` |          |
-| `min`                | `string \| null`                     |          |
-| `max`                | `string \| null`                     |          |
-| `minuteInterval`     | `number`                             |          |
-| `disabled`           | `boolean`                            |          |
-| `accessibilityLabel` | `string \| null`                     |          |
-| `class`              | `string`                             |          |
-| `style`              | `StyleProp<ViewStyle>`               |          |
-| `testID`             | `string`                             |          |
+| Prop                 | Type                                              | Default  |
+| -------------------- | ------------------------------------------------- | -------- |
+| `mode`               | `SystemDateTimePickerMode`                        | `"date"` |
+| `value`              | `string \| null`                                  |          |
+| `onValueChange`      | `(value: string, details: ChangeDetails) => void` |          |
+| `min`                | `string \| null`                                  |          |
+| `max`                | `string \| null`                                  |          |
+| `minuteInterval`     | `number`                                          |          |
+| `disabled`           | `boolean`                                         |          |
+| `accessibilityLabel` | `string \| null`                                  |          |
+| `class`              | `string`                                          |          |
+| `style`              | `StyleProp<ViewStyle>`                            |          |
+| `testID`             | `string`                                          |          |
 
 <!-- /api -->
 

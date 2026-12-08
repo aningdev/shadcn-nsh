@@ -34,7 +34,7 @@ import {
 ```
 
 ```tsx
-<Select value={value} onChange={({ value }) => setValue(value)}>
+<Select value={value} onValueChange={(value) => setValue(value)}>
   <SelectTrigger>
     <SelectValue placeholder="Language" />
   </SelectTrigger>
@@ -166,7 +166,7 @@ its own, and it opens empty.
 ### Uncontrolled
 
 ```tsx
-<Select defaultValue="en" onChange={({ value }) => save(value)}>
+<Select defaultValue="en" onValueChange={(value) => save(value)}>
   …
 </Select>
 ```
@@ -177,7 +177,7 @@ The root owns the open flag and the value; `SelectContent` mounts [`nsh/base` Se
 
 | Part               | Props                                                                                                                                                                            | Description                                                                                                               |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `Select`           | `value`, `defaultValue`, `open`, `defaultOpen`, `disabled`, `cleanable`, `placeholder`, `onChange`, `onOpenChange`, `onOpen`, `onClose`, `onCancel`                              | The root owns the open flag and the value                                                                                 |
+| `Select`           | `value`, `defaultValue`, `open`, `defaultOpen`, `disabled`, `cleanable`, `placeholder`, `onValueChange`, `onOpenChange`, `onOpen`, `onClose`, `onCancel`                         | The root owns the open flag and the value                                                                                 |
 | `SelectTrigger`    | `id`: `string`, `children`, `icon`, `lead`, `invalid`, `variant`, `chevron`, `clearSpace`, and every picker prop (`class`, `classList`, `style`, `testID`, `accessibilityLabel`) | A `Picker`. The layout keys on `style` place it where the app puts it; a `width` there also overrides the 180-point floor |
 | `SelectValue`      | `placeholder`                                                                                                                                                                    | The placeholder while nothing is chosen                                                                                   |
 | `SelectContent`    | `items`, `minWidth`; every base prop (`searchable`, `query`, `defaultQuery`, `onQueryChange`, …)                                                                                 | The list; `items` instead of `SelectItem` children                                                                        |
@@ -192,21 +192,21 @@ The root owns the open flag and the value; `SelectContent` mounts [`nsh/base` Se
 
 <!-- api:Select -->
 
-| Prop           | Type                                                                | Default |
-| -------------- | ------------------------------------------------------------------- | ------- |
-| `value`        | `string \| null`                                                    |         |
-| `defaultValue` | `string \| null`                                                    |         |
-| `open`         | `boolean \| null`                                                   |         |
-| `defaultOpen`  | `boolean`                                                           |         |
-| `disabled`     | `boolean`                                                           |         |
-| `cleanable`    | `boolean`                                                           |         |
-| `placeholder`  | `string`                                                            |         |
-| `children`     | `JSX.Element`                                                       |         |
-| `onChange`     | `(event: { value: string \| null }) => void`                        |         |
-| `onOpenChange` | `(open: boolean, details: ChangeDetails<OpenChangeReason>) => void` |         |
-| `onOpen`       | `() => void`                                                        |         |
-| `onClose`      | `() => void`                                                        |         |
-| `onCancel`     | `() => void`                                                        |         |
+| Prop            | Type                                                                | Default |
+| --------------- | ------------------------------------------------------------------- | ------- |
+| `value`         | `string \| null`                                                    |         |
+| `defaultValue`  | `string \| null`                                                    |         |
+| `open`          | `boolean \| null`                                                   |         |
+| `defaultOpen`   | `boolean`                                                           |         |
+| `disabled`      | `boolean`                                                           |         |
+| `cleanable`     | `boolean`                                                           |         |
+| `placeholder`   | `string`                                                            |         |
+| `children`      | `JSX.Element`                                                       |         |
+| `onValueChange` | `(value: string \| null, details: ChangeDetails) => void`           |         |
+| `onOpenChange`  | `(open: boolean, details: ChangeDetails<OpenChangeReason>) => void` |         |
+| `onOpen`        | `() => void`                                                        |         |
+| `onClose`       | `() => void`                                                        |         |
+| `onCancel`      | `() => void`                                                        |         |
 
 <!-- /api -->
 

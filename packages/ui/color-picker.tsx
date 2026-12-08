@@ -48,7 +48,7 @@ import { controlAccessibilityState, joinFieldState, useFieldControl } from "./li
 import { Check, ChevronDown, Copy, Icon, Pipette } from "./lib/icons";
 import { cssMotion } from "./lib/motion";
 import { MenuMark, menuIndicator, PopIn, popoverSurface } from "./lib/popup";
-import { useCopied } from "./lib/state";
+import { baseChange, useCopied, type ChangeDetails } from "./lib/state";
 import { inkClass, joinClass, type Live, lookClasses, pointer, read } from "./lib/utils";
 import { menuItemLabel, menuItemLook, menuItemNote, menuItemSize, menuPopup } from "./menu";
 import { Picker } from "./select";
@@ -61,8 +61,9 @@ export interface ColorFieldsProps {
   name: string;
   /** The format the fields show: hex, or the channels of its space. */
   format: ColorFormat;
-  /** A format chosen from the fields' menu, as `format` (the `nsh/base` event shape a panel and a popover report). */
-  onFormatChange: (event: { format: ColorFormat }) => void;
+  /** A format chosen from the fields' menu: it, and how it was chosen (`reason: "none"`: `nsh/base`
+   * carries no reason for a choice). */
+  onFormatChange: (format: ColorFormat, details: ChangeDetails) => void;
   /** A field of the opacity at the end, in percent. */
   alpha?: boolean;
   /** Tailwind classes on the well, after the field look. */
@@ -83,6 +84,12 @@ export interface ColorPanelProps extends ColorFieldsProps {
   classList?: Record<string, boolean | null | undefined>;
   /** Style over the panel. `style` wins over `class`. */
   style?: StyleProp<ViewStyle>;
+}
+
+/** A color as the picker hands it over: the color, and the color written as `format` says. */
+export interface ColorPickerColor {
+  value: string;
+  formatted: string;
 }
 
 /** Props of `ColorPopover`. */
@@ -118,13 +125,14 @@ export interface ColorPopoverProps {
   /** What screen readers are told of the trigger's state, over the one its field gives it (a
    * rejected field's `invalid`). */
   accessibilityState?: AccessibilityState;
-  /** The user changed the color: the color, and the color written as `format` says. */
-  onChange?: (event: { value: string; formatted: string }) => void;
-  /** The user chose a format from the fields' menu. */
-  onFormatChange?: (event: { format: ColorFormat }) => void;
+  /** The user changed the color: it, and it written as `format` says; `details` says how
+   * (`reason: "none"`: `nsh/base` carries no reason for a change). */
+  onValueChange?: (value: ColorPickerColor, details: ChangeDetails) => void;
+  /** The user chose a format from the fields' menu: it; `details` says how (`reason: "none"`). */
+  onFormatChange?: (format: ColorFormat, details: ChangeDetails) => void;
   /** The user's change ended (the pointer lifted, a key, a field left or submitted): the color it
    * ended at, written as `format` says. */
-  onChangeEnd?: (event: { value: string; formatted: string }) => void;
+  onValueCommit?: (value: ColorPickerColor, details: ChangeDetails) => void;
 }
 
 /** What a channel of the panel edits (red, hue, chroma…), from `nsh/base`. */
@@ -212,7 +220,7 @@ export function ColorFields(props: ColorFieldsProps) {
           <MenuItem
             checked={props.format === f.value}
             role="menuitemradio"
-            onSelect={() => props.onFormatChange({ format: f.value })}
+            onSelect={() => props.onFormatChange(f.value, baseChange())}
             indicatorClass={menuIndicator}
             indicator={<MenuMark kind="dot" size={menuItemSize.icon} tint={colors.brand} />}
             {...menuItemLook()}
@@ -603,9 +611,9 @@ export function ColorPopover(props: ColorPopoverProps): JSX.Element {
     "style",
     "testID",
     "accessibilityState",
-    "onChange",
+    "onValueChange",
     "onFormatChange",
-    "onChangeEnd",
+    "onValueCommit",
   ]);
   const open = signal(false);
   const ownValue = signal(props.defaultValue ?? DEFAULT_COLOR);
@@ -633,11 +641,11 @@ export function ColorPopover(props: ColorPopoverProps): JSX.Element {
       disabled={field.disabled()}
       onChange={({ value: next, formatted }) => {
         if (props.value == null) ownValue.set(next);
-        props.onChange?.({ value: next, formatted });
+        props.onValueChange?.({ value: next, formatted }, baseChange());
       }}
       onChangeEnd={({ value: next, formatted }) => {
         if (props.value == null) ownValue.set(next);
-        props.onChangeEnd?.({ value: next, formatted });
+        props.onValueCommit?.({ value: next, formatted }, baseChange());
       }}
     >
       <Popover
@@ -673,9 +681,9 @@ export function ColorPopover(props: ColorPopoverProps): JSX.Element {
             name={props.name}
             value={value()}
             format={format()}
-            onFormatChange={({ format: next }) => {
+            onFormatChange={(next, details) => {
               if (props.format == null) ownFormat.set(next);
-              props.onFormatChange?.({ format: next });
+              props.onFormatChange?.(next, details);
             }}
             alpha={props.alpha}
           />

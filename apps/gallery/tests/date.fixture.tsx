@@ -77,7 +77,7 @@ function App() {
       <DatePicker
         value={due()}
         open={open()}
-        onChange={({ value }) => due.set(typeof value === "string" ? value : "none")}
+        onValueChange={(value) => due.set(typeof value === "string" ? value : "none")}
         onOpenChange={(next) => open.set(next)}
       >
         <DatePickerTrigger testID="due-date" accessibilityLabel="Due date" />

@@ -78,6 +78,7 @@ import { cssMotion } from "./lib/motion";
 import { type PopupPositioning } from "./lib/popup";
 import { controlSize } from "./lib/sizes";
 import {
+  baseChange,
   createItemRegistry,
   createOpenState,
   createSlot,
@@ -111,8 +112,9 @@ export type SelectProps = {
   /** What the trigger says when nothing is chosen; `SelectValue`'s `placeholder` wins. */
   placeholder?: string;
   children?: JSX.Element;
-  /** The user chose another item: its value, `null` when the clear button cleared it. */
-  onChange?: (event: { value: string | null }) => void;
+  /** The user chose another item: its value, `null` when the clear button cleared it; `details`
+   * says how (`reason: "none"`: `nsh/base` carries no reason for a choice). */
+  onValueChange?: (value: string | null, details: ChangeDetails) => void;
   onOpenChange?: (open: boolean, details: ChangeDetails<OpenChangeReason>) => void;
   onOpen?: () => void;
   onClose?: () => void;
@@ -247,7 +249,7 @@ export function Select(props: SelectProps) {
       picked.set(true);
       chosen.set(event.value);
     }
-    props.onChange?.(event);
+    props.onValueChange?.(event.value, baseChange());
   };
   return (
     <SelectContext.Provider

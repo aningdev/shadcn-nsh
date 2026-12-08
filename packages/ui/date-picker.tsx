@@ -30,6 +30,7 @@ import { Calendar } from "./lib/icons";
 import { clearButtonLook, listboxPopup, listboxPopupStarting } from "./lib/listbox";
 import { backdrop, type PopupPositioning } from "./lib/popup";
 import {
+  baseChange,
   createOpenState,
   createSlot,
   type OpenState,
@@ -65,10 +66,12 @@ export type DatePickerProps = {
    */
   placeholder?: string;
   children?: JSX.Element;
-  onChange?: (event: { value: DatePickerValue }) => void;
-  /** With `range`, the user started one (`[start, null]`); `onChange` reports its end. The popup
-   * stays open for it. */
-  onChangeStart?: (event: { value: DatePickerValue }) => void;
+  /** The user picked a day, or ended a range: it; `details` says how (`reason: "none"`:
+   * `nsh/base` carries no reason for a choice). */
+  onValueChange?: (value: DatePickerValue, details: ChangeDetails) => void;
+  /** With `range`, the user started one (`[start, null]`); `onValueChange` reports its end. The
+   * popup stays open for it. `details` says how (`reason: "none"`). */
+  onValueChangeStart?: (value: DatePickerValue, details: ChangeDetails) => void;
   onOpenChange?: (open: boolean, details: ChangeDetails<DatePickerOpenChangeReason>) => void;
   onOpen?: () => void;
   onClose?: () => void;
@@ -164,7 +167,7 @@ export function DatePicker(props: DatePickerProps) {
       picked.set(true);
       chosen.set(event.value);
     }
-    props.onChange?.(event);
+    props.onValueChange?.(event.value, baseChange());
   };
   const start = (event: { value: DatePickerValue }) => {
     pending.set(true);
@@ -175,7 +178,7 @@ export function DatePicker(props: DatePickerProps) {
       const current = props.value ?? null;
       if (!Array.isArray(current) || current[1] != null) applied.set(current);
     }
-    props.onChangeStart?.(event);
+    props.onValueChangeStart?.(event.value, baseChange());
   };
   const close = (open: boolean, reason: OpenChangeReason) => {
     // A half range the value leaves out while the popup closes is not the app's: the last complete
@@ -189,7 +192,7 @@ export function DatePicker(props: DatePickerProps) {
       } else {
         const current = props.value ?? null;
         if (Array.isArray(current) && current[1] == null) {
-          props.onChange?.({ value: applied() });
+          props.onValueChange?.(applied(), baseChange());
         }
       }
     }

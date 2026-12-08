@@ -184,7 +184,7 @@ export function ColorPickerDemo() {
               name="Fill color"
               value={fill()}
               format={fillFormat()}
-              onFormatChange={({ format }) => {
+              onFormatChange={(format) => {
                 fillFormat.set(format);
                 last.set(`Fill fields: ${format}`);
               }}
@@ -207,9 +207,9 @@ export function ColorPickerDemo() {
               name="Accent color"
               value={accent()}
               format={accentFormat()}
-              onChange={({ value }) => accent.set(value)}
-              onFormatChange={({ format }) => accentFormat.set(format)}
-              onChangeEnd={({ formatted }) => last.set(`Accent ${formatted}`)}
+              onValueChange={({ value }) => accent.set(value)}
+              onFormatChange={(format) => accentFormat.set(format)}
+              onValueCommit={({ formatted }) => last.set(`Accent ${formatted}`)}
             />
           </Field>
         </View>
@@ -279,9 +279,9 @@ export function ColorPickerDemo() {
             value={overlay()}
             format="rgb"
             alpha
-            onChange={({ value }) => overlay.set(value)}
+            onValueChange={({ value }) => overlay.set(value)}
             onFormatChange={() => {}}
-            onChangeEnd={({ formatted }) => last.set(`Overlay ${formatted}`)}
+            onValueCommit={({ formatted }) => last.set(`Overlay ${formatted}`)}
           />
           <Caption>{`Overlay ${formatColor(overlay(), "rgb")}; the headline's ink follows it`}</Caption>
         </View>

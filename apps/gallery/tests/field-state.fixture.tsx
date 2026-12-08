@@ -114,7 +114,7 @@ function App() {
             if (typeof event === "number") level.set(event);
           }}
         />
-        <Select value={fruit()} onChange={(event) => fruit.set(event.value)}>
+        <Select value={fruit()} onValueChange={(value) => fruit.set(value)}>
           <SelectTrigger
             id="select"
             testID="select"
@@ -128,7 +128,7 @@ function App() {
             <SelectItem value="pear">Pear</SelectItem>
           </SelectContent>
         </Select>
-        <Combobox id="combo" value={choice()} onChange={(event) => choice.set(event.value)}>
+        <Combobox id="combo" value={choice()} onValueChange={(value) => choice.set(value)}>
           <ComboboxContent testID="combo">
             <ComboboxTrigger testID="combo-toggle" />
             <ComboboxItem value="apple">Apple</ComboboxItem>
@@ -144,8 +144,8 @@ function App() {
           name="Color"
           value={color()}
           format={format()}
-          onChange={({ value }) => color.set(value)}
-          onFormatChange={({ format: next }) => format.set(next)}
+          onValueChange={({ value }) => color.set(value)}
+          onFormatChange={(next) => format.set(next)}
         />
         <If when={mode() === "invalid"}>
           <FieldError errors={[{ message: "Enter a valid name." }]} />

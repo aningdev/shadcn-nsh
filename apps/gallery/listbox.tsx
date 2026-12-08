@@ -32,7 +32,7 @@ mount(() => {
           <Select
             value={fruit()}
             open={fruitOpen()}
-            onChange={({ value }) => fruit.set(value)}
+            onValueChange={(value) => fruit.set(value)}
             onOpenChange={(open) => fruitOpen.set(open)}
           >
             <SelectTrigger>
@@ -69,7 +69,7 @@ mount(() => {
             value={tags()}
             open={comboOpen()}
             placeholder="Framework"
-            onChange={({ value }) => tags.set(value)}
+            onValueChange={(value) => tags.set(value)}
             onOpenChange={(open) => comboOpen.set(open)}
           >
             <ComboboxTrigger />

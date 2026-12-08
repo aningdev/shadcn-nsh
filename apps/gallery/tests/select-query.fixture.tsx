@@ -15,7 +15,7 @@ function App() {
   const query = signal("");
   return (
     <View style={{ padding: 12, gap: 8 }}>
-      <Select value={value()} onChange={({ value: next }) => value.set(next)}>
+      <Select value={value()} onValueChange={(next) => value.set(next)}>
         <SelectTrigger accessibilityLabel="Fruit">
           <SelectValue placeholder="Fruit…" />
         </SelectTrigger>

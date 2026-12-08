@@ -337,7 +337,7 @@ export function SelectDemo() {
           >
             <Select
               value={sort()}
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 sort.set(value);
                 last.set(`Sort by: ${titleOf(SORTS, value)}`);
               }}
@@ -355,7 +355,7 @@ export function SelectDemo() {
             <Select
               value={font()}
               cleanable
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 font.set(value);
                 last.set(value === null ? "Font: cleared" : `Font: ${titleOf(FONTS, value)}`);
               }}
@@ -441,7 +441,7 @@ export function SelectDemo() {
             </Text>
             <Select
               value={order()}
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 const next = DOWNLOAD_SORTS.find((s) => s.value === value);
                 if (next) {
                   order.set(next.value);
@@ -520,7 +520,7 @@ export function SelectDemo() {
         <Row first label="Country" detail="Where your order goes">
           <Select
             value={country()}
-            onChange={({ value }) => {
+            onValueChange={(value) => {
               country.set(value);
               last.set(`Country: ${titleOf(COUNTRIES, value)}`);
             }}
@@ -615,7 +615,7 @@ export function SelectDemo() {
           <Row first label="Status" detail="Its dot follows the choice">
             <Select
               value={status()}
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 status.set(value);
                 last.set(`Status: ${titleOf(STATUSES, value)}`);
               }}
@@ -662,7 +662,7 @@ export function SelectDemo() {
             <Select
               value={team()}
               placeholder="Choose a team"
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 team.set(value);
                 last.set(`Team: ${titleOf(TEAMS, value)}`);
               }}

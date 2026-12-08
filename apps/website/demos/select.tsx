@@ -151,7 +151,7 @@ function App() {
           >
             <Select
               value={language()}
-              onChange={({ value: next }) => {
+              onValueChange={(next) => {
                 language.set(next);
                 log(`Language → ${titleOf(LANGUAGES, next)}`);
               }}
@@ -174,7 +174,7 @@ function App() {
               value={region()}
               disabled={locked()}
               cleanable
-              onChange={({ value: next }) => {
+              onValueChange={(next) => {
                 region.set(next);
                 log(next === null ? "Region cleared" : `Region → ${titleOf(REGIONS, next)}`);
               }}
@@ -223,7 +223,7 @@ function App() {
           <Field label="Language, outline" detail="The same list on an outline trigger">
             <Select
               value={outline()}
-              onChange={({ value: next }) => {
+              onValueChange={(next) => {
                 outline.set(next);
                 log(`Outline → ${titleOf(LANGUAGES, next)}`);
               }}

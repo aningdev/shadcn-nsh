@@ -137,7 +137,7 @@ function App() {
             <DatePicker
               value={due()}
               cleanable
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 due.set(typeof value === "string" ? value : null);
                 log(`Due → ${JSON.stringify(value)}`);
               }}
@@ -163,8 +163,8 @@ function App() {
           >
             <DatePicker
               value={stay()}
-              onChangeStart={({ value }) => log(`Stay start → ${JSON.stringify(value)}`)}
-              onChange={({ value }) => {
+              onValueChangeStart={(value) => log(`Stay start → ${JSON.stringify(value)}`)}
+              onValueChange={(value) => {
                 stay.set(value);
                 log(`Stay → ${JSON.stringify(value)}`);
               }}
@@ -190,7 +190,7 @@ function App() {
           >
             <DatePicker
               value={meeting()}
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 meeting.set(typeof value === "string" ? value : null);
                 log(`Meeting → ${JSON.stringify(value)}`);
               }}

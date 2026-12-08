@@ -158,7 +158,7 @@ function App() {
               cleanable
               value={labels()}
               placeholder="Add labels"
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 labels.set(value);
                 log(`Labels → ${titlesOf(LABELS, value).join(", ") || "none"}`);
               }}
@@ -202,7 +202,7 @@ function App() {
             <Combobox
               value={assignee()}
               placeholder="Assign someone"
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 assignee.set(value);
                 log(`Assignee → ${value ? titlesOf(PEOPLE, [value])[0] : "none"}`);
               }}
@@ -225,7 +225,7 @@ function App() {
               multiple
               value={tags()}
               placeholder="Search or create tags"
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 const created = value.find((v) => v.startsWith(NEW_TAG));
                 if (created && !tagOf(created)) {
                   const title = created.slice(NEW_TAG.length);
@@ -295,7 +295,7 @@ function App() {
             <Combobox
               multiple
               value={reviewers()}
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 reviewers.set(value);
                 log(`Reviewers → ${titlesOf(PEOPLE, value).join(", ") || "none"}`);
               }}
