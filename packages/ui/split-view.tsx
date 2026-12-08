@@ -361,20 +361,15 @@ function columnPage(column: SplitViewColumn, props: SplitViewColumnProps) {
         when={column === "sidebar" && platform.desktop}
         else={<View style={{ flex: 1, backgroundColor: look.page().backgroundColor }}>{kids}</View>}
       >
-        {() => {
-          const chrome = surface("chrome");
-          return (
-            <SurfaceFrame
-              look={chrome}
-              style={[
-                terminal ? null : chrome.style,
-                { flex: 1, backgroundColor: look.page().backgroundColor },
-              ]}
-            >
-              {kids}
-            </SurfaceFrame>
-          );
-        }}
+        <SurfaceFrame
+          look={surface("chrome")}
+          style={[
+            terminal ? null : surface("chrome").style,
+            { flex: 1, backgroundColor: look.page().backgroundColor },
+          ]}
+        >
+          {kids}
+        </SurfaceFrame>
       </If>
     </BaseNavPage>
   );

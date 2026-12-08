@@ -201,7 +201,11 @@ const sampleGlassLens = () =>
     },
   });
 
-/** App-local renderer for `compileSurfaceLayer()` showcase swatches. */
+/**
+ * App-local renderer for `compileSurfaceLayer()` showcase swatches. The swatch and its children
+ * stay put across theme switches; only the effect layer under them is redrawn (moving a child to a
+ * new parent while the old one lives aborts nsh 0.8.1 on macOS).
+ */
 function SpecimenSurface(props: {
   readonly look: ReturnType<typeof compileSurfaceLayer>;
   readonly style: ViewStyle;
@@ -209,50 +213,37 @@ function SpecimenSurface(props: {
 }) {
   const kids = props.children;
   return (
-    <>
+    <View
+      ios={props.look.platformProps.ios}
+      macos={props.look.platformProps.macos}
+      windows={props.look.platformProps.windows}
+      style={[props.look.style, props.style]}
+    >
       {() => {
         const eff = props.look.effect;
-        const merged = [props.look.style, props.style];
-        if (eff && shadersAvailable()) {
-          const uniforms = frameUniforms(eff, merged);
-          if (eff.sample === "backdrop") {
-            return (
-              <View {...props.look.platformProps} style={merged}>
-                <ShaderEffect
-                  source={eff.source}
-                  uniforms={uniforms}
-                  maxSampleOffset={eff.maxSampleOffset}
-                  style={{
-                    position: "absolute",
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    pointerEvents: "none",
-                  }}
-                />
-                {kids}
-              </View>
-            );
-          }
-          return (
-            <Shader
-              source={eff.source}
-              uniforms={uniforms}
-              {...props.look.platformProps}
-              style={merged}
-            >
-              {kids}
-            </Shader>
-          );
-        }
-        return (
-          <View {...props.look.platformProps} style={merged}>
-            {kids}
-          </View>
+        if (!eff || !shadersAvailable()) return null;
+        const uniforms = frameUniforms(eff, [props.look.style, props.style]);
+        const fill: ViewStyle = {
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          pointerEvents: "none",
+        };
+        return eff.sample === "backdrop" ? (
+          <ShaderEffect
+            source={eff.source}
+            uniforms={uniforms}
+            maxSampleOffset={eff.maxSampleOffset}
+            style={fill}
+          />
+        ) : (
+          <Shader source={eff.source} uniforms={uniforms} style={fill} />
         );
       }}
-    </>
+      {kids}
+    </View>
   );
 }
 

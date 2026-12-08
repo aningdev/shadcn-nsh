@@ -59,24 +59,18 @@ export type CardFooterProps = ViewProps;
 export function Card(props: CardProps) {
   const [, rest] = split(props, ["style", "hoverStyle", "children"]);
   const look = cardLook;
-  // Read once (`check:ui`); the branch below reads `surface("card")` on theme switches.
+  // Read once (`check:ui`). The frame follows `surface("card")` across theme switches and keeps
+  // its children where they are (`SurfaceFrame`).
   const kids = props.children;
   return (
-    <>
-      {() => {
-        const card = surface("card");
-        return (
-          <SurfaceFrame
-            {...rest}
-            look={card}
-            style={[terminal ? null : card.style, look.card, props.style ?? null]}
-            hoverStyle={props.hoverStyle}
-          >
-            {kids}
-          </SurfaceFrame>
-        );
-      }}
-    </>
+    <SurfaceFrame
+      {...rest}
+      look={surface("card")}
+      style={[terminal ? null : surface("card").style, look.card, props.style ?? null]}
+      hoverStyle={props.hoverStyle}
+    >
+      {kids}
+    </SurfaceFrame>
   );
 }
 

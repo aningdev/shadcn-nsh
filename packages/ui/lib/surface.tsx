@@ -3,7 +3,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, StyleProp, ViewProps, ViewStyle } from "nsh";
-import { Shader, ShaderEffect, shadersAvailable, split, View } from "nsh";
+import { Shader, ShaderEffect, shadersAvailable, split, untracked, View } from "nsh";
 
 import {
   CAPSULE_RADIUS,
@@ -151,75 +151,82 @@ export interface SurfaceFrameProps extends Omit<ViewProps, "children"> {
 
 /**
  * The one renderer of a resolved surface's GPU effect. An effect that reads its children draws
- * them through `ShaderEffect`; one that reads what is behind the view draws under them; one that
- * reads neither draws under them as a `Shader`. An effect that reads the frame's corner
- * (`liquid-glass`) gets the radii the frame's `style` draws, so its rim follows the drawn corner.
- * Without an effect, in the terminal or wherever shaders are unavailable, the same props paint a
- * plain `View`. Every other view prop lands on the outer node.
+ * them through `ShaderEffect`; one that reads what is behind the view, or neither, draws as a layer
+ * under them. An effect that reads the frame's corner (`liquid-glass`) gets the radii the frame's
+ * `style` draws, so its rim follows the drawn corner. Without an effect, in the terminal or
+ * wherever shaders are unavailable, the same props paint a plain `View`. Every other view prop
+ * lands on the outer node.
+ *
+ * The outer node and the children's parent stay put when the theme or GPU changes: only the
+ * effect layer is redrawn. (Moving a layer-only child between two live parents aborts nsh 0.8.1
+ * on macOS, `view.rs` `compact_leaves`.) Whether the children draw through the effect is chosen
+ * when the frame is made.
  */
 export function SurfaceFrame(props: SurfaceFrameProps) {
   const [, rest] = split(props, ["look", "uniforms", "children"]);
-  // Read once in the body (`check:ui`); reactive render re-evaluates on theme or GPU changes.
+  // Read once in the body (`check:ui`).
   const kids = props.children;
+  const effect = () => {
+    const e = props.look.effect;
+    return e && shadersAvailable() && !terminal ? e : null;
+  };
+  // The shader reads the corner the frame draws; a class states its corner too, and `style` wins.
+  const uniforms = (e: NonNullable<ResolvedSurface["effect"]>) =>
+    frameUniforms(
+      e,
+      [classCornerStyle(props.class, props.classList) ?? null, props.style ?? null],
+      props.uniforms,
+    );
+  const initial = untracked(effect);
+  if (initial?.sample === "content") {
+    // Drawn through the effect for the frame's life: the children keep this parent.
+    return (
+      <ShaderEffect
+        source={(effect() ?? initial).source}
+        uniforms={uniforms(effect() ?? initial)}
+        maxSampleOffset={(effect() ?? initial).maxSampleOffset}
+        ios={props.look.platformProps.ios}
+        macos={props.look.platformProps.macos}
+        windows={props.look.platformProps.windows}
+        android={props.look.platformProps.android}
+        {...rest}
+      >
+        {kids}
+      </ShaderEffect>
+    );
+  }
   return (
-    <>
+    <View
+      ios={props.look.platformProps.ios}
+      macos={props.look.platformProps.macos}
+      windows={props.look.platformProps.windows}
+      android={props.look.platformProps.android}
+      {...rest}
+    >
       {() => {
-        const effect = props.look.effect;
-        const { platformProps } = props.look;
-        if (effect && shadersAvailable() && !terminal) {
-          // The shader reads the corner the frame draws; a class states its corner too, and `style` wins.
-          const uniforms = () =>
-            frameUniforms(
-              effect,
-              [classCornerStyle(props.class, props.classList) ?? null, props.style ?? null],
-              props.uniforms,
-            );
-          if (effect.sample === "content") {
-            return (
-              <ShaderEffect
-                source={effect.source}
-                uniforms={uniforms()}
-                maxSampleOffset={effect.maxSampleOffset}
-                {...platformProps}
-                {...rest}
-              >
-                {kids}
-              </ShaderEffect>
-            );
-          }
-          if (effect.sample === "backdrop") {
-            return (
-              <View {...platformProps} {...rest}>
-                <ShaderEffect
-                  source={effect.source}
-                  uniforms={uniforms()}
-                  maxSampleOffset={effect.maxSampleOffset}
-                  style={{
-                    position: "absolute",
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    bottom: 0,
-                    pointerEvents: "none",
-                  }}
-                />
-                {kids}
-              </View>
-            );
-          }
-          return (
-            <Shader source={effect.source} uniforms={uniforms()} {...platformProps} {...rest}>
-              {kids}
-            </Shader>
-          );
-        }
-        return (
-          <View {...platformProps} {...rest}>
-            {kids}
-          </View>
+        const e = effect();
+        if (!e) return null;
+        const fill: ViewStyle = {
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          pointerEvents: "none",
+        };
+        return e.sample === "backdrop" ? (
+          <ShaderEffect
+            source={e.source}
+            uniforms={uniforms(e)}
+            maxSampleOffset={e.maxSampleOffset}
+            style={fill}
+          />
+        ) : (
+          <Shader source={e.source} uniforms={uniforms(e)} style={fill} />
         );
       }}
-    </>
+      {kids}
+    </View>
   );
 }
 
@@ -315,25 +322,18 @@ export interface ThemedSurfaceProps {
  * unavailable.
  */
 export function ThemedSurface(props: ThemedSurfaceProps) {
-  // Read once in the body (`check:ui`); reactive render reads `surface(role)` on theme switches.
+  // Read once in the body (`check:ui`); the frame follows `surface(role)` across theme switches.
   const kids = props.children;
   return (
-    <>
-      {() => {
-        const s = surface(props.role);
-        return (
-          <SurfaceFrame
-            look={s}
-            testID={props.testID}
-            class={props.class}
-            classList={props.classList}
-            style={[s.style, props.style ?? null]}
-          >
-            {kids}
-          </SurfaceFrame>
-        );
-      }}
-    </>
+    <SurfaceFrame
+      look={surface(props.role)}
+      testID={props.testID}
+      class={props.class}
+      classList={props.classList}
+      style={[surface(props.role).style, props.style ?? null]}
+    >
+      {kids}
+    </SurfaceFrame>
   );
 }
 

@@ -251,29 +251,22 @@ export function PopIn(props: {
   const m = createMotion({ enter: popIn(props.side) });
   const blur = createBlurEnter("popoverEnter");
   blur.play();
-  // Read once (`check:ui`); the branch below reads `surface("overlay")` on theme switches.
+  // Read once (`check:ui`); the frame follows `surface("overlay")` across theme switches.
   const kids = props.children;
   return (
-    <>
-      {() => {
-        const overlay = surface("overlay");
-        return (
-          <SurfaceFrame
-            look={overlay}
-            testID={props.testID}
-            class={props.class}
-            classList={props.classList}
-            style={[
-              props.style ?? null,
-              { transformOrigin: origins[props.side ?? "bottom"], ...m.style },
-              blur.style,
-            ]}
-          >
-            {kids}
-          </SurfaceFrame>
-        );
-      }}
-    </>
+    <SurfaceFrame
+      look={surface("overlay")}
+      testID={props.testID}
+      class={props.class}
+      classList={props.classList}
+      style={[
+        props.style ?? null,
+        { transformOrigin: origins[props.side ?? "bottom"], ...m.style },
+        blur.style,
+      ]}
+    >
+      {kids}
+    </SurfaceFrame>
   );
 }
 

@@ -248,25 +248,18 @@ export function DialogContent(props: DialogContentProps) {
       <If
         when={presented()}
         else={
-          <>
-            {() => {
-              const modal = surface("modal");
-              return (
-                <SurfaceFrame
-                  look={cardSurface(modal, splitStyle(props.style).card)}
-                  class={props.class}
-                  style={[
-                    dialogCard(),
-                    splitStyle(props.style).card,
-                    terminal ? null : entrance.style,
-                    blur.style,
-                  ]}
-                >
-                  {content}
-                </SurfaceFrame>
-              );
-            }}
-          </>
+          <SurfaceFrame
+            look={cardSurface(surface("modal"), splitStyle(props.style).card)}
+            class={props.class}
+            style={[
+              dialogCard(),
+              splitStyle(props.style).card,
+              terminal ? null : entrance.style,
+              blur.style,
+            ]}
+          >
+            {content}
+          </SurfaceFrame>
         }
       >
         {content}
