@@ -1674,7 +1674,7 @@
       "type": "registry:ui",
       "title": "Attachment",
       "description": "A file, a picture or a link carried by a message: its media, its name, how it is doing, and what can be done to it.",
-      "registryDependencies": ["button", "sizes", "theme"],
+      "registryDependencies": ["button", "sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/attachment.tsx",
@@ -1688,7 +1688,7 @@
       "type": "registry:ui",
       "title": "MessageScroller",
       "description": "A conversation that keeps up with itself: new turns follow the newest message while you are at the end, and wait when you are not.",
-      "registryDependencies": ["button", "icons", "theme"],
+      "registryDependencies": ["button", "icons", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/message-scroller.tsx",

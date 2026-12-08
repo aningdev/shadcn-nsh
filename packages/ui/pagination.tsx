@@ -132,5 +132,5 @@ const paginationItemStyle = (): TextStyle =>
 
 /** Previous and Next where a terminal draws no icons: `‹` and `›` in the muted ink. */
 function terminalArrow(previous: boolean) {
-  return <Text style={{ color: colors.mutedForeground }}>{previous ? "‹" : "›"}</Text>;
+  return <Text class="text-muted-foreground">{previous ? "‹" : "›"}</Text>;
 }

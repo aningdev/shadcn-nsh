@@ -194,7 +194,6 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on ever
 | `hoverStyle`         | `StyleProp<ViewStyle>`                         |         |
 | `activeStyle`        | `StyleProp<ViewStyle>`                         |         |
 | `focusVisibleStyle`  | `StyleProp<ViewStyle>`                         |         |
-| `disabledStyle`      | `StyleProp<ViewStyle>`                         |         |
 | `accessibilityLabel` | `string \| null`                               |         |
 
 <!-- /api -->

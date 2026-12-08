@@ -50,7 +50,7 @@ export type DiffHunkActionsProps = {
 /** The styles of a diff's parts, from `nsh/base`. */
 export type { DiffViewStyles };
 
-/** Two texts, or a patch. `styles` overrides the diff look part by part. */
+/** Two texts, or a patch. `classes` and `styles` override the diff look part by part. */
 export function DiffView(props: DiffViewProps) {
   const [, rest] = split(props, ["styles", "class", "classList", "style"]);
   // The look is made in the JSX, not in the body: its getters then read the theme where the
@@ -137,7 +137,7 @@ export function diffHunkTone(
  * tint, deleted on the down tint, both opaque on the card so what lies over them (the actions
  * on a change) matches them; the words changed within a line take a stronger tint of the tone.
  */
-function diffViewStyles() {
+function diffViewStyles(): DiffViewStyles {
   return {
     get lineAdded() {
       return { backgroundColor: solidTint("success") };
@@ -199,11 +199,12 @@ function HunkAction(props: {
   // control's, and no room beside the glyph when it is the only thing in it.
   const chip = terminal
     ? undefined
-    : { height: 20, minWidth: 20, borderRadius: 5, paddingHorizontal: props.iconOnly ? 0 : 6 };
+    : { height: 20, minWidth: 20, paddingHorizontal: props.iconOnly ? 0 : 6 };
   return (
     <Button
       variant={props.variant}
       size="sm"
+      class="rounded-[5px]"
       style={chip}
       onPress={props.onPress}
       accessibilityLabel={t("ui.diffView.change", { label: props.label, index: props.index + 1 })}

@@ -16,7 +16,7 @@ import {
   tier,
 } from "../theme";
 import { fieldCorners, fieldDrawn, fieldEdgeWidths, fieldRestEdge } from "./lib/field-edge";
-import { type Live, read } from "./lib/utils";
+import { type Live, joinClass, lookClasses, read } from "./lib/utils";
 
 /**
  * A terminal's variants: `default` is a well — the field's fill and edge, the theme's inner corners,
@@ -50,7 +50,7 @@ export function Terminal(props: TerminalProps) {
   return (
     <BaseTerminal
       {...rest}
-      class={props.class}
+      class={joinClass(look.class, props.class)}
       classList={props.classList}
       style={[look.style, props.style ?? null]}
       cursorStyle={[look.cursorStyle, props.cursorStyle ?? null]}
@@ -86,19 +86,30 @@ const wellPad = (): { x: number; y: number } =>
  * as every surface there is; the colors a program asks for are NSH's own and never this library's.
  */
 function terminalLook(o?: TerminalLookOptions) {
+  const well = () => {
+    if (terminalIdiom) return terminalWell();
+    // A well outside the terminal idiom is a field's: the recipe decides the fill, how many sides
+    // carry an edge and in which colour, and the corners — so a terminal matches the fields and
+    // selects beside it in every theme, and only its padding is the terminal's own.
+    const field = fieldDrawn(control("field"));
+    return {
+      backgroundColor: field.ground,
+      ...fieldEdgeWidths(field),
+      ...fieldRestEdge(field, surfaceShadow("inset")),
+      ...fieldCorners(field),
+    } as ViewStyle;
+  };
   return {
+    get class(): string {
+      if (read(o?.variant) === "ghost") return "";
+      return lookClasses(well()).class;
+    },
     get style(): ViewStyle {
       if (read(o?.variant) === "ghost") return { ...read(o?.style) };
-      if (terminalIdiom) return { ...terminalWell(), ...read(o?.style) };
-      // A well outside the terminal idiom is a field's: the recipe decides the fill, how many sides
-      // carry an edge and in which colour, and the corners — so a terminal matches the fields and
-      // selects beside it in every theme, and only its padding is the terminal's own.
-      const field = fieldDrawn(control("field"));
+      const rest = lookClasses(well()).style ?? {};
+      if (terminalIdiom) return { ...rest, ...read(o?.style) };
       return {
-        backgroundColor: field.ground,
-        ...fieldEdgeWidths(field),
-        ...fieldRestEdge(field, surfaceShadow("inset")),
-        ...fieldCorners(field),
+        ...rest,
         paddingHorizontal: wellPad().x,
         paddingVertical: wellPad().y,
         ...read(o?.style),

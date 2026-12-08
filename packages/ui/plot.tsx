@@ -104,10 +104,10 @@ export function Legend(props: {
       <If when={!terminal}>
         <View style={{ width: 9, height: 9, borderRadius: 2.5, backgroundColor: props.color }} />
       </If>
-      <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
+      <Text class="text-muted-foreground" style={{ fontSize: 13 }}>
         {props.label}
         <If when={props.value}>
-          <Text style={{ color: colors.foreground, fontVariant: ["tabular-nums"] }}>
+          <Text class="text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
             {" "}
             {props.value}
           </Text>
