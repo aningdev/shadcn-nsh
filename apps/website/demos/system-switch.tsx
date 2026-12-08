@@ -16,7 +16,7 @@ function SettingRow(props: {
   detail: string;
   checked: boolean;
   disabled?: boolean;
-  onChange: (event: { checked: boolean }) => void;
+  onCheckedChange: (checked: boolean) => void;
 }) {
   return (
     <Field orientation="horizontal">
@@ -28,7 +28,7 @@ function SettingRow(props: {
         accessibilityLabel={props.label}
         checked={props.checked}
         disabled={props.disabled}
-        onChange={props.onChange}
+        onCheckedChange={props.onCheckedChange}
       />
     </Field>
   );
@@ -39,12 +39,10 @@ function App() {
   const bluetooth = signal(false);
   const ask = signal(true);
   const events = signal<string[]>([]);
-  const change =
-    (name: string, set: (next: boolean) => void) =>
-    ({ checked }: { checked: boolean }) => {
-      set(checked);
-      events.set([`${name} → ${checked}`, ...events()].slice(0, 3));
-    };
+  const change = (name: string, set: (next: boolean) => void) => (checked: boolean) => {
+    set(checked);
+    events.set([`${name} → ${checked}`, ...events()].slice(0, 3));
+  };
 
   return (
     <DemoPage title="SystemSwitch">
@@ -63,7 +61,7 @@ function App() {
                 {` · Bluetooth ${bluetooth() ? "on" : "off"}`}
               </Text>
             </Panel>
-            <Log title="onChange({ checked })" lines={events()} />
+            <Log title="onCheckedChange(checked)" lines={events()} />
           </>
         }
       >
@@ -72,20 +70,20 @@ function App() {
             label="Wi-Fi"
             detail="Join networks you have used before."
             checked={wifi()}
-            onChange={change("Wi-Fi", wifi.set)}
+            onCheckedChange={change("Wi-Fi", wifi.set)}
           />
           <SettingRow
             label="Ask to join networks"
             detail="Off: known networks are joined automatically."
             checked={ask()}
-            onChange={change("ask", ask.set)}
+            onCheckedChange={change("ask", ask.set)}
             disabled={!wifi()}
           />
           <SettingRow
             label="Bluetooth"
             detail="Pair with nearby devices."
             checked={bluetooth()}
-            onChange={change("Bluetooth", bluetooth.set)}
+            onCheckedChange={change("Bluetooth", bluetooth.set)}
           />
         </DemoSection>
 
@@ -95,7 +93,7 @@ function App() {
               <SystemSwitch
                 accessibilityLabel="Reduce motion"
                 checked={bluetooth()}
-                onChange={change("motion", bluetooth.set)}
+                onCheckedChange={change("motion", bluetooth.set)}
               />
               <Text style={{ fontSize: 14, color: ui().text }}>Reduce motion</Text>
             </View>

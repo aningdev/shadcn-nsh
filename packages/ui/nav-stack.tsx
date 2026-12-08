@@ -15,6 +15,7 @@ import { t } from "nsh/i18n";
 import { colors, controlHeight, font, header, iconSize, stroke, tier } from "../theme";
 import { IconButton } from "./button";
 import { ChevronLeft, Icon } from "./lib/icons";
+import { baseChange, type ChangeDetails } from "./lib/state";
 import { joinClass, lookClasses, type Live } from "./lib/utils";
 
 // The stack and its routes are `nsh/base`'s, with nothing drawn on them: one module to import a
@@ -31,7 +32,13 @@ export type NavPageSlot = {
 };
 
 /** A stack's props: its routes, the page shown, and the rest of `nsh/base`'s `NavStack`. */
-export type NavStackProps<R> = BaseNavStackProps<R>;
+export type NavStackProps<R> = Omit<BaseNavStackProps<R>, "onChange"> & {
+  /** The routes changed: pushed, popped, replaced or set by the app, or a page the user went back
+   * from (a back button, a swipe, the browser's back). After the change is rendered; not for the
+   * routes the stack starts with. The routes now, bottom to top; `details` says how
+   * (`reason: "none"`: `nsh/base` does not say which move it was). */
+  onChange?: (routes: readonly R[], details: ChangeDetails) => void;
+};
 
 /** `PageHeader`'s props: the title, the trailing item, and what the back button reads. */
 export type PageHeaderProps = {
@@ -79,7 +86,7 @@ export type NavPageProps = Omit<BaseNavPageProps, "header"> & { header?: NavPage
  * what a route renders to find the `<NavPage>` it turns into a screen, so nothing may wrap it.
  */
 export function NavStack<R>(props: NavStackProps<R>) {
-  const [, rest] = split(props, ["children", "class", "style"]);
+  const [, rest] = split(props, ["children", "class", "style", "onChange"]);
   const look = navStackLook;
   const root = computed(() => lookClasses(look.root()));
   return (
@@ -88,6 +95,7 @@ export function NavStack<R>(props: NavStackProps<R>) {
     >
       <BaseNavStack
         {...rest}
+        onChange={(event) => props.onChange?.(event.routes, baseChange())}
         class={joinClass(root().class, props.class)}
         style={[root().rest, props.style ?? null]}
       >

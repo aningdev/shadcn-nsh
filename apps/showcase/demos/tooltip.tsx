@@ -72,7 +72,7 @@ function ToolButton(props: {
   onPress: () => void;
 }) {
   return (
-    <Tooltip placement="bottom" disabled={!pointer}>
+    <Tooltip side="bottom" disabled={!pointer}>
       <TooltipTrigger>
         <IconButton
           selected={props.selected}
@@ -206,7 +206,7 @@ function Sides(props: { log: (line: string) => void }) {
   const { log } = props;
   const side = (placement: "top" | "bottom" | "left" | "right", icon: IconNode) => (
     <View style={{ alignSelf: "center" }}>
-      <Tooltip placement={placement} delay={200} disabled={!pointer}>
+      <Tooltip side={placement} delay={200} disabled={!pointer}>
         <TooltipTrigger>
           <Button
             variant="secondary"
@@ -290,11 +290,11 @@ function Pinned(props: { log: (line: string) => void }) {
     <DemoCard title="Opened by the app" subtitle="Shown while pinned or while the pointer rests">
       <Tooltip
         open={pinned() || hovered()}
-        placement="bottom"
+        side="bottom"
         delay={300}
-        onOpenChange={({ open, reason }) => {
+        onOpenChange={(open, details) => {
           hovered.set(open);
-          log(`tooltip ${open ? "shown" : "hidden"} (${reason})`);
+          log(`tooltip ${open ? "shown" : "hidden"} (${details.reason})`);
         }}
       >
         <TooltipTrigger>

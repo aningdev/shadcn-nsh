@@ -504,7 +504,7 @@ function ThisWindow() {
       </View>
       <Tabs
         value={state()?.mode ?? "normal"}
-        onChange={({ value: mode }) => win.setMode(mode as WindowMode)}
+        onValueChange={(mode) => win.setMode(mode as WindowMode)}
       >
         <TabsList fill accessibilityLabel="Window mode">
           <Each of={MODES}>
@@ -642,7 +642,7 @@ function Inspector() {
           />
         </Labeled>
         <Labeled label="Text size">
-          <Tabs value={doc.size()} onChange={({ value: v }) => doc.size.set(v as TextSize)}>
+          <Tabs value={doc.size()} onValueChange={(v) => doc.size.set(v as TextSize)}>
             <TabsList size="sm" fill accessibilityLabel="Text size">
               <TabsTrigger value="s">Small</TabsTrigger>
               <TabsTrigger value="m">Medium</TabsTrigger>
@@ -654,7 +654,7 @@ function Inspector() {
           <Text style={{ flex: 1, fontSize: size.body, color: colors.foreground }}>Monospace</Text>
           <Switch
             checked={doc.mono()}
-            onChange={({ checked }) => doc.mono.set(checked)}
+            onCheckedChange={(checked) => doc.mono.set(checked)}
             accessibilityLabel="Monospace"
           />
         </View>
@@ -698,7 +698,7 @@ function Preference(props: {
       </View>
       <Switch
         checked={props.value}
-        onChange={({ checked }) => props.onChange(checked)}
+        onCheckedChange={(checked) => props.onChange(checked)}
         accessibilityLabel={props.title}
       />
     </View>
@@ -841,7 +841,7 @@ function PaletteWindow() {
         onQueryChange={({ query: next }) => query.set(next)}
         // Escape with an empty query; a click elsewhere closes the window too.
         onCancel={() => win.close()}
-        onSelect={({ id }) => run(id)}
+        onSelect={(id) => run(id)}
         autoFocus
         placeholder="Search commands…"
         accessibilityLabel="Commands"
@@ -1015,7 +1015,7 @@ function DocumentWindow() {
         <Button
           size="sm"
           variant="secondary"
-          busy={doc.exporting() != null}
+          pending={doc.exporting() != null}
           onPress={exportDocument}
           icon={Download}
         >

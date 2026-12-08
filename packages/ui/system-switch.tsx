@@ -6,13 +6,14 @@ import {
   type SwitchProps as SystemSwitchControlProps,
 } from "nsh-system-controls";
 
+import { baseChange } from "./lib/state";
 import { Switch, type SwitchProps } from "./switch";
 
 /**
  * The props of a `SystemSwitch`: the library's {@link Switch} props, unchanged, so an app swaps
  * the import and keeps its code. `checked`, `disabled`, `accessibilityLabel`,
- * `accessibilityHint`, `accessibilityDescribedBy` and `onChange` mean the same thing wherever the
- * switch comes from. The rest only the drawn switch has, and stops at the seam:
+ * `accessibilityHint`, `accessibilityDescribedBy` and `onCheckedChange` mean the same thing
+ * wherever the switch comes from. The rest only the drawn switch has, and stops at the seam:
  *
  * - `size`, `children` (the label it draws beside the track) and `invalid` — the system's switch
  *   has its own size, draws no label (put a `FieldLabel` beside it) and its own state colours;
@@ -47,7 +48,7 @@ function SystemBranch(props: { props: SystemSwitchProps }) {
     accessibilityLabel: own.accessibilityLabel ?? undefined,
     accessibilityHint: own.accessibilityHint ?? undefined,
     accessibilityDescribedBy: own.accessibilityDescribedBy ?? undefined,
-    onChange: own.onChange,
+    onChange: (event) => own.onCheckedChange?.(event.checked, baseChange()),
   };
   return <SystemSwitchControl {...systemProps} />;
 }

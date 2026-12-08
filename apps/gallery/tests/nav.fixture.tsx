@@ -32,7 +32,7 @@ function App() {
   const link = linkMetrics();
   return (
     <View style={{ gap: 8, padding: 12 }}>
-      <Tabs value={tab()} onChange={({ value }) => tab.set(value)}>
+      <Tabs value={tab()} onValueChange={(value) => tab.set(value)}>
         <TabsList testID="tabs-list">
           <TabsTrigger value="one">One</TabsTrigger>
           <TabsTrigger value="two">Two</TabsTrigger>
@@ -44,7 +44,7 @@ function App() {
           <Text>Panel two</Text>
         </TabsContent>
       </Tabs>
-      <Accordion value={open()} onChange={({ value }) => open.set(value)}>
+      <Accordion value={open()} onValueChange={(value) => open.set(value)}>
         <AccordionItem value="ship">
           <AccordionHeader>
             <AccordionTrigger>Shipping</AccordionTrigger>
@@ -62,7 +62,7 @@ function App() {
           </AccordionPanel>
         </AccordionItem>
       </Accordion>
-      <Accordion multiple value={many()} onChange={({ value }) => many.set(value)}>
+      <Accordion multiple value={many()} onValueChange={(value) => many.set(value)}>
         <AccordionItem value="a">
           <AccordionHeader>
             <AccordionTrigger>Alpha</AccordionTrigger>
@@ -80,7 +80,7 @@ function App() {
           </AccordionPanel>
         </AccordionItem>
       </Accordion>
-      <Collapsible open={shown()} onOpenChange={({ open: next }) => shown.set(next)}>
+      <Collapsible open={shown()} onOpenChange={(next) => shown.set(next)}>
         <CollapsibleTrigger>Details</CollapsibleTrigger>
         <CollapsibleContent>
           <Text>More about this row</Text>
@@ -89,7 +89,7 @@ function App() {
       <Link href="https://nsh.dev" openWith="app" onOpen={() => opened.set(true)}>
         Docs
       </Link>
-      <Pagination page={page()} totalPages={5} onChange={({ page: next }) => page.set(next)} />
+      <Pagination page={page()} totalPages={5} onPageChange={(next) => page.set(next)} />
       <Text>{`tab=${tab()}`}</Text>
       <Text>{`open=${open().join(",")}`}</Text>
       <Text>{`multi=${many().join(",")}`}</Text>

@@ -279,7 +279,7 @@ export function DiffViewDemo() {
                     onKeep={() => diff()?.acceptHunk(hunk.index)}
                   />
                 )}
-                onChange={({ change }) => {
+                onChange={(change) => {
                   oldValue.set(change.oldValue);
                   newValue.set(change.newValue);
                   last.set("Changed");

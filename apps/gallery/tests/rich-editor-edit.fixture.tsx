@@ -32,7 +32,7 @@ function App() {
       />
       <Toggle
         pressed={heading()}
-        onChange={() => {
+        onPressedChange={() => {
           session.run(command("toggleHeading", { level: 2 }));
           session.focus();
         }}

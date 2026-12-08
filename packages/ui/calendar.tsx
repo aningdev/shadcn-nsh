@@ -5,6 +5,7 @@ import { computed, split, Text, View } from "nsh";
 import {
   Calendar as BaseCalendar,
   type CalendarEntry,
+  type CalendarValue,
   type CalendarProps as BaseCalendarProps,
 } from "nsh/base";
 import { t } from "nsh/i18n";
@@ -30,6 +31,7 @@ import { disabledClass } from "./lib/feedback";
 import { ChevronRight, Icon } from "./lib/icons";
 import { motionClass } from "./lib/motion";
 import { controlSize } from "./lib/sizes";
+import { baseChange, type ChangeDetails } from "./lib/state";
 import { joinClass, lookClasses, pointer } from "./lib/utils";
 
 /** Options of `CalendarItem`. */
@@ -48,7 +50,14 @@ export interface CalendarItemProps {
 }
 
 /** `nsh/base`'s Calendar with `calendarLook` defaults. Every base prop passes through over the look's. */
-export type CalendarProps = BaseCalendarProps;
+export type CalendarProps = Omit<BaseCalendarProps, "onChange" | "onChangeStart"> & {
+  /** The value changed: a day, or a range once it is complete; `details` says how
+   * (`reason: "none"`: `nsh/base` carries no reason for a pick). */
+  onValueChange?: (value: CalendarValue, details: ChangeDetails) => void;
+  /** A range started (`[start, null]`): the first press, or a press that starts it again;
+   * `details` says how (`reason: "none"`). */
+  onValueChangeStart?: (value: CalendarValue, details: ChangeDetails) => void;
+};
 
 /** A day as the calendar hands it over (`onSelect`, `renderItem`), from `nsh/base`. */
 export type { CalendarEntry };
@@ -63,10 +72,14 @@ export function Calendar(props: CalendarProps) {
     "renderItem",
     "numberOfMonths",
     "firstDayOfWeek",
+    "onValueChange",
+    "onValueChangeStart",
   ]);
   return (
     <BaseCalendar
       {...rest}
+      onChange={(event) => props.onValueChange?.(event.value, baseChange())}
+      onChangeStart={(event) => props.onValueChangeStart?.(event.value, baseChange())}
       numberOfMonths={props.numberOfMonths}
       firstDayOfWeek={props.firstDayOfWeek}
       style={[calendarLook.calendar, props.style ?? null]}

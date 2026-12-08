@@ -84,7 +84,7 @@ function App() {
               </Button>
               <Switch
                 checked={disabled()}
-                onChange={({ checked }) => disabled.set(checked)}
+                onCheckedChange={(checked) => disabled.set(checked)}
                 class="flex-row items-center gap-2"
               >
                 <Text style={label()}>{disabled() ? "Enable it" : "Disable it"}</Text>
@@ -100,7 +100,7 @@ function App() {
               <Toggle
                 variant="outline"
                 pressed={bold()}
-                onChange={({ pressed }) => {
+                onPressedChange={(pressed) => {
                   bold.set(pressed);
                   log(`Bold: ${pressed}`);
                 }}
@@ -111,7 +111,7 @@ function App() {
               <Toggle
                 variant="outline"
                 pressed={italic()}
-                onChange={({ pressed }) => {
+                onPressedChange={(pressed) => {
                   italic.set(pressed);
                   log(`Italic: ${pressed}`);
                 }}
@@ -156,7 +156,7 @@ function App() {
             Large
           </Button>
         </DemoSection>
-        {/* `icon` is the glyph before the label, drawn in the button's size and tint; `busy` puts the
+        {/* `icon` is the glyph before the label, drawn in the button's size and tint; `pending` puts the
             spinner in its place and takes no second press. */}
         <DemoSection title="With an icon">
           <Button variant="secondary" icon={Plus} onPress={() => press("add")}>
@@ -164,7 +164,7 @@ function App() {
           </Button>
           <Button
             icon={Save}
-            busy={saving()}
+            pending={saving()}
             onPress={() => {
               saving.set(true);
               press("save");

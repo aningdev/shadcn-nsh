@@ -154,7 +154,7 @@ function App() {
         >
           <SplitView
             columnVisibility={visibility()}
-            onColumnVisibilityChange={({ columnVisibility }) => setVisibility(columnVisibility)}
+            onColumnVisibilityChange={(columnVisibility) => setVisibility(columnVisibility)}
             sidebar={
               <NavStack state={sidebar}>
                 {() => (
@@ -187,7 +187,7 @@ function App() {
                         else={
                           <SplitViewTrigger
                             columnVisibility={visibility()}
-                            onColumnVisibilityChange={({ columnVisibility }) =>
+                            onColumnVisibilityChange={(columnVisibility) =>
                               setVisibility(columnVisibility)
                             }
                           />

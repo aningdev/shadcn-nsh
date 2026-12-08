@@ -36,7 +36,7 @@ function NavPage() {
     <Page>
       <Panel title="Tabs">
         <Row label="pill">
-          <Tabs style={fill} value={tab()} onChange={({ value }) => tab.set(value)}>
+          <Tabs style={fill} value={tab()} onValueChange={(value) => tab.set(value)}>
             <TabsList>
               <TabsTrigger value="one">One</TabsTrigger>
               <TabsTrigger value="two">Two</TabsTrigger>
@@ -63,7 +63,7 @@ function NavPage() {
       </Panel>
       <Panel title="Accordion">
         <Row label="single">
-          <Accordion style={fill} value={open()} onChange={({ value }) => open.set(value)}>
+          <Accordion style={fill} value={open()} onValueChange={(value) => open.set(value)}>
             <AccordionItem value="ship">
               <AccordionHeader>
                 <AccordionTrigger>Shipping</AccordionTrigger>
@@ -86,7 +86,7 @@ function NavPage() {
       <Panel title="Collapsible">
         <Row label="open">
           <View style={fill}>
-            <Collapsible open={shown()} onOpenChange={({ open: next }) => shown.set(next)}>
+            <Collapsible open={shown()} onOpenChange={(next) => shown.set(next)}>
               <CollapsibleTrigger first>Details</CollapsibleTrigger>
               <CollapsibleContent>
                 <Label>More about this row</Label>
@@ -112,11 +112,11 @@ function NavPage() {
         </Row>
         <View style={{ gap: 4 }}>
           <Label>Page 1: current, previous disabled</Label>
-          <Pagination page={1} totalPages={5} onChange={() => {}} />
+          <Pagination page={1} totalPages={5} onPageChange={() => {}} />
         </View>
         <View style={{ gap: 4 }}>
           <Label>Last page: current, next disabled</Label>
-          <Pagination page={5} totalPages={5} onChange={() => {}} />
+          <Pagination page={5} totalPages={5} onPageChange={() => {}} />
         </View>
       </Panel>
     </Page>

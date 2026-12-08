@@ -28,7 +28,7 @@ import { DatePicker, DatePickerContent, DatePickerTrigger } from "@/components/u
 ```
 
 ```tsx
-<DatePicker value={value} onChange={({ value }) => setValue(value)}>
+<DatePicker value={value} onValueChange={(value) => setValue(value)}>
   <DatePickerTrigger />
   <DatePickerContent />
 </DatePicker>
@@ -52,23 +52,25 @@ DatePicker
 range to the day under the pointer or the keyboard, as the calendar's does.
 
 ```tsx
-<DatePicker value={range} onChange={({ value }) => setRange(value)}>
+<DatePicker value={range} onValueChange={(value) => setRange(value)}>
   <DatePickerTrigger />
   <DatePickerContent range />
 </DatePicker>
 ```
 
-`onChangeStart` reports the start while the end is still to pick (`[start, null]`), and `onChange`
+`onValueChangeStart` reports the start while the end is still to pick (`[start, null]`), and
+`onValueChange`
 reports only a complete range. A start the app does not set as `value` goes when the popup
 closes: the trigger is back to the last complete range, and the next open starts a new one. An
 app that shows the start as it is picked writes it as the value; when the popup closes on that
-half, `onChange` reports the last complete range, so the app's state returns to a complete range.
+half, `onValueChange` reports the last complete range, so the app's state returns to a complete
+range. Both carry `reason: "none"` in `details`: `nsh/base` reports no reason for a pick.
 
 ```tsx
 <DatePicker
   value={range}
-  onChange={({ value }) => setRange(value)}
-  onChangeStart={({ value }) => setPending(value)}
+  onValueChange={(value) => setRange(value)}
+  onValueChangeStart={({ value }) => setPending(value)}
 >
   <DatePickerTrigger>{pendingLabel() ?? "Pick a stay"}</DatePickerTrigger>
   <DatePickerContent range />
@@ -112,9 +114,9 @@ const open = signal(false);
 
 <DatePicker
   open={open()}
-  onOpenChange={({ open: next }) => open.set(next)}
+  onOpenChange={(next) => open.set(next)}
   value={range}
-  onChange={({ value }) => setRange(value)}
+  onValueChange={(value) => setRange(value)}
 >
   <DatePickerTrigger />
   <DatePickerContent
@@ -155,32 +157,32 @@ Android adds [`nsh-system-controls`](https://github.com/longbridge/nsh-system-co
 
 ## API
 
-| Part                | Props                                                                                                                                                                  | Description                                                |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `DatePicker`        | `value` / `defaultValue`, `open` / `defaultOpen`, `disabled`, `cleanable`, `placeholder`, `onChange`, `onChangeStart`, `onOpenChange`, `onOpen`, `onClose`, `onCancel` | Open state and the value                                   |
-| `DatePickerTrigger` | `children` (default the value), `muted`, `invalid`, `clearSpace`, `class`, `classList`, `style`, `testID`, `accessibilityLabel`                                        | A `DateTrigger`, the pressed field that opens the calendar |
-| `DatePickerContent` | `range`, `timePrecision`, `presets`, `header` / `footer`, `numberOfMonths`, `firstDayOfWeek`, …                                                                        | The calendar in the popup                                  |
+| Part                | Props                                                                                                                                                                            | Description                                                |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `DatePicker`        | `value` / `defaultValue`, `open` / `defaultOpen`, `disabled`, `cleanable`, `placeholder`, `onValueChange`, `onValueChangeStart`, `onOpenChange`, `onOpen`, `onClose`, `onCancel` | Open state and the value                                   |
+| `DatePickerTrigger` | `children` (default the value), `muted`, `invalid`, `clearSpace`, `class`, `classList`, `style`, `testID`, `accessibilityLabel`                                                  | A `DateTrigger`, the pressed field that opens the calendar |
+| `DatePickerContent` | `range`, `timePrecision`, `presets`, `header` / `footer`, `numberOfMonths`, `firstDayOfWeek`, …                                                                                  | The calendar in the popup                                  |
 
 ### DatePicker
 
 <!-- api:DatePicker -->
 
-| Prop            | Type                                                                     | Default |
-| --------------- | ------------------------------------------------------------------------ | ------- |
-| `value`         | `DatePickerValue`                                                        |         |
-| `defaultValue`  | `DatePickerValue`                                                        |         |
-| `open`          | `boolean \| null`                                                        |         |
-| `defaultOpen`   | `boolean`                                                                |         |
-| `disabled`      | `boolean`                                                                |         |
-| `cleanable`     | `boolean`                                                                |         |
-| `placeholder`   | `string`                                                                 |         |
-| `children`      | `JSX.Element`                                                            |         |
-| `onChange`      | `(event: { value: DatePickerValue }) => void`                            |         |
-| `onChangeStart` | `(event: { value: DatePickerValue }) => void`                            |         |
-| `onOpenChange`  | `(event: { open: boolean; reason: DatePickerOpenChangeReason }) => void` |         |
-| `onOpen`        | `() => void`                                                             |         |
-| `onClose`       | `() => void`                                                             |         |
-| `onCancel`      | `() => void`                                                             |         |
+| Prop                 | Type                                                                          | Default |
+| -------------------- | ----------------------------------------------------------------------------- | ------- |
+| `value`              | `DatePickerValue`                                                             |         |
+| `defaultValue`       | `DatePickerValue`                                                             |         |
+| `open`               | `boolean \| null`                                                             |         |
+| `defaultOpen`        | `boolean`                                                                     |         |
+| `disabled`           | `boolean`                                                                     |         |
+| `cleanable`          | `boolean`                                                                     |         |
+| `placeholder`        | `string`                                                                      |         |
+| `children`           | `JSX.Element`                                                                 |         |
+| `onValueChange`      | `(value: DatePickerValue, details: ChangeDetails) => void`                    |         |
+| `onValueChangeStart` | `(value: DatePickerValue, details: ChangeDetails) => void`                    |         |
+| `onOpenChange`       | `(open: boolean, details: ChangeDetails<DatePickerOpenChangeReason>) => void` |         |
+| `onOpen`             | `() => void`                                                                  |         |
+| `onClose`            | `() => void`                                                                  |         |
+| `onCancel`           | `() => void`                                                                  |         |
 
 <!-- /api -->
 

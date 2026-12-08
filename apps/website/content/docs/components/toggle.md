@@ -28,7 +28,7 @@ import { Toggle, ToggleGroup } from "@/components/ui/toggle";
 ```
 
 ```tsx
-<Toggle pressed={on()} onChange={({ pressed }) => on.set(pressed)}>
+<Toggle pressed={on()} onPressedChange={(pressed) => on.set(pressed)}>
   Bold
 </Toggle>
 ```
@@ -89,7 +89,7 @@ A group is one toolbar for screen readers: one stop of the keyboard focus, arrow
 
 ```tsx
 <ToggleGroup>
-  <Toggle pressed={bold()} onChange={({ pressed }) => bold.set(pressed)}>
+  <Toggle pressed={bold()} onPressedChange={(pressed) => bold.set(pressed)}>
     Bold
   </Toggle>
 </ToggleGroup>
@@ -128,7 +128,7 @@ A row of single-select capsules is a recipe, not a part. shadcn/ui has no capsul
     size="lg"
     pressed={chip() === "Orbit"}
     style={{ borderRadius: 999 }}
-    onChange={({ pressed }) => pressed && chip.set("Orbit")}
+    onPressedChange={(pressed) => pressed && chip.set("Orbit")}
   >
     Orbit
   </Toggle>
@@ -138,7 +138,7 @@ A row of single-select capsules is a recipe, not a part. shadcn/ui has no capsul
 ### Pressed
 
 ```tsx
-<Toggle pressed={on()} onChange={({ pressed }) => on.set(pressed)}>
+<Toggle pressed={on()} onPressedChange={(pressed) => on.set(pressed)}>
   Bold
 </Toggle>
 ```
@@ -152,10 +152,10 @@ child the toggle is square, and `accessibilityLabel` names it. The terminal draw
 icon-only toggle shows its `accessibilityLabel` there instead.
 
 ```tsx
-<Toggle pressed={pinned()} icon={Pin} onChange={({ pressed }) => pinned.set(pressed)}>
+<Toggle pressed={pinned()} icon={Pin} onPressedChange={(pressed) => pinned.set(pressed)}>
   Pin
 </Toggle>
-<Toggle pressed={bold()} icon={Bold} accessibilityLabel="Bold" onChange={({ pressed }) => bold.set(pressed)} />
+<Toggle pressed={bold()} icon={Bold} accessibilityLabel="Bold" onPressedChange={(pressed) => bold.set(pressed)} />
 ```
 
 ### Names for screen readers
@@ -164,26 +164,27 @@ A string child is the toggle's name for screen readers, and `accessibilityLabel`
 
 ## API
 
-Every prop of [`nsh/base` Toggle](https://nsh.dev/elements/toggle) and ToggleGroup passes through. `style`, `hoverStyle`, `activeStyle`, `focusVisibleStyle`, `pressedStyle` and `disabledStyle` go over the look's.
+Every prop of [`nsh/base` Toggle](https://nsh.dev/elements/toggle) besides `onChange`, and every prop of ToggleGroup, passes through. `style`, `hoverStyle`, `activeStyle`, `focusVisibleStyle`, `pressedStyle` and `disabledStyle` go over the look's.
 
-`Toggle` and `ToggleGroup` are controlled only (nsh/base): there is no `defaultPressed`, so the app owns `pressed` and passes back what `onChange({ pressed })` reports.
+`Toggle` and `ToggleGroup` are controlled only (nsh/base): there is no `defaultPressed`, so the app owns `pressed` and passes back what `onPressedChange(pressed, details)` reports; `details.reason` says why.
 
-| Part          | Props                                                                                                       | Description                                                              |
-| ------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `Toggle`      | `variant`, `size`, `icon`, `children`, and every `nsh/base` Toggle prop (`pressed`, `onChange`, `disabled`) | A two-state button; a string child is its name for screen readers        |
-| `ToggleGroup` | `orientation`, `inset`, and every `nsh/base` ToggleGroup prop                                               | The inset track of `toolbarTrack` holding a row (or column) of `Toggle`s |
+| Part          | Props                                                                                                                                | Description                                                              |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| `Toggle`      | `variant`, `size`, `icon`, `children`, and every `nsh/base` Toggle prop (`pressed`, `disabled`), `onPressedChange(pressed, details)` | A two-state button; a string child is its name for screen readers        |
+| `ToggleGroup` | `orientation`, `inset`, and every `nsh/base` ToggleGroup prop                                                                        | The inset track of `toolbarTrack` holding a row (or column) of `Toggle`s |
 
 ### Toggle
 
 <!-- api:Toggle -->
 
-| Prop       | Type                        | Default     |
-| ---------- | --------------------------- | ----------- |
-| `variant`  | `"default" \| "outline"`    | `"default"` |
-| `size`     | `"sm" \| "default" \| "lg"` | `"default"` |
-| `text`     | `boolean`                   |             |
-| `icon`     | `IconSource`                |             |
-| `children` | `string \| JSX.Element`     |             |
+| Prop              | Type                                                 | Default     |
+| ----------------- | ---------------------------------------------------- | ----------- |
+| `variant`         | `"default" \| "outline"`                             | `"default"` |
+| `size`            | `"sm" \| "default" \| "lg"`                          | `"default"` |
+| `text`            | `boolean`                                            |             |
+| `icon`            | `IconSource`                                         |             |
+| `children`        | `string \| JSX.Element`                              |             |
+| `onPressedChange` | `(pressed: boolean, details: ChangeDetails) => void` |             |
 
 <!-- /api -->
 

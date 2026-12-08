@@ -32,8 +32,8 @@ mount(() => (
       <Row label="invalid">
         <Input style={fill} value="Not an email" invalid />
       </Row>
-      <Row label="readonly">
-        <Input style={fill} value="Read only" readonly />
+      <Row label="readOnly">
+        <Input style={fill} value="Read only" readOnly />
       </Row>
       <Row label="disabled">
         <Input style={fill} value="Disabled" disabled />
@@ -55,8 +55,8 @@ mount(() => (
           <NumberInput value={3} min={0} max={9} controlsRight={false} />
         </Flow>
       </Row>
-      <Row label="readonly">
-        <NumberInput value={3} readonly />
+      <Row label="readOnly">
+        <NumberInput value={3} readOnly />
       </Row>
       <Row label="disabled">
         <NumberInput value={3} disabled />
@@ -64,22 +64,22 @@ mount(() => (
     </Panel>
     <Panel title="One-time code">
       <Stack label="empty">
-        <OtpInput length={6} />
+        <OtpInput maxLength={6} />
       </Stack>
       <Stack label="partial">
-        <OtpInput length={6} value="12" />
+        <OtpInput maxLength={6} value="12" />
       </Stack>
       <Stack label="filled">
-        <OtpInput length={6} value="123456" />
+        <OtpInput maxLength={6} value="123456" />
       </Stack>
       <Stack label="masked">
-        <OtpInput length={4} value="12" masked />
+        <OtpInput maxLength={4} value="12" masked />
       </Stack>
       <Stack label="groups">
-        <OtpInput length={6} groups={2} value="123" />
+        <OtpInput maxLength={6} groups={2} value="123" />
       </Stack>
       <Stack label="disabled">
-        <OtpInput length={4} value="12" disabled />
+        <OtpInput maxLength={4} value="12" disabled />
       </Stack>
     </Panel>
   </Page>

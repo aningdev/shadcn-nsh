@@ -65,7 +65,7 @@ export function LabeledToggle(props: {
     <Switch
       accessibilityLabel={props.label}
       checked={props.value}
-      onChange={({ checked }) => props.onChange(checked)}
+      onCheckedChange={(checked) => props.onChange(checked)}
       class="flex-row items-center gap-2"
     >
       <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{props.label}</Text>

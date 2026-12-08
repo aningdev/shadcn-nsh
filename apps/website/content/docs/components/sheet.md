@@ -216,7 +216,7 @@ const apply = () => {
   open.set(false);
 };
 
-<Sheet open={open()} onOpenChange={({ open: next }) => open.set(next)}>
+<Sheet open={open()} onOpenChange={(next) => open.set(next)}>
   <SheetContent
     side={wide() ? "right" : "bottom"}
     footer={
@@ -251,7 +251,7 @@ Every prop of [`nsh/base` Sheet](https://nsh.dev/elements/sheet) passes through 
 | `SheetFooter`      | every view prop                                                                                                                                                                                                                                                             | The actions, one under the other, each as wide as the panel, 8 points apart                                                                                                                                                                                                                                                              |
 | `SheetTitle`       | `children`, and every text prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                                                                                                                                                           | The title in `DialogTitle`'s type, a heading at level 2; a string also names the sheet's dialog for screen readers, unless `SheetContent`'s `accessibilityLabel` says otherwise                                                                                                                                                          |
 | `SheetDescription` | `children`, and every text prop                                                                                                                                                                                                                                             | The description in `DialogDescription`'s type. `nsh/base`'s sheet has no description prop, so it is read as content                                                                                                                                                                                                                      |
-| `SheetTrigger`     | a `Button`'s props (`children`, `variant`, `size`, `icon`, `busy`, `disabled`, `class`, `classList`, `style`, `testID`, the accessibility ones)                                                                                                                             | What opens the sheet; a string child is a `Button`, an element child keeps its own look and press                                                                                                                                                                                                                                        |
+| `SheetTrigger`     | a `Button`'s props (`children`, `variant`, `size`, `icon`, `pending`, `disabled`, `class`, `classList`, `style`, `testID`, the accessibility ones)                                                                                                                          | What opens the sheet; a string child is a `Button`, an element child keeps its own look and press                                                                                                                                                                                                                                        |
 | `SheetClose`       | as `SheetTrigger`, plus `onPress` before it closes                                                                                                                                                                                                                          | What closes the sheet                                                                                                                                                                                                                                                                                                                    |
 | `SheetContent`     | `side` (`"bottom" \| "top" \| "left" \| "right"`, default `"bottom"`), `grabber` (on for `side="bottom"`), `grabberAccessibilityLabel`, `detents`, `detent`, `onDetentChange`, `closeOnSwipe` (on for `side="bottom"`), `scroll` (on), `bodyClass`, `footer`, `footerStyle` | Every prop of `nsh/base` Sheet passes through; `popupStyle` and `backdropStyle` go over the look's. The body scrolls under the panel's cap and dismisses the keyboard on a drag, unless `scroll={false}`; `bodyClass` goes on that scrolling body after the look's classes; `footer` stays at the visible panel's bottom at every detent |
 
@@ -259,15 +259,15 @@ Every prop of [`nsh/base` Sheet](https://nsh.dev/elements/sheet) passes through 
 
 <!-- api:Sheet -->
 
-| Prop           | Type                                                                | Default |
-| -------------- | ------------------------------------------------------------------- | ------- |
-| `open`         | `boolean \| null`                                                   |         |
-| `defaultOpen`  | `boolean`                                                           |         |
-| `children`     | `JSX.Element`                                                       |         |
-| `onOpenChange` | `(event: { open: boolean; reason: SheetOpenChangeReason }) => void` |         |
-| `onOpen`       | `() => void`                                                        |         |
-| `onClose`      | `() => void`                                                        |         |
-| `onCancel`     | `() => void`                                                        |         |
+| Prop           | Type                                                                     | Default |
+| -------------- | ------------------------------------------------------------------------ | ------- |
+| `open`         | `boolean \| null`                                                        |         |
+| `defaultOpen`  | `boolean`                                                                |         |
+| `children`     | `JSX.Element`                                                            |         |
+| `onOpenChange` | `(open: boolean, details: ChangeDetails<SheetOpenChangeReason>) => void` |         |
+| `onOpen`       | `() => void`                                                             |         |
+| `onClose`      | `() => void`                                                             |         |
+| `onCancel`     | `() => void`                                                             |         |
 
 <!-- /api -->
 

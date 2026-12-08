@@ -8,7 +8,7 @@ function App() {
   const picked = signal<string | null>(null);
   return (
     <View style={{ gap: 8, padding: 12 }}>
-      <DatePicker value={due()} open={open()} onOpenChange={({ open: next }) => open.set(next)}>
+      <DatePicker value={due()} open={open()} onOpenChange={(next) => open.set(next)}>
         <DatePickerTrigger testID="due-date" accessibilityLabel="Due date" />
         <DatePickerContent />
       </DatePicker>
@@ -16,7 +16,7 @@ function App() {
       {/* A title of the app's own that follows the value. */}
       <DatePicker
         value={picked()}
-        onChange={({ value }) => picked.set(typeof value === "string" ? value : null)}
+        onValueChange={(value) => picked.set(typeof value === "string" ? value : null)}
       >
         <DatePickerTrigger testID="picked">
           {picked() ? `On ${picked()}` : "No date"}

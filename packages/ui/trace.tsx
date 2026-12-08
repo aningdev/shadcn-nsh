@@ -218,7 +218,7 @@ export function TraceCollapsible(props: TraceCollapsibleProps) {
       return props.open;
     },
     defaultOpen: props.defaultOpen,
-    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+    onOpenChange: props.onOpenChange,
   });
   const status = signal<TraceStatus | undefined>(undefined);
   const value: TraceCollapsibleState = {

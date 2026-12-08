@@ -9,11 +9,19 @@ import {
   type OpenChangeReason,
 } from "nsh/base";
 
-import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
+import { type PopupPositioning } from "./lib/popup";
+import {
+  createOpenState,
+  baseChange,
+  createSlot,
+  type OpenState,
+  type Slot,
+  type ChangeDetails,
+} from "./lib/state";
 import { joinClass } from "./lib/utils";
 import { menuPopup } from "./menu";
 
-/** Why a context menu closed (`onOpenChange`'s `reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
+/** Why a context menu closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type ContextMenuOpenChangeReason = OpenChangeReason;
 
 /** The root: it owns whether the menu is open, and the trigger slot. */
@@ -22,7 +30,7 @@ export type ContextMenuProps = {
   defaultOpen?: boolean;
   disabled?: boolean;
   children?: JSX.Element;
-  onOpenChange?: (event: { open: boolean; reason: ContextMenuOpenChangeReason }) => void;
+  onOpenChange?: (open: boolean, details: ChangeDetails<ContextMenuOpenChangeReason>) => void;
   onOpen?: () => void;
   onClose?: () => void;
   onCancel?: () => void;
@@ -31,10 +39,24 @@ export type ContextMenuProps = {
 /** The popup: `nsh/base`'s ContextMenu, showing the shared menu look (`menuPopup`) 4 points from the pointer unless set. */
 export type ContextMenuContentProps = Omit<
   BaseContextMenuProps,
-  "trigger" | "open" | "disabled" | "onOpenChange" | "onOpen" | "onClose" | "onCancel" | "children"
-> & {
-  children?: JSX.Element;
-};
+  | "trigger"
+  | "open"
+  | "disabled"
+  | "onOpenChange"
+  | "onOpen"
+  | "onClose"
+  | "onCancel"
+  | "children"
+  | "offset"
+  | "margin"
+  | "onSelect"
+> &
+  Pick<PopupPositioning, "sideOffset" | "collisionPadding"> & {
+    /** A row the user chose, from the `items` it was given: its id; `details` says how
+     * (`reason: "none"`: `nsh/base` carries no reason for a choice). */
+    onSelect?: (id: string, details: ChangeDetails) => void;
+    children?: JSX.Element;
+  };
 
 /** The area that opens the menu, at the pointer (a secondary click or a long press). Its view props land on the wrapper the trigger draws when it has any look or name of its own; an element child stays as given otherwise. */
 export type ContextMenuTriggerProps = Omit<ViewProps, "children"> & {
@@ -48,7 +70,7 @@ export function ContextMenu(props: ContextMenuProps) {
       return props.open;
     },
     defaultOpen: props.defaultOpen,
-    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+    onOpenChange: props.onOpenChange,
   });
   const triggerSlot = createSlot<JSX.Element>();
   return (
@@ -117,7 +139,9 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
     "popupStyle",
     "backdropStyle",
     "popupStartingStyle",
-    "offset",
+    "sideOffset",
+    "collisionPadding",
+    "onSelect",
   ]);
   const chrome = menuPopup();
   return (
@@ -126,8 +150,10 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
       open={ctx.open()}
       disabled={ctx.disabled}
       trigger={ctx.trigger.get() ?? <View />}
-      offset={props.offset ?? 4}
+      offset={props.sideOffset ?? 4}
+      margin={props.collisionPadding}
       onOpenChange={({ open, reason }) => ctx.setOpen(open, { reason })}
+      onSelect={({ id }) => props.onSelect?.(id, baseChange())}
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}
       onCancel={ctx.onCancel}

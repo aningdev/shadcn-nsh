@@ -141,7 +141,7 @@ function App() {
               <InputGroupAddon align="inline-start">
                 <Popover
                   open={picking() === "draft"}
-                  onOpenChange={({ open }) => {
+                  onOpenChange={(open) => {
                     picking.set(open ? "draft" : null);
                     log(open ? "Picker opened" : "Picker closed");
                   }}
@@ -155,7 +155,7 @@ function App() {
                       />
                     </InputGroupButton>
                   </PopoverTrigger>
-                  <PopoverContent placement="top" width={desktop ? 342 : 300} compact>
+                  <PopoverContent side="top" width={desktop ? 342 : 300} compact>
                     {panel(({ emoji, base }) => put(emoji, base))}
                   </PopoverContent>
                 </Popover>
@@ -258,7 +258,7 @@ function App() {
                 />
                 <Popover
                   open={picking() === "reactions"}
-                  onOpenChange={({ open }) => {
+                  onOpenChange={(open) => {
                     picking.set(open ? "reactions" : null);
                     log(open ? "Picker opened" : "Picker closed");
                   }}
@@ -268,7 +268,7 @@ function App() {
                       <Icon icon={Plus} size={14} tint={ui().muted} />
                     </Pressable>
                   </PopoverTrigger>
-                  <PopoverContent placement="top" width={desktop ? 342 : 300} compact>
+                  <PopoverContent side="top" width={desktop ? 342 : 300} compact>
                     {panel(({ base }) => react(base))}
                   </PopoverContent>
                 </Popover>

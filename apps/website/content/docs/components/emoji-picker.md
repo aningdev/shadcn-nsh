@@ -58,13 +58,13 @@ const put = (emoji: string, base: string) => {
 
 <InputGroup>
   <InputGroupAddon align="inline-start">
-    <Popover open={picking()} onOpenChange={({ open }) => picking.set(open)}>
+    <Popover open={picking()} onOpenChange={(open) => picking.set(open)}>
       <PopoverTrigger>
         <InputGroupButton size="icon-sm" variant="ghost" accessibilityLabel="Emoji">
           <Icon icon={Smile} size={16} tint={colors.mutedForeground} />
         </InputGroupButton>
       </PopoverTrigger>
-      <PopoverContent placement="top" width={342} compact>
+      <PopoverContent side="top" width={342} compact>
         <EmojiPanel
           class="h-[392px] w-full"
           recent={recent()}
@@ -83,7 +83,7 @@ const put = (emoji: string, base: string) => {
 
 The popover goes in the addon, where the smile goes: `PopoverContent` is what mounts the popover,
 and it draws the trigger in its own place — a `PopoverContent` written outside the group leaves the
-smile under the field. `placement="top"` puts the panel over the field, where a composer at the
+smile under the field. `side="top"` puts the panel over the field, where a composer at the
 bottom of a window has room; on a narrow frame give the panel a narrower `class` and the popover
 the same `width`.
 

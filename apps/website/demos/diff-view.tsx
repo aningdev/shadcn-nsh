@@ -130,7 +130,7 @@ function App() {
                 onKeep={() => diff?.acceptHunk(hunk.index)}
               />
             )}
-            onChange={({ change }) => {
+            onChange={(change) => {
               oldValue.set(change.oldValue);
               newValue.set(change.newValue);
               log(`onChange: ${change.newValue.split("\n").length - 1} lines`);

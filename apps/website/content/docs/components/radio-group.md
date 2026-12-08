@@ -29,7 +29,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 ```tsx
 <RadioGroup>
-  <RadioGroupItem checked={plan() === "pro"} onChange={() => plan.set("pro")}>
+  <RadioGroupItem checked={plan() === "pro"} onCheckedChange={() => plan.set("pro")}>
     Pro
   </RadioGroupItem>
 </RadioGroup>
@@ -73,7 +73,7 @@ RadioGroup
 ### Tile
 
 ```tsx
-<RadioGroupItem variant="tile" checked={on()} onChange={() => on.set(true)}>
+<RadioGroupItem variant="tile" checked={on()} onCheckedChange={() => on.set(true)}>
   Option A
 </RadioGroupItem>
 ```
@@ -84,14 +84,14 @@ A string child is the row's label and its name for screen readers; `accessibilit
 
 ## API
 
-Every prop of [`nsh/base` Radio](https://nsh.dev/elements/radio) and [`RadioGroup`](https://nsh.dev/elements/radio) passes through. Style props go over the look's. The row is the `group` the ring sinks with while pressed.
+Every prop of [`nsh/base` Radio](https://nsh.dev/elements/radio) besides `onChange` passes through, and every prop of [`RadioGroup`](https://nsh.dev/elements/radio). Style props go over the look's. The row is the `group` the ring sinks with while pressed.
 
-`RadioGroupItem` is controlled only (nsh/base): there is no `defaultChecked`, so the app owns `checked` and passes back what `onChange({ checked })` reports.
+`RadioGroupItem` is controlled only (nsh/base): there is no `defaultChecked`, so the app owns `checked` and passes back what `onCheckedChange(checked, details)` reports; `details.reason` says why.
 
-| Part             | Props                                                                                                                                                                                       | Description                                             |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `RadioGroupItem` | `id`: `string`, `variant` (`ChoiceVariant`, default `"default"`), `indicator` (`boolean`, default `true`), `size` (`ChoiceSize`, default `"default"`), `children` (`string \| JSX.Element`) | The ring of the theme's choice recipe, or a choice tile |
-| `RadioGroup`     |                                                                                                                                                                                             | Every prop of `nsh/base` RadioGroup passes through      |
+| Part             | Props                                                                                                                                                                                                                            | Description                                             |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `RadioGroupItem` | `id`: `string`, `onCheckedChange(checked, details)`, `variant` (`ChoiceVariant`, default `"default"`), `indicator` (`boolean`, default `true`), `size` (`ChoiceSize`, default `"default"`), `children` (`string \| JSX.Element`) | The ring of the theme's choice recipe, or a choice tile |
+| `RadioGroup`     |                                                                                                                                                                                                                                  | Every prop of `nsh/base` RadioGroup passes through      |
 
 ### RadioGroup
 
@@ -107,14 +107,15 @@ Every prop of [`nsh/base` Radio](https://nsh.dev/elements/radio) and [`RadioGrou
 
 <!-- api:RadioGroupItem -->
 
-| Prop        | Type                    | Default     |
-| ----------- | ----------------------- | ----------- |
-| `id`        | `string`                |             |
-| `variant`   | `ChoiceVariant`         | `"default"` |
-| `indicator` | `boolean`               |             |
-| `size`      | `ChoiceSize`            | `"default"` |
-| `children`  | `string \| JSX.Element` |             |
-| `invalid`   | `boolean`               | `false`     |
+| Prop              | Type                                                 | Default     |
+| ----------------- | ---------------------------------------------------- | ----------- |
+| `id`              | `string`                                             |             |
+| `onCheckedChange` | `(checked: boolean, details: ChangeDetails) => void` |             |
+| `variant`         | `ChoiceVariant`                                      | `"default"` |
+| `indicator`       | `boolean`                                            |             |
+| `size`            | `ChoiceSize`                                         | `"default"` |
+| `children`        | `string \| JSX.Element`                              |             |
+| `invalid`         | `boolean`                                            | `false`     |
 
 <!-- /api -->
 

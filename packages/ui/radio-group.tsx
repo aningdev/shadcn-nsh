@@ -27,6 +27,7 @@ import { disabledStyle } from "./lib/feedback";
 import { joinFieldState, useFieldControl, useLabelTarget } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { cssMotion } from "./lib/motion";
+import { baseChange, type ChangeDetails } from "./lib/state";
 import { AsText, inkClass, joinClass, lookClasses, partTestID, read, type Live } from "./lib/utils";
 
 /**
@@ -43,11 +44,16 @@ export type RadioGroupProps = BaseRadioGroupProps & {
  * One option of a `RadioGroup`, in the look of `RadioRing` (or a choice card when `variant` is
  * `tile`). Every base prop passes through; the style props go over the look's. A string child is
  * the label. `nsh/base` has no `defaultChecked`: the app owns `checked` and passes it back in
- * `onChange`. `testID` names the row; its ring is `<testID>-ring` and the ring's dot `<testID>-ring-dot`.
+ * `onCheckedChange`. `testID` names the row; its ring is `<testID>-ring` and the ring's dot `<testID>-ring-dot`.
  */
-export type RadioGroupItemProps = Omit<BaseRadioGroupItemProps, "children"> & {
+export type RadioGroupItemProps = Omit<BaseRadioGroupItemProps, "children" | "onChange"> & {
   /** The id a `Label htmlFor` or a `FieldLabel` uses to select this radio. */
   id?: string;
+  /**
+   * Runs when the radio wants to change: a press, a form reset or a controller. `details.reason` is
+   * `"item-press"` for the label's own press, and `"none"` when only `nsh/base` reported it.
+   */
+  onCheckedChange?: (checked: boolean, details: ChangeDetails) => void;
   /** Default `default`: a sunk ring beside the label. `tile`: the whole surface is the control.
    * @default "default"
    */
@@ -109,7 +115,6 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
     "disabledStyle",
     "hitSlop",
     "testID",
-    "onChange",
   ]);
   const tile = () => props.variant === "tile";
   const scale = () => choiceScales[props.size ?? "default"];
@@ -119,14 +124,17 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
     disabled: () => !!props.disabled,
   });
   const invalid = field.invalid;
-  const change: NonNullable<RadioGroupItemProps["onChange"]> = (event) => {
+  const report = (checked: boolean, details: ChangeDetails) => {
     if (!field.disabled() && !props.checked) selectionHaptic();
-    props.onChange?.(event);
+    props.onCheckedChange?.(checked, details);
+  };
+  const change: NonNullable<BaseRadioGroupItemProps["onChange"]> = (event) => {
+    report(event.checked, baseChange());
   };
   useLabelTarget(() => props.id, {
     press: () => {
       if (field.disabled() || props.checked) return;
-      change({ checked: true });
+      report(true, { reason: "item-press" });
     },
   });
   const look = choiceTileLook(() => !!props.checked, {

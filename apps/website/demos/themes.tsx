@@ -164,7 +164,7 @@ function App() {
               Open glass dialog
             </Button>
           </View>
-          <Dialog open={glassDialog()} onOpenChange={({ open }) => glassDialog.set(open)}>
+          <Dialog open={glassDialog()} onOpenChange={(open) => glassDialog.set(open)}>
             <DialogContent>
               <DialogTitle>Modal surface</DialogTitle>
               <DialogDescription>
@@ -232,7 +232,7 @@ function App() {
                 <Switch
                   accessibilityLabel="Automatic updates"
                   checked={updates()}
-                  onChange={(event) => updates.set(event.checked)}
+                  onCheckedChange={(event) => updates.set(event)}
                 />
               </View>
               <View style={{ gap: 6 }}>
@@ -241,7 +241,7 @@ function App() {
               </View>
               <View style={{ gap: 8 }}>
                 <Text style={{ fontSize: 13, color: colors.mutedForeground }}>Volume</Text>
-                <Slider value={used()} onChange={({ value }) => used.set(value as number)} />
+                <Slider value={used()} onValueChange={(value) => used.set(value as number)} />
               </View>
             </View>
           </CardContent>

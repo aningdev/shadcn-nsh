@@ -56,7 +56,7 @@ function App() {
               </Text>
               <Switch
                 checked={disabled()}
-                onChange={({ checked }) => disabled.set(checked)}
+                onCheckedChange={(checked) => disabled.set(checked)}
                 {...listRow({ first: true, style: { flexDirection: "row-reverse" } })}
               >
                 <RowLabel label="Disabled" />

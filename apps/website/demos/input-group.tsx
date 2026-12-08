@@ -351,7 +351,7 @@ function App() {
                 align="block-end"
                 style={{ paddingHorizontal: 0, paddingBottom: 0, gap: 8 }}
               >
-                <Popover open={attaching()} onOpenChange={({ open }) => attaching.set(open)}>
+                <Popover open={attaching()} onOpenChange={(open) => attaching.set(open)}>
                   <PopoverTrigger>
                     <RoundButton
                       variant="secondary"
@@ -366,7 +366,7 @@ function App() {
                       icon={Plus}
                     />
                   </PopoverTrigger>
-                  <PopoverContent placement="top" offset={10} width={200} compact>
+                  <PopoverContent side="top" sideOffset={10} width={200} compact>
                     <Pressable
                       accessibilityLabel="Attach a file"
                       onPress={() => {
@@ -566,7 +566,7 @@ function App() {
                     {`${scope()} ▾`}
                   </InputGroupButton>
                 </MenuTrigger>
-                <MenuContent placement="bottom" align="end">
+                <MenuContent side="bottom" align="end">
                   <Each of={SCOPES}>
                     {(s) => (
                       <MenuItem
@@ -584,7 +584,7 @@ function App() {
             </InputGroupAddon>
           </InputGroup>
           <InputGroup>
-            <InputGroupInput value="Quarterly report" accessibilityLabel="Title, saving" readonly />
+            <InputGroupInput value="Quarterly report" accessibilityLabel="Title, saving" readOnly />
             <InputGroupAddon align="inline-end">
               <Spinner diameter={desktop ? 12 : 15} tint={ui().faint} />
               <InputGroupText>Saving…</InputGroupText>

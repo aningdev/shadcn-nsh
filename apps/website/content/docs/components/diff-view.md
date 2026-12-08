@@ -113,6 +113,19 @@ import { DiffView, DiffHunkActions, diffHunkTone } from "@/components/ui/diff-vi
 | `DiffView`        | every `nsh/base` DiffView prop; `styles` over the diff look | Two texts, or a patch       |
 | `DiffHunkActions` | `index`, `iconOnly`, `tone`, `onRevert`, `onKeep`           | Revert and Keep on a change |
 
+A change reverted or kept reports the texts now as `oldValue` and `newValue`: `onChange(change,
+details)`, `details.reason` `"none"` (`nsh/base` carries no reason for the press).
+
+### DiffView
+
+<!-- api:DiffView -->
+
+| Prop       | Type                                                   | Default |
+| ---------- | ------------------------------------------------------ | ------- |
+| `onChange` | `(change: DiffChange, details: ChangeDetails) => void` |         |
+
+<!-- /api -->
+
 ### DiffHunkActions
 
 <!-- api:DiffHunkActions -->

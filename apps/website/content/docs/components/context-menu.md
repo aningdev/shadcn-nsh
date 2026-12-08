@@ -74,12 +74,17 @@ Any view can be the trigger; the menu opens at the pointer on a secondary click 
   <ContextMenuTrigger>
     <View style={{ height: 150 }}>Right click or hold</View>
   </ContextMenuTrigger>
-  <ContextMenuContent margin={8}>
+  <ContextMenuContent collisionPadding={8}>
     <ContextMenuItem onSelect={() => copy()}>Copy</ContextMenuItem>
     <ContextMenuItem onSelect={() => paste()}>Paste</ContextMenuItem>
   </ContextMenuContent>
 </ContextMenu>
 ```
+
+`ContextMenuContent`'s `onSelect` reports the row the system's own menu chose, from its `items`: its
+`id`, and `details` (`reason: "none"`: a platform menu carries no reason for a choice). A row is
+itself the choice, so `ContextMenuItem` and its checkable siblings report the press alone,
+`onSelect(details)`.
 
 ### Separator and a destructive item
 
@@ -118,34 +123,34 @@ with it. `ContextMenuLabel` and `ContextMenuSubTrigger` take it as well.
 ### Open change
 
 ```tsx
-<ContextMenu onOpenChange={({ open, reason }) => log(open, reason)}>…</ContextMenu>
+<ContextMenu onOpenChange={(open, { reason }) => log(open, reason)}>…</ContextMenu>
 ```
 
 ## API
 
 Row and popup looks come from Menu. Items, separators, labels and submenus are re-exported as `ContextMenu*` parts. There is no radio-group part: a `ContextMenuGroup` holds the rows, and each `ContextMenuRadioItem` carries its own `checked`.
 
-| Part                 | Props                                                                                                                                                    | Description                                                                                           |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `ContextMenu`        | `open`, `defaultOpen`, `disabled`, `onOpenChange({ open, reason })`, `onOpen`, `onClose`, `onCancel`                                                     | Open state and the trigger slot                                                                       |
-| `ContextMenuTrigger` | `children`, and every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                                        | Secondary click or long press; wraps its children in a `View` when it has a look or a name of its own |
-| `ContextMenuContent` | every `nsh/base` ContextMenu prop but open state, `disabled`, `trigger` and the lifecycle callbacks; `offset` (default 4), `popupStyle`, `backdropStyle` | The popup or sheet                                                                                    |
-| `ContextMenuItem` …  | as the Menu counterparts                                                                                                                                 | Rows, labels, separators and submenus                                                                 |
+| Part                 | Props                                                                                                                                                                            | Description                                                                                           |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `ContextMenu`        | `open`, `defaultOpen`, `disabled`, `onOpenChange(open, details)`, `onOpen`, `onClose`, `onCancel`                                                                                | Open state and the trigger slot                                                                       |
+| `ContextMenuTrigger` | `children`, and every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                                                                | Secondary click or long press; wraps its children in a `View` when it has a look or a name of its own |
+| `ContextMenuContent` | every `nsh/base` ContextMenu prop but open state, `disabled`, `trigger` and the lifecycle callbacks; `sideOffset` (default 4), `collisionPadding`, `popupStyle`, `backdropStyle` | The popup or sheet                                                                                    |
+| `ContextMenuItem` …  | as the Menu counterparts                                                                                                                                                         | Rows, labels, separators and submenus                                                                 |
 
 ### ContextMenu
 
 <!-- api:ContextMenu -->
 
-| Prop           | Type                                                                      | Default |
-| -------------- | ------------------------------------------------------------------------- | ------- |
-| `open`         | `boolean \| null`                                                         |         |
-| `defaultOpen`  | `boolean`                                                                 |         |
-| `disabled`     | `boolean`                                                                 |         |
-| `children`     | `JSX.Element`                                                             |         |
-| `onOpenChange` | `(event: { open: boolean; reason: ContextMenuOpenChangeReason }) => void` |         |
-| `onOpen`       | `() => void`                                                              |         |
-| `onClose`      | `() => void`                                                              |         |
-| `onCancel`     | `() => void`                                                              |         |
+| Prop           | Type                                                                           | Default |
+| -------------- | ------------------------------------------------------------------------------ | ------- |
+| `open`         | `boolean \| null`                                                              |         |
+| `defaultOpen`  | `boolean`                                                                      |         |
+| `disabled`     | `boolean`                                                                      |         |
+| `children`     | `JSX.Element`                                                                  |         |
+| `onOpenChange` | `(open: boolean, details: ChangeDetails<ContextMenuOpenChangeReason>) => void` |         |
+| `onOpen`       | `() => void`                                                                   |         |
+| `onClose`      | `() => void`                                                                   |         |
+| `onCancel`     | `() => void`                                                                   |         |
 
 <!-- /api -->
 
@@ -153,9 +158,10 @@ Row and popup looks come from Menu. Items, separators, labels and submenus are r
 
 <!-- api:ContextMenuContent -->
 
-| Prop       | Type          | Default |
-| ---------- | ------------- | ------- |
-| `children` | `JSX.Element` |         |
+| Prop       | Type                                           | Default |
+| ---------- | ---------------------------------------------- | ------- |
+| `onSelect` | `(id: string, details: ChangeDetails) => void` |         |
+| `children` | `JSX.Element`                                  |         |
 
 <!-- /api -->
 

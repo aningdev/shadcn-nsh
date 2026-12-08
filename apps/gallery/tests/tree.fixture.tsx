@@ -28,9 +28,9 @@ function App() {
         items={files}
         expanded={expanded()}
         selected={selected() === "none" ? null : selected()}
-        onExpandedChange={({ expanded: next }) => expanded.set(next)}
-        onSelectedChange={({ selected: next }) => selected.set(next)}
-        onAction={({ id }) => action.set(id)}
+        onExpandedChange={(next) => expanded.set(next)}
+        onSelectedChange={(next) => selected.set(next)}
+        onAction={(id) => action.set(id)}
         style={{ width: 240, height: 220 }}
       />
       <Tree

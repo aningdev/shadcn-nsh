@@ -16,10 +16,27 @@ import { disabledClass, focusRingClass, pressedClass } from "./lib/feedback";
 import { ChevronRight, File, Folder, FolderOpen, Icon, type IconSource } from "./lib/icons";
 import { motionClass } from "./lib/motion";
 import { controlSize } from "./lib/sizes";
+import { baseChange, type ChangeDetails } from "./lib/state";
 import { inkClass, joinClass } from "./lib/utils";
 
 /** `nsh/base` Tree with row chrome and `TreeRow` by default. */
-export type TreeProps = BaseTreeProps;
+export type TreeProps = Omit<
+  BaseTreeProps,
+  "onExpandedChange" | "onSelectedChange" | "onExpand" | "onCollapse" | "onAction"
+> & {
+  /** The items open changed: their `id`s, and `details` (`reason: "none"`: `nsh/base` carries no
+   * reason for an expand). */
+  onExpandedChange?: (expanded: string[], details: ChangeDetails) => void;
+  /** The selected item's `id` changed: the `id`, and `details` (`reason: "none"`). */
+  onSelectedChange?: (selected: string, details: ChangeDetails) => void;
+  /** The user expanded the item of `id`, after `onExpandedChange`: the `id`, and `details`. */
+  onExpand?: (id: string, details: ChangeDetails) => void;
+  /** The user collapsed the item of `id`, after `onExpandedChange`: the `id`, and `details`. */
+  onCollapse?: (id: string, details: ChangeDetails) => void;
+  /** The user acted on the item of `id` (Return on a leaf, a double press): the `id`, and
+   * `details`. */
+  onAction?: (id: string, details: ChangeDetails) => void;
+};
 
 /** A row of a tree (`renderRow`, `onSelect`), from `nsh/base`. */
 export type { TreeEntry };
@@ -108,10 +125,20 @@ export function Tree(props: TreeProps) {
     "renderItem",
     "reveal",
     "style",
+    "onExpandedChange",
+    "onSelectedChange",
+    "onExpand",
+    "onCollapse",
+    "onAction",
   ]);
   return (
     <BaseTree
       {...rest}
+      onExpandedChange={(event) => props.onExpandedChange?.(event.expanded, baseChange())}
+      onSelectedChange={(event) => props.onSelectedChange?.(event.selected, baseChange())}
+      onExpand={(event) => props.onExpand?.(event.id, baseChange())}
+      onCollapse={(event) => props.onCollapse?.(event.id, baseChange())}
+      onAction={(event) => props.onAction?.(event.id, baseChange())}
       reveal={props.reveal ?? true}
       class={joinClass(treeFrameClass, props.class)}
       classList={props.classList}

@@ -263,7 +263,7 @@ export function ComboboxDemo() {
               value={topics()}
               cleanable
               placeholder={topics().length ? topicsTitle() : "Add topics"}
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 topics.set(value);
                 last.set(`Topics: ${names(TOPICS, value).join(", ") || "none"}`);
               }}
@@ -291,7 +291,7 @@ export function ComboboxDemo() {
             <Combobox
               value={reviewer()}
               placeholder="Nobody"
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 reviewer.set(value);
                 last.set(`Reviewer: ${value ? (names(REVIEWERS, [value])[0] ?? "none") : "none"}`);
               }}
@@ -325,7 +325,7 @@ export function ComboboxDemo() {
                 ? `${people().length} ${people().length === 1 ? "person" : "people"}`
                 : "Assign"
             }
-            onChange={({ value }) => setPeople(value)}
+            onValueChange={(value) => setPeople(value)}
           >
             <ComboboxTrigger />
             <ComboboxChips>
@@ -391,7 +391,7 @@ export function ComboboxDemo() {
             multiple
             value={labels()}
             placeholder="Search or create labels"
-            onChange={({ value }) => {
+            onValueChange={(value) => {
               const created = value.find((v) => v.startsWith(NEW_LABEL));
               if (created) {
                 const title = created.slice(NEW_LABEL.length);
@@ -403,7 +403,7 @@ export function ComboboxDemo() {
               }
               setLabels(value);
             }}
-            onOpenChange={({ open }) => {
+            onOpenChange={(open) => {
               if (!open) query.set("");
             }}
           >
@@ -459,7 +459,7 @@ export function ComboboxDemo() {
         <Combobox
           value={null}
           placeholder="Search commands…"
-          onChange={({ value }) => {
+          onValueChange={(value) => {
             if (value == null) return;
             ran.set(value);
             last.set(`Command: ${titleOf(COMMANDS, value)}`);

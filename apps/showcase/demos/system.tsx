@@ -170,7 +170,10 @@ function StatusBarCard() {
         : colors.foreground;
   return (
     <Card title="Status bar" subtitle="A dialog's statusBar: over the page's while it is open">
-      <Tabs value={foreground()} onChange={({ value }) => picked.set(value as StatusBarForeground)}>
+      <Tabs
+        value={foreground()}
+        onValueChange={(value) => picked.set(value as StatusBarForeground)}
+      >
         <TabsList accessibilityLabel="Status bar foreground">
           <TabsTrigger value="light">Light</TabsTrigger>
           <TabsTrigger value="dark">Dark</TabsTrigger>
@@ -186,7 +189,7 @@ function StatusBarCard() {
         </View>
         <Switch
           checked={barHidden()}
-          onChange={({ checked }) => barHidden.set(checked)}
+          onCheckedChange={(checked) => barHidden.set(checked)}
           accessibilityLabel="Hide the status bar"
         />
       </Row>
@@ -451,7 +454,7 @@ function FramesAndTimers() {
         </View>
         <Switch
           checked={fpsEnabled()}
-          onChange={({ checked }) => setFpsEnabled(checked)}
+          onCheckedChange={(checked) => setFpsEnabled(checked)}
           accessibilityLabel="Performance monitor"
         />
       </Row>

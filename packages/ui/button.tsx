@@ -56,7 +56,7 @@ import { Spinner } from "./spinner";
  * `nsh/base`'s Button in the look of `buttonLook`. Every base prop passes through; the style
  * props (`style`, `hoverStyle`, `activeStyle`, `focusVisibleStyle`, `disabledStyle`, `expandedStyle`) go over the look's.
  */
-export type ButtonProps = Omit<BaseButtonProps, "children"> & {
+export type ButtonProps = Omit<BaseButtonProps, "children" | "busy"> & {
   /** Default `default`, the citrus fill: the main action.
    * @default "default"
    */
@@ -75,7 +75,7 @@ export type ButtonProps = Omit<BaseButtonProps, "children"> & {
   /** Work started by it is going on: a spinner in the icon's place, no presses, not dimmed.
    * @default false
    */
-  busy?: boolean;
+  pending?: boolean;
   /**
    * Each string among the children is the label, in `buttonLabel`'s type (an icon before it
    * stays an icon); anything else is drawn as given. What the button draws is its name for
@@ -95,7 +95,7 @@ export function Button(props: ButtonProps) {
     "variant",
     "size",
     "icon",
-    "busy",
+    "pending",
     "expanded",
     "children",
     "onPress",
@@ -114,21 +114,21 @@ export function Button(props: ButtonProps) {
     size: () => props.size,
     selected: () => props.selected,
     disabled: () => props.disabled,
-    busy: () => props.busy,
+    pending: () => props.pending,
     pressed: pressing,
     expanded: () => isOpen(),
   };
   const look = buttonLook(variant, options);
   const glyph = buttonGlyph(variant, options);
-  const grow = growOn(() => (props.busy ? "busy" : props.icon));
+  const grow = growOn(() => (props.pending ? "pending" : props.icon));
   // Read once, here where the button is made: the icon and the label are the content the
   // stretch counter-scales, drawn bare or inside the counter-scale as the theme asks.
   const content = (
     <>
-      <If when={props.busy || (props.icon && !terminal)}>
+      <If when={props.pending || (props.icon && !terminal)}>
         <View style={grow}>
           <If
-            when={props.busy}
+            when={props.pending}
             else={<Icon icon={props.icon!} {...glyph} class={tintClass(props.class)} />}
           >
             <Spinner diameter={glyph.size} tint={glyph.tint} />
@@ -142,13 +142,13 @@ export function Button(props: ButtonProps) {
     <BaseButton
       {...rest}
       {...pressStretchControl(stretch, props, look, {
-        pressable: () => !props.busy,
+        pressable: () => !props.pending,
         pressing: (on) => pressing.set(on),
       })}
       class={joinClass(look.class, props.class)}
-      busy={props.busy}
+      busy={props.pending}
       // Busy, it keeps its focus and its look and takes no second press.
-      onPress={() => !props.busy && props.onPress?.()}
+      onPress={() => !props.pending && props.onPress?.()}
     >
       <MaterialLayer
         look={() => buttonMaterial(variant(), !!props.selected, !!props.disabled)}
@@ -172,7 +172,7 @@ export function Button(props: ButtonProps) {
  * props go over the look's. `icon` draws a lucide node sized and tinted by the look
  * (`iconButtonGlyph`); for anything else, pass it as `children` and spread `iconButtonGlyph` on it.
  */
-export type IconButtonProps = Omit<BaseButtonProps, "children" | "accessibilityLabel"> & {
+export type IconButtonProps = Omit<BaseButtonProps, "children" | "accessibilityLabel" | "busy"> & {
   /** Default `ghost`: bare until the pointer is over it; `secondary`: raised; `outline`: bare with a `border` edge; `destructive`: a dangerous action's.
    * @default "ghost"
    */
@@ -227,7 +227,7 @@ export function IconButton(props: IconButtonProps) {
  * props go over the look's. `icon` draws a lucide node sized and tinted by the look
  * (`roundButtonGlyph`); pass an icon as `children` for anything custom (such as `fill`).
  */
-export type RoundButtonProps = Omit<BaseButtonProps, "children" | "accessibilityLabel"> & {
+export type RoundButtonProps = Omit<BaseButtonProps, "children" | "accessibilityLabel" | "busy"> & {
   /** Default `default`, the citrus fill; `secondary` raised.
    * @default "default"
    */
@@ -443,7 +443,7 @@ export interface ButtonLookOptions {
   /** No hover and no press feedback; dimmed to half (`disabledStyle`, shadcn's). */
   disabled?: Live<boolean | undefined>;
   /** Work started by it is going on: no hover and no press feedback, not dimmed. */
-  busy?: Live<boolean | undefined>;
+  pending?: Live<boolean | undefined>;
   /** Actively pressed down (managed by `Button` so pressed ink stays reactive). */
   pressed?: Live<boolean | undefined>;
   /** The anchored popup this button opens is shown: a quiet variant takes its hover fill. */
@@ -545,7 +545,7 @@ export function buttonLook(variant: Live<ButtonVariant> = "secondary", o?: Butto
 /** `buttonLook`'s states as styles, before the fill, edge, corner, ink and opacity become classes. */
 function buttonStyles(variant: Live<ButtonVariant> = "secondary", o?: ButtonLookOptions) {
   const v = () => read(variant) ?? "secondary";
-  const idle = () => !!read(o?.disabled) || !!read(o?.busy);
+  const idle = () => !!read(o?.disabled) || !!read(o?.pending);
   return {
     get style(): ViewStyle {
       const dims = dimensions(o);

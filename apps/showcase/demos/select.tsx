@@ -337,11 +337,11 @@ export function SelectDemo() {
           >
             <Select
               value={sort()}
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 sort.set(value);
                 last.set(`Sort by: ${titleOf(SORTS, value)}`);
               }}
-              onOpenChange={({ open }) => sortOpen.set(open)}
+              onOpenChange={(open) => sortOpen.set(open)}
             >
               <SelectTrigger style={{ width: controlWidth() }} />
               <SelectContent accessibilityLabel="Sort by">
@@ -355,11 +355,11 @@ export function SelectDemo() {
             <Select
               value={font()}
               cleanable
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 font.set(value);
                 last.set(value === null ? "Font: cleared" : `Font: ${titleOf(FONTS, value)}`);
               }}
-              onOpenChange={({ open }) => fontOpen.set(open)}
+              onOpenChange={(open) => fontOpen.set(open)}
             >
               <SelectTrigger style={{ width: controlWidth() }} />
               <SelectContent
@@ -441,7 +441,7 @@ export function SelectDemo() {
             </Text>
             <Select
               value={order()}
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 const next = DOWNLOAD_SORTS.find((s) => s.value === value);
                 if (next) {
                   order.set(next.value);
@@ -449,7 +449,7 @@ export function SelectDemo() {
                   last.set(`Downloads: ${next.title}, ${way()}`);
                 }
               }}
-              onOpenChange={({ open }) => sortDownloadsOpen.set(open)}
+              onOpenChange={(open) => sortDownloadsOpen.set(open)}
             >
               <SelectTrigger variant="outline" style={{ width: 180 }} />
               <SelectContent accessibilityLabel="Sort downloads" minWidth={180}>
@@ -520,11 +520,11 @@ export function SelectDemo() {
         <Row first label="Country" detail="Where your order goes">
           <Select
             value={country()}
-            onChange={({ value }) => {
+            onValueChange={(value) => {
               country.set(value);
               last.set(`Country: ${titleOf(COUNTRIES, value)}`);
             }}
-            onOpenChange={({ open }) => countryOpen.set(open)}
+            onOpenChange={(open) => countryOpen.set(open)}
           >
             <SelectTrigger style={{ width: controlWidth() }} lead={<Flag country={chosen()} />} />
             <SelectContent
@@ -615,11 +615,11 @@ export function SelectDemo() {
           <Row first label="Status" detail="Its dot follows the choice">
             <Select
               value={status()}
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 status.set(value);
                 last.set(`Status: ${titleOf(STATUSES, value)}`);
               }}
-              onOpenChange={({ open }) => statusOpen.set(open)}
+              onOpenChange={(open) => statusOpen.set(open)}
             >
               <SelectTrigger
                 style={{ width: controlWidth() }}
@@ -662,11 +662,11 @@ export function SelectDemo() {
             <Select
               value={team()}
               placeholder="Choose a team"
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 team.set(value);
                 last.set(`Team: ${titleOf(TEAMS, value)}`);
               }}
-              onOpenChange={({ open }) => teamOpen.set(open)}
+              onOpenChange={(open) => teamOpen.set(open)}
             >
               <SelectTrigger style={{ width: controlWidth() }} invalid={missing()} />
               <SelectContent accessibilityLabel="Team" minWidth={180}>

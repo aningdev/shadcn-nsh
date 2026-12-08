@@ -32,8 +32,8 @@ mount(() => {
           <Select
             value={fruit()}
             open={fruitOpen()}
-            onChange={({ value }) => fruit.set(value)}
-            onOpenChange={({ open }) => fruitOpen.set(open)}
+            onValueChange={(value) => fruit.set(value)}
+            onOpenChange={(open) => fruitOpen.set(open)}
           >
             <SelectTrigger>
               <SelectValue placeholder="Fruit" />
@@ -48,7 +48,7 @@ mount(() => {
           </Select>
         </Row>
         <Row label="placeholder">
-          <Select value={null} open={pickOpen()} onOpenChange={({ open }) => pickOpen.set(open)}>
+          <Select value={null} open={pickOpen()} onOpenChange={(open) => pickOpen.set(open)}>
             <SelectTrigger>
               <SelectValue placeholder="Fruit" />
             </SelectTrigger>
@@ -69,8 +69,8 @@ mount(() => {
             value={tags()}
             open={comboOpen()}
             placeholder="Framework"
-            onChange={({ value }) => tags.set(value)}
-            onOpenChange={({ open }) => comboOpen.set(open)}
+            onValueChange={(value) => tags.set(value)}
+            onOpenChange={(open) => comboOpen.set(open)}
           >
             <ComboboxTrigger />
             <ComboboxContent accessibilityLabel="Framework">

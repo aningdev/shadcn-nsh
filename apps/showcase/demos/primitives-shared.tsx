@@ -70,7 +70,7 @@ export function Choice<T extends string>(props: {
   fill?: boolean;
 }) {
   return (
-    <Tabs value={props.value} onChange={({ value: v }) => props.onChange(v as T)}>
+    <Tabs value={props.value} onValueChange={(v) => props.onChange(v as T)}>
       <TabsList fill={props.fill}>
         <Each of={props.options}>
           {(option) => <TabsTrigger value={valueOf(option())}>{labelOf(option())}</TabsTrigger>}
@@ -104,7 +104,7 @@ export function SwitchRow(props: {
       <Switch
         accessibilityLabel={props.label}
         checked={props.value}
-        onChange={(event) => props.onChange(event.checked)}
+        onCheckedChange={(event) => props.onChange(event)}
       />
     </View>
   );

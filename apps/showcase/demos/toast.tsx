@@ -177,7 +177,7 @@ function Upload(props: { log: Log; toast: ShowToast; updateToast: UpdateToast })
         <Switch
           accessibilityLabel="Fail the last one"
           checked={failing()}
-          onChange={({ checked }) => failing.set(checked)}
+          onCheckedChange={(checked) => failing.set(checked)}
         />
       </View>
       <Button disabled={running()} onPress={start}>

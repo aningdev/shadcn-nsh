@@ -49,16 +49,15 @@ function App() {
                 {`Back up everything: ${all() ? "checked" : some() ? "indeterminate" : "unchecked"} · [${selected().join(", ")}]`}
               </Text>
             </Panel>
-            <Log title="onChange({ checked })" lines={events()} minHeight={92} />
+            <Log title="onCheckedChange(checked)" lines={events()} minHeight={92} />
           </>
         }
       >
         <View style={sectionSurface({ padded: true })}>
           <Checkbox
-            checked={all()}
-            indeterminate={some()}
-            onChange={({ checked }) => {
-              selected.set(checked ? items.map((i) => i.id) : []);
+            checked={some() ? "indeterminate" : all()}
+            onCheckedChange={(checked) => {
+              selected.set(checked === true ? items.map((i) => i.id) : []);
               log(`Back up everything → ${checked}`);
             }}
             {...listRow({ first: true })}
@@ -72,8 +71,8 @@ function App() {
           {items.map((item) => (
             <Checkbox
               checked={selected().includes(item.id)}
-              onChange={({ checked }) => {
-                toggle(item.id, checked);
+              onCheckedChange={(checked) => {
+                toggle(item.id, checked === true);
                 log(`${item.label} → ${checked}`);
               }}
               // One level under "Back up everything": the boxes line up with its label.
@@ -131,7 +130,7 @@ function App() {
             <Checkbox checked />
           </Row>
           <Row label="Indeterminate">
-            <Checkbox indeterminate />
+            <Checkbox checked="indeterminate" />
           </Row>
           <Row label="Off">
             <Checkbox />

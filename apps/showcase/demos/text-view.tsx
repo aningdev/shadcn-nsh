@@ -647,7 +647,7 @@ function SelectionRead() {
         />
         <Tabs
           value={format()}
-          onChange={({ value: next }) => {
+          onValueChange={(next) => {
             format.set(next as Format);
             void read();
           }}
@@ -700,7 +700,7 @@ export function TextViewDemo() {
   return (
     <DemoPage title="TextView">
       <View style={{ gap: 16 }}>
-        <Tabs value={tab()} onChange={({ value: next }) => tab.set(next as Tab)}>
+        <Tabs value={tab()} onValueChange={(next) => tab.set(next as Tab)}>
           <TabsList fill>
             <Each of={TABS}>
               {(item) => <TabsTrigger value={item().value}>{item().label}</TabsTrigger>}

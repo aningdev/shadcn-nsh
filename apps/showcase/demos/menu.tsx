@@ -238,7 +238,7 @@ function SubmenuOf(props: {
       <MenuSubTrigger lead={props.icon ? <Icon icon={props.icon} {...itemGlyph()} /> : undefined}>
         {props.label}
       </MenuSubTrigger>
-      <MenuSubContent offset={4}>{props.children}</MenuSubContent>
+      <MenuSubContent sideOffset={4}>{props.children}</MenuSubContent>
     </MenuSub>
   );
 }
@@ -375,10 +375,10 @@ export function MenuDemo() {
   const isOpen = (menu: string) => shown() === menu;
   const changed =
     (menu: string) =>
-    ({ open, reason }: { open: boolean; reason: ContextMenuOpenChangeReason }) => {
+    (open: boolean, details: { reason: ContextMenuOpenChangeReason | "none" }) => {
       if (open) shown.set(menu);
       else if (shown() === menu) shown.set(null);
-      log(`${menu} ${open ? "opened" : "closed"} · ${reason}`);
+      log(`${menu} ${open ? "opened" : "closed"} · ${details.reason}`);
     };
   const { toast, updateToast, Toaster } = createToaster();
 
@@ -400,7 +400,7 @@ function MenuBar(props: {
   log: (line: string) => void;
   changed: (
     menu: string,
-  ) => (event: { open: boolean; reason: ContextMenuOpenChangeReason }) => void;
+  ) => (open: boolean, details: { reason: ContextMenuOpenChangeReason | "none" }) => void;
   isOpen: (menu: string) => boolean;
 }) {
   const { log, changed, isOpen } = props;
@@ -466,7 +466,7 @@ function MenuBar(props: {
           <MenuTrigger>
             <Chip bar label="File" open={isOpen("File")} />
           </MenuTrigger>
-          <MenuContent offset={4} margin={8}>
+          <MenuContent sideOffset={4} collisionPadding={8}>
             <Item
               label="New document"
               icon={FilePlus}
@@ -516,7 +516,7 @@ function MenuBar(props: {
           <MenuTrigger>
             <Chip bar label="Edit" open={isOpen("Edit")} />
           </MenuTrigger>
-          <MenuContent offset={4} margin={8}>
+          <MenuContent sideOffset={4} collisionPadding={8}>
             <Item
               label={history().length ? `Undo ${history().at(-1)}` : "Undo"}
               icon={Undo2}
@@ -542,7 +542,7 @@ function MenuBar(props: {
           <MenuTrigger>
             <Chip bar label="View" open={isOpen("View")} />
           </MenuTrigger>
-          <MenuContent offset={4} margin={8}>
+          <MenuContent sideOffset={4} collisionPadding={8}>
             <MarkItem
               label="Show sidebar"
               checked={sidebar()}
@@ -598,7 +598,7 @@ function Rows(props: {
   log: (line: string) => void;
   changed: (
     menu: string,
-  ) => (event: { open: boolean; reason: ContextMenuOpenChangeReason }) => void;
+  ) => (open: boolean, details: { reason: ContextMenuOpenChangeReason | "none" }) => void;
   isOpen: (menu: string) => boolean;
 }) {
   const { log, changed } = props;
@@ -723,13 +723,13 @@ function Rows(props: {
                           </If>
                         </View>
                       </MenuTrigger>
-                      <MenuContent align="end" offset={4} margin={8}>
+                      <MenuContent align="end" sideOffset={4} collisionPadding={8}>
                         {actions(file)}
                       </MenuContent>
                     </Menu>
                   </View>
                 </ContextMenuTrigger>
-                <ContextMenuContent margin={8}>{actions(file)}</ContextMenuContent>
+                <ContextMenuContent collisionPadding={8}>{actions(file)}</ContextMenuContent>
               </ContextMenu>
             )}
           </Each>
@@ -743,7 +743,7 @@ function Placement(props: {
   log: (line: string) => void;
   changed: (
     menu: string,
-  ) => (event: { open: boolean; reason: ContextMenuOpenChangeReason }) => void;
+  ) => (open: boolean, details: { reason: ContextMenuOpenChangeReason | "none" }) => void;
   isOpen: (menu: string) => boolean;
 }) {
   const { log, changed, isOpen } = props;
@@ -788,7 +788,7 @@ function Placement(props: {
               open={isOpen("Placed")}
             />
           </MenuTrigger>
-          <MenuContent placement={placement()} align={align()} offset={6} margin={8}>
+          <MenuContent side={placement()} align={align()} sideOffset={6} collisionPadding={8}>
             <Item label="One" onSelect={() => log("chose One")} />
             <Item label="Two" onSelect={() => log("chose Two")} />
             <Item label="Three" onSelect={() => log("chose Three")} />
@@ -802,7 +802,7 @@ function Placement(props: {
 function LongList(props: {
   changed: (
     menu: string,
-  ) => (event: { open: boolean; reason: ContextMenuOpenChangeReason }) => void;
+  ) => (open: boolean, details: { reason: ContextMenuOpenChangeReason | "none" }) => void;
   isOpen: (menu: string) => boolean;
 }) {
   const { changed, isOpen } = props;
@@ -813,7 +813,7 @@ function LongList(props: {
         <MenuTrigger>
           <Chip label={zone()} icon={terminal ? undefined : Search} open={isOpen("Time zone")} />
         </MenuTrigger>
-        <MenuContent offset={4} margin={8}>
+        <MenuContent sideOffset={4} collisionPadding={8}>
           <Each of={ZONES}>
             {(zoneName) => (
               <MarkItem
@@ -860,15 +860,15 @@ function Commands(props: {
     >
       <Menu
         open={open()}
-        onOpenChange={({ open: next, reason }) => {
+        onOpenChange={(next, details) => {
           open.set(next);
-          log(`commands ${next ? "opened" : "closed"} · ${reason}`);
+          log(`commands ${next ? "opened" : "closed"} · ${details.reason}`);
         }}
       >
         <MenuTrigger>
           <Chip label="Commands" icon={terminal ? undefined : Plus} open={open()} />
         </MenuTrigger>
-        <MenuContent offset={4} margin={8}>
+        <MenuContent sideOffset={4} collisionPadding={8}>
           <MenuLabel>Commands</MenuLabel>
           <Item label="New note" icon={FilePlus} onSelect={() => log("ran New note")} />
           <Item
@@ -893,7 +893,7 @@ function SystemMenu(props: {
   log: (line: string) => void;
   changed: (
     menu: string,
-  ) => (event: { open: boolean; reason: ContextMenuOpenChangeReason }) => void;
+  ) => (open: boolean, details: { reason: ContextMenuOpenChangeReason | "none" }) => void;
   isOpen: (menu: string) => boolean;
 }) {
   const { log, changed, isOpen } = props;
@@ -947,7 +947,7 @@ function SystemMenu(props: {
               items: [{ id: "delete", label: "Delete", icon: "trash", destructive: true }],
             },
           ]}
-          onSelect={({ id }) => {
+          onSelect={(id) => {
             if (id.startsWith("sort:")) sort.set(id.slice(5) as "Name" | "Date" | "Size");
             log(`system menu · ${id}`);
           }}
@@ -1007,7 +1007,7 @@ function SystemMenu(props: {
           </View>
         </ContextMenuTrigger>
         <ContextMenuContent
-          margin={8}
+          collisionPadding={8}
           title={`${note}.key`}
           items={[
             {
@@ -1033,7 +1033,7 @@ function SystemMenu(props: {
               items: [{ id: "delete", label: "Delete", icon: "trash", destructive: true }],
             },
           ]}
-          onSelect={({ id }) => choose(id)}
+          onSelect={(id) => choose(id)}
         >
           <MarkItem label="Starred" checked={starred()} onSelect={() => choose("star")} />
           <Item label="Share" icon={Share2} onSelect={() => choose("share")} />

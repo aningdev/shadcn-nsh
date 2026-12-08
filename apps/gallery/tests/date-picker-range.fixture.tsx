@@ -33,13 +33,13 @@ function App() {
       <DatePicker
         defaultValue={["2026-05-01", "2026-05-07"]}
         open={open()}
-        onChangeStart={({ value }) =>
+        onValueChangeStart={(value) =>
           start.set(Array.isArray(value) ? `${value[0] ?? ""}..${value[1] ?? ""}` : "none")
         }
-        onChange={({ value }) =>
+        onValueChange={(value) =>
           stay.set(Array.isArray(value) ? `${value[0] ?? ""}..${value[1] ?? ""}` : "none")
         }
-        onOpenChange={({ open: next }) => open.set(next)}
+        onOpenChange={(next) => open.set(next)}
       >
         <DatePickerTrigger testID="stay-date" accessibilityLabel="Stay" />
         <DatePickerContent
@@ -65,7 +65,7 @@ function App() {
       <DatePicker
         value={held()}
         open={heldOpen()}
-        onChangeStart={({ value }) => {
+        onValueChangeStart={(value) => {
           const next: [string, string | null] = [
             Array.isArray(value) ? (value[0] ?? "") : "",
             null,
@@ -73,12 +73,12 @@ function App() {
           held.set(next);
           heldValue.set(rangeText(next));
         }}
-        onChange={({ value }) => {
+        onValueChange={(value) => {
           heldChanges.set(heldChanges() + 1);
           heldValue.set(rangeText(value));
           held.set(Array.isArray(value) ? [value[0] ?? "", value[1] ?? null] : null);
         }}
-        onOpenChange={({ open: next }) => heldOpen.set(next)}
+        onOpenChange={(next) => heldOpen.set(next)}
       >
         <DatePickerTrigger testID="held-date" accessibilityLabel="Held stay" />
         <DatePickerContent range accessibilityLabel="Held stay dates" />

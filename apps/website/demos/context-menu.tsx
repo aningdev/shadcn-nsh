@@ -37,12 +37,12 @@ function App() {
                 {pinned() ? "pinned" : "not pinned"}
               </Text>
             </Panel>
-            <Log title="onOpenChange({ open, reason })" lines={events()} minHeight={92} />
+            <Log title="onOpenChange(open, { reason })" lines={events()} minHeight={92} />
           </>
         }
       >
         <ContextMenu
-          onOpenChange={({ open, reason }) =>
+          onOpenChange={(open, { reason }) =>
             log(`Context ${open ? "opened" : "closed"} · ${reason}`)
           }
         >
@@ -67,7 +67,7 @@ function App() {
               </Text>
             </View>
           </ContextMenuTrigger>
-          <ContextMenuContent margin={8}>
+          <ContextMenuContent collisionPadding={8}>
             <ContextMenuItem
               checked={pinned()}
               closeOnSelect={false}

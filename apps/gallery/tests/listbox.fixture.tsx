@@ -29,7 +29,7 @@ function App() {
   const rowH = platform.desktop ? 30 : 44;
   return (
     <View style={{ gap: 8, padding: 12 }}>
-      <Select value={fruit()} onChange={({ value }) => fruit.set(value)}>
+      <Select value={fruit()} onValueChange={(value) => fruit.set(value)}>
         <SelectTrigger testID="fruit" accessibilityLabel="Fruit">
           <SelectValue placeholder="Fruit" />
         </SelectTrigger>
@@ -44,8 +44,8 @@ function App() {
       <Text>value={fruit() ?? ""}</Text>
       <Combobox
         value={one()}
-        onChange={({ value }) => one.set(value)}
-        onOpenChange={({ open }) => frameworkOpen.set(open)}
+        onValueChange={(value) => one.set(value)}
+        onOpenChange={(open) => frameworkOpen.set(open)}
       >
         <ComboboxTrigger testID="framework" accessibilityLabel="Show frameworks" />
         <ComboboxContent accessibilityLabel="Framework">
@@ -57,8 +57,8 @@ function App() {
       <Combobox
         multiple
         value={tags()}
-        onChange={({ value }) => tags.set(value)}
-        onOpenChange={({ open }) => tagsOpen.set(open)}
+        onValueChange={(value) => tags.set(value)}
+        onOpenChange={(open) => tagsOpen.set(open)}
       >
         <ComboboxTrigger testID="tags" />
         <ComboboxContent>
@@ -67,7 +67,7 @@ function App() {
         </ComboboxContent>
       </Combobox>
       <Text>tags={tags().join("+")}</Text>
-      <Combobox multiple value={tagged()} onChange={({ value }) => tagged.set(value)}>
+      <Combobox multiple value={tagged()} onValueChange={(value) => tagged.set(value)}>
         <ComboboxChips />
         <ComboboxTrigger testID="tagged" />
         <ComboboxContent accessibilityLabel="Tagged">
@@ -125,7 +125,7 @@ function App() {
         </SelectContent>
       </Select>
       <Text>tags-state={tagsOpen() ? "open" : "closed"}</Text>
-      <Combobox multiple value={multi()} onChange={({ value }) => multi.set(value)}>
+      <Combobox multiple value={multi()} onValueChange={(value) => multi.set(value)}>
         <ComboboxChips />
         <ComboboxContent
           testID="multi-combo"

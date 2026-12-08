@@ -35,7 +35,9 @@ import { joinClass, lookClasses, read } from "./lib/utils";
  * (`keyboardType`) and its return key (`returnKeyType`) are the app's: a field for an email, a URL
  * or a number passes them, and `Input` never guesses one from a placeholder.
  */
-export type InputProps = BaseInputProps & {
+export type InputProps = Omit<BaseInputProps, "readonly"> & {
+  /** The text is not the user's to change: it lies flat on the quieter edge, still legible. */
+  readOnly?: boolean;
   /** The id a `Label htmlFor` or a `FieldLabel` uses to focus this input. */
   id?: string;
   /** Default `default`: the field's fill and edge. `ghost`: nothing at rest, the focus ring kept.
@@ -86,6 +88,7 @@ export function Input(props: InputProps) {
     "ref",
     "variant",
     "invalid",
+    "readOnly",
     "class",
     "style",
     "hoverStyle",
@@ -116,7 +119,7 @@ export function Input(props: InputProps) {
   const look = inputLook({
     variant: () => props.variant,
     invalid: field.invalid,
-    readonly: () => !!props.readonly,
+    readOnly: () => !!props.readOnly,
     disabled: field.disabled,
     focused: () => focused(),
     multiline: () => !!props.multiline,
@@ -138,6 +141,7 @@ export function Input(props: InputProps) {
         if (typeof props.ref === "function") props.ref(input);
       }}
       disabled={field.disabled()}
+      readonly={props.readOnly}
       accessibilityLabel={control.label()}
       accessibilityDescribedBy={control.describedBy()}
       accessibilityState={controlAccessibilityState(field, props)}

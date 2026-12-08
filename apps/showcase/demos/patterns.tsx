@@ -236,7 +236,7 @@ function PressableSheet() {
         </Text>
       </Pressable>
       <CaptionRow label="Scales while pressed" note="<Pressable>" />
-      <Sheet open={open()} onOpenChange={({ open: next }) => open.set(next)}>
+      <Sheet open={open()} onOpenChange={(next) => open.set(next)}>
         <SheetContent side="bottom" popupStyle={{ gap: 16 }}>
           <View style={{ gap: 8 }}>
             <View style={{ flexDirection: "row" }}>
@@ -282,7 +282,7 @@ function LayoutAnimations() {
     >
       <Tabs
         value={preset()}
-        onChange={({ value: p }) => preset.set(p as "spring" | "easeInEaseOut" | "linear")}
+        onValueChange={(p) => preset.set(p as "spring" | "easeInEaseOut" | "linear")}
       >
         <TabsList size="sm" fill>
           <Each of={presets}>
@@ -414,7 +414,7 @@ function Avoiding() {
   const typed = signal("");
   return (
     <Card title="Keyboard avoidance" subtitle="Content outside scroll views">
-      <Tabs value={behavior()} onChange={({ value: b }) => behavior.set(b as "padding" | "height")}>
+      <Tabs value={behavior()} onValueChange={(b) => behavior.set(b as "padding" | "height")}>
         <TabsList size="sm" fill>
           <Each of={behaviors}>
             {(b) => <TabsTrigger value={b().value}>{b().label}</TabsTrigger>}
@@ -477,7 +477,7 @@ function ModalOptions() {
       <Button variant="secondary" size="sm" onPress={() => visible.set(true)}>
         Open the dialog
       </Button>
-      <Dialog open={visible()} onOpenChange={({ open }) => visible.set(open)}>
+      <Dialog open={visible()} onOpenChange={(open) => visible.set(open)}>
         <DialogContent
           animation="slide"
           android={{ statusBarTranslucent: translucent() }}

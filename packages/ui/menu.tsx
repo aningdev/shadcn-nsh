@@ -48,11 +48,19 @@ import {
   itemRadius,
   itemSpacing,
   listPadding,
+  type PopupPositioning,
   type PopupSide,
   popupSurface,
   rowVerticalPad,
 } from "./lib/popup";
-import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
+import {
+  baseChange,
+  createOpenState,
+  createSlot,
+  type OpenState,
+  type Slot,
+  type ChangeDetails,
+} from "./lib/state";
 import { AsText, joinClass, lookClasses, pointer, tintClass } from "./lib/utils";
 
 /** A menu row's least height and its type: compact with a pointer, a
@@ -108,7 +116,7 @@ export type SubmenuRowProps = Omit<ViewProps, "children"> & {
   inset?: boolean;
 };
 
-/** Why a menu closed (`onOpenChange`'s `reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
+/** Why a menu closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type MenuOpenChangeReason = OpenChangeReason;
 
 /**
@@ -119,7 +127,7 @@ export type MenuProps = {
   open?: boolean | null;
   defaultOpen?: boolean;
   children?: JSX.Element;
-  onOpenChange?: (event: { open: boolean; reason: MenuOpenChangeReason }) => void;
+  onOpenChange?: (open: boolean, details: ChangeDetails<MenuOpenChangeReason>) => void;
   onOpen?: () => void;
   onClose?: () => void;
   onCancel?: () => void;
@@ -127,23 +135,34 @@ export type MenuProps = {
 
 /**
  * The popup. Every prop of `nsh/base`'s Menu passes through but the ones the root owns;
- * `popupStyle` / `backdropStyle` / starting styles go over `menuPopup`. Defaults: placement
- * `bottom`, align `start`, offset `4`.
+ * `popupStyle` / `backdropStyle` / starting styles go over `menuPopup`. `side` (default
+ * `bottom`), `align` (default `start`), `sideOffset` (default `4`) and `collisionPadding` place
+ * it as `nsh/base`'s `placement`, `align`, `offset` and `margin` do.
  */
 export type MenuContentProps = Omit<
   BaseMenuProps,
-  "trigger" | "open" | "defaultOpen" | "onOpenChange" | "onOpen" | "onClose" | "onCancel"
-> & {
-  /** Least popup width in points, where the theme draws a popup (its own 200 when left out). */
-  minWidth?: number;
-  children?: JSX.Element;
-};
+  | "trigger"
+  | "open"
+  | "defaultOpen"
+  | "onOpenChange"
+  | "onOpen"
+  | "onClose"
+  | "onCancel"
+  | "placement"
+  | "offset"
+  | "margin"
+> &
+  PopupPositioning & {
+    /** Least popup width in points, where the theme draws a popup (its own 200 when left out). */
+    minWidth?: number;
+    children?: JSX.Element;
+  };
 
 /**
  * What opens the menu: a button drawn by the trigger (a string is its label, `size="icon"` a
  * square one), or any other single element as the trigger itself (its press, focus, hover and
  * open state land on it, no view in between). An element child keeps its own look and press, so
- * the button props (`variant`, `size`, `icon`, `busy`, `disabled`, `expanded`) do not reach it;
+ * the button props (`variant`, `size`, `icon`, `pending`, `disabled`, `expanded`) do not reach it;
  * `class`, `classList`, `style`, `testID` and the accessibility props stay on it as given.
  */
 export type MenuTriggerProps = Omit<ButtonProps, "children" | "size"> & {
@@ -163,7 +182,10 @@ export type MenuTriggerProps = Omit<ButtonProps, "children" | "size"> & {
  * `destructive` (from `nsh/base`, which also puts `data-destructive` on the row) inks the
  * label, its note and its icon in the danger tone.
  */
-export type MenuItemProps = Omit<BaseMenuItemProps, "children"> & {
+export type MenuItemProps = Omit<BaseMenuItemProps, "children" | "onSelect"> & {
+  /** The user chose the row: `details` says how (`reason: "none"`: `nsh/base` carries no reason
+   * for a choice). A row that keeps the menu open says so with `closeOnSelect={false}`. */
+  onSelect?: (details: ChangeDetails) => void;
   /** A string is the label; anything else is drawn as given. A string label is also the
    * row's name for screen readers, unless `accessibilityLabel` says otherwise. */
   children?: string | JSX.Element;
@@ -223,8 +245,10 @@ export type MenuSubTriggerProps = Omit<SubmenuRowProps, "disabled"> & {
   disabled?: boolean;
 };
 
-/** The nested menu's popup: `nsh/base`'s Submenu, with the trigger `MenuSubTrigger` sets; on a touch screen its sheet opens with a back row (`back`). */
-export type MenuSubContentProps = Omit<BaseSubmenuProps, "trigger" | "children"> & {
+/** The nested menu's popup: `nsh/base`'s Submenu, with the trigger `MenuSubTrigger` sets; on a touch screen its sheet opens with a back row (`back`). `sideOffset` is the gap between the row and its submenu (`nsh/base`'s `offset`). */
+export type MenuSubContentProps = Omit<BaseSubmenuProps, "trigger" | "children" | "offset"> & {
+  /** The gap between the row and its submenu. */
+  sideOffset?: number;
   children?: JSX.Element;
 };
 
@@ -241,7 +265,10 @@ export type MenuSubContentProps = Omit<BaseSubmenuProps, "trigger" | "children">
  * A string child is a button's label, in `buttonLook`'s look of `variant` and `size`; anything
  * else is the app's own content, drawn as given (a chip, a row of an icon and a value).
  */
-export type MenuButtonProps = Omit<BaseMenuButtonProps, "children"> & {
+export type MenuButtonProps = Omit<BaseMenuButtonProps, "children" | "onSelect"> & {
+  /** The row the user chose, from `items`: its id; `details` says how (`reason: "none"`: the
+   * platform's menu and `nsh/base` carry no reason for a choice). */
+  onSelect?: (id: string, details: ChangeDetails) => void;
   /** The look a string child wears; default `ghost`, a bare row that shows its fill under the pointer.
    * @default "ghost"
    */
@@ -340,7 +367,7 @@ export function Menu(props: MenuProps) {
       return props.open;
     },
     defaultOpen: props.defaultOpen,
-    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+    onOpenChange: props.onOpenChange,
   });
   const triggerSlot = createSlot<JSX.Element>();
   return (
@@ -383,13 +410,14 @@ export function MenuContent(props: MenuContentProps) {
     "popupStyle",
     "backdropStyle",
     "popupStartingStyle",
-    "placement",
+    "side",
     "align",
-    "offset",
+    "sideOffset",
+    "collisionPadding",
   ]);
   const chrome = menuPopup({
     get side() {
-      return (props.placement ?? "bottom") as PopupSide;
+      return props.side ?? "bottom";
     },
     get minWidth() {
       return props.minWidth;
@@ -400,9 +428,10 @@ export function MenuContent(props: MenuContentProps) {
       {...rest}
       open={ctx.open()}
       trigger={ctx.trigger.get() ?? <View />}
-      placement={props.placement ?? "bottom"}
+      placement={props.side ?? "bottom"}
       align={props.align ?? "start"}
-      offset={props.offset ?? 4}
+      offset={props.sideOffset ?? 4}
+      margin={props.collisionPadding}
       onOpenChange={({ open, reason }) => ctx.setOpen(open, { reason })}
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}
@@ -436,11 +465,13 @@ export function MenuItem(props: MenuItemProps) {
     "focusStyle",
     "activeStyle",
     "disabledStyle",
+    "onSelect",
   ]);
   const look = menuItemLook({ inset: props.inset });
   return (
     <BaseMenuItem
       {...rest}
+      onSelect={() => props.onSelect?.(baseChange())}
       // Read where the item is made: an item can become checkable, and its mark follows the value.
       indicatorClass={
         props.checked != null
@@ -603,7 +634,7 @@ export function MenuSubTrigger(props: MenuSubTriggerProps) {
 export function MenuSubContent(props: MenuSubContentProps) {
   const ctx = SubContext();
   if (!ctx) throw new Error("MenuSubContent must be used within <MenuSub>");
-  const [, rest] = split(props, ["children", "disabled", "back"]);
+  const [, rest] = split(props, ["children", "disabled", "back", "sideOffset"]);
   const trigger = ctx.trigger.get() ?? <View />;
   const name = ctx.label.value;
   const back =
@@ -613,7 +644,13 @@ export function MenuSubContent(props: MenuSubContentProps) {
       <SubmenuBack label={name} />
     ) : undefined;
   return (
-    <BaseSubmenu {...rest} disabled={props.disabled ?? ctx.disabled} trigger={trigger} back={back}>
+    <BaseSubmenu
+      {...rest}
+      disabled={props.disabled ?? ctx.disabled}
+      trigger={trigger}
+      back={back}
+      offset={props.sideOffset}
+    >
       {props.children}
     </BaseSubmenu>
   );
@@ -621,7 +658,7 @@ export function MenuSubContent(props: MenuSubContentProps) {
 
 /** Content that opens the platform's own menu: `nsh/base`'s `MenuButton`, with a string child drawn as a button. */
 export function MenuButton(props: MenuButtonProps) {
-  const [, rest] = split(props, ["variant", "size", "children"]);
+  const [, rest] = split(props, ["variant", "size", "children", "onSelect"]);
   // The host is `nsh/base`'s: it takes the presses (the system's button covers the content on
   // iOS), so a string child is drawn, not a `Button` — one pressable inside another would swallow
   // the press on a desktop, where the host itself is the pressable.
@@ -629,7 +666,7 @@ export function MenuButton(props: MenuButtonProps) {
   const options = { size: () => props.size, disabled: () => props.disabled };
   const look = buttonLook(variant, options);
   return (
-    <BaseMenuButton {...rest}>
+    <BaseMenuButton {...rest} onSelect={({ id }) => props.onSelect?.(id, baseChange())}>
       {(() => {
         // Read once, here where the content is drawn (`marker.tsx` reads in the same shape).
         const kids = props.children;

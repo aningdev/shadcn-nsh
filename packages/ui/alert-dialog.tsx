@@ -13,7 +13,7 @@ import {
 } from "nsh/base";
 
 import { Action, type ButtonProps } from "./button";
-import { createOpenState, type OpenState } from "./lib/state";
+import { createOpenState, type OpenState, type ChangeDetails } from "./lib/state";
 
 /**
  * Why an alert's open state changed: pressed open by its trigger, closed with an action chosen
@@ -31,7 +31,7 @@ export type AlertDialogProps = {
   open?: boolean | null;
   defaultOpen?: boolean;
   children?: JSX.Element;
-  onOpenChange?: (event: { open: boolean; reason: AlertDialogOpenChangeReason }) => void;
+  onOpenChange?: (open: boolean, details: ChangeDetails<AlertDialogOpenChangeReason>) => void;
   /**
    * The chosen action `id`, or `null` when the alert closed without one; with an `input`, its
    * text as the alert closed (`null` without one, or where the platform's alert has no field).
@@ -65,7 +65,7 @@ export type AlertDialogContentProps = {
 /**
  * Opens the alert: `Action`'s props without its press (the trigger's own press opens the alert).
  * A string child wears a `Button`, any other element presses where it lies. An element child
- * keeps its own look and press, so the button props (`size`, `icon`, `busy`, `expanded`,
+ * keeps its own look and press, so the button props (`size`, `icon`, `pending`, `expanded`,
  * `variant`) do not reach it; `class`, `classList`, `style`, `testID` and the accessibility props
  * land on whichever node the child is.
  */
@@ -121,7 +121,7 @@ export function AlertDialog(props: AlertDialogProps) {
       return props.open;
     },
     defaultOpen: props.defaultOpen,
-    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+    onOpenChange: props.onOpenChange,
   });
   const title = signal<(() => string | null) | null>(null);
   const description = signal<(() => string | null) | null>(null);

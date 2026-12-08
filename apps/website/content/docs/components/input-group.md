@@ -541,6 +541,26 @@ field, `InputGroupText` sits where the control does.
 | `InputGroupInput`    | every `nsh/base` Input prop, `ref` included                                                                                                                                                | The group's single-line control                |
 | `InputGroupTextarea` | every `nsh/base` Input prop, `ref` included                                                                                                                                                | The group's multiline control                  |
 
+### InputGroupInput
+
+<!-- api:InputGroupInput -->
+
+| Prop       | Type      | Default |
+| ---------- | --------- | ------- |
+| `readOnly` | `boolean` |         |
+
+<!-- /api -->
+
+### InputGroupTextarea
+
+<!-- api:InputGroupTextarea -->
+
+| Prop       | Type      | Default |
+| ---------- | --------- | ------- |
+| `readOnly` | `boolean` |         |
+
+<!-- /api -->
+
 ### InputGroup
 
 <!-- api:InputGroup -->

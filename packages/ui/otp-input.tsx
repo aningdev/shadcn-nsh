@@ -20,7 +20,9 @@ import { joinClass, type Live, lookClasses, pointer, read } from "./lib/utils";
  * `nsh/base`'s OtpInput in the look of `otpCellLook`. Every base prop passes through; the cell
  * and caret props go over the look's.
  */
-export type OtpInputProps = BaseOtpInputProps & {
+export type OtpInputProps = Omit<BaseOtpInputProps, "length"> & {
+  /** How many cells the code has: one per digit (`nsh/base`'s `length`, which is required there). */
+  maxLength: number;
   /** The id a `Label htmlFor` or a `FieldLabel` uses to focus this code field. */
   id?: string;
   /** A cell's size classes (`otpCells` by default).
@@ -44,6 +46,7 @@ export type OtpInputProps = BaseOtpInputProps & {
 export function OtpInput(props: OtpInputProps) {
   const [, rest] = split(props, [
     "id",
+    "maxLength",
     "ref",
     "class",
     "groupClass",
@@ -90,6 +93,7 @@ export function OtpInput(props: OtpInputProps) {
         if (typeof props.ref === "function") props.ref(otp);
       }}
       disabled={field.disabled()}
+      length={props.maxLength}
       accessibilityLabel={control.label()}
       accessibilityDescribedBy={control.describedBy()}
       accessibilityState={controlAccessibilityState(field, props)}

@@ -28,7 +28,7 @@ import { OtpInput } from "@/components/ui/otp-input";
 ```
 
 ```tsx
-<OtpInput length={6} value={code()} onChange={({ value }) => code.set(value)} />
+<OtpInput maxLength={6} value={code()} onChange={({ value }) => code.set(value)} />
 ```
 
 Give the code field an `id` so a [Label](/docs/components/label) with `htmlFor` or a `FieldLabel`
@@ -39,13 +39,13 @@ can focus it on press.
 ### Tone
 
 ```tsx
-<OtpInput length={1} value="7" tone="neutral" />
-<OtpInput length={1} value="7" tone="accent" />
-<OtpInput length={1} value="7" tone="info" />
-<OtpInput length={1} value="7" tone="warn" />
-<OtpInput length={1} value="7" tone="destructive" />
-<OtpInput length={1} value="7" tone="up" />
-<OtpInput length={1} value="7" tone="down" />
+<OtpInput maxLength={1} value="7" tone="neutral" />
+<OtpInput maxLength={1} value="7" tone="accent" />
+<OtpInput maxLength={1} value="7" tone="info" />
+<OtpInput maxLength={1} value="7" tone="warn" />
+<OtpInput maxLength={1} value="7" tone="destructive" />
+<OtpInput maxLength={1} value="7" tone="up" />
+<OtpInput maxLength={1} value="7" tone="down" />
 ```
 
 ### Verdict
@@ -53,14 +53,14 @@ can focus it on press.
 A verdict tints every cell of the whole code.
 
 ```tsx
-<OtpInput length={6} value="123456" tone="up" />
-<OtpInput length={6} value="000000" tone="destructive" />
+<OtpInput maxLength={6} value="123456" tone="up" />
+<OtpInput maxLength={6} value="000000" tone="destructive" />
 ```
 
 ### A verdict that changes
 
 ```tsx
-<OtpInput length={6} tone={() => verdict()} />
+<OtpInput maxLength={6} tone={() => verdict()} />
 ```
 
 ### Letters and digits
@@ -71,7 +71,7 @@ input method lands as its ASCII letter). The default, `"numeric"`, takes digits 
 
 ```tsx
 <OtpInput
-  length={6}
+  maxLength={6}
   validationType="alphanumeric"
   value={code()}
   onChange={({ value }) => code.set(value)}
@@ -91,12 +91,13 @@ Every prop of [`nsh/base` OtpInput](https://nsh.dev/elements/otp-input) passes t
 
 <!-- api:OtpInput -->
 
-| Prop      | Type                      | Default    |
-| --------- | ------------------------- | ---------- |
-| `id`      | `string`                  |            |
-| `cells`   | `string`                  | `otpCells` |
-| `invalid` | `boolean`                 | `false`    |
-| `tone`    | `Live<Tone \| undefined>` |            |
-| `reject`  | `number`                  |            |
+| Prop        | Type                      | Default    |
+| ----------- | ------------------------- | ---------- |
+| `maxLength` | `number`                  |            |
+| `id`        | `string`                  |            |
+| `cells`     | `string`                  | `otpCells` |
+| `invalid`   | `boolean`                 | `false`    |
+| `tone`      | `Live<Tone \| undefined>` |            |
+| `reject`    | `number`                  |            |
 
 <!-- /api -->

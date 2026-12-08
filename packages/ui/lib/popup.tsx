@@ -63,6 +63,25 @@ export function backdrop(): ViewStyle {
 /** The side of its trigger a popup is on. */
 export type PopupSide = "top" | "bottom" | "left" | "right";
 
+/** How a popup lines up with its trigger along that side. */
+export type PopupAlign = "start" | "center" | "end";
+
+/**
+ * Where a popup sits, in Radix's and shadcn's names: `side`, `align`, `sideOffset` and
+ * `collisionPadding`. `nsh/base` takes a `placement` side, an `align` and two distances, so these
+ * four map onto those without changing where a popup lands.
+ */
+export interface PopupPositioning {
+  /** The edge of the trigger that faces it (default `bottom`). */
+  side?: PopupSide;
+  /** How it lines up with the trigger along that edge (default `center`). */
+  align?: PopupAlign;
+  /** The gap between the trigger and the popup. */
+  sideOffset?: number;
+  /** The distance it keeps from the edges of the safe area. */
+  collisionPadding?: number;
+}
+
 /** How far a popup slides out of its trigger's edge as it comes in when the theme preset specifies no offset. */
 const ENTER_DISTANCE = 4;
 

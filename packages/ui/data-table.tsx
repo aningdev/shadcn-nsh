@@ -6,6 +6,7 @@ import {
   DataTable as BaseDataTable,
   type DataTableClasses,
   type DataTableProps as BaseDataTableProps,
+  type DataTableSelection,
 } from "nsh/base";
 
 /** A column of a table (`columns`), from `nsh/base`. */
@@ -26,6 +27,7 @@ export type { DataTableColumnPress } from "nsh/base";
 /** A table's ref, from `nsh/base`. */
 export type { DataTableRef } from "nsh/base";
 
+import { baseChange, type ChangeDetails } from "./lib/state";
 import { dataTableClasses } from "./lib/table-look";
 import { mergeClasses } from "./lib/utils";
 
@@ -33,7 +35,11 @@ import { mergeClasses } from "./lib/utils";
  * `nsh/base` DataTable wearing the shared table look. Sorting, selection,
  * resize, and column moves stay in base.
  */
-export type DataTableProps<T = unknown> = BaseDataTableProps<T>;
+export type DataTableProps<T = unknown> = Omit<BaseDataTableProps<T>, "onSelectionChange"> & {
+  /** What is selected changed: the selection (`null`: nothing), and `details` (`reason: "none"`:
+   * `nsh/base` carries no reason). */
+  onSelectionChange?: (selection: DataTableSelection | null, details: ChangeDetails) => void;
+};
 
 /** The classes of a table's parts, from `nsh/base`. */
 export type { DataTableClasses };
@@ -44,10 +50,11 @@ export type { DataTableClasses };
  * would.
  */
 export function DataTable<T>(props: DataTableProps<T>) {
-  const [, rest] = split(props, ["classes", "class", "classList", "style"]);
+  const [, rest] = split(props, ["classes", "class", "classList", "style", "onSelectionChange"]);
   return (
     <BaseDataTable
       {...rest}
+      onSelectionChange={(event) => props.onSelectionChange?.(event.selection, baseChange())}
       classes={mergeClasses(dataTableClasses, props.classes)}
       class={props.class}
       classList={props.classList}

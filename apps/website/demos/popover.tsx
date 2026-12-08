@@ -42,9 +42,10 @@ function App() {
   const events = signal<string[]>([]);
   let timer: ReturnType<typeof setInterval> | undefined;
   const log =
-    (name: string) =>
-    ({ open, reason }: { open: boolean; reason: PopoverOpenChangeReason }) =>
-      events.set([`${name} ${open ? "opened" : "closed"} · ${reason}`, ...events()].slice(0, 6));
+    (name: string) => (open: boolean, details: { reason: PopoverOpenChangeReason | "none" }) =>
+      events.set(
+        [`${name} ${open ? "opened" : "closed"} · ${details.reason}`, ...events()].slice(0, 6),
+      );
   const hoverProps = () => ({
     openOnHover: true,
     openDelay: openDelay(),
@@ -221,7 +222,7 @@ function App() {
               value={offset()}
               onChange={(value) => offset.set(value)}
             />
-            <Log title="onOpenChange({ open, reason })" lines={events()} minHeight={92} />
+            <Log title="onOpenChange(open, { reason })" lines={events()} minHeight={92} />
           </>
         }
       >
@@ -236,7 +237,12 @@ function App() {
         >
           <Popover onOpenChange={log("press")}>
             <PopoverTrigger variant="outline">Order 1024</PopoverTrigger>
-            <PopoverContent placement={placement()} offset={offset()} margin={12} width={260}>
+            <PopoverContent
+              side={placement()}
+              sideOffset={offset()}
+              collisionPadding={12}
+              width={260}
+            >
               <PopoverHeader style={{ gap: 2 }}>
                 <PopoverTitle
                   style={{
@@ -264,7 +270,12 @@ function App() {
               icon={Ellipsis}
               accessibilityLabel="More about the order"
             />
-            <PopoverContent placement={placement()} offset={offset()} margin={12} width={220}>
+            <PopoverContent
+              side={placement()}
+              sideOffset={offset()}
+              collisionPadding={12}
+              width={220}
+            >
               <PopoverDescription style={{ fontSize: 12, color: ui().muted }}>
                 Same-day dispatch on orders before noon.
               </PopoverDescription>

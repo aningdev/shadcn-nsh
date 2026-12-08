@@ -14,6 +14,7 @@ import { computed, context, effect, reduceMotion, split, Text, untracked, View }
 
 import { alpha, colors, font, stroke, surface, terminal, TERMINAL_ROW } from "../theme";
 import { density } from "./lib/sizes";
+import { baseChange, type ChangeDetails } from "./lib/state";
 import { AsText, joinClass, lookClasses } from "./lib/utils";
 
 /** A collapsing header's heights as it draws them, and the scroll it collapses over. */
@@ -43,7 +44,7 @@ export type CollapsingHeaderProps = ViewProps & {
   /** Called once, when the header is made, with the heights it draws: a terminal has a character
    * grid and no half rows, so its `open` and `bar` are whole rows rather than the numbers passed
    * in. Feed `heights.bar` to a `List`'s `stickyHeaderOffset` so headings meet the bar it draws. */
-  onHeightsChange?: (heights: CollapsingHeaderHeights) => void;
+  onHeightsChange?: (heights: CollapsingHeaderHeights, details: ChangeDetails) => void;
 };
 
 /**
@@ -87,7 +88,7 @@ export function CollapsingHeader(props: CollapsingHeaderProps) {
   const heights = look.heights(mine.expandedHeight, mine.collapsedHeight);
   // The heights are the header's to draw (a terminal rounds them), so the page learns them from
   // the header rather than from the look that draws it.
-  effect(() => untracked(() => mine.onHeightsChange?.(heights)));
+  effect(() => untracked(() => mine.onHeightsChange?.(heights, baseChange())));
   const collapsed = mine.scroll.interpolate({
     inputRange: [0, Math.max(1, heights.range)],
     outputRange: [0, 1],

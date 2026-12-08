@@ -50,6 +50,7 @@ import {
   SheetContent,
   SheetTrigger,
   Slider,
+  SliderValue,
   Switch,
   Tabs,
   TabsContent,
@@ -155,21 +156,21 @@ function App() {
               onChange={({ value: v }) => name.set(v)}
             />
             <View style={{ flexDirection: "row", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
-              <Checkbox checked={checked()} onChange={({ checked: c }) => checked.set(c)} />
+              <Checkbox checked={checked()} onCheckedChange={(c) => checked.set(c === true)} />
               <Text style={{ fontSize: 13, color: colors.foreground }}>Remember me</Text>
-              <Switch checked={on()} onChange={({ checked: c }) => on.set(c)} />
+              <Switch checked={on()} onCheckedChange={(c) => on.set(c)} />
             </View>
             <RadioGroup>
               <View style={{ flexDirection: "row", gap: 16 }}>
                 <RadioGroupItem
                   checked={radio() === "a"}
-                  onChange={({ checked }) => checked && radio.set("a")}
+                  onCheckedChange={(checked) => checked && radio.set("a")}
                 >
                   Plan A
                 </RadioGroupItem>
                 <RadioGroupItem
                   checked={radio() === "b"}
-                  onChange={({ checked }) => checked && radio.set("b")}
+                  onCheckedChange={(checked) => checked && radio.set("b")}
                 >
                   Plan B
                 </RadioGroupItem>
@@ -197,17 +198,15 @@ function App() {
               </InputGroupAddon>
             </InputGroup>
             <Progress value={progress()} />
-            <Slider
-              value={volume()}
-              onChange={({ value }) => volume.set(value as number)}
-              showValue
-            />
+            <Slider value={volume()} onValueChange={(value) => volume.set(value as number)}>
+              <SliderValue />
+            </Slider>
           </View>
         </Section>
 
         <Section title="Tabs · Toggle">
           <View style={{ gap: 12 }}>
-            <Tabs value={tab()} onChange={({ value: v }) => tab.set(v)}>
+            <Tabs value={tab()} onValueChange={(v) => tab.set(v)}>
               <TabsList>
                 <TabsTrigger value="one">One</TabsTrigger>
                 <TabsTrigger value="two">Two</TabsTrigger>
@@ -219,7 +218,7 @@ function App() {
                 <Text style={{ fontSize: 13, color: colors.mutedForeground }}>Panel two</Text>
               </TabsContent>
             </Tabs>
-            <Toggle pressed={bold()} onChange={({ pressed }) => bold.set(pressed)}>
+            <Toggle pressed={bold()} onPressedChange={(pressed) => bold.set(pressed)}>
               Bold
             </Toggle>
           </View>
@@ -230,19 +229,19 @@ function App() {
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12, alignItems: "center" }}>
               <Popover>
                 <PopoverTrigger>Popover</PopoverTrigger>
-                <PopoverContent placement="bottom" width={220}>
+                <PopoverContent side="bottom" width={220}>
                   <Text style={{ fontSize: 13, color: colors.foreground }}>
                     Floating panel content.
                   </Text>
                 </PopoverContent>
               </Popover>
-              <Tooltip placement="top">
+              <Tooltip side="top">
                 <TooltipTrigger>Tooltip host</TooltipTrigger>
                 <TooltipContent>Shortcut hint</TooltipContent>
               </Tooltip>
               <Popover openOnHover>
                 <PopoverTrigger variant="ghost">Hover popover</PopoverTrigger>
-                <PopoverContent placement="bottom" width={200}>
+                <PopoverContent side="bottom" width={200}>
                   <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
                     Opens on hover or focus.
                   </Text>
@@ -277,8 +276,8 @@ function App() {
               value={language()}
               open={langOpen()}
               placeholder="Choose language"
-              onChange={({ value: next }) => language.set(next)}
-              onOpenChange={({ open }) => langOpen.set(open)}
+              onValueChange={(next) => language.set(next)}
+              onOpenChange={(open) => langOpen.set(open)}
             >
               <SelectTrigger>
                 <SelectValue placeholder="Choose language" />
@@ -292,8 +291,8 @@ function App() {
               value={frames()}
               open={comboOpen()}
               placeholder="Framework"
-              onChange={({ value: next }) => frames.set(next)}
-              onOpenChange={({ open }) => comboOpen.set(open)}
+              onValueChange={(next) => frames.set(next)}
+              onOpenChange={(open) => comboOpen.set(open)}
             >
               <ComboboxTrigger />
               <ComboboxContent accessibilityLabel="Framework">

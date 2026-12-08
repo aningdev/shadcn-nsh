@@ -346,7 +346,7 @@ export function SplitViewDemo() {
     !ios && !compact() ? (
       <SplitViewTrigger
         columnVisibility={visibility()}
-        onColumnVisibilityChange={({ columnVisibility }) => visibility.set(columnVisibility)}
+        onColumnVisibilityChange={(columnVisibility) => visibility.set(columnVisibility)}
         accessibilityLabel={sidebarShown() ? "Hide the mailboxes" : "Show the mailboxes"}
       />
     ) : undefined;
@@ -355,7 +355,7 @@ export function SplitViewDemo() {
       <SplitView
         style={{ flex: 1, backgroundColor: colors.background }}
         columnVisibility={visibility()}
-        onColumnVisibilityChange={({ columnVisibility }) => visibility.set(columnVisibility)}
+        onColumnVisibilityChange={(columnVisibility) => visibility.set(columnVisibility)}
         sidebar={
           <NavStack state={sidebarNav}>
             {() => (

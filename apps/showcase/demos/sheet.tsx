@@ -193,9 +193,9 @@ export function SheetDemo() {
   const wide = desktop();
   const changed =
     (name: string, set: (open: boolean) => void) =>
-    ({ open, reason }: { open: boolean; reason: SheetOpenChangeReason }) => {
+    (open: boolean, details: { reason: SheetOpenChangeReason | "none" }) => {
       set(open);
-      log(`${name} ${open ? "opened" : "closed"} (${reason})`);
+      log(`${name} ${open ? "opened" : "closed"} (${details.reason})`);
     };
 
   return (
@@ -216,7 +216,7 @@ function FilterSheet(props: {
   changed: (
     name: string,
     set: (open: boolean) => void,
-  ) => (event: { open: boolean; reason: SheetOpenChangeReason }) => void;
+  ) => (open: boolean, details: { reason: SheetOpenChangeReason | "none" }) => void;
 }) {
   const { wide, log, changed } = props;
   const side: Side = wide ? "right" : "bottom";
@@ -310,7 +310,7 @@ function FilterSheet(props: {
                       <Switch
                         accessibilityLabel={row()[1]}
                         checked={draft()[row()[0]]}
-                        onChange={({ checked }) => edit({ [row()[0]]: checked })}
+                        onCheckedChange={(checked) => edit({ [row()[0]]: checked })}
                       />
                     </View>
                   )}
@@ -349,7 +349,7 @@ function ProfileSheet(props: {
   changed: (
     name: string,
     set: (open: boolean) => void,
-  ) => (event: { open: boolean; reason: SheetOpenChangeReason }) => void;
+  ) => (open: boolean, details: { reason: SheetOpenChangeReason | "none" }) => void;
 }) {
   const { wide, log, toast, changed } = props;
   const side: Side = wide ? "right" : "bottom";
@@ -478,7 +478,7 @@ function CommentsSheet(props: {
   changed: (
     name: string,
     set: (open: boolean) => void,
-  ) => (event: { open: boolean; reason: SheetOpenChangeReason }) => void;
+  ) => (open: boolean, details: { reason: SheetOpenChangeReason | "none" }) => void;
 }) {
   const { log, changed } = props;
   const open = signal(false);
@@ -638,7 +638,7 @@ function Drawer(props: {
   changed: (
     name: string,
     set: (open: boolean) => void,
-  ) => (event: { open: boolean; reason: SheetOpenChangeReason }) => void;
+  ) => (open: boolean, details: { reason: SheetOpenChangeReason | "none" }) => void;
 }) {
   const { log, changed } = props;
   const open = signal(false);

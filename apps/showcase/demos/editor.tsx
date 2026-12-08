@@ -373,7 +373,7 @@ function Source() {
             completion={lsp}
             completionTriggerCharacters={["."]}
             inlineCompletionDelay={150}
-            onChange={({ value }) => {
+            onValueChange={(value) => {
               m.noteText(lang, value);
               m.bumpEdited();
               if (lsp) m.changed(value);
@@ -631,11 +631,11 @@ function EditorToolbar() {
         paddingHorizontal: 6,
       }}
     >
-      <Menu onOpenChange={({ open }) => m.setMenuOpen(open ? "language" : null)}>
+      <Menu onOpenChange={(open) => m.setMenuOpen(open ? "language" : null)}>
         <MenuTrigger variant="ghost" size="sm" icon={Code} accessibilityLabel="Language">
           {LANGUAGES.find((item) => item.value === m.language())!.label}
         </MenuTrigger>
-        <MenuContent offset={4} margin={8} minWidth={220}>
+        <MenuContent sideOffset={4} collisionPadding={8} minWidth={220}>
           <Each of={LANGUAGES}>
             {(item) => (
               <MenuRadioItem
@@ -658,14 +658,14 @@ function EditorToolbar() {
         onPress={() => (m.finding() ? m.closeFind() : m.openFind())}
         icon={Search}
       />
-      <Menu onOpenChange={({ open }) => m.setMenuOpen(open ? "options" : null)}>
+      <Menu onOpenChange={(open) => m.setMenuOpen(open ? "options" : null)}>
         <MenuTrigger
           variant="ghost"
           size="icon"
           icon={SlidersHorizontal}
           accessibilityLabel="Editor options"
         />
-        <MenuContent align="end" offset={4} margin={8} minWidth={256}>
+        <MenuContent align="end" sideOffset={4} collisionPadding={8} minWidth={256}>
           <MenuCheckboxItem
             checked={m.softWrap()}
             closeOnSelect={false}

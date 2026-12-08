@@ -167,7 +167,7 @@ export function ImageViewer(props: ImageViewerProps) {
   };
 
   return (
-    <Dialog open={!!props.image} onOpenChange={({ open }) => !open && props.onClose()}>
+    <Dialog open={!!props.image} onOpenChange={(open) => !open && props.onClose()}>
       <DialogContent
         {...rest}
         animation={props.animation ?? "fade"}

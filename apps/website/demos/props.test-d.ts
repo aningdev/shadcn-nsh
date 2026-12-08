@@ -56,6 +56,7 @@ import type {
   EditorProps as BaseEditorProps,
   InputProps as BaseInputProps,
   LinkProps as BaseLinkProps,
+  MenuButtonProps as BaseMenuButtonProps,
   MenuItemProps as BaseMenuItemProps,
   MenuProps as BaseMenuProps,
   MenuSeparatorProps as BaseMenuSeparatorProps,
@@ -199,6 +200,7 @@ import type {
   InputGroupTextareaProps,
   InputProps,
   LinkProps,
+  MenuButtonProps,
   MenuContentProps,
   MenuItemProps,
   MenuSeparatorProps,
@@ -277,7 +279,7 @@ type KeepsBase<Base, Shell, Dropped extends PropertyKey> = [
   : false;
 
 /** `AccordionProps`. */
-type _accordion = Assert<KeepsBase<BaseAccordionProps, AccordionProps, never>>;
+type _accordion = Assert<KeepsBase<BaseAccordionProps, AccordionProps, "onChange">>;
 /** `AccordionItemProps`. */
 type _accordionItem = Assert<KeepsBase<BaseAccordionItemProps, AccordionItemProps, never>>;
 /** `AccordionHeaderProps`. */
@@ -295,8 +297,8 @@ type _alertDialogContent = Assert<
 type _avatar = Assert<KeepsBase<BaseAvatarProps, AvatarProps, never>>;
 /** `AvatarGroupProps`. */
 type _avatarGroup = Assert<KeepsBase<BaseAvatarGroupProps, AvatarGroupProps, never>>;
-/** `ButtonProps`. */
-type _button = Assert<KeepsBase<BaseButtonProps, ButtonProps, never>>;
+/** `ButtonProps` — busy is this library's `pending`. */
+type _button = Assert<KeepsBase<BaseButtonProps, ButtonProps, "busy">>;
 /** `IconButtonProps` — every base prop. `accessibilityLabel` is required here, over the base's
  * optional one: the check meets the base's own form, and the `@ts-expect-error` below holds the
  * required one. */
@@ -304,7 +306,7 @@ type _iconButton = Assert<
   KeepsBase<
     BaseButtonProps,
     Omit<IconButtonProps, "accessibilityLabel"> & Pick<BaseButtonProps, "accessibilityLabel">,
-    never
+    "busy"
   >
 >;
 /** `RoundButtonProps` — as `IconButtonProps`, with `accessibilityLabel` required. */
@@ -312,15 +314,15 @@ type _roundButton = Assert<
   KeepsBase<
     BaseButtonProps,
     Omit<RoundButtonProps, "accessibilityLabel"> & Pick<BaseButtonProps, "accessibilityLabel">,
-    never
+    "busy"
   >
 >;
 /** `BreadcrumbLinkProps` — `nsh/base`'s Link is the step; `children` is the step's own name. */
 type _breadcrumbLink = Assert<KeepsBase<BaseLinkProps, BreadcrumbLinkProps, "children">>;
 /** `CalendarProps`. */
-type _calendar = Assert<KeepsBase<BaseCalendarProps, CalendarProps, never>>;
+type _calendar = Assert<KeepsBase<BaseCalendarProps, CalendarProps, "onChange" | "onChangeStart">>;
 /** `CarouselProps`. */
-type _carousel = Assert<KeepsBase<BaseCarouselProps, CarouselProps, never>>;
+type _carousel = Assert<KeepsBase<BaseCarouselProps, CarouselProps, "onChange">>;
 /** `CarouselContentProps`. */
 type _carouselContent = Assert<KeepsBase<BaseCarouselContentProps, CarouselContentProps, never>>;
 /** `CarouselItemProps`. */
@@ -338,7 +340,9 @@ type _carouselPrevious = Assert<KeepsBase<BaseCarouselPreviousProps, CarouselPre
 /** `CarouselNextProps`. */
 type _carouselNext = Assert<KeepsBase<BaseCarouselNextProps, CarouselNextProps, never>>;
 /** `CheckboxProps`. */
-type _checkbox = Assert<KeepsBase<BaseCheckboxProps, CheckboxProps, never>>;
+type _checkbox = Assert<
+  KeepsBase<BaseCheckboxProps, CheckboxProps, "checked" | "indeterminate" | "onChange">
+>;
 /** `CollapsibleContentProps` — the root holds `open`; children are the content. */
 type _collapsibleContent = Assert<
   KeepsBase<BaseCollapsibleProps, CollapsibleContentProps, "content" | "open">
@@ -359,19 +363,31 @@ type _comboboxContent = Assert<
     | "onOpen"
     | "onOpenChange"
     | "open"
+    | "offset"
+    | "margin"
+    | "placement"
     | "placeholder"
     | "triggerButton"
     | "value"
   >
 >;
-/** `CommandProps`. */
-type _command = Assert<KeepsBase<BaseCommandProps, CommandProps, never>>;
+/** `CommandProps` — `onSelect` reports the id, not the event. */
+type _command = Assert<KeepsBase<BaseCommandProps, CommandProps, "onSelect">>;
 /** `ContextMenuContentProps` — the root holds the trigger and the open state. */
 type _contextMenuContent = Assert<
   KeepsBase<
     BaseContextMenuProps,
     ContextMenuContentProps,
-    "disabled" | "onCancel" | "onClose" | "onOpen" | "onOpenChange" | "open" | "trigger"
+    | "disabled"
+    | "onCancel"
+    | "onClose"
+    | "onOpen"
+    | "onOpenChange"
+    | "onSelect"
+    | "open"
+    | "offset"
+    | "margin"
+    | "trigger"
   >
 >;
 /** `DatePickerContentProps` — the root holds the value and the trigger. */
@@ -390,12 +406,17 @@ type _datePickerContent = Assert<
     | "onOpen"
     | "onOpenChange"
     | "open"
+    | "offset"
+    | "margin"
+    | "placement"
     | "trigger"
     | "value"
   >
 >;
 /** `DataTableProps` — `nsh/base`'s table props, under this part's name. */
-type _dataTable = Assert<KeepsBase<BaseDataTableProps<unknown>, DataTableProps<unknown>, never>>;
+type _dataTable = Assert<
+  KeepsBase<BaseDataTableProps<unknown>, DataTableProps<unknown>, "onSelectionChange">
+>;
 /** `DialogContentProps` — the root holds the open state. */
 type _dialogContent = Assert<
   KeepsBase<
@@ -405,20 +426,20 @@ type _dialogContent = Assert<
   >
 >;
 /** `DiffViewProps`. */
-type _diffView = Assert<KeepsBase<BaseDiffViewProps, DiffViewProps, never>>;
+type _diffView = Assert<KeepsBase<BaseDiffViewProps, DiffViewProps, "onChange">>;
 /** `DockAreaProps`. */
 type _dockArea = Assert<KeepsBase<BaseDockAreaProps, DockAreaProps, never>>;
 /** `EditorProps`. */
-type _editor = Assert<KeepsBase<BaseEditorProps, EditorProps, never>>;
+type _editor = Assert<KeepsBase<BaseEditorProps, EditorProps, "onChange">>;
 /** `RichEditorProps`. */
-type _richEditor = Assert<KeepsBase<BaseRichEditorProps, RichEditorProps, never>>;
-/** `InputProps`. */
-type _input = Assert<KeepsBase<BaseInputProps, InputProps, never>>;
-/** `InputGroupInputProps` — the group holds the control's `ref`, to put the keys in it from an addon. */
-type _inputGroupInput = Assert<KeepsBase<BaseInputProps, InputGroupInputProps, "ref">>;
+type _richEditor = Assert<KeepsBase<BaseRichEditorProps, RichEditorProps, "editable">>;
+/** `InputProps` — the base's `readonly` is this library's `readOnly`. */
+type _input = Assert<KeepsBase<BaseInputProps, InputProps, "readonly">>;
+/** `InputGroupInputProps` — the group holds the control's `ref`, to put the keys in it from an addon, and `readonly` is its `readOnly`. */
+type _inputGroupInput = Assert<KeepsBase<BaseInputProps, InputGroupInputProps, "ref" | "readonly">>;
 /** `InputGroupTextareaProps` — as `InputGroupInputProps`, and `multiline` is the part's own. */
 type _inputGroupTextarea = Assert<
-  KeepsBase<BaseInputProps, InputGroupTextareaProps, "multiline" | "ref">
+  KeepsBase<BaseInputProps, InputGroupTextareaProps, "multiline" | "ref" | "readonly">
 >;
 /** `LinkProps`. */
 type _link = Assert<KeepsBase<BaseLinkProps, LinkProps, never>>;
@@ -427,31 +448,53 @@ type _menuContent = Assert<
   KeepsBase<
     BaseMenuProps,
     MenuContentProps,
-    "defaultOpen" | "onCancel" | "onClose" | "onOpen" | "onOpenChange" | "open" | "trigger"
+    | "defaultOpen"
+    | "margin"
+    | "offset"
+    | "onCancel"
+    | "onClose"
+    | "onOpen"
+    | "onOpenChange"
+    | "open"
+    | "placement"
+    | "trigger"
   >
 >;
 /** `MenuItemProps`. */
-type _menuItem = Assert<KeepsBase<BaseMenuItemProps, MenuItemProps, never>>;
+type _menuItem = Assert<KeepsBase<BaseMenuItemProps, MenuItemProps, "onSelect">>;
+/** `MenuButtonProps` — `onSelect` reports the id, not the event. */
+type _menuButton = Assert<KeepsBase<BaseMenuButtonProps, MenuButtonProps, "onSelect">>;
 /** `MenuSeparatorProps`. */
 type _menuSeparator = Assert<KeepsBase<BaseMenuSeparatorProps, MenuSeparatorProps, never>>;
 /** `MenuSubContentProps` — the submenu root holds the trigger. */
-type _menuSubContent = Assert<KeepsBase<BaseSubmenuProps, MenuSubContentProps, "trigger">>;
-/** `NavStackProps` — `nsh/base`'s props, under this part's name. */
-type _navStack = Assert<KeepsBase<BaseNavStackProps<unknown>, NavStackProps<unknown>, never>>;
+type _menuSubContent = Assert<
+  KeepsBase<BaseSubmenuProps, MenuSubContentProps, "trigger" | "offset">
+>;
+/** `NavStackProps` — the routes come back as a value, in the standard's form. */
+type _navStack = Assert<KeepsBase<BaseNavStackProps<unknown>, NavStackProps<unknown>, "onChange">>;
 /** `NavPageProps` — the stack's header is this page's own. */
 type _navPage = Assert<KeepsBase<BaseNavPageProps, NavPageProps, "header">>;
-/** `NumberInputProps`. */
-type _numberInput = Assert<KeepsBase<BaseNumberInputProps, NumberInputProps, never>>;
-/** `OtpInputProps`. */
-type _otpInput = Assert<KeepsBase<BaseOtpInputProps, OtpInputProps, never>>;
-/** `PaginationProps`. */
-type _pagination = Assert<KeepsBase<BasePaginationProps, PaginationProps, never>>;
+/** `NumberInputProps` — the base's `readonly` is this library's `readOnly`. */
+type _numberInput = Assert<KeepsBase<BaseNumberInputProps, NumberInputProps, "readonly">>;
+/** `OtpInputProps` — the base's `length` is this library's `maxLength`. */
+type _otpInput = Assert<KeepsBase<BaseOtpInputProps, OtpInputProps, "length">>;
+/** `PaginationProps` — the page comes back as a value, in the standard's form. */
+type _pagination = Assert<KeepsBase<BasePaginationProps, PaginationProps, "onChange">>;
 /** `PopoverContentProps` — the root holds the trigger and the open state. */
 type _popoverContent = Assert<
   KeepsBase<
     BasePopoverProps,
     PopoverContentProps,
-    "defaultOpen" | "onCancel" | "onClose" | "onOpen" | "onOpenChange" | "open" | "trigger"
+    | "defaultOpen"
+    | "margin"
+    | "offset"
+    | "onCancel"
+    | "onClose"
+    | "onOpen"
+    | "onOpenChange"
+    | "open"
+    | "placement"
+    | "trigger"
   >
 >;
 /** `PopoverProps` — the root also holds the hover mode and its two delays. */
@@ -467,7 +510,7 @@ type _progress = Assert<KeepsBase<BaseProgressProps, ProgressProps, never>>;
 /** `RadioGroupProps`. */
 type _radioGroup = Assert<KeepsBase<BaseRadioGroupProps, RadioGroupProps, never>>;
 /** `RadioGroupItemProps`. */
-type _radio = Assert<KeepsBase<BaseRadioGroupItemProps, RadioGroupItemProps, never>>;
+type _radio = Assert<KeepsBase<BaseRadioGroupItemProps, RadioGroupItemProps, "onChange">>;
 /** `ResizablePanelGroupProps`. */
 type _resizablePanelGroup = Assert<
   KeepsBase<BaseResizablePanelGroupProps, ResizablePanelGroupProps, never>
@@ -491,6 +534,9 @@ type _selectContent = Assert<
     | "onOpen"
     | "onOpenChange"
     | "open"
+    | "offset"
+    | "margin"
+    | "placement"
     | "placeholder"
     | "trigger"
     | "value"
@@ -505,13 +551,13 @@ type _sheetContent = Assert<
   >
 >;
 /** `SliderProps`. */
-type _slider = Assert<KeepsBase<BaseSliderProps, SliderProps, never>>;
+type _slider = Assert<KeepsBase<BaseSliderProps, SliderProps, "onChange" | "onChangeEnd">>;
 /** `SplitViewProps`. */
-type _splitView = Assert<KeepsBase<BaseSplitViewProps, SplitViewProps, never>>;
+type _splitView = Assert<KeepsBase<BaseSplitViewProps, SplitViewProps, "onColumnVisibilityChange">>;
 /** `SplitViewColumnProps` — the column page keeps `nsh/base`'s NavPage. */
 type _splitViewColumn = Assert<KeepsBase<BaseNavPageProps, SplitViewColumnProps, never>>;
 /** `SwitchProps`. */
-type _switch = Assert<KeepsBase<BaseSwitchProps, SwitchProps, never>>;
+type _switch = Assert<KeepsBase<BaseSwitchProps, SwitchProps, "onChange">>;
 /** `TableProps`. */
 type _table = Assert<KeepsBase<BaseTableProps, TableProps, never>>;
 /** `TableHeaderProps`. */
@@ -548,7 +594,7 @@ type _toast = Assert<KeepsBase<BaseToastProps, ToastProps, never>>;
 /** `ToggleGroupProps`. */
 type _toggleGroup = Assert<KeepsBase<BaseToggleGroupProps, ToggleGroupProps, never>>;
 /** `ToggleProps`. */
-type _toggle = Assert<KeepsBase<BaseToggleProps, ToggleProps, never>>;
+type _toggle = Assert<KeepsBase<BaseToggleProps, ToggleProps, "onChange">>;
 /** `ToolbarProps`. */
 type _toolbar = Assert<KeepsBase<BaseToolbarProps, ToolbarProps, never>>;
 /** `ToolbarGroupProps`. */
@@ -556,13 +602,21 @@ type _toolbarGroup = Assert<KeepsBase<BaseToolbarGroupProps, ToolbarGroupProps, 
 /** `ToolbarSeparatorProps`. */
 type _toolbarSeparator = Assert<KeepsBase<BaseToolbarSeparatorProps, ToolbarSeparatorProps, never>>;
 /** `TooltipContentProps`. */
-type _tooltipContent = Assert<KeepsBase<BaseTooltipProps, TooltipContentProps, never>>;
+type _tooltipContent = Assert<
+  KeepsBase<BaseTooltipProps, TooltipContentProps, "placement" | "offset" | "margin">
+>;
 /** `TraceCollapsibleContentProps` — the root holds the open state; children are the content. */
 type _traceCollapsibleContent = Assert<
   KeepsBase<BaseCollapsibleProps, TraceCollapsibleContentProps, "open" | "content" | "children">
 >;
 /** `TreeProps`. */
-type _tree = Assert<KeepsBase<BaseTreeProps, TreeProps, never>>;
+type _tree = Assert<
+  KeepsBase<
+    BaseTreeProps,
+    TreeProps,
+    "onExpandedChange" | "onSelectedChange" | "onExpand" | "onCollapse" | "onAction"
+  >
+>;
 
 /**
  * Every part that draws a view or a text takes the props of the node it draws, whichever part of a
@@ -810,6 +864,7 @@ export type {
   _richEditor,
   _input,
   _link,
+  _menuButton,
   _menuContent,
   _menuItem,
   _menuSeparator,

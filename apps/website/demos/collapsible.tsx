@@ -55,7 +55,7 @@ function App() {
         <View style={sectionSurface({ padded: true })}>
           <Collapsible
             open={storage()}
-            onOpenChange={({ open }) => {
+            onOpenChange={(open) => {
               storage.set(open);
               log(`Storage → ${open ? "open" : "closed"}`);
             }}
@@ -91,7 +91,7 @@ function App() {
 
           <Collapsible
             open={advanced()}
-            onOpenChange={({ open }) => {
+            onOpenChange={(open) => {
               advanced.set(open);
               log(`Advanced → ${open ? "open" : "closed"}`);
             }}
@@ -102,7 +102,7 @@ function App() {
             <CollapsibleContent panel={{ start: controlSize.gap, end: controlSize.gap, gap: 0 }}>
               <Switch
                 checked={originals()}
-                onChange={({ checked }) => originals.set(checked)}
+                onCheckedChange={(checked) => originals.set(checked)}
                 {...listRow({ style: { flexDirection: "row-reverse" } })}
               >
                 <RowDivider show />
@@ -116,7 +116,7 @@ function App() {
 
           <Collapsible
             open={trash()}
-            onOpenChange={({ open }) => {
+            onOpenChange={(open) => {
               trash.set(open);
               log(`Trash → ${open ? "open" : "closed"}`);
             }}

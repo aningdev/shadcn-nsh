@@ -51,7 +51,7 @@ function Arrows(props: { id: string; class?: string }) {
 function App() {
   return (
     <View style={{ padding: 12, gap: 8 }}>
-      <Accordion value={["a"]} onChange={() => {}}>
+      <Accordion value={["a"]} onValueChange={() => {}}>
         <AccordionItem value="a">
           <AccordionHeader>
             <AccordionTrigger testID="acc-plain" first>

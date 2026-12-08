@@ -54,7 +54,7 @@ function App() {
         id="terms"
         testID="terms"
         checked={terms()}
-        onChange={(event) => terms.set(event.checked)}
+        onCheckedChange={(event) => terms.set(event === true)}
       >
         <Text>Accept terms</Text>
       </Checkbox>
@@ -69,7 +69,7 @@ function App() {
         testID="own-disabled"
         disabled
         checked={ownDisabled()}
-        onChange={(event) => ownDisabled.set(event.checked)}
+        onCheckedChange={(event) => ownDisabled.set(event === true)}
       >
         Own disabled
       </Checkbox>
@@ -91,7 +91,7 @@ function App() {
         <Checkbox
           testID="single"
           checked={single()}
-          onChange={(event) => single.set(event.checked)}
+          onCheckedChange={(event) => single.set(event === true)}
         >
           <Text>Only choice</Text>
         </Checkbox>
@@ -118,12 +118,7 @@ function App() {
         Your name label
       </Label>
 
-      <Switch
-        id="wifi"
-        testID="wifi"
-        checked={wifi()}
-        onChange={(event) => wifi.set(event.checked)}
-      >
+      <Switch id="wifi" testID="wifi" checked={wifi()} onCheckedChange={(event) => wifi.set(event)}>
         <Text>Wi-Fi switch</Text>
       </Switch>
       <Label testID="wifi-label" htmlFor="wifi">
@@ -135,7 +130,7 @@ function App() {
           id="plan-free"
           testID="plan-free"
           checked={plan() === "free"}
-          onChange={() => plan.set("free")}
+          onCheckedChange={() => plan.set("free")}
         >
           <Text>Free plan</Text>
         </RadioGroupItem>
@@ -143,7 +138,7 @@ function App() {
           id="plan-pro"
           testID="plan-pro"
           checked={plan() === "pro"}
-          onChange={() => plan.set("pro")}
+          onCheckedChange={() => plan.set("pro")}
         >
           <Text>Pro plan</Text>
         </RadioGroupItem>
@@ -152,7 +147,7 @@ function App() {
         Pro plan label
       </Label>
 
-      <Select value={fruit()} onChange={(event) => fruit.set(event.value)}>
+      <Select value={fruit()} onValueChange={(value) => fruit.set(value)}>
         <SelectTrigger id="fruit" testID="fruit">
           <SelectValue placeholder="Fruit…" />
         </SelectTrigger>
@@ -171,8 +166,8 @@ function App() {
         value={level()}
         min={0}
         max={100}
-        onChange={(event) => {
-          if (typeof event.value === "number") level.set(event.value);
+        onValueChange={(event) => {
+          if (typeof event === "number") level.set(event);
         }}
       />
       <Label testID="level-label" htmlFor="level">
@@ -197,7 +192,7 @@ function App() {
       <OtpInput
         id="code"
         testID="code"
-        length={4}
+        maxLength={4}
         accessibilityLabel="Code"
         value={code()}
         onChange={(event) => code.set(event.value)}

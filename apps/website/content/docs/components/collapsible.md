@@ -84,7 +84,7 @@ Uses the internal disclosure look, `DisclosureChevron`, and `disclosurePanel` fr
 
 | Part                 | Props                                                                                   | Description                                                                         |
 | -------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `Collapsible`        | `open`, `defaultOpen`, `onOpenChange({ open, reason })`, `children`                     | A disclosure row that reveals a panel beneath it.                                   |
+| `Collapsible`        | `open`, `defaultOpen`, `onOpenChange(open, details)`, `children`                        | A disclosure row that reveals a panel beneath it.                                   |
 | `CollapsibleTrigger` | `children`, `first`, `start`, `chevron` (`"along"` by default, or `"down"`), `disabled` | The title row; `first` drops its top divider, `start` lines it past a leading icon. |
 | `CollapsibleContent` | `children`, `panel` (`start`, `end`, `gap`)                                             | The panel beneath, in `disclosurePanel` padding.                                    |
 
@@ -96,12 +96,12 @@ The trigger's fill, edge and ink are classes, so an app's `class` restyles it
 
 <!-- api:Collapsible -->
 
-| Prop           | Type                                                                      | Default |
-| -------------- | ------------------------------------------------------------------------- | ------- |
-| `open`         | `boolean \| null`                                                         |         |
-| `defaultOpen`  | `boolean`                                                                 |         |
-| `children`     | `JSX.Element`                                                             |         |
-| `onOpenChange` | `(event: { open: boolean; reason: CollapsibleOpenChangeReason }) => void` |         |
+| Prop           | Type                                                                           | Default |
+| -------------- | ------------------------------------------------------------------------------ | ------- |
+| `open`         | `boolean \| null`                                                              |         |
+| `defaultOpen`  | `boolean`                                                                      |         |
+| `children`     | `JSX.Element`                                                                  |         |
+| `onOpenChange` | `(open: boolean, details: ChangeDetails<CollapsibleOpenChangeReason>) => void` |         |
 
 <!-- /api -->
 

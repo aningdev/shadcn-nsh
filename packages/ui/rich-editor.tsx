@@ -14,16 +14,21 @@ import { compactSinkClass, motionClass } from "./lib/motion";
 import { mergeClasses } from "./lib/utils";
 
 /** Every prop of `nsh/base` RichEditor; the document's chrome is the component's own. */
-export type RichEditorProps = BaseRichEditorProps;
+export type RichEditorProps = Omit<BaseRichEditorProps, "editable"> & {
+  /** Shows the document without letting it be edited (`nsh/base`'s `editable: false`): the standard's
+   * name for a document that is read, not written. Left out, the editor is editable. */
+  readOnly?: boolean;
+};
 
 /** A rich document editor wearing the library's document chrome. */
 export function RichEditor(props: RichEditorProps) {
-  const [, rest] = split(props, ["classes", "class", "classList", "style"]);
+  const [, rest] = split(props, ["classes", "class", "classList", "style", "readOnly"]);
   // The look's parts, then the app's: a part the app leaves out keeps the look's, `null` drops it,
   // and a part that is a map of node or mark classes (`nodes`, `marks`) merges name by name.
   return (
     <BaseRichEditor
       {...rest}
+      editable={props.readOnly === undefined ? undefined : !props.readOnly}
       class={props.class}
       classList={props.classList}
       style={props.style}

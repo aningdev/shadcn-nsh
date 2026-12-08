@@ -24,7 +24,7 @@ function App() {
       <Calendar
         defaultValue="2026-03-16"
         disabledMatcher={(date) => date === "2026-03-16"}
-        onChange={() => {}}
+        onValueChange={() => {}}
       />
       <View style={{ flexDirection: "row", gap: 8 }}>
         <Button onPress={() => selectTheme(material)}>Material</Button>

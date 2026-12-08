@@ -150,14 +150,14 @@ function App() {
             selected={selected()}
             accessibilityLabel="Project files"
             style={{ ...sectionSurface(), height: desktop ? 320 : 360 }}
-            onExpandedChange={({ expanded: next }) => expanded.set(next)}
-            onSelectedChange={({ selected: next }) => {
+            onExpandedChange={(next) => expanded.set(next)}
+            onSelectedChange={(next) => {
               selected.set(next);
               log(`onSelectedChange({ selected: "${next}" })`);
             }}
-            onExpand={({ id }) => log(`onExpand({ id: "${id}" })`)}
-            onCollapse={({ id }) => log(`onCollapse({ id: "${id}" })`)}
-            onAction={({ id }) => log(`onAction({ id: "${id}" })`)}
+            onExpand={(id) => log(`onExpand("${id}")`)}
+            onCollapse={(id) => log(`onCollapse("${id}")`)}
+            onAction={(id) => log(`onAction("${id}")`)}
             renderItem={(entry) => (
               <TreeRow entry={entry} detail={entry.disabled ? "excluded" : sizes[entry.id]} />
             )}
@@ -173,8 +173,8 @@ function App() {
             selected={logsSelected()}
             accessibilityLabel="Logs"
             style={{ height: desktop ? 288 : 320 }}
-            onExpandedChange={({ expanded: next }) => logsOpen.set(next)}
-            onSelectedChange={({ selected: next }) => logsSelected.set(next)}
+            onExpandedChange={(next) => logsOpen.set(next)}
+            onSelectedChange={(next) => logsSelected.set(next)}
           />
           <Text style={{ color: ui().muted, fontSize: 13 }}>
             {`${logsSelected() ?? "Nothing selected"} · ${logsOpen().length} of 100 folders open`}

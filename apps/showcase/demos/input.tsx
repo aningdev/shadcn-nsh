@@ -442,7 +442,7 @@ export function InputDemo() {
             <Strength password={password()} />
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <Button busy={creating()} onPress={submit}>
+            <Button pending={creating()} onPress={submit}>
               {creating() ? "Creating…" : "Create account"}
             </Button>
             <If when={created()} else={<Caption>Submitting checks every field</Caption>}>
@@ -771,7 +771,7 @@ export function InputDemo() {
           </Field>
           <Pair>
             <Field label="Read only">
-              <Input value="Selectable, not editable" readonly accessibilityLabel="Read only" />
+              <Input value="Selectable, not editable" readOnly accessibilityLabel="Read only" />
             </Field>
             <Field label="Disabled">
               <Input value="Set by your admin" disabled accessibilityLabel="Disabled" />

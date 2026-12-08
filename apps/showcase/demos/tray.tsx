@@ -244,7 +244,7 @@ function TrayPanel(props: {
         </Text>
         <Switch
           checked={props.muted}
-          onChange={() => props.onMute()}
+          onCheckedChange={() => props.onMute()}
           accessibilityLabel="Mute sounds"
         />
       </View>

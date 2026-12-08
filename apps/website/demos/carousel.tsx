@@ -140,9 +140,9 @@ function App() {
         <Carousel
           looping
           accessibilityLabel="Photos of the launch pad"
-          onChange={({ index }) => {
-            shown.set(index);
-            log(`index: ${index} (${shots[index].name})`);
+          onChange={(next) => {
+            shown.set(next);
+            log(`index: ${next} (${shots[next].name})`);
           }}
           style={{ gap: 12, borderRadius: 14 }}
         >
@@ -235,7 +235,7 @@ function App() {
               looping
               index={roll.index()}
               accessibilityLabel="Announcements"
-              onChange={({ index }) => roll.index.set(index)}
+              onChange={(next) => roll.index.set(next)}
               {...roll.carousel}
               style={{ gap: 10 }}
             >

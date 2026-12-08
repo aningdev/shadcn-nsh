@@ -93,12 +93,17 @@ const logs: TreeItem[] = Array.from({ length: 100 }, (_, f) => ({
   selected={selected()}
   accessibilityLabel="Logs"
   style={{ height: 288 }}
-  onExpandedChange={({ expanded }) => open.set(expanded)}
-  onSelectedChange={({ selected }) => selected.set(selected)}
+  onExpandedChange={(expanded) => open.set(expanded)}
+  onSelectedChange={(selected) => selected.set(selected)}
 />;
 ```
 
 ## API
+
+Its callbacks keep their `nsh/base` names and report the value: `onExpandedChange(expanded,
+details)` with the open items' `id`s, `onSelectedChange(selected, details)` with one `id`, and
+`onExpand(id, details)`, `onCollapse(id, details)` and `onAction(id, details)` for the events after
+it. `details.reason` is `"none"`: `nsh/base` carries no reason for these.
 
 Uses `TreeRow` by default. Every prop of [`nsh/base` Tree](https://nsh.dev/elements/tree) passes through. The row's fill, its selection background and a detail's ink are classes, so an app's `class` restyles them; `style` wins over both.
 
@@ -107,6 +112,20 @@ Uses `TreeRow` by default. Every prop of [`nsh/base` Tree](https://nsh.dev/eleme
 | `Tree`          | `items`, `defaultExpanded`, `renderItem`, `onSelect`, and every `nsh/base` Tree prop | The virtualized list of rows, in a card, `TreeRow` by default   |
 | `TreeRow`       | `entry`, `icon`, `tint`, `detail`, and every view prop                               | A row: its chevron, its icon, its label and a detail at the end |
 | `treeRowHeight` | —                                                                                    | A row's height: 28 with a pointer, 44 on a touch screen         |
+
+### Tree
+
+<!-- api:Tree -->
+
+| Prop               | Type                                                   | Default |
+| ------------------ | ------------------------------------------------------ | ------- |
+| `onExpandedChange` | `(expanded: string[], details: ChangeDetails) => void` |         |
+| `onSelectedChange` | `(selected: string, details: ChangeDetails) => void`   |         |
+| `onExpand`         | `(id: string, details: ChangeDetails) => void`         |         |
+| `onCollapse`       | `(id: string, details: ChangeDetails) => void`         |         |
+| `onAction`         | `(id: string, details: ChangeDetails) => void`         |         |
+
+<!-- /api -->
 
 ### TreeRow
 

@@ -187,7 +187,7 @@ function FillButton(props: {
     <Button
       testID={props.testID}
       variant="secondary"
-      busy={props.busy}
+      pending={props.busy}
       accessibilityLabel={props.label}
       onPress={props.onPress}
       onPressDown={props.onPressDown}
@@ -355,7 +355,7 @@ function Split(props: Ctx) {
           <ButtonGroupSeparator
             style={done() ? { backgroundColor: alpha(colors.success, 0.3) } : undefined}
           />
-          <Menu open={open()} onOpenChange={({ open: o }) => open.set(o)}>
+          <Menu open={open()} onOpenChange={(o) => open.set(o)}>
             <MenuTrigger>
               <Button
                 variant="default"
@@ -387,7 +387,7 @@ function Split(props: Ctx) {
                 </View>
               </Button>
             </MenuTrigger>
-            <MenuContent align="end" offset={6} margin={8} minWidth={260}>
+            <MenuContent align="end" sideOffset={6} collisionPadding={8} minWidth={260}>
               <Each of={strategies}>
                 {(s) => (
                   <MenuItem
@@ -486,7 +486,7 @@ function Loading(props: Ctx) {
       <View style={wrap}>
         <Button
           icon={save() === "done" ? Check : undefined}
-          busy={save() === "busy"}
+          pending={save() === "busy"}
           onPress={runSave}
         >
           {save() === "busy" ? "Saving…" : save() === "done" ? "Saved" : "Save changes"}
@@ -824,7 +824,7 @@ function Disabled(props: Ctx) {
       <Switch
         accessibilityLabel={text}
         checked={value()}
-        onChange={({ checked }) => {
+        onCheckedChange={(checked) => {
           resize();
           set(checked);
         }}

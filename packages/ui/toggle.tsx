@@ -36,6 +36,7 @@ import {
   pressStretchOwnsPress,
   withoutPressTransform,
 } from "./lib/press-stretch";
+import { baseChange, type ChangeDetails } from "./lib/state";
 import { buttonMaterial, classCornerStyle, MaterialLayer, toolbarTrack } from "./lib/surface";
 import { inkClass, joinClass, type Live, lookClasses, pointer, read } from "./lib/utils";
 
@@ -80,7 +81,7 @@ export interface ToggleDimensions {
  * `nsh/base`'s Toggle in the look of `toggleLook`. Every base prop passes through; the style
  * props go over the look's. A string child is the label; anything else is drawn as given.
  */
-export type ToggleProps = Omit<BaseToggleProps, "children"> & {
+export type ToggleProps = Omit<BaseToggleProps, "children" | "onChange"> & {
   /** Default `default`: bare while off. `outline`: on a field's edge while off.
    * @default "default"
    */
@@ -103,6 +104,11 @@ export type ToggleProps = Omit<BaseToggleProps, "children"> & {
   /** A string is the label, in `toggleLabel`'s type; anything else is drawn as given. A string
    * label is also the toggle's name for screen readers, unless `accessibilityLabel` says otherwise. */
   children?: string | JSX.Element;
+  /**
+   * Runs when the toggle wants to change: a press or a controller. `details.reason` is `"none"`
+   * when only `nsh/base` reported it.
+   */
+  onPressedChange?: (pressed: boolean, details: ChangeDetails) => void;
 };
 
 /**
@@ -136,13 +142,12 @@ export function Toggle(props: ToggleProps) {
     "pressedStyle",
     "disabledStyle",
     "hitSlop",
-    "onChange",
     "onPressDown",
     "onPressUp",
   ]);
-  const change: NonNullable<ToggleProps["onChange"]> = (event) => {
+  const change: NonNullable<BaseToggleProps["onChange"]> = (event) => {
     if (!props.disabled && props.pressed !== event.pressed) selectionHaptic();
-    props.onChange?.(event);
+    props.onPressedChange?.(event.pressed, baseChange());
   };
   // Read once, here where the toggle is made: a string child is the label, which makes the look a
   // text one (`options.text`), and the kind of the children never changes (a child that changes

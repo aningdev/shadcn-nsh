@@ -109,7 +109,7 @@ export function RadioDemo() {
               <RadioGroupItem
                 checked={plan() === p().name}
                 disabled={p().disabled}
-                onChange={() => {
+                onCheckedChange={() => {
                   plan.set(p().name);
                   last.set(`Plan: ${p().name}`);
                 }}
@@ -157,7 +157,7 @@ export function RadioDemo() {
                 indicator={false}
                 checked={speed() === d().name}
                 disabled={d().disabled}
-                onChange={() => {
+                onCheckedChange={() => {
                   speed.set(d().name);
                   last.set(`Delivery: ${d().name}`);
                 }}
@@ -220,7 +220,7 @@ export function RadioDemo() {
                 indicator={false}
                 checked={reading() === t().name}
                 disabled={t().disabled}
-                onChange={() => {
+                onCheckedChange={() => {
                   reading.set(t().name);
                   last.set(`Text size: ${t().name}`);
                 }}

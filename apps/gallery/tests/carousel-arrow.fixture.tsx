@@ -21,7 +21,7 @@ function App() {
         index={index()}
         looping
         accessibilityLabel="Photos"
-        onChange={(event) => index.set(event.index)}
+        onChange={(next) => index.set(next)}
       >
         <CarouselContent style={{ width: 240, height: 48 }}>
           <Each of={SLIDES} key={(name: string) => name}>

@@ -59,8 +59,8 @@ function App() {
         inputClass="bg-destructive"
       />
 
-      <OtpInput testID="otp" length={3} defaultValue="147" />
-      <OtpInput testID="otp-over" length={3} defaultValue="269" cellClass="bg-destructive" />
+      <OtpInput testID="otp" maxLength={3} defaultValue="147" />
+      <OtpInput testID="otp-over" maxLength={3} defaultValue="269" cellClass="bg-destructive" />
 
       <TimeField testID="time" defaultValue="09:30" />
       <TimeField testID="time-over" defaultValue="09:30" class="bg-destructive" />

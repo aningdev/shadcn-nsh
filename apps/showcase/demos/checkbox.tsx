@@ -156,7 +156,7 @@ function Tile(props: {
       variant="tile"
       checked={props.on}
       disabled={props.disabled}
-      onChange={({ checked }) => props.onChange(checked)}
+      onCheckedChange={(checked) => props.onChange(checked === true)}
     >
       <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
         {props.icon}
@@ -189,11 +189,10 @@ function Inline(props: {
 }) {
   return (
     <Checkbox
-      checked={props.checked}
-      indeterminate={props.indeterminate}
+      checked={props.indeterminate ? "indeterminate" : props.checked}
       disabled={props.disabled}
       size={props.size}
-      onChange={({ checked }) => props.onChange?.(checked)}
+      onCheckedChange={(checked) => props.onChange?.(checked === true)}
       style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4 }}
       hoverStyle={{ opacity: 0.85 }}
     >
@@ -241,10 +240,9 @@ export function CheckboxDemo() {
         </View>
         <View>
           <Checkbox
-            checked={allKinds()}
-            indeterminate={someKinds()}
-            onChange={({ checked }) => {
-              shown.set(checked ? KINDS.map((k) => k.name) : []);
+            checked={someKinds() ? "indeterminate" : allKinds()}
+            onCheckedChange={(checked) => {
+              shown.set(checked === true ? KINDS.map((k) => k.name) : []);
               last.set(`Select all: ${checked}`);
             }}
             {...listRow({ first: true })}
@@ -255,7 +253,7 @@ export function CheckboxDemo() {
             {(kind) => (
               <Checkbox
                 checked={hasKind(kind().name)}
-                onChange={({ checked }) => {
+                onCheckedChange={(checked) => {
                   shown.set(
                     checked
                       ? KINDS.map((k) => k.name).filter((n) => n === kind().name || hasKind(n))
@@ -301,7 +299,7 @@ export function CheckboxDemo() {
               <Checkbox
                 round
                 checked={hasTask(task())}
-                onChange={({ checked }) => {
+                onCheckedChange={(checked) => {
                   done.set(checked ? [...done(), task()] : done().filter((t) => t !== task()));
                   last.set(`${task()}: ${checked ? "done" : "to do"}`);
                 }}
@@ -337,7 +335,7 @@ export function CheckboxDemo() {
               <Checkbox
                 checked={cookie().required || hasCookie(cookie().name)}
                 disabled={cookie().required}
-                onChange={({ checked }) => {
+                onCheckedChange={(checked) => {
                   setAllowed(
                     checked
                       ? [...allowed(), cookie().name]

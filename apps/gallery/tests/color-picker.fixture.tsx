@@ -36,7 +36,7 @@ function App() {
             name="Fields"
             value={value()}
             format={format()}
-            onFormatChange={({ format: next }) => {
+            onFormatChange={(next) => {
               format.set(next);
               reported.set(next);
             }}

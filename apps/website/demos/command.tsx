@@ -165,7 +165,7 @@ function App() {
             onQueryChange={({ query: next }) => query.set(next)}
             onHighlightChange={({ highlighted: next }) => highlighted.set(next)}
             onCancel={() => log("onCancel()")}
-            onSelect={({ id }) => {
+            onSelect={(id) => {
               if (id === "dark" || id === "light") appearance.set(id);
               log(`onSelect({ id: "${id}" })`);
             }}

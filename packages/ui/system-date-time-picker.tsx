@@ -10,6 +10,7 @@ import {
 } from "nsh-system-controls";
 
 import { DatePicker, DatePickerContent, DatePickerTrigger, type DateMatcher } from "./date-picker";
+import { baseChange, type ChangeDetails } from "./lib/state";
 import { TimeField } from "./time-field";
 
 /** What a `SystemDateTimePicker` picks: a day, a time of day, or both. */
@@ -39,8 +40,9 @@ export type SystemDateTimePickerProps = {
   mode?: SystemDateTimePickerMode;
   /** The value, in the mode's form (controlled). `null` is none. */
   value: string | null;
-  /** The user picked a value, in the mode's form. */
-  onChange?: (event: { value: string }) => void;
+  /** The user picked a value, in the mode's form; `details` says how (`reason: "none"`: the
+   * system's picker and `nsh/base` carry no reason for a choice). */
+  onValueChange?: (value: string, details: ChangeDetails) => void;
   /** The earliest value the user can pick, in the mode's form. */
   min?: string | null;
   /** The latest value the user can pick, in the mode's form. */
@@ -81,7 +83,7 @@ function SystemBranch(props: { props: SystemDateTimePickerProps }) {
     minuteInterval: own.minuteInterval,
     disabled: own.disabled,
     accessibilityLabel: own.accessibilityLabel,
-    onChange: own.onChange,
+    onChange: (event) => own.onValueChange?.(event.value, baseChange()),
   };
   return <SystemDateTimePickerControl {...systemProps} />;
 }
@@ -109,7 +111,7 @@ function TimeBranch(props: { props: SystemDateTimePickerProps }) {
       class={own.class}
       style={own.style}
       testID={own.testID}
-      onChange={(event) => own.onChange?.(event)}
+      onChange={(event) => own.onValueChange?.(event.value, baseChange())}
     />
   );
 }
@@ -126,14 +128,13 @@ function DayBranch(props: { props: SystemDateTimePickerProps }) {
     return { before: day(own.min), after: day(own.max) };
   };
   const picked = (value: string | null) => {
-    if (value != null) own.onChange?.({ value });
+    if (value != null) own.onValueChange?.(value, baseChange());
   };
   return (
     <DatePicker
       value={own.value}
       disabled={own.disabled}
-      onChange={(event) => {
-        const next = event.value;
+      onValueChange={(next) => {
         // A single date (or a day and a time) is one string; a range is not this picker's.
         picked(typeof next === "string" ? next : Array.isArray(next) ? (next[0] ?? null) : null);
       }}

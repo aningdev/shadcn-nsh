@@ -38,8 +38,8 @@ function App() {
         columns={columns}
         data={rows}
         rowSelectable={!locked()}
-        onSelectionChange={(e) =>
-          row.set(e.selection?.row == null ? "none" : String(e.selection.row))
+        onSelectionChange={(selection) =>
+          row.set(selection?.row == null ? "none" : String(selection.row))
         }
         onSortChange={(e) =>
           sort.set(e.sort ? `${e.sort.key}:${e.sort.direction ?? "ascending"}` : "none")
@@ -58,8 +58,7 @@ function App() {
         data={cellRows}
         cellSelectable
         rowHeader={false}
-        onSelectionChange={(e) => {
-          const next = e.selection;
+        onSelectionChange={(next) => {
           cell.set(next?.row == null ? "none" : `${next.row},${next.column ?? ""}`);
         }}
       />

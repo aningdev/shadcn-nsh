@@ -21,11 +21,11 @@ test("an Input, a NumberInput and an OtpInput report what the user enters", asyn
   expect(has(app.texts(), "done=1234")).toBe(true);
 });
 
-test("an Input follows readonly set after mount (its text turns from foreground to muted)", async () => {
+test("an Input follows readOnly set after mount (its text turns from foreground to muted)", async () => {
   const app = await open("./field.fixture.tsx");
   // The field's own glyphs are not a span the test can read, so the ink is a text
   // painted with the same `inputVariants` the component applies, and `enabled`
-  // checks the readonly flag reached the field.
+  // checks the readOnly flag reached the field.
   const before = app.spanStyle("text:Ink").color;
   expect(app.enabled("id:quiet")).toBe(true);
   await app.press("text:Quiet");

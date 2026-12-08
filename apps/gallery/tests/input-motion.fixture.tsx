@@ -15,7 +15,7 @@ function App() {
   return (
     <View style={{ gap: 8, padding: 12 }}>
       <Input testID="field" reject={reject()} />
-      <OtpInput testID="code" length={4} reject={reject()} />
+      <OtpInput testID="code" maxLength={4} reject={reject()} />
       <Roll value={amount()}>{`${amount()} €`}</Roll>
       <Button testID="reject" onPress={() => reject.update((n) => n + 1)}>
         Reject

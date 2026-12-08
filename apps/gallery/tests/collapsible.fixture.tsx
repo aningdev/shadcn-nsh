@@ -22,7 +22,7 @@ function App() {
           <Text>Nothing in it.</Text>
         </CollapsibleContent>
       </Collapsible>
-      <Collapsible open={open()} onOpenChange={({ open: next }) => open.set(next)}>
+      <Collapsible open={open()} onOpenChange={(next) => open.set(next)}>
         <CollapsibleTrigger disabled>Locked</CollapsibleTrigger>
         <CollapsibleContent>
           <Text>Locked body</Text>

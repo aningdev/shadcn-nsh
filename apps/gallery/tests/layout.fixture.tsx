@@ -55,7 +55,7 @@ function Photos(props: {
       index={props.index()}
       looping={props.looping}
       accessibilityLabel={`${props.which} photos`}
-      onChange={(event) => props.set(event.index)}
+      onChange={(next) => props.set(next)}
     >
       <CarouselContent style={{ width: 240, height: 48 }}>
         {NAMES.map((name, i) => slide(props.which, name, i))}

@@ -13,6 +13,7 @@ import { buttonCorner, colors, rounded, terminal } from "../theme";
 import { disabledClass, focusRingClass, pressedClass } from "./lib/feedback";
 import { ChevronRight, Icon } from "./lib/icons";
 import { buttonStateTransition } from "./lib/motion";
+import { baseChange, type ChangeDetails } from "./lib/state";
 import { joinClass, lookClasses, pointer } from "./lib/utils";
 
 /** A pagination's variants: `default`, quiet items; `outline`, an edge on each. */
@@ -25,7 +26,10 @@ export type PaginationSize = "default" | "sm";
  * `nsh/base`'s Pagination with its item look and `paginationArrows` by default.
  * Every base prop passes through.
  */
-export type PaginationProps = BasePaginationProps & {
+export type PaginationProps = Omit<BasePaginationProps, "onChange"> & {
+  /** The page the user went to; `details` says how (`reason: "none"`: `nsh/base` carries no reason
+   * for a pager's move). */
+  onPageChange?: (page: number, details: ChangeDetails) => void;
   /** `default`: quiet items; `outline`: an edge on Previous and Next (or every item on touch).
    * @default "default"
    */
@@ -42,10 +46,18 @@ export type { PaginationItemState };
 
 /** A pager of page numbers and arrows. */
 export function Pagination(props: PaginationProps) {
-  const [, rest] = split(props, ["variant", "size", "itemClass", "itemStyle", "renderItem"]);
+  const [, rest] = split(props, [
+    "variant",
+    "size",
+    "itemClass",
+    "itemStyle",
+    "renderItem",
+    "onPageChange",
+  ]);
   return (
     <BasePagination
       {...rest}
+      onChange={({ page }) => props.onPageChange?.(page, baseChange())}
       itemClass={joinClass(
         paginationItemClass({ variant: props.variant, size: props.size }),
         props.itemClass,

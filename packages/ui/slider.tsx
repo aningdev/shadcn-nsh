@@ -3,6 +3,7 @@
 
 import type { TextStyle, ViewRef, ViewStyle } from "nsh";
 import {
+  context,
   createAnimatedValue,
   effect,
   reduceMotion,
@@ -10,16 +11,17 @@ import {
   signal,
   split,
   Text,
+  View,
   type AnimatedValue,
 } from "nsh";
 import {
   Slider as BaseSlider,
   type SliderProps as BaseSliderProps,
-  type SliderValue,
+  type SliderValue as BaseSliderValue,
 } from "nsh/base";
 
-/** A slider's value: one number, or a range's two (`value`, `onChange`), from `nsh/base`. */
-export type { SliderValue } from "nsh/base";
+/** A slider's value: one number, or a range's two (`value`, `onValueChange`), from `nsh/base`. */
+export type SliderValue = BaseSliderValue;
 
 import {
   alpha,
@@ -41,36 +43,28 @@ import { disabledClass, focusRingClass } from "./lib/feedback";
 import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { motionClass } from "./lib/motion";
+import { baseChange, type ChangeDetails } from "./lib/state";
 import { MaterialLayer, classCornerStyle } from "./lib/surface";
 import { inkClass, joinClass, lookClasses } from "./lib/utils";
 
 /**
  * `nsh/base`'s Slider on the theme's slider recipe, with `sliderFill` for a run of your own.
  * Every base prop passes through; the look's classes / styles are defaults the caller can override.
+ * Put a {@link SliderValue} among its children to print the value beside the rail.
  */
-export type SliderProps = BaseSliderProps & {
+export type SliderProps = Omit<BaseSliderProps, "onChange" | "onChangeEnd"> & {
   /** The id a `Label htmlFor` or a `FieldLabel` uses to focus this slider. */
   id?: string;
-  /**
-   * Lay the value beside a horizontal rail, or above a vertical one: `true` prints it, a function
-   * formats it (`(value) => `${value}%``); a range formats each end and joins them with an en dash.
-   *
-   * @default false
-   */
-  showValue?: boolean | ((value: number) => string);
-  /** Classes of the value label, over the readout `showValue` lays (`children` replaces it whole). */
-  valueClass?: string;
-  /** The style of the value label, over the soft text color it takes. */
-  valueStyle?: TextStyle;
+  /** Runs while the value changes, with every step of a drag or a key. `details.reason` is `"none"`: `nsh/base` reports the value, not why it moved. */
+  onValueChange?: (value: SliderValue, details: ChangeDetails) => void;
+  /** Runs once an interaction that changed the value ends (the pointer lifts, the key is released), with the value to save. */
+  onValueCommit?: (value: SliderValue, details: ChangeDetails) => void;
 };
 
 /** A slider on the shared rail and citrus fill. */
 export function Slider(props: SliderProps) {
   const [, rest] = split(props, [
     "id",
-    "showValue",
-    "valueClass",
-    "valueStyle",
     "axis",
     "disabled",
     "ref",
@@ -82,9 +76,10 @@ export function Slider(props: SliderProps) {
     "rangeStyle",
     "thumbClass",
     "thumbStyle",
+    "style",
     "children",
-    "onChange",
-    "onChangeEnd",
+    "onValueChange",
+    "onValueCommit",
     "renderThumb",
     "accessibilityLabel",
   ]);
@@ -112,7 +107,7 @@ export function Slider(props: SliderProps) {
   // One tick per step the user crosses; a free slider has no steps, so it ticks when the
   // user's change ends instead of on every pointer move.
   const glass = createKnobGlass();
-  const change: NonNullable<SliderProps["onChange"]> = (event) => {
+  const change: NonNullable<BaseSliderProps["onChange"]> = (event) => {
     if (!field.disabled()) glass.hold(true);
     // An uncontrolled slider's readout follows the user, as its value does.
     if (props.value == null) own.set(event.value);
@@ -125,77 +120,105 @@ export function Slider(props: SliderProps) {
       if (props.value == null) lastIndices.set(next);
       for (let i = 0; i < crossed; i++) selectionHaptic();
     }
-    props.onChange?.(event);
+    props.onValueChange?.(event.value, baseChange());
   };
-  const changeEnd: NonNullable<SliderProps["onChangeEnd"]> = (event) => {
+  const changeEnd: NonNullable<BaseSliderProps["onChangeEnd"]> = (event) => {
     glass.hold(false);
     if (!field.disabled() && step() === 0) selectionHaptic();
-    props.onChangeEnd?.(event);
+    props.onValueCommit?.(event.value, baseChange());
   };
-  const look = sliderLook({ vertical, value: () => !!props.showValue });
+  // Read once (a child that changes arrives as a function, drawn as given). The value column is
+  // there when a child is: a `SliderValue`, or a readout of the app's own. `nsh/base` draws its
+  // children outside this component's context — a `SliderValue` there reads none — so the shell
+  // is ours and the readout sits beside the base slider, under the `Slider` itself.
+  const look = sliderLook({ vertical });
+  return (
+    <SliderContext.Provider
+      value={{ value: () => props.value ?? own() ?? props.defaultValue, vertical }}
+    >
+      <View class={joinClass(look.class, props.class)} style={props.style ?? null}>
+        <BaseSlider
+          {...rest}
+          onChange={change}
+          onChangeEnd={changeEnd}
+          renderThumb={(thumb) => (
+            <>
+              <MaterialLayer
+                look={() => glass.material()}
+                // A capsule unless the app states the thumb's corner: a `rounded-full` class states
+                // the same capsule, but in four corners, which the frame draws a pixel off.
+                corner={() => classCornerStyle(props.thumbClass) ?? rounded(CAPSULE_RADIUS)}
+                uniforms={{ clearMix: glass.clearMix() }}
+              />
+              {props.renderThumb?.(thumb)}
+            </>
+          )}
+          ref={(slider) => {
+            fieldRef.set(slider);
+            if (typeof props.ref === "function") props.ref(slider);
+          }}
+          axis={props.axis}
+          disabled={field.disabled()}
+          accessibilityLabel={control.label()}
+          accessibilityDescribedBy={control.describedBy()}
+          class={vertical() ? undefined : "flex-1"}
+          trackClass={joinClass(look.trackClass, props.trackClass)}
+          indicatorClass={joinClass(look.indicatorClass, props.indicatorClass)}
+          indicatorStyle={[look.indicatorStyle, props.indicatorStyle ?? null]}
+          rangeClass={joinClass(look.rangeClass, props.rangeClass)}
+          // The run's own edges (a span that starts later) are style, so a caller's `rangeStyle`
+          // can place a run nsh would otherwise size itself, and it wins where the two name the
+          // same edge.
+          rangeStyle={[look.rangeStyle, props.rangeStyle ?? null]}
+          thumbClass={joinClass(look.thumbClass, props.thumbClass)}
+          thumbStyle={[look.thumbStyle, glass.hostStyle(), props.thumbStyle ?? null]}
+        />
+        {props.children}
+      </View>
+    </SliderContext.Provider>
+  );
+}
+
+/** What a `SliderValue` reads from its `Slider`. */
+type SliderContextValue = {
+  value: () => BaseSliderValue | null | undefined;
+  vertical: () => boolean;
+};
+
+const SliderContext = context<SliderContextValue | null>(null);
+
+/**
+ * The slider's value, among the `Slider`'s children: beside a horizontal rail, or above a vertical
+ * one. `format` prints each number (`(value) => `${value}%``); a range formats each end and joins
+ * them with an en dash.
+ */
+export function SliderValue(props: {
+  /** How each number reads, over `String`. */
+  format?: (value: number) => string;
+  /** The label's classes, after the column's own (a width, an ink). */
+  class?: string | null;
+  /** The label's style, over the soft text color it takes. */
+  style?: TextStyle;
+}) {
+  const ctx = SliderContext();
   // The horizontal column keeps its 42-point width. A vertical readout is only as wide as
   // its digits and sits centered over the rail.
-  const valueClass = () =>
+  const column = () =>
     `${
-      vertical() ? "text-center font-mono text-[11px] leading-none" : sliderValueClass
+      ctx?.vertical() ? "text-center font-mono text-[11px] leading-none" : sliderValueClass
     } ${sliderValueInk()}`;
-  // Read once (a child that changes arrives as a function, drawn as given). The function below
-  // reads `showValue` where it draws, so a readout shown after mount appears.
-  const kids = props.children;
-  const label = () => {
-    if (kids !== undefined) return kids;
-    if (!props.showValue) return null;
-    return (
-      <Text class={joinClass(valueClass(), props.valueClass)} style={props.valueStyle ?? null}>
-        {/* Read in the binding, so the label follows a value the app changes. */}
-        {() => {
-          const value = props.value ?? own() ?? props.defaultValue;
-          if (value === undefined || value === null) return "";
-          const format = props.showValue;
-          const one = (n: number) => (typeof format === "function" ? format(n) : String(n));
-          return Array.isArray(value) ? value.map(one).join("–") : one(value);
-        }}
-      </Text>
-    );
-  };
   return (
-    <BaseSlider
-      {...rest}
-      onChange={change}
-      onChangeEnd={changeEnd}
-      renderThumb={(thumb) => (
-        <>
-          <MaterialLayer
-            look={() => glass.material()}
-            // A capsule unless the app states the thumb's corner: a `rounded-full` class states
-            // the same capsule, but in four corners, which the frame draws a pixel off.
-            corner={() => classCornerStyle(props.thumbClass) ?? rounded(CAPSULE_RADIUS)}
-            uniforms={{ clearMix: glass.clearMix() }}
-          />
-          {props.renderThumb?.(thumb)}
-        </>
-      )}
-      ref={(slider) => {
-        fieldRef.set(slider);
-        if (typeof props.ref === "function") props.ref(slider);
+    <Text class={joinClass(column(), props.class)} style={props.style ?? null}>
+      {/* Read in the binding, so the label follows a value the app changes. */}
+      {() => {
+        const value = ctx?.value();
+        if (!ctx) return "noctx";
+        if (value == null) return "noval";
+        if (value === undefined || value === null) return "";
+        const one = (n: number) => (props.format ? props.format(n) : String(n));
+        return Array.isArray(value) ? value.map(one).join("–") : one(value);
       }}
-      axis={props.axis}
-      disabled={field.disabled()}
-      accessibilityLabel={control.label()}
-      accessibilityDescribedBy={control.describedBy()}
-      class={joinClass(look.class, props.class)}
-      trackClass={joinClass(look.trackClass, props.trackClass)}
-      indicatorClass={joinClass(look.indicatorClass, props.indicatorClass)}
-      indicatorStyle={[look.indicatorStyle, props.indicatorStyle ?? null]}
-      rangeClass={joinClass(look.rangeClass, props.rangeClass)}
-      // The run's own edges (a span that starts later) are style, so a caller's `rangeStyle` can
-      // place a run nsh would otherwise size itself, and it wins where the two name the same edge.
-      rangeStyle={[look.rangeStyle, props.rangeStyle ?? null]}
-      thumbClass={joinClass(look.thumbClass, props.thumbClass)}
-      thumbStyle={[look.thumbStyle, glass.hostStyle(), props.thumbStyle ?? null]}
-    >
-      {label}
-    </BaseSlider>
+    </Text>
   );
 }
 
@@ -212,8 +235,6 @@ const slots = () => control("slider");
 interface SliderLookOptions {
   /** A vertical slider: rotated rail, and a track band as tall as the knob. */
   vertical: () => boolean;
-  /** The value column after the track (`children`: a 42-point label). */
-  value: () => boolean;
 }
 
 /**
@@ -252,14 +273,10 @@ function sliderLook(o: SliderLookOptions) {
   };
 
   return {
-    // A vertical value sits above the rail (`flex-col-reverse`: the track is the first child).
+    // A vertical value sits above the rail (`flex-col-reverse`: the slider is the first child).
     // It does not take `flex-1`: the rail keeps the height its band asks for.
     get class(): string | undefined {
-      return o.value()
-        ? o.vertical()
-          ? "flex-col-reverse items-center gap-1"
-          : "flex-row items-center gap-2"
-        : undefined;
+      return o.vertical() ? "flex-col-reverse items-center gap-1" : "flex-row items-center gap-2";
     },
     // The band keeps half a knob free at each end, so the knob stays inside.
     get trackClass(): string {
@@ -272,7 +289,7 @@ function sliderLook(o: SliderLookOptions) {
         : `h-[${h.band}px] justify-center px-[${pad}px]`;
       return [
         bandClass,
-        o.value() && !vertical ? "flex-1" : "",
+        !vertical ? "flex-1" : "",
         "cursor-pointer",
         fade(),
         `${disabledClass()} disabled:cursor-not-allowed`,

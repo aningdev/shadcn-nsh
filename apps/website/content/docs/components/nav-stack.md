@@ -72,7 +72,7 @@ nav.replace({ id: "general" }); // the top page becomes another
 ```
 
 `setRoutes` swaps the whole list — a route that stays keeps its page and its state — and `remove`
-takes the topmost page of a route out. `onChange` reports the routes after a page is added.
+takes the topmost page of a route out. `onChange` reports the routes after a page is added: `onChange(routes, details)`, the routes now and `details` (`reason: "none"`: `nsh/base` does not say which move it was).
 
 ### The header on a desktop
 
@@ -235,7 +235,7 @@ const ask = signal(false);
 
 <AlertDialog
   open={ask()}
-  onOpenChange={({ open }) => ask.set(open)}
+  onOpenChange={(open) => ask.set(open)}
   onAction={({ action }) => {
     ask.set(false);
     if (action === "discard") nav.pop();
@@ -269,10 +269,20 @@ disappears the moment the text does.
 
 | Part             | Props                                                                  | Description                                                                              |
 | ---------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `NavStack`       | `state`, `children`, `onChange`                                        | `state` from `createNavStack`; `children(route, index)`; `onChange({ routes })`          |
+| `NavStack`       | `state`, `children`, `onChange(routes, details)`                       | `state` from `createNavStack`; `children(route, index)`; `onChange({ routes })`          |
 | `NavPage`        | `title`, `headerRight`, `header`, `onBackPress`, `popOnBack`           | The page's header on the desktops and the web; `header` takes a function of the page     |
 | `PageHeader`     | `title`, `right`, `back`, `above`                                      | The drawn header, for a `header` that adds to it; `above()` says whether a page is below |
 | `createNavStack` | `routes`, `push`, `pop`, `popToRoot`, `replace`, `setRoutes`, `remove` | `nsh/base`'s, re-exported                                                                |
+
+### NavStack
+
+<!-- api:NavStack -->
+
+| Prop       | Type                                                     | Default |
+| ---------- | -------------------------------------------------------- | ------- |
+| `onChange` | `(routes: readonly R[], details: ChangeDetails) => void` |         |
+
+<!-- /api -->
 
 ### PageHeader
 

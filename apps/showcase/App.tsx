@@ -171,7 +171,7 @@ const APPEARANCES: { id: Appearance; label: string }[] = [
 function SettingsMenu(props: { bar?: boolean }) {
   const open = signal(false);
   return (
-    <Menu open={open()} onOpenChange={({ open: next }) => open.set(next)}>
+    <Menu open={open()} onOpenChange={(next) => open.set(next)}>
       <MenuTrigger>
         {props.bar ? (
           <View
@@ -186,10 +186,10 @@ function SettingsMenu(props: { bar?: boolean }) {
         )}
       </MenuTrigger>
       <MenuContent
-        placement={props.bar ? "bottom" : "top"}
+        side={props.bar ? "bottom" : "top"}
         align="end"
-        offset={6}
-        margin={8}
+        sideOffset={6}
+        collisionPadding={8}
         popupStyle={{ width: 220 }}
       >
         <>

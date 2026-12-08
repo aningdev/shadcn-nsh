@@ -56,7 +56,7 @@ A ghost input is the field itself: it keeps its own focus edge and ring, so it i
 ### Read-only and disabled
 
 ```tsx
-<Input value="Ada" readonly />
+<Input value="Ada" readOnly />
 <Input value="Ada" disabled />
 ```
 
@@ -68,7 +68,7 @@ A ghost input is the field itself: it keeps its own focus edge and ring, so it i
 <Input multiline value={notes()} onChange={({ value }) => notes.set(value)} />
 ```
 
-`invalid`, `readonly` and `disabled` are the single-line field's, and a multiline one takes them the same way. Inside a [Field](/docs/components/field), the field's `invalid` and `disabled` join the input's own state. A composer that sends on Return takes `submitBehavior="submit"` and keeps Shift + Return for a break:
+`invalid`, `readOnly` and `disabled` are the single-line field's, and a multiline one takes them the same way. Inside a [Field](/docs/components/field), the field's `invalid` and `disabled` join the input's own state. A composer that sends on Return takes `submitBehavior="submit"` and keeps Shift + Return for a break:
 
 ```tsx
 <Input multiline submitBehavior="submit" onSubmit={() => send()} />
@@ -228,13 +228,14 @@ keeps a column at the end, so the meter does not reflow as the word changes from
 
 <!-- api:Input -->
 
-| Prop      | Type                | Default     |
-| --------- | ------------------- | ----------- |
-| `id`      | `string`            |             |
-| `variant` | `InputVariant`      | `"default"` |
-| `invalid` | `boolean`           | `false`     |
-| `grow`    | `boolean \| number` |             |
-| `reject`  | `number`            |             |
+| Prop       | Type                | Default     |
+| ---------- | ------------------- | ----------- |
+| `readOnly` | `boolean`           |             |
+| `id`       | `string`            |             |
+| `variant`  | `InputVariant`      | `"default"` |
+| `invalid`  | `boolean`           | `false`     |
+| `grow`     | `boolean \| number` |             |
+| `reject`   | `number`            |             |
 
 <!-- /api -->
 

@@ -71,11 +71,14 @@ import {
   triggerPadding,
 } from "./lib/listbox";
 import { cssMotion } from "./lib/motion";
+import { type PopupPositioning } from "./lib/popup";
 import { BAR_TEXT_CAP, capsuleHeight, narrowWindow } from "./lib/sizes";
 import {
+  baseChange,
   createItemRegistry,
   createOpenState,
   createSlot,
+  type ChangeDetails,
   type ItemRegistry,
   type OpenState,
   type Slot,
@@ -90,7 +93,7 @@ import {
   read,
 } from "./lib/utils";
 
-/** Why a combobox's list closed (`onOpenChange`'s `reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
+/** Why a combobox's list closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type ComboboxOpenChangeReason = OpenChangeReason;
 
 /** An option of the list (`items`): `nsh/base`'s `SelectItem`, under this part's name. */
@@ -110,7 +113,7 @@ type ComboboxSharedProps = {
   /** The input's prompt while nothing is chosen. */
   placeholder?: string;
   children?: JSX.Element;
-  onOpenChange?: (event: { open: boolean; reason: ComboboxOpenChangeReason }) => void;
+  onOpenChange?: (open: boolean, details: ChangeDetails<ComboboxOpenChangeReason>) => void;
   onOpen?: () => void;
   onClose?: () => void;
   onCancel?: () => void;
@@ -126,8 +129,9 @@ export type ComboboxSingleProps = ComboboxSharedProps & {
   /** The chosen item (controlled); leave it out and the root keeps it (`defaultValue`). */
   value?: string | null;
   defaultValue?: string | null;
-  /** The user chose an item, or cleared it: the value, or `null`. */
-  onChange?: (event: { value: string | null }) => void;
+  /** The user chose an item, or cleared it: the value, or `null`; `details` says how
+   * (`reason: "none"`: `nsh/base` carries no reason for a choice). */
+  onValueChange?: (value: string | null, details: ChangeDetails) => void;
 };
 
 /**
@@ -139,8 +143,9 @@ export type ComboboxMultipleProps = ComboboxSharedProps & {
   /** The chosen items (controlled); leave it out and the root keeps them (`defaultValue`). */
   value?: string[] | null;
   defaultValue?: string[];
-  /** The user chose or toggled items: their values. */
-  onChange?: (event: { value: string[] }) => void;
+  /** The user chose or toggled items: their values; `details` says how (`reason: "none"`:
+   * `nsh/base` carries no reason for a choice). */
+  onValueChange?: (value: string[], details: ChangeDetails) => void;
 };
 
 /** The root: it owns the open flag, the chosen values and the items its parts register. */
@@ -149,8 +154,9 @@ export type ComboboxProps = ComboboxSingleProps | ComboboxMultipleProps;
 /**
  * The field. Every prop of `nsh/base`'s Combobox passes through but the ones the root owns;
  * its look's `class` / `style` / `inputClass` / `inputStyle` go under the app's, and
- * `listboxProps` and `OptionRow` fill the popup's defaults. Its items are the `ComboboxItem`
- * children unless `items` is given.
+ * `listboxProps` and `OptionRow` fill the popup's defaults; `side`, `align`, `sideOffset` and
+ * `collisionPadding` place the popup. Its items are the `ComboboxItem` children unless `items`
+ * is given.
  */
 export type ComboboxContentProps = Omit<
   BaseComboboxProps,
@@ -170,18 +176,22 @@ export type ComboboxContentProps = Omit<
   | "onClose"
   | "onCancel"
   | "children"
-> & {
-  /** The rows, when they are not `ComboboxItem` children (a list the app already holds). */
-  items?: ComboboxSelectItem[];
-  /** Least popup width with a pointer (forwarded to `listboxProps`). */
-  minWidth?: number;
-  children?: JSX.Element;
-};
+  | "placement"
+  | "offset"
+  | "margin"
+> &
+  PopupPositioning & {
+    /** The rows, when they are not `ComboboxItem` children (a list the app already holds). */
+    items?: ComboboxSelectItem[];
+    /** Least popup width with a pointer (forwarded to `listboxProps`). */
+    minWidth?: number;
+    children?: JSX.Element;
+  };
 
 /**
  * The disclosure at the field's end: the chevron in a square. A string child is a `Button`'s
  * label; anything else is drawn as given (the default is a `ComboToggle`). An element child
- * keeps its own look and press, so the button props (`variant`, `size`, `icon`, `busy`,
+ * keeps its own look and press, so the button props (`variant`, `size`, `icon`, `pending`,
  * `disabled`, `expanded`) do not reach it; `class`, `classList`, `style`, `testID` and the
  * accessibility props land on whichever node the child is.
  */
@@ -282,7 +292,7 @@ export function Combobox(props: ComboboxProps) {
       return props.open;
     },
     defaultOpen: props.defaultOpen,
-    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+    onOpenChange: props.onOpenChange,
   });
   const items = createItemRegistry<SelectItemData>([]);
   const trigger = createSlot<JSX.Element>();
@@ -308,7 +318,7 @@ export function Combobox(props: ComboboxProps) {
         picked.set(true);
         chosen.set(event.value);
       }
-      props.onChange?.(event);
+      props.onValueChange?.(event.value, baseChange());
       return;
     }
     const next = event.value.find((item) => item !== "") ?? null;
@@ -316,7 +326,7 @@ export function Combobox(props: ComboboxProps) {
       picked.set(true);
       chosen.set(next == null ? [] : [next]);
     }
-    props.onChange?.({ value: next });
+    props.onValueChange?.(next, baseChange());
   };
   const filled = () => value().length > 0;
   const field = joinFieldState({ disabled: () => !!props.disabled });
@@ -491,8 +501,10 @@ export function ComboboxContent(props: ComboboxContentProps) {
     "backdropStyle",
     "itemClass",
     "itemStyle",
-    "offset",
-    "margin",
+    "side",
+    "align",
+    "sideOffset",
+    "collisionPadding",
     "renderItem",
     "renderGroup",
     "empty",
@@ -547,8 +559,10 @@ export function ComboboxContent(props: ComboboxContentProps) {
         inputClass={joinClass(look.inputClass, props.inputClass)}
         inputStyle={[look.inputStyle, props.inputStyle ?? null]}
         triggerButton={triggerOf(ctx)}
-        offset={props.offset ?? chrome.offset}
-        margin={props.margin ?? chrome.margin}
+        placement={props.side}
+        align={props.align}
+        offset={props.sideOffset ?? chrome.offset}
+        margin={props.collisionPadding ?? chrome.margin}
         popupClass={joinClass(chrome.popupClass, props.popupClass)}
         popupStyle={[chrome.popupStyle, props.popupStyle ?? null]}
         popupStartingStyle={[chrome.popupStartingStyle, props.popupStartingStyle ?? null]}

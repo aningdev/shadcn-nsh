@@ -406,7 +406,7 @@ function Toolbar(props: {
               pressed={block().includes(item().value)}
               disabled={!can(blockCommand(item().value, true))}
               accessibilityLabel={item().label}
-              onChange={({ pressed }) => run(blockCommand(item().value, pressed))}
+              onPressedChange={(pressed) => run(blockCommand(item().value, pressed))}
             >
               <Icon
                 icon={item().icon}
@@ -431,7 +431,7 @@ function Toolbar(props: {
                 !can(command(MARK_COMMANDS[item().value as Exclude<Mark, "link">]))
               }
               accessibilityLabel={item().label}
-              onChange={() =>
+              onPressedChange={() =>
                 item().value === "link"
                   ? props.link.edit()
                   : run(command(MARK_COMMANDS[item().value as Exclude<Mark, "link">]))
@@ -458,7 +458,7 @@ function Toolbar(props: {
               pressed={wraps().includes(item().value)}
               disabled={!can(command(WRAP_COMMANDS[item().value]))}
               accessibilityLabel={item().label}
-              onChange={() => run(command(WRAP_COMMANDS[item().value]))}
+              onPressedChange={() => run(command(WRAP_COMMANDS[item().value]))}
             >
               <Icon
                 icon={item().icon}
@@ -617,7 +617,7 @@ function DocumentPanel(props: {
         </Text>
         <Tabs
           value={props.mode()}
-          onChange={({ value: next }) => props.setMode(next as "edit" | "markdown")}
+          onValueChange={(next) => props.setMode(next as "edit" | "markdown")}
         >
           <TabsList size="sm">
             <TabsTrigger value="edit">Edit</TabsTrigger>

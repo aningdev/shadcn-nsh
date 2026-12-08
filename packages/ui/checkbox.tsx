@@ -25,6 +25,7 @@ import { disabledStyle } from "./lib/feedback";
 import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { cssMotion } from "./lib/motion";
+import { baseChange, type ChangeDetails } from "./lib/state";
 import { AsText, inkClass, joinClass, lookClasses, read } from "./lib/utils";
 
 /**
@@ -33,9 +34,22 @@ import { AsText, inkClass, joinClass, lookClasses, read } from "./lib/utils";
  * label; anything else is drawn as given.
  * A `FieldLabel` names its field's one control, and the field's description and error describe it.
  */
-export type CheckboxProps = Omit<BaseCheckboxProps, "children"> & {
+export type CheckboxProps = Omit<
+  BaseCheckboxProps,
+  "children" | "checked" | "indeterminate" | "onChange"
+> & {
   /** The id a `Label htmlFor` or a `FieldLabel` uses to activate this checkbox. */
   id?: string;
+  /**
+   * Checked, unchecked, or `"indeterminate"` (a "select all" over a partial selection, which a
+   * press turns into checked). Leave it out and the checkbox keeps its own state.
+   */
+  checked?: boolean | "indeterminate" | null;
+  /**
+   * Runs when the checkbox wants to change: a press, a form reset or a controller. `details.reason`
+   * is `"item-press"` for the label's own press, and `"none"` when only `nsh/base` reported it.
+   */
+  onCheckedChange?: (checked: boolean | "indeterminate", details: ChangeDetails) => void;
   /** Default `default`: a box beside the label. `tile`: the whole surface is the control, the box
    * at its end.
    * @default "default"
@@ -72,7 +86,6 @@ export function Checkbox(props: CheckboxProps) {
     "indicatorStyle",
     "indicator",
     "hitSlop",
-    "onChange",
     "accessibilityLabel",
     "accessibilityDescribedBy",
   ]);
@@ -81,14 +94,19 @@ export function Checkbox(props: CheckboxProps) {
     invalid: () => !!props.invalid,
     disabled: () => !!props.disabled,
   });
-  const change: NonNullable<CheckboxProps["onChange"]> = (event) => {
+  /** The dash over `checked` while the app says `"indeterminate"`. */
+  const indeterminate = () => props.checked === "indeterminate";
+  const report = (checked: boolean, details: ChangeDetails) => {
     if (!field.disabled()) selectionHaptic();
-    props.onChange?.(event);
+    props.onCheckedChange?.(checked, details);
+  };
+  const change: NonNullable<BaseCheckboxProps["onChange"]> = (event) => {
+    report(event.checked, baseChange());
   };
   const control = useFieldControl(props, {
     press: () => {
       if (field.disabled()) return;
-      change({ checked: props.indeterminate ? true : !props.checked });
+      report(indeterminate() ? true : props.checked !== true, { reason: "item-press" });
     },
   });
   const options: ChoiceOptions = {
@@ -108,6 +126,8 @@ export function Checkbox(props: CheckboxProps) {
   return (
     <BaseCheckbox
       {...rest}
+      checked={props.checked == null ? undefined : props.checked === true}
+      indeterminate={props.checked == null ? undefined : indeterminate()}
       onChange={change}
       disabled={field.disabled()}
       invalid={field.invalid()}
@@ -224,5 +244,5 @@ function checkboxLook(o?: ChoiceOptions): CheckboxLook {
 }
 
 /** The mark a checkbox's props show: a dash while it is indeterminate, a check when it is checked. */
-const markOf = (props: Pick<BaseCheckboxProps, "checked" | "indeterminate">): CheckboxMarkKind =>
-  props.indeterminate ? "dash" : props.checked ? "check" : null;
+const markOf = (props: Pick<CheckboxProps, "checked">): CheckboxMarkKind =>
+  props.checked === "indeterminate" ? "dash" : props.checked === true ? "check" : null;

@@ -146,7 +146,7 @@ function Disclosure(props: { log: (text: string) => void }) {
     <DemoCard title="Collapsible" subtitle="Details under a summary, kept while collapsed">
       <Collapsible
         open={storage()}
-        onOpenChange={({ open }) => {
+        onOpenChange={(open) => {
           storage.set(open);
           props.log(`Storage: ${open ? "expanded" : "collapsed"}`);
         }}
@@ -177,7 +177,7 @@ function Disclosure(props: { log: (text: string) => void }) {
       </Collapsible>
       <Collapsible
         open={advanced()}
-        onOpenChange={({ open }) => {
+        onOpenChange={(open) => {
           advanced.set(open);
           props.log(`Advanced: ${open ? "expanded" : "collapsed"}`);
         }}
@@ -187,7 +187,7 @@ function Disclosure(props: { log: (text: string) => void }) {
           <View style={settle(advancedIn)}>
             <Switch
               checked={originals()}
-              onChange={({ checked: on }) => {
+              onCheckedChange={(on) => {
                 originals.set(on);
                 props.log(`Keep originals: ${on ? "on" : "off"}`);
               }}
@@ -215,7 +215,7 @@ function Faq(props: { log: (text: string) => void }) {
     return (
       <Collapsible
         open={open() === props.q}
-        onOpenChange={({ open: next }) => {
+        onOpenChange={(next) => {
           open.set(next ? props.q : null);
           props.log(next ? `${props.q}: expanded` : `${props.q}: collapsed`);
         }}

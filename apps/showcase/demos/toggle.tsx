@@ -126,7 +126,7 @@ function Tool(
       disabled={props.disabled}
       accessibilityLabel={props.label}
       tooltip={props.text ? undefined : tooltipBubble(props.label)}
-      onChange={({ pressed: on }) => props.onChange(on)}
+      onPressedChange={(on) => props.onChange(on)}
       text={!!props.text}
     >
       <If when={!terminal && props.icon}>
@@ -366,7 +366,7 @@ function Views() {
     <Toggle
       pressed={view() === value}
       accessibilityLabel={label}
-      onChange={({ pressed }) => choose(value, pressed)}
+      onPressedChange={(pressed) => choose(value, pressed)}
       style={{
         minWidth: 0,
         width: terminal ? undefined : seg,
@@ -520,7 +520,7 @@ function StarToggle(props: {
     <Toggle
       pressed={props.on}
       accessibilityLabel={props.label}
-      onChange={({ pressed }) => {
+      onPressedChange={(pressed) => {
         props.onChange(pressed);
         if (reduceMotion()) return;
         if (pressed) {

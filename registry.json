@@ -573,7 +573,7 @@
       "title": "Disclosure",
       "description": "The disclosure row and panel shared by `Accordion` and `Collapsible`.",
       "dependencies": [],
-      "registryDependencies": ["icons", "motion", "rows", "sizes", "theme", "utils"],
+      "registryDependencies": ["icons", "motion", "rows", "sizes", "state", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/lib/disclosure.tsx",
@@ -644,6 +644,7 @@
         "field-state",
         "haptics",
         "motion",
+        "state",
         "theme",
         "utils"
       ],
@@ -681,6 +682,7 @@
         "icons",
         "motion",
         "press-stretch",
+        "state",
         "surface",
         "theme",
         "utils"
@@ -704,6 +706,7 @@
         "field-state",
         "haptics",
         "motion",
+        "state",
         "theme",
         "utils"
       ],
@@ -726,6 +729,7 @@
         "field-state",
         "haptics",
         "motion",
+        "state",
         "theme",
         "utils"
       ],
@@ -746,6 +750,7 @@
         "i18n",
         "icons",
         "menu",
+        "popup",
         "state",
         "surface",
         "theme",
@@ -851,7 +856,7 @@
       "type": "registry:ui",
       "title": "Tooltip",
       "description": "A popover-coloured hint bubble on any element's tooltip prop.",
-      "registryDependencies": ["button", "state", "surface", "theme", "utils"],
+      "registryDependencies": ["button", "popup", "state", "surface", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/tooltip.tsx",
@@ -944,7 +949,7 @@
       "type": "registry:ui",
       "title": "Context Menu",
       "description": "A menu at the pointer, on the shared menu look.",
-      "registryDependencies": ["menu", "state", "utils"],
+      "registryDependencies": ["menu", "popup", "state", "utils"],
       "files": [
         {
           "path": "packages/ui/context-menu.tsx",
@@ -967,6 +972,7 @@
         "icons",
         "listbox",
         "motion",
+        "popup",
         "sizes",
         "state",
         "theme",
@@ -995,6 +1001,7 @@
         "icons",
         "listbox",
         "motion",
+        "popup",
         "sizes",
         "state",
         "theme",
@@ -1020,6 +1027,7 @@
         "icons",
         "motion",
         "sizes",
+        "state",
         "theme",
         "utils"
       ],
@@ -1069,6 +1077,7 @@
         "icons",
         "motion",
         "sizes",
+        "state",
         "surface",
         "theme",
         "utils"
@@ -1086,7 +1095,15 @@
       "type": "registry:ui",
       "title": "Accordion",
       "description": "List rows that reveal panels with a turning chevron.",
-      "registryDependencies": ["disclosure", "feedback", "rows", "sizes", "theme", "utils"],
+      "registryDependencies": [
+        "disclosure",
+        "feedback",
+        "rows",
+        "sizes",
+        "state",
+        "theme",
+        "utils"
+      ],
       "files": [
         {
           "path": "packages/ui/accordion.tsx",
@@ -1114,7 +1131,16 @@
       "type": "registry:ui",
       "title": "Carousel",
       "description": "Snapping slides with round arrows and a traveling dot pill.",
-      "registryDependencies": ["feedback", "i18n", "icons", "motion", "surface", "theme", "utils"],
+      "registryDependencies": [
+        "feedback",
+        "i18n",
+        "icons",
+        "motion",
+        "state",
+        "surface",
+        "theme",
+        "utils"
+      ],
       "files": [
         {
           "path": "packages/ui/carousel.tsx",
@@ -1142,7 +1168,7 @@
       "type": "registry:ui",
       "title": "Pagination",
       "description": "A pager of page numbers and chevron arrows.",
-      "registryDependencies": ["feedback", "icons", "motion", "theme", "utils"],
+      "registryDependencies": ["feedback", "icons", "motion", "state", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/pagination.tsx",
@@ -1203,6 +1229,7 @@
         "field-state",
         "haptics",
         "motion",
+        "state",
         "surface",
         "theme",
         "utils"
@@ -1234,7 +1261,7 @@
       "type": "registry:ui",
       "title": "DataTable",
       "description": "A card-styled spreadsheet with sorting, selection, and resize.",
-      "registryDependencies": ["table-look", "utils"],
+      "registryDependencies": ["state", "table-look", "utils"],
       "files": [
         {
           "path": "packages/ui/data-table.tsx",
@@ -1262,7 +1289,7 @@
       "type": "registry:ui",
       "title": "Tree",
       "description": "A card-framed tree with chevron rows and folder icons.",
-      "registryDependencies": ["feedback", "icons", "motion", "sizes", "theme", "utils"],
+      "registryDependencies": ["feedback", "icons", "motion", "sizes", "theme", "utils", "state"],
       "files": [
         {
           "path": "packages/ui/tree.tsx",
@@ -1284,6 +1311,7 @@
         "motion",
         "popup",
         "sizes",
+        "state",
         "theme",
         "utils"
       ],
@@ -1356,7 +1384,7 @@
       "type": "registry:ui",
       "title": "DiffView",
       "description": "Up/down tints for additions and deletions, with hunk actions.",
-      "registryDependencies": ["button", "i18n", "icons", "theme", "utils"],
+      "registryDependencies": ["button", "i18n", "icons", "state", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/diff-view.tsx",
@@ -1423,7 +1451,8 @@
         "theme",
         "toggle",
         "tooltip",
-        "utils"
+        "utils",
+        "state"
       ],
       "files": [
         {
@@ -1731,7 +1760,7 @@
       "type": "registry:ui",
       "title": "NavStack",
       "description": "Pages pushed on a stack: the themed header a desktop draws, the system one a phone shows.",
-      "registryDependencies": ["button", "i18n", "icons", "theme", "utils"],
+      "registryDependencies": ["button", "i18n", "icons", "state", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/nav-stack.tsx",
@@ -1745,7 +1774,7 @@
       "type": "registry:ui",
       "title": "SplitView",
       "description": "Columns of navigation stacks, with the column header and the sidebar button in the theme's look.",
-      "registryDependencies": ["icons", "surface", "theme", "tooltip", "utils"],
+      "registryDependencies": ["icons", "state", "surface", "theme", "tooltip", "utils"],
       "files": [
         {
           "path": "packages/ui/split-view.tsx",
@@ -1838,7 +1867,7 @@
       "type": "registry:ui",
       "title": "CollapsingHeader",
       "description": "A page's header that shrinks into a bar as the page scrolls, its picture sliding under the title.",
-      "registryDependencies": ["sizes", "theme", "utils"],
+      "registryDependencies": ["sizes", "state", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/collapsing-header.tsx",
@@ -1852,7 +1881,7 @@
       "type": "registry:ui",
       "title": "SystemSwitch",
       "description": "The system's switch on iOS and Android (`nsh-system-controls`), this library's `Switch` everywhere else.",
-      "registryDependencies": ["switch"],
+      "registryDependencies": ["state", "switch"],
       "files": [
         {
           "path": "packages/ui/system-switch.tsx",
@@ -1878,7 +1907,7 @@
       "type": "registry:ui",
       "title": "SystemSegmentedControl",
       "description": "The system's segmented control on iOS (`nsh-system-controls`), this library's `Tabs` as a segmented list everywhere else.",
-      "registryDependencies": ["tabs"],
+      "registryDependencies": ["state", "tabs"],
       "files": [
         {
           "path": "packages/ui/system-segmented-control.tsx",
@@ -1904,7 +1933,7 @@
       "type": "registry:ui",
       "title": "SystemDateTimePicker",
       "description": "The system's date and time picker on iOS and Android (`nsh-system-controls`), this library's date picker and time field everywhere else.",
-      "registryDependencies": ["date-picker", "time-field"],
+      "registryDependencies": ["date-picker", "state", "time-field"],
       "files": [
         {
           "path": "packages/ui/system-date-time-picker.tsx",

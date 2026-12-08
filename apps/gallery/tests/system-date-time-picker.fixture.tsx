@@ -24,7 +24,7 @@ function App() {
         mode="date"
         value={due()}
         accessibilityLabel="Due date"
-        onChange={({ value }) => {
+        onValueChange={(value) => {
           due.set(value);
           log.set(`date:${value}`);
         }}
@@ -34,7 +34,7 @@ function App() {
         mode="time"
         value={start()}
         accessibilityLabel="Start time"
-        onChange={({ value }) => {
+        onValueChange={(value) => {
           start.set(value);
           log.set(`time:${value}`);
         }}
@@ -44,7 +44,7 @@ function App() {
         mode="dateTime"
         value={meeting()}
         accessibilityLabel="Meeting"
-        onChange={({ value }) => {
+        onValueChange={(value) => {
           meeting.set(value);
           log.set(`dateTime:${value}`);
         }}

@@ -20,15 +20,26 @@ export type ChangeSource =
 /**
  * What every `on<Key>Change` gets besides the new value (`vercel-labs/ui`'s `ChangeDetails`, as
  * much of it as this layer knows): why it changed, and how.
+ *
+ * `nsh/base` reports a change with its new value but not why, so a change this layer only forwards
+ * has `reason: "none"` and no `source` — it will carry the reason once `nsh/base` reports one.
  */
 export type ChangeDetails<Reason extends string = string> = {
-  /** Why it changed, like `"close-press"`. */
-  reason: Reason;
-  /** How the user caused it. */
-  source: ChangeSource;
+  /** Why it changed, like `"triggerPress"`; `"none"` when `nsh/base` reported it without saying why. */
+  reason: Reason | "none";
+  /** How the user caused it. Left out when only `nsh/base` reported the change. */
+  source?: ChangeSource;
   /** The event behind it, when one caused it. */
   event?: Event;
 };
+
+/**
+ * The details of a change `nsh/base` reported: its event carries the new value, not why it changed,
+ * so the reason is `"none"` and the source is left out.
+ */
+export function baseChange(event?: Event): ChangeDetails<never> {
+  return { reason: "none", ...(event ? { event } : {}) };
+}
 
 /** A value that is the app's when it gives one, and the part's own otherwise. */
 export type ControllableState<T, Reason extends string = string> = {
@@ -51,9 +62,12 @@ export function createControllable<T, Reason extends string = string>(options: {
     value: () => (options.value !== undefined ? options.value : own()),
     setValue: (next, details = {}) => {
       if (options.value === undefined) own.set(next);
+      const reason = (details.reason ?? "programmatic") as Reason;
+      // A reason only `nsh/base` knows leaves the source out: inventing one would lie about how.
+      const source = details.source ?? (reason === "none" ? undefined : "programmatic");
       options.onValueChange?.(next, {
-        reason: (details.reason ?? "programmatic") as Reason,
-        source: details.source ?? "programmatic",
+        reason,
+        ...(source ? { source } : {}),
         ...(details.event ? { event: details.event } : {}),
       });
     },

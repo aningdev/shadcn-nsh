@@ -17,7 +17,8 @@ import { t } from "nsh/i18n";
 
 import { stroke, terminal, TERMINAL_GAP } from "../theme";
 import { Ellipsis, Icon } from "./lib/icons";
-import { createOpenState } from "./lib/state";
+import { type PopupAlign, type PopupSide } from "./lib/popup";
+import { createOpenState, type ChangeDetails } from "./lib/state";
 import { toolbarTrack } from "./lib/surface";
 import { joinClass, lookClasses } from "./lib/utils";
 import {
@@ -77,7 +78,7 @@ export type ToolbarOverflowProps = {
   /** Uncontrolled initial open state. */
   defaultOpen?: boolean;
   /** Called when the overflow menu opens or closes. */
-  onOpenChange?: (event: { open: boolean; reason: MenuOpenChangeReason }) => void;
+  onOpenChange?: (open: boolean, details: ChangeDetails<MenuOpenChangeReason>) => void;
   /** Screen-reader name of the "⋯" trigger (default `"More"`).
    * @default "More"
    */
@@ -94,18 +95,22 @@ export type ToolbarOverflowProps = {
   classList?: Record<string, boolean | null | undefined>;
   /** Disables the "⋯" trigger. */
   disabled?: boolean;
+  /** The side of the trigger the overflow menu opens on (default `"bottom"`).
+   * @default "bottom"
+   */
+  side?: PopupSide;
   /** Alignment of the overflow menu relative to the trigger (default `"end"`).
    * @default "end"
    */
-  align?: "start" | "center" | "end";
+  align?: PopupAlign;
   /** Gap between the trigger and the menu popup (default 6).
    * @default 6
    */
-  offset?: number;
+  sideOffset?: number;
   /** Safe-area margin of the menu popup (default 8).
    * @default 8
    */
-  margin?: number;
+  collisionPadding?: number;
   /** Extra style for the "⋯" trigger. */
   style?: StyleProp<ViewStyle>;
   /** Permanent menu items appended after any folded tools. */
@@ -317,9 +322,10 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
     "class",
     "classList",
     "disabled",
+    "side",
     "align",
-    "offset",
-    "margin",
+    "sideOffset",
+    "collisionPadding",
     "style",
     "children",
   ]);
@@ -329,7 +335,7 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
       return props.open;
     },
     defaultOpen: props.defaultOpen,
-    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+    onOpenChange: props.onOpenChange,
   });
   // Read once, here in the body: the permanent items a parent appends after the folded ones. What
   // says whether there are any is the value (not the key's presence), and the same value is what
@@ -347,7 +353,7 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
       <Menu
         {...rest}
         open={state.open()}
-        onOpenChange={({ open, reason }) => state.setOpen(open, { reason })}
+        onOpenChange={(open, { reason }) => state.setOpen(open, { reason })}
       >
         <MenuTrigger>
           {/* `default` is the width the folding budget reserves (`toggleSizes.default.side`): the
@@ -377,9 +383,10 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
           </Toggle>
         </MenuTrigger>
         <MenuContent
+          side={props.side}
           align={props.align ?? "end"}
-          offset={props.offset ?? 6}
-          margin={props.margin ?? 8}
+          sideOffset={props.sideOffset ?? 6}
+          collisionPadding={props.collisionPadding ?? 8}
         >
           <If when={props.label}>
             <MenuLabel>{props.label}</MenuLabel>

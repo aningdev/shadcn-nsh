@@ -221,9 +221,8 @@ export function HoverCardDemo() {
     hint("Tap a mention, a link or a ticker", "Rest the pointer on a mention, a link or a ticker"),
   );
   const changed =
-    (name: string) =>
-    ({ open, reason }: { open: boolean; reason: PopoverOpenChangeReason }) =>
-      log(`${name} ${open ? "opened" : "closed"} · ${reason}`);
+    (name: string) => (open: boolean, details: { reason: PopoverOpenChangeReason | "none" }) =>
+      log(`${name} ${open ? "opened" : "closed"} · ${details.reason}`);
 
   return (
     <DemoPage title="HoverCard">
@@ -241,7 +240,9 @@ function Mention(props: {
   person: Person;
   side?: PopupSide;
   log: (line: string) => void;
-  changed: (name: string) => (event: { open: boolean; reason: PopoverOpenChangeReason }) => void;
+  changed: (
+    name: string,
+  ) => (open: boolean, details: { reason: PopoverOpenChangeReason | "none" }) => void;
 }) {
   const { log, changed } = props;
   const following = signal(false);
@@ -272,10 +273,10 @@ function Mention(props: {
       </PopoverTrigger>
       <PopoverContent
         {...exit}
-        placement={side()}
+        side={side()}
         align="start"
-        offset={6}
-        margin={8}
+        sideOffset={6}
+        collisionPadding={8}
         width={pointer ? 280 : 300}
       >
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
@@ -385,7 +386,9 @@ function Comment(props: { author: string; when: string; children: JSX.Element })
 
 function Thread(props: {
   log: (line: string) => void;
-  changed: (name: string) => (event: { open: boolean; reason: PopoverOpenChangeReason }) => void;
+  changed: (
+    name: string,
+  ) => (open: boolean, details: { reason: PopoverOpenChangeReason | "none" }) => void;
 }) {
   const { log, changed } = props;
   return (
@@ -429,7 +432,9 @@ function Preview(props: {
   site: Site;
   label: string;
   log: (line: string) => void;
-  changed: (name: string) => (event: { open: boolean; reason: PopoverOpenChangeReason }) => void;
+  changed: (
+    name: string,
+  ) => (open: boolean, details: { reason: PopoverOpenChangeReason | "none" }) => void;
 }) {
   const { log, changed } = props;
   const site = props.site;
@@ -447,7 +452,13 @@ function Preview(props: {
           <Text style={{ fontSize: body, color: colors.brand }}>{props.label}</Text>
         </View>
       </PopoverTrigger>
-      <PopoverContent {...exit} placement="top" offset={8} margin={8} width={pointer ? 300 : 310}>
+      <PopoverContent
+        {...exit}
+        side="top"
+        sideOffset={8}
+        collisionPadding={8}
+        width={pointer ? 300 : 310}
+      >
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
           <View
             style={{
@@ -492,7 +503,9 @@ function Preview(props: {
 
 function Links(props: {
   log: (line: string) => void;
-  changed: (name: string) => (event: { open: boolean; reason: PopoverOpenChangeReason }) => void;
+  changed: (
+    name: string,
+  ) => (open: boolean, details: { reason: PopoverOpenChangeReason | "none" }) => void;
 }) {
   const { log, changed } = props;
   return (
@@ -526,7 +539,9 @@ function Links(props: {
 
 function Ticker(props: {
   quote: Quote;
-  changed: (name: string) => (event: { open: boolean; reason: PopoverOpenChangeReason }) => void;
+  changed: (
+    name: string,
+  ) => (open: boolean, details: { reason: PopoverOpenChangeReason | "none" }) => void;
 }) {
   const { changed } = props;
   const quote = props.quote;
@@ -596,7 +611,7 @@ function Ticker(props: {
           </Text>
         </View>
       </PopoverTrigger>
-      <PopoverContent {...exit} offset={6} margin={8} width={pointer ? 260 : 290}>
+      <PopoverContent {...exit} sideOffset={6} collisionPadding={8} width={pointer ? 260 : 290}>
         <View style={{ flexDirection: "row", alignItems: "flex-start" }}>
           <View style={{ flex: 1, gap: 2 }}>
             <Text
@@ -661,7 +676,9 @@ function Ticker(props: {
 }
 
 function Tickers(props: {
-  changed: (name: string) => (event: { open: boolean; reason: PopoverOpenChangeReason }) => void;
+  changed: (
+    name: string,
+  ) => (open: boolean, details: { reason: PopoverOpenChangeReason | "none" }) => void;
 }) {
   const { changed } = props;
   return (
@@ -682,7 +699,9 @@ function Tickers(props: {
 }
 
 function Delays(props: {
-  changed: (name: string) => (event: { open: boolean; reason: PopoverOpenChangeReason }) => void;
+  changed: (
+    name: string,
+  ) => (open: boolean, details: { reason: PopoverOpenChangeReason | "none" }) => void;
 }) {
   const { changed } = props;
   const open = signal("600");
@@ -758,7 +777,14 @@ function Delays(props: {
               </Text>
             </View>
           </PopoverTrigger>
-          <PopoverContent {...exit} placement={side()} offset={8} margin={8} compact width={220}>
+          <PopoverContent
+            {...exit}
+            side={side()}
+            sideOffset={8}
+            collisionPadding={8}
+            compact
+            width={220}
+          >
             <Text style={{ fontSize: 13, fontWeight: "600", color: colors.foreground }}>
               {`${open()} ms in · ${close()} ms out`}
             </Text>
@@ -773,7 +799,9 @@ function Delays(props: {
 }
 
 function Pinned(props: {
-  changed: (name: string) => (event: { open: boolean; reason: PopoverOpenChangeReason }) => void;
+  changed: (
+    name: string,
+  ) => (open: boolean, details: { reason: PopoverOpenChangeReason | "none" }) => void;
 }) {
   const { changed } = props;
   const open = signal(false);
@@ -784,9 +812,9 @@ function Pinned(props: {
         <Popover
           openOnHover
           open={open() || pinned()}
-          onOpenChange={(event) => {
-            changed("pinned")(event);
-            if (!pinned()) open.set(event.open);
+          onOpenChange={(next, details) => {
+            changed("pinned")(next, details);
+            if (!pinned()) open.set(next);
           }}
         >
           <PopoverTrigger>
@@ -805,9 +833,9 @@ function Pinned(props: {
           </PopoverTrigger>
           <PopoverContent
             {...exit}
-            placement="right"
-            offset={8}
-            margin={8}
+            side="right"
+            sideOffset={8}
+            collisionPadding={8}
             width={pointer ? 220 : 240}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
@@ -829,7 +857,7 @@ function Pinned(props: {
         <Switch
           accessibilityLabel="Pin open"
           checked={pinned()}
-          onChange={({ checked }) => pinned.set(checked)}
+          onCheckedChange={(checked) => pinned.set(checked)}
         />
       </View>
       <Caption>

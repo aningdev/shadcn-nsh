@@ -22,10 +22,15 @@ import { DisclosureChevron, disclosurePanel, disclosureTriggerLook } from "./lib
 import { disabledStyle } from "./lib/feedback";
 import { RowLabel } from "./lib/rows";
 import { controlSize } from "./lib/sizes";
+import { baseChange, type ChangeDetails } from "./lib/state";
 import { joinClass } from "./lib/utils";
 
 /** `nsh/base`'s Accordion. Every base prop passes through. */
-export type AccordionProps = BaseAccordionProps;
+export type AccordionProps = Omit<BaseAccordionProps, "onChange"> & {
+  /** The open items' `value`s changed: the values now, and `details` (`reason: "none"`:
+   * `nsh/base` carries no reason for a disclosure). */
+  onValueChange?: (value: string[], details: ChangeDetails) => void;
+};
 
 /** One section. */
 export type AccordionItemProps = BaseAccordionItemProps;
@@ -69,7 +74,12 @@ export type AccordionPanelProps = BaseAccordionPanelProps & {
 
 /** The stack of items. */
 export function Accordion(props: AccordionProps) {
-  return <BaseAccordion {...props} />;
+  return (
+    <BaseAccordion
+      {...props}
+      onChange={(event) => props.onValueChange?.(event.value, baseChange())}
+    />
+  );
 }
 
 /** One section. */

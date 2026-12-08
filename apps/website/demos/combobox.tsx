@@ -95,12 +95,10 @@ function App() {
   const tagsOpen = signal(false);
   const events = signal<string[]>([]);
   const log = (line: string) => events.set([line, ...events()].slice(0, 8));
-  const opened =
-    (name: string, set: (next: boolean) => void) =>
-    ({ open }: { open: boolean }) => {
-      set(open);
-      log(`${name} ${open ? "opened" : "closed"}`);
-    };
+  const opened = (name: string, set: (next: boolean) => void) => (open: boolean) => {
+    set(open);
+    log(`${name} ${open ? "opened" : "closed"}`);
+  };
 
   const allTags = computed(() => [
     ...LABELS.map(({ value, title, tone, disabled }) => ({ value, title, tone, disabled })),
@@ -160,7 +158,7 @@ function App() {
               cleanable
               value={labels()}
               placeholder="Add labels"
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 labels.set(value);
                 log(`Labels → ${titlesOf(LABELS, value).join(", ") || "none"}`);
               }}
@@ -204,7 +202,7 @@ function App() {
             <Combobox
               value={assignee()}
               placeholder="Assign someone"
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 assignee.set(value);
                 log(`Assignee → ${value ? titlesOf(PEOPLE, [value])[0] : "none"}`);
               }}
@@ -227,7 +225,7 @@ function App() {
               multiple
               value={tags()}
               placeholder="Search or create tags"
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 const created = value.find((v) => v.startsWith(NEW_TAG));
                 if (created && !tagOf(created)) {
                   const title = created.slice(NEW_TAG.length);
@@ -244,9 +242,9 @@ function App() {
                 tags.set(value);
                 log(`Tags → ${value.map((v) => tagOf(v)?.title ?? v).join(", ") || "none"}`);
               }}
-              onOpenChange={(event) => {
-                if (!event.open) tagQuery.set("");
-                opened("Tags", (next) => tagsOpen.set(next))(event);
+              onOpenChange={(next, details) => {
+                if (!next) tagQuery.set("");
+                opened("Tags", (next) => tagsOpen.set(next))(next);
               }}
             >
               <ComboboxChips>
@@ -297,7 +295,7 @@ function App() {
             <Combobox
               multiple
               value={reviewers()}
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 reviewers.set(value);
                 log(`Reviewers → ${titlesOf(PEOPLE, value).join(", ") || "none"}`);
               }}

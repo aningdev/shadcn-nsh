@@ -23,7 +23,7 @@ function App() {
           variant="tile"
           testID="tile-off"
           checked={on()}
-          onChange={({ checked }) => on.set(checked)}
+          onCheckedChange={(checked) => on.set(checked === true)}
         >
           <Card label="Videos" detail="Off until you pick it" />
         </Checkbox>

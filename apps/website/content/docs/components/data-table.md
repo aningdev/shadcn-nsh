@@ -99,7 +99,8 @@ const columns: DataTableColumn[] = [
 ### Selecting
 
 Rows select by default; `columnSelectable` lets titles select columns and `cellSelectable` lets
-cells select. `onSelectionChange` reports the `{ row, column }` selection (both zero-based), and
+cells select. `onSelectionChange(selection, details)` reports the `{ row, column }` selection (both
+zero-based; `details.reason` `"none"`), and
 `selection` sets it back — a controlled selection, so what stays selected is the app's call. A
 selection of a kind that does not select is cleared.
 
@@ -119,7 +120,7 @@ const setMode = (next: "row" | "cell" | "column") => {
   cellSelectable={mode() === "cell"}
   columnSelectable={mode() === "column"}
   selection={selection()}
-  onSelectionChange={({ selection: next }) => selection.set(next)}
+  onSelectionChange={(next) => selection.set(next)}
   onRowPress={({ row, column }) => log(`row ${row}, column ${column}`)}
 />;
 ```
@@ -133,5 +134,15 @@ it with `rowClasses`, `cellClasses` or the columns' `headerClass` / `cellClass`.
 | Part        | Props                                                          | Description                             |
 | ----------- | -------------------------------------------------------------- | --------------------------------------- |
 | `DataTable` | every `nsh/base` DataTable prop; `classes` over the table look | A striped table, sortable and resizable |
+
+### DataTable
+
+<!-- api:DataTable -->
+
+| Prop                | Type                                                                      | Default |
+| ------------------- | ------------------------------------------------------------------------- | ------- |
+| `onSelectionChange` | `(selection: DataTableSelection \| null, details: ChangeDetails) => void` |         |
+
+<!-- /api -->
 
 Wears the library's table look. Every prop of [`nsh/base` DataTable](https://nsh.dev/elements/data-table) passes through.

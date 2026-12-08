@@ -81,7 +81,7 @@ function App() {
         <Accordion
           value={open()}
           multiple={mode() === "several"}
-          onChange={({ value }) => {
+          onValueChange={(value) => {
             open.set(value);
             events.set([`[${value.join(", ")}]`, ...events()].slice(0, 4));
           }}

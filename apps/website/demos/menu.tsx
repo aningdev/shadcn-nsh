@@ -42,9 +42,9 @@ function App() {
   const minimap = signal(false);
   const sort = signal("Name");
   const pinned = signal(false);
-  const changed = (name: string) => (event: { open: boolean; reason: string }) =>
+  const changed = (name: string) => (open: boolean, details: { reason: string }) =>
     reasons.set(
-      [`${name} ${event.open ? "opened" : "closed"} · ${event.reason}`, ...reasons()].slice(0, 8),
+      [`${name} ${open ? "opened" : "closed"} · ${details.reason}`, ...reasons()].slice(0, 8),
     );
   const choose = (what: string) => last.set(what);
 
@@ -66,7 +66,7 @@ function App() {
                 {`sidebar ${sidebar() ? "on" : "off"} · minimap ${minimap() ? "on" : "off"} · hidden files ${hidden() ? "shown" : "hidden"} · by ${sort()} · ${pinned() ? "pinned" : "not pinned"}`}
               </Text>
             </Panel>
-            <Panel title="onOpenChange({ open, reason })" grow>
+            <Panel title="onOpenChange(open, { reason })" grow>
               <View style={{ gap: 2 }}>
                 <Each of={reasons()} key="index">
                   {(line, i) => (
@@ -81,9 +81,9 @@ function App() {
         }
       >
         <View style={{ flexDirection: "row", gap: 8 }}>
-          <Menu onOpenChange={({ open, reason }) => changed("File")({ open, reason })}>
+          <Menu onOpenChange={(open, { reason }) => changed("File")(open, { reason })}>
             <MenuTrigger>File ▾</MenuTrigger>
-            <MenuContent margin={8}>
+            <MenuContent collisionPadding={8}>
               <MenuItem onSelect={() => choose("New")}>New</MenuItem>
               {/* A row with a line under its label: it grows past a one-line row. */}
               <MenuItem onSelect={() => choose("Open…")} description="A file, a folder or a link">
@@ -95,7 +95,7 @@ function App() {
                 <MenuSubTrigger lead={<Icon icon={Share2} size={iconSize.md} tint={ui().muted} />}>
                   Share
                 </MenuSubTrigger>
-                <MenuSubContent offset={4}>
+                <MenuSubContent sideOffset={4}>
                   <MenuItem onSelect={() => choose("Share › Mail")}>Mail</MenuItem>
                   <MenuItem onSelect={() => choose("Share › Messages")}>Messages</MenuItem>
                   <MenuItem onSelect={() => choose("Share › Copy link")}>Copy link</MenuItem>
@@ -108,9 +108,9 @@ function App() {
             </MenuContent>
           </Menu>
 
-          <Menu onOpenChange={({ open, reason }) => changed("More")({ open, reason })}>
+          <Menu onOpenChange={(open, { reason }) => changed("More")(open, { reason })}>
             <MenuTrigger variant="ghost" size="icon" icon={Ellipsis} accessibilityLabel="More" />
-            <MenuContent margin={8}>
+            <MenuContent collisionPadding={8}>
               <MenuItem onSelect={() => choose("Rename")}>Rename</MenuItem>
               <MenuItem destructive onSelect={() => choose("Remove")}>
                 Remove
@@ -118,9 +118,9 @@ function App() {
             </MenuContent>
           </Menu>
 
-          <Menu onOpenChange={({ open, reason }) => changed("View")({ open, reason })}>
+          <Menu onOpenChange={(open, { reason }) => changed("View")(open, { reason })}>
             <MenuTrigger>View ▾</MenuTrigger>
-            <MenuContent margin={8}>
+            <MenuContent collisionPadding={8}>
               {/* Settings keep the menu open: each shows its new value at once. */}
               <MenuCheckboxItem
                 checked={sidebar()}
@@ -161,13 +161,13 @@ function App() {
             // A phone without the platform's menu (Android) has none: there the app draws `Menu`.
             disabled={platform.os === "android"}
             items={SORTS.map((by) => ({ id: by, label: by, checked: sort() === by }))}
-            onSelect={({ id }) => choose(`system menu › ${id}`)}
+            onSelect={(id) => choose(`system menu › ${id}`)}
           >
             Sort by ▾
           </MenuButton>
         </View>
 
-        <ContextMenu onOpenChange={({ open, reason }) => changed("Context")({ open, reason })}>
+        <ContextMenu onOpenChange={(open, { reason }) => changed("Context")(open, { reason })}>
           <ContextMenuTrigger>
             <View
               style={{
@@ -189,7 +189,7 @@ function App() {
               </Text>
             </View>
           </ContextMenuTrigger>
-          <ContextMenuContent margin={8}>
+          <ContextMenuContent collisionPadding={8}>
             <ContextMenuItem
               checked={pinned()}
               closeOnSelect={false}

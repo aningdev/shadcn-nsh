@@ -26,11 +26,16 @@ import { alpha, colors, feedback, rounded, stroke, surface, terminal } from "../
 import { disabledStyle } from "./lib/feedback";
 import { ChevronLeft, Icon } from "./lib/icons";
 import { pressTransition } from "./lib/motion";
+import { baseChange, type ChangeDetails } from "./lib/state";
 import { MaterialLayer, classCornerStyle } from "./lib/surface";
 import { inkClass, joinClass, type Live, lookClasses, pointer, read } from "./lib/utils";
 
 /** `nsh/base`'s Carousel: index, looping and swipes are base's; this adds the look around it. */
-export type CarouselProps = BaseCarouselProps;
+export type CarouselProps = Omit<BaseCarouselProps, "onChange"> & {
+  /** The slide shown changed: its index, and `details` (`reason: "none"`: `nsh/base` carries no
+   * reason for a move). */
+  onChange?: (index: number, details: ChangeDetails) => void;
+};
 
 /** The snap viewport the slides scroll in. */
 export type CarouselContentProps = BaseContentProps;
@@ -55,10 +60,11 @@ export type CarouselNextProps = BaseNextProps & CarouselArrowOptions;
 
 /** Slides and controls the app lays out around it. */
 export function Carousel(props: CarouselProps) {
-  const [, rest] = split(props, ["class", "classList", "style"]);
+  const [, rest] = split(props, ["class", "classList", "style", "onChange"]);
   return (
     <BaseCarousel
       {...rest}
+      onChange={(event) => props.onChange?.(event.index, baseChange())}
       class={props.class}
       classList={props.classList}
       style={[{ gap: 8, alignSelf: "stretch" }, props.style ?? null]}

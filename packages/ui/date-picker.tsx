@@ -28,8 +28,15 @@ import { timeFieldClass, timeFieldStyle } from "./lib/field-look";
 import { joinFieldState, useFieldControl, useFieldDescribedBy } from "./lib/field-state";
 import { Calendar } from "./lib/icons";
 import { clearButtonLook, listboxPopup, listboxPopupStarting } from "./lib/listbox";
-import { backdrop } from "./lib/popup";
-import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
+import { backdrop, type PopupPositioning } from "./lib/popup";
+import {
+  baseChange,
+  createOpenState,
+  createSlot,
+  type OpenState,
+  type Slot,
+  type ChangeDetails,
+} from "./lib/state";
 import { type Live, joinClass, lookClasses, read } from "./lib/utils";
 import { Picker, type PickerProps } from "./select";
 
@@ -39,7 +46,7 @@ export type DatePickerEntry = CalendarEntry;
 /** A chosen day, or `null` for none (`value`, `onChange`), from `nsh/base`. */
 export type { DatePickerValue };
 
-/** Why the date picker's list closed (`onOpenChange`'s `reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
+/** Why the date picker's list closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type DatePickerOpenChangeReason = OpenChangeReason;
 
 /** The root: it owns the open flag and the value its parts show. */
@@ -59,11 +66,13 @@ export type DatePickerProps = {
    */
   placeholder?: string;
   children?: JSX.Element;
-  onChange?: (event: { value: DatePickerValue }) => void;
-  /** With `range`, the user started one (`[start, null]`); `onChange` reports its end. The popup
-   * stays open for it. */
-  onChangeStart?: (event: { value: DatePickerValue }) => void;
-  onOpenChange?: (event: { open: boolean; reason: DatePickerOpenChangeReason }) => void;
+  /** The user picked a day, or ended a range: it; `details` says how (`reason: "none"`:
+   * `nsh/base` carries no reason for a choice). */
+  onValueChange?: (value: DatePickerValue, details: ChangeDetails) => void;
+  /** With `range`, the user started one (`[start, null]`); `onValueChange` reports its end. The
+   * popup stays open for it. `details` says how (`reason: "none"`). */
+  onValueChangeStart?: (value: DatePickerValue, details: ChangeDetails) => void;
+  onOpenChange?: (open: boolean, details: ChangeDetails<DatePickerOpenChangeReason>) => void;
   onOpen?: () => void;
   onClose?: () => void;
   onCancel?: () => void;
@@ -90,9 +99,13 @@ export type DatePickerContentProps = Omit<
   | "onClose"
   | "onCancel"
   | "children"
-> & {
-  children?: JSX.Element;
-};
+  | "placement"
+  | "offset"
+  | "margin"
+> &
+  PopupPositioning & {
+    children?: JSX.Element;
+  };
 
 /**
  * The pressed field: a `DateTrigger` (a calendar, the value or the placeholder, no chevron).
@@ -130,7 +143,7 @@ export function DatePicker(props: DatePickerProps) {
       return props.open;
     },
     defaultOpen: props.defaultOpen,
-    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+    onOpenChange: props.onOpenChange,
   });
   const trigger = createSlot<JSX.Element>();
   const picked = signal(false);
@@ -154,7 +167,7 @@ export function DatePicker(props: DatePickerProps) {
       picked.set(true);
       chosen.set(event.value);
     }
-    props.onChange?.(event);
+    props.onValueChange?.(event.value, baseChange());
   };
   const start = (event: { value: DatePickerValue }) => {
     pending.set(true);
@@ -165,7 +178,7 @@ export function DatePicker(props: DatePickerProps) {
       const current = props.value ?? null;
       if (!Array.isArray(current) || current[1] != null) applied.set(current);
     }
-    props.onChangeStart?.(event);
+    props.onValueChangeStart?.(event.value, baseChange());
   };
   const close = (open: boolean, reason: OpenChangeReason) => {
     // A half range the value leaves out while the popup closes is not the app's: the last complete
@@ -179,7 +192,7 @@ export function DatePicker(props: DatePickerProps) {
       } else {
         const current = props.value ?? null;
         if (Array.isArray(current) && current[1] == null) {
-          props.onChange?.({ value: applied() });
+          props.onValueChange?.(applied(), baseChange());
         }
       }
     }
@@ -249,8 +262,10 @@ export function DatePickerContent(props: DatePickerContentProps) {
     "firstDayOfWeek",
     "popupStyle",
     "backdropStyle",
-    "offset",
-    "margin",
+    "side",
+    "align",
+    "sideOffset",
+    "collisionPadding",
     "contentStyle",
     "presetsStyle",
     "presetStyle",
@@ -296,8 +311,10 @@ export function DatePickerContent(props: DatePickerContentProps) {
             trigger={triggerOf(ctx)}
             numberOfMonths={props.numberOfMonths}
             firstDayOfWeek={props.firstDayOfWeek}
-            offset={props.offset ?? look.offset}
-            margin={props.margin ?? look.margin}
+            placement={props.side}
+            align={props.align}
+            offset={props.sideOffset ?? look.offset}
+            margin={props.collisionPadding ?? look.margin}
             popupClass={joinClass(look.popupClass, props.popupClass)}
             popupStyle={[look.popupStyle, props.popupStyle ?? null]}
             popupStartingClass={joinClass(look.popupStartingClass, props.popupStartingClass)}

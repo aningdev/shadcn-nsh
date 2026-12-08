@@ -18,25 +18,25 @@ function App() {
   const left = signal(false);
   return (
     <View>
-      <Toggle pressed={pressed()} onChange={(e) => pressed.set(e.pressed)}>
+      <Toggle pressed={pressed()} onPressedChange={(e) => pressed.set(e)}>
         Bold
       </Toggle>
-      <Checkbox checked={checked()} onChange={(e) => checked.set(e.checked)}>
+      <Checkbox checked={checked()} onCheckedChange={(e) => checked.set(e === true)}>
         <Text>Agree</Text>
       </Checkbox>
       <RadioGroup>
-        <RadioGroupItem checked={option() === "a"} onChange={() => option.set("a")}>
+        <RadioGroupItem checked={option() === "a"} onCheckedChange={() => option.set("a")}>
           <Text>Option A</Text>
         </RadioGroupItem>
-        <RadioGroupItem checked={option() === "b"} onChange={() => option.set("b")}>
+        <RadioGroupItem checked={option() === "b"} onCheckedChange={() => option.set("b")}>
           <Text>Option B</Text>
         </RadioGroupItem>
       </RadioGroup>
-      <Switch checked={wifi()} onChange={(e) => wifi.set(e.checked)}>
+      <Switch checked={wifi()} onCheckedChange={(e) => wifi.set(e)}>
         <Text>Wi-Fi</Text>
       </Switch>
       <ToggleGroup>
-        <Toggle pressed={left()} onChange={(e) => left.set(e.pressed)}>
+        <Toggle pressed={left()} onPressedChange={(e) => left.set(e)}>
           Left
         </Toggle>
         <Toggle pressed={false}>Right</Toggle>

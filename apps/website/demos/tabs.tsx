@@ -73,7 +73,7 @@ function App() {
           />
         }
       >
-        <Tabs value={section()} onChange={({ value }) => section.set(value)}>
+        <Tabs value={section()} onValueChange={(value) => section.set(value)}>
           {/* A tab list on a sunken track, as wide as its tabs: the indicator is the theme's chosen
               block inside it — a capsule where the theme draws one — a step in from the track's
               corners (`fill` spans the row instead). */}
@@ -112,7 +112,7 @@ function App() {
             Its rule spans the column, not 8 points past it: a pulled-out strip runs into the page margin on
             a 320-point phone. */}
         <View style={{ alignSelf: "stretch" }}>
-          <Tabs value={folder()} onChange={({ value }) => folder.set(value)}>
+          <Tabs value={folder()} onValueChange={(value) => folder.set(value)}>
             <TabsList variant="line">
               {folders.map((f) => (
                 <TabsTrigger
@@ -138,7 +138,7 @@ function App() {
           <DemoSection title="Value picker · small and filled" axis="block">
             <Tabs
               value={view()}
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 view.set(value);
                 log(`${value} chosen`);
               }}
@@ -163,7 +163,7 @@ function App() {
             <Tabs
               orientation="vertical"
               value={side()}
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 side.set(value);
                 log(`${value} chosen`);
               }}
