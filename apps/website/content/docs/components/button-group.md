@@ -29,13 +29,13 @@ import { ButtonGroup, buttonGroupItem } from "@/components/ui/button-group";
 
 ```tsx
 <ButtonGroup>
-  <Button variant="outline" style={buttonGroupItem("first")}>
+  <Button variant="outline" {...buttonGroupItem("first")}>
     Back
   </Button>
-  <Button variant="outline" style={buttonGroupItem("middle")}>
+  <Button variant="outline" {...buttonGroupItem("middle")}>
     Archive
   </Button>
-  <Button variant="outline" style={buttonGroupItem("last")}>
+  <Button variant="outline" {...buttonGroupItem("last")}>
     Next
   </Button>
 </ButtonGroup>
@@ -56,18 +56,19 @@ ButtonGroup
 ### The join
 
 A view styles itself and not its children, so each button wears its own place in the group:
-`buttonGroupItem(position)` squares the sides that touch and keeps one edge per join (the one
-before it), the outer sides keeping the corners and the edge the button came with. `first` at the
-leading edge, `last` at the trailing one, `middle` between two others. The orientation is the
-group's, so a row does not pass it. Pair `variant="outline"` buttons when joining bordered
-actions directly.
+`buttonGroupItem(position)` gives the `class` that squares the sides that touch and the `style` a
+class cannot say — spread it onto the control (`{...buttonGroupItem("first")}`), and its own
+`class` or `style` after it wins. Each join keeps one edge (the one before it), the outer sides
+keeping the corners and the edge the button came with. `first` at the leading edge, `last` at the
+trailing one, `middle` between two others. The orientation is the group's, so a row does not pass
+it. Pair `variant="outline"` buttons when joining bordered actions directly.
 
 ```tsx
 <ButtonGroup>
-  <Button variant="outline" style={buttonGroupItem("first")}>
+  <Button variant="outline" {...buttonGroupItem("first")}>
     Back
   </Button>
-  <Button variant="outline" style={buttonGroupItem("last")}>
+  <Button variant="outline" {...buttonGroupItem("last")}>
     Next
   </Button>
 </ButtonGroup>
@@ -84,13 +85,13 @@ are dropped inside the stack so seams stay clean.
 
 ```tsx
 <ButtonGroup orientation="vertical">
-  <Button variant="outline" style={buttonGroupItem("first")}>
+  <Button variant="outline" {...buttonGroupItem("first")}>
     Copy the path
   </Button>
-  <Button variant="outline" style={buttonGroupItem("middle")}>
+  <Button variant="outline" {...buttonGroupItem("middle")}>
     Open in a new window
   </Button>
-  <Button variant="outline" style={buttonGroupItem("last")}>
+  <Button variant="outline" {...buttonGroupItem("last")}>
     Reveal in the file manager
   </Button>
 </ButtonGroup>
@@ -104,11 +105,11 @@ and is hidden from screen readers. Pass `orientation` to draw the line the other
 
 ```tsx
 <ButtonGroup>
-  <Button variant="secondary" style={buttonGroupItem("first")}>
+  <Button variant="secondary" {...buttonGroupItem("first")}>
     Cut
   </Button>
   <ButtonGroupSeparator />
-  <Button variant="secondary" style={buttonGroupItem("last")}>
+  <Button variant="secondary" {...buttonGroupItem("last")}>
     Copy
   </Button>
 </ButtonGroup>
@@ -122,8 +123,8 @@ shares one clean border.
 
 ```tsx
 <ButtonGroup>
-  <ButtonGroupText style={buttonGroupItem("first")}>Path</ButtonGroupText>
-  <Button variant="outline" style={buttonGroupItem("last")}>
+  <ButtonGroupText {...buttonGroupItem("first")}>Path</ButtonGroupText>
+  <Button variant="outline" {...buttonGroupItem("last")}>
     Copy
   </Button>
 </ButtonGroup>
@@ -137,11 +138,11 @@ buttons join on their own edge, the same way shadcn's dropdown split does.
 
 ```tsx
 <ButtonGroup>
-  <Button variant="default" style={buttonGroupItem("first")}>
+  <Button variant="default" {...buttonGroupItem("first")}>
     Save
   </Button>
   <ButtonGroupSeparator />
-  <Button variant="default" accessibilityLabel="More save options" style={buttonGroupItem("last")}>
+  <Button variant="default" accessibilityLabel="More save options" {...buttonGroupItem("last")}>
     <Icon icon={ChevronDown} {...buttonGlyph("default")} />
   </Button>
 </ButtonGroup>
@@ -149,14 +150,10 @@ buttons join on their own edge, the same way shadcn's dropdown split does.
 
 ```tsx
 <ButtonGroup>
-  <Button variant="outline" style={buttonGroupItem("first")}>
+  <Button variant="outline" {...buttonGroupItem("first")}>
     Follow
   </Button>
-  <Button
-    variant="outline"
-    accessibilityLabel="More follow options"
-    style={buttonGroupItem("last")}
-  >
+  <Button variant="outline" accessibilityLabel="More follow options" {...buttonGroupItem("last")}>
     <Icon icon={ChevronDown} {...buttonGlyph("outline")} />
   </Button>
 </ButtonGroup>
@@ -193,7 +190,8 @@ including `class` and `classList`. `style` goes over the part's own.
 
 <!-- /api -->
 
-`buttonGroupItem(position, orientation?)` is the join each button or text addon wears.
-`position` is `"first"`, `"middle"`, or `"last"`. Leave `orientation` unset inside a
-`ButtonGroup` and it follows the group; pass it when the control is joined outside one.
-A column clamps its outer corners to `shape.container` and drops the stack's shadow.
+`buttonGroupItem(position, orientation?)` is the join each button or text addon wears: the `class`
+of its corners and edges, and the `style` a class cannot say. `position` is `"first"`, `"middle"`,
+or `"last"`. Leave `orientation` unset inside a `ButtonGroup` and it follows the group; pass it
+when the control is joined outside one. A column clamps its outer corners to `shape.container`
+and drops the stack's shadow (in `style`: a shadow is no class).

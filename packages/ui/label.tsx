@@ -6,7 +6,7 @@ import { split, View } from "nsh";
 import { colors, feedback, font } from "../theme";
 import { joinFieldState, pressLabelTarget, useLabelPublish } from "./lib/field-state";
 import { controlSize } from "./lib/sizes";
-import { AsText } from "./lib/utils";
+import { AsText, joinClass, lookClasses } from "./lib/utils";
 
 /**
  * A label's props. Besides `disabled`, every `nsh` view prop passes through; `class` and
@@ -63,23 +63,26 @@ export function Label(props: LabelProps) {
         if (props.htmlFor && !field.disabled()) pressLabelTarget(props.htmlFor);
         props.onPress?.(event);
       }}
-      class={props.class}
+      class={joinClass(look.root.class, props.class)}
       classList={props.classList}
-      style={[look.root, props.style ?? null]}
+      style={[look.root.style, props.style ?? null]}
     >
-      <AsText style={look.text}>{kids}</AsText>
+      <AsText class={look.text.class} style={look.text.style}>
+        {kids}
+      </AsText>
     </View>
   );
 }
 
 // Private helpers
 
-/** A label's look: the row it is (a control can sit before its text) and the type of its text. */
+/** A label's look: the row it is (a control can sit before its text) and the type of its text,
+ * each as the class it wears and the style a class cannot say. */
 interface LabelLook {
   /** A row, its content a gap apart, dimmed to half while the control beside it is off. */
-  readonly root: ViewStyle;
-  /** The label's own type: the control labels' size, medium, in the text color. */
-  readonly text: TextStyle;
+  readonly root: { class: string; style: ViewStyle | undefined };
+  /** The label's own type: the control labels' size and weight (its ink is the row's, inherited). */
+  readonly text: { class: string; style: TextStyle | undefined };
 }
 
 /** Options of `labelLook`. */
@@ -96,20 +99,23 @@ interface LabelLookOptions {
  */
 function labelLook(o?: LabelLookOptions): LabelLook {
   return {
-    get root(): ViewStyle {
-      return {
+    get root() {
+      // The dim is a class like any other (an app's `class` after it restyles the label), not a
+      // `disabled:` variant: the label is not the control that is off, it only reads as off with it.
+      return lookClasses({
         flexDirection: "row",
         alignItems: "center",
         gap: 8,
         opacity: o?.disabled?.() ? feedback.disabled.contentOpacity : 1,
-      };
+        // The ink is the row's, inherited by the text: an app's `class` after it restyles it.
+        color: colors.foreground,
+      });
     },
-    get text(): TextStyle {
-      return {
+    get text() {
+      return lookClasses({
         fontSize: controlSize.label,
         fontWeight: font.weight("label"),
-        color: colors.foreground,
-      };
+      });
     },
   };
 }

@@ -49,7 +49,7 @@ import { Check, ChevronDown, Copy, Icon, Pipette } from "./lib/icons";
 import { cssMotion } from "./lib/motion";
 import { MenuMark, menuIndicator, PopIn, popoverSurface } from "./lib/popup";
 import { useCopied } from "./lib/state";
-import { joinClass, type Live, read } from "./lib/utils";
+import { joinClass, type Live, lookClasses, read } from "./lib/utils";
 import { menuItemLabel, menuItemLook, menuItemNote, menuItemSize, menuPopup } from "./menu";
 import { Picker } from "./select";
 
@@ -232,7 +232,7 @@ export function ColorFields(props: ColorFieldsProps) {
           <ColorField
             format="hex"
             accessibilityLabel={t("ui.colorPicker.hex", { name: props.name })}
-            class={joinedTextClass()}
+            class={fieldTextClass()}
             style={joinedText()}
           />
         }
@@ -251,7 +251,7 @@ export function ColorFields(props: ColorFieldsProps) {
                     name: props.name,
                     channel: channelName(c().channel),
                   })}
-                  class={joinedTextClass()}
+                  class={fieldTextClass()}
                   style={joinedText()}
                 />
               </>
@@ -266,14 +266,16 @@ export function ColorFields(props: ColorFieldsProps) {
             channel="alpha"
             accessibilityLabel={t("ui.colorPicker.opacity", { name: props.name })}
             // Aligned against its suffix, as a number before its unit (a class: the field's style is a view's).
-            class={joinClass(joinedTextClass(), "text-end")}
+            class={joinClass(fieldTextClass(), "text-end")}
             style={{
               ...joinedText({ width: alphaFieldWidth() }),
               paddingEnd: 0,
             }}
           />
           {/* Percent, as a field's suffix: quiet text inside the well after the number. */}
-          <Text style={percentLook()}>%</Text>
+          <Text class={percentLook().class} style={percentLook().style}>
+            %
+          </Text>
         </>
       ) : null}
     </View>
@@ -308,7 +310,7 @@ export function ColorCopy(props: {
     >
       {terminal ? (
         // structural: a terminal draws its mark as text, no icons.
-        <Text style={{ color: colors.mutedForeground }}>
+        <Text class={lookClasses({ color: colors.mutedForeground }).class}>
           {copied() ? t("ui.copied") : t("ui.copy")}
         </Text>
       ) : (
@@ -333,18 +335,21 @@ export function ColorDropper(props: {
   style?: StyleProp<ViewStyle>;
 }) {
   const [, rest] = split(props, ["name", "class", "classList", "style"]);
+  const look = iconButtonLook();
   return (
     <ColorEyeDropper
       {...rest}
       accessibilityLabel={t("ui.colorPicker.dropper", { name: props.name })}
-      {...iconButtonLook()}
-      class={joinClass(joinClass(iconButtonLook().class, "disabled:hidden"), props.class)}
+      {...look}
+      class={joinClass(joinClass(look.class, "disabled:hidden"), props.class)}
       classList={props.classList}
-      style={[iconButtonLook().style, props.style ?? null]}
+      style={[look.style, props.style ?? null]}
     >
       {terminal ? (
         // structural: a terminal draws its mark as text, no icons.
-        <Text style={{ color: colors.mutedForeground }}>{t("ui.colorPicker.dropperShort")}</Text>
+        <Text class={lookClasses({ color: colors.mutedForeground }).class}>
+          {t("ui.colorPicker.dropperShort")}
+        </Text>
       ) : (
         <Icon icon={Pipette} size={16} tint={colors.mutedForeground} />
       )}
@@ -887,22 +892,27 @@ function colorTriggerChipLook(): { class?: string; style: ViewStyle } {
 }
 
 /** The `%` after the opacity's field: quiet text inside the well, a Cell from the number in the terminal. */
-function percentLook(): TextStyle {
+function percentLook(): { class: string; style: TextStyle } {
+  const ink = lookClasses({ color: colors.mutedForeground }).class;
   if (terminal) {
     return {
-      alignSelf: "center",
-      paddingStart: 0,
-      paddingEnd: 0,
-      fontSize: fieldSize.font,
-      color: colors.mutedForeground,
+      class: ink,
+      style: {
+        alignSelf: "center",
+        paddingStart: 0,
+        paddingEnd: 0,
+        fontSize: fieldSize.font,
+      },
     };
   }
   return {
-    alignSelf: "center",
-    paddingStart: 2,
-    paddingEnd: 8,
-    fontSize: fieldSize.font,
-    color: colors.mutedForeground,
+    class: ink,
+    style: {
+      alignSelf: "center",
+      paddingStart: 2,
+      paddingEnd: 8,
+      fontSize: fieldSize.font,
+    },
   };
 }
 
@@ -913,9 +923,12 @@ function alphaFieldWidth(): number {
 }
 
 /** A rule between two of the joined fields: the field's inner line, a Cell of room in a terminal. */
-function dividerLook(): ViewStyle {
-  if (terminal) return { width: TERMINAL_COLUMN };
-  return { width: stroke.hairline, backgroundColor: colors.line };
+function dividerLook(): { class: string; style: ViewStyle } {
+  if (terminal) return { class: "", style: { width: TERMINAL_COLUMN } };
+  return {
+    class: lookClasses({ backgroundColor: colors.line }).class,
+    style: { width: stroke.hairline },
+  };
 }
 
 /** A joined field's text room: none in the terminal (a Cell already parts the numbers), 8 and 4 points otherwise. */
@@ -1103,10 +1116,10 @@ function channelName(channel: FieldChannel): string {
 
 /** A rule between two of the joined fields: the field's inner line, a Cell of room in a terminal. */
 function Divider() {
-  return <View style={dividerLook()} />;
+  return <View class={dividerLook().class} style={dividerLook().style} />;
 }
 
-/** A joined field's text: the field's size and colors, no well of its own (the group is the well), tabular figures. Its ink is `joinedTextClass`. */
+/** A joined field's text: the field's size, no well of its own (the group is the well), tabular figures. Its ink is `fieldTextClass`. */
 function joinedText(o?: { width?: number }): InputStyle {
   const { height: _height, flex: _flex, ...text } = fieldText();
   return {
@@ -1120,11 +1133,6 @@ function joinedText(o?: { width?: number }): InputStyle {
 }
 
 /** A joined field's ink as a class, on the input's own text, so an app's `class` restyles it. */
-function joinedTextClass(): string {
-  return fieldTextClass();
-}
-
-/** The format button's label: the format's name, a terminal's followed by the `▾` it has no icon for. */
 function formatLabel(label: string): string {
   if (terminal) return `${label} ▾`;
   return label;
@@ -1136,12 +1144,12 @@ function FormatButton(props: { label: string }) {
   return (
     <View hoverStyle={look.hoverStyle} style={look.style}>
       <Text
+        class={fieldTextClass()}
         style={{
           // density: the well's quiet format label, 12 with a pointer and on touch; no control
           // size is 12.
           fontSize: 12,
           fontWeight: font.weight("label"),
-          color: colors.foreground,
         }}
       >
         {formatLabel(props.label)}

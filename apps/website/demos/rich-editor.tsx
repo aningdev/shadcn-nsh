@@ -206,9 +206,7 @@ function App() {
       disabled={!notesCan(cmd)}
       onChange={() => notesRun(cmd)}
     >
-      <Text style={{ ...toggleLabel(on(), { disabled: !notesCan(cmd) }), ...ink }}>
-        {glyphText}
-      </Text>
+      <Text style={{ ...toggleLabel({ disabled: !notesCan(cmd) }), ...ink }}>{glyphText}</Text>
     </Toggle>
   );
   /** An icon action of the bar (undo, redo, the indents), enabled while its command can run. */

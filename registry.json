@@ -737,7 +737,16 @@
       "type": "registry:ui",
       "title": "Toolbar",
       "description": "An inset track of tools, with groups, hairline separators and an overflow menu.",
-      "registryDependencies": ["i18n", "icons", "menu", "state", "surface", "theme", "toggle"],
+      "registryDependencies": [
+        "i18n",
+        "icons",
+        "menu",
+        "state",
+        "surface",
+        "theme",
+        "toggle",
+        "utils"
+      ],
       "files": [
         {
           "path": "packages/ui/toolbar.tsx",

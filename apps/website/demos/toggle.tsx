@@ -94,7 +94,7 @@ function App() {
             >
               <Text
                 style={{
-                  ...toggleLabel(has(m.id)),
+                  ...toggleLabel(),
                   fontWeight: m.id === "bold" ? "800" : "500",
                   fontStyle: m.id === "italic" ? "italic" : "normal",
                   textDecorationLine: m.id === "underline" ? "underline" : "none",

@@ -13,7 +13,7 @@ import { buttonCorner, colors, rounded, terminal } from "../theme";
 import { disabledClass, focusRingClass, pressedClass } from "./lib/feedback";
 import { ChevronRight, Icon } from "./lib/icons";
 import { pressTransition } from "./lib/motion";
-import { joinClass } from "./lib/utils";
+import { joinClass, lookClasses } from "./lib/utils";
 
 /** A pagination's variants: `default`, quiet items; `outline`, an edge on each. */
 export type PaginationVariant = "default" | "outline";
@@ -83,7 +83,7 @@ function paginationItemClass(o?: PaginationItemClassOptions): string {
   const width = pointer ? (tight ? "min-w-7" : "min-w-8") : "min-w-11";
   const height = pointer ? (bordered ? "h-10" : "h-8") : "h-11";
   const padding = tight ? "px-1" : bordered ? "px-3" : "px-2";
-  return `${width} ${height} ${padding} ${pageItem()} border ${bordered ? "border-border selected:bg-accent" : "border-transparent selected:border-border selected:bg-background"}`;
+  return `${lookClasses(rounded(buttonCorner("default"))).class} ${width} ${height} ${padding} ${pageItem()} border ${bordered ? "border-border selected:bg-accent" : "border-transparent selected:border-border selected:bg-background"}`;
 }
 
 /**
@@ -121,16 +121,16 @@ const pageItem = () =>
   "flex-row items-center justify-center gap-1 text-sm text-foreground " +
   `hover:bg-accent ${pressedClass()} ${disabledClass()} ${focusRingClass()}`;
 
-/** A `Pagination` item's button corners (`buttonCorner("default")`). */
+/** A `Pagination` item's button state transition. The corners are in the item's `class`
+ * (`paginationItemClass`), over the look's `buttonCorner("default")`. */
 const paginationItemStyle = (): TextStyle =>
-  ({
-    ...rounded(buttonCorner("default")),
-    ...pressTransition("background-color, border-color, box-shadow, opacity"),
-  }) as TextStyle;
+  pressTransition("background-color, border-color, box-shadow, opacity") as TextStyle;
 
 // Terminal
 
 /** Previous and Next where a terminal draws no icons: `‹` and `›` in the muted ink. */
 function terminalArrow(previous: boolean) {
-  return <Text style={{ color: colors.mutedForeground }}>{previous ? "‹" : "›"}</Text>;
+  return (
+    <Text class={lookClasses({ color: colors.mutedForeground }).class}>{previous ? "‹" : "›"}</Text>
+  );
 }
