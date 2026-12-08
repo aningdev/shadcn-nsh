@@ -2,7 +2,7 @@
 // (`Live`, `read`), and string-to-Text child wrapping (`AsText`).
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, TextProps, ViewStyle } from "nsh";
+import type { JSX, TextProps, TextStyle, ViewStyle } from "nsh";
 import { split, Text } from "nsh";
 
 /**
@@ -77,7 +77,8 @@ export function partTestID(testID: string | undefined, part: string): string | u
 
 /**
  * `base`'s classes with `extra`'s after them: no `extra` keeps `base` as it is, and a `base` that
- * is absent leaves `extra` alone (a part with no default class of its own).
+ * is absent leaves `extra` alone (a part with no default class of its own). An empty string is
+ * absent too, so a look that says it has no class never drops the one it is joined with.
  */
 export function joinClass(base: string, extra?: string | null): string;
 export function joinClass(
@@ -88,8 +89,8 @@ export function joinClass(
   base: string | null | undefined,
   extra?: string | null,
 ): string | undefined {
-  const prior = base ?? undefined;
-  const next = extra ?? undefined;
+  const prior = base || undefined;
+  const next = extra || undefined;
   if (prior && next) return `${prior} ${next}`;
   return next ?? prior;
 }
@@ -181,6 +182,7 @@ export type LookState =
   | "active"
   | "focus"
   | "focus-visible"
+  | "focus-within"
   | "disabled"
   | "selected"
   | "checked"
@@ -228,10 +230,10 @@ const UNITLESS = new Set(["opacity"]);
  * wins over them, as a later class does; `style` would win over every class, so a look keeps
  * in it only what a class cannot say (shadows, transforms, materials, layout).
  */
-export function lookClasses(
-  style: ViewStyle | null | undefined,
+export function lookClasses<T extends ViewStyle | TextStyle>(
+  style: T | null | undefined,
   state?: LookState,
-): { class: string; style: ViewStyle | undefined } {
+): { class: string; style: T | undefined } {
   if (!style) return { class: "", style: undefined };
   const names: string[] = [];
   const rest: Record<string, unknown> = {};
@@ -257,6 +259,6 @@ export function lookClasses(
   const at = state ? `${state}:` : "";
   return {
     class: names.map((name) => at + name).join(" "),
-    style: restCount ? (rest as ViewStyle) : undefined,
+    style: restCount ? (rest as T) : undefined,
   };
 }

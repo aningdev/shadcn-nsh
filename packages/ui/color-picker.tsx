@@ -43,7 +43,7 @@ import {
   stroke,
 } from "../theme";
 import { IconButton, iconButtonLook } from "./button";
-import { fieldLook, fieldSize, fieldText } from "./lib/field-look";
+import { fieldLook, fieldSize, fieldText, fieldTextClass } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { Check, ChevronDown, Copy, Icon, Pipette } from "./lib/icons";
 import { cssMotion } from "./lib/motion";
@@ -232,6 +232,7 @@ export function ColorFields(props: ColorFieldsProps) {
           <ColorField
             format="hex"
             accessibilityLabel={t("ui.colorPicker.hex", { name: props.name })}
+            class={joinedTextClass()}
             style={joinedText()}
           />
         }
@@ -250,6 +251,7 @@ export function ColorFields(props: ColorFieldsProps) {
                     name: props.name,
                     channel: channelName(c().channel),
                   })}
+                  class={joinedTextClass()}
                   style={joinedText()}
                 />
               </>
@@ -264,7 +266,7 @@ export function ColorFields(props: ColorFieldsProps) {
             channel="alpha"
             accessibilityLabel={t("ui.colorPicker.opacity", { name: props.name })}
             // Aligned against its suffix, as a number before its unit (a class: the field's style is a view's).
-            class="text-end"
+            class={joinClass(joinedTextClass(), "text-end")}
             style={{
               ...joinedText({ width: alphaFieldWidth() }),
               paddingEnd: 0,
@@ -1104,7 +1106,7 @@ function Divider() {
   return <View style={dividerLook()} />;
 }
 
-/** A joined field's text: the field's size and colors, no well of its own (the group is the well), tabular figures. */
+/** A joined field's text: the field's size and colors, no well of its own (the group is the well), tabular figures. Its ink is `joinedTextClass`. */
 function joinedText(o?: { width?: number }): InputStyle {
   const { height: _height, flex: _flex, ...text } = fieldText();
   return {
@@ -1115,6 +1117,11 @@ function joinedText(o?: { width?: number }): InputStyle {
     ...joinedPad(),
     fontVariant: ["tabular-nums"],
   } as InputStyle;
+}
+
+/** A joined field's ink as a class, on the input's own text, so an app's `class` restyles it. */
+function joinedTextClass(): string {
+  return fieldTextClass();
 }
 
 /** The format button's label: the format's name, a terminal's followed by the `▾` it has no icon for. */

@@ -12,17 +12,19 @@ import {
   fieldLook,
   fieldSize,
   fieldText,
+  fieldTextClass,
   keyboardAppearance,
   type FieldLookOptions,
   type InputVariant,
 } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { createRejectShake } from "./lib/motion";
-import { joinClass, read } from "./lib/utils";
+import { joinClass, lookClasses, read } from "./lib/utils";
 
 /**
  * `nsh/base`'s Input in the look of `inputLook`. Every base prop passes through; `class`, `style`,
- * `hoverStyle`, `focusStyle`, `focusWithinStyle` and `disabledStyle` go over the look's.
+ * `hoverStyle`, `focusStyle`, `focusWithinStyle` and `disabledStyle` go over the look's. The look's
+ * face, edge, corners and ink are classes, so an app's `class` after them restyles them.
  *
  * One field, one line or several: with `multiline` the content starts at the top of a box at least
  * one line tall, and Return writes a line break. `grow` sizes that box from `onContentSizeChange`
@@ -164,23 +166,27 @@ export function Input(props: InputProps) {
 // Private helpers
 
 /**
- * A lone `<Input>`'s props (`<Input {...inputLook()} />`): the well and its
- * states (`fieldLook`) and the text in it (`fieldText`) on the input itself.
+ * A lone `<Input>`'s props (`<Input {...inputLook()} />`): the well and its states (`fieldLook`, with
+ * the focus on the input itself) and the text in it (`fieldText`, its ink as a class).
  */
 function inputLook(o?: FieldLookOptions) {
-  const look = fieldLook(o);
+  const look = fieldLook({ ...o, focusState: "focus" });
+  const text = () => fieldText({ disabled: !!read(o?.disabled), multiline: !!read(o?.multiline) });
+  const ink = () =>
+    fieldTextClass({ disabled: !!read(o?.disabled), multiline: !!read(o?.multiline) });
   return {
     get class(): string {
-      return look.class;
+      return joinClass(look.class, ink()) ?? "";
     },
     get style(): InputStyle {
-      const text = fieldText({
-        disabled: !!read(o?.disabled),
-        multiline: !!read(o?.multiline),
-      });
       // A lone input is its own well: the text takes no `flex`, which a field's text has for the
       // parts beside it.
-      return { ...fieldFrame(o), ...text, flex: undefined, ...read(o?.style) } as InputStyle;
+      return {
+        ...(terminal ? fieldFrame(o) : lookClasses(fieldFrame(o)).style),
+        ...text(),
+        flex: undefined,
+        ...read(o?.style),
+      } as InputStyle;
     },
     get hoverStyle(): ViewStyle | undefined {
       return look.hoverStyle;

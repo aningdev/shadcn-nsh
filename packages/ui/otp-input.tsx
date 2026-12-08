@@ -10,12 +10,11 @@ import {
 } from "nsh/base";
 
 import { colors, control, terminal, type Tone, toneColor, toneTint } from "../theme";
-import { disabledClass } from "./lib/feedback";
 import { edgeClass, fieldCornerClass, fieldDrawn, fieldEdgeClass } from "./lib/field-edge";
-import { insetShade } from "./lib/field-look";
+import { fieldDisabledClass, insetShade } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { createRejectShake } from "./lib/motion";
-import { joinClass, type Live, read } from "./lib/utils";
+import { joinClass, type Live, lookClasses, read } from "./lib/utils";
 
 /**
  * `nsh/base`'s OtpInput in the look of `otpCellLook`. Every base prop passes through; the cell
@@ -153,10 +152,19 @@ function otpCellLook(o?: OtpCellOptions) {
     // A cell is a field (its recipe), read here, where the classes are applied: a cell drawn
     // after the theme changed wears that theme's form (material's line, winui's box and line).
     get cellClass(): string {
-      if (terminal) return terminalOtpCellClass();
+      if (terminal) {
+        const tone = read(o?.tone);
+        return (
+          joinClass(
+            terminalOtpCellClass(),
+            tone ? lookClasses({ borderColor: toneColor(tone) }).class : "",
+          ) ?? ""
+        );
+      }
+      const ground = lookClasses({ backgroundColor: control("field").ground }).class;
       if (read(o?.invalid)) {
         const drawn = fieldDrawn(control("field"));
-        return `${cells} items-center justify-center ${fieldCornerClass(drawn)} font-semibold text-foreground ${fieldEdgeClass(drawn)} ${edgeClass({ rest: "border-destructive", invalid: true })} ${disabledClass()}`;
+        return `${cells} items-center justify-center ${fieldCornerClass(drawn)} font-semibold text-foreground ${ground} ${fieldEdgeClass(drawn)} ${edgeClass({ rest: "border-destructive", invalid: true })} ${fieldDisabledClass()}`;
       }
       const field = fieldDrawn(control("field"));
       // A line under a cell whose sides are drawn would meet them in another color, which breaks
@@ -167,25 +175,28 @@ function otpCellLook(o?: OtpCellOptions) {
           : field.focusUsesRing
             ? FILLED_FOCUS_CLASS.ring
             : FILLED_FOCUS_CLASS.brand;
-      return `${cells} items-center justify-center ${fieldCornerClass(field)} font-semibold text-foreground ${fieldEdgeClass(field)} border-line data-filled:border-input ${filledFocus} ${disabledClass()} ${edgeClass({ rest: "", focus: "focus" })}`;
-    },
-    get cellStyle(): ViewStyle {
       const tone = read(o?.tone);
-      if (terminal) return terminalOtpCellStyle(tone);
-      // A copy, as the other looks hand a surface out: the theme is read when the style is applied,
-      // so a cell drawn after an appearance change wears that appearance (a shared object passed as
-      // it is would keep the one of the render that made it).
-      // The field's resting ground and the shade the theme lays there (`field.shade`), as the other
-      // fields draw them.
-      const shade = { backgroundColor: control("field").ground, ...insetShade() };
-      if (read(o?.invalid)) return { ...shade, borderColor: colors.destructive };
-      return tone
-        ? { ...shade, backgroundColor: toneTint(tone), borderColor: toneColor(tone) }
-        : shade;
+      const tinted = tone
+        ? `${lookClasses({ backgroundColor: toneTint(tone) }).class} ${lookClasses({ borderColor: toneColor(tone) }).class}`
+        : "";
+      return `${cells} items-center justify-center ${fieldCornerClass(field)} font-semibold text-foreground ${ground} ${fieldEdgeClass(field)} border-line data-filled:border-input ${filledFocus} ${tinted} ${fieldDisabledClass()} ${edgeClass({ rest: "", focus: "focus" })}`;
     },
-    caretClass: "w-0.5 h-6 rounded-full",
+    /** The shade the theme lays on the ground: a shadow, which stays style. */
+    get cellStyle(): ViewStyle {
+      return insetShade();
+    },
+    /** The caret: a rounded bar in the text colour, as a class on the view the base draws it in. */
+    get caretClass(): string {
+      return (
+        joinClass(
+          "w-0.5 h-6 rounded-full",
+          lookClasses({ backgroundColor: colors.foreground }).class,
+        ) ?? ""
+      );
+    },
+    /** The caret's style, left to the app. */
     get caretStyle(): ViewStyle {
-      return { backgroundColor: colors.foreground };
+      return {};
     },
   };
 }
@@ -200,10 +211,5 @@ const fit = terminal ? "" : "max-w-full shrink min-w-0";
 
 /** A terminal cell: a framed box, its line only. */
 function terminalOtpCellClass(): string {
-  return `w-10 h-12 items-center justify-center border border-line font-semibold text-foreground focus:border-brand data-invalid:border-destructive ${disabledClass()}`;
-}
-
-/** A verdict's edge on a terminal cell. No tint: the frame is the mark. */
-function terminalOtpCellStyle(tone: Tone | undefined): ViewStyle {
-  return tone ? { borderColor: toneColor(tone) } : {};
+  return `w-10 h-12 items-center justify-center border border-line font-semibold text-foreground focus:border-brand data-invalid:border-destructive ${fieldDisabledClass()}`;
 }

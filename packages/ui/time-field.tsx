@@ -17,7 +17,7 @@ import {
 } from "./lib/field-look";
 import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { cssMotion } from "./lib/motion";
-import { joinClass, type Live, read } from "./lib/utils";
+import { joinClass, type Live, lookClasses, read } from "./lib/utils";
 
 /**
  * `nsh/base`'s TimeField in the look of `timeFieldLook`, its segments and its `:` the ones of the
@@ -91,10 +91,10 @@ export function TimeField(props: TimeFieldProps) {
 const pointer = platform.desktop;
 
 /**
- * A time field's props (`style`, `hoverStyle`, `focusWithinStyle`, `disabledStyle`, and `class` in a
- * terminal): aligns the well with `fieldLook()` so segments share the theme's field fill, corners,
- * edge widths, and smooth focus halo. Where the theme rests a picker as a standard button
- * (`field.trigger`), the box wears that button's face, edge, hover and focus ring instead.
+ * A time field's props (`class` and `style`, and the state styles a class cannot say): aligns the
+ * well with `fieldLook()` so segments share the theme's field fill, corners, edge widths, and
+ * smooth focus halo. Where the theme rests a picker as a standard button (`field.trigger`), the box
+ * wears that button's face, edge, hover and focus ring instead.
  */
 function timeFieldLook(o?: {
   invalid?: Live<boolean>;
@@ -114,21 +114,26 @@ function timeFieldLook(o?: {
     disabled: o?.disabled,
     style: box,
   });
+  // A trigger that rests as a standard button wears that button's face, edge and danger edge; they
+  // are classes on the field, so an app's `class` after them restyles them.
+  const face = (): ViewStyle => ({
+    flexDirection: "row",
+    alignItems: "center",
+    ...buttonTriggerFace(replaced() ? feedback.disabled.style : null),
+    ...(read(o?.invalid) ? buttonTriggerEdge(colors.destructive) : {}),
+    transitionProperty: reduceMotion() ? "none" : "border-color, background-color, opacity",
+    ...cssMotion(motion.state),
+    ...box(),
+  });
   return {
     get class(): string {
-      return terminal ? timeFieldClass() : "";
+      if (terminal) return timeFieldClass();
+      return triggerIsButton() ? lookClasses(face()).class : well.class;
     },
     get style(): ViewStyle {
       if (!triggerIsButton()) return well.style;
-      return {
-        flexDirection: "row",
-        alignItems: "center",
-        ...buttonTriggerFace(replaced() ? feedback.disabled.style : null),
-        ...(read(o?.invalid) ? buttonTriggerEdge(colors.destructive) : {}),
-        transitionProperty: reduceMotion() ? "none" : "border-color, background-color, opacity",
-        ...cssMotion(motion.state),
-        ...box(),
-      };
+      // Only the layout and the motion a class cannot say are left of the face's style.
+      return lookClasses(face()).style ?? {};
     },
     get hoverStyle(): ViewStyle | undefined {
       if (!triggerIsButton()) return well.hoverStyle;
