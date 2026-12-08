@@ -1247,7 +1247,7 @@ function Addressed() {
         <NavStack
           state={messages}
           style={{ flex: 1 }}
-          onChange={({ routes }) => {
+          onChange={(routes) => {
             changes.set(changes() + 1);
             UrlScheme.setUrl(addressOf(routes[routes.length - 1]!));
             address.set(UrlScheme.url() ?? "");

@@ -112,11 +112,11 @@ function NavPage() {
         </Row>
         <View style={{ gap: 4 }}>
           <Label>Page 1: current, previous disabled</Label>
-          <Pagination page={1} totalPages={5} onChange={() => {}} />
+          <Pagination page={1} totalPages={5} onPageChange={() => {}} />
         </View>
         <View style={{ gap: 4 }}>
           <Label>Last page: current, next disabled</Label>
-          <Pagination page={5} totalPages={5} onChange={() => {}} />
+          <Pagination page={5} totalPages={5} onPageChange={() => {}} />
         </View>
       </Panel>
     </Page>

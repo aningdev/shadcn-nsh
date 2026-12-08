@@ -89,7 +89,7 @@ function App() {
       <Link href="https://nsh.dev" openWith="app" onOpen={() => opened.set(true)}>
         Docs
       </Link>
-      <Pagination page={page()} totalPages={5} onChange={({ page: next }) => page.set(next)} />
+      <Pagination page={page()} totalPages={5} onPageChange={(next) => page.set(next)} />
       <Text>{`tab=${tab()}`}</Text>
       <Text>{`open=${open().join(",")}`}</Text>
       <Text>{`multi=${many().join(",")}`}</Text>

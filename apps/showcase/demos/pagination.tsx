@@ -123,7 +123,7 @@ function Results() {
           class={pointer ? "flex-nowrap gap-0.5" : "items-center justify-between self-stretch"}
           variant={pointer ? "default" : "outline"}
           renderItem={paginationArrows}
-          onChange={({ page: next }) => page.set(next)}
+          onPageChange={(next) => page.set(next)}
         >
           <If when={!pointer}>
             <Text
@@ -225,7 +225,7 @@ function TableFooter() {
           class={pointer ? "gap-1" : "items-center justify-between self-stretch"}
           variant={pointer ? "default" : "outline"}
           renderItem={paginationArrows}
-          onChange={({ page: next }) => page.set(next)}
+          onPageChange={(next) => page.set(next)}
         >
           <If when={!pointer}>
             <Text
@@ -283,7 +283,7 @@ function Compact() {
         class="items-center justify-between"
         variant="outline"
         renderItem={paginationArrows}
-        onChange={({ page: next }) => page.set(next)}
+        onPageChange={(next) => page.set(next)}
       >
         <Text
           style={{ fontSize: 13, color: colors.mutedForeground, fontVariant: ["tabular-nums"] }}
@@ -354,7 +354,7 @@ function Archive() {
         variant={pointer ? "default" : "outline"}
         size={pointer ? "sm" : "default"}
         renderItem={draw}
-        onChange={({ page: next }) => go(next)}
+        onPageChange={(next) => go(next)}
       >
         <If when={!pointer}>
           <Text

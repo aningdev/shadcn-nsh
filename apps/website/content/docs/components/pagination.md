@@ -28,8 +28,11 @@ import { Pagination } from "@/components/ui/pagination";
 ```
 
 ```tsx
-<Pagination page={page()} totalPages={pages()} onChange={({ page }) => page.set(page)} />
+<Pagination page={page()} totalPages={pages()} onPageChange={(page) => page.set(page)} />
 ```
+
+`onPageChange` reports the page the user went to, and `details` (`reason: "none"`: `nsh/base`
+carries no reason for a pager's move).
 
 ## Examples
 
@@ -38,12 +41,7 @@ import { Pagination } from "@/components/ui/pagination";
 `sm` narrows the items and tightens their padding, so a row of five-digit pages fits one line.
 
 ```tsx
-<Pagination
-  size="sm"
-  page={page()}
-  totalPages={pages()}
-  onChange={({ page: next }) => page.set(next)}
-/>
+<Pagination size="sm" page={page()} totalPages={pages()} onPageChange={(next) => page.set(next)} />
 ```
 
 ### Compact
@@ -92,7 +90,7 @@ const nearPages = (start: number, end: number, current: number) => {
   totalPages={ARCHIVE}
   visiblePages={7}
   accessibilityLabel="Archive pages"
-  onChange={({ page }) => setCurrent(page)}
+  onPageChange={(page) => setCurrent(page)}
   renderItem={(item) => {
     if (item.kind !== "ellipsis") return paginationArrows(item);
     const start = item.start ?? 1;
@@ -131,10 +129,11 @@ Uses its item look and `paginationArrows` by default. Every prop of [`nsh/base` 
 
 <!-- api:Pagination -->
 
-| Prop      | Type                     | Default     |
-| --------- | ------------------------ | ----------- |
-| `variant` | `"default" \| "outline"` | `"default"` |
-| `size`    | `"default" \| "sm"`      | `"default"` |
+| Prop           | Type                                             | Default     |
+| -------------- | ------------------------------------------------ | ----------- |
+| `onPageChange` | `(page: number, details: ChangeDetails) => void` |             |
+| `variant`      | `"default" \| "outline"`                         | `"default"` |
+| `size`         | `"default" \| "sm"`                              | `"default"` |
 
 <!-- /api -->
 

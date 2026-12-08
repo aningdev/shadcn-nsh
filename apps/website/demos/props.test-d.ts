@@ -468,16 +468,16 @@ type _menuSeparator = Assert<KeepsBase<BaseMenuSeparatorProps, MenuSeparatorProp
 type _menuSubContent = Assert<
   KeepsBase<BaseSubmenuProps, MenuSubContentProps, "trigger" | "offset">
 >;
-/** `NavStackProps` — `nsh/base`'s props, under this part's name. */
-type _navStack = Assert<KeepsBase<BaseNavStackProps<unknown>, NavStackProps<unknown>, never>>;
+/** `NavStackProps` — the routes come back as a value, in the standard's form. */
+type _navStack = Assert<KeepsBase<BaseNavStackProps<unknown>, NavStackProps<unknown>, "onChange">>;
 /** `NavPageProps` — the stack's header is this page's own. */
 type _navPage = Assert<KeepsBase<BaseNavPageProps, NavPageProps, "header">>;
 /** `NumberInputProps` — the base's `readonly` is this library's `readOnly`. */
 type _numberInput = Assert<KeepsBase<BaseNumberInputProps, NumberInputProps, "readonly">>;
 /** `OtpInputProps` — the base's `length` is this library's `maxLength`. */
 type _otpInput = Assert<KeepsBase<BaseOtpInputProps, OtpInputProps, "length">>;
-/** `PaginationProps`. */
-type _pagination = Assert<KeepsBase<BasePaginationProps, PaginationProps, never>>;
+/** `PaginationProps` — the page comes back as a value, in the standard's form. */
+type _pagination = Assert<KeepsBase<BasePaginationProps, PaginationProps, "onChange">>;
 /** `PopoverContentProps` — the root holds the trigger and the open state. */
 type _popoverContent = Assert<
   KeepsBase<

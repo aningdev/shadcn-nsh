@@ -140,7 +140,7 @@ function App() {
             previousAccessibilityLabel="Previous"
             nextAccessibilityLabel="Next"
             class="flex-wrap gap-1"
-            onChange={({ page: next }) => changed(next)}
+            onPageChange={(next) => changed(next)}
           />
           <View style={{ height: 1, backgroundColor: ui().line }} />
           <Pagination
@@ -152,7 +152,7 @@ function App() {
             previousAccessibilityLabel="Previous chapter"
             nextAccessibilityLabel="Next chapter"
             class="items-center justify-between"
-            onChange={({ page: next }) => chapter.set(next)}
+            onPageChange={(next) => chapter.set(next)}
           >
             <Text class="text-muted-foreground" style={{ fontSize: 13 }}>
               {`Chapter ${chapter()} of 12`}
@@ -207,7 +207,7 @@ function App() {
             previousAccessibilityLabel="Previous page"
             nextAccessibilityLabel="Next page"
             class="flex-wrap gap-1"
-            onChange={({ page: next }) => goTo(next)}
+            onPageChange={(next) => goTo(next)}
             renderItem={(item) => pageContent(item)}
           />
 
