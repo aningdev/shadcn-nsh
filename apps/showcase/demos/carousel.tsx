@@ -303,7 +303,7 @@ function Onboarding(props: { log: (text: string) => void }) {
         <Carousel
           index={step()}
           accessibilityLabel="Getting started"
-          onChange={({ index }) => {
+          onChange={(index) => {
             step.set(index);
             props.log(`Onboarding: step ${index + 1}`);
           }}
@@ -421,7 +421,7 @@ function Product(props: { log: (text: string) => void }) {
       </View>
       <Carousel
         accessibilityLabel="Photos of the launch pad"
-        onChange={({ index }) => {
+        onChange={(index) => {
           photo.set(index);
           props.log(`Photo: ${PHOTOS_LIST[index]!.caption}`);
         }}
@@ -562,7 +562,7 @@ function Banners(props: { log: (text: string) => void }) {
           looping
           index={shown()}
           accessibilityLabel="Promotions"
-          onChange={({ index }) => {
+          onChange={(index) => {
             shown.set(index);
             props.log(`Banner: ${BANNERS[index]!.title}`);
           }}
@@ -745,7 +745,7 @@ function Collections(props: { log: (text: string) => void }) {
     >
       <Carousel
         accessibilityLabel="Collections"
-        onChange={({ index }) => {
+        onChange={(index) => {
           first.set(index);
           props.log(`Collections: from ${COLLECTIONS[index]!.name}`);
         }}
@@ -839,7 +839,7 @@ function Ticker() {
           looping
           index={shown()}
           accessibilityLabel="Announcements"
-          onChange={({ index }) => shown.set(index)}
+          onChange={(index) => shown.set(index)}
           {...roll.carousel}
           style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
         >

@@ -194,7 +194,7 @@ function Faq(props: { log: (text: string) => void }) {
       </View>
       <Accordion
         value={open()}
-        onChange={({ value }) => {
+        onValueChange={(value) => {
           open.set(value);
           props.log(value.length ? `FAQ: ${value.join(", ")}` : "FAQ: all closed");
         }}
@@ -338,7 +338,7 @@ function Settings(props: { log: (text: string) => void }) {
           {open().length === SECTIONS.length ? "Collapse all" : "Expand all"}
         </Button>
       </View>
-      <Accordion multiple value={open()} onChange={({ value }) => change(value)}>
+      <Accordion multiple value={open()} onValueChange={(value) => change(value)}>
         <AccordionItem value="notifications">
           <Heading title="Notifications" detail={`${onCount()} of 3 on`} />
           <AccordionPanel reveal accessibilityLabel="Notifications" start={8}>
@@ -431,7 +431,7 @@ function Settings(props: { log: (text: string) => void }) {
                   level down. */}
             <Accordion
               value={nested()}
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 nested.set(value);
                 props.log(`Advanced: ${value.length ? value.join(", ") : "all closed"}`);
               }}

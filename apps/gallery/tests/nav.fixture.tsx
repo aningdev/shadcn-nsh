@@ -44,7 +44,7 @@ function App() {
           <Text>Panel two</Text>
         </TabsContent>
       </Tabs>
-      <Accordion value={open()} onChange={({ value }) => open.set(value)}>
+      <Accordion value={open()} onValueChange={(value) => open.set(value)}>
         <AccordionItem value="ship">
           <AccordionHeader>
             <AccordionTrigger>Shipping</AccordionTrigger>
@@ -62,7 +62,7 @@ function App() {
           </AccordionPanel>
         </AccordionItem>
       </Accordion>
-      <Accordion multiple value={many()} onChange={({ value }) => many.set(value)}>
+      <Accordion multiple value={many()} onValueChange={(value) => many.set(value)}>
         <AccordionItem value="a">
           <AccordionHeader>
             <AccordionTrigger>Alpha</AccordionTrigger>

@@ -14,8 +14,7 @@ const sidebarNav = createNavStack([{ name: "root" }]);
 const contentNav = createNavStack([{ name: "root" }]);
 const detailNav = createNavStack([{ name: "root" }]);
 const visibility = signal<ColumnVisibility>("all");
-const set = ({ columnVisibility }: { columnVisibility: ColumnVisibility }) =>
-  visibility.set(columnVisibility);
+const set = (columnVisibility: ColumnVisibility) => visibility.set(columnVisibility);
 
 function App() {
   return (

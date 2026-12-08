@@ -58,7 +58,7 @@ function App() {
             <Calendar
               value={day()}
               firstDayOfWeek={week() === "Sunday" ? 0 : 1}
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 const next = typeof value === "string" ? value : (value?.[0] ?? null);
                 day.set(next);
                 log(`Day → ${next ?? "cleared"}`);
@@ -70,7 +70,7 @@ function App() {
               range
               value={range()}
               firstDayOfWeek={week() === "Sunday" ? 0 : 1}
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 const next = Array.isArray(value) ? value : [value, null];
                 range.set([next[0] ?? null, next[1] ?? null]);
                 log(`Range → ${JSON.stringify(next)}`);

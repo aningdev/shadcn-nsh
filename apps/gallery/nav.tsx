@@ -63,7 +63,7 @@ function NavPage() {
       </Panel>
       <Panel title="Accordion">
         <Row label="single">
-          <Accordion style={fill} value={open()} onChange={({ value }) => open.set(value)}>
+          <Accordion style={fill} value={open()} onValueChange={(value) => open.set(value)}>
             <AccordionItem value="ship">
               <AccordionHeader>
                 <AccordionTrigger>Shipping</AccordionTrigger>

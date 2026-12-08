@@ -48,7 +48,7 @@ function App() {
         <ButtonGroupSeparator testID="separator" />
         <Button>Two</Button>
       </ButtonGroup>
-      <Accordion value={open()} onChange={({ value }) => open.set(value)}>
+      <Accordion value={open()} onValueChange={(value) => open.set(value)}>
         <AccordionItem value="row">
           <AccordionHeader>
             <AccordionTrigger first disabled={off()}>

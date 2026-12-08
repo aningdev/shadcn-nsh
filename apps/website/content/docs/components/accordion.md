@@ -100,10 +100,11 @@ item's `disabled` already does that for the header's trigger).
 
 ### Controlled
 
-`value` is the open items; `onChange` reports the next list.
+`value` is the open items; `onValueChange` reports the next list, with `details`
+(`reason: "none"`: `nsh/base` carries no reason for a disclosure).
 
 ```tsx
-<Accordion value={open()} onChange={({ value }) => open.set(value)}>
+<Accordion value={open()} onValueChange={(value) => open.set(value)}>
   <AccordionItem value="shipping">
     <AccordionHeader>
       <AccordionTrigger first>How long does shipping take?</AccordionTrigger>
@@ -126,6 +127,16 @@ Uses the internal disclosure look, `DisclosureChevron`, and `disclosurePanel` fr
 | `AccordionItem`    | —                                        | One section.                                                |
 | `AccordionPanel`   | `reveal` (on by default), `start`, `end` | Revealed content, in `disclosurePanel` padding.             |
 | `AccordionTrigger` | `first`, `start`, `disabled`             | The title row, with a chevron that turns as the item opens. |
+
+### Accordion
+
+<!-- api:Accordion -->
+
+| Prop            | Type                                                | Default |
+| --------------- | --------------------------------------------------- | ------- |
+| `onValueChange` | `(value: string[], details: ChangeDetails) => void` |         |
+
+<!-- /api -->
 
 ### AccordionTrigger
 

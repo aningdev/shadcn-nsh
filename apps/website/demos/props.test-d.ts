@@ -279,7 +279,7 @@ type KeepsBase<Base, Shell, Dropped extends PropertyKey> = [
   : false;
 
 /** `AccordionProps`. */
-type _accordion = Assert<KeepsBase<BaseAccordionProps, AccordionProps, never>>;
+type _accordion = Assert<KeepsBase<BaseAccordionProps, AccordionProps, "onChange">>;
 /** `AccordionItemProps`. */
 type _accordionItem = Assert<KeepsBase<BaseAccordionItemProps, AccordionItemProps, never>>;
 /** `AccordionHeaderProps`. */
@@ -320,9 +320,9 @@ type _roundButton = Assert<
 /** `BreadcrumbLinkProps` — `nsh/base`'s Link is the step; `children` is the step's own name. */
 type _breadcrumbLink = Assert<KeepsBase<BaseLinkProps, BreadcrumbLinkProps, "children">>;
 /** `CalendarProps`. */
-type _calendar = Assert<KeepsBase<BaseCalendarProps, CalendarProps, never>>;
+type _calendar = Assert<KeepsBase<BaseCalendarProps, CalendarProps, "onChange" | "onChangeStart">>;
 /** `CarouselProps`. */
-type _carousel = Assert<KeepsBase<BaseCarouselProps, CarouselProps, never>>;
+type _carousel = Assert<KeepsBase<BaseCarouselProps, CarouselProps, "onChange">>;
 /** `CarouselContentProps`. */
 type _carouselContent = Assert<KeepsBase<BaseCarouselContentProps, CarouselContentProps, never>>;
 /** `CarouselItemProps`. */
@@ -424,7 +424,7 @@ type _dialogContent = Assert<
   >
 >;
 /** `DiffViewProps`. */
-type _diffView = Assert<KeepsBase<BaseDiffViewProps, DiffViewProps, never>>;
+type _diffView = Assert<KeepsBase<BaseDiffViewProps, DiffViewProps, "onChange">>;
 /** `DockAreaProps`. */
 type _dockArea = Assert<KeepsBase<BaseDockAreaProps, DockAreaProps, never>>;
 /** `EditorProps`. */
@@ -551,7 +551,7 @@ type _sheetContent = Assert<
 /** `SliderProps`. */
 type _slider = Assert<KeepsBase<BaseSliderProps, SliderProps, "onChange" | "onChangeEnd">>;
 /** `SplitViewProps`. */
-type _splitView = Assert<KeepsBase<BaseSplitViewProps, SplitViewProps, never>>;
+type _splitView = Assert<KeepsBase<BaseSplitViewProps, SplitViewProps, "onColumnVisibilityChange">>;
 /** `SplitViewColumnProps` — the column page keeps `nsh/base`'s NavPage. */
 type _splitViewColumn = Assert<KeepsBase<BaseNavPageProps, SplitViewColumnProps, never>>;
 /** `SwitchProps`. */

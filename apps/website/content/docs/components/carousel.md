@@ -64,7 +64,7 @@ Carousel
 ### Slides
 
 ```tsx
-<Carousel index={index()} onChange={({ index }) => setIndex(index)} accessibilityLabel="Photos">
+<Carousel index={index()} onChange={setIndex} accessibilityLabel="Photos">
   <CarouselContent style={{ height: 120 }}>
     <CarouselItem>
       <Text>Harbor</Text>
@@ -113,7 +113,7 @@ per-theme form to follow. Each arrow shows its name as a tooltip on hover and ke
 ### Pagination
 
 The indicator travels to `index`; each item shows the `CarouselDot` you give it. The carousel keeps
-the slide shown to itself (`nsh/base` only reports it through `onChange`), so an item with no child
+the slide shown to itself (`nsh/base` only reports it through `onChange(index, details)`), so an item with no child
 draws nothing: pass the dot, and tell it which slide it is on.
 
 ```tsx
@@ -185,7 +185,7 @@ const roll = rotation(3, 4000);
     looping
     index={roll.index()}
     accessibilityLabel="Announcements"
-    onChange={({ index }) => roll.index.set(index)}
+    onChange={(next) => roll.index.set(next)}
     {...roll.carousel}
   >
     <CarouselContent>{/* the announcements */}</CarouselContent>
@@ -218,3 +218,13 @@ const roll = rotation(3, 4000);
 | `CarouselPagination`     | —                                                 | The dot row, with the pill that travels to the slide shown.                                  |
 | `CarouselPaginationItem` | `children` (a `CarouselDot`; nothing without one) | One slide's dot, named `Slide 1`, `Slide 2`, …                                               |
 | `CarouselDot`            | `selected`                                        | A quiet circle that brightens under the pointer and hides under the pill on the slide shown. |
+
+### Carousel
+
+<!-- api:Carousel -->
+
+| Prop       | Type                                              | Default |
+| ---------- | ------------------------------------------------- | ------- |
+| `onChange` | `(index: number, details: ChangeDetails) => void` |         |
+
+<!-- /api -->

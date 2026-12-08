@@ -40,13 +40,13 @@ function App() {
       <Calendar
         value={day()}
         disabledMatcher={(date) => date === "2026-03-16"}
-        onChange={({ value }) => day.set(typeof value === "string" ? value : "none")}
+        onValueChange={(value) => day.set(typeof value === "string" ? value : "none")}
       />
       <Text>day={day()}</Text>
       <Calendar
         range
         defaultValue={["2026-04-10", "2026-04-12"]}
-        onChange={({ value }) =>
+        onValueChange={(value) =>
           range.set(Array.isArray(value) ? `${value[0] ?? ""}..${value[1] ?? ""}` : "none")
         }
         // The library's day, and a probe that shows while the day is in a previewed range's

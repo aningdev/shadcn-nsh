@@ -52,7 +52,7 @@ function App() {
       </Tabs>
       <Accordion
         value={answer() ? ["answer"] : []}
-        onChange={({ value }) => answer.set(value.includes("answer"))}
+        onValueChange={(value) => answer.set(value.includes("answer"))}
       >
         <AccordionItem value="answer">
           <AccordionHeader>

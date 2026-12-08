@@ -1027,6 +1027,7 @@
         "icons",
         "motion",
         "sizes",
+        "state",
         "theme",
         "utils"
       ],
@@ -1094,7 +1095,15 @@
       "type": "registry:ui",
       "title": "Accordion",
       "description": "List rows that reveal panels with a turning chevron.",
-      "registryDependencies": ["disclosure", "feedback", "rows", "sizes", "theme", "utils"],
+      "registryDependencies": [
+        "disclosure",
+        "feedback",
+        "rows",
+        "sizes",
+        "state",
+        "theme",
+        "utils"
+      ],
       "files": [
         {
           "path": "packages/ui/accordion.tsx",
@@ -1122,7 +1131,16 @@
       "type": "registry:ui",
       "title": "Carousel",
       "description": "Snapping slides with round arrows and a traveling dot pill.",
-      "registryDependencies": ["feedback", "i18n", "icons", "motion", "surface", "theme", "utils"],
+      "registryDependencies": [
+        "feedback",
+        "i18n",
+        "icons",
+        "motion",
+        "state",
+        "surface",
+        "theme",
+        "utils"
+      ],
       "files": [
         {
           "path": "packages/ui/carousel.tsx",
@@ -1366,7 +1384,7 @@
       "type": "registry:ui",
       "title": "DiffView",
       "description": "Up/down tints for additions and deletions, with hunk actions.",
-      "registryDependencies": ["button", "i18n", "icons", "theme", "utils"],
+      "registryDependencies": ["button", "i18n", "icons", "state", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/diff-view.tsx",
@@ -1755,7 +1773,7 @@
       "type": "registry:ui",
       "title": "SplitView",
       "description": "Columns of navigation stacks, with the column header and the sidebar button in the theme's look.",
-      "registryDependencies": ["icons", "surface", "theme", "tooltip", "utils"],
+      "registryDependencies": ["icons", "state", "surface", "theme", "tooltip", "utils"],
       "files": [
         {
           "path": "packages/ui/split-view.tsx",
@@ -1848,7 +1866,7 @@
       "type": "registry:ui",
       "title": "CollapsingHeader",
       "description": "A page's header that shrinks into a bar as the page scrolls, its picture sliding under the title.",
-      "registryDependencies": ["sizes", "theme", "utils"],
+      "registryDependencies": ["sizes", "state", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/collapsing-header.tsx",

@@ -13,7 +13,7 @@ function App() {
   const open = signal<string[]>([]);
   return (
     <View>
-      <Accordion value={open()} onChange={({ value }) => open.set(value)}>
+      <Accordion value={open()} onValueChange={(value) => open.set(value)}>
         <AccordionItem value="rich">
           <AccordionHeader>
             <AccordionTrigger first>

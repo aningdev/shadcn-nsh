@@ -210,12 +210,12 @@ prop of View passes through, and `style` goes over the look's. `CollapsingHeader
 
 <!-- api:CollapsingHeader -->
 
-| Prop              | Type                                         | Default |
-| ----------------- | -------------------------------------------- | ------- |
-| `scroll`          | `AnimatedValue`                              |         |
-| `expandedHeight`  | `number`                                     |         |
-| `collapsedHeight` | `number`                                     |         |
-| `onHeightsChange` | `(heights: CollapsingHeaderHeights) => void` |         |
+| Prop              | Type                                                                 | Default |
+| ----------------- | -------------------------------------------------------------------- | ------- |
+| `scroll`          | `AnimatedValue`                                                      |         |
+| `expandedHeight`  | `number`                                                             |         |
+| `collapsedHeight` | `number`                                                             |         |
+| `onHeightsChange` | `(heights: CollapsingHeaderHeights, details: ChangeDetails) => void` |         |
 
 <!-- /api -->
 
@@ -227,7 +227,8 @@ motion drops the picture's travel and its stretch; the cover, the title and the 
 follow the scroll, since they are the collapse itself.
 
 `onHeightsChange` reports the heights the header draws — `open`, `bar` and the `range` it
-collapses over — once, when the header is made. A terminal rounds them to whole rows, so a list
+collapses over — once, when the header is made, with `details` (`reason: "none"`: it is made, not
+changed). A terminal rounds them to whole rows, so a list
 sticking its headings under the bar takes the reported `bar` for its `stickyHeaderOffset`. The
 header's parts are the whole drawing: an app that needs another look builds it from the theme's
 `surface("accent")` and its `ink`, `font` and `density` roles.

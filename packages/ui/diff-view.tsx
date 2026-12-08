@@ -5,6 +5,7 @@ import type { StyleProp, TextStyle, ViewStyle } from "nsh";
 import { split, Text, View } from "nsh";
 import {
   DiffView as BaseDiffView,
+  type DiffChange,
   type DiffViewClasses,
   type DiffViewProps as BaseDiffViewProps,
   type DiffViewStyles,
@@ -14,16 +15,24 @@ import { t } from "nsh/i18n";
 /** A diff's added and removed line counts, from `nsh/base`. */
 export type { DiffStats } from "nsh/base";
 
+/** One change of a diff, from `nsh/base`. */
+export type { DiffChange } from "nsh/base";
+
 /** A diff view's ref, from `nsh/base`. */
 export type { DiffViewRef } from "nsh/base";
 
 import { alpha, colors, isDark, terminal, toneColor, type Tone } from "../theme";
 import { Button, buttonGlyph, buttonLabel, type ButtonVariant } from "./button";
 import { Check, Icon, Undo2, type IconNode } from "./lib/icons";
+import { baseChange, type ChangeDetails } from "./lib/state";
 import { inkClass, joinClass, lookClasses, read, type Live } from "./lib/utils";
 
 /** Theme layer on `nsh/base` DiffView. Diffing stays in base. */
-export type DiffViewProps = BaseDiffViewProps;
+export type DiffViewProps = Omit<BaseDiffViewProps, "onChange"> & {
+  /** A change was reverted or kept: the texts now, as `oldValue` and `newValue`; `details` says
+   * how (`reason: "none"`: `nsh/base` carries no reason for the press). */
+  onChange?: (change: DiffChange, details: ChangeDetails) => void;
+};
 
 /**
  * A `DiffView`'s actions on a change (what `renderHunkActions` returns):
@@ -53,12 +62,13 @@ export type { DiffViewStyles };
 
 /** Two texts, or a patch. `classes` and `styles` override the diff look part by part. */
 export function DiffView(props: DiffViewProps) {
-  const [, rest] = split(props, ["styles", "class", "classList", "style"]);
+  const [, rest] = split(props, ["styles", "class", "classList", "style", "onChange"]);
   // The look is made in the JSX, not in the body: its getters then read the theme where the
   // view reads them, so a page that starts in light and switches to dark draws the dark tints.
   return (
     <BaseDiffView
       {...rest}
+      onChange={(event) => props.onChange?.(event.change, baseChange())}
       class={props.class}
       classList={props.classList}
       style={props.style}

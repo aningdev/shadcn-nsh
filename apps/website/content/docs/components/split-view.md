@@ -42,7 +42,7 @@ const note = createNavStack(["note"]);
 <SplitView
   style={{ flex: 1 }}
   columnVisibility={visibility()}
-  onColumnVisibilityChange={({ columnVisibility }) => visibility.set(columnVisibility)}
+  onColumnVisibilityChange={(columnVisibility) => visibility.set(columnVisibility)}
   sidebar={
     <NavStack state={folders}>
       {() => <SplitViewSidebar title="Folders">{/* the folders */}</SplitViewSidebar>}
@@ -56,7 +56,7 @@ const note = createNavStack(["note"]);
           leading={
             <SplitViewTrigger
               columnVisibility={visibility()}
-              onColumnVisibilityChange={({ columnVisibility }) => visibility.set(columnVisibility)}
+              onColumnVisibilityChange={(columnVisibility) => visibility.set(columnVisibility)}
             />
           }
         >
@@ -111,7 +111,7 @@ Each column is a stack of its own, so pushing a page in the detail leaves the si
   leading={
     <SplitViewTrigger
       columnVisibility={visibility()}
-      onColumnVisibilityChange={({ columnVisibility }) => visibility.set(columnVisibility)}
+      onColumnVisibilityChange={(columnVisibility) => visibility.set(columnVisibility)}
     />
   }
 >
@@ -142,14 +142,14 @@ const compact = () => horizontalSizeClass() === "compact";
 
 ### Controlled
 
-`columnVisibility` is the app's. `"automatic"` (the view's own starting value, when the prop is left out) shows every column except where iPadOS decides, and the sidebar where the room is compact. `"all"`, `"doubleColumn"` and `"detailOnly"` are the other values. `onColumnVisibilityChange` reports what the user or the system shows instead — the sidebar button, a swipe from the edge, going back from a column's first page on a phone.
+`columnVisibility` is the app's. `"automatic"` (the view's own starting value, when the prop is left out) shows every column except where iPadOS decides, and the sidebar where the room is compact. `"all"`, `"doubleColumn"` and `"detailOnly"` are the other values. `onColumnVisibilityChange` reports what the user or the system shows instead — the sidebar button, a swipe from the edge, going back from a column's first page on a phone: `onColumnVisibilityChange(columnVisibility, details)`, with `details.reason` `"none"` (the press is the only way it changes).
 
 ```tsx
 const visibility = signal<ColumnVisibility>("all");
 
 <SplitView
   columnVisibility={visibility()}
-  onColumnVisibilityChange={({ columnVisibility }) => visibility.set(columnVisibility)}
+  onColumnVisibilityChange={(columnVisibility) => visibility.set(columnVisibility)}
   sidebar={sidebar}
   detail={detail}
 />;
@@ -167,6 +167,16 @@ const visibility = signal<ColumnVisibility>("all");
 | `SplitViewDetail`  | `title`, `leading`, `trailing`, `header`                                                  | The detail's page: the page's fill                                                                    |
 | `SplitViewHeader`  | `column`, `title`, `leading`, `trailing`, and every view prop                             | The bar a desktop draws. `header` on a column page replaces it                                        |
 | `SplitViewTrigger` | `columnVisibility`, `onColumnVisibilityChange`, `accessibilityLabel`, and every view prop | The sidebar button. A press reports `"detailOnly"` (two columns), `"doubleColumn"` (three) or `"all"` |
+
+### SplitView
+
+<!-- api:SplitView -->
+
+| Prop                       | Type                                                                   | Default |
+| -------------------------- | ---------------------------------------------------------------------- | ------- |
+| `onColumnVisibilityChange` | `(columnVisibility: ColumnVisibility, details: ChangeDetails) => void` |         |
+
+<!-- /api -->
 
 ### SplitViewColumn
 
@@ -196,12 +206,12 @@ const visibility = signal<ColumnVisibility>("all");
 
 <!-- api:SplitViewTrigger -->
 
-| Prop                       | Type                                                      | Default |
-| -------------------------- | --------------------------------------------------------- | ------- |
-| `columnVisibility`         | `ColumnVisibility`                                        |         |
-| `onColumnVisibilityChange` | `(event: { columnVisibility: ColumnVisibility }) => void` |         |
-| `onPress`                  | `() => void`                                              |         |
-| `accessibilityLabel`       | `string`                                                  |         |
+| Prop                       | Type                                                                   | Default |
+| -------------------------- | ---------------------------------------------------------------------- | ------- |
+| `columnVisibility`         | `ColumnVisibility`                                                     |         |
+| `onColumnVisibilityChange` | `(columnVisibility: ColumnVisibility, details: ChangeDetails) => void` |         |
+| `onPress`                  | `() => void`                                                           |         |
+| `accessibilityLabel`       | `string`                                                               |         |
 
 <!-- /api -->
 
