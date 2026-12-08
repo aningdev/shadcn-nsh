@@ -32,14 +32,14 @@ import { SystemSwitch } from "@/components/ui/system-switch";
 ```
 
 ```tsx
-<SystemSwitch checked={on()} onChange={({ checked }) => on.set(checked)}>
+<SystemSwitch checked={on()} onCheckedChange={(checked) => on.set(checked)}>
   Wi-Fi
 </SystemSwitch>
 ```
 
 Which control is drawn is decided once, when the module is first read: `platform.os` is `ios` or `android` and `nsh-system-controls` draws the platform's switch; on macOS, Windows, Linux and the web it is `null` and the library's `Switch` is drawn instead. An app writes one import and one set of props, and the phone has the system's switch.
 
-The props are the library [`Switch`](/docs/components/switch)'s, so the same code with either import behaves the same. The contract is the system's too — `checked` in, `onChange({ checked })` out — so a value the app holds never needs translating per platform.
+The props are the library [`Switch`](/docs/components/switch)'s, so the same code with either import behaves the same. The contract is the system's too — `checked` in, `onCheckedChange(checked, details)` out — so a value the app holds never needs translating per platform.
 
 ## Examples
 
@@ -48,8 +48,8 @@ The props are the library [`Switch`](/docs/components/switch)'s, so the same cod
 `size` is the library's: `sm` and `default` change the drawn switch's geometry. The platform's switch has one size, and ignores it.
 
 ```tsx
-<SystemSwitch size="sm" checked={on()} onChange={({ checked }) => on.set(checked)} />
-<SystemSwitch size="default" checked={on()} onChange={({ checked }) => on.set(checked)} />
+<SystemSwitch size="sm" checked={on()} onCheckedChange={(checked) => on.set(checked)} />
+<SystemSwitch size="default" checked={on()} onCheckedChange={(checked) => on.set(checked)} />
 ```
 
 ### Disabled and checked
@@ -57,7 +57,7 @@ The props are the library [`Switch`](/docs/components/switch)'s, so the same cod
 `checked` and `disabled` reach the platform's control as they are.
 
 ```tsx
-<SystemSwitch checked={wifi()} onChange={({ checked }) => wifi.set(checked)} />
+<SystemSwitch checked={wifi()} onCheckedChange={(checked) => wifi.set(checked)} />
 <SystemSwitch checked={false} disabled>
   Ask to join networks
 </SystemSwitch>
@@ -76,7 +76,7 @@ The row is a `Field` in a row, and the switch carries its name, as with the libr
   <SystemSwitch
     accessibilityLabel="Wi-Fi"
     checked={wifi()}
-    onChange={({ checked }) => wifi.set(checked)}
+    onCheckedChange={(checked) => wifi.set(checked)}
   />
 </Field>
 ```
@@ -89,17 +89,17 @@ With no children the drawn switch is the whole control, and the platform's switc
 <SystemSwitch
   accessibilityLabel="Bluetooth"
   checked={bluetooth()}
-  onChange={({ checked }) => bluetooth.set(checked)}
+  onCheckedChange={(checked) => bluetooth.set(checked)}
 />
 ```
 
 ## API
 
-| Part           | Props                                                                                                                                  | Description                                                                     |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `SystemSwitch` | every [`Switch`](/docs/components/switch) prop: `checked`, `disabled`, `children`, `size`, `invalid`, `accessibilityLabel`, `onChange` | An on / off switch: the platform's on iOS and Android, this library's elsewhere |
+| Part           | Props                                                                                                                                                           | Description                                                                     |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `SystemSwitch` | every [`Switch`](/docs/components/switch) prop: `checked`, `disabled`, `children`, `size`, `invalid`, `accessibilityLabel`, `onCheckedChange(checked, details)` | An on / off switch: the platform's on iOS and Android, this library's elsewhere |
 
-What the platform's switch honors is `checked`, `disabled`, `accessibilityLabel`, `accessibilityHint`, `accessibilityDescribedBy`, `onChange` and the host props (`style`, `class`, `testID`). The rest — `children`, `size`, `invalid`, `trackClass`, `trackStyle`, `thumbClass`, `thumbStyle`, `hitSlop`, `checkedStyle`, `focusVisibleStyle`, `disabledStyle` — draw the library's switch and are ignored where the platform draws its own. A screen with two platforms therefore styles the row, not the switch, and keeps a name in `accessibilityLabel`.
+What the platform's switch honors is `checked`, `disabled`, `accessibilityLabel`, `accessibilityHint`, `accessibilityDescribedBy`, `onCheckedChange` and the host props (`style`, `class`, `testID`). The rest — `children`, `size`, `invalid`, `trackClass`, `trackStyle`, `thumbClass`, `thumbStyle`, `hitSlop`, `checkedStyle`, `focusVisibleStyle`, `disabledStyle` — draw the library's switch and are ignored where the platform draws its own. A screen with two platforms therefore styles the row, not the switch, and keeps a name in `accessibilityLabel`.
 
 ### SystemSwitch
 

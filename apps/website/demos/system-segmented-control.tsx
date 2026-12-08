@@ -27,11 +27,9 @@ function App() {
   const section = signal("week");
   const filter = signal("all");
   const events = signal<string[]>([]);
-  const log =
-    (name: string) =>
-    ({ value }: { value: string }) => {
-      events.set([`${name} → ${value}`, ...events()].slice(0, 3));
-    };
+  const log = (name: string) => (value: string) => {
+    events.set([`${name} → ${value}`, ...events()].slice(0, 3));
+  };
 
   return (
     <DemoPage title="SystemSegmentedControl">
@@ -48,7 +46,7 @@ function App() {
                 {`section ${section()} · filter ${filter()}`}
               </Text>
             </Panel>
-            <Log title="onChange({ value })" lines={events()} />
+            <Log title="onValueChange(value)" lines={events()} />
           </>
         }
       >
@@ -56,9 +54,9 @@ function App() {
           <SystemSegmentedControl
             items={SECTIONS}
             value={section()}
-            onChange={(event) => {
-              section.set(event.value);
-              log("section")(event);
+            onValueChange={(value) => {
+              section.set(value);
+              log("section")(value);
             }}
           />
         </DemoSection>
@@ -68,9 +66,9 @@ function App() {
             <SystemSegmentedControl
               items={FILTERS}
               value={filter()}
-              onChange={(event) => {
-                filter.set(event.value);
-                log("filter")(event);
+              onValueChange={(value) => {
+                filter.set(value);
+                log("filter")(value);
               }}
             />
           </DemoSection>

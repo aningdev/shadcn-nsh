@@ -18,7 +18,7 @@ import { Volume1, Volume2 } from "lucide";
 import { signal, Text, View, type ViewStyle } from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import { Slider } from "@/packages/ui/slider";
+import { Slider, SliderValue } from "@/packages/ui/slider";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { Caption, DemoCard, DemoPage } from "../kit";
@@ -132,8 +132,8 @@ export function SliderDemo() {
                 value={volume()}
                 step={5}
                 accessibilityLabel="Volume"
-                onChange={({ value }) => volume.set(value as number)}
-                onChangeEnd={({ value }) => last.set(`Volume: ${String(value)}`)}
+                onValueChange={(value) => volume.set(value as number)}
+                onValueCommit={(value) => last.set(`Volume: ${String(value)}`)}
                 disabled={muted()}
                 style={{ flex: 1 }}
               />
@@ -205,8 +205,8 @@ export function SliderDemo() {
               step={10}
               startAccessibilityLabel="Minimum price"
               accessibilityLabel="Maximum price"
-              onChange={({ value }) => price.set(value as [number, number])}
-              onChangeEnd={({ value }) =>
+              onValueChange={(value) => price.set(value as [number, number])}
+              onValueCommit={(value) =>
                 last.set(`Price: ${(value as [number, number]).join(" to ")}`)
               }
             />
@@ -229,7 +229,7 @@ export function SliderDemo() {
           </Text>
           <Tabs
             value={preset()}
-            onChange={({ value: name }) => {
+            onValueChange={(name) => {
               const next = name as Preset;
               preset.set(next);
               PRESETS[next].forEach((v, i) => bands[i].set(v));
@@ -252,15 +252,16 @@ export function SliderDemo() {
                   min={-12}
                   max={12}
                   axis="vertical"
-                  showValue={db}
                   accessibilityLabel={`${name()} band`}
-                  onChange={({ value }) => {
+                  onValueChange={(value) => {
                     bands[i()].set(value as number);
                     preset.set("Flat");
                   }}
-                  onChangeEnd={({ value }) => last.set(`${name()}: ${String(value)} dB`)}
+                  onValueCommit={(value) => last.set(`${name()}: ${String(value)} dB`)}
                   rangeStyle={litBand(bands[i()]())}
-                />
+                >
+                  <SliderValue format={db} />
+                </Slider>
                 <Text style={{ fontSize: controlSize.detail, color: colors.mutedForeground }}>
                   {name()}
                 </Text>

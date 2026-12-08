@@ -28,7 +28,7 @@ import { Switch } from "@/components/ui/switch";
 ```
 
 ```tsx
-<Switch checked={on()} onChange={({ checked }) => on.set(checked)}>
+<Switch checked={on()} onCheckedChange={(checked) => on.set(checked)}>
   Wi-Fi
 </Switch>
 ```
@@ -45,8 +45,8 @@ Where `nsh/mobile` haptics are available, a user change plays the platform's sel
 `size` switches between the theme's standard (`default`) and compact (`sm`) switch geometry in `switch.*` and `switch.small.*` (with pointer vs touch scales applied automatically via the active input `tier`; WinUI 3 uses `44 × 22` / `sm 36 × 18` on touch).
 
 ```tsx
-<Switch size="sm" checked={on()} onChange={({ checked }) => on.set(checked)} />
-<Switch size="default" checked={on()} onChange={({ checked }) => on.set(checked)} />
+<Switch size="sm" checked={on()} onCheckedChange={(checked) => on.set(checked)} />
+<Switch size="default" checked={on()} onCheckedChange={(checked) => on.set(checked)} />
 ```
 
 ### Disabled
@@ -64,7 +64,7 @@ A row with its label is the target: put the label in `children` and let `listRow
 ```tsx
 <Switch
   checked={wifi()}
-  onChange={({ checked }) => wifi.set(checked)}
+  onCheckedChange={(checked) => wifi.set(checked)}
   {...listRow({ first: true, style: { flexDirection: "row-reverse" } })}
 >
   <RowDivider show={false} />
@@ -88,7 +88,7 @@ the control leaves, and the switch sits after them.
   <Switch
     accessibilityLabel="Extract text from images"
     checked={extract()}
-    onChange={({ checked }) => extract.set(checked)}
+    onCheckedChange={(checked) => extract.set(checked)}
   />
 </Field>
 ```
@@ -114,7 +114,7 @@ is already at least that wide, so the hit slop only fills the height.
 <Switch
   accessibilityLabel="Bluetooth"
   checked={bluetooth()}
-  onChange={({ checked }) => bluetooth.set(checked)}
+  onCheckedChange={(checked) => bluetooth.set(checked)}
 />
 ```
 
@@ -122,22 +122,23 @@ is already at least that wide, so the hit slop only fills the height.
 
 Every prop of [`nsh/base` Switch](https://nsh.dev/elements/switch) passes through. `trackClass`, `trackStyle` and `thumbStyle` go over the look's.
 
-`Switch` is controlled only (nsh/base): there is no `defaultChecked`, so the app owns `checked` and passes back what `onChange({ checked })` reports.
+`Switch` is controlled only (nsh/base): there is no `defaultChecked`, so the app owns `checked` and passes back what `onCheckedChange(checked, details)` reports; `details.reason` says why.
 
-| Part     | Props                                                                                                                                    | Description                                                                                                                       |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `Switch` | `id`: `string`, `checked`, `onChange`, `size`, `disabled`, `children`, `accessibilityLabel`, `hitSlop`, and every `nsh/base` Switch prop | An on / off switch; alone it fills the touch target's height with a hit slop, with children it is a row whose label is the target |
+| Part     | Props                                                                                                                                                             | Description                                                                                                                       |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `Switch` | `id`: `string`, `checked`, `onCheckedChange(checked, details)`, `size`, `disabled`, `children`, `accessibilityLabel`, `hitSlop`, and every `nsh/base` Switch prop | An on / off switch; alone it fills the touch target's height with a hit slop, with children it is a row whose label is the target |
 
 ### Switch
 
 <!-- api:Switch -->
 
-| Prop       | Type                    | Default     |
-| ---------- | ----------------------- | ----------- |
-| `id`       | `string`                |             |
-| `size`     | `"sm" \| "default"`     | `"default"` |
-| `children` | `string \| JSX.Element` |             |
-| `invalid`  | `boolean`               | `false`     |
+| Prop              | Type                                                 | Default     |
+| ----------------- | ---------------------------------------------------- | ----------- |
+| `id`              | `string`                                             |             |
+| `size`            | `"sm" \| "default"`                                  | `"default"` |
+| `children`        | `string \| JSX.Element`                              |             |
+| `onCheckedChange` | `(checked: boolean, details: ChangeDetails) => void` |             |
+| `invalid`         | `boolean`                                            | `false`     |
 
 <!-- /api -->
 

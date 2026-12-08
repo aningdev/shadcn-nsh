@@ -41,10 +41,11 @@ function App() {
   const price = signal(227.52);
   const events = signal<string[]>([]);
   let timer: ReturnType<typeof setInterval> | undefined;
-  const log = (name: string) => (open: boolean, details: { reason: PopoverOpenChangeReason }) =>
-    events.set(
-      [`${name} ${open ? "opened" : "closed"} · ${details.reason}`, ...events()].slice(0, 6),
-    );
+  const log =
+    (name: string) => (open: boolean, details: { reason: PopoverOpenChangeReason | "none" }) =>
+      events.set(
+        [`${name} ${open ? "opened" : "closed"} · ${details.reason}`, ...events()].slice(0, 6),
+      );
   const hoverProps = () => ({
     openOnHover: true,
     openDelay: openDelay(),

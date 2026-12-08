@@ -416,7 +416,7 @@ export function Chips<T extends string | number>(props: {
                     size="sm"
                     text
                     pressed={props.value === option()}
-                    onChange={() => props.onChange(option())}
+                    onPressedChange={() => props.onChange(option())}
                   >
                     {String(option())}
                   </Toggle>
@@ -442,7 +442,7 @@ function GallerySegmented(props: {
   fill?: boolean;
 }) {
   return (
-    <TabsRoot value={props.value} onChange={({ value }) => props.onChange(value)}>
+    <TabsRoot value={props.value} onValueChange={(value) => props.onChange(value)}>
       <TabsList size={props.size} fill={props.fill}>
         <Each of={props.options} key={(option) => option.value}>
           {(option) => (

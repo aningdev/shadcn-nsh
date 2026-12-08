@@ -5,7 +5,7 @@
 import type { JSX } from "nsh";
 import { mount, signal, Text, View } from "nsh";
 
-import { Slider, type SliderValue } from "@/packages/ui/slider";
+import { Slider, SliderValue, type SliderValue as SliderNumber } from "@/packages/ui/slider";
 
 import { DemoPage, RowLabel } from "./kit";
 import { controlSize, sectionSurface } from "./look";
@@ -52,10 +52,8 @@ function App() {
   const price = signal<[number, number]>([200, 800]);
   const bands = [signal(0), signal(3), signal(-2)];
   const events = signal<string[]>([]);
-  const log =
-    (name: string) =>
-    ({ value: next }: { value: SliderValue }) =>
-      events.set([`${name} → ${show(next)}`, ...events()].slice(0, 5));
+  const log = (name: string) => (next: SliderNumber) =>
+    events.set([`${name} → ${show(next)}`, ...events()].slice(0, 5));
   return (
     <DemoPage title="Slider">
       <Text style={{ color: ui().muted }}>
@@ -76,7 +74,7 @@ function App() {
                 {`bands ${bands.map((band) => band()).join(" / ")}`}
               </Text>
             </Panel>
-            <Log title="onChangeEnd({ value })" lines={events()} minHeight={92} />
+            <Log title="onValueCommit(value)" lines={events()} minHeight={92} />
           </>
         }
       >
@@ -84,18 +82,19 @@ function App() {
           <Row first label="Option strength">
             <Slider
               value={strength()}
-              onChange={({ value }) => strength.set(value as number)}
-              onChangeEnd={log("strength")}
+              onValueChange={(value) => strength.set(value as number)}
+              onValueCommit={log("strength")}
               accessibilityLabel="Option strength"
-              showValue={(value) => `${value}%`}
-            />
+            >
+              <SliderValue format={(value) => `${value}%`} />
+            </Slider>
           </Row>
           <Row label="Playback position" value={`${clock(position())} / ${clock(LENGTH)}`}>
             <Slider
               value={position()}
               max={LENGTH}
-              onChange={({ value }) => position.set(value as number)}
-              onChangeEnd={log("position")}
+              onValueChange={(value) => position.set(value as number)}
+              onValueCommit={log("position")}
               accessibilityLabel="Playback position"
             />
           </Row>
@@ -105,19 +104,16 @@ function App() {
               min={0}
               max={1000}
               step={10}
-              onChange={({ value }) => price.set(value as [number, number])}
-              onChangeEnd={log("price")}
+              onValueChange={(value) => price.set(value as [number, number])}
+              onValueCommit={log("price")}
               startAccessibilityLabel="Minimum price"
               accessibilityLabel="Maximum price"
             />
           </Row>
           <Row label="Locked intensity">
-            <Slider
-              value={72}
-              disabled
-              accessibilityLabel="Locked intensity"
-              showValue={(value) => `${value}%`}
-            />
+            <Slider value={72} disabled accessibilityLabel="Locked intensity">
+              <SliderValue format={(value) => `${value}%`} />
+            </Slider>
           </Row>
           <Row label="Equalizer" value="dB">
             <View class="flex-row justify-around pt-1">
@@ -128,8 +124,8 @@ function App() {
                     min={-12}
                     max={12}
                     axis="vertical"
-                    onChange={({ value }) => bands[i].set(value as number)}
-                    onChangeEnd={log(name.toLocaleLowerCase())}
+                    onValueChange={(value) => bands[i].set(value as number)}
+                    onValueCommit={log(name.toLocaleLowerCase())}
                     accessibilityLabel={name}
                   />
                   <Text

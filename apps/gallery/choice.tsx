@@ -80,7 +80,7 @@ mount(() => (
           <Checkbox checked>
             <Label>On</Label>
           </Checkbox>
-          <Checkbox indeterminate>
+          <Checkbox checked="indeterminate">
             <Label>Some</Label>
           </Checkbox>
         </Flow>

@@ -1179,7 +1179,7 @@ export function ChatDemo() {
               <View style={{ flex: 1 }}>
                 <Tabs
                   value={engine()}
-                  onChange={({ value: v }) => !streaming() && engine.set(v as Engine)}
+                  onValueChange={(v) => !streaming() && engine.set(v as Engine)}
                 >
                   <TabsList size="sm">
                     <Each of={engines}>

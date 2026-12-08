@@ -403,14 +403,14 @@ function App() {
               <Text style={{ flex: 1, fontSize: 14, color: ui().text }}>In stock only</Text>
               <Switch
                 checked={draft().stock}
-                onChange={({ checked }) => update({ stock: checked })}
+                onCheckedChange={(checked) => update({ stock: checked })}
               />
             </View>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8, height: 40 }}>
               <Text style={{ flex: 1, fontSize: 14, color: ui().text }}>On sale</Text>
               <Switch
                 checked={draft().sale}
-                onChange={({ checked }) => update({ sale: checked })}
+                onCheckedChange={(checked) => update({ sale: checked })}
               />
             </View>
           </View>

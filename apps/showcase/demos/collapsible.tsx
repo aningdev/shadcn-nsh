@@ -187,7 +187,7 @@ function Disclosure(props: { log: (text: string) => void }) {
           <View style={settle(advancedIn)}>
             <Switch
               checked={originals()}
-              onChange={({ checked: on }) => {
+              onCheckedChange={(on) => {
                 originals.set(on);
                 props.log(`Keep originals: ${on ? "on" : "off"}`);
               }}

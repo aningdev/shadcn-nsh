@@ -30,7 +30,9 @@ function App() {
   return (
     <View style={{ padding: 20, gap: 8 }}>
       <Button onPress={() => saved.set(true)}>Save</Button>
-      <Checkbox onChange={({ checked }) => agreed.set(checked)}>Accept the terms</Checkbox>
+      <Checkbox onCheckedChange={(checked) => agreed.set(checked === true)}>
+        Accept the terms
+      </Checkbox>
       <Link href="https://nsh.dev" onOpen={() => followed.set(true)}>
         Follow the docs
       </Link>
@@ -42,7 +44,7 @@ function App() {
           </MenuItem>
         </MenuContent>
       </Menu>
-      <Tabs value={section()} onChange={({ value }) => section.set(value)}>
+      <Tabs value={section()} onValueChange={(value) => section.set(value)}>
         <TabsList variant="default">
           <TabsTrigger value="profile">Profile</TabsTrigger>
           <TabsTrigger value="account">Account</TabsTrigger>

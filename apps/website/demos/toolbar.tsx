@@ -175,7 +175,7 @@ function App() {
               <Toggle
                 pressed={has(m.id)}
                 accessibilityLabel={m.label}
-                onChange={({ pressed }) => {
+                onPressedChange={(pressed) => {
                   on.set(pressed ? [...on(), m.id] : on().filter((x) => x !== m.id));
                   edit(`${m.label}: ${pressed}`);
                 }}
@@ -190,7 +190,7 @@ function App() {
               <Toggle
                 pressed={align() === a.id}
                 accessibilityLabel={a.label}
-                onChange={({ pressed }) => {
+                onPressedChange={(pressed) => {
                   // Exactly one: the pressed alignment stays pressed.
                   if (pressed) align.set(a.id);
                   edit(`${a.label}`);
@@ -213,7 +213,7 @@ function App() {
               <Toggle
                 pressed={tool() === t.id}
                 accessibilityLabel={t.label}
-                onChange={({ pressed }) => {
+                onPressedChange={(pressed) => {
                   if (!pressed) return;
                   tool.set(t.id);
                   log(`Tool: ${t.label}`);
@@ -327,7 +327,7 @@ function App() {
                 <Toggle
                   pressed={marked(m.id)}
                   accessibilityLabel={m.label}
-                  onChange={({ pressed }) =>
+                  onPressedChange={(pressed) =>
                     commit(
                       {
                         marks: pressed
@@ -348,7 +348,7 @@ function App() {
                 <Toggle
                   pressed={doc().align === a.id}
                   accessibilityLabel={a.label}
-                  onChange={({ pressed }) => {
+                  onPressedChange={(pressed) => {
                     // Exactly one: the pressed alignment stays pressed.
                     if (pressed) commit({ align: a.id }, a.label);
                   }}
@@ -492,7 +492,7 @@ function App() {
                     <Toggle
                       pressed={marked(m.id)}
                       accessibilityLabel={m.label}
-                      onChange={({ pressed }) =>
+                      onPressedChange={(pressed) =>
                         commit(
                           {
                             marks: pressed
@@ -523,7 +523,7 @@ function App() {
                     <Toggle
                       pressed={doc().align === a.id}
                       accessibilityLabel={a.label}
-                      onChange={({ pressed }) => {
+                      onPressedChange={(pressed) => {
                         if (pressed) commit({ align: a.id }, a.label);
                       }}
                     >

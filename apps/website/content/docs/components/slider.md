@@ -30,7 +30,7 @@ import { Slider, sliderFill } from "@/components/ui/slider";
 ```tsx
 <Slider
   value={volume()}
-  onChange={({ value }) => volume.set(value as number)}
+  onValueChange={(value) => volume.set(value as number)}
   rangeStyle={sliderFill(0, volume() / 100)}
 />
 ```
@@ -73,7 +73,7 @@ replaces it whole and keeps that place.
 <Slider
   showValue={(value) => `${value}%`}
   value={volume()}
-  onChange={({ value }) => volume.set(value as number)}
+  onValueChange={(value) => volume.set(value as number)}
 />
 ```
 
@@ -83,7 +83,7 @@ replaces it whole and keeps that place.
   valueClass="w-[56px]"
   valueStyle={{ color: colors.mutedForeground }}
   value={volume()}
-  onChange={({ value }) => volume.set(value as number)}
+  onValueChange={(value) => volume.set(value as number)}
 />
 ```
 
@@ -109,22 +109,22 @@ const at = (db + 12) / 24;
 
 ## API
 
-`Slider` is [`nsh/base` Slider](https://nsh.dev/elements/slider) on the theme's slider recipe, with `sliderFill`: every base prop passes through, and the look's classes and styles are defaults the caller can override.
+`Slider` is [`nsh/base` Slider](https://nsh.dev/elements/slider) on the theme's slider recipe, with `sliderFill`: every base prop besides `onChange` and `onChangeEnd` passes through, and the look's classes and styles are defaults the caller can override.
 
-| Part           | Props                                                                                                                                                                       | Description                                                                                                                                         |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Slider`       | `id`: `string`, `axis`, `showValue`, `valueClass`, `valueStyle`, and every `nsh/base` Slider prop (`value`, `min`, `max`, `step`, `onChange`, `onChangeEnd`, `disabled`, …) | The rail, the thumb and the fill. `showValue` lays the value beside a horizontal rail, or above a vertical one, printing it or formatting it        |
-| `sliderFill()` | `from`, `to`, `vertical`                                                                                                                                                    | The accent between `from` and `to` when `from` is past the rail's start. A `from` of 0 or less leaves placement to nsh, so a thumb can drag the run |
+| Part           | Props                                                                                                                                                                     | Description                                                                                                                                         |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Slider`       | `id`: `string`, `axis`, `onValueChange(value, details)`, `onValueCommit(value, details)`, and every `nsh/base` Slider prop (`value`, `min`, `max`, `step`, `disabled`, …) | The rail, the thumb and the fill; `onValueChange` reports a drag, `onValueCommit` its end, each with `details.reason`                               |
+| `SliderValue`  | `format`, `class`, `style`                                                                                                                                                | The value beside a horizontal rail, or above a vertical one: the number, a formatter, or a restyled column                                          |
+| `sliderFill()` | `from`, `to`, `vertical`                                                                                                                                                  | The accent between `from` and `to` when `from` is past the rail's start. A `from` of 0 or less leaves placement to nsh, so a thumb can drag the run |
 
 ### Slider
 
 <!-- api:Slider -->
 
-| Prop         | Type                                     | Default |
-| ------------ | ---------------------------------------- | ------- |
-| `id`         | `string`                                 |         |
-| `showValue`  | `boolean \| ((value: number) => string)` | `false` |
-| `valueClass` | `string`                                 |         |
-| `valueStyle` | `TextStyle`                              |         |
+| Prop            | Type                                                   | Default |
+| --------------- | ------------------------------------------------------ | ------- |
+| `id`            | `string`                                               |         |
+| `onValueChange` | `(value: SliderValue, details: ChangeDetails) => void` |         |
+| `onValueCommit` | `(value: SliderValue, details: ChangeDetails) => void` |         |
 
 <!-- /api -->

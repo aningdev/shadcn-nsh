@@ -151,7 +151,7 @@ function App() {
 
   /** A format that is on or off at the selection: a `Toggle`. */
   const format = (label: string, on: () => boolean, cmd: RichCommand) => (
-    <Toggle size="sm" pressed={on()} onChange={() => run(cmd)}>
+    <Toggle size="sm" pressed={on()} onPressedChange={() => run(cmd)}>
       {label}
     </Toggle>
   );
@@ -204,7 +204,7 @@ function App() {
       pressed={on()}
       accessibilityLabel={label}
       disabled={!notesCan(cmd)}
-      onChange={() => notesRun(cmd)}
+      onPressedChange={() => notesRun(cmd)}
     >
       <Text style={{ ...toggleLabel({ disabled: !notesCan(cmd) }), ...ink }}>{glyphText}</Text>
     </Toggle>

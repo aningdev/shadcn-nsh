@@ -5,6 +5,7 @@ import {
   Avatar,
   Progress,
   Slider,
+  SliderValue,
   Table,
   TableBody,
   TableCell,
@@ -61,17 +62,18 @@ function App() {
         testID="level"
         style={{ width: 200 }}
         value={level()}
-        onChange={(e) => level.set(typeof e.value === "number" ? e.value : e.value[0])}
+        onValueChange={(e) => level.set(typeof e === "number" ? e : e[0])}
         accessibilityLabel="Level"
       />
       <Slider
         testID="shown"
         style={{ width: 200 }}
         value={level()}
-        onChange={(e) => level.set(typeof e.value === "number" ? e.value : e.value[0])}
+        onValueChange={(e) => level.set(typeof e === "number" ? e : e[0])}
         accessibilityLabel="Shown level"
-        showValue
-      />
+      >
+        {() => <SliderValue />}
+      </Slider>
       <BaseButton onPress={() => level.set(35)}>
         <Text>Bump</Text>
       </BaseButton>

@@ -13,7 +13,7 @@ function App() {
     <View>
       <Tabs
         value={value()}
-        onChange={({ value: next }) => {
+        onValueChange={(next) => {
           value.set(next);
           changed.set(next);
         }}
@@ -32,7 +32,7 @@ function App() {
           </If>
         </TabsList>
       </Tabs>
-      <Tabs value={value()} onChange={({ value: next }) => value.set(next)}>
+      <Tabs value={value()} onValueChange={(next) => value.set(next)}>
         <TabsList testID="switched" variant={variant()}>
           <TabsTrigger value="mon">Mon</TabsTrigger>
           <TabsTrigger value="tue">Tue</TabsTrigger>

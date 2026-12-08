@@ -338,7 +338,9 @@ type _carouselPrevious = Assert<KeepsBase<BaseCarouselPreviousProps, CarouselPre
 /** `CarouselNextProps`. */
 type _carouselNext = Assert<KeepsBase<BaseCarouselNextProps, CarouselNextProps, never>>;
 /** `CheckboxProps`. */
-type _checkbox = Assert<KeepsBase<BaseCheckboxProps, CheckboxProps, never>>;
+type _checkbox = Assert<
+  KeepsBase<BaseCheckboxProps, CheckboxProps, "checked" | "indeterminate" | "onChange">
+>;
 /** `CollapsibleContentProps` — the root holds `open`; children are the content. */
 type _collapsibleContent = Assert<
   KeepsBase<BaseCollapsibleProps, CollapsibleContentProps, "content" | "open">
@@ -467,7 +469,7 @@ type _progress = Assert<KeepsBase<BaseProgressProps, ProgressProps, never>>;
 /** `RadioGroupProps`. */
 type _radioGroup = Assert<KeepsBase<BaseRadioGroupProps, RadioGroupProps, never>>;
 /** `RadioGroupItemProps`. */
-type _radio = Assert<KeepsBase<BaseRadioGroupItemProps, RadioGroupItemProps, never>>;
+type _radio = Assert<KeepsBase<BaseRadioGroupItemProps, RadioGroupItemProps, "onChange">>;
 /** `ResizablePanelGroupProps`. */
 type _resizablePanelGroup = Assert<
   KeepsBase<BaseResizablePanelGroupProps, ResizablePanelGroupProps, never>
@@ -505,13 +507,13 @@ type _sheetContent = Assert<
   >
 >;
 /** `SliderProps`. */
-type _slider = Assert<KeepsBase<BaseSliderProps, SliderProps, never>>;
+type _slider = Assert<KeepsBase<BaseSliderProps, SliderProps, "onChange" | "onChangeEnd">>;
 /** `SplitViewProps`. */
 type _splitView = Assert<KeepsBase<BaseSplitViewProps, SplitViewProps, never>>;
 /** `SplitViewColumnProps` — the column page keeps `nsh/base`'s NavPage. */
 type _splitViewColumn = Assert<KeepsBase<BaseNavPageProps, SplitViewColumnProps, never>>;
 /** `SwitchProps`. */
-type _switch = Assert<KeepsBase<BaseSwitchProps, SwitchProps, never>>;
+type _switch = Assert<KeepsBase<BaseSwitchProps, SwitchProps, "onChange">>;
 /** `TableProps`. */
 type _table = Assert<KeepsBase<BaseTableProps, TableProps, never>>;
 /** `TableHeaderProps`. */
@@ -548,7 +550,7 @@ type _toast = Assert<KeepsBase<BaseToastProps, ToastProps, never>>;
 /** `ToggleGroupProps`. */
 type _toggleGroup = Assert<KeepsBase<BaseToggleGroupProps, ToggleGroupProps, never>>;
 /** `ToggleProps`. */
-type _toggle = Assert<KeepsBase<BaseToggleProps, ToggleProps, never>>;
+type _toggle = Assert<KeepsBase<BaseToggleProps, ToggleProps, "onChange">>;
 /** `ToolbarProps`. */
 type _toolbar = Assert<KeepsBase<BaseToolbarProps, ToolbarProps, never>>;
 /** `ToolbarGroupProps`. */

@@ -3,14 +3,14 @@ import { expect, open, test } from "nsh/test";
 const find = (texts: string[], prefix: string) =>
   texts.find((text) => text.startsWith(prefix))?.slice(prefix.length);
 
-test("showValue prints the value, formats it, and takes a class, a style and a child", async () => {
+test("SliderValue prints the value, formats it, and takes a class, a style and a child", async () => {
   const app = await open("./slider-value.fixture.tsx", { platform: "macos" });
   const brand = find(app.texts(), "brand=");
 
   // `true` prints the value the app holds, and a function formats it.
   expect(app.texts()).toContain("40");
   expect(app.texts()).toContain("72%");
-  // `valueClass` widens the column, and `valueStyle` colours the readout over its default.
+  // `class` widens the column, and `style` colours the readout over its default.
   const wide = app.layout("text:60%")!;
   expect(wide.width).toBe(64);
   expect(app.spanStyle("text:60%").color).toBe(brand);

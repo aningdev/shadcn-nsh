@@ -556,7 +556,7 @@ function Layers() {
           <CaptionRow label="Opacity" note="Animated natively" />
           <Tabs
             value={level()}
-            onChange={({ value: v }) => {
+            onValueChange={(v) => {
               level.set(v as "0.2" | "0.45" | "1");
               void opacity.timing(Number(v), { duration: 260, easing: Easing.out(Easing.cubic) });
             }}

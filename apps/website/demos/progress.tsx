@@ -186,7 +186,7 @@ function App() {
               </View>
               <Switch
                 checked={unknown()}
-                onChange={({ checked }) => {
+                onCheckedChange={(checked) => {
                   unknown.set(checked);
                   if (checked) stop();
                   log(checked ? "Size unknown: indeterminate" : `Size known: value ${sent()}`);

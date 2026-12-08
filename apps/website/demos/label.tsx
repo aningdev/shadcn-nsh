@@ -28,7 +28,7 @@ function App() {
               id="terms"
               accessibilityLabel="Accept terms and conditions"
               checked={terms()}
-              onChange={({ checked }) => terms.set(checked)}
+              onCheckedChange={(checked) => terms.set(checked === true)}
             />
             <Label htmlFor="terms">Accept terms and conditions</Label>
           </View>
@@ -42,7 +42,7 @@ function App() {
                 id="comments"
                 accessibilityLabel="Comments"
                 checked={comments()}
-                onChange={({ checked }) => comments.set(checked)}
+                onCheckedChange={(checked) => comments.set(checked === true)}
               />
               <Label htmlFor="comments">Comments on my posts</Label>
             </View>
@@ -51,7 +51,7 @@ function App() {
                 id="mentions"
                 accessibilityLabel="Mentions"
                 checked={mentions()}
-                onChange={({ checked }) => mentions.set(checked)}
+                onCheckedChange={(checked) => mentions.set(checked === true)}
               />
               <Label htmlFor="mentions">Mentions of my name</Label>
             </View>

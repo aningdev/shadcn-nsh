@@ -27,7 +27,7 @@ function App() {
         accessibilityLabel="Calendar view"
         items={SECTIONS}
         value={section()}
-        onChange={({ value }) => {
+        onValueChange={(value) => {
           section.set(value);
           log.set(value);
         }}
@@ -42,7 +42,7 @@ function App() {
         ]}
         value={filter()}
         fill
-        onChange={({ value }) => {
+        onValueChange={(value) => {
           filter.set(value);
           log.set(value);
         }}

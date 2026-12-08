@@ -824,7 +824,7 @@ function Disabled(props: Ctx) {
       <Switch
         accessibilityLabel={text}
         checked={value()}
-        onChange={({ checked }) => {
+        onCheckedChange={(checked) => {
           resize();
           set(checked);
         }}

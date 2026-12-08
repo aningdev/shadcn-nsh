@@ -644,6 +644,7 @@
         "field-state",
         "haptics",
         "motion",
+        "state",
         "theme",
         "utils"
       ],
@@ -681,6 +682,7 @@
         "icons",
         "motion",
         "press-stretch",
+        "state",
         "surface",
         "theme",
         "utils"
@@ -704,6 +706,7 @@
         "field-state",
         "haptics",
         "motion",
+        "state",
         "theme",
         "utils"
       ],
@@ -726,6 +729,7 @@
         "field-state",
         "haptics",
         "motion",
+        "state",
         "theme",
         "utils"
       ],
@@ -1069,6 +1073,7 @@
         "icons",
         "motion",
         "sizes",
+        "state",
         "surface",
         "theme",
         "utils"
@@ -1203,6 +1208,7 @@
         "field-state",
         "haptics",
         "motion",
+        "state",
         "surface",
         "theme",
         "utils"
@@ -1852,7 +1858,7 @@
       "type": "registry:ui",
       "title": "SystemSwitch",
       "description": "The system's switch on iOS and Android (`nsh-system-controls`), this library's `Switch` everywhere else.",
-      "registryDependencies": ["switch"],
+      "registryDependencies": ["state", "switch"],
       "files": [
         {
           "path": "packages/ui/system-switch.tsx",
@@ -1878,7 +1884,7 @@
       "type": "registry:ui",
       "title": "SystemSegmentedControl",
       "description": "The system's segmented control on iOS (`nsh-system-controls`), this library's `Tabs` as a segmented list everywhere else.",
-      "registryDependencies": ["tabs"],
+      "registryDependencies": ["state", "tabs"],
       "files": [
         {
           "path": "packages/ui/system-segmented-control.tsx",

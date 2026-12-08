@@ -16,7 +16,7 @@ function App() {
         max={100}
         step={1}
         thumbClass="data-dragging:opacity-40"
-        onChange={({ value }) => {
+        onValueChange={(value) => {
           if (typeof value === "number") level.set(value);
         }}
       />

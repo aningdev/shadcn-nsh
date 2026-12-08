@@ -165,7 +165,7 @@ function App() {
 
         <Switch
           checked={backdropCloses()}
-          onChange={({ checked }) => backdropCloses.set(checked)}
+          onCheckedChange={(checked) => backdropCloses.set(checked)}
           {...listRow({
             style: { alignSelf: wide() ? "center" : undefined },
           })}

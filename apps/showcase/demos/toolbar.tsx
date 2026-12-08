@@ -324,7 +324,7 @@ function Mark(
       disabled={props.disabled}
       accessibilityLabel={props.label}
       tooltip={<Tip label={props.label} shortcut={props.shortcut} />}
-      onChange={({ pressed: on }) => props.onChange(on)}
+      onPressedChange={(on) => props.onChange(on)}
       text={!!props.text}
     >
       <If when={!(terminal && props.text)}>
@@ -631,7 +631,7 @@ function Formatting() {
                   pressed={state().align === a().value}
                   accessibilityLabel={a().label}
                   tooltip={<Tip label={a().label} />}
-                  onChange={({ pressed }) =>
+                  onPressedChange={(pressed) =>
                     pressed && commit({ align: a().value }, `Align: ${a().value}`)
                   }
                 >
@@ -985,8 +985,8 @@ function Player() {
             step={5}
             accessibilityLabel="Volume"
             disabled={muted()}
-            onChange={({ value }) => volume.set(value as number)}
-            onChangeEnd={({ value }) => last.set(`Volume: ${String(value)}`)}
+            onValueChange={(value) => volume.set(value as number)}
+            onValueCommit={(value) => last.set(`Volume: ${String(value)}`)}
             rangeStyle={rangeFill()}
             style={{ width: pointer ? 96 : 120 }}
           />

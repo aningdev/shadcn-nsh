@@ -15,14 +15,14 @@ function App() {
       <Switch
         testID="wifi"
         checked={wifi()}
-        onChange={({ checked }) => {
+        onCheckedChange={(checked) => {
           calls.set(calls() + 1);
           wifi.set(checked);
         }}
       >
         Wi-Fi
       </Switch>
-      <Switch testID="locked" checked disabled onChange={() => calls.set(calls() + 100)}>
+      <Switch testID="locked" checked disabled onCheckedChange={() => calls.set(calls() + 100)}>
         Locked
       </Switch>
       <Switch testID="small" size="sm" checked accessibilityLabel="Small" />
@@ -32,12 +32,15 @@ function App() {
         id="uncontrolled-lone-id"
         testID="uncontrolled-lone"
         accessibilityLabel="Uncontrolled lone"
-        onChange={({ checked }) => loneState.set(String(checked))}
+        onCheckedChange={(checked) => loneState.set(String(checked))}
       />
       <Label htmlFor="uncontrolled-lone-id" testID="uncontrolled-lone-label">
         Uncontrolled lone label
       </Label>
-      <Switch testID="uncontrolled-row" onChange={({ checked }) => rowState.set(String(checked))}>
+      <Switch
+        testID="uncontrolled-row"
+        onCheckedChange={(checked) => rowState.set(String(checked))}
+      >
         Uncontrolled row
       </Switch>
       <Switch testID="late" accessibilityLabel="Late" checked>

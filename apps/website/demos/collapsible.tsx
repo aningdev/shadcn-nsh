@@ -102,7 +102,7 @@ function App() {
             <CollapsibleContent panel={{ start: controlSize.gap, end: controlSize.gap, gap: 0 }}>
               <Switch
                 checked={originals()}
-                onChange={({ checked }) => originals.set(checked)}
+                onCheckedChange={(checked) => originals.set(checked)}
                 {...listRow({ style: { flexDirection: "row-reverse" } })}
               >
                 <RowDivider show />

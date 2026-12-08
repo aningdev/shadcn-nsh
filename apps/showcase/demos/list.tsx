@@ -756,7 +756,7 @@ function More() {
                       size="lg"
                       pressed={range() === label()}
                       style={{ borderRadius: 999 }}
-                      onChange={() => range.set(label())}
+                      onPressedChange={() => range.set(label())}
                     >
                       {label()}
                     </Toggle>

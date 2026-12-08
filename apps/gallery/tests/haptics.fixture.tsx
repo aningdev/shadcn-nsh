@@ -23,37 +23,41 @@ function App() {
   const free = signal(0);
   return (
     <View style={{ gap: 8, padding: 16 }}>
-      <Checkbox testID="check" checked={checked()} onChange={(event) => checked.set(event.checked)}>
+      <Checkbox
+        testID="check"
+        checked={checked()}
+        onCheckedChange={(event) => checked.set(event === true)}
+      >
         Check
       </Checkbox>
       <Switch
         testID="switch"
         size="sm"
         checked={switched()}
-        onChange={(event) => switched.set(event.checked)}
+        onCheckedChange={(event) => switched.set(event)}
       >
         Switch
       </Switch>
-      <Toggle testID="toggle" pressed={toggled()} onChange={(event) => toggled.set(event.pressed)}>
+      <Toggle testID="toggle" pressed={toggled()} onPressedChange={(event) => toggled.set(event)}>
         Toggle
       </Toggle>
       <RadioGroup accessibilityLabel="Choice">
         <RadioGroupItem
           testID="radio-a"
           checked={choice() === "a"}
-          onChange={() => choice.set("a")}
+          onCheckedChange={() => choice.set("a")}
         >
           A
         </RadioGroupItem>
         <RadioGroupItem
           testID="radio-b"
           checked={choice() === "b"}
-          onChange={() => choice.set("b")}
+          onCheckedChange={() => choice.set("b")}
         >
           B
         </RadioGroupItem>
       </RadioGroup>
-      <Tabs value={tab()} onChange={({ value }) => tab.set(value)}>
+      <Tabs value={tab()} onValueChange={(value) => tab.set(value)}>
         <TabsList testID="tabs" size="sm" accessibilityLabel="Tabs">
           <TabsTrigger testID="tab-a" value="a">
             A
@@ -71,8 +75,8 @@ function App() {
         max={10}
         step={1}
         accessibilityLabel="Steps"
-        onChange={(event) => {
-          if (typeof event.value === "number") steps.set(event.value);
+        onValueChange={(event) => {
+          if (typeof event === "number") steps.set(event);
         }}
       />
       <Slider
@@ -83,8 +87,8 @@ function App() {
         max={10}
         step={0}
         accessibilityLabel="Free"
-        onChange={(event) => {
-          if (typeof event.value === "number") free.set(event.value);
+        onValueChange={(event) => {
+          if (typeof event === "number") free.set(event);
         }}
       />
       <BaseButton

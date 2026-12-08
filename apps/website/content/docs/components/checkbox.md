@@ -28,7 +28,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 ```
 
 ```tsx
-<Checkbox checked={on()} onChange={({ checked }) => on.set(checked)}>
+<Checkbox checked={on()} onCheckedChange={(checked) => on.set(checked)}>
   Photos
 </Checkbox>
 ```
@@ -46,7 +46,7 @@ Where `nsh/mobile` haptics are available, a user change plays the platform's sel
 children are the card's content.
 
 ```tsx
-<Checkbox variant="tile" checked={on()} onChange={({ checked }) => on.set(checked)}>
+<Checkbox variant="tile" checked={on()} onCheckedChange={(checked) => on.set(checked)}>
   <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
     <Text style={{ fontWeight: "600" }}>Photos</Text>
     <Text>2,418 items · 6.1 GB</Text>
@@ -83,7 +83,10 @@ children are the card's content.
 ### Checked and indeterminate
 
 ```tsx
-<Checkbox checked={all()} indeterminate={some()} onChange={({ checked }) => selectAll(checked)}>
+<Checkbox
+  checked={some() ? "indeterminate" : all()}
+  onCheckedChange={(checked) => selectAll(checked)}
+>
   Back up everything
 </Checkbox>
 ```
@@ -94,26 +97,28 @@ A string child is the row's label and its name for screen readers, so the box an
 
 ## API
 
-Every prop of [`nsh/base` Checkbox](https://nsh.dev/elements/checkbox) passes through. `indicatorClass` and `indicatorStyle` go over the look's. The row is the `group` the box sinks with while pressed.
+Every prop of [`nsh/base` Checkbox](https://nsh.dev/elements/checkbox) except `checked`, `indeterminate` and `onChange` passes through. `indicatorClass` and `indicatorStyle` go over the look's. The row is the `group` the box sinks with while pressed.
 
-`Checkbox` is controlled only (nsh/base): there is no `defaultChecked`, so the app owns `checked` and passes back what `onChange({ checked })` reports.
+`Checkbox` is controlled only (nsh/base): there is no `defaultChecked`, so the app owns `checked` and passes back what `onCheckedChange(checked, details)` reports; `checked` is `boolean | "indeterminate"`, and `details.reason` says why.
 
-| Part           | Props                                                                                                                                                                        | Description                                                                                                           |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `Checkbox`     | `id`: `string`, `variant`: `ChoiceVariant` (default `"default"`), `size`: `ChoiceSize` (default `"default"`), `round` (default `false`), `children`: `string \| JSX.Element` | The box of the theme's choice recipe, filling as it is checked, or a choice card; the row is the group it sinks with. |
-| `CheckboxMark` | `mark`: `"check" \| "dash" \| null`, `scale`, `round`                                                                                                                        | The check or the dash that springs in, drawn into the look's `indicator`.                                             |
+| Part           | Props                                                                                                                                                                                                                                                      | Description                                                                                                           |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `Checkbox`     | `id`: `string`, `checked`: `boolean \| "indeterminate"`, `onCheckedChange(checked, details)`, `variant`: `ChoiceVariant` (default `"default"`), `size`: `ChoiceSize` (default `"default"`), `round` (default `false`), `children`: `string \| JSX.Element` | The box of the theme's choice recipe, filling as it is checked, or a choice card; the row is the group it sinks with. |
+| `CheckboxMark` | `mark`: `"check" \| "dash" \| null`, `scale`, `round`                                                                                                                                                                                                      | The check or the dash that springs in, drawn into the look's `indicator`.                                             |
 
 ### Checkbox
 
 <!-- api:Checkbox -->
 
-| Prop       | Type                    | Default     |
-| ---------- | ----------------------- | ----------- |
-| `id`       | `string`                |             |
-| `variant`  | `ChoiceVariant`         | `"default"` |
-| `size`     | `ChoiceSize`            | `"default"` |
-| `round`    | `boolean`               |             |
-| `children` | `string \| JSX.Element` |             |
+| Prop              | Type                                                                    | Default     |
+| ----------------- | ----------------------------------------------------------------------- | ----------- |
+| `id`              | `string`                                                                |             |
+| `checked`         | `boolean \| "indeterminate" \| null`                                    |             |
+| `onCheckedChange` | `(checked: boolean \| "indeterminate", details: ChangeDetails) => void` |             |
+| `variant`         | `ChoiceVariant`                                                         | `"default"` |
+| `size`            | `ChoiceSize`                                                            | `"default"` |
+| `round`           | `boolean`                                                               |             |
+| `children`        | `string \| JSX.Element`                                                 |             |
 
 <!-- /api -->
 

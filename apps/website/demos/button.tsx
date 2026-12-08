@@ -84,7 +84,7 @@ function App() {
               </Button>
               <Switch
                 checked={disabled()}
-                onChange={({ checked }) => disabled.set(checked)}
+                onCheckedChange={(checked) => disabled.set(checked)}
                 class="flex-row items-center gap-2"
               >
                 <Text style={label()}>{disabled() ? "Enable it" : "Disable it"}</Text>
@@ -100,7 +100,7 @@ function App() {
               <Toggle
                 variant="outline"
                 pressed={bold()}
-                onChange={({ pressed }) => {
+                onPressedChange={(pressed) => {
                   bold.set(pressed);
                   log(`Bold: ${pressed}`);
                 }}
@@ -111,7 +111,7 @@ function App() {
               <Toggle
                 variant="outline"
                 pressed={italic()}
-                onChange={({ pressed }) => {
+                onPressedChange={(pressed) => {
                   italic.set(pressed);
                   log(`Italic: ${pressed}`);
                 }}

@@ -489,7 +489,7 @@ export function DatePickerDemo() {
               <RadioGroupItem
                 checked={slot() === s()}
                 disabled={!openDay() || slotTaken(openDay()!, i())}
-                onChange={() => {
+                onCheckedChange={() => {
                   slot.set(s());
                   last.set(`Slot: ${openDay()} ${s()}`);
                 }}

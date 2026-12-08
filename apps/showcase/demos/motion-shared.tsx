@@ -203,7 +203,7 @@ export function Chip(props: { label: string; active?: boolean; onPress: () => vo
       size="lg"
       pressed={props.active}
       style={{ borderRadius: 999 }}
-      onChange={props.onPress}
+      onPressedChange={props.onPress}
     >
       {props.label}
     </Toggle>

@@ -106,7 +106,7 @@ export function Choice<T extends string>(props: {
 }) {
   return (
     <View style={{ alignSelf: "flex-start", width: props.width }}>
-      <Tabs value={props.value} onChange={({ value: next }) => props.onChange(next as T)}>
+      <Tabs value={props.value} onValueChange={(next) => props.onChange(next as T)}>
         <TabsList size={props.size === "small" ? "sm" : "default"}>
           <Each of={props.options}>
             {(option) => <TabsTrigger value={option().value}>{option().label}</TabsTrigger>}
@@ -141,7 +141,7 @@ export function ToggleButton(props: {
       variant="outline"
       text
       pressed={props.on}
-      onChange={() => props.onPress()}
+      onPressedChange={() => props.onPress()}
       accessibilityLabel={props.accessibilityLabel ?? props.label}
       style={{ gap: 6 }}
     >

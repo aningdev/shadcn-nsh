@@ -39,13 +39,13 @@ import { SystemSegmentedControl } from "@/components/ui/system-segmented-control
     { value: "month", label: "Month" },
   ]}
   value={view()}
-  onChange={({ value }) => view.set(value)}
+  onValueChange={(value) => view.set(value)}
 />
 ```
 
 Which control is drawn is decided once, when the module is first read: `platform.os` is `ios` and `nsh-system-controls` draws `UISegmentedControl`; anywhere else it is `null` and `Tabs` is drawn as a segmented list. Android has no system segmented control, so Android gets the drawn list too.
 
-Both take items and a value, and both report `onChange({ value })`, so the app's state does not change shape with the platform.
+Both take items and a value, and both report `onValueChange(value, details)`, so the app's state does not change shape with the platform.
 
 ## Examples
 
@@ -70,7 +70,7 @@ A disabled item stays in the list and takes no press; the ones beside it still d
     { value: "documents", label: "Documents", disabled: true },
   ]}
   value={filter()}
-  onChange={({ value }) => filter.set(value)}
+  onValueChange={(value) => filter.set(value)}
 />
 <SystemSegmentedControl items={sections} value={view()} disabled />
 ```
@@ -93,31 +93,31 @@ The control is a group, so its name is the group's: what the segments choose bet
 
 ## API
 
-| Part                     | Props                                                                                                                                                               | Description                                                                       |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `SystemSegmentedControl` | `items`: `readonly SystemSegmentedItem[]`, `value`: `string`, `onChange`, `disabled`, `size`, `fill`, `accessibilityLabel`, `class`, `classList`, `style`, `testID` | One of a few values, as segments: the platform's on iOS, this library's elsewhere |
+| Part                     | Props                                                                                                                                                                                    | Description                                                                       |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `SystemSegmentedControl` | `items`: `readonly SystemSegmentedItem[]`, `value`: `string`, `onValueChange(value, details)`, `disabled`, `size`, `fill`, `accessibilityLabel`, `class`, `classList`, `style`, `testID` | One of a few values, as segments: the platform's on iOS, this library's elsewhere |
 
 `SystemSegmentedItem` is `{ value: string, label: string, disabled?: boolean }`. `value` is what the control reports and what selects a segment; `label` is the text on it and what VoiceOver reads on the platform's control (its `title`).
 
-What the platform's control honors is `items`, `value`, `onChange`, `disabled` and `accessibilityLabel`. `size` and `fill` draw the library's list and are ignored on iOS. A segment's `disabled` reaches both.
+What the platform's control honors is `items`, `value`, `onValueChange`, `disabled` and `accessibilityLabel`. `size` and `fill` draw the library's list and are ignored on iOS. A segment's `disabled` reaches both.
 
 ### SystemSegmentedControl
 
 <!-- api:SystemSegmentedControl -->
 
-| Prop                 | Type                                           | Default     |
-| -------------------- | ---------------------------------------------- | ----------- |
-| `items`              | `readonly SystemSegmentedItem[]`               |             |
-| `value`              | `string`                                       |             |
-| `onChange`           | `(event: { value: string }) => void`           |             |
-| `disabled`           | `boolean`                                      |             |
-| `size`               | `"sm" \| "default"`                            | `"default"` |
-| `fill`               | `boolean`                                      |             |
-| `accessibilityLabel` | `string \| null`                               |             |
-| `class`              | `string`                                       |             |
-| `classList`          | `Record<string, boolean \| null \| undefined>` |             |
-| `style`              | `StyleProp<ViewStyle>`                         |             |
-| `testID`             | `string`                                       |             |
+| Prop                 | Type                                              | Default     |
+| -------------------- | ------------------------------------------------- | ----------- |
+| `items`              | `readonly SystemSegmentedItem[]`                  |             |
+| `value`              | `string`                                          |             |
+| `onValueChange`      | `(value: string, details: ChangeDetails) => void` |             |
+| `disabled`           | `boolean`                                         |             |
+| `size`               | `"sm" \| "default"`                               | `"default"` |
+| `fill`               | `boolean`                                         |             |
+| `accessibilityLabel` | `string \| null`                                  |             |
+| `class`              | `string`                                          |             |
+| `classList`          | `Record<string, boolean \| null \| undefined>`    |             |
+| `style`              | `StyleProp<ViewStyle>`                            |             |
+| `testID`             | `string`                                          |             |
 
 <!-- /api -->
 

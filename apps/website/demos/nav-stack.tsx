@@ -186,7 +186,7 @@ function SettingsPage() {
             trailing={
               <Switch
                 checked={notifications()}
-                onChange={({ checked }) => notifications.set(checked)}
+                onCheckedChange={(checked) => notifications.set(checked)}
               />
             }
           />
@@ -196,7 +196,10 @@ function SettingsPage() {
             title="Auto-update"
             detail="Install updates in the background"
             trailing={
-              <Switch checked={autoUpdate()} onChange={({ checked }) => autoUpdate.set(checked)} />
+              <Switch
+                checked={autoUpdate()}
+                onCheckedChange={(checked) => autoUpdate.set(checked)}
+              />
             }
           />
         </List>
@@ -250,7 +253,7 @@ function GeneralPage() {
             trailing={
               <Switch
                 checked={reduceMotion()}
-                onChange={({ checked }) => reduceMotion.set(checked)}
+                onCheckedChange={(checked) => reduceMotion.set(checked)}
               />
             }
           />
@@ -419,7 +422,7 @@ function AppearancePage() {
             trailing={
               <Switch
                 checked={reduceTransparency()}
-                onChange={({ checked }) => reduceTransparency.set(checked)}
+                onCheckedChange={(checked) => reduceTransparency.set(checked)}
               />
             }
           />
@@ -431,7 +434,7 @@ function AppearancePage() {
             trailing={
               <Switch
                 checked={increaseContrast()}
-                onChange={({ checked }) => increaseContrast.set(checked)}
+                onCheckedChange={(checked) => increaseContrast.set(checked)}
               />
             }
           />

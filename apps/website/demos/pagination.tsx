@@ -190,7 +190,7 @@ function App() {
               <Toggle
                 size="sm"
                 pressed={offline()}
-                onChange={({ pressed }) => offline.set(pressed)}
+                onPressedChange={(pressed) => offline.set(pressed)}
               >
                 Offline
               </Toggle>

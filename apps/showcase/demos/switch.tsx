@@ -79,7 +79,7 @@ function SettingRow(props: {
   detail: string;
   checked: boolean;
   disabled?: boolean;
-  onChange: (event: { checked: boolean }) => void;
+  onCheckedChange: (checked: boolean) => void;
 }) {
   return (
     <Field orientation="horizontal">
@@ -91,7 +91,7 @@ function SettingRow(props: {
         accessibilityLabel={props.label}
         checked={props.checked}
         disabled={props.disabled}
-        onChange={props.onChange}
+        onCheckedChange={props.onCheckedChange}
       />
     </Field>
   );
@@ -106,12 +106,10 @@ export function SwitchDemo() {
   const usage = signal(false);
   const last = signal("—");
 
-  const change =
-    (name: string, set: (next: boolean) => void) =>
-    ({ checked }: { checked: boolean }) => {
-      set(checked);
-      last.set(`${name}: ${checked ? "on" : "off"}`);
-    };
+  const change = (name: string, set: (next: boolean) => void) => (checked: boolean) => {
+    set(checked);
+    last.set(`${name}: ${checked ? "on" : "off"}`);
+  };
   const off = "Turn on notifications first";
 
   return (
@@ -127,7 +125,7 @@ export function SwitchDemo() {
             icon={Bell}
             detail={notifications() ? "Banners, sounds and badges" : "Off"}
             on={notifications()}
-            onChange={change("Notifications", (next) => notifications.set(next))}
+            onCheckedChange={change("Notifications", (next) => notifications.set(next))}
           />
           <Setting
             label="Badges"
@@ -135,7 +133,7 @@ export function SwitchDemo() {
             detail={notifications() ? "The unread count on the icon" : off}
             on={badges()}
             disabled={!notifications()}
-            onChange={change("Badges", (next) => badges.set(next))}
+            onCheckedChange={change("Badges", (next) => badges.set(next))}
           />
           <Setting
             label="Previews"
@@ -149,7 +147,7 @@ export function SwitchDemo() {
             }
             on={previews()}
             disabled={!notifications()}
-            onChange={change("Previews", (next) => previews.set(next))}
+            onCheckedChange={change("Previews", (next) => previews.set(next))}
           />
           <Group title="Device" />
           <Setting
@@ -158,14 +156,14 @@ export function SwitchDemo() {
             icon={Hand}
             detail="A tap under the finger as values change"
             on={haptics()}
-            onChange={change("Haptics", (next) => haptics.set(next))}
+            onCheckedChange={change("Haptics", (next) => haptics.set(next))}
           />
           <Setting
             label="Low data mode"
             icon={HardDrive}
             detail={usage() ? "Images load at a lower quality" : "Images load in full"}
             on={usage()}
-            onChange={change("Low data mode", (next) => usage.set(next))}
+            onCheckedChange={change("Low data mode", (next) => usage.set(next))}
           />
         </View>
         <Caption>
@@ -182,20 +180,20 @@ export function SwitchDemo() {
             label="Extract text from images"
             detail="Read the text in a screenshot you paste or open."
             checked={extract()}
-            onChange={change("Extract text", (next) => extract.set(next))}
+            onCheckedChange={change("Extract text", (next) => extract.set(next))}
           />
           <SettingRow
             label="Send usage data"
             detail="What you open and for how long. Never what you type."
             checked={usage()}
-            onChange={change("Usage data", (next) => usage.set(next))}
+            onCheckedChange={change("Usage data", (next) => usage.set(next))}
           />
           <SettingRow
             label="Automatic updates"
             detail="Installs a new version while the app is closed."
             checked={false}
             disabled
-            onChange={() => {}}
+            onCheckedChange={() => {}}
           />
         </FieldGroup>
       </DemoCard>
@@ -206,12 +204,12 @@ export function SwitchDemo() {
             accessibilityLabel="Notifications, small"
             size="sm"
             checked={extract()}
-            onChange={change("Notifications", (next) => extract.set(next))}
+            onCheckedChange={change("Notifications", (next) => extract.set(next))}
           />
           <Switch
             accessibilityLabel="Notifications"
             checked={extract()}
-            onChange={change("Notifications", (next) => extract.set(next))}
+            onCheckedChange={change("Notifications", (next) => extract.set(next))}
           />
           <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
             {`Notifications ${extract() ? "on" : "off"}`}
@@ -234,13 +232,13 @@ function Setting(props: {
   on: boolean;
   disabled?: boolean;
   first?: boolean;
-  onChange: (event: { checked: boolean }) => void;
+  onCheckedChange: (checked: boolean) => void;
 }) {
   return (
     <Switch
       checked={props.on}
       disabled={props.disabled}
-      onChange={props.onChange}
+      onCheckedChange={props.onCheckedChange}
       style={settingRow({ first: props.first, disabled: props.disabled })}
       hoverStyle={props.disabled ? undefined : { backgroundColor: colors.accent }}
     >

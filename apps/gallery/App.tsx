@@ -50,6 +50,7 @@ import {
   SheetContent,
   SheetTrigger,
   Slider,
+  SliderValue,
   Switch,
   Tabs,
   TabsContent,
@@ -155,21 +156,21 @@ function App() {
               onChange={({ value: v }) => name.set(v)}
             />
             <View style={{ flexDirection: "row", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
-              <Checkbox checked={checked()} onChange={({ checked: c }) => checked.set(c)} />
+              <Checkbox checked={checked()} onCheckedChange={(c) => checked.set(c === true)} />
               <Text style={{ fontSize: 13, color: colors.foreground }}>Remember me</Text>
-              <Switch checked={on()} onChange={({ checked: c }) => on.set(c)} />
+              <Switch checked={on()} onCheckedChange={(c) => on.set(c)} />
             </View>
             <RadioGroup>
               <View style={{ flexDirection: "row", gap: 16 }}>
                 <RadioGroupItem
                   checked={radio() === "a"}
-                  onChange={({ checked }) => checked && radio.set("a")}
+                  onCheckedChange={(checked) => checked && radio.set("a")}
                 >
                   Plan A
                 </RadioGroupItem>
                 <RadioGroupItem
                   checked={radio() === "b"}
-                  onChange={({ checked }) => checked && radio.set("b")}
+                  onCheckedChange={(checked) => checked && radio.set("b")}
                 >
                   Plan B
                 </RadioGroupItem>
@@ -197,17 +198,15 @@ function App() {
               </InputGroupAddon>
             </InputGroup>
             <Progress value={progress()} />
-            <Slider
-              value={volume()}
-              onChange={({ value }) => volume.set(value as number)}
-              showValue
-            />
+            <Slider value={volume()} onValueChange={(value) => volume.set(value as number)}>
+              <SliderValue />
+            </Slider>
           </View>
         </Section>
 
         <Section title="Tabs · Toggle">
           <View style={{ gap: 12 }}>
-            <Tabs value={tab()} onChange={({ value: v }) => tab.set(v)}>
+            <Tabs value={tab()} onValueChange={(v) => tab.set(v)}>
               <TabsList>
                 <TabsTrigger value="one">One</TabsTrigger>
                 <TabsTrigger value="two">Two</TabsTrigger>
@@ -219,7 +218,7 @@ function App() {
                 <Text style={{ fontSize: 13, color: colors.mutedForeground }}>Panel two</Text>
               </TabsContent>
             </Tabs>
-            <Toggle pressed={bold()} onChange={({ pressed }) => bold.set(pressed)}>
+            <Toggle pressed={bold()} onPressedChange={(pressed) => bold.set(pressed)}>
               Bold
             </Toggle>
           </View>

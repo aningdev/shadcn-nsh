@@ -39,7 +39,7 @@ function App() {
           <Toggle
             accessibilityLabel="Italic"
             pressed={italic()}
-            onChange={({ pressed }) => italic.set(pressed)}
+            onPressedChange={(pressed) => italic.set(pressed)}
           >
             Italic
           </Toggle>
@@ -80,7 +80,7 @@ function App() {
       </Toolbar>
       {/* A group's own `disabled` reaches its toggles: none of them carries one. */}
       <ToggleGroup disabled>
-        <Toggle pressed={marks()} onChange={({ pressed }) => marks.set(pressed)}>
+        <Toggle pressed={marks()} onPressedChange={(pressed) => marks.set(pressed)}>
           B
         </Toggle>
         <Toggle>I</Toggle>

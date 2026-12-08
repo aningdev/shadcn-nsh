@@ -19,7 +19,7 @@ function Option(props: { label: string; checked: boolean; onChange: (next: boole
   return (
     <Switch
       checked={props.checked}
-      onChange={({ checked }) => props.onChange(checked)}
+      onCheckedChange={(checked) => props.onChange(checked)}
       {...listRow({ first: true, style: { flexDirection: "row-reverse" } })}
     >
       <RowLabel label={props.label} />

@@ -130,7 +130,7 @@ function App() {
               </Button>
               <Switch
                 checked={locked()}
-                onChange={({ checked }) => locked.set(checked)}
+                onCheckedChange={(checked) => locked.set(checked)}
                 {...listRow({ first: true, style: { flexDirection: "row-reverse", marginTop: 4 } })}
               >
                 <RowLabel label="Region disabled" />

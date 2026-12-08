@@ -240,6 +240,7 @@ describe("add with an item that declares an nshm", () => {
         "choice",
         "field-state",
         "haptics",
+        "state",
         "switch",
         "system-switch",
       ],

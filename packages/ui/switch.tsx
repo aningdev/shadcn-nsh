@@ -24,6 +24,7 @@ import { disabledFade } from "./lib/feedback";
 import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { cssMotion } from "./lib/motion";
+import { baseChange, type ChangeDetails } from "./lib/state";
 import { AsText, inkClass, joinClass, lookClasses, read, type Live } from "./lib/utils";
 
 /**
@@ -36,7 +37,7 @@ export type SwitchSize = "sm" | "default";
  * `nsh/base`'s Switch in the look of `switchLook`. Every base prop passes through; `trackClass`,
  * `trackStyle` and `thumbStyle` go over the look's. A string child is the label.
  */
-export type SwitchProps = Omit<BaseSwitchProps, "children"> & {
+export type SwitchProps = Omit<BaseSwitchProps, "children" | "onChange"> & {
   /** The id a `Label htmlFor` or a `FieldLabel` uses to activate this switch. */
   id?: string;
   /** Compact (`sm`) or standard (`default`) geometry across both pointer and touch tiers.
@@ -45,6 +46,11 @@ export type SwitchProps = Omit<BaseSwitchProps, "children"> & {
   size?: SwitchSize;
   /** A string is the label; anything else is drawn as given. */
   children?: string | JSX.Element;
+  /**
+   * Runs when the switch wants to change: a press, a form reset or a controller. `details.reason`
+   * is `"press"` for the label's own press, and `"none"` when only `nsh/base` reported it.
+   */
+  onCheckedChange?: (checked: boolean, details: ChangeDetails) => void;
   /** Rejected by the app, or by a wrapping `Field`: the track's edge and focus ring take the danger tone.
    * @default false
    */
@@ -71,7 +77,6 @@ export function Switch(props: SwitchProps) {
     "hitSlop",
     "focusVisibleStyle",
     "disabledStyle",
-    "onChange",
     "accessibilityLabel",
   ]);
   const size = () => props.size ?? "default";
@@ -82,18 +87,18 @@ export function Switch(props: SwitchProps) {
   // The shell owns the value as well, so an uncontrolled `<Switch />` flips like a controlled one.
   const own = signal(false);
   const checked = () => props.checked ?? own();
-  const commit = (event: { checked: boolean }) => {
-    if (props.checked == null) own.set(event.checked);
-    props.onChange?.(event);
+  const report = (next: boolean, details: ChangeDetails) => {
+    if (!field.disabled() && checked() !== next) selectionHaptic();
+    if (props.checked == null) own.set(next);
+    props.onCheckedChange?.(next, details);
   };
-  const change: NonNullable<SwitchProps["onChange"]> = (event) => {
-    if (!field.disabled() && checked() !== event.checked) selectionHaptic();
-    commit(event);
+  const change: NonNullable<BaseSwitchProps["onChange"]> = (event) => {
+    report(event.checked, baseChange());
   };
   const control = useFieldControl(props, {
     press: () => {
       if (field.disabled()) return;
-      change({ checked: !checked() });
+      report(!checked(), { reason: "press" });
     },
   });
   const look = switchLook(checked, {

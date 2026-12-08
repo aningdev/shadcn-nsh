@@ -73,7 +73,7 @@ function App() {
               <Toggle
                 accessibilityLabel="Bold"
                 pressed={bold()}
-                onChange={({ pressed }) => bold.set(pressed)}
+                onPressedChange={(pressed) => bold.set(pressed)}
               >
                 B
               </Toggle>
@@ -92,7 +92,7 @@ function App() {
               <Toggle
                 accessibilityLabel="Underline"
                 pressed={underline()}
-                onChange={({ pressed }) => underline.set(pressed)}
+                onPressedChange={(pressed) => underline.set(pressed)}
               >
                 U
               </Toggle>
@@ -111,7 +111,7 @@ function App() {
                   <Toggle
                     accessibilityLabel={`Align ${a()}`}
                     pressed={align() === a()}
-                    onChange={({ pressed }) => pressed && align.set(a())}
+                    onPressedChange={(pressed) => pressed && align.set(a())}
                   >
                     {a()[0]!.toUpperCase()}
                   </Toggle>
@@ -164,7 +164,7 @@ function App() {
             <Toggle
               accessibilityLabel="Solo tool"
               pressed={soloActive()}
-              onChange={({ pressed }) => soloActive.set(pressed)}
+              onPressedChange={(pressed) => soloActive.set(pressed)}
             >
               Solo
             </Toggle>

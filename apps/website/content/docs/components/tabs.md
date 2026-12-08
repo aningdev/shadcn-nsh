@@ -128,7 +128,7 @@ tabs, while Left and Right are left to the page.
 The root holds the value; an app can use the list without any panels and read the value itself.
 
 ```tsx
-<Tabs value={view()} onChange={({ value }) => setView(value)}>
+<Tabs value={view()} onValueChange={(value) => setView(value)}>
   <TabsList size="sm" fill>
     <TabsTrigger value="list" count={12}>
       List
@@ -143,13 +143,13 @@ The root holds the value; an app can use the list without any panels and read th
 
 ## API
 
-| Part          | Props                                                         | Description                                                                                           |
-| ------------- | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `Tabs`        | `value`, `defaultValue`, `onChange({ value })`, `orientation` | Holds the selected value and lays its list and panel out                                              |
-| `TabsList`    | `variant`, `size`, `fill`, and every `nsh/base` Tabs prop     | The tablist: `default` the pill track, `line` the underlined strip; as wide as its tabs unless `fill` |
-| `TabsTrigger` | `value`, `count`, and every `nsh/base` Tab prop               | One tab; a string child is its label, drawn with `TabTitle`, with an optional count                   |
-| `TabsContent` | `value`                                                       | The panel for one value, hidden (not unmounted) while another is selected                             |
-| `TabTitle`    | `name`, `selected`, `count`, `icon`, `underline`, `onWidth`   | The label to pair with a tab: the icon's two tints crossing over, a count in a capsule                |
+| Part          | Props                                                                   | Description                                                                                           |
+| ------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `Tabs`        | `value`, `defaultValue`, `onValueChange(value, details)`, `orientation` | Holds the selected value and lays its list and panel out                                              |
+| `TabsList`    | `variant`, `size`, `fill`, and every `nsh/base` Tabs prop               | The tablist: `default` the pill track, `line` the underlined strip; as wide as its tabs unless `fill` |
+| `TabsTrigger` | `value`, `count`, and every `nsh/base` Tab prop                         | One tab; a string child is its label, drawn with `TabTitle`, with an optional count                   |
+| `TabsContent` | `value`                                                                 | The panel for one value, hidden (not unmounted) while another is selected                             |
+| `TabTitle`    | `name`, `selected`, `count`, `icon`, `underline`, `onWidth`             | The label to pair with a tab: the icon's two tints crossing over, a count in a capsule                |
 
 A `TabTitle` reports its label's width without the icon (`onWidth`), so one number serves whether the
 icon shows or not; the room an icon takes, `TAB_ICON_ROOM`, is what a row of tabs adds to it while it
@@ -159,16 +159,16 @@ shows its icons whenever every title fits its share.
 
 <!-- api:Tabs -->
 
-| Prop           | Type                                           | Default        |
-| -------------- | ---------------------------------------------- | -------------- |
-| `value`        | `string`                                       |                |
-| `defaultValue` | `string`                                       |                |
-| `onChange`     | `(event: { value: string }) => void`           |                |
-| `orientation`  | `"horizontal" \| "vertical"`                   | `"horizontal"` |
-| `children`     | `JSX.Element`                                  |                |
-| `class`        | `string \| null`                               |                |
-| `classList`    | `Record<string, boolean \| null \| undefined>` |                |
-| `style`        | `StyleProp<ViewStyle>`                         |                |
+| Prop            | Type                                              | Default        |
+| --------------- | ------------------------------------------------- | -------------- |
+| `value`         | `string`                                          |                |
+| `defaultValue`  | `string`                                          |                |
+| `onValueChange` | `(value: string, details: ChangeDetails) => void` |                |
+| `orientation`   | `"horizontal" \| "vertical"`                      | `"horizontal"` |
+| `children`      | `JSX.Element`                                     |                |
+| `class`         | `string \| null`                                  |                |
+| `classList`     | `Record<string, boolean \| null \| undefined>`    |                |
+| `style`         | `StyleProp<ViewStyle>`                            |                |
 
 <!-- /api -->
 

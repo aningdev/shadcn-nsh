@@ -31,6 +31,7 @@ import { selectionHaptic } from "./lib/haptics";
 import { Icon, type IconSource } from "./lib/icons";
 import { motionClass } from "./lib/motion";
 import { controlSize } from "./lib/sizes";
+import type { ChangeDetails } from "./lib/state";
 import { hostBackdrop } from "./lib/surface";
 import {
   inkClass,
@@ -58,8 +59,9 @@ export type TabsProps = {
   value?: string;
   /** The tab selected at first, while `value` is not set. */
   defaultValue?: string;
-  /** The user selected a tab: its `value`. The root sets it when `value` is not set. */
-  onChange?: (event: { value: string }) => void;
+  /** The user selected a tab: its `value`. The root sets it when `value` is not set.
+   * `details.reason` is `"item-press"` when a tab was pressed. */
+  onValueChange?: (value: string, details: ChangeDetails) => void;
   /** The direction the list runs: `horizontal` or `vertical`.
    * @default "horizontal"
    */
@@ -113,7 +115,7 @@ export function Tabs(props: TabsProps) {
   const [, rest] = split(props, [
     "value",
     "defaultValue",
-    "onChange",
+    "onValueChange",
     "orientation",
     "children",
     "class",
@@ -129,9 +131,9 @@ export function Tabs(props: TabsProps) {
       value={{
         value,
         orientation,
-        change: (next) => {
+        change: (next, details) => {
           if (props.value == null) uncontrolled.set(next);
-          props.onChange?.({ value: next });
+          props.onValueChange?.(next, details);
         },
       }}
     >
@@ -257,7 +259,7 @@ export function TabsTrigger(props: TabsTriggerProps) {
       onPress={() => {
         // A press on the already selected tab is not a change: it does not tick.
         if (!props.disabled && !selected()) selectionHaptic();
-        ctx?.change(props.value);
+        ctx?.change(props.value, { reason: "item-press" });
         props.onPress?.();
       }}
       class={joinClass(tab().class, props.class)}
@@ -735,7 +737,7 @@ function listLook(
 
 type TabsContextValue = {
   value: () => string;
-  change: (value: string) => void;
+  change: (value: string, details: ChangeDetails) => void;
   orientation: () => "horizontal" | "vertical";
 };
 

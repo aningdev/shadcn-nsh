@@ -87,7 +87,7 @@ function App() {
             <Toggle
               pressed={has(m.id)}
               accessibilityLabel={m.label}
-              onChange={({ pressed }) => {
+              onPressedChange={(pressed) => {
                 on.set(pressed ? [...on(), m.id] : on().filter((x) => x !== m.id));
                 log(`${m.label}: ${pressed}`);
               }}
@@ -111,7 +111,7 @@ function App() {
             <Toggle
               pressed={align() === a.id}
               accessibilityLabel={a.label}
-              onChange={({ pressed }) => {
+              onPressedChange={(pressed) => {
                 // Exactly one: the pressed alignment stays pressed.
                 if (pressed) align.set(a.id);
                 log(`${a.label}: ${pressed}`);
@@ -148,7 +148,7 @@ function App() {
         <Toggle
           text
           pressed={starred()}
-          onChange={({ pressed }) => {
+          onPressedChange={(pressed) => {
             starred.set(pressed);
             log(`Star: ${pressed}`);
           }}
@@ -170,7 +170,7 @@ function App() {
           <Toggle
             variant="default"
             pressed={variant() === "default"}
-            onChange={() => {
+            onPressedChange={() => {
               variant.set("default");
               log("Variant: default");
             }}
@@ -180,7 +180,7 @@ function App() {
           <Toggle
             variant="outline"
             pressed={variant() === "outline"}
-            onChange={() => {
+            onPressedChange={() => {
               variant.set("outline");
               log("Variant: outline");
             }}
@@ -192,7 +192,7 @@ function App() {
           <Toggle
             size="sm"
             pressed={size() === "sm"}
-            onChange={() => {
+            onPressedChange={() => {
               size.set("sm");
               log("Size: sm");
             }}
@@ -202,7 +202,7 @@ function App() {
           <Toggle
             size="default"
             pressed={size() === "default"}
-            onChange={() => {
+            onPressedChange={() => {
               size.set("default");
               log("Size: default");
             }}
@@ -212,7 +212,7 @@ function App() {
           <Toggle
             size="lg"
             pressed={size() === "lg"}
-            onChange={() => {
+            onPressedChange={() => {
               size.set("lg");
               log("Size: lg");
             }}
@@ -228,7 +228,7 @@ function App() {
                 size="lg"
                 pressed={chip() === name}
                 style={{ borderRadius: 999 }}
-                onChange={({ pressed }) => {
+                onPressedChange={(pressed) => {
                   // Exactly one: the chosen chip stays chosen.
                   if (pressed) chip.set(name);
                   log(`Chip: ${name}`);

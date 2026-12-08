@@ -24,7 +24,7 @@ function SettingRow(props: {
   detail: string;
   checked: boolean;
   disabled?: boolean;
-  onChange: (event: { checked: boolean }) => void;
+  onCheckedChange: (checked: boolean) => void;
 }) {
   return (
     <Field orientation="horizontal">
@@ -36,7 +36,7 @@ function SettingRow(props: {
         accessibilityLabel={props.label}
         checked={props.checked}
         disabled={props.disabled}
-        onChange={props.onChange}
+        onCheckedChange={props.onCheckedChange}
       />
     </Field>
   );
@@ -49,12 +49,10 @@ function App() {
   const extract = signal(true);
   const usage = signal(false);
   const events = signal<string[]>([]);
-  const change =
-    (name: string, set: (next: boolean) => void) =>
-    ({ checked }: { checked: boolean }) => {
-      set(checked);
-      events.set([`${name} → ${checked}`, ...events()].slice(0, 3));
-    };
+  const change = (name: string, set: (next: boolean) => void) => (checked: boolean) => {
+    set(checked);
+    events.set([`${name} → ${checked}`, ...events()].slice(0, 3));
+  };
 
   return (
     <DemoPage title="Switch">
@@ -78,7 +76,7 @@ function App() {
                 {`extract ${extract() ? "on" : "off"} · usage ${usage() ? "on" : "off"}`}
               </Text>
             </Panel>
-            <Log title="onChange({ checked })" lines={events()} minHeight={92} />
+            <Log title="onCheckedChange(checked)" lines={events()} minHeight={92} />
           </>
         }
       >
@@ -87,7 +85,7 @@ function App() {
         <View style={sectionSurface({ padded: true })}>
           <Switch
             checked={wifi()}
-            onChange={change("Wi-Fi", (next) => wifi.set(next))}
+            onCheckedChange={change("Wi-Fi", (next) => wifi.set(next))}
             {...listRow({ first: true, style: { flexDirection: "row-reverse" } })}
           >
             <RowDivider show={false} />
@@ -96,7 +94,7 @@ function App() {
           <Switch
             checked={ask()}
             disabled={!wifi()}
-            onChange={change("Ask to join", (next) => ask.set(next))}
+            onCheckedChange={change("Ask to join", (next) => ask.set(next))}
             {...listRow({ disabled: () => !wifi(), style: { flexDirection: "row-reverse" } })}
           >
             <RowDivider show />
@@ -107,7 +105,7 @@ function App() {
           </Switch>
           <Switch
             checked={bluetooth()}
-            onChange={change("Bluetooth", (next) => bluetooth.set(next))}
+            onCheckedChange={change("Bluetooth", (next) => bluetooth.set(next))}
             {...listRow({ style: { flexDirection: "row-reverse" } })}
           >
             <RowDivider show />
@@ -122,13 +120,13 @@ function App() {
             accessibilityLabel="Bluetooth, small"
             size="sm"
             checked={bluetooth()}
-            onChange={change("Bluetooth", (next) => bluetooth.set(next))}
+            onCheckedChange={change("Bluetooth", (next) => bluetooth.set(next))}
           />
           <Switch
             accessibilityLabel="Bluetooth"
             size="default"
             checked={bluetooth()}
-            onChange={change("Bluetooth", (next) => bluetooth.set(next))}
+            onCheckedChange={change("Bluetooth", (next) => bluetooth.set(next))}
           />
           <Text style={{ fontSize: 13, color: ui().muted }}>
             Bluetooth {bluetooth() ? "on" : "off"}
@@ -141,20 +139,20 @@ function App() {
               label="Extract text from images"
               detail="Read the text in a screenshot you paste or open."
               checked={extract()}
-              onChange={change("Extract text", (next) => extract.set(next))}
+              onCheckedChange={change("Extract text", (next) => extract.set(next))}
             />
             <SettingRow
               label="Send usage data"
               detail="What you open and for how long. Never what you type."
               checked={usage()}
-              onChange={change("Usage data", (next) => usage.set(next))}
+              onCheckedChange={change("Usage data", (next) => usage.set(next))}
             />
             <SettingRow
               label="Automatic updates"
               detail="Installs a new version while the app is closed."
               checked={false}
               disabled
-              onChange={() => {}}
+              onCheckedChange={() => {}}
             />
           </FieldGroup>
         </DemoSection>
@@ -167,7 +165,7 @@ function App() {
               label="Extract text from images"
               detail="Read the text in a screenshot you paste or open."
               checked={extract()}
-              onChange={change("Extract text", (next) => extract.set(next))}
+              onCheckedChange={change("Extract text", (next) => extract.set(next))}
             />
           </View>
         </DemoSection>

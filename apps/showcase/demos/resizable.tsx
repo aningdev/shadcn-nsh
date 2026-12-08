@@ -60,7 +60,7 @@ export function ResizableDemo() {
           text
           size="sm"
           accessibilityLabel={shown() ? "Hide the console" : "Show the console"}
-          onChange={() => shown.set(!shown())}
+          onPressedChange={() => shown.set(!shown())}
         >
           Console
         </Toggle>

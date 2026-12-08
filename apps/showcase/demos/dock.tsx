@@ -241,7 +241,7 @@ function Tool(props: {
         text
         size="sm"
         accessibilityLabel={props.label}
-        onChange={props.onPress}
+        onPressedChange={props.onPress}
       >
         {props.name}
       </Toggle>

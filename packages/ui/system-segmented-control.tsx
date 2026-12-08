@@ -8,6 +8,7 @@ import {
   type SegmentedControlProps as SystemSegmentedControlControlProps,
 } from "nsh-system-controls";
 
+import { baseChange, type ChangeDetails } from "./lib/state";
 import { Tabs, TabsList, TabsTrigger, type TabsSize } from "./tabs";
 
 /** One segment: the value it stands for and the words it shows. */
@@ -24,18 +25,19 @@ export type SystemSegmentedItem = {
  * The props of a `SystemSegmentedControl`: one value on every platform, so an app swaps the import
  * and keeps its code.
  *
- * `items`, `value`, `onChange`, `disabled`, `accessibilityLabel`, `class`, `classList`, `style`
- * and `testID` mean the same thing wherever the control comes from. The props only the drawn list
- * has — `size` and `fill` — are honored where the list is drawn and ignored on the system's,
- * which is sized by the system and shares its width among the segments itself.
+ * `items`, `value`, `onValueChange`, `disabled`, `accessibilityLabel`, `class`, `classList`,
+ * `style` and `testID` mean the same thing wherever the control comes from. The props only the
+ * drawn list has — `size` and `fill` — are honored where the list is drawn and ignored on the
+ * system's, which is sized by the system and shares its width among the segments itself.
  */
 export type SystemSegmentedControlProps = {
   /** The segments, in order. */
   items: readonly SystemSegmentedItem[];
   /** The chosen segment's `value` (controlled). */
   value: string;
-  /** The user chose a segment: its `value`. */
-  onChange?: (event: { value: string }) => void;
+  /** The user chose a segment: its `value`, and why (`details.reason` is `"none"`, as this
+   * control has reasons of its own and reports none yet). */
+  onValueChange?: (value: string, details: ChangeDetails) => void;
   /** No segment can be chosen (default false). */
   disabled?: boolean;
   /** The theme's small control height (`sm`), or its control height; where the list is drawn.
@@ -86,7 +88,7 @@ function SystemBranch(props: { props: SystemSegmentedControlProps }) {
     disabled: own.disabled,
     onChange: (event) => {
       const item = own.items[event.index];
-      if (item) own.onChange?.({ value: item.value });
+      if (item) own.onValueChange?.(item.value, baseChange());
     },
   };
   return <SystemSegmentedControlControl {...systemProps} />;
@@ -99,7 +101,7 @@ function SystemBranch(props: { props: SystemSegmentedControlProps }) {
 function ListBranch(props: { props: SystemSegmentedControlProps }) {
   const own = props.props;
   return (
-    <Tabs value={own.value} onChange={own.onChange} style={own.style}>
+    <Tabs value={own.value} onValueChange={own.onValueChange} style={own.style}>
       <TabsList
         size={own.size ?? "default"}
         fill={own.fill}

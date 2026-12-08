@@ -212,7 +212,7 @@ export function EditorFindBar(props: EditorFindBarProps) {
           </Text>
           <Toggle
             pressed={!!search().caseSensitive}
-            onChange={() => set({ caseSensitive: !search().caseSensitive })}
+            onPressedChange={() => set({ caseSensitive: !search().caseSensitive })}
             text
             size="sm"
             accessibilityLabel={t("ui.editor.matchCase")}
@@ -222,7 +222,7 @@ export function EditorFindBar(props: EditorFindBarProps) {
           </Toggle>
           <Toggle
             pressed={!!search().wholeWord}
-            onChange={() => set({ wholeWord: !search().wholeWord })}
+            onPressedChange={() => set({ wholeWord: !search().wholeWord })}
             text
             size="sm"
             accessibilityLabel={t("ui.editor.wholeWord")}
@@ -232,7 +232,7 @@ export function EditorFindBar(props: EditorFindBarProps) {
           </Toggle>
           <Toggle
             pressed={!!search().regex}
-            onChange={() => set({ regex: !search().regex })}
+            onPressedChange={() => set({ regex: !search().regex })}
             text
             size="sm"
             accessibilityLabel={t("ui.editor.regex")}

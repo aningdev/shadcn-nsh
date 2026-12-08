@@ -15,7 +15,7 @@ function App() {
         testID="system-switch"
         accessibilityLabel="Wi-Fi"
         checked={wifi()}
-        onChange={({ checked }) => {
+        onCheckedChange={(checked) => {
           wifi.set(checked);
           log.set(`wifi:${checked}`);
         }}
@@ -24,7 +24,7 @@ function App() {
         testID="system-switch-alone"
         accessibilityLabel="Bluetooth"
         checked={bluetooth()}
-        onChange={({ checked }) => {
+        onCheckedChange={(checked) => {
           bluetooth.set(checked);
           log.set(`bluetooth:${checked}`);
         }}

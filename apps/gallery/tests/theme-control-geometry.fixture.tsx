@@ -151,7 +151,7 @@ function App() {
       <View testID="tabs-line-ink" style={{ width: 1, height: 1, backgroundColor: colors.line }} />
       <Switch accessibilityLabel="Track" />
       <Switch accessibilityLabel="Small track" size="sm" />
-      <Checkbox accessibilityLabel="Mark" checked onChange={() => {}}>
+      <Checkbox accessibilityLabel="Mark" checked onCheckedChange={() => {}}>
         Mark
       </Checkbox>
       <RadioRing on />

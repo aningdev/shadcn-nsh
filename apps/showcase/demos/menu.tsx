@@ -374,7 +374,8 @@ export function MenuDemo() {
   const shown = signal<string | null>(null);
   const isOpen = (menu: string) => shown() === menu;
   const changed =
-    (menu: string) => (open: boolean, details: { reason: ContextMenuOpenChangeReason }) => {
+    (menu: string) =>
+    (open: boolean, details: { reason: ContextMenuOpenChangeReason | "none" }) => {
       if (open) shown.set(menu);
       else if (shown() === menu) shown.set(null);
       log(`${menu} ${open ? "opened" : "closed"} · ${details.reason}`);
@@ -399,7 +400,7 @@ function MenuBar(props: {
   log: (line: string) => void;
   changed: (
     menu: string,
-  ) => (open: boolean, details: { reason: ContextMenuOpenChangeReason }) => void;
+  ) => (open: boolean, details: { reason: ContextMenuOpenChangeReason | "none" }) => void;
   isOpen: (menu: string) => boolean;
 }) {
   const { log, changed, isOpen } = props;
@@ -597,7 +598,7 @@ function Rows(props: {
   log: (line: string) => void;
   changed: (
     menu: string,
-  ) => (open: boolean, details: { reason: ContextMenuOpenChangeReason }) => void;
+  ) => (open: boolean, details: { reason: ContextMenuOpenChangeReason | "none" }) => void;
   isOpen: (menu: string) => boolean;
 }) {
   const { log, changed } = props;
@@ -742,7 +743,7 @@ function Placement(props: {
   log: (line: string) => void;
   changed: (
     menu: string,
-  ) => (open: boolean, details: { reason: ContextMenuOpenChangeReason }) => void;
+  ) => (open: boolean, details: { reason: ContextMenuOpenChangeReason | "none" }) => void;
   isOpen: (menu: string) => boolean;
 }) {
   const { log, changed, isOpen } = props;
@@ -801,7 +802,7 @@ function Placement(props: {
 function LongList(props: {
   changed: (
     menu: string,
-  ) => (open: boolean, details: { reason: ContextMenuOpenChangeReason }) => void;
+  ) => (open: boolean, details: { reason: ContextMenuOpenChangeReason | "none" }) => void;
   isOpen: (menu: string) => boolean;
 }) {
   const { changed, isOpen } = props;
@@ -892,7 +893,7 @@ function SystemMenu(props: {
   log: (line: string) => void;
   changed: (
     menu: string,
-  ) => (open: boolean, details: { reason: ContextMenuOpenChangeReason }) => void;
+  ) => (open: boolean, details: { reason: ContextMenuOpenChangeReason | "none" }) => void;
   isOpen: (menu: string) => boolean;
 }) {
   const { log, changed, isOpen } = props;

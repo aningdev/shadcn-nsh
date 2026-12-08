@@ -46,7 +46,7 @@ function App() {
           {/* A segmented choice: a tab list without panels, its value the cycle. */}
           <Tabs
             value={cycle()}
-            onChange={({ value: next }) => {
+            onValueChange={(next) => {
               cycle.set(next);
               log(`${next} → checked`);
             }}
@@ -65,7 +65,7 @@ function App() {
                 variant="default"
                 checked={plan() === item.id}
                 disabled={item.locked}
-                onChange={({ checked }) => {
+                onCheckedChange={(checked) => {
                   plan.set(item.id);
                   log(`${item.label} → ${checked}`);
                 }}
@@ -96,7 +96,7 @@ function App() {
               <RadioGroupItem
                 variant="tile"
                 checked={cycle() === c}
-                onChange={({ checked }) => {
+                onCheckedChange={(checked) => {
                   if (checked) cycle.set(c);
                   log(`${c} → ${checked}`);
                 }}

@@ -274,7 +274,7 @@ function Toggle(props: {
   return (
     <Switch
       checked={props.on}
-      onChange={({ checked }) => {
+      onCheckedChange={(checked) => {
         props.set(checked);
         props.log(`${props.label}: ${checked ? "on" : "off"}`);
       }}
@@ -297,7 +297,7 @@ function Choice(props: {
   return (
     <RadioGroupItem
       checked={props.on}
-      onChange={() => {
+      onCheckedChange={() => {
         props.set(props.label);
         props.log(`Profile visible to: ${props.label}`);
       }}
@@ -400,7 +400,7 @@ function Settings(props: { log: (text: string) => void }) {
           <AccordionPanel reveal accessibilityLabel="Display">
             <Tabs
               value={textSize()}
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 textSize.set(value as "small" | "default" | "large");
                 props.log(`Text size: ${value}`);
               }}

@@ -575,7 +575,7 @@ function Screen() {
         </If>
         <Switch
           checked={on()}
-          onChange={({ checked }) => on.set(checked)}
+          onCheckedChange={(checked) => on.set(checked)}
           class="flex-row items-center gap-2"
         >
           <Text style={{ fontSize: 13, color: colors.foreground }}>Duotone</Text>

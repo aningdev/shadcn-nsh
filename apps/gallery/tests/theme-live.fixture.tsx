@@ -6,7 +6,7 @@ import { mount, signal, View } from "nsh";
 import type { TreeEntry } from "nsh/base";
 
 import materialTheme from "../../../packages/theme/themes/material/index";
-import { Button, Slider, ProgressStepMark, TreeRow } from "../../../packages/ui";
+import { Button, Slider, SliderValue, ProgressStepMark, TreeRow } from "../../../packages/ui";
 
 const entry: TreeEntry = {
   id: "src",
@@ -27,12 +27,9 @@ function App() {
 
       <ProgressStepMark state="current" testID="step-mark" />
 
-      <Slider
-        accessibilityLabel="Volume"
-        value={37}
-        showValue={showValue()}
-        style={{ width: 160 }}
-      />
+      <Slider accessibilityLabel="Volume" value={37} style={{ width: 160 }}>
+        {() => (showValue() ? <SliderValue /> : null)}
+      </Slider>
       <Button testID="show-value" onPress={() => showValue.set(!showValue())}>
         Show the value
       </Button>

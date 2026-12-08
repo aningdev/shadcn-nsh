@@ -78,24 +78,28 @@ function App() {
         <InputGroup>
           <InputGroupInput testID="group-input" class="aria-invalid:opacity-60" />
         </InputGroup>
-        <Checkbox testID="check" checked={checked()} onChange={(e) => checked.set(e.checked)}>
+        <Checkbox
+          testID="check"
+          checked={checked()}
+          onCheckedChange={(e) => checked.set(e === true)}
+        >
           <Text>Agree</Text>
         </Checkbox>
-        <Switch testID="switch" checked={wifi()} onChange={(e) => wifi.set(e.checked)}>
+        <Switch testID="switch" checked={wifi()} onCheckedChange={(e) => wifi.set(e)}>
           <Text>Wi-Fi</Text>
         </Switch>
         <RadioGroup>
           <RadioGroupItem
             testID="radio-a"
             checked={option() === "a"}
-            onChange={() => option.set("a")}
+            onCheckedChange={() => option.set("a")}
           >
             <Text>Option A</Text>
           </RadioGroupItem>
           <RadioGroupItem
             testID="radio-b"
             checked={option() === "b"}
-            onChange={() => option.set("b")}
+            onCheckedChange={() => option.set("b")}
           >
             <Text>Option B</Text>
           </RadioGroupItem>
@@ -106,8 +110,8 @@ function App() {
           value={level()}
           min={0}
           max={100}
-          onChange={(event) => {
-            if (typeof event.value === "number") level.set(event.value);
+          onValueChange={(event) => {
+            if (typeof event === "number") level.set(event);
           }}
         />
         <Select value={fruit()} onChange={(event) => fruit.set(event.value)}>
@@ -132,7 +136,7 @@ function App() {
           </ComboboxContent>
         </Combobox>
         <ToggleGroup testID="toggles">
-          <Toggle testID="toggle-bold" pressed={bold()} onChange={(e) => bold.set(e.pressed)}>
+          <Toggle testID="toggle-bold" pressed={bold()} onPressedChange={(e) => bold.set(e)}>
             <Text>B</Text>
           </Toggle>
         </ToggleGroup>

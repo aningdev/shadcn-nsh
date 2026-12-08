@@ -643,13 +643,13 @@ export function SpecimenDemo() {
           <DemoRow>
             <Slider
               value={lensX()}
-              onChange={({ value }) => lensX.set(typeof value === "number" ? value : value[0])}
+              onValueChange={(value) => lensX.set(typeof value === "number" ? value : value[0])}
               accessibilityLabel="Lens position"
               style={{ width: 240 }}
             />
             <Switch
               checked={springOn()}
-              onChange={({ checked }) => springOn.set(checked)}
+              onCheckedChange={(checked) => springOn.set(checked)}
               accessibilityLabel="Spring switch"
             >
               Spring
@@ -671,20 +671,23 @@ export function SpecimenDemo() {
             <Badge>Badge</Badge>
           </DemoRow>
           <DemoRow>
-            <Switch checked={alerts()} onChange={({ checked }) => alerts.set(checked)}>
+            <Switch checked={alerts()} onCheckedChange={(checked) => alerts.set(checked)}>
               Alerts
             </Switch>
-            <Checkbox checked={publish()} onChange={({ checked }) => publish.set(checked)}>
+            <Checkbox
+              checked={publish()}
+              onCheckedChange={(checked) => publish.set(checked === true)}
+            >
               Publish
             </Checkbox>
           </DemoRow>
           <Slider
             value={volume()}
-            onChange={({ value }) => volume.set(typeof value === "number" ? value : value[0])}
+            onValueChange={(value) => volume.set(typeof value === "number" ? value : value[0])}
             style={{ width: 220 }}
           />
           <Input value={title()} placeholder="Title" onChange={({ value }) => title.set(value)} />
-          <Tabs value={column()} onChange={({ value }) => column.set(value)}>
+          <Tabs value={column()} onValueChange={(value) => column.set(value)}>
             <TabsList>
               <TabsTrigger value="type">Type</TabsTrigger>
               <TabsTrigger value="write">Write</TabsTrigger>
