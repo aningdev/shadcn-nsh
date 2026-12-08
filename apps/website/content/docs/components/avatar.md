@@ -48,7 +48,7 @@ AvatarGroup
 
 ### Initials
 
-`name` picks a stable hue via `avatarIdentity`.
+`name` picks a stable hue via `identityColor`.
 
 ```tsx
 <Avatar name="Alan Turing" style={{ width: 40, height: 40 }} />
@@ -105,7 +105,7 @@ An identity's ring, the group's overflow ring and the status dot are classes, an
 
 ## API
 
-Uses `avatarIdentity` for a named fallback's colors. Every prop of [`nsh/base` Avatar](https://nsh.dev/elements/avatar) passes through on `Avatar`, and every prop of [`nsh/base` AvatarGroup](https://nsh.dev/elements/avatar) on `AvatarGroup` (`limit`, `total`, `overflow`, `overflowAccessibilityLabel`).
+Uses `identityColor` for a named fallback's colors. Every prop of [`nsh/base` Avatar](https://nsh.dev/elements/avatar) passes through on `Avatar`, and every prop of [`nsh/base` AvatarGroup](https://nsh.dev/elements/avatar) on `AvatarGroup` (`limit`, `total`, `overflow`, `overflowAccessibilityLabel`).
 
 | Part               | Props                        | Description                                                                |
 | ------------------ | ---------------------------- | -------------------------------------------------------------------------- |

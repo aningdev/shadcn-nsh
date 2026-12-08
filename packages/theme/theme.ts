@@ -95,6 +95,7 @@ export {
   alpha,
   chart,
   colors,
+  identityColor,
   resolveColor,
   tints,
   type Tone,
