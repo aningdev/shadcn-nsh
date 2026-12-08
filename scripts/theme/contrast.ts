@@ -326,7 +326,7 @@ export function materialReadability(entry: AppTheme, mode: Mode): MaterialReadab
     const own = fill.a ?? 1;
     const liveAlpha = own < 0.999 ? Math.min(own, resolved.tintAlpha) : resolved.tintAlpha;
     const fallbackAlpha = Math.max(own, resolved.fallbackOpacity);
-    // A gradient fill (mica's wash) paints over the default fill: each stop is a possible face.
+    // A gradient fill (a gradient material's wash) paints over the default fill: each stop is a possible face.
     const washes: Rgb[] = [];
     if (Array.isArray(resolved.fill)) {
       for (const gradient of resolved.fill as readonly GradientSpec[]) {

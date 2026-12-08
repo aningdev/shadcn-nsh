@@ -121,25 +121,6 @@ const glassSheen = (rim: number) =>
     { y: 0, blur: 12, color: `oklch(1 0 0 / ${(rim * 0.25).toFixed(2)})` },
   ] as const satisfies MaterialSpec["sheen"];
 
-/**
- * The accent wash of a mica material: two soft ellipses of the brand colour, top-left and
- * bottom-right, over the base fill. `strength` is the peak alpha of the first one; this is what the
- * shader drew at `tintStrength` x 0.30, now plain CSS.
- */
-function micaWash(strength: number): MaterialSpec["fill"] {
-  const ellipse = (position: string, alpha: number) =>
-    ({
-      type: "radial",
-      shape: "ellipse",
-      position,
-      stops: [
-        { color: { color: "brand", alpha: Number(alpha.toFixed(3)) } },
-        { color: "transparent", at: 0.7 },
-      ],
-    }) as const;
-  return [ellipse("90% 70% at 15% 10%", strength), ellipse("80% 60% at 85% 90%", strength * 0.6)];
-}
-
 function vibrancy(
   tier: IosBackdropMaterial,
   blur: number,
@@ -215,16 +196,12 @@ function acrylic(
 function mica(
   tintAlpha: readonly [number, number],
   fallbackOpacity: readonly [number, number],
-  tintStrength: number,
 ): PresetDef {
   return {
     spec: {
       backdrop: null,
       tintAlpha: pair(...tintAlpha),
       fallbackOpacity: pair(...fallbackOpacity),
-      fill: micaWash(tintStrength * 0.3),
-      // Dither for the long soft gradient.
-      grain: { amount: 0.0025 },
     },
     platform: {},
   };
@@ -429,8 +406,8 @@ export const MATERIAL_PRESETS: Readonly<Record<MaterialPresetId, PresetDef>> = {
   },
   "fluent-acrylic/thin": acrylic(20, [0.6, 0.7], [0.8, 0.84]),
   "fluent-acrylic/regular": acrylic(30, [0.85, 0.96], [0.9, 0.96]),
-  "fluent-mica/base": mica([0.9, 0.95], [0.95, 0.96], 0.6),
-  "fluent-mica/alt": mica([0.8, 0.88], [0.92, 0.94], 0.4),
+  "fluent-mica/base": mica([0.9, 0.95], [0.95, 0.96]),
+  "fluent-mica/alt": mica([0.8, 0.88], [0.92, 0.94]),
   ...DECORATIVE,
 };
 

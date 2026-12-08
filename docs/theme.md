@@ -135,7 +135,7 @@ flowchart TB
 
 **预设。** 全部是 `packages/theme/materials.ts` 里的数据。
 
-- 系统预设：`vibrancy/ultraThin|thin|regular|thick|chrome`、`liquid-glass/clear|regular`、`fluent-acrylic/thin|regular`、`fluent-mica/base|alt`。`liquid-glass` 是 `liquid` 类透明预设加 `optics`；`fluent-mica` 无 `backdrop`，它的色晕是渐变 `fill`。
+- 系统预设：`vibrancy/ultraThin|thin|regular|thick|chrome`、`liquid-glass/clear|regular`、`fluent-acrylic/thin|regular`、`fluent-mica/base|alt`。`liquid-glass` 是 `liquid` 类透明预设加 `optics`；`fluent-mica` 无 `backdrop`，填充就是角色的 `background` × `tintAlpha`，不叠品牌色晕、不带颗粒（真的 Mica 只从壁纸取一点淡色）。
 - 装饰预设（`DecorativeMaterialId`）：透明且随明暗的 `clear`、`frosted`、`liquid`、`satin`；透明且固定、自带 `ink` 的 `smoked`、`amber`、`pearl`、`obsidian`；不透的金属 `chrome-metal`、`aluminium`。随明暗的预设按外观各写一个填充值，浅色值是同一种白再强一点。应用用 `<ThemedSurface role material>` 或 `surface(role, { material })` 把它盖在角色的面上；角色保留圆角与投影，库内组件只用角色。
 
 **玻璃的边是一条亮发丝，从不比玻璃本身更暗。** 半透明的面（带背后模糊的材质、`backdropFilter`，或浮层角色上 alpha 小于 1 的底）不画明显的暗边，亮暗两种外观都一样：边是光落在边缘的一线浅色。`vibrancy`、`liquid-glass`、`fluent-acrylic` 与装饰里的 `liquid`、`pearl`、`obsidian` 预设的 `edge` 都取 `GLASS_EDGE`（`materials.ts`，一对随明暗的白色：浅色 0.6、深色 0.18，深色值比 Apple 暗色环 0.1 高一点，仍落在 `sheen` 之下）；材质的 `edge` 优先于角色的 `border`，所以带这些预设的玻璃不用再写边。没有材质的玻璃角色（如 `glass` 只有 `backdropFilter`）把 `border` 写成 `GLASS_EDGE`。`scripts/theme/invariants.ts` 逐主题 × 外观 × 角色检查：边叠在玻璃面上（背后分别是纯黑与纯白，取更坏的）的亮度不得低于玻璃面本身，否则 `check:theme` 失败。

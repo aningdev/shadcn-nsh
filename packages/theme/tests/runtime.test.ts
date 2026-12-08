@@ -231,17 +231,12 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     expect(surface("glass").style.backgroundImage).toContain("linear-gradient(");
   });
 
-  test("mica is a gradient fill with a grain shader, and draws no backdrop blur", () => {
+  test("mica is the plain role fill: no gradient wash, no shader, no backdrop blur", () => {
     selectTheme(materialTheme({ chrome: { backdropFilter: null, material: "fluent-mica/base" } }));
     const chrome = surface("chrome");
-    expect(chrome.style.backgroundImage).toContain("radial-gradient(");
+    expect(chrome.style.backgroundImage).toBeUndefined();
     expect(chrome.style.backdropFilter).toBeUndefined();
-    expect(chrome.effect?.kind).toBe("grain");
-    // Grain is a GPU layer: without it only the CSS gradient and fill remain.
-    shadersSig.set(false);
-    expect(surface("chrome").effect).toBeNull();
-    expect(surface("chrome").style.backgroundImage).toContain("radial-gradient(");
-    shadersSig.set(true);
+    expect(chrome.effect).toBeNull();
   });
 
   test("backdropAvailable splits the fallbacks: a blurring OS keeps its CSS blur, Android and unknown OSes raise the fill", () => {

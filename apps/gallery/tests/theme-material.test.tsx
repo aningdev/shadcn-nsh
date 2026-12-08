@@ -61,8 +61,8 @@ test("the four foundation materials resolve to their own style and shader", asyn
   const mica = role(app, "chrome");
   expect(mica.material).toBe("fluent-mica");
   expect(mica.filter).toBe(null);
-  expect(mica.effect).toMatchObject({ kind: "grain", sample: "none", shade: true });
-  expect(Object.keys(mica.effect!.uniforms)).toContain("amount");
+  // Mica is the plain role fill: no wash gradient, so no grain to dither it.
+  expect(mica.effect).toBe(null);
 });
 
 test("reduced motion keeps every shader and stills the liquid glass", async () => {

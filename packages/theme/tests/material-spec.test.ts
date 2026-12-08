@@ -87,9 +87,9 @@ describe("MaterialSpec", () => {
     expect(resolveMaterial("fluent-acrylic/regular", "dark").props).toEqual({});
 
     const mica = resolveMaterial("fluent-mica/alt", "light");
-    expect(mica).toMatchObject({ blur: 0, backdrop: null, props: {}, grain: { amount: 0.0025 } });
-    // The wash is a gradient fill (two brand-coloured ellipses), not a shader program.
-    expect(Array.isArray(mica.fill)).toBe(true);
+    expect(mica).toMatchObject({ blur: 0, backdrop: null, props: {}, grain: null });
+    // Mica takes the role background at its tintAlpha: no brand-colour wash, no gradient.
+    expect(Array.isArray(mica.fill)).toBe(false);
     expect(mica).not.toHaveProperty("shader");
     expect(mica).not.toHaveProperty("program");
   });
