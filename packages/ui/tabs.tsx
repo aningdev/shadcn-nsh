@@ -564,6 +564,7 @@ function tabsLook(o?: TabsLookOptions) {
             lookClasses(face()).class,
             inkClass(colors.mutedForeground),
             inkClass(colors.foreground, "selected"),
+            lookClasses(hoverOf(state), "hover").class,
             lookClasses(disabledStyle(), "disabled").class,
           ]
             .filter(Boolean)
@@ -595,7 +596,7 @@ function tabsLook(o?: TabsLookOptions) {
           return slop === undefined ? undefined : { top: slop, bottom: slop };
         },
         get hoverStyle() {
-          return hoverOf(state);
+          return lookClasses(hoverOf(state)).rest;
         },
         get focusVisibleStyle() {
           return feedback.focusRing();
@@ -675,6 +676,8 @@ function underlineTabsLook(o?: { orientation?: Live<"horizontal" | "vertical"> }
             lookClasses(face()).class,
             inkClass(colors.mutedForeground),
             inkClass(colors.brand, "selected"),
+            lookClasses(hoverOf(state), "hover").class,
+            lookClasses(pressed(), "active").class,
             lookClasses(disabledStyle(), "disabled").class,
           ]
             .filter(Boolean)
@@ -691,10 +694,10 @@ function underlineTabsLook(o?: { orientation?: Live<"horizontal" | "vertical"> }
           };
         },
         get hoverStyle() {
-          return hoverOf(state);
+          return lookClasses(hoverOf(state)).rest;
         },
-        get activeStyle(): ViewStyle {
-          return { opacity: feedback.passive.pressedOpacity };
+        get activeStyle(): ViewStyle | undefined {
+          return lookClasses(pressed()).rest;
         },
         get focusVisibleStyle() {
           return feedback.focusRing();
@@ -705,6 +708,9 @@ function underlineTabsLook(o?: { orientation?: Live<"horizontal" | "vertical"> }
 }
 
 // Private helpers
+
+/** A pressed underlined tab dims. */
+const pressed = (): ViewStyle => ({ opacity: feedback.passive.pressedOpacity });
 
 /** Under the pointer, a tab that is neither selected nor disabled. */
 const hoverOf = (state: TabState) =>

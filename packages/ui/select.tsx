@@ -574,6 +574,8 @@ export function Picker(props: PickerProps) {
       hoverStyle={look.hoverStyle}
       activeStyle={look.activeStyle}
       focusVisibleStyle={look.focusVisibleStyle}
+      expandedStyle={look.expandedStyle}
+      disabledStyle={look.disabledStyle}
       class={joinClass(look.class, props.class)}
       classList={props.classList}
     >
@@ -667,19 +669,45 @@ function outlineFace(): ViewStyle {
  *
  * Its face, edge, corners, ink and opacity are `class` in every state, so an app's `class` restyles
  * them: the focus edge is a `focus-visible:` class and the disabled fade a `disabled:` one, the rest
- * is style. Hover and press stay whole styles (NSH leaves a `hover:` class behind when the class
- * string is rebuilt under a theme switch). The open edge is a resting class: the trigger keeps the
- * keyboard focus while its list is open, and the picker is the element `nsh/base` lays out, which is
- * not where base reports `expanded`.
+ * is style. The hover and press fills and edges are `hover:` and `active:` classes too; a press
+ * opacity and the like stay style where no class says them. The open edge is an `aria-expanded:` class
+ * and the disabled face a `disabled:` one, both on the trigger's own state, so an app's class under
+ * either variant restyles them.
  */
 function pickerLook(o?: PickerLookOptions) {
+  const hover = (): ViewStyle | undefined => {
+    if (read(o?.invalid)) return undefined;
+    if (triggerIsButton()) return feedback.hoverSurface();
+    if (read(o?.variant) === "outline") {
+      return surfaceHasEdgeLine("raised") ? feedback.hoverSurface() : { borderColor: colors.faint };
+    }
+    return fieldHasUniformEdge(fieldDrawn(control("field")))
+      ? { borderColor: colors.faint }
+      : undefined;
+  };
+  // The trigger at rest, and what the list being open and the trigger being disabled change of it:
+  // `nsh/base` gives the trigger its own `expanded` and `disabled` states, so each is a state class
+  // (`aria-expanded:`, `disabled:`) over the resting look, not a look chosen in JS.
+  const rest = (): ViewStyle => pickerFrame({ ...o, open: false, disabled: false });
+  const opened = (): ViewStyle | undefined =>
+    terminal ? undefined : changed(rest(), pickerFrame({ ...o, open: true, disabled: false }));
+  const off = (): ViewStyle | undefined =>
+    terminal ? undefined : changed(rest(), pickerFrame({ ...o, open: false, disabled: true }));
+  const active = (): ViewStyle =>
+    triggerIsButton() && !read(o?.invalid)
+      ? feedback.press("surface").activeStyle
+      : { opacity: feedback.passive.pressedOpacity };
   return {
     get class(): string {
       // A terminal draws a look in style, as it did.
       if (terminal) return "";
       return [
         pickerInk(o),
-        splitLook(pickerFrame(o)).class,
+        splitLook(rest()).class,
+        splitLook(hover(), "hover").class,
+        splitLook(active(), "active").class,
+        splitLook(opened(), "aria-expanded").class,
+        splitLook(off(), "disabled").class,
         splitLook(pickerFocusEdge(o), "focus-visible").class,
         fieldDisabledClass(),
       ]
@@ -688,7 +716,7 @@ function pickerLook(o?: PickerLookOptions) {
     },
     get style(): ViewStyle {
       return {
-        ...(terminal ? { ...pickerFrame(o), ...disabledFade() } : splitLook(pickerFrame(o)).rest),
+        ...(terminal ? { ...pickerFrame(o), ...disabledFade() } : splitLook(rest()).rest),
         transitionProperty: reduceMotion()
           ? "none"
           : "border-color, background-color, outline-color, opacity",
@@ -699,28 +727,41 @@ function pickerLook(o?: PickerLookOptions) {
       };
     },
     get hoverStyle(): ViewStyle | undefined {
-      if (read(o?.invalid)) return undefined;
-      if (triggerIsButton()) return feedback.hoverSurface();
-      if (read(o?.variant) === "outline") {
-        return surfaceHasEdgeLine("raised")
-          ? feedback.hoverSurface()
-          : { borderColor: colors.faint };
-      }
-      return fieldHasUniformEdge(fieldDrawn(control("field")))
-        ? { borderColor: colors.faint }
-        : undefined;
+      return splitLook(hover()).rest;
     },
-    get activeStyle(): ViewStyle {
-      return triggerIsButton() && !read(o?.invalid)
-        ? feedback.press("surface").activeStyle
-        : { opacity: feedback.passive.pressedOpacity };
+    get activeStyle(): ViewStyle | undefined {
+      return splitLook(active()).rest;
     },
     // The border with the outline, which not every platform draws over it; `focus-visible` is above `hover` in the
     // states' order. Only for the keyboard: a click's focus, and the focus a closing list gives back, draw nothing.
     get focusVisibleStyle(): ViewStyle | undefined {
       return splitLook(pickerFocusEdge(o)).rest;
     },
+    // What no class says of the open and the disabled looks: they follow the trigger's own state.
+    get expandedStyle(): ViewStyle | undefined {
+      return splitLook(opened()).rest;
+    },
+    get disabledStyle(): ViewStyle | undefined {
+      return terminal ? undefined : splitLook(off()).rest;
+    },
   };
+}
+
+/** The keys of `state` that differ from `base`: what a state class or a state style lays over it. */
+function changed(base: ViewStyle, state: ViewStyle): ViewStyle | undefined {
+  const diff: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(state)) {
+    if (JSON.stringify(value) !== JSON.stringify((base as Record<string, unknown>)[key])) {
+      diff[key] = value;
+    }
+  }
+  // A side colour the resting edge sets alone is laid over by the state's own edge.
+  const edge = (state as Record<string, unknown>).borderColor;
+  for (const key of Object.keys(base)) {
+    if (/^border(Top|Bottom|Left|Right|Start|End)Color$/.test(key) && !(key in state) && edge)
+      diff[key] = edge;
+  }
+  return Object.keys(diff).length ? (diff as ViewStyle) : undefined;
 }
 
 /** A trigger's ink as a class on its view (its title inherits it), and the theme's disabled ink. */
@@ -739,7 +780,7 @@ function pickerTextInk(o?: PickerLookOptions): string {
 
 /** A look split in two: classes on desktop and touch screens, the whole look in style in the terminal. */
 function splitLook(
-  style: ViewStyle,
+  style: ViewStyle | undefined,
   state?: LookState,
 ): { class: string; rest: ViewStyle | undefined } {
   return terminal ? { class: "", rest: style } : lookClasses(style, state);

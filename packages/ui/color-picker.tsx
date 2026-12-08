@@ -939,7 +939,11 @@ function joinedPad(): { paddingStart: number; paddingEnd: number } {
  * The format menu's button inside the fields' well: a quiet button, its name in a row of the terminal, under the
  * pointer otherwise.
  */
-function formatButtonLook(): { hoverStyle: ViewStyle | undefined; style: ViewStyle } {
+function formatButtonLook(): {
+  class?: string;
+  hoverStyle: ViewStyle | undefined;
+  style: ViewStyle;
+} {
   if (terminal) {
     return {
       hoverStyle: undefined,
@@ -957,8 +961,11 @@ function formatButtonLook(): { hoverStyle: ViewStyle | undefined; style: ViewSty
     };
   }
   return {
+    get class(): string {
+      return lookClasses(feedback.hoverStyle(), "hover").class;
+    },
     get hoverStyle(): ViewStyle | undefined {
-      return feedback.hoverStyle();
+      return lookClasses(feedback.hoverStyle()).rest;
     },
     get style(): ViewStyle {
       return {
@@ -1138,7 +1145,7 @@ function formatLabel(label: string): string {
 function FormatButton(props: { label: string }) {
   const look = formatButtonLook();
   return (
-    <View hoverStyle={look.hoverStyle} style={look.style}>
+    <View class={look.class} hoverStyle={look.hoverStyle} style={look.style}>
       <Text
         class={fieldTextClass()}
         style={{

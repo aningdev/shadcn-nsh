@@ -233,9 +233,11 @@ export function ImageViewer(props: ImageViewerProps) {
               accessibilityLabel={t("ui.close")}
               size="sm"
               onPress={props.onClose}
-              class={joinClass(look.close().class, props.closeClass)}
+              class={joinClass(
+                joinClass(look.close().class, lookClasses(look.closeHover(), "hover").class),
+                props.closeClass,
+              )}
               style={look.close().rest}
-              hoverStyle={look.closeHover()}
             >
               <Icon icon={X} size={16} tint={colors.onMedia} />
             </IconButton>

@@ -87,15 +87,25 @@ const SINK = 0.98;
  * `scale` (98% by default, none with reduced motion); with the keyboard on it,
  * `feedback.focusRing()`.
  *
- * The corner and the focus ring are `class` (so an app's `class`, which comes after, restyles
- * them), the transition stays style, and the hover and press stay whole style props: NSH does not
- * clear a `hover:` or `active:` class on the view the pointer left.
+ * The corner, the hover and press fills and the focus ring are `class` (so an app's `class`, which
+ * comes after, restyles them), and the transition and the sink stay style: no class says them.
  */
 function pressableLook(o?: PressableLookOptions) {
+  const hover = (): ViewStyle | undefined =>
+    read(o?.disabled) ? undefined : feedback.hoverStyle();
+  const active = (): ViewStyle | undefined => {
+    if (read(o?.disabled)) return undefined;
+    const sink = pressSink({ scale: () => read(o?.scale) ?? SINK }).activeStyle;
+    const style =
+      feedback.pressOverlay > 0 ? { ...feedback.press("surface").activeStyle, ...sink } : sink;
+    return pressStretchOwnsPress() ? withoutPressTransform(style) : style;
+  };
   return {
     get class(): string {
       return [
         lookClasses(restStyle()).class,
+        lookClasses(hover(), "hover").class,
+        lookClasses(active(), "active").class,
         lookClasses(feedback.focusRing(), "focus-visible").class,
       ]
         .filter(Boolean)
@@ -105,14 +115,10 @@ function pressableLook(o?: PressableLookOptions) {
       return { ...lookClasses(restStyle()).rest, ...read(o?.style) };
     },
     get hoverStyle(): ViewStyle | undefined {
-      return read(o?.disabled) ? undefined : feedback.hoverStyle();
+      return lookClasses(hover()).rest;
     },
     get activeStyle(): ViewStyle | undefined {
-      if (read(o?.disabled)) return undefined;
-      const sink = pressSink({ scale: () => read(o?.scale) ?? SINK }).activeStyle;
-      const style =
-        feedback.pressOverlay > 0 ? { ...feedback.press("surface").activeStyle, ...sink } : sink;
-      return pressStretchOwnsPress() ? withoutPressTransform(style) : style;
+      return lookClasses(active()).rest;
     },
     get focusVisibleStyle(): ViewStyle | undefined {
       return lookClasses(feedback.focusRing()).rest;

@@ -239,9 +239,8 @@ export function fieldFrame(o: FieldLookOptions | undefined): ViewStyle {
  * where the theme turns the box over to its disabled brushes), and the app's `class` after them
  * overrides all three.
  *
- * `hoverStyle` stays a whole style: NSH does not clear the `hover:` a class set when the pointer
- * leaves the view and the class string is rebuilt under it (a theme switch), so a look whose hover
- * an app overrides gives it as a style. `style` keeps only what a class cannot say: the shade the
+ * The hover fill and edge are `hover:` classes, so an app's `class` restyles them too. `style` keeps
+ * only what a class cannot say: the shade the
  * field lies in, the ring's own outline (a nearly transparent outline at rest, lit under
  * `focusStyle`/`focusWithinStyle`), the transition, layout and the caller's `style`.
  */
@@ -250,12 +249,25 @@ export function fieldLook(o?: FieldLookOptions) {
   // The focus edge's remainder: the same style whether the ring follows the field or what is in it.
   const focusRest = (): ViewStyle =>
     terminal ? fieldFocus(o) : (lookClasses(fieldFocus(o), state).rest ?? {});
+  // The hover fill and edge: none while the field has the keys, is invalid, ghost, disabled or flat.
+  const hover = (): ViewStyle | undefined => {
+    const { invalid, ghost, disabled, flat, focused } = fieldFlags(o);
+    if (focused || invalid || ghost || disabled || flat) return undefined;
+    const field = fieldDrawn(control("field"));
+    const { hoverGround } = field;
+    if (hoverGround && read(o?.hasKeys)) return undefined;
+    const edge = fieldHasUniformEdge(field) ? { borderColor: colors.faint } : undefined;
+    if (!hoverGround) return edge;
+    return { backgroundColor: hoverGround, ...edge };
+  };
   return {
     get class(): string {
       const frame = terminal ? fieldEdge(o) : lookClasses(fieldFrame(o)).class;
       // In the terminal the edge classes (`fieldEdge`) already carry the focus edge and its line.
       const focus = terminal ? "" : lookClasses(fieldFocus(o), state).class;
-      return [frame, focus, fieldDisabledClass()].filter(Boolean).join(" ");
+      return [frame, lookClasses(hover(), "hover").class, focus, fieldDisabledClass()]
+        .filter(Boolean)
+        .join(" ");
     },
     get style(): InputStyle {
       return {
@@ -266,14 +278,7 @@ export function fieldLook(o?: FieldLookOptions) {
       };
     },
     get hoverStyle(): ViewStyle | undefined {
-      const { invalid, ghost, disabled, flat, focused } = fieldFlags(o);
-      if (focused || invalid || ghost || disabled || flat) return undefined;
-      const field = fieldDrawn(control("field"));
-      const { hoverGround } = field;
-      if (hoverGround && read(o?.hasKeys)) return undefined;
-      const edge = fieldHasUniformEdge(field) ? { borderColor: colors.faint } : undefined;
-      if (!hoverGround) return edge;
-      return { backgroundColor: hoverGround, ...edge };
+      return lookClasses(hover()).rest;
     },
     get focusStyle(): ViewStyle {
       return focusRest();

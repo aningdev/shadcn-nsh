@@ -40,8 +40,8 @@ export type DisclosureTriggerOptions = ListRowOptions;
  * Its fill, edge and corner are the row look's as classes, so the app's
  * `class` restyles them (`disabled:` follows the trigger's `disabled` state);
  * its ink is a `text-` class on the row, which the app's own follows. The
- * hover and pressed states stay style props, as everywhere (`hoverStyle`,
- * `activeStyle`).
+ * hover and pressed fills are `hover:` and `active:` classes too; the
+ * style props (`hoverStyle`, `activeStyle`) keep what no class says.
  */
 export function disclosureTriggerLook(o?: DisclosureTriggerOptions) {
   const row = listRow(o);
@@ -52,6 +52,8 @@ export function disclosureTriggerLook(o?: DisclosureTriggerOptions) {
       return [
         "group",
         lookClasses(row.style).class,
+        lookClasses(row.hoverStyle, "hover").class,
+        lookClasses(row.activeStyle, "active").class,
         inkClass(colors.foreground),
         lookClasses(row.disabledStyle, "disabled").class,
       ]
@@ -62,10 +64,10 @@ export function disclosureTriggerLook(o?: DisclosureTriggerOptions) {
       return lookClasses(row.style).rest ?? {};
     },
     get hoverStyle(): ViewStyle | undefined {
-      return row.hoverStyle;
+      return lookClasses(row.hoverStyle).rest;
     },
-    get activeStyle(): ViewStyle {
-      return row.activeStyle;
+    get activeStyle(): ViewStyle | undefined {
+      return lookClasses(row.activeStyle).rest;
     },
     get focusVisibleStyle(): ViewStyle {
       return row.focusVisibleStyle;

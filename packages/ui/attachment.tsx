@@ -258,10 +258,10 @@ export function AttachmentTrigger(props: AttachmentTriggerProps) {
       accessible
       role="button"
       accessibilityLabel={props.accessibilityLabel ?? undefined}
-      class={props.class}
+      class={joinClass(lookClasses(feedback.hoverStyle(), "hover").class, props.class)}
       classList={props.classList}
       style={[attachmentLook.trigger, props.style ?? null]}
-      hoverStyle={[feedback.hoverStyle(), props.hoverStyle ?? null]}
+      hoverStyle={[lookClasses(feedback.hoverStyle()).rest ?? null, props.hoverStyle ?? null]}
       focusVisibleStyle={[feedback.focusRing(), props.focusVisibleStyle ?? null]}
     />
   );

@@ -123,10 +123,15 @@ function timeFieldLook(o?: {
     ...cssMotion(motion.state),
     ...box(),
   });
+  const buttonHover = (): ViewStyle | undefined =>
+    read(o?.invalid) || read(o?.disabled) ? undefined : feedback.hoverSurface();
   return {
     get class(): string {
       if (terminal) return timeFieldClass();
-      return triggerIsButton() ? lookClasses(face()).class : well.class;
+      if (!triggerIsButton()) return well.class;
+      return [lookClasses(face()).class, lookClasses(buttonHover(), "hover").class]
+        .filter(Boolean)
+        .join(" ");
     },
     get style(): ViewStyle {
       if (!triggerIsButton()) return well.style;
@@ -135,7 +140,7 @@ function timeFieldLook(o?: {
     },
     get hoverStyle(): ViewStyle | undefined {
       if (!triggerIsButton()) return well.hoverStyle;
-      return read(o?.invalid) || read(o?.disabled) ? undefined : feedback.hoverSurface();
+      return lookClasses(buttonHover()).rest;
     },
     get focusWithinStyle(): ViewStyle {
       return triggerIsButton() ? feedback.focusRing() : well.focusWithinStyle;

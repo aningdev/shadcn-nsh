@@ -848,11 +848,9 @@ function stateShade(style: ViewStyle): ViewStyle {
 
 /**
  * A look's styles as the props a control wears: the fill, edge, corner, ink and opacity of the
- * resting, `focus-visible` and `disabled` states as `class` (so an app's `class`, which comes after
- * it, overrides them), and the rest as style. `hoverStyle` and `activeStyle` stay whole styles: NSH
- * does not clear a `hover:` or `active:` class on the view the pointer left when the class string
- * is rebuilt under it (a theme switch), so an app overrides those with `hoverStyle` and
- * `activeStyle`. `corner` is the corners a material face under the content follows; `extra` is
+ * resting, `hover`, `active`, `focus-visible` and `disabled` states as `class` (so an app's `class`,
+ * which comes after it, overrides them, as in `hover:bg-destructive`), and the rest as style: what a
+ * class cannot say, such as a press transform or a shade. `corner` is the corners a material face under the content follows; `extra` is
  * style the caller adds over the look's resting style.
  */
 function lookAsClasses(
@@ -862,13 +860,21 @@ function lookAsClasses(
 ) {
   // Each part of the look is split once per read: its class and its rest both come from that split.
   const face = computed(() => lookClasses(looks.style));
+  const hoverClass = computed(() => lookClasses(looks.hoverStyle, "hover"));
+  const activeClass = computed(() => lookClasses(looks.activeStyle, "active"));
   const focusVisible = computed(() => lookClasses(looks.focusVisibleStyle));
   const focusVisibleClass = computed(() => lookClasses(looks.focusVisibleStyle, "focus-visible"));
   const disabled = computed(() => lookClasses(looks.disabledStyle));
   const disabledClass = computed(() => lookClasses(looks.disabledStyle, "disabled"));
   return {
     get class(): string {
-      return [face().class, focusVisibleClass().class, disabledClass().class]
+      return [
+        face().class,
+        hoverClass().class,
+        activeClass().class,
+        focusVisibleClass().class,
+        disabledClass().class,
+      ]
         .filter(Boolean)
         .join(" ");
     },
@@ -876,10 +882,10 @@ function lookAsClasses(
       return { ...face().rest, ...extra?.() };
     },
     get hoverStyle(): ViewStyle | undefined {
-      return looks.hoverStyle;
+      return hoverClass().rest;
     },
     get activeStyle(): ViewStyle | undefined {
-      return looks.activeStyle;
+      return activeClass().rest;
     },
     get focusVisibleStyle(): ViewStyle | undefined {
       return focusVisible().rest;
