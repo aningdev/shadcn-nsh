@@ -358,14 +358,26 @@ function toastCloseLook() {
     ...rounded(shape.container),
     ...pressTransition("background-color"),
   } as ViewStyle);
+  // Read where the cross is drawn, so a theme switch redraws them.
+  const hover = (): ViewStyle => feedback.hoverStyle("foreground");
+  const active = (): ViewStyle =>
+    feedback.press("ghost", { compact: true, ink: "foreground" }).activeStyle;
   return {
-    class: look.class,
-    style: look.rest,
-    get hoverStyle(): ViewStyle {
-      return feedback.hoverStyle("foreground");
+    get class(): string {
+      return [
+        look.class,
+        lookClasses(hover(), "hover").class,
+        lookClasses(active(), "active").class,
+      ]
+        .filter(Boolean)
+        .join(" ");
     },
-    get activeStyle(): ViewStyle {
-      return feedback.press("ghost", { compact: true, ink: "foreground" }).activeStyle;
+    style: look.rest,
+    get hoverStyle(): ViewStyle | undefined {
+      return lookClasses(hover()).rest;
+    },
+    get activeStyle(): ViewStyle | undefined {
+      return lookClasses(active()).rest;
     },
     get focusVisibleStyle(): ViewStyle {
       return feedback.focusRing();

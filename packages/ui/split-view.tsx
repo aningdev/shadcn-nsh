@@ -198,7 +198,13 @@ export function SplitViewTrigger(props: SplitViewTriggerProps) {
   return (
     <View
       {...rest}
-      class={joinClass(face().class, props.class)}
+      class={joinClass(
+        joinClass(
+          joinClass(face().class, lookClasses(look.hoverStyle(), "hover").class),
+          lookClasses(look.activeStyle(), "active").class,
+        ),
+        props.class,
+      )}
       classList={props.classList}
       onPress={() => {
         props.onPress?.();
@@ -211,8 +217,8 @@ export function SplitViewTrigger(props: SplitViewTriggerProps) {
       tooltip={props.tooltip ?? tooltipBubble(label())}
       accessibilityState={{ selected: shown() }}
       hitSlop={6}
-      hoverStyle={look.hoverStyle()}
-      activeStyle={look.activeStyle()}
+      hoverStyle={lookClasses(look.hoverStyle()).rest}
+      activeStyle={lookClasses(look.activeStyle()).rest}
       focusVisibleStyle={look.focusVisibleStyle()}
       style={[face().rest, props.style ?? null]}
     >

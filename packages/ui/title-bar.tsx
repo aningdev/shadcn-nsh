@@ -339,16 +339,16 @@ function Light(props: { control: WindowControl }) {
 function Cell(props: { control: WindowControl }) {
   const look = titleBarLook;
   const cell = computed(() => lookClasses(look.cell()));
+  // The close cell turns red under the pointer; the others take a light wash.
+  const hover = (): ViewStyle => ({
+    backgroundColor: props.control === "close" ? tints.destructive : alpha(colors.foreground, 0.06),
+  });
   return (
     <View
       desktop={{ windowControl: props.control }}
       role="button"
       accessibilityLabel={cellLabel(props.control)}
-      hoverStyle={{
-        backgroundColor:
-          props.control === "close" ? tints.destructive : alpha(colors.foreground, 0.06),
-      }}
-      class={cell().class}
+      class={joinClass(cell().class, lookClasses(hover(), "hover").class)}
       style={[cell().rest]}
     >
       {captionGlyph(props.control)}

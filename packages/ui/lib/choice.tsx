@@ -138,7 +138,7 @@ export interface ChoiceTileLook {
   readonly class: string;
   readonly style: ViewStyle | undefined;
   readonly hoverStyle: ViewStyle | undefined;
-  readonly activeStyle: ViewStyle;
+  readonly activeStyle: ViewStyle | undefined;
   readonly focusVisibleStyle: ViewStyle | undefined;
 }
 
@@ -283,9 +283,17 @@ export function choiceTileLook(on: Live<boolean>, o?: ChoiceTileOptions): Choice
   };
   const ring = (): ViewStyle => choiceInvalidFocus(!!read(o?.invalid), feedback.focusRing());
   const disabled = (): string => lookClasses(disabledStyle(), "disabled").class;
+  const hover = (): ViewStyle | undefined =>
+    read(o?.disabled) || lit() ? undefined : { borderColor: colors.faint };
   return {
     get class(): string {
-      return [lookClasses(card()).class, lookClasses(ring(), "focus-visible").class, disabled()]
+      return [
+        lookClasses(card()).class,
+        lookClasses(hover(), "hover").class,
+        lookClasses(sink.activeStyle, "active").class,
+        lookClasses(ring(), "focus-visible").class,
+        disabled(),
+      ]
         .filter(Boolean)
         .join(" ");
     },
@@ -293,10 +301,10 @@ export function choiceTileLook(on: Live<boolean>, o?: ChoiceTileOptions): Choice
       return lookClasses(card()).rest;
     },
     get hoverStyle(): ViewStyle | undefined {
-      return read(o?.disabled) || lit() ? undefined : { borderColor: colors.faint };
+      return lookClasses(hover()).rest;
     },
-    get activeStyle(): ViewStyle {
-      return sink.activeStyle;
+    get activeStyle(): ViewStyle | undefined {
+      return lookClasses(sink.activeStyle).rest;
     },
     get focusVisibleStyle(): ViewStyle | undefined {
       return lookClasses(ring()).rest;

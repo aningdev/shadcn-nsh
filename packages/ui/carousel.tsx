@@ -327,23 +327,35 @@ function carouselArrowLook(o?: LiveArrowOptions) {
       ...fade(),
     });
   };
+  const hover = (): ViewStyle => {
+    if (feedback.hoverOverlay > 0) {
+      return feedback.hoverStyle("foreground");
+    }
+    return read(o?.glass) ? feedback.hoverStyle() : feedback.hoverSurface();
+  };
+  const active = (): ViewStyle =>
+    feedback.press("surface", { compact: true, ink: "foreground" }).activeStyle;
   return {
     get class(): string {
-      return terminal ? "" : look().class;
+      if (terminal) return "";
+      return [
+        look().class,
+        lookClasses(hover(), "hover").class,
+        lookClasses(active(), "active").class,
+      ]
+        .filter(Boolean)
+        .join(" ");
     },
     get style(): ViewStyle {
       if (terminal)
         return { alignItems: "center", justifyContent: "center", flexShrink: 0, ...fade() };
       return look().rest ?? {};
     },
-    get hoverStyle(): ViewStyle {
-      if (feedback.hoverOverlay > 0) {
-        return feedback.hoverStyle("foreground");
-      }
-      return read(o?.glass) ? feedback.hoverStyle() : feedback.hoverSurface();
+    get hoverStyle(): ViewStyle | undefined {
+      return terminal ? hover() : lookClasses(hover()).rest;
     },
-    get activeStyle(): ViewStyle {
-      return feedback.press("surface", { compact: true, ink: "foreground" }).activeStyle;
+    get activeStyle(): ViewStyle | undefined {
+      return terminal ? active() : lookClasses(active()).rest;
     },
     get focusVisibleStyle(): ViewStyle {
       return feedback.focusRing({ offset: 2 });
