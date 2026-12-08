@@ -276,9 +276,8 @@ function Draft() {
         {excerpt()}
       </Text>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-        <Button onPress={openDocument}>
-          <Icon icon={FileText} size={14} tint={colors.foreground} />
-          <Text style={{ fontSize: 13, color: colors.foreground }}>Open document</Text>
+        <Button onPress={openDocument} icon={FileText}>
+          Open document
         </Button>
         <View style={{ flex: 1 }} />
         <Toolbar accessibilityLabel="Window tools">
@@ -674,9 +673,8 @@ function Inspector() {
           />
         </View>
       </Group>
-      <Button variant="secondary" onPress={openDocument}>
-        <Icon icon={FileText} size={14} tint={colors.foreground} />
-        <Text style={{ fontSize: 13, color: colors.foreground }}>Open document</Text>
+      <Button variant="secondary" onPress={openDocument} icon={FileText}>
+        Open document
       </Button>
     </View>
   );
@@ -1019,9 +1017,9 @@ function DocumentWindow() {
           variant="secondary"
           busy={doc.exporting() != null}
           onPress={exportDocument}
+          icon={Download}
         >
-          <Icon icon={Download} size={13} tint={colors.foreground} />
-          <Text style={{ fontSize: 13, color: colors.foreground }}>Export</Text>
+          Export
         </Button>
         <Pressable
           accessibilityLabel="Inspector"

@@ -151,9 +151,8 @@ function SidebarToggle() {
         shortcut: platform.desktop ? keymap.label("mod+b") : undefined,
       })}
       onPress={toggleSidebar}
-    >
-      <Icon icon={PanelLeft} size={16} tint={colors.mutedForeground} />
-    </IconButton>
+      icon={PanelLeft}
+    />
   );
 }
 
@@ -183,9 +182,7 @@ function SettingsMenu(props: { bar?: boolean }) {
             <Icon icon={Settings} size={20} tint={colors.foreground} />
           </View>
         ) : (
-          <IconButton accessibilityLabel="App settings" selected={open()}>
-            <Icon icon={Settings} size={16} tint={colors.mutedForeground} />
-          </IconButton>
+          <IconButton accessibilityLabel="App settings" icon={Settings} selected={open()} />
         )}
       </MenuTrigger>
       <MenuContent
