@@ -1,37 +1,46 @@
 /**
- * Theme v5 runtime entry: the public reader for colors, shape, metrics, surfaces, feedback, motion
+ * Theme v6 runtime entry: the public reader for colors, shape, metrics, surfaces, feedback, motion
  * and control recipes (`docs/theme.md`). The sections live in `runtime/`.
  *
  * Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
  */
-import type { ResolvedSurfaceEffect, SurfaceUniforms } from "./effects";
+import type { DynamicSurfaceUniforms, ResolvedSurfaceEffect, SurfaceUniforms } from "./effects";
 
-export type { ResolvedSurfaceEffect, SurfaceUniforms };
+export type { DynamicSurfaceUniforms, ResolvedSurfaceEffect, SurfaceUniforms };
 
 export type {
   AnyColorKey,
   AppTheme,
   ColorExpr,
   CoreColorKey,
+  DecorativeMaterialId,
   EdgeSpec,
   ElevationScale,
   FaceExpr,
+  MaterialBackdrop,
+  MaterialFill,
+  MaterialGrain,
+  MaterialNative,
+  MaterialPresetId,
   MaterialSpec,
+  SheenSpec,
+  GradientSpec,
+  GradientStop,
   Mode,
   ModeOrFlat,
   MotionSpringSpec,
   SpringRole,
   SlotCorner,
   SlotSize,
-  SurfaceBendProfile,
-  SurfaceEffectKind,
-  SurfaceEffectSpec,
+  FoundationMaterialKind,
+  LiquidGlassOpticsSpec,
   SurfaceMaterial,
-  SurfaceOpticsSpec,
   SurfaceRimSpec,
   SurfaceRole,
   SurfaceSample,
   SurfaceSpec,
+  SurfaceTextureKind,
+  SurfaceTextureSpec,
   ThemeSpec,
   ThemeSwitchKind,
   Tiered,
@@ -44,30 +53,36 @@ export {
   SURFACE_SHADERS,
   TRANSITION_SHADERS,
   frameUniforms,
+  parseCssColorToRgba,
+  resolveGrainEffect,
+  resolveMaterialEffect,
   resolveSurfaceEffect,
   resolveTransitionShader,
 } from "./effects";
 export { CAPSULE_CORNER, CAPSULE_RADIUS, resolveFrameCorners, type FrameCorners } from "./corners";
-export { resolveMaterial } from "./materials";
+export { resolveMaterial, type ResolvedMaterial } from "./materials";
 
 /** L1 axes. `defineTheme` expands them and does not store them on `ThemeSpec`. */
 export type {
   ParadigmDensity,
-  ParadigmDepth,
+  ParadigmElevation,
   ParadigmFeedback,
+  ParadigmMaterial,
   ParadigmMotion,
   ParadigmPatch,
+  ParadigmPhysics,
   ParadigmShape,
   ParadigmStroke,
   ThemeParadigm,
 } from "./paradigm";
-export { expandParadigm } from "./paradigm";
+export { expandParadigm, FOUNDATIONS, MATERIAL_SETS } from "./paradigm";
 
 export {
   activeSpec,
   activeTheme,
   currentTheme,
   isDark,
+  backdropAvailable,
   selectTheme,
   terminal,
   TERMINAL_COLUMN,
@@ -103,14 +118,18 @@ export {
 
 export {
   EDGE_WIDTH,
+  compileSurfaceLayer,
   faceColor,
   fillStyle,
   insetEdge,
   outerEdge,
   type PlatformMaterialProps,
+  type ResolvedFace,
   type ResolvedSurface,
+  resolveFaceExpr,
   surface,
   surfaceBody,
+  type SurfaceOptions,
   surfaceBorderWidth,
   surfaceHasEdgeLine,
   surfaceIsTranslucent,
@@ -118,6 +137,8 @@ export {
 } from "./runtime/surfaces";
 
 export { animate, follow, motion, type Timing } from "./runtime/motion";
+
+export { windowChrome } from "./runtime/platform-chrome";
 
 export {
   feedback,

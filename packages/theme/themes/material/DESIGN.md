@@ -43,7 +43,7 @@ colors:
     accent: "#4a4458"
     brand: "#d0bcff"
     border: "#49454f"
-    line: "#49454f"
+    line: "#37333d"
     input: "#938f99"
     ring: "#ccc2dc"
     info: "#a8c7fa"
@@ -202,7 +202,7 @@ Material 3 Expressive (`material-web` / Compose M3) with tonal surface container
 - **`accent`**: light `#e8def8`, dark `#4a4458`
 - **`brand`**: light `#6750a4`, dark `#d0bcff`
 - **`border`**: light `#cac4d0`, dark `#49454f`
-- **`line`**: light `#cac4d0`, dark `#49454f`
+- **`line`**: light `#cac4d0`, dark `#37333d`
 - **`input`**: light `#79747e`, dark `#938f99`
 - **`ring`**: light `#625b71`, dark `#ccc2dc`
 - **`info`**: light `#0b57d0`, dark `#a8c7fa`

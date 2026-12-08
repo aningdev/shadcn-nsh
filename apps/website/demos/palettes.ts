@@ -38,7 +38,7 @@ export const PALETTES = [
     id: "apple",
     label: "Apple",
     description:
-      "Apple's system colors and Liquid Glass: capsule controls, 20-point cards, hairline edges, and glass on the overlays that float.",
+      "Apple's system colors and Liquid Glass: capsule controls, 20-point cards, hairline edges, and vibrancy on the overlays that float.",
   },
   {
     id: "material",

@@ -176,11 +176,12 @@ shows its icons whenever every title fits its share.
 
 <!-- api:TabsList -->
 
-| Prop      | Type                  | Default     |
-| --------- | --------------------- | ----------- |
-| `variant` | `"default" \| "line"` |             |
-| `size`    | `"sm" \| "default"`   | `"default"` |
-| `fill`    | `Live<boolean>`       |             |
+| Prop        | Type                  | Default     |
+| ----------- | --------------------- | ----------- |
+| `variant`   | `"default" \| "line"` |             |
+| `size`      | `"sm" \| "default"`   | `"default"` |
+| `fill`      | `Live<boolean>`       |             |
+| `ruleClass` | `string \| null`      |             |
 
 <!-- /api -->
 
@@ -188,11 +189,12 @@ shows its icons whenever every title fits its share.
 
 <!-- api:TabsTrigger -->
 
-| Prop       | Type                    | Default |
-| ---------- | ----------------------- | ------- |
-| `value`    | `string`                |         |
-| `count`    | `number`                |         |
-| `children` | `string \| JSX.Element` |         |
+| Prop         | Type                    | Default |
+| ------------ | ----------------------- | ------- |
+| `value`      | `string`                |         |
+| `count`      | `number`                |         |
+| `countClass` | `string \| null`        |         |
+| `children`   | `string \| JSX.Element` |         |
 
 <!-- /api -->
 

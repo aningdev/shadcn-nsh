@@ -23,6 +23,7 @@ export function transformContent(
   const libDir = resolveAlias(cwd, config.aliases.lib);
   const schemaImport = relativeImport(absoluteTargetFile, path.join(libDir, "schema"));
   const baseImport = relativeImport(absoluteTargetFile, path.join(libDir, "base"));
+  const materialsImport = relativeImport(absoluteTargetFile, path.join(libDir, "materials"));
 
   const rewritten = content
     .replaceAll(`from "@shadcn-nsh/theme"`, `from "${themeImport}"`)
@@ -33,6 +34,8 @@ export function transformContent(
     .replaceAll(`from '../theme'`, `from '${themeImport}'`)
     .replaceAll(`from "../../schema"`, `from "${schemaImport}"`)
     .replaceAll(`from '../../schema'`, `from '${schemaImport}'`)
+    .replaceAll(`from "../../materials"`, `from "${materialsImport}"`)
+    .replaceAll(`from '../../materials'`, `from '${materialsImport}'`)
     .replaceAll(`from "../nsh-gallery"`, `from "${baseImport}"`)
     .replaceAll(`from '../nsh-gallery'`, `from '${baseImport}'`)
     .replaceAll(`from "./themes/nsh-gallery"`, `from "${baseImport}"`)

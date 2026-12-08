@@ -1,3 +1,4 @@
+import { resolveMaterial } from "../../../../packages/theme/materials";
 /**
  * The themes the docs site shows: each palette of the demos (`demos/palettes.ts`) with the theme it
  * draws — `packages/theme/themes/<id>/index.ts` as `defineTheme()` compiled it (`ALL_THEMES`) and the
@@ -10,7 +11,7 @@
  * `tokens.light`'s keys, the shared values are `cssVars.theme`, and the surfaces are `surfaces` —
  * eleven structural roles (`SurfaceRole`), each with the ink it falls back to. What a surface is for
  * is the one list this file keeps (`SURFACE_DUTIES`): the duties used to be read out of a spec page,
- * which Theme v5 deleted.
+ * which a later spec dropped.
  *
  * `theme.json`'s `name` is the theme's own name — the same one `AppTheme.label` carries in the
  * `index.ts` beside it. The palette's `label` is the switch's shorter name for the same theme.
@@ -22,7 +23,6 @@ import type {
   FaceExpr,
   Mode,
   ShadowExpr,
-  SurfaceMaterial,
   SurfaceRole,
   SurfaceSpec,
   ThemeSpec,
@@ -212,7 +212,11 @@ function tokensOf(spec: ThemeSpec, role: SurfaceRole): string[] {
 function isTranslucentSurface(surface: SurfaceSpec): boolean {
   for (const scheme of ["light", "dark"] as const) {
     const layer = layerOf(surface, scheme);
-    if (layer.material != null || typeof layer.backdropFilter === "string") return true;
+    if (typeof layer.backdropFilter === "string") return true;
+    // Mica tints the wallpaper under the window; it never samples the page behind it.
+    if (layer.material && resolveMaterial(layer.material, scheme).backdrop !== null) {
+      return true;
+    }
   }
   return false;
 }
@@ -283,19 +287,6 @@ function colorCss(theme: AppTheme, scheme: Mode, expression: ColorExpr | FaceExp
   return `color-mix(in srgb, ${color} ${Math.round(expression.alpha * 100)}%, transparent)`;
 }
 
-const MATERIAL_DEFAULT_BLUR = { glass: 30, acrylic: 30, blur: 16 } as const;
-
-function materialOptics(material: SurfaceMaterial) {
-  if (typeof material === "string") {
-    return { blur: MATERIAL_DEFAULT_BLUR[material], saturate: undefined, specular: null };
-  }
-  return {
-    blur: material.blur ?? MATERIAL_DEFAULT_BLUR[material.kind],
-    saturate: material.saturate,
-    specular: material.specular ?? null,
-  };
-}
-
 /**
  * The stylesheet the surface samples draw with: one rule per surface of every theme, its values
  * taken from that theme's spec with the references filled in, and a ground of that theme's
@@ -335,25 +326,23 @@ export function surfaceSampleCss(): string {
             declarations.push(`${name}:${value};`);
           }
         };
-        const resolved = layer.material ? materialOptics(layer.material) : undefined;
+        const resolved = layer.material ? resolveMaterial(layer.material, scheme) : undefined;
         push("background-color", layer.background && colorCss(theme, scheme, layer.background));
         push("background-image", layer.gradient);
         const baseShadow = layer.shadow ? shadowCss(theme, scheme, layer.shadow) : null;
-        const specShadow =
-          resolved?.specular !== undefined && resolved.specular !== null
-            ? colorCss(theme, scheme, resolved.specular)
-            : null;
-        const combinedShadow = [specShadow ? `inset 0 1px 0 ${specShadow}` : null, baseShadow]
+        const sheenShadows = (resolved?.sheen ?? []).map((s) => {
+          const color = colorCss(theme, scheme, s.color);
+          return color ? `inset ${s.x ?? 0}px ${s.y}px ${s.blur}px ${color}` : null;
+        });
+        const combinedShadow = [...sheenShadows, baseShadow]
           .filter((value): value is string => value !== null)
           .join(", ");
         push("box-shadow", combinedShadow === "" ? null : combinedShadow);
         const filter =
           typeof layer.backdropFilter === "string"
             ? layer.backdropFilter
-            : resolved
-              ? resolved.saturate !== undefined
-                ? `blur(${resolved.blur}px) saturate(${Math.round(resolved.saturate * 100)}%)`
-                : `blur(${resolved.blur}px)`
+            : resolved && resolved.blur > 0
+              ? `blur(${resolved.blur}px)${resolved.saturate === undefined ? "" : ` saturate(${Math.round(resolved.saturate * 100)}%)`}`
               : null;
         push("backdrop-filter", filter);
         push("-webkit-backdrop-filter", filter);
@@ -380,7 +369,7 @@ const SITE_PALETTE: PaletteId = "shadcn";
  * that role; Fumadocs' `primary` is ink where the theme's is a fill (the default theme's is a pale
  * citrus no text could be on a light page), so it is the theme's `brand`, and what sits on it is the
  * page's background. Fumadocs' `card-`, `popover-`, `secondary-` and `accent-foreground` are not
- * written: Theme v5 keeps one ink role, so those names keep Fumadocs' own default, which is that ink.
+ * written: a theme keeps one ink role, so those names keep Fumadocs' own default, which is that ink.
  * The demo theme switch does not reach the site: it changes the demos only.
  */
 export function sitePaletteCss(): string {

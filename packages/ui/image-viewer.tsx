@@ -20,7 +20,7 @@ import { IconButton } from "./button";
 import { Dialog, DialogContent, dialogPage, type DialogContentProps } from "./dialog";
 import { Icon, X } from "./lib/icons";
 import { backdrop } from "./lib/popup";
-import { partTestID } from "./lib/utils";
+import { joinClass, lookClasses, partTestID } from "./lib/utils";
 
 /** The image a viewer shows: what `TextView`'s `onImagePress` reports. */
 export type ImageViewerImage = {
@@ -43,6 +43,12 @@ export type ImageViewerProps = Omit<DialogContentProps, "children" | "scroll" | 
    * the ground, a swipe down. Set `image` to `null` there.
    */
   onClose: () => void;
+  /** Classes of the ground the image sits on, over its `media` fill. */
+  groundClass?: string;
+  /** Classes of the caption's strip, over its scrim. */
+  captionClass?: string;
+  /** Classes of the close button's chip, over its wash. */
+  closeClass?: string;
 };
 
 /**
@@ -56,7 +62,16 @@ export type ImageViewerProps = Omit<DialogContentProps, "children" | "scroll" | 
  * settles the result into bounds when one ends. The image stays while the dialog fades out.
  */
 export function ImageViewer(props: ImageViewerProps) {
-  const [, rest] = split(props, ["image", "onClose", "style", "animation"]);
+  const [, rest] = split(props, [
+    "image",
+    "onClose",
+    "style",
+    "class",
+    "animation",
+    "groundClass",
+    "captionClass",
+    "closeClass",
+  ]);
   const look = imageViewerLook;
   const shown = signal<ImageViewerImage | null>(null);
   const natural = signal<{ width: number; height: number } | null>(null);
@@ -157,7 +172,8 @@ export function ImageViewer(props: ImageViewerProps) {
         {...rest}
         animation={props.animation ?? "fade"}
         scroll={false}
-        style={[look.page(), props.style ?? null]}
+        class={joinClass(look.page().class, props.class)}
+        style={[look.page().style, props.style ?? null]}
       >
         <View
           testID={partTestID(props.testID, "ground")}
@@ -176,7 +192,8 @@ export function ImageViewer(props: ImageViewerProps) {
               return props.onClose();
             settle({ scale: atScale(), x: e.value?.x ?? atX(), y: e.value?.y ?? atY() });
           }}
-          style={look.ground()}
+          class={joinClass(look.ground().class, props.groundClass)}
+          style={look.ground().style}
         >
           <View
             accessibilityLabel={shown()?.alt || t("ui.imageViewer.label")}
@@ -202,8 +219,13 @@ export function ImageViewer(props: ImageViewerProps) {
             />
           </View>
           <If when={shown()?.alt}>
-            <View style={look.caption()}>
-              <Text style={look.captionText()}>{shown()?.alt}</Text>
+            <View
+              class={joinClass(look.caption().class, props.captionClass)}
+              style={look.caption().style}
+            >
+              <Text class={look.captionText().class} style={look.captionText().style}>
+                {shown()?.alt}
+              </Text>
             </View>
           </If>
           <View style={look.closeCorner()}>
@@ -211,7 +233,8 @@ export function ImageViewer(props: ImageViewerProps) {
               accessibilityLabel={t("ui.close")}
               size="sm"
               onPress={props.onClose}
-              style={look.close()}
+              class={joinClass(look.close().class, props.closeClass)}
+              style={look.close().style}
               hoverStyle={look.closeHover()}
             >
               <Icon icon={X} size={16} tint={colors.onMedia} />
@@ -225,20 +248,20 @@ export function ImageViewer(props: ImageViewerProps) {
 
 // Private helpers & looks
 
-/** An image viewer's parts as the styles they wear: spread each one. */
+/** An image viewer's parts as the classes they wear and the style that is left: spread each one. */
 interface ImageViewerLook {
   /** The dialog itself: a page with no ground of its own (the ground is `ground()`). */
-  page(): ViewStyle;
+  page(): { class: string; style: ViewStyle | undefined };
   /** The ground the image sits on: the theme's `media` ground, filling the window. */
-  ground(): ViewStyle;
+  ground(): { class: string; style: ViewStyle | undefined };
   /** The caption's strip along the bottom, under the safe area, over a scrim of its own. */
-  caption(): ViewStyle;
+  caption(): { class: string; style: ViewStyle | undefined };
   /** The caption's type: `on-media` ink, centered, in the theme's `body` role. */
-  captionText(): TextStyle;
+  captionText(): { class: string; style: TextStyle | undefined };
   /** The close button's place: the top end, under the safe area. */
   closeCorner(): ViewStyle;
   /** The close button's chip: a faint `on-media` wash. */
-  close(): ViewStyle;
+  close(): { class: string; style: ViewStyle | undefined };
   /** The close button's chip under the pointer. */
   closeHover(): ViewStyle;
 }
@@ -246,39 +269,44 @@ interface ImageViewerLook {
 /**
  * An image viewer's look: the dialog as a page on the theme's `media` ground, which is dark in
  * either appearance, with the ink `on-media` on it; the caption and the close chip carry a wash of
- * that ink so they read over any photograph.
+ * that ink so they read over any photograph. The ground's fill, the caption's scrim and ink and
+ * the chip's wash are classes (so an app's `class` per part restyles them); the placement, the
+ * type's size and the wash under the pointer stay in the style.
  */
 const imageViewerLook: ImageViewerLook = {
-  page: () => ({ ...dialogPage(), backgroundColor: "transparent" }),
-  ground: () => ({
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.media,
-  }),
-  caption: () => ({
-    pointerEvents: "none",
-    position: "absolute",
-    left: 0,
-    right: 0,
-    bottom: 0,
-    paddingHorizontal: 24,
-    paddingTop: 32,
-    paddingBottom: "calc(env(safe-area-inset-bottom) + 20px)",
-    ...backdrop(),
-  }),
-  captionText: () => ({
-    fontSize: font.size("body"),
-    lineHeight: font.lineHeight("body"),
-    textAlign: "center",
-    color: colors.onMedia,
-  }),
+  page: () => dialogPage("transparent"),
+  ground: () =>
+    lookClasses({
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.media,
+    }),
+  caption: () =>
+    lookClasses({
+      pointerEvents: "none",
+      position: "absolute",
+      left: 0,
+      right: 0,
+      bottom: 0,
+      paddingHorizontal: 24,
+      paddingTop: 32,
+      paddingBottom: "calc(env(safe-area-inset-bottom) + 20px)",
+      ...backdrop(),
+    }),
+  captionText: () =>
+    lookClasses({
+      fontSize: font.size("body"),
+      lineHeight: font.lineHeight("body"),
+      textAlign: "center",
+      color: colors.onMedia,
+    }),
   closeCorner: () => ({
     position: "absolute",
     top: safeArea().top + 12,
     end: safeArea().right + 12,
   }),
-  close: () => ({ borderRadius: 999, backgroundColor: alpha(colors.onMedia, 0.16) }),
+  close: () => lookClasses({ borderRadius: 999, backgroundColor: alpha(colors.onMedia, 0.16) }),
   closeHover: () => ({ backgroundColor: alpha(colors.onMedia, 0.28) }),
 };
 

@@ -1,6 +1,6 @@
 ---
 title: Pagination
-description: Page numbers and chevrons with the current page lit primary.
+description: Page numbers and chevrons with the current page outlined.
 component: true
 demo: pagination
 ---

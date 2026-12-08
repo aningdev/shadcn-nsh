@@ -68,6 +68,37 @@ test("a Button with flex:1 keeps its box under Apple, with no wrapper around it"
   expect(before.b!.x - before.a!.x).toBe(150);
 });
 
+test("a Button the caller lays out puts its children where it says, with the stretch on or off", async () => {
+  const app = await open("./press-stretch.fixture.tsx", {
+    platform: "macos",
+    width: 700,
+    height: 900,
+    clock: {},
+  });
+  await app.waitFor("text:theme:build-time");
+  const boxes = () => ({
+    button: app.layout("id:wide"),
+    start: app.layout("id:wideStart"),
+    fill: app.layout("id:wideFill"),
+    end: app.layout("id:wideEnd"),
+    short: app.layout("id:real"),
+  });
+  const before = boxes();
+  // With no stretch the trailing child ends at the button's content edge: `flex: 1` took the rest.
+  expect(before.end!.x).toBeGreaterThan(before.fill!.x + 200);
+
+  await app.press("text:Apple");
+  await app.waitFor("text:theme:apple");
+  const after = boxes();
+
+  // The same positions with the stretch on: the wrapper is transparent to the button's layout.
+  expect(Math.abs(after.end!.x - before.end!.x)).toBeLessThan(0.5);
+  expect(Math.abs(after.fill!.width - before.fill!.width)).toBeLessThan(0.5);
+  expect(Math.abs(after.start!.x - before.start!.x)).toBeLessThan(0.5);
+  // A content-sized button does not grow for the wrapper.
+  expect(Math.abs(after.short!.width - before.short!.width)).toBeLessThan(0.5);
+});
+
 test("a Pressable laid out as a row, by style or by class, keeps its row under Apple", async () => {
   const app = await open("./press-stretch.fixture.tsx", {
     platform: "macos",

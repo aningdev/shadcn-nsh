@@ -210,6 +210,8 @@ function ContactItem(props: { contact: Contact }) {
 
 The heading is the app's: a row of the letter and its count on `colors.card`, 34 points tall. To pull the list down to reload it, put a [`RefreshIndicator`](./refresh-indicator) over it.
 
+A row's ground, edge and corners — and a tile's, a title's and a description's ink — are classes, so an app's `class` restyles them (`<Item class="bg-destructive" />`, `<ItemMedia class="bg-destructive" />`); `style` wins over both.
+
 ## API
 
 | Part              | Props                                                                           | Description                                                                             |

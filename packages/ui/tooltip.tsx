@@ -10,9 +10,10 @@ import {
   type TooltipProps as BaseTooltipProps,
 } from "nsh/base";
 
-import { alpha, font, surface, surfaceBorderWidth } from "../theme";
+import { alpha, font, rounded, shape, surface, surfaceBorderWidth } from "../theme";
 import { Button, type ButtonProps } from "./button";
 import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
+import { MaterialLayer } from "./lib/surface";
 import { AsText, joinClass } from "./lib/utils";
 
 /** Why a tooltip closed (`onOpenChange`'s `reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
@@ -224,6 +225,12 @@ interface TooltipLookOptions {
  * the theme's control corners (`radius-md`); `rich`: a column, 10 points of padding, the
  * theme's container corners (`radius-lg`).
  * Its text takes `tooltipLabel()`, its heading `tooltipTitle()`, a shortcut or a note `tooltipNote()`.
+ *
+ * The colours stay in the style, as getters, unlike the other overlays' looks: `nsh/base` draws a
+ * tooltip's content once and does not render it again, so a colour baked into a class would never
+ * follow a theme switch; a style is read again on every draw. What a class states here is the
+ * layout and the corner token, which resolve against the theme under the pointer themselves. An
+ * app restyles a bubble's colours with `style`, which comes after this one.
  */
 function tooltipLook(o?: TooltipLookOptions) {
   return {
@@ -314,6 +321,10 @@ function Bubble(props: TooltipContentProps) {
       class={joinClass(look.class, props.class)}
       style={[look.style, props.style ?? null]}
     >
+      <MaterialLayer
+        look={() => surface("inverse")}
+        corner={() => rounded(props.rich ? shape.container : shape.control)}
+      />
       {props.title !== undefined ? <AsText style={tooltipTitle()}>{props.title}</AsText> : null}
       <AsText style={tooltipLabel()}>{props.children}</AsText>
       {props.shortcut !== undefined ? (

@@ -125,11 +125,11 @@ A bar of the app's own takes `desktop={{ windowDrag: true }}` to drag the window
 
 ## API
 
-| Part                | Props                                                                                                                               | Description                                 |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| `TitleBar`          | every [`nsh/base` TitleBar](https://nsh.dev/elements/title-bar) prop; `style` over the outer bar; `contentStyle` over the inner row | The bar that drags the window               |
-| `WindowControls`    | `variant`; every `nsh` View prop; `style` over the controls                                                                         | The window's own buttons                    |
-| `WindowResizeEdges` |                                                                                                                                     | The edges and corners of a frameless window |
+| Part                | Props                                                                                                                                                                                | Description                                 |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
+| `TitleBar`          | every [`nsh/base` TitleBar](https://nsh.dev/elements/title-bar) prop; `class` and `style` over the outer bar, after the look's; `contentClass` and `contentStyle` over the inner row | The bar that drags the window               |
+| `WindowControls`    | `variant`; every `nsh` View prop; `style` over the controls                                                                                                                          | The window's own buttons                    |
+| `WindowResizeEdges` |                                                                                                                                                                                      | The edges and corners of a frameless window |
 
 ### TitleBar
 
@@ -138,6 +138,7 @@ A bar of the app's own takes `desktop={{ windowDrag: true }}` to drag the window
 | Prop           | Type                   | Default     |
 | -------------- | ---------------------- | ----------- |
 | `contentStyle` | `StyleProp<ViewStyle>` | `undefined` |
+| `contentClass` | `string`               | `undefined` |
 
 <!-- /api -->
 

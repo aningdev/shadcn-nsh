@@ -138,6 +138,8 @@ squeezing both.
 </Card>
 ```
 
+The card's ground, edge and corners are classes (the theme's surface face and the card's own), so an app's `class` restyles them (`<Card class="bg-destructive" />`); its material, shadow and hover stay styles, and `style` wins over both.
+
 ## API
 
 Each part is the `nsh` element it is drawn with. Every view prop passes through; `style` goes over

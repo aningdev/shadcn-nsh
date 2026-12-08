@@ -2,7 +2,7 @@
 // (`Live`, `read`), and string-to-Text child wrapping (`AsText`).
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, TextProps } from "nsh";
+import type { JSX, TextProps, TextStyle, ViewStyle } from "nsh";
 import { split, Text } from "nsh";
 
 /**
@@ -77,7 +77,8 @@ export function partTestID(testID: string | undefined, part: string): string | u
 
 /**
  * `base`'s classes with `extra`'s after them: no `extra` keeps `base` as it is, and a `base` that
- * is absent leaves `extra` alone (a part with no default class of its own).
+ * is absent leaves `extra` alone (a part with no default class of its own). An empty string is
+ * absent too, so a look that says it has no class never drops the one it is joined with.
  */
 export function joinClass(base: string, extra?: string | null): string;
 export function joinClass(
@@ -88,8 +89,8 @@ export function joinClass(
   base: string | null | undefined,
   extra?: string | null,
 ): string | undefined {
-  const prior = base ?? undefined;
-  const next = extra ?? undefined;
+  const prior = base || undefined;
+  const next = extra || undefined;
   if (prior && next) return `${prior} ${next}`;
   return next ?? prior;
 }
@@ -168,4 +169,96 @@ export function AsText(props: AsTextProps) {
       })()}
     </>
   );
+}
+
+/**
+ * A state a look's classes can carry: NSH's own state variants, which follow the view's
+ * `accessibilityState` and pointer. A class under one applies only in that state.
+ */
+export type LookState =
+  | "aria-busy"
+  | "aria-invalid"
+  | "hover"
+  | "active"
+  | "focus"
+  | "focus-visible"
+  | "focus-within"
+  | "disabled"
+  | "selected"
+  | "checked"
+  | "indeterminate"
+  | "aria-pressed"
+  | "aria-expanded";
+
+/** A look's style keys an app restyles with `class`, and the class each becomes. */
+const CLASS_KEYS: Record<string, string> = {
+  // physical: a map from the style keys a look writes to their classes, which keep the same side
+  backgroundColor: "bg",
+  borderColor: "border",
+  borderTopColor: "border-t",
+  borderRightColor: "border-r",
+  borderBottomColor: "border-b",
+  borderLeftColor: "border-l",
+  borderStartColor: "border-s",
+  borderEndColor: "border-e",
+  borderWidth: "border",
+  borderTopWidth: "border-t",
+  borderRightWidth: "border-r",
+  borderBottomWidth: "border-b",
+  borderLeftWidth: "border-l",
+  borderStartWidth: "border-s",
+  borderEndWidth: "border-e",
+  borderRadius: "rounded",
+  borderTopLeftRadius: "rounded-tl",
+  borderTopRightRadius: "rounded-tr",
+  borderBottomRightRadius: "rounded-br",
+  borderBottomLeftRadius: "rounded-bl",
+  borderTopStartRadius: "rounded-ss",
+  borderTopEndRadius: "rounded-se",
+  borderBottomStartRadius: "rounded-es",
+  borderBottomEndRadius: "rounded-ee",
+  color: "text",
+  opacity: "opacity",
+};
+
+/** Keys whose number is a length (`px`); `opacity` is a plain number. */
+const UNITLESS = new Set(["opacity"]);
+
+/**
+ * A look's style split in two: the fill, edge, corner, ink and opacity as classes (under `state`,
+ * when given), and what is left as style. An app's `class` comes after a component's classes and
+ * wins over them, as a later class does; `style` would win over every class, so a look keeps
+ * in it only what a class cannot say (shadows, transforms, materials, layout).
+ */
+export function lookClasses<T extends ViewStyle | TextStyle>(
+  style: T | null | undefined,
+  state?: LookState,
+): { class: string; style: T | undefined } {
+  if (!style) return { class: "", style: undefined };
+  const names: string[] = [];
+  const rest: Record<string, unknown> = {};
+  let restCount = 0;
+  for (const [key, value] of Object.entries(style)) {
+    const prefix = CLASS_KEYS[key];
+    if (prefix === undefined || value === undefined || value === null) {
+      if (value !== undefined) {
+        rest[key] = value;
+        restCount++;
+      }
+      continue;
+    }
+    if (typeof value === "number") {
+      names.push(`${prefix}-[${value}${UNITLESS.has(key) ? "" : "px"}]`);
+    } else if (typeof value === "string") {
+      names.push(`${prefix}-[${value.trim().replace(/\s+/g, "_")}]`);
+    } else {
+      rest[key] = value;
+      restCount++;
+    }
+  }
+  const at = state ? `${state}:` : "";
+  return {
+    class: names.map((name) => at + name).join(" "),
+    style: restCount ? (rest as T) : undefined,
+  };
 }

@@ -78,6 +78,8 @@ export type CollapsibleTriggerProps = {
   disabledStyle?: StyleProp<ViewStyle>;
   /** What screen readers say for the row; a string title names it already. */
   accessibilityLabel?: string | null;
+  /** Its test id, in the app's tests. */
+  testID?: string;
   /** The first row of its surface: no divider above it. Every other trigger draws one, inside the
    * row, so its hover fill meets the line. */
   first?: boolean;

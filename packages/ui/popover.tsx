@@ -14,7 +14,7 @@ import {
 import { type ButtonProps, type ButtonSize, popupTriggerButton } from "./button";
 import { PopIn, popoverSurface } from "./lib/popup";
 import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
-import { AsText, joinClass } from "./lib/utils";
+import { AsText, joinClass, lookClasses } from "./lib/utils";
 
 /** Why a popover closed (`onOpenChange`'s `reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type PopoverOpenChangeReason = OpenChangeReason;
@@ -183,13 +183,16 @@ export function PopoverContent(props: PopoverContentProps) {
     "testID",
   ]);
   const placement = () => props.placement ?? "bottom";
+  // The panel's look as classes, read where it is drawn (a theme switch re-reads it); the width,
+  // the padding, the shadow and the material stay in the style.
+  const look = () => lookClasses(popoverSurface({ compact: props.compact, width: props.width }));
   const panel = () => (
     <PopIn
       side={placement()}
       testID={props.testID}
-      class={joinClass(undefined, props.class)}
+      class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[popoverSurface({ compact: props.compact, width: props.width }), props.style ?? null]}
+      style={[look().style, props.style ?? null]}
     >
       {/* children-lint: the panel's contents, built when it opens, not before. */}
       {props.children}

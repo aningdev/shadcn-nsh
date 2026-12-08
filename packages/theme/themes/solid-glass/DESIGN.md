@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: "Solid Glass"
-description: "Solid Glass (`deeplethe/solid-glass`, MIT): panes of smoky translucent glass (`glass`, `overlay`, `inverse`, `modal`) with top-edge light rims (`specular-rim`), hairline glass borders, ambient drop shadows (`press.scale: 1`), and smooth multi-tier springs (`snappy`, `smooth`, `bouncy`)."
+description: "Solid Glass (`deeplethe/solid-glass`, MIT): cross-platform Liquid Glass (`glass`, `overlay`, `inverse`, `modal`) and Vibrancy (`chrome`) with control lenses (`button.secondary`, `slider.knob`), press light/stretch, blur-focus entrance, and multi-tier springs (`snappy`, `smooth`, `bouncy`)."
 colors:
   scrim: "#00000080"
   media: "#10131a"
@@ -184,7 +184,7 @@ components:
 
 ## Overview
 
-Solid Glass (`deeplethe/solid-glass`, MIT): panes of smoky translucent glass (`glass`, `overlay`, `inverse`, `modal`) with top-edge light rims (`specular-rim`), hairline glass borders, ambient drop shadows (`press.scale: 1`), and smooth multi-tier springs (`snappy`, `smooth`, `bouncy`).
+Solid Glass (`deeplethe/solid-glass`, MIT): cross-platform Liquid Glass (`glass`, `overlay`, `inverse`, `modal`) and Vibrancy (`chrome`) with control lenses (`button.secondary`, `slider.knob`), press light/stretch, blur-focus entrance, and multi-tier springs (`snappy`, `smooth`, `bouncy`).
 
 ## Colors
 
@@ -227,7 +227,7 @@ Solid Glass (`deeplethe/solid-glass`, MIT): panes of smoky translucent glass (`g
 
 ## Elevation & Depth
 
-Layered smoky glass elevation combining translucent fills, backdrop blur + saturate, top-edge inset highlights (`specular-rim`), and soft ambient shadows.
+Layered Liquid Glass refraction and volumetric shading (`clear` on lenses, `regular` on reading panels), `vibrancy` chrome, and soft ambient shadows.
 
 ## Shapes
 
@@ -235,7 +235,7 @@ Layered smoky glass elevation combining translucent fills, backdrop blur + satur
 
 ## Motion & Micro-interaction
 
-- Press scale: `1`, state transition: 120ms `out-cubic`, spring `280/26/1`, theme switch: `dissolve` (260ms).
+- Press scale: `1.03`, stretch `0.1` at full reach under a mouse, follow `4`pt, state transition: 120ms `out-cubic`, spring `280/26/1`, theme switch: `dissolve` (260ms).
 
 ## Voice & Content Strategy
 
@@ -248,6 +248,6 @@ Components read semantic `surface()`, `feedback`, `motion`, and `control()` prim
 ## Do's and Don'ts
 
 - **Do:** Read colors, surfaces, feedback, and controls via `@shadcn-nsh/theme` rather than hardcoded literals.
-- **Do:** Keep press interactions flat (`press.scale: 1`); pressed panes deepen and drop shadow rather than shrinking.
+- **Do:** Let Liquid Glass controls swell slightly on press (`press.scale: 1.03`) and brighten via `press.light`.
 - **Don't:** Branch on theme IDs inside UI components.
 - **Don't:** Do not stack opaque fills behind translucent glass surfaces.

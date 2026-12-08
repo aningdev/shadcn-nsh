@@ -437,9 +437,12 @@ function Chat() {
             returnKeyType="send"
           />
         </View>
-        <RoundButton accessibilityLabel="Send" diameter={desk ? 32 : 40} onPress={send}>
-          <Icon icon={ArrowUp} size={16} tint={colors.primaryForeground} />
-        </RoundButton>
+        <RoundButton
+          accessibilityLabel="Send"
+          diameter={desk ? 32 : 40}
+          onPress={send}
+          icon={ArrowUp}
+        />
       </View>
     </View>
   );

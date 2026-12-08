@@ -83,7 +83,7 @@ import {
 } from "@/packages/ui/rich-editor";
 import { Separator } from "@/packages/ui/separator";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
-import { Toggle, ToggleGroup } from "@/packages/ui/toggle";
+import { Toggle, ToggleGroup, toggleGlyph } from "@/packages/ui/toggle";
 
 const DOC = `# Release notes
 
@@ -180,6 +180,9 @@ const TABLE_ACTIONS: { icon: IconNode; label: string; command: string }[] = [
 ];
 
 const INSERT_TABLE = command("insertTable", { rows: 3, cols: 3, withHeaderRow: true });
+
+/** A toolbar toggle's glyph ink, taken from Toggle: the theme's on ink while on, muted while off. */
+const glyphInk = (pressed: boolean, disabled: boolean) => toggleGlyph(pressed, { disabled }).tint;
 
 function blockCommand(block: Block, pressed: boolean): RichCommand {
   if (!pressed || block === "paragraph") return command("setParagraph");
@@ -405,7 +408,14 @@ function Toolbar(props: {
               accessibilityLabel={item().label}
               onChange={({ pressed }) => run(blockCommand(item().value, pressed))}
             >
-              <Icon icon={item().icon} size={16} tint={colors.foreground} />
+              <Icon
+                icon={item().icon}
+                size={16}
+                tint={glyphInk(
+                  block().includes(item().value),
+                  !can(blockCommand(item().value, true)),
+                )}
+              />
             </Toggle>
           )}
         </Each>
@@ -427,7 +437,15 @@ function Toolbar(props: {
                   : run(command(MARK_COMMANDS[item().value as Exclude<Mark, "link">]))
               }
             >
-              <Icon icon={item().icon} size={16} tint={colors.foreground} />
+              <Icon
+                icon={item().icon}
+                size={16}
+                tint={glyphInk(
+                  marks().includes(item().value),
+                  item().value !== "link" &&
+                    !can(command(MARK_COMMANDS[item().value as Exclude<Mark, "link">])),
+                )}
+              />
             </Toggle>
           )}
         </Each>
@@ -442,7 +460,14 @@ function Toolbar(props: {
               accessibilityLabel={item().label}
               onChange={() => run(command(WRAP_COMMANDS[item().value]))}
             >
-              <Icon icon={item().icon} size={16} tint={colors.foreground} />
+              <Icon
+                icon={item().icon}
+                size={16}
+                tint={glyphInk(
+                  wraps().includes(item().value),
+                  !can(command(WRAP_COMMANDS[item().value])),
+                )}
+              />
             </Toggle>
           )}
         </Each>
@@ -528,7 +553,8 @@ function DocumentPanel(props: {
           paddingVertical: 6,
           borderBottomWidth: 1,
           borderColor: colors.border,
-          backgroundColor: colors.muted,
+          // The bar is a toolbar's track: the theme's track fill, the card itself where it has none.
+          backgroundColor: control("toolbar").track.face ?? undefined,
         }}
       >
         <Toolbar

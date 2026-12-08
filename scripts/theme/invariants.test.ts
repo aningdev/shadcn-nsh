@@ -15,6 +15,53 @@ describe("validateThemeInvariants", () => {
     }
   });
 
+  test("rejects optics over a gradient fill or without a backdrop", () => {
+    const gradient = patch({
+      surfaces: {
+        glass: {
+          material: {
+            preset: "liquid-glass/regular",
+            fill: [{ type: "linear", stops: [{ color: "primary" }, { color: "transparent" }] }],
+          },
+        },
+      },
+    });
+    expect(validateThemeInvariants(gradient)).toContainEqual(
+      expect.stringContaining("optics runs only over a solid translucent fill"),
+    );
+    const bare = patch({
+      surfaces: { glass: { material: { preset: "liquid-glass/regular", backdrop: null } } },
+    });
+    expect(validateThemeInvariants(bare)).toContainEqual(
+      expect.stringContaining("optics runs only over a blurred, translucent fill"),
+    );
+  });
+
+  test("rejects a glass edge darker than the glass face", () => {
+    const dark = patch({
+      surfaces: {
+        glass: { light: { border: "foreground" }, dark: { border: "foreground" } },
+      },
+    });
+    const errors = validateThemeInvariants(dark);
+    expect(errors).toContainEqual(
+      expect.stringContaining("surfaces.glass.light glass edge is darker"),
+    );
+    // An opaque surface keeps its own edge: only glass is held to the rule.
+    expect(errors.some((e) => e.startsWith("surfaces.card"))).toBe(false);
+  });
+
+  test("rejects a divider that is too heavy or too faint", () => {
+    const heavy = patch({ tokens: { light: { line: "oklch(0.3 0 0)" } } });
+    expect(validateThemeInvariants(heavy)).toContainEqual(
+      expect.stringContaining("cssVars.light.line over background"),
+    );
+    const faint = patch({ tokens: { dark: { line: "oklch(0.2 0 0)" } } });
+    expect(validateThemeInvariants(faint)).toContainEqual(
+      expect.stringContaining("cssVars.dark.line over background"),
+    );
+  });
+
   test("rejects undersized touch hit targets or pointer hit slop", () => {
     expect(validateThemeInvariants(patch({ metrics: { hit: { touch: 36 } } }))).toContainEqual(
       expect.stringContaining("metrics.hit.touch=36 must be >= 44"),
@@ -180,57 +227,95 @@ describe("validateThemeInvariants", () => {
 
     const extremeFeedback = patch({
       feedback: {
-        press: { scale: 0.7 },
+        press: { scale: 0.7, compactScale: 1.2 },
         disabled: { contentOpacity: 0.1 },
       },
     });
     const fbOut = validateThemeInvariants(extremeFeedback);
     expect(fbOut.some((m) => m.includes("feedback.press.scale=0.7"))).toBe(true);
+    expect(fbOut.some((m) => m.includes("feedback.press.compactScale=1.2"))).toBe(true);
     expect(fbOut.some((m) => m.includes("feedback.disabled.contentOpacity=0.1"))).toBe(true);
   });
 
-  test("rejects material blur, minOpacity and effect intensity outside their bounds", () => {
+  test("rejects material blur, fallbackOpacity and texture intensity outside their bounds", () => {
     const wideBlur = patch({
-      surfaces: {
-        glass: { material: { kind: "blur", blur: 80, minOpacity: 0.7 } },
-      },
+      surfaces: { glass: { material: { preset: "vibrancy/regular", backdrop: { blur: 80 } } } },
     });
     expect(validateThemeInvariants(wideBlur)).toContainEqual(
       expect.stringContaining("blur=80 outside [4, 60]"),
     );
 
     const thin = patch({
-      surfaces: {
-        glass: { material: { kind: "blur", minOpacity: 0.4 } },
-      },
+      surfaces: { glass: { material: { preset: "vibrancy/regular", fallbackOpacity: 0.4 } } },
     });
     expect(validateThemeInvariants(thin)).toContainEqual(
-      expect.stringContaining("minOpacity=0.4 outside [0.55, 1]"),
+      expect.stringContaining("fallbackOpacity=0.4 outside [0.55, 1]"),
     );
 
     const hot = patch({
-      surfaces: {
-        glass: { effect: { kind: "paper-grain", intensity: 1.5 } },
-      },
+      surfaces: { glass: { texture: { kind: "paper-grain", intensity: 1.5 } } },
     });
     expect(validateThemeInvariants(hot)).toContainEqual(
-      expect.stringContaining("effect paper-grain intensity=1.5 outside (0, 1]"),
+      expect.stringContaining("texture paper-grain intensity=1.5 outside (0, 1]"),
     );
   });
 
-  test("rejects optics on a shader that reads none, and out-of-range optics", () => {
-    const wrongKind = patch({
-      surfaces: { glass: { effect: { kind: "acrylic-noise", optics: { bend: 2 } } } },
+  test("a reading panel keeps a no-GPU floor and never wears clear liquid glass", () => {
+    const faint = patch({
+      surfaces: { overlay: { material: { preset: "vibrancy/regular", fallbackOpacity: 0.7 } } },
     });
-    expect(validateThemeInvariants(wrongKind)).toContainEqual(
-      expect.stringContaining("effect acrylic-noise optics set on a shader that reads none"),
+    expect(validateThemeInvariants(faint)).toContainEqual(
+      expect.stringContaining("fallbackOpacity=0.7 below 0.75"),
     );
 
+    const clear = patch({
+      surfaces: { modal: { material: "liquid-glass/clear" } },
+    });
+    expect(validateThemeInvariants(clear)).toContainEqual(
+      expect.stringContaining("is liquid-glass clear"),
+    );
+
+    // Computed readability: a thin blur over a faint tint cannot carry reading text on any backdrop.
+    const unreadable = patch({
+      surfaces: {
+        overlay: {
+          material: {
+            preset: "vibrancy/regular",
+            backdrop: { blur: 6 },
+            tintAlpha: 0.05,
+            fallbackOpacity: 0.8,
+          },
+        },
+      },
+    });
+    expect(validateThemeInvariants(unreadable)).toContainEqual(
+      expect.stringContaining("material is not readable"),
+    );
+
+    // The same material is fine on a non-reading role.
+    const glass = patch({
+      surfaces: { glass: { material: "liquid-glass/clear" } },
+    });
+    expect(validateThemeInvariants(glass)).toEqual([]);
+  });
+
+  test("mica carries no backdropFilter", () => {
+    const mica = patch({
+      surfaces: {
+        chrome: { material: "fluent-mica/base", backdropFilter: "blur(8px)" },
+      },
+    });
+    expect(validateThemeInvariants(mica)).toContainEqual(
+      expect.stringContaining("cannot carry a backdropFilter"),
+    );
+  });
+
+  test("rejects out-of-range liquid-glass optics", () => {
     const outOfRange = patch({
       surfaces: {
         glass: {
-          effect: {
-            kind: "liquid-glass",
+          material: {
+            preset: "liquid-glass/regular",
             optics: {
               bevel: 0,
               bend: -1,

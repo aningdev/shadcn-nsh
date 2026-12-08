@@ -6,14 +6,14 @@ Windows 的平台主题（`id: "winui"`，标签 WinUI 3）。`nativeTheme()` �
 
 **色彩。** 亮色 `background` `#F3F3F3`（`oklch(0.96415 0 0)`）。`primary` 与 `info` 同为 `#005FB8`（`oklch(0.49147 0.15959 254.594)`），`brand` `#003E92`（`oklch(0.38687 0.14996 259)`）。暗色 `primary` / `info` 为 `#60CDFF`（`oklch(0.80403 0.12199 230.822)`），`brand` 为 `oklch(0.8943 0.08425 214.859)`。`tints.info` 是浅蓝实色：亮 `#E5F1FB`（`oklch(0.9521 0.01859 242.967)`）、暗 `#1E3246`（`oklch(0.30996 0.04454 249.438)`）。`scrim` 为 `oklch(0 0 0 / 0.302)`。`chart` 为 `primary`、`success`、`warning`、`destructive`、`input`。
 
-**Surface、Acrylic 与阴影。** 组件材质是 in-app Acrylic（`winuiAcrylic`：`kind: "acrylic"` + `acrylic-noise`），不是窗口级 Mica。真 Mica 是应用壳的 `window.backdrop`，本库用 Acrylic 或不透明底降级。高光亮色 `oklch(1 0 0 / 0.6)`、暗色 `/ 0.09`。`raised` 用半透明上下边做斜面，无投影。
+**Surface、Mica、Acrylic 与阴影。** 窗口外壳 `chrome` 采用 `fluent-mica`（`base` 档，绝不使用 `backdropFilter`，填充就是角色底色，不叠品牌色晕）。浮层材质是 in-app Acrylic（`winuiAcrylic`：`kind: "fluent-acrylic"`，噪点是材质自带的 `noise`）。高光亮色 `oklch(1 0 0 / 0.6)`、暗色 `/ 0.09`。`raised` 用半透明上下边做斜面，无投影。
 
-| 角色      | Acrylic                                                              | 噪声  | 填充                    |
-| --------- | -------------------------------------------------------------------- | ----- | ----------------------- |
-| `overlay` | blur 30，saturate 1.25，minOpacity 0.85；投影 `lg`                   | 0.04  | `popover` α 0.85 / 0.9  |
-| `modal`   | blur 24，saturate 1.15，minOpacity 0.9；边 `oklch(0.5624 0 0 / 0.4)` | 0.025 | `background` α 0.94     |
-| `inverse` | blur 24，saturate 1.2，minOpacity 0.85；投影 `md`                    | 0.03  | `popover` α 0.88 / 0.92 |
-| `glass`   | blur 32，saturate 1.3，minOpacity 0.78；清空基线 `blur(20px)`        | 0.045 | `popover` α 0.8 / 0.86  |
+| 角色      | Acrylic                                                                   | 噪声  | 填充                    |
+| --------- | ------------------------------------------------------------------------- | ----- | ----------------------- |
+| `overlay` | blur 30，saturate 1.25，fallbackOpacity 0.85；投影 `lg`                   | 0.04  | `popover` α 0.85 / 0.9  |
+| `modal`   | blur 24，saturate 1.15，fallbackOpacity 0.9；边 `oklch(0.5624 0 0 / 0.4)` | 0.025 | `background` α 0.94     |
+| `inverse` | blur 24，saturate 1.2，fallbackOpacity 0.85；投影 `md`                    | 0.03  | `popover` α 0.88 / 0.92 |
+| `glass`   | blur 32，saturate 1.3，fallbackOpacity 0.78；清空基线 `blur(20px)`        | 0.045 | `popover` α 0.8 / 0.86  |
 
 `card` 边为半透明黑（亮 0.059 / 暗 0.102），无投影。`elevation.sm` 为空；`md` / `lg` / `xl` 是环境阴影。
 

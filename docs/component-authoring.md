@@ -165,6 +165,18 @@ bun run new:component <id> --view [--family]
 - **代码与数字固定 LTR。** 代码块、diff、终端、OTP、行号这些“数字即内容”的块写 `direction: "ltr"`，不随界面翻转；行号靠哪一侧由外层 `marginStart` 决定。
 - **折叠与挖孔只在对被挡住时让。** 铺满窗口的画布（看图、全屏表单、整幅图）读 `reservedRegions()`，把 `division` / `occlusion` 的 bounds 让出来；不铺满的浮层不用读，系统自己的控件会自己让。
 
+## 外观与覆盖
+
+组件的外观是 class，不是 inline `style`：inline `style` 比所有 class 都强，应用就没法在用的地方改它。所以一个 look 把**底色、边（色与宽）、圆角、文字墨色、透明度**在每个状态里写成 class，用 `lookClasses(style, state?)`（`lib/utils.tsx`）把一份 `ViewStyle` 拆成 `{ class, style }`：能说成 class 的进 class（`bg-[…]`、`border-[…]`、`rounded-[…]`、`text-[…]`、`opacity-[…]`，值用任意值写法，不新增 token），其余留在 style。状态下的 class 带 NSH 的状态前缀（`selected:`、`focus-visible:`、`disabled:`……）。带外观的组件都照这样写。
+
+- **状态 class 也经 `lookClasses` 拼，不手拼字符串**：`color-mix(in srgb, …)`、`oklch(… / …)` 这类值里有空格，`lookClasses` 把它换成 `_` 才是一条能解析的 class；手写的 `` `border-[${color}]` `` 模板串拼出来的 class 是坏的，NSH 静默丢掉它，状态就悄悄没了（选中的勾选框因此丢过主题的 disabled 边）。
+- **留在 style 的**：阴影（`shadow-[…]` 不生效）、transform、transition、材质、布局和尺寸，以及 `hoverStyle` / `activeStyle`。NSH 在 class 串被重建时（换主题）不会清掉指针已离开的视图上的 `hover:` / `active:` class，会留下一块高亮，所以这两个状态仍是整份 style。要改它们，用 `hoverStyle` / `activeStyle`，写 `hover:` / `active:` class 压不过它们。
+- **每个可覆盖的键在每个状态里都是 class**：状态 class 压不过基础 `style` 里的同名键，`*Style` 属性又压过状态 class。所以组件的 `style` 与 `*Style` 里不放这些键，否则应用的 `selected:bg-…` 会被盖住。选中态的外观在组件里按 JS 算成基础 class，应用的 `selected:` class 排在它后面，在选中时胜出。
+- **应用怎么改**：在用的地方写 `class`，后面的 class 压前面的，`<Button class="rounded-none border-2 bg-destructive" />`；分状态用 `selected:`、`disabled:`、`focus-visible:`、`aria-pressed:`、`checked:`、`aria-expanded:`；`style` 最强，压过两者。组件把 `class` 放在自己的 class 之后（`joinClass(look.class, props.class)`），圆角 class 也传给材质层与内容层。
+- **墨色挂在宿主上，内层 `Text` 不写颜色**：View 上的 `text-*`（含 `selected:text-*` 这类状态 class）会继承给里面的文字，内层 `Text` 的 `style.color` 却压过继承来的颜色。所以 look 的墨色作为 class 放在部件宿主上，应用在组件上写 `text-…` 就能改字色。子部件跟着父部件的状态变时用 `group` 与 `group-selected:`、`group-aria-pressed:`、`group-aria-busy:` 等。
+- **状态从 `accessibilityState` 来**：自建 View 设 `accessibilityState` 的 `busy` / `invalid` / `expanded` / `selected` / `checked` / `pressed` / `disabled`，就能被 `aria-busy:`、`aria-invalid:`、`aria-expanded:`、`selected:`、`checked:`、`aria-pressed:`、`disabled:` 选中（只给语义上确实是这个状态的部件设）。`current`、`readonly`、`required`、`highlighted`、方向等没有变体，`data-<name>:` 只有 `nsh/base` 的部件能带（如日历的 `data-range-start:`），这些状态由组件按 JS 换 class。
+- **用 `bg-destructive` 这样的主题 class，不写颜色字面量。** 覆盖的行为在 `apps/gallery/tests/button-class.test.tsx` 里守着。
+
 ## 能力缺口
 
 - **`nsh/base` 组件能力不足**（缺 prop、缺事件、行为有 bug）：本库先绕行或在文档注释里写明限制，再把缺口、绕行和最小复现提给用户，讨论要不要向上游提 issue。不自行认定要报上游，也不改 `nsh` / `nsh/base`。

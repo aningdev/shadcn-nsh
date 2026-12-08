@@ -11,7 +11,7 @@ import { IconButton, iconButtonGlyph, type IconButtonProps } from "./button";
 import { Check, Copy, IconLabel } from "./lib/icons";
 import { density } from "./lib/sizes";
 import { useCopied } from "./lib/state";
-import { AsText, selectionClass } from "./lib/utils";
+import { AsText, joinClass, lookClasses, selectionClass } from "./lib/utils";
 
 /** A code block's variants: `default`, an inset well; `destructive`, the danger tone's, for an error log. */
 export type CodeBlockVariant = "default" | "destructive";
@@ -137,14 +137,19 @@ export function CodeBlock(props: CodeBlockProps) {
   };
   return (
     <CodeBlockContext.Provider value={state}>
-      <View
-        {...rest}
-        class={props.class}
-        classList={props.classList}
-        style={[codeBlockLook.root(state.variant), props.style ?? null]}
-      >
-        {props.children}
-      </View>
+      {(() => {
+        const look = () => lookClasses(codeBlockLook.root(state.variant));
+        return (
+          <View
+            {...rest}
+            class={joinClass(look().class, props.class)}
+            classList={props.classList}
+            style={[look().style, props.style ?? null]}
+          >
+            {props.children}
+          </View>
+        );
+      })()}
     </CodeBlockContext.Provider>
   );
 }
@@ -153,12 +158,13 @@ export function CodeBlock(props: CodeBlockProps) {
 export function CodeBlockHeader(props: CodeBlockHeaderProps) {
   const [, rest] = split(props, ["class", "classList", "style"]);
   const block = CodeBlockContext();
+  const look = () => lookClasses(codeBlockLook.header(block.variant, block.size));
   return (
     <View
       {...rest}
-      class={props.class}
+      class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[codeBlockLook.header(block.variant, block.size), props.style ?? null]}
+      style={[look().style, props.style ?? null]}
     >
       {props.children}
     </View>
@@ -169,12 +175,13 @@ export function CodeBlockHeader(props: CodeBlockHeaderProps) {
 export function CodeBlockTitle(props: CodeBlockTitleProps) {
   const [, rest] = split(props, ["class", "classList", "style"]);
   const block = CodeBlockContext();
+  const look = () => lookClasses(codeBlockLook.title(block.variant));
   return (
     <Text
       {...rest}
-      class={props.class}
+      class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[codeBlockLook.title(block.variant), props.style ?? null]}
+      style={[look().style, props.style ?? null]}
     >
       {props.children}
     </Text>
@@ -264,6 +271,7 @@ export function CodeBlockContent(props: CodeBlockContentProps) {
   ]);
   const block = CodeBlockContext();
   const wrap = () => props.wrap ?? false;
+  const look = () => lookClasses(codeBlockLook.content(block.size));
   const column = (): ViewStyle => ({
     flexDirection: "column",
     ...(wrap() ? { alignSelf: "stretch" } : { minWidth: "100%" }),
@@ -290,8 +298,8 @@ export function CodeBlockContent(props: CodeBlockContentProps) {
         onSelectionChange={props.onSelectionChange}
         // The same tint every field and every selectable surface of the library gives its
         // selection, so a copied passage looks the same wherever it was taken.
-        class={selectionClass}
-        style={[codeBlockLook.content(block.size), column()]}
+        class={joinClass(selectionClass, look().class)}
+        style={[look().style, column()]}
       >
         {/* Read where it is drawn, so a new `language` or string child redraws the block. */}
         {(() => {
@@ -380,30 +388,37 @@ export function CodeBlockLine(props: CodeBlockLineProps) {
   const number = lines?.next();
   const variant = () => props.variant ?? "default";
   const marked = () => variant() === "added" || variant() === "removed";
+  const look = () => lookClasses(codeBlockLook.line(variant(), block.size));
+  const gutter = () =>
+    lookClasses(
+      codeBlockLook.gutter(
+        block.variant,
+        block.size,
+        lines?.digits || Math.max(2, String(props.lineNumber ?? number).length),
+      ),
+    );
+  const marker = () => lookClasses(codeBlockLook.marker(variant(), block.size));
+  const code = () => lookClasses(codeBlockLook.code(block.variant, block.size));
   return (
     <View
       {...rest}
-      class={props.class}
+      class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[codeBlockLook.line(variant(), block.size), props.style ?? null]}
+      style={[look().style, props.style ?? null]}
     >
       {lines?.numbered ? (
-        <Text
-          style={codeBlockLook.gutter(
-            block.variant,
-            block.size,
-            lines.digits || Math.max(2, String(props.lineNumber ?? number).length),
-          )}
-        >
+        <Text class={gutter().class} style={gutter().style}>
           {props.lineNumber ?? number}
         </Text>
       ) : null}
       {marked() ? (
-        <Text style={codeBlockLook.marker(variant(), block.size)}>
+        <Text class={marker().class} style={marker().style}>
           {variant() === "added" ? "+" : "−"}
         </Text>
       ) : null}
-      <AsText style={codeBlockLook.code(block.variant, block.size)}>{props.children}</AsText>
+      <AsText class={code().class} style={code().style}>
+        {props.children}
+      </AsText>
     </View>
   );
 }
@@ -415,14 +430,18 @@ export function CodeBlockLine(props: CodeBlockLineProps) {
 export function CodeBlockFooter(props: CodeBlockFooterProps) {
   const [, rest] = split(props, ["class", "classList", "style", "children"]);
   const block = CodeBlockContext();
+  const look = () => lookClasses(codeBlockLook.footer(block.variant, block.size));
+  const text = () => lookClasses(codeBlockLook.footerText(block.variant));
   return (
     <View
       {...rest}
-      class={props.class}
+      class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[codeBlockLook.footer(block.variant, block.size), props.style ?? null]}
+      style={[look().style, props.style ?? null]}
     >
-      <AsText style={codeBlockLook.footerText(block.variant)}>{props.children}</AsText>
+      <AsText class={text().class} style={text().style}>
+        {props.children}
+      </AsText>
     </View>
   );
 }

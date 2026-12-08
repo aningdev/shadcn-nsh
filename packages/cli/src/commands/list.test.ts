@@ -5,7 +5,18 @@ import { runList } from "./list";
 
 const fixture = (files?: Record<string, string>): Fixture =>
   makeFixture({
-    items: ["theme", "feedback", "motion", "press-stretch", "spinner", "utils", "icons", "button"],
+    items: [
+      "theme",
+      "sizes",
+      "surface",
+      "feedback",
+      "motion",
+      "press-stretch",
+      "spinner",
+      "utils",
+      "icons",
+      "button",
+    ],
     files,
   });
 
@@ -26,7 +37,7 @@ describe("list", () => {
       true,
     );
     expect(out.text).toContain("A button, an icon button");
-    expect(out.text).toContain("8 items, 0 installed");
+    expect(out.text).toContain("10 items, 0 installed");
     expect(out.lines.some((line) => line.startsWith("✓"))).toBe(false);
   });
 
@@ -52,6 +63,8 @@ describe("list", () => {
 
     expect(catalog.items.map((item) => item.name)).toEqual([
       "theme",
+      "sizes",
+      "surface",
       "feedback",
       "motion",
       "press-stretch",

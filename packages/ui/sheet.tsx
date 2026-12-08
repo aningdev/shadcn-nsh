@@ -36,7 +36,8 @@ import {
 import { Action, type ButtonProps } from "./button";
 import { backdrop, dialogText, dialogTitle } from "./lib/popup";
 import { createOpenState, type OpenState } from "./lib/state";
-import { AsText, joinClass } from "./lib/utils";
+import { classCornerStyle, MaterialLayer } from "./lib/surface";
+import { AsText, joinClass, lookClasses } from "./lib/utils";
 
 /** The edge of the screen a sheet comes from. */
 export type SheetSide = "bottom" | "top" | "left" | "right";
@@ -194,10 +195,20 @@ export function SheetContent(props: SheetContentProps) {
     "closeOnSwipe",
     "scroll",
     "children",
+    "class",
+    "popupClass",
     "popupStyle",
+    "backdropClass",
     "backdropStyle",
+    "grabberClass",
+    "grabberStyle",
   ]);
   const side = () => props.side ?? "bottom";
+  // The panel's, the grabber's and the scrim's looks as classes, read where each is drawn (a theme
+  // switch re-reads them); the material, the shadow and the blur stay in the style.
+  const panel = () => lookClasses(sheetPanel(side()));
+  const grabber = () => lookClasses(sheetGrabber());
+  const panelClass = () => joinClass(panel().class, joinClass(props.class, props.popupClass));
   cleanup(() => ctx.setTitle(null));
   // Read once, here where the body is drawn; the branch below is the one that draws it.
   const body = props.children;
@@ -208,16 +219,23 @@ export function SheetContent(props: SheetContentProps) {
       closeOnSwipe={props.closeOnSwipe ?? side() === "bottom"}
       grabber={props.grabber ?? side() === "bottom"}
       grabberAccessibilityLabel={props.grabberAccessibilityLabel ?? t("ui.sheet.grabber")}
-      grabberStyle={[sheetGrabber(), props.grabberStyle ?? null]}
+      grabberClass={joinClass(grabber().class, props.grabberClass)}
+      grabberStyle={[grabber().style, props.grabberStyle ?? null]}
       accessibilityLabel={props.accessibilityLabel ?? ctx.title() ?? undefined}
       open={ctx.open()}
       onOpenChange={({ open, reason }) => ctx.setOpen(open, reason)}
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}
       onCancel={ctx.onCancel}
-      backdropStyle={[backdrop(), props.backdropStyle ?? null]}
-      popupStyle={[sheetPanel(side()), props.popupStyle ?? null]}
+      backdropClass={joinClass(lookClasses(backdrop()).class, props.backdropClass)}
+      backdropStyle={props.backdropStyle}
+      popupClass={panelClass()}
+      popupStyle={[panel().style, props.popupStyle ?? null]}
     >
+      <MaterialLayer
+        look={() => surface("modal")}
+        corner={() => ({ ...cornerCurve, ...classCornerStyle(panelClass()) })}
+      />
       {props.scroll === false ? (
         body
       ) : (
@@ -286,9 +304,9 @@ export function SheetTitle(props: SheetTitleProps) {
       {...rest}
       role={own.role ?? "header"}
       accessibilityLevel={own.accessibilityLevel ?? 2}
-      class={joinClass(undefined, props.class)}
+      class={joinClass(dialogTitle().class, props.class)}
       classList={props.classList}
-      style={[dialogTitle(), props.style ?? null]}
+      style={[dialogTitle().style, props.style ?? null]}
     >
       {kids}
     </AsText>
@@ -301,9 +319,9 @@ export function SheetDescription(props: SheetDescriptionProps) {
   return (
     <AsText
       {...rest}
-      class={joinClass(undefined, props.class)}
+      class={joinClass(dialogText().class, props.class)}
       classList={props.classList}
-      style={[dialogText(), props.style ?? null]}
+      style={[dialogText().style, props.style ?? null]}
     >
       {props.children}
     </AsText>

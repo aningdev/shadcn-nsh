@@ -6,7 +6,7 @@
       "name": "theme",
       "type": "registry:theme",
       "title": "Theme",
-      "description": "Theme v5 tokens (theme.json), agent design specification (DESIGN.md), and TypeScript runtime modules (lib/ui/{schema,materials,corners,effects,paradigm,base,preset,terminal-metrics,theme}.ts) with the theme reader's sections in lib/ui/runtime/.",
+      "description": "Theme v6 tokens (theme.json), agent design specification (DESIGN.md), and TypeScript runtime modules (lib/ui/{schema,materials,corners,effects,paradigm,base,preset,terminal-metrics,theme}.ts) with the theme reader's sections in lib/ui/runtime/. Covers the four foundation materials (vibrancy, liquid-glass, fluent-acrylic, fluent-mica), surface textures and the seven L1 paradigm axes.",
       "files": [
         {
           "path": "packages/theme/theme.json",
@@ -77,6 +77,11 @@
           "path": "packages/theme/runtime/colors.ts",
           "type": "registry:lib",
           "target": "lib/ui/runtime/colors.ts"
+        },
+        {
+          "path": "packages/theme/runtime/platform-chrome.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/runtime/platform-chrome.ts"
         },
         {
           "path": "packages/theme/runtime/metrics.ts",

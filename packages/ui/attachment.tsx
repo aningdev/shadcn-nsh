@@ -7,6 +7,7 @@ import { context, Scroll, split, Text, token, View } from "nsh";
 import { alpha, colors, feedback, rounded, tints, font, shape, stroke } from "../theme";
 import { Button, type ButtonProps } from "./button";
 import { density } from "./lib/sizes";
+import { joinClass, lookClasses } from "./lib/utils";
 
 /** How an attachment is doing: `idle`, not sent yet; `uploading` and `processing`, on their way;
  * `done`, there; `error`, failed. */
@@ -94,13 +95,17 @@ export function Attachment(props: AttachmentProps) {
     "classList",
     "style",
   ]);
+  const look = lookClasses(attachmentLook.root(state(), size(), orientation()));
   return (
     <AttachmentContext.Provider value={{ state, size, orientation }}>
       <View
         {...rest}
-        class={props.class}
+        class={joinClass(
+          joinClass(look.class, state() === "idle" ? "border-dashed" : "border-solid"),
+          props.class,
+        )}
         classList={props.classList}
-        style={[attachmentLook.root(state(), size(), orientation()), props.style ?? null]}
+        style={[look.style, props.style ?? null]}
       >
         {props.children}
       </View>
@@ -135,20 +140,21 @@ export function AttachmentMedia(props: AttachmentMediaProps) {
   const attachment = AttachmentContext() ?? unattached;
   const variant = () => props.variant ?? "icon";
   const [, rest] = split(props, ["variant", "children", "class", "classList", "style"]);
+  const look = () =>
+    lookClasses(
+      attachmentLook.media(
+        attachment.size(),
+        attachment.orientation(),
+        variant(),
+        attachment.state(),
+      ),
+    );
   return (
     <View
       {...rest}
-      class={props.class}
+      class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[
-        attachmentLook.media(
-          attachment.size(),
-          attachment.orientation(),
-          variant(),
-          attachment.state(),
-        ),
-        props.style ?? null,
-      ]}
+      style={[look().style, props.style ?? null]}
     >
       {props.children}
     </View>
@@ -179,7 +185,7 @@ export function AttachmentTitle(props: AttachmentTitleProps) {
   return (
     <Text
       {...rest}
-      class={props.class}
+      class={joinClass("text-foreground", props.class)}
       classList={props.classList}
       style={[attachmentLook.title(attachment.size()), props.style ?? null]}
     >
@@ -195,9 +201,12 @@ export function AttachmentDescription(props: AttachmentDescriptionProps) {
   return (
     <Text
       {...rest}
-      class={props.class}
+      class={joinClass(
+        attachment.state() === "error" ? "text-destructive" : "text-muted-foreground",
+        props.class,
+      )}
       classList={props.classList}
-      style={[attachmentLook.description(attachment.state()), props.style ?? null]}
+      style={[attachmentLook.description(), props.style ?? null]}
     >
       {props.children}
     </Text>
@@ -327,7 +336,7 @@ interface AttachmentLook {
   title(size: AttachmentSize): TextStyle;
   /** What it is doing (`AttachmentDescription`): 2 points under the title, the note's size in the
    * muted ink, one line, truncated — in the danger tone on a failure. */
-  description(state: AttachmentState): TextStyle;
+  description(): TextStyle;
   /** What can be done to it (`AttachmentActions`): a row 4 points apart, in the corner when the
    * attachment is vertical. */
   actions(orientation: AttachmentOrientation): ViewStyle;
@@ -400,13 +409,11 @@ const attachmentLook: AttachmentLook = {
   title: (size: AttachmentSize): TextStyle => ({
     fontSize: size === "default" ? density.body : density.note,
     fontWeight: font.weight("label"),
-    color: colors.foreground,
     numberOfLines: 1,
   }),
-  description: (state: AttachmentState): TextStyle => ({
+  description: (): TextStyle => ({
     marginTop: 2,
     fontSize: density.note,
-    color: state === "error" ? colors.destructive : colors.mutedForeground,
     numberOfLines: 1,
   }),
   actions: (orientation: AttachmentOrientation): ViewStyle => ({

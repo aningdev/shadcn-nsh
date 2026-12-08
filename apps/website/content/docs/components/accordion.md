@@ -117,7 +117,7 @@ item's `disabled` already does that for the header's trigger).
 
 ## API
 
-Uses the internal disclosure look, `DisclosureChevron`, and `disclosurePanel` from `lib/disclosure`. Every prop of [`nsh/base` Accordion](https://nsh.dev/elements/accordion) parts passes through.
+Uses the internal disclosure look, `DisclosureChevron`, and `disclosurePanel` from `lib/disclosure`. Every prop of [`nsh/base` Accordion](https://nsh.dev/elements/accordion) parts passes through. A trigger's fill, edge and ink are classes, so an app's `class` restyles it (`<AccordionTrigger class="bg-destructive" />`); `style` wins over both. The disabled trigger's fade stays a style, because that row is a plain view with no `disabled` state to key a class on.
 
 | Part               | Props                                    | Description                                                 |
 | ------------------ | ---------------------------------------- | ----------------------------------------------------------- |

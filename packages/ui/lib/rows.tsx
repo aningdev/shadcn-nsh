@@ -17,7 +17,7 @@ import {
 // What a list's rows look like: a row that is a control, its label and detail, and the hairline
 import { disabledStyle } from "./feedback";
 import { controlSize } from "./sizes";
-import { type Live, read } from "./utils";
+import { type Live, lookClasses, read } from "./utils";
 
 const pointer = platform.desktop;
 
@@ -102,6 +102,7 @@ export function RowDivider(props: { show: boolean }) {
   return (
     <If when={props.show && !terminal}>
       <View
+        class={lookClasses({ backgroundColor: colors.line }).class}
         style={{
           pointerEvents: "none",
           position: "absolute",
@@ -109,7 +110,6 @@ export function RowDivider(props: { show: boolean }) {
           left: ROW_BLEED,
           right: ROW_BLEED,
           height: stroke.hairline,
-          backgroundColor: colors.line,
         }}
       />
     </If>
@@ -148,6 +148,7 @@ export function RowLabel(props: { label: string; detail?: string; strong?: boole
       }
     >
       <Text
+        class={lookClasses({ color: colors.foreground }).class}
         style={{
           minWidth: terminal ? LABEL_WIDTH + TERMINAL_GAP : undefined,
           // The gap is the label's own end padding, so a label longer than its column still keeps
@@ -156,7 +157,6 @@ export function RowLabel(props: { label: string; detail?: string; strong?: boole
           flexShrink: 0,
           fontSize: controlSize.label,
           fontWeight: props.strong ? font.weight("title") : font.weight("body"),
-          color: colors.foreground,
         }}
       >
         {props.label}
@@ -165,11 +165,11 @@ export function RowLabel(props: { label: string; detail?: string; strong?: boole
         {/* It wraps rather than lose its end to `…`. Beside the label in a terminal:
             with less than DETAIL_WIDTH beside it, it goes under the label, as elsewhere. */}
         <Text
+          class={lookClasses({ color: colors.mutedForeground }).class}
           style={{
             flexShrink: 1,
             ...(terminal ? { flexGrow: 1, flexBasis: DETAIL_WIDTH } : {}),
             fontSize: controlSize.detail,
-            color: colors.mutedForeground,
           }}
         >
           {props.detail}

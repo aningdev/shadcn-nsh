@@ -25,7 +25,7 @@ import { disabledStyle } from "./lib/feedback";
 import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { cssMotion } from "./lib/motion";
-import { AsText, joinClass, read } from "./lib/utils";
+import { AsText, joinClass, lookClasses, read } from "./lib/utils";
 
 /**
  * `nsh/base`'s Checkbox in the look of `checkboxLook` (or a choice card when `variant` is `tile`).
@@ -95,7 +95,6 @@ export function Checkbox(props: CheckboxProps) {
     scale,
     round: () => Boolean(props.round),
     disabled: field.disabled,
-    lit: () => !!markOf(props),
     invalid: field.invalid,
   };
   const look = checkboxLook(options);
@@ -104,6 +103,8 @@ export function Checkbox(props: CheckboxProps) {
     disabled: field.disabled,
     invalid: field.invalid,
   });
+  /** The focus ring as classes (`focus-visible:`), the rest as style. */
+  const ring = () => choiceInvalidFocus(field.invalid(), feedback.focusRing());
   return (
     <BaseCheckbox
       {...rest}
@@ -113,19 +114,25 @@ export function Checkbox(props: CheckboxProps) {
       accessibilityLabel={control.label()}
       accessibilityDescribedBy={control.describedBy()}
       hitSlop={props.hitSlop ?? (kids == null && !tile() ? choiceHitSlop(scale()) : undefined)}
-      class={joinClass("group", props.class)}
+      class={joinClass(
+        [
+          "group",
+          lookClasses({ color: colors.foreground }).class,
+          tile() ? card.class : lookClasses(ring(), "focus-visible").class,
+          tile() ? null : lookClasses(disabledStyle(), "disabled").class,
+        ]
+          .filter(Boolean)
+          .join(" "),
+        props.class,
+      )}
       style={[tile() ? card.style : null, tile() ? TILE_ROW : null, props.style ?? null]}
       hoverStyle={[tile() ? card.hoverStyle : null, props.hoverStyle ?? null]}
       activeStyle={[tile() ? card.activeStyle : null, props.activeStyle ?? null]}
       focusVisibleStyle={[
-        tile() ? card.focusVisibleStyle : choiceInvalidFocus(field.invalid(), feedback.focusRing()),
+        tile() ? card.focusVisibleStyle : lookClasses(ring()).style,
         props.focusVisibleStyle ?? null,
       ]}
-      disabledStyle={
-        tile()
-          ? [card.disabledStyle, props.disabledStyle ?? null]
-          : [disabledStyle(), props.disabledStyle ?? null]
-      }
+      disabledStyle={props.disabledStyle ?? null}
       indicatorClass={joinClass(look.indicatorClass, props.indicatorClass)}
       indicatorStyle={[look.indicatorStyle, props.indicatorStyle ?? null]}
       indicator={
@@ -139,8 +146,8 @@ export function Checkbox(props: CheckboxProps) {
         )
       }
     >
-      {/* The page's ink, read here so it follows the appearance: a bare Text is nsh's black. */}
-      <AsText style={{ color: colors.foreground }}>{kids}</AsText>
+      {/* The page's ink, as a class on the row, so an app's `text-…` restyles it. */}
+      <AsText>{kids}</AsText>
     </BaseCheckbox>
   );
 }
@@ -158,7 +165,7 @@ const TILE_ROW: ViewStyle = {
 /** The props `checkboxLook` gives a `Checkbox`'s indicator. */
 interface CheckboxLook {
   readonly indicatorClass: string;
-  readonly indicatorStyle: ViewStyle;
+  readonly indicatorStyle: ViewStyle | undefined;
 }
 
 /**
@@ -170,39 +177,48 @@ interface CheckboxLook {
  * sinking by `press.compactScale` while its row (the `group`) is pressed. `CheckboxMark` fills it.
  */
 function checkboxLook(o?: ChoiceOptions): CheckboxLook {
-  /** A box whose chosen face is a palette colour turns its edge to that colour as it is chosen
-   * (`choice.checked.face`, an edge equal to the fill): the fill sits inside the edge, so an edge
-   * left in the empty box's colour would ring it. A class, so the indicator's `checked` state drives it. */
-  const lit = () => read(o?.lit);
+  const box = (): ViewStyle => {
+    const scale = read(o?.scale);
+    const { control: box, height } = choiceDims(scale);
+    const look = choiceLook();
+    const corner = Math.round(look.corner * (scale ?? 1));
+    const glide = motion.indicatorGlide;
+    return {
+      width: box,
+      height,
+      borderRadius: read(o?.round) ? box / 2 : corner,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: look.edge.width,
+      ...choiceWell({ look }),
+      ...(read(o?.invalid) ? { borderColor: colors.destructive } : {}),
+      ...(glide.spring && !reduceMotion()
+        ? {
+            transitionProperty: "background-color, border-color, box-shadow",
+            ...cssMotion(glide.timing, glide.spring),
+          }
+        : {}),
+    };
+  };
   return {
     get indicatorClass(): string {
-      return choiceSink();
-    },
-    get indicatorStyle(): ViewStyle {
-      const scale = read(o?.scale);
-      const { control: box, height } = choiceDims(scale);
       const look = choiceLook();
-      const corner = Math.round(look.corner * (scale ?? 1));
-      const glide = motion.indicatorGlide;
-      return {
-        width: box,
-        height,
-        borderRadius: read(o?.round) ? box / 2 : corner,
-        alignItems: "center",
-        justifyContent: "center",
-        borderWidth: look.edge.width,
-        ...choiceWell({ look, disabled: !!read(o?.disabled) }),
-        ...(read(o?.invalid) ? { borderColor: colors.destructive } : {}),
-        ...(lit() && !read(o?.disabled) && look.checkedStyle !== null
-          ? { borderColor: "transparent" }
-          : {}),
-        ...(glide.spring && !reduceMotion()
-          ? {
-              transitionProperty: "background-color, border-color, box-shadow",
-              ...cssMotion(glide.timing, glide.spring),
-            }
-          : {}),
-      };
+      return [
+        choiceSink(),
+        lookClasses(box()).class,
+        look.checkedStyle !== null
+          ? "checked:border-transparent indeterminate:border-transparent"
+          : "",
+        // A chosen box's edge is clear: a disabled one keeps the theme's disabled edge.
+        look.checkedStyle !== null
+          ? lookClasses({ borderColor: look.edge.disabledColor ?? "transparent" }, "disabled").class
+          : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+    },
+    get indicatorStyle(): ViewStyle | undefined {
+      return lookClasses(box()).style;
     },
   };
 }

@@ -5,7 +5,7 @@ import type { ViewProps, ViewStyle } from "nsh";
 import { context, split, Text, View } from "nsh";
 
 import { colors, terminal, toneColor, type Tone } from "../theme";
-import { joinClass, type Live, read, selectionClass } from "./lib/utils";
+import { joinClass, type Live, lookClasses, read, selectionClass } from "./lib/utils";
 
 /** A figure: its label, its value and the quieter lines around them. */
 export type StatProps = Omit<ViewProps, "children"> & {
@@ -19,6 +19,14 @@ export type StatProps = Omit<ViewProps, "children"> & {
   tone?: Live<Tone>;
   /** Keep a value that may run long (a display's name) on its one line, ending in an ellipsis. */
   truncate?: boolean;
+  /** The label's own classes, after the look's. */
+  labelClass?: string;
+  /** The value's own classes, after the look's (and over its `tone`). */
+  valueClass?: string;
+  /** The unit's own classes, after the look's. */
+  unitClass?: string;
+  /** The note's own classes, after the look's. */
+  noteClass?: string;
   /** The figure's label, value, unit and note are selected and copied together (default `true`), in
    * the brand's tint: a figure is read and quoted. `false` leaves them to the platform, as a figure
    * inside a row that is itself pressable needs (its drag is the press).
@@ -41,6 +49,10 @@ export function Stat(props: StatProps) {
     "note",
     "tone",
     "truncate",
+    "labelClass",
+    "valueClass",
+    "unitClass",
+    "noteClass",
     "selectable",
     "class",
     "classList",
@@ -52,6 +64,10 @@ export function Stat(props: StatProps) {
     const tone = read(props.tone);
     return tone ? toneColor(tone) : colors.foreground;
   };
+  // The label, the unit and the note wear the muted ink; the value its tone. Each is a class on
+  // its own Text, after the look's, so an app's part class restyles it.
+  const quiet = () => lookClasses({ color: colors.mutedForeground });
+  const loud = () => lookClasses({ color: valueColor() });
   // The label above its value in the terminal too: two rows, so stats set
   // side by side keep apart and each value stays under its label. Inside a
   // `StatGroup`, a stat shares the row.
@@ -63,12 +79,14 @@ export function Stat(props: StatProps) {
       classList={props.classList}
       style={[statFrame(grouped), props.style ?? null]}
     >
-      <Text style={{ fontSize: type.label, color: colors.mutedForeground }}>{props.label}</Text>
+      <Text class={joinClass(quiet().class, props.labelClass)} style={{ fontSize: type.label }}>
+        {props.label}
+      </Text>
       <View style={{ flexDirection: "row", alignItems: "baseline", gap: 4 }}>
         <Text
+          class={joinClass(loud().class, props.valueClass)}
           style={{
             fontSize: type.value,
-            color: valueColor(),
             fontVariant: ["tabular-nums"],
             numberOfLines: props.truncate ? 1 : undefined,
             paddingEnd: valuePadEnd(props.truncate),
@@ -77,11 +95,15 @@ export function Stat(props: StatProps) {
           {props.value}
         </Text>
         <If when={props.unit}>
-          <Text style={{ fontSize: type.label, color: colors.mutedForeground }}>{props.unit}</Text>
+          <Text class={joinClass(quiet().class, props.unitClass)} style={{ fontSize: type.label }}>
+            {props.unit}
+          </Text>
         </If>
       </View>
       <If when={props.note}>
-        <Text style={{ fontSize: type.label, color: colors.mutedForeground }}>{props.note}</Text>
+        <Text class={joinClass(quiet().class, props.noteClass)} style={{ fontSize: type.label }}>
+          {props.note}
+        </Text>
       </If>
     </View>
   );

@@ -1187,15 +1187,11 @@ function LinkBubble(props: { menu: LinkMenu }) {
             >
               {menu.href()}
             </Text>
-            <IconButton accessibilityLabel="Edit link" onPress={menu.edit}>
-              <Icon icon={Pencil} size={14} tint={colors.foreground} />
-            </IconButton>
+            <IconButton accessibilityLabel="Edit link" onPress={menu.edit} icon={Pencil} />
             <IconButton accessibilityLabel="Open link" onPress={() => void openUrl(menu.href())}>
               <Icon icon={ExternalLink} size={14} tint={colors.foreground} />
             </IconButton>
-            <IconButton accessibilityLabel="Remove link" onPress={menu.remove}>
-              <Icon icon={Unlink} size={14} tint={colors.foreground} />
-            </IconButton>
+            <IconButton accessibilityLabel="Remove link" onPress={menu.remove} icon={Unlink} />
           </>
         }
       >
@@ -1212,12 +1208,8 @@ function LinkBubble(props: { menu: LinkMenu }) {
           keyboardType="url"
           style={{ flex: 1, minWidth: 220 }}
         />
-        <IconButton accessibilityLabel="Apply link" onPress={menu.apply}>
-          <Icon icon={Check} size={14} tint={colors.foreground} />
-        </IconButton>
-        <IconButton accessibilityLabel="Cancel" onPress={menu.close}>
-          <Icon icon={X} size={14} tint={colors.foreground} />
-        </IconButton>
+        <IconButton accessibilityLabel="Apply link" onPress={menu.apply} icon={Check} />
+        <IconButton accessibilityLabel="Cancel" onPress={menu.close} icon={X} />
       </If>
     </View>
   );

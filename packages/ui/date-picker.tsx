@@ -30,7 +30,7 @@ import { Calendar } from "./lib/icons";
 import { clearButtonLook, listboxPopup, listboxPopupStarting } from "./lib/listbox";
 import { backdrop } from "./lib/popup";
 import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
-import { type Live, read } from "./lib/utils";
+import { type Live, joinClass, lookClasses, read } from "./lib/utils";
 import { Picker, type PickerProps } from "./select";
 
 /** A day as the date picker hands it over: `nsh/base`'s `CalendarEntry`, under this part's name. */
@@ -284,7 +284,7 @@ export function DatePickerContent(props: DatePickerContentProps) {
             open={ctx.open()}
             disabled={field.disabled()}
             cleanable={ctx.root.cleanable}
-            clearButtonClass={props.clearButtonClass ?? clear.clearButtonClass}
+            clearButtonClass={joinClass(clear.clearButtonClass, props.clearButtonClass)}
             clearButtonStyle={props.clearButtonStyle ?? clear.clearButtonStyle}
             clearButton={props.clearButton ?? clear.clearButton}
             trigger={triggerOf(ctx)}
@@ -292,14 +292,21 @@ export function DatePickerContent(props: DatePickerContentProps) {
             firstDayOfWeek={props.firstDayOfWeek}
             offset={props.offset ?? look.offset}
             margin={props.margin ?? look.margin}
+            popupClass={joinClass(look.popupClass, props.popupClass)}
             popupStyle={[look.popupStyle, props.popupStyle ?? null]}
+            popupStartingClass={joinClass(look.popupStartingClass, props.popupStartingClass)}
             popupStartingStyle={props.popupStartingStyle ?? look.popupStartingStyle}
+            backdropClass={joinClass(look.backdropClass, props.backdropClass)}
             backdropStyle={[look.backdropStyle, props.backdropStyle ?? null]}
             contentStyle={[look.contentStyle, props.contentStyle ?? null]}
+            presetsClass={joinClass(look.presetsClass, props.presetsClass)}
             presetsStyle={[look.presetsStyle, props.presetsStyle ?? null]}
             presetStyle={[look.presetStyle, props.presetStyle ?? null]}
-            presetClass={props.presetClass ?? look.presetClass}
-            presetDescriptionClass={props.presetDescriptionClass}
+            presetClass={joinClass(look.presetClass, props.presetClass)}
+            presetDescriptionClass={joinClass(
+              look.presetDescriptionClass,
+              props.presetDescriptionClass,
+            )}
             presetDescriptionStyle={[
               look.presetDescriptionStyle,
               props.presetDescriptionStyle ?? null,
@@ -307,12 +314,14 @@ export function DatePickerContent(props: DatePickerContentProps) {
             calendarStyle={[look.calendarStyle, props.calendarStyle ?? null]}
             headerStyle={[look.headerStyle, props.headerStyle ?? null]}
             bodyStyle={[look.bodyStyle, props.bodyStyle ?? null]}
-            itemClass={props.itemClass ?? look.itemClass}
+            itemClass={joinClass(look.itemClass, props.itemClass)}
             renderItem={props.renderItem ?? look.renderItem}
+            timeClass={joinClass(look.timeClass, props.timeClass)}
             timeStyle={[look.timeStyle, props.timeStyle ?? null]}
-            timeFieldClass={props.timeFieldClass ?? look.timeFieldClass}
+            timeFieldClass={joinClass(look.timeFieldClass, props.timeFieldClass)}
             timeFieldStyle={[look.timeFieldStyle, props.timeFieldStyle ?? null]}
-            segmentClass={props.segmentClass ?? look.segmentClass}
+            segmentClass={joinClass(look.segmentClass, props.segmentClass)}
+            separatorClass={joinClass(look.separatorClass, props.separatorClass)}
             separatorStyle={[look.separatorStyle, props.separatorStyle ?? null]}
             renderSegment={props.renderSegment ?? look.renderSegment}
             onChange={ctx.change}
@@ -409,35 +418,63 @@ interface DatePickerLookOptions {
  * well. Parts a picker does not show (presets, the time) are unused.
  */
 function datePickerLook(o?: DatePickerLookOptions) {
+  // Every part's colours, edge and corner are classes, so the app's own class (after them) or a
+  // state class of it wins; `style` stays strongest. The layout, the popup's filter and shadow and
+  // the entrance's transform stay styles.
+  //
+  // On the desktops the popup is as wide as its calendar (shadcn's `w-auto`), not the trigger's
+  // width, which `nsh/base` gives it as its least: a wide trigger left an empty strip beside the days.
+  const popup = () =>
+    lookClasses({
+      ...listboxPopup({ padding: calendarRoom }),
+      ...(platform.desktop ? { minWidth: 0 } : {}),
+    });
+  const popupStarting = () => lookClasses(listboxPopupStarting());
+  const backdropLook = () => lookClasses(backdrop());
+  const presets = () => lookClasses(calendarLook.presets);
+  const preset = () => lookClasses(calendarLook.preset);
+  const description = () => lookClasses(calendarLook.presetDescription);
+  const time = () => lookClasses(calendarLook.time);
+  const separator = () => lookClasses(calendarLook.separator);
   return {
     offset: 4,
     margin: 8,
+    get popupClass(): string {
+      return popup().class;
+    },
     get popupStyle() {
-      // On the desktops the popup is as wide as its calendar (shadcn's `w-auto`), not the trigger's
-      // width, which `nsh/base` gives it as its least: a wide trigger left an empty strip beside the days.
-      return {
-        ...listboxPopup({ padding: calendarRoom }),
-        ...(platform.desktop ? { minWidth: 0 } : {}),
-      };
+      return popup().style;
+    },
+    get popupStartingClass(): string {
+      return popupStarting().class;
     },
     get popupStartingStyle() {
-      return listboxPopupStarting();
+      return popupStarting().style;
+    },
+    get backdropClass(): string {
+      return backdropLook().class;
     },
     get backdropStyle() {
-      return backdrop();
+      return backdropLook().style;
     },
     contentStyle: calendarLook.content,
-    get presetsStyle() {
-      return calendarLook.presets;
+    get presetsClass(): string {
+      return presets().class;
     },
-    get presetStyle() {
-      return calendarLook.preset;
+    get presetsStyle() {
+      return presets().style;
     },
     get presetClass(): string {
-      return calendarLook.presetClass;
+      return joinClass(preset().class, calendarLook.presetClass);
+    },
+    get presetStyle() {
+      return preset().style;
+    },
+    get presetDescriptionClass(): string {
+      return description().class;
     },
     get presetDescriptionStyle() {
-      return calendarLook.presetDescription;
+      return description().style;
     },
     calendarStyle: calendarLook.calendar,
     headerStyle: calendarLook.header,
@@ -448,8 +485,11 @@ function datePickerLook(o?: DatePickerLookOptions) {
     renderItem: (item: CalendarEntry) => (
       <CalendarItem item={item} months={read(o?.months)} firstDayOfWeek={read(o?.firstDayOfWeek)} />
     ),
+    get timeClass(): string {
+      return time().class;
+    },
     get timeStyle() {
-      return calendarLook.time;
+      return time().style;
     },
     get timeFieldClass(): string {
       return timeFieldClass();
@@ -460,8 +500,11 @@ function datePickerLook(o?: DatePickerLookOptions) {
     get segmentClass(): string {
       return calendarLook.segmentClass;
     },
+    get separatorClass(): string {
+      return separator().class;
+    },
     get separatorStyle() {
-      return calendarLook.separator;
+      return separator().style;
     },
     renderSegment: (segment: { label: string }) => <TimeSegment label={segment.label} />,
   };

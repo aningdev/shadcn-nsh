@@ -101,6 +101,8 @@ A picture that fails to load leaves the initials on the ring, as a gone picture 
 </Avatar>
 ```
 
+An identity's ring, the group's overflow ring and the status dot are classes, and `fallbackClass` restyles the fallback's fill and ink, so `<Avatar fallbackClass="bg-destructive" />` works; `style` wins over both.
+
 ## API
 
 Uses `avatarIdentity` for a named fallback's colors. Every prop of [`nsh/base` Avatar](https://nsh.dev/elements/avatar) passes through on `Avatar`, and every prop of [`nsh/base` AvatarGroup](https://nsh.dev/elements/avatar) on `AvatarGroup` (`limit`, `total`, `overflow`, `overflowAccessibilityLabel`).

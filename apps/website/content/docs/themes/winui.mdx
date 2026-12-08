@@ -33,13 +33,17 @@ import {
 
 <ThemeSurfaces id="winui" />
 
+## Materials
+
+WinUI 3 uses Acrylic for transient surfaces and Mica for the window's frame. `overlay`, `modal` and `inverse` take `fluent-acrylic/regular` (a blurred tint with a noise grain), `glass` takes `fluent-acrylic/thin`, and `chrome` takes `fluent-mica/base`, an opaque tint with no blur. The window's own Mica is the app shell's backdrop (`<Window backdrop>`), so it shows through the translucent surfaces. Acrylic could be the system's own on Windows 11 with `native: true`; this theme leaves it to NSH's blur, so the look matches on every platform.
+
 ## Design notes and trade-offs
 
 This theme maps Fluent 2 and WinUI 3 onto the shared control slots: Accent blue, 4- and 8-point circular corners, in-app Acrylic, and decelerating motion. It does not clone every WinUI control. The official reference is [Windows App Design](https://learn.microsoft.com/windows/apps/design/).
 
 **Color.** Light `background` is `#F3F3F3` (`oklch(0.96415 0 0)`). Light `primary` and `info` are `#005FB8`. Light `brand` is `#003E92`. Dark `primary` and `info` are `#60CDFF`. Dark `brand` is `oklch(0.8943 0.08425 214.859)`. Info tints are solid: light `#E5F1FB`, dark `#1E3246`. `scrim` is `oklch(0 0 0 / 0.302)`. Chart colors are `primary`, `success`, `warning`, `destructive`, and `input`.
 
-**Material.** Component material is in-app Acrylic (`kind: "acrylic"` plus `acrylic-noise`), not window Mica. Mica is the app shell's `window.backdrop`. This library falls back to Acrylic or an opaque fill. The specular highlight is `oklch(1 0 0 / 0.6)` in light and `oklch(1 0 0 / 0.09)` in dark. `raised` is a translucent top and bottom edge, with no drop shadow. Cards have a translucent black edge and no shadow.
+**Material.** `overlay`, `modal`, `inverse` and `glass` use in-app Acrylic (`preset: "fluent-acrylic/regular"`, `regular` on the reading panels and `thin` on `glass`, each with its own noise grain), drawn by the app, not by the window. This theme puts no `fluent-mica` on a surface: the window's own Mica is the app shell's `window.backdrop`. Without the GPU each layer is its fill over a `backdropFilter`. The specular highlight is `oklch(1 0 0 / 0.6)` in light and `oklch(1 0 0 / 0.09)` in dark. `raised` is a translucent top and bottom edge, with no drop shadow. Cards have a translucent black edge and no shadow.
 
 **Radii and motion.** `control` / `container` / `modal` are 4 / 8 / 8, with `curve: "circular"`. Do not switch the curve to `continuous`. Durations are 83 / 167 / 250 / 333 ms, decelerating, with a damping ratio of at least 1 and no overshoot. Focus is a double ring (width 2, offset 0). Hover swaps color. It is not an overlay.
 

@@ -276,9 +276,8 @@ function Draft() {
         {excerpt()}
       </Text>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-        <Button onPress={openDocument}>
-          <Icon icon={FileText} size={14} tint={colors.foreground} />
-          <Text style={{ fontSize: 13, color: colors.foreground }}>Open document</Text>
+        <Button onPress={openDocument} icon={FileText}>
+          Open document
         </Button>
         <View style={{ flex: 1 }} />
         <Toolbar accessibilityLabel="Window tools">
@@ -674,9 +673,8 @@ function Inspector() {
           />
         </View>
       </Group>
-      <Button variant="secondary" onPress={openDocument}>
-        <Icon icon={FileText} size={14} tint={colors.foreground} />
-        <Text style={{ fontSize: 13, color: colors.foreground }}>Open document</Text>
+      <Button variant="secondary" onPress={openDocument} icon={FileText}>
+        Open document
       </Button>
     </View>
   );
@@ -812,12 +810,13 @@ const actions = (): Action[] => [
   },
 ];
 
-/** The window backdrop an in-app acrylic overlay asks for: the overlay surface's where its material
- * is a blur, so the transparent palette window is acrylic behind and nothing else. Read where the
- * window is drawn. */
+/** The window backdrop under an in-app acrylic overlay: where the overlay's material is
+ * `fluent-acrylic`, the transparent palette window is blurred behind and nothing else. A window's
+ * backdrop belongs to the app, so it is asked for here. Read where the window is drawn. */
 function paletteBackdrop() {
-  const overlay = surface("overlay").platformProps.windows;
-  return overlay?.backdrop.material === "blur" ? overlay : undefined;
+  return surface("overlay").material?.preset?.startsWith("fluent-acrylic/")
+    ? ({ backdrop: { material: "blur" } } as const)
+    : undefined;
 }
 
 function PaletteWindow() {
@@ -830,8 +829,8 @@ function PaletteWindow() {
     action.run();
   };
   return (
-    // This view carries the acrylic backdrop the overlay asks for (a transparent palette window, on
-    // the platform whose in-app acrylic is a blurred window behind); the command's frame carries
+    // This view carries the window backdrop under an acrylic overlay (a transparent palette window,
+    // on the platform whose in-app acrylic is a blurred window behind); the command's frame carries
     // the overlay's own platform props. Every other theme keeps a plain window. No `PopIn`: its
     // overlay fill would be a second layer over the command's own, so the palette window opens
     // without the pop-in motion.
@@ -1018,9 +1017,9 @@ function DocumentWindow() {
           variant="secondary"
           busy={doc.exporting() != null}
           onPress={exportDocument}
+          icon={Download}
         >
-          <Icon icon={Download} size={13} tint={colors.foreground} />
-          <Text style={{ fontSize: 13, color: colors.foreground }}>Export</Text>
+          Export
         </Button>
         <Pressable
           accessibilityLabel="Inspector"

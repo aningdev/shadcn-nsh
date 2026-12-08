@@ -1,3 +1,10 @@
+import {
+  DECORATIVE_MATERIALS,
+  READABLE_BLUR,
+  presetReadability,
+  resolveMaterial,
+  type PresetReadability,
+} from "../../packages/theme/materials";
 /**
  * WCAG 2.2 contrast & fill-separation checks across all Theme v5 themes (`light` and `dark`).
  *
@@ -7,6 +14,7 @@ import type {
   AppTheme,
   ColorExpr,
   FaceExpr,
+  GradientSpec,
   Mode,
   SurfaceLayer,
   SurfaceRole,
@@ -254,6 +262,205 @@ export function themePairs(entry: AppTheme, mode: Mode): Result[] {
   return results;
 }
 
+export { READABLE_BLUR };
+
+export type PresetReport = PresetReadability & { id: string; mode: Mode };
+
+/** Readability of every decorative preset in both modes (the theme's roles do not apply to them). */
+export function presetReadabilityReport(): PresetReport[] {
+  return DECORATIVE_MATERIALS.flatMap((id) =>
+    (["light", "dark"] as const).map((mode) => ({ id, mode, ...presetReadability(id, mode) })),
+  );
+}
+
+export type MaterialReadability = {
+  theme: string;
+  mode: Mode;
+  role: SurfaceRole;
+  /** Tier-3 path (no GPU): the fill raised to `fallbackOpacity`, worst of pure black and pure white behind. */
+  fallback: number;
+  /** Live path: the fill at its own alpha, worst of pure black and pure white behind. */
+  live: number;
+  blur: number;
+  fallbackOpacity: number;
+  /** `fallback` >= 4.5 AND (`live` >= 4.5 OR blur >= `READABLE_BLUR`). */
+  readable: boolean;
+};
+
+const BLACK: Rgb = { r: 0, g: 0, b: 0, a: 1 };
+const WHITE: Rgb = { r: 255, g: 255, b: 255, a: 1 };
+
+/**
+ * Worst contrast of `ink` on `fill` at `alpha` over pure black and pure white. `washes` are gradient
+ * stop colours (at their own alpha) painted over the fill; the worst single stop counts.
+ */
+function worstOver(fill: Rgb, alpha: number, ink: Rgb, washes: readonly Rgb[] = []): number {
+  const faces: (Rgb | null)[] = washes.length > 0 ? [...washes] : [null];
+  const ratios: number[] = [];
+  for (const back of [BLACK, WHITE]) {
+    const base = parseColor(over(css({ ...fill, a: alpha }), css(back)));
+    for (const wash of faces) {
+      const painted = wash ? parseColor(over(css(wash), css(base))) : base;
+      ratios.push(contrastRatio(parseColor(over(css(ink), css(painted))), painted));
+    }
+  }
+  return Math.min(...ratios);
+}
+
+/**
+ * Readability of every material-bearing surface role in `mode`, computed from the compiled numbers
+ * (never hand-written). Mirrors `surface()`: the live alpha is the tint alpha (clamped to the fill's own
+ * alpha when that is lower), the Tier-3 alpha is the larger of the fill's alpha and `fallbackOpacity`.
+ */
+export function materialReadability(entry: AppTheme, mode: Mode): MaterialReadability[] {
+  const vars = varsFor(entry, mode);
+  const out: MaterialReadability[] = [];
+  for (const role of SURFACE_ROLES) {
+    const s = entry.spec.surfaces[role];
+    const merged: SurfaceLayer = { ...s, ...s[mode] };
+    if (!merged.material) continue;
+    const fill = resolveExprColor(merged.background, entry, mode, vars);
+    const ink = resolveExprColor(merged.foreground ?? "foreground", entry, mode, vars);
+    if (!fill || !ink) continue;
+    const resolved = resolveMaterial(merged.material, mode);
+    const own = fill.a ?? 1;
+    const liveAlpha = own < 0.999 ? Math.min(own, resolved.tintAlpha) : resolved.tintAlpha;
+    const fallbackAlpha = Math.max(own, resolved.fallbackOpacity);
+    // A gradient fill (a gradient material's wash) paints over the default fill: each stop is a possible face.
+    const washes: Rgb[] = [];
+    if (Array.isArray(resolved.fill)) {
+      for (const gradient of resolved.fill as readonly GradientSpec[]) {
+        for (const stop of gradient.stops) {
+          const wash = resolveExprColor(stop.color, entry, mode, vars);
+          if (wash && (wash.a ?? 1) > 0) washes.push(wash);
+        }
+      }
+    }
+    const fallback = worstOver(fill, fallbackAlpha, ink, washes);
+    const live = worstOver(fill, liveAlpha, ink, washes);
+    out.push({
+      theme: entry.id,
+      mode,
+      role,
+      fallback,
+      live,
+      blur: resolved.blur,
+      fallbackOpacity: resolved.fallbackOpacity,
+      readable: fallback >= TEXT && (live >= TEXT || resolved.blur >= READABLE_BLUR),
+    });
+  }
+  return out;
+}
+
+export type GlassEdge = {
+  theme: string;
+  mode: Mode;
+  role: SurfaceRole;
+  /** Where the edge comes from: the material's own `edge`, or the role's `border`. */
+  source: "material" | "border";
+  edge: string;
+  fill: string;
+  /** Edge-over-fill luminance minus fill luminance over the worst backdrop (negative is darker). */
+  delta: number;
+  dark: boolean;
+};
+
+/** Roles that float over content: translucent ones are glass whatever their material. */
+const FLOATING_ROLES: ReadonlySet<SurfaceRole> = new Set(["overlay", "modal", "glass", "chrome"]);
+
+const hex = (c: Rgb) =>
+  `rgb(${Math.round(c.r)} ${Math.round(c.g)} ${Math.round(c.b)} / ${(c.a ?? 1).toFixed(3)})`;
+
+/**
+ * The edge of every glass surface role in `mode`: a role with a backdrop material or a backdrop
+ * filter, or a translucent fill on a floating role. A glass edge is a light hairline, so the edge
+ * (material `edge`, else the role's `border`) composited over the face must not be darker than the
+ * face, over pure black and over pure white behind. Edges that are `transparent` / `none` pass.
+ */
+export function glassEdges(entry: AppTheme, mode: Mode): GlassEdge[] {
+  const vars = varsFor(entry, mode);
+  const out: GlassEdge[] = [];
+  for (const role of SURFACE_ROLES) {
+    const s = entry.spec.surfaces[role];
+    const merged: SurfaceLayer = { ...s, ...s[mode] };
+    const resolved = merged.material ? resolveMaterial(merged.material, mode) : undefined;
+    const fill = resolveExprColor(merged.background, entry, mode, vars);
+    const own = fill?.a ?? 1;
+    const translucent = fill !== undefined && own < 0.999 && FLOATING_ROLES.has(role);
+    const glass =
+      (resolved !== undefined && (resolved.backdrop !== null || resolved.blur > 0)) ||
+      Boolean(merged.backdropFilter) ||
+      translucent;
+    if (!glass) continue;
+    const materialEdge = resolved?.edge
+      ? resolveExprColor(resolved.edge, entry, mode, vars)
+      : undefined;
+    const borderEdge = resolveExprColor(merged.border, entry, mode, vars);
+    const edge = materialEdge ?? borderEdge;
+    if (!edge || (edge.a ?? 1) <= 0) continue;
+    const base = fill ?? { r: 128, g: 128, b: 128, a: 1 };
+    const faceAlpha = resolved
+      ? own < 0.999
+        ? Math.min(own, resolved.tintAlpha)
+        : resolved.tintAlpha
+      : own;
+    let delta = Infinity;
+    for (const back of [BLACK, WHITE]) {
+      const face = parseColor(over(css({ ...base, a: faceAlpha }), css(back)));
+      const rim = parseColor(over(css(edge), css(face)));
+      delta = Math.min(delta, luminance(rim) - luminance(face));
+    }
+    out.push({
+      theme: entry.id,
+      mode,
+      role,
+      source: materialEdge ? "material" : "border",
+      edge: hex(edge),
+      fill: fill ? hex(fill) : "none",
+      delta,
+      dark: delta < -0.003,
+    });
+  }
+  return out;
+}
+
+/** A content divider reads at about 1.15 to 1.65 over every ground it can sit on. */
+export const DIVIDER_BAND = { min: 1.15, max: 1.65 } as const;
+
+export type DividerContrast = {
+  theme: string;
+  mode: Mode;
+  ground: "background" | "card" | "popover" | "chrome";
+  ratio: number;
+};
+
+/**
+ * The `line` role (content dividers) composited over the opaque ground it sits on: the page, a
+ * card, a popover and the chrome face. Control and field outlines use `border` / `input` and are
+ * not measured here.
+ */
+export function dividerContrasts(entry: AppTheme, mode: Mode): DividerContrast[] {
+  const vars = varsFor(entry, mode);
+  const line = resolveExprColor("line", entry, mode, vars);
+  if (!line) return [];
+  const chrome = entry.spec.surfaces.chrome;
+  const chromeFace = resolveExprColor({ ...chrome, ...chrome[mode] }.background, entry, mode, vars);
+  const grounds: [DividerContrast["ground"], Rgb | undefined][] = [
+    ["background", resolveExprColor("background", entry, mode, vars)],
+    ["card", resolveExprColor("card", entry, mode, vars)],
+    ["popover", resolveExprColor("popover", entry, mode, vars)],
+    ["chrome", chromeFace ?? resolveExprColor("background", entry, mode, vars)],
+  ];
+  const out: DividerContrast[] = [];
+  for (const [ground, face] of grounds) {
+    if (!face) continue;
+    const base = parseColor(over(css({ ...face, a: 1 }), css(BLACK)));
+    const rim = parseColor(over(css(line), css(base)));
+    out.push({ theme: entry.id, mode, ground, ratio: contrastRatio(rim, base) });
+  }
+  return out;
+}
+
 export const fillFloor = 0.015;
 const fillPairs: [string, string][] = [
   ["accent", "background"],
@@ -364,6 +571,22 @@ export function checkContrast(themes?: readonly string[]): {
     );
   }
   const pool = themes ? ALL_THEMES.filter((t) => themes.includes(t.id)) : ALL_THEMES;
+  for (const entry of pool) {
+    for (const mode of modes) {
+      for (const m of materialReadability(entry, mode)) {
+        log.push(
+          `theme:contrast: ${m.theme} ${m.mode} surface.${m.role}: fallback ${m.fallback.toFixed(2)}, live ${m.live.toFixed(2)}, blur ${m.blur}, readable=${m.readable}`,
+        );
+      }
+    }
+  }
+  if (!themes) {
+    for (const p of presetReadabilityReport()) {
+      log.push(
+        `theme:contrast: material ${p.id} ${p.mode}: fallback ${p.fallback.toFixed(2)}, live ${p.live.toFixed(2)}, blur ${p.blur}, readable=${p.readable}`,
+      );
+    }
+  }
   const stale = pool.flatMap((t) =>
     (t.spec.meta?.contrastWaivers ?? [])
       .map((w) => ({ theme: t.id, ...w }))

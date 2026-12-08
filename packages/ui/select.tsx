@@ -53,6 +53,7 @@ import {
 import {
   buttonTriggerEdge,
   buttonTriggerFace,
+  fieldDisabledClass,
   fieldSize,
   insetShade,
   triggerIsButton,
@@ -84,7 +85,7 @@ import {
   type OpenState,
   type Slot,
 } from "./lib/state";
-import { type Live, read } from "./lib/utils";
+import { joinClass, type Live, type LookState, lookClasses, read } from "./lib/utils";
 
 /** The root: it owns the open flag, the value and the items its parts register. */
 export type SelectProps = {
@@ -356,17 +357,19 @@ export function SelectContent(props: SelectContentProps) {
         open={ctx.open()}
         disabled={ctx.root.disabled}
         cleanable={ctx.root.cleanable}
-        clearButtonClass={props.clearButtonClass ?? clear.clearButtonClass}
-        clearButtonStyle={props.clearButtonStyle ?? clear.clearButtonStyle}
+        clearButtonClass={joinClass(clear.clearButtonClass, props.clearButtonClass)}
+        clearButtonStyle={[clear.clearButtonStyle, props.clearButtonStyle ?? null]}
         clearButton={props.clearButton ?? clear.clearButton}
         placeholder={ctx.prompt()}
         trigger={triggerOf(ctx)}
         offset={props.offset ?? chrome.offset}
         margin={props.margin ?? chrome.margin}
+        popupClass={joinClass(chrome.popupClass, props.popupClass)}
         popupStyle={[chrome.popupStyle, props.popupStyle ?? null]}
-        popupStartingStyle={props.popupStartingStyle ?? chrome.popupStartingStyle}
+        popupStartingStyle={[chrome.popupStartingStyle, props.popupStartingStyle ?? null]}
+        backdropClass={joinClass(chrome.backdropClass, props.backdropClass)}
         backdropStyle={[chrome.backdropStyle, props.backdropStyle ?? null]}
-        itemClass={props.itemClass ?? chrome.itemClass}
+        itemClass={joinClass(chrome.itemClass, props.itemClass)}
         itemStyle={[chrome.itemStyle, props.itemStyle ?? null]}
         renderItem={props.renderItem ?? ((item: SelectEntry) => <OptionRow item={item} />)}
         renderGroup={props.renderGroup ?? ((group) => <ListboxHeader group={group} />)}
@@ -499,7 +502,7 @@ export interface PickerProps {
   title: string;
   /** The list is open: the edge stays lit, and the chevron turns. */
   open: boolean;
-  /** The trigger is off: `disabledStyle` dims it to half, and it takes no press nor hover. */
+  /** The trigger is off: it dims to half (a `disabled:` class), and it takes no press nor hover. */
   disabled?: boolean;
   /** The title stands in for a value (`"No due date"`): in the muted color, as shadcn's placeholders. */
   muted?: boolean;
@@ -514,7 +517,7 @@ export interface PickerProps {
   chevron?: boolean;
   /** `pickerLook`'s `variant`: the field's well (a select's, a date picker's: the default) or an outline button. */
   variant?: PickerVariant;
-  /** Tailwind classes on the trigger. The look is style, so these stand alone. */
+  /** Tailwind classes on the trigger, after its look. */
   class?: string;
   /** Tailwind classes toggled on the trigger. */
   classList?: Record<string, boolean | null | undefined>;
@@ -541,6 +544,7 @@ export interface PickerProps {
 export function Picker(props: PickerProps) {
   const look = pickerLook({
     open: () => props.open,
+    muted: () => !!props.muted,
     invalid: () => !!props.invalid,
     clearSpace: () => !!props.clearSpace,
     disabled: () => !!props.disabled,
@@ -549,7 +553,7 @@ export function Picker(props: PickerProps) {
   });
   return (
     <View
-      // Off is the trigger's own state (`disabledStyle`, no presses and no hover); `nsh/base`'s
+      // Off is the trigger's own state (the `disabled:` class, no presses and no hover); `nsh/base`'s
       // Select and DatePicker set the same `disabled` on the trigger they are given.
       disabled={props.disabled}
       testID={props.testID}
@@ -563,8 +567,7 @@ export function Picker(props: PickerProps) {
       hoverStyle={look.hoverStyle}
       activeStyle={look.activeStyle}
       focusVisibleStyle={look.focusVisibleStyle}
-      disabledStyle={look.disabledStyle}
-      class={props.class}
+      class={joinClass(look.class, props.class)}
       classList={props.classList}
     >
       <If when={props.icon && !terminal}>
@@ -576,7 +579,15 @@ export function Picker(props: PickerProps) {
           flex: 1,
           numberOfLines: 1,
           fontSize: fieldSize.font,
-          color: titleInk(!!props.muted, !!props.disabled),
+          // A terminal draws the title's ink in style, as it did.
+          ...(terminal
+            ? {
+                color: pickerTextInk({
+                  muted: () => !!props.muted,
+                  disabled: () => !!props.disabled,
+                }),
+              }
+            : {}),
         }}
       >
         {props.title}
@@ -605,6 +616,8 @@ const triggerIcon = pointer ? 16 : 18;
 interface PickerLookOptions {
   /** The list is open: the edge stays lit. */
   open?: Live<boolean>;
+  /** The title stands in for a value: the muted ink. */
+  muted?: Live<boolean>;
   /** Edged in the danger tone, its focus edge too. */
   invalid?: Live<boolean>;
   /** A clear button lies over the end in place of the chevron: room for it. */
@@ -638,7 +651,7 @@ function outlineFace(): ViewStyle {
 }
 
 /**
- * A select's or date picker's trigger (spread it on the trigger's view): a
+ * A select's or date picker's trigger: a
  * row as high as the controls around it (`controlSize.line`), on the field's
  * well (`default`) or the raised surface (`outline`), its edge stronger under
  * the pointer and while the list is open, the danger tone while invalid (each
@@ -647,70 +660,30 @@ function outlineFace(): ViewStyle {
  * one (else 50%) while disabled. Where the theme rests a trigger as a standard button
  * (`field.trigger`), both variants wear that button's face, edge, hover, press and focus ring instead.
  *
- * Dimmed through `disabledStyle`, on the trigger's own `disabled`. The open
- * edge is in `style`, not `expandedStyle`: the trigger keeps the keyboard focus
- * while its list is open, and nsh ranks `expanded` above `focus-visible`, which
- * would hide the focus edge.
+ * Its face, edge, corners, ink and opacity are `class` in every state, so an app's `class` restyles
+ * them: the focus edge is a `focus-visible:` class and the disabled fade a `disabled:` one, the rest
+ * is style. Hover and press stay whole styles (NSH leaves a `hover:` class behind when the class
+ * string is rebuilt under a theme switch). The open edge is a resting class: the trigger keeps the
+ * keyboard focus while its list is open, and the picker is the element `nsh/base` lays out, which is
+ * not where base reports `expanded`.
  */
 function pickerLook(o?: PickerLookOptions) {
-  const invalid = () => !!read(o?.invalid);
-  const outline = () => read(o?.variant) === "outline";
   return {
+    get class(): string {
+      // A terminal draws a look in style, as it did.
+      if (terminal) return "";
+      return [
+        pickerInk(o),
+        splitLook(pickerFrame(o)).class,
+        splitLook(pickerFocusEdge(o), "focus-visible").class,
+        fieldDisabledClass(),
+      ]
+        .filter(Boolean)
+        .join(" ");
+    },
     get style(): ViewStyle {
-      const clearSpace = !!read(o?.clearSpace);
-      const field = fieldDrawn(control("field"));
-      // A trigger that rests as a standard button draws both variants as one.
-      const button = triggerIsButton();
-      const drawnOutline = outline();
-      // A theme that states the ground a field that cannot be used turns over to paints the trigger
-      // in it, edge and all (the surface's own stroke), rather than fading it.
-      const off = read(o?.disabled) && feedback.disabled.replaceFace ? feedback.disabled : null;
       return {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: triggerGap,
-        height: fieldSize.height,
-        minWidth: pointer ? minTriggerWidth : undefined,
-        // With a pointer its title truncates before a row's label is squeezed.
-        flexShrink: pointer ? 1 : undefined,
-        paddingStart: triggerPadding(),
-        // Room for the clear button, which goes over the trigger's end in place of the chevron. In the terminal the
-        // select's own marks go over the end, each in a slot of three Cells: ` ▾ `, or ` ×  ▾ `.
-        paddingEnd: terminal
-          ? (clearSpace ? 6 : 3) * TERMINAL_COLUMN
-          : clearSpace
-            ? clearInset() + controlSize.clear + 8
-            : triggerPadding(),
-        ...(button
-          ? buttonTriggerFace(off?.style)
-          : {
-              ...(drawnOutline ? rounded(shape.control) : fieldCorners(field)),
-              ...(drawnOutline ? { borderWidth: stroke.control } : fieldEdgeWidths(field)),
-              ...(drawnOutline
-                ? off
-                  ? off.style
-                  : outlineFace()
-                : off
-                  ? off.style
-                  : { backgroundColor: field.ground, ...insetShade() }),
-            }),
-        ...(invalid()
-          ? button
-            ? buttonTriggerEdge(colors.destructive)
-            : { borderColor: colors.destructive }
-          : button
-            ? {}
-            : read(o?.open) &&
-                (drawnOutline ? !surfaceHasEdgeLine("raised") : fieldHasUniformEdge(field))
-              ? { borderColor: colors.faint }
-              : drawnOutline || off
-                ? {}
-                : fieldRestEdge(field, field.shadow)),
-        ...(terminal || button
-          ? {}
-          : field.focusLine
-            ? { outlineStyle: "none", outlineWidth: 0 }
-            : fieldRing(fieldFocusTone(field, invalid()))),
+        ...(terminal ? { ...pickerFrame(o), ...disabledFade() } : splitLook(pickerFrame(o)).style),
         transitionProperty: reduceMotion()
           ? "none"
           : "border-color, background-color, outline-color, opacity",
@@ -721,9 +694,9 @@ function pickerLook(o?: PickerLookOptions) {
       };
     },
     get hoverStyle(): ViewStyle | undefined {
-      if (invalid()) return undefined;
+      if (read(o?.invalid)) return undefined;
       if (triggerIsButton()) return feedback.hoverSurface();
-      if (outline()) {
+      if (read(o?.variant) === "outline") {
         return surfaceHasEdgeLine("raised")
           ? feedback.hoverSurface()
           : { borderColor: colors.faint };
@@ -733,22 +706,107 @@ function pickerLook(o?: PickerLookOptions) {
         : undefined;
     },
     get activeStyle(): ViewStyle {
-      return triggerIsButton() && !invalid()
+      return triggerIsButton() && !read(o?.invalid)
         ? feedback.press("surface").activeStyle
         : { opacity: feedback.passive.pressedOpacity };
     },
     // The border with the outline, which not every platform draws over it; `focus-visible` is above `hover` in the
     // states' order. Only for the keyboard: a click's focus, and the focus a closing list gives back, draw nothing.
-    get focusVisibleStyle(): ViewStyle {
-      if (triggerIsButton()) return feedback.focusRing();
-      const field = fieldDrawn(control("field"));
-      const tone = fieldFocusTone(field, invalid());
-      return terminal ? { borderColor: tone } : fieldFocusEdge(field, tone);
-    },
-    get disabledStyle(): ViewStyle {
-      return disabledFade();
+    get focusVisibleStyle(): ViewStyle | undefined {
+      return splitLook(pickerFocusEdge(o)).style;
     },
   };
+}
+
+/** A trigger's ink as a class on its view (its title inherits it), and the theme's disabled ink. */
+function pickerInk(o?: PickerLookOptions): string {
+  return joinClass(
+    read(o?.muted) ? "text-muted-foreground" : "text-foreground",
+    feedback.disabled.replaceFace
+      ? lookClasses({ color: feedback.disabled.ink }, "disabled").class
+      : "",
+  );
+}
+
+/** A trigger's title ink where it is style (a terminal's): the muted prompt, or the theme's disabled ink. */
+function pickerTextInk(o?: PickerLookOptions): string {
+  if (read(o?.disabled) && feedback.disabled.replaceFace) return feedback.disabled.ink;
+  return read(o?.muted) ? colors.mutedForeground : colors.foreground;
+}
+
+/** A look split in two: classes on desktop and touch screens, the whole look in style in the terminal. */
+function splitLook(
+  style: ViewStyle,
+  state?: LookState,
+): { class: string; style: ViewStyle | undefined } {
+  return terminal ? { class: "", style } : lookClasses(style, state);
+}
+
+/** A trigger's resting frame in style, before `pickerLook` splits it into classes and the rest. */
+function pickerFrame(o?: PickerLookOptions): ViewStyle {
+  const clearSpace = !!read(o?.clearSpace);
+  const field = fieldDrawn(control("field"));
+  // A trigger that rests as a standard button draws both variants as one.
+  const button = triggerIsButton();
+  const drawnOutline = read(o?.variant) === "outline";
+  // A theme that states the ground a field that cannot be used turns over to paints the trigger
+  // in it, edge and all (the surface's own stroke), rather than fading it.
+  const off = read(o?.disabled) && feedback.disabled.replaceFace ? feedback.disabled : null;
+  return {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: triggerGap,
+    height: fieldSize.height,
+    minWidth: pointer ? minTriggerWidth : undefined,
+    // With a pointer its title truncates before a row's label is squeezed.
+    flexShrink: pointer ? 1 : undefined,
+    paddingStart: triggerPadding(),
+    // Room for the clear button, which goes over the trigger's end in place of the chevron. In the terminal the
+    // select's own marks go over the end, each in a slot of three Cells: ` ▾ `, or ` ×  ▾ `.
+    paddingEnd: terminal
+      ? (clearSpace ? 6 : 3) * TERMINAL_COLUMN
+      : clearSpace
+        ? clearInset() + controlSize.clear + 8
+        : triggerPadding(),
+    ...(button
+      ? buttonTriggerFace(off?.style)
+      : {
+          ...(drawnOutline ? rounded(shape.control) : fieldCorners(field)),
+          ...(drawnOutline ? { borderWidth: stroke.control } : fieldEdgeWidths(field)),
+          ...(drawnOutline
+            ? off
+              ? off.style
+              : outlineFace()
+            : off
+              ? off.style
+              : { backgroundColor: field.ground, ...insetShade() }),
+        }),
+    ...(read(o?.invalid)
+      ? button
+        ? buttonTriggerEdge(colors.destructive)
+        : { borderColor: colors.destructive }
+      : button
+        ? {}
+        : read(o?.open) &&
+            (drawnOutline ? !surfaceHasEdgeLine("raised") : fieldHasUniformEdge(field))
+          ? { borderColor: colors.faint }
+          : drawnOutline || off
+            ? {}
+            : fieldRestEdge(field, field.shadow)),
+    ...(terminal || button
+      ? {}
+      : field.focusLine
+        ? { outlineStyle: "none", outlineWidth: 0 }
+        : fieldRing(fieldFocusTone(field, !!read(o?.invalid)))),
+  };
+}
+
+/** The edge a trigger's keys light: the button's focus ring, or the field's focus edge (the danger tone while invalid). */
+function pickerFocusEdge(o?: PickerLookOptions): ViewStyle {
+  if (triggerIsButton()) return feedback.focusRing();
+  const field = fieldDrawn(control("field"));
+  const tone = fieldFocusTone(field, !!read(o?.invalid));
+  return terminal ? { borderColor: tone } : fieldFocusEdge(field, tone);
 }
 
 /**
@@ -868,9 +926,4 @@ function triggerOf(ctx: SelectContextValue): JSX.Element {
       clearSpace={ctx.root.cleanable && ctx.value() != null}
     />
   );
-}
-
-function titleInk(placeholder: boolean, disabled: boolean): string {
-  if (disabled && feedback.disabled.replaceFace) return feedback.disabled.ink;
-  return placeholder ? colors.mutedForeground : colors.foreground;
 }

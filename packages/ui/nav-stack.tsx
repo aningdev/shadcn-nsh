@@ -15,7 +15,7 @@ import { t } from "nsh/i18n";
 import { colors, controlHeight, font, header, iconSize, stroke, tier } from "../theme";
 import { IconButton } from "./button";
 import { ChevronLeft, Icon } from "./lib/icons";
-import type { Live } from "./lib/utils";
+import { joinClass, lookClasses, type Live } from "./lib/utils";
 
 // The stack and its routes are `nsh/base`'s, with nothing drawn on them: one module to import a
 // page's navigation from.
@@ -43,11 +43,11 @@ export type PageHeaderProps = {
   back?: () => void;
   /** Whether it has one: a page below the one shown. */
   above: () => boolean;
-  /** Tailwind classes on the bar. The look is style, so these stand alone. */
+  /** Tailwind classes on the bar, after the look's. */
   class?: ViewProps["class"];
   /** Tailwind classes toggled on the bar. */
   classList?: ViewProps["classList"];
-  /** Over the header's look. */
+  /** Over the header's look's style. */
   style?: ViewProps["style"];
 };
 
@@ -85,7 +85,11 @@ export function NavStack<R>(props: NavStackProps<R>) {
     <NavPageSlotContext.Provider
       value={{ pages: () => props.state.routes().length, back: () => props.state.pop() }}
     >
-      <BaseNavStack {...rest} class={props.class} style={[look.root(), props.style ?? null]}>
+      <BaseNavStack
+        {...rest}
+        class={joinClass(lookClasses(look.root()).class, props.class)}
+        style={[lookClasses(look.root()).style, props.style ?? null]}
+      >
         {props.children}
       </BaseNavStack>
     </NavPageSlotContext.Provider>
@@ -102,16 +106,23 @@ export function PageHeader(props: PageHeaderProps) {
   const look = navPageLook;
   return (
     <View
-      class={props.class}
+      class={joinClass(
+        joinClass(
+          lookClasses(look.header()).class,
+          // The ink on the bar, not the title: the title's own class would beat an app's `text-…`.
+          lookClasses({ color: header.headerStyle.color } as TextStyle).class,
+        ),
+        props.class,
+      )}
       classList={props.classList}
-      style={[look.header(), props.style ?? null]}
+      style={[lookClasses(look.header()).style, props.style ?? null]}
     >
       <If when={props.above()}>
         <IconButton accessibilityLabel={t("ui.navStack.back")} onPress={() => props.back?.()}>
           <Icon icon={ChevronLeft} size={look.backGlyph().size} tint={look.backGlyph().tint} />
         </IconButton>
       </If>
-      <Text style={look.title()}>{props.title ?? ""}</Text>
+      <Text style={lookClasses(look.title()).style}>{props.title ?? ""}</Text>
       <If when={props.right}>{props.right}</If>
     </View>
   );
@@ -156,8 +167,8 @@ export function NavPage(props: NavPageProps) {
     <BaseNavPage
       {...rest}
       header={header}
-      class={props.class}
-      style={[look.page(), props.style ?? null]}
+      class={joinClass(lookClasses(look.page()).class, props.class)}
+      style={[lookClasses(look.page()).style, props.style ?? null]}
     >
       {props.children}
     </BaseNavPage>
@@ -166,12 +177,14 @@ export function NavPage(props: NavPageProps) {
 
 // Private helpers & looks
 
-/** A page's parts as the styles they wear, and the words for its header's content. */
+/** A page's parts as the looks they wear, and the words for its header's content. A look's fill,
+ * edge, corner and ink are classes (`lookClasses`); the rest is style. */
 interface NavPageLook {
-  /** The page: the window's area, on the page's fill. */
+  /** The page: the window's area. Its fill is `nsh/base`'s, the theme's `background`. */
   page(): ViewStyle;
   /** The header the desktops and the web draw: a bar of the page header's height on the page's
-   * fill, a hairline under it, the room either side its padding leaves. */
+   * fill, a hairline under it, the room either side its padding leaves. The fill and the hairline's
+   * color are classes, so an app's `class` reaches them. */
   header(): ViewStyle;
   /** The header's title: the theme's `title` type, semibold, in the page's text color, taking
    * the room the back button and the trailing slot leave. */
@@ -185,13 +198,15 @@ interface NavPageLook {
  * The look of a page. The header is the app's own on the desktops and the web — `nsh/base` draws
  * no title and no back button there — so it takes the roles the theme keeps for a header wherever
  * it comes from (`header.headerStyle`: the page's fill, the text color, the accent for the tint)
- * and a hairline of `colors.border` under it. iOS and Android draw the system header instead: this
- * look draws nothing there. The page is the fill the stack stands on.
+ * and a hairline of `colors.line` under it. iOS and Android draw the system header instead: this
+ * look draws nothing there. The page view carries the layout; the fill under the content is
+ * `nsh/base`'s (`colors.background`), painted over anything the page view would set.
  */
 const navPageLook: NavPageLook = {
+  // The page view's own fill and border are drawn over by `nsh/base`, which paints the page's
+  // content on the theme's `background`: the page states its layout here, nothing it cannot show.
   page: (): ViewStyle => ({
     flex: 1,
-    backgroundColor: colors.background,
   }),
   header: (): ViewStyle => ({
     height: navPageSize.height,
@@ -201,7 +216,7 @@ const navPageLook: NavPageLook = {
     paddingHorizontal: navPageSize.padding,
     backgroundColor: header.headerStyle.backgroundColor,
     borderBottomWidth: stroke.hairline,
-    borderBottomColor: colors.border,
+    borderBottomColor: colors.line,
   }),
   title: (): TextStyle => ({
     flexGrow: 1,
@@ -209,7 +224,6 @@ const navPageLook: NavPageLook = {
     flexBasis: 0,
     fontSize: navPageSize.title,
     fontWeight: font.weight("title"),
-    color: header.headerStyle.color,
     numberOfLines: 1,
   }),
   backGlyph: (): { size: number; tint: string } => ({
@@ -249,7 +263,7 @@ const navPageSize = {
   },
 };
 
-/** The stack's parts as the styles they wear. */
+/** The stack's parts as the look it wears. */
 interface NavStackLook {
   /** The window's area the pages stand in, on the page's fill. */
   root(): ViewStyle;

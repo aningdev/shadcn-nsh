@@ -5,6 +5,7 @@ import { split, View } from "nsh";
 
 import { colors, controlHeight, iconSize, stroke, surface } from "../theme";
 import { ArrowDown, Icon } from "./lib/icons";
+import { joinClass, lookClasses } from "./lib/utils";
 import { Spinner } from "./spinner";
 
 /** A refresh indicator's props. */
@@ -22,6 +23,8 @@ export type RefreshIndicatorProps = Omit<ViewProps, "children"> & {
   height?: number;
   /** The chip's test id. It names the chip (the painted surface), not the strip around it. */
   testID?: string;
+  /** The chip's own classes, after the look's (its face, edge and corners). */
+  chipClass?: string;
 };
 
 /**
@@ -31,13 +34,27 @@ export type RefreshIndicatorProps = Omit<ViewProps, "children"> & {
  * `refreshIndicator`. Put it over the scroll view, in a parent both fill; it takes no presses.
  */
 export function RefreshIndicator(props: RefreshIndicatorProps) {
-  const [mine, rest] = split(props, ["pull", "refreshing", "height", "testID", "style"]);
+  const [mine, rest] = split(props, [
+    "pull",
+    "refreshing",
+    "height",
+    "testID",
+    "chipClass",
+    "style",
+  ]);
   const look = refreshIndicatorLook;
   const height = mine.height ?? REFRESH_INDICATOR_HEIGHT;
   const pull = mine.pull;
+  // The chip's face, edge and corners are classes, so an app's `chipClass` restyles them; its place,
+  // size, fade and travel stay styles.
+  const chip = () => lookClasses(look.chip(pull, height));
   return (
     <View {...rest} style={[look.root(height), mine.style ?? null]}>
-      <View testID={mine.testID} style={look.chip(pull, height)}>
+      <View
+        testID={mine.testID}
+        class={joinClass(chip().class, mine.chipClass)}
+        style={chip().style}
+      >
         <View style={look.arrow(pull, height, mine.refreshing)}>
           <Icon icon={ArrowDown} size={look.glyph()} tint={look.tint()} />
         </View>
@@ -118,7 +135,8 @@ const refreshIndicatorLook: RefreshIndicatorLook = {
 interface RefreshIndicatorLook {
   /** The strip the chip is centered in: over the top of the scroll view, taking no presses. */
   root(height: number): ViewStyle;
-  /** The round chip: a raised face with a hairline edge. It fades, grows and travels in with `pull`. */
+  /** The round chip: a raised face with a hairline edge (face, edge and corners as classes). It fades,
+   * grows and travels in with `pull`. */
   chip(pull: AnimatedValue, height: number): ViewStyle;
   /** The arrow's box: it turns over once the pull is past half of `height`, and is gone while refreshing. */
   arrow(pull: AnimatedValue, height: number, refreshing: boolean): ViewStyle;

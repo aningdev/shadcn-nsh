@@ -20,6 +20,7 @@ const makeSignal = <T>(initial: T) => {
 const nsh = {
   platform: {
     desktop: true,
+    os: "macos",
     idiom: "desktop",
     ios: false,
     android: false,
@@ -42,7 +43,19 @@ const nsh = {
   signal: (value: unknown) => makeSignal(value),
   computed: (fn: unknown) => fn,
   untracked: (fn: () => unknown) => fn(),
-  createAnimatedValue: () => ({ set: () => {}, get: () => 0, keyframes: () => {}, stop: () => {} }),
+  createAnimatedValue: (initial = 0) => {
+    let value = initial;
+    const set = (next: number) => {
+      value = next;
+    };
+    return {
+      set,
+      get: () => value,
+      spring: async (next: number) => set(next),
+      keyframes: () => {},
+      stop: () => {},
+    };
+  },
   createMotion: () => ({}),
   token: (value: unknown) => value,
   setTheme: () => {},
@@ -96,14 +109,15 @@ await mock.module("nsh/base", () => ({
 }));
 await mock.module("nsh/i18n", () => ({ t: (key: string) => key }));
 
-const { colors, control, feedback, motion, selectTheme, surface } =
+const { colors, control, defineTheme, feedback, FOUNDATIONS, motion, press, selectTheme, surface } =
   await import("@shadcn-nsh/theme");
 const { edgeClass, fieldFocusEdge } = await import("../lib/field-edge");
 const { buttonTriggerFace, fieldLook, fieldSize, timeFieldStyle } =
   await import("../lib/field-look");
 const { focusRingClass } = await import("../lib/feedback");
-const { motionClass, pressSink, pressTransition } = await import("../lib/motion");
-const { pressStretchOwnsPress } = await import("../lib/press-stretch");
+const { createBlurEnter, motionClass, pressSink, pressTransition } = await import("../lib/motion");
+const { pressStretch, pressStretchOwnsPress } = await import("../lib/press-stretch");
+const { buttonMaterial } = await import("../lib/surface");
 const { listRow } = await import("../lib/rows");
 const { BAR_TEXT_CAP, CAPSULE_TEXT_CAP, capsuleHeight, textScaleCap } =
   await import("../lib/sizes");
@@ -116,6 +130,7 @@ const apple = (await import("../../../packages/theme/themes/apple/index")).defau
 const material = (await import("../../../packages/theme/themes/material/index")).default;
 const solidGlass = (await import("../../../packages/theme/themes/solid-glass/index")).default;
 const winui = (await import("../../../packages/theme/themes/winui/index")).default;
+const { baseSpec } = await import("../../../packages/theme/themes/nsh-gallery/index");
 
 const withTheme = <T>(theme: typeof apple | null, fn: () => T): T => {
   selectTheme(theme);
@@ -219,26 +234,30 @@ test("a divided field names its side and bottom colors; a single line names its 
 test("Apple's surfaces keep the system's glass and its springs", () => {
   withTheme(apple, () => {
     expect(surface("glass").style.glassEffect).toBe("clear");
-    expect(surface("overlay").style.glassEffect).toBe("regular");
-    expect(surface("modal").style.glassEffect).toBe("regular");
+    // Reading panels are vibrancy, not Liquid Glass: iOS draws their blur as its own material.
+    expect(surface("overlay").style.glassEffect).toBeUndefined();
+    expect(surface("modal").style.glassEffect).toBeUndefined();
+    expect(surface("overlay").platformProps.ios).toEqual({ backdropMaterial: "regular" });
+    expect(surface("modal").platformProps.ios).toEqual({ backdropMaterial: "thick" });
     const filters: Record<string, string> = {
       glass: "blur(26px) saturate(200%)",
-      overlay: "blur(30px) saturate(190%)",
-      modal: "blur(36px) saturate(180%)",
+      overlay: "blur(24px) saturate(180%)",
+      modal: "blur(32px) saturate(180%)",
     };
     for (const [name, layer] of [
       ["glass", surface("glass")],
       ["overlay", surface("overlay")],
       ["modal", surface("modal")],
     ] as const) {
-      expect(layer.style.backdropFilter).toBe(filters[name]);
+      // An exact blur is its own layer, so its mask does not clip the surface's shadow.
+      expect(layer.style.backdropFilter ?? layer.backdrop?.backdropFilter).toBe(filters[name]);
       expect(JSON.stringify(layer.style.boxShadow ?? null)).toContain("inset 0 1px 0");
       // The fill is the layer's one colour under the glass; the glass keeps the system's tint.
       expect(layer.style.backgroundColor).toBeDefined();
       expect(layer.style.glassTintColor).toBeUndefined();
       expect(layer.platformProps.macos).toBeUndefined();
-      expect(layer.platformProps.ios).toBeUndefined();
     }
+    expect(surface("glass").platformProps.ios).toBeUndefined();
     expect(motion.springCss({ stiffness: 360, damping: 30, mass: 1 })).toBe("spring(360, 30)");
     expect(motion.springCss({ stiffness: 360, damping: 30, mass: 1.2 })).toBe(
       "spring(360, 30, 1.2)",
@@ -248,15 +267,15 @@ test("Apple's surfaces keep the system's glass and its springs", () => {
   });
 });
 
-test("WinUI's surfaces blur, saturate and hand Windows a blur material", () => {
+test("WinUI's acrylic blurs and saturates, and asks Windows for no backdrop of its own", () => {
   withTheme(winui, () => {
     for (const role of ["overlay", "glass", "inverse", "modal"] as const) {
       const layer = surface(role);
-      const filter = String(layer.style.backdropFilter ?? "");
+      const filter = String(layer.style.backdropFilter ?? layer.backdrop?.backdropFilter ?? "");
       expect(filter).toContain("blur(");
       expect(filter).toContain("saturate(");
       expect(JSON.stringify(layer.style.boxShadow ?? null)).toContain("inset 0 1px 0");
-      expect(layer.platformProps.windows?.backdrop.material).toBe("blur");
+      expect(layer.platformProps.windows).toBeUndefined();
     }
     for (const role of ["snappy", "smooth", "bouncy"] as const) {
       const spring = motion.springOf(role)!;
@@ -279,7 +298,7 @@ test("Material's springs settle, and solid glass keeps its layers", () => {
   withTheme(solidGlass, () => {
     for (const role of ["overlay", "inverse", "modal"] as const) {
       const layer = surface(role);
-      const filter = String(layer.style.backdropFilter ?? "");
+      const filter = String(layer.style.backdropFilter ?? layer.backdrop?.backdropFilter ?? "");
       expect(filter).toContain("blur(");
       expect(filter).toContain("saturate(");
       expect(JSON.stringify(layer.style.boxShadow ?? null)).toContain("inset 0 1px 0");
@@ -324,14 +343,16 @@ test("a list's popup pads its rows, and its sheet clears the home indicator", ()
 
 test("a WinUI field is a side color all round with its own bottom, and a 2-point accent with the keys", () => {
   withTheme(winui, () => {
-    const idle = fieldLook().style;
-    const focused = fieldLook({ focused: true }).style;
-    expect(idle.borderWidth).toBe(1);
-    expect(idle.borderBottomColor).toBeDefined();
-    expect(idle.borderBottomColor).not.toBe(idle.borderColor);
-    expect(focused.borderBottomWidth).toBe(2);
-    expect(focused.borderBottomColor).not.toBe(idle.borderBottomColor);
-    expect(focused.borderColor ?? idle.borderColor).toBe(idle.borderColor);
+    // The box is classes: the width and each side's colour are `border-…` classes.
+    const idle = fieldLook().class.split(" ");
+    const focused = fieldLook({ focused: true }).class.split(" ");
+    expect(idle).toContain("border-[1px]");
+    expect(idle).toContain("border-[line]");
+    expect(idle).toContain("border-b-[input]");
+    // With the keys, a 2-point accent on that side alone, and the rest of the edge as it was.
+    expect(focused).toContain("focus-within:border-b-[brand]");
+    expect(focused).toContain("focus-within:border-b-[2px]");
+    expect(focused).toContain("border-[line]");
     // A picker trigger wears the standard button's face: a flat fill with an edge, no bevel inside.
     const face = buttonTriggerFace();
     expect(face.borderBottomColor ?? face.borderTopColor).toBeDefined();
@@ -406,4 +427,71 @@ test("text scale caps at the bar's and the capsule's own limits", () => {
 test("a theme with stretch owns the press, and one without gives it back", () => {
   expect(pressStretchOwnsPress()).toBe(false);
   withTheme(apple, () => expect(pressStretchOwnsPress()).toBe(true));
+});
+
+test("a button lays a material only under a variant whose face is a surface", () => {
+  expect(buttonMaterial("ghost", true, false)).toEqual(control("button").selected.face!.surface);
+  expect(buttonMaterial("secondary", false, false)).toEqual(
+    control("button").secondary.face!.surface,
+  );
+  expect(buttonMaterial("secondary", false, true)).toBeNull();
+  expect(buttonMaterial("default", true, false)).toBeNull();
+  expect(buttonMaterial("destructive", true, false)).toBeNull();
+  expect(buttonMaterial("ghost", false, false)).toBeNull();
+});
+
+test("a mouse press stretches along the drag, keeps the volume and lights the material", async () => {
+  // The Liquid Glass paradigm both stretches and lights a press (no shipped preset lights one).
+  selectTheme(
+    defineTheme({
+      id: "glass",
+      label: "Glass",
+      extends: baseSpec,
+      paradigm: { ...FOUNDATIONS["liquid-glass"] },
+    }),
+  );
+  const stretch = pressStretch();
+  stretch.attach({
+    measure: async () => ({
+      bounds: { size: { width: 100, height: 40 } },
+      pagePosition: { x: 0, y: 0 },
+    }),
+  } as never);
+  stretch.down();
+  expect(press.light).toBeGreaterThan(0);
+  expect((stretch.light as unknown as { get: () => number }).get()).toBe(press.light);
+  await Promise.resolve();
+  stretch.pointerProps.onMouseMove!({
+    pressedButton: 0,
+    pagePosition: { x: 150, y: 20 },
+  } as never);
+  expect(stretch.on).toBe(true);
+  type Axis = Record<string, { get: () => number }>;
+  const transform = stretch.surfaceStyle.transform as unknown as Axis[];
+  const x = transform[2]!.scaleX!.get();
+  const y = transform[3]!.scaleY!.get();
+  const base = press.scale;
+  const along = 1 + press.stretch * (100 / 120);
+  expect(x).toBeCloseTo(base * along);
+  expect(y).toBeCloseTo(base / Math.sqrt(along));
+  stretch.up();
+  expect((stretch.light as unknown as { get: () => number }).get()).toBe(0);
+  selectTheme(null);
+});
+
+test("an entrance with a blur eases the filter in, and none is written where motion is reduced", () => {
+  const themes = [null, apple, material, winui, solidGlass] as const;
+  for (const theme of themes) {
+    withTheme(theme, () => {
+      const blur = motion.preset("popoverEnter").fromBlur;
+      const styles = popInStyles("bottom", 4);
+      expect(styles.starting?.filter).toBe(blur > 0 ? `blur(${blur}px)` : undefined);
+      expect(String(styles.style.transitionProperty).includes("filter")).toBe(blur > 0);
+      calm = true;
+      const enter = createBlurEnter("popoverEnter");
+      enter.play();
+      expect(enter.style.filter).toBeUndefined();
+      calm = false;
+    });
+  }
 });

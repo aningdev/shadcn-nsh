@@ -1,7 +1,7 @@
 // An avatar: the identity ring (`avatarIdentity`) and the `Avatar` that wears it.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { TextProps, ViewProps, ViewStyle } from "nsh";
+import type { TextProps, ViewProps } from "nsh";
 import { computed, split, Text, token, View } from "nsh";
 import {
   Avatar as BaseAvatar,
@@ -11,7 +11,7 @@ import {
 } from "nsh/base";
 
 import { colors, font, isDark, stroke } from "../theme";
-import { joinClass } from "./lib/utils";
+import { joinClass, lookClasses } from "./lib/utils";
 
 /**
  * `nsh/base`'s Avatar with identity colors for a named fallback. Every base prop passes through.
@@ -36,18 +36,19 @@ export function Avatar(props: AvatarProps) {
   // Owned by this avatar, so it goes when the avatar does, and it follows the name and the
   // appearance (light / dark).
   const identity = computed(() => (props.name ? avatarIdentity(props.name) : null));
-  const ringClass = () => {
-    const ring = identity();
-    return ring
-      ? `rounded-full overflow-hidden items-center justify-center font-semibold text-[${ring.foreground}]`
-      : undefined;
-  };
-  const ringStyle = (): ViewStyle | null => {
-    const ring = identity();
-    return ring
-      ? { backgroundColor: ring.background, borderWidth: stroke.hairline, borderColor: ring.border }
+  // The ring's ground, edge and ink are classes (the identity's hue, computed from the name);
+  // the app's `fallbackClass` and `fallbackStyle` go over them.
+  const ring = () =>
+    identity()
+      ? lookClasses({
+          backgroundColor: identity()!.background,
+          borderWidth: stroke.hairline,
+          borderColor: identity()!.border,
+          color: identity()!.foreground,
+        })
       : null;
-  };
+  const ringClass = () =>
+    ring() ? `rounded-full overflow-hidden items-center justify-center font-semibold` : undefined;
   return (
     <BaseAvatar
       {...rest}
@@ -55,8 +56,8 @@ export function Avatar(props: AvatarProps) {
       classList={props.classList}
       style={props.style}
       imageClass={props.imageClass ?? "rounded-full overflow-hidden"}
-      fallbackClass={props.fallbackClass ?? ringClass()}
-      fallbackStyle={[ringStyle(), props.fallbackStyle ?? null]}
+      fallbackClass={joinClass(joinClass(ringClass(), ring()?.class), props.fallbackClass)}
+      fallbackStyle={[ring()?.style ?? null, props.fallbackStyle ?? null]}
     />
   );
 }
@@ -78,24 +79,24 @@ export function AvatarGroup(props: AvatarGroupProps) {
     "overflowStyle",
     "children",
   ]);
+  // The overflow's ring and ground are classes, so an app's `overflowClass` restyles them.
+  const overflow = () =>
+    lookClasses({
+      // fixed: shadcn's ring-2, the gap that sets the count into the avatars it counts.
+      borderWidth: 2,
+      borderColor: colors.background,
+      backgroundColor: token("muted"),
+    });
   return (
     <BaseAvatarGroup
       {...rest}
       class={joinClass("flex-row items-center -space-x-2", props.class)}
       classList={props.classList}
       overflowClass={joinClass(
-        "relative shrink-0 items-center justify-center rounded-full",
+        joinClass("relative shrink-0 items-center justify-center rounded-full", overflow().class),
         props.overflowClass,
       )}
-      overflowStyle={[
-        {
-          // fixed: shadcn's ring-2, the gap that sets the count into the avatars it counts.
-          borderWidth: 2,
-          borderColor: colors.background,
-          backgroundColor: token("muted"),
-        },
-        props.overflowStyle ?? null,
-      ]}
+      overflowStyle={[overflow().style, props.overflowStyle ?? null]}
     >
       {props.children}
     </BaseAvatarGroup>
@@ -108,17 +109,17 @@ export type AvatarGroupCountProps = TextProps;
 /** The people the group does not show ("+3"), drawn inside `AvatarGroup`'s overflow part. */
 export function AvatarGroupCount(props: AvatarGroupCountProps) {
   const [, rest] = split(props, ["children", "class", "classList", "style"]);
+  const ink = () => lookClasses({ color: colors.mutedForeground });
   return (
     <Text
       {...rest}
-      class={props.class}
+      class={joinClass(ink().class, props.class)}
       classList={props.classList}
       style={[
         {
           // No type role has this size: an avatar's count is 12 in both tiers.
           fontSize: 12,
           fontWeight: font.weight("title"),
-          color: colors.mutedForeground,
           fontVariant: ["tabular-nums"],
         },
         props.style ?? null,
@@ -139,26 +140,27 @@ export type AvatarBadgeProps = ViewProps;
  */
 export function AvatarBadge(props: AvatarBadgeProps) {
   const [, rest] = split(props, ["children", "class", "classList", "style"]);
+  // The dot's ring, ground and corners are classes; an app's `style` (its presence color) goes
+  // over them.
+  const look = () =>
+    lookClasses({
+      position: "absolute",
+      end: 0,
+      bottom: 0,
+      width: 10,
+      height: 10,
+      borderRadius: 5,
+      // fixed: shadcn's ring-2, the cut a status dot makes in the avatar it sits on.
+      borderWidth: 2,
+      borderColor: colors.background,
+      backgroundColor: colors.primary,
+    });
   return (
     <View
       {...rest}
-      class={props.class}
+      class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[
-        {
-          position: "absolute",
-          end: 0,
-          bottom: 0,
-          width: 10,
-          height: 10,
-          borderRadius: 5,
-          // fixed: shadcn's ring-2, the cut a status dot makes in the avatar it sits on.
-          borderWidth: 2,
-          borderColor: colors.background,
-          backgroundColor: colors.primary,
-        },
-        props.style ?? null,
-      ]}
+      style={[look().style, props.style ?? null]}
     >
       {props.children}
     </View>

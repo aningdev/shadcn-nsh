@@ -12,14 +12,11 @@ import {
   chart,
   colors,
   control,
-  controlHeight,
   fillStyle,
   font,
   surface,
-  feedback,
   motion,
   rounded,
-  shape,
   stroke,
   terminal,
   TERMINAL_GAP,
@@ -73,7 +70,7 @@ import { Link } from "@/packages/ui/link";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/packages/ui/menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
 import { Slider } from "@/packages/ui/slider";
-import { Toggle, toggleSizes } from "@/packages/ui/toggle";
+import { Toggle, toggleGlyph, toggleSizes } from "@/packages/ui/toggle";
 import {
   Toolbar,
   ToolbarGroup,
@@ -95,13 +92,8 @@ const below = (n: number) => Math.floor(Math.random() * n);
 const toolIcon = () => toggleSizes.default.icon;
 const toolText = () => toggleSizes.default.text;
 
-/** A tool's ink: the on fill's while pressed, the muted text's while off, the disabled ink when shut. */
-const toolInk = (pressed: boolean, disabled?: boolean) =>
-  disabled
-    ? feedback.disabled.ink
-    : pressed
-      ? control("button").selected.ink || colors.foreground
-      : colors.mutedForeground;
+/** A tool's ink where a canvas draws it: the on fill's while pressed, the muted text's while off, the disabled ink when shut. */
+const toolInk = (pressed: boolean, disabled?: boolean) => toggleGlyph(pressed, { disabled }).tint;
 
 /** The gap between a toolbar's tools: two columns in a terminal, where each tool is its label. */
 const GAP = terminal ? TERMINAL_GAP : 2;
@@ -113,17 +105,16 @@ const transition = (): ViewStyle => ({
   transitionTimingFunction: "ease-out",
 });
 
-/** The inset track a toolbar sits in: the theme's line around it, the inset fill, the tools' gap. */
+/** The track a toolbar sits in: the theme's line around it, its track fill (`control("toolbar")`), the tools' gap. */
 const track = (o?: { vertical?: boolean }): ViewStyle => ({
   flexDirection: o?.vertical ? "column" : "row",
   alignItems: o?.vertical && terminal ? "flex-start" : "center",
   gap: GAP,
   flexWrap: terminal && !o?.vertical ? "wrap" : undefined,
   padding: 3,
-  ...rounded(shape.control),
-  borderWidth: stroke.control,
-  borderColor: colors.line,
-  backgroundColor: surface("inset").style.backgroundColor,
+  // The fill, edge and corner are the toolbar's own track (`control("toolbar").track`).
+  ...rounded(control("toolbar").track.corner),
+  ...control("toolbar").track.style,
 });
 
 /** A horizontal track, as wide as its card. */
@@ -350,7 +341,6 @@ function Mark(
           style={{
             fontSize: toolText(),
             fontWeight: font.weight("label"),
-            color: toolInk(pressed(), props.disabled),
           }}
         >
           {props.text}
@@ -648,23 +638,10 @@ function Formatting() {
                   <If
                     when={terminal}
                     else={
-                      <AlignGlyph
-                        align={a().value}
-                        tint={
-                          state().align === a().value ? colors.foreground : colors.mutedForeground
-                        }
-                      />
+                      <AlignGlyph align={a().value} tint={toolInk(state().align === a().value)} />
                     }
                   >
-                    <Text
-                      style={{
-                        fontSize: toolText(),
-                        color:
-                          state().align === a().value ? colors.foreground : colors.mutedForeground,
-                      }}
-                    >
-                      {a().short ?? a().label}
-                    </Text>
+                    <Text style={{ fontSize: toolText() }}>{a().short ?? a().label}</Text>
                   </If>
                 </Toggle>
               </ToolbarButton>
@@ -1062,66 +1039,32 @@ function Palette() {
   const tool = signal("select");
   const zoom = signal(100);
   const at = () => TOOLS.findIndex((t) => t.value === tool());
-  // The selection springs to the tool chosen.
-  const step = controlHeight.md + 2;
-  const y = createAnimatedValue(0);
-  effect(() => {
-    const to = at() * step;
-    void animate(y, to, motion.default);
-  });
   const current = () => TOOLS[at()];
   return (
     <Card title="Tool palette" subtitle="A vertical toolbar: ↑ ↓ move, ← → are left alone">
       <View
         style={{ flexDirection: "row", gap: terminal ? TERMINAL_GAP : 12, alignItems: "stretch" }}
       >
-        {/* A terminal's column of labels lines up at the start; the chosen one is its own band there. */}
         <Toolbar
           axis="vertical"
           accessibilityLabel="Tools"
           style={{ ...track({ vertical: true }), alignSelf: "flex-start", gap: 2 }}
         >
-          <If when={!terminal}>
-            <View
-              style={{
-                pointerEvents: "none",
-                position: "absolute",
-                top: 3,
-                left: 3,
-                width: controlHeight.md,
-                height: controlHeight.md,
-                borderRadius: controlHeight.md / 4 + 1,
-                borderWidth: 1,
-                ...surface("accent").style,
-                transform: [{ translateY: y }],
-              }}
-            />
-          </If>
           <Each of={TOOLS}>
             {(t) => (
-              <Toggle
+              <Mark
+                icon={t().icon}
+                glyph={t().glyph}
+                label={t().label}
+                shortcut={t().key}
                 pressed={tool() === t().value}
                 disabled={t().value === "eraser"}
-                accessibilityLabel={t().label}
-                tooltip={<Tip label={t().label} shortcut={t().key} />}
-                onChange={({ pressed }) => {
-                  if (!pressed) return;
+                onChange={(on) => {
+                  if (!on) return;
                   tool.set(t().value);
                   last.set(`Tool: ${t().label}`);
                 }}
-                // The thumb shows the chosen tool (a terminal's band is the on fill); no hover over it.
-                pressedStyle={terminal ? surface("accent").style : undefined}
-                hoverStyle={
-                  tool() === t().value || t().value === "eraser" ? undefined : feedback.hoverStyle()
-                }
-              >
-                <ToolIcon
-                  icon={t().icon}
-                  glyph={t().glyph}
-                  label={t().label}
-                  tint={tool() === t().value ? colors.foreground : colors.mutedForeground}
-                />
-              </Toggle>
+              />
             )}
           </Each>
           <Rule vertical />

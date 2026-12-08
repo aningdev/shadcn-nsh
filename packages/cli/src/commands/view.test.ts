@@ -5,7 +5,18 @@ import { runView } from "./view";
 
 const fixture = (): Fixture =>
   makeFixture({
-    items: ["theme", "feedback", "motion", "press-stretch", "spinner", "utils", "icons", "button"],
+    items: [
+      "theme",
+      "sizes",
+      "surface",
+      "feedback",
+      "motion",
+      "press-stretch",
+      "spinner",
+      "utils",
+      "icons",
+      "button",
+    ],
   });
 
 let current: Fixture | null = null;
@@ -25,7 +36,7 @@ describe("view", () => {
     expect(out.result).toBe(0);
     expect(out.text).toContain("button (registry:ui)");
     expect(out.text).toContain(
-      "  depends on: feedback, icons, motion, press-stretch, spinner, theme, utils",
+      "  depends on: feedback, icons, motion, press-stretch, spinner, surface, theme, utils",
     );
     expect(out.text).toContain("file components/ui/button.tsx");
     expect(out.text).toContain("file lib/ui/utils.tsx");

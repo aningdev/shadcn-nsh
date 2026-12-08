@@ -4,7 +4,16 @@
  * Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
  */
 import type { Theme, ViewStyle } from "nsh";
-import { colorScheme, computed, pixelRatio, platform, reduceMotion, setTheme, signal } from "nsh";
+import {
+  colorScheme,
+  computed,
+  pixelRatio,
+  platform,
+  reduceMotion,
+  setTheme,
+  shadersAvailable,
+  signal,
+} from "nsh";
 
 import { presetTheme } from "../preset";
 import type {
@@ -28,6 +37,17 @@ export const TERMINAL_GAP = 24;
 
 /** Active input tier fixed for the run: `"pointer"` on desktop, `"touch"` elsewhere. */
 export const tier: "pointer" | "touch" = platform.desktop ? "pointer" : "touch";
+
+const BLURRING_OS: ReadonlySet<string> = new Set(["ios", "macos", "windows", "linux", "web"]);
+
+/**
+ * Whether the OS blurs what is behind a view (`backdropFilter`). Android does not, and neither does
+ * any OS this library does not know: there a material draws its fill at `fallbackOpacity`.
+ * Without the GPU an OS that does blur still draws a material's CSS channels as they are.
+ */
+export function backdropAvailable(os: string = platform.os): boolean {
+  return BLURRING_OS.has(os);
+}
 
 /** Reactive dark-mode flag. */
 export const isDark = () => colorScheme() !== "light";
@@ -55,7 +75,7 @@ export function currentTheme(): string | null {
 /**
  * Everything a derived theme value depends on besides the spec: the selected theme, the light/dark
  * scheme, reduced motion, and the screen's density (a stroke is resolved to whole device pixels, so
- * moving the window to another screen redraws it). The epoch carries all four as one number, so a
+ * moving the window to another screen redraws it). The epoch carries all five as one number, so a
  * getter reads one signal to stay subscribed and knows when its memo tables are stale. Deriving a
  * theme value costs a full surface compile plus color resolution; a committed tree reads thousands
  * of them per switch, so each is computed once per theme instead of once per read.
@@ -65,6 +85,7 @@ const epoch = computed(() => {
   void selected();
   void colorScheme();
   void reduceMotion();
+  void shadersAvailable();
   void pixelRatio();
   return ++epochs;
 });
@@ -80,6 +101,7 @@ interface Memo {
   readonly charts: Map<number, string>;
   readonly surfaces: Map<SurfaceRole, ResolvedSurface>;
   readonly bodies: Map<SurfaceRole, ResolvedSurface>;
+  readonly materialSurfaces: Map<string, ResolvedSurface>;
   readonly shadows: Map<SurfaceRole, ViewStyle["boxShadow"]>;
   readonly edgeFlags: Map<SurfaceRole, boolean>;
   readonly translucentFlags: Map<SurfaceRole, boolean>;
@@ -100,6 +122,7 @@ const newMemo = (): Memo => ({
   charts: new Map(),
   surfaces: new Map(),
   bodies: new Map(),
+  materialSurfaces: new Map(),
   shadows: new Map(),
   edgeFlags: new Map(),
   translucentFlags: new Map(),

@@ -1,6 +1,8 @@
 # 主题
 
-Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`nsh-gallery` 写出完整的 `base` `ThemeSpec`，`shadcn`、`solid-glass`、`apple`、`material`、`winui` 用 `defineTheme({ extends: base })` 只写差异。`themes/native` 的 `nativeTheme()` 在 `platform.os` 为 `ios` / `macos` 时返回 Apple，`android` 返回 Material，`windows` 返回 WinUI 3，其余返回 NSH Gallery。
+Theme v6 的现行契约。三条主线：**材质**是一组通道（不是厂商种类），运行时只按通道分支；GPU 只画 CSS 画不出的两件事（边缘折射与颗粒）；一切环境差异（无 GPU、无法模糊、减弱动态、终端）由编译器按确定的档位回退，组件层不分支。实现细节（着色器参数、平台回退的取舍）写在 `packages/theme` 的代码注释里，本文只写契约。
+
+真源是 `packages/theme/themes/<id>/index.ts`：`nsh-gallery` 写出完整的 `base` `ThemeSpec`；`shadcn`、`solid-glass`、`apple`、`material`、`winui` 用 `defineTheme({ extends: base })` 只写差异。`themes/native` 的 `nativeTheme()` 在 `platform.os` 为 `ios` / `macos` 时返回 Apple，`android` 返回 Material，`windows` 返回 WinUI 3，其余返回 NSH Gallery。
 
 `bun run theme:build` 从解析后的 spec 单向导出三样东西。运行时只读 `theme.json` 与 TypeScript spec：
 
@@ -12,9 +14,56 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 
 解析后的全表是 [`theme-values.md`](theme-values.md)（`bun run docs:semantics` 生成，不手改）。写一套新主题的轴与检查见 `.agents/skills/theme-designer/SKILL.md`。
 
-## 两层契约
+## 垂直四层架构
 
-**`theme.json`。** `compileNshTheme()` 只写出这些键。
+```mermaid
+flowchart TB
+  subgraph L1 ["L1 范式组合层 · ThemeParadigm（8 个正交语义轴）"]
+    direction LR
+    P_Elev["elevation（几何高度）\nflat | hairline | soft-shadow"]
+    P_Mat["material（角色 → 预设 ID 的映射）\nnone | { chrome, overlay, modal, glass, plate }"]
+    P_Phys["physics（物理性格）\nplain | droplet | smooth | settled"]
+    P_Rest["shape · stroke · density · feedback · motion"]
+  end
+
+  subgraph L2 ["L2 语义规范层 · ThemeSpec"]
+    direction LR
+    S_Tok["tokens\n21 语义色 + 圆角 + 字体"]
+    S_Met["metrics & elevation\n双端尺寸刻度 + 投影表"]
+    S_Surf["surfaces（11 个结构面）\n填充 + 材质通道 + texture"]
+    S_Ctrl["controls（14 组槽位）\n支持 { surface } 引用材质"]
+    S_Mot["feedback & motion\n光影动力学 + 弹簧 + 转场预设"]
+  end
+
+  subgraph L3 ["L3 响应式编译层 · Runtime Memo"]
+    Epoch["epoch = selectedTheme × colorScheme × pixelRatio × shadersAvailable × reduceMotion（5 个信号）"]
+    Compiler["compileSurfaceLayer()\n按当前档位产出 ViewStyle + platformProps + 着色器 uniforms"]
+    Epoch --> Compiler
+  end
+
+  subgraph L4 ["L4 渲染原语与产物层"]
+    direction LR
+    Out_CSS["theme.json（L0 基线）\nCSS 变量"]
+    Out_Space["SurfaceFrame\n材质与控件透镜唯一渲染器"]
+    Out_Time["ThemeTransition\n全屏主题转场唯一渲染器"]
+  end
+
+  L1 -- "expandParadigm()" --> L2
+  L2 -- "theme:build" --> Out_CSS
+  L2 --> L3 --> Out_Space & Out_Time
+```
+
+| 层级                | 模块路径                                     | 职责边界                                                                                                                                                                                                                                |
+| ------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **L0 基线输出层**   | `theme.json`                                 | 9 个共享变量与明暗各 21 个 OKLCH 语义色，供 Tailwind 类名与纯 CSS 兜底消费                                                                                                                                                              |
+| **L1 范式组合层**   | `packages/theme/paradigm.ts`                 | 8 个正交的创作轴：`elevation`（只管几何与投影）、`material`（角色到预设 ID 的映射，只管面）、`physics`（弹簧阻尼、按压形变、浮层入场，只管动）、`shape`、`stroke`、`density`、`feedback`、`motion`。展开后不留在解析后的 `ThemeSpec` 上 |
+| **L2 语义规范层**   | `packages/theme/schema.ts`                   | 解析后的完整 `ThemeSpec`。`SurfaceLayer.material` 是预设 ID 或按通道覆写的 `MaterialSpec`（见下文「材质」）；静态肌理（`paper-grain`、`specular-rim`）在 `texture`，编译成 `grain` 与 `sheen` 通道                                      |
+| **L3 响应式编译层** | `packages/theme/runtime/*`                   | `epoch` 订阅 `selectedTheme`、`colorScheme`、`pixelRatio`、`shadersAvailable`、`reduceMotion` 五个信号。任一变化，整张派生缓存表作废重算；`compileSurfaceLayer` 直接产出对应档位的样式与 uniform                                        |
+| **L4 渲染原语层**   | `packages/ui/lib/surface.tsx` / `motion.tsx` | 材质与控件透镜统一经 `<SurfaceFrame>` 渲染，主题切换统一经 `<ThemeTransition>`；组件层不写着色器判断与主题 ID 分支                                                                                                                      |
+
+## 两层数据契约与稀疏合并
+
+**`theme.json`。** `compileNshTheme()` 只写出以下键：
 
 `cssVars.theme`（9 个，明暗共用）：
 
@@ -29,31 +78,31 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 
 **`ThemeSpec`。** 颜色以外的外观都在这里，不进 `theme.json`：
 
-| 字段        | 内容                                                                                                                                              |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tokens`    | 上面的调色板，外加 `tintAlpha`、可选的 `tints` 与 `chart`                                                                                         |
-| `metrics`   | `pointer` / `touch` 两档的高度、图标、密度、控件 padding、行 inset 与列表上下留白、命中区，以及 `stroke`（发丝与控件线，按密度取整）与字重 / 字距 |
-| `elevation` | 每种外观的影子刻度：`sm` / `md` / `lg` / `xl` / `inset`，可选 `edgeSurface` / `edgeAccent`                                                        |
-| `surfaces`  | 11 个结构面（`chrome` 是页面旁的窗口框层：侧边栏与它上方的标题栏带，无投影）                                                                      |
-| `feedback`  | `hover` / `press` / `selected` / `focus` / `disabled` / `passive`                                                                                 |
-| `motion`    | 四档时长、弹簧、入场与主题切换预设                                                                                                                |
-| `controls`  | 14 组控件槽                                                                                                                                       |
-| `meta`      | 给人读的概述、对比度豁免 `contrastWaivers`、不上格尺寸的 `scaleCitations`                                                                         |
+| 字段        | 内容                                                                                                                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `tokens`    | 上面的调色板，外加 `tintAlpha`、可选的 `tints` 与 `chart`                                                                                                                            |
+| `metrics`   | `pointer` / `touch` 两档的高度、图标、密度、控件 padding、行 inset 与列表上下留白、命中区，以及 `stroke`（发丝与控件线，按密度取整）与字重 / 字距                                    |
+| `elevation` | 每种外观的影子刻度：`sm` / `md` / `lg` / `xl` / `inset`，可选 `edgeSurface` / `edgeAccent`                                                                                           |
+| `surfaces`  | 11 个结构面（`card`、`chrome`、`raised`、`inset`、`plate`、`overlay`、`modal`、`inverse`、`glass`、`accent`、`fill`；`chrome` 是页面旁的窗口框层：侧边栏与它上方的标题栏带，无投影） |
+| `feedback`  | `hover` / `press` / `selected` / `focus` / `disabled` / `passive`                                                                                                                    |
+| `motion`    | 四档时长、弹簧、入场与主题切换预设                                                                                                                                                   |
+| `controls`  | 14 组控件槽                                                                                                                                                                          |
+| `meta`      | 给人读的概述、对比度豁免 `contrastWaivers`、不上格尺寸的 `scaleCitations`                                                                                                            |
 
-`defineTheme` 的合并顺序：被扩展的主题，然后 L1 `paradigm`（`expandParadigm`，六个轴，不留在解析后的 spec 上），然后这次调用自己的 L2 字段。L2 胜出。材质与 `effect` 整份替换，不能拼出半个 `kind`：合并只有一份实现（`packages/theme/merge-spec.ts` 的 `mergeSpec`），`defineTheme` 与 `expandParadigm` 都走它。稀疏覆写只写差异：与继承值相同的行会被 `check:theme` 拒绝，`tokens.light` / `tokens.dark` 的调色板整份写出，不在此列。
+**合并顺序与稀疏规则。** `defineTheme` 的合并顺序：被扩展的主题，然后 L1 `paradigm`（`expandParadigm` 展开八个正交轴，不留在解析后的 spec 上），然后这次调用自己的 L2 字段，L2 胜出。合并只有一份实现（`packages/theme/merge-spec.ts` 的 `mergeSpec`），`defineTheme` 与 `expandParadigm` 都走它。材质规格、纹理规格、弹簧参数、时序对、`{ color, alpha }`、`{ tint }`、`{ surface }` 均为原子值整份替换，不能拼出半个材质。稀疏覆写只写差异：与继承值相同的行会被 `check:theme` 拒绝，`tokens.light` / `tokens.dark` 的调色板整份写出，不在此列。
 
 `tokens` 有一条例外：patch 带了 `light` 或 `dark`（换了一套调色板）时，被扩展主题的 `brand`、`tints` 与 `chart` 都不再继承，改用这次 patch 自己的；派生色是按新调色板算的，留旧的会与底色对不上。只改 `font`、`radius` 或 `fixed` 这类不带调色板的 patch 照常继承三者。
 
-组件不读 JSON。颜色用 `colors` / `tints` / `chart`，面用 `surface(role)`，槽用 `control(name)`，都在 JSX 或 getter 里读。`surfaceBody(role)` 是同一个面去掉高度（阴影刻度与 Android elevation）后的填充、边、圆角与材质，材质自带的高光仍在。内联在页面上的 `Command` 这样画；浮起它的对话框或弹出层画完整的 `surface(role)`，阴影只出现一次。
+**运行时读取。** 组件不读 JSON。颜色用 `colors` / `tints` / `chart`，面用 `surface(role)`，槽用 `control(name)`，都在 JSX 或 getter 里读。`surfaceBody(role)` 是同一个面去掉高度（阴影刻度与 Android elevation）后的填充、边、圆角与材质，材质自带的高光仍在。内联在页面上的 `Command` 这样画；浮起它的对话框或弹出层画完整的 `surface(role)`，阴影只出现一次。
 
-## 颜色、透明度、圆角、字体
+## 颜色、对比度、圆角、线宽与刻度
 
 颜色只来自角色。组件、`lib` 与演示里不写颜色字面量。带透明度写成 `oklch(L C H / a)`，或 `{ color, alpha }` / `{ tint, alpha }`。`tints.brand|info|success|warning|destructive` 默认由 `tintAlpha` 从对应角色算出；主题可以在 `tokens.tints` 里改成实色（Material 的 tonal container、WinUI 的浅底就是这样）。`chart` 默认是 `[brand, info, success, warning, destructive]` 五色，主题可以整组换掉。
 
 `bun run theme:contrast` 查 WCAG 2.2 对比，每一对带自己的 `required` 档。对子按主题角色命名，不按组件：
 
-- **文字**与它所在的面至少 4.5:1（1.4.3）。图标随所在文字角色一起查，不单列。
-- **非文字**至少 3:1（1.4.11）：焦点环 `ring` 对 `background` / `card` / `popover`；画出来的控件边（`controls.field.edge`、`controls.choice.edge`）对 `background` / `card`，但只在控件的填充**不**与所在的面分离（达不到下面的填充分离门槛，或没有填充）时才查。填充已经分离，它就是辨认控件的依据，边不查也不豁免。边为 `"none"` 的纯填充控件不查边。
+- **文字**与它所在的面至少 `4.5:1`（1.4.3）。图标随所在文字角色一起查，不单列。
+- **非文字**至少 `3:1`（1.4.11）：焦点环 `ring` 对 `background` / `card` / `popover`；画出来的控件边（`controls.field.edge`、`controls.choice.edge`）对 `background` / `card`，但只在控件的填充**不**与所在的面分离（达不到下面的填充分离门槛，或没有填充）时才查。填充已经分离，它就是辨认控件的依据，边不查也不豁免。边为 `"none"` 的纯填充控件不查边。
 - **填充分离**：选中或悬停的填充与 `background` / `card` / `popover` 的 OKLCH 亮度差至少 `0.015`，没有豁免。
 - **豁免**：平台官方画法低于所在档的对子写在该主题的 `meta.contrastWaivers`（`fg`、`bg`、`source`）。不再失败的豁免或指向不存在的角色都是错误。
 
@@ -63,50 +112,149 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 
 不设平台字阶。七个角色（`caption`、`detail`、`body`、`label`、`title`、`headline`、`display`）的字号与行高是共享的 `SHARED_TYPE_SCALE`（指针 / 触屏各一套）。主题只覆写 `metrics.typography` 的 `fontWeight` 与 `letterSpacing`。字族默认系统字体；要换才写 `tokens.font`。
 
-## 材质与弹簧
-
-一个面可以要原生材质：`"glass"`、`"acrylic"`，或 `MaterialSpec`。`MaterialSpec` 是按 `kind` 分的联合类型，每种 `kind` 只写画它的平台读得到的字段：三者共有 `blur`、`saturate`、`minOpacity`、`specular`；`kind: "glass"` 另有 `glass: "regular" | "clear"` 与 `macos` backdrop（iOS 上画的就是玻璃本身，不另写 iOS 材质）；`kind: "blur"` 另有 `ios` 材质与 `macos` backdrop；`kind: "acrylic"` 只有共有字段（窗口的 backdrop 由配方写）。写错 `kind` 的字段过不了类型检查。并不是每个值都到得了每个后端：
-
-| 值                        | web 与没有原生材质的平台                  | iOS 26+ / macOS 26+ 的原生材质                                                                                                                                                                                                                                                                                                    |
-| ------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 填充（`background` 的 α） | 照写，压在 `backdropFilter` 上            | 画在玻璃下面，只有这一层；材质的 veil 再叠上去，所以读到的比 `minOpacity` 高。运行时只写 `backgroundColor`，不另写 `glassTintColor`：iOS 会把两者各叠一次（#632）                                                                                                                                                                 |
-| `blur`                    | `backdropFilter` 的半径                   | 只是回退：`glassEffect` 下 NSH 不读它（类型里写明“give a glass view a blur to fall back to”），材质自带模糊                                                                                                                                                                                                                       |
-| `saturate`                | `saturate()`，只有这里生效                | 不读，系统材质自带饱和度                                                                                                                                                                                                                                                                                                          |
-| `glass: regular \| clear` | 不读，`backdropFilter` 照画，两者像素相同 | 选 `NSGlassEffectView` / `UIGlassEffect` 的样式：`regular` 在 macOS 与 iOS 真机均有背景模糊（iOS 27.2.1 真机实测 `σ ≈ 13–15 pt`；iOS 模拟器不表现实际模糊，见 #634）；`clear` 在 macOS 仍有模糊，但在 iOS 真机上几乎无高斯模糊（`σ ≈ 1.1 pt`）且系统 veil 极浅（~`0.11–0.16`），只宜作照片/媒体上方的透明浮层，不用于正文阅读面板 |
-| `ios`                     | 不读                                      | 只有 `kind: "blur"` 写得出：`glass` 画 `glassEffect`，`acrylic` 画窗口 backdrop，两者的 iOS 材质都在类型外                                                                                                                                                                                                                        |
-| `macos.backdrop`          | 不读                                      | 写出即画 `NSVisualEffectView`，盖住 `NSGlassEffectView`；要原生 Liquid Glass 的主题不写它                                                                                                                                                                                                                                         |
-| `specular`                | `inset 0 1px 0` 发丝线                    | 同左；系统玻璃另有一圈自己的高光，主题关不掉，不在主题值里                                                                                                                                                                                                                                                                        |
-| `minOpacity`              | 不强制，只是主题给自己的填充下限          | 同左：填充照写，材质的 veil 不归它管                                                                                                                                                                                                                                                                                              |
-
-材质配方写出的 `windows.backdrop`（`acrylic`）与面上的 `android.elevation` 各只到自己的平台。旧系统与 web 回落到 `backdropFilter`。
-
-面上的着色器是 `effect.kind`：`liquid-glass`、`acrylic-noise`、`specular-rim`、`paper-grain`。
-
-- **光学量**（只有 `liquid-glass` 读）在 `effect.optics`，按物理量命名：`bevel`（斜面宽度，pt）、`bend`（弯折距离，pt）、`profile`（`convex` 或 `linear`）、`dispersion`（占 `bend` 的比例）、`rim`（亮边的 `width`（pt）与按明暗的 `shine`）。省略的字段取内置着色器的值（16pt / 4.5pt / `linear` / 0.7÷4.5 / 16pt / 0.65），所以不写 `optics` 的主题保持原样；`maxSampleOffset` 由 `bend × (1 + dispersion)` 取整得出。
-- **圆角**：着色器拿不到视图的圆角（`nsh` 只给 `size` / `time` / `scale`），所以 `SurfaceFrame` 读出画出的圆角，作为 `uniforms.corner` 传给 `liquid-glass`，玻璃的亮边与折射跟着画出来的角走，不按尺寸猜。来源先是 frame 的 `style`（扁平的 `borderRadius`，或四个角各自的值；胶囊是 `CAPSULE_RADIUS`，跨成哨兵 `CAPSULE_CORNER`，由着色器取较短边的一半），其次是 `class` / `classList` 里的 `rounded-*`（`rounded-(--radius-md|lg|xl)`、`rounded-full`、`rounded-[Npx]` 与各角/边前缀；带状态的变体不算静息圆角）。
-- **采样**：解析后的效果带 `sample`：`content`（画它的孩子）、`backdrop`（画视图背后）或 `none`（画在孩子下面）。组件按这个值选画法，不看 shader 源码文本。自定义 `wgsl` 用它已经读的图声明 `sample`，缺省随 `kind`。
-
-主题切换是 `motion.presets.themeSwitch`：`none` / `fade` / `dissolve` / `radial-wipe`。
-
-`motion.state|fast|default|slow` 是 `{ duration, easing }`，时长保持 `state ≤ fast ≤ default ≤ slow`。弹簧是 `stiffness` / `damping` / 可选 `mass`，阻尼比 `damping / (2 * sqrt(stiffness * mass))` 落在 `[0.55, 1.5]`。预设可以用 `spring: true` 或 `"snappy" | "smooth" | "bouncy"`。
-
-`feedback` 是交互状态的共享值，不按控件分叉。组件按这些值画，不自行决定深度或蒙色：
-
-- **按下深度**：`press.scale` / `press.compactScale`（`1` 为不缩；紧凑控件读 `compactScale`，但 `scale` 为 `1` 时两档都不缩），外加 `press.translateY` 的纵向位移。
-- **指针拉伸**：`press.stretch`（无单位比例，`0` 不变形）与 `press.follow`（pt，`0` 不移动）是鼠标按下拖动时沿指针方向的拉伸与跟随：`travel = follow × d/(d + h)`，`scaleX/Y = scale + stretch × |ux|/|uy| × d/(d + h)`，`d` 是指针到控件中心的距离，`h` 是较短边的一半。松开与取消按 `motion.presets.press` 弹回。触摸、键盘与读屏的按下没有指针位置，只取按下深度与纵向位移。
-- **填充与蒙色**：`hover.faceOpacity` / `selected.faceOpacity` 是填充面在指针下与选中时的不透明度；`hover.destructiveTint` / `selected.destructiveTint` / `press.destructiveTint` / `press.tint` 是蒙色浓度。
-- **禁用与只读**：`disabled.triggerOpacity` 是自身即触发器的禁用行，`passive.valueOpacity` 是只读数值。
-- **焦点环**：主题用 `feedback.focus.style` 选一种环。halo 透明度（30%）与 `double` 环内分隔线宽度（1pt）是环的画法，不在主题值里。
-
 `metrics` 的指针与触屏尺寸在 4px 格子上，触屏不小于对应的指针档。`hit.pointer` 是 `0`，`hit.touch` 至少 `44`。间距取 `4 / 8 / 12 / 16 / 24 / 32`，平台官方的例外写进 `meta.scaleCitations`。`item.inset` 是行的填充相对列表边的缩进，`item.bleed` 是列表首行之上与末行之下的留白：行不缩进的主题（Material、Apple 的触屏档）靠它让首末行避开容器的圆角，其余主题与 `inset` 同值。
 
 **控件高度是同一组刻度。** `metrics.height` 的三档（`controlHeight.sm` / `.md` / `.lg`）是所有控件行的高度：`Button`、`IconButton`、`Toggle`、日历的一格和字段（`Input`、`Select`、`Combobox`、`NumberInput`、`DatePicker`、`ColorFields`、`TimeField`）都取同一档，`default` 是 `md`。所以一行里的按钮、图标按钮和字段等高；`IconButton` 的 `xs` 没有自己的档，取 `sm` 下 4 点。字段不另读 `hit.touch`：触屏上它和按钮一起走该主题的触屏档（NSH、shadcn、Material、WinUI 的 `md` 是 40，Apple 是 44）。
 
-## 控件槽位
+## 材质
 
-14 组，组件按值画一种画法，不按主题名分支。`"full"` 是胶囊；旋钮按下尺寸与静止相同则没有形变，不同则绕中心变大（`expand`）；按下不让旋钮离开原位，桌面端松开时按下态先于新值结束，偏移的旋钮会先回弹再滑走。
+**材质是一组通道，不是厂商种类。** 运行时只按通道分支，从不按名字。`SurfaceLayer.material` 是预设 ID（`"vibrancy/thick"`），或 `MaterialSpec`：`preset` 起步，其余字段逐通道覆写预设。
 
-面（`face`、`trackOffFace`、`rail.face` 等）可以写 `{ surface: <role> }`，取该层角色的底；轨道、关态开关与选择框的井这样复用 `{ surface: "inset" }`，一个主题改凹槽色只改一处。
+| 通道              | 含义                                                                                                                                         |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fill`            | 填充：颜色、渐变层（`GradientSpec[]`，自上而下，每个色标都是 `ColorExpr`，对比度逐色标检查）或 `null`；缺省是层的 `background` × `tintAlpha` |
+| `tintAlpha`       | 缺省填充的 alpha                                                                                                                             |
+| `backdrop`        | `{ blur, saturate?, exact? }`，背后的实时模糊；`null` 不透（金属、云母）                                                                     |
+| `edge`            | 一条发丝边                                                                                                                                   |
+| `sheen`           | 内光，`{ x?, y, blur, spread?, color }`，画成 inset `boxShadow`                                                                              |
+| `grain`           | `{ amount, tone? }`，GPU 颗粒与抗色带                                                                                                        |
+| `optics`          | GPU 边缘折射                                                                                                                                 |
+| `ink`             | 材质自带的前景（固定色预设）                                                                                                                 |
+| `fallbackOpacity` | 平台不能模糊时填充抬到的不透明度                                                                                                             |
+| `native`          | 交给平台画（`true`，或按平台给 `macos` / `ios` / `windows`）                                                                                 |
+
+**预设。** 全部是 `packages/theme/materials.ts` 里的数据。
+
+- 系统预设：`vibrancy/ultraThin|thin|regular|thick|chrome`、`liquid-glass/clear|regular`、`fluent-acrylic/thin|regular`、`fluent-mica/base|alt`。`liquid-glass` 是 `liquid` 类透明预设加 `optics`；`fluent-mica` 无 `backdrop`，填充就是角色的 `background` × `tintAlpha`，不叠品牌色晕、不带颗粒（真的 Mica 只从壁纸取一点淡色）。
+- 装饰预设（`DecorativeMaterialId`）：透明且随明暗的 `clear`、`frosted`、`liquid`、`satin`；透明且固定、自带 `ink` 的 `smoked`、`amber`、`pearl`、`obsidian`；不透的金属 `chrome-metal`、`aluminium`。随明暗的预设按外观各写一个填充值，浅色值是同一种白再强一点。应用用 `<ThemedSurface role material>` 或 `surface(role, { material })` 把它盖在角色的面上；角色保留圆角与投影，库内组件只用角色。
+
+每套主题用了哪些材质（表面角色与控件透镜的全表）由 `bun run docs:materials` 生成到 [`theme-materials.md`](theme-materials.md)，`bun run check:theme` 校验它不过期。
+
+**玻璃的边是一条亮发丝，从不比玻璃本身更暗。** 半透明的面（带背后模糊的材质、`backdropFilter`，或浮层角色上 alpha 小于 1 的底）不画明显的暗边，亮暗两种外观都一样：边是光落在边缘的一线浅色。`vibrancy`、`liquid-glass`、`fluent-acrylic` 与装饰里的 `liquid`、`pearl`、`obsidian` 预设的 `edge` 都取 `GLASS_EDGE`（`materials.ts`，一对随明暗的白色：浅色 0.6、深色 0.18，深色值比 Apple 暗色环 0.1 高一点，仍落在 `sheen` 之下）；材质的 `edge` 优先于角色的 `border`，所以带这些预设的玻璃不用再写边。没有材质的玻璃角色（如 `glass` 只有 `backdropFilter`）把 `border` 写成 `GLASS_EDGE`。`scripts/theme/invariants.ts` 逐主题 × 外观 × 角色检查：边叠在玻璃面上（背后分别是纯黑与纯白，取更坏的）的亮度不得低于玻璃面本身，否则 `check:theme` 失败。
+
+**分隔线是一个角色，可见但安静。** 内容里的分隔（`Separator`、面板分隔、标签栏与标题栏的下边线、表格与列表的分隔线、编辑器的缩进线）一律用 `line`；控件与字段的轮廓、卡片和面板的外框用 `border` / `input`。`line` 叠在 `background`、`card`、`popover` 和 chrome 面上的对比度落在 1.15 到 1.65 之间（亮暗两种外观都一样），`check:theme` 的不变量 7c 检查。太淡的线在 chrome 上消失，太重的线在暗色卡片上成了框。
+
+**精确模糊。** `backdrop.exact` 写一个不透明的 `maskImage`，让 NSH 按所写半径做无色调的模糊，而不是 macOS / iOS 的系统材质（灰色、半径固定）。macOS 上这条路径的标准差实测等于所写半径（点），与 CSS `blur(px)` 一致（2x 屏上 `blur(4px)` 是 8 个设备像素，`blur(24px)` 约 46）；半径小的预设看着仍糊，是因为 σ 本来就是那么大。蒙版会连视图自己画的外阴影一起裁成矩形（圆角之外露出方块），所以模糊与蒙版不放在表面自己的 `style` 上，而是单独一层：`ResolvedSurface.backdrop`（绝对定位铺满、`pointerEvents: none`，带 `backdropFilter` 与蒙版）。表面的 `style` 照常带填充、边、高光和外阴影；渲染者把这一层作为表面视图的第一个子节点（在着色器层和内容之下），并加上框架实际的圆角，让模糊裁成同一个形状（`SurfaceFrame`、`MaterialLayer`、`BackdropLayer`；胶囊同样是胶囊）。这一层与着色器层一样是响应式子节点，不改变内容的父节点。基类自己的视图放不下这一层时（菜单、列表的弹层），用 `hostBackdrop(look)` 取不带蒙版的普通 `backdropFilter`：模糊半径不变，用系统的模糊实现，没有蒙版去裁阴影。系统材质与原生背景（非 `exact`）不变，`backdropFilter` 仍在 `style` 上。
+
+### 11 个表面角色
+
+| 角色      | 语义                                           | 材质                                 |
+| --------- | ---------------------------------------------- | ------------------------------------ |
+| `card`    | 承载内容的面：卡片、分区                       | 通常不透                             |
+| `chrome`  | 页面旁的窗口框：侧栏与它上方的标题栏带；无投影 | 漫射 `vibrancy` 或 `fluent-mica`     |
+| `raised`  | 高出页面的小面：静止的按钮、chip、pill         | 可透                                 |
+| `inset`   | 沉入宿主的面：字段、轨道、井                   | 不带材质                             |
+| `plate`   | 一行或一组控件坐的板                           | 可透                                 |
+| `overlay` | 页面浮在其下的面：菜单、popover、select 列表   | 阅读面                               |
+| `modal`   | 页面等它的面：对话框、sheet                    | 阅读面                               |
+| `inverse` | 反色面：tooltip                                | 阅读面                               |
+| `glass`   | 照片或媒体上的控件与装饰层                     | 唯一允许 `liquid-glass/clear` 的角色 |
+| `accent`  | 品牌自己的面：实心按钮、开启的开关             | 实色                                 |
+| `fill`    | `accent` 的渐变面：主按钮高光                  | 实色渐变                             |
+
+浮层不嵌套背景折射：`chrome` 用漫射或零穿透的材质，浮层（`overlay`、`modal`、`inverse`）用单层透射材质，浮层里的 `inset` 与列表行只用半透明色晕。
+
+### 可读性是算出来的
+
+`bun run theme:contrast` 把每个带材质的角色在两种外观下合成两条路径：(a) 回退路径，填充在 `fallbackOpacity` 下盖在纯黑与纯白上；(b) 实时路径，填充在自己的 alpha 下盖在纯黑与纯白上（渐变逐色标），都取最坏。**可读**当且仅当 (a) 的前景对比 ≥ 4.5，且 ((b) ≥ 4.5 或 `backdrop.blur` ≥ 12)。金属不透，(b) = (a)。报告对每个主题角色与每个预设打印可读标记（`presetReadability(id, mode)` 返回同一个值）。
+
+阅读面（`overlay`、`modal`、`inverse`）上的材质必须可读，`fallbackOpacity` ≥ 0.75，且不用 `liquid-glass/clear`；这由 `check:theme` 的不变量拒绝，不靠手写。装饰预设里 `clear`、`liquid`、`amber`、`obsidian`、`chrome-metal` 与暗色下的 `frosted` 不可读，只用来装饰，不放正文。
+
+### CSS 与 GPU
+
+`ViewStyle` 能表达的一律留在 CSS：背景色与渐变、`boxShadow`（外投影与 `inset`）、`backdropFilter`、边。**外投影永远是 CSS `boxShadow`，不进着色器。** 只有两件事上 GPU，由通道而不是名字选择：
+
+- `optics`（`sample: backdrop`）：边缘折射。着色器只画折射的边带与边缘/菲涅尔/按压光，平坦的中间返回 alpha 0，让平台的实时模糊透出来；每次背景采样按 alpha 加权，图片没有像素处（嵌套模糊、系统玻璃与视频不在 NSH 的采样图里）输出 alpha 随之下降，露出 CSS 层，绝不画黑。着色器运行时 CSS `sheen` 关闭（它的边缘光取代之）。只允许用在有实色填充且有 `backdrop` 的透明材质上（不变量拒绝渐变填充或无 `backdrop` 的 `optics`）。圆角由 `<SurfaceFrame>` 从 `style` 与静态 `rounded-*` 类解析后以 `uniforms.corner` 传入。
+- `grain`（`sample: none`）：物理像素对齐的颗粒与消除 8-bit 色带的微抖动。
+
+所有着色器都不读 `nsh.time`：`grain` 挂载时画 1 帧，`optics` 静止时画 1 帧，只在背后内容、尺寸或交互 `AnimatedValue` 变化时重绘。
+
+### 回退档位
+
+`reduceMotion()` 消除前庭诱因（位移、缩放、折射流动），**不剥夺静态材质、模糊与高光**。`compileSurfaceLayer()` 按能力与偏好确定性地选档，组件层不分支：
+
+| 档位                   | 条件                                          | 行为                                                                                                        |
+| ---------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **1 · 完整 GPU**       | `shadersAvailable()`，未减弱动态              | CSS 通道（模糊、填充、边、`sheen`）加 `optics` / `grain` 着色器                                             |
+| **2 · 减弱动态**       | `shadersAvailable()` 且 `reduceMotion()`      | 同 1，`optics` 取 `bend = 0`、`dispersion = 0`、`zoom = 1`；弹簧、拉伸、`fromBlur` 归零，转场 0ms           |
+| **3 · 无 GPU，能模糊** | `!shadersAvailable()`                         | 不挂着色器，材质画它的 CSS 预设：`backdrop` + 在 `tintAlpha` 下的填充 + 边 + 材质写出的 `sheen`             |
+| **3′ · 不能模糊**      | `!backdropAvailable(os)`（Android 与未知 OS） | 无 `backdropFilter`，填充抬到 `fallbackOpacity`，保证无模糊时仍满足上面的可读判定                           |
+| **4 · 平台自己画**     | 见下                                          | 不挂着色器：iOS 的 `backdropMaterial`、macOS 的 `NSVisualEffectView` / `glassEffect`、Windows 的 `backdrop` |
+| **5 · 字符终端**       | `platform.idiom === "terminal"`               | 无材质、无模糊、无圆角：1 格边框加终端实色                                                                  |
+
+**第 4 档的规则（与代码一致）。** iOS 上，预设带 `ios` 配方（`vibrancy`）就**无条件**交给系统 `backdropMaterial`，不需要 `native`。macOS 的 `macos.backdrop`、iOS / macOS 26 的 `glassEffect` 与 Windows 的 `backdrop` 只在材质写了 `native`（`true` 或该平台的对象）时生效。命中时填充只写 `backgroundColor`（画在玻璃下），不另写 `glassTintColor`（iOS 会叠两次）；`macos.backdrop` 一旦写出就盖住 `glassEffect`，要原生 Liquid Glass 的层不能同时声明它。`glassEffect` 之外保留 `backdropFilter`，供旧系统回退。实测：`regular` 在 macOS 与 iOS 真机都有真实模糊（iOS 真机 σ ≈ 13–15 pt，模拟器不模糊）；`clear` 在 iOS 真机几乎不模糊（σ ≈ 1.1 pt），只宜盖在照片与媒体上，不做阅读面。Windows 11 的窗口级 Mica 属于应用壳（`<Window backdrop>`），不是面级材质。
+
+## 材质 × 动效协同与交互反馈
+
+**时序与弹簧约束。** `motion.state|fast|default|slow` 是 `{ duration, easing }`，时长满足 `state ≤ fast ≤ default ≤ slow`。弹簧由 `stiffness`、`damping` 与可选 `mass` 定义，阻尼比 `ζ = damping / (2 * sqrt(stiffness * mass))` 落在 `[0.55, 1.5]`；预设支持 `spring: true` 或 `"snappy" | "smooth" | "bouncy"`。主题切换预设 `motion.presets.themeSwitch` 为 `none` / `fade` / `dissolve` / `radial-wipe`。
+
+**`physics` 轴是物理性格，与材质正交。** `paradigm.material` 只铺面（角色到预设 ID 的映射，没写的角色保持基底主题的面），`paradigm.physics` 只铺动（弹簧、按压形变、浮层入场），先于显式的 `motion` / `feedback` 轴，后者与 L2 字段优先。内置家族的两样配套在 `FOUNDATIONS[kind]`，可以展开使用或各取一半：`paradigm: { ...FOUNDATIONS["liquid-glass"], shape: "soft" }`。刻度在 stiffness 420、mass 1 上，`ζ` 全库只有这些值：
+
+| `paradigm.physics` | 家族                             | `ζ`    | 按压                                               | 浮层入场                              |
+| ------------------ | -------------------------------- | ------ | -------------------------------------------------- | ------------------------------------- |
+| `droplet`          | `liquid-glass`                   | 0.73   | `scale 0.98` + 体积守恒拉伸 + `press.light` 内发光 | `fromScale 0.94` + `fromBlur 4`，弹簧 |
+| `smooth`           | `vibrancy`                       | 0.93   | `scale 0.97`，柔和前景洗色                         | `fromScale 0.96`，`smooth` 弹簧       |
+| `settled`          | `fluent-acrylic` / `fluent-mica` | 1.02   | 刚体 `scale 1`，不形变不发光                       | `fromScale 0.98`、`fromY -6`，无过冲  |
+| `plain`            | 无材质                           | 无弹簧 | `scale 0.98`，零拉伸                               | `opacity + scale`，`out-cubic` 时序   |
+
+`motion` 轴的 `springy` 是它自己的弹簧（`ζ ≈ 0.83`），不属于 `physics`。
+
+**体积守恒的按压。** `feedback.press.scale` 与 `compactScale` 合法区间 `[0.85, 1.10]`，既可下沉（`< 1`）、刚体（`= 1`），也可微鼓（`> 1`）。`press.stretch` / `press.follow` 驱动指针拖拽的拉伸与跟随（`travel = follow × d / (d + h)`，`d` 为指针到中心的距离，`h` 为较短边之半）；沿拖拽轴伸长 `1 + s`，正交轴按 `1 / sqrt(1 + s)` 收腰，内部文字与图标经 `inverseX/Y` 抵消保持端正，松手按 `motion.presets.press` 弹回。触屏、键盘与读屏没有指针位置，只取 `scale` 与 `translateY`。
+
+**浮层的入场与退场。** `motion.presets.{popoverEnter, dialogEnter}` 可带 `fromBlur`（经 NSH `filter: blur()` 从微雾凝结对焦；扁平主题缺省 `0`）。入场按预设的 `timing` 与 `spring`。退场是同一组关键帧倒放，**只用时序曲线，不用弹簧**，时长由 `exitTiming` 选：`"fast"` 走 `motion.fast`，`"state"`（缺省）沿用入场的时序角色。`DialogContent` 消费 `dialogEnter`（可带 `transitionShader`）。
+
+**减弱动态。** 弹簧变瞬时，拉伸与 `fromBlur` 归零，`ThemeTransition` 0ms 瞬切；静态材质不变（见回退档位）。控件内容交替时的微失焦淡入（Optical Content Swap）曾在草案里出现，**没有实现，不属于契约**。
+
+**工程边界。** 为保持 Copy-into-app 的封装与原生焦点、读屏树，库不引入跨组件的距离场粘连（Metaball），也不引入破坏 `nsh/base` 弹层定位与移动端 Sheet 降级的拉丝断颈（Gooey Neck）。
+
+## 组件引入、三级寻址与控件槽位
+
+材质只在 `surfaces.<role>` 上定义，组件通过语义角色与 `FaceExpr` 消费材质，不在组件 Props 上暴露具体材质名（不写 `<Button material="...">`）。
+
+```mermaid
+flowchart LR
+  M["基础材质原语\nvibrancy · liquid-glass\nfluent-acrylic · fluent-mica"]
+  S["11 个语义表面\nsurfaces.&lt;role&gt;\n（唯一挂载材质之处）"]
+  F["控件面表达式 FaceExpr\nColorExpr | { surface: &lt;role&gt; }\n（resolveFaceExpr 完整保留 effect）"]
+  U1["容器组件 & ThemedSurface\n通过 SurfaceFrame 绘制 surface(role)"]
+  U2["Button / Slider / Switch / Tabs\n读取 control() 解析出的 Face"]
+
+  M -- "主题定义" --> S
+  S --> U1
+  S -- "{ surface: 'glass' | 'plate' | 'raised' }" --> F --> U2
+```
+
+### 三类组件宿主
+
+受限于 `nsh/base` 对部分内部部件只开放 `ViewStyle` 而非子 JSX 插槽（本库不改 `nsh/base`），组件按宿主能力分三类落地：
+
+| 宿主类别                  | 组件                                                                                                                                                                    | 通路                                                                                                                                            |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1. 自有视图容器**       | `Card`、`DialogContent`、`SheetContent`、`PopoverContent`、`HoverCard`、`Command`、`Toast`、`Tooltip`、`SplitView`（`chrome` 侧栏）、`Carousel` 悬浮钮、`ThemedSurface` | 统一经 `<SurfaceFrame look={surface(role)}>`；无着色器时退化为普通 `<View>`                                                                     |
+| **2. 带子插槽的交互控件** | `Button` / `IconButton` / `RoundButton` / `Toggle`；有 `renderThumb` 的 `Slider` 旋钮                                                                                   | 槽位 `FaceExpr`（`button.secondary.face`、`slider.knob.pressedFace`）解析出着色器时，挂 `<SurfaceFrame>` 透镜层并接入 `pressLight` / `clearMix` |
+| **3. 闭合样式部件**       | `Switch.thumbStyle`、`Tabs.indicatorStyle`、`Menu` / `Select` 的 `popupStyle`                                                                                           | 把 `ResolvedSurface.style` 直接展开进对应 `*Style` prop；CSS 通道全量，着色器等上游插槽                                                         |
+
+**`SurfaceFrame` 的外层节点必须稳定。** 外层节点与子内容的父节点在主题或 GPU 变化时不换，只重画着色器层；子内容是否经着色器绘制，在 frame 创建时一次定下。原因：把只有图层的子视图在两个活着的父视图之间移动，会让 nsh 0.8.1 在 macOS 上中止（`view.rs` 的 `compact_leaves`）。所以组件不得按主题或材质在两种外层节点之间切换，要让外观随主题变，就改 `look`，不要换树。
+
+### 三方角色使用范式
+
+- **主题作者**：L1 一键启用 `paradigm: { elevation: "soft-shadow", ...FOUNDATIONS["vibrancy"] }`，或分开写 `material: { overlay: "vibrancy/regular", glass: "frosted" }` 与 `physics: "smooth"`；L2 在 `surfaces.<role>` 里按角色指定材质，并在 `controls` 里用 `{ surface: "glass" }` 给次要按钮或旋钮透镜质感。
+- **组件作者**：按视觉语义只读 `surface(role)` 或 `control(name)`，容器用 `<SurfaceFrame>`，不点名材质或主题 ID，也不在组件 Props 上暴露材质名。
+- **应用开发者**：标准组件零材质 prop 开箱即用；自定义浮动面板用 `<ThemedSurface role="glass">`，要一种装饰外观再加 `material`。
+
+### 14 组控件槽位
+
+面（`face`、`trackOffFace`、`rail.face`、`switch.knob.{face,pressedFace}`、`slider.knob.{face,pressedFace}` 等）可以写 `{ surface: <role> }`，取该层角色的解析结果（`resolveFaceExpr` 完整保留 `style`、`platformProps` 与 `effect`）；轨道、关态开关与选择框的井这样复用 `{ surface: "inset" }`，旋钮与透镜按钮复用 `{ surface: "glass" }` 或 `{ surface: "plate" }`，一个主题改一处即全局生效。`"full"` 是胶囊；旋钮按下尺寸与静止相同则没有形变，不同则绕中心变大（`expand`）；按下不让旋钮离开原位，桌面端松开时按下态先于新值结束，偏移的旋钮会先回弹再滑走。
 
 | 槽          | 主题通常在这里分叉                                                                                                                                                                                        |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -115,9 +263,9 @@ Theme v5 的现行契约。真源是 `packages/theme/themes/<id>/index.ts`：`ns
 | `field`     | 底色（静止、悬停、焦点）、静止时铺的表面、四边还是只有底边、焦点画法、选择器触发器静止时的样子                                                                                                            |
 | `choice`    | 盒尺寸、圆角、未选底、边宽、勾选后面；选中点读共享的 `indicator`；网格单元（日历的日期）的圆角 `cell`（`"full"`：Apple、Material、WinUI）                                                                 |
 | `indicator` | 指示点外围环的静止 / 悬停 / 按下宽度与内描边：单选框选中点、进度点与滑杆手柄内点共用，内点 = 容器 - 2 × 环宽（单选框与进度点从 `choice.size` 取容器，滑杆从 `slider.knob.size`）；内点色只给滑杆（WinUI） |
-| `switch`    | 轨道与旋钮的宽高、关时的边；旋钮在指针下（`knob.hover`）与按下时（`knob.pressed`）的尺寸，按下时的不透明度（`knob.pressedOpacity`，Apple 的玻璃旋钮按下变清）；旋钮渐变只给立体的 NSH Gallery             |
+| `switch`    | 轨道与旋钮的宽高、关时的边；旋钮常态面与按下态面（`FaceExpr`）；旋钮在指针下（`knob.hover`）与按下时（`knob.pressed`）的尺寸，按下时的不透明度（`knob.pressedOpacity`）或清透融化通道                     |
 | `rail`      | 滑杆与进度条共用的轨道：未填的底、借用的表面阴影、边色与边宽                                                                                                                                              |
-| `slider`    | 轨高、带宽、旋钮静止与按下的尺寸、拖动时的不透明度（`knob.pressedOpacity`）；盘内的强调点读 `indicator`（WinUI）                                                                                          |
+| `slider`    | 轨高、带宽、旋钮静止与按下的尺寸及面（`FaceExpr`）、拖动时的不透明度或清透融化通道；盘内的强调点读 `indicator`（WinUI）                                                                                   |
 | `progress`  | 条高；步骤点读 `indicator`                                                                                                                                                                                |
 | `spinner`   | 槽的不透明度（`0` 是无槽；Apple、Material、WinUI）                                                                                                                                                        |
 | `popup`     | 弹出层圆角                                                                                                                                                                                                |
@@ -161,4 +309,4 @@ bun run docs:semantics        # 重写 docs/theme-values.md
 bun run theme:diff            # 与 origin/main 比解析后的值；--same 不许已有键变
 ```
 
-只改颜色时，`check:theme`、`theme:diff` 足够。改了尺寸、材质、状态或动效，打开受影响的演示看结果。契约（`schema.ts`、`theme.ts`、`themes/nsh-gallery/index.ts`、导出脚本）或键的增删要先跑 `theme:diff`，再看每一套主题下的演示。`theme:diff` 把每个改动键分成颜色、其余值、契约（键的增删）。
+只改颜色时，`check:theme`、`theme:diff` 足够。改了尺寸、材质、状态或动效，打开受影响的演示看结果。契约（`schema.ts`、`theme.ts`、`paradigm.ts`、`materials.ts`、`effects.ts`、`themes/nsh-gallery/index.ts`、导出脚本）或键的增删要先跑 `theme:diff`，再看每一套主题下的演示。`theme:diff` 把每个改动键分成颜色、其余值、契约（键的增删）。

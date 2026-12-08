@@ -1,7 +1,7 @@
 // A pressable: a region that owns its look and gets only the feedback of a press — the sink, the
 // pointer's hover and the keyboard's ring.
 
-import type { JSX, StyleProp, ViewStyle } from "nsh";
+import type { JSX, ViewStyle } from "nsh";
 import { split } from "nsh";
 import { Button as BaseButton, type ButtonProps as BaseButtonProps } from "nsh/base";
 
@@ -14,7 +14,7 @@ import {
   pressStretchOwnsPress,
   withoutPressTransform,
 } from "./lib/press-stretch";
-import { AsText, type Live, read } from "./lib/utils";
+import { AsText, joinClass, type Live, lookClasses, read } from "./lib/utils";
 
 /** Options of `pressableLook`. */
 interface PressableLookOptions {
@@ -59,61 +59,23 @@ export function Pressable(props: PressableProps) {
   ]);
   const look = pressableLook({ disabled: () => props.disabled, scale: () => props.scale });
   const stretch = pressStretch({ sink: () => props.scale ?? SINK });
-  // The page's ink, read where it is drawn: a bare Text is nsh's black.
-  const content = <AsText style={{ color: colors.foreground }}>{props.children}</AsText>;
+  // The page's ink, read where it is drawn: a bare Text is nsh's black. A class, so an app's
+  // `class` on the region inks the text too; a `style` color would sit over it.
+  const content = (
+    <AsText class={lookClasses({ color: colors.foreground }).class}>{props.children}</AsText>
+  );
   return (
     <BaseButton
       {...rest}
       {...pressStretchControl(stretch, props, look)}
-      class={props.class}
+      class={joinClass(look.class, props.class)}
       classList={props.classList}
     >
-      <PressStretchContent
-        stretch={stretch}
-        layout={contentLayout(props.style)}
-        layoutClass={contentLayoutClass(props.class)}
-      >
+      <PressStretchContent stretch={stretch} host={props.style} hostClass={props.class}>
         {content}
       </PressStretchContent>
     </BaseButton>
   );
-}
-
-/** The keys of a region's style that lay out its children, not the region itself. */
-const CONTENT_LAYOUT = [
-  "flexDirection",
-  "flexWrap",
-  "alignItems",
-  "justifyContent",
-  "alignContent",
-  "gap",
-  "rowGap",
-  "columnGap",
-] as const;
-
-/**
- * The layout of the stretch's counter-scaled wrapper: it fills the region and lays the children
- * out as the app's `style` lays out the region's, so a row stays a row with the stretch on.
- */
-function contentLayout(style: StyleProp<ViewStyle>): ViewStyle {
-  const layout: Record<string, unknown> = { flexGrow: 1, alignSelf: "stretch" };
-  const visit = (part: StyleProp<ViewStyle>) => {
-    if (Array.isArray(part)) for (const item of part) visit(item as StyleProp<ViewStyle>);
-    else if (part && typeof part === "object") {
-      for (const key of CONTENT_LAYOUT) if (key in part) layout[key] = (part as ViewStyle)[key];
-    }
-  };
-  visit(style);
-  return layout as ViewStyle;
-}
-
-/** The classes of a region's `class` that lay out its children: the same keys as `CONTENT_LAYOUT`. */
-const CONTENT_LAYOUT_CLASS =
-  /^(flex-(row|col)(-reverse)?|flex-(wrap|nowrap|wrap-reverse)|items-|justify-|content-|gap-)/;
-
-function contentLayoutClass(value: string | undefined): string | undefined {
-  const layout = value?.split(/\s+/).filter((name) => CONTENT_LAYOUT_CLASS.test(name));
-  return layout?.length ? layout.join(" ") : undefined;
 }
 
 /** How far a press sinks a pressable: less than a button's, since the region is bigger. */
@@ -126,15 +88,23 @@ const SINK = 0.98;
  * takes the lightest hover fill the theme has (a whisper of the text color); pressed it sinks to
  * `scale` (98% by default, none with reduced motion); with the keyboard on it,
  * `feedback.focusRing()`.
+ *
+ * The corner and the focus ring are `class` (so an app's `class`, which comes after, restyles
+ * them), the transition stays style, and the hover and press stay whole style props: NSH does not
+ * clear a `hover:` or `active:` class on the view the pointer left.
  */
 function pressableLook(o?: PressableLookOptions) {
   return {
+    get class(): string {
+      return [
+        lookClasses(restStyle()).class,
+        lookClasses(feedback.focusRing(), "focus-visible").class,
+      ]
+        .filter(Boolean)
+        .join(" ");
+    },
     get style(): ViewStyle {
-      return {
-        ...rounded(shape.control),
-        ...pressTransition("background-color"),
-        ...read(o?.style),
-      };
+      return { ...lookClasses(restStyle()).style, ...read(o?.style) };
     },
     get hoverStyle(): ViewStyle | undefined {
       return read(o?.disabled) ? undefined : feedback.hoverStyle();
@@ -146,8 +116,14 @@ function pressableLook(o?: PressableLookOptions) {
         feedback.pressOverlay > 0 ? { ...feedback.press("surface").activeStyle, ...sink } : sink;
       return pressStretchOwnsPress() ? withoutPressTransform(style) : style;
     },
-    get focusVisibleStyle(): ViewStyle {
-      return feedback.focusRing();
+    get focusVisibleStyle(): ViewStyle | undefined {
+      return lookClasses(feedback.focusRing()).style;
     },
   };
+}
+
+/** What the region wears at rest and while it changes state: the theme's control corner and the
+ * eased transition of the fill a hover and a press change. */
+function restStyle(): ViewStyle {
+  return { ...rounded(shape.control), ...pressTransition("background-color") };
 }

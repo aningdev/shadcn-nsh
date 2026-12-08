@@ -17,7 +17,7 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "@/packages/ui/menu";
-import { Toggle, ToggleGroup } from "@/packages/ui/toggle";
+import { Toggle, ToggleGroup, toggleLabel } from "@/packages/ui/toggle";
 import {
   Toolbar,
   ToolbarGroup,
@@ -130,7 +130,7 @@ function App() {
   // focus ring; its glyph muted until it is on. A command (undo, clear) is a `Button` in the
   // same look.
   const glyph = (text: string, active: () => boolean) => (
-    <Text style={{ ...labelInk(active()), fontWeight: "600" }}>{text}</Text>
+    <Text style={{ ...toggleLabel(), fontWeight: "600" }}>{text}</Text>
   );
 
   return (

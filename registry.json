@@ -6,7 +6,7 @@
       "name": "theme",
       "type": "registry:theme",
       "title": "Theme",
-      "description": "Theme v5 tokens (theme.json), agent design specification (DESIGN.md), and TypeScript runtime modules (lib/ui/{schema,materials,corners,effects,paradigm,base,preset,terminal-metrics,theme}.ts) with the theme reader's sections in lib/ui/runtime/.",
+      "description": "Theme v6 tokens (theme.json), agent design specification (DESIGN.md), and TypeScript runtime modules (lib/ui/{schema,materials,corners,effects,paradigm,base,preset,terminal-metrics,theme}.ts) with the theme reader's sections in lib/ui/runtime/. Covers the four foundation materials (vibrancy, liquid-glass, fluent-acrylic, fluent-mica), surface textures and the seven L1 paradigm axes.",
       "files": [
         {
           "path": "packages/theme/theme.json",
@@ -77,6 +77,11 @@
           "path": "packages/theme/runtime/colors.ts",
           "type": "registry:lib",
           "target": "lib/ui/runtime/colors.ts"
+        },
+        {
+          "path": "packages/theme/runtime/platform-chrome.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/runtime/platform-chrome.ts"
         },
         {
           "path": "packages/theme/runtime/metrics.ts",
@@ -470,7 +475,7 @@
       "title": "Popup",
       "description": "Shared popup surface, scrim backdrop, enter motion, list spacing and menu checkmark.",
       "dependencies": [],
-      "registryDependencies": ["icons", "motion", "surface", "theme"],
+      "registryDependencies": ["icons", "motion", "surface", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/lib/popup.tsx",
@@ -568,7 +573,7 @@
       "title": "Disclosure",
       "description": "The disclosure row and panel shared by `Accordion` and `Collapsible`.",
       "dependencies": [],
-      "registryDependencies": ["icons", "motion", "rows", "sizes", "theme"],
+      "registryDependencies": ["icons", "motion", "rows", "sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/lib/disclosure.tsx",
@@ -582,7 +587,7 @@
       "type": "registry:ui",
       "title": "Spinner",
       "description": "A turning ring: work going on.",
-      "registryDependencies": ["theme"],
+      "registryDependencies": ["theme", "utils"],
       "files": [
         {
           "path": "packages/ui/spinner.tsx",
@@ -616,6 +621,7 @@
         "motion",
         "press-stretch",
         "spinner",
+        "surface",
         "theme",
         "utils"
       ],
@@ -654,7 +660,7 @@
       "type": "registry:ui",
       "title": "Dialog",
       "description": "A card dialog: Trigger, Content, Title, Description, Footer and Close.",
-      "registryDependencies": ["button", "popup", "state", "theme", "utils"],
+      "registryDependencies": ["button", "motion", "popup", "state", "surface", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/dialog.tsx",
@@ -736,7 +742,16 @@
       "type": "registry:ui",
       "title": "Toolbar",
       "description": "An inset track of tools, with groups, hairline separators and an overflow menu.",
-      "registryDependencies": ["i18n", "icons", "menu", "state", "surface", "theme", "toggle"],
+      "registryDependencies": [
+        "i18n",
+        "icons",
+        "menu",
+        "state",
+        "surface",
+        "theme",
+        "toggle",
+        "utils"
+      ],
       "files": [
         {
           "path": "packages/ui/toolbar.tsx",
@@ -795,7 +810,6 @@
       "title": "OTP Input",
       "description": "One-time code cells that lift out of sunk wells as digits fill in.",
       "registryDependencies": [
-        "feedback",
         "field-edge",
         "field-look",
         "field-state",
@@ -837,7 +851,7 @@
       "type": "registry:ui",
       "title": "Tooltip",
       "description": "A popover-coloured hint bubble on any element's tooltip prop.",
-      "registryDependencies": ["button", "state", "theme", "utils"],
+      "registryDependencies": ["button", "state", "surface", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/tooltip.tsx",
@@ -865,7 +879,7 @@
       "type": "registry:ui",
       "title": "Sheet",
       "description": "A panel that slides in from an edge of the screen over a scrim.",
-      "registryDependencies": ["button", "i18n", "popup", "state", "theme", "utils"],
+      "registryDependencies": ["button", "i18n", "popup", "state", "surface", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/sheet.tsx",
@@ -879,7 +893,16 @@
       "type": "registry:ui",
       "title": "Toast",
       "description": "A raised banner, and a toaster: toast(), update and dismiss on nsh/base's queue.",
-      "registryDependencies": ["button", "i18n", "icons", "motion", "spinner", "theme", "utils"],
+      "registryDependencies": [
+        "button",
+        "i18n",
+        "icons",
+        "motion",
+        "spinner",
+        "surface",
+        "theme",
+        "utils"
+      ],
       "files": [
         {
           "path": "packages/ui/toast.tsx",
@@ -997,7 +1020,8 @@
         "icons",
         "motion",
         "sizes",
-        "theme"
+        "theme",
+        "utils"
       ],
       "files": [
         {
@@ -1039,7 +1063,15 @@
       "type": "registry:ui",
       "title": "Tabs",
       "description": "A pill track or underlined row with a traveling indicator.",
-      "registryDependencies": ["feedback", "haptics", "icons", "sizes", "theme", "utils"],
+      "registryDependencies": [
+        "feedback",
+        "haptics",
+        "icons",
+        "sizes",
+        "surface",
+        "theme",
+        "utils"
+      ],
       "files": [
         {
           "path": "packages/ui/tabs.tsx",
@@ -1053,7 +1085,7 @@
       "type": "registry:ui",
       "title": "Accordion",
       "description": "List rows that reveal panels with a turning chevron.",
-      "registryDependencies": ["disclosure", "rows", "sizes", "theme", "utils"],
+      "registryDependencies": ["disclosure", "feedback", "rows", "sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/accordion.tsx",
@@ -1081,7 +1113,7 @@
       "type": "registry:ui",
       "title": "Carousel",
       "description": "Snapping slides with round arrows and a traveling dot pill.",
-      "registryDependencies": ["feedback", "i18n", "icons", "motion", "theme", "utils"],
+      "registryDependencies": ["feedback", "i18n", "icons", "motion", "surface", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/carousel.tsx",
@@ -1165,7 +1197,15 @@
       "type": "registry:ui",
       "title": "Slider",
       "description": "A sunk rail with the theme's fill and a round thumb.",
-      "registryDependencies": ["feedback", "field-state", "haptics", "motion", "theme", "utils"],
+      "registryDependencies": [
+        "feedback",
+        "field-state",
+        "haptics",
+        "motion",
+        "surface",
+        "theme",
+        "utils"
+      ],
       "files": [
         {
           "path": "packages/ui/slider.tsx",
@@ -1273,7 +1313,7 @@
       "type": "registry:ui",
       "title": "Plot",
       "description": "Chart colors, grid, cross line and tooltip for nsh/base/plot.",
-      "registryDependencies": ["theme"],
+      "registryDependencies": ["surface", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/plot.tsx",
@@ -1378,6 +1418,7 @@
         "icons",
         "input-group",
         "popup",
+        "surface",
         "theme",
         "toggle",
         "tooltip",
@@ -1437,7 +1478,7 @@
       "type": "registry:ui",
       "title": "Field",
       "description": "A set of fields under a legend: labels, descriptions, separators, and errors read out.",
-      "registryDependencies": ["feedback", "field-state", "sizes", "theme"],
+      "registryDependencies": ["feedback", "field-state", "sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/field.tsx",
@@ -1479,7 +1520,7 @@
       "type": "registry:ui",
       "title": "Separator",
       "description": "A hairline across the content, or down a row.",
-      "registryDependencies": ["theme"],
+      "registryDependencies": ["theme", "utils"],
       "files": [
         {
           "path": "packages/ui/separator.tsx",
@@ -1493,7 +1534,7 @@
       "type": "registry:ui",
       "title": "Skeleton",
       "description": "The shape of content that is still coming: a block in the theme’s accent fill that breathes.",
-      "registryDependencies": ["theme"],
+      "registryDependencies": ["theme", "utils"],
       "files": [
         {
           "path": "packages/ui/skeleton.tsx",
@@ -1647,7 +1688,7 @@
       "type": "registry:ui",
       "title": "Attachment",
       "description": "A file, a picture or a link carried by a message: its media, its name, how it is doing, and what can be done to it.",
-      "registryDependencies": ["button", "sizes", "theme"],
+      "registryDependencies": ["button", "sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/attachment.tsx",
@@ -1661,7 +1702,7 @@
       "type": "registry:ui",
       "title": "MessageScroller",
       "description": "A conversation that keeps up with itself: new turns follow the newest message while you are at the end, and wait when you are not.",
-      "registryDependencies": ["button", "icons", "theme"],
+      "registryDependencies": ["button", "icons", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/message-scroller.tsx",
@@ -1703,7 +1744,7 @@
       "type": "registry:ui",
       "title": "SplitView",
       "description": "Columns of navigation stacks, with the column header and the sidebar button in the theme's look.",
-      "registryDependencies": ["icons", "theme", "tooltip"],
+      "registryDependencies": ["icons", "surface", "theme", "tooltip", "utils"],
       "files": [
         {
           "path": "packages/ui/split-view.tsx",
@@ -1768,7 +1809,7 @@
       "type": "registry:ui",
       "title": "RefreshIndicator",
       "description": "The round chip a pull to refresh draws over a scroll view, traveling in with the pull and spinning while it refreshes.",
-      "registryDependencies": ["icons", "spinner", "theme"],
+      "registryDependencies": ["icons", "spinner", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/refresh-indicator.tsx",
@@ -1782,7 +1823,7 @@
       "type": "registry:ui",
       "title": "TitleBar",
       "description": "The bar that drags a desktop window, the window buttons a frameless one draws for itself, and the edges that resize it.",
-      "registryDependencies": ["i18n", "icons", "motion", "theme"],
+      "registryDependencies": ["i18n", "icons", "motion", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/title-bar.tsx",

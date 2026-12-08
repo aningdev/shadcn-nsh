@@ -5,7 +5,7 @@
 import { alpha, iconSize } from "@shadcn-nsh/theme";
 import { Canvas, mount, signal, Text, View } from "nsh";
 
-import { Toggle, ToggleGroup } from "@/packages/ui/toggle";
+import { Toggle, ToggleGroup, toggleLabel } from "@/packages/ui/toggle";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { labelInk, sectionSurface, toolbarRule, toolbarTrack } from "./look";
@@ -94,7 +94,7 @@ function App() {
             >
               <Text
                 style={{
-                  ...labelInk(has(m.id)),
+                  ...toggleLabel(),
                   fontWeight: m.id === "bold" ? "800" : "500",
                   fontStyle: m.id === "italic" ? "italic" : "normal",
                   textDecorationLine: m.id === "underline" ? "underline" : "none",

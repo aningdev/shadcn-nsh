@@ -5,7 +5,7 @@ import { context, effect, platform, signal, split, Text, token, View } from "nsh
 
 import { CAPSULE_RADIUS, colors, rounded, tints, shape, stroke } from "../theme";
 import { density } from "./lib/sizes";
-import { AsText, joinClass, selectionClass } from "./lib/utils";
+import { AsText, joinClass, lookClasses, selectionClass } from "./lib/utils";
 
 /**
  * A bubble's fill: `default`, the accent's fill (what you send); `secondary`, the raised neutral
@@ -133,14 +133,15 @@ export function BubbleGroup(props: BubbleGroupProps) {
 export function BubbleContent(props: BubbleContentProps) {
   const variant = (): BubbleVariant => BubbleContext()?.variant() ?? "default";
   const [, rest] = split(props, ["selectable", "children", "class", "classList", "style"]);
+  const frame = () => lookClasses(bubbleLook.content(variant()));
   return (
     <View
       {...rest}
       selectable={props.selectable ?? true}
-      class={joinClass(selectionClass, props.class)}
+      class={joinClass(frame().class, joinClass(selectionClass, props.class))}
       classList={props.classList}
       style={[
-        bubbleLook.content(variant()),
+        frame().style,
         props.onPress === undefined ? null : bubbleLook.pressable,
         props.style ?? null,
       ]}
@@ -165,12 +166,13 @@ export function BubbleContent(props: BubbleContentProps) {
 export function BubbleText(props: BubbleTextProps) {
   const variant = (): BubbleVariant => BubbleContext()?.variant() ?? "default";
   const [, rest] = split(props, ["children", "class", "classList", "style"]);
+  const text = () => lookClasses(bubbleLook.text(variant()));
   return (
     <Text
       {...rest}
-      class={props.class}
+      class={joinClass(text().class, props.class)}
       classList={props.classList}
-      style={[bubbleLook.text(variant()), props.style ?? null]}
+      style={[text().style, props.style ?? null]}
     >
       {props.children}
     </Text>
@@ -189,15 +191,19 @@ export function BubbleReactions(props: BubbleReactionsProps) {
   // Tell the bubble which edge the row hangs off, again whenever `side` changes.
   const bubble = BubbleContext();
   effect(() => bubble?.hang(side()));
+  const look = () => lookClasses(bubbleLook.reactions(side(), align()));
+  const ink = () => lookClasses(bubbleLook.reactionText);
   return (
     <View
       {...rest}
-      class={props.class}
+      class={joinClass(look().class, props.class)}
       classList={props.classList}
       // Chrome, not words: a reaction stays out of the turn's selection.
-      style={[bubbleLook.reactions(side(), align()), { userSelect: "none" }, props.style ?? null]}
+      style={[look().style, { userSelect: "none" }, props.style ?? null]}
     >
-      <AsText style={bubbleLook.reactionText}>{props.children}</AsText>
+      <AsText class={ink().class} style={ink().style}>
+        {props.children}
+      </AsText>
     </View>
   );
 }

@@ -9,7 +9,7 @@ import { t } from "nsh/i18n";
 import { colors, feedback, font, rounded, shape, terminal } from "../theme";
 import { ChevronRight, Ellipsis, Icon } from "./lib/icons";
 import { motionClass } from "./lib/motion";
-import { AsText, joinClass } from "./lib/utils";
+import { AsText, joinClass, lookClasses } from "./lib/utils";
 
 /**
  * The breadcrumb's props. Besides a default name for the landmark, every `nsh` view prop passes
@@ -140,7 +140,7 @@ export function BreadcrumbLink(props: BreadcrumbLinkProps) {
       {...rest}
       class={joinClass(breadcrumbLook.linkClass, props.class)}
       classList={props.classList}
-      style={[breadcrumbLook.link, props.style ?? null]}
+      style={props.style ?? null}
       focusVisibleStyle={[breadcrumbLook.focusVisible, props.focusVisibleStyle ?? null]}
     >
       <AsText class={breadcrumbLook.linkTextClass} style={breadcrumbLook.linkText}>
@@ -157,7 +157,7 @@ export function BreadcrumbPage(props: BreadcrumbPageProps) {
     <Text
       {...rest}
       accessibilityState={{ current: "page", ...props.accessibilityState }}
-      class={props.class}
+      class={joinClass(breadcrumbLook.pageClass, props.class)}
       classList={props.classList}
       style={[breadcrumbLook.page, props.style ?? null]}
     >
@@ -216,8 +216,6 @@ interface BreadcrumbLook {
   /** A step's link (`BreadcrumbLink`): the `group` its label follows, its corners rounding the
    * keyboard's ring. */
   readonly linkClass: string;
-  /** A step's link: the same corners, in the theme's control radius. */
-  readonly link: ViewStyle;
   /** A step's link with the keyboard on it: the theme's focus ring. */
   readonly focusVisible: ViewStyle;
   /** A step's label (`BreadcrumbLink`'s text): the muted ink, the text color while the pointer is
@@ -226,18 +224,24 @@ interface BreadcrumbLook {
   /** A step's label: small and medium, its size the trail's. */
   readonly linkText: TextStyle;
   /** The page shown (`BreadcrumbPage`): the text color, where the trail ends. */
+  readonly pageClass: string;
+  /** The page shown: its type. */
   readonly page: TextStyle;
   /** A separator (`BreadcrumbSeparator`): the chevron's box, never shrunk by a tight row. */
   readonly separator: ViewStyle;
   /** A separator's chevron, in the muted ink. */
   readonly separatorIcon: { size: number; tint: string };
   /** A separator in the terminal, which draws no icons: `›` in the muted ink. */
+  readonly separatorGlyphClass: string;
+  /** That mark's size. */
   readonly separatorGlyph: TextStyle;
   /** The ellipsis (`BreadcrumbEllipsis`): a square that centers its mark. */
   readonly ellipsis: ViewStyle;
   /** The ellipsis's mark, in the muted ink. */
   readonly ellipsisIcon: { size: number; tint: string };
   /** The ellipsis in the terminal, which draws no icons: `…` in the muted ink. */
+  readonly ellipsisGlyphClass: string;
+  /** That mark's size. */
   readonly ellipsisGlyph: TextStyle;
 }
 
@@ -264,27 +268,27 @@ const breadcrumbLook: BreadcrumbLook = {
     return { flexDirection: "row", alignItems: "center", gap: partGap };
   },
   get linkClass(): string {
-    return `group ${motionClass("colors")}`;
-  },
-  get link(): ViewStyle {
-    return { ...rounded(shape.control) };
+    // The corners are the link's own class, so an app's `class` after it moves them. The ink is the
+    // link's too, inherited by its label: an app's `class` after it restyles it.
+    return joinClass(
+      `group text-muted-foreground ${motionClass("colors")}`,
+      lookClasses(rounded(shape.control)).class,
+    );
   },
   get focusVisible(): ViewStyle {
     return feedback.focusRing({ offset: 2 });
   },
   get linkTextClass(): string {
-    return `text-muted-foreground group-hover:text-foreground ${motionClass("colors")}`;
+    return `group-hover:text-foreground ${motionClass("colors")}`;
   },
   get linkText(): TextStyle {
     return { fontSize: font.size("body"), fontWeight: font.weight("label"), numberOfLines: 1 };
   },
+  get pageClass(): string {
+    return lookClasses({ color: colors.foreground }).class;
+  },
   get page(): TextStyle {
-    return {
-      fontSize: font.size("body"),
-      fontWeight: font.weight("body"),
-      color: colors.foreground,
-      numberOfLines: 1,
-    };
+    return { fontSize: font.size("body"), fontWeight: font.weight("body"), numberOfLines: 1 };
   },
   get separator(): ViewStyle {
     return {
@@ -298,8 +302,11 @@ const breadcrumbLook: BreadcrumbLook = {
   get separatorIcon() {
     return { size: chevronSide, tint: colors.mutedForeground };
   },
+  get separatorGlyphClass(): string {
+    return lookClasses({ color: colors.mutedForeground }).class;
+  },
   get separatorGlyph(): TextStyle {
-    return { fontSize: font.size("body"), color: colors.mutedForeground };
+    return { fontSize: font.size("body") };
   },
   get ellipsis(): ViewStyle {
     return {
@@ -313,8 +320,11 @@ const breadcrumbLook: BreadcrumbLook = {
   get ellipsisIcon() {
     return { size: ellipsisMark, tint: colors.mutedForeground };
   },
+  get ellipsisGlyphClass(): string {
+    return lookClasses({ color: colors.mutedForeground }).class;
+  },
   get ellipsisGlyph(): TextStyle {
-    return { fontSize: font.size("body"), color: colors.mutedForeground };
+    return { fontSize: font.size("body") };
   },
 };
 
@@ -366,10 +376,18 @@ function ellipsisIcon() {
 
 /** A separator where a terminal draws no icons: `›` in the muted ink. */
 function terminalSeparator() {
-  return <Text style={breadcrumbLook.separatorGlyph}>{`›`}</Text>;
+  return (
+    <Text class={breadcrumbLook.separatorGlyphClass} style={breadcrumbLook.separatorGlyph}>
+      {`›`}
+    </Text>
+  );
 }
 
 /** An ellipsis where a terminal draws no icons: `…` in the muted ink. */
 function terminalEllipsis() {
-  return <Text style={breadcrumbLook.ellipsisGlyph}>{`…`}</Text>;
+  return (
+    <Text class={breadcrumbLook.ellipsisGlyphClass} style={breadcrumbLook.ellipsisGlyph}>
+      {`…`}
+    </Text>
+  );
 }

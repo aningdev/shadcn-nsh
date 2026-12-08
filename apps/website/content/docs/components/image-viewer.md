@@ -75,10 +75,13 @@ const image = signal<ImageViewerImage | null>(null);
 
 <!-- api:ImageViewer -->
 
-| Prop      | Type                       | Default |
-| --------- | -------------------------- | ------- |
-| `image`   | `ImageViewerImage \| null` |         |
-| `onClose` | `() => void`               |         |
+| Prop           | Type                       | Default |
+| -------------- | -------------------------- | ------- |
+| `image`        | `ImageViewerImage \| null` |         |
+| `onClose`      | `() => void`               |         |
+| `groundClass`  | `string`                   |         |
+| `captionClass` | `string`                   |         |
+| `closeClass`   | `string`                   |         |
 
 <!-- /api -->
 

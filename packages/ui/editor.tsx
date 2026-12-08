@@ -12,13 +12,14 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { colors, control, font, surface, surfaceShadow } from "../theme";
+import { control, font, surface, surfaceShadow } from "../theme";
 import { buttonGlyph } from "./button";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group";
 import { fieldCorners, fieldEdgeWidths, fieldRestEdge } from "./lib/field-edge";
 import { ArrowDown, ArrowUp, Icon, Replace, ReplaceAll, X } from "./lib/icons";
 import { popupSurface } from "./lib/popup";
-import { mergeClasses } from "./lib/utils";
+import { BackdropLayer } from "./lib/surface";
+import { mergeClasses, joinClass, lookClasses } from "./lib/utils";
 import { Toggle } from "./toggle";
 import { tooltipBubble } from "./tooltip";
 
@@ -114,12 +115,13 @@ export type {
  */
 export function Editor(props: EditorProps) {
   const [, rest] = split(props, ["class", "classList", "style", "classes", "styles"]);
+  const frame = () => editorFrame();
   return (
     <BaseEditor
       {...rest}
-      class={props.class}
+      class={joinClass(frame().class, props.class)}
       classList={props.classList}
-      style={[editorFrame(), props.style ?? null]}
+      style={[frame().style, props.style ?? null]}
       classes={mergeClasses(editorClasses, props.classes)}
       styles={props.styles}
     />
@@ -176,6 +178,7 @@ export function EditorFindBar(props: EditorFindBarProps) {
       classList={props.classList}
       style={[{ ...popupSurface(), gap: 4 }, props.style ?? null]}
     >
+      <BackdropLayer look={() => surface("overlay")} corner={() => popupSurface()} />
       <InputGroup invalid={!!props.result?.error}>
         <InputGroupInput
           ref={(node: InputRef) => {
@@ -196,12 +199,12 @@ export function EditorFindBar(props: EditorFindBarProps) {
         />
         <InputGroupAddon align="inline-end">
           <Text
+            class="text-muted-foreground"
             style={{
               numberOfLines: 1,
               paddingHorizontal: 4,
               fontFamily: font.mono,
               fontSize: 11,
-              color: colors.mutedForeground,
               fontVariant: ["tabular-nums"],
             }}
           >
@@ -334,7 +337,7 @@ const editorClasses: EditorClasses = {
   searchMatch: "bg-warning/25",
   currentSearchMatch: "bg-warning/40",
   matchingBracket: "border-border",
-  indentGuide: "bg-border",
+  indentGuide: "bg-line",
   placeholder: "text-muted-foreground",
   diagnosticError: "text-destructive",
   diagnosticWarning: "text-warning",
@@ -343,7 +346,7 @@ const editorClasses: EditorClasses = {
   unnecessaryText: "text-muted-foreground",
   deprecatedText: "text-muted-foreground",
   whitespace: "text-muted-foreground/60",
-  ruler: "bg-border",
+  ruler: "bg-line",
 };
 
 /**
@@ -352,12 +355,13 @@ const editorClasses: EditorClasses = {
  * field has, so a file and a value look like the two kinds of field they are. Read where it is
  * used, so it follows the appearance and the theme; an app's `style` goes over it.
  */
-function editorFrame(): ViewStyle {
+function editorFrame(): { class: string; style: ViewStyle } {
   const field = control("field");
-  return {
+  const look = lookClasses({
     ...(field.ground ? { backgroundColor: field.ground } : {}),
     ...fieldEdgeWidths(field),
     ...fieldRestEdge(field, surfaceShadow("inset")),
     ...fieldCorners(field),
-  };
+  });
+  return { class: look.class, style: look.style ?? {} };
 }
