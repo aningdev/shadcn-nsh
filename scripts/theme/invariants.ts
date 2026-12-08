@@ -16,6 +16,7 @@ import {
   type TypeRole,
 } from "../../packages/theme/schema";
 import { resolveColour, sameColour, varsOf, type Rgb } from "./color";
+import { READABLE_BLUR, materialReadability } from "./contrast";
 
 export const ALLOWED_SPACING = new Set([4, 8, 12, 16, 24, 32]);
 
@@ -439,6 +440,18 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
   }
   if (presets.themeSwitch.kind === "none" && presets.themeSwitch.duration !== 0) {
     fail('motion.presets.themeSwitch.duration must be 0 when kind is "none"');
+  }
+
+  // 7a. Readability, computed: a reading panel must read on the no-GPU path and, unless it blurs
+  // enough to hide the backdrop, on its live path too (worst of pure black and pure white behind).
+  for (const mode of ["light", "dark"] as const) {
+    for (const m of materialReadability(entry, mode)) {
+      if (READING_ROLES.has(m.role) && !m.readable) {
+        fail(
+          `surfaces.${m.role}.${mode} material is not readable: fallback contrast ${m.fallback.toFixed(2)} (needs 4.5), live ${m.live.toFixed(2)} at blur ${m.blur} (needs 4.5 or blur >= ${READABLE_BLUR})`,
+        );
+      }
+    }
   }
 
   // 7. Materials: bounds, the no-GPU opacity floor of reading panels, and texture strength

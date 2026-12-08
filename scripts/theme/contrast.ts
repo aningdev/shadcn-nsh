@@ -1,3 +1,4 @@
+import { resolveMaterial } from "../../packages/theme/materials";
 /**
  * WCAG 2.2 contrast & fill-separation checks across all Theme v5 themes (`light` and `dark`).
  *
@@ -254,6 +255,70 @@ export function themePairs(entry: AppTheme, mode: Mode): Result[] {
   return results;
 }
 
+/** A material blurring at least this much (points) is read as live-blurred: the backdrop cannot show through legibly. */
+export const READABLE_BLUR = 12;
+
+export type MaterialReadability = {
+  theme: string;
+  mode: Mode;
+  role: SurfaceRole;
+  /** Tier-3 path (no GPU): the fill raised to `fallbackOpacity`, worst of pure black and pure white behind. */
+  fallback: number;
+  /** Live path: the fill at its own alpha, worst of pure black and pure white behind. */
+  live: number;
+  blur: number;
+  fallbackOpacity: number;
+  /** `fallback` >= 4.5 AND (`live` >= 4.5 OR blur >= `READABLE_BLUR`). */
+  readable: boolean;
+};
+
+const BLACK: Rgb = { r: 0, g: 0, b: 0, a: 1 };
+const WHITE: Rgb = { r: 255, g: 255, b: 255, a: 1 };
+
+function worstOver(fill: Rgb, alpha: number, ink: Rgb): number {
+  return Math.min(
+    ...[BLACK, WHITE].map((back) => {
+      const painted = parseColor(over(css({ ...fill, a: alpha }), css(back)));
+      return contrastRatio(parseColor(over(css(ink), css(painted))), painted);
+    }),
+  );
+}
+
+/**
+ * Readability of every material-bearing surface role in `mode`, computed from the compiled numbers
+ * (never hand-written). Mirrors `surface()`: the live alpha is the tint alpha (clamped to the fill's own
+ * alpha when that is lower), the Tier-3 alpha is the larger of the fill's alpha and `fallbackOpacity`.
+ */
+export function materialReadability(entry: AppTheme, mode: Mode): MaterialReadability[] {
+  const vars = varsFor(entry, mode);
+  const out: MaterialReadability[] = [];
+  for (const role of SURFACE_ROLES) {
+    const s = entry.spec.surfaces[role];
+    const merged: SurfaceLayer = { ...s, ...s[mode] };
+    if (!merged.material) continue;
+    const fill = resolveExprColor(merged.background, entry, mode, vars);
+    const ink = resolveExprColor(merged.foreground ?? "foreground", entry, mode, vars);
+    if (!fill || !ink) continue;
+    const resolved = resolveMaterial(merged.material, mode);
+    const own = fill.a ?? 1;
+    const liveAlpha = own < 0.999 ? Math.min(own, resolved.tintAlpha) : resolved.tintAlpha;
+    const fallbackAlpha = Math.max(own, resolved.fallbackOpacity);
+    const fallback = worstOver(fill, fallbackAlpha, ink);
+    const live = worstOver(fill, liveAlpha, ink);
+    out.push({
+      theme: entry.id,
+      mode,
+      role,
+      fallback,
+      live,
+      blur: resolved.blur,
+      fallbackOpacity: resolved.fallbackOpacity,
+      readable: fallback >= TEXT && (live >= TEXT || resolved.blur >= READABLE_BLUR),
+    });
+  }
+  return out;
+}
+
 export const fillFloor = 0.015;
 const fillPairs: [string, string][] = [
   ["accent", "background"],
@@ -364,6 +429,15 @@ export function checkContrast(themes?: readonly string[]): {
     );
   }
   const pool = themes ? ALL_THEMES.filter((t) => themes.includes(t.id)) : ALL_THEMES;
+  for (const entry of pool) {
+    for (const mode of modes) {
+      for (const m of materialReadability(entry, mode)) {
+        log.push(
+          `theme:contrast: ${m.theme} ${m.mode} surface.${m.role}: fallback ${m.fallback.toFixed(2)}, live ${m.live.toFixed(2)}, blur ${m.blur}, readable=${m.readable}`,
+        );
+      }
+    }
+  }
   const stale = pool.flatMap((t) =>
     (t.spec.meta?.contrastWaivers ?? [])
       .map((w) => ({ theme: t.id, ...w }))

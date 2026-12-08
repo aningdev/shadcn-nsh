@@ -228,6 +228,16 @@ describe("validateThemeInvariants", () => {
       expect.stringContaining("is liquid-glass clear"),
     );
 
+    // Computed readability: a thin blur over a faint tint cannot carry reading text on any backdrop.
+    const unreadable = patch({
+      surfaces: {
+        overlay: { material: { kind: "vibrancy", blur: 6, tintAlpha: 0.05, fallbackOpacity: 0.8 } },
+      },
+    });
+    expect(validateThemeInvariants(unreadable)).toContainEqual(
+      expect.stringContaining("material is not readable"),
+    );
+
     // The same material is fine on a non-reading role.
     const glass = patch({
       surfaces: { glass: { material: { kind: "liquid-glass", variant: "clear" } } },

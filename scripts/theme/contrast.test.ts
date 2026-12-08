@@ -5,7 +5,14 @@ import { describe, expect, test } from "bun:test";
 
 import { defineTheme, type ThemePatch } from "../../packages/theme/schema";
 import { ALL_THEMES, apple, nshGallery, shadcn } from "../../packages/theme/themes";
-import { exception, readFills, readResults, themeFills, themePairs } from "./contrast";
+import {
+  exception,
+  materialReadability,
+  readFills,
+  readResults,
+  themeFills,
+  themePairs,
+} from "./contrast";
 
 function patchTheme(overrides: Omit<ThemePatch, "id" | "label" | "extends">) {
   return defineTheme({
@@ -170,6 +177,38 @@ describe("themeFills", () => {
     expect(hit).toBeDefined();
     expect(hit!.pass).toBe(false);
     expect(hit!.deltaL).toBe(0);
+  });
+});
+
+describe("materialReadability", () => {
+  test("a faint blurred tint is not readable; a thick one is", () => {
+    const faint = patchTheme({
+      surfaces: {
+        overlay: { material: { kind: "vibrancy", blur: 6, tintAlpha: 0.05, fallbackOpacity: 0.8 } },
+      },
+    });
+    const faintOverlay = materialReadability(faint, "light").find((m) => m.role === "overlay")!;
+    expect(faintOverlay.live).toBeLessThan(4.5);
+    expect(faintOverlay.readable).toBe(false);
+
+    const thick = patchTheme({
+      surfaces: { overlay: { material: { kind: "vibrancy", variant: "thick" } } },
+    });
+    const thickOverlay = materialReadability(thick, "dark").find((m) => m.role === "overlay")!;
+    expect(thickOverlay.fallback).toBeGreaterThanOrEqual(4.5);
+    expect(thickOverlay.readable).toBe(true);
+  });
+
+  test("every reading-role material in every shipped theme is readable", () => {
+    for (const entry of ALL_THEMES) {
+      for (const mode of ["light", "dark"] as const) {
+        for (const m of materialReadability(entry, mode)) {
+          if (["overlay", "modal", "inverse"].includes(m.role)) {
+            expect(m.readable, `${entry.id} ${mode} ${m.role}`).toBe(true);
+          }
+        }
+      }
+    }
   });
 });
 
