@@ -11,7 +11,7 @@ import type {
   ViewRef,
   ViewStyle,
 } from "nsh";
-import { Clipboard, platform, reduceMotion, signal, split, Text, token, View } from "nsh";
+import { Clipboard, reduceMotion, signal, split, Text, token, View } from "nsh";
 import {
   type ColorChannel,
   ColorArea as BaseColorArea,
@@ -49,7 +49,7 @@ import { Check, ChevronDown, Copy, Icon, Pipette } from "./lib/icons";
 import { cssMotion } from "./lib/motion";
 import { MenuMark, menuIndicator, PopIn, popoverSurface } from "./lib/popup";
 import { useCopied } from "./lib/state";
-import { joinClass, type Live, lookClasses, read } from "./lib/utils";
+import { inkClass, joinClass, type Live, lookClasses, pointer, read } from "./lib/utils";
 import { menuItemLabel, menuItemLook, menuItemNote, menuItemSize, menuPopup } from "./menu";
 import { Picker } from "./select";
 
@@ -310,7 +310,7 @@ export function ColorCopy(props: {
     >
       {terminal ? (
         // structural: a terminal draws its mark as text, no icons.
-        <Text class={lookClasses({ color: colors.mutedForeground }).class}>
+        <Text class={inkClass(colors.mutedForeground)}>
           {copied() ? t("ui.copied") : t("ui.copy")}
         </Text>
       ) : (
@@ -347,9 +347,7 @@ export function ColorDropper(props: {
     >
       {terminal ? (
         // structural: a terminal draws its mark as text, no icons.
-        <Text class={lookClasses({ color: colors.mutedForeground }).class}>
-          {t("ui.colorPicker.dropperShort")}
-        </Text>
+        <Text class={inkClass(colors.mutedForeground)}>{t("ui.colorPicker.dropperShort")}</Text>
       ) : (
         <Icon icon={Pipette} size={16} tint={colors.mutedForeground} />
       )}
@@ -893,7 +891,7 @@ function colorTriggerChipLook(): { class?: string; style: ViewStyle } {
 
 /** The `%` after the opacity's field: quiet text inside the well, a Cell from the number in the terminal. */
 function percentLook(): { class: string; style: TextStyle } {
-  const ink = lookClasses({ color: colors.mutedForeground }).class;
+  const ink = inkClass(colors.mutedForeground);
   if (terminal) {
     return {
       class: ink,
@@ -1009,8 +1007,6 @@ const BLACK_INK_FROM = 0.36;
 
 /** The color a picker starts at, `nsh/base`'s own default (opaque black). */
 const DEFAULT_COLOR = "#000000ff"; // color: nsh/base's default color, not a theme role
-
-const pointer = platform.desktop;
 
 /** The thumbs' side and the sliders' tracks' height: 16 and 12 with a pointer, 22 and 14 on a touch screen. */
 // density: the picker's thumbs and tracks, 16 / 22 and 12 / 14; no theme's `slider.knob.size` or

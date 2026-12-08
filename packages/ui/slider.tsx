@@ -42,7 +42,7 @@ import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { motionClass } from "./lib/motion";
 import { MaterialLayer, classCornerStyle } from "./lib/surface";
-import { joinClass, lookClasses } from "./lib/utils";
+import { inkClass, joinClass, lookClasses } from "./lib/utils";
 
 /**
  * `nsh/base`'s Slider on the theme's slider recipe, with `sliderFill` for a run of your own.
@@ -299,7 +299,7 @@ function sliderLook(o: SliderLookOptions) {
         .join(" ");
     },
     get rangeStyle(): ViewStyle {
-      return lookClasses(accentFill(o.vertical())).style ?? {};
+      return lookClasses(accentFill(o.vertical())).rest ?? {};
     },
     // The keyboard's ring on the thumb that has the focus (`focus-visible:`:
     // not after a press or a drag).
@@ -354,7 +354,7 @@ function sliderLook(o: SliderLookOptions) {
         .join(" ");
     },
     get thumbStyle(): ViewStyle {
-      return lookClasses(thumbPaint()).style ?? {};
+      return lookClasses(thumbPaint()).rest ?? {};
     },
   };
 }
@@ -421,8 +421,7 @@ export function sliderFill(from: number, to: number, vertical = false): ViewStyl
 const sliderValueClass = "w-[42px] text-right font-mono text-[11px] leading-none";
 
 /** The value label's ink: the soft text color, at `feedback.passive.valueOpacity`. */
-const sliderValueInk = () =>
-  lookClasses({ color: alpha(colors.foreground, feedback.passive.valueOpacity) }).class;
+const sliderValueInk = () => inkClass(alpha(colors.foreground, feedback.passive.valueOpacity));
 
 /**
  * The `fill` finish's color and edge. A vertical rail turns the theme's gradient a quarter turn. A

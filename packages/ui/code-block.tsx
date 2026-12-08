@@ -144,7 +144,7 @@ export function CodeBlock(props: CodeBlockProps) {
             {...rest}
             class={joinClass(look().class, props.class)}
             classList={props.classList}
-            style={[look().style, props.style ?? null]}
+            style={[look().rest, props.style ?? null]}
           >
             {props.children}
           </View>
@@ -164,7 +164,7 @@ export function CodeBlockHeader(props: CodeBlockHeaderProps) {
       {...rest}
       class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[look().style, props.style ?? null]}
+      style={[look().rest, props.style ?? null]}
     >
       {props.children}
     </View>
@@ -181,7 +181,7 @@ export function CodeBlockTitle(props: CodeBlockTitleProps) {
       {...rest}
       class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[look().style, props.style ?? null]}
+      style={[look().rest, props.style ?? null]}
     >
       {props.children}
     </Text>
@@ -299,7 +299,7 @@ export function CodeBlockContent(props: CodeBlockContentProps) {
         // The same tint every field and every selectable surface of the library gives its
         // selection, so a copied passage looks the same wherever it was taken.
         class={joinClass(selectionClass, look().class)}
-        style={[look().style, column()]}
+        style={[look().rest, column()]}
       >
         {/* Read where it is drawn, so a new `language` or string child redraws the block. */}
         {(() => {
@@ -404,19 +404,19 @@ export function CodeBlockLine(props: CodeBlockLineProps) {
       {...rest}
       class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[look().style, props.style ?? null]}
+      style={[look().rest, props.style ?? null]}
     >
       {lines?.numbered ? (
-        <Text class={gutter().class} style={gutter().style}>
+        <Text class={gutter().class} style={gutter().rest}>
           {props.lineNumber ?? number}
         </Text>
       ) : null}
       {marked() ? (
-        <Text class={marker().class} style={marker().style}>
+        <Text class={marker().class} style={marker().rest}>
           {variant() === "added" ? "+" : "−"}
         </Text>
       ) : null}
-      <AsText class={code().class} style={code().style}>
+      <AsText class={code().class} style={code().rest}>
         {props.children}
       </AsText>
     </View>
@@ -437,9 +437,9 @@ export function CodeBlockFooter(props: CodeBlockFooterProps) {
       {...rest}
       class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[look().style, props.style ?? null]}
+      style={[look().rest, props.style ?? null]}
     >
-      <AsText class={text().class} style={text().style}>
+      <AsText class={text().class} style={text().rest}>
         {props.children}
       </AsText>
     </View>

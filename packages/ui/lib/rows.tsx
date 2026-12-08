@@ -1,7 +1,7 @@
 import type { ViewStyle } from "nsh";
 // between rows, whose hover fill bleeds past the content.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
-import { platform, Text, View } from "nsh";
+import { Text, View } from "nsh";
 
 import {
   colors,
@@ -17,9 +17,7 @@ import {
 // What a list's rows look like: a row that is a control, its label and detail, and the hairline
 import { disabledStyle } from "./feedback";
 import { controlSize } from "./sizes";
-import { type Live, lookClasses, read } from "./utils";
-
-const pointer = platform.desktop;
+import { inkClass, type Live, lookClasses, pointer, read } from "./utils";
 
 /** How far a row's hover fill reaches past its content on each side, and its
  * corners: none in the terminal, where a negative margin rounds away but
@@ -148,7 +146,7 @@ export function RowLabel(props: { label: string; detail?: string; strong?: boole
       }
     >
       <Text
-        class={lookClasses({ color: colors.foreground }).class}
+        class={inkClass(colors.foreground)}
         style={{
           minWidth: terminal ? LABEL_WIDTH + TERMINAL_GAP : undefined,
           // The gap is the label's own end padding, so a label longer than its column still keeps
@@ -165,7 +163,7 @@ export function RowLabel(props: { label: string; detail?: string; strong?: boole
         {/* It wraps rather than lose its end to `…`. Beside the label in a terminal:
             with less than DETAIL_WIDTH beside it, it goes under the label, as elsewhere. */}
         <Text
-          class={lookClasses({ color: colors.mutedForeground }).class}
+          class={inkClass(colors.mutedForeground)}
           style={{
             flexShrink: 1,
             ...(terminal ? { flexGrow: 1, flexBasis: DETAIL_WIDTH } : {}),

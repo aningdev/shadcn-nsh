@@ -76,6 +76,15 @@ export function pressTransition(also?: string): ViewStyle {
   };
 }
 
+/**
+ * The transition a button's press and its states share: the properties they change (the fill, the
+ * edge, the shadow and the opacity) eased over the theme's `motion.state`, with the press's sink.
+ * `Button`, `Toggle` and a `Pagination` item all wear it.
+ */
+export function buttonStateTransition(): ViewStyle {
+  return pressTransition("background-color, border-color, box-shadow, opacity");
+}
+
 /** Options of `pressSink`. */
 export interface PressSinkOptions {
   /** How far this press sinks, over the theme's: an app's own depth (a big picture at 80%). */

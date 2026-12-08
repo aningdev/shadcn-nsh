@@ -63,7 +63,7 @@ export function Empty(props: EmptyProps) {
       selectable={props.selectable ?? true}
       class={joinClass(joinClass(selectionClass, look().class), props.class)}
       classList={props.classList}
-      style={[look().style, props.style ?? null]}
+      style={[look().rest, props.style ?? null]}
     >
       {props.children}
     </View>
@@ -79,7 +79,7 @@ export function EmptyHeader(props: EmptyHeaderProps) {
       {...rest}
       class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[look().style, props.style ?? null]}
+      style={[look().rest, props.style ?? null]}
     >
       {props.children}
     </View>
@@ -99,7 +99,7 @@ export function EmptyMedia(props: EmptyMediaProps) {
       {...rest}
       class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[look().style, props.style ?? null]}
+      style={[look().rest, props.style ?? null]}
     >
       {props.children}
     </View>
@@ -124,7 +124,7 @@ export function EmptyTitle(props: EmptyTitleProps) {
       accessibilityLevel={own.accessibilityLevel ?? 2}
       class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[look().style, props.style ?? null]}
+      style={[look().rest, props.style ?? null]}
     >
       {props.children}
     </Text>
@@ -140,7 +140,7 @@ export function EmptyDescription(props: EmptyDescriptionProps) {
       {...rest}
       class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[look().style, props.style ?? null]}
+      style={[look().rest, props.style ?? null]}
     >
       {props.children}
     </Text>
@@ -156,7 +156,7 @@ export function EmptyContent(props: EmptyContentProps) {
       {...rest}
       class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[look().style, props.style ?? null]}
+      style={[look().rest, props.style ?? null]}
     >
       {props.children}
     </View>

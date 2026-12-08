@@ -20,7 +20,7 @@ export type { DiffViewRef } from "nsh/base";
 import { alpha, colors, isDark, terminal, toneColor, type Tone } from "../theme";
 import { Button, buttonGlyph, buttonLabel, type ButtonVariant } from "./button";
 import { Check, Icon, Undo2, type IconNode } from "./lib/icons";
-import { type Live, joinClass, read, lookClasses } from "./lib/utils";
+import { inkClass, joinClass, lookClasses, read, type Live } from "./lib/utils";
 
 /** Theme layer on `nsh/base` DiffView. Diffing stays in base. */
 export type DiffViewProps = BaseDiffViewProps;
@@ -155,10 +155,10 @@ function diffViewClasses(): DiffViewClasses {
       return lookClasses({ backgroundColor: alpha(colors.destructive, 0.28) }).class;
     },
     get indicatorAdded() {
-      return lookClasses({ color: colors.success }).class;
+      return inkClass(colors.success);
     },
     get indicatorDeleted() {
-      return lookClasses({ color: colors.destructive }).class;
+      return inkClass(colors.destructive);
     },
   };
 }

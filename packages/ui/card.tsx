@@ -71,7 +71,7 @@ export function Card(props: CardProps) {
       {...rest}
       look={surface("card")}
       class={joinClass(joinClass(face()?.class, skin().class), props.class)}
-      style={[face()?.style ?? null, skin().style, props.style ?? null]}
+      style={[face()?.rest ?? null, skin().rest, props.style ?? null]}
       hoverStyle={props.hoverStyle}
     >
       {kids}
@@ -104,7 +104,7 @@ export function CardTitle(props: CardTitleProps) {
       role={own.role ?? "header"}
       accessibilityLevel={own.accessibilityLevel ?? 2}
       class={joinClass(look().class, props.class)}
-      style={[look().style, props.style ?? null]}
+      style={[look().rest, props.style ?? null]}
     >
       {props.children}
     </Text>
@@ -119,7 +119,7 @@ export function CardDescription(props: CardDescriptionProps) {
     <Text
       {...rest}
       class={joinClass(look().class, props.class)}
-      style={[look().style, props.style ?? null]}
+      style={[look().rest, props.style ?? null]}
     >
       {props.children}
     </Text>

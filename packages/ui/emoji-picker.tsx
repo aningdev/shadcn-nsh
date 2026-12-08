@@ -35,7 +35,7 @@ import {
   type IconNode,
 } from "./lib/icons";
 import { compactSinkClass, motionClass } from "./lib/motion";
-import { joinClass, lookClasses } from "./lib/utils";
+import { inkClass, joinClass, lookClasses } from "./lib/utils";
 import { tooltipBubble } from "./tooltip";
 
 /** An emoji as the picker hands it over (`onSelect`, `renderItem`), from `nsh/base`. */
@@ -70,7 +70,7 @@ export function EmojiHeading(props: {
   return (
     <Text
       {...rest}
-      class={joinClass(lookClasses({ color: colors.mutedForeground }).class, props.class)}
+      class={joinClass(inkClass(colors.mutedForeground), props.class)}
       classList={props.classList}
       style={[
         {
@@ -232,7 +232,7 @@ export function EmojiPreview(props: {
       <If
         when={props.entry}
         else={
-          <Text class={lookClasses({ color: colors.faint }).class} style={{ fontSize: 12 }}>
+          <Text class={inkClass(colors.faint)} style={{ fontSize: 12 }}>
             {props.hint}
           </Text>
         }
@@ -242,7 +242,7 @@ export function EmojiPreview(props: {
             <Text style={{ fontSize: 26 }}>{entry().emoji}</Text>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text
-                class={lookClasses({ color: colors.foreground }).class}
+                class={inkClass(colors.foreground)}
                 style={{
                   numberOfLines: 1,
                   fontSize: 13,
@@ -251,10 +251,7 @@ export function EmojiPreview(props: {
               >
                 {capitalized(entry().label)}
               </Text>
-              <Text
-                class={lookClasses({ color: colors.faint }).class}
-                style={{ numberOfLines: 1, fontSize: 11.5 }}
-              >
+              <Text class={inkClass(colors.faint)} style={{ numberOfLines: 1, fontSize: 11.5 }}>
                 {emojiGroups.find((g) => g.id === entry().group)?.label()}
               </Text>
             </View>
@@ -368,17 +365,14 @@ export function EmojiPanel(props: {
           }}
         >
           <Text style={{ fontSize: 28 }}>🔍</Text>
-          <Text
-            class={lookClasses({ color: colors.mutedForeground }).class}
-            style={{ fontSize: 13 }}
-          >
+          <Text class={inkClass(colors.mutedForeground)} style={{ fontSize: 13 }}>
             {t("ui.emojiPicker.empty")}
           </Text>
         </View>
       }
       loading={
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-          <Text class={lookClasses({ color: colors.faint }).class} style={{ fontSize: 13 }}>
+          <Text class={inkClass(colors.faint)} style={{ fontSize: 13 }}>
             {t("ui.emojiPicker.loading")}
           </Text>
         </View>

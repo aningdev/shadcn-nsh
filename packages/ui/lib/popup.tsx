@@ -29,7 +29,7 @@ export interface DialogTextLook {
   /** The ink, as a class. */
   class: string;
   /** The type and the layout. */
-  style: TextStyle | undefined;
+  rest: TextStyle | undefined;
 }
 
 /** A card dialog's title: NSH Gallery's 17 points with a pointer, 20 on a touch screen, in the title role. */

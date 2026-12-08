@@ -371,12 +371,8 @@ const DECORATIVE: Readonly<Record<DecorativeMaterialId, PresetDef>> = {
 /** The decorative preset ids, in the order a gallery lists them. */
 export const DECORATIVE_MATERIALS = Object.keys(DECORATIVE) as readonly DecorativeMaterialId[];
 
-export function isDecorativeMaterial(value: unknown): value is DecorativeMaterialId {
-  return typeof value === "string" && Object.hasOwn(DECORATIVE, value);
-}
-
 /** The system presets, `<family>/<tier>`: the numbers of the platform's own materials. */
-export const MATERIAL_PRESETS: Readonly<Record<MaterialPresetId, PresetDef>> = {
+const MATERIAL_PRESETS: Readonly<Record<MaterialPresetId, PresetDef>> = {
   "vibrancy/ultraThin": vibrancy("ultraThin", 12, 1.6, [0.3, 0.25], 0.8),
   "vibrancy/thin": vibrancy("thin", 16, 1.7, [0.45, 0.4], 0.84),
   "vibrancy/regular": vibrancy("regular", 24, 1.8, [0.6, 0.55], 0.88),
@@ -411,15 +407,7 @@ export const MATERIAL_PRESETS: Readonly<Record<MaterialPresetId, PresetDef>> = {
   ...DECORATIVE,
 };
 
-/** The preset a paradigm family or a bare family name starts from. */
-export const DEFAULT_PRESET = {
-  vibrancy: "vibrancy/regular",
-  "liquid-glass": "liquid-glass/regular",
-  "fluent-acrylic": "fluent-acrylic/regular",
-  "fluent-mica": "fluent-mica/base",
-} as const satisfies Record<string, MaterialPresetId>;
-
-export function isMaterialPresetId(value: unknown): value is MaterialPresetId {
+function isMaterialPresetId(value: unknown): value is MaterialPresetId {
   return typeof value === "string" && Object.hasOwn(MATERIAL_PRESETS, value);
 }
 
@@ -602,7 +590,7 @@ export function resolveMaterial(material: SurfaceMaterial, mode: Mode): Resolved
 export const READABLE_BLUR = 12;
 
 /** WCAG text contrast a reading material must reach. */
-export const READABLE_TEXT = 4.5;
+const READABLE_TEXT = 4.5;
 
 /** How readable a preset is, computed from its channels (never written by hand). */
 export interface PresetReadability {

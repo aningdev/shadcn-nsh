@@ -14,7 +14,7 @@ import {
   pressStretchOwnsPress,
   withoutPressTransform,
 } from "./lib/press-stretch";
-import { AsText, joinClass, type Live, lookClasses, read } from "./lib/utils";
+import { AsText, inkClass, joinClass, lookClasses, read, type Live } from "./lib/utils";
 
 /** Options of `pressableLook`. */
 interface PressableLookOptions {
@@ -61,9 +61,7 @@ export function Pressable(props: PressableProps) {
   const stretch = pressStretch({ sink: () => props.scale ?? SINK });
   // The page's ink, read where it is drawn: a bare Text is nsh's black. A class, so an app's
   // `class` on the region inks the text too; a `style` color would sit over it.
-  const content = (
-    <AsText class={lookClasses({ color: colors.foreground }).class}>{props.children}</AsText>
-  );
+  const content = <AsText class={inkClass(colors.foreground)}>{props.children}</AsText>;
   return (
     <BaseButton
       {...rest}
@@ -104,7 +102,7 @@ function pressableLook(o?: PressableLookOptions) {
         .join(" ");
     },
     get style(): ViewStyle {
-      return { ...lookClasses(restStyle()).style, ...read(o?.style) };
+      return { ...lookClasses(restStyle()).rest, ...read(o?.style) };
     },
     get hoverStyle(): ViewStyle | undefined {
       return read(o?.disabled) ? undefined : feedback.hoverStyle();
@@ -117,7 +115,7 @@ function pressableLook(o?: PressableLookOptions) {
       return pressStretchOwnsPress() ? withoutPressTransform(style) : style;
     },
     get focusVisibleStyle(): ViewStyle | undefined {
-      return lookClasses(feedback.focusRing()).style;
+      return lookClasses(feedback.focusRing()).rest;
     },
   };
 }

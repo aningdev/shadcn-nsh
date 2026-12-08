@@ -9,7 +9,7 @@ import { alpha, colors, feedback, font } from "../theme";
 import { pressedClass } from "./lib/feedback";
 import { ExternalLink, Icon } from "./lib/icons";
 import { motionClass } from "./lib/motion";
-import { joinClass, lookClasses } from "./lib/utils";
+import { inkClass, joinClass, lookClasses } from "./lib/utils";
 
 /**
  * `nsh/base`'s Link in the look of `linkLook` with `LinkText` for a string child.
@@ -124,7 +124,7 @@ function linkLook(o: LinkState & { inline?: boolean }) {
     get class(): string {
       return [
         "group flex-row items-center gap-1 rounded-(--radius-md)",
-        lookClasses({ color: linkColor(o) }).class,
+        inkClass(linkColor(o)),
         pressedClass(),
         colorTransition(),
         o.inline ? "align-text-bottom" : "self-start",

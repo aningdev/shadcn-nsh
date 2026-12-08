@@ -3,7 +3,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { InputStyle, KeyboardAppearance, ViewStyle } from "nsh";
-import { platform, reduceMotion } from "nsh";
+import { reduceMotion } from "nsh";
 
 import {
   colors,
@@ -23,7 +23,7 @@ import {
 import { disabledClass, disabledFace, disabledFade } from "./feedback";
 import {
   type EdgeFocus,
-  edgeClass,
+  wellEdgeClasses,
   fieldCornerClass,
   fieldCorners,
   fieldDrawn,
@@ -39,7 +39,7 @@ import {
   fieldShade,
 } from "./field-edge";
 import { cssMotion } from "./motion";
-import { type Live, lookClasses, read } from "./utils";
+import { inkClass, type Live, lookClasses, pointer, read } from "./utils";
 
 /**
  * A field's fade while it cannot be used, as a class: none where the theme turns the box over to
@@ -74,8 +74,6 @@ export function buttonTriggerEdge(color: string): ViewStyle {
 }
 
 // `fieldLook` is the well; the recipe is `control("field")`.
-
-const pointer = platform.desktop;
 
 /**
  * A text field's sizes, shared by every single-line field and picker
@@ -156,14 +154,14 @@ function fieldFlags(o: FieldLookOptions | undefined) {
  */
 function fieldEdge(o: FieldLookOptions | undefined): string {
   const { invalid, ghost, disabled, flat } = fieldFlags(o);
-  if (invalid) return edgeClass({ rest: "border-destructive", invalid });
-  if (ghost) return edgeClass({ rest: "border-transparent" });
+  if (invalid) return wellEdgeClasses({ rest: "border-destructive", invalid });
+  if (ghost) return wellEdgeClasses({ rest: "border-transparent" });
   if (disabled && feedback.disabled.replaceFace) {
-    return edgeClass({ rest: "border-transparent" });
+    return wellEdgeClasses({ rest: "border-transparent" });
   }
   return flat
-    ? edgeClass({ rest: "border-line" })
-    : edgeClass({ rest: "border-input", hover: true });
+    ? wellEdgeClasses({ rest: "border-line" })
+    : wellEdgeClasses({ rest: "border-input", hover: true });
 }
 
 /**
@@ -249,6 +247,9 @@ export function fieldFrame(o: FieldLookOptions | undefined): ViewStyle {
  */
 export function fieldLook(o?: FieldLookOptions) {
   const state: EdgeFocus = o?.focusState ?? "focus-within";
+  // The focus edge's remainder: the same style whether the ring follows the field or what is in it.
+  const focusRest = (): ViewStyle =>
+    terminal ? fieldFocus(o) : (lookClasses(fieldFocus(o), state).rest ?? {});
   return {
     get class(): string {
       const frame = terminal ? fieldEdge(o) : lookClasses(fieldFrame(o)).class;
@@ -260,7 +261,7 @@ export function fieldLook(o?: FieldLookOptions) {
       return {
         flexDirection: "row",
         alignItems: read(o?.multiline) ? "flex-start" : "center",
-        ...(terminal ? fieldFrame(o) : lookClasses(fieldFrame(o)).style),
+        ...(terminal ? fieldFrame(o) : lookClasses(fieldFrame(o)).rest),
         ...read(o?.style),
       };
     },
@@ -275,14 +276,14 @@ export function fieldLook(o?: FieldLookOptions) {
       return { backgroundColor: hoverGround, ...edge };
     },
     get focusStyle(): ViewStyle {
-      return terminal ? fieldFocus(o) : (lookClasses(fieldFocus(o), state).style ?? {});
+      return focusRest();
     },
     get focusWithinStyle(): ViewStyle {
-      return terminal ? fieldFocus(o) : (lookClasses(fieldFocus(o), state).style ?? {});
+      return focusRest();
     },
     get disabledStyle(): ViewStyle {
       // A box drawn over to the disabled brushes dims nothing: its fill and its ink are the theme's.
-      return lookClasses(disabledFade(), "disabled").style ?? {};
+      return lookClasses(disabledFade(), "disabled").rest ?? {};
     },
   };
 }
@@ -316,7 +317,7 @@ export function keyboardAppearance(): KeyboardAppearance {
  */
 export function fieldTextClass(o?: FieldTextOptions): string {
   const ink = o?.disabled && feedback.disabled.replaceFace ? feedback.disabled.ink : null;
-  return lookClasses({ color: ink ?? colors.foreground }).class;
+  return inkClass(ink ?? colors.foreground);
 }
 
 /**
@@ -381,7 +382,7 @@ export function timeFieldClass(): string {
     fieldCornerClass(field),
     "items-center",
     fieldEdgeClass(field),
-    edgeClass({ rest: "border-input", hover: true, hoverVariant: "enabled:hover" }),
+    wellEdgeClasses({ rest: "border-input", hover: true, hoverVariant: "enabled:hover" }),
   ].join(" ");
 }
 

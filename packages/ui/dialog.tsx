@@ -38,7 +38,7 @@ import { createBlurEnter } from "./lib/motion";
 import { backdrop, dialogText, dialogTitle } from "./lib/popup";
 import { createOpenState, type OpenState } from "./lib/state";
 import { SurfaceFrame } from "./lib/surface";
-import { AsText, joinClass, lookClasses } from "./lib/utils";
+import { AsText, joinClass, lookClasses, pointer } from "./lib/utils";
 
 /** Why a dialog's open state changed (`onOpenChange`'s `reason`): `nsh/base`'s reasons, under this part's name. */
 export type DialogOpenChangeReason = Parameters<
@@ -257,7 +257,7 @@ export function DialogContent(props: DialogContentProps) {
             look={cardSurface(surface("modal"), splitStyle(props.style).card)}
             class={joinClass(card().class, props.class)}
             style={[
-              card().style,
+              card().rest,
               splitStyle(props.style).card,
               terminal ? null : entrance.style,
               blur.style,
@@ -292,7 +292,7 @@ export function DialogTitle(props: DialogTextProps) {
       accessibilityLevel={own.accessibilityLevel ?? 2}
       class={joinClass(dialogTitle().class, props.class)}
       classList={props.classList}
-      style={[dialogTitle().style, props.style ?? null]}
+      style={[dialogTitle().rest, props.style ?? null]}
     >
       {props.children}
     </AsText>
@@ -307,7 +307,7 @@ export function DialogDescription(props: DialogTextProps) {
       {...rest}
       class={joinClass(dialogText().class, props.class)}
       classList={props.classList}
-      style={[dialogText().style, props.style ?? null]}
+      style={[dialogText().rest, props.style ?? null]}
     >
       {props.children}
     </AsText>
@@ -370,7 +370,7 @@ export function dialogPage(fill: ViewStyle["backgroundColor"] = colors.backgroun
   /** Where the page fills its box. */
   style: ViewStyle | undefined;
 } {
-  return lookClasses({
+  const page = lookClasses({
     flex: 1,
     margin: 0,
     // Over a card's width and height cap, when this is passed as `style` to the card's dialog.
@@ -385,13 +385,10 @@ export function dialogPage(fill: ViewStyle["backgroundColor"] = colors.backgroun
     boxShadow: "none",
     ...(terminal ? {} : { backgroundColor: fill }),
   });
+  return { class: page.class, style: page.rest };
 }
 
 // Private helpers
-
-/** Whether the screen has a pointer: a dialog's footer sits at the trailing edge with one, and its
- * card is drawn across a narrower width than a touch screen's. */
-const pointer = platform.desktop;
 
 /** A card's width where the app gives none: 360 points with a pointer, 320 on a touch screen
  * (upstream's dialog demo, `el-dialog`; never wider than 90% of the window).

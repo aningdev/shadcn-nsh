@@ -67,22 +67,22 @@ export function Marker(props: MarkerProps) {
         class={joinClass(root().class, props.class)}
         classList={props.classList}
         style={[
-          root().style,
+          root().rest,
           markerLook.root(variant()),
           interactive() ? markerLook.pressable : null,
           props.style ?? null,
         ]}
       >
         <If when={variant() === "separator"}>
-          <View class={rule().class} style={rule().style} />
+          <View class={rule().class} style={rule().rest} />
         </If>
         {/* Read once, where the children go: what they build sees the marker's variant only
             inside its provider. */}
-        <AsText class={content().class} style={content().style}>
+        <AsText class={content().class} style={content().rest}>
           {props.children}
         </AsText>
         <If when={variant() === "separator"}>
-          <View class={rule().class} style={rule().style} />
+          <View class={rule().class} style={rule().rest} />
         </If>
       </View>
     </MarkerContext.Provider>
@@ -134,7 +134,7 @@ export function MarkerContent(props: MarkerContentProps) {
       class={joinClass(content().class, props.class)}
       classList={props.classList}
       style={[
-        content().style,
+        content().rest,
         interactive() ? { textDecorationLine: "underline" } : null,
         props.style ?? null,
       ]}

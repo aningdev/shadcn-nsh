@@ -182,7 +182,7 @@ function inputLook(o?: FieldLookOptions) {
       // A lone input is its own well: the text takes no `flex`, which a field's text has for the
       // parts beside it.
       return {
-        ...(terminal ? fieldFrame(o) : lookClasses(fieldFrame(o)).style),
+        ...(terminal ? fieldFrame(o) : lookClasses(fieldFrame(o)).rest),
         ...text(),
         flex: undefined,
         ...read(o?.style),

@@ -226,7 +226,7 @@ export function SheetContent(props: SheetContentProps) {
       grabber={props.grabber ?? side() === "bottom"}
       grabberAccessibilityLabel={props.grabberAccessibilityLabel ?? t("ui.sheet.grabber")}
       grabberClass={joinClass(grabber().class, props.grabberClass)}
-      grabberStyle={[grabber().style, props.grabberStyle ?? null]}
+      grabberStyle={[grabber().rest, props.grabberStyle ?? null]}
       accessibilityLabel={props.accessibilityLabel ?? ctx.title() ?? undefined}
       open={ctx.open()}
       onOpenChange={({ open, reason }) => ctx.setOpen(open, reason)}
@@ -236,7 +236,7 @@ export function SheetContent(props: SheetContentProps) {
       backdropClass={joinClass(lookClasses(backdrop()).class, props.backdropClass)}
       backdropStyle={props.backdropStyle}
       popupClass={panelClass()}
-      popupStyle={[panel().style, props.popupStyle ?? null]}
+      popupStyle={[panel().rest, props.popupStyle ?? null]}
     >
       <MaterialLayer
         look={() => surface("modal")}
@@ -312,7 +312,7 @@ export function SheetTitle(props: SheetTitleProps) {
       accessibilityLevel={own.accessibilityLevel ?? 2}
       class={joinClass(dialogTitle().class, props.class)}
       classList={props.classList}
-      style={[dialogTitle().style, props.style ?? null]}
+      style={[dialogTitle().rest, props.style ?? null]}
     >
       {kids}
     </AsText>
@@ -327,7 +327,7 @@ export function SheetDescription(props: SheetDescriptionProps) {
       {...rest}
       class={joinClass(dialogText().class, props.class)}
       classList={props.classList}
-      style={[dialogText().style, props.style ?? null]}
+      style={[dialogText().rest, props.style ?? null]}
     >
       {props.children}
     </AsText>

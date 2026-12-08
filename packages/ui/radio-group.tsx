@@ -2,7 +2,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, ViewStyle } from "nsh";
-import { context, reduceMotion, split, View } from "nsh";
+import { computed, context, reduceMotion, split, View } from "nsh";
 import {
   Radio as BaseRadioGroupItem,
   RadioGroup as BaseRadioGroup,
@@ -27,7 +27,7 @@ import { disabledStyle } from "./lib/feedback";
 import { joinFieldState, useFieldControl, useLabelTarget } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { cssMotion } from "./lib/motion";
-import { AsText, joinClass, lookClasses, type Live, partTestID, read } from "./lib/utils";
+import { AsText, inkClass, joinClass, lookClasses, partTestID, read, type Live } from "./lib/utils";
 
 /**
  * `nsh/base`'s RadioGroup. Every base prop passes through.
@@ -148,7 +148,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
       class={joinClass(
         [
           "group",
-          lookClasses({ color: colors.foreground }).class,
+          inkClass(colors.foreground),
           tile() ? look.class : lookClasses(ring(), "focus-visible").class,
           tile() ? null : lookClasses(disabledStyle(), "disabled").class,
         ]
@@ -160,7 +160,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
       hoverStyle={[tile() ? look.hoverStyle : null, props.hoverStyle ?? null]}
       activeStyle={[tile() ? look.activeStyle : null, props.activeStyle ?? null]}
       focusVisibleStyle={[
-        tile() ? look.focusVisibleStyle : lookClasses(ring()).style,
+        tile() ? look.focusVisibleStyle : lookClasses(ring()).rest,
         props.focusVisibleStyle ?? null,
       ]}
       disabledStyle={props.disabledStyle ?? null}
@@ -247,14 +247,12 @@ export function RadioRing(props: {
     opacity: on,
     transform: [{ scale: on.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }],
   });
+  const ring = computed(() => lookClasses(ringStyle()));
   return (
     <View
       testID={props.testID}
-      class={joinClass(
-        [choiceSink(), lookClasses(ringStyle()).class].filter(Boolean).join(" "),
-        props.class,
-      )}
-      style={lookClasses(ringStyle()).style}
+      class={joinClass([choiceSink(), ring().class].filter(Boolean).join(" "), props.class)}
+      style={ring().rest}
     >
       {look().radioCheckedStyle === null ? null : (
         <ChoiceLight

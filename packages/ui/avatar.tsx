@@ -57,7 +57,7 @@ export function Avatar(props: AvatarProps) {
       style={props.style}
       imageClass={props.imageClass ?? "rounded-full overflow-hidden"}
       fallbackClass={joinClass(joinClass(ringClass(), ring()?.class), props.fallbackClass)}
-      fallbackStyle={[ring()?.style ?? null, props.fallbackStyle ?? null]}
+      fallbackStyle={[ring()?.rest ?? null, props.fallbackStyle ?? null]}
     />
   );
 }
@@ -96,7 +96,7 @@ export function AvatarGroup(props: AvatarGroupProps) {
         joinClass("relative shrink-0 items-center justify-center rounded-full", overflow().class),
         props.overflowClass,
       )}
-      overflowStyle={[overflow().style, props.overflowStyle ?? null]}
+      overflowStyle={[overflow().rest, props.overflowStyle ?? null]}
     >
       {props.children}
     </BaseAvatarGroup>
@@ -160,7 +160,7 @@ export function AvatarBadge(props: AvatarBadgeProps) {
       {...rest}
       class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[look().style, props.style ?? null]}
+      style={[look().rest, props.style ?? null]}
     >
       {props.children}
     </View>

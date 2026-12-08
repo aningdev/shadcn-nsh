@@ -2,7 +2,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { InputStyle, ViewStyle } from "nsh";
-import { platform, signal, split, Text } from "nsh";
+import { signal, split, Text } from "nsh";
 import {
   NumberInput as BaseNumberInput,
   type NumberInputProps as BaseNumberInputProps,
@@ -11,12 +11,12 @@ import {
 
 import { colors, control, terminal } from "../theme";
 import { disabledClass } from "./lib/feedback";
-import { edgeClass, fieldCornerClass, fieldDrawn, fieldEdgeClass } from "./lib/field-edge";
+import { wellEdgeClasses, fieldCornerClass, fieldDrawn, fieldEdgeClass } from "./lib/field-edge";
 import { fieldLook as fieldWellLook, fieldSize } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { ChevronDown, ChevronUp, Icon, Minus, Plus, type IconNode } from "./lib/icons";
 import { motionClass } from "./lib/motion";
-import { joinClass, type Live, lookClasses } from "./lib/utils";
+import { inkClass, joinClass, type Live, pointer } from "./lib/utils";
 
 /**
  * `nsh/base`'s NumberInput in the look of `numberInputClasses` / `numberInputSteps`. Every base
@@ -133,8 +133,6 @@ export function NumberInput(props: NumberInputProps) {
 
 // Private number-input primitives.
 
-const pointer = platform.desktop;
-
 /** The step buttons' feedback: lit under the pointer, darker while pressed, faded where a step does nothing. */
 const stepPress = () =>
   terminal
@@ -161,7 +159,7 @@ const numberInputClasses = {
       fieldCornerClass(field),
       "flex-row items-stretch overflow-hidden",
       fieldEdgeClass(field),
-      edgeClass({ rest: "border-input", hover: true, hoverVariant: "enabled:hover" }),
+      wellEdgeClasses({ rest: "border-input", hover: true, hoverVariant: "enabled:hover" }),
     ].join(" ");
   },
   /** The well while a `Field` rejects its value: the danger edge and focus ring. */
@@ -202,7 +200,7 @@ function numberInputLook(o?: {
 function numberInputInvalidFrame(term: boolean): string {
   return term
     ? `h-4 flex-row items-stretch pl-2 border-destructive ${disabledClass()}`
-    : edgeClass({ rest: "border-destructive", invalid: true });
+    : wellEdgeClasses({ rest: "border-destructive", invalid: true });
 }
 
 /** The danger frame appended to a number input's own classes (the terminal draws the whole frame). */
@@ -225,12 +223,12 @@ function numberInputText(): InputStyle {
 
 /** A number input's ink as a class, on the input's own text (`inputClass`), so an app's class restyles it. */
 function numberInputTextClass(): string {
-  return lookClasses({ color: colors.foreground }).class;
+  return inkClass(colors.foreground);
 }
 
 /** A step glyph's ink as a class, on the text. */
 function numberStepGlyphClass(): string {
-  return lookClasses({ color: colors.mutedForeground }).class;
+  return inkClass(colors.mutedForeground);
 }
 
 /** A step button's glyph: the icon in the muted text color; a terminal's text glyph. */

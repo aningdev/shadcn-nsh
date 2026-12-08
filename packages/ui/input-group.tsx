@@ -25,7 +25,7 @@ import {
   keyboardAppearance,
 } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
-import { AsText, joinClass, lookClasses, type Live, read } from "./lib/utils";
+import { AsText, inkClass, joinClass, read, type Live } from "./lib/utils";
 
 /**
  * Where an addon sits: on the control's line before it (`inline-start`) or after it
@@ -477,7 +477,7 @@ const inputGroupTextLook: InputGroupTextLook = {
     return { fontSize: fieldSize.font };
   },
   get labelClass(): string {
-    return lookClasses({ color: colors.mutedForeground }).class;
+    return inkClass(colors.mutedForeground);
   },
 };
 

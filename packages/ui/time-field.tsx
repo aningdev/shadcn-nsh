@@ -2,7 +2,7 @@
 // `TimeField` that wears them.
 
 import type { ViewRef, ViewStyle } from "nsh";
-import { platform, reduceMotion, signal, split } from "nsh";
+import { reduceMotion, signal, split } from "nsh";
 import { TimeField as BaseTimeField, type TimeFieldProps as BaseTimeFieldProps } from "nsh/base";
 
 import { colors, feedback, motion, terminal } from "../theme";
@@ -17,7 +17,7 @@ import {
 } from "./lib/field-look";
 import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { cssMotion } from "./lib/motion";
-import { joinClass, type Live, lookClasses, read } from "./lib/utils";
+import { joinClass, type Live, lookClasses, pointer, read } from "./lib/utils";
 
 /**
  * `nsh/base`'s TimeField in the look of `timeFieldLook`, its segments and its `:` the ones of the
@@ -88,8 +88,6 @@ export function TimeField(props: TimeFieldProps) {
   );
 }
 
-const pointer = platform.desktop;
-
 /**
  * A time field's props (`class` and `style`, and the state styles a class cannot say): aligns the
  * well with `fieldLook()` so segments share the theme's field fill, corners, edge widths, and
@@ -133,7 +131,7 @@ function timeFieldLook(o?: {
     get style(): ViewStyle {
       if (!triggerIsButton()) return well.style;
       // Only the layout and the motion a class cannot say are left of the face's style.
-      return lookClasses(face()).style ?? {};
+      return lookClasses(face()).rest ?? {};
     },
     get hoverStyle(): ViewStyle | undefined {
       if (!triggerIsButton()) return well.hoverStyle;

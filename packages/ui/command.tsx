@@ -244,7 +244,7 @@ export function Command(props: CommandProps) {
           : props.renderGroup
       }
       empty={props.empty === undefined ? <CommandEmpty label={t("ui.noResults")} /> : props.empty}
-      style={over(overlay().style ?? {}, props.style)}
+      style={over(overlay().rest ?? {}, props.style)}
     />
   );
 }
@@ -335,7 +335,7 @@ const commandStyles = {
   },
   get item(): ViewStyle {
     // The radius is the row's class; the curve a class cannot say stays here.
-    return lookClasses(rounded(itemRadius())).style ?? {};
+    return lookClasses(rounded(itemRadius())).rest ?? {};
   },
   get group(): ViewStyle {
     return { paddingHorizontal: itemSpacing.pad };

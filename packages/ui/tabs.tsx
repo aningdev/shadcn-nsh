@@ -3,7 +3,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, StyleProp, ViewStyle } from "nsh";
-import { computed, context, platform, signal, split, Text, View } from "nsh";
+import { computed, context, signal, split, Text, View } from "nsh";
 import {
   Tab as BaseTab,
   Tabs as BaseTabs,
@@ -32,7 +32,16 @@ import { Icon, type IconSource } from "./lib/icons";
 import { motionClass } from "./lib/motion";
 import { controlSize } from "./lib/sizes";
 import { hostBackdrop } from "./lib/surface";
-import { joinClass, type Live, lookClasses, partTestID, read, tintClass } from "./lib/utils";
+import {
+  inkClass,
+  joinClass,
+  type Live,
+  lookClasses,
+  partTestID,
+  pointer,
+  read,
+  tintClass,
+} from "./lib/utils";
 
 /** Pill track (`default`) or underlined (`line`) tab list. */
 export type TabsListVariant = "default" | "line";
@@ -351,9 +360,7 @@ export function TabTitle(props: {
     return {
       get class(): string {
         return joinClass(
-          [lookClasses(face).class, lookClasses({ color: colors.mutedForeground }).class]
-            .filter(Boolean)
-            .join(" "),
+          [lookClasses(face).class, inkClass(colors.mutedForeground)].filter(Boolean).join(" "),
           props.countClass,
         );
       },
@@ -364,7 +371,7 @@ export function TabTitle(props: {
           paddingHorizontal: 5,
           alignItems: "center",
           justifyContent: "center",
-          ...lookClasses(face).style,
+          ...lookClasses(face).rest,
         };
       },
     };
@@ -528,7 +535,7 @@ function tabsLook(o?: TabsLookOptions) {
         alignSelf: spread() ? "stretch" : "flex-start",
         gap: 2,
         padding: inset(),
-        ...lookClasses(trackFace()).style,
+        ...lookClasses(trackFace()).rest,
       };
     },
     get indicatorClass(): string {
@@ -539,7 +546,7 @@ function tabsLook(o?: TabsLookOptions) {
       // in a column, a step in either way.
       return {
         ...(vertical() ? { start: inset(), end: inset() } : { top: inset(), bottom: inset() }),
-        ...lookClasses(plateFace()).style,
+        ...lookClasses(plateFace()).rest,
         ...hostBackdrop(surface("plate")),
       };
     },
@@ -555,8 +562,8 @@ function tabsLook(o?: TabsLookOptions) {
         get class(): string {
           return [
             lookClasses(face()).class,
-            lookClasses({ color: colors.mutedForeground }).class,
-            lookClasses({ color: colors.foreground }, "selected").class,
+            inkClass(colors.mutedForeground),
+            inkClass(colors.foreground, "selected"),
             lookClasses(disabledStyle(), "disabled").class,
           ]
             .filter(Boolean)
@@ -579,7 +586,7 @@ function tabsLook(o?: TabsLookOptions) {
                   ...(pill() ? { minWidth: plateHeight() } : {}),
                   paddingHorizontal: pill() ? (small() ? 10 : 12) : spread() ? 8 : 10,
                 }),
-            ...lookClasses(face()).style,
+            ...lookClasses(face()).rest,
           };
         },
         get hitSlop() {
@@ -629,8 +636,8 @@ function underlineTabsLook(o?: { orientation?: Live<"horizontal" | "vertical"> }
     },
     get indicatorStyle(): ViewStyle {
       return vertical()
-        ? { start: 0, width: TAB_LINE, ...lookClasses(line()).style }
-        : { bottom: 0, height: TAB_LINE, ...lookClasses(line()).style };
+        ? { start: 0, width: TAB_LINE, ...lookClasses(line()).rest }
+        : { bottom: 0, height: TAB_LINE, ...lookClasses(line()).rest };
     },
     get ruleClass(): string {
       return lookClasses(rule()).class;
@@ -666,8 +673,8 @@ function underlineTabsLook(o?: { orientation?: Live<"horizontal" | "vertical"> }
         get class(): string {
           return [
             lookClasses(face()).class,
-            lookClasses({ color: colors.mutedForeground }).class,
-            lookClasses({ color: colors.brand }, "selected").class,
+            inkClass(colors.mutedForeground),
+            inkClass(colors.brand, "selected"),
             lookClasses(disabledStyle(), "disabled").class,
           ]
             .filter(Boolean)
@@ -680,7 +687,7 @@ function underlineTabsLook(o?: { orientation?: Live<"horizontal" | "vertical"> }
             // The hairline sits past the tab: below it in a row, at its start in a column.
             ...(vertical() ? { marginStart: 4 } : { marginBottom: 4 }),
             justifyContent: "center",
-            ...lookClasses(face()).style,
+            ...lookClasses(face()).rest,
           };
         },
         get hoverStyle() {
@@ -698,8 +705,6 @@ function underlineTabsLook(o?: { orientation?: Live<"horizontal" | "vertical"> }
 }
 
 // Private helpers
-
-const pointer = platform.desktop;
 
 /** Under the pointer, a tab that is neither selected nor disabled. */
 const hoverOf = (state: TabState) =>

@@ -40,7 +40,7 @@ export const EDGE_WIDTH = 1;
 export type ElevationLevel = "sm" | "md" | "lg" | "xl";
 
 /** Active appearance shadow scale. */
-export function elevationScale(): ElevationScale {
+function elevationScale(): ElevationScale {
   const m = cache();
   if (m.scale === undefined) {
     const scale = activeSpec().elevation;
@@ -137,7 +137,7 @@ const percent = (fraction: number): string => `${Number((fraction * 100).toFixed
  * Gradient layers (top-first, like CSS) as a `backgroundImage` string. Every stop colour is
  * resolved through the theme, so a stop can name a token and follow the mode.
  */
-export function gradientCss(layers: readonly GradientSpec[]): string {
+function gradientCss(layers: readonly GradientSpec[]): string {
   return layers
     .map((layer) => {
       const stops = layer.stops

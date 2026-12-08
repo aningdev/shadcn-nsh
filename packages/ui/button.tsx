@@ -3,9 +3,9 @@
 
 import type { JSX, TextStyle, ViewProps, ViewStyle } from "nsh";
 import {
+  computed,
   createAnimatedValue,
   effect,
-  platform,
   reduceMotion,
   signal,
   split,
@@ -37,7 +37,7 @@ import {
 import type { AnyColorKey } from "../theme";
 import { disabledFade } from "./lib/feedback";
 import { Icon, IconLabel, type IconSource } from "./lib/icons";
-import { pressTransition } from "./lib/motion";
+import { buttonStateTransition } from "./lib/motion";
 import {
   type PressStretchLook,
   PressStretchContent,
@@ -47,7 +47,7 @@ import {
   withoutPressTransform,
 } from "./lib/press-stretch";
 import { buttonMaterial, classCornerStyle, MaterialLayer } from "./lib/surface";
-import { AsText, joinClass, type Live, lookClasses, read, tintClass } from "./lib/utils";
+import { AsText, joinClass, type Live, lookClasses, pointer, read, tintClass } from "./lib/utils";
 import { Spinner } from "./spinner";
 
 // Public components
@@ -460,8 +460,6 @@ export interface ButtonDimensions {
   pad: number;
 }
 
-const pointer = platform.desktop;
-
 /** The row a button's icon and label sit in: the look's own layout, and the stretch's counter-scale's. */
 const BUTTON_CONTENT: ViewStyle = {
   flexDirection: "row",
@@ -561,7 +559,7 @@ function buttonStyles(variant: Live<ButtonVariant> = "secondary", o?: ButtonLook
         ...BUTTON_CONTENT,
         ...restLook(variant, !!read(o?.selected), !!read(o?.disabled)),
         ...(openFill(o, variant, idle()) ?? {}),
-        ...transition(),
+        ...buttonStateTransition(),
       };
     },
     get hoverStyle(): ViewStyle | undefined {
@@ -687,7 +685,7 @@ function iconButtonStyles(o: IconButtonLookOptions = {}) {
             : outline()
               ? outlineStyle()
               : { borderColor: "transparent", backgroundColor: ghostFill(), boxShadow: "none" }),
-          ...transition(),
+          ...buttonStateTransition(),
         };
       }
       return {
@@ -704,7 +702,7 @@ function iconButtonStyles(o: IconButtonLookOptions = {}) {
         ...(selected
           ? { borderColor: "transparent", boxShadow: "none", ...control("button").selected.style }
           : {}),
-        ...transition(),
+        ...buttonStateTransition(),
       };
     },
     get hoverStyle(): ViewStyle | undefined {
@@ -862,18 +860,20 @@ function lookAsClasses(
   corner: () => ViewStyle,
   extra?: () => ViewStyle | null | undefined,
 ) {
+  // Each part of the look is split once per read: its class and its rest both come from that split.
+  const face = computed(() => lookClasses(looks.style));
+  const focusVisible = computed(() => lookClasses(looks.focusVisibleStyle));
+  const focusVisibleClass = computed(() => lookClasses(looks.focusVisibleStyle, "focus-visible"));
+  const disabled = computed(() => lookClasses(looks.disabledStyle));
+  const disabledClass = computed(() => lookClasses(looks.disabledStyle, "disabled"));
   return {
     get class(): string {
-      return [
-        lookClasses(looks.style).class,
-        lookClasses(looks.focusVisibleStyle, "focus-visible").class,
-        lookClasses(looks.disabledStyle, "disabled").class,
-      ]
+      return [face().class, focusVisibleClass().class, disabledClass().class]
         .filter(Boolean)
         .join(" ");
     },
     get style(): ViewStyle {
-      return { ...lookClasses(looks.style).style, ...extra?.() };
+      return { ...face().rest, ...extra?.() };
     },
     get hoverStyle(): ViewStyle | undefined {
       return looks.hoverStyle;
@@ -882,10 +882,10 @@ function lookAsClasses(
       return looks.activeStyle;
     },
     get focusVisibleStyle(): ViewStyle | undefined {
-      return lookClasses(looks.focusVisibleStyle).style;
+      return focusVisible().rest;
     },
     get disabledStyle(): ViewStyle | undefined {
-      return lookClasses(looks.disabledStyle).style;
+      return disabled().rest;
     },
     get corner(): ViewStyle {
       return corner();
@@ -895,10 +895,6 @@ function lookAsClasses(
     },
   };
 }
-
-/** The properties a button's states change, eased over the theme's `motion.state`: the press's
- * sink (Design Guides, "Motion") and the hover's and press's colors. */
-const transition = () => pressTransition("background-color, border-color, box-shadow, opacity");
 
 /** The style props a look fills: the shell writes each as its own prop, never as a
  * spread object, which is read once and keeps the appearance it was built in. */
@@ -1194,7 +1190,7 @@ function roundButtonStyles(
           : primary()
             ? surface("accent").style
             : secondaryStyle()),
-        ...transition(),
+        ...buttonStateTransition(),
       };
     },
     get hoverStyle(): ViewStyle | undefined {

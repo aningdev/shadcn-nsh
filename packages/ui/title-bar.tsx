@@ -2,7 +2,7 @@
 // title bar is hidden, the window buttons of a frameless window, and the edges that resize it.
 
 import type { StyleProp, ViewProps, ViewStyle } from "nsh";
-import { reduceMotion, split, View } from "nsh";
+import { computed, reduceMotion, split, View } from "nsh";
 import { TitleBar as BaseTitleBar, type TitleBarProps as BaseTitleBarProps } from "nsh/base";
 import {
   currentWindow,
@@ -60,15 +60,17 @@ export function TitleBar(props: TitleBarProps) {
   if (!isAvailable) return null;
   const [, rest] = split(props, ["style", "contentStyle", "contentClass", "class", "children"]);
   const look = titleBarLook;
+  const root = computed(() => lookClasses(look.root()));
+  const content = computed(() => lookClasses(look.content()));
   return (
     <BaseTitleBar
       {...rest}
-      class={joinClass(lookClasses(look.root()).class, props.class)}
-      style={[lookClasses(look.root()).style, props.style ?? null]}
+      class={joinClass(root().class, props.class)}
+      style={[root().rest, props.style ?? null]}
     >
       <View
-        class={joinClass(lookClasses(look.content()).class, props.contentClass)}
-        style={[lookClasses(look.content()).style, props.contentStyle ?? null]}
+        class={joinClass(content().class, props.contentClass)}
+        style={[content().rest, props.contentStyle ?? null]}
       >
         {props.children}
       </View>
@@ -98,28 +100,28 @@ export type WindowControlsProps = ViewProps & {
  */
 export function WindowControls(props: WindowControlsProps) {
   const [, rest] = split(props, ["variant", "style", "class"]);
-  if ((props.variant ?? "traffic-lights") === "caption")
+  if ((props.variant ?? "traffic-lights") === "caption") {
+    const caption = computed(() => lookClasses(titleBarLook.controls("caption")));
     return (
       <View
         {...rest}
-        class={joinClass(lookClasses(titleBarLook.controls("caption")).class, props.class)}
-        style={[lookClasses(titleBarLook.controls("caption")).style, props.style ?? null]}
+        class={joinClass(caption().class, props.class)}
+        style={[caption().rest, props.style ?? null]}
       >
         <Cell control="minimize" />
         <Cell control="maximize" />
         <Cell control="close" />
       </View>
     );
+  }
+  const lights = computed(() => lookClasses(titleBarLook.controls("traffic-lights")));
   return (
     <View
       {...rest}
       // The glyphs show while the pointer is over the lights, as the system's do: the row is the
       // hover group, so moving along it keeps all three in.
-      class={joinClass(
-        "group",
-        joinClass(lookClasses(titleBarLook.controls("traffic-lights")).class, props.class),
-      )}
-      style={[lookClasses(titleBarLook.controls("traffic-lights")).style, props.style ?? null]}
+      class={joinClass("group", joinClass(lights().class, props.class))}
+      style={[lights().rest, props.style ?? null]}
     >
       <Light control="close" />
       <Light control="minimize" />
@@ -317,13 +319,14 @@ function Light(props: { control: WindowControl }) {
   const look = titleBarLook;
   const win = activeWindow();
   const light = () => look.light(props.control, win ? (win.state()?.focused ?? true) : true);
+  const disc = computed(() => lookClasses(light()));
   return (
     <View
       desktop={{ windowControl: props.control }}
       role="button"
       accessibilityLabel={lightLabel(props.control)}
-      class={lookClasses(light()).class}
-      style={lookClasses(light()).style}
+      class={disc().class}
+      style={disc().rest}
     >
       <View class={glyphClass} style={look.glyph()}>
         {lightGlyph(props.control)}
@@ -335,6 +338,7 @@ function Light(props: { control: WindowControl }) {
 /** A caption button: its cell, the window's own button, and its glyph in the bar's ink. */
 function Cell(props: { control: WindowControl }) {
   const look = titleBarLook;
+  const cell = computed(() => lookClasses(look.cell()));
   return (
     <View
       desktop={{ windowControl: props.control }}
@@ -344,8 +348,8 @@ function Cell(props: { control: WindowControl }) {
         backgroundColor:
           props.control === "close" ? tints.destructive : alpha(colors.foreground, 0.06),
       }}
-      class={lookClasses(look.cell()).class}
-      style={[lookClasses(look.cell()).style]}
+      class={cell().class}
+      style={[cell().rest]}
     >
       {captionGlyph(props.control)}
     </View>

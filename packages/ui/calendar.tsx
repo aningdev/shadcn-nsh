@@ -1,7 +1,7 @@
 // A calendar: the parts (`CalendarItem`) and `Calendar` that wears the look in `lib/calendar-look`.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import { computed, platform, split, Text, View } from "nsh";
+import { computed, split, Text, View } from "nsh";
 import {
   Calendar as BaseCalendar,
   type CalendarEntry,
@@ -30,7 +30,7 @@ import { disabledClass } from "./lib/feedback";
 import { ChevronRight, Icon } from "./lib/icons";
 import { motionClass } from "./lib/motion";
 import { controlSize } from "./lib/sizes";
-import { joinClass, lookClasses } from "./lib/utils";
+import { joinClass, lookClasses, pointer } from "./lib/utils";
 
 /** Options of `CalendarItem`. */
 export interface CalendarItemProps {
@@ -122,8 +122,6 @@ export function CalendarItem(props: CalendarItemProps) {
 }
 
 // Private geometry of the calendar's own parts.
-
-const pointer = platform.desktop;
 
 /**
  * The header's arrows: 16 points with a pointer, 18 on a touch screen.
@@ -272,7 +270,7 @@ function Arrow(props: { at: "start" | "end" }) {
         alignSelf: props.at === "start" ? "flex-start" : "flex-end",
         alignItems: "center",
         justifyContent: "center",
-        ...corner.style,
+        ...corner.rest,
       }}
     >
       <View style={{ transform: [{ rotate: props.at === "start" ? "180deg" : "0deg" }] }}>
@@ -304,7 +302,7 @@ function MonthOrYear(props: { kind: "month" | "year"; value: number }) {
           height: calendarCell(),
           alignItems: "center",
           justifyContent: "center",
-          ...corner.style,
+          ...corner.rest,
         }}
       >
         <Text
@@ -398,7 +396,7 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
             "group-data-range-preview-end:end-1/2 group-data-range-preview-end:flex group-data-range-preview-start:group-data-range-preview-end:hidden " +
             bandCorner.class
           }
-          style={bandCorner.style}
+          style={bandCorner.rest}
         />
         {/* Under the end of a previewed range, the popup's own color: the band reaches the end's
             middle, as a picked end's `primary` square covers it, and the end's quiet fill (the
@@ -409,7 +407,7 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
               ? "group-data-range-preview-end:bg-surface"
               : "group-data-range-preview-end:bg-card"
           } ${coverCorner.class}`}
-          style={{ maxWidth: "100%", ...coverCorner.style }}
+          style={{ maxWidth: "100%", ...coverCorner.rest }}
         >
           <View
             class={boxClass()}

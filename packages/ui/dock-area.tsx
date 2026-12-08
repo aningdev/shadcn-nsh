@@ -2,7 +2,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, StyleProp, TextStyle, ViewStyle } from "nsh";
-import { platform, split, Text, View } from "nsh";
+import { computed, platform, split, Text, View } from "nsh";
 import {
   Button as BaseButton,
   DockArea as BaseDockArea,
@@ -172,15 +172,16 @@ export function DockDragPreview(props: {
   style?: StyleProp<ViewStyle>;
 }) {
   const [, rest] = split(props, ["title", "class", "classList", "style"]);
+  const chip = computed(() => lookClasses(surface("raised").style));
   return (
     <View
       {...rest}
       class={joinClass(
         "border-border rounded-(--radius-md) border px-3 py-1.5",
-        joinClass(lookClasses(surface("raised").style).class, props.class),
+        joinClass(chip().class, props.class),
       )}
       classList={props.classList}
-      style={[lookClasses(surface("raised").style).style, props.style ?? null]}
+      style={[chip().rest, props.style ?? null]}
     >
       <Text class="text-foreground font-medium" style={dockLabel()}>
         {props.title}
@@ -231,7 +232,7 @@ export function DockArea(props: DockAreaProps) {
       groupClass={joinClass(dockClasses.groupClass, props.groupClass)}
       groupStyle={props.groupStyle}
       tabBarClass={joinClass(dockClasses.tabBarClass, props.tabBarClass)}
-      tabBarStyle={[lookClasses(dockTabBarEdge()).style, props.tabBarStyle ?? null]}
+      tabBarStyle={[lookClasses(dockTabBarEdge()).rest, props.tabBarStyle ?? null]}
       tabClass={joinClass(dockClasses.tabClass, props.tabClass)}
       tabStyle={props.tabStyle}
       contentClass={joinClass(dockClasses.contentClass, props.contentClass)}

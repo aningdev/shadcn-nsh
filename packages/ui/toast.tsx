@@ -2,7 +2,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, TextStyle, ViewStyle } from "nsh";
-import { announce, Overlay, platform, signal, split, Text, View, windowSize } from "nsh";
+import { announce, computed, Overlay, signal, split, Text, View, windowSize } from "nsh";
 import {
   Toast as BaseToast,
   ToastManager,
@@ -28,7 +28,7 @@ import { Button } from "./button";
 import { CircleCheck, CircleX, Icon, Info, TriangleAlert, X, type IconNode } from "./lib/icons";
 import { motionClass, pressTransition } from "./lib/motion";
 import { MaterialLayer } from "./lib/surface";
-import { joinClass, lookClasses, partTestID } from "./lib/utils";
+import { joinClass, lookClasses, partTestID, pointer } from "./lib/utils";
 import { Spinner } from "./spinner";
 
 /**
@@ -106,22 +106,26 @@ export function Toast(props: ToastProps) {
     "class",
     "classList",
   ]);
+  // Each look is split once per read, and its class and rest both come from that one split.
+  const frame = computed(() => lookClasses(toastLook()));
+  const title = computed(() => lookClasses(toastTitle()));
+  const text = computed(() => lookClasses(toastText()));
   return (
     <BaseToast
       {...rest}
-      class={joinClass(joinClass(lookClasses(toastLook()).class, toastInk()), props.class)}
+      class={joinClass(joinClass(frame().class, toastInk()), props.class)}
       classList={props.classList}
-      style={[lookClasses(toastLook()).style, props.style ?? null]}
+      style={[frame().rest, props.style ?? null]}
     >
       {props.children ?? (
         <View style={toastTextColumn}>
           {props.title ? (
-            <Text class={lookClasses(toastTitle()).class} style={lookClasses(toastTitle()).style}>
+            <Text class={title().class} style={title().rest}>
               {props.title}
             </Text>
           ) : null}
           {props.description ? (
-            <Text class={lookClasses(toastText()).class} style={lookClasses(toastText()).style}>
+            <Text class={text().class} style={text().rest}>
               {props.description}
             </Text>
           ) : null}
@@ -291,8 +295,6 @@ export function Toaster() {
 
 // Private helpers
 
-const pointer = platform.desktop;
-
 /**
  * A toast (`nsh/base`'s `Toast`'s look): a row 12 points apart on the overlay surface
  * (`surface("overlay")`, a popover's, as sonner draws it), the theme's `popup.corner`, edge
@@ -358,7 +360,7 @@ function toastCloseLook() {
   } as ViewStyle);
   return {
     class: look.class,
-    style: look.style,
+    style: look.rest,
     get hoverStyle(): ViewStyle {
       return feedback.hoverStyle("foreground");
     },
@@ -554,6 +556,10 @@ function ToastItem(props: { entry: ToastEntry }) {
   const progress = () => record().progress;
   const action = () => record().action;
   const close = () => closeLabel(record().closeButton);
+  const title = computed(() => lookClasses(toastTitle()));
+  const text = computed(() => lookClasses(toastText()));
+  const track = computed(() => lookClasses(toastProgressTrack()));
+  const fill = computed(() => lookClasses(toastProgressFill(type())));
   return (
     <Toast
       testID={record().testID}
@@ -570,28 +576,22 @@ function ToastItem(props: { entry: ToastEntry }) {
         <KindMark type={type()!} testID={record().testID} />
       </If>
       <View style={toastTextColumn}>
-        <Text class={lookClasses(toastTitle()).class} style={lookClasses(toastTitle()).style}>
+        <Text class={title().class} style={title().rest}>
           {record().title}
         </Text>
         <If when={record().description}>
-          <Text class={lookClasses(toastText()).class} style={lookClasses(toastText()).style}>
+          <Text class={text().class} style={text().rest}>
             {record().description}
           </Text>
         </If>
         <If when={progress() !== undefined}>
-          <View
-            class={lookClasses(toastProgressTrack()).class}
-            style={lookClasses(toastProgressTrack()).style}
-          >
+          <View class={track().class} style={track().rest}>
             <View
               // The fill's side follows the reading direction: `scaleX` turns about the bar's
               // reading start, the left edge left to right.
-              class={joinClass(
-                "origin-left rtl:origin-right",
-                lookClasses(toastProgressFill(type())).class,
-              )}
+              class={joinClass("origin-left rtl:origin-right", fill().class)}
               style={{
-                ...lookClasses(toastProgressFill(type())).style,
+                ...fill().rest,
                 transform: [{ scaleX: Math.max(0, Math.min(1, progress() ?? 0)) }],
               }}
             />

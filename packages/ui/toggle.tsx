@@ -4,7 +4,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, TextStyle, ViewStyle } from "nsh";
-import { platform, split, Text } from "nsh";
+import { split, Text } from "nsh";
 import {
   Toggle as BaseToggle,
   ToggleGroup as BaseToggleGroup,
@@ -28,7 +28,7 @@ import { disabledFade } from "./lib/feedback";
 import { joinFieldState } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { Icon, type IconSource } from "./lib/icons";
-import { pressSink, pressTransition } from "./lib/motion";
+import { buttonStateTransition, pressSink } from "./lib/motion";
 import {
   PressStretchContent,
   pressStretch,
@@ -37,7 +37,7 @@ import {
   withoutPressTransform,
 } from "./lib/press-stretch";
 import { buttonMaterial, classCornerStyle, MaterialLayer, toolbarTrack } from "./lib/surface";
-import { joinClass, type Live, lookClasses, read } from "./lib/utils";
+import { inkClass, joinClass, type Live, lookClasses, pointer, read } from "./lib/utils";
 
 /** A toggle's size: the theme's three heights, `default` the middle (`sm` and `lg` the steps under
  * and over it). */
@@ -211,14 +211,12 @@ export function ToggleGroup(props: ToggleGroupProps) {
       {...rest}
       class={joinClass(track().class, props.class)}
       disabled={field.disabled()}
-      style={[track().style, props.style ?? null]}
+      style={[track().rest, props.style ?? null]}
     />
   );
 }
 
 /** The tier the theme measures at: a pointer's compact padding, a touch screen's roomier one. */
-const pointer = platform.desktop;
-
 /**
  * What a toggle draws: its icon (`toggleGlyph`), its string label (`toggleLabel`) or both, in the
  * row `TOGGLE_CONTENT` lays out. Custom children are drawn as given, after the icon.
@@ -347,9 +345,7 @@ function toggleLook(o?: ToggleLookOptions) {
       // One ink, chosen here rather than by state classes: a disabled control's ink must beat the
       // press state's, and a `disabled:` class and a pressed one do not order against each other.
       classes.push(
-        lookClasses({
-          color: disabled ? feedback.disabled.ink : on ? onInk() : colors.mutedForeground,
-        }).class,
+        inkClass(disabled ? feedback.disabled.ink : on ? onInk() : colors.mutedForeground),
       );
       if (split) {
         // The theme's disabled face: an on toggle takes it whole, a bare one stays bare and an
@@ -379,7 +375,7 @@ function toggleLook(o?: ToggleLookOptions) {
         flexShrink: terminal ? 0 : undefined,
         paddingHorizontal: o?.text ? dims.pad : 0,
         ...TOGGLE_CONTENT,
-        ...transition(),
+        ...buttonStateTransition(),
         ...read(o?.style),
       };
     },
@@ -459,11 +455,6 @@ function onFill(): ViewStyle {
 
 /** The ink of a toggle's content while on: the selected color, or the text's when the theme names none. */
 const onInk = () => control("button").selected.ink || colors.foreground;
-
-/** The properties a toggle's states change, eased as a button's press
- * (`pressTransition`): the sink (Design Guides, "Motion"), the on fill
- * fading in and out, the hover's. */
-const transition = () => pressTransition("background-color, border-color, box-shadow, opacity");
 
 const dimensions = (o?: ToggleLookOptions) => toggleSizes[read(o?.size) ?? "default"];
 

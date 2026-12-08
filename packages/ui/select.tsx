@@ -7,7 +7,6 @@ import {
   cleanup,
   context,
   effect,
-  platform,
   reduceMotion,
   signal,
   type Signal,
@@ -85,7 +84,15 @@ import {
   type OpenState,
   type Slot,
 } from "./lib/state";
-import { joinClass, type Live, type LookState, lookClasses, read } from "./lib/utils";
+import {
+  inkClass,
+  joinClass,
+  type Live,
+  lookClasses,
+  type LookState,
+  pointer,
+  read,
+} from "./lib/utils";
 
 /** The root: it owns the open flag, the value and the items its parts register. */
 export type SelectProps = {
@@ -599,8 +606,6 @@ export function Picker(props: PickerProps) {
 
 // Private helpers
 
-const pointer = platform.desktop;
-
 /** A trigger's least width with a pointer: room for the list's rows, which are as wide as it. */
 const minTriggerWidth = 180; // fixed: a pointer's least width; touch has none
 
@@ -683,7 +688,7 @@ function pickerLook(o?: PickerLookOptions) {
     },
     get style(): ViewStyle {
       return {
-        ...(terminal ? { ...pickerFrame(o), ...disabledFade() } : splitLook(pickerFrame(o)).style),
+        ...(terminal ? { ...pickerFrame(o), ...disabledFade() } : splitLook(pickerFrame(o)).rest),
         transitionProperty: reduceMotion()
           ? "none"
           : "border-color, background-color, outline-color, opacity",
@@ -713,7 +718,7 @@ function pickerLook(o?: PickerLookOptions) {
     // The border with the outline, which not every platform draws over it; `focus-visible` is above `hover` in the
     // states' order. Only for the keyboard: a click's focus, and the focus a closing list gives back, draw nothing.
     get focusVisibleStyle(): ViewStyle | undefined {
-      return splitLook(pickerFocusEdge(o)).style;
+      return splitLook(pickerFocusEdge(o)).rest;
     },
   };
 }
@@ -722,9 +727,7 @@ function pickerLook(o?: PickerLookOptions) {
 function pickerInk(o?: PickerLookOptions): string {
   return joinClass(
     read(o?.muted) ? "text-muted-foreground" : "text-foreground",
-    feedback.disabled.replaceFace
-      ? lookClasses({ color: feedback.disabled.ink }, "disabled").class
-      : "",
+    feedback.disabled.replaceFace ? inkClass(feedback.disabled.ink, "disabled") : "",
   );
 }
 
@@ -738,8 +741,8 @@ function pickerTextInk(o?: PickerLookOptions): string {
 function splitLook(
   style: ViewStyle,
   state?: LookState,
-): { class: string; style: ViewStyle | undefined } {
-  return terminal ? { class: "", style } : lookClasses(style, state);
+): { class: string; rest: ViewStyle | undefined } {
+  return terminal ? { class: "", rest: style } : lookClasses(style, state);
 }
 
 /** A trigger's resting frame in style, before `pickerLook` splits it into classes and the rest. */

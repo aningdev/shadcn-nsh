@@ -2,7 +2,7 @@ import type { StyleProp, TextStyle, ViewStyle } from "nsh";
 // The calendar's look: a day's cell, the time row's well, its segments and the presets column,
 // shared by the calendar, the date picker and the time field.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
-import { platform, Text } from "nsh";
+import { Text } from "nsh";
 
 import {
   buttonCorner,
@@ -18,9 +18,7 @@ import { pressedClass } from "./feedback";
 import { timeFieldClass } from "./field-look";
 import { motionClass } from "./motion";
 import { controlSize } from "./sizes";
-import { joinClass } from "./utils";
-
-const pointer = platform.desktop;
+import { joinClass, pointer } from "./utils";
 
 /** A day's cell side: the theme's `height.md`, so a square day is as tall as a control row. */
 export const calendarCell = (): number => controlHeight.md;

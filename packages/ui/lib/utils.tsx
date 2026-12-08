@@ -3,7 +3,11 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { ImageStyle, JSX, TextProps, TextStyle, ViewStyle } from "nsh";
-import { split, Text } from "nsh";
+import { platform, split, Text } from "nsh";
+
+/** Whether the screen has a pointer (a desktop): a look reads it for what only a pointer has, a hover, a
+ * footer at the trailing edge, a narrower card than a touch screen's. */
+export const pointer = platform.desktop;
 
 /**
  * A selection's highlight as a class on the view around the text (`selection:bg-*`): the brand at
@@ -42,10 +46,9 @@ export function mergeClasses<C extends { [K in keyof C]?: PartClasses }>(
       continue;
     }
     const prior = merged[key];
-    const ours = typeof prior === "string" && prior ? `${prior} ` : "";
     merged[key] = (
       typeof next === "string"
-        ? `${ours}${next}`
+        ? (joinClass(typeof prior === "string" ? prior : "", next) ?? "")
         : mergePartMap(typeof prior === "object" && prior !== null ? prior : undefined, next)
     ) as C[keyof C];
   }
@@ -62,7 +65,7 @@ function mergePartMap(base: PartMap | undefined, consumer: PartMap): PartMap {
       continue;
     }
     const prior = merged[name];
-    merged[name] = prior ? `${prior} ${classes}` : classes;
+    merged[name] = joinClass(prior, classes) ?? "";
   }
   return merged;
 }
@@ -191,7 +194,7 @@ export type LookState =
   | "aria-expanded";
 
 /** A look's style keys an app restyles with `class`, and the class each becomes. */
-const CLASS_KEYS: Record<string, string> = {
+const CLASS_KEYS = {
   // physical: a map from the style keys a look writes to their classes, which keep the same side
   backgroundColor: "bg",
   borderColor: "border",
@@ -220,7 +223,10 @@ const CLASS_KEYS: Record<string, string> = {
   color: "text",
   tintColor: "tint",
   opacity: "opacity",
-};
+} as const;
+
+/** The style keys a look can write as a class. */
+type ClassKey = keyof typeof CLASS_KEYS;
 
 /**
  * The `tint-*` classes in `classes` (any state variant of them too): an app's class on a control
@@ -235,24 +241,36 @@ export function tintClass(classes?: string | null): string | undefined {
 }
 
 /** Keys whose number is a length (`px`); `opacity` is a plain number. */
-const UNITLESS = new Set(["opacity"]);
+const UNITLESS = new Set<ClassKey>(["opacity"]);
+
+/**
+ * The class a text or icon colour becomes, under `state` when given: `lookClasses({ color }, state)`
+ * for the call sites that have nothing else to split.
+ */
+export function inkClass(color: TextStyle["color"], state?: LookState): string {
+  return lookClasses({ color }, state).class;
+}
 
 /**
  * A look's style split in two: the fill, edge, corner, ink and opacity as classes (under `state`,
- * when given), and what is left as style. An app's `class` comes after a component's classes and
- * wins over them, as a later class does; `style` would win over every class, so a look keeps
- * in it only what a class cannot say (shadows, transforms, materials, layout).
+ * when given), and what is left over as `rest`. A caller applies BOTH: `class` on the view and
+ * `rest` as its style, or the part of the look a class could not say (shadows, transforms,
+ * materials, layout) is lost. For a state call, `rest` is that state's remainder: the keys of
+ * `style` that did not become a class under the state, to be applied as that state's own style.
+ * An app's `class` comes after a component's classes and wins over them, as a later class does;
+ * `rest` as style would win over every class, so a look keeps in it only what a class cannot say.
  */
 export function lookClasses<T extends ViewStyle | TextStyle | ImageStyle>(
   style: T | null | undefined,
   state?: LookState,
-): { class: string; style: T | undefined } {
-  if (!style) return { class: "", style: undefined };
+): { class: string; rest: T | undefined } {
+  if (!style) return { class: "", rest: undefined };
   const names: string[] = [];
   const rest: Record<string, unknown> = {};
   let restCount = 0;
   for (const [key, value] of Object.entries(style)) {
-    const prefix = CLASS_KEYS[key];
+    // `hasOwn`, so a style key such as `constructor` is never read off the object's prototype.
+    const prefix = Object.hasOwn(CLASS_KEYS, key) ? CLASS_KEYS[key as ClassKey] : undefined;
     if (prefix === undefined || value === undefined || value === null) {
       if (value !== undefined) {
         rest[key] = value;
@@ -261,7 +279,7 @@ export function lookClasses<T extends ViewStyle | TextStyle | ImageStyle>(
       continue;
     }
     if (typeof value === "number") {
-      names.push(`${prefix}-[${value}${UNITLESS.has(key) ? "" : "px"}]`);
+      names.push(`${prefix}-[${value}${UNITLESS.has(key as ClassKey) ? "" : "px"}]`);
     } else if (typeof value === "string") {
       names.push(`${prefix}-[${value.trim().replace(/\s+/g, "_")}]`);
     } else {
@@ -272,6 +290,6 @@ export function lookClasses<T extends ViewStyle | TextStyle | ImageStyle>(
   const at = state ? `${state}:` : "";
   return {
     class: names.map((name) => at + name).join(" "),
-    style: restCount ? (rest as T) : undefined,
+    rest: restCount ? (rest as T) : undefined,
   };
 }

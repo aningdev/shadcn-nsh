@@ -2,7 +2,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, TextStyle } from "nsh";
-import { platform, split, Text, View } from "nsh";
+import { split, Text, View } from "nsh";
 import {
   Pagination as BasePagination,
   type PaginationItemState,
@@ -12,8 +12,8 @@ import {
 import { buttonCorner, colors, rounded, terminal } from "../theme";
 import { disabledClass, focusRingClass, pressedClass } from "./lib/feedback";
 import { ChevronRight, Icon } from "./lib/icons";
-import { pressTransition } from "./lib/motion";
-import { joinClass, lookClasses } from "./lib/utils";
+import { buttonStateTransition } from "./lib/motion";
+import { joinClass, lookClasses, pointer } from "./lib/utils";
 
 /** A pagination's variants: `default`, quiet items; `outline`, an edge on each. */
 export type PaginationVariant = "default" | "outline";
@@ -106,8 +106,6 @@ export function paginationArrows(item: PaginationItemState): JSX.Element {
 
 // Private helpers & looks
 
-const pointer = platform.desktop;
-
 /** The side of an arrow's chevron: 14 points with a pointer, 16 on a touch screen.
  *
  * density: no `iconSize` step is 14/16 (`sm` is 12/16, `md` 16/20). */
@@ -123,8 +121,7 @@ const pageItem = () =>
 
 /** A `Pagination` item's button state transition. The corners are in the item's `class`
  * (`paginationItemClass`), over the look's `buttonCorner("default")`. */
-const paginationItemStyle = (): TextStyle =>
-  pressTransition("background-color, border-color, box-shadow, opacity") as TextStyle;
+const paginationItemStyle = (): TextStyle => buttonStateTransition() as TextStyle;
 
 // Terminal
 

@@ -141,7 +141,7 @@ export function BubbleContent(props: BubbleContentProps) {
       class={joinClass(frame().class, joinClass(selectionClass, props.class))}
       classList={props.classList}
       style={[
-        frame().style,
+        frame().rest,
         props.onPress === undefined ? null : bubbleLook.pressable,
         props.style ?? null,
       ]}
@@ -172,7 +172,7 @@ export function BubbleText(props: BubbleTextProps) {
       {...rest}
       class={joinClass(text().class, props.class)}
       classList={props.classList}
-      style={[text().style, props.style ?? null]}
+      style={[text().rest, props.style ?? null]}
     >
       {props.children}
     </Text>
@@ -199,9 +199,9 @@ export function BubbleReactions(props: BubbleReactionsProps) {
       class={joinClass(look().class, props.class)}
       classList={props.classList}
       // Chrome, not words: a reaction stays out of the turn's selection.
-      style={[look().style, { userSelect: "none" }, props.style ?? null]}
+      style={[look().rest, { userSelect: "none" }, props.style ?? null]}
     >
-      <AsText class={ink().class} style={ink().style}>
+      <AsText class={ink().class} style={ink().rest}>
         {props.children}
       </AsText>
     </View>

@@ -94,9 +94,9 @@ export function ButtonGroupText(props: ButtonGroupTextProps) {
       {...rest}
       class={joinClass(frame().class, props.class)}
       classList={props.classList}
-      style={[frame().style, props.style ?? null]}
+      style={[frame().rest, props.style ?? null]}
     >
-      <AsText class={text().class} style={text().style}>
+      <AsText class={text().class} style={text().rest}>
         {props.children}
       </AsText>
     </View>
@@ -119,7 +119,7 @@ export function ButtonGroupSeparator(props: ButtonGroupSeparatorProps) {
       orientation={orientation()}
       class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[look().style, props.style ?? null]}
+      style={[look().rest, props.style ?? null]}
     />
   );
 }
@@ -138,7 +138,8 @@ export function buttonGroupItem(
   position: ButtonGroupPosition,
   orientation?: ButtonGroupOrientation,
 ): ButtonGroupItem {
-  return buttonGroupLook.item(orientation ?? OrientationContext()(), position);
+  const join = buttonGroupLook.item(orientation ?? OrientationContext()(), position);
+  return { class: join.class, style: join.rest };
 }
 
 /** A join: the class a control wears and the style the class cannot say. */
@@ -160,7 +161,7 @@ const OrientationContext = context<() => ButtonGroupOrientation>(() => "horizont
 /** A look part as the class it wears and the style a class cannot say. */
 interface Part {
   class: string;
-  style: ViewStyle | undefined;
+  rest: ViewStyle | undefined;
 }
 
 /** A group's parts as the classes and styles they wear. Private: the shells spread them. */
@@ -177,7 +178,7 @@ interface ButtonGroupLook {
   /** A word inside the group: its buttons' ground behind the control's corners. */
   textFrame(): Part;
   /** That word's type. */
-  text(): { class: string; style: TextStyle | undefined };
+  text(): { class: string; rest: TextStyle | undefined };
   /** The hairline between buttons (`ButtonGroupSeparator`). */
   separator(): Part;
 }
@@ -240,7 +241,7 @@ const buttonGroupLook: ButtonGroupLook = {
       // The group's word sits between its buttons: one control, one corner.
       ...rounded(terminal ? 0 : buttonCorner("default")),
     }),
-  text: (): { class: string; style: TextStyle | undefined } =>
+  text: (): { class: string; rest: TextStyle | undefined } =>
     lookClasses({
       fontSize: density.body,
       fontWeight: font.weight("label"),
@@ -270,11 +271,11 @@ function separatorLook(orientation: ButtonGroupOrientation): Part {
   const look = buttonGroupLook.separator();
   return {
     class: look.class,
-    style: {
+    rest: {
       // `Separator` paints its own line from `style`, and a `style` beats a `class`: the seam says
       // the group's edge colour here too, or the theme's divider colour would cover it.
       backgroundColor: control("button").outlineEdge,
-      ...look.style,
+      ...look.rest,
       ...(orientation === "vertical" ? { width: line } : { height: line }),
     },
   };

@@ -34,7 +34,7 @@ export function Skeleton(props: SkeletonProps) {
       {...rest}
       class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[look().style, pulseStyle(), props.style ?? null]}
+      style={[look().rest, pulseStyle(), props.style ?? null]}
     />
   );
 }

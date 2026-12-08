@@ -192,7 +192,7 @@ export function PopoverContent(props: PopoverContentProps) {
       testID={props.testID}
       class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[look().style, props.style ?? null]}
+      style={[look().rest, props.style ?? null]}
     >
       {/* children-lint: the panel's contents, built when it opens, not before. */}
       {props.children}

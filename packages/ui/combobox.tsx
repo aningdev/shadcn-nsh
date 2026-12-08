@@ -40,7 +40,7 @@ import {
 import { Button, type ButtonProps } from "./button";
 import { disabledFade, disabledStyle } from "./lib/feedback";
 import {
-  edgeClass,
+  wellEdgeClasses,
   fieldCorners,
   fieldEdgeThickness,
   fieldEdgeWidths,
@@ -80,7 +80,15 @@ import {
   type OpenState,
   type Slot,
 } from "./lib/state";
-import { joinClass, type Live, type LookState, lookClasses, read } from "./lib/utils";
+import {
+  inkClass,
+  joinClass,
+  type Live,
+  lookClasses,
+  type LookState,
+  pointer,
+  read,
+} from "./lib/utils";
 
 /** Why a combobox's list closed (`onOpenChange`'s `reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type ComboboxOpenChangeReason = OpenChangeReason;
@@ -254,7 +262,7 @@ export function ComboToggle(props: {
           justifyContent: "center",
         },
         // A step inside a control's corners (`radius-md`), in the look's class.
-        toggleLook().style,
+        toggleLook().rest,
         props.style ?? null,
       ]}
       hoverStyle={feedback.hoverStyle()}
@@ -745,8 +753,6 @@ interface ComboboxLookOptions {
   hasKeys?: Live<boolean>;
 }
 
-const pointer = platform.desktop;
-
 /** As wide as a select's trigger with a pointer, and no narrower than its rows. */
 const fieldWidth = 260; // fixed: a pointer's width; a narrow window stretches the field
 const fieldMinWidth = 160; // fixed: the least width beside a row's label, in a wide window
@@ -765,9 +771,9 @@ const fieldMinWidth = 160; // fixed: the least width beside a row's label, in a 
 function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
   return {
     get class(): string {
-      // A terminal draws the field's edge as a class already (`edgeClass`) and the rest in style.
+      // A terminal draws the field's edge as a class already (`wellEdgeClasses`) and the rest in style.
       if (terminal)
-        return edgeClass({ rest: read(open) ? "border-faint" : "border-input", hover: true });
+        return wellEdgeClasses({ rest: read(open) ? "border-faint" : "border-input", hover: true });
       return [
         splitLook(comboboxFrame(open, o)).class,
         splitLook(comboboxFocusWithin(o), "focus-within").class,
@@ -782,8 +788,8 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
         ...(terminal
           ? { ...comboboxFrame(open, o), ...comboboxFocusWithin(o), ...disabledFade() }
           : {
-              ...splitLook(comboboxFrame(open, o)).style,
-              ...splitLook(comboboxFocusWithin(o)).style,
+              ...splitLook(comboboxFrame(open, o)).rest,
+              ...splitLook(comboboxFocusWithin(o)).rest,
             }),
         ...focusOutline(field.focusLine, fieldFocusTone(field, !!read(o?.invalid))),
         // The fade is the look's, over the whole field (the prompt and the chips too): the root is
@@ -818,7 +824,7 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
     },
     // The focus line's outline; its edge and face are the `focus-within:` classes.
     get focusWithinStyle(): ViewStyle | undefined {
-      return splitLook(comboboxFocusWithin(o)).style;
+      return splitLook(comboboxFocusWithin(o)).rest;
     },
     get inputClass(): string {
       // density: the field's own text, 14 with a pointer and 16 on touch (a `label` role is 14/15).
@@ -829,7 +835,7 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
       // A theme that turns a field it cannot use over to its own brushes inks the input (its prompt
       // too) with them; its `color` is style, which would beat every class, so it is a class.
       if (read(o?.disabled) && feedback.disabled.replaceFace) {
-        const ink = lookClasses({ color: feedback.disabled.ink }).class;
+        const ink = inkClass(feedback.disabled.ink);
         return `${size} ${ink} placeholder:${ink}`;
       }
       return `${size} text-foreground ${prompt}`;
@@ -948,7 +954,7 @@ function chipLook(o?: ChipLookOptions) {
       return joinClass("text-foreground", splitLook(chipFrame(o)).class);
     },
     get style(): ViewStyle {
-      return (terminal ? chipFrame(o) : splitLook(chipFrame(o)).style) ?? {};
+      return (terminal ? chipFrame(o) : splitLook(chipFrame(o)).rest) ?? {};
     },
     get textStyle(): TextStyle {
       // density: shadcn/ui's `text-xs` 12 with a pointer, 14 on touch; no type role is 12/14
@@ -1015,12 +1021,12 @@ function chipFrame(o?: ChipLookOptions): ViewStyle {
 function splitLook(
   style: ViewStyle,
   state?: LookState,
-): { class: string; style: ViewStyle | undefined } {
-  return terminal ? { class: "", style } : lookClasses(style, state);
+): { class: string; rest: ViewStyle | undefined } {
+  return terminal ? { class: "", rest: style } : lookClasses(style, state);
 }
 
 /** The toggle's look: a step inside a control's corners (`radius-md`), as a class. */
-function toggleLook(): { class: string; style: ViewStyle | undefined } {
+function toggleLook(): { class: string; rest: ViewStyle | undefined } {
   return splitLook(rounded(shape.control, 1));
 }
 

@@ -144,7 +144,7 @@ test("lookClasses writes a look's fill, edge, corner and ink as classes and keep
     "bg-[#ffffff] border-[#0000001a] border-[1px] rounded-ss-[8px] rounded-es-[0px] text-[#8a8a8aff] opacity-[0.5]",
   );
   // What a class cannot say stays a style, and nothing else does.
-  expect(Object.entries(split.style ?? {})).toEqual([
+  expect(Object.entries(split.rest ?? {})).toEqual([
     ["borderCurve", "continuous"],
     ["boxShadow", "0 1px 2px #0000001a"],
   ]);
@@ -152,8 +152,8 @@ test("lookClasses writes a look's fill, edge, corner and ink as classes and keep
 
 test("lookClasses puts a state in front of every class, and splits nothing from nothing", () => {
   expect(lookClasses({ backgroundColor: "#fff" }, "hover").class).toBe("hover:bg-[#fff]");
-  expect(lookClasses({ backgroundColor: "#fff" }, "hover").style).toBeUndefined();
-  expect(lookClasses(null)).toEqual({ class: "", style: undefined });
+  expect(lookClasses({ backgroundColor: "#fff" }, "hover").rest).toBeUndefined();
+  expect(lookClasses(null)).toEqual({ class: "", rest: undefined });
 });
 
 test("tintClass keeps the tint classes of a class string, state variants too", async () => {

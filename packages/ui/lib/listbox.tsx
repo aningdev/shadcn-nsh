@@ -2,7 +2,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, ViewStyle } from "nsh";
-import { platform, Text, View } from "nsh";
+import { Text, View } from "nsh";
 import type { SelectEntry, SelectGroup } from "nsh/base";
 
 import { colors, control, cornerCurve, rounded, terminal, font, shape } from "../../theme";
@@ -21,9 +21,7 @@ import {
 } from "./popup";
 import { controlSize } from "./sizes";
 import type { Live } from "./utils";
-import { lookClasses, read } from "./utils";
-
-const pointer = platform.desktop;
+import { lookClasses, pointer, read } from "./utils";
 
 /** Options of `listboxPopup` and `listboxProps`. */
 export interface ListboxPopupOptions {
@@ -96,7 +94,7 @@ export function listboxProps(o?: ListboxPopupOptions) {
       return lookClasses(listboxPopup(o)).class;
     },
     get popupStyle(): ViewStyle {
-      return lookClasses(listboxPopup(o)).style ?? {};
+      return lookClasses(listboxPopup(o)).rest ?? {};
     },
     get popupStartingStyle() {
       return listboxPopupStarting();
@@ -105,7 +103,7 @@ export function listboxProps(o?: ListboxPopupOptions) {
       return lookClasses(backdrop()).class;
     },
     get backdropStyle(): ViewStyle {
-      return lookClasses(backdrop()).style ?? {};
+      return lookClasses(backdrop()).rest ?? {};
     },
     get itemClass(): string {
       const row =
@@ -116,7 +114,7 @@ export function listboxProps(o?: ListboxPopupOptions) {
     },
     get itemStyle(): ViewStyle {
       // The radius is the row's class; the curve a class cannot say stays here.
-      return lookClasses(rounded(itemRadius())).style ?? {};
+      return lookClasses(rounded(itemRadius())).rest ?? {};
     },
   };
 }

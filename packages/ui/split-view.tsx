@@ -2,7 +2,7 @@
 // `nsh/base`'s SplitView.
 
 import type { JSX, TextStyle, ViewProps, ViewStyle } from "nsh";
-import { context, platform, split, Text, View } from "nsh";
+import { computed, context, platform, split, Text, View } from "nsh";
 import {
   NavPage as BaseNavPage,
   type NavPageProps as BaseNavPageProps,
@@ -52,12 +52,13 @@ export function SplitView(props: SplitViewProps) {
   // Whether the app passed a content column, without building it: a column's trigger asks while
   // that column is being built.
   const threeColumns = () => "content" in props;
+  const root = computed(() => lookClasses(look.root()));
   return (
     <SplitViewContext.Provider value={{ threeColumns }}>
       <BaseSplitView
         {...rest}
-        class={joinClass(lookClasses(look.root()).class, props.class)}
-        style={[lookClasses(look.root()).style, props.style ?? null]}
+        class={joinClass(root().class, props.class)}
+        style={[root().rest, props.style ?? null]}
       />
     </SplitViewContext.Provider>
   );
@@ -120,19 +121,21 @@ export function SplitViewHeader(props: SplitViewHeaderProps) {
   ]);
   const leading = props.leading;
   const trailing = props.trailing;
+  const bar = computed(() => lookClasses(look.bar()));
+  const title = computed(() => lookClasses(look.title()));
   return (
     <View
       {...rest}
       class={joinClass(
         joinClass(
-          lookClasses(look.bar()).class,
+          bar().class,
           // The ink on the bar, not the title: the title's own class would beat an app's `text-…`.
           lookClasses({ color: colors.foreground } as TextStyle).class,
         ),
         props.class,
       )}
       classList={props.classList}
-      style={[lookClasses(look.bar()).style, props.style ?? null]}
+      style={[bar().rest, props.style ?? null]}
     >
       {leading}
       <View
@@ -144,7 +147,7 @@ export function SplitViewHeader(props: SplitViewHeaderProps) {
           paddingHorizontal: leading ? 0 : 4,
         }}
       >
-        <Text class={lookClasses(look.title()).class} style={lookClasses(look.title()).style}>
+        <Text class={title().class} style={title().rest}>
           {props.title ?? ""}
         </Text>
       </View>
@@ -191,10 +194,11 @@ export function SplitViewTrigger(props: SplitViewTriggerProps) {
     "classList",
     "style",
   ]);
+  const face = computed(() => lookClasses(look.style()));
   return (
     <View
       {...rest}
-      class={joinClass(lookClasses(look.style()).class, props.class)}
+      class={joinClass(face().class, props.class)}
       classList={props.classList}
       onPress={() => {
         props.onPress?.();
@@ -210,7 +214,7 @@ export function SplitViewTrigger(props: SplitViewTriggerProps) {
       hoverStyle={look.hoverStyle()}
       activeStyle={look.activeStyle()}
       focusVisibleStyle={look.focusVisibleStyle()}
-      style={[lookClasses(look.style()).style, props.style ?? null]}
+      style={[face().rest, props.style ?? null]}
     >
       <Icon icon={PanelLeft} size={look.glyph().size} tint={look.glyph().tint} />
     </View>
@@ -348,6 +352,7 @@ function columnPage(column: SplitViewColumn, props: SplitViewColumnProps) {
     "style",
     "children",
   ]);
+  const page = computed(() => lookClasses(look.page()));
   return (
     <BaseNavPage
       {...rest}
@@ -365,8 +370,8 @@ function columnPage(column: SplitViewColumn, props: SplitViewColumnProps) {
           />
         ))
       }
-      class={joinClass(lookClasses(look.page()).class, props.class)}
-      style={[lookClasses(look.page()).style, props.style ?? null]}
+      class={joinClass(page().class, props.class)}
+      style={[page().rest, props.style ?? null]}
     >
       {/* The page's own fill stops at the header on the desktop host. The content sits on the
           column's surface, which is what NSH Gallery's column paints under its rows. */}
