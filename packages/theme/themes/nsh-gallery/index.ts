@@ -434,6 +434,7 @@ export const baseSpec: ThemeSpec = {
         corner: "full",
       },
     },
+    toolbar: { track: { face: { surface: "inset" } } },
     well: { edge: "border" },
   },
   meta: {

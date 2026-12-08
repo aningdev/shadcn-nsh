@@ -205,6 +205,8 @@ export const shadcn = defineTheme({
     popup: { corner: "control" },
     list: { item: { highlight: "accent", edge: "none" } },
     tabs: { track: { face: "muted", edge: "none", corner: "control" } },
+    // shadcn's ToggleGroup draws no track: its on toggle's accent reads on the page, not on muted.
+    toolbar: { track: { face: "none" } },
   },
   meta: {
     overview:

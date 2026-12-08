@@ -8,6 +8,7 @@
 import {
   buttonCorner,
   colors,
+  control,
   cornerCurve,
   feedback,
   font,
@@ -293,7 +294,7 @@ export function motionClass(property = "all", timing: Timing = themeMotion.state
 }
 
 /**
- * The track a toolbar or a toggle group sits in: a row (`vertical`: a column) on the inset
+ * The track a toolbar or a toggle group sits in: a row (`vertical`: a column) on the theme's toolbar track fill (none in shadcn)
  * surface, inside a hairline, at the theme's control corners.
  */
 export function toolbarTrack(o?: { vertical?: boolean }): ViewStyle {
@@ -306,7 +307,7 @@ export function toolbarTrack(o?: { vertical?: boolean }): ViewStyle {
     ...rounded(shape.control),
     borderWidth: stroke.control,
     borderColor: colors.line,
-    backgroundColor: surface("inset").style.backgroundColor,
+    backgroundColor: control("toolbar").trackFace ?? "transparent",
   };
 }
 

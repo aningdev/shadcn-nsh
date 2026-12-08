@@ -363,6 +363,9 @@ const RESOLVERS: ResolverMap = {
         c.tabs.selectedWeight === undefined ? null : readTiered(c.tabs.selectedWeight),
     };
   },
+  toolbar(c) {
+    return { trackFace: faceColor(c.toolbar.track.face) };
+  },
   well(c) {
     return { edge: c.well.edge === "none" ? null : resolveColor(c.well.edge) };
   },
@@ -524,6 +527,10 @@ export interface ResolvedControlMap {
     readonly corner: number;
     /** The selected label's weight; `null`, the `label` weight. */
     readonly selectedWeight: number | null;
+  };
+  toolbar: {
+    /** The track's fill; `null`, no fill. */
+    readonly trackFace: string | null;
   };
   well: { readonly edge: string | null };
 }

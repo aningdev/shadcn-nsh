@@ -840,6 +840,15 @@ export interface ControlsSpec {
     /** The selected tab's label weight (UISegmentedControl's selected title is semibold); omitted, the `label` weight. */
     readonly selectedWeight?: TieredOrFlat<number>;
   };
+  readonly toolbar: {
+    readonly track: {
+      /**
+       * The fill of the track a toolbar or a `ToggleGroup` sits in; `"none"` leaves the tools on the
+       * ground behind it, a hairline edge around them, as shadcn's ToggleGroup draws no track.
+       */
+      readonly face: ModeOrFlat<FaceExpr | "none">;
+    };
+  };
   readonly well: { readonly edge: ColorExpr | "none" };
 }
 

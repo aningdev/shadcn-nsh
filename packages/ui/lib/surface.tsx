@@ -517,6 +517,6 @@ export function toolbarTrack(o?: ToolbarTrackOptions): ViewStyle {
     ...rounded(shape.control),
     borderWidth: stroke.control,
     borderColor: colors.line,
-    backgroundColor: surface("inset").style.backgroundColor,
+    backgroundColor: control("toolbar").trackFace ?? "transparent",
   };
 }

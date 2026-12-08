@@ -107,7 +107,7 @@ const transition = (): ViewStyle => ({
   transitionTimingFunction: "ease-out",
 });
 
-/** The inset track a toolbar sits in: the theme's line around it, the inset fill, the tools' gap. */
+/** The track a toolbar sits in: the theme's line around it, its track fill (`control("toolbar")`), the tools' gap. */
 const track = (o?: { vertical?: boolean }): ViewStyle => ({
   flexDirection: o?.vertical ? "column" : "row",
   alignItems: o?.vertical && terminal ? "flex-start" : "center",
@@ -117,7 +117,7 @@ const track = (o?: { vertical?: boolean }): ViewStyle => ({
   ...rounded(shape.control),
   borderWidth: stroke.control,
   borderColor: colors.line,
-  backgroundColor: surface("inset").style.backgroundColor,
+  backgroundColor: control("toolbar").trackFace ?? "transparent",
 });
 
 /** A horizontal track, as wide as its card. */
