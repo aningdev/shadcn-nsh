@@ -42,10 +42,9 @@ export function mergeClasses<C extends { [K in keyof C]?: PartClasses }>(
       continue;
     }
     const prior = merged[key];
-    const ours = typeof prior === "string" && prior ? `${prior} ` : "";
     merged[key] = (
       typeof next === "string"
-        ? `${ours}${next}`
+        ? (joinClass(typeof prior === "string" ? prior : "", next) ?? "")
         : mergePartMap(typeof prior === "object" && prior !== null ? prior : undefined, next)
     ) as C[keyof C];
   }
@@ -62,7 +61,7 @@ function mergePartMap(base: PartMap | undefined, consumer: PartMap): PartMap {
       continue;
     }
     const prior = merged[name];
-    merged[name] = prior ? `${prior} ${classes}` : classes;
+    merged[name] = joinClass(prior, classes) ?? "";
   }
   return merged;
 }
