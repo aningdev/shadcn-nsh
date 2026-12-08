@@ -141,6 +141,10 @@ const { snapStroke, stroke } = metricsMod;
 const { follow, motion } = motionMod;
 const { feedback } = feedbackMod;
 
+/** The backdrop blur a surface draws: on its style, or on its own layer when the blur is exact. */
+const blurOf = (look: ReturnType<typeof surface>): string | undefined =>
+  (look.style.backdropFilter ?? look.backdrop?.backdropFilter) as string | undefined;
+
 describe("theme runtime caching, edge resolution, colors & controls", () => {
   beforeEach(() => {
     colorSchemeSig.set("light");
@@ -165,13 +169,13 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     colorSchemeSig.set("dark");
     // The optics run over the host's CSS channels: the backdrop blur and fill stay on the view.
     expect(surface("glass").effect?.kind).toBe("optics");
-    expect(surface("glass").style.backdropFilter).toContain("blur(");
+    expect(blurOf(surface("glass"))).toContain("blur(");
     expect(surface("glass").style.backgroundColor).not.toBe("transparent");
     expect((surface("glass").effect!.uniforms.tint as readonly number[])[3]).toBeLessThan(0.2);
 
     shadersSig.set(false);
     expect(surface("glass").effect).toBeNull();
-    expect(surface("glass").style.backdropFilter).toContain("blur(");
+    expect(blurOf(surface("glass"))).toContain("blur(");
     shadersSig.set(true);
   });
 
@@ -198,7 +202,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     selectTheme(sheened);
     const live = surface("glass");
     expect(live.effect?.kind).toBe("optics");
-    expect(live.style.backdropFilter).toContain("blur(");
+    expect(blurOf(live)).toContain("blur(");
     expect(String(live.style.backgroundColor)).toMatch(/^rgba\(/);
     const insets = (s: unknown) => (JSON.stringify(s ?? "").match(/inset/g) ?? []).length;
     const liveInsets = insets(live.style.boxShadow);
@@ -377,7 +381,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     });
     selectTheme(liquidGlassTheme);
     expect(surface("glass").effect?.kind).toBe("optics");
-    expect(surface("glass").style.backdropFilter).toContain("blur(");
+    expect(blurOf(surface("glass"))).toContain("blur(");
     selectTheme(winui);
     // Tier 3: no GPU, so a CSS blur over a fill at the material's fallback opacity.
     shadersSig.set(false);
@@ -539,17 +543,28 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
   test("a decorative material paints its fill, edge, sheen and ink over the role", () => {
     const smoked = surface("card", { material: "smoked" });
     expect(smoked.style.backgroundColor).toMatch(/^rgba\(20, 20, 20, 0\.4/);
-    expect(smoked.style.backdropFilter).toBe("blur(16px) saturate(120%)");
     expect(smoked.style.borderColor).toBe("#FFFFFF24");
     expect(smoked.style.borderWidth).toBe(stroke.hairline);
     expect(smoked.ink).toBe("#F5F5F5");
-    // The role keeps its own corner; the material only replaces what it states. An exact blur is
-    // masked, and a mask cuts the view's outer shadow to a square, so the shadow is left out.
+    // The role keeps its own shadow; the material only replaces what it states. An exact blur is
+    // masked, and a mask clips what its view draws, the outer shadow too, so the blur and the mask
+    // are a layer of their own (`backdrop`) and the surface itself keeps the shadow.
     expect(surface("card").style.boxShadow).toBeDefined();
-    expect(smoked.style.maskImage).toBe("linear-gradient(black, black)");
-    expect(String(smoked.style.boxShadow ?? "")).not.toContain(
-      String(surface("card").style.boxShadow),
-    );
+    expect(String(smoked.style.boxShadow)).toContain(String(surface("card").style.boxShadow));
+    expect(smoked.style.backdropFilter).toBeUndefined();
+    expect(smoked.style.maskImage).toBeUndefined();
+    expect(smoked.backdrop).toEqual({
+      position: "absolute",
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      pointerEvents: "none",
+      backdropFilter: "blur(16px) saturate(120%)",
+      maskImage: "linear-gradient(black, black)",
+    });
+    // A role with no exact blur has no backdrop layer.
+    expect(surface("card").backdrop).toBeUndefined();
     expect(surface("card", { material: "smoked" })).toBe(smoked);
 
     const clear = surface("card", { material: "clear" });

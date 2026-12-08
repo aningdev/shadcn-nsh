@@ -249,7 +249,8 @@ test("Apple's surfaces keep the system's glass and its springs", () => {
       ["overlay", surface("overlay")],
       ["modal", surface("modal")],
     ] as const) {
-      expect(layer.style.backdropFilter).toBe(filters[name]);
+      // An exact blur is its own layer, so its mask does not clip the surface's shadow.
+      expect(layer.style.backdropFilter ?? layer.backdrop?.backdropFilter).toBe(filters[name]);
       expect(JSON.stringify(layer.style.boxShadow ?? null)).toContain("inset 0 1px 0");
       // The fill is the layer's one colour under the glass; the glass keeps the system's tint.
       expect(layer.style.backgroundColor).toBeDefined();
@@ -270,7 +271,7 @@ test("WinUI's acrylic blurs and saturates, and asks Windows for no backdrop of i
   withTheme(winui, () => {
     for (const role of ["overlay", "glass", "inverse", "modal"] as const) {
       const layer = surface(role);
-      const filter = String(layer.style.backdropFilter ?? "");
+      const filter = String(layer.style.backdropFilter ?? layer.backdrop?.backdropFilter ?? "");
       expect(filter).toContain("blur(");
       expect(filter).toContain("saturate(");
       expect(JSON.stringify(layer.style.boxShadow ?? null)).toContain("inset 0 1px 0");
@@ -297,7 +298,7 @@ test("Material's springs settle, and solid glass keeps its layers", () => {
   withTheme(solidGlass, () => {
     for (const role of ["overlay", "inverse", "modal"] as const) {
       const layer = surface(role);
-      const filter = String(layer.style.backdropFilter ?? "");
+      const filter = String(layer.style.backdropFilter ?? layer.backdrop?.backdropFilter ?? "");
       expect(filter).toContain("blur(");
       expect(filter).toContain("saturate(");
       expect(JSON.stringify(layer.style.boxShadow ?? null)).toContain("inset 0 1px 0");

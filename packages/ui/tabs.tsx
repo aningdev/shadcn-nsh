@@ -31,6 +31,7 @@ import { disabledStyle } from "./lib/feedback";
 import { selectionHaptic } from "./lib/haptics";
 import { Icon, type IconSource } from "./lib/icons";
 import { controlSize } from "./lib/sizes";
+import { hostBackdrop } from "./lib/surface";
 import { joinClass, type Live, partTestID, read } from "./lib/utils";
 
 /** Pill track (`default`) or underlined (`line`) tab list. */
@@ -457,6 +458,8 @@ function tabsLook(o?: TabsLookOptions) {
     borderWidth: plateBorderWidth(),
     borderColor: "transparent",
     ...plate(),
+    // The indicator is the base's own view, with no room for the exact blur's layer.
+    ...hostBackdrop(surface("plate")),
   });
   return {
     get style(): ViewStyle {

@@ -18,6 +18,7 @@ import {
   terminal,
   font,
 } from "../theme";
+import { hostBackdrop } from "./lib/surface";
 
 // Every mark, so a chart asks one module for its parts and their look.
 export {
@@ -225,6 +226,8 @@ export const plotTooltip = (): ViewStyle => {
   const edge = face.borderColor;
   return {
     ...face,
+    // A bare style has no room for the exact blur's layer: the plain filter stands in for it.
+    ...hostBackdrop(surface("overlay")),
     borderWidth: surfaceBorderWidth(typeof edge === "string" ? edge : undefined),
     ...rounded(control("popup").corner),
     paddingHorizontal: 10,

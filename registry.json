@@ -1049,7 +1049,15 @@
       "type": "registry:ui",
       "title": "Tabs",
       "description": "A pill track or underlined row with a traveling indicator.",
-      "registryDependencies": ["feedback", "haptics", "icons", "sizes", "theme", "utils"],
+      "registryDependencies": [
+        "feedback",
+        "haptics",
+        "icons",
+        "sizes",
+        "surface",
+        "theme",
+        "utils"
+      ],
       "files": [
         {
           "path": "packages/ui/tabs.tsx",
@@ -1291,7 +1299,7 @@
       "type": "registry:ui",
       "title": "Plot",
       "description": "Chart colors, grid, cross line and tooltip for nsh/base/plot.",
-      "registryDependencies": ["theme"],
+      "registryDependencies": ["surface", "theme"],
       "files": [
         {
           "path": "packages/ui/plot.tsx",
@@ -1396,6 +1404,7 @@
         "icons",
         "input-group",
         "popup",
+        "surface",
         "theme",
         "toggle",
         "tooltip",

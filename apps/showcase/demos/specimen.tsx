@@ -9,7 +9,10 @@ import {
   control,
   defineTheme,
   FOUNDATIONS,
+  CAPSULE_CORNER,
+  CAPSULE_RADIUS,
   frameUniforms,
+  resolveFrameCorners,
   DECORATIVE_MATERIALS,
   isDark,
   MATERIAL_SETS,
@@ -203,7 +206,7 @@ const sampleGlassLens = () =>
 
 /**
  * App-local renderer for `compileSurfaceLayer()` showcase swatches. The swatch and its children
- * stay put across theme switches; only the effect layer under them is redrawn (moving a child to a
+ * stay put across theme switches; only the backdrop and effect layers under them are redrawn (moving a child to a
  * new parent while the old one lives aborts nsh 0.8.1 on macOS).
  */
 function SpecimenSurface(props: {
@@ -219,6 +222,26 @@ function SpecimenSurface(props: {
       windows={props.look.platformProps.windows}
       style={[props.look.style, props.style]}
     >
+      {() => {
+        // An exact blur is a layer of its own: its mask would clip the swatch's outer shadow.
+        const backdrop = props.look.backdrop;
+        if (!backdrop) return null;
+        const [topLeft, topRight, bottomRight, bottomLeft] = resolveFrameCorners([
+          props.look.style,
+          props.style,
+        ]).map((radius) => (radius === CAPSULE_CORNER ? CAPSULE_RADIUS : radius));
+        return (
+          <View
+            style={{
+              ...backdrop,
+              borderTopLeftRadius: topLeft,
+              borderTopRightRadius: topRight,
+              borderBottomRightRadius: bottomRight,
+              borderBottomLeftRadius: bottomLeft,
+            }}
+          />
+        );
+      }}
       {() => {
         const eff = props.look.effect;
         if (!eff || !shadersAvailable()) return null;

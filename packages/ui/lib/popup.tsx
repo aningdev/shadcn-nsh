@@ -21,7 +21,7 @@ import {
 } from "../../theme";
 import { CheckMark } from "./icons";
 import { createBlurEnter, motionClass } from "./motion";
-import { SurfaceFrame } from "./surface";
+import { hostBackdrop, SurfaceFrame } from "./surface";
 
 /** A card dialog's title: NSH Gallery's 17 points with a pointer, 20 on a touch screen, in the title role. */
 export function dialogTitle(): TextStyle {
@@ -67,6 +67,12 @@ export interface PopupSurfaceOptions {
    * palette laid inline on a page, whose shadow belongs to the container that floats it.
    */
   readonly elevation?: boolean;
+  /**
+   * Blur what is behind it as a plain `backdropFilter` on the style, for a popup whose view is
+   * the base's own and cannot hold the exact blur's layer (`ResolvedSurface.backdrop`): a menu's or
+   * a list's. Default `false`: `SurfaceFrame` (`PopIn`) and a view of ours draw that layer.
+   */
+  readonly filter?: boolean;
 }
 
 /**
@@ -93,6 +99,7 @@ export function popupSurface(o?: PopupSurfaceOptions): ViewStyle {
           borderWidth: surfaceBorderWidth(overlay.style.borderColor as string | undefined),
           padding: POPUP_PAD,
           ...overlay.style,
+          ...(o?.filter ? hostBackdrop(overlay) : null),
         }
   );
 }

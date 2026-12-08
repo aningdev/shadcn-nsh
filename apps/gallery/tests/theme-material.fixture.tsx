@@ -71,11 +71,12 @@ const ROLES = [
 
 /** One surface as it reaches the view: its material, style, platform props and shader. */
 const roleLine = (role: SurfaceRole) => {
-  const { material: resolved, style, platformProps, effect } = surface(role);
+  const { material: resolved, style, platformProps, effect, backdrop } = surface(role);
   return JSON.stringify({
     material: resolved?.preset?.split("/")[0] ?? null,
     background: style.backgroundColor ?? null,
-    filter: style.backdropFilter ?? null,
+    // An exact blur is its own layer, so its mask does not clip the surface's shadow.
+    filter: style.backdropFilter ?? backdrop?.backdropFilter ?? null,
     glass: style.glassEffect ?? null,
     props: platformProps,
     effect: effect && {
@@ -89,11 +90,11 @@ const roleLine = (role: SurfaceRole) => {
 
 /** A decorative material laid over a role: what it paints, as it reaches the view. */
 const decorativeLine = (id: DecorativeMaterialId) => {
-  const { style, ink } = surface("card", { material: id });
+  const { style, ink, backdrop } = surface("card", { material: id });
   return JSON.stringify({
     background: style.backgroundColor ?? null,
     image: style.backgroundImage ?? null,
-    filter: style.backdropFilter ?? null,
+    filter: style.backdropFilter ?? backdrop?.backdropFilter ?? null,
     border: style.borderColor ?? null,
     ink,
   });

@@ -758,7 +758,7 @@ export function menuPopup(o?: MenuPopupOptions) {
     get popupStyle(): ViewStyle {
       return menuIsPopup()
         ? {
-            ...popupSurface(),
+            ...popupSurface({ filter: true }),
             ...listPadding(),
             minWidth: o?.minWidth ?? 200,
             ...popInStyles(o?.side).style,

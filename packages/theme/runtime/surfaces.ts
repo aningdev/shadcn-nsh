@@ -93,6 +93,16 @@ export interface ResolvedSurface {
   readonly effect: ResolvedSurfaceEffect | null;
   /** The material the layer asked for, resolved for the active appearance. */
   readonly material: ResolvedMaterial | null;
+  /**
+   * The backdrop blur of a material with an exact blur (`backdrop.exact`), as a layer of its own:
+   * absolutely positioned over the whole surface, `pointerEvents: "none"`, with the
+   * `backdropFilter` and the opaque `maskImage` that make the blur exact. It is not in `style`
+   * because a mask clips everything the view itself draws, its outer `boxShadow` too, to a rectangle.
+   * A renderer draws it as the first child of the surface's view, under the shader layer and the
+   * content, and adds the frame's corner radii so the blur is clipped to the shape (`SurfaceFrame`,
+   * `MaterialLayer`). Absent for a native or system backdrop, whose `backdropFilter` stays in `style`.
+   */
+  readonly backdrop?: ViewStyle;
 }
 
 /**
@@ -245,17 +255,26 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
 
   // A string is a hand-written filter. `null` clears an inherited one and still lets a material
   // generate `blur()` / `saturate()`. `undefined` does the same when a material is present.
+  let backdrop: ViewStyle | undefined;
   if (typeof layer.backdropFilter === "string") {
     style.backdropFilter = layer.backdropFilter;
   } else if (resolved?.backdrop && blurs) {
-    style.backdropFilter = backdropFilterFor(resolved.backdrop);
-    // A masked backdrop blur is a plain blur of its radius (nsh `PlainBlur`); an opaque mask keeps all of it.
     if (resolved.backdrop.exact) {
-      style.maskImage = "linear-gradient(black, black)";
-      // A mask covers everything the view draws, its outer shadow too, and cuts that to the
-      // view's rectangle: the shadow's corners would show as a square around a rounded surface.
-      // So an exact material draws no outer shadow of its own (its sheen is inset and stays).
-      delete style.boxShadow;
+      // A masked backdrop blur is a plain blur of its radius (nsh `PlainBlur`); an opaque mask keeps
+      // all of it. A mask clips everything the view draws, its outer shadow too, so the blur and the
+      // mask live on a layer of their own that fills the surface; the surface keeps its shadow.
+      backdrop = {
+        position: "absolute",
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        pointerEvents: "none",
+        backdropFilter: backdropFilterFor(resolved.backdrop),
+        maskImage: "linear-gradient(black, black)",
+      };
+    } else {
+      style.backdropFilter = backdropFilterFor(resolved.backdrop);
     }
   }
   if (resolved && !native) {
@@ -337,7 +356,14 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
     );
   }
 
-  return { style, ink, platformProps, effect, material: resolved ?? null };
+  return {
+    style,
+    ink,
+    platformProps,
+    effect,
+    material: resolved ?? null,
+    ...(backdrop ? { backdrop } : {}),
+  };
 }
 
 export function mergeSurfaceSpec(spec: SurfaceSpec): SurfaceLayer {

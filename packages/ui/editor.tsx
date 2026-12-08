@@ -18,6 +18,7 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "
 import { fieldCorners, fieldEdgeWidths, fieldRestEdge } from "./lib/field-edge";
 import { ArrowDown, ArrowUp, Icon, Replace, ReplaceAll, X } from "./lib/icons";
 import { popupSurface } from "./lib/popup";
+import { BackdropLayer } from "./lib/surface";
 import { mergeClasses } from "./lib/utils";
 import { Toggle } from "./toggle";
 import { tooltipBubble } from "./tooltip";
@@ -176,6 +177,7 @@ export function EditorFindBar(props: EditorFindBarProps) {
       classList={props.classList}
       style={[{ ...popupSurface(), gap: 4 }, props.style ?? null]}
     >
+      <BackdropLayer look={() => surface("overlay")} corner={() => popupSurface()} />
       <InputGroup invalid={!!props.result?.error}>
         <InputGroupInput
           ref={(node: InputRef) => {

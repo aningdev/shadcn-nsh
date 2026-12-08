@@ -6,10 +6,12 @@ import type { JSX, StyleProp, ViewProps, ViewStyle } from "nsh";
 import { Shader, ShaderEffect, shadersAvailable, split, untracked, View } from "nsh";
 
 import {
+  CAPSULE_CORNER,
   CAPSULE_RADIUS,
   colors,
   control,
   frameUniforms,
+  resolveFrameCorners,
   rounded,
   shape,
   stroke,
@@ -140,6 +142,31 @@ function classCornerStyle(
   return style;
 }
 
+/**
+ * The layer a surface's exact backdrop blur is drawn on (`ResolvedSurface.backdrop`), or `null`
+ * when it has none. The blur and its mask live apart from the surface's own view because a mask
+ * clips everything that view draws, its outer shadow too. The layer takes the corners `corner`
+ * draws (the same read `frameUniforms` makes, a capsule as `CAPSULE_RADIUS`), so the blur is
+ * clipped to the shape of the frame.
+ */
+export function backdropLayerStyle(
+  look: ResolvedSurface | null | undefined,
+  corner: StyleProp<ViewStyle>,
+): ViewStyle | null {
+  if (!look?.backdrop || terminal) return null;
+  const [topLeft, topRight, bottomRight, bottomLeft] = resolveFrameCorners(corner).map((radius) =>
+    radius === CAPSULE_CORNER ? CAPSULE_RADIUS : radius,
+  );
+  return {
+    // physical: the corners are read in `resolveFrameCorners` order (top-left first), as the shader reads them.
+    ...look.backdrop,
+    borderTopLeftRadius: topLeft,
+    borderTopRightRadius: topRight,
+    borderBottomRightRadius: bottomRight,
+    borderBottomLeftRadius: bottomLeft,
+  };
+}
+
 /** Props of `SurfaceFrame`: every view prop, plus the surface to paint. */
 export interface SurfaceFrameProps extends Omit<ViewProps, "children"> {
   /** The resolved surface to paint (`surface(role)`). */
@@ -158,8 +185,14 @@ export interface SurfaceFrameProps extends Omit<ViewProps, "children"> {
  * wherever shaders are unavailable, the same props paint a plain `View`. Every other view prop
  * lands on the outer node.
  *
+ * A material with an exact blur keeps its fill, edge and outer shadow on the frame and draws its
+ * blur on `look.backdrop`, a layer of its own (`backdropLayerStyle`): the first child, under the
+ * effect and the content, so the mask that makes the blur exact does not clip the shadow. In the
+ * `sample: "content"` branch the layer is the first child of the `ShaderEffect` as well, so the
+ * children keep one parent; the effect then samples the content together with the blur layer.
+ *
  * The outer node and the children's parent stay put when the theme or GPU changes: only the
- * effect layer is redrawn. (Moving a layer-only child between two live parents aborts nsh 0.8.1
+ * effect layer and the backdrop layer, reactive children like the effect's, are redrawn. (Moving a layer-only child between two live parents aborts nsh 0.8.1
  * on macOS, `view.rs` `compact_leaves`.) Whether the children draw through the effect is chosen
  * when the frame is made.
  */
@@ -178,6 +211,14 @@ export function SurfaceFrame(props: SurfaceFrameProps) {
       [classCornerStyle(props.class, props.classList) ?? null, props.style ?? null],
       props.uniforms,
     );
+  // The exact blur, under everything else the frame draws.
+  const backdropLayer = () => {
+    const style = backdropLayerStyle(props.look, [
+      classCornerStyle(props.class, props.classList) ?? null,
+      props.style ?? null,
+    ]);
+    return style ? <View style={style} /> : null;
+  };
   const initial = untracked(effect);
   if (initial?.sample === "content") {
     // Drawn through the effect for the frame's life: the children keep this parent.
@@ -192,6 +233,7 @@ export function SurfaceFrame(props: SurfaceFrameProps) {
         android={props.look.platformProps.android}
         {...rest}
       >
+        {backdropLayer}
         {kids}
       </ShaderEffect>
     );
@@ -204,6 +246,7 @@ export function SurfaceFrame(props: SurfaceFrameProps) {
       android={props.look.platformProps.android}
       {...rest}
     >
+      {backdropLayer}
       {() => {
         const e = effect();
         if (!e) return null;
@@ -242,23 +285,26 @@ export interface MaterialLayerProps {
 }
 
 /**
- * A surface's GPU effect as a layer filling a host that keeps its own native frame (a button, a
- * sheet's panel): put it first among the host's children. It takes no presses and is no node at
- * all without an effect, in the terminal or wherever shaders are unavailable.
+ * A surface's GPU effect and exact backdrop blur as a layer filling a host that keeps its own native
+ * frame (a button, a sheet's panel): put it first among the host's children. The host's style
+ * carries the fill, edge and shadow only; the blur is drawn here (`ResolvedSurface.backdrop`), so
+ * its mask cannot clip the host's shadow. It takes no presses and is no node at all without an
+ * effect or a backdrop layer, in the terminal or wherever shaders are unavailable.
  */
 export function MaterialLayer(props: MaterialLayerProps) {
   return (
     <>
       {() => {
         const look = typeof props.look === "function" ? props.look() : props.look;
-        const effect = look?.effect;
-        if (!look || !effect || terminal || !shadersAvailable()) return null;
+        const effect = look?.effect && shadersAvailable() ? look.effect : null;
+        // The frame draws the backdrop layer too, so a surface with only a blur still gets one.
+        if (!look || (!effect && !look.backdrop) || terminal) return null;
         const corner = typeof props.corner === "function" ? props.corner() : props.corner;
         const corners = Object.fromEntries(
           Object.entries(corner).filter(([key]) => /Radius$|^cornerCurve$/.test(key)),
         ) as ViewStyle;
         const declared = Object.fromEntries(
-          Object.entries(props.uniforms ?? {}).filter(([key]) => key in (effect.uniforms ?? {})),
+          Object.entries(props.uniforms ?? {}).filter(([key]) => key in (effect?.uniforms ?? {})),
         ) as DynamicSurfaceUniforms;
         return (
           <SurfaceFrame
@@ -280,6 +326,43 @@ export function MaterialLayer(props: MaterialLayerProps) {
       }}
     </>
   );
+}
+
+/** Props of `BackdropLayer`. */
+export interface BackdropLayerProps {
+  /** The surface whose exact blur is drawn, or a reactive reader; `null` or no blur draws nothing. */
+  readonly look: ResolvedSurface | null | undefined | (() => ResolvedSurface | null | undefined);
+  /** The host's style (or reader), of which the layer takes the corners. */
+  readonly corner: ViewStyle | (() => ViewStyle);
+}
+
+/**
+ * Only the exact blur of a surface (`ResolvedSurface.backdrop`) as a layer filling a host that
+ * draws its own fill and shadow: put it first among the host's children. `MaterialLayer` draws it
+ * with the effect; this is for a host that wants the blur and nothing else.
+ */
+export function BackdropLayer(props: BackdropLayerProps) {
+  return (
+    <>
+      {() => {
+        const look = typeof props.look === "function" ? props.look() : props.look;
+        const corner = typeof props.corner === "function" ? props.corner() : props.corner;
+        const style = backdropLayerStyle(look, corner);
+        return style ? <View style={style} /> : null;
+      }}
+    </>
+  );
+}
+
+/**
+ * The blur of a surface as a plain `backdropFilter` on a host's own style, for a host that cannot
+ * hold a layer (a base popup or an indicator whose children are not its own). It is the system's
+ * blur of that radius rather than the exact one, and with no mask nothing clips the host's shadow.
+ * Empty for a surface with no exact blur, whose `style` already carries its filter.
+ */
+export function hostBackdrop(look: ResolvedSurface | null | undefined): ViewStyle {
+  const backdropFilter = look?.backdrop?.backdropFilter;
+  return backdropFilter === undefined ? {} : { backdropFilter };
 }
 
 /**

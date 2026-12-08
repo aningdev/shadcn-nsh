@@ -50,7 +50,7 @@ export interface ListboxPopupOptions {
 export function listboxPopup(o?: ListboxPopupOptions): ViewStyle {
   return pointer
     ? {
-        ...popupSurface(),
+        ...popupSurface({ filter: true }),
         ...(o?.padding === undefined ? listPadding() : { padding: o.padding }),
         ...(o?.minWidth ? { minWidth: o.minWidth } : {}),
         ...popInStyles().style,
