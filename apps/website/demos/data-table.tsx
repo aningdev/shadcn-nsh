@@ -140,7 +140,7 @@ function App() {
                   sortBy(next ?? undefined);
                   log(`onSortChange: ${next ? `${next.key} ${next.direction}` : "none"}`);
                 }}
-                onSelectionChange={({ selection: next }) => pick(next)}
+                onSelectionChange={(next) => pick(next)}
                 onRowPress={({ row, column }) =>
                   log(`onRowPress: row ${row}${column != null ? `, column ${column}` : ""}`)
                 }

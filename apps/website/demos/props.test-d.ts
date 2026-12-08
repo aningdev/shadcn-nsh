@@ -414,7 +414,9 @@ type _datePickerContent = Assert<
   >
 >;
 /** `DataTableProps` — `nsh/base`'s table props, under this part's name. */
-type _dataTable = Assert<KeepsBase<BaseDataTableProps<unknown>, DataTableProps<unknown>, never>>;
+type _dataTable = Assert<
+  KeepsBase<BaseDataTableProps<unknown>, DataTableProps<unknown>, "onSelectionChange">
+>;
 /** `DialogContentProps` — the root holds the open state. */
 type _dialogContent = Assert<
   KeepsBase<
@@ -608,7 +610,13 @@ type _traceCollapsibleContent = Assert<
   KeepsBase<BaseCollapsibleProps, TraceCollapsibleContentProps, "open" | "content" | "children">
 >;
 /** `TreeProps`. */
-type _tree = Assert<KeepsBase<BaseTreeProps, TreeProps, never>>;
+type _tree = Assert<
+  KeepsBase<
+    BaseTreeProps,
+    TreeProps,
+    "onExpandedChange" | "onSelectedChange" | "onExpand" | "onCollapse" | "onAction"
+  >
+>;
 
 /**
  * Every part that draws a view or a text takes the props of the node it draws, whichever part of a

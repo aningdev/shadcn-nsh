@@ -1261,7 +1261,7 @@
       "type": "registry:ui",
       "title": "DataTable",
       "description": "A card-styled spreadsheet with sorting, selection, and resize.",
-      "registryDependencies": ["table-look", "utils"],
+      "registryDependencies": ["state", "table-look", "utils"],
       "files": [
         {
           "path": "packages/ui/data-table.tsx",
@@ -1289,7 +1289,7 @@
       "type": "registry:ui",
       "title": "Tree",
       "description": "A card-framed tree with chevron rows and folder icons.",
-      "registryDependencies": ["feedback", "icons", "motion", "sizes", "theme", "utils"],
+      "registryDependencies": ["feedback", "icons", "motion", "sizes", "theme", "utils", "state"],
       "files": [
         {
           "path": "packages/ui/tree.tsx",

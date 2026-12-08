@@ -536,7 +536,7 @@ export function DataTableDemo() {
             quotes().clear();
             serve(true);
           }}
-          onSelectionChange={({ selection: next }) => selection.set(next)}
+          onSelectionChange={(next) => selection.set(next)}
           onRowPress={onRowPress}
           onColumnPress={onColumnPress}
           onVisibleRowsChange={({ range }) => {

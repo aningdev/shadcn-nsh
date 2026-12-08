@@ -199,16 +199,16 @@ function Files(props: { log: (text: string) => void }) {
         reveal
         accessibilityLabel="Project files"
         style={tall(pointer ? 10 : 8)}
-        onExpandedChange={({ expanded: next }) => expanded.set(next)}
-        onSelectedChange={({ selected: next }) => {
+        onExpandedChange={(next) => expanded.set(next)}
+        onSelectedChange={(next) => {
           selected.set(next);
           props.log(`Selected ${next}`);
         }}
-        onExpand={({ id }) => props.log(`Expanded ${id}`)}
-        onCollapse={({ id }) => props.log(`Collapsed ${id}`)}
+        onExpand={(id) => props.log(`Expanded ${id}`)}
+        onCollapse={(id) => props.log(`Collapsed ${id}`)}
         // The arrows select row by row; a file opens only on the action
         // (a folder's action is its press, which already opened it).
-        onAction={({ id }) => {
+        onAction={(id) => {
           if (!(id in sizes)) return;
           opened.set(id);
           props.log(`Opened ${id}`);
@@ -243,7 +243,7 @@ function Settings(props: { log: (text: string) => void }) {
           defaultSelected="notifications"
           accessibilityLabel="Settings"
           style={{ ...tall(8), width: pointer ? 210 : undefined }}
-          onSelectedChange={({ selected: next }) => {
+          onSelectedChange={(next) => {
             section.set(next);
             props.log(`Section ${settingOf(next).item.label}`);
           }}
@@ -291,8 +291,8 @@ function Large(props: { log: (text: string) => void }) {
         selected={selected()}
         accessibilityLabel="Logs"
         style={tall(pointer ? 10 : 7)}
-        onExpandedChange={({ expanded: next }) => expanded.set(next)}
-        onSelectedChange={({ selected: next }) => {
+        onExpandedChange={(next) => expanded.set(next)}
+        onSelectedChange={(next) => {
           selected.set(next);
           props.log(`Selected ${next}`);
         }}
@@ -336,7 +336,7 @@ function ReadOnly(props: { log: (text: string) => void }) {
         disabled={locked()}
         accessibilityLabel="Outline"
         style={tall(5)}
-        onSelectedChange={({ selected: next }) => props.log(`Outline ${next}`)}
+        onSelectedChange={(next) => props.log(`Outline ${next}`)}
         renderItem={(entry) => <TreeRow entry={entry} icon={entry.folder ? List : FileText} />}
       />
       <CaptionRow
