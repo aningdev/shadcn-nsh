@@ -2,7 +2,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { StyleProp, ViewStyle } from "nsh";
-import { platform, signal, split } from "nsh";
+import { signal, split } from "nsh";
 import {
   OtpInput as BaseOtpInput,
   type OtpInputProps as BaseOtpInputProps,
@@ -14,7 +14,7 @@ import { wellEdgeClasses, fieldCornerClass, fieldDrawn, fieldEdgeClass } from ".
 import { fieldDisabledClass, insetShade } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { createRejectShake } from "./lib/motion";
-import { joinClass, type Live, lookClasses, read } from "./lib/utils";
+import { joinClass, type Live, lookClasses, pointer, read } from "./lib/utils";
 
 /**
  * `nsh/base`'s OtpInput in the look of `otpCellLook`. Every base prop passes through; the cell
@@ -105,8 +105,6 @@ export function OtpInput(props: OtpInputProps) {
 }
 
 // Shared OTP primitives
-
-const pointer = platform.desktop;
 
 /**
  * The cells of a code of six: 36 × 44 with a pointer, 44 × 52 on a touch screen — NSH Gallery's

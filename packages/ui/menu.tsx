@@ -53,7 +53,7 @@ import {
   rowVerticalPad,
 } from "./lib/popup";
 import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
-import { AsText, joinClass, lookClasses, tintClass } from "./lib/utils";
+import { AsText, joinClass, lookClasses, pointer, tintClass } from "./lib/utils";
 
 /** A menu row's least height and its type: compact with a pointer, a
  * finger's row on a touch screen. */
@@ -826,8 +826,6 @@ function menuSeparator(): ViewStyle {
 }
 
 // Private helpers
-
-const pointer = platform.desktop;
 
 /** The horizontal gap between a row's mark/icon, label and trailing note. */
 const ROW_GAP = 8;

@@ -80,7 +80,15 @@ import {
   type OpenState,
   type Slot,
 } from "./lib/state";
-import { inkClass, joinClass, lookClasses, read, type Live, type LookState } from "./lib/utils";
+import {
+  inkClass,
+  joinClass,
+  type Live,
+  lookClasses,
+  type LookState,
+  pointer,
+  read,
+} from "./lib/utils";
 
 /** Why a combobox's list closed (`onOpenChange`'s `reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type ComboboxOpenChangeReason = OpenChangeReason;
@@ -744,8 +752,6 @@ interface ComboboxLookOptions {
    */
   hasKeys?: Live<boolean>;
 }
-
-const pointer = platform.desktop;
 
 /** As wide as a select's trigger with a pointer, and no narrower than its rows. */
 const fieldWidth = 260; // fixed: a pointer's width; a narrow window stretches the field

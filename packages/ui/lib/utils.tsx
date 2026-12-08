@@ -3,7 +3,11 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { ImageStyle, JSX, TextProps, TextStyle, ViewStyle } from "nsh";
-import { split, Text } from "nsh";
+import { platform, split, Text } from "nsh";
+
+/** Whether the screen has a pointer (a desktop): a look reads it for what only a pointer has, a hover, a
+ * footer at the trailing edge, a narrower card than a touch screen's. */
+export const pointer = platform.desktop;
 
 /**
  * A selection's highlight as a class on the view around the text (`selection:bg-*`): the brand at

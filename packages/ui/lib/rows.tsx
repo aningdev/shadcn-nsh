@@ -1,7 +1,7 @@
 import type { ViewStyle } from "nsh";
 // between rows, whose hover fill bleeds past the content.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
-import { platform, Text, View } from "nsh";
+import { Text, View } from "nsh";
 
 import {
   colors,
@@ -17,9 +17,7 @@ import {
 // What a list's rows look like: a row that is a control, its label and detail, and the hairline
 import { disabledStyle } from "./feedback";
 import { controlSize } from "./sizes";
-import { inkClass, lookClasses, read, type Live } from "./utils";
-
-const pointer = platform.desktop;
+import { inkClass, type Live, lookClasses, pointer, read } from "./utils";
 
 /** How far a row's hover fill reaches past its content on each side, and its
  * corners: none in the terminal, where a negative margin rounds away but

@@ -3,7 +3,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, StyleProp, ViewStyle } from "nsh";
-import { platform, split, Text, View } from "nsh";
+import { split, Text, View } from "nsh";
 import {
   Carousel as BaseCarousel,
   CarouselContent as BaseContent,
@@ -27,7 +27,7 @@ import { disabledStyle } from "./lib/feedback";
 import { ChevronLeft, Icon } from "./lib/icons";
 import { pressTransition } from "./lib/motion";
 import { MaterialLayer, classCornerStyle } from "./lib/surface";
-import { inkClass, joinClass, lookClasses, read, type Live } from "./lib/utils";
+import { inkClass, joinClass, type Live, lookClasses, pointer, read } from "./lib/utils";
 
 /** `nsh/base`'s Carousel: index, looping and swipes are base's; this adds the look around it. */
 export type CarouselProps = BaseCarouselProps;
@@ -280,8 +280,6 @@ export function CarouselDot(props: {
 // The parts wear these; an app that wants a control of its own builds it from the theme.
 
 /** A pointer, where a carousel's controls are compact; a touch screen gets roomier ones. */
-const pointer = platform.desktop;
-
 /** A carousel's controls: an arrow's diameter and its icon, a pagination dot
  * and the touch-sized item around it. Compact with a pointer, roomier on a
  * touch screen. */

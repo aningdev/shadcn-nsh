@@ -2,7 +2,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, TextStyle, ViewStyle } from "nsh";
-import { announce, computed, Overlay, platform, signal, split, Text, View, windowSize } from "nsh";
+import { announce, computed, Overlay, signal, split, Text, View, windowSize } from "nsh";
 import {
   Toast as BaseToast,
   ToastManager,
@@ -28,7 +28,7 @@ import { Button } from "./button";
 import { CircleCheck, CircleX, Icon, Info, TriangleAlert, X, type IconNode } from "./lib/icons";
 import { motionClass, pressTransition } from "./lib/motion";
 import { MaterialLayer } from "./lib/surface";
-import { joinClass, lookClasses, partTestID } from "./lib/utils";
+import { joinClass, lookClasses, partTestID, pointer } from "./lib/utils";
 import { Spinner } from "./spinner";
 
 /**
@@ -294,8 +294,6 @@ export function Toaster() {
 }
 
 // Private helpers
-
-const pointer = platform.desktop;
 
 /**
  * A toast (`nsh/base`'s `Toast`'s look): a row 12 points apart on the overlay surface

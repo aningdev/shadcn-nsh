@@ -38,7 +38,7 @@ import { createBlurEnter } from "./lib/motion";
 import { backdrop, dialogText, dialogTitle } from "./lib/popup";
 import { createOpenState, type OpenState } from "./lib/state";
 import { SurfaceFrame } from "./lib/surface";
-import { AsText, joinClass, lookClasses } from "./lib/utils";
+import { AsText, joinClass, lookClasses, pointer } from "./lib/utils";
 
 /** Why a dialog's open state changed (`onOpenChange`'s `reason`): `nsh/base`'s reasons, under this part's name. */
 export type DialogOpenChangeReason = Parameters<
@@ -389,10 +389,6 @@ export function dialogPage(fill: ViewStyle["backgroundColor"] = colors.backgroun
 }
 
 // Private helpers
-
-/** Whether the screen has a pointer: a dialog's footer sits at the trailing edge with one, and its
- * card is drawn across a narrower width than a touch screen's. */
-const pointer = platform.desktop;
 
 /** A card's width where the app gives none: 360 points with a pointer, 320 on a touch screen
  * (upstream's dialog demo, `el-dialog`; never wider than 90% of the window).

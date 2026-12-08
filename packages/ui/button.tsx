@@ -6,7 +6,6 @@ import {
   computed,
   createAnimatedValue,
   effect,
-  platform,
   reduceMotion,
   signal,
   split,
@@ -48,7 +47,7 @@ import {
   withoutPressTransform,
 } from "./lib/press-stretch";
 import { buttonMaterial, classCornerStyle, MaterialLayer } from "./lib/surface";
-import { AsText, joinClass, type Live, lookClasses, read, tintClass } from "./lib/utils";
+import { AsText, joinClass, type Live, lookClasses, pointer, read, tintClass } from "./lib/utils";
 import { Spinner } from "./spinner";
 
 // Public components
@@ -460,8 +459,6 @@ export interface ButtonDimensions {
   icon: number;
   pad: number;
 }
-
-const pointer = platform.desktop;
 
 /** The row a button's icon and label sit in: the look's own layout, and the stretch's counter-scale's. */
 const BUTTON_CONTENT: ViewStyle = {

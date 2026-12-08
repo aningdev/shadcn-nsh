@@ -2,14 +2,14 @@
 // separator parts, the page itself last.
 
 import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
-import { platform, split, Text, View } from "nsh";
+import { split, Text, View } from "nsh";
 import { Link as BaseLink, type LinkProps as BaseLinkProps } from "nsh/base";
 import { t } from "nsh/i18n";
 
 import { colors, feedback, font, rounded, shape, terminal } from "../theme";
 import { ChevronRight, Ellipsis, Icon } from "./lib/icons";
 import { motionClass } from "./lib/motion";
-import { AsText, inkClass, joinClass, lookClasses } from "./lib/utils";
+import { AsText, inkClass, joinClass, lookClasses, pointer } from "./lib/utils";
 
 /**
  * The breadcrumb's props. Besides a default name for the landmark, every `nsh` view prop passes
@@ -331,8 +331,6 @@ const breadcrumbLook: BreadcrumbLook = {
 // Private helpers & looks
 
 /** A pointer's compact trail; a touch screen's roomier one, a finger's target in each step. */
-const pointer = platform.desktop;
-
 /** The gap between two steps: 6 points with a pointer, 10 on a touch screen (shadcn's `gap-1.5`,
  * `sm:gap-2.5`).
  *

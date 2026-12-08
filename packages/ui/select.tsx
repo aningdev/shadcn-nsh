@@ -7,7 +7,6 @@ import {
   cleanup,
   context,
   effect,
-  platform,
   reduceMotion,
   signal,
   type Signal,
@@ -85,7 +84,15 @@ import {
   type OpenState,
   type Slot,
 } from "./lib/state";
-import { inkClass, joinClass, lookClasses, read, type Live, type LookState } from "./lib/utils";
+import {
+  inkClass,
+  joinClass,
+  type Live,
+  lookClasses,
+  type LookState,
+  pointer,
+  read,
+} from "./lib/utils";
 
 /** The root: it owns the open flag, the value and the items its parts register. */
 export type SelectProps = {
@@ -598,8 +605,6 @@ export function Picker(props: PickerProps) {
 }
 
 // Private helpers
-
-const pointer = platform.desktop;
 
 /** A trigger's least width with a pointer: room for the list's rows, which are as wide as it. */
 const minTriggerWidth = 180; // fixed: a pointer's least width; touch has none

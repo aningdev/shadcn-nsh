@@ -3,7 +3,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, StyleProp, ViewStyle } from "nsh";
-import { computed, context, platform, signal, split, Text, View } from "nsh";
+import { computed, context, signal, split, Text, View } from "nsh";
 import {
   Tab as BaseTab,
   Tabs as BaseTabs,
@@ -32,7 +32,16 @@ import { Icon, type IconSource } from "./lib/icons";
 import { motionClass } from "./lib/motion";
 import { controlSize } from "./lib/sizes";
 import { hostBackdrop } from "./lib/surface";
-import { inkClass, joinClass, lookClasses, partTestID, read, tintClass, type Live } from "./lib/utils";
+import {
+  inkClass,
+  joinClass,
+  type Live,
+  lookClasses,
+  partTestID,
+  pointer,
+  read,
+  tintClass,
+} from "./lib/utils";
 
 /** Pill track (`default`) or underlined (`line`) tab list. */
 export type TabsListVariant = "default" | "line";
@@ -696,8 +705,6 @@ function underlineTabsLook(o?: { orientation?: Live<"horizontal" | "vertical"> }
 }
 
 // Private helpers
-
-const pointer = platform.desktop;
 
 /** Under the pointer, a tab that is neither selected nor disabled. */
 const hoverOf = (state: TabState) =>

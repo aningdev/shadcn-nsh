@@ -2,7 +2,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { InputStyle, ViewStyle } from "nsh";
-import { platform, signal, split, Text } from "nsh";
+import { signal, split, Text } from "nsh";
 import {
   NumberInput as BaseNumberInput,
   type NumberInputProps as BaseNumberInputProps,
@@ -16,7 +16,7 @@ import { fieldLook as fieldWellLook, fieldSize } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { ChevronDown, ChevronUp, Icon, Minus, Plus, type IconNode } from "./lib/icons";
 import { motionClass } from "./lib/motion";
-import { inkClass, joinClass, type Live } from "./lib/utils";
+import { inkClass, joinClass, type Live, pointer } from "./lib/utils";
 
 /**
  * `nsh/base`'s NumberInput in the look of `numberInputClasses` / `numberInputSteps`. Every base
@@ -132,8 +132,6 @@ export function NumberInput(props: NumberInputProps) {
 }
 
 // Private number-input primitives.
-
-const pointer = platform.desktop;
 
 /** The step buttons' feedback: lit under the pointer, darker while pressed, faded where a step does nothing. */
 const stepPress = () =>

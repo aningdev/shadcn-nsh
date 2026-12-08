@@ -4,7 +4,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, TextStyle, ViewStyle } from "nsh";
-import { platform, split, Text } from "nsh";
+import { split, Text } from "nsh";
 import {
   Toggle as BaseToggle,
   ToggleGroup as BaseToggleGroup,
@@ -37,7 +37,7 @@ import {
   withoutPressTransform,
 } from "./lib/press-stretch";
 import { buttonMaterial, classCornerStyle, MaterialLayer, toolbarTrack } from "./lib/surface";
-import { inkClass, joinClass, lookClasses, read, type Live } from "./lib/utils";
+import { inkClass, joinClass, type Live, lookClasses, pointer, read } from "./lib/utils";
 
 /** A toggle's size: the theme's three heights, `default` the middle (`sm` and `lg` the steps under
  * and over it). */
@@ -217,8 +217,6 @@ export function ToggleGroup(props: ToggleGroupProps) {
 }
 
 /** The tier the theme measures at: a pointer's compact padding, a touch screen's roomier one. */
-const pointer = platform.desktop;
-
 /**
  * What a toggle draws: its icon (`toggleGlyph`), its string label (`toggleLabel`) or both, in the
  * row `TOGGLE_CONTENT` lays out. Custom children are drawn as given, after the icon.

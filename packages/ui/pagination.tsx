@@ -2,7 +2,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, TextStyle } from "nsh";
-import { platform, split, Text, View } from "nsh";
+import { split, Text, View } from "nsh";
 import {
   Pagination as BasePagination,
   type PaginationItemState,
@@ -13,7 +13,7 @@ import { buttonCorner, colors, rounded, terminal } from "../theme";
 import { disabledClass, focusRingClass, pressedClass } from "./lib/feedback";
 import { ChevronRight, Icon } from "./lib/icons";
 import { buttonStateTransition } from "./lib/motion";
-import { joinClass, lookClasses } from "./lib/utils";
+import { joinClass, lookClasses, pointer } from "./lib/utils";
 
 /** A pagination's variants: `default`, quiet items; `outline`, an edge on each. */
 export type PaginationVariant = "default" | "outline";
@@ -105,8 +105,6 @@ export function paginationArrows(item: PaginationItemState): JSX.Element {
 }
 
 // Private helpers & looks
-
-const pointer = platform.desktop;
 
 /** The side of an arrow's chevron: 14 points with a pointer, 16 on a touch screen.
  *

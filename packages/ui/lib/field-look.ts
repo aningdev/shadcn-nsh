@@ -3,7 +3,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { InputStyle, KeyboardAppearance, ViewStyle } from "nsh";
-import { platform, reduceMotion } from "nsh";
+import { reduceMotion } from "nsh";
 
 import {
   colors,
@@ -39,7 +39,7 @@ import {
   fieldShade,
 } from "./field-edge";
 import { cssMotion } from "./motion";
-import { inkClass, lookClasses, read, type Live } from "./utils";
+import { inkClass, type Live, lookClasses, pointer, read } from "./utils";
 
 /**
  * A field's fade while it cannot be used, as a class: none where the theme turns the box over to
@@ -74,8 +74,6 @@ export function buttonTriggerEdge(color: string): ViewStyle {
 }
 
 // `fieldLook` is the well; the recipe is `control("field")`.
-
-const pointer = platform.desktop;
 
 /**
  * A text field's sizes, shared by every single-line field and picker
