@@ -363,5 +363,5 @@ function editorFrame(): { class: string; style: ViewStyle } {
     ...fieldRestEdge(field, surfaceShadow("inset")),
     ...fieldCorners(field),
   });
-  return { class: look.class, style: look.style ?? {} };
+  return { class: look.class, style: look.rest ?? {} };
 }

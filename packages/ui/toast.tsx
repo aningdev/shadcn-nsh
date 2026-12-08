@@ -111,17 +111,17 @@ export function Toast(props: ToastProps) {
       {...rest}
       class={joinClass(joinClass(lookClasses(toastLook()).class, toastInk()), props.class)}
       classList={props.classList}
-      style={[lookClasses(toastLook()).style, props.style ?? null]}
+      style={[lookClasses(toastLook()).rest, props.style ?? null]}
     >
       {props.children ?? (
         <View style={toastTextColumn}>
           {props.title ? (
-            <Text class={lookClasses(toastTitle()).class} style={lookClasses(toastTitle()).style}>
+            <Text class={lookClasses(toastTitle()).class} style={lookClasses(toastTitle()).rest}>
               {props.title}
             </Text>
           ) : null}
           {props.description ? (
-            <Text class={lookClasses(toastText()).class} style={lookClasses(toastText()).style}>
+            <Text class={lookClasses(toastText()).class} style={lookClasses(toastText()).rest}>
               {props.description}
             </Text>
           ) : null}
@@ -358,7 +358,7 @@ function toastCloseLook() {
   } as ViewStyle);
   return {
     class: look.class,
-    style: look.style,
+    style: look.rest,
     get hoverStyle(): ViewStyle {
       return feedback.hoverStyle("foreground");
     },
@@ -570,18 +570,18 @@ function ToastItem(props: { entry: ToastEntry }) {
         <KindMark type={type()!} testID={record().testID} />
       </If>
       <View style={toastTextColumn}>
-        <Text class={lookClasses(toastTitle()).class} style={lookClasses(toastTitle()).style}>
+        <Text class={lookClasses(toastTitle()).class} style={lookClasses(toastTitle()).rest}>
           {record().title}
         </Text>
         <If when={record().description}>
-          <Text class={lookClasses(toastText()).class} style={lookClasses(toastText()).style}>
+          <Text class={lookClasses(toastText()).class} style={lookClasses(toastText()).rest}>
             {record().description}
           </Text>
         </If>
         <If when={progress() !== undefined}>
           <View
             class={lookClasses(toastProgressTrack()).class}
-            style={lookClasses(toastProgressTrack()).style}
+            style={lookClasses(toastProgressTrack()).rest}
           >
             <View
               // The fill's side follows the reading direction: `scaleX` turns about the bar's
@@ -591,7 +591,7 @@ function ToastItem(props: { entry: ToastEntry }) {
                 lookClasses(toastProgressFill(type())).class,
               )}
               style={{
-                ...lookClasses(toastProgressFill(type())).style,
+                ...lookClasses(toastProgressFill(type())).rest,
                 transform: [{ scaleX: Math.max(0, Math.min(1, progress() ?? 0)) }],
               }}
             />

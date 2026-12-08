@@ -107,7 +107,7 @@ function terminalLook(o?: TerminalLookOptions) {
     },
     get style(): ViewStyle {
       if (read(o?.variant) === "ghost") return { ...read(o?.style) };
-      const rest = lookClasses(well()).style ?? {};
+      const rest = lookClasses(well()).rest ?? {};
       if (terminalIdiom) return { ...rest, ...read(o?.style) };
       return {
         ...rest,

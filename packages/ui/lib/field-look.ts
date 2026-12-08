@@ -260,7 +260,7 @@ export function fieldLook(o?: FieldLookOptions) {
       return {
         flexDirection: "row",
         alignItems: read(o?.multiline) ? "flex-start" : "center",
-        ...(terminal ? fieldFrame(o) : lookClasses(fieldFrame(o)).style),
+        ...(terminal ? fieldFrame(o) : lookClasses(fieldFrame(o)).rest),
         ...read(o?.style),
       };
     },
@@ -275,14 +275,14 @@ export function fieldLook(o?: FieldLookOptions) {
       return { backgroundColor: hoverGround, ...edge };
     },
     get focusStyle(): ViewStyle {
-      return terminal ? fieldFocus(o) : (lookClasses(fieldFocus(o), state).style ?? {});
+      return terminal ? fieldFocus(o) : (lookClasses(fieldFocus(o), state).rest ?? {});
     },
     get focusWithinStyle(): ViewStyle {
-      return terminal ? fieldFocus(o) : (lookClasses(fieldFocus(o), state).style ?? {});
+      return terminal ? fieldFocus(o) : (lookClasses(fieldFocus(o), state).rest ?? {});
     },
     get disabledStyle(): ViewStyle {
       // A box drawn over to the disabled brushes dims nothing: its fill and its ink are the theme's.
-      return lookClasses(disabledFade(), "disabled").style ?? {};
+      return lookClasses(disabledFade(), "disabled").rest ?? {};
     },
   };
 }

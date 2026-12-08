@@ -57,7 +57,7 @@ export function SplitView(props: SplitViewProps) {
       <BaseSplitView
         {...rest}
         class={joinClass(lookClasses(look.root()).class, props.class)}
-        style={[lookClasses(look.root()).style, props.style ?? null]}
+        style={[lookClasses(look.root()).rest, props.style ?? null]}
       />
     </SplitViewContext.Provider>
   );
@@ -132,7 +132,7 @@ export function SplitViewHeader(props: SplitViewHeaderProps) {
         props.class,
       )}
       classList={props.classList}
-      style={[lookClasses(look.bar()).style, props.style ?? null]}
+      style={[lookClasses(look.bar()).rest, props.style ?? null]}
     >
       {leading}
       <View
@@ -144,7 +144,7 @@ export function SplitViewHeader(props: SplitViewHeaderProps) {
           paddingHorizontal: leading ? 0 : 4,
         }}
       >
-        <Text class={lookClasses(look.title()).class} style={lookClasses(look.title()).style}>
+        <Text class={lookClasses(look.title()).class} style={lookClasses(look.title()).rest}>
           {props.title ?? ""}
         </Text>
       </View>
@@ -210,7 +210,7 @@ export function SplitViewTrigger(props: SplitViewTriggerProps) {
       hoverStyle={look.hoverStyle()}
       activeStyle={look.activeStyle()}
       focusVisibleStyle={look.focusVisibleStyle()}
-      style={[lookClasses(look.style()).style, props.style ?? null]}
+      style={[lookClasses(look.style()).rest, props.style ?? null]}
     >
       <Icon icon={PanelLeft} size={look.glyph().size} tint={look.glyph().tint} />
     </View>
@@ -366,7 +366,7 @@ function columnPage(column: SplitViewColumn, props: SplitViewColumnProps) {
         ))
       }
       class={joinClass(lookClasses(look.page()).class, props.class)}
-      style={[lookClasses(look.page()).style, props.style ?? null]}
+      style={[lookClasses(look.page()).rest, props.style ?? null]}
     >
       {/* The page's own fill stops at the header on the desktop host. The content sits on the
           column's surface, which is what NSH Gallery's column paints under its rows. */}

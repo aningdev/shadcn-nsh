@@ -138,7 +138,7 @@ export function Progress(props: ProgressProps) {
           <View
             testID={partTestID(props.testID, "marker")}
             class={marker().class}
-            style={marker().style}
+            style={marker().rest}
           />
         </If>
         {props.children}
@@ -177,10 +177,10 @@ export function ProgressStepMark(props: ProgressStepMarkProps) {
       {...rest}
       class={joinClass(joinClass(motionClass("colors"), ring().class), props.class)}
       classList={props.classList}
-      style={[ring().style, { transform: [{ scale: pop }] }, props.style ?? null]}
+      style={[ring().rest, { transform: [{ scale: pop }] }, props.style ?? null]}
     >
       <CheckboxMark mark={state() === "done" ? "check" : null} round />
-      <View class={dot().class} style={[dot().style, { opacity: current }]} />
+      <View class={dot().class} style={[dot().rest, { opacity: current }]} />
     </View>
   );
 }
@@ -367,14 +367,14 @@ function progressLook(value: Live<number>, o?: ProgressLookOptions) {
       return rail().class;
     },
     get trackStyle(): ViewStyle {
-      return rail().style ?? {};
+      return rail().rest ?? {};
     },
     /** The fill's ground or run and its corners, and the width it glides from. */
     get indicatorClass(): string {
       return joinClass(indeterminate() ? "w-1/3" : progressGlide(), fill().class);
     },
     get indicatorStyle(): ViewStyle {
-      const body = fill().style ?? {};
+      const body = fill().rest ?? {};
       if (!indeterminate()) return { ...body, translate: progressRemaining(read(value) ?? 0) };
       return o?.sweep
         ? { ...body, transform: [{ translateX: o.sweep.sweep.mul(o.sweep.travel) }] }

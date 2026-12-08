@@ -87,7 +87,7 @@ export function Badge(props: BadgeProps) {
     <View
       {...rest}
       class={joinClass(joinClass(look().class, ink().class), props.class)}
-      style={[look().style, props.style ?? null]}
+      style={[look().rest, props.style ?? null]}
     >
       <Text
         // The pill cannot grow far: the label follows the system size, but only so far, and the

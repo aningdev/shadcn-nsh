@@ -873,7 +873,7 @@ function lookAsClasses(
         .join(" ");
     },
     get style(): ViewStyle {
-      return { ...lookClasses(looks.style).style, ...extra?.() };
+      return { ...lookClasses(looks.style).rest, ...extra?.() };
     },
     get hoverStyle(): ViewStyle | undefined {
       return looks.hoverStyle;
@@ -882,10 +882,10 @@ function lookAsClasses(
       return looks.activeStyle;
     },
     get focusVisibleStyle(): ViewStyle | undefined {
-      return lookClasses(looks.focusVisibleStyle).style;
+      return lookClasses(looks.focusVisibleStyle).rest;
     },
     get disabledStyle(): ViewStyle | undefined {
-      return lookClasses(looks.disabledStyle).style;
+      return lookClasses(looks.disabledStyle).rest;
     },
     get corner(): ViewStyle {
       return corner();

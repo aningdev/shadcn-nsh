@@ -51,7 +51,7 @@ export function Separator(props: SeparatorProps) {
       {...rest}
       class={joinClass(separatorLook(props.orientation).class, props.class)}
       classList={props.classList}
-      style={[separatorLook(props.orientation).style, props.style ?? null]}
+      style={[separatorLook(props.orientation).rest, props.style ?? null]}
     />
   );
 }

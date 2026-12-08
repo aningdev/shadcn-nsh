@@ -59,7 +59,7 @@ export function disclosureTriggerLook(o?: DisclosureTriggerOptions) {
         .join(" ");
     },
     get style(): ViewStyle {
-      return lookClasses(row.style).style ?? {};
+      return lookClasses(row.style).rest ?? {};
     },
     get hoverStyle(): ViewStyle | undefined {
       return row.hoverStyle;
@@ -71,7 +71,7 @@ export function disclosureTriggerLook(o?: DisclosureTriggerOptions) {
       return row.focusVisibleStyle;
     },
     get disabledStyle(): ViewStyle {
-      return lookClasses(row.disabledStyle, "disabled").style ?? {};
+      return lookClasses(row.disabledStyle, "disabled").rest ?? {};
     },
   };
 }

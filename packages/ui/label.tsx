@@ -65,9 +65,9 @@ export function Label(props: LabelProps) {
       }}
       class={joinClass(look.root.class, props.class)}
       classList={props.classList}
-      style={[look.root.style, props.style ?? null]}
+      style={[look.root.rest, props.style ?? null]}
     >
-      <AsText class={look.text.class} style={look.text.style}>
+      <AsText class={look.text.class} style={look.text.rest}>
         {kids}
       </AsText>
     </View>
@@ -80,9 +80,9 @@ export function Label(props: LabelProps) {
  * each as the class it wears and the style a class cannot say. */
 interface LabelLook {
   /** A row, its content a gap apart, dimmed to half while the control beside it is off. */
-  readonly root: { class: string; style: ViewStyle | undefined };
+  readonly root: { class: string; rest: ViewStyle | undefined };
   /** The label's own type: the control labels' size and weight (its ink is the row's, inherited). */
-  readonly text: { class: string; style: TextStyle | undefined };
+  readonly text: { class: string; rest: TextStyle | undefined };
 }
 
 /** Options of `labelLook`. */

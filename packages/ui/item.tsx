@@ -113,7 +113,7 @@ export function ItemSeparator(props: ItemSeparatorProps) {
       web={{ element: "li", ...own.web }}
       class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[look().style, props.style ?? null]}
+      style={[look().rest, props.style ?? null]}
     />
   );
 }
@@ -140,7 +140,7 @@ export function Item(props: ItemProps) {
       web={{ element: "li", ...own.web }}
       class={joinClass(joinClass(selectionClass, look().class), props.class)}
       classList={props.classList}
-      style={[look().style, props.style ?? null]}
+      style={[look().rest, props.style ?? null]}
     >
       {props.children}
     </View>
@@ -157,7 +157,7 @@ export function ItemMedia(props: ItemMediaProps) {
       {...rest}
       class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[look().style, props.style ?? null]}
+      style={[look().rest, props.style ?? null]}
     >
       {props.children}
     </View>
@@ -188,7 +188,7 @@ export function ItemTitle(props: ItemTitleProps) {
       {...rest}
       class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[look().style, props.style ?? null]}
+      style={[look().rest, props.style ?? null]}
     >
       {props.children}
     </Text>
@@ -204,7 +204,7 @@ export function ItemDescription(props: ItemDescriptionProps) {
       {...rest}
       class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[look().style, props.style ?? null]}
+      style={[look().rest, props.style ?? null]}
     >
       {props.children}
     </Text>

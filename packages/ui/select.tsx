@@ -683,7 +683,7 @@ function pickerLook(o?: PickerLookOptions) {
     },
     get style(): ViewStyle {
       return {
-        ...(terminal ? { ...pickerFrame(o), ...disabledFade() } : splitLook(pickerFrame(o)).style),
+        ...(terminal ? { ...pickerFrame(o), ...disabledFade() } : splitLook(pickerFrame(o)).rest),
         transitionProperty: reduceMotion()
           ? "none"
           : "border-color, background-color, outline-color, opacity",
@@ -713,7 +713,7 @@ function pickerLook(o?: PickerLookOptions) {
     // The border with the outline, which not every platform draws over it; `focus-visible` is above `hover` in the
     // states' order. Only for the keyboard: a click's focus, and the focus a closing list gives back, draw nothing.
     get focusVisibleStyle(): ViewStyle | undefined {
-      return splitLook(pickerFocusEdge(o)).style;
+      return splitLook(pickerFocusEdge(o)).rest;
     },
   };
 }
@@ -738,8 +738,8 @@ function pickerTextInk(o?: PickerLookOptions): string {
 function splitLook(
   style: ViewStyle,
   state?: LookState,
-): { class: string; style: ViewStyle | undefined } {
-  return terminal ? { class: "", style } : lookClasses(style, state);
+): { class: string; rest: ViewStyle | undefined } {
+  return terminal ? { class: "", rest: style } : lookClasses(style, state);
 }
 
 /** A trigger's resting frame in style, before `pickerLook` splits it into classes and the rest. */

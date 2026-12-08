@@ -716,7 +716,7 @@ export function menuItemLook(o?: MenuItemLookOptions) {
         .join(" ");
     },
     get style(): ViewStyle {
-      return lookClasses(menuRow(o)).style ?? {};
+      return lookClasses(menuRow(o)).rest ?? {};
     },
     get hoverStyle(): ViewStyle {
       return menuHighlight();

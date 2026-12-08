@@ -299,7 +299,7 @@ function sliderLook(o: SliderLookOptions) {
         .join(" ");
     },
     get rangeStyle(): ViewStyle {
-      return lookClasses(accentFill(o.vertical())).style ?? {};
+      return lookClasses(accentFill(o.vertical())).rest ?? {};
     },
     // The keyboard's ring on the thumb that has the focus (`focus-visible:`:
     // not after a press or a drag).
@@ -354,7 +354,7 @@ function sliderLook(o: SliderLookOptions) {
         .join(" ");
     },
     get thumbStyle(): ViewStyle {
-      return lookClasses(thumbPaint()).style ?? {};
+      return lookClasses(thumbPaint()).rest ?? {};
     },
   };
 }

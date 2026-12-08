@@ -80,7 +80,7 @@ export function dividerLine(thickness: "width" | "height" | "flexBasis"): {
     flexShrink: 0,
     backgroundColor: colors.line,
   } as ViewStyle);
-  return { class: look.class, style: look.style ?? {} };
+  return { class: look.class, style: look.rest ?? {} };
 }
 
 /** What a resize handle announces when its group is given no label of its own. */

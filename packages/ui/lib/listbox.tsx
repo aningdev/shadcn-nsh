@@ -96,7 +96,7 @@ export function listboxProps(o?: ListboxPopupOptions) {
       return lookClasses(listboxPopup(o)).class;
     },
     get popupStyle(): ViewStyle {
-      return lookClasses(listboxPopup(o)).style ?? {};
+      return lookClasses(listboxPopup(o)).rest ?? {};
     },
     get popupStartingStyle() {
       return listboxPopupStarting();
@@ -105,7 +105,7 @@ export function listboxProps(o?: ListboxPopupOptions) {
       return lookClasses(backdrop()).class;
     },
     get backdropStyle(): ViewStyle {
-      return lookClasses(backdrop()).style ?? {};
+      return lookClasses(backdrop()).rest ?? {};
     },
     get itemClass(): string {
       const row =
@@ -116,7 +116,7 @@ export function listboxProps(o?: ListboxPopupOptions) {
     },
     get itemStyle(): ViewStyle {
       // The radius is the row's class; the curve a class cannot say stays here.
-      return lookClasses(rounded(itemRadius())).style ?? {};
+      return lookClasses(rounded(itemRadius())).rest ?? {};
     },
   };
 }

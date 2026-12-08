@@ -173,7 +173,7 @@ export function ImageViewer(props: ImageViewerProps) {
         animation={props.animation ?? "fade"}
         scroll={false}
         class={joinClass(look.page().class, props.class)}
-        style={[look.page().style, props.style ?? null]}
+        style={[look.page().rest, props.style ?? null]}
       >
         <View
           testID={partTestID(props.testID, "ground")}
@@ -193,7 +193,7 @@ export function ImageViewer(props: ImageViewerProps) {
             settle({ scale: atScale(), x: e.value?.x ?? atX(), y: e.value?.y ?? atY() });
           }}
           class={joinClass(look.ground().class, props.groundClass)}
-          style={look.ground().style}
+          style={look.ground().rest}
         >
           <View
             accessibilityLabel={shown()?.alt || t("ui.imageViewer.label")}
@@ -221,9 +221,9 @@ export function ImageViewer(props: ImageViewerProps) {
           <If when={shown()?.alt}>
             <View
               class={joinClass(look.caption().class, props.captionClass)}
-              style={look.caption().style}
+              style={look.caption().rest}
             >
-              <Text class={look.captionText().class} style={look.captionText().style}>
+              <Text class={look.captionText().class} style={look.captionText().rest}>
                 {shown()?.alt}
               </Text>
             </View>
@@ -234,7 +234,7 @@ export function ImageViewer(props: ImageViewerProps) {
               size="sm"
               onPress={props.onClose}
               class={joinClass(look.close().class, props.closeClass)}
-              style={look.close().style}
+              style={look.close().rest}
               hoverStyle={look.closeHover()}
             >
               <Icon icon={X} size={16} tint={colors.onMedia} />
@@ -251,17 +251,17 @@ export function ImageViewer(props: ImageViewerProps) {
 /** An image viewer's parts as the classes they wear and the style that is left: spread each one. */
 interface ImageViewerLook {
   /** The dialog itself: a page with no ground of its own (the ground is `ground()`). */
-  page(): { class: string; style: ViewStyle | undefined };
+  page(): { class: string; rest: ViewStyle | undefined };
   /** The ground the image sits on: the theme's `media` ground, filling the window. */
-  ground(): { class: string; style: ViewStyle | undefined };
+  ground(): { class: string; rest: ViewStyle | undefined };
   /** The caption's strip along the bottom, under the safe area, over a scrim of its own. */
-  caption(): { class: string; style: ViewStyle | undefined };
+  caption(): { class: string; rest: ViewStyle | undefined };
   /** The caption's type: `on-media` ink, centered, in the theme's `body` role. */
-  captionText(): { class: string; style: TextStyle | undefined };
+  captionText(): { class: string; rest: TextStyle | undefined };
   /** The close button's place: the top end, under the safe area. */
   closeCorner(): ViewStyle;
   /** The close button's chip: a faint `on-media` wash. */
-  close(): { class: string; style: ViewStyle | undefined };
+  close(): { class: string; rest: ViewStyle | undefined };
   /** The close button's chip under the pointer. */
   closeHover(): ViewStyle;
 }
@@ -274,7 +274,10 @@ interface ImageViewerLook {
  * type's size and the wash under the pointer stay in the style.
  */
 const imageViewerLook: ImageViewerLook = {
-  page: () => dialogPage("transparent"),
+  page: () => {
+    const page = dialogPage("transparent");
+    return { class: page.class, rest: page.style };
+  },
   ground: () =>
     lookClasses({
       flex: 1,

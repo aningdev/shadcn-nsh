@@ -211,7 +211,7 @@ export function ToggleGroup(props: ToggleGroupProps) {
       {...rest}
       class={joinClass(track().class, props.class)}
       disabled={field.disabled()}
-      style={[track().style, props.style ?? null]}
+      style={[track().rest, props.style ?? null]}
     />
   );
 }

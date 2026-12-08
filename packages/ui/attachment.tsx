@@ -105,7 +105,7 @@ export function Attachment(props: AttachmentProps) {
           props.class,
         )}
         classList={props.classList}
-        style={[look.style, props.style ?? null]}
+        style={[look.rest, props.style ?? null]}
       >
         {props.children}
       </View>
@@ -154,7 +154,7 @@ export function AttachmentMedia(props: AttachmentMediaProps) {
       {...rest}
       class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[look().style, props.style ?? null]}
+      style={[look().rest, props.style ?? null]}
     >
       {props.children}
     </View>

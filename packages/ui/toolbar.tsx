@@ -151,7 +151,7 @@ export function Toolbar(props: ToolbarProps) {
           props.onLayout?.(e);
         }}
         style={[
-          track().style,
+          track().rest,
           ctx.hasOverflow() && !vertical() && !terminal ? { maxWidth: "100%", minWidth: 0 } : null,
           props.style ?? null,
           !ctx.ready() ? { opacity: 0 } : null,

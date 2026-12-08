@@ -64,11 +64,11 @@ export function TitleBar(props: TitleBarProps) {
     <BaseTitleBar
       {...rest}
       class={joinClass(lookClasses(look.root()).class, props.class)}
-      style={[lookClasses(look.root()).style, props.style ?? null]}
+      style={[lookClasses(look.root()).rest, props.style ?? null]}
     >
       <View
         class={joinClass(lookClasses(look.content()).class, props.contentClass)}
-        style={[lookClasses(look.content()).style, props.contentStyle ?? null]}
+        style={[lookClasses(look.content()).rest, props.contentStyle ?? null]}
       >
         {props.children}
       </View>
@@ -103,7 +103,7 @@ export function WindowControls(props: WindowControlsProps) {
       <View
         {...rest}
         class={joinClass(lookClasses(titleBarLook.controls("caption")).class, props.class)}
-        style={[lookClasses(titleBarLook.controls("caption")).style, props.style ?? null]}
+        style={[lookClasses(titleBarLook.controls("caption")).rest, props.style ?? null]}
       >
         <Cell control="minimize" />
         <Cell control="maximize" />
@@ -119,7 +119,7 @@ export function WindowControls(props: WindowControlsProps) {
         "group",
         joinClass(lookClasses(titleBarLook.controls("traffic-lights")).class, props.class),
       )}
-      style={[lookClasses(titleBarLook.controls("traffic-lights")).style, props.style ?? null]}
+      style={[lookClasses(titleBarLook.controls("traffic-lights")).rest, props.style ?? null]}
     >
       <Light control="close" />
       <Light control="minimize" />
@@ -323,7 +323,7 @@ function Light(props: { control: WindowControl }) {
       role="button"
       accessibilityLabel={lightLabel(props.control)}
       class={lookClasses(light()).class}
-      style={lookClasses(light()).style}
+      style={lookClasses(light()).rest}
     >
       <View class={glyphClass} style={look.glyph()}>
         {lightGlyph(props.control)}
@@ -345,7 +345,7 @@ function Cell(props: { control: WindowControl }) {
           props.control === "close" ? tints.destructive : alpha(colors.foreground, 0.06),
       }}
       class={lookClasses(look.cell()).class}
-      style={[lookClasses(look.cell()).style]}
+      style={[lookClasses(look.cell()).rest]}
     >
       {captionGlyph(props.control)}
     </View>

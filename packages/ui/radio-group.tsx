@@ -160,7 +160,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
       hoverStyle={[tile() ? look.hoverStyle : null, props.hoverStyle ?? null]}
       activeStyle={[tile() ? look.activeStyle : null, props.activeStyle ?? null]}
       focusVisibleStyle={[
-        tile() ? look.focusVisibleStyle : lookClasses(ring()).style,
+        tile() ? look.focusVisibleStyle : lookClasses(ring()).rest,
         props.focusVisibleStyle ?? null,
       ]}
       disabledStyle={props.disabledStyle ?? null}
@@ -254,7 +254,7 @@ export function RadioRing(props: {
         [choiceSink(), lookClasses(ringStyle()).class].filter(Boolean).join(" "),
         props.class,
       )}
-      style={lookClasses(ringStyle()).style}
+      style={lookClasses(ringStyle()).rest}
     >
       {look().radioCheckedStyle === null ? null : (
         <ChoiceLight

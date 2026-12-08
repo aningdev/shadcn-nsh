@@ -65,7 +65,7 @@ export function Alert(props: AlertProps) {
         selectable={props.selectable ?? true}
         class={joinClass(joinClass(selectionClass, look().class), props.class)}
         classList={props.classList}
-        style={[look().style, props.style ?? null]}
+        style={[look().rest, props.style ?? null]}
       >
         {props.children}
       </View>
@@ -83,7 +83,7 @@ export function AlertTitle(props: AlertTitleProps) {
       {...rest}
       class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[look().style, props.style ?? null]}
+      style={[look().rest, props.style ?? null]}
     >
       {props.children}
     </Text>

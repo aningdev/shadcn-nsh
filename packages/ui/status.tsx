@@ -52,7 +52,7 @@ export function Status(props: StatusProps) {
       style={[statusRow(), props.style ?? null]}
     >
       <If when={statusShowsDot()}>
-        <View class={joinClass(dot().class, props.dotClass)} style={dot().style} />
+        <View class={joinClass(dot().class, props.dotClass)} style={dot().rest} />
       </If>
       <Text class={props.labelClass} style={statusLabel(tint())}>
         {props.label}

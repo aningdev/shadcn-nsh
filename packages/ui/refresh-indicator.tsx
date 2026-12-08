@@ -53,7 +53,7 @@ export function RefreshIndicator(props: RefreshIndicatorProps) {
       <View
         testID={mine.testID}
         class={joinClass(chip().class, mine.chipClass)}
-        style={chip().style}
+        style={chip().rest}
       >
         <View style={look.arrow(pull, height, mine.refreshing)}>
           <Icon icon={ArrowDown} size={look.glyph()} tint={look.tint()} />

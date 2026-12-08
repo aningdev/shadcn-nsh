@@ -129,7 +129,7 @@ export function Checkbox(props: CheckboxProps) {
       hoverStyle={[tile() ? card.hoverStyle : null, props.hoverStyle ?? null]}
       activeStyle={[tile() ? card.activeStyle : null, props.activeStyle ?? null]}
       focusVisibleStyle={[
-        tile() ? card.focusVisibleStyle : lookClasses(ring()).style,
+        tile() ? card.focusVisibleStyle : lookClasses(ring()).rest,
         props.focusVisibleStyle ?? null,
       ]}
       disabledStyle={props.disabledStyle ?? null}
@@ -218,7 +218,7 @@ function checkboxLook(o?: ChoiceOptions): CheckboxLook {
         .join(" ");
     },
     get indicatorStyle(): ViewStyle | undefined {
-      return lookClasses(box()).style;
+      return lookClasses(box()).rest;
     },
   };
 }

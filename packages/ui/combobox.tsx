@@ -254,7 +254,7 @@ export function ComboToggle(props: {
           justifyContent: "center",
         },
         // A step inside a control's corners (`radius-md`), in the look's class.
-        toggleLook().style,
+        toggleLook().rest,
         props.style ?? null,
       ]}
       hoverStyle={feedback.hoverStyle()}
@@ -782,8 +782,8 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
         ...(terminal
           ? { ...comboboxFrame(open, o), ...comboboxFocusWithin(o), ...disabledFade() }
           : {
-              ...splitLook(comboboxFrame(open, o)).style,
-              ...splitLook(comboboxFocusWithin(o)).style,
+              ...splitLook(comboboxFrame(open, o)).rest,
+              ...splitLook(comboboxFocusWithin(o)).rest,
             }),
         ...focusOutline(field.focusLine, fieldFocusTone(field, !!read(o?.invalid))),
         // The fade is the look's, over the whole field (the prompt and the chips too): the root is
@@ -818,7 +818,7 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
     },
     // The focus line's outline; its edge and face are the `focus-within:` classes.
     get focusWithinStyle(): ViewStyle | undefined {
-      return splitLook(comboboxFocusWithin(o)).style;
+      return splitLook(comboboxFocusWithin(o)).rest;
     },
     get inputClass(): string {
       // density: the field's own text, 14 with a pointer and 16 on touch (a `label` role is 14/15).
@@ -948,7 +948,7 @@ function chipLook(o?: ChipLookOptions) {
       return joinClass("text-foreground", splitLook(chipFrame(o)).class);
     },
     get style(): ViewStyle {
-      return (terminal ? chipFrame(o) : splitLook(chipFrame(o)).style) ?? {};
+      return (terminal ? chipFrame(o) : splitLook(chipFrame(o)).rest) ?? {};
     },
     get textStyle(): TextStyle {
       // density: shadcn/ui's `text-xs` 12 with a pointer, 14 on touch; no type role is 12/14
@@ -1015,12 +1015,12 @@ function chipFrame(o?: ChipLookOptions): ViewStyle {
 function splitLook(
   style: ViewStyle,
   state?: LookState,
-): { class: string; style: ViewStyle | undefined } {
-  return terminal ? { class: "", style } : lookClasses(style, state);
+): { class: string; rest: ViewStyle | undefined } {
+  return terminal ? { class: "", rest: style } : lookClasses(style, state);
 }
 
 /** The toggle's look: a step inside a control's corners (`radius-md`), as a class. */
-function toggleLook(): { class: string; style: ViewStyle | undefined } {
+function toggleLook(): { class: string; rest: ViewStyle | undefined } {
   return splitLook(rounded(shape.control, 1));
 }
 

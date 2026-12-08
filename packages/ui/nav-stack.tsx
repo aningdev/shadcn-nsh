@@ -88,7 +88,7 @@ export function NavStack<R>(props: NavStackProps<R>) {
       <BaseNavStack
         {...rest}
         class={joinClass(lookClasses(look.root()).class, props.class)}
-        style={[lookClasses(look.root()).style, props.style ?? null]}
+        style={[lookClasses(look.root()).rest, props.style ?? null]}
       >
         {props.children}
       </BaseNavStack>
@@ -115,14 +115,14 @@ export function PageHeader(props: PageHeaderProps) {
         props.class,
       )}
       classList={props.classList}
-      style={[lookClasses(look.header()).style, props.style ?? null]}
+      style={[lookClasses(look.header()).rest, props.style ?? null]}
     >
       <If when={props.above()}>
         <IconButton accessibilityLabel={t("ui.navStack.back")} onPress={() => props.back?.()}>
           <Icon icon={ChevronLeft} size={look.backGlyph().size} tint={look.backGlyph().tint} />
         </IconButton>
       </If>
-      <Text style={lookClasses(look.title()).style}>{props.title ?? ""}</Text>
+      <Text style={lookClasses(look.title()).rest}>{props.title ?? ""}</Text>
       <If when={props.right}>{props.right}</If>
     </View>
   );
@@ -168,7 +168,7 @@ export function NavPage(props: NavPageProps) {
       {...rest}
       header={header}
       class={joinClass(lookClasses(look.page()).class, props.class)}
-      style={[lookClasses(look.page()).style, props.style ?? null]}
+      style={[lookClasses(look.page()).rest, props.style ?? null]}
     >
       {props.children}
     </BaseNavPage>

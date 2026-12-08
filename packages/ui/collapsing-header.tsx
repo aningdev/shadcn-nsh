@@ -98,7 +98,7 @@ export function CollapsingHeader(props: CollapsingHeaderProps) {
         {...rest}
         class={joinClass(lookClasses(look.root(heights)).class, mine.class)}
         classList={mine.classList}
-        style={[lookClasses(look.root(heights)).style, mine.style ?? null]}
+        style={[lookClasses(look.root(heights)).rest, mine.style ?? null]}
       >
         {props.children}
       </View>
@@ -149,7 +149,7 @@ export function CollapsingHeaderBackdrop(props: CollapsingHeaderBackdropProps) {
       </View>
       <View
         class={lookClasses(look.cover(state.collapsed)).class}
-        style={lookClasses(look.cover(state.collapsed)).style}
+        style={lookClasses(look.cover(state.collapsed)).rest}
       />
     </>
   );
@@ -173,7 +173,7 @@ export function CollapsingHeaderDescription(props: CollapsingHeaderDescriptionPr
     >
       <AsText
         class={lookClasses(look.descriptionText()).class}
-        style={lookClasses(look.descriptionText()).style}
+        style={lookClasses(look.descriptionText()).rest}
       >
         {props.children}
       </AsText>
@@ -220,7 +220,7 @@ export function CollapsingHeaderTitle(props: CollapsingHeaderTitleProps) {
         joinClass(lookClasses(look.title(state.collapsed)).class, mine.class),
       )}
       classList={mine.classList}
-      style={[lookClasses(look.title(state.collapsed)).style, mine.style ?? null]}
+      style={[lookClasses(look.title(state.collapsed)).rest, mine.style ?? null]}
     >
       {props.children}
     </Text>

@@ -180,7 +180,7 @@ export function DockDragPreview(props: {
         joinClass(lookClasses(surface("raised").style).class, props.class),
       )}
       classList={props.classList}
-      style={[lookClasses(surface("raised").style).style, props.style ?? null]}
+      style={[lookClasses(surface("raised").style).rest, props.style ?? null]}
     >
       <Text class="text-foreground font-medium" style={dockLabel()}>
         {props.title}
@@ -231,7 +231,7 @@ export function DockArea(props: DockAreaProps) {
       groupClass={joinClass(dockClasses.groupClass, props.groupClass)}
       groupStyle={props.groupStyle}
       tabBarClass={joinClass(dockClasses.tabBarClass, props.tabBarClass)}
-      tabBarStyle={[lookClasses(dockTabBarEdge()).style, props.tabBarStyle ?? null]}
+      tabBarStyle={[lookClasses(dockTabBarEdge()).rest, props.tabBarStyle ?? null]}
       tabClass={joinClass(dockClasses.tabClass, props.tabClass)}
       tabStyle={props.tabStyle}
       contentClass={joinClass(dockClasses.contentClass, props.contentClass)}

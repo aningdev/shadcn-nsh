@@ -30,9 +30,9 @@ export function Kbd(props: KbdProps) {
       {...rest}
       class={joinClass(look.kbd.class, props.class)}
       classList={props.classList}
-      style={[look.kbd.style, props.style ?? null]}
+      style={[look.kbd.rest, props.style ?? null]}
     >
-      <AsText class={look.text.class} style={look.text.style} maxFontSizeMultiplier={BAR_TEXT_CAP}>
+      <AsText class={look.text.class} style={look.text.rest} maxFontSizeMultiplier={BAR_TEXT_CAP}>
         {props.children}
       </AsText>
     </View>
@@ -60,9 +60,9 @@ export function KbdGroup(props: KbdGroupProps) {
 interface KbdLook {
   /** The cap: one line high, at least as wide, a light fill and a hairline edge (as classes, so
    * an app's own `class` after them restyles the cap). */
-  readonly kbd: { class: string; style: ViewStyle | undefined };
+  readonly kbd: { class: string; rest: ViewStyle | undefined };
   /** The key's name on the cap: small, medium, and a step quieter than the page's text. */
-  readonly text: { class: string; style: TextStyle | undefined };
+  readonly text: { class: string; rest: TextStyle | undefined };
   /** A row of keys, a gap apart (`⌘ K` as two caps). */
   readonly group: ViewStyle;
 }
@@ -85,7 +85,7 @@ const kbdLook: KbdLook = {
     // the key's name, which inherits it.
     return {
       class: joinClass(cap.class, lookClasses({ color: colors.mutedForeground }).class),
-      style: cap.style,
+      rest: cap.rest,
     };
   },
   get text() {

@@ -290,7 +290,7 @@ export function choiceTileLook(on: Live<boolean>, o?: ChoiceTileOptions): Choice
         .join(" ");
     },
     get style(): ViewStyle | undefined {
-      return lookClasses(card()).style;
+      return lookClasses(card()).rest;
     },
     get hoverStyle(): ViewStyle | undefined {
       return read(o?.disabled) || lit() ? undefined : { borderColor: colors.faint };
@@ -299,7 +299,7 @@ export function choiceTileLook(on: Live<boolean>, o?: ChoiceTileOptions): Choice
       return sink.activeStyle;
     },
     get focusVisibleStyle(): ViewStyle | undefined {
-      return lookClasses(ring()).style;
+      return lookClasses(ring()).rest;
     },
   };
 }

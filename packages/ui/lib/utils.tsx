@@ -239,15 +239,18 @@ const UNITLESS = new Set(["opacity"]);
 
 /**
  * A look's style split in two: the fill, edge, corner, ink and opacity as classes (under `state`,
- * when given), and what is left as style. An app's `class` comes after a component's classes and
- * wins over them, as a later class does; `style` would win over every class, so a look keeps
- * in it only what a class cannot say (shadows, transforms, materials, layout).
+ * when given), and what is left over as `rest`. A caller applies BOTH: `class` on the view and
+ * `rest` as its style, or the part of the look a class could not say (shadows, transforms,
+ * materials, layout) is lost. For a state call, `rest` is that state's remainder: the keys of
+ * `style` that did not become a class under the state, to be applied as that state's own style.
+ * An app's `class` comes after a component's classes and wins over them, as a later class does;
+ * `rest` as style would win over every class, so a look keeps in it only what a class cannot say.
  */
 export function lookClasses<T extends ViewStyle | TextStyle | ImageStyle>(
   style: T | null | undefined,
   state?: LookState,
-): { class: string; style: T | undefined } {
-  if (!style) return { class: "", style: undefined };
+): { class: string; rest: T | undefined } {
+  if (!style) return { class: "", rest: undefined };
   const names: string[] = [];
   const rest: Record<string, unknown> = {};
   let restCount = 0;
@@ -272,6 +275,6 @@ export function lookClasses<T extends ViewStyle | TextStyle | ImageStyle>(
   const at = state ? `${state}:` : "";
   return {
     class: names.map((name) => at + name).join(" "),
-    style: restCount ? (rest as T) : undefined,
+    rest: restCount ? (rest as T) : undefined,
   };
 }

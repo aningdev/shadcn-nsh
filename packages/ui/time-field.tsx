@@ -133,7 +133,7 @@ function timeFieldLook(o?: {
     get style(): ViewStyle {
       if (!triggerIsButton()) return well.style;
       // Only the layout and the motion a class cannot say are left of the face's style.
-      return lookClasses(face()).style ?? {};
+      return lookClasses(face()).rest ?? {};
     },
     get hoverStyle(): ViewStyle | undefined {
       if (!triggerIsButton()) return well.hoverStyle;

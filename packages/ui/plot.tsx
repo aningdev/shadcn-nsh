@@ -190,7 +190,7 @@ function plotCrossLine(o?: { band?: boolean }) {
       return joinClass(o?.band ? "w-full h-full" : "w-px h-full", look().class);
     },
     get crossLineStyle(): ViewStyle | undefined {
-      return look().style;
+      return look().rest;
     },
   };
 }

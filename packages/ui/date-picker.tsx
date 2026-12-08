@@ -443,38 +443,38 @@ function datePickerLook(o?: DatePickerLookOptions) {
       return popup().class;
     },
     get popupStyle() {
-      return popup().style;
+      return popup().rest;
     },
     get popupStartingClass(): string {
       return popupStarting().class;
     },
     get popupStartingStyle() {
-      return popupStarting().style;
+      return popupStarting().rest;
     },
     get backdropClass(): string {
       return backdropLook().class;
     },
     get backdropStyle() {
-      return backdropLook().style;
+      return backdropLook().rest;
     },
     contentStyle: calendarLook.content,
     get presetsClass(): string {
       return presets().class;
     },
     get presetsStyle() {
-      return presets().style;
+      return presets().rest;
     },
     get presetClass(): string {
       return joinClass(preset().class, calendarLook.presetClass);
     },
     get presetStyle() {
-      return preset().style;
+      return preset().rest;
     },
     get presetDescriptionClass(): string {
       return description().class;
     },
     get presetDescriptionStyle() {
-      return description().style;
+      return description().rest;
     },
     calendarStyle: calendarLook.calendar,
     headerStyle: calendarLook.header,
@@ -489,7 +489,7 @@ function datePickerLook(o?: DatePickerLookOptions) {
       return time().class;
     },
     get timeStyle() {
-      return time().style;
+      return time().rest;
     },
     get timeFieldClass(): string {
       return timeFieldClass();
@@ -504,7 +504,7 @@ function datePickerLook(o?: DatePickerLookOptions) {
       return separator().class;
     },
     get separatorStyle() {
-      return separator().style;
+      return separator().rest;
     },
     renderSegment: (segment: { label: string }) => <TimeSegment label={segment.label} />,
   };

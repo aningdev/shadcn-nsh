@@ -46,7 +46,7 @@ export function Spinner(props: SpinnerProps) {
       {...rest}
       class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[look().style, props.style ?? null]}
+      style={[look().rest, props.style ?? null]}
     />
   );
 }

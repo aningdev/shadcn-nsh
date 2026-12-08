@@ -364,7 +364,7 @@ export function TabTitle(props: {
           paddingHorizontal: 5,
           alignItems: "center",
           justifyContent: "center",
-          ...lookClasses(face).style,
+          ...lookClasses(face).rest,
         };
       },
     };
@@ -528,7 +528,7 @@ function tabsLook(o?: TabsLookOptions) {
         alignSelf: spread() ? "stretch" : "flex-start",
         gap: 2,
         padding: inset(),
-        ...lookClasses(trackFace()).style,
+        ...lookClasses(trackFace()).rest,
       };
     },
     get indicatorClass(): string {
@@ -539,7 +539,7 @@ function tabsLook(o?: TabsLookOptions) {
       // in a column, a step in either way.
       return {
         ...(vertical() ? { start: inset(), end: inset() } : { top: inset(), bottom: inset() }),
-        ...lookClasses(plateFace()).style,
+        ...lookClasses(plateFace()).rest,
         ...hostBackdrop(surface("plate")),
       };
     },
@@ -579,7 +579,7 @@ function tabsLook(o?: TabsLookOptions) {
                   ...(pill() ? { minWidth: plateHeight() } : {}),
                   paddingHorizontal: pill() ? (small() ? 10 : 12) : spread() ? 8 : 10,
                 }),
-            ...lookClasses(face()).style,
+            ...lookClasses(face()).rest,
           };
         },
         get hitSlop() {
@@ -629,8 +629,8 @@ function underlineTabsLook(o?: { orientation?: Live<"horizontal" | "vertical"> }
     },
     get indicatorStyle(): ViewStyle {
       return vertical()
-        ? { start: 0, width: TAB_LINE, ...lookClasses(line()).style }
-        : { bottom: 0, height: TAB_LINE, ...lookClasses(line()).style };
+        ? { start: 0, width: TAB_LINE, ...lookClasses(line()).rest }
+        : { bottom: 0, height: TAB_LINE, ...lookClasses(line()).rest };
     },
     get ruleClass(): string {
       return lookClasses(rule()).class;
@@ -680,7 +680,7 @@ function underlineTabsLook(o?: { orientation?: Live<"horizontal" | "vertical"> }
             // The hairline sits past the tab: below it in a row, at its start in a column.
             ...(vertical() ? { marginStart: 4 } : { marginBottom: 4 }),
             justifyContent: "center",
-            ...lookClasses(face()).style,
+            ...lookClasses(face()).rest,
           };
         },
         get hoverStyle() {

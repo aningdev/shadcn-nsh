@@ -120,7 +120,7 @@ export function MessageAvatar(props: MessageAvatarProps) {
         classList={props.classList}
         // Avatar takes `null` to clear the label; a view takes a string or nothing.
         accessibilityLabel={props.accessibilityLabel ?? undefined}
-        style={[slot().style, props.style ?? null]}
+        style={[slot().rest, props.style ?? null]}
       >
         {kids}
       </View>
@@ -133,7 +133,7 @@ export function MessageAvatar(props: MessageAvatarProps) {
       {...rest}
       class={joinClass(box().class, props.class)}
       classList={props.classList}
-      style={[box().style, props.style ?? null]}
+      style={[box().rest, props.style ?? null]}
     />
   );
 }
@@ -166,7 +166,7 @@ export function MessageHeader(props: MessageHeaderProps) {
       // Who sent it and when: metadata, out of the turn's selection.
       style={[messageLook.header, messageLook.chrome, props.style ?? null]}
     >
-      <AsText class={text().class} style={text().style}>
+      <AsText class={text().class} style={text().rest}>
         {props.children}
       </AsText>
     </View>
@@ -187,7 +187,7 @@ export function MessageFooter(props: MessageFooterProps) {
       // A delivery status or a row of actions: chrome, out of the turn's selection.
       style={[messageLook.footer(align()), messageLook.chrome, props.style ?? null]}
     >
-      <AsText class={text().class} style={text().style}>
+      <AsText class={text().class} style={text().rest}>
         {props.children}
       </AsText>
     </View>

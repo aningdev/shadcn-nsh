@@ -271,7 +271,7 @@ export function CarouselDot(props: {
         props.class,
       )}
       classList={props.classList}
-      style={[look.style, props.style ?? null]}
+      style={[look.rest, props.style ?? null]}
     />
   );
 }
@@ -336,7 +336,7 @@ function carouselArrowLook(o?: LiveArrowOptions) {
     get style(): ViewStyle {
       if (terminal)
         return { alignItems: "center", justifyContent: "center", flexShrink: 0, ...fade() };
-      return look().style ?? {};
+      return look().rest ?? {};
     },
     get hoverStyle(): ViewStyle {
       if (feedback.hoverOverlay > 0) {

@@ -104,7 +104,7 @@ function pressableLook(o?: PressableLookOptions) {
         .join(" ");
     },
     get style(): ViewStyle {
-      return { ...lookClasses(restStyle()).style, ...read(o?.style) };
+      return { ...lookClasses(restStyle()).rest, ...read(o?.style) };
     },
     get hoverStyle(): ViewStyle | undefined {
       return read(o?.disabled) ? undefined : feedback.hoverStyle();
@@ -117,7 +117,7 @@ function pressableLook(o?: PressableLookOptions) {
       return pressStretchOwnsPress() ? withoutPressTransform(style) : style;
     },
     get focusVisibleStyle(): ViewStyle | undefined {
-      return lookClasses(feedback.focusRing()).style;
+      return lookClasses(feedback.focusRing()).rest;
     },
   };
 }
