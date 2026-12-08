@@ -53,6 +53,10 @@
 
 - **`Calendar`, `DatePicker` and `Table` draw their look as classes, so an app's `class` restyles them.** A weekday's ink, the range band, the preview cover, the header arrows, the month buttons, the date picker's popup, presets, time row and separator, a trigger's well, and a table head's or cell's ink are classes (`lookClasses`), and the app's `class` comes after them, so `<DatePickerTrigger class="bg-destructive" />`, `selected:` on a calendar day and `<TableCell class="text-brand">` now work. `Calendar`'s `itemClass` and the date picker's part classes now join the look's instead of replacing it. `style` still wins over both. A day's square keeps its corner and hairline in style: with a continuous corner curve, a radius set by a class draws the outline a hair differently. A selected `TableRow` is styled through its `selected` prop (with the app's `class` after it): `nsh/base`'s row carries no selected state, so `selected:` does not reach it (#787). Looks are pixel-identical in the six themes, light and dark.
 
+### Removed
+
+- **The theme package no longer exports internals nothing uses.** `MATERIAL_PRESETS`, `DEFAULT_PRESET`, `isMaterialPresetId`, `READABLE_TEXT`, `elevationScale` and `gradientCss` are module-private now, and `isDecorativeMaterial` is gone (check an id against `DECORATIVE_MATERIALS`).
+
 ## v0.16.1 — 2026-12-04
 
 - **The first 0.16 release on npm.** The code is exactly `v0.16.0`'s — that tag's npm publish stopped at npm's staging step and never went live — so the `v0.16.0` notes below are this version's notes. `v0.16.1` exists so the release reaches npm under a fresh version; `v0.16.0`'s GitHub release stays.

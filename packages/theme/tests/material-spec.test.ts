@@ -1,11 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import {
-  DECORATIVE_MATERIALS,
-  isDecorativeMaterial,
-  presetReadability,
-  resolveMaterial,
-} from "../materials";
+import { DECORATIVE_MATERIALS, presetReadability, resolveMaterial } from "../materials";
 import { defineTheme, type MaterialSpec, type SurfaceLayer, type SurfaceMaterial } from "../schema";
 import { baseSpec } from "../themes/nsh-gallery";
 
@@ -142,10 +137,9 @@ describe("decorative presets", () => {
   test("every decorative id is a preset with channels, and system ids are not decorative", () => {
     expect(DECORATIVE_MATERIALS).toHaveLength(10);
     for (const id of DECORATIVE_MATERIALS) {
-      expect(isDecorativeMaterial(id)).toBe(true);
       expect(resolveMaterial(id, "dark").preset).toBe(id);
     }
-    expect(isDecorativeMaterial("vibrancy/thin")).toBe(false);
+    expect(DECORATIVE_MATERIALS as readonly string[]).not.toContain("vibrancy/thin");
   });
 
   test("channels follow the design values", () => {
