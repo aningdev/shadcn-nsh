@@ -19,6 +19,7 @@ import {
   font,
 } from "../theme";
 import { hostBackdrop } from "./lib/surface";
+import { joinClass, lookClasses } from "./lib/utils";
 
 // Every mark, so a chart asks one module for its parts and their look.
 export {
@@ -182,10 +183,14 @@ export const plotReference = (color?: string) => ({
  * the width of a bar's band, over bars.
  */
 function plotCrossLine(o?: { band?: boolean }) {
+  const look = () =>
+    lookClasses({ backgroundColor: alpha(colors.foreground, o?.band ? 0.05 : 0.22) });
   return {
-    crossLineClass: o?.band ? "w-full h-full" : "w-px h-full",
-    get crossLineStyle(): ViewStyle {
-      return { backgroundColor: alpha(colors.foreground, o?.band ? 0.05 : 0.22) };
+    get crossLineClass(): string {
+      return joinClass(o?.band ? "w-full h-full" : "w-px h-full", look().class);
+    },
+    get crossLineStyle(): ViewStyle | undefined {
+      return look().style;
     },
   };
 }

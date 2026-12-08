@@ -1299,7 +1299,7 @@
       "type": "registry:ui",
       "title": "Plot",
       "description": "Chart colors, grid, cross line and tooltip for nsh/base/plot.",
-      "registryDependencies": ["surface", "theme"],
+      "registryDependencies": ["surface", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/plot.tsx",

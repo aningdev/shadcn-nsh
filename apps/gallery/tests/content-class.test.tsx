@@ -15,6 +15,13 @@ test("an app's class restyles a bubble's fill", async () => {
   expect(fill(app, "bubble-plain")).not.toBe(over);
 });
 
+test("an app's class restyles a tinted bubble's fill", async () => {
+  const app = await openFixture();
+  const over = fill(app, "bubble-tinted-over");
+  expect(over).toBe(fill(app, "ref-destructive"));
+  expect(fill(app, "bubble-tinted")).not.toBe(over);
+});
+
 test("an app's ink class restyles a bubble's text", async () => {
   const app = await openFixture();
   const over = app.spanStyle("text:App ink").color;

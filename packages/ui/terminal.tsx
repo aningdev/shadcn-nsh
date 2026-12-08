@@ -53,7 +53,8 @@ export function Terminal(props: TerminalProps) {
       class={joinClass(look.class, props.class)}
       classList={props.classList}
       style={[look.style, props.style ?? null]}
-      cursorStyle={[look.cursorStyle, props.cursorStyle ?? null]}
+      cursorClass={look.cursorClass}
+      cursorStyle={props.cursorStyle ?? null}
     />
   );
 }
@@ -115,8 +116,8 @@ function terminalLook(o?: TerminalLookOptions) {
         ...read(o?.style),
       };
     },
-    get cursorStyle(): ViewStyle {
-      return { backgroundColor: alpha(colors.foreground, 0.5), borderRadius: 1 };
+    get cursorClass(): string {
+      return lookClasses({ backgroundColor: alpha(colors.foreground, 0.5), borderRadius: 1 }).class;
     },
   };
 }

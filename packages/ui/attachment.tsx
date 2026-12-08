@@ -140,20 +140,21 @@ export function AttachmentMedia(props: AttachmentMediaProps) {
   const attachment = AttachmentContext() ?? unattached;
   const variant = () => props.variant ?? "icon";
   const [, rest] = split(props, ["variant", "children", "class", "classList", "style"]);
+  const look = () =>
+    lookClasses(
+      attachmentLook.media(
+        attachment.size(),
+        attachment.orientation(),
+        variant(),
+        attachment.state(),
+      ),
+    );
   return (
     <View
       {...rest}
-      class={props.class}
+      class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[
-        attachmentLook.media(
-          attachment.size(),
-          attachment.orientation(),
-          variant(),
-          attachment.state(),
-        ),
-        props.style ?? null,
-      ]}
+      style={[look().style, props.style ?? null]}
     >
       {props.children}
     </View>

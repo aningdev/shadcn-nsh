@@ -31,6 +31,16 @@ function App() {
           <BubbleText>App fill</BubbleText>
         </BubbleContent>
       </Bubble>
+      <Bubble variant="tinted">
+        <BubbleContent testID="bubble-tinted">
+          <BubbleText>Tinted</BubbleText>
+        </BubbleContent>
+      </Bubble>
+      <Bubble variant="tinted">
+        <BubbleContent testID="bubble-tinted-over" class="bg-destructive">
+          <BubbleText>Tinted, app fill</BubbleText>
+        </BubbleContent>
+      </Bubble>
       <Bubble>
         <BubbleContent
           testID="bubble-styled"

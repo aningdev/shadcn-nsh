@@ -5,6 +5,7 @@ import type { StyleProp, TextStyle, ViewStyle } from "nsh";
 import { split, Text, View } from "nsh";
 import {
   DiffView as BaseDiffView,
+  type DiffViewClasses,
   type DiffViewProps as BaseDiffViewProps,
   type DiffViewStyles,
 } from "nsh/base";
@@ -19,7 +20,7 @@ export type { DiffViewRef } from "nsh/base";
 import { alpha, colors, isDark, terminal, toneColor, type Tone } from "../theme";
 import { Button, buttonGlyph, buttonLabel, type ButtonVariant } from "./button";
 import { Check, Icon, Undo2, type IconNode } from "./lib/icons";
-import { type Live, read } from "./lib/utils";
+import { type Live, joinClass, read, lookClasses } from "./lib/utils";
 
 /** Theme layer on `nsh/base` DiffView. Diffing stays in base. */
 export type DiffViewProps = BaseDiffViewProps;
@@ -61,6 +62,7 @@ export function DiffView(props: DiffViewProps) {
       class={props.class}
       classList={props.classList}
       style={props.style}
+      classes={mergeClasses(diffViewClasses(), props.classes)}
       styles={mergeStyles(diffViewStyles(), props.styles)}
     />
   );
@@ -133,24 +135,37 @@ export function diffHunkTone(
 // Private helpers & looks
 
 /**
- * A `DiffView`'s colors of change in the theme's tones (its `styles`): added lines on the up
+ * A `DiffView`'s colors of change in the theme's tones (its `classes`): added lines on the up
  * tint, deleted on the down tint, both opaque on the card so what lies over them (the actions
  * on a change) matches them; the words changed within a line take a stronger tint of the tone.
+ * The fills are classes, so an app's own class on a part restyles it.
  */
-function diffViewStyles(): DiffViewStyles {
+function diffViewClasses(): DiffViewClasses {
   return {
     get lineAdded() {
-      return { backgroundColor: solidTint("success") };
+      return lookClasses({ backgroundColor: solidTint("success") }).class;
     },
     get lineDeleted() {
-      return { backgroundColor: solidTint("destructive") };
+      return lookClasses({ backgroundColor: solidTint("destructive") }).class;
     },
     get wordAdded() {
-      return { backgroundColor: alpha(colors.success, 0.28) };
+      return lookClasses({ backgroundColor: alpha(colors.success, 0.28) }).class;
     },
     get wordDeleted() {
-      return { backgroundColor: alpha(colors.destructive, 0.28) };
+      return lookClasses({ backgroundColor: alpha(colors.destructive, 0.28) }).class;
     },
+    get indicatorAdded() {
+      return lookClasses({ color: colors.success }).class;
+    },
+    get indicatorDeleted() {
+      return lookClasses({ color: colors.destructive }).class;
+    },
+  };
+}
+
+/** A `DiffView`'s parts a class cannot say: what selects and what does not. */
+function diffViewStyles(): DiffViewStyles {
+  return {
     // A line's code is content and selects on its own, so a change can be copied line by line;
     // the numbers and the `+` / `−` beside them mark the rows and stay out of it.
     get line(): TextStyle {
@@ -160,10 +175,10 @@ function diffViewStyles(): DiffViewStyles {
       return { userSelect: "none" };
     },
     get indicatorAdded(): TextStyle {
-      return { color: colors.success, userSelect: "none" };
+      return { userSelect: "none" };
     },
     get indicatorDeleted(): TextStyle {
-      return { color: colors.destructive, userSelect: "none" };
+      return { userSelect: "none" };
     },
   };
 }
@@ -225,6 +240,18 @@ function HunkAction(props: {
       )}
     </Button>
   );
+}
+
+function mergeClasses(base: DiffViewClasses, consumer?: DiffViewClasses | null): DiffViewClasses {
+  if (consumer == null) return base;
+  const merged: DiffViewClasses = {};
+  for (const part of Object.keys(base) as (keyof DiffViewClasses)[]) {
+    Object.defineProperty(merged, part, {
+      enumerable: true,
+      get: () => joinClass(base[part], consumer[part] ?? ""),
+    });
+  }
+  return merged;
 }
 
 function mergeStyles(base: DiffViewStyles, consumer?: DiffViewStyles | null): DiffViewStyles {

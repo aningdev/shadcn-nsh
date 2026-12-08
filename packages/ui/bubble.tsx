@@ -347,7 +347,6 @@ const bubbleLook: BubbleLook = {
     ...rounded(variant === "ghost" ? 0 : shape.container),
     borderWidth: stroke.hairline,
     borderColor: variant === "outline" ? colors.border : "transparent",
-    // A tinted fill is a mix of two colors, which a class cannot say; the frame's fill stays style.
     backgroundColor: fill(variant),
     ...(variant === "ghost" ? {} : { paddingHorizontal: padX, paddingVertical: padY }),
   }),

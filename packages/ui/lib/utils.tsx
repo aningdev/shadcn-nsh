@@ -2,7 +2,7 @@
 // (`Live`, `read`), and string-to-Text child wrapping (`AsText`).
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, TextProps, ViewStyle } from "nsh";
+import type { JSX, TextProps, TextStyle, ViewStyle } from "nsh";
 import { split, Text } from "nsh";
 
 /**
@@ -229,9 +229,9 @@ const UNITLESS = new Set(["opacity"]);
  * in it only what a class cannot say (shadows, transforms, materials, layout).
  */
 export function lookClasses(
-  style: ViewStyle | null | undefined,
+  style: ViewStyle | TextStyle | null | undefined,
   state?: LookState,
-): { class: string; style: ViewStyle | undefined } {
+): { class: string; style: ViewStyle | TextStyle | undefined } {
   if (!style) return { class: "", style: undefined };
   const names: string[] = [];
   const rest: Record<string, unknown> = {};
@@ -257,6 +257,6 @@ export function lookClasses(
   const at = state ? `${state}:` : "";
   return {
     class: names.map((name) => at + name).join(" "),
-    style: restCount ? (rest as ViewStyle) : undefined,
+    style: restCount ? (rest as ViewStyle | TextStyle) : undefined,
   };
 }
