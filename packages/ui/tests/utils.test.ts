@@ -155,3 +155,16 @@ test("lookClasses puts a state in front of every class, and splits nothing from 
   expect(lookClasses({ backgroundColor: "#fff" }, "hover").style).toBeUndefined();
   expect(lookClasses(null)).toEqual({ class: "", style: undefined });
 });
+
+test("tintClass keeps the tint classes of a class string, state variants too", async () => {
+  const { tintClass } = await import("../lib/utils");
+  expect(tintClass("bg-card tint-destructive rounded-md hover:tint-[#fff]")).toBe(
+    "tint-destructive hover:tint-[#fff]",
+  );
+  expect(tintClass("bg-card text-brand")).toBeUndefined();
+  expect(tintClass(undefined)).toBeUndefined();
+});
+
+test("lookClasses writes a tint colour as a tint class", () => {
+  expect(lookClasses({ tintColor: "#123456" }).class).toBe("tint-[#123456]");
+});

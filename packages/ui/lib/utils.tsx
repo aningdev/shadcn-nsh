@@ -2,7 +2,7 @@
 // (`Live`, `read`), and string-to-Text child wrapping (`AsText`).
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { JSX, TextProps, TextStyle, ViewStyle } from "nsh";
+import type { ImageStyle, JSX, TextProps, TextStyle, ViewStyle } from "nsh";
 import { split, Text } from "nsh";
 
 /**
@@ -218,8 +218,21 @@ const CLASS_KEYS: Record<string, string> = {
   borderBottomStartRadius: "rounded-es",
   borderBottomEndRadius: "rounded-ee",
   color: "text",
+  tintColor: "tint",
   opacity: "opacity",
 };
+
+/**
+ * The `tint-*` classes in `classes` (any state variant of them too): an app's class on a control
+ * that holds an icon, cut down to what recolours the icon. A tint is not inherited, so it must sit
+ * on the icon itself; a control hands this much of its class to its icon and keeps the rest.
+ */
+export function tintClass(classes?: string | null): string | undefined {
+  const names = (classes ?? "")
+    .split(/\s+/)
+    .filter((name) => name.slice(name.lastIndexOf(":") + 1).startsWith("tint-"));
+  return names.length ? names.join(" ") : undefined;
+}
 
 /** Keys whose number is a length (`px`); `opacity` is a plain number. */
 const UNITLESS = new Set(["opacity"]);
@@ -230,7 +243,7 @@ const UNITLESS = new Set(["opacity"]);
  * wins over them, as a later class does; `style` would win over every class, so a look keeps
  * in it only what a class cannot say (shadows, transforms, materials, layout).
  */
-export function lookClasses<T extends ViewStyle | TextStyle>(
+export function lookClasses<T extends ViewStyle | TextStyle | ImageStyle>(
   style: T | null | undefined,
   state?: LookState,
 ): { class: string; style: T | undefined } {
