@@ -102,9 +102,9 @@ surface("accent").ink; // the ink that reads on it
 <View {...surface("overlay").platformProps} style={{ ...surface("overlay").style }} />
 ```
 
-The `material` is what a translucent surface is made of: `null`, or one of four foundation materials, written as its name or as a spec that picks a `variant` and tunes it.
+The `material` is what a translucent surface is made of: `null`, or one of four foundation materials, written as a preset id (`"vibrancy/thick"`) or as a channel spec (`{ preset, backdrop, tintAlpha, sheen, grain, optics, fallbackOpacity, native }`) whose fields override the preset channel by channel.
 
-| Material         | Variants                                          | What it is                                          |
+| Preset family    | Presets                                           | What it is                                          |
 | ---------------- | ------------------------------------------------- | --------------------------------------------------- |
 | `vibrancy`       | `ultraThin`, `thin`, `regular`, `thick`, `chrome` | A blurred, saturated backdrop for reading panels    |
 | `liquid-glass`   | `clear`, `regular`                                | Refracting glass for a decorative layer             |

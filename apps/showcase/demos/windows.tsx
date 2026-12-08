@@ -816,7 +816,7 @@ const actions = (): Action[] => [
  * `fluent-acrylic`, the transparent palette window is blurred behind and nothing else. A window's
  * backdrop belongs to the app, so it is asked for here. Read where the window is drawn. */
 function paletteBackdrop() {
-  return surface("overlay").material?.kind === "fluent-acrylic"
+  return surface("overlay").material?.program === "fluent-acrylic"
     ? ({ backdrop: { material: "blur" } } as const)
     : undefined;
 }

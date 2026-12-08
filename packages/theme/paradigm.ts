@@ -9,7 +9,8 @@ import type {
   EasingName,
   ElevationScale,
   FoundationMaterialKind,
-  MaterialSpec,
+  MaterialPresetId,
+  SurfaceMaterial,
   SlotCorner,
   SurfaceRole,
   ThemePatch,
@@ -181,34 +182,34 @@ type MaterialRole = Extract<SurfaceRole, "chrome" | "overlay" | "modal" | "glass
  * never takes `liquid-glass` `clear`; `chrome` is diffuse (`vibrancy`) or zero-penetration
  * (`fluent-mica`); mica never sits on a floating layer because it never blurs.
  */
-const MATERIAL_ROLES: Record<FoundationMaterialKind, Record<MaterialRole, MaterialSpec>> = {
+const MATERIAL_ROLES: Record<FoundationMaterialKind, Record<MaterialRole, MaterialPresetId>> = {
   vibrancy: {
-    chrome: { kind: "vibrancy", variant: "chrome" },
-    overlay: { kind: "vibrancy", variant: "regular" },
-    modal: { kind: "vibrancy", variant: "thick" },
-    glass: { kind: "vibrancy", variant: "thin" },
-    plate: { kind: "vibrancy", variant: "thin" },
+    chrome: "vibrancy/chrome",
+    overlay: "vibrancy/regular",
+    modal: "vibrancy/thick",
+    glass: "vibrancy/thin",
+    plate: "vibrancy/thin",
   },
   "liquid-glass": {
-    chrome: { kind: "vibrancy", variant: "chrome" },
-    overlay: { kind: "liquid-glass", variant: "regular" },
-    modal: { kind: "liquid-glass", variant: "regular" },
-    glass: { kind: "liquid-glass", variant: "clear" },
-    plate: { kind: "liquid-glass", variant: "regular" },
+    chrome: "vibrancy/chrome",
+    overlay: "liquid-glass/regular",
+    modal: "liquid-glass/regular",
+    glass: "liquid-glass/clear",
+    plate: "liquid-glass/regular",
   },
   "fluent-acrylic": {
-    chrome: { kind: "fluent-mica", variant: "base" },
-    overlay: { kind: "fluent-acrylic", variant: "regular" },
-    modal: { kind: "fluent-acrylic", variant: "regular" },
-    glass: { kind: "fluent-acrylic", variant: "thin" },
-    plate: { kind: "fluent-acrylic", variant: "thin" },
+    chrome: "fluent-mica/base",
+    overlay: "fluent-acrylic/regular",
+    modal: "fluent-acrylic/regular",
+    glass: "fluent-acrylic/thin",
+    plate: "fluent-acrylic/thin",
   },
   "fluent-mica": {
-    chrome: { kind: "fluent-mica", variant: "base" },
-    overlay: { kind: "fluent-acrylic", variant: "regular" },
-    modal: { kind: "fluent-acrylic", variant: "regular" },
-    glass: { kind: "fluent-acrylic", variant: "thin" },
-    plate: { kind: "fluent-mica", variant: "alt" },
+    chrome: "fluent-mica/base",
+    overlay: "fluent-acrylic/regular",
+    modal: "fluent-acrylic/regular",
+    glass: "fluent-acrylic/thin",
+    plate: "fluent-mica/alt",
   },
 };
 
@@ -319,7 +320,7 @@ function materialPhysics(material: ParadigmMaterial): ParadigmPatch {
 
 function materialPatch(material: ParadigmMaterial): ParadigmPatch {
   const surfaces: Partial<
-    Record<MaterialRole, { material: MaterialSpec | null; backdropFilter: null; texture: null }>
+    Record<MaterialRole, { material: SurfaceMaterial | null; backdropFilter: null; texture: null }>
   > = {};
   for (const role of MATERIAL_ROLE_NAMES) {
     surfaces[role] = {

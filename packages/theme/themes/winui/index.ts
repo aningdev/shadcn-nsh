@@ -14,13 +14,13 @@ function winuiAcrylic(
   mode: "light" | "dark",
 ): MaterialSpec {
   return {
-    kind: "fluent-acrylic",
-    variant,
-    blur,
-    saturate,
+    preset: `fluent-acrylic/${variant}`,
+    backdrop: { blur, saturate },
     fallbackOpacity,
-    noise,
-    specular: mode === "light" ? "oklch(1 0 0 / 0.6)" : "oklch(1 0 0 / 0.09)",
+    grain: { amount: noise },
+    sheen: [
+      { y: 1, blur: 0, color: mode === "light" ? "oklch(1 0 0 / 0.6)" : "oklch(1 0 0 / 0.09)" },
+    ],
   };
 }
 
@@ -150,12 +150,12 @@ export const winui = defineTheme({
       light: {
         background: "oklch(0.93911 0 0)",
         border: "line",
-        material: { kind: "fluent-mica", variant: "base", fallbackOpacity: 0.94 },
+        material: { preset: "fluent-mica/base", fallbackOpacity: 0.94 },
       },
       dark: {
         background: "oklch(0.2178 0 0)",
         border: "line",
-        material: { kind: "fluent-mica", variant: "base", fallbackOpacity: 0.95 },
+        material: { preset: "fluent-mica/base", fallbackOpacity: 0.95 },
       },
     },
     inset: {

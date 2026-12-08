@@ -81,7 +81,7 @@ fn box_normal(p: vec2f, half: vec2f, corners: vec4f) -> vec2f {
 `;
 
 /** The kinds a built-in surface shader exists for: the four materials and the two textures. */
-export type SurfaceShaderKind = ResolvedMaterial["kind"] | SurfaceTextureKind;
+export type SurfaceShaderKind = NonNullable<ResolvedMaterial["program"]> | SurfaceTextureKind;
 
 /**
  * Built-in surface shaders. Every source declares `fn shade(uv: vec2f) -> vec4f`. `maxSampleOffset`
@@ -635,15 +635,17 @@ export function resolveMaterialEffect(
   colors: MaterialEffectColors,
   calm = false,
 ): ResolvedSurfaceEffect {
-  const built = SURFACE_SHADERS[material.kind];
+  const program = material.program;
+  if (program === null) throw new Error("A material without a shader program has no GPU effect");
+  const built = SURFACE_SHADERS[program];
   const isDark = mode === "dark" ? 1 : 0;
   const base = {
-    kind: material.kind,
+    kind: program,
     source: built.source,
     sample: built.sample,
     frameCorner: built.readsCorner === true,
   } as const;
-  switch (material.kind) {
+  switch (program) {
     case "liquid-glass": {
       const o = material.optics!;
       const bend = calm ? 0 : o.bend;
@@ -682,7 +684,7 @@ export function resolveMaterialEffect(
       return {
         ...base,
         uniforms: {
-          dither: material.dither ?? 0.5,
+          dither: material.grain?.amount ?? 0,
           edge: 1,
           isDark,
           pressLight: 0,
@@ -694,8 +696,8 @@ export function resolveMaterialEffect(
       return {
         ...base,
         uniforms: {
-          noise: material.noise ?? 0.035,
-          luminosity: material.luminosity ?? 0.5,
+          noise: material.grain?.amount ?? 0,
+          luminosity: material.shader?.luminosity ?? 0.5,
           isDark,
           corner: [0, 0, 0, 0],
         },
@@ -707,7 +709,7 @@ export function resolveMaterialEffect(
         uniforms: {
           baseColor: colors.tint,
           accentColor: colors.accent ?? [0, 0, 0, 0],
-          tintStrength: material.tintStrength ?? 0.6,
+          tintStrength: material.shader?.tintStrength ?? 0.6,
         },
         maxSampleOffset: 0,
       };

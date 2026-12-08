@@ -256,7 +256,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       surfaces: {
         glass: {
           backdropFilter: null,
-          material: { kind: "liquid-glass", variant: "regular" },
+          material: "liquid-glass/regular",
         },
       },
     });

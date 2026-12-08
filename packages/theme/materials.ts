@@ -1,15 +1,22 @@
-// The four foundation materials a surface can ask for, their tier presets, and what each one asks
-// of NSH. From the NSH design guides; yours to change.
+// The built-in material presets and what a material asks of NSH. A material is a set of channels
+// (`MaterialSpec`); a preset is a named starting point for them. From the NSH design guides; yours
+// to change.
 import type { BackdropMaterial, MacOsBackdrop, WindowsBackdropMaterial } from "nsh";
 
 import type {
-  ColorExpr,
-  FoundationMaterialKind,
+  IosBackdropMaterial,
   LiquidGlassOpticsSpec,
   MacOsBackdropSpec,
+  MaterialBackdrop,
+  MaterialFill,
+  MaterialGrain,
+  MaterialPresetId,
+  MaterialShader,
+  ColorExpr,
   MaterialSpec,
   Mode,
   ModeOrFlat,
+  SheenSpec,
   SurfaceMaterial,
 } from "./schema";
 
@@ -23,14 +30,6 @@ export interface MaterialProps {
   macos?: { readonly backdrop: MacOsBackdrop };
 }
 
-/** The numbers one tier of a material carries; each appearance resolved by `resolveMaterial`. */
-interface TierPreset {
-  readonly blur: number;
-  readonly saturate: number;
-  readonly tintAlpha: readonly [light: number, dark: number];
-  readonly fallbackOpacity: readonly [light: number, dark: number];
-}
-
 /** Liquid Glass optics with every field resolved; `rim.shine` per appearance. */
 export type ResolvedGlassOptics = Required<Omit<LiquidGlassOpticsSpec, "rim">> & {
   readonly rim: {
@@ -39,54 +38,83 @@ export type ResolvedGlassOptics = Required<Omit<LiquidGlassOpticsSpec, "rim">> &
   };
 };
 
+/** The platforms that can draw a material themselves. */
+export type NativeOs = "ios" | "macos" | "windows";
+
 /**
- * A material after its preset or spec has been resolved for one appearance: platform props, the
- * CSS blur every GPU-less platform draws, the tint the GPU path mixes in, and the opacity floor the
- * layer keeps when no shader runs.
+ * A material after its preset and overrides have been resolved for one appearance: the channels
+ * the surface compiler paints, and what it asks of the platform.
  */
 export interface ResolvedMaterial {
-  readonly kind: FoundationMaterialKind;
-  readonly variant: string;
-  /** The platform draws the material itself where it can. */
-  readonly native: boolean;
-  /** Liquid Glass style, only when `native` and the kind is `liquid-glass`. */
+  /** The preset the material started from, when it named one. */
+  readonly preset?: MaterialPresetId;
+  /** The platforms that draw this material themselves, so no shader runs there. */
+  readonly nativeOn: readonly NativeOs[];
+  /** The system glass style, when the material hands itself to `glassEffect`. */
   readonly glassEffect?: "regular" | "clear";
   readonly props: MaterialProps;
-  /** Backdrop blur in points (`0` for mica). */
+  /** Backdrop blur in points (`0` when the material is opaque). */
   readonly blur: number;
-  /** Backdrop saturation multiplier (`1.8` is `saturate(180%)`). */
-  readonly saturate: number;
-  /** Alpha of the semantic tint the GPU path mixes in. */
+  /** Backdrop saturation multiplier (`1.8` is `saturate(180%)`); absent when opaque. */
+  readonly saturate?: number;
+  /** The live blur channel, `null` when the material is opaque. */
+  readonly backdrop: MaterialBackdrop | null;
+  /** The fill channel; `undefined` is the layer's own background at `tintAlpha`. */
+  readonly fill?: MaterialFill;
+  /** Alpha of the default fill. */
   readonly tintAlpha: number;
-  /** Layer opacity when no shader is available. */
+  /** Layer opacity where the platform cannot draw the material. */
   readonly fallbackOpacity: number;
-  /** Specular hairline color, when the spec states one. */
-  readonly specular?: ColorExpr | null;
-  /** `liquid-glass` only. */
-  readonly optics?: ResolvedGlassOptics;
-  /** `vibrancy` only: dither amplitude. */
-  readonly dither?: number;
-  /** `fluent-acrylic` only. */
-  readonly noise?: number;
-  readonly luminosity?: number;
-  /** `fluent-mica` only. */
-  readonly tintStrength?: number;
+  /** The hairline border colour the material draws, if it states one. */
+  readonly edge: ColorExpr | null;
+  /** Inner light layers, inset `boxShadow` entries. */
+  readonly sheen: readonly SheenSpec[];
+  readonly grain: MaterialGrain | null;
+  /** GPU rim refraction. */
+  readonly optics: ResolvedGlassOptics | null;
+  /** The material's own foreground. */
+  readonly ink?: ColorExpr;
+  /** The built-in shader program the GPU path runs, if any; transitional. */
+  readonly shader: MaterialShader | null;
+  /** The GPU program the material runs: `optics` takes the refraction shader. */
+  readonly program: "liquid-glass" | MaterialShader["program"] | null;
 }
 
-const VIBRANCY: Record<string, TierPreset> = {
-  ultraThin: { blur: 12, saturate: 1.6, tintAlpha: [0.3, 0.25], fallbackOpacity: [0.8, 0.8] },
-  thin: { blur: 16, saturate: 1.7, tintAlpha: [0.45, 0.4], fallbackOpacity: [0.84, 0.84] },
-  regular: { blur: 24, saturate: 1.8, tintAlpha: [0.6, 0.55], fallbackOpacity: [0.88, 0.88] },
-  thick: { blur: 32, saturate: 1.8, tintAlpha: [0.72, 0.68], fallbackOpacity: [0.92, 0.92] },
-  chrome: { blur: 40, saturate: 1.9, tintAlpha: [0.8, 0.76], fallbackOpacity: [0.94, 0.94] },
-};
+/** What a preset asks of each platform. `ios` is always on; the rest only when `native` is set. */
+interface PlatformRecipe {
+  readonly ios?: IosBackdropMaterial;
+  readonly macos?: MacOsBackdropSpec;
+  readonly windows?: "blur";
+  readonly glass?: "regular" | "clear";
+}
 
-const LIQUID_GLASS: Record<string, TierPreset> = {
-  clear: { blur: 4, saturate: 1.4, tintAlpha: [0.06, 0.04], fallbackOpacity: [0.75, 0.75] },
-  regular: { blur: 12, saturate: 1.6, tintAlpha: [0.25, 0.2], fallbackOpacity: [0.8, 0.8] },
-};
+interface PresetDef {
+  readonly spec: MaterialSpec;
+  readonly platform: PlatformRecipe;
+}
 
-const GLASS_OPTICS: Record<string, ResolvedGlassOptics> = {
+const pair = (light: number, dark: number) => ({ light, dark }) as const;
+
+function vibrancy(
+  tier: IosBackdropMaterial,
+  blur: number,
+  saturate: number,
+  tintAlpha: readonly [number, number],
+  fallbackOpacity: number,
+): PresetDef {
+  return {
+    spec: {
+      backdrop: { blur, saturate },
+      tintAlpha: pair(...tintAlpha),
+      fallbackOpacity,
+      grain: { amount: 0.5 },
+      shader: { program: "vibrancy" },
+    },
+    platform: { ios: tier, macos: "popover" },
+  };
+}
+
+const GLASS_OPTICS: Record<"clear" | "regular", ResolvedGlassOptics> = {
   clear: {
     mode: "bezel",
     bevel: 22,
@@ -119,42 +147,86 @@ const GLASS_OPTICS: Record<string, ResolvedGlassOptics> = {
   },
 };
 
-const ACRYLIC: Record<string, TierPreset> = {
-  thin: { blur: 20, saturate: 1.25, tintAlpha: [0.6, 0.7], fallbackOpacity: [0.8, 0.84] },
-  regular: { blur: 30, saturate: 1.25, tintAlpha: [0.85, 0.96], fallbackOpacity: [0.9, 0.96] },
+function acrylic(
+  blur: number,
+  tintAlpha: readonly [number, number],
+  fallbackOpacity: readonly [number, number],
+): PresetDef {
+  return {
+    spec: {
+      backdrop: { blur, saturate: 1.25 },
+      tintAlpha: pair(...tintAlpha),
+      fallbackOpacity: pair(...fallbackOpacity),
+      grain: { amount: 0.035 },
+      shader: { program: "fluent-acrylic", luminosity: 0.5 },
+    },
+    platform: { windows: "blur" },
+  };
+}
+
+function mica(
+  tintAlpha: readonly [number, number],
+  fallbackOpacity: readonly [number, number],
+  tintStrength: number,
+): PresetDef {
+  return {
+    spec: {
+      backdrop: null,
+      tintAlpha: pair(...tintAlpha),
+      fallbackOpacity: pair(...fallbackOpacity),
+      shader: { program: "fluent-mica", tintStrength },
+    },
+    platform: {},
+  };
+}
+
+/** The system presets, `<family>/<tier>`: the numbers of the platform's own materials. */
+export const MATERIAL_PRESETS: Readonly<Record<MaterialPresetId, PresetDef>> = {
+  "vibrancy/ultraThin": vibrancy("ultraThin", 12, 1.6, [0.3, 0.25], 0.8),
+  "vibrancy/thin": vibrancy("thin", 16, 1.7, [0.45, 0.4], 0.84),
+  "vibrancy/regular": vibrancy("regular", 24, 1.8, [0.6, 0.55], 0.88),
+  "vibrancy/thick": vibrancy("thick", 32, 1.8, [0.72, 0.68], 0.92),
+  "vibrancy/chrome": vibrancy("chrome", 40, 1.9, [0.8, 0.76], 0.94),
+  "liquid-glass/clear": {
+    spec: {
+      backdrop: { blur: 4, saturate: 1.4 },
+      tintAlpha: pair(0.06, 0.04),
+      fallbackOpacity: 0.75,
+      optics: GLASS_OPTICS.clear,
+    },
+    platform: { glass: "clear" },
+  },
+  "liquid-glass/regular": {
+    spec: {
+      backdrop: { blur: 12, saturate: 1.6 },
+      tintAlpha: pair(0.25, 0.2),
+      fallbackOpacity: 0.8,
+      optics: GLASS_OPTICS.regular,
+    },
+    platform: { glass: "regular" },
+  },
+  "fluent-acrylic/thin": acrylic(20, [0.6, 0.7], [0.8, 0.84]),
+  "fluent-acrylic/regular": acrylic(30, [0.85, 0.96], [0.9, 0.96]),
+  "fluent-mica/base": mica([0.9, 0.95], [0.95, 0.96], 0.6),
+  "fluent-mica/alt": mica([0.8, 0.88], [0.92, 0.94], 0.4),
 };
 
-const MICA: Record<string, TierPreset & { readonly tintStrength: number }> = {
-  base: {
-    blur: 0,
-    saturate: 1,
-    tintAlpha: [0.9, 0.95],
-    fallbackOpacity: [0.95, 0.96],
-    tintStrength: 0.6,
-  },
-  alt: {
-    blur: 0,
-    saturate: 1,
-    tintAlpha: [0.8, 0.88],
-    fallbackOpacity: [0.92, 0.94],
-    tintStrength: 0.4,
-  },
-};
+/** The preset a paradigm family or a bare family name starts from. */
+export const DEFAULT_PRESET = {
+  vibrancy: "vibrancy/regular",
+  "liquid-glass": "liquid-glass/regular",
+  "fluent-acrylic": "fluent-acrylic/regular",
+  "fluent-mica": "fluent-mica/base",
+} as const satisfies Record<string, MaterialPresetId>;
 
-const DEFAULT_VARIANT: Record<FoundationMaterialKind, string> = {
-  vibrancy: "regular",
-  "liquid-glass": "regular",
-  "fluent-acrylic": "regular",
-  "fluent-mica": "base",
-};
+export function isMaterialPresetId(value: unknown): value is MaterialPresetId {
+  return typeof value === "string" && Object.hasOwn(MATERIAL_PRESETS, value);
+}
 
 const pick = <T>(value: ModeOrFlat<T>, mode: Mode): T =>
   typeof value === "object" && value !== null && "light" in value && "dark" in value
     ? (value as { light: T; dark: T })[mode]
     : (value as T);
-
-const byMode = (pair: readonly [number, number], mode: Mode): number =>
-  pair[mode === "dark" ? 1 : 0];
 
 /** Fill AppKit's backdrop defaults. An explicit blending or state wins. */
 function macosBackdrop(spec: MacOsBackdropSpec): { readonly backdrop: MacOsBackdrop } {
@@ -172,8 +244,10 @@ function macosBackdrop(spec: MacOsBackdropSpec): { readonly backdrop: MacOsBackd
   };
 }
 
-function glassOptics(variant: string, spec?: LiquidGlassOpticsSpec): ResolvedGlassOptics {
-  const base = GLASS_OPTICS[variant] ?? GLASS_OPTICS.regular!;
+function glassOptics(
+  base: ResolvedGlassOptics,
+  spec: LiquidGlassOpticsSpec | undefined,
+): ResolvedGlassOptics {
   if (!spec) return base;
   return {
     mode: spec.mode ?? base.mode,
@@ -195,79 +269,105 @@ function glassOptics(variant: string, spec?: LiquidGlassOpticsSpec): ResolvedGla
   };
 }
 
+/** A preset id is a spec that only names its preset. */
+function specOf(material: SurfaceMaterial): MaterialSpec {
+  if (typeof material !== "string") return material;
+  if (isMaterialPresetId(material)) return { preset: material };
+  throw new Error(`Unknown material preset "${String(material)}"`);
+}
+
 /**
- * Resolve a foundation kind (its default tier) or a `MaterialSpec` into the recipe a surface can
- * paint in `mode`.
+ * Resolve a preset id or a `MaterialSpec` into the channels a surface paints in `mode`.
  *
- * - `vibrancy` always names the iOS backdrop material; AppKit's backdrop only when `native`.
- * - `liquid-glass` asks the system for `glassEffect` only when `native`.
- * - `fluent-acrylic` asks Windows for its backdrop blur only when `native`.
- * - `fluent-mica` never blurs (`blur: 0`, no `backdropFilter`) and asks the platform for nothing: NSH
- *   exposes no Mica backdrop, so `native` has no effect on it.
+ * - A field of the spec overrides the preset's, channel by channel; `backdrop` and `optics` merge
+ *   field by field. Without a preset the defaults are: no backdrop, `tintAlpha` 1, `fallbackOpacity` 1.
+ * - `native` asks the platform for its own material where the preset has a recipe for it: the system
+ *   glass (macOS, iOS), AppKit's backdrop (macOS), the Windows backdrop. iOS draws a preset that
+ *   names a UIKit blur material natively whether or not `native` is set.
  */
 export function resolveMaterial(material: SurfaceMaterial, mode: Mode): ResolvedMaterial {
-  const spec: MaterialSpec =
-    typeof material === "string" ? ({ kind: material } as MaterialSpec) : material;
-  const native = spec.native === true;
-  const shared = (preset: TierPreset) => ({
-    native,
-    blur: spec.blur ?? preset.blur,
-    saturate: spec.saturate ?? preset.saturate,
-    tintAlpha:
-      spec.tintAlpha !== undefined ? pick(spec.tintAlpha, mode) : byMode(preset.tintAlpha, mode),
-    fallbackOpacity:
-      spec.fallbackOpacity !== undefined
-        ? pick(spec.fallbackOpacity, mode)
-        : byMode(preset.fallbackOpacity, mode),
-    ...(spec.specular !== undefined ? { specular: pick(spec.specular, mode) } : {}),
-  });
-  switch (spec.kind) {
-    case "vibrancy": {
-      const variant = spec.variant ?? DEFAULT_VARIANT.vibrancy;
-      return {
-        kind: "vibrancy",
-        variant,
-        ...shared(VIBRANCY[variant]!),
-        props: {
-          ios: { backdropMaterial: variant as BackdropMaterial },
-          ...(native ? { macos: macosBackdrop(spec.macos ?? "popover") } : {}),
-        },
-        dither: spec.dither ?? 0.5,
-      };
+  const spec = specOf(material);
+  const def = spec.preset ? MATERIAL_PRESETS[spec.preset] : undefined;
+  if (spec.preset && !def) throw new Error(`Unknown material preset "${spec.preset}"`);
+  const base = def?.spec;
+  const field = <K extends keyof MaterialSpec>(key: K): MaterialSpec[K] =>
+    spec[key] !== undefined ? spec[key] : base?.[key];
+
+  const backdrop: MaterialBackdrop | null =
+    spec.backdrop === null
+      ? null
+      : spec.backdrop !== undefined
+        ? base?.backdrop
+          ? { ...base.backdrop, ...spec.backdrop }
+          : spec.backdrop
+        : (base?.backdrop ?? null);
+  const baseOptics = base?.optics ?? null;
+  const optics: ResolvedGlassOptics | null =
+    spec.optics === null
+      ? null
+      : spec.optics !== undefined || baseOptics
+        ? glassOptics(
+            (baseOptics as ResolvedGlassOptics | null) ?? GLASS_OPTICS.regular,
+            spec.optics,
+          )
+        : null;
+  const grain = spec.grain !== undefined ? spec.grain : (base?.grain ?? null);
+  const shader = field("shader") ?? null;
+  const sheenField = field("sheen");
+  const sheen = sheenField === undefined ? [] : pick(sheenField, mode);
+  const edgeField = field("edge");
+  const fillField = field("fill");
+  const inkField = field("ink");
+  const tintField = field("tintAlpha");
+  const fallbackField = field("fallbackOpacity");
+
+  // Platform recipe: the preset's, with the spec's `native` object laid over it.
+  const nativeSpec = spec.native;
+  const native = nativeSpec === true || (typeof nativeSpec === "object" && nativeSpec !== null);
+  const recipe: PlatformRecipe = {
+    ...def?.platform,
+    ...(typeof nativeSpec === "object" && nativeSpec !== null ? nativeSpec : {}),
+  };
+  const props: MaterialProps = {};
+  const nativeOn: NativeOs[] = [];
+  if (recipe.ios) {
+    props.ios = { backdropMaterial: recipe.ios as BackdropMaterial };
+    nativeOn.push("ios");
+  }
+  let glassEffect: "regular" | "clear" | undefined;
+  if (native) {
+    if (recipe.macos !== undefined) {
+      props.macos = macosBackdrop(recipe.macos);
+      nativeOn.push("macos");
     }
-    case "liquid-glass": {
-      const variant = spec.variant ?? DEFAULT_VARIANT["liquid-glass"];
-      return {
-        kind: "liquid-glass",
-        variant,
-        ...shared(LIQUID_GLASS[variant]!),
-        ...(native ? { glassEffect: variant as "regular" | "clear" } : {}),
-        props: {},
-        optics: glassOptics(variant, spec.optics),
-      };
+    if (recipe.glass !== undefined) {
+      glassEffect = recipe.glass;
+      for (const os of ["ios", "macos"] as const) if (!nativeOn.includes(os)) nativeOn.push(os);
     }
-    case "fluent-acrylic": {
-      const variant = spec.variant ?? DEFAULT_VARIANT["fluent-acrylic"];
-      return {
-        kind: "fluent-acrylic",
-        variant,
-        ...shared(ACRYLIC[variant]!),
-        props: native ? { windows: { backdrop: { material: "blur" } } } : {},
-        noise: spec.noise ?? 0.035,
-        luminosity: spec.luminosity ?? 0.5,
-      };
-    }
-    case "fluent-mica": {
-      const variant = spec.variant ?? DEFAULT_VARIANT["fluent-mica"];
-      const preset = MICA[variant]!;
-      return {
-        kind: "fluent-mica",
-        variant,
-        ...shared(preset),
-        blur: 0,
-        props: {},
-        tintStrength: spec.tintStrength ?? preset.tintStrength,
-      };
+    if (recipe.windows !== undefined) {
+      props.windows = { backdrop: { material: recipe.windows } };
+      nativeOn.push("windows");
     }
   }
+
+  const program = optics ? "liquid-glass" : (shader?.program ?? null);
+  return {
+    ...(spec.preset ? { preset: spec.preset } : {}),
+    nativeOn,
+    ...(glassEffect ? { glassEffect } : {}),
+    props,
+    blur: backdrop?.blur ?? 0,
+    ...(backdrop?.saturate !== undefined ? { saturate: backdrop.saturate } : {}),
+    backdrop,
+    ...(fillField !== undefined ? { fill: pick(fillField, mode) } : {}),
+    tintAlpha: tintField !== undefined ? pick(tintField, mode) : 1,
+    fallbackOpacity: fallbackField !== undefined ? pick(fallbackField, mode) : 1,
+    edge: edgeField !== undefined ? pick(edgeField, mode) : null,
+    sheen,
+    grain,
+    optics,
+    ...(inkField !== undefined ? { ink: pick(inkField, mode) } : {}),
+    shader,
+    program,
+  };
 }

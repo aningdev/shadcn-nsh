@@ -28,11 +28,11 @@ const lab = defineTheme({
       light: { background: "primary" },
       dark: { background: "primary" },
       backdropFilter: null,
-      material: { kind: "liquid-glass", variant: "clear" },
+      material: "liquid-glass/clear",
     },
-    overlay: { backdropFilter: null, material: "vibrancy" },
-    raised: { backdropFilter: null, material: { kind: "fluent-acrylic", variant: "thin" } },
-    chrome: { backdropFilter: null, material: "fluent-mica" },
+    overlay: { backdropFilter: null, material: "vibrancy/regular" },
+    raised: { backdropFilter: null, material: "fluent-acrylic/thin" },
+    chrome: { backdropFilter: null, material: "fluent-mica/base" },
   },
 });
 
@@ -71,7 +71,7 @@ const ROLES = [
 const roleLine = (role: SurfaceRole) => {
   const { material: resolved, style, platformProps, effect } = surface(role);
   return JSON.stringify({
-    material: resolved?.kind ?? null,
+    material: resolved?.program ?? null,
     background: style.backgroundColor ?? null,
     filter: style.backdropFilter ?? null,
     glass: style.glassEffect ?? null,

@@ -88,7 +88,7 @@ function asBox(
 const READING_ROLES: ReadonlySet<SurfaceRole> = new Set(["overlay", "modal", "inverse"]);
 
 function materialLabel(material: SurfaceMaterial): string {
-  return typeof material === "string" ? material : material.kind;
+  return typeof material === "string" ? material : (material.preset ?? "custom");
 }
 
 /** A layer fill as a colour: a token, a literal, or a token with an alpha. */
@@ -464,7 +464,9 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
         const at = `surfaces.${role}.${mode} material ${label}`;
         const resolved = resolveMaterial(merged.material, mode);
         if (typeof merged.material === "object") {
-          const { blur, saturate, fallbackOpacity } = merged.material;
+          const { backdrop, fallbackOpacity } = merged.material;
+          const blur = backdrop?.blur;
+          const saturate = backdrop?.saturate;
           if (blur !== undefined && (blur < 4 || blur > 60)) {
             fail(`${at} blur=${blur} outside [4, 60]`);
           }
@@ -480,19 +482,19 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
           }
         }
         if (READING_ROLES.has(role)) {
+          if (resolved.preset === "liquid-glass/clear") {
+            fail(
+              `${at} is liquid-glass clear; a reading panel needs the regular variant or another material`,
+            );
+          }
           if (resolved.fallbackOpacity < 0.75) {
             fail(
               `${at} fallbackOpacity=${resolved.fallbackOpacity} below 0.75; a reading panel must read without the GPU`,
             );
           }
-          if (resolved.kind === "liquid-glass" && resolved.variant === "clear") {
-            fail(
-              `${at} is liquid-glass clear; a reading panel needs the regular variant or another material`,
-            );
-          }
         }
-        if (resolved.kind === "fluent-mica" && typeof merged.backdropFilter === "string") {
-          fail(`${at} cannot carry a backdropFilter; mica does not blur`);
+        if (resolved.backdrop === null && typeof merged.backdropFilter === "string") {
+          fail(`${at} cannot carry a backdropFilter; a material without a backdrop does not blur`);
         }
         if (resolved.optics) {
           const optics = resolved.optics;

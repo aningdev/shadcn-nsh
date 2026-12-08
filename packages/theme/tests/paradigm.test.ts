@@ -79,13 +79,10 @@ describe("expandParadigm", () => {
 
   test("material lays its foundation on the five roles and its physics under the explicit axes", () => {
     const glass = themed("m-glass", { material: "liquid-glass" });
-    expect(glass.spec.surfaces.glass.material).toEqual({ kind: "liquid-glass", variant: "clear" });
+    expect(glass.spec.surfaces.glass.material).toBe("liquid-glass/clear");
     // A reading surface never wears clear glass.
-    expect(glass.spec.surfaces.overlay.material).toEqual({
-      kind: "liquid-glass",
-      variant: "regular",
-    });
-    expect(glass.spec.surfaces.chrome.material).toEqual({ kind: "vibrancy", variant: "chrome" });
+    expect(glass.spec.surfaces.overlay.material).toBe("liquid-glass/regular");
+    expect(glass.spec.surfaces.chrome.material).toBe("vibrancy/chrome");
     expect(glass.spec.feedback.press).toMatchObject({ scale: 0.98, light: 0.35 });
     expect(glass.spec.motion.presets.popoverEnter).toMatchObject({
       fromBlur: 4,
@@ -93,11 +90,8 @@ describe("expandParadigm", () => {
     });
 
     const acrylic = themed("m-acrylic", { material: "fluent-acrylic" });
-    expect(acrylic.spec.surfaces.overlay.material).toEqual({
-      kind: "fluent-acrylic",
-      variant: "regular",
-    });
-    expect(acrylic.spec.surfaces.chrome.material).toEqual({ kind: "fluent-mica", variant: "base" });
+    expect(acrylic.spec.surfaces.overlay.material).toBe("fluent-acrylic/regular");
+    expect(acrylic.spec.surfaces.chrome.material).toBe("fluent-mica/base");
     expect(acrylic.spec.feedback.press).toMatchObject({ scale: 1, light: 0 });
 
     // An explicit feedback axis wins over the material's physics.
@@ -111,7 +105,7 @@ describe("expandParadigm", () => {
     ).toBeUndefined();
     expect(expandParadigm({ material: "vibrancy" }).surfaces?.card).toBeUndefined();
     const both = themed("both", { elevation: "flat", material: "vibrancy" });
-    expect(both.spec.surfaces.overlay.material).toEqual({ kind: "vibrancy", variant: "regular" });
+    expect(both.spec.surfaces.overlay.material).toBe("vibrancy/regular");
     expect(both.spec.surfaces.overlay.shadow).toBe(
       themed("flat", { elevation: "flat" }).spec.surfaces.overlay.shadow,
     );

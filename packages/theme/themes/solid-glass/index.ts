@@ -13,11 +13,12 @@ function solidLiquidGlass(
   mode: "light" | "dark",
 ): MaterialSpec {
   return {
-    kind: "liquid-glass",
-    variant,
+    preset: `liquid-glass/${variant}`,
     tintAlpha: tintAlpha[mode],
     fallbackOpacity,
-    specular: mode === "light" ? "oklch(1 0 0 / 0.65)" : "oklch(1 0 0 / 0.18)",
+    sheen: [
+      { y: 1, blur: 0, color: mode === "light" ? "oklch(1 0 0 / 0.65)" : "oklch(1 0 0 / 0.18)" },
+    ],
   };
 }
 
@@ -123,12 +124,12 @@ export const solidGlass = defineTheme({
       light: {
         background: "oklch(0.9 0.008 265)",
         border: "line",
-        material: { kind: "vibrancy", variant: "chrome", fallbackOpacity: 0.88 },
+        material: { preset: "vibrancy/chrome", fallbackOpacity: 0.88 },
       },
       dark: {
         background: "oklch(0.12 0 0)",
         border: "line",
-        material: { kind: "vibrancy", variant: "chrome", fallbackOpacity: 0.88 },
+        material: { preset: "vibrancy/chrome", fallbackOpacity: 0.88 },
       },
     },
     inset: {

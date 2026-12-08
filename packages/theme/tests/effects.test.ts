@@ -141,7 +141,11 @@ describe("built-in surface and transition shaders", () => {
   });
 
   test("a material's shader carries its preset, per appearance, with the tint it mixes in", () => {
-    const glass = resolveMaterialEffect(resolveMaterial("liquid-glass", "dark"), "dark", COLORS);
+    const glass = resolveMaterialEffect(
+      resolveMaterial("liquid-glass/regular", "dark"),
+      "dark",
+      COLORS,
+    );
     expect(glass).toMatchObject({
       kind: "liquid-glass",
       sample: "backdrop",
@@ -158,19 +162,23 @@ describe("built-in surface and transition shaders", () => {
     // Bend 20 + dispersion 32% (ceil 27), frost 5.5 x 1.5 (ceil 9), and 24 for the zoom.
     expect(glass.maxSampleOffset).toBe(27 + 9 + 24);
 
-    const vibrancy = resolveMaterialEffect(resolveMaterial("vibrancy", "light"), "light", COLORS);
+    const vibrancy = resolveMaterialEffect(
+      resolveMaterial("vibrancy/regular", "light"),
+      "light",
+      COLORS,
+    );
     expect(vibrancy).toMatchObject({ kind: "vibrancy", sample: "none", maxSampleOffset: 0 });
     expect(vibrancy.uniforms).toMatchObject({ dither: 0.5, isDark: 0, pressLight: 0 });
 
     const acrylic = resolveMaterialEffect(
-      resolveMaterial({ kind: "fluent-acrylic", noise: 0.05 }, "light"),
+      resolveMaterial({ preset: "fluent-acrylic/regular", grain: { amount: 0.05 } }, "light"),
       "light",
       COLORS,
     );
     expect(acrylic.uniforms).toMatchObject({ noise: 0.05, luminosity: 0.5 });
 
     const mica = resolveMaterialEffect(
-      resolveMaterial({ kind: "fluent-mica", variant: "alt" }, "light"),
+      resolveMaterial("fluent-mica/alt", "light"),
       "light",
       COLORS,
     );
@@ -183,7 +191,7 @@ describe("built-in surface and transition shaders", () => {
 
   test("reduced motion keeps the glass but stills its bend, dispersion and zoom", () => {
     const calm = resolveMaterialEffect(
-      resolveMaterial("liquid-glass", "light"),
+      resolveMaterial("liquid-glass/regular", "light"),
       "light",
       COLORS,
       true,
@@ -195,7 +203,10 @@ describe("built-in surface and transition shaders", () => {
   test("optics stated by a spec override the preset", () => {
     const effect = resolveMaterialEffect(
       resolveMaterial(
-        { kind: "liquid-glass", optics: { bend: 12, dispersion: 0.25, rim: { width: 2 } } },
+        {
+          preset: "liquid-glass/regular",
+          optics: { bend: 12, dispersion: 0.25, rim: { width: 2 } },
+        },
         "light",
       ),
       "light",
@@ -210,7 +221,11 @@ describe("built-in surface and transition shaders", () => {
   });
 
   test("a frame's corner reaches the shader as its radii, or as the capsule sentinel", () => {
-    const glass = resolveMaterialEffect(resolveMaterial("liquid-glass", "light"), "light", COLORS);
+    const glass = resolveMaterialEffect(
+      resolveMaterial("liquid-glass/regular", "light"),
+      "light",
+      COLORS,
+    );
     const corner = (style: Parameters<typeof resolveFrameCorners>[0]) =>
       frameUniforms(glass, style).corner;
 
@@ -250,7 +265,11 @@ describe("built-in surface and transition shaders", () => {
     ).toEqual([10, 0, 10, 0]);
 
     // An effect that does not read the corner keeps exactly its uniforms.
-    const mica = resolveMaterialEffect(resolveMaterial("fluent-mica", "light"), "light", COLORS);
+    const mica = resolveMaterialEffect(
+      resolveMaterial("fluent-mica/base", "light"),
+      "light",
+      COLORS,
+    );
     expect(frameUniforms(mica, { borderRadius: 12 })).toBe(mica.uniforms);
     // Extra uniforms (a press moving the light) go on top of the effect's own.
     expect(frameUniforms(glass, { borderRadius: 12 }, { pressLight: 0.5 })).toMatchObject({

@@ -214,7 +214,7 @@ function isTranslucentSurface(surface: SurfaceSpec): boolean {
     const layer = layerOf(surface, scheme);
     if (typeof layer.backdropFilter === "string") return true;
     // Mica tints the wallpaper under the window; it never samples the page behind it.
-    if (layer.material && resolveMaterial(layer.material, scheme).kind !== "fluent-mica") {
+    if (layer.material && resolveMaterial(layer.material, scheme).backdrop !== null) {
       return true;
     }
   }
@@ -330,11 +330,11 @@ export function surfaceSampleCss(): string {
         push("background-color", layer.background && colorCss(theme, scheme, layer.background));
         push("background-image", layer.gradient);
         const baseShadow = layer.shadow ? shadowCss(theme, scheme, layer.shadow) : null;
-        const specShadow =
-          resolved?.specular !== undefined && resolved.specular !== null
-            ? colorCss(theme, scheme, resolved.specular)
-            : null;
-        const combinedShadow = [specShadow ? `inset 0 1px 0 ${specShadow}` : null, baseShadow]
+        const sheenShadows = (resolved?.sheen ?? []).map((s) => {
+          const color = colorCss(theme, scheme, s.color);
+          return color ? `inset ${s.x ?? 0}px ${s.y}px ${s.blur}px ${color}` : null;
+        });
+        const combinedShadow = [...sheenShadows, baseShadow]
           .filter((value): value is string => value !== null)
           .join(", ");
         push("box-shadow", combinedShadow === "" ? null : combinedShadow);
@@ -342,7 +342,7 @@ export function surfaceSampleCss(): string {
           typeof layer.backdropFilter === "string"
             ? layer.backdropFilter
             : resolved && resolved.blur > 0
-              ? `blur(${resolved.blur}px) saturate(${Math.round(resolved.saturate * 100)}%)`
+              ? `blur(${resolved.blur}px)${resolved.saturate === undefined ? "" : ` saturate(${Math.round(resolved.saturate * 100)}%)`}`
               : null;
         push("backdrop-filter", filter);
         push("-webkit-backdrop-filter", filter);

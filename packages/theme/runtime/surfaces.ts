@@ -16,6 +16,8 @@ import { resolveMaterial, type ResolvedMaterial } from "../materials";
 import type {
   ElevationScale,
   FaceExpr,
+  MaterialBackdrop,
+  SheenSpec,
   Mode,
   ModeOrFlat,
   ShadowExpr,
@@ -91,24 +93,28 @@ export interface ResolvedSurface {
 
 /**
  * Whether the platform draws this material itself (tier 4): the system glass on iOS and macOS, the
- * system backdrop on macOS, or the Windows acrylic, and iOS's backdrop blur for `vibrancy`. Only a material that asked for `native` and
- * whose platform reads its props is drawn that way; anywhere else the GPU or CSS path draws it.
+ * system backdrop on macOS, the Windows backdrop, or iOS's backdrop blur for a material that names a
+ * UIKit blur material. Only a material whose recipe the platform reads is drawn that way; anywhere
+ * else the GPU or CSS path draws it.
  */
 function drawnNatively(resolved: ResolvedMaterial): boolean {
-  const os = platform.os;
-  // iOS draws the `backdropFilter` blur as the system's own material (`ios.backdropMaterial`).
-  if (resolved.kind === "vibrancy" && os === "ios") return true;
-  if (!resolved.native) return false;
-  if (resolved.glassEffect !== undefined) return os === "ios" || os === "macos";
-  if (resolved.props.macos) return os === "macos";
-  if (resolved.props.windows) return os === "windows";
-  return false;
+  return (resolved.nativeOn as readonly string[]).includes(platform.os);
 }
 
-function backdropFilterFor(resolved: ResolvedMaterial): string {
-  const blur = `blur(${resolved.blur}px)`;
-  if (resolved.saturate === undefined) return blur;
-  return `${blur} saturate(${Math.round(resolved.saturate * 100)}%)`;
+function backdropFilterFor(backdrop: MaterialBackdrop): string {
+  const blur = `blur(${backdrop.blur}px)`;
+  if (backdrop.saturate === undefined) return blur;
+  return `${blur} saturate(${Math.round(backdrop.saturate * 100)}%)`;
+}
+
+const px = (n: number): string => (n === 0 ? "0" : `${n}px`);
+
+/** A sheen entry as an inset `boxShadow` part: `inset 0 1px 0 <color>`. */
+function sheenShadow(sheen: SheenSpec): string | null {
+  const color = resolveColor(sheen.color);
+  if (!color) return null;
+  const spread = sheen.spread ? ` ${px(sheen.spread)}` : "";
+  return `inset ${px(sheen.x ?? 0)} ${px(sheen.y)} ${px(sheen.blur)}${spread} ${color}`;
 }
 
 export function compileSurfaceLayer(layer: SurfaceLayer): ResolvedSurface {
@@ -171,15 +177,15 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
   // material then draws as its CSS fallback under it.
   const textured = layer.texture != null;
   const native = resolved !== undefined && drawnNatively(resolved);
-  const shaded = resolved !== undefined && gpu && !native && !textured;
+  const shaded = resolved !== undefined && resolved.program !== null && gpu && !native && !textured;
   // A string is a hand-written filter. `null` clears an inherited one and still lets a material
   // generate `blur()` / `saturate()`. `undefined` does the same when a material is present.
   if (typeof layer.backdropFilter === "string") {
     style.backdropFilter = layer.backdropFilter;
-  } else if (resolved && resolved.blur > 0 && !(shaded && resolved.kind === "liquid-glass")) {
+  } else if (resolved && resolved.backdrop && !(shaded && resolved.program === "liquid-glass")) {
     // `liquid-glass` samples and blurs/refracts the backdrop in WGSL; `vibrancy` and
     // `fluent-acrylic` use `sample: "none"` shaders and keep the host `backdropFilter`.
-    style.backdropFilter = backdropFilterFor(resolved);
+    style.backdropFilter = backdropFilterFor(resolved.backdrop);
   }
   const rawBg = resolveColor(layer.background);
   const [bgR, bgG, bgB, intrinsicAlpha] = parseCssColorToRgba(rawBg ?? "transparent", 1);
@@ -192,14 +198,14 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
           ? Math.min(intrinsicAlpha, resolved.tintAlpha)
           : resolved.tintAlpha;
 
-  if (shaded && (resolved.kind === "liquid-glass" || resolved.kind === "fluent-mica")) {
+  if (shaded && (resolved.program === "liquid-glass" || resolved.program === "fluent-mica")) {
     // Pass the semantic fill into shader uniforms (`tint` / `baseColor`) instead of painting a
     // host background that would occlude `sample_backdrop` or double-blend the mica base.
     style.backgroundColor = "transparent";
   } else if (
     shaded &&
     resolved &&
-    (resolved.kind === "vibrancy" || resolved.kind === "fluent-acrylic")
+    (resolved.program === "vibrancy" || resolved.program === "fluent-acrylic")
   ) {
     // Keep host `backdropFilter` visible by clamping opaque palette tokens (e.g. `#rrggbbff`) to
     // `resolved.tintAlpha`.
@@ -207,9 +213,9 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
   } else if (resolved && !shaded && !native && typeof style.backgroundColor === "string") {
     const a = Math.max(intrinsicAlpha, resolved.fallbackOpacity);
     style.backgroundColor = `rgba(${Math.round(bgR * 255)}, ${Math.round(bgG * 255)}, ${Math.round(bgB * 255)}, ${a})`;
-    if (resolved.kind === "fluent-mica" && !layer.gradient) {
+    if (resolved.program === "fluent-mica" && !layer.gradient) {
       const [ar, ag, ab] = parseCssColorToRgba(colors.brand ?? colors.primary ?? "transparent");
-      const strength = resolved.tintStrength ?? 0.06;
+      const strength = resolved.shader?.tintStrength ?? 0.06;
       const r255 = Math.round(ar * 255);
       const g255 = Math.round(ag * 255);
       const b255 = Math.round(ab * 255);
@@ -220,15 +226,21 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
   // glass, and the glass keeps the system's own tint. Passing the fill as `glassTintColor` as well
   // applies it twice on iOS, which honours the tint's alpha.
   if (native && resolved?.glassEffect !== undefined) style.glassEffect = resolved.glassEffect;
-  if (resolved?.specular) {
-    const specColor = resolveColor(resolved.specular);
-    if (specColor) {
-      const highlight = `inset 0 1px 0 ${specColor}`;
+  if (resolved && resolved.sheen.length > 0) {
+    const lights = resolved.sheen.flatMap((s) => {
+      const color = resolveColor(s.color);
+      return color ? [{ s, color }] : [];
+    });
+    if (lights.length > 0) {
+      const highlight = lights.map(({ s }) => sheenShadow(s)).join(", ");
       const existing = style.boxShadow;
       if (typeof existing === "string" && existing !== "none") {
         style.boxShadow = `${highlight}, ${resolveTokenAliases(existing)}`;
       } else if (Array.isArray(existing)) {
-        style.boxShadow = [{ x: 0, y: 1, color: specColor, inset: true }, ...existing];
+        style.boxShadow = [
+          ...lights.map(({ s, color }) => ({ x: s.x ?? 0, y: s.y, color, inset: true as const })),
+          ...existing,
+        ];
       } else {
         style.boxShadow = highlight;
       }
@@ -248,7 +260,9 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
   if (gpu) {
     if (shaded) {
       const tintAlphaForShader =
-        resolved.kind === "fluent-mica" && rawBg === null ? resolved.tintAlpha : resolvedTintAlpha;
+        resolved.program === "fluent-mica" && rawBg === null
+          ? resolved.tintAlpha
+          : resolvedTintAlpha;
       const tint: readonly [number, number, number, number] = [bgR, bgG, bgB, tintAlphaForShader];
       const accent = parseCssColorToRgba(colors.brand ?? colors.primary ?? "transparent", 1);
       // Tier 2: reduced motion keeps the glass still, with no bend, dispersion or zoom.

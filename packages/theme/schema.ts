@@ -168,20 +168,26 @@ export type MacOsBackdropSpec =
       readonly state?: MacOsBackdropState;
     };
 
-/** The four cross-platform foundation materials (`docs/theme.md`). */
+/**
+ * The families a paradigm lays on its translucent roles (`paradigm.material`). A family is a
+ * group of built-in material presets, not a kind a material branches on: the material itself is a
+ * set of channels (`MaterialSpec`).
+ */
 export type FoundationMaterialKind = "vibrancy" | "liquid-glass" | "fluent-acrylic" | "fluent-mica";
 
-/** `UIBlurEffectStyle`-style vibrancy tiers. */
-export type VibrancyVariant = IosBackdropMaterial;
-
-/** Liquid Glass styles. Tint belongs to `SurfaceLayer.background` and `tintAlpha`, not to a variant. */
-export type LiquidGlassVariant = "clear" | "regular";
-
-/** Fluent acrylic tiers. */
-export type FluentAcrylicVariant = "thin" | "regular";
-
-/** Fluent mica tiers. */
-export type FluentMicaVariant = "base" | "alt";
+/** The built-in system presets (`packages/theme/materials.ts`), `<family>/<tier>`. */
+export type MaterialPresetId =
+  | "vibrancy/ultraThin"
+  | "vibrancy/thin"
+  | "vibrancy/regular"
+  | "vibrancy/thick"
+  | "vibrancy/chrome"
+  | "liquid-glass/clear"
+  | "liquid-glass/regular"
+  | "fluent-acrylic/thin"
+  | "fluent-acrylic/regular"
+  | "fluent-mica/base"
+  | "fluent-mica/alt";
 
 /** What a surface shader reads: its children (`content`), what is behind the view (`backdrop`), or nothing (`none`, drawn under the children). */
 export type SurfaceSample = "content" | "backdrop" | "none";
@@ -224,54 +230,123 @@ export interface LiquidGlassOpticsSpec {
   readonly caustic?: number;
 }
 
-/** What every foundation material states about the blur and fallback it carries, whatever its kind. */
-export interface FoundationMaterialBase {
-  /** Backdrop blur in points. Defaults to the kind's preset. */
-  readonly blur?: number;
-  /** Backdrop saturation multiplier (`1.8` is `saturate(180%)`). */
-  readonly saturate?: number;
-  /** Alpha of the semantic tint the GPU path mixes in itself. */
-  readonly tintAlpha?: ModeOrFlat<number>;
-  /** Layer opacity when no GPU shader is available; reading surfaces keep it at or above 0.75. */
-  readonly fallbackOpacity?: ModeOrFlat<number>;
-  /** Specular hairline color (`inset 0 1px 0`). */
-  readonly specular?: ModeOrFlat<ColorExpr | null>;
-  /** Hand the material to the platform's own one (iOS, macOS, Windows) when it exists. */
-  readonly native?: boolean;
+/** One inner-light layer: an inset `boxShadow` (`inset <x> <y> <blur> <spread> <color>`). */
+export interface SheenSpec {
+  readonly x?: number;
+  readonly y: number;
+  readonly blur: number;
+  readonly spread?: number;
+  readonly color: ColorExpr;
 }
 
-/** Parameterized foundation material, by kind. */
-export type MaterialSpec =
-  | (FoundationMaterialBase & {
-      readonly kind: "vibrancy";
-      readonly variant?: VibrancyVariant;
-      /** Dither amplitude of the top edge, from 0 to 1. */
-      readonly dither?: number;
-      /** macOS visual-effect backdrop used when `native` is set; defaults to `popover`. */
-      readonly macos?: MacOsBackdropSpec;
-    })
-  | (FoundationMaterialBase & {
-      readonly kind: "liquid-glass";
-      readonly variant?: LiquidGlassVariant;
-      readonly optics?: LiquidGlassOpticsSpec;
-    })
-  | (FoundationMaterialBase & {
-      readonly kind: "fluent-acrylic";
-      readonly variant?: FluentAcrylicVariant;
-      /** Grain amplitude, from 0 to 1. */
-      readonly noise?: number;
-      /** Luminosity layer alpha. */
-      readonly luminosity?: number;
-    })
-  | (FoundationMaterialBase & {
-      readonly kind: "fluent-mica";
-      readonly variant?: FluentMicaVariant;
-      /** Strength of the brand wash, from 0 to 1. */
-      readonly tintStrength?: number;
-    });
+/** One colour stop of a gradient fill; `at` is a fraction of the gradient line, or a `[start, end]` pair in points. */
+export interface GradientStop {
+  readonly color: ColorExpr;
+  readonly at?: number | readonly [start: number, end: number];
+}
 
-/** Material request on a surface layer: a foundation kind (its preset) or a parameterized spec. */
-export type SurfaceMaterial = FoundationMaterialKind | MaterialSpec;
+/** A structured gradient layer (every stop a `ColorExpr`, so contrast can read each one). `angle` is in degrees. */
+export type GradientSpec =
+  | {
+      readonly type: "linear";
+      readonly angle?: number;
+      readonly repeating?: boolean;
+      readonly stops: readonly GradientStop[];
+    }
+  | {
+      readonly type: "radial";
+      readonly shape?: "circle" | "ellipse";
+      /** CSS `<size> at <position>`, e.g. `"90% 70% at 15% 10%"`. */
+      readonly position?: string;
+      readonly repeating?: boolean;
+      readonly stops: readonly GradientStop[];
+    };
+
+/** What fills a material: a colour, gradient layers listed top-first like CSS, or `null` for none. */
+export type MaterialFill = ColorExpr | readonly GradientSpec[] | null;
+
+/** The live blur behind a material. */
+export interface MaterialBackdrop {
+  /** Blur radius in points. */
+  readonly blur: number;
+  /** Saturation multiplier (`1.8` is `saturate(180%)`). */
+  readonly saturate?: number;
+}
+
+/** A GPU grain or anti-banding layer drawn over the fill, `sample: none`. */
+export interface MaterialGrain {
+  /** Amplitude from 0 to 1. */
+  readonly amount: number;
+  /** The grain's colour when it is not neutral. */
+  readonly tone?: ColorExpr;
+}
+
+/**
+ * Hand a material to the platform's own one. `true` takes the preset's platform recipe; an object
+ * overrides a part of it (names match NSH).
+ */
+export type MaterialNative =
+  | boolean
+  | {
+      /** AppKit visual-effect backdrop. */
+      readonly macos?: MacOsBackdropSpec;
+      /** UIKit blur material of the `backdropFilter`. */
+      readonly ios?: IosBackdropMaterial;
+      /** Windows backdrop material. */
+      readonly windows?: "blur";
+      /** The system glass (`glassEffect`) on macOS and iOS. */
+      readonly glass?: "regular" | "clear";
+    };
+
+/**
+ * The built-in shader program a material's GPU path runs, and the knobs only it has. Transitional:
+ * the shaders that are not `optics` or `grain` go away when the GPU path shrinks to those two.
+ */
+export interface MaterialShader {
+  readonly program: "vibrancy" | "fluent-acrylic" | "fluent-mica";
+  /** `fluent-acrylic`: luminosity layer alpha. */
+  readonly luminosity?: number;
+  /** `fluent-mica`: strength of the brand wash, from 0 to 1. */
+  readonly tintStrength?: number;
+}
+
+/**
+ * A material is a set of channels, not a vendor kind: the runtime branches on the channels a
+ * material has, never on a name. Every field is optional; `preset` starts from a built-in material
+ * and the other fields override it channel by channel.
+ */
+export interface MaterialSpec {
+  /** Start from a built-in preset; every other field overrides it. */
+  readonly preset?: MaterialPresetId;
+  /**
+   * What the material paints. Default: the layer's `background` at `tintAlpha`. A colour replaces
+   * the layer's fill, gradient layers are listed top-first like CSS, `null` paints nothing.
+   */
+  readonly fill?: ModeOrFlat<MaterialFill>;
+  /** Alpha of the default fill. Without a preset: 1. */
+  readonly tintAlpha?: ModeOrFlat<number>;
+  /** The live blur behind the material; `null` is opaque (metals, mica). Fields merge over the preset's. */
+  readonly backdrop?: MaterialBackdrop | null;
+  /** One hairline border, replacing the layer's `border` colour; `null` keeps the layer's. */
+  readonly edge?: ModeOrFlat<ColorExpr | null>;
+  /** Inner light, drawn as inset `boxShadow` before the layer's own shadow. */
+  readonly sheen?: ModeOrFlat<readonly SheenSpec[]>;
+  /** GPU grain, `sample: none`. */
+  readonly grain?: MaterialGrain | null;
+  /** GPU rim refraction, `sample: backdrop`. Fields merge over the preset's. */
+  readonly optics?: LiquidGlassOpticsSpec | null;
+  /** The material's own foreground (fixed-colour presets). */
+  readonly ink?: ModeOrFlat<ColorExpr>;
+  /** Layer opacity where the platform cannot draw the material (no GPU); reading surfaces keep it at or above 0.75. Without a preset: 1. */
+  readonly fallbackOpacity?: ModeOrFlat<number>;
+  /** Hand the material to the platform's own one (iOS, macOS, Windows) when it exists. */
+  readonly native?: MaterialNative;
+  /** The built-in shader program (transitional). */
+  readonly shader?: MaterialShader;
+}
+
+/** Material request on a surface layer: a built-in preset id or a channel spec. */
+export type SurfaceMaterial = MaterialPresetId | MaterialSpec;
 
 /** Non-translucent surface textures. */
 export type SurfaceTextureKind = "paper-grain" | "specular-rim";
@@ -785,12 +860,14 @@ export type DeepPartial<T> = T extends readonly unknown[]
           | { readonly surface: SurfaceRole }
           | { readonly duration: number; readonly easing: string }
           | MotionSpringSpec
-          | MaterialSpec
           | SurfaceTextureSpec
       ? T
-      : T extends object
-        ? { readonly [K in keyof T]?: DeepPartial<T[K]> }
-        : T;
+      : // A material spec is all-optional, so it cannot be matched structurally; `fallbackOpacity` is a key no other spec has.
+        "fallbackOpacity" extends keyof T
+        ? T
+        : T extends object
+          ? { readonly [K in keyof T]?: DeepPartial<T[K]> }
+          : T;
 
 export interface ThemePatch extends Omit<DeepPartial<ThemeSpec>, "id" | "label" | "meta"> {
   readonly id: string;

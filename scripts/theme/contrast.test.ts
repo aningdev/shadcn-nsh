@@ -184,7 +184,14 @@ describe("materialReadability", () => {
   test("a faint blurred tint is not readable; a thick one is", () => {
     const faint = patchTheme({
       surfaces: {
-        overlay: { material: { kind: "vibrancy", blur: 6, tintAlpha: 0.05, fallbackOpacity: 0.8 } },
+        overlay: {
+          material: {
+            preset: "vibrancy/regular",
+            backdrop: { blur: 6 },
+            tintAlpha: 0.05,
+            fallbackOpacity: 0.8,
+          },
+        },
       },
     });
     const faintOverlay = materialReadability(faint, "light").find((m) => m.role === "overlay")!;
@@ -192,7 +199,7 @@ describe("materialReadability", () => {
     expect(faintOverlay.readable).toBe(false);
 
     const thick = patchTheme({
-      surfaces: { overlay: { material: { kind: "vibrancy", variant: "thick" } } },
+      surfaces: { overlay: { material: "vibrancy/thick" } },
     });
     const thickOverlay = materialReadability(thick, "dark").find((m) => m.role === "overlay")!;
     expect(thickOverlay.fallback).toBeGreaterThanOrEqual(4.5);

@@ -5,8 +5,10 @@
 import { defineTheme, type MaterialSpec } from "../../schema";
 import { base } from "../nsh-gallery";
 
-const specular = (mode: "light" | "dark") =>
-  mode === "light" ? "oklch(1 0 0 / 0.55)" : "oklch(1 0 0 / 0.16)";
+const sheen = (mode: "light" | "dark") =>
+  [
+    { y: 1, blur: 0, color: mode === "light" ? "oklch(1 0 0 / 0.55)" : "oklch(1 0 0 / 0.16)" },
+  ] as const;
 
 /**
  * Apple's reading panels (menus, popovers, dialogs, sheets): `vibrancy`, the system backdrop
@@ -16,7 +18,7 @@ function appleVibrancy(
   variant: "thin" | "regular" | "thick",
   mode: "light" | "dark",
 ): MaterialSpec {
-  return { kind: "vibrancy", variant, specular: specular(mode) };
+  return { preset: `vibrancy/${variant}`, sheen: sheen(mode) };
 }
 
 /**
@@ -26,13 +28,11 @@ function appleVibrancy(
  */
 function appleGlass(mode: "light" | "dark"): MaterialSpec {
   return {
-    kind: "liquid-glass",
-    variant: "clear",
+    preset: "liquid-glass/clear",
     native: true,
-    blur: 26,
-    saturate: 2,
+    backdrop: { blur: 26, saturate: 2 },
     fallbackOpacity: 0.78,
-    specular: specular(mode),
+    sheen: sheen(mode),
     optics: {
       convexity: 1,
       dispersion: 0.12,

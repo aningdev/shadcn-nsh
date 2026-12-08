@@ -110,7 +110,7 @@ function materialOf(role: SurfaceRole) {
 
 function materialLabel(role: SurfaceRole): string {
   const material = materialOf(role);
-  return material ? `${material.kind} ${material.variant}` : "none";
+  return material ? (material.preset ?? "custom") : "none";
 }
 
 function optics(role: SurfaceRole): string {
@@ -132,7 +132,7 @@ function axesLine(): string {
 function lensLine(): string {
   const lens = control("button").secondary.face?.surface;
   if (!lens) return "Control lens: color";
-  return `Control lens: ${lens.material?.kind ?? "opaque surface"}`;
+  return `Control lens: ${lens.material?.program ?? "opaque surface"}`;
 }
 
 function motionLine(): string {
@@ -152,31 +152,31 @@ const FOUNDATION_SAMPLES: readonly {
     id: "vibrancy",
     title: "Vibrancy",
     subtitle: "regular · CSS blur + 1px rim",
-    material: { kind: "vibrancy", variant: "regular" },
+    material: "vibrancy/regular",
   },
   {
     id: "liquid-glass-clear",
     title: "Liquid Glass · Clear",
     subtitle: "clear · 26pt bend + 7-tap dispersion",
-    material: { kind: "liquid-glass", variant: "clear" },
+    material: "liquid-glass/clear",
   },
   {
     id: "liquid-glass-regular",
     title: "Liquid Glass · Regular",
     subtitle: "regular · 12-tap frost + caustic",
-    material: { kind: "liquid-glass", variant: "regular" },
+    material: "liquid-glass/regular",
   },
   {
     id: "fluent-acrylic",
     title: "Fluent Acrylic",
     subtitle: "regular · CSS blur + pixel noise",
-    material: { kind: "fluent-acrylic", variant: "regular" },
+    material: "fluent-acrylic/regular",
   },
   {
     id: "fluent-mica",
     title: "Fluent Mica",
     subtitle: "base · zero backdrop bleed + brand wash",
-    material: { kind: "fluent-mica", variant: "base" },
+    material: "fluent-mica/base",
   },
 ];
 
@@ -186,8 +186,7 @@ const sampleGlassLens = () =>
     border: "line",
     shadow: "lg",
     material: {
-      kind: "liquid-glass",
-      variant: "clear",
+      preset: "liquid-glass/clear",
       optics: {
         mode: "radial",
         bend: 28,
