@@ -605,3 +605,88 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     }
   });
 });
+
+/**
+ * Every theme's resolved controls and surfaces, light and dark, held as a snapshot: the contract's
+ * restructuring moves values between paths, and what a component reads must not move with them.
+ * A change here is a change of look; update the snapshot only for one meant.
+ */
+describe("resolved looks stay put", () => {
+  const themes = { nshGallery, shadcn, apple, winui, material, solidGlass };
+  const controlNames = [
+    "button",
+    "badge",
+    "field",
+    "choice",
+    "indicator",
+    "switch",
+    "rail",
+    "slider",
+    "progress",
+    "spinner",
+    "popup",
+    "list",
+    "tabs",
+    "toolbar",
+    "well",
+  ] as const;
+  const surfaceRoles = [
+    "card",
+    "chrome",
+    "raised",
+    "inset",
+    "plate",
+    "overlay",
+    "modal",
+    "inverse",
+    "glass",
+    "accent",
+    "fill",
+  ] as const;
+  const ARGS: unknown[][] = [[], [true], [false], ["sm"], ["default"], ["lg"]];
+
+  /** A plain copy of a resolved value: a function is recorded by what it returns for the usual arguments. */
+  function plain(value: unknown, depth = 0): unknown {
+    if (depth > 8) return "…";
+    if (typeof value === "function") {
+      const out: Record<string, unknown> = {};
+      for (const args of ARGS) {
+        try {
+          out[JSON.stringify(args)] = plain(
+            (value as (...a: unknown[]) => unknown)(...args),
+            depth + 1,
+          );
+        } catch {
+          // An argument the function does not take.
+        }
+      }
+      return { fn: out };
+    }
+    // A shader's source is recorded by its length and a hash: a change still shows, its text does not.
+    if (typeof value === "string" && value.includes("\n")) {
+      let hash = 0;
+      for (let i = 0; i < value.length; i++) hash = (hash * 31 + value.charCodeAt(i)) | 0;
+      return `source(${value.length}, ${hash})`;
+    }
+    if (Array.isArray(value)) return value.map((v) => plain(v, depth + 1));
+    if (value && typeof value === "object") {
+      const out: Record<string, unknown> = {};
+      for (const key of Object.keys(value).sort())
+        out[key] = plain((value as Record<string, unknown>)[key], depth + 1);
+      return out;
+    }
+    return value;
+  }
+
+  for (const [name, theme] of Object.entries(themes)) {
+    for (const mode of ["light", "dark"] as const) {
+      test(`${name} ${mode}`, () => {
+        colorSchemeSig.set(mode);
+        selectTheme(theme);
+        const controls = Object.fromEntries(controlNames.map((c) => [c, plain(control(c))]));
+        const surfaces = Object.fromEntries(surfaceRoles.map((r) => [r, plain(surface(r))]));
+        expect({ controls, surfaces }).toMatchSnapshot();
+      });
+    }
+  }
+});
