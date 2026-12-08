@@ -250,7 +250,13 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
   } else if (resolved?.backdrop && blurs) {
     style.backdropFilter = backdropFilterFor(resolved.backdrop);
     // A masked backdrop blur is a plain blur of its radius (nsh `PlainBlur`); an opaque mask keeps all of it.
-    if (resolved.backdrop.exact) style.maskImage = "linear-gradient(black, black)";
+    if (resolved.backdrop.exact) {
+      style.maskImage = "linear-gradient(black, black)";
+      // A mask covers everything the view draws, its outer shadow too, and cuts that to the
+      // view's rectangle: the shadow's corners would show as a square around a rounded surface.
+      // So an exact material draws no outer shadow of its own (its sheen is inset and stays).
+      delete style.boxShadow;
+    }
   }
   if (resolved && !native) {
     if (fillSpec === null) {

@@ -543,8 +543,13 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     expect(smoked.style.borderColor).toBe("#FFFFFF24");
     expect(smoked.style.borderWidth).toBe(stroke.hairline);
     expect(smoked.ink).toBe("#F5F5F5");
-    // The role keeps its own shadow and corner; the material only replaces what it states.
-    expect(smoked.style.boxShadow).toBe(surface("card").style.boxShadow);
+    // The role keeps its own corner; the material only replaces what it states. An exact blur is
+    // masked, and a mask cuts the view's outer shadow to a square, so the shadow is left out.
+    expect(surface("card").style.boxShadow).toBeDefined();
+    expect(smoked.style.maskImage).toBe("linear-gradient(black, black)");
+    expect(String(smoked.style.boxShadow ?? "")).not.toContain(
+      String(surface("card").style.boxShadow),
+    );
     expect(surface("card", { material: "smoked" })).toBe(smoked);
 
     const clear = surface("card", { material: "clear" });
