@@ -181,7 +181,7 @@ export type ComboboxContentProps = Omit<
 /**
  * The disclosure at the field's end: the chevron in a square. A string child is a `Button`'s
  * label; anything else is drawn as given (the default is a `ComboToggle`). An element child
- * keeps its own look and press, so the button props (`variant`, `size`, `icon`, `busy`,
+ * keeps its own look and press, so the button props (`variant`, `size`, `icon`, `pending`,
  * `disabled`, `expanded`) do not reach it; `class`, `classList`, `style`, `testID` and the
  * accessibility props land on whichever node the child is.
  */

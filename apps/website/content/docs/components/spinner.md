@@ -48,10 +48,10 @@ does not fit.
 
 ### In a button
 
-`Button`'s `busy` state draws the ring before the label and blocks a second press.
+`Button`'s `pending` state draws the ring before the label and blocks a second press.
 
 ```tsx
-<Button busy={saving()} onPress={save}>
+<Button pending={saving()} onPress={save}>
   Save
 </Button>
 ```

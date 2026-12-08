@@ -91,7 +91,7 @@ export type PopoverContentProps = Omit<
  * What opens the popover: a button drawn by the trigger (a string is its label, `size="icon"` a
  * square one), or any other single element as the trigger itself (its press, focus, hover and
  * open state land on it, no view in between). An element child keeps its own look and press, so
- * the button props (`variant`, `size`, `icon`, `busy`, `disabled`, `expanded`) do not reach it;
+ * the button props (`variant`, `size`, `icon`, `pending`, `disabled`, `expanded`) do not reach it;
  * `class`, `classList`, `style`, `testID` and the accessibility props stay on it as given.
  */
 export type PopoverTriggerProps = Omit<ButtonProps, "children" | "size"> & {

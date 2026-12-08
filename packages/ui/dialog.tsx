@@ -89,7 +89,7 @@ export type DialogContentProps = Omit<
 /**
  * What opens the dialog: a string is a `Button`'s label, anything else a pressable of its own.
  * An element child keeps its own look and takes its own press, so the button props (`variant`,
- * `size`, `icon`, `busy`, `disabled`, `expanded`) do not reach it; `class`, `classList`, `style`,
+ * `size`, `icon`, `pending`, `disabled`, `expanded`) do not reach it; `class`, `classList`, `style`,
  * `testID` and the accessibility props land on whichever node the child is.
  */
 export type DialogTriggerProps = Omit<ButtonProps, "children"> & {

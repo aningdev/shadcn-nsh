@@ -1015,7 +1015,7 @@ function DocumentWindow() {
         <Button
           size="sm"
           variant="secondary"
-          busy={doc.exporting() != null}
+          pending={doc.exporting() != null}
           onPress={exportDocument}
           icon={Download}
         >

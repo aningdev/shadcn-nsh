@@ -65,7 +65,7 @@ export type AlertDialogContentProps = {
 /**
  * Opens the alert: `Action`'s props without its press (the trigger's own press opens the alert).
  * A string child wears a `Button`, any other element presses where it lies. An element child
- * keeps its own look and press, so the button props (`size`, `icon`, `busy`, `expanded`,
+ * keeps its own look and press, so the button props (`size`, `icon`, `pending`, `expanded`,
  * `variant`) do not reach it; `class`, `classList`, `style`, `testID` and the accessibility props
  * land on whichever node the child is.
  */
