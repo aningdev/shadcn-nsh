@@ -190,7 +190,7 @@ export type LookState =
   | "aria-expanded";
 
 /** A look's style keys an app restyles with `class`, and the class each becomes. */
-const CLASS_KEYS: Record<string, string> = {
+const CLASS_KEYS = {
   // physical: a map from the style keys a look writes to their classes, which keep the same side
   backgroundColor: "bg",
   borderColor: "border",
@@ -219,7 +219,10 @@ const CLASS_KEYS: Record<string, string> = {
   color: "text",
   tintColor: "tint",
   opacity: "opacity",
-};
+} as const;
+
+/** The style keys a look can write as a class. */
+type ClassKey = keyof typeof CLASS_KEYS;
 
 /**
  * The `tint-*` classes in `classes` (any state variant of them too): an app's class on a control
@@ -234,7 +237,7 @@ export function tintClass(classes?: string | null): string | undefined {
 }
 
 /** Keys whose number is a length (`px`); `opacity` is a plain number. */
-const UNITLESS = new Set(["opacity"]);
+const UNITLESS = new Set<ClassKey>(["opacity"]);
 
 /**
  * A look's style split in two: the fill, edge, corner, ink and opacity as classes (under `state`,
@@ -254,7 +257,8 @@ export function lookClasses<T extends ViewStyle | TextStyle | ImageStyle>(
   const rest: Record<string, unknown> = {};
   let restCount = 0;
   for (const [key, value] of Object.entries(style)) {
-    const prefix = CLASS_KEYS[key];
+    // `hasOwn`, so a style key such as `constructor` is never read off the object's prototype.
+    const prefix = Object.hasOwn(CLASS_KEYS, key) ? CLASS_KEYS[key as ClassKey] : undefined;
     if (prefix === undefined || value === undefined || value === null) {
       if (value !== undefined) {
         rest[key] = value;
@@ -263,7 +267,7 @@ export function lookClasses<T extends ViewStyle | TextStyle | ImageStyle>(
       continue;
     }
     if (typeof value === "number") {
-      names.push(`${prefix}-[${value}${UNITLESS.has(key) ? "" : "px"}]`);
+      names.push(`${prefix}-[${value}${UNITLESS.has(key as ClassKey) ? "" : "px"}]`);
     } else if (typeof value === "string") {
       names.push(`${prefix}-[${value.trim().replace(/\s+/g, "_")}]`);
     } else {
