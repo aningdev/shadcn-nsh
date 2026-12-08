@@ -30,6 +30,17 @@ function dialogFace(width: number): ViewStyle {
   };
 }
 
+/**
+ * The modal surface's backdrop layer, the first child of a face that spreads `surface("modal").style`:
+ * an exact-blur material (liquid glass) blurs in its own layer so the face keeps its outer shadow.
+ */
+function ModalBackdrop() {
+  return () => {
+    const layer = surface("modal").backdrop;
+    return layer ? <View style={[layer, rounded(shape.modal)]} /> : null;
+  };
+}
+
 /** A sheet's panel: the modal surface against the edge it slides in from. */
 function sheetFace(side: "bottom" | "right"): ViewStyle {
   return {
@@ -128,6 +139,7 @@ mount(() => (
       </Row>
       <Row label="dialog">
         <View style={[dialogFace(220), box, { margin: 0, maxWidth: 220, gap: 12 }]}>
+          <ModalBackdrop />
           <DialogTitle>Delete file?</DialogTitle>
           <DialogDescription>This cannot be undone.</DialogDescription>
           <View style={{ flexDirection: "row", gap: 8, justifyContent: "flex-end" }}>
@@ -143,6 +155,7 @@ mount(() => (
       <Row label="bottom">
         <SheetFrame side="bottom">
           <View style={sheetFace("bottom")}>
+            <ModalBackdrop />
             <View style={sheetGrabberFace()} />
             <DialogTitle>Filters</DialogTitle>
             <DialogDescription>Sort and price.</DialogDescription>
@@ -152,6 +165,7 @@ mount(() => (
       <Row label="right">
         <SheetFrame side="right">
           <View style={{ ...sheetFace("right"), width: 156 }}>
+            <ModalBackdrop />
             <DialogTitle>Side sheet</DialogTitle>
             <DialogDescription>From the edge.</DialogDescription>
           </View>

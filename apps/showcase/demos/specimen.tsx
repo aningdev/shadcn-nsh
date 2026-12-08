@@ -196,13 +196,20 @@ const FOUNDATION_SAMPLES: readonly {
   },
 ];
 
-const sampleGlassLens = () =>
-  compileSurfaceLayer({
+/**
+ * The Clear Lens: the liquid-glass clear preset over the active theme's own `glass` edge and
+ * shadow, so it sits on the stage the way that theme's glass does (an overlay's `lg` shadow
+ * reads as a dark ring around a clear lens in dark mode).
+ */
+const sampleGlassLens = () => {
+  const glass = activeSpec().surfaces.glass;
+  return compileSurfaceLayer({
     background: "popover",
-    border: "line",
-    shadow: "lg",
+    border: glass.border,
+    shadow: glass.shadow,
     material: "liquid-glass/clear",
   });
+};
 
 /**
  * App-local renderer for `compileSurfaceLayer()` showcase swatches. The swatch and its children
