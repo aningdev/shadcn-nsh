@@ -8,6 +8,7 @@ import {
   compileSurfaceLayer,
   control,
   defineTheme,
+  FOUNDATIONS,
   frameUniforms,
   DECORATIVE_MATERIALS,
   isDark,
@@ -66,7 +67,7 @@ const editorialPaper = defineTheme({
 function materialChoice(material: FoundationMaterialKind, label: string) {
   const axes: ThemeParadigm = {
     elevation: "soft-shadow",
-    material,
+    ...FOUNDATIONS[material],
     shape: "rounded",
     stroke: "translucent",
   };

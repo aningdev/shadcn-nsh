@@ -1,5 +1,5 @@
 /**
- * L1 theme paradigm: seven orthogonal semantic axes expanded into a sparse L2 patch.
+ * L1 theme paradigm: eight orthogonal semantic axes expanded into a sparse L2 patch.
  *
  * Pure TypeScript. This module does not import `nsh`, so build scripts and unit tests can load it.
  * Durations, hit targets, and material fallback opacity stay inside `scripts/theme/invariants.ts`.
@@ -20,8 +20,22 @@ import type {
 /** How far a surface lifts off the page: geometry and drop shadow only, never a material. */
 export type ParadigmElevation = "flat" | "hairline" | "soft-shadow";
 
-/** The foundation material the translucent surfaces wear, or `"none"` for opaque fills. */
-export type ParadigmMaterial = "none" | FoundationMaterialKind;
+/** The roles a paradigm can lay a material on. */
+export type MaterialRole = Extract<SurfaceRole, "chrome" | "overlay" | "modal" | "glass" | "plate">;
+
+/**
+ * The preset each role wears, or `"none"` for opaque fills. Roles left out keep the base theme's
+ * surface. A material is paint only; how the theme moves is the `physics` axis.
+ */
+export type ParadigmMaterial = "none" | Readonly<Partial<Record<MaterialRole, MaterialPresetId>>>;
+
+/**
+ * The physical feel of press, spring and popup entry, named by what it does (damping ratio zeta =
+ * damping / (2 * sqrt(stiffness * mass)), at stiffness 420 and mass 1):
+ * `droplet` overshoots a little (0.73), `smooth` is nearly critical (0.93), `settled` is critically
+ * damped with no overshoot (1.02), `plain` is timing curves with no spring.
+ */
+export type ParadigmPhysics = "plain" | "droplet" | "smooth" | "settled";
 
 /** Corner family for controls and containers. */
 export type ParadigmShape = "sharp" | "rounded" | "soft" | "pill";
@@ -42,12 +56,13 @@ export type ParadigmDensity = "compact" | "balanced" | "airy";
 export interface ThemeParadigm {
   /** Surface lift: flat fill, hairline, or soft shadow. */
   readonly elevation?: ParadigmElevation;
-  /**
-   * Foundation material of `chrome`, `overlay`, `modal`, `glass` and `plate`. Also lays down the
-   * physics that belongs to it (spring damping, press deformation, popup entry); an explicit
-   * `motion`, `feedback` or L2 field wins.
-   */
+  /** The preset of `chrome`, `overlay`, `modal`, `glass` and `plate`; surfaces only, no motion. */
   readonly material?: ParadigmMaterial;
+  /**
+   * Spring damping, press deformation and popup entry. Laid before `motion` and `feedback`, so
+   * an explicit one of those (or an L2 field) wins.
+   */
+  readonly physics?: ParadigmPhysics;
   /** Corner family. `"pill"` capsules controls and keeps container radii. */
   readonly shape?: ParadigmShape;
   /** Stroke width, and for `"translucent"` a quieter edge. */
@@ -174,15 +189,14 @@ function elevationPatch(elevation: ParadigmElevation): ParadigmPatch {
   };
 }
 
-/** The five roles a paradigm material is laid on. */
-type MaterialRole = Extract<SurfaceRole, "chrome" | "overlay" | "modal" | "glass" | "plate">;
-
 /**
- * Which material each role wears under each paradigm kind. A reading surface (`overlay`, `modal`)
+ * The built-in families as role maps, to pass as `paradigm.material`. A reading surface (`overlay`, `modal`)
  * never takes `liquid-glass` `clear`; `chrome` is diffuse (`vibrancy`) or zero-penetration
  * (`fluent-mica`); mica never sits on a floating layer because it never blurs.
  */
-const MATERIAL_ROLES: Record<FoundationMaterialKind, Record<MaterialRole, MaterialPresetId>> = {
+export const MATERIAL_SETS: Readonly<
+  Record<FoundationMaterialKind, Readonly<Record<MaterialRole, MaterialPresetId>>>
+> = {
   vibrancy: {
     chrome: "vibrancy/chrome",
     overlay: "vibrancy/regular",
@@ -213,15 +227,44 @@ const MATERIAL_ROLES: Record<FoundationMaterialKind, Record<MaterialRole, Materi
   },
 };
 
+/** The physics each built-in family was drawn with. */
+const FAMILY_PHYSICS: Readonly<Record<FoundationMaterialKind, ParadigmPhysics>> = {
+  vibrancy: "smooth",
+  "liquid-glass": "droplet",
+  "fluent-acrylic": "settled",
+  "fluent-mica": "settled",
+};
+
+/**
+ * A built-in family's material and physics together, to spread into a paradigm:
+ * `paradigm: { ...FOUNDATIONS["liquid-glass"], shape: "soft" }`.
+ */
+export const FOUNDATIONS: Readonly<
+  Record<
+    FoundationMaterialKind,
+    { readonly material: ParadigmMaterial; readonly physics: ParadigmPhysics }
+  >
+> = {
+  vibrancy: { material: MATERIAL_SETS.vibrancy, physics: FAMILY_PHYSICS.vibrancy },
+  "liquid-glass": {
+    material: MATERIAL_SETS["liquid-glass"],
+    physics: FAMILY_PHYSICS["liquid-glass"],
+  },
+  "fluent-acrylic": {
+    material: MATERIAL_SETS["fluent-acrylic"],
+    physics: FAMILY_PHYSICS["fluent-acrylic"],
+  },
+  "fluent-mica": { material: MATERIAL_SETS["fluent-mica"], physics: FAMILY_PHYSICS["fluent-mica"] },
+};
+
 const MATERIAL_ROLE_NAMES = ["chrome", "overlay", "modal", "glass", "plate"] as const;
 
 /**
- * The physical base each material lays down: spring damping ratio (zeta = damping / (2 * sqrt(stiffness
- * * mass)), at stiffness 420 and mass 1), press deformation and the entry of popovers and dialogs.
- * Applied before the explicit `feedback` and `motion` axes, so those win.
+ * The physical base of one feel: spring damping, press deformation and the entry of popovers and
+ * dialogs. Applied before the explicit `feedback` and `motion` axes, so those win.
  */
-function materialPhysics(material: ParadigmMaterial): ParadigmPatch {
-  if (material === "liquid-glass") {
+function physicsPatch(physics: ParadigmPhysics): ParadigmPatch {
+  if (physics === "droplet") {
     // zeta = 30 / 40.99 ≈ 0.73: a droplet that overshoots a little.
     return {
       feedback: { press: { scale: 0.98, compactScale: 0.96, stretch: 0.12, light: 0.35 } },
@@ -241,7 +284,7 @@ function materialPhysics(material: ParadigmMaterial): ParadigmPatch {
       },
     };
   }
-  if (material === "vibrancy") {
+  if (physics === "smooth") {
     // zeta = 38 / 40.99 ≈ 0.93: nearly critical, smooth.
     return {
       feedback: { press: { scale: 0.97, compactScale: 0.95, stretch: 0, light: 0, overlay: 0.08 } },
@@ -267,7 +310,7 @@ function materialPhysics(material: ParadigmMaterial): ParadigmPatch {
       },
     };
   }
-  if (material === "fluent-acrylic" || material === "fluent-mica") {
+  if (physics === "settled") {
     // zeta = 42 / 40.99 ≈ 1.02: critically damped, no overshoot.
     return {
       feedback: { press: { scale: 1, compactScale: 1, translateY: 0, stretch: 0, light: 0 } },
@@ -323,14 +366,16 @@ function materialPatch(material: ParadigmMaterial): ParadigmPatch {
     Record<MaterialRole, { material: SurfaceMaterial | null; backdropFilter: null; texture: null }>
   > = {};
   for (const role of MATERIAL_ROLE_NAMES) {
+    const preset = material === "none" ? null : (material[role] ?? undefined);
+    if (preset === undefined) continue;
     surfaces[role] = {
-      material: material === "none" ? null : MATERIAL_ROLES[material][role],
+      material: preset,
       // The material states its own blur; a stray `backdropFilter` would stack a second one.
       backdropFilter: null,
       texture: null,
     };
   }
-  return mergeSpec({ surfaces }, materialPhysics(material)) as ParadigmPatch;
+  return { surfaces };
 }
 
 function radii(
@@ -613,8 +658,9 @@ function densityPatch(density: ParadigmDensity): ParadigmPatch {
 export function expandParadigm(paradigm: ThemeParadigm): ParadigmPatch {
   const parts: ParadigmPatch[] = [];
   if (paradigm.elevation) parts.push(elevationPatch(paradigm.elevation));
-  // The material's physics lands before the explicit `motion` and `feedback` axes below.
   if (paradigm.material) parts.push(materialPatch(paradigm.material));
+  // Physics lands before the explicit `motion` and `feedback` axes below.
+  if (paradigm.physics) parts.push(physicsPatch(paradigm.physics));
   if (paradigm.shape) parts.push(shapePatch(paradigm.shape));
   if (paradigm.stroke) parts.push(strokePatch(paradigm.stroke));
   if (paradigm.motion) parts.push(motionPatch(paradigm.motion));

@@ -1,6 +1,7 @@
 import {
   colors,
   defineTheme,
+  FOUNDATIONS,
   motion,
   parseCssColorToRgba,
   selectTheme,
@@ -43,7 +44,7 @@ const paradigm = (kind: FoundationMaterialKind, label: string) =>
     extends: nshGallery.spec,
     id: kind,
     label,
-    paradigm: { material: kind },
+    paradigm: { ...FOUNDATIONS[kind] },
   });
 
 const themes = [

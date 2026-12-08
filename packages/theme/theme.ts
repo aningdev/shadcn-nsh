@@ -69,11 +69,12 @@ export type {
   ParadigmMaterial,
   ParadigmMotion,
   ParadigmPatch,
+  ParadigmPhysics,
   ParadigmShape,
   ParadigmStroke,
   ThemeParadigm,
 } from "./paradigm";
-export { expandParadigm } from "./paradigm";
+export { expandParadigm, FOUNDATIONS, MATERIAL_SETS } from "./paradigm";
 
 export {
   activeSpec,

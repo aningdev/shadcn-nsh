@@ -1,7 +1,13 @@
 import { describe, expect, test } from "bun:test";
 
 import { validateThemeInvariants } from "../../../scripts/theme/invariants";
-import { expandParadigm, type ThemeParadigm } from "../paradigm";
+import {
+  expandParadigm,
+  FOUNDATIONS,
+  MATERIAL_SETS,
+  type ParadigmPhysics,
+  type ThemeParadigm,
+} from "../paradigm";
 import { defineTheme } from "../schema";
 import { baseSpec } from "../themes/nsh-gallery";
 
@@ -16,7 +22,12 @@ const themed = (id: string, paradigm: ThemeParadigm) =>
   });
 
 const ELEVATIONS = ["flat", "hairline", "soft-shadow"] as const;
-const MATERIALS = ["none", "vibrancy", "liquid-glass", "fluent-acrylic", "fluent-mica"] as const;
+const MATERIALS: ThemeParadigm["material"][] = [
+  "none",
+  ...Object.values(MATERIAL_SETS),
+  { glass: "clear", plate: "liquid" },
+];
+const PHYSICS: ParadigmPhysics[] = ["plain", "droplet", "smooth", "settled"];
 const SHAPES = ["sharp", "rounded", "soft", "pill"] as const;
 const STROKES = ["crisp", "hairline", "translucent"] as const;
 const MOTIONS = ["snappy", "fluid", "springy", "instant"] as const;
@@ -28,6 +39,7 @@ describe("expandParadigm", () => {
     const cases: ThemeParadigm[] = [
       ...ELEVATIONS.map((elevation) => ({ elevation })),
       ...MATERIALS.map((material) => ({ material })),
+      ...PHYSICS.map((physics) => ({ physics })),
       ...SHAPES.map((shape) => ({ shape })),
       ...STROKES.map((stroke) => ({ stroke })),
       ...MOTIONS.map((motion) => ({ motion })),
@@ -35,7 +47,7 @@ describe("expandParadigm", () => {
       ...DENSITIES.map((density) => ({ density })),
     ];
     for (const paradigm of cases) {
-      const theme = themed(`axis-${Object.values(paradigm)[0]}`, paradigm);
+      const theme = themed(`axis-${JSON.stringify(paradigm).length}`, paradigm);
       expect(validateThemeInvariants(theme), JSON.stringify(paradigm)).toEqual([]);
       expect("paradigm" in theme.spec).toBe(false);
     }
@@ -45,7 +57,7 @@ describe("expandParadigm", () => {
     const mixes: ThemeParadigm[] = [
       {
         elevation: "soft-shadow",
-        material: "liquid-glass",
+        ...FOUNDATIONS["liquid-glass"],
         shape: "pill",
         stroke: "translucent",
         motion: "springy",
@@ -63,7 +75,7 @@ describe("expandParadigm", () => {
       },
       {
         elevation: "hairline",
-        material: "fluent-acrylic",
+        ...FOUNDATIONS["fluent-acrylic"],
         shape: "rounded",
         stroke: "hairline",
         motion: "fluid",
@@ -72,13 +84,13 @@ describe("expandParadigm", () => {
       },
     ];
     for (const paradigm of mixes) {
-      const theme = themed(`mix-${paradigm.material}`, paradigm);
+      const theme = themed(`mix-${paradigm.physics}`, paradigm);
       expect(validateThemeInvariants(theme), JSON.stringify(paradigm)).toEqual([]);
     }
   });
 
-  test("material lays its foundation on the five roles and its physics under the explicit axes", () => {
-    const glass = themed("m-glass", { material: "liquid-glass" });
+  test("material lays a preset on its roles and physics lays the feel, under the explicit axes", () => {
+    const glass = themed("m-glass", FOUNDATIONS["liquid-glass"]);
     expect(glass.spec.surfaces.glass.material).toBe("liquid-glass/clear");
     // A reading surface never wears clear glass.
     expect(glass.spec.surfaces.overlay.material).toBe("liquid-glass/regular");
@@ -89,22 +101,35 @@ describe("expandParadigm", () => {
       exitTiming: "fast",
     });
 
-    const acrylic = themed("m-acrylic", { material: "fluent-acrylic" });
+    const acrylic = themed("m-acrylic", FOUNDATIONS["fluent-acrylic"]);
     expect(acrylic.spec.surfaces.overlay.material).toBe("fluent-acrylic/regular");
     expect(acrylic.spec.surfaces.chrome.material).toBe("fluent-mica/base");
     expect(acrylic.spec.feedback.press).toMatchObject({ scale: 1, light: 0 });
 
-    // An explicit feedback axis wins over the material's physics.
-    const lift = themed("m-lift", { material: "liquid-glass", feedback: "lift" });
+    // An explicit feedback axis wins over the physics.
+    const lift = themed("m-lift", { ...FOUNDATIONS["liquid-glass"], feedback: "lift" });
+    expect(lift.spec.feedback.press.scale).toBe(0.94);
     expect(lift.spec.feedback.press.light).toBe(0.35);
+
+    // A material is paint only, and physics is motion only: neither touches the other.
+    expect(expandParadigm({ material: MATERIAL_SETS.vibrancy }).motion).toBeUndefined();
+    expect(expandParadigm({ material: MATERIAL_SETS.vibrancy }).feedback).toBeUndefined();
+    expect(expandParadigm({ physics: "droplet" }).surfaces).toBeUndefined();
+
+    // A partial map lays only the roles it names; the others keep the base theme's surface.
+    const some = themed("m-some", { material: { glass: "frosted" } });
+    expect(some.spec.surfaces.glass.material).toBe("frosted");
+    expect(some.spec.surfaces.overlay.material).toBe(base.surfaces.overlay.material);
+    // The feel is its own axis.
+    expect(themed("p-droplet", { physics: "droplet" }).spec.feedback.press.light).toBe(0.35);
   });
 
   test("elevation never touches a material, and the order is elevation, material, then the rest", () => {
     expect(
       expandParadigm({ elevation: "soft-shadow" }).surfaces?.overlay?.material,
     ).toBeUndefined();
-    expect(expandParadigm({ material: "vibrancy" }).surfaces?.card).toBeUndefined();
-    const both = themed("both", { elevation: "flat", material: "vibrancy" });
+    expect(expandParadigm({ material: MATERIAL_SETS.vibrancy }).surfaces?.card).toBeUndefined();
+    const both = themed("both", { elevation: "flat", material: MATERIAL_SETS.vibrancy });
     expect(both.spec.surfaces.overlay.material).toBe("vibrancy/regular");
     expect(both.spec.surfaces.overlay.shadow).toBe(
       themed("flat", { elevation: "flat" }).spec.surfaces.overlay.shadow,

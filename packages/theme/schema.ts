@@ -169,9 +169,9 @@ export type MacOsBackdropSpec =
     };
 
 /**
- * The families a paradigm lays on its translucent roles (`paradigm.material`). A family is a
- * group of built-in material presets, not a kind a material branches on: the material itself is a
- * set of channels (`MaterialSpec`).
+ * A family of built-in material presets and its matching physics (`FOUNDATIONS[kind]`
+ * pairs the two as a `paradigm` fragment). It is not a kind a material branches on: the material
+ * itself is a set of channels (`MaterialSpec`).
  */
 export type FoundationMaterialKind = "vibrancy" | "liquid-glass" | "fluent-acrylic" | "fluent-mica";
 
@@ -295,7 +295,9 @@ export interface MaterialBackdrop {
   /**
    * Blur by exactly `blur` points, untinted, instead of the platform's blur material. On macOS and
    * iOS a plain `backdropFilter` is a system material (grey, with a fixed radius); a masked one is a
-   * plain blur of that radius, so an opaque mask turns the material off. Clear glass needs it.
+   * plain blur of that radius, so an opaque mask turns the material off. Clear glass needs it. NSH's
+   * plain blur renders heavier than the same CSS radius on macOS (about 1.5 to 2.5x at 2x scale), so
+   * pick the radius by eye there, not from the CSS value.
    */
   readonly exact?: boolean;
 }

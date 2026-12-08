@@ -109,7 +109,7 @@ await mock.module("nsh/base", () => ({
 }));
 await mock.module("nsh/i18n", () => ({ t: (key: string) => key }));
 
-const { colors, control, defineTheme, feedback, motion, press, selectTheme, surface } =
+const { colors, control, defineTheme, feedback, FOUNDATIONS, motion, press, selectTheme, surface } =
   await import("@shadcn-nsh/theme");
 const { edgeClass, fieldFocusEdge } = await import("../lib/field-edge");
 const { buttonTriggerFace, fieldLook, fieldSize, timeFieldStyle } =
@@ -444,7 +444,7 @@ test("a mouse press stretches along the drag, keeps the volume and lights the ma
       id: "glass",
       label: "Glass",
       extends: baseSpec,
-      paradigm: { material: "liquid-glass" },
+      paradigm: { ...FOUNDATIONS["liquid-glass"] },
     }),
   );
   const stretch = pressStretch();

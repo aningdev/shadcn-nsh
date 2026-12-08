@@ -19,6 +19,7 @@ import { mock } from "bun:test";
 import { createHash } from "node:crypto";
 import { writeFileSync } from "node:fs";
 
+import { FOUNDATIONS } from "../../packages/theme/paradigm";
 import {
   defineTheme,
   type AppTheme,
@@ -194,7 +195,7 @@ for (const material of ["vibrancy", "liquid-glass", "fluent-acrylic", "fluent-mi
       extends: nshGallery.spec,
       id: "paradigm-" + material,
       label: material,
-      paradigm: { material },
+      paradigm: { ...FOUNDATIONS[material] },
     }),
   );
 }
