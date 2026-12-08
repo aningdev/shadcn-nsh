@@ -72,7 +72,7 @@ function App() {
                 {busy() ? "Saving: the ring is up" : "Idle"}
               </Text>
               <View style={{ flexDirection: "row" }}>
-                <Button variant="default" busy={busy()} onPress={save}>
+                <Button variant="default" pending={busy()} onPress={save}>
                   Save
                 </Button>
               </View>
@@ -113,13 +113,13 @@ function App() {
 
       <DemoCard>
         <DemoSection title="Busy button">
-          <Button variant="default" busy>
+          <Button variant="default" pending>
             Saving
           </Button>
-          <Button variant="secondary" busy>
+          <Button variant="secondary" pending>
             Syncing
           </Button>
-          <Button variant="destructive" busy>
+          <Button variant="destructive" pending>
             Deleting
           </Button>
         </DemoSection>

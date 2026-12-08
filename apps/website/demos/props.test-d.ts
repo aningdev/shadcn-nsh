@@ -295,8 +295,8 @@ type _alertDialogContent = Assert<
 type _avatar = Assert<KeepsBase<BaseAvatarProps, AvatarProps, never>>;
 /** `AvatarGroupProps`. */
 type _avatarGroup = Assert<KeepsBase<BaseAvatarGroupProps, AvatarGroupProps, never>>;
-/** `ButtonProps`. */
-type _button = Assert<KeepsBase<BaseButtonProps, ButtonProps, never>>;
+/** `ButtonProps` — busy is this library's `pending`. */
+type _button = Assert<KeepsBase<BaseButtonProps, ButtonProps, "busy">>;
 /** `IconButtonProps` — every base prop. `accessibilityLabel` is required here, over the base's
  * optional one: the check meets the base's own form, and the `@ts-expect-error` below holds the
  * required one. */
@@ -304,7 +304,7 @@ type _iconButton = Assert<
   KeepsBase<
     BaseButtonProps,
     Omit<IconButtonProps, "accessibilityLabel"> & Pick<BaseButtonProps, "accessibilityLabel">,
-    never
+    "busy"
   >
 >;
 /** `RoundButtonProps` — as `IconButtonProps`, with `accessibilityLabel` required. */
@@ -312,7 +312,7 @@ type _roundButton = Assert<
   KeepsBase<
     BaseButtonProps,
     Omit<RoundButtonProps, "accessibilityLabel"> & Pick<BaseButtonProps, "accessibilityLabel">,
-    never
+    "busy"
   >
 >;
 /** `BreadcrumbLinkProps` — `nsh/base`'s Link is the step; `children` is the step's own name. */

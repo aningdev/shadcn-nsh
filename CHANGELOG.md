@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Breaking
+
+- **Buttons: `busy` → `pending`.** `Button` and the parts that take a button's props (`IconButton`, `ButtonGroup` items, `AlertDialogTrigger` and `AlertDialogAction`, `DialogTrigger` and `DialogClose`, `PopoverTrigger`, `SheetTrigger`, `TooltipTrigger`, `MenuTrigger`, `ComboboxTrigger`) report work in progress with `pending` instead of `busy`.
+
 ### Fixed
 
 - **Dividers use one role and stay visible but quiet.** `Separator`, the pane dividers of `ResizablePanels` and `DockArea`, the tab bar and header rules, the `Command` and `RichEditor` rules, table footers, `Marker` rules and the `EmojiPicker` rules now draw `colors.line`; outlines keep `border` / `input`. `line` over the page, a card, a popover and the chrome face stays at 1.15 to 1.65 contrast (invariant 7c): Apple light drops from 1.71 to 1.42 (alpha 0.29 to 0.2), Material dark from 1.99 to 1.51 (L 0.39805 to 0.33), NSH Gallery and WinUI light are darkened (L 0.92 to 0.89) so the chrome rule shows, NSH Gallery dark and WinUI dark are lightened (L 0.309 to 0.335, 0.317 to 0.36) so the pane rules show.

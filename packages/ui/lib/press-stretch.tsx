@@ -314,7 +314,7 @@ export type PressStretchControlProps = Pick<
 
 /** Options of `pressStretchControl`. */
 export interface PressStretchControlOptions {
-  /** Whether a press may start the stretch, beyond not being disabled (a busy button's is not). */
+  /** Whether a press may start the stretch, beyond not being disabled (a pending button's is not). */
   readonly pressable?: () => boolean;
   /** The press went down (`true`) or ended (`false`), for a look that draws a pressed state. */
   readonly pressing?: (on: boolean) => void;

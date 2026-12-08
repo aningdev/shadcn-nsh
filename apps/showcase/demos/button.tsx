@@ -187,7 +187,7 @@ function FillButton(props: {
     <Button
       testID={props.testID}
       variant="secondary"
-      busy={props.busy}
+      pending={props.busy}
       accessibilityLabel={props.label}
       onPress={props.onPress}
       onPressDown={props.onPressDown}
@@ -486,7 +486,7 @@ function Loading(props: Ctx) {
       <View style={wrap}>
         <Button
           icon={save() === "done" ? Check : undefined}
-          busy={save() === "busy"}
+          pending={save() === "busy"}
           onPress={runSave}
         >
           {save() === "busy" ? "Saving…" : save() === "done" ? "Saved" : "Save changes"}

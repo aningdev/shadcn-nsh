@@ -442,7 +442,7 @@ export function InputDemo() {
             <Strength password={password()} />
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-            <Button busy={creating()} onPress={submit}>
+            <Button pending={creating()} onPress={submit}>
               {creating() ? "Creating…" : "Create account"}
             </Button>
             <If when={created()} else={<Caption>Submitting checks every field</Caption>}>

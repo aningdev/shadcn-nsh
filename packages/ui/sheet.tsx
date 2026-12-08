@@ -90,7 +90,7 @@ export type SheetContentProps = Omit<
 /**
  * What opens the sheet: a string is a `Button`'s label, anything else a pressable of its own.
  * An element child keeps its own look and press, so the button props (`variant`, `size`, `icon`,
- * `busy`, `disabled`, `expanded`) do not reach it; `class`, `classList`, `style`, `testID` and the
+ * `pending`, `disabled`, `expanded`) do not reach it; `class`, `classList`, `style`, `testID` and the
  * accessibility props land on whichever node the child is.
  */
 export type SheetTriggerProps = Omit<ButtonProps, "children"> & {

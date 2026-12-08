@@ -59,7 +59,7 @@ export function UpdaterDemo() {
     <DemoPage title="Updater">
       <Card title="App update" subtitle="From GitHub Releases or a host of your own">
         <Text style={{ fontSize: 14, color: colors.foreground }}>{status()}</Text>
-        <Button busy={checking()} onPress={() => void check()}>
+        <Button pending={checking()} onPress={() => void check()}>
           Check for updates
         </Button>
         <If when={update()}>

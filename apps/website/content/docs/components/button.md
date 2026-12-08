@@ -103,7 +103,7 @@ import { Plus } from "lucide";
 A spinner in the icon's place (before the label when there is no icon), and no second press. A new icon, or the spinner, grows in on `motion.control`; with reduced motion it switches at once. The width follows the label at once: a layout animation would move every frame of the update, app-wide.
 
 ```tsx
-<Button icon={Save} busy={saving()} onPress={save}>
+<Button icon={Save} pending={saving()} onPress={save}>
   {saving() ? "Saving…" : "Save"}
 </Button>
 ```
@@ -166,11 +166,11 @@ A tool in a rich text toolbar, at upstream's 32 pt:
 
 ## API
 
-| Part          | Props                                                                           | Description                                                                     |
-| ------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `Button`      | `variant`, `size`, `icon`, `busy`, `expanded`, `accessibilityLabel`, `children` | A press that acts; a string child is the label and its name for screen readers. |
-| `IconButton`  | `variant`, `size`, `icon`, `accessibilityLabel`, `children`                     | A square icon-only button; it will not compile without an `accessibilityLabel`. |
-| `RoundButton` | `variant`, `size`, `diameter`, `icon`, `accessibilityLabel`, `children`         | A round icon-only button; `diameter` is an exact size where the scale is off.   |
+| Part          | Props                                                                              | Description                                                                     |
+| ------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `Button`      | `variant`, `size`, `icon`, `pending`, `expanded`, `accessibilityLabel`, `children` | A press that acts; a string child is the label and its name for screen readers. |
+| `IconButton`  | `variant`, `size`, `icon`, `accessibilityLabel`, `children`                        | A square icon-only button; it will not compile without an `accessibilityLabel`. |
+| `RoundButton` | `variant`, `size`, `diameter`, `icon`, `accessibilityLabel`, `children`            | A round icon-only button; `diameter` is an exact size where the scale is off.   |
 
 ### Button
 
@@ -181,7 +181,7 @@ A tool in a rich text toolbar, at upstream's 32 pt:
 | `variant`  | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"default"` |
 | `size`     | `"sm" \| "default" \| "lg"`                                         | `"default"` |
 | `icon`     | `IconSource` (`IconNode` or an image source)                        |             |
-| `busy`     | `boolean`                                                           | `false`     |
+| `pending`  | `boolean`                                                           | `false`     |
 | `children` | `string \| JSX.Element`                                             |             |
 
 <!-- /api -->

@@ -102,11 +102,11 @@ closes, while `default` and `destructive` keep their rest look, as in shadcn. A 
 child is the trigger itself, with no wrapper: its look, `testID`, name, own press, hover,
 active and focus styles all stay, and `nsh/base` adds the open state to it, so `expandedStyle`
 and `expanded:` classes answer the popup. Every `Button` prop shapes the button the trigger draws
-(`variant`, `size`, `icon`, `busy`, `disabled`, `class`, `classList`, `style`, `testID`, the
+(`variant`, `size`, `icon`, `pending`, `disabled`, `class`, `classList`, `style`, `testID`, the
 accessibility ones); `size="icon"` draws a square `Button`, its width the default button's
 height, from `icon` (or an element child), named by `accessibilityLabel` (or a string child) and
 filled while the popover is open. An element child brings its own look, name and press: the button
-props (`variant`, `size`, `icon`, `busy`, `disabled`, `expanded`) do not reach it.
+props (`variant`, `size`, `icon`, `pending`, `disabled`, `expanded`) do not reach it.
 
 ```tsx
 <PopoverTrigger variant="outline">Filters</PopoverTrigger>
