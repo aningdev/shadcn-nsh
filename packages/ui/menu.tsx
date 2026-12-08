@@ -53,7 +53,7 @@ import {
   rowVerticalPad,
 } from "./lib/popup";
 import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
-import { AsText } from "./lib/utils";
+import { AsText, joinClass, lookClasses } from "./lib/utils";
 
 /** A menu row's least height and its type: compact with a pointer, a
  * finger's row on a touch screen. */
@@ -75,7 +75,7 @@ export interface MenuItemLookOptions {
   style?: ViewStyle;
 }
 
-/** Options of `menuItemLabel`, `menuItemNote` and `menuItemGlyph`. */
+/** Options of `menuItemNote` and `menuItemGlyph`. */
 export interface MenuItemTextOptions {
   /** The row's `destructive`: the danger tone on its label, note and icon. */
   destructive?: boolean;
@@ -256,16 +256,16 @@ export type MenuButtonProps = Omit<BaseMenuButtonProps, "children"> & {
 
 /** A group's title in a menu: not an item, nothing to press; 11 points semibold with a pointer, 13 on a touch screen, faint. */
 export function MenuLabel(props: MenuLabelProps) {
-  const [, rest] = split(props, ["children", "inset", "style"]);
+  const [, rest] = split(props, ["children", "inset", "class", "style"]);
   return (
     <Text
       {...rest}
+      class={joinClass("text-faint", props.class)}
       style={[
         {
           // density: NSH Gallery's group heading, 11 with a pointer and 13 on touch; no type role has either.
           fontSize: pointer ? 11 : 13,
           fontWeight: font.weight("title"),
-          color: colors.faint,
           paddingHorizontal: itemSpacing.pad,
           ...(props.inset ? { paddingStart: itemSpacing.pad + markRoom() } : {}),
           // 6 points down from the group above it, 2 up from its own rows.
@@ -310,20 +310,21 @@ export function SubmenuRow(props: SubmenuRowProps) {
 
 /** The row a touch screen's sheet shows above a submenu's items to go back (a `Submenu`'s `back`): a back chevron and the submenu's label in the accent. */
 export function SubmenuBack(props: Omit<ViewProps, "children"> & { label: string }) {
-  const [, rest] = split(props, ["label", "style"]);
+  const [, rest] = split(props, ["label", "class", "style"]);
   const look = menuItemLook({ style: { gap: 6 } });
   return (
     <View
       {...rest}
+      class={joinClass(look.class, props.class)}
       activeStyle={[look.activeStyle, props.activeStyle ?? null]}
       style={[look.style, props.style ?? null]}
     >
       <Icon icon={ChevronLeft} size={14} tint={colors.brand} />
       <Text
+        class="text-brand"
         style={{
           fontSize: menuItemSize.font,
           fontWeight: font.weight("title"),
-          color: colors.brand,
         }}
       >
         {props.label}
@@ -372,6 +373,7 @@ export function MenuContent(props: MenuContentProps) {
   const ctx = useMenu();
   const [, rest] = split(props, [
     "children",
+    "class",
     "popupStyle",
     "backdropStyle",
     "popupStartingStyle",
@@ -399,6 +401,7 @@ export function MenuContent(props: MenuContentProps) {
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}
       onCancel={ctx.onCancel}
+      popupClass={props.class}
       popupStyle={[chrome.popupStyle, props.popupStyle ?? null]}
       backdropStyle={[chrome.backdropStyle, props.backdropStyle ?? null]}
       popupStartingStyle={
@@ -421,6 +424,7 @@ export function MenuItem(props: MenuItemProps) {
     "icon",
     "description",
     "indicator",
+    "class",
     "style",
     "hoverStyle",
     "focusStyle",
@@ -432,7 +436,11 @@ export function MenuItem(props: MenuItemProps) {
     <BaseMenuItem
       {...rest}
       // Read where the item is made: an item can become checkable, and its mark follows the value.
-      indicatorClass={props.indicatorClass ?? (props.checked != null ? menuIndicator : undefined)}
+      indicatorClass={
+        props.checked != null
+          ? joinClass(menuIndicator, props.indicatorClass)
+          : props.indicatorClass
+      }
       indicator={
         props.indicator ??
         (props.checked != null ? (
@@ -443,13 +451,15 @@ export function MenuItem(props: MenuItemProps) {
           />
         ) : undefined)
       }
+      class={joinClass(look.class, props.class)}
       style={[look.style, props.style ?? null]}
       // `nsh` ranks the states itself: `disabledStyle` wins and the others do not apply while
-      // disabled, so they stay whole here.
+      // disabled, so they stay whole here. The look's focus and disabled appearances are
+      // classes; an app's own style props still come over them.
       hoverStyle={[look.hoverStyle, props.hoverStyle ?? null]}
-      focusStyle={[look.focusStyle, props.focusStyle ?? null]}
+      focusStyle={props.focusStyle}
       activeStyle={[look.activeStyle, props.activeStyle ?? null]}
-      disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
+      disabledStyle={props.disabledStyle}
     >
       {menuItemContent(props)}
     </BaseMenuItem>
@@ -471,13 +481,13 @@ function menuItemContent(props: MenuItemProps) {
     !(typeof kids === "string" || kids == null) ||
     (!props.icon && props.description === undefined)
   ) {
-    return <AsText style={menuItemLabel(destructive)}>{kids}</AsText>;
+    return <AsText style={menuItemLabel()}>{kids}</AsText>;
   }
   return (
     <>
       {props.icon ? <Icon icon={props.icon} {...menuItemGlyph(destructive)} /> : null}
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={menuItemLabel(destructive)}>{kids}</Text>
+        <Text style={menuItemLabel()}>{kids}</Text>
         {props.description ? (
           <Text style={menuItemNote(destructive)}>{props.description}</Text>
         ) : null}
@@ -510,8 +520,14 @@ export function MenuGroup(props: MenuGroupProps) {
 
 /** A hairline between groups. */
 export function MenuSeparator(props: MenuSeparatorProps = {}) {
-  const [, rest] = split(props, ["style"]);
-  return <BaseMenuSeparator {...rest} style={[menuSeparator(), props.style ?? null]} />;
+  const [, rest] = split(props, ["class", "style"]);
+  return (
+    <BaseMenuSeparator
+      {...rest}
+      class={joinClass("bg-line", props.class)}
+      style={[menuSeparator(), props.style ?? null]}
+    />
+  );
 }
 
 /** The shortcut shown at a row's trailing edge. */
@@ -679,47 +695,60 @@ export const menuHighlight = (): ViewStyle => ({ backgroundColor: control("list"
  * its content: a note on a line under its label (`menuItemNote`) takes the room it needs, and
  * the rows keep `rowVerticalPad` apart. Under the pointer and under the keyboard alike it takes
  * the pointer wash (`menuHighlight`), so arrow keys show where
- * they are; pressed, a shade deeper; disabled, 50%. Its label takes
- * `menuItemLabel`, a note `menuItemNote`, an icon `menuItemGlyph`.
+ * they are; pressed, a shade deeper; disabled, 50%. Its fill, corner, ink and opacity in every
+ * state are `class` (the row's text color, its `focus:` wash, its `disabled:` fade, and
+ * `data-destructive:text-destructive` when it is destructive), so an app's `class` overrides
+ * them; the rest is style. Its label takes `menuItemLabel`, a note `menuItemNote`, an icon
+ * `menuItemGlyph`.
  */
 export function menuItemLook(o?: MenuItemLookOptions) {
   return {
+    get class(): string {
+      return [
+        "group text-foreground data-destructive:text-destructive",
+        lookClasses(menuRow(o)).class,
+        lookClasses(menuHighlight(), "focus").class,
+        lookClasses(disabledStyle(), "disabled").class,
+      ]
+        .filter(Boolean)
+        .join(" ");
+    },
     get style(): ViewStyle {
-      return {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: ROW_GAP,
-        minHeight: menuItemSize.height,
-        paddingVertical: rowVerticalPad(),
-        paddingHorizontal: itemSpacing.pad,
-        ...(o?.inset ? { paddingStart: itemSpacing.pad + markRoom() } : {}),
-        ...rounded(itemRadius()),
-        ...o?.style,
-      };
+      return lookClasses(menuRow(o)).style ?? {};
     },
     get hoverStyle(): ViewStyle {
-      return menuHighlight();
-    },
-    get focusStyle(): ViewStyle {
       return menuHighlight();
     },
     get activeStyle(): ViewStyle {
       return menuPressed();
     },
-    get disabledStyle(): ViewStyle {
-      return disabledStyle();
-    },
   };
 }
 
-/** A menu row's label: the theme's `body` type role, on one line, taking the row's free width. */
-export function menuItemLabel(o?: MenuItemTextOptions): TextStyle {
+/** A menu row at rest, in style: what `menuItemLook` splits into classes and the rest. */
+function menuRow(o?: MenuItemLookOptions): ViewStyle {
+  return {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: ROW_GAP,
+    minHeight: menuItemSize.height,
+    paddingVertical: rowVerticalPad(),
+    paddingHorizontal: itemSpacing.pad,
+    ...(o?.inset ? { paddingStart: itemSpacing.pad + markRoom() } : {}),
+    ...rounded(itemRadius()),
+    ...o?.style,
+  };
+}
+
+/** A menu row's label: the theme's `body` type role, on one line, taking the row's free width.
+ * Its ink is the row's (`menuItemLook`'s `text-foreground`, or the danger tone on a destructive
+ * row), so an app's `text-…` class on the row reaches it. */
+export function menuItemLabel(): TextStyle {
   return {
     numberOfLines: 1,
     flexGrow: 1,
     flexShrink: 0,
     fontSize: menuItemSize.font,
-    color: o?.destructive ? colors.destructive : colors.foreground,
   };
 }
 
@@ -790,7 +819,6 @@ function menuSeparator(): ViewStyle {
     marginTop: 4,
     marginBottom: 5,
     marginHorizontal: itemSpacing.inset,
-    backgroundColor: colors.line,
     boxShadow: surfaceShadow("inset"),
   };
 }
@@ -830,16 +858,17 @@ function SubmenuRowFrame(
     children?: JSX.Element;
   },
 ) {
-  const [, rest] = split(props, ["disabled", "inset", "style", "children"]);
+  const [, rest] = split(props, ["disabled", "inset", "class", "style", "children"]);
   const look = menuItemLook({ inset: props.inset });
   return (
     <View
       {...rest}
-      // The row is the submenu's trigger: disabled it takes no presses, and `disabledStyle` dims
+      // The row is the submenu's trigger: disabled it takes no presses, and the style below dims
       // it deeper than an item (`nsh` leaves the pointer and keyboard styles off while disabled).
       disabled={props.disabled}
+      class={joinClass(look.class, props.class)}
       hoverStyle={[look.hoverStyle, props.hoverStyle ?? null]}
-      focusStyle={[look.focusStyle, props.focusStyle ?? null]}
+      focusStyle={props.focusStyle}
       activeStyle={[look.activeStyle, props.activeStyle ?? null]}
       disabledStyle={[{ opacity: feedback.disabled.triggerOpacity }, props.disabledStyle ?? null]}
       style={[look.style, props.style ?? null]}
