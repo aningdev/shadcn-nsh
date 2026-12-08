@@ -31,7 +31,7 @@ import { Editor } from "@/components/ui/editor";
 <Editor defaultValue={source} language="typescript" style={{ height: 240 }} />
 ```
 
-Every prop of [`nsh/base` Editor](https://nsh.dev/elements/editor) passes through: the text (`value` / `defaultValue`, `onChange`), the language and its highlighting, folding, soft wrap, search, the editing keys and the diagnostics. The shell adds the look of the editor's parts and the field's well.
+Every prop of [`nsh/base` Editor](https://nsh.dev/elements/editor) passes through: the text (`value` / `defaultValue`, `onValueChange`: `onValueChange(value, details)`, `details.reason` `"none"` since `nsh/base` carries no reason for an edit), the language and its highlighting, folding, soft wrap, search, the editing keys and the diagnostics. The shell adds the look of the editor's parts and the field's well.
 
 ## Composition
 
@@ -149,7 +149,7 @@ it left. The app answers with an `Overlay` anchored to that box, so the card fol
 text scrolls and flips below it where there is no room. A card that carries buttons is kept alive
 while the pointer is over it — `onMouseEnter` / `onMouseLeave` on the card, a timer that closes it a
 moment after the pointer leaves — or it vanishes under the pointer on the way to them. A fix
-rewrites the file, which the app owns (`value` / `onChange`).
+rewrites the file, which the app owns (`value` / `onValueChange`).
 
 ```tsx
 const source = signal(LINTED);
@@ -166,7 +166,7 @@ cleanup(() => clearTimeout(closeTimer));
 
 <Editor
   value={source()}
-  onChange={({ value }) => source.set(value)}
+  onValueChange={(value) => source.set(value)}
   language="typescript"
   diagnostics={LINT}
   onHover={(event) => {
@@ -231,14 +231,14 @@ cleanup(() => clearTimeout(closeTimer));
 
 ### Controlled text
 
-Pass `value` and set it again in `onChange`; the app owns the file, as a formatter's output or a loaded file replaces it.
+Pass `value` and set it again in `onValueChange`; the app owns the file, as a formatter's output or a loaded file replaces it.
 
 ```tsx
 import { signal } from "nsh";
 
 const source = signal(SAMPLE);
 
-<Editor value={source()} onChange={({ value }) => source.set(value)} language="typescript" />;
+<Editor value={source()} onValueChange={(value) => source.set(value)} language="typescript" />;
 ```
 
 ## API
@@ -249,6 +249,16 @@ const source = signal(SAMPLE);
 | `EditorProps`        | —                                                               | `nsh/base`'s `EditorProps`, unchanged.                                       |
 | `EditorFindBar`      | `EditorFindBarProps`                                            | The find bar: the query with its count, its modes, and replace.              |
 | `EditorFindBarProps` | —                                                               | `editor`, `search`, `onSearchChange`, `result`, `onClose`, `class`, `style`. |
+
+### Editor
+
+<!-- api:Editor -->
+
+| Prop            | Type                                              | Default |
+| --------------- | ------------------------------------------------- | ------- |
+| `onValueChange` | `(value: string, details: ChangeDetails) => void` |         |
+
+<!-- /api -->
 
 ### EditorFindBar
 

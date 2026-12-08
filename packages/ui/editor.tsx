@@ -18,6 +18,7 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "
 import { fieldCorners, fieldEdgeWidths, fieldRestEdge } from "./lib/field-edge";
 import { ArrowDown, ArrowUp, Icon, Replace, ReplaceAll, X } from "./lib/icons";
 import { popupSurface } from "./lib/popup";
+import { baseChange, type ChangeDetails } from "./lib/state";
 import { BackdropLayer } from "./lib/surface";
 import { mergeClasses, joinClass, lookClasses } from "./lib/utils";
 import { Toggle } from "./toggle";
@@ -27,7 +28,11 @@ import { tooltipBubble } from "./tooltip";
  * Every prop of `nsh/base` Editor: the text model, the highlighting, the editing keys, folding,
  * search and diagnostics stay in base.
  */
-export type EditorProps = BaseEditorProps;
+export type EditorProps = Omit<BaseEditorProps, "onChange"> & {
+  /** The text changed: the text now, and `details` (`reason: "none"`: `nsh/base` carries no reason
+   * for an edit; a keystroke is the one move nothing else explains). */
+  onValueChange?: (value: string, details: ChangeDetails) => void;
+};
 
 /**
  * A find bar's props: the editor it finds in, the search it edits, what the editor found, and what
@@ -114,11 +119,19 @@ export type {
  * it and scrolls its rows inside.
  */
 export function Editor(props: EditorProps) {
-  const [, rest] = split(props, ["class", "classList", "style", "classes", "styles"]);
+  const [, rest] = split(props, [
+    "class",
+    "classList",
+    "style",
+    "classes",
+    "styles",
+    "onValueChange",
+  ]);
   const frame = () => editorFrame();
   return (
     <BaseEditor
       {...rest}
+      onChange={(event) => props.onValueChange?.(event.value, baseChange())}
       class={joinClass(frame().class, props.class)}
       classList={props.classList}
       style={[frame().style, props.style ?? null]}

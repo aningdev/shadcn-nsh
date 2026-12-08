@@ -49,3 +49,16 @@ test("a command over the whole selection marks the document", async () => {
   await app.waitUntil(() => find(app.texts(), "md=").includes("**"));
   expect(find(app.texts(), "md=")).toContain("**Plain**");
 });
+
+test("a read-only RichEditor shows the document and takes no edit", async () => {
+  const app = await open("./rich-editor-readonly.fixture.tsx", {
+    platform: "macos",
+    reducedMotion: true,
+  });
+  expect(app.shows("label:Locked document")).toBe(true);
+  expect(find(app.texts(), "md=")).toContain("Plain");
+  await app.type("label:Locked document", "Z");
+  // The document is base's `editable: false`: the keystroke goes nowhere.
+  expect(find(app.texts(), "md=")).toContain("Plain");
+  expect(find(app.texts(), "md=")).not.toContain("Z");
+});

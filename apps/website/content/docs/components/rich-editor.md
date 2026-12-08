@@ -49,6 +49,10 @@ const session = createRichEditor({ extensions: [StarterKit], content: doc, forma
 <RichEditor editor={session} accessibilityLabel="Notes" style={{ height: 180 }} />;
 ```
 
+`readOnly` shows the document without taking edits (`nsh/base`'s `editable: false`, under the
+standard's name). A document an app reads — a published note, a diff's preview — keeps its chrome
+and its scrolling, and the app leaves it out to write again.
+
 ### A formatting toolbar
 
 A bar over the document, every control reading the caret: the block it stands in, the marks it
@@ -84,7 +88,7 @@ function bar(session: RichEditorSession, revision: () => number) {
   <ToolbarGroup accessibilityLabel="Block">
     <Toggle
       pressed={on("heading", { level: 2 })}
-      onChange={() => run(command("toggleHeading", { level: 2 }))}
+      onPressedChange={() => run(command("toggleHeading", { level: 2 }))}
     >
       H2
     </Toggle>
@@ -94,7 +98,7 @@ function bar(session: RichEditorSession, revision: () => number) {
     <Toggle
       disabled={!can(command("toggleBold"))}
       pressed={on("bold")}
-      onChange={() => run(command("toggleBold"))}
+      onPressedChange={() => run(command("toggleBold"))}
     >
       Bold
     </Toggle>
@@ -246,3 +250,13 @@ const classes = { nodes: { mention: "align-middle" } };
 | `chain`, `command`, `undo`, `redo`, `extendMarkRange`, `insertContent`      | `nsh/base`'s                                                                       | The Tiptap commands a toolbar runs        |
 | `defineExtension`, `richExtension`, `RichEditorPlugin`                      | `nsh/base`'s                                                                       | An extension or plugin of the app's       |
 | `RichEditorSession`, `RichCommand`, `RichNodeViewProps`, `RichEditorRef`, … | —                                                                                  | `nsh/base`'s types, re-exported           |
+
+### RichEditor
+
+<!-- api:RichEditor -->
+
+| Prop       | Type      | Default |
+| ---------- | --------- | ------- |
+| `readOnly` | `boolean` |         |
+
+<!-- /api -->

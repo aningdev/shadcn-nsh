@@ -177,9 +177,9 @@ function App() {
             return (
               <Editor
                 value={sources()[lang]}
-                onChange={({ value }) => {
+                onValueChange={(value) => {
                   sources.set({ ...sources(), [lang]: value });
-                  log(`onChange: ${value.length} characters`);
+                  log(`onValueChange: ${value.length} characters`);
                 }}
                 language={lang}
                 diagnostics={PROBLEMS[lang]}
@@ -207,7 +207,7 @@ function App() {
           <View style={{ height: wide() ? 220 : 250, overflow: "hidden" }}>
             <Editor
               value={searched()}
-              onChange={({ value }) => searched.set(value)}
+              onValueChange={(value) => searched.set(value)}
               language="typescript"
               accessibilityLabel="Searched code"
               search={finding() ? search() : null}
@@ -240,7 +240,7 @@ function App() {
           <View style={{ height: wide() ? 200 : 170, overflow: "hidden" }}>
             <Editor
               value={linted()}
-              onChange={({ value }) => linted.set(value)}
+              onValueChange={(value) => linted.set(value)}
               language="typescript"
               diagnostics={LINT}
               accessibilityLabel="Linted code"

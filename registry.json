@@ -1451,7 +1451,8 @@
         "theme",
         "toggle",
         "tooltip",
-        "utils"
+        "utils",
+        "state"
       ],
       "files": [
         {

@@ -32,7 +32,7 @@ function App() {
         accessibilityLabel="Code sample"
         value={value()}
         language={language()}
-        onChange={({ value: next }) => (language() === "typescript" ? typescript : json).set(next)}
+        onValueChange={(next) => (language() === "typescript" ? typescript : json).set(next)}
         onFocus={() => focus.set(language())}
         style={{ width: 320, height: 120 }}
       />
@@ -45,7 +45,7 @@ function App() {
         accessibilityLabel="Locked source"
         readOnly
         value={locked()}
-        onChange={({ value: next }) => locked.set(next)}
+        onValueChange={(next) => locked.set(next)}
         style={{ width: 320, height: 64 }}
       />
       <Text>{`locked=${locked()}`}</Text>
@@ -63,7 +63,7 @@ function App() {
         accessibilityLabel="Found source"
         value={found()}
         language="typescript"
-        onChange={({ value: next }) => found.set(next)}
+        onValueChange={(next) => found.set(next)}
         search={finding() ? search() : null}
         onSearchChange={({ result: next }) => result.set(next)}
         ref={(node) => findEditor.set(node)}

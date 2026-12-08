@@ -430,9 +430,9 @@ type _diffView = Assert<KeepsBase<BaseDiffViewProps, DiffViewProps, "onChange">>
 /** `DockAreaProps`. */
 type _dockArea = Assert<KeepsBase<BaseDockAreaProps, DockAreaProps, never>>;
 /** `EditorProps`. */
-type _editor = Assert<KeepsBase<BaseEditorProps, EditorProps, never>>;
+type _editor = Assert<KeepsBase<BaseEditorProps, EditorProps, "onChange">>;
 /** `RichEditorProps`. */
-type _richEditor = Assert<KeepsBase<BaseRichEditorProps, RichEditorProps, never>>;
+type _richEditor = Assert<KeepsBase<BaseRichEditorProps, RichEditorProps, "editable">>;
 /** `InputProps` — the base's `readonly` is this library's `readOnly`. */
 type _input = Assert<KeepsBase<BaseInputProps, InputProps, "readonly">>;
 /** `InputGroupInputProps` — the group holds the control's `ref`, to put the keys in it from an addon, and `readonly` is its `readOnly`. */

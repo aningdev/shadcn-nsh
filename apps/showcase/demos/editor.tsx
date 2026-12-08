@@ -373,7 +373,7 @@ function Source() {
             completion={lsp}
             completionTriggerCharacters={["."]}
             inlineCompletionDelay={150}
-            onChange={({ value }) => {
+            onValueChange={(value) => {
               m.noteText(lang, value);
               m.bumpEdited();
               if (lsp) m.changed(value);
