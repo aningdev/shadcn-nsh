@@ -175,6 +175,8 @@ export function AsText(props: AsTextProps) {
  * `accessibilityState` and pointer. A class under one applies only in that state.
  */
 export type LookState =
+  | "aria-busy"
+  | "aria-invalid"
   | "hover"
   | "active"
   | "focus"
@@ -195,16 +197,24 @@ const CLASS_KEYS: Record<string, string> = {
   borderRightColor: "border-r",
   borderBottomColor: "border-b",
   borderLeftColor: "border-l",
+  borderStartColor: "border-s",
+  borderEndColor: "border-e",
   borderWidth: "border",
   borderTopWidth: "border-t",
   borderRightWidth: "border-r",
   borderBottomWidth: "border-b",
   borderLeftWidth: "border-l",
+  borderStartWidth: "border-s",
+  borderEndWidth: "border-e",
   borderRadius: "rounded",
   borderTopLeftRadius: "rounded-tl",
   borderTopRightRadius: "rounded-tr",
   borderBottomRightRadius: "rounded-br",
   borderBottomLeftRadius: "rounded-bl",
+  borderTopStartRadius: "rounded-ss",
+  borderTopEndRadius: "rounded-se",
+  borderBottomStartRadius: "rounded-es",
+  borderBottomEndRadius: "rounded-ee",
   color: "text",
   opacity: "opacity",
 };

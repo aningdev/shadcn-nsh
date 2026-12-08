@@ -172,6 +172,8 @@ bun run new:component <id> --view [--family]
 - **留在 style 的**：阴影（`shadow-[…]` 不生效）、transform、transition、材质、布局和尺寸，以及 `hoverStyle` / `activeStyle`。NSH 在 class 串被重建时（换主题）不会清掉指针已离开的视图上的 `hover:` / `active:` class，会留下一块高亮，所以这两个状态仍是整份 style。要改它们，用 `hoverStyle` / `activeStyle`，写 `hover:` / `active:` class 压不过它们。
 - **每个可覆盖的键在每个状态里都是 class**：状态 class 压不过基础 `style` 里的同名键，`*Style` 属性又压过状态 class。所以组件的 `style` 与 `*Style` 里不放这些键，否则应用的 `selected:bg-…` 会被盖住。选中态的外观在组件里按 JS 算成基础 class，应用的 `selected:` class 排在它后面，在选中时胜出。
 - **应用怎么改**：在用的地方写 `class`，后面的 class 压前面的，`<Button class="rounded-none border-2 bg-destructive" />`；分状态用 `selected:`、`disabled:`、`focus-visible:`、`aria-pressed:`、`checked:`、`aria-expanded:`；`style` 最强，压过两者。组件把 `class` 放在自己的 class 之后（`joinClass(look.class, props.class)`），圆角 class 也传给材质层与内容层。
+- **墨色挂在宿主上，内层 `Text` 不写颜色**：View 上的 `text-*`（含 `selected:text-*` 这类状态 class）会继承给里面的文字，内层 `Text` 的 `style.color` 却压过继承来的颜色。所以 look 的墨色作为 class 放在部件宿主上，应用在组件上写 `text-…` 就能改字色。子部件跟着父部件的状态变时用 `group` 与 `group-selected:`、`group-aria-pressed:`、`group-aria-busy:` 等。
+- **状态从 `accessibilityState` 来**：自建 View 设 `accessibilityState` 的 `busy` / `invalid` / `expanded` / `selected` / `checked` / `pressed` / `disabled`，就能被 `aria-busy:`、`aria-invalid:`、`aria-expanded:`、`selected:`、`checked:`、`aria-pressed:`、`disabled:` 选中（只给语义上确实是这个状态的部件设）。`current`、`readonly`、`required`、`highlighted`、方向等没有变体，`data-<name>:` 只有 `nsh/base` 的部件能带（如日历的 `data-range-start:`），这些状态由组件按 JS 换 class。
 - **用 `bg-destructive` 这样的主题 class，不写颜色字面量。** 覆盖的行为在 `apps/gallery/tests/button-class.test.tsx` 里守着。
 
 ## 能力缺口
