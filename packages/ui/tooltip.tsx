@@ -14,7 +14,7 @@ import { alpha, font, rounded, shape, surface, surfaceBorderWidth } from "../the
 import { Button, type ButtonProps } from "./button";
 import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
 import { MaterialLayer } from "./lib/surface";
-import { AsText, joinClass } from "./lib/utils";
+import { AsText, joinClass, lookClasses } from "./lib/utils";
 
 /** Why a tooltip closed (`onOpenChange`'s `reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type TooltipOpenChangeReason = OpenChangeReason;
@@ -205,7 +205,11 @@ export function TooltipRow(props: TooltipRowProps) {
     >
       {props.leading}
       <AsText style={[tooltipLabel(), { flex: 1, minWidth: 0 }]}>{props.children}</AsText>
-      {props.note !== undefined ? <AsText style={tooltipNote()}>{props.note}</AsText> : null}
+      {props.note !== undefined ? (
+        <AsText class={noteInk()} style={tooltipLabel()}>
+          {props.note}
+        </AsText>
+      ) : null}
     </View>
   );
 }
@@ -224,13 +228,12 @@ interface TooltipLookOptions {
  * One line: a row 8 points apart, 8 by 4 points of padding,
  * the theme's control corners (`radius-md`); `rich`: a column, 10 points of padding, the
  * theme's container corners (`radius-lg`).
- * Its text takes `tooltipLabel()`, its heading `tooltipTitle()`, a shortcut or a note `tooltipNote()`.
+ * Its text takes `tooltipLabel()`, its heading `tooltipTitle()`, a shortcut or a note `noteInk()` too.
  *
- * The colours stay in the style, as getters, unlike the other overlays' looks: `nsh/base` draws a
- * tooltip's content once and does not render it again, so a colour baked into a class would never
- * follow a theme switch; a style is read again on every draw. What a class states here is the
- * layout and the corner token, which resolve against the theme under the pointer themselves. An
- * app restyles a bubble's colours with `style`, which comes after this one.
+ * The layout and the corner token are fixed classes; the ground, edge and ink are `bubbleColors()`,
+ * classes read where the bubble is drawn, so a theme switch recolours a bubble that is shown and an
+ * app's `class` (after them) restyles it. The shadow, backdrop blur and glass stay in the style,
+ * as getters: they have no class.
  */
 function tooltipLook(o?: TooltipLookOptions) {
   return {
@@ -238,18 +241,8 @@ function tooltipLook(o?: TooltipLookOptions) {
       ? "gap-2 rounded-(--radius-lg) p-2.5"
       : "flex-row items-center gap-2 rounded-(--radius-md) px-2 py-1",
     style: {
-      get backgroundColor() {
-        return surface("inverse").style.backgroundColor;
-      },
       get boxShadow() {
         return surface("inverse").style.boxShadow ?? "none";
-      },
-      get borderColor() {
-        return surface("inverse").style.borderColor;
-      },
-      get borderWidth() {
-        const edge = surface("inverse").style.borderColor;
-        return surfaceBorderWidth(typeof edge === "string" ? edge : undefined);
       },
       get backdropFilter() {
         return (surface("inverse").style as { backdropFilter?: string }).backdropFilter;
@@ -261,13 +254,27 @@ function tooltipLook(o?: TooltipLookOptions) {
   };
 }
 
-/** The bubble's text (`detail`'s size, 12 over 16 with a pointer): the inverse surface's ink. */
+/**
+ * The bubble's ground, edge and ink, as classes: the inverse surface's face and edge, and its ink,
+ * which the bubble's text inherits. Read it where the bubble is drawn, so it follows the theme.
+ */
+function bubbleColors(): string {
+  const look = surface("inverse");
+  const edge = look.style.borderColor;
+  return lookClasses({
+    backgroundColor: look.style.backgroundColor,
+    borderColor: edge,
+    borderWidth: surfaceBorderWidth(typeof edge === "string" ? edge : undefined),
+    color: look.ink,
+  }).class;
+}
+
+/**
+ * The bubble's text (`detail`'s size, 12 over 16 with a pointer). It sets no ink: it inherits the
+ * bubble's, so an app's ink class on the bubble reaches it.
+ */
 function tooltipLabel(): TextStyle {
-  return {
-    fontSize: font.size("detail"),
-    lineHeight: font.lineHeight("detail"),
-    color: surface("inverse").ink,
-  };
+  return { fontSize: font.size("detail"), lineHeight: font.lineHeight("detail") };
 }
 
 /** A `rich` bubble's heading: the label's type, a step heavier (`title`'s weight, 600). */
@@ -276,15 +283,15 @@ function tooltipTitle(): TextStyle {
 }
 
 /**
- * The bubble's quieter text, for a shortcut or a note: the label's type in 72% of its ink, so the
- * label stays the one the eye lands on.
+ * The bubble's quieter ink, for a shortcut or a note, as a class on its text: the label's ink at
+ * 72%, so the label stays the one the eye lands on.
  */
-function tooltipNote(): TextStyle {
-  return { ...tooltipLabel(), color: alpha(surface("inverse").ink, noteInk) };
+function noteInk(): string {
+  return lookClasses({ color: alpha(surface("inverse").ink, noteShare) }).class;
 }
 
 /** A shortcut's and a note's ink: the inverse ink at 72%. */
-const noteInk = 0.72;
+const noteShare = 0.72;
 
 type TooltipContextValue = OpenState & {
   trigger: Slot<JSX.Element>;
@@ -318,7 +325,7 @@ function Bubble(props: TooltipContentProps) {
   return (
     <BaseTooltip
       {...rest}
-      class={joinClass(look.class, props.class)}
+      class={joinClass(`${look.class} ${bubbleColors()}`, props.class)}
       style={[look.style, props.style ?? null]}
     >
       <MaterialLayer
@@ -328,7 +335,9 @@ function Bubble(props: TooltipContentProps) {
       {props.title !== undefined ? <AsText style={tooltipTitle()}>{props.title}</AsText> : null}
       <AsText style={tooltipLabel()}>{props.children}</AsText>
       {props.shortcut !== undefined ? (
-        <AsText style={tooltipNote()}>{props.shortcut}</AsText>
+        <AsText class={noteInk()} style={tooltipLabel()}>
+          {props.shortcut}
+        </AsText>
       ) : null}
     </BaseTooltip>
   );
