@@ -55,14 +55,20 @@ export type InputGroupProps = ViewProps & {
  * `ref` too (`ref.focus()` puts the keys in it, as shadcn's forwards its ref; the group holds the
  * input as well, to do the same from an addon); `style` goes over the look's.
  */
-export type InputGroupInputProps = BaseInputProps;
+export type InputGroupInputProps = Omit<BaseInputProps, "readonly"> & {
+  /** The text is not the user's to change: it lies flat on the quieter edge, still legible. */
+  readOnly?: boolean;
+};
 
 /**
  * A group's control over several lines: `nsh/base`'s `Input` with `multiline`, in the group's
  * text and none of its frame. Every base input prop passes through but `multiline`, `ref` too;
  * `style` goes over the look's.
  */
-export type InputGroupTextareaProps = Omit<BaseInputProps, "multiline">;
+export type InputGroupTextareaProps = Omit<BaseInputProps, "multiline" | "readonly"> & {
+  /** The text is not the user's to change: it lies flat on the quieter edge, still legible. */
+  readOnly?: boolean;
+};
 
 /**
  * An addon: what sits beside a group's control — an icon, a word, a button. It takes presses
@@ -181,6 +187,7 @@ export function InputGroupInput(props: InputGroupInputProps) {
     "classList",
     "style",
     "ref",
+    "readOnly",
     "accessibilityLabel",
     "accessibilityDescribedBy",
     "accessibilityState",
@@ -192,6 +199,7 @@ export function InputGroupInput(props: InputGroupInputProps) {
       {...rest}
       ios={{ keyboardAppearance: keyboardAppearance(), ...props.ios }}
       ref={(input) => hold(group, props.ref, input)}
+      readonly={props.readOnly}
       accessibilityLabel={control.label()}
       accessibilityDescribedBy={control.describedBy()}
       accessibilityState={control.state()}
@@ -210,6 +218,7 @@ export function InputGroupTextarea(props: InputGroupTextareaProps) {
     "classList",
     "style",
     "ref",
+    "readOnly",
     "accessibilityLabel",
     "accessibilityDescribedBy",
     "accessibilityState",
@@ -222,6 +231,7 @@ export function InputGroupTextarea(props: InputGroupTextareaProps) {
       ios={{ keyboardAppearance: keyboardAppearance(), ...props.ios }}
       multiline
       ref={(input) => hold(group, props.ref, input)}
+      readonly={props.readOnly}
       accessibilityLabel={control.label()}
       accessibilityDescribedBy={control.describedBy()}
       accessibilityState={control.state()}

@@ -280,7 +280,7 @@ function App() {
       <DemoCard>
         <DemoSection title="States">
           <View style={{ gap: 10, flex: 1 }}>
-            <Input value="Read only" readonly accessibilityLabel="Read only" />
+            <Input value="Read only" readOnly accessibilityLabel="Read only" />
             <Input value="Invalid" invalid accessibilityLabel="Invalid" />
             <Input value="Disabled" disabled accessibilityLabel="Disabled" />
           </View>
@@ -293,7 +293,7 @@ function App() {
             <Input
               multiline
               value="Reviewed by the design team on 12 March."
-              readonly
+              readOnly
               accessibilityLabel="Read only"
               style={{ height: 64 }}
             />

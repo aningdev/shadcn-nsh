@@ -421,7 +421,7 @@ export function NumberInputDemo() {
             <View style={{ width: fieldWidth() }}>
               <NumberInput
                 value={4.5}
-                readonly
+                readOnly
                 accessibilityLabel="Interest rate"
                 suffix={
                   <Text

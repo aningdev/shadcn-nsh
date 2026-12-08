@@ -63,7 +63,7 @@ function App() {
         />
         <OtpInput
           testID="otp"
-          length={4}
+          maxLength={4}
           accessibilityLabel="Code"
           class="aria-invalid:opacity-75"
         />

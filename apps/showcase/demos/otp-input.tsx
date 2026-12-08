@@ -153,7 +153,7 @@ export function OtpInputDemo() {
             </Text>
           </View>
           <OtpInput
-            length={6}
+            maxLength={6}
             groups={2}
             value={code()}
             onChange={({ value }) => {
@@ -198,7 +198,7 @@ export function OtpInputDemo() {
       <DemoCard title="Sign in" subtitle="Sent on request, three tries, a countdown to resend">
         <View style={{ alignItems: "center", gap: 12 }}>
           <OtpInput
-            length={6}
+            maxLength={6}
             groups={2}
             value={signInCode()}
             disabled={phase() === idle || phase() === done || phase() === locked}
@@ -299,7 +299,7 @@ export function OtpInputDemo() {
           </View>
           <OtpInput
             reject={pinReject()}
-            length={4}
+            maxLength={4}
             value={pin()}
             masked={!shown()}
             onChange={({ value }) => {

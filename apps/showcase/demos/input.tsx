@@ -771,7 +771,7 @@ export function InputDemo() {
           </Field>
           <Pair>
             <Field label="Read only">
-              <Input value="Selectable, not editable" readonly accessibilityLabel="Read only" />
+              <Input value="Selectable, not editable" readOnly accessibilityLabel="Read only" />
             </Field>
             <Field label="Disabled">
               <Input value="Set by your admin" disabled accessibilityLabel="Disabled" />

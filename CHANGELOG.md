@@ -5,6 +5,7 @@
 ### Breaking
 
 - **Buttons: `busy` → `pending`.** `Button` and the parts that take a button's props (`IconButton`, `ButtonGroup` items, `AlertDialogTrigger` and `AlertDialogAction`, `DialogTrigger` and `DialogClose`, `PopoverTrigger`, `SheetTrigger`, `TooltipTrigger`, `MenuTrigger`, `ComboboxTrigger`) report work in progress with `pending` instead of `busy`.
+- **Fields: `readonly` → `readOnly`, and `OtpInput`'s `length` → `maxLength`.** `Input`, `InputGroupInput`, `InputGroupTextarea` and `NumberInput` say `readOnly` (the base's `readonly` is mapped onto it), and the one-time code says how many cells it has with `maxLength`.
 
 ### Fixed
 

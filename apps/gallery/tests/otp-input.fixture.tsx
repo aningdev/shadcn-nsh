@@ -11,14 +11,14 @@ function App() {
     <View style={{ padding: 12, gap: 8 }}>
       <OtpInput
         testID="digits"
-        length={4}
+        maxLength={4}
         accessibilityLabel="Digits"
         value={digits()}
         onChange={({ value }) => digits.set(value)}
       />
       <OtpInput
         testID="letters"
-        length={4}
+        maxLength={4}
         accessibilityLabel="Letters"
         validationType="alphanumeric"
         value={letters()}

@@ -412,13 +412,13 @@ type _dockArea = Assert<KeepsBase<BaseDockAreaProps, DockAreaProps, never>>;
 type _editor = Assert<KeepsBase<BaseEditorProps, EditorProps, never>>;
 /** `RichEditorProps`. */
 type _richEditor = Assert<KeepsBase<BaseRichEditorProps, RichEditorProps, never>>;
-/** `InputProps`. */
-type _input = Assert<KeepsBase<BaseInputProps, InputProps, never>>;
-/** `InputGroupInputProps` — the group holds the control's `ref`, to put the keys in it from an addon. */
-type _inputGroupInput = Assert<KeepsBase<BaseInputProps, InputGroupInputProps, "ref">>;
+/** `InputProps` — the base's `readonly` is this library's `readOnly`. */
+type _input = Assert<KeepsBase<BaseInputProps, InputProps, "readonly">>;
+/** `InputGroupInputProps` — the group holds the control's `ref`, to put the keys in it from an addon, and `readonly` is its `readOnly`. */
+type _inputGroupInput = Assert<KeepsBase<BaseInputProps, InputGroupInputProps, "ref" | "readonly">>;
 /** `InputGroupTextareaProps` — as `InputGroupInputProps`, and `multiline` is the part's own. */
 type _inputGroupTextarea = Assert<
-  KeepsBase<BaseInputProps, InputGroupTextareaProps, "multiline" | "ref">
+  KeepsBase<BaseInputProps, InputGroupTextareaProps, "multiline" | "ref" | "readonly">
 >;
 /** `LinkProps`. */
 type _link = Assert<KeepsBase<BaseLinkProps, LinkProps, never>>;
@@ -440,10 +440,10 @@ type _menuSubContent = Assert<KeepsBase<BaseSubmenuProps, MenuSubContentProps, "
 type _navStack = Assert<KeepsBase<BaseNavStackProps<unknown>, NavStackProps<unknown>, never>>;
 /** `NavPageProps` — the stack's header is this page's own. */
 type _navPage = Assert<KeepsBase<BaseNavPageProps, NavPageProps, "header">>;
-/** `NumberInputProps`. */
-type _numberInput = Assert<KeepsBase<BaseNumberInputProps, NumberInputProps, never>>;
-/** `OtpInputProps`. */
-type _otpInput = Assert<KeepsBase<BaseOtpInputProps, OtpInputProps, never>>;
+/** `NumberInputProps` — the base's `readonly` is this library's `readOnly`. */
+type _numberInput = Assert<KeepsBase<BaseNumberInputProps, NumberInputProps, "readonly">>;
+/** `OtpInputProps` — the base's `length` is this library's `maxLength`. */
+type _otpInput = Assert<KeepsBase<BaseOtpInputProps, OtpInputProps, "length">>;
 /** `PaginationProps`. */
 type _pagination = Assert<KeepsBase<BasePaginationProps, PaginationProps, never>>;
 /** `PopoverContentProps` — the root holds the trigger and the open state. */

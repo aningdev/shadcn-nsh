@@ -197,7 +197,7 @@ function App() {
       <OtpInput
         id="code"
         testID="code"
-        length={4}
+        maxLength={4}
         accessibilityLabel="Code"
         value={code()}
         onChange={(event) => code.set(event.value)}

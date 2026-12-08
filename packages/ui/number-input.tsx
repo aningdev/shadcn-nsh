@@ -22,7 +22,9 @@ import { inkClass, joinClass, type Live, pointer } from "./lib/utils";
  * `nsh/base`'s NumberInput in the look of `numberInputClasses` / `numberInputSteps`. Every base
  * prop passes through; `class`, `inputStyle` and the step props go over the look's.
  */
-export type NumberInputProps = BaseNumberInputProps & {
+export type NumberInputProps = Omit<BaseNumberInputProps, "readonly"> & {
+  /** The number is not the user's to change: it lies flat, its steps too. */
+  readOnly?: boolean;
   /** The id a `Label htmlFor` or a `FieldLabel` uses to focus this number field. */
   id?: string;
   /** Default `pair`: chevrons at the end. `split`: − before the field and + after it. `nsh/base`
@@ -44,6 +46,7 @@ export function NumberInput(props: NumberInputProps) {
     "ref",
     "steps",
     "invalid",
+    "readOnly",
     "class",
     "style",
     "hoverStyle",
@@ -90,6 +93,7 @@ export function NumberInput(props: NumberInputProps) {
   const fieldNode = (buttons: ReturnType<typeof numberInputSteps>) => (
     <BaseNumberInput
       {...rest}
+      readonly={props.readOnly}
       ref={(number) => {
         fieldRef.set(number);
         if (typeof props.ref === "function") props.ref(number);

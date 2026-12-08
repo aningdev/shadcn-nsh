@@ -115,7 +115,7 @@ export interface FieldLookOptions {
   /** Edged in the danger tone, its focus edge too. */
   invalid?: Live<boolean>;
   /** Read-only: lies flat (no recess) on a quieter edge. */
-  readonly?: Live<boolean>;
+  readOnly?: Live<boolean>;
   /** Disabled: flat on the quieter edge, as read-only; `disabledStyle` dims it. */
   disabled?: Live<boolean>;
   /** Focused: locks the focus ground and edge/ring and suppresses the hover. */
@@ -142,8 +142,8 @@ function fieldFlags(o: FieldLookOptions | undefined) {
   const invalid = !!read(o?.invalid);
   const ghost = (read(o?.variant) ?? "default") === "ghost";
   const disabled = !!read(o?.disabled);
-  const readonly = !!read(o?.readonly);
-  const flat = readonly || disabled;
+  const readOnly = !!read(o?.readOnly);
+  const flat = readOnly || disabled;
   const focused = !!read(o?.focused);
   return { invalid, ghost, disabled, flat, focused };
 }

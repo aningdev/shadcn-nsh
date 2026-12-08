@@ -126,7 +126,7 @@ function App() {
           </Field>
           <Field invalid>
             <FieldLabel>One-time code</FieldLabel>
-            <OtpInput length={6} />
+            <OtpInput maxLength={6} />
           </Field>
         </Column>
       </View>

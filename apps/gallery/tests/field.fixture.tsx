@@ -35,7 +35,7 @@ function App() {
         value={text()}
         onChange={(e) => text.set(e.value)}
       />
-      <Input testID="quiet" value="Name" readonly={quiet()} />
+      <Input testID="quiet" value="Name" readOnly={quiet()} />
       <Text testID="ink" style={{ fontSize: 14 }}>
         Ink
       </Text>
@@ -54,7 +54,7 @@ function App() {
       />
       <OtpInput
         testID="code"
-        length={4}
+        maxLength={4}
         accessibilityLabel="Code"
         value={code()}
         onChange={(e) => code.set(e.value)}

@@ -74,10 +74,11 @@ Every prop of [`nsh/base` NumberInput](https://nsh.dev/elements/number-input) pa
 
 <!-- api:NumberInput -->
 
-| Prop      | Type                | Default  |
-| --------- | ------------------- | -------- |
-| `id`      | `string`            |          |
-| `steps`   | `"split" \| "pair"` | `"pair"` |
-| `invalid` | `boolean`           | `false`  |
+| Prop       | Type                | Default  |
+| ---------- | ------------------- | -------- |
+| `readOnly` | `boolean`           |          |
+| `id`       | `string`            |          |
+| `steps`    | `"split" \| "pair"` | `"pair"` |
+| `invalid`  | `boolean`           | `false`  |
 
 <!-- /api -->

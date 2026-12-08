@@ -584,7 +584,7 @@ function App() {
             </InputGroupAddon>
           </InputGroup>
           <InputGroup>
-            <InputGroupInput value="Quarterly report" accessibilityLabel="Title, saving" readonly />
+            <InputGroupInput value="Quarterly report" accessibilityLabel="Title, saving" readOnly />
             <InputGroupAddon align="inline-end">
               <Spinner diameter={desktop ? 12 : 15} tint={ui().faint} />
               <InputGroupText>Saving…</InputGroupText>
