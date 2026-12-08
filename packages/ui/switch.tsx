@@ -24,7 +24,7 @@ import { disabledFade } from "./lib/feedback";
 import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { cssMotion } from "./lib/motion";
-import { AsText, joinClass, type Live, read } from "./lib/utils";
+import { AsText, joinClass, lookClasses, type Live, read } from "./lib/utils";
 
 /**
  * A switch's size: `default` draws the theme's standard knob and track, `sm` draws the compact
@@ -110,31 +110,40 @@ export function Switch(props: SwitchProps) {
         // mount rebuilds it — the hit slop and the ring follow, instead of being fixed at mount.
         const kids = props.children;
         const alone = kids == null;
+        const ring = () =>
+          choiceInvalidFocus(
+            field.invalid(),
+            alone ? switchFocusStyle(size()) : feedback.focusRing(),
+          );
         return (
           <BaseSwitch
             {...rest}
             // The switch is the knob's `group`: the pointer over the label grows it as over the track.
-            class={joinClass("group", props.class)}
+            class={joinClass(
+              [
+                "group",
+                lookClasses({ color: colors.foreground }).class,
+                lookClasses(ring(), "focus-visible").class,
+                lookClasses(look.disabledStyle, "disabled").class,
+              ]
+                .filter(Boolean)
+                .join(" "),
+              props.class,
+            )}
             checked={checked()}
             onChange={change}
             disabled={field.disabled()}
             accessibilityLabel={control.label()}
             accessibilityDescribedBy={control.describedBy()}
             hitSlop={props.hitSlop ?? (alone ? switchHitSlop(size()) : undefined)}
-            focusVisibleStyle={[
-              choiceInvalidFocus(
-                field.invalid(),
-                alone ? switchFocusStyle(size()) : feedback.focusRing(),
-              ),
-              props.focusVisibleStyle ?? null,
-            ]}
-            disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
+            focusVisibleStyle={[lookClasses(ring()).style, props.focusVisibleStyle ?? null]}
+            disabledStyle={props.disabledStyle ?? null}
             trackClass={joinClass(look.trackClass, props.trackClass)}
             trackStyle={[look.trackStyle, props.trackStyle ?? null]}
             thumbClass={joinClass(look.thumbClass, props.thumbClass)}
             thumbStyle={[look.thumbStyle, props.thumbStyle ?? null]}
           >
-            {alone ? null : <AsText style={{ color: colors.foreground }}>{kids}</AsText>}
+            {alone ? null : <AsText>{kids}</AsText>}
           </BaseSwitch>
         );
       })()}
@@ -333,83 +342,135 @@ function switchLook(
   const resolveSize = (): SwitchSize => read(options.size) ?? "default";
   const isDisabled = () => !!read(options.disabled);
   const disabledSurface = options.disabledSurface ?? true;
+  /** What this switch is now: its geometry, value, look and the states that carry no variant. */
+  const face = () => {
+    const g = geometry(resolveSize());
+    const checked = on();
+    const off = feedback.disabled;
+    const offSurface = disabledSurface && isDisabled() && off.replaceFace;
+    // A switch has no invalid variant: its edge turns while invalid, and an open one stays
+    // destructive rather than taking its checked edge.
+    const invalid = !!read(options.invalid) && !offSurface;
+    return { g, checked, off, offSurface, invalid };
+  };
 
   return {
     // The knob sits at the track's physical left (`left`, which keeps its
     // side) and travels right; right to left the whole track is mirrored, so
     // it rests at the start and springs toward the end in either direction.
-    trackClass: "rtl:-scale-x-100",
-    get trackStyle(): ViewStyle {
-      const g = geometry(resolveSize());
-      const checked = on();
+    get trackClass(): string {
+      const { g, off, offSurface, invalid } = face();
       const look = control("switch");
-      const off = feedback.disabled;
-      const offSurface = disabledSurface && isDisabled() && off.replaceFace;
-      const invalid = !!read(options.invalid) && !offSurface;
       const disabledEdge = off.style.borderColor;
-      const disabledBorder = offSurface
-        ? alpha(
-            (typeof disabledEdge === "string" ? disabledEdge : undefined) ??
-              look.edge.color ??
-              colors.input,
-            off.contentOpacity,
-          )
-        : undefined;
+      const classes = [
+        "rtl:-scale-x-100",
+        lookClasses({
+          borderRadius: g.height / 2,
+          backgroundColor: look.trackOffFace,
+          borderWidth: g.border,
+          borderColor: invalid ? colors.destructive : (look.edge.color ?? "transparent"),
+        }).class,
+      ];
+      if (!offSurface && !invalid)
+        classes.push(
+          lookClasses(
+            {
+              backgroundColor: surface("accent").style.backgroundColor,
+              borderWidth: g.onBorder,
+              borderColor: surface("fill").style.borderColor,
+            },
+            "checked",
+          ).class,
+        );
+      if (offSurface)
+        classes.push(
+          lookClasses(
+            {
+              backgroundColor: off.style.backgroundColor ?? colors.muted,
+              borderWidth: g.border,
+              borderColor: alpha(
+                (typeof disabledEdge === "string" ? disabledEdge : undefined) ??
+                  look.edge.color ??
+                  colors.input,
+                off.contentOpacity,
+              ),
+            },
+            "disabled",
+          ).class,
+        );
+      return classes.filter(Boolean).join(" ");
+    },
+    get trackStyle(): ViewStyle {
+      const { g, checked, offSurface } = face();
       return {
-        width: g.width,
-        height: g.height,
-        borderRadius: g.height / 2,
-        padding: g.inset,
-        backgroundColor: offSurface
-          ? (off.style.backgroundColor ?? colors.muted)
-          : checked
-            ? surface("accent").style.backgroundColor
-            : look.trackOffFace,
-        borderWidth: offSurface ? g.border : checked ? g.onBorder : g.border,
-        borderColor: offSurface
-          ? disabledBorder
-          : invalid
-            ? colors.destructive
-            : checked
-              ? surface("fill").style.borderColor
-              : (look.edge.color ?? "transparent"),
+        ...lookClasses({ width: g.width, height: g.height, padding: g.inset }).style,
         boxShadow: offSurface ? "none" : checked ? surfaceShadow("fill") : surfaceShadow("inset"),
         transitionProperty: reduceMotion() ? "none" : "background-color, border-color, box-shadow",
         ...cssMotion(motion.fast),
       };
     },
     get thumbClass(): string {
-      const g = geometry(resolveSize());
+      const { g, offSurface } = face();
       const travel = knobTravel(g);
-      return [`checked:translate-x-[${travel}px]`, ...knobFeedbackClasses(g, isDisabled())].join(
-        " ",
+      const classes = [
+        `checked:translate-x-[${travel}px]`,
+        ...knobFeedbackClasses(g, isDisabled()),
+      ];
+      const off = knobLook(false);
+      classes.push(
+        lookClasses({
+          borderRadius: Math.min(g.knob, g.knobHeight) / 2,
+          backgroundColor: off.backgroundColor,
+          borderColor: offSurface ? "transparent" : off.borderColor,
+          borderWidth: offSurface
+            ? g.border
+            : off.borderColor !== undefined && off.borderColor !== "transparent"
+              ? stroke.control
+              : 0,
+        }).class,
       );
+      if (!offSurface) {
+        const on = knobLook(true);
+        classes.push(
+          lookClasses(
+            {
+              backgroundColor: on.backgroundColor,
+              borderColor: on.borderColor,
+              borderWidth:
+                on.borderColor !== undefined && on.borderColor !== "transparent"
+                  ? stroke.control
+                  : 0,
+            },
+            "checked",
+          ).class,
+        );
+      }
+      if (offSurface)
+        classes.push(
+          lookClasses(
+            { backgroundColor: feedback.disabled.ink, borderColor: "transparent" },
+            "disabled",
+          ).class,
+        );
+      return classes.filter(Boolean).join(" ");
     },
     get thumbStyle(): ViewStyle {
-      const g = geometry(resolveSize());
-      const checked = on();
-      const off = feedback.disabled;
-      const offSurface = disabledSurface && isDisabled() && off.replaceFace;
+      const { g, checked, offSurface } = face();
       const border = offSurface ? g.border : checked ? g.onBorder : g.border;
       const pad = knobOffset(g, border);
       const knob = offSurface
-        ? ({
-            backgroundColor: off.ink,
-            boxShadow: "none",
-            borderColor: "transparent",
-          } satisfies ViewStyle)
+        ? ({ boxShadow: "none", backgroundImage: "none" } as ViewStyle)
         : knobLook(checked);
-      const hasEdge = knob.borderColor !== undefined && knob.borderColor !== "transparent";
       return {
-        position: "absolute",
-        // physical: the knob's travel is a translateX from the track's left edge, and transforms do not mirror.
-        left: pad,
-        top: pad,
-        width: g.knob,
-        height: g.knobHeight,
-        borderRadius: Math.min(g.knob, g.knobHeight) / 2,
-        ...knob,
-        borderWidth: hasEdge ? stroke.control : 0,
+        ...lookClasses({
+          position: "absolute",
+          left: pad,
+          top: pad,
+          width: g.knob,
+          height: g.knobHeight,
+        }).style,
+        backgroundImage: knob.backgroundImage,
+        boxShadow: knob.boxShadow,
         transitionProperty: reduceMotion() ? "none" : "transform, opacity",
         ...cssMotion(motion.indicatorGlide.timing, motion.indicatorGlide.spring),
       };

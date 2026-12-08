@@ -108,7 +108,7 @@ function classRadius(value: string): number | undefined {
  * before its own style.
  */
 export function classCornerStyle(
-  className?: string,
+  className?: string | null,
   classList?: Record<string, boolean | null | undefined>,
 ): ViewStyle | undefined {
   const corners: (number | undefined)[] = [undefined, undefined, undefined, undefined];
