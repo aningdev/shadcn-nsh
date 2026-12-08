@@ -14,7 +14,9 @@
 // theme is simply selected.
 //
 // The engine takes a theme up one render behind `setTheme`: a view keeps the styles it drew with
-// until the next render. So the page is shown two frames after the theme is selected — frames of
+// until the next render, and a class that names a token is resolved again one render after that (a
+// glass surface's shader samples its children as they were drawn then). So the page is shown three
+// frames after the theme is selected — frames of
 // the page that shows the app, not the app's own: the player's realm iframe is `display: none`,
 // and Firefox runs no `requestAnimationFrame` in a frame that is not rendered (#428) — and
 // `check:palette` (the colors of the first frame a visitor can see) and `check:first-frame` (that
@@ -67,20 +69,20 @@ async function start() {
     const chosen = PALETTES.find((palette) => palette.id === stored);
     if (chosen) {
       selectTheme(await paletteTheme(chosen.id));
-      await twoFrames();
+      await themeDrawn();
     }
   } finally {
     if (page) page.frame.style.visibility = "";
   }
 }
 
-/** Resolves once a theme selected now is on screen: `setTheme` reaches the views one render behind
- * it, so two frames of the page that shows them. */
-function twoFrames() {
+/** Resolves once a theme selected now is on screen: `setTheme` reaches the views' styles one render
+ * behind it and their token classes one more, so three frames of the page that shows them. */
+function themeDrawn() {
   const frames = page?.window.requestAnimationFrame
     ? (callback: () => void) => page.window.requestAnimationFrame!(callback)
     : requestAnimationFrame;
   return new Promise<void>((resolve) => {
-    frames(() => frames(() => resolve()));
+    frames(() => frames(() => frames(() => resolve())));
   });
 }
