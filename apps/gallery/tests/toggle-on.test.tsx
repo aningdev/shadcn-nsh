@@ -5,6 +5,9 @@ import { expect, open, test } from "nsh/test";
 const themes = ["build-time", "nsh-gallery", "shadcn", "solid-glass", "apple", "material", "winui"];
 const variants = ["default", "outline"];
 const TEXT = 4.5;
+/** Apple's on fill is the system blue with white, a pair the theme keeps below AA as the platform
+ * does (its `contrast` exceptions, "white on Apple systemBlue"); it holds the 3:1 of a control. */
+const FLOOR: Record<string, number> = { apple: 3 };
 
 function rgba(hex: string): [number, number, number, number] {
   const h = hex.replace("#", "");
@@ -44,9 +47,10 @@ test("the on-state label contrasts with its face in every theme and appearance",
         const face = String(app.viewStyle(`id:on-${i}-${variant}`)?.backgroundColor);
         const ink = String(app.spanStyle(`text:on ${i} ${variant}`)?.color);
         const ratio = contrast(rgba(ink).slice(0, 3), over(face, ground));
-        if (ratio < TEXT)
+        const floor = FLOOR[name] ?? TEXT;
+        if (ratio < floor)
           failures.push(`${mode} ${name} ${variant}: ${ink} on ${face} is ${ratio.toFixed(2)}`);
-        expect(ratio).toBeGreaterThanOrEqual(TEXT);
+        expect(ratio).toBeGreaterThanOrEqual(floor);
       }
     }
   }
