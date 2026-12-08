@@ -13,6 +13,7 @@ export type {
   AppTheme,
   ColorExpr,
   CoreColorKey,
+  DecorativeMaterialId,
   EdgeSpec,
   ElevationScale,
   FaceExpr,
