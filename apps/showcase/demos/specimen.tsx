@@ -12,6 +12,7 @@ import {
   frameUniforms,
   DECORATIVE_MATERIALS,
   isDark,
+  MATERIAL_SETS,
   presetReadability,
   resolveMaterial,
   surface,
@@ -122,12 +123,21 @@ function optics(role: SurfaceRole): string {
   return `${role}: material ${materialLabel(role)}, texture ${texture}, blur ${material?.blur ?? "none"}, fallback ${material?.fallbackOpacity ?? "none"}`;
 }
 
+/** A paradigm's material map, named by the built-in family it is (else "custom"). */
+function materialSetName(material: object): string {
+  return (
+    (Object.keys(MATERIAL_SETS) as FoundationMaterialKind[]).find(
+      (kind) => MATERIAL_SETS[kind] === material,
+    ) ?? "custom"
+  );
+}
+
 /** The L1 axes a paradigm theme states; the built-in themes are written in L2. */
 function axesLine(): string {
   const axes = CHOICES.find((choice) => choice.theme.id === activeTheme().id)?.axes;
   if (!axes) return "L1 axes: none, written in L2";
   return `L1 axes: ${Object.entries(axes)
-    .map(([axis, value]) => `${axis} ${value}`)
+    .map(([axis, value]) => `${axis} ${typeof value === "object" ? materialSetName(value) : value}`)
     .join(", ")}`;
 }
 
@@ -212,7 +222,9 @@ function SpecimenSurface(props: {
       {() => {
         const eff = props.look.effect;
         if (!eff || !shadersAvailable()) return null;
-        const uniforms = frameUniforms(eff, [props.look.style, props.style]);
+        // Read in the props below, not here: `props.style` carries the lens's transform, and a
+        // read in this body would mount a new shader on every move, blank until its first frame.
+        const uniforms = () => frameUniforms(eff, [props.look.style, props.style]);
         const fill: ViewStyle = {
           position: "absolute",
           top: 0,
@@ -224,12 +236,12 @@ function SpecimenSurface(props: {
         return eff.sample === "backdrop" ? (
           <ShaderEffect
             source={eff.source}
-            uniforms={uniforms}
+            uniforms={uniforms()}
             maxSampleOffset={eff.maxSampleOffset}
             style={fill}
           />
         ) : (
-          <Shader source={eff.source} uniforms={uniforms} style={fill} />
+          <Shader source={eff.source} uniforms={uniforms()} style={fill} />
         );
       }}
       {kids}

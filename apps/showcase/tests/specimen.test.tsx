@@ -51,24 +51,39 @@ test("Theme Specimen shows the four foundation materials and the button's materi
   await app.waitFor("text:Theme: NSH Gallery");
   await app.waitFor("text:Control lens: opaque surface");
 
-  for (const [label, material, chrome, glass, lens] of [
-    ["Vibrancy", "vibrancy", "vibrancy/chrome", "vibrancy/thin", "vibrancy"],
-    ["Liquid Glass", "liquid-glass", "vibrancy/chrome", "liquid-glass/clear", "liquid-glass"],
+  for (const [label, material, physics, chrome, glass, lens] of [
+    ["Vibrancy", "vibrancy", "smooth", "vibrancy/chrome", "vibrancy/thin", "vibrancy"],
+    [
+      "Liquid Glass",
+      "liquid-glass",
+      "droplet",
+      "vibrancy/chrome",
+      "liquid-glass/clear",
+      "liquid-glass",
+    ],
     [
       "Fluent Acrylic",
       "fluent-acrylic",
+      "settled",
       "fluent-mica/base",
       "fluent-acrylic/thin",
       "fluent-acrylic",
     ],
-    ["Fluent Mica", "fluent-mica", "fluent-mica/base", "fluent-acrylic/thin", "fluent-acrylic"],
+    [
+      "Fluent Mica",
+      "fluent-mica",
+      "settled",
+      "fluent-mica/base",
+      "fluent-acrylic/thin",
+      "fluent-acrylic",
+    ],
   ] as const) {
     await app.press(`label:Theme ${label}`);
     await app.waitFor(`text:Theme: ${label}`);
     await app.waitFor(`text:glass · ${glass}`);
     await app.waitFor(`text:Control lens: ${lens}`);
     await app.waitFor(
-      `text:L1 axes: elevation soft-shadow, material ${material}, shape rounded, stroke translucent`,
+      `text:L1 axes: elevation soft-shadow, material ${material}, physics ${physics}, shape rounded, stroke translucent`,
     );
     expect(app.texts().some((text) => text.startsWith(`chrome: material ${chrome},`))).toBe(true);
   }
