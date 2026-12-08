@@ -1020,7 +1020,8 @@
         "icons",
         "motion",
         "sizes",
-        "theme"
+        "theme",
+        "utils"
       ],
       "files": [
         {

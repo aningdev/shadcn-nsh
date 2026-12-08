@@ -139,11 +139,11 @@ export function TableHead(props: TableHeadProps) {
   return (
     <BaseTableHead
       {...rest}
-      class={joinClass(cellClass, props.class)}
+      class={joinClass(`${cellClass} ${textClass.head}`, props.class)}
       classList={props.classList}
       style={props.style}
     >
-      <AsText style={cellText} class={textClass.head}>
+      <AsText style={cellText} class={textSize.head}>
         {props.children}
       </AsText>
     </BaseTableHead>
@@ -158,11 +158,11 @@ export function TableCell(props: TableCellProps) {
     // alike (`w-24`, `flex-1`), so the two rows line up.
     <BaseTableCell
       {...rest}
-      class={joinClass(cellClass, props.class)}
+      class={joinClass(`${cellClass} ${textClass.cell}`, props.class)}
       classList={props.classList}
       style={props.style}
     >
-      <AsText style={cellText} class={textClass.cell}>
+      <AsText style={cellText} class={textSize.cell}>
         {props.children}
       </AsText>
     </BaseTableCell>
@@ -175,11 +175,11 @@ export function TableCaption(props: TableCaptionProps) {
   return (
     <BaseTableCaption
       {...rest}
-      class={joinClass("px-2 py-2", props.class)}
+      class={joinClass(`px-2 py-2 ${textClass.caption}`, props.class)}
       classList={props.classList}
       style={props.style}
     >
-      <AsText style={cellText} class={textClass.caption}>
+      <AsText style={cellText} class={textSize.caption}>
         {props.children}
       </AsText>
     </BaseTableCaption>
@@ -192,11 +192,19 @@ export function TableCaption(props: TableCaptionProps) {
  * cell, and a whole-table selection would have to be a frame `nsh/base`'s Table does not offer. */
 const cellText: TextStyle = { userSelect: "text" };
 
-/** A string child's type, by the part it is drawn in. */
+/** The ink a part wears on its own view, so an app's `class` on that part (after it) restyles the
+ * text it draws by inheritance; `style` stays strongest. */
 const textClass = {
-  head: "text-sm font-medium text-muted-foreground",
-  cell: "text-sm text-foreground",
-  caption: "text-xs text-muted-foreground",
+  head: "text-muted-foreground",
+  cell: "text-foreground",
+  caption: "text-muted-foreground",
+} as const;
+
+/** The text's type, on the `Text` itself (a size, not a look). */
+const textSize = {
+  head: "text-sm font-medium",
+  cell: "text-sm",
+  caption: "text-xs",
 } as const;
 
 /** A head and a cell share it: the look's cell padding, and the same vertical padding so a column's two rows line up. */

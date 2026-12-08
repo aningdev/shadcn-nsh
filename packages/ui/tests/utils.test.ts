@@ -1,5 +1,6 @@
 // The part map's merge rules: a tailwind part added to a base's part, a null removing one, and a
-// map merged key by key without touching the base it came from.
+// map merged key by key without touching the base it came from; and the look's split into classes
+// and the style a class cannot say.
 
 import { expect, mock, test } from "bun:test";
 
@@ -69,6 +70,7 @@ await mock.module("nsh/mobile", () => ({
 await mock.module("nsh/base", () => ({}));
 
 const { mergeClasses } = await import("../lib/utils");
+const { lookClasses } = await import("../lib/utils");
 import type { PartMap } from "../lib/utils";
 
 type Look = {
@@ -124,4 +126,32 @@ test("mergeClasses merges the part maps key by key", () => {
 test("mergeClasses does not mutate the base it merges into", () => {
   mergeClasses(look, { nodes: { paragraph: "text-xl" } });
   expect(look.nodes).toEqual({ paragraph: "leading-relaxed", "heading[level=2]": "text-2xl" });
+});
+
+test("lookClasses writes a look's fill, edge, corner and ink as classes and keeps the rest", () => {
+  const split = lookClasses({
+    backgroundColor: "#ffffff",
+    borderColor: "#0000001a",
+    borderWidth: 1,
+    borderTopStartRadius: 8,
+    borderBottomStartRadius: 0,
+    color: "#8a8a8aff",
+    opacity: 0.5,
+    borderCurve: "continuous",
+    boxShadow: "0 1px 2px #0000001a",
+  });
+  expect(split.class).toBe(
+    "bg-[#ffffff] border-[#0000001a] border-[1px] rounded-ss-[8px] rounded-es-[0px] text-[#8a8a8aff] opacity-[0.5]",
+  );
+  // What a class cannot say stays a style, and nothing else does.
+  expect(Object.entries(split.style ?? {})).toEqual([
+    ["borderCurve", "continuous"],
+    ["boxShadow", "0 1px 2px #0000001a"],
+  ]);
+});
+
+test("lookClasses puts a state in front of every class, and splits nothing from nothing", () => {
+  expect(lookClasses({ backgroundColor: "#fff" }, "hover").class).toBe("hover:bg-[#fff]");
+  expect(lookClasses({ backgroundColor: "#fff" }, "hover").style).toBeUndefined();
+  expect(lookClasses(null)).toEqual({ class: "", style: undefined });
 });
