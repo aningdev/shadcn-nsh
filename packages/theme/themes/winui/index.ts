@@ -349,8 +349,6 @@ export const winui = defineTheme({
   },
   controls: {
     button: {
-      // On reads as the accent tint with the foreground ink (shadcn's `bg-accent text-accent-foreground`).
-      selected: { face: "accent", ink: "foreground" },
       secondary: { face: controlFill, edge: { surface: "raised" } },
       outline: { face: controlFill, edge: { surface: "raised" } },
       destructive: { edge: "none" },

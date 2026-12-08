@@ -237,8 +237,6 @@ export const material = defineTheme({
   },
   controls: {
     button: {
-      // On reads as the accent tint with the foreground ink (shadcn's `bg-accent text-accent-foreground`).
-      selected: { face: "accent", ink: "foreground" },
       corner: { sm: "full", md: "full", lg: "full" },
       secondary: { face: "secondary", edge: "none" },
       outline: { edge: "input" },

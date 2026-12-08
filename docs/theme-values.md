@@ -273,8 +273,8 @@
 | `controls.button.corner.sm` | 小号按钮圆角策略 | `control` | `control` | 5 / `full` | `full` | `control` |
 | `controls.button.corner.md` | 中号按钮圆角策略 | `control` | `control` | 6 / `full` | `full` | `control` |
 | `controls.button.corner.lg` | 大号按钮圆角策略 | `control` | `control` | `full` | `full` | `control` |
-| `controls.button.selected.face` | 选中按钮的底面 | `surface(accent)` | `accent` | `accent` | `accent` | `accent` |
-| `controls.button.selected.ink` | 选中按钮的前景色 | `primary-foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
+| `controls.button.selected.face` | 选中按钮的底面 | `surface(accent)` | `accent` | `accent` | `surface(accent)` | `surface(accent)` |
+| `controls.button.selected.ink` | 选中按钮的前景色 | `primary-foreground` | `foreground` | `foreground` | `primary-foreground` | `primary-foreground` |
 | `controls.button.secondary.face` | 次要按钮的底面 | `surface(raised)` | `surface(raised)` | `surface` | `secondary` | `oklch(1 0 0 / 0.702)` / `oklch(1 0 0 / 0.059)` |
 | `controls.button.secondary.edge` | 次要按钮的描边 | `border` | `none` | `none` | `none` | `surface(raised)` |
 | `controls.button.outline.face` | 描边按钮的底面 | `none` | `none` | `none` | `none` | `oklch(1 0 0 / 0.702)` / `oklch(1 0 0 / 0.059)` |

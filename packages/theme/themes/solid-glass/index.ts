@@ -266,8 +266,6 @@ export const solidGlass = defineTheme({
   },
   controls: {
     button: {
-      // On reads as the accent tint with the foreground ink (shadcn's `bg-accent text-accent-foreground`).
-      selected: { face: "accent", ink: "foreground" },
       secondary: { face: { surface: "glass" }, edge: "line" },
       destructive: { edge: "none" },
     },

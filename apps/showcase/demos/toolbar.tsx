@@ -15,7 +15,6 @@ import {
   fillStyle,
   font,
   surface,
-  feedback,
   motion,
   rounded,
   shape,
@@ -72,7 +71,7 @@ import { Link } from "@/packages/ui/link";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/packages/ui/menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
 import { Slider } from "@/packages/ui/slider";
-import { Toggle, toggleSizes } from "@/packages/ui/toggle";
+import { Toggle, toggleLabel, toggleSizes } from "@/packages/ui/toggle";
 import {
   Toolbar,
   ToolbarGroup,
@@ -96,11 +95,7 @@ const toolText = () => toggleSizes.default.text;
 
 /** A tool's ink: the on fill's while pressed, the muted text's while off, the disabled ink when shut. */
 const toolInk = (pressed: boolean, disabled?: boolean) =>
-  disabled
-    ? feedback.disabled.ink
-    : pressed
-      ? control("button").selected.ink || colors.foreground
-      : colors.mutedForeground;
+  toggleLabel(pressed, { disabled }).color as string;
 
 /** The gap between a toolbar's tools: two columns in a terminal, where each tool is its label. */
 const GAP = terminal ? TERMINAL_GAP : 2;
@@ -647,19 +642,13 @@ function Formatting() {
                   <If
                     when={terminal}
                     else={
-                      <AlignGlyph
-                        align={a().value}
-                        tint={
-                          state().align === a().value ? colors.foreground : colors.mutedForeground
-                        }
-                      />
+                      <AlignGlyph align={a().value} tint={toolInk(state().align === a().value)} />
                     }
                   >
                     <Text
                       style={{
                         fontSize: toolText(),
-                        color:
-                          state().align === a().value ? colors.foreground : colors.mutedForeground,
+                        color: toolInk(state().align === a().value),
                       }}
                     >
                       {a().short ?? a().label}

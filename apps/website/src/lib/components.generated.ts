@@ -211,7 +211,7 @@ export const components: ComponentDoc[] = [
     kind: "official",
     shadcn: "pagination",
     nshElement: "pagination",
-    description: "Page numbers and chevrons with the current page lit primary.",
+    description: "Page numbers and chevrons with the current page outlined.",
   },
   {
     slug: "plot",
