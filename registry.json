@@ -582,7 +582,7 @@
       "type": "registry:ui",
       "title": "Spinner",
       "description": "A turning ring: work going on.",
-      "registryDependencies": ["theme"],
+      "registryDependencies": ["theme", "utils"],
       "files": [
         {
           "path": "packages/ui/spinner.tsx",
@@ -1528,7 +1528,7 @@
       "type": "registry:ui",
       "title": "Skeleton",
       "description": "The shape of content that is still coming: a block in the theme’s accent fill that breathes.",
-      "registryDependencies": ["theme"],
+      "registryDependencies": ["theme", "utils"],
       "files": [
         {
           "path": "packages/ui/skeleton.tsx",
@@ -1803,7 +1803,7 @@
       "type": "registry:ui",
       "title": "RefreshIndicator",
       "description": "The round chip a pull to refresh draws over a scroll view, traveling in with the pull and spinning while it refreshes.",
-      "registryDependencies": ["icons", "spinner", "theme"],
+      "registryDependencies": ["icons", "spinner", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/refresh-indicator.tsx",

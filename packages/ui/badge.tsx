@@ -18,7 +18,7 @@ import {
 } from "../theme";
 import { cssMotion } from "./lib/motion";
 import { CAPSULE_TEXT_CAP, capsuleHeight } from "./lib/sizes";
-import { type Live, read } from "./lib/utils";
+import { type Live, joinClass, lookClasses, read } from "./lib/utils";
 
 /** A badge's variants: `default`, the tone's fill; `outline`, an edge in the tone's color. */
 export type BadgeVariant = "default" | "outline";
@@ -54,35 +54,40 @@ export type BadgeProps = Omit<ViewProps, "children"> & {
  * the tone's color. `size` is the bar's height: 20, or 18 at `sm`. The
  * children are the label; `tone` is read where it is drawn, so a function
  * follows a value the app changes. The label follows the system text size
- * up to `CAPSULE_TEXT_CAP` and the capsule grows with it.
+ * up to `CAPSULE_TEXT_CAP` and the capsule grows with it. Its fill, edge and
+ * ink are classes, so an app's `class` restyles them; `style` goes over both.
  */
 export function Badge(props: BadgeProps) {
-  const [, rest] = split(props, ["children", "tone", "variant", "size", "style"]);
+  const [, rest] = split(props, ["children", "tone", "variant", "size", "class", "style"]);
   const tone = () => read(props.tone) ?? "neutral";
   const outline = () => props.variant === "outline";
   const size = () => badgeSizes[props.size ?? "default"];
+  // The fill, edge and corner; the word's ink rides the same host, so an app's `text-*` wins.
+  const look = () =>
+    lookClasses({
+      paddingHorizontal: terminal ? 0 : size().pad,
+      height: terminal ? TERMINAL_ROW : capsuleHeight(size().height, CAPSULE_TEXT_CAP),
+      ...rounded(control("badge").corner),
+      justifyContent: "center",
+      backgroundColor: outline()
+        ? "transparent"
+        : tone() === "neutral"
+          ? colors.muted
+          : toneTint(tone()),
+      borderWidth: outline() ? stroke.control : 0,
+      borderColor: outline() ? toneColor(tone()) : "transparent",
+      // A change of tone (a window turning active) crosses over.
+      transitionProperty: reduceMotion() ? "none" : "background-color, border-color, color",
+      ...cssMotion(motion.state),
+    });
+  // The word's ink rides the host, so an app's `text-*` wins over the look's.
+  const ink = () =>
+    lookClasses({ color: tone() === "neutral" ? colors.foreground : toneColor(tone()) });
   return (
     <View
       {...rest}
-      style={[
-        {
-          paddingHorizontal: terminal ? 0 : size().pad,
-          height: terminal ? TERMINAL_ROW : capsuleHeight(size().height, CAPSULE_TEXT_CAP),
-          ...rounded(control("badge").corner),
-          justifyContent: "center",
-          backgroundColor: outline()
-            ? "transparent"
-            : tone() === "neutral"
-              ? colors.muted
-              : toneTint(tone()),
-          borderWidth: outline() ? stroke.control : 0,
-          borderColor: outline() ? toneColor(tone()) : undefined,
-          // A change of tone (a window turning active) crosses over.
-          transitionProperty: reduceMotion() ? "none" : "background-color, border-color, color",
-          ...cssMotion(motion.state),
-        },
-        props.style ?? null,
-      ]}
+      class={joinClass(joinClass(look().class, ink().class), props.class)}
+      style={[look().style, props.style ?? null]}
     >
       <Text
         // The pill cannot grow far: the label follows the system size, but only so far, and the
@@ -91,7 +96,6 @@ export function Badge(props: BadgeProps) {
         style={{
           fontSize: size().font,
           fontWeight: font.weight("label"),
-          color: tone() === "neutral" ? colors.foreground : toneColor(tone()),
           numberOfLines: 1,
           fontVariant: ["tabular-nums"],
         }}

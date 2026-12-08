@@ -30,7 +30,7 @@ import {
 import { CheckboxMark } from "./lib/choice";
 import { motionClass } from "./lib/motion";
 import { controlSize } from "./lib/sizes";
-import { joinClass, type Live, partTestID, read } from "./lib/utils";
+import { joinClass, type Live, lookClasses, partTestID, read } from "./lib/utils";
 
 /** An indeterminate bar's sweep (`progressSweep()`), for the `Progress`'s `sweep`. */
 export interface ProgressSweep {
@@ -105,6 +105,7 @@ export function Progress(props: ProgressProps) {
     "indeterminate",
     "class",
     "classList",
+    "trackClass",
     "trackStyle",
     "indicatorClass",
     "indicatorStyle",
@@ -112,6 +113,7 @@ export function Progress(props: ProgressProps) {
     "marker",
     "children",
   ]);
+  const marker = () => lookClasses(progressMarker(props.marker ?? 0, props.height));
   const look = progressLook(() => props.value ?? 0, {
     height: props.height,
     tone: () => read(props.tone),
@@ -127,14 +129,16 @@ export function Progress(props: ProgressProps) {
         value={props.value}
         indeterminate={props.indeterminate}
         onLayout={props.onLayout ?? props.sweep?.onLayout}
+        trackClass={joinClass(look.trackClass, props.trackClass)}
         trackStyle={[look.trackStyle, props.trackStyle ?? null]}
-        indicatorClass={props.indicatorClass ?? look.indicatorClass}
+        indicatorClass={joinClass(look.indicatorClass, props.indicatorClass)}
         indicatorStyle={[look.indicatorStyle, props.indicatorStyle ?? null]}
       >
         <If when={props.marker !== undefined}>
           <View
             testID={partTestID(props.testID, "marker")}
-            style={progressMarker(props.marker ?? 0, props.height)}
+            class={marker().class}
+            style={marker().style}
           />
         </If>
         {props.children}
@@ -163,16 +167,20 @@ export function ProgressStepMark(props: ProgressStepMarkProps) {
     pop.set(1.08);
     void animate(pop, 1, motion.default);
   });
+  // The ring's ground, edge and corners are classes (`current` picks the accent edge); the dot's
+  // too. The scale the ring pops by stays a style.
   const look = progressStepsLook;
+  const ring = () => lookClasses(look.mark(state()));
+  const dot = () => lookClasses(look.dot);
   return (
     <View
       {...rest}
-      class={joinClass(motionClass("colors"), props.class)}
+      class={joinClass(joinClass(motionClass("colors"), ring().class), props.class)}
       classList={props.classList}
-      style={[look.mark(state()), { transform: [{ scale: pop }] }, props.style ?? null]}
+      style={[ring().style, { transform: [{ scale: pop }] }, props.style ?? null]}
     >
       <CheckboxMark mark={state() === "done" ? "check" : null} round />
-      <View style={[look.dot, { opacity: current }]} />
+      <View class={dot().class} style={[dot().style, { opacity: current }]} />
     </View>
   );
 }
@@ -227,6 +235,8 @@ export function ProgressStep(props: ProgressStepProps) {
   ]);
   const state = (): ProgressStepState => props.state ?? "upcoming";
   const look = progressStepsLook;
+  // The label's ink is the step's class (the app's `class` after it); its box stays a style.
+  const ink = () => lookClasses({ color: look.labelInk(state()) });
   const row = ProgressStepsContext();
   const index = row?.join() ?? 0;
   const place = (): ProgressStepPlace => {
@@ -244,7 +254,7 @@ export function ProgressStep(props: ProgressStepProps) {
         props.accessibilityLabel ?? (label === undefined ? undefined : `${label}, ${state()}`)
       }
       {...rest}
-      class={props.class}
+      class={joinClass(ink().class, props.class)}
       classList={props.classList}
       style={[look.step, props.style ?? null]}
     >
@@ -349,19 +359,26 @@ interface ProgressLookOptions {
 function progressLook(value: Live<number>, o?: ProgressLookOptions) {
   const height = () => o?.height ?? progressHeight();
   const indeterminate = () => !!read(o?.indeterminate);
+  const rail = () => lookClasses(progressRail(height()));
+  const fill = () => lookClasses(progressFill(height(), read(o?.tone)));
   return {
-    get trackStyle(): ViewStyle {
-      return progressRail(height());
+    /** The rail's ground, shade and corners: a class on the track, the app's `trackClass` after. */
+    get trackClass(): string {
+      return rail().class;
     },
+    get trackStyle(): ViewStyle {
+      return rail().style ?? {};
+    },
+    /** The fill's ground or run and its corners, and the width it glides from. */
     get indicatorClass(): string {
-      return indeterminate() ? "w-1/3" : progressGlide();
+      return joinClass(indeterminate() ? "w-1/3" : progressGlide(), fill().class);
     },
     get indicatorStyle(): ViewStyle {
-      const fill = progressFill(height(), read(o?.tone));
-      if (!indeterminate()) return { ...fill, translate: progressRemaining(read(value) ?? 0) };
+      const body = fill().style ?? {};
+      if (!indeterminate()) return { ...body, translate: progressRemaining(read(value) ?? 0) };
       return o?.sweep
-        ? { ...fill, transform: [{ translateX: o.sweep.sweep.mul(o.sweep.travel) }] }
-        : { ...fill, translate: "100% 0" };
+        ? { ...body, transform: [{ translateX: o.sweep.sweep.mul(o.sweep.travel) }] }
+        : { ...body, translate: "100% 0" };
     },
   };
 }
@@ -415,8 +432,9 @@ interface ProgressStepsLook {
   /** A step's label (`ProgressStep`'s text): a box centred under the mark, its `place` telling the
    * ends (the first starts at its mark's outer edge, the last ends at its) from a step between. */
   labelBox(place: ProgressStepPlace): ViewStyle;
-  /** The label's type: the current step's in medium weight and the page's ink, the done ones in the ink,
-   * the ones to come muted. */
+  /** The label's ink: the current step's and the done ones' the page's, the ones to come muted. */
+  labelInk(state: ProgressStepState): string;
+  /** The label's type: the current step's in medium weight. */
   label(state: ProgressStepState): TextStyle;
 }
 
@@ -477,9 +495,10 @@ const progressStepsLook: ProgressStepsLook = {
     width: stepLabelWidth,
     alignItems: place === "first" ? "flex-start" : place === "last" ? "flex-end" : "center",
   }),
+  labelInk: (state: ProgressStepState): string =>
+    state === "upcoming" ? colors.mutedForeground : colors.foreground,
   label: (state: ProgressStepState): TextStyle => ({
     fontSize: controlSize.detail,
     fontWeight: state === "current" ? "600" : "400",
-    color: state === "upcoming" ? colors.mutedForeground : colors.foreground,
   }),
 };

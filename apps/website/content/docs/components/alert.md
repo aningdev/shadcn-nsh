@@ -149,6 +149,8 @@ Three things are called an alert here, and this is the quiet one:
 So: a notice that can wait belongs here; a question that must be answered before anything else is
 an `alert-dialog` (or `dialog`, when the box needs content of the app's own).
 
+The notice's ground, edge and corners are classes, and the note's ink rides the note's frame, so an app's `class` restyles them (`<Alert class="bg-destructive" />`); `style` wins over both.
+
 ## API
 
 Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `Alert` and

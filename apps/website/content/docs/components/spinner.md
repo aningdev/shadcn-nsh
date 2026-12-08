@@ -56,6 +56,8 @@ does not fit.
 </Button>
 ```
 
+The ring's stroke and both of its colors are classes, so an app's `class` restyles them, over the `tint` (`<Spinner tint={colors.brand} class="border-t-destructive" />`); the diameter and the turn stay styles.
+
 ## API
 
 A ring with its top arc in `tint`, turning once every 800 ms; its stroke is an eighth of its diameter, at least 1.5 points.

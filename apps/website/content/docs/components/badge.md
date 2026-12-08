@@ -71,6 +71,8 @@ A Badge is a capsule that stands out beside what it labels. Quiet state in a row
 <Badge tone="info">Running</Badge>
 ```
 
+The capsule's fill, edge, corner and ink are classes, so an app's `class` restyles them (`<Badge class="bg-destructive" />`); `style` wins over both.
+
 ## API
 
 Gallery atom: no `nsh/base` counterpart. The children are the label, and the variant/tone/size axes follow the library's unified component conventions.

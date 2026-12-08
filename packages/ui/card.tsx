@@ -7,7 +7,7 @@ import { split, Text, View } from "nsh";
 import { colors, surface, TERMINAL_GAP, terminal, font } from "../theme";
 import { density } from "./lib/sizes";
 import { sectionSurface, SurfaceFrame } from "./lib/surface";
-import { joinClass, selectionClass } from "./lib/utils";
+import { joinClass, lookClasses, selectionClass } from "./lib/utils";
 
 /**
  * A card: a flat surface holding related content, the way shadcn/ui's `Card`
@@ -62,11 +62,16 @@ export function Card(props: CardProps) {
   // Read once (`check:ui`). The frame follows `surface("card")` across theme switches and keeps
   // its children where they are (`SurfaceFrame`).
   const kids = props.children;
+  // The card's ground, edge and corners are classes: its own and the theme's surface's, the app's
+  // `class` after them (and `SurfaceFrame` reads its corner from that class for the material).
+  const face = () => (terminal ? null : lookClasses(surface("card").style));
+  const skin = () => lookClasses(look.card);
   return (
     <SurfaceFrame
       {...rest}
       look={surface("card")}
-      style={[terminal ? null : surface("card").style, look.card, props.style ?? null]}
+      class={joinClass(joinClass(face()?.class, skin().class), props.class)}
+      style={[face()?.style ?? null, skin().style, props.style ?? null]}
       hoverStyle={props.hoverStyle}
     >
       {kids}
@@ -92,12 +97,14 @@ export function CardHeader(props: CardHeaderProps) {
 /** A card's title, a heading at level 2 unless the app says otherwise. */
 export function CardTitle(props: CardTitleProps) {
   const [own, rest] = split(props, ["role", "accessibilityLevel", "style", "children"]);
+  const look = () => lookClasses(cardLook.title);
   return (
     <Text
       {...rest}
       role={own.role ?? "header"}
       accessibilityLevel={own.accessibilityLevel ?? 2}
-      style={[cardLook.title, props.style ?? null]}
+      class={joinClass(look().class, props.class)}
+      style={[look().style, props.style ?? null]}
     >
       {props.children}
     </Text>
@@ -107,8 +114,13 @@ export function CardTitle(props: CardTitleProps) {
 /** A quieter line under a card's title. */
 export function CardDescription(props: CardDescriptionProps) {
   const [, rest] = split(props, ["style", "children"]);
+  const look = () => lookClasses(cardLook.description);
   return (
-    <Text {...rest} style={[cardLook.description, props.style ?? null]}>
+    <Text
+      {...rest}
+      class={joinClass(look().class, props.class)}
+      style={[look().style, props.style ?? null]}
+    >
       {props.children}
     </Text>
   );

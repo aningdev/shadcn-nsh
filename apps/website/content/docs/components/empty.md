@@ -127,6 +127,8 @@ actions, the title and the description as plain text.
 </Empty>
 ```
 
+The block's ink and an icon tile's fill and corners are classes, so an app's `class` restyles them (`<EmptyMedia class="bg-destructive" />`); `style` wins over both.
+
 ## API
 
 | Part               | Props                            | Description                                                   |
