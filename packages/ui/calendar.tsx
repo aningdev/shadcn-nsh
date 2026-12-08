@@ -371,7 +371,8 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
     return `${restBase} ${disabledClass("group-disabled")} ${motionClass("colors")} ${hoverCls} group-aria-selected:bg-primary group-aria-selected:border-transparent group-aria-selected:group-focus-visible:bg-primary group-focus-visible:border-brand/30 group-focus-visible:bg-brand/15 group-data-range-middle:group-focus-visible:bg-brand/15 group-data-range-middle:bg-transparent group-data-range-preview-middle:bg-transparent group-data-range-preview-middle:group-focus-visible:bg-brand/15`;
   };
   const textClass = () =>
-    `${props.item.today ? today().ink : own()} font-normal group-aria-selected:text-primary-foreground group-disabled:text-muted-foreground`;
+    // A range's middle days are selected too but sit on the band, not `primary`: they keep their own ink.
+    `${props.item.today ? today().ink : own()} font-normal group-aria-selected:text-primary-foreground group-data-range-middle:${props.item.today ? today().ink : own()} group-disabled:text-muted-foreground`;
   return (
     <View style={{ minWidth: 0, paddingTop: weekGap }}>
       <View style={{ height: calendarCell(), alignItems: "center", justifyContent: "center" }}>

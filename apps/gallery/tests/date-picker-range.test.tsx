@@ -74,3 +74,17 @@ test("Dates: the touch sheet draws the app's header and footer", async () => {
   expect(app.shows("id:stay-footer")).toBe(true);
   expect(app.shows("text:Apply footer")).toBe(true);
 });
+
+// A picker that opens on a range: its middle days are selected but sit on the band, not the start's
+// fill, so they keep a day's own ink rather than the fill's.
+test("Dates: a range's middle days keep their ink when the picker opens on it", async () => {
+  const app = await open("./date-picker-range.fixture.tsx", {
+    platform: "macos",
+    reducedMotion: true,
+  });
+  await app.press("id:held-date");
+  await app.waitFor("role:button[2026-06-10]");
+  expect(app.spanStyle("role:button[2026-06-03] >> text:3").color).toBe(
+    app.spanStyle("role:button[2026-06-16] >> text:16").color,
+  );
+});
