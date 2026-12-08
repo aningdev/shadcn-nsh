@@ -47,6 +47,17 @@ function App() {
           />
         </View>
       </Carousel>
+      <Carousel index={0} accessibilityLabel="Edge">
+        <CarouselContent style={{ width: 240, height: 48 }}>
+          <CarouselItem accessibilityLabel="Only">
+            <Text>Only</Text>
+          </CarouselItem>
+          <CarouselItem accessibilityLabel="Second">
+            <Text>Second</Text>
+          </CarouselItem>
+        </CarouselContent>
+        <CarouselPrevious testID="edge-prev" accessibilityLabel="Edge previous" />
+      </Carousel>
       <Text onPress={() => glass.set(!glass())}>Glass</Text>
       <Text onPress={() => diameter.set(28)}>Small</Text>
     </View>

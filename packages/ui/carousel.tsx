@@ -351,7 +351,9 @@ function carouselArrowLook(o?: LiveArrowOptions) {
       return feedback.focusRing({ offset: 2 });
     },
     get disabledStyle(): ViewStyle {
-      return lookClasses(disabledStyle(), "disabled").style ?? {};
+      // The fade is the whole disabled state: `lookClasses` would turn its opacity into a class
+      // this getter drops.
+      return disabledStyle();
     },
   };
 }

@@ -11,3 +11,9 @@ test("a mounted arrow takes the diameter and the glass the app sets, without a n
   await app.waitFor("glass on diameter 28");
   expect(app.viewStyle("id:prev")?.backgroundColor).not.toBe(raised);
 });
+
+test("an arrow with nowhere to go fades", async () => {
+  const app = await open("./carousel-arrow.fixture.tsx", { platform: "macos" });
+  expect(app.viewStyle("id:edge-prev")?.opacity ?? 1).toBeLessThan(1);
+  expect(app.viewStyle("id:prev")?.opacity ?? 1).toBe(1);
+});
