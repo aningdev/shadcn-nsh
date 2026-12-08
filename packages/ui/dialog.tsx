@@ -38,7 +38,7 @@ import { createBlurEnter } from "./lib/motion";
 import { backdrop, dialogText, dialogTitle } from "./lib/popup";
 import { createOpenState, type OpenState } from "./lib/state";
 import { SurfaceFrame } from "./lib/surface";
-import { AsText } from "./lib/utils";
+import { AsText, joinClass, lookClasses } from "./lib/utils";
 
 /** Why a dialog's open state changed (`onOpenChange`'s `reason`): `nsh/base`'s reasons, under this part's name. */
 export type DialogOpenChangeReason = Parameters<
@@ -227,6 +227,10 @@ export function DialogContent(props: DialogContentProps) {
       {ctx.footer()}
     </>
   );
+  // The card's look as classes, read where the card is drawn (a theme switch re-reads it); the
+  // theme's modal material stays in the frame (`cardSurface`).
+  const card = () => lookClasses(dialogCard());
+  const page = () => dialogPage();
   return (
     <BaseDialog
       {...rest}
@@ -237,11 +241,12 @@ export function DialogContent(props: DialogContentProps) {
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}
       onCancel={ctx.onCancel}
-      backdropStyle={[backdrop(), props.backdropStyle ?? null]}
-      class={presented() ? props.class : undefined}
+      backdropClass={joinClass(lookClasses(backdrop()).class, props.backdropClass)}
+      backdropStyle={props.backdropStyle}
+      class={presented() ? joinClass(page().class, props.class) : undefined}
       style={
         presented()
-          ? [dialogPage(), props.style ?? null]
+          ? [page().style, props.style ?? null]
           : [dialogBox(props.width ?? cardWidth), splitStyle(props.style).box]
       }
     >
@@ -250,9 +255,9 @@ export function DialogContent(props: DialogContentProps) {
         else={
           <SurfaceFrame
             look={cardSurface(surface("modal"), splitStyle(props.style).card)}
-            class={props.class}
+            class={joinClass(card().class, props.class)}
             style={[
-              dialogCard(),
+              card().style,
               splitStyle(props.style).card,
               terminal ? null : entrance.style,
               blur.style,
@@ -268,7 +273,9 @@ export function DialogContent(props: DialogContentProps) {
   );
 }
 
-/** The card's title, a heading at level 2 unless the app says otherwise; a string child takes `dialogTitle`'s type, anything else is drawn as given. */
+/**
+ * A dialog's title, a heading at level 2 unless the app says otherwise; a string child takes `dialogTitle`'s type, anything else is drawn as given.
+ */
 export function DialogTitle(props: DialogTextProps) {
   const [own, rest] = split(props, [
     "role",
@@ -283,9 +290,9 @@ export function DialogTitle(props: DialogTextProps) {
       {...rest}
       role={own.role ?? "header"}
       accessibilityLevel={own.accessibilityLevel ?? 2}
-      class={props.class}
+      class={joinClass(dialogTitle().class, props.class)}
       classList={props.classList}
-      style={[dialogTitle(), props.style ?? null]}
+      style={[dialogTitle().style, props.style ?? null]}
     >
       {props.children}
     </AsText>
@@ -298,9 +305,9 @@ export function DialogDescription(props: DialogTextProps) {
   return (
     <AsText
       {...rest}
-      class={props.class}
+      class={joinClass(dialogText().class, props.class)}
       classList={props.classList}
-      style={[dialogText(), props.style ?? null]}
+      style={[dialogText().style, props.style ?? null]}
     >
       {props.children}
     </AsText>
@@ -350,11 +357,20 @@ export function DialogFooter(props: DialogFooterProps) {
  * padding, width and height cap off (it fills the window) — the content is laid out as a page.
  *
  * `DialogContent` wears it for a `presentation` the system presents itself (`fullScreen`,
- * `pageSheet`, `formSheet`), which draws the card there; pass it as `style` for a dialog of the
- * app's own that owns its whole surface on every platform — a lightbox, a full-screen editor.
+ * `pageSheet`, `formSheet`), which draws the card there; a dialog of the app's own that owns its
+ * whole surface on every platform — a lightbox, a full-screen editor — passes its `class` and its
+ * `style` to the card's dialog: `<DialogContent class={dialogPage().class} style={dialogPage().style}>`.
+ *
+ * `fill` is the page's own ground: the window's fill unless the page paints one (`"transparent"`
+ * over an image viewer's ground).
  */
-export function dialogPage(): ViewStyle {
-  return {
+export function dialogPage(fill: ViewStyle["backgroundColor"] = colors.background): {
+  /** The page's fill, no edge, no corners. */
+  class: string;
+  /** Where the page fills its box. */
+  style: ViewStyle | undefined;
+} {
+  return lookClasses({
     flex: 1,
     margin: 0,
     // Over a card's width and height cap, when this is passed as `style` to the card's dialog.
@@ -367,8 +383,8 @@ export function dialogPage(): ViewStyle {
     padding: 0,
     gap: 0,
     boxShadow: "none",
-    ...(terminal ? {} : { backgroundColor: colors.background }),
-  };
+    ...(terminal ? {} : { backgroundColor: fill }),
+  });
 }
 
 // Private helpers
@@ -411,9 +427,11 @@ function dialogBox(width: number): ViewStyle {
 }
 
 /**
- * A dialog's card, filling its box over `backdrop()`: the modal face (`finish.modal`: the card's
- * colour, the border's edge and the floating shadow of a menu), the theme's card radius, 20 points
- * of padding, its rows 12 apart. A terminal draws its edge alone.
+ * A dialog's card, filling its box over the backdrop's scrim: the modal face (`finish.modal`: the
+ * card's colour, the border's edge and the floating shadow of a menu), the theme's card radius, 20
+ * points of padding, its rows 12 apart. A terminal draws its edge alone. `DialogContent` draws its
+ * fill, edge and radius as classes (so an app's `class` restyles them); the shadow, the material and
+ * the blur stay in the style.
  */
 function dialogCard(): ViewStyle {
   const modal = surface("modal").style;

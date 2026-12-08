@@ -22,24 +22,33 @@ import {
 import { CheckMark } from "./icons";
 import { createBlurEnter, motionClass } from "./motion";
 import { hostBackdrop, SurfaceFrame } from "./surface";
+import { lookClasses } from "./utils";
+
+/** A look drawn as classes and the style that is left: what `lookClasses` returns for a text. */
+export interface DialogTextLook {
+  /** The ink, as a class. */
+  class: string;
+  /** The type and the layout. */
+  style: TextStyle | undefined;
+}
 
 /** A card dialog's title: NSH Gallery's 17 points with a pointer, 20 on a touch screen, in the title role. */
-export function dialogTitle(): TextStyle {
-  return {
+export function dialogTitle(): DialogTextLook {
+  return lookClasses({
     // density: NSH Gallery's card title, 17 with a pointer and 20 on touch; no type role has either.
     fontSize: platform.desktop ? 17 : 20,
     fontWeight: font.weight("title"),
     color: colors.foreground,
-  };
+  });
 }
 
 /** A card dialog's text under its title: the body role in the muted colour. */
-export function dialogText(): TextStyle {
-  return {
+export function dialogText(): DialogTextLook {
+  return lookClasses({
     fontSize: font.size("body"),
     lineHeight: font.lineHeight("body"),
     color: colors.mutedForeground,
-  };
+  });
 }
 
 /**
