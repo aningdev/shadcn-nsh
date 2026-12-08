@@ -3,6 +3,7 @@
 
 import type { JSX, TextStyle, ViewProps, ViewStyle } from "nsh";
 import {
+  computed,
   createAnimatedValue,
   effect,
   platform,
@@ -862,18 +863,20 @@ function lookAsClasses(
   corner: () => ViewStyle,
   extra?: () => ViewStyle | null | undefined,
 ) {
+  // Each part of the look is split once per read: its class and its rest both come from that split.
+  const face = computed(() => lookClasses(looks.style));
+  const focusVisible = computed(() => lookClasses(looks.focusVisibleStyle));
+  const focusVisibleClass = computed(() => lookClasses(looks.focusVisibleStyle, "focus-visible"));
+  const disabled = computed(() => lookClasses(looks.disabledStyle));
+  const disabledClass = computed(() => lookClasses(looks.disabledStyle, "disabled"));
   return {
     get class(): string {
-      return [
-        lookClasses(looks.style).class,
-        lookClasses(looks.focusVisibleStyle, "focus-visible").class,
-        lookClasses(looks.disabledStyle, "disabled").class,
-      ]
+      return [face().class, focusVisibleClass().class, disabledClass().class]
         .filter(Boolean)
         .join(" ");
     },
     get style(): ViewStyle {
-      return { ...lookClasses(looks.style).rest, ...extra?.() };
+      return { ...face().rest, ...extra?.() };
     },
     get hoverStyle(): ViewStyle | undefined {
       return looks.hoverStyle;
@@ -882,10 +885,10 @@ function lookAsClasses(
       return looks.activeStyle;
     },
     get focusVisibleStyle(): ViewStyle | undefined {
-      return lookClasses(looks.focusVisibleStyle).rest;
+      return focusVisible().rest;
     },
     get disabledStyle(): ViewStyle | undefined {
-      return lookClasses(looks.disabledStyle).rest;
+      return disabled().rest;
     },
     get corner(): ViewStyle {
       return corner();

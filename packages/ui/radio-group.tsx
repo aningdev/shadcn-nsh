@@ -2,7 +2,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, ViewStyle } from "nsh";
-import { context, reduceMotion, split, View } from "nsh";
+import { computed, context, reduceMotion, split, View } from "nsh";
 import {
   Radio as BaseRadioGroupItem,
   RadioGroup as BaseRadioGroup,
@@ -247,14 +247,12 @@ export function RadioRing(props: {
     opacity: on,
     transform: [{ scale: on.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }],
   });
+  const ring = computed(() => lookClasses(ringStyle()));
   return (
     <View
       testID={props.testID}
-      class={joinClass(
-        [choiceSink(), lookClasses(ringStyle()).class].filter(Boolean).join(" "),
-        props.class,
-      )}
-      style={lookClasses(ringStyle()).rest}
+      class={joinClass([choiceSink(), ring().class].filter(Boolean).join(" "), props.class)}
+      style={ring().rest}
     >
       {look().radioCheckedStyle === null ? null : (
         <ChoiceLight

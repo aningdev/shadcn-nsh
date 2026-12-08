@@ -10,7 +10,7 @@ import type {
   ViewProps,
   ViewStyle,
 } from "nsh";
-import { context, effect, reduceMotion, split, Text, untracked, View } from "nsh";
+import { computed, context, effect, reduceMotion, split, Text, untracked, View } from "nsh";
 
 import { alpha, colors, font, stroke, surface, terminal, TERMINAL_ROW } from "../theme";
 import { density } from "./lib/sizes";
@@ -92,13 +92,14 @@ export function CollapsingHeader(props: CollapsingHeaderProps) {
     inputRange: [0, Math.max(1, heights.range)],
     outputRange: [0, 1],
   });
+  const root = computed(() => lookClasses(look.root(heights)));
   return (
     <CollapsingHeaderContext.Provider value={{ scroll: mine.scroll, heights, collapsed }}>
       <View
         {...rest}
-        class={joinClass(lookClasses(look.root(heights)).class, mine.class)}
+        class={joinClass(root().class, mine.class)}
         classList={mine.classList}
-        style={[lookClasses(look.root(heights)).rest, mine.style ?? null]}
+        style={[root().rest, mine.style ?? null]}
       >
         {props.children}
       </View>
@@ -137,6 +138,7 @@ export function CollapsingHeaderBackdrop(props: CollapsingHeaderBackdropProps) {
   const look = collapsingHeaderLook();
   const [, rest] = split(props, ["class", "classList", "style", "children"]);
   if (terminal) return null;
+  const cover = computed(() => lookClasses(look.cover(state.collapsed)));
   return (
     <>
       <View
@@ -147,10 +149,7 @@ export function CollapsingHeaderBackdrop(props: CollapsingHeaderBackdropProps) {
       >
         {props.children}
       </View>
-      <View
-        class={lookClasses(look.cover(state.collapsed)).class}
-        style={lookClasses(look.cover(state.collapsed)).rest}
-      />
+      <View class={cover().class} style={cover().rest} />
     </>
   );
 }
@@ -164,6 +163,7 @@ export function CollapsingHeaderDescription(props: CollapsingHeaderDescriptionPr
   const state = collapsingHeaderState();
   const look = collapsingHeaderLook();
   const [, rest] = split(props, ["class", "classList", "style", "children"]);
+  const text = computed(() => lookClasses(look.descriptionText()));
   return (
     <View
       {...rest}
@@ -171,10 +171,7 @@ export function CollapsingHeaderDescription(props: CollapsingHeaderDescriptionPr
       classList={props.classList}
       style={[look.description(state.collapsed, state.heights), props.style ?? null]}
     >
-      <AsText
-        class={lookClasses(look.descriptionText()).class}
-        style={lookClasses(look.descriptionText()).rest}
-      >
+      <AsText class={text().class} style={text().rest}>
         {props.children}
       </AsText>
     </View>
@@ -212,15 +209,13 @@ export function CollapsingHeaderTitle(props: CollapsingHeaderTitleProps) {
   const state = collapsingHeaderState();
   const look = collapsingHeaderLook();
   const [mine, rest] = split(props, ["style", "class", "classList", "children"]);
+  const title = computed(() => lookClasses(look.title(state.collapsed)));
   return (
     <Text
       {...rest}
-      class={joinClass(
-        look.titleClass,
-        joinClass(lookClasses(look.title(state.collapsed)).class, mine.class),
-      )}
+      class={joinClass(look.titleClass, joinClass(title().class, mine.class))}
       classList={mine.classList}
-      style={[lookClasses(look.title(state.collapsed)).rest, mine.style ?? null]}
+      style={[title().rest, mine.style ?? null]}
     >
       {props.children}
     </Text>

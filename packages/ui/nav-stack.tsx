@@ -3,7 +3,7 @@
 // instead. The parts wear `navPageLook`; the stack's own fill stays in this file.
 
 import type { JSX, TextStyle, ViewProps, ViewStyle } from "nsh";
-import { context, split, Text, View } from "nsh";
+import { computed, context, split, Text, View } from "nsh";
 import {
   NavPage as BaseNavPage,
   NavStack as BaseNavStack,
@@ -81,14 +81,15 @@ export type NavPageProps = Omit<BaseNavPageProps, "header"> & { header?: NavPage
 export function NavStack<R>(props: NavStackProps<R>) {
   const [, rest] = split(props, ["children", "class", "style"]);
   const look = navStackLook;
+  const root = computed(() => lookClasses(look.root()));
   return (
     <NavPageSlotContext.Provider
       value={{ pages: () => props.state.routes().length, back: () => props.state.pop() }}
     >
       <BaseNavStack
         {...rest}
-        class={joinClass(lookClasses(look.root()).class, props.class)}
-        style={[lookClasses(look.root()).rest, props.style ?? null]}
+        class={joinClass(root().class, props.class)}
+        style={[root().rest, props.style ?? null]}
       >
         {props.children}
       </BaseNavStack>
@@ -104,18 +105,19 @@ export function NavStack<R>(props: NavStackProps<R>) {
  */
 export function PageHeader(props: PageHeaderProps) {
   const look = navPageLook;
+  const bar = computed(() => lookClasses(look.header()));
   return (
     <View
       class={joinClass(
         joinClass(
-          lookClasses(look.header()).class,
+          bar().class,
           // The ink on the bar, not the title: the title's own class would beat an app's `text-…`.
           lookClasses({ color: header.headerStyle.color } as TextStyle).class,
         ),
         props.class,
       )}
       classList={props.classList}
-      style={[lookClasses(look.header()).rest, props.style ?? null]}
+      style={[bar().rest, props.style ?? null]}
     >
       <If when={props.above()}>
         <IconButton accessibilityLabel={t("ui.navStack.back")} onPress={() => props.back?.()}>
@@ -163,12 +165,13 @@ export function NavPage(props: NavPageProps) {
     ) : (
       own
     );
+  const page = computed(() => lookClasses(look.page()));
   return (
     <BaseNavPage
       {...rest}
       header={header}
-      class={joinClass(lookClasses(look.page()).class, props.class)}
-      style={[lookClasses(look.page()).rest, props.style ?? null]}
+      class={joinClass(page().class, props.class)}
+      style={[page().rest, props.style ?? null]}
     >
       {props.children}
     </BaseNavPage>
