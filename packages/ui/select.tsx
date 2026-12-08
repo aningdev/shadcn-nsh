@@ -667,12 +667,24 @@ function outlineFace(): ViewStyle {
  *
  * Its face, edge, corners, ink and opacity are `class` in every state, so an app's `class` restyles
  * them: the focus edge is a `focus-visible:` class and the disabled fade a `disabled:` one, the rest
- * is style. Hover and press stay whole styles (NSH leaves a `hover:` class behind when the class
- * string is rebuilt under a theme switch). The open edge is a resting class: the trigger keeps the
+ * is style. The hover and press fills and edges are `hover:` and `active:` classes too; a press
+ * opacity and the like stay style where no class says them. The open edge is a resting class: the trigger keeps the
  * keyboard focus while its list is open, and the picker is the element `nsh/base` lays out, which is
  * not where base reports `expanded`.
  */
 function pickerLook(o?: PickerLookOptions) {
+  const hover = (): ViewStyle | undefined => {
+    if (read(o?.invalid)) return undefined;
+    if (triggerIsButton()) return feedback.hoverSurface();
+    if (read(o?.variant) === "outline") {
+      return surfaceHasEdgeLine("raised") ? feedback.hoverSurface() : { borderColor: colors.faint };
+    }
+    return fieldHasUniformEdge(fieldDrawn(control("field"))) ? { borderColor: colors.faint } : undefined;
+  };
+  const active = (): ViewStyle =>
+    triggerIsButton() && !read(o?.invalid)
+      ? feedback.press("surface").activeStyle
+      : { opacity: feedback.passive.pressedOpacity };
   return {
     get class(): string {
       // A terminal draws a look in style, as it did.
@@ -680,6 +692,8 @@ function pickerLook(o?: PickerLookOptions) {
       return [
         pickerInk(o),
         splitLook(pickerFrame(o)).class,
+        splitLook(hover(), "hover").class,
+        splitLook(active(), "active").class,
         splitLook(pickerFocusEdge(o), "focus-visible").class,
         fieldDisabledClass(),
       ]
@@ -699,21 +713,10 @@ function pickerLook(o?: PickerLookOptions) {
       };
     },
     get hoverStyle(): ViewStyle | undefined {
-      if (read(o?.invalid)) return undefined;
-      if (triggerIsButton()) return feedback.hoverSurface();
-      if (read(o?.variant) === "outline") {
-        return surfaceHasEdgeLine("raised")
-          ? feedback.hoverSurface()
-          : { borderColor: colors.faint };
-      }
-      return fieldHasUniformEdge(fieldDrawn(control("field")))
-        ? { borderColor: colors.faint }
-        : undefined;
+      return splitLook(hover()).rest;
     },
-    get activeStyle(): ViewStyle {
-      return triggerIsButton() && !read(o?.invalid)
-        ? feedback.press("surface").activeStyle
-        : { opacity: feedback.passive.pressedOpacity };
+    get activeStyle(): ViewStyle | undefined {
+      return splitLook(active()).rest;
     },
     // The border with the outline, which not every platform draws over it; `focus-visible` is above `hover` in the
     // states' order. Only for the keyboard: a click's focus, and the focus a closing list gives back, draw nothing.
@@ -739,7 +742,7 @@ function pickerTextInk(o?: PickerLookOptions): string {
 
 /** A look split in two: classes on desktop and touch screens, the whole look in style in the terminal. */
 function splitLook(
-  style: ViewStyle,
+  style: ViewStyle | undefined,
   state?: LookState,
 ): { class: string; rest: ViewStyle | undefined } {
   return terminal ? { class: "", rest: style } : lookClasses(style, state);

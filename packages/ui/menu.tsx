@@ -698,7 +698,7 @@ export const menuHighlight = (): ViewStyle => ({ backgroundColor: control("list"
  * the rows keep `rowVerticalPad` apart. Under the pointer and under the keyboard alike it takes
  * the pointer wash (`menuHighlight`), so arrow keys show where
  * they are; pressed, a shade deeper; disabled, 50%. Its fill, corner, ink and opacity in every
- * state are `class` (the row's text color, its `focus:` wash, its `disabled:` fade, and
+ * state, the hover and press ones too, are `class` (the row's text color, its `focus:` wash, its `disabled:` fade, and
  * `data-destructive:text-destructive` when it is destructive), so an app's `class` overrides
  * them; the rest is style. Its label takes `menuItemLabel`, a note `menuItemNote`, an icon
  * `menuItemGlyph`.
@@ -710,6 +710,8 @@ export function menuItemLook(o?: MenuItemLookOptions) {
         "group text-foreground data-destructive:text-destructive",
         lookClasses(menuRow(o)).class,
         lookClasses(menuHighlight(), "focus").class,
+        lookClasses(menuHighlight(), "hover").class,
+        lookClasses(menuPressed(), "active").class,
         lookClasses(disabledStyle(), "disabled").class,
       ]
         .filter(Boolean)
@@ -718,11 +720,11 @@ export function menuItemLook(o?: MenuItemLookOptions) {
     get style(): ViewStyle {
       return lookClasses(menuRow(o)).rest ?? {};
     },
-    get hoverStyle(): ViewStyle {
-      return menuHighlight();
+    get hoverStyle(): ViewStyle | undefined {
+      return lookClasses(menuHighlight()).rest;
     },
-    get activeStyle(): ViewStyle {
-      return menuPressed();
+    get activeStyle(): ViewStyle | undefined {
+      return lookClasses(menuPressed()).rest;
     },
   };
 }
