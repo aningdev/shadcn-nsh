@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.17.0 — 2026-12-09
+
 ### Breaking
 
 - **Callbacks report the value and its change details.** `onValueChange(value, details)`, `onCheckedChange(checked, details)`, `onPressedChange(pressed, details)`, `onOpenChange(open, details)` and the rest take the value, then a `ChangeDetails` (`{ reason, source, event? }`) where they took an event object. `details.reason` is `nsh/base`'s own reason where base names one (`"triggerPress"`, `"closePress"`), this layer's name where the part decides (`"item-press"`, `"press"`), and `"none"` where base reported the change without saying why — that becomes a reason once `nsh/base` reports one.
