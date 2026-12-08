@@ -11,7 +11,7 @@
 - 改 `nsh` / `nsh/base`
 - 为某个应用在产品里加导出、props、测试 id、`ui.yml` 键或桩
 - 在组件代码里写颜色字面量（颜色只来自 `packages/theme`）
-- 在应用（演示、showcase、gallery fixture 以外）里给组件自写样式：选中/开关态、图标与文字墨色、底色、轨道都交给组件（如 `IconButton icon={…}`、`Button` 的字符串标签、`toggleLabel` / `toggleGlyph`）。组件给不了的外观先提出来，由组件补上，不在应用里手画
+- 在应用（演示、showcase、gallery fixture 以外）里给组件自写样式：选中/开关态、图标与文字墨色、底色、轨道都交给组件（如 `IconButton icon={…}`、`Button` 的字符串标签、`toggleLabel` / `toggleGlyph`）。在用的地方用 `class` / `style` 覆盖组件自己的外观（`Button` 的 `class="bg-destructive"`、`selected:bg-…`）是允许的；从外面画组件内容的一部分（图标墨色、用单独的视图画选中底色）仍然不行。组件给不了的外观先提出来，由组件补上，不在应用里手画
 - 把演示适配层（`Stage` / `Split` / `Inspector` / `Panel` / `Log` / `Segmented`）放进组件库或 registry
 - 为旧 registry id 提供别名
 - 删掉根目录 `NOTICE` 或已有文件头的 Apache-2.0 致谢行（`Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.`）。带这行的文件代码仍归本库，可以直接改

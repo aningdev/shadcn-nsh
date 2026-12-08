@@ -107,7 +107,7 @@ function classRadius(value: string): number | undefined {
  * (`hover:rounded-*`) states no resting corner. `style` still wins over these: a frame lays this
  * before its own style.
  */
-function classCornerStyle(
+export function classCornerStyle(
   className?: string,
   classList?: Record<string, boolean | null | undefined>,
 ): ViewStyle | undefined {

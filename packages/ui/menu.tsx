@@ -611,6 +611,7 @@ export function MenuButton(props: MenuButtonProps) {
         const kids = props.children;
         return typeof kids === "string" ? (
           <View
+            class={look.class}
             style={look.style}
             hoverStyle={look.hoverStyle}
             activeStyle={look.activeStyle}

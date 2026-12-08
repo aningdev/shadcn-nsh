@@ -39,14 +39,15 @@ import { disabledFade } from "./lib/feedback";
 import { Icon, IconLabel, type IconSource } from "./lib/icons";
 import { pressTransition } from "./lib/motion";
 import {
+  type PressStretchLook,
   PressStretchContent,
   pressStretch,
   pressStretchControl,
   pressStretchOwnsPress,
   withoutPressTransform,
 } from "./lib/press-stretch";
-import { buttonMaterial, MaterialLayer } from "./lib/surface";
-import { AsText, type Live, read } from "./lib/utils";
+import { buttonMaterial, classCornerStyle, MaterialLayer } from "./lib/surface";
+import { AsText, joinClass, type Live, lookClasses, read } from "./lib/utils";
 import { Spinner } from "./spinner";
 
 // Public components
@@ -141,13 +142,14 @@ export function Button(props: ButtonProps) {
         pressable: () => !props.busy,
         pressing: (on) => pressing.set(on),
       })}
+      class={joinClass(look.class, props.class)}
       busy={props.busy}
       // Busy, it keeps its focus and its look and takes no second press.
       onPress={() => !props.busy && props.onPress?.()}
     >
       <MaterialLayer
         look={() => buttonMaterial(variant(), !!props.selected, !!props.disabled)}
-        corner={() => look.style}
+        corner={() => ({ ...look.corner, ...classCornerStyle(props.class) })}
         uniforms={{ pressLight: stretch.light }}
       />
       <PressStretchContent
@@ -528,9 +530,19 @@ const buttonSizes: Record<ButtonSize, ButtonDimensions> = {
  * of transparency; pressed it sinks by the theme's `press.scale` (none with reduced motion) and
  * shades (a raised button's inner shade, a filled one dims). Keyboard
  * focus: `feedback.focusRing()`. Disabled: half opacity, no hover or press (a filled one on the secondary surface, dimmed with its label). Pair it with
- * `buttonLabel` for the label and `buttonGlyph` for an icon.
+ * `buttonLabel` for the label and `buttonGlyph` for an icon. Its fill, edge, corner, ink and opacity in every
+ * state are `class` (under NSH's state variants), so an app's `class` overrides them; the rest is style.
  */
 export function buttonLook(variant: Live<ButtonVariant> = "secondary", o?: ButtonLookOptions) {
+  return lookAsClasses(
+    buttonStyles(variant, o),
+    () => rounded(buttonCorner(read(o?.size) ?? "default")),
+    () => read(o?.style),
+  );
+}
+
+/** `buttonLook`'s states as styles, before the fill, edge, corner, ink and opacity become classes. */
+function buttonStyles(variant: Live<ButtonVariant> = "secondary", o?: ButtonLookOptions) {
   const v = () => read(variant) ?? "secondary";
   const idle = () => !!read(o?.disabled) || !!read(o?.busy);
   return {
@@ -547,7 +559,6 @@ export function buttonLook(variant: Live<ButtonVariant> = "secondary", o?: Butto
         ...restLook(variant, !!read(o?.selected), !!read(o?.disabled)),
         ...(openFill(o, variant, idle()) ?? {}),
         ...transition(),
-        ...read(o?.style),
       };
     },
     get hoverStyle(): ViewStyle | undefined {
@@ -646,6 +657,11 @@ export interface IconButtonLookOptions {
  * motion). The terminal sizes it to its label.
  */
 export function iconButtonLook(o: IconButtonLookOptions = {}) {
+  return lookAsClasses(iconButtonStyles(o), () => rounded(iconButtonCorner(o)));
+}
+
+/** `iconButtonLook`'s states as styles, before the fill, edge, corner, ink and opacity become classes. */
+function iconButtonStyles(o: IconButtonLookOptions = {}) {
   const raised = () => read(o.variant) === "secondary";
   const outline = () => read(o.variant) === "outline";
   const destructive = () => read(o.variant) === "destructive";
@@ -829,6 +845,54 @@ function stateShade(style: ViewStyle): ViewStyle {
   return { ...style, boxShadow: control("button").shadow };
 }
 
+/**
+ * A look's styles as the props a control wears: the fill, edge, corner, ink and opacity of the
+ * resting, `focus-visible` and `disabled` states as `class` (so an app's `class`, which comes after
+ * it, overrides them), and the rest as style. `hoverStyle` and `activeStyle` stay whole styles: NSH
+ * does not clear a `hover:` or `active:` class on the view the pointer left when the class string
+ * is rebuilt under it (a theme switch), so an app overrides those with `hoverStyle` and
+ * `activeStyle`. `corner` is the corners a material face under the content follows; `extra` is
+ * style the caller adds over the look's resting style.
+ */
+function lookAsClasses(
+  looks: PressStretchLook,
+  corner: () => ViewStyle,
+  extra?: () => ViewStyle | null | undefined,
+) {
+  return {
+    get class(): string {
+      return [
+        lookClasses(looks.style).class,
+        lookClasses(looks.focusVisibleStyle, "focus-visible").class,
+        lookClasses(looks.disabledStyle, "disabled").class,
+      ]
+        .filter(Boolean)
+        .join(" ");
+    },
+    get style(): ViewStyle {
+      return { ...lookClasses(looks.style).style, ...extra?.() };
+    },
+    get hoverStyle(): ViewStyle | undefined {
+      return looks.hoverStyle;
+    },
+    get activeStyle(): ViewStyle | undefined {
+      return looks.activeStyle;
+    },
+    get focusVisibleStyle(): ViewStyle | undefined {
+      return lookClasses(looks.focusVisibleStyle).style;
+    },
+    get disabledStyle(): ViewStyle | undefined {
+      return lookClasses(looks.disabledStyle).style;
+    },
+    get corner(): ViewStyle {
+      return corner();
+    },
+    get hitSlop(): number | undefined {
+      return looks.hitSlop as number | undefined;
+    },
+  };
+}
+
 /** The properties a button's states change, eased over the theme's `motion.state`: the press's
  * sink (Design Guides, "Motion") and the hover's and press's colors. */
 const transition = () => pressTransition("background-color, border-color, box-shadow, opacity");
@@ -847,6 +911,7 @@ const STYLE_KEYS = [
 /** What `stretchButton` reads from the props of the button it wraps. */
 type StretchButtonProps = Pick<
   IconButtonProps,
+  | "class"
   | "disabled"
   | "icon"
   | "accessibilityLabel"
@@ -867,7 +932,14 @@ type StretchButtonProps = Pick<
 /** The styles `stretchButton` wears: those of `iconButtonLook` or `roundButtonLook`. */
 type StretchButtonLook = Pick<
   ReturnType<typeof iconButtonLook>,
-  "style" | "hoverStyle" | "activeStyle" | "focusVisibleStyle" | "disabledStyle" | "hitSlop"
+  | "class"
+  | "corner"
+  | "style"
+  | "hoverStyle"
+  | "activeStyle"
+  | "focusVisibleStyle"
+  | "disabledStyle"
+  | "hitSlop"
 >;
 
 /** The glyph `stretchButton` draws: the size and tint of `iconButtonGlyph` or `roundButtonGlyph`. */
@@ -901,16 +973,21 @@ function stretchButton(
     </>
   );
   return (
-    <BaseButton {...rest} {...pressStretchControl(stretch, props, look)}>
+    <BaseButton
+      {...rest}
+      {...pressStretchControl(stretch, props, look)}
+      class={joinClass(look.class, props.class)}
+    >
       <MaterialLayer
         look={() => material()}
-        corner={() => look.style}
+        corner={() => ({ ...look.corner, ...classCornerStyle(props.class) })}
         uniforms={{ pressLight: stretch.light }}
       />
       <PressStretchContent
         stretch={stretch}
         layout={ICON_CONTENT}
         host={[look.style, props.style ?? null]}
+        hostClass={props.class}
       >
         {content}
       </PressStretchContent>
@@ -1083,6 +1160,16 @@ const roundDiameter = (o?: RoundButtonLookOptions) =>
  * (none with reduced motion).
  */
 function roundButtonLook(
+  variant: Live<RoundButtonVariant> = "default",
+  o: RoundButtonLookOptions = {},
+) {
+  return lookAsClasses(roundButtonStyles(variant, o), () => ({
+    borderRadius: roundDiameter(o) / 2,
+  }));
+}
+
+/** `roundButtonLook`'s states as styles, before the fill, edge, corner, ink and opacity become classes. */
+function roundButtonStyles(
   variant: Live<RoundButtonVariant> = "default",
   o: RoundButtonLookOptions = {},
 ) {

@@ -336,7 +336,7 @@ export function ColorDropper(props: {
       {...rest}
       accessibilityLabel={t("ui.colorPicker.dropper", { name: props.name })}
       {...iconButtonLook()}
-      class={joinClass("disabled:hidden", props.class)}
+      class={joinClass(joinClass(iconButtonLook().class, "disabled:hidden"), props.class)}
       classList={props.classList}
       style={[iconButtonLook().style, props.style ?? null]}
     >
