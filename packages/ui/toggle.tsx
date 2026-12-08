@@ -28,7 +28,7 @@ import { disabledFade } from "./lib/feedback";
 import { joinFieldState } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { Icon, type IconSource } from "./lib/icons";
-import { pressSink, pressTransition } from "./lib/motion";
+import { buttonStateTransition, pressSink } from "./lib/motion";
 import {
   PressStretchContent,
   pressStretch,
@@ -379,7 +379,7 @@ function toggleLook(o?: ToggleLookOptions) {
         flexShrink: terminal ? 0 : undefined,
         paddingHorizontal: o?.text ? dims.pad : 0,
         ...TOGGLE_CONTENT,
-        ...transition(),
+        ...buttonStateTransition(),
         ...read(o?.style),
       };
     },
@@ -459,11 +459,6 @@ function onFill(): ViewStyle {
 
 /** The ink of a toggle's content while on: the selected color, or the text's when the theme names none. */
 const onInk = () => control("button").selected.ink || colors.foreground;
-
-/** The properties a toggle's states change, eased as a button's press
- * (`pressTransition`): the sink (Design Guides, "Motion"), the on fill
- * fading in and out, the hover's. */
-const transition = () => pressTransition("background-color, border-color, box-shadow, opacity");
 
 const dimensions = (o?: ToggleLookOptions) => toggleSizes[read(o?.size) ?? "default"];
 

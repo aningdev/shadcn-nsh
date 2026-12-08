@@ -12,7 +12,7 @@ import {
 import { buttonCorner, colors, rounded, terminal } from "../theme";
 import { disabledClass, focusRingClass, pressedClass } from "./lib/feedback";
 import { ChevronRight, Icon } from "./lib/icons";
-import { pressTransition } from "./lib/motion";
+import { buttonStateTransition } from "./lib/motion";
 import { joinClass, lookClasses } from "./lib/utils";
 
 /** A pagination's variants: `default`, quiet items; `outline`, an edge on each. */
@@ -123,8 +123,7 @@ const pageItem = () =>
 
 /** A `Pagination` item's button state transition. The corners are in the item's `class`
  * (`paginationItemClass`), over the look's `buttonCorner("default")`. */
-const paginationItemStyle = (): TextStyle =>
-  pressTransition("background-color, border-color, box-shadow, opacity") as TextStyle;
+const paginationItemStyle = (): TextStyle => buttonStateTransition() as TextStyle;
 
 // Terminal
 

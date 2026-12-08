@@ -38,7 +38,7 @@ import {
 import type { AnyColorKey } from "../theme";
 import { disabledFade } from "./lib/feedback";
 import { Icon, IconLabel, type IconSource } from "./lib/icons";
-import { pressTransition } from "./lib/motion";
+import { buttonStateTransition } from "./lib/motion";
 import {
   type PressStretchLook,
   PressStretchContent,
@@ -562,7 +562,7 @@ function buttonStyles(variant: Live<ButtonVariant> = "secondary", o?: ButtonLook
         ...BUTTON_CONTENT,
         ...restLook(variant, !!read(o?.selected), !!read(o?.disabled)),
         ...(openFill(o, variant, idle()) ?? {}),
-        ...transition(),
+        ...buttonStateTransition(),
       };
     },
     get hoverStyle(): ViewStyle | undefined {
@@ -688,7 +688,7 @@ function iconButtonStyles(o: IconButtonLookOptions = {}) {
             : outline()
               ? outlineStyle()
               : { borderColor: "transparent", backgroundColor: ghostFill(), boxShadow: "none" }),
-          ...transition(),
+          ...buttonStateTransition(),
         };
       }
       return {
@@ -705,7 +705,7 @@ function iconButtonStyles(o: IconButtonLookOptions = {}) {
         ...(selected
           ? { borderColor: "transparent", boxShadow: "none", ...control("button").selected.style }
           : {}),
-        ...transition(),
+        ...buttonStateTransition(),
       };
     },
     get hoverStyle(): ViewStyle | undefined {
@@ -898,10 +898,6 @@ function lookAsClasses(
     },
   };
 }
-
-/** The properties a button's states change, eased over the theme's `motion.state`: the press's
- * sink (Design Guides, "Motion") and the hover's and press's colors. */
-const transition = () => pressTransition("background-color, border-color, box-shadow, opacity");
 
 /** The style props a look fills: the shell writes each as its own prop, never as a
  * spread object, which is read once and keeps the appearance it was built in. */
@@ -1197,7 +1193,7 @@ function roundButtonStyles(
           : primary()
             ? surface("accent").style
             : secondaryStyle()),
-        ...transition(),
+        ...buttonStateTransition(),
       };
     },
     get hoverStyle(): ViewStyle | undefined {

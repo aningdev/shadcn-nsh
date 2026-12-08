@@ -249,6 +249,9 @@ export function fieldFrame(o: FieldLookOptions | undefined): ViewStyle {
  */
 export function fieldLook(o?: FieldLookOptions) {
   const state: EdgeFocus = o?.focusState ?? "focus-within";
+  // The focus edge's remainder: the same style whether the ring follows the field or what is in it.
+  const focusRest = (): ViewStyle =>
+    terminal ? fieldFocus(o) : (lookClasses(fieldFocus(o), state).rest ?? {});
   return {
     get class(): string {
       const frame = terminal ? fieldEdge(o) : lookClasses(fieldFrame(o)).class;
@@ -275,10 +278,10 @@ export function fieldLook(o?: FieldLookOptions) {
       return { backgroundColor: hoverGround, ...edge };
     },
     get focusStyle(): ViewStyle {
-      return terminal ? fieldFocus(o) : (lookClasses(fieldFocus(o), state).rest ?? {});
+      return focusRest();
     },
     get focusWithinStyle(): ViewStyle {
-      return terminal ? fieldFocus(o) : (lookClasses(fieldFocus(o), state).rest ?? {});
+      return focusRest();
     },
     get disabledStyle(): ViewStyle {
       // A box drawn over to the disabled brushes dims nothing: its fill and its ink are the theme's.
