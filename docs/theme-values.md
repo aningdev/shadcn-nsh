@@ -276,7 +276,7 @@
 | `controls.button.selected.face` | 选中按钮的底面 | `surface(accent)` | `input` | `tint(brand)` | `surface(accent)` | `surface(accent)` |
 | `controls.button.selected.ink` | 选中按钮的前景色 | `primary-foreground` | `foreground` | `brand` | `primary-foreground` | `primary-foreground` |
 | `controls.button.secondary.face` | 次要按钮的底面 | `surface(raised)` | `surface(raised)` | `surface` | `secondary` | `oklch(1 0 0 / 0.702)` / `oklch(1 0 0 / 0.059)` |
-| `controls.button.secondary.edge` | 次要按钮的描边 | `border` | `border` | `none` | `none` | `surface(raised)` |
+| `controls.button.secondary.edge` | 次要按钮的描边 | `border` | `none` | `none` | `none` | `surface(raised)` |
 | `controls.button.outline.face` | 描边按钮的底面 | `none` | `none` | `none` | `none` | `oklch(1 0 0 / 0.702)` / `oklch(1 0 0 / 0.059)` |
 | `controls.button.outline.edge` | 描边按钮的边 | `border` | `border` | `border` | `input` | `surface(raised)` |
 | `controls.button.destructive.edge` | 危险按钮的边 | `destructive/32` | `none` | `none` | `none` | `none` |

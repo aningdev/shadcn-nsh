@@ -158,6 +158,8 @@ export const shadcn = defineTheme({
   controls: {
     button: {
       selected: { face: "input", ink: "foreground" },
+      // shadcn's secondary is a borderless `bg-secondary shadow-xs`.
+      secondary: { edge: "none" },
       destructive: { edge: "none" },
     },
     badge: { corner: "full", field: { corner: 6 } },
