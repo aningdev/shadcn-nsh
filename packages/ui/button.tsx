@@ -150,7 +150,12 @@ export function Button(props: ButtonProps) {
         corner={() => look.style}
         uniforms={{ pressLight: stretch.light }}
       />
-      <PressStretchContent stretch={stretch} layout={BUTTON_CONTENT}>
+      <PressStretchContent
+        stretch={stretch}
+        layout={BUTTON_CONTENT}
+        host={[look.style, props.style ?? null]}
+        hostClass={props.class}
+      >
         {content}
       </PressStretchContent>
     </BaseButton>
@@ -902,7 +907,11 @@ function stretchButton(
         corner={() => look.style}
         uniforms={{ pressLight: stretch.light }}
       />
-      <PressStretchContent stretch={stretch} layout={ICON_CONTENT}>
+      <PressStretchContent
+        stretch={stretch}
+        layout={ICON_CONTENT}
+        host={[look.style, props.style ?? null]}
+      >
         {content}
       </PressStretchContent>
     </BaseButton>

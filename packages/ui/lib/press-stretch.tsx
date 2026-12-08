@@ -367,25 +367,74 @@ export function pressStretchControl(
   };
 }
 
+/** The keys of a region's style that lay out its children, not the region itself. */
+const CONTENT_LAYOUT = [
+  "flexDirection",
+  "flexWrap",
+  "alignItems",
+  "justifyContent",
+  "alignContent",
+  "gap",
+  "rowGap",
+  "columnGap",
+] as const;
+
+/**
+ * The layout of the counter-scale wrapper: it fills the host's content box and lays the children
+ * out as the host's own style does (the last layer that says a key wins), so a row stays a row, a
+ * `flex: 1` child still takes the rest and `justifyContent` still applies with the stretch on.
+ */
+function hostLayout(style: StyleProp<ViewStyle>): ViewStyle {
+  const layout: Record<string, unknown> = { flexGrow: 1, alignSelf: "stretch" };
+  const visit = (part: StyleProp<ViewStyle>) => {
+    if (Array.isArray(part)) for (const item of part) visit(item as StyleProp<ViewStyle>);
+    else if (part && typeof part === "object") {
+      for (const key of CONTENT_LAYOUT) if (key in part) layout[key] = (part as ViewStyle)[key];
+    }
+  };
+  visit(style);
+  return layout as ViewStyle;
+}
+
+/** The classes of a host's `class` that lay out its children: the same keys as `CONTENT_LAYOUT`. */
+const CONTENT_LAYOUT_CLASS =
+  /^(flex-(row|col)(-reverse)?|flex-(wrap|nowrap|wrap-reverse)|items-|justify-|content-|gap-)/;
+
+function hostLayoutClass(value: string | undefined): string | undefined {
+  const layout = value?.split(/\s+/).filter((name) => CONTENT_LAYOUT_CLASS.test(name));
+  return layout?.length ? layout.join(" ") : undefined;
+}
+
 /**
  * A control's content, counter-scaled while the surface stretches so the label keeps its resting
- * size; where the stretch is off it is drawn bare, with no wrapper. `layout` is the row (or
- * column) the label would have been laid out in on its own.
+ * size; where the stretch is off it is drawn bare, with no wrapper. The wrapper is transparent to
+ * layout: it fills the host's content box and carries the host's own layout (`host`, the style
+ * layers the host draws, and `hostClass`), so the children sit where they would with the stretch
+ * off. `layout` is the row (or column) the label is laid out in where the host says nothing.
  */
 export function PressStretchContent(props: {
   /** The stretch to counter-scale for. */
   stretch: PressStretch;
-  /** The content's own layout: direction, alignment and gap. */
+  /** The content's own layout where the host says nothing: direction, alignment and gap. */
   layout?: ViewStyle;
   /** The same layout as classes (`flex-row`, `items-center`, `gap-2`…). */
   layoutClass?: string;
+  /** The style layers the host draws (the look's, then the caller's): its layout keys carry over. */
+  host?: StyleProp<ViewStyle>;
+  /** The host's `class`: its layout classes carry over. */
+  hostClass?: string;
   children?: JSX.Element;
 }) {
   // Read once: the same nodes are drawn inside the counter-scale or bare.
   const content = props.children;
+  const classes = () =>
+    [props.layoutClass, hostLayoutClass(props.hostClass)].filter(Boolean).join(" ") || undefined;
   return (
     <If when={props.stretch.on} else={content}>
-      <View class={props.layoutClass} style={[props.layout ?? null, props.stretch.contentStyle]}>
+      <View
+        class={classes()}
+        style={[props.layout ?? null, hostLayout(props.host), props.stretch.contentStyle]}
+      >
         {content}
       </View>
     </If>

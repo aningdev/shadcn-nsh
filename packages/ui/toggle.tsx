@@ -175,7 +175,12 @@ export function Toggle(props: ToggleProps) {
         corner={() => look.style}
         uniforms={{ pressLight: stretch.light }}
       />
-      <PressStretchContent stretch={stretch} layout={TOGGLE_CONTENT}>
+      <PressStretchContent
+        stretch={stretch}
+        layout={TOGGLE_CONTENT}
+        host={[look.style, props.style ?? null]}
+        hostClass={props.class}
+      >
         {content}
       </PressStretchContent>
     </BaseToggle>

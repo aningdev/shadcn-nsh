@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- **A press-stretch button lays out its content as the button says.** Under a theme that stretches presses (Apple), the counter-scale wrapper of `Button`, `IconButton` and `Toggle` was only as wide as its content and used the look's centred row, so a caller's `justifyContent`, `gap` or `flex: 1` child (the Command trigger's key cap) no longer reached the children. The wrapper now fills the host's content box and carries the host's own layout, as `Pressable` already did; `PressStretchContent` takes `host` and `hostClass`.
+
 ### Changed
 
 - **Mica draws no brand-colour wash.** `fluent-mica/base` and `fluent-mica/alt` laid two radial ellipses of the brand colour over their fill, which showed as a blue patch at the bottom of the WinUI 3 showcase sidebar. Real Mica takes a faint tint from the wallpaper, never a brand glow, so a mica surface is now the plain role background at its `tintAlpha`; the grain that dithered the gradient is gone with it.

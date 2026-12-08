@@ -54,6 +54,19 @@ function App() {
         <Text testID="rowEnd">E</Text>
       </Pressable>
 
+      {/* A Button the caller lays out: a wide row whose middle child takes the rest. */}
+      <Button
+        testID="wide"
+        variant="outline"
+        style={{ width: 300, justifyContent: "flex-start", gap: 8 }}
+      >
+        <Text testID="wideStart">S</Text>
+        <Text testID="wideFill" style={{ flex: 1 }}>
+          Fill
+        </Text>
+        <Text testID="wideEnd">E</Text>
+      </Button>
+
       <Pressable
         testID="rowClass"
         class="flex-row items-center gap-2"
