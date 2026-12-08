@@ -16,7 +16,7 @@ import { fieldLook as fieldWellLook, fieldSize } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { ChevronDown, ChevronUp, Icon, Minus, Plus, type IconNode } from "./lib/icons";
 import { motionClass } from "./lib/motion";
-import { joinClass, type Live } from "./lib/utils";
+import { joinClass, type Live, lookClasses } from "./lib/utils";
 
 /**
  * `nsh/base`'s NumberInput in the look of `numberInputClasses` / `numberInputSteps`. Every base
@@ -52,6 +52,7 @@ export function NumberInput(props: NumberInputProps) {
     "onFocus",
     "onBlur",
     "inputStyle",
+    "inputClass",
     "controlsRight",
     "controlsClass",
     "decrementButtonClass",
@@ -113,6 +114,7 @@ export function NumberInput(props: NumberInputProps) {
       hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
       focusWithinStyle={[look.focusWithinStyle ?? null, props.focusWithinStyle ?? null]}
       disabledStyle={[look.disabledStyle ?? null, props.disabledStyle ?? null]}
+      inputClass={joinClass(numberInputTextClass(), props.inputClass)}
       inputStyle={[numberInputText(), props.inputStyle ?? null]}
       controlsRight={props.controlsRight ?? buttons.controlsRight}
       controlsClass={props.controlsClass ?? buttons.controlsClass}
@@ -208,24 +210,33 @@ function numberInputInvalidClass(): string {
   return terminal ? numberInputInvalidFrame(true) : numberInputInvalidFrame(false);
 }
 
-/** A number input's field (`inputStyle`): the label size, tabular figures; at the end of a terminal's band, as a column of numbers reads. */
+/** A number input's field (`inputStyle`): the label size, tabular figures; at the end of a terminal's band, as a column of numbers reads. Its ink is `numberInputTextClass`. */
 function numberInputText(): InputStyle {
   return {
     flex: 1,
     minWidth: 0,
     paddingHorizontal: 8,
     fontSize: fieldSize.font,
-    color: colors.foreground,
     placeholderColor: colors.mutedForeground,
     fontVariant: ["tabular-nums"],
     ...terminalNumberAlign(),
   };
 }
 
+/** A number input's ink as a class, on the input's own text (`inputClass`), so an app's class restyles it. */
+function numberInputTextClass(): string {
+  return lookClasses({ color: colors.foreground }).class;
+}
+
+/** A step glyph's ink as a class, on the text. */
+function numberStepGlyphClass(): string {
+  return lookClasses({ color: colors.mutedForeground }).class;
+}
+
 /** A step button's glyph: the icon in the muted text color; a terminal's text glyph. */
 function NumberStep(props: { icon: IconNode; size: number }) {
   const glyph = terminalStepGlyph(props.icon);
-  if (glyph) return <Text style={{ color: colors.mutedForeground }}>{glyph}</Text>;
+  if (glyph) return <Text class={numberStepGlyphClass()}>{glyph}</Text>;
   return <Icon icon={props.icon} size={props.size} tint={colors.mutedForeground} />;
 }
 

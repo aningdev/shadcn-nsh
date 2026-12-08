@@ -343,14 +343,16 @@ test("a list's popup pads its rows, and its sheet clears the home indicator", ()
 
 test("a WinUI field is a side color all round with its own bottom, and a 2-point accent with the keys", () => {
   withTheme(winui, () => {
-    const idle = fieldLook().style;
-    const focused = fieldLook({ focused: true }).style;
-    expect(idle.borderWidth).toBe(1);
-    expect(idle.borderBottomColor).toBeDefined();
-    expect(idle.borderBottomColor).not.toBe(idle.borderColor);
-    expect(focused.borderBottomWidth).toBe(2);
-    expect(focused.borderBottomColor).not.toBe(idle.borderBottomColor);
-    expect(focused.borderColor ?? idle.borderColor).toBe(idle.borderColor);
+    // The box is classes: the width and each side's colour are `border-…` classes.
+    const idle = fieldLook().class.split(" ");
+    const focused = fieldLook({ focused: true }).class.split(" ");
+    expect(idle).toContain("border-[1px]");
+    expect(idle).toContain("border-[line]");
+    expect(idle).toContain("border-b-[input]");
+    // With the keys, a 2-point accent on that side alone, and the rest of the edge as it was.
+    expect(focused).toContain("focus-within:border-b-[brand]");
+    expect(focused).toContain("focus-within:border-b-[2px]");
+    expect(focused).toContain("border-[line]");
     // A picker trigger wears the standard button's face: a flat fill with an edge, no bevel inside.
     const face = buttonTriggerFace();
     expect(face.borderBottomColor ?? face.borderTopColor).toBeDefined();

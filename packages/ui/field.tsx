@@ -3,7 +3,7 @@
 import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { split, Text, View } from "nsh";
 
-import { colors, controlHeight, feedback, font, stroke, terminal } from "../theme";
+import { colors, controlHeight, font, stroke, terminal } from "../theme";
 import { disabledStyle } from "./lib/feedback";
 import {
   FieldStateProvider,
@@ -15,6 +15,7 @@ import {
   useLabelPublish,
 } from "./lib/field-state";
 import { controlSize, density, narrowWindow } from "./lib/sizes";
+import { joinClass, lookClasses } from "./lib/utils";
 
 /**
  * How a field lays its label and its control out: `vertical` (the label over
@@ -110,7 +111,7 @@ export function FieldLegend(props: FieldLegendProps) {
   return (
     <Text
       {...rest}
-      class={props.class}
+      class={joinClass(inkClass(colors.foreground), props.class)}
       classList={props.classList}
       style={[fieldFamilyLook().legend(props.variant ?? "legend"), props.style ?? null]}
     >
@@ -218,11 +219,10 @@ export function FieldLabel(props: FieldLabelProps) {
         if (named) pressLabelTarget(named);
         props.onPress?.(event);
       }}
-      class={props.class}
+      class={joinClass(fieldStateClass(colors.foreground, field), props.class)}
       classList={props.classList}
       style={[
         field.horizontal() ? fieldFamilyLook().labelInRow : fieldFamilyLook().title,
-        fieldStateStyle(field),
         props.style ?? null,
       ]}
     >
@@ -237,9 +237,9 @@ export function FieldTitle(props: FieldTitleProps) {
   return (
     <Text
       {...rest}
-      class={props.class}
+      class={joinClass(fieldStateClass(colors.foreground, useFieldState()), props.class)}
       classList={props.classList}
-      style={[fieldFamilyLook().title, fieldStateStyle(useFieldState()), props.style ?? null]}
+      style={[fieldFamilyLook().title, props.style ?? null]}
     >
       {props.children}
     </Text>
@@ -257,9 +257,9 @@ export function FieldDescription(props: FieldDescriptionProps) {
         describe(view);
         if (typeof props.ref === "function") props.ref(view);
       }}
-      class={props.class}
+      class={joinClass(fieldStateClass(colors.mutedForeground, useFieldState()), props.class)}
       classList={props.classList}
-      style={[fieldFamilyLook().description, fieldStateStyle(useFieldState()), props.style ?? null]}
+      style={[fieldFamilyLook().description, props.style ?? null]}
     >
       {props.children}
     </Text>
@@ -275,14 +275,28 @@ export function FieldSeparator(props: FieldSeparatorProps) {
   return (
     <View
       {...rest}
-      class={props.class}
+      class={joinClass(inkClass(colors.mutedForeground), props.class)}
       classList={props.classList}
       style={[fieldFamilyLook().separator, props.style ?? null]}
     >
-      <If when={kids != null} else={<View style={fieldFamilyLook().separatorLine} />}>
-        <View style={fieldFamilyLook().separatorLine} />
+      <If
+        when={kids != null}
+        else={
+          <View
+            style={fieldFamilyLook().separatorLine}
+            class={fieldFamilyLook().separatorLineClass}
+          />
+        }
+      >
+        <View
+          style={fieldFamilyLook().separatorLine}
+          class={fieldFamilyLook().separatorLineClass}
+        />
         <Text style={fieldFamilyLook().separatorText}>{kids}</Text>
-        <View style={fieldFamilyLook().separatorLine} />
+        <View
+          style={fieldFamilyLook().separatorLine}
+          class={fieldFamilyLook().separatorLineClass}
+        />
       </If>
     </View>
   );
@@ -324,7 +338,8 @@ export function FieldError(props: FieldErrorProps) {
           if (typeof props.ref === "function") props.ref(view);
         }}
         role="alert"
-        class={props.class}
+        // The ink on the box, so every line inherits it and the app's class over it wins.
+        class={joinClass(inkClass(colors.destructive), props.class)}
         classList={props.classList}
         // macOS and the web read a `role="alert"` by themselves; TalkBack reads
         // this change through the live region (`docs` of the field page).
@@ -339,35 +354,27 @@ export function FieldError(props: FieldErrorProps) {
 
 // Shared field primitives
 
-/** The field's state a text part wears: the danger tone when invalid, dimmed when disabled. */
-function fieldStateStyle(state?: JoinedFieldState): TextStyle {
-  // No context (a look kept in a `const`) still follows the scheme, as the family's other styles do.
-  if (!state) return {};
-  if (state.invalid()) return { color: colors.destructive };
-  if (state.disabled()) return disabledStyle();
-  return {};
+/** A text part's ink as a class, with no field state to read. */
+function inkClass(color: string): string {
+  return lookClasses({ color }).class;
 }
 
-/** A look's text style that reads the field's state where it is drawn. */
-function fieldStateStyleGetter(
-  make: (state: JoinedFieldState | undefined) => TextStyle,
-): TextStyle {
-  return make(useFieldState());
+/** The ink and fade a field family's text part wears, as classes: the danger tone when the field is
+ * invalid, the part's own colour otherwise, faded to the theme's content opacity while the field is
+ * disabled. A part's `Text` has no disabled state of its own (the field around it has), so the class
+ * is read where the part is drawn and changes with the field. */
+function fieldStateClass(color: string, state?: JoinedFieldState): string {
+  const ink = state?.invalid() ? colors.destructive : color;
+  const fade =
+    state?.disabled() && !state.invalid() ? lookClasses(disabledStyle()).class : undefined;
+  return joinClass(lookClasses({ color: ink }).class, fade) ?? "";
 }
 
 /** The label style a look wears, reading a wrapping field's state when there is one. */
 function fieldStateTextLabel(): TextStyle {
-  const state = useFieldState();
-  const color = state.invalid()
-    ? colors.destructive
-    : state.disabled()
-      ? undefined
-      : colors.foreground;
   return {
     fontSize: controlSize.label,
     fontWeight: font.weight("label"),
-    ...(color ? { color } : {}),
-    ...(state.disabled() && !state.invalid() ? disabledStyle() : {}),
   };
 }
 
@@ -392,6 +399,7 @@ interface FieldFamilyLook {
   readonly description: TextStyle;
   readonly separator: ViewStyle;
   readonly separatorLine: ViewStyle;
+  readonly separatorLineClass: string;
   readonly separatorText: TextStyle;
   readonly error: ViewStyle;
   readonly errorRow: ViewStyle;
@@ -414,14 +422,10 @@ interface FieldFamilyLook {
  */
 function fieldFamilyLook(): FieldFamilyLook {
   // Read where it is drawn, as every part below: a look kept in a `const` follows the scheme.
-  const label = (state?: JoinedFieldState): TextStyle => {
-    // A look kept in a `const` has no field: leave the colour to the text's own role.
-    const ink = state ? (state.invalid() ? colors.destructive : colors.foreground) : undefined;
+  const label = (): TextStyle => {
     return {
       fontSize: controlSize.label,
       fontWeight: font.weight("label"),
-      color: ink ?? colors.foreground,
-      ...(state?.disabled() && !state.invalid() ? disabledStyle() : {}),
     };
   };
   return {
@@ -467,11 +471,9 @@ function fieldFamilyLook(): FieldFamilyLook {
     get labelInRow(): TextStyle {
       return { ...fieldStateTextLabel(), flexShrink: 0 };
     },
-    description: fieldStateStyleGetter((state) => ({
-      fontSize: density.note,
-      color: state?.invalid() ? colors.destructive : colors.mutedForeground,
-      opacity: state?.disabled() ? feedback.disabled.contentOpacity : 1,
-    })),
+    get description(): TextStyle {
+      return { fontSize: density.note };
+    },
     get separator(): ViewStyle {
       return {
         flexDirection: "row",
@@ -481,10 +483,14 @@ function fieldFamilyLook(): FieldFamilyLook {
       };
     },
     get separatorLine(): ViewStyle {
-      return { flexGrow: 1, height: stroke.hairline, backgroundColor: colors.line };
+      return { flexGrow: 1, height: stroke.hairline };
+    },
+    /** The hairline's ink, as a class (`separatorLine` keeps its layout). */
+    get separatorLineClass(): string {
+      return inkClass(colors.line);
     },
     get separatorText(): TextStyle {
-      return { fontSize: density.note, color: colors.mutedForeground };
+      return { fontSize: density.note };
     },
     get error(): ViewStyle {
       return { flexDirection: "column", gap: 2 };
@@ -493,10 +499,10 @@ function fieldFamilyLook(): FieldFamilyLook {
       return { flexDirection: "row", alignItems: "flex-start", gap: 6 };
     },
     get errorText(): TextStyle {
-      return { fontSize: density.note, color: colors.destructive };
+      return { fontSize: density.note };
     },
     get errorMessage(): TextStyle {
-      return { fontSize: density.note, color: colors.destructive, flexShrink: 1, minWidth: 0 };
+      return { fontSize: density.note, flexShrink: 1, minWidth: 0 };
     },
   };
 }
