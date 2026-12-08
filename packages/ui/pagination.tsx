@@ -12,7 +12,7 @@ import {
 import { buttonCorner, colors, rounded, terminal } from "../theme";
 import { disabledClass, focusRingClass, pressedClass } from "./lib/feedback";
 import { ChevronRight, Icon } from "./lib/icons";
-import { motionClass } from "./lib/motion";
+import { pressTransition } from "./lib/motion";
 import { joinClass } from "./lib/utils";
 
 /** A pagination's variants: `default`, quiet items; `outline`, an edge on each. */
@@ -83,7 +83,7 @@ function paginationItemClass(o?: PaginationItemClassOptions): string {
   const width = pointer ? (tight ? "min-w-7" : "min-w-8") : "min-w-11";
   const height = pointer ? (bordered ? "h-10" : "h-8") : "h-11";
   const padding = tight ? "px-1" : bordered ? "px-3" : "px-2";
-  return `${width} ${height} ${padding} ${pageItem()}${bordered ? " border border-border" : ""}`;
+  return `${width} ${height} ${padding} ${pageItem()} border ${bordered ? "border-border selected:bg-accent" : "border-transparent selected:border-border selected:bg-background"}`;
 }
 
 /**
@@ -113,17 +113,20 @@ const pointer = platform.desktop;
  * density: no `iconSize` step is 14/16 (`sm` is 12/16, `md` 16/20). */
 const arrowSize = pointer ? 14 : 16;
 
-/** What every pagination item shares: quiet until hovered, the current page
- * lit as a primary button is, citrus under its dark text (`selected:`), with
- * a color fade (still with reduced motion), the ends dimmed (`disabled:`),
- * the focus ring's outline. */
+/** What every pagination item shares, as shadcn's `PaginationLink` is a button: a ghost one (quiet
+ * until hovered) whose current page takes the outline look (an edge and the page's face,
+ * `selected:`), the ends dimmed (`disabled:`), the focus ring's outline. The label's ink never
+ * changes; the fade is the Button's own (`paginationItemStyle`). */
 const pageItem = () =>
   "flex-row items-center justify-center gap-1 text-sm text-foreground " +
-  `${motionClass("colors")} hover:bg-accent ${pressedClass()} ` +
-  `selected:bg-primary selected:text-primary-foreground ${disabledClass()} ${focusRingClass()}`;
+  `hover:bg-accent ${pressedClass()} ${disabledClass()} ${focusRingClass()}`;
 
 /** A `Pagination` item's button corners (`buttonCorner("default")`). */
-const paginationItemStyle = (): TextStyle => rounded(buttonCorner("default")) as TextStyle;
+const paginationItemStyle = (): TextStyle =>
+  ({
+    ...rounded(buttonCorner("default")),
+    ...pressTransition("background-color, border-color, box-shadow, opacity"),
+  }) as TextStyle;
 
 // Terminal
 
