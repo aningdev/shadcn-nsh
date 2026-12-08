@@ -84,6 +84,7 @@ import {
   type OpenState,
   type Slot,
 } from "./lib/state";
+import { joinClass, lookClasses } from "./lib/utils";
 import { type Live, read } from "./lib/utils";
 
 /** The root: it owns the open flag, the value and the items its parts register. */
@@ -514,7 +515,8 @@ export interface PickerProps {
   chevron?: boolean;
   /** `pickerLook`'s `variant`: the field's well (a select's, a date picker's: the default) or an outline button. */
   variant?: PickerVariant;
-  /** Tailwind classes on the trigger. The look is style, so these stand alone. */
+  /** Tailwind classes on the trigger, after its look: the well's ground is a class, so these paint
+   * it (an outlined trigger's face and a disabled field's face are styles). */
   class?: string;
   /** Tailwind classes toggled on the trigger. */
   classList?: Record<string, boolean | null | undefined>;
@@ -564,7 +566,7 @@ export function Picker(props: PickerProps) {
       activeStyle={look.activeStyle}
       focusVisibleStyle={look.focusVisibleStyle}
       disabledStyle={look.disabledStyle}
-      class={props.class}
+      class={joinClass(look.class, props.class)}
       classList={props.classList}
     >
       <If when={props.icon && !terminal}>
@@ -655,16 +657,24 @@ function outlineFace(): ViewStyle {
 function pickerLook(o?: PickerLookOptions) {
   const invalid = () => !!read(o?.invalid);
   const outline = () => read(o?.variant) === "outline";
+  // A theme that states the ground a field that cannot be used turns over to paints the trigger in
+  // it, edge and all (the surface's own stroke), rather than fading it: that face stays its own.
+  const offFace = () =>
+    read(o?.disabled) && feedback.disabled.replaceFace ? feedback.disabled : null;
   return {
+    // The well's ground is a class, so the app's own `class` paints over it; the button and an
+    // outlined trigger draw their face as a style, and the disabled face is the theme's.
+    get class(): string {
+      if (triggerIsButton() || offFace()) return "";
+      return lookClasses({ backgroundColor: fieldDrawn(control("field")).ground }).class;
+    },
     get style(): ViewStyle {
       const clearSpace = !!read(o?.clearSpace);
       const field = fieldDrawn(control("field"));
       // A trigger that rests as a standard button draws both variants as one.
       const button = triggerIsButton();
       const drawnOutline = outline();
-      // A theme that states the ground a field that cannot be used turns over to paints the trigger
-      // in it, edge and all (the surface's own stroke), rather than fading it.
-      const off = read(o?.disabled) && feedback.disabled.replaceFace ? feedback.disabled : null;
+      const off = offFace();
       return {
         flexDirection: "row",
         alignItems: "center",
@@ -692,7 +702,7 @@ function pickerLook(o?: PickerLookOptions) {
                   : outlineFace()
                 : off
                   ? off.style
-                  : { backgroundColor: field.ground, ...insetShade() }),
+                  : insetShade()),
             }),
         ...(invalid()
           ? button
