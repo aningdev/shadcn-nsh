@@ -12,7 +12,6 @@ import {
   chart,
   colors,
   control,
-  controlHeight,
   fillStyle,
   font,
   surface,
@@ -1062,66 +1061,32 @@ function Palette() {
   const tool = signal("select");
   const zoom = signal(100);
   const at = () => TOOLS.findIndex((t) => t.value === tool());
-  // The selection springs to the tool chosen.
-  const step = controlHeight.md + 2;
-  const y = createAnimatedValue(0);
-  effect(() => {
-    const to = at() * step;
-    void animate(y, to, motion.default);
-  });
   const current = () => TOOLS[at()];
   return (
     <Card title="Tool palette" subtitle="A vertical toolbar: ↑ ↓ move, ← → are left alone">
       <View
         style={{ flexDirection: "row", gap: terminal ? TERMINAL_GAP : 12, alignItems: "stretch" }}
       >
-        {/* A terminal's column of labels lines up at the start; the chosen one is its own band there. */}
         <Toolbar
           axis="vertical"
           accessibilityLabel="Tools"
           style={{ ...track({ vertical: true }), alignSelf: "flex-start", gap: 2 }}
         >
-          <If when={!terminal}>
-            <View
-              style={{
-                pointerEvents: "none",
-                position: "absolute",
-                top: 3,
-                left: 3,
-                width: controlHeight.md,
-                height: controlHeight.md,
-                borderRadius: controlHeight.md / 4 + 1,
-                borderWidth: 1,
-                ...surface("accent").style,
-                transform: [{ translateY: y }],
-              }}
-            />
-          </If>
           <Each of={TOOLS}>
             {(t) => (
-              <Toggle
+              <Mark
+                icon={t().icon}
+                glyph={t().glyph}
+                label={t().label}
+                shortcut={t().key}
                 pressed={tool() === t().value}
                 disabled={t().value === "eraser"}
-                accessibilityLabel={t().label}
-                tooltip={<Tip label={t().label} shortcut={t().key} />}
-                onChange={({ pressed }) => {
-                  if (!pressed) return;
+                onChange={(on) => {
+                  if (!on) return;
                   tool.set(t().value);
                   last.set(`Tool: ${t().label}`);
                 }}
-                // The thumb shows the chosen tool (a terminal's band is the on fill); no hover over it.
-                pressedStyle={terminal ? surface("accent").style : undefined}
-                hoverStyle={
-                  tool() === t().value || t().value === "eraser" ? undefined : feedback.hoverStyle()
-                }
-              >
-                <ToolIcon
-                  icon={t().icon}
-                  glyph={t().glyph}
-                  label={t().label}
-                  tint={tool() === t().value ? colors.foreground : colors.mutedForeground}
-                />
-              </Toggle>
+              />
             )}
           </Each>
           <Rule vertical />
