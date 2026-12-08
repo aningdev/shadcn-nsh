@@ -53,6 +53,8 @@
 
 - **`Calendar`, `DatePicker` and `Table` draw their look as classes, so an app's `class` restyles them.** A weekday's ink, the range band, the preview cover, the header arrows, the month buttons, the date picker's popup, presets, time row and separator, a trigger's well, and a table head's or cell's ink are classes (`lookClasses`), and the app's `class` comes after them, so `<DatePickerTrigger class="bg-destructive" />`, `selected:` on a calendar day and `<TableCell class="text-brand">` now work. `Calendar`'s `itemClass` and the date picker's part classes now join the look's instead of replacing it. `style` still wins over both. A day's square keeps its corner and hairline in style: with a continuous corner curve, a radius set by a class draws the outline a hair differently. A selected `TableRow` is styled through its `selected` prop (with the app's `class` after it): `nsh/base`'s row carries no selected state, so `selected:` does not reach it (#787). Looks are pixel-identical in the six themes, light and dark.
 
+- **A frame's `class` states its corner for the shader in more forms.** `rounded-[0.5rem]` (NSH's rem is 16 points), `rounded-full` and the logical sides (`rounded-s-*`, `rounded-e-*`, `rounded-ss-*`, `-se-`, `-ee-`, `-es-`, read left to right) now reach a surface's corner as the class draws them.
+
 ### Removed
 
 - **The theme package no longer exports internals nothing uses.** `MATERIAL_PRESETS`, `isMaterialPresetId`, `READABLE_TEXT`, `elevationScale` and `gradientCss` are module-private now, and `isDecorativeMaterial` and `DEFAULT_PRESET` (which nothing read) are gone (check an id against `DECORATIVE_MATERIALS`).
