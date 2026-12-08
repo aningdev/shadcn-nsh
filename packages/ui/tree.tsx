@@ -16,7 +16,7 @@ import { disabledClass, focusRingClass, pressedClass } from "./lib/feedback";
 import { ChevronRight, File, Folder, FolderOpen, Icon, type IconSource } from "./lib/icons";
 import { motionClass } from "./lib/motion";
 import { controlSize } from "./lib/sizes";
-import { joinClass } from "./lib/utils";
+import { joinClass, lookClasses } from "./lib/utils";
 
 /** `nsh/base` Tree with row chrome and `TreeRow` by default. */
 export type TreeProps = BaseTreeProps;
@@ -62,8 +62,10 @@ export function TreeRow(props: TreeRowProps) {
       ]}
     >
       <View
-        class={`${motionClass("transform")} group-aria-expanded:rotate-90 rtl:group-aria-expanded:-rotate-90`}
-        style={{ width: 14, height: 14, opacity: props.entry.folder ? 1 : 0 }}
+        class={`${motionClass("transform")} group-aria-expanded:rotate-90 rtl:group-aria-expanded:-rotate-90 ${
+          props.entry.folder ? "" : "opacity-0"
+        }`}
+        style={{ width: 14, height: 14 }}
       >
         <Icon icon={ChevronRight} size={14} tint={colors.mutedForeground} />
       </View>
@@ -88,7 +90,12 @@ export function TreeRow(props: TreeRowProps) {
         {props.entry.label}
       </Text>
       {props.detail ? (
-        <Text style={{ fontSize: controlSize.detail, color: colors.faint }}>{props.detail}</Text>
+        <Text
+          class={lookClasses({ color: colors.faint }).class}
+          style={{ fontSize: controlSize.detail }}
+        >
+          {props.detail}
+        </Text>
       ) : null}
     </View>
   );
@@ -195,7 +202,12 @@ function TerminalTreeRow(props: TreeRowProps) {
         {props.entry.label}
       </Text>
       {props.detail ? (
-        <Text style={{ marginStart: TERMINAL_GAP, color: colors.faint }}>{props.detail}</Text>
+        <Text
+          class={lookClasses({ color: colors.faint }).class}
+          style={{ marginStart: TERMINAL_GAP }}
+        >
+          {props.detail}
+        </Text>
       ) : null}
     </View>
   );

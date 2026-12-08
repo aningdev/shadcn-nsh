@@ -26,8 +26,8 @@ import { alpha, colors, feedback, rounded, stroke, surface, terminal } from "../
 import { disabledStyle } from "./lib/feedback";
 import { ChevronLeft, Icon } from "./lib/icons";
 import { pressTransition } from "./lib/motion";
-import { MaterialLayer } from "./lib/surface";
-import { joinClass, read, type Live } from "./lib/utils";
+import { MaterialLayer, classCornerStyle } from "./lib/surface";
+import { joinClass, lookClasses, read, type Live } from "./lib/utils";
 
 /** `nsh/base`'s Carousel: index, looping and swipes are base's; this adds the look around it. */
 export type CarouselProps = BaseCarouselProps;
@@ -119,7 +119,7 @@ export function CarouselPrevious(props: CarouselPreviousProps) {
     <BasePrevious
       {...rest}
       accessibilityLabel={props.accessibilityLabel ?? t("ui.carousel.previous")}
-      class={props.class}
+      class={joinClass(look.class, props.class)}
       classList={props.classList}
       style={[look.style, props.style ?? null]}
       hoverStyle={[look.hoverStyle, props.hoverStyle ?? null]}
@@ -129,7 +129,10 @@ export function CarouselPrevious(props: CarouselPreviousProps) {
     >
       <MaterialLayer
         look={() => (props.glass ? surface("glass") : null)}
-        corner={() => rounded((props.diameter ?? carouselSizes.arrow) / 2)}
+        corner={() => ({
+          ...rounded((props.diameter ?? carouselSizes.arrow) / 2),
+          ...classCornerStyle(joinClass(look.class, props.class)),
+        })}
       />
       {mergeArrowChild("previous", props.children)}
     </BasePrevious>
@@ -160,7 +163,7 @@ export function CarouselNext(props: CarouselNextProps) {
     <BaseNext
       {...rest}
       accessibilityLabel={props.accessibilityLabel ?? t("ui.carousel.next")}
-      class={props.class}
+      class={joinClass(look.class, props.class)}
       classList={props.classList}
       style={[look.style, props.style ?? null]}
       hoverStyle={[look.hoverStyle, props.hoverStyle ?? null]}
@@ -170,7 +173,10 @@ export function CarouselNext(props: CarouselNextProps) {
     >
       <MaterialLayer
         look={() => (props.glass ? surface("glass") : null)}
-        corner={() => rounded((props.diameter ?? carouselSizes.arrow) / 2)}
+        corner={() => ({
+          ...rounded((props.diameter ?? carouselSizes.arrow) / 2),
+          ...classCornerStyle(joinClass(look.class, props.class)),
+        })}
       />
       {mergeArrowChild("next", props.children)}
     </BaseNext>
@@ -195,7 +201,7 @@ export function CarouselPagination(props: CarouselPaginationProps) {
       class={props.class}
       classList={props.classList}
       style={[look.style, props.style ?? null]}
-      indicatorClass={props.indicatorClass}
+      indicatorClass={joinClass(look.indicatorClass, props.indicatorClass)}
       indicatorStyle={[look.indicatorStyle, props.indicatorStyle ?? null]}
     />
   );
@@ -243,22 +249,29 @@ export function CarouselDot(props: {
   classList?: Record<string, boolean | null | undefined>;
   /** Over the dot's look. */
   style?: StyleProp<ViewStyle>;
+  /** Its test id, in the app's tests. */
+  testID?: string;
 }) {
+  const [, rest] = split(props, ["selected", "class", "classList", "style"]);
   if (terminal) return terminalDot(props);
+  // Its fill and its corner are classes, so the app's restyle them; its size and its fade stay
+  // style.
+  const look = lookClasses({
+    width: carouselSizes.dot,
+    height: carouselSizes.dot,
+    borderRadius: carouselSizes.dot / 2,
+    backgroundColor: alpha(colors.foreground, 0.24),
+    ...fade(),
+  });
   return (
     <View
-      class={joinClass("group-selected:opacity-0 opacity-70 group-hover:opacity-100", props.class)}
+      {...rest}
+      class={joinClass(
+        `group-selected:opacity-0 opacity-70 group-hover:opacity-100 ${look.class}`,
+        props.class,
+      )}
       classList={props.classList}
-      style={[
-        {
-          width: carouselSizes.dot,
-          height: carouselSizes.dot,
-          borderRadius: carouselSizes.dot / 2,
-          backgroundColor: alpha(colors.foreground, 0.24),
-          ...fade(),
-        },
-        props.style ?? null,
-      ]}
+      style={[look.style, props.style ?? null]}
     />
   );
 }
@@ -301,21 +314,29 @@ type LiveArrowOptions = {
  * nothing to move to it fades to 30%. A terminal sizes it to its glyph.
  */
 function carouselArrowLook(o?: LiveArrowOptions) {
+  // Fill, edge and corner as classes, so the app's `class` restyles them; the arrow's box, its
+  // shadow and its glass stay style. Read where the arrow is drawn, so a theme switch redraws it.
+  const look = () => {
+    const diameter = read(o?.diameter) ?? carouselSizes.arrow;
+    return lookClasses({
+      width: diameter,
+      height: diameter,
+      borderRadius: diameter / 2,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: stroke.control,
+      ...(read(o?.glass) ? surface("glass").style : surface("raised").style),
+      ...fade(),
+    });
+  };
   return {
+    get class(): string {
+      return terminal ? "" : look().class;
+    },
     get style(): ViewStyle {
       if (terminal)
         return { alignItems: "center", justifyContent: "center", flexShrink: 0, ...fade() };
-      const diameter = read(o?.diameter) ?? carouselSizes.arrow;
-      return {
-        width: diameter,
-        height: diameter,
-        borderRadius: diameter / 2,
-        alignItems: "center",
-        justifyContent: "center",
-        borderWidth: stroke.control,
-        ...(read(o?.glass) ? surface("glass").style : surface("raised").style),
-        ...fade(),
-      };
+      return look().style ?? {};
     },
     get hoverStyle(): ViewStyle {
       if (feedback.hoverOverlay > 0) {
@@ -330,7 +351,7 @@ function carouselArrowLook(o?: LiveArrowOptions) {
       return feedback.focusRing({ offset: 2 });
     },
     get disabledStyle(): ViewStyle {
-      return disabledStyle();
+      return lookClasses(disabledStyle(), "disabled").style ?? {};
     },
   };
 }
@@ -347,6 +368,15 @@ function carouselPaginationLook() {
       alignItems: "center",
       gap: terminal ? 8 : undefined,
     } satisfies ViewStyle,
+    get indicatorClass(): string {
+      if (terminal) return "";
+      // The pill's fill and corner are classes, so the app's `indicatorClass` restyles it; its
+      // place across the row stays style.
+      return lookClasses({
+        borderRadius: carouselSizes.dot / 2,
+        backgroundColor: colors.primary,
+      }).class;
+    },
     get indicatorStyle(): ViewStyle {
       if (terminal) return { display: "none" };
       const inset = (carouselSizes.hit - carouselSizes.dot) / 2;
@@ -354,8 +384,6 @@ function carouselPaginationLook() {
         top: inset,
         bottom: inset,
         marginHorizontal: 1,
-        borderRadius: carouselSizes.dot / 2,
-        backgroundColor: colors.primary,
       };
     },
   };
@@ -409,15 +437,18 @@ function terminalDot(props: {
   class?: string | null;
   classList?: Record<string, boolean | null | undefined>;
   style?: StyleProp<ViewStyle>;
+  testID?: string;
 }) {
+  const [, rest] = split(props, ["selected", "class", "classList", "style"]);
   return (
     <Text
-      class={joinClass(undefined, props.class)}
+      {...rest}
+      class={joinClass(
+        lookClasses({ color: props.selected ? colors.brand : colors.mutedForeground }).class,
+        props.class,
+      )}
       classList={props.classList}
-      style={[
-        { color: props.selected ? colors.brand : colors.mutedForeground },
-        props.style ?? null,
-      ]}
+      style={props.style ?? null}
     >
       {props.selected ? "●" : "○"}
     </Text>
