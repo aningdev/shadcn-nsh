@@ -498,6 +498,7 @@ test("an entrance with a blur eases the filter in, and none is written where mot
 
 test("a frame's class states its corners: full, rem and arbitrary values, physical and logical sides", () => {
   expect(classCornerStyle("rounded-full")).toEqual({
+    // physical: the shader reads physical corners.
     borderTopLeftRadius: 999,
     borderTopRightRadius: 999,
     borderBottomRightRadius: 999,
@@ -505,6 +506,7 @@ test("a frame's class states its corners: full, rem and arbitrary values, physic
   });
   // NSH's rem is 16 points.
   expect(classCornerStyle("rounded-[0.5rem]")).toEqual({
+    // physical: the shader reads physical corners.
     borderTopLeftRadius: 8,
     borderTopRightRadius: 8,
     borderBottomRightRadius: 8,
@@ -516,6 +518,7 @@ test("a frame's class states its corners: full, rem and arbitrary values, physic
   expect(classCornerStyle("rounded-[wide]")).toBeUndefined();
   // A side over the all-round step: a later class wins corner by corner.
   expect(classCornerStyle("rounded-[0.5rem] rounded-t-[1rem]")).toEqual({
+    // physical: the shader reads physical corners.
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
     borderBottomRightRadius: 8,
@@ -523,16 +526,19 @@ test("a frame's class states its corners: full, rem and arbitrary values, physic
   });
   // Logical sides read as left to right does: start is the left, end the right.
   expect(classCornerStyle("rounded-s-[4px]")).toEqual({
+    // physical: the shader reads physical corners.
     borderTopLeftRadius: 4,
     borderBottomLeftRadius: 4,
   });
   expect(classCornerStyle("rounded-e-full")).toEqual({
+    // physical: the shader reads physical corners.
     borderTopRightRadius: 999,
     borderBottomRightRadius: 999,
   });
   expect(
     classCornerStyle("rounded-ss-[2px] rounded-se-[4px] rounded-ee-[6px] rounded-es-[8px]"),
   ).toEqual({
+    // physical: the shader reads physical corners.
     borderTopLeftRadius: 2,
     borderTopRightRadius: 4,
     borderBottomRightRadius: 6,
@@ -541,6 +547,7 @@ test("a frame's class states its corners: full, rem and arbitrary values, physic
   // A variant states no resting corner, and an unknown value states nothing.
   expect(classCornerStyle("hover:rounded-s-[4px] rounded-s-bogus")).toBeUndefined();
   expect(classCornerStyle("p-2", { "rounded-ee-[8px]": true })).toEqual({
+    // physical: the shader reads physical corners.
     borderBottomRightRadius: 8,
   });
 });
