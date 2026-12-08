@@ -21,11 +21,12 @@ import {
   shape,
   stroke,
   surface,
-  terminal,
   surfaceBorderWidth,
+  terminal,
 } from "../theme";
 import { Icon, PanelLeft } from "./lib/icons";
 import { SurfaceFrame } from "./lib/surface";
+import { joinClass, lookClasses } from "./lib/utils";
 import { tooltipBubble } from "./tooltip";
 
 export type { ColumnVisibility };
@@ -36,7 +37,7 @@ export type SplitViewColumn = "sidebar" | "content" | "detail";
 /** What `SplitView` tells its parts: whether it has a `content` column. */
 const SplitViewContext = context<{ threeColumns: () => boolean } | null>(null);
 
-/** Every prop of `nsh/base`'s SplitView. `style` goes over the look's. */
+/** Every prop of `nsh/base`'s SplitView. `class` and `style` come after the look's. */
 export type SplitViewProps = BaseSplitViewProps;
 
 /**
@@ -46,14 +47,18 @@ export type SplitViewProps = BaseSplitViewProps;
  * (`SplitViewSidebar`, `SplitViewContent`, `SplitViewDetail`).
  */
 export function SplitView(props: SplitViewProps) {
-  const [, rest] = split(props, ["style"]);
+  const [, rest] = split(props, ["class", "style"]);
   const look = splitViewLook;
   // Whether the app passed a content column, without building it: a column's trigger asks while
   // that column is being built.
   const threeColumns = () => "content" in props;
   return (
     <SplitViewContext.Provider value={{ threeColumns }}>
-      <BaseSplitView {...rest} style={[look.root(), props.style ?? null]} />
+      <BaseSplitView
+        {...rest}
+        class={joinClass(lookClasses(look.root()).class, props.class)}
+        style={[lookClasses(look.root()).style, props.style ?? null]}
+      />
     </SplitViewContext.Provider>
   );
 }
@@ -118,9 +123,16 @@ export function SplitViewHeader(props: SplitViewHeaderProps) {
   return (
     <View
       {...rest}
-      class={props.class}
+      class={joinClass(
+        joinClass(
+          lookClasses(look.bar()).class,
+          // The ink on the bar, not the title: the title's own class would beat an app's `text-…`.
+          lookClasses({ color: colors.foreground } as TextStyle).class,
+        ),
+        props.class,
+      )}
       classList={props.classList}
-      style={[look.bar(), props.style ?? null]}
+      style={[lookClasses(look.bar()).style, props.style ?? null]}
     >
       {leading}
       <View
@@ -132,7 +144,9 @@ export function SplitViewHeader(props: SplitViewHeaderProps) {
           paddingHorizontal: leading ? 0 : 4,
         }}
       >
-        <Text style={look.title()}>{props.title ?? ""}</Text>
+        <Text class={lookClasses(look.title()).class} style={lookClasses(look.title()).style}>
+          {props.title ?? ""}
+        </Text>
       </View>
       {trailing}
     </View>
@@ -180,7 +194,7 @@ export function SplitViewTrigger(props: SplitViewTriggerProps) {
   return (
     <View
       {...rest}
-      class={props.class}
+      class={joinClass(lookClasses(look.style()).class, props.class)}
       classList={props.classList}
       onPress={() => {
         props.onPress?.();
@@ -196,7 +210,7 @@ export function SplitViewTrigger(props: SplitViewTriggerProps) {
       hoverStyle={look.hoverStyle()}
       activeStyle={look.activeStyle()}
       focusVisibleStyle={look.focusVisibleStyle()}
-      style={[look.style(), props.style ?? null]}
+      style={[lookClasses(look.style()).style, props.style ?? null]}
     >
       <Icon icon={PanelLeft} size={look.glyph().size} tint={look.glyph().tint} />
     </View>
@@ -222,9 +236,8 @@ const splitViewLook = {
 
 /**
  * A column's page: the sidebar on the window's frame (`surface("chrome")`), the other columns on the
- * page's fill. The frame carries a hairline of its own edge toward the page — but not after the
- * detail column, and not on iOS, which draws the columns' own edges. The page fills the column and
- * shrinks with it.
+ * page's fill. The page itself is `nsh/base`'s, which paints its content over the page view, so the
+ * look states the layout there and the fill on the content view the page draws.
  */
 function splitViewColumnLook(column: SplitViewColumn) {
   const framed = column === "sidebar";
@@ -284,7 +297,6 @@ function splitViewHeaderLook(column: SplitViewColumn = "content") {
       // No type role has this size: a pane title's 15 in both tiers.
       fontSize: 15,
       fontWeight: font.weight("title"),
-      color: colors.foreground,
     }),
   };
 }
@@ -353,13 +365,21 @@ function columnPage(column: SplitViewColumn, props: SplitViewColumnProps) {
           />
         ))
       }
-      style={[look.page(), props.style ?? null]}
+      class={joinClass(lookClasses(look.page()).class, props.class)}
+      style={[lookClasses(look.page()).style, props.style ?? null]}
     >
       {/* The page's own fill stops at the header on the desktop host. The content sits on the
           column's surface, which is what NSH Gallery's column paints under its rows. */}
       <If
         when={column === "sidebar" && platform.desktop}
-        else={<View style={{ flex: 1, backgroundColor: look.page().backgroundColor }}>{kids}</View>}
+        else={
+          <View
+            class={lookClasses({ backgroundColor: look.page().backgroundColor } as ViewStyle).class}
+            style={{ flex: 1 }}
+          >
+            {kids}
+          </View>
+        }
       >
         <SurfaceFrame
           look={surface("chrome")}

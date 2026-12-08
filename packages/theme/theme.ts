@@ -137,6 +137,8 @@ export {
 
 export { animate, follow, motion, type Timing } from "./runtime/motion";
 
+export { windowChrome } from "./runtime/platform-chrome";
+
 export {
   feedback,
   HALO_ALPHA,
