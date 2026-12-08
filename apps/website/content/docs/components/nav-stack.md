@@ -235,7 +235,7 @@ const ask = signal(false);
 
 <AlertDialog
   open={ask()}
-  onOpenChange={({ open }) => ask.set(open)}
+  onOpenChange={(open) => ask.set(open)}
   onAction={({ action }) => {
     ask.set(false);
     if (action === "discard") nav.pop();

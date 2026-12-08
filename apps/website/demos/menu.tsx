@@ -42,9 +42,9 @@ function App() {
   const minimap = signal(false);
   const sort = signal("Name");
   const pinned = signal(false);
-  const changed = (name: string) => (event: { open: boolean; reason: string }) =>
+  const changed = (name: string) => (open: boolean, details: { reason: string }) =>
     reasons.set(
-      [`${name} ${event.open ? "opened" : "closed"} · ${event.reason}`, ...reasons()].slice(0, 8),
+      [`${name} ${open ? "opened" : "closed"} · ${details.reason}`, ...reasons()].slice(0, 8),
     );
   const choose = (what: string) => last.set(what);
 
@@ -66,7 +66,7 @@ function App() {
                 {`sidebar ${sidebar() ? "on" : "off"} · minimap ${minimap() ? "on" : "off"} · hidden files ${hidden() ? "shown" : "hidden"} · by ${sort()} · ${pinned() ? "pinned" : "not pinned"}`}
               </Text>
             </Panel>
-            <Panel title="onOpenChange({ open, reason })" grow>
+            <Panel title="onOpenChange(open, { reason })" grow>
               <View style={{ gap: 2 }}>
                 <Each of={reasons()} key="index">
                   {(line, i) => (
@@ -81,7 +81,7 @@ function App() {
         }
       >
         <View style={{ flexDirection: "row", gap: 8 }}>
-          <Menu onOpenChange={({ open, reason }) => changed("File")({ open, reason })}>
+          <Menu onOpenChange={(open, { reason }) => changed("File")(open, { reason })}>
             <MenuTrigger>File ▾</MenuTrigger>
             <MenuContent margin={8}>
               <MenuItem onSelect={() => choose("New")}>New</MenuItem>
@@ -108,7 +108,7 @@ function App() {
             </MenuContent>
           </Menu>
 
-          <Menu onOpenChange={({ open, reason }) => changed("More")({ open, reason })}>
+          <Menu onOpenChange={(open, { reason }) => changed("More")(open, { reason })}>
             <MenuTrigger variant="ghost" size="icon" icon={Ellipsis} accessibilityLabel="More" />
             <MenuContent margin={8}>
               <MenuItem onSelect={() => choose("Rename")}>Rename</MenuItem>
@@ -118,7 +118,7 @@ function App() {
             </MenuContent>
           </Menu>
 
-          <Menu onOpenChange={({ open, reason }) => changed("View")({ open, reason })}>
+          <Menu onOpenChange={(open, { reason }) => changed("View")(open, { reason })}>
             <MenuTrigger>View ▾</MenuTrigger>
             <MenuContent margin={8}>
               {/* Settings keep the menu open: each shows its new value at once. */}
@@ -167,7 +167,7 @@ function App() {
           </MenuButton>
         </View>
 
-        <ContextMenu onOpenChange={({ open, reason }) => changed("Context")({ open, reason })}>
+        <ContextMenu onOpenChange={(open, { reason }) => changed("Context")(open, { reason })}>
           <ContextMenuTrigger>
             <View
               style={{

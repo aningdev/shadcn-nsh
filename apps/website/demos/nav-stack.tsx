@@ -468,7 +468,7 @@ function App() {
       </NavStack>
       <AlertDialog
         open={ask()}
-        onOpenChange={({ open }) => ask.set(open)}
+        onOpenChange={(open) => ask.set(open)}
         onAction={({ action }) => {
           ask.set(false);
           if (action === "discard") {

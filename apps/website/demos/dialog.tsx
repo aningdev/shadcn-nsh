@@ -35,7 +35,7 @@ function App() {
   const closedByApp = (what: string) => () => log.set(`closed by the app: ${what}`);
   const heard = (open: boolean, reason: string) => {
     if (!open && reason === "closePress") return;
-    log.set(`onOpenChange({ open: ${String(open)}, reason: "${reason}" })`);
+    log.set(`onOpenChange(${String(open)}, { reason: "${reason}" })`);
   };
 
   return (
@@ -49,7 +49,7 @@ function App() {
             <Panel title="open · onCancel">
               <Text style={{ fontSize: 13, color: ui().text }}>{state()}</Text>
             </Panel>
-            <Panel title="onOpenChange({ open, reason }) · onOpen" grow>
+            <Panel title="onOpenChange(open, { reason }) · onOpen" grow>
               <Text style={{ fontSize: 13, fontWeight: "600", color: ui().accent }}>{log()}</Text>
             </Panel>
           </>
@@ -65,7 +65,7 @@ function App() {
         >
           <Dialog
             open={card()}
-            onOpenChange={({ open, reason }) => {
+            onOpenChange={(open, { reason }) => {
               card.set(open);
               heard(open, reason);
             }}
@@ -103,7 +103,7 @@ function App() {
             </DialogContent>
           </Dialog>
 
-          <Dialog open={long()} onOpenChange={({ open }) => long.set(open)}>
+          <Dialog open={long()} onOpenChange={(open) => long.set(open)}>
             <DialogTrigger style={wide() ? undefined : { flex: 1, alignSelf: "stretch" }}>
               Open a long one
             </DialogTrigger>
@@ -139,7 +139,7 @@ function App() {
 
           <Dialog
             open={sheet()}
-            onOpenChange={({ open, reason }) => {
+            onOpenChange={(open, { reason }) => {
               sheet.set(open);
               heard(open, reason);
             }}

@@ -11,6 +11,7 @@ import { ChevronDown, ChevronRight, Icon } from "./icons";
 import { motionClass } from "./motion";
 import { listRow, type ListRowOptions } from "./rows";
 import { controlSize } from "./sizes";
+import { type ChangeDetails } from "./state";
 import { inkClass, lookClasses } from "./utils";
 
 /** Why a disclosure opened or closed: `nsh/base`'s `OpenChangeReason`, under the shared name. */
@@ -23,7 +24,7 @@ export type DisclosureProps = {
   defaultOpen?: boolean;
   children?: JSX.Element;
   /** Told whenever it opens or closes, and why. */
-  onOpenChange?: (event: { open: boolean; reason: DisclosureOpenChangeReason }) => void;
+  onOpenChange?: (open: boolean, details: ChangeDetails<DisclosureOpenChangeReason>) => void;
 };
 
 /** Options of `disclosureTriggerLook`: a row's (`listRow`). */

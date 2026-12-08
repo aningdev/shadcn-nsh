@@ -216,7 +216,7 @@ const apply = () => {
   open.set(false);
 };
 
-<Sheet open={open()} onOpenChange={({ open: next }) => open.set(next)}>
+<Sheet open={open()} onOpenChange={(next) => open.set(next)}>
   <SheetContent
     side={wide() ? "right" : "bottom"}
     footer={
@@ -259,15 +259,15 @@ Every prop of [`nsh/base` Sheet](https://nsh.dev/elements/sheet) passes through 
 
 <!-- api:Sheet -->
 
-| Prop           | Type                                                                | Default |
-| -------------- | ------------------------------------------------------------------- | ------- |
-| `open`         | `boolean \| null`                                                   |         |
-| `defaultOpen`  | `boolean`                                                           |         |
-| `children`     | `JSX.Element`                                                       |         |
-| `onOpenChange` | `(event: { open: boolean; reason: SheetOpenChangeReason }) => void` |         |
-| `onOpen`       | `() => void`                                                        |         |
-| `onClose`      | `() => void`                                                        |         |
-| `onCancel`     | `() => void`                                                        |         |
+| Prop           | Type                                                                     | Default |
+| -------------- | ------------------------------------------------------------------------ | ------- |
+| `open`         | `boolean \| null`                                                        |         |
+| `defaultOpen`  | `boolean`                                                                |         |
+| `children`     | `JSX.Element`                                                            |         |
+| `onOpenChange` | `(open: boolean, details: ChangeDetails<SheetOpenChangeReason>) => void` |         |
+| `onOpen`       | `() => void`                                                             |         |
+| `onClose`      | `() => void`                                                             |         |
+| `onCancel`     | `() => void`                                                             |         |
 
 <!-- /api -->
 

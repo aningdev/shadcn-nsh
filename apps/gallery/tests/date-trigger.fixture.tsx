@@ -8,7 +8,7 @@ function App() {
   const picked = signal<string | null>(null);
   return (
     <View style={{ gap: 8, padding: 12 }}>
-      <DatePicker value={due()} open={open()} onOpenChange={({ open: next }) => open.set(next)}>
+      <DatePicker value={due()} open={open()} onOpenChange={(next) => open.set(next)}>
         <DatePickerTrigger testID="due-date" accessibilityLabel="Due date" />
         <DatePickerContent />
       </DatePicker>

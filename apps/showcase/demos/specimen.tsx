@@ -655,7 +655,7 @@ export function SpecimenDemo() {
               Spring
             </Switch>
           </DemoRow>
-          <Dialog open={glassDialog()} onOpenChange={({ open }) => glassDialog.set(open)}>
+          <Dialog open={glassDialog()} onOpenChange={(open) => glassDialog.set(open)}>
             <DialogContent>
               <DialogTitle>Liquid Glass</DialogTitle>
               <DialogDescription>Modal glass with the theme's dialog spring.</DialogDescription>

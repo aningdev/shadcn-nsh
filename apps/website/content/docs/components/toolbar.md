@@ -305,23 +305,23 @@ Every prop of [`nsh/base` Toolbar](https://nsh.dev/elements/toolbar), `ToolbarGr
 
 <!-- api:ToolbarOverflow -->
 
-| Prop                 | Type                                                               | Default  |
-| -------------------- | ------------------------------------------------------------------ | -------- |
-| `open`               | `boolean \| null`                                                  |          |
-| `defaultOpen`        | `boolean`                                                          |          |
-| `onOpenChange`       | `(event: { open: boolean; reason: MenuOpenChangeReason }) => void` |          |
-| `accessibilityLabel` | `string`                                                           | `"More"` |
-| `label`              | `string`                                                           |          |
-| `tooltip`            | `JSX.Element`                                                      |          |
-| `testID`             | `string`                                                           |          |
-| `class`              | `string`                                                           |          |
-| `classList`          | `Record<string, boolean \| null \| undefined>`                     |          |
-| `disabled`           | `boolean`                                                          |          |
-| `align`              | `"start" \| "center" \| "end"`                                     | `"end"`  |
-| `offset`             | `number`                                                           | `6`      |
-| `margin`             | `number`                                                           | `8`      |
-| `style`              | `StyleProp<ViewStyle>`                                             |          |
-| `children`           | `JSX.Element`                                                      |          |
+| Prop                 | Type                                                                    | Default  |
+| -------------------- | ----------------------------------------------------------------------- | -------- |
+| `open`               | `boolean \| null`                                                       |          |
+| `defaultOpen`        | `boolean`                                                               |          |
+| `onOpenChange`       | `(open: boolean, details: ChangeDetails<MenuOpenChangeReason>) => void` |          |
+| `accessibilityLabel` | `string`                                                                | `"More"` |
+| `label`              | `string`                                                                |          |
+| `tooltip`            | `JSX.Element`                                                           |          |
+| `testID`             | `string`                                                                |          |
+| `class`              | `string`                                                                |          |
+| `classList`          | `Record<string, boolean \| null \| undefined>`                          |          |
+| `disabled`           | `boolean`                                                               |          |
+| `align`              | `"start" \| "center" \| "end"`                                          | `"end"`  |
+| `offset`             | `number`                                                                | `6`      |
+| `margin`             | `number`                                                                | `8`      |
+| `style`              | `StyleProp<ViewStyle>`                                                  |          |
+| `children`           | `JSX.Element`                                                           |          |
 
 <!-- /api -->
 

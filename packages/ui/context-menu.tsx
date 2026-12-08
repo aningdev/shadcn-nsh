@@ -9,11 +9,17 @@ import {
   type OpenChangeReason,
 } from "nsh/base";
 
-import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
+import {
+  createOpenState,
+  createSlot,
+  type OpenState,
+  type Slot,
+  type ChangeDetails,
+} from "./lib/state";
 import { joinClass } from "./lib/utils";
 import { menuPopup } from "./menu";
 
-/** Why a context menu closed (`onOpenChange`'s `reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
+/** Why a context menu closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type ContextMenuOpenChangeReason = OpenChangeReason;
 
 /** The root: it owns whether the menu is open, and the trigger slot. */
@@ -22,7 +28,7 @@ export type ContextMenuProps = {
   defaultOpen?: boolean;
   disabled?: boolean;
   children?: JSX.Element;
-  onOpenChange?: (event: { open: boolean; reason: ContextMenuOpenChangeReason }) => void;
+  onOpenChange?: (open: boolean, details: ChangeDetails<ContextMenuOpenChangeReason>) => void;
   onOpen?: () => void;
   onClose?: () => void;
   onCancel?: () => void;
@@ -48,7 +54,7 @@ export function ContextMenu(props: ContextMenuProps) {
       return props.open;
     },
     defaultOpen: props.defaultOpen,
-    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+    onOpenChange: props.onOpenChange,
   });
   const triggerSlot = createSlot<JSX.Element>();
   return (

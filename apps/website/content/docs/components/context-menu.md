@@ -118,7 +118,7 @@ with it. `ContextMenuLabel` and `ContextMenuSubTrigger` take it as well.
 ### Open change
 
 ```tsx
-<ContextMenu onOpenChange={({ open, reason }) => log(open, reason)}>…</ContextMenu>
+<ContextMenu onOpenChange={(open, { reason }) => log(open, reason)}>…</ContextMenu>
 ```
 
 ## API
@@ -127,7 +127,7 @@ Row and popup looks come from Menu. Items, separators, labels and submenus are r
 
 | Part                 | Props                                                                                                                                                    | Description                                                                                           |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `ContextMenu`        | `open`, `defaultOpen`, `disabled`, `onOpenChange({ open, reason })`, `onOpen`, `onClose`, `onCancel`                                                     | Open state and the trigger slot                                                                       |
+| `ContextMenu`        | `open`, `defaultOpen`, `disabled`, `onOpenChange(open, details)`, `onOpen`, `onClose`, `onCancel`                                                        | Open state and the trigger slot                                                                       |
 | `ContextMenuTrigger` | `children`, and every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                                        | Secondary click or long press; wraps its children in a `View` when it has a look or a name of its own |
 | `ContextMenuContent` | every `nsh/base` ContextMenu prop but open state, `disabled`, `trigger` and the lifecycle callbacks; `offset` (default 4), `popupStyle`, `backdropStyle` | The popup or sheet                                                                                    |
 | `ContextMenuItem` …  | as the Menu counterparts                                                                                                                                 | Rows, labels, separators and submenus                                                                 |
@@ -136,16 +136,16 @@ Row and popup looks come from Menu. Items, separators, labels and submenus are r
 
 <!-- api:ContextMenu -->
 
-| Prop           | Type                                                                      | Default |
-| -------------- | ------------------------------------------------------------------------- | ------- |
-| `open`         | `boolean \| null`                                                         |         |
-| `defaultOpen`  | `boolean`                                                                 |         |
-| `disabled`     | `boolean`                                                                 |         |
-| `children`     | `JSX.Element`                                                             |         |
-| `onOpenChange` | `(event: { open: boolean; reason: ContextMenuOpenChangeReason }) => void` |         |
-| `onOpen`       | `() => void`                                                              |         |
-| `onClose`      | `() => void`                                                              |         |
-| `onCancel`     | `() => void`                                                              |         |
+| Prop           | Type                                                                           | Default |
+| -------------- | ------------------------------------------------------------------------------ | ------- |
+| `open`         | `boolean \| null`                                                              |         |
+| `defaultOpen`  | `boolean`                                                                      |         |
+| `disabled`     | `boolean`                                                                      |         |
+| `children`     | `JSX.Element`                                                                  |         |
+| `onOpenChange` | `(open: boolean, details: ChangeDetails<ContextMenuOpenChangeReason>) => void` |         |
+| `onOpen`       | `() => void`                                                                   |         |
+| `onClose`      | `() => void`                                                                   |         |
+| `onCancel`     | `() => void`                                                                   |         |
 
 <!-- /api -->
 

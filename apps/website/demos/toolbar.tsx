@@ -285,7 +285,7 @@ function App() {
               />
             </ToolbarGroup>
             <ToolbarSeparator />
-            <Menu open={blockOpen()} onOpenChange={({ open }) => blockOpen.set(open)}>
+            <Menu open={blockOpen()} onOpenChange={(open) => blockOpen.set(open)}>
               <MenuTrigger>
                 <Button
                   variant="ghost"
@@ -431,7 +431,7 @@ function App() {
               <ToolbarButton foldable={false}>
                 <Menu
                   open={overflowBlockOpen()}
-                  onOpenChange={({ open }) => overflowBlockOpen.set(open)}
+                  onOpenChange={(open) => overflowBlockOpen.set(open)}
                 >
                   <MenuTrigger>
                     <Button

@@ -292,9 +292,9 @@ function Pinned(props: { log: (line: string) => void }) {
         open={pinned() || hovered()}
         placement="bottom"
         delay={300}
-        onOpenChange={({ open, reason }) => {
+        onOpenChange={(open, details) => {
           hovered.set(open);
-          log(`tooltip ${open ? "shown" : "hidden"} (${reason})`);
+          log(`tooltip ${open ? "shown" : "hidden"} (${details.reason})`);
         }}
       >
         <TooltipTrigger>

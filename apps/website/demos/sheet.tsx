@@ -140,7 +140,7 @@ function App() {
               </Text>
             </Panel>
             <Log
-              title="onOpenChange({ open, reason }) · onCancel"
+              title="onOpenChange(open, { reason }) · onCancel"
               lines={events()}
               minHeight={130}
             />
@@ -266,9 +266,9 @@ function App() {
 
       <Sheet
         open={open()}
-        onOpenChange={({ open: next, reason }) => {
+        onOpenChange={(next, details) => {
           open.set(next);
-          log(`onOpenChange · ${next ? "opened" : "closed"} · ${reason}`);
+          log(`onOpenChange · ${next ? "opened" : "closed"} · ${details.reason}`);
         }}
         onCancel={() => log("onCancel")}
       >
@@ -293,10 +293,10 @@ function App() {
 
       <Sheet
         open={commentsOpen()}
-        onOpenChange={({ open: next, reason }) => {
+        onOpenChange={(next, details) => {
           commentsOpen.set(next);
           if (!next) detent.set("medium");
-          commentLog(`onOpenChange · ${next ? "opened" : "closed"} · ${reason}`);
+          commentLog(`onOpenChange · ${next ? "opened" : "closed"} · ${details.reason}`);
         }}
         onCancel={() => commentLog("onCancel")}
       >
@@ -363,10 +363,10 @@ function App() {
 
       <Sheet
         open={filtersOpen()}
-        onOpenChange={({ open: next, reason }) => {
+        onOpenChange={(next, details) => {
           filtersOpen.set(next);
           if (!next) draft.set(applied());
-          filterLog(`onOpenChange · ${next ? "opened" : "closed"} · ${reason}`);
+          filterLog(`onOpenChange · ${next ? "opened" : "closed"} · ${details.reason}`);
         }}
         onCancel={() => filterLog("onCancel")}
       >

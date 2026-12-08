@@ -75,10 +75,8 @@ function Head(props: { title: string; note?: string }) {
 export function PopoverDemo() {
   const { log, Events } = createEvents("Open a popover");
   const { toast, dismissToast, Toaster } = createToaster();
-  const changed =
-    (name: string) =>
-    ({ open, reason }: { open: boolean; reason: PopoverOpenChangeReason }) =>
-      log(`${name} ${open ? "opened" : "closed"} · ${reason}`);
+  const changed = (name: string) => (open: boolean, details: { reason: PopoverOpenChangeReason }) =>
+    log(`${name} ${open ? "opened" : "closed"} · ${details.reason}`);
 
   return (
     <DemoPage title="Popover">
@@ -95,7 +93,7 @@ export function PopoverDemo() {
 function Share(props: {
   log: (line: string) => void;
   toast: (content: ToastContent) => Promise<string | null>;
-  changed: (name: string) => (event: { open: boolean; reason: PopoverOpenChangeReason }) => void;
+  changed: (name: string) => (open: boolean, details: { reason: PopoverOpenChangeReason }) => void;
 }) {
   const { log, toast, changed } = props;
   const open = signal(false);
@@ -158,9 +156,9 @@ function Share(props: {
         </View>
         <Popover
           open={open()}
-          onOpenChange={(event) => {
-            open.set(event.open);
-            changed("share")(event);
+          onOpenChange={(next, details) => {
+            open.set(next);
+            changed("share")(next, details);
           }}
         >
           <PopoverTrigger>
@@ -285,7 +283,7 @@ function Share(props: {
 
 function Profile(props: {
   log: (line: string) => void;
-  changed: (name: string) => (event: { open: boolean; reason: PopoverOpenChangeReason }) => void;
+  changed: (name: string) => (open: boolean, details: { reason: PopoverOpenChangeReason }) => void;
 }) {
   const { log, changed } = props;
   const open = signal(false);
@@ -301,9 +299,9 @@ function Profile(props: {
         </View>
         <Popover
           open={open()}
-          onOpenChange={(event) => {
-            open.set(event.open);
-            changed("profile")(event);
+          onOpenChange={(next, details) => {
+            open.set(next);
+            changed("profile")(next, details);
           }}
         >
           <PopoverTrigger>
@@ -410,7 +408,7 @@ function Reminder(props: {
   log: (line: string) => void;
   toast: (content: ToastContent) => Promise<string | null>;
   dismissToast: (id?: string) => void;
-  changed: (name: string) => (event: { open: boolean; reason: PopoverOpenChangeReason }) => void;
+  changed: (name: string) => (open: boolean, details: { reason: PopoverOpenChangeReason }) => void;
 }) {
   const { log, toast, dismissToast, changed } = props;
   const open = signal(false);
@@ -438,9 +436,9 @@ function Reminder(props: {
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
         <Popover
           open={open()}
-          onOpenChange={(event) => {
-            open.set(event.open);
-            changed("reminder")(event);
+          onOpenChange={(next, details) => {
+            open.set(next);
+            changed("reminder")(next, details);
           }}
         >
           <PopoverTrigger>
@@ -537,7 +535,7 @@ function Reminder(props: {
 type PopupSide = "top" | "bottom" | "left" | "right";
 
 function Placement(props: {
-  changed: (name: string) => (event: { open: boolean; reason: PopoverOpenChangeReason }) => void;
+  changed: (name: string) => (open: boolean, details: { reason: PopoverOpenChangeReason }) => void;
 }) {
   const { changed } = props;
   const side = signal<PopupSide>("bottom");

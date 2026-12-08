@@ -164,7 +164,7 @@ function App() {
               Open glass dialog
             </Button>
           </View>
-          <Dialog open={glassDialog()} onOpenChange={({ open }) => glassDialog.set(open)}>
+          <Dialog open={glassDialog()} onOpenChange={(open) => glassDialog.set(open)}>
             <DialogContent>
               <DialogTitle>Modal surface</DialogTitle>
               <DialogDescription>

@@ -39,7 +39,7 @@ function App() {
         onChange={({ value }) =>
           stay.set(Array.isArray(value) ? `${value[0] ?? ""}..${value[1] ?? ""}` : "none")
         }
-        onOpenChange={({ open: next }) => open.set(next)}
+        onOpenChange={(next) => open.set(next)}
       >
         <DatePickerTrigger testID="stay-date" accessibilityLabel="Stay" />
         <DatePickerContent
@@ -78,7 +78,7 @@ function App() {
           heldValue.set(rangeText(value));
           held.set(Array.isArray(value) ? [value[0] ?? "", value[1] ?? null] : null);
         }}
-        onOpenChange={({ open: next }) => heldOpen.set(next)}
+        onOpenChange={(next) => heldOpen.set(next)}
       >
         <DatePickerTrigger testID="held-date" accessibilityLabel="Held stay" />
         <DatePickerContent range accessibilityLabel="Held stay dates" />

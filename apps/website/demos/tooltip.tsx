@@ -22,7 +22,7 @@ function Tool(props: {
   placement: "top" | "bottom";
   pinned: boolean;
   onPress: () => void;
-  onOpenChange: (event: { open: boolean; reason: string }) => void;
+  onOpenChange: (open: boolean, details: { reason: string }) => void;
 }) {
   const hovered = signal(false);
   return (
@@ -33,9 +33,9 @@ function Tool(props: {
         offset={8}
         margin={8}
         delay={400}
-        onOpenChange={(event) => {
-          hovered.set(event.open);
-          props.onOpenChange(event);
+        onOpenChange={(next, details) => {
+          hovered.set(next);
+          props.onOpenChange(next, details);
         }}
       >
         <TooltipTrigger>
@@ -57,9 +57,9 @@ function App() {
   const events = signal<string[]>([]);
   const pressed = signal("—");
   const pinned = signal(false);
-  const log = (name: string) => (event: { open: boolean; reason: string }) =>
+  const log = (name: string) => (open: boolean, details: { reason: string }) =>
     events.set(
-      [`${name} ${event.open ? "shown" : "hidden"} · ${event.reason}`, ...events()].slice(0, 6),
+      [`${name} ${open ? "shown" : "hidden"} · ${details.reason}`, ...events()].slice(0, 6),
     );
 
   const tools = (gap: number) => (
@@ -119,7 +119,7 @@ function App() {
   );
 
   const changes = (): JSX.Element => (
-    <Log title="onOpenChange({ open, reason })" lines={events()} minHeight={130} />
+    <Log title="onOpenChange(open, { reason })" lines={events()} minHeight={130} />
   );
 
   return (

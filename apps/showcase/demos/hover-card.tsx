@@ -220,10 +220,8 @@ export function HoverCardDemo() {
   const { log, Events } = createEvents(
     hint("Tap a mention, a link or a ticker", "Rest the pointer on a mention, a link or a ticker"),
   );
-  const changed =
-    (name: string) =>
-    ({ open, reason }: { open: boolean; reason: PopoverOpenChangeReason }) =>
-      log(`${name} ${open ? "opened" : "closed"} · ${reason}`);
+  const changed = (name: string) => (open: boolean, details: { reason: PopoverOpenChangeReason }) =>
+    log(`${name} ${open ? "opened" : "closed"} · ${details.reason}`);
 
   return (
     <DemoPage title="HoverCard">
@@ -241,7 +239,7 @@ function Mention(props: {
   person: Person;
   side?: PopupSide;
   log: (line: string) => void;
-  changed: (name: string) => (event: { open: boolean; reason: PopoverOpenChangeReason }) => void;
+  changed: (name: string) => (open: boolean, details: { reason: PopoverOpenChangeReason }) => void;
 }) {
   const { log, changed } = props;
   const following = signal(false);
@@ -385,7 +383,7 @@ function Comment(props: { author: string; when: string; children: JSX.Element })
 
 function Thread(props: {
   log: (line: string) => void;
-  changed: (name: string) => (event: { open: boolean; reason: PopoverOpenChangeReason }) => void;
+  changed: (name: string) => (open: boolean, details: { reason: PopoverOpenChangeReason }) => void;
 }) {
   const { log, changed } = props;
   return (
@@ -429,7 +427,7 @@ function Preview(props: {
   site: Site;
   label: string;
   log: (line: string) => void;
-  changed: (name: string) => (event: { open: boolean; reason: PopoverOpenChangeReason }) => void;
+  changed: (name: string) => (open: boolean, details: { reason: PopoverOpenChangeReason }) => void;
 }) {
   const { log, changed } = props;
   const site = props.site;
@@ -492,7 +490,7 @@ function Preview(props: {
 
 function Links(props: {
   log: (line: string) => void;
-  changed: (name: string) => (event: { open: boolean; reason: PopoverOpenChangeReason }) => void;
+  changed: (name: string) => (open: boolean, details: { reason: PopoverOpenChangeReason }) => void;
 }) {
   const { log, changed } = props;
   return (
@@ -526,7 +524,7 @@ function Links(props: {
 
 function Ticker(props: {
   quote: Quote;
-  changed: (name: string) => (event: { open: boolean; reason: PopoverOpenChangeReason }) => void;
+  changed: (name: string) => (open: boolean, details: { reason: PopoverOpenChangeReason }) => void;
 }) {
   const { changed } = props;
   const quote = props.quote;
@@ -661,7 +659,7 @@ function Ticker(props: {
 }
 
 function Tickers(props: {
-  changed: (name: string) => (event: { open: boolean; reason: PopoverOpenChangeReason }) => void;
+  changed: (name: string) => (open: boolean, details: { reason: PopoverOpenChangeReason }) => void;
 }) {
   const { changed } = props;
   return (
@@ -682,7 +680,7 @@ function Tickers(props: {
 }
 
 function Delays(props: {
-  changed: (name: string) => (event: { open: boolean; reason: PopoverOpenChangeReason }) => void;
+  changed: (name: string) => (open: boolean, details: { reason: PopoverOpenChangeReason }) => void;
 }) {
   const { changed } = props;
   const open = signal("600");
@@ -773,7 +771,7 @@ function Delays(props: {
 }
 
 function Pinned(props: {
-  changed: (name: string) => (event: { open: boolean; reason: PopoverOpenChangeReason }) => void;
+  changed: (name: string) => (open: boolean, details: { reason: PopoverOpenChangeReason }) => void;
 }) {
   const { changed } = props;
   const open = signal(false);
@@ -784,9 +782,9 @@ function Pinned(props: {
         <Popover
           openOnHover
           open={open() || pinned()}
-          onOpenChange={(event) => {
-            changed("pinned")(event);
-            if (!pinned()) open.set(event.open);
+          onOpenChange={(next, details) => {
+            changed("pinned")(next, details);
+            if (!pinned()) open.set(next);
           }}
         >
           <PopoverTrigger>

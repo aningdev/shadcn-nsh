@@ -17,10 +17,16 @@ import {
   type DisclosurePanelOptions,
 } from "./lib/disclosure";
 import { RowDivider, RowLabel } from "./lib/rows";
-import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
+import {
+  createOpenState,
+  createSlot,
+  type OpenState,
+  type Slot,
+  type ChangeDetails,
+} from "./lib/state";
 import { joinClass } from "./lib/utils";
 
-/** Why a collapsible opened or closed (`onOpenChange`'s `reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
+/** Why a collapsible opened or closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type CollapsibleOpenChangeReason = DisclosureOpenChangeReason;
 
 /**
@@ -34,7 +40,7 @@ export type CollapsibleProps = {
   defaultOpen?: boolean;
   children?: JSX.Element;
   /** Told whenever it opens or closes, and why. */
-  onOpenChange?: (event: { open: boolean; reason: CollapsibleOpenChangeReason }) => void;
+  onOpenChange?: (open: boolean, details: ChangeDetails<CollapsibleOpenChangeReason>) => void;
 };
 
 /** `nsh/base` Collapsible as content. `children` become the revealed panel. */
@@ -94,7 +100,7 @@ export function Collapsible(props: CollapsibleProps) {
       return props.open;
     },
     defaultOpen: props.defaultOpen,
-    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+    onOpenChange: props.onOpenChange,
   });
   const trigger = createSlot<JSX.Element>();
   return (

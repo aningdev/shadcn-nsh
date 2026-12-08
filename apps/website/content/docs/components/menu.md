@@ -174,7 +174,7 @@ trigger, or a sheet. Read it in a getter or a binding — an iPad's window can b
 
 | Part               | Props                                                                                                                        | Description                                                                                                |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `Menu`             | `open`, `defaultOpen`, `onOpenChange({ open, reason })`, `onOpen`, `onClose`, `onCancel`                                     | Open state and the trigger slot                                                                            |
+| `Menu`             | `open`, `defaultOpen`, `onOpenChange(open, details)`, `onOpen`, `onClose`, `onCancel`                                        | Open state and the trigger slot                                                                            |
 | `MenuTrigger`      | every `Button` prop but `children`; `size` adds `"icon"`                                                                     | Registers the trigger; a string child is a `Button`, `size="icon"` a square one, an element is the trigger |
 | `MenuContent`      | every `nsh/base` Menu prop but open state and `trigger`; `minWidth`; defaults bottom / start / 4                             | The popup or sheet                                                                                         |
 | `MenuItem`         | every `nsh/base` MenuItem prop (`destructive` included); `inset`, `icon`, `description`; a string child is the label         | A row                                                                                                      |
@@ -216,15 +216,15 @@ trigger, or a sheet. Read it in a getter or a binding — an iPad's window can b
 
 <!-- api:Menu -->
 
-| Prop           | Type                                                               | Default |
-| -------------- | ------------------------------------------------------------------ | ------- |
-| `open`         | `boolean \| null`                                                  |         |
-| `defaultOpen`  | `boolean`                                                          |         |
-| `children`     | `JSX.Element`                                                      |         |
-| `onOpenChange` | `(event: { open: boolean; reason: MenuOpenChangeReason }) => void` |         |
-| `onOpen`       | `() => void`                                                       |         |
-| `onClose`      | `() => void`                                                       |         |
-| `onCancel`     | `() => void`                                                       |         |
+| Prop           | Type                                                                    | Default |
+| -------------- | ----------------------------------------------------------------------- | ------- |
+| `open`         | `boolean \| null`                                                       |         |
+| `defaultOpen`  | `boolean`                                                               |         |
+| `children`     | `JSX.Element`                                                           |         |
+| `onOpenChange` | `(open: boolean, details: ChangeDetails<MenuOpenChangeReason>) => void` |         |
+| `onOpen`       | `() => void`                                                            |         |
+| `onClose`      | `() => void`                                                            |         |
+| `onCancel`     | `() => void`                                                            |         |
 
 <!-- /api -->
 

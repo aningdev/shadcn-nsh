@@ -555,7 +555,7 @@ function Formatting() {
           </ToolbarButton>
         </ToolbarGroup>
         <ToolbarButton foldable={false}>
-          <Menu onOpenChange={({ open }) => blockOpen.set(open)}>
+          <Menu onOpenChange={(open) => blockOpen.set(open)}>
             <MenuTrigger
               variant="ghost"
               icon={BLOCKS.find((b) => b.value === block())!.icon}
@@ -651,7 +651,7 @@ function Formatting() {
         <ToolbarButton foldable={false}>
           <Popover
             open={linkOpen()}
-            onOpenChange={({ open }) => {
+            onOpenChange={(open) => {
               if (open) draft.set(state().link);
               linkOpen.set(open);
             }}

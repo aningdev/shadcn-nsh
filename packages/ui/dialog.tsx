@@ -36,11 +36,11 @@ import {
 import { Action, type ButtonProps } from "./button";
 import { createBlurEnter } from "./lib/motion";
 import { backdrop, dialogText, dialogTitle } from "./lib/popup";
-import { createOpenState, type OpenState } from "./lib/state";
+import { createOpenState, type OpenState, type ChangeDetails } from "./lib/state";
 import { SurfaceFrame } from "./lib/surface";
 import { AsText, joinClass, lookClasses, pointer } from "./lib/utils";
 
-/** Why a dialog's open state changed (`onOpenChange`'s `reason`): `nsh/base`'s reasons, under this part's name. */
+/** Why a dialog's open state changed (`onOpenChange`'s `details.reason`): `nsh/base`'s reasons, under this part's name. */
 export type DialogOpenChangeReason =
   | Parameters<NonNullable<BaseDialogProps["onOpenChange"]>>[0]["reason"]
   | "closePress";
@@ -51,7 +51,7 @@ export type DialogProps = {
   open?: boolean | null;
   defaultOpen?: boolean;
   children?: JSX.Element;
-  onOpenChange?: (event: { open: boolean; reason: DialogOpenChangeReason }) => void;
+  onOpenChange?: (open: boolean, details: ChangeDetails<DialogOpenChangeReason>) => void;
   onOpen?: () => void;
   onClose?: () => void;
   onCancel?: () => void;
@@ -126,7 +126,7 @@ export function Dialog(props: DialogProps) {
       return props.open;
     },
     defaultOpen: props.defaultOpen,
-    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+    onOpenChange: props.onOpenChange,
   });
   const footer = signal<JSX.Element | null>(null);
   return (

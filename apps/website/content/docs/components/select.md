@@ -192,21 +192,21 @@ The root owns the open flag and the value; `SelectContent` mounts [`nsh/base` Se
 
 <!-- api:Select -->
 
-| Prop           | Type                                                           | Default |
-| -------------- | -------------------------------------------------------------- | ------- |
-| `value`        | `string \| null`                                               |         |
-| `defaultValue` | `string \| null`                                               |         |
-| `open`         | `boolean \| null`                                              |         |
-| `defaultOpen`  | `boolean`                                                      |         |
-| `disabled`     | `boolean`                                                      |         |
-| `cleanable`    | `boolean`                                                      |         |
-| `placeholder`  | `string`                                                       |         |
-| `children`     | `JSX.Element`                                                  |         |
-| `onChange`     | `(event: { value: string \| null }) => void`                   |         |
-| `onOpenChange` | `(event: { open: boolean; reason: OpenChangeReason }) => void` |         |
-| `onOpen`       | `() => void`                                                   |         |
-| `onClose`      | `() => void`                                                   |         |
-| `onCancel`     | `() => void`                                                   |         |
+| Prop           | Type                                                                | Default |
+| -------------- | ------------------------------------------------------------------- | ------- |
+| `value`        | `string \| null`                                                    |         |
+| `defaultValue` | `string \| null`                                                    |         |
+| `open`         | `boolean \| null`                                                   |         |
+| `defaultOpen`  | `boolean`                                                           |         |
+| `disabled`     | `boolean`                                                           |         |
+| `cleanable`    | `boolean`                                                           |         |
+| `placeholder`  | `string`                                                            |         |
+| `children`     | `JSX.Element`                                                       |         |
+| `onChange`     | `(event: { value: string \| null }) => void`                        |         |
+| `onOpenChange` | `(open: boolean, details: ChangeDetails<OpenChangeReason>) => void` |         |
+| `onOpen`       | `() => void`                                                        |         |
+| `onClose`      | `() => void`                                                        |         |
+| `onCancel`     | `() => void`                                                        |         |
 
 <!-- /api -->
 

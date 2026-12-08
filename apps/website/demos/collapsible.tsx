@@ -55,7 +55,7 @@ function App() {
         <View style={sectionSurface({ padded: true })}>
           <Collapsible
             open={storage()}
-            onOpenChange={({ open }) => {
+            onOpenChange={(open) => {
               storage.set(open);
               log(`Storage → ${open ? "open" : "closed"}`);
             }}
@@ -91,7 +91,7 @@ function App() {
 
           <Collapsible
             open={advanced()}
-            onOpenChange={({ open }) => {
+            onOpenChange={(open) => {
               advanced.set(open);
               log(`Advanced → ${open ? "open" : "closed"}`);
             }}
@@ -116,7 +116,7 @@ function App() {
 
           <Collapsible
             open={trash()}
-            onOpenChange={({ open }) => {
+            onOpenChange={(open) => {
               trash.set(open);
               log(`Trash → ${open ? "open" : "closed"}`);
             }}

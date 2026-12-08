@@ -13,10 +13,16 @@ import {
 
 import { type ButtonProps, type ButtonSize, popupTriggerButton } from "./button";
 import { PopIn, popoverSurface } from "./lib/popup";
-import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
+import {
+  createOpenState,
+  createSlot,
+  type OpenState,
+  type Slot,
+  type ChangeDetails,
+} from "./lib/state";
 import { AsText, joinClass, lookClasses } from "./lib/utils";
 
-/** Why a popover closed (`onOpenChange`'s `reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
+/** Why a popover closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type PopoverOpenChangeReason = OpenChangeReason;
 
 /** The root: it owns whether the popover is open, and the trigger slot. */
@@ -25,7 +31,7 @@ export type PopoverProps = {
   open?: boolean | null;
   defaultOpen?: boolean;
   children?: JSX.Element;
-  onOpenChange?: (event: { open: boolean; reason: PopoverOpenChangeReason }) => void;
+  onOpenChange?: (open: boolean, details: ChangeDetails<PopoverOpenChangeReason>) => void;
   /**
    * The pointer resting on the trigger (or keyboard focus staying on it) opens the popover, and
    * moving away closes it; on a touch screen a press opens it.
@@ -126,7 +132,7 @@ export function Popover(props: PopoverProps) {
       return props.open;
     },
     defaultOpen: props.defaultOpen,
-    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+    onOpenChange: props.onOpenChange,
   });
   const trigger = createSlot<JSX.Element>();
   // The trigger registers whether it is disabled; the content reads it when it would open.

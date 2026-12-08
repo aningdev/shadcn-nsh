@@ -60,7 +60,7 @@ function App() {
           </AccordionPanel>
         </AccordionItem>
       </Accordion>
-      <Collapsible open={shown()} onOpenChange={({ open: next }) => shown.set(next)}>
+      <Collapsible open={shown()} onOpenChange={(next) => shown.set(next)}>
         <CollapsibleTrigger disabled={off()}>Collapsible row</CollapsibleTrigger>
         <CollapsibleContent>
           <Text>Collapsible body</Text>

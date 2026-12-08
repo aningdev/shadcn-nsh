@@ -51,7 +51,7 @@ function App() {
       {/* B: opened by the app, not by a trigger, and closable with Escape. */}
       <AlertDialog
         open={open()}
-        onOpenChange={({ open: next }) => open.set(next)}
+        onOpenChange={(next) => open.set(next)}
         onAction={(event) => action.set(event.action ?? "null")}
       >
         <AlertDialogContent closeOnEscape>

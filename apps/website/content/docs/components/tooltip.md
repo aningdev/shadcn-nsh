@@ -142,23 +142,23 @@ part, which draws nothing for the hint's host to wrap.
 
 <!-- api:Tooltip -->
 
-| Prop           | Type                                                                  | Default    |
-| -------------- | --------------------------------------------------------------------- | ---------- |
-| `open`         | `boolean \| null`                                                     |            |
-| `defaultOpen`  | `boolean`                                                             |            |
-| `placement`    | `BaseTooltipProps["placement"]`                                       | `"top"`    |
-| `align`        | `BaseTooltipProps["align"]`                                           | `"center"` |
-| `offset`       | `number`                                                              | `4`        |
-| `margin`       | `number`                                                              | `4`        |
-| `delay`        | `number`                                                              | `500`      |
-| `disabled`     | `boolean`                                                             |            |
-| `style`        | `StyleProp<ViewStyle>`                                                |            |
-| `class`        | `string`                                                              |            |
-| `classList`    | `Record<string, boolean \| null \| undefined>`                        |            |
-| `children`     | `JSX.Element`                                                         |            |
-| `onOpenChange` | `(event: { open: boolean; reason: TooltipOpenChangeReason }) => void` |            |
-| `onOpen`       | `() => void`                                                          |            |
-| `onClose`      | `() => void`                                                          |            |
+| Prop           | Type                                                                       | Default    |
+| -------------- | -------------------------------------------------------------------------- | ---------- |
+| `open`         | `boolean \| null`                                                          |            |
+| `defaultOpen`  | `boolean`                                                                  |            |
+| `placement`    | `BaseTooltipProps["placement"]`                                            | `"top"`    |
+| `align`        | `BaseTooltipProps["align"]`                                                | `"center"` |
+| `offset`       | `number`                                                                   | `4`        |
+| `margin`       | `number`                                                                   | `4`        |
+| `delay`        | `number`                                                                   | `500`      |
+| `disabled`     | `boolean`                                                                  |            |
+| `style`        | `StyleProp<ViewStyle>`                                                     |            |
+| `class`        | `string`                                                                   |            |
+| `classList`    | `Record<string, boolean \| null \| undefined>`                             |            |
+| `children`     | `JSX.Element`                                                              |            |
+| `onOpenChange` | `(open: boolean, details: ChangeDetails<TooltipOpenChangeReason>) => void` |            |
+| `onOpen`       | `() => void`                                                               |            |
+| `onClose`      | `() => void`                                                               |            |
 
 <!-- /api -->
 

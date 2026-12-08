@@ -76,6 +76,7 @@ import {
   createItemRegistry,
   createOpenState,
   createSlot,
+  type ChangeDetails,
   type ItemRegistry,
   type OpenState,
   type Slot,
@@ -90,7 +91,7 @@ import {
   read,
 } from "./lib/utils";
 
-/** Why a combobox's list closed (`onOpenChange`'s `reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
+/** Why a combobox's list closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type ComboboxOpenChangeReason = OpenChangeReason;
 
 /** An option of the list (`items`): `nsh/base`'s `SelectItem`, under this part's name. */
@@ -110,7 +111,7 @@ type ComboboxSharedProps = {
   /** The input's prompt while nothing is chosen. */
   placeholder?: string;
   children?: JSX.Element;
-  onOpenChange?: (event: { open: boolean; reason: ComboboxOpenChangeReason }) => void;
+  onOpenChange?: (open: boolean, details: ChangeDetails<ComboboxOpenChangeReason>) => void;
   onOpen?: () => void;
   onClose?: () => void;
   onCancel?: () => void;
@@ -282,7 +283,7 @@ export function Combobox(props: ComboboxProps) {
       return props.open;
     },
     defaultOpen: props.defaultOpen,
-    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+    onOpenChange: props.onOpenChange,
   });
   const items = createItemRegistry<SelectItemData>([]);
   const trigger = createSlot<JSX.Element>();

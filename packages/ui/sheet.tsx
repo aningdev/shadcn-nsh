@@ -35,14 +35,14 @@ import {
 } from "../theme";
 import { Action, type ButtonProps } from "./button";
 import { backdrop, dialogText, dialogTitle } from "./lib/popup";
-import { createOpenState, type OpenState } from "./lib/state";
+import { createOpenState, type OpenState, type ChangeDetails } from "./lib/state";
 import { classCornerStyle, MaterialLayer } from "./lib/surface";
 import { AsText, joinClass, lookClasses } from "./lib/utils";
 
 /** The edge of the screen a sheet comes from. */
 export type SheetSide = "bottom" | "top" | "left" | "right";
 
-/** Why a sheet closed (`onOpenChange`'s `reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
+/** Why a sheet closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type SheetOpenChangeReason = OpenChangeReason | "closePress";
 
 /** The root: it owns whether the sheet is open, and nothing of how it looks. It draws no view. */
@@ -51,7 +51,7 @@ export type SheetProps = {
   open?: boolean | null;
   defaultOpen?: boolean;
   children?: JSX.Element;
-  onOpenChange?: (event: { open: boolean; reason: SheetOpenChangeReason }) => void;
+  onOpenChange?: (open: boolean, details: ChangeDetails<SheetOpenChangeReason>) => void;
   onOpen?: () => void;
   onClose?: () => void;
   onCancel?: () => void;
@@ -136,7 +136,7 @@ export function Sheet(props: SheetProps) {
       return props.open;
     },
     defaultOpen: props.defaultOpen,
-    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+    onOpenChange: props.onOpenChange,
   });
   // A title's text, so the sheet's dialog can be named by it: `SheetTitle` writes it while the
   // panel's children are made, and `SheetContent` reads it for `accessibilityLabel`.

@@ -355,7 +355,7 @@ function Split(props: Ctx) {
           <ButtonGroupSeparator
             style={done() ? { backgroundColor: alpha(colors.success, 0.3) } : undefined}
           />
-          <Menu open={open()} onOpenChange={({ open: o }) => open.set(o)}>
+          <Menu open={open()} onOpenChange={(o) => open.set(o)}>
             <MenuTrigger>
               <Button
                 variant="default"

@@ -45,7 +45,7 @@ function App() {
       <Combobox
         value={one()}
         onChange={({ value }) => one.set(value)}
-        onOpenChange={({ open }) => frameworkOpen.set(open)}
+        onOpenChange={(open) => frameworkOpen.set(open)}
       >
         <ComboboxTrigger testID="framework" accessibilityLabel="Show frameworks" />
         <ComboboxContent accessibilityLabel="Framework">
@@ -58,7 +58,7 @@ function App() {
         multiple
         value={tags()}
         onChange={({ value }) => tags.set(value)}
-        onOpenChange={({ open }) => tagsOpen.set(open)}
+        onOpenChange={(open) => tagsOpen.set(open)}
       >
         <ComboboxTrigger testID="tags" />
         <ComboboxContent>

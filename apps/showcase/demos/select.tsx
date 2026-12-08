@@ -341,7 +341,7 @@ export function SelectDemo() {
                 sort.set(value);
                 last.set(`Sort by: ${titleOf(SORTS, value)}`);
               }}
-              onOpenChange={({ open }) => sortOpen.set(open)}
+              onOpenChange={(open) => sortOpen.set(open)}
             >
               <SelectTrigger style={{ width: controlWidth() }} />
               <SelectContent accessibilityLabel="Sort by">
@@ -359,7 +359,7 @@ export function SelectDemo() {
                 font.set(value);
                 last.set(value === null ? "Font: cleared" : `Font: ${titleOf(FONTS, value)}`);
               }}
-              onOpenChange={({ open }) => fontOpen.set(open)}
+              onOpenChange={(open) => fontOpen.set(open)}
             >
               <SelectTrigger style={{ width: controlWidth() }} />
               <SelectContent
@@ -449,7 +449,7 @@ export function SelectDemo() {
                   last.set(`Downloads: ${next.title}, ${way()}`);
                 }
               }}
-              onOpenChange={({ open }) => sortDownloadsOpen.set(open)}
+              onOpenChange={(open) => sortDownloadsOpen.set(open)}
             >
               <SelectTrigger variant="outline" style={{ width: 180 }} />
               <SelectContent accessibilityLabel="Sort downloads" minWidth={180}>
@@ -524,7 +524,7 @@ export function SelectDemo() {
               country.set(value);
               last.set(`Country: ${titleOf(COUNTRIES, value)}`);
             }}
-            onOpenChange={({ open }) => countryOpen.set(open)}
+            onOpenChange={(open) => countryOpen.set(open)}
           >
             <SelectTrigger style={{ width: controlWidth() }} lead={<Flag country={chosen()} />} />
             <SelectContent
@@ -619,7 +619,7 @@ export function SelectDemo() {
                 status.set(value);
                 last.set(`Status: ${titleOf(STATUSES, value)}`);
               }}
-              onOpenChange={({ open }) => statusOpen.set(open)}
+              onOpenChange={(open) => statusOpen.set(open)}
             >
               <SelectTrigger
                 style={{ width: controlWidth() }}
@@ -666,7 +666,7 @@ export function SelectDemo() {
                 team.set(value);
                 last.set(`Team: ${titleOf(TEAMS, value)}`);
               }}
-              onOpenChange={({ open }) => teamOpen.set(open)}
+              onOpenChange={(open) => teamOpen.set(open)}
             >
               <SelectTrigger style={{ width: controlWidth() }} invalid={missing()} />
               <SelectContent accessibilityLabel="Team" minWidth={180}>

@@ -29,7 +29,13 @@ import { joinFieldState, useFieldControl, useFieldDescribedBy } from "./lib/fiel
 import { Calendar } from "./lib/icons";
 import { clearButtonLook, listboxPopup, listboxPopupStarting } from "./lib/listbox";
 import { backdrop } from "./lib/popup";
-import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
+import {
+  createOpenState,
+  createSlot,
+  type OpenState,
+  type Slot,
+  type ChangeDetails,
+} from "./lib/state";
 import { type Live, joinClass, lookClasses, read } from "./lib/utils";
 import { Picker, type PickerProps } from "./select";
 
@@ -39,7 +45,7 @@ export type DatePickerEntry = CalendarEntry;
 /** A chosen day, or `null` for none (`value`, `onChange`), from `nsh/base`. */
 export type { DatePickerValue };
 
-/** Why the date picker's list closed (`onOpenChange`'s `reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
+/** Why the date picker's list closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type DatePickerOpenChangeReason = OpenChangeReason;
 
 /** The root: it owns the open flag and the value its parts show. */
@@ -63,7 +69,7 @@ export type DatePickerProps = {
   /** With `range`, the user started one (`[start, null]`); `onChange` reports its end. The popup
    * stays open for it. */
   onChangeStart?: (event: { value: DatePickerValue }) => void;
-  onOpenChange?: (event: { open: boolean; reason: DatePickerOpenChangeReason }) => void;
+  onOpenChange?: (open: boolean, details: ChangeDetails<DatePickerOpenChangeReason>) => void;
   onOpen?: () => void;
   onClose?: () => void;
   onCancel?: () => void;
@@ -130,7 +136,7 @@ export function DatePicker(props: DatePickerProps) {
       return props.open;
     },
     defaultOpen: props.defaultOpen,
-    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+    onOpenChange: props.onOpenChange,
   });
   const trigger = createSlot<JSX.Element>();
   const picked = signal(false);

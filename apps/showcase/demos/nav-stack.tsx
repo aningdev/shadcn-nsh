@@ -831,7 +831,7 @@ function Unsaved(props: { pop: () => void }) {
       </Page>
       <AlertDialog
         open={asking()}
-        onOpenChange={({ open }) => asking.set(open)}
+        onOpenChange={(open) => asking.set(open)}
         onAction={({ action }) => {
           asking.set(false);
           if (action === "discard") props.pop();
@@ -1100,7 +1100,7 @@ function StackedSheet(props: { open: boolean; onClose: () => void }) {
     props.onClose();
   };
   return (
-    <Dialog open={props.open} onOpenChange={({ open }) => !open && done()}>
+    <Dialog open={props.open} onOpenChange={(open) => !open && done()}>
       <DialogContent
         presentation="pageSheet"
         detents={["medium", "large"]}
@@ -1518,7 +1518,7 @@ export function NavStackDemo() {
       <NavStack state={nav} style={{ flex: 1 }}>
         {(route) => (route.name === "index" ? <Index /> : route.page())}
       </NavStack>
-      <Dialog open={shown()} onOpenChange={({ open }) => !open && close()}>
+      <Dialog open={shown()} onOpenChange={(open) => !open && close()}>
         <DialogContent
           presentation={
             sheet() === "pageSheet"
@@ -1547,7 +1547,7 @@ export function NavStackDemo() {
       <Dialog
         open={sheet() === "kept"}
         onCancel={() => cancels.set(cancels() + 1)}
-        onOpenChange={({ open }) => !open && close()}
+        onOpenChange={(open) => !open && close()}
       >
         <DialogContent
           presentation="pageSheet"
@@ -1569,7 +1569,7 @@ export function NavStackDemo() {
       </Dialog>
       {/* A card in the middle of the window over the scrim: the backdrop, Escape and back close
           it. */}
-      <Dialog open={sheet() === "dialog"} onOpenChange={({ open }) => !open && close()}>
+      <Dialog open={sheet() === "dialog"} onOpenChange={(open) => !open && close()}>
         <DialogContent
           animation="fade"
           role="alertdialog"

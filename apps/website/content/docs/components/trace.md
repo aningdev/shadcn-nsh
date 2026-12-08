@@ -71,7 +71,7 @@ A reasoning line counts while the model thinks (`status="running"`: a `Spinner` 
 
 ```tsx
 <Trace>
-  <TraceCollapsible open={open()} onOpenChange={(event) => open.set(event.open)}>
+  <TraceCollapsible open={open()} onOpenChange={(open) => open.set(open)}>
     <TraceCollapsibleTrigger>
       <TraceLine status={thinking() ? "running" : undefined}>
         <TraceIcon>
@@ -91,7 +91,7 @@ A reasoning line counts while the model thinks (`status="running"`: a `Spinner` 
 A call goes `pending` (dimmed), `running`, then done (no status), and opens onto what it did. The result is a [`CodeBlock`](./code-block): a search, a weather lookup and a code run are the same `Trace` with a different body — a list of [`Item`](./item)s, a card, a `CodeBlock` — not a card of their own. Disable the trigger until there is something to show.
 
 ```tsx
-<TraceCollapsible open={open()} onOpenChange={(event) => open.set(event.open)}>
+<TraceCollapsible open={open()} onOpenChange={(open) => open.set(open)}>
   <TraceCollapsibleTrigger disabled={call.state !== "done"}>
     <TraceLine
       status={

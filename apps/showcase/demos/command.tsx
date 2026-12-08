@@ -268,7 +268,7 @@ function Palette() {
           .map((id) => actionOf(id)!.item.label)
           .join(", ")}`}
       />
-      <Dialog open={open()} onOpenChange={({ open: next }) => show(next)}>
+      <Dialog open={open()} onOpenChange={(next) => show(next)}>
         <DialogContent
           backdropStyle={{ backgroundColor: colors.scrim }}
           style={

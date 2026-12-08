@@ -278,7 +278,7 @@ function App() {
               open={langOpen()}
               placeholder="Choose language"
               onChange={({ value: next }) => language.set(next)}
-              onOpenChange={({ open }) => langOpen.set(open)}
+              onOpenChange={(open) => langOpen.set(open)}
             >
               <SelectTrigger>
                 <SelectValue placeholder="Choose language" />
@@ -293,7 +293,7 @@ function App() {
               open={comboOpen()}
               placeholder="Framework"
               onChange={({ value: next }) => frames.set(next)}
-              onOpenChange={({ open }) => comboOpen.set(open)}
+              onOpenChange={(open) => comboOpen.set(open)}
             >
               <ComboboxTrigger />
               <ComboboxContent accessibilityLabel="Framework">

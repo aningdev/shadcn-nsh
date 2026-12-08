@@ -199,7 +199,7 @@ without one.
 ```tsx
 const open = signal(false);
 
-<AlertDialog open={open()} onOpenChange={({ open: next }) => open.set(next)}>
+<AlertDialog open={open()} onOpenChange={(next) => open.set(next)}>
   …
 </AlertDialog>;
 ```
@@ -213,7 +213,7 @@ rebuilds its children does — stacks nothing, and the answer belongs to the app
 
 | Part                     | Props                                                                                                                                                                | Description                                                                                                 |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `AlertDialog`            | `open`, `defaultOpen`, `onOpenChange({ open, reason })`, `onAction({ action, value })`                                                                               | The root: owns the open state and the text its parts registered.                                            |
+| `AlertDialog`            | `open`, `defaultOpen`, `onOpenChange(open, details)`, `onAction({ action, value })`                                                                                  | The root: owns the open state and the text its parts registered.                                            |
 | `AlertDialogTrigger`     | a `Button`'s props without `onPress` (`children`, `variant`, `size`, `icon`, `pending`, `disabled`, `class`, `classList`, `style`, `testID`, the accessibility ones) | The press that opens it; a string child is a `Button`, `variant` picking its look (`secondary` by default). |
 | `AlertDialogContent`     | `presentation`, `closeOnEscape`, `closeOnBackdropPress`, `input` — the rest of `AlertDialogOptions`                                                                  | The parts the box shows, and the `AlertDialog.show` call when the root opens.                               |
 | `AlertDialogTitle`       | `children` (a string)                                                                                                                                                | The heading.                                                                                                |
@@ -237,13 +237,13 @@ rebuilds its children does — stacks nothing, and the answer belongs to the app
 
 <!-- api:AlertDialog -->
 
-| Prop           | Type                                                                      | Default |
-| -------------- | ------------------------------------------------------------------------- | ------- |
-| `open`         | `boolean \| null`                                                         |         |
-| `defaultOpen`  | `boolean`                                                                 |         |
-| `children`     | `JSX.Element`                                                             |         |
-| `onOpenChange` | `(event: { open: boolean; reason: AlertDialogOpenChangeReason }) => void` |         |
-| `onAction`     | `(event: { action: string \| null; value: string \| null }) => void`      |         |
+| Prop           | Type                                                                           | Default |
+| -------------- | ------------------------------------------------------------------------------ | ------- |
+| `open`         | `boolean \| null`                                                              |         |
+| `defaultOpen`  | `boolean`                                                                      |         |
+| `children`     | `JSX.Element`                                                                  |         |
+| `onOpenChange` | `(open: boolean, details: ChangeDetails<AlertDialogOpenChangeReason>) => void` |         |
+| `onAction`     | `(event: { action: string \| null; value: string \| null }) => void`           |         |
 
 <!-- /api -->
 

@@ -171,7 +171,7 @@ const APPEARANCES: { id: Appearance; label: string }[] = [
 function SettingsMenu(props: { bar?: boolean }) {
   const open = signal(false);
   return (
-    <Menu open={open()} onOpenChange={({ open: next }) => open.set(next)}>
+    <Menu open={open()} onOpenChange={(next) => open.set(next)}>
       <MenuTrigger>
         {props.bar ? (
           <View

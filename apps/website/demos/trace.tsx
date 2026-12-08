@@ -58,7 +58,7 @@ function App() {
           <Trace>
             <TraceCollapsible
               open={turn.reasoningOpen()}
-              onOpenChange={(event) => turn.setReasoningOpen(event.open)}
+              onOpenChange={(open) => turn.setReasoningOpen(open)}
             >
               <TraceCollapsibleTrigger>
                 <TraceLine status={thinking() ? "running" : undefined}>
@@ -78,7 +78,7 @@ function App() {
           <Trace>
             <TraceCollapsible
               open={turn.toolOpen() && toolReady()}
-              onOpenChange={(event) => turn.setToolOpen(event.open)}
+              onOpenChange={(open) => turn.setToolOpen(open)}
             >
               <TraceCollapsibleTrigger disabled={!toolReady()}>
                 <TraceLine status={toolStatus()}>

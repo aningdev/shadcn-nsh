@@ -58,7 +58,7 @@ const put = (emoji: string, base: string) => {
 
 <InputGroup>
   <InputGroupAddon align="inline-start">
-    <Popover open={picking()} onOpenChange={({ open }) => picking.set(open)}>
+    <Popover open={picking()} onOpenChange={(open) => picking.set(open)}>
       <PopoverTrigger>
         <InputGroupButton size="icon-sm" variant="ghost" accessibilityLabel="Emoji">
           <Icon icon={Smile} size={16} tint={colors.mutedForeground} />

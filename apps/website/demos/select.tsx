@@ -92,9 +92,9 @@ function App() {
   const log = (line: string) => events.set([line, ...events()].slice(0, 8));
   const opened =
     (name: string, set: (next: boolean) => void) =>
-    ({ open, reason }: { open: boolean; reason: string }) => {
+    (open: boolean, details: { reason: string }) => {
       set(open);
-      log(`${name} ${open ? "opened" : "closed"} · ${reason}`);
+      log(`${name} ${open ? "opened" : "closed"} · ${details.reason}`);
     };
 
   return (

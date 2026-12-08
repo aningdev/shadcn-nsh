@@ -351,7 +351,7 @@ function App() {
                 align="block-end"
                 style={{ paddingHorizontal: 0, paddingBottom: 0, gap: 8 }}
               >
-                <Popover open={attaching()} onOpenChange={({ open }) => attaching.set(open)}>
+                <Popover open={attaching()} onOpenChange={(open) => attaching.set(open)}>
                   <PopoverTrigger>
                     <RoundButton
                       variant="secondary"

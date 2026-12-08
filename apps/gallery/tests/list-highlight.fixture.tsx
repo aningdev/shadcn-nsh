@@ -47,7 +47,7 @@ function App() {
           <ComboboxItem value="vue">Vue</ComboboxItem>
         </ComboboxContent>
       </Combobox>
-      <Dialog open={open()} onOpenChange={({ open: next }) => open.set(next)}>
+      <Dialog open={open()} onOpenChange={(next) => open.set(next)}>
         <DialogTrigger>Open palette dialog</DialogTrigger>
         <DialogContent
           testID="palette-dialog"

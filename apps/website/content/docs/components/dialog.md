@@ -155,7 +155,7 @@ Escape, a backdrop press and a downward swipe close the dialog; turn any of them
 `open` owns the state; `onOpenChange` reports the next one and why.
 
 ```tsx
-<Dialog open={open()} onOpenChange={({ open: next }) => setOpen(next)}>
+<Dialog open={open()} onOpenChange={(next) => setOpen(next)}>
   …
 </Dialog>
 ```
@@ -166,7 +166,7 @@ Escape, a backdrop press and a downward swipe close the dialog; turn any of them
 
 | Part                | Props                                                                                                                                                                                                      | Description                                                    |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| `Dialog`            | `open`, `defaultOpen`, `onOpenChange({ open, reason })`, `onOpen`, `onClose`, `onCancel`                                                                                                                   | Open state                                                     |
+| `Dialog`            | `open`, `defaultOpen`, `onOpenChange(open, details)`, `onOpen`, `onClose`, `onCancel`                                                                                                                      | Open state                                                     |
 | `DialogTrigger`     | a `Button`'s props (`children`, `variant`, `size`, `icon`, `pending`, `disabled`, `class`, `classList`, `style`, `testID`, the accessibility ones)                                                         | What opens the dialog                                          |
 | `DialogContent`     | `width`, `scroll`, every `nsh/base` Dialog prop (`presentation`); `class` and `style` over the card (or over `dialogPage` when the system presents it), `backdropClass` and `backdropStyle` over the scrim | The card                                                       |
 | `DialogTitle`       | `children`; a string takes `dialogTitle`, and every `Text` prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                                                          | The card's title, a heading at level 2                         |
@@ -178,15 +178,15 @@ Escape, a backdrop press and a downward swipe close the dialog; turn any of them
 
 <!-- api:Dialog -->
 
-| Prop           | Type                                                                 | Default |
-| -------------- | -------------------------------------------------------------------- | ------- |
-| `open`         | `boolean \| null`                                                    |         |
-| `defaultOpen`  | `boolean`                                                            |         |
-| `children`     | `JSX.Element`                                                        |         |
-| `onOpenChange` | `(event: { open: boolean; reason: DialogOpenChangeReason }) => void` |         |
-| `onOpen`       | `() => void`                                                         |         |
-| `onClose`      | `() => void`                                                         |         |
-| `onCancel`     | `() => void`                                                         |         |
+| Prop           | Type                                                                      | Default |
+| -------------- | ------------------------------------------------------------------------- | ------- |
+| `open`         | `boolean \| null`                                                         |         |
+| `defaultOpen`  | `boolean`                                                                 |         |
+| `children`     | `JSX.Element`                                                             |         |
+| `onOpenChange` | `(open: boolean, details: ChangeDetails<DialogOpenChangeReason>) => void` |         |
+| `onOpen`       | `() => void`                                                              |         |
+| `onClose`      | `() => void`                                                              |         |
+| `onCancel`     | `() => void`                                                              |         |
 
 <!-- /api -->
 

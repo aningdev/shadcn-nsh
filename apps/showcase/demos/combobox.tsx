@@ -403,7 +403,7 @@ export function ComboboxDemo() {
               }
               setLabels(value);
             }}
-            onOpenChange={({ open }) => {
+            onOpenChange={(open) => {
               if (!open) query.set("");
             }}
           >

@@ -167,18 +167,18 @@ The root owns the open flag; `PopoverContent` mounts [`nsh/base` Popover](https:
 
 <!-- api:Popover -->
 
-| Prop           | Type                                                                  | Default |
-| -------------- | --------------------------------------------------------------------- | ------- |
-| `open`         | `boolean \| null`                                                     |         |
-| `defaultOpen`  | `boolean`                                                             |         |
-| `children`     | `JSX.Element`                                                         |         |
-| `onOpenChange` | `(event: { open: boolean; reason: PopoverOpenChangeReason }) => void` |         |
-| `openOnHover`  | `boolean`                                                             | `false` |
-| `openDelay`    | `number`                                                              | `600`   |
-| `closeDelay`   | `number`                                                              | `300`   |
-| `onOpen`       | `() => void`                                                          |         |
-| `onClose`      | `() => void`                                                          |         |
-| `onCancel`     | `() => void`                                                          |         |
+| Prop           | Type                                                                       | Default |
+| -------------- | -------------------------------------------------------------------------- | ------- |
+| `open`         | `boolean \| null`                                                          |         |
+| `defaultOpen`  | `boolean`                                                                  |         |
+| `children`     | `JSX.Element`                                                              |         |
+| `onOpenChange` | `(open: boolean, details: ChangeDetails<PopoverOpenChangeReason>) => void` |         |
+| `openOnHover`  | `boolean`                                                                  | `false` |
+| `openDelay`    | `number`                                                                   | `600`   |
+| `closeDelay`   | `number`                                                                   | `300`   |
+| `onOpen`       | `() => void`                                                               |         |
+| `onClose`      | `() => void`                                                               |         |
+| `onCancel`     | `() => void`                                                               |         |
 
 <!-- /api -->
 

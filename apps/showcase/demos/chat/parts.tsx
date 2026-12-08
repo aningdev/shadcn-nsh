@@ -220,7 +220,7 @@ export function ToolCard(props: { tool: Tool }) {
     <Trace>
       <TraceCollapsible
         open={ready() && (pressed() ?? true)}
-        onOpenChange={(event) => pressed.set(event.open)}
+        onOpenChange={(open) => pressed.set(open)}
       >
         <TraceCollapsibleTrigger disabled={!ready()}>
           <TraceLine status={status()}>

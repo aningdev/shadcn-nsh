@@ -138,7 +138,7 @@ function App() {
                   <Text style={{ flex: 1, fontSize: 13, color: ui().muted }}>{alert.detail}</Text>
                   <AlertDialog
                     open={open() === alert.id}
-                    onOpenChange={({ open: next }) => {
+                    onOpenChange={(next) => {
                       if (next) opened(alert.id);
                       else if (open() === alert.id) open.set(null);
                     }}
@@ -177,7 +177,7 @@ function App() {
                 </View>
                 <AlertDialog
                   open={open() === alert.id}
-                  onOpenChange={({ open: next }) => {
+                  onOpenChange={(next) => {
                     if (next) opened(alert.id);
                     else if (open() === alert.id) open.set(null);
                   }}

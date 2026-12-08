@@ -17,7 +17,7 @@ import { t } from "nsh/i18n";
 
 import { stroke, terminal, TERMINAL_GAP } from "../theme";
 import { Ellipsis, Icon } from "./lib/icons";
-import { createOpenState } from "./lib/state";
+import { createOpenState, type ChangeDetails } from "./lib/state";
 import { toolbarTrack } from "./lib/surface";
 import { joinClass, lookClasses } from "./lib/utils";
 import {
@@ -77,7 +77,7 @@ export type ToolbarOverflowProps = {
   /** Uncontrolled initial open state. */
   defaultOpen?: boolean;
   /** Called when the overflow menu opens or closes. */
-  onOpenChange?: (event: { open: boolean; reason: MenuOpenChangeReason }) => void;
+  onOpenChange?: (open: boolean, details: ChangeDetails<MenuOpenChangeReason>) => void;
   /** Screen-reader name of the "⋯" trigger (default `"More"`).
    * @default "More"
    */
@@ -329,7 +329,7 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
       return props.open;
     },
     defaultOpen: props.defaultOpen,
-    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+    onOpenChange: props.onOpenChange,
   });
   // Read once, here in the body: the permanent items a parent appends after the folded ones. What
   // says whether there are any is the value (not the key's presence), and the same value is what
@@ -347,7 +347,7 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
       <Menu
         {...rest}
         open={state.open()}
-        onOpenChange={({ open, reason }) => state.setOpen(open, { reason })}
+        onOpenChange={(open, { reason }) => state.setOpen(open, { reason })}
       >
         <MenuTrigger>
           {/* `default` is the width the folding budget reserves (`toggleSizes.default.side`): the

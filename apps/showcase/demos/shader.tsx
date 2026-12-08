@@ -646,7 +646,7 @@ function Pages() {
         >
           {renderPage}
         </NavStack>
-        <Dialog open={open()} onOpenChange={({ open: next }) => open.set(next)}>
+        <Dialog open={open()} onOpenChange={(next) => open.set(next)}>
           <DialogContent
             width={300}
             scroll={false}

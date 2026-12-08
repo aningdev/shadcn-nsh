@@ -12,11 +12,17 @@ import {
 
 import { alpha, font, rounded, shape, surface, surfaceBorderWidth } from "../theme";
 import { Button, type ButtonProps } from "./button";
-import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
+import {
+  createOpenState,
+  createSlot,
+  type OpenState,
+  type Slot,
+  type ChangeDetails,
+} from "./lib/state";
 import { MaterialLayer } from "./lib/surface";
 import { AsText, joinClass, lookClasses } from "./lib/utils";
 
-/** Why a tooltip closed (`onOpenChange`'s `reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
+/** Why a tooltip closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type TooltipOpenChangeReason = OpenChangeReason;
 
 /**
@@ -63,7 +69,7 @@ export type TooltipProps = {
   /** Tailwind classes toggled on that host. */
   classList?: Record<string, boolean | null | undefined>;
   children?: JSX.Element;
-  onOpenChange?: (event: { open: boolean; reason: TooltipOpenChangeReason }) => void;
+  onOpenChange?: (open: boolean, details: ChangeDetails<TooltipOpenChangeReason>) => void;
   onOpen?: () => void;
   onClose?: () => void;
 };
@@ -111,7 +117,7 @@ export function Tooltip(props: TooltipProps) {
       return props.open;
     },
     defaultOpen: props.defaultOpen,
-    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+    onOpenChange: props.onOpenChange,
   });
   const trigger = createSlot<JSX.Element>();
   const content = createSlot<TooltipContentProps>();

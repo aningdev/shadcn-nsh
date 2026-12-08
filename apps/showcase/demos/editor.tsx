@@ -631,7 +631,7 @@ function EditorToolbar() {
         paddingHorizontal: 6,
       }}
     >
-      <Menu onOpenChange={({ open }) => m.setMenuOpen(open ? "language" : null)}>
+      <Menu onOpenChange={(open) => m.setMenuOpen(open ? "language" : null)}>
         <MenuTrigger variant="ghost" size="sm" icon={Code} accessibilityLabel="Language">
           {LANGUAGES.find((item) => item.value === m.language())!.label}
         </MenuTrigger>
@@ -658,7 +658,7 @@ function EditorToolbar() {
         onPress={() => (m.finding() ? m.closeFind() : m.openFind())}
         icon={Search}
       />
-      <Menu onOpenChange={({ open }) => m.setMenuOpen(open ? "options" : null)}>
+      <Menu onOpenChange={(open) => m.setMenuOpen(open ? "options" : null)}>
         <MenuTrigger
           variant="ghost"
           size="icon"

@@ -141,7 +141,7 @@ function App() {
               <InputGroupAddon align="inline-start">
                 <Popover
                   open={picking() === "draft"}
-                  onOpenChange={({ open }) => {
+                  onOpenChange={(open) => {
                     picking.set(open ? "draft" : null);
                     log(open ? "Picker opened" : "Picker closed");
                   }}
@@ -258,7 +258,7 @@ function App() {
                 />
                 <Popover
                   open={picking() === "reactions"}
-                  onOpenChange={({ open }) => {
+                  onOpenChange={(open) => {
                     picking.set(open ? "reactions" : null);
                     log(open ? "Picker opened" : "Picker closed");
                   }}

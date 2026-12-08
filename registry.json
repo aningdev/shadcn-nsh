@@ -573,7 +573,7 @@
       "title": "Disclosure",
       "description": "The disclosure row and panel shared by `Accordion` and `Collapsible`.",
       "dependencies": [],
-      "registryDependencies": ["icons", "motion", "rows", "sizes", "theme", "utils"],
+      "registryDependencies": ["icons", "motion", "rows", "sizes", "state", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/lib/disclosure.tsx",

@@ -670,7 +670,7 @@ export function StockView(props: {
       <If
         when={props.wide}
         else={
-          <Sheet open={ticket()} onOpenChange={({ open }) => ticket.set(open)}>
+          <Sheet open={ticket()} onOpenChange={(open) => ticket.set(open)}>
             {/* `scroll={false}`: the ticket scrolls on its own, and a drag on it is the
                 ticket's, not the panel's. */}
             <SheetContent side="bottom" scroll={false}>
@@ -681,7 +681,7 @@ export function StockView(props: {
           </Sheet>
         }
       >
-        <Dialog open={ticket()} onOpenChange={({ open }) => ticket.set(open)}>
+        <Dialog open={ticket()} onOpenChange={(open) => ticket.set(open)}>
           <DialogContent
             width={400}
             style={

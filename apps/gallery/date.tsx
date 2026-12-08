@@ -68,13 +68,13 @@ function DatesPage() {
       </Panel>
       <Panel title="Date picker">
         <Row label="value">
-          <DatePicker value={due} open={open()} onOpenChange={({ open: next }) => open.set(next)}>
+          <DatePicker value={due} open={open()} onOpenChange={(next) => open.set(next)}>
             <DatePickerTrigger style={fill} />
             <DatePickerContent style={fill} />
           </DatePicker>
         </Row>
         <Row label="empty">
-          <DatePicker open={emptyOpen()} onOpenChange={({ open: next }) => emptyOpen.set(next)}>
+          <DatePicker open={emptyOpen()} onOpenChange={(next) => emptyOpen.set(next)}>
             <DatePickerTrigger style={fill} />
             <DatePickerContent style={fill} />
           </DatePicker>
@@ -84,7 +84,7 @@ function DatesPage() {
             value={clearVal()}
             open={clearOpen()}
             cleanable
-            onOpenChange={({ open: next }) => clearOpen.set(next)}
+            onOpenChange={(next) => clearOpen.set(next)}
             onChange={({ value }) => {
               if (typeof value === "string") clearVal.set(value);
             }}

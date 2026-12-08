@@ -86,7 +86,7 @@ function NavPage() {
       <Panel title="Collapsible">
         <Row label="open">
           <View style={fill}>
-            <Collapsible open={shown()} onOpenChange={({ open: next }) => shown.set(next)}>
+            <Collapsible open={shown()} onOpenChange={(next) => shown.set(next)}>
               <CollapsibleTrigger first>Details</CollapsibleTrigger>
               <CollapsibleContent>
                 <Label>More about this row</Label>

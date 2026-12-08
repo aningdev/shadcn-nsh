@@ -236,7 +236,7 @@ function PressableSheet() {
         </Text>
       </Pressable>
       <CaptionRow label="Scales while pressed" note="<Pressable>" />
-      <Sheet open={open()} onOpenChange={({ open: next }) => open.set(next)}>
+      <Sheet open={open()} onOpenChange={(next) => open.set(next)}>
         <SheetContent side="bottom" popupStyle={{ gap: 16 }}>
           <View style={{ gap: 8 }}>
             <View style={{ flexDirection: "row" }}>
@@ -477,7 +477,7 @@ function ModalOptions() {
       <Button variant="secondary" size="sm" onPress={() => visible.set(true)}>
         Open the dialog
       </Button>
-      <Dialog open={visible()} onOpenChange={({ open }) => visible.set(open)}>
+      <Dialog open={visible()} onOpenChange={(open) => visible.set(open)}>
         <DialogContent
           animation="slide"
           android={{ statusBarTranslucent: translucent() }}

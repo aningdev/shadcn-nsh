@@ -194,7 +194,7 @@ export function StorageDemo() {
       <Keys entries={entries} onClear={() => asking.set(true)} />
       <AlertDialog
         open={asking()}
-        onOpenChange={({ open }) => asking.set(open)}
+        onOpenChange={(open) => asking.set(open)}
         onAction={({ action }) => {
           asking.set(false);
           if (action === "clear") void clearAll();

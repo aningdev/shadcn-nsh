@@ -52,7 +52,13 @@ import {
   popupSurface,
   rowVerticalPad,
 } from "./lib/popup";
-import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
+import {
+  createOpenState,
+  createSlot,
+  type OpenState,
+  type Slot,
+  type ChangeDetails,
+} from "./lib/state";
 import { AsText, joinClass, lookClasses, pointer, tintClass } from "./lib/utils";
 
 /** A menu row's least height and its type: compact with a pointer, a
@@ -108,7 +114,7 @@ export type SubmenuRowProps = Omit<ViewProps, "children"> & {
   inset?: boolean;
 };
 
-/** Why a menu closed (`onOpenChange`'s `reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
+/** Why a menu closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type MenuOpenChangeReason = OpenChangeReason;
 
 /**
@@ -119,7 +125,7 @@ export type MenuProps = {
   open?: boolean | null;
   defaultOpen?: boolean;
   children?: JSX.Element;
-  onOpenChange?: (event: { open: boolean; reason: MenuOpenChangeReason }) => void;
+  onOpenChange?: (open: boolean, details: ChangeDetails<MenuOpenChangeReason>) => void;
   onOpen?: () => void;
   onClose?: () => void;
   onCancel?: () => void;
@@ -340,7 +346,7 @@ export function Menu(props: MenuProps) {
       return props.open;
     },
     defaultOpen: props.defaultOpen,
-    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+    onOpenChange: props.onOpenChange,
   });
   const triggerSlot = createSlot<JSX.Element>();
   return (

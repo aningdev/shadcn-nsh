@@ -80,6 +80,7 @@ import {
   createItemRegistry,
   createOpenState,
   createSlot,
+  type ChangeDetails,
   type ItemRegistry,
   type OpenState,
   type Slot,
@@ -111,7 +112,7 @@ export type SelectProps = {
   children?: JSX.Element;
   /** The user chose another item: its value, `null` when the clear button cleared it. */
   onChange?: (event: { value: string | null }) => void;
-  onOpenChange?: (event: { open: boolean; reason: OpenChangeReason }) => void;
+  onOpenChange?: (open: boolean, details: ChangeDetails<OpenChangeReason>) => void;
   onOpen?: () => void;
   onClose?: () => void;
   onCancel?: () => void;
@@ -223,7 +224,7 @@ export function Select(props: SelectProps) {
       return props.open;
     },
     defaultOpen: props.defaultOpen,
-    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+    onOpenChange: props.onOpenChange,
   });
   const items = createItemRegistry<SelectItemData>([]);
   const trigger = createSlot<JSX.Element>();

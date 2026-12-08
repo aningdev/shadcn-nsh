@@ -95,12 +95,10 @@ function App() {
   const tagsOpen = signal(false);
   const events = signal<string[]>([]);
   const log = (line: string) => events.set([line, ...events()].slice(0, 8));
-  const opened =
-    (name: string, set: (next: boolean) => void) =>
-    ({ open }: { open: boolean }) => {
-      set(open);
-      log(`${name} ${open ? "opened" : "closed"}`);
-    };
+  const opened = (name: string, set: (next: boolean) => void) => (open: boolean) => {
+    set(open);
+    log(`${name} ${open ? "opened" : "closed"}`);
+  };
 
   const allTags = computed(() => [
     ...LABELS.map(({ value, title, tone, disabled }) => ({ value, title, tone, disabled })),
@@ -244,9 +242,9 @@ function App() {
                 tags.set(value);
                 log(`Tags → ${value.map((v) => tagOf(v)?.title ?? v).join(", ") || "none"}`);
               }}
-              onOpenChange={(event) => {
-                if (!event.open) tagQuery.set("");
-                opened("Tags", (next) => tagsOpen.set(next))(event);
+              onOpenChange={(next, details) => {
+                if (!next) tagQuery.set("");
+                opened("Tags", (next) => tagsOpen.set(next))(next);
               }}
             >
               <ComboboxChips>

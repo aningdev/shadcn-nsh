@@ -193,9 +193,9 @@ export function SheetDemo() {
   const wide = desktop();
   const changed =
     (name: string, set: (open: boolean) => void) =>
-    ({ open, reason }: { open: boolean; reason: SheetOpenChangeReason }) => {
+    (open: boolean, details: { reason: SheetOpenChangeReason }) => {
       set(open);
-      log(`${name} ${open ? "opened" : "closed"} (${reason})`);
+      log(`${name} ${open ? "opened" : "closed"} (${details.reason})`);
     };
 
   return (
@@ -216,7 +216,7 @@ function FilterSheet(props: {
   changed: (
     name: string,
     set: (open: boolean) => void,
-  ) => (event: { open: boolean; reason: SheetOpenChangeReason }) => void;
+  ) => (open: boolean, details: { reason: SheetOpenChangeReason }) => void;
 }) {
   const { wide, log, changed } = props;
   const side: Side = wide ? "right" : "bottom";
@@ -349,7 +349,7 @@ function ProfileSheet(props: {
   changed: (
     name: string,
     set: (open: boolean) => void,
-  ) => (event: { open: boolean; reason: SheetOpenChangeReason }) => void;
+  ) => (open: boolean, details: { reason: SheetOpenChangeReason }) => void;
 }) {
   const { wide, log, toast, changed } = props;
   const side: Side = wide ? "right" : "bottom";
@@ -478,7 +478,7 @@ function CommentsSheet(props: {
   changed: (
     name: string,
     set: (open: boolean) => void,
-  ) => (event: { open: boolean; reason: SheetOpenChangeReason }) => void;
+  ) => (open: boolean, details: { reason: SheetOpenChangeReason }) => void;
 }) {
   const { log, changed } = props;
   const open = signal(false);
@@ -638,7 +638,7 @@ function Drawer(props: {
   changed: (
     name: string,
     set: (open: boolean) => void,
-  ) => (event: { open: boolean; reason: SheetOpenChangeReason }) => void;
+  ) => (open: boolean, details: { reason: SheetOpenChangeReason }) => void;
 }) {
   const { log, changed } = props;
   const open = signal(false);
