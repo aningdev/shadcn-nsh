@@ -8,6 +8,7 @@ import type {
   AppTheme,
   ColorExpr,
   FaceExpr,
+  GradientSpec,
   Mode,
   SurfaceLayer,
   SurfaceRole,
@@ -275,13 +276,21 @@ export type MaterialReadability = {
 const BLACK: Rgb = { r: 0, g: 0, b: 0, a: 1 };
 const WHITE: Rgb = { r: 255, g: 255, b: 255, a: 1 };
 
-function worstOver(fill: Rgb, alpha: number, ink: Rgb): number {
-  return Math.min(
-    ...[BLACK, WHITE].map((back) => {
-      const painted = parseColor(over(css({ ...fill, a: alpha }), css(back)));
-      return contrastRatio(parseColor(over(css(ink), css(painted))), painted);
-    }),
-  );
+/**
+ * Worst contrast of `ink` on `fill` at `alpha` over pure black and pure white. `washes` are gradient
+ * stop colours (at their own alpha) painted over the fill; the worst single stop counts.
+ */
+function worstOver(fill: Rgb, alpha: number, ink: Rgb, washes: readonly Rgb[] = []): number {
+  const faces: (Rgb | null)[] = washes.length > 0 ? [...washes] : [null];
+  const ratios: number[] = [];
+  for (const back of [BLACK, WHITE]) {
+    const base = parseColor(over(css({ ...fill, a: alpha }), css(back)));
+    for (const wash of faces) {
+      const painted = wash ? parseColor(over(css(wash), css(base))) : base;
+      ratios.push(contrastRatio(parseColor(over(css(ink), css(painted))), painted));
+    }
+  }
+  return Math.min(...ratios);
 }
 
 /**
@@ -303,8 +312,18 @@ export function materialReadability(entry: AppTheme, mode: Mode): MaterialReadab
     const own = fill.a ?? 1;
     const liveAlpha = own < 0.999 ? Math.min(own, resolved.tintAlpha) : resolved.tintAlpha;
     const fallbackAlpha = Math.max(own, resolved.fallbackOpacity);
-    const fallback = worstOver(fill, fallbackAlpha, ink);
-    const live = worstOver(fill, liveAlpha, ink);
+    // A gradient fill (mica's wash) paints over the default fill: each stop is a possible face.
+    const washes: Rgb[] = [];
+    if (Array.isArray(resolved.fill)) {
+      for (const gradient of resolved.fill as readonly GradientSpec[]) {
+        for (const stop of gradient.stops) {
+          const wash = resolveExprColor(stop.color, entry, mode, vars);
+          if (wash && (wash.a ?? 1) > 0) washes.push(wash);
+        }
+      }
+    }
+    const fallback = worstOver(fill, fallbackAlpha, ink, washes);
+    const live = worstOver(fill, liveAlpha, ink, washes);
     out.push({
       theme: entry.id,
       mode,

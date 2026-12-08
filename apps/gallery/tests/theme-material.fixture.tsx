@@ -71,7 +71,7 @@ const ROLES = [
 const roleLine = (role: SurfaceRole) => {
   const { material: resolved, style, platformProps, effect } = surface(role);
   return JSON.stringify({
-    material: resolved?.program ?? null,
+    material: resolved?.preset?.split("/")[0] ?? null,
     background: style.backgroundColor ?? null,
     filter: style.backdropFilter ?? null,
     glass: style.glassEffect ?? null,

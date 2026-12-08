@@ -66,8 +66,10 @@ const shadersSig = makeSignal(true);
 let activeThemeFile: NshThemeFile = nshGallery.theme;
 const tokenCalls = new Map<string, number>();
 
+const platformMock = { os: "macos", desktop: true, idiom: "desktop" };
+
 await mock.module("nsh", () => ({
-  platform: { os: "macos", desktop: true, idiom: "desktop" },
+  platform: platformMock,
   colorScheme: () => colorSchemeSig(),
   reduceMotion: () => reduceMotionSig(),
   pixelRatio: () => pixelRatioSig(),
@@ -124,7 +126,7 @@ const metricsMod = await import("../runtime/metrics");
 const motionMod = await import("../runtime/motion");
 const feedbackMod = await import("../runtime/feedback");
 
-const { selectTheme } = stateMod;
+const { backdropAvailable, selectTheme } = stateMod;
 const { alpha, colors, readToken, resolveColor, resolveTokenAliases } = colorsMod;
 const {
   resolveEdge,
@@ -161,14 +163,127 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
 
     selectTheme(solidGlass);
     colorSchemeSig.set("dark");
-    expect(surface("glass").effect?.kind).toBe("liquid-glass");
-    expect(surface("glass").style.backgroundColor).toBe("transparent");
-    expect(surface("glass").style.backdropFilter).toBeUndefined();
+    // The optics run over the host's CSS channels: the backdrop blur and fill stay on the view.
+    expect(surface("glass").effect?.kind).toBe("optics");
+    expect(surface("glass").style.backdropFilter).toContain("blur(");
+    expect(surface("glass").style.backgroundColor).not.toBe("transparent");
     expect((surface("glass").effect!.uniforms.tint as readonly number[])[3]).toBeLessThan(0.2);
 
     shadersSig.set(false);
-    expect(surface("glass").style.backdropFilter).toBe("blur(4px) saturate(140%)");
+    expect(surface("glass").effect).toBeNull();
+    expect(surface("glass").style.backdropFilter).toContain("blur(");
     shadersSig.set(true);
+  });
+
+  const materialTheme = (
+    material: Parameters<typeof defineTheme>[0]["surfaces"] extends infer S ? S : never,
+  ) =>
+    defineTheme({
+      extends: nshGallery.spec,
+      id: "test-material-channels",
+      label: "Test Material Channels",
+      surfaces: material,
+    });
+
+  test("optics runs over the host's CSS channels and takes the sheen's place while it runs", () => {
+    const sheened = materialTheme({
+      glass: {
+        backdropFilter: null,
+        material: {
+          preset: "liquid-glass/regular",
+          sheen: [{ y: 1, blur: 0, color: "border" }],
+        },
+      },
+    });
+    selectTheme(sheened);
+    const live = surface("glass");
+    expect(live.effect?.kind).toBe("optics");
+    expect(live.style.backdropFilter).toContain("blur(");
+    expect(String(live.style.backgroundColor)).toMatch(/^rgba\(/);
+    const insets = (s: unknown) => (JSON.stringify(s ?? "").match(/inset/g) ?? []).length;
+    const liveInsets = insets(live.style.boxShadow);
+
+    // Without the GPU the optics are gone and the sheen is drawn again.
+    shadersSig.set(false);
+    const calm = surface("glass");
+    expect(calm.effect).toBeNull();
+    expect(insets(calm.style.boxShadow)).toBe(liveInsets + 1);
+    shadersSig.set(true);
+  });
+
+  test("optics runs only on a solid translucent fill: a gradient fill draws no refraction", () => {
+    selectTheme(
+      materialTheme({
+        glass: {
+          backdropFilter: null,
+          material: {
+            preset: "liquid-glass/regular",
+            fill: [{ type: "linear", stops: [{ color: "primary" }, { color: "transparent" }] }],
+          },
+        },
+      }),
+    );
+    expect(surface("glass").effect).toBeNull();
+    expect(surface("glass").style.backgroundImage).toContain("linear-gradient(");
+  });
+
+  test("mica is a gradient fill with a grain shader, and draws no backdrop blur", () => {
+    selectTheme(materialTheme({ chrome: { backdropFilter: null, material: "fluent-mica/base" } }));
+    const chrome = surface("chrome");
+    expect(chrome.style.backgroundImage).toContain("radial-gradient(");
+    expect(chrome.style.backdropFilter).toBeUndefined();
+    expect(chrome.effect?.kind).toBe("grain");
+    // Grain is a GPU layer: without it only the CSS gradient and fill remain.
+    shadersSig.set(false);
+    expect(surface("chrome").effect).toBeNull();
+    expect(surface("chrome").style.backgroundImage).toContain("radial-gradient(");
+    shadersSig.set(true);
+  });
+
+  test("backdropAvailable splits the fallbacks: a blurring OS keeps its CSS blur, Android and unknown OSes raise the fill", () => {
+    for (const os of ["ios", "macos", "windows", "linux", "web"])
+      expect(backdropAvailable(os)).toBe(true);
+    for (const os of ["android", "plan9", ""]) expect(backdropAvailable(os)).toBe(false);
+
+    selectTheme(
+      materialTheme({
+        overlay: {
+          backdropFilter: null,
+          background: { color: "background", alpha: 0.3 },
+          material: { preset: "fluent-acrylic/regular", fallbackOpacity: 0.9, tintAlpha: 0.3 },
+        },
+      }),
+    );
+    const alphaOf = (css: unknown) => Number(/,\s*([\d.]+)\)$/.exec(String(css))![1]);
+    try {
+      // No GPU, blur available: the CSS preset at its tint alpha.
+      shadersSig.set(false);
+      const blurred = surface("overlay");
+      expect(blurred.style.backdropFilter).toContain("blur(");
+      expect(alphaOf(blurred.style.backgroundColor)).toBeLessThan(0.5);
+
+      // No GPU, cannot blur: no filter, the fill at the fallback opacity.
+      platformMock.os = "android";
+      selectTheme(null);
+      selectTheme(
+        materialTheme({
+          overlay: {
+            backdropFilter: null,
+            background: { color: "background", alpha: 0.3 },
+            material: { preset: "fluent-acrylic/regular", fallbackOpacity: 0.9, tintAlpha: 0.3 },
+          },
+        }),
+      );
+      const flat = surface("overlay");
+      expect(flat.style.backdropFilter).toBeUndefined();
+      expect(alphaOf(flat.style.backgroundColor)).toBeGreaterThanOrEqual(0.9);
+      // The GPU path on such an OS still has no filter; the grain shader runs over the raised fill.
+      shadersSig.set(true);
+      expect(surface("overlay").style.backdropFilter).toBeUndefined();
+    } finally {
+      platformMock.os = "macos";
+      shadersSig.set(true);
+    }
   });
 
   test("a stroke is one device pixel or a whole one: dense screens sharpen it, 1x keeps it visible", () => {
@@ -244,11 +359,11 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     expect(surface("glass").effect).toBeNull();
     expect(surface("glass").style.glassEffect).toBe("clear");
 
-    // Tier 1: winui's acrylic uses a `sample: "none"` noise shader alongside host `backdropFilter`.
+    // Tier 1: winui's acrylic runs the grain shader alongside the host `backdropFilter`.
     selectTheme(winui);
-    expect(surface("glass").effect?.kind).toBe("fluent-acrylic");
+    expect(surface("glass").effect?.kind).toBe("grain");
     expect(surface("glass").style.backdropFilter).toContain("blur(");
-    // Tier 1: liquid-glass samples the backdrop in WGSL, so host `backgroundColor` is transparent and no `backdropFilter` is emitted.
+    // Tier 1: optics refract the backdrop in WGSL over the host's own blur and fill.
     const liquidGlassTheme = defineTheme({
       extends: nshGallery.spec,
       id: "test-liquid-glass",
@@ -261,9 +376,8 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       },
     });
     selectTheme(liquidGlassTheme);
-    expect(surface("glass").effect?.kind).toBe("liquid-glass");
-    expect(surface("glass").style.backgroundColor).toBe("transparent");
-    expect(surface("glass").style.backdropFilter).toBeUndefined();
+    expect(surface("glass").effect?.kind).toBe("optics");
+    expect(surface("glass").style.backdropFilter).toContain("blur(");
     selectTheme(winui);
     // Tier 3: no GPU, so a CSS blur over a fill at the material's fallback opacity.
     shadersSig.set(false);
@@ -285,7 +399,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     const lit = surface("glass");
     reduceMotionSig.set(true);
     expect(surface("glass")).not.toBe(lit);
-    expect(surface("glass").effect?.kind).toBe("fluent-acrylic");
+    expect(surface("glass").effect?.kind).toBe("grain");
     expect(motion.transition("opacity", "fast")).toEqual({ transitionProperty: "none" });
 
     // Surface with shadow: undefined caches the undefined result via Map.has

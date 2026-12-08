@@ -5,10 +5,10 @@
  * tests can read it. NSH supplies `nsh`, `uniforms`, `sample_content`, `sample_backdrop`,
  * `sample_from` and `sample_to` when it compiles a source.
  *
- * Four foundation materials draw here (`liquid-glass` reads the backdrop; `vibrancy`,
- * `fluent-acrylic` and `fluent-mica` draw one still frame and read nothing), beside the two
- * non-translucent textures. Drop shadows are never drawn here: they are CSS `boxShadow`. No shader
- * reads `nsh.time`.
+ * The GPU path is two programs, chosen by a material's channels and never by its name: `optics`
+ * (rim refraction, reads the backdrop) and `grain` (reads nothing). Everything else a material
+ * draws, its backdrop blur, fill, edge and sheen, is CSS on the host view. Drop shadows are never
+ * drawn here either: they are CSS `boxShadow`. No shader reads `nsh.time`.
  *
  * The liquid-glass bevel profile, dispersion and rim light descend from glisse (MIT, © Kelvin
  * Zhang) and the Liquid Glass reference kit (MIT). See NOTICE.
@@ -17,13 +17,7 @@ import type { AnimatedNode, StyleProp, ViewStyle } from "nsh";
 
 import { resolveFrameCorners } from "./corners";
 import type { ResolvedMaterial } from "./materials";
-import type {
-  Mode,
-  SurfaceSample,
-  SurfaceTextureKind,
-  SurfaceTextureSpec,
-  ThemeSwitchKind,
-} from "./schema";
+import type { Mode, SurfaceSample, SurfaceTextureSpec, ThemeSwitchKind } from "./schema";
 
 const HASH = /* wgsl */ `
 fn hash(p: vec2f) -> f32 {
@@ -33,18 +27,6 @@ fn hash(p: vec2f) -> f32 {
   h = (h ^ (h >> 16u)) * 2246822519u;
   h = h ^ (h >> 13u);
   return f32(h >> 8u) / 16777216.0;
-}`;
-
-const NOISE = /* wgsl */ `${HASH}
-fn noise(p: vec2f) -> f32 {
-  let i = floor(p);
-  let f = fract(p);
-  let u = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(hash(i), hash(i + vec2f(1.0, 0.0)), u.x),
-    mix(hash(i + vec2f(0.0, 1.0)), hash(i + vec2f(1.0, 1.0)), u.x),
-    u.y
-  );
 }`;
 
 /** Rounded-box geometry shared by every shader that reads the frame's corner (`uniforms.corner`). */
@@ -80,12 +62,12 @@ fn box_normal(p: vec2f, half: vec2f, corners: vec4f) -> vec2f {
 
 `;
 
-/** The kinds a built-in surface shader exists for: the four materials and the two textures. */
-export type SurfaceShaderKind = NonNullable<ResolvedMaterial["program"]> | SurfaceTextureKind;
+/** The built-in surface shaders: the GPU path is two programs, refraction and grain. */
+export type SurfaceShaderKind = "optics" | "grain";
 
 /**
  * Built-in surface shaders. Every source declares `fn shade(uv: vec2f) -> vec4f`. `maxSampleOffset`
- * is stated only by a shader whose reach is a constant; `liquid-glass` derives it from its optics.
+ * is stated only by a shader whose reach is a constant; `optics` derives it from its optics.
  */
 export const SURFACE_SHADERS: Record<
   SurfaceShaderKind,
@@ -98,7 +80,13 @@ export const SURFACE_SHADERS: Record<
     readonly readsCorner?: boolean;
   }
 > = {
-  "liquid-glass": {
+  // Rim refraction. The host view under it carries the CSS channels (backdrop blur, fill, edge): the
+  // flat middle of the glass returns alpha 0, so that live blur shows, and only the bevel band
+  // draws the refracted backdrop plus the rim light. nsh's backdrop picture (`renderInContext`)
+  // contains no backdrop blur, no NSVisualEffectView or glass, and no video, and reads transparent
+  // outside the box and its overflow, so every tap is weighted by its alpha: where the picture has
+  // no pixels the output alpha drops and the host's layer shows, never opaque black.
+  optics: {
     defaultIntensity: 1,
     sample: "backdrop",
     readsCorner: true,
@@ -134,18 +122,11 @@ fn luma_of(c: vec3f) -> f32 {
   return dot(c, vec3f(0.2126, 0.7152, 0.0722));
 }
 
-// Twelve-tap Vogel disk (golden-angle spiral) avoids cross ghosting at larger frost radii.
-fn frost12(uv: vec2f, r: vec2f) -> vec3f {
-  var acc = vec3f(0.0);
-  let golden = 2.39996323;
-  for (var i = 0; i < 12; i = i + 1) {
-    let fi = f32(i);
-    let radius = sqrt((fi + 0.5) / 12.0);
-    let angle = fi * golden;
-    let tap_uv = uv + vec2f(cos(angle), sin(angle)) * radius * r;
-    acc = acc + sample_backdrop(tap_uv).rgb;
-  }
-  return acc / 12.0;
+// The one read of the backdrop picture, premultiplied: a tap where the picture has no pixels
+// contributes nothing, and its alpha says so.
+fn tap(uv: vec2f) -> vec4f {
+  let s = sample_backdrop(uv);
+  return vec4f(s.rgb * s.a, s.a);
 }
 
 fn shade(uv: vec2f) -> vec4f {
@@ -164,60 +145,83 @@ fn shade(uv: vec2f) -> vec4f {
   let eff_frost = uniforms.frost * (1.0 - uniforms.clearMix * 0.85);
   let eff_tint_a = uniforms.tint.a * (1.0 - uniforms.clearMix * 0.75);
 
-  // Height field -> the offset each point reads from, in points.
+  // Height field -> the offset each point reads from, in points; and where the refracting band is:
+  // 1 at the rim, 0 in the flat middle, which is left to the host's live blur.
   var offset = vec2f(0.0);
+  var band = 0.0;
   if (uniforms.mode > 0.5) {
     // Radial: each point looks toward the centre, most near the rim.
     let r = clamp(length(p / half), 0.0, 1.0);
     offset = -p * (pow(r, 2.0 + 2.0 * uniforms.convexity) * eff_bend / max(min(half.x, half.y), 1.0));
+    band = smoothstep(0.35, 1.0, r) * inside;
   } else {
     // Bezel: glisse's profile, eased between linear and convex.
     let convex = 1.0 - sqrt((2.0 - x) * x);
     let linear = 1.0 - x;
     offset = -nrm * (mix(linear, convex, uniforms.convexity) * eff_bend) * inside;
+    band = (1.0 - smoothstep(0.0, 1.0, x)) * inside;
   }
   let centre = uv + (p / max(uniforms.zoom, 0.001) - p) / size;
 
-  // Dispersion: seven taps across the bend; a bend that barely splits reads once.
+  // Dispersion: seven taps across the bend; a bend that barely splits reads once. Premultiplied
+  // sums, so a tap without pixels pulls the coverage down instead of the colour to black.
   let spread = offset * uniforms.dispersion;
-  var lens: vec3f;
+  var lens = vec3f(0.0);
+  var cover = 0.0;
   if (length(spread) < 0.2) {
-    lens = sample_backdrop(centre + offset / size).rgb;
+    let t = tap(centre + offset / size);
+    lens = t.rgb;
+    cover = t.a;
   } else {
-    let a = sample_backdrop(centre + (offset + spread) / size).rgb;
-    let b = sample_backdrop(centre + (offset + spread * 0.6667) / size).rgb;
-    let c = sample_backdrop(centre + (offset + spread * 0.3333) / size).rgb;
-    let d = sample_backdrop(centre + offset / size).rgb;
-    let e = sample_backdrop(centre + (offset - spread * 0.3333) / size).rgb;
-    let f = sample_backdrop(centre + (offset - spread * 0.6667) / size).rgb;
-    let g = sample_backdrop(centre + (offset - spread) / size).rgb;
+    let a = tap(centre + (offset + spread) / size);
+    let b = tap(centre + (offset + spread * 0.6667) / size);
+    let c = tap(centre + (offset + spread * 0.3333) / size);
+    let d = tap(centre + offset / size);
+    let e = tap(centre + (offset - spread * 0.3333) / size);
+    let f = tap(centre + (offset - spread * 0.6667) / size);
+    let g = tap(centre + (offset - spread) / size);
     lens = vec3f(
       (a.r + b.r * 0.6667 + c.r * 0.3333) * 0.5,
       (b.g * 0.3333 + c.g * 0.6667 + d.g + e.g * 0.6667 + f.g * 0.3333) / 3.0,
       (e.b * 0.3333 + f.b * 0.6667 + g.b) * 0.5
     );
+    let cover_r = (a.a + b.a * 0.6667 + c.a * 0.3333) * 0.5;
+    let cover_g = (b.a * 0.3333 + c.a * 0.6667 + d.a + e.a * 0.6667 + f.a * 0.3333) / 3.0;
+    let cover_b = (e.a * 0.3333 + f.a * 0.6667 + g.a) * 0.5;
+    cover = (cover_r + cover_g + cover_b) / 3.0;
   }
 
-  // Frost: wider at the rim than in the middle.
+  // Frost, inside the band only: four taps around the refracted point, with the lens tap a fifth.
   let frost_r = eff_frost * mix(uniforms.frostEdge, 1.0, x);
   if (frost_r > 0.05) {
-    let blurred = frost12(centre + offset / size, vec2f(frost_r) / size);
-    lens = mix(lens, blurred, clamp(frost_r * 0.45, 0.0, 0.92));
+    let reach = vec2f(frost_r) / size;
+    let at = centre + offset / size;
+    let blurred = (
+      tap(at + vec2f(reach.x, 0.0)) + tap(at - vec2f(reach.x, 0.0)) +
+      tap(at + vec2f(0.0, reach.y)) + tap(at - vec2f(0.0, reach.y)) +
+      vec4f(lens, cover)
+    ) / 5.0;
+    let w = clamp(frost_r * 0.45, 0.0, 0.92);
+    lens = mix(lens, blurred.rgb, w);
+    cover = mix(cover, blurred.a, w);
   }
+  let seen = lens / max(cover, 0.001);
 
   // What shows through is more vivid, then tinted by the glass's own colour.
-  let lum = luma_of(lens);
-  var col = clamp(mix(vec3f(lum), lens, uniforms.saturation), vec3f(0.0), vec3f(1.0));
+  let lum = luma_of(seen);
+  var col = clamp(mix(vec3f(lum), seen, uniforms.saturation), vec3f(0.0), vec3f(1.0));
   col = mix(col, uniforms.tint.rgb, eff_tint_a);
 
-  // Inner volume: top light, bottom shade, and a soft band along the bevel.
+  // Inner volume of the band: top light, bottom shade, and a soft band along the bevel.
   let dark = uniforms.isDark;
   let lit_top = smoothstep(0.6, 0.0, uv.y);
   let shade_bottom = smoothstep(0.55, 1.0, uv.y);
-  let band = 1.0 - smoothstep(0.0, max(uniforms.bevel * 1.5, 1.0), depth);
+  let soft_band = 1.0 - smoothstep(0.0, max(uniforms.bevel * 1.5, 1.0), depth);
   col = col + vec3f(1.0) * lit_top * uniforms.inner * mix(0.10, 0.06, dark);
   col = col - vec3f(1.0) * shade_bottom * uniforms.inner * mix(0.10, 0.16, dark);
-  col = col + vec3f(1.0) * band * clamp(-nrm.y * 0.5 + 0.5, 0.0, 1.0) * uniforms.inner * 0.08;
+  col = col + vec3f(1.0) * soft_band * clamp(-nrm.y * 0.5 + 0.5, 0.0, 1.0) * uniforms.inner * 0.08;
+  // The refracted band is opaque only where the backdrop picture has pixels.
+  let refract_a = clamp(band * cover, 0.0, 1.0);
 
   // Studio rim: soft bevel band plus a 1.5pt anti-aliased specular lip.
   let towards = normalize(vec2f(-0.6, -0.8));
@@ -226,73 +230,43 @@ fn shade(uv: vec2f) -> vec4f {
   let rim_band = (1.0 - smoothstep(0.0, max(uniforms.rimWidth, 0.001), depth)) * inside;
   let rim_light = rim_band * (key + echo * 0.45) * uniforms.rimShine * 0.35;
   let sharp_lip = (1.0 - smoothstep(0.0, 1.6, depth)) * inside * (0.35 + 0.65 * (key + echo * 0.5)) * uniforms.rimShine;
-  col = col + vec3f(rim_light + sharp_lip);
   // Fresnel: a soft glow that gathers on the lit side of the bevel.
-  let fres = pow(1.0 - x, 3.0) * key * uniforms.fresnel * 0.25;
-  col = col + vec3f(fres);
+  let fres = pow(1.0 - x, 3.0) * key * uniforms.fresnel * 0.25 * inside;
+  let glow = clamp(rim_light + sharp_lip + fres, 0.0, 1.0);
   // Caustic: warm light pooling along the bottom edge.
-  let pool = smoothstep(0.8, 1.0, uv.y) * (1.0 - smoothstep(0.0, max(uniforms.bevel * 2.0, 1.0), depth));
-  col = col + vec3f(1.0, 0.85, 0.6) * pool * uniforms.caustic * 0.2;
-
-  // A press lets light in.
+  let pool = smoothstep(0.8, 1.0, uv.y) * (1.0 - smoothstep(0.0, max(uniforms.bevel * 2.0, 1.0), depth)) * inside;
+  let warm_a = clamp(pool * uniforms.caustic * 0.2, 0.0, 1.0);
+  // A press lets light in, across the whole face.
   let radial = 1.0 - clamp(length((uv - vec2f(0.5)) * 2.0) * 0.5, 0.0, 1.0);
-  col = mix(col, vec3f(1.0), uniforms.pressLight * 0.22 * radial);
+  let press_a = clamp(uniforms.pressLight * 0.22 * radial * inside, 0.0, 1.0);
 
-  return vec4f(clamp(col, vec3f(0.0), vec3f(1.0)), inside);
+  // Light over the refracted band: white (rim, fresnel, press) and warm (caustic) as one layer.
+  let light_a = 1.0 - (1.0 - glow) * (1.0 - warm_a) * (1.0 - press_a);
+  let weight = glow + press_a + warm_a;
+  let light_rgb = (vec3f(1.0) * (glow + press_a) + vec3f(1.0, 0.85, 0.6) * warm_a) / max(weight, 0.001);
+  let out_a = light_a + refract_a * (1.0 - light_a);
+  let out_rgb = select(
+    vec3f(0.0),
+    (light_rgb * light_a + col * refract_a * (1.0 - light_a)) / out_a,
+    out_a > 0.001
+  );
+  return vec4f(clamp(out_rgb, vec3f(0.0), vec3f(1.0)), clamp(out_a, 0.0, 1.0));
 }`,
   },
-  vibrancy: {
+  // Grain and anti-banding over a CSS fill: whole physical pixels, so it does not shimmer. Reads
+  // nothing. A press lets light in, so a button wearing it keeps its press feedback.
+  grain: {
     defaultIntensity: 1,
     sample: "none",
     readsCorner: true,
     maxSampleOffset: 0,
-    // The blur and tint live on the host layer; this is the optical top edge and a micro bevel.
     source: /* wgsl */ `${HASH}
 struct Uniforms {
-  dither: f32,
-  edge: f32,
+  amount: f32,
   isDark: f32,
   pressLight: f32,
-  corner: vec4f,
-}
-${GEOMETRY}
-
-fn shade(uv: vec2f) -> vec4f {
-  let size = max(nsh.size, vec2f(1.0));
-  let p = (uv - vec2f(0.5)) * size;
-  let sd = sd_round_box(p, size * 0.5, uniforms.corner);
-  let inside = smoothstep(0.5, -0.5, sd);
-  let nrm = box_normal(p, size * 0.5, uniforms.corner);
-  let depth = max(-sd, 0.0);
-  let top = clamp(-nrm.y * 0.5 + 0.5, 0.0, 1.0);
-  // A one-point anti-aliased line along the top of the rim, and a wider soft bevel under it.
-  let line = (1.0 - smoothstep(0.0, 1.0, depth)) * top * inside;
-  let bevel = (1.0 - smoothstep(0.0, 3.0, depth)) * top * inside;
-  let light_a = clamp((line * 0.5 + bevel * 0.12) * uniforms.edge * mix(1.0, 0.6, uniforms.isDark), 0.0, 1.0);
-  let radial = 1.0 - clamp(length((uv - vec2f(0.5)) * 2.0) * 0.5, 0.0, 1.0);
-  let press_a = uniforms.pressLight * 0.12 * radial * inside;
-  let white_a = clamp(light_a + press_a * (1.0 - light_a), 0.0, 1.0);
-  // Dither breaks the banding a smooth blur leaves.
-  let n = hash(uv * size * max(nsh.scale, 1.0)) - 0.5;
-  let dither_a = abs(n) * uniforms.dither * (2.0 / 255.0) * inside;
-  let dither_rgb = select(0.0, 1.0, n > 0.0);
-  let total_a = clamp(white_a + dither_a * (1.0 - white_a), 0.0, 1.0);
-  let rgb = select(vec3f(0.0), mix(vec3f(dither_rgb) * dither_a, vec3f(1.0), white_a) / total_a, total_a > 0.001);
-  return vec4f(clamp(rgb, vec3f(0.0), vec3f(1.0)), total_a);
-}`,
-  },
-  "fluent-acrylic": {
-    defaultIntensity: 1,
-    sample: "none",
-    readsCorner: true,
-    maxSampleOffset: 0,
-    // Frosted grain on physical pixels, a luminosity wash and a one-point top highlight; the blur
-    // and tint live on the host layer.
-    source: /* wgsl */ `${HASH}
-struct Uniforms {
-  noise: f32,
-  luminosity: f32,
-  isDark: f32,
+  // Straight rgba of the grain's tone; alpha 0 is neutral (white and black specks).
+  tone: vec4f,
   corner: vec4f,
 }
 ${GEOMETRY}
@@ -303,90 +277,30 @@ fn shade(uv: vec2f) -> vec4f {
   let p = (uv - vec2f(0.5)) * size;
   let sd = sd_round_box(p, size * 0.5, uniforms.corner);
   let inside = smoothstep(0.5, -0.5, sd);
-  let depth = max(-sd, 0.0);
-  // Whole physical pixels: the grain does not shimmer between pixel boundaries.
-  let grain = hash(floor(uv * size * scale)) - 0.5;
-  let grain_rgb = select(0.0, 1.0, grain > 0.0);
-  let grain_a = clamp(abs(grain) * uniforms.noise * 1.6, 0.0, 1.0) * inside;
-  let wash_a = clamp(uniforms.luminosity * 0.06, 0.0, 1.0) * inside;
-  let wash_rgb = mix(1.0, 0.0, uniforms.isDark);
-  let top_a = clamp((1.0 - smoothstep(0.0, 1.0, depth)) * smoothstep(0.5, 0.0, uv.y) * 0.18, 0.0, 1.0) * inside;
-  let under_a = clamp(wash_a + grain_a * (1.0 - wash_a), 0.0, 1.0);
-  let under_rgb = select(vec3f(0.0), (vec3f(wash_rgb) * wash_a * (1.0 - grain_a) + vec3f(grain_rgb) * grain_a) / under_a, under_a > 0.001);
-  let total_a = clamp(top_a + under_a * (1.0 - top_a), 0.0, 1.0);
-  let rgb = select(vec3f(0.0), mix(under_rgb * under_a, vec3f(1.0), top_a) / total_a, total_a > 0.001);
-  return vec4f(clamp(rgb, vec3f(0.0), vec3f(1.0)), total_a);
-}`,
-  },
-  "fluent-mica": {
-    defaultIntensity: 1,
-    sample: "none",
-    readsCorner: false,
-    maxSampleOffset: 0,
-    // Mica is the wallpaper's brand wash: two soft ellipses of the accent over a flat base. It reads
-    // nothing and draws one still frame.
-    source: /* wgsl */ `${HASH}
-struct Uniforms {
-  baseColor: vec4f,
-  accentColor: vec4f,
-  tintStrength: f32,
-}
-
-fn glow(uv: vec2f, centre: vec2f, radius: vec2f) -> f32 {
-  let d = length((uv - centre) / radius);
-  return 1.0 - smoothstep(0.0, 1.0, d);
-}
-
-fn shade(uv: vec2f) -> vec4f {
-  let size = max(nsh.size, vec2f(1.0));
-  let aspect = size.x / size.y;
-  let q = vec2f(uv.x * aspect, uv.y);
-  let tl = glow(q, vec2f(0.15 * aspect, 0.1), vec2f(0.7 * aspect, 0.6));
-  let br = glow(q, vec2f(0.9 * aspect, 0.95), vec2f(0.6 * aspect, 0.5));
-  let wash = clamp((tl + br * 0.6) * uniforms.tintStrength * 0.30, 0.0, 1.0);
-  var rgb = mix(uniforms.baseColor.rgb, uniforms.accentColor.rgb, wash * uniforms.accentColor.a);
-  // Dither of plus or minus 0.6/255 breaks the banding of a long soft gradient.
-  let n = hash(uv * size * max(nsh.scale, 1.0)) - 0.5;
-  rgb = rgb + vec3f(n * 1.2 / 255.0);
-  return vec4f(clamp(rgb, vec3f(0.0), vec3f(1.0)), uniforms.baseColor.a);
-}`,
-  },
-  "specular-rim": {
-    defaultIntensity: 0.4,
-    sample: "none",
-    maxSampleOffset: 0,
-    source: /* wgsl */ `
-struct Uniforms { intensity: f32 }
-fn shade(uv: vec2f) -> vec4f {
-  let top = smoothstep(0.22, 0.0, uv.y);
-  let edge = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));
-  let rim = smoothstep(0.06, 0.0, edge);
-  let bottom = smoothstep(0.76, 1.0, uv.y);
-
-  let light_a = clamp((top * 0.32 + rim * 0.28) * uniforms.intensity, 0.0, 1.0);
-  let dark_a = clamp(bottom * uniforms.intensity * 0.22, 0.0, 1.0);
-  let total_a = clamp(dark_a + light_a * (1.0 - dark_a), 0.0, 1.0);
-  let rgb = select(vec3f(0.0), vec3f(light_a / total_a), total_a > 0.001);
-  return vec4f(clamp(rgb, vec3f(0.0), vec3f(1.0)), total_a);
-}`,
-  },
-  "paper-grain": {
-    defaultIntensity: 0.03,
-    sample: "none",
-    maxSampleOffset: 0,
-    source: /* wgsl */ `${NOISE}
-struct Uniforms { intensity: f32 }
-fn shade(uv: vec2f) -> vec4f {
-  let p = uv * nsh.size * max(nsh.scale, 1.0);
-  let low = noise(p / 42.0);
-  let high = noise(p / 3.5);
-  let grain = (low - 0.5) * 0.65 + (high - 0.5) * 0.35;
-  let warm_rgb = vec3f(0.88, 0.82, 0.72);
-  let warm_a = clamp(uniforms.intensity * 0.65, 0.0, 1.0);
-  let grain_rgb = select(vec3f(0.25, 0.22, 0.18), vec3f(1.0), grain > 0.0);
-  let grain_a = clamp(abs(grain) * uniforms.intensity * 1.4, 0.0, 1.0);
-  let total_a = clamp(warm_a + grain_a * (1.0 - warm_a), 0.0, 1.0);
-  let rgb = select(vec3f(0.0), (warm_rgb * warm_a * (1.0 - grain_a) + grain_rgb * grain_a) / total_a, total_a > 0.001);
+  let n = hash(floor(uv * size * scale)) - 0.5;
+  let toned = uniforms.tone.a > 0.001;
+  // A tone washes the whole face faintly and speckles in itself; neutral speckles are white or black.
+  let wash_a = select(0.0, clamp(uniforms.amount * 0.65, 0.0, 1.0), toned) * inside;
+  let speck_rgb = select(
+    select(vec3f(0.0), vec3f(1.0), n > 0.0),
+    select(uniforms.tone.rgb * 0.3, mix(uniforms.tone.rgb, vec3f(1.0), 0.5), n > 0.0),
+    toned
+  );
+  let speck_a = clamp(abs(n) * uniforms.amount * 1.6, 0.0, 1.0) * inside;
+  let radial = 1.0 - clamp(length((uv - vec2f(0.5)) * 2.0) * 0.5, 0.0, 1.0);
+  let press_a = uniforms.pressLight * 0.12 * radial * inside;
+  let under_a = clamp(wash_a + speck_a * (1.0 - wash_a), 0.0, 1.0);
+  let under_rgb = select(
+    vec3f(0.0),
+    (uniforms.tone.rgb * wash_a * (1.0 - speck_a) + speck_rgb * speck_a) / under_a,
+    under_a > 0.001
+  );
+  let total_a = clamp(press_a + under_a * (1.0 - press_a), 0.0, 1.0);
+  let rgb = select(
+    vec3f(0.0),
+    mix(under_rgb * under_a, vec3f(1.0), press_a) / total_a,
+    total_a > 0.001
+  );
   return vec4f(clamp(rgb, vec3f(0.0), vec3f(1.0)), total_a);
 }`,
   },
@@ -434,7 +348,8 @@ export type DynamicSurfaceUniforms = { readonly [field: string]: number | Vec4 |
 
 /** A surface shader ready to hand to a surface renderer (`SurfaceFrame` in `lib/surface`). */
 export interface ResolvedSurfaceEffect {
-  readonly kind: SurfaceShaderKind;
+  /** The built-in shader, or `custom` for a texture's own `wgsl`. */
+  readonly kind: SurfaceShaderKind | "custom";
   /** WGSL source (`fn shade`). */
   readonly source: string;
   /** Uniforms the source's `struct Uniforms` reads. */
@@ -598,122 +513,108 @@ export function parseCssColorToRgba(css: string, fallbackAlpha = 1): Vec4 {
 }
 
 /**
- * Resolve a texture spec to shader source and uniforms, or `null` when unset. A custom `wgsl`
- * states its own sample budget (default `0`).
+ * Resolve a texture spec that states its own `wgsl` to a surface effect, or `null` when unset. A
+ * built-in texture has no shader of its own: `textureChannels` (`materials`) compiles it to the
+ * grain and sheen channels. A custom `wgsl` states its own sample budget (default `0`).
  */
 export function resolveSurfaceEffect(
   spec: SurfaceTextureSpec | null | undefined,
 ): ResolvedSurfaceEffect | null {
-  if (spec == null) return null;
-  const built = SURFACE_SHADERS[spec.kind];
-  const isCustom = spec.wgsl !== undefined;
+  if (spec == null || spec.wgsl === undefined) return null;
   return {
-    kind: spec.kind,
-    source: spec.wgsl ?? built.source,
-    uniforms: { intensity: spec.intensity ?? built.defaultIntensity },
-    maxSampleOffset: isCustom ? (spec.maxSampleOffset ?? 0) : (built.maxSampleOffset ?? 0),
-    sample: spec.sample ?? built.sample,
+    kind: "custom",
+    source: spec.wgsl,
+    uniforms: { intensity: spec.intensity ?? 1 },
+    maxSampleOffset: spec.maxSampleOffset ?? 0,
+    sample: spec.sample ?? "none",
     frameCorner: false,
   };
 }
 
 /** What a material shader needs beyond the material itself: the colors it mixes in. */
 export interface MaterialEffectColors {
-  /** The layer's semantic fill, alpha already `tintAlpha`. `liquid-glass` transmits it, `fluent-mica` is based on it. */
+  /** The layer's semantic fill, alpha already `tintAlpha`. `optics` transmits it over the refracted backdrop. */
   readonly tint: Vec4;
-  /** The brand accent `fluent-mica` washes with. */
-  readonly accent?: Vec4;
+  /** The grain's tone as straight rgba; absent or alpha 0 is neutral. */
+  readonly grainTone?: Vec4;
+}
+
+/** The grain shader's effect: noise of `amount` (a `MaterialGrain`) in `tone`, neutral without one. */
+export function resolveGrainEffect(
+  amount: number,
+  mode: Mode,
+  tone: Vec4 = [0, 0, 0, 0],
+): ResolvedSurfaceEffect {
+  const built = SURFACE_SHADERS.grain;
+  return {
+    kind: "grain",
+    source: built.source,
+    sample: built.sample,
+    frameCorner: true,
+    uniforms: {
+      amount,
+      isDark: mode === "dark" ? 1 : 0,
+      pressLight: 0,
+      tone,
+      corner: [0, 0, 0, 0],
+    },
+    maxSampleOffset: 0,
+  };
 }
 
 /**
- * The built-in shader of a resolved material for one appearance. `calm` is the reduced-motion tier:
- * the static frame stays, and a `liquid-glass` bend, dispersion and zoom go to nothing.
+ * The built-in shader a resolved material's channels ask for in one appearance, or `null` when it
+ * has none: `optics` takes the refraction shader, else `grain` the grain shader, and nothing else
+ * runs on the GPU. A material with both draws its optics. `calm` is the reduced-motion tier: the
+ * static frame stays, and the optics' bend, dispersion and zoom go to nothing.
  */
 export function resolveMaterialEffect(
   material: ResolvedMaterial,
   mode: Mode,
   colors: MaterialEffectColors,
   calm = false,
-): ResolvedSurfaceEffect {
-  const program = material.program;
-  if (program === null) throw new Error("A material without a shader program has no GPU effect");
-  const built = SURFACE_SHADERS[program];
-  const isDark = mode === "dark" ? 1 : 0;
-  const base = {
-    kind: program,
+): ResolvedSurfaceEffect | null {
+  const o = material.optics;
+  if (!o) {
+    return material.grain
+      ? resolveGrainEffect(material.grain.amount, mode, colors.grainTone)
+      : null;
+  }
+  const built = SURFACE_SHADERS.optics;
+  const bend = calm ? 0 : o.bend;
+  const dispersion = calm ? 0 : o.dispersion;
+  const zoom = calm ? 1 : o.zoom;
+  return {
+    kind: "optics",
     source: built.source,
     sample: built.sample,
-    frameCorner: built.readsCorner === true,
-  } as const;
-  switch (program) {
-    case "liquid-glass": {
-      const o = material.optics!;
-      const bend = calm ? 0 : o.bend;
-      const dispersion = calm ? 0 : o.dispersion;
-      const zoom = calm ? 1 : o.zoom;
-      return {
-        ...base,
-        uniforms: {
-          bevel: o.bevel,
-          bend,
-          convexity: o.convexity,
-          zoom,
-          dispersion,
-          frost: o.frost,
-          frostEdge: o.frostEdge,
-          saturation: o.saturation,
-          inner: o.inner,
-          rimWidth: o.rim.width,
-          rimShine: o.rim.shine[mode],
-          fresnel: o.fresnel,
-          caustic: o.caustic,
-          mode: o.mode === "radial" ? 1 : 0,
-          isDark,
-          pressLight: 0,
-          clearMix: 0,
-          corner: [0, 0, 0, 0],
-          tint: colors.tint,
-        },
-        maxSampleOffset:
-          Math.ceil(bend * (1 + dispersion)) +
-          Math.ceil(o.frost * Math.max(o.frostEdge, 1)) +
-          (zoom === 1 ? 0 : 24),
-      };
-    }
-    case "vibrancy":
-      return {
-        ...base,
-        uniforms: {
-          dither: material.grain?.amount ?? 0,
-          edge: 1,
-          isDark,
-          pressLight: 0,
-          corner: [0, 0, 0, 0],
-        },
-        maxSampleOffset: 0,
-      };
-    case "fluent-acrylic":
-      return {
-        ...base,
-        uniforms: {
-          noise: material.grain?.amount ?? 0,
-          luminosity: material.shader?.luminosity ?? 0.5,
-          isDark,
-          corner: [0, 0, 0, 0],
-        },
-        maxSampleOffset: 0,
-      };
-    case "fluent-mica":
-      return {
-        ...base,
-        uniforms: {
-          baseColor: colors.tint,
-          accentColor: colors.accent ?? [0, 0, 0, 0],
-          tintStrength: material.shader?.tintStrength ?? 0.6,
-        },
-        maxSampleOffset: 0,
-      };
-  }
+    frameCorner: true,
+    uniforms: {
+      bevel: o.bevel,
+      bend,
+      convexity: o.convexity,
+      zoom,
+      dispersion,
+      frost: o.frost,
+      frostEdge: o.frostEdge,
+      saturation: o.saturation,
+      inner: o.inner,
+      rimWidth: o.rim.width,
+      rimShine: o.rim.shine[mode],
+      fresnel: o.fresnel,
+      caustic: o.caustic,
+      mode: o.mode === "radial" ? 1 : 0,
+      isDark: mode === "dark" ? 1 : 0,
+      pressLight: 0,
+      clearMix: 0,
+      corner: [0, 0, 0, 0],
+      tint: colors.tint,
+    },
+    maxSampleOffset:
+      Math.ceil(bend * (1 + dispersion)) +
+      Math.ceil(o.frost * Math.max(o.frostEdge, 1)) +
+      (zoom === 1 ? 0 : 24),
+  };
 }
 
 /**

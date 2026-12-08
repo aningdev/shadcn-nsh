@@ -8,14 +8,17 @@ import { platform, reduceMotion, shadersAvailable } from "nsh";
 
 import {
   parseCssColorToRgba,
+  resolveGrainEffect,
   resolveMaterialEffect,
   resolveSurfaceEffect,
   type ResolvedSurfaceEffect,
 } from "../effects";
-import { resolveMaterial, type ResolvedMaterial } from "../materials";
+import { resolveMaterial, textureChannels, type ResolvedMaterial } from "../materials";
 import type {
+  ColorExpr,
   ElevationScale,
   FaceExpr,
+  GradientSpec,
   MaterialBackdrop,
   SheenSpec,
   Mode,
@@ -28,7 +31,7 @@ import type {
 } from "../schema";
 import { colors, resolveColor, resolveTokenAliases } from "./colors";
 import { snapStroke, stroke } from "./metrics";
-import { activeSpec, cache, isDark, readMode, terminal } from "./state";
+import { activeSpec, backdropAvailable, cache, isDark, readMode, terminal } from "./state";
 
 /** Default edge width in points for the rail/knob edge shadow helpers: one point, on whole device pixels. */
 export const EDGE_WIDTH = 1;
@@ -117,6 +120,36 @@ function sheenShadow(sheen: SheenSpec): string | null {
   return `inset ${px(sheen.x ?? 0)} ${px(sheen.y)} ${px(sheen.blur)}${spread} ${color}`;
 }
 
+const percent = (fraction: number): string => `${Number((fraction * 100).toFixed(2))}%`;
+
+/**
+ * Gradient layers (top-first, like CSS) as a `backgroundImage` string. Every stop colour is
+ * resolved through the theme, so a stop can name a token and follow the mode.
+ */
+export function gradientCss(layers: readonly GradientSpec[]): string {
+  return layers
+    .map((layer) => {
+      const stops = layer.stops
+        .map((stop) => {
+          const color = resolveColor(stop.color) ?? "transparent";
+          const at = stop.at;
+          if (at === undefined) return color;
+          return typeof at === "number"
+            ? `${color} ${percent(at)}`
+            : `${color} ${px(at[0])} ${px(at[1])}`;
+        })
+        .join(", ");
+      const prefix = layer.repeating ? "repeating-" : "";
+      if (layer.type === "linear") {
+        const angle = layer.angle === undefined ? "" : `${layer.angle}deg, `;
+        return `${prefix}linear-gradient(${angle}${stops})`;
+      }
+      const head = [layer.shape, layer.position].filter(Boolean).join(" ");
+      return `${prefix}radial-gradient(${head ? `${head}, ` : ""}${stops})`;
+    })
+    .join(", ");
+}
+
 export function compileSurfaceLayer(layer: SurfaceLayer): ResolvedSurface {
   const m = cache();
   const cached = m.layers.get(layer);
@@ -171,79 +204,92 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
   const mode: Mode = isDark() ? "dark" : "light";
   const resolved = layer.material && !terminal ? resolveMaterial(layer.material, mode) : undefined;
   const gpu = !terminal && shadersAvailable();
-  // Tier 4: the platform draws the material, so no shader runs. Tier 1/2: the shader blends the tint
-  // and samples the backdrop itself. Tier 3: no GPU, so a CSS blur over a fill at `fallbackOpacity`.
-  // A texture a layer states itself takes the layer's one shader slot from the material's, so the
-  // material then draws as its CSS fallback under it.
-  const textured = layer.texture != null;
+  const blurs = backdropAvailable(platform.os);
+  // Tier 4: the platform draws the material, so no shader runs for it.
   const native = resolved !== undefined && drawnNatively(resolved);
-  const shaded = resolved !== undefined && resolved.program !== null && gpu && !native && !textured;
+  // A texture with its own WGSL takes the layer's one shader slot; a built-in one is channels.
+  const customShader = layer.texture?.wgsl !== undefined;
+  const texture = layer.texture && !customShader ? textureChannels(layer.texture) : null;
+
+  // The host view always carries the CSS channels, GPU or not: backdrop blur, fill, edge, sheen.
+  // The GPU draws only over them. Where the OS cannot blur, the fill is raised to fallbackOpacity.
+  const fillSpec = resolved?.fill;
+  const explicitFill =
+    fillSpec !== undefined && fillSpec !== null && !Array.isArray(fillSpec)
+      ? resolveColor(fillSpec as ColorExpr)
+      : null;
+  const fillColor = explicitFill ?? resolveColor(layer.background);
+  const [fillR, fillG, fillB, fillOwn] = parseCssColorToRgba(fillColor ?? "transparent", 1);
+  // The fill's own alpha caps the material's tint when the fill is already translucent.
+  const liveAlpha =
+    resolved === undefined || fillColor === null
+      ? 0
+      : explicitFill !== null
+        ? fillOwn
+        : fillOwn < 0.999
+          ? Math.min(fillOwn, resolved.tintAlpha)
+          : resolved.tintAlpha;
+
+  // Optics refracts the backdrop around a translucent solid fill: not an opaque material, not a
+  // gradient. The host's own blur shows in the flat middle, so the shader no longer blurs.
+  const drawsOptics =
+    gpu &&
+    !native &&
+    !customShader &&
+    resolved?.optics != null &&
+    resolved.backdrop !== null &&
+    !Array.isArray(fillSpec);
+  const grain = (!native ? resolved?.grain : null) ?? texture?.grain ?? null;
+  const drawsGrain = gpu && !customShader && !drawsOptics && grain !== null;
+
   // A string is a hand-written filter. `null` clears an inherited one and still lets a material
   // generate `blur()` / `saturate()`. `undefined` does the same when a material is present.
   if (typeof layer.backdropFilter === "string") {
     style.backdropFilter = layer.backdropFilter;
-  } else if (resolved && resolved.backdrop && !(shaded && resolved.program === "liquid-glass")) {
-    // `liquid-glass` samples and blurs/refracts the backdrop in WGSL; `vibrancy` and
-    // `fluent-acrylic` use `sample: "none"` shaders and keep the host `backdropFilter`.
+  } else if (resolved?.backdrop && blurs) {
     style.backdropFilter = backdropFilterFor(resolved.backdrop);
   }
-  const rawBg = resolveColor(layer.background);
-  const [bgR, bgG, bgB, intrinsicAlpha] = parseCssColorToRgba(rawBg ?? "transparent", 1);
-  const resolvedTintAlpha =
-    resolved === undefined
-      ? 0
-      : rawBg === null
-        ? 0
-        : intrinsicAlpha < 0.999
-          ? Math.min(intrinsicAlpha, resolved.tintAlpha)
-          : resolved.tintAlpha;
-
-  if (shaded && (resolved.program === "liquid-glass" || resolved.program === "fluent-mica")) {
-    // Pass the semantic fill into shader uniforms (`tint` / `baseColor`) instead of painting a
-    // host background that would occlude `sample_backdrop` or double-blend the mica base.
-    style.backgroundColor = "transparent";
-  } else if (
-    shaded &&
-    resolved &&
-    (resolved.program === "vibrancy" || resolved.program === "fluent-acrylic")
-  ) {
-    // Keep host `backdropFilter` visible by clamping opaque palette tokens (e.g. `#rrggbbff`) to
-    // `resolved.tintAlpha`.
-    style.backgroundColor = `rgba(${Math.round(bgR * 255)}, ${Math.round(bgG * 255)}, ${Math.round(bgB * 255)}, ${resolvedTintAlpha})`;
-  } else if (resolved && !shaded && !native && typeof style.backgroundColor === "string") {
-    const a = Math.max(intrinsicAlpha, resolved.fallbackOpacity);
-    style.backgroundColor = `rgba(${Math.round(bgR * 255)}, ${Math.round(bgG * 255)}, ${Math.round(bgB * 255)}, ${a})`;
-    if (resolved.program === "fluent-mica" && !layer.gradient) {
-      const [ar, ag, ab] = parseCssColorToRgba(colors.brand ?? colors.primary ?? "transparent");
-      const strength = resolved.shader?.tintStrength ?? 0.06;
-      const r255 = Math.round(ar * 255);
-      const g255 = Math.round(ag * 255);
-      const b255 = Math.round(ab * 255);
-      style.backgroundImage = `radial-gradient(ellipse 90% 70% at 15% 10%, rgba(${r255}, ${g255}, ${b255}, ${strength}), transparent 70%), radial-gradient(ellipse 80% 60% at 85% 90%, rgba(${r255}, ${g255}, ${b255}, ${(strength * 0.6).toFixed(3)}), transparent 70%)`;
+  if (resolved && !native) {
+    if (fillSpec === null) {
+      delete style.backgroundColor;
+    } else if (fillColor !== null) {
+      const a = blurs ? liveAlpha : Math.max(fillOwn, resolved.fallbackOpacity);
+      style.backgroundColor = `rgba(${Math.round(fillR * 255)}, ${Math.round(fillG * 255)}, ${Math.round(fillB * 255)}, ${a})`;
     }
+  }
+  if (Array.isArray(fillSpec) && fillSpec.length > 0) {
+    // Gradient layers paint over the fill, above the layer's own gradient.
+    const layers = gradientCss(fillSpec);
+    style.backgroundImage = layer.gradient
+      ? `${layers}, ${resolveTokenAliases(layer.gradient)}`
+      : layers;
+  }
+  if (resolved?.edge) {
+    const edge = resolveColor(resolved.edge);
+    if (edge !== null) style.borderColor = edge;
   }
   // The layer's fill is its one colour on every backend: `backgroundColor` is drawn under the native
   // glass, and the glass keeps the system's own tint. Passing the fill as `glassTintColor` as well
   // applies it twice on iOS, which honours the tint's alpha.
   if (native && resolved?.glassEffect !== undefined) style.glassEffect = resolved.glassEffect;
-  if (resolved && resolved.sheen.length > 0) {
-    const lights = resolved.sheen.flatMap((s) => {
-      const color = resolveColor(s.color);
-      return color ? [{ s, color }] : [];
-    });
-    if (lights.length > 0) {
-      const highlight = lights.map(({ s }) => sheenShadow(s)).join(", ");
-      const existing = style.boxShadow;
-      if (typeof existing === "string" && existing !== "none") {
-        style.boxShadow = `${highlight}, ${resolveTokenAliases(existing)}`;
-      } else if (Array.isArray(existing)) {
-        style.boxShadow = [
-          ...lights.map(({ s, color }) => ({ x: s.x ?? 0, y: s.y, color, inset: true as const })),
-          ...existing,
-        ];
-      } else {
-        style.boxShadow = highlight;
-      }
+  // Inner light. The optics' rim light replaces the material's sheen while it runs.
+  const sheens = [...(resolved && !drawsOptics ? resolved.sheen : []), ...(texture?.sheen ?? [])];
+  const lights = sheens.flatMap((s) => {
+    const color = resolveColor(s.color);
+    return color ? [{ s, color }] : [];
+  });
+  if (lights.length > 0) {
+    const highlight = lights.map(({ s }) => sheenShadow(s)).join(", ");
+    const existing = style.boxShadow;
+    if (typeof existing === "string" && existing !== "none") {
+      style.boxShadow = `${highlight}, ${resolveTokenAliases(existing)}`;
+    } else if (Array.isArray(existing)) {
+      style.boxShadow = [
+        ...lights.map(({ s, color }) => ({ x: s.x ?? 0, y: s.y, color, inset: true as const })),
+        ...existing,
+      ];
+    } else {
+      style.boxShadow = highlight;
     }
   }
 
@@ -257,19 +303,23 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
       : {}),
   };
   let effect: ResolvedSurfaceEffect | null = null;
-  if (gpu) {
-    if (shaded) {
-      const tintAlphaForShader =
-        resolved.program === "fluent-mica" && rawBg === null
-          ? resolved.tintAlpha
-          : resolvedTintAlpha;
-      const tint: readonly [number, number, number, number] = [bgR, bgG, bgB, tintAlphaForShader];
-      const accent = parseCssColorToRgba(colors.brand ?? colors.primary ?? "transparent", 1);
-      // Tier 2: reduced motion keeps the glass still, with no bend, dispersion or zoom.
-      effect = resolveMaterialEffect(resolved, mode, { tint, accent }, reduceMotion());
-    } else if (textured) {
-      effect = resolveSurfaceEffect(layer.texture);
-    }
+  if (customShader) {
+    if (gpu) effect = resolveSurfaceEffect(layer.texture);
+  } else if (drawsOptics) {
+    // Reduced motion keeps the glass still, with no bend, dispersion or zoom.
+    effect = resolveMaterialEffect(
+      resolved,
+      mode,
+      { tint: [fillR, fillG, fillB, liveAlpha] },
+      reduceMotion(),
+    );
+  } else if (drawsGrain) {
+    const tone = grain.tone ? resolveColor(grain.tone) : null;
+    effect = resolveGrainEffect(
+      grain.amount,
+      mode,
+      tone === null ? undefined : parseCssColorToRgba(tone, 1),
+    );
   }
 
   return { style, ink, platformProps, effect, material: resolved ?? null };

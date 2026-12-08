@@ -493,11 +493,26 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
             );
           }
         }
+        if (resolved.grain && !(resolved.grain.amount > 0 && resolved.grain.amount <= 0.3)) {
+          fail(`${at} grain.amount=${resolved.grain.amount} outside (0, 0.3]`);
+        }
         if (resolved.backdrop === null && typeof merged.backdropFilter === "string") {
           fail(`${at} cannot carry a backdropFilter; a material without a backdrop does not blur`);
         }
         if (resolved.optics) {
           const optics = resolved.optics;
+          // Optics refracts the backdrop around a translucent solid fill: a gradient or a material
+          // that does not blur has nothing for it to sit on.
+          if (Array.isArray(resolved.fill)) {
+            fail(
+              `${at} has optics and a gradient fill; optics runs only over a solid translucent fill`,
+            );
+          }
+          if (resolved.backdrop === null) {
+            fail(
+              `${at} has optics and no backdrop; optics runs only over a blurred, translucent fill`,
+            );
+          }
           if (!(optics.bevel > 0)) fail(`${at} optics.bevel=${optics.bevel} must be positive`);
           if (!(optics.bend >= 0)) fail(`${at} optics.bend=${optics.bend} must not be negative`);
           if (!(optics.dispersion >= 0 && optics.dispersion <= 1)) {

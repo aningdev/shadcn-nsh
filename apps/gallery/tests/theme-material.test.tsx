@@ -41,8 +41,9 @@ test("the four foundation materials resolve to their own style and shader", asyn
 
   const glass = role(app, "glass");
   expect(glass.material).toBe("liquid-glass");
-  expect(glass.filter).toBe(null);
-  expect(glass.effect).toMatchObject({ kind: "liquid-glass", sample: "backdrop", shade: true });
+  // The host keeps its CSS channels under the refraction.
+  expect(glass.filter).toContain("blur(");
+  expect(glass.effect).toMatchObject({ kind: "optics", sample: "backdrop", shade: true });
   // The shader tints with the layer's semantic RGB and clamps opaque tokens to `tintAlpha` (0.06).
   const primary = JSON.parse(find(app, "primary=")) as [number, number, number, number];
   expect(glass.effect!.uniforms.tint).toEqual([primary[0], primary[1], primary[2], 0.06]);
@@ -50,18 +51,18 @@ test("the four foundation materials resolve to their own style and shader", asyn
   const vibrancy = role(app, "overlay");
   expect(vibrancy.material).toBe("vibrancy");
   expect(vibrancy.props).toEqual({ ios: { backdropMaterial: "regular" } });
-  expect(vibrancy.effect).toMatchObject({ sample: "none", shade: true });
+  expect(vibrancy.effect).toMatchObject({ kind: "grain", sample: "none", shade: true });
 
   const acrylic = role(app, "raised");
   expect(acrylic.material).toBe("fluent-acrylic");
-  expect(acrylic.effect).toMatchObject({ sample: "none", shade: true });
-  expect(Object.keys(acrylic.effect!.uniforms)).toContain("noise");
+  expect(acrylic.effect).toMatchObject({ kind: "grain", sample: "none", shade: true });
+  expect(Object.keys(acrylic.effect!.uniforms)).toContain("amount");
 
   const mica = role(app, "chrome");
   expect(mica.material).toBe("fluent-mica");
   expect(mica.filter).toBe(null);
-  expect(mica.effect).toMatchObject({ sample: "none", shade: true });
-  expect(Object.keys(mica.effect!.uniforms)).toContain("baseColor");
+  expect(mica.effect).toMatchObject({ kind: "grain", sample: "none", shade: true });
+  expect(Object.keys(mica.effect!.uniforms)).toContain("amount");
 });
 
 test("reduced motion keeps every shader and stills the liquid glass", async () => {
@@ -152,16 +153,14 @@ test("built-in themes expose their materials, textures and theme-switch shader",
 
   await app.press("text:WinUI");
   expect(role(app, "glass").material).toBe("fluent-acrylic");
-  expect(role(app, "glass").effect!.uniforms.noise).toBe(0.045);
+  expect(role(app, "glass").effect!.uniforms.amount).toBe(0.045);
   expect(find(app, "sw=")).toBe("fade:none");
 
   // Solid Glass drives `glass` directly with the cross-platform `liquid-glass` shader.
   await app.press("text:Solid Glass");
   expect(role(app, "glass")).toMatchObject({
     material: "liquid-glass",
-    background: "transparent",
-    filter: null,
-    effect: { kind: "liquid-glass", sample: "backdrop", shade: true },
+    effect: { kind: "optics", sample: "backdrop", shade: true },
   });
   expect(find(app, "sw=")).toBe("dissolve:shader");
 

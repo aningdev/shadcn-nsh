@@ -7,6 +7,7 @@ import {
   resolveMaterialEffect,
   resolveSurfaceEffect,
   resolveTransitionShader,
+  resolveGrainEffect,
   SURFACE_SHADERS,
   TRANSITION_SHADERS,
   type SurfaceShaderKind,
@@ -16,14 +17,7 @@ import { resolveMaterial } from "../materials";
 
 const COLORS = { tint: [1, 1, 1, 0.25] as Vec4, accent: [0, 0.4, 1, 1] as Vec4 };
 
-const SURFACE_KINDS: readonly SurfaceShaderKind[] = [
-  "liquid-glass",
-  "vibrancy",
-  "fluent-acrylic",
-  "fluent-mica",
-  "specular-rim",
-  "paper-grain",
-];
+const SURFACE_KINDS: readonly SurfaceShaderKind[] = ["optics", "grain"];
 
 describe("built-in surface and transition shaders", () => {
   test("every surface shader declares Uniforms and shade, and samples the pictures it needs", () => {
@@ -32,14 +26,14 @@ describe("built-in surface and transition shaders", () => {
       expect(shader.source, kind).toContain("struct Uniforms");
       expect(shader.source, kind).toContain("fn shade(uv: vec2f) -> vec4f");
       expect(shader.source, kind).not.toContain("sample_content");
-      // Only a shader that asks for the backdrop reads it, and none reads the clock.
-      expect(shader.source.includes("sample_backdrop"), kind).toBe(kind === "liquid-glass");
-      expect(shader.sample, kind).toBe(kind === "liquid-glass" ? "backdrop" : "none");
+      // Only the refraction shader reads the backdrop, and none reads the clock.
+      expect(shader.source.includes("sample_backdrop"), kind).toBe(kind === "optics");
+      expect(shader.sample, kind).toBe(kind === "optics" ? "backdrop" : "none");
       expect(shader.source, kind).not.toContain("nsh.time");
     }
-    const liquid = SURFACE_SHADERS["liquid-glass"].source;
-    expect(liquid).toContain("nsh.size");
-    expect(liquid).toContain("sd_round_box");
+    const optics = SURFACE_SHADERS.optics.source;
+    expect(optics).toContain("nsh.size");
+    expect(optics).toContain("sd_round_box");
     for (const uniform of [
       "bevel",
       "bend",
@@ -54,15 +48,44 @@ describe("built-in surface and transition shaders", () => {
       "pressLight",
       "corner",
     ]) {
-      expect(liquid).toContain(`uniforms.${uniform}`);
+      expect(optics).toContain(`uniforms.${uniform}`);
     }
     // The corner comes from the frame, not from a guess at the size.
-    expect(SURFACE_SHADERS["liquid-glass"].readsCorner).toBe(true);
-    expect(SURFACE_SHADERS["fluent-mica"].readsCorner).toBeFalsy();
-    expect(SURFACE_SHADERS["specular-rim"].defaultIntensity).toBe(0.4);
-    expect(SURFACE_SHADERS["specular-rim"].maxSampleOffset).toBe(0);
-    expect(SURFACE_SHADERS["paper-grain"].defaultIntensity).toBe(0.03);
-    expect(SURFACE_SHADERS["paper-grain"].maxSampleOffset).toBe(0);
+    expect(SURFACE_SHADERS.optics.readsCorner).toBe(true);
+    expect(SURFACE_SHADERS.grain.maxSampleOffset).toBe(0);
+    // The old per-look programs are gone: a look is channels, not a shader.
+    expect(Object.keys(SURFACE_SHADERS).sort()).toEqual(["grain", "optics"]);
+  });
+
+  test("optics reads the backdrop alpha-weighted and leaves the flat middle clear", () => {
+    const optics = SURFACE_SHADERS.optics.source;
+    // The only read of the picture is the premultiplying `tap`: no `.rgb` is taken from
+    // sample_backdrop without its alpha, which is what painted the glass black.
+    const reads = optics.match(/sample_backdrop\(/g) ?? [];
+    expect(reads.length).toBe(1);
+    expect(optics).toContain("let s = sample_backdrop(uv);");
+    expect(optics).toContain("vec4f(s.rgb * s.a, s.a)");
+    expect(optics).not.toMatch(/sample_backdrop\([^)]*\)\.rgb/);
+    expect(optics).not.toContain("frost12");
+    // The output alpha is the refracted band times coverage plus light: zero in the flat middle.
+    expect(optics).toContain("let refract_a = clamp(band * cover, 0.0, 1.0);");
+    expect(optics).not.toContain("inside)");
+    expect(optics).not.toMatch(/return vec4f\([^;]*, inside\)/);
+  });
+
+  test("grain reads nothing and takes its amount and tone as uniforms", () => {
+    const grain = resolveGrainEffect(0.03, "dark", [0.8, 0.7, 0.5, 1]);
+    expect(grain).toMatchObject({
+      kind: "grain",
+      sample: "none",
+      maxSampleOffset: 0,
+      frameCorner: true,
+      uniforms: { amount: 0.03, isDark: 1, pressLight: 0, tone: [0.8, 0.7, 0.5, 1] },
+    });
+    expect(resolveGrainEffect(0.0025, "light").uniforms).toMatchObject({
+      tone: [0, 0, 0, 0],
+      isDark: 0,
+    });
   });
 
   test("dissolve and radial-wipe read progress and both sides, and clamp endpoints cleanly", () => {
@@ -106,48 +129,36 @@ describe("built-in surface and transition shaders", () => {
     }
   });
 
-  test("resolveSurfaceEffect applies defaults, overrides and wgsl, and treats null as absent", () => {
+  test("resolveSurfaceEffect is only a custom wgsl, and treats null as absent", () => {
     expect(resolveSurfaceEffect(null)).toBeNull();
     expect(resolveSurfaceEffect(undefined)).toBeNull();
-
-    expect(resolveSurfaceEffect({ kind: "paper-grain" })).toEqual({
-      kind: "paper-grain",
-      source: SURFACE_SHADERS["paper-grain"].source,
-      uniforms: { intensity: 0.03 },
-      maxSampleOffset: 0,
-      sample: "none",
-      frameCorner: false,
-    });
-    expect(resolveSurfaceEffect({ kind: "specular-rim", intensity: 0.6 })?.uniforms).toEqual({
-      intensity: 0.6,
-    });
+    // A built-in texture has no shader of its own: it compiles to channels.
+    expect(resolveSurfaceEffect({ kind: "paper-grain" })).toBeNull();
+    expect(resolveSurfaceEffect({ kind: "specular-rim", intensity: 0.6 })).toBeNull();
 
     const wgsl = "fn shade(uv: vec2f) -> vec4f { return sample_content(uv); }";
     expect(resolveSurfaceEffect({ kind: "specular-rim", wgsl, sample: "content" })).toEqual({
-      kind: "specular-rim",
+      kind: "custom",
       source: wgsl,
-      uniforms: { intensity: 0.4 },
+      uniforms: { intensity: 1 },
       maxSampleOffset: 0,
       sample: "content",
       frameCorner: false,
     });
-    // A custom wgsl states its own budget; a built-in shader ignores one.
+    // A custom wgsl states its own budget.
     expect(
       resolveSurfaceEffect({ kind: "specular-rim", wgsl, maxSampleOffset: 10 })?.maxSampleOffset,
     ).toBe(10);
-    expect(
-      resolveSurfaceEffect({ kind: "specular-rim", maxSampleOffset: 10 })?.maxSampleOffset,
-    ).toBe(0);
   });
 
-  test("a material's shader carries its preset, per appearance, with the tint it mixes in", () => {
+  test("a material's channels pick the shader: optics, else grain, else none", () => {
     const glass = resolveMaterialEffect(
       resolveMaterial("liquid-glass/regular", "dark"),
       "dark",
       COLORS,
-    );
+    )!;
     expect(glass).toMatchObject({
-      kind: "liquid-glass",
+      kind: "optics",
       sample: "backdrop",
       frameCorner: true,
       uniforms: {
@@ -162,31 +173,43 @@ describe("built-in surface and transition shaders", () => {
     // Bend 20 + dispersion 32% (ceil 27), frost 5.5 x 1.5 (ceil 9), and 24 for the zoom.
     expect(glass.maxSampleOffset).toBe(27 + 9 + 24);
 
+    // Grain-only materials run the grain shader at their amount; the rest of the look is CSS.
     const vibrancy = resolveMaterialEffect(
       resolveMaterial("vibrancy/regular", "light"),
       "light",
       COLORS,
-    );
-    expect(vibrancy).toMatchObject({ kind: "vibrancy", sample: "none", maxSampleOffset: 0 });
-    expect(vibrancy.uniforms).toMatchObject({ dither: 0.5, isDark: 0, pressLight: 0 });
+    )!;
+    expect(vibrancy).toMatchObject({ kind: "grain", sample: "none", maxSampleOffset: 0 });
+    expect(vibrancy.uniforms).toMatchObject({ amount: 0.0025, isDark: 0, pressLight: 0 });
 
     const acrylic = resolveMaterialEffect(
       resolveMaterial({ preset: "fluent-acrylic/regular", grain: { amount: 0.05 } }, "light"),
       "light",
       COLORS,
-    );
-    expect(acrylic.uniforms).toMatchObject({ noise: 0.05, luminosity: 0.5 });
+    )!;
+    expect(acrylic).toMatchObject({ kind: "grain", uniforms: { amount: 0.05 } });
 
-    const mica = resolveMaterialEffect(
-      resolveMaterial("fluent-mica/alt", "light"),
-      "light",
-      COLORS,
-    );
-    expect(mica.uniforms).toMatchObject({
-      baseColor: COLORS.tint,
-      accentColor: COLORS.accent,
-      tintStrength: 0.4,
-    });
+    // No optics and no grain: nothing runs on the GPU.
+    expect(
+      resolveMaterialEffect(resolveMaterial("fluent-acrylic/thin", "light"), "light", COLORS)
+        ?.kind ?? null,
+    ).not.toBe("optics");
+    expect(
+      resolveMaterialEffect(
+        resolveMaterial({ preset: "vibrancy/regular", grain: null }, "light"),
+        "light",
+        COLORS,
+      ),
+    ).toBeNull();
+
+    // Both channels: optics wins.
+    expect(
+      resolveMaterialEffect(
+        resolveMaterial({ preset: "liquid-glass/regular", grain: { amount: 0.03 } }, "light"),
+        "light",
+        COLORS,
+      )?.kind,
+    ).toBe("optics");
   });
 
   test("reduced motion keeps the glass but stills its bend, dispersion and zoom", () => {
@@ -195,7 +218,7 @@ describe("built-in surface and transition shaders", () => {
       "light",
       COLORS,
       true,
-    );
+    )!;
     expect(calm.uniforms).toMatchObject({ bend: 0, dispersion: 0, zoom: 1, frost: 5.5 });
     expect(calm.maxSampleOffset).toBe(9);
   });
@@ -211,7 +234,7 @@ describe("built-in surface and transition shaders", () => {
       ),
       "light",
       COLORS,
-    );
+    )!;
     expect(effect.uniforms).toMatchObject({
       bend: 12,
       dispersion: 0.25,
@@ -225,7 +248,7 @@ describe("built-in surface and transition shaders", () => {
       resolveMaterial("liquid-glass/regular", "light"),
       "light",
       COLORS,
-    );
+    )!;
     const corner = (style: Parameters<typeof resolveFrameCorners>[0]) =>
       frameUniforms(glass, style).corner;
 
@@ -265,12 +288,11 @@ describe("built-in surface and transition shaders", () => {
     ).toEqual([10, 0, 10, 0]);
 
     // An effect that does not read the corner keeps exactly its uniforms.
-    const mica = resolveMaterialEffect(
-      resolveMaterial("fluent-mica/base", "light"),
-      "light",
-      COLORS,
-    );
-    expect(frameUniforms(mica, { borderRadius: 12 })).toBe(mica.uniforms);
+    const custom = resolveSurfaceEffect({
+      kind: "paper-grain",
+      wgsl: "fn shade(uv: vec2f) -> vec4f { return vec4f(0.0); }",
+    })!;
+    expect(frameUniforms(custom, { borderRadius: 12 })).toBe(custom.uniforms);
     // Extra uniforms (a press moving the light) go on top of the effect's own.
     expect(frameUniforms(glass, { borderRadius: 12 }, { pressLight: 0.5 })).toMatchObject({
       corner: [12, 12, 12, 12],

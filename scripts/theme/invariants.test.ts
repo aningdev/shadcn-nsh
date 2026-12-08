@@ -15,6 +15,28 @@ describe("validateThemeInvariants", () => {
     }
   });
 
+  test("rejects optics over a gradient fill or without a backdrop", () => {
+    const gradient = patch({
+      surfaces: {
+        glass: {
+          material: {
+            preset: "liquid-glass/regular",
+            fill: [{ type: "linear", stops: [{ color: "primary" }, { color: "transparent" }] }],
+          },
+        },
+      },
+    });
+    expect(validateThemeInvariants(gradient)).toContainEqual(
+      expect.stringContaining("optics runs only over a solid translucent fill"),
+    );
+    const bare = patch({
+      surfaces: { glass: { material: { preset: "liquid-glass/regular", backdrop: null } } },
+    });
+    expect(validateThemeInvariants(bare)).toContainEqual(
+      expect.stringContaining("optics runs only over a blurred, translucent fill"),
+    );
+  });
+
   test("rejects undersized touch hit targets or pointer hit slop", () => {
     expect(validateThemeInvariants(patch({ metrics: { hit: { touch: 36 } } }))).toContainEqual(
       expect.stringContaining("metrics.hit.touch=36 must be >= 44"),

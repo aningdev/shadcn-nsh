@@ -11,13 +11,13 @@ import type {
   MaterialFill,
   MaterialGrain,
   MaterialPresetId,
-  MaterialShader,
   ColorExpr,
   MaterialSpec,
   Mode,
   ModeOrFlat,
   SheenSpec,
   SurfaceMaterial,
+  SurfaceTextureSpec,
 } from "./schema";
 
 /** Platform props `surface()` spreads onto the view that draws the material. */
@@ -63,7 +63,7 @@ export interface ResolvedMaterial {
   readonly fill?: MaterialFill;
   /** Alpha of the default fill. */
   readonly tintAlpha: number;
-  /** Layer opacity where the platform cannot draw the material. */
+  /** Alpha of the fill where the platform cannot blur (`backdropAvailable` is false). */
   readonly fallbackOpacity: number;
   /** The hairline border colour the material draws, if it states one. */
   readonly edge: ColorExpr | null;
@@ -74,10 +74,6 @@ export interface ResolvedMaterial {
   readonly optics: ResolvedGlassOptics | null;
   /** The material's own foreground. */
   readonly ink?: ColorExpr;
-  /** The built-in shader program the GPU path runs, if any; transitional. */
-  readonly shader: MaterialShader | null;
-  /** The GPU program the material runs: `optics` takes the refraction shader. */
-  readonly program: "liquid-glass" | MaterialShader["program"] | null;
 }
 
 /** What a preset asks of each platform. `ios` is always on; the rest only when `native` is set. */
@@ -95,6 +91,44 @@ interface PresetDef {
 
 const pair = (light: number, dark: number) => ({ light, dark }) as const;
 
+/** The lit top edge of a vibrancy material: one point of white, fainter in the dark. */
+const VIBRANCY_SHEEN = {
+  light: [{ y: 1, blur: 0, color: "oklch(1 0 0 / 0.5)" }],
+  dark: [{ y: 1, blur: 0, color: "oklch(1 0 0 / 0.3)" }],
+} as const satisfies MaterialSpec["sheen"];
+
+/** The one-point highlight along the top of an acrylic material. */
+const ACRYLIC_SHEEN = [
+  { y: 1, blur: 0, color: "oklch(1 0 0 / 0.18)" },
+] as const satisfies MaterialSpec["sheen"];
+
+/** Glass rim light for the CSS path (no GPU): the shader draws its own while optics runs. */
+const glassSheen = (rim: number) =>
+  [
+    { y: 1, blur: 0, color: `oklch(1 0 0 / ${rim})` },
+    { y: -1, blur: 0, color: `oklch(1 0 0 / ${(rim * 0.35).toFixed(2)})` },
+    { y: 0, blur: 12, color: `oklch(1 0 0 / ${(rim * 0.25).toFixed(2)})` },
+  ] as const satisfies MaterialSpec["sheen"];
+
+/**
+ * The accent wash of a mica material: two soft ellipses of the brand colour, top-left and
+ * bottom-right, over the base fill. `strength` is the peak alpha of the first one; this is what the
+ * shader drew at `tintStrength` x 0.30, now plain CSS.
+ */
+function micaWash(strength: number): MaterialSpec["fill"] {
+  const ellipse = (position: string, alpha: number) =>
+    ({
+      type: "radial",
+      shape: "ellipse",
+      position,
+      stops: [
+        { color: { color: "brand", alpha: Number(alpha.toFixed(3)) } },
+        { color: "transparent", at: 0.7 },
+      ],
+    }) as const;
+  return [ellipse("90% 70% at 15% 10%", strength), ellipse("80% 60% at 85% 90%", strength * 0.6)];
+}
+
 function vibrancy(
   tier: IosBackdropMaterial,
   blur: number,
@@ -107,8 +141,9 @@ function vibrancy(
       backdrop: { blur, saturate },
       tintAlpha: pair(...tintAlpha),
       fallbackOpacity,
-      grain: { amount: 0.5 },
-      shader: { program: "vibrancy" },
+      // Anti-banding for the smooth blur, and the 1-point lit top edge the optical rim drew.
+      grain: { amount: 0.0025 },
+      sheen: VIBRANCY_SHEEN,
     },
     platform: { ios: tier, macos: "popover" },
   };
@@ -158,7 +193,7 @@ function acrylic(
       tintAlpha: pair(...tintAlpha),
       fallbackOpacity: pair(...fallbackOpacity),
       grain: { amount: 0.035 },
-      shader: { program: "fluent-acrylic", luminosity: 0.5 },
+      sheen: ACRYLIC_SHEEN,
     },
     platform: { windows: "blur" },
   };
@@ -174,7 +209,9 @@ function mica(
       backdrop: null,
       tintAlpha: pair(...tintAlpha),
       fallbackOpacity: pair(...fallbackOpacity),
-      shader: { program: "fluent-mica", tintStrength },
+      fill: micaWash(tintStrength * 0.3),
+      // Dither for the long soft gradient.
+      grain: { amount: 0.0025 },
     },
     platform: {},
   };
@@ -192,6 +229,7 @@ export const MATERIAL_PRESETS: Readonly<Record<MaterialPresetId, PresetDef>> = {
       backdrop: { blur: 4, saturate: 1.4 },
       tintAlpha: pair(0.06, 0.04),
       fallbackOpacity: 0.75,
+      sheen: glassSheen(0.55),
       optics: GLASS_OPTICS.clear,
     },
     platform: { glass: "clear" },
@@ -201,6 +239,7 @@ export const MATERIAL_PRESETS: Readonly<Record<MaterialPresetId, PresetDef>> = {
       backdrop: { blur: 12, saturate: 1.6 },
       tintAlpha: pair(0.25, 0.2),
       fallbackOpacity: 0.8,
+      sheen: glassSheen(0.4),
       optics: GLASS_OPTICS.regular,
     },
     platform: { glass: "regular" },
@@ -269,6 +308,36 @@ function glassOptics(
   };
 }
 
+/** The channels a built-in surface texture compiles to; a texture with its own `wgsl` has none. */
+export interface TextureChannels {
+  readonly grain?: MaterialGrain;
+  readonly sheen: readonly SheenSpec[];
+}
+
+/** A paper-grain speck is a warm paper white. */
+const PAPER_TONE = "#E0D1B8";
+
+/**
+ * A built-in texture as the channels it paints: `paper-grain` is warm GPU grain, `specular-rim` is
+ * three sheen entries (a lit top edge, a hairline rim, a soft shade at the bottom). A texture with a
+ * custom `wgsl` is a shader of its own (`resolveSurfaceEffect`) and has no channels.
+ */
+export function textureChannels(spec: SurfaceTextureSpec): TextureChannels | null {
+  if (spec.wgsl !== undefined) return null;
+  const intensity = spec.intensity ?? (spec.kind === "paper-grain" ? 0.03 : 0.4);
+  if (spec.kind === "paper-grain") {
+    return { grain: { amount: intensity, tone: PAPER_TONE }, sheen: [] };
+  }
+  const a = (n: number) => (n * intensity).toFixed(3);
+  return {
+    sheen: [
+      { y: 1, blur: 0, color: `oklch(1 0 0 / ${a(0.32)})` },
+      { y: 0, blur: 0, spread: 1, color: `oklch(1 0 0 / ${a(0.28)})` },
+      { y: -2, blur: 4, color: `oklch(0 0 0 / ${a(0.22)})` },
+    ],
+  };
+}
+
 /** A preset id is a spec that only names its preset. */
 function specOf(material: SurfaceMaterial): MaterialSpec {
   if (typeof material !== "string") return material;
@@ -312,7 +381,6 @@ export function resolveMaterial(material: SurfaceMaterial, mode: Mode): Resolved
           )
         : null;
   const grain = spec.grain !== undefined ? spec.grain : (base?.grain ?? null);
-  const shader = field("shader") ?? null;
   const sheenField = field("sheen");
   const sheen = sheenField === undefined ? [] : pick(sheenField, mode);
   const edgeField = field("edge");
@@ -350,7 +418,6 @@ export function resolveMaterial(material: SurfaceMaterial, mode: Mode): Resolved
     }
   }
 
-  const program = optics ? "liquid-glass" : (shader?.program ?? null);
   return {
     ...(spec.preset ? { preset: spec.preset } : {}),
     nativeOn,
@@ -367,7 +434,5 @@ export function resolveMaterial(material: SurfaceMaterial, mode: Mode): Resolved
     grain,
     optics,
     ...(inkField !== undefined ? { ink: pick(inkField, mode) } : {}),
-    shader,
-    program,
   };
 }

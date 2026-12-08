@@ -38,6 +38,17 @@ export const TERMINAL_GAP = 24;
 /** Active input tier fixed for the run: `"pointer"` on desktop, `"touch"` elsewhere. */
 export const tier: "pointer" | "touch" = platform.desktop ? "pointer" : "touch";
 
+const BLURRING_OS: ReadonlySet<string> = new Set(["ios", "macos", "windows", "linux", "web"]);
+
+/**
+ * Whether the OS blurs what is behind a view (`backdropFilter`). Android does not, and neither does
+ * any OS this library does not know: there a material draws its fill at `fallbackOpacity`.
+ * Without the GPU an OS that does blur still draws a material's CSS channels as they are.
+ */
+export function backdropAvailable(os: string = platform.os): boolean {
+  return BLURRING_OS.has(os);
+}
+
 /** Reactive dark-mode flag. */
 export const isDark = () => colorScheme() !== "light";
 

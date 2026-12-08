@@ -262,7 +262,11 @@ export type GradientSpec =
       readonly stops: readonly GradientStop[];
     };
 
-/** What fills a material: a colour, gradient layers listed top-first like CSS, or `null` for none. */
+/**
+ * What fills a material: a colour that replaces the layer's own, gradient layers listed top-first
+ * like CSS that paint over the default fill (the layer's `background` at `tintAlpha`; set
+ * `tintAlpha: 0` to have the gradient alone), or `null` for none.
+ */
 export type MaterialFill = ColorExpr | readonly GradientSpec[] | null;
 
 /** The live blur behind a material. */
@@ -273,9 +277,12 @@ export interface MaterialBackdrop {
   readonly saturate?: number;
 }
 
-/** A GPU grain or anti-banding layer drawn over the fill, `sample: none`. */
+/**
+ * A GPU grain or anti-banding layer drawn over the fill, `sample: none`. It is the only GPU channel
+ * besides `optics`; a material with both draws its optics.
+ */
 export interface MaterialGrain {
-  /** Amplitude from 0 to 1. */
+  /** Alpha scale of the noise: `0.0025` only breaks gradient banding, `0.03` and up is visible grain. */
   readonly amount: number;
   /** The grain's colour when it is not neutral. */
   readonly tone?: ColorExpr;
@@ -299,18 +306,6 @@ export type MaterialNative =
     };
 
 /**
- * The built-in shader program a material's GPU path runs, and the knobs only it has. Transitional:
- * the shaders that are not `optics` or `grain` go away when the GPU path shrinks to those two.
- */
-export interface MaterialShader {
-  readonly program: "vibrancy" | "fluent-acrylic" | "fluent-mica";
-  /** `fluent-acrylic`: luminosity layer alpha. */
-  readonly luminosity?: number;
-  /** `fluent-mica`: strength of the brand wash, from 0 to 1. */
-  readonly tintStrength?: number;
-}
-
-/**
  * A material is a set of channels, not a vendor kind: the runtime branches on the channels a
  * material has, never on a name. Every field is optional; `preset` starts from a built-in material
  * and the other fields override it channel by channel.
@@ -320,7 +315,7 @@ export interface MaterialSpec {
   readonly preset?: MaterialPresetId;
   /**
    * What the material paints. Default: the layer's `background` at `tintAlpha`. A colour replaces
-   * the layer's fill, gradient layers are listed top-first like CSS, `null` paints nothing.
+   * the layer's fill, gradient layers (top-first like CSS) paint over it, `null` paints nothing.
    */
   readonly fill?: ModeOrFlat<MaterialFill>;
   /** Alpha of the default fill. Without a preset: 1. */
@@ -337,12 +332,14 @@ export interface MaterialSpec {
   readonly optics?: LiquidGlassOpticsSpec | null;
   /** The material's own foreground (fixed-colour presets). */
   readonly ink?: ModeOrFlat<ColorExpr>;
-  /** Layer opacity where the platform cannot draw the material (no GPU); reading surfaces keep it at or above 0.75. Without a preset: 1. */
+  /**
+   * Alpha of the fill where the platform cannot blur what is behind it (`backdropAvailable` is
+   * false: Android). Without the GPU but with a blur the CSS preset draws as it is, at `tintAlpha`.
+   * Reading surfaces must stay readable at this alpha. Without a preset: 1.
+   */
   readonly fallbackOpacity?: ModeOrFlat<number>;
   /** Hand the material to the platform's own one (iOS, macOS, Windows) when it exists. */
   readonly native?: MaterialNative;
-  /** The built-in shader program (transitional). */
-  readonly shader?: MaterialShader;
 }
 
 /** Material request on a surface layer: a built-in preset id or a channel spec. */

@@ -81,7 +81,6 @@ export const SYNTHETIC_SETS: readonly Set[] = [
       material: {
         preset: "fluent-acrylic/regular",
         grain: { amount: 0.08 },
-        shader: { program: "fluent-acrylic", luminosity: 0.2 },
       },
     },
     inset: { material: "fluent-acrylic/regular" },
@@ -97,7 +96,6 @@ export const SYNTHETIC_SETS: readonly Set[] = [
     inverse: {
       material: {
         preset: "fluent-mica/base",
-        shader: { program: "fluent-mica", tintStrength: 0.2 },
         fallbackOpacity: 0.99,
       },
     },

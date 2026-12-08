@@ -132,7 +132,7 @@ function axesLine(): string {
 function lensLine(): string {
   const lens = control("button").secondary.face?.surface;
   if (!lens) return "Control lens: color";
-  return `Control lens: ${lens.material?.program ?? "opaque surface"}`;
+  return `Control lens: ${lens.material?.preset?.split("/")[0] ?? "opaque surface"}`;
 }
 
 function motionLine(): string {

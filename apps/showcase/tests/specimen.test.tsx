@@ -28,7 +28,7 @@ test("Theme Specimen switches Apple, Material, WinUI 3, Editorial Paper, and bac
   await app.waitFor("text:Switch: fade");
   await app.waitFor("text:Spring: 500/46/1");
   await app.waitFor(
-    "text:glass: material fluent-acrylic thin, texture none, blur 32, fallback 0.78",
+    "text:glass: material fluent-acrylic/thin, texture none, blur 32, fallback 0.78",
   );
 
   await app.press("label:Theme Editorial Paper");
@@ -50,16 +50,16 @@ test("Theme Specimen shows the four foundation materials and the button's materi
   await app.waitFor("text:Control lens: opaque surface");
 
   for (const [label, material, chrome, glass, lens] of [
-    ["Vibrancy", "vibrancy", "vibrancy chrome", "vibrancy thin", "vibrancy"],
-    ["Liquid Glass", "liquid-glass", "vibrancy chrome", "liquid-glass clear", "liquid-glass"],
+    ["Vibrancy", "vibrancy", "vibrancy/chrome", "vibrancy/thin", "vibrancy"],
+    ["Liquid Glass", "liquid-glass", "vibrancy/chrome", "liquid-glass/clear", "liquid-glass"],
     [
       "Fluent Acrylic",
       "fluent-acrylic",
-      "fluent-mica base",
-      "fluent-acrylic thin",
+      "fluent-mica/base",
+      "fluent-acrylic/thin",
       "fluent-acrylic",
     ],
-    ["Fluent Mica", "fluent-mica", "fluent-mica base", "fluent-acrylic thin", "fluent-acrylic"],
+    ["Fluent Mica", "fluent-mica", "fluent-mica/base", "fluent-acrylic/thin", "fluent-acrylic"],
   ] as const) {
     await app.press(`label:Theme ${label}`);
     await app.waitFor(`text:Theme: ${label}`);
