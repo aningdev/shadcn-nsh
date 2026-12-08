@@ -352,6 +352,78 @@ export function materialReadability(entry: AppTheme, mode: Mode): MaterialReadab
   return out;
 }
 
+export type GlassEdge = {
+  theme: string;
+  mode: Mode;
+  role: SurfaceRole;
+  /** Where the edge comes from: the material's own `edge`, or the role's `border`. */
+  source: "material" | "border";
+  edge: string;
+  fill: string;
+  /** Edge-over-fill luminance minus fill luminance over the worst backdrop (negative is darker). */
+  delta: number;
+  dark: boolean;
+};
+
+/** Roles that float over content: translucent ones are glass whatever their material. */
+const FLOATING_ROLES: ReadonlySet<SurfaceRole> = new Set(["overlay", "modal", "glass", "chrome"]);
+
+const hex = (c: Rgb) =>
+  `rgb(${Math.round(c.r)} ${Math.round(c.g)} ${Math.round(c.b)} / ${(c.a ?? 1).toFixed(3)})`;
+
+/**
+ * The edge of every glass surface role in `mode`: a role with a backdrop material or a backdrop
+ * filter, or a translucent fill on a floating role. A glass edge is a light hairline, so the edge
+ * (material `edge`, else the role's `border`) composited over the face must not be darker than the
+ * face, over pure black and over pure white behind. Edges that are `transparent` / `none` pass.
+ */
+export function glassEdges(entry: AppTheme, mode: Mode): GlassEdge[] {
+  const vars = varsFor(entry, mode);
+  const out: GlassEdge[] = [];
+  for (const role of SURFACE_ROLES) {
+    const s = entry.spec.surfaces[role];
+    const merged: SurfaceLayer = { ...s, ...s[mode] };
+    const resolved = merged.material ? resolveMaterial(merged.material, mode) : undefined;
+    const fill = resolveExprColor(merged.background, entry, mode, vars);
+    const own = fill?.a ?? 1;
+    const translucent = fill !== undefined && own < 0.999 && FLOATING_ROLES.has(role);
+    const glass =
+      (resolved !== undefined && (resolved.backdrop !== null || resolved.blur > 0)) ||
+      Boolean(merged.backdropFilter) ||
+      translucent;
+    if (!glass) continue;
+    const materialEdge = resolved?.edge
+      ? resolveExprColor(resolved.edge, entry, mode, vars)
+      : undefined;
+    const borderEdge = resolveExprColor(merged.border, entry, mode, vars);
+    const edge = materialEdge ?? borderEdge;
+    if (!edge || (edge.a ?? 1) <= 0) continue;
+    const base = fill ?? { r: 128, g: 128, b: 128, a: 1 };
+    const faceAlpha = resolved
+      ? own < 0.999
+        ? Math.min(own, resolved.tintAlpha)
+        : resolved.tintAlpha
+      : own;
+    let delta = Infinity;
+    for (const back of [BLACK, WHITE]) {
+      const face = parseColor(over(css({ ...base, a: faceAlpha }), css(back)));
+      const rim = parseColor(over(css(edge), css(face)));
+      delta = Math.min(delta, luminance(rim) - luminance(face));
+    }
+    out.push({
+      theme: entry.id,
+      mode,
+      role,
+      source: materialEdge ? "material" : "border",
+      edge: hex(edge),
+      fill: fill ? hex(fill) : "none",
+      delta,
+      dark: delta < -0.003,
+    });
+  }
+  return out;
+}
+
 export const fillFloor = 0.015;
 const fillPairs: [string, string][] = [
   ["accent", "background"],

@@ -138,6 +138,8 @@ flowchart TB
 - 系统预设：`vibrancy/ultraThin|thin|regular|thick|chrome`、`liquid-glass/clear|regular`、`fluent-acrylic/thin|regular`、`fluent-mica/base|alt`。`liquid-glass` 是 `liquid` 类透明预设加 `optics`；`fluent-mica` 无 `backdrop`，它的色晕是渐变 `fill`。
 - 装饰预设（`DecorativeMaterialId`）：透明且随明暗的 `clear`、`frosted`、`liquid`、`satin`；透明且固定、自带 `ink` 的 `smoked`、`amber`、`pearl`、`obsidian`；不透的金属 `chrome-metal`、`aluminium`。随明暗的预设按外观各写一个填充值，浅色值是同一种白再强一点。应用用 `<ThemedSurface role material>` 或 `surface(role, { material })` 把它盖在角色的面上；角色保留圆角与投影，库内组件只用角色。
 
+**玻璃的边是一条亮发丝，从不比玻璃本身更暗。** 半透明的面（带背后模糊的材质、`backdropFilter`，或浮层角色上 alpha 小于 1 的底）不画明显的暗边，亮暗两种外观都一样：边是光落在边缘的一线浅色。`vibrancy`、`liquid-glass`、`fluent-acrylic` 与装饰里的 `liquid`、`pearl`、`obsidian` 预设的 `edge` 都取 `GLASS_EDGE`（`materials.ts`，一对随明暗的白色：浅色 0.6、深色 0.18，深色值比 Apple 暗色环 0.1 高一点，仍落在 `sheen` 之下）；材质的 `edge` 优先于角色的 `border`，所以带这些预设的玻璃不用再写边。没有材质的玻璃角色（如 `glass` 只有 `backdropFilter`）把 `border` 写成 `GLASS_EDGE`。`scripts/theme/invariants.ts` 逐主题 × 外观 × 角色检查：边叠在玻璃面上（背后分别是纯黑与纯白，取更坏的）的亮度不得低于玻璃面本身，否则 `check:theme` 失败。
+
 **精确模糊。** `backdrop.exact` 写一个不透明的 `maskImage`，让 NSH 按所写半径做无色调的模糊，而不是 macOS / iOS 的系统材质（灰色、半径固定）。macOS 上这条路径的标准差实测等于所写半径（点），与 CSS `blur(px)` 一致（2x 屏上 `blur(4px)` 是 8 个设备像素，`blur(24px)` 约 46）；半径小的预设看着仍糊，是因为 σ 本来就是那么大。蒙版会连视图自己画的外阴影一起裁成矩形（圆角之外露出方块），所以模糊与蒙版不放在表面自己的 `style` 上，而是单独一层：`ResolvedSurface.backdrop`（绝对定位铺满、`pointerEvents: none`，带 `backdropFilter` 与蒙版）。表面的 `style` 照常带填充、边、高光和外阴影；渲染者把这一层作为表面视图的第一个子节点（在着色器层和内容之下），并加上框架实际的圆角，让模糊裁成同一个形状（`SurfaceFrame`、`MaterialLayer`、`BackdropLayer`；胶囊同样是胶囊）。这一层与着色器层一样是响应式子节点，不改变内容的父节点。基类自己的视图放不下这一层时（菜单、列表的弹层），用 `hostBackdrop(look)` 取不带蒙版的普通 `backdropFilter`：模糊半径不变，用系统的模糊实现，没有蒙版去裁阴影。系统材质与原生背景（非 `exact`）不变，`backdropFilter` 仍在 `style` 上。
 
 ### 11 个表面角色

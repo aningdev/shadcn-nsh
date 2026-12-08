@@ -219,7 +219,7 @@
 | `surfaces.inverse.border` | 反色面的边 | `border` | `transparent` | `transparent` | `transparent` | `line` |
 | `surfaces.inverse.shadow` | 反色面的投影 | `lg` | `none` | `lg` | `xl` | `md` |
 | `surfaces.glass.foreground` | 玻璃面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
-| `surfaces.glass.border` | 玻璃面的边 | `border` | `border` | `border` | `transparent` | `line` |
+| `surfaces.glass.border` | 玻璃面的边 | `#FFFFFF99` / `#FFFFFF2E` | `#FFFFFF99` / `#FFFFFF2E` | `#FFFFFF99` / `#FFFFFF2E` | `#FFFFFF99` / `#FFFFFF2E` | `#FFFFFF99` / `#FFFFFF2E` |
 | `surfaces.glass.shadow` | 玻璃面的投影 | `["edgeSurface","sm"]` | `sm` | `["edgeSurface","sm"]` | `lg` | — |
 | `surfaces.glass.backdropFilter` | 玻璃面的背景模糊 | `blur(20px)` | — | — | — | — |
 | `surfaces.glass.background` | 玻璃面的底 | `popover/80` / `card/78` | `card/80` | `popover/60` | `popover` | `popover/80` / `popover/86` |

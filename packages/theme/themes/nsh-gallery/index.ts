@@ -3,6 +3,7 @@
  * inherit sparsely from (`docs/theme.md`).
  * Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
  */
+import { GLASS_EDGE } from "../../materials";
 import { defineTheme, type ThemeSpec } from "../../schema";
 
 export const baseSpec: ThemeSpec = {
@@ -216,8 +217,8 @@ export const baseSpec: ThemeSpec = {
       border: "border",
       shadow: ["edgeSurface", "sm"],
       backdropFilter: "blur(20px)",
-      light: { background: { color: "popover", alpha: 0.8 } },
-      dark: { background: { color: "card", alpha: 0.78 } },
+      light: { background: { color: "popover", alpha: 0.8 }, border: GLASS_EDGE.light },
+      dark: { background: { color: "card", alpha: 0.78 }, border: GLASS_EDGE.dark },
     },
     accent: {
       background: "primary",

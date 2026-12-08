@@ -37,6 +37,20 @@ describe("validateThemeInvariants", () => {
     );
   });
 
+  test("rejects a glass edge darker than the glass face", () => {
+    const dark = patch({
+      surfaces: {
+        glass: { light: { border: "foreground" }, dark: { border: "foreground" } },
+      },
+    });
+    const errors = validateThemeInvariants(dark);
+    expect(errors).toContainEqual(
+      expect.stringContaining("surfaces.glass.light glass edge is darker"),
+    );
+    // An opaque surface keeps its own edge: only glass is held to the rule.
+    expect(errors.some((e) => e.startsWith("surfaces.card"))).toBe(false);
+  });
+
   test("rejects undersized touch hit targets or pointer hit slop", () => {
     expect(validateThemeInvariants(patch({ metrics: { hit: { touch: 36 } } }))).toContainEqual(
       expect.stringContaining("metrics.hit.touch=36 must be >= 44"),

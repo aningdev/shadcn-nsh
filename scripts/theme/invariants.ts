@@ -16,7 +16,7 @@ import {
   type TypeRole,
 } from "../../packages/theme/schema";
 import { resolveColour, sameColour, varsOf, type Rgb } from "./color";
-import { READABLE_BLUR, materialReadability } from "./contrast";
+import { READABLE_BLUR, glassEdges, materialReadability } from "./contrast";
 
 export const ALLOWED_SPACING = new Set([4, 8, 12, 16, 24, 32]);
 
@@ -449,6 +449,18 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
       if (READING_ROLES.has(m.role) && !m.readable) {
         fail(
           `surfaces.${m.role}.${mode} material is not readable: fallback contrast ${m.fallback.toFixed(2)} (needs 4.5), live ${m.live.toFixed(2)} at blur ${m.blur} (needs 4.5 or blur >= ${READABLE_BLUR})`,
+        );
+      }
+    }
+  }
+
+  // 7b. A glass edge is a light hairline: composited over the glass face (worst of black and white
+  // behind) it is never darker than the face.
+  for (const mode of ["light", "dark"] as const) {
+    for (const e of glassEdges(entry, mode)) {
+      if (e.dark) {
+        fail(
+          `surfaces.${e.role}.${mode} glass edge is darker than its face: ${e.source} ${e.edge} over ${e.fill} (luminance ${e.delta.toFixed(3)}); use a light hairline such as GLASS_EDGE`,
         );
       }
     }

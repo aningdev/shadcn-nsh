@@ -94,6 +94,14 @@ interface PresetDef {
 
 const pair = (light: number, dark: number) => ({ light, dark }) as const;
 
+/**
+ * The edge of every glass: a light, translucent hairline (light catching the rim), never darker
+ * than the glass body. The dark alpha sits above Apple's dark ring (0.1) so it still reads on a
+ * dark body; the light alpha is the white wash a light page can show. A glass role with no
+ * material of its own takes this as its `border`.
+ */
+export const GLASS_EDGE = { light: "#FFFFFF99", dark: "#FFFFFF2E" } as const;
+
 /** The lit top edge of a vibrancy material: one point of white, fainter in the dark. */
 const VIBRANCY_SHEEN = {
   light: [{ y: 1, blur: 0, color: "oklch(1 0 0 / 0.5)" }],
@@ -145,6 +153,7 @@ function vibrancy(
       tintAlpha: pair(...tintAlpha),
       fallbackOpacity,
       // Anti-banding for the smooth blur, and the 1-point lit top edge the optical rim drew.
+      edge: GLASS_EDGE,
       grain: { amount: 0.0025 },
       sheen: VIBRANCY_SHEEN,
     },
@@ -195,6 +204,7 @@ function acrylic(
       backdrop: { blur, saturate: 1.25 },
       tintAlpha: pair(...tintAlpha),
       fallbackOpacity: pair(...fallbackOpacity),
+      edge: GLASS_EDGE,
       grain: { amount: 0.035 },
       sheen: ACRYLIC_SHEEN,
     },
@@ -259,6 +269,7 @@ const DECORATIVE: Readonly<Record<DecorativeMaterialId, PresetDef>> = {
     spec: {
       fill: { light: white("26"), dark: white("0F") },
       backdrop: { blur: 4, saturate: 1.8, exact: true },
+      edge: GLASS_EDGE,
       sheen: [
         { y: 2, blur: 1, color: "#FFFFFFE6" },
         { y: -2, blur: 1, color: "#FFFFFF59" },
@@ -310,6 +321,7 @@ const DECORATIVE: Readonly<Record<DecorativeMaterialId, PresetDef>> = {
       ],
       tintAlpha: 0,
       backdrop: { blur: 28, exact: true },
+      edge: GLASS_EDGE,
       ink: INK_DARK,
       fallbackOpacity: 0.85,
     },
@@ -326,6 +338,7 @@ const DECORATIVE: Readonly<Record<DecorativeMaterialId, PresetDef>> = {
       ],
       tintAlpha: 0,
       backdrop: { blur: 10, exact: true },
+      edge: GLASS_EDGE,
       sheen: [{ y: 1, blur: 0, color: "#FFFFFF59" }],
       ink: INK_LIGHT,
       fallbackOpacity: 0.85,
@@ -397,6 +410,7 @@ export const MATERIAL_PRESETS: Readonly<Record<MaterialPresetId, PresetDef>> = {
       backdrop: { blur: 2, saturate: 1.4, exact: true },
       tintAlpha: pair(0.06, 0.04),
       fallbackOpacity: 0.75,
+      edge: GLASS_EDGE,
       sheen: glassSheen(0.55),
       optics: GLASS_OPTICS.clear,
     },
@@ -407,6 +421,7 @@ export const MATERIAL_PRESETS: Readonly<Record<MaterialPresetId, PresetDef>> = {
       backdrop: { blur: 12, saturate: 1.6, exact: true },
       tintAlpha: pair(0.25, 0.2),
       fallbackOpacity: 0.8,
+      edge: GLASS_EDGE,
       sheen: glassSheen(0.4),
       optics: GLASS_OPTICS.regular,
     },
