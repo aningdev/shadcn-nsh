@@ -117,7 +117,7 @@ const { buttonTriggerFace, fieldLook, fieldSize, timeFieldStyle } =
 const { focusRingClass } = await import("../lib/feedback");
 const { createBlurEnter, motionClass, pressSink, pressTransition } = await import("../lib/motion");
 const { pressStretch, pressStretchOwnsPress } = await import("../lib/press-stretch");
-const { buttonMaterial } = await import("../lib/surface");
+const { buttonMaterial, classCornerStyle } = await import("../lib/surface");
 const { listRow } = await import("../lib/rows");
 const { BAR_TEXT_CAP, CAPSULE_TEXT_CAP, capsuleHeight, textScaleCap } =
   await import("../lib/sizes");
@@ -494,4 +494,53 @@ test("an entrance with a blur eases the filter in, and none is written where mot
       calm = false;
     });
   }
+});
+
+test("a frame's class states its corners: full, rem and arbitrary values, physical and logical sides", () => {
+  expect(classCornerStyle("rounded-full")).toEqual({
+    borderTopLeftRadius: 999,
+    borderTopRightRadius: 999,
+    borderBottomRightRadius: 999,
+    borderBottomLeftRadius: 999,
+  });
+  // NSH's rem is 16 points.
+  expect(classCornerStyle("rounded-[0.5rem]")).toEqual({
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
+    borderBottomRightRadius: 8,
+    borderBottomLeftRadius: 8,
+  });
+  expect(classCornerStyle("rounded-[12px]")?.borderTopLeftRadius).toBe(12);
+  expect(classCornerStyle("rounded-[12]")?.borderBottomRightRadius).toBe(12);
+  expect(classCornerStyle("rounded-[]")).toBeUndefined();
+  expect(classCornerStyle("rounded-[wide]")).toBeUndefined();
+  // A side over the all-round step: a later class wins corner by corner.
+  expect(classCornerStyle("rounded-[0.5rem] rounded-t-[1rem]")).toEqual({
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+    borderBottomRightRadius: 8,
+    borderBottomLeftRadius: 8,
+  });
+  // Logical sides read as left to right does: start is the left, end the right.
+  expect(classCornerStyle("rounded-s-[4px]")).toEqual({
+    borderTopLeftRadius: 4,
+    borderBottomLeftRadius: 4,
+  });
+  expect(classCornerStyle("rounded-e-full")).toEqual({
+    borderTopRightRadius: 999,
+    borderBottomRightRadius: 999,
+  });
+  expect(
+    classCornerStyle("rounded-ss-[2px] rounded-se-[4px] rounded-ee-[6px] rounded-es-[8px]"),
+  ).toEqual({
+    borderTopLeftRadius: 2,
+    borderTopRightRadius: 4,
+    borderBottomRightRadius: 6,
+    borderBottomLeftRadius: 8,
+  });
+  // A variant states no resting corner, and an unknown value states nothing.
+  expect(classCornerStyle("hover:rounded-s-[4px] rounded-s-bogus")).toBeUndefined();
+  expect(classCornerStyle("p-2", { "rounded-ee-[8px]": true })).toEqual({
+    borderBottomRightRadius: 8,
+  });
 });

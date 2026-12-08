@@ -3,7 +3,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, StyleProp, ViewProps, ViewStyle } from "nsh";
-import { Shader, ShaderEffect, shadersAvailable, split, untracked, View } from "nsh";
+import { computed, Shader, ShaderEffect, shadersAvailable, split, untracked, View } from "nsh";
 
 import {
   CAPSULE_CORNER,
@@ -75,7 +75,14 @@ const RADIUS_STEP: Record<string, number> = {
   "3xl": 24,
 };
 
-/** The corners a `rounded-*` side prefix names, in `resolveFrameCorners` order. */
+/** NSH's rem, in points: `rounded-[0.5rem]` is 8. */
+const REM_POINTS = 16;
+
+/**
+ * The corners a `rounded-*` side prefix names, in `resolveFrameCorners` order. The logical sides
+ * (`s`, `e`, `ss`, `se`, `ee`, `es`) are read as left to right does, as the shader reads physical
+ * corners only: start is the left, end the right.
+ */
 const RADIUS_SIDES: Record<string, readonly number[]> = {
   t: [0, 1],
   r: [1, 2],
@@ -85,6 +92,12 @@ const RADIUS_SIDES: Record<string, readonly number[]> = {
   tr: [1],
   br: [2],
   bl: [3],
+  s: [0, 3],
+  e: [1, 2],
+  ss: [0],
+  se: [1],
+  ee: [2],
+  es: [3],
 };
 
 /** The radius a `rounded-*` value names, or `undefined` for one this library does not read. */
@@ -94,9 +107,10 @@ function classRadius(value: string): number | undefined {
   if (value === "(--radius-lg)") return shape.container;
   if (value === "(--radius-xl)") return shape.modal;
   if (value.startsWith("[") && value.endsWith("]")) {
-    const raw = value.slice(1, -1).replace(/px$/, "");
-    const points = Number(raw);
-    return Number.isFinite(points) ? points : undefined;
+    const raw = value.slice(1, -1);
+    const rem = raw.endsWith("rem");
+    const points = Number(raw.replace(/(?:px|rem)$/, "")) * (rem ? REM_POINTS : 1);
+    return raw !== "" && Number.isFinite(points) ? points : undefined;
   }
   return RADIUS_STEP[value];
 }
@@ -122,7 +136,7 @@ export function classCornerStyle(
       stated = true;
       return;
     }
-    const match = /^rounded(?:-(t|r|b|l|tl|tr|br|bl))?-(.+)$/.exec(name);
+    const match = /^rounded(?:-(tl|tr|br|bl|ss|se|ee|es|t|r|b|l|s|e))?-(.+)$/.exec(name);
     if (!match) return;
     const radius = classRadius(match[2]!);
     if (radius === undefined) return;
@@ -412,9 +426,10 @@ export interface ThemedSurfaceProps {
  * unavailable.
  */
 export function ThemedSurface(props: ThemedSurfaceProps) {
-  // Read once in the body (`check:ui`); the frame follows `surface(role)` across theme switches.
+  // Read once in the body (`check:ui`); the frame follows `surface(role)` across theme switches. The
+  // computed reads it once for the frame's look and its style both.
   const kids = props.children;
-  const look = () => surface(props.role, { material: props.material });
+  const look = computed(() => surface(props.role, { material: props.material }));
   return (
     <SurfaceFrame
       look={look()}
