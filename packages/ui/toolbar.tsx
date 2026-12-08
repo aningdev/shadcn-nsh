@@ -324,7 +324,13 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
     "children",
   ]);
   const bar = useToolbar();
-  const state = createOpenState<MenuOpenChangeReason>(props);
+  const state = createOpenState<MenuOpenChangeReason>({
+    get open() {
+      return props.open;
+    },
+    defaultOpen: props.defaultOpen,
+    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+  });
   // Read once, here in the body: the permanent items a parent appends after the folded ones. What
   // says whether there are any is the value (not the key's presence), and the same value is what
   // the menu draws: `children-lint` counts this one read.
@@ -341,7 +347,7 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
       <Menu
         {...rest}
         open={state.open()}
-        onOpenChange={({ open, reason }) => state.setOpen(open, reason)}
+        onOpenChange={({ open, reason }) => state.setOpen(open, { reason })}
       >
         <MenuTrigger>
           {/* `default` is the width the folding budget reserves (`toggleSizes.default.side`): the

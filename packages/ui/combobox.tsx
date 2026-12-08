@@ -277,7 +277,13 @@ export function ComboToggle(props: {
 
 /** The root of a combobox's parts. */
 export function Combobox(props: ComboboxProps) {
-  const state = createOpenState<OpenChangeReason>(props);
+  const state = createOpenState<OpenChangeReason>({
+    get open() {
+      return props.open;
+    },
+    defaultOpen: props.defaultOpen,
+    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+  });
   const items = createItemRegistry<SelectItemData>([]);
   const trigger = createSlot<JSX.Element>();
   const chips = createSlot<() => JSX.Element>();
@@ -560,7 +566,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
         }}
         onOpenChange={({ open, reason }) => {
           if (!open) moved.set(false);
-          ctx.setOpen(open, reason);
+          ctx.setOpen(open, { reason });
         }}
         onOpen={ctx.root.onOpen}
         onClose={ctx.root.onClose}
@@ -679,7 +685,7 @@ export function ComboboxItem(props: ComboboxItemProps) {
 
 // Private helpers
 
-type ComboboxContextValue = OpenState & {
+type ComboboxContextValue = OpenState<OpenChangeReason> & {
   items: ItemRegistry<SelectItemData>;
   trigger: Slot<JSX.Element>;
   chips: Slot<() => JSX.Element>;

@@ -116,7 +116,13 @@ export type AlertDialogDescriptionProps = {
 
 /** The root of an alert's parts: the open state, and what its parts registered to show. */
 export function AlertDialog(props: AlertDialogProps) {
-  const state = createOpenState<AlertDialogOpenChangeReason>(props);
+  const state = createOpenState<AlertDialogOpenChangeReason>({
+    get open() {
+      return props.open;
+    },
+    defaultOpen: props.defaultOpen,
+    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+  });
   const title = signal<(() => string | null) | null>(null);
   const description = signal<(() => string | null) | null>(null);
   const actions = signal<AlertAction[]>([]);
@@ -151,7 +157,7 @@ export function AlertDialog(props: AlertDialogProps) {
           });
         },
         settle: (action, value) => {
-          if (state.open()) state.setOpen(false, action === null ? "cancel" : "select");
+          if (state.open()) state.setOpen(false, { reason: action === null ? "cancel" : "select" });
           props.onAction?.({ action, value });
         },
       }}
@@ -164,7 +170,7 @@ export function AlertDialog(props: AlertDialogProps) {
 /** Opens the alert: a `Button` for a string child, else a pressable view (the shared `Action`). */
 export function AlertDialogTrigger(props: AlertDialogTriggerProps) {
   const ctx = useAlertDialog();
-  return <Action {...props} onPress={() => ctx.setOpen(true, "triggerPress")} />;
+  return <Action {...props} onPress={() => ctx.setOpen(true, { reason: "triggerPress" })} />;
 }
 
 /**
@@ -271,7 +277,7 @@ export function AlertDialogDescription(props: AlertDialogDescriptionProps) {
 
 type AlertAction = { id: string; label: () => string; role?: AlertDialogRole };
 
-type AlertDialogContextValue = OpenState & {
+type AlertDialogContextValue = OpenState<AlertDialogOpenChangeReason> & {
   title: () => string | null;
   description: () => string | null;
   actions: () => AlertAction[];

@@ -89,7 +89,13 @@ export type CollapsibleTriggerProps = {
 
 /** Owns open state for `CollapsibleTrigger` and `CollapsibleContent`. */
 export function Collapsible(props: CollapsibleProps) {
-  const state = createOpenState<CollapsibleOpenChangeReason>(props);
+  const state = createOpenState<CollapsibleOpenChangeReason>({
+    get open() {
+      return props.open;
+    },
+    defaultOpen: props.defaultOpen,
+    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+  });
   const trigger = createSlot<JSX.Element>();
   return (
     <CollapsibleContext.Provider value={{ ...state, trigger }}>
@@ -195,7 +201,7 @@ export function CollapsibleContent(props: CollapsibleContentProps) {
 
 // Private helpers & looks
 
-type CollapsibleContextValue = OpenState & {
+type CollapsibleContextValue = OpenState<CollapsibleOpenChangeReason> & {
   trigger: Slot<JSX.Element>;
 };
 

@@ -43,7 +43,7 @@ import { AsText, joinClass, lookClasses } from "./lib/utils";
 export type SheetSide = "bottom" | "top" | "left" | "right";
 
 /** Why a sheet closed (`onOpenChange`'s `reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
-export type SheetOpenChangeReason = OpenChangeReason;
+export type SheetOpenChangeReason = OpenChangeReason | "closePress";
 
 /** The root: it owns whether the sheet is open, and nothing of how it looks. It draws no view. */
 export type SheetProps = {
@@ -131,7 +131,13 @@ export type SheetDescriptionProps = Omit<TextProps, "children"> & {
 
 /** The root of a sheet's parts. */
 export function Sheet(props: SheetProps) {
-  const state = createOpenState<OpenChangeReason>(props);
+  const state = createOpenState<SheetOpenChangeReason>({
+    get open() {
+      return props.open;
+    },
+    defaultOpen: props.defaultOpen,
+    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+  });
   // A title's text, so the sheet's dialog can be named by it: `SheetTitle` writes it while the
   // panel's children are made, and `SheetContent` reads it for `accessibilityLabel`.
   const title = signal<string | null>(null);
@@ -180,7 +186,7 @@ export function SheetClose(props: SheetCloseProps) {
       {...rest}
       onPress={() => {
         props.onPress?.();
-        ctx.setOpen(false, "closePress");
+        ctx.setOpen(false, { reason: "closePress" });
       }}
     />
   );
@@ -229,7 +235,7 @@ export function SheetContent(props: SheetContentProps) {
       grabberStyle={[grabber().rest, props.grabberStyle ?? null]}
       accessibilityLabel={props.accessibilityLabel ?? ctx.title() ?? undefined}
       open={ctx.open()}
-      onOpenChange={({ open, reason }) => ctx.setOpen(open, reason)}
+      onOpenChange={({ open, reason }) => ctx.setOpen(open, { reason })}
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}
       onCancel={ctx.onCancel}
@@ -439,7 +445,7 @@ function sheetGrabber(): ViewStyle {
   };
 }
 
-type SheetContextValue = OpenState &
+type SheetContextValue = OpenState<SheetOpenChangeReason> &
   Pick<SheetProps, "onOpen" | "onClose" | "onCancel"> & {
     /** The title a `SheetTitle` registered, for the dialog's accessible name. */
     title: () => string | null;

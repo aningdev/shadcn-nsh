@@ -218,7 +218,13 @@ export type SelectLabelProps = {
 
 /** The root of a select's parts. Put `SelectTrigger` before `SelectContent`. */
 export function Select(props: SelectProps) {
-  const state = createOpenState<OpenChangeReason>(props);
+  const state = createOpenState<OpenChangeReason>({
+    get open() {
+      return props.open;
+    },
+    defaultOpen: props.defaultOpen,
+    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+  });
   const items = createItemRegistry<SelectItemData>([]);
   const trigger = createSlot<JSX.Element>();
   const triggerLayout = createSlot<() => ViewStyle>();
@@ -382,7 +388,7 @@ export function SelectContent(props: SelectContentProps) {
         renderGroup={props.renderGroup ?? ((group) => <ListboxHeader group={group} />)}
         empty={props.empty ?? <ListboxEmpty label={t("ui.noResults")} />}
         onChange={ctx.change}
-        onOpenChange={({ open, reason }) => ctx.setOpen(open, reason)}
+        onOpenChange={({ open, reason }) => ctx.setOpen(open, { reason })}
         onOpen={ctx.root.onOpen}
         onClose={ctx.root.onClose}
         onCancel={ctx.root.onCancel}
@@ -917,7 +923,7 @@ function splitTriggerStyle(style: StyleProp<ViewStyle>): { layout: ViewStyle; lo
   return { layout: layout as ViewStyle, look: look as ViewStyle };
 }
 
-type SelectContextValue = OpenState & {
+type SelectContextValue = OpenState<OpenChangeReason> & {
   items: ItemRegistry<SelectItemData>;
   trigger: Slot<JSX.Element>;
   /** Where the trigger sits: `SelectTrigger`'s layout, for `SelectContent`'s view to wear. Read as

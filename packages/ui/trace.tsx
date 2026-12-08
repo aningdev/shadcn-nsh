@@ -213,7 +213,13 @@ export function TraceDescription(props: TraceDescriptionProps) {
  * trigger of a line's look.
  */
 export function TraceCollapsible(props: TraceCollapsibleProps) {
-  const state = createOpenState<DisclosureOpenChangeReason>(props);
+  const state = createOpenState<DisclosureOpenChangeReason>({
+    get open() {
+      return props.open;
+    },
+    defaultOpen: props.defaultOpen,
+    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+  });
   const status = signal<TraceStatus | undefined>(undefined);
   const value: TraceCollapsibleState = {
     ...state,
@@ -464,7 +470,7 @@ interface TraceLineState {
 const TraceLineContext = context<TraceLineState>({ status: undefined });
 
 /** What a collapsible line's parts share: the open state, the trigger's slot, and the status its line reports. */
-type TraceCollapsibleState = OpenState & {
+type TraceCollapsibleState = OpenState<DisclosureOpenChangeReason> & {
   trigger: Slot<JSX.Element>;
   status: { (): TraceStatus | undefined; set(next: TraceStatus | undefined): void };
 };

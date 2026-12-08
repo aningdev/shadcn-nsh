@@ -106,7 +106,13 @@ export type TooltipRowProps = Omit<ViewProps, "children"> & {
 
 /** The root of a tooltip's parts. */
 export function Tooltip(props: TooltipProps) {
-  const state = createOpenState<OpenChangeReason>(props);
+  const state = createOpenState<OpenChangeReason>({
+    get open() {
+      return props.open;
+    },
+    defaultOpen: props.defaultOpen,
+    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+  });
   const trigger = createSlot<JSX.Element>();
   const content = createSlot<TooltipContentProps>();
   return (
@@ -293,7 +299,7 @@ function noteInk(): string {
 /** A shortcut's and a note's ink: the inverse ink at 72%. */
 const noteShare = 0.72;
 
-type TooltipContextValue = OpenState & {
+type TooltipContextValue = OpenState<OpenChangeReason> & {
   trigger: Slot<JSX.Element>;
   content: Slot<TooltipContentProps>;
   placement?: BaseTooltipProps["placement"];
@@ -371,7 +377,7 @@ function AnchorBubble(props: { content: TooltipContentProps; ctx: TooltipContext
       delay={props.content.delay ?? props.ctx.delay}
       disabled={props.content.disabled ?? props.ctx.disabled}
       onOpenChange={(event) => {
-        props.ctx.setOpen(event.open, event.reason);
+        props.ctx.setOpen(event.open, { reason: event.reason });
         props.content.onOpenChange?.(event);
       }}
       onOpen={props.content.onOpen ?? props.ctx.onOpen}

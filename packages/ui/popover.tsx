@@ -121,7 +121,13 @@ export type PopoverDescriptionProps = PopoverTitleProps;
 
 /** The root of a popover's parts. */
 export function Popover(props: PopoverProps) {
-  const state = createOpenState<OpenChangeReason>(props);
+  const state = createOpenState<OpenChangeReason>({
+    get open() {
+      return props.open;
+    },
+    defaultOpen: props.defaultOpen,
+    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+  });
   const trigger = createSlot<JSX.Element>();
   // The trigger registers whether it is disabled; the content reads it when it would open.
   const disabledTrigger = { read: () => false };
@@ -215,7 +221,7 @@ export function PopoverContent(props: PopoverContentProps) {
           closeOnPressOutside={props.closeOnPressOutside}
           onOpenChange={({ open, reason }) => {
             if (ctx.disabled()) return;
-            ctx.setOpen(open, reason);
+            ctx.setOpen(open, { reason });
           }}
           onOpen={ctx.onOpen}
           onClose={ctx.onClose}
@@ -237,7 +243,7 @@ export function PopoverContent(props: PopoverContentProps) {
         margin={props.margin}
         onOpenChange={({ open, reason }) => {
           if (ctx.disabled()) return;
-          ctx.setOpen(open, reason);
+          ctx.setOpen(open, { reason });
         }}
         onOpen={ctx.onOpen}
         onClose={ctx.onClose}
@@ -295,7 +301,7 @@ export function PopoverDescription(props: PopoverDescriptionProps) {
 
 // Private helpers
 
-type PopoverContextValue = OpenState & {
+type PopoverContextValue = OpenState<OpenChangeReason> & {
   trigger: Slot<JSX.Element>;
   /** The trigger is disabled: the popover stays closed. Reads the trigger's latest value. */
   disabled: () => boolean;

@@ -335,7 +335,13 @@ export function SubmenuBack(props: Omit<ViewProps, "children"> & { label: string
 
 /** Composition root: owns the open state the parts below read. */
 export function Menu(props: MenuProps) {
-  const state = createOpenState<OpenChangeReason>(props);
+  const state = createOpenState<OpenChangeReason>({
+    get open() {
+      return props.open;
+    },
+    defaultOpen: props.defaultOpen,
+    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+  });
   const triggerSlot = createSlot<JSX.Element>();
   return (
     <MenuContext.Provider
@@ -397,7 +403,7 @@ export function MenuContent(props: MenuContentProps) {
       placement={props.placement ?? "bottom"}
       align={props.align ?? "start"}
       offset={props.offset ?? 4}
-      onOpenChange={({ open, reason }) => ctx.setOpen(open, reason)}
+      onOpenChange={({ open, reason }) => ctx.setOpen(open, { reason })}
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}
       onCancel={ctx.onCancel}
@@ -880,7 +886,7 @@ function SubmenuRowFrame(
   );
 }
 
-type MenuContextValue = OpenState & {
+type MenuContextValue = OpenState<OpenChangeReason> & {
   trigger: Slot<JSX.Element>;
   onOpen?: () => void;
   onClose?: () => void;
