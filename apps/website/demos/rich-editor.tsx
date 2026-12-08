@@ -24,11 +24,11 @@ import {
   StarterKit,
   undo,
 } from "@/packages/ui/rich-editor";
-import { Toggle } from "@/packages/ui/toggle";
+import { Toggle, toggleLabel } from "@/packages/ui/toggle";
 import { Toolbar, ToolbarGroup, ToolbarSeparator } from "@/packages/ui/toolbar";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
-import { labelInk, sectionSurface } from "./look";
+import { sectionSurface } from "./look";
 import { desktop, Log, Panel, Split, ui, wide } from "./stage";
 
 /** The link bubble's card: the overlay surface, the popup's corners and a small note's room. */
@@ -206,7 +206,9 @@ function App() {
       disabled={!notesCan(cmd)}
       onChange={() => notesRun(cmd)}
     >
-      <Text style={{ ...labelInk(on()), ...ink }}>{glyphText}</Text>
+      <Text style={{ ...toggleLabel(on(), { disabled: !notesCan(cmd) }), ...ink }}>
+        {glyphText}
+      </Text>
     </Toggle>
   );
   /** An icon action of the bar (undo, redo, the indents), enabled while its command can run. */

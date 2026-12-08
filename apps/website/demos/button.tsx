@@ -7,10 +7,9 @@ import { mount, signal, Text, View } from "nsh";
 
 import { Button, IconButton, RoundButton } from "@/packages/ui/button";
 import { Switch } from "@/packages/ui/switch";
-import { Toggle } from "@/packages/ui/toggle";
+import { Toggle, toggleLabel } from "@/packages/ui/toggle";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
-import { labelInk } from "./look";
 import { desktop, Log, Panel, Split, ui } from "./stage";
 
 /** A caption over a cluster of controls. */
@@ -107,7 +106,7 @@ function App() {
                 }}
                 accessibilityLabel="Bold"
               >
-                <Text style={{ ...labelInk(bold()), fontWeight: "800" }}>B</Text>
+                <Text style={{ ...toggleLabel(bold()), fontWeight: "800" }}>B</Text>
               </Toggle>
               <Toggle
                 variant="outline"
@@ -118,7 +117,7 @@ function App() {
                 }}
                 accessibilityLabel="Italic"
               >
-                <Text style={{ ...labelInk(italic()), fontStyle: "italic" }}>I</Text>
+                <Text style={{ ...toggleLabel(italic()), fontStyle: "italic" }}>I</Text>
               </Toggle>
             </View>
           </View>
