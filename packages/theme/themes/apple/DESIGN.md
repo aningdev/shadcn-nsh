@@ -21,7 +21,7 @@ colors:
     accent: "#e9e9eb"
     brand: "#007aff"
     border: "#dcdcdd"
-    line: "#3c3c434a"
+    line: "#3c3c4333"
     input: "#c6c6c8"
     ring: "#007aff"
     info: "#007aff"
@@ -202,7 +202,7 @@ Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBa
 - **`accent`**: light `#e9e9eb`, dark `#323236`
 - **`brand`**: light `#007aff`, dark `#0a84ff`
 - **`border`**: light `#dcdcdd`, dark `#353538`
-- **`line`**: light `#3c3c434a`, dark `#54545899`
+- **`line`**: light `#3c3c4333`, dark `#54545899`
 - **`input`**: light `#c6c6c8`, dark `#3e3e41`
 - **`ring`**: light `#007aff`, dark `#0a84ff`
 - **`info`**: light `#007aff`, dark `#0a84ff`

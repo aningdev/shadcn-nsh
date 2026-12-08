@@ -109,7 +109,7 @@ export function TableFooter(props: TableFooterProps) {
   return (
     <BaseTableFooter
       {...rest}
-      class={joinClass(`${dataTableClasses.header} border-border border-t`, props.class)}
+      class={joinClass(`${dataTableClasses.header} border-line border-t`, props.class)}
       classList={props.classList}
       style={props.style}
     />

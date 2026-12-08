@@ -67,9 +67,9 @@ export const handleThumb = (): string =>
   `h-11 w-[3px] rounded-full bg-muted-foreground opacity-0 scale-y-0 ${motionClass("all")} group-hover:opacity-[${feedback.passive.restOpacity}] group-hover:scale-y-[0.45] group-active:opacity-[${feedback.passive.pressedOpacity}] group-active:scale-y-[1]`;
 
 /** A divider between panes, `Separator`'s line: `stroke.hairline` on the `thickness` axis in the
- * theme's edge color (`colors.border`). `DockArea` reads it for its handles. */
+ * theme's divider color (`colors.line`). `DockArea` reads it for its handles. */
 export function dividerLine(thickness: "width" | "height" | "flexBasis"): ViewStyle {
-  return { [thickness]: stroke.hairline, flexShrink: 0, backgroundColor: colors.border };
+  return { [thickness]: stroke.hairline, flexShrink: 0, backgroundColor: colors.line };
 }
 
 /** What a resize handle announces when its group is given no label of its own. */

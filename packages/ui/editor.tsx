@@ -336,7 +336,7 @@ const editorClasses: EditorClasses = {
   searchMatch: "bg-warning/25",
   currentSearchMatch: "bg-warning/40",
   matchingBracket: "border-border",
-  indentGuide: "bg-border",
+  indentGuide: "bg-line",
   placeholder: "text-muted-foreground",
   diagnosticError: "text-destructive",
   diagnosticWarning: "text-warning",
@@ -345,7 +345,7 @@ const editorClasses: EditorClasses = {
   unnecessaryText: "text-muted-foreground",
   deprecatedText: "text-muted-foreground",
   whitespace: "text-muted-foreground/60",
-  ruler: "bg-border",
+  ruler: "bg-line",
 };
 
 /**

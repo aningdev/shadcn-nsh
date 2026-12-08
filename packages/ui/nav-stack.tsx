@@ -185,7 +185,7 @@ interface NavPageLook {
  * The look of a page. The header is the app's own on the desktops and the web — `nsh/base` draws
  * no title and no back button there — so it takes the roles the theme keeps for a header wherever
  * it comes from (`header.headerStyle`: the page's fill, the text color, the accent for the tint)
- * and a hairline of `colors.border` under it. iOS and Android draw the system header instead: this
+ * and a hairline of `colors.line` under it. iOS and Android draw the system header instead: this
  * look draws nothing there. The page is the fill the stack stands on.
  */
 const navPageLook: NavPageLook = {
@@ -201,7 +201,7 @@ const navPageLook: NavPageLook = {
     paddingHorizontal: navPageSize.padding,
     backgroundColor: header.headerStyle.backgroundColor,
     borderBottomWidth: stroke.hairline,
-    borderBottomColor: colors.border,
+    borderBottomColor: colors.line,
   }),
   title: (): TextStyle => ({
     flexGrow: 1,

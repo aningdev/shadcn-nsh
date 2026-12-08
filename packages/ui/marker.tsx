@@ -186,7 +186,7 @@ const markerLook: MarkerLook = {
       ? {
           paddingBottom: markerBorderPad(),
           borderBottomWidth: stroke.hairline,
-          borderBottomColor: colors.border,
+          borderBottomColor: colors.line,
         }
       : {}),
   }),
@@ -197,7 +197,7 @@ const markerLook: MarkerLook = {
       flexBasis: 0,
       minWidth: 0,
       height: stroke.hairline,
-      backgroundColor: colors.border,
+      backgroundColor: colors.line,
     };
   },
   get icon(): ViewStyle {

@@ -305,9 +305,9 @@ const dockClasses = {
   backdropClass: "bg-scrim",
 };
 
-/** The tab bar's bottom edge: `Separator`'s hairline (`stroke.hairline`, `colors.border`). */
+/** The tab bar's bottom edge: `Separator`'s hairline (`stroke.hairline`, `colors.line`). */
 function dockTabBarEdge(): ViewStyle {
-  return { borderBottomWidth: stroke.hairline, borderColor: colors.border };
+  return { borderBottomWidth: stroke.hairline, borderColor: colors.line };
 }
 
 /** A tab's chrome: its title, with no close button. */

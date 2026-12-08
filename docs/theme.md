@@ -140,6 +140,8 @@ flowchart TB
 
 **玻璃的边是一条亮发丝，从不比玻璃本身更暗。** 半透明的面（带背后模糊的材质、`backdropFilter`，或浮层角色上 alpha 小于 1 的底）不画明显的暗边，亮暗两种外观都一样：边是光落在边缘的一线浅色。`vibrancy`、`liquid-glass`、`fluent-acrylic` 与装饰里的 `liquid`、`pearl`、`obsidian` 预设的 `edge` 都取 `GLASS_EDGE`（`materials.ts`，一对随明暗的白色：浅色 0.6、深色 0.18，深色值比 Apple 暗色环 0.1 高一点，仍落在 `sheen` 之下）；材质的 `edge` 优先于角色的 `border`，所以带这些预设的玻璃不用再写边。没有材质的玻璃角色（如 `glass` 只有 `backdropFilter`）把 `border` 写成 `GLASS_EDGE`。`scripts/theme/invariants.ts` 逐主题 × 外观 × 角色检查：边叠在玻璃面上（背后分别是纯黑与纯白，取更坏的）的亮度不得低于玻璃面本身，否则 `check:theme` 失败。
 
+**分隔线是一个角色，可见但安静。** 内容里的分隔（`Separator`、面板分隔、标签栏与标题栏的下边线、表格与列表的分隔线、编辑器的缩进线）一律用 `line`；控件与字段的轮廓、卡片和面板的外框用 `border` / `input`。`line` 叠在 `background`、`card`、`popover` 和 chrome 面上的对比度落在 1.15 到 1.65 之间（亮暗两种外观都一样），`check:theme` 的不变量 7c 检查。太淡的线在 chrome 上消失，太重的线在暗色卡片上成了框。
+
 **精确模糊。** `backdrop.exact` 写一个不透明的 `maskImage`，让 NSH 按所写半径做无色调的模糊，而不是 macOS / iOS 的系统材质（灰色、半径固定）。macOS 上这条路径的标准差实测等于所写半径（点），与 CSS `blur(px)` 一致（2x 屏上 `blur(4px)` 是 8 个设备像素，`blur(24px)` 约 46）；半径小的预设看着仍糊，是因为 σ 本来就是那么大。蒙版会连视图自己画的外阴影一起裁成矩形（圆角之外露出方块），所以模糊与蒙版不放在表面自己的 `style` 上，而是单独一层：`ResolvedSurface.backdrop`（绝对定位铺满、`pointerEvents: none`，带 `backdropFilter` 与蒙版）。表面的 `style` 照常带填充、边、高光和外阴影；渲染者把这一层作为表面视图的第一个子节点（在着色器层和内容之下），并加上框架实际的圆角，让模糊裁成同一个形状（`SurfaceFrame`、`MaterialLayer`、`BackdropLayer`；胶囊同样是胶囊）。这一层与着色器层一样是响应式子节点，不改变内容的父节点。基类自己的视图放不下这一层时（菜单、列表的弹层），用 `hostBackdrop(look)` 取不带蒙版的普通 `backdropFilter`：模糊半径不变，用系统的模糊实现，没有蒙版去裁阴影。系统材质与原生背景（非 `exact`）不变，`backdropFilter` 仍在 `style` 上。
 
 ### 11 个表面角色

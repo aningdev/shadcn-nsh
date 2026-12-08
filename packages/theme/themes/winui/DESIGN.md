@@ -21,7 +21,7 @@ colors:
     accent: "#eaeaea"
     brand: "#003e92"
     border: "#e5e5e5"
-    line: "#e5e5e5"
+    line: "#dbdbdb"
     input: "#868686"
     ring: "#1a1a1a"
     info: "#005fb8"
@@ -43,7 +43,7 @@ colors:
     accent: "#323232"
     brand: "#99ebff"
     border: "#303030"
-    line: "#323232"
+    line: "#3d3d3d"
     input: "#9a9a9a"
     ring: "#ffffff"
     info: "#60cdff"
@@ -202,7 +202,7 @@ Windows 11 WinUI 3: crisp 4px control corners, bevel elevation strokes, layered 
 - **`accent`**: light `#eaeaea`, dark `#323232`
 - **`brand`**: light `#003e92`, dark `#99ebff`
 - **`border`**: light `#e5e5e5`, dark `#303030`
-- **`line`**: light `#e5e5e5`, dark `#323232`
+- **`line`**: light `#dbdbdb`, dark `#3d3d3d`
 - **`input`**: light `#868686`, dark `#9a9a9a`
 - **`ring`**: light `#1a1a1a`, dark `#ffffff`
 - **`info`**: light `#005fb8`, dark `#60cdff`

@@ -51,6 +51,17 @@ describe("validateThemeInvariants", () => {
     expect(errors.some((e) => e.startsWith("surfaces.card"))).toBe(false);
   });
 
+  test("rejects a divider that is too heavy or too faint", () => {
+    const heavy = patch({ tokens: { light: { line: "oklch(0.3 0 0)" } } });
+    expect(validateThemeInvariants(heavy)).toContainEqual(
+      expect.stringContaining("cssVars.light.line over background"),
+    );
+    const faint = patch({ tokens: { dark: { line: "oklch(0.2 0 0)" } } });
+    expect(validateThemeInvariants(faint)).toContainEqual(
+      expect.stringContaining("cssVars.dark.line over background"),
+    );
+  });
+
   test("rejects undersized touch hit targets or pointer hit slop", () => {
     expect(validateThemeInvariants(patch({ metrics: { hit: { touch: 36 } } }))).toContainEqual(
       expect.stringContaining("metrics.hit.touch=36 must be >= 44"),

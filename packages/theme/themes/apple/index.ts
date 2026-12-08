@@ -64,7 +64,7 @@ export const apple = defineTheme({
       border: "oklch(0.89478 0.00135 286.373)",
       // UIColor.separator: rgb 60 60 67 at 29% light, 84 84 88 at 60% dark. Translucent, so a rule
       // lifts off whatever it sits on — a card, a field's fill, a stepper's segments — as the system's does.
-      line: "oklch(0.35885 0.01198 285.781 / 0.29)",
+      line: "oklch(0.35885 0.01198 285.781 / 0.2)",
       input: "oklch(0.82715 0.00276 286.339)",
       ring: "oklch(0.60276 0.21771 257.424)",
       info: "oklch(0.60276 0.21771 257.424)",

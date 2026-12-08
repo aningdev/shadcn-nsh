@@ -63,7 +63,7 @@ export const material = defineTheme({
       secondary: "oklch(0.40052 0.034 298.591)",
       accent: "oklch(0.40052 0.034 298.591)",
       border: "oklch(0.39805 0.01736 303.721)",
-      line: "oklch(0.39805 0.01736 303.721)",
+      line: "oklch(0.33 0.01736 303.721)",
       input: "oklch(0.65664 0.01531 304.011)",
       ring: "oklch(0.83027 0.03743 303.029)",
       info: "oklch(0.82483 0.07966 260.263)",

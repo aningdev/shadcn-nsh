@@ -16,7 +16,13 @@ import {
   type TypeRole,
 } from "../../packages/theme/schema";
 import { resolveColour, sameColour, varsOf, type Rgb } from "./color";
-import { READABLE_BLUR, glassEdges, materialReadability } from "./contrast";
+import {
+  DIVIDER_BAND,
+  READABLE_BLUR,
+  dividerContrasts,
+  glassEdges,
+  materialReadability,
+} from "./contrast";
 
 export const ALLOWED_SPACING = new Set([4, 8, 12, 16, 24, 32]);
 
@@ -461,6 +467,18 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
       if (e.dark) {
         fail(
           `surfaces.${e.role}.${mode} glass edge is darker than its face: ${e.source} ${e.edge} over ${e.fill} (luminance ${e.delta.toFixed(3)}); use a light hairline such as GLASS_EDGE`,
+        );
+      }
+    }
+  }
+
+  // 7c. A content divider (`line`) is visible but quiet: contrast over the page, a card, a popover
+  // and the chrome face stays inside DIVIDER_BAND.
+  for (const mode of ["light", "dark"] as const) {
+    for (const d of dividerContrasts(entry, mode)) {
+      if (d.ratio < DIVIDER_BAND.min || d.ratio > DIVIDER_BAND.max) {
+        fail(
+          `cssVars.${mode}.line over ${d.ground} is ${d.ratio.toFixed(2)}:1, outside the divider band ${DIVIDER_BAND.min} to ${DIVIDER_BAND.max}`,
         );
       }
     }

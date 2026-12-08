@@ -20,11 +20,11 @@ const dockLayout: DockAreaLayout = {
   left: { layout: { type: "tabs", panels: ["Files"] }, size: 100 },
 };
 
-/** A hairline drawn elsewhere: the theme's stroke in the border's color, as a group draws it. */
+/** A hairline drawn elsewhere: the theme's stroke in the divider's color, as a group draws it. */
 const line = (thickness: "width" | "height" | "flexBasis") => ({
   [thickness]: stroke.hairline,
   flexShrink: 0,
-  backgroundColor: colors.border,
+  backgroundColor: colors.line,
 });
 
 function App() {

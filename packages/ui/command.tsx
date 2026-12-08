@@ -277,7 +277,7 @@ const commandClasses = {
    * field is a raised band: the band spans the row, as the rows' do, and
    * its own padding sets its text where theirs starts.
    */
-  searchBar: `flex-row flex-nowrap items-center gap-2 border-b border-border ${terminal ? "" : "px-3"}`,
+  searchBar: `flex-row flex-nowrap items-center gap-2 border-b border-line ${terminal ? "" : "px-3"}`,
   /**
    * The search field: shadcn/ui's `h-11` and `text-sm` with a pointer (44 and 14), NSH Gallery's
    * taller 48 and 16 on a touch screen.
@@ -289,7 +289,7 @@ const commandClasses = {
   /** A section's header: its sides are the group's padding. */
   group: "pt-2.5 pb-1",
   /** Between two sections: its sides are the separator's margin. */
-  separator: "my-1 h-px bg-border",
+  separator: "my-1 h-px bg-line",
   /** A row: quiet until hovered (`list.item.hover`), focused per `list.item.highlight`, dimmed
    * while disabled; its corners are the item's radius. */
   get item(): string {

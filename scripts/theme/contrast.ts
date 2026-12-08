@@ -424,6 +424,43 @@ export function glassEdges(entry: AppTheme, mode: Mode): GlassEdge[] {
   return out;
 }
 
+/** A content divider reads at about 1.15 to 1.65 over every ground it can sit on. */
+export const DIVIDER_BAND = { min: 1.15, max: 1.65 } as const;
+
+export type DividerContrast = {
+  theme: string;
+  mode: Mode;
+  ground: "background" | "card" | "popover" | "chrome";
+  ratio: number;
+};
+
+/**
+ * The `line` role (content dividers) composited over the opaque ground it sits on: the page, a
+ * card, a popover and the chrome face. Control and field outlines use `border` / `input` and are
+ * not measured here.
+ */
+export function dividerContrasts(entry: AppTheme, mode: Mode): DividerContrast[] {
+  const vars = varsFor(entry, mode);
+  const line = resolveExprColor("line", entry, mode, vars);
+  if (!line) return [];
+  const chrome = entry.spec.surfaces.chrome;
+  const chromeFace = resolveExprColor({ ...chrome, ...chrome[mode] }.background, entry, mode, vars);
+  const grounds: [DividerContrast["ground"], Rgb | undefined][] = [
+    ["background", resolveExprColor("background", entry, mode, vars)],
+    ["card", resolveExprColor("card", entry, mode, vars)],
+    ["popover", resolveExprColor("popover", entry, mode, vars)],
+    ["chrome", chromeFace ?? resolveExprColor("background", entry, mode, vars)],
+  ];
+  const out: DividerContrast[] = [];
+  for (const [ground, face] of grounds) {
+    if (!face) continue;
+    const base = parseColor(over(css({ ...face, a: 1 }), css(BLACK)));
+    const rim = parseColor(over(css(line), css(base)));
+    out.push({ theme: entry.id, mode, ground, ratio: contrastRatio(rim, base) });
+  }
+  return out;
+}
+
 export const fillFloor = 0.015;
 const fillPairs: [string, string][] = [
   ["accent", "background"],

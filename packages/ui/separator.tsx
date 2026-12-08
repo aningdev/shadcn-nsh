@@ -58,14 +58,14 @@ export function Separator(props: SeparatorProps) {
 // Private helpers
 
 /**
- * A separator's look: a hairline one point thick in the theme's edge color (`colors.border`),
+ * A separator's look: a hairline one point thick in the theme's divider color (`colors.line`),
  * across the content as `horizontal`, as tall as its row as `vertical`, and never shrunk by a
  * tight row.
  */
 function separatorLook(orientation: SeparatorOrientation = "horizontal"): ViewStyle {
   return {
     flexShrink: 0,
-    backgroundColor: colors.border,
+    backgroundColor: colors.line,
     ...(orientation === "vertical"
       ? { width: stroke.hairline, alignSelf: "stretch" }
       : { height: stroke.hairline, alignSelf: "stretch", width: "100%" }),

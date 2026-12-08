@@ -108,7 +108,7 @@ export function EmojiTabs(props: {
     <Tabs
       {...rest}
       class={joinClass(
-        `flex-row justify-between ${platform.desktop ? "mx-2 mt-1.5 h-9 items-start" : "border-border mx-1 h-12 items-end border-t"}`,
+        `flex-row justify-between ${platform.desktop ? "mx-2 mt-1.5 h-9 items-start" : "border-line mx-1 h-12 items-end border-t"}`,
         props.class,
       )}
       classList={props.classList}
@@ -226,10 +226,7 @@ export function EmojiPreview(props: {
   return (
     <View
       {...rest}
-      class={joinClass(
-        "border-border h-12 flex-row items-center gap-2.5 border-t px-3",
-        props.class,
-      )}
+      class={joinClass("border-line h-12 flex-row items-center gap-2.5 border-t px-3", props.class)}
       classList={props.classList}
       style={props.style}
     >
