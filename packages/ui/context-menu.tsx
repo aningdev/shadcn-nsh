@@ -43,7 +43,13 @@ export type ContextMenuTriggerProps = Omit<ViewProps, "children"> & {
 
 /** Composition root: a menu opened at the pointer. */
 export function ContextMenu(props: ContextMenuProps) {
-  const state = createOpenState<OpenChangeReason>(props);
+  const state = createOpenState<OpenChangeReason>({
+    get open() {
+      return props.open;
+    },
+    defaultOpen: props.defaultOpen,
+    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+  });
   const triggerSlot = createSlot<JSX.Element>();
   return (
     <ContextMenuContext.Provider
@@ -121,7 +127,7 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
       disabled={ctx.disabled}
       trigger={ctx.trigger.get() ?? <View />}
       offset={props.offset ?? 4}
-      onOpenChange={({ open, reason }) => ctx.setOpen(open, reason)}
+      onOpenChange={({ open, reason }) => ctx.setOpen(open, { reason })}
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}
       onCancel={ctx.onCancel}
@@ -168,7 +174,7 @@ export {
 
 // Private helpers
 
-type ContextMenuContextValue = OpenState & {
+type ContextMenuContextValue = OpenState<OpenChangeReason> & {
   trigger: Slot<JSX.Element>;
   disabled?: boolean;
   onOpen?: () => void;

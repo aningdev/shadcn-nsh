@@ -41,9 +41,9 @@ import { SurfaceFrame } from "./lib/surface";
 import { AsText, joinClass, lookClasses, pointer } from "./lib/utils";
 
 /** Why a dialog's open state changed (`onOpenChange`'s `reason`): `nsh/base`'s reasons, under this part's name. */
-export type DialogOpenChangeReason = Parameters<
-  NonNullable<BaseDialogProps["onOpenChange"]>
->[0]["reason"];
+export type DialogOpenChangeReason =
+  | Parameters<NonNullable<BaseDialogProps["onOpenChange"]>>[0]["reason"]
+  | "closePress";
 
 /** The root: it owns whether the dialog is open, and nothing of how it looks. */
 export type DialogProps = {
@@ -121,7 +121,13 @@ export type DialogFooterProps = Omit<ViewProps, "children"> & {
 
 /** The root of a dialog's parts. */
 export function Dialog(props: DialogProps) {
-  const state = createOpenState<DialogOpenChangeReason>(props);
+  const state = createOpenState<DialogOpenChangeReason>({
+    get open() {
+      return props.open;
+    },
+    defaultOpen: props.defaultOpen,
+    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+  });
   const footer = signal<JSX.Element | null>(null);
   return (
     <DialogContext.Provider
@@ -167,7 +173,7 @@ export function DialogClose(props: DialogCloseProps) {
       {...props}
       onPress={() => {
         props.onPress?.();
-        ctx.setOpen(false, "closePress");
+        ctx.setOpen(false, { reason: "closePress" });
       }}
     />
   );
@@ -237,7 +243,7 @@ export function DialogContent(props: DialogContentProps) {
       presentation={presentation()}
       open={ctx.open()}
       animation={props.animation ?? "fade"}
-      onOpenChange={({ open, reason }) => ctx.setOpen(open, reason)}
+      onOpenChange={({ open, reason }) => ctx.setOpen(open, { reason })}
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}
       onCancel={ctx.onCancel}
@@ -482,7 +488,7 @@ function splitStyle(style: StyleProp<ViewStyle>): { box: ViewStyle; card: ViewSt
   return { box: box as ViewStyle, card: card as ViewStyle };
 }
 
-type DialogContextValue = OpenState &
+type DialogContextValue = OpenState<DialogOpenChangeReason> &
   Pick<DialogProps, "onOpen" | "onClose" | "onCancel"> & {
     /** Where `DialogFooter` leaves its row: `DialogContent` draws it under the scrolling body. */
     footer: Signal<JSX.Element | null>;

@@ -125,7 +125,13 @@ export type DatePickerTriggerProps = {
 
 /** The root of a date picker's parts. Put `DatePickerTrigger` before `DatePickerContent`. */
 export function DatePicker(props: DatePickerProps) {
-  const state = createOpenState<OpenChangeReason>(props);
+  const state = createOpenState<OpenChangeReason>({
+    get open() {
+      return props.open;
+    },
+    defaultOpen: props.defaultOpen,
+    onOpenChange: (open, details) => props.onOpenChange?.({ open, reason: details.reason }),
+  });
   const trigger = createSlot<JSX.Element>();
   const picked = signal(false);
   const chosen = signal<DatePickerValue>(null);
@@ -177,7 +183,7 @@ export function DatePicker(props: DatePickerProps) {
         }
       }
     }
-    state.setOpen(open, reason);
+    state.setOpen(open, { reason });
   };
   const ctx: DatePickerContextValue = {
     ...state,
@@ -351,7 +357,7 @@ export function DateTrigger(props: Omit<PickerProps, "icon" | "chevron" | "lead"
 
 // Private helpers
 
-type DatePickerContextValue = OpenState & {
+type DatePickerContextValue = OpenState<OpenChangeReason> & {
   trigger: Slot<JSX.Element>;
   value: () => DatePickerValue;
   change: (event: { value: DatePickerValue }) => void;
