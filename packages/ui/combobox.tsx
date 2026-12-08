@@ -38,7 +38,7 @@ import {
   stroke,
 } from "../theme";
 import { Button, type ButtonProps } from "./button";
-import { disabledStyle } from "./lib/feedback";
+import { disabledFade, disabledStyle } from "./lib/feedback";
 import {
   edgeClass,
   fieldCorners,
@@ -80,7 +80,7 @@ import {
   type OpenState,
   type Slot,
 } from "./lib/state";
-import { joinClass, type Live, read } from "./lib/utils";
+import { joinClass, type Live, type LookState, lookClasses, read } from "./lib/utils";
 
 /** Why a combobox's list closed (`onOpenChange`'s `reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type ComboboxOpenChangeReason = OpenChangeReason;
@@ -233,7 +233,7 @@ export function ComboToggle(props: {
   open: boolean;
   id?: string;
   label?: string;
-  /** Tailwind classes on the square. The look is style, so these stand alone. */
+  /** Tailwind classes on the square, after its look's (its corner). */
   class?: string;
   /** Tailwind classes toggled on the square. */
   classList?: Record<string, boolean | null | undefined>;
@@ -244,7 +244,7 @@ export function ComboToggle(props: {
     <View
       testID={props.id}
       accessibilityLabel={props.label}
-      class={props.class}
+      class={joinClass(toggleLook().class, props.class)}
       classList={props.classList}
       style={[
         {
@@ -252,9 +252,9 @@ export function ComboToggle(props: {
           height: toggleSide,
           alignItems: "center",
           justifyContent: "center",
-          // A step inside a control's corners (`radius-md`).
-          ...rounded(shape.control, 1),
         },
+        // A step inside a control's corners (`radius-md`), in the look's class.
+        toggleLook().style,
         props.style ?? null,
       ]}
       hoverStyle={feedback.hoverStyle()}
@@ -407,7 +407,7 @@ export function ComboboxChip(props: ComboboxChipProps) {
   return (
     <View
       {...rest}
-      class={props.class}
+      class={joinClass(look.class, props.class)}
       classList={props.classList}
       style={[look.style, pop?.style ?? null, props.style ?? null]}
     >
@@ -520,8 +520,8 @@ export function ComboboxContent(props: ComboboxContentProps) {
         prefix={ctx.chips.get() ? () => ctx.chips.get()?.() : props.prefix}
         disabled={ctx.field.disabled()}
         cleanable={ctx.root.cleanable}
-        clearButtonClass={props.clearButtonClass ?? clear.clearButtonClass}
-        clearButtonStyle={props.clearButtonStyle ?? clear.clearButtonStyle}
+        clearButtonClass={joinClass(clear.clearButtonClass, props.clearButtonClass)}
+        clearButtonStyle={[clear.clearButtonStyle, props.clearButtonStyle ?? null]}
         clearButton={props.clearButton ?? clear.clearButton}
         class={joinClass(look.class, props.class)}
         style={[look.style, props.style ?? null]}
@@ -532,10 +532,12 @@ export function ComboboxContent(props: ComboboxContentProps) {
         triggerButton={triggerOf(ctx)}
         offset={props.offset ?? chrome.offset}
         margin={props.margin ?? chrome.margin}
+        popupClass={joinClass(chrome.popupClass, props.popupClass)}
         popupStyle={[chrome.popupStyle, props.popupStyle ?? null]}
-        popupStartingStyle={props.popupStartingStyle ?? chrome.popupStartingStyle}
+        popupStartingStyle={[chrome.popupStartingStyle, props.popupStartingStyle ?? null]}
+        backdropClass={joinClass(chrome.backdropClass, props.backdropClass)}
         backdropStyle={[chrome.backdropStyle, props.backdropStyle ?? null]}
-        itemClass={props.itemClass ?? chrome.itemClass}
+        itemClass={joinClass(chrome.itemClass, props.itemClass)}
         itemStyle={[chrome.itemStyle, props.itemStyle ?? null]}
         renderItem={props.renderItem ?? ((item) => <OptionRow item={item} />)}
         renderGroup={props.renderGroup ?? ((group) => <ListboxHeader group={group} />)}
@@ -762,41 +764,31 @@ const fieldMinWidth = 160; // fixed: the least width beside a row's label, in a 
  */
 function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
   return {
+    get class(): string {
+      // A terminal draws the field's edge as a class already (`edgeClass`) and the rest in style.
+      if (terminal)
+        return edgeClass({ rest: read(open) ? "border-faint" : "border-input", hover: true });
+      return [
+        splitLook(comboboxFrame(open, o)).class,
+        splitLook(comboboxFocusWithin(o), "focus-within").class,
+      ]
+        .filter(Boolean)
+        .join(" ");
+    },
     get style(): ViewStyle {
       const field = control("field");
       const button = triggerIsButton();
       return {
-        flexDirection: "row",
-        alignItems: "center",
-        // Narrower in a narrow window, beside a row's label (`RowLabel` keeps its own least width).
-        ...(pointer && !narrowWindow()
-          ? { width: fieldWidth, flexShrink: 1, minWidth: fieldMinWidth }
-          : { alignSelf: "stretch" }),
-        minHeight: fieldSize.height,
-        // The query starts where a select's title does (chips start 4 points in), and stops 4 points short of the toggle.
-        paddingStart: queryStart(read(o?.hasChips)),
-        paddingEnd: 4,
-        ...(button
-          ? {
-              ...buttonTriggerFace(
-                read(o?.disabled) && feedback.disabled.replaceFace ? feedback.disabled.style : null,
-              ),
-              ...(read(o?.invalid) ? buttonTriggerEdge(colors.destructive) : {}),
-            }
-          : read(o?.disabled) && feedback.disabled.replaceFace
-            ? feedback.disabled.style
-            : {
-                ...fieldCorners(field),
-                ...fieldEdgeWidths(field),
-                ...(field.ground ? { backgroundColor: field.ground } : {}),
-                ...insetShade(),
-                ...(read(open) && !read(o?.invalid) && fieldHasUniformEdge(field)
-                  ? { borderColor: colors.faint }
-                  : read(o?.invalid)
-                    ? { borderColor: colors.destructive }
-                    : fieldRestEdge(field, field.shadow)),
-              }),
+        ...(terminal
+          ? { ...comboboxFrame(open, o), ...comboboxFocusWithin(o), ...disabledFade() }
+          : {
+              ...splitLook(comboboxFrame(open, o)).style,
+              ...splitLook(comboboxFocusWithin(o)).style,
+            }),
         ...focusOutline(field.focusLine, fieldFocusTone(field, !!read(o?.invalid))),
+        // The fade is the look's, over the whole field (the prompt and the chips too): the root is
+        // `nsh/base`'s view, whose `disabled` state is not ours to set, so a `disabled:` class in it
+        // would never apply.
         ...(read(o?.disabled) && !feedback.disabled.replaceFace ? disabledStyle() : {}),
         transitionProperty: reduceMotion()
           ? "none"
@@ -804,15 +796,9 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
             ? "border-color, background-color, outline-color, opacity"
             : "border-color, outline-color, opacity",
         ...cssMotion(motion.state),
+        // A list of styles is flattened into the look's one object: the app's still lands last.
         ...read(o?.style),
       };
-    },
-    get class(): string {
-      if (!terminal) return "";
-      return edgeClass({
-        rest: read(open) ? "border-faint" : "border-input",
-        hover: true,
-      });
     },
     get hoverStyle(): ViewStyle | undefined {
       const field = control("field");
@@ -830,26 +816,23 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
           : undefined;
       return face ? { ...face, ...edge } : edge;
     },
-    get focusWithinStyle(): ViewStyle {
-      const field = control("field");
-      const tone = fieldFocusTone(field, !!read(o?.invalid));
-      if (terminal) return { borderColor: tone };
-      if (!triggerIsButton()) return { ...fieldFocusFace(field), ...fieldFocusEdge(field, tone) };
-      // The button turns into a text field: its ground, its edge on every side, then the focus line.
-      const edge = buttonTriggerEdge(
-        read(o?.invalid) ? colors.destructive : (field.sideColor ?? field.bottomColor),
-      );
-      return {
-        ...fieldCorners(field),
-        ...fieldEdgeWidths(field),
-        backgroundColor: field.focusGround ?? field.ground,
-        ...edge,
-        ...fieldFocusEdge(field, tone),
-      };
+    // The focus line's outline; its edge and face are the `focus-within:` classes.
+    get focusWithinStyle(): ViewStyle | undefined {
+      return splitLook(comboboxFocusWithin(o)).style;
     },
     get inputClass(): string {
       // density: the field's own text, 14 with a pointer and 16 on touch (a `label` role is 14/15).
-      return `${pointer ? "text-sm" : "text-base"} text-foreground ${read(o?.filled) ? "placeholder:text-foreground" : "placeholder:text-muted-foreground"}`;
+      const size = pointer ? "text-sm" : "text-base";
+      const prompt = read(o?.filled)
+        ? "placeholder:text-foreground"
+        : "placeholder:text-muted-foreground";
+      // A theme that turns a field it cannot use over to its own brushes inks the input (its prompt
+      // too) with them; its `color` is style, which would beat every class, so it is a class.
+      if (read(o?.disabled) && feedback.disabled.replaceFace) {
+        const ink = lookClasses({ color: feedback.disabled.ink }).class;
+        return `${size} ${ink} placeholder:${ink}`;
+      }
+      return `${size} text-foreground ${prompt}`;
     },
     get inputStyle(): InputStyle {
       // A least width for the query, so a row of chips leaves it room at the row's end.
@@ -857,12 +840,69 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
         flex: 1,
         minWidth: 40,
         height: fieldSize.height - fieldEdgeThickness(control("field")),
-        ...(read(o?.disabled) && feedback.disabled.replaceFace
-          ? { color: feedback.disabled.ink }
-          : {}),
         ...inputOutline(),
       };
     },
+  };
+}
+
+/** A field's resting frame in style, before `comboboxLook` splits it into classes and the rest. */
+function comboboxFrame(open: Live<boolean>, o?: ComboboxLookOptions): ViewStyle {
+  const field = control("field");
+  const button = triggerIsButton();
+  return {
+    flexDirection: "row",
+    alignItems: "center",
+    // Narrower in a narrow window, beside a row's label (`RowLabel` keeps its own least width).
+    ...(pointer && !narrowWindow()
+      ? { width: fieldWidth, flexShrink: 1, minWidth: fieldMinWidth }
+      : { alignSelf: "stretch" }),
+    minHeight: fieldSize.height,
+    // The query starts where a select's title does (chips start 4 points in), and stops 4 points short of the toggle.
+    paddingStart: queryStart(read(o?.hasChips)),
+    paddingEnd: 4,
+    ...(button
+      ? {
+          ...buttonTriggerFace(
+            read(o?.disabled) && feedback.disabled.replaceFace ? feedback.disabled.style : null,
+          ),
+          ...(read(o?.invalid) ? buttonTriggerEdge(colors.destructive) : {}),
+        }
+      : read(o?.disabled) && feedback.disabled.replaceFace
+        ? feedback.disabled.style
+        : {
+            ...fieldCorners(field),
+            ...fieldEdgeWidths(field),
+            ...(field.ground ? { backgroundColor: field.ground } : {}),
+            ...insetShade(),
+            ...(read(open) && !read(o?.invalid) && fieldHasUniformEdge(field)
+              ? { borderColor: colors.faint }
+              : read(o?.invalid)
+                ? { borderColor: colors.destructive }
+                : fieldRestEdge(field, field.shadow)),
+          }),
+  };
+}
+
+/**
+ * A field's look while its input has the keys: the fields' focus line on every side (the button's
+ * ground and edge too, where the theme rests the field as a button).
+ */
+function comboboxFocusWithin(o?: ComboboxLookOptions): ViewStyle {
+  const field = control("field");
+  const tone = fieldFocusTone(field, !!read(o?.invalid));
+  if (terminal) return { borderColor: tone };
+  if (!triggerIsButton()) return { ...fieldFocusFace(field), ...fieldFocusEdge(field, tone) };
+  // The button turns into a text field: its ground, its edge on every side, then the focus line.
+  const edge = buttonTriggerEdge(
+    read(o?.invalid) ? colors.destructive : (field.sideColor ?? field.bottomColor),
+  );
+  return {
+    ...fieldCorners(field),
+    ...fieldEdgeWidths(field),
+    backgroundColor: field.focusGround ?? field.ground,
+    ...edge,
+    ...fieldFocusEdge(field, tone),
   };
 }
 
@@ -902,33 +942,13 @@ function chipBoxHeight(): number {
  */
 function chipLook(o?: ChipLookOptions) {
   return {
+    get class(): string {
+      // A terminal draws the chip's look in style, as it did.
+      if (terminal) return "";
+      return joinClass("text-foreground", splitLook(chipFrame(o)).class);
+    },
     get style(): ViewStyle {
-      const chip = control("badge").field;
-      const hasLead = !!read(o?.hasLead);
-      const removable = read(o?.removable) ?? true;
-      const face: ViewStyle = {
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 4,
-        backgroundColor: chip.ground ?? "transparent",
-        ...(chip.edge ? { borderColor: chip.edge } : {}),
-        opacity: read(o?.disabled) ? feedback.disabled.contentOpacity : 1,
-      };
-      if (terminal) {
-        // The terminal's chip is its text in the field's row: no height, no corner, a Cell's edge.
-        return { ...face, paddingStart: 0, paddingEnd: 0, borderWidth: stroke.control };
-      }
-      // density: the badge's own 6-point text room with a pointer, 8 on touch.
-      const textPad = pointer ? 6 : 8;
-      const boxHeight = chipBoxHeight();
-      return {
-        ...face,
-        height: boxHeight,
-        paddingStart: hasLead ? 2 : textPad,
-        paddingEnd: removable ? 0 : textPad,
-        ...rounded(Math.min(chip.corner, boxHeight / 2)),
-        borderWidth: chip.edge ? stroke.control : 0,
-      };
+      return (terminal ? chipFrame(o) : splitLook(chipFrame(o)).style) ?? {};
     },
     get textStyle(): TextStyle {
       // density: shadcn/ui's `text-xs` 12 with a pointer, 14 on touch; no type role is 12/14
@@ -936,7 +956,8 @@ function chipLook(o?: ChipLookOptions) {
       return {
         fontSize: pointer ? 12 : 14,
         fontWeight: font.weight("label"),
-        color: colors.foreground,
+        // A terminal draws the chip's ink in style, as it did.
+        ...(terminal ? { color: colors.foreground } : {}),
       };
     },
     get removeClass(): string {
@@ -958,6 +979,49 @@ function chipLook(o?: ChipLookOptions) {
       return { size: pointer ? 12 : 14, tint: colors.foreground };
     },
   };
+}
+
+/** A chip's frame in style, before `chipLook` splits it into classes and the rest. */
+function chipFrame(o?: ChipLookOptions): ViewStyle {
+  const chip = control("badge").field;
+  const hasLead = !!read(o?.hasLead);
+  const removable = read(o?.removable) ?? true;
+  const face: ViewStyle = {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: chip.ground ?? "transparent",
+    ...(chip.edge ? { borderColor: chip.edge } : {}),
+    opacity: read(o?.disabled) ? feedback.disabled.contentOpacity : 1,
+  };
+  if (terminal) {
+    // The terminal's chip is its text in the field's row: no height, no corner, a Cell's edge.
+    return { ...face, paddingStart: 0, paddingEnd: 0, borderWidth: stroke.control };
+  }
+  // density: the badge's own 6-point text room with a pointer, 8 on touch.
+  const textPad = pointer ? 6 : 8;
+  const boxHeight = chipBoxHeight();
+  return {
+    ...face,
+    height: boxHeight,
+    paddingStart: hasLead ? 2 : textPad,
+    paddingEnd: removable ? 0 : textPad,
+    ...rounded(Math.min(chip.corner, boxHeight / 2)),
+    borderWidth: chip.edge ? stroke.control : 0,
+  };
+}
+
+/** A look split in two: classes on desktop and touch screens, the whole look in style in the terminal. */
+function splitLook(
+  style: ViewStyle,
+  state?: LookState,
+): { class: string; style: ViewStyle | undefined } {
+  return terminal ? { class: "", style } : lookClasses(style, state);
+}
+
+/** The toggle's look: a step inside a control's corners (`radius-md`), as a class. */
+function toggleLook(): { class: string; style: ViewStyle | undefined } {
+  return splitLook(rounded(shape.control, 1));
 }
 
 /**
