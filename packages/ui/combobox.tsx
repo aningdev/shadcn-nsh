@@ -252,7 +252,10 @@ export function ComboToggle(props: {
     <View
       testID={props.id}
       accessibilityLabel={props.label}
-      class={joinClass(joinClass(toggleLook().class, splitLook(feedback.hoverStyle(), "hover").class), props.class)}
+      class={joinClass(
+        joinClass(toggleLook().class, splitLook(feedback.hoverStyle(), "hover").class),
+        props.class,
+      )}
       classList={props.classList}
       style={[
         {
