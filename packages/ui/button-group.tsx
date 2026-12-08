@@ -17,7 +17,7 @@ import {
   terminal,
 } from "../theme";
 import { density } from "./lib/sizes";
-import { AsText, joinClass } from "./lib/utils";
+import { AsText, joinClass, lookClasses } from "./lib/utils";
 import { Separator } from "./separator";
 
 /** Which way a group runs: `horizontal`, a row (the default); `vertical`, a column. */
@@ -58,9 +58,9 @@ export type ButtonGroupSeparatorProps = Omit<ViewProps, "children"> & {
  * hears them as a set, the children touching, in a row or a column, and as narrow as they are.
  *
  * shadcn squares the corners that touch with a child selector; a view styles itself and not its
- * children, so each button wears the join itself — `buttonGroupItem(position)` on its `style`,
- * `first` at the leading edge and `last` at the trailing one. Omit `orientation` and the join
- * follows this group.
+ * children, so each button wears the join itself — `buttonGroupItem(position)` gives the `class`
+ * to put on the button and the `style` a class cannot say: `first` at the leading edge and `last`
+ * at the trailing one. Omit `orientation` and the join follows this group.
  */
 export function ButtonGroup(props: ButtonGroupProps) {
   const [, rest] = split(props, ["orientation", "style", "class", "classList"]);
@@ -87,14 +87,18 @@ export function ButtonGroup(props: ButtonGroupProps) {
  */
 export function ButtonGroupText(props: ButtonGroupTextProps) {
   const [, rest] = split(props, ["style", "class", "classList", "children"]);
+  const frame = () => buttonGroupLook.textFrame();
+  const text = () => buttonGroupLook.text();
   return (
     <View
       {...rest}
-      class={joinClass(undefined, props.class)}
+      class={joinClass(frame().class, props.class)}
       classList={props.classList}
-      style={[textFrameStyle(), props.style ?? null]}
+      style={[frame().style, props.style ?? null]}
     >
-      <AsText style={textStyle()}>{props.children}</AsText>
+      <AsText class={text().class} style={text().style}>
+        {props.children}
+      </AsText>
     </View>
   );
 }
@@ -108,13 +112,14 @@ export function ButtonGroupSeparator(props: ButtonGroupSeparatorProps) {
   const group = OrientationContext();
   const orientation = () =>
     props.orientation ?? (group() === "vertical" ? "horizontal" : "vertical");
+  const look = () => separatorLook(orientation());
   return (
     <Separator
       {...rest}
       orientation={orientation()}
-      class={joinClass(undefined, props.class)}
+      class={joinClass(look().class, props.class)}
       classList={props.classList}
-      style={[separatorStyle(orientation()), props.style ?? null]}
+      style={[look().style, props.style ?? null]}
     />
   );
 }
@@ -125,12 +130,23 @@ export function ButtonGroupSeparator(props: ButtonGroupSeparatorProps) {
  * outside one it is a row. Outer corners stay, the sides that touch are squared, and each join
  * keeps one edge (the one before it). In a column the outer corners clamp to `shape.container`
  * and the stack drops its shadow so the seams stay clean.
+ *
+ * The join is `class` on the control (an app's own `class` comes after it and wins) and `style`
+ * for what a class cannot say (a column's shadow).
  */
 export function buttonGroupItem(
   position: ButtonGroupPosition,
   orientation?: ButtonGroupOrientation,
-): ViewStyle {
+): ButtonGroupItem {
   return buttonGroupLook.item(orientation ?? OrientationContext()(), position);
+}
+
+/** A join: the class a control wears and the style the class cannot say. */
+export interface ButtonGroupItem {
+  /** The corners and the edge given up: squared on the sides that touch, one edge per join. */
+  class: string;
+  /** What a class cannot say (the shadow a column drops); `undefined` when there is nothing. */
+  style: ViewStyle | undefined;
 }
 
 // Private helpers. The look is not exported: a caller joins with `buttonGroupItem`.
@@ -141,7 +157,13 @@ export function buttonGroupItem(
  */
 const OrientationContext = context<() => ButtonGroupOrientation>(() => "horizontal");
 
-/** A group's parts as the styles they wear. Private: the shells and `buttonGroupItem` spread them. */
+/** A look part as the class it wears and the style a class cannot say. */
+interface Part {
+  class: string;
+  style: ViewStyle | undefined;
+}
+
+/** A group's parts as the classes and styles they wear. Private: the shells spread them. */
 interface ButtonGroupLook {
   /** The group: its children touching, in a row or a column, as narrow as they are. */
   root(orientation: ButtonGroupOrientation): ViewStyle;
@@ -151,13 +173,13 @@ interface ButtonGroupLook {
    * before it), as shadcn's does. In a column a button below another also drops the raised face's
    * lit top edge, which would otherwise draw a white seam.
    */
-  item(orientation: ButtonGroupOrientation, position: ButtonGroupPosition): ViewStyle;
+  item(orientation: ButtonGroupOrientation, position: ButtonGroupPosition): Part;
   /** A word inside the group: its buttons' ground behind the control's corners. */
-  textFrame(): ViewStyle;
+  textFrame(): Part;
   /** That word's type. */
-  text(): TextStyle;
+  text(): { class: string; style: TextStyle | undefined };
   /** The hairline between buttons (`ButtonGroupSeparator`). */
-  separator(): ViewStyle;
+  separator(): Part;
 }
 
 /**
@@ -174,21 +196,21 @@ const buttonGroupLook: ButtonGroupLook = {
     flexShrink: 0,
     gap: 0,
   }),
-  item: (orientation: ButtonGroupOrientation, position: ButtonGroupPosition): ViewStyle => {
+  item: (orientation: ButtonGroupOrientation, position: ButtonGroupPosition): Part => {
     const before = position !== "first";
     const after = position !== "last";
     if (orientation === "horizontal") {
-      return {
+      return lookClasses({
         ...(before
           ? { borderTopStartRadius: 0, borderBottomStartRadius: 0, borderStartWidth: 0 }
           : {}),
         ...(after ? { borderTopEndRadius: 0, borderBottomEndRadius: 0 } : {}),
-      };
+      });
     }
     // A vertical column clamps outer corners to `shape.container` so capsule buttons do not arch
     // into giant domes, and drops shadows so seams stay clean across stacked items.
     const cap = Math.min(buttonCorner("default"), shape.container);
-    return {
+    return lookClasses({
       boxShadow: "none",
       ...(before
         ? {
@@ -200,58 +222,60 @@ const buttonGroupLook: ButtonGroupLook = {
       ...(after
         ? { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }
         : { borderBottomLeftRadius: cap, borderBottomRightRadius: cap }),
-    };
+    });
   },
   /** A word inside the group: the muted fill behind the control's corners. */
-  textFrame: (): ViewStyle => ({
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    // A word takes the least height its text needs; the frame grows with a larger system text size.
-    minHeight: controlHeight.md,
-    paddingHorizontal: terminal ? TERMINAL_COLUMN : 12,
-    backgroundColor: colors.muted,
-    borderWidth: terminal ? 0 : stroke.control,
-    borderColor: control("button").outlineEdge,
-    // The group's word sits between its buttons: one control, one corner.
-    ...rounded(terminal ? 0 : buttonCorner("default")),
-  }),
-  text: (): TextStyle => ({
-    fontSize: density.body,
-    fontWeight: font.weight("label"),
-    color: colors.foreground,
-    numberOfLines: 1,
-  }),
-  separator: (): ViewStyle => ({
-    // Above the neighbouring fills, so a `default` accent face cannot paint across the seam.
-    zIndex: 1,
-    flexShrink: 0,
-    alignSelf: "stretch",
-    backgroundColor: control("button").outlineEdge,
-  }),
+  textFrame: (): Part =>
+    lookClasses({
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 8,
+      // A word takes the least height its text needs; the frame grows with a larger system text size.
+      minHeight: controlHeight.md,
+      paddingHorizontal: terminal ? TERMINAL_COLUMN : 12,
+      backgroundColor: colors.muted,
+      borderWidth: terminal ? 0 : stroke.control,
+      borderColor: control("button").outlineEdge,
+      // The group's word sits between its buttons: one control, one corner.
+      ...rounded(terminal ? 0 : buttonCorner("default")),
+    }),
+  text: (): { class: string; style: TextStyle | undefined } =>
+    lookClasses({
+      fontSize: density.body,
+      fontWeight: font.weight("label"),
+      color: colors.foreground,
+      numberOfLines: 1,
+    }),
+  separator: (): Part =>
+    lookClasses({
+      // Above the neighbouring fills, so a `default` accent face cannot paint across the seam.
+      zIndex: 1,
+      flexShrink: 0,
+      alignSelf: "stretch",
+      backgroundColor: control("button").outlineEdge,
+    }),
 };
 
 function rootStyle(orientation: ButtonGroupOrientation): ViewStyle {
   return buttonGroupLook.root(orientation);
 }
 
-function textFrameStyle(): ViewStyle {
-  return buttonGroupLook.textFrame();
-}
-
-function textStyle(): TextStyle {
-  return buttonGroupLook.text();
-}
-
 /**
  * The group's hairline at `stroke.hairline` on the axis that divides the buttons. The other axis
  * stays the one `Separator` stretches, so a vertical line cannot grow to the row's width.
  */
-function separatorStyle(orientation: ButtonGroupOrientation): ViewStyle {
+function separatorLook(orientation: ButtonGroupOrientation): Part {
   const line = stroke.hairline;
+  const look = buttonGroupLook.separator();
   return {
-    ...buttonGroupLook.separator(),
-    ...(orientation === "vertical" ? { width: line } : { height: line }),
+    class: look.class,
+    style: {
+      // `Separator` paints its own line from `style`, and a `style` beats a `class`: the seam says
+      // the group's edge colour here too, or the theme's divider colour would cover it.
+      backgroundColor: control("button").outlineEdge,
+      ...look.style,
+      ...(orientation === "vertical" ? { width: line } : { height: line }),
+    },
   };
 }

@@ -106,7 +106,7 @@ function App() {
                 }}
                 accessibilityLabel="Bold"
               >
-                <Text style={{ ...toggleLabel(bold()), fontWeight: "800" }}>B</Text>
+                <Text style={{ ...toggleLabel(), fontWeight: "800" }}>B</Text>
               </Toggle>
               <Toggle
                 variant="outline"
@@ -117,7 +117,7 @@ function App() {
                 }}
                 accessibilityLabel="Italic"
               >
-                <Text style={{ ...toggleLabel(italic()), fontStyle: "italic" }}>I</Text>
+                <Text style={{ ...toggleLabel(), fontStyle: "italic" }}>I</Text>
               </Toggle>
             </View>
           </View>

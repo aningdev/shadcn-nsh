@@ -70,7 +70,7 @@ import { Link } from "@/packages/ui/link";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/packages/ui/menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
 import { Slider } from "@/packages/ui/slider";
-import { Toggle, toggleLabel, toggleSizes } from "@/packages/ui/toggle";
+import { Toggle, toggleGlyph, toggleSizes } from "@/packages/ui/toggle";
 import {
   Toolbar,
   ToolbarGroup,
@@ -92,9 +92,8 @@ const below = (n: number) => Math.floor(Math.random() * n);
 const toolIcon = () => toggleSizes.default.icon;
 const toolText = () => toggleSizes.default.text;
 
-/** A tool's ink: the on fill's while pressed, the muted text's while off, the disabled ink when shut. */
-const toolInk = (pressed: boolean, disabled?: boolean) =>
-  toggleLabel(pressed, { disabled }).color as string;
+/** A tool's ink where a canvas draws it: the on fill's while pressed, the muted text's while off, the disabled ink when shut. */
+const toolInk = (pressed: boolean, disabled?: boolean) => toggleGlyph(pressed, { disabled }).tint;
 
 /** The gap between a toolbar's tools: two columns in a terminal, where each tool is its label. */
 const GAP = terminal ? TERMINAL_GAP : 2;
@@ -342,7 +341,6 @@ function Mark(
           style={{
             fontSize: toolText(),
             fontWeight: font.weight("label"),
-            color: toolInk(pressed(), props.disabled),
           }}
         >
           {props.text}
@@ -643,14 +641,7 @@ function Formatting() {
                       <AlignGlyph align={a().value} tint={toolInk(state().align === a().value)} />
                     }
                   >
-                    <Text
-                      style={{
-                        fontSize: toolText(),
-                        color: toolInk(state().align === a().value),
-                      }}
-                    >
-                      {a().short ?? a().label}
-                    </Text>
+                    <Text style={{ fontSize: toolText() }}>{a().short ?? a().label}</Text>
                   </If>
                 </Toggle>
               </ToolbarButton>

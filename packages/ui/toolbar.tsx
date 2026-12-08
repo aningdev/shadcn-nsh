@@ -15,10 +15,11 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { colors, stroke, terminal, TERMINAL_GAP } from "../theme";
+import { stroke, terminal, TERMINAL_GAP } from "../theme";
 import { Ellipsis, Icon } from "./lib/icons";
 import { createOpenState } from "./lib/state";
 import { toolbarTrack } from "./lib/surface";
+import { joinClass, lookClasses } from "./lib/utils";
 import {
   Menu,
   MenuContent,
@@ -133,12 +134,15 @@ export function Toolbar(props: ToolbarProps) {
   const vertical = () => props.axis === "vertical";
   const ctx = createToolbarState(vertical, () => Boolean(props.disabled));
   cleanup(ctx.dispose);
+  // The track's look as the class an app's `class` restyles and the style a class cannot say
+  // (a shadow). Read where it is applied: `toolbarTrack` reads the theme's colors and radius.
+  const track = () => lookClasses(toolbarTrack({ vertical: vertical() }));
 
   return (
     <ToolbarContext.Provider value={ctx}>
       <BaseToolbar
         {...rest}
-        class={props.class}
+        class={joinClass(track().class, props.class)}
         classList={props.classList}
         disabled={props.disabled}
         axis={props.axis}
@@ -146,9 +150,8 @@ export function Toolbar(props: ToolbarProps) {
           ctx.onBarLayout(e.bounds.size.width);
           props.onLayout?.(e);
         }}
-        // Read in the style itself, so a theme's colors and radius are the ones in use.
         style={[
-          toolbarTrack({ vertical: vertical() }),
+          track().style,
           ctx.hasOverflow() && !vertical() && !terminal ? { maxWidth: "100%", minWidth: 0 } : null,
           props.style ?? null,
           !ctx.ready() ? { opacity: 0 } : null,
@@ -204,7 +207,7 @@ export function ToolbarGroup(props: ToolbarGroupProps) {
     <ToolbarContext.Provider value={trackedBar}>
       <GroupContext.Provider value={groupValue}>
         <If when={bar.unitHasLeadingRule(unitId)}>
-          <BaseToolbarSeparator style={toolbarRule(bar.vertical())} />
+          <BarRule />
         </If>
         <BaseToolbarGroup
           {...rest}
@@ -225,14 +228,15 @@ export function ToolbarGroup(props: ToolbarGroupProps) {
 export function ToolbarSeparator(props: ToolbarSeparatorProps) {
   const bar = useToolbar();
   const [, rest] = split(props, ["class", "classList", "style"]);
+  const rule = toolbarRule(bar.vertical());
   // When `ToolbarOverflow` is present, the bar owns the rules between visible units.
   return (
     <If when={!(bar.hasOverflow() && !bar.vertical() && !terminal)}>
       <BaseToolbarSeparator
         {...rest}
-        class={props.class}
+        class={joinClass(rule.class, props.class)}
         classList={props.classList}
-        style={[toolbarRule(bar.vertical()), props.style ?? null]}
+        style={[rule.style, props.style ?? null]}
       />
     </If>
   );
@@ -276,7 +280,7 @@ export function ToolbarButton(props: ToolbarButtonProps) {
   return (
     <>
       <If when={!group && bar.unitHasLeadingRule(ownUnitId)}>
-        <BaseToolbarSeparator style={toolbarRule(bar.vertical())} />
+        <BarRule />
       </If>
       <If when={!isFolded()}>
         <View
@@ -356,7 +360,7 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
             style={props.style ?? null}
           >
             {terminal ? (
-              <Text style={toggleLabel(state.open, { disabled: isDisabled })}>⋯</Text>
+              <Text style={toggleLabel({ disabled: isDisabled })}>⋯</Text>
             ) : (
               <Icon
                 icon={Ellipsis}
@@ -405,17 +409,29 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
 
 // Shared toolbar primitives
 
+/** A hairline between runs of tools: its ink is a class, its geometry the style. */
+export interface ToolbarRule {
+  /** The rule's ink. */
+  class: string;
+  /** The rule's geometry. */
+  style: ViewStyle;
+}
+
 /** A hairline between runs of a toolbar's tools (a `ToolbarSeparator`'s or a view's `style`): 18 points tall in a row, across a column. */
-export function toolbarRule(vertical = false): ViewStyle {
-  return vertical
-    ? {
-        height: stroke.hairline,
-        alignSelf: "stretch",
-        marginVertical: 4,
-        marginHorizontal: 6,
-        backgroundColor: colors.line,
-      }
-    : { width: stroke.hairline, height: 18, marginHorizontal: 4, backgroundColor: colors.line };
+export function toolbarRule(vertical = false): ToolbarRule {
+  return {
+    class: "bg-line",
+    style: vertical
+      ? { height: stroke.hairline, alignSelf: "stretch", marginVertical: 4, marginHorizontal: 6 }
+      : { width: stroke.hairline, height: 18, marginHorizontal: 4 },
+  };
+}
+
+/** The bar's rule between units, drawn where the bar draws it. */
+function BarRule() {
+  const bar = useToolbar();
+  const rule = toolbarRule(bar.vertical());
+  return <BaseToolbarSeparator class={rule.class} style={rule.style} />;
 }
 
 // Private helpers & looks

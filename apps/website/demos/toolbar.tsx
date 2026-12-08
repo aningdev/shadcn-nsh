@@ -130,7 +130,7 @@ function App() {
   // focus ring; its glyph muted until it is on. A command (undo, clear) is a `Button` in the
   // same look.
   const glyph = (text: string, active: () => boolean) => (
-    <Text style={{ ...toggleLabel(active()), fontWeight: "600" }}>{text}</Text>
+    <Text style={{ ...toggleLabel(), fontWeight: "600" }}>{text}</Text>
   );
 
   return (

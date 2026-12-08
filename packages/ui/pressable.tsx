@@ -14,7 +14,7 @@ import {
   pressStretchOwnsPress,
   withoutPressTransform,
 } from "./lib/press-stretch";
-import { AsText, type Live, read } from "./lib/utils";
+import { AsText, joinClass, type Live, lookClasses, read } from "./lib/utils";
 
 /** Options of `pressableLook`. */
 interface PressableLookOptions {
@@ -59,13 +59,16 @@ export function Pressable(props: PressableProps) {
   ]);
   const look = pressableLook({ disabled: () => props.disabled, scale: () => props.scale });
   const stretch = pressStretch({ sink: () => props.scale ?? SINK });
-  // The page's ink, read where it is drawn: a bare Text is nsh's black.
-  const content = <AsText style={{ color: colors.foreground }}>{props.children}</AsText>;
+  // The page's ink, read where it is drawn: a bare Text is nsh's black. A class, so an app's
+  // `class` on the region inks the text too; a `style` color would sit over it.
+  const content = (
+    <AsText class={lookClasses({ color: colors.foreground }).class}>{props.children}</AsText>
+  );
   return (
     <BaseButton
       {...rest}
       {...pressStretchControl(stretch, props, look)}
-      class={props.class}
+      class={joinClass(look.class, props.class)}
       classList={props.classList}
     >
       <PressStretchContent stretch={stretch} host={props.style} hostClass={props.class}>
@@ -85,15 +88,23 @@ const SINK = 0.98;
  * takes the lightest hover fill the theme has (a whisper of the text color); pressed it sinks to
  * `scale` (98% by default, none with reduced motion); with the keyboard on it,
  * `feedback.focusRing()`.
+ *
+ * The corner and the focus ring are `class` (so an app's `class`, which comes after, restyles
+ * them), the transition stays style, and the hover and press stay whole style props: NSH does not
+ * clear a `hover:` or `active:` class on the view the pointer left.
  */
 function pressableLook(o?: PressableLookOptions) {
   return {
+    get class(): string {
+      return [
+        lookClasses(restStyle()).class,
+        lookClasses(feedback.focusRing(), "focus-visible").class,
+      ]
+        .filter(Boolean)
+        .join(" ");
+    },
     get style(): ViewStyle {
-      return {
-        ...rounded(shape.control),
-        ...pressTransition("background-color"),
-        ...read(o?.style),
-      };
+      return { ...lookClasses(restStyle()).style, ...read(o?.style) };
     },
     get hoverStyle(): ViewStyle | undefined {
       return read(o?.disabled) ? undefined : feedback.hoverStyle();
@@ -105,8 +116,14 @@ function pressableLook(o?: PressableLookOptions) {
         feedback.pressOverlay > 0 ? { ...feedback.press("surface").activeStyle, ...sink } : sink;
       return pressStretchOwnsPress() ? withoutPressTransform(style) : style;
     },
-    get focusVisibleStyle(): ViewStyle {
-      return feedback.focusRing();
+    get focusVisibleStyle(): ViewStyle | undefined {
+      return lookClasses(feedback.focusRing()).style;
     },
   };
+}
+
+/** What the region wears at rest and while it changes state: the theme's control corner and the
+ * eased transition of the fill a hover and a press change. */
+function restStyle(): ViewStyle {
+  return { ...rounded(shape.control), ...pressTransition("background-color") };
 }

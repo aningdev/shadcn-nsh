@@ -9,7 +9,7 @@ import { alpha, colors, feedback, font } from "../theme";
 import { pressedClass } from "./lib/feedback";
 import { ExternalLink, Icon } from "./lib/icons";
 import { motionClass } from "./lib/motion";
-import { joinClass } from "./lib/utils";
+import { joinClass, lookClasses } from "./lib/utils";
 
 /**
  * `nsh/base`'s Link in the look of `linkLook` with `LinkText` for a string child.
@@ -48,13 +48,13 @@ export function Link(props: LinkProps) {
     "focusVisibleStyle",
   ]);
   // Read where used, so the look follows the props and the appearance (light / dark).
-  const look = () => linkLook({ inline: props.inline });
   const state = (): LinkState => ({
     disabled: !!props.disabled,
     current: props.current,
     visited: props.visited,
     quiet: props.quiet,
   });
+  const look = () => linkLook({ ...state(), inline: props.inline });
   return (
     <BaseLink
       {...rest}
@@ -68,14 +68,7 @@ export function Link(props: LinkProps) {
         // string is `LinkText`, anything else as it is.
         const kids = props.children;
         return typeof kids === "string" ? (
-          <LinkText
-            label={kids}
-            color={linkColor(state())}
-            disabled={!!props.disabled}
-            current={props.current}
-            quiet={props.quiet}
-            icon={props.icon}
-          />
+          <LinkText label={kids} {...state()} icon={props.icon} />
         ) : (
           kids
         );
@@ -120,12 +113,25 @@ function linkColor(o?: LinkState): string {
           : colors.brand;
 }
 
-/** A `Link`'s own look: a row of its text and icon, the `group` they follow, dimmed while
+/**
+ * A `Link`'s own look: a row of its text and icon, the `group` they follow, its ink (`linkColor`,
+ * a state chosen here where no variant spells it) as a class its text inherits, dimmed while
  * pressed, the keyboard's focus ring around it; `inline` on a paragraph's baseline, else as wide
- * as its text. */
-function linkLook(o?: { inline?: boolean }) {
+ * as its text.
+ */
+function linkLook(o: LinkState & { inline?: boolean }) {
   return {
-    class: `group flex-row items-center gap-1 rounded-(--radius-md) ${pressedClass()} ${colorTransition()} ${o?.inline ? "align-text-bottom" : "self-start"}`,
+    get class(): string {
+      return [
+        "group flex-row items-center gap-1 rounded-(--radius-md)",
+        lookClasses({ color: linkColor(o) }).class,
+        pressedClass(),
+        colorTransition(),
+        o.inline ? "align-text-bottom" : "self-start",
+      ]
+        .filter(Boolean)
+        .join(" ");
+    },
     get focusVisibleStyle(): ViewStyle {
       return feedback.focusRing({ offset: 2 });
     },
@@ -133,17 +139,15 @@ function linkLook(o?: { inline?: boolean }) {
 }
 
 /**
- * A link's text (the child of a `Link` in `linkLook`): `label` in `color`
- * (`linkColor`), medium weight, semibold on the current page; a faint
- * hairline under it (none when quiet or disabled) and a 1.5-point bar of
- * its color over that, growing from the left under the pointer and always
- * there on the current page; `icon` an arrow to a site outside the app,
- * which nudges out of its box under the pointer.
+ * A link's text (the child of a `Link` in `linkLook`): `label` in the link's ink (which the `Link`
+ * states as a class, inherited here and by its covers), medium weight, semibold on the current
+ * page; a faint hairline under it (none when quiet or disabled) and a 1.5-point bar of its ink
+ * over that, growing from the left under the pointer and always there on the current page;
+ * `icon` an arrow to a site outside the app, which nudges out of its box under the pointer.
  */
-function LinkText(
-  props: LinkState & { label: string; color: string; size?: number; icon?: boolean },
-) {
+function LinkText(props: LinkState & { label: string; size?: number; icon?: boolean }) {
   const size = () => props.size ?? font.size("body");
+  const ink = () => linkColor(props);
   return (
     <>
       <View>
@@ -152,21 +156,18 @@ function LinkText(
           style={{
             fontSize: size(),
             fontWeight: props.current ? font.weight("title") : font.weight("label"),
-            color: props.color,
           }}
         >
           {props.label}
         </Text>
         <If when={!props.quiet && !props.disabled}>
           <View
-            class={`absolute right-0 bottom-0 left-0 h-px ${colorTransition()}`}
-            style={{ backgroundColor: alpha(props.color, 0.35) }}
+            class={`absolute right-0 bottom-0 left-0 h-px ${colorTransition()} ${lookClasses({ backgroundColor: alpha(ink(), 0.35) }).class}`}
           />
         </If>
         <If when={!props.disabled}>
           <View
-            class={`absolute right-0 bottom-0 left-0 h-[1.5px] origin-left rounded-full ${slideTransition()} ${props.current ? "scale-x-[1]" : "scale-x-0 group-hover:scale-x-[1]"}`}
-            style={{ backgroundColor: props.color }}
+            class={`absolute right-0 bottom-0 left-0 h-[1.5px] origin-left rounded-full ${slideTransition()} ${lookClasses({ backgroundColor: ink() }).class} ${props.current ? "scale-x-[1]" : "scale-x-0 group-hover:scale-x-[1]"}`}
           />
         </If>
       </View>
@@ -174,7 +175,7 @@ function LinkText(
         <View
           class={`${slideTransition()} group-hover:translate-x-0.5 group-hover:-translate-y-0.5`}
         >
-          <Icon icon={ExternalLink} size={Math.round(size() * ARROW_RATIO)} tint={props.color} />
+          <Icon icon={ExternalLink} size={Math.round(size() * ARROW_RATIO)} tint={ink()} />
         </View>
       </If>
     </>

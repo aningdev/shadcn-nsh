@@ -35,7 +35,7 @@ import {
   type IconNode,
 } from "./lib/icons";
 import { compactSinkClass, motionClass } from "./lib/motion";
-import { joinClass } from "./lib/utils";
+import { joinClass, lookClasses } from "./lib/utils";
 import { tooltipBubble } from "./tooltip";
 
 /** An emoji as the picker hands it over (`onSelect`, `renderItem`), from `nsh/base`. */
@@ -70,14 +70,13 @@ export function EmojiHeading(props: {
   return (
     <Text
       {...rest}
-      class={props.class}
+      class={joinClass(lookClasses({ color: colors.mutedForeground }).class, props.class)}
       classList={props.classList}
       style={[
         {
           // density: NSH Gallery's group heading, 11.5 with a pointer and 13 on touch.
           fontSize: platform.desktop ? 11.5 : 13,
           fontWeight: font.weight("title"),
-          color: colors.mutedForeground,
         },
         props.style ?? null,
       ]}
@@ -163,8 +162,9 @@ export function EmojiTones(props: {
   const [, rest] = split(props, ["tone", "onChange", "class", "classList", "style"]);
   const open = signal(false);
   const current = () => tones.find((skin) => skin.tone === props.tone) ?? tones[0];
-  // One hand: the chosen one sits on the page's fill, cut out of the panel — `selectedStyle`,
-  // the same state it announces (`accessibilityState.selected`).
+  // One hand: the chosen one sits on the page's fill, cut out of the panel — a `selected:` class,
+  // the same state it announces (`accessibilityState.selected`). A chosen hand takes no hover
+  // wash: the variant would otherwise repaint it under the pointer.
   const hand = (
     skin: (typeof tones)[number],
     onPress: () => void,
@@ -178,12 +178,11 @@ export function EmojiTones(props: {
       accessibilityState={{ selected }}
       onPress={onPress}
       class={joinClass(
-        `hover:bg-accent items-center justify-center rounded-(--radius-md) ${motionClass("transform")} ${compactSinkClass()} ${platform.desktop ? "size-6" : "size-8"}`,
+        `${selected ? "" : "hover:bg-accent"} items-center justify-center rounded-(--radius-md) ${motionClass("transform")} ${compactSinkClass()} ${platform.desktop ? "size-6" : "size-8"} ${lookClasses({ backgroundColor: colors.background }, "selected").class}`,
         root ? props.class : undefined,
       )}
       classList={root ? props.classList : undefined}
       style={root ? props.style : undefined}
-      selectedStyle={{ backgroundColor: colors.background }}
     >
       <Text style={{ fontSize: platform.desktop ? 15 : 19 }}>{skin.hand}</Text>
     </View>
@@ -232,23 +231,30 @@ export function EmojiPreview(props: {
     >
       <If
         when={props.entry}
-        else={<Text style={{ fontSize: 12, color: colors.faint }}>{props.hint}</Text>}
+        else={
+          <Text class={lookClasses({ color: colors.faint }).class} style={{ fontSize: 12 }}>
+            {props.hint}
+          </Text>
+        }
       >
         {(entry) => (
           <>
             <Text style={{ fontSize: 26 }}>{entry().emoji}</Text>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text
+                class={lookClasses({ color: colors.foreground }).class}
                 style={{
                   numberOfLines: 1,
                   fontSize: 13,
                   fontWeight: font.weight("label"),
-                  color: colors.foreground,
                 }}
               >
                 {capitalized(entry().label)}
               </Text>
-              <Text style={{ numberOfLines: 1, fontSize: 11.5, color: colors.faint }}>
+              <Text
+                class={lookClasses({ color: colors.faint }).class}
+                style={{ numberOfLines: 1, fontSize: 11.5 }}
+              >
                 {emojiGroups.find((g) => g.id === entry().group)?.label()}
               </Text>
             </View>
@@ -362,14 +368,19 @@ export function EmojiPanel(props: {
           }}
         >
           <Text style={{ fontSize: 28 }}>🔍</Text>
-          <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
+          <Text
+            class={lookClasses({ color: colors.mutedForeground }).class}
+            style={{ fontSize: 13 }}
+          >
             {t("ui.emojiPicker.empty")}
           </Text>
         </View>
       }
       loading={
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-          <Text style={{ fontSize: 13, color: colors.faint }}>{t("ui.emojiPicker.loading")}</Text>
+          <Text class={lookClasses({ color: colors.faint }).class} style={{ fontSize: 13 }}>
+            {t("ui.emojiPicker.loading")}
+          </Text>
         </View>
       }
       renderGroup={(g) => <EmojiHeading group={g} />}
