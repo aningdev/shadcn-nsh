@@ -98,16 +98,15 @@ A row drawn with children of its own keeps them as given: build the column yours
 
 ### A destructive item
 
-`destructive` puts the danger tone on the row's label, its note and its icon. `nsh/base` also puts
-`data-destructive` on the row, so a `class` of your own can follow it (`data-destructive:`).
+`destructive` inks the row's label, its note and its icon with the danger tone. The label's ink
+is the row's own (`data-destructive:text-destructive` from `menuItemLook`, and `nsh/base` puts
+`data-destructive` on the row), so an app's `class` reaches it; `menuItemNote` and `menuItemGlyph`
+take `destructive` too, for a row you draw with parts of your own.
 
 ```tsx
 <MenuItem onSelect={() => {}}>New</MenuItem>
 <MenuItem destructive onSelect={() => remove()}>Delete</MenuItem>
 ```
-
-`menuItemLabel`, `menuItemNote` and `menuItemGlyph` take `destructive` too, for a row you draw
-with parts of your own.
 
 ### Submenu
 

@@ -107,6 +107,7 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
   const ctx = useContextMenu();
   const [, rest] = split(props, [
     "children",
+    "class",
     "popupStyle",
     "backdropStyle",
     "popupStartingStyle",
@@ -124,6 +125,7 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}
       onCancel={ctx.onCancel}
+      popupClass={props.class}
       popupStyle={[chrome.popupStyle, props.popupStyle ?? null]}
       backdropStyle={[chrome.backdropStyle, props.backdropStyle ?? null]}
       popupStartingStyle={

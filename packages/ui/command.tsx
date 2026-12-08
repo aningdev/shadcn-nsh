@@ -21,7 +21,7 @@ import { Check, Icon, Search, type IconSource } from "./lib/icons";
 import { motionClass } from "./lib/motion";
 import { itemRadius, itemSpacing, listPadding, popupSurface, rowVerticalPad } from "./lib/popup";
 import { controlSize } from "./lib/sizes";
-import { joinClass } from "./lib/utils";
+import { joinClass, lookClasses } from "./lib/utils";
 
 /** Every prop of `nsh/base` Command. */
 export type CommandProps = BaseCommandProps;
@@ -68,7 +68,7 @@ export function CommandHeading(props: {
   return (
     // Small capitals: an 11-point header, tracked out a little to read as a label.
     <Text
-      class={props.class}
+      class={joinClass("text-faint", props.class)}
       classList={props.classList}
       style={[
         {
@@ -76,7 +76,6 @@ export function CommandHeading(props: {
           fontSize: 11,
           fontWeight: font.weight("title"),
           letterSpacing: 0.6,
-          color: colors.faint,
         },
         props.style ?? null,
       ]}
@@ -124,17 +123,15 @@ export function CommandRow(props: {
     >
       {props.icon ? <Icon icon={props.icon} size={16} tint={colors.mutedForeground} /> : null}
       <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
-        <Text style={{ fontSize: font.size("body"), color: colors.foreground, numberOfLines: 1 }}>
-          {props.entry.label}
-        </Text>
+        <Text style={{ fontSize: font.size("body"), numberOfLines: 1 }}>{props.entry.label}</Text>
         {props.detail ? (
-          <Text style={{ fontSize: size.detail, color: colors.mutedForeground, numberOfLines: 1 }}>
+          <Text class="text-muted-foreground" style={{ fontSize: size.detail, numberOfLines: 1 }}>
             {props.detail}
           </Text>
         ) : null}
       </View>
       {props.note ? (
-        <Text style={{ fontSize: size.detail, color: colors.faint, fontVariant: ["tabular-nums"] }}>
+        <Text class="text-faint" style={{ fontSize: size.detail, fontVariant: ["tabular-nums"] }}>
           {props.note}
         </Text>
       ) : null}
@@ -158,7 +155,7 @@ export function CommandEmpty(props: {
 }) {
   return (
     <Text
-      class={props.class}
+      class={joinClass("text-muted-foreground", props.class)}
       classList={props.classList}
       style={[
         {
@@ -166,7 +163,6 @@ export function CommandEmpty(props: {
           textAlign: "center",
           // No type role has this size: an empty note's 13 in both tiers.
           fontSize: 13,
-          color: colors.mutedForeground,
         },
         props.style ?? null,
       ]}
@@ -203,6 +199,9 @@ export function Command(props: CommandProps) {
     "searchPrefix",
     "style",
   ]);
+  // The overlay's look, read where it is applied: fill, edge, corner and ink are classes, the
+  // shadow and the material's blur stay style.
+  const overlay = () => lookClasses(commandOverlayStyle());
   return (
     <BaseCommand
       {...rest}
@@ -214,7 +213,7 @@ export function Command(props: CommandProps) {
         cmd()?.highlight(event.id);
         props.onSelect?.(event);
       }}
-      class={joinClass(commandClasses.root, props.class)}
+      class={joinClass(joinClass(commandClasses.root, overlay().class), props.class)}
       classList={props.classList}
       searchBarClass={joinClass(commandClasses.searchBar, props.searchBarClass)}
       searchBarStyle={over(commandSearchBarStyle(), props.searchBarStyle)}
@@ -245,7 +244,7 @@ export function Command(props: CommandProps) {
           : props.renderGroup
       }
       empty={props.empty === undefined ? <CommandEmpty label={t("ui.noResults")} /> : props.empty}
-      style={over(commandClasses.rootStyle, props.style)}
+      style={over(overlay().style ?? {}, props.style)}
     />
   );
 }
@@ -267,10 +266,6 @@ const commandClasses = {
    */
   get root(): string {
     return "overflow-hidden";
-  },
-  /** The overlay surface's body, read where the frame is drawn so it follows the theme. */
-  get rootStyle(): ViewStyle {
-    return commandOverlayStyle();
   },
   /**
    * The row of the search icon, the field and the spinner. A terminal's
@@ -294,8 +289,9 @@ const commandClasses = {
    * while disabled; its corners are the item's radius. */
   get item(): string {
     return (
-      `group ${motionClass("colors")} ` +
-      `${control("list").hoverClass} ${control("list").highlightClass(false)} ${pressedClass()} ${disabledClass()}`
+      `group text-foreground ${motionClass("colors")} ` +
+      `${control("list").hoverClass} ${control("list").highlightClass(false)} ${pressedClass()} ${disabledClass()} ` +
+      lookClasses(rounded(itemRadius())).class
     );
   },
 };
@@ -338,7 +334,8 @@ const commandStyles = {
     return listPadding();
   },
   get item(): ViewStyle {
-    return rounded(itemRadius());
+    // The radius is the row's class; the curve a class cannot say stays here.
+    return lookClasses(rounded(itemRadius())).style ?? {};
   },
   get group(): ViewStyle {
     return { paddingHorizontal: itemSpacing.pad };
@@ -375,8 +372,6 @@ function commandSearchStyle(): InputStyle {
     flexShrink: 1,
     flexBasis: 0,
     minWidth: 0,
-    color: colors.foreground,
-    placeholderColor: colors.mutedForeground,
   };
 }
 
