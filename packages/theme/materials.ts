@@ -394,7 +394,7 @@ export const MATERIAL_PRESETS: Readonly<Record<MaterialPresetId, PresetDef>> = {
   "vibrancy/chrome": vibrancy("chrome", 40, 1.9, [0.8, 0.76], 0.94),
   "liquid-glass/clear": {
     spec: {
-      backdrop: { blur: 4, saturate: 1.4, exact: true },
+      backdrop: { blur: 2, saturate: 1.4, exact: true },
       tintAlpha: pair(0.06, 0.04),
       fallbackOpacity: 0.75,
       sheen: glassSheen(0.55),
