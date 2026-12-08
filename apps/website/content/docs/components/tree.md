@@ -100,7 +100,7 @@ const logs: TreeItem[] = Array.from({ length: 100 }, (_, f) => ({
 
 ## API
 
-Uses `TreeRow` by default. Every prop of [`nsh/base` Tree](https://nsh.dev/elements/tree) passes through.
+Uses `TreeRow` by default. Every prop of [`nsh/base` Tree](https://nsh.dev/elements/tree) passes through. The row's fill, its selection background and a detail's ink are classes, so an app's `class` restyles them; `style` wins over both.
 
 | Part            | Props                                                                                | Description                                                     |
 | --------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------- |

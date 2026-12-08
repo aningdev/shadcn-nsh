@@ -568,7 +568,7 @@
       "title": "Disclosure",
       "description": "The disclosure row and panel shared by `Accordion` and `Collapsible`.",
       "dependencies": [],
-      "registryDependencies": ["icons", "motion", "rows", "sizes", "theme"],
+      "registryDependencies": ["icons", "motion", "rows", "sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/lib/disclosure.tsx",
@@ -1070,7 +1070,7 @@
       "type": "registry:ui",
       "title": "Accordion",
       "description": "List rows that reveal panels with a turning chevron.",
-      "registryDependencies": ["disclosure", "rows", "sizes", "theme", "utils"],
+      "registryDependencies": ["disclosure", "feedback", "rows", "sizes", "theme", "utils"],
       "files": [
         {
           "path": "packages/ui/accordion.tsx",
@@ -1505,7 +1505,7 @@
       "type": "registry:ui",
       "title": "Separator",
       "description": "A hairline across the content, or down a row.",
-      "registryDependencies": ["theme"],
+      "registryDependencies": ["theme", "utils"],
       "files": [
         {
           "path": "packages/ui/separator.tsx",

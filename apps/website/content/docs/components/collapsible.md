@@ -88,6 +88,10 @@ Uses the internal disclosure look, `DisclosureChevron`, and `disclosurePanel` fr
 | `CollapsibleTrigger` | `children`, `first`, `start`, `chevron` (`"along"` by default, or `"down"`), `disabled` | The title row; `first` drops its top divider, `start` lines it past a leading icon. |
 | `CollapsibleContent` | `children`, `panel` (`start`, `end`, `gap`)                                             | The panel beneath, in `disclosurePanel` padding.                                    |
 
+The trigger's fill, edge and ink are classes, so an app's `class` restyles it
+(`<CollapsibleTrigger class="bg-destructive" />`); `style` wins over both, and a
+`disabled:` class applies while the trigger is disabled.
+
 ### Collapsible
 
 <!-- api:Collapsible -->
@@ -129,6 +133,7 @@ Uses the internal disclosure look, `DisclosureChevron`, and `disclosurePanel` fr
 | `focusVisibleStyle`  | `StyleProp<ViewStyle>`                               |           |
 | `disabledStyle`      | `StyleProp<ViewStyle>`                               |           |
 | `accessibilityLabel` | `string \| null`                                     |           |
+| `testID`             | `string`                                             |           |
 | `first`              | `boolean`                                            |           |
 | `start`              | `number`                                             |           |
 

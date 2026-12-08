@@ -206,7 +206,7 @@ const roll = rotation(3, 4000);
 
 ## API
 
-`CarouselDot` draws each dot's circle; every prop of [`nsh/base` Carousel](https://nsh.dev/elements/carousel) parts passes through.
+`CarouselDot` draws each dot's circle; every prop of [`nsh/base` Carousel](https://nsh.dev/elements/carousel) parts passes through. The arrows' and the dots' fill, edge, corner and ink are classes, so an app's `class` (or `indicatorClass` on the pagination) restyles them; `style` wins over both, and the arrows' hover and press stay whole styles.
 
 | Part                     | Props                                             | Description                                                                                  |
 | ------------------------ | ------------------------------------------------- | -------------------------------------------------------------------------------------------- |

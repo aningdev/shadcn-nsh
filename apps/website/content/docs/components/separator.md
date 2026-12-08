@@ -87,4 +87,5 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through (`style
 <!-- /api -->
 
 The line is one point of the theme's edge color (`colors.border`, `theme.json`'s `border`), with
-no other look: a corner is the caller's `style`, and so is its room.
+no other look: a corner is the caller's `style`, and so is its room. That one point is a class, so
+an app's `class` (`bg-muted`, `opacity-50`) restyles the line; `style` wins over both.

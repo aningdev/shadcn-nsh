@@ -11,6 +11,7 @@ import { ChevronDown, ChevronRight, Icon } from "./icons";
 import { motionClass } from "./motion";
 import { listRow, type ListRowOptions } from "./rows";
 import { controlSize } from "./sizes";
+import { lookClasses } from "./utils";
 
 /** Why a disclosure opened or closed: `nsh/base`'s `OpenChangeReason`, under the shared name. */
 export type DisclosureOpenChangeReason = OpenChangeReason;
@@ -35,13 +36,30 @@ export type DisclosureTriggerOptions = ListRowOptions;
  * states; a `RowDivider` among its children above all but the first), with
  * the `group` class, so an accordion's `DisclosureChevron` turns with
  * `group-aria-expanded:`.
+ *
+ * Its fill, edge and corner are the row look's as classes, so the app's
+ * `class` restyles them (`disabled:` follows the trigger's `disabled` state);
+ * its ink is a `text-` class on the row, which the app's own follows. The
+ * hover and pressed states stay style props, as everywhere (`hoverStyle`,
+ * `activeStyle`).
  */
 export function disclosureTriggerLook(o?: DisclosureTriggerOptions) {
   const row = listRow(o);
   return {
-    class: "group",
+    get class(): string {
+      // Built where it is applied, so a theme switch redraws the row's fill, its ink and its
+      // disabled fade.
+      return [
+        "group",
+        lookClasses(row.style).class,
+        lookClasses({ color: colors.foreground }).class,
+        lookClasses(row.disabledStyle, "disabled").class,
+      ]
+        .filter(Boolean)
+        .join(" ");
+    },
     get style(): ViewStyle {
-      return row.style;
+      return lookClasses(row.style).style ?? {};
     },
     get hoverStyle(): ViewStyle | undefined {
       return row.hoverStyle;
@@ -53,7 +71,7 @@ export function disclosureTriggerLook(o?: DisclosureTriggerOptions) {
       return row.focusVisibleStyle;
     },
     get disabledStyle(): ViewStyle {
-      return row.disabledStyle;
+      return lookClasses(row.disabledStyle, "disabled").style ?? {};
     },
   };
 }

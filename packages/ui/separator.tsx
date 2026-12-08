@@ -1,10 +1,11 @@
 // A separator: a hairline between two groups of content, the look (`separatorLook`) and the
 // `Separator` that wears it.
 
-import type { ViewProps, ViewStyle } from "nsh";
+import type { ViewProps } from "nsh";
 import { split, View } from "nsh";
 
 import { colors, stroke } from "../theme";
+import { joinClass, lookClasses } from "./lib/utils";
 
 /**
  * Which way a separator runs: `horizontal` (across the content, between one block and the next)
@@ -48,9 +49,9 @@ export function Separator(props: SeparatorProps) {
       accessibilityElementsHidden={props.decorative !== false}
       importantForAccessibility={props.decorative !== false ? "no-hide-descendants" : "auto"}
       {...rest}
-      class={props.class}
+      class={joinClass(separatorLook(props.orientation).class, props.class)}
       classList={props.classList}
-      style={[separatorLook(props.orientation ?? "horizontal"), props.style ?? null]}
+      style={[separatorLook(props.orientation).style, props.style ?? null]}
     />
   );
 }
@@ -60,14 +61,15 @@ export function Separator(props: SeparatorProps) {
 /**
  * A separator's look: a hairline one point thick in the theme's divider color (`colors.line`),
  * across the content as `horizontal`, as tall as its row as `vertical`, and never shrunk by a
- * tight row.
+ * tight row. The color is a class, so the app's own `class` restyles the line; the geometry stays
+ * style.
  */
-function separatorLook(orientation: SeparatorOrientation = "horizontal"): ViewStyle {
-  return {
+function separatorLook(orientation: SeparatorOrientation = "horizontal") {
+  return lookClasses({
     flexShrink: 0,
     backgroundColor: colors.line,
     ...(orientation === "vertical"
       ? { width: stroke.hairline, alignSelf: "stretch" }
       : { height: stroke.hairline, alignSelf: "stretch", width: "100%" }),
-  };
+  });
 }
