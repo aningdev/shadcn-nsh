@@ -39,7 +39,7 @@
     "check:fix": "vp check --fix --deny-warnings",
     "test:gallery": "nsh test apps/gallery",
     "test:install": "bun scripts/registry/install-test.ts",
-    "test:unit": "bun test ./packages/cli ./packages/theme ./scripts ./apps/website/scripts && bun test ./packages/ui",
+    "test:unit": "bun test ./packages/cli ./packages/theme ./scripts ./apps/website/scripts && bun test --isolate ./packages/ui",
     "theme:build": "bun scripts/theme/build.ts",
     "theme:diff": "bun scripts/theme/diff.ts",
     "theme:contrast": "bun scripts/theme/contrast.ts",
