@@ -111,7 +111,7 @@ await mock.module("nsh/i18n", () => ({ t: (key: string) => key }));
 
 const { colors, control, defineTheme, feedback, FOUNDATIONS, motion, press, selectTheme, surface } =
   await import("@shadcn-nsh/theme");
-const { edgeClass, fieldFocusEdge } = await import("../lib/field-edge");
+const { wellEdgeClasses, fieldFocusEdge } = await import("../lib/field-edge");
 const { buttonTriggerFace, fieldLook, fieldSize, timeFieldStyle } =
   await import("../lib/field-look");
 const { focusRingClass } = await import("../lib/feedback");
@@ -220,14 +220,14 @@ test("a field's size and a time well's fill come from the control it dresses", (
 
 test("a divided field names its side and bottom colors; a single line names its bottom", () => {
   withTheme(winui, () => {
-    const divided = edgeClass({ rest: "border-input" });
+    const divided = wellEdgeClasses({ rest: "border-input" });
     expect(divided).toContain("border-[color:");
     expect(divided).toContain("border-b-[color:");
     expect(divided).toContain("focus-within:border-b-brand");
     expect(divided).not.toContain("focus-within:border-brand");
   });
   withTheme(material, () => {
-    expect(edgeClass({ rest: "border-input" })).toContain("border-b-brand");
+    expect(wellEdgeClasses({ rest: "border-input" })).toContain("border-b-brand");
   });
 });
 

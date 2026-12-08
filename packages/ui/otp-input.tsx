@@ -10,7 +10,7 @@ import {
 } from "nsh/base";
 
 import { colors, control, terminal, type Tone, toneColor, toneTint } from "../theme";
-import { edgeClass, fieldCornerClass, fieldDrawn, fieldEdgeClass } from "./lib/field-edge";
+import { wellEdgeClasses, fieldCornerClass, fieldDrawn, fieldEdgeClass } from "./lib/field-edge";
 import { fieldDisabledClass, insetShade } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { createRejectShake } from "./lib/motion";
@@ -164,11 +164,11 @@ function otpCellLook(o?: OtpCellOptions) {
       const ground = lookClasses({ backgroundColor: control("field").ground }).class;
       if (read(o?.invalid)) {
         const drawn = fieldDrawn(control("field"));
-        return `${cells} items-center justify-center ${fieldCornerClass(drawn)} font-semibold text-foreground ${ground} ${fieldEdgeClass(drawn)} ${edgeClass({ rest: "border-destructive", invalid: true })} ${fieldDisabledClass()}`;
+        return `${cells} items-center justify-center ${fieldCornerClass(drawn)} font-semibold text-foreground ${ground} ${fieldEdgeClass(drawn)} ${wellEdgeClasses({ rest: "border-destructive", invalid: true })} ${fieldDisabledClass()}`;
       }
       const field = fieldDrawn(control("field"));
       // A line under a cell whose sides are drawn would meet them in another color, which breaks
-      // the corners open: there the focus tints the whole edge, as `edgeClass` does.
+      // the corners open: there the focus tints the whole edge, as `wellEdgeClasses` does.
       const filledFocus =
         field.focusLine && field.edges === "bottom"
           ? FILLED_FOCUS_CLASS.line
@@ -179,7 +179,7 @@ function otpCellLook(o?: OtpCellOptions) {
       const tinted = tone
         ? `${lookClasses({ backgroundColor: toneTint(tone) }).class} ${lookClasses({ borderColor: toneColor(tone) }).class}`
         : "";
-      return `${cells} items-center justify-center ${fieldCornerClass(field)} font-semibold text-foreground ${ground} ${fieldEdgeClass(field)} border-line data-filled:border-input ${filledFocus} ${tinted} ${fieldDisabledClass()} ${edgeClass({ rest: "", focus: "focus" })}`;
+      return `${cells} items-center justify-center ${fieldCornerClass(field)} font-semibold text-foreground ${ground} ${fieldEdgeClass(field)} border-line data-filled:border-input ${filledFocus} ${tinted} ${fieldDisabledClass()} ${wellEdgeClasses({ rest: "", focus: "focus" })}`;
     },
     /** The shade the theme lays on the ground: a shadow, which stays style. */
     get cellStyle(): ViewStyle {

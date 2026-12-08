@@ -11,7 +11,7 @@ import {
 
 import { colors, control, terminal } from "../theme";
 import { disabledClass } from "./lib/feedback";
-import { edgeClass, fieldCornerClass, fieldDrawn, fieldEdgeClass } from "./lib/field-edge";
+import { wellEdgeClasses, fieldCornerClass, fieldDrawn, fieldEdgeClass } from "./lib/field-edge";
 import { fieldLook as fieldWellLook, fieldSize } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { ChevronDown, ChevronUp, Icon, Minus, Plus, type IconNode } from "./lib/icons";
@@ -161,7 +161,7 @@ const numberInputClasses = {
       fieldCornerClass(field),
       "flex-row items-stretch overflow-hidden",
       fieldEdgeClass(field),
-      edgeClass({ rest: "border-input", hover: true, hoverVariant: "enabled:hover" }),
+      wellEdgeClasses({ rest: "border-input", hover: true, hoverVariant: "enabled:hover" }),
     ].join(" ");
   },
   /** The well while a `Field` rejects its value: the danger edge and focus ring. */
@@ -202,7 +202,7 @@ function numberInputLook(o?: {
 function numberInputInvalidFrame(term: boolean): string {
   return term
     ? `h-4 flex-row items-stretch pl-2 border-destructive ${disabledClass()}`
-    : edgeClass({ rest: "border-destructive", invalid: true });
+    : wellEdgeClasses({ rest: "border-destructive", invalid: true });
 }
 
 /** The danger frame appended to a number input's own classes (the terminal draws the whole frame). */

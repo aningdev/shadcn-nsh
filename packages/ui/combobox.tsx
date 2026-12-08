@@ -40,7 +40,7 @@ import {
 import { Button, type ButtonProps } from "./button";
 import { disabledFade, disabledStyle } from "./lib/feedback";
 import {
-  edgeClass,
+  wellEdgeClasses,
   fieldCorners,
   fieldEdgeThickness,
   fieldEdgeWidths,
@@ -765,9 +765,9 @@ const fieldMinWidth = 160; // fixed: the least width beside a row's label, in a 
 function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
   return {
     get class(): string {
-      // A terminal draws the field's edge as a class already (`edgeClass`) and the rest in style.
+      // A terminal draws the field's edge as a class already (`wellEdgeClasses`) and the rest in style.
       if (terminal)
-        return edgeClass({ rest: read(open) ? "border-faint" : "border-input", hover: true });
+        return wellEdgeClasses({ rest: read(open) ? "border-faint" : "border-input", hover: true });
       return [
         splitLook(comboboxFrame(open, o)).class,
         splitLook(comboboxFocusWithin(o), "focus-within").class,

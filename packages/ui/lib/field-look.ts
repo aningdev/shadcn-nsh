@@ -23,7 +23,7 @@ import {
 import { disabledClass, disabledFace, disabledFade } from "./feedback";
 import {
   type EdgeFocus,
-  edgeClass,
+  wellEdgeClasses,
   fieldCornerClass,
   fieldCorners,
   fieldDrawn,
@@ -156,14 +156,14 @@ function fieldFlags(o: FieldLookOptions | undefined) {
  */
 function fieldEdge(o: FieldLookOptions | undefined): string {
   const { invalid, ghost, disabled, flat } = fieldFlags(o);
-  if (invalid) return edgeClass({ rest: "border-destructive", invalid });
-  if (ghost) return edgeClass({ rest: "border-transparent" });
+  if (invalid) return wellEdgeClasses({ rest: "border-destructive", invalid });
+  if (ghost) return wellEdgeClasses({ rest: "border-transparent" });
   if (disabled && feedback.disabled.replaceFace) {
-    return edgeClass({ rest: "border-transparent" });
+    return wellEdgeClasses({ rest: "border-transparent" });
   }
   return flat
-    ? edgeClass({ rest: "border-line" })
-    : edgeClass({ rest: "border-input", hover: true });
+    ? wellEdgeClasses({ rest: "border-line" })
+    : wellEdgeClasses({ rest: "border-input", hover: true });
 }
 
 /**
@@ -384,7 +384,7 @@ export function timeFieldClass(): string {
     fieldCornerClass(field),
     "items-center",
     fieldEdgeClass(field),
-    edgeClass({ rest: "border-input", hover: true, hoverVariant: "enabled:hover" }),
+    wellEdgeClasses({ rest: "border-input", hover: true, hoverVariant: "enabled:hover" }),
   ].join(" ");
 }
 
