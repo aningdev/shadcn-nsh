@@ -53,7 +53,7 @@ function JumpMenu(props: {
           <Text style={{ color: colors.mutedForeground, fontSize: 13 }}>…</Text>
         </View>
       </MenuTrigger>
-      <MenuContent offset={4} margin={8} minWidth={80}>
+      <MenuContent sideOffset={4} collisionPadding={8} minWidth={80}>
         <Each of={pages()}>
           {(page) => (
             <MenuItem onSelect={() => props.onPick(page())}>

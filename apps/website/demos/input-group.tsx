@@ -366,7 +366,7 @@ function App() {
                       icon={Plus}
                     />
                   </PopoverTrigger>
-                  <PopoverContent placement="top" offset={10} width={200} compact>
+                  <PopoverContent side="top" sideOffset={10} width={200} compact>
                     <Pressable
                       accessibilityLabel="Attach a file"
                       onPress={() => {
@@ -566,7 +566,7 @@ function App() {
                     {`${scope()} ▾`}
                   </InputGroupButton>
                 </MenuTrigger>
-                <MenuContent placement="bottom" align="end">
+                <MenuContent side="bottom" align="end">
                   <Each of={SCOPES}>
                     {(s) => (
                       <MenuItem

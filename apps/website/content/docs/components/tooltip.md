@@ -53,8 +53,8 @@ Tooltip
 ### Placement
 
 ```tsx
-<Tooltip placement="top">…</Tooltip>
-<Tooltip placement="bottom">…</Tooltip>
+<Tooltip side="top">…</Tooltip>
+<Tooltip side="bottom">…</Tooltip>
 ```
 
 ### Shortcut
@@ -129,36 +129,36 @@ part, which draws nothing for the hint's host to wrap.
 
 ## API
 
-`nsh/base`'s Tooltip is the bubble itself, shown through a host's `tooltip` prop, so the root renders one host view around its trigger. `TooltipContent` mounts [`nsh/base` Tooltip](https://nsh.dev/elements/tooltip); every base prop passes through and `class` goes over the bubble's own. A string child is the label, `shortcut` puts a muted key beside it, and `rich` turns the bubble into a column with a `title` and `TooltipRow`s. What the bubble paints is its own: the theme's inverse surface and ink, `detail`'s type. An app that needs another look builds it from the theme's values. Placement, alignment, offset and `delay` sit on the root (`Tooltip`), and a `TooltipContent` may override them, where a `Popover`'s placement and offset sit on its `PopoverContent` and its hover delay is `openDelay` on the root. `delay` is `nsh/base`'s name and stays: 500 ms with the pointer resting on the trigger, at once with the keyboard's focus.
+`nsh/base`'s Tooltip is the bubble itself, shown through a host's `tooltip` prop, so the root renders one host view around its trigger. `TooltipContent` mounts [`nsh/base` Tooltip](https://nsh.dev/elements/tooltip); every base prop passes through and `class` goes over the bubble's own. A string child is the label, `shortcut` puts a muted key beside it, and `rich` turns the bubble into a column with a `title` and `TooltipRow`s. What the bubble paints is its own: the theme's inverse surface and ink, `detail`'s type. An app that needs another look builds it from the theme's values. The side, alignment, offsets and `delay` sit on the root (`Tooltip`), and a `TooltipContent` may override them, where a `Popover`'s side and offsets sit on its `PopoverContent` and its hover delay is `openDelay` on the root. `delay` is `nsh/base`'s name and stays: 500 ms with the pointer resting on the trigger, at once with the keyboard's focus.
 
-| Part             | Props                                                                                                                                              | Description                                                                            |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `Tooltip`        | `open` / `defaultOpen`, `placement`, `align`, `offset`, `margin`, `delay`, `disabled`, `style`, `onOpenChange`, `onOpen`, `onClose`                | The root: it owns whether the hint shows, and renders one host view around its trigger |
-| `TooltipTrigger` | The host: a `Button`'s props for a string child, or the element itself                                                                             | The element the hint hangs on                                                          |
-| `TooltipContent` | The bubble: `rich`, `shortcut`, `title`, and base's `placement`, `align`, `offset`, `margin`, `delay`, `disabled`; alone, it is a host's `tooltip` | The hint itself, on the inverse surface                                                |
-| `TooltipRow`     | A `rich` bubble's row: `leading`, `note`, and every view prop                                                                                      | The label, its avatar or icon, and a muted note after it                               |
+| Part             | Props                                                                                                                                                       | Description                                                                            |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `Tooltip`        | `open` / `defaultOpen`, `side`, `align`, `sideOffset`, `collisionPadding`, `delay`, `disabled`, `style`, `onOpenChange`, `onOpen`, `onClose`                | The root: it owns whether the hint shows, and renders one host view around its trigger |
+| `TooltipTrigger` | The host: a `Button`'s props for a string child, or the element itself                                                                                      | The element the hint hangs on                                                          |
+| `TooltipContent` | The bubble: `rich`, `shortcut`, `title`, and base's `side`, `align`, `sideOffset`, `collisionPadding`, `delay`, `disabled`; alone, it is a host's `tooltip` | The hint itself, on the inverse surface                                                |
+| `TooltipRow`     | A `rich` bubble's row: `leading`, `note`, and every view prop                                                                                               | The label, its avatar or icon, and a muted note after it                               |
 
 ### Tooltip
 
 <!-- api:Tooltip -->
 
-| Prop           | Type                                                                       | Default    |
-| -------------- | -------------------------------------------------------------------------- | ---------- |
-| `open`         | `boolean \| null`                                                          |            |
-| `defaultOpen`  | `boolean`                                                                  |            |
-| `placement`    | `BaseTooltipProps["placement"]`                                            | `"top"`    |
-| `align`        | `BaseTooltipProps["align"]`                                                | `"center"` |
-| `offset`       | `number`                                                                   | `4`        |
-| `margin`       | `number`                                                                   | `4`        |
-| `delay`        | `number`                                                                   | `500`      |
-| `disabled`     | `boolean`                                                                  |            |
-| `style`        | `StyleProp<ViewStyle>`                                                     |            |
-| `class`        | `string`                                                                   |            |
-| `classList`    | `Record<string, boolean \| null \| undefined>`                             |            |
-| `children`     | `JSX.Element`                                                              |            |
-| `onOpenChange` | `(open: boolean, details: ChangeDetails<TooltipOpenChangeReason>) => void` |            |
-| `onOpen`       | `() => void`                                                               |            |
-| `onClose`      | `() => void`                                                               |            |
+| Prop               | Type                                                                       | Default    |
+| ------------------ | -------------------------------------------------------------------------- | ---------- |
+| `open`             | `boolean \| null`                                                          |            |
+| `defaultOpen`      | `boolean`                                                                  |            |
+| `side`             | `PopupSide`                                                                | `"top"`    |
+| `align`            | `PopupAlign`                                                               | `"center"` |
+| `sideOffset`       | `number`                                                                   | `4`        |
+| `collisionPadding` | `number`                                                                   | `4`        |
+| `delay`            | `number`                                                                   | `500`      |
+| `disabled`         | `boolean`                                                                  |            |
+| `style`            | `StyleProp<ViewStyle>`                                                     |            |
+| `class`            | `string`                                                                   |            |
+| `classList`        | `Record<string, boolean \| null \| undefined>`                             |            |
+| `children`         | `JSX.Element`                                                              |            |
+| `onOpenChange`     | `(open: boolean, details: ChangeDetails<TooltipOpenChangeReason>) => void` |            |
+| `onOpen`           | `() => void`                                                               |            |
+| `onClose`          | `() => void`                                                               |            |
 
 <!-- /api -->
 

@@ -237,7 +237,12 @@ function App() {
         >
           <Popover onOpenChange={log("press")}>
             <PopoverTrigger variant="outline">Order 1024</PopoverTrigger>
-            <PopoverContent placement={placement()} offset={offset()} margin={12} width={260}>
+            <PopoverContent
+              side={placement()}
+              sideOffset={offset()}
+              collisionPadding={12}
+              width={260}
+            >
               <PopoverHeader style={{ gap: 2 }}>
                 <PopoverTitle
                   style={{
@@ -265,7 +270,12 @@ function App() {
               icon={Ellipsis}
               accessibilityLabel="More about the order"
             />
-            <PopoverContent placement={placement()} offset={offset()} margin={12} width={220}>
+            <PopoverContent
+              side={placement()}
+              sideOffset={offset()}
+              collisionPadding={12}
+              width={220}
+            >
               <PopoverDescription style={{ fontSize: 12, color: ui().muted }}>
                 Same-day dispatch on orders before noon.
               </PopoverDescription>

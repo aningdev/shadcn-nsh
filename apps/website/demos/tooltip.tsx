@@ -29,9 +29,9 @@ function Tool(props: {
     <View style={{ alignItems: "center", gap: 6 }}>
       <Tooltip
         open={props.pinned || hovered()}
-        placement={props.placement}
-        offset={8}
-        margin={8}
+        side={props.placement}
+        sideOffset={8}
+        collisionPadding={8}
         delay={400}
         onOpenChange={(next, details) => {
           hovered.set(next);

@@ -635,7 +635,7 @@ function EditorToolbar() {
         <MenuTrigger variant="ghost" size="sm" icon={Code} accessibilityLabel="Language">
           {LANGUAGES.find((item) => item.value === m.language())!.label}
         </MenuTrigger>
-        <MenuContent offset={4} margin={8} minWidth={220}>
+        <MenuContent sideOffset={4} collisionPadding={8} minWidth={220}>
           <Each of={LANGUAGES}>
             {(item) => (
               <MenuRadioItem
@@ -665,7 +665,7 @@ function EditorToolbar() {
           icon={SlidersHorizontal}
           accessibilityLabel="Editor options"
         />
-        <MenuContent align="end" offset={4} margin={8} minWidth={256}>
+        <MenuContent align="end" sideOffset={4} collisionPadding={8} minWidth={256}>
           <MenuCheckboxItem
             checked={m.softWrap()}
             closeOnSelect={false}

@@ -573,7 +573,7 @@ function Formatting() {
                 <Text style={{ fontSize: 9, color: colors.faint }}>▾</Text>
               </View>
             </MenuTrigger>
-            <MenuContent offset={6} margin={8} minWidth={190}>
+            <MenuContent sideOffset={6} collisionPadding={8} minWidth={190}>
               <Each of={BLOCKS}>
                 {(b) => (
                   <Item
@@ -667,10 +667,10 @@ function Formatting() {
             </PopoverTrigger>
             {/* The popover's field and buttons are stops of their own, not the toolbar's items. */}
             <PopoverContent
-              placement="bottom"
+              side="bottom"
               align="start"
-              offset={6}
-              margin={8}
+              sideOffset={6}
+              collisionPadding={8}
               width={pointer ? 280 : 320}
             >
               <Text

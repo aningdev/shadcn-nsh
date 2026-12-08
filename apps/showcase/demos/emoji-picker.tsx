@@ -72,10 +72,10 @@ function PickerFrom(props: {
       <Popover open={props.open} onOpenChange={(open) => props.onOpenChange(open)}>
         <PopoverTrigger>{props.trigger}</PopoverTrigger>
         <PopoverContent
-          placement={props.placement ?? "top"}
+          side={props.placement ?? "top"}
           align="start"
-          offset={8}
-          margin={8}
+          sideOffset={8}
+          collisionPadding={8}
           style={{ padding: 0, overflow: "hidden" }}
         >
           <EmojiPanel

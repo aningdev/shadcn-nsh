@@ -28,7 +28,7 @@ import { timeFieldClass, timeFieldStyle } from "./lib/field-look";
 import { joinFieldState, useFieldControl, useFieldDescribedBy } from "./lib/field-state";
 import { Calendar } from "./lib/icons";
 import { clearButtonLook, listboxPopup, listboxPopupStarting } from "./lib/listbox";
-import { backdrop } from "./lib/popup";
+import { backdrop, type PopupPositioning } from "./lib/popup";
 import {
   createOpenState,
   createSlot,
@@ -96,9 +96,13 @@ export type DatePickerContentProps = Omit<
   | "onClose"
   | "onCancel"
   | "children"
-> & {
-  children?: JSX.Element;
-};
+  | "placement"
+  | "offset"
+  | "margin"
+> &
+  PopupPositioning & {
+    children?: JSX.Element;
+  };
 
 /**
  * The pressed field: a `DateTrigger` (a calendar, the value or the placeholder, no chevron).
@@ -255,8 +259,10 @@ export function DatePickerContent(props: DatePickerContentProps) {
     "firstDayOfWeek",
     "popupStyle",
     "backdropStyle",
-    "offset",
-    "margin",
+    "side",
+    "align",
+    "sideOffset",
+    "collisionPadding",
     "contentStyle",
     "presetsStyle",
     "presetStyle",
@@ -302,8 +308,10 @@ export function DatePickerContent(props: DatePickerContentProps) {
             trigger={triggerOf(ctx)}
             numberOfMonths={props.numberOfMonths}
             firstDayOfWeek={props.firstDayOfWeek}
-            offset={props.offset ?? look.offset}
-            margin={props.margin ?? look.margin}
+            placement={props.side}
+            align={props.align}
+            offset={props.sideOffset ?? look.offset}
+            margin={props.collisionPadding ?? look.margin}
             popupClass={joinClass(look.popupClass, props.popupClass)}
             popupStyle={[look.popupStyle, props.popupStyle ?? null]}
             popupStartingClass={joinClass(look.popupStartingClass, props.popupStartingClass)}

@@ -319,9 +319,10 @@ trigger, or a sheet. Read it in a getter or a binding — an iPad's window can b
 
 <!-- api:MenuSubContent -->
 
-| Prop       | Type          | Default |
-| ---------- | ------------- | ------- |
-| `children` | `JSX.Element` |         |
+| Prop         | Type          | Default |
+| ------------ | ------------- | ------- |
+| `sideOffset` | `number`      |         |
+| `children`   | `JSX.Element` |         |
 
 <!-- /api -->
 

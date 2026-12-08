@@ -155,7 +155,7 @@ function App() {
                       />
                     </InputGroupButton>
                   </PopoverTrigger>
-                  <PopoverContent placement="top" width={desktop ? 342 : 300} compact>
+                  <PopoverContent side="top" width={desktop ? 342 : 300} compact>
                     {panel(({ emoji, base }) => put(emoji, base))}
                   </PopoverContent>
                 </Popover>
@@ -268,7 +268,7 @@ function App() {
                       <Icon icon={Plus} size={14} tint={ui().muted} />
                     </Pressable>
                   </PopoverTrigger>
-                  <PopoverContent placement="top" width={desktop ? 342 : 300} compact>
+                  <PopoverContent side="top" width={desktop ? 342 : 300} compact>
                     {panel(({ base }) => react(base))}
                   </PopoverContent>
                 </Popover>

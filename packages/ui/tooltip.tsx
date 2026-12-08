@@ -12,6 +12,7 @@ import {
 
 import { alpha, font, rounded, shape, surface, surfaceBorderWidth } from "../theme";
 import { Button, type ButtonProps } from "./button";
+import { type PopupAlign, type PopupPositioning, type PopupSide } from "./lib/popup";
 import {
   createOpenState,
   createSlot,
@@ -37,19 +38,19 @@ export type TooltipProps = {
   /** The side of the trigger it goes on (default `top`).
    * @default "top"
    */
-  placement?: BaseTooltipProps["placement"];
+  side?: PopupSide;
   /** How it lines up with the trigger (default `center`).
    * @default "center"
    */
-  align?: BaseTooltipProps["align"];
+  align?: PopupAlign;
   /** The gap between the trigger and the hint (default 4).
    * @default 4
    */
-  offset?: number;
+  sideOffset?: number;
   /** The distance it keeps from the edges of the safe area (default 4).
    * @default 4
    */
-  margin?: number;
+  collisionPadding?: number;
   /** Milliseconds the pointer rests on the trigger before it shows (default 500).
    * @default 500
    */
@@ -86,19 +87,23 @@ export type TooltipTriggerProps = Omit<ButtonProps, "children"> & {
 
 /**
  * The hint's bubble. Every prop of `nsh/base`'s Tooltip passes through; `class` goes over
- * `tooltipLook`'s. In composition the root's open state, placement, delay and events win unless
+ * `tooltipLook`'s. In composition the root's open state, side, delay and events win unless
  * set here; alone, it is the host's `tooltip={<TooltipContent>…</TooltipContent>}`.
  */
-export type TooltipContentProps = Omit<BaseTooltipProps, "children"> & {
-  /** More than a line: a column with more padding. */
-  rich?: boolean;
-  /** A shortcut shown muted beside the label (under it in `rich`). */
-  shortcut?: string;
-  /** A heading above the content, in `rich`'s column. */
-  title?: string;
-  /** A string is the label in the bubble's text; anything else (a `rich` bubble's rows) is drawn as given. */
-  children?: string | JSX.Element;
-};
+export type TooltipContentProps = Omit<
+  BaseTooltipProps,
+  "children" | "placement" | "offset" | "margin"
+> &
+  PopupPositioning & {
+    /** More than a line: a column with more padding. */
+    rich?: boolean;
+    /** A shortcut shown muted beside the label (under it in `rich`). */
+    shortcut?: string;
+    /** A heading above the content, in `rich`'s column. */
+    title?: string;
+    /** A string is the label in the bubble's text; anything else (a `rich` bubble's rows) is drawn as given. */
+    children?: string | JSX.Element;
+  };
 
 /** A row of a `rich` bubble: a leading avatar or icon, its label, and a muted note after it. */
 export type TooltipRowProps = Omit<ViewProps, "children"> & {
@@ -127,17 +132,17 @@ export function Tooltip(props: TooltipProps) {
         ...state,
         trigger,
         content,
-        get placement() {
-          return props.placement;
+        get side() {
+          return props.side;
         },
         get align() {
           return props.align;
         },
-        get offset() {
-          return props.offset;
+        get sideOffset() {
+          return props.sideOffset;
         },
-        get margin() {
-          return props.margin;
+        get collisionPadding() {
+          return props.collisionPadding;
         },
         get delay() {
           return props.delay;
@@ -308,10 +313,10 @@ const noteShare = 0.72;
 type TooltipContextValue = OpenState<OpenChangeReason> & {
   trigger: Slot<JSX.Element>;
   content: Slot<TooltipContentProps>;
-  placement?: BaseTooltipProps["placement"];
-  align?: BaseTooltipProps["align"];
-  offset?: number;
-  margin?: number;
+  side?: PopupSide;
+  align?: PopupAlign;
+  sideOffset?: number;
+  collisionPadding?: number;
   delay?: number;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -331,8 +336,24 @@ function useTooltip() {
  * The bubble itself: `tooltipLook`'s classes, then a `rich` heading, the label (a string is the
  * bubble's text), a shortcut muted after it, and the children (`rich`'s rows) as they are.
  */
-function Bubble(props: TooltipContentProps) {
-  const [, rest] = split(props, ["children", "rich", "shortcut", "title", "class"]);
+/** The bubble's own props: the content's, plus the base placement `AnchorBubble` maps a side onto. */
+type BubbleProps = TooltipContentProps & {
+  placement?: BaseTooltipProps["placement"];
+  offset?: number;
+  margin?: number;
+};
+
+function Bubble(props: BubbleProps) {
+  const [, rest] = split(props, [
+    "children",
+    "rich",
+    "shortcut",
+    "title",
+    "class",
+    "side",
+    "sideOffset",
+    "collisionPadding",
+  ]);
   const look = tooltipLook({ rich: props.rich });
   return (
     <BaseTooltip
@@ -376,10 +397,10 @@ function AnchorBubble(props: { content: TooltipContentProps; ctx: TooltipContext
     <Bubble
       {...props.content}
       open={props.ctx.open()}
-      placement={props.content.placement ?? props.ctx.placement}
+      placement={props.content.side ?? props.ctx.side ?? "top"}
       align={props.content.align ?? props.ctx.align}
-      offset={props.content.offset ?? props.ctx.offset}
-      margin={props.content.margin ?? props.ctx.margin}
+      offset={props.content.sideOffset ?? props.ctx.sideOffset}
+      margin={props.content.collisionPadding ?? props.ctx.collisionPadding}
       delay={props.content.delay ?? props.ctx.delay}
       disabled={props.content.disabled ?? props.ctx.disabled}
       onOpenChange={(event) => {

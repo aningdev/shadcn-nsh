@@ -74,7 +74,7 @@ Any view can be the trigger; the menu opens at the pointer on a secondary click 
   <ContextMenuTrigger>
     <View style={{ height: 150 }}>Right click or hold</View>
   </ContextMenuTrigger>
-  <ContextMenuContent margin={8}>
+  <ContextMenuContent collisionPadding={8}>
     <ContextMenuItem onSelect={() => copy()}>Copy</ContextMenuItem>
     <ContextMenuItem onSelect={() => paste()}>Paste</ContextMenuItem>
   </ContextMenuContent>
@@ -125,12 +125,12 @@ with it. `ContextMenuLabel` and `ContextMenuSubTrigger` take it as well.
 
 Row and popup looks come from Menu. Items, separators, labels and submenus are re-exported as `ContextMenu*` parts. There is no radio-group part: a `ContextMenuGroup` holds the rows, and each `ContextMenuRadioItem` carries its own `checked`.
 
-| Part                 | Props                                                                                                                                                    | Description                                                                                           |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `ContextMenu`        | `open`, `defaultOpen`, `disabled`, `onOpenChange(open, details)`, `onOpen`, `onClose`, `onCancel`                                                        | Open state and the trigger slot                                                                       |
-| `ContextMenuTrigger` | `children`, and every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                                        | Secondary click or long press; wraps its children in a `View` when it has a look or a name of its own |
-| `ContextMenuContent` | every `nsh/base` ContextMenu prop but open state, `disabled`, `trigger` and the lifecycle callbacks; `offset` (default 4), `popupStyle`, `backdropStyle` | The popup or sheet                                                                                    |
-| `ContextMenuItem` …  | as the Menu counterparts                                                                                                                                 | Rows, labels, separators and submenus                                                                 |
+| Part                 | Props                                                                                                                                                                            | Description                                                                                           |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `ContextMenu`        | `open`, `defaultOpen`, `disabled`, `onOpenChange(open, details)`, `onOpen`, `onClose`, `onCancel`                                                                                | Open state and the trigger slot                                                                       |
+| `ContextMenuTrigger` | `children`, and every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                                                                | Secondary click or long press; wraps its children in a `View` when it has a look or a name of its own |
+| `ContextMenuContent` | every `nsh/base` ContextMenu prop but open state, `disabled`, `trigger` and the lifecycle callbacks; `sideOffset` (default 4), `collisionPadding`, `popupStyle`, `backdropStyle` | The popup or sheet                                                                                    |
+| `ContextMenuItem` …  | as the Menu counterparts                                                                                                                                                         | Rows, labels, separators and submenus                                                                 |
 
 ### ContextMenu
 

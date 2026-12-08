@@ -168,10 +168,10 @@ function Share(props: {
             <Trigger label="Share" icon={Share2} open={open()} variant="default" />
           </PopoverTrigger>
           <PopoverContent
-            placement="bottom"
+            side="bottom"
             align="end"
-            offset={6}
-            margin={8}
+            sideOffset={6}
+            collisionPadding={8}
             width={pointer ? 320 : 330}
           >
             <Head title="Share “Q3 roadmap”" note={`${people().length} people have access`} />
@@ -313,10 +313,10 @@ function Profile(props: {
             <Trigger label="@Mira Chen" open={open()} variant="ghost" inline ink={colors.brand} />
           </PopoverTrigger>
           <PopoverContent
-            placement="top"
+            side="top"
             align="start"
-            offset={6}
-            margin={8}
+            sideOffset={6}
+            collisionPadding={8}
             width={pointer ? 280 : 300}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
@@ -455,7 +455,13 @@ function Reminder(props: {
               open={open()}
             />
           </PopoverTrigger>
-          <PopoverContent align="start" offset={6} margin={8} compact width={pointer ? 240 : 280}>
+          <PopoverContent
+            align="start"
+            sideOffset={6}
+            collisionPadding={8}
+            compact
+            width={pointer ? 240 : 280}
+          >
             <Text
               style={{
                 fontSize: pointer ? 11 : 13,
@@ -578,10 +584,10 @@ function Placement(props: {
             <Trigger label={placementWords(side(), align())} icon={MapPin} />
           </PopoverTrigger>
           <PopoverContent
-            placement={side()}
+            side={side()}
             align={align()}
-            offset={8}
-            margin={8}
+            sideOffset={8}
+            collisionPadding={8}
             compact
             width={220}
           >

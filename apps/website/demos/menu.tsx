@@ -83,7 +83,7 @@ function App() {
         <View style={{ flexDirection: "row", gap: 8 }}>
           <Menu onOpenChange={(open, { reason }) => changed("File")(open, { reason })}>
             <MenuTrigger>File ▾</MenuTrigger>
-            <MenuContent margin={8}>
+            <MenuContent collisionPadding={8}>
               <MenuItem onSelect={() => choose("New")}>New</MenuItem>
               {/* A row with a line under its label: it grows past a one-line row. */}
               <MenuItem onSelect={() => choose("Open…")} description="A file, a folder or a link">
@@ -95,7 +95,7 @@ function App() {
                 <MenuSubTrigger lead={<Icon icon={Share2} size={iconSize.md} tint={ui().muted} />}>
                   Share
                 </MenuSubTrigger>
-                <MenuSubContent offset={4}>
+                <MenuSubContent sideOffset={4}>
                   <MenuItem onSelect={() => choose("Share › Mail")}>Mail</MenuItem>
                   <MenuItem onSelect={() => choose("Share › Messages")}>Messages</MenuItem>
                   <MenuItem onSelect={() => choose("Share › Copy link")}>Copy link</MenuItem>
@@ -110,7 +110,7 @@ function App() {
 
           <Menu onOpenChange={(open, { reason }) => changed("More")(open, { reason })}>
             <MenuTrigger variant="ghost" size="icon" icon={Ellipsis} accessibilityLabel="More" />
-            <MenuContent margin={8}>
+            <MenuContent collisionPadding={8}>
               <MenuItem onSelect={() => choose("Rename")}>Rename</MenuItem>
               <MenuItem destructive onSelect={() => choose("Remove")}>
                 Remove
@@ -120,7 +120,7 @@ function App() {
 
           <Menu onOpenChange={(open, { reason }) => changed("View")(open, { reason })}>
             <MenuTrigger>View ▾</MenuTrigger>
-            <MenuContent margin={8}>
+            <MenuContent collisionPadding={8}>
               {/* Settings keep the menu open: each shows its new value at once. */}
               <MenuCheckboxItem
                 checked={sidebar()}
@@ -189,7 +189,7 @@ function App() {
               </Text>
             </View>
           </ContextMenuTrigger>
-          <ContextMenuContent margin={8}>
+          <ContextMenuContent collisionPadding={8}>
             <ContextMenuItem
               checked={pinned()}
               closeOnSelect={false}

@@ -67,7 +67,7 @@ function App() {
               </Text>
             </View>
           </ContextMenuTrigger>
-          <ContextMenuContent margin={8}>
+          <ContextMenuContent collisionPadding={8}>
             <ContextMenuItem
               checked={pinned()}
               closeOnSelect={false}

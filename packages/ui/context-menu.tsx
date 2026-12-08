@@ -9,6 +9,7 @@ import {
   type OpenChangeReason,
 } from "nsh/base";
 
+import { type PopupPositioning } from "./lib/popup";
 import {
   createOpenState,
   createSlot,
@@ -37,10 +38,20 @@ export type ContextMenuProps = {
 /** The popup: `nsh/base`'s ContextMenu, showing the shared menu look (`menuPopup`) 4 points from the pointer unless set. */
 export type ContextMenuContentProps = Omit<
   BaseContextMenuProps,
-  "trigger" | "open" | "disabled" | "onOpenChange" | "onOpen" | "onClose" | "onCancel" | "children"
-> & {
-  children?: JSX.Element;
-};
+  | "trigger"
+  | "open"
+  | "disabled"
+  | "onOpenChange"
+  | "onOpen"
+  | "onClose"
+  | "onCancel"
+  | "children"
+  | "offset"
+  | "margin"
+> &
+  Pick<PopupPositioning, "sideOffset" | "collisionPadding"> & {
+    children?: JSX.Element;
+  };
 
 /** The area that opens the menu, at the pointer (a secondary click or a long press). Its view props land on the wrapper the trigger draws when it has any look or name of its own; an element child stays as given otherwise. */
 export type ContextMenuTriggerProps = Omit<ViewProps, "children"> & {
@@ -123,7 +134,8 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
     "popupStyle",
     "backdropStyle",
     "popupStartingStyle",
-    "offset",
+    "sideOffset",
+    "collisionPadding",
   ]);
   const chrome = menuPopup();
   return (
@@ -132,7 +144,8 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
       open={ctx.open()}
       disabled={ctx.disabled}
       trigger={ctx.trigger.get() ?? <View />}
-      offset={props.offset ?? 4}
+      offset={props.sideOffset ?? 4}
+      margin={props.collisionPadding}
       onOpenChange={({ open, reason }) => ctx.setOpen(open, { reason })}
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}

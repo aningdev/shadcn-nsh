@@ -387,7 +387,7 @@ function Split(props: Ctx) {
                 </View>
               </Button>
             </MenuTrigger>
-            <MenuContent align="end" offset={6} margin={8} minWidth={260}>
+            <MenuContent align="end" sideOffset={6} collisionPadding={8} minWidth={260}>
               <Each of={strategies}>
                 {(s) => (
                   <MenuItem

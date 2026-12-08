@@ -186,10 +186,10 @@ function SettingsMenu(props: { bar?: boolean }) {
         )}
       </MenuTrigger>
       <MenuContent
-        placement={props.bar ? "bottom" : "top"}
+        side={props.bar ? "bottom" : "top"}
         align="end"
-        offset={6}
-        margin={8}
+        sideOffset={6}
+        collisionPadding={8}
         popupStyle={{ width: 220 }}
       >
         <>

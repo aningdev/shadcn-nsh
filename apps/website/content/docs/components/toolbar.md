@@ -269,13 +269,13 @@ import { Toolbar, ToolbarGroup, ToolbarButton, ToolbarOverflow } from "@/compone
 
 Every prop of [`nsh/base` Toolbar](https://nsh.dev/elements/toolbar), `ToolbarGroup` and `ToolbarSeparator` passes through. `style` goes over the look's. Items keep their own look (`Button`, `Toggle`, …).
 
-| Part               | Props                                                                                                                                                                         | Description                                                                                                                                    |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Toolbar`          | `axis`, and every `nsh/base` Toolbar prop                                                                                                                                     | The bar: one toolbar for screen readers, arrow keys along `axis`, on the track                                                                 |
-| `ToolbarGroup`     | `priority`, `fold` (`"unit" \| "none"`), and every `nsh/base` ToolbarGroup prop                                                                                               | A named run of items; its direction follows the bar, and with `ToolbarOverflow` it folds as one unit or per item                               |
-| `ToolbarSeparator` | every `nsh/base` ToolbarSeparator prop                                                                                                                                        | The hairline between runs, never a tab stop (omitted when `ToolbarOverflow` manages the rules between visible units)                           |
-| `ToolbarButton`    | `menu`, `priority`, `foldable`, and every view prop                                                                                                                           | Wraps one tool so a bar with `ToolbarOverflow` can measure its width and fold it into `"⋯"` when space runs out                                |
-| `ToolbarOverflow`  | `accessibilityLabel`, `label`, `open`, `defaultOpen`, `onOpenChange`, `tooltip`, `testID`, `class`, `classList`, `disabled`, `align`, `offset`, `margin`, `style`, `children` | The `"⋯"` trigger and menu showing folded tools in bar order (grouped under each `ToolbarGroup`'s `accessibilityLabel`), before any `children` |
+| Part               | Props                                                                                                                                                                                               | Description                                                                                                                                    |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Toolbar`          | `axis`, and every `nsh/base` Toolbar prop                                                                                                                                                           | The bar: one toolbar for screen readers, arrow keys along `axis`, on the track                                                                 |
+| `ToolbarGroup`     | `priority`, `fold` (`"unit" \| "none"`), and every `nsh/base` ToolbarGroup prop                                                                                                                     | A named run of items; its direction follows the bar, and with `ToolbarOverflow` it folds as one unit or per item                               |
+| `ToolbarSeparator` | every `nsh/base` ToolbarSeparator prop                                                                                                                                                              | The hairline between runs, never a tab stop (omitted when `ToolbarOverflow` manages the rules between visible units)                           |
+| `ToolbarButton`    | `menu`, `priority`, `foldable`, and every view prop                                                                                                                                                 | Wraps one tool so a bar with `ToolbarOverflow` can measure its width and fold it into `"⋯"` when space runs out                                |
+| `ToolbarOverflow`  | `accessibilityLabel`, `label`, `open`, `defaultOpen`, `onOpenChange`, `tooltip`, `testID`, `class`, `classList`, `disabled`, `side`, `align`, `sideOffset`, `collisionPadding`, `style`, `children` | The `"⋯"` trigger and menu showing folded tools in bar order (grouped under each `ToolbarGroup`'s `accessibilityLabel`), before any `children` |
 
 ### ToolbarGroup
 
@@ -305,23 +305,24 @@ Every prop of [`nsh/base` Toolbar](https://nsh.dev/elements/toolbar), `ToolbarGr
 
 <!-- api:ToolbarOverflow -->
 
-| Prop                 | Type                                                                    | Default  |
-| -------------------- | ----------------------------------------------------------------------- | -------- |
-| `open`               | `boolean \| null`                                                       |          |
-| `defaultOpen`        | `boolean`                                                               |          |
-| `onOpenChange`       | `(open: boolean, details: ChangeDetails<MenuOpenChangeReason>) => void` |          |
-| `accessibilityLabel` | `string`                                                                | `"More"` |
-| `label`              | `string`                                                                |          |
-| `tooltip`            | `JSX.Element`                                                           |          |
-| `testID`             | `string`                                                                |          |
-| `class`              | `string`                                                                |          |
-| `classList`          | `Record<string, boolean \| null \| undefined>`                          |          |
-| `disabled`           | `boolean`                                                               |          |
-| `align`              | `"start" \| "center" \| "end"`                                          | `"end"`  |
-| `offset`             | `number`                                                                | `6`      |
-| `margin`             | `number`                                                                | `8`      |
-| `style`              | `StyleProp<ViewStyle>`                                                  |          |
-| `children`           | `JSX.Element`                                                           |          |
+| Prop                 | Type                                                                    | Default    |
+| -------------------- | ----------------------------------------------------------------------- | ---------- |
+| `open`               | `boolean \| null`                                                       |            |
+| `defaultOpen`        | `boolean`                                                               |            |
+| `onOpenChange`       | `(open: boolean, details: ChangeDetails<MenuOpenChangeReason>) => void` |            |
+| `accessibilityLabel` | `string`                                                                | `"More"`   |
+| `label`              | `string`                                                                |            |
+| `tooltip`            | `JSX.Element`                                                           |            |
+| `testID`             | `string`                                                                |            |
+| `class`              | `string`                                                                |            |
+| `classList`          | `Record<string, boolean \| null \| undefined>`                          |            |
+| `disabled`           | `boolean`                                                               |            |
+| `side`               | `PopupSide`                                                             | `"bottom"` |
+| `align`              | `PopupAlign`                                                            | `"end"`    |
+| `sideOffset`         | `number`                                                                | `6`        |
+| `collisionPadding`   | `number`                                                                | `8`        |
+| `style`              | `StyleProp<ViewStyle>`                                                  |            |
+| `children`           | `JSX.Element`                                                           |            |
 
 <!-- /api -->
 

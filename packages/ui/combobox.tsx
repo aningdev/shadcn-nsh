@@ -71,6 +71,7 @@ import {
   triggerPadding,
 } from "./lib/listbox";
 import { cssMotion } from "./lib/motion";
+import { type PopupPositioning } from "./lib/popup";
 import { BAR_TEXT_CAP, capsuleHeight, narrowWindow } from "./lib/sizes";
 import {
   createItemRegistry,
@@ -150,8 +151,9 @@ export type ComboboxProps = ComboboxSingleProps | ComboboxMultipleProps;
 /**
  * The field. Every prop of `nsh/base`'s Combobox passes through but the ones the root owns;
  * its look's `class` / `style` / `inputClass` / `inputStyle` go under the app's, and
- * `listboxProps` and `OptionRow` fill the popup's defaults. Its items are the `ComboboxItem`
- * children unless `items` is given.
+ * `listboxProps` and `OptionRow` fill the popup's defaults; `side`, `align`, `sideOffset` and
+ * `collisionPadding` place the popup. Its items are the `ComboboxItem` children unless `items`
+ * is given.
  */
 export type ComboboxContentProps = Omit<
   BaseComboboxProps,
@@ -171,13 +173,17 @@ export type ComboboxContentProps = Omit<
   | "onClose"
   | "onCancel"
   | "children"
-> & {
-  /** The rows, when they are not `ComboboxItem` children (a list the app already holds). */
-  items?: ComboboxSelectItem[];
-  /** Least popup width with a pointer (forwarded to `listboxProps`). */
-  minWidth?: number;
-  children?: JSX.Element;
-};
+  | "placement"
+  | "offset"
+  | "margin"
+> &
+  PopupPositioning & {
+    /** The rows, when they are not `ComboboxItem` children (a list the app already holds). */
+    items?: ComboboxSelectItem[];
+    /** Least popup width with a pointer (forwarded to `listboxProps`). */
+    minWidth?: number;
+    children?: JSX.Element;
+  };
 
 /**
  * The disclosure at the field's end: the chevron in a square. A string child is a `Button`'s
@@ -492,8 +498,10 @@ export function ComboboxContent(props: ComboboxContentProps) {
     "backdropStyle",
     "itemClass",
     "itemStyle",
-    "offset",
-    "margin",
+    "side",
+    "align",
+    "sideOffset",
+    "collisionPadding",
     "renderItem",
     "renderGroup",
     "empty",
@@ -548,8 +556,10 @@ export function ComboboxContent(props: ComboboxContentProps) {
         inputClass={joinClass(look.inputClass, props.inputClass)}
         inputStyle={[look.inputStyle, props.inputStyle ?? null]}
         triggerButton={triggerOf(ctx)}
-        offset={props.offset ?? chrome.offset}
-        margin={props.margin ?? chrome.margin}
+        placement={props.side}
+        align={props.align}
+        offset={props.sideOffset ?? chrome.offset}
+        margin={props.collisionPadding ?? chrome.margin}
         popupClass={joinClass(chrome.popupClass, props.popupClass)}
         popupStyle={[chrome.popupStyle, props.popupStyle ?? null]}
         popupStartingStyle={[chrome.popupStartingStyle, props.popupStartingStyle ?? null]}

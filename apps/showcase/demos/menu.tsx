@@ -238,7 +238,7 @@ function SubmenuOf(props: {
       <MenuSubTrigger lead={props.icon ? <Icon icon={props.icon} {...itemGlyph()} /> : undefined}>
         {props.label}
       </MenuSubTrigger>
-      <MenuSubContent offset={4}>{props.children}</MenuSubContent>
+      <MenuSubContent sideOffset={4}>{props.children}</MenuSubContent>
     </MenuSub>
   );
 }
@@ -466,7 +466,7 @@ function MenuBar(props: {
           <MenuTrigger>
             <Chip bar label="File" open={isOpen("File")} />
           </MenuTrigger>
-          <MenuContent offset={4} margin={8}>
+          <MenuContent sideOffset={4} collisionPadding={8}>
             <Item
               label="New document"
               icon={FilePlus}
@@ -516,7 +516,7 @@ function MenuBar(props: {
           <MenuTrigger>
             <Chip bar label="Edit" open={isOpen("Edit")} />
           </MenuTrigger>
-          <MenuContent offset={4} margin={8}>
+          <MenuContent sideOffset={4} collisionPadding={8}>
             <Item
               label={history().length ? `Undo ${history().at(-1)}` : "Undo"}
               icon={Undo2}
@@ -542,7 +542,7 @@ function MenuBar(props: {
           <MenuTrigger>
             <Chip bar label="View" open={isOpen("View")} />
           </MenuTrigger>
-          <MenuContent offset={4} margin={8}>
+          <MenuContent sideOffset={4} collisionPadding={8}>
             <MarkItem
               label="Show sidebar"
               checked={sidebar()}
@@ -723,13 +723,13 @@ function Rows(props: {
                           </If>
                         </View>
                       </MenuTrigger>
-                      <MenuContent align="end" offset={4} margin={8}>
+                      <MenuContent align="end" sideOffset={4} collisionPadding={8}>
                         {actions(file)}
                       </MenuContent>
                     </Menu>
                   </View>
                 </ContextMenuTrigger>
-                <ContextMenuContent margin={8}>{actions(file)}</ContextMenuContent>
+                <ContextMenuContent collisionPadding={8}>{actions(file)}</ContextMenuContent>
               </ContextMenu>
             )}
           </Each>
@@ -788,7 +788,7 @@ function Placement(props: {
               open={isOpen("Placed")}
             />
           </MenuTrigger>
-          <MenuContent placement={placement()} align={align()} offset={6} margin={8}>
+          <MenuContent side={placement()} align={align()} sideOffset={6} collisionPadding={8}>
             <Item label="One" onSelect={() => log("chose One")} />
             <Item label="Two" onSelect={() => log("chose Two")} />
             <Item label="Three" onSelect={() => log("chose Three")} />
@@ -813,7 +813,7 @@ function LongList(props: {
         <MenuTrigger>
           <Chip label={zone()} icon={terminal ? undefined : Search} open={isOpen("Time zone")} />
         </MenuTrigger>
-        <MenuContent offset={4} margin={8}>
+        <MenuContent sideOffset={4} collisionPadding={8}>
           <Each of={ZONES}>
             {(zoneName) => (
               <MarkItem
@@ -868,7 +868,7 @@ function Commands(props: {
         <MenuTrigger>
           <Chip label="Commands" icon={terminal ? undefined : Plus} open={open()} />
         </MenuTrigger>
-        <MenuContent offset={4} margin={8}>
+        <MenuContent sideOffset={4} collisionPadding={8}>
           <MenuLabel>Commands</MenuLabel>
           <Item label="New note" icon={FilePlus} onSelect={() => log("ran New note")} />
           <Item
@@ -1007,7 +1007,7 @@ function SystemMenu(props: {
           </View>
         </ContextMenuTrigger>
         <ContextMenuContent
-          margin={8}
+          collisionPadding={8}
           title={`${note}.key`}
           items={[
             {

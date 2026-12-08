@@ -273,10 +273,10 @@ function Mention(props: {
       </PopoverTrigger>
       <PopoverContent
         {...exit}
-        placement={side()}
+        side={side()}
         align="start"
-        offset={6}
-        margin={8}
+        sideOffset={6}
+        collisionPadding={8}
         width={pointer ? 280 : 300}
       >
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
@@ -452,7 +452,13 @@ function Preview(props: {
           <Text style={{ fontSize: body, color: colors.brand }}>{props.label}</Text>
         </View>
       </PopoverTrigger>
-      <PopoverContent {...exit} placement="top" offset={8} margin={8} width={pointer ? 300 : 310}>
+      <PopoverContent
+        {...exit}
+        side="top"
+        sideOffset={8}
+        collisionPadding={8}
+        width={pointer ? 300 : 310}
+      >
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
           <View
             style={{
@@ -605,7 +611,7 @@ function Ticker(props: {
           </Text>
         </View>
       </PopoverTrigger>
-      <PopoverContent {...exit} offset={6} margin={8} width={pointer ? 260 : 290}>
+      <PopoverContent {...exit} sideOffset={6} collisionPadding={8} width={pointer ? 260 : 290}>
         <View style={{ flexDirection: "row", alignItems: "flex-start" }}>
           <View style={{ flex: 1, gap: 2 }}>
             <Text
@@ -771,7 +777,14 @@ function Delays(props: {
               </Text>
             </View>
           </PopoverTrigger>
-          <PopoverContent {...exit} placement={side()} offset={8} margin={8} compact width={220}>
+          <PopoverContent
+            {...exit}
+            side={side()}
+            sideOffset={8}
+            collisionPadding={8}
+            compact
+            width={220}
+          >
             <Text style={{ fontSize: 13, fontWeight: "600", color: colors.foreground }}>
               {`${open()} ms in · ${close()} ms out`}
             </Text>
@@ -820,9 +833,9 @@ function Pinned(props: {
           </PopoverTrigger>
           <PopoverContent
             {...exit}
-            placement="right"
-            offset={8}
-            margin={8}
+            side="right"
+            sideOffset={8}
+            collisionPadding={8}
             width={pointer ? 220 : 240}
           >
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>

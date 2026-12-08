@@ -229,19 +229,19 @@ function App() {
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12, alignItems: "center" }}>
               <Popover>
                 <PopoverTrigger>Popover</PopoverTrigger>
-                <PopoverContent placement="bottom" width={220}>
+                <PopoverContent side="bottom" width={220}>
                   <Text style={{ fontSize: 13, color: colors.foreground }}>
                     Floating panel content.
                   </Text>
                 </PopoverContent>
               </Popover>
-              <Tooltip placement="top">
+              <Tooltip side="top">
                 <TooltipTrigger>Tooltip host</TooltipTrigger>
                 <TooltipContent>Shortcut hint</TooltipContent>
               </Tooltip>
               <Popover openOnHover>
                 <PopoverTrigger variant="ghost">Hover popover</PopoverTrigger>
-                <PopoverContent placement="bottom" width={200}>
+                <PopoverContent side="bottom" width={200}>
                   <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
                     Opens on hover or focus.
                   </Text>

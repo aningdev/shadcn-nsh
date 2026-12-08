@@ -75,6 +75,7 @@ import {
   triggerPadding,
 } from "./lib/listbox";
 import { cssMotion } from "./lib/motion";
+import { type PopupPositioning } from "./lib/popup";
 import { controlSize } from "./lib/sizes";
 import {
   createItemRegistry,
@@ -120,10 +121,10 @@ export type SelectProps = {
 
 /**
  * The field and its list: every prop of `nsh/base`'s Select passes through but the ones the root owns;
- * `popupStyle`, `backdropStyle`, `itemClass`, `renderItem`, `renderGroup`, `empty`, `offset` and
- * `margin` go over `listboxProps`' and `OptionRow`'s, and `clearButtonClass`, `clearButtonStyle`
- * and `clearButton` over the clear button's. Its items are the `SelectItem` children unless
- * `items` is given.
+ * `popupStyle`, `backdropStyle`, `itemClass`, `renderItem`, `renderGroup`, `empty`, `side`,
+ * `align`, `sideOffset` and `collisionPadding` go over `listboxProps`' and `OptionRow`'s, and
+ * `clearButtonClass`, `clearButtonStyle` and `clearButton` over the clear button's. Its items are
+ * the `SelectItem` children unless `items` is given.
  */
 export type SelectContentProps = Omit<
   BaseSelectProps,
@@ -142,13 +143,17 @@ export type SelectContentProps = Omit<
   | "onClose"
   | "onCancel"
   | "children"
-> & {
-  /** The rows, when they are not `SelectItem` children (a list the app already holds). */
-  items?: SelectItemData[];
-  /** Least popup width with a pointer (forwarded to `listboxProps`). */
-  minWidth?: number;
-  children?: JSX.Element;
-};
+  | "placement"
+  | "offset"
+  | "margin"
+> &
+  PopupPositioning & {
+    /** The rows, when they are not `SelectItem` children (a list the app already holds). */
+    items?: SelectItemData[];
+    /** Least popup width with a pointer (forwarded to `listboxProps`). */
+    minWidth?: number;
+    children?: JSX.Element;
+  };
 
 /** The pressed row: a `Picker` whose title is the chosen title or the placeholder. */
 export type SelectTriggerProps = {
@@ -343,8 +348,10 @@ export function SelectContent(props: SelectContentProps) {
     "backdropStyle",
     "itemClass",
     "itemStyle",
-    "offset",
-    "margin",
+    "side",
+    "align",
+    "sideOffset",
+    "collisionPadding",
     "renderItem",
     "renderGroup",
     "empty",
@@ -376,8 +383,10 @@ export function SelectContent(props: SelectContentProps) {
         clearButton={props.clearButton ?? clear.clearButton}
         placeholder={ctx.prompt()}
         trigger={triggerOf(ctx)}
-        offset={props.offset ?? chrome.offset}
-        margin={props.margin ?? chrome.margin}
+        placement={props.side}
+        align={props.align}
+        offset={props.sideOffset ?? chrome.offset}
+        margin={props.collisionPadding ?? chrome.margin}
         popupClass={joinClass(chrome.popupClass, props.popupClass)}
         popupStyle={[chrome.popupStyle, props.popupStyle ?? null]}
         popupStartingStyle={[chrome.popupStartingStyle, props.popupStartingStyle ?? null]}

@@ -535,7 +535,7 @@ function App() {
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
             <Menu>
               <MenuTrigger>Mention a team</MenuTrigger>
-              <MenuContent margin={8}>
+              <MenuContent collisionPadding={8}>
                 <MenuLabel>Teams</MenuLabel>
                 <MenuItem onSelect={() => insertMention("runtime")}>{TEAMS.runtime}</MenuItem>
                 <MenuItem onSelect={() => insertMention("design")}>{TEAMS.design}</MenuItem>

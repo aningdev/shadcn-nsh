@@ -361,6 +361,9 @@ type _comboboxContent = Assert<
     | "onOpen"
     | "onOpenChange"
     | "open"
+    | "offset"
+    | "margin"
+    | "placement"
     | "placeholder"
     | "triggerButton"
     | "value"
@@ -373,7 +376,15 @@ type _contextMenuContent = Assert<
   KeepsBase<
     BaseContextMenuProps,
     ContextMenuContentProps,
-    "disabled" | "onCancel" | "onClose" | "onOpen" | "onOpenChange" | "open" | "trigger"
+    | "disabled"
+    | "onCancel"
+    | "onClose"
+    | "onOpen"
+    | "onOpenChange"
+    | "open"
+    | "offset"
+    | "margin"
+    | "trigger"
   >
 >;
 /** `DatePickerContentProps` — the root holds the value and the trigger. */
@@ -392,6 +403,9 @@ type _datePickerContent = Assert<
     | "onOpen"
     | "onOpenChange"
     | "open"
+    | "offset"
+    | "margin"
+    | "placement"
     | "trigger"
     | "value"
   >
@@ -429,7 +443,16 @@ type _menuContent = Assert<
   KeepsBase<
     BaseMenuProps,
     MenuContentProps,
-    "defaultOpen" | "onCancel" | "onClose" | "onOpen" | "onOpenChange" | "open" | "trigger"
+    | "defaultOpen"
+    | "margin"
+    | "offset"
+    | "onCancel"
+    | "onClose"
+    | "onOpen"
+    | "onOpenChange"
+    | "open"
+    | "placement"
+    | "trigger"
   >
 >;
 /** `MenuItemProps`. */
@@ -437,7 +460,9 @@ type _menuItem = Assert<KeepsBase<BaseMenuItemProps, MenuItemProps, never>>;
 /** `MenuSeparatorProps`. */
 type _menuSeparator = Assert<KeepsBase<BaseMenuSeparatorProps, MenuSeparatorProps, never>>;
 /** `MenuSubContentProps` — the submenu root holds the trigger. */
-type _menuSubContent = Assert<KeepsBase<BaseSubmenuProps, MenuSubContentProps, "trigger">>;
+type _menuSubContent = Assert<
+  KeepsBase<BaseSubmenuProps, MenuSubContentProps, "trigger" | "offset">
+>;
 /** `NavStackProps` — `nsh/base`'s props, under this part's name. */
 type _navStack = Assert<KeepsBase<BaseNavStackProps<unknown>, NavStackProps<unknown>, never>>;
 /** `NavPageProps` — the stack's header is this page's own. */
@@ -453,7 +478,16 @@ type _popoverContent = Assert<
   KeepsBase<
     BasePopoverProps,
     PopoverContentProps,
-    "defaultOpen" | "onCancel" | "onClose" | "onOpen" | "onOpenChange" | "open" | "trigger"
+    | "defaultOpen"
+    | "margin"
+    | "offset"
+    | "onCancel"
+    | "onClose"
+    | "onOpen"
+    | "onOpenChange"
+    | "open"
+    | "placement"
+    | "trigger"
   >
 >;
 /** `PopoverProps` — the root also holds the hover mode and its two delays. */
@@ -493,6 +527,9 @@ type _selectContent = Assert<
     | "onOpen"
     | "onOpenChange"
     | "open"
+    | "offset"
+    | "margin"
+    | "placement"
     | "placeholder"
     | "trigger"
     | "value"
@@ -558,7 +595,9 @@ type _toolbarGroup = Assert<KeepsBase<BaseToolbarGroupProps, ToolbarGroupProps, 
 /** `ToolbarSeparatorProps`. */
 type _toolbarSeparator = Assert<KeepsBase<BaseToolbarSeparatorProps, ToolbarSeparatorProps, never>>;
 /** `TooltipContentProps`. */
-type _tooltipContent = Assert<KeepsBase<BaseTooltipProps, TooltipContentProps, never>>;
+type _tooltipContent = Assert<
+  KeepsBase<BaseTooltipProps, TooltipContentProps, "placement" | "offset" | "margin">
+>;
 /** `TraceCollapsibleContentProps` — the root holds the open state; children are the content. */
 type _traceCollapsibleContent = Assert<
   KeepsBase<BaseCollapsibleProps, TraceCollapsibleContentProps, "open" | "content" | "children">

@@ -89,7 +89,7 @@ popover's.
 ### Placement
 
 ```tsx
-<PopoverContent placement="top" offset={8}>
+<PopoverContent side="top" sideOffset={8}>
   …
 </PopoverContent>
 ```
@@ -132,7 +132,7 @@ wait for the app to open or close it.
 ```tsx
 <Popover openOnHover openDelay={200} closeDelay={500}>
   <PopoverTrigger variant="ghost">@nsh</PopoverTrigger>
-  <PopoverContent placement="top" offset={8}>
+  <PopoverContent side="top" sideOffset={8}>
     …
   </PopoverContent>
 </Popover>
@@ -154,14 +154,14 @@ the base hover control.
 
 The root owns the open flag; `PopoverContent` mounts [`nsh/base` Popover](https://nsh.dev/elements/popover), or the base hover control in `openOnHover` mode, and every base prop passes through except those. Its children come in on one `PopIn` with the popup surface (14 points of padding with a pointer and 16 on a touch screen); `class` and `style` go over that surface.
 
-| Part                 | Props                                                                                                                  | Description                                                                            |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `Popover`            | `open`, `defaultOpen`, `openOnHover`, `openDelay`, `closeDelay`, `onOpenChange`, `onOpen`, `onClose`, `onCancel`       | The root owns the open flag and the hover mode                                         |
-| `PopoverTrigger`     | every `Button` prop but `children`; `size` adds `"icon"`                                                               | A string child's `Button`, `size="icon"` a square one; an element child is the trigger |
-| `PopoverContent`     | `compact`, `width`, `class`, `style`, `placement`, `align`, `offset`, `margin`, `closeOnEscape`, `closeOnPressOutside` | The panel; `placement` through `closeOnPressOutside` are base's                        |
-| `PopoverHeader`      | every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                      | A `View` around a title and its description                                            |
-| `PopoverTitle`       | every text prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                      | A string is `Text`                                                                     |
-| `PopoverDescription` | As `PopoverTitle`                                                                                                      | As `PopoverTitle`                                                                      |
+| Part                 | Props                                                                                                                           | Description                                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `Popover`            | `open`, `defaultOpen`, `openOnHover`, `openDelay`, `closeDelay`, `onOpenChange`, `onOpen`, `onClose`, `onCancel`                | The root owns the open flag and the hover mode                                         |
+| `PopoverTrigger`     | every `Button` prop but `children`; `size` adds `"icon"`                                                                        | A string child's `Button`, `size="icon"` a square one; an element child is the trigger |
+| `PopoverContent`     | `compact`, `width`, `class`, `style`, `side`, `align`, `sideOffset`, `collisionPadding`, `closeOnEscape`, `closeOnPressOutside` | The panel; `side` through `closeOnPressOutside` are base's                             |
+| `PopoverHeader`      | every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                               | A `View` around a title and its description                                            |
+| `PopoverTitle`       | every text prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                               | A string is `Text`                                                                     |
+| `PopoverDescription` | As `PopoverTitle`                                                                                                               | As `PopoverTitle`                                                                      |
 
 ### Popover
 

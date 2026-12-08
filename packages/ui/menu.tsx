@@ -48,6 +48,7 @@ import {
   itemRadius,
   itemSpacing,
   listPadding,
+  type PopupPositioning,
   type PopupSide,
   popupSurface,
   rowVerticalPad,
@@ -133,17 +134,28 @@ export type MenuProps = {
 
 /**
  * The popup. Every prop of `nsh/base`'s Menu passes through but the ones the root owns;
- * `popupStyle` / `backdropStyle` / starting styles go over `menuPopup`. Defaults: placement
- * `bottom`, align `start`, offset `4`.
+ * `popupStyle` / `backdropStyle` / starting styles go over `menuPopup`. `side` (default
+ * `bottom`), `align` (default `start`), `sideOffset` (default `4`) and `collisionPadding` place
+ * it as `nsh/base`'s `placement`, `align`, `offset` and `margin` do.
  */
 export type MenuContentProps = Omit<
   BaseMenuProps,
-  "trigger" | "open" | "defaultOpen" | "onOpenChange" | "onOpen" | "onClose" | "onCancel"
-> & {
-  /** Least popup width in points, where the theme draws a popup (its own 200 when left out). */
-  minWidth?: number;
-  children?: JSX.Element;
-};
+  | "trigger"
+  | "open"
+  | "defaultOpen"
+  | "onOpenChange"
+  | "onOpen"
+  | "onClose"
+  | "onCancel"
+  | "placement"
+  | "offset"
+  | "margin"
+> &
+  PopupPositioning & {
+    /** Least popup width in points, where the theme draws a popup (its own 200 when left out). */
+    minWidth?: number;
+    children?: JSX.Element;
+  };
 
 /**
  * What opens the menu: a button drawn by the trigger (a string is its label, `size="icon"` a
@@ -229,8 +241,10 @@ export type MenuSubTriggerProps = Omit<SubmenuRowProps, "disabled"> & {
   disabled?: boolean;
 };
 
-/** The nested menu's popup: `nsh/base`'s Submenu, with the trigger `MenuSubTrigger` sets; on a touch screen its sheet opens with a back row (`back`). */
-export type MenuSubContentProps = Omit<BaseSubmenuProps, "trigger" | "children"> & {
+/** The nested menu's popup: `nsh/base`'s Submenu, with the trigger `MenuSubTrigger` sets; on a touch screen its sheet opens with a back row (`back`). `sideOffset` is the gap between the row and its submenu (`nsh/base`'s `offset`). */
+export type MenuSubContentProps = Omit<BaseSubmenuProps, "trigger" | "children" | "offset"> & {
+  /** The gap between the row and its submenu. */
+  sideOffset?: number;
   children?: JSX.Element;
 };
 
@@ -389,13 +403,14 @@ export function MenuContent(props: MenuContentProps) {
     "popupStyle",
     "backdropStyle",
     "popupStartingStyle",
-    "placement",
+    "side",
     "align",
-    "offset",
+    "sideOffset",
+    "collisionPadding",
   ]);
   const chrome = menuPopup({
     get side() {
-      return (props.placement ?? "bottom") as PopupSide;
+      return props.side ?? "bottom";
     },
     get minWidth() {
       return props.minWidth;
@@ -406,9 +421,10 @@ export function MenuContent(props: MenuContentProps) {
       {...rest}
       open={ctx.open()}
       trigger={ctx.trigger.get() ?? <View />}
-      placement={props.placement ?? "bottom"}
+      placement={props.side ?? "bottom"}
       align={props.align ?? "start"}
-      offset={props.offset ?? 4}
+      offset={props.sideOffset ?? 4}
+      margin={props.collisionPadding}
       onOpenChange={({ open, reason }) => ctx.setOpen(open, { reason })}
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}
@@ -609,7 +625,7 @@ export function MenuSubTrigger(props: MenuSubTriggerProps) {
 export function MenuSubContent(props: MenuSubContentProps) {
   const ctx = SubContext();
   if (!ctx) throw new Error("MenuSubContent must be used within <MenuSub>");
-  const [, rest] = split(props, ["children", "disabled", "back"]);
+  const [, rest] = split(props, ["children", "disabled", "back", "sideOffset"]);
   const trigger = ctx.trigger.get() ?? <View />;
   const name = ctx.label.value;
   const back =
@@ -619,7 +635,13 @@ export function MenuSubContent(props: MenuSubContentProps) {
       <SubmenuBack label={name} />
     ) : undefined;
   return (
-    <BaseSubmenu {...rest} disabled={props.disabled ?? ctx.disabled} trigger={trigger} back={back}>
+    <BaseSubmenu
+      {...rest}
+      disabled={props.disabled ?? ctx.disabled}
+      trigger={trigger}
+      back={back}
+      offset={props.sideOffset}
+    >
       {props.children}
     </BaseSubmenu>
   );
