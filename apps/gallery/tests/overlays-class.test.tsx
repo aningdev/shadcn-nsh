@@ -20,7 +20,7 @@ test("an app's ink class reaches the text an overlay's panel holds", async () =>
   const ink = (text: string) => app.spanStyle(`text:${text}`).color;
   expect(ink("Dialog over text")).toBe(ink("Reference ink"));
   expect(ink("Dialog over text")).not.toBe(ink("Dialog plain text"));
-  // A sheet's text takes the class on its own part (its panel's ink does not reach the base's body).
+  // A sheet's title takes the class on its own part, having an ink of its own.
   expect(ink("Sheet over text")).toBe(ink("Reference ink"));
 });
 
