@@ -125,6 +125,8 @@ trend without axes or a pointer — `interactive={false}`.
 `note` carries the signed move and `tone` the role it and the line share; the previous close is a
 dashed `Grid` behind the wash, so the day's direction is read at a glance.
 
+The label's, value's, unit's and note's ink are classes, restyled by `labelClass`, `valueClass`, `unitClass` and `noteClass` (`<Stat valueClass="text-destructive" />`, over a `tone`); type, weight and truncation stay styles.
+
 ## API
 
 Gallery atom: no `nsh/base` counterpart. shadcn/ui has no stat either.
@@ -150,6 +152,10 @@ a control needs.
 | `note`       | `string`     |         |
 | `tone`       | `Live<Tone>` |         |
 | `truncate`   | `boolean`    |         |
+| `labelClass` | `string`     |         |
+| `valueClass` | `string`     |         |
+| `unitClass`  | `string`     |         |
+| `noteClass`  | `string`     |         |
 | `selectable` | `boolean`    | `true`  |
 
 <!-- /api -->

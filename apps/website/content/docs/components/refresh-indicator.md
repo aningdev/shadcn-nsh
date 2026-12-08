@@ -85,6 +85,8 @@ Leave `refreshIndicator` and `pullValue` off and the platform draws its own spin
 </Scroll>
 ```
 
+The chip's face, edge and corners are classes (`chipClass`), so `<RefreshIndicator chipClass="bg-destructive" />` works; its size, fade, travel and scale stay styles.
+
 ## API
 
 `RefreshIndicator` is a [`nsh` View](https://nsh.dev/elements/view) in the library's look; every prop of View passes through but `children`, and `style` goes over the look's. `testID` names the chip (the painted surface), not the strip around it. The pull itself (`refreshIndicator`, `pullValue`, `onRefresh`, `refreshing`) is [`nsh` Scroll](https://nsh.dev/elements/scroll)'s. There is no pull on the web, so the chip stays hidden there.
@@ -103,6 +105,7 @@ Leave `refreshIndicator` and `pullValue` off and the platform draws its own spin
 | `refreshing` | `boolean`       |         |
 | `height`     | `number`        | `72`    |
 | `testID`     | `string`        |         |
+| `chipClass`  | `string`        |         |
 
 <!-- /api -->
 

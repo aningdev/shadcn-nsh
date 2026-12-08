@@ -98,6 +98,8 @@ bar's row and a label goes after it.
 </View>
 ```
 
+The rail, the fill, the marker and a step's ink are classes (`trackClass`, `indicatorClass`), so `<Progress trackClass="bg-destructive" />` works; heights, the glide and the sweep stay styles.
+
 ## API
 
 Every prop of [`nsh/base` Progress](https://nsh.dev/elements/progress) passes through.

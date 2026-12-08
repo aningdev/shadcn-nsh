@@ -47,6 +47,8 @@ Status is the quietest of the three: a dot and a word that sit in a row or heade
 <Status label="Down" tone="down" />
 ```
 
+The dot's fill and the word's ink are classes (a tone tints them while it matters), and `dotClass` / `labelClass` restyle each part, so `<Status label="Live" dotClass="bg-destructive" />` works; `style` wins over both.
+
 ## API
 
 Gallery atom: no `nsh/base` counterpart.
@@ -59,9 +61,11 @@ Gallery atom: no `nsh/base` counterpart.
 
 <!-- api:Status -->
 
-| Prop    | Type         | Default |
-| ------- | ------------ | ------- |
-| `label` | `string`     |         |
-| `tone`  | `Live<Tone>` |         |
+| Prop         | Type         | Default |
+| ------------ | ------------ | ------- |
+| `label`      | `string`     |         |
+| `tone`       | `Live<Tone>` |         |
+| `dotClass`   | `string`     |         |
+| `labelClass` | `string`     |         |
 
 <!-- /api -->

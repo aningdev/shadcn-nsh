@@ -71,6 +71,8 @@ terminal shows it still: nothing to play there.
 <Skeleton style={{ width: 200, height: 14 }} />;
 ```
 
+The block's fill and corners are classes, so an app's `class` restyles them (`<Skeleton class="bg-destructive" />`); its breathing stays a style.
+
 ## API
 
 Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through (`style`, `accessibilityLabel`, …); `style` goes over the look's.
