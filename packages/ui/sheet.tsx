@@ -79,6 +79,11 @@ export type SheetContentProps = Omit<
    * @default true
    */
   scroll?: boolean;
+  /** Classes for the scrolling body (the `Scroll` and its content), after the look's. An app's fill,
+   * padding or text ink goes here; it has no effect with `scroll={false}`, where the body is the
+   * app's own.
+   */
+  bodyClass?: string;
   children?: JSX.Element;
 };
 
@@ -194,6 +199,7 @@ export function SheetContent(props: SheetContentProps) {
     "side",
     "closeOnSwipe",
     "scroll",
+    "bodyClass",
     "children",
     "class",
     "popupClass",
@@ -210,8 +216,8 @@ export function SheetContent(props: SheetContentProps) {
   const grabber = () => lookClasses(sheetGrabber());
   const panelClass = () => joinClass(panel().class, joinClass(props.class, props.popupClass));
   cleanup(() => ctx.setTitle(null));
-  // Read once, here where the body is drawn; the branch below is the one that draws it.
-  const body = props.children;
+  // `scroll={false}` draws the children as given: the body is the app's own.
+  const Body = props.scroll === false ? Unscrolled : Scroll;
   return (
     <BaseSheet
       {...rest}
@@ -236,17 +242,17 @@ export function SheetContent(props: SheetContentProps) {
         look={() => surface("modal")}
         corner={() => ({ ...cornerCurve, ...classCornerStyle(panelClass()) })}
       />
-      {props.scroll === false ? (
-        body
-      ) : (
-        <Scroll
-          style={{ flexGrow: 1, flexShrink: 1 }}
-          contentStyle={{ gap: 14 }}
-          keyboardDismissMode="on-drag"
-        >
-          {body}
-        </Scroll>
-      )}
+      {/* One position draws the body, scrolling or not, so the children are made inside it and
+          the body's class and the panel's ink reach their text. */}
+      <Body
+        class={props.bodyClass}
+        contentClass={props.bodyClass}
+        style={{ flexGrow: 1, flexShrink: 1 }}
+        contentStyle={{ gap: 14 }}
+        keyboardDismissMode="on-drag"
+      >
+        {props.children}
+      </Body>
     </BaseSheet>
   );
 }
@@ -407,6 +413,11 @@ export function sheetPanel(side: SheetSide): ViewStyle {
 }
 
 // Private helpers
+
+/** The body of a sheet that does not scroll: its children, as given. */
+function Unscrolled(props: { children?: JSX.Element }) {
+  return props.children;
+}
 
 /** The grabber's geometry: one 36×5 pill in every theme, the platforms' common size (M3's drag
  * handle is 32×4; theme contract v2 keeps one grabber rather than a per-theme table). */

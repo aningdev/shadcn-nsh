@@ -62,8 +62,8 @@ function App() {
         </DialogContent>
       </Dialog>
 
-      {/* A sheet draws its text in `nsh/base`'s body, outside the node `popupClass` paints, so the
-          class goes on the text parts: `SheetTitle` joins the app's class after ours. */}
+      {/* A sheet's title has its own ink, so the class goes on that part: `SheetTitle` joins the
+          app's class after ours. (The panel's ink reaches the rest of the body: see sheet-class.) */}
       <Sheet defaultOpen>
         <SheetContent>
           <SheetHeader>
