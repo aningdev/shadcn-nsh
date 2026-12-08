@@ -92,14 +92,20 @@ export function listboxProps(o?: ListboxPopupOptions) {
   return {
     offset: 4,
     margin: 8,
-    get popupStyle() {
-      return listboxPopup(o);
+    get popupClass(): string {
+      return lookClasses(listboxPopup(o)).class;
+    },
+    get popupStyle(): ViewStyle {
+      return lookClasses(listboxPopup(o)).style ?? {};
     },
     get popupStartingStyle() {
       return listboxPopupStarting();
     },
-    get backdropStyle() {
-      return backdrop();
+    get backdropClass(): string {
+      return lookClasses(backdrop()).class;
+    },
+    get backdropStyle(): ViewStyle {
+      return lookClasses(backdrop()).style ?? {};
     },
     get itemClass(): string {
       const row =
