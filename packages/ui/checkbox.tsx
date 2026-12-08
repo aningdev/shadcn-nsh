@@ -25,7 +25,7 @@ import { disabledStyle } from "./lib/feedback";
 import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { cssMotion } from "./lib/motion";
-import { AsText, joinClass, lookClasses, read } from "./lib/utils";
+import { AsText, inkClass, joinClass, lookClasses, read } from "./lib/utils";
 
 /**
  * `nsh/base`'s Checkbox in the look of `checkboxLook` (or a choice card when `variant` is `tile`).
@@ -117,7 +117,7 @@ export function Checkbox(props: CheckboxProps) {
       class={joinClass(
         [
           "group",
-          lookClasses({ color: colors.foreground }).class,
+          inkClass(colors.foreground),
           tile() ? card.class : lookClasses(ring(), "focus-visible").class,
           tile() ? null : lookClasses(disabledStyle(), "disabled").class,
         ]

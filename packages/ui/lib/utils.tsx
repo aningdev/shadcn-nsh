@@ -240,6 +240,14 @@ export function tintClass(classes?: string | null): string | undefined {
 const UNITLESS = new Set<ClassKey>(["opacity"]);
 
 /**
+ * The class a text or icon colour becomes, under `state` when given: `lookClasses({ color }, state)`
+ * for the call sites that have nothing else to split.
+ */
+export function inkClass(color: TextStyle["color"], state?: LookState): string {
+  return lookClasses({ color }, state).class;
+}
+
+/**
  * A look's style split in two: the fill, edge, corner, ink and opacity as classes (under `state`,
  * when given), and what is left over as `rest`. A caller applies BOTH: `class` on the view and
  * `rest` as its style, or the part of the look a class could not say (shadows, transforms,

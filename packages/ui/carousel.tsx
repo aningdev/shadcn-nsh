@@ -27,7 +27,7 @@ import { disabledStyle } from "./lib/feedback";
 import { ChevronLeft, Icon } from "./lib/icons";
 import { pressTransition } from "./lib/motion";
 import { MaterialLayer, classCornerStyle } from "./lib/surface";
-import { joinClass, lookClasses, read, type Live } from "./lib/utils";
+import { inkClass, joinClass, lookClasses, read, type Live } from "./lib/utils";
 
 /** `nsh/base`'s Carousel: index, looping and swipes are base's; this adds the look around it. */
 export type CarouselProps = BaseCarouselProps;
@@ -446,7 +446,7 @@ function terminalDot(props: {
     <Text
       {...rest}
       class={joinClass(
-        lookClasses({ color: props.selected ? colors.brand : colors.mutedForeground }).class,
+        inkClass(props.selected ? colors.brand : colors.mutedForeground),
         props.class,
       )}
       classList={props.classList}

@@ -11,7 +11,7 @@ import { ChevronDown, ChevronRight, Icon } from "./icons";
 import { motionClass } from "./motion";
 import { listRow, type ListRowOptions } from "./rows";
 import { controlSize } from "./sizes";
-import { lookClasses } from "./utils";
+import { inkClass, lookClasses } from "./utils";
 
 /** Why a disclosure opened or closed: `nsh/base`'s `OpenChangeReason`, under the shared name. */
 export type DisclosureOpenChangeReason = OpenChangeReason;
@@ -52,7 +52,7 @@ export function disclosureTriggerLook(o?: DisclosureTriggerOptions) {
       return [
         "group",
         lookClasses(row.style).class,
-        lookClasses({ color: colors.foreground }).class,
+        inkClass(colors.foreground),
         lookClasses(row.disabledStyle, "disabled").class,
       ]
         .filter(Boolean)

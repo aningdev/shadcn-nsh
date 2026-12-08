@@ -5,7 +5,7 @@ import { split, token, View } from "nsh";
 
 import { colors, font, rounded, shape, stroke, terminal, TERMINAL_ROW } from "../theme";
 import { BAR_TEXT_CAP, capsuleHeight } from "./lib/sizes";
-import { AsText, joinClass, lookClasses } from "./lib/utils";
+import { AsText, inkClass, joinClass, lookClasses } from "./lib/utils";
 
 /** A key's props: a string is its name, drawn in the look's type; anything else (an icon) is drawn as given. */
 export type KbdProps = Omit<ViewProps, "children"> & {
@@ -84,7 +84,7 @@ const kbdLook: KbdLook = {
     // The cap's ink is a class like its fill, on the cap itself: an app's `class` after it restyles
     // the key's name, which inherits it.
     return {
-      class: joinClass(cap.class, lookClasses({ color: colors.mutedForeground }).class),
+      class: joinClass(cap.class, inkClass(colors.mutedForeground)),
       rest: cap.rest,
     };
   },

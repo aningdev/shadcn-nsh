@@ -27,7 +27,7 @@ import { disabledStyle } from "./lib/feedback";
 import { joinFieldState, useFieldControl, useLabelTarget } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { cssMotion } from "./lib/motion";
-import { AsText, joinClass, lookClasses, type Live, partTestID, read } from "./lib/utils";
+import { AsText, inkClass, joinClass, lookClasses, partTestID, read, type Live } from "./lib/utils";
 
 /**
  * `nsh/base`'s RadioGroup. Every base prop passes through.
@@ -148,7 +148,7 @@ export function RadioGroupItem(props: RadioGroupItemProps) {
       class={joinClass(
         [
           "group",
-          lookClasses({ color: colors.foreground }).class,
+          inkClass(colors.foreground),
           tile() ? look.class : lookClasses(ring(), "focus-visible").class,
           tile() ? null : lookClasses(disabledStyle(), "disabled").class,
         ]

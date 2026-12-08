@@ -407,14 +407,6 @@ const MATERIAL_PRESETS: Readonly<Record<MaterialPresetId, PresetDef>> = {
   ...DECORATIVE,
 };
 
-/** The preset a paradigm family or a bare family name starts from. */
-const DEFAULT_PRESET = {
-  vibrancy: "vibrancy/regular",
-  "liquid-glass": "liquid-glass/regular",
-  "fluent-acrylic": "fluent-acrylic/regular",
-  "fluent-mica": "fluent-mica/base",
-} as const satisfies Record<string, MaterialPresetId>;
-
 function isMaterialPresetId(value: unknown): value is MaterialPresetId {
   return typeof value === "string" && Object.hasOwn(MATERIAL_PRESETS, value);
 }

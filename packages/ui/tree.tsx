@@ -16,7 +16,7 @@ import { disabledClass, focusRingClass, pressedClass } from "./lib/feedback";
 import { ChevronRight, File, Folder, FolderOpen, Icon, type IconSource } from "./lib/icons";
 import { motionClass } from "./lib/motion";
 import { controlSize } from "./lib/sizes";
-import { joinClass, lookClasses } from "./lib/utils";
+import { inkClass, joinClass } from "./lib/utils";
 
 /** `nsh/base` Tree with row chrome and `TreeRow` by default. */
 export type TreeProps = BaseTreeProps;
@@ -90,10 +90,7 @@ export function TreeRow(props: TreeRowProps) {
         {props.entry.label}
       </Text>
       {props.detail ? (
-        <Text
-          class={lookClasses({ color: colors.faint }).class}
-          style={{ fontSize: controlSize.detail }}
-        >
+        <Text class={inkClass(colors.faint)} style={{ fontSize: controlSize.detail }}>
           {props.detail}
         </Text>
       ) : null}
@@ -202,10 +199,7 @@ function TerminalTreeRow(props: TreeRowProps) {
         {props.entry.label}
       </Text>
       {props.detail ? (
-        <Text
-          class={lookClasses({ color: colors.faint }).class}
-          style={{ marginStart: TERMINAL_GAP }}
-        >
+        <Text class={inkClass(colors.faint)} style={{ marginStart: TERMINAL_GAP }}>
           {props.detail}
         </Text>
       ) : null}

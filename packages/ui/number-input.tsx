@@ -16,7 +16,7 @@ import { fieldLook as fieldWellLook, fieldSize } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { ChevronDown, ChevronUp, Icon, Minus, Plus, type IconNode } from "./lib/icons";
 import { motionClass } from "./lib/motion";
-import { joinClass, type Live, lookClasses } from "./lib/utils";
+import { inkClass, joinClass, type Live } from "./lib/utils";
 
 /**
  * `nsh/base`'s NumberInput in the look of `numberInputClasses` / `numberInputSteps`. Every base
@@ -225,12 +225,12 @@ function numberInputText(): InputStyle {
 
 /** A number input's ink as a class, on the input's own text (`inputClass`), so an app's class restyles it. */
 function numberInputTextClass(): string {
-  return lookClasses({ color: colors.foreground }).class;
+  return inkClass(colors.foreground);
 }
 
 /** A step glyph's ink as a class, on the text. */
 function numberStepGlyphClass(): string {
-  return lookClasses({ color: colors.mutedForeground }).class;
+  return inkClass(colors.mutedForeground);
 }
 
 /** A step button's glyph: the icon in the muted text color; a terminal's text glyph. */

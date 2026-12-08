@@ -17,7 +17,7 @@ import {
 // What a list's rows look like: a row that is a control, its label and detail, and the hairline
 import { disabledStyle } from "./feedback";
 import { controlSize } from "./sizes";
-import { type Live, lookClasses, read } from "./utils";
+import { inkClass, lookClasses, read, type Live } from "./utils";
 
 const pointer = platform.desktop;
 
@@ -148,7 +148,7 @@ export function RowLabel(props: { label: string; detail?: string; strong?: boole
       }
     >
       <Text
-        class={lookClasses({ color: colors.foreground }).class}
+        class={inkClass(colors.foreground)}
         style={{
           minWidth: terminal ? LABEL_WIDTH + TERMINAL_GAP : undefined,
           // The gap is the label's own end padding, so a label longer than its column still keeps
@@ -165,7 +165,7 @@ export function RowLabel(props: { label: string; detail?: string; strong?: boole
         {/* It wraps rather than lose its end to `…`. Beside the label in a terminal:
             with less than DETAIL_WIDTH beside it, it goes under the label, as elsewhere. */}
         <Text
-          class={lookClasses({ color: colors.mutedForeground }).class}
+          class={inkClass(colors.mutedForeground)}
           style={{
             flexShrink: 1,
             ...(terminal ? { flexGrow: 1, flexBasis: DETAIL_WIDTH } : {}),

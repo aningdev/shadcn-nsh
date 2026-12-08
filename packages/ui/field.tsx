@@ -15,7 +15,7 @@ import {
   useLabelPublish,
 } from "./lib/field-state";
 import { controlSize, density, narrowWindow } from "./lib/sizes";
-import { joinClass, lookClasses } from "./lib/utils";
+import { inkClass, joinClass, lookClasses } from "./lib/utils";
 
 /**
  * How a field lays its label and its control out: `vertical` (the label over
@@ -354,11 +354,6 @@ export function FieldError(props: FieldErrorProps) {
 
 // Shared field primitives
 
-/** A text part's ink as a class, with no field state to read. */
-function inkClass(color: string): string {
-  return lookClasses({ color }).class;
-}
-
 /** The ink and fade a field family's text part wears, as classes: the danger tone when the field is
  * invalid, the part's own colour otherwise, faded to the theme's content opacity while the field is
  * disabled. A part's `Text` has no disabled state of its own (the field around it has), so the class
@@ -367,7 +362,7 @@ function fieldStateClass(color: string, state?: JoinedFieldState): string {
   const ink = state?.invalid() ? colors.destructive : color;
   const fade =
     state?.disabled() && !state.invalid() ? lookClasses(disabledStyle()).class : undefined;
-  return joinClass(lookClasses({ color: ink }).class, fade) ?? "";
+  return joinClass(inkClass(ink), fade) ?? "";
 }
 
 /** The label style a look wears, reading a wrapping field's state when there is one. */

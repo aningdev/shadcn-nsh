@@ -55,7 +55,7 @@
 
 ### Removed
 
-- **The theme package no longer exports internals nothing uses.** `MATERIAL_PRESETS`, `DEFAULT_PRESET`, `isMaterialPresetId`, `READABLE_TEXT`, `elevationScale` and `gradientCss` are module-private now, and `isDecorativeMaterial` is gone (check an id against `DECORATIVE_MATERIALS`).
+- **The theme package no longer exports internals nothing uses.** `MATERIAL_PRESETS`, `isMaterialPresetId`, `READABLE_TEXT`, `elevationScale` and `gradientCss` are module-private now, and `isDecorativeMaterial` and `DEFAULT_PRESET` (which nothing read) are gone (check an id against `DECORATIVE_MATERIALS`).
 
 ## v0.16.1 — 2026-12-04
 

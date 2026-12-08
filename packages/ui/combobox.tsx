@@ -80,7 +80,7 @@ import {
   type OpenState,
   type Slot,
 } from "./lib/state";
-import { joinClass, type Live, type LookState, lookClasses, read } from "./lib/utils";
+import { inkClass, joinClass, lookClasses, read, type Live, type LookState } from "./lib/utils";
 
 /** Why a combobox's list closed (`onOpenChange`'s `reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type ComboboxOpenChangeReason = OpenChangeReason;
@@ -829,7 +829,7 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
       // A theme that turns a field it cannot use over to its own brushes inks the input (its prompt
       // too) with them; its `color` is style, which would beat every class, so it is a class.
       if (read(o?.disabled) && feedback.disabled.replaceFace) {
-        const ink = lookClasses({ color: feedback.disabled.ink }).class;
+        const ink = inkClass(feedback.disabled.ink);
         return `${size} ${ink} placeholder:${ink}`;
       }
       return `${size} text-foreground ${prompt}`;

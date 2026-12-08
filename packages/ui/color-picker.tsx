@@ -49,7 +49,7 @@ import { Check, ChevronDown, Copy, Icon, Pipette } from "./lib/icons";
 import { cssMotion } from "./lib/motion";
 import { MenuMark, menuIndicator, PopIn, popoverSurface } from "./lib/popup";
 import { useCopied } from "./lib/state";
-import { joinClass, type Live, lookClasses, read } from "./lib/utils";
+import { inkClass, joinClass, lookClasses, read, type Live } from "./lib/utils";
 import { menuItemLabel, menuItemLook, menuItemNote, menuItemSize, menuPopup } from "./menu";
 import { Picker } from "./select";
 
@@ -310,7 +310,7 @@ export function ColorCopy(props: {
     >
       {terminal ? (
         // structural: a terminal draws its mark as text, no icons.
-        <Text class={lookClasses({ color: colors.mutedForeground }).class}>
+        <Text class={inkClass(colors.mutedForeground)}>
           {copied() ? t("ui.copied") : t("ui.copy")}
         </Text>
       ) : (
@@ -347,9 +347,7 @@ export function ColorDropper(props: {
     >
       {terminal ? (
         // structural: a terminal draws its mark as text, no icons.
-        <Text class={lookClasses({ color: colors.mutedForeground }).class}>
-          {t("ui.colorPicker.dropperShort")}
-        </Text>
+        <Text class={inkClass(colors.mutedForeground)}>{t("ui.colorPicker.dropperShort")}</Text>
       ) : (
         <Icon icon={Pipette} size={16} tint={colors.mutedForeground} />
       )}
@@ -893,7 +891,7 @@ function colorTriggerChipLook(): { class?: string; style: ViewStyle } {
 
 /** The `%` after the opacity's field: quiet text inside the well, a Cell from the number in the terminal. */
 function percentLook(): { class: string; style: TextStyle } {
-  const ink = lookClasses({ color: colors.mutedForeground }).class;
+  const ink = inkClass(colors.mutedForeground);
   if (terminal) {
     return {
       class: ink,

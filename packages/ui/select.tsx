@@ -85,7 +85,7 @@ import {
   type OpenState,
   type Slot,
 } from "./lib/state";
-import { joinClass, type Live, type LookState, lookClasses, read } from "./lib/utils";
+import { inkClass, joinClass, lookClasses, read, type Live, type LookState } from "./lib/utils";
 
 /** The root: it owns the open flag, the value and the items its parts register. */
 export type SelectProps = {
@@ -722,9 +722,7 @@ function pickerLook(o?: PickerLookOptions) {
 function pickerInk(o?: PickerLookOptions): string {
   return joinClass(
     read(o?.muted) ? "text-muted-foreground" : "text-foreground",
-    feedback.disabled.replaceFace
-      ? lookClasses({ color: feedback.disabled.ink }, "disabled").class
-      : "",
+    feedback.disabled.replaceFace ? inkClass(feedback.disabled.ink, "disabled") : "",
   );
 }
 

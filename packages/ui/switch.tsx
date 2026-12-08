@@ -24,7 +24,7 @@ import { disabledFade } from "./lib/feedback";
 import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { cssMotion } from "./lib/motion";
-import { AsText, joinClass, lookClasses, type Live, read } from "./lib/utils";
+import { AsText, inkClass, joinClass, lookClasses, read, type Live } from "./lib/utils";
 
 /**
  * A switch's size: `default` draws the theme's standard knob and track, `sm` draws the compact
@@ -122,7 +122,7 @@ export function Switch(props: SwitchProps) {
             class={joinClass(
               [
                 "group",
-                lookClasses({ color: colors.foreground }).class,
+                inkClass(colors.foreground),
                 lookClasses(ring(), "focus-visible").class,
                 lookClasses(look.disabledStyle, "disabled").class,
               ]

@@ -37,7 +37,7 @@ import {
   withoutPressTransform,
 } from "./lib/press-stretch";
 import { buttonMaterial, classCornerStyle, MaterialLayer, toolbarTrack } from "./lib/surface";
-import { joinClass, type Live, lookClasses, read } from "./lib/utils";
+import { inkClass, joinClass, lookClasses, read, type Live } from "./lib/utils";
 
 /** A toggle's size: the theme's three heights, `default` the middle (`sm` and `lg` the steps under
  * and over it). */
@@ -347,9 +347,7 @@ function toggleLook(o?: ToggleLookOptions) {
       // One ink, chosen here rather than by state classes: a disabled control's ink must beat the
       // press state's, and a `disabled:` class and a pressed one do not order against each other.
       classes.push(
-        lookClasses({
-          color: disabled ? feedback.disabled.ink : on ? onInk() : colors.mutedForeground,
-        }).class,
+        inkClass(disabled ? feedback.disabled.ink : on ? onInk() : colors.mutedForeground),
       );
       if (split) {
         // The theme's disabled face: an on toggle takes it whole, a bare one stays bare and an

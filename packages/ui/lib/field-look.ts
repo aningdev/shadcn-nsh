@@ -39,7 +39,7 @@ import {
   fieldShade,
 } from "./field-edge";
 import { cssMotion } from "./motion";
-import { type Live, lookClasses, read } from "./utils";
+import { inkClass, lookClasses, read, type Live } from "./utils";
 
 /**
  * A field's fade while it cannot be used, as a class: none where the theme turns the box over to
@@ -319,7 +319,7 @@ export function keyboardAppearance(): KeyboardAppearance {
  */
 export function fieldTextClass(o?: FieldTextOptions): string {
   const ink = o?.disabled && feedback.disabled.replaceFace ? feedback.disabled.ink : null;
-  return lookClasses({ color: ink ?? colors.foreground }).class;
+  return inkClass(ink ?? colors.foreground);
 }
 
 /**

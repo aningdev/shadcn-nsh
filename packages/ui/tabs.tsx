@@ -32,7 +32,7 @@ import { Icon, type IconSource } from "./lib/icons";
 import { motionClass } from "./lib/motion";
 import { controlSize } from "./lib/sizes";
 import { hostBackdrop } from "./lib/surface";
-import { joinClass, type Live, lookClasses, partTestID, read, tintClass } from "./lib/utils";
+import { inkClass, joinClass, lookClasses, partTestID, read, tintClass, type Live } from "./lib/utils";
 
 /** Pill track (`default`) or underlined (`line`) tab list. */
 export type TabsListVariant = "default" | "line";
@@ -351,9 +351,7 @@ export function TabTitle(props: {
     return {
       get class(): string {
         return joinClass(
-          [lookClasses(face).class, lookClasses({ color: colors.mutedForeground }).class]
-            .filter(Boolean)
-            .join(" "),
+          [lookClasses(face).class, inkClass(colors.mutedForeground)].filter(Boolean).join(" "),
           props.countClass,
         );
       },
@@ -555,8 +553,8 @@ function tabsLook(o?: TabsLookOptions) {
         get class(): string {
           return [
             lookClasses(face()).class,
-            lookClasses({ color: colors.mutedForeground }).class,
-            lookClasses({ color: colors.foreground }, "selected").class,
+            inkClass(colors.mutedForeground),
+            inkClass(colors.foreground, "selected"),
             lookClasses(disabledStyle(), "disabled").class,
           ]
             .filter(Boolean)
@@ -666,8 +664,8 @@ function underlineTabsLook(o?: { orientation?: Live<"horizontal" | "vertical"> }
         get class(): string {
           return [
             lookClasses(face()).class,
-            lookClasses({ color: colors.mutedForeground }).class,
-            lookClasses({ color: colors.brand }, "selected").class,
+            inkClass(colors.mutedForeground),
+            inkClass(colors.brand, "selected"),
             lookClasses(disabledStyle(), "disabled").class,
           ]
             .filter(Boolean)
