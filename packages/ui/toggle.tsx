@@ -326,6 +326,25 @@ export const toggleSizes: Record<ToggleSize, ToggleDimensions> = {
  */
 function toggleLook(o?: ToggleLookOptions) {
   const outline = o?.variant === "outline";
+  // The hover and press looks, split in `class` and `rest` where the toggle reads them.
+  const hover = (): ViewStyle | undefined => {
+    if (read(o?.disabled)) return undefined;
+    if (feedback.hoverOverlay > 0) {
+      return read(o?.on) ? feedback.hoverStyle("primary-foreground") : feedback.hoverStyle();
+    }
+    return read(o?.on) ? undefined : feedback.hoverStyle();
+  };
+  const active = (): ViewStyle | undefined => {
+    if (read(o?.disabled)) return undefined;
+    const pressed =
+      feedback.pressOverlay > 0
+        ? feedback.press(read(o?.on) ? "accent" : "surface", {
+            compact: true,
+            ink: read(o?.on) ? "primary-foreground" : "foreground",
+          }).activeStyle
+        : pressSink({ compact: true }).activeStyle;
+    return pressStretchOwnsPress() ? withoutPressTransform(pressed) : pressed;
+  };
   return {
     get class(): string {
       const on = !!read(o?.on);
@@ -362,6 +381,7 @@ function toggleLook(o?: ToggleLookOptions) {
             : { backgroundColor: "transparent", borderColor: "transparent", boxShadow: "none" };
         classes.push(lookClasses(replaced, "disabled").class);
       }
+      classes.push(lookClasses(hover(), "hover").class, lookClasses(active(), "active").class);
       classes.push(lookClasses(disabledFade(), "disabled").class);
       return classes.filter(Boolean).join(" ");
     },
@@ -388,22 +408,10 @@ function toggleLook(o?: ToggleLookOptions) {
       return { boxShadow: control("button").selected.style.boxShadow ?? "none" };
     },
     get hoverStyle(): ViewStyle | undefined {
-      if (read(o?.disabled)) return undefined;
-      if (feedback.hoverOverlay > 0) {
-        return read(o?.on) ? feedback.hoverStyle("primary-foreground") : feedback.hoverStyle();
-      }
-      return read(o?.on) ? undefined : feedback.hoverStyle();
+      return lookClasses(hover()).rest;
     },
     get activeStyle(): ViewStyle | undefined {
-      if (read(o?.disabled)) return undefined;
-      const pressed =
-        feedback.pressOverlay > 0
-          ? feedback.press(read(o?.on) ? "accent" : "surface", {
-              compact: true,
-              ink: read(o?.on) ? "primary-foreground" : "foreground",
-            }).activeStyle
-          : pressSink({ compact: true }).activeStyle;
-      return pressStretchOwnsPress() ? withoutPressTransform(pressed) : pressed;
+      return lookClasses(active()).rest;
     },
     get focusVisibleStyle(): ViewStyle {
       return feedback.focusRing({ offset: 1 });
