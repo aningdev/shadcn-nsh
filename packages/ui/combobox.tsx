@@ -252,7 +252,7 @@ export function ComboToggle(props: {
     <View
       testID={props.id}
       accessibilityLabel={props.label}
-      class={joinClass(toggleLook().class, props.class)}
+      class={joinClass(joinClass(toggleLook().class, splitLook(feedback.hoverStyle(), "hover").class), props.class)}
       classList={props.classList}
       style={[
         {
@@ -265,7 +265,7 @@ export function ComboToggle(props: {
         toggleLook().rest,
         props.style ?? null,
       ]}
-      hoverStyle={feedback.hoverStyle()}
+      hoverStyle={splitLook(feedback.hoverStyle()).rest}
     >
       <Chevron open={props.open} />
     </View>
@@ -769,6 +769,23 @@ const fieldMinWidth = 160; // fixed: the least width beside a row's label, in a 
  * that button, and shows the field's edge and focus line only while its input has the keys.
  */
 function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
+  // The hover fill and edge: none while the keys are in the field or the box is drawn disabled.
+  const hover = (): ViewStyle | undefined => {
+    const field = control("field");
+    const button = triggerIsButton();
+    const { hoverGround } = fieldDrawn(field);
+    if ((button || hoverGround) && read(o?.hasKeys)) return undefined;
+    if (button && !read(o?.invalid)) {
+      return read(o?.disabled) ? undefined : feedback.hoverSurface();
+    }
+    const face = hoverGround && !read(o?.disabled) ? { backgroundColor: hoverGround } : undefined;
+    const edge = read(o?.invalid)
+      ? { borderColor: colors.destructive }
+      : fieldHasUniformEdge(field)
+        ? { borderColor: colors.faint }
+        : undefined;
+    return face ? { ...face, ...edge } : edge;
+  };
   return {
     get class(): string {
       // A terminal draws the field's edge as a class already (`wellEdgeClasses`) and the rest in style.
@@ -776,6 +793,7 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
         return wellEdgeClasses({ rest: read(open) ? "border-faint" : "border-input", hover: true });
       return [
         splitLook(comboboxFrame(open, o)).class,
+        splitLook(hover(), "hover").class,
         splitLook(comboboxFocusWithin(o), "focus-within").class,
       ]
         .filter(Boolean)
@@ -807,20 +825,7 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
       };
     },
     get hoverStyle(): ViewStyle | undefined {
-      const field = control("field");
-      const button = triggerIsButton();
-      const { hoverGround } = fieldDrawn(field);
-      if ((button || hoverGround) && read(o?.hasKeys)) return undefined;
-      if (button && !read(o?.invalid)) {
-        return read(o?.disabled) ? undefined : feedback.hoverSurface();
-      }
-      const face = hoverGround && !read(o?.disabled) ? { backgroundColor: hoverGround } : undefined;
-      const edge = read(o?.invalid)
-        ? { borderColor: colors.destructive }
-        : fieldHasUniformEdge(field)
-          ? { borderColor: colors.faint }
-          : undefined;
-      return face ? { ...face, ...edge } : edge;
+      return splitLook(hover()).rest;
     },
     // The focus line's outline; its edge and face are the `focus-within:` classes.
     get focusWithinStyle(): ViewStyle | undefined {
@@ -1019,7 +1024,7 @@ function chipFrame(o?: ChipLookOptions): ViewStyle {
 
 /** A look split in two: classes on desktop and touch screens, the whole look in style in the terminal. */
 function splitLook(
-  style: ViewStyle,
+  style: ViewStyle | undefined,
   state?: LookState,
 ): { class: string; rest: ViewStyle | undefined } {
   return terminal ? { class: "", rest: style } : lookClasses(style, state);
