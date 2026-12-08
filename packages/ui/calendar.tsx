@@ -30,6 +30,7 @@ import { disabledClass } from "./lib/feedback";
 import { ChevronRight, Icon } from "./lib/icons";
 import { motionClass } from "./lib/motion";
 import { controlSize } from "./lib/sizes";
+import { joinClass, lookClasses } from "./lib/utils";
 
 /** Options of `CalendarItem`. */
 export interface CalendarItemProps {
@@ -71,7 +72,7 @@ export function Calendar(props: CalendarProps) {
       style={[calendarLook.calendar, props.style ?? null]}
       headerStyle={[calendarLook.header, props.headerStyle ?? null]}
       bodyStyle={[terminal ? null : { gap: calendarMonthGap }, props.bodyStyle ?? null]}
-      itemClass={props.itemClass ?? calendarLook.itemClass}
+      itemClass={joinClass(calendarLook.itemClass, props.itemClass)}
       renderItem={
         props.renderItem ??
         ((item: CalendarEntry) => (
@@ -241,12 +242,12 @@ function Weekday(props: { day: number }) {
   return (
     <Text
       accessibilityLabel={weekdayName(props.day)}
+      class="text-muted-foreground"
       style={{
         minWidth: calendarCell(),
         textAlign: "center",
         // density: NSH Gallery's weekday, 12.8 with a pointer and 13 on touch; no type role has either.
         fontSize: pointer ? 12.8 : 13,
-        color: colors.mutedForeground,
       }}
     >
       {weekday(props.day)}
@@ -260,9 +261,10 @@ function Weekday(props: { day: number }) {
  * takes no press.
  */
 function Arrow(props: { at: "start" | "end" }) {
+  const corner = lookClasses(rounded(cellRadius()));
   return (
     <View
-      class={`${motionClass("colors")} ${calendarQuietHover} group-disabled:bg-transparent ${disabledClass("group-disabled")}`}
+      class={`${motionClass("colors")} ${calendarQuietHover} group-disabled:bg-transparent ${disabledClass("group-disabled")} ${corner.class}`}
       // At its end of the header, which shares out what the items leave (`calendarLook.itemClass`'s `grow`).
       style={{
         width: calendarCell(),
@@ -270,7 +272,7 @@ function Arrow(props: { at: "start" | "end" }) {
         alignSelf: props.at === "start" ? "flex-start" : "flex-end",
         alignItems: "center",
         justifyContent: "center",
-        ...rounded(cellRadius()),
+        ...corner.style,
       }}
     >
       <View style={{ transform: [{ rotate: props.at === "start" ? "180deg" : "0deg" }] }}>
@@ -286,6 +288,7 @@ function Arrow(props: { at: "start" | "end" }) {
  * `primary`.
  */
 function MonthOrYear(props: { kind: "month" | "year"; value: number }) {
+  const corner = lookClasses(rounded(cellRadius()));
   return (
     <View
       style={{
@@ -296,12 +299,12 @@ function MonthOrYear(props: { kind: "month" | "year"; value: number }) {
       }}
     >
       <View
-        class={`${motionClass("colors")} ${calendarQuietHover} group-aria-selected:bg-primary ${disabledClass("group-disabled")}`}
+        class={`${motionClass("colors")} ${calendarQuietHover} group-aria-selected:bg-primary ${disabledClass("group-disabled")} ${corner.class}`}
         style={{
           height: calendarCell(),
           alignItems: "center",
           justifyContent: "center",
-          ...rounded(cellRadius()),
+          ...corner.style,
         }}
       >
         <Text
@@ -373,6 +376,17 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
   const textClass = () =>
     // A range's middle days are selected too but sit on the band, not `primary`: they keep their own ink.
     `${props.item.today ? today().ink : own()} font-normal group-aria-selected:text-primary-foreground group-data-range-middle:${props.item.today ? today().ink : own()} group-disabled:text-muted-foreground`;
+  // The band's corners and the cover's are classes, so a state class or the app's own can win; the
+  // curve stays the theme's view setting. The day's square keeps its corner in style: a continuous
+  // curve reads a radius given by a class a little differently and redraws the disc's outline.
+  const bandCorner = lookClasses({
+    borderTopStartRadius: column() === 0 ? dayRadius() : 0,
+    borderBottomStartRadius: column() === 0 ? dayRadius() : 0,
+    borderTopEndRadius: column() === 6 ? dayRadius() : 0,
+    borderBottomEndRadius: column() === 6 ? dayRadius() : 0,
+    ...cornerCurve,
+  });
+  const coverCorner = lookClasses(rounded(dayRadius()));
   return (
     <View style={{ minWidth: 0, paddingTop: weekGap }}>
       <View style={{ height: calendarCell(), alignItems: "center", justifyContent: "center" }}>
@@ -381,26 +395,21 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
             `absolute inset-y-0 start-0 end-0 hidden ${calendarQuietFill} group-data-range-middle:flex group-data-range-start:start-1/2 group-data-range-start:flex ` +
             "group-data-range-end:end-1/2 group-data-range-end:flex group-data-range-start:group-data-range-end:hidden " +
             "group-data-range-preview-middle:flex group-data-range-preview-start:start-1/2 group-data-range-preview-start:flex " +
-            "group-data-range-preview-end:end-1/2 group-data-range-preview-end:flex group-data-range-preview-start:group-data-range-preview-end:hidden"
+            "group-data-range-preview-end:end-1/2 group-data-range-preview-end:flex group-data-range-preview-start:group-data-range-preview-end:hidden " +
+            bandCorner.class
           }
-          style={{
-            borderTopStartRadius: column() === 0 ? dayRadius() : 0,
-            borderBottomStartRadius: column() === 0 ? dayRadius() : 0,
-            borderTopEndRadius: column() === 6 ? dayRadius() : 0,
-            borderBottomEndRadius: column() === 6 ? dayRadius() : 0,
-            ...cornerCurve,
-          }}
+          style={bandCorner.style}
         />
         {/* Under the end of a previewed range, the popup's own color: the band reaches the end's
             middle, as a picked end's `primary` square covers it, and the end's quiet fill (the
             pointer's, or the keyboard's tint) shows as on any other day, not on the band too. */}
         <View
-          class={
+          class={`${
             pointer
               ? "group-data-range-preview-end:bg-surface"
               : "group-data-range-preview-end:bg-card"
-          }
-          style={{ maxWidth: "100%", ...rounded(dayRadius()) }}
+          } ${coverCorner.class}`}
+          style={{ maxWidth: "100%", ...coverCorner.style }}
         >
           <View
             class={boxClass()}
@@ -409,6 +418,7 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
               maxWidth: "100%",
               // A column narrower than a cell narrows the disc with it, not into an oval.
               aspectRatio: 1,
+              // The stroke is the theme's hairline and the square's geometry: a class rounds it.
               borderWidth: stroke.control,
               ...rounded(dayRadius()),
               alignItems: "center",
