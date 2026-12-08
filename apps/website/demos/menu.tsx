@@ -161,7 +161,7 @@ function App() {
             // A phone without the platform's menu (Android) has none: there the app draws `Menu`.
             disabled={platform.os === "android"}
             items={SORTS.map((by) => ({ id: by, label: by, checked: sort() === by }))}
-            onSelect={({ id }) => choose(`system menu › ${id}`)}
+            onSelect={(id) => choose(`system menu › ${id}`)}
           >
             Sort by ▾
           </MenuButton>

@@ -21,10 +21,15 @@ import { Check, Icon, Search, type IconSource } from "./lib/icons";
 import { motionClass } from "./lib/motion";
 import { itemRadius, itemSpacing, listPadding, popupSurface, rowVerticalPad } from "./lib/popup";
 import { controlSize } from "./lib/sizes";
+import { baseChange, type ChangeDetails } from "./lib/state";
 import { joinClass, lookClasses } from "./lib/utils";
 
-/** Every prop of `nsh/base` Command. */
-export type CommandProps = BaseCommandProps;
+/** Every prop of `nsh/base` Command, its row choice in the standard's form. */
+export type CommandProps = Omit<BaseCommandProps, "onSelect"> & {
+  /** The row the user chose: its id; `details` says how (`reason: "none"`: `nsh/base` carries no
+   * reason for a choice). */
+  onSelect?: (id: string, details: ChangeDetails) => void;
+};
 
 /** A command of the palette (`items`), from `nsh/base`. */
 export type { CommandItem };
@@ -211,7 +216,7 @@ export function Command(props: CommandProps) {
       }}
       onSelect={(event) => {
         cmd()?.highlight(event.id);
-        props.onSelect?.(event);
+        props.onSelect?.(event.id, baseChange());
       }}
       class={joinClass(joinClass(commandClasses.root, overlay().class), props.class)}
       classList={props.classList}

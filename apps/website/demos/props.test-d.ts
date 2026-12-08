@@ -56,6 +56,7 @@ import type {
   EditorProps as BaseEditorProps,
   InputProps as BaseInputProps,
   LinkProps as BaseLinkProps,
+  MenuButtonProps as BaseMenuButtonProps,
   MenuItemProps as BaseMenuItemProps,
   MenuProps as BaseMenuProps,
   MenuSeparatorProps as BaseMenuSeparatorProps,
@@ -199,6 +200,7 @@ import type {
   InputGroupTextareaProps,
   InputProps,
   LinkProps,
+  MenuButtonProps,
   MenuContentProps,
   MenuItemProps,
   MenuSeparatorProps,
@@ -369,8 +371,8 @@ type _comboboxContent = Assert<
     | "value"
   >
 >;
-/** `CommandProps`. */
-type _command = Assert<KeepsBase<BaseCommandProps, CommandProps, never>>;
+/** `CommandProps` — `onSelect` reports the id, not the event. */
+type _command = Assert<KeepsBase<BaseCommandProps, CommandProps, "onSelect">>;
 /** `ContextMenuContentProps` — the root holds the trigger and the open state. */
 type _contextMenuContent = Assert<
   KeepsBase<
@@ -381,6 +383,7 @@ type _contextMenuContent = Assert<
     | "onClose"
     | "onOpen"
     | "onOpenChange"
+    | "onSelect"
     | "open"
     | "offset"
     | "margin"
@@ -456,7 +459,9 @@ type _menuContent = Assert<
   >
 >;
 /** `MenuItemProps`. */
-type _menuItem = Assert<KeepsBase<BaseMenuItemProps, MenuItemProps, never>>;
+type _menuItem = Assert<KeepsBase<BaseMenuItemProps, MenuItemProps, "onSelect">>;
+/** `MenuButtonProps` — `onSelect` reports the id, not the event. */
+type _menuButton = Assert<KeepsBase<BaseMenuButtonProps, MenuButtonProps, "onSelect">>;
 /** `MenuSeparatorProps`. */
 type _menuSeparator = Assert<KeepsBase<BaseMenuSeparatorProps, MenuSeparatorProps, never>>;
 /** `MenuSubContentProps` — the submenu root holds the trigger. */
@@ -851,6 +856,7 @@ export type {
   _richEditor,
   _input,
   _link,
+  _menuButton,
   _menuContent,
   _menuItem,
   _menuSeparator,

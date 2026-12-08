@@ -22,7 +22,7 @@ function App() {
         autoFocus
         accessibilityLabel="Commands"
         searchAccessibilityLabel="Search commands"
-        onSelect={({ id }) => chosen.set(id)}
+        onSelect={(id) => chosen.set(id)}
         onHighlightChange={({ highlighted }) => hi.set(highlighted ?? "none")}
         onQueryChange={({ query: next }) => query.set(next)}
         onCancel={() => cancel.set(cancel() + 1)}

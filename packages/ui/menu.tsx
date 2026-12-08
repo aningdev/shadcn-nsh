@@ -54,6 +54,7 @@ import {
   rowVerticalPad,
 } from "./lib/popup";
 import {
+  baseChange,
   createOpenState,
   createSlot,
   type OpenState,
@@ -181,7 +182,10 @@ export type MenuTriggerProps = Omit<ButtonProps, "children" | "size"> & {
  * `destructive` (from `nsh/base`, which also puts `data-destructive` on the row) inks the
  * label, its note and its icon in the danger tone.
  */
-export type MenuItemProps = Omit<BaseMenuItemProps, "children"> & {
+export type MenuItemProps = Omit<BaseMenuItemProps, "children" | "onSelect"> & {
+  /** The user chose the row: `details` says how (`reason: "none"`: `nsh/base` carries no reason
+   * for a choice). A row that keeps the menu open says so with `closeOnSelect={false}`. */
+  onSelect?: (details: ChangeDetails) => void;
   /** A string is the label; anything else is drawn as given. A string label is also the
    * row's name for screen readers, unless `accessibilityLabel` says otherwise. */
   children?: string | JSX.Element;
@@ -261,7 +265,10 @@ export type MenuSubContentProps = Omit<BaseSubmenuProps, "trigger" | "children" 
  * A string child is a button's label, in `buttonLook`'s look of `variant` and `size`; anything
  * else is the app's own content, drawn as given (a chip, a row of an icon and a value).
  */
-export type MenuButtonProps = Omit<BaseMenuButtonProps, "children"> & {
+export type MenuButtonProps = Omit<BaseMenuButtonProps, "children" | "onSelect"> & {
+  /** The row the user chose, from `items`: its id; `details` says how (`reason: "none"`: the
+   * platform's menu and `nsh/base` carry no reason for a choice). */
+  onSelect?: (id: string, details: ChangeDetails) => void;
   /** The look a string child wears; default `ghost`, a bare row that shows its fill under the pointer.
    * @default "ghost"
    */
@@ -458,11 +465,13 @@ export function MenuItem(props: MenuItemProps) {
     "focusStyle",
     "activeStyle",
     "disabledStyle",
+    "onSelect",
   ]);
   const look = menuItemLook({ inset: props.inset });
   return (
     <BaseMenuItem
       {...rest}
+      onSelect={() => props.onSelect?.(baseChange())}
       // Read where the item is made: an item can become checkable, and its mark follows the value.
       indicatorClass={
         props.checked != null
@@ -649,7 +658,7 @@ export function MenuSubContent(props: MenuSubContentProps) {
 
 /** Content that opens the platform's own menu: `nsh/base`'s `MenuButton`, with a string child drawn as a button. */
 export function MenuButton(props: MenuButtonProps) {
-  const [, rest] = split(props, ["variant", "size", "children"]);
+  const [, rest] = split(props, ["variant", "size", "children", "onSelect"]);
   // The host is `nsh/base`'s: it takes the presses (the system's button covers the content on
   // iOS), so a string child is drawn, not a `Button` — one pressable inside another would swallow
   // the press on a desktop, where the host itself is the pressable.
@@ -657,7 +666,7 @@ export function MenuButton(props: MenuButtonProps) {
   const options = { size: () => props.size, disabled: () => props.disabled };
   const look = buttonLook(variant, options);
   return (
-    <BaseMenuButton {...rest}>
+    <BaseMenuButton {...rest} onSelect={({ id }) => props.onSelect?.(id, baseChange())}>
       {(() => {
         // Read once, here where the content is drawn (`marker.tsx` reads in the same shape).
         const kids = props.children;

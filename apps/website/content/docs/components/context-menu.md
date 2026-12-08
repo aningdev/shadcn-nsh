@@ -81,6 +81,11 @@ Any view can be the trigger; the menu opens at the pointer on a secondary click 
 </ContextMenu>
 ```
 
+`ContextMenuContent`'s `onSelect` reports the row the system's own menu chose, from its `items`: its
+`id`, and `details` (`reason: "none"`: a platform menu carries no reason for a choice). A row is
+itself the choice, so `ContextMenuItem` and its checkable siblings report the press alone,
+`onSelect(details)`.
+
 ### Separator and a destructive item
 
 ```tsx
@@ -153,9 +158,10 @@ Row and popup looks come from Menu. Items, separators, labels and submenus are r
 
 <!-- api:ContextMenuContent -->
 
-| Prop       | Type          | Default |
-| ---------- | ------------- | ------- |
-| `children` | `JSX.Element` |         |
+| Prop       | Type                                           | Default |
+| ---------- | ---------------------------------------------- | ------- |
+| `onSelect` | `(id: string, details: ChangeDetails) => void` |         |
+| `children` | `JSX.Element`                                  |         |
 
 <!-- /api -->
 

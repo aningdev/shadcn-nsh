@@ -299,7 +299,7 @@ function Palette() {
             placeholder="Type a command or search…"
             accessibilityLabel="Commands"
             searchAccessibilityLabel="Search commands"
-            onSelect={({ id }) => run(id)}
+            onSelect={(id) => run(id)}
             onHighlightChange={({ highlighted: next }) => highlighted.set(next)}
             listClass={desktop ? "max-h-96" : "max-h-80"}
             searchPrefix={<Icon icon={Search} size={16} tint={colors.mutedForeground} />}
@@ -378,7 +378,7 @@ function MoveTo() {
         placeholder="Move to folder…"
         accessibilityLabel="Folders"
         searchAccessibilityLabel="Search folders"
-        onSelect={({ id }) => {
+        onSelect={(id) => {
           folder.set(id);
           last.set(`Moved to ${FOLDERS.find((f) => f.id === id)!.label}`);
         }}
@@ -416,7 +416,7 @@ function Files() {
         searchAccessibilityLabel="Search files"
         // The ref's methods answer once the query is applied.
         onQueryChange={async () => count.set((await palette()?.matchedCount()) ?? 0)}
-        onSelect={({ id }) => last.set(`Opened ${FILES[Number(id.slice(1))].label}`)}
+        onSelect={(id) => last.set(`Opened ${FILES[Number(id.slice(1))].label}`)}
         listClass="h-72"
         searchPrefix={<Icon icon={Search} size={16} tint={colors.mutedForeground} />}
         empty={<CommandEmpty label="No file matches" />}
@@ -480,7 +480,7 @@ function Directory() {
         placeholder="Search people…"
         accessibilityLabel="People"
         searchAccessibilityLabel="Search people"
-        onSelect={({ id }) => last.set(`Messaged ${PEOPLE[Number(id.slice(1))]}`)}
+        onSelect={(id) => last.set(`Messaged ${PEOPLE[Number(id.slice(1))]}`)}
         listClass="max-h-64"
         searchPrefix={<Icon icon={Search} size={16} tint={colors.mutedForeground} />}
         searchSuffix={

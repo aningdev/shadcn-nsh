@@ -154,7 +154,7 @@ function App() {
           { id: "share", label: "Share", items: [{ id: "mail", label: "Mail" }] },
           { id: "none", label: "None", disabled: true },
         ]}
-        onSelect={({ id }) => sort.set(id === "date" ? "Date" : id === "name" ? "Name" : id)}
+        onSelect={(id) => sort.set(id === "date" ? "Date" : id === "name" ? "Name" : id)}
         title="Arrange"
       >
         Arrange

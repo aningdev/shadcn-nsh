@@ -28,8 +28,11 @@ import { Command } from "@/components/ui/command";
 ```
 
 ```tsx
-<Command items={items} onSelect={({ id }) => {}} />
+<Command items={items} onSelect={(id) => {}} />
 ```
+
+`onSelect` reports the chosen row: its `id`, and `details` (`reason: "none"`: `nsh/base` carries no
+reason for a choice).
 
 A palette wears the overlay's body — its fill, edge, corner and material — but not its elevation
 (`surfaceBody`). Inline on a page it casts no shadow; the dialog or popover that floats it keeps the
@@ -48,7 +51,7 @@ const items: CommandItem[] = [
   { id: "settings", label: "Settings", group: "View", shortcut: "mod+comma" },
 ];
 
-<Command items={items} onSelect={({ id }) => run(id)} />;
+<Command items={items} onSelect={(id) => run(id)} />;
 ```
 
 ### Shortcut and check
@@ -74,7 +77,7 @@ after the palette has mounted. A caller's `searchBarStyle` and `searchStyle` win
   items={items}
   accessibilityLabel="Commands"
   searchAccessibilityLabel="Search commands"
-  onSelect={({ id }) => run(id)}
+  onSelect={(id) => run(id)}
 />
 ```
 
@@ -129,3 +132,13 @@ let palette: CommandRef | undefined;
 | `CommandRow`     | `entry`, `icon`, `detail`, `note` | A row's content: the icon, the label, a `note` at the end, the shortcut's keys and a check for the item in effect.                                                                                     |
 | `CommandHeading` | `group`                           | A section's heading: small capitals in the faint color.                                                                                                                                                |
 | `CommandEmpty`   | `label`                           | What the palette shows while nothing matches.                                                                                                                                                          |
+
+### Command
+
+<!-- api:Command -->
+
+| Prop       | Type                                           | Default |
+| ---------- | ---------------------------------------------- | ------- |
+| `onSelect` | `(id: string, details: ChangeDetails) => void` |         |
+
+<!-- /api -->

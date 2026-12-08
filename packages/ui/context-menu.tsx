@@ -12,6 +12,7 @@ import {
 import { type PopupPositioning } from "./lib/popup";
 import {
   createOpenState,
+  baseChange,
   createSlot,
   type OpenState,
   type Slot,
@@ -48,8 +49,12 @@ export type ContextMenuContentProps = Omit<
   | "children"
   | "offset"
   | "margin"
+  | "onSelect"
 > &
   Pick<PopupPositioning, "sideOffset" | "collisionPadding"> & {
+    /** A row the user chose, from the `items` it was given: its id; `details` says how
+     * (`reason: "none"`: `nsh/base` carries no reason for a choice). */
+    onSelect?: (id: string, details: ChangeDetails) => void;
     children?: JSX.Element;
   };
 
@@ -136,6 +141,7 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
     "popupStartingStyle",
     "sideOffset",
     "collisionPadding",
+    "onSelect",
   ]);
   const chrome = menuPopup();
   return (
@@ -147,6 +153,7 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
       offset={props.sideOffset ?? 4}
       margin={props.collisionPadding}
       onOpenChange={({ open, reason }) => ctx.setOpen(open, { reason })}
+      onSelect={({ id }) => props.onSelect?.(id, baseChange())}
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}
       onCancel={ctx.onCancel}

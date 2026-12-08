@@ -947,7 +947,7 @@ function SystemMenu(props: {
               items: [{ id: "delete", label: "Delete", icon: "trash", destructive: true }],
             },
           ]}
-          onSelect={({ id }) => {
+          onSelect={(id) => {
             if (id.startsWith("sort:")) sort.set(id.slice(5) as "Name" | "Date" | "Size");
             log(`system menu · ${id}`);
           }}
@@ -1033,7 +1033,7 @@ function SystemMenu(props: {
               items: [{ id: "delete", label: "Delete", icon: "trash", destructive: true }],
             },
           ]}
-          onSelect={({ id }) => choose(id)}
+          onSelect={(id) => choose(id)}
         >
           <MarkItem label="Starred" checked={starred()} onSelect={() => choose("star")} />
           <Item label="Share" icon={Share2} onSelect={() => choose("share")} />

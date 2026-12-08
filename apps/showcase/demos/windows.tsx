@@ -841,7 +841,7 @@ function PaletteWindow() {
         onQueryChange={({ query: next }) => query.set(next)}
         // Escape with an empty query; a click elsewhere closes the window too.
         onCancel={() => win.close()}
-        onSelect={({ id }) => run(id)}
+        onSelect={(id) => run(id)}
         autoFocus
         placeholder="Search commands…"
         accessibilityLabel="Commands"
