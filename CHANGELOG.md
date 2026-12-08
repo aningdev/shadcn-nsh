@@ -9,6 +9,8 @@
 
 ### Changed
 
+- **The docs explain every material, and a generated matrix shows which material each theme uses.** The theme page lists the four foundation materials and their presets (what each looks like, its native platform material and when it is native, its cost and its fallbacks), how to customise a material and a control lens, and the glass-edge rule. A matrix of the six themes' surface roles and control lenses is generated from their specs into `docs/theme-materials.md`, and `check:theme` fails when that page is stale.
+
 - **Mica draws no brand-colour wash.** `fluent-mica/base` and `fluent-mica/alt` laid two radial ellipses of the brand colour over their fill, which showed as a blue patch at the bottom of the WinUI 3 showcase sidebar. Real Mica takes a faint tint from the wallpaper, never a brand glow, so a mica surface is now the plain role background at its `tintAlpha`; the grain that dithered the gradient is gone with it.
 - **Glass never draws a dark edge.** The `vibrancy`, `liquid-glass` and `fluent-acrylic` presets and the decorative `liquid`, `pearl` and `obsidian` take one light hairline, `GLASS_EDGE` (white at 0.6 in light, 0.18 in dark), instead of the role border, and `check:theme` fails any theme whose glass edge, over its face, is darker than the face. The Clear Lens in dark NSH Gallery and WinUI 3 lost its thin dark rim.
 - **`liquid-glass/clear` blurs 2 points, not 4.** The plain blur's sigma is its radius in points, and 4 smeared the lens it is meant to keep clear.

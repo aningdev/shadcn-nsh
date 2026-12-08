@@ -33,6 +33,10 @@ import {
 
 <ThemeSurfaces id="apple" />
 
+## Materials
+
+Apple uses vibrancy for reading and Liquid Glass for decoration. `raised` takes `vibrancy/thin`, `overlay` and `inverse` take `vibrancy/regular`, `modal` takes `vibrancy/thick`, and `glass` takes `liquid-glass/clear` with `native: true`, so iOS and macOS 26 and later draw the system's own Liquid Glass and older systems fall back to NSH's refraction and blur. Vibrancy is the material the platform's sheets and menus use, so the panels match them.
+
 ## Design notes and trade-offs
 
 This theme maps Apple's system colors and Liquid Glass onto the shared control slots. It does not clone every UIKit or AppKit widget. The official reference is the [Apple Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/).

@@ -440,6 +440,7 @@ function main(): void {
     "### The appearance roles",
     "### The shared values",
     "## Surfaces",
+    "## Materials",
   ];
 
   /** Platform themes append one heading. The other palettes keep the shared outline only. */

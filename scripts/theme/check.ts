@@ -4,9 +4,10 @@
  * - `lint`      (role keyset, color resolution, surface/ergonomic/motion invariants)
  * - `contrast`  (`scripts/theme/contrast.ts`): WCAG 2.2 AA contrast & fill separation
  * - `semantics` (`scripts/theme/semantics.ts`): `docs/theme-values.md` is current
+ * - `materials` (`scripts/theme/materials.ts`): `docs/theme-materials.md` is current
  *
  *   bun scripts/theme/check.ts
- *   bun scripts/theme/check.ts --only build|lint|contrast|semantics
+ *   bun scripts/theme/check.ts --only build|lint|contrast|semantics|materials
  */
 import { join } from "node:path";
 
@@ -16,10 +17,11 @@ import { checkAllTokens } from "./build";
 import { resolveColour, varsOf } from "./color";
 import { checkContrast } from "./contrast";
 import { validateThemeInvariants } from "./invariants";
+import { checkMaterials } from "./materials";
 import { checkSemantics } from "./semantics";
 
-type CheckKind = "build" | "lint" | "contrast" | "semantics";
-const ALL_CHECKS: readonly CheckKind[] = ["build", "lint", "contrast", "semantics"];
+type CheckKind = "build" | "lint" | "contrast" | "semantics" | "materials";
+const ALL_CHECKS: readonly CheckKind[] = ["build", "lint", "contrast", "semantics", "materials"];
 
 const root = join(import.meta.dir, "../..");
 
@@ -70,12 +72,12 @@ function parseOnly(argv: string[]): CheckKind[] {
     .map((item) => item.trim())
     .filter(Boolean) as CheckKind[] | undefined;
   if (!selected || selected.length === 0) {
-    throw new Error("--only requires one or more of: build, lint, contrast, semantics");
+    throw new Error("--only requires one or more of: build, lint, contrast, semantics, materials");
   }
   for (const item of selected) {
     if (!ALL_CHECKS.includes(item)) {
       throw new Error(
-        `unknown --only target "${item}" (expected build, lint, contrast, or semantics)`,
+        `unknown --only target "${item}" (expected build, lint, contrast, semantics, or materials)`,
       );
     }
   }
@@ -146,6 +148,13 @@ function runContrastCheck(): string[] {
   return failures;
 }
 
+function runMaterialsCheck(): string[] {
+  const { error } = checkMaterials(root);
+  if (error) return [error];
+  console.log("docs:materials: docs/theme-materials.md is current.");
+  return [];
+}
+
 function runSemanticsCheck(): string[] {
   const { rowTotal, error } = checkSemantics(root);
   if (error) return [error];
@@ -167,6 +176,7 @@ if (import.meta.main) {
     lint: runThemeLint,
     contrast: runContrastCheck,
     semantics: runSemanticsCheck,
+    materials: runMaterialsCheck,
   };
 
   const failures = checks.flatMap((check) => runners[check]());

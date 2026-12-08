@@ -3,6 +3,8 @@ title: Theme specification
 description: One TypeScript spec is the look; theme.json and DESIGN.md are its exports, and lib/ui/theme.ts reads it for every component.
 ---
 
+import { ThemeMaterialMatrix } from "../../src/components/fd/theme-materials";
+
 The theme is the upstream gallery's: a graphite page (paper in light appearance), cards and wells, one citrus accent, compact controls with a pointer and roomier ones on a touch screen. It is **one TypeScript module** — the spec `defineTheme()` compiles — plus the module that reads it, and every component takes its colors, radii, typography, motion and depth from there. `theme.json` and `DESIGN.md` are exports of that same spec, so a theme is written once and drawn, shipped and documented from one place. No component writes a color of its own.
 
 ## Files
@@ -102,20 +104,73 @@ surface("accent").ink; // the ink that reads on it
 <View {...surface("overlay").platformProps} style={{ ...surface("overlay").style }} />
 ```
 
-The `material` is what a translucent surface is made of: `null`, or one of four foundation materials, written as a preset id (`"vibrancy/thick"`) or as a channel spec (`{ preset, backdrop, tintAlpha, sheen, grain, optics, fallbackOpacity, native }`) whose fields override the preset channel by channel.
+The `material` is what a translucent surface is made of: `null`, a foundation preset id (`"vibrancy/thick"`), or a channel spec (`{ preset, backdrop, tintAlpha, sheen, grain, optics, fallbackOpacity, native }`) whose fields override the preset channel by channel. The runtime branches on channels, never on a preset's name.
 
-| Preset family    | Presets                                           | What it is                                          |
-| ---------------- | ------------------------------------------------- | --------------------------------------------------- |
-| `vibrancy`       | `ultraThin`, `thin`, `regular`, `thick`, `chrome` | A blurred, saturated backdrop for reading panels    |
-| `liquid-glass`   | `clear`, `regular`                                | Refracting glass for a decorative layer             |
-| `fluent-acrylic` | `thin`, `regular`                                 | A blurred tint with a noise grain                   |
-| `fluent-mica`    | `base`, `alt`                                     | An opaque tint for the window's frame, with no blur |
+### Foundation materials
 
-A theme can lay these on its roles in one line with the `paradigm` axes `material` (a map from a role to a preset, `{ overlay: "vibrancy/regular", glass: "liquid-glass/clear" }`; roles it leaves out keep the base theme's surface) and `physics` (`plain`, `droplet`, `smooth` or `settled`: the spring, the press and the popup entry, apart from the paint). `FOUNDATIONS["liquid-glass"]` is the matching pair of a built-in family, so `paradigm: { ...FOUNDATIONS["liquid-glass"] }` takes both. Each of the four physics has one damping ratio (0.73, 0.93, 1.02), so a theme's motion does not scatter.
+Four foundations, each with its presets, are the whole set a theme draws translucent surfaces with. They are data in `packages/theme/materials.ts`:
 
-Where the GPU or the blur is missing the compiler falls back by fixed tiers, and a component never branches: without a GPU a preset draws its CSS channels; where the OS cannot blur (Android, unknown) the fill rises to `fallbackOpacity`; reduced motion keeps the static shaders but stops the refraction's bend and dispersion. `docs/theme.md` in the repository lists the tiers.
+| Preset                                                     | What it looks like                                                                                                                                               | Native                                                                                                                                                        | Cost and fallback                                                                                                                             |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `vibrancy/ultraThin`, `thin`, `regular`, `thick`, `chrome` | A blurred, saturated pane for reading: blur 12 to 40 points, saturation 1.6 to 1.9, a faint grain, a lit top edge and a tint of 0.3 to 0.8                       | On iOS always, by tier: the system `backdropMaterial` of the same name. On macOS with `native: true`: an `NSVisualEffectView` popover material                | One CSS `backdropFilter`. Fallback opacity 0.8 to 0.94, rising with the tier                                                                  |
+| `liquid-glass/clear`, `regular`                            | Refracting glass for a layer over a photo or a video: an exact blur of 2 points (`clear`) or 12 (`regular`), saturation 1.4 to 1.6, and the GPU bezel refraction | With `native: true`, the `glassEffect` of macOS 26 and iOS 26 in the `clear` or `regular` style. Without it, NSH draws the refraction and the CSS blur itself | The `optics` shader, then CSS. Fallback opacity 0.75 (`clear`) or 0.8 (`regular`). `clear` is not readable: use it over media, never for text |
+| `fluent-acrylic/thin`, `regular`                           | A blurred tint with a noise grain: blur 20 (`thin`) or 30 points (`regular`), saturation 1.25                                                                    | With `native: true`, Windows 11's system acrylic (`windows: blur`). Without it, CSS                                                                           | CSS blur and grain. Fallback opacity 0.8 to 0.96                                                                                              |
+| `fluent-mica/base`, `alt`                                  | An opaque tint of the surface, no blur                                                                                                                           | None on the face. Mica is the window's own backdrop, set once by the app (`<Window backdrop>`, or `"window"` in `nsh.json`)                                   | Nothing to pay: the fill is the role's background at `tintAlpha` (0.8 to 0.95)                                                                |
 
-A `texture` (`paper-grain`, `specular-rim`) is paint on a surface, not a material. A control slot that takes a face can borrow a surface's material by naming the surface: `{ surface: "glass" }`. A reading panel (`overlay`, `modal`, `inverse`) keeps a `fallbackOpacity` of at least 0.75 and never uses `liquid-glass` `clear`.
+Each preset also carries a `readable` flag, computed for each appearance (`presetReadability(id, mode)`, printed by `bun run theme:contrast`). A preset is readable when its ink passes 4.5:1 over the fallback fill and over the live fill, or when its blur is at least 12 points.
+
+**What a material costs.** The blur is the CSS `backdropFilter` the view already draws: one live blur per translucent surface, so a material never sits on another blur. The GPU runs for two channels only: `optics` (liquid-glass refraction) and `grain` (vibrancy and acrylic). Shadows are always CSS `boxShadow`.
+
+**When the platform cannot give the look.** The compiler picks one of fixed tiers, and components never branch:
+
+- **No GPU:** the material paints its CSS channels (blur, tint, edge, sheen). No shader runs.
+- **No blur** (Android, or an unknown OS): there is no `backdropFilter`, and the fill rises to `fallbackOpacity`, which is set so the text still reads.
+- **Reduced motion:** the static shaders stay, so the material keeps its blur and highlight. Only the refraction's bend and dispersion are turned off.
+- **Native:** where the platform draws the material itself (above), NSH hands it over and does not paint the channels the platform owns.
+
+**Which role may wear which material.** `glass` is the only role that takes `liquid-glass/clear`. The reading roles (`overlay`, `modal`, `inverse`) take a readable material with a `fallbackOpacity` of at least 0.75. `chrome` takes a diffuse `vibrancy` or `fluent-mica`, because a floating panel never stacks a second blur on the window frame. `inset` (a field, a track) takes no material. The matrix below shows what each theme chose.
+
+### Customising a material
+
+A theme can lay materials on its roles in one line, with the `paradigm` axis `material` (a map from role to preset; roles left out keep the base theme's surface). A built-in family's material and physics come together as `FOUNDATIONS`:
+
+```ts
+// one family, with its physics
+paradigm: { ...FOUNDATIONS["vibrancy"] },
+
+// or a role map, roles not named keep the base theme's surface
+paradigm: { material: { overlay: "vibrancy/regular", glass: "liquid-glass/clear" } },
+```
+
+For one surface, write the preset id, or a channel spec that starts from the preset and overrides the channels it names. A surface may split `material` into `light` and `dark`:
+
+```ts
+surfaces: {
+  overlay: { material: { preset: "vibrancy/thick", tintAlpha: 0.9, fallbackOpacity: 0.92 } },
+  glass: { material: { light: "liquid-glass/clear", dark: "liquid-glass/regular" } },
+},
+```
+
+A control face can borrow a surface's whole face, material included, by naming the role. The slot then follows that role, so one change to the surface changes every control that borrows it:
+
+```ts
+controls: {
+  button: { secondary: { face: { surface: "glass" } } }, // a secondary button is a lens
+  slider: { knob: { background: { surface: "glass" } } }, // so is a slider's knob
+},
+```
+
+**The glass edge is a light hairline, never a dark one.** A translucent surface (a material with a blur, a `backdropFilter`, or a reading role whose fill alpha is below 1) draws no dark border. Its edge is a line of light, `GLASS_EDGE`: white at 0.6 in light and 0.18 in dark. The presets with a glass look take it as their `edge`, and a material's edge beats the role's border, so glass written with a material needs no `border`. A glass role without a material takes it as its `border`. `bun run check:theme` fails any theme whose glass edge is darker than the glass over pure black or pure white.
+
+### Which theme uses which material
+
+The matrix is generated from the six theme specs (`scripts/theme/materials-matrix.ts`), not written by hand. Each cell is the preset a role draws in that theme, `—` for no material, and `· native` where the platform draws it. `bun run docs:materials` writes the same table to `docs/theme-materials.md`, and `bun run check:theme` fails when that page is stale.
+
+<ThemeMaterialMatrix />
+
+Nothing in NSH Gallery, shadcn/ui or Material draws a material on a surface: their translucent roles are plain fills and edges. Solid Glass draws Liquid Glass on its overlays and its `glass` lens, and Apple draws vibrancy on its reading roles, with Liquid Glass native on `glass`. WinUI 3 draws acrylic on its transient surfaces and mica on its `chrome`.
+
+A `texture` (`paper-grain`, `specular-rim`) is paint on a surface, not a material. A reading panel (`overlay`, `modal`, `inverse`) keeps a `fallbackOpacity` of at least 0.75 and never uses `liquid-glass` `clear`; `check:theme` enforces both.
 
 ### Decorative materials
 

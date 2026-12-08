@@ -33,6 +33,10 @@ import {
 
 <ThemeSurfaces id="winui" />
 
+## Materials
+
+WinUI 3 uses Acrylic for transient surfaces and Mica for the window's frame. `overlay`, `modal` and `inverse` take `fluent-acrylic/regular` (a blurred tint with a noise grain), `glass` takes `fluent-acrylic/thin`, and `chrome` takes `fluent-mica/base`, an opaque tint with no blur. The window's own Mica is the app shell's backdrop (`<Window backdrop>`), so it shows through the translucent surfaces. Acrylic could be the system's own on Windows 11 with `native: true`; this theme leaves it to NSH's blur, so the look matches on every platform.
+
 ## Design notes and trade-offs
 
 This theme maps Fluent 2 and WinUI 3 onto the shared control slots: Accent blue, 4- and 8-point circular corners, in-app Acrylic, and decelerating motion. It does not clone every WinUI control. The official reference is [Windows App Design](https://learn.microsoft.com/windows/apps/design/).

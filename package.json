@@ -17,6 +17,7 @@
     "docs:demos": "bun apps/website/scripts/build-demos.ts",
     "docs:components": "bun apps/website/scripts/build-components.ts && vp fmt apps/website/src/lib/components.generated.ts",
     "docs:semantics": "bun scripts/theme/semantics.ts",
+    "docs:materials": "bun scripts/theme/materials.ts",
     "docs:api": "bun scripts/docs/api.ts",
     "check:pages": "bun apps/website/scripts/check-pages.ts",
     "check:api": "bun scripts/docs/api.ts --check",
