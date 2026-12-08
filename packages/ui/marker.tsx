@@ -7,7 +7,7 @@ import { announce, context, effect, platform, split, Text, View } from "nsh";
 import { colors, controlHeight, metrics, stroke, terminal } from "../theme";
 import { Icon, type IconSource } from "./lib/icons";
 import { density } from "./lib/sizes";
-import { AsText } from "./lib/utils";
+import { AsText, joinClass, lookClasses } from "./lib/utils";
 
 /** A marker's layout: `default`, an inline line; `border`, the same line with a rule under it
  * (a row boundary); `separator`, the label between two rules (a date, a section break). */
@@ -57,26 +57,32 @@ export function Marker(props: MarkerProps) {
   const variant = () => props.variant ?? "default";
   const interactive = () => props.onPress !== undefined;
   const [, rest] = split(props, ["variant", "children", "class", "classList", "style"]);
+  const root = () => lookClasses(markerLook.root(variant()));
+  const rule = () => lookClasses(markerLook.rule);
+  const content = () => lookClasses(markerLook.content(variant()));
   return (
     <MarkerContext.Provider value={{ variant, interactive }}>
       <View
         {...rest}
-        class={props.class}
+        class={joinClass(root().class, props.class)}
         classList={props.classList}
         style={[
+          root().style,
           markerLook.root(variant()),
           interactive() ? markerLook.pressable : null,
           props.style ?? null,
         ]}
       >
         <If when={variant() === "separator"}>
-          <View style={markerLook.rule} />
+          <View class={rule().class} style={rule().style} />
         </If>
         {/* Read once, where the children go: what they build sees the marker's variant only
             inside its provider. */}
-        <AsText style={markerLook.content(variant())}>{props.children}</AsText>
+        <AsText class={content().class} style={content().style}>
+          {props.children}
+        </AsText>
         <If when={variant() === "separator"}>
-          <View style={markerLook.rule} />
+          <View class={rule().class} style={rule().style} />
         </If>
       </View>
     </MarkerContext.Provider>
@@ -121,13 +127,14 @@ export function MarkerContent(props: MarkerContentProps) {
     announce(next);
   });
   const [, rest] = split(props, ["children", "announce", "class", "classList", "style"]);
+  const content = () => lookClasses(markerLook.content(variant()));
   return (
     <Text
       {...rest}
-      class={props.class}
+      class={joinClass(content().class, props.class)}
       classList={props.classList}
       style={[
-        markerLook.content(variant()),
+        content().style,
         interactive() ? { textDecorationLine: "underline" } : null,
         props.style ?? null,
       ]}

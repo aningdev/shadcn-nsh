@@ -7,7 +7,7 @@ import { context, platform, split, token, View } from "nsh";
 import { colors, font } from "../theme";
 import { Avatar, type AvatarProps } from "./avatar";
 import { density } from "./lib/sizes";
-import { AsText } from "./lib/utils";
+import { AsText, joinClass, lookClasses } from "./lib/utils";
 
 /** Which side of the conversation a message sits on: `start` (what came in), `end` (what you send). */
 export type MessageAlign = "start" | "end";
@@ -112,26 +112,28 @@ export function MessageAvatar(props: MessageAvatarProps) {
       "classList",
       "style",
     ]);
+    const slot = () => lookClasses(messageLook.avatarSlot);
     return (
       <View
         {...rest}
-        class={props.class}
+        class={joinClass(slot().class, props.class)}
         classList={props.classList}
         // Avatar takes `null` to clear the label; a view takes a string or nothing.
         accessibilityLabel={props.accessibilityLabel ?? undefined}
-        style={[messageLook.avatarSlot, props.style ?? null]}
+        style={[slot().style, props.style ?? null]}
       >
         {kids}
       </View>
     );
   }
   const [, rest] = split(props, ["children", "class", "classList", "style"]);
+  const box = () => lookClasses(messageLook.avatar);
   return (
     <Avatar
       {...rest}
-      class={props.class}
+      class={joinClass(box().class, props.class)}
       classList={props.classList}
-      style={[messageLook.avatar, props.style ?? null]}
+      style={[box().style, props.style ?? null]}
     />
   );
 }
@@ -155,6 +157,7 @@ export function MessageContent(props: MessageContentProps) {
 /** Who sent the message, above the turn, at the start of the row. */
 export function MessageHeader(props: MessageHeaderProps) {
   const [, rest] = split(props, ["children", "class", "classList", "style"]);
+  const text = () => lookClasses(messageLook.headerText);
   return (
     <View
       {...rest}
@@ -163,7 +166,9 @@ export function MessageHeader(props: MessageHeaderProps) {
       // Who sent it and when: metadata, out of the turn's selection.
       style={[messageLook.header, messageLook.chrome, props.style ?? null]}
     >
-      <AsText style={messageLook.headerText}>{props.children}</AsText>
+      <AsText class={text().class} style={text().style}>
+        {props.children}
+      </AsText>
     </View>
   );
 }
@@ -173,6 +178,7 @@ export function MessageHeader(props: MessageHeaderProps) {
 export function MessageFooter(props: MessageFooterProps) {
   const align = (): MessageAlign => MessageContext()?.() ?? "start";
   const [, rest] = split(props, ["children", "class", "classList", "style"]);
+  const text = () => lookClasses(messageLook.footerText);
   return (
     <View
       {...rest}
@@ -181,7 +187,9 @@ export function MessageFooter(props: MessageFooterProps) {
       // A delivery status or a row of actions: chrome, out of the turn's selection.
       style={[messageLook.footer(align()), messageLook.chrome, props.style ?? null]}
     >
-      <AsText style={messageLook.footerText}>{props.children}</AsText>
+      <AsText class={text().class} style={text().style}>
+        {props.children}
+      </AsText>
     </View>
   );
 }

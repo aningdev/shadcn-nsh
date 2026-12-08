@@ -19,6 +19,7 @@ import {
   font,
 } from "../theme";
 import { hostBackdrop } from "./lib/surface";
+import { joinClass, lookClasses } from "./lib/utils";
 
 // Every mark, so a chart asks one module for its parts and their look.
 export {
@@ -104,10 +105,10 @@ export function Legend(props: {
       <If when={!terminal}>
         <View style={{ width: 9, height: 9, borderRadius: 2.5, backgroundColor: props.color }} />
       </If>
-      <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
+      <Text class="text-muted-foreground" style={{ fontSize: 13 }}>
         {props.label}
         <If when={props.value}>
-          <Text style={{ color: colors.foreground, fontVariant: ["tabular-nums"] }}>
+          <Text class="text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
             {" "}
             {props.value}
           </Text>
@@ -182,10 +183,14 @@ export const plotReference = (color?: string) => ({
  * the width of a bar's band, over bars.
  */
 function plotCrossLine(o?: { band?: boolean }) {
+  const look = () =>
+    lookClasses({ backgroundColor: alpha(colors.foreground, o?.band ? 0.05 : 0.22) });
   return {
-    crossLineClass: o?.band ? "w-full h-full" : "w-px h-full",
-    get crossLineStyle(): ViewStyle {
-      return { backgroundColor: alpha(colors.foreground, o?.band ? 0.05 : 0.22) };
+    get crossLineClass(): string {
+      return joinClass(o?.band ? "w-full h-full" : "w-px h-full", look().class);
+    },
+    get crossLineStyle(): ViewStyle | undefined {
+      return look().style;
     },
   };
 }
