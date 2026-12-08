@@ -225,6 +225,12 @@ interface TooltipLookOptions {
  * the theme's control corners (`radius-md`); `rich`: a column, 10 points of padding, the
  * theme's container corners (`radius-lg`).
  * Its text takes `tooltipLabel()`, its heading `tooltipTitle()`, a shortcut or a note `tooltipNote()`.
+ *
+ * The colours stay in the style, as getters, unlike the other overlays' looks: `nsh/base` draws a
+ * tooltip's content once and does not render it again, so a colour baked into a class would never
+ * follow a theme switch; a style is read again on every draw. What a class states here is the
+ * layout and the corner token, which resolve against the theme under the pointer themselves. An
+ * app restyles a bubble's colours with `style`, which comes after this one.
  */
 function tooltipLook(o?: TooltipLookOptions) {
   return {
