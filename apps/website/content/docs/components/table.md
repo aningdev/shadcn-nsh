@@ -73,7 +73,10 @@ Table
 
 ### Selected row
 
-`TableRow` accepts `selected` for the `rowSelected` fill.
+`TableRow` accepts `selected`: the row reports `selected: true` to accessibility, and the
+`rowSelected` fill is its `selected:` class. An app restyles it with the same state —
+`<TableRow selected class="selected:bg-destructive">` — and an unselected row is left alone. A plain
+`class` does not paint a selected row: the state variant wins over it.
 
 ### String children
 
@@ -87,7 +90,7 @@ Table
 | `TableHeader`  | base props                     | The header band                                                        |
 | `TableBody`    | base props                     | The body group                                                         |
 | `TableFooter`  | base props                     | The footer band, a hairline above                                      |
-| `TableRow`     | base props, `selected`         | A row with a hairline above; `selected` fills it with the primary tint |
+| `TableRow`     | base props, `selected`         | A row with a hairline above; `selected` marks it selected and fills it |
 | `TableHead`    | `children` (string or element) | A column's header cell; a string is drawn in the quiet header text     |
 | `TableCell`    | `children`                     | A body or footer cell; a string is drawn in the body text              |
 | `TableCaption` | `children`                     | The caption under the rows; a string is drawn muted                    |
