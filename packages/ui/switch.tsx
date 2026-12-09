@@ -239,12 +239,12 @@ interface ResolvedSwitchGeometry extends SwitchGeometry {
   readonly onBorder: number;
   readonly onThumbWidth: number;
   readonly onThumbHeight: number;
-  readonly thumbPressedWidth: number;
-  readonly thumbPressedHeight: number;
+  readonly thumbPressWidth: number;
+  readonly thumbPressHeight: number;
   readonly thumbHoverWidth: number;
   readonly thumbHoverHeight: number;
   /** The thumb's opacity while held (1: it stays opaque). */
-  readonly thumbPressedOpacity: number;
+  readonly thumbPressOpacity: number;
 }
 
 /**
@@ -272,11 +272,11 @@ function geometry(size: SwitchSize): ResolvedSwitchGeometry {
     onBorder: look.edge.on,
     onThumbWidth: look.thumbOnWidth * ratioW,
     onThumbHeight: look.thumbOnHeight * ratioH,
-    thumbPressedWidth: look.thumbPressedWidth * ratioW,
-    thumbPressedHeight: look.thumbPressedHeight * ratioH,
+    thumbPressWidth: look.thumbPressWidth * ratioW,
+    thumbPressHeight: look.thumbPressHeight * ratioH,
     thumbHoverWidth: look.thumbHoverWidth * ratioW,
     thumbHoverHeight: look.thumbHoverHeight * ratioH,
-    thumbPressedOpacity: look.thumbPressedOpacity,
+    thumbPressOpacity: look.thumbPressOpacity,
   };
 }
 
@@ -299,7 +299,7 @@ function thumbLook(on: boolean): ViewStyle {
  * The thumb's feedback, as classes: the thumb's box never takes a new size, so the open state, the
  * pointer over the switch and a press scale it about its centre — built from the geometry, so a
  * family that brings a recipe and the library's circle take the same path. A size the theme leaves
- * at rest writes no class. A held thumb may also turn clear (`pressedOpacity`), the lift of a
+ * at rest writes no class. A held thumb may also turn clear (`pressOpacity`), the lift of a
  * Liquid Glass thumb.
  * A press never moves the thumb off its place: on a desktop the press's `active:` ends a frame or
  * more before the new value arrives, so a thumb that reached toward the track's centre would spring
@@ -323,8 +323,8 @@ function thumbFeedbackClasses(g: ResolvedSwitchGeometry, disabled: boolean): str
     ? []
     : [
         ...under("group-hover", scale(g.thumbHoverWidth, g.thumbHoverHeight)),
-        ...under("active", scale(g.thumbPressedWidth, g.thumbPressedHeight)),
-        ...(g.thumbPressedOpacity === 1 ? [] : [`active:opacity-[${g.thumbPressedOpacity}]`]),
+        ...under("active", scale(g.thumbPressWidth, g.thumbPressHeight)),
+        ...(g.thumbPressOpacity === 1 ? [] : [`active:opacity-[${g.thumbPressOpacity}]`]),
       ];
   return [...under("checked", scale(g.onThumbWidth, g.onThumbHeight)), ...live];
 }
@@ -524,10 +524,10 @@ function terminalGeometry(): ResolvedSwitchGeometry {
     onBorder: 1,
     onThumbWidth: TERMINAL_ROW,
     onThumbHeight: TERMINAL_ROW,
-    thumbPressedWidth: TERMINAL_ROW,
-    thumbPressedHeight: TERMINAL_ROW,
+    thumbPressWidth: TERMINAL_ROW,
+    thumbPressHeight: TERMINAL_ROW,
     thumbHoverWidth: TERMINAL_ROW,
     thumbHoverHeight: TERMINAL_ROW,
-    thumbPressedOpacity: 1,
+    thumbPressOpacity: 1,
   };
 }

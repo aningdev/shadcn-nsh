@@ -495,7 +495,7 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     expect(off1.backgroundImage).toContain("linear-gradient");
     expect(on1.backgroundImage).toBe("none");
 
-    // Theme with checkedBackground/checkedBorder returns distinct precomputed off/on styles
+    // A theme with `thumb.checked.face` / `.edge` returns distinct precomputed off/on styles
     selectTheme(winui);
     const winSw = control("switch");
     expect(winSw.thumbStyle(false)).toBe(winSw.thumbStyle(false));

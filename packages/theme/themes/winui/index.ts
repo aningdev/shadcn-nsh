@@ -340,15 +340,15 @@ export const winui = defineTheme({
     field: {
       trigger: "button",
       // TextBox: ControlFillColorDefault, Secondary under the pointer, InputActive with the keys.
-      ground: controlFill,
+      face: controlFill,
       // TextBox draws no inner shadow.
       shade: "none",
-      hover: { ground: { light: "oklch(0.98211 0 0 / 0.502)", dark: "oklch(1 0 0 / 0.082)" } },
+      hover: { face: { light: "oklch(0.98211 0 0 / 0.502)", dark: "oklch(1 0 0 / 0.082)" } },
       edge: { color: "line" },
       focus: {
         line: true,
         width: 2,
-        ground: { light: "oklch(1 0 0)", dark: "oklch(0.235 0 0 / 0.702)" },
+        face: { light: "oklch(1 0 0)", dark: "oklch(0.235 0 0 / 0.702)" },
       },
     },
     choice: {
@@ -360,7 +360,7 @@ export const winui = defineTheme({
       shade: "none",
       edge: { color: "input", disabled: "input" },
       checked: { face: "primary" },
-      radioChecked: { face: "primary" },
+      radio: { checked: { face: "primary" } },
     },
     // RadioButton_themeresources.xaml: a 20 / 24 ring leaves its CheckGlyph 12 / 14 / 10 inside a
     // 4 / 3 / 5 ring (5 / 4 / 6 on a touch screen); the Slider thumb's 20 / 26 disc leaves the same
@@ -378,9 +378,9 @@ export const winui = defineTheme({
       color: "primary",
     },
     switch: {
-      track: { pointer: [40, 20], touch: [44, 22] },
+      size: { pointer: [40, 20], touch: [44, 22] },
       small: {
-        track: { pointer: [32, 16], touch: [36, 18] },
+        size: { pointer: [32, 16], touch: [36, 18] },
         thumb: { pointer: 10, touch: 12 },
       },
       edge: { on: 0, color: "input" },
@@ -388,13 +388,12 @@ export const winui = defineTheme({
         size: { pointer: 12, touch: 14 },
         // `ToggleSwitch_themeresources.xaml`: the thumb is 12, 14 under the pointer, 17 × 14 pressed.
         hover: { pointer: 14, touch: 16 },
-        pressed: { pointer: [17, 14], touch: [20, 16] },
-        background: { light: "muted-foreground", dark: "muted-foreground" },
+        press: { pointer: [17, 14], touch: [20, 16] },
+        face: { light: "muted-foreground", dark: "muted-foreground" },
         gradient: null,
-        border: "transparent",
+        edge: "transparent",
         shadow: null,
-        checkedBackground: "primary-foreground",
-        checkedBorder: "transparent",
+        checked: { face: "primary-foreground", edge: "transparent" },
       },
     },
     track: {
@@ -403,7 +402,7 @@ export const winui = defineTheme({
       edge: { color: "none" },
     },
     slider: {
-      track: { pointer: 4, touch: 6 },
+      height: { pointer: 4, touch: 6 },
       band: { pointer: 32, touch: 36 },
       thumb: {
         // `Slider_themeresources.xaml`: the thumb's slot is 18, but its Border has Margin -2, so the
@@ -411,12 +410,12 @@ export const winui = defineTheme({
         // 22 all told, a 1 + 4 ring around the 12 dot as WinUI's. It stays put while pointer-over
         // and pressed change the inner dot (12 / 14 / 10).
         size: { pointer: 20, touch: 26 },
-        pressed: "same",
+        dragging: "same",
         // ControlSolidFillColorDefault: light #FFFFFF, dark #454545.
-        background: { dark: "oklch(0.39042 0 0)" },
+        face: { dark: "oklch(0.39042 0 0)" },
         gradient: null,
         // The raised control's bevel, the same edge a WinUI button uses for ControlElevationBorder.
-        border: { light: "oklch(0 0 0 / 0.059)", dark: "oklch(1 0 0 / 0.071)" },
+        edge: { light: "oklch(0 0 0 / 0.059)", dark: "oklch(1 0 0 / 0.071)" },
         shadow: null,
       },
     },
@@ -427,7 +426,7 @@ export const winui = defineTheme({
     list: { item: { highlight: subtleFill, hover: subtleFill, edge: "none" } },
     tabs: {
       track: {
-        edge: "line",
+        edge: { color: "line" },
         corner: "control",
       },
       indicator: {

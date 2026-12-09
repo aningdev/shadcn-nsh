@@ -269,14 +269,14 @@ export const apple = defineTheme({
         lg: { pointer: "full", touch: "full" },
       },
       // On is the system blue with white, as NSSegmentedControl and a toolbar's selected tool draw it.
-      selected: { face: "primary" },
+      pressed: { face: "primary" },
       secondary: { face: "surface", edge: "none" },
       destructive: { edge: "none" },
       shade: "none",
     },
     badge: { corner: "full", field: { corner: "full" } },
     field: {
-      ground: { dark: "surface" },
+      face: { dark: "surface" },
       edge: {
         color: { light: "border", dark: "input" },
         bottom: { light: "border", dark: "input" },
@@ -291,23 +291,22 @@ export const apple = defineTheme({
       edge: { color: "none", disabled: "none" },
     },
     switch: {
-      track: { pointer: [54, 24], touch: [63, 28] },
+      size: { pointer: [54, 24], touch: [63, 28] },
       trackOffFace: { light: "oklch(0.928 0.004 286.3)", dark: { surface: "inset" } },
       small: {
-        track: { pointer: [40, 18], touch: [48, 22] },
+        size: { pointer: [40, 18], touch: [48, 22] },
         thumb: { pointer: [23, 14], touch: [28, 18] },
       },
       edge: { off: 0, on: 0, color: "none" },
       thumb: {
         size: { pointer: [31, 20], touch: [37, 24] },
         // Liquid Glass: a held thumb lifts out of the track, about a third larger, and turns clear.
-        pressed: { pointer: [41, 27], touch: [49, 32] },
-        pressedOpacity: 0.5,
-        background: "primary-foreground",
+        press: { pointer: [41, 27], touch: [49, 32] },
+        pressOpacity: 0.5,
+        face: "primary-foreground",
         gradient: null,
-        border: "transparent",
-        checkedBackground: "primary-foreground",
-        checkedBorder: "transparent",
+        edge: "transparent",
+        checked: { face: "primary-foreground", edge: "transparent" },
       },
     },
     track: {
@@ -316,15 +315,15 @@ export const apple = defineTheme({
       edge: { color: "none" },
     },
     slider: {
-      track: { pointer: 4, touch: 6 },
+      height: { pointer: 4, touch: 6 },
       band: { pointer: 24 },
       thumb: {
         size: { pointer: [20, 16], touch: [37, 24] },
-        pressed: { pointer: [27, 21], touch: [49, 32] },
-        pressedOpacity: 0.5,
-        background: "primary-foreground",
+        dragging: { pointer: [27, 21], touch: [49, 32] },
+        draggingOpacity: 0.5,
+        face: "primary-foreground",
         gradient: null,
-        border: "border",
+        edge: "border",
       },
     },
     progress: { height: 8 },
@@ -339,7 +338,7 @@ export const apple = defineTheme({
           light: "oklch(0.56919 0.01523 285.906 / 0.12)",
           dark: "oklch(0.56919 0.01523 285.906 / 0.24)",
         },
-        edge: "none",
+        edge: { color: "none" },
       },
       // UISegmentedControl's selected title is semibold; NSSegmentedControl keeps it regular.
       selectedWeight: { pointer: 400, touch: 600 },

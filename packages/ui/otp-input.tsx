@@ -164,10 +164,10 @@ function otpCellLook(o?: OtpCellOptions) {
           ) ?? ""
         );
       }
-      const ground = lookClasses({ backgroundColor: control("field").ground }).class;
+      const face = lookClasses({ backgroundColor: control("field").face }).class;
       if (read(o?.invalid)) {
         const drawn = fieldDrawn(control("field"));
-        return `${cells} items-center justify-center ${fieldCornerClass(drawn)} font-semibold text-foreground ${ground} ${fieldEdgeClass(drawn)} ${wellEdgeClasses({ rest: "border-destructive", invalid: true })} ${fieldDisabledClass()}`;
+        return `${cells} items-center justify-center ${fieldCornerClass(drawn)} font-semibold text-foreground ${face} ${fieldEdgeClass(drawn)} ${wellEdgeClasses({ rest: "border-destructive", invalid: true })} ${fieldDisabledClass()}`;
       }
       const field = fieldDrawn(control("field"));
       // A line under a cell whose sides are drawn would meet them in another color, which breaks
@@ -182,7 +182,7 @@ function otpCellLook(o?: OtpCellOptions) {
       const tinted = tone
         ? `${lookClasses({ backgroundColor: toneTint(tone) }).class} ${lookClasses({ borderColor: toneColor(tone) }).class}`
         : "";
-      return `${cells} items-center justify-center ${fieldCornerClass(field)} font-semibold text-foreground ${ground} ${fieldEdgeClass(field)} border-line data-filled:border-input ${filledFocus} ${tinted} ${fieldDisabledClass()} ${wellEdgeClasses({ rest: "", focus: "focus" })}`;
+      return `${cells} items-center justify-center ${fieldCornerClass(field)} font-semibold text-foreground ${face} ${fieldEdgeClass(field)} border-line data-filled:border-input ${filledFocus} ${tinted} ${fieldDisabledClass()} ${wellEdgeClasses({ rest: "", focus: "focus" })}`;
     },
     /** The shade the theme lays on the ground: a shadow, which stays style. */
     get cellStyle(): ViewStyle {

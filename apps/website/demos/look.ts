@@ -162,8 +162,8 @@ function fieldDrawn(field: FieldLook): FieldLook {
     bottomRadius: shape.control,
     sideColor: colors.input,
     bottomColor: colors.input,
-    hoverGround: null,
-    focusGround: null,
+    hoverFace: null,
+    focusFace: null,
   };
 }
 

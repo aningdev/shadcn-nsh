@@ -322,8 +322,8 @@ export const toggleSizes: Record<ToggleSize, ToggleDimensions> = {
  * and `lg` its steps under and over), padded at its sides when it carries text, its corners a
  * quarter of its side; a hit slop makes a touch target 44 points. Off, a default toggle is bare
  * and an `outline` sits on a field's edge; on (`aria-pressed:`), it takes the chosen ground
- * (`control("button").selected.style`, the accent unless a theme says otherwise) and its ink
- * (`control("button").selected.ink`), a fill that stands off its surface in both appearances,
+ * (`control("button").pressed.style`, the accent unless a theme says otherwise) and its ink
+ * (`control("button").pressed.ink`), a fill that stands off its surface in both appearances,
  * further than the hover's whisper of the text color. Pressed it sinks by `press.compactScale`
  * (none with reduced motion). Keyboard focus: `feedback.focusRing({ offset: 1 })`. Disabled: the
  * theme's face where it replaces one, dimmed otherwise, no hover or press. The ground and the
@@ -416,7 +416,7 @@ function toggleLook(o?: ToggleLookOptions) {
     get pressedStyle(): ViewStyle {
       // Only the chosen ground's depth: its fill and edge are the `aria-pressed:` classes below,
       // and a style prop would beat an app's own state class. A shadow is the one part no class draws.
-      return { boxShadow: control("button").selected.style.boxShadow ?? "none" };
+      return { boxShadow: control("button").pressed.style.boxShadow ?? "none" };
     },
     get hoverStyle(): ViewStyle | undefined {
       return lookClasses(hover()).rest;
@@ -464,13 +464,13 @@ export function toggleGlyph(pressed: Live<boolean | undefined>, o?: ToggleLookOp
 
 // Private helpers
 
-/** The ground a toggle wears while on (`button.selected.face`), as the style that paints it. */
+/** The ground a toggle wears while on (`button.pressed.face`), as the style that paints it. */
 function onFill(): ViewStyle {
-  return { borderColor: "transparent", ...control("button").selected.style };
+  return { borderColor: "transparent", ...control("button").pressed.style };
 }
 
 /** The ink of a toggle's content while on: the selected color, or the text's when the theme names none. */
-const onInk = () => control("button").selected.ink || colors.foreground;
+const onInk = () => control("button").pressed.ink || colors.foreground;
 
 const dimensions = (o?: ToggleLookOptions) => toggleSizes[read(o?.size) ?? "default"];
 

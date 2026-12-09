@@ -302,7 +302,7 @@ function sliderLook(o: SliderLookOptions) {
     },
     get indicatorClass(): string {
       const h = slots();
-      const rail = o.vertical() ? `w-[${h.track}px] h-full` : `h-[${h.track}px]`;
+      const rail = o.vertical() ? `w-[${h.height}px] h-full` : `h-[${h.height}px]`;
       const r = control("track");
       return [`${rail} rounded-full`, lookClasses({ backgroundColor: r.face }).class]
         .filter(Boolean)
@@ -335,8 +335,8 @@ function sliderLook(o: SliderLookOptions) {
       const vertical = o.vertical();
       const restW = vertical ? h.thumbHeight : h.thumbWidth;
       const restH = vertical ? h.thumbWidth : h.thumbHeight;
-      const pressW = vertical ? h.thumbPressedHeight : h.thumbPressedWidth;
-      const pressH = vertical ? h.thumbPressedWidth : h.thumbPressedHeight;
+      const pressW = vertical ? h.thumbDraggingHeight : h.thumbDraggingWidth;
+      const pressH = vertical ? h.thumbDraggingWidth : h.thumbDraggingHeight;
       const sx = Number((pressW / restW).toFixed(4));
       const sy = Number((pressH / restH).toFixed(4));
       const pressMod =
@@ -363,12 +363,12 @@ function sliderLook(o: SliderLookOptions) {
           .filter(Boolean)
           .join(" ");
       }
-      // A glass thumb turns clear while it is held (`pressedOpacity`), so the rail shows through it;
+      // A glass thumb turns clear while it is held (`draggingOpacity`), so the rail shows through it;
       // one whose material is drawn clears in the shader instead (`createThumbGlass`).
       const lift =
-        h.thumbPressedOpacity === 1 || thumbMaterial()
+        h.thumbDraggingOpacity === 1 || thumbMaterial()
           ? ""
-          : `data-dragging:opacity-[${h.thumbPressedOpacity}]`;
+          : `data-dragging:opacity-[${h.thumbDraggingOpacity}]`;
       return ["rounded-full", fade(), pressMod, lift, ring, lookClasses(thumbPaint()).class]
         .filter(Boolean)
         .join(" ");

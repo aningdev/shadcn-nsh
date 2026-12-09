@@ -289,16 +289,15 @@ export const solidGlass = defineTheme({
       destructive: { edge: "none" },
     },
     field: {
-      ground: { light: "oklch(1 0 0 / 0.6)", dark: "oklch(1 0 0 / 0.06)" },
+      face: { light: "oklch(1 0 0 / 0.6)", dark: "oklch(1 0 0 / 0.06)" },
       focus: { color: "ring" },
     },
     switch: {
       thumb: {
-        background: { dark: "oklch(0.97 0 0)" },
+        face: { dark: "oklch(0.97 0 0)" },
         gradient: null,
-        border: "transparent",
-        checkedBackground: "primary-foreground",
-        checkedBorder: "transparent",
+        edge: "transparent",
+        checked: { face: "primary-foreground", edge: "transparent" },
       },
     },
     track: {
@@ -306,9 +305,9 @@ export const solidGlass = defineTheme({
     },
     slider: {
       thumb: {
-        background: { surface: "glass" },
+        face: { surface: "glass" },
         gradient: null,
-        border: "line",
+        edge: "line",
       },
     },
   },

@@ -791,12 +791,12 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
   const hover = (): ViewStyle | undefined => {
     const field = control("field");
     const button = triggerIsButton();
-    const { hoverGround } = fieldDrawn(field);
-    if ((button || hoverGround) && read(o?.hasKeys)) return undefined;
+    const { hoverFace } = fieldDrawn(field);
+    if ((button || hoverFace) && read(o?.hasKeys)) return undefined;
     if (button && !read(o?.invalid)) {
       return read(o?.disabled) ? undefined : feedback.hoverSurface();
     }
-    const face = hoverGround && !read(o?.disabled) ? { backgroundColor: hoverGround } : undefined;
+    const face = hoverFace && !read(o?.disabled) ? { backgroundColor: hoverFace } : undefined;
     const edge = read(o?.invalid)
       ? { borderColor: colors.destructive }
       : fieldHasUniformEdge(field)
@@ -902,7 +902,7 @@ function comboboxFrame(open: Live<boolean>, o?: ComboboxLookOptions): ViewStyle 
         : {
             ...fieldCorners(field),
             ...fieldEdgeWidths(field),
-            ...(field.ground ? { backgroundColor: field.ground } : {}),
+            ...(field.face ? { backgroundColor: field.face } : {}),
             ...insetShade(),
             ...(read(open) && !read(o?.invalid) && fieldHasUniformEdge(field)
               ? { borderColor: colors.faint }
@@ -929,7 +929,7 @@ function comboboxFocusWithin(o?: ComboboxLookOptions): ViewStyle {
   return {
     ...fieldCorners(field),
     ...fieldEdgeWidths(field),
-    backgroundColor: field.focusGround ?? field.ground,
+    backgroundColor: field.focusFace ?? field.face,
     ...edge,
     ...fieldFocusEdge(field, tone),
   };
@@ -1035,7 +1035,7 @@ function chipFrame(o?: ChipLookOptions): ViewStyle {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: chip.ground ?? "transparent",
+    backgroundColor: chip.face ?? "transparent",
     ...(chip.edge ? { borderColor: chip.edge } : {}),
     opacity: read(o?.disabled) ? feedback.disabled.contentOpacity : 1,
   };

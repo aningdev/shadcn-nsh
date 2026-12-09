@@ -147,36 +147,35 @@ export const shadcn = defineTheme({
   },
   controls: {
     button: {
-      selected: { face: "accent", ink: "foreground" },
+      pressed: { face: "accent", ink: "foreground" },
       // shadcn's secondary is a borderless `bg-secondary shadow-xs`.
       secondary: { edge: "none" },
       destructive: { edge: "none" },
     },
     badge: { corner: "full", field: { corner: 6 } },
     field: {
-      ground: { light: "background", dark: { color: "input", alpha: 0.3 } },
+      face: { light: "background", dark: { color: "input", alpha: 0.3 } },
       focus: { color: "ring" },
     },
     choice: {
       corner: { pointer: 4, touch: 6 },
       shade: "none",
-      radioChecked: { face: "none" },
+      radio: { checked: { face: "none" } },
     },
     // The ring a 16 / 22 ring leaves round its 8 / 10 dot.
     dot: { inset: { pointer: 4, touch: 6 } },
     switch: {
-      track: { pointer: [32, 18] },
+      size: { pointer: [32, 18] },
       trackOffFace: { light: "input", dark: "oklch(0.28969 0 0)" },
-      small: { track: { pointer: [24, 14] } },
+      small: { size: { pointer: [24, 14] } },
       edge: { off: 0, on: 0, color: "none" },
       thumb: {
         // shadcn/ui's switch thumb keeps its size under a press.
-        pressed: "same",
-        background: { light: "background", dark: "foreground" },
+        press: "same",
+        face: { light: "background", dark: "foreground" },
         gradient: null,
-        border: "transparent",
-        checkedBackground: { light: "background", dark: "primary-foreground" },
-        checkedBorder: "transparent",
+        edge: "transparent",
+        checked: { face: { light: "background", dark: "primary-foreground" }, edge: "transparent" },
       },
     },
     track: {
@@ -187,15 +186,15 @@ export const shadcn = defineTheme({
     slider: {
       thumb: {
         size: { pointer: 16 },
-        background: { light: "background", dark: "foreground" },
+        face: { light: "background", dark: "foreground" },
         gradient: null,
-        border: "primary",
+        edge: "primary",
       },
     },
     popup: { corner: "control" },
     list: { item: { highlight: "accent", edge: "none" } },
     tabs: {
-      track: { face: "muted", edge: "none", corner: "control" },
+      track: { face: "muted", edge: { color: "none" }, corner: "control" },
       indicator: {
         shadow: "sm",
         light: { border: "transparent" },

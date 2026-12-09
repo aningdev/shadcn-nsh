@@ -25,16 +25,16 @@
 
 ## 2 控件透镜
 
-| 槽                         | NSH Gallery   | shadcn/ui     | Solid Glass                  | Apple           | Material      | WinUI 3       |
-| -------------------------- | ------------- | ------------- | ---------------------------- | --------------- | ------------- | ------------- |
-| `button.selected.face`     | `primary` → — | —             | `primary` → —                | —               | `primary` → — | `primary` → — |
-| `button.secondary.face`    | `raised` → —  | `raised` → —  | —                            | —               | —             | —             |
-| `choice.checked.face`      | `primary` → — | `primary` → — | `primary` → —                | `primary` → —   | —             | —             |
-| `choice.radioChecked.face` | `primary` → — | —             | `primary` → —                | `primary` → —   | —             | —             |
-| `switch.trackOffFace`      | `inset` → —   | —             | `inset` → —                  | — / `inset` → — | —             | `inset` → —   |
-| `tabs.track.face`          | `inset` → —   | —             | `inset` → —                  | —               | —             | `inset` → —   |
-| `toolbar.track.face`       | `inset` → —   | —             | `inset` → —                  | `inset` → —     | `inset` → —   | `inset` → —   |
-| `slider.thumb.background`  | —             | —             | `glass` → liquid-glass/clear | —               | —             | —             |
-| `button.secondary.edge`    | —             | —             | —                            | —               | —             | `raised` → —  |
-| `button.outline.edge`      | —             | —             | —                            | —               | —             | `raised` → —  |
-| `choice.face`              | —             | —             | —                            | —               | —             | `inset` → —   |
+| 槽                          | NSH Gallery   | shadcn/ui     | Solid Glass                  | Apple           | Material      | WinUI 3       |
+| --------------------------- | ------------- | ------------- | ---------------------------- | --------------- | ------------- | ------------- |
+| `button.pressed.face`       | `primary` → — | —             | `primary` → —                | —               | `primary` → — | `primary` → — |
+| `button.secondary.face`     | `raised` → —  | `raised` → —  | —                            | —               | —             | —             |
+| `choice.checked.face`       | `primary` → — | `primary` → — | `primary` → —                | `primary` → —   | —             | —             |
+| `choice.radio.checked.face` | `primary` → — | —             | `primary` → —                | `primary` → —   | —             | —             |
+| `switch.trackOffFace`       | `inset` → —   | —             | `inset` → —                  | — / `inset` → — | —             | `inset` → —   |
+| `tabs.track.face`           | `inset` → —   | —             | `inset` → —                  | —               | —             | `inset` → —   |
+| `toolbar.track.face`        | `inset` → —   | —             | `inset` → —                  | `inset` → —     | `inset` → —   | `inset` → —   |
+| `slider.thumb.face`         | —             | —             | `glass` → liquid-glass/clear | —               | —             | —             |
+| `button.secondary.edge`     | —             | —             | —                            | —               | —             | `raised` → —  |
+| `button.outline.edge`       | —             | —             | —                            | —               | —             | `raised` → —  |
+| `choice.face`               | —             | —             | —                            | —               | —             | `inset` → —   |

@@ -218,7 +218,7 @@ test("a field's size and a time well's fill come from the control it dresses", (
   expect(fieldSize.height).toBe(28);
   expect(fieldSize.font).toBe(14);
   expect(fieldSize.pad).toBe(10);
-  expect(timeFieldStyle().backgroundColor).toBe(control("field").ground);
+  expect(timeFieldStyle().backgroundColor).toBe(control("field").face);
 });
 
 test("a divided field names its side and bottom colors; a single line names its bottom", () => {
@@ -433,7 +433,7 @@ test("a theme with stretch owns the press, and one without gives it back", () =>
 });
 
 test("a button lays a material only under a variant whose face is a surface", () => {
-  expect(buttonMaterial("ghost", true, false)).toEqual(control("button").selected.face!.surface);
+  expect(buttonMaterial("ghost", true, false)).toEqual(control("button").pressed.face!.surface);
   expect(buttonMaterial("secondary", false, false)).toEqual(
     control("button").secondary.face!.surface,
   );

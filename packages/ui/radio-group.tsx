@@ -212,7 +212,7 @@ export function RadioRing(props: {
   const height = () => terminalRingHeight(size());
   const border = () => look().edge.width;
   /** A theme that leaves the box empty draws its mark as the ring itself, and keeps the edge while on. */
-  const ringOnly = () => look().radioCheckedStyle === null;
+  const ringOnly = () => look().radioStyle === null;
   const wellStyle = () => {
     const well = choiceWell({ look: look(), disabled: props.disabled });
     // A chosen ring's face is a state class; the empty ring's `bg-none` would clear its image.
@@ -221,7 +221,7 @@ export function RadioRing(props: {
       : well;
   };
   /** The face the ring turns over to while on, where the theme states one. */
-  const face = () => (props.on ? look().radioCheckedStyle : null);
+  const face = () => (props.on ? look().radioStyle : null);
   const on = follow(() => (props.on ? 1 : 0));
   const ringMotion = (): ViewStyle => {
     const glide = motion.indicatorGlide;
@@ -272,7 +272,7 @@ export function RadioRing(props: {
         lookStateClass({ borderColor: colors.primary }, props.on && ringOnly() && !props.invalid),
         // Rejected, the ring takes the danger edge; chosen, its face's edge covers it.
         lookStateClass({ borderColor: colors.destructive }, !!props.invalid),
-        lookClasses(choiceFaceStyle(look().radioCheckedStyle), "checked").class,
+        lookClasses(choiceFaceStyle(look().radioStyle), "checked").class,
       ]
         .filter(Boolean)
         .join(" "),

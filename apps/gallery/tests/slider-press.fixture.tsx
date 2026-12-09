@@ -9,7 +9,7 @@ selectTheme(apple);
 /** The theme's thumb, as the page reads it: the size it rests at and the size a press asks for. */
 function thumbLine() {
   const thumb = control("slider");
-  return `${thumb.thumbWidth}x${thumb.thumbHeight}|${thumb.thumbPressedWidth}x${thumb.thumbPressedHeight}`;
+  return `${thumb.thumbWidth}x${thumb.thumbHeight}|${thumb.thumbDraggingWidth}x${thumb.thumbDraggingHeight}`;
 }
 
 /** Apple's touch thumb: a wide one on a horizontal rail, its axes swapped on a vertical one. */
