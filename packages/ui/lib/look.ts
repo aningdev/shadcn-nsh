@@ -1,6 +1,7 @@
 // The look layer's pure helpers: class merging (`mergeClasses`, `joinClass`), a style's fill, edge,
-// corner, ink and opacity as classes (`lookClasses`, `lookStateClass`, `inkClass`), a weight or a
-// tint as a class, and the `accessibilityState` a part reports (`stateProps`).
+// corner, ink and opacity as classes (`lookClasses`, `lookStateClass`, `inkClass`), a class string
+// under a state (`stateClass`), a weight or a tint as a class, and the `accessibilityState` a part
+// reports (`stateProps`).
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { AccessibilityState, ImageStyle, TextStyle, ViewProps, ViewStyle } from "nsh";
@@ -172,6 +173,20 @@ export function weightClass(
   const points = typeof weight === "number" ? weight : Number(weight);
   const base = Number.isFinite(points) ? `font-[${points}]` : `font-${weight}`;
   return state ? `${state}:${base}` : base;
+}
+
+/**
+ * A class string under `state`, every class prefixed (`bg-primary/12` → `selected:bg-primary/12`):
+ * for a look whose classes are already written as a string, where `lookClasses` would need a style.
+ * An absent string stays empty. The view must carry the matching `accessibilityState` for the
+ * variant to apply.
+ */
+export function stateClass(classes: string | null | undefined, state: LookState): string {
+  return (classes ?? "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((name) => `${state}:${name}`)
+    .join(" ");
 }
 
 /**

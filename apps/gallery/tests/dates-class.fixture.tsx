@@ -53,8 +53,8 @@ function App() {
       </View>
 
       {/* A row's fill and a cell's ink: the look's, the app's class over it, `style` over both. A
-          row's selection is the wrapper's prop, not a state class, so the app's `class` is what
-          paints a chosen row. */}
+          chosen row states its selection, so the look's fill is a `selected:` class and the app's
+          `selected:` class is what paints it. */}
       <Table testID="table">
         <TableBody>
           <TableRow testID="row">
@@ -65,7 +65,7 @@ function App() {
               Over
             </TableCell>
           </TableRow>
-          <TableRow testID="row-chosen" selected class="bg-destructive">
+          <TableRow testID="row-chosen" selected class="selected:bg-destructive">
             <TableCell>Chosen</TableCell>
           </TableRow>
           <TableRow testID="row-chosen-look" selected>

@@ -21,7 +21,7 @@ import {
   type TableRowProps as BaseTableRowProps,
 } from "nsh/base";
 
-import { joinClass, selectionClass } from "./lib/look";
+import { joinClass, selectionClass, stateClass, stateProps } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { dataTableClasses } from "./lib/table-look";
 import { AsText } from "./lib/utils";
@@ -38,9 +38,11 @@ export type TableBodyProps = BaseTableBodyProps;
 /** The footer band. */
 export type TableFooterProps = BaseTableFooterProps;
 
-/** A row. `selected` is this wrapper's (base has no selected flag): the look's `rowSelected`. */
+/** A row. `selected` is this wrapper's (base has no selected flag): it reports the state and
+ * wears the look's `rowSelected` fill. */
 export type TableRowProps = BaseTableRowProps & {
-  /** Selected row fill. */
+  /** Marks the row selected: it is heard as selected, and the look's fill applies as its
+   * `selected:` class (so the app's `selected:` class restyles it). */
   selected?: boolean;
 };
 
@@ -117,16 +119,21 @@ export function TableFooter(props: TableFooterProps) {
   );
 }
 
-/** A row: a hairline and an optional selected fill. */
+/** A row: a hairline and an optional selected fill. `selected` is this wrapper's (base has no
+ * selected flag): it states the row's `accessibilityState` so the look's fill and the app's
+ * `selected:` classes apply, and the app's own `accessibilityState` still merges over it. */
 export function TableRow(props: TableRowProps) {
-  const [, rest] = split(props, ["class", "classList", "style", "selected"]);
+  const [, rest] = split(props, ["class", "classList", "style", "selected", "accessibilityState"]);
   const rowClass = joinClass(
     `${motionClass("colors")} ${dataTableClasses.row}`,
-    props.selected ? dataTableClasses.rowSelected : undefined,
+    stateClass(dataTableClasses.rowSelected, "selected"),
   );
   return (
     <BaseTableRow
       {...rest}
+      {...stateProps(() => ({ selected: !!props.selected }), {
+        accessibilityState: () => props.accessibilityState,
+      })}
       class={joinClass(rowClass, props.class)}
       classList={props.classList}
       style={props.style}

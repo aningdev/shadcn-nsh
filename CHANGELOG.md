@@ -4,6 +4,8 @@
 
 ### Breaking
 
+- **A selected `TableRow`'s fill is a `selected:` class, so restyle it with one.** `selected` now reaches the base row's `accessibilityState` (screen readers announce the row as selected) and the `rowSelected` fill is the row's `selected:` class. A plain app class no longer paints a selected row, because the state variant wins over it: write `<TableRow selected class="selected:bg-destructive">` instead of `class="bg-destructive"`.
+
 - **Theme control slots are named after the part they style.** A theme written against v0.17 renames these keys; no values change and every theme renders as before, and there are no aliases for the old names. The runtime reads (`control("track")`, `control("dot")`, the `thumb` fields of `control("switch")` and `control("slider")`) follow.
 
   | Before              | After                |
