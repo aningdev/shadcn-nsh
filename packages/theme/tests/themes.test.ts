@@ -5,6 +5,7 @@ import { describe, expect, test } from "bun:test";
 import fs from "node:fs";
 import path from "node:path";
 
+import { isLens, resolveMaterial } from "../materials";
 import type { SurfaceRole, TypeRole } from "../schema";
 import { ALL_THEMES, BUILD_ROOT_THEME, nshGallery } from "../themes";
 
@@ -40,6 +41,17 @@ const REMOVED_COLOR_PREFIXES = [
   "secondary-foreground",
   "accent-foreground",
 ];
+
+/** The surface role a face names (`{ surface: "glass" }`) in one appearance, or `null`. */
+function faceRole(face: unknown, mode: "light" | "dark"): SurfaceRole | null {
+  const flat =
+    typeof face === "object" && face !== null && "light" in face
+      ? (face as Record<string, unknown>)[mode]
+      : face;
+  if (typeof flat !== "object" || flat === null) return null;
+  const role = (flat as { readonly surface?: unknown }).surface;
+  return typeof role === "string" ? (role as SurfaceRole) : null;
+}
 
 describe("Theme v5 theme definitions & exported theme.json", () => {
   test("ships 6 themes with nsh-gallery as build root", () => {
@@ -86,6 +98,45 @@ describe("Theme v5 theme definitions & exported theme.json", () => {
       expect(entry.spec.motion.state.duration).toBeGreaterThanOrEqual(0);
     });
   }
+
+  test("only `glass` wears a lens; a reading panel blurs and tints", () => {
+    for (const entry of ALL_THEMES) {
+      const surfaces = entry.spec.surfaces;
+      for (const mode of ["light", "dark"] as const) {
+        for (const role of SURFACE_ROLES) {
+          const layer = surfaces[role];
+          const merged = { ...layer, ...layer[mode] };
+          const lens = merged.material != null && isLens(resolveMaterial(merged.material, mode));
+          // `glass` may refract or not; every other role blurs and tints only.
+          if (role !== "glass") {
+            expect({ theme: entry.id, role, mode, lens }).toEqual({
+              theme: entry.id,
+              role,
+              mode,
+              lens: false,
+            });
+          }
+        }
+        for (const face of [
+          entry.spec.controls.button.secondary.face,
+          entry.spec.controls.button.outline.face,
+        ]) {
+          const role = faceRole(face, mode);
+          if (!role) continue;
+          const layer = surfaces[role];
+          const merged = { ...layer, ...layer[mode] };
+          expect(Boolean(merged.material && isLens(resolveMaterial(merged.material, mode)))).toBe(
+            false,
+          );
+        }
+        const indicator = entry.spec.controls.tabs.indicator;
+        const selected = { ...indicator, ...indicator[mode] };
+        expect(selected.material != null && isLens(resolveMaterial(selected.material, mode))).toBe(
+          false,
+        );
+      }
+    }
+  });
 
   test("preserves documented sparse overrides across platform themes", () => {
     const byId = Object.fromEntries(ALL_THEMES.map((t) => [t.id, t]));

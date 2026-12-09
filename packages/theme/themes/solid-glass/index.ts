@@ -16,6 +16,33 @@ function solidLiquidGlass(
     preset: `liquid-glass/${variant}`,
     tintAlpha: tintAlpha[mode],
     fallbackOpacity,
+    // The lens answers what sits behind it: this theme's glass is a thin white fill, which would
+    // vanish over a light page, so the tint darkens over something bright and lifts over something
+    // dark (`adaptive` in the optics shader).
+    optics: { adaptive: 0.7 },
+    sheen: [
+      { y: 1, blur: 0, color: mode === "light" ? "oklch(1 0 0 / 0.65)" : "oklch(1 0 0 / 0.18)" },
+    ],
+  };
+}
+
+/**
+ * A reading panel's glass: the `liquid-glass/regular` blur and tint without its lens. Menus,
+ * dialogs and tooltips are not a layer of glass over the page but a surface that must read on its
+ * own, so they blur and tint and never refract (the `glass` role is this theme's one lens here).
+ */
+function solidPanelGlass(
+  tintAlpha: { readonly light: number; readonly dark: number },
+  fallbackOpacity: number,
+  mode: "light" | "dark",
+): MaterialSpec {
+  return {
+    backdrop: { blur: 12, saturate: 1.6 },
+    tintAlpha: tintAlpha[mode],
+    fallbackOpacity,
+    // A light hairline over the tint, as the lens draws its own rim; the layer's dark border would
+    // read as a seam on a blurred panel.
+    edge: mode === "light" ? "oklch(1 0 0 / 0.6)" : "oklch(1 0 0 / 0.18)",
     sheen: [
       { y: 1, blur: 0, color: mode === "light" ? "oklch(1 0 0 / 0.65)" : "oklch(1 0 0 / 0.18)" },
     ],
@@ -146,23 +173,23 @@ export const solidGlass = defineTheme({
       light: {
         background: { color: "popover", alpha: 0.8 },
         border: "oklch(0.38 0.03 265 / 0.22)",
-        material: solidLiquidGlass("regular", { light: 0.42, dark: 0.38 }, 0.82, "light"),
+        material: solidPanelGlass({ light: 0.42, dark: 0.38 }, 0.82, "light"),
       },
       dark: {
         background: { color: "popover", alpha: 0.82 },
         border: "oklch(1 0 0 / 0.13)",
-        material: solidLiquidGlass("regular", { light: 0.42, dark: 0.38 }, 0.82, "dark"),
+        material: solidPanelGlass({ light: 0.42, dark: 0.38 }, 0.82, "dark"),
       },
     },
     modal: {
       backdropFilter: null,
       light: {
         background: { color: "card", alpha: 0.86 },
-        material: solidLiquidGlass("regular", { light: 0.48, dark: 0.44 }, 0.84, "light"),
+        material: solidPanelGlass({ light: 0.48, dark: 0.44 }, 0.84, "light"),
       },
       dark: {
         background: { color: "card", alpha: 0.88 },
-        material: solidLiquidGlass("regular", { light: 0.48, dark: 0.44 }, 0.84, "dark"),
+        material: solidPanelGlass({ light: 0.48, dark: 0.44 }, 0.84, "dark"),
       },
     },
     hint: {
@@ -170,12 +197,12 @@ export const solidGlass = defineTheme({
       light: {
         background: { color: "popover", alpha: 0.82 },
         border: "oklch(0.38 0.03 265 / 0.22)",
-        material: solidLiquidGlass("regular", { light: 0.42, dark: 0.38 }, 0.82, "light"),
+        material: solidPanelGlass({ light: 0.42, dark: 0.38 }, 0.82, "light"),
       },
       dark: {
         background: { color: "popover", alpha: 0.84 },
         border: "oklch(1 0 0 / 0.13)",
-        material: solidLiquidGlass("regular", { light: 0.42, dark: 0.38 }, 0.82, "dark"),
+        material: solidPanelGlass({ light: 0.42, dark: 0.38 }, 0.82, "dark"),
       },
     },
     glass: {
@@ -258,7 +285,7 @@ export const solidGlass = defineTheme({
       },
     },
     button: {
-      secondary: { face: { surface: "glass" }, edge: "line" },
+      secondary: { face: "secondary", edge: "line" },
       destructive: { edge: "none" },
     },
     field: {
@@ -287,9 +314,9 @@ export const solidGlass = defineTheme({
   },
   meta: {
     overview:
-      "Solid Glass (`deeplethe/solid-glass`, MIT): cross-platform Liquid Glass (`glass`, `overlay`, `hint`, `modal`) and Vibrancy (`chrome`) with control lenses (`button.secondary`, `slider.thumb`), press light/stretch, blur-focus entrance, and multi-tier springs (`snappy`, `smooth`, `bouncy`).",
+      "Solid Glass (`deeplethe/solid-glass`, MIT): cross-platform Liquid Glass (`glass`), blurred reading panels (`overlay`, `hint`, `modal`), Vibrancy (`chrome`), one control lens (`slider.thumb`), press light/stretch, blur-focus entrance, and multi-tier springs (`snappy`, `smooth`, `bouncy`).",
     elevationNote:
-      "Layered Liquid Glass refraction and volumetric shading (`clear` on lenses, `regular` on reading panels), `vibrancy` chrome, and soft ambient shadows.",
+      "Layered Liquid Glass refraction on `glass` and the slider's thumb (`clear`), blurred tint on reading panels, `vibrancy` chrome, and soft ambient shadows.",
     dos: [
       "Let Liquid Glass controls swell slightly on press (`press.scale: 1.03`) and brighten via `press.light`.",
     ],

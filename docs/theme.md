@@ -164,6 +164,8 @@ flowchart TB
 
 浮层不嵌套背景折射：`chrome` 用漫射或零穿透的材质，浮层（`overlay`、`modal`、`hint`）用单层透射材质，浮层里的 `inset` 与列表行只用半透明色晕。
 
+**折射只属于 `glass`。** 只有 `glass` 是页面之上的一层玻璃：`check:theme` 逐主题 × 外观拒绝其它角色上的透镜（`isLens`：材质写了 `optics`），也拒绝 `button.secondary`、`tabs.indicator` 之类的控件面引用 `glass`；开关与滑块的滑块自己就是一层玻璃，写 `{ surface: "glass" }` 合法。阅读面只模糊、着色，不折射。运行时不问角色自己判断：`<SurfaceFrame>` 与 `<MaterialLayer>` 把材质里再套的材质降级成只留填充、边、角与投影的 tint（`drawnSurface`），第二层模糊、第二份 `optics`、`grain` 与平台材质都不画——`optics` 的采样图里没有嵌套模糊，画了也是黑的。浮层角色（`overlay`、`modal`、`hint`）不降级：它开在材质之上，不在里面。 这条规则在主题包里就是 `nestedSurface(look, insideMaterial)`（在材质里时只留填充、边、角与投影）与 `isMaterialSurface(look)`（这一层是不是材质），`@shadcn-nsh/theme` 直接导出；组件的 `drawnSurface` 只是把上下文里读到的答案交给它，自己的视图（画布、宿主 backdrop）走同一对函数。
+
 ### 可读性是算出来的
 
 `bun run theme:contrast` 把每个带材质的角色在两种外观下合成两条路径：(a) 回退路径，填充在 `fallbackOpacity` 下盖在纯黑与纯白上；(b) 实时路径，填充在自己的 alpha 下盖在纯黑与纯白上（渐变逐色标），都取最坏。**可读**当且仅当 (a) 的前景对比 ≥ 4.5，且 ((b) ≥ 4.5 或 `backdrop.blur` ≥ 12)。金属不透，(b) = (a)。报告对每个主题角色与每个预设打印可读标记（`presetReadability(id, mode)` 返回同一个值）。
@@ -174,7 +176,7 @@ flowchart TB
 
 `ViewStyle` 能表达的一律留在 CSS：背景色与渐变、`boxShadow`（外投影与 `inset`）、`backdropFilter`、边。**外投影永远是 CSS `boxShadow`，不进着色器。** 只有两件事上 GPU，由通道而不是名字选择：
 
-- `optics`（`sample: backdrop`）：边缘折射。着色器只画折射的边带与边缘/菲涅尔/按压光，平坦的中间返回 alpha 0，让平台的实时模糊透出来；每次背景采样按 alpha 加权，图片没有像素处（嵌套模糊、系统玻璃与视频不在 NSH 的采样图里）输出 alpha 随之下降，露出 CSS 层，绝不画黑。着色器运行时 CSS `sheen` 关闭（它的边缘光取代之）。只允许用在有实色填充且有 `backdrop` 的透明材质上（不变量拒绝渐变填充或无 `backdrop` 的 `optics`）。圆角由 `<SurfaceFrame>` 从 `style` 与静态 `rounded-*` 类解析后以 `uniforms.corner` 传入。
+- `optics`（`sample: backdrop`）：边缘折射。着色器只画折射的边带与边缘/菲涅尔/按压光，平坦的中间返回 alpha 0，让平台的实时模糊透出来；每次背景采样按 alpha 加权，图片没有像素处（嵌套模糊、系统玻璃与视频不在 NSH 的采样图里）输出 alpha 随之下降，露出 CSS 层，绝不画黑。着色器运行时 CSS `sheen` 关闭（它的边缘光取代之）。只允许用在有实色填充且有 `backdrop` 的透明材质上（不变量拒绝渐变填充或无 `backdrop` 的 `optics`）。圆角由 `<SurfaceFrame>` 从 `style` 与静态 `rounded-*` 类解析后以 `uniforms.corner` 传入。边带的宽度按帧短边的比例收窄（上限 35%，`LENS_EDGE_SHARE`）：24pt 的滑块拇指只留一道细边，不是一圈厚壳。`optics.adaptive`（0 到 1，默认 0）让填充回答背景自身的亮度：背景亮时加深、暗时提亮，同一语义色在亮暗两页都读得清（`adaptiveTint`，色相不动，只动深浅）。指针在帧上时，`uniforms.light` 给出本地光源：一圈跟随指针的柔光池加最近处的边缘光，`pressLight` 再叠在上面；图层（`<MaterialLayer>`）不收指针，宿主想点亮自己传 `uniforms.light`。
 - `grain`（`sample: none`）：物理像素对齐的颗粒与消除 8-bit 色带的微抖动。
 
 所有着色器都不读 `nsh.time`：`grain` 挂载时画 1 帧，`optics` 静止时画 1 帧，只在背后内容、尺寸或交互 `AnimatedValue` 变化时重绘。
@@ -198,7 +200,7 @@ flowchart TB
 
 **时序与弹簧约束。** `motion.state|fast|default|slow` 是 `{ duration, easing }`，时长满足 `state ≤ fast ≤ default ≤ slow`。弹簧由 `stiffness`、`damping` 与可选 `mass` 定义，阻尼比 `ζ = damping / (2 * sqrt(stiffness * mass))` 落在 `[0.55, 1.5]`；预设支持 `spring: true` 或 `"snappy" | "smooth" | "bouncy"`。主题切换预设 `motion.presets.themeSwitch` 为 `none` / `fade` / `dissolve` / `radial-wipe`。
 
-**`physics` 轴是物理性格，与材质正交。** `paradigm.material` 只铺面（角色到预设 ID 的映射，没写的角色保持基底主题的面），`paradigm.physics` 只铺动（弹簧、按压形变、浮层入场），先于显式的 `motion` / `feedback` 轴，后者与 L2 字段优先。内置家族的两样配套在 `FOUNDATIONS[kind]`，可以展开使用或各取一半：`paradigm: { ...FOUNDATIONS["liquid-glass"], shape: "soft" }`。刻度在 stiffness 420、mass 1 上，`ζ` 全库只有这些值：
+**`physics` 轴是物理性格，与材质正交。** `paradigm.material` 只铺面（角色到预设 ID 或材质 spec 的映射，没写的角色保持基底主题的面；`liquid-glass` 家族落到 `glass` 以外的阅读面上时改成同名 preset 加 `optics: null`，只留模糊与着色，折射只属于 `glass` 与开关、滑块的拇指），`paradigm.physics` 只铺动（弹簧、按压形变、浮层入场），先于显式的 `motion` / `feedback` 轴，后者与 L2 字段优先。内置家族的两样配套在 `FOUNDATIONS[kind]`，可以展开使用或各取一半：`paradigm: { ...FOUNDATIONS["liquid-glass"], shape: "soft" }`。刻度在 stiffness 420、mass 1 上，`ζ` 全库只有这些值：
 
 | `paradigm.physics` | 家族                             | `ζ`    | 按压                                               | 浮层入场                              |
 | ------------------ | -------------------------------- | ------ | -------------------------------------------------- | ------------------------------------- |

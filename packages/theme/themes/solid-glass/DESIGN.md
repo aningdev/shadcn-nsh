@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: "Solid Glass"
-description: "Solid Glass (`deeplethe/solid-glass`, MIT): cross-platform Liquid Glass (`glass`, `overlay`, `hint`, `modal`) and Vibrancy (`chrome`) with control lenses (`button.secondary`, `slider.thumb`), press light/stretch, blur-focus entrance, and multi-tier springs (`snappy`, `smooth`, `bouncy`)."
+description: "Solid Glass (`deeplethe/solid-glass`, MIT): cross-platform Liquid Glass (`glass`), blurred reading panels (`overlay`, `hint`, `modal`), Vibrancy (`chrome`), one control lens (`slider.thumb`), press light/stretch, blur-focus entrance, and multi-tier springs (`snappy`, `smooth`, `bouncy`)."
 colors:
   scrim: "#00000080"
   media: "#10131a"
@@ -142,7 +142,7 @@ components:
     height: "{spacing.height.md}"
     padding: "{spacing.density.gap}"
   button-secondary:
-    backgroundColor: "{colors.light.surface}"
+    backgroundColor: "{colors.light.secondary}"
     textColor: "{colors.light.foreground}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
@@ -184,7 +184,7 @@ components:
 
 ## Overview
 
-Solid Glass (`deeplethe/solid-glass`, MIT): cross-platform Liquid Glass (`glass`, `overlay`, `hint`, `modal`) and Vibrancy (`chrome`) with control lenses (`button.secondary`, `slider.thumb`), press light/stretch, blur-focus entrance, and multi-tier springs (`snappy`, `smooth`, `bouncy`).
+Solid Glass (`deeplethe/solid-glass`, MIT): cross-platform Liquid Glass (`glass`), blurred reading panels (`overlay`, `hint`, `modal`), Vibrancy (`chrome`), one control lens (`slider.thumb`), press light/stretch, blur-focus entrance, and multi-tier springs (`snappy`, `smooth`, `bouncy`).
 
 ## Colors
 
@@ -227,7 +227,7 @@ Solid Glass (`deeplethe/solid-glass`, MIT): cross-platform Liquid Glass (`glass`
 
 ## Elevation & Depth
 
-Layered Liquid Glass refraction and volumetric shading (`clear` on lenses, `regular` on reading panels), `vibrancy` chrome, and soft ambient shadows.
+Layered Liquid Glass refraction on `glass` and the slider's thumb (`clear`), blurred tint on reading panels, `vibrancy` chrome, and soft ambient shadows.
 
 ## Shapes
 

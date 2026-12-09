@@ -9,7 +9,6 @@ import type {
   EasingName,
   ElevationScale,
   FoundationMaterialKind,
-  MaterialPresetId,
   SurfaceMaterial,
   SlotCorner,
   SurfaceRole,
@@ -29,7 +28,7 @@ export type MaterialRole =
  * The preset each role wears, or `"none"` for opaque fills. Roles left out keep the base theme's
  * surface. A material is paint only; how the theme moves is the `physics` axis.
  */
-export type ParadigmMaterial = "none" | Readonly<Partial<Record<MaterialRole, MaterialPresetId>>>;
+export type ParadigmMaterial = "none" | Readonly<Partial<Record<MaterialRole, SurfaceMaterial>>>;
 
 /**
  * The physical feel of press, spring and popup entry, named by what it does (damping ratio zeta =
@@ -200,8 +199,11 @@ function elevationPatch(elevation: ParadigmElevation): ParadigmPatch {
  * never takes `liquid-glass` `clear`; `chrome` is diffuse (`vibrancy`) or zero-penetration
  * (`fluent-mica`); mica never sits on a floating layer because it never blurs.
  */
+/** Liquid glass on a role that may not refract: the same blur and tint, no optics. */
+const TINTED_GLASS: SurfaceMaterial = { preset: "liquid-glass/regular", optics: null };
+
 export const MATERIAL_SETS: Readonly<
-  Record<FoundationMaterialKind, Readonly<Record<MaterialRole, MaterialPresetId>>>
+  Record<FoundationMaterialKind, Readonly<Record<MaterialRole, SurfaceMaterial>>>
 > = {
   vibrancy: {
     chrome: "vibrancy/chrome",
@@ -212,10 +214,11 @@ export const MATERIAL_SETS: Readonly<
   },
   "liquid-glass": {
     chrome: "vibrancy/chrome",
-    overlay: "liquid-glass/regular",
-    modal: "liquid-glass/regular",
+    // Refraction belongs to `glass` alone; a reading surface keeps the family's blur and tint.
+    overlay: TINTED_GLASS,
+    modal: TINTED_GLASS,
     glass: "liquid-glass/clear",
-    indicator: "liquid-glass/regular",
+    indicator: TINTED_GLASS,
   },
   "fluent-acrylic": {
     chrome: "fluent-mica/base",

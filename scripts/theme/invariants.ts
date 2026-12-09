@@ -1,13 +1,14 @@
 /**
  * Theme v5 structural, pointer/touch ergonomic, and physics motion invariants (`scripts/theme/check.ts`).
  */
-import { resolveMaterial } from "../../packages/theme/materials";
+import { isLens, resolveMaterial } from "../../packages/theme/materials";
 import { isAtomicThemeValue } from "../../packages/theme/merge-spec";
 import {
   SHARED_TYPE_SCALE,
   inheritedSpec,
   themePatch,
   type AppTheme,
+  type ModeOrFlat,
   type MotionSpringSpec,
   type SurfaceLayer,
   type SurfaceMaterial,
@@ -126,6 +127,21 @@ const PALETTE_PATHS = new Set(["tokens.light", "tokens.dark"]);
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** One appearance of a value stated flat or per appearance. */
+function atMode<T>(value: ModeOrFlat<T>, mode: "light" | "dark"): T {
+  if (isObject(value) && "light" in value && "dark" in value) {
+    return (value as Record<string, T>)[mode];
+  }
+  return value as T;
+}
+
+/** The surface role a face names (`{ surface: "glass" }`), or `null` for a colour face. */
+function faceRole(face: unknown): SurfaceRole | null {
+  if (!isObject(face)) return null;
+  const role = face.surface;
+  return typeof role === "string" ? (role as SurfaceRole) : null;
+}
 
 /**
  * The value a sparse override inherits at `path`. Only a surface layer merges its `light` / `dark`
@@ -576,6 +592,61 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
     } else if (sameColour(fill, page)) {
       fail(
         `surfaces.chrome.${mode} background matches background; the frame must sit off the page`,
+      );
+    }
+  }
+
+  // 9. Lenses: refraction belongs to one layer over the page: the `glass` surface and a switch's or
+  // slider's thumb. A lens anywhere else is a second layer inside a material, so it draws a tint
+  // there; the theme states blur and tint instead (`docs/theme.md`).
+  const controls = spec.controls;
+  const lensAt = (role: SurfaceRole, mode: "light" | "dark"): boolean => {
+    const layer = spec.surfaces[role];
+    const merged = { ...layer, ...layer[mode] };
+    return merged.material != null && isLens(resolveMaterial(merged.material, mode));
+  };
+  const faceSlots: readonly [string, unknown][] = [
+    ["controls.button.selected.face", controls.button.selected.face],
+    ["controls.button.secondary.face", controls.button.secondary.face],
+    ["controls.button.outline.face", controls.button.outline.face],
+    ["controls.choice.face", controls.choice.face],
+    ["controls.choice.checked.face", controls.choice.checked.face],
+    ["controls.choice.radioChecked.face", controls.choice.radioChecked.face],
+    ["controls.switch.trackOffFace", controls.switch.trackOffFace],
+    ["controls.switch.thumb.background", controls.switch.thumb.background],
+    ["controls.switch.thumb.checkedBackground", controls.switch.thumb.checkedBackground],
+    ["controls.track.face", controls.track.face],
+    ["controls.slider.thumb.background", controls.slider.thumb.background],
+    ["controls.slider.thumb.pressedBackground", controls.slider.thumb.pressedBackground],
+    ["controls.tabs.track.face", controls.tabs.track.face],
+    ["controls.toolbar.track.face", controls.toolbar.track.face],
+  ];
+  const thumbSlots = new Set([
+    "controls.switch.thumb.background",
+    "controls.switch.thumb.checkedBackground",
+    "controls.slider.thumb.background",
+    "controls.slider.thumb.pressedBackground",
+  ]);
+  for (const mode of ["light", "dark"] as const) {
+    for (const role of SURFACE_ROLES) {
+      if (role !== "glass" && lensAt(role, mode)) {
+        fail(
+          `surfaces.${role}.${mode} wears a lens; only surfaces.glass may refract (a second layer inside a material degrades to a tint)`,
+        );
+      }
+    }
+    for (const [path, expr] of faceSlots) {
+      const role = faceRole(atMode(expr as ModeOrFlat<unknown>, mode));
+      if (role && lensAt(role, mode) && !thumbSlots.has(path)) {
+        fail(
+          `${path}.${mode} wears the lens of surfaces.${role}; a lens is only for surfaces.glass and the switch and slider thumbs`,
+        );
+      }
+    }
+    const indicator = { ...controls.tabs.indicator, ...controls.tabs.indicator[mode] };
+    if (indicator.material != null && isLens(resolveMaterial(indicator.material, mode))) {
+      fail(
+        `controls.tabs.indicator.${mode} wears a lens; the selected tab's plate is not a thumb, so it blurs and tints only`,
       );
     }
   }

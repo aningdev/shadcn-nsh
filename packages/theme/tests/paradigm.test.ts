@@ -92,8 +92,11 @@ describe("expandParadigm", () => {
   test("material lays a preset on its roles and physics lays the feel, under the explicit axes", () => {
     const glass = themed("m-glass", FOUNDATIONS["liquid-glass"]);
     expect(glass.spec.surfaces.glass.material).toBe("liquid-glass/clear");
-    // A reading surface never wears clear glass.
-    expect(glass.spec.surfaces.overlay.material).toBe("liquid-glass/regular");
+    // A reading surface never refracts: it keeps the glass family's blur and tint only.
+    expect(glass.spec.surfaces.overlay.material).toEqual({
+      preset: "liquid-glass/regular",
+      optics: null,
+    });
     expect(glass.spec.surfaces.chrome.material).toBe("vibrancy/chrome");
     expect(glass.spec.feedback.press).toMatchObject({ scale: 0.98, light: 0.35 });
     expect(glass.spec.motion.presets.popoverEnter).toMatchObject({
