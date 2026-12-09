@@ -1,5 +1,5 @@
 /**
- * Apple HIG / UIKit theme (`systemBlue`, continuous corners, Liquid Glass) as a sparse Theme v6
+ * Apple HIG / UIKit theme (`systemBlue`, continuous corners, Liquid Glass) as a sparse Theme v7
  * override over `base` (`docs/theme.md`).
  */
 import { defineTheme, type MaterialSpec } from "../../schema";

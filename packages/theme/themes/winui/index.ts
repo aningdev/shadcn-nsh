@@ -1,5 +1,5 @@
 /**
- * Windows 11 WinUI 3 as a sparse Theme v6 override over `base` (`docs/theme.md`).
+ * Windows 11 WinUI 3 as a sparse Theme v7 override over `base` (`docs/theme.md`).
  */
 import { defineTheme, type MaterialSpec } from "../../schema";
 import { base } from "../nsh-gallery";

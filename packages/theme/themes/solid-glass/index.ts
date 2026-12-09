@@ -1,5 +1,5 @@
 /**
- * Solid Glass (`deeplethe/solid-glass`, MIT) as a sparse Theme v6 override over `base`
+ * Solid Glass (`deeplethe/solid-glass`, MIT) as a sparse Theme v7 override over `base`
  * (`docs/theme.md`).
  */
 import { defineTheme, type MaterialSpec } from "../../schema";

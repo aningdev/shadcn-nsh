@@ -1,6 +1,6 @@
 ---
 name: theme-designer
-description: 'Author a shadcn-nsh Theme v6 theme from the seven L1 ThemeParadigm axes, sparse L2 defineTheme overrides, and L3 foundation materials, surface textures and WGSL shaders. Use when designing or changing a theme, palette, density, motion, surface, material, or theme-switch transition in this repo.'
+description: 'Author a shadcn-nsh Theme v7 theme from the seven L1 ThemeParadigm axes, sparse L2 defineTheme overrides, and L3 foundation materials, surface textures and WGSL shaders. Use when designing or changing a theme, palette, density, motion, surface, material, or theme-switch transition in this repo.'
 ---
 
 # Theme designer
