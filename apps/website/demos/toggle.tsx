@@ -8,7 +8,7 @@ import { Canvas, mount, signal, Text, View } from "nsh";
 import { Toggle, ToggleGroup, toggleLabel } from "@/packages/ui/toggle";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
-import { labelInk, sectionSurface, toolbarRule, toolbarTrack } from "./look";
+import { labelInk, sectionSurface, toolbarRule } from "./look";
 import { desktop, Log, Split, ui } from "./stage";
 
 type Mark = "bold" | "italic" | "underline";
@@ -82,7 +82,7 @@ function App() {
         }
       >
         {/* One toolbar: the marks any number at once, the alignment exactly one. */}
-        <ToggleGroup style={{ ...toolbarTrack(), alignSelf: "flex-start" }}>
+        <ToggleGroup style={{ alignSelf: "flex-start" }}>
           {marks.map((m) => (
             <Toggle
               pressed={has(m.id)}

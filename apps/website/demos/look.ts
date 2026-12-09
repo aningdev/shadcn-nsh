@@ -294,22 +294,6 @@ export function motionClass(property = "all", timing: Timing = themeMotion.state
 }
 
 /**
- * The track a toolbar or a toggle group sits in: a row (`vertical`: a column) on the theme's toolbar track fill (none in shadcn)
- * surface, inside a hairline, at the theme's control corners.
- */
-export function toolbarTrack(o?: { vertical?: boolean }): ViewStyle {
-  return {
-    flexDirection: o?.vertical ? "column" : "row",
-    alignItems: o?.vertical && terminal ? "flex-start" : "center",
-    gap: terminal ? TERMINAL_GAP : 2,
-    flexWrap: terminal && !o?.vertical ? "wrap" : undefined,
-    padding: 3,
-    ...rounded(control("toolbar").track.corner),
-    ...control("toolbar").track.style,
-  };
-}
-
-/**
  * A rule between two runs of a bar (`ToolbarSeparator`'s look, and the mark a `ToggleGroup` draws
  * where a `Toolbar`'s separator would be): a hairline 18 high between a row's tools, across a
  * column (`vertical`).

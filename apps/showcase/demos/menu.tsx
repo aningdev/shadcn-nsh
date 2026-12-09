@@ -18,7 +18,6 @@ import {
   FolderInput,
   Image,
   Layers,
-  ListFilter,
   MapPin,
   Maximize2,
   Moon,
@@ -912,6 +911,8 @@ function SystemMenu(props: {
           testID="system-menu"
           accessibilityLabel="Arrange"
           title="Arrange"
+          variant="outline"
+          size="sm"
           disabled={menuOff}
           items={[
             {
@@ -938,7 +939,7 @@ function SystemMenu(props: {
             log(`system menu · ${id}`);
           }}
         >
-          <Chip label={`Sorted by ${sort()}`} icon={terminal ? undefined : ListFilter} />
+          {`Sorted by ${sort()}`}
         </MenuButton>
       </View>
       <ContextMenu onOpenChange={changed(note)}>

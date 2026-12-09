@@ -27,7 +27,7 @@ import {
 } from "@/packages/ui/toolbar";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
-import { labelInk, sectionSurface, toolbarTrack } from "./look";
+import { labelInk, sectionSurface } from "./look";
 import { desktop, Log, Segmented, Split, ui, wide } from "./stage";
 
 type Mark = "bold" | "italic" | "underline";
@@ -153,10 +153,7 @@ function App() {
       >
         {/* A formatting bar: history, a toggle group of marks (a group of the toolbar), the
             alignment. */}
-        <Toolbar
-          accessibilityLabel="Formatting"
-          style={{ ...toolbarTrack(), alignSelf: "flex-start" }}
-        >
+        <Toolbar accessibilityLabel="Formatting" style={{ alignSelf: "flex-start" }}>
           <ToolbarGroup accessibilityLabel="History">
             <Button
               variant="ghost"
@@ -204,11 +201,7 @@ function App() {
 
         <View style={{ flexDirection: "row", gap: 14, alignItems: "stretch" }}>
           {/* A vertical palette: Up and Down move along it. */}
-          <Toolbar
-            axis="vertical"
-            accessibilityLabel="Tools"
-            style={{ ...toolbarTrack({ vertical: true }), alignSelf: "flex-start" }}
-          >
+          <Toolbar axis="vertical" accessibilityLabel="Tools" style={{ alignSelf: "flex-start" }}>
             {tools.map((t) => (
               <Toggle
                 pressed={tool() === t.id}
@@ -262,7 +255,6 @@ function App() {
           <Toolbar
             accessibilityLabel="Formatting"
             style={{
-              ...toolbarTrack(),
               alignSelf: "flex-start",
               maxWidth: "100%",
               flexWrap: "wrap",

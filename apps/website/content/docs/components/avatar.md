@@ -74,7 +74,7 @@ A picture that fails to load leaves the initials on the ring, as a gone picture 
 
 ### Group
 
-`AvatarGroup` shows the first `limit` and overlaps them (`-space-x-2`). `AvatarGroupCount` is the overflow circle's text. Size each `Avatar` the same, and size the overflow with `overflowStyle`.
+`AvatarGroup` shows the first `limit` and overlaps them (`-space-x-2`), ringing each avatar it holds in the page background so the overlap reads as a cut. `AvatarGroupCount` is the overflow circle's text. Size each `Avatar` the same and the overflow with `overflowStyle`; the ring is the group's, and an `Avatar`'s `class` goes over it.
 
 ```tsx
 <AvatarGroup
@@ -101,15 +101,15 @@ A picture that fails to load leaves the initials on the ring, as a gone picture 
 </Avatar>
 ```
 
-An identity's ring, the group's overflow ring and the status dot are classes, and `fallbackClass` restyles the fallback's fill and ink, so `<Avatar fallbackClass="bg-destructive" />` works; `style` wins over both.
+An identity's ring and the status dot are classes, and `fallbackClass` restyles the fallback's fill and ink, so `<Avatar fallbackClass="bg-destructive" />` works; `style` wins over both. A group's ring on its avatars and the overflow's ring are classes too, so an `Avatar`'s `class` inside a group replaces the ring.
 
 ## API
 
 Uses `identityColor` for a named fallback's colors. Every prop of [`nsh/base` Avatar](https://nsh.dev/elements/avatar) passes through on `Avatar`, and every prop of [`nsh/base` AvatarGroup](https://nsh.dev/elements/avatar) on `AvatarGroup` (`limit`, `total`, `overflow`, `overflowAccessibilityLabel`).
 
-| Part               | Props                        | Description                                                                |
-| ------------------ | ---------------------------- | -------------------------------------------------------------------------- |
-| `Avatar`           | `name`, `src`                | A round picture or name-colored initials on the identity ring.             |
-| `AvatarGroup`      | `limit`, `total`, `overflow` | The first few avatars, overlapped; the rest are `overflow`.                |
-| `AvatarGroupCount` | —                            | The overflow's count, tabular and muted.                                   |
-| `AvatarBadge`      | —                            | A presence circle at the end-bottom corner, ringed in the page background. |
+| Part               | Props                        | Description                                                                                   |
+| ------------------ | ---------------------------- | --------------------------------------------------------------------------------------------- |
+| `Avatar`           | `name`, `src`                | A round picture or name-colored initials on the identity ring.                                |
+| `AvatarGroup`      | `limit`, `total`, `overflow` | The first few avatars, overlapped and ringed in the page background; the rest are `overflow`. |
+| `AvatarGroupCount` | —                            | The overflow's count, tabular and muted.                                                      |
+| `AvatarBadge`      | —                            | A presence circle at the end-bottom corner, ringed in the page background.                    |

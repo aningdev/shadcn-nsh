@@ -574,42 +574,41 @@ function QuickFixMenu() {
   return (
     <If when={m.quickFixes()}>
       {(menu) => (
+        // A code action's range is where the menu goes: the overlay places its content at that
+        // point, and the menu (surface, rows, keys, press outside, Escape) is the library's.
         <Overlay
           anchor={menu().anchor}
           placement="bottom"
           align="start"
+          offset={8}
           margin={8}
           onPressOutside={() => m.setQuickFixes(null)}
           onCancel={() => m.setQuickFixes(null)}
         >
-          <View role="menu" style={{ ...popupSurface(), minWidth: 224 }}>
-            <Each of={menu().actions}>
-              {(action) => (
-                <View
-                  onPress={() => {
-                    m.setQuickFixes(null);
-                    m.apply(action());
-                  }}
-                  role="button"
-                  hoverStyle={{ backgroundColor: control("list").hover }}
-                  focusStyle={{ backgroundColor: control("list").hover }}
-                  style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}
-                >
-                  <Text
-                    style={{
-                      numberOfLines: 1,
-                      flexGrow: 1,
-                      flexShrink: 0,
-                      fontSize: font.size("body"),
-                      color: colors.foreground,
+          <Menu
+            open
+            onOpenChange={(open) => {
+              if (!open) m.setQuickFixes(null);
+            }}
+          >
+            <MenuTrigger>
+              <View />
+            </MenuTrigger>
+            <MenuContent side="bottom" align="start" sideOffset={0}>
+              <Each of={menu().actions}>
+                {(action) => (
+                  <MenuItem
+                    onSelect={() => {
+                      m.setQuickFixes(null);
+                      m.apply(action());
                     }}
                   >
                     {action().title}
-                  </Text>
-                </View>
-              )}
-            </Each>
-          </View>
+                  </MenuItem>
+                )}
+              </Each>
+            </MenuContent>
+          </Menu>
         </Overlay>
       )}
     </If>

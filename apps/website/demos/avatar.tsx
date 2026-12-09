@@ -166,7 +166,6 @@ function App() {
                 backgroundColor: ui().raised.backgroundColor,
                 width: side,
                 height: side,
-                borderColor: surface(),
               }}
               overflowAccessibilityLabel={`${more()} more people`}
               overflow={
@@ -185,10 +184,6 @@ function App() {
                     style={{
                       width: side,
                       height: side,
-                      borderRadius: side / 2,
-                      borderWidth: 2,
-                      borderColor: surface(),
-                      backgroundColor: surface(),
                     }}
                   />
                 )}

@@ -1,20 +1,10 @@
-import {
-  feedback,
-  surface,
-  alpha,
-  colors,
-  rounded,
-  toneColor,
-  shape,
-  font,
-} from "@shadcn-nsh/theme";
-import { Icon } from "@shadcn-nsh/ui";
+import { colors, rounded, shape, font, toneColor, surface } from "@shadcn-nsh/theme";
+import type { IconNode } from "lucide";
 // Helpers the overlay demos share: a trigger, a field, the event log, and a toast host that
 // delegates to the library's `toast` / `Toaster`. Menu, popover and sheet still call
 // `createToaster` and resolve with the action label. Sounds stay out.
-import { type IconNode } from "lucide";
 import type { JSX, TextStyle } from "nsh";
-import { platform, signal, Text, token, View } from "nsh";
+import { platform, signal, Text, View } from "nsh";
 
 import { Button, type ButtonVariant } from "@/packages/ui/button";
 import {
@@ -287,7 +277,10 @@ export function createToaster() {
   return { toast, updateToast, dismissToast, Toaster };
 }
 
-/** A quiet menu-bar title or a raised opener. `bar` is the title; otherwise a raised button. */
+/**
+ * A quiet menu-bar title (`bar`: a `ghost` button) or a raised opener (an `outline` one), as a
+ * small `Button`: its press, hover, expanded face and icon are the button's own.
+ */
 export function Chip(props: {
   label: string;
   icon?: IconNode;
@@ -296,46 +289,16 @@ export function Chip(props: {
   accessibilityLabel?: string;
 }) {
   return (
-    <View
+    <Button
+      variant={props.bar ? "ghost" : "outline"}
+      size="sm"
+      icon={props.icon}
+      expanded={props.open}
       accessibilityLabel={props.accessibilityLabel ?? props.label}
-      hoverStyle={
-        props.open
-          ? undefined
-          : props.bar
-            ? { backgroundColor: alpha(colors.foreground, 0.06) }
-            : { ...feedback.hoverSurface() }
-      }
-      activeStyle={
-        props.bar
-          ? { backgroundColor: alpha(colors.foreground, 0.1) }
-          : { ...feedback.press().activeStyle }
-      }
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "center",
-        gap: 6,
-        alignSelf: "flex-start",
-        height: pointer ? 28 : 36,
-        paddingHorizontal: props.bar ? 10 : pointer ? 10 : 14,
-        ...rounded(pointer ? 7 : 10),
-        borderWidth: 1,
-        borderColor: props.bar ? "transparent" : surface("raised").style.borderColor,
-        backgroundColor: props.bar
-          ? props.open
-            ? token("accent")
-            : "transparent"
-          : colors.surface,
-        ...(props.bar ? null : props.open ? feedback.press().activeStyle : surface("raised").style),
-      }}
+      style={{ alignSelf: "flex-start" }}
     >
-      <If when={props.icon}>
-        <Icon icon={props.icon!} size={pointer ? 13 : 14} tint={colors.mutedForeground} />
-      </If>
-      <Text style={{ fontSize: pointer ? 13 : 15, fontWeight: "500", color: colors.foreground }}>
-        {props.label}
-      </Text>
-    </View>
+      {props.label}
+    </Button>
   );
 }
 
