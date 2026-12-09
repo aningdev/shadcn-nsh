@@ -315,12 +315,12 @@ export const apple = defineTheme({
       trackOffFace: { light: "oklch(0.928 0.004 286.3)", dark: { surface: "inset" } },
       small: {
         track: { pointer: [40, 18], touch: [48, 22] },
-        knob: { pointer: [23, 14], touch: [28, 18] },
+        thumb: { pointer: [23, 14], touch: [28, 18] },
       },
       edge: { off: 0, on: 0, color: "none" },
-      knob: {
+      thumb: {
         size: { pointer: [31, 20], touch: [37, 24] },
-        // Liquid Glass: a held knob lifts out of the track, about a third larger, and turns clear.
+        // Liquid Glass: a held thumb lifts out of the track, about a third larger, and turns clear.
         pressed: { pointer: [41, 27], touch: [49, 32] },
         pressedOpacity: 0.5,
         background: "primary-foreground",
@@ -330,15 +330,15 @@ export const apple = defineTheme({
         checkedBorder: "transparent",
       },
     },
-    rail: {
+    track: {
       face: { light: "muted", dark: "oklch(0.34609 0.00689 286.034)" },
       shade: "none",
       edge: { color: "none" },
     },
     slider: {
-      rail: { pointer: 4, touch: 6 },
+      track: { pointer: 4, touch: 6 },
       band: { pointer: 24 },
-      knob: {
+      thumb: {
         size: { pointer: [20, 16], touch: [37, 24] },
         pressed: { pointer: [27, 21], touch: [49, 32] },
         pressedOpacity: 0.5,

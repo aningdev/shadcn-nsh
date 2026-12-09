@@ -141,19 +141,19 @@ const withTheme = <T>(theme: typeof apple | null, fn: () => T): T => {
   }
 };
 
-test("a switch's knob and travel meet inside its track, in every theme", () => {
+test("a switch's thumb and travel meet inside its track, in every theme", () => {
   for (const theme of [null, apple, material, winui, solidGlass] as const) {
     withTheme(theme, () => {
       const look = control("switch");
       for (const small of [false, true]) {
         const width = small ? look.smallWidth : look.width;
         const height = small ? look.smallHeight : look.height;
-        const knob = small ? look.knobSmallWidth : look.knobWidth;
-        const knobHeight = small ? look.knobSmallHeight : look.knobHeight;
+        const thumb = small ? look.thumbSmallWidth : look.thumbWidth;
+        const thumbHeight = small ? look.thumbSmallHeight : look.thumbHeight;
         const border = look.edge.off;
-        const pad = (height - knobHeight) / 2 - border;
+        const pad = (height - thumbHeight) / 2 - border;
         const inset = Math.max(0, pad);
-        const travel = width - 2 * (border + inset) - knob;
+        const travel = width - 2 * (border + inset) - thumb;
         expect({ theme: theme?.id ?? "build-time", small, pad }).toEqual({
           theme: theme?.id ?? "build-time",
           small,
@@ -161,8 +161,8 @@ test("a switch's knob and travel meet inside its track, in every theme", () => {
         });
         expect(pad).toBeGreaterThanOrEqual(0);
         expect(travel).toBeGreaterThan(0);
-        // Pad, travel and knob meet: the two insets, the travel and the knob fill the track.
-        expect(pad + travel + knob).toBe(width - 2 * border - pad);
+        // Pad, travel and thumb meet: the two insets, the travel and the thumb fill the track.
+        expect(pad + travel + thumb).toBe(width - 2 * border - pad);
       }
     });
   }

@@ -261,7 +261,7 @@ export const material = defineTheme({
       radioChecked: { face: "none" },
     },
     // The ring a 20 / 24 ring leaves round its 10 / 12 dot; the pointer tier is the base's 5.
-    indicator: { inset: { touch: 6 } },
+    dot: { inset: { touch: 6 } },
     switch: {
       track: { pointer: [40, 24], touch: [52, 32] },
       trackOffFace: "muted",
@@ -269,7 +269,7 @@ export const material = defineTheme({
         track: { pointer: [32, 20], touch: [40, 24] },
       },
       edge: { off: 2, on: 0, color: "input" },
-      knob: {
+      thumb: {
         on: { pointer: 20, touch: 24 },
         pressed: { pointer: 22, touch: 28 },
         background: { light: "muted-foreground", dark: "faint" },
@@ -280,14 +280,14 @@ export const material = defineTheme({
         checkedBorder: "transparent",
       },
     },
-    rail: {
+    track: {
       face: "secondary",
       shade: "none",
       edge: { color: "none" },
     },
     slider: {
-      rail: { pointer: 4, touch: 6 },
-      knob: {
+      track: { pointer: 4, touch: 6 },
+      thumb: {
         size: { pointer: 16 },
         background: "primary",
         gradient: null,

@@ -6,9 +6,9 @@ import { RadioGroupItem } from "../../../packages/ui";
 
 selectTheme(winui);
 
-/** The stroke the checked dot is drawn with: the shared `indicator`'s edge, in one color all round. */
+/** The stroke the checked dot is drawn with: the shared `dot`'s edge, in one color all round. */
 const edgeLine = () => {
-  const edge = control("indicator").edge;
+  const edge = control("dot").edge;
   return JSON.stringify(edge === null ? {} : { borderWidth: edge.width, borderColor: edge.color });
 };
 

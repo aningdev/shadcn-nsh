@@ -392,7 +392,7 @@ function toastProgressTrack(): ViewStyle {
     marginTop: 6,
     borderRadius: 2,
     overflow: "hidden",
-    backgroundColor: control("rail").face,
+    backgroundColor: control("track").face,
   };
 }
 

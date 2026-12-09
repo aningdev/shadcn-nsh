@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Breaking
+
+- **Theme control slots are named after the part they style.** A theme written against v0.17 renames these keys; no values change and every theme renders as before, and there are no aliases for the old names. The runtime reads (`control("track")`, `control("dot")`, the `thumb` fields of `control("switch")` and `control("slider")`) follow.
+
+  | Before              | After                |
+  | ------------------- | -------------------- |
+  | `switch.knob`       | `switch.thumb`       |
+  | `switch.small.knob` | `switch.small.thumb` |
+  | `slider.knob`       | `slider.thumb`       |
+  | `rail`              | `track`              |
+  | `slider.rail`       | `slider.track`       |
+  | `indicator`         | `dot`                |
+
 ## v0.17.0 — 2026-12-09
 
 ### Breaking

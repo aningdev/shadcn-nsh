@@ -38,7 +38,7 @@ import { Stat } from "@/packages/ui/stat";
 
 import { DemoPage } from "../kit";
 import { density } from "../look";
-import { Api, Appear, hint, knobDrop, pointer, Scene, stage, StatusBadge } from "./motion-shared";
+import { Api, Appear, hint, thumbDrop, pointer, Scene, stage, StatusBadge } from "./motion-shared";
 
 /** A pressed target's sink, as deep as `scale`: none under reduced motion, or on a theme that draws none. */
 const sink = (scale: number): ViewStyle =>
@@ -205,7 +205,7 @@ function Ball() {
               inputRange: [0, 1],
               outputRange: [colors.info, colors.primary],
             }),
-            ...knobDrop(),
+            ...thumbDrop(),
             translate: [pos().x, pos().y],
             scale: grab.interpolate({ inputRange: [0, 1], outputRange: [1, 1.15] }),
           }}
@@ -629,7 +629,7 @@ function HitSlop() {
               height: 12,
               borderRadius: 6,
               backgroundColor: colors.destructive,
-              ...knobDrop(),
+              ...thumbDrop(),
             }}
           />
         </View>

@@ -106,7 +106,7 @@ export function Slider(props: SliderProps) {
   });
   // One tick per step the user crosses; a free slider has no steps, so it ticks when the
   // user's change ends instead of on every pointer move.
-  const glass = createKnobGlass();
+  const glass = createThumbGlass();
   const change: NonNullable<BaseSliderProps["onChange"]> = (event) => {
     if (!field.disabled()) glass.hold(true);
     // An uncontrolled slider's readout follows the user, as its value does.
@@ -228,18 +228,18 @@ export function SliderValue(props: {
 /** Default vertical slider rail length per tier. */
 const VERTICAL_LENGTH = { pointer: 128, touch: 144 } as const;
 
-/** The knob a slider draws: the theme's `slider` recipe. Its groove is `control("rail")`. */
+/** The thumb a slider draws: the theme's `slider` recipe. Its groove is `control("track")`. */
 const slots = () => control("slider");
 
 /** Options of `sliderLook`. */
 interface SliderLookOptions {
-  /** A vertical slider: rotated rail, and a track band as tall as the knob. */
+  /** A vertical slider: rotated rail, and a track band as tall as the thumb. */
   vertical: () => boolean;
 }
 
 /**
- * A `Slider`'s parts: its knob from the theme's `slider` recipe (size and its pressed size), its
- * groove from the shared `rail` (thickness, band, fill and edge).
+ * A `Slider`'s parts: its thumb from the theme's `slider` recipe (size and its pressed size), its
+ * groove from the shared `track` (thickness, band, fill and edge).
  */
 function sliderLook(o: SliderLookOptions) {
   const fade = () => motionClass("all");
@@ -250,24 +250,24 @@ function sliderLook(o: SliderLookOptions) {
    */
   const thumbPaint = (): ViewStyle => {
     const h = slots();
-    const dot = control("indicator");
+    const dot = control("dot");
     if (dot.color !== null)
       return {
-        width: h.knobWidth,
-        height: h.knobHeight,
+        width: h.thumbWidth,
+        height: h.thumbHeight,
         backgroundColor: dot.color,
-        borderColor: h.knobStyle.backgroundColor,
-        boxShadow: outerEdge(h.knobEdgeColor ?? undefined, h.knobShadow, EDGE_WIDTH),
+        borderColor: h.thumbStyle.backgroundColor,
+        boxShadow: outerEdge(h.thumbEdgeColor ?? undefined, h.thumbShadow, EDGE_WIDTH),
       };
     const vertical = o.vertical();
-    const width = vertical ? h.knobHeight : h.knobWidth;
-    const height = vertical ? h.knobWidth : h.knobHeight;
+    const width = vertical ? h.thumbHeight : h.thumbWidth;
+    const height = vertical ? h.thumbWidth : h.thumbHeight;
     return {
       width,
       height,
-      ...h.knobStyle,
-      ...(h.hasKnobEdge
-        ? { borderWidth: stroke.control, borderColor: h.knobEdgeColor ?? "transparent" }
+      ...h.thumbStyle,
+      ...(h.hasThumbEdge
+        ? { borderWidth: stroke.control, borderColor: h.thumbEdgeColor ?? "transparent" }
         : { borderWidth: 0 }),
     };
   };
@@ -278,10 +278,10 @@ function sliderLook(o: SliderLookOptions) {
     get class(): string | undefined {
       return o.vertical() ? "flex-col-reverse items-center gap-1" : "flex-row items-center gap-2";
     },
-    // The band keeps half a knob free at each end, so the knob stays inside.
+    // The band keeps half a thumb free at each end, so the thumb stays inside.
     get trackClass(): string {
       const h = slots();
-      const pad = h.knobWidth / 2;
+      const pad = h.thumbWidth / 2;
       const length = VERTICAL_LENGTH[tier];
       const vertical = o.vertical();
       const bandClass = vertical
@@ -299,14 +299,14 @@ function sliderLook(o: SliderLookOptions) {
     },
     get indicatorClass(): string {
       const h = slots();
-      const rail = o.vertical() ? `w-[${h.rail}px] h-full` : `h-[${h.rail}px]`;
-      const r = control("rail");
+      const rail = o.vertical() ? `w-[${h.track}px] h-full` : `h-[${h.track}px]`;
+      const r = control("track");
       return [`${rail} rounded-full`, lookClasses({ backgroundColor: r.face }).class]
         .filter(Boolean)
         .join(" ");
     },
     get indicatorStyle(): ViewStyle {
-      const r = control("rail");
+      const r = control("track");
       return r.shadow === undefined ? {} : { boxShadow: r.shadow };
     },
     /** The rail's run: the accent along it, edged where the rail is graved in. */
@@ -323,17 +323,17 @@ function sliderLook(o: SliderLookOptions) {
     get thumbClass(): string {
       const h = slots();
       const ring = focusRingClass();
-      // A press swells the knob (a touch screen's 24 points reach 32): as a transform, so the
+      // A press swells the thumb (a touch screen's 24 points reach 32): as a transform, so the
       // thumb grows around its own middle and nothing re-measures the band. Each axis scales from
       // its own resolved pressed size, so a non-uniform one keeps its shape; a vertical slider
-      // draws the knob's height as its width, so the two axes swap with it. `nsh/base` holds
+      // draws the thumb's height as its width, so the two axes swap with it. `nsh/base` holds
       // `data-dragging` on the thumb from the press (on it or on the track) to the release, which
       // `active:` would miss: a press on the track moves the thumb without touching it.
       const vertical = o.vertical();
-      const restW = vertical ? h.knobHeight : h.knobWidth;
-      const restH = vertical ? h.knobWidth : h.knobHeight;
-      const pressW = vertical ? h.knobPressedHeight : h.knobPressedWidth;
-      const pressH = vertical ? h.knobPressedWidth : h.knobPressedHeight;
+      const restW = vertical ? h.thumbHeight : h.thumbWidth;
+      const restH = vertical ? h.thumbWidth : h.thumbHeight;
+      const pressW = vertical ? h.thumbPressedHeight : h.thumbPressedWidth;
+      const pressH = vertical ? h.thumbPressedWidth : h.thumbPressedHeight;
       const sx = Number((pressW / restW).toFixed(4));
       const sy = Number((pressH / restH).toFixed(4));
       const pressMod =
@@ -343,11 +343,11 @@ function sliderLook(o: SliderLookOptions) {
             ? `data-dragging:scale-[${sx}]`
             : `data-dragging:scale-x-[${sx}] data-dragging:scale-y-[${sy}]`;
       // A disc with its own dot (WinUI): the disc is the border, the dot is the shared
-      // `indicator`'s fill. The border is the shared ring, so hover and a drag change it while the
+      // `dot`'s fill. The border is the shared ring, so hover and a drag change it while the
       // dot grows and shrinks inside a disc that stays put. The resting width is a class too: a
       // style outranks a class, so a width in `thumbStyle` would hold against the hover and drag
       // variants.
-      const dot = control("indicator");
+      const dot = control("dot");
       if (dot.color !== null) {
         return [
           `rounded-full border-solid border-[${dot.inset}px]`,
@@ -360,12 +360,12 @@ function sliderLook(o: SliderLookOptions) {
           .filter(Boolean)
           .join(" ");
       }
-      // A glass knob turns clear while it is held (`pressedOpacity`), so the rail shows through it;
-      // one whose material is drawn clears in the shader instead (`createKnobGlass`).
+      // A glass thumb turns clear while it is held (`pressedOpacity`), so the rail shows through it;
+      // one whose material is drawn clears in the shader instead (`createThumbGlass`).
       const lift =
-        h.knobPressedOpacity === 1 || knobMaterial()
+        h.thumbPressedOpacity === 1 || thumbMaterial()
           ? ""
-          : `data-dragging:opacity-[${h.knobPressedOpacity}]`;
+          : `data-dragging:opacity-[${h.thumbPressedOpacity}]`;
       return ["rounded-full", fade(), pressMod, lift, ring, lookClasses(thumbPaint()).class]
         .filter(Boolean)
         .join(" ");
@@ -376,34 +376,34 @@ function sliderLook(o: SliderLookOptions) {
   };
 }
 
-/** The knob's material where the theme gives it one and this device can draw it. */
-function knobMaterial() {
-  const face = slots().knobFace;
+/** The thumb's material where the theme gives it one and this device can draw it. */
+function thumbMaterial() {
+  const face = slots().thumbFace;
   if (!face?.effect || terminal || !shadersAvailable()) return null;
   return face.surface;
 }
 
 /**
- * A glass knob's drawing: its material, the `clearMix` that runs to 1 while the user moves the
+ * A glass thumb's drawing: its material, the `clearMix` that runs to 1 while the user moves the
  * value (a drag, a press on the track) and back as the change ends, and the host's style under a
- * material that paints the knob's fill itself.
+ * material that paints the thumb's fill itself.
  */
-function createKnobGlass() {
+function createThumbGlass() {
   let value: AnimatedValue | undefined;
   let held = false;
   const clearMix = () => (value ??= createAnimatedValue(0));
   return {
-    material: knobMaterial,
+    material: thumbMaterial,
     clearMix,
     hold(next: boolean) {
-      if (held === next || !knobMaterial()) return;
+      if (held === next || !thumbMaterial()) return;
       held = next;
       const physics = reduceMotion() ? undefined : (motion.pressSpring ?? motion.spring);
       if (physics) void clearMix().spring(next ? 1 : 0, physics);
       else clearMix().set(next ? 1 : 0);
     },
     hostStyle(): ViewStyle | null {
-      const effect = knobMaterial()?.effect;
+      const effect = thumbMaterial()?.effect;
       return effect?.sample === "backdrop"
         ? { backgroundColor: "transparent", backgroundImage: "none" }
         : null;
@@ -442,11 +442,11 @@ const sliderValueInk = () => inkClass(alpha(colors.foreground, feedback.passive.
 
 /**
  * The `fill` finish's color and edge. A vertical rail turns the theme's gradient a quarter turn. A
- * groove that is graved in (`rail.shade`) edges its run, so the run sits in the hollow the rail is.
+ * groove that is graved in (`track.shade`) edges its run, so the run sits in the hollow the rail is.
  */
 function accentFill(vertical: boolean): ViewStyle {
   const fill = fillStyle();
-  const graved = control("rail").hasShade;
+  const graved = control("track").hasShade;
   return {
     ...(vertical && fill.backgroundImage
       ? { ...fill, backgroundImage: fill.backgroundImage.replace("180deg", "90deg") }

@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: "Solid Glass"
-description: "Solid Glass (`deeplethe/solid-glass`, MIT): cross-platform Liquid Glass (`glass`, `overlay`, `inverse`, `modal`) and Vibrancy (`chrome`) with control lenses (`button.secondary`, `slider.knob`), press light/stretch, blur-focus entrance, and multi-tier springs (`snappy`, `smooth`, `bouncy`)."
+description: "Solid Glass (`deeplethe/solid-glass`, MIT): cross-platform Liquid Glass (`glass`, `overlay`, `inverse`, `modal`) and Vibrancy (`chrome`) with control lenses (`button.secondary`, `slider.thumb`), press light/stretch, blur-focus entrance, and multi-tier springs (`snappy`, `smooth`, `bouncy`)."
 colors:
   scrim: "#00000080"
   media: "#10131a"
@@ -184,7 +184,7 @@ components:
 
 ## Overview
 
-Solid Glass (`deeplethe/solid-glass`, MIT): cross-platform Liquid Glass (`glass`, `overlay`, `inverse`, `modal`) and Vibrancy (`chrome`) with control lenses (`button.secondary`, `slider.knob`), press light/stretch, blur-focus entrance, and multi-tier springs (`snappy`, `smooth`, `bouncy`).
+Solid Glass (`deeplethe/solid-glass`, MIT): cross-platform Liquid Glass (`glass`, `overlay`, `inverse`, `modal`) and Vibrancy (`chrome`) with control lenses (`button.secondary`, `slider.thumb`), press light/stretch, blur-focus entrance, and multi-tier springs (`snappy`, `smooth`, `bouncy`).
 
 ## Colors
 

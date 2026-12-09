@@ -30,50 +30,50 @@ import {
   TabsTrigger,
 } from "../../../packages/ui";
 
-/** The theme's rail fill (`rail.face`), resolved for the appearance in use. */
-const railFace = () => faceColor(activeSpec().controls.rail.face);
+/** The theme's rail fill (`track.face`), resolved for the appearance in use. */
+const railFace = () => faceColor(activeSpec().controls.track.face);
 
 /** A bar's rail as the theme states it: the recipe's height, and whether the shared rail takes a
- * shadow (`rail.shade`), which is what the drawn track hangs off. */
-const progressLine = () => `${control("progress").height}/${Boolean(control("rail").shadow)}`;
+ * shadow (`track.shade`), which is what the drawn track hangs off. */
+const progressLine = () => `${control("progress").height}/${Boolean(control("track").shadow)}`;
 
 /** The switch track and the thumb class its look builds from the theme's `switch` recipe. */
 function switchLine(small = false) {
   const look = control("switch");
   const width = small ? look.smallWidth : look.width;
   const height = small ? look.smallHeight : look.height;
-  const knob = small ? look.knobSmallWidth : look.knobWidth;
-  const knobHeight = small ? look.knobSmallHeight : look.knobHeight;
-  const ratioW = knob / look.knobWidth;
-  const ratioH = knobHeight / look.knobHeight;
+  const thumbBox = small ? look.thumbSmallWidth : look.thumbWidth;
+  const thumbHeight = small ? look.thumbSmallHeight : look.thumbHeight;
+  const ratioW = thumbBox / look.thumbWidth;
+  const ratioH = thumbHeight / look.thumbHeight;
   const border = look.edge.off;
-  const inset = Math.max(0, (height - knobHeight) / 2 - border);
-  const travel = width - 2 * (border + inset) - knob;
-  const onKnobWidth = look.knobOnWidth * ratioW;
-  const onKnobHeight = look.knobOnHeight * ratioH;
-  const pressedW = look.knobPressedWidth * ratioW;
-  const pressedH = look.knobPressedHeight * ratioH;
-  const hoverW = look.knobHoverWidth * ratioW;
-  const hoverH = look.knobHoverHeight * ratioH;
+  const inset = Math.max(0, (height - thumbHeight) / 2 - border);
+  const travel = width - 2 * (border + inset) - thumbBox;
+  const onThumbWidth = look.thumbOnWidth * ratioW;
+  const onThumbHeight = look.thumbOnHeight * ratioH;
+  const pressedW = look.thumbPressedWidth * ratioW;
+  const pressedH = look.thumbPressedHeight * ratioH;
+  const hoverW = look.thumbHoverWidth * ratioW;
+  const hoverH = look.thumbHoverHeight * ratioH;
   const of = (size: number, box: number) => Number((size / box).toFixed(4));
   const scale = (w: number, h: number) =>
-    of(w, knob) === 1 && of(h, knobHeight) === 1
+    of(w, thumbBox) === 1 && of(h, thumbHeight) === 1
       ? []
-      : of(w, knob) === of(h, knobHeight)
-        ? [`scale-[${of(w, knob)}]`]
-        : [`scale-x-[${of(w, knob)}]`, `scale-y-[${of(h, knobHeight)}]`];
+      : of(w, thumbBox) === of(h, thumbHeight)
+        ? [`scale-[${of(w, thumbBox)}]`]
+        : [`scale-x-[${of(w, thumbBox)}]`, `scale-y-[${of(h, thumbHeight)}]`];
   const under = (variant: string, utilities: string[]) =>
     utilities.map((utility) => `${variant}:${utility}`);
   const feedback = [
-    ...under("checked", scale(onKnobWidth, onKnobHeight)),
+    ...under("checked", scale(onThumbWidth, onThumbHeight)),
     ...under("group-hover", scale(hoverW, hoverH)),
     ...under("active", scale(pressedW, pressedH)),
-    ...(look.knobPressedOpacity === 1 ? [] : [`active:opacity-[${look.knobPressedOpacity}]`]),
+    ...(look.thumbPressedOpacity === 1 ? [] : [`active:opacity-[${look.thumbPressedOpacity}]`]),
   ];
   const thumb = [`checked:translate-x-[${travel}px]`, ...feedback].join(" ");
   return small
-    ? `${width}x${height}|${knob}|${thumb}`
-    : `${width}x${height}|${border}|${knob}|${thumb}`;
+    ? `${width}x${height}|${thumbBox}|${thumb}`
+    : `${width}x${height}|${border}|${thumbBox}|${thumb}`;
 }
 
 /**
@@ -83,19 +83,19 @@ function switchLine(small = false) {
  */
 const choiceBox = () => control("choice");
 
-/** The slider's parts as the theme states them: the rail's thickness, the band's, the knob's sizes,
- * the groove's colour and edge, and the inner dot a ringed knob leaves open (the knob less twice
+/** The slider's parts as the theme states them: the rail's thickness, the band's, the thumb's sizes,
+ * the groove's colour and edge, and the inner dot a ringed thumb leaves open (the thumb less twice
  * the shared ring). */
 const sliderLine = () => {
   const sl = control("slider");
-  const r = control("rail");
-  const dot = control("indicator");
-  const inner = dot.dot(sl.knobWidth);
+  const r = control("track");
+  const dot = control("dot");
+  const inner = dot.dot(sl.thumbWidth);
   const dotLine = dot.color === null ? "none" : `${inner.size}/${inner.hover}/${inner.pressed}`;
   return [
-    sl.rail,
+    sl.track,
     sl.band,
-    `${sl.knobWidth}x${sl.knobHeight}`,
+    `${sl.thumbWidth}x${sl.thumbHeight}`,
     Boolean(r.shadow),
     r.face === railFace(),
     r.face === tints.brand,
@@ -111,7 +111,7 @@ function App() {
       <Text>{`switch=${switchLine()}`}</Text>
       <Text>{`small=${switchLine(true)}`}</Text>
       <Text>{`slider=${sliderLine()}`}</Text>
-      <Text>{`choice=${choiceBox().box}|${choiceBox().face ?? "none"}|${control("indicator").dot(choiceBox().size).size}`}</Text>
+      <Text>{`choice=${choiceBox().box}|${choiceBox().face ?? "none"}|${control("dot").dot(choiceBox().size).size}`}</Text>
       <Text>{`progress=${progressLine()}`}</Text>
       <Text>{`line=${metrics.height.md}|${stroke.hairline}`}</Text>
       {/* The sheet grabber is private to `sheet.tsx`: 36×5 in every theme. */}
@@ -120,9 +120,9 @@ function App() {
       <Text>{`edge=${EDGE_WIDTH}|${outerEdge("red", "none")}|${outerEdge("red", "0 1px 2px black")}|${outerEdge(undefined, "none")}|${insetEdge("red", "none")}`}</Text>
       <Text testID="theme">{`theme:${currentTheme() ?? "build-time"}`}</Text>
       <Checkbox accessibilityLabel="Box">Accept</Checkbox>
-      {/* The bar itself: the rail the theme's `progress` height and `rail` slots draw. */}
+      {/* The bar itself: the rail the theme's `progress` height and `track` slots draw. */}
       <Progress testID="progress" value={40} style={{ width: 120 }} accessibilityLabel="Bar" />
-      {/* The parts themselves: the band is the root's height, the knob the thumb's size. */}
+      {/* The parts themselves: the band is the root's height, the thumb the thumb's size. */}
       <Slider
         testID="slider"
         accessibilityLabel="Slider"

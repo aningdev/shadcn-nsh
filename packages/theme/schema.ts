@@ -386,7 +386,7 @@ export interface SurfaceTextureSpec {
   readonly maxSampleOffset?: number;
 }
 
-/** The 11 pure structural surfaces (`hover`, `pressed`, `disabled` live in `feedback`; `knob` in controls). */
+/** The 11 pure structural surfaces (`hover`, `pressed`, `disabled` live in `feedback`; `thumb` in controls). */
 export type SurfaceRole =
   | "card"
   | "chrome"
@@ -748,10 +748,10 @@ export interface ControlsSpec {
    * The ring a checked radio, a progress step and a slider thumb leave between their container and
    * one shared dot, at rest, under the pointer and while pressed. Each host draws the dot as
    * `container - 2 * inset`: a radio and a progress step from `choice.size`, a slider from
-   * `slider.knob.size`. Shared by the controls that draw it, like `rail` is shared by slider and
+   * `slider.thumb.size`. Shared by the controls that draw it, like `track` is shared by slider and
    * progress.
    */
-  readonly indicator: {
+  readonly dot: {
     /** The ring at rest, in points. */
     readonly inset: TieredOrFlat<number>;
     /** The ring under the pointer; omitted, it is `inset`. */
@@ -775,22 +775,22 @@ export interface ControlsSpec {
     readonly trackOffFace: ModeOrFlat<FaceExpr>;
     readonly small: {
       readonly track: TieredOrFlat<readonly [number, number]>;
-      readonly knob: TieredOrFlat<SlotSize>;
+      readonly thumb: TieredOrFlat<SlotSize>;
     };
     /** One colour for both states; each state its own width. */
     readonly edge: Omit<EdgeSpec, "width"> & {
       readonly off: TieredOrFlat<number>;
       readonly on: TieredOrFlat<number>;
     };
-    readonly knob: {
+    readonly thumb: {
       readonly size: TieredOrFlat<SlotSize>;
-      /** Retained numeric degenerate slot: Material grows knob when checked; others use `"same"`. */
+      /** Retained numeric degenerate slot: Material grows thumb when checked; others use `"same"`. */
       readonly on: TieredOrFlat<SlotSize>;
       readonly pressed: TieredOrFlat<SlotSize>;
-      /** The knob under the pointer, grown about its centre; omitted, it is `size`. */
+      /** The thumb under the pointer, grown about its centre; omitted, it is `size`. */
       readonly hover?: TieredOrFlat<SlotSize>;
       /**
-       * The knob's opacity while held, so a glass knob turns clear as it lifts (Liquid Glass) and the
+       * The thumb's opacity while held, so a glass thumb turns clear as it lifts (Liquid Glass) and the
        * track shows through it; omitted, 1.
        */
       readonly pressedOpacity?: number;
@@ -803,7 +803,7 @@ export interface ControlsSpec {
       readonly checkedGradient?: ModeOrFlat<string | null>;
     };
   };
-  readonly rail: {
+  readonly track: {
     /** The groove's unfilled fill; `{ surface: "inset" }` is a theme's inset well. */
     readonly face: ModeOrFlat<FaceExpr>;
     /** The surface whose shadow the groove rests in; `"none"` draws none. */
@@ -812,15 +812,15 @@ export interface ControlsSpec {
   };
   readonly slider: {
     /** The groove's thickness. */
-    readonly rail: TieredOrFlat<number>;
+    readonly track: TieredOrFlat<number>;
     readonly band: TieredOrFlat<number>;
-    readonly knob: {
+    readonly thumb: {
       readonly size: TieredOrFlat<SlotSize>;
       readonly pressed: TieredOrFlat<SlotSize>;
-      /** The knob's opacity while dragged, as `switch.knob.pressedOpacity`; omitted, 1. */
+      /** The thumb's opacity while dragged, as `switch.thumb.pressedOpacity`; omitted, 1. */
       readonly pressedOpacity?: number;
       readonly background: ModeOrFlat<FaceExpr>;
-      /** The knob's face while dragged; omitted, `background`. */
+      /** The thumb's face while dragged; omitted, `background`. */
       readonly pressedBackground?: ModeOrFlat<FaceExpr>;
       readonly gradient?: ModeOrFlat<string | null>;
       readonly border: ModeOrFlat<ColorExpr | "none">;

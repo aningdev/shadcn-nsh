@@ -309,7 +309,7 @@ export const components: ComponentDoc[] = [
     kind: "official",
     shadcn: "switch",
     nshElement: "switch",
-    description: "An on / off switch whose knob springs across a sunk track.",
+    description: "An on / off switch whose thumb springs across a sunk track.",
   },
   {
     slug: "table",

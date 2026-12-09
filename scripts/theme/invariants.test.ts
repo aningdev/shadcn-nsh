@@ -139,17 +139,17 @@ describe("validateThemeInvariants", () => {
     ).toEqual([]);
   });
 
-  test("rejects invalid switch knob overflow, slider touch band, and choice touch size", () => {
-    const overflowingKnob = patch({
+  test("rejects invalid switch thumb overflow, slider touch band, and choice touch size", () => {
+    const overflowingThumb = patch({
       controls: {
         switch: {
           track: { pointer: [36, 20], touch: [44, 24] },
           edge: { off: 2, on: 1, color: "border" },
-          knob: { size: { pointer: 18, touch: 20 } },
+          thumb: { size: { pointer: 18, touch: 20 } },
         },
       },
     });
-    expect(validateThemeInvariants(overflowingKnob)).toContainEqual(
+    expect(validateThemeInvariants(overflowingThumb)).toContainEqual(
       expect.stringContaining("overflows pointer track height"),
     );
 
@@ -169,7 +169,7 @@ describe("validateThemeInvariants", () => {
           size: { pointer: 20, touch: 20 },
           box: { pointer: 20, touch: 20 },
         },
-        indicator: { inset: { pointer: 10, touch: 10 } },
+        dot: { inset: { pointer: 10, touch: 10 } },
         switch: { track: { pointer: [40, 22], touch: [40, 22] } },
       },
     });
@@ -180,13 +180,13 @@ describe("validateThemeInvariants", () => {
     expect(
       flatOut.some((m) => m.includes("controls.choice.box.touch (20) must be > pointer")),
     ).toBe(true);
-    expect(
-      flatOut.some((m) => m.includes("controls.indicator.inset.touch (10) must be > pointer")),
-    ).toBe(true);
+    expect(flatOut.some((m) => m.includes("controls.dot.inset.touch (10) must be > pointer"))).toBe(
+      true,
+    );
     expect(
       flatOut.some((m) =>
         m.includes(
-          "controls.indicator.inset.pointer (10) leaves no dot inside controls.choice.size.pointer (20)",
+          "controls.dot.inset.pointer (10) leaves no dot inside controls.choice.size.pointer (20)",
         ),
       ),
     ).toBe(true);

@@ -1,6 +1,6 @@
 ---
 title: Switch
-description: An on / off switch whose knob springs across a sunk track.
+description: An on / off switch whose thumb springs across a sunk track.
 component: true
 demo: switch
 ---
@@ -144,29 +144,29 @@ Every prop of [`nsh/base` Switch](https://nsh.dev/elements/switch) passes throug
 
 ### Where the numbers come from
 
-The track, border (`switch.edge.off`, `switch.edge.on`, `switch.edge.color`), knob dimensions (`switch.track`, `switch.knob.*`), and derived press feedback all read `control("switch")` (`@shadcn-nsh/theme`) so switching themes updates geometry and motion on the next frame:
+The track, border (`switch.edge.off`, `switch.edge.on`, `switch.edge.color`), thumb dimensions (`switch.track`, `switch.thumb.*`), and derived press feedback all read `control("switch")` (`@shadcn-nsh/theme`) so switching themes updates geometry and motion on the next frame:
 
-- **Apple** draws an oval knob on a borderless pill track (`54 × 24` with `31 × 20` knob on pointer; `63 × 28` with `37 × 24` on touch; `sm`: `40 × 18` with `23 × 14` on pointer).
+- **Apple** draws an oval thumb on a borderless pill track (`54 × 24` with `31 × 20` thumb on pointer; `63 × 28` with `37 × 24` on touch; `sm`: `40 × 18` with `23 × 14` on pointer).
 - **shadcn** draws a borderless pill track (`32 × 18` on pointer, `sm`: `24 × 14`; `44 × 24` / `36 × 20` on touch) with `--input` off track.
-- **Material 3** draws a `40 × 24` (`52 × 32` touch; `sm`: `32 × 20` / `40 × 24`) track with an `outline` border when off and an expanding circle knob (`16 → 20 / 24` on, `22 / 28` pressed; `sm`: `12pt` rest).
-- **WinUI 3** draws a `40 × 20` (`44 × 22` touch; `sm`: `32 × 16` / `36 × 18` touch) track with a strong off border (`ControlStrongStrokeColorDefault`) and a `12pt` (`14pt` touch; `sm`: `10pt` / `12pt`) circle knob that keeps its size under a press.
+- **Material 3** draws a `40 × 24` (`52 × 32` touch; `sm`: `32 × 20` / `40 × 24`) track with an `outline` border when off and an expanding circle thumb (`16 → 20 / 24` on, `22 / 28` pressed; `sm`: `12pt` rest).
+- **WinUI 3** draws a `40 × 20` (`44 × 22` touch; `sm`: `32 × 16` / `36 × 18` touch) track with a strong off border (`ControlStrongStrokeColorDefault`) and a `12pt` (`14pt` touch; `sm`: `10pt` / `12pt`) circle thumb that keeps its size under a press.
 
 Every platform draws the control. An app that wants exactly the system's control on iOS or
 Android installs [`SystemSwitch`](/docs/components/system-switch) instead: it draws the platform's
 switch where there is one and this one elsewhere, behind the same props, and its install adds
 `nsh-system-controls` to the app's `nsh.json`.
 
-A standalone switch adds `feedback.focusRing()` shaped to the capsule track and handles disabled appearance directly: with `feedback.disabled.replaceFace` the track turns over to the theme's disabled surface (`feedback.disabled.style`, its edge faded by `contentOpacity`) and the knob to `feedback.disabled.ink`; otherwise the whole control fades to `feedback.disabled.contentOpacity`.
+A standalone switch adds `feedback.focusRing()` shaped to the capsule track and handles disabled appearance directly: with `feedback.disabled.replaceFace` the track turns over to the theme's disabled surface (`feedback.disabled.style`, its edge faded by `contentOpacity`) and the thumb to `feedback.disabled.ink`; otherwise the whole control fades to `feedback.disabled.contentOpacity`.
 
 ### Sizes
 
-| Size      | Track (`nsh-gallery` / `solid-glass`)      | Knob      |
+| Size      | Track (`nsh-gallery` / `solid-glass`)      | Thumb     |
 | --------- | ------------------------------------------ | --------- |
 | `default` | `icon.md` + 4 high, 2 × `icon.md` + 4 long | `icon.md` |
 | `sm`      | `icon.sm` + 4 high, 2 × `icon.sm` + 4 long | `icon.sm` |
 
-In `nsh-gallery` and `solid-glass`, that is 36 × 20 with a 16-point knob under a pointer and 44 × 24 with 20 on a touch screen (`sm`: 28 × 16 with 12, 36 × 20 with 16): 2 points of track above, below and at each end, so the knob travels its own width — as far from the end on as off.
+In `nsh-gallery` and `solid-glass`, that is 36 × 20 with a 16-point thumb under a pointer and 44 × 24 with 20 on a touch screen (`sm`: 28 × 16 with 12, 36 × 20 with 16): 2 points of track above, below and at each end, so the thumb travels its own width — as far from the end on as off.
 
 `SwitchSize` is `"sm" | "default"`.
 
-Off and on, the knob wears `control("switch").knobStyle(checked)` (`packages/ui/switch.tsx`, `knobLook`): the theme states its size, face, gradient and edge per state, and how it grows when pressed.
+Off and on, the thumb wears `control("switch").thumbStyle(checked)` (`packages/ui/switch.tsx`, `thumbLook`): the theme states its size, face, gradient and edge per state, and how it grows when pressed.

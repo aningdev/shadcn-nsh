@@ -382,8 +382,8 @@ export const winui = defineTheme({
     // 4 / 3 / 5 ring (5 / 4 / 6 on a touch screen); the Slider thumb's 20 / 26 disc leaves the same
     // ring round a 12 / 14 / 10 dot (16 / 18 / 14 on a touch screen). CircleElevationBorderBrush
     // strokes the dot 1px inside one color all round, the ControlStrokeColorDefault the slider's
-    // knob edge takes.
-    indicator: {
+    // thumb edge takes.
+    dot: {
       inset: { pointer: 4, touch: 5 },
       hover: { pointer: 3, touch: 4 },
       pressed: { pointer: 5, touch: 6 },
@@ -397,12 +397,12 @@ export const winui = defineTheme({
       track: { pointer: [40, 20], touch: [44, 22] },
       small: {
         track: { pointer: [32, 16], touch: [36, 18] },
-        knob: { pointer: 10, touch: 12 },
+        thumb: { pointer: 10, touch: 12 },
       },
       edge: { on: 0, color: "input" },
-      knob: {
+      thumb: {
         size: { pointer: 12, touch: 14 },
-        // `ToggleSwitch_themeresources.xaml`: the knob is 12, 14 under the pointer, 17 × 14 pressed.
+        // `ToggleSwitch_themeresources.xaml`: the thumb is 12, 14 under the pointer, 17 × 14 pressed.
         hover: { pointer: 14, touch: 16 },
         pressed: { pointer: [17, 14], touch: [20, 16] },
         background: { light: "muted-foreground", dark: "muted-foreground" },
@@ -413,15 +413,15 @@ export const winui = defineTheme({
         checkedBorder: "transparent",
       },
     },
-    rail: {
+    track: {
       face: "input",
       shade: "none",
       edge: { color: "none" },
     },
     slider: {
-      rail: { pointer: 4, touch: 6 },
+      track: { pointer: 4, touch: 6 },
       band: { pointer: 32, touch: 36 },
-      knob: {
+      thumb: {
         // `Slider_themeresources.xaml`: the thumb's slot is 18, but its Border has Margin -2, so the
         // disc drawn is 22 with its 1px edge inside. Ours is 20 with the 1-point edge outside it:
         // 22 all told, a 1 + 4 ring around the 12 dot as WinUI's. It stays put while pointer-over

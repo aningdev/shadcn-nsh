@@ -34,7 +34,7 @@ import { colors, resolveColor, resolveTokenAliases } from "./colors";
 import { snapStroke, stroke } from "./metrics";
 import { activeSpec, backdropAvailable, cache, isDark, readMode, terminal } from "./state";
 
-/** Default edge width in points for the rail/knob edge shadow helpers: one point, on whole device pixels. */
+/** Default edge width in points for the rail/thumb edge shadow helpers: one point, on whole device pixels. */
 export const EDGE_WIDTH = 1;
 
 export type ElevationLevel = "sm" | "md" | "lg" | "xl";

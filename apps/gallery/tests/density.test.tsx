@@ -15,10 +15,10 @@ test("a button is compact with a pointer and roomier, with a hit slop, on a touc
   expect(find(touch.texts(), "target=")).toBe("44");
 });
 
-test("the switch knob sits as far from the track's end on as off", async () => {
+test("the switch thumb sits as far from the track's end on as off", async () => {
   const desktop = await open("./density.fixture.tsx", { platform: "macos" });
   const touch = await open("./density.fixture.tsx", { platform: "ios" });
-  // width less two (border + inset) less the knob: 36 - 4 - 16, 28 - 4 - 12; then 44 - 4 - 20, 36 - 4 - 16 — the knob's own width either way.
+  // width less two (border + inset) less the thumb: 36 - 4 - 16, 28 - 4 - 12; then 44 - 4 - 20, 36 - 4 - 16 — the thumb's own width either way.
   expect(find(desktop.texts(), "travel=")).toBe("16|12");
   expect(find(touch.texts(), "travel=")).toBe("20|16");
   const size = (texts: string[], which: 0 | 1) => {

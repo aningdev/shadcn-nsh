@@ -62,7 +62,7 @@ const litBand = (value: number): ViewStyle => {
     ...(fill.backgroundImage
       ? { ...fill, backgroundImage: fill.backgroundImage.replace("180deg", "90deg") }
       : fill),
-    ...(control("rail").hasShade
+    ...(control("track").hasShade
       ? { borderWidth: stroke.control, borderColor: surface("fill").style.borderColor }
       : {}),
     bottom: `${lo * 100}%`,

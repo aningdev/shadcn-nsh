@@ -274,7 +274,7 @@ export const solidGlass = defineTheme({
       focus: { color: "ring" },
     },
     switch: {
-      knob: {
+      thumb: {
         background: { dark: "oklch(0.97 0 0)" },
         gradient: null,
         border: "transparent",
@@ -282,11 +282,11 @@ export const solidGlass = defineTheme({
         checkedBorder: "transparent",
       },
     },
-    rail: {
+    track: {
       face: { light: "oklch(0.3 0.02 265 / 0.15)", dark: "oklch(1 0 0 / 0.13)" },
     },
     slider: {
-      knob: {
+      thumb: {
         background: { surface: "glass" },
         gradient: null,
         border: "line",
@@ -295,7 +295,7 @@ export const solidGlass = defineTheme({
   },
   meta: {
     overview:
-      "Solid Glass (`deeplethe/solid-glass`, MIT): cross-platform Liquid Glass (`glass`, `overlay`, `inverse`, `modal`) and Vibrancy (`chrome`) with control lenses (`button.secondary`, `slider.knob`), press light/stretch, blur-focus entrance, and multi-tier springs (`snappy`, `smooth`, `bouncy`).",
+      "Solid Glass (`deeplethe/solid-glass`, MIT): cross-platform Liquid Glass (`glass`, `overlay`, `inverse`, `modal`) and Vibrancy (`chrome`) with control lenses (`button.secondary`, `slider.thumb`), press light/stretch, blur-focus entrance, and multi-tier springs (`snappy`, `smooth`, `bouncy`).",
     elevationNote:
       "Layered Liquid Glass refraction and volumetric shading (`clear` on lenses, `regular` on reading panels), `vibrancy` chrome, and soft ambient shadows.",
     dos: [

@@ -280,13 +280,13 @@ export function RadioRing(props: {
 }
 
 /**
- * The checked dot's size classes: the dot the shared `indicator` leaves inside the radio's ring
+ * The checked dot's size classes: the dot the shared `dot` leaves inside the radio's ring
  * (`choice.size`), at rest, and its pointer-over and pressed sizes under the radio's row (`group`),
  * so hovering the label grows the dot as hovering the ring does. A theme whose three rings are
  * equal (`hover` and `pressed` omitted) gets one size.
  */
 function radioDotClass(scale = 1): string {
-  const dot = control("indicator").dot(control("choice").size);
+  const dot = control("dot").dot(control("choice").size);
   const size = (n: number) => Math.round(n * scale);
   const box = (state: string, n: number) => `${state}w-[${size(n)}px] ${state}h-[${size(n)}px]`;
   return [
@@ -300,11 +300,11 @@ function radioDotClass(scale = 1): string {
 }
 
 /**
- * The checked dot's stroke: the shared `indicator`'s edge, drawn inside the dot in one color all
+ * The checked dot's stroke: the shared `dot`'s edge, drawn inside the dot in one color all
  * round (WinUI's glyph border), so the dot keeps its size. None where the theme sets none.
  */
 function radioDotEdge(): ViewStyle {
-  const edge = control("indicator").edge;
+  const edge = control("dot").edge;
   return edge === null ? {} : { borderWidth: edge.width, borderColor: edge.color };
 }
 

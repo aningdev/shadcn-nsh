@@ -483,12 +483,12 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     expect(tokenCalls.get("primary")).toBe(1);
   });
 
-  test("control('switch').knobStyle(true/false) returns precomputed stable references per epoch", () => {
+  test("control('switch').thumbStyle(true/false) returns precomputed stable references per epoch", () => {
     const sw = control("switch");
-    const off1 = sw.knobStyle(false);
-    const off2 = sw.knobStyle(false);
-    const on1 = sw.knobStyle(true);
-    const on2 = sw.knobStyle(true);
+    const off1 = sw.thumbStyle(false);
+    const off2 = sw.thumbStyle(false);
+    const on1 = sw.thumbStyle(true);
+    const on2 = sw.thumbStyle(true);
 
     expect(off1).toBe(off2);
     expect(on1).toBe(on2);
@@ -498,10 +498,12 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     // Theme with checkedBackground/checkedBorder returns distinct precomputed off/on styles
     selectTheme(winui);
     const winSw = control("switch");
-    expect(winSw.knobStyle(false)).toBe(winSw.knobStyle(false));
-    expect(winSw.knobStyle(true)).toBe(winSw.knobStyle(true));
-    expect(winSw.knobStyle(false)).not.toBe(off1);
-    expect(winSw.knobStyle(false).backgroundColor).not.toBe(winSw.knobStyle(true).backgroundColor);
+    expect(winSw.thumbStyle(false)).toBe(winSw.thumbStyle(false));
+    expect(winSw.thumbStyle(true)).toBe(winSw.thumbStyle(true));
+    expect(winSw.thumbStyle(false)).not.toBe(off1);
+    expect(winSw.thumbStyle(false).backgroundColor).not.toBe(
+      winSw.thumbStyle(true).backgroundColor,
+    );
   });
 
   test("follow() evaluates target() only once before entering effect()", () => {
@@ -618,9 +620,9 @@ describe("resolved looks stay put", () => {
     "badge",
     "field",
     "choice",
-    "indicator",
+    "dot",
     "switch",
-    "rail",
+    "track",
     "slider",
     "progress",
     "spinner",
