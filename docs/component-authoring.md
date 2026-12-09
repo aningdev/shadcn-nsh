@@ -1,6 +1,6 @@
 # 组件编写
 
-动手前读 [`ARCHITECTURE.md`](ARCHITECTURE.md)（目录、分层、规则、词汇）和 [`theme.md`](theme.md)。本文写脚手架、文件怎么排、外壳与演示怎么写、文档页的章节，以及提交前要跑的检查。
+动手前读 [`ARCHITECTURE.md`](ARCHITECTURE.md)（目录、分层、规则、词汇）和 [`theme.md`](theme.md)。本文写脚手架、文件怎么排、外壳与演示怎么写、文档页的章节，以及提交前跑什么。
 
 ## 新增组件
 
@@ -13,7 +13,7 @@ bun run new:component <id> --view [--family]
 
 脚手架写入 `packages/ui/<id>.tsx`、`apps/website/demos/<id>.tsx`、`apps/website/content/docs/components/<id>.md`、`apps/gallery/tests/<id>.fixture.tsx` 与 `<id>.test.tsx`，在 `registry.json` 加条目，在 `packages/ui/index.ts` 加导出，然后格式化这些文件。组件 id 用 kebab-case。已有同名条目或文件时脚本退出，不覆盖。
 
-然后补外观、演示、文档和 gallery 测试，再跑文末的检查。每个组件都要被 `apps/gallery/tests` 里的一个 fixture 或 test 渲染：`catalog --check` 会拦下没有引用的组件，确实覆盖不了的写进 `scripts/registry/catalog.ts` 的 `GALLERY_EXEMPT` 并写明原因。`bun run catalog` 会重写 `catalog.generated.ts`；`catalog --check` 会在它过期时失败。
+然后补外观、演示、文档和 gallery 测试，再跑文末的检查。每个组件都要被 `apps/gallery/tests` 里的一个 fixture 或 test 渲染：`catalog --check` 拦下没有引用的组件，覆盖不了的写进 `scripts/registry/catalog.ts` 的 `GALLERY_EXEMPT` 并写明原因。`bun run catalog` 重写 `catalog.generated.ts`，过期时 `catalog --check` 失败。
 
 ## API 形态
 
@@ -39,7 +39,7 @@ bun run new:component <id> --view [--family]
 
 ## 三条原则
 
-**默认私有 Look。** `*Look`、`*Sizes`、`*Classes` 和内部几何函数不导出。只复用样式或几何的辅助放进 `packages/ui/lib/`。整个样式 API 给应用或另一个组件拼的公开 look（`buttonLook`、`menuItemLook`、`toggleSizes`）留在组件文件，并在 `scripts/lint/ui-rules.ts` 的 `allowlist` 里写明理由；`check:ui` 的 `private-look` 只放行这些。组件文件不重新导出 `lib/` 的声明（`lib-reexport`）。导出一个值（不是类型，也不是 `nsh/base` 的重导出）的判据不是“应用读得到”，而是**别的文件读它，或文档页点它的名**：只被某个应用读、又没有页面提过的值，是为那个应用而留在产品里的东西（`docs/ARCHITECTURE.md` 的产品与应用）。`scripts/lint/exports.ts` 在单元测试里逐文件检查这条。
+**默认私有 Look。** `*Look`、`*Sizes`、`*Classes` 和内部几何函数不导出。只复用样式或几何的辅助放进 `packages/ui/lib/`。整个样式 API 给应用或另一个组件拼的公开 look（`buttonLook`、`menuItemLook`、`toggleSizes`）留在组件文件，并在 `scripts/lint/ui-rules.ts` 的 `allowlist` 里写明理由；`check:ui` 的 `private-look` 只放行这些。组件文件不重新导出 `lib/` 的声明（`lib-reexport`）。导出一个值（不是类型，也不是 `nsh/base` 的重导出）的判据不是“应用读得到”，而是**别的文件读它，或文档页点它的名**：只被某个应用读、又没有页面提过，就是为那个应用而留在产品里（见 [`ARCHITECTURE.md`](ARCHITECTURE.md#产品与应用)）。`scripts/lint/exports.ts` 在单元测试里逐文件检查这条。
 
 **文件拆分。** 行数本身不是拆分的理由：一个组件一个文件，平台分叉也写在同一个文件里，大文件常是这两条的结果；拆文件会多出 registry id，是对外的改动。独立控制族拆成自己的文件。跨至少两个组件复用的原语归入 `packages/ui/lib/`。`lib/` 不 import 任何 `packages/ui/<component>`。
 
@@ -58,9 +58,9 @@ bun run new:component <id> --view [--family]
 - **主题在绘制时读。** 模块顶层不读主题。look 的成员写成 getter，或直接在 JSX / `style` 里读。不带参数的 look 写成模块级常量对象（`const xLook: XLook = { get … }`），不写每次调用都新建对象的工厂。组件体里的 `const h = controlHeight.md` 只读一次，换主题后留在旧值（`check:ui` 的 `theme-read`；确需在顶层读一次的标 `// theme: <原因>`）。
 - **几何走刻度。** 行高 `controlHeight.*`，图标 `iconSize.*`，边宽 `stroke.*`，圆角 `rounded()`，字号与字重走字体角色。同一行的按钮、图标按钮与字段取同一档高度，字段不另读 `metrics.hit`（见 [`theme.md`](theme.md) 的「控件槽位」）。控件外观从主题槽经 `lib` 解开（`fieldLook()`、`choiceLook()`、`switchLook()` 等）。不按主题名分支。刻度上没有的数字就地注释来源。`*Sizes` 表里的 `height` / `side` 走 `controlHeight.*`；表自己定行高的，把来源写进表的文档注释，或在那一行标 `// density: <来源>`（`check:ui` 的 `size-height`）。
 - **平台差异先用平台属性对象。** 元素自己已按平台分的属性写成 `ios={{…}}` / `android={{…}}` / `desktop={{…}}` / `web={{…}}`，只发当前平台那一个，不写 `platform.ios ? … : …`。`platform.*` 只留给结构、颜色、圆角与密度真的不同的地方，并在该处写明为什么（`// platform: <原因>`）。
-- **提示用 `tooltip` 属性，不自己记悬停，也不复述自明操作。** `tooltip` 接元素：传 `tooltipBubble("Match case")`（`tooltip.tsx`），传字符串只会浮出一段裸文字。桌面悬停 0.5 秒、任意设备键盘聚焦时由元素自己显示，Escape 收起，所以不按 `platform.desktop` 关掉，不写悬停计时器。无字图标按钮一律给 `accessibilityLabel`；`tooltip` 只留给符号不熟、作用范围有歧义或带隐藏快捷键的控件（查找栏的匹配与替换项、表情分组、侧栏开关），返回、关闭、翻页、复制这类自明操作不挂默认提示；带默认提示的部件优先用调用方给的 `tooltip`。只换外观的悬停写在 state 样式或 `group-hover:` 里；`onMouseEnter` 留给要坐标或要跨过边界的行为，并在那行注释为什么。
+- **提示用 `tooltip` 属性，不自己记悬停，也不复述自明操作。** `tooltip` 接元素：传 `tooltipBubble("Match case")`（`tooltip.tsx`），传字符串只会浮出一段裸文字。桌面悬停 0.5 秒、键盘聚焦时由元素自己显示，Escape 收起，所以不按 `platform.desktop` 关掉，不写悬停计时器。无字图标按钮一律给 `accessibilityLabel`；`tooltip` 只留给符号不熟、作用范围有歧义或带隐藏快捷键的控件（查找栏的匹配与替换项、表情分组、侧栏开关），返回、关闭、翻页、复制这类自明操作不挂默认提示；带默认提示的部件优先用调用方给的 `tooltip`。只换外观的悬停写在 state 样式或 `group-hover:` 里；`onMouseEnter` 留给要坐标或跨边界的行为，并在那行注明。
 - **宽度随容器，形态随设备。** `platform.desktop` 只决定命中区、hover、快捷键与密度。宽度是流式的：理想宽度加容器上限（`w-[342px] max-w-full`、`width: 340, maxWidth: "100%"`），格子与列平分可用宽度，不各自写死。确需固定的（侧栏的列框、弹出层的最小宽度）标 `// fixed: <原因>`（`check:ui`）。
-- **密度随设备，结构不随。** 指针与触屏只差密度：命中区、hover 与按下、控件与行的高、内边距、间距、图标与字号；结构、颜色与圆角不因指针改。密度值先找刻度——控件高 `controlHeight.*` / `metrics.height`，图标 `iconSize.*`，页面与控件间距 `metrics.density` / `metrics.control`，列表 `itemSpacing`，字号与字重走字体角色——刻度上有一个在两档都相符的值就用它。刻度上没有（按钮各档的 12/13/14 与 14/15/17 就没有哪个角色同时对上两档），或角色与两档对不上时，值留在原地并注明来源：同一行或上一行写 `// density: <来源>`，写成命名常量的在它的文档注释里说明。来源是平台规范、上游实现，还是本库自己的取值。
+- **密度随设备，结构不随。** 指针与触屏只差密度：命中区、hover 与按下、控件与行的高、内边距、间距、图标与字号；结构、颜色与圆角不因指针改。密度值先找刻度——控件高 `controlHeight.*` / `metrics.height`，图标 `iconSize.*`，页面与控件间距 `metrics.density` / `metrics.control`，列表 `itemSpacing`，字号与字重走字体角色——两档都相符的值就用它。刻度上没有（按钮的 12/13/14 与 14/15/17 就没有哪个角色同时对上两档）或角色与两档对不上时，值留在原地并注明来源：同一行或上一行写 `// density: <来源>`，写成命名常量的写进它的文档注释。
 - **时长走 `motion.*`。** 状态过渡用 `motion.state`，浮层入场用主题的入场预设。样式路径展开 `cssMotion(motion.state)`，减弱动态时把 `transitionProperty` 设为 `"none"`；类路径用 `motionClass("colors" | "transform" | "opacity" | "all")`。不写 `duration-N`、`hover:scale-N`、`active:scale-N` 或 `active:opacity-N`。循环动画留常量并注释原因：`animate-*` 类一律带 `motion-reduce:animate-none`，`animate()` 与样式里的循环动画读 `reduceMotion()`，减弱动态时留住静止的一笔（spinner 留一圈静止的环，不是什么都不画）。
 - **标题读成标题。** 会被当成小节标题的部件（`CardTitle`、`DialogTitle`、`SheetTitle`、`EmptyTitle`）在透传的 props 上给 `role="header"` 与 `accessibilityLevel` 的默认值，应用给的盖过默认（`role={own.role ?? "header"}`）。层级按部件在页面里的位置定：对话框、卡片、空状态是窗口或页面的一块，2。列表行的标签（`ItemTitle`）不是标题：一列几百行就是几百个标题，读屏的按标题跳转就废了。`nsh` 没有 `heading` role，`header` 是它，web 上自动画成 `h1`–`h6`。`nsh` 没有 `listitem` role，所以列表部件不用 `role="list"` 撑门面；网页上要真列表就给 `web={{ element: "ul" }}` 和行上的 `"li"`，其余平台保持视图。
 - 每个导出部件透传它所画节点的 props。不画自己视图的根在 doc comment 里说明 props 去了哪。`class` 用 `joinClass`，不写 `props.class ? …` 或 `props.class ?? …`。
@@ -78,7 +78,7 @@ bun run new:component <id> --view [--family]
 
 - **容器随字长。** 能长的容器写 `minHeight`，不写 `height`：`minHeight: controlHeight.md`，行本身把它撑高；有纵向内边距的就在其外再加。行盒自带约 1.26 × 字号的余量，所以盒高等于行盒时字仍不贴边。只有字形网格与不随字长变的条是固定高度。
 - **固定盒按倍率算。** 单行固定盒（胶囊、`kbd`、chip）的高取 `capsuleHeight(rest, cap)`（`lib/sizes.ts`），文字上的 `maxFontSizeMultiplier` 取同一个 `cap`，否则一侧先停、另一侧继续，必然切字。正文、标题、描述与列表内容不设 `maxFontSizeMultiplier`。
-- **只在长不了的地方封顶。** 封顶的只有固定盒：条、`kbd`、chip 取 `BAR_TEXT_CAP`（1.35）——Apple 的标签栏完全不跟随，Android 的 2.0 与 WinUI 的 2.25 也没被各自的条整段跟随，1.35 是各条都迈得动的一步；不到 12 点的胶囊（徽标、计数）取 `CAPSULE_TEXT_CAP`（1.2）。能长的东西不封顶：按钮、下划线标签页都没有上限。
+- **只在长不了的地方封顶。** 封顶的只有固定盒：条、`kbd`、chip 取 `BAR_TEXT_CAP`（1.35）——Apple 的条完全不跟随，Android 的 2.0 与 WinUI 的 2.25 也没被各自的条整段跟随，1.35 是都能迈的一步；不到 12 点的胶囊（徽标、计数）取 `CAPSULE_TEXT_CAP`（1.2）。能长的东西不封顶：按钮、下划线标签页都没有上限。
 - **截断是最后一招。** 只在完整文字另有出处时用。单行身份文字（标签名、胶囊、`kbd`、状态词、按钮名）用 `numberOfLines: 1` 加尾部省略，并且允许收窄：`flexShrink: 1` 与 `minWidth: 0`；不要用 `flexShrink: 0` 把弹出层撑宽。路径、附件名与仓库名用 `textOverflow: "ellipsis-middle"`。正文、标题、描述、菜单描述换行，列表行至多两行。`"clip"` 只出现在终端的字形网格里；`adjustsFontSizeToFit` 只给必须保持单行的固定胶囊，`minimumFontScale ≥ 0.8`。`allowFontScaling` 从不关掉（终端是例外，见 `terminal` 分支）。
 
 检查：headless 读不了 `fontScale`，所以 gallery 测试只锁静息几何：每个动过的族断言 1.0 下盒高与 `spanStyle()` 的字号不变。倍率本身在模拟器上看（`xcrun simctl ui booted content_size accessibility-extra-extra-extra-large`，然后 `nsh test apps/gallery --target ios --filter <测试名>` 读印出的高度，看完改回 `large`），或跑 `nsh run apps/website/demos/<id>.tsx` 拖窗口看。
@@ -226,11 +226,11 @@ bun run new:component <id> --view [--family]
 
 这些适配层都在 `apps/website/demos/stage.tsx`，外观由演示自己的 `apps/website/demos/look.ts` 从 `@shadcn-nsh/theme` 的角色搭出来（页宽、行、卡片、字段的边），`apps/showcase/look.ts` 同理；两者读组件库的公开面（含 `Icon`），不从 `packages/ui/lib/` 取，不进 `packages/ui`，不进 registry。`desktop` / `wide` 表示指针与键盘（文案用 “Click”）；窗口 ≥ 700 才用桌面布局。`ui()` 是演示自己的调色板，角色来自主题 token。
 
-`Log` 的 `grow` 默认在并排时吃掉检查器剩下的高度。页面级的一条日志在窄窗口不伸、在宽窗口跟着长。页面内容高于窗口时滚动。预览框固定为手机 390 × 640、桌面 1024 × 640（列宽不够时只收窄），不随内容伸缩。切换布局会重载 frame（idiom 在启动时定下）；主题变化发给运行中的应用（`apps/website/scripts/player-options.ts`）。
+`Log` 的 `grow` 默认在并排时吃掉检查器剩下的高度；页面级的一条日志在窄窗口不伸、在宽窗口跟着长。页面内容高于窗口时滚动。预览框固定为手机 390 × 640、桌面 1024 × 640（列宽不够时只收窄），不随内容伸缩。切换布局会重载 frame（idiom 在启动时定下），主题变化则发给运行中的应用（`apps/website/scripts/player-options.ts`）。
 
 照片在 `photos.ts` 与 `avatar-data.ts`，只供演示。页面先 `Image.prefetch`，全部到位后再画。
 
-演示是会被复制走的样例，组件的写法规则同样适用：提示、悬停、按下与平台属性照上文写。`check:ui` 的 class 规则（状态颜色、禁用淡化与焦点环、动效、颜色）读 `apps/website/demos` 与 `apps/showcase` 两处的演示，所以在哪一处都不放宽。
+演示是会被复制走的样例，组件的写法规则同样适用：提示、悬停、按下与平台属性照上文写。`check:ui` 的 class 规则（状态颜色、禁用淡化与焦点环、动效、颜色）读 `apps/website/demos` 与 `apps/showcase` 两处的演示。
 
 **窄屏。** `bun run check:narrow` 在 320 × 2000 下截每页首帧到 `shots/narrow/<id>.png`，页面右边 16 点必须是空白。写演示时：固定宽度同时写 `maxWidth: "100%"`；行里的文字列写 `flexShrink: 1, minWidth: 0`；一行放不下的块用 `flexWrap: "wrap"` 或 `axis="block"`。占满整屏、自带边距的演示登记在 `scripts/lint/narrow.ts` 的 `FILLS_THE_SCREEN`，并写明理由。
 
@@ -260,13 +260,4 @@ bun run new:component <id> --view [--family]
 bun run check
 ```
 
-它是只读门禁，与 CI 一致，覆盖格式（`vp check --deny-warnings`；就地格式化与自动修复用 `bun run check:fix`）、CLI 构建与类型、单元测试（颜色 / API 词汇 / 主题 id / props 覆盖等守卫）、catalog、主题导出与契约、对比度、语义表、children、RTL、UI 规则、registry、演示轴覆盖、demos / gallery / showcase 的类型、文档页与文档站。按改动再补：
-
-- 改了演示布局：`bun run check:narrow`
-- 改了主题切换或首帧：`bun run docs:demos`，再跑 `bun run check:palette` 与 `bun run check:first-frame`
-- 改了行为：`bun run test:gallery`；改了展示壳：`nsh test apps/showcase`
-- 改了主题数据：`bun run theme:build`，然后 `check:theme` 与 `theme:diff`（颜色变化不另画截图；尺寸、材质、状态、动效看受影响的演示）
-- 改了 `registry.json` 或组件文件：`bun run registry:build`，把 `public/r` 一起提交
-- 改了 registry 条目或 CLI：`bun run test:install`
-
-用的人能感知到的改动，在同一个 PR 里写入 `CHANGELOG.md` 的 `## Unreleased`。
+只读门禁；CI 的 `check` job 跑同样的步骤，另按改动跑 gallery、install、narrow、frames。要就地格式化与自动修复时用 `bun run check:fix`。按改动还要补跑的命令，以及用的人能感知到的改动要写进 `CHANGELOG.md` 的 `## Unreleased`，见 [`CONTRIBUTING.md`](../CONTRIBUTING.md#pull-requests)。

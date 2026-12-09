@@ -10,7 +10,7 @@ This page is the map of the library you install. Behavior stays in `nsh/base`. A
 | Layer                       | Owns                                                                                                                                                                          | You read it as                                                                             |
 | --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `nsh/base`                  | Behavior, keyboard navigation, focus, dismissal, accessibility                                                                                                                | The unstyled props. This library does not change them.                                     |
-| Theme, layer 1              | Tokens: both appearances, the three radii, fonts, `scrim` / `media` / `on-media`                                                                                              | `theme.json`, compiled from the spec                                                       |
+| Theme, layer 1              | Tokens: both appearances, the radii, fonts, `scrim` / `media` / `on-media`                                                                                                    | `theme.json`, compiled from the spec                                                       |
 | Theme, layer 2              | `ThemeSpec`: surfaces (with their materials `vibrancy` / `liquid-glass` / `fluent-acrylic` / `fluent-mica` and WGSL textures), controls, metrics, elevation, feedback, motion | `defineTheme()` in `themes/<id>/index.ts`. A material or a texture is replaced as a whole. |
 | Component shells and `lib/` | The JSX you compose, and the helpers more than one component shares                                                                                                           | `shadcn-nsh/<name>`, or `components/ui/<name>` after the CLI copies it                     |
 
@@ -61,7 +61,7 @@ Read a color, a surface, or a control slot in JSX or in a getter: `colors.primar
 
 Do not copy a theme value into a module-level constant, or into a `const` in the component body. That read happens once and stays on the theme that was active then.
 
-The same shell serves pointer, touch, and terminal. Heights, icons, padding, and hit targets come from the theme's `pointer` and `touch` tiers. In the terminal, row and column sizes come from the theme's terminal metrics. Keep content inside the safe area with `env(safe-area-inset-*)` on padding and margin. Read `safeArea()` only when the layout has to do arithmetic with the inset.
+The same shell serves pointer, touch, and terminal. Heights, icons, padding, and hit targets come from the theme's `pointer` and `touch` tiers; in the terminal, rows and columns come from its terminal metrics. Keep content inside the safe area with `env(safe-area-inset-*)` on padding and margin, and read `safeArea()` only when the layout does arithmetic with the inset.
 
 ## One source, two installs
 

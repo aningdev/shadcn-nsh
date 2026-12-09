@@ -2,17 +2,17 @@
 
 [English](./README.md)
 
-面向 [Native Shell (NSH)](https://github.com/longbridge/nsh) 的带样式 UI 组件库：行为与无障碍构建于 `nsh/base`，零第三方运行时依赖。你可以像原生包一样通过 **TSX `nshm`** 直接 `nsh add` 引入，也可以用 **CLI 复制源码进工程（Copy-into-app）** —— 沿用 [shadcn/ui](https://github.com/shadcn-ui/ui) 的组合模型，在手机、桌面、Web 与终端形态间自适应。
+面向 [Native Shell (NSH)](https://github.com/longbridge/nsh) 的带样式 UI 组件库：构建于 `nsh/base`，零第三方运行时依赖。可以像原生包一样用 **TSX `nshm`**（`nsh add`）引入，也可以用 **CLI 复制源码进工程（Copy-into-app）** —— 沿用 [shadcn/ui](https://github.com/shadcn-ui/ui) 带进 React 的组合模型，在手机、桌面、Web 与终端形态间自适应。
 
 文档、在线预览与 API 说明：**https://shadcn-nsh.aning.dev/**
 
-- **外观完全数据驱动。** 组件从主题层读取颜色、圆角、表面材质、控件槽与动效参数，不写死视觉常量，切换一套主题即可重绘整套界面。
-- **该原生处原生。** 交互、键盘焦点与无障碍能力由 `nsh/base` 提供；组件外壳只负责样式与结构组合，并在指针、触屏与终端下自适应。
-- **设计架构。** 有关 `nsh/base`、两层主题契约与组件外壳如何分层协作，见[架构说明](https://shadcn-nsh.aning.dev/docs/architecture)与 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。
+- **外观数据驱动。** 组件从主题层读取颜色、圆角、表面、控件槽与动效，不写字面量，切换一套主题即重绘整套界面。
+- **该原生处原生。** 交互、键盘焦点与无障碍由 `nsh/base` 提供；组件外壳只负责样式与结构，并在指针、触屏与终端下自适应。
+- **设计架构。** [架构说明](https://shadcn-nsh.aning.dev/docs/architecture)与 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) 说明 `nsh/base`、主题各层与组件外壳如何分层协作。
 
 ## 内置主题
 
-内置六套完整主题，另带按 `platform.os` 运行时自动匹配的 `native` 预设（`nativeTheme()`）：
+内置六套主题，另带按 `platform.os` 运行时自动匹配的 `native` 预设（`nativeTheme()`，取 `apple`、`material` 或 `winui`）：
 
 | 主题          | 风格特点                                                                     | 参考规范                                                                                           | 实现说明                                                                     |
 | ------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -23,15 +23,15 @@
 | `material`    | Tonal 层次表面、胶囊按钮、圆形圆角、8/10/10% 状态层（`android`）             | [Material Design 3](https://m3.material.io/)                                                       | [`packages/theme/themes/material`](packages/theme/themes/material/README.md) |
 | `winui`       | Fluent 2 Acrylic 亚克力层、4/8pt 圆形圆角、双焦点环与无过冲动效（`windows`） | [Windows App Design](https://learn.microsoft.com/windows/apps/design/)                             | [`packages/theme/themes/winui`](packages/theme/themes/winui/README.md)       |
 
-> **风格取材，而非 1:1 像素级还原。** 这些内置主题提炼了对应设计语言的色彩、圆角、表面材质与动效节奏，落在同一套共享 `nsh/base` 控件契约上，并非对平台原生控件逐像素复刻；具体的取舍与降级边界记录在各主题目录的 README 中。
+> **风格取材，而非 1:1 像素级还原。** 每套内置主题提炼对应设计语言的色彩、圆角、表面材质与动效节奏，落在同一套共享 `nsh/base` 控件契约上；具体的映射与取舍记录在各主题目录的 README 中。
 
 ### 定制主题
 
-基于 `defineTheme({ extends: base, ... })` 即可衍生自己的品牌主题并经 `selectTheme()` 实时切换；也可直接编辑 `theme.json` 覆写构建期 token，并生成 W3C DTCG 2025.10 文件与 `DESIGN.md`。详情见[定制指南](https://shadcn-nsh.aning.dev/docs/customizing)与 [`docs/theme.md`](docs/theme.md)。
+基于 `defineTheme({ extends: base, ... })` 衍生品牌主题（颜色、各层圆角、表面、控件槽），用 `selectTheme()` 在运行时应用；也可直接编辑 `theme.json` 覆写构建期 token，并导出 W3C DTCG 2025.10 文件与 `DESIGN.md`。详情见[定制指南](https://shadcn-nsh.aning.dev/docs/customizing)与 [`docs/theme.md`](docs/theme.md)。
 
 ## 使用方式
 
-支持两种接入方式，均基于同一份源码，按项目偏好选择即可。
+两种方式都跑同一份组件源码，按项目偏好选择。
 
 ### 方式一：TSX `nshm`（零 npm 依赖，开箱即用）
 
@@ -47,7 +47,7 @@ import apple from "shadcn-nsh/themes/apple";
 selectTheme(apple);
 ```
 
-NSH 直接从模块解析组件与主题，无需安装 npm 包或生成 `node_modules`。组件自身所需的基础 UI 图标已内置（`IconNode` 结构完全兼容外部 `lucide` 图标），凡是图标 prop 也能收图标集（`nsh-icon`）的 SVG 图片。通过 `selectTheme()` 即可在运行时切换内置主题；若你需要在应用自写视图里使用 `bg-surface`、`rounded-(--radius-md)` 等构建期 Tailwind token，可配合下方 CLI 写入 `theme.json`。
+NSH 直接从模块解析组件与主题，无需 `node_modules`。组件自带 UI 图标（`IconNode` 结构兼容外部 `lucide` 图标），凡是图标 prop 也能收图标集（`nsh-icon`）的 SVG 图片。`selectTheme()` 在运行时切换内置主题；若要在应用自写视图里使用 `bg-surface`、`rounded-(--radius-md)` 等构建期 Tailwind token，用下方 CLI 写入 `theme.json`。
 
 ### 方式二：Copy-into-app CLI（源码拷入工程，完全可控）
 
@@ -60,7 +60,7 @@ npx shadcn-nsh@latest add button           # 拷贝组件源码及其共享 lib 
 npx shadcn-nsh@latest add theme-material   # 额外安装一套主题供运行时 selectTheme() 切换
 ```
 
-复制后的源码完全归应用所有；组件自带基础图标，通常无需额外安装 `lucide`，应用业务传入的 `lucide` 图标亦可直接使用。可通过 `list`、`view <name>` 与 `diff` 随时比对本地副本差异。CLI 按发布标签读取对应版本的 registry（`v<version>/public/r/{name}.json`），完整命令与参数见 [CLI 参考](https://shadcn-nsh.aning.dev/docs/cli)。
+复制后的源码完全归应用所有。用 `list`、`view <name>` 与 `diff` 与 registry 比对本地副本。CLI 按发布标签读取对应版本的 registry（`v<version>/public/r/{name}.json`），完整命令与参数见 [CLI 参考](https://shadcn-nsh.aning.dev/docs/cli)。
 
 ## 兼容性
 
