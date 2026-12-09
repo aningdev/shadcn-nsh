@@ -15,6 +15,8 @@
   | `slider.rail`       | `slider.track`       |
   | `indicator`         | `dot`                |
 
+- **Requires NSH CLI v0.9.0.** `engines.nsh` is `v0.9.0`. Nothing else a user passes changes, except `RichEditor`'s `classes.listMarker`, which `nsh/base` split in 0.9.0: pass `classes.bulletMarker` and `classes.orderedMarker` instead.
+
 ## v0.17.0 — 2026-12-09
 
 ### Breaking
@@ -45,8 +47,6 @@
 - **An identity's colours come from the theme.** `identityColor(key)` in `packages/theme` hashes a key to one of twelve OkLCH hues and returns its ground, edge and ink for the current appearance; `Avatar` calls it instead of carrying the colour formula, so a theme can take the role over. `avatarIdentity` is gone from `avatar`: call `identityColor(name)` from the theme, which returns the same `{ background, foreground, border }`. Avatar pixels are unchanged in all six themes.
 
 - **`SheetContent` takes `bodyClass`, and the panel's ink reaches the body.** `bodyClass` goes on the scrolling body (the `Scroll` and its content) after the look's classes, so an app's fill, padding or text ink restyles it; it has no effect with `scroll={false}`, where the body is the app's own. A text class on `popupClass` now reaches the text the body holds, because the body is made inside the `Scroll` that draws it. Looks are unchanged.
-- **An app's `tint-*` class recolours an icon in a `Button`, an `IconButton`, a menu row and a `TabTitle`.** An image icon (an icon set's SVG) takes its ink as a `tint-*` class on the image instead of a `tintColor` style, and the control hands the `tint-*` classes of its own `class` (`tint-destructive`, `hover:tint-…`) to the icon, after the look's, so they win; before, the ink was a prop and no class reached it. `Icon` and `IconLabel` take `class` for this. A tint is not inherited, so it is the icon's own class that carries it. Lucide nodes (`icon={X}`) are still drawn on a canvas, which no class reaches: drawing them as template images moves their edge pixels, so they keep their ink until `currentColor` reaches canvas drawing upstream (longbridge/nsh#5077, #5078). Looks are pixel-identical in the six themes, light and dark.
-
 - **An app's `tint-*` class recolours an icon in a `Button`, an `IconButton`, a menu row and a `TabTitle`.** An image icon (an icon set's SVG) takes its ink as a `tint-*` class on the image instead of a `tintColor` style, and the control hands the `tint-*` classes of its own `class` (`tint-destructive`, `hover:tint-…`) to the icon, after the look's, so they win; before, the ink was a prop and no class reached it. `Icon` and `IconLabel` take `class` for this. A tint is not inherited, so it is the icon's own class that carries it. Lucide nodes (`icon={X}`) are still drawn on a canvas, which no class reaches: drawing them as template images moves their edge pixels, so they keep their ink until `currentColor` reaches canvas drawing upstream (longbridge/nsh#5077, #5078). Looks are pixel-identical in the six themes, light and dark.
 
 - **The display family draws its look as classes.** `Card`, `Item`, `Alert`, `Empty`, `Badge`, `Status`, `Stat`, `Spinner`, `Skeleton`, `RefreshIndicator`, `Avatar` and `Progress` put their ground, edge, ink, corners and state variants in classes, so an app's `class` (and the new `dotClass` / `labelClass` / `valueClass` / `unitClass` / `noteClass` / `chipClass` parts) restyles them where they are used; shadows, transforms, transitions, materials, sizes and layout stay styles. Every component's rendering is otherwise unchanged in every theme.

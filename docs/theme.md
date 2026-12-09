@@ -246,7 +246,7 @@ flowchart LR
 | **2. 带子插槽的交互控件** | `Button` / `IconButton` / `RoundButton` / `Toggle`；有 `renderThumb` 的 `Slider` 旋钮                                                                                   | 槽位 `FaceExpr`（`button.secondary.face`、`slider.thumb.pressedFace`）解析出着色器时，挂 `<SurfaceFrame>` 透镜层并接入 `pressLight` / `clearMix` |
 | **3. 闭合样式部件**       | `Switch.thumbStyle`、`Tabs.indicatorStyle`、`Menu` / `Select` 的 `popupStyle`                                                                                           | 把 `ResolvedSurface.style` 直接展开进对应 `*Style` prop；CSS 通道全量，着色器等上游插槽                                                          |
 
-**`SurfaceFrame` 的外层节点必须稳定。** 外层节点与子内容的父节点在主题或 GPU 变化时不换，只重画着色器层；子内容是否经着色器绘制，在 frame 创建时一次定下。原因：把只有图层的子视图在两个活着的父视图之间移动，会让 nsh 0.8.1 在 macOS 上中止（`view.rs` 的 `compact_leaves`）。所以组件不得按主题或材质在两种外层节点之间切换，要让外观随主题变，就改 `look`，不要换树。
+**`SurfaceFrame` 的外层节点必须稳定。** 外层节点与子内容的父节点在主题或 GPU 变化时不换，只重画着色器层；子内容是否经着色器绘制，在 frame 创建时一次定下。原因：子内容换父节点会重新挂载，丢掉其中持有的状态（nsh 0.8.1 上还会中止，nsh 0.9.0 已修）。所以组件不得按主题或材质在两种外层节点之间切换，要让外观随主题变，就改 `look`，不要换树。
 
 ### 三方角色使用范式
 

@@ -6,9 +6,6 @@ import {
   Menu,
   MenuContent,
   MenuItem,
-  MenuSub,
-  MenuSubContent,
-  MenuSubTrigger,
   MenuTrigger,
   Popover,
   PopoverContent,
@@ -51,20 +48,6 @@ function App() {
           <Text>Body</Text>
         </PopoverContent>
       </Popover>
-
-      {/* Held open by the app, so the submenu's row is on screen while the signal moves. */}
-      <Menu open>
-        <MenuContent>
-          <MenuSub>
-            <MenuSubTrigger>{presses() ? "Sub pressed" : "Sub idle"}</MenuSubTrigger>
-            <MenuSubContent>
-              <MenuItem closeOnSelect={false} onSelect={() => presses.set(presses() + 1)}>
-                Item
-              </MenuItem>
-            </MenuSubContent>
-          </MenuSub>
-        </MenuContent>
-      </Menu>
     </View>
   );
 }

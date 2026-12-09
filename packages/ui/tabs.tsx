@@ -413,7 +413,7 @@ export function TabTitle(props: {
       <Text
         // The ink is the tab's, as a class: this text sets none, so it inherits the tab's and an
         // app's `class` on the tab reaches it. Its own `transition-colors` eases that inherited
-        // ink between the resting and the chosen one (the tab's transition does not reach a text).
+        // ink between the resting and the chosen one.
         class={motionClass("colors")}
         // The tab strip is a fixed height: the text follows the system size, but only so far.
         maxFontSizeMultiplier={1.2}

@@ -39,9 +39,7 @@ function App() {
       <Menu>
         <MenuTrigger>Open the menu</MenuTrigger>
         <MenuContent>
-          <MenuItem closeOnSelect={false} onSelect={() => archived.set(true)}>
-            Archive it
-          </MenuItem>
+          <MenuItem onSelect={() => archived.set(true)}>Archive it</MenuItem>
         </MenuContent>
       </Menu>
       <Tabs value={section()} onValueChange={(value) => section.set(value)}>

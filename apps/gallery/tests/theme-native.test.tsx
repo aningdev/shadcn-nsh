@@ -27,6 +27,13 @@ test("nativeTheme() is apple on macOS, and its material reaches a popover's fini
   // A card stays flat: no glass keys, no platform props.
   expect(find(app.texts(), "card=")).toBe("|{}");
 
+  // What a popover draws: its panel wears surface("overlay")'s style and platform props, and it
+  // still opens and closes under the native theme.
+  await app.press("text:Popover");
+  await app.waitFor("text:popover");
+  await app.keyboard.press("escape");
+  await app.waitUntil(() => !app.shows("text:popover"));
+
   await app.press("text:Build-time");
   expect(find(app.texts(), "menu=")).toBe("none");
 });

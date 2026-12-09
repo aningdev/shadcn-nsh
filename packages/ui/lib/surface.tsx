@@ -206,9 +206,8 @@ export interface SurfaceFrameProps extends Omit<ViewProps, "children"> {
  * children keep one parent; the effect then samples the content together with the blur layer.
  *
  * The outer node and the children's parent stay put when the theme or GPU changes: only the
- * effect layer and the backdrop layer, reactive children like the effect's, are redrawn. (Moving a layer-only child between two live parents aborts nsh 0.8.1
- * on macOS, `view.rs` `compact_leaves`.) Whether the children draw through the effect is chosen
- * when the frame is made.
+ * effect layer and the backdrop layer, reactive children like the effect's, are redrawn. Whether
+ * the children draw through the effect is chosen when the frame is made.
  */
 export function SurfaceFrame(props: SurfaceFrameProps) {
   const [, rest] = split(props, ["look", "uniforms", "children"]);

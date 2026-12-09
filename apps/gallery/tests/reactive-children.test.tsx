@@ -27,9 +27,10 @@ test("a menu item and a popover trigger follow a signal too", async () => {
 });
 
 test("a submenu's string label follows a signal too", async () => {
-  const app = await open("./reactive-children.fixture.tsx");
+  const app = await open("./reactive-children-submenu.fixture.tsx");
   await app.waitFor("text:Sub idle");
   await app.press("text:Bump");
   await app.waitUntil(() => app.shows("text:Sub pressed"));
   expect(app.shows("text:Sub pressed")).toBe(true);
+  expect(app.shows("text:Bump pressed")).toBe(true);
 });

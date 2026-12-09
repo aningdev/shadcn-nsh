@@ -46,7 +46,7 @@ test("an app's class restyles a command's fill and its rows' ink", async () => {
 });
 
 test("an app's class restyles a context menu row's fill", async () => {
-  const app = await open("./menus-class.fixture.tsx", desktop);
+  const app = await open("./menus-class-context.fixture.tsx", desktop);
   await app.rightClick("id:area");
   await app.waitFor("id:ctx-over");
   const fill = (id: string) => app.viewStyle(`id:${id}`)?.backgroundColor;

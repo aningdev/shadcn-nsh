@@ -3,7 +3,11 @@ import { expect, open, test } from "nsh/test";
 const find = (texts: string[], prefix: string) =>
   texts.find((line) => line.startsWith(prefix))?.slice(prefix.length);
 
-// `app.layout` around a group names the handle's band, the whole hit area, never the 1-point hairline
+// A desktop group lays its panels a point (`HANDLE_SIZE` in `nsh/base`) apart, room for its handle's
+// line; `nsh-testing` has laid them out that way since 0.9 (0.8.1 had no gap on a desktop).
+const HANDLE_SIZE = 1;
+
+// `app.layout` around a group names the handle's band, the whole hit area, never the hairline
 // inside it: the line the group draws is read from a view wearing the theme's hairline, and where the
 // handle sits is read from the band.
 test("a Separator and a line drawn elsewhere are the theme's hairline, in its color", async () => {
@@ -29,7 +33,7 @@ test("a Resizable handle's band sits on the seam between its panels", async () =
   expect(
     Math.abs((across?.x ?? 0) + (across?.width ?? 0) / 2 - ((left?.x ?? 0) + (left?.width ?? 0))),
   ).toBeLessThanOrEqual(1);
-  expect(right?.x).toBe((left?.x ?? 0) + (left?.width ?? 0));
+  expect(right?.x).toBe((left?.x ?? 0) + (left?.width ?? 0) + HANDLE_SIZE);
   // Along: the same, turned a quarter.
   const along = app.layout("label:Resize rows");
   const top = app.layout("id:top-pane");
@@ -39,5 +43,5 @@ test("a Resizable handle's band sits on the seam between its panels", async () =
   expect(
     Math.abs((along?.y ?? 0) + (along?.height ?? 0) / 2 - ((top?.y ?? 0) + (top?.height ?? 0))),
   ).toBeLessThanOrEqual(1);
-  expect(bottom?.y).toBe((top?.y ?? 0) + (top?.height ?? 0));
+  expect(bottom?.y).toBe((top?.y ?? 0) + (top?.height ?? 0) + HANDLE_SIZE);
 });
