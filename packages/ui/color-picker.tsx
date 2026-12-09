@@ -217,22 +217,28 @@ export function ColorFields(props: ColorFieldsProps) {
           </View>
         }
       >
-        {colorFormats.map((f) => (
-          <MenuItem
-            checked={props.format === f.value}
-            role="menuitemradio"
-            onSelect={() => props.onFormatChange(f.value, baseChange())}
-            indicatorClass={menuIndicator}
-            indicator={<MenuMark kind="dot" size={menuItemSize.icon} tint={colors.brand} />}
-            {...menuItemLook()}
-          >
-            <Text style={{ ...menuItemLabel(), flexGrow: 0, width: 52 }}>{t(f.label)}</Text>
-            {/* Whole, never ellipsized: the row (and the menu) takes its width. */}
-            <Text style={{ ...menuItemNote(), flexShrink: 0, fontVariant: ["tabular-nums"] }}>
-              {formatColor(props.value, f.value).replace(/^\w+\(|\)$/g, "")}
-            </Text>
-          </MenuItem>
-        ))}
+        {colorFormats.map((f) => {
+          const note = menuItemNote();
+          return (
+            <MenuItem
+              checked={props.format === f.value}
+              role="menuitemradio"
+              onSelect={() => props.onFormatChange(f.value, baseChange())}
+              indicatorClass={menuIndicator}
+              indicator={<MenuMark kind="dot" size={menuItemSize.icon} tint={colors.brand} />}
+              {...menuItemLook()}
+            >
+              <Text style={{ ...menuItemLabel(), flexGrow: 0, width: 52 }}>{t(f.label)}</Text>
+              {/* Whole, never ellipsized: the row (and the menu) takes its width. */}
+              <Text
+                class={note.class}
+                style={{ ...note.style, flexShrink: 0, fontVariant: ["tabular-nums"] }}
+              >
+                {formatColor(props.value, f.value).replace(/^\w+\(|\)$/g, "")}
+              </Text>
+            </MenuItem>
+          );
+        })}
       </Menu>
       <Divider />
       <If

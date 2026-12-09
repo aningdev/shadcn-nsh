@@ -38,9 +38,8 @@ import {
   type ButtonVariant,
   popupTriggerButton,
 } from "./button";
-import { disabledStyle } from "./lib/feedback";
 import { ChevronLeft, ChevronRight, Icon, type IconSource } from "./lib/icons";
-import { joinClass, lookClasses, tintClass } from "./lib/look";
+import { joinClass, lookClasses, tintClass, weightClass } from "./lib/look";
 import {
   backdrop,
   MenuMark,
@@ -288,12 +287,11 @@ export function MenuLabel(props: MenuLabelProps) {
   return (
     <Text
       {...rest}
-      class={joinClass("text-faint", props.class)}
+      class={joinClass(joinClass("text-faint", weightClass(font.weight("title"))), props.class)}
       style={[
         {
           // density: NSH Gallery's group heading, 11 with a pointer and 13 on touch; no type role has either.
           fontSize: pointer ? 11 : 13,
-          fontWeight: font.weight("title"),
           paddingHorizontal: itemSpacing.pad,
           ...(props.inset ? { paddingStart: itemSpacing.pad + markRoom() } : {}),
           // 6 points down from the group above it, 2 up from its own rows.
@@ -349,11 +347,8 @@ export function SubmenuBack(props: Omit<ViewProps, "children"> & { label: string
     >
       <Icon icon={ChevronLeft} size={14} tint={colors.brand} />
       <Text
-        class="text-brand"
-        style={{
-          fontSize: menuItemSize.font,
-          fontWeight: font.weight("title"),
-        }}
+        class={joinClass("text-brand", weightClass(font.weight("title")))}
+        style={{ fontSize: menuItemSize.font }}
       >
         {props.label}
       </Text>
@@ -528,9 +523,17 @@ function menuItemContent(props: MenuItemProps) {
       ) : null}
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={menuItemLabel()}>{kids}</Text>
-        {props.description ? (
-          <Text style={menuItemNote(destructive)}>{props.description}</Text>
-        ) : null}
+        {props.description
+          ? (() => {
+              // Read once, here where the note is drawn (`MenuShortcut` reads in the same shape).
+              const note = menuItemNote(destructive);
+              return (
+                <Text class={note.class} style={note.style}>
+                  {props.description}
+                </Text>
+              );
+            })()
+          : null}
       </View>
     </>
   );
@@ -572,7 +575,8 @@ export function MenuSeparator(props: MenuSeparatorProps = {}) {
 
 /** The shortcut shown at a row's trailing edge. */
 export function MenuShortcut(props: MenuShortcutProps) {
-  const [, rest] = split(props, ["children", "style"]);
+  const [, rest] = split(props, ["children", "class", "style"]);
+  const note = menuItemNote();
   return (
     <>
       {(() => {
@@ -581,13 +585,21 @@ export function MenuShortcut(props: MenuShortcutProps) {
         const kids = props.children;
         if (typeof kids !== "string" && kids != null) {
           return (
-            <View {...rest} style={[{ marginStart: "auto" }, props.style ?? null]}>
+            <View
+              {...rest}
+              class={props.class}
+              style={[{ marginStart: "auto" }, props.style ?? null]}
+            >
               {kids}
             </View>
           );
         }
         return (
-          <Text {...rest} style={[menuItemNote(), { marginStart: "auto" }, props.style ?? null]}>
+          <Text
+            {...rest}
+            class={joinClass(note.class, props.class)}
+            style={[note.style, { marginStart: "auto" }, props.style ?? null]}
+          >
             {kids}
           </Text>
         );
@@ -748,21 +760,27 @@ export const menuHighlight = (): ViewStyle => ({ backgroundColor: control("list"
  * `menuItemGlyph`.
  */
 export function menuItemLook(o?: MenuItemLookOptions) {
+  return menuRowLook(o, feedback.disabled.contentOpacity);
+}
+
+/** A row's props with the fade it takes while disabled: an item dims to `contentOpacity`, a submenu's trigger to `triggerOpacity`. */
+function menuRowLook(o: MenuItemLookOptions | undefined, fade: number) {
+  const row = lookClasses(menuRow(o));
   return {
     get class(): string {
       return [
         "group text-foreground data-destructive:text-destructive",
-        lookClasses(menuRow(o)).class,
+        row.class,
         lookClasses(menuHighlight(), "focus").class,
         lookClasses(menuHighlight(), "hover").class,
         lookClasses(menuPressed(), "active").class,
-        lookClasses(disabledStyle(), "disabled").class,
+        lookClasses({ opacity: fade }, "disabled").class,
       ]
         .filter(Boolean)
         .join(" ");
     },
     get style(): ViewStyle {
-      return lookClasses(menuRow(o)).rest ?? {};
+      return row.rest ?? {};
     },
     get hoverStyle(): ViewStyle | undefined {
       return lookClasses(menuHighlight()).rest;
@@ -800,11 +818,11 @@ export function menuItemLabel(): TextStyle {
   };
 }
 
-/** A menu row's note at its trailing edge (a shortcut, a value): the theme's `detail` type role, faint (the danger tone on a destructive row). */
-export function menuItemNote(o?: MenuItemTextOptions): TextStyle {
+/** A menu row's note at its trailing edge (a shortcut, a value): the theme's `detail` type role, faint (the danger tone on a destructive row), its ink a `class` an app's own reaches and the rest style. */
+export function menuItemNote(o?: MenuItemTextOptions): { class: string; style: TextStyle } {
   return {
-    fontSize: menuItemSize.note,
-    color: o?.destructive ? colors.destructive : colors.faint,
+    class: o?.destructive ? "text-destructive" : "text-faint",
+    style: { fontSize: menuItemSize.note },
   };
 }
 
@@ -905,18 +923,19 @@ function SubmenuRowFrame(
   },
 ) {
   const [, rest] = split(props, ["disabled", "inset", "class", "style", "children"]);
-  const look = menuItemLook({ inset: props.inset });
+  const look = menuRowLook({ inset: props.inset }, feedback.disabled.triggerOpacity);
   return (
     <View
       {...rest}
-      // The row is the submenu's trigger: disabled it takes no presses, and the style below dims
-      // it deeper than an item (`nsh` leaves the pointer and keyboard styles off while disabled).
+      // The row is the submenu's trigger: disabled it takes no presses, and `menuRowLook`'s fade
+      // dims it deeper than an item (`nsh` leaves the pointer and keyboard styles off while
+      // disabled).
       disabled={props.disabled}
       class={joinClass(look.class, props.class)}
       hoverStyle={[look.hoverStyle, props.hoverStyle ?? null]}
       focusStyle={props.focusStyle}
       activeStyle={[look.activeStyle, props.activeStyle ?? null]}
-      disabledStyle={[{ opacity: feedback.disabled.triggerOpacity }, props.disabledStyle ?? null]}
+      disabledStyle={props.disabledStyle}
       style={[look.style, props.style ?? null]}
     >
       {props.children ?? <View />}

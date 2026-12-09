@@ -175,14 +175,17 @@ test("a switch's standalone slop centers its track on a 44-point target", () => 
   expect(slop(44, look.width)).toBe(look.width === 36 ? 4 : 0);
 });
 
-test("a list row's hover is the accent wash, and a disabled row has none", () => {
-  const hover = listRow().hoverStyle as Record<string, unknown> | undefined;
-  expect(hover?.backgroundColor).toBe(colors.accent);
+test("a list row's hover is the accent wash in its class, and a disabled row has none", () => {
+  // The wash and the pressed and disabled faces are classes on the row: an app's own class
+  // overrides them.
+  expect(listRow().class).toContain("hover:bg-");
+  expect(listRow().class).toContain("active:opacity-");
+  expect(listRow().class).toContain("disabled:opacity-");
+  expect(listRow({ disabled: true }).class).not.toContain("hover:bg-");
   // The wash is the accent alone: no primary tint, border or shadow leaks into it.
-  expect(hover?.backgroundColor).not.toBe(colors.primary);
-  expect(hover?.borderColor).toBeUndefined();
-  expect(hover?.boxShadow).toBeUndefined();
-  expect(listRow({ disabled: true }).hoverStyle).toBeUndefined();
+  expect(listRow().hoverStyle).toBeUndefined();
+  expect(listRow().style.boxShadow).toBeUndefined();
+  expect(listRow().style.backgroundColor).toBeUndefined();
 });
 
 test("a field has no black outline flash, and focuses through its theme's line", () => {

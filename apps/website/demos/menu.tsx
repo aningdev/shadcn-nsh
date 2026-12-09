@@ -20,6 +20,7 @@ import {
   MenuCheckboxItem,
   MenuContent,
   MenuItem,
+  menuItemGlyph,
   MenuLabel,
   MenuRadioItem,
   MenuSeparator,
@@ -92,7 +93,7 @@ function App() {
               <MenuItem disabled>Paste</MenuItem>
               <MenuSeparator />
               <MenuSub>
-                <MenuSubTrigger lead={<Icon icon={Share2} size={iconSize.md} tint={ui().muted} />}>
+                <MenuSubTrigger lead={<Icon icon={Share2} {...menuItemGlyph()} />}>
                   Share
                 </MenuSubTrigger>
                 <MenuSubContent sideOffset={4}>

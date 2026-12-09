@@ -1,19 +1,45 @@
 import { expect, open, test } from "nsh/test";
 
-// The selected tab's ink and the plate behind it are `selected:` classes, so an app's own
-// `selected:` classes joined after them must win. The plate is the base's own view, drawn behind
-// the tabs, and a tab's box is exactly that plate's box — so a `selected:` class on the tab paints
-// the plate's fill, and the picture is where that shows: a headless run has no picture, and only a
-// real platform makes one (`nsh test --target macos`), so a headless run skips the comparison.
+// The plate behind a selected tab is `nsh/base`'s own view: it takes `indicatorClass` and
+// `indicatorStyle` and nothing else, has no testID, is hidden from screen readers and sends no
+// layout event, so no query names it (`id:strip-…`, `view:…`, a descendant of the list) and
+// `viewStyle` cannot read its fill. A headless run draws no picture at all, so the plate is read
+// from the drawn window, where Web draws it live:
+//
+//   nsh test apps/gallery --filter "plate" --target web
+//
+// A frame is drawn after the layout, so each capture waits one; capturing the same fixture twice
+// proves the picture is that window and not noise or a stale mount frame.
 const shot = async (fixture: string) => {
   try {
-    const app = await open(fixture, { platform: "macos", reducedMotion: true });
-    const png = await app.screenshot();
-    return { png, tree: JSON.stringify(app.accessibility()) };
+    const app = await open(fixture, {
+      platform: "macos",
+      reducedMotion: true,
+      width: 220,
+      height: 96,
+    });
+    await app.wait(120);
+    const first = await app.screenshot();
+    await app.wait(120);
+    const again = await app.screenshot();
+    return { first, again, tree: JSON.stringify(app.accessibility()) };
   } catch {
     return null;
   }
 };
+
+const bytes = (png: Uint8Array) => Array.from(png);
+
+// A target that draws no window (a headless run) has no picture to read: the skip is said out
+// loud, so a run that never compared the plate is not taken for one that did.
+async function pictures(fixtures: string[]) {
+  const shots = await Promise.all(fixtures.map(shot));
+  if (shots.some((one) => one === null)) {
+    console.log("plate: no picture on this target — run with --target web");
+    return null;
+  }
+  return shots as NonNullable<(typeof shots)[number]>[];
+}
 
 test("an app's selected class overrides the selected tab's ink", async () => {
   const plain = await open("./tabs-plate-class.fixture.tsx");
@@ -27,14 +53,32 @@ test("an app's selected class overrides the selected tab's ink", async () => {
 });
 
 test("an app's selected class overrides the selected tab's plate fill", async () => {
-  const [plain, override] = await Promise.all([
-    shot("./tabs-plate-class.fixture.tsx"),
-    shot("./tabs-plate-class-override.fixture.tsx"),
+  const shots = await pictures([
+    "./tabs-plate-class.fixture.tsx",
+    "./tabs-plate-class-override.fixture.tsx",
   ]);
-  if (!plain || !override) return;
+  if (!shots) return;
+  const [plain, override] = shots;
   // A strip that failed to render reports no tab to assistive technology, however its picture
   // compares.
   expect(plain.tree).toContain('"role":"tab"');
   expect(override.tree).toContain('"role":"tab"');
-  expect(Array.from(override.png)).not.toEqual(Array.from(plain.png));
+  // The same fixture twice is the same picture; the override changes it.
+  expect(bytes(override.again)).toEqual(bytes(override.first));
+  expect(bytes(override.first)).not.toEqual(bytes(plain.first));
+});
+
+test("the strip's indicatorClass recolours the plate behind the selected tab", async () => {
+  const shots = await pictures([
+    "./tabs-plate-class.fixture.tsx",
+    "./tabs-indicator-class.fixture.tsx",
+  ]);
+  if (!shots) return;
+  const [plain, recoloured] = shots;
+  expect(plain.tree).toContain('"role":"tab"');
+  expect(recoloured.tree).toContain('"role":"tab"');
+  // The two fixtures are one app and differ only in the strip's `indicatorClass`, so a picture
+  // that changed is the plate's fill changed.
+  expect(bytes(recoloured.again)).toEqual(bytes(recoloured.first));
+  expect(bytes(recoloured.first)).not.toEqual(bytes(plain.first));
 });

@@ -9,7 +9,7 @@ import { colors, control, cornerCurve, rounded, terminal, font, shape } from "..
 import { disabledClass, pressedClass } from "./feedback";
 import { fieldSize } from "./field-look";
 import { Check, ChevronRight, Icon, X } from "./icons";
-import { lookClasses } from "./look";
+import { inkClass, joinClass, lookClasses, weightClass } from "./look";
 import { motionClass } from "./motion";
 import {
   backdrop,
@@ -183,7 +183,7 @@ export function clearButtonLook(o?: ClearButtonOptions) {
     },
     get clearButton() {
       return terminal ? (
-        <Text style={{ color: colors.mutedForeground }}>×</Text>
+        <Text class={inkClass(colors.mutedForeground)}>×</Text>
       ) : (
         <Icon icon={X} size={controlSize.clear - 6} tint={colors.mutedForeground} />
       );
@@ -269,15 +269,15 @@ export function OptionRow(props: {
   );
 }
 
-/** A group's heading in a list (`renderGroup`): quiet, in sentence case. */
+/** A group's heading in a list (`renderGroup`): quiet, in sentence case; its ink and weight are
+ * the heading's classes, so the app's own follow. */
 export function ListboxHeader(props: { group: SelectGroup }) {
   return (
     <Text
+      class={joinClass("text-muted-foreground", weightClass(font.weight("title")))}
       style={{
         // No type role has this size: a group's heading is 12 in both tiers.
         fontSize: 12,
-        fontWeight: font.weight("title"),
-        color: colors.mutedForeground,
         paddingHorizontal: itemSpacing.pad,
         paddingTop: 8,
         paddingBottom: 4,
@@ -288,16 +288,16 @@ export function ListboxHeader(props: { group: SelectGroup }) {
   );
 }
 
-/** What a list shows while its search matches nothing (`empty`). */
+/** What a list shows while its search matches nothing (`empty`): a muted line, in the note's class. */
 export function ListboxEmpty(props: { label: string }) {
   return (
     <Text
+      class="text-muted-foreground"
       style={{
         paddingVertical: 20,
         textAlign: "center",
         // No type role has this size: a list's empty note is 14 in both tiers.
         fontSize: 14,
-        color: colors.mutedForeground,
       }}
     >
       {props.label}

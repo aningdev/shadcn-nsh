@@ -102,6 +102,14 @@ The trigger's edge takes the danger tone.
 </SelectContent>
 ```
 
+### Restyling a row
+
+A list's rows take the app's `itemClass` and `itemStyle` after the listbox look. The highlight a
+pointer or the keyboard puts on a row is the row's own `focus:` class (`focus:bg-… focus:border-…`),
+so an app's `focus:` class after it wins where it lights up, while a plain `bg-…` fills the row at
+rest; `style` wins over both. The chosen row's ink is the row's `text-*`, so
+`itemClass="selected:text-destructive"` recolours that row alone.
+
 ### Outline trigger, and a width
 
 `variant="outline"` is a trigger that is not a form's field: the `raised` surface instead of the
@@ -146,7 +154,8 @@ width of its own, and its title ends in an ellipsis instead of overflowing.
 
 ### Search with a query you own
 
-`searchable` puts a search field in the popup. `query` makes the query the app's: `onQueryChange`
+`searchable` puts a search field in the popup, drawn as the theme's field recess (its fill, edge and
+corners); `searchClass` and `searchStyle` go over that look. `query` makes the query the app's: `onQueryChange`
 reports every change, the query filters the rows while the field is searchable, and a query the
 app sets stays set when the select opens again. Without `query` and `defaultQuery` the field keeps
 its own, and it opens empty.

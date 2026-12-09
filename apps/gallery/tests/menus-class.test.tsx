@@ -29,6 +29,18 @@ test("an app's checked: class wins over the look's, and only while checked", asy
   expect(fill("check-on")).not.toBe(fill("check-off"));
 });
 
+test("an app's focus: class wins over a row's highlight fill", async () => {
+  const app = await open("./menus-class.fixture.tsx", desktop);
+  const fill = (id: string) => app.viewStyle(`id:${id}`)?.backgroundColor;
+  // The highlight is the row's own `focus:` class, so the app's `focus:` class after it decides
+  // the fill while the pointer is on the row; the plain class still paints it at rest.
+  const rest = fill("item-lit");
+  await app.hover("id:item-lit");
+  const lit = fill("item-lit");
+  expect(lit).toBe(fill("fill-ref"));
+  expect(lit).not.toBe(rest);
+});
+
 test("style still wins over an app's class", async () => {
   const app = await open("./menus-class.fixture.tsx", desktop);
   const fill = (id: string) => app.viewStyle(`id:${id}`)?.backgroundColor;

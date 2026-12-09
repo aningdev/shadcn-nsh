@@ -111,8 +111,9 @@ icon-only tab, so give it an `accessibilityLabel`.
 
 The label's ink and weight are the tab's, as classes: `class="selected:font-bold"` on a trigger
 restyles the label the theme draws, and the classes only apply while the tab is selected. The plate
-behind the selected tab is a part of the strip's (`indicatorClass` on the list), and a `selected:`
-class on a trigger restyles it too: a tab's box is exactly that plate's box.
+behind the selected tab is a part of the strip's (`indicatorClass` on the list, after the strip's own
+class, so it wins over the theme's fill in either variant), and a `selected:` class on a trigger
+restyles it too: a tab's box is exactly that plate's box.
 
 ### Underline
 

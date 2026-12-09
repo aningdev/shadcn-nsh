@@ -362,7 +362,7 @@ export function ComboboxDemo() {
                 />
               )}
               footer={
-                <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
+                <Text class="text-muted-foreground text-xs">
                   {full()
                     ? "Four assigned: take one off to add another"
                     : `${MAX_PEOPLE - people().length} more can be added`}

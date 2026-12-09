@@ -108,6 +108,14 @@ take `destructive` too, for a row you draw with parts of your own.
 <MenuItem destructive onSelect={() => remove()}>Delete</MenuItem>
 ```
 
+### The highlighted row
+
+A row lights up by its state classes: the row's own `focus:` class while it is highlighted (the keys
+or the pointer on it, the theme's `list.item.highlight`) and its `hover:` class under the pointer;
+pressed, it takes the ghost press's `active:` face, and disabled it dims through `disabled:`. So an
+app's `focus:bg-…` or `hover:bg-…` class wins where the row lights up, its plain `class` styles the
+row at rest, and `style` wins over both. A submenu's row dims deeper than an item while disabled.
+
 ### Submenu
 
 ```tsx

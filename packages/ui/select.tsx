@@ -2,7 +2,7 @@
 // `SelectTrigger`, `SelectContent`), which wear the shared listbox look.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { AccessibilityState, JSX, StyleProp, ViewRef, ViewStyle } from "nsh";
+import type { AccessibilityState, InputStyle, JSX, StyleProp, ViewRef, ViewStyle } from "nsh";
 import {
   cleanup,
   context,
@@ -34,6 +34,7 @@ import {
   stroke,
   surface,
   surfaceHasEdgeLine,
+  surfaceShadow,
   surfaceIsTranslucent,
   terminal,
   TERMINAL_COLUMN,
@@ -76,7 +77,7 @@ import {
 } from "./lib/listbox";
 import { inkClass, joinClass, lookClasses, type LookState } from "./lib/look";
 import { cssMotion } from "./lib/motion";
-import { type PopupPositioning } from "./lib/popup";
+import { itemSpacing, type PopupPositioning } from "./lib/popup";
 import { controlSize } from "./lib/sizes";
 import {
   baseChange,
@@ -350,6 +351,8 @@ export function SelectContent(props: SelectContentProps) {
     "renderItem",
     "renderGroup",
     "empty",
+    "searchClass",
+    "searchStyle",
     "clearButtonClass",
     "clearButtonStyle",
     "clearButton",
@@ -359,6 +362,7 @@ export function SelectContent(props: SelectContentProps) {
       return props.minWidth;
     },
   });
+  const search = selectSearchLook();
   // The clear button of a cleanable trigger: over its end, in place of the chevron.
   const clear = clearButtonLook({ over: true });
   return (
@@ -389,6 +393,8 @@ export function SelectContent(props: SelectContentProps) {
         backdropStyle={[chrome.backdropStyle, props.backdropStyle ?? null]}
         itemClass={joinClass(chrome.itemClass, props.itemClass)}
         itemStyle={[chrome.itemStyle, props.itemStyle ?? null]}
+        searchClass={joinClass(search.class, props.searchClass)}
+        searchStyle={[search.style, props.searchStyle ?? null]}
         renderItem={props.renderItem ?? ((item: SelectEntry) => <OptionRow item={item} />)}
         renderGroup={props.renderGroup ?? ((group) => <ListboxHeader group={group} />)}
         empty={props.empty ?? <ListboxEmpty label={t("ui.noResults")} />}
@@ -666,6 +672,34 @@ function outlineFace(): ViewStyle {
   const drawsEdge = edge !== undefined && edge !== "transparent";
   if (drawsEdge || surfaceHasEdgeLine("raised") || surfaceIsTranslucent("raised")) return face;
   return { ...face, borderColor: control("button").outlineEdge };
+}
+
+/**
+ * A select's search field (`searchable`): the field's fill in a recess, 32 high with a pointer and
+ * 40 on a touch screen, `itemSpacing.pad` around its text, 6 points above the rows. Its ink and
+ * size are classes (`text-sm`/`text-base`, a muted placeholder), its box is style, so an app's
+ * `searchClass` overrides them; the well takes the field's edge and corners from the theme.
+ */
+function selectSearchLook() {
+  return {
+    get class(): string {
+      return `${pointer ? "text-sm" : "text-base"} text-foreground placeholder:text-muted-foreground`;
+    },
+    get style(): InputStyle {
+      // The field's own well: its fill, its edge (the theme decides how many sides it draws and in
+      // which colour) and its corners, so a list's search reads as the field it is.
+      const field = control("field");
+      return {
+        height: pointer ? 32 : 40,
+        paddingHorizontal: itemSpacing.pad,
+        marginBottom: 6,
+        backgroundColor: field.ground,
+        ...fieldEdgeWidths(field),
+        ...fieldRestEdge(field, surfaceShadow("inset")),
+        ...fieldCorners(field),
+      };
+    },
+  };
 }
 
 /**
