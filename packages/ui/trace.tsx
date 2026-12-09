@@ -22,9 +22,10 @@ import {
 import type { DisclosureOpenChangeReason, DisclosureProps } from "./lib/disclosure";
 import { disabledStyle } from "./lib/feedback";
 import { ChevronRight, Icon } from "./lib/icons";
+import { joinClass, lookClasses, stateProps } from "./lib/look";
 import { cssMotion, motionClass } from "./lib/motion";
 import { createOpenState, createSlot, type OpenState, type Slot } from "./lib/state";
-import { AsText, joinClass, lookClasses } from "./lib/utils";
+import { AsText } from "./lib/utils";
 import { Spinner } from "./spinner";
 
 /** A line's state: `running` spins its icon and pulses its title, `pending` is dimmed, `error` takes the destructive role. */
@@ -132,7 +133,7 @@ export function TraceLine(props: TraceLineProps) {
         accessible={props.onPress ? true : undefined}
         role={props.onPress ? "button" : undefined}
         accessibilityLabel={props.accessibilityLabel ?? undefined}
-        accessibilityState={props.status === "running" ? { busy: true } : undefined}
+        {...stateProps(() => (props.status === "running" ? { busy: true } : {}))}
         class={joinClass(
           joinClass(traceLook.lineClass, traceLook.pendingClass(props.status)),
           props.class,
@@ -260,7 +261,7 @@ export function TraceCollapsibleTrigger(props: TraceCollapsibleTriggerProps) {
       role="button"
       disabled={Boolean(props.disabled)}
       accessibilityLabel={props.accessibilityLabel ?? undefined}
-      accessibilityState={{ expanded: ctx.open(), disabled: Boolean(props.disabled) }}
+      {...stateProps(() => ({ expanded: ctx.open(), disabled: Boolean(props.disabled) }))}
       class={joinClass(
         joinClass(traceLook.lineClass, lookClasses(disabledStyle(), "disabled").class),
         joinClass(traceLook.triggerClass, props.class),

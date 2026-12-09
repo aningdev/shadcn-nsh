@@ -12,6 +12,7 @@ import {
 } from "nsh/base";
 
 import { type ButtonProps, type ButtonSize, popupTriggerButton } from "./button";
+import { joinClass, lookClasses } from "./lib/look";
 import { PopIn, popoverSurface, type PopupPositioning } from "./lib/popup";
 import {
   createOpenState,
@@ -20,7 +21,7 @@ import {
   type Slot,
   type ChangeDetails,
 } from "./lib/state";
-import { AsText, joinClass, lookClasses } from "./lib/utils";
+import { AsText } from "./lib/utils";
 
 /** Why a popover closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type PopoverOpenChangeReason = OpenChangeReason;

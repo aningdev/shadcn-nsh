@@ -12,6 +12,7 @@ import {
 
 import { alpha, font, rounded, shape, surface, surfaceBorderWidth } from "../theme";
 import { Button, type ButtonProps } from "./button";
+import { joinClass, lookClasses } from "./lib/look";
 import { type PopupAlign, type PopupPositioning, type PopupSide } from "./lib/popup";
 import {
   createOpenState,
@@ -21,7 +22,7 @@ import {
   type ChangeDetails,
 } from "./lib/state";
 import { MaterialLayer } from "./lib/surface";
-import { AsText, joinClass, lookClasses } from "./lib/utils";
+import { AsText } from "./lib/utils";
 
 /** Why a tooltip closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type TooltipOpenChangeReason = OpenChangeReason;

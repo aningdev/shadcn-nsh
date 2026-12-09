@@ -20,10 +20,10 @@ import {
 import { motion } from "../theme";
 import { DisclosureChevron, disclosurePanel, disclosureTriggerLook } from "./lib/disclosure";
 import { disabledStyle } from "./lib/feedback";
+import { joinClass, stateProps } from "./lib/look";
 import { RowLabel } from "./lib/rows";
 import { controlSize } from "./lib/sizes";
 import { baseChange, type ChangeDetails } from "./lib/state";
-import { joinClass } from "./lib/utils";
 
 /** `nsh/base`'s Accordion. Every base prop passes through. */
 export type AccordionProps = Omit<BaseAccordionProps, "onChange"> & {
@@ -152,7 +152,7 @@ export function AccordionTrigger(props: AccordionTriggerProps) {
           accessible
           role="button"
           accessibilityLabel={props.accessibilityLabel ?? undefined}
-          accessibilityState={{ disabled: true }}
+          {...stateProps({ disabled: true })}
           class={joinClass(look.class, props.class)}
           classList={props.classList}
           style={[look.style, disabledStyle(), props.style ?? null]}

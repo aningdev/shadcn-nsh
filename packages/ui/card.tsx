@@ -5,9 +5,9 @@ import type { TextStyle, TextProps, ViewProps, ViewStyle } from "nsh";
 import { split, Text, View } from "nsh";
 
 import { colors, surface, TERMINAL_GAP, terminal, font } from "../theme";
+import { joinClass, lookClasses, selectionClass } from "./lib/look";
 import { density } from "./lib/sizes";
 import { sectionSurface, SurfaceFrame } from "./lib/surface";
-import { joinClass, lookClasses, selectionClass } from "./lib/utils";
 
 /**
  * A card: a flat surface holding related content, the way shadcn/ui's `Card`

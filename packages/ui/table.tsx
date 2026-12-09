@@ -21,9 +21,10 @@ import {
   type TableRowProps as BaseTableRowProps,
 } from "nsh/base";
 
+import { joinClass, selectionClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { dataTableClasses } from "./lib/table-look";
-import { AsText, joinClass, selectionClass } from "./lib/utils";
+import { AsText } from "./lib/utils";
 
 /** Theme layer on `nsh/base` Table: a bordered card. Sorting and selection belong to `DataTable`. */
 export type TableProps = BaseTableProps;

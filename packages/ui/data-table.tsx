@@ -27,9 +27,9 @@ export type { DataTableColumnPress } from "nsh/base";
 /** A table's ref, from `nsh/base`. */
 export type { DataTableRef } from "nsh/base";
 
+import { mergeClasses } from "./lib/look";
 import { baseChange, type ChangeDetails } from "./lib/state";
 import { dataTableClasses } from "./lib/table-look";
-import { mergeClasses } from "./lib/utils";
 
 /**
  * `nsh/base` DataTable wearing the shared table look. Sorting, selection,

@@ -25,7 +25,8 @@ import {
   keyboardAppearance,
 } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
-import { AsText, inkClass, joinClass, read, type Live } from "./lib/utils";
+import { inkClass, joinClass } from "./lib/look";
+import { AsText, read, type Live } from "./lib/utils";
 
 /**
  * Where an addon sits: on the control's line before it (`inline-start`) or after it

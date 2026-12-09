@@ -25,9 +25,9 @@ import {
   terminal,
 } from "../theme";
 import { Icon, PanelLeft } from "./lib/icons";
+import { joinClass, lookClasses, stateProps } from "./lib/look";
 import { baseChange, type ChangeDetails } from "./lib/state";
 import { SurfaceFrame } from "./lib/surface";
-import { joinClass, lookClasses } from "./lib/utils";
 import { tooltipBubble } from "./tooltip";
 
 export type { ColumnVisibility };
@@ -225,7 +225,7 @@ export function SplitViewTrigger(props: SplitViewTriggerProps) {
       role="button"
       accessibilityLabel={label()}
       tooltip={props.tooltip ?? tooltipBubble(label())}
-      accessibilityState={{ selected: shown() }}
+      {...stateProps(() => ({ selected: shown() }))}
       hitSlop={6}
       hoverStyle={lookClasses(look.hoverStyle()).rest}
       activeStyle={lookClasses(look.activeStyle()).rest}

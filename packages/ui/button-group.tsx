@@ -16,8 +16,9 @@ import {
   TERMINAL_COLUMN,
   terminal,
 } from "../theme";
+import { joinClass, lookClasses } from "./lib/look";
 import { density } from "./lib/sizes";
-import { AsText, joinClass, lookClasses } from "./lib/utils";
+import { AsText } from "./lib/utils";
 import { Separator } from "./separator";
 
 /** Which way a group runs: `horizontal`, a row (the default); `vertical`, a column. */

@@ -23,9 +23,10 @@ import { choiceInvalidFocus } from "./lib/choice";
 import { disabledFade } from "./lib/feedback";
 import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
+import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { cssMotion } from "./lib/motion";
 import { baseChange, type ChangeDetails } from "./lib/state";
-import { AsText, inkClass, joinClass, lookClasses, read, type Live } from "./lib/utils";
+import { AsText, read, type Live } from "./lib/utils";
 
 /**
  * A switch's size: `default` draws the theme's standard thumb and track, `sm` draws the compact

@@ -5,7 +5,7 @@ import type { ViewProps, ViewStyle } from "nsh";
 import { reduceMotion, split, View } from "nsh";
 
 import { alpha, control, iconSize } from "../theme";
-import { joinClass, lookClasses } from "./lib/utils";
+import { joinClass, lookClasses } from "./lib/look";
 
 /** A spinner's size, on the theme's icon tiers: the ring's diameter is `iconSize`'s `sm`, `md` or
  * `lg` (12 / 16 / 20 points with a pointer, 16 / 20 / 24 on a touch screen). */

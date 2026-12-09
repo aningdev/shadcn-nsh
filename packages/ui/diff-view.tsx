@@ -24,8 +24,9 @@ export type { DiffViewRef } from "nsh/base";
 import { alpha, colors, isDark, terminal, toneColor, type Tone } from "../theme";
 import { Button, buttonGlyph, buttonLabel, type ButtonVariant } from "./button";
 import { Check, Icon, Undo2, type IconNode } from "./lib/icons";
+import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { baseChange, type ChangeDetails } from "./lib/state";
-import { inkClass, joinClass, lookClasses, read, type Live } from "./lib/utils";
+import { read, type Live } from "./lib/utils";
 
 /** Theme layer on `nsh/base` DiffView. Diffing stays in base. */
 export type DiffViewProps = Omit<BaseDiffViewProps, "onChange"> & {

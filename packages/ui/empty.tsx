@@ -4,8 +4,8 @@ import type { TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { split, Text, token, View } from "nsh";
 
 import { colors, font, rounded, shape, terminal, TERMINAL_ROW } from "../theme";
+import { joinClass, lookClasses, selectionClass } from "./lib/look";
 import { density } from "./lib/sizes";
-import { joinClass, lookClasses, selectionClass } from "./lib/utils";
 
 /** An empty state's media: `default`, the app's own art or icon as it is; `icon`, a tinted square behind it. */
 export type EmptyMediaVariant = "default" | "icon";

@@ -14,6 +14,8 @@ const fixture = (): Fixture =>
       "press-stretch",
       "spinner",
       "utils",
+      "look",
+      "measure",
       "icons",
       "button",
     ],

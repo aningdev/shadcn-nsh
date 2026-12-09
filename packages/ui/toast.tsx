@@ -26,9 +26,10 @@ import {
 } from "../theme";
 import { Button } from "./button";
 import { CircleCheck, CircleX, Icon, Info, TriangleAlert, X, type IconNode } from "./lib/icons";
+import { joinClass, lookClasses } from "./lib/look";
 import { motionClass, pressTransition } from "./lib/motion";
 import { MaterialLayer } from "./lib/surface";
-import { joinClass, lookClasses, partTestID, pointer } from "./lib/utils";
+import { partTestID, pointer } from "./lib/utils";
 import { Spinner } from "./spinner";
 
 /**

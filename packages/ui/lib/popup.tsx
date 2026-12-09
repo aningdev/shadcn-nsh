@@ -20,9 +20,9 @@ import {
   TERMINAL_COLUMN,
 } from "../../theme";
 import { CheckMark } from "./icons";
+import { lookClasses } from "./look";
 import { createBlurEnter, motionClass } from "./motion";
 import { hostBackdrop, SurfaceFrame } from "./surface";
-import { lookClasses } from "./utils";
 
 /** A look drawn as classes and the style that is left: what `lookClasses` returns for a text. */
 export interface DialogTextLook {

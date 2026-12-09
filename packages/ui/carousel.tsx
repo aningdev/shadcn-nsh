@@ -25,10 +25,11 @@ import { t } from "nsh/i18n";
 import { alpha, colors, feedback, rounded, stroke, surface, terminal } from "../theme";
 import { disabledStyle } from "./lib/feedback";
 import { ChevronLeft, Icon } from "./lib/icons";
+import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { pressTransition } from "./lib/motion";
 import { baseChange, type ChangeDetails } from "./lib/state";
 import { MaterialLayer, classCornerStyle } from "./lib/surface";
-import { inkClass, joinClass, type Live, lookClasses, pointer, read } from "./lib/utils";
+import { type Live, pointer, read } from "./lib/utils";
 
 /** `nsh/base`'s Carousel: index, looping and swipes are base's; this adds the look around it. */
 export type CarouselProps = Omit<BaseCarouselProps, "onChange"> & {

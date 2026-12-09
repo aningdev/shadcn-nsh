@@ -17,10 +17,10 @@ import { t } from "nsh/i18n";
 
 import { stroke, terminal, TERMINAL_GAP } from "../theme";
 import { Ellipsis, Icon } from "./lib/icons";
+import { joinClass, lookClasses } from "./lib/look";
 import { type PopupAlign, type PopupSide } from "./lib/popup";
 import { createOpenState, type ChangeDetails } from "./lib/state";
 import { toolbarTrack } from "./lib/surface";
-import { joinClass, lookClasses } from "./lib/utils";
 import {
   Menu,
   MenuContent,

@@ -16,7 +16,8 @@ import {
   tier,
 } from "../theme";
 import { fieldCorners, fieldDrawn, fieldEdgeWidths, fieldRestEdge } from "./lib/field-edge";
-import { type Live, joinClass, lookClasses, read } from "./lib/utils";
+import { joinClass, lookClasses } from "./lib/look";
+import { type Live, read } from "./lib/utils";
 
 /**
  * A terminal's variants: `default` is a well — the field's fill and edge, the theme's inner corners,

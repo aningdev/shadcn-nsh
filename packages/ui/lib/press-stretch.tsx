@@ -4,6 +4,7 @@ import type { AnimatedValue, JSX, MouseEvent, StyleProp, ViewProps, ViewRef, Vie
 import { createAnimatedValue, reduceMotion, View } from "nsh";
 
 import { motion, press, terminal } from "../../theme";
+import { createMeasure, type Measure } from "./measure";
 import { type Live, read } from "./utils";
 
 /**
@@ -102,6 +103,8 @@ export function pressStretch(o?: PressStretchOptions): PressStretch {
   let middle = { x: 0, y: 0 };
   let reach = 0;
   let epoch = 0;
+  // The press's box, made on the first press that needs it: a theme with no stretch measures nothing.
+  let geometry: Measure | null = null;
 
   const sink = () => {
     const own = read(o?.sink);
@@ -153,15 +156,14 @@ export function pressStretch(o?: PressStretchOptions): PressStretch {
   const measure = (then: () => void) => {
     const current = epoch;
     if (!view) return;
-    void view.measure().then((box) => {
-      if (current !== epoch || !box) return;
-      const width = box.bounds.size.width;
-      const height = box.bounds.size.height;
+    const box = (geometry ??= createMeasure());
+    void box.measure(view).then((bounds) => {
+      if (current !== epoch || !bounds) return;
       middle = {
-        x: box.pagePosition.x + width / 2,
-        y: box.pagePosition.y + height / 2,
+        x: (bounds.pagePosition?.x ?? 0) + bounds.width / 2,
+        y: (bounds.pagePosition?.y ?? 0) + bounds.height / 2,
       };
-      reach = Math.min(width, height) / 2;
+      reach = Math.min(bounds.width, bounds.height) / 2;
       measured = true;
       then();
     });

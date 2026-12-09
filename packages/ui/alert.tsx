@@ -4,8 +4,9 @@ import type { TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { context, split, Text, View } from "nsh";
 
 import { alpha, colors, font, rounded, shape, stroke } from "../theme";
+import { joinClass, lookClasses, selectionClass } from "./lib/look";
 import { density } from "./lib/sizes";
-import { AsText, joinClass, lookClasses, selectionClass } from "./lib/utils";
+import { AsText } from "./lib/utils";
 
 /** An alert's variants: `default`, the card's surface in the text color; `destructive`, the danger tone's ink. */
 export type AlertVariant = "default" | "destructive";

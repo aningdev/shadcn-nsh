@@ -5,7 +5,7 @@
 import { Canvas, Image, Path2D, Text } from "nsh";
 
 import { terminal } from "../../theme";
-import { joinClass, lookClasses, tintClass } from "./utils";
+import { joinClass, lookClasses, tintClass } from "./look";
 
 /** A lucide icon node: `[tag, attrs][]`. An icon value from the lucide package assigns to this. */
 export type IconNode = readonly (readonly [

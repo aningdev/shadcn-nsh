@@ -25,17 +25,10 @@ import {
 import { disabledStyle } from "./lib/feedback";
 import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
+import { inkClass, joinClass, lookClasses, lookStateClass } from "./lib/look";
 import { cssMotion } from "./lib/motion";
 import { baseChange, type ChangeDetails } from "./lib/state";
-import {
-  AsText,
-  inkClass,
-  joinClass,
-  lookClasses,
-  lookStateClass,
-  partTestID,
-  read,
-} from "./lib/utils";
+import { AsText, partTestID, read } from "./lib/utils";
 
 /**
  * `nsh/base`'s Checkbox in the look of `checkboxLook` (or a choice card when `variant` is `tile`).

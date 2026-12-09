@@ -9,9 +9,10 @@ import { t } from "nsh/i18n";
 import { alpha, colors, font, rounded, shape, stroke, surface, type TypeRole } from "../theme";
 import { IconButton, iconButtonGlyph, type IconButtonProps } from "./button";
 import { Check, Copy, IconLabel } from "./lib/icons";
+import { joinClass, lookClasses, selectionClass } from "./lib/look";
 import { density } from "./lib/sizes";
 import { useCopied } from "./lib/state";
-import { AsText, joinClass, lookClasses, selectionClass } from "./lib/utils";
+import { AsText } from "./lib/utils";
 
 /** A code block's variants: `default`, an inset well; `destructive`, the danger tone's, for an error log. */
 export type CodeBlockVariant = "default" | "destructive";

@@ -40,6 +40,7 @@ import {
 } from "./button";
 import { disabledStyle } from "./lib/feedback";
 import { ChevronLeft, ChevronRight, Icon, type IconSource } from "./lib/icons";
+import { joinClass, lookClasses, tintClass } from "./lib/look";
 import {
   backdrop,
   MenuMark,
@@ -61,7 +62,7 @@ import {
   type Slot,
   type ChangeDetails,
 } from "./lib/state";
-import { AsText, joinClass, lookClasses, pointer, tintClass } from "./lib/utils";
+import { AsText, pointer } from "./lib/utils";
 
 /** A menu row's least height and its type: compact with a pointer, a
  * finger's row on a touch screen. */

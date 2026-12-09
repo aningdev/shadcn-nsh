@@ -10,8 +10,8 @@ import {
   type RichEditorProps as BaseRichEditorProps,
 } from "nsh/base";
 
+import { mergeClasses } from "./lib/look";
 import { compactSinkClass, motionClass } from "./lib/motion";
-import { mergeClasses } from "./lib/utils";
 
 /** Every prop of `nsh/base` RichEditor; the document's chrome is the component's own. */
 export type RichEditorProps = Omit<BaseRichEditorProps, "editable"> & {

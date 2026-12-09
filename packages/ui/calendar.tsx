@@ -29,10 +29,11 @@ import {
 } from "./lib/calendar-look";
 import { disabledClass } from "./lib/feedback";
 import { ChevronRight, Icon } from "./lib/icons";
+import { joinClass, lookClasses } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { controlSize } from "./lib/sizes";
 import { baseChange, type ChangeDetails } from "./lib/state";
-import { joinClass, lookClasses, pointer } from "./lib/utils";
+import { pointer } from "./lib/utils";
 
 /** Options of `CalendarItem`. */
 export interface CalendarItemProps {

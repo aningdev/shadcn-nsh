@@ -289,6 +289,40 @@ const resolve = (file: string, specifier: string): { path: string; escapes: bool
 /** Whether `file` is a `packages/ui/lib` module (the layer a component may import, never the reverse). */
 const inLib = (file: string): boolean => file.startsWith("packages/ui/lib/");
 
+/**
+ * The layer of every `lib/` module, and the order its imports follow: a module imports its own
+ * layer or a lower one, never a higher one. Layer 0 reads no theme, layer 1 reads it, layer 2
+ * builds a family's looks and shared parts from layer 1, and a component (3) may import any of
+ * them. A lib module that is not named here fails the check: a new module states its layer.
+ */
+const LAYERS: Record<string, number> = {
+  utils: 0,
+  look: 0,
+  state: 0,
+  measure: 0,
+  haptics: 0,
+  feedback: 1,
+  motion: 1,
+  sizes: 1,
+  surface: 1,
+  popup: 1,
+  icons: 1,
+  choice: 2,
+  "field-edge": 2,
+  "field-look": 2,
+  "field-state": 2,
+  listbox: 2,
+  rows: 2,
+  disclosure: 2,
+  "calendar-look": 2,
+  "table-look": 2,
+  "press-stretch": 2,
+};
+
+/** A module's name without its directory or extension: `packages/ui/lib/field-look.ts` → `field-look`. */
+const moduleOf = (path: string): string =>
+  path.slice(path.lastIndexOf("/") + 1).replace(/\.tsx?$/, "");
+
 /** Whether `path` is a component file of `packages/ui` (not the shared `lib/` modules, not `index.ts`). */
 const isComponent = (path: string): boolean =>
   path.startsWith("packages/ui/") &&
@@ -299,10 +333,21 @@ const isComponent = (path: string): boolean =>
  * The import direction: a `packages/ui/lib` module never imports a component (`../button`: an
  * import list would have to be cut to `lib/`, since a component cannot be seen from there), and no
  * `packages/ui` file imports `apps/*`, `scripts/*`, another package, or one of the theme's JSON
- * files. Relative paths inside `packages/ui`, the theme entry, and `nsh` / `nsh/base` are it.
+ * files. Relative paths inside `packages/ui`, the theme entry, and `nsh` / `nsh/base` are it. A
+ * lib module also imports its own layer or a lower one (`LAYERS`).
  */
 const imports = (source: string, file: string, program: Program): Violation[] => {
   const found: Violation[] = [];
+  if (inLib(file) && LAYERS[moduleOf(file)] === undefined) {
+    found.push({
+      file,
+      line: 1,
+      column: 1,
+      rule: "layer",
+      text: file.split("/").pop() ?? file,
+      match: moduleOf(file),
+    });
+  }
   for (const statement of program.body) {
     if (
       statement.type !== "ImportDeclaration" &&
@@ -326,6 +371,11 @@ const imports = (source: string, file: string, program: Program): Violation[] =>
       const target = resolve(file, specifier.value);
       if (target.escapes || !target.path.startsWith("packages/ui")) report();
       else if (inLib(file) && isComponent(target.path)) report();
+      else if (inLib(file) && target.path.startsWith("packages/ui/lib/")) {
+        const from = LAYERS[moduleOf(file)];
+        const to = LAYERS[moduleOf(target.path)];
+        if (from === undefined || to === undefined || to > from) report();
+      }
     } else if (!allowedPackages(specifier.value)) {
       report();
     }

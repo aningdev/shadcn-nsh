@@ -4,8 +4,9 @@ import type { JSX, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { split, token, View } from "nsh";
 
 import { colors, font, rounded, shape, stroke, terminal, TERMINAL_ROW } from "../theme";
+import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { BAR_TEXT_CAP, capsuleHeight } from "./lib/sizes";
-import { AsText, inkClass, joinClass, lookClasses } from "./lib/utils";
+import { AsText } from "./lib/utils";
 
 /** A key's props: a string is its name, drawn in the look's type; anything else (an icon) is drawn as given. */
 export type KbdProps = Omit<ViewProps, "children"> & {

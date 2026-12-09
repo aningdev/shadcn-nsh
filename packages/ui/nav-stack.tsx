@@ -15,8 +15,9 @@ import { t } from "nsh/i18n";
 import { colors, controlHeight, font, header, iconSize, stroke, tier } from "../theme";
 import { IconButton } from "./button";
 import { ChevronLeft, Icon } from "./lib/icons";
+import { joinClass, lookClasses } from "./lib/look";
 import { baseChange, type ChangeDetails } from "./lib/state";
-import { joinClass, lookClasses, type Live } from "./lib/utils";
+import { type Live } from "./lib/utils";
 
 // The stack and its routes are `nsh/base`'s, with nothing drawn on them: one module to import a
 // page's navigation from.

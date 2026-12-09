@@ -34,11 +34,12 @@ import {
   type ResolvedSurface,
 } from "../theme";
 import { Action, type ButtonProps } from "./button";
+import { joinClass, lookClasses } from "./lib/look";
 import { createBlurEnter } from "./lib/motion";
 import { backdrop, dialogText, dialogTitle } from "./lib/popup";
 import { createOpenState, type OpenState, type ChangeDetails } from "./lib/state";
 import { SurfaceFrame } from "./lib/surface";
-import { AsText, joinClass, lookClasses, pointer } from "./lib/utils";
+import { AsText, pointer } from "./lib/utils";
 
 /** Why a dialog's open state changed (`onOpenChange`'s `details.reason`): `nsh/base`'s reasons, under this part's name. */
 export type DialogOpenChangeReason =

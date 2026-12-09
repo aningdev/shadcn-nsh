@@ -18,8 +18,8 @@ import {
   terminal,
   font,
 } from "../theme";
+import { joinClass, lookClasses } from "./lib/look";
 import { hostBackdrop } from "./lib/surface";
-import { joinClass, lookClasses } from "./lib/utils";
 
 // Every mark, so a chart asks one module for its parts and their look.
 export {

@@ -6,8 +6,9 @@ import { announce, context, effect, platform, split, Text, View } from "nsh";
 
 import { colors, controlHeight, metrics, stroke, terminal } from "../theme";
 import { Icon, type IconSource } from "./lib/icons";
+import { joinClass, lookClasses } from "./lib/look";
 import { density } from "./lib/sizes";
-import { AsText, joinClass, lookClasses } from "./lib/utils";
+import { AsText } from "./lib/utils";
 
 /** A marker's layout: `default`, an inline line; `border`, the same line with a rule under it
  * (a row boundary); `separator`, the label between two rules (a date, a section break). */

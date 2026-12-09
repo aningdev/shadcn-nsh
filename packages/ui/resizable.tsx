@@ -11,8 +11,8 @@ import {
 } from "nsh/base";
 
 import { colors, feedback, stroke } from "../theme";
+import { joinClass, lookClasses } from "./lib/look";
 import { motionClass } from "./lib/motion";
-import { joinClass, lookClasses } from "./lib/utils";
 
 /** Every prop of `nsh/base` ResizablePanelGroup, plus the handle's look. */
 export type ResizablePanelGroupProps = BaseGroupProps;

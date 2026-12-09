@@ -8,8 +8,8 @@ import { Link as BaseLink, type LinkProps as BaseLinkProps } from "nsh/base";
 import { alpha, colors, feedback, font } from "../theme";
 import { pressedClass } from "./lib/feedback";
 import { ExternalLink, Icon } from "./lib/icons";
+import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { motionClass } from "./lib/motion";
-import { inkClass, joinClass, lookClasses } from "./lib/utils";
 
 /**
  * `nsh/base`'s Link in the look of `linkLook` with `LinkText` for a string child.

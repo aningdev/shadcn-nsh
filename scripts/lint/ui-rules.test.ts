@@ -196,26 +196,44 @@ describe("import direction", () => {
     violations(source, file, THEME_IDS).map((problem) => [problem.rule, problem.match]);
 
   test("a lib module never imports a component", () => {
-    expect(imports(`import { Button } from "../button";`, "packages/ui/lib/press.ts")).toEqual([
-      ["layer", "../button"],
-    ]);
-    expect(imports(`export { Button } from "../button";`, "packages/ui/lib/tool.ts")).toEqual([
-      ["layer", "../button"],
-    ]);
+    expect(
+      imports(`import { Button } from "../button";`, "packages/ui/lib/press-stretch.tsx"),
+    ).toEqual([["layer", "../button"]]);
+    expect(imports(`export { Button } from "../button";`, "packages/ui/lib/table-look.ts")).toEqual(
+      [["layer", "../button"]],
+    );
   });
 
   test("a lib module imports its siblings and its package's own layers", () => {
     expect(
       imports(
-        `import { mergeClasses } from "./class-names";\nimport { Icon } from "./icons";`,
-        "packages/ui/lib/press.ts",
+        `import { mergeClasses } from "./look";\nimport { Icon } from "./icons";`,
+        "packages/ui/lib/press-stretch.tsx",
       ),
     ).toEqual([]);
   });
 
+  test("a lib module imports its own layer or a lower one, never a higher one", () => {
+    expect(imports(`import { signaled } from "./state";`, "packages/ui/lib/look.ts")).toEqual([]);
+    expect(imports(`import { controlSize } from "./sizes";`, "packages/ui/lib/look.ts")).toEqual([
+      ["layer", "./sizes"],
+    ]);
+    expect(imports(`import { listRow } from "./rows";`, "packages/ui/lib/look.ts")).toEqual([
+      ["layer", "./rows"],
+    ]);
+  });
+
+  test("every lib module names its layer", () => {
+    expect(imports("const x = 1;", "packages/ui/lib/new-part.ts")).toEqual([["layer", "new-part"]]);
+    expect(imports(`import { read } from "./utils";`, "packages/ui/lib/new-part.ts")).toEqual([
+      ["layer", "new-part"],
+      ["layer", "./utils"],
+    ]);
+  });
+
   test("a component imports a lib module and another component", () => {
     expect(
-      imports(`import { read } from "./lib/live-value";\nimport { Button } from "./button";`),
+      imports(`import { read } from "./lib/utils";\nimport { Button } from "./button";`),
     ).toEqual([]);
   });
 
@@ -226,7 +244,7 @@ describe("import direction", () => {
     expect(
       imports(
         `import { catalog } from "../../../scripts/registry/catalog";`,
-        "packages/ui/lib/tool.ts",
+        "packages/ui/lib/table-look.ts",
       ),
     ).toEqual([["layer", "../../../scripts/registry/catalog"]]);
     expect(imports(`import { z } from "zod";`)).toEqual([["layer", "zod"]]);
@@ -273,18 +291,28 @@ describe("import direction", () => {
   test("an allowlist entry excuses one specifier, and names why", () => {
     const source = `import { Button } from "../button";`;
     expect(
-      violations(source, "packages/ui/lib/press.ts", THEME_IDS, [
-        { file: "packages/ui/lib/press.ts", rule: "layer", match: "../button", reason: "probe" },
+      violations(source, "packages/ui/lib/press-stretch.tsx", THEME_IDS, [
+        {
+          file: "packages/ui/lib/press-stretch.tsx",
+          rule: "layer",
+          match: "../button",
+          reason: "probe",
+        },
       ]),
     ).toEqual([]);
     expect(
-      violations(source, "packages/ui/lib/press.ts", THEME_IDS, [
-        { file: "packages/ui/lib/other.ts", rule: "layer", match: "../button", reason: "probe" },
+      violations(source, "packages/ui/lib/press-stretch.tsx", THEME_IDS, [
+        { file: "packages/ui/lib/rows.tsx", rule: "layer", match: "../button", reason: "probe" },
       ]),
     ).toHaveLength(1);
     expect(
-      violations(source, "packages/ui/lib/press.ts", THEME_IDS, [
-        { file: "packages/ui/lib/press.ts", rule: "layer", match: "../input", reason: "probe" },
+      violations(source, "packages/ui/lib/press-stretch.tsx", THEME_IDS, [
+        {
+          file: "packages/ui/lib/press-stretch.tsx",
+          rule: "layer",
+          match: "../input",
+          reason: "probe",
+        },
       ]),
     ).toHaveLength(1);
   });

@@ -42,10 +42,10 @@ import {
 import { disabledClass, focusRingClass } from "./lib/feedback";
 import { joinFieldState, useFieldControl } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
+import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { baseChange, type ChangeDetails } from "./lib/state";
 import { MaterialLayer, classCornerStyle } from "./lib/surface";
-import { inkClass, joinClass, lookClasses } from "./lib/utils";
 
 /**
  * `nsh/base`'s Slider on the theme's slider recipe, with `sliderFill` for a run of your own.

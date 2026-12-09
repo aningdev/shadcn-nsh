@@ -16,8 +16,9 @@ import {
 } from "../../theme";
 // What a list's rows look like: a row that is a control, its label and detail, and the hairline
 import { disabledStyle } from "./feedback";
+import { inkClass, lookClasses } from "./look";
 import { controlSize } from "./sizes";
-import { inkClass, type Live, lookClasses, pointer, read } from "./utils";
+import { type Live, pointer, read } from "./utils";
 
 /** How far a row's hover fill reaches past its content on each side, and its
  * corners: none in the terminal, where a negative margin rounds away but

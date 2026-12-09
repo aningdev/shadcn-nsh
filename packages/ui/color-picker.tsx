@@ -46,10 +46,11 @@ import { IconButton, iconButtonLook } from "./button";
 import { fieldLook, fieldSize, fieldText, fieldTextClass } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { Check, ChevronDown, Copy, Icon, Pipette } from "./lib/icons";
+import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { cssMotion } from "./lib/motion";
 import { MenuMark, menuIndicator, PopIn, popoverSurface } from "./lib/popup";
 import { baseChange, useCopied, type ChangeDetails } from "./lib/state";
-import { inkClass, joinClass, type Live, lookClasses, pointer, read } from "./lib/utils";
+import { type Live, pointer, read } from "./lib/utils";
 import { menuItemLabel, menuItemLook, menuItemNote, menuItemSize, menuPopup } from "./menu";
 import { Picker } from "./select";
 

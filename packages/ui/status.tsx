@@ -5,8 +5,9 @@ import type { TextStyle, ViewProps, ViewStyle } from "nsh";
 import { reduceMotion, split, Text, View } from "nsh";
 
 import { colors, font, motion, terminal, toneColor, type Tone } from "../theme";
+import { joinClass, lookClasses } from "./lib/look";
 import { cssMotion } from "./lib/motion";
-import { type Live, joinClass, lookClasses, read } from "./lib/utils";
+import { type Live, read } from "./lib/utils";
 
 /** A state mark: its word and the dot's tone, plus every view prop. `class` restyles the word (its
  * ink and type); `dotClass` the dot. */

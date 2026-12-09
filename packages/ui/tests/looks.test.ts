@@ -461,6 +461,8 @@ test("a mouse press stretches along the drag, keeps the volume and lights the ma
   expect(press.light).toBeGreaterThan(0);
   expect((stretch.light as unknown as { get: () => number }).get()).toBe(press.light);
   await Promise.resolve();
+  // `createMeasure().measure` adds one promise layer over the view's own measure.
+  await Promise.resolve();
   stretch.pointerProps.onMouseMove!({
     pressedButton: 0,
     pagePosition: { x: 150, y: 20 },
