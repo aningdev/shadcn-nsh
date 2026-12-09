@@ -3,8 +3,9 @@
 // charts read. A chart's figures are `Stat` (`plot.tsx`). The gallery's `Card` puts a title and its one line
 // above a padded surface; our `Card` is header/content, so this draws the gallery's arrangement
 // from the same `sectionSurface` and `density`.
-import { alpha, colors, font } from "@shadcn-nsh/theme";
-import { Text, View, type TextStyle, type ViewStyle } from "nsh";
+import { alpha, colors } from "@shadcn-nsh/theme";
+import { Circle } from "lucide";
+import { Text, View, type ViewStyle } from "nsh";
 import type { JSX } from "nsh";
 
 import { plotAxisText } from "@/packages/ui/plot";
@@ -117,43 +118,23 @@ export function Choice<T extends string>(props: {
   );
 }
 
-/** The label of this row's toggle: the theme's `detail` size (a small toggle's), in the ink of its
- * state. */
-function toggleText(pressed: boolean): TextStyle {
-  return {
-    color: pressed ? colors.foreground : colors.mutedForeground,
-    fontSize: font.size("detail"),
-    fontWeight: font.weight("label"),
-  };
-}
-
-/** The gallery's `ToggleButton`: a small segmented-looking press with a dot that fills when on. */
+/** The gallery's `ToggleButton`: a small outline toggle whose dot follows the toggle's own ink, so it reads on the chosen ground. */
 export function ToggleButton(props: {
   label: string;
   accessibilityLabel?: string;
   on: boolean;
   onPress: () => void;
 }) {
-  const pressed = () => props.on;
   return (
     <Toggle
       size="sm"
       variant="outline"
-      text
+      icon={Circle}
       pressed={props.on}
       onPressedChange={() => props.onPress()}
       accessibilityLabel={props.accessibilityLabel ?? props.label}
-      style={{ gap: 6 }}
     >
-      <View
-        style={{
-          width: 6,
-          height: 6,
-          borderRadius: 3,
-          backgroundColor: props.on ? colors.brand : colors.faint,
-        }}
-      />
-      <Text style={toggleText(pressed())}>{props.label}</Text>
+      {props.label}
     </Toggle>
   );
 }

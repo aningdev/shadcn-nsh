@@ -477,6 +477,7 @@ function Product(props: { log: (text: string) => void }) {
         </View>
         <CarouselPagination
           accessibilityLabel="Choose a photo"
+          indicatorStyle={{ display: "none" }}
           style={{ flexDirection: "row", gap: 8 }}
         >
           <Each of={PHOTOS_LIST}>
