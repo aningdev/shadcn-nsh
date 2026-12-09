@@ -188,7 +188,7 @@ bun run new:component <id> --view [--family]
   - **有 NSH 变体的离散状态**（`checked:`、`selected:`、`disabled:`、`aria-expanded:`……）：用 `lookClasses(style, "checked")` 写成带前缀的 class，和应用写的同状态 class 比先后。承载它的 View 要自己设对应的 `accessibilityState`：状态 class 只看本层，不从父层继承；`nsh/base` 的部件会给它的 indicator 设，自建零件（如 radio 的 ring）要自己设，并对辅助技术隐藏这层装饰。
   - **没有变体的离散状态**（`current`、`readonly`、`required`、`highlighted`……）：在 JS 里只经 `lookStateClass(style, on)` 算成当层的 class，不在调用点散写 `if` 或模板串。
   - **连续值**（进度、展开程度、淡入淡出）：用 `AnimatedValue`（`follow` / `spring`）驱动，class 只写不随值变化的那部分。
-  - **另一个元素的几何**（宽度、位置）：只经一个 measure helper（如 `toolbar.tsx` 的 `measureItem`）量，不在每个调用点各量一次。
+  - **另一个元素的几何**（宽度、位置）：读成信号时只经 `lib/measure` 的 `createMeasure()`（`set` 挂在 `onLayout`，按下前要盒子时用 `measure(ref)`），只在值变了时写；只把一次 `onLayout` 交给一个读者的（`toolbar.tsx` 的 `measureItem`、`Tabs` 的 `onWidth`、`Progress` 的 `sweep`）不另包一层。不在每个调用点各量一次。
   - **进场 / 退场**：用 `lib/motion` 的 preset 与 `popupStartingStyle`，不手写起始 style。
 - **应用怎么改**：在用的地方写 `class`，后面的 class 压前面的，`<Button class="rounded-none border-2 bg-destructive" />`；分状态用 `selected:`、`disabled:`、`focus-visible:`、`aria-pressed:`、`checked:`、`aria-expanded:`；`style` 最强，压过两者。组件把 `class` 放在自己的 class 之后（`joinClass(look.class, props.class)`），状态 class 也一样；圆角 class 也传给材质层与内容层。选中态的脸若画了材质（`background-image`），`checked:bg-…` 只换底色，纹理仍盖在上面；要整张换掉，连图像一起清掉（`checked:bg-none checked:bg-destructive`）。
 - **墨色挂在宿主上，内层 `Text` 不写颜色**：View 上的 `text-*`（含 `selected:text-*` 这类状态 class）会继承给里面的文字，内层 `Text` 的 `style.color` 却压过继承来的颜色。所以 look 的墨色作为 class 放在部件宿主上，应用在组件上写 `text-…` 就能改字色。子部件跟着父部件的状态变时用 `group` 与 `group-selected:`、`group-aria-pressed:`、`group-aria-busy:` 等。
