@@ -87,9 +87,10 @@ jobs:
     if: needs.plan.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     # Only a same-branch push replaces a running build; a tag build is never cancelled by
-    # another tag's run.
+    # another tag's run. The channel is in the group: the two matrix builds of one run share the
+    # ref, and in one group the second cancelled the first, so a branch push never deployed.
     concurrency:
-      group: pages-docs-build-${{ github.ref }}
+      group: pages-docs-build-${{ github.ref }}-${{ matrix.channel }}
       cancel-in-progress: ${{ github.ref_type == 'branch' }}
     timeout-minutes: 30
     strategy:
