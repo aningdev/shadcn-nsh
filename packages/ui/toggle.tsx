@@ -28,7 +28,7 @@ import { disabledFade } from "./lib/feedback";
 import { joinFieldState } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { Icon, type IconSource } from "./lib/icons";
-import { inkClass, joinClass, lookClasses } from "./lib/look";
+import { inkClass, joinClass, lookClasses, weightClass } from "./lib/look";
 import { buttonStateTransition, pressSink } from "./lib/motion";
 import {
   PressStretchContent,
@@ -326,9 +326,9 @@ export const toggleSizes: Record<ToggleSize, ToggleDimensions> = {
  * (`control("button").selected.ink`), a fill that stands off its surface in both appearances,
  * further than the hover's whisper of the text color. Pressed it sinks by `press.compactScale`
  * (none with reduced motion). Keyboard focus: `feedback.focusRing({ offset: 1 })`. Disabled: the
- * theme's face where it replaces one, dimmed otherwise, no hover or press. The ground, its edge
- * and the ink are classes on the toggle, so a label or an icon drawn inside inherits the ink and
- * an app's `class` overrides them.
+ * theme's face where it replaces one, dimmed otherwise, no hover or press. The ground and the
+ * label's ink and weight are classes on the toggle (`aria-pressed:` while on), so a label or an
+ * icon drawn inside inherits them and an app's `class` overrides them.
  */
 function toggleLook(o?: ToggleLookOptions) {
   const outline = o?.variant === "outline";
@@ -365,13 +365,18 @@ function toggleLook(o?: ToggleLookOptions) {
           ? { borderColor: control("button").outlineEdge, backgroundColor: "transparent" }
           : { borderColor: "transparent" }),
       };
-      const classes = [lookClasses(face).class];
+      const classes: (string | undefined)[] = [lookClasses(face).class];
       if (!split) classes.push(lookClasses(onFill(), "aria-pressed").class);
-      // One ink, chosen here rather than by state classes: a disabled control's ink must beat the
-      // press state's, and a `disabled:` class and a pressed one do not order against each other.
-      classes.push(
-        inkClass(disabled ? feedback.disabled.ink : on ? onInk() : colors.mutedForeground),
-      );
+      // The off ink at rest, the on ink under `aria-pressed:`: an app's own `aria-pressed:text-…`,
+      // written after it, restyles the label and the glyph's container while on (a tint is not
+      // inherited, so `toggleGlyph` is told the colour too). One ink while disabled, where a
+      // `disabled:` class does not order against the press or the selected one.
+      if (disabled) {
+        classes.push(inkClass(feedback.disabled.ink));
+      } else {
+        classes.push(inkClass(colors.mutedForeground), inkClass(onInk(), "aria-pressed"));
+      }
+      classes.push(weightClass(font.weight("label")));
       if (split) {
         // The theme's disabled face: an on toggle takes it whole, a bare one stays bare and an
         // outline keeps the theme's edge, as the material path does.
@@ -433,17 +438,14 @@ function toggleLook(o?: ToggleLookOptions) {
 
 /**
  * The label of a `toggleLook` of the same options: the theme's `body` type role (`sm` `detail`,
- * `lg` `label`), medium weight. The ink is the toggle's class, which the label inherits (muted
- * while off, the chosen ink while on); a view that draws its own toggle's label leaves `color`
- * unset so it follows.
+ * `lg` `label`). Its ink and its weight are the toggle's classes, which the label inherits (muted
+ * while off, the chosen ink while on); a view that draws its own toggle's label leaves `color` and
+ * `fontWeight` unset so it follows.
  */
 export function toggleLabel(o?: ToggleLookOptions): TextStyle {
   return {
     get fontSize() {
       return dimensions(o).text;
-    },
-    get fontWeight() {
-      return font.weight("label");
     },
   };
 }

@@ -11,13 +11,9 @@ import {
   alpha,
   animate,
   colors,
-  control,
   controlHeight,
   iconSize,
-  surface,
   motion,
-  rounded,
-  shape,
   terminal,
   tints,
   font,
@@ -44,6 +40,7 @@ import {
 import {
   type AnimatedValue,
   type Signal,
+  type TextStyle,
   Clipboard,
   createAnimatedValue,
   Easing,
@@ -56,12 +53,12 @@ import {
   signal,
   Text,
   View,
-  type ViewStyle,
 } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
-import { Button, IconButton } from "@/packages/ui/button";
-import { ButtonGroup, ButtonGroupSeparator } from "@/packages/ui/button-group";
+import { Button, buttonLabel, IconButton, iconButtonGlyph } from "@/packages/ui/button";
+import { ButtonGroup, buttonGroupItem, ButtonGroupSeparator } from "@/packages/ui/button-group";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/packages/ui/input-group";
 import { Link } from "@/packages/ui/link";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/packages/ui/menu";
 import { Spinner } from "@/packages/ui/spinner";
@@ -74,33 +71,9 @@ import { CaptionRow, LabeledToggle } from "./navigation-shared";
 
 const pointer = platform.desktop;
 
-/** The glyph inside an icon button: the button's compact size, in the ink its variant and selection give it. */
-const iconGlyph = (o: { selected?: boolean; variant?: "ghost" | "secondary" | "destructive" }) => ({
-  size: pointer ? 15 : 18,
-  tint: o.selected
-    ? control("button").selected.ink
-    : o.variant === "destructive"
-      ? colors.destructive
-      : o.variant === "secondary"
-        ? colors.foreground
-        : colors.mutedForeground,
-});
-
-/** A button's label: its type and weight, in whatever ink the scene gives it. */
-const labelLook = (size = pointer ? 13 : 15) => ({
-  get fontSize() {
-    return size;
-  },
-  get fontWeight() {
-    return font.weight("label");
-  },
-});
-
-/** The join a button gives up inside a group: its sides that touch square, and one edge per join. */
-const groupItem = (position: "first" | "last"): ViewStyle =>
-  position === "first"
-    ? { borderTopEndRadius: 0, borderBottomEndRadius: 0 }
-    : { borderTopStartRadius: 0, borderBottomStartRadius: 0, borderStartWidth: 0 };
+/** The scene's own ink on a button it re-tints, in every state the scene shows (a done pair stays
+ * at full strength while disabled). */
+const inkStyle = (color: string): TextStyle => ({ color });
 
 /** The next commit's frames ease to their new sizes (a label growing or shrinking), unless motion is reduced. */
 const resize = () => {
@@ -159,7 +132,7 @@ function Tool(props: {
       <View style={{ transform: [{ scale: pop }] }}>
         <Icon
           icon={props.icon}
-          {...iconGlyph({ selected: props.on === true, variant: props.variant })}
+          {...iconButtonGlyph({ selected: props.on === true, variant: props.variant })}
         />
       </View>
     </IconButton>
@@ -211,7 +184,13 @@ function FillButton(props: {
       <If when={props.icon && !props.busy}>
         <Icon icon={props.icon!} size={iconSize.md} tint={tint()} />
       </If>
-      <Text style={[labelLook(), { color: tint(), fontVariant: ["tabular-nums"] }]}>
+      <Text
+        style={[
+          buttonLabel(),
+          props.tint ? inkStyle(props.tint) : null,
+          { fontVariant: ["tabular-nums"] },
+        ]}
+      >
         {props.label}
       </Text>
     </Button>
@@ -310,8 +289,8 @@ function Split(props: Ctx) {
   const done = () => state() === "done";
   // Done, the pair turns the `up` tone: its tint under the word and the hairline.
   const ink = () => (done() ? colors.success : colors.primaryForeground);
-  // Done, the pair takes the success tint. Busy stays the accent face: a disabled filled
-  // button would otherwise fall back to the secondary surface.
+  // Done, the pair takes the success tint. Busy is not disabled: it keeps the accent face and
+  // drops a second press itself.
   const doneFrame = () =>
     done()
       ? {
@@ -320,9 +299,7 @@ function Split(props: Ctx) {
           borderColor: alpha(colors.success, 0.4),
           boxShadow: "none" as const,
         }
-      : state() === "busy"
-        ? surface("primary").style
-        : undefined;
+      : undefined;
   // Done is a result, not an unavailable action: the pair keeps its full strength (the halves
   // stay disabled for a reader) instead of the theme's disabled dimming.
   const doneDim = () => (done() ? { opacity: 1 } : undefined);
@@ -337,9 +314,10 @@ function Split(props: Ctx) {
           <Button
             variant="default"
             onPress={merge}
-            disabled={state() !== "idle"}
+            disabled={done()}
             accessibilityLabel={label()}
-            style={[groupItem("first"), doneFrame() ?? null]}
+            class={buttonGroupItem("first").class}
+            style={[buttonGroupItem("first").style, doneFrame() ?? null]}
             disabledStyle={doneDim()}
           >
             <View style={{ transform: [{ scale: pop }] }}>
@@ -350,7 +328,7 @@ function Split(props: Ctx) {
                 <Spinner diameter={iconSize.md} tint={colors.primaryForeground} />
               </If>
             </View>
-            <Text style={[labelLook(), { color: ink() }]}>{label()}</Text>
+            <Text style={[buttonLabel(), inkStyle(ink())]}>{label()}</Text>
           </Button>
           <ButtonGroupSeparator
             style={done() ? { backgroundColor: alpha(colors.success, 0.3) } : undefined}
@@ -360,11 +338,12 @@ function Split(props: Ctx) {
               <Button
                 variant="default"
                 accessibilityLabel="Merge options"
+                class={buttonGroupItem("last").class}
                 selected={open()}
-                disabled={state() !== "idle"}
+                disabled={done()}
                 disabledStyle={doneDim()}
                 style={[
-                  groupItem("last"),
+                  buttonGroupItem("last").style,
                   // On a touch screen the half is square: a capsule's end needs the height in width.
                   terminal
                     ? null
@@ -710,45 +689,28 @@ function CopyCard(props: Ctx) {
     last.set(`copied ${what}`);
     after(1600, () => copied() === what && copied.set(null));
   };
-  const line = (props: { what: string; text: string }) => (
-    <View
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 8,
-        paddingLeft: 12,
-        paddingRight: 4,
-        height: pointer ? 36 : 48,
-        ...rounded(shape.control),
-        borderWidth: 1,
-        backgroundColor: colors.card,
-        ...surface("inset").style,
-        borderColor: colors.input,
-      }}
-    >
-      <Text
-        style={{
-          flex: 1,
-          numberOfLines: 1,
-          fontSize: pointer ? 12 : 14,
-          color: colors.foreground,
-          fontFamily: font.mono,
-        }}
-      >
-        {props.text}
-      </Text>
-      <IconButton
-        accessibilityLabel={copied() === props.what ? "Copied" : `Copy the ${props.what}`}
-        selected={copied() === props.what}
-        icon={copied() === props.what ? Check : Copy}
-        onPress={() => copy(props.what, props.text)}
+  const line = (props: { what: string; label: string; text: string }) => (
+    <InputGroup>
+      <InputGroupInput
+        readOnly
+        value={props.text}
+        accessibilityLabel={props.label}
+        style={{ fontFamily: font.mono }}
       />
-    </View>
+      <InputGroupAddon align="inline-end">
+        <IconButton
+          accessibilityLabel={copied() === props.what ? "Copied" : `Copy the ${props.what}`}
+          selected={copied() === props.what}
+          icon={copied() === props.what ? Check : Copy}
+          onPress={() => copy(props.what, props.text)}
+        />
+      </InputGroupAddon>
+    </InputGroup>
   );
   return (
     <Card title="Copy" subtitle="The icon turns into a check for a moment">
-      {line({ what: "command", text: "nsh init my-app --template ts" })}
-      {line({ what: "key", text: "pk_live_51Hx…9fQ2" })}
+      {line({ what: "command", label: "The init command", text: "nsh init my-app --template ts" })}
+      {line({ what: "key", label: "The join key", text: "pk_live_51Hx…9fQ2" })}
       <Button
         variant="secondary"
         icon={copied() === "link" ? Check : LinkIcon}

@@ -4,17 +4,7 @@
 // that pops and throws a ring, the sizes and looks, and a group the app locks. `nsh/base`'s Toggle
 // owns the pressed state screen readers hear and the focus; `ToggleGroup` makes one Tab stop of
 // them and the arrow keys move within it. Which toggles are on is the app's.
-import {
-  alpha,
-  animate,
-  colors,
-  control,
-  feedback,
-  font,
-  motion,
-  stroke,
-  terminal,
-} from "@shadcn-nsh/theme";
+import { alpha, animate, colors, feedback, motion, stroke, terminal } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 import {
   Bell,
@@ -52,7 +42,14 @@ import {
 
 import { Badge } from "@/packages/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
-import { Toggle, ToggleGroup, toggleSizes, type ToggleSize } from "@/packages/ui/toggle";
+import {
+  Toggle,
+  ToggleGroup,
+  toggleGlyph,
+  toggleLabel,
+  type ToggleLookOptions,
+  type ToggleSize,
+} from "@/packages/ui/toggle";
 import { tooltipBubble } from "@/packages/ui/tooltip";
 
 import { DemoPage } from "../kit";
@@ -60,17 +57,6 @@ import { Card, LastEvent } from "./actions-shared";
 import { CaptionRow, LabeledToggle } from "./navigation-shared";
 
 const pointer = platform.desktop;
-
-/** A tool's icon size and label type, from the toggle's sizes for the size it is. */
-const sizes = (size?: ToggleSize) => toggleSizes[size ?? "default"];
-
-/** A toggle's ink: the on fill's while pressed, the muted text's while off, the disabled ink when shut. */
-const ink = (pressed: boolean, disabled?: boolean) =>
-  disabled
-    ? feedback.disabled.ink
-    : pressed
-      ? control("button").selected.ink || colors.foreground
-      : colors.mutedForeground;
 
 /** A hairline between runs of a toolbar's items: as tall as the row's controls, the theme's line. */
 const rule = (): ViewStyle => ({
@@ -100,7 +86,7 @@ type Content = {
 
 /**
  * A toolbar toggle in the `Toggle`'s own look: bare (`default`) or on a field's edge
- * (`outline`) while off, `surface("primary").style` while pressed; the pointer's hover and the focus ring as
+ * (`outline`) while off, the chosen ground while pressed; the pointer's hover and the focus ring as
  * every control's. Its label is what screen readers say and, with a pointer, its tooltip.
  */
 function Tool(
@@ -115,8 +101,14 @@ function Tool(
 ) {
   const text = () => props.text ?? (terminal ? (props.short ?? props.label) : undefined);
   const pressed = () => props.pressed;
-  const tint = () => ink(pressed(), props.disabled);
-  const glyphSize = () => sizes(props.size).icon;
+  const o = (): ToggleLookOptions => ({
+    size: props.size,
+    variant: props.variant,
+    text: !!props.text,
+    on: () => props.pressed,
+    disabled: () => props.disabled,
+  });
+  const glyph = () => toggleGlyph(pressed(), o());
   return (
     <Toggle
       pressed={props.pressed}
@@ -127,19 +119,11 @@ function Tool(
       text={!!props.text}
     >
       <If when={!terminal && props.icon}>
-        <Icon icon={props.icon!} size={glyphSize()} tint={tint()} />
+        <Icon icon={props.icon!} {...glyph()} />
       </If>
-      <If when={!terminal && props.glyph}>{props.glyph!(tint(), glyphSize())}</If>
+      <If when={!terminal && props.glyph}>{props.glyph!(glyph().tint, glyph().size)}</If>
       <If when={text()}>
-        <Text
-          style={{
-            fontSize: sizes(props.size).text,
-            fontWeight: font.weight("label"),
-            color: tint(),
-          }}
-        >
-          {text()}
-        </Text>
+        <Text style={toggleLabel(o())}>{text()}</Text>
       </If>
     </Toggle>
   );

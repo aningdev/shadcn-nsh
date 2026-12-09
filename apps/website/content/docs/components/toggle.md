@@ -201,8 +201,8 @@ Every prop of [`nsh/base` Toggle](https://nsh.dev/elements/toggle) besides `onCh
 
 `toggleLabel` and `toggleGlyph` are the label and glyph of a toggle of the same options, for text and
 an icon you draw yourself (`<Icon {...toggleGlyph(pressed)} />`). The label's type is all `toggleLabel`
-sets: its ink is the toggle's own, a class the label inherits, so `<Toggle class="text-brand">`
-restyles it. `toggleSizes` is the table a size
+sets: its ink and weight are the toggle's own, classes the label inherits, so `<Toggle class="text-brand">`
+restyles it in both states and `<Toggle class="aria-pressed:text-brand">` only while pressed. `toggleSizes` is the table a size
 reads — `side`, `icon` and `text` from the theme's height, icon and type scales, its `pad` the
 toggle's own (compact with a pointer, roomier on a touch screen) — and stays exported for a
 container that measures its own tools (`Toolbar` budgets its folding by the default side). The look
