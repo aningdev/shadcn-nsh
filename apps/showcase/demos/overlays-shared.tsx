@@ -93,7 +93,7 @@ export function Trigger(props: {
   open?: boolean;
   on?: boolean;
   variant?: ButtonVariant;
-  /** The label's color, over the variant's. */
+  /** The label's color, over the variant's while the trigger is at rest: chosen or open, the button's own ink stays, so the label reads on the chosen ground. */
   ink?: string;
   accessibilityLabel?: string;
   disabled?: boolean;
@@ -124,7 +124,7 @@ export function Trigger(props: {
           : undefined
       }
     >
-      {props.label === undefined ? undefined : props.ink ? (
+      {props.label === undefined ? undefined : props.ink && !(props.on || props.open) ? (
         <Text style={labelIn(props.ink)}>{props.label}</Text>
       ) : (
         props.label

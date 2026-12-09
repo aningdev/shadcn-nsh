@@ -124,7 +124,9 @@ function Dial() {
   const preset = signal<Preset>("cruise");
   const load = () => presets.find((item) => item.value === preset())?.load ?? 0;
   const needle = createAnimatedValue(0);
-  void needle.spring(load(), { stiffness: 90, damping: 9 });
+  // The first sweep to the starting preset: read as a literal, since a signal read here would be
+  // tracked by whatever draws the dial, and a press would draw the whole dial again from "cruise".
+  void needle.spring(presets[1].load, { stiffness: 90, damping: 9 });
   const choose = (next: Preset) => {
     preset.set(next);
     void needle.spring(load(), { stiffness: 140, damping: 11 });

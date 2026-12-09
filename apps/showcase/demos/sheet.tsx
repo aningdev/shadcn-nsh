@@ -26,6 +26,7 @@ import { Button, IconButton } from "@/packages/ui/button";
 import {
   Sheet,
   SheetContent,
+  SheetTitle,
   type SheetOpenChangeReason,
   type SheetSide,
   type SheetDetent,
@@ -160,16 +161,7 @@ const toggles = [
 function Head(props: { title: string; right?: JSX.Element; onClose: () => void }) {
   return (
     <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-      <Text
-        style={{
-          flex: 1,
-          fontSize: pointer ? 16 : 18,
-          fontWeight: "600",
-          color: colors.foreground,
-        }}
-      >
-        {props.title}
-      </Text>
+      <SheetTitle style={{ flex: 1 }}>{props.title}</SheetTitle>
       {props.right}
       <IconButton accessibilityLabel="Close" onPress={props.onClose} icon={X} />
     </View>
