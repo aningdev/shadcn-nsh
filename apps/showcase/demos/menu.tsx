@@ -1,4 +1,4 @@
-import { alpha, colors, control, font, iconSize, isDark, terminal } from "@shadcn-nsh/theme";
+import { alpha, colors, font, iconSize, isDark, terminal } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 // Menu: the official gallery's scene (`references/nsh/examples/gallery/demos/Menus.tsx`).
 // The rows, marks, popup and labels are this library's, and so are its `MenuTrigger`,
@@ -700,28 +700,14 @@ function Rows(props: {
                       </If>
                     </View>
                     <Menu onOpenChange={changed(`${file().name} ⋯`)}>
-                      <MenuTrigger>
-                        <View
-                          accessibilityLabel={`Actions for ${file().name}`}
-                          hitSlop={8}
-                          hoverStyle={{ backgroundColor: control("list").hover }}
-                          activeStyle={{ backgroundColor: alpha(colors.foreground, 0.1) }}
-                          expandedStyle={{ backgroundColor: token("accent") }}
-                          style={{
-                            width: 28,
-                            height: 28,
-                            alignItems: "center",
-                            justifyContent: "center",
-                            borderRadius: 6,
-                          }}
-                        >
-                          <If
-                            when={terminal}
-                            else={<Icon icon={Ellipsis} size={16} tint={colors.mutedForeground} />}
-                          >
-                            <Text style={{ color: colors.mutedForeground }}>⋯</Text>
-                          </If>
-                        </View>
+                      <MenuTrigger
+                        variant="ghost"
+                        size="icon"
+                        icon={Ellipsis}
+                        hitSlop={8}
+                        accessibilityLabel={`Actions for ${file().name}`}
+                      >
+                        {terminal ? "⋯" : undefined}
                       </MenuTrigger>
                       <MenuContent align="end" sideOffset={4} collisionPadding={8}>
                         {actions(file)}

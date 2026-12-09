@@ -8,7 +8,7 @@ import type { OpenChangeReason } from "nsh/base";
 
 import { colors } from "../../theme";
 import { ChevronDown, ChevronRight, Icon } from "./icons";
-import { inkClass, lookClasses } from "./look";
+import { inkClass, joinClass } from "./look";
 import { motionClass } from "./motion";
 import { listRow, type ListRowOptions } from "./rows";
 import { controlSize } from "./sizes";
@@ -48,33 +48,22 @@ export function disclosureTriggerLook(o?: DisclosureTriggerOptions) {
   const row = listRow(o);
   return {
     get class(): string {
-      // Built where it is applied, so a theme switch redraws the row's fill, its ink and its
-      // disabled fade.
-      return [
-        "group",
-        lookClasses(row.style).class,
-        lookClasses(row.hoverStyle, "hover").class,
-        lookClasses(row.activeStyle, "active").class,
-        inkClass(colors.foreground),
-        lookClasses(row.disabledStyle, "disabled").class,
-      ]
-        .filter(Boolean)
-        .join(" ");
+      return joinClass(joinClass("group", row.class), inkClass(colors.foreground));
     },
     get style(): ViewStyle {
-      return lookClasses(row.style).rest ?? {};
+      return row.style;
     },
     get hoverStyle(): ViewStyle | undefined {
-      return lookClasses(row.hoverStyle).rest;
+      return row.hoverStyle;
     },
     get activeStyle(): ViewStyle | undefined {
-      return lookClasses(row.activeStyle).rest;
+      return row.activeStyle;
     },
     get focusVisibleStyle(): ViewStyle {
       return row.focusVisibleStyle;
     },
-    get disabledStyle(): ViewStyle {
-      return lookClasses(row.disabledStyle, "disabled").rest ?? {};
+    get disabledStyle(): ViewStyle | undefined {
+      return row.disabledStyle;
     },
   };
 }

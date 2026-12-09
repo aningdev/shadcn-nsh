@@ -72,7 +72,7 @@ import {
 } from "./lib/listbox";
 import { inkClass, joinClass, lookClasses, type LookState } from "./lib/look";
 import { cssMotion } from "./lib/motion";
-import { type PopupPositioning } from "./lib/popup";
+import { itemSpacing, type PopupPositioning } from "./lib/popup";
 import { BAR_TEXT_CAP, capsuleHeight, narrowWindow } from "./lib/sizes";
 import {
   baseChange,
@@ -563,6 +563,8 @@ export function ComboboxContent(props: ComboboxContentProps) {
         backdropStyle={[chrome.backdropStyle, props.backdropStyle ?? null]}
         itemClass={joinClass(chrome.itemClass, props.itemClass)}
         itemStyle={[chrome.itemStyle, props.itemStyle ?? null]}
+        footerClass={joinClass(comboboxFooterLook().class, props.footerClass)}
+        footerStyle={[comboboxFooterLook().style, props.footerStyle ?? null]}
         renderItem={props.renderItem ?? ((item) => <OptionRow item={item} />)}
         renderGroup={props.renderGroup ?? ((group) => <ListboxHeader group={group} />)}
         empty={ctx.empty.get()?.() ?? props.empty ?? <ListboxEmpty label={t("ui.noResults")} />}
@@ -930,6 +932,22 @@ function comboboxFocusWithin(o?: ComboboxLookOptions): ViewStyle {
     backgroundColor: field.focusGround ?? field.ground,
     ...edge,
     ...fieldFocusEdge(field, tone),
+  };
+}
+
+/** The popup's footer (`footer`): the room the field's list gives it, a hairline above its content. */
+function comboboxFooterLook() {
+  return {
+    get class(): string {
+      return "border-t border-border";
+    },
+    get style(): ViewStyle {
+      return {
+        marginTop: 6,
+        paddingTop: 6,
+        paddingHorizontal: itemSpacing.pad,
+      };
+    },
   };
 }
 

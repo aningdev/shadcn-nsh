@@ -50,6 +50,9 @@ function App() {
             <MenuItem testID="item-over" class="bg-destructive">
               Over row
             </MenuItem>
+            <MenuItem testID="item-lit" class="focus:bg-destructive">
+              Lit row
+            </MenuItem>
             <MenuItem testID="item-ink" class="text-destructive">
               Ink row
             </MenuItem>
@@ -95,6 +98,7 @@ function App() {
         <Text testID="ink-ref" class="text-destructive">
           Reference ink
         </Text>
+        <View testID="fill-ref" class="bg-destructive" style={{ height: 8 }} />
         <Palette
           id="palette"
           items={styledItems}

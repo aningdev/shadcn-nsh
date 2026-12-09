@@ -9,22 +9,12 @@ import {
   shape,
   surface,
   surfaceBorderWidth,
-  surfaceShadow,
   terminal,
 } from "@shadcn-nsh/theme";
 import type { JSX, ViewStyle } from "nsh";
-import { cleanup, platform, Scroll, Text, View } from "nsh";
+import { cleanup, Scroll, Text, View } from "nsh";
 
-import {
-  controlSize,
-  density,
-  fieldCorners,
-  fieldEdgeWidths,
-  fieldRestEdge,
-  itemSpacing,
-  narrowWindow,
-  sectionSurface,
-} from "./look";
+import { controlSize, density, narrowWindow, sectionSurface } from "./look";
 /** Waits `ms`, cancelled with the component that started it. Shared by the scenes that stage a
  * delay, so one helper stays in one place. */
 export function timers() {
@@ -81,32 +71,6 @@ export function plainRow(o?: PlainRowOptions): ViewStyle {
     paddingVertical: o?.dense ? 0 : controlSize.padding,
     borderTopWidth: o?.first || terminal ? 0 : 1,
     borderTopColor: colors.line,
-  };
-}
-
-/**
- * The search well at the top of a list (spread it on a searchable `Select`): the field color in a
- * recess, 32 high with a pointer, 40 on a touch screen, 6 points above the rows; the text and a
- * muted placeholder as token classes, so they follow the theme.
- */
-export function listboxSearch() {
-  const pointer = platform.desktop;
-  return {
-    searchClass: `${pointer ? "text-sm" : "text-base"} text-foreground placeholder:text-muted-foreground`,
-    get searchStyle(): ViewStyle {
-      // The field's own well: its fill, its edge (the theme decides how many sides it draws and in
-      // which colour) and its corners, so a list's search reads as the field it is.
-      const field = control("field");
-      return {
-        height: pointer ? 32 : 40,
-        paddingHorizontal: itemSpacing.pad,
-        marginBottom: 6,
-        backgroundColor: field.ground,
-        ...fieldEdgeWidths(field),
-        ...fieldRestEdge(field, surfaceShadow("inset")),
-        ...fieldCorners(field),
-      };
-    },
   };
 }
 

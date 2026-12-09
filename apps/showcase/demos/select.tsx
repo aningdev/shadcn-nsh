@@ -20,7 +20,7 @@ import {
   SelectTrigger,
 } from "@/packages/ui/select";
 
-import { Caption, DemoCard, DemoPage, listboxSearch } from "../kit";
+import { Caption, DemoCard, DemoPage } from "../kit";
 import { controlSize, narrowWindow } from "../look";
 
 const SORTS = [
@@ -373,7 +373,6 @@ export function SelectDemo() {
                 renderItem={(item) => (
                   <SelectOption item={item} note={item.disabled ? "Not installed" : undefined} />
                 )}
-                {...listboxSearch()}
               >
                 <Each of={["Sans serif", "Serif", "Monospace"]}>
                   {(group) => (
@@ -543,7 +542,6 @@ export function SelectDemo() {
                   }
                 />
               )}
-              {...listboxSearch()}
             >
               <Each of={["Asia", "Europe", "Americas"]}>
                 {(group) => (

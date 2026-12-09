@@ -26,7 +26,7 @@ import {
 
 import { DemoPage } from "./kit";
 import { sectionSurface } from "./look";
-import { desktop, listboxFooter, Log, Panel, Split, ui } from "./stage";
+import { desktop, Log, Panel, Split, ui } from "./stage";
 
 const LABELS: { value: string; title: string; group: string; tone: Tone; disabled?: boolean }[] = [
   { value: "bug", title: "Bug", group: "Type", tone: "destructive" },
@@ -170,8 +170,9 @@ function App() {
                 accessibilityLabel="Labels"
                 style={{ width: "100%" }}
                 clearButtonAccessibilityLabel="Clear the labels"
-                footerStyle={listboxFooter.style}
-                footer={<Text style={listboxFooter.text}>{`${labels().length} selected`}</Text>}
+                footer={
+                  <Text class="text-muted-foreground text-xs">{`${labels().length} selected`}</Text>
+                }
                 onConfirm={({ value }) => log(`Confirmed ${value.length} labels`)}
                 renderItem={(item) => (
                   <ComboboxOption

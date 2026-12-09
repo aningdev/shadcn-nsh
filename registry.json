@@ -1002,16 +1002,7 @@
       "type": "registry:ui",
       "title": "Menu",
       "description": "A menu of items, separators and submenus on the shared menu look.",
-      "registryDependencies": [
-        "button",
-        "feedback",
-        "icons",
-        "popup",
-        "state",
-        "theme",
-        "utils",
-        "look"
-      ],
+      "registryDependencies": ["button", "icons", "popup", "state", "theme", "utils", "look"],
       "files": [
         {
           "path": "packages/ui/menu.tsx",

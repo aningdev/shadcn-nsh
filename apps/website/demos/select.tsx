@@ -21,7 +21,7 @@ import { Switch } from "@/packages/ui/switch";
 
 import { DemoPage, RowLabel } from "./kit";
 import { listRow, sectionSurface } from "./look";
-import { buttonStyle, desktop, listboxSearch, Log, Panel, Split, ui } from "./stage";
+import { buttonStyle, desktop, Log, Panel, Split, ui } from "./stage";
 
 /**
  * The languages: each under its own name, with the English one under it where the two differ (a
@@ -195,7 +195,6 @@ function App() {
                   <SelectOption item={item} note={item.disabled ? "At capacity" : item.value} />
                 )}
                 renderGroup={(group) => <SelectGroupLabel group={group} />}
-                {...listboxSearch()}
               >
                 <SelectGroup>
                   <SelectLabel>Americas</SelectLabel>

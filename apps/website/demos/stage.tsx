@@ -96,48 +96,6 @@ export function plainRow(o?: PlainRowOptions): ViewStyle {
   };
 }
 
-/** A list's footer under a hairline (`footerStyle`), and its text. */
-export const listboxFooter = {
-  get style(): ViewStyle {
-    return {
-      marginTop: 6,
-      paddingTop: 6,
-      paddingHorizontal: itemSpacing.pad,
-      borderTopWidth: stroke.hairline,
-      borderColor: colors.border,
-    };
-  },
-  get text() {
-    // No type role has this size: a list's note is 12 in both tiers.
-    return { fontSize: 12, color: colors.mutedForeground };
-  },
-};
-
-/**
- * The search well at the top of a list (spread it on a searchable `Select`): the field color in a
- * recess, 32 high with a pointer, 40 on a touch screen, 6 points above the rows; the text and a
- * muted placeholder as token classes, so they follow the theme.
- */
-export function listboxSearch() {
-  return {
-    searchClass: `${desktop ? "text-sm" : "text-base"} text-foreground placeholder:text-muted-foreground`,
-    get searchStyle(): ViewStyle {
-      // The field's own well: its fill, its edge (the theme decides how many sides it draws and in
-      // which colour) and its corners, so a list's search reads as the field it is.
-      const field = control("field");
-      return {
-        height: desktop ? 32 : 40,
-        paddingHorizontal: itemSpacing.pad,
-        marginBottom: 6,
-        backgroundColor: field.ground,
-        ...fieldEdgeWidths(field),
-        ...fieldRestEdge(field, surfaceShadow("inset")),
-        ...fieldCorners(field),
-      };
-    },
-  };
-}
-
 /** The subject in a wide window: a quiet bordered stage (the theme's card
  * corners, a whisper of the text color) that takes the room and centers its
  * content, at most `width` across (440). */
