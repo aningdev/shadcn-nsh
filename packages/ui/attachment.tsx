@@ -6,8 +6,8 @@ import { context, Scroll, split, Text, token, View } from "nsh";
 
 import { alpha, colors, feedback, rounded, tints, font, shape, stroke } from "../theme";
 import { Button, type ButtonProps } from "./button";
+import { joinClass, lookClasses } from "./lib/look";
 import { density } from "./lib/sizes";
-import { joinClass, lookClasses } from "./lib/utils";
 
 /** How an attachment is doing: `idle`, not sent yet; `uploading` and `processing`, on their way;
  * `done`, there; `error`, failed. */

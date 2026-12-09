@@ -19,8 +19,10 @@ import { alpha, animate, colors, font, motion } from "../theme";
 import { IconButton } from "./button";
 import { Dialog, DialogContent, dialogPage, type DialogContentProps } from "./dialog";
 import { Icon, X } from "./lib/icons";
+import { joinClass, lookClasses } from "./lib/look";
+import { createMeasure } from "./lib/measure";
 import { backdrop } from "./lib/popup";
-import { joinClass, lookClasses, partTestID } from "./lib/utils";
+import { partTestID } from "./lib/utils";
 
 /** The image a viewer shows: what `TextView`'s `onImagePress` reports. */
 export type ImageViewerImage = {
@@ -75,7 +77,11 @@ export function ImageViewer(props: ImageViewerProps) {
   const look = imageViewerLook;
   const shown = signal<ImageViewerImage | null>(null);
   const natural = signal<{ width: number; height: number } | null>(null);
-  const viewport = signal({ width: 0, height: 0 });
+  const viewportSize = createMeasure();
+  const viewport = () => ({
+    width: viewportSize.width() ?? 0,
+    height: viewportSize.height() ?? 0,
+  });
   const scale = createAnimatedValue(1);
   const x = createAnimatedValue(0);
   const y = createAnimatedValue(0);
@@ -180,7 +186,7 @@ export function ImageViewer(props: ImageViewerProps) {
           focusable={false}
           onPress={props.onClose}
           onLayout={({ bounds }) =>
-            viewport.set({ width: bounds.size.width, height: bounds.size.height })
+            viewportSize.set({ width: bounds.size.width, height: bounds.size.height })
           }
           pinch={{ scale }}
           onWheel={wheelZoom}

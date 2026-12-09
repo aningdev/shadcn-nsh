@@ -28,9 +28,10 @@ import {
   toneColor,
 } from "../theme";
 import { CheckboxMark } from "./lib/choice";
+import { joinClass, lookClasses } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { controlSize } from "./lib/sizes";
-import { joinClass, type Live, lookClasses, partTestID, read } from "./lib/utils";
+import { type Live, partTestID, read } from "./lib/utils";
 
 /** An indeterminate bar's sweep (`progressSweep()`), for the `Progress`'s `sweep`. */
 export interface ProgressSweep {

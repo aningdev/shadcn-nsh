@@ -1,6 +1,7 @@
-// The part map's merge rules: a tailwind part added to a base's part, a null removing one, and a
-// map merged key by key without touching the base it came from; and the look's split into classes
-// and the style a class cannot say.
+// The look core's merge rules: a tailwind part added to a base's part, a null removing one, and a
+// map merged key by key without touching the base it came from; the look's split into classes and
+// the style a class cannot say; and the one writer of a self-drawn part's accessibility state.
+// Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import { expect, mock, test } from "bun:test";
 
@@ -69,9 +70,11 @@ await mock.module("nsh/mobile", () => ({
 }));
 await mock.module("nsh/base", () => ({}));
 
-const { mergeClasses } = await import("../lib/utils");
-const { lookClasses, lookStateClass } = await import("../lib/utils");
-import type { PartMap } from "../lib/utils";
+const { mergeClasses, lookClasses, lookStateClass, tintClass, stateProps } =
+  await import("../lib/look");
+import type { AccessibilityState } from "nsh";
+
+import type { PartMap } from "../lib/look";
 
 type Look = {
   root?: string | null;
@@ -174,8 +177,7 @@ test("lookStateClass emits the state's classes only while it is on", () => {
   expect(lookStateClass(null, true)).toBe("");
 });
 
-test("tintClass keeps the tint classes of a class string, state variants too", async () => {
-  const { tintClass } = await import("../lib/utils");
+test("tintClass keeps the tint classes of a class string, state variants too", () => {
   expect(tintClass("bg-card tint-destructive rounded-md hover:tint-[#fff]")).toBe(
     "tint-destructive hover:tint-[#fff]",
   );
@@ -185,4 +187,52 @@ test("tintClass keeps the tint classes of a class string, state variants too", a
 
 test("lookClasses writes a tint colour as a tint class", () => {
   expect(lookClasses({ tintColor: "#123456" }).class).toBe("tint-[#123456]");
+});
+
+test("stateProps states a part and leaves the accessibility tree alone by default", () => {
+  expect(stateProps({ checked: true })).toEqual({
+    accessibilityState: { checked: true },
+  });
+});
+
+test("stateProps hides a decorative layer and keeps a non-decorative one in the tree", () => {
+  expect(stateProps({ checked: true }, { decorative: true })).toEqual({
+    accessibilityState: { checked: true },
+    accessibilityElementsHidden: true,
+    importantForAccessibility: "no-hide-descendants",
+  });
+  expect(stateProps({ checked: true }, { decorative: false })).toEqual({
+    accessibilityState: { checked: true },
+    accessibilityElementsHidden: false,
+    importantForAccessibility: "auto",
+  });
+});
+
+test("stateProps merges the app's state after the part's, so the app wins", () => {
+  expect(
+    stateProps(
+      { current: "page", disabled: true },
+      { accessibilityState: { selected: true, disabled: false } },
+    ),
+  ).toEqual({
+    accessibilityState: { current: "page", disabled: false, selected: true },
+  });
+});
+
+test("stateProps reads a state or option given as a function where it is spread", () => {
+  let expanded = false;
+  let app: AccessibilityState | undefined = { selected: true };
+  const part = stateProps(() => ({ expanded }), { accessibilityState: () => app });
+  expect(part.accessibilityState).toEqual({ expanded: false, selected: true });
+  expanded = true;
+  app = undefined;
+  expect(part.accessibilityState).toEqual({ expanded: true });
+
+  let decorative = true;
+  const layer = stateProps({}, { decorative: () => decorative });
+  expect(layer.accessibilityElementsHidden).toBe(true);
+  expect(layer.importantForAccessibility).toBe("no-hide-descendants");
+  decorative = false;
+  expect(layer.accessibilityElementsHidden).toBe(false);
+  expect(layer.importantForAccessibility).toBe("auto");
 });

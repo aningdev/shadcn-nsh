@@ -22,8 +22,9 @@ import type { ResolvedControlMap } from "../../theme";
 // What a checkbox and a radio share: the choice recipe's well, edge, press, fill and tile.
 import { disabledStyle } from "./feedback";
 import { Check, Icon, Minus, type IconNode } from "./icons";
+import { lookClasses } from "./look";
 import { compactSinkClass, cssMotion, motionClass, pressSink } from "./motion";
-import { type Live, lookClasses, read } from "./utils";
+import { type Live, read } from "./utils";
 
 /** A choice control resolved recipe (`control("choice")`). */
 export type ChoiceLook = ResolvedControlMap["choice"];

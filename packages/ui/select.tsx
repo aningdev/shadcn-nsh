@@ -74,6 +74,7 @@ import {
   OptionRow,
   triggerPadding,
 } from "./lib/listbox";
+import { inkClass, joinClass, lookClasses, type LookState } from "./lib/look";
 import { cssMotion } from "./lib/motion";
 import { type PopupPositioning } from "./lib/popup";
 import { controlSize } from "./lib/sizes";
@@ -87,15 +88,7 @@ import {
   type OpenState,
   type Slot,
 } from "./lib/state";
-import {
-  inkClass,
-  joinClass,
-  type Live,
-  lookClasses,
-  type LookState,
-  pointer,
-  read,
-} from "./lib/utils";
+import { type Live, pointer, read } from "./lib/utils";
 
 /** The root: it owns the open flag, the value and the items its parts register. */
 export type SelectProps = {

@@ -16,9 +16,10 @@ import {
 } from "../../theme";
 import { pressedClass } from "./feedback";
 import { timeFieldClass } from "./field-look";
+import { joinClass } from "./look";
 import { motionClass } from "./motion";
 import { controlSize } from "./sizes";
-import { joinClass, pointer } from "./utils";
+import { pointer } from "./utils";
 
 /** A day's cell side: the theme's `height.md`, so a square day is as tall as a control row. */
 export const calendarCell = (): number => controlHeight.md;

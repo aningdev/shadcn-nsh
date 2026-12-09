@@ -70,6 +70,7 @@ import {
   OptionRow,
   triggerPadding,
 } from "./lib/listbox";
+import { inkClass, joinClass, lookClasses, type LookState } from "./lib/look";
 import { cssMotion } from "./lib/motion";
 import { type PopupPositioning } from "./lib/popup";
 import { BAR_TEXT_CAP, capsuleHeight, narrowWindow } from "./lib/sizes";
@@ -83,15 +84,7 @@ import {
   type OpenState,
   type Slot,
 } from "./lib/state";
-import {
-  inkClass,
-  joinClass,
-  type Live,
-  lookClasses,
-  type LookState,
-  pointer,
-  read,
-} from "./lib/utils";
+import { type Live, pointer, read } from "./lib/utils";
 
 /** Why a combobox's list closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type ComboboxOpenChangeReason = OpenChangeReason;

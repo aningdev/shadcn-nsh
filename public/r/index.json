@@ -278,12 +278,38 @@
       "name": "utils",
       "type": "registry:lib",
       "title": "Component utilities",
-      "description": "Shared class merging (`joinClass`, `mergeClasses`), reactive values (`Live`, `read`), and string-to-Text child wrapper (`AsText`).",
+      "description": "Reactive values (`Live`, `read`), the string-to-Text child wrapper (`AsText`), `pointer`, and the test id of a part.",
       "files": [
         {
           "path": "packages/ui/lib/utils.tsx",
           "type": "registry:lib",
           "target": "lib/ui/utils.tsx"
+        }
+      ]
+    },
+    {
+      "name": "look",
+      "type": "registry:lib",
+      "title": "The look core",
+      "description": "The look's class and style split (`lookClasses`), class merging (`joinClass`, `mergeClasses`), the state writers (`lookStateClass`, `inkClass`, `tintClass`, `weightClass`), the part map, and `stateProps` for a self-drawn part's accessibility state.",
+      "files": [
+        {
+          "path": "packages/ui/lib/look.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/look.ts"
+        }
+      ]
+    },
+    {
+      "name": "measure",
+      "type": "registry:lib",
+      "title": "Measured geometry",
+      "description": "One measured box as signals (`createMeasure`): width, height and page position, written only when they change, and one read of a view.",
+      "files": [
+        {
+          "path": "packages/ui/lib/measure.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/measure.ts"
         }
       ]
     },

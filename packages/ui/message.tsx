@@ -6,8 +6,9 @@ import { context, platform, split, token, View } from "nsh";
 
 import { colors, font } from "../theme";
 import { Avatar, type AvatarProps } from "./avatar";
+import { joinClass, lookClasses } from "./lib/look";
 import { density } from "./lib/sizes";
-import { AsText, joinClass, lookClasses } from "./lib/utils";
+import { AsText } from "./lib/utils";
 
 /** Which side of the conversation a message sits on: `start` (what came in), `end` (what you send). */
 export type MessageAlign = "start" | "end";

@@ -14,10 +14,10 @@ export type { TreeRef } from "nsh/base";
 import { colors, terminal, TERMINAL_COLUMN, TERMINAL_GAP, font } from "../theme";
 import { disabledClass, focusRingClass, pressedClass } from "./lib/feedback";
 import { ChevronRight, File, Folder, FolderOpen, Icon, type IconSource } from "./lib/icons";
+import { inkClass, joinClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { controlSize } from "./lib/sizes";
 import { baseChange, type ChangeDetails } from "./lib/state";
-import { inkClass, joinClass } from "./lib/utils";
 
 /** `nsh/base` Tree with row chrome and `TreeRow` by default. */
 export type TreeProps = Omit<

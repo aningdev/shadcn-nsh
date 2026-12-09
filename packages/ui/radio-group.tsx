@@ -26,18 +26,10 @@ import {
 import { disabledStyle } from "./lib/feedback";
 import { joinFieldState, useFieldControl, useLabelTarget } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
+import { inkClass, joinClass, lookClasses, lookStateClass, stateProps } from "./lib/look";
 import { cssMotion } from "./lib/motion";
 import { baseChange, type ChangeDetails } from "./lib/state";
-import {
-  AsText,
-  inkClass,
-  joinClass,
-  lookClasses,
-  lookStateClass,
-  partTestID,
-  read,
-  type Live,
-} from "./lib/utils";
+import { AsText, partTestID, read, type Live } from "./lib/utils";
 
 /**
  * `nsh/base`'s RadioGroup. Every base prop passes through.
@@ -291,9 +283,9 @@ export function RadioRing(props: {
     <View
       testID={props.testID}
       // The ring is drawn inside the item, which owns the radio's semantics: give this layer the
-      // same checked state so `checked:` classes apply, but keep it out of the accessibility tree.
-      accessibilityState={{ checked: props.on }}
-      accessibilityElementsHidden
+      // same checked state so `checked:` classes apply, and `stateProps` keeps it out of the
+      // accessibility tree.
+      {...stateProps(() => ({ checked: props.on }), { decorative: true })}
       class={ring()}
       style={ringLook().rest}
     >

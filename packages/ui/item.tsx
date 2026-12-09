@@ -4,8 +4,8 @@ import type { TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { split, Text, View } from "nsh";
 
 import { colors, font, metrics, rounded, shape, stroke, surface, terminal } from "../theme";
+import { joinClass, lookClasses, selectionClass } from "./lib/look";
 import { controlSize, density } from "./lib/sizes";
-import { joinClass, lookClasses, selectionClass } from "./lib/utils";
 
 /**
  * An item's surface: `default` (nothing around it, for a list of rows with a separator),

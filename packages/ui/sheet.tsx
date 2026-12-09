@@ -34,10 +34,11 @@ import {
   terminal,
 } from "../theme";
 import { Action, type ButtonProps } from "./button";
+import { joinClass, lookClasses } from "./lib/look";
 import { backdrop, dialogText, dialogTitle } from "./lib/popup";
 import { createOpenState, type OpenState, type ChangeDetails } from "./lib/state";
 import { classCornerStyle, MaterialLayer } from "./lib/surface";
-import { AsText, joinClass, lookClasses } from "./lib/utils";
+import { AsText } from "./lib/utils";
 
 /** The edge of the screen a sheet comes from. */
 export type SheetSide = "bottom" | "top" | "left" | "right";

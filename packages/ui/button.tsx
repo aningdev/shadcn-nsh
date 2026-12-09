@@ -37,6 +37,7 @@ import {
 import type { AnyColorKey } from "../theme";
 import { disabledFade } from "./lib/feedback";
 import { Icon, IconLabel, type IconSource } from "./lib/icons";
+import { joinClass, lookClasses, tintClass, stateProps } from "./lib/look";
 import { buttonStateTransition } from "./lib/motion";
 import {
   type PressStretchLook,
@@ -47,7 +48,7 @@ import {
   withoutPressTransform,
 } from "./lib/press-stretch";
 import { buttonMaterial, classCornerStyle, MaterialLayer } from "./lib/surface";
-import { AsText, joinClass, type Live, lookClasses, pointer, read, tintClass } from "./lib/utils";
+import { AsText, type Live, pointer, read } from "./lib/utils";
 import { Spinner } from "./spinner";
 
 // Public components
@@ -402,7 +403,7 @@ export function Action(props: ActionProps) {
             accessibilityLabel={own.accessibilityLabel ?? undefined}
             accessibilityHint={own.accessibilityHint ?? undefined}
             role={own.role ?? "button"}
-            accessibilityState={{ disabled: own.disabled }}
+            {...stateProps(() => ({ disabled: own.disabled }))}
             focusVisibleStyle={[feedback.focusRing(), own.focusVisibleStyle ?? null]}
             onPress={own.disabled ? undefined : own.onPress}
           >

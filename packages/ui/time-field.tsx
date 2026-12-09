@@ -16,8 +16,9 @@ import {
   triggerIsButton,
 } from "./lib/field-look";
 import { joinFieldState, useFieldControl } from "./lib/field-state";
+import { joinClass, lookClasses } from "./lib/look";
 import { cssMotion } from "./lib/motion";
-import { joinClass, type Live, lookClasses, pointer, read } from "./lib/utils";
+import { type Live, pointer, read } from "./lib/utils";
 
 /**
  * `nsh/base`'s TimeField in the look of `timeFieldLook`, its segments and its `:` the ones of the

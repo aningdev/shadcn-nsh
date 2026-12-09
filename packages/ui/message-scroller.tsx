@@ -24,7 +24,7 @@ import {
   type ButtonVariant,
 } from "./button";
 import { ArrowDown, ArrowUp, Icon } from "./lib/icons";
-import { joinClass, lookClasses } from "./lib/utils";
+import { joinClass, lookClasses, stateProps } from "./lib/look";
 
 /** Which way a scroller's button sends the viewport: `end`, the newest message; `start`, the
  * oldest. */
@@ -296,8 +296,7 @@ export function MessageScrollerButton(props: MessageScrollerButtonProps) {
     props.accessibilityLabel ?? (direction() === "end" ? "Scroll to end" : "Scroll to start");
   return (
     <View
-      accessibilityElementsHidden={!away()}
-      importantForAccessibility={away() ? "auto" : "no-hide-descendants"}
+      {...stateProps({}, { decorative: () => !away() })}
       style={messageScrollerLook.slot(direction())}
     >
       <View style={{ pointerEvents: "box-none", opacity: slide }}>

@@ -18,8 +18,9 @@ import {
   type InputVariant,
 } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
+import { joinClass, lookClasses } from "./lib/look";
 import { createRejectShake } from "./lib/motion";
-import { joinClass, lookClasses, read } from "./lib/utils";
+import { read } from "./lib/utils";
 
 /**
  * `nsh/base`'s Input in the look of `inputLook`. Every base prop passes through; `class`, `style`,

@@ -5,7 +5,7 @@ import type { ViewProps } from "nsh";
 import { split, View } from "nsh";
 
 import { colors, stroke } from "../theme";
-import { joinClass, lookClasses } from "./lib/utils";
+import { joinClass, lookClasses, stateProps } from "./lib/look";
 
 /**
  * Which way a separator runs: `horizontal` (across the content, between one block and the next)
@@ -46,8 +46,7 @@ export function Separator(props: SeparatorProps) {
     <View
       role={props.decorative === false ? "group" : undefined}
       accessible={props.decorative === false ? true : undefined}
-      accessibilityElementsHidden={props.decorative !== false}
-      importantForAccessibility={props.decorative !== false ? "no-hide-descendants" : "auto"}
+      {...stateProps({}, { decorative: () => props.decorative !== false })}
       {...rest}
       class={joinClass(separatorLook(props.orientation).class, props.class)}
       classList={props.classList}

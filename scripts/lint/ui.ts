@@ -107,8 +107,11 @@ const UI_ADVICE: Record<ReturnType<typeof uiRuleViolations>[number]["rule"], str
   "props-destructure":
     "read `props.x` where it draws, or split with `split()`; destructuring copies each getter once — or mark the line `// props: <why>`",
   layer:
-    "import inside the layer: a relative path in `packages/ui` (never a component from `lib/`), " +
-    "`nsh` / `nsh/base`, or the theme entry (`../theme` from a component, `../../theme` from `lib/`)",
+    "import downward: a relative path in `packages/ui` (never a component from `lib/`), `nsh` / " +
+    "`nsh/base`, or the theme entry (`../theme` from a component, `../../theme` from `lib/`); a " +
+    "`lib/` module imports its own layer or a lower one (0 `utils` / `look` / `state` / `measure` / " +
+    "`haptics`; 1 `feedback` / `motion` / `sizes` / `surface` / `popup` / `icons`; 2 family looks " +
+    "and parts), and every `lib/` module names its layer",
   jsdoc: "say with a `/** … */` above it what the export is for",
   "private-look":
     "keep it private: a shared style or geometry goes to `lib/`, and only a whole public look an app or another component composes is on `allowlist` with its reason",

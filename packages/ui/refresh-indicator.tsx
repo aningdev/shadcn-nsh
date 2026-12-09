@@ -5,7 +5,7 @@ import { split, View } from "nsh";
 
 import { colors, controlHeight, iconSize, stroke, surface } from "../theme";
 import { ArrowDown, Icon } from "./lib/icons";
-import { joinClass, lookClasses } from "./lib/utils";
+import { joinClass, lookClasses } from "./lib/look";
 import { Spinner } from "./spinner";
 
 /** A refresh indicator's props. */

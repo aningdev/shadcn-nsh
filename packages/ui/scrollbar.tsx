@@ -12,8 +12,8 @@ import {
 export type { ScrollbarMode } from "nsh/base";
 
 import { feedback, motion } from "../theme";
+import { joinClass } from "./lib/look";
 import { cssMotion } from "./lib/motion";
-import { joinClass } from "./lib/utils";
 
 /** Theme layer on `nsh/base` Scrollbar. Every base prop passes through. */
 export type ScrollbarProps = BaseScrollbarProps;

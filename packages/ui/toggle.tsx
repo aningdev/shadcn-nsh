@@ -28,6 +28,7 @@ import { disabledFade } from "./lib/feedback";
 import { joinFieldState } from "./lib/field-state";
 import { selectionHaptic } from "./lib/haptics";
 import { Icon, type IconSource } from "./lib/icons";
+import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { buttonStateTransition, pressSink } from "./lib/motion";
 import {
   PressStretchContent,
@@ -38,7 +39,7 @@ import {
 } from "./lib/press-stretch";
 import { baseChange, type ChangeDetails } from "./lib/state";
 import { buttonMaterial, classCornerStyle, MaterialLayer, toolbarTrack } from "./lib/surface";
-import { inkClass, joinClass, type Live, lookClasses, pointer, read } from "./lib/utils";
+import { type Live, pointer, read } from "./lib/utils";
 
 /** A toggle's size: the theme's three heights, `default` the middle (`sm` and `lg` the steps under
  * and over it). */

@@ -38,8 +38,9 @@ import {
   fieldRing,
   fieldShade,
 } from "./field-edge";
+import { inkClass, lookClasses } from "./look";
 import { cssMotion } from "./motion";
-import { inkClass, type Live, lookClasses, pointer, read } from "./utils";
+import { type Live, pointer, read } from "./utils";
 
 /**
  * A field's fade while it cannot be used, as a class: none where the theme turns the box over to

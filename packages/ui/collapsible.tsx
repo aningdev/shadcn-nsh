@@ -16,6 +16,7 @@ import {
   disclosureTriggerLook,
   type DisclosurePanelOptions,
 } from "./lib/disclosure";
+import { joinClass, stateProps } from "./lib/look";
 import { RowDivider, RowLabel } from "./lib/rows";
 import {
   createOpenState,
@@ -24,7 +25,6 @@ import {
   type Slot,
   type ChangeDetails,
 } from "./lib/state";
-import { joinClass } from "./lib/utils";
 
 /** Why a collapsible opened or closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
 export type CollapsibleOpenChangeReason = DisclosureOpenChangeReason;
@@ -143,7 +143,7 @@ export function CollapsibleTrigger(props: CollapsibleTriggerProps) {
       accessible
       role="button"
       accessibilityLabel={props.accessibilityLabel ?? undefined}
-      accessibilityState={{ expanded: ctx.open(), disabled: Boolean(props.disabled) }}
+      {...stateProps(() => ({ expanded: ctx.open(), disabled: Boolean(props.disabled) }))}
       class={joinClass(look.class, props.class)}
       classList={props.classList}
       disabled={Boolean(props.disabled)}

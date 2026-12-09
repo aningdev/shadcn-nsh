@@ -8,8 +8,9 @@ import { t } from "nsh/i18n";
 
 import { colors, feedback, font, rounded, shape, terminal } from "../theme";
 import { ChevronRight, Ellipsis, Icon } from "./lib/icons";
+import { inkClass, joinClass, lookClasses, stateProps } from "./lib/look";
 import { motionClass } from "./lib/motion";
-import { AsText, inkClass, joinClass, lookClasses, pointer } from "./lib/utils";
+import { AsText, pointer } from "./lib/utils";
 
 /**
  * The breadcrumb's props. Besides a default name for the landmark, every `nsh` view prop passes
@@ -156,7 +157,7 @@ export function BreadcrumbPage(props: BreadcrumbPageProps) {
   return (
     <Text
       {...rest}
-      accessibilityState={{ current: "page", ...props.accessibilityState }}
+      {...stateProps({ current: "page" }, { accessibilityState: () => props.accessibilityState })}
       class={joinClass(breadcrumbLook.pageClass, props.class)}
       classList={props.classList}
       style={[breadcrumbLook.page, props.style ?? null]}
@@ -172,8 +173,7 @@ export function BreadcrumbSeparator(props: BreadcrumbSeparatorProps) {
   return (
     <View
       role="none"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
+      {...stateProps({}, { decorative: true })}
       {...rest}
       class={props.class}
       classList={props.classList}

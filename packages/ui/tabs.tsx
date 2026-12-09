@@ -29,21 +29,12 @@ import {
 import { disabledStyle } from "./lib/feedback";
 import { selectionHaptic } from "./lib/haptics";
 import { Icon, type IconSource } from "./lib/icons";
+import { inkClass, joinClass, lookClasses, tintClass, weightClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { controlSize } from "./lib/sizes";
 import type { ChangeDetails } from "./lib/state";
 import { hostBackdrop } from "./lib/surface";
-import {
-  inkClass,
-  joinClass,
-  type Live,
-  lookClasses,
-  partTestID,
-  pointer,
-  read,
-  tintClass,
-  weightClass,
-} from "./lib/utils";
+import { type Live, partTestID, pointer, read } from "./lib/utils";
 
 /** Pill track (`default`) or underlined (`line`) tab list. */
 export type TabsListVariant = "default" | "line";

@@ -28,7 +28,11 @@
 
 - **Requires NSH CLI v0.9.0.** `engines.nsh` is `v0.9.0`. Nothing else a user passes changes, except `RichEditor`'s `classes.listMarker`, which `nsh/base` split in 0.9.0: pass `classes.bulletMarker` and `classes.orderedMarker` instead.
 
+- **The look core is its own registry item, and lib modules import only downward.** `utils` is now values, `AsText`, `pointer` and `partTestID`; the class and style split, `joinClass` / `mergeClasses`, the state writers, the part map, `selectionClass` and `stateProps` live in the new `look` item, and `createMeasure` in the new `measure` item. `nsh add` pulls both in with every component that imports them, so a fresh install is unchanged. A project that already copied `utils.tsx` and then runs `nsh add` on a component upgrades the copy as usual — the known consumer — so its old copy no longer has the look helpers while the new files import `lib/look`; it must add `look` (and `measure`) in the same step. No aliases or re-exports keep the old locations alive. `check:ui` now holds `lib/` to four import layers (0 `utils`, `look`, `state`, `measure`, `haptics`; 1 `feedback`, `motion`, `sizes`, `surface`, `popup`, `icons`; 2 family looks and shapes; components above) and requires every `lib/` module to name its layer.
+
 ### Added
+
+- **`stateProps` gives a self-drawn part its accessibility state in one place.** `stateProps({ selected, checked, expanded, busy, current, disabled, … }, { decorative })` (new `lib/look` item) writes `accessibilityState` and the web `aria-*` attributes; app props still win after it, and `decorative: true` keeps a purely visual part out of the accessibility tree. Components that paint selection, the current page, expansion or progress now read it instead of spelling the two platforms' fields out. `createMeasure()` (new `lib/measure` item) reads a view once into width, height and page-position signals, writing only what changed.
 
 - **`TabsTrigger` takes an `icon`, and a tab with an icon and no children is an icon-only segment.** The icon (a lucide node or an image source) sits before the label; with no children it is the whole segment — a square as tall as the plate, with no label padding — so give the tab an `accessibilityLabel`. The same icon crosses over as the indicator arrives, as it does on a label tab.
 

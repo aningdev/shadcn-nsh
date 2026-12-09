@@ -18,11 +18,11 @@ import { colors, control, rounded, terminal, font } from "../theme";
 import { Kbd } from "./kbd";
 import { disabledClass, pressedClass } from "./lib/feedback";
 import { Check, Icon, Search, type IconSource } from "./lib/icons";
+import { joinClass, lookClasses } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { itemRadius, itemSpacing, listPadding, popupSurface, rowVerticalPad } from "./lib/popup";
 import { controlSize } from "./lib/sizes";
 import { baseChange, type ChangeDetails } from "./lib/state";
-import { joinClass, lookClasses } from "./lib/utils";
 
 /** Every prop of `nsh/base` Command, its row choice in the standard's form. */
 export type CommandProps = Omit<BaseCommandProps, "onSelect"> & {

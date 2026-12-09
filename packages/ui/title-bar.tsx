@@ -15,8 +15,8 @@ import { t } from "nsh/i18n";
 
 import { alpha, colors, motion, stroke, surface, tints, windowChrome } from "../theme";
 import { Icon, Plus, X } from "./lib/icons";
+import { joinClass, lookClasses } from "./lib/look";
 import { cssMotion } from "./lib/motion";
-import { joinClass, lookClasses } from "./lib/utils";
 
 /** How tall a title bar is when the window reports no height of its own. */
 export const TITLE_BAR_HEIGHT = 40;

@@ -6,6 +6,7 @@ import { split } from "nsh";
 import { Button as BaseButton, type ButtonProps as BaseButtonProps } from "nsh/base";
 
 import { colors, feedback, rounded, shape } from "../theme";
+import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { pressSink, pressTransition } from "./lib/motion";
 import {
   PressStretchContent,
@@ -14,7 +15,7 @@ import {
   pressStretchOwnsPress,
   withoutPressTransform,
 } from "./lib/press-stretch";
-import { AsText, inkClass, joinClass, lookClasses, read, type Live } from "./lib/utils";
+import { AsText, read, type Live } from "./lib/utils";
 
 /** Options of `pressableLook`. */
 interface PressableLookOptions {

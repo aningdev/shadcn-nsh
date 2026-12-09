@@ -5,8 +5,9 @@ import { split, View } from "nsh";
 
 import { colors, feedback, font } from "../theme";
 import { joinFieldState, pressLabelTarget, useLabelPublish } from "./lib/field-state";
+import { joinClass, lookClasses } from "./lib/look";
 import { controlSize } from "./lib/sizes";
-import { AsText, joinClass, lookClasses } from "./lib/utils";
+import { AsText } from "./lib/utils";
 
 /**
  * A label's props. Besides `disabled`, every `nsh` view prop passes through; `class` and

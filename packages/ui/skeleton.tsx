@@ -4,7 +4,7 @@ import type { ViewProps, ViewStyle } from "nsh";
 import { createMotion, reduceMotion, split, token, View } from "nsh";
 
 import { rounded, shape, terminal } from "../theme";
-import { joinClass, lookClasses } from "./lib/utils";
+import { joinClass, lookClasses } from "./lib/look";
 
 /**
  * A skeleton's props. It has no axis of its own: every `nsh` view prop passes through, and the

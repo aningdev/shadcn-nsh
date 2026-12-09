@@ -8,11 +8,11 @@ import type { OpenChangeReason } from "nsh/base";
 
 import { colors } from "../../theme";
 import { ChevronDown, ChevronRight, Icon } from "./icons";
+import { inkClass, lookClasses } from "./look";
 import { motionClass } from "./motion";
 import { listRow, type ListRowOptions } from "./rows";
 import { controlSize } from "./sizes";
 import { type ChangeDetails } from "./state";
-import { inkClass, lookClasses } from "./utils";
 
 /** Why a disclosure opened or closed: `nsh/base`'s `OpenChangeReason`, under the shared name. */
 export type DisclosureOpenChangeReason = OpenChangeReason;

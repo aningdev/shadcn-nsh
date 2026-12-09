@@ -12,9 +12,10 @@ import {
 import { buttonCorner, colors, rounded, terminal } from "../theme";
 import { disabledClass, focusRingClass, pressedClass } from "./lib/feedback";
 import { ChevronRight, Icon } from "./lib/icons";
+import { joinClass, lookClasses } from "./lib/look";
 import { buttonStateTransition } from "./lib/motion";
 import { baseChange, type ChangeDetails } from "./lib/state";
-import { joinClass, lookClasses, pointer } from "./lib/utils";
+import { pointer } from "./lib/utils";
 
 /** A pagination's variants: `default`, quiet items; `outline`, an edge on each. */
 export type PaginationVariant = "default" | "outline";

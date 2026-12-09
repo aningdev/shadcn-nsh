@@ -34,8 +34,8 @@ import {
   Volleyball,
   type IconNode,
 } from "./lib/icons";
+import { inkClass, joinClass, lookClasses, stateProps } from "./lib/look";
 import { compactSinkClass, motionClass } from "./lib/motion";
-import { inkClass, joinClass, lookClasses } from "./lib/utils";
 import { tooltipBubble } from "./tooltip";
 
 /** An emoji as the picker hands it over (`onSelect`, `renderItem`), from `nsh/base`. */
@@ -175,7 +175,7 @@ export function EmojiTones(props: {
       {...(root ? rest : {})}
       role="button"
       accessibilityLabel={skin.label()}
-      accessibilityState={{ selected }}
+      {...stateProps({ selected })}
       onPress={onPress}
       class={joinClass(
         `${selected ? "" : "hover:bg-accent"} items-center justify-center rounded-(--radius-md) ${motionClass("transform")} ${compactSinkClass()} ${platform.desktop ? "size-6" : "size-8"} ${lookClasses({ backgroundColor: colors.background }, "selected").class}`,

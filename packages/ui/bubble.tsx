@@ -4,8 +4,9 @@ import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { context, effect, platform, signal, split, Text, token, View } from "nsh";
 
 import { CAPSULE_RADIUS, colors, rounded, tints, shape, stroke } from "../theme";
+import { joinClass, lookClasses, selectionClass } from "./lib/look";
 import { density } from "./lib/sizes";
-import { AsText, joinClass, lookClasses, selectionClass } from "./lib/utils";
+import { AsText } from "./lib/utils";
 
 /**
  * A bubble's fill: `default`, the accent's fill (what you send); `secondary`, the raised neutral

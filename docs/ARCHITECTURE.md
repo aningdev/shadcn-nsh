@@ -39,9 +39,12 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
 ## Layout
 
 - `registry.json`：组件集合的真源。`registry:ui` 条目就是组件。
-- `packages/theme/`：六套主题（`nsh-gallery`、`shadcn`、`solid-glass`、`apple`、`material`、`winui`）。真源是 `themes/<id>/index.ts`：`nsh-gallery` 为完整 `base`，其余 `defineTheme()` 稀疏覆写。`bun run theme:build` 单向导出 `theme.json`、W3C DTCG `{light,dark}.tokens.json` 与 `DESIGN.md`（生成，不手改）。运行时经 `theme.ts` 读 `AppTheme`（`selectTheme` / `currentTheme`）：`theme.ts` 只做出口，各节在 `runtime/{state,colors,metrics,surfaces,motion,feedback,controls}.ts`。`themes/native` 的 `nativeTheme()` 按 `platform.os` 选平台主题。契约见 [`theme.md`](theme.md)。
+- `packages/theme/`：六套主题（`nsh-gallery`、`shadcn`、`solid-glass`、`apple`、`material`、`winui`）。真源是 `themes/<id>/index.ts`：`nsh-gallery` 为完整 `base`，其余 `defineTheme()` 稀疏覆写。`bun run theme:build` 单向导出 `theme.json`、W3C DTCG `{light,dark}.tokens.json` 与 `DESIGN.md`（生成，不手改）。运行时经 `theme.ts` 读 `AppTheme`（`selectTheme` / `currentTheme`）：`theme.ts` 只做出口，各节在 `runtime/{state,colors,metrics,surfaces,motion,feedback,controls,platform-chrome}.ts`。`themes/native` 的 `nativeTheme()` 按 `platform.os` 选平台主题。契约见 [`theme.md`](theme.md)。
 - `packages/ui/<id>.tsx`：一个组件 = 私有 Look + 外壳，一个 registry 条目一个文件。起源于 NSH gallery 的文件在文件头一行致谢，代码归本库。
-- `packages/ui/lib/`：没有所属控件、且至少两个组件复用的原语（`utils`、`state`、`motion`、`press-stretch`、`sizes`、`rows`、`surface`、`choice`、`field-edge`、`field-look`、`field-state`、`feedback`、`haptics`、`icons`、`popup`、`listbox`、`table-look`、`calendar-look`、`disclosure`），作为 `registry:lib` 分发。只被一个控件用的收回该控件。一个模块一件事，边界不显然的几个：
+- `packages/ui/lib/`：没有所属控件、且至少两个组件复用的原语（`utils`、`look`、`state`、`measure`、`motion`、`press-stretch`、`sizes`、`rows`、`surface`、`choice`、`field-edge`、`field-look`、`field-state`、`feedback`、`haptics`、`icons`、`popup`、`listbox`、`table-look`、`calendar-look`、`disclosure`），作为 `registry:lib` 分发。只被一个控件用的收回该控件。一个模块一件事，边界不显然的几个：
+  - `look`：look 的类与内联样式怎么分（`lookClasses`）、类合并（`joinClass`、`mergeClasses`）、状态写法（`lookStateClass`、`inkClass`、`tintClass`、`weightClass`）、部件映射，以及 `stateProps`（自绘部件的无障碍状态）
+  - `utils`：反应值（`Live`、`read`）、字符串子节点的 `AsText`、`pointer` 与部件的测试 id
+  - `measure`：一个被测盒子的信号（`createMeasure`）：宽、高与页面位置，只在变了的时候写，读一次视图
   - `sizes`：密度、控件尺寸、药丸圆角、窄窗断点，以及文字倍率下的盒高（`textScaleCap`、`capsuleHeight` 与两个上限）
   - `press-stretch`：鼠标按下时朝指针的拉伸与跟随（读 `feedback.press.stretch` / `follow`）
   - `rows`：列表行、标签与行间发丝线
@@ -51,6 +54,8 @@ _Avoid_: 把组件做成 npm 包、为旧 registry id 留别名
   - `surface`：断面、着色器渲染器、模糊带与工具条轨道，所以只要尺寸的组件不经 registry 拉进着色器。其中 `SurfaceFrame` 是 `ThemedSurface` 与 `PopIn` 共用的表面着色器渲染器，效果读 `sample` 值，不匹配 shader 源码文本
 
   有意公开给应用的原语见下节 Layers。演示自己的排版（井、无按压的行、列表搜索与页脚）留在各自应用的 `look.ts`（`apps/website/demos/look.ts`、`apps/showcase/look.ts`），从主题角色搭出来，不进 `lib`，也不从 `lib` 取。
+
+  命名：只画一组外观的模块叫 `<family>-look`，外观加同族共用部件的就是族名（`choice`、`rows`、`listbox`）；基础模块叫 `look`、`measure`、`state`、`utils`。组件自己的 look 放在文件第一节的 `function <component>Look()` 里，与部件、动作分开；一个模块只做一件事，到约 500 行或出现第二件事就拆开。`lib/` 自身分四层，`check:ui` 只放行向下的 import（零层 `utils`、`look`、`state`、`measure`、`haptics` 不读主题；一层 `feedback`、`motion`、`sizes`、`surface`、`popup`、`icons` 从主题搭；二层各族的 look 与共用部件；组件在最上）。新增 `lib/` 模块要在 `scripts/lint/ui-rules.ts` 的 `LAYERS` 里写明层，没写就过不了 `check:ui`。
 
 - `packages/ui/locales/ui.yml`：组件自己说的话（可见文字、`placeholder`、无障碍标签）的真源，`_version: 2`，`en`、`zh`、`zh-Hant`、`ja`、`ko`、`de`、`fr`、`es` 八种语言。作为 `registry:file` 的 `i18n` 条目分发，`target` 为 `locales/ui.yml`（即 `nsh/i18n` 在应用 `nsh.json` 旁读的那份）；调 `t("ui.…")` 的组件在 `registryDependencies` 里声明它，写法见 [`component-authoring.md`](component-authoring.md#文案)。
 - `apps/website/demos/`：每个组件一份 `<id>.tsx`。`kit.tsx` 是页面外框，`stage.tsx` 是演示适配层（`Stage` / `Split` / `Inspector` / `Panel` / `Log` / `Segmented` / `Chips`）。`photos.ts` 等数据只供演示，不进 registry。窄屏截图在 `shots/narrow/`，不提交。
@@ -91,7 +96,7 @@ flowchart TD
   cli -. 读取 .-> registry
 ```
 
-- `lib` 不 import 组件。组件可以 import 另一个组件的公开部件和公开 look（像 shadcn 的 `buttonVariants` 那样整份样式 API），依赖写进该条目的 `registryDependencies`（`registry:build`）。其余 look 默认私有，见 [`component-authoring.md`](component-authoring.md#三条原则)。
+- `lib` 不 import 组件。组件可以 import 另一个组件的公开部件和公开 look（像 shadcn 的 `buttonVariants` 那样整份样式 API），依赖写进该条目的 `registryDependencies`（`registry:build`）。其余 look 默认私有，见 [`component-authoring.md`](component-authoring.md#三条原则)。`lib/` 的 import 只向下：自己这层或更低的层（见上节）。
 - `packages/theme` 不 import `packages/ui`。组件经 `../theme` 取外观（`lib/` 经 `../../theme`），不直接读 `theme.json` 或 `themes/<name>/`。CLI `add` 把这两条相对路径重写成消费方的 theme alias。
 - `packages/*` 不 import `apps/*` 或 `scripts/*`。`packages/ui` 运行时代码只认相对路径、`nsh`、`nsh/base` 与下节的平台模块。基础图标在 `packages/ui/lib/icons.tsx`（39 个与 lucide `IconNode` 同结构的节点）。应用仍可把 `lucide` 的图标，或某个图标集（`nsh-icon`）的 SVG 图片传进来：凡是接受图标的地方都收 `IconSource`（`IconNode | string`）。
 - 组件集合只从 `scripts/registry/catalog.ts` 或 `catalog.generated.ts` 取。`packages/ui/index.ts` 手写导出，`catalog --check` 保证它覆盖每个组件。入口只给组件，加上有意公开给应用的原语：搭面、转场、模糊带与滚动数字用的 `ThemedSurface`、`ThemeTransition`、`ProgressiveBlur`、`Roll`，以及画与组件同一套图标的 `Icon` / `iconImage` 与它们的类型（`IconNode`、`IconProps`、`IconSource`）；`lib/` 的其余模块按自己的路径取（`@/lib/ui/<name>`，仓内 `packages/ui/lib/<name>`），不经过入口，免得模块内部的东西顺带成为公开面。

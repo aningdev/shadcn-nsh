@@ -22,8 +22,8 @@ import {
 
 import { colors, feedback, font, stroke, surface, terminal } from "../theme";
 import { pressedClass } from "./lib/feedback";
+import { joinClass, lookClasses } from "./lib/look";
 import { motionClass } from "./lib/motion";
-import { joinClass, lookClasses } from "./lib/utils";
 import { dividerLine, handleThumb, RESIZE_HANDLE_LABEL } from "./resizable";
 
 /** A dock's labels — a tab's title, a dragged chip's, an empty area's, the close cross: the body role

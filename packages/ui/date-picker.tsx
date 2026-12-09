@@ -28,6 +28,7 @@ import { timeFieldClass, timeFieldStyle } from "./lib/field-look";
 import { joinFieldState, useFieldControl, useFieldDescribedBy } from "./lib/field-state";
 import { Calendar } from "./lib/icons";
 import { clearButtonLook, listboxPopup, listboxPopupStarting } from "./lib/listbox";
+import { joinClass, lookClasses } from "./lib/look";
 import { backdrop, type PopupPositioning } from "./lib/popup";
 import {
   baseChange,
@@ -37,7 +38,7 @@ import {
   type Slot,
   type ChangeDetails,
 } from "./lib/state";
-import { type Live, joinClass, lookClasses, read } from "./lib/utils";
+import { type Live, read } from "./lib/utils";
 import { Picker, type PickerProps } from "./select";
 
 /** A day as the date picker hands it over: `nsh/base`'s `CalendarEntry`, under this part's name. */

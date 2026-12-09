@@ -9,6 +9,7 @@ import { colors, control, cornerCurve, rounded, terminal, font, shape } from "..
 import { disabledClass, pressedClass } from "./feedback";
 import { fieldSize } from "./field-look";
 import { Check, ChevronRight, Icon, X } from "./icons";
+import { lookClasses } from "./look";
 import { motionClass } from "./motion";
 import {
   backdrop,
@@ -21,7 +22,7 @@ import {
 } from "./popup";
 import { controlSize } from "./sizes";
 import type { Live } from "./utils";
-import { lookClasses, pointer, read } from "./utils";
+import { pointer, read } from "./utils";
 
 /** Options of `listboxPopup` and `listboxProps`. */
 export interface ListboxPopupOptions {

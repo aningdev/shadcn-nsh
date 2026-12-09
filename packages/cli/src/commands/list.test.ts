@@ -14,6 +14,8 @@ const fixture = (files?: Record<string, string>): Fixture =>
       "press-stretch",
       "spinner",
       "utils",
+      "look",
+      "measure",
       "icons",
       "button",
     ],
@@ -37,7 +39,7 @@ describe("list", () => {
       true,
     );
     expect(out.text).toContain("A button, an icon button");
-    expect(out.text).toContain("10 items, 0 installed");
+    expect(out.text).toContain("12 items, 0 installed");
     expect(out.lines.some((line) => line.startsWith("✓"))).toBe(false);
   });
 
@@ -70,6 +72,8 @@ describe("list", () => {
       "press-stretch",
       "spinner",
       "utils",
+      "look",
+      "measure",
       "icons",
       "button",
     ]);

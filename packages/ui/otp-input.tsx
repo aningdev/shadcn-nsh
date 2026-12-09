@@ -13,8 +13,9 @@ import { colors, control, terminal, type Tone, toneColor, toneTint } from "../th
 import { wellEdgeClasses, fieldCornerClass, fieldDrawn, fieldEdgeClass } from "./lib/field-edge";
 import { fieldDisabledClass, insetShade } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
+import { joinClass, lookClasses } from "./lib/look";
 import { createRejectShake } from "./lib/motion";
-import { joinClass, type Live, lookClasses, pointer, read } from "./lib/utils";
+import { type Live, pointer, read } from "./lib/utils";
 
 /**
  * `nsh/base`'s OtpInput in the look of `otpCellLook`. Every base prop passes through; the cell

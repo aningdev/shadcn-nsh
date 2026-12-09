@@ -14,8 +14,8 @@ import {
   pressLabelTarget,
   useLabelPublish,
 } from "./lib/field-state";
+import { inkClass, joinClass, lookStateClass } from "./lib/look";
 import { controlSize, density, narrowWindow } from "./lib/sizes";
-import { inkClass, joinClass, lookStateClass } from "./lib/utils";
 
 /**
  * How a field lays its label and its control out: `vertical` (the label over

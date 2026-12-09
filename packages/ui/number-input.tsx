@@ -15,8 +15,9 @@ import { wellEdgeClasses, fieldCornerClass, fieldDrawn, fieldEdgeClass } from ".
 import { fieldLook as fieldWellLook, fieldSize } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { ChevronDown, ChevronUp, Icon, Minus, Plus, type IconNode } from "./lib/icons";
+import { inkClass, joinClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
-import { inkClass, joinClass, type Live, pointer } from "./lib/utils";
+import { type Live, pointer } from "./lib/utils";
 
 /**
  * `nsh/base`'s NumberInput in the look of `numberInputClasses` / `numberInputSteps`. Every base

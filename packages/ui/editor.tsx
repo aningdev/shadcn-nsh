@@ -17,10 +17,10 @@ import { buttonGlyph } from "./button";
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "./input-group";
 import { fieldCorners, fieldEdgeWidths, fieldRestEdge } from "./lib/field-edge";
 import { ArrowDown, ArrowUp, Icon, Replace, ReplaceAll, X } from "./lib/icons";
+import { mergeClasses, joinClass, lookClasses } from "./lib/look";
 import { popupSurface } from "./lib/popup";
 import { baseChange, type ChangeDetails } from "./lib/state";
 import { BackdropLayer } from "./lib/surface";
-import { mergeClasses, joinClass, lookClasses } from "./lib/utils";
 import { Toggle } from "./toggle";
 import { tooltipBubble } from "./tooltip";
 

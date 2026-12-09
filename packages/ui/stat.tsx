@@ -5,7 +5,8 @@ import type { ViewProps, ViewStyle } from "nsh";
 import { context, split, Text, View } from "nsh";
 
 import { colors, terminal, toneColor, type Tone } from "../theme";
-import { joinClass, type Live, lookClasses, read, selectionClass } from "./lib/utils";
+import { joinClass, lookClasses, selectionClass } from "./lib/look";
+import { type Live, read } from "./lib/utils";
 
 /** A figure: its label, its value and the quieter lines around them. */
 export type StatProps = Omit<ViewProps, "children"> & {

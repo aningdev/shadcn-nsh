@@ -9,6 +9,7 @@ import {
   type OpenChangeReason,
 } from "nsh/base";
 
+import { joinClass } from "./lib/look";
 import { type PopupPositioning } from "./lib/popup";
 import {
   createOpenState,
@@ -18,7 +19,6 @@ import {
   type Slot,
   type ChangeDetails,
 } from "./lib/state";
-import { joinClass } from "./lib/utils";
 import { menuPopup } from "./menu";
 
 /** Why a context menu closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */

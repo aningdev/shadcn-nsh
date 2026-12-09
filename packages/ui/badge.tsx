@@ -16,9 +16,10 @@ import {
   font,
   stroke,
 } from "../theme";
+import { joinClass, lookClasses } from "./lib/look";
 import { cssMotion } from "./lib/motion";
 import { CAPSULE_TEXT_CAP, capsuleHeight } from "./lib/sizes";
-import { type Live, joinClass, lookClasses, read } from "./lib/utils";
+import { type Live, read } from "./lib/utils";
 
 /** A badge's variants: `default`, the tone's fill; `outline`, an edge in the tone's color. */
 export type BadgeVariant = "default" | "outline";
