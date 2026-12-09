@@ -176,7 +176,7 @@ flowchart TB
 
 `ViewStyle` 能表达的一律留在 CSS：背景色与渐变、`boxShadow`（外投影与 `inset`）、`backdropFilter`、边。**外投影永远是 CSS `boxShadow`，不进着色器。** 只有两件事上 GPU，由通道而不是名字选择：
 
-- `optics`（`sample: backdrop`）：边缘折射。着色器只画折射的边带与边缘/菲涅尔/按压光，平坦的中间返回 alpha 0，让平台的实时模糊透出来；每次背景采样按 alpha 加权，图片没有像素处（嵌套模糊、系统玻璃与视频不在 NSH 的采样图里）输出 alpha 随之下降，露出 CSS 层，绝不画黑。着色器运行时 CSS `sheen` 关闭（它的边缘光取代之）。只允许用在有实色填充且有 `backdrop` 的透明材质上（不变量拒绝渐变填充或无 `backdrop` 的 `optics`）。圆角由 `<SurfaceFrame>` 从 `style` 与静态 `rounded-*` 类解析后以 `uniforms.corner` 传入。
+- `optics`（`sample: backdrop`）：边缘折射。着色器只画折射的边带与边缘/菲涅尔/按压光，平坦的中间返回 alpha 0，让平台的实时模糊透出来；每次背景采样按 alpha 加权，图片没有像素处（嵌套模糊、系统玻璃与视频不在 NSH 的采样图里）输出 alpha 随之下降，露出 CSS 层，绝不画黑。着色器运行时 CSS `sheen` 关闭（它的边缘光取代之）。只允许用在有实色填充且有 `backdrop` 的透明材质上（不变量拒绝渐变填充或无 `backdrop` 的 `optics`）。圆角由 `<SurfaceFrame>` 从 `style` 与静态 `rounded-*` 类解析后以 `uniforms.corner` 传入。边带的宽度按帧短边的比例收窄（上限 35%，`LENS_EDGE_SHARE`）：24pt 的滑块拇指只留一道细边，不是一圈厚壳。`optics.adaptive`（0 到 1，默认 0）让填充回答背景自身的亮度：背景亮时加深、暗时提亮，同一语义色在亮暗两页都读得清（`adaptiveTint`，色相不动，只动深浅）。指针在帧上时，`uniforms.light` 给出本地光源：一圈跟随指针的柔光池加最近处的边缘光，`pressLight` 再叠在上面；图层（`<MaterialLayer>`）不收指针，宿主想点亮自己传 `uniforms.light`。
 - `grain`（`sample: none`）：物理像素对齐的颗粒与消除 8-bit 色带的微抖动。
 
 所有着色器都不读 `nsh.time`：`grain` 挂载时画 1 帧，`optics` 静止时画 1 帧，只在背后内容、尺寸或交互 `AnimatedValue` 变化时重绘。

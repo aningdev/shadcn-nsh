@@ -16,6 +16,10 @@ function solidLiquidGlass(
     preset: `liquid-glass/${variant}`,
     tintAlpha: tintAlpha[mode],
     fallbackOpacity,
+    // The lens answers what sits behind it: this theme's glass is a thin white fill, which would
+    // vanish over a light page, so the tint darkens over something bright and lifts over something
+    // dark (`adaptive` in the optics shader).
+    optics: { adaptive: 0.7 },
     sheen: [
       { y: 1, blur: 0, color: mode === "light" ? "oklch(1 0 0 / 0.65)" : "oklch(1 0 0 / 0.18)" },
     ],
