@@ -9,13 +9,13 @@ The theme is the upstream gallery's: a graphite page (paper in light appearance)
 
 ## Files
 
-| File                                    | What it holds                                                                                                                                                                                                                                                                                              |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `themes/<id>/index.ts`                  | The spec: `tokens` (21 appearance roles per mode, the fixed `scrim` / `media` / `on-media`, radii, fonts, tints, charts), `metrics`, `elevation`, the eleven `surfaces`, `feedback`, `motion`, `controls` — a full `ThemeSpec` for `nsh-gallery`, a `defineTheme({ extends, … })` delta for the other five |
-| `theme.json`                            | The build export in shadcn's `cssVars` shape: `cssVars.theme` (`font-sans`, `font-mono`, `radius`, `radius-md`, `radius-lg`, `radius-xl`, `scrim`, `media`, `on-media`), `cssVars.light` and `cssVars.dark` (the same 21 keys)                                                                             |
-| `DESIGN.md`                             | Generated Google Labs DESIGN.md (`alpha`) specification for coding agents, compiled from the same spec                                                                                                                                                                                                     |
-| `light.tokens.json`, `dark.tokens.json` | Standalone W3C DTCG 2025.10 Format files resolved per appearance (in-file aliases, 6-digit `hex` fallbacks) for Figma Variables (Light/Dark modes), Tokens Studio and Style Dictionary v4                                                                                                                  |
-| `lib/ui/theme.ts`                       | `colors`, `surface`, `control`, `feedback`, `shape`, `font`, `metrics`, `motion` and `alpha`, read reactively from the spec                                                                                                                                                                                |
+| File                                    | What it holds                                                                                                                                                                                                                                                                                            |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `themes/<id>/index.ts`                  | The spec: `tokens` (21 appearance roles per mode, the fixed `scrim` / `media` / `on-media`, radii, fonts, tints, charts), `metrics`, `elevation`, the nine `surfaces`, `feedback`, `motion`, `controls` — a full `ThemeSpec` for `nsh-gallery`, a `defineTheme({ extends, … })` delta for the other five |
+| `theme.json`                            | The build export in shadcn's `cssVars` shape: `cssVars.theme` (`font-sans`, `font-mono`, `radius`, `radius-md`, `radius-lg`, `radius-xl`, `scrim`, `media`, `on-media`), `cssVars.light` and `cssVars.dark` (the same 21 keys)                                                                           |
+| `DESIGN.md`                             | Generated Google Labs DESIGN.md (`alpha`) specification for coding agents, compiled from the same spec                                                                                                                                                                                                   |
+| `light.tokens.json`, `dark.tokens.json` | Standalone W3C DTCG 2025.10 Format files resolved per appearance (in-file aliases, 6-digit `hex` fallbacks) for Figma Variables (Light/Dark modes), Tokens Studio and Style Dictionary v4                                                                                                                |
+| `lib/ui/theme.ts`                       | `colors`, `surface`, `control`, `feedback`, `shape`, `font`, `metrics`, `motion` and `alpha`, read reactively from the spec                                                                                                                                                                              |
 
 `bun run theme:build` writes `theme.json`, `DESIGN.md` and the two `.tokens.json` files from `themes/<id>/index.ts`; they are build outputs, so edit the spec, not them.
 
@@ -119,6 +119,10 @@ Each preset also carries a `readable` flag, computed for each appearance (`prese
 
 **What a material costs.** The blur is the CSS `backdropFilter` the view already draws: one live blur per translucent surface, so a material never sits on another blur. The GPU runs for two channels only: `optics` (liquid-glass refraction) and `grain` (vibrancy and acrylic). Shadows are always CSS `boxShadow`.
 
+**A material inside a material is a tint.** A material frame drawn inside another one (`<SurfaceFrame>`, `<MaterialLayer>`, a `ThemedSurface`, a glass card in a glass panel) keeps its fill, gradient, edge, corner and shadow, and drops its blur, its `optics` or `grain` shader and its platform material: a second blur washes the page out twice, and the refraction samples no pixels of a nested blur. The floating roles (`overlay`, `modal`, `hint`) are the exception: a menu, a dialog or a tooltip opens over the frame, not in it, so it keeps its own material wherever it opens. The theme package exports the rule as `nestedSurface(look, insideMaterial)` and `isMaterialSurface(look)`.
+
+**At most four lenses draw at once.** Each lens costs a backdrop picture and a shader pass, so a window draws the optics of the first four lenses mounted (`LENS_BUDGET`); a fifth draws its tint, the same as a lens inside a material, and takes the first slot a lens frees.
+
 **When the platform cannot give the look.** The compiler picks one of fixed tiers, and components never branch:
 
 - **No GPU:** the material paints its CSS channels (blur, tint, edge, sheen). No shader runs.
@@ -126,7 +130,7 @@ Each preset also carries a `readable` flag, computed for each appearance (`prese
 - **Reduced motion:** the static shaders stay, so the material keeps its blur and highlight. Only the refraction's bend and dispersion are turned off.
 - **Native:** where the platform draws the material itself (above), NSH hands it over and does not paint the channels the platform owns.
 
-**Which role may wear which material.** `glass` is the only role that takes `liquid-glass/clear`. The reading roles (`overlay`, `modal`, `hint`) take a readable material with a `fallbackOpacity` of at least 0.75. `chrome` takes a diffuse `vibrancy` or `fluent-mica`, because a floating panel never stacks a second blur on the window frame. `inset` (a field, a track) takes no material. The matrix below shows what each theme chose.
+**Which role may wear which material.** Only `glass` refracts: `check:theme` rejects an `optics` material (a lens, `isLens`) on any other role, and on any control face that borrows one, except the switch and slider thumbs, which are a sheet of glass themselves. A reading panel blurs and tints. `glass` is the only role that takes `liquid-glass/clear`. The reading roles (`overlay`, `modal`, `hint`) take a readable material with a `fallbackOpacity` of at least 0.75. `chrome` takes a diffuse `vibrancy` or `fluent-mica`, because a floating panel never stacks a second blur on the window frame. `inset` (a field, a track) takes no material. The matrix below shows what each theme chose.
 
 ### Customising a material
 
@@ -153,12 +157,20 @@ A control face can borrow a surface's whole face, material included, by naming t
 
 ```ts
 controls: {
-  button: { secondary: { face: { surface: "glass" } } }, // a secondary button is a lens
-  slider: { thumb: { background: { surface: "glass" } } }, // so is a slider's thumb
+  slider: { thumb: { background: { surface: "glass" } } }, // a slider's thumb is a lens
+  button: { secondary: { face: { surface: "raised" } } }, // any face may borrow a role without optics
 },
 ```
 
 **The glass edge is a light hairline, never a dark one.** A translucent surface (a material with a blur, a `backdropFilter`, or a reading role whose fill alpha is below 1) draws no dark border. Its edge is a line of light, `GLASS_EDGE`: white at 0.6 in light and 0.18 in dark. The presets with a glass look take it as their `edge`, and a material's edge beats the role's border, so glass written with a material needs no `border`. A glass role without a material takes it as its `border`. `bun run check:theme` fails any theme whose glass edge is darker than the glass over pure black or pure white.
+
+### The lens
+
+The `optics` shader answers what it is over, its size and the pointer:
+
+- **Adaptive tint.** `optics.adaptive` (0 to 1, default `0`) deepens the tint over a bright backdrop and lifts it over a dark one, hue untouched, so the label reads on either page. Solid Glass sets `0.7`.
+- **A bevel sized to the control.** The refraction band and its rim take at most 35% of the frame's short side (`LENS_EDGE_SHARE`), so a 24-point thumb shows a thin edge, not a shell.
+- **A key light at the pointer.** A pointer on the frame pools a soft light where it is and lights the nearest rim; a press lights it more. With no pointer, or with reduced motion, the theme's studio light stays. A `<MaterialLayer>` lies under its host and hears no pointer, so a host that wants the light passes `uniforms.light`.
 
 ### Which theme uses which material
 
@@ -166,7 +178,7 @@ The matrix is generated from the six theme specs (`scripts/theme/materials-matri
 
 <ThemeMaterialMatrix />
 
-Nothing in NSH Gallery, shadcn/ui or Material draws a material on a surface: their translucent roles are plain fills and edges. Solid Glass draws Liquid Glass on its overlays and its `glass` lens, and Apple draws vibrancy on its reading roles, with Liquid Glass native on `glass`. WinUI 3 draws acrylic on its transient surfaces and mica on its `chrome`.
+Nothing in NSH Gallery, shadcn/ui or Material draws a material on a surface: their translucent roles are plain fills and edges. Solid Glass refracts on `glass` and its slider thumb only, and blurs and tints its reading panels (`overlay`, `modal`, `hint`) without a lens, and Apple draws vibrancy on its reading roles, with Liquid Glass native on `glass`. WinUI 3 draws acrylic on its transient surfaces and mica on its `chrome`.
 
 A `texture` (`paper-grain`, `specular-rim`) is paint on a surface, not a material. A reading panel (`overlay`, `modal`, `hint`) keeps a `fallbackOpacity` of at least 0.75 and never uses `liquid-glass` `clear`; `check:theme` enforces both.
 

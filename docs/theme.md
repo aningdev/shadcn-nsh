@@ -166,6 +166,8 @@ flowchart TB
 
 **折射只属于 `glass`。** 只有 `glass` 是页面之上的一层玻璃：`check:theme` 逐主题 × 外观拒绝其它角色上的透镜（`isLens`：材质写了 `optics`），也拒绝 `button.secondary`、`tabs.indicator` 之类的控件面引用 `glass`；开关与滑块的滑块自己就是一层玻璃，写 `{ surface: "glass" }` 合法。阅读面只模糊、着色，不折射。运行时不问角色自己判断：`<SurfaceFrame>` 与 `<MaterialLayer>` 把材质里再套的材质降级成只留填充、边、角与投影的 tint（`drawnSurface`），第二层模糊、第二份 `optics`、`grain` 与平台材质都不画——`optics` 的采样图里没有嵌套模糊，画了也是黑的。浮层角色（`overlay`、`modal`、`hint`）不降级：它开在材质之上，不在里面。 这条规则在主题包里就是 `nestedSurface(look, insideMaterial)`（在材质里时只留填充、边、角与投影）与 `isMaterialSurface(look)`（这一层是不是材质），`@shadcn-nsh/theme` 直接导出；组件的 `drawnSurface` 只是把上下文里读到的答案交给它，自己的视图（画布、宿主 backdrop）走同一对函数。
 
+**一个窗口同时最多画四片透镜。** 每片透镜要一张背景采样图和一次着色器渲染，所以只有先挂载的四片画 `optics`（`LENS_BUDGET`）；第五片画它的 tint，与材质里的透镜同一种降级，等有透镜卸载后接过空出的名额。
+
 ### 可读性是算出来的
 
 `bun run theme:contrast` 把每个带材质的角色在两种外观下合成两条路径：(a) 回退路径，填充在 `fallbackOpacity` 下盖在纯黑与纯白上；(b) 实时路径，填充在自己的 alpha 下盖在纯黑与纯白上（渐变逐色标），都取最坏。**可读**当且仅当 (a) 的前景对比 ≥ 4.5，且 ((b) ≥ 4.5 或 `backdrop.blur` ≥ 12)。金属不透，(b) = (a)。报告对每个主题角色与每个预设打印可读标记（`presetReadability(id, mode)` 返回同一个值）。
