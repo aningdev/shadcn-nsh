@@ -310,19 +310,19 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
   }
 
   // 3. Control geometry invariants (pointer vs touch + non-overflowing switch thumb)
-  const swPtrTrack = readTier(spec.controls.switch.track, "pointer");
-  const swTchTrack = readTier(spec.controls.switch.track, "touch");
+  const swPtrTrack = readTier(spec.controls.switch.size, "pointer");
+  const swTchTrack = readTier(spec.controls.switch.size, "touch");
   if (swTchTrack[0] <= swPtrTrack[0] || swTchTrack[1] <= swPtrTrack[1]) {
-    fail("controls.switch.track.touch must be strictly > pointer on both width and height");
+    fail("controls.switch.size.touch must be strictly > pointer on both width and height");
   }
   if (swPtrTrack[1] < 16 || swPtrTrack[1] > 28) {
-    fail(`controls.switch.track.pointer height=${swPtrTrack[1]} outside [16, 28]`);
+    fail(`controls.switch.size.pointer height=${swPtrTrack[1]} outside [16, 28]`);
   }
   if (swTchTrack[1] < 22) {
-    fail(`controls.switch.track.touch height=${swTchTrack[1]} must be >= 22`);
+    fail(`controls.switch.size.touch height=${swTchTrack[1]} must be >= 22`);
   }
   for (const tierName of ["pointer", "touch"] as const) {
-    const tr = readTier(spec.controls.switch.track, tierName);
+    const tr = readTier(spec.controls.switch.size, tierName);
     const edgeOff = readTier(spec.controls.switch.edge.off, tierName);
     const thumb = asBox(readTier(spec.controls.switch.thumb.size, tierName), [16, 16]);
     if (thumb[1] > tr[1] - 2 * edgeOff) {
@@ -606,26 +606,26 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
     return merged.material != null && isLens(resolveMaterial(merged.material, mode));
   };
   const faceSlots: readonly [string, unknown][] = [
-    ["controls.button.selected.face", controls.button.selected.face],
+    ["controls.button.pressed.face", controls.button.pressed.face],
     ["controls.button.secondary.face", controls.button.secondary.face],
     ["controls.button.outline.face", controls.button.outline.face],
     ["controls.choice.face", controls.choice.face],
     ["controls.choice.checked.face", controls.choice.checked.face],
-    ["controls.choice.radioChecked.face", controls.choice.radioChecked.face],
+    ["controls.choice.radio.checked.face", controls.choice.radio.checked.face],
     ["controls.switch.trackOffFace", controls.switch.trackOffFace],
-    ["controls.switch.thumb.background", controls.switch.thumb.background],
-    ["controls.switch.thumb.checkedBackground", controls.switch.thumb.checkedBackground],
+    ["controls.switch.thumb.face", controls.switch.thumb.face],
+    ["controls.switch.thumb.checked.face", controls.switch.thumb.checked?.face],
     ["controls.track.face", controls.track.face],
-    ["controls.slider.thumb.background", controls.slider.thumb.background],
-    ["controls.slider.thumb.pressedBackground", controls.slider.thumb.pressedBackground],
+    ["controls.slider.thumb.face", controls.slider.thumb.face],
+    ["controls.slider.thumb.draggingFace", controls.slider.thumb.draggingFace],
     ["controls.tabs.track.face", controls.tabs.track.face],
     ["controls.toolbar.track.face", controls.toolbar.track.face],
   ];
   const thumbSlots = new Set([
-    "controls.switch.thumb.background",
-    "controls.switch.thumb.checkedBackground",
-    "controls.slider.thumb.background",
-    "controls.slider.thumb.pressedBackground",
+    "controls.switch.thumb.face",
+    "controls.switch.thumb.checked.face",
+    "controls.slider.thumb.face",
+    "controls.slider.thumb.draggingFace",
   ]);
   for (const mode of ["light", "dark"] as const) {
     for (const role of SURFACE_ROLES) {

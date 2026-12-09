@@ -143,7 +143,7 @@ describe("validateThemeInvariants", () => {
     const overflowingThumb = patch({
       controls: {
         switch: {
-          track: { pointer: [36, 20], touch: [44, 24] },
+          size: { pointer: [36, 20], touch: [44, 24] },
           edge: { off: 2, on: 1, color: "border" },
           thumb: { size: { pointer: 18, touch: 20 } },
         },
@@ -170,7 +170,7 @@ describe("validateThemeInvariants", () => {
           box: { pointer: 20, touch: 20 },
         },
         dot: { inset: { pointer: 10, touch: 10 } },
-        switch: { track: { pointer: [40, 22], touch: [40, 22] } },
+        switch: { size: { pointer: [40, 22], touch: [40, 22] } },
       },
     });
     const flatOut = validateThemeInvariants(flatChoice);
@@ -192,7 +192,7 @@ describe("validateThemeInvariants", () => {
     ).toBe(true);
     expect(
       flatOut.some((m) =>
-        m.includes("controls.switch.track.touch must be strictly > pointer on both"),
+        m.includes("controls.switch.size.touch must be strictly > pointer on both"),
       ),
     ).toBe(true);
   });

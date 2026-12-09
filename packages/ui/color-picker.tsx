@@ -1032,7 +1032,7 @@ const DEFAULT_COLOR = "#000000ff"; // color: nsh/base's default color, not a the
 
 /** The thumbs' side and the sliders' tracks' height: 16 and 12 with a pointer, 22 and 14 on a touch screen. */
 // density: the picker's thumbs and tracks, 16 / 22 and 12 / 14; no theme's `slider.thumb.size` or
-// `slider.track` is either pair on the picker's own sliders (they read one value, not a band).
+// `slider.height` is either pair on the picker's own sliders (they read one value, not a band).
 const THUMB = pointer ? 16 : 22;
 
 const TRACK = pointer ? 12 : 14;

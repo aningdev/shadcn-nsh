@@ -298,20 +298,20 @@ export const baseSpec: ThemeSpec = {
   controls: {
     button: {
       corner: { sm: "control", md: "control", lg: "control" },
-      selected: { face: { surface: "primary" }, ink: "primary-foreground" },
+      pressed: { face: { surface: "primary" }, ink: "primary-foreground" },
       secondary: { face: { surface: "raised" }, edge: "border" },
       outline: { face: "none", edge: "border" },
       destructive: { edge: { color: "destructive", alpha: 0.32 } },
       shade: "raised",
     },
-    badge: { corner: "control", field: { corner: "control", ground: "muted", edge: "none" } },
+    badge: { corner: "control", field: { corner: "control", face: "muted", edge: "none" } },
     field: {
       trigger: "field",
-      ground: { light: "card", dark: "background" },
-      hover: { ground: "none" },
+      face: { light: "card", dark: "background" },
+      hover: { face: "none" },
       shade: "inset",
       edge: { sides: true, color: "input", bottom: "input" },
-      focus: { line: false, width: 3, color: "brand", ground: "none" },
+      focus: { line: false, width: 3, color: "brand", face: "none" },
     },
     choice: {
       size: { pointer: 16, touch: 22 },
@@ -326,23 +326,23 @@ export const baseSpec: ThemeSpec = {
         disabled: { light: "input", dark: { color: "foreground", alpha: 0.4 } },
       },
       checked: { face: { surface: "primary" } },
-      radioChecked: { face: { surface: "primary" } },
+      radio: { checked: { face: { surface: "primary" } } },
     },
     // The ring a 16 / 22 ring leaves round its 6 / 8 dot.
     dot: { inset: { pointer: 5, touch: 7 } },
     switch: {
-      track: { pointer: [36, 20], touch: [44, 24] },
+      size: { pointer: [36, 20], touch: [44, 24] },
       trackOffFace: { surface: "inset" },
       small: {
-        track: { pointer: [28, 16], touch: [36, 20] },
+        size: { pointer: [28, 16], touch: [36, 20] },
         thumb: { pointer: 12, touch: 16 },
       },
       edge: { off: 1, on: 1, color: "border" },
       thumb: {
         size: { pointer: 16, touch: 20 },
         on: "same",
-        pressed: { pointer: 18, touch: 22 },
-        background: {
+        press: { pointer: 18, touch: 22 },
+        face: {
           light: "oklch(1 0 0)",
           dark: "oklch(0.92199 0.00419 271.367)",
         },
@@ -350,20 +350,22 @@ export const baseSpec: ThemeSpec = {
           light: "linear-gradient(180deg, oklch(1 0 0) 0%, {surface} 100%)",
           dark: "linear-gradient(180deg, {foreground} 0%, oklch(0.88185 0.00589 264.53) 100%)",
         },
-        border: {
+        edge: {
           light: "input",
           dark: "oklch(0.8324 0.00597 264.528)",
         },
         shadow: "sm",
-        checkedBackground: {
-          light: "oklch(1 0 0)",
-          dark: "oklch(1 0 0)",
+        checked: {
+          face: {
+            light: "oklch(1 0 0)",
+            dark: "oklch(1 0 0)",
+          },
+          edge: {
+            light: "oklch(0.72099 0.15728 124.776)",
+            dark: "oklch(0.71963 0.15821 125.456)",
+          },
+          gradient: null,
         },
-        checkedBorder: {
-          light: "oklch(0.72099 0.15728 124.776)",
-          dark: "oklch(0.71963 0.15821 125.456)",
-        },
-        checkedGradient: null,
       },
     },
     track: {
@@ -375,12 +377,12 @@ export const baseSpec: ThemeSpec = {
       edge: { color: "border", width: 1 },
     },
     slider: {
-      track: { pointer: 6, touch: 8 },
+      height: { pointer: 6, touch: 8 },
       band: { pointer: 20, touch: 32 },
       thumb: {
         size: { pointer: 14, touch: 20 },
-        pressed: { pointer: 16, touch: 32 },
-        background: {
+        dragging: { pointer: 16, touch: 32 },
+        face: {
           light: "oklch(1 0 0)",
           dark: "oklch(0.92199 0.00419 271.367)",
         },
@@ -388,7 +390,7 @@ export const baseSpec: ThemeSpec = {
           light: "linear-gradient(180deg, oklch(1 0 0) 0%, {surface} 100%)",
           dark: "linear-gradient(180deg, {foreground} 0%, oklch(0.88185 0.00589 264.53) 100%)",
         },
-        border: {
+        edge: {
           light: "input",
           dark: "oklch(0.8324 0.00597 264.528)",
         },
@@ -410,7 +412,7 @@ export const baseSpec: ThemeSpec = {
     tabs: {
       track: {
         face: { surface: "inset" },
-        edge: "border",
+        edge: { color: "border", width: 1 },
         corner: "full",
         shade: "inset",
       },
@@ -428,7 +430,12 @@ export const baseSpec: ThemeSpec = {
       },
     },
     toolbar: {
-      track: { face: { surface: "inset" }, edge: "line", corner: "control", shade: "none" },
+      track: {
+        face: { surface: "inset" },
+        edge: { color: "line", width: 1 },
+        corner: "control",
+        shade: "none",
+      },
     },
     well: { edge: "border" },
   },

@@ -319,7 +319,7 @@ function terminalNumberLook() {
       return numberInputClasses.frame;
     },
     get style(): ViewStyle {
-      return { backgroundColor: control("field").ground };
+      return { backgroundColor: control("field").face };
     },
     hoverStyle: undefined as ViewStyle | undefined,
     focusWithinStyle: undefined as ViewStyle | undefined,

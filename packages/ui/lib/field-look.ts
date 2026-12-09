@@ -167,7 +167,7 @@ function fieldEdge(o: FieldLookOptions | undefined): string {
 
 /**
  * The shadow of the surface a resting field lies in (`field.shade`), as a button's and a choice's
- * shade: the fill is the field's own `field.ground`, and its edges stay the field's. Nothing where
+ * shade: the fill is the field's own `field.face`, and its edges stay the field's. Nothing where
  * the theme states `"none"` or the surface has no shadow.
  */
 export function insetShade(): ViewStyle {
@@ -194,7 +194,7 @@ export function fieldFrame(o: FieldLookOptions | undefined): ViewStyle {
   // A theme that states the ground a field that cannot be used turns over to draws the whole box in
   // it (edge and all) rather than fading it, as WinUI's disabled brushes do.
   const off = !ghost && disabled ? disabledFace() : null;
-  const face = ghost ? { backgroundColor: "transparent" } : { backgroundColor: field.ground };
+  const face = ghost ? { backgroundColor: "transparent" } : { backgroundColor: field.face };
   // Recessed while editable; a read-only, disabled or ghost field lies flat. Under the focus,
   // whose ring or line takes the shadow over.
   const shade = off || flat || ghost ? undefined : field.shadow;
@@ -226,7 +226,7 @@ export function fieldFrame(o: FieldLookOptions | undefined): ViewStyle {
     ...ringInit,
     transitionProperty: reduceMotion()
       ? "none"
-      : field.hoverGround || field.focusGround
+      : field.hoverFace || field.focusFace
         ? "border-color, background-color, opacity"
         : "border-color, opacity",
     ...cssMotion(motion.state),
@@ -255,11 +255,11 @@ export function fieldLook(o?: FieldLookOptions) {
     const { invalid, ghost, disabled, flat, focused } = fieldFlags(o);
     if (focused || invalid || ghost || disabled || flat) return undefined;
     const field = fieldDrawn(control("field"));
-    const { hoverGround } = field;
-    if (hoverGround && read(o?.hasKeys)) return undefined;
+    const { hoverFace } = field;
+    if (hoverFace && read(o?.hasKeys)) return undefined;
     const edge = fieldHasUniformEdge(field) ? { borderColor: colors.faint } : undefined;
-    if (!hoverGround) return edge;
-    return { backgroundColor: hoverGround, ...edge };
+    if (!hoverFace) return edge;
+    return { backgroundColor: hoverFace, ...edge };
   };
   return {
     get class(): string {
@@ -376,7 +376,7 @@ export function fieldText(o?: FieldTextOptions): InputStyle {
 /**
  * A time field's well, the same one in `TimeField` and in the date picker's time row: a number input's frame, the
  * field's segments inside. Its corners and edge are the theme's, so read it where it is used: the theme changes at
- * runtime. The ground is `timeFieldStyle`, which a class cannot name (`field.ground` depends on the mode and the
+ * runtime. The ground is `timeFieldStyle`, which a class cannot name (`field.face` depends on the mode and the
  * token expression).
  */
 export function timeFieldClass(): string {
@@ -393,10 +393,10 @@ export function timeFieldClass(): string {
 }
 
 /**
- * The ground of a time field's well, for `nsh/base`'s `timeFieldStyle`: the theme's resolved `field.ground`, which a
+ * The ground of a time field's well, for `nsh/base`'s `timeFieldStyle`: the theme's resolved `field.face`, which a
  * class cannot name. It is the only style key, so the well's state classes (`timeFieldClass`) keep their hover,
  * focus edge and ring.
  */
 export function timeFieldStyle(): ViewStyle {
-  return { backgroundColor: fieldDrawn(control("field")).ground };
+  return { backgroundColor: fieldDrawn(control("field")).face };
 }

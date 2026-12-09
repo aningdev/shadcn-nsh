@@ -95,7 +95,7 @@ function terminalLook(o?: TerminalLookOptions) {
     // selects beside it in every theme, and only its padding is the terminal's own.
     const field = fieldDrawn(control("field"));
     return {
-      backgroundColor: field.ground,
+      backgroundColor: field.face,
       ...fieldEdgeWidths(field),
       ...fieldRestEdge(field, surfaceShadow("inset")),
       ...fieldCorners(field),
@@ -128,7 +128,7 @@ function terminalLook(o?: TerminalLookOptions) {
 /** A well in the terminal idiom: a one-point border, the padding filling out its rows and columns. */
 function terminalWell(): ViewStyle {
   return {
-    backgroundColor: control("field").ground,
+    backgroundColor: control("field").face,
     borderWidth: stroke.hairline,
     borderColor: colors.border,
     paddingVertical: TERMINAL_ROW - 1,

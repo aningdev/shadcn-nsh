@@ -42,7 +42,7 @@ describe("materialMatrix", () => {
   });
 
   test("a control lens shows the borrowed role and its material", () => {
-    const lens = matrix.lenses.find((r) => r.name === "slider.thumb.background");
+    const lens = matrix.lenses.find((r) => r.name === "slider.thumb.face");
     expect(lens?.cells[column("solid-glass")]).toBe("`glass` → liquid-glass/clear");
     expect(lens?.cells[column("material")]).toBe("—");
   });

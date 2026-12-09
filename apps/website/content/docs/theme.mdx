@@ -157,7 +157,7 @@ A control face can borrow a surface's whole face, material included, by naming t
 
 ```ts
 controls: {
-  slider: { thumb: { background: { surface: "glass" } } }, // a slider's thumb is a lens
+  slider: { thumb: { face: { surface: "glass" } } }, // a slider's thumb is a lens
   button: { secondary: { face: { surface: "raised" } } }, // any face may borrow a role without optics
 },
 ```
@@ -255,9 +255,9 @@ A control's own geometry and face live in the theme too, so switching themes cha
 import { control } from "@shadcn-nsh/theme";
 
 const thumb = control("switch").thumbStyle(true); // off and on states of the thumb
-const rail = control("slider").track; // 6 on a pointer, 8 on a touch screen
+const rail = control("slider").height; // 6 on a pointer, 8 on a touch screen
 const corner = control("button").corner("md"); // "control", or 999 for a capsule
-const field = control("field"); // edges, focus line, ground
+const field = control("field"); // edges, focus line, face
 ```
 
 The names are `button`, `badge`, `field`, `choice`, `dot`, `switch`, `track`, `slider`, `progress`, `spinner`, `popup`, `list`, `tabs` and `well`.

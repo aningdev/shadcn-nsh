@@ -21,6 +21,24 @@
   | `slider.rail`       | `slider.track`       |
   | `indicator`         | `dot`                |
 
+- **One control slot has one name: a face, an edge, and a size.** A theme written for v0.17 renames these keys; there are no aliases for the old names. No resolved value changes: every theme renders as before. A slot's fill is `face`, its stroke is `edge` (the same `EdgeSpec` a track's edge uses, `width` included), and the thumb's held state is named after what holds it.
+
+  | Before                                                                 | After                                                        |
+  | ---------------------------------------------------------------------- | ------------------------------------------------------------ |
+  | `switch.thumb.background` / `.border`                                  | `switch.thumb.face` / `.edge`                                |
+  | `switch.thumb.checkedBackground` / `checkedBorder` / `checkedGradient` | `switch.thumb.checked.face` / `.edge` / `.gradient`          |
+  | `switch.thumb.pressed` (size) / `pressedOpacity`                       | `switch.thumb.press` / `pressOpacity`                        |
+  | `switch.track` (a size) / `switch.small.track`                         | `switch.size` / `switch.small.size`                          |
+  | `slider.track` (a thickness) / `slider.thumb.background` / `.border`   | `slider.height` / `slider.thumb.face` / `.edge`              |
+  | `slider.thumb.pressed` (size) / `pressedBackground` / `pressedOpacity` | `slider.thumb.dragging` / `draggingFace` / `draggingOpacity` |
+  | `field.ground` / `field.hover.ground` / `field.focus.ground`           | `field.face` / `field.hover.face` / `field.focus.face`       |
+  | `badge.field.ground`                                                   | `badge.field.face`                                           |
+  | `button.selected`                                                      | `button.pressed`                                             |
+  | `choice.radioChecked`                                                  | `choice.radio.checked`                                       |
+  | `track.edge` (a colour)                                                | `track.edge` (an `EdgeSpec`: `color` and `width`)            |
+
+  Component props keep their names: `Button.selected`, the `selected:` state variant and `feedback.selected` are unchanged.
+
 - **Surface roles go from eleven to nine.** A theme written against v0.17 renames these keys. `fill` folds into the primary surface: `surface("fill")` readers read `primary`, and the NSH Gallery theme's gradient, border and edge now sit on `primary`, so its filled buttons, selected buttons and checked boxes take the gradient face. `plate` is the selected tab's plate, so it moves to the `tabs` control slot. Colour roles, cssVars, Tone `accent` and button variants are unchanged.
 
   | Before                  | After                       |

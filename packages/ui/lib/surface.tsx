@@ -585,7 +585,7 @@ export function buttonMaterial(
 ): ResolvedSurface | null {
   if (disabled || variant === "default" || variant === "destructive") return null;
   const button = control("button");
-  if (selected) return button.selected.face?.surface ?? null;
+  if (selected) return button.pressed.face?.surface ?? null;
   if (variant === "outline") return button.outline.resolvedFace?.surface ?? null;
   if (variant === "secondary") return button.secondary.face?.surface ?? null;
   return null;

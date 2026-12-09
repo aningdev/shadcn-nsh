@@ -191,7 +191,7 @@ export type IconButtonProps = Omit<BaseButtonProps, "children" | "accessibilityL
   accessibilityLabel: string;
   /**
    * The icon (a lucide `IconNode`, or an image source, such as a set's SVG `data:` URI), in
-   * `iconButtonGlyph`'s size and tint: `button.selected.ink` while selected, the danger tone as
+   * `iconButtonGlyph`'s size and tint: `button.pressed.ink` while selected, the danger tone as
    * `destructive`. In the terminal, which draws no icons, `accessibilityLabel` is its text.
    * @note (`IconNode` or an image source)
    */
@@ -603,7 +603,7 @@ function buttonStyles(variant: Live<ButtonVariant> = "secondary", o?: ButtonLook
       };
     },
     /**
-     * The face while chosen, as `selected:` classes (the theme's `button.selected.*` ground, a
+     * The face while chosen, as `selected:` classes (the theme's `button.pressed.*` ground, a
      * filled button's dimmed fill, a destructive one's tinted ground); its shade is the part no
      * class draws, worn while `selected` as `selectedStyle`.
      */
@@ -626,7 +626,7 @@ function buttonStyles(variant: Live<ButtonVariant> = "secondary", o?: ButtonLook
           borderColor: look.edge ?? "transparent",
         };
       }
-      return control("button").selected.style;
+      return control("button").pressed.style;
     },
     get hoverStyle(): ViewStyle | undefined {
       if (idle() || read(o?.selected)) return undefined;
@@ -699,7 +699,7 @@ export type IconButtonSize = "xs" | "sm" | "default" | "lg";
 
 /** Options of `iconButtonLook` and `iconButtonGlyph`. */
 export interface IconButtonLookOptions {
-  /** Chosen (a favorite, a shown sidebar): the theme's `button.selected.*` ground and ink, no hover. */
+  /** Chosen (a favorite, a shown sidebar): the theme's `button.pressed.*` ground and ink, no hover. */
   selected?: Live<boolean | undefined>;
   /** `ghost` (default): bare until the pointer is over it; `secondary`: raised; `outline`: bare with a `border` edge; `destructive`: its icon in the danger tone, the tone's tint under the pointer. Read where the look is applied, so a variant the app changes follows. */
   variant?: Live<IconButtonVariant | undefined>;
@@ -716,7 +716,7 @@ export interface IconButtonLookOptions {
  * `buttonCorner(size)`; `size` reads the control heights (20 / 24 / 28 / 32
  * with a pointer). A ghost by default, raised as
  * `secondary`, the danger tone's under the pointer as `destructive`; `selected`
- * takes the theme's `button.selected.*` look. Pressed it sinks by `press.compactScale` (none with reduced
+ * takes the theme's `button.pressed.*` look. Pressed it sinks by `press.compactScale` (none with reduced
  * motion). The terminal sizes it to its label.
  */
 export function iconButtonLook(o: IconButtonLookOptions = {}) {
@@ -740,7 +740,7 @@ function iconButtonClasses(o: IconButtonLookOptions): (string | undefined)[] {
 
 /** The ink of an icon button's content: the chosen ink while `selected`, else the variant's. */
 function iconButtonInk(o: IconButtonLookOptions, selected = false): string {
-  if (selected) return control("button").selected.ink;
+  if (selected) return control("button").pressed.ink;
   if (read(o.variant) === "destructive") return colors.destructive;
   return read(o.variant) === "secondary" || read(o.variant) === "outline"
     ? colors.foreground
@@ -769,11 +769,11 @@ function iconButtonStyles(o: IconButtonLookOptions = {}) {
         ...buttonStateTransition(),
       };
     },
-    /** The chosen ground as `selected:` classes: the theme's `button.selected.*`, bare of the varied face's edge and shade. */
+    /** The chosen ground as `selected:` classes: the theme's `button.pressed.*`, bare of the varied face's edge and shade. */
     get selectedStyle(): ViewStyle | undefined {
       // A theme that replaces a disabled face paints its own: it wins over the chosen ground.
       if (read(o.disabled) && feedback.disabled.replaceFace) return undefined;
-      return { borderColor: "transparent", boxShadow: "none", ...control("button").selected.style };
+      return { borderColor: "transparent", boxShadow: "none", ...control("button").pressed.style };
     },
     get hoverStyle(): ViewStyle | undefined {
       if (read(o.selected) || read(o.disabled)) return undefined;
@@ -833,7 +833,7 @@ function iconButtonStyles(o: IconButtonLookOptions = {}) {
   };
 }
 
-/** The icon of an `iconButtonLook` of the same options: 15 points with a pointer, 18 on a touch screen (`xs` and `lg` a step either side); `button.selected.ink` when `selected`, else the variant's (the danger tone's, the text's raised, muted bare). */
+/** The icon of an `iconButtonLook` of the same options: 15 points with a pointer, 18 on a touch screen (`xs` and `lg` a step either side); `button.pressed.ink` when `selected`, else the variant's (the danger tone's, the text's raised, muted bare). */
 export function iconButtonGlyph(o: IconButtonLookOptions = {}) {
   return {
     get size() {
@@ -1188,7 +1188,7 @@ function buttonInkAt(variant: ButtonVariant, state: ButtonInkState): string {
   }
   if (variant === "destructive") return control("button").destructive.ink;
   if ((variant === "secondary" || variant === "outline") && state === "selected") {
-    return control("button").selected.ink;
+    return control("button").pressed.ink;
   }
   if (state === "active") return feedback.pressedInk("surface");
   return colors.foreground;

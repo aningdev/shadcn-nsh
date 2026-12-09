@@ -178,7 +178,7 @@ export function themePairs(entry: AppTheme, mode: Mode): Result[] {
     return resolveExprColor(face, entry, mode, vars);
   };
   const edges: [string, ColorExpr | "none", Rgb | undefined][] = [
-    ["field.edge", pickMode(controls.field.edge.color), faceOf(pickMode(controls.field.ground))],
+    ["field.edge", pickMode(controls.field.edge.color), faceOf(pickMode(controls.field.face))],
     ["choice.edge", pickMode(controls.choice.edge.color), faceOf(pickMode(controls.choice.face))],
   ];
   for (const [name, expr, face] of edges) {

@@ -30,7 +30,7 @@ function App() {
       <Text testID="other" onPress={() => selectTheme(winui)}>
         WinUI
       </Text>
-      <Text>{`ground=${control("field").ground}`}</Text>
+      <Text>{`ground=${control("field").face}`}</Text>
     </View>
   );
 }

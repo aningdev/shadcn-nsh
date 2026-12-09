@@ -371,7 +371,7 @@ const editorClasses: EditorClasses = {
 function editorFrame(): { class: string; style: ViewStyle } {
   const field = control("field");
   const look = lookClasses({
-    ...(field.ground ? { backgroundColor: field.ground } : {}),
+    ...(field.face ? { backgroundColor: field.face } : {}),
     ...fieldEdgeWidths(field),
     ...fieldRestEdge(field, surfaceShadow("inset")),
     ...fieldCorners(field),

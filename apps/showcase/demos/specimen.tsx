@@ -82,7 +82,7 @@ function materialChoice(material: FoundationMaterialKind, label: string) {
     paradigm: axes,
     controls: {
       button: { secondary: { face: { surface: "glass" }, edge: "border" } },
-      slider: { thumb: { background: { surface: "glass" }, gradient: null, border: "line" } },
+      slider: { thumb: { face: { surface: "glass" }, gradient: null, edge: "line" } },
     },
   });
   return { name: label, theme, axes };

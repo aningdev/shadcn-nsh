@@ -119,7 +119,7 @@ describe("required tiers", () => {
   const withField = (ground: string, edge: string) =>
     patchTheme({
       tokens: { light: { ...nshGallery.spec.tokens.light, background: "#ffffff" } },
-      controls: { field: { ground, edge: { color: edge, sides: true, bottom: edge } } },
+      controls: { field: { face: ground, edge: { color: edge, sides: true, bottom: edge } } },
     });
   const fieldEdgeOnPage = (entry: ReturnType<typeof patchTheme>) =>
     themePairs(entry, "light").find((r) => r.fg === "field.edge" && r.bg === "background");

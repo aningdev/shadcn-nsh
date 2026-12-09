@@ -366,9 +366,9 @@ export function exportDesignMd(entry: AppTheme): string {
     "input-field": {
       backgroundColor:
         colorHexOrRef(
-          typeof spec.controls.field.ground === "object" && "light" in spec.controls.field.ground
-            ? spec.controls.field.ground.light
-            : (spec.controls.field.ground as ColorExpr),
+          typeof spec.controls.field.face === "object" && "light" in spec.controls.field.face
+            ? spec.controls.field.face.light
+            : (spec.controls.field.face as ColorExpr),
         ) ?? "{colors.light.card}",
       textColor: "{colors.light.foreground}",
       typography: "{typography.label}",

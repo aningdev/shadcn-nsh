@@ -50,8 +50,8 @@ function switchLine(small = false) {
   const travel = width - 2 * (border + inset) - thumbBox;
   const onThumbWidth = look.thumbOnWidth * ratioW;
   const onThumbHeight = look.thumbOnHeight * ratioH;
-  const pressedW = look.thumbPressedWidth * ratioW;
-  const pressedH = look.thumbPressedHeight * ratioH;
+  const pressedW = look.thumbPressWidth * ratioW;
+  const pressedH = look.thumbPressHeight * ratioH;
   const hoverW = look.thumbHoverWidth * ratioW;
   const hoverH = look.thumbHoverHeight * ratioH;
   const of = (size: number, box: number) => Number((size / box).toFixed(4));
@@ -67,7 +67,7 @@ function switchLine(small = false) {
     ...under("checked", scale(onThumbWidth, onThumbHeight)),
     ...under("group-hover", scale(hoverW, hoverH)),
     ...under("active", scale(pressedW, pressedH)),
-    ...(look.thumbPressedOpacity === 1 ? [] : [`active:opacity-[${look.thumbPressedOpacity}]`]),
+    ...(look.thumbPressOpacity === 1 ? [] : [`active:opacity-[${look.thumbPressOpacity}]`]),
   ];
   const thumb = [`checked:translate-x-[${travel}px]`, ...feedback].join(" ");
   return small
@@ -92,7 +92,7 @@ const sliderLine = () => {
   const inner = dot.dot(sl.thumbWidth);
   const dotLine = dot.color === null ? "none" : `${inner.size}/${inner.hover}/${inner.pressed}`;
   return [
-    sl.track,
+    sl.height,
     sl.band,
     `${sl.thumbWidth}x${sl.thumbHeight}`,
     Boolean(r.shadow),

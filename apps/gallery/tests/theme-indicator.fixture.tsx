@@ -50,7 +50,7 @@ function frameLine() {
     `side-line=${side === colors.line}`,
     `bottom-input=${field.bottomColor === colors.input}`,
     `bottom-split=${field.bottomColor !== field.sideColor}`,
-    `hover=${field.hoverGround !== null || (field.sideColor !== null && field.sideColor === field.bottomColor)}`,
+    `hover=${field.hoverFace !== null || (field.sideColor !== null && field.sideColor === field.bottomColor)}`,
     `focus-line=${field.focusLine}`,
     `focus-width=${field.focusWidth}`,
     `ring=${!field.focusLine}`,

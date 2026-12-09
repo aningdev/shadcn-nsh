@@ -144,7 +144,7 @@ Every prop of [`nsh/base` Switch](https://nsh.dev/elements/switch) passes throug
 
 ### Where the numbers come from
 
-The track, border (`switch.edge.off`, `switch.edge.on`, `switch.edge.color`), thumb dimensions (`switch.track`, `switch.thumb.*`), and derived press feedback all read `control("switch")` (`@shadcn-nsh/theme`) so switching themes updates geometry and motion on the next frame:
+The track, border (`switch.edge.off`, `switch.edge.on`, `switch.edge.color`), thumb dimensions (`switch.size`, `switch.thumb.*`), and derived press feedback all read `control("switch")` (`@shadcn-nsh/theme`) so switching themes updates geometry and motion on the next frame:
 
 - **Apple** draws an oval thumb on a borderless pill track (`54 × 24` with `31 × 20` thumb on pointer; `63 × 28` with `37 × 24` on touch; `sm`: `40 × 18` with `23 × 14` on pointer).
 - **shadcn** draws a borderless pill track (`32 × 18` on pointer, `sm`: `24 × 14`; `44 × 24` / `36 × 20` on touch) with `--input` off track.

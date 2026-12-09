@@ -694,7 +694,7 @@ function selectSearchLook() {
         height: pointer ? 32 : 40,
         paddingHorizontal: itemSpacing.pad,
         marginBottom: 6,
-        backgroundColor: field.ground,
+        backgroundColor: field.face,
         ...fieldEdgeWidths(field),
         ...fieldRestEdge(field, surfaceShadow("inset")),
         ...fieldCorners(field),
@@ -869,7 +869,7 @@ function pickerFrame(o?: PickerLookOptions): ViewStyle {
               : outlineFace()
             : off
               ? off.style
-              : { backgroundColor: field.ground, ...insetShade() }),
+              : { backgroundColor: field.face, ...insetShade() }),
         }),
     ...(read(o?.invalid)
       ? button

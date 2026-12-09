@@ -8,7 +8,7 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       "field": {
         "corner": 8,
         "edge": null,
-        "ground": "oklch(0.95222 0.00415 271.369)",
+        "face": "oklch(0.95222 0.00415 271.369)",
       },
     },
     "button": {
@@ -39,39 +39,7 @@ exports[`resolved looks stay put nshGallery light 1`] = `
         "resolvedFace": null,
       },
       "outlineEdge": "oklch(0.84192 0.00298 264.54)",
-      "secondary": {
-        "face": {
-          "borderColor": "oklch(0.84192 0.00298 264.54)",
-          "color": "oklch(0.96724 0.00414 271.369)",
-          "effect": null,
-          "ink": "oklch(0.18636 0.01318 264.182)",
-          "kind": "surface",
-          "platformProps": {},
-          "style": {
-            "backgroundColor": "oklch(0.96724 0.00414 271.369)",
-            "borderColor": "oklch(0.84192 0.00298 264.54)",
-            "boxShadow": "inset 0 1px 0 oklch(1 0 0), inset 0 2px 0 oklch(1 0 0 / 0.6), 0 1px 0 oklch(0.1686 0.02256 263.693 / 0.05)",
-          },
-          "surface": {
-            "effect": null,
-            "ink": "oklch(0.18636 0.01318 264.182)",
-            "material": null,
-            "platformProps": {},
-            "role": "raised",
-            "style": {
-              "backgroundColor": "oklch(0.96724 0.00414 271.369)",
-              "borderColor": "oklch(0.84192 0.00298 264.54)",
-              "boxShadow": "inset 0 1px 0 oklch(1 0 0), inset 0 2px 0 oklch(1 0 0 / 0.6), 0 1px 0 oklch(0.1686 0.02256 263.693 / 0.05)",
-            },
-          },
-        },
-        "style": {
-          "backgroundColor": "oklch(0.96724 0.00414 271.369)",
-          "borderColor": "oklch(0.84192 0.00298 264.54)",
-          "boxShadow": "inset 0 1px 0 oklch(1 0 0), inset 0 2px 0 oklch(1 0 0 / 0.6), 0 1px 0 oklch(0.1686 0.02256 263.693 / 0.05)",
-        },
-      },
-      "selected": {
+      "pressed": {
         "face": {
           "borderColor": "oklch(0.69169 0.17204 126.956)",
           "color": "oklch(0.89637 0.16627 124.031)",
@@ -107,6 +75,38 @@ exports[`resolved looks stay put nshGallery light 1`] = `
           "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.55), inset 0 -1px 0 oklch(0.42761 0.11265 128.534 / 0.12), 0 1px 0 oklch(0.42761 0.11265 128.534 / 0.14)",
         },
       },
+      "secondary": {
+        "face": {
+          "borderColor": "oklch(0.84192 0.00298 264.54)",
+          "color": "oklch(0.96724 0.00414 271.369)",
+          "effect": null,
+          "ink": "oklch(0.18636 0.01318 264.182)",
+          "kind": "surface",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "oklch(0.96724 0.00414 271.369)",
+            "borderColor": "oklch(0.84192 0.00298 264.54)",
+            "boxShadow": "inset 0 1px 0 oklch(1 0 0), inset 0 2px 0 oklch(1 0 0 / 0.6), 0 1px 0 oklch(0.1686 0.02256 263.693 / 0.05)",
+          },
+          "surface": {
+            "effect": null,
+            "ink": "oklch(0.18636 0.01318 264.182)",
+            "material": null,
+            "platformProps": {},
+            "role": "raised",
+            "style": {
+              "backgroundColor": "oklch(0.96724 0.00414 271.369)",
+              "borderColor": "oklch(0.84192 0.00298 264.54)",
+              "boxShadow": "inset 0 1px 0 oklch(1 0 0), inset 0 2px 0 oklch(1 0 0 / 0.6), 0 1px 0 oklch(0.1686 0.02256 263.693 / 0.05)",
+            },
+          },
+        },
+        "style": {
+          "backgroundColor": "oklch(0.96724 0.00414 271.369)",
+          "borderColor": "oklch(0.84192 0.00298 264.54)",
+          "boxShadow": "inset 0 1px 0 oklch(1 0 0), inset 0 2px 0 oklch(1 0 0 / 0.6), 0 1px 0 oklch(0.1686 0.02256 263.693 / 0.05)",
+        },
+      },
       "shadow": "inset 0 1px 0 oklch(1 0 0), inset 0 2px 0 oklch(1 0 0 / 0.6), 0 1px 0 oklch(0.1686 0.02256 263.693 / 0.05)",
     },
     "choice": {
@@ -125,7 +125,7 @@ exports[`resolved looks stay put nshGallery light 1`] = `
         "width": 1,
       },
       "face": "oklch(1 0 0)",
-      "radioCheckedStyle": {
+      "radioStyle": {
         "backgroundColor": "oklch(0.89637 0.16627 124.031)",
         "backgroundImage": "linear-gradient(180deg, oklch(0.80472 0.1815 126.061) 0%, oklch(0.75073 0.18465 126.794) 100%)",
         "borderColor": "oklch(0.69169 0.17204 126.956)",
@@ -180,12 +180,12 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       "bottomColor": "oklch(0.81386 0.003 264.54)",
       "bottomRadius": 8,
       "edges": "all",
-      "focusGround": null,
+      "face": "oklch(1 0 0)",
+      "focusFace": null,
       "focusLine": false,
       "focusUsesRing": false,
       "focusWidth": 3,
-      "ground": "oklch(1 0 0)",
-      "hoverGround": null,
+      "hoverFace": null,
       "radius": 8,
       "shadow": "inset 0 1px 1px oklch(0.1686 0.02256 263.693 / 0.06)",
       "sideClass": "border-[color:oklch(0.81386_0.003_264.54)]",
@@ -216,6 +216,11 @@ exports[`resolved looks stay put nshGallery light 1`] = `
     "slider": {
       "band": 20,
       "hasThumbEdge": true,
+      "height": 6,
+      "thumbDraggingFace": null,
+      "thumbDraggingHeight": 16,
+      "thumbDraggingOpacity": 1,
+      "thumbDraggingWidth": 16,
       "thumbEdgeColor": "oklch(0.81386 0.003 264.54)",
       "thumbFace": {
         "color": "oklch(1 0 0)",
@@ -228,10 +233,6 @@ exports[`resolved looks stay put nshGallery light 1`] = `
         "surface": null,
       },
       "thumbHeight": 14,
-      "thumbPressedBackground": null,
-      "thumbPressedHeight": 16,
-      "thumbPressedOpacity": 1,
-      "thumbPressedWidth": 16,
       "thumbShadow": "0 1px 0 oklch(0.1686 0.02256 263.693 / 0.05)",
       "thumbStyle": {
         "backgroundColor": "oklch(1 0 0)",
@@ -240,7 +241,6 @@ exports[`resolved looks stay put nshGallery light 1`] = `
         "boxShadow": "0 1px 0 oklch(0.1686 0.02256 263.693 / 0.05)",
       },
       "thumbWidth": 14,
-      "track": 6,
     },
     "spinner": {
       "trackOpacity": 0.25,
@@ -323,9 +323,9 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       "thumbHoverWidth": 16,
       "thumbOnHeight": 16,
       "thumbOnWidth": 16,
-      "thumbPressedHeight": 18,
-      "thumbPressedOpacity": 1,
-      "thumbPressedWidth": 18,
+      "thumbPressHeight": 18,
+      "thumbPressOpacity": 1,
+      "thumbPressWidth": 18,
       "thumbSmallHeight": 12,
       "thumbSmallWidth": 12,
       "thumbStyle": {
@@ -541,7 +541,7 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       "field": {
         "corner": 8,
         "edge": null,
-        "ground": "oklch(0.29661 0.01168 264.381)",
+        "face": "oklch(0.29661 0.01168 264.381)",
       },
     },
     "button": {
@@ -572,39 +572,7 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
         "resolvedFace": null,
       },
       "outlineEdge": "oklch(0.32447 0.01141 264.404)",
-      "secondary": {
-        "face": {
-          "borderColor": "oklch(0 0 0 / 0.5)",
-          "color": "oklch(0.32935 0.01092 271.072)",
-          "effect": null,
-          "ink": "oklch(0.95193 0.00289 264.542)",
-          "kind": "surface",
-          "platformProps": {},
-          "style": {
-            "backgroundColor": "oklch(0.32935 0.01092 271.072)",
-            "borderColor": "oklch(0 0 0 / 0.5)",
-            "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
-          },
-          "surface": {
-            "effect": null,
-            "ink": "oklch(0.95193 0.00289 264.542)",
-            "material": null,
-            "platformProps": {},
-            "role": "raised",
-            "style": {
-              "backgroundColor": "oklch(0.32935 0.01092 271.072)",
-              "borderColor": "oklch(0 0 0 / 0.5)",
-              "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
-            },
-          },
-        },
-        "style": {
-          "backgroundColor": "oklch(0.32935 0.01092 271.072)",
-          "borderColor": "oklch(0.32447 0.01141 264.404)",
-          "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
-        },
-      },
-      "selected": {
+      "pressed": {
         "face": {
           "borderColor": "oklch(0.71963 0.15821 125.456)",
           "color": "oklch(0.88837 0.16324 123.959)",
@@ -640,6 +608,38 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
           "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.22), inset 0 1px 1px oklch(1 0 0 / 0.35), 0 1px 1px oklch(0 0 0 / 0.12)",
         },
       },
+      "secondary": {
+        "face": {
+          "borderColor": "oklch(0 0 0 / 0.5)",
+          "color": "oklch(0.32935 0.01092 271.072)",
+          "effect": null,
+          "ink": "oklch(0.95193 0.00289 264.542)",
+          "kind": "surface",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "oklch(0.32935 0.01092 271.072)",
+            "borderColor": "oklch(0 0 0 / 0.5)",
+            "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
+          },
+          "surface": {
+            "effect": null,
+            "ink": "oklch(0.95193 0.00289 264.542)",
+            "material": null,
+            "platformProps": {},
+            "role": "raised",
+            "style": {
+              "backgroundColor": "oklch(0.32935 0.01092 271.072)",
+              "borderColor": "oklch(0 0 0 / 0.5)",
+              "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
+            },
+          },
+        },
+        "style": {
+          "backgroundColor": "oklch(0.32935 0.01092 271.072)",
+          "borderColor": "oklch(0.32447 0.01141 264.404)",
+          "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
+        },
+      },
       "shadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
     },
     "choice": {
@@ -658,7 +658,7 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
         "width": 1,
       },
       "face": "color-mix(in srgb, oklch(0.3556 0.01115 264.424) 30%, transparent)",
-      "radioCheckedStyle": {
+      "radioStyle": {
         "backgroundColor": "oklch(0.88837 0.16324 123.959)",
         "backgroundImage": "linear-gradient(180deg, oklch(0.88348 0.15928 123.937) 0%, oklch(0.83973 0.16469 124.137) 100%)",
         "borderColor": "oklch(0.71963 0.15821 125.456)",
@@ -713,12 +713,12 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       "bottomColor": "oklch(0.3556 0.01115 264.424)",
       "bottomRadius": 8,
       "edges": "all",
-      "focusGround": null,
+      "face": "oklch(0.21297 0.01273 264.257)",
+      "focusFace": null,
       "focusLine": false,
       "focusUsesRing": false,
       "focusWidth": 3,
-      "ground": "oklch(0.21297 0.01273 264.257)",
-      "hoverGround": null,
+      "hoverFace": null,
       "radius": 8,
       "shadow": "inset 0 1px 1px oklch(0 0 0 / 0.2)",
       "sideClass": "border-[color:oklch(0.3556_0.01115_264.424)]",
@@ -749,6 +749,11 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
     "slider": {
       "band": 20,
       "hasThumbEdge": true,
+      "height": 6,
+      "thumbDraggingFace": null,
+      "thumbDraggingHeight": 16,
+      "thumbDraggingOpacity": 1,
+      "thumbDraggingWidth": 16,
       "thumbEdgeColor": "oklch(0.8324 0.00597 264.528)",
       "thumbFace": {
         "color": "oklch(0.92199 0.00419 271.367)",
@@ -761,10 +766,6 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
         "surface": null,
       },
       "thumbHeight": 14,
-      "thumbPressedBackground": null,
-      "thumbPressedHeight": 16,
-      "thumbPressedOpacity": 1,
-      "thumbPressedWidth": 16,
       "thumbShadow": "0 1px 1px oklch(0 0 0 / 0.12)",
       "thumbStyle": {
         "backgroundColor": "oklch(0.92199 0.00419 271.367)",
@@ -773,7 +774,6 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
         "boxShadow": "0 1px 1px oklch(0 0 0 / 0.12)",
       },
       "thumbWidth": 14,
-      "track": 6,
     },
     "spinner": {
       "trackOpacity": 0.25,
@@ -856,9 +856,9 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       "thumbHoverWidth": 16,
       "thumbOnHeight": 16,
       "thumbOnWidth": 16,
-      "thumbPressedHeight": 18,
-      "thumbPressedOpacity": 1,
-      "thumbPressedWidth": 18,
+      "thumbPressHeight": 18,
+      "thumbPressOpacity": 1,
+      "thumbPressWidth": 18,
       "thumbSmallHeight": 12,
       "thumbSmallWidth": 12,
       "thumbStyle": {
@@ -1074,7 +1074,7 @@ exports[`resolved looks stay put shadcn light 1`] = `
       "field": {
         "corner": 6,
         "edge": null,
-        "ground": "oklch(0.97 0 0)",
+        "face": "oklch(0.97 0 0)",
       },
     },
     "button": {
@@ -1105,6 +1105,24 @@ exports[`resolved looks stay put shadcn light 1`] = `
         "resolvedFace": null,
       },
       "outlineEdge": "oklch(0.922 0 0)",
+      "pressed": {
+        "face": {
+          "color": "oklch(0.97 0 0)",
+          "effect": null,
+          "kind": "color",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "oklch(0.97 0 0)",
+          },
+          "surface": null,
+        },
+        "ink": "oklch(0.145 0 0)",
+        "style": {
+          "backgroundColor": "oklch(0.97 0 0)",
+          "borderColor": "transparent",
+          "boxShadow": "none",
+        },
+      },
       "secondary": {
         "face": {
           "borderColor": "transparent",
@@ -1137,24 +1155,6 @@ exports[`resolved looks stay put shadcn light 1`] = `
           "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
         },
       },
-      "selected": {
-        "face": {
-          "color": "oklch(0.97 0 0)",
-          "effect": null,
-          "kind": "color",
-          "platformProps": {},
-          "style": {
-            "backgroundColor": "oklch(0.97 0 0)",
-          },
-          "surface": null,
-        },
-        "ink": "oklch(0.145 0 0)",
-        "style": {
-          "backgroundColor": "oklch(0.97 0 0)",
-          "borderColor": "transparent",
-          "boxShadow": "none",
-        },
-      },
       "shadow": "0 1px 2px oklch(0 0 0 / 0.05)",
     },
     "choice": {
@@ -1172,7 +1172,7 @@ exports[`resolved looks stay put shadcn light 1`] = `
         "width": 1,
       },
       "face": "oklch(1 0 0)",
-      "radioCheckedStyle": null,
+      "radioStyle": null,
       "shadow": "none",
       "size": 16,
     },
@@ -1222,12 +1222,12 @@ exports[`resolved looks stay put shadcn light 1`] = `
       "bottomColor": "oklch(0.922 0 0)",
       "bottomRadius": 8,
       "edges": "all",
-      "focusGround": null,
+      "face": "oklch(1 0 0)",
+      "focusFace": null,
       "focusLine": false,
       "focusUsesRing": true,
       "focusWidth": 3,
-      "ground": "oklch(1 0 0)",
-      "hoverGround": null,
+      "hoverFace": null,
       "radius": 8,
       "shadow": "none",
       "sideClass": "border-[color:oklch(0.922_0_0)]",
@@ -1258,6 +1258,11 @@ exports[`resolved looks stay put shadcn light 1`] = `
     "slider": {
       "band": 20,
       "hasThumbEdge": true,
+      "height": 6,
+      "thumbDraggingFace": null,
+      "thumbDraggingHeight": 16,
+      "thumbDraggingOpacity": 1,
+      "thumbDraggingWidth": 16,
       "thumbEdgeColor": "oklch(0.205 0 0)",
       "thumbFace": {
         "color": "oklch(1 0 0)",
@@ -1270,10 +1275,6 @@ exports[`resolved looks stay put shadcn light 1`] = `
         "surface": null,
       },
       "thumbHeight": 16,
-      "thumbPressedBackground": null,
-      "thumbPressedHeight": 16,
-      "thumbPressedOpacity": 1,
-      "thumbPressedWidth": 16,
       "thumbShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
       "thumbStyle": {
         "backgroundColor": "oklch(1 0 0)",
@@ -1281,7 +1282,6 @@ exports[`resolved looks stay put shadcn light 1`] = `
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
       },
       "thumbWidth": 16,
-      "track": 6,
     },
     "spinner": {
       "trackOpacity": 0.25,
@@ -1364,9 +1364,9 @@ exports[`resolved looks stay put shadcn light 1`] = `
       "thumbHoverWidth": 16,
       "thumbOnHeight": 16,
       "thumbOnWidth": 16,
-      "thumbPressedHeight": 16,
-      "thumbPressedOpacity": 1,
-      "thumbPressedWidth": 16,
+      "thumbPressHeight": 16,
+      "thumbPressOpacity": 1,
+      "thumbPressWidth": 16,
       "thumbSmallHeight": 12,
       "thumbSmallWidth": 12,
       "thumbStyle": {
@@ -1578,7 +1578,7 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       "field": {
         "corner": 6,
         "edge": null,
-        "ground": "oklch(0.269 0 0)",
+        "face": "oklch(0.269 0 0)",
       },
     },
     "button": {
@@ -1609,6 +1609,24 @@ exports[`resolved looks stay put shadcn dark 1`] = `
         "resolvedFace": null,
       },
       "outlineEdge": "oklch(1 0 0 / 0.1)",
+      "pressed": {
+        "face": {
+          "color": "oklch(0.269 0 0)",
+          "effect": null,
+          "kind": "color",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "oklch(0.269 0 0)",
+          },
+          "surface": null,
+        },
+        "ink": "oklch(0.985 0 0)",
+        "style": {
+          "backgroundColor": "oklch(0.269 0 0)",
+          "borderColor": "transparent",
+          "boxShadow": "none",
+        },
+      },
       "secondary": {
         "face": {
           "borderColor": "transparent",
@@ -1641,24 +1659,6 @@ exports[`resolved looks stay put shadcn dark 1`] = `
           "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
         },
       },
-      "selected": {
-        "face": {
-          "color": "oklch(0.269 0 0)",
-          "effect": null,
-          "kind": "color",
-          "platformProps": {},
-          "style": {
-            "backgroundColor": "oklch(0.269 0 0)",
-          },
-          "surface": null,
-        },
-        "ink": "oklch(0.985 0 0)",
-        "style": {
-          "backgroundColor": "oklch(0.269 0 0)",
-          "borderColor": "transparent",
-          "boxShadow": "none",
-        },
-      },
       "shadow": "0 1px 2px oklch(0 0 0 / 0.05)",
     },
     "choice": {
@@ -1676,7 +1676,7 @@ exports[`resolved looks stay put shadcn dark 1`] = `
         "width": 1,
       },
       "face": "color-mix(in srgb, oklch(1 0 0 / 0.15) 30%, transparent)",
-      "radioCheckedStyle": null,
+      "radioStyle": null,
       "shadow": "none",
       "size": 16,
     },
@@ -1726,12 +1726,12 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       "bottomColor": "oklch(1 0 0 / 0.15)",
       "bottomRadius": 8,
       "edges": "all",
-      "focusGround": null,
+      "face": "color-mix(in srgb, oklch(1 0 0 / 0.15) 30%, transparent)",
+      "focusFace": null,
       "focusLine": false,
       "focusUsesRing": true,
       "focusWidth": 3,
-      "ground": "color-mix(in srgb, oklch(1 0 0 / 0.15) 30%, transparent)",
-      "hoverGround": null,
+      "hoverFace": null,
       "radius": 8,
       "shadow": "none",
       "sideClass": "border-[color:oklch(1_0_0_/_0.15)]",
@@ -1762,6 +1762,11 @@ exports[`resolved looks stay put shadcn dark 1`] = `
     "slider": {
       "band": 20,
       "hasThumbEdge": true,
+      "height": 6,
+      "thumbDraggingFace": null,
+      "thumbDraggingHeight": 16,
+      "thumbDraggingOpacity": 1,
+      "thumbDraggingWidth": 16,
       "thumbEdgeColor": "oklch(0.922 0 0)",
       "thumbFace": {
         "color": "oklch(0.985 0 0)",
@@ -1774,10 +1779,6 @@ exports[`resolved looks stay put shadcn dark 1`] = `
         "surface": null,
       },
       "thumbHeight": 16,
-      "thumbPressedBackground": null,
-      "thumbPressedHeight": 16,
-      "thumbPressedOpacity": 1,
-      "thumbPressedWidth": 16,
       "thumbShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
       "thumbStyle": {
         "backgroundColor": "oklch(0.985 0 0)",
@@ -1785,7 +1786,6 @@ exports[`resolved looks stay put shadcn dark 1`] = `
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
       },
       "thumbWidth": 16,
-      "track": 6,
     },
     "spinner": {
       "trackOpacity": 0.25,
@@ -1868,9 +1868,9 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       "thumbHoverWidth": 16,
       "thumbOnHeight": 16,
       "thumbOnWidth": 16,
-      "thumbPressedHeight": 16,
-      "thumbPressedOpacity": 1,
-      "thumbPressedWidth": 16,
+      "thumbPressHeight": 16,
+      "thumbPressOpacity": 1,
+      "thumbPressWidth": 16,
       "thumbSmallHeight": 12,
       "thumbSmallWidth": 12,
       "thumbStyle": {
@@ -2082,7 +2082,7 @@ exports[`resolved looks stay put apple light 1`] = `
       "field": {
         "corner": 999,
         "edge": null,
-        "ground": "oklch(0.93459 0.00268 286.348)",
+        "face": "oklch(0.93459 0.00268 286.348)",
       },
     },
     "button": {
@@ -2112,24 +2112,7 @@ exports[`resolved looks stay put apple light 1`] = `
         "resolvedFace": null,
       },
       "outlineEdge": "oklch(0.89478 0.00135 286.373)",
-      "secondary": {
-        "face": {
-          "color": "oklch(0.95241 0.00133 286.375)",
-          "effect": null,
-          "kind": "color",
-          "platformProps": {},
-          "style": {
-            "backgroundColor": "oklch(0.95241 0.00133 286.375)",
-          },
-          "surface": null,
-        },
-        "style": {
-          "backgroundColor": "oklch(0.95241 0.00133 286.375)",
-          "borderColor": "transparent",
-          "boxShadow": "none",
-        },
-      },
-      "selected": {
+      "pressed": {
         "face": {
           "color": "oklch(0.60276 0.21771 257.424)",
           "effect": null,
@@ -2143,6 +2126,23 @@ exports[`resolved looks stay put apple light 1`] = `
         "ink": "oklch(1 0 0)",
         "style": {
           "backgroundColor": "oklch(0.60276 0.21771 257.424)",
+          "borderColor": "transparent",
+          "boxShadow": "none",
+        },
+      },
+      "secondary": {
+        "face": {
+          "color": "oklch(0.95241 0.00133 286.375)",
+          "effect": null,
+          "kind": "color",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "oklch(0.95241 0.00133 286.375)",
+          },
+          "surface": null,
+        },
+        "style": {
+          "backgroundColor": "oklch(0.95241 0.00133 286.375)",
           "borderColor": "transparent",
           "boxShadow": "none",
         },
@@ -2164,7 +2164,7 @@ exports[`resolved looks stay put apple light 1`] = `
         "width": 0,
       },
       "face": "oklch(0.93459 0.00268 286.348)",
-      "radioCheckedStyle": {
+      "radioStyle": {
         "backgroundColor": "oklch(0.60276 0.21771 257.424)",
         "borderColor": "transparent",
         "boxShadow": "none",
@@ -2218,12 +2218,12 @@ exports[`resolved looks stay put apple light 1`] = `
       "bottomColor": "oklch(0.89478 0.00135 286.373)",
       "bottomRadius": 8,
       "edges": "all",
-      "focusGround": null,
+      "face": "oklch(1 0 0)",
+      "focusFace": null,
       "focusLine": false,
       "focusUsesRing": true,
       "focusWidth": 3,
-      "ground": "oklch(1 0 0)",
-      "hoverGround": null,
+      "hoverFace": null,
       "radius": 8,
       "shadow": "none",
       "sideClass": "border-[color:oklch(0.89478_0.00135_286.373)]",
@@ -2254,6 +2254,11 @@ exports[`resolved looks stay put apple light 1`] = `
     "slider": {
       "band": 24,
       "hasThumbEdge": true,
+      "height": 4,
+      "thumbDraggingFace": null,
+      "thumbDraggingHeight": 21,
+      "thumbDraggingOpacity": 0.5,
+      "thumbDraggingWidth": 27,
       "thumbEdgeColor": "oklch(0.89478 0.00135 286.373)",
       "thumbFace": {
         "color": "oklch(1 0 0)",
@@ -2266,10 +2271,6 @@ exports[`resolved looks stay put apple light 1`] = `
         "surface": null,
       },
       "thumbHeight": 16,
-      "thumbPressedBackground": null,
-      "thumbPressedHeight": 21,
-      "thumbPressedOpacity": 0.5,
-      "thumbPressedWidth": 27,
       "thumbShadow": "0 1px 2px oklch(0 0 0 / 0.12)",
       "thumbStyle": {
         "backgroundColor": "oklch(1 0 0)",
@@ -2277,7 +2278,6 @@ exports[`resolved looks stay put apple light 1`] = `
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.12)",
       },
       "thumbWidth": 20,
-      "track": 4,
     },
     "spinner": {
       "trackOpacity": 0,
@@ -2360,9 +2360,9 @@ exports[`resolved looks stay put apple light 1`] = `
       "thumbHoverWidth": 31,
       "thumbOnHeight": 20,
       "thumbOnWidth": 31,
-      "thumbPressedHeight": 27,
-      "thumbPressedOpacity": 0.5,
-      "thumbPressedWidth": 41,
+      "thumbPressHeight": 27,
+      "thumbPressOpacity": 0.5,
+      "thumbPressWidth": 41,
       "thumbSmallHeight": 14,
       "thumbSmallWidth": 23,
       "thumbStyle": {
@@ -2871,7 +2871,7 @@ exports[`resolved looks stay put apple dark 1`] = `
       "field": {
         "corner": 999,
         "edge": null,
-        "ground": "oklch(0.31868 0.00703 285.994)",
+        "face": "oklch(0.31868 0.00703 285.994)",
       },
     },
     "button": {
@@ -2901,24 +2901,7 @@ exports[`resolved looks stay put apple dark 1`] = `
         "resolvedFace": null,
       },
       "outlineEdge": "oklch(0.3301 0.00522 286.11)",
-      "secondary": {
-        "face": {
-          "color": "oklch(0.31868 0.00703 285.994)",
-          "effect": null,
-          "kind": "color",
-          "platformProps": {},
-          "style": {
-            "backgroundColor": "oklch(0.31868 0.00703 285.994)",
-          },
-          "surface": null,
-        },
-        "style": {
-          "backgroundColor": "oklch(0.31868 0.00703 285.994)",
-          "borderColor": "transparent",
-          "boxShadow": "none",
-        },
-      },
-      "selected": {
+      "pressed": {
         "face": {
           "color": "oklch(0.62425 0.20558 255.486)",
           "effect": null,
@@ -2932,6 +2915,23 @@ exports[`resolved looks stay put apple dark 1`] = `
         "ink": "oklch(1 0 0)",
         "style": {
           "backgroundColor": "oklch(0.62425 0.20558 255.486)",
+          "borderColor": "transparent",
+          "boxShadow": "none",
+        },
+      },
+      "secondary": {
+        "face": {
+          "color": "oklch(0.31868 0.00703 285.994)",
+          "effect": null,
+          "kind": "color",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "oklch(0.31868 0.00703 285.994)",
+          },
+          "surface": null,
+        },
+        "style": {
+          "backgroundColor": "oklch(0.31868 0.00703 285.994)",
           "borderColor": "transparent",
           "boxShadow": "none",
         },
@@ -2953,7 +2953,7 @@ exports[`resolved looks stay put apple dark 1`] = `
         "width": 0,
       },
       "face": "oklch(0.31868 0.00703 285.994)",
-      "radioCheckedStyle": {
+      "radioStyle": {
         "backgroundColor": "oklch(0.62425 0.20558 255.486)",
         "borderColor": "transparent",
         "boxShadow": "none",
@@ -3007,12 +3007,12 @@ exports[`resolved looks stay put apple dark 1`] = `
       "bottomColor": "oklch(0.36496 0.00509 286.145)",
       "bottomRadius": 8,
       "edges": "all",
-      "focusGround": null,
+      "face": "oklch(0.31868 0.00703 285.994)",
+      "focusFace": null,
       "focusLine": false,
       "focusUsesRing": true,
       "focusWidth": 3,
-      "ground": "oklch(0.31868 0.00703 285.994)",
-      "hoverGround": null,
+      "hoverFace": null,
       "radius": 8,
       "shadow": "none",
       "sideClass": "border-[color:oklch(0.36496_0.00509_286.145)]",
@@ -3043,6 +3043,11 @@ exports[`resolved looks stay put apple dark 1`] = `
     "slider": {
       "band": 24,
       "hasThumbEdge": true,
+      "height": 4,
+      "thumbDraggingFace": null,
+      "thumbDraggingHeight": 21,
+      "thumbDraggingOpacity": 0.5,
+      "thumbDraggingWidth": 27,
       "thumbEdgeColor": "oklch(0.3301 0.00522 286.11)",
       "thumbFace": {
         "color": "oklch(1 0 0)",
@@ -3055,10 +3060,6 @@ exports[`resolved looks stay put apple dark 1`] = `
         "surface": null,
       },
       "thumbHeight": 16,
-      "thumbPressedBackground": null,
-      "thumbPressedHeight": 21,
-      "thumbPressedOpacity": 0.5,
-      "thumbPressedWidth": 27,
       "thumbShadow": "0 1px 2px oklch(0 0 0 / 0.2)",
       "thumbStyle": {
         "backgroundColor": "oklch(1 0 0)",
@@ -3066,7 +3067,6 @@ exports[`resolved looks stay put apple dark 1`] = `
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.2)",
       },
       "thumbWidth": 20,
-      "track": 4,
     },
     "spinner": {
       "trackOpacity": 0,
@@ -3149,9 +3149,9 @@ exports[`resolved looks stay put apple dark 1`] = `
       "thumbHoverWidth": 31,
       "thumbOnHeight": 20,
       "thumbOnWidth": 31,
-      "thumbPressedHeight": 27,
-      "thumbPressedOpacity": 0.5,
-      "thumbPressedWidth": 41,
+      "thumbPressHeight": 27,
+      "thumbPressOpacity": 0.5,
+      "thumbPressWidth": 41,
       "thumbSmallHeight": 14,
       "thumbSmallWidth": 23,
       "thumbStyle": {
@@ -3660,7 +3660,7 @@ exports[`resolved looks stay put winui light 1`] = `
       "field": {
         "corner": 4,
         "edge": null,
-        "ground": "oklch(0.94912 0 0)",
+        "face": "oklch(0.94912 0 0)",
       },
     },
     "button": {
@@ -3701,25 +3701,7 @@ exports[`resolved looks stay put winui light 1`] = `
         },
       },
       "outlineEdge": "oklch(0 0 0 / 0.059)",
-      "secondary": {
-        "face": {
-          "color": "oklch(1 0 0 / 0.702)",
-          "effect": null,
-          "kind": "color",
-          "platformProps": {},
-          "style": {
-            "backgroundColor": "oklch(1 0 0 / 0.702)",
-          },
-          "surface": null,
-        },
-        "style": {
-          "backgroundColor": "oklch(1 0 0 / 0.702)",
-          "borderBottomColor": "oklch(0 0 0 / 0.161)",
-          "borderColor": "oklch(0 0 0 / 0.059)",
-          "boxShadow": "none",
-        },
-      },
-      "selected": {
+      "pressed": {
         "face": {
           "borderColor": "oklch(0.52768 0.14982 252.341)",
           "color": "oklch(0.49147 0.15959 254.594)",
@@ -3755,6 +3737,24 @@ exports[`resolved looks stay put winui light 1`] = `
           "boxShadow": "none",
         },
       },
+      "secondary": {
+        "face": {
+          "color": "oklch(1 0 0 / 0.702)",
+          "effect": null,
+          "kind": "color",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "oklch(1 0 0 / 0.702)",
+          },
+          "surface": null,
+        },
+        "style": {
+          "backgroundColor": "oklch(1 0 0 / 0.702)",
+          "borderBottomColor": "oklch(0 0 0 / 0.161)",
+          "borderColor": "oklch(0 0 0 / 0.059)",
+          "boxShadow": "none",
+        },
+      },
       "shadow": "none",
     },
     "choice": {
@@ -3770,7 +3770,7 @@ exports[`resolved looks stay put winui light 1`] = `
         "width": 1,
       },
       "face": "oklch(0.94611 0 0)",
-      "radioCheckedStyle": {
+      "radioStyle": {
         "backgroundColor": "oklch(0.49147 0.15959 254.594)",
       },
       "shadow": "none",
@@ -3825,12 +3825,12 @@ exports[`resolved looks stay put winui light 1`] = `
       "bottomColor": "oklch(0.62006 0 0)",
       "bottomRadius": 4,
       "edges": "all",
-      "focusGround": "oklch(1 0 0)",
+      "face": "oklch(1 0 0 / 0.702)",
+      "focusFace": "oklch(1 0 0)",
       "focusLine": true,
       "focusUsesRing": false,
       "focusWidth": 2,
-      "ground": "oklch(1 0 0 / 0.702)",
-      "hoverGround": "oklch(0.98211 0 0 / 0.502)",
+      "hoverFace": "oklch(0.98211 0 0 / 0.502)",
       "radius": 4,
       "shadow": "none",
       "sideClass": "border-[color:oklch(0.89_0_0)]",
@@ -3861,6 +3861,11 @@ exports[`resolved looks stay put winui light 1`] = `
     "slider": {
       "band": 32,
       "hasThumbEdge": true,
+      "height": 4,
+      "thumbDraggingFace": null,
+      "thumbDraggingHeight": 20,
+      "thumbDraggingOpacity": 1,
+      "thumbDraggingWidth": 20,
       "thumbEdgeColor": "oklch(0 0 0 / 0.059)",
       "thumbFace": {
         "color": "oklch(1 0 0)",
@@ -3873,10 +3878,6 @@ exports[`resolved looks stay put winui light 1`] = `
         "surface": null,
       },
       "thumbHeight": 20,
-      "thumbPressedBackground": null,
-      "thumbPressedHeight": 20,
-      "thumbPressedOpacity": 1,
-      "thumbPressedWidth": 20,
       "thumbShadow": "none",
       "thumbStyle": {
         "backgroundColor": "oklch(1 0 0)",
@@ -3884,7 +3885,6 @@ exports[`resolved looks stay put winui light 1`] = `
         "boxShadow": "none",
       },
       "thumbWidth": 20,
-      "track": 4,
     },
     "spinner": {
       "trackOpacity": 0,
@@ -3967,9 +3967,9 @@ exports[`resolved looks stay put winui light 1`] = `
       "thumbHoverWidth": 14,
       "thumbOnHeight": 12,
       "thumbOnWidth": 12,
-      "thumbPressedHeight": 14,
-      "thumbPressedOpacity": 1,
-      "thumbPressedWidth": 17,
+      "thumbPressHeight": 14,
+      "thumbPressOpacity": 1,
+      "thumbPressWidth": 17,
       "thumbSmallHeight": 10,
       "thumbSmallWidth": 10,
       "thumbStyle": {
@@ -4394,7 +4394,7 @@ exports[`resolved looks stay put winui dark 1`] = `
       "field": {
         "corner": 4,
         "edge": null,
-        "ground": "oklch(0.22645 0 0)",
+        "face": "oklch(0.22645 0 0)",
       },
     },
     "button": {
@@ -4435,25 +4435,7 @@ exports[`resolved looks stay put winui dark 1`] = `
         },
       },
       "outlineEdge": "oklch(1 0 0 / 0.071)",
-      "secondary": {
-        "face": {
-          "color": "oklch(1 0 0 / 0.059)",
-          "effect": null,
-          "kind": "color",
-          "platformProps": {},
-          "style": {
-            "backgroundColor": "oklch(1 0 0 / 0.059)",
-          },
-          "surface": null,
-        },
-        "style": {
-          "backgroundColor": "oklch(1 0 0 / 0.059)",
-          "borderColor": "oklch(1 0 0 / 0.071)",
-          "borderTopColor": "oklch(1 0 0 / 0.094)",
-          "boxShadow": "none",
-        },
-      },
-      "selected": {
+      "pressed": {
         "face": {
           "borderColor": "oklch(0.81732 0.11439 230)",
           "color": "oklch(0.80403 0.12199 230.822)",
@@ -4489,6 +4471,24 @@ exports[`resolved looks stay put winui dark 1`] = `
           "boxShadow": "none",
         },
       },
+      "secondary": {
+        "face": {
+          "color": "oklch(1 0 0 / 0.059)",
+          "effect": null,
+          "kind": "color",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "oklch(1 0 0 / 0.059)",
+          },
+          "surface": null,
+        },
+        "style": {
+          "backgroundColor": "oklch(1 0 0 / 0.059)",
+          "borderColor": "oklch(1 0 0 / 0.071)",
+          "borderTopColor": "oklch(1 0 0 / 0.094)",
+          "boxShadow": "none",
+        },
+      },
       "shadow": "none",
     },
     "choice": {
@@ -4504,7 +4504,7 @@ exports[`resolved looks stay put winui dark 1`] = `
         "width": 1,
       },
       "face": "oklch(0.23075 0 0)",
-      "radioCheckedStyle": {
+      "radioStyle": {
         "backgroundColor": "oklch(0.80403 0.12199 230.822)",
       },
       "shadow": "none",
@@ -4559,12 +4559,12 @@ exports[`resolved looks stay put winui dark 1`] = `
       "bottomColor": "oklch(0.68622 0 0)",
       "bottomRadius": 4,
       "edges": "all",
-      "focusGround": "oklch(0.235 0 0 / 0.702)",
+      "face": "oklch(1 0 0 / 0.059)",
+      "focusFace": "oklch(0.235 0 0 / 0.702)",
       "focusLine": true,
       "focusUsesRing": false,
       "focusWidth": 2,
-      "ground": "oklch(1 0 0 / 0.059)",
-      "hoverGround": "oklch(1 0 0 / 0.082)",
+      "hoverFace": "oklch(1 0 0 / 0.082)",
       "radius": 4,
       "shadow": "none",
       "sideClass": "border-[color:oklch(0.36_0_0)]",
@@ -4595,6 +4595,11 @@ exports[`resolved looks stay put winui dark 1`] = `
     "slider": {
       "band": 32,
       "hasThumbEdge": true,
+      "height": 4,
+      "thumbDraggingFace": null,
+      "thumbDraggingHeight": 20,
+      "thumbDraggingOpacity": 1,
+      "thumbDraggingWidth": 20,
       "thumbEdgeColor": "oklch(1 0 0 / 0.071)",
       "thumbFace": {
         "color": "oklch(0.39042 0 0)",
@@ -4607,10 +4612,6 @@ exports[`resolved looks stay put winui dark 1`] = `
         "surface": null,
       },
       "thumbHeight": 20,
-      "thumbPressedBackground": null,
-      "thumbPressedHeight": 20,
-      "thumbPressedOpacity": 1,
-      "thumbPressedWidth": 20,
       "thumbShadow": "none",
       "thumbStyle": {
         "backgroundColor": "oklch(0.39042 0 0)",
@@ -4618,7 +4619,6 @@ exports[`resolved looks stay put winui dark 1`] = `
         "boxShadow": "none",
       },
       "thumbWidth": 20,
-      "track": 4,
     },
     "spinner": {
       "trackOpacity": 0,
@@ -4701,9 +4701,9 @@ exports[`resolved looks stay put winui dark 1`] = `
       "thumbHoverWidth": 14,
       "thumbOnHeight": 12,
       "thumbOnWidth": 12,
-      "thumbPressedHeight": 14,
-      "thumbPressedOpacity": 1,
-      "thumbPressedWidth": 17,
+      "thumbPressHeight": 14,
+      "thumbPressOpacity": 1,
+      "thumbPressWidth": 17,
       "thumbSmallHeight": 10,
       "thumbSmallWidth": 10,
       "thumbStyle": {
@@ -5128,7 +5128,7 @@ exports[`resolved looks stay put material light 1`] = `
       "field": {
         "corner": 8,
         "edge": "oklch(0.82875 0.01776 308.223)",
-        "ground": null,
+        "face": null,
       },
     },
     "button": {
@@ -5158,24 +5158,7 @@ exports[`resolved looks stay put material light 1`] = `
         "resolvedFace": null,
       },
       "outlineEdge": "oklch(0.56675 0.01627 308.142)",
-      "secondary": {
-        "face": {
-          "color": "oklch(0.91633 0.03651 303.106)",
-          "effect": null,
-          "kind": "color",
-          "platformProps": {},
-          "style": {
-            "backgroundColor": "oklch(0.91633 0.03651 303.106)",
-          },
-          "surface": null,
-        },
-        "style": {
-          "backgroundColor": "oklch(0.91633 0.03651 303.106)",
-          "borderColor": "transparent",
-          "boxShadow": "none",
-        },
-      },
-      "selected": {
+      "pressed": {
         "face": {
           "borderColor": "transparent",
           "color": "oklch(0.49552 0.13046 293.709)",
@@ -5208,6 +5191,23 @@ exports[`resolved looks stay put material light 1`] = `
           "boxShadow": "none",
         },
       },
+      "secondary": {
+        "face": {
+          "color": "oklch(0.91633 0.03651 303.106)",
+          "effect": null,
+          "kind": "color",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "oklch(0.91633 0.03651 303.106)",
+          },
+          "surface": null,
+        },
+        "style": {
+          "backgroundColor": "oklch(0.91633 0.03651 303.106)",
+          "borderColor": "transparent",
+          "boxShadow": "none",
+        },
+      },
       "shadow": "none",
     },
     "choice": {
@@ -5223,7 +5223,7 @@ exports[`resolved looks stay put material light 1`] = `
         "width": 2,
       },
       "face": null,
-      "radioCheckedStyle": null,
+      "radioStyle": null,
       "shadow": "none",
       "size": 20,
     },
@@ -5273,12 +5273,12 @@ exports[`resolved looks stay put material light 1`] = `
       "bottomColor": "oklch(0.39805 0.01736 303.721)",
       "bottomRadius": 0,
       "edges": "bottom",
-      "focusGround": null,
+      "face": "oklch(0.91401 0.01366 314.754)",
+      "focusFace": null,
       "focusLine": true,
       "focusUsesRing": false,
       "focusWidth": 2,
-      "ground": "oklch(0.91401 0.01366 314.754)",
-      "hoverGround": null,
+      "hoverFace": null,
       "radius": 4,
       "shadow": "none",
       "sideClass": "border-transparent",
@@ -5309,6 +5309,11 @@ exports[`resolved looks stay put material light 1`] = `
     "slider": {
       "band": 20,
       "hasThumbEdge": false,
+      "height": 4,
+      "thumbDraggingFace": null,
+      "thumbDraggingHeight": 16,
+      "thumbDraggingOpacity": 1,
+      "thumbDraggingWidth": 16,
       "thumbEdgeColor": "transparent",
       "thumbFace": {
         "color": "oklch(0.49552 0.13046 293.709)",
@@ -5321,10 +5326,6 @@ exports[`resolved looks stay put material light 1`] = `
         "surface": null,
       },
       "thumbHeight": 16,
-      "thumbPressedBackground": null,
-      "thumbPressedHeight": 16,
-      "thumbPressedOpacity": 1,
-      "thumbPressedWidth": 16,
       "thumbShadow": "none",
       "thumbStyle": {
         "backgroundColor": "oklch(0.49552 0.13046 293.709)",
@@ -5332,7 +5333,6 @@ exports[`resolved looks stay put material light 1`] = `
         "boxShadow": "none",
       },
       "thumbWidth": 16,
-      "track": 4,
     },
     "spinner": {
       "trackOpacity": 0,
@@ -5415,9 +5415,9 @@ exports[`resolved looks stay put material light 1`] = `
       "thumbHoverWidth": 16,
       "thumbOnHeight": 20,
       "thumbOnWidth": 20,
-      "thumbPressedHeight": 22,
-      "thumbPressedOpacity": 1,
-      "thumbPressedWidth": 22,
+      "thumbPressHeight": 22,
+      "thumbPressOpacity": 1,
+      "thumbPressWidth": 22,
       "thumbSmallHeight": 12,
       "thumbSmallWidth": 12,
       "thumbStyle": {
@@ -5658,7 +5658,7 @@ exports[`resolved looks stay put material dark 1`] = `
       "field": {
         "corner": 8,
         "edge": "oklch(0.39805 0.01736 303.721)",
-        "ground": null,
+        "face": null,
       },
     },
     "button": {
@@ -5688,24 +5688,7 @@ exports[`resolved looks stay put material dark 1`] = `
         "resolvedFace": null,
       },
       "outlineEdge": "oklch(0.65664 0.01531 304.011)",
-      "secondary": {
-        "face": {
-          "color": "oklch(0.40052 0.034 298.591)",
-          "effect": null,
-          "kind": "color",
-          "platformProps": {},
-          "style": {
-            "backgroundColor": "oklch(0.40052 0.034 298.591)",
-          },
-          "surface": null,
-        },
-        "style": {
-          "backgroundColor": "oklch(0.40052 0.034 298.591)",
-          "borderColor": "transparent",
-          "boxShadow": "none",
-        },
-      },
-      "selected": {
+      "pressed": {
         "face": {
           "borderColor": "transparent",
           "color": "oklch(0.83493 0.09457 298.018)",
@@ -5738,6 +5721,23 @@ exports[`resolved looks stay put material dark 1`] = `
           "boxShadow": "none",
         },
       },
+      "secondary": {
+        "face": {
+          "color": "oklch(0.40052 0.034 298.591)",
+          "effect": null,
+          "kind": "color",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "oklch(0.40052 0.034 298.591)",
+          },
+          "surface": null,
+        },
+        "style": {
+          "backgroundColor": "oklch(0.40052 0.034 298.591)",
+          "borderColor": "transparent",
+          "boxShadow": "none",
+        },
+      },
       "shadow": "none",
     },
     "choice": {
@@ -5753,7 +5753,7 @@ exports[`resolved looks stay put material dark 1`] = `
         "width": 2,
       },
       "face": null,
-      "radioCheckedStyle": null,
+      "radioStyle": null,
       "shadow": "none",
       "size": 20,
     },
@@ -5803,12 +5803,12 @@ exports[`resolved looks stay put material dark 1`] = `
       "bottomColor": "oklch(0.82875 0.01776 308.223)",
       "bottomRadius": 0,
       "edges": "bottom",
-      "focusGround": null,
+      "face": "oklch(0.32979 0.01247 298.761)",
+      "focusFace": null,
       "focusLine": true,
       "focusUsesRing": false,
       "focusWidth": 2,
-      "ground": "oklch(0.32979 0.01247 298.761)",
-      "hoverGround": null,
+      "hoverFace": null,
       "radius": 4,
       "shadow": "none",
       "sideClass": "border-transparent",
@@ -5839,6 +5839,11 @@ exports[`resolved looks stay put material dark 1`] = `
     "slider": {
       "band": 20,
       "hasThumbEdge": false,
+      "height": 4,
+      "thumbDraggingFace": null,
+      "thumbDraggingHeight": 16,
+      "thumbDraggingOpacity": 1,
+      "thumbDraggingWidth": 16,
       "thumbEdgeColor": "transparent",
       "thumbFace": {
         "color": "oklch(0.83493 0.09457 298.018)",
@@ -5851,10 +5856,6 @@ exports[`resolved looks stay put material dark 1`] = `
         "surface": null,
       },
       "thumbHeight": 16,
-      "thumbPressedBackground": null,
-      "thumbPressedHeight": 16,
-      "thumbPressedOpacity": 1,
-      "thumbPressedWidth": 16,
       "thumbShadow": "none",
       "thumbStyle": {
         "backgroundColor": "oklch(0.83493 0.09457 298.018)",
@@ -5862,7 +5863,6 @@ exports[`resolved looks stay put material dark 1`] = `
         "boxShadow": "none",
       },
       "thumbWidth": 16,
-      "track": 4,
     },
     "spinner": {
       "trackOpacity": 0,
@@ -5945,9 +5945,9 @@ exports[`resolved looks stay put material dark 1`] = `
       "thumbHoverWidth": 16,
       "thumbOnHeight": 20,
       "thumbOnWidth": 20,
-      "thumbPressedHeight": 22,
-      "thumbPressedOpacity": 1,
-      "thumbPressedWidth": 22,
+      "thumbPressHeight": 22,
+      "thumbPressOpacity": 1,
+      "thumbPressWidth": 22,
       "thumbSmallHeight": 12,
       "thumbSmallWidth": 12,
       "thumbStyle": {
@@ -6188,7 +6188,7 @@ exports[`resolved looks stay put solidGlass light 1`] = `
       "field": {
         "corner": 11,
         "edge": null,
-        "ground": "oklch(0.3 0.02 265 / 0.07)",
+        "face": "oklch(0.3 0.02 265 / 0.07)",
       },
     },
     "button": {
@@ -6219,24 +6219,7 @@ exports[`resolved looks stay put solidGlass light 1`] = `
         "resolvedFace": null,
       },
       "outlineEdge": "oklch(0.3 0.02 265 / 0.13)",
-      "secondary": {
-        "face": {
-          "color": "oklch(1 0 0 / 0.55)",
-          "effect": null,
-          "kind": "color",
-          "platformProps": {},
-          "style": {
-            "backgroundColor": "oklch(1 0 0 / 0.55)",
-          },
-          "surface": null,
-        },
-        "style": {
-          "backgroundColor": "oklch(1 0 0 / 0.55)",
-          "borderColor": "var(--border)",
-          "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.9), inset 0 0 0 1px oklch(1 0 0 / 0.35), 0 1px 2px oklch(0.25 0.03 265 / 0.06)",
-        },
-      },
-      "selected": {
+      "pressed": {
         "face": {
           "borderColor": "oklch(0.2 0 0 / 0.685)",
           "color": "color-mix(in srgb, oklch(0.2 0 0) 88%, transparent)",
@@ -6269,6 +6252,23 @@ exports[`resolved looks stay put solidGlass light 1`] = `
           "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.3), inset 0 -1px 0 oklch(0 0 0 / 0.203), inset 0 0 0 1px oklch(1 0 0 / 0.07), 0 1px 2px oklch(0.25 0.03 265 / 0.06), 0 8px 18px -9px oklch(0.3 0.06 265 / 0.28)",
         },
       },
+      "secondary": {
+        "face": {
+          "color": "oklch(1 0 0 / 0.55)",
+          "effect": null,
+          "kind": "color",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "oklch(1 0 0 / 0.55)",
+          },
+          "surface": null,
+        },
+        "style": {
+          "backgroundColor": "oklch(1 0 0 / 0.55)",
+          "borderColor": "var(--border)",
+          "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.9), inset 0 0 0 1px oklch(1 0 0 / 0.35), 0 1px 2px oklch(0.25 0.03 265 / 0.06)",
+        },
+      },
       "shadow": "inset 0 1px 0 oklch(1 0 0 / 0.9), inset 0 0 0 1px oklch(1 0 0 / 0.35), 0 1px 2px oklch(0.25 0.03 265 / 0.06)",
     },
     "choice": {
@@ -6286,7 +6286,7 @@ exports[`resolved looks stay put solidGlass light 1`] = `
         "width": 1,
       },
       "face": "oklch(0.95776 0.00577 264.532)",
-      "radioCheckedStyle": {
+      "radioStyle": {
         "backgroundColor": "color-mix(in srgb, oklch(0.2 0 0) 88%, transparent)",
         "borderColor": "oklch(0.2 0 0 / 0.685)",
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.3), inset 0 -1px 0 oklch(0 0 0 / 0.203), inset 0 0 0 1px oklch(1 0 0 / 0.07), 0 1px 2px oklch(0.25 0.03 265 / 0.06), 0 8px 18px -9px oklch(0.3 0.06 265 / 0.28)",
@@ -6340,12 +6340,12 @@ exports[`resolved looks stay put solidGlass light 1`] = `
       "bottomColor": "oklch(0.3 0.02 265 / 0.14)",
       "bottomRadius": 11,
       "edges": "all",
-      "focusGround": null,
+      "face": "oklch(1 0 0 / 0.6)",
+      "focusFace": null,
       "focusLine": false,
       "focusUsesRing": true,
       "focusWidth": 3,
-      "ground": "oklch(1 0 0 / 0.6)",
-      "hoverGround": null,
+      "hoverFace": null,
       "radius": 11,
       "shadow": "inset 0 1px 1.5px oklch(0.3 0.06 265 / 0.14), inset 0 -1px 0 oklch(1 0 0 / 0.85)",
       "sideClass": "border-[color:oklch(0.3_0.02_265_/_0.14)]",
@@ -6376,6 +6376,11 @@ exports[`resolved looks stay put solidGlass light 1`] = `
     "slider": {
       "band": 20,
       "hasThumbEdge": true,
+      "height": 6,
+      "thumbDraggingFace": null,
+      "thumbDraggingHeight": 16,
+      "thumbDraggingOpacity": 1,
+      "thumbDraggingWidth": 16,
       "thumbEdgeColor": "var(--border)",
       "thumbFace": {
         "borderColor": "#FFFFFF99",
@@ -6547,10 +6552,6 @@ exports[`resolved looks stay put solidGlass light 1`] = `
         },
       },
       "thumbHeight": 14,
-      "thumbPressedBackground": null,
-      "thumbPressedHeight": 16,
-      "thumbPressedOpacity": 1,
-      "thumbPressedWidth": 16,
       "thumbShadow": "0 1px 2px oklch(0.25 0.03 265 / 0.06)",
       "thumbStyle": {
         "backgroundColor": "rgba(255, 255, 255, 0.14)",
@@ -6558,7 +6559,6 @@ exports[`resolved looks stay put solidGlass light 1`] = `
         "boxShadow": "0 1px 2px oklch(0.25 0.03 265 / 0.06)",
       },
       "thumbWidth": 14,
-      "track": 6,
     },
     "spinner": {
       "trackOpacity": 0.25,
@@ -6641,9 +6641,9 @@ exports[`resolved looks stay put solidGlass light 1`] = `
       "thumbHoverWidth": 16,
       "thumbOnHeight": 16,
       "thumbOnWidth": 16,
-      "thumbPressedHeight": 18,
-      "thumbPressedOpacity": 1,
-      "thumbPressedWidth": 18,
+      "thumbPressHeight": 18,
+      "thumbPressOpacity": 1,
+      "thumbPressWidth": 18,
       "thumbSmallHeight": 12,
       "thumbSmallWidth": 12,
       "thumbStyle": {
@@ -7084,7 +7084,7 @@ exports[`resolved looks stay put solidGlass dark 1`] = `
       "field": {
         "corner": 11,
         "edge": null,
-        "ground": "oklch(1 0 0 / 0.07)",
+        "face": "oklch(1 0 0 / 0.07)",
       },
     },
     "button": {
@@ -7115,24 +7115,7 @@ exports[`resolved looks stay put solidGlass dark 1`] = `
         "resolvedFace": null,
       },
       "outlineEdge": "oklch(1 0 0 / 0.11)",
-      "secondary": {
-        "face": {
-          "color": "oklch(1 0 0 / 0.07)",
-          "effect": null,
-          "kind": "color",
-          "platformProps": {},
-          "style": {
-            "backgroundColor": "oklch(1 0 0 / 0.07)",
-          },
-          "surface": null,
-        },
-        "style": {
-          "backgroundColor": "oklch(1 0 0 / 0.07)",
-          "borderColor": "var(--border)",
-          "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.11), inset 0 0 0 1px oklch(1 0 0 / 0.04), 0 1px 2px oklch(0 0 0 / 0.1)",
-        },
-      },
-      "selected": {
+      "pressed": {
         "face": {
           "borderColor": "oklch(0.967 0 0 / 0.667)",
           "color": "color-mix(in srgb, oklch(0.94 0 0) 86%, transparent)",
@@ -7165,6 +7148,23 @@ exports[`resolved looks stay put solidGlass dark 1`] = `
           "boxShadow": "inset 0 1px 0 oklch(1 0 0), inset 0 -1px 0 oklch(0 0 0 / 0.099), inset 0 0 0 1px oklch(0 0 0 / 0.07), 0 1px 2px oklch(0 0 0 / 0.1), 0 8px 18px -9px oklch(0 0 0 / 0.6)",
         },
       },
+      "secondary": {
+        "face": {
+          "color": "oklch(1 0 0 / 0.07)",
+          "effect": null,
+          "kind": "color",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "oklch(1 0 0 / 0.07)",
+          },
+          "surface": null,
+        },
+        "style": {
+          "backgroundColor": "oklch(1 0 0 / 0.07)",
+          "borderColor": "var(--border)",
+          "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.11), inset 0 0 0 1px oklch(1 0 0 / 0.04), 0 1px 2px oklch(0 0 0 / 0.1)",
+        },
+      },
       "shadow": "inset 0 1px 0 oklch(1 0 0 / 0.11), inset 0 0 0 1px oklch(1 0 0 / 0.04), 0 1px 2px oklch(0 0 0 / 0.1)",
     },
     "choice": {
@@ -7182,7 +7182,7 @@ exports[`resolved looks stay put solidGlass dark 1`] = `
         "width": 1,
       },
       "face": "color-mix(in srgb, oklch(1 0 0 / 0.08) 30%, transparent)",
-      "radioCheckedStyle": {
+      "radioStyle": {
         "backgroundColor": "color-mix(in srgb, oklch(0.94 0 0) 86%, transparent)",
         "borderColor": "oklch(0.967 0 0 / 0.667)",
         "boxShadow": "inset 0 1px 0 oklch(1 0 0), inset 0 -1px 0 oklch(0 0 0 / 0.099), inset 0 0 0 1px oklch(0 0 0 / 0.07), 0 1px 2px oklch(0 0 0 / 0.1), 0 8px 18px -9px oklch(0 0 0 / 0.6)",
@@ -7236,12 +7236,12 @@ exports[`resolved looks stay put solidGlass dark 1`] = `
       "bottomColor": "oklch(1 0 0 / 0.08)",
       "bottomRadius": 11,
       "edges": "all",
-      "focusGround": null,
+      "face": "oklch(1 0 0 / 0.06)",
+      "focusFace": null,
       "focusLine": false,
       "focusUsesRing": true,
       "focusWidth": 3,
-      "ground": "oklch(1 0 0 / 0.06)",
-      "hoverGround": null,
+      "hoverFace": null,
       "radius": 11,
       "shadow": "inset 0 1px 1.5px oklch(0 0 0 / 0.38), inset 0 -1px 0 oklch(1 0 0 / 0.09)",
       "sideClass": "border-[color:oklch(1_0_0_/_0.08)]",
@@ -7272,6 +7272,11 @@ exports[`resolved looks stay put solidGlass dark 1`] = `
     "slider": {
       "band": 20,
       "hasThumbEdge": true,
+      "height": 6,
+      "thumbDraggingFace": null,
+      "thumbDraggingHeight": 16,
+      "thumbDraggingOpacity": 1,
+      "thumbDraggingWidth": 16,
       "thumbEdgeColor": "var(--border)",
       "thumbFace": {
         "borderColor": "#FFFFFF2E",
@@ -7443,10 +7448,6 @@ exports[`resolved looks stay put solidGlass dark 1`] = `
         },
       },
       "thumbHeight": 14,
-      "thumbPressedBackground": null,
-      "thumbPressedHeight": 16,
-      "thumbPressedOpacity": 1,
-      "thumbPressedWidth": 16,
       "thumbShadow": "0 1px 2px oklch(0 0 0 / 0.1)",
       "thumbStyle": {
         "backgroundColor": "rgba(29, 29, 29, 0.12)",
@@ -7454,7 +7455,6 @@ exports[`resolved looks stay put solidGlass dark 1`] = `
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.1)",
       },
       "thumbWidth": 14,
-      "track": 6,
     },
     "spinner": {
       "trackOpacity": 0.25,
@@ -7537,9 +7537,9 @@ exports[`resolved looks stay put solidGlass dark 1`] = `
       "thumbHoverWidth": 16,
       "thumbOnHeight": 16,
       "thumbOnWidth": 16,
-      "thumbPressedHeight": 18,
-      "thumbPressedOpacity": 1,
-      "thumbPressedWidth": 18,
+      "thumbPressHeight": 18,
+      "thumbPressOpacity": 1,
+      "thumbPressWidth": 18,
       "thumbSmallHeight": 12,
       "thumbSmallWidth": 12,
       "thumbStyle": {
