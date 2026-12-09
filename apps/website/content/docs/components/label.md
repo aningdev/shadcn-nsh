@@ -31,12 +31,11 @@ import { Label } from "@/components/ui/label";
 <Label>Accept terms and conditions</Label>
 ```
 
+Inside a form, [`FieldLabel`](/docs/components/field) is the same line with its field's spacing and errors.
+
 ## Examples
 
 ### Disabled
-
-A label beside a control that cannot be used dims to half. Set `disabled` where the control's own
-`disabled` is set.
 
 ```tsx
 <Checkbox disabled accessibilityLabel="Weekly digest" />
@@ -45,18 +44,12 @@ A label beside a control that cannot be used dims to half. Set `disabled` where 
 
 ### Beside a choice
 
-A label is a row, so an icon or a switch can sit before its text; a control beside it is the
-caller's own view, a gap of the caller's `style` apart.
-
 ```tsx
 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
   <Checkbox accessibilityLabel="Accept terms and conditions" />
   <Label>Accept terms and conditions</Label>
 </View>
 ```
-
-Give the control an `id` and the label an `htmlFor`: pressing the label asks that control for its
-next value through its own change handler, so a disabled control still stays put.
 
 ```tsx
 <Checkbox id="terms" checked={terms()} onChange={({ checked }) => terms.set(checked)} />
@@ -65,8 +58,6 @@ next value through its own change handler, so a disabled control still stays put
 
 ### Over a group
 
-The caption of a set of choices, a column's first line.
-
 ```tsx
 <View style={{ gap: 10 }}>
   <Label>Notify me about</Label>
@@ -74,22 +65,6 @@ The caption of a set of choices, a column's first line.
   <Checkbox accessibilityLabel="Mentions">Mentions of my name</Checkbox>
 </View>
 ```
-
-### Naming the control
-
-`htmlFor` activates a control on press and names it for a screen reader: the label's text is the
-control's `accessibilityLabel` unless the app gives one, so the visible name and the spoken one are
-the same words, written once.
-
-```tsx
-<Checkbox id="terms" />
-<Label htmlFor="terms">Accept terms and conditions</Label>
-```
-
-A control that draws its own text is already named by it; `accessibilityLabel` wins when the name
-should differ. `lib/ui/as-text.tsx` compiles into the app beside it and is a different thing: a
-`Label` draws type, while a control's name for screen readers is its `accessibilityLabel`, or the
-text it draws — the string child `AsText` hands to a `Text`.
 
 ## API
 
@@ -111,6 +86,12 @@ text it draws — the string child `AsText` hands to a `Text`.
 
 Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through (`style`, `role`, …); `style` goes over the look's.
 
-There is no other axis: the text is `controlSize.label` (14 points with a pointer, 15 on a touch
-screen) and medium, in the theme's text color, a row with a gap of 8. `disabled` dims that row to
-half.
+The line is a row 8 points apart, its text 14 points with a pointer and 15 on a touch screen,
+medium, in the theme's text colour.
+
+Give the control an `id` and the label an `htmlFor`: a press activates that control, and the label's text names it for a screen reader unless the control sets `accessibilityLabel`.
+
+Only a string child is a name: an icon or a note says nothing to a reader, and a control with
+content of its own keeps the label the app gives it.
+
+Set `disabled` where the control's own is set — the label does not press it then, and it dims to half; a disabled [`Field`](/docs/components/field) dims it too.

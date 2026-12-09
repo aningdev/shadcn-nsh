@@ -1,6 +1,6 @@
 ---
 title: DiffView
-description: Up and down tints for additions and deletions, with hunk actions.
+description: Two versions of a text, or a patch, line by line, with revert and keep on each change.
 component: true
 demo: diff-view
 ---
@@ -43,17 +43,22 @@ import { DiffView, DiffHunkActions, diffHunkTone } from "@/components/ui/diff-vi
 />
 ```
 
-`DiffView` wears the library's diff look: added lines on the up tint, deleted on the down tint, the words changed within a line on a stronger one.
+`DiffView` draws two versions of a text, or a patch, line by line: added lines on the theme's
+success tint, deleted ones on its destructive tint, the words changed within a line on a stronger
+one. `DiffHunkActions` puts revert and keep on a change.
 
 ## Examples
 
 ### Tone
 
-`DiffHunkActions` takes a `tone` for the backing it fades in over: `diffHunkTone` answers the change's own row (`up` for an added line, `down` for a deleted one), and any of the theme's tones works, read where the backing is drawn.
-
 ```tsx
-<DiffHunkActions index={0} tone="up" onRevert={() => {}} onKeep={() => {}} />
-<DiffHunkActions index={1} tone={() => (verdict() === "bad" ? "destructive" : "warn")} onRevert={() => {}} onKeep={() => {}} />
+<DiffHunkActions index={0} tone="success" onRevert={() => {}} onKeep={() => {}} />
+<DiffHunkActions
+  index={1}
+  tone={() => (verdict() === "bad" ? "destructive" : "warning")}
+  onRevert={() => {}}
+  onKeep={() => {}}
+/>
 ```
 
 ### Unified
@@ -69,15 +74,11 @@ import { DiffView, DiffHunkActions, diffHunkTone } from "@/components/ui/diff-vi
 
 ### Side by side
 
-`layout="split"` puts the old text on the left and the new on the right.
-
 ```tsx
 <DiffView layout="split" oldValue={before} newValue={after} language="rust" />
 ```
 
 ### Actions on a change
-
-`renderHunkActions` drops `DiffHunkActions` onto each change; `diffHunkTone` picks the tint its backing needs.
 
 ```tsx
 <DiffView
@@ -94,9 +95,7 @@ import { DiffView, DiffHunkActions, diffHunkTone } from "@/components/ui/diff-vi
 />
 ```
 
-### Theme colors
-
-`DiffView` wears the library's tints. Pass `styles` with only the parts you change; the rest keep the library's.
+### Styles
 
 ```tsx
 <DiffView
@@ -108,13 +107,13 @@ import { DiffView, DiffHunkActions, diffHunkTone } from "@/components/ui/diff-vi
 
 ## API
 
+Every prop of [`nsh/base` DiffView](https://nsh.dev/elements/diff-view) passes through; `styles`
+paints its parts over the diff look, part by part.
+
 | Part              | Props                                                       | Description                 |
 | ----------------- | ----------------------------------------------------------- | --------------------------- |
 | `DiffView`        | every `nsh/base` DiffView prop; `styles` over the diff look | Two texts, or a patch       |
 | `DiffHunkActions` | `index`, `iconOnly`, `tone`, `onRevert`, `onKeep`           | Revert and Keep on a change |
-
-A change reverted or kept reports the texts now as `oldValue` and `newValue`: `onChange(change,
-details)`, `details.reason` `"none"` (`nsh/base` carries no reason for the press).
 
 ### DiffView
 
@@ -125,6 +124,10 @@ details)`, `details.reason` `"none"` (`nsh/base` carries no reason for the press
 | `onChange` | `(change: DiffChange, details: ChangeDetails) => void` |         |
 
 <!-- /api -->
+
+`layout="split"` puts the old text on the left and the new on the right. A change reverted or kept
+reports the texts now as `oldValue` and `newValue` through `onChange(change, details)`;
+`details.reason` is `"none"`.
 
 ### DiffHunkActions
 
@@ -143,4 +146,6 @@ details)`, `details.reason` `"none"` (`nsh/base` carries no reason for the press
 
 <!-- /api -->
 
-Every prop of [`nsh/base` DiffView](https://nsh.dev/elements/diff-view) passes through.
+`tone` is the backing the actions fade in over — any of the theme's tones, a function read
+where the backing is drawn — and `diffHunkTone(hunk, layout)` answers the change's own row:
+`"success"`, `"destructive"`, or nothing.

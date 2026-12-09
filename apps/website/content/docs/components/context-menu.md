@@ -43,6 +43,9 @@ import {
 </ContextMenu>
 ```
 
+A menu at the pointer: a secondary click or a long press on any view opens it. For a menu from a
+button, use [Menu](/docs/components/menu).
+
 ## Composition
 
 Use the following composition to build a `ContextMenu`:
@@ -67,8 +70,6 @@ ContextMenu
 
 ### A surface
 
-Any view can be the trigger; the menu opens at the pointer on a secondary click or a long press.
-
 ```tsx
 <ContextMenu>
   <ContextMenuTrigger>
@@ -80,11 +81,6 @@ Any view can be the trigger; the menu opens at the pointer on a secondary click 
   </ContextMenuContent>
 </ContextMenu>
 ```
-
-`ContextMenuContent`'s `onSelect` reports the row the system's own menu chose, from its `items`: its
-`id`, and `details` (`reason: "none"`: a platform menu carries no reason for a choice). A row is
-itself the choice, so `ContextMenuItem` and its checkable siblings report the press alone,
-`onSelect(details)`.
 
 ### Separator and a destructive item
 
@@ -98,8 +94,6 @@ itself the choice, so `ContextMenuItem` and its checkable siblings report the pr
 
 ### Keep it open
 
-`closeOnSelect={false}` leaves the menu up for a toggle inside it.
-
 ```tsx
 <ContextMenuItem closeOnSelect={false} onSelect={() => setPinned(!pinned())}>
   <Text style={menuItemLabel()}>{() => (pinned() ? "Unpin" : "Pin")}</Text>
@@ -107,10 +101,6 @@ itself the choice, so `ContextMenuItem` and its checkable siblings report the pr
 ```
 
 ### A checkable row and its neighbours
-
-A checkable row keeps its mark's room whether it is checked or not, so its label stays put as it
-is toggled. `inset` gives the plain rows of the same menu that room too, and their labels line up
-with it. `ContextMenuLabel` and `ContextMenuSubTrigger` take it as well.
 
 ```tsx
 <ContextMenuItem checked={pinned()} closeOnSelect={false} onSelect={() => setPinned(!pinned())}>
@@ -128,14 +118,18 @@ with it. `ContextMenuLabel` and `ContextMenuSubTrigger` take it as well.
 
 ## API
 
-Row and popup looks come from Menu. Items, separators, labels and submenus are re-exported as `ContextMenu*` parts. There is no radio-group part: a `ContextMenuGroup` holds the rows, and each `ContextMenuRadioItem` carries its own `checked`.
+Row and popup looks come from Menu; items, separators, labels and submenus are re-exported as
+`ContextMenu*` parts. There is no radio-group part: a `ContextMenuGroup` holds the rows, and each
+`ContextMenuRadioItem` carries its own `checked`. `ContextMenuContent`'s `onSelect` reports the row
+a platform menu chose — its `id`, and `details` (`reason: "none"`: a platform menu carries no reason
+for a choice) — while a row reports its press alone, `onSelect(details)`.
 
-| Part                 | Props                                                                                                                                                                            | Description                                                                                           |
-| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `ContextMenu`        | `open`, `defaultOpen`, `disabled`, `onOpenChange(open, details)`, `onOpen`, `onClose`, `onCancel`                                                                                | Open state and the trigger slot                                                                       |
-| `ContextMenuTrigger` | `children`, and every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                                                                | Secondary click or long press; wraps its children in a `View` when it has a look or a name of its own |
-| `ContextMenuContent` | every `nsh/base` ContextMenu prop but open state, `disabled`, `trigger` and the lifecycle callbacks; `sideOffset` (default 4), `collisionPadding`, `popupStyle`, `backdropStyle` | The popup or sheet                                                                                    |
-| `ContextMenuItem` …  | as the Menu counterparts                                                                                                                                                         | Rows, labels, separators and submenus                                                                 |
+| Part                 | Props                                                                                                                                                                                                                        | Description                                                                                           |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `ContextMenu`        | `open`, `defaultOpen`, `disabled`, `onOpenChange(open, details)`, `onOpen`, `onClose`, `onCancel`                                                                                                                            | Open state and the trigger slot                                                                       |
+| `ContextMenuTrigger` | `children`, and every view prop (`class`, `classList`, `style`, `testID`, the accessibility ones)                                                                                                                            | Secondary click or long press; wraps its children in a `View` when it has a look or a name of its own |
+| `ContextMenuContent` | every `nsh/base` ContextMenu prop but open state, `disabled`, `trigger`, `children`, `offset`, `margin`, `onSelect` and the lifecycle callbacks; `sideOffset` (default 4), `collisionPadding`, `popupStyle`, `backdropStyle` | The popup or sheet                                                                                    |
+| `ContextMenuItem` …  | as the Menu counterparts                                                                                                                                                                                                     | Rows, labels, separators and submenus                                                                 |
 
 ### ContextMenu
 
@@ -164,6 +158,10 @@ Row and popup looks come from Menu. Items, separators, labels and submenus are r
 | `children` | `JSX.Element`                                  |         |
 
 <!-- /api -->
+
+`closeOnSelect={false}` leaves the menu up for a toggle inside it. A checkable row keeps its mark's
+room whether it is checked or not, so its label stays put as it is toggled; `inset` gives the plain
+rows that room too, and `ContextMenuLabel` and `ContextMenuSubTrigger` take it as well.
 
 ### ContextMenuTrigger
 

@@ -48,6 +48,8 @@ import {
 </Breadcrumb>
 ```
 
+A breadcrumb is the trail from where the app starts to the page it shows, its last step the current page. A row that switches between sibling pages is a [Tabs](/docs/components/tabs).
+
 ## Composition
 
 Use the following composition to build a `Breadcrumb`:
@@ -65,9 +67,6 @@ Breadcrumb
 ## Examples
 
 ### A trail
-
-The steps are a row that wraps when the window is narrow; the page the trail ends at is
-`BreadcrumbPage`, in the page's text color, and is announced as the current page.
 
 ```tsx
 <Breadcrumb>
@@ -89,10 +88,6 @@ The steps are a row that wraps when the window is narrow; the page the trail end
 
 ### Steps left out
 
-`BreadcrumbEllipsis` stands for the steps a long trail leaves out. It is named `"More"`, so a
-screen reader says the trail skipped some rather than jumping from one name to the next; give it
-`onPress` and `role="button"` when it opens a menu.
-
 ```tsx
 <BreadcrumbItem>
   <BreadcrumbEllipsis onPress={() => openMenu()} role="button" />
@@ -102,38 +97,15 @@ screen reader says the trail skipped some rather than jumping from one name to t
 
 ### A separator of your own
 
-A separator is a chevron; its children replace it (a slash, a dot, a small icon).
-
 ```tsx
 <BreadcrumbSeparator>
   <Text style={{ color: colors.mutedForeground }}>/</Text>
 </BreadcrumbSeparator>
 ```
 
-### A step with a destination
-
-A step is [`nsh/base`'s Link](https://nsh.dev/elements/link), so `href` and `openWith` work as they
-do everywhere else: `"system"` opens the URL outside the app, `"app"` hands it to `onOpen`.
-
-```tsx
-<BreadcrumbLink href="/components" openWith="app" onOpen={({ href }) => navigate(href)}>
-  Components
-</BreadcrumbLink>
-```
-
 ## API
 
-Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `Breadcrumb`,
-`BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbSeparator` and `BreadcrumbEllipsis`, and every prop
-of [`nsh` Text](https://nsh.dev/elements/text) on `BreadcrumbPage`; `BreadcrumbLink` is
-[`nsh/base`'s Link](https://nsh.dev/elements/link) with all its props (`href`, `openWith`, `onOpen`,
-`onPress`, `disabled`, `hitSlop`, …). Style props go over the look's.
-
-The trail is a `navigation` landmark named `"Breadcrumb"`; the rows under it carry no role. `nsh`
-has no `listitem` role, so `BreadcrumbList` is not a `list` either: a list whose children are not
-its items reads worse than a plain row, and the steps could not be its items on any platform that
-reads one. (`ItemGroup` draws `role="list"` and, on the web, a `ul` with `li` rows, where the
-browser supplies the items.)
+Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `Breadcrumb`, `BreadcrumbList`, `BreadcrumbItem`, `BreadcrumbSeparator` and `BreadcrumbEllipsis`, and every prop of [`nsh` Text](https://nsh.dev/elements/text) on `BreadcrumbPage`. Style props go over the look's.
 
 | Part                  | Props                                  | Description                                                                          |
 | --------------------- | -------------------------------------- | ------------------------------------------------------------------------------------ |
@@ -155,6 +127,8 @@ browser supplies the items.)
 
 <!-- /api -->
 
+The trail is a `navigation` landmark named `"Breadcrumb"`. The rows under it carry no role: `nsh` has no `listitem` role, and a `list` whose children are not its items reads worse than a plain row. Steps sit 6 points apart (10 on a touch screen) in the muted ink; a link takes the text color while the pointer rests on it and the theme's focus ring with the keyboard on it.
+
 ### BreadcrumbLink
 
 <!-- api:BreadcrumbLink -->
@@ -164,6 +138,8 @@ browser supplies the items.)
 | `children` | `string \| JSX.Element` |         |
 
 <!-- /api -->
+
+It is [`nsh/base`'s Link](https://nsh.dev/elements/link) with all its props: `href` with `openWith="system"` opens the destination outside the app, `openWith="app"` leaves it to `onOpen`. A string child is drawn as the link's text.
 
 ### BreadcrumbSeparator
 
@@ -175,6 +151,8 @@ browser supplies the items.)
 
 <!-- /api -->
 
+Its children replace the chevron. It is decorative, so screen readers skip it; in a terminal, where there are no icons, it is `›`.
+
 ### BreadcrumbEllipsis
 
 <!-- api:BreadcrumbEllipsis -->
@@ -185,15 +163,6 @@ browser supplies the items.)
 
 <!-- /api -->
 
-| Prop                 | On                    | Type                    | Default        |
-| -------------------- | --------------------- | ----------------------- | -------------- |
-| `accessibilityLabel` | `Breadcrumb`          | `string`                | `"Breadcrumb"` |
-| `children`           | `BreadcrumbLink`      | `string \| JSX.Element` |                |
-| `children`           | `BreadcrumbSeparator` | `JSX.Element`           | a chevron      |
-| `accessibilityLabel` | `BreadcrumbEllipsis`  | `string`                | `"More"`       |
+It is named `"More"`, so a screen reader says the trail skipped some steps rather than jumping from one name to the next. Give it `onPress` and `role="button"` when it opens a menu; in a terminal it is `…`.
 
-The trail is small type in the muted ink, 6 points between steps (10 on a touch screen); a step's
-link takes the text color while the pointer rests on it and the theme's focus ring with the keyboard
-on it. `BreadcrumbPage` sets `accessibilityState.current` to `"page"`; pass your own
-`accessibilityState` to say something else. The separator is hidden from screen readers. In a
-terminal, which draws no icons, the separator is `›` and the ellipsis `…`.
+`BreadcrumbPage` sets `accessibilityState.current` to `"page"`; pass your own `accessibilityState` to say something else.

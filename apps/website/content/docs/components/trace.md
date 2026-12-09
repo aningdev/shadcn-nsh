@@ -47,6 +47,9 @@ import {
 </Trace>
 ```
 
+A trace shows an agent's steps, one line each, and a line opens onto what it did. The body is
+yours: a [CodeBlock](/docs/components/code-block), a list of [Item](/docs/components/item)s, a card.
+
 ## Composition
 
 Use the following composition to build a `Trace`:
@@ -67,8 +70,6 @@ Trace
 
 ### Reasoning
 
-A reasoning line counts while the model thinks (`status="running"`: a `Spinner` in the icon slot, the title pulsing) and then reads what it took. The pulse stands still when the user asks for less motion. It opens onto the text. `open` with `onOpenChange` lets the app open it when the thought is done.
-
 ```tsx
 <Trace>
   <TraceCollapsible open={open()} onOpenChange={(open) => open.set(open)}>
@@ -87,8 +88,6 @@ A reasoning line counts while the model thinks (`status="running"`: a `Spinner` 
 ```
 
 ### A tool call
-
-A call goes `pending` (dimmed), `running`, then done (no status), and opens onto what it did. The result is a [`CodeBlock`](./code-block): a search, a weather lookup and a code run are the same `Trace` with a different body — a list of [`Item`](./item)s, a card, a `CodeBlock` — not a card of their own. Disable the trigger until there is something to show.
 
 ```tsx
 <TraceCollapsible open={open()} onOpenChange={(open) => open.set(open)}>
@@ -115,8 +114,6 @@ A call goes `pending` (dimmed), `running`, then done (no status), and opens onto
 
 ### Sources
 
-A `TraceLine` with `onPress` is a pressable: it takes the text color under the pointer and the focus ring with the keyboard on it. Use it for a source that opens a page.
-
 ```tsx
 <Trace>
   <TraceLine onPress={() => openUrl(source.url)}>
@@ -130,8 +127,6 @@ A `TraceLine` with `onPress` is a pressable: it takes the text color under the p
 ```
 
 ### A failed step
-
-`status="error"` takes the destructive role for the title and the chevron; tint the icon with `colors.destructive` yourself, since an `Icon` draws in the tint it is given. A failed call opens onto its log in a destructive `CodeBlock`.
 
 ```tsx
 <TraceCollapsible defaultOpen>
@@ -180,6 +175,12 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on ever
 
 <!-- /api -->
 
+With `onPress` the line is a pressable, with the theme's focus ring on the keyboard and the text ink
+under the pointer. `error` colours the title and the chevron, not the icon: tint the `Icon` with
+`colors.destructive` yourself. `running` pulses the title and puts a `Spinner` in the icon slot, and
+the pulse stops under reduced motion. `pending` dims the line to 60%, and a step that is done
+carries no status.
+
 ### TraceCollapsibleTrigger
 
 <!-- api:TraceCollapsibleTrigger -->
@@ -197,6 +198,8 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on ever
 | `accessibilityLabel` | `string \| null`                               |         |
 
 <!-- /api -->
+
+`disabled` keeps it from opening until there is something to show.
 
 ### TraceCollapsibleContent
 

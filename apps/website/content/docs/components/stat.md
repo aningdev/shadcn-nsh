@@ -23,6 +23,9 @@ import { Stat } from "shadcn-nsh/stat";
 
 ## Usage
 
+A stat is a muted label above a larger value, for grids of figures. `StatGroup` wraps several onto
+one row and each stat in it shares that row.
+
 ```tsx
 import { Stat, StatGroup } from "@/components/ui/stat";
 ```
@@ -48,10 +51,10 @@ StatGroup
 <Stat label="Users" value="12.4k" tone="neutral" />
 <Stat label="Latency" value="42 ms" tone="accent" />
 <Stat label="Queue" value="3" tone="info" />
-<Stat label="Errors" value="0.2%" tone="warn" />
+<Stat label="Errors" value="0.2%" tone="warning" />
 <Stat label="Failures" value="2" tone="destructive" />
-<Stat label="Growth" value="+8.1%" tone="up" />
-<Stat label="Churn" value="−1.2%" tone="down" />
+<Stat label="Growth" value="+8.1%" tone="success" />
+<Stat label="Churn" value="−1.2%" tone="destructive" />
 ```
 
 ### Truncate
@@ -62,15 +65,11 @@ StatGroup
 
 ### Unit and note
 
-`unit` sits beside the value, smaller and muted. `note` is a line under it. shadcn/ui has no stat, so the names follow the figure a chart shows: a value, its unit, and a note.
-
 ```tsx
 <Stat label="Latency" value="42" unit="ms" note="p95" tone="accent" />
 ```
 
 ### A row
-
-`StatGroup` wraps several stats onto one row, and a stat in it shares that row. Give a figure a width with `style` when it should not. A hairline above a chart's figures is the group's class, not the default.
 
 ```tsx
 <StatGroup class="border-line border-t pt-3">
@@ -81,13 +80,9 @@ StatGroup
 
 ### A trend beside a figure
 
-A figure whose value moves with a series reads better with the series beside it: the `Stat` gives
-the name, the value and the change in the same tone as the line, and a `Plot` at 104 × 38 draws the
-trend without axes or a pointer — `interactive={false}`.
-
 ```tsx
 <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
-  <Stat label="Composite" value="4,182.60" note="+11.80 today" tone="up" />
+  <Stat label="Composite" value="4,182.60" note="+11.80 today" tone="success" />
   <View style={{ width: 104, height: 38 }}>
     <Plot
       data={minutes}
@@ -122,23 +117,14 @@ trend without axes or a pointer — `interactive={false}`.
 </View>
 ```
 
-`note` carries the signed move and `tone` the role it and the line share; the previous close is a
-dashed `Grid` behind the wash, so the day's direction is read at a glance.
-
-The label's, value's, unit's and note's ink are classes, restyled by `labelClass`, `valueClass`, `unitClass` and `noteClass` (`<Stat valueClass="text-destructive" />`, over a `tone`); type, weight and truncation stay styles.
-
 ## API
 
-Gallery atom: no `nsh/base` counterpart. shadcn/ui has no stat either.
+No `nsh/base` counterpart: a gallery atom. Every view prop passes through.
 
 | Part        | Props                                                                     | Description                                                                                            |
 | ----------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | `Stat`      | `label`, `value`, `unit`, `note`, `tone`, `truncate`, and every view prop | A muted label over a larger value; `tone` colors the value, `truncate` keeps a long value to one line. |
 | `StatGroup` | —                                                                         | A wrapping row of stats, 12 points apart.                                                              |
-
-A figure is read and quoted, so its label, value, unit and note select as one block in the theme's
-brand tint. `selectable={false}` leaves them to the platform, as a figure inside a row that is itself
-a control needs.
 
 ### Stat
 
@@ -159,3 +145,11 @@ a control needs.
 | `selectable` | `boolean`    | `true`  |
 
 <!-- /api -->
+
+The label, value, unit and note select as one block; `selectable={false}` leaves them to the
+platform, for a figure inside a row that is itself pressable. `labelClass`, `valueClass`, `unitClass`
+and `noteClass` restyle each line's ink, over a `tone`; type, weight and truncation stay styles.
+
+### StatGroup
+
+The hairline above a chart's figures is the group's `class`, not the default. A figure inside takes a share of the row from a 108-point basis, so give one a `style` width when it should not.

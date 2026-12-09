@@ -31,6 +31,8 @@ import { Avatar, AvatarBadge, AvatarGroup, AvatarGroupCount } from "@/components
 <Avatar name="Ada Lovelace" style={{ width: 36, height: 36 }} />
 ```
 
+An avatar is one person: their picture, or their initials on the identity ring, colored by their name. A list of people is an `AvatarGroup`, and a presence dot is an `AvatarBadge`.
+
 ## Composition
 
 Use the following composition to build an `Avatar`:
@@ -48,15 +50,11 @@ AvatarGroup
 
 ### Initials
 
-`name` picks a stable hue via `identityColor`.
-
 ```tsx
 <Avatar name="Alan Turing" style={{ width: 40, height: 40 }} />
 ```
 
 ### Picture
-
-`src` is the picture; `name`'s initials cover it while it loads, and stay if it never arrives.
 
 ```tsx
 const portraits = { ada: "https://example.com/ada.png" };
@@ -66,15 +64,11 @@ const portraits = { ada: "https://example.com/ada.png" };
 
 ### Broken image
 
-A picture that fails to load leaves the initials on the ring, as a gone picture should.
-
 ```tsx
 <Avatar name="Ada Lovelace" src="/missing.png" />
 ```
 
 ### Group
-
-`AvatarGroup` shows the first `limit` and overlaps them (`-space-x-2`), ringing each avatar it holds in the page background so the overlap reads as a cut. `AvatarGroupCount` is the overflow circle's text. Size each `Avatar` the same and the overflow with `overflowStyle`; the ring is the group's, and an `Avatar`'s `class` goes over it.
 
 ```tsx
 <AvatarGroup
@@ -89,8 +83,6 @@ A picture that fails to load leaves the initials on the ring, as a gone picture 
 
 ### Presence
 
-`AvatarBadge` sits on the avatar's end-bottom corner. Pass its color; say the presence in `accessibilityLabel`. The avatar does not clip it.
-
 ```tsx
 <Avatar
   name="Ada Lovelace"
@@ -101,11 +93,9 @@ A picture that fails to load leaves the initials on the ring, as a gone picture 
 </Avatar>
 ```
 
-An identity's ring and the status dot are classes, and `fallbackClass` restyles the fallback's fill and ink, so `<Avatar fallbackClass="bg-destructive" />` works; `style` wins over both. A group's ring on its avatars and the overflow's ring are classes too, so an `Avatar`'s `class` inside a group replaces the ring.
-
 ## API
 
-Uses `identityColor` for a named fallback's colors. Every prop of [`nsh/base` Avatar](https://nsh.dev/elements/avatar) passes through on `Avatar`, and every prop of [`nsh/base` AvatarGroup](https://nsh.dev/elements/avatar) on `AvatarGroup` (`limit`, `total`, `overflow`, `overflowAccessibilityLabel`).
+Every prop of [`nsh/base` Avatar](https://nsh.dev/elements/avatar) passes through on `Avatar`, and every prop of [`nsh/base` AvatarGroup](https://nsh.dev/elements/avatar) on `AvatarGroup`. `src` is drawn over the initials, which show while it loads and stay if it never arrives; `name` picks the ring's hue, the same hue for the same name. An identity's ring and the fallback are classes: `fallbackClass` replaces the fallback's fill and ink (`<Avatar fallbackClass="bg-destructive" />`), `imageClass` replaces the picture's rounding, and `fallbackStyle` wins over `fallbackClass`.
 
 | Part               | Props                        | Description                                                                                   |
 | ------------------ | ---------------------------- | --------------------------------------------------------------------------------------------- |
@@ -113,3 +103,7 @@ Uses `identityColor` for a named fallback's colors. Every prop of [`nsh/base` Av
 | `AvatarGroup`      | `limit`, `total`, `overflow` | The first few avatars, overlapped and ringed in the page background; the rest are `overflow`. |
 | `AvatarGroupCount` | —                            | The overflow's count, tabular and muted.                                                      |
 | `AvatarBadge`      | —                            | A presence circle at the end-bottom corner, ringed in the page background.                    |
+
+`AvatarGroup` shows the first `limit` avatars, each ringed in the page's background so the overlap reads as a cut, and draws `overflow` for the rest. Size the overflow with `overflowStyle`; `overflowClass` restyles the overflow circle and its ring, and an `Avatar`'s `class` goes over the ring the group gives it.
+
+`AvatarBadge` is a view: pass its color as `style.backgroundColor`. It is not a status, so say the presence in the avatar's `accessibilityLabel`. The avatar does not clip it.

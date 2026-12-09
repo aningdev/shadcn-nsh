@@ -31,6 +31,9 @@ import { Progress, ProgressStep, ProgressSteps } from "@/components/ui/progress"
 <Progress value={35} />
 ```
 
+A Progress shows how far a task of known length has got; pass `indeterminate` while that length is
+still unknown. For a wait with no end in sight, use a [Spinner](/docs/components/spinner).
+
 ## Composition
 
 Use the following composition to build a `Progress` with steps:
@@ -49,10 +52,9 @@ Progress
 <Progress value={72} tone="neutral" />
 <Progress value={72} tone="accent" />
 <Progress value={72} tone="info" />
-<Progress value={72} tone="warn" />
+<Progress value={72} tone="warning" />
+<Progress value={72} tone="success" />
 <Progress value={72} tone="destructive" />
-<Progress value={72} tone="up" />
-<Progress value={72} tone="down" />
 ```
 
 ### Thin rail
@@ -63,8 +65,6 @@ Progress
 
 ### Indeterminate
 
-Pass a shared `progressSweep()` and set `indeterminate`.
-
 ```tsx
 const sweep = progressSweep();
 <Progress indeterminate sweep={sweep} style={{ width: 240 }} />;
@@ -72,18 +72,12 @@ const sweep = progressSweep();
 
 ### Marker
 
-`marker` is where a limit stands, a percentage along the bar: a hairline crossing the rail and
-standing past it. The hairline is drawn on the bar's own frame, so the rail comes first in the
-bar's row and a label goes after it.
-
 ```tsx
 <Progress value={83} marker={90} />
-<Progress value={92} marker={85} tone="warn" />
+<Progress value={92} marker={85} tone="warning" />
 ```
 
 ### Steps
-
-`ProgressSteps` draws step marks on the bar, a `ProgressStep` each, with `state` `done`, `current` or `upcoming`. The bar runs from the first mark's middle to the last's, so the row hangs half a mark (`progressStepSize()`) past each end: give the `Progress` that room at its sides. `value` stays the app's (0 at the first step, 100 at the last), as do Back and Next. A done step shows a check that pops in; the current one a ring and a dot; reduced motion lands each at once. A string child is the label under the mark and, with the state, its name for screen readers. Middle labels are centred under their marks; the first starts at its mark's outer edge and the last ends at its, so no label hangs past the half mark. The row is laid out left to right whatever the reading direction, as the bar fills.
 
 ```tsx
 <View style={{ paddingHorizontal: progressStepSize() / 2 }}>
@@ -98,20 +92,23 @@ bar's row and a label goes after it.
 </View>
 ```
 
-The rail, the fill, the marker and a step's ink are classes (`trackClass`, `indicatorClass`), so `<Progress trackClass="bg-destructive" />` works; heights, the glide and the sweep stay styles.
-
 ## API
 
-Every prop of [`nsh/base` Progress](https://nsh.dev/elements/progress) passes through.
-The rail is the theme's track form: a sunk groove 6 points high with the inset shade, an accent-tinted
-band 4 points high, or WinUI's 1-point input line under a 3-point run; `height` overrides the height,
-never the form.
+`Progress` is a [`nsh/base` Progress](https://nsh.dev/elements/progress) in the library's look; every
+base prop passes through. `height` sets the rail and the fill, overriding the height and not the
+theme's form — its shade and edge — the theme's rail being 6 points in NSH Gallery and the themes
+that extend it, 4 in Material, 3 in WinUI, 8 in Apple — and `marker` stands a 2-point hairline at
+that percentage of the bar (0 to 100), on the bar's frame, so the rail comes first in the bar's row
+and a label of yours after it. `trackClass` and `indicatorClass` colour the
+rail and the fill, so `<Progress trackClass="bg-destructive" />` works, while the marker stays the
+theme's foreground ink, which no class reaches.
 
-| Part            | Props                                                                                                                                                                                | Description                                                         |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------- |
-| `Progress`      | `height` (`number`, default the track form's: 6 sunk, 4 tint, 3 hairline), `tone` (`Tone \| (() => Tone)`, default citrus), `sweep` (`ProgressSweep`), `marker` (`number`, 0 to 100) | The bar; `marker` stands a hairline at the limit                    |
-| `ProgressSteps` | every `nsh` View prop                                                                                                                                                                | The row of marks over the bar, centred on it; a child of `Progress` |
-| `ProgressStep`  | `state` (`"done" \| "current" \| "upcoming"`, default `upcoming`), `children` (a string is the label)                                                                                | One mark, its label under it                                        |
+| Part               | Props                                                                                                                                                                     | Description                                                         |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `Progress`         | `height` (`number`, default the theme's rail height), `tone` (`Tone \| (() => Tone)`, default the primary fill), `sweep` (`ProgressSweep`), `marker` (`number`, 0 to 100) | The bar; `marker` stands a hairline at the limit                    |
+| `ProgressSteps`    | every `nsh` View prop                                                                                                                                                     | The row of marks over the bar, centred on it; a child of `Progress` |
+| `ProgressStep`     | `state` (`"done" \| "current" \| "upcoming"`, default `upcoming`), `children` (a string is the label)                                                                     | One mark, its label under it                                        |
+| `ProgressStepMark` | `state` (`"done" \| "current" \| "upcoming"`, default `upcoming`)                                                                                                         | One mark, for a row of the app's own                                |
 
 ### Progress
 
@@ -125,6 +122,9 @@ never the form.
 | `marker` | `number`        |         |
 
 <!-- /api -->
+
+`indeterminate` sweeps the fill across the rail when it is given a `sweep` from `progressSweep()`;
+make one per component and pass it to every bar that may be indeterminate.
 
 ### ProgressStepMark
 
@@ -146,5 +146,12 @@ never the form.
 | `children` | `string \| JSX.Element`             |              |
 
 <!-- /api -->
+
+A string child is the label under the mark and its name for screen readers. A `done` mark grows a
+check in, the current one a ring and a dot, and the ring pops as it becomes current or done; with
+reduced motion nothing moves. The row runs left to right whatever the reading direction, as the bar
+fills. `value` stays the app's (0 at the first step, 100 at the last), as do Back and Next. The row
+hangs half a mark (`progressStepSize()`) past each end of the bar, so give the `Progress` that room
+at its sides.
 
 `ProgressStepMark` and `progressStepSize()` stay exported for a row of your own.

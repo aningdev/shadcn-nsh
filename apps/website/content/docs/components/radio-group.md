@@ -35,10 +35,9 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 </RadioGroup>
 ```
 
-Give a radio an `id` so a [Label](/docs/components/label) with `htmlFor` or a `FieldLabel` can
-select it on press through its own change handler.
-
-Where `nsh/mobile` haptics are available, a user change plays the platform's selection feedback; a value the app sets never does.
+A radio group picks one of a few options, all of them visible; for a long list, use a
+[Select](/docs/components/select). Give a radio an `id` so a [Label](/docs/components/label) with
+`htmlFor` or a `FieldLabel` can select it on press.
 
 ## Composition
 
@@ -60,8 +59,6 @@ RadioGroup
 <RadioGroupItem size="lg">Large</RadioGroupItem>
 ```
 
-`size` is `ChoiceSize` (`"sm" | "default" | "lg"`: 0.8, 1 or 1.25 times the page's control size), shared with `Checkbox`.
-
 ### Disabled
 
 ```tsx
@@ -78,20 +75,22 @@ RadioGroup
 </RadioGroupItem>
 ```
 
-### Names for screen readers
-
-A string child is the row's label and its name for screen readers; `accessibilityLabel` wins when it should differ. Children drawn as given are named by the texts inside them. Inside a `Field`, the group takes the field's `FieldLabel` as its name; each `RadioGroupItem` keeps its own.
-
 ## API
 
-Every prop of [`nsh/base` Radio](https://nsh.dev/elements/radio) besides `onChange` passes through, and every prop of [`RadioGroup`](https://nsh.dev/elements/radio). Style props go over the look's. The row is the `group` the ring sinks with while pressed.
+Every prop of [`nsh/base` Radio](https://nsh.dev/elements/radio) except `onChange` and `children`
+passes through, and every prop of
+[`RadioGroup`](https://nsh.dev/elements/radio); style props go over the look's.
 
-`RadioGroupItem` is controlled only (nsh/base): there is no `defaultChecked`, so the app owns `checked` and passes back what `onCheckedChange(checked, details)` reports; `details.reason` says why.
+`RadioGroupItem` is controlled only (nsh/base): there is no `defaultChecked`, so the app owns
+`checked` and passes back what `onCheckedChange(checked, details)` reports; `details.reason` says
+why. A change to an enabled, unchecked item plays the platform's selection feedback, from a press on
+the row or from any change `nsh/base` reports. The row carries `group` and the ring sinks with it
+while pressed (`group-active`), so `group-active:` variants reach a ring you draw yourself.
 
-| Part             | Props                                                                                                                                                                                                                            | Description                                             |
-| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `RadioGroupItem` | `id`: `string`, `onCheckedChange(checked, details)`, `variant` (`ChoiceVariant`, default `"default"`), `indicator` (`boolean`, default `true`), `size` (`ChoiceSize`, default `"default"`), `children` (`string \| JSX.Element`) | The ring of the theme's choice recipe, or a choice tile |
-| `RadioGroup`     |                                                                                                                                                                                                                                  | Every prop of `nsh/base` RadioGroup passes through      |
+| Part             | Props                                                                                                                                                                                                                                                                                           | Description                                             |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `RadioGroupItem` | `id`: `string`, `checked`, `disabled`, `onCheckedChange(checked, details)`, `variant` (`ChoiceVariant`, default `"default"`), `indicator` (`boolean`, default `true`), `size` (`ChoiceSize`, default `"default"`), `invalid` (`boolean`, default `false`), `children` (`string \| JSX.Element`) | The ring of the theme's choice recipe, or a choice tile |
+| `RadioGroup`     |                                                                                                                                                                                                                                                                                                 | Every prop of `nsh/base` RadioGroup passes through      |
 
 ### RadioGroup
 
@@ -119,4 +118,8 @@ Every prop of [`nsh/base` Radio](https://nsh.dev/elements/radio) besides `onChan
 
 <!-- /api -->
 
-`ChoiceVariant` is `"default"` (the sunk ring) or `"tile"` (the whole surface is the control, this library's own value), shared with `Checkbox`.
+`size` is 0.8, 1 or 1.25 of the control size, and `variant` is `"default"` (the sunk ring) or
+`"tile"` (the whole surface is the control); both are shared with `Checkbox`. A string child is the
+row's label and its name for screen readers, children drawn as given are named by the texts inside
+them, `accessibilityLabel` wins when it should differ, and inside a `Field` the group takes the
+field's `FieldLabel` while each item keeps its own.

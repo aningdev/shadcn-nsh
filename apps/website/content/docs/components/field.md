@@ -51,9 +51,9 @@ import {
 </FieldSet>
 ```
 
-`FieldSet` holds a legend and the fields under it; `FieldGroup` holds the fields themselves, 16
-points apart. `Field` is one label and its control. A control that carries its own label (a
-`Checkbox` with children, a `Switch` with children) needs no `Field`: put it in the group as it is.
+`FieldSet` holds a legend and the fields under it, `FieldGroup` the fields themselves, 16 points
+apart, and `Field` one label and its control. A control that carries its own label — a `Checkbox` or
+a `Switch` with children — needs no `Field`.
 
 ## Composition
 
@@ -77,10 +77,6 @@ FieldSet
 
 ### Invalid and disabled
 
-`Field invalid` marks the label, title and description in the danger tone and makes its controls
-invalid. `Field disabled` dims those parts and disables its controls. A control stays on its own
-state too — a control's `invalid` or `disabled` still applies outside a `Field`.
-
 ```tsx
 <Field invalid>
   <FieldLabel>Email</FieldLabel>
@@ -98,9 +94,6 @@ state too — a control's `invalid` or `disabled` still applies outside a `Field
 
 ### Vertical and horizontal
 
-`orientation` defaults to `vertical`: the label over the control. `horizontal` puts them on one
-row, the label as wide as its text and the control taking the rest.
-
 ```tsx
 <Field>
   <FieldLabel>Name on card</FieldLabel>
@@ -116,31 +109,7 @@ row, the label as wide as its text and the control taking the rest.
 </Field>
 ```
 
-`FieldContent` stacks a label and its description (or an input and its error) beside the control
-of a horizontal field. A label inside `FieldContent` keeps the label's width rather than the
-room left by the control, whatever the field's orientation.
-
-A `FieldLabel` presses its control: set `htmlFor` to a control's `id`, or leave it out when the field
-has exactly one control, which then needs no `id`. In a field with two, a label without `htmlFor`
-does nothing. A text field takes the focus; a checkbox,
-switch or radio asks for its next value through its own change handler; a `Combobox` opens its list
-(its `id` is the root's). A disabled control or field is left alone.
-
-The label also names its control for screen readers: its text is the control's
-`accessibilityLabel` unless the app gives one, so the visible name and the spoken one are the same
-words, written once. A control that carries its own label (`<Checkbox>Hard disks</Checkbox>`) needs
-neither. `nsh/base`'s `ToggleGroup` has no name prop, so a `FieldLabel` cannot name one: give each
-`Toggle` its own `accessibilityLabel`. A field's `FieldDescription` and `FieldError` describe every control in it that takes
-`accessibilityDescribedBy` — `Input` (multiline too), `Checkbox`, an `InputGroup`'s control, a
-`Select`'s trigger, `Switch`, `RadioGroupItem`, `NumberInput`, `OtpInput`, `Slider`, `Combobox`,
-`DatePicker` and `TimeField` — the error while the field is invalid and shows one, the description
-otherwise. `ToggleGroup` has no such prop in `nsh/base`, and `ColorPopover` draws its own view
-without one, so a description reaches those nowhere.
-
 ### Responsive
-
-`orientation="responsive"` is `vertical` in a narrow window — a phone, or a narrow desktop
-window, under 600 points — and `horizontal` above it (`narrowWindow`).
 
 ```tsx
 <Field orientation="responsive">
@@ -153,8 +122,6 @@ window, under 600 points — and `horizontal` above it (`narrowWindow`).
 ```
 
 ### A group of choices
-
-A legend one step smaller over a group of checkboxes or switches: `variant="label"`.
 
 ```tsx
 <FieldSet>
@@ -169,17 +136,12 @@ A legend one step smaller over a group of checkboxes or switches: `variant="labe
 
 ### Separators
 
-A `FieldSeparator` is a hairline between fields; with children it is a hairline broken by its word.
-
 ```tsx
 <FieldSeparator />
 <FieldSeparator>Billing address</FieldSeparator>
 ```
 
 ### Errors
-
-`FieldError` shows `errors`' messages — as many as there are, each distinct message once — or its
-`children` when they say more. With neither it draws nothing.
 
 ```tsx
 <Field invalid={!valid()}>
@@ -189,24 +151,16 @@ A `FieldSeparator` is a hairline between fields; with children it is a hairline 
 </Field>
 ```
 
-An error is announced where the platform does it by itself. `FieldError` is a view with
-`role="alert"` (macOS and the web read it when it appears) and TalkBack's live region
-(`accessibilityLiveRegion: "assertive"` on Android). iOS has no live region: `UIAccessibility`'s
-announcement is the app's call, and NSH does not expose it — put the message in the control's
-`accessibilityHint` there as well if it must be heard the moment it appears. Put `invalid` on
-`Field`: the label, title and description take the danger tone and every control in it joins the
-field's state with its own, so a control that is already invalid stays invalid.
-
-The state reaches the controls themselves, not only the frame around them: `Input`,
-`InputGroupInput`, `InputGroupTextarea`, `NumberInput`, `OtpInput`, and a `Select`'s, a
-`DatePicker`'s or a `ColorPicker`'s trigger carry `accessibilityState.invalid` while their field is
-invalid, so a screen reader says it on the control. A `Combobox`'s input cannot yet: `nsh/base`'s
-`Combobox` takes a label and a description but no state to set. An `accessibilityState` the app
-gives a control wins, member by member: `accessibilityState={{ invalid: false }}` opts one control
-out. `AccessibilityState` has no `required` — `nsh/base` does not offer one — so say what a field
-needs in its visible label, not in a label suffix that only a screen reader hears.
-
 ## API
+
+Every view prop passes through the parts drawn as views, and every text prop the parts drawn as
+texts; `style` goes over the look's, so a width or a gap on a part wins.
+
+A field's `FieldDescription` and `FieldError` describe every control in it that takes
+`accessibilityDescribedBy` — `Input` (multiline too), `Checkbox`, an `InputGroup`'s control, a
+`Select`'s trigger, `Switch`, `RadioGroupItem`, `NumberInput`, `OtpInput`, `Slider`, `Combobox`,
+`DatePicker` and `TimeField` — the error while the field is invalid and shows one, the description
+otherwise; `ToggleGroup` and `ColorPopover` take neither.
 
 | Part               | Props                                                         | Description                                       |
 | ------------------ | ------------------------------------------------------------- | ------------------------------------------------- |
@@ -231,6 +185,14 @@ needs in its visible label, not in a label suffix that only a screen reader hear
 
 <!-- /api -->
 
+A press activates the field's control: `htmlFor` names it by `id`, and a field with one control needs
+neither. A text field takes the focus, a `Checkbox`, `Switch` or `RadioGroupItem` takes its next
+value, and a `Combobox` opens its list (`htmlFor` is its root's `id`); a disabled control or field is
+left alone. A label without `htmlFor` in a field of two controls activates nothing, and one inside
+`FieldContent` keeps its text width whatever the field's orientation. The label's text names the
+control to screen readers unless the control has its own `accessibilityLabel`; a `ToggleGroup` takes
+no name, and `AccessibilityState` has no `required`, so say what a field needs in its visible label.
+
 ### FieldLegend
 
 <!-- api:FieldLegend -->
@@ -240,6 +202,8 @@ needs in its visible label, not in a label suffix that only a screen reader hear
 | `variant` | `"legend" \| "label"` | `"legend"` |
 
 <!-- /api -->
+
+`variant="label"` is one step smaller than a legend.
 
 ### Field
 
@@ -253,6 +217,13 @@ needs in its visible label, not in a label suffix that only a screen reader hear
 
 <!-- /api -->
 
+`responsive` is vertical under 600 points and horizontal above. `invalid` puts the label, title and
+description in the danger tone and makes every control in the field invalid; `disabled` dims those
+parts and disables them, and a control's own `invalid` or `disabled` still applies. While the field
+is invalid, `Input`, `InputGroupInput`, `InputGroupTextarea`, `NumberInput`, `OtpInput` and a
+`Select`'s, `DatePicker`'s or `ColorPicker`'s trigger carry `accessibilityState.invalid`; a
+`Combobox`'s input cannot, and an `accessibilityState` the app sets wins.
+
 ### FieldError
 
 <!-- api:FieldError -->
@@ -263,8 +234,7 @@ needs in its visible label, not in a label suffix that only a screen reader hear
 
 <!-- /api -->
 
-Every view prop passes through the parts drawn as views, and every text prop the parts drawn as
-texts. `style` goes over the look's, so a width or a gap on a part wins.
-
-`FieldError`'s `errors` is `Array<{ message?: string } | undefined>`, as a form library reports them
-(a field may collect several).
+`errors` is a form library's list, a field may collect several. Several messages come bulleted, each
+distinct one once; with neither `errors` nor children it draws nothing. It is read out on its own on
+macOS and the web (`role="alert"`) and on Android (an assertive live region); iOS has none, so add
+the message to the control's `accessibilityHint` too when it must be heard the moment it appears.

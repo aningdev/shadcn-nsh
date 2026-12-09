@@ -23,6 +23,9 @@ import { Skeleton } from "shadcn-nsh/skeleton";
 
 ## Usage
 
+A skeleton is the shape of content that is still coming; a [Spinner](/docs/components/spinner)
+stands in where the shape is not known. It has no variant or size: the box is the caller's `style`.
+
 ```tsx
 import { Skeleton } from "@/components/ui/skeleton";
 ```
@@ -33,11 +36,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 ## Examples
 
-### A line, an avatar, a button
-
-A skeleton has no size of its own: the box is the caller's `style`. A line is as tall as the type
-it will hold and as wide as that text runs; an avatar or an icon is a square, round with
-`borderRadius` half its side.
+### A line, an avatar
 
 ```tsx
 <Skeleton style={{ width: 250, height: 14 }} />
@@ -45,9 +44,6 @@ it will hold and as wide as that text runs; an avatar or an icon is a square, ro
 ```
 
 ### A block of content
-
-Placeholders keep the layout of what is coming: a column with a `gap` where the rows will be, and
-a row for the parts that sit side by side.
 
 ```tsx
 <View style={{ flexDirection: "row", alignItems: "center", gap: 16 }}>
@@ -59,27 +55,15 @@ a row for the parts that sit side by side.
 </View>
 ```
 
-### Motion
-
-The block breathes (an endless motion). When the user asks for less motion it stays still, and a
-terminal shows it still: nothing to play there.
-
-```tsx
-{
-  /* Nothing to turn off: the skeleton follows the system's reduce-motion setting. */
-}
-<Skeleton style={{ width: 200, height: 14 }} />;
-```
-
-The block's fill and corners are classes, so an app's `class` restyles them (`<Skeleton class="bg-destructive" />`); its breathing stays a style.
-
 ## API
 
-Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through (`style`, `accessibilityLabel`, …); `style` goes over the look's.
+Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through (`style`,
+`accessibilityLabel`, …); `style` goes over the look's.
 
 | Part       | Props       | Description                                                           |
 | ---------- | ----------- | --------------------------------------------------------------------- |
 | `Skeleton` | `ViewProps` | The block; its box, corners and breathing are the look's and `style`. |
 
-There is no axis: a skeleton is one look — the theme's `accent` fill, the theme's control corners,
-the breathing. The box, including a radius of the app's own, is the caller's `style`.
+### Skeleton
+
+It has one look — the theme's accent fill at the theme's control corners — and draws no text and takes no presses. It breathes unless the user asks for less motion, and a terminal draws it still. `class` restyles the fill and corners; the breathing stays a style.

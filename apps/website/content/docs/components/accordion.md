@@ -44,6 +44,8 @@ import {
 </Accordion>
 ```
 
+An accordion stacks sections that each open on their own, one at a time unless `multiple`. A single section that opens on a button is a [Collapsible](/docs/components/collapsible).
+
 ## Composition
 
 Use the following composition to build an `Accordion`:
@@ -71,9 +73,6 @@ Accordion
 
 ### A trigger of its own
 
-The trigger takes more than one child: what you draw is laid out in the row before the chevron, in
-one line, and the chevron stays at the end (it is the part that turns as the item opens).
-
 ```tsx
 <AccordionTrigger>
   <Icon icon={Package} {...menuItemGlyph()} />
@@ -81,16 +80,11 @@ one line, and the chevron stays at the end (it is the part that turns as the ite
 </AccordionTrigger>
 ```
 
-`disabled` on the trigger takes the row's presses itself — for a row that is not an item's own (an
-item's `disabled` already does that for the header's trigger).
-
 ```tsx
 <AccordionTrigger disabled>Can I change my address?</AccordionTrigger>
 ```
 
 ### Revealed panel
-
-`reveal` defaults on; `start` lines the panel up past a leading icon in the trigger, and `end` keeps the same room after the content.
 
 ```tsx
 <AccordionPanel reveal start={24}>
@@ -99,9 +93,6 @@ item's `disabled` already does that for the header's trigger).
 ```
 
 ### Controlled
-
-`value` is the open items; `onValueChange` reports the next list, with `details`
-(`reason: "none"`: `nsh/base` carries no reason for a disclosure).
 
 ```tsx
 <Accordion value={open()} onValueChange={(value) => open.set(value)}>
@@ -118,15 +109,15 @@ item's `disabled` already does that for the header's trigger).
 
 ## API
 
-Uses the internal disclosure look, `DisclosureChevron`, and `disclosurePanel` from `lib/disclosure`. Every prop of [`nsh/base` Accordion](https://nsh.dev/elements/accordion) parts passes through. A trigger's fill, edge and ink are classes, so an app's `class` restyles it (`<AccordionTrigger class="bg-destructive" />`); `style` wins over both. The disabled trigger's fade stays a style, because that row is a plain view with no `disabled` state to key a class on.
+Every prop of each [`nsh/base` Accordion](https://nsh.dev/elements/accordion) part passes through. A trigger's fill, edge and ink are classes, so an app's `class` restyles them (`<AccordionTrigger class="bg-destructive" />`); `style` wins over both.
 
-| Part               | Props                                    | Description                                                 |
-| ------------------ | ---------------------------------------- | ----------------------------------------------------------- |
-| `Accordion`        | —                                        | The stack of items.                                         |
-| `AccordionHeader`  | —                                        | The heading around the trigger.                             |
-| `AccordionItem`    | —                                        | One section.                                                |
-| `AccordionPanel`   | `reveal` (on by default), `start`, `end` | Revealed content, in `disclosurePanel` padding.             |
-| `AccordionTrigger` | `first`, `start`, `disabled`             | The title row, with a chevron that turns as the item opens. |
+| Part               | Props                                                                                                 | Description                                                 |
+| ------------------ | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `Accordion`        | `value`, `multiple`, `disabled`, `onValueChange(value, details)`, and every `nsh/base` Accordion prop | The stack of items.                                         |
+| `AccordionHeader`  | `level`, and every `nsh/base` AccordionHeader prop                                                    | The heading around the trigger.                             |
+| `AccordionItem`    | `value` (required), `disabled`, and every `nsh/base` AccordionItem prop                               | One section.                                                |
+| `AccordionPanel`   | `reveal` (on by default), `revealSpring`, `start`, `end`, and every `nsh/base` AccordionPanel prop    | Revealed content, in the panel's padding.                   |
+| `AccordionTrigger` | `children`, `first`, `start`, `disabled`, and every `nsh/base` AccordionTrigger prop                  | The title row, with a chevron that turns as the item opens. |
 
 ### Accordion
 
@@ -137,6 +128,8 @@ Uses the internal disclosure look, `DisclosureChevron`, and `disclosurePanel` fr
 | `onValueChange` | `(value: string[], details: ChangeDetails) => void` |         |
 
 <!-- /api -->
+
+The app owns `value`, the open items' values; opening one closes the other unless `multiple`. `onValueChange` reports the next list with `details`, whose `reason` is `"none"`: `nsh/base` carries no reason for a disclosure.
 
 ### AccordionTrigger
 
@@ -151,6 +144,8 @@ Uses the internal disclosure look, `DisclosureChevron`, and `disclosurePanel` fr
 
 <!-- /api -->
 
+A string child is the title, drawn as a `RowLabel` in the theme's text ink that takes the room left; to give it an ink of its own, pass a `Text` child instead. Anything else keeps its own width, in one row before the chevron that turns as the item opens. `first` drops the divider above the row. `disabled` on the trigger takes its own presses and dims it without disabling the item, whose panel's controls keep working; a disabled trigger is a plain view, so its fade is a style rather than a `disabled:` class, and the row's fill and ink still take an app's `class`.
+
 ### AccordionPanel
 
 <!-- api:AccordionPanel -->
@@ -161,3 +156,5 @@ Uses the internal disclosure look, `DisclosureChevron`, and `disclosurePanel` fr
 | `end`   | `number` |         |
 
 <!-- /api -->
+
+`reveal` springs the panel's height open and closed, and is off with reduced motion. `start` lines the content up with the title past a leading icon in the trigger, and `end` keeps the same room after it. `accessibilityLabel` names the region.

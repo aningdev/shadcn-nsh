@@ -37,21 +37,16 @@ A Badge is a capsule that stands out beside what it labels. Quiet state in a row
 
 ### Tone
 
-`tone` is the theme's `Tone`; a function is read where the badge is drawn, so a value the app changes follows.
-
 ```tsx
 <Badge tone="neutral">Neutral</Badge>
 <Badge tone="accent">Accent</Badge>
 <Badge tone="info">Info</Badge>
-<Badge tone="warn">Warn</Badge>
+<Badge tone="warning">Warning</Badge>
+<Badge tone="success">Success</Badge>
 <Badge tone="destructive">Danger</Badge>
-<Badge tone="up">Up</Badge>
-<Badge tone="down">Down</Badge>
 ```
 
 ### Variant
-
-`default` fills the capsule with the tone's tint; `outline` draws its edge in the tone's color instead.
 
 ```tsx
 <Badge variant="outline">Draft</Badge>
@@ -62,8 +57,6 @@ A Badge is a capsule that stands out beside what it labels. Quiet state in a row
 
 ### Size
 
-`default` is 20 points tall; `sm` is 18, for a chip beside a smaller row — a tool card's 32 pt tile, a list's second line. The label's size and the padding follow the height.
-
 ```tsx
 <Badge size="sm" tone="info">
   Running
@@ -71,11 +64,9 @@ A Badge is a capsule that stands out beside what it labels. Quiet state in a row
 <Badge tone="info">Running</Badge>
 ```
 
-The capsule's fill, edge, corner and ink are classes, so an app's `class` restyles them (`<Badge class="bg-destructive" />`); `style` wins over both.
-
 ## API
 
-Gallery atom: no `nsh/base` counterpart. The children are the label, and the variant/tone/size axes follow the library's unified component conventions.
+Gallery atom: no `nsh/base` counterpart. The children are the label.
 
 | Part    | Props                                                                                                                                                                                                    | Description                                                  |
 | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
@@ -94,6 +85,4 @@ Gallery atom: no `nsh/base` counterpart. The children are the label, and the var
 
 <!-- /api -->
 
-The view props (`style`, `class`, `testID`, `role`, the accessibility ones) are spread on the capsule after the badge's own, so an app can name it to a screen reader or take it out of the layout without a wrapper.
-
-`BadgeVariant` is `"default" | "outline"`: the two the capsule's look has. `BadgeSize` is `"sm" | "default"`: 18 points tall, or 20.
+`tone` accepts one of the theme's tones; a function is read where the badge is drawn, so a value the app changes follows. `default` fills the capsule with the tone's tint, `outline` draws its edge in the tone's color instead. `sm` is 18 points tall rather than 20, for a chip beside a smaller row, and the label follows the system text size up to the cap. The capsule's fill, edge, corner and ink are classes, so an app's `class` restyles them (`<Badge class="bg-destructive" />`) and `style` wins over both; the view props land on the capsule itself, so `accessibilityLabel` names the badge without a wrapper.

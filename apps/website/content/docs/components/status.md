@@ -23,15 +23,17 @@ import { Status } from "shadcn-nsh/status";
 
 ## Usage
 
+A status is the quietest of the three: a dot and a word that sit in a row or a header. A short label
+that must stand out takes a [Badge](/docs/components/badge); a line in a conversation that is not a
+message takes a [Marker](/docs/components/marker).
+
 ```tsx
 import { Status } from "@/components/ui/status";
 ```
 
 ```tsx
-<Status label="Online" tone="up" />
+<Status label="Online" tone="success" />
 ```
-
-Status is the quietest of the three: a dot and a word that sit in a row or header. A short label that must stand out takes a [Badge](/docs/components/badge); a line in a conversation that is not a message takes a [Marker](/docs/components/marker).
 
 ## Examples
 
@@ -41,21 +43,18 @@ Status is the quietest of the three: a dot and a word that sit in a row or heade
 <Status label="Idle" tone="neutral" />
 <Status label="Syncing" tone="accent" />
 <Status label="Update available" tone="info" />
-<Status label="Degraded" tone="warn" />
+<Status label="Degraded" tone="warning" />
 <Status label="Offline" tone="destructive" />
-<Status label="Online" tone="up" />
-<Status label="Down" tone="down" />
+<Status label="Online" tone="success" />
 ```
-
-The dot's fill and the word's ink are classes (a tone tints them while it matters), and `dotClass` / `labelClass` restyle each part, so `<Status label="Live" dotClass="bg-destructive" />` works; `style` wins over both.
 
 ## API
 
-Gallery atom: no `nsh/base` counterpart.
+No `nsh/base` counterpart: a gallery atom. Every view prop passes through.
 
-| Part     | Props                                | Description                                                                       |
-| -------- | ------------------------------------ | --------------------------------------------------------------------------------- |
-| `Status` | `label`, `tone`, and every view prop | A dot and a word, 12 points; a tone that matters tints both, neutral stays quiet. |
+| Part     | Props                                | Description                                                                            |
+| -------- | ------------------------------------ | -------------------------------------------------------------------------------------- |
+| `Status` | `label`, `tone`, and every view prop | A dot and a word, 6 points apart; a tone that matters tints both, neutral stays quiet. |
 
 ### Status
 
@@ -69,3 +68,6 @@ Gallery atom: no `nsh/base` counterpart.
 | `labelClass` | `string`     |         |
 
 <!-- /api -->
+
+`class` restyles the word's ink and type, `dotClass` the dot and `labelClass` the word alone, after
+the look's; `style` wins over both. The terminal draws the word without the dot.

@@ -38,23 +38,15 @@ let term: TerminalRef | undefined;
 />;
 ```
 
-The terminal starts nothing: `term.write(bytes)` shows what the program printed, `onData` carries what the user typed or pasted (keys the program expects, the emulator's answers included), and `onResize` reports the size in cells. `term.reset()` clears the screen and the scrollback, `term.text()` gives every line, `term.focus()` takes the keyboard.
+The terminal starts nothing: `term.write(bytes)` shows what the program printed, `onData` carries what the user typed or pasted, and `onResize` reports the size in cells.
 
 ## Examples
 
-### A terminal in the page
-
-The default: a well of the field's fill and edge, the theme's inner corners and a padding, so a
-terminal sits beside the other controls.
+### Variant
 
 ```tsx
 <Terminal ref={(r) => (term = r)} accessibilityLabel="Shell" style={{ height: 320 }} />
 ```
-
-### An app whose window is the terminal
-
-`variant="ghost"` draws no fill, no edge, no padding and no corners: the app's own surface is the
-frame, and the terminal covers it.
 
 ```tsx
 <View class="bg-background flex-1">
@@ -62,30 +54,13 @@ frame, and the terminal covers it.
 </View>
 ```
 
-### A real program
-
-A terminal is a stream of bytes in and out; the app owns both ends.
-
-- **On the desktop**, a pseudo-terminal: the app spawns the shell in a pty (`portable-pty` in Rust,
-  a native pty module in TypeScript), reads the master side into `term.write(chunk)` and sends
-  `onData`'s payload back to it. The size `onResize` reports is the pty's window size.
-- **On the web**, a WebSocket to a shell service: `socket.onmessage` writes the socket's bytes,
-  `onData` and `onResize` send them the other way.
-- **A remote session** (`ssh`, a container's exec stream) fills the same two directions.
-
-Nothing of that is the terminal's: it interprets the escape sequences it is given and draws them
-with the platform's text engine. NSH's [Terminal](https://nsh.dev/elements/terminal) documents the
-escape sequences it understands and how a Rust app replaces the emulator (`TerminalEmulatorFactory`).
-
 ## API
 
 Every prop of [`nsh/base` Terminal](https://nsh.dev/elements/terminal) passes through, and so does
-its ref (`TerminalRef`): `write`, `reset`, `text`, `focus`. `class`, `style`, `cursorClass` and
-`cursorStyle` go over the look's, so an app gives the cursor its shape (`w-0.5`) and moves the
-padding where it needs another.
-
-The 16 ANSI colors are NSH's own palette; text a program leaves uncolored is the theme's
-`foreground`, and cells it leaves without a background show the terminal's own surface.
+its ref (`TerminalRef`), where `reset()` clears the screen and the scrollback, `text()` gives every
+line, and `focus()` takes the keyboard. `class`, `style` and `cursorStyle` go over the look's; the
+cursor is the look's own — a block a cell wide in half the text's colour — and an app's
+`cursorClass` does not replace it.
 
 | Part       | Props                                                                                                      | Description                                                                                |
 | ---------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -100,3 +75,12 @@ The 16 ANSI colors are NSH's own palette; text a program leaves uncolored is the
 | `variant` | `"default" \| "ghost"` | `"default"` |
 
 <!-- /api -->
+
+`default` is a well of the field's fill and edge, the theme's inner corners and a padding of 12 by 10
+points (14 by 12 on a touch screen), so a terminal sits among the page's controls; `ghost` draws no
+fill, edge, padding or corners, for an app whose window is the terminal.
+
+`nsh/base` keeps the emulator, the scrollback and the keys; the text is the theme's monospaced
+family, and what a program colors comes from its own escape sequences. Text it leaves uncolored is
+the theme's foreground, a cell it leaves without a background shows the view's own surface, and the
+16 ANSI colours are NSH's fixed palette.

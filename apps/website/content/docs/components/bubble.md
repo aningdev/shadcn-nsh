@@ -40,6 +40,8 @@ import {
 </Bubble>
 ```
 
+A bubble is one turn of a conversation, as wide as what it holds and on its sender's side. The names, avatars, times and actions around it belong to [Message](/docs/components/message); a run of turns that scrolls is a [MessageScroller](/docs/components/message-scroller).
+
 ## Composition
 
 Use the following composition to build a `Bubble`:
@@ -57,25 +59,33 @@ BubbleGroup
 
 ## Examples
 
-### Fills
-
-`variant` changes the frame. `default` is the accent's fill and ink — what you send; `secondary`
-the raised neutral; `muted` a quieter fill; `tinted` the accent as a soft wash; `outline` a
-hairline around the page's fill; `ghost` no frame at all, for assistant text that takes the whole
-width; `destructive` for a turn that failed. Every fill keeps a 1-point edge, transparent where it
-has no color, so the box is the same size.
+### Variant
 
 ```tsx
+<Bubble>
+  <BubbleContent>This is the accent bubble, for a turn you send.</BubbleContent>
+</Bubble>
+<Bubble variant="secondary">
+  <BubbleContent>This is the raised neutral bubble.</BubbleContent>
+</Bubble>
+<Bubble variant="muted">
+  <BubbleContent>This one is muted, for a turn that should read quietly.</BubbleContent>
+</Bubble>
 <Bubble variant="tinted" align="end">
   <BubbleContent>Tinted: the accent as a soft wash.</BubbleContent>
+</Bubble>
+<Bubble variant="outline">
+  <BubbleContent>Outlined: a hairline around the page's fill.</BubbleContent>
+</Bubble>
+<Bubble variant="ghost">
+  <BubbleContent>Ghost bubbles hold assistant text with no frame at all.</BubbleContent>
+</Bubble>
+<Bubble variant="destructive" align="end">
+  <BubbleContent>Failed to send. Check the connection and try again.</BubbleContent>
 </Bubble>
 ```
 
 ### Alignment
-
-`align="end"` puts the bubble on the side of what you sent; `align="start"` (the default) on the
-side of what came in. A bubble is as wide as what it holds, up to 80% of its column; a `ghost` one
-uses the whole width.
 
 ```tsx
 <Bubble align="end">
@@ -84,9 +94,6 @@ uses the whole width.
 ```
 
 ### Group
-
-`BubbleGroup` stacks consecutive bubbles from one sender 8 points apart. Each `Bubble` keeps its
-own `align`.
 
 ```tsx
 <BubbleGroup>
@@ -101,17 +108,24 @@ own `align`.
 
 ### Rich content
 
-`BubbleText` is a `Text` in the bubble's type and the ink of the variant around it. NSH has no text
-inheritance — the web gives a bubble's ink to whatever its content holds, NSH does not — so content
-that is not a single string (a list of paragraphs, markdown rendered into text) wears `BubbleText`
-rather than knowing the variant itself. `BubbleContent` draws a string child the same way.
-
 ```tsx
 <Bubble variant="default" align="end">
   <BubbleContent>
     <View style={{ gap: 6 }}>
       <BubbleText>Here is a reply in more than one paragraph.</BubbleText>
-      <BubbleText>Each paragraph wears the variant's ink.</BubbleText>
+      <BubbleText>A list like this wears the variant's ink.</BubbleText>
+      <BubbleText>A last, shorter line.</BubbleText>
+    </View>
+  </BubbleContent>
+</Bubble>
+```
+
+```tsx
+<Bubble variant="ghost">
+  <BubbleContent>
+    <View style={{ gap: 6 }}>
+      <BubbleText>Assistant text can do the same with no frame at all.</BubbleText>
+      <BubbleText>Each paragraph sits in the thread's own ink.</BubbleText>
     </View>
   </BubbleContent>
 </Bubble>
@@ -119,43 +133,39 @@ rather than knowing the variant itself. `BubbleContent` draws a string child the
 
 ### Reactions
 
-`BubbleReactions` is a pill in the muted fill that hangs three quarters of its height off the
-bubble's `side` edge (`bottom` by default, or `top`), 12 points in from its `align` end. The
-bubble keeps the room the row hangs out on that side, so the next bubble never covers it. Name the
-row for screen readers: NSH reads each glyph without context otherwise.
-
 ```tsx
 <Bubble variant="muted" align="end">
   <BubbleContent>I don't need tests, I know my code works.</BubbleContent>
-  <BubbleReactions
-    side="top"
-    align="start"
-    role="image"
-    accessibilityLabel="Reactions: thumbs up, surprised"
-  >
+  <BubbleReactions align="start" role="image" accessibilityLabel="Reactions: thumbs up, surprised">
     👍 😮
   </BubbleReactions>
 </Bubble>
 ```
 
-### A tail
-
-The sender's bottom corner is squarer than the rest. It is a recipe, not a prop — a `style` on
-`BubbleContent` that reads the theme's `shape`. Use the logical corner (`borderBottomEndRadius` for
-what you send, `borderBottomStartRadius` for what came in) so it follows the reading direction.
-
 ```tsx
-import { shape } from "@shadcn-nsh/theme";
-
 <Bubble variant="default" align="end">
-  <BubbleContent style={{ borderBottomEndRadius: shape.control / 2 }}>On my way.</BubbleContent>
-</Bubble>;
+  <BubbleContent>Tests passed on the first try. All 142 of them.</BubbleContent>
+  <BubbleReactions
+    side="top"
+    align="start"
+    role="image"
+    accessibilityLabel="Reactions: party popper, clapping hands"
+  >
+    🎉 👏
+  </BubbleReactions>
+</Bubble>
 ```
 
-### A turn that acts
+```tsx
+<Bubble variant="muted">
+  <BubbleContent>Bold. Fine, I'll add some tests.</BubbleContent>
+  <BubbleReactions role="image" accessibilityLabel="Reactions: eyes, rocket, and 2 more">
+    👀 🚀 +2
+  </BubbleReactions>
+</Bubble>
+```
 
-Give `BubbleContent` `onPress` for a quick reply or a suggestion: the pointer over it is a hand.
-The frame itself takes the press.
+### A quick reply
 
 ```tsx
 <Bubble variant="muted" align="end">
@@ -163,12 +173,50 @@ The frame itself takes the press.
 </Bubble>
 ```
 
+### A tail
+
+```tsx
+import { shape } from "@shadcn-nsh/theme";
+
+<Bubble variant="muted">
+  <BubbleContent style={{ borderBottomStartRadius: shape.control / 2 }}>
+    Where does the tail go?
+  </BubbleContent>
+</Bubble>;
+```
+
+```tsx
+<Bubble variant="default" align="end">
+  <BubbleContent style={{ borderBottomEndRadius: shape.control / 2 }}>
+    On the sender's side, the corner that points at them.
+  </BubbleContent>
+</Bubble>
+```
+
+### Right to left
+
+```tsx
+<View style={{ direction: "rtl", width: "100%", gap: 8 }}>
+  <BubbleGroup>
+    <Bubble variant="muted">
+      <BubbleContent>Incoming: the start, on the right.</BubbleContent>
+    </Bubble>
+    <Bubble variant="muted">
+      <BubbleContent>A second incoming turn.</BubbleContent>
+      <BubbleReactions role="image" accessibilityLabel="Reaction: thumbs up">
+        👍
+      </BubbleReactions>
+    </Bubble>
+  </BubbleGroup>
+  <Bubble variant="default" align="end">
+    <BubbleContent>Outgoing: the end, on the left.</BubbleContent>
+  </Bubble>
+</View>
+```
+
 ## API
 
-Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `BubbleGroup`,
-`Bubble` and `BubbleContent`; `BubbleText` takes every prop of
-[`nsh` Text](https://nsh.dev/elements/text), and `BubbleContent` draws a string child as a
-`BubbleText`. Style props go over the look's.
+Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `BubbleGroup`, `Bubble`, `BubbleContent` and `BubbleReactions`, and every prop of [`nsh` Text](https://nsh.dev/elements/text) on `BubbleText`. Style props go over the look's.
 
 | Part              | Props              | Description                                                                                                |
 | ----------------- | ------------------ | ---------------------------------------------------------------------------------------------------------- |
@@ -189,6 +237,8 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `Bub
 
 <!-- /api -->
 
+`default` fills the accent's ink and fill, for what you send; the other variants are the neutral fills, the accent as a wash, an outline, no frame at all, and the danger's wash. Every fill keeps the hairline edge, transparent where it has no color, so changing the variant does not resize the frame. Each fill carries its own ink — the primary's foreground on `default`, the page's text color on the neutral fills and `tinted`, the danger's ink on `destructive` — and a node of the app's own inherits nothing, so it must wear that ink. `align="end"` puts a bubble on the sender's side and `align="start"` on the other; a `ghost` bubble takes the whole column.
+
 ### BubbleContent
 
 <!-- api:BubbleContent -->
@@ -200,11 +250,11 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `Bub
 
 <!-- /api -->
 
-A turn is content: `BubbleContent` is one selection, its paragraphs and its links together, in the
-theme's brand tint. The reactions hung off the bubble are chrome and stay out of it, and so is the
-copy button of a code block inside it. `selectable={false}` leaves the turn to the platform, as a
-bubble that is itself pressable needs (its drag is the press). A `Bubble`'s root takes no
-`selectable`: the content part is what is selected.
+A turn is one selection — its paragraphs and links together, in the brand's tint — while the reactions hung off it and a code block's copy button stay out. `selectable={false}` leaves the turn to the platform, as a bubble that is itself pressable needs: its drag is the press. `onPress` makes the frame itself the press, for a quick reply, with the hand over it on a desktop; there is no `asChild` to render the turn as a link.
+
+### BubbleText
+
+NSH has no text inheritance, so content that is not a single string — a list of paragraphs, markdown rendered into texts — wears `BubbleText` rather than knowing the variant itself. `BubbleContent` draws a string child the same way.
 
 ### BubbleReactions
 
@@ -217,17 +267,6 @@ bubble that is itself pressable needs (its drag is the press). A `Bubble`'s root
 
 <!-- /api -->
 
-| Prop       | On                | Type                                                                                       | Default   |
-| ---------- | ----------------- | ------------------------------------------------------------------------------------------ | --------- |
-| `variant`  | `Bubble`          | `"default" \| "secondary" \| "muted" \| "tinted" \| "outline" \| "ghost" \| "destructive"` | `default` |
-| `align`    | `Bubble`          | `"start" \| "end"`                                                                         | `start`   |
-| `side`     | `BubbleReactions` | `"top" \| "bottom"`                                                                        | `bottom`  |
-| `align`    | `BubbleReactions` | `"start" \| "end"`                                                                         | `end`     |
-| `children` | `BubbleContent`   | `string \| JSX.Element`                                                                    |           |
-| `children` | `BubbleText`      | `JSX.Element`                                                                              |           |
+`side` picks the edge the row hangs off and `align` how far in from the bubble's end it sits. The bubble keeps the room the row hangs out, so the next turn never covers it. Name the row for screen readers: NSH reads each glyph without context otherwise.
 
-The frame is `shape.container` (12 points) with 12 points of room either side and 8 above and below;
-the turn's type is the body's size (13 points with a pointer, 15 on a touch screen) with a step of
-leading, in the ink the fill carries — `primary-foreground` on `default`, the page's text color on
-the neutral fills, `destructive` on `destructive`. Reactions are 6 points either side, 3 above and
-below, 4 apart, ringed 3 points in the card's color.
+The sender's corner can be squared with a `style` on `BubbleContent`, using the logical corners (`borderBottomEndRadius` for what you send, `borderBottomStartRadius` for what came in) so it follows the reading direction.

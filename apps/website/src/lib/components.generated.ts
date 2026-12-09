@@ -130,7 +130,8 @@ export const components: ComponentDoc[] = [
     kind: "official",
     shadcn: null,
     nshElement: "diff-view",
-    description: "Up and down tints for additions and deletions, with hunk actions.",
+    description:
+      "Two versions of a text, or a patch, line by line, with revert and keep on each change.",
   },
   {
     slug: "dock-area",

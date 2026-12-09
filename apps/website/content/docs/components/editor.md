@@ -31,7 +31,9 @@ import { Editor } from "@/components/ui/editor";
 <Editor defaultValue={source} language="typescript" style={{ height: 240 }} />
 ```
 
-Every prop of [`nsh/base` Editor](https://nsh.dev/elements/editor) passes through: the text (`value` / `defaultValue`, `onValueChange`: `onValueChange(value, details)`, `details.reason` `"none"` since `nsh/base` carries no reason for an edit), the language and its highlighting, folding, soft wrap, search, the editing keys and the diagnostics. The shell adds the look of the editor's parts and the field's well.
+`Editor` puts [`nsh/base` Editor](https://nsh.dev/elements/editor) on the field's well, with the
+library's look for its parts. A note or a comment is an [`Input`](/docs/components/input) —
+`multiline` for several lines; the editor is for code, where highlighting and diagnostics matter.
 
 ## Composition
 
@@ -46,16 +48,12 @@ Editor
 
 ### Languages
 
-`language` takes a name, an extension or a file name; the editor highlights it and follows its editing rules (comments, brackets, indentation).
-
 ```tsx
 <Editor defaultValue={json} language="json" style={{ height: 200 }} />
-<Editor defaultValue={css} language="css.example" style={{ height: 200 }} />
+<Editor defaultValue={css} language="styles.css" style={{ height: 200 }} />
 ```
 
 ### Diagnostics
-
-Ranges the app marks, carried through edits until it sets new ones: an error is underlined in the theme's `destructive`, a warning in `warn`, information in `info`, a hint in `muted-foreground`.
 
 ```tsx
 <Editor
@@ -72,21 +70,6 @@ Ranges the app marks, carried through edits until it sets new ones: an error is 
 ```
 
 ### Find and replace
-
-`search` is what the editor finds and highlights; `onSearchChange` says what it found — how many
-matches, which of them the selection is on, or why a pattern is not a regular expression. The editor
-never sets the search itself (`EditorRef` replaces a match, it does not find one), so the bar that
-edits it is a part: `EditorFindBar` takes the editor's `ref`, **the same object the app hands the
-editor's `search`**, and the `result` the editor reported. What is typed into the bar goes back
-through `onSearchChange`; its buttons run the editor's own `findNext`, `findPrevious`, `replace` and
-`replaceAll` (and the bar says how many a Replace all rewrote for a moment).
-
-Where the bar is and whether it is open are the app's: it sits beside the editor in the same `View`
-rather than inside it, since a part cannot leave the tree. The keys are the app's too — Escape and
-`mod+f` belong to its `keymap`, as a part that captured them would take them from the editor while
-the bar is closed. Because the search is one object, a query the app sets — from
-`onFindWithSelection`, or from a keybinding — reads in the bar, and the bar's edits move the
-editor's matches as it types.
 
 ```tsx
 import { keymap, signal, View } from "nsh";
@@ -130,8 +113,6 @@ keymap.bind("mod+f", () => finding.set(true));
 
 ### Parts
 
-`classes` goes over the shell's classes part by part (an app's classes come after the shell's; `null` drops the shell's), and `style` over the field's well. The font is set with `fontFamily`, `fontSize` and `lineHeight`, which the editor measures its rows in.
-
 ```tsx
 <Editor
   defaultValue={source}
@@ -142,14 +123,6 @@ keymap.bind("mod+f", () => finding.set(true));
 ```
 
 ### Hover and quick fixes
-
-`onHover` reports where the pointer rests: the character, the word it is in, **the word's box on the
-page** (`pageBounds`, what a popup is placed against) and the diagnostics there; `onHoverEnd` says
-it left. The app answers with an `Overlay` anchored to that box, so the card follows the word as the
-text scrolls and flips below it where there is no room. A card that carries buttons is kept alive
-while the pointer is over it — `onMouseEnter` / `onMouseLeave` on the card, a timer that closes it a
-moment after the pointer leaves — or it vanishes under the pointer on the way to them. A fix
-rewrites the file, which the app owns (`value` / `onValueChange`).
 
 ```tsx
 const source = signal(LINTED);
@@ -231,8 +204,6 @@ cleanup(() => clearTimeout(closeTimer));
 
 ### Controlled text
 
-Pass `value` and set it again in `onValueChange`; the app owns the file, as a formatter's output or a loaded file replaces it.
-
 ```tsx
 import { signal } from "nsh";
 
@@ -243,12 +214,10 @@ const source = signal(SAMPLE);
 
 ## API
 
-| Part                 | Props                                                           | Description                                                                  |
-| -------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `Editor`             | every [`nsh/base` Editor](https://nsh.dev/elements/editor) prop | Themed `nsh/base` Editor on the field's well.                                |
-| `EditorProps`        | —                                                               | `nsh/base`'s `EditorProps`, unchanged.                                       |
-| `EditorFindBar`      | `EditorFindBarProps`                                            | The find bar: the query with its count, its modes, and replace.              |
-| `EditorFindBarProps` | —                                                               | `editor`, `search`, `onSearchChange`, `result`, `onClose`, `class`, `style`. |
+| Part            | Props                                                           | Description                                                     |
+| --------------- | --------------------------------------------------------------- | --------------------------------------------------------------- |
+| `Editor`        | every [`nsh/base` Editor](https://nsh.dev/elements/editor) prop | Themed `nsh/base` Editor on the field's well.                   |
+| `EditorFindBar` | `editor`, `search`, `onSearchChange`, `result`, `onClose`       | The find bar: the query with its count, its modes, and replace. |
 
 ### Editor
 
@@ -259,6 +228,21 @@ const source = signal(SAMPLE);
 | `onValueChange` | `(value: string, details: ChangeDetails) => void` |         |
 
 <!-- /api -->
+
+The rest of the props are `nsh/base`'s: `value` / `defaultValue`, `language`, `diagnostics`, folding,
+soft wrap, search and the editing keys. `onValueChange` replaces base's `onChange`, and
+`details.reason` is `"none"`, since `nsh/base` carries no reason for an edit. Pass `value` and set it
+back in `onValueChange`: the app owns the file, and a formatter's output or a loaded file replaces it.
+
+`language` takes a name, an extension or a file name. `diagnostics` marks ranges the app reports,
+carried through edits until it sets new ones, underlined in the theme's `destructive` for an error,
+`warning` for a warning, `info` for information and `muted-foreground` for a hint. `classes` goes over
+the shell's classes part by part and `null` drops the shell's for that part; `style` goes over the
+field's well. The font comes from `fontFamily`, `fontSize` and `lineHeight`, which the editor measures
+its text in, so set it there rather than with a class. `onHover` reports the character, the word, the
+word's box on the page (`pageBounds`) and the diagnostics there; `onHoverEnd` reports the pointer
+leaving. A card with buttons over the word needs keeping alive while the pointer crosses to it
+(`onMouseEnter` / `onMouseLeave` and a timer), or it vanishes under the pointer on the way.
 
 ### EditorFindBar
 
@@ -277,4 +261,15 @@ const source = signal(SAMPLE);
 
 <!-- /api -->
 
-The session types the props name are re-exported from this file, so an app does not import them from `nsh/base`: `EditorRef`, `EditorDecoration`, `EditorDiagnostic`, `EditorPosition`, `EditorRange`, `EditorSelection`, `EditorSearchResult`, `EditorCommand`, `EditorCompletionItem`, and the rest of the editor's value types.
+`editor` is the editor's `ref`. `search` is the same object the app hands the editor's `search`, and
+`onSearchChange` sets a change back on it; `result` is what the editor reported. Its buttons step the
+matches (`run("findNext")`, `run("findPrevious")`) and replace one match or all of them, the count of
+a Replace all standing in for the search's for a moment. The editor never sets the search itself —
+`EditorRef` replaces a match but does not find one — and the bar binds no keys: Escape and the keys
+that open it (`mod+f` in the examples) stay in the app's `keymap`. Where the bar is and whether it is
+open are the app's.
+
+The types the props name are re-exported from this file, so an app does not import them from
+`nsh/base`: `EditorRef`, `EditorDecoration`, `EditorDiagnostic`, `EditorPosition`, `EditorRange`,
+`EditorSelection`, `EditorSearchResult`, `EditorCommand`, `EditorCompletionItem`, and the rest of the
+editor's value types.

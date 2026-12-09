@@ -23,6 +23,9 @@ import { Calendar } from "shadcn-nsh/calendar";
 
 ## Usage
 
+A calendar picks a date, or a range of dates with `range`, from a month of days. A date in a form is
+a [Date picker](/docs/components/date-picker), which puts this calendar behind a button.
+
 ```tsx
 import { Calendar } from "@/components/ui/calendar";
 ```
@@ -33,24 +36,19 @@ import { Calendar } from "@/components/ui/calendar";
 
 ## Examples
 
+### Range
+
+```tsx
+<Calendar range value={range()} onValueChange={(value) => range.set(value)} />
+```
+
 ### Controlled
 
 ```tsx
 <Calendar value={day()} onValueChange={(value) => day.set(value)} />
 ```
 
-`value` is an ISO date; with `range` it is `[start, end]`. While the second end is chosen, the band
-previews the range from the first to a later day under the pointer or the keyboard; the pick
-commits it. A day before the first starts the range again, so nothing is previewed there.
-
-With a `range`, `onValueChangeStart` reports the start as it is pressed (`[start, null]`), before
-the range is complete; `onValueChange` still waits for the second day. A screen that writes the
-start as its value keeps it there; one that does not hear it and goes on. Both carry `details`
-(`reason: "none"`: `nsh/base` carries no reason for a pick).
-
 ### Uncontrolled
-
-Without `value` the calendar keeps its own, starting at `defaultValue`.
 
 ```tsx
 <Calendar defaultValue="2026-11-11" onValueChange={(value) => save(value)} />
@@ -58,12 +56,13 @@ Without `value` the calendar keeps its own, starting at `defaultValue`.
 
 ## API
 
-Defaults from `CalendarItem`. Every prop of [`nsh/base` Calendar](https://nsh.dev/elements/calendar) passes through.
+Every prop of [`nsh/base` Calendar](https://nsh.dev/elements/calendar) passes through, `renderItem`
+drawing a `CalendarItem` by default.
 
-| Part           | Props                                                         | Description                                                                                                                            |
-| -------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `Calendar`     | `value`, `defaultValue`, `onChange`, `onChangeStart`, `range` | A month of days to pick a date or a range.                                                                                             |
-| `CalendarItem` | `item` (a `CalendarEntry`), `months`, `firstDayOfWeek`        | One day of the grid (a square in the theme's `choice.cell` corner; a disc where that is `"full"`); what `renderItem` draws by default. |
+| Part           | Props                                                                                                       | Description                                                                                                                            |
+| -------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `Calendar`     | `value`, `defaultValue`, `range`, `numberOfMonths`, `firstDayOfWeek`, `onValueChange`, `onValueChangeStart` | A month of days to pick a date or a range.                                                                                             |
+| `CalendarItem` | `item` (a `CalendarEntry`), `months`, `firstDayOfWeek`                                                      | One day of the grid (a square in the theme's `choice.cell` corner; a disc where that is `"full"`); what `renderItem` draws by default. |
 
 ### Calendar
 
@@ -76,6 +75,14 @@ Defaults from `CalendarItem`. Every prop of [`nsh/base` Calendar](https://nsh.de
 
 <!-- /api -->
 
+`value` is an ISO date, or `[start, end]` with `range`; leave it out and the calendar keeps its own,
+from `defaultValue`. While a range's second end is chosen, the band previews the days from the first
+to a later one under the pointer or the keyboard; a day before the first starts the range again, so
+nothing is previewed there. `onValueChangeStart` reports `[start, null]` as the start is pressed;
+`onValueChange` waits for the finished range. A screen that writes the start as its value keeps it
+there, and one that ignores the start goes on. Both carry `details`, whose `reason` is always
+`"none"`: `nsh/base` carries no reason for a pick.
+
 ### CalendarItem
 
 <!-- api:CalendarItem -->
@@ -87,3 +94,6 @@ Defaults from `CalendarItem`. Every prop of [`nsh/base` Calendar](https://nsh.de
 | `firstDayOfWeek` | `number`        | `0`     |
 
 <!-- /api -->
+
+`CalendarItem` is what `renderItem` draws by default: `months` is `numberOfMonths`, and
+`firstDayOfWeek` rounds a range's band at its weeks' ends.

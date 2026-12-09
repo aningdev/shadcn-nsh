@@ -31,6 +31,9 @@ import { EmojiPanel } from "@/components/ui/emoji-picker";
 <EmojiPanel onSelect={({ emoji }) => send(emoji)} />
 ```
 
+`EmojiPanel` is the whole picker: tabs, search, the skin tone hand, the grid and a preview. Reach for
+it where any emoji can go; a fixed row of reactions is a row of buttons.
+
 ## Examples
 
 ### Recent emoji
@@ -40,10 +43,6 @@ import { EmojiPanel } from "@/components/ui/emoji-picker";
 ```
 
 ### In a composer
-
-A composer keeps the panel behind a `Popover` on the field's leading addon. Choosing closes the
-panel and puts the emoji at the end of the draft; `base` (the emoji without its skin tone) is what
-leads the recents, so the tab that holds it opens first the next time.
 
 ```tsx
 const recent = signal<string[]>([]);
@@ -81,18 +80,7 @@ const put = (emoji: string, base: string) => {
 </InputGroup>;
 ```
 
-The popover goes in the addon, where the smile goes: `PopoverContent` is what mounts the popover,
-and it draws the trigger in its own place — a `PopoverContent` written outside the group leaves the
-smile under the field. `side="top"` puts the panel over the field, where a composer at the
-bottom of a window has room; on a narrow frame give the panel a narrower `class` and the popover
-the same `width`.
-
 ### Reactions
-
-The counted chips are a row of pressables under the bubble: one tap adds yours or takes it back
-off, and a count that reaches zero drops the chip. `BubbleReactions` draws a row of emoji alone —
-its children are text, and the room it keeps is a line of it — so counted chips go in the
-`MessageContent` below the bubble.
 
 ```tsx
 type Reaction = { emoji: string; count: number; mine: boolean };
@@ -152,11 +140,11 @@ const react = (base: string) => {
 </View>;
 ```
 
-A row of quick emoji beside the picker is the same pressables in a pill: six of them, a divider,
-then a `Popover` whose trigger is a plus, with the same `EmojiPanel` inside it and `react` as its
-`onSelect`.
-
 ## API
+
+`EmojiPanel` wraps [`nsh/base` EmojiPicker](https://nsh.dev/elements/emoji-picker) with the gallery's
+classes and chrome, and every other base picker prop passes through. The panel is 342 × 392 points
+unless `fill` stretches it to its container.
 
 | Part           | Props                                                                                                                                                           | Description                                                  |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
@@ -166,4 +154,7 @@ then a `Popover` whose trigger is a plus, with the same `EmojiPanel` inside it a
 | `EmojiTones`   | `tone`, `onChange`                                                                                                                                              | The skin tone hand beside the search field                   |
 | `EmojiPreview` | `entry`, `hint`                                                                                                                                                 | The emoji under the pointer, named                           |
 
-`EmojiPanel` wraps [`nsh/base` EmojiPicker](https://nsh.dev/elements/emoji-picker) with gallery classes and chrome. Pass through any base picker prop via extending the shell later; today only the upstream panel props are supported.
+`onSelect` reports the emoji with the skin tone chosen and `base`, that emoji without one; `recent`
+leads the tabs with the emoji given. `accessibilityLabel` names the grid, `Emoji` unless set; the
+search field is `Search emoji`, not overridable. `BubbleReactions` takes its row as text, so counted
+chips that press are pressables in the `MessageContent` below the bubble.

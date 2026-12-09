@@ -36,6 +36,8 @@ import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 </Menu>
 ```
 
+A menu of rows the app draws itself, in a popup at its trigger or a sheet on a touch screen. Where the platform has its own menu, [`MenuButton`](#menubutton) hands the items over as data instead.
+
 ## Composition
 
 Use the following composition to build a `Menu`:
@@ -61,19 +63,21 @@ Menu
 ### Checkbox and radio
 
 ```tsx
-<MenuCheckboxItem checked={on} closeOnSelect={false} onSelect={toggle}>
+<MenuCheckboxItem
+  checked={sidebar()}
+  closeOnSelect={false}
+  onSelect={() => sidebar.set(!sidebar())}
+>
   Show sidebar
 </MenuCheckboxItem>
+<MenuSeparator />
 <MenuLabel>Sort by</MenuLabel>
-<MenuRadioItem checked={sort === "Name"} onSelect={() => setSort("Name")}>
+<MenuRadioItem checked={sort() === "Name"} onSelect={() => sort.set("Name")}>
   Name
 </MenuRadioItem>
 ```
 
 ### Icon trigger
-
-`size="icon"` draws a square `Button`, its width the default button's height, from `icon` (or an
-element child); `accessibilityLabel` (or a string child) names it, and the open menu fills it.
 
 ```tsx
 <MenuTrigger variant="ghost" size="icon" icon={Ellipsis} accessibilityLabel="More actions" />
@@ -81,109 +85,49 @@ element child); `accessibilityLabel` (or a string child) names it, and the open 
 
 ### An icon and a line under the label
 
-`icon` draws a row's leading glyph (`menuItemGlyph`'s size and ink, the danger tone with
-`destructive`), and `description` a second line under a string label (`menuItemNote`'s). The row
-grows to hold both, keeping its least height; a neighbour with one line keeps the one-line height.
-The description takes the row's free width, so a long one wraps under its own label rather than
-widening the popup.
-
 ```tsx
 <MenuItem icon={FolderOpen} description="A file, a folder or a link" onSelect={open}>
   Open…
 </MenuItem>
 ```
 
-A row drawn with children of its own keeps them as given: build the column yourself
-(`menuItemLabel` over `menuItemNote`) and the icon is not added.
-
 ### A destructive item
 
-`destructive` inks the row's label, its note and its icon with the danger tone. The label's ink
-is the row's own (`data-destructive:text-destructive` from `menuItemLook`, and `nsh/base` puts
-`data-destructive` on the row), so an app's `class` reaches it; `menuItemNote` and `menuItemGlyph`
-take `destructive` too, for a row you draw with parts of your own.
-
 ```tsx
-<MenuItem onSelect={() => {}}>New</MenuItem>
-<MenuItem destructive onSelect={() => remove()}>Delete</MenuItem>
+<MenuItem destructive onSelect={() => remove()}>
+  Delete
+</MenuItem>
 ```
-
-### The highlighted row
-
-A row lights up by its state classes: the row's own `focus:` class while it is highlighted (the keys
-or the pointer on it, the theme's `list.item.highlight`) and its `hover:` class under the pointer;
-pressed, it takes the ghost press's `active:` face, and disabled it dims through `disabled:`. So an
-app's `focus:bg-…` or `hover:bg-…` class wins where the row lights up, its plain `class` styles the
-row at rest, and `style` wins over both. A submenu's row dims deeper than an item while disabled.
 
 ### Submenu
 
 ```tsx
 <MenuSub>
   <MenuSubTrigger lead={<Icon icon={Share2} {...menuItemGlyph()} />}>Share</MenuSubTrigger>
-  <MenuSubContent>
-    <MenuItem onSelect={() => {}}>Mail</MenuItem>
+  <MenuSubContent sideOffset={4}>
+    <MenuItem onSelect={() => choose("Mail")}>Mail</MenuItem>
   </MenuSubContent>
 </MenuSub>
 ```
 
-`lead` is what sits before the label — an icon, or a mark of the app's. A string child is the row's
-label, and the label the touch sheet's back row shows above the nested menu; children drawn as given
-are laid out between the lead and the chevron, which stays either way.
-
 ### The system's menu
-
-`MenuButton` is the platform's pull-down menu — `UIContextMenu` on iOS, the context menu a pointer
-opens on the desktops — with its items as data (`MenuButtonItem`: `id`, `label`, `icon`, `checked`,
-`disabled`, `destructive`, `items`, `inline`). The app decides that is the better menu there; a phone
-without one (Android) draws `Menu` instead. On the web a menu is always the app's own drawing, so
-`Menu` and its parts are.
 
 ```tsx
 <MenuButton
-  title="Arrange"
-  accessibilityLabel="Arrange"
-  items={[
-    {
-      id: "sort",
-      label: "Sort by",
-      inline: true,
-      items: [{ id: "name", label: "Name", checked: true }],
-    },
-    { id: "share", label: "Share", icon: "square.and.arrow.up" },
-  ]}
+  title="Sort by"
+  accessibilityLabel="Sort by"
+  items={SORTS.map((by) => ({ id: by, label: by, checked: sort() === by }))}
   onSelect={(id) => choose(id)}
 >
-  Sorted by name
+  Sort by ▾
 </MenuButton>
 ```
 
-A string child is drawn as the button's label in the theme's look (`variant`, `ghost` by default;
-`size` as `Button`'s). It is not a `Button` inside: `nsh/base` makes the button's own view the
-pressable on the desktops, and a nested one would take the press. A `MenuTrigger` string child is a
-`Button` that reports `aria-expanded` while the menu is open and keeps its hover fill on
-`secondary`, `outline` and `ghost`; `size="icon"` is a square `Button`, filled while open. A single
-element child is the trigger itself, with no wrapper:
-its look, `testID`, name, own press and hover styles stay, and `nsh/base` adds the open state to it
-(`expandedStyle`, `expanded:` classes).
-
-`onSelect` reports the chosen row: its `id`, and `details` (`reason: "none"`: `nsh/base` carries no
-reason for a choice). A menu row is itself the choice, so `MenuItem`, `MenuCheckboxItem` and
-`MenuRadioItem` report the press alone, `onSelect(details)`, and keep the menu open with
-`closeOnSelect={false}`.
-
-### Names for screen readers
-
-A string child is the row's label and its name for screen readers; `accessibilityLabel` wins when it should differ. Children drawn as given are named by the texts inside them.
-
 ## API
 
-Looks are `menuItemLook`, `menuItemLabel`, `menuItemNote`, `menuItemGlyph`, `menuPopup` and
-`menuHighlight`; `menuItemSize.height` is a row's least height, not its height; `SubmenuRow` and
-`SubmenuBack` draw a submenu's row and its touch back row. Every prop of [`nsh/base` Menu](https://nsh.dev/elements/menu) on `MenuContent` passes through except open state and `trigger`. There is no radio-group part: a `MenuGroup` holds the rows, and each `MenuRadioItem` carries its own `checked`. `MenuCheckboxItem` and `MenuRadioItem` are controlled only (nsh/base): the app owns `checked`, passes it back in `onChange`, and reads the row's choice from `onSelect`.
+`MenuContent` takes every `nsh/base` Menu prop but open state and `trigger`; `MenuCheckboxItem` and `MenuRadioItem` are controlled — the app owns `checked` and reads the choice from `onSelect`. There is no radio-group part: a `MenuGroup` holds the rows.
 
-`menuIsPopup()` answers what a menu drawn by hand asks before it lays its rows out: a popup at its
-trigger, or a sheet. Read it in a getter or a binding — an iPad's window can be resized across it.
+`Menu` and `MenuSub` draw no view of their own, so they take no view props: an app gives those to the trigger or the content. `menuIsPopup()` answers whether a menu draws as a popup at its trigger or as a sheet — read it in a getter or a binding, since an iPad's window can be resized across it. `SubmenuRow` draws a submenu's trigger row and `SubmenuBack` its touch back row; `menuHighlight()` is the fill to spread on a row of the app's own while the pointer is over it.
 
 | Part               | Props                                                                                                                             | Description                                                                                                |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
@@ -211,6 +155,8 @@ trigger, or a sheet. Read it in a getter or a binding — an iPad's window can b
 | `inset`    | `boolean` |         |
 
 <!-- /api -->
+
+`inset` lines a group's title up with checkable rows, so their labels start in one column.
 
 ### SubmenuRow
 
@@ -263,6 +209,8 @@ trigger, or a sheet. Read it in a getter or a binding — an iPad's window can b
 
 <!-- /api -->
 
+A string child is a `Button` that reports the open state; an element child is the trigger itself, with no wrapper, keeping its own look and press — `variant`, `size` and `icon` do not reach it, while `class`, `style`, `testID` and the accessibility props stay.
+
 ### MenuItem
 
 <!-- api:MenuItem -->
@@ -276,6 +224,16 @@ trigger, or a sheet. Read it in a getter or a binding — an iPad's window can b
 | `description` | `string`                           |         |
 
 <!-- /api -->
+
+`icon` is a leading glyph and `description` a second line under a string label; `destructive` inks the label, the note and the icon in the danger tone.
+
+A row lights up by its state classes — `focus:` while the keys have it, `hover:` under the pointer, `active:` pressed, `disabled:` dimmed — so an app's `focus:bg-…` or `hover:bg-…` wins where the row lights up, its plain `class` styles the row at rest, and `style` wins over both; the destructive ink is a class on the row too, so an app's `class` reaches it.
+
+`description` takes the row's free width, so a long one wraps under its own label instead of widening the popup; the row grows to hold both, while a one-line neighbour keeps the one-line height. `icon` and `description` are drawn for a string label or none, so children of the app's own keep their layout and get no icon.
+
+A string child is the row's label and its name for screen readers unless `accessibilityLabel` says otherwise; children drawn as given are named by the texts inside them.
+
+`onSelect(details)` reports the choice, and `closeOnSelect={false}` keeps the menu open.
 
 ### MenuCheckboxItem
 
@@ -329,6 +287,8 @@ trigger, or a sheet. Read it in a getter or a binding — an iPad's window can b
 
 <!-- /api -->
 
+`lead` sits before the label, and a string child also names the touch sheet's back row.
+
 ### MenuSubContent
 
 <!-- api:MenuSubContent -->
@@ -339,6 +299,8 @@ trigger, or a sheet. Read it in a getter or a binding — an iPad's window can b
 | `children`   | `JSX.Element` |         |
 
 <!-- /api -->
+
+On a touch screen the nested menu opens as a sheet with a back row.
 
 ### MenuButton
 
@@ -353,4 +315,8 @@ trigger, or a sheet. Read it in a getter or a binding — an iPad's window can b
 
 <!-- /api -->
 
-Every part that draws a view takes `nsh`'s view props and spreads them on it after its own look, so an app's `testID`, `accessibilityLabel`, `onLongPress` or `class` reaches the row it passes them to; `style` goes over the look's, and the states an app passes (`hoverStyle`, `focusStyle`, `activeStyle`, `disabledStyle`) are merged after the look's own. `Menu` and `MenuSub` draw no view of their own (they own the open state and the trigger slot), so they take none: an app gives those props to the trigger or the content.
+It is the system's pull-down menu on iOS and the pointer's context menu on the desktops, not a `Button`: the platform presses its own view. Android and the web have no system menu, so draw `Menu` there.
+
+`onSelect(id, details)` reports the row the user chose.
+
+Every part that draws a view takes `nsh`'s view props and spreads them after its own look, so an app's `testID`, `accessibilityLabel`, `onLongPress` or `class` reaches the row it passes them to; `style` and the state styles (`hoverStyle`, `focusStyle`, `activeStyle`, `disabledStyle`) go over the look's.

@@ -23,6 +23,9 @@ import { Sheet } from "shadcn-nsh/sheet";
 
 ## Usage
 
+A sheet comes in from an edge of the screen over a scrim, the page left behind it; a
+[Dialog](/docs/components/dialog) is a card in the middle of the screen instead.
+
 ```tsx
 import {
   Sheet,
@@ -75,17 +78,7 @@ Sheet
 <SheetContent side="right">…</SheetContent>
 ```
 
-A sheet at the bottom is the phone's panel: it closes when dragged down past a third of its height
-(or 800 points a second), and a `Scroll` inside it hands the drag over at its top. `closeOnSwipe`
-is on at the bottom edge and off at the others; `closeOnSwipe={false}` turns it off. Escape,
-Android's back and a press on the scrim close every side through `nsh/base`.
-
 ### Scrolling
-
-The panel is never taller than the window holds inside the safe areas — at the bottom, what the
-software keyboard leaves and 24 points below the status bar — and its body scrolls under that cap,
-its rows 14 points apart. A drag on the body puts the keyboard away: a form's fields come and go in
-a sheet, and the body is where a finger lands when the reader wants to see what is under it.
 
 ```tsx
 <SheetContent>
@@ -97,16 +90,9 @@ a sheet, and the body is where a finger lands when the reader wants to see what 
 </SheetContent>
 ```
 
-`bodyClass` restyles the scrolling body and the text in it, after the look's classes; a text class
-on `popupClass` is the panel's ink, and reaches the text the body holds.
-
 ```tsx
 <SheetContent bodyClass="bg-muted text-brand">…</SheetContent>
 ```
-
-`scroll={false}` draws the children as given, with no scroll of the shell's: for a body that fits,
-or one that takes gestures of its own — a `Scroll` of the app's, so a downward drag at its top is
-the drag that closes the sheet.
 
 ```tsx
 <SheetContent side="bottom" scroll={false}>
@@ -117,10 +103,6 @@ the drag that closes the sheet.
 ```
 
 ### A bottom sheet as a drawer
-
-A bottom sheet with a grabber and a stacked footer is the drawer of a phone screen. Its actions sit
-one under the other, each as wide as the panel; a `SheetClose` runs its own `onPress` and then
-closes the sheet.
 
 ```tsx
 <Sheet>
@@ -142,25 +124,13 @@ closes the sheet.
 
 ### Grabber
 
-A bottom sheet has a grabber at its top: `nsh/base`'s own handle, which screen readers adjust to
-change the detent and which moves to the next larger one when pressed. It is the handle itself,
-not a picture of one, so a sheet never shows two. `grabber={false}` hides it;
-`grabberAccessibilityLabel` names it ("Sheet" by default).
-
 ```tsx
 <SheetContent side="bottom" grabberAccessibilityLabel="Resize comments">
   …
 </SheetContent>
 ```
 
-The panel's look is `sheetPanel(side)`.
-
 ### Detents
-
-A bottom sheet can rest at heights instead of fitting its content: `detents` names them (`"medium"`
-is half the screen, `"large"` its room), and a drag or a press on the grabber moves between them. Pass
-`detent` and `onDetentChange` to own which one it rests at. A downward swipe below the smallest
-closes it by default.
 
 ```tsx
 const detent = signal<"medium" | "large">("medium");
@@ -191,15 +161,7 @@ const detent = signal<"medium" | "large">("medium");
 </SheetContent>;
 ```
 
-The `footer` stays at the bottom of the part of the panel that shows, at every detent; the smallest
-one has to be tall enough to show it. A `Scroll` above it takes what room is left, so the thread
-moves under a thumb while the field and its send button stay put.
-
 ### A draft the footer applies
-
-A sheet of filters edits a draft, and the footer decides whether the page sees it. Copy the applied
-filters in when the sheet opens, keep the draft in the content, and write it back only in the
-footer's button; closing any other way throws the draft away.
 
 ```tsx
 const open = signal(false);
@@ -236,14 +198,9 @@ const apply = () => {
 </Sheet>;
 ```
 
-The footer stacks its actions by default; this one restores a row with `style`, which wins over
-`class`. The count in the apply button follows the draft while the page's own count still follows
-`applied`, so the difference between "what I am choosing" and "what is on" is visible at every
-press. `Reset` clears the draft only; the footer's other button is still what applies it.
-
 ## API
 
-Every prop of [`nsh/base` Sheet](https://nsh.dev/elements/sheet) passes through on `SheetContent`. `popupStyle` and `backdropStyle` go over the look's.
+Every prop of [`nsh/base` Sheet](https://nsh.dev/elements/sheet) passes through on `SheetContent`. `popupStyle` and `backdropStyle` go over the look's; `sheetPanel(side)` is the panel's look, for a panel drawn without `SheetContent`.
 
 | Part               | Props                                                                                                                                                                                                                                                                       | Description                                                                                                                                                                                                                                                                                                                              |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -271,6 +228,8 @@ Every prop of [`nsh/base` Sheet](https://nsh.dev/elements/sheet) passes through 
 
 <!-- /api -->
 
+Leave `open` out and the root keeps the state, starting from `defaultOpen`.
+
 ### SheetContent
 
 <!-- api:SheetContent -->
@@ -285,6 +244,8 @@ Every prop of [`nsh/base` Sheet](https://nsh.dev/elements/sheet) passes through 
 
 <!-- /api -->
 
+The grabber is `nsh/base`'s own handle, which a screen reader adjusts to change the detent, and pressing it moves to the next larger one; `grabberAccessibilityLabel` names it, "Resize sheet" by default. A bottom sheet closes on a downward swipe past 30% of its height or 800 points a second, and a vertical scroll inside it hands that drag over at its top; the other sides do not follow a drag. The body's rows are 14 points apart, a drag on it puts the keyboard away, and `bodyClass` reaches the body's text as well as its box; a text class on `popupClass` is the panel's ink, read after `class`, so it wins over it. `bodyClass` has no effect with `scroll={false}`, where the body is the app's own. `detents` names the heights a bottom sheet rests at, `detent` with `onDetentChange` owns which one it rests at, and `footer` stays at the visible panel's bottom at every detent — the smallest one has to be tall enough to show it, and a `Scroll` above it takes the room left. It is a modal dialog on every platform: screen readers keep to it, named by its title or `accessibilityLabel`, and focus goes back where it was as it closes; at once, without the slide, when the user asked for less motion. Escape, Android's back and a press on the scrim close it from every side.
+
 ### SheetTrigger
 
 <!-- api:SheetTrigger -->
@@ -294,6 +255,8 @@ Every prop of [`nsh/base` Sheet](https://nsh.dev/elements/sheet) passes through 
 | `children` | `string \| JSX.Element` |         |
 
 <!-- /api -->
+
+An element child keeps its own look and press, so the button props do not reach it.
 
 ### SheetClose
 

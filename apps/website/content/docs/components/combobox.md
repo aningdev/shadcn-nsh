@@ -40,11 +40,12 @@ The examples draw icons with `Icon` from `lib/ui/icons`; see [Icons](../icons) f
 </Combobox>
 ```
 
-Without `multiple`, `value` is the chosen item or `null` (`string | null`). With `multiple`, it is the chosen items (`string[]`).
-
-Inside a `Field` the combobox follows the field's `invalid` (its edge in the danger tone) and
-`disabled`, and the field's `FieldLabel` names the input for screen readers; a press on the label opens the
-list.
+Without `multiple`, `value` is the chosen item or `null` (`string | null`); with `multiple`, the
+chosen items (`string[]`). Inside a `Field` the combobox follows the field's `invalid` — its edge and
+focus ring in the danger tone — and `disabled`, and the field's `FieldLabel` names the input for
+screen readers while a press on the label opens the list. The trigger opens and closes the list,
+typing filters it and opens it, and tabbing in does not open it: with a pointer, a press on the field
+puts the caret there, so the trigger's chevron is the way in.
 
 ## Composition
 
@@ -74,8 +75,6 @@ Combobox
 
 ### One value
 
-Leave `multiple` out. A choice replaces the last one and closes the list. `onValueChange` receives the value (`string | null`) and `details` (`reason: "none"`: `nsh/base` carries no reason for a choice).
-
 ```tsx
 const assignee = signal<string | null>(null);
 
@@ -88,16 +87,7 @@ const assignee = signal<string | null>(null);
 </Combobox>;
 ```
 
-The trigger opens and closes the list. The field's input takes typing, and typing opens the list
-filtered as you type (`nsh/base` also toggles on the input's press — `references/nsh/crates/nsh-base/src/combobox.rs`,
-its `on_press` — but a click on macOS lands in the field editor for the caret,
-`references/nsh/crates/nsh-platform-macos/src/text_input.rs`, so with a pointer the arrow is the way
-in). Clicking the field puts the caret there and does not open the list; tabbing into it does not
-either.
-
 ### Several values
-
-`multiple` toggles an item and keeps the list open; the field shows the chosen titles.
 
 ```tsx
 <Combobox multiple value={tags} onValueChange={(value) => setTags(value)}>
@@ -107,20 +97,12 @@ either.
 
 ### Chips in the field
 
-`ComboboxChips` draws the chosen values as chips at the start of the field — where NSH puts a
-multiple combobox's `prefix` — so the input keeps the query and the field grows down as the chips
-wrap. A chip's label is its item's title, and its remove button drops that value. A chip is a flat
-badge inside the field: the theme's `badge.field` gives its corner, ground and edge.
-
 ```tsx
 <Combobox multiple value={tags} onValueChange={(value) => setTags(value)}>
   <ComboboxChips />
   <ComboboxContent>…</ComboboxContent>
 </Combobox>
 ```
-
-A chip can take a mark at its start (`lead`) or keep its value against a stray press
-(`showRemove={false}`); a function child draws each value's chip instead of the default one:
 
 ```tsx
 <ComboboxChips>
@@ -133,14 +115,6 @@ A chip can take a mark at its start (`lead`) or keep its value against a stray p
   )}
 </ComboboxChips>
 ```
-
-The chips are that `prefix`, not a field of their own: typing beside them still filters through the
-combobox's input, and a text field of its own beside the chips is a second control.
-
-`ComboboxChip` and `ComboboxChips` render only inside `<Combobox>` — as `ComboboxChips` (the field's
-prefix) or anywhere else under that root, including as a sibling of `ComboboxContent`. Outside the
-root they throw. A chip drawn somewhere else, a summary beside the field, is the app's own: read
-`value` and update it from the chip's press.
 
 ### Groups and an empty list
 
@@ -156,10 +130,6 @@ root they throw. A chip drawn somewhere else, a summary beside the field, is the
 
 ### A trigger of your own
 
-A string child is a `Button`; anything else is drawn as given. `testID` reaches the
-button or the default toggle, and `accessibilityLabel` names it (the default toggle is a
-chevron with no text of its own).
-
 ```tsx
 <ComboboxTrigger>
   <Icon icon={ChevronRight} size={14} tint={colors.mutedForeground} />
@@ -168,7 +138,12 @@ chevron with no text of its own).
 
 ## API
 
-The root owns the open flag and the chosen values; `ComboboxContent` mounts [`nsh/base` Combobox](https://nsh.dev/elements/combobox) and every base prop passes through except those, the query (`query`, `defaultQuery`, `onQueryChange`) among them: the field holds no query of its own beyond what the base keeps. The combobox look and `listboxProps` fill the field and the popup by default; `footer` sits in the popup's own box (a hairline above it, `footerClass` and `footerStyle` over that); `ComboboxOption`, `ComboboxGroupLabel` and `ComboboxEmpty` are the rows, the headers and the empty note an app draws itself in `renderItem`, `renderGroup` and `empty`.
+The root owns the open flag and the chosen values; `ComboboxContent` mounts [`nsh/base`
+Combobox](https://nsh.dev/elements/combobox) and every base prop passes through except open state,
+the value and its callbacks, `placeholder`, `cleanable`, `disabled`, `triggerButton`, `items`,
+`children`, `placement`, `offset` and `margin`, which `side`, `sideOffset` and `collisionPadding`
+replace. `listboxProps` fills the popup, the backdrop and the rows, while the field is the combobox
+look's alone.
 
 | Part                 | Props                                                                                                                                                                                                                    | Description                                                                                                            |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
@@ -210,6 +185,10 @@ The root owns the open flag and the chosen values; `ComboboxContent` mounts [`ns
 
 <!-- /api -->
 
+Without `multiple` a choice replaces the last one and closes the list; with `multiple` each one
+toggles and the list stays open, and the field shows the chosen titles as its prompt. `details`
+carries `reason: "none"`: `nsh/base` carries no reason for a choice.
+
 ### ComboboxContent
 
 <!-- api:ComboboxContent -->
@@ -222,6 +201,10 @@ The root owns the open flag and the chosen values; `ComboboxContent` mounts [`ns
 
 <!-- /api -->
 
+`items` replaces the `ComboboxItem` children. `footer` sits in the popup's own box above a hairline,
+with `footerClass` and `footerStyle` over it, and `ComboboxEmpty` registers itself, so it shows
+wherever it is written under the root while the query matches nothing.
+
 ### ComboboxTrigger
 
 <!-- api:ComboboxTrigger -->
@@ -232,6 +215,10 @@ The root owns the open flag and the chosen values; `ComboboxContent` mounts [`ns
 
 <!-- /api -->
 
+A string child is a `Button` and takes its props; anything else is drawn as given and takes none of
+them, `testID` landing nowhere on an element child. `accessibilityLabel` names either one, the
+default toggle being a chevron with no text of its own.
+
 ### ComboboxChips
 
 <!-- api:ComboboxChips -->
@@ -241,6 +228,9 @@ The root owns the open flag and the chosen values; `ComboboxContent` mounts [`ns
 | `children` | `(value: string) => JSX.Element` |         |
 
 <!-- /api -->
+
+The chips are that `prefix` and not a field of their own, so typing beside them still filters
+through the combobox's input, and the field grows down as they wrap.
 
 ### ComboboxChip
 
@@ -254,6 +244,15 @@ The root owns the open flag and the chosen values; `ComboboxContent` mounts [`ns
 | `showRemove` | `boolean`     | `true`  |
 
 <!-- /api -->
+
+`ComboboxChip` and `ComboboxChips` render only under `<Combobox>`, as its field's prefix or anywhere
+else beneath the root, and throw outside it: `Combobox parts must be used within <Combobox>`. A chip
+drawn somewhere else — a summary beside the field — is the app's own: read `value` and update it
+from the chip's press. A chip's label is its item's title and its remove button drops that value,
+`lead` puts a mark at its start, `showRemove={false}` keeps the value against a stray press, and a
+function child draws each chip instead of the default one. A chip is a flat badge inside the field —
+20 points high with a pointer, 28 on touch, its ground, edge and corner the badge's, its label in the
+badge's size and weight — and it draws as text in the field's row in a terminal.
 
 ### ComboboxItem
 

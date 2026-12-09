@@ -70,9 +70,6 @@ Empty
 
 ### With what the reader can do
 
-`EmptyContent` holds the actions under the words: a button, a field, a link. The block takes the
-room its parent leaves it (`flexGrow: 1`), so a list that ends in an empty state fills its pane.
-
 ```tsx
 <Empty>
   <EmptyHeader>
@@ -90,10 +87,6 @@ room its parent leaves it (`flexGrow: 1`), so a list that ends in an empty state
 
 ### The app's own art
 
-`variant="default"` is the media as the app draws it — an `Avatar`, an illustration, an `Icon`
-drawn large — with no box around it. `variant="icon"` is the square of the muted fill with a
-surface's corners, an icon of `EMPTY_ICON` (24 points) in it.
-
 ```tsx
 <EmptyHeader>
   <EmptyMedia>
@@ -106,8 +99,6 @@ surface's corners, an icon of `EMPTY_ICON` (24 points) in it.
 
 ### A block that says one thing
 
-The parts are optional: a line on its own is centered in the room the block has.
-
 ```tsx
 <Empty>
   <EmptyDescription>Nothing has been published to this space yet.</EmptyDescription>
@@ -116,9 +107,6 @@ The parts are optional: a line on its own is centered in the room the block has.
 
 ### In the terminal
 
-A terminal draws the block as its lines: no padding, one Cell row between the words and the
-actions, the title and the description as plain text.
-
 ```tsx
 <Empty>
   <EmptyHeader>
@@ -126,8 +114,6 @@ actions, the title and the description as plain text.
   </EmptyHeader>
 </Empty>
 ```
-
-The block's ink and an icon tile's fill and corners are classes, so an app's `class` restyles them (`<EmptyMedia class="bg-destructive" />`); `style` wins over both.
 
 ## API
 
@@ -140,9 +126,10 @@ The block's ink and an icon tile's fill and corners are classes, so an app's `cl
 | `EmptyDescription` | every `nsh` Text prop            | The line under the title, a step quieter                      |
 | `EmptyContent`     | every `nsh` View prop            | What the reader can do about it                               |
 
-The block's words are one selection — the title and the line under it, in the theme's brand tint —
-while its media and its action stay chrome: a copy of an empty state is its sentence, not its plus
-and its button. `selectable={false}` leaves the texts to the platform.
+Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `Empty`, `EmptyHeader`,
+`EmptyMedia` and `EmptyContent`, and every prop of
+[`nsh` Text](https://nsh.dev/elements/text) on `EmptyTitle` and `EmptyDescription`; `style` goes
+over the look's on each.
 
 ### Empty
 
@@ -154,6 +141,13 @@ and its button. `selectable={false}` leaves the texts to the platform.
 
 <!-- /api -->
 
+The title and the description are one selection while `selectable` is on; the media and the action
+stay outside it. The block grows into the room its parent leaves it, so a list that ends in an empty
+state fills its pane: a centered column padded 24 points, 8 between the parts of its header and 16
+from the header to its content, the words and actions no wider than 384; the title takes the body
+size + 2 (15 points with a pointer, 17 on touch), the description the body size in the muted ink. A
+terminal draws the block as its lines, with no padding and a Cell row between them.
+
 ### EmptyMedia
 
 <!-- api:EmptyMedia -->
@@ -164,12 +158,8 @@ and its button. `selectable={false}` leaves the texts to the platform.
 
 <!-- /api -->
 
-Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `Empty`,
-`EmptyHeader`, `EmptyMedia` and `EmptyContent`, and every prop of
-[`nsh` Text](https://nsh.dev/elements/text) on `EmptyTitle` and `EmptyDescription`; `style` goes
-over the look's on each.
+`variant="icon"` is a square of the muted fill with an `EMPTY_ICON` icon in it (24 points);
+`"default"` draws the app's own art as given.
 
-The block is a centered column padded 24, its header a step of 8 apart from its content, the words
-and the actions no wider than 384 points. The title is medium at `body + 2` (15 points with a
-pointer, 17 on a touch screen), the description the body's size in the muted ink, both centered.
-`EMPTY_ICON` is the size an icon takes in the `icon` variant.
+The block's ink and the media's fill and corners are classes, so a `class` on the block or the media
+restyles them; `style` wins over both.

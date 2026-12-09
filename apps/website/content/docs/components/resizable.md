@@ -36,6 +36,10 @@ import { ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 </ResizablePanelGroup>
 ```
 
+Panels side by side or, with `axis="vertical"`, stacked, a draggable handle between them. The group
+draws its handles, the app owns each panel's `size`; for a line that does not move, use a
+[Separator](/docs/components/separator).
+
 ## Composition
 
 Use the following composition to build a `ResizablePanelGroup`:
@@ -48,8 +52,6 @@ ResizablePanelGroup
 ## Examples
 
 ### A sidebar
-
-`size` is the panel's current width; `onResize` reports the drag.
 
 ```tsx
 <ResizablePanelGroup style={{ height: 120 }} handleAccessibilityLabel="Resize the sidebar">
@@ -69,8 +71,6 @@ ResizablePanelGroup
 
 ### Vertical
 
-`axis="vertical"` stacks the panels, with the handle's hairline along the column.
-
 ```tsx
 <ResizablePanelGroup axis="vertical" style={{ height: 240 }}>
   <ResizablePanel size={120}>
@@ -84,11 +84,17 @@ ResizablePanelGroup
 
 ## API
 
-`ResizablePanelGroup` draws its handles: the hairline across the boundary, and a thumb that grows under the pointer and while dragged. Every prop of [`nsh/base` ResizablePanelGroup](https://nsh.dev/elements/resizable) passes through.
+`ResizablePanelGroup` draws its handles — the hairline across the boundary and a thumb that grows
+under the pointer and while dragged — and every prop of
+[`nsh/base` ResizablePanelGroup](https://nsh.dev/elements/resizable) passes through; a horizontal
+group's hairline runs across the row, a `vertical` one's down the column. `size` is the size a panel
+asks for along the axis; a drag keeps the size the user chose until the app passes a new one.
+`dividerLine(thickness)` returns the class and style of the same hairline on `width`, `height` or
+`flexBasis`, for a line the app draws itself: the class carries the colour, so your own class after
+it restyles the line, and the style carries the thickness, so spread it and join the class on the
+view. `handleThumb()` returns the grip's class.
 
-A line drawn elsewhere — beside the group, or between panes of the app's own — is `dividerLine(thickness)`: `Separator`'s hairline (`stroke.hairline` in the theme's `border` color) on the `width`, `height` or `flexBasis` axis. It returns the line's `class` (the color, so the app's own class after it restyles the line) and its `style` (the thickness); spread the style and join the class on the view. `handleThumb()` returns the grip's class, for a handle the app lays out itself.
-
-| Part                  | Props | Description                                              |
-| --------------------- | ----- | -------------------------------------------------------- |
-| `ResizablePanelGroup` |       | Draws its handles on the axis                            |
-| `ResizablePanel`      |       | `size` is its current width; `onResize` reports the drag |
+| Part                  | Props                                                                                                                                 | Description                                                             |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `ResizablePanelGroup` | `axis` (`"horizontal" \| "vertical"`, default `"horizontal"`), `handleAccessibilityLabel`, `onResize({ sizes })`, and every base prop | Draws its handles on the axis                                           |
+| `ResizablePanel`      | `size`, `minSize`, `maxSize`, `onResize({ size })`                                                                                    | A panel; `size` is what it asks for along the axis, `onResize` the drag |

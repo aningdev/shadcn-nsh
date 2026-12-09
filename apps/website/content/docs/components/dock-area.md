@@ -31,13 +31,13 @@ import { DockArea, DockDragPreview, DockTab } from "@/components/ui/dock-area";
 <DockArea defaultLayout={layout} style={{ height: 240 }} />
 ```
 
-Use `DockTab` and `DockDragPreview` in `renderTab` / `renderDragPreview`, or rely on the defaults.
+`DockArea` lays out tabs, splits and edge docks from a layout object; `renderPanel` draws each
+panel's contents, keyed by the panel, so a panel keeps its state wherever it moves. Pass `DockTab`,
+`DockDragPreview` and `renderEmpty` to draw the parts yourself, or leave them out for the library's.
 
 ## Examples
 
 ### Tabs
-
-`defaultLayout` is the data; `renderTab` and `renderPanel` draw each tab and panel.
 
 ```tsx
 const layout: DockAreaLayout = {
@@ -53,15 +53,11 @@ const layout: DockAreaLayout = {
 
 ### Default chrome
 
-Leave the render props out and the area uses `DockTab` and `DockDragPreview`. The area's own classes are the chrome of every part, and a class you pass follows them.
-
 ```tsx
 <DockArea defaultLayout={layout} style={{ height: 240 }} />
 ```
 
 ### Closing tabs
-
-`onClose` gives the tab a close button: with a pointer it sits at the tab's end, faded in while the pointer is on the tab; a touch screen keeps it on the shown tab; a terminal sets it beside the title. Screen readers call it “Close” and the title unless `closeAccessibilityLabel` says otherwise.
 
 ```tsx
 let area!: DockAreaRef;
@@ -77,20 +73,24 @@ let area!: DockAreaRef;
 
 ## API
 
+`DockArea` applies its chrome classes and, where a render prop is left out, draws `DockTab`,
+`DockDragPreview` and an empty state; `groupClass` follows the look's `flex-1 bg-muted`, so
+`groupClass="bg-card"` replaces the fill and draws card-colored groups without `groupStyle`.
+Every prop of
+[`nsh/base` DockArea](https://nsh.dev/elements/dock) passes through, and so do the types its props,
+its ref and its callbacks name: `DockAreaProps`, `DockAreaRef`, `DockAreaLayout`, `DockRegion`,
+`DockNode`, `DockPlacement`, `DockPanel`, `DockPanelOptions`, `DockTarget`, `DockDropIndicator`,
+`DockInfo` and `DockTabValue`.
+
 | Part              | Props                                                                                                                               | Description                               |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
 | `DockArea`        | every `nsh/base` DockArea prop; `renderTab`, `renderDragPreview`, `renderEmpty` and the part classes, the caller's after the area's | Tabs, splits and edge docks               |
 | `DockTab`         | `title`, `active`, `testID`, `onClose`, `closeAccessibilityLabel`, `children`                                                       | A tab's title, underline and close button |
 | `DockDragPreview` | `title`                                                                                                                             | A dragged tab's chip                      |
 
-`DockArea` applies its chrome classes and default tab, preview and empty renderers. Every prop of [`nsh/base` DockArea](https://nsh.dev/elements/dock) passes through, and so do the types those props, its ref and its callbacks name — a call site reads them from this file, not from `nsh/base`: `DockAreaProps`, `DockAreaRef`, `DockAreaLayout`, `DockRegion`, `DockNode`, `DockPlacement`, `DockPanel`, `DockPanelOptions`, `DockTarget`, `DockDropIndicator` and `DockInfo`.
+`DockTab` with `onClose` carries a close button — at the tab's end, faded in while the pointer is
+over it, on the shown tab only on a touch screen, beside the title in a terminal — named by
+`closeAccessibilityLabel`, `Close <title>` unless set.
 
-`groupClass` is applied after the look's `flex-1 bg-muted`. A later background utility replaces the fill, so `groupClass="bg-card"` draws card-colored groups without `groupStyle`.
-
-A tab as `renderTab` and `renderDragPreview` receive it is `DockTabValue`: `nsh/base`'s `DockTab`, named so here because `DockTab` is the component the tab is drawn with.
-
-```tsx
-import { DockTab, type DockTabValue } from "@/components/ui/dock-area";
-
-const tab = (value: DockTabValue) => <DockTab title={value.panel} active={value.active} />;
-```
+`DockTabValue` is what `renderTab` and `renderDragPreview` receive: `nsh/base`'s `DockTab`, named so
+here because `DockTab` is the component the tab is drawn with.

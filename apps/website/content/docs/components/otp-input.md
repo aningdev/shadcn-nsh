@@ -23,6 +23,9 @@ import { OtpInput } from "shadcn-nsh/otp-input";
 
 ## Usage
 
+A one-time code's cells, for a code the app checks once it is complete; a plain
+[`Input`](/docs/components/input) takes text of any length.
+
 ```tsx
 import { OtpInput } from "@/components/ui/otp-input";
 ```
@@ -42,18 +45,16 @@ can focus it on press.
 <OtpInput maxLength={1} value="7" tone="neutral" />
 <OtpInput maxLength={1} value="7" tone="accent" />
 <OtpInput maxLength={1} value="7" tone="info" />
-<OtpInput maxLength={1} value="7" tone="warn" />
+<OtpInput maxLength={1} value="7" tone="warning" />
 <OtpInput maxLength={1} value="7" tone="destructive" />
-<OtpInput maxLength={1} value="7" tone="up" />
-<OtpInput maxLength={1} value="7" tone="down" />
+<OtpInput maxLength={1} value="7" tone="success" />
+<OtpInput maxLength={1} value="7" tone="destructive" />
 ```
 
 ### Verdict
 
-A verdict tints every cell of the whole code.
-
 ```tsx
-<OtpInput maxLength={6} value="123456" tone="up" />
+<OtpInput maxLength={6} value="123456" tone="success" />
 <OtpInput maxLength={6} value="000000" tone="destructive" />
 ```
 
@@ -64,10 +65,6 @@ A verdict tints every cell of the whole code.
 ```
 
 ### Letters and digits
-
-A code of letters too: `validationType="alphanumeric"` takes ASCII letters, upper-cases them and
-drops what is neither a letter nor a digit (so a full-width character typed through an East Asian
-input method lands as its ASCII letter). The default, `"numeric"`, takes digits only.
 
 ```tsx
 <OtpInput
@@ -80,12 +77,14 @@ input method lands as its ASCII letter). The default, `"numeric"`, takes digits 
 
 ## API
 
-Every prop of [`nsh/base` OtpInput](https://nsh.dev/elements/otp-input) passes through, `validationType`
-(`"numeric"` or `"alphanumeric"`) among them. Cell and caret props go over the look's.
+Every prop of [`nsh/base` OtpInput](https://nsh.dev/elements/otp-input) passes through; the cell and
+caret props go over the look's. `validationType` is `"numeric"` (digits only) by default, or
+`"alphanumeric"`, which upper-cases letters and drops what is neither a letter nor a digit — a
+full-width character typed through an East Asian input method lands as its ASCII letter.
 
-| Part       | Props                                                                                                                     | Description                                                                                                                     |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `OtpInput` | `id`: `string`, `cells` (`string`, default `otpCells`), `tone` (`Tone \| (() => Tone \| undefined)`), `reject` (`number`) | Cell and caret props go over the look's. `reject` shakes the cells each time it becomes a new number; less motion plays nothing |
+| Part       | Props                                                                                                                 | Description                                                                                                                     |
+| ---------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `OtpInput` | `maxLength`, `id`, `cells` (default `otpCells`), `invalid`, `tone` (`Tone`, or a function of it), `reject` (`number`) | Cell and caret props go over the look's. `reject` shakes the cells each time it becomes a new number; less motion plays nothing |
 
 ### OtpInput
 
@@ -101,3 +100,6 @@ Every prop of [`nsh/base` OtpInput](https://nsh.dev/elements/otp-input) passes t
 | `reject`    | `number`                  |            |
 
 <!-- /api -->
+
+`tone` tints every cell of the code; `reject` shakes them each time it becomes a new number, and
+plays nothing under reduced motion.

@@ -23,6 +23,8 @@ import { Pagination } from "shadcn-nsh/pagination";
 
 ## Usage
 
+Page numbers and arrows for a long list, the current page outlined.
+
 ```tsx
 import { Pagination } from "@/components/ui/pagination";
 ```
@@ -38,15 +40,11 @@ carries no reason for a pager's move).
 
 ### Size
 
-`sm` narrows the items and tightens their padding, so a row of five-digit pages fits one line.
-
 ```tsx
 <Pagination size="sm" page={page()} totalPages={pages()} onPageChange={(next) => page.set(next)} />
 ```
 
 ### Compact
-
-A `compact` pager keeps Previous, a child label, and Next on one row.
 
 ```tsx
 <Pagination compact variant="outline" page={chapter()} totalPages={12}>
@@ -66,12 +64,6 @@ const draw = (item: PaginationItemState) =>
 ```
 
 ### A jump menu
-
-`renderItem` draws every item, the ellipsis included, and an ellipsis is handed the run it hides:
-`start`, the first page left out, and `end`, the page after the last. Drawing that item as a `Menu`
-is what makes a ten-thousand-page archive navigable — the pages of the run nearest the one shown,
-a First page and a Last page, the rest through the arrows. `disabled` (an offline archive) makes
-every item inert, the ellipsis with them.
 
 ```tsx
 import { Menu, MenuContent, MenuItem, MenuLabel, MenuTrigger } from "@/components/ui/menu";
@@ -121,9 +113,9 @@ const nearPages = (start: number, end: number, current: number) => {
 
 Uses its item look and `paginationArrows` by default. Every prop of [`nsh/base` Pagination](https://nsh.dev/elements/pagination) passes through.
 
-| Part         | Props                                                                                                                                                                                                                           | Description                                                                                                                          |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `Pagination` | `variant` (`PaginationVariant`; `default`, or `outline` on the ends), `size` (`PaginationSize`; `default`, or `sm` for tighter items), `compact` (`boolean`; label slot between ends), `page` (`number`; current page, 1-based) | Uses its item look and `paginationArrows` by default; `renderItem` draws every item, an ellipsis' `start` and `end` the run it hides |
+| Part         | Props                                                                                                                                                                                     | Description                                                                                                                          |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `Pagination` | `page`, `totalPages`, `visiblePages`, `variant` (`default`, or `outline` on the ends), `size` (`default`, or `sm`), `compact` (label slot between the ends), `renderItem`, `onPageChange` | Uses its item look and `paginationArrows` by default; `renderItem` draws every item, an ellipsis' `start` and `end` the run it hides |
 
 ### Pagination
 
@@ -137,4 +129,8 @@ Uses its item look and `paginationArrows` by default. Every prop of [`nsh/base` 
 
 <!-- /api -->
 
-`PaginationVariant` is `"default" | "outline"`; `PaginationSize` is `"default" | "sm"`.
+`sm` narrows the items so a row of five-digit pages fits one line; `compact` puts Previous, the
+child label and Next on one row. `renderItem` draws every item, the ellipsis included, and hands an
+ellipsis `start`, the first page left out, and `end`, the page after the last. `disabled` makes every
+item inert, the ellipsis with them. `PaginationVariant` is `"default" | "outline"` and
+`PaginationSize` is `"default" | "sm"`, the types `variant` and `size` take.

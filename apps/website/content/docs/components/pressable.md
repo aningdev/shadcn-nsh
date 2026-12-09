@@ -23,6 +23,11 @@ import { Pressable } from "shadcn-nsh/pressable";
 
 ## Usage
 
+A region that takes presses and adds only their feedback: no fill, no padding, no height, and its
+appearance is its content's. Use it for a row, a picture or a paragraph that should respond; a
+[`Button`](/docs/components/button) draws its own, and an on/off setting is a
+[`Switch`](/docs/components/switch).
+
 ```tsx
 import { Pressable } from "@/components/ui/pressable";
 ```
@@ -42,8 +47,6 @@ import { Pressable } from "@/components/ui/pressable";
 ```
 
 ### A region with its own look
-
-`Pressable` draws nothing of its own: no fill, no padding, no height. It is its content, and a `style` adds whatever geometry the region needs. The theme's lightest hover fill, the press's sink and the keyboard's ring are the whole of its look.
 
 ```tsx
 <Pressable
@@ -65,20 +68,11 @@ import { Pressable } from "@/components/ui/pressable";
 
 ### A stretch of text
 
-A string child is plain text, and its text is the region's name for screen readers unless `accessibilityLabel` says otherwise. Children drawn as given are named by the texts inside them; one that draws no text needs an `accessibilityLabel` (the icon-only case is an `IconButton`, where it is required). `accessibilityHint` says what a press does, read after the name.
-
 ```tsx
 <Pressable onPress={read}>A whole paragraph can be the region.</Pressable>
 ```
 
 ### The role it reads as
-
-A region says what it is with `role` (`role="button"` is the default, `role="link"`, `role="tab"`, …): that is NSH's own name for it, and React Native's `accessibilityRole` is not it. What a region _is_ — a link, a key in a toolbar — is the `role`; its state is `selected` and `disabled`, the base button's own props, which screen readers say. There is no `accessibilityState` prop: React Native's state names are not NSH's.
-
-A pressable is not an on / off control: `role="switch"` does not make one a switch, and it has no
-`checked` — its state is `selected`. For a setting, use `Switch`, which owns the switch role and
-its value for screen readers — either the whole row (the switch's children are its label, so a tap
-anywhere toggles it) or a `Field` with the switch at the end of the row. See [`Switch`](./switch).
 
 ```tsx
 {
@@ -94,13 +88,11 @@ anywhere toggles it) or a `Field` with the switch at the end of the row. See [`S
 <Switch
   accessibilityLabel="Extract text from images"
   checked={on()}
-  onChange={({ checked }) => on.set(checked)}
+  onCheckedChange={(checked) => on.set(checked)}
 />;
 ```
 
 ### Press scale
-
-A press sinks a pressable to 98%. `scale` is that much and nothing else: `0.8` for a dot that gives under a thumb, `1` for a row that should not move. Nothing sinks with reduced motion, or in a theme that draws no press (`press.scale` of 1).
 
 ```tsx
 <Pressable scale={0.8} hitSlop={30} accessibilityLabel="Tiny dot" onPress={tap} />
@@ -128,5 +120,15 @@ Every prop of [`nsh/base` Button](https://nsh.dev/elements/button) passes throug
 
 <!-- /api -->
 
-There is no axis: a pressable has one look — the hover, the sink and the ring — and its appearance
-is its content's.
+A string child is the region's text and, unless `accessibilityLabel` says otherwise, its name for
+screen readers; children drawn as given give it no name, so one that draws no text needs
+`accessibilityLabel`. `role` says what it is — `"button"` unless it says otherwise, `"link"`,
+`"tab"` — and React Native's `accessibilityRole` is not it; a pressable's state is `selected` and
+`disabled`, which screen readers read, not `accessibilityState`; `accessibilityHint` says what a
+press does, after the name. An icon with no text is an [`IconButton`](/docs/components/icon-button),
+where the label is required. A pressable is not an on/off control — `role="switch"` does not make
+one a switch and it has no `checked` — so a setting is a [`Switch`](/docs/components/switch), whose
+children are its label, so a tap anywhere on the row toggles it, or a `Field` with the switch at the
+end. Its look is the theme's control corner, hover fill, press sink and focus ring, and `class`,
+`classList` and `style` go over them. `scale` is how far a press sinks it — 0.98 by default,
+nothing at 1, and nothing at all under reduced motion or in a theme whose press is 1.

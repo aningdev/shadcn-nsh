@@ -23,6 +23,9 @@ import { Spinner } from "shadcn-nsh/spinner";
 
 ## Usage
 
+A spinner says work is going on; a [Progress](/docs/components/progress) says how much of it is
+left.
+
 ```tsx
 import { Spinner } from "@/components/ui/spinner";
 ```
@@ -35,10 +38,6 @@ import { Spinner } from "@/components/ui/spinner";
 
 ### Size
 
-`size` is the theme's icon tier, so the ring follows the pointer: 12, 16 and 20 points with a
-pointer, 16, 20 and 24 on a touch screen. `diameter` takes an exact size in points where the scale's
-does not fit.
-
 ```tsx
 <Spinner size="sm" tint={colors.mutedForeground} />
 <Spinner size="default" tint={colors.brand} />
@@ -48,21 +47,16 @@ does not fit.
 
 ### In a button
 
-`Button`'s `pending` state draws the ring before the label and blocks a second press.
-
 ```tsx
 <Button pending={saving()} onPress={save}>
   Save
 </Button>
 ```
 
-The ring's stroke and both of its colors are classes, so an app's `class` restyles them, over the `tint` (`<Spinner tint={colors.brand} class="border-t-destructive" />`); the diameter and the turn stay styles.
-
 ## API
 
-A ring with its top arc in `tint`, turning once every 800 ms; its stroke is an eighth of its diameter, at least 1.5 points.
-Whether a groove shows behind the arc is the theme's `spinner` recipe: the rest of the ring is `tint` at
-`trackOpacity` where the theme states a value, and there is no ring at `0`.
+The ring turns once every 800 ms; its stroke is an eighth of its diameter, at least 1.5 points.
+`size` follows the theme's icon tier and `diameter` takes an exact size in points.
 
 | Part      | Props                                           | Description                                                                                                                                                              |
 | --------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -79,3 +73,5 @@ Whether a groove shows behind the arc is the theme's `spinner` recipe: the rest 
 | `tint`     | `string`                    |             |
 
 <!-- /api -->
+
+`class` restyles the ring's stroke and colors, over `tint`; the diameter and the turn stay styles. It stands still when the user asks for less motion. The icon tiers are 12, 16 and 20 points with a pointer and 16, 20 and 24 on a touch screen; `diameter` takes an exact size where the scale's does not fit. In a `Button`, `pending` draws the ring before the label and blocks a second press.
