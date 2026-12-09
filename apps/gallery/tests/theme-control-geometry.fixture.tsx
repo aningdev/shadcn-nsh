@@ -5,8 +5,6 @@ import {
   controlHeight,
   currentTheme,
   EDGE_WIDTH,
-  faceColor,
-  insetEdge,
   metrics,
   outerEdge,
   selectTheme,
@@ -15,6 +13,7 @@ import {
 } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 
+import { faceColor, insetEdge } from "../../../packages/theme/runtime/surfaces";
 import materialTheme from "../../../packages/theme/themes/material/index";
 import winuiTheme from "../../../packages/theme/themes/winui/index";
 import {

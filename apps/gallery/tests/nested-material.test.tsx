@@ -1,6 +1,7 @@
-import { parseCssColorToRgba } from "@shadcn-nsh/theme";
 import { expect, open, test } from "nsh/test";
 import type { App } from "nsh/test";
+
+import { parseCssColorToRgba } from "../../../packages/theme/effects";
 
 const text = (app: App, prefix: string) =>
   app

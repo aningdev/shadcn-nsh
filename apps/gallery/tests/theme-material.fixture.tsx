@@ -4,7 +4,6 @@ import {
   defineTheme,
   FOUNDATIONS,
   motion,
-  parseCssColorToRgba,
   selectTheme,
   surface,
   type DecorativeMaterialId,
@@ -13,6 +12,7 @@ import {
 } from "@shadcn-nsh/theme";
 import { mount, signal, Text, View } from "nsh";
 
+import { parseCssColorToRgba } from "../../../packages/theme/effects";
 import apple from "../../../packages/theme/themes/apple/index";
 import material from "../../../packages/theme/themes/material/index";
 import nshGallery from "../../../packages/theme/themes/nsh-gallery/index";
