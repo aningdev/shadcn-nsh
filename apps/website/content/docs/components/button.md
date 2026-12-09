@@ -110,12 +110,12 @@ A spinner in the icon's place (before the label when there is no icon), and no s
 
 ### Any content
 
-A string is the label, and a child that changes (`{count()}` beside other children) is followed the same way. Anything else is drawn as given; `buttonLabel` and `buttonGlyph` give it the button's type and icon size.
+A string is the label, and a child that changes (`{count()}` beside other children) is followed the same way. Anything else is drawn as given; `buttonLabel` and `buttonGlyph` give it the button's type and icon size. The label's ink and weight are the button's classes, which the label inherits: `<Button class="text-brand font-bold">` restyles it, `<Button selected class="selected:text-brand">` only while chosen, and a disabled button's label takes the theme's disabled ink the same way.
 
 ```tsx
 <Button variant="secondary">
   <Badge>3</Badge>
-  <Text style={buttonLabel("secondary")}>Updates</Text>
+  <Text style={buttonLabel()}>Updates</Text>
 </Button>
 ```
 

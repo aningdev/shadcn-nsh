@@ -680,7 +680,7 @@ export function MenuButton(props: MenuButtonProps) {
             focusVisibleStyle={look.focusVisibleStyle}
             disabledStyle={look.disabledStyle}
           >
-            <AsText style={buttonLabel(variant, options)}>{kids}</AsText>
+            <AsText style={buttonLabel(options)}>{kids}</AsText>
           </View>
         ) : (
           kids

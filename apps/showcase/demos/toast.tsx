@@ -183,9 +183,7 @@ function Upload(props: { log: Log; toast: ShowToast; updateToast: UpdateToast })
       <Button disabled={running()} onPress={start}>
         <>
           <Icon icon={ArrowUp} size={pointer ? 14 : 16} tint={colors.primaryForeground} />
-          <Text style={buttonLabel("default", { disabled: () => running() })}>
-            {running() ? "Uploading…" : "Upload photos"}
-          </Text>
+          <Text style={buttonLabel()}>{running() ? "Uploading…" : "Upload photos"}</Text>
         </>
       </Button>
     </DemoCard>

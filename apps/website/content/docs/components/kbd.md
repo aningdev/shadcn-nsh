@@ -82,7 +82,7 @@ A key cap in a button says what its shortcut is; the label is the button's own t
 
 ```tsx
 <Button variant="secondary">
-  <Text style={buttonLabel("secondary")}>Search</Text>
+  <Text style={buttonLabel()}>Search</Text>
   <KbdGroup>
     <Kbd>⌘</Kbd>
     <Kbd>K</Kbd>
