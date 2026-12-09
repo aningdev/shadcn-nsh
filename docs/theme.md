@@ -1,6 +1,6 @@
 # 主题
 
-Theme v6 的现行契约。三条主线：**材质**是一组通道（不是厂商种类），运行时只按通道分支；GPU 只画 CSS 画不出的两件事（边缘折射与颗粒）；一切环境差异（无 GPU、无法模糊、减弱动态、终端）由编译器按确定的档位回退，组件层不分支。实现细节（着色器参数、平台回退的取舍）写在 `packages/theme` 的代码注释里，本文只写契约。
+Theme v7 的现行契约。三条主线：**材质**是一组通道（不是厂商种类），运行时只按通道分支；GPU 只画 CSS 画不出的两件事（边缘折射与颗粒）；一切环境差异（无 GPU、无法模糊、减弱动态、终端）由编译器按确定的档位回退，组件层不分支。实现细节（着色器参数、平台回退的取舍）写在 `packages/theme` 的代码注释里，本文只写契约。
 
 真源是 `packages/theme/themes/<id>/index.ts`：`nsh-gallery` 写出完整的 `base` `ThemeSpec`；`shadcn`、`solid-glass`、`apple`、`material`、`winui` 用 `defineTheme({ extends: base })` 只写差异。`themes/native` 的 `nativeTheme()` 在 `platform.os` 为 `ios` / `macos` 时返回 Apple，`android` 返回 Material，`windows` 返回 WinUI 3，其余返回 NSH Gallery。
 
