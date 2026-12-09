@@ -522,8 +522,7 @@ export type IconProps = {
   fill?: boolean;
   /**
    * An app's class. An image takes its ink as a `tint-*` class, so one here after the look's own
-   * recolours it. A node is drawn on a canvas, which no class reaches: it keeps `tint` alone
-   * (until `currentColor` reaches canvas drawing upstream, longbridge/nsh#5077 and #5078).
+   * recolours it. A node is drawn on a canvas and strokes in `tint`: its ink is a prop, not a class.
    */
   class?: string;
 };

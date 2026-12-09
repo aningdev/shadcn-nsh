@@ -137,7 +137,9 @@ test("Command: a shortcut opens the palette, and a command runs into Recent", as
   // Recent comes first now: the run command is at the head of the list.
   await app.keyboard.press("mod+k");
   await app.waitFor("text:Recent: Go to Inbox, New Message");
-  // The folders' menu checks the one in effect and disables the one the server holds.
+  // The palette covers the page: escape with an empty query closes it.
+  await app.keyboard.press("escape");
+  await app.waitUntil(() => !app.shows("text:Type a command or search…"));
   await app.press("text:Projects / NSH");
   await app.waitFor("text:Moved to Projects / NSH");
   expect(app.enabled("label:Spam")).toBe(false);

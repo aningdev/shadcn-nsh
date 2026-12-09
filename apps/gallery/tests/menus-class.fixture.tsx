@@ -1,15 +1,12 @@
-// A menu's, a context menu's and a command's look is classes, so the app's own `class` and its
-// state variants restyle them where they are used, and `style` still wins over both.
+// A menu's and a command's look is classes, so the app's own `class` and its state variants restyle
+// them where they are used, and `style` still wins over both. The context menu lives in
+// `menus-class-context.fixture.tsx`: the menu here is held open over the page.
 import { colors } from "@shadcn-nsh/theme";
 import { mount, Text, View } from "nsh";
 import type { CommandItem } from "nsh/base";
 
 import {
   Command,
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuTrigger,
   Menu,
   MenuCheckboxItem,
   MenuContent,
@@ -105,19 +102,6 @@ function App() {
           class="bg-destructive"
         />
         <Palette id="palette-plain" items={plainItems} />
-        <ContextMenu>
-          <ContextMenuTrigger>
-            <View testID="area" style={{ padding: 12 }}>
-              <Text>Area</Text>
-            </View>
-          </ContextMenuTrigger>
-          <ContextMenuContent>
-            <ContextMenuItem testID="ctx-plain">Plain row</ContextMenuItem>
-            <ContextMenuItem testID="ctx-over" class="bg-destructive">
-              Over row
-            </ContextMenuItem>
-          </ContextMenuContent>
-        </ContextMenu>
       </View>
     </View>
   );

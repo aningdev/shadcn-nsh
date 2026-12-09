@@ -213,8 +213,8 @@ const sampleGlassLens = () => {
 
 /**
  * App-local renderer for `compileSurfaceLayer()` showcase swatches. The swatch and its children
- * stay put across theme switches; only the backdrop and effect layers under them are redrawn (moving a child to a
- * new parent while the old one lives aborts nsh 0.8.1 on macOS).
+ * stay put across theme switches; only the backdrop and effect layers under them are redrawn (a
+ * child moved to a new live parent would be mounted again, losing what it held).
  */
 function SpecimenSurface(props: {
   readonly look: ReturnType<typeof compileSurfaceLayer>;

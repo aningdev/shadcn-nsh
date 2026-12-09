@@ -96,7 +96,8 @@ export type {
 const richEditorClasses: RichEditorClasses = {
   content: "gap-3 px-6 py-5",
   placeholder: "text-muted-foreground",
-  listMarker: "text-muted-foreground",
+  bulletMarker: "text-muted-foreground",
+  orderedMarker: "text-muted-foreground",
   get taskCheckbox(): string {
     return `size-4 mr-2 mt-1 rounded-(--radius-md) border border-border cursor-pointer ${motionClass("all")} ${compactSinkClass()} hover:border-foreground/40 hover:bg-foreground/5 checked:bg-primary checked:border-primary checked:hover:bg-primary/80`;
   },

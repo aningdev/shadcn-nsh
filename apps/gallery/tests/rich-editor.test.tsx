@@ -57,8 +57,8 @@ test("a read-only RichEditor shows the document and takes no edit", async () => 
   });
   expect(app.shows("label:Locked document")).toBe(true);
   expect(find(app.texts(), "md=")).toContain("Plain");
-  await app.type("label:Locked document", "Z");
-  // The document is base's `editable: false`: the keystroke goes nowhere.
+  // The document is base's `editable: false`, which `enabled` reads: since 0.9 `type` refuses an
+  // input with nothing to edit instead of typing into it and dropping the keys.
+  expect(app.enabled("label:Locked document")).toBe(false);
   expect(find(app.texts(), "md=")).toContain("Plain");
-  expect(find(app.texts(), "md=")).not.toContain("Z");
 });
