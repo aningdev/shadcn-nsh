@@ -7,26 +7,11 @@ bunx shadcn-nsh@latest init -c apps/web
 bunx shadcn-nsh@latest add button
 ```
 
-Default registry: `https://raw.githubusercontent.com/aningdev/shadcn-nsh/v<version>/public/r/{name}.json`, where `<version>` is this package's version. `add` reads the files that release published.
+Default registry: `https://raw.githubusercontent.com/aningdev/shadcn-nsh/v<version>/public/r/{name}.json`, where `<version>` is this package's version. A CLI reads the files its own release published.
 
-## Commands
+`init` writes `nsh-ui.json`, installs a theme (`theme.json`, `DESIGN.md`, the readers under `lib/ui/`), points each `nsh.json` at it, and sets up the `@/` alias in an app. `add [items…]` copies the items and their `registryDependencies` into the app, dependencies first. `list`, `view` and `diff` mark what the app has, print what `add` would write, and show where the copies drifted; `build` and `serve` maintain a registry.
 
-| Command             | What it does                                                                                  |
-| ------------------- | --------------------------------------------------------------------------------------------- |
-| `init`              | Writes `nsh-ui.json`, installs a theme, points each `nsh.json` at it, sets up `@/` in an app  |
-| `add [components…]` | Copies items and their `registryDependencies` into the app                                    |
-| `list`              | The registry's items, `✓` on the ones the app has                                             |
-| `view <items…>`     | The files `add` would write: target paths and contents                                        |
-| `diff [items…]`     | The app's files against the registry's; exit 1 when they differ, 2 when offline with no cache |
-| `build`             | Builds `registry.json` into `public/r` (maintaining this registry)                            |
-| `serve`             | Serves `public/r` over HTTP for local testing                                                 |
-
-Every command takes `-c, --cwd <dir>` (default: the current directory). `init`, `add`, `list`,
-`view` and `diff` also take `--registry <url>`, a template with `{name}` in it; without it, `add`,
-`list`, `view` and `diff` use the one in `nsh-ui.json`, and `init` uses the public registry.
-`init` also takes `--overwrite`, `-y` (accepted; nothing prompts today) and `--theme <name>`,
-`nsh-gallery`, `shadcn`, `solid-glass`, `apple`, `material`, `winui`, or `native` — the theme the app is **built** with:
-`theme.json`, `DESIGN.md`, and what `nsh.json` points at. `native` builds on NSH Gallery and installs Apple, Material, WinUI 3, and NSH Gallery under `themes/` for `selectTheme(nativeTheme())`.
+Every command takes `-c, --cwd <cwd>`, and `init`, `add`, `list`, `view` and `diff` take `--registry <url>`, a template with `{name}` in it. [Every command, flag and default](https://shadcn-nsh.aning.dev/docs/cli) is in the docs.
 
 ## add
 
@@ -41,53 +26,21 @@ shadcn-nsh add button --overwrite
 - A file the app changed is kept and reported: `kept components/ui/button.tsx, differs (run diff)`.
   `--overwrite` (`-o`) replaces it and prints the change: `overwrite components/ui/button.tsx (+2 -1)`.
 - `theme.json` is merged by key: the app keeps its colors and gains any keys it lacks.
-  A customized `theme.json` with no missing keys is kept (`kept theme.json (the app's colors stay)`).
   `DESIGN.md` is an ordinary file: a local edit is kept unless `--overwrite` replaces it.
-- `--all` (`-a`) adds every `registry:ui` item the catalog lists, dependencies included.
-- Naming a theme (`add theme-shadcn`) installs **one more theme**: its files land in
-  `themes/<name>/` and can be switched to while the app runs (`selectTheme`, see
-  [`packages/theme/README.md`](../theme/README.md)). It does not touch the
-  app's build-time theme, and `nsh-ui.json` stays as it is. To make a theme the build-time one,
-  re-run `init --theme <name> --overwrite`.
-- **This library's own theme is one of them**: `add theme-nsh-gallery` installs NSH Gallery into
-  `themes/nsh-gallery/` (its `theme.json` is the one an app is built with, and an `index.ts` exports
-  `nshGallery`). An app built with `init --theme shadcn` lists both and switches between them;
-  `selectTheme(null)` still means its build-time theme.
 - `theme`, named or as a dependency, is the theme in `nsh-ui.json`: in an app on `theme-shadcn`
-  it writes shadcn's data at the build-time paths, the roles module and `themes/shadcn/`, so
-  `add theme --overwrite`, `add button --overwrite` and `add --all --overwrite` never write another theme back.
+  it writes shadcn's data at the build-time paths — `theme.json`, `DESIGN.md`, `lib/ui/preset.ts`,
+  `themes/shadcn.ts` — so `add theme --overwrite`, `add button --overwrite` and `add --all --overwrite`
+  never write another theme back.
+- Naming another theme (`add theme-shadcn`) installs **one more**: `themes/shadcn.ts`, a sparse
+  `defineTheme()` delta the app switches to while it runs (`selectTheme`). It does not touch the
+  app's build-time theme, and `nsh-ui.json` stays as it is; to make a theme the build-time one,
+  re-run `init --theme <name> --overwrite`.
+- `--all` (`-a`) adds every `registry:ui` item the catalog lists, dependencies included.
 - UI components ship built-in icon paths and declare zero runtime npm dependencies. When a
   custom registry item declares npm `dependencies`, they are installed with the app's package
   manager, keeping existing versions already in range (`keep <pkg> (package.json has it in range)`).
 - `--dry-run` prints the same lines as `would write …` / `would overwrite …` and writes nothing —
   not even `nsh-ui.json` or the theme `init` would install first.
-
-## list, view, diff
-
-```sh
-shadcn-nsh list
-shadcn-nsh list --json
-shadcn-nsh view button
-shadcn-nsh diff
-shadcn-nsh diff button
-```
-
-`list` reads the catalog (`index.json`) and marks an item when any of its files is in the app.
-
-`view` prints what `add` would write — dependencies first, at their target paths, with imports
-rewritten for this app — and writes nothing.
-
-`diff` compares the same rewritten content with the app's files. Without an item it lists the
-installed items that differ; with one it prints the changed lines. It exits 1 when anything
-differs, so it can gate an update:
-
-```sh
-shadcn-nsh diff || echo "run shadcn-nsh add <item> --overwrite"
-```
-
-Lines are the registry's version against the app's: `-` is a line of the app's file that
-overwriting would drop, `+` one it would add. `theme.json` compares keys, not values — a recolored
-theme is the app's own, and only `add --overwrite` replaces it.
 
 ## nsh-ui.json
 
@@ -108,9 +61,9 @@ theme is the app's own, and only `add --overwrite` replaces it.
 
 `theme` is the `registry:theme` item the app's **build-time** theme came from (`theme`, or
 `theme-shadcn` after `init --theme shadcn`); a file without it is on `theme`. A theme added later
-(`add theme-shadcn`) changes nothing here: it lives in `themes/shadcn/`, and the app lists it.
+(`add theme-shadcn`) changes nothing here: it lives in `themes/shadcn.ts`, and the app lists it.
 
-In a monorepo (`apps/*` + `packages/ui`) it lives in `packages/ui` and `add -c apps/web`
+In a monorepo (`apps/*` + `packages/ui`) it lives in `packages/ui`, and `add -c apps/web`
 installs there.
 
 ## Develop in this monorepo

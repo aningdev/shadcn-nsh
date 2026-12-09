@@ -1,8 +1,8 @@
 # @shadcn-nsh/theme
 
-Theme v5 的主题契约与运行时。真源是 `themes/<id>/index.ts`：`nsh-gallery` 写完整 `base`，`shadcn`、`solid-glass`、`apple`、`material`、`winui` 用 `defineTheme()` 稀疏覆写。`themes/native` 的 `nativeTheme()` 按 `platform.os` 选择平台主题。
+Theme v7 的主题契约与运行时。真源是 `themes/<id>/index.ts`：`nsh-gallery` 写完整 `base`，`shadcn`、`solid-glass`、`apple`、`material`、`winui` 用 `defineTheme()` 稀疏覆写。`themes/native` 的 `nativeTheme()` 按 `platform.os` 选择平台主题。
 
-`bun run theme:build` 单向导出 `theme.json`、`{light,dark}.tokens.json` 与 `DESIGN.md`（生成，不手改）。运行时读 `theme.ts`：`colors`、`tints`、`chart`、`shape`、`surface()`、`feedback`、`motion`、`control()`、`selectTheme` / `currentTheme`。
+`bun run theme:build` 单向导出 `theme.json`、`{light,dark}.tokens.json` 与 `DESIGN.md`（生成，不手改）。运行时读 `theme.ts`：`colors` / `tints` / `chart` / `alpha`、`shape` / `rounded` / `cornerCurve`、`surface()`、`feedback`、`motion`、尺寸读取器（`control`、`metrics`、`font`、`iconSize`、`controlHeight`、`stroke`），以及 `selectTheme` / `currentTheme` / `activeSpec`。
 
 | 文件                                          | 作用                                                                                 |
 | --------------------------------------------- | ------------------------------------------------------------------------------------ |

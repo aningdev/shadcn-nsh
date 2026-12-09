@@ -2,17 +2,17 @@
 
 [中文](./README.zh.md)
 
-Styled UI for [Native Shell (NSH)](https://github.com/longbridge/nsh), built on `nsh/base` and delivered with zero third-party runtime dependencies. Use it either as a **TSX `nshm`** (`nsh add`) or as **copy-into-app** files via the CLI — the model [shadcn/ui](https://github.com/shadcn-ui/ui) brings to React, adapted for native phone, desktop, web, and terminal surfaces.
+Styled UI for [Native Shell (NSH)](https://github.com/longbridge/nsh), built on `nsh/base`, with no third-party runtime dependencies. Use it as a **TSX `nshm`** (`nsh add`) or copy the source into your app with the CLI — the model [shadcn/ui](https://github.com/shadcn-ui/ui) brings to React, adapted for native phone, desktop, web, and terminal surfaces.
 
 Docs, live previews, and API reference: **https://shadcn-nsh.aning.dev/**
 
-- **Data-driven appearance.** Components read colors, radii, surfaces, control slots, and motion from the theme layer — never hardcoded literals — so switching a theme transforms the entire UI.
-- **Native behavior where it matters.** Interaction, keyboard navigation, and accessibility live in `nsh/base`; each component adds styled shells that adapt automatically across pointer, touch, and terminal tiers.
-- **Design architecture.** See the [Architecture guide](https://shadcn-nsh.aning.dev/docs/architecture) (and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)) for how `nsh/base`, the two-layer theme contract, and component shells fit together.
+- **Data-driven appearance.** Components read colors, radii, surfaces, control slots, and motion from the theme, never literals, so switching a theme restyles the whole UI.
+- **Native behavior.** Interaction, keyboard navigation, and accessibility live in `nsh/base`; each component adds a styled shell that adapts across pointer, touch, and terminal tiers.
+- **Design architecture.** The [Architecture guide](https://shadcn-nsh.aning.dev/docs/architecture) and [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) cover how `nsh/base`, the theme layers, and component shells fit together.
 
 ## Built-in themes
 
-Six themes ship out of the box, plus a `native` preset (`nativeTheme()`) that selects `apple`, `material`, or `winui` from `platform.os` at runtime:
+Six themes ship, plus a `native` preset (`nativeTheme()`) that selects `apple`, `material`, or `winui` from `platform.os` at runtime:
 
 | Theme         | Character                                                                                      | Reference                                                                                          | Details                                                                      |
 | ------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -23,15 +23,15 @@ Six themes ship out of the box, plus a `native` preset (`nativeTheme()`) that se
 | `material`    | Tonal surfaces, capsule controls, circular corners, 8/10/10% state layers (`android`)          | [Material Design 3](https://m3.material.io/)                                                       | [`packages/theme/themes/material`](packages/theme/themes/material/README.md) |
 | `winui`       | Fluent 2 acrylic layers, 4/8pt circular corners, double focus rings, damped motion (`windows`) | [Windows App Design](https://learn.microsoft.com/windows/apps/design/)                             | [`packages/theme/themes/winui`](packages/theme/themes/winui/README.md)       |
 
-> **Style-inspired, not 1:1 native clones.** Each built-in theme distills the colors, corners, surface materials, and motion cadence of its design language onto shared `nsh/base` controls rather than replicating every platform widget pixel-for-pixel. Exact mappings and deliberate trade-offs are documented in each theme's README.
+> **Style-inspired, not 1:1 native clones.** Each theme distills its design language's colors, corners, surface materials, and motion onto shared `nsh/base` controls. Its README records the mapping and the trade-offs.
 
 ### Custom themes
 
-Derive your own theme cleanly with `defineTheme({ extends: base, ... })` (colors, layer radii, surfaces, or control slots) and apply it at runtime with `selectTheme()`, or override tokens in `theme.json` and export W3C DTCG 2025.10 files and `DESIGN.md`. See the [Customizing guide](https://shadcn-nsh.aning.dev/docs/customizing) and [`docs/theme.md`](docs/theme.md).
+Derive a theme with `defineTheme({ extends: base, ... })` — colors, layer radii, surfaces, control slots — and apply it at runtime with `selectTheme()`. Or override tokens in `theme.json`, which also exports W3C DTCG 2025.10 files and `DESIGN.md`. See the [Customizing guide](https://shadcn-nsh.aning.dev/docs/customizing) and [`docs/theme.md`](docs/theme.md).
 
 ## Usage
 
-Choose whichever distribution workflow fits your project — both run from the same component source.
+Either workflow runs the same component source.
 
 ### Option 1: TSX `nshm` (zero npm dependencies)
 
@@ -47,7 +47,7 @@ import apple from "shadcn-nsh/themes/apple";
 selectTheme(apple);
 ```
 
-NSH resolves imports straight from the module with no `node_modules` required. Components bundle their built-in UI icons (`IconNode`-compatible with external `lucide` icons), and every icon prop also takes an icon set's image (`nsh-icon`). Use `selectTheme()` to switch built-in themes at run time; if you also want build-time Tailwind tokens such as `bg-surface` or `rounded-(--radius-md)` in your app's own views, install a `theme.json` with the CLI below.
+NSH resolves imports straight from the module, with no `node_modules`. Components bundle their UI icons (`IconNode`-compatible with external `lucide` icons), and every icon prop also takes an icon set's image (`nsh-icon`). `selectTheme()` switches built-in themes at run time. For build-time Tailwind tokens such as `bg-surface` or `rounded-(--radius-md)` in your own views, install `theme.json` with the CLI below.
 
 ### Option 2: Copy-into-app CLI
 
@@ -60,11 +60,11 @@ npx shadcn-nsh@latest add button           # copies component source + shared li
 npx shadcn-nsh@latest add theme-material   # adds another theme to switch with selectTheme()
 ```
 
-Copied files belong entirely to your app. Built-in UI icons are included automatically without forcing a `lucide` install, while any app-level custom icons imported from `lucide` pass directly to `<Button icon={...} />`. Inspect or compare local copies anytime with `list`, `view <name>`, and `diff`. Each CLI version reads from its matching release tag (`v<version>/public/r/{name}.json`). See the [CLI reference](https://shadcn-nsh.aning.dev/docs/cli).
+Copied files belong entirely to your app. `list`, `view <name>`, and `diff` compare them with the registry. Each CLI version reads its matching release tag (`v<version>/public/r/{name}.json`); see the [CLI reference](https://shadcn-nsh.aning.dev/docs/cli).
 
 ## Compatibility
 
-shadcn-nsh 0.17.x requires NSH CLI v0.9.0. For an older release, read the README at its tag.
+shadcn-nsh 0.17.x requires NSH CLI v0.9.0. Older releases: read the README at its tag.
 
 ## Developing in this repo
 

@@ -5,7 +5,7 @@ description: Every shadcn-nsh@latest command, with its flags and defaults.
 
 `shadcn-nsh@latest` copies registry items into an existing NSH app. The component pages use `npx shadcn-nsh@latest add <name>`; this page is the command reference.
 
-`-c, --cwd <dir>` is the app or monorepo directory (default: the current directory). `--registry <url>` is a template containing `{name}`; `add`, `list`, `view` and `diff` use the `registry` in `nsh-ui.json` when it is omitted, or the public registry at `https://raw.githubusercontent.com/aningdev/shadcn-nsh/v<version>/public/r/{name}.json` — the one published with the release your CLI came from, so the files match the CLI you are running. `init` uses that public registry. Every command takes `-h, --help`; `shadcn-nsh --version` prints the version.
+`-c, --cwd <cwd>` is the app or monorepo directory (default: the current directory). `--registry <url>` is a template containing `{name}`; `add`, `list`, `view` and `diff` use the `registry` in `nsh-ui.json` when it is omitted, or the public registry at `https://raw.githubusercontent.com/aningdev/shadcn-nsh/v<version>/public/r/{name}.json` — the one published with the release your CLI came from, so the files match the CLI you are running. `init` uses that public registry. Every command takes `-h, --help`; `shadcn-nsh --version` prints the version.
 
 ## init
 
@@ -18,7 +18,6 @@ shadcn-nsh@latest init [options]
 | Flag               | What it does                                                                                        | Default               |
 | ------------------ | --------------------------------------------------------------------------------------------------- | --------------------- |
 | `-c, --cwd <cwd>`  | App or monorepo directory.                                                                          | The current directory |
-| `-y, --yes`        | Accepted for scripts; nothing prompts today.                                                        | `false`               |
 | `--overwrite`      | Overwrite files that already exist.                                                                 | `false`               |
 | `--theme <name>`   | Theme to install: `nsh-gallery`, `shadcn`, `solid-glass`, `apple`, `material`, `winui` or `native`. | `nsh-gallery`         |
 | `--registry <url>` | Registry URL template containing `{name}`.                                                          | The public registry   |
@@ -27,7 +26,7 @@ shadcn-nsh@latest init [options]
 npx shadcn-nsh@latest init -c apps/web
 ```
 
-It writes `theme.json`, `DESIGN.md` and the theme's TypeScript under `lib/ui/` into the app (under `packages/ui` in a monorepo), and a `tsconfig.json` when the app has none. `theme.json` and that TypeScript are the theme the app is **built** with; which theme they hold is recorded in `nsh-ui.json` (`"theme": "theme"`, or `"theme-shadcn"` for `--theme shadcn`), and `add` resolves a component's `theme` dependency to it, so taking a component later — `--overwrite` included — never writes the build-time theme back. `theme.json` is the build export — the roles of both appearances, the three radii and the fixed `scrim` / `media` / `on-media` values — `DESIGN.md` gives coding agents the same theme in words, and neither follows later edits to the TypeScript. `--theme shadcn` also writes `themes/shadcn.ts`, the same palette as a theme the app can switch to while it runs.
+It writes `theme.json`, `DESIGN.md` and the theme's TypeScript under `lib/ui/` into the app (under `packages/ui` in a monorepo), and a `tsconfig.json` when the app has none. `theme.json` and that TypeScript are the theme the app is **built** with; which theme they hold is recorded in `nsh-ui.json` (`"theme": "theme"`, or `"theme-shadcn"` for `--theme shadcn`), and `add` resolves a component's `theme` dependency to it, so taking a component later — `--overwrite` included — never writes the build-time theme back. `theme.json` is the build export — the roles of both appearances, the radii and the fixed `scrim` / `media` / `on-media` values — `DESIGN.md` gives coding agents the same theme in words, and neither follows later edits to the TypeScript. `lib/ui/preset.ts` points the build-time theme at the chosen one, and `--theme shadcn` also writes `themes/shadcn.ts`: the same palette as a theme the app can switch to while it runs.
 
 In an app, `init` also sets up the `@/` import alias the docs' snippets use (`@/components/ui/<name>`, `@/lib/ui/theme`): `tsconfig.json` gains `"@/*": ["./*"]` under `compilerOptions.paths` — restating the NSH mappings `.nsh/tsconfig.json` declares, because a child's `paths` replace the base's — and `nsh.json` gains `"resolve": { "alias": { "@": "./" } }` for `nsh run`/`build`/`test`, which read `nsh.json`, not tsconfig. Values it finds already there are left alone with a warning. A monorepo imports from `@workspace/ui` instead, so it is not touched.
 
@@ -60,9 +59,9 @@ npx shadcn-nsh@latest add button --overwrite
 
 A file the app lacks is written, one identical to the registry's is skipped, and one the app changed is kept unless `--overwrite`. Without `--overwrite`, `theme.json` gains only the keys it lacks (keeping the app's own colors). `theme` — named, or the dependency every component has — is the theme `nsh-ui.json` records, so in an app on `theme-shadcn`, `add theme --overwrite` writes shadcn's data back, not the default one's.
 
-The packages the items import (`lucide`) are installed with the app's own package manager, unless its `package.json` already declares them at a version in range: an exact `"lucide": "1.66.0"` is left as written.
+No item declares an npm dependency: built-in icon paths ship in `lib/ui/icons.tsx`. A custom registry item that does declare `dependencies` gets them installed with the app's own package manager, unless its `package.json` already has one at a version in range: an exact `"lucide": "1.66.0"` is left as written.
 
-Naming a theme (`add theme-shadcn`) installs **one more**: `themes/shadcn.ts`, plus `themes/shadcn/theme.json` and `DESIGN.md`. The app switches to it with `selectTheme`. The module is a sparse `defineTheme()` delta, so it states only what it changes. It writes nothing over the app's build-time theme, and `nsh-ui.json` stays as it is; that theme is `init --theme <name> --overwrite`.
+Naming a theme (`add theme-shadcn`) installs **one more**: `themes/shadcn.ts` alone, a sparse `defineTheme()` delta that states only what it changes. The app switches to it with `selectTheme`. It writes nothing over the app's build-time theme, and `nsh-ui.json` stays as it is; that theme is `init --theme <name> --overwrite`.
 
 ## list
 

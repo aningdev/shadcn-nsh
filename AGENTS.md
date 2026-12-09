@@ -2,7 +2,7 @@
 
 本仓库是 NSH 的 shadcn 模式组件库：一个组件一个文件，经 registry 和 CLI 复制进应用（Copy-into-app），复制后归应用所有。外观、状态、几何和对外 API 由本库决定。行为与无障碍来自 `nsh/base`（不改）。分发方式（registry 与 CLI）与目录参照 shadcn；组件的 API 形态（部件与命名、受控值、功能做成部件）参照 [vercel-labs/ui](https://github.com/vercel-labs/ui)（UI SDK）的 API 指南，按 NSH 适配，见 [`docs/component-authoring.md`](docs/component-authoring.md#api-形态)。
 
-**动手前先读。** 写或改组件、主题、演示：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)（目录、分层、规则、词汇）、[`docs/component-authoring.md`](docs/component-authoring.md)、[`docs/theme.md`](docs/theme.md)；设计或改一套主题至少读 `theme.md`。现行文档就是这四篇（含 [`docs/theme-values.md`](docs/theme-values.md)，由 `docs:semantics` 生成）。
+**动手前先读。** 写或改组件、主题、演示：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)（目录、分层、规则、词汇）、[`docs/component-authoring.md`](docs/component-authoring.md)、[`docs/theme.md`](docs/theme.md)；设计或改一套主题至少读 `theme.md`。现行文档就这五篇：上面三篇，加上生成的两篇 —— [`docs/theme-values.md`](docs/theme-values.md)（`docs:semantics`）与 [`docs/theme-materials.md`](docs/theme-materials.md)（`docs:materials`）。
 
 **产品与应用分开。** `packages/ui`（含 `lib/`、`locales/ui.yml`）、`packages/theme`、`packages/cli` 是给用户的产品；`apps/website/demos`、`apps/showcase`、`apps/gallery` 是用它的应用，地位与用户的应用相同。依赖只从应用指向产品。见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#产品与应用)。
 
@@ -21,7 +21,7 @@
 - 新组件用 `bun run new:component` 起步，不从空文件或旧组件复制。
 - `nsh/base` 组件能力不足时提给用户，讨论是否报上游；自建组件的能力由本库补全。见 [`docs/component-authoring.md`](docs/component-authoring.md#能力缺口)。
 - `main` 受保护：每个改动一个分支（`<type>/<短描述>`）、一个 PR（标题是约定式提交信息，squash 合并）。bug 与新组件先有 issue，PR 写 `Closes #N`。用的人能感知到的改动在同一 PR 里写进 `CHANGELOG.md` 的 `Unreleased`。流程见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
-- 一个家族一个 PR。开 PR 前 `bun run check` 通过（只读门禁，与 CI 一致）；需要就地格式化与自动修复时跑 `bun run check:fix`。改了演示布局再跑 `bun run check:narrow`。
+- 一个家族一个 PR。开 PR 前 `bun run check` 通过（只读门禁；CI 的 `check` job 跑同样的步骤，另按改动跑 gallery、install、narrow、frames）；需要就地格式化与自动修复时跑 `bun run check:fix`。改了演示布局再跑 `bun run check:narrow`。
 - 改 `registry.json` 或组件文件后运行 `bun run registry:build`。`bun run check` 里的 `registry:build --check` 会拦下没重建的提交。
 - 发版按 [`CONTRIBUTING.md`](CONTRIBUTING.md#releasing)：改 `packages/cli/package.json` 的版本号、切 CHANGELOG、`bun run registry:build`、合并后打 `v*` 标签。
 - Gallery 是原生行为与冒烟。一族增加 `packages/ui` 组件、`apps/gallery/tests/<family>.fixture.tsx` 与 `.test.tsx`，需要时在 `App.tsx` 加一节。`catalog --check` 要求每个组件至少被一个 gallery fixture 或 test 引用；确实覆盖不了的写进 `scripts/registry/catalog.ts` 的 `GALLERY_EXEMPT` 并写明原因。

@@ -3,7 +3,7 @@ title: Customizing
 description: Derive a theme with defineTheme, or change a copied component's shell and its private look.
 ---
 
-Two kinds of change. A theme reaches every component. A copied file reaches that component. The TSX `nshm` install does not copy files, so appearance changes there go through [Custom themes](#custom-themes). Editing a shell or a look is the copy-into-app CLI, in [Customizing copied components](#customizing-copied-components).
+Two kinds of change. A theme reaches every component; a copied file reaches that component. The TSX `nshm` install copies nothing, so its appearance changes go through [Custom themes](#custom-themes); editing a shell or a look is the copy-into-app path in [Customizing copied components](#customizing-copied-components).
 
 ## Custom themes
 
@@ -34,7 +34,7 @@ selectTheme(brandTheme);
 
 `extends` is the theme's `spec`, not the `AppTheme` wrapper. Fields you leave out are kept. Omitting `brand` compiles it to `var(--primary)`. Omitting `tints` and `chart` uses the derived tints and the default chart ramp. A radius change is the same kind of patch: `tokens.radius` is `control`, `container`, `modal`, and `curve` (`"continuous"` or `"circular"`).
 
-With the CLI, the same call lives in a file the app owns. `npx shadcn-nsh@latest add theme-shadcn` writes `themes/shadcn.ts` plus `themes/shadcn/theme.json` and `DESIGN.md`, beside the build-time theme. Import that module and pass it to `selectTheme`. `init --theme <id>` builds the app on that theme instead. See [Themes](./themes).
+With the CLI, the same call lives in a file the app owns: `npx shadcn-nsh@latest add theme-shadcn` writes `themes/shadcn.ts`, a sparse `defineTheme()` delta beside the build-time theme. Import that module and pass it to `selectTheme`. `init --theme <id>` builds the app on that theme instead. See [Themes](./themes).
 
 `nativeTheme()` from `shadcn-nsh/themes/native` returns Apple on iOS and macOS, Material on Android, WinUI 3 on Windows, and NSH Gallery elsewhere:
 
@@ -49,13 +49,7 @@ selectTheme(nativeTheme());
 
 `theme.json` is the layer NSH and Tailwind read: `cssVars.theme` (fonts, `radius`, `radius-md`, `radius-lg`, `radius-xl`, `scrim`, `media`, `on-media`) and the same color roles in `cssVars.light` and `cssVars.dark`. Edit keys, and keep the set. Both appearances need the same keys. Components refer to roles by name.
 
-In this repository, `bun run theme:build` exports three artifacts from the resolved spec. They are generated. Change the TypeScript spec, then run the build. Do not hand-edit the exports and expect the spec to follow.
-
-| Artifact                                | What it is                                                                                        |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `theme.json`                            | CSS variables for `setTheme` and Tailwind                                                         |
-| `light.tokens.json`, `dark.tokens.json` | W3C Design Tokens Community Group format, 2025.10, one file per appearance. Not read at run time. |
-| `DESIGN.md`                             | The design language in words, for agents. Generated.                                              |
+In this repository, `bun run theme:build` exports `theme.json`, `DESIGN.md` and the two `.tokens.json` files from the resolved spec. They are generated: change the TypeScript spec, then run the build. [Theme specification](./theme#files) lists every export.
 
 An app that only needs different colors can edit the copied `theme.json`. A later `add` merges keys the file lacks and keeps values you changed, unless you pass `--overwrite`. Surfaces, controls, metrics, and motion are not in `theme.json`. Those stay on the spec, in `themes/<id>.ts` after a copy, or in the module `nshm` resolves. [Theme specification](./theme) lists the roles. [Architecture](./architecture) is the two-layer contract.
 
@@ -78,9 +72,7 @@ An app that only needs different colors can edit the copied `theme.json`. A late
 
 ## Customizing copied components
 
-`init` and `add` copy files into the app. After that they are the app's own. This section is that path. `nshm` does not copy a file to edit.
-
-Public component shells sit at the top of each file. Component-private `*Look` helpers live at the bottom. The shell is what you change to add a prop or a part. The private look is what you change to restyle that control. A look other files need is a public look — a whole style API an app or another component composes (`buttonLook`, `iconButtonLook`, `menuItemLook`, and the `toggleSizes` table), listed with its reason in the guard's allowlist — or it lives in `lib/` (`fieldLook`, `choiceLook`, `calendarLook`, the disclosure row). Shared geometry that is not a whole style API goes to `lib/` as well.
+`init` and `add` copy files into the app; after that they are the app's own. Public component shells sit at the top of each file and component-private `*Look` helpers at the bottom: change the shell to add a prop or a part, and the private look to restyle that control. A look other files need is public — a whole style API an app or another component composes (`buttonLook`, `iconButtonLook`, `menuItemLook`, and the `toggleSizes` table), listed with its reason in the guard's allowlist — or it lives in `lib/` (`fieldLook`, `choiceLook`, `calendarLook`, the disclosure row), as does shared geometry that is not a whole style API.
 
 | Change                  | Where                                                      | Reaches                                    |
 | ----------------------- | ---------------------------------------------------------- | ------------------------------------------ |
@@ -100,7 +92,7 @@ import { colors, control, shape } from "@/lib/ui/theme";
 
 With `nshm` the same values are `import { colors, control, shape } from "shadcn-nsh/theme"`.
 
-What `theme.json` does not carry is the spec's depth: the eleven `surfaces` (fill, gradient, shadow, edges, material, texture), `feedback` (hover, press, focus, disabled, passive), `controls` (a switch's track, a field's focus line), and `metrics` (sizes per input tier). `add theme-<id>` installs that spec as `themes/<id>.ts`. A field a surface leaves out is a neutral (no gradient, no material, no shadow). A shadow names a step of the theme's own `elevation` scale rather than writing a shadow literal. State a device-dependent size twice, under `pointer` and `touch`, with the same keys.
+What `theme.json` does not carry is the spec's depth: the nine `surfaces` (card, chrome, raised, inset, overlay, modal, hint, glass, primary — each a fill, gradient, shadow, edges, material, texture), `feedback` (hover, press, focus, disabled, passive), `controls` (a switch's track, a field's focus line), and `metrics` (sizes per input tier). `add theme-<id>` installs that spec as `themes/<id>.ts`. A field a surface leaves out is a neutral (no gradient, no material, no shadow). A shadow names a step of the theme's own `elevation` scale rather than writing a shadow literal. State a device-dependent size twice, under `pointer` and `touch`, with the same keys.
 
 ### One control's look
 
