@@ -42,9 +42,9 @@ describe("materialMatrix", () => {
   });
 
   test("a control lens shows the borrowed role and its material", () => {
-    const lens = matrix.lenses.find((r) => r.name === "button.secondary.face");
+    const lens = matrix.lenses.find((r) => r.name === "slider.thumb.background");
     expect(lens?.cells[column("solid-glass")]).toBe("`glass` → liquid-glass/clear");
-    expect(lens?.cells[column("shadcn")]).toBe("`raised` → —");
+    expect(lens?.cells[column("material")]).toBe("—");
   });
 
   test("materialLabel names a spec without a preset as custom", () => {

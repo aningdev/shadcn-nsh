@@ -6,6 +6,7 @@ import { split, View } from "nsh";
 import { colors, controlHeight, iconSize, stroke, surface } from "../theme";
 import { ArrowDown, Icon } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
+import { hostSurfaceStyle } from "./lib/surface";
 import { Spinner } from "./spinner";
 
 /** A refresh indicator's props. */
@@ -99,7 +100,7 @@ const refreshIndicatorLook: RefreshIndicatorLook = {
       borderRadius: chip / 2,
       borderWidth: stroke.hairline,
       borderColor: colors.border,
-      ...surface("raised").style,
+      ...hostSurfaceStyle(surface("raised")),
       alignItems: "center",
       justifyContent: "center",
       opacity: pull.interpolate({ inputRange: [0, FADE_IN], outputRange: [0, 1] }),

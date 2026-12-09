@@ -10,25 +10,25 @@
 
 ## 1 表面角色
 
-| 角色             | NSH Gallery | shadcn/ui | Solid Glass          | Apple                       | Material | WinUI 3                |
-| ---------------- | ----------- | --------- | -------------------- | --------------------------- | -------- | ---------------------- |
-| `card`           | —           | —         | —                    | —                           | —        | —                      |
-| `chrome`         | —           | —         | vibrancy/chrome      | —                           | —        | fluent-mica/base       |
-| `inset`          | —           | —         | —                    | —                           | —        | —                      |
-| `raised`         | —           | —         | —                    | vibrancy/thin               | —        | —                      |
-| `overlay`        | —           | —         | liquid-glass/regular | vibrancy/regular            | —        | fluent-acrylic/regular |
-| `modal`          | —           | —         | liquid-glass/regular | vibrancy/thick              | —        | fluent-acrylic/regular |
-| `hint`           | —           | —         | liquid-glass/regular | vibrancy/regular            | —        | fluent-acrylic/regular |
-| `glass`          | —           | —         | liquid-glass/clear   | liquid-glass/clear · native | —        | fluent-acrylic/thin    |
-| `primary`        | —           | —         | —                    | —                           | —        | —                      |
-| `tabs.indicator` | —           | —         | —                    | —                           | —        | —                      |
+| 角色             | NSH Gallery | shadcn/ui | Solid Glass        | Apple                       | Material | WinUI 3                |
+| ---------------- | ----------- | --------- | ------------------ | --------------------------- | -------- | ---------------------- |
+| `card`           | —           | —         | —                  | —                           | —        | —                      |
+| `chrome`         | —           | —         | vibrancy/chrome    | —                           | —        | fluent-mica/base       |
+| `inset`          | —           | —         | —                  | —                           | —        | —                      |
+| `raised`         | —           | —         | —                  | vibrancy/thin               | —        | —                      |
+| `overlay`        | —           | —         | custom             | vibrancy/regular            | —        | fluent-acrylic/regular |
+| `modal`          | —           | —         | custom             | vibrancy/thick              | —        | fluent-acrylic/regular |
+| `hint`           | —           | —         | custom             | vibrancy/regular            | —        | fluent-acrylic/regular |
+| `glass`          | —           | —         | liquid-glass/clear | liquid-glass/clear · native | —        | fluent-acrylic/thin    |
+| `primary`        | —           | —         | —                  | —                           | —        | —                      |
+| `tabs.indicator` | —           | —         | —                  | —                           | —        | —                      |
 
 ## 2 控件透镜
 
 | 槽                         | NSH Gallery   | shadcn/ui     | Solid Glass                  | Apple           | Material      | WinUI 3       |
 | -------------------------- | ------------- | ------------- | ---------------------------- | --------------- | ------------- | ------------- |
 | `button.selected.face`     | `primary` → — | —             | `primary` → —                | —               | `primary` → — | `primary` → — |
-| `button.secondary.face`    | `raised` → —  | `raised` → —  | `glass` → liquid-glass/clear | —               | —             | —             |
+| `button.secondary.face`    | `raised` → —  | `raised` → —  | —                            | —               | —             | —             |
 | `choice.checked.face`      | `primary` → — | `primary` → — | `primary` → —                | `primary` → —   | —             | —             |
 | `choice.radioChecked.face` | `primary` → — | —             | `primary` → —                | `primary` → —   | —             | —             |
 | `switch.trackOffFace`      | `inset` → —   | —             | `inset` → —                  | — / `inset` → — | —             | `inset` → —   |

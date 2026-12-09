@@ -40,7 +40,7 @@ await mock.module("nsh", () => ({
   shadersAvailable: () => false,
   horizontalSizeClass: () => "regular",
   batch: (fn: () => unknown) => fn(),
-  context: () => () => undefined,
+  context: (initial: unknown) => () => initial,
   announce: () => {},
   Path2D: class {
     constructor(_d?: string) {}

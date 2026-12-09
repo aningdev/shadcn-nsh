@@ -3,7 +3,16 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, StyleProp, ViewProps, ViewStyle } from "nsh";
-import { computed, Shader, ShaderEffect, shadersAvailable, split, untracked, View } from "nsh";
+import {
+  computed,
+  context,
+  Shader,
+  ShaderEffect,
+  shadersAvailable,
+  split,
+  untracked,
+  View,
+} from "nsh";
 
 import {
   CAPSULE_CORNER,
@@ -11,6 +20,8 @@ import {
   colors,
   control,
   frameUniforms,
+  isMaterialSurface,
+  nestedSurface,
   resolveFrameCorners,
   rounded,
   shape,
@@ -181,6 +192,27 @@ export function backdropLayerStyle(
   };
 }
 
+/**
+ * Whether the frame being made sits inside a material frame (`SurfaceFrame` or `MaterialLayer`).
+ * The value is a reader, so a frame that only learns it is nested reads it when it draws.
+ */
+const MaterialContext = context<() => boolean>(() => false);
+
+/** The look a frame actually draws. A material's blur and optics are drawn once: a frame inside
+ * another material keeps its fill, gradient, edge, corner and shadow and drops its blur, its
+ * `backdropFilter`, its effect and its platform material (`nestedSurface`), so glass inside glass
+ * is a tint, not a second sheet. The floating layers (`overlay`, `modal`, `hint`) start a layer of
+ * their own wherever they open, so a menu or a dialog inside a material keeps its material.
+ */
+export function drawnSurface(look: ResolvedSurface): ResolvedSurface {
+  return nestedSurface(look, MaterialContext()());
+}
+
+/** The style a host paints for `look`: its own, or the tint `drawnSurface` leaves of it. */
+export function hostSurfaceStyle(look: ResolvedSurface): ViewStyle {
+  return drawnSurface(look).style;
+}
+
 /** Props of `SurfaceFrame`: every view prop, plus the surface to paint. */
 export interface SurfaceFrameProps extends Omit<ViewProps, "children"> {
   /** The resolved surface to paint (`surface(role)`). */
@@ -213,8 +245,16 @@ export function SurfaceFrame(props: SurfaceFrameProps) {
   const [, rest] = split(props, ["look", "uniforms", "children"]);
   // Read once in the body (`check:ui`).
   const kids = props.children;
+  // Whether the frame around this one is a material; read before this frame provides its own.
+  const parent = MaterialContext();
+  // The frame inside another material draws its tint only, never a second blur or effect.
+  const look = () => nestedSurface(props.look, parent());
+  // What this frame passes on: its own material stays a material for its children even when it
+  // draws as a tint, and a frame with none passes its parent's answer through.
+  const ownsMaterial = untracked(() => isMaterialSurface(props.look));
+  const inside = () => ownsMaterial || parent();
   const effect = () => {
-    const e = props.look.effect;
+    const e = look().effect;
     return e && shadersAvailable() && !terminal ? e : null;
   };
   // The shader reads the corner the frame draws; a class states its corner too, and `style` wins.
@@ -226,12 +266,13 @@ export function SurfaceFrame(props: SurfaceFrameProps) {
     );
   // The exact blur, under everything else the frame draws.
   const backdropLayer = () => {
-    const style = backdropLayerStyle(props.look, [
+    const style = backdropLayerStyle(look(), [
       classCornerStyle(props.class, props.classList) ?? null,
       props.style ?? null,
     ]);
     return style ? <View style={style} /> : null;
   };
+  const content = <MaterialContext.Provider value={inside}>{kids}</MaterialContext.Provider>;
   const initial = untracked(effect);
   if (initial?.sample === "content") {
     // Drawn through the effect for the frame's life: the children keep this parent.
@@ -240,23 +281,23 @@ export function SurfaceFrame(props: SurfaceFrameProps) {
         source={(effect() ?? initial).source}
         uniforms={uniforms(effect() ?? initial)}
         maxSampleOffset={(effect() ?? initial).maxSampleOffset}
-        ios={props.look.platformProps.ios}
-        macos={props.look.platformProps.macos}
-        windows={props.look.platformProps.windows}
-        android={props.look.platformProps.android}
+        ios={look().platformProps.ios}
+        macos={look().platformProps.macos}
+        windows={look().platformProps.windows}
+        android={look().platformProps.android}
         {...rest}
       >
         {backdropLayer}
-        {kids}
+        {content}
       </ShaderEffect>
     );
   }
   return (
     <View
-      ios={props.look.platformProps.ios}
-      macos={props.look.platformProps.macos}
-      windows={props.look.platformProps.windows}
-      android={props.look.platformProps.android}
+      ios={look().platformProps.ios}
+      macos={look().platformProps.macos}
+      windows={look().platformProps.windows}
+      android={look().platformProps.android}
       {...rest}
     >
       {backdropLayer}
@@ -282,7 +323,7 @@ export function SurfaceFrame(props: SurfaceFrameProps) {
           <Shader source={e.source} uniforms={uniforms(e)} style={fill} />
         );
       }}
-      {kids}
+      {content}
     </View>
   );
 }
@@ -308,10 +349,12 @@ export function MaterialLayer(props: MaterialLayerProps) {
   return (
     <>
       {() => {
-        const look = typeof props.look === "function" ? props.look() : props.look;
-        const effect = look?.effect && shadersAvailable() ? look.effect : null;
+        const found = typeof props.look === "function" ? props.look() : props.look;
+        if (!found) return null;
+        const look = drawnSurface(found);
+        const effect = look.effect && shadersAvailable() ? look.effect : null;
         // The frame draws the backdrop layer too, so a surface with only a blur still gets one.
-        if (!look || (!effect && !look.backdrop) || terminal) return null;
+        if ((!effect && !look.backdrop) || terminal) return null;
         const corner = typeof props.corner === "function" ? props.corner() : props.corner;
         const corners = Object.fromEntries(
           Object.entries(corner).filter(([key]) => /Radius$|^cornerCurve$/.test(key)),
@@ -360,7 +403,7 @@ export function BackdropLayer(props: BackdropLayerProps) {
       {() => {
         const look = typeof props.look === "function" ? props.look() : props.look;
         const corner = typeof props.corner === "function" ? props.corner() : props.corner;
-        const style = backdropLayerStyle(look, corner);
+        const style = look ? backdropLayerStyle(drawnSurface(look), corner) : null;
         return style ? <View style={style} /> : null;
       }}
     </>
@@ -374,7 +417,7 @@ export function BackdropLayer(props: BackdropLayerProps) {
  * Empty for a surface with no exact blur, whose `style` already carries its filter.
  */
 export function hostBackdrop(look: ResolvedSurface | null | undefined): ViewStyle {
-  const backdropFilter = look?.backdrop?.backdropFilter;
+  const backdropFilter = look ? drawnSurface(look).backdrop?.backdropFilter : undefined;
   return backdropFilter === undefined ? {} : { backdropFilter };
 }
 

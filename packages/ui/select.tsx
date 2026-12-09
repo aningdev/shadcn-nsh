@@ -89,6 +89,7 @@ import {
   type OpenState,
   type Slot,
 } from "./lib/state";
+import { hostSurfaceStyle } from "./lib/surface";
 import { type Live, pointer, read } from "./lib/utils";
 
 /** The root: it owns the open flag, the value and the items its parts register. */
@@ -667,7 +668,7 @@ interface PickerLookOptions {
  * a glass or a blur instead of an edge) keeps its face.
  */
 function outlineFace(): ViewStyle {
-  const face = surface("raised").style;
+  const face = hostSurfaceStyle(surface("raised"));
   const edge = face.borderColor;
   const drawsEdge = edge !== undefined && edge !== "transparent";
   if (drawsEdge || surfaceHasEdgeLine("raised") || surfaceIsTranslucent("raised")) return face;

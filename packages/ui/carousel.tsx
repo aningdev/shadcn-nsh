@@ -28,7 +28,7 @@ import { ChevronLeft, Icon } from "./lib/icons";
 import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { pressTransition } from "./lib/motion";
 import { baseChange, type ChangeDetails } from "./lib/state";
-import { MaterialLayer, classCornerStyle } from "./lib/surface";
+import { MaterialLayer, classCornerStyle, hostSurfaceStyle } from "./lib/surface";
 import { type Live, pointer, read } from "./lib/utils";
 
 /** `nsh/base`'s Carousel: index, looping and swipes are base's; this adds the look around it. */
@@ -330,7 +330,9 @@ function carouselArrowLook(o?: LiveArrowOptions) {
       alignItems: "center",
       justifyContent: "center",
       borderWidth: stroke.control,
-      ...(read(o?.glass) ? surface("glass").style : surface("raised").style),
+      ...(read(o?.glass)
+        ? hostSurfaceStyle(surface("glass"))
+        : hostSurfaceStyle(surface("raised"))),
       ...fade(),
     });
   };

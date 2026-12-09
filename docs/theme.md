@@ -164,6 +164,8 @@ flowchart TB
 
 浮层不嵌套背景折射：`chrome` 用漫射或零穿透的材质，浮层（`overlay`、`modal`、`hint`）用单层透射材质，浮层里的 `inset` 与列表行只用半透明色晕。
 
+**折射只属于 `glass`。** 只有 `glass` 是页面之上的一层玻璃：`check:theme` 逐主题 × 外观拒绝其它角色上的透镜（`isLens`：材质写了 `optics`），也拒绝 `button.secondary`、`tabs.indicator` 之类的控件面引用 `glass`；开关与滑块的滑块自己就是一层玻璃，写 `{ surface: "glass" }` 合法。阅读面只模糊、着色，不折射。运行时不问角色自己判断：`<SurfaceFrame>` 与 `<MaterialLayer>` 把材质里再套的材质降级成只留填充、边、角与投影的 tint（`drawnSurface`），第二层模糊、第二份 `optics`、`grain` 与平台材质都不画——`optics` 的采样图里没有嵌套模糊，画了也是黑的。浮层角色（`overlay`、`modal`、`hint`）不降级：它开在材质之上，不在里面。 这条规则在主题包里就是 `nestedSurface(look, insideMaterial)`（在材质里时只留填充、边、角与投影）与 `isMaterialSurface(look)`（这一层是不是材质），`@shadcn-nsh/theme` 直接导出；组件的 `drawnSurface` 只是把上下文里读到的答案交给它，自己的视图（画布、宿主 backdrop）走同一对函数。
+
 ### 可读性是算出来的
 
 `bun run theme:contrast` 把每个带材质的角色在两种外观下合成两条路径：(a) 回退路径，填充在 `fallbackOpacity` 下盖在纯黑与纯白上；(b) 实时路径，填充在自己的 alpha 下盖在纯黑与纯白上（渐变逐色标），都取最坏。**可读**当且仅当 (a) 的前景对比 ≥ 4.5，且 ((b) ≥ 4.5 或 `backdrop.blur` ≥ 12)。金属不透，(b) = (a)。报告对每个主题角色与每个预设打印可读标记（`presetReadability(id, mode)` 返回同一个值）。
@@ -198,7 +200,7 @@ flowchart TB
 
 **时序与弹簧约束。** `motion.state|fast|default|slow` 是 `{ duration, easing }`，时长满足 `state ≤ fast ≤ default ≤ slow`。弹簧由 `stiffness`、`damping` 与可选 `mass` 定义，阻尼比 `ζ = damping / (2 * sqrt(stiffness * mass))` 落在 `[0.55, 1.5]`；预设支持 `spring: true` 或 `"snappy" | "smooth" | "bouncy"`。主题切换预设 `motion.presets.themeSwitch` 为 `none` / `fade` / `dissolve` / `radial-wipe`。
 
-**`physics` 轴是物理性格，与材质正交。** `paradigm.material` 只铺面（角色到预设 ID 的映射，没写的角色保持基底主题的面），`paradigm.physics` 只铺动（弹簧、按压形变、浮层入场），先于显式的 `motion` / `feedback` 轴，后者与 L2 字段优先。内置家族的两样配套在 `FOUNDATIONS[kind]`，可以展开使用或各取一半：`paradigm: { ...FOUNDATIONS["liquid-glass"], shape: "soft" }`。刻度在 stiffness 420、mass 1 上，`ζ` 全库只有这些值：
+**`physics` 轴是物理性格，与材质正交。** `paradigm.material` 只铺面（角色到预设 ID 或材质 spec 的映射，没写的角色保持基底主题的面；`liquid-glass` 家族落到 `glass` 以外的阅读面上时改成同名 preset 加 `optics: null`，只留模糊与着色，折射只属于 `glass` 与开关、滑块的拇指），`paradigm.physics` 只铺动（弹簧、按压形变、浮层入场），先于显式的 `motion` / `feedback` 轴，后者与 L2 字段优先。内置家族的两样配套在 `FOUNDATIONS[kind]`，可以展开使用或各取一半：`paradigm: { ...FOUNDATIONS["liquid-glass"], shape: "soft" }`。刻度在 stiffness 420、mass 1 上，`ζ` 全库只有这些值：
 
 | `paradigm.physics` | 家族                             | `ζ`    | 按压                                               | 浮层入场                              |
 | ------------------ | -------------------------------- | ------ | -------------------------------------------------- | ------------------------------------- |

@@ -79,6 +79,15 @@ export interface ResolvedMaterial {
   readonly ink?: ColorExpr;
 }
 
+/**
+ * Whether a resolved material is a lens: it refracts what is behind it (the `liquid-glass`
+ * optics). Only the `glass` surface and the switch's and slider's thumbs may wear one; a material
+ * anywhere else draws a blur and a tint, never a lens (`scripts/theme/invariants.ts`).
+ */
+export function isLens(material: ResolvedMaterial | null | undefined): boolean {
+  return material?.optics != null;
+}
+
 /** What a preset asks of each platform. `ios` is always on; the rest only when `native` is set. */
 interface PlatformRecipe {
   readonly ios?: IosBackdropMaterial;

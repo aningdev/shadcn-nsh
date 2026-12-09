@@ -57,7 +57,7 @@ const nsh = {
   setTheme: () => {},
   theme: () => "light",
   batch: (fn: () => unknown) => fn(),
-  context: () => () => undefined,
+  context: (initial: unknown) => () => initial,
   announce: () => {},
   pixelRatio: () => 2,
   safeArea: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
