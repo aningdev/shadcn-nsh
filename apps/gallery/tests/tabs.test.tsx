@@ -55,3 +55,26 @@ test("short labels in an inline pill TabsList stay at least as wide as their seg
   expect(a!.width).toBeGreaterThanOrEqual(a!.height);
   expect(b!.width).toBeGreaterThanOrEqual(b!.height);
 });
+
+// An icon and no children is the whole segment: no label and nothing to pad it, so the box is the
+// plate's, the same for any icon; an icon before a label keeps the label's room.
+test("an icon with no children is a segment without a label's room", async () => {
+  const app = await open("./tabs.fixture.tsx", { platform: "macos" });
+  const only = app.layout("id:icon-day");
+  const other = app.layout("id:icon-hour");
+  const labelled = app.layout("id:icon-week");
+  expect(only).not.toBeNull();
+  expect(other).not.toBeNull();
+  expect(labelled).not.toBeNull();
+  expect(Math.abs(only!.width - other!.width)).toBeLessThan(1);
+  expect(only!.width).toBeLessThan(labelled!.width);
+});
+
+// A label's weight is the tab's, as a class: the app's `selected:font-bold` under it wins, and
+// only while the tab is selected.
+test("an app's selected: class restyles a tab's label weight", async () => {
+  const app = await open("./tabs.fixture.tsx", { platform: "macos", reducedMotion: true });
+  const weight = (label: string) => app.spanStyle(`text:${label}`).fontWeight;
+  expect(weight("Yearly")).toBe(weight("bold"));
+  expect(weight("Yearly")).not.toBe(weight("Monthly"));
+});

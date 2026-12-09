@@ -223,6 +223,8 @@ const CLASS_KEYS = {
   borderBottomStartRadius: "rounded-es",
   borderBottomEndRadius: "rounded-ee",
   color: "text",
+  // A weight is a class too, so an app's `font-…` (plain or under a state) restyles a label.
+  fontWeight: "font",
   tintColor: "tint",
   opacity: "opacity",
 } as const;
@@ -242,8 +244,23 @@ export function tintClass(classes?: string | null): string | undefined {
   return names.length ? names.join(" ") : undefined;
 }
 
-/** Keys whose number is a length (`px`); `opacity` is a plain number. */
-const UNITLESS = new Set<ClassKey>(["opacity"]);
+/** Keys whose number is a plain number, not a length (`px`). */
+const UNITLESS = new Set<ClassKey>(["opacity", "fontWeight"]);
+
+/**
+ * A font weight as the class that states it: `font-[600]` for a number, `font-bold` for one of
+ * React Native's words. The theme states weights on roles, so a look's label takes its weight the
+ * way it takes its ink — as a class the app's `font-…` after it, or under a state, can restyle.
+ */
+export function weightClass(
+  weight: TextStyle["fontWeight"] | null,
+  state?: string,
+): string | undefined {
+  if (weight === undefined || weight === null) return undefined;
+  const points = typeof weight === "number" ? weight : Number(weight);
+  const base = Number.isFinite(points) ? `font-[${points}]` : `font-${weight}`;
+  return state ? `${state}:${base}` : base;
+}
 
 /**
  * The classes of `style` under `state` while `on`, and none while off: for a part whose state the

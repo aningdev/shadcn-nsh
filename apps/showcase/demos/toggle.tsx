@@ -1,20 +1,17 @@
 // Toggle: the official gallery's scene (`references/nsh/examples/gallery/demos/ToggleDemo.tsx`) with
 // this library's parts — a text formatting toolbar (any number of marks, exactly one alignment),
-// a view switcher whose thumb springs between grid and list, a favorite star that pops and throws
-// a ring, the sizes and looks, and a group the app locks. `nsh/base`'s Toggle owns the pressed
-// state screen readers hear and the focus; `ToggleGroup` makes one Tab stop of them and the arrow
-// keys move within it. Which toggles are on is the app's.
+// a view switcher of two icon-only tabs whose plate springs between grid and list, a favorite star
+// that pops and throws a ring, the sizes and looks, and a group the app locks. `nsh/base`'s Toggle
+// owns the pressed state screen readers hear and the focus; `ToggleGroup` makes one Tab stop of
+// them and the arrow keys move within it. Which toggles are on is the app's.
 import {
   alpha,
   animate,
   colors,
   control,
-  font,
-  surface,
   feedback,
+  font,
   motion,
-  rounded,
-  shape,
   stroke,
   terminal,
 } from "@shadcn-nsh/theme";
@@ -27,6 +24,7 @@ import {
   FolderInput,
   Images,
   Italic,
+  LayoutGrid,
   List,
   Link as LinkIcon,
   MessageCircle,
@@ -42,9 +40,7 @@ import {
   Canvas,
   createAnimatedValue,
   Easing,
-  effect,
   type JSX,
-  LayoutAnimation,
   Path2D,
   platform,
   reduceMotion,
@@ -55,6 +51,7 @@ import {
 } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
+import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 import { Toggle, ToggleGroup, toggleSizes, type ToggleSize } from "@/packages/ui/toggle";
 import { tooltipBubble } from "@/packages/ui/tooltip";
 
@@ -83,7 +80,7 @@ const rule = (): ViewStyle => ({
   backgroundColor: colors.line,
 });
 
-/** The fades and the sink of the view switcher's segments; nothing moves with reduced motion. */
+/** A toggle's fades as its state changes; nothing moves with reduced motion. */
 const transition = (): ViewStyle => ({
   transitionProperty: "background-color, border-color, box-shadow, transform, opacity",
   transitionDuration: reduceMotion() ? 0 : 140,
@@ -177,31 +174,6 @@ function AlignGlyph(props: { align: Align; tint: string; size: number }) {
           cx.lineTo(x + len, 6 + i * 4);
           cx.stroke();
         });
-      }}
-    />
-  );
-}
-
-/** Four tiles, a grid's glyph, on Lucide's grid and pen. */
-function GridGlyph(props: { tint: string; size: number }) {
-  return (
-    <Canvas
-      style={{ pointerEvents: "none", width: props.size, height: props.size }}
-      draw={(cx, { width }) => {
-        cx.scale(width / 24, width / 24);
-        cx.strokeStyle = props.tint;
-        cx.lineWidth = 2;
-        cx.lineJoin = "round";
-        for (const [x, y] of [
-          [3, 3],
-          [14, 3],
-          [3, 14],
-          [14, 14],
-        ]) {
-          cx.beginPath();
-          cx.roundRect(x, y, 7, 7, 1.5);
-          cx.stroke();
-        }
       }}
     />
   );
@@ -345,54 +317,10 @@ function Formatting() {
 
 function Views() {
   const view = signal<"grid" | "list">("grid");
-  const seg = pointer ? 32 : 40;
-  const inset = 2;
-  const rail = () => surface("inset").style;
-  const plate = () => control("tabs").indicator.style;
-  const borderW = (s: ViewStyle) =>
-    s.borderColor === undefined || s.borderColor === "transparent" ? 0 : 1;
-  const x = createAnimatedValue(0);
-  effect(() => {
-    const to = view() === "grid" ? 0 : seg;
-    void animate(x, to, motion.slow);
-  });
-  const choose = (next: "grid" | "list", on: boolean) => {
-    if (!on || next === view()) return;
-    if (!reduceMotion()) LayoutAnimation.configureNext(LayoutAnimation.Presets.spring);
-    view.set(next);
+  const choose = (next: string) => {
+    view.set(next as "grid" | "list");
     last.set(`View: ${next}`);
   };
-  const segment = (value: "grid" | "list", label: string, glyph: (tint: string) => JSX.Element) => (
-    <Toggle
-      pressed={view() === value}
-      accessibilityLabel={label}
-      onPressedChange={(pressed) => choose(value, pressed)}
-      style={{
-        minWidth: 0,
-        width: terminal ? undefined : seg,
-        height: terminal ? undefined : seg - 2 * inset,
-        paddingHorizontal: 0,
-        alignItems: "center",
-        justifyContent: "center",
-        backgroundColor: "transparent",
-        borderWidth: 0,
-        borderColor: "transparent",
-        boxShadow: "none",
-        ...rounded(shape.control, inset),
-        ...transition(),
-      }}
-      pressedStyle={{
-        backgroundColor: "transparent",
-        borderColor: "transparent",
-        boxShadow: "none",
-      }}
-      hoverStyle={view() === value ? undefined : feedback.hoverStyle()}
-      activeStyle={{ transform: [{ scale: 0.9 }] }}
-      focusVisibleStyle={feedback.focusRing({ offset: 1 })}
-    >
-      {glyph(view() === value ? colors.foreground : colors.mutedForeground)}
-    </Toggle>
-  );
   const grid = () => view() === "grid";
   /** A file: a tile in the grid, a row in the list. */
   const tile = (f: () => (typeof FILES)[number], i: () => number) => (
@@ -457,43 +385,15 @@ function Views() {
       subtitle="The thumb springs to the one shown"
       right={<Badge>{`${FILES.length} items`}</Badge>}
     >
-      <ToggleGroup
-        inset={false}
-        style={{
-          flexDirection: "row",
-          alignSelf: "flex-start",
-          gap: 0,
-          padding: inset,
-          ...rounded(shape.control),
-          ...rail(),
-          borderWidth: borderW(rail()),
-        }}
-      >
-        {/* The thumb, in points: a terminal's Cells show the selected toggle as its own band instead. */}
-        <If when={!terminal}>
-          <View
-            style={{
-              pointerEvents: "none",
-              position: "absolute",
-              top: inset,
-              bottom: inset,
-              left: inset,
-              width: seg,
-              ...rounded(shape.control, inset),
-              borderWidth: borderW(plate()),
-              borderColor: "transparent",
-              ...plate(),
-              transform: [{ translateX: x }],
-            }}
-          />
-        </If>
-        {segment("grid", "Grid view", (tint) => (
-          <GridGlyph tint={tint} size={pointer ? 15 : 17} />
-        ))}
-        {segment("list", "List view", (tint) => (
-          <Icon icon={List} size={pointer ? 15 : 17} tint={tint} />
-        ))}
-      </ToggleGroup>
+      {/* Two icon-only segments: the component owns the track, the plate and the icons' ink. */}
+      <View style={{ flexDirection: "row" }}>
+        <Tabs value={view()} onValueChange={choose}>
+          <TabsList testID="views">
+            <TabsTrigger value="grid" icon={LayoutGrid} accessibilityLabel="Grid view" />
+            <TabsTrigger value="list" icon={List} accessibilityLabel="List view" />
+          </TabsList>
+        </Tabs>
+      </View>
       <View
         style={{
           flexDirection: grid() ? "row" : "column",

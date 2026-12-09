@@ -179,7 +179,7 @@ bun run new:component <id> --view [--family]
 
 ## 外观与覆盖
 
-组件的外观是 class，不是 inline `style`：inline `style` 比所有 class 都强，应用就没法在用的地方改它。所以一个 look 把**底色、边（色与宽）、圆角、文字墨色、透明度**在每个状态里写成 class，用 `lookClasses(style, state?)`（`lib/utils.tsx`）把一份 `ViewStyle` 拆成 `{ class, rest }`：能说成 class 的进 class（`bg-[…]`、`border-[…]`、`rounded-[…]`、`text-[…]`、`opacity-[…]`，值用任意值写法，不新增 token），其余留在 `rest`（调用方要把 `class` 和 `rest` 都用上，`rest` 当 style 用；带状态调用时 `rest` 是该状态的余下部分）。状态下的 class 带 NSH 的状态前缀（`selected:`、`focus-visible:`、`disabled:`……）。带外观的组件都照这样写。
+组件的外观是 class，不是 inline `style`：inline `style` 比所有 class 都强，应用就没法在用的地方改它。所以一个 look 把**底色、边（色与宽）、圆角、文字墨色、字重、透明度**在每个状态里写成 class，用 `lookClasses(style, state?)`（`lib/utils.tsx`）把一份 `ViewStyle` 拆成 `{ class, rest }`：能说成 class 的进 class（`bg-[…]`、`border-[…]`、`rounded-[…]`、`text-[…]`、`font-[…]`（字重用 `weightClass`）、`opacity-[…]`，值用任意值写法，不新增 token），其余留在 `rest`（调用方要把 `class` 和 `rest` 都用上，`rest` 当 style 用；带状态调用时 `rest` 是该状态的余下部分）。状态下的 class 带 NSH 的状态前缀（`selected:`、`focus-visible:`、`disabled:`……）。带外观的组件都照这样写。
 
 - **状态 class 也经 `lookClasses` 拼，不手拼字符串**：`color-mix(in srgb, …)`、`oklch(… / …)` 这类值里有空格，`lookClasses` 把它换成 `_` 才是一条能解析的 class；手写的 `` `border-[${color}]` `` 模板串拼出来的 class 是坏的，NSH 静默丢掉它，状态就悄悄没了（选中的勾选框因此丢过主题的 disabled 边）。
 - **留在 style 的**：阴影（`shadow-[…]` 不生效）、transform、transition、材质、布局和尺寸，以及 `hoverStyle` / `activeStyle`。NSH 在 class 串被重建时（换主题）不会清掉指针已离开的视图上的 `hover:` / `active:` class，会留下一块高亮，所以这两个状态仍是整份 style。要改它们，用 `hoverStyle` / `activeStyle`，写 `hover:` / `active:` class 压不过它们。

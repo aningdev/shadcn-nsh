@@ -91,6 +91,29 @@ A `count` sits in a capsule after the label.
 </Tabs>
 ```
 
+### Icons
+
+`icon` takes a lucide node (or an image source) before the label. With no children it is the whole
+segment: a square the height of the plate, for a strip of views. Nothing on screen names an
+icon-only tab, so give it an `accessibilityLabel`.
+
+```tsx
+<Tabs value={view()} onValueChange={setView}>
+  <TabsList>
+    <TabsTrigger value="list" icon={LayoutList} accessibilityLabel="List" />
+    <TabsTrigger value="grid" icon={Grid} accessibilityLabel="Grid" />
+    <TabsTrigger value="calendar" icon={Calendar}>
+      Calendar
+    </TabsTrigger>
+  </TabsList>
+</Tabs>
+```
+
+The label's ink and weight are the tab's, as classes: `class="selected:font-bold"` on a trigger
+restyles the label the theme draws, and the classes only apply while the tab is selected. The plate
+behind the selected tab is a part of the strip's (`indicatorClass` on the list), and a `selected:`
+class on a trigger restyles it too: a tab's box is exactly that plate's box.
+
 ### Underline
 
 ```tsx
@@ -147,7 +170,7 @@ The root holds the value; an app can use the list without any panels and read th
 | ------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `Tabs`        | `value`, `defaultValue`, `onValueChange(value, details)`, `orientation` | Holds the selected value and lays its list and panel out                                              |
 | `TabsList`    | `variant`, `size`, `fill`, and every `nsh/base` Tabs prop               | The tablist: `default` the pill track, `line` the underlined strip; as wide as its tabs unless `fill` |
-| `TabsTrigger` | `value`, `count`, and every `nsh/base` Tab prop                         | One tab; a string child is its label, drawn with `TabTitle`, with an optional count                   |
+| `TabsTrigger` | `value`, `count`, `countClass`, `icon`, and every `nsh/base` Tab prop   | One tab; a string child is its label, drawn with `TabTitle`, with an optional count and icon          |
 | `TabsContent` | `value`                                                                 | The panel for one value, hidden (not unmounted) while another is selected                             |
 | `TabTitle`    | `name`, `selected`, `count`, `icon`, `underline`, `onWidth`             | The label to pair with a tab: the icon's two tints crossing over, a count in a capsule                |
 
@@ -194,6 +217,7 @@ shows its icons whenever every title fits its share.
 | `value`      | `string`                |         |
 | `count`      | `number`                |         |
 | `countClass` | `string \| null`        |         |
+| `icon`       | `IconSource`            |         |
 | `children`   | `string \| JSX.Element` |         |
 
 <!-- /api -->
