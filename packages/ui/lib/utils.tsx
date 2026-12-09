@@ -197,6 +197,8 @@ export type LookState =
 const CLASS_KEYS = {
   // physical: a map from the style keys a look writes to their classes, which keep the same side
   backgroundColor: "bg",
+  // Gradients as `bg-[linear-gradient(…)]`; `none` clears them as `bg-none`.
+  backgroundImage: "bg",
   borderColor: "border",
   borderTopColor: "border-t",
   borderRightColor: "border-r",
@@ -244,6 +246,19 @@ export function tintClass(classes?: string | null): string | undefined {
 const UNITLESS = new Set<ClassKey>(["opacity"]);
 
 /**
+ * The classes of `style` under `state` while `on`, and none while off: for a part whose state the
+ * app reads itself, not one NSH marks on it (a radio's decorative ring inside the ring's item).
+ * The fill still arrives as a class, so an app's `class` on the part restyles it.
+ */
+export function lookStateClass<T extends ViewStyle | TextStyle | ImageStyle>(
+  style: T | null | undefined,
+  on: boolean,
+  state?: LookState,
+): string {
+  return on ? lookClasses(style, state).class : "";
+}
+
+/**
  * The class a text or icon colour becomes, under `state` when given: `lookClasses({ color }, state)`
  * for the call sites that have nothing else to split.
  */
@@ -281,7 +296,12 @@ export function lookClasses<T extends ViewStyle | TextStyle | ImageStyle>(
     if (typeof value === "number") {
       names.push(`${prefix}-[${value}${UNITLESS.has(key as ClassKey) ? "" : "px"}]`);
     } else if (typeof value === "string") {
-      names.push(`${prefix}-[${value.trim().replace(/\s+/g, "_")}]`);
+      const arbitrary = value.trim().replace(/\s+/g, "_");
+      names.push(
+        key === "backgroundImage" && arbitrary === "none"
+          ? `${prefix}-none`
+          : `${prefix}-[${arbitrary}]`,
+      );
     } else {
       rest[key] = value;
       restCount++;

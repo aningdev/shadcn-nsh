@@ -70,7 +70,7 @@ await mock.module("nsh/mobile", () => ({
 await mock.module("nsh/base", () => ({}));
 
 const { mergeClasses } = await import("../lib/utils");
-const { lookClasses } = await import("../lib/utils");
+const { lookClasses, lookStateClass } = await import("../lib/utils");
 import type { PartMap } from "../lib/utils";
 
 type Look = {
@@ -154,6 +154,24 @@ test("lookClasses puts a state in front of every class, and splits nothing from 
   expect(lookClasses({ backgroundColor: "#fff" }, "hover").class).toBe("hover:bg-[#fff]");
   expect(lookClasses({ backgroundColor: "#fff" }, "hover").rest).toBeUndefined();
   expect(lookClasses(null)).toEqual({ class: "", rest: undefined });
+});
+
+test("lookClasses writes a gradient as a background-image class, and none as bg-none", () => {
+  expect(
+    lookClasses({
+      backgroundImage: "linear-gradient(180deg, #fff 0%, #000 100%)",
+      backgroundColor: "#fff",
+    }).class,
+  ).toBe("bg-[linear-gradient(180deg,_#fff_0%,_#000_100%)] bg-[#fff]");
+  expect(lookClasses({ backgroundImage: "none" }).class).toBe("bg-none");
+  expect(lookClasses({ backgroundImage: "none" }, "checked").class).toBe("checked:bg-none");
+});
+
+test("lookStateClass emits the state's classes only while it is on", () => {
+  expect(lookStateClass({ borderColor: "#fff" }, true, "checked")).toBe("checked:border-[#fff]");
+  expect(lookStateClass({ borderColor: "#fff" }, false, "checked")).toBe("");
+  expect(lookStateClass({ borderColor: "#fff" }, true)).toBe("border-[#fff]");
+  expect(lookStateClass(null, true)).toBe("");
 });
 
 test("tintClass keeps the tint classes of a class string, state variants too", async () => {
