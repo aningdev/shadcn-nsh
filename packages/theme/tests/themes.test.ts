@@ -91,17 +91,17 @@ describe("Theme v5 theme definitions & exported theme.json", () => {
 
   test("preserves documented sparse overrides across platform themes", () => {
     const byId = Object.fromEntries(ALL_THEMES.map((t) => [t.id, t]));
-    // Material grows switch knob on checked; others degenerate to "same"
-    expect(byId.material!.spec.controls.switch.knob.on).not.toBe("same");
-    expect(byId.shadcn!.spec.controls.switch.knob.on).toBe("same");
+    // Material grows switch thumb on checked; others degenerate to "same"
+    expect(byId.material!.spec.controls.switch.thumb.on).not.toBe("same");
+    expect(byId.shadcn!.spec.controls.switch.thumb.on).toBe("same");
     // WinUI's slider thumb is a disc around the shared indicator dot; others keep one disc
-    expect(byId.winui!.spec.controls.indicator).toMatchObject({
+    expect(byId.winui!.spec.controls.dot).toMatchObject({
       inset: { pointer: 4, touch: 5 },
       hover: { pointer: 3, touch: 4 },
       pressed: { pointer: 5, touch: 6 },
       color: "primary",
     });
-    expect(byId.shadcn!.spec.controls.indicator.color).toBeUndefined();
+    expect(byId.shadcn!.spec.controls.dot.color).toBeUndefined();
     // Double focus style uses innerColor only on WinUI
     expect(byId.winui!.spec.feedback.focus.style).toBe("double");
   });

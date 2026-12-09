@@ -48,18 +48,18 @@ A disabled slider dims its rail and its thumb and takes neither presses nor keys
 styles of the parts follow the slider, and screen readers say its thumbs are dimmed. Its value column
 keeps reading whatever the app holds.
 
-### The rail and the knob
+### The rail and the thumb
 
 Both come from the theme, read where the slider draws: `controls.slider` gives the groove's thickness
-(`rail`) and the row that takes a press (`band`), and `controls.rail` its fill and the inset line it
-hangs off (`face`, `shade`, `edge`). The thumb is `controls.slider.knob`: `size` (one number, or
+(`track`) and the row that takes a press (`band`), and `controls.track` its fill and the inset line it
+hangs off (`face`, `shade`, `edge`). The thumb is `controls.slider.thumb`: `size` (one number, or
 `[width, height]`), `pressed`, `background`, `border`, `shadow`. WinUI's ring around an accent dot is
-the shared `controls.indicator` — its `color` is the dot, and `inset` / `hover` / `pressed` the ring
+the shared `controls.dot` — its `color` is the dot, and `inset` / `hover` / `pressed` the ring
 that grows inside a disc that stays put. A vertical rail is 128 points long (144 on a touch screen) in
 every theme.
 
 The thumb carries `data-dragging` from a press on it or on the track to the release, so the
-knob's pressed size follows the drag that moves it (`thumbClass="data-dragging:…"`), and it is a
+thumb's pressed size follows the drag that moves it (`thumbClass="data-dragging:…"`), and it is a
 `group` for what `renderThumb` draws in it (`group-data-dragging:…`).
 
 ### Value column

@@ -16,15 +16,15 @@ import {
   Toggle,
 } from "../../../packages/ui";
 
-/** Knob travel a switch's thumb class is built from: the track less the knob and the gap at both ends. */
+/** Thumb travel a switch's thumb class is built from: the track less the thumb and the gap at both ends. */
 function travel(small = false) {
   const look = control("switch");
   const width = small ? look.smallWidth : look.width;
   const height = small ? look.smallHeight : look.height;
-  const knob = small ? look.knobSmallWidth : look.knobWidth;
-  const knobHeight = small ? look.knobSmallHeight : look.knobHeight;
-  const inset = Math.max(0, (height - knobHeight) / 2 - look.edge.off);
-  return width - 2 * (look.edge.off + inset) - knob;
+  const thumb = small ? look.thumbSmallWidth : look.thumbWidth;
+  const thumbHeight = small ? look.thumbSmallHeight : look.thumbHeight;
+  const inset = Math.max(0, (height - thumbHeight) / 2 - look.edge.off);
+  return width - 2 * (look.edge.off + inset) - thumb;
 }
 
 /** The hit slop of a switch that stands alone, from the theme's track and its hit target. */

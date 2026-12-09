@@ -349,16 +349,16 @@ export const baseSpec: ThemeSpec = {
       radioChecked: { face: { surface: "accent" } },
     },
     // The ring a 16 / 22 ring leaves round its 6 / 8 dot.
-    indicator: { inset: { pointer: 5, touch: 7 } },
+    dot: { inset: { pointer: 5, touch: 7 } },
     switch: {
       track: { pointer: [36, 20], touch: [44, 24] },
       trackOffFace: { surface: "inset" },
       small: {
         track: { pointer: [28, 16], touch: [36, 20] },
-        knob: { pointer: 12, touch: 16 },
+        thumb: { pointer: 12, touch: 16 },
       },
       edge: { off: 1, on: 1, color: "border" },
-      knob: {
+      thumb: {
         size: { pointer: 16, touch: 20 },
         on: "same",
         pressed: { pointer: 18, touch: 22 },
@@ -386,7 +386,7 @@ export const baseSpec: ThemeSpec = {
         checkedGradient: null,
       },
     },
-    rail: {
+    track: {
       face: {
         light: "oklch(0.93714 0.00417 271.368)",
         dark: "oklch(0.33232 0.01134 264.409)",
@@ -395,9 +395,9 @@ export const baseSpec: ThemeSpec = {
       edge: { color: "border", width: 1 },
     },
     slider: {
-      rail: { pointer: 6, touch: 8 },
+      track: { pointer: 6, touch: 8 },
       band: { pointer: 20, touch: 32 },
-      knob: {
+      thumb: {
         size: { pointer: 14, touch: 20 },
         pressed: { pointer: 16, touch: 32 },
         background: {

@@ -35,7 +35,7 @@
 | `switch.trackOffFace`      | `inset` → —  | —            | `inset` → —                  | — / `inset` → — | —            | `inset` → —  |
 | `tabs.track.face`          | `inset` → —  | —            | `inset` → —                  | —               | —            | `inset` → —  |
 | `toolbar.track.face`       | `inset` → —  | —            | `inset` → —                  | `inset` → —     | `inset` → —  | `inset` → —  |
-| `slider.knob.background`   | —            | —            | `glass` → liquid-glass/clear | —               | —            | —            |
+| `slider.thumb.background`  | —            | —            | `glass` → liquid-glass/clear | —               | —            | —            |
 | `button.secondary.edge`    | —            | —            | —                            | —               | —            | `raised` → — |
 | `button.outline.edge`      | —            | —            | —                            | —               | —            | `raised` → — |
 | `choice.face`              | —            | —            | —                            | —               | —            | `inset` → —  |

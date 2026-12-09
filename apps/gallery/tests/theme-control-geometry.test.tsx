@@ -15,7 +15,7 @@ test("control dimensions and component looks follow the active theme", async () 
   });
 
   // The choice box the radio paints: its size and the empty well's face are the theme's `choice`
-  // slots, and the checked dot is the one the shared `indicator` ring leaves inside `choice.size`,
+  // slots, and the checked dot is the one the shared `dot` ring leaves inside `choice.size`,
   // so a change of theme shows in the drawn ring, not only in the recipe.
   const assertChoice = () => {
     const [box, , dot] = (find(app.texts(), "choice=") ?? "").split("|");
@@ -42,14 +42,14 @@ test("control dimensions and component looks follow the active theme", async () 
 
   const assertBase = () => {
     const sw = find(app.texts(), "switch=") ?? "";
-    // The gallery's knob grows 16 → 18 under a press.
+    // The gallery's thumb grows 16 → 18 under a press.
     expect(sw).toBe("36x20|1|16|checked:translate-x-[16px] active:scale-[1.125]");
-    // A small switch is the theme's `switch.small.*` slots: a knob one icon step down, its
+    // A small switch is the theme's `switch.small.*` slots: a thumb one icon step down, its
     // hover and press scaled by the same ratio, its travel the smaller track's.
     expect(find(app.texts(), "small=")).toBe(
       "28x16|12|checked:translate-x-[12px] active:scale-[1.125]",
     );
-    // The theme's recipe, and the parts it sizes: the band is the slider's height and the knob the
+    // The theme's recipe, and the parts it sizes: the band is the slider's height and the thumb the
     // thumb's, so a theme's slots reach the drawn control.
     expect(find(app.texts(), "slider=")).toBe("6|20|14x14|true|true|false|false|false|none");
     expect(app.layout("id:slider")?.height).toBe(20);
@@ -73,13 +73,13 @@ test("control dimensions and component looks follow the active theme", async () 
   // Material Design 3 ("material")
   await app.press("text:Material");
   expect(app.texts()).toContain("theme:material");
-  // The desktop tier is one step below M3's touch numbers (ADR 0003): 40x24, 2px edge, the knob 16 → 20 → 22.
+  // The desktop tier is one step below M3's touch numbers (ADR 0003): 40x24, 2px edge, the thumb 16 → 20 → 22.
   expect(find(app.texts(), "switch=")).toBe(
     "40x24|2|16|checked:translate-x-[16px] checked:scale-[1.25] active:scale-[1.375]",
   );
   expect(app.layout("label:Track")).toMatchObject({ width: 40, height: 24 });
-  // Material's slider uses a 4-point rail and a 20-point band with its 16-point round knob, the band
-  // `SecondaryContainer` (`rail.face`, #408) and the knob `primary` (`slider.knob.background`),
+  // Material's slider uses a 4-point rail and a 20-point band with its 16-point round thumb, the band
+  // `SecondaryContainer` (`track.face`, #408) and the thumb `primary` (`slider.thumb.background`),
   // so the rail is the theme's own face, neither the muted track nor a tint.
   expect(find(app.texts(), "slider=")).toBe("4|20|16x16|false|true|false|false|true|none");
   expect(app.layout("id:slider")?.height).toBe(20);
@@ -94,7 +94,7 @@ test("control dimensions and component looks follow the active theme", async () 
   // WinUI 3 ("winui")
   await app.press("text:WinUI");
   expect(app.texts()).toContain("theme:winui");
-  // WinUI's knob: 12 at rest, 14 under the pointer (over the label too: the switch is the group),
+  // WinUI's thumb: 12 at rest, 14 under the pointer (over the label too: the switch is the group),
   // 17 × 14 pressed.
   expect(find(app.texts(), "switch=")).toBe(
     "40x20|1|12|checked:translate-x-[20px] group-hover:scale-[1.1667] active:scale-x-[1.4167] active:scale-y-[1.1667]",

@@ -173,13 +173,13 @@ export const shadcn = defineTheme({
       radioChecked: { face: "none" },
     },
     // The ring a 16 / 22 ring leaves round its 8 / 10 dot.
-    indicator: { inset: { pointer: 4, touch: 6 } },
+    dot: { inset: { pointer: 4, touch: 6 } },
     switch: {
       track: { pointer: [32, 18] },
       trackOffFace: { light: "input", dark: "oklch(0.28969 0 0)" },
       small: { track: { pointer: [24, 14] } },
       edge: { off: 0, on: 0, color: "none" },
-      knob: {
+      thumb: {
         // shadcn/ui's switch thumb keeps its size under a press.
         pressed: "same",
         background: { light: "background", dark: "foreground" },
@@ -189,13 +189,13 @@ export const shadcn = defineTheme({
         checkedBorder: "transparent",
       },
     },
-    rail: {
+    track: {
       face: "muted",
       shade: "none",
       edge: { color: "none" },
     },
     slider: {
-      knob: {
+      thumb: {
         size: { pointer: 16 },
         background: { light: "background", dark: "foreground" },
         gradient: null,

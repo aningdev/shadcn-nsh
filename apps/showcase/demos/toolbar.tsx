@@ -142,7 +142,7 @@ function Rule(props: { vertical?: boolean }) {
  */
 const rangeFill = (): ViewStyle => ({
   ...fillStyle(),
-  ...(control("rail").hasShade
+  ...(control("track").hasShade
     ? { borderWidth: stroke.control, borderColor: surface("fill").style.borderColor }
     : { borderWidth: 0 }),
 });

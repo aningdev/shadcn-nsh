@@ -280,11 +280,11 @@ export function ProgressStep(props: ProgressStepProps) {
 const progressGlide = (): string => `w-full ${motionClass("all")}`;
 
 /** A bar's rail, `height` points tall (default the `progress` recipe's height): the groove the
- * shared `rail` states — its fill, edge and shade — so one recipe settles a slider's and a bar's
+ * shared `track` states — its fill, edge and shade — so one recipe settles a slider's and a bar's
  * rail instead of a per-theme table. */
 function progressRail(height?: number): ViewStyle {
   const h = height ?? progressHeight();
-  const r = control("rail");
+  const r = control("track");
   return {
     height: h,
     borderRadius: h / 2,
@@ -335,7 +335,7 @@ export function progressSweep(): ProgressSweep {
   };
 }
 
-/** A step's mark size: the page's control size (16 points with a pointer, 20 on a touch screen); the dot it centres is the shared `indicator`'s dot at `choice.size`. */
+/** A step's mark size: the page's control size (16 points with a pointer, 20 on a touch screen); the dot it centres is the shared `dot`'s dot at `choice.size`. */
 export const progressStepSize = (): number => controlSize.control;
 
 // Private helpers & looks
@@ -353,7 +353,7 @@ interface ProgressLookOptions {
 }
 
 /**
- * A `Progress`'s parts: the rail on the shared `rail` at the recipe's height, and a fill that
+ * A `Progress`'s parts: the rail on the shared `track` at the recipe's height, and a fill that
  * glides to each new value, or, indeterminate, a third of the track following `sweep`.
  */
 function progressLook(value: Live<number>, o?: ProgressLookOptions) {
@@ -473,8 +473,8 @@ const progressStepsLook: ProgressStepsLook = {
     };
   },
   get dot(): ViewStyle {
-    // The dot the shared `indicator` leaves inside a step as wide as the radio's ring.
-    const size = control("indicator").dot(control("choice").size).size;
+    // The dot the shared `dot` leaves inside a step as wide as the radio's ring.
+    const size = control("dot").dot(control("choice").size).size;
     return {
       position: "absolute",
       width: size,

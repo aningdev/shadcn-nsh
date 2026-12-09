@@ -41,17 +41,17 @@ export const tones = () =>
   [colors.brand, colors.info, colors.warning, colors.destructive, colors.success] as const;
 
 /**
- * Ink on a saturated tone fill. Light, the knob (white); dark, the ink that sits on the brand
+ * Ink on a saturated tone fill. Light, the thumb (white); dark, the ink that sits on the brand
  * fill. There is no role for ink on an arbitrary tone — the gallery uses `#ffffff` in the light.
  */
 export const onTone = () => (isDark() ? colors.primaryForeground : colors.card);
 
-/** A tone's raised fill: the color, a soft top light (the knob, the lightest neutral) and the knob's drop. */
+/** A tone's raised fill: the color, a soft top light (the thumb, the lightest neutral) and the thumb's drop. */
 export function toneFill(color: string): ViewStyle {
   return {
     backgroundColor: color,
     backgroundImage: `linear-gradient(180deg, ${alpha(colors.card, 0.22)} 0%, ${alpha(colors.card, 0)} 100%)`,
-    boxShadow: control("switch").knobStyle(false).boxShadow,
+    boxShadow: control("switch").thumbStyle(false).boxShadow,
   };
 }
 
@@ -68,9 +68,9 @@ export function stage(): ViewStyle {
   };
 }
 
-/** The drop under a small colored knob: a switch knob's, its fill left to the knob's own color. */
-export function knobDrop(): ViewStyle {
-  return { boxShadow: control("switch").knobStyle(false).boxShadow };
+/** The drop under a small colored thumb: a switch thumb's, its fill left to the thumb's own color. */
+export function thumbDrop(): ViewStyle {
+  return { boxShadow: control("switch").thumbStyle(false).boxShadow };
 }
 
 /**

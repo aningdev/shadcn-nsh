@@ -57,7 +57,7 @@ function resolveBoxSize(
 ): readonly [number, number] {
   const val = readTiered(raw);
   if (val === "same") {
-    if (!fallback) throw new Error("`same` size requires a resting knob size");
+    if (!fallback) throw new Error("`same` size requires a resting thumb size");
     return fallback;
   }
   return typeof val === "number" ? [val, val] : val;
@@ -230,8 +230,8 @@ const RESOLVERS: ResolverMap = {
       radioCheckedStyle: radioCheckedFace?.style ?? null,
     };
   },
-  indicator(c) {
-    const dot = c.indicator;
+  dot(c) {
+    const dot = c.dot;
     const edgeColor = dot.edge === undefined ? null : resolveColor(dot.edge.color);
     const inset = readTiered(dot.inset);
     const hover = readTiered(dot.hover ?? dot.inset);
@@ -256,28 +256,28 @@ const RESOLVERS: ResolverMap = {
     const sw = c.switch;
     const track = readTiered(sw.track);
     const smallTrack = readTiered(sw.small.track);
-    const smallKnob = resolveBoxSize(sw.small.knob);
-    const knob = resolveBoxSize(sw.knob.size);
-    const knobOn = resolveBoxSize(sw.knob.on, knob);
-    const knobPressed = resolveBoxSize(sw.knob.pressed, knob);
-    const knobHover = resolveBoxSize(sw.knob.hover ?? "same", knob);
-    const shadow = resolveShadow(sw.knob.shadow);
-    const knobFace = (checked: boolean) =>
+    const smallThumb = resolveBoxSize(sw.small.thumb);
+    const thumb = resolveBoxSize(sw.thumb.size);
+    const thumbOn = resolveBoxSize(sw.thumb.on, thumb);
+    const thumbPressed = resolveBoxSize(sw.thumb.pressed, thumb);
+    const thumbHover = resolveBoxSize(sw.thumb.hover ?? "same", thumb);
+    const shadow = resolveShadow(sw.thumb.shadow);
+    const thumbFace = (checked: boolean) =>
       resolveFaceExpr(
         readMode(
-          checked && sw.knob.checkedBackground ? sw.knob.checkedBackground : sw.knob.background,
+          checked && sw.thumb.checkedBackground ? sw.thumb.checkedBackground : sw.thumb.background,
         ),
       );
-    const buildKnobStyle = (checked: boolean): ViewStyle => {
-      const face = knobFace(checked);
+    const buildThumbStyle = (checked: boolean): ViewStyle => {
+      const face = thumbFace(checked);
       const bg = face?.color ?? null;
       const border = resolveColor(
-        checked && sw.knob.checkedBorder ? sw.knob.checkedBorder : sw.knob.border,
+        checked && sw.thumb.checkedBorder ? sw.thumb.checkedBorder : sw.thumb.border,
       );
       const grad =
-        checked && sw.knob.checkedGradient !== undefined
-          ? sw.knob.checkedGradient
-          : sw.knob.gradient;
+        checked && sw.thumb.checkedGradient !== undefined
+          ? sw.thumb.checkedGradient
+          : sw.thumb.gradient;
       const resolvedGrad = readMode(grad ?? null);
       return {
         ...(bg !== null ? { backgroundColor: bg } : {}),
@@ -286,10 +286,10 @@ const RESOLVERS: ResolverMap = {
         ...(shadow !== undefined ? { boxShadow: shadow } : {}),
       };
     };
-    const offFace = knobFace(false);
-    const onFace = knobFace(true);
-    const offStyle = buildKnobStyle(false);
-    const onStyle = buildKnobStyle(true);
+    const offFace = thumbFace(false);
+    const onFace = thumbFace(true);
+    const offStyle = buildThumbStyle(false);
+    const onStyle = buildThumbStyle(true);
     return {
       width: track[0],
       height: track[1],
@@ -301,23 +301,23 @@ const RESOLVERS: ResolverMap = {
         on: snapStroke(readTiered(sw.edge.on)),
         color: sw.edge.color === "none" ? null : resolveColor(sw.edge.color),
       },
-      knobWidth: knob[0],
-      knobHeight: knob[1],
-      knobSmallWidth: smallKnob[0],
-      knobSmallHeight: smallKnob[1],
-      knobOnWidth: knobOn[0],
-      knobOnHeight: knobOn[1],
-      knobPressedWidth: knobPressed[0],
-      knobPressedHeight: knobPressed[1],
-      knobHoverWidth: knobHover[0],
-      knobHoverHeight: knobHover[1],
-      knobPressedOpacity: sw.knob.pressedOpacity ?? 1,
-      knobStyle: (checked: boolean): ViewStyle => (checked ? onStyle : offStyle),
-      knobFace: (checked: boolean): ResolvedFace | null => (checked ? onFace : offFace),
+      thumbWidth: thumb[0],
+      thumbHeight: thumb[1],
+      thumbSmallWidth: smallThumb[0],
+      thumbSmallHeight: smallThumb[1],
+      thumbOnWidth: thumbOn[0],
+      thumbOnHeight: thumbOn[1],
+      thumbPressedWidth: thumbPressed[0],
+      thumbPressedHeight: thumbPressed[1],
+      thumbHoverWidth: thumbHover[0],
+      thumbHoverHeight: thumbHover[1],
+      thumbPressedOpacity: sw.thumb.pressedOpacity ?? 1,
+      thumbStyle: (checked: boolean): ViewStyle => (checked ? onStyle : offStyle),
+      thumbFace: (checked: boolean): ResolvedFace | null => (checked ? onFace : offFace),
     };
   },
-  rail(c) {
-    const r = c.rail;
+  track(c) {
+    const r = c.track;
     const grooveColor = faceColor(r.face) ?? colors.muted;
     const shadeShadow = r.shade === "none" ? "none" : (surfaceShadow(r.shade) ?? "none");
     const edgeColor = r.edge.color === "none" ? null : resolveColor(r.edge.color);
@@ -333,35 +333,35 @@ const RESOLVERS: ResolverMap = {
   },
   slider(c) {
     const sl = c.slider;
-    const knob = resolveBoxSize(sl.knob.size);
-    const pressed = resolveBoxSize(sl.knob.pressed, knob);
-    const grad = readMode(sl.knob.gradient ?? null);
-    const border = resolveColor(sl.knob.border);
-    const shadow = resolveShadow(sl.knob.shadow);
-    const face = resolveFaceExpr(readMode(sl.knob.background));
+    const thumb = resolveBoxSize(sl.thumb.size);
+    const pressed = resolveBoxSize(sl.thumb.pressed, thumb);
+    const grad = readMode(sl.thumb.gradient ?? null);
+    const border = resolveColor(sl.thumb.border);
+    const shadow = resolveShadow(sl.thumb.shadow);
+    const face = resolveFaceExpr(readMode(sl.thumb.background));
     const pressedFace =
-      sl.knob.pressedBackground === undefined
+      sl.thumb.pressedBackground === undefined
         ? null
-        : resolveFaceExpr(readMode(sl.knob.pressedBackground));
+        : resolveFaceExpr(readMode(sl.thumb.pressedBackground));
     return {
-      rail: readTiered(sl.rail),
+      track: readTiered(sl.track),
       band: readTiered(sl.band),
-      knobWidth: knob[0],
-      knobHeight: knob[1],
-      knobPressedWidth: pressed[0],
-      knobPressedHeight: pressed[1],
-      knobPressedOpacity: sl.knob.pressedOpacity ?? 1,
-      knobStyle: {
+      thumbWidth: thumb[0],
+      thumbHeight: thumb[1],
+      thumbPressedWidth: pressed[0],
+      thumbPressedHeight: pressed[1],
+      thumbPressedOpacity: sl.thumb.pressedOpacity ?? 1,
+      thumbStyle: {
         backgroundColor: face?.color ?? colors.card,
         ...(grad ? { backgroundImage: resolveTokenAliases(grad) } : {}),
         borderColor: border ?? "transparent",
         ...(shadow !== undefined ? { boxShadow: shadow } : {}),
       } satisfies ViewStyle,
-      knobFace: face,
-      knobPressedBackground: pressedFace?.color ?? null,
-      hasKnobEdge: border !== null && border !== "transparent",
-      knobEdgeColor: border,
-      knobShadow: shadow,
+      thumbFace: face,
+      thumbPressedBackground: pressedFace?.color ?? null,
+      hasThumbEdge: border !== null && border !== "transparent",
+      thumbEdgeColor: border,
+      thumbShadow: shadow,
     };
   },
   progress(c) {
@@ -465,7 +465,7 @@ export interface ResolvedControlMap {
     readonly checkedStyle: ViewStyle | null;
     readonly radioCheckedStyle: ViewStyle | null;
   };
-  indicator: {
+  dot: {
     /** The ring between a host's container and the dot at rest. */
     readonly inset: number;
     /** The ring under the pointer. Equals `inset` when the theme sets no hover ring. */
@@ -474,7 +474,7 @@ export interface ResolvedControlMap {
     readonly pressed: number;
     /**
      * The dot a host of this container draws: the container less twice each ring, in each state.
-     * A radio and a progress step pass `choice.size`; a slider passes its knob's size.
+     * A radio and a progress step pass `choice.size`; a slider passes its thumb's size.
      */
     readonly dot: (container: number) => {
       readonly size: number;
@@ -493,49 +493,49 @@ export interface ResolvedControlMap {
     readonly smallHeight: number;
     readonly trackOffFace: string;
     readonly edge: ResolvedSwitchEdge;
-    readonly knobWidth: number;
-    readonly knobHeight: number;
-    readonly knobSmallWidth: number;
-    readonly knobSmallHeight: number;
-    readonly knobOnWidth: number;
-    readonly knobOnHeight: number;
-    readonly knobPressedWidth: number;
-    readonly knobPressedHeight: number;
-    /** The knob under the pointer; equals the resting knob when the theme sets none. */
-    readonly knobHoverWidth: number;
-    readonly knobHoverHeight: number;
-    /** The knob's opacity while held (1: it stays opaque). */
-    readonly knobPressedOpacity: number;
-    readonly knobStyle: (checked: boolean) => ViewStyle;
-    /** The knob's resolved face (platform props and GPU effect of a `{ surface }` fill), or `null` when it has none. */
-    readonly knobFace: (checked: boolean) => ResolvedFace | null;
+    readonly thumbWidth: number;
+    readonly thumbHeight: number;
+    readonly thumbSmallWidth: number;
+    readonly thumbSmallHeight: number;
+    readonly thumbOnWidth: number;
+    readonly thumbOnHeight: number;
+    readonly thumbPressedWidth: number;
+    readonly thumbPressedHeight: number;
+    /** The thumb under the pointer; equals the resting thumb when the theme sets none. */
+    readonly thumbHoverWidth: number;
+    readonly thumbHoverHeight: number;
+    /** The thumb's opacity while held (1: it stays opaque). */
+    readonly thumbPressedOpacity: number;
+    readonly thumbStyle: (checked: boolean) => ViewStyle;
+    /** The thumb's resolved face (platform props and GPU effect of a `{ surface }` fill), or `null` when it has none. */
+    readonly thumbFace: (checked: boolean) => ResolvedFace | null;
   };
-  rail: {
+  track: {
     /** The groove's unfilled fill. */
     readonly face: string;
     /** The groove's edge and shaded inner shadow; `undefined` when it has neither. */
     readonly shadow: string | undefined;
-    /** Whether the groove rests in a surface (`rail.shade` is not `"none"`). */
+    /** Whether the groove rests in a surface (`track.shade` is not `"none"`). */
     readonly hasShade: boolean;
   };
   slider: {
     /** The groove's thickness. */
-    readonly rail: number;
+    readonly track: number;
     readonly band: number;
-    readonly knobWidth: number;
-    readonly knobHeight: number;
-    readonly knobPressedWidth: number;
-    readonly knobPressedHeight: number;
-    /** The knob's opacity while dragged (1: it stays opaque). */
-    readonly knobPressedOpacity: number;
-    readonly knobStyle: ViewStyle;
-    /** The knob's resolved face (platform props and GPU effect of a `{ surface }` fill), or `null`. */
-    readonly knobFace: ResolvedFace | null;
-    /** The knob's fill while dragged, or `null` to keep `knobStyle`'s. */
-    readonly knobPressedBackground: string | null;
-    readonly hasKnobEdge: boolean;
-    readonly knobEdgeColor: string | null;
-    readonly knobShadow: string | undefined;
+    readonly thumbWidth: number;
+    readonly thumbHeight: number;
+    readonly thumbPressedWidth: number;
+    readonly thumbPressedHeight: number;
+    /** The thumb's opacity while dragged (1: it stays opaque). */
+    readonly thumbPressedOpacity: number;
+    readonly thumbStyle: ViewStyle;
+    /** The thumb's resolved face (platform props and GPU effect of a `{ surface }` fill), or `null`. */
+    readonly thumbFace: ResolvedFace | null;
+    /** The thumb's fill while dragged, or `null` to keep `thumbStyle`'s. */
+    readonly thumbPressedBackground: string | null;
+    readonly hasThumbEdge: boolean;
+    readonly thumbEdgeColor: string | null;
+    readonly thumbShadow: string | undefined;
   };
   progress: {
     readonly height: number;

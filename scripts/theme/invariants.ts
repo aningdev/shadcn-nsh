@@ -295,7 +295,7 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
     }
   }
 
-  // 3. Control geometry invariants (pointer vs touch + non-overflowing switch knob)
+  // 3. Control geometry invariants (pointer vs touch + non-overflowing switch thumb)
   const swPtrTrack = readTier(spec.controls.switch.track, "pointer");
   const swTchTrack = readTier(spec.controls.switch.track, "touch");
   if (swTchTrack[0] <= swPtrTrack[0] || swTchTrack[1] <= swPtrTrack[1]) {
@@ -310,15 +310,15 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
   for (const tierName of ["pointer", "touch"] as const) {
     const tr = readTier(spec.controls.switch.track, tierName);
     const edgeOff = readTier(spec.controls.switch.edge.off, tierName);
-    const knob = asBox(readTier(spec.controls.switch.knob.size, tierName), [16, 16]);
-    if (knob[1] > tr[1] - 2 * edgeOff) {
+    const thumb = asBox(readTier(spec.controls.switch.thumb.size, tierName), [16, 16]);
+    if (thumb[1] > tr[1] - 2 * edgeOff) {
       fail(
-        `controls.switch.knob (${knob[1]}px) overflows ${tierName} track height (${tr[1]}px - 2*${edgeOff}px)`,
+        `controls.switch.thumb (${thumb[1]}px) overflows ${tierName} track height (${tr[1]}px - 2*${edgeOff}px)`,
       );
     }
-    if (knob[0] >= tr[0]) {
+    if (thumb[0] >= tr[0]) {
       fail(
-        `controls.switch.knob width (${knob[0]}px) must be < ${tierName} track width (${tr[0]}px)`,
+        `controls.switch.thumb width (${thumb[0]}px) must be < ${tierName} track width (${tr[0]}px)`,
       );
     }
   }
@@ -341,19 +341,19 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
   if (boxTch < 20) fail(`controls.choice.box.touch=${boxTch} must be >= 20`);
   if (boxTch <= boxPtr) fail(`controls.choice.box.touch (${boxTch}) must be > pointer (${boxPtr})`);
 
-  const insetPtr = readTier(spec.controls.indicator.inset, "pointer");
-  const insetTch = readTier(spec.controls.indicator.inset, "touch");
+  const insetPtr = readTier(spec.controls.dot.inset, "pointer");
+  const insetTch = readTier(spec.controls.dot.inset, "touch");
   if (insetTch <= insetPtr) {
-    fail(`controls.indicator.inset.touch (${insetTch}) must be > pointer (${insetPtr})`);
+    fail(`controls.dot.inset.touch (${insetTch}) must be > pointer (${insetPtr})`);
   }
   if (insetPtr * 2 >= chPtr) {
     fail(
-      `controls.indicator.inset.pointer (${insetPtr}) leaves no dot inside controls.choice.size.pointer (${chPtr})`,
+      `controls.dot.inset.pointer (${insetPtr}) leaves no dot inside controls.choice.size.pointer (${chPtr})`,
     );
   }
   if (insetTch * 2 >= chTch) {
     fail(
-      `controls.indicator.inset.touch (${insetTch}) leaves no dot inside controls.choice.size.touch (${chTch})`,
+      `controls.dot.inset.touch (${insetTch}) leaves no dot inside controls.choice.size.touch (${chTch})`,
     );
   }
 
