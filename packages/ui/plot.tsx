@@ -225,7 +225,7 @@ export const plotAxisText = (): TextStyle => ({
   fontVariant: ["tabular-nums"],
 });
 
-/** A floating tooltip's card: the inverse surface's ink, the popup corner radius. */
+/** A floating tooltip's card: the hint surface's ink, the popup corner radius. */
 export const plotTooltip = (): ViewStyle => {
   const face = surface("overlay").style;
   const edge = face.borderColor;

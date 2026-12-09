@@ -1214,7 +1214,7 @@ export function ChatDemo() {
                     alignItems: "center",
                     justifyContent: "center",
                     backgroundColor: colors.primary,
-                    ...surface("accent").style,
+                    ...surface("primary").style,
                   }}
                   hoverStyle={{ opacity: 0.86 }}
                   activeStyle={sink(0.9)}

@@ -228,7 +228,7 @@ function PressableSheet() {
       <Pressable
         onPress={() => open.set(true)}
         accessibilityLabel="Open a sheet"
-        style={{ boxShadow: surface("accent").style.boxShadow }}
+        style={{ boxShadow: surface("primary").style.boxShadow }}
         class="bg-primary h-12 flex-row items-center justify-center gap-2 rounded-[12px]"
       >
         <Text style={{ fontSize: 15, fontWeight: "600", color: colors.primaryForeground }}>

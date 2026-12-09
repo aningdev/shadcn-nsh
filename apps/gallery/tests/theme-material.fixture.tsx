@@ -1,5 +1,6 @@
 import {
   colors,
+  control,
   defineTheme,
   FOUNDATIONS,
   motion,
@@ -66,12 +67,18 @@ const ROLES = [
   "modal",
   "raised",
   "glass",
-  "plate",
-] as const satisfies readonly SurfaceRole[];
+  "indicator",
+] as const satisfies readonly (SurfaceRole | "indicator")[];
 
 /** One surface as it reaches the view: its material, style, platform props and shader. */
-const roleLine = (role: SurfaceRole) => {
-  const { material: resolved, style, platformProps, effect, backdrop } = surface(role);
+const roleLine = (role: SurfaceRole | "indicator") => {
+  const {
+    material: resolved,
+    style,
+    platformProps,
+    effect,
+    backdrop,
+  } = role === "indicator" ? control("tabs").indicator : surface(role);
   return JSON.stringify({
     material: resolved?.preset?.split("/")[0] ?? null,
     background: style.backgroundColor ?? null,

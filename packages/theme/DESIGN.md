@@ -227,7 +227,7 @@ NSH Gallery: graphite dark and paper light surfaces with citrus lime (`#c6ef6a`)
 
 ## Elevation & Depth
 
-Tactile layered elevation: inner top-edge highlights (`inset`), 1px hairline borders, contact + cast drop shadows (`card`, `overlay`, `modal`, `inverse`), and translucent frosted glass (`glass`).
+Tactile layered elevation: inner top-edge highlights (`inset`), 1px hairline borders, contact + cast drop shadows (`card`, `overlay`, `modal`, `hint`), and translucent frosted glass (`glass`).
 
 ## Shapes
 
@@ -252,4 +252,4 @@ Components read semantic `surface()`, `feedback`, `motion`, and `control()` prim
 - **Do:** Use `inset` wells inside cards and `raised` surfaces for controls sitting on cards, paired with continuous squircle corners.
 - **Do:** Apply tactile press feedback (`feedback.press.scale: 0.97` eased by `motion.state`).
 - **Don't:** Branch on theme IDs inside UI components.
-- **Don't:** Do not flatten shadows or remove inner highlights on `card`, `raised`, `inset`, or `plate` surfaces.
+- **Don't:** Do not flatten shadows or remove inner highlights on `card`, `raised`, `inset`, or `tabs.indicator` surfaces.

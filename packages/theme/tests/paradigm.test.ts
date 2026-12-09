@@ -25,7 +25,7 @@ const ELEVATIONS = ["flat", "hairline", "soft-shadow"] as const;
 const MATERIALS: ThemeParadigm["material"][] = [
   "none",
   ...Object.values(MATERIAL_SETS),
-  { glass: "clear", plate: "liquid" },
+  { glass: "clear", indicator: "liquid" },
 ];
 const PHYSICS: ParadigmPhysics[] = ["plain", "droplet", "smooth", "settled"];
 const SHAPES = ["sharp", "rounded", "soft", "pill"] as const;
@@ -223,12 +223,12 @@ describe("expandParadigm", () => {
       },
       surfaces: {
         card: { texture: { kind: "paper-grain" } },
-        plate: { texture: { kind: "paper-grain" } },
       },
+      controls: { tabs: { indicator: { texture: { kind: "paper-grain" } } } },
     });
     expect(validateThemeInvariants(editorial)).toEqual([]);
     expect(editorial.spec.surfaces.card.texture).toEqual({ kind: "paper-grain" });
-    expect(editorial.spec.surfaces.plate.texture).toEqual({ kind: "paper-grain" });
+    expect(editorial.spec.controls.tabs.indicator.texture).toEqual({ kind: "paper-grain" });
     expect(editorial.spec.tokens.radius.control).toBe(4);
     expect(editorial.spec.motion.presets.themeSwitch).toEqual({ kind: "dissolve", duration: 280 });
     expect(editorial.spec.metrics.height.touch.md).toBe(52);

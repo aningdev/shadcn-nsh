@@ -80,7 +80,7 @@ export function ChoiceLight(props: {
   fill?: ViewStyle | null;
 }) {
   const b = () => props.border ?? stroke.control;
-  const face = () => props.fill ?? surface("accent").style;
+  const face = () => props.fill ?? surface("primary").style;
   return (
     <View
       style={{
@@ -223,7 +223,7 @@ export function CheckboxMark(props: { mark: CheckboxMarkKind } & ChoiceOptions) 
         transform: [{ scale: amount.interpolate({ inputRange: [0, 1], outputRange: [0.75, 1] }) }],
       }}
     >
-      <Icon icon={icon} size={d().check} tint={surface("accent").ink} weight={MARK_WEIGHT} />
+      <Icon icon={icon} size={d().check} tint={surface("primary").ink} weight={MARK_WEIGHT} />
     </View>
   );
   // One view as large as the box inside its border holds the layers: the

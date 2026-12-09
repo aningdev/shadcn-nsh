@@ -58,7 +58,7 @@ function Week() {
                   height: n() * 104,
                   borderRadius: n() * 52,
                   borderWidth: 1,
-                  borderColor: alpha(surface("accent").ink, 0.1 - n() * 0.015),
+                  borderColor: alpha(surface("primary").ink, 0.1 - n() * 0.015),
                 }}
               />
             )}
@@ -160,7 +160,7 @@ function Starred() {
                       height: n() * 104,
                       borderRadius: n() * 52,
                       borderWidth: 1,
-                      borderColor: alpha(surface("accent").ink, 0.1 - n() * 0.015),
+                      borderColor: alpha(surface("primary").ink, 0.1 - n() * 0.015),
                     }}
                   />
                 )}

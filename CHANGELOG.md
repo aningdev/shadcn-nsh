@@ -15,6 +15,17 @@
   | `slider.rail`       | `slider.track`       |
   | `indicator`         | `dot`                |
 
+- **Surface roles go from eleven to nine.** A theme written against v0.17 renames these keys. `fill` folds into the primary surface: `surface("fill")` readers read `primary`, and the NSH Gallery theme's gradient, border and edge now sit on `primary`, so its filled buttons, selected buttons and checked boxes take the gradient face. `plate` is the selected tab's plate, so it moves to the `tabs` control slot. Colour roles, cssVars, Tone `accent` and button variants are unchanged.
+
+  | Before                  | After                       |
+  | ----------------------- | --------------------------- |
+  | `surfaces.fill`         | `surfaces.primary` (folded) |
+  | `surfaces.plate`        | `controls.tabs.indicator`   |
+  | `surfaces.inverse`      | `surfaces.hint`             |
+  | `surfaces.accent`       | `surfaces.primary`          |
+  | `{ surface: "accent" }` | `{ surface: "primary" }`    |
+  | `material.plate`        | `material.indicator`        |
+
 - **Requires NSH CLI v0.9.0.** `engines.nsh` is `v0.9.0`. Nothing else a user passes changes, except `RichEditor`'s `classes.listMarker`, which `nsh/base` split in 0.9.0: pass `classes.bulletMarker` and `classes.orderedMarker` instead.
 
 ## v0.17.0 — 2026-12-09

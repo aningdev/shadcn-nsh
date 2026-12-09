@@ -380,9 +380,9 @@ function switchLook(
         classes.push(
           lookClasses(
             {
-              backgroundColor: surface("accent").style.backgroundColor,
+              backgroundColor: surface("primary").style.backgroundColor,
               borderWidth: g.onBorder,
-              borderColor: surface("fill").style.borderColor,
+              borderColor: surface("primary").style.borderColor,
             },
             "checked",
           ).class,
@@ -409,7 +409,11 @@ function switchLook(
       const { g, checked, offSurface } = face();
       return {
         ...lookClasses({ width: g.width, height: g.height, padding: g.inset }).rest,
-        boxShadow: offSurface ? "none" : checked ? surfaceShadow("fill") : surfaceShadow("inset"),
+        boxShadow: offSurface
+          ? "none"
+          : checked
+            ? surfaceShadow("primary")
+            : surfaceShadow("inset"),
         transitionProperty: reduceMotion() ? "none" : "background-color, border-color, box-shadow",
         ...cssMotion(motion.fast),
       };

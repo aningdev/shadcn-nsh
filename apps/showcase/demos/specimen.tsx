@@ -63,8 +63,8 @@ const editorialPaper = defineTheme({
   // A texture is paint on an opaque surface; it is not a material.
   surfaces: {
     card: { texture: { kind: "paper-grain" } },
-    plate: { texture: { kind: "paper-grain" } },
   },
+  controls: { tabs: { indicator: { texture: { kind: "paper-grain" } } } },
 });
 
 /** One L1 theme per foundation material; its secondary button borrows the `glass` surface. */
@@ -102,7 +102,7 @@ const ROLES = [
   "glass",
   "overlay",
   "card",
-  "plate",
+  "raised",
 ] as const satisfies readonly SurfaceRole[];
 
 function layerOf(role: SurfaceRole) {
@@ -520,7 +520,7 @@ export function SpecimenDemo() {
             </DemoRow>
           </View>
         </DemoCard>
-        <DemoCard title="Optical materials" subtitle="Chrome, glass, overlay, card, and plate">
+        <DemoCard title="Optical materials" subtitle="Chrome, glass, overlay, card, and raised">
           <DemoRow>
             <Each of={ROLES} key="index">
               {(role) => (

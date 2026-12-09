@@ -12,7 +12,7 @@ Windows 的平台主题（`id: "winui"`，标签 WinUI 3）。`nativeTheme()` �
 | --------- | ------------------------------------------------------------------------- | ----- | ----------------------- |
 | `overlay` | blur 30，saturate 1.25，fallbackOpacity 0.85；投影 `lg`                   | 0.04  | `popover` α 0.85 / 0.9  |
 | `modal`   | blur 24，saturate 1.15，fallbackOpacity 0.9；边 `oklch(0.5624 0 0 / 0.4)` | 0.025 | `background` α 0.94     |
-| `inverse` | blur 24，saturate 1.2，fallbackOpacity 0.85；投影 `md`                    | 0.03  | `popover` α 0.88 / 0.92 |
+| `hint`    | blur 24，saturate 1.2，fallbackOpacity 0.85；投影 `md`                    | 0.03  | `popover` α 0.88 / 0.92 |
 | `glass`   | blur 32，saturate 1.3，fallbackOpacity 0.78；清空基线 `blur(20px)`        | 0.045 | `popover` α 0.8 / 0.86  |
 
 `card` 边为半透明黑（亮 0.059 / 暗 0.102），无投影。`elevation.sm` 为空；`md` / `lg` / `xl` 是环境阴影。

@@ -951,7 +951,7 @@ function Deep(props: {
                     borderColor: colors.border,
                     backgroundColor: level() === props.depth ? colors.primary : colors.surface,
                     ...(level() === props.depth
-                      ? surface("accent").style
+                      ? surface("primary").style
                       : surface("raised").style),
                   }}
                 >

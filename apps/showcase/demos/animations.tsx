@@ -166,7 +166,7 @@ function Hero() {
                 inputRange: [0, 1],
                 outputRange: [colors.primary, colors.success],
               }),
-              boxShadow: surface("accent").style.boxShadow,
+              boxShadow: surface("primary").style.boxShadow,
               scale: breathe.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1.08] }),
             }}
           >
@@ -1429,7 +1429,7 @@ function Interpolations() {
               height: 12,
               borderRadius: 6,
               backgroundColor: colors.primary,
-              ...surface("accent").style,
+              ...surface("primary").style,
             }}
           />
         </View>

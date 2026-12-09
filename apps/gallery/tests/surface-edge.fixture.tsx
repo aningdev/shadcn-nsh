@@ -15,11 +15,9 @@ const roles: SurfaceRole[] = [
   "inset",
   "overlay",
   "modal",
-  "inverse",
+  "hint",
   "glass",
-  "accent",
-  "fill",
-  "plate",
+  "primary",
   "chrome",
 ];
 
@@ -51,7 +49,7 @@ function App() {
     <View>
       <Text testID="split">{`split:${split()}`}</Text>
       <Text testID="raised">{`raised:${sides("raised")}`}</Text>
-      <Text testID="accent">{`accent:${sides("accent")}`}</Text>
+      <Text testID="primary">{`primary:${sides("primary")}`}</Text>
       <Text testID="card">{`card:${sides("card")}`}</Text>
       <Text testID="ink">{`ink:${colors.foreground}`}</Text>
       <Button onPress={() => selectTheme(winui)}>WinUI</Button>

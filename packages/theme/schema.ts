@@ -386,19 +386,17 @@ export interface SurfaceTextureSpec {
   readonly maxSampleOffset?: number;
 }
 
-/** The 11 pure structural surfaces (`hover`, `pressed`, `disabled` live in `feedback`; `thumb` in controls). */
+/** The 9 pure structural surfaces (`hover`, `pressed`, `disabled` live in `feedback`; `thumb` and `tabs.indicator` in controls). */
 export type SurfaceRole =
   | "card"
   | "chrome"
   | "raised"
   | "inset"
-  | "plate"
   | "overlay"
   | "modal"
-  | "inverse"
+  | "hint"
   | "glass"
-  | "accent"
-  | "fill";
+  | "primary";
 
 export interface SurfaceLayer {
   readonly background?: ColorExpr | null;
@@ -765,7 +763,7 @@ export interface ControlsSpec {
     readonly edge?: EdgeSpec;
     /**
      * The slider thumb's inner dot; omitted, the thumb stays one disc. The radio's dot takes the
-     * plate's ink instead.
+     * tab indicator's ink instead.
      */
     readonly color?: ModeOrFlat<ColorExpr>;
   };
@@ -849,6 +847,8 @@ export interface ControlsSpec {
     readonly track: TrackSpec;
     /** The selected tab's label weight (UISegmentedControl's selected title is semibold); omitted, the `label` weight. */
     readonly selectedWeight?: TieredOrFlat<number>;
+    /** The selected tab's plate: a face with its edge, shadow and material, as a surface states them. */
+    readonly indicator: SurfaceSpec;
   };
   /** The track a toolbar or a `ToggleGroup` sits in. */
   readonly toolbar: {

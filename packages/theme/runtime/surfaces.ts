@@ -377,7 +377,7 @@ export function mergeSurfaceSpec(spec: SurfaceSpec): SurfaceLayer {
 }
 
 /**
- * Resolve one named semantic surface (`card`, `raised`, `inset`, `overlay`, `modal`, `inverse`, `glass`, `accent`, `fill`, ...).
+ * Resolve one named semantic surface (`card`, `raised`, `inset`, `overlay`, `modal`, `hint`, `glass`, `primary`, ...).
  * With `options.material` the role's own backdrop filter and texture are dropped, so the material's
  * blur is the one drawn.
  */
@@ -476,7 +476,7 @@ export function surfaceBorderWidth(borderColor: string | undefined): number {
 
 /** Resolved progress/slider run gradient + fallback solid background. */
 export function fillStyle(): ViewStyle {
-  const fill = surface("fill").style;
+  const fill = surface("primary").style;
   if (fill.backgroundImage) {
     return fill.backgroundColor
       ? { backgroundColor: fill.backgroundColor, backgroundImage: fill.backgroundImage }

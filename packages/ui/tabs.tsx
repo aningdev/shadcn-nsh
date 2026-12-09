@@ -509,7 +509,8 @@ function tabsLook(o?: TabsLookOptions) {
     return c === CAPSULE_RADIUS ? height() / 2 : c;
   };
   const corners = (step = 0) => rounded(radius(), step);
-  const plate = () => surface("plate").style;
+  const indicator = () => control("tabs").indicator;
+  const plate = () => indicator().style;
   const plateBorderWidth = () => {
     const edge = plate().borderColor;
     return edge === undefined || edge === "transparent" ? 0 : stroke.control;
@@ -549,7 +550,7 @@ function tabsLook(o?: TabsLookOptions) {
       return {
         ...(vertical() ? { start: inset(), end: inset() } : { top: inset(), bottom: inset() }),
         ...lookClasses(plateFace()).rest,
-        ...hostBackdrop(surface("plate")),
+        ...hostBackdrop(indicator()),
       };
     },
     tab(state: TabState): TabLook {

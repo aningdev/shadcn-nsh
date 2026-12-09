@@ -17,7 +17,7 @@ describe("materialMatrix", () => {
   };
 
   test("one row per surface role and one cell per theme", () => {
-    expect(matrix.surfaces.length).toBe(11);
+    expect(matrix.surfaces.length).toBe(10);
     for (const row of [...matrix.surfaces, ...matrix.lenses]) {
       expect(row.cells.length).toBe(MATRIX_THEMES.length);
     }

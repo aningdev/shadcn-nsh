@@ -182,18 +182,6 @@ export const baseSpec: ThemeSpec = {
       light: { border: "border" },
       dark: { border: "oklch(0 0 0 / 0.5)" },
     },
-    plate: {
-      foreground: "foreground",
-      shadow: ["edgeSurface", "sm"],
-      light: {
-        background: "card",
-        border: "border",
-      },
-      dark: {
-        background: "surface",
-        border: "oklch(0 0 0 / 0.5)",
-      },
-    },
     overlay: {
       background: "popover",
       foreground: "foreground",
@@ -206,7 +194,7 @@ export const baseSpec: ThemeSpec = {
       border: "border",
       shadow: "xl",
     },
-    inverse: {
+    hint: {
       background: "card",
       foreground: "foreground",
       border: "border",
@@ -220,24 +208,16 @@ export const baseSpec: ThemeSpec = {
       light: { background: { color: "popover", alpha: 0.8 }, border: GLASS_EDGE.light },
       dark: { background: { color: "card", alpha: 0.78 }, border: GLASS_EDGE.dark },
     },
-    accent: {
+    primary: {
       background: "primary",
       foreground: "primary-foreground",
       shadow: "edgeAccent",
-      light: { border: "color-mix(in srgb, {primary} 78%, oklch(0 0 0))" },
-      dark: { border: "color-mix(in srgb, {primary} 45%, oklch(0 0 0))" },
-    },
-    fill: {
-      foreground: "primary-foreground",
-      shadow: "edgeAccent",
       light: {
-        background: "oklch(0.75073 0.18465 126.794)",
         gradient:
           "linear-gradient(180deg, oklch(0.80472 0.1815 126.061) 0%, oklch(0.75073 0.18465 126.794) 100%)",
         border: "oklch(0.69169 0.17204 126.956)",
       },
       dark: {
-        background: "oklch(0.83973 0.16469 124.137)",
         gradient:
           "linear-gradient(180deg, oklch(0.88348 0.15928 123.937) 0%, oklch(0.83973 0.16469 124.137) 100%)",
         border: "oklch(0.71963 0.15821 125.456)",
@@ -318,7 +298,7 @@ export const baseSpec: ThemeSpec = {
   controls: {
     button: {
       corner: { sm: "control", md: "control", lg: "control" },
-      selected: { face: { surface: "accent" }, ink: "primary-foreground" },
+      selected: { face: { surface: "primary" }, ink: "primary-foreground" },
       secondary: { face: { surface: "raised" }, edge: "border" },
       outline: { face: "none", edge: "border" },
       destructive: { edge: { color: "destructive", alpha: 0.32 } },
@@ -345,8 +325,8 @@ export const baseSpec: ThemeSpec = {
         color: { light: "input", dark: { color: "foreground", alpha: 0.2 } },
         disabled: { light: "input", dark: { color: "foreground", alpha: 0.4 } },
       },
-      checked: { face: { surface: "accent" } },
-      radioChecked: { face: { surface: "accent" } },
+      checked: { face: { surface: "primary" } },
+      radioChecked: { face: { surface: "primary" } },
     },
     // The ring a 16 / 22 ring leaves round its 6 / 8 dot.
     dot: { inset: { pointer: 5, touch: 7 } },
@@ -434,6 +414,18 @@ export const baseSpec: ThemeSpec = {
         corner: "full",
         shade: "inset",
       },
+      indicator: {
+        foreground: "foreground",
+        shadow: ["edgeSurface", "sm"],
+        light: {
+          background: "card",
+          border: "border",
+        },
+        dark: {
+          background: "surface",
+          border: "oklch(0 0 0 / 0.5)",
+        },
+      },
     },
     toolbar: {
       track: { face: { surface: "inset" }, edge: "line", corner: "control", shade: "none" },
@@ -444,14 +436,14 @@ export const baseSpec: ThemeSpec = {
     overview:
       "NSH Gallery: graphite dark and paper light surfaces with citrus lime (`#c6ef6a`) primary fill, continuous squircle corners, ease-out timing motion, and layered surface finishes.",
     elevationNote:
-      "Tactile layered elevation: inner top-edge highlights (`inset`), 1px hairline borders, contact + cast drop shadows (`card`, `overlay`, `modal`, `inverse`), and translucent frosted glass (`glass`).",
+      "Tactile layered elevation: inner top-edge highlights (`inset`), 1px hairline borders, contact + cast drop shadows (`card`, `overlay`, `modal`, `hint`), and translucent frosted glass (`glass`).",
     dos: [
       "Preserve the citrus accent (`primary` / `primary-foreground`) for primary actions, active runs, and focus highlights.",
       "Use `inset` wells inside cards and `raised` surfaces for controls sitting on cards, paired with continuous squircle corners.",
       "Apply tactile press feedback (`feedback.press.scale: 0.97` eased by `motion.state`).",
     ],
     donts: [
-      "Do not flatten shadows or remove inner highlights on `card`, `raised`, `inset`, or `plate` surfaces.",
+      "Do not flatten shadows or remove inner highlights on `card`, `raised`, `inset`, or `tabs.indicator` surfaces.",
     ],
     contrastWaivers: [
       {

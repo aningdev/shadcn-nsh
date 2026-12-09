@@ -269,7 +269,7 @@ test("Apple's surfaces keep the system's glass and its springs", () => {
 
 test("WinUI's acrylic blurs and saturates, and asks Windows for no backdrop of its own", () => {
   withTheme(winui, () => {
-    for (const role of ["overlay", "glass", "inverse", "modal"] as const) {
+    for (const role of ["overlay", "glass", "hint", "modal"] as const) {
       const layer = surface(role);
       const filter = String(layer.style.backdropFilter ?? layer.backdrop?.backdropFilter ?? "");
       expect(filter).toContain("blur(");
@@ -296,7 +296,7 @@ test("Material's springs settle, and solid glass keeps its layers", () => {
     expect(motion.pressSpring).toBeUndefined();
   });
   withTheme(solidGlass, () => {
-    for (const role of ["overlay", "inverse", "modal"] as const) {
+    for (const role of ["overlay", "hint", "modal"] as const) {
       const layer = surface(role);
       const filter = String(layer.style.backdropFilter ?? layer.backdrop?.backdropFilter ?? "");
       expect(filter).toContain("blur(");

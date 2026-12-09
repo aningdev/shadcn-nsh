@@ -427,7 +427,7 @@ function PauseButton(props: { market: Market }) {
         alignItems: "center",
         justifyContent: "center",
         borderWidth: 1,
-        ...(props.market.running() ? surface("raised").style : surface("accent").style),
+        ...(props.market.running() ? surface("raised").style : surface("primary").style),
         ...sink(0.97).transition,
       }}
     >

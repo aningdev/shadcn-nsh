@@ -103,7 +103,7 @@ type Content = {
 
 /**
  * A toolbar toggle in the `Toggle`'s own look: bare (`default`) or on a field's edge
- * (`outline`) while off, `surface("accent").style` while pressed; the pointer's hover and the focus ring as
+ * (`outline`) while off, `surface("primary").style` while pressed; the pointer's hover and the focus ring as
  * every control's. Its label is what screen readers say and, with a pointer, its tooltip.
  */
 function Tool(
@@ -348,7 +348,7 @@ function Views() {
   const seg = pointer ? 32 : 40;
   const inset = 2;
   const rail = () => surface("inset").style;
-  const plate = () => surface("plate").style;
+  const plate = () => control("tabs").indicator.style;
   const borderW = (s: ViewStyle) =>
     s.borderColor === undefined || s.borderColor === "transparent" ? 0 : 1;
   const x = createAnimatedValue(0);

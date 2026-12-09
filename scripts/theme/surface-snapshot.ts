@@ -7,7 +7,7 @@
  * For every built-in theme (plus one theme per paradigm material and a few synthetic materials),
  * in both appearances, across platforms (macos / ios / windows / android), with and without GPU
  * shaders and with reduced motion, it records the compiled `surface()`, `surfaceBody()` and
- * `surfaceShadow()` of each of the 11 roles and every resolved control (which carries each control
+ * `surfaceShadow()` of each of the 9 roles and every resolved control (which carries each control
  * face that names a surface): the style object, ink, platform props, and the GPU effect (kind,
  * shader source hash, sample, uniforms). Run it before and after a refactor and diff the two files;
  * they must be byte-identical when the refactor is meant to change nothing.
@@ -131,13 +131,11 @@ const ROLES: readonly SurfaceRole[] = [
   "chrome",
   "raised",
   "inset",
-  "plate",
   "overlay",
   "modal",
-  "inverse",
+  "hint",
   "glass",
-  "accent",
-  "fill",
+  "primary",
 ];
 
 /** Keys left out of the dump: a material spec / resolved material is the shape under refactor. */

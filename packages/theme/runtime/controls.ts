@@ -10,13 +10,16 @@ import { colors, resolveColor, resolveTokenAliases, tints } from "./colors";
 import { buttonCorner, resolveCorner, shape, snapStroke, stroke } from "./metrics";
 import { activeSpec, cache, readMode, readTiered } from "./state";
 import {
+  compileSurfaceLayer,
   type EdgeSides,
   faceColor,
+  mergeSurfaceSpec,
   optionalEdgeShadow,
   resolveEdge,
   resolveFaceExpr,
   resolveShadow,
   type ResolvedFace,
+  type ResolvedSurface,
   surfaceShadow,
 } from "./surfaces";
 
@@ -387,6 +390,7 @@ const RESOLVERS: ResolverMap = {
   tabs(c) {
     return {
       track: resolveTrack(c.tabs.track),
+      indicator: compileSurfaceLayer(mergeSurfaceSpec(c.tabs.indicator)),
       selectedWeight:
         c.tabs.selectedWeight === undefined ? null : readTiered(c.tabs.selectedWeight),
     };
@@ -551,6 +555,8 @@ export interface ResolvedControlMap {
   };
   tabs: {
     readonly track: ResolvedTrack;
+    /** The selected tab's plate, resolved as a surface is. */
+    readonly indicator: ResolvedSurface;
     /** The selected label's weight; `null`, the `label` weight. */
     readonly selectedWeight: number | null;
   };

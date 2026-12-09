@@ -637,13 +637,11 @@ describe("resolved looks stay put", () => {
     "chrome",
     "raised",
     "inset",
-    "plate",
     "overlay",
     "modal",
-    "inverse",
+    "hint",
     "glass",
-    "accent",
-    "fill",
+    "primary",
   ] as const;
   const ARGS: unknown[][] = [[], [true], [false], ["sm"], ["default"], ["lg"]];
 

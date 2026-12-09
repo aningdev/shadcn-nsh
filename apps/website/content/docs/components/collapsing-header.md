@@ -219,7 +219,7 @@ prop of View passes through, and `style` goes over the look's. `CollapsingHeader
 
 <!-- /api -->
 
-The fill is `surface("accent")` — the primary colour, its ink from `surface("accent").ink`, edged in the
+The fill is `surface("primary")` — the primary colour, its ink from `surface("primary").ink`, edged in the
 hairline's `brand`; the title is the display role open and the label role's size collapsed; the
 description is the detail's size; the bar's room either side is `density.pad` and its gap
 `density.gap`. In a terminal the heights snap to whole rows and the title does not scale. Reduced
@@ -231,4 +231,4 @@ collapses over — once, when the header is made, with `details` (`reason: "none
 changed). A terminal rounds them to whole rows, so a list
 sticking its headings under the bar takes the reported `bar` for its `stickyHeaderOffset`. The
 header's parts are the whole drawing: an app that needs another look builds it from the theme's
-`surface("accent")` and its `ink`, `font` and `density` roles.
+`surface("primary")` and its `ink`, `font` and `density` roles.

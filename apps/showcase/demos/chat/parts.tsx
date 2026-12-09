@@ -416,7 +416,7 @@ export function ErrorRow(props: { message: string; onRetry: () => void }) {
           alignItems: "center",
           gap: 6,
           backgroundColor: colors.primary,
-          ...surface("accent").style,
+          ...surface("primary").style,
         }}
         hoverStyle={{ opacity: 0.86 }}
         activeStyle={sink()}

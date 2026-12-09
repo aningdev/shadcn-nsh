@@ -131,7 +131,7 @@ export type CollapsingHeaderTitleProps = Omit<TextProps, "children"> & {
 /**
  * The header's backdrop: the picture behind the title, and the surface of the header's fill that
  * fades in over it as the header collapses. The picture moves and stretches as the page scrolls;
- * draw it in `surface("accent").ink`, or in a color of the app's that reads on the accent. A
+ * draw it in `surface("primary").ink`, or in a color of the app's that reads on the accent. A
  * terminal draws no picture (nothing is drawn, and the space is the header's own).
  */
 export function CollapsingHeaderBackdrop(props: CollapsingHeaderBackdropProps) {
@@ -275,7 +275,7 @@ interface CollapsingHeaderLook {
  * frame. With reduced motion the picture stands still; a terminal draws whole rows and no picture.
  */
 function collapsingHeaderLook(): CollapsingHeaderLook {
-  const ink = (): string => surface("accent").ink;
+  const ink = (): string => surface("primary").ink;
   return {
     heights: (expandedHeight: number, collapsedHeight: number): CollapsingHeaderHeights => {
       const open = terminal ? wholeRows(expandedHeight) : expandedHeight;
@@ -287,7 +287,7 @@ function collapsingHeaderLook(): CollapsingHeaderLook {
       top: -heights.range,
       height: heights.open,
       overflow: "hidden",
-      ...surface("accent").style,
+      ...surface("primary").style,
       borderBottomWidth: stroke.hairline,
     }),
     backdrop: (scroll: AnimatedValue, heights: CollapsingHeaderHeights): ViewStyle => ({

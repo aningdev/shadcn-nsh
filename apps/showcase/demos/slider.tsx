@@ -1,24 +1,14 @@
-import {
-  alpha,
-  colors,
-  control,
-  fillStyle,
-  font,
-  motion,
-  stroke,
-  surface,
-  toneColor,
-} from "@shadcn-nsh/theme";
+import { alpha, colors, font, motion, toneColor } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 // Slider: the official gallery's two scenes (`references/nsh/examples/gallery/demos/Controls.tsx`,
 // `Levels`, `Equalizer`) with this library's parts — a volume that can be muted, a price range over
 // a histogram of what each price holds, and five vertical bands lit from 0 dB with the dB above
 // each rail (`showValue`'s formatter).
 import { Volume1, Volume2 } from "lucide";
-import { signal, Text, View, type ViewStyle } from "nsh";
+import { signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import { Slider, SliderValue } from "@/packages/ui/slider";
+import { Slider, SliderValue, sliderFill } from "@/packages/ui/slider";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
 import { Caption, DemoCard, DemoPage } from "../kit";
@@ -48,29 +38,6 @@ const db = (n: number) => `${n > 0 ? "+" : ""}${n}`;
 
 /** Where a band sits on its rail: 0 at −12 dB, 0.5 at 0 dB, 1 at +12 dB. */
 const bandAt = (value: number) => (value + 12) / 24;
-
-/**
- * A band's fill, lit from 0 dB out to its value: the theme's fill a quarter turn for a vertical
- * rail, placed between the middle of the rail and the thumb.
- */
-const litBand = (value: number): ViewStyle => {
-  const at = bandAt(value);
-  const lo = Math.min(0.5, at);
-  const hi = Math.max(0.5, at);
-  const fill = fillStyle();
-  return {
-    ...(fill.backgroundImage
-      ? { ...fill, backgroundImage: fill.backgroundImage.replace("180deg", "90deg") }
-      : fill),
-    ...(control("track").hasShade
-      ? { borderWidth: stroke.control, borderColor: surface("fill").style.borderColor }
-      : {}),
-    bottom: `${lo * 100}%`,
-    top: `${(1 - hi) * 100}%`,
-    left: 0,
-    right: 0,
-  };
-};
 
 /** A row's label in the label size and the text colour, with a quieter line under it. */
 function RowLabel(props: { label: string; detail: string }) {
@@ -258,7 +225,7 @@ export function SliderDemo() {
                     preset.set("Flat");
                   }}
                   onValueCommit={(value) => last.set(`${name()}: ${String(value)} dB`)}
-                  rangeStyle={litBand(bands[i()]())}
+                  rangeStyle={sliderFill(0.5, bandAt(bands[i()]()), true)}
                 >
                   <SliderValue format={db} />
                 </Slider>
