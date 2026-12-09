@@ -317,7 +317,7 @@ function MarketStrip(props: { market: Market }) {
               justifyContent: "center",
               borderWidth: 1,
               borderRadius: 16,
-              ...(running() ? surface("raised").style : surface("accent").style),
+              ...(running() ? surface("raised").style : surface("primary").style),
               ...sink(0.97).transition,
             }}
           >

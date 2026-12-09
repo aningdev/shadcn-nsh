@@ -228,7 +228,7 @@ export function PhysicsDemo() {
               inputRange: [0, 1],
               outputRange: [colors.primary, colors.info],
             }),
-            boxShadow: surface("accent").style.boxShadow,
+            boxShadow: surface("primary").style.boxShadow,
             transform: [
               ...follow,
               { scale: pressed.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] }) },

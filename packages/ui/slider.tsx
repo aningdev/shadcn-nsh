@@ -452,7 +452,7 @@ function accentFill(vertical: boolean): ViewStyle {
       ? { ...fill, backgroundImage: fill.backgroundImage.replace("180deg", "90deg") }
       : fill),
     ...(graved
-      ? { borderWidth: stroke.control, borderColor: surface("fill").style.borderColor }
+      ? { borderWidth: stroke.control, borderColor: surface("primary").style.borderColor }
       : { borderWidth: 0 }),
   };
 }

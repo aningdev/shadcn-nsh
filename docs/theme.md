@@ -21,7 +21,7 @@ flowchart TB
   subgraph L1 ["L1 范式组合层 · ThemeParadigm（8 个正交语义轴）"]
     direction LR
     P_Elev["elevation（几何高度）\nflat | hairline | soft-shadow"]
-    P_Mat["material（角色 → 预设 ID 的映射）\nnone | { chrome, overlay, modal, glass, plate }"]
+    P_Mat["material（角色 → 预设 ID 的映射）\nnone | { chrome, overlay, modal, glass, indicator }"]
     P_Phys["physics（物理性格）\nplain | droplet | smooth | settled"]
     P_Rest["shape · stroke · density · feedback · motion"]
   end
@@ -30,7 +30,7 @@ flowchart TB
     direction LR
     S_Tok["tokens\n21 语义色 + 圆角 + 字体"]
     S_Met["metrics & elevation\n双端尺寸刻度 + 投影表"]
-    S_Surf["surfaces（11 个结构面）\n填充 + 材质通道 + texture"]
+    S_Surf["surfaces（9 个结构面）\n填充 + 材质通道 + texture"]
     S_Ctrl["controls（14 组槽位）\n支持 { surface } 引用材质"]
     S_Mot["feedback & motion\n光影动力学 + 弹簧 + 转场预设"]
   end
@@ -78,16 +78,16 @@ flowchart TB
 
 **`ThemeSpec`。** 颜色以外的外观都在这里，不进 `theme.json`：
 
-| 字段        | 内容                                                                                                                                                                                 |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `tokens`    | 上面的调色板，外加 `tintAlpha`、可选的 `tints` 与 `chart`                                                                                                                            |
-| `metrics`   | `pointer` / `touch` 两档的高度、图标、密度、控件 padding、行 inset 与列表上下留白、命中区，以及 `stroke`（发丝与控件线，按密度取整）与字重 / 字距                                    |
-| `elevation` | 每种外观的影子刻度：`sm` / `md` / `lg` / `xl` / `inset`，可选 `edgeSurface` / `edgeAccent`                                                                                           |
-| `surfaces`  | 11 个结构面（`card`、`chrome`、`raised`、`inset`、`plate`、`overlay`、`modal`、`inverse`、`glass`、`accent`、`fill`；`chrome` 是页面旁的窗口框层：侧边栏与它上方的标题栏带，无投影） |
-| `feedback`  | `hover` / `press` / `selected` / `focus` / `disabled` / `passive`                                                                                                                    |
-| `motion`    | 四档时长、弹簧、入场与主题切换预设                                                                                                                                                   |
-| `controls`  | 14 组控件槽                                                                                                                                                                          |
-| `meta`      | 给人读的概述、对比度豁免 `contrastWaivers`、不上格尺寸的 `scaleCitations`                                                                                                            |
+| 字段        | 内容                                                                                                                                                             |
+| ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tokens`    | 上面的调色板，外加 `tintAlpha`、可选的 `tints` 与 `chart`                                                                                                        |
+| `metrics`   | `pointer` / `touch` 两档的高度、图标、密度、控件 padding、行 inset 与列表上下留白、命中区，以及 `stroke`（发丝与控件线，按密度取整）与字重 / 字距                |
+| `elevation` | 每种外观的影子刻度：`sm` / `md` / `lg` / `xl` / `inset`，可选 `edgeSurface` / `edgeAccent`                                                                       |
+| `surfaces`  | 9 个结构面（`card`、`chrome`、`raised`、`inset`、`overlay`、`modal`、`hint`、`glass`、`primary`；`chrome` 是页面旁的窗口框层：侧边栏与它上方的标题栏带，无投影） |
+| `feedback`  | `hover` / `press` / `selected` / `focus` / `disabled` / `passive`                                                                                                |
+| `motion`    | 四档时长、弹簧、入场与主题切换预设                                                                                                                               |
+| `controls`  | 14 组控件槽                                                                                                                                                      |
+| `meta`      | 给人读的概述、对比度豁免 `contrastWaivers`、不上格尺寸的 `scaleCitations`                                                                                        |
 
 **合并顺序与稀疏规则。** `defineTheme` 的合并顺序：被扩展的主题，然后 L1 `paradigm`（`expandParadigm` 展开八个正交轴，不留在解析后的 spec 上），然后这次调用自己的 L2 字段，L2 胜出。合并只有一份实现（`packages/theme/merge-spec.ts` 的 `mergeSpec`），`defineTheme` 与 `expandParadigm` 都走它。材质规格、纹理规格、弹簧参数、时序对、`{ color, alpha }`、`{ tint }`、`{ surface }` 均为原子值整份替换，不能拼出半个材质。稀疏覆写只写差异：与继承值相同的行会被 `check:theme` 拒绝，`tokens.light` / `tokens.dark` 的调色板整份写出，不在此列。
 
@@ -148,7 +148,7 @@ flowchart TB
 
 **精确模糊。** `backdrop.exact` 写一个不透明的 `maskImage`，让 NSH 按所写半径做无色调的模糊，而不是 macOS / iOS 的系统材质（灰色、半径固定）。macOS 上这条路径的标准差实测等于所写半径（点），与 CSS `blur(px)` 一致（2x 屏上 `blur(4px)` 是 8 个设备像素，`blur(24px)` 约 46）；半径小的预设看着仍糊，是因为 σ 本来就是那么大。蒙版会连视图自己画的外阴影一起裁成矩形（圆角之外露出方块），所以模糊与蒙版不放在表面自己的 `style` 上，而是单独一层：`ResolvedSurface.backdrop`（绝对定位铺满、`pointerEvents: none`，带 `backdropFilter` 与蒙版）。表面的 `style` 照常带填充、边、高光和外阴影；渲染者把这一层作为表面视图的第一个子节点（在着色器层和内容之下），并加上框架实际的圆角，让模糊裁成同一个形状（`SurfaceFrame`、`MaterialLayer`、`BackdropLayer`；胶囊同样是胶囊）。这一层与着色器层一样是响应式子节点，不改变内容的父节点。基类自己的视图放不下这一层时（菜单、列表的弹层），用 `hostBackdrop(look)` 取不带蒙版的普通 `backdropFilter`：模糊半径不变，用系统的模糊实现，没有蒙版去裁阴影。系统材质与原生背景（非 `exact`）不变，`backdropFilter` 仍在 `style` 上。
 
-### 11 个表面角色
+### 9 个表面角色
 
 | 角色      | 语义                                           | 材质                                 |
 | --------- | ---------------------------------------------- | ------------------------------------ |
@@ -156,21 +156,19 @@ flowchart TB
 | `chrome`  | 页面旁的窗口框：侧栏与它上方的标题栏带；无投影 | 漫射 `vibrancy` 或 `fluent-mica`     |
 | `raised`  | 高出页面的小面：静止的按钮、chip、pill         | 可透                                 |
 | `inset`   | 沉入宿主的面：字段、轨道、井                   | 不带材质                             |
-| `plate`   | 一行或一组控件坐的板                           | 可透                                 |
 | `overlay` | 页面浮在其下的面：菜单、popover、select 列表   | 阅读面                               |
 | `modal`   | 页面等它的面：对话框、sheet                    | 阅读面                               |
-| `inverse` | 反色面：tooltip                                | 阅读面                               |
+| `hint`    | 反色面：tooltip                                | 阅读面                               |
 | `glass`   | 照片或媒体上的控件与装饰层                     | 唯一允许 `liquid-glass/clear` 的角色 |
-| `accent`  | 品牌自己的面：实心按钮、开启的开关             | 实色                                 |
-| `fill`    | `accent` 的渐变面：主按钮高光                  | 实色渐变                             |
+| `primary` | 品牌自己的面：实心按钮、开启的开关、主按钮高光 | 实色，可带渐变                       |
 
-浮层不嵌套背景折射：`chrome` 用漫射或零穿透的材质，浮层（`overlay`、`modal`、`inverse`）用单层透射材质，浮层里的 `inset` 与列表行只用半透明色晕。
+浮层不嵌套背景折射：`chrome` 用漫射或零穿透的材质，浮层（`overlay`、`modal`、`hint`）用单层透射材质，浮层里的 `inset` 与列表行只用半透明色晕。
 
 ### 可读性是算出来的
 
 `bun run theme:contrast` 把每个带材质的角色在两种外观下合成两条路径：(a) 回退路径，填充在 `fallbackOpacity` 下盖在纯黑与纯白上；(b) 实时路径，填充在自己的 alpha 下盖在纯黑与纯白上（渐变逐色标），都取最坏。**可读**当且仅当 (a) 的前景对比 ≥ 4.5，且 ((b) ≥ 4.5 或 `backdrop.blur` ≥ 12)。金属不透，(b) = (a)。报告对每个主题角色与每个预设打印可读标记（`presetReadability(id, mode)` 返回同一个值）。
 
-阅读面（`overlay`、`modal`、`inverse`）上的材质必须可读，`fallbackOpacity` ≥ 0.75，且不用 `liquid-glass/clear`；这由 `check:theme` 的不变量拒绝，不靠手写。装饰预设里 `clear`、`liquid`、`amber`、`obsidian`、`chrome-metal` 与暗色下的 `frosted` 不可读，只用来装饰，不放正文。
+阅读面（`overlay`、`modal`、`hint`）上的材质必须可读，`fallbackOpacity` ≥ 0.75，且不用 `liquid-glass/clear`；这由 `check:theme` 的不变量拒绝，不靠手写。装饰预设里 `clear`、`liquid`、`amber`、`obsidian`、`chrome-metal` 与暗色下的 `frosted` 不可读，只用来装饰，不放正文。
 
 ### CSS 与 GPU
 
@@ -226,14 +224,14 @@ flowchart TB
 ```mermaid
 flowchart LR
   M["基础材质原语\nvibrancy · liquid-glass\nfluent-acrylic · fluent-mica"]
-  S["11 个语义表面\nsurfaces.&lt;role&gt;\n（唯一挂载材质之处）"]
+  S["9 个语义表面\nsurfaces.&lt;role&gt;\n（唯一挂载材质之处）"]
   F["控件面表达式 FaceExpr\nColorExpr | { surface: &lt;role&gt; }\n（resolveFaceExpr 完整保留 effect）"]
   U1["容器组件 & ThemedSurface\n通过 SurfaceFrame 绘制 surface(role)"]
   U2["Button / Slider / Switch / Tabs\n读取 control() 解析出的 Face"]
 
   M -- "主题定义" --> S
   S --> U1
-  S -- "{ surface: 'glass' | 'plate' | 'raised' }" --> F --> U2
+  S -- "{ surface: 'glass' | 'raised' | 'inset' }" --> F --> U2
 ```
 
 ### 三类组件宿主
@@ -256,7 +254,7 @@ flowchart LR
 
 ### 14 组控件槽位
 
-面（`face`、`trackOffFace`、`track.face`、`switch.thumb.{face,pressedFace}`、`slider.thumb.{face,pressedFace}` 等）可以写 `{ surface: <role> }`，取该层角色的解析结果（`resolveFaceExpr` 完整保留 `style`、`platformProps` 与 `effect`）；轨道、关态开关与选择框的井这样复用 `{ surface: "inset" }`，旋钮与透镜按钮复用 `{ surface: "glass" }` 或 `{ surface: "plate" }`，一个主题改一处即全局生效。`"full"` 是胶囊；旋钮按下尺寸与静止相同则没有形变，不同则绕中心变大（`expand`）；按下不让旋钮离开原位，桌面端松开时按下态先于新值结束，偏移的旋钮会先回弹再滑走。
+面（`face`、`trackOffFace`、`track.face`、`switch.thumb.{face,pressedFace}`、`slider.thumb.{face,pressedFace}` 等）可以写 `{ surface: <role> }`，取该层角色的解析结果（`resolveFaceExpr` 完整保留 `style`、`platformProps` 与 `effect`）；轨道、关态开关与选择框的井这样复用 `{ surface: "inset" }`，旋钮与透镜按钮复用 `{ surface: "glass" }` 或 `{ surface: "raised" }`，一个主题改一处即全局生效。`"full"` 是胶囊；旋钮按下尺寸与静止相同则没有形变，不同则绕中心变大（`expand`）；按下不让旋钮离开原位，桌面端松开时按下态先于新值结束，偏移的旋钮会先回弹再滑走。
 
 | 槽         | 主题通常在这里分叉                                                                                                                                                                                         |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

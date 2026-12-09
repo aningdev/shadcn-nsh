@@ -129,12 +129,6 @@ export const material = defineTheme({
       light: { border: "transparent" },
       dark: { border: "transparent" },
     },
-    plate: {
-      shadow: null,
-      elevation: 0,
-      light: { background: "secondary", border: "transparent" },
-      dark: { background: "secondary", border: "transparent" },
-    },
     overlay: { border: "transparent", elevation: 3 },
     modal: {
       border: "transparent",
@@ -142,7 +136,7 @@ export const material = defineTheme({
       light: { background: "oklch(0.93251 0.01479 312.24)" },
       dark: { background: "oklch(0.2859 0.01293 298.633)" },
     },
-    inverse: {
+    hint: {
       border: "transparent",
       shadow: "xl",
       elevation: 6,
@@ -163,15 +157,10 @@ export const material = defineTheme({
       light: { background: "popover" },
       dark: { background: "popover" },
     },
-    accent: {
+    primary: {
       shadow: null,
-      light: { border: "transparent" },
-      dark: { border: "transparent" },
-    },
-    fill: {
-      shadow: null,
-      light: { background: "primary", gradient: null, border: "transparent" },
-      dark: { background: "primary", gradient: null, border: "transparent" },
+      light: { gradient: null, border: "transparent" },
+      dark: { gradient: null, border: "transparent" },
     },
   },
   feedback: {
@@ -301,7 +290,15 @@ export const material = defineTheme({
     spinner: { trackOpacity: 0 },
     popup: { corner: "control" },
     list: { item: { highlight: "accent", edge: "none" } },
-    tabs: { track: { face: "none" } },
+    tabs: {
+      track: { face: "none" },
+      indicator: {
+        shadow: null,
+        elevation: 0,
+        light: { background: "secondary", border: "transparent" },
+        dark: { background: "secondary", border: "transparent" },
+      },
+    },
     well: { edge: "none" },
   },
   meta: {

@@ -16,14 +16,14 @@ import { Button } from "../../../packages/ui";
 /** The value as the string NSH writes: a style's colour keeps `{ animated }` in its type. */
 const css = (value: unknown) => value as string;
 
-/** A WinUI-dimension theme with distinct inverse and modal roles. */
+/** A WinUI-dimension theme with distinct hint and modal roles. */
 const marked = defineTheme({
   extends: winuiTheme.spec,
   id: "marked",
   label: "marked",
   surfaces: {
     modal: { ...nshGallery.spec.surfaces.modal, border: "brand" },
-    inverse: { ...nshGallery.spec.surfaces.inverse, background: "brand", foreground: "muted" },
+    hint: { ...nshGallery.spec.surfaces.hint, background: "brand", foreground: "muted" },
   },
 });
 
@@ -60,10 +60,10 @@ function frameLine() {
 function App() {
   return (
     <View>
-      <Text testID="inverse">{`inverse:${surface("inverse").ink}`}</Text>
+      <Text testID="hint">{`hint:${surface("hint").ink}`}</Text>
       <Text testID="modal">{`modal:${css(surface("modal").style.borderColor)}`}</Text>
-      <Text testID="tooltip">{`tooltip:${css(surface("inverse").style.backgroundColor)}`}</Text>
-      <Text testID="inverse-fill">{`inverse-fill:${css(surface("inverse").style.backgroundColor)}`}</Text>
+      <Text testID="tooltip">{`tooltip:${css(surface("hint").style.backgroundColor)}`}</Text>
+      <Text testID="hint-fill">{`hint-fill:${css(surface("hint").style.backgroundColor)}`}</Text>
       <Text testID="field">{`field:${control("field").width}|${control("field").edges === "all" ? control("field").width : 0}`}</Text>
       <Text testID="stroke">{`stroke:${"borderBottomColor" in { ...surface("inset").style }}|${surfaceHasEdgeLine("inset")}|${bottomLine(surface("inset").style).color !== undefined}`}</Text>
       <Text testID="frame">{`frame:${frameLine()}`}</Text>

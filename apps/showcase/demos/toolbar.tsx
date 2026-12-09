@@ -12,9 +12,7 @@ import {
   chart,
   colors,
   control,
-  fillStyle,
   font,
-  surface,
   motion,
   rounded,
   stroke,
@@ -135,17 +133,6 @@ const rule = (vertical?: boolean): ViewStyle =>
 function Rule(props: { vertical?: boolean }) {
   return <ToolbarSeparator style={rule(props.vertical)} />;
 }
-
-/**
- * The theme's fill for the run of a slider: its colour, edged where the rail is graved into the
- * surface, so the run sits in the hollow the rail is.
- */
-const rangeFill = (): ViewStyle => ({
-  ...fillStyle(),
-  ...(control("track").hasShade
-    ? { borderWidth: stroke.control, borderColor: surface("fill").style.borderColor }
-    : { borderWidth: 0 }),
-});
 
 // Glyphs the gallery's Lucide subset lacks, drawn on Lucide's 24-point grid and pen.
 const GLYPHS = {
@@ -987,7 +974,6 @@ function Player() {
             disabled={muted()}
             onValueChange={(value) => volume.set(value as number)}
             onValueCommit={(value) => last.set(`Volume: ${String(value)}`)}
-            rangeStyle={rangeFill()}
             style={{ width: pointer ? 96 : 120 }}
           />
         </ToolbarGroup>

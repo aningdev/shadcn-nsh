@@ -19,11 +19,11 @@ for (const scheme of ["light", "dark"] as const) {
     });
     await app.press("text:WinUI");
 
-    expect(read(app.texts(), "split")).toBe("raised,inset,accent");
+    expect(read(app.texts(), "split")).toBe("raised,inset,primary");
     const raised = sides(app.texts(), "raised");
     expect(scheme === "light" ? raised.bottom : raised.top).not.toBeNull();
     expect(scheme === "light" ? raised.top : raised.bottom).toBeNull();
-    expect(sides(app.texts(), "accent").bottom).not.toBeNull();
+    expect(sides(app.texts(), "primary").bottom).not.toBeNull();
   });
 
   test(`themes without side strokes name none, ${scheme}`, async () => {

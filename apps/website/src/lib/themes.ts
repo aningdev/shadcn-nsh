@@ -98,10 +98,6 @@ const SURFACE_DUTIES: Record<SurfaceRole, { draws: string; reads: string }> = {
     draws: "A well cut into a card: the recessed ground inputs and code sit in, shadow turned in.",
     reads: "`Input`, `Textarea`, a code block",
   },
-  plate: {
-    draws: "A slim raised strip: the bar a toolbar or a row of tabs rests on.",
-    reads: "`Toolbar`, `Tabs`' list",
-  },
   overlay: {
     draws: "A floating panel above the page: the popover ground with the largest lift.",
     reads: "`Popover`, `DropdownMenu`, `Select`, `Toast`",
@@ -110,21 +106,18 @@ const SURFACE_DUTIES: Record<SurfaceRole, { draws: string; reads: string }> = {
     draws: "The heaviest floating ground: a dialog, a sheet, an alert.",
     reads: "`Dialog`, `AlertDialog`, `Sheet`",
   },
-  inverse: {
-    draws: "The flipped ground: dark on a light page, for a strip that has to stand apart.",
+  hint: {
+    draws: "A small note's ground: the strip that has to stand apart from the page.",
     reads: "`Tooltip`, a caption over media",
   },
   glass: {
     draws: "A translucent pane over content: blurred, tinted, lit along its top edge.",
     reads: "A title bar, a floating toolbar",
   },
-  accent: {
-    draws: "The accent fill and the ink that sits on it.",
-    reads: "A primary `Button`, `Badge` (accent)",
-  },
-  fill: {
-    draws: "The accent in its lit form: a gradient, a firm edge and a shadow under it.",
-    reads: "A primary `Button`, a switch's thumb (on)",
+  primary: {
+    draws:
+      "The primary fill and the ink that sits on it: its colour, and where a theme draws one, a gradient, a firm edge and a shadow under it.",
+    reads: "A primary `Button`, `Badge` (accent), a switch's track and a slider's run (on)",
   },
 };
 
@@ -198,7 +191,7 @@ function tokensOf(spec: ThemeSpec, role: SurfaceRole): string[] {
     if (Array.isArray(value)) return value.forEach(visit);
     if (value === null || typeof value !== "object") return;
     for (const [key, entry] of Object.entries(value)) {
-      // `{surface: "accent"}` is a reference to a surface, not to the accent role; `{tint: "brand"}`
+      // `{surface: "primary"}` is a reference to a surface, not to the accent role; `{tint: "brand"}`
       // is the brand role at its tint alpha.
       if (key === "surface") continue;
       if (key === "tint" && typeof entry === "string") add(entry);

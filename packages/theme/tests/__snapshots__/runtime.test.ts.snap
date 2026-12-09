@@ -72,7 +72,7 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       },
       "selected": {
         "face": {
-          "borderColor": "color-mix(in srgb, oklch(0.89637 0.16627 124.031) 78%, oklch(0 0 0))",
+          "borderColor": "oklch(0.69169 0.17204 126.956)",
           "color": "oklch(0.89637 0.16627 124.031)",
           "effect": null,
           "ink": "oklch(0.19339 0.0197 121.819)",
@@ -80,7 +80,8 @@ exports[`resolved looks stay put nshGallery light 1`] = `
           "platformProps": {},
           "style": {
             "backgroundColor": "oklch(0.89637 0.16627 124.031)",
-            "borderColor": "color-mix(in srgb, oklch(0.89637 0.16627 124.031) 78%, oklch(0 0 0))",
+            "backgroundImage": "linear-gradient(180deg, oklch(0.80472 0.1815 126.061) 0%, oklch(0.75073 0.18465 126.794) 100%)",
+            "borderColor": "oklch(0.69169 0.17204 126.956)",
             "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.55), inset 0 -1px 0 oklch(0.42761 0.11265 128.534 / 0.12), 0 1px 0 oklch(0.42761 0.11265 128.534 / 0.14)",
           },
           "surface": {
@@ -90,7 +91,8 @@ exports[`resolved looks stay put nshGallery light 1`] = `
             "platformProps": {},
             "style": {
               "backgroundColor": "oklch(0.89637 0.16627 124.031)",
-              "borderColor": "color-mix(in srgb, oklch(0.89637 0.16627 124.031) 78%, oklch(0 0 0))",
+              "backgroundImage": "linear-gradient(180deg, oklch(0.80472 0.1815 126.061) 0%, oklch(0.75073 0.18465 126.794) 100%)",
+              "borderColor": "oklch(0.69169 0.17204 126.956)",
               "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.55), inset 0 -1px 0 oklch(0.42761 0.11265 128.534 / 0.12), 0 1px 0 oklch(0.42761 0.11265 128.534 / 0.14)",
             },
           },
@@ -98,7 +100,8 @@ exports[`resolved looks stay put nshGallery light 1`] = `
         "ink": "oklch(0.19339 0.0197 121.819)",
         "style": {
           "backgroundColor": "oklch(0.89637 0.16627 124.031)",
-          "borderColor": "color-mix(in srgb, oklch(0.89637 0.16627 124.031) 78%, oklch(0 0 0))",
+          "backgroundImage": "linear-gradient(180deg, oklch(0.80472 0.1815 126.061) 0%, oklch(0.75073 0.18465 126.794) 100%)",
+          "borderColor": "oklch(0.69169 0.17204 126.956)",
           "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.55), inset 0 -1px 0 oklch(0.42761 0.11265 128.534 / 0.12), 0 1px 0 oklch(0.42761 0.11265 128.534 / 0.14)",
         },
       },
@@ -109,7 +112,8 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       "cell": 8,
       "checkedStyle": {
         "backgroundColor": "oklch(0.89637 0.16627 124.031)",
-        "borderColor": "color-mix(in srgb, oklch(0.89637 0.16627 124.031) 78%, oklch(0 0 0))",
+        "backgroundImage": "linear-gradient(180deg, oklch(0.80472 0.1815 126.061) 0%, oklch(0.75073 0.18465 126.794) 100%)",
+        "borderColor": "oklch(0.69169 0.17204 126.956)",
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.55), inset 0 -1px 0 oklch(0.42761 0.11265 128.534 / 0.12), 0 1px 0 oklch(0.42761 0.11265 128.534 / 0.14)",
       },
       "corner": 5,
@@ -121,7 +125,8 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       "face": "oklch(1 0 0)",
       "radioCheckedStyle": {
         "backgroundColor": "oklch(0.89637 0.16627 124.031)",
-        "borderColor": "color-mix(in srgb, oklch(0.89637 0.16627 124.031) 78%, oklch(0 0 0))",
+        "backgroundImage": "linear-gradient(180deg, oklch(0.80472 0.1815 126.061) 0%, oklch(0.75073 0.18465 126.794) 100%)",
+        "borderColor": "oklch(0.69169 0.17204 126.956)",
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.55), inset 0 -1px 0 oklch(0.42761 0.11265 128.534 / 0.12), 0 1px 0 oklch(0.42761 0.11265 128.534 / 0.14)",
       },
       "shadow": "inset 0 1px 1px oklch(0.1686 0.02256 263.693 / 0.06)",
@@ -366,6 +371,17 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       "width": 36,
     },
     "tabs": {
+      "indicator": {
+        "effect": null,
+        "ink": "oklch(0.18636 0.01318 264.182)",
+        "material": null,
+        "platformProps": {},
+        "style": {
+          "backgroundColor": "oklch(1 0 0)",
+          "borderColor": "oklch(0.84192 0.00298 264.54)",
+          "boxShadow": "inset 0 1px 0 oklch(1 0 0), inset 0 2px 0 oklch(1 0 0 / 0.6), 0 1px 0 oklch(0.1686 0.02256 263.693 / 0.05)",
+        },
+      },
       "selectedWeight": null,
       "track": {
         "corner": 999,
@@ -401,17 +417,6 @@ exports[`resolved looks stay put nshGallery light 1`] = `
     },
   },
   "surfaces": {
-    "accent": {
-      "effect": null,
-      "ink": "oklch(0.19339 0.0197 121.819)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.89637 0.16627 124.031)",
-        "borderColor": "color-mix(in srgb, oklch(0.89637 0.16627 124.031) 78%, oklch(0 0 0))",
-        "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.55), inset 0 -1px 0 oklch(0.42761 0.11265 128.534 / 0.12), 0 1px 0 oklch(0.42761 0.11265 128.534 / 0.14)",
-      },
-    },
     "card": {
       "effect": null,
       "ink": "oklch(0.18636 0.01318 264.182)",
@@ -434,18 +439,6 @@ exports[`resolved looks stay put nshGallery light 1`] = `
         "boxShadow": "none",
       },
     },
-    "fill": {
-      "effect": null,
-      "ink": "oklch(0.19339 0.0197 121.819)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.75073 0.18465 126.794)",
-        "backgroundImage": "linear-gradient(180deg, oklch(0.80472 0.1815 126.061) 0%, oklch(0.75073 0.18465 126.794) 100%)",
-        "borderColor": "oklch(0.69169 0.17204 126.956)",
-        "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.55), inset 0 -1px 0 oklch(0.42761 0.11265 128.534 / 0.12), 0 1px 0 oklch(0.42761 0.11265 128.534 / 0.14)",
-      },
-    },
     "glass": {
       "effect": null,
       "ink": "oklch(0.18636 0.01318 264.182)",
@@ -458,6 +451,17 @@ exports[`resolved looks stay put nshGallery light 1`] = `
         "boxShadow": "inset 0 1px 0 oklch(1 0 0), inset 0 2px 0 oklch(1 0 0 / 0.6), 0 1px 0 oklch(0.1686 0.02256 263.693 / 0.05)",
       },
     },
+    "hint": {
+      "effect": null,
+      "ink": "oklch(0.18636 0.01318 264.182)",
+      "material": null,
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(1 0 0)",
+        "borderColor": "oklch(0.84192 0.00298 264.54)",
+        "boxShadow": "0 1px 0 oklch(0.1686 0.02256 263.693 / 0.04), 0 12px 28px -10px oklch(0.1686 0.02256 263.693 / 0.22)",
+      },
+    },
     "inset": {
       "effect": null,
       "ink": "oklch(0.18636 0.01318 264.182)",
@@ -467,17 +471,6 @@ exports[`resolved looks stay put nshGallery light 1`] = `
         "backgroundColor": "oklch(0.96124 0.00414 271.369)",
         "borderColor": "oklch(0.84192 0.00298 264.54)",
         "boxShadow": "inset 0 1px 1px oklch(0.1686 0.02256 263.693 / 0.06)",
-      },
-    },
-    "inverse": {
-      "effect": null,
-      "ink": "oklch(0.18636 0.01318 264.182)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(1 0 0)",
-        "borderColor": "oklch(0.84192 0.00298 264.54)",
-        "boxShadow": "0 1px 0 oklch(0.1686 0.02256 263.693 / 0.04), 0 12px 28px -10px oklch(0.1686 0.02256 263.693 / 0.22)",
       },
     },
     "modal": {
@@ -502,15 +495,16 @@ exports[`resolved looks stay put nshGallery light 1`] = `
         "boxShadow": "0 1px 0 oklch(0.1686 0.02256 263.693 / 0.04), 0 12px 28px -10px oklch(0.1686 0.02256 263.693 / 0.22)",
       },
     },
-    "plate": {
+    "primary": {
       "effect": null,
-      "ink": "oklch(0.18636 0.01318 264.182)",
+      "ink": "oklch(0.19339 0.0197 121.819)",
       "material": null,
       "platformProps": {},
       "style": {
-        "backgroundColor": "oklch(1 0 0)",
-        "borderColor": "oklch(0.84192 0.00298 264.54)",
-        "boxShadow": "inset 0 1px 0 oklch(1 0 0), inset 0 2px 0 oklch(1 0 0 / 0.6), 0 1px 0 oklch(0.1686 0.02256 263.693 / 0.05)",
+        "backgroundColor": "oklch(0.89637 0.16627 124.031)",
+        "backgroundImage": "linear-gradient(180deg, oklch(0.80472 0.1815 126.061) 0%, oklch(0.75073 0.18465 126.794) 100%)",
+        "borderColor": "oklch(0.69169 0.17204 126.956)",
+        "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.55), inset 0 -1px 0 oklch(0.42761 0.11265 128.534 / 0.12), 0 1px 0 oklch(0.42761 0.11265 128.534 / 0.14)",
       },
     },
     "raised": {
@@ -600,7 +594,7 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       },
       "selected": {
         "face": {
-          "borderColor": "color-mix(in srgb, oklch(0.88837 0.16324 123.959) 45%, oklch(0 0 0))",
+          "borderColor": "oklch(0.71963 0.15821 125.456)",
           "color": "oklch(0.88837 0.16324 123.959)",
           "effect": null,
           "ink": "oklch(0.19339 0.0197 121.819)",
@@ -608,7 +602,8 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
           "platformProps": {},
           "style": {
             "backgroundColor": "oklch(0.88837 0.16324 123.959)",
-            "borderColor": "color-mix(in srgb, oklch(0.88837 0.16324 123.959) 45%, oklch(0 0 0))",
+            "backgroundImage": "linear-gradient(180deg, oklch(0.88348 0.15928 123.937) 0%, oklch(0.83973 0.16469 124.137) 100%)",
+            "borderColor": "oklch(0.71963 0.15821 125.456)",
             "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.22), inset 0 1px 1px oklch(1 0 0 / 0.35), 0 1px 1px oklch(0 0 0 / 0.12)",
           },
           "surface": {
@@ -618,7 +613,8 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
             "platformProps": {},
             "style": {
               "backgroundColor": "oklch(0.88837 0.16324 123.959)",
-              "borderColor": "color-mix(in srgb, oklch(0.88837 0.16324 123.959) 45%, oklch(0 0 0))",
+              "backgroundImage": "linear-gradient(180deg, oklch(0.88348 0.15928 123.937) 0%, oklch(0.83973 0.16469 124.137) 100%)",
+              "borderColor": "oklch(0.71963 0.15821 125.456)",
               "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.22), inset 0 1px 1px oklch(1 0 0 / 0.35), 0 1px 1px oklch(0 0 0 / 0.12)",
             },
           },
@@ -626,7 +622,8 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
         "ink": "oklch(0.19339 0.0197 121.819)",
         "style": {
           "backgroundColor": "oklch(0.88837 0.16324 123.959)",
-          "borderColor": "color-mix(in srgb, oklch(0.88837 0.16324 123.959) 45%, oklch(0 0 0))",
+          "backgroundImage": "linear-gradient(180deg, oklch(0.88348 0.15928 123.937) 0%, oklch(0.83973 0.16469 124.137) 100%)",
+          "borderColor": "oklch(0.71963 0.15821 125.456)",
           "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.22), inset 0 1px 1px oklch(1 0 0 / 0.35), 0 1px 1px oklch(0 0 0 / 0.12)",
         },
       },
@@ -637,7 +634,8 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       "cell": 8,
       "checkedStyle": {
         "backgroundColor": "oklch(0.88837 0.16324 123.959)",
-        "borderColor": "color-mix(in srgb, oklch(0.88837 0.16324 123.959) 45%, oklch(0 0 0))",
+        "backgroundImage": "linear-gradient(180deg, oklch(0.88348 0.15928 123.937) 0%, oklch(0.83973 0.16469 124.137) 100%)",
+        "borderColor": "oklch(0.71963 0.15821 125.456)",
         "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.22), inset 0 1px 1px oklch(1 0 0 / 0.35), 0 1px 1px oklch(0 0 0 / 0.12)",
       },
       "corner": 5,
@@ -649,7 +647,8 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       "face": "color-mix(in srgb, oklch(0.3556 0.01115 264.424) 30%, transparent)",
       "radioCheckedStyle": {
         "backgroundColor": "oklch(0.88837 0.16324 123.959)",
-        "borderColor": "color-mix(in srgb, oklch(0.88837 0.16324 123.959) 45%, oklch(0 0 0))",
+        "backgroundImage": "linear-gradient(180deg, oklch(0.88348 0.15928 123.937) 0%, oklch(0.83973 0.16469 124.137) 100%)",
+        "borderColor": "oklch(0.71963 0.15821 125.456)",
         "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.22), inset 0 1px 1px oklch(1 0 0 / 0.35), 0 1px 1px oklch(0 0 0 / 0.12)",
       },
       "shadow": "inset 0 1px 1px oklch(0 0 0 / 0.2)",
@@ -894,6 +893,17 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       "width": 36,
     },
     "tabs": {
+      "indicator": {
+        "effect": null,
+        "ink": "oklch(0.95193 0.00289 264.542)",
+        "material": null,
+        "platformProps": {},
+        "style": {
+          "backgroundColor": "oklch(0.32935 0.01092 271.072)",
+          "borderColor": "oklch(0 0 0 / 0.5)",
+          "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
+        },
+      },
       "selectedWeight": null,
       "track": {
         "corner": 999,
@@ -929,17 +939,6 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
     },
   },
   "surfaces": {
-    "accent": {
-      "effect": null,
-      "ink": "oklch(0.19339 0.0197 121.819)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.88837 0.16324 123.959)",
-        "borderColor": "color-mix(in srgb, oklch(0.88837 0.16324 123.959) 45%, oklch(0 0 0))",
-        "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.22), inset 0 1px 1px oklch(1 0 0 / 0.35), 0 1px 1px oklch(0 0 0 / 0.12)",
-      },
-    },
     "card": {
       "effect": null,
       "ink": "oklch(0.95193 0.00289 264.542)",
@@ -962,18 +961,6 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
         "boxShadow": "none",
       },
     },
-    "fill": {
-      "effect": null,
-      "ink": "oklch(0.19339 0.0197 121.819)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.83973 0.16469 124.137)",
-        "backgroundImage": "linear-gradient(180deg, oklch(0.88348 0.15928 123.937) 0%, oklch(0.83973 0.16469 124.137) 100%)",
-        "borderColor": "oklch(0.71963 0.15821 125.456)",
-        "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.22), inset 0 1px 1px oklch(1 0 0 / 0.35), 0 1px 1px oklch(0 0 0 / 0.12)",
-      },
-    },
     "glass": {
       "effect": null,
       "ink": "oklch(0.95193 0.00289 264.542)",
@@ -986,6 +973,17 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
         "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
       },
     },
+    "hint": {
+      "effect": null,
+      "ink": "oklch(0.95193 0.00289 264.542)",
+      "material": null,
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(0.25145 0.01219 264.328)",
+        "borderColor": "oklch(0.32447 0.01141 264.404)",
+        "boxShadow": "0 1px 0 oklch(0 0 0 / 0.4), 0 16px 32px -10px oklch(0 0 0 / 0.6)",
+      },
+    },
     "inset": {
       "effect": null,
       "ink": "oklch(0.95193 0.00289 264.542)",
@@ -995,17 +993,6 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
         "backgroundColor": "oklch(0.23027 0.01247 264.293)",
         "borderColor": "oklch(0.32447 0.01141 264.404)",
         "boxShadow": "inset 0 1px 1px oklch(0 0 0 / 0.2)",
-      },
-    },
-    "inverse": {
-      "effect": null,
-      "ink": "oklch(0.95193 0.00289 264.542)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.25145 0.01219 264.328)",
-        "borderColor": "oklch(0.32447 0.01141 264.404)",
-        "boxShadow": "0 1px 0 oklch(0 0 0 / 0.4), 0 16px 32px -10px oklch(0 0 0 / 0.6)",
       },
     },
     "modal": {
@@ -1030,15 +1017,16 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
         "boxShadow": "0 1px 0 oklch(0 0 0 / 0.4), 0 16px 32px -10px oklch(0 0 0 / 0.6)",
       },
     },
-    "plate": {
+    "primary": {
       "effect": null,
-      "ink": "oklch(0.95193 0.00289 264.542)",
+      "ink": "oklch(0.19339 0.0197 121.819)",
       "material": null,
       "platformProps": {},
       "style": {
-        "backgroundColor": "oklch(0.32935 0.01092 271.072)",
-        "borderColor": "oklch(0 0 0 / 0.5)",
-        "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
+        "backgroundColor": "oklch(0.88837 0.16324 123.959)",
+        "backgroundImage": "linear-gradient(180deg, oklch(0.88348 0.15928 123.937) 0%, oklch(0.83973 0.16469 124.137) 100%)",
+        "borderColor": "oklch(0.71963 0.15821 125.456)",
+        "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.22), inset 0 1px 1px oklch(1 0 0 / 0.35), 0 1px 1px oklch(0 0 0 / 0.12)",
       },
     },
     "raised": {
@@ -1403,6 +1391,17 @@ exports[`resolved looks stay put shadcn light 1`] = `
       "width": 32,
     },
     "tabs": {
+      "indicator": {
+        "effect": null,
+        "ink": "oklch(0.145 0 0)",
+        "material": null,
+        "platformProps": {},
+        "style": {
+          "backgroundColor": "oklch(1 0 0)",
+          "borderColor": "transparent",
+          "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
+        },
+      },
       "selectedWeight": null,
       "track": {
         "corner": 8,
@@ -1436,17 +1435,6 @@ exports[`resolved looks stay put shadcn light 1`] = `
     },
   },
   "surfaces": {
-    "accent": {
-      "effect": null,
-      "ink": "oklch(0.985 0 0)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.205 0 0)",
-        "borderColor": "transparent",
-        "boxShadow": "none",
-      },
-    },
     "card": {
       "effect": null,
       "ink": "oklch(0.145 0 0)",
@@ -1469,17 +1457,6 @@ exports[`resolved looks stay put shadcn light 1`] = `
         "boxShadow": "none",
       },
     },
-    "fill": {
-      "effect": null,
-      "ink": "oklch(0.985 0 0)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.205 0 0)",
-        "borderColor": "transparent",
-        "boxShadow": "none",
-      },
-    },
     "glass": {
       "effect": null,
       "ink": "oklch(0.145 0 0)",
@@ -1491,6 +1468,17 @@ exports[`resolved looks stay put shadcn light 1`] = `
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
       },
     },
+    "hint": {
+      "effect": null,
+      "ink": "oklch(1 0 0)",
+      "material": null,
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(0.145 0 0)",
+        "borderColor": "transparent",
+        "boxShadow": "none",
+      },
+    },
     "inset": {
       "effect": null,
       "ink": "oklch(0.145 0 0)",
@@ -1499,17 +1487,6 @@ exports[`resolved looks stay put shadcn light 1`] = `
       "style": {
         "backgroundColor": "oklch(0.97 0 0)",
         "borderColor": "oklch(0.922 0 0)",
-        "boxShadow": "none",
-      },
-    },
-    "inverse": {
-      "effect": null,
-      "ink": "oklch(1 0 0)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.145 0 0)",
-        "borderColor": "transparent",
         "boxShadow": "none",
       },
     },
@@ -1535,15 +1512,15 @@ exports[`resolved looks stay put shadcn light 1`] = `
         "boxShadow": "0 4px 6px -1px oklch(0 0 0 / 0.1), 0 2px 4px -2px oklch(0 0 0 / 0.1)",
       },
     },
-    "plate": {
+    "primary": {
       "effect": null,
-      "ink": "oklch(0.145 0 0)",
+      "ink": "oklch(0.985 0 0)",
       "material": null,
       "platformProps": {},
       "style": {
-        "backgroundColor": "oklch(1 0 0)",
+        "backgroundColor": "oklch(0.205 0 0)",
         "borderColor": "transparent",
-        "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
+        "boxShadow": "none",
       },
     },
     "raised": {
@@ -1908,6 +1885,17 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       "width": 32,
     },
     "tabs": {
+      "indicator": {
+        "effect": null,
+        "ink": "oklch(0.985 0 0)",
+        "material": null,
+        "platformProps": {},
+        "style": {
+          "backgroundColor": "color-mix(in srgb, oklch(1 0 0 / 0.15) 30%, transparent)",
+          "borderColor": "oklch(1 0 0 / 0.15)",
+          "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
+        },
+      },
       "selectedWeight": null,
       "track": {
         "corner": 8,
@@ -1941,17 +1929,6 @@ exports[`resolved looks stay put shadcn dark 1`] = `
     },
   },
   "surfaces": {
-    "accent": {
-      "effect": null,
-      "ink": "oklch(0.205 0 0)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.922 0 0)",
-        "borderColor": "transparent",
-        "boxShadow": "none",
-      },
-    },
     "card": {
       "effect": null,
       "ink": "oklch(0.985 0 0)",
@@ -1974,17 +1951,6 @@ exports[`resolved looks stay put shadcn dark 1`] = `
         "boxShadow": "none",
       },
     },
-    "fill": {
-      "effect": null,
-      "ink": "oklch(0.205 0 0)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.922 0 0)",
-        "borderColor": "transparent",
-        "boxShadow": "none",
-      },
-    },
     "glass": {
       "effect": null,
       "ink": "oklch(0.985 0 0)",
@@ -1996,6 +1962,17 @@ exports[`resolved looks stay put shadcn dark 1`] = `
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
       },
     },
+    "hint": {
+      "effect": null,
+      "ink": "oklch(0.145 0 0)",
+      "material": null,
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(0.985 0 0)",
+        "borderColor": "transparent",
+        "boxShadow": "none",
+      },
+    },
     "inset": {
       "effect": null,
       "ink": "oklch(0.985 0 0)",
@@ -2004,17 +1981,6 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       "style": {
         "backgroundColor": "oklch(0.269 0 0)",
         "borderColor": "oklch(1 0 0 / 0.1)",
-        "boxShadow": "none",
-      },
-    },
-    "inverse": {
-      "effect": null,
-      "ink": "oklch(0.145 0 0)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.985 0 0)",
-        "borderColor": "transparent",
         "boxShadow": "none",
       },
     },
@@ -2040,15 +2006,15 @@ exports[`resolved looks stay put shadcn dark 1`] = `
         "boxShadow": "0 4px 6px -1px oklch(0 0 0 / 0.1), 0 2px 4px -2px oklch(0 0 0 / 0.1)",
       },
     },
-    "plate": {
+    "primary": {
       "effect": null,
-      "ink": "oklch(0.985 0 0)",
+      "ink": "oklch(0.205 0 0)",
       "material": null,
       "platformProps": {},
       "style": {
-        "backgroundColor": "color-mix(in srgb, oklch(1 0 0 / 0.15) 30%, transparent)",
-        "borderColor": "oklch(1 0 0 / 0.15)",
-        "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
+        "backgroundColor": "oklch(0.922 0 0)",
+        "borderColor": "transparent",
+        "boxShadow": "none",
       },
     },
     "raised": {
@@ -2402,6 +2368,17 @@ exports[`resolved looks stay put apple light 1`] = `
       "width": 54,
     },
     "tabs": {
+      "indicator": {
+        "effect": null,
+        "ink": "oklch(0 0 0)",
+        "material": null,
+        "platformProps": {},
+        "style": {
+          "backgroundColor": "oklch(1 0 0)",
+          "borderColor": "transparent",
+          "boxShadow": "none",
+        },
+      },
       "selectedWeight": 400,
       "track": {
         "corner": 999,
@@ -2436,17 +2413,6 @@ exports[`resolved looks stay put apple light 1`] = `
     },
   },
   "surfaces": {
-    "accent": {
-      "effect": null,
-      "ink": "oklch(1 0 0)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.60276 0.21771 257.424)",
-        "borderColor": "transparent",
-        "boxShadow": "none",
-      },
-    },
     "card": {
       "effect": null,
       "ink": "oklch(0 0 0)",
@@ -2466,17 +2432,6 @@ exports[`resolved looks stay put apple light 1`] = `
       "style": {
         "backgroundColor": "oklch(0.96257 0.00665 286.274)",
         "borderColor": "oklch(0.35885 0.01198 285.781 / 0.2)",
-        "boxShadow": "none",
-      },
-    },
-    "fill": {
-      "effect": null,
-      "ink": "oklch(1 0 0)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.60276 0.21771 257.424)",
-        "borderColor": "transparent",
         "boxShadow": "none",
       },
     },
@@ -2550,18 +2505,7 @@ exports[`resolved looks stay put apple light 1`] = `
         "glassEffect": "clear",
       },
     },
-    "inset": {
-      "effect": null,
-      "ink": "oklch(0 0 0)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.96257 0.00665 286.274)",
-        "borderColor": "oklch(0.82715 0.00276 286.339)",
-        "boxShadow": "none",
-      },
-    },
-    "inverse": {
+    "hint": {
       "effect": {
         "frameCorner": true,
         "kind": "grain",
@@ -2629,6 +2573,17 @@ exports[`resolved looks stay put apple light 1`] = `
         "borderColor": "#FFFFFF99",
         "borderWidth": 0.5,
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.55), 0 0 0 0.5px oklch(0 0 0 / 0.08), 0 8px 24px oklch(0 0 0 / 0.14)",
+      },
+    },
+    "inset": {
+      "effect": null,
+      "ink": "oklch(0 0 0)",
+      "material": null,
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(0.96257 0.00665 286.274)",
+        "borderColor": "oklch(0.82715 0.00276 286.339)",
+        "boxShadow": "none",
       },
     },
     "modal": {
@@ -2771,13 +2726,13 @@ exports[`resolved looks stay put apple light 1`] = `
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.55), 0 0 0 0.5px oklch(0 0 0 / 0.08), 0 8px 24px oklch(0 0 0 / 0.14)",
       },
     },
-    "plate": {
+    "primary": {
       "effect": null,
-      "ink": "oklch(0 0 0)",
+      "ink": "oklch(1 0 0)",
       "material": null,
       "platformProps": {},
       "style": {
-        "backgroundColor": "oklch(1 0 0)",
+        "backgroundColor": "oklch(0.60276 0.21771 257.424)",
         "borderColor": "transparent",
         "boxShadow": "none",
       },
@@ -3192,6 +3147,17 @@ exports[`resolved looks stay put apple dark 1`] = `
       "width": 54,
     },
     "tabs": {
+      "indicator": {
+        "effect": null,
+        "ink": "oklch(1 0 0)",
+        "material": null,
+        "platformProps": {},
+        "style": {
+          "backgroundColor": "oklch(0.5007 0.0047 286.229)",
+          "borderColor": "transparent",
+          "boxShadow": "none",
+        },
+      },
       "selectedWeight": 400,
       "track": {
         "corner": 999,
@@ -3226,17 +3192,6 @@ exports[`resolved looks stay put apple dark 1`] = `
     },
   },
   "surfaces": {
-    "accent": {
-      "effect": null,
-      "ink": "oklch(1 0 0)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.62425 0.20558 255.486)",
-        "borderColor": "transparent",
-        "boxShadow": "none",
-      },
-    },
     "card": {
       "effect": null,
       "ink": "oklch(1 0 0)",
@@ -3256,17 +3211,6 @@ exports[`resolved looks stay put apple dark 1`] = `
       "style": {
         "backgroundColor": "oklch(0.22728 0.00382 286.092)",
         "borderColor": "oklch(0.44729 0.00645 286.136 / 0.6)",
-        "boxShadow": "none",
-      },
-    },
-    "fill": {
-      "effect": null,
-      "ink": "oklch(1 0 0)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.62425 0.20558 255.486)",
-        "borderColor": "transparent",
         "boxShadow": "none",
       },
     },
@@ -3340,18 +3284,7 @@ exports[`resolved looks stay put apple dark 1`] = `
         "glassEffect": "clear",
       },
     },
-    "inset": {
-      "effect": null,
-      "ink": "oklch(1 0 0)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.29471 0.00718 285.951)",
-        "borderColor": "oklch(0.36496 0.00509 286.145)",
-        "boxShadow": "none",
-      },
-    },
-    "inverse": {
+    "hint": {
       "effect": {
         "frameCorner": true,
         "kind": "grain",
@@ -3419,6 +3352,17 @@ exports[`resolved looks stay put apple dark 1`] = `
         "borderColor": "#FFFFFF2E",
         "borderWidth": 0.5,
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.16), 0 0 0 0.5px oklch(1 0 0 / 0.1), 0 8px 24px oklch(0 0 0 / 0.38)",
+      },
+    },
+    "inset": {
+      "effect": null,
+      "ink": "oklch(1 0 0)",
+      "material": null,
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(0.29471 0.00718 285.951)",
+        "borderColor": "oklch(0.36496 0.00509 286.145)",
+        "boxShadow": "none",
       },
     },
     "modal": {
@@ -3561,13 +3505,13 @@ exports[`resolved looks stay put apple dark 1`] = `
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.16), 0 0 0 0.5px oklch(1 0 0 / 0.1), 0 8px 24px oklch(0 0 0 / 0.38)",
       },
     },
-    "plate": {
+    "primary": {
       "effect": null,
       "ink": "oklch(1 0 0)",
       "material": null,
       "platformProps": {},
       "style": {
-        "backgroundColor": "oklch(0.5007 0.0047 286.229)",
+        "backgroundColor": "oklch(0.62425 0.20558 255.486)",
         "borderColor": "transparent",
         "boxShadow": "none",
       },
@@ -4010,6 +3954,17 @@ exports[`resolved looks stay put winui light 1`] = `
       "width": 40,
     },
     "tabs": {
+      "indicator": {
+        "effect": null,
+        "ink": "oklch(0.21779 0 0)",
+        "material": null,
+        "platformProps": {},
+        "style": {
+          "backgroundColor": "oklch(0.98809 0 0)",
+          "borderColor": "transparent",
+          "boxShadow": "none",
+        },
+      },
       "selectedWeight": null,
       "track": {
         "corner": 4,
@@ -4045,18 +4000,6 @@ exports[`resolved looks stay put winui light 1`] = `
     },
   },
   "surfaces": {
-    "accent": {
-      "effect": null,
-      "ink": "oklch(1 0 0)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.49147 0.15959 254.594)",
-        "borderBottomColor": "oklch(0.34485 0.10621 252.962)",
-        "borderColor": "oklch(0.52768 0.14982 252.341)",
-        "boxShadow": "none",
-      },
-    },
     "card": {
       "effect": null,
       "ink": "oklch(0.21779 0 0)",
@@ -4088,17 +4031,6 @@ exports[`resolved looks stay put winui light 1`] = `
       "style": {
         "backgroundColor": "rgba(235, 235, 235, 0.9)",
         "borderColor": "oklch(0.89 0 0)",
-        "boxShadow": "none",
-      },
-    },
-    "fill": {
-      "effect": null,
-      "ink": "oklch(1 0 0)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.49147 0.15959 254.594)",
-        "borderColor": "oklch(0.52768 0.14982 252.341)",
         "boxShadow": "none",
       },
     },
@@ -4162,19 +4094,7 @@ exports[`resolved looks stay put winui light 1`] = `
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.6)",
       },
     },
-    "inset": {
-      "effect": null,
-      "ink": "oklch(0.21779 0 0)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.94611 0 0)",
-        "borderBottomColor": "oklch(0 0 0 / 0.447)",
-        "borderColor": "oklch(0 0 0 / 0.059)",
-        "boxShadow": "none",
-      },
-    },
-    "inverse": {
+    "hint": {
       "effect": {
         "frameCorner": true,
         "kind": "grain",
@@ -4232,6 +4152,18 @@ exports[`resolved looks stay put winui light 1`] = `
         "borderColor": "#FFFFFF99",
         "borderWidth": 1,
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.6), 0 0 2px oklch(0 0 0 / 0.12), 0 4px 8px oklch(0 0 0 / 0.14)",
+      },
+    },
+    "inset": {
+      "effect": null,
+      "ink": "oklch(0.21779 0 0)",
+      "material": null,
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(0.94611 0 0)",
+        "borderBottomColor": "oklch(0 0 0 / 0.447)",
+        "borderColor": "oklch(0 0 0 / 0.059)",
+        "boxShadow": "none",
       },
     },
     "modal": {
@@ -4354,14 +4286,15 @@ exports[`resolved looks stay put winui light 1`] = `
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.6), 0 0 8px oklch(0 0 0 / 0.12), 0 16px 32px oklch(0 0 0 / 0.14)",
       },
     },
-    "plate": {
+    "primary": {
       "effect": null,
-      "ink": "oklch(0.21779 0 0)",
+      "ink": "oklch(1 0 0)",
       "material": null,
       "platformProps": {},
       "style": {
-        "backgroundColor": "oklch(0.98809 0 0)",
-        "borderColor": "transparent",
+        "backgroundColor": "oklch(0.49147 0.15959 254.594)",
+        "borderBottomColor": "oklch(0.34485 0.10621 252.962)",
+        "borderColor": "oklch(0.52768 0.14982 252.341)",
         "boxShadow": "none",
       },
     },
@@ -4745,6 +4678,17 @@ exports[`resolved looks stay put winui dark 1`] = `
       "width": 40,
     },
     "tabs": {
+      "indicator": {
+        "effect": null,
+        "ink": "oklch(1 0 0)",
+        "material": null,
+        "platformProps": {},
+        "style": {
+          "backgroundColor": "oklch(0.28908 0 0)",
+          "borderColor": "transparent",
+          "boxShadow": "none",
+        },
+      },
       "selectedWeight": null,
       "track": {
         "corner": 4,
@@ -4780,18 +4724,6 @@ exports[`resolved looks stay put winui dark 1`] = `
     },
   },
   "surfaces": {
-    "accent": {
-      "effect": null,
-      "ink": "oklch(0 0 0)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.80403 0.12199 230.822)",
-        "borderBottomColor": "oklch(0.7208 0.10826 230.667)",
-        "borderColor": "oklch(0.81732 0.11439 230)",
-        "boxShadow": "none",
-      },
-    },
     "card": {
       "effect": null,
       "ink": "oklch(1 0 0)",
@@ -4823,17 +4755,6 @@ exports[`resolved looks stay put winui dark 1`] = `
       "style": {
         "backgroundColor": "rgba(26, 26, 26, 0.95)",
         "borderColor": "oklch(0.36 0 0)",
-        "boxShadow": "none",
-      },
-    },
-    "fill": {
-      "effect": null,
-      "ink": "oklch(0 0 0)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.80403 0.12199 230.822)",
-        "borderColor": "oklch(0.81732 0.11439 230)",
         "boxShadow": "none",
       },
     },
@@ -4897,19 +4818,7 @@ exports[`resolved looks stay put winui dark 1`] = `
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.09)",
       },
     },
-    "inset": {
-      "effect": null,
-      "ink": "oklch(1 0 0)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.23075 0 0)",
-        "borderBottomColor": "oklch(1 0 0 / 0.545)",
-        "borderColor": "oklch(1 0 0 / 0.071)",
-        "boxShadow": "none",
-      },
-    },
-    "inverse": {
+    "hint": {
       "effect": {
         "frameCorner": true,
         "kind": "grain",
@@ -4967,6 +4876,18 @@ exports[`resolved looks stay put winui dark 1`] = `
         "borderColor": "#FFFFFF2E",
         "borderWidth": 1,
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.09), 0 0 2px oklch(0 0 0 / 0.24), 0 4px 8px oklch(0 0 0 / 0.28)",
+      },
+    },
+    "inset": {
+      "effect": null,
+      "ink": "oklch(1 0 0)",
+      "material": null,
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(0.23075 0 0)",
+        "borderBottomColor": "oklch(1 0 0 / 0.545)",
+        "borderColor": "oklch(1 0 0 / 0.071)",
+        "boxShadow": "none",
       },
     },
     "modal": {
@@ -5089,14 +5010,15 @@ exports[`resolved looks stay put winui dark 1`] = `
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.09), 0 0 8px oklch(0 0 0 / 0.4), 0 16px 32px oklch(0 0 0 / 0.48)",
       },
     },
-    "plate": {
+    "primary": {
       "effect": null,
-      "ink": "oklch(1 0 0)",
+      "ink": "oklch(0 0 0)",
       "material": null,
       "platformProps": {},
       "style": {
-        "backgroundColor": "oklch(0.28908 0 0)",
-        "borderColor": "transparent",
+        "backgroundColor": "oklch(0.80403 0.12199 230.822)",
+        "borderBottomColor": "oklch(0.7208 0.10826 230.667)",
+        "borderColor": "oklch(0.81732 0.11439 230)",
         "boxShadow": "none",
       },
     },
@@ -5460,6 +5382,21 @@ exports[`resolved looks stay put material light 1`] = `
       "width": 40,
     },
     "tabs": {
+      "indicator": {
+        "effect": null,
+        "ink": "oklch(0.22652 0.00999 303.714)",
+        "material": null,
+        "platformProps": {
+          "android": {
+            "elevation": 0,
+          },
+        },
+        "style": {
+          "backgroundColor": "oklch(0.91633 0.03651 303.106)",
+          "borderColor": "transparent",
+          "boxShadow": "none",
+        },
+      },
       "selectedWeight": null,
       "track": {
         "corner": 999,
@@ -5494,17 +5431,6 @@ exports[`resolved looks stay put material light 1`] = `
     },
   },
   "surfaces": {
-    "accent": {
-      "effect": null,
-      "ink": "oklch(1 0 0)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.49552 0.13046 293.709)",
-        "borderColor": "transparent",
-        "boxShadow": "none",
-      },
-    },
     "card": {
       "effect": null,
       "ink": "oklch(0.22652 0.00999 303.714)",
@@ -5531,17 +5457,6 @@ exports[`resolved looks stay put material light 1`] = `
         "boxShadow": "none",
       },
     },
-    "fill": {
-      "effect": null,
-      "ink": "oklch(1 0 0)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.49552 0.13046 293.709)",
-        "borderColor": "transparent",
-        "boxShadow": "none",
-      },
-    },
     "glass": {
       "effect": null,
       "ink": "oklch(0.22652 0.00999 303.714)",
@@ -5557,18 +5472,7 @@ exports[`resolved looks stay put material light 1`] = `
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.3), 0 2px 6px 2px oklch(0 0 0 / 0.15)",
       },
     },
-    "inset": {
-      "effect": null,
-      "ink": "oklch(0.22652 0.00999 303.714)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.96124 0.00414 271.369)",
-        "borderColor": "oklch(0.39805 0.01736 303.721)",
-        "boxShadow": "none",
-      },
-    },
-    "inverse": {
+    "hint": {
       "effect": null,
       "ink": "oklch(0.95906 0.01235 317.742)",
       "material": null,
@@ -5581,6 +5485,17 @@ exports[`resolved looks stay put material light 1`] = `
         "backgroundColor": "oklch(0.31066 0.01135 308.056)",
         "borderColor": "transparent",
         "boxShadow": "0 1px 3px oklch(0 0 0 / 0.3), 0 4px 8px 3px oklch(0 0 0 / 0.15)",
+      },
+    },
+    "inset": {
+      "effect": null,
+      "ink": "oklch(0.22652 0.00999 303.714)",
+      "material": null,
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(0.96124 0.00414 271.369)",
+        "borderColor": "oklch(0.39805 0.01736 303.721)",
+        "boxShadow": "none",
       },
     },
     "modal": {
@@ -5613,17 +5528,13 @@ exports[`resolved looks stay put material light 1`] = `
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.3), 0 2px 6px 2px oklch(0 0 0 / 0.15)",
       },
     },
-    "plate": {
+    "primary": {
       "effect": null,
-      "ink": "oklch(0.22652 0.00999 303.714)",
+      "ink": "oklch(1 0 0)",
       "material": null,
-      "platformProps": {
-        "android": {
-          "elevation": 0,
-        },
-      },
+      "platformProps": {},
       "style": {
-        "backgroundColor": "oklch(0.91633 0.03651 303.106)",
+        "backgroundColor": "oklch(0.49552 0.13046 293.709)",
         "borderColor": "transparent",
         "boxShadow": "none",
       },
@@ -5991,6 +5902,21 @@ exports[`resolved looks stay put material dark 1`] = `
       "width": 40,
     },
     "tabs": {
+      "indicator": {
+        "effect": null,
+        "ink": "oklch(0.91401 0.01366 314.754)",
+        "material": null,
+        "platformProps": {
+          "android": {
+            "elevation": 0,
+          },
+        },
+        "style": {
+          "backgroundColor": "oklch(0.40052 0.034 298.591)",
+          "borderColor": "transparent",
+          "boxShadow": "none",
+        },
+      },
       "selectedWeight": null,
       "track": {
         "corner": 999,
@@ -6025,17 +5951,6 @@ exports[`resolved looks stay put material dark 1`] = `
     },
   },
   "surfaces": {
-    "accent": {
-      "effect": null,
-      "ink": "oklch(0.3251 0.13529 291.152)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.83493 0.09457 298.018)",
-        "borderColor": "transparent",
-        "boxShadow": "none",
-      },
-    },
     "card": {
       "effect": null,
       "ink": "oklch(0.91401 0.01366 314.754)",
@@ -6062,17 +5977,6 @@ exports[`resolved looks stay put material dark 1`] = `
         "boxShadow": "none",
       },
     },
-    "fill": {
-      "effect": null,
-      "ink": "oklch(0.3251 0.13529 291.152)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.83493 0.09457 298.018)",
-        "borderColor": "transparent",
-        "boxShadow": "none",
-      },
-    },
     "glass": {
       "effect": null,
       "ink": "oklch(0.91401 0.01366 314.754)",
@@ -6088,18 +5992,7 @@ exports[`resolved looks stay put material dark 1`] = `
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.3), 0 2px 6px 2px oklch(0 0 0 / 0.15)",
       },
     },
-    "inset": {
-      "effect": null,
-      "ink": "oklch(0.91401 0.01366 314.754)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.23027 0.01247 264.293)",
-        "borderColor": "oklch(0.82875 0.01776 308.223)",
-        "boxShadow": "none",
-      },
-    },
-    "inverse": {
+    "hint": {
       "effect": null,
       "ink": "oklch(0.31066 0.01135 308.056)",
       "material": null,
@@ -6112,6 +6005,17 @@ exports[`resolved looks stay put material dark 1`] = `
         "backgroundColor": "oklch(0.91401 0.01366 314.754)",
         "borderColor": "transparent",
         "boxShadow": "0 1px 3px oklch(0 0 0 / 0.3), 0 4px 8px 3px oklch(0 0 0 / 0.15)",
+      },
+    },
+    "inset": {
+      "effect": null,
+      "ink": "oklch(0.91401 0.01366 314.754)",
+      "material": null,
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(0.23027 0.01247 264.293)",
+        "borderColor": "oklch(0.82875 0.01776 308.223)",
+        "boxShadow": "none",
       },
     },
     "modal": {
@@ -6144,17 +6048,13 @@ exports[`resolved looks stay put material dark 1`] = `
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.3), 0 2px 6px 2px oklch(0 0 0 / 0.15)",
       },
     },
-    "plate": {
+    "primary": {
       "effect": null,
-      "ink": "oklch(0.91401 0.01366 314.754)",
+      "ink": "oklch(0.3251 0.13529 291.152)",
       "material": null,
-      "platformProps": {
-        "android": {
-          "elevation": 0,
-        },
-      },
+      "platformProps": {},
       "style": {
-        "backgroundColor": "oklch(0.40052 0.034 298.591)",
+        "backgroundColor": "oklch(0.83493 0.09457 298.018)",
         "borderColor": "transparent",
         "boxShadow": "none",
       },
@@ -6816,6 +6716,17 @@ exports[`resolved looks stay put solidGlass light 1`] = `
       "width": 36,
     },
     "tabs": {
+      "indicator": {
+        "effect": null,
+        "ink": "oklch(0.16 0 0)",
+        "material": null,
+        "platformProps": {},
+        "style": {
+          "backgroundColor": "oklch(1 0 0 / 0.6)",
+          "borderColor": "var(--border)",
+          "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.9), inset 0 0 0 1px oklch(1 0 0 / 0.35), 0 1px 2px oklch(0.25 0.03 265 / 0.06)",
+        },
+      },
       "selectedWeight": null,
       "track": {
         "corner": 999,
@@ -6851,17 +6762,6 @@ exports[`resolved looks stay put solidGlass light 1`] = `
     },
   },
   "surfaces": {
-    "accent": {
-      "effect": null,
-      "ink": "oklch(0.985 0 0)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "color-mix(in srgb, oklch(0.2 0 0) 88%, transparent)",
-        "borderColor": "oklch(0.2 0 0 / 0.685)",
-        "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.3), inset 0 -1px 0 oklch(0 0 0 / 0.203), inset 0 0 0 1px oklch(1 0 0 / 0.07), 0 1px 2px oklch(0.25 0.03 265 / 0.06), 0 8px 18px -9px oklch(0.3 0.06 265 / 0.28)",
-      },
-    },
     "card": {
       "effect": null,
       "ink": "oklch(0.16 0 0)",
@@ -6941,17 +6841,6 @@ exports[`resolved looks stay put solidGlass light 1`] = `
         "borderColor": "#FFFFFF99",
         "borderWidth": 1,
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.5)",
-      },
-    },
-    "fill": {
-      "effect": null,
-      "ink": "oklch(0.985 0 0)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "color-mix(in srgb, oklch(0.2 0 0) 88%, transparent)",
-        "borderColor": "oklch(0.2 0 0 / 0.685)",
-        "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.3), inset 0 -1px 0 oklch(0 0 0 / 0.203), inset 0 0 0 1px oklch(1 0 0 / 0.07), 0 1px 2px oklch(0.25 0.03 265 / 0.06), 0 8px 18px -9px oklch(0.3 0.06 265 / 0.28)",
       },
     },
     "glass": {
@@ -7056,18 +6945,7 @@ exports[`resolved looks stay put solidGlass light 1`] = `
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.9), inset 0 0 0 1px oklch(1 0 0 / 0.35), 0 1px 2px oklch(0.25 0.03 265 / 0.06)",
       },
     },
-    "inset": {
-      "effect": null,
-      "ink": "oklch(0.16 0 0)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.96648 0.00454 258.325)",
-        "borderColor": "oklch(0.3 0.02 265 / 0.13)",
-        "boxShadow": "inset 0 1px 1.5px oklch(0.3 0.06 265 / 0.14), inset 0 -1px 0 oklch(1 0 0 / 0.85)",
-      },
-    },
-    "inverse": {
+    "hint": {
       "backdrop": {
         "backdropFilter": "blur(12px) saturate(160%)",
         "bottom": 0,
@@ -7167,6 +7045,17 @@ exports[`resolved looks stay put solidGlass light 1`] = `
         "borderColor": "#FFFFFF99",
         "borderWidth": 1,
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.9), inset 0 -1px 0 oklch(0.38 0.03 265 / 0.16), 0 24px 60px -18px oklch(0.3 0.06 265 / 0.28), 0 6px 16px -6px oklch(0.25 0.03 265 / 0.14)",
+      },
+    },
+    "inset": {
+      "effect": null,
+      "ink": "oklch(0.16 0 0)",
+      "material": null,
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(0.96648 0.00454 258.325)",
+        "borderColor": "oklch(0.3 0.02 265 / 0.13)",
+        "boxShadow": "inset 0 1px 1.5px oklch(0.3 0.06 265 / 0.14), inset 0 -1px 0 oklch(1 0 0 / 0.85)",
       },
     },
     "modal": {
@@ -7373,15 +7262,15 @@ exports[`resolved looks stay put solidGlass light 1`] = `
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.9), inset 0 -1px 0 oklch(0.38 0.03 265 / 0.16), 0 24px 60px -18px oklch(0.3 0.06 265 / 0.28), 0 6px 16px -6px oklch(0.25 0.03 265 / 0.14)",
       },
     },
-    "plate": {
+    "primary": {
       "effect": null,
-      "ink": "oklch(0.16 0 0)",
+      "ink": "oklch(0.985 0 0)",
       "material": null,
       "platformProps": {},
       "style": {
-        "backgroundColor": "oklch(1 0 0 / 0.6)",
-        "borderColor": "var(--border)",
-        "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.9), inset 0 0 0 1px oklch(1 0 0 / 0.35), 0 1px 2px oklch(0.25 0.03 265 / 0.06)",
+        "backgroundColor": "color-mix(in srgb, oklch(0.2 0 0) 88%, transparent)",
+        "borderColor": "oklch(0.2 0 0 / 0.685)",
+        "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.3), inset 0 -1px 0 oklch(0 0 0 / 0.203), inset 0 0 0 1px oklch(1 0 0 / 0.07), 0 1px 2px oklch(0.25 0.03 265 / 0.06), 0 8px 18px -9px oklch(0.3 0.06 265 / 0.28)",
       },
     },
     "raised": {
@@ -8037,6 +7926,17 @@ exports[`resolved looks stay put solidGlass dark 1`] = `
       "width": 36,
     },
     "tabs": {
+      "indicator": {
+        "effect": null,
+        "ink": "oklch(0.985 0 0)",
+        "material": null,
+        "platformProps": {},
+        "style": {
+          "backgroundColor": "oklch(1 0 0 / 0.06)",
+          "borderColor": "var(--border)",
+          "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.11), inset 0 0 0 1px oklch(1 0 0 / 0.04), 0 1px 2px oklch(0 0 0 / 0.1)",
+        },
+      },
       "selectedWeight": null,
       "track": {
         "corner": 999,
@@ -8072,17 +7972,6 @@ exports[`resolved looks stay put solidGlass dark 1`] = `
     },
   },
   "surfaces": {
-    "accent": {
-      "effect": null,
-      "ink": "oklch(0.18 0 0)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "color-mix(in srgb, oklch(0.94 0 0) 86%, transparent)",
-        "borderColor": "oklch(0.967 0 0 / 0.667)",
-        "boxShadow": "inset 0 1px 0 oklch(1 0 0), inset 0 -1px 0 oklch(0 0 0 / 0.099), inset 0 0 0 1px oklch(0 0 0 / 0.07), 0 1px 2px oklch(0 0 0 / 0.1), 0 8px 18px -9px oklch(0 0 0 / 0.6)",
-      },
-    },
     "card": {
       "effect": null,
       "ink": "oklch(0.985 0 0)",
@@ -8162,17 +8051,6 @@ exports[`resolved looks stay put solidGlass dark 1`] = `
         "borderColor": "#FFFFFF2E",
         "borderWidth": 1,
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.3)",
-      },
-    },
-    "fill": {
-      "effect": null,
-      "ink": "oklch(0.18 0 0)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "color-mix(in srgb, oklch(0.94 0 0) 86%, transparent)",
-        "borderColor": "oklch(0.967 0 0 / 0.667)",
-        "boxShadow": "inset 0 1px 0 oklch(1 0 0), inset 0 -1px 0 oklch(0 0 0 / 0.099), inset 0 0 0 1px oklch(0 0 0 / 0.07), 0 1px 2px oklch(0 0 0 / 0.1), 0 8px 18px -9px oklch(0 0 0 / 0.6)",
       },
     },
     "glass": {
@@ -8277,18 +8155,7 @@ exports[`resolved looks stay put solidGlass dark 1`] = `
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.11), inset 0 0 0 1px oklch(1 0 0 / 0.04), 0 1px 2px oklch(0 0 0 / 0.1)",
       },
     },
-    "inset": {
-      "effect": null,
-      "ink": "oklch(0.985 0 0)",
-      "material": null,
-      "platformProps": {},
-      "style": {
-        "backgroundColor": "oklch(0.27274 0 0)",
-        "borderColor": "oklch(1 0 0 / 0.11)",
-        "boxShadow": "inset 0 1px 1.5px oklch(0 0 0 / 0.38), inset 0 -1px 0 oklch(1 0 0 / 0.09)",
-      },
-    },
-    "inverse": {
+    "hint": {
       "backdrop": {
         "backdropFilter": "blur(12px) saturate(160%)",
         "bottom": 0,
@@ -8388,6 +8255,17 @@ exports[`resolved looks stay put solidGlass dark 1`] = `
         "borderColor": "#FFFFFF2E",
         "borderWidth": 1,
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.16), 0 24px 60px -18px oklch(0 0 0 / 0.6), 0 6px 16px -6px oklch(0 0 0 / 0.22)",
+      },
+    },
+    "inset": {
+      "effect": null,
+      "ink": "oklch(0.985 0 0)",
+      "material": null,
+      "platformProps": {},
+      "style": {
+        "backgroundColor": "oklch(0.27274 0 0)",
+        "borderColor": "oklch(1 0 0 / 0.11)",
+        "boxShadow": "inset 0 1px 1.5px oklch(0 0 0 / 0.38), inset 0 -1px 0 oklch(1 0 0 / 0.09)",
       },
     },
     "modal": {
@@ -8594,15 +8472,15 @@ exports[`resolved looks stay put solidGlass dark 1`] = `
         "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.16), 0 24px 60px -18px oklch(0 0 0 / 0.6), 0 6px 16px -6px oklch(0 0 0 / 0.22)",
       },
     },
-    "plate": {
+    "primary": {
       "effect": null,
-      "ink": "oklch(0.985 0 0)",
+      "ink": "oklch(0.18 0 0)",
       "material": null,
       "platformProps": {},
       "style": {
-        "backgroundColor": "oklch(1 0 0 / 0.06)",
-        "borderColor": "var(--border)",
-        "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.11), inset 0 0 0 1px oklch(1 0 0 / 0.04), 0 1px 2px oklch(0 0 0 / 0.1)",
+        "backgroundColor": "color-mix(in srgb, oklch(0.94 0 0) 86%, transparent)",
+        "borderColor": "oklch(0.967 0 0 / 0.667)",
+        "boxShadow": "inset 0 1px 0 oklch(1 0 0), inset 0 -1px 0 oklch(0 0 0 / 0.099), inset 0 0 0 1px oklch(0 0 0 / 0.07), 0 1px 2px oklch(0 0 0 / 0.1), 0 8px 18px -9px oklch(0 0 0 / 0.6)",
       },
     },
     "raised": {

@@ -1,7 +1,7 @@
 /**
  * Synthetic surface sets for `surface-snapshot.ts`: materials the built-in themes do not reach
  * (every tier, native on and off, spec overrides, a texture beside a material, a fill with its own
- * alpha, a gradient under a material), laid on the 11 roles.
+ * alpha, a gradient under a material), laid on the 9 roles.
  */
 import type { SurfaceRole, SurfaceSpec } from "../../packages/theme/schema";
 
@@ -13,7 +13,6 @@ export const SYNTHETIC_SETS: readonly Set[] = [
     chrome: { material: { preset: "vibrancy/thin", native: true } },
     raised: { material: { preset: "vibrancy/regular", native: { macos: "sidebar" } } },
     inset: { material: { preset: "vibrancy/thick", sheen: [{ y: 1, blur: 0, color: "border" }] } },
-    plate: { material: { preset: "vibrancy/chrome", grain: { amount: 0.2 }, sheen: [] } },
     overlay: { material: "vibrancy/regular", backdropFilter: "blur(3px)" },
     modal: {
       material: {
@@ -22,7 +21,7 @@ export const SYNTHETIC_SETS: readonly Set[] = [
         tintAlpha: { light: 0.3, dark: 0.5 },
       },
     },
-    inverse: {
+    hint: {
       material: {
         preset: "vibrancy/regular",
         fallbackOpacity: { light: 0.8, dark: 0.9 },
@@ -31,13 +30,12 @@ export const SYNTHETIC_SETS: readonly Set[] = [
       shadow: "md",
     },
     glass: { material: "vibrancy/regular", light: { shadow: ["sm", "md"] } },
-    accent: { material: "vibrancy/thin", background: { color: "primary", alpha: 0.5 } },
-    fill: {
+    primary: {
       material: {
         preset: "vibrancy/thin",
         sheen: [{ y: 1, blur: 0, color: "oklch(1 0 0 / 0.4)" }],
       },
-      background: null,
+      background: { color: "primary", alpha: 0.5 },
     },
   },
   {
@@ -45,18 +43,6 @@ export const SYNTHETIC_SETS: readonly Set[] = [
     chrome: { material: { preset: "liquid-glass/regular", native: true } },
     raised: { material: { preset: "liquid-glass/clear", native: true } },
     inset: { material: "liquid-glass/regular" },
-    plate: {
-      material: {
-        preset: "liquid-glass/regular",
-        optics: {
-          bend: 12,
-          dispersion: 0.25,
-          rim: { width: 2, shine: { light: 0.3, dark: 0.4 } },
-          mode: "radial",
-        },
-        sheen: [{ y: 1, blur: 0, color: "border" }],
-      },
-    },
     overlay: {
       material: {
         preset: "liquid-glass/regular",
@@ -66,13 +52,16 @@ export const SYNTHETIC_SETS: readonly Set[] = [
       },
     },
     modal: { material: "liquid-glass/clear", backdropFilter: "blur(6px)" },
-    inverse: { material: "liquid-glass/regular", background: { color: "primary", alpha: 0.2 } },
+    hint: { material: "liquid-glass/regular", background: { color: "primary", alpha: 0.2 } },
     glass: {
       material: { preset: "liquid-glass/clear", native: true },
       texture: { kind: "specular-rim" },
     },
-    accent: { material: "liquid-glass/regular", background: null },
-    fill: { material: "liquid-glass/regular", gradient: "linear-gradient(180deg, red, blue)" },
+    primary: {
+      material: "liquid-glass/regular",
+      background: null,
+      gradient: "linear-gradient(180deg, red, blue)",
+    },
   },
   {
     card: { material: "fluent-acrylic/thin" },
@@ -84,16 +73,9 @@ export const SYNTHETIC_SETS: readonly Set[] = [
       },
     },
     inset: { material: "fluent-acrylic/regular" },
-    plate: {
-      material: {
-        preset: "fluent-acrylic/regular",
-        backdrop: { blur: 10, saturate: 1.5 },
-        sheen: [{ y: 1, blur: 0, color: "border" }],
-      },
-    },
     overlay: { material: "fluent-mica/base" },
     modal: { material: "fluent-mica/alt" },
-    inverse: {
+    hint: {
       material: {
         preset: "fluent-mica/base",
         fallbackOpacity: 0.99,
@@ -103,8 +85,8 @@ export const SYNTHETIC_SETS: readonly Set[] = [
       material: { preset: "fluent-mica/alt", native: true },
       gradient: "linear-gradient(180deg, red, blue)",
     },
-    accent: { material: "fluent-mica/base", background: null },
-    fill: {
+    primary: {
+      background: null,
       material: {
         preset: "fluent-mica/base",
         tintAlpha: { light: 0.5, dark: 0.7 },

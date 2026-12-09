@@ -73,7 +73,7 @@ Read a role where it is drawn (in JSX, a `draw`, or an effect): the getters read
 
 ## Surfaces
 
-A surface is light and depth: what a layer is filled with, and how it sits above what is behind it. There are eleven, and each states the same fields in every theme — `background`, `ink`, `gradient`, `border`, `borderTop`, `borderBottom`, `shadow`, `backdropFilter`, `material`, `texture` and `elevation` — either for both appearances or split into `light` and `dark`. A field a surface leaves out is not missing: it is a neutral (no gradient, no material, no texture, no shadow), and a shadow names the parts of the theme's own scale (`["edgeSurface", "sm"]`) instead of writing one, so `elevation("md")` gives the same values on its own.
+A surface is light and depth: what a layer is filled with, and how it sits above what is behind it. There are nine, and each states the same fields in every theme — `background`, `ink`, `gradient`, `border`, `borderTop`, `borderBottom`, `shadow`, `backdropFilter`, `material`, `texture` and `elevation` — either for both appearances or split into `light` and `dark`. A field a surface leaves out is not missing: it is a neutral (no gradient, no material, no texture, no shadow), and a shadow names the parts of the theme's own scale (`["edgeSurface", "sm"]`) instead of writing one, so `elevation("md")` gives the same values on its own.
 
 | Role      | Use                                                                          |
 | --------- | ---------------------------------------------------------------------------- |
@@ -81,13 +81,11 @@ A surface is light and depth: what a layer is filled with, and how it sits above
 | `chrome`  | The window's frame beside the page: a sidebar and the title-bar band over it |
 | `raised`  | A surface above the page: a button at rest, a chip, a pill                   |
 | `inset`   | A surface sunk into its host: a field, a track, a well                       |
-| `plate`   | The plate a row or a group of controls sits on                               |
 | `overlay` | A surface the page floats over: a menu, a popover, a select's list           |
 | `modal`   | A surface the page waits for: a dialog, a sheet                              |
-| `inverse` | The reversed surface: a tooltip                                              |
+| `hint`    | The reversed surface: a tooltip                                              |
 | `glass`   | A control over a photo                                                       |
-| `accent`  | The brand's own surface: a filled button, a switch that is on                |
-| `fill`    | The accent's gradient face: a primary button's highlight                     |
+| `primary` | The brand's own surface: a filled button, a switch that is on, a highlight   |
 
 `surface(role)` returns the three things a view needs:
 
@@ -95,7 +93,7 @@ A surface is light and depth: what a layer is filled with, and how it sits above
 import { surface } from "@shadcn-nsh/theme";
 
 <View style={{ ...surface("raised").style, borderRadius: shape.control }} />;
-surface("accent").ink; // the ink that reads on it
+surface("primary").ink; // the ink that reads on it
 ```
 
 `style` is the layer's fill, gradient, shadow, edges and blur; `ink` is the text that reads on it; `platformProps` is what the platform's own glass should be — `ios`, `windows` and `android` props, not style keys — for the view that draws the surface:
@@ -128,7 +126,7 @@ Each preset also carries a `readable` flag, computed for each appearance (`prese
 - **Reduced motion:** the static shaders stay, so the material keeps its blur and highlight. Only the refraction's bend and dispersion are turned off.
 - **Native:** where the platform draws the material itself (above), NSH hands it over and does not paint the channels the platform owns.
 
-**Which role may wear which material.** `glass` is the only role that takes `liquid-glass/clear`. The reading roles (`overlay`, `modal`, `inverse`) take a readable material with a `fallbackOpacity` of at least 0.75. `chrome` takes a diffuse `vibrancy` or `fluent-mica`, because a floating panel never stacks a second blur on the window frame. `inset` (a field, a track) takes no material. The matrix below shows what each theme chose.
+**Which role may wear which material.** `glass` is the only role that takes `liquid-glass/clear`. The reading roles (`overlay`, `modal`, `hint`) take a readable material with a `fallbackOpacity` of at least 0.75. `chrome` takes a diffuse `vibrancy` or `fluent-mica`, because a floating panel never stacks a second blur on the window frame. `inset` (a field, a track) takes no material. The matrix below shows what each theme chose.
 
 ### Customising a material
 
@@ -170,7 +168,7 @@ The matrix is generated from the six theme specs (`scripts/theme/materials-matri
 
 Nothing in NSH Gallery, shadcn/ui or Material draws a material on a surface: their translucent roles are plain fills and edges. Solid Glass draws Liquid Glass on its overlays and its `glass` lens, and Apple draws vibrancy on its reading roles, with Liquid Glass native on `glass`. WinUI 3 draws acrylic on its transient surfaces and mica on its `chrome`.
 
-A `texture` (`paper-grain`, `specular-rim`) is paint on a surface, not a material. A reading panel (`overlay`, `modal`, `inverse`) keeps a `fallbackOpacity` of at least 0.75 and never uses `liquid-glass` `clear`; `check:theme` enforces both.
+A `texture` (`paper-grain`, `specular-rim`) is paint on a surface, not a material. A reading panel (`overlay`, `modal`, `hint`) keeps a `fallbackOpacity` of at least 0.75 and never uses `liquid-glass` `clear`; `check:theme` enforces both.
 
 ### Decorative materials
 
@@ -193,7 +191,7 @@ A preset that follows the mode states a value per appearance: its light fill is 
 
 Each preset carries a computed `readable` flag: its ink on the fill raised to `fallbackOpacity` and at its own alpha, over pure black and pure white, must reach 4.5, or the blur must be at least 12 points for the live case. `presetReadability(id, mode)` returns it and `bun run theme:contrast` prints it. `clear`, `liquid`, `amber`, `obsidian`, `chrome-metal` and `frosted` in the dark are not readable; use them for decoration, not for text.
 
-The `apple` theme uses `vibrancy` on `raised`, `overlay`, `modal` and `inverse` and Liquid Glass on `glass` (the system's own on iOS and macOS 26+); the `material` theme uses Material 3 Expressive tonal surfaces, circular corners, 8/10/10% state layers, press ripple and Android elevation on raised surfaces; the `winui` theme uses WinUI 3 (Windows 11) fills and strokes, 4/8-point circular corners, Segoe UI Variable, double focus rings and `fluent-acrylic` on `glass`, `overlay`, `modal` and `inverse`. `nativeTheme()` from `themes/native` picks the theme of the platform the app runs on — Apple's on iOS and macOS, Material on Android, WinUI 3 on Windows, and the NSH Gallery theme everywhere else:
+The `apple` theme uses `vibrancy` on `raised`, `overlay`, `modal` and `hint` and Liquid Glass on `glass` (the system's own on iOS and macOS 26+); the `material` theme uses Material 3 Expressive tonal surfaces, circular corners, 8/10/10% state layers, press ripple and Android elevation on raised surfaces; the `winui` theme uses WinUI 3 (Windows 11) fills and strokes, 4/8-point circular corners, Segoe UI Variable, double focus rings and `fluent-acrylic` on `glass`, `overlay`, `modal` and `hint`. `nativeTheme()` from `themes/native` picks the theme of the platform the app runs on — Apple's on iOS and macOS, Material on Android, WinUI 3 on Windows, and the NSH Gallery theme everywhere else:
 
 ```npm
 npx shadcn-nsh@latest init --theme native

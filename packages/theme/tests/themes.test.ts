@@ -16,13 +16,11 @@ const SURFACE_ROLES: readonly SurfaceRole[] = [
   "chrome",
   "raised",
   "inset",
-  "plate",
   "overlay",
   "modal",
-  "inverse",
+  "hint",
   "glass",
-  "accent",
-  "fill",
+  "primary",
 ];
 
 const TYPE_ROLES: readonly TypeRole[] = [

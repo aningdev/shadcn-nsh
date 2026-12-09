@@ -216,7 +216,7 @@ function Faq(props: { log: (text: string) => void }) {
                       justifyContent: "center",
                       backgroundColor: open().includes(q().value) ? colors.primary : colors.surface,
                       boxShadow: open().includes(q().value)
-                        ? surface("accent").style.boxShadow
+                        ? surface("primary").style.boxShadow
                         : surface("raised").style.boxShadow,
                     }}
                     class={motionClass()}

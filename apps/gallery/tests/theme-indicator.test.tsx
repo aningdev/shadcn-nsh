@@ -3,16 +3,16 @@ import { expect, open, test } from "nsh/test";
 const read = (texts: string[], key: string) =>
   texts.find((text) => text.startsWith(`${key}:`))?.slice(key.length + 1);
 
-/** The probe page's lines the field's dimension and the inverse, modal and tooltip roles change. */
+/** The probe page's lines the field's dimension and the hint, modal and tooltip roles change. */
 const look = (texts: string[]) =>
   Object.fromEntries(
-    ["inverse", "modal", "tooltip", "inverse-fill", "field", "corners"].map((key) => [
+    ["hint", "modal", "tooltip", "hint-fill", "field", "corners"].map((key) => [
       key,
       read(texts, key),
     ]),
   );
 
-test("the field dimension and the inverse, modal and tooltip roles follow the theme selected", async () => {
+test("the field dimension and the hint, modal and tooltip roles follow the theme selected", async () => {
   const app = await open("./theme-indicator.fixture.tsx", { platform: "macos" });
 
   // The build-time theme ("base"): boxed fields with all four corners.
@@ -55,10 +55,10 @@ test("the field dimension and the inverse, modal and tooltip roles follow the th
   expect(read(app.texts(), "frame")).toContain("ring=false");
   // WinUI's inset surface states a bottom stroke apart from its border: that side's border color.
   expect(read(app.texts(), "stroke")).toBe("true|true|true");
-  expect(after.inverse).not.toBe(before.inverse);
+  expect(after.hint).not.toBe(before.hint);
   expect(after.modal).not.toBe(before.modal);
   expect(after.tooltip).not.toBe(before.tooltip);
-  expect(after["inverse-fill"]).not.toBe(before["inverse-fill"]);
+  expect(after["hint-fill"]).not.toBe(before["hint-fill"]);
 
   await app.press("text:Build-time");
 

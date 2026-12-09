@@ -17,6 +17,7 @@ import type {
   GradientSpec,
   Mode,
   SurfaceLayer,
+  SurfaceSpec,
   SurfaceRole,
 } from "../../packages/theme/schema";
 import { ALL_THEMES } from "../../packages/theme/themes";
@@ -56,13 +57,11 @@ const SURFACE_ROLES: readonly SurfaceRole[] = [
   "chrome",
   "raised",
   "inset",
-  "plate",
   "overlay",
   "modal",
-  "inverse",
+  "hint",
   "glass",
-  "accent",
-  "fill",
+  "primary",
 ];
 
 function varsFor(entry: AppTheme, mode: Mode): Record<string, string> {
@@ -207,8 +206,12 @@ export function themePairs(entry: AppTheme, mode: Mode): Result[] {
     }
   }
 
-  for (const role of SURFACE_ROLES) {
-    const s = entry.spec.surfaces[role];
+  // The surfaces, and the selected tab's plate, a surface kept in the `tabs` slot.
+  const layers: [string, SurfaceSpec][] = [
+    ...SURFACE_ROLES.map((role): [string, SurfaceSpec] => [role, entry.spec.surfaces[role]]),
+    ["tabs.indicator", entry.spec.controls.tabs.indicator],
+  ];
+  for (const [role, s] of layers) {
     const merged: SurfaceLayer = { ...s, ...s[mode] };
     const fillRgb = resolveExprColor(merged.background, entry, mode, vars);
     if (!fillRgb) continue;

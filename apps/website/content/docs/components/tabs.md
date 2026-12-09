@@ -40,7 +40,7 @@ The pill track is as wide as its tabs, the tabs as wide as their labels; an unde
 its labels and its rule. A touch screen always spans the row, and `fill` spans it with a pointer.
 With `orientation="vertical"` the list is a column and the plate spans the selected tab's width.
 
-The chosen tab is a plate on the track — the theme's `plate`, a labelled block inside the well —
+The chosen tab is a plate on the track — the theme's `tabs.indicator`, a labelled block inside the well —
 and a tab's own box is that plate's box, so the pointer's hover shade covers exactly where the pill
 is. Where `nsh/mobile` haptics are available, a trigger ticks only when the user changes the
 selection; the app setting a value never ticks.

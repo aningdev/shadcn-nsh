@@ -162,21 +162,6 @@ export const apple = defineTheme({
         material: appleVibrancy("thin", "dark"),
       },
     },
-    plate: {
-      border: "transparent",
-      // The selected segment's fill alone separates it from the track in both modes; it draws no
-      // shadow. UISegmentedControl's own two-layer shadow (`0 3px 8px` at 12%) turns into a gray
-      // halo at 3x.
-      light: {
-        border: "transparent",
-        shadow: null,
-      },
-      dark: {
-        background: "oklch(0.5007 0.0047 286.229)",
-        border: "transparent",
-        shadow: null,
-      },
-    },
     // Reading panels (menus, popovers, dialogs, tooltips) carry no `liquid-glass` refraction and keep a
     // fill that reads on its own: where the backdrop blur is missing (Safari on the web), the content
     // behind must not show through the text, and the refraction pass drew a light, inverted panel
@@ -203,7 +188,7 @@ export const apple = defineTheme({
         material: appleVibrancy("thick", "dark"),
       },
     },
-    inverse: {
+    hint: {
       background: { color: "popover", alpha: 0.88 },
       border: "transparent",
       light: {
@@ -226,15 +211,10 @@ export const apple = defineTheme({
         material: appleGlass("dark"),
       },
     },
-    accent: {
+    primary: {
       shadow: null,
-      light: { border: "transparent" },
-      dark: { border: "transparent" },
-    },
-    fill: {
-      shadow: null,
-      light: { background: "primary", gradient: null, border: "transparent" },
-      dark: { background: "primary", gradient: null, border: "transparent" },
+      light: { gradient: null, border: "transparent" },
+      dark: { gradient: null, border: "transparent" },
     },
   },
   feedback: {
@@ -363,6 +343,21 @@ export const apple = defineTheme({
       },
       // UISegmentedControl's selected title is semibold; NSSegmentedControl keeps it regular.
       selectedWeight: { pointer: 400, touch: 600 },
+      // The selected segment's fill alone separates it from the track in both modes; it draws no
+      // shadow. UISegmentedControl's own two-layer shadow (`0 3px 8px` at 12%) turns into a gray
+      // halo at 3x.
+      indicator: {
+        border: "transparent",
+        light: {
+          border: "transparent",
+          shadow: null,
+        },
+        dark: {
+          background: "oklch(0.5007 0.0047 286.229)",
+          border: "transparent",
+          shadow: null,
+        },
+      },
     },
     well: { edge: "none" },
   },
@@ -370,7 +365,7 @@ export const apple = defineTheme({
     overview:
       "Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and layered Liquid Glass: native regular/clear glass (prioritizing macOS 26+ NSGlassEffectView), iOS backdrop materials, saturate blur, specular hairlines, and a Liquid Glass refraction shader with a convex bezel, seven-tap dispersion and a 1.22-point rim light.",
     elevationNote:
-      "Apple Liquid Glass depth: `raised` (vibrancy thin), `overlay` (vibrancy regular, fill 0.88), `modal` (vibrancy thick, fill 0.90), `inverse` (vibrancy regular, fill 0.88), and `glass` (liquid-glass clear, native `glassEffect` where available, convex bezel with 12% dispersion). Reading panels carry no refraction and a fill that reads without the blur; `macos.backdrop` is omitted so NSGlassEffectView renders natively on macOS 26+. Motion uses snappy, smooth, and bouncy springs.",
+      "Apple Liquid Glass depth: `raised` (vibrancy thin), `overlay` (vibrancy regular, fill 0.88), `modal` (vibrancy thick, fill 0.90), `hint` (vibrancy regular, fill 0.88), and `glass` (liquid-glass clear, native `glassEffect` where available, convex bezel with 12% dispersion). Reading panels carry no refraction and a fill that reads without the blur; `macos.backdrop` is omitted so NSGlassEffectView renders natively on macOS 26+. Motion uses snappy, smooth, and bouncy springs.",
     dos: [
       "Respect pointer (macOS) vs touch (iOS 44pt hit target) metrics and continuous squircle corners.",
       "Spread `platformProps` on native glass views (`surface().platformProps`).",
@@ -394,8 +389,7 @@ export const apple = defineTheme({
       { fg: "muted-foreground", bg: "card", source: "Apple secondaryLabel (#3C3C43 at 60%)" },
       { fg: "muted-foreground", bg: "surface", source: "Apple secondaryLabel (#3C3C43 at 60%)" },
       { fg: "primary-foreground", bg: "primary", source: "white on Apple systemBlue" },
-      { fg: "primary-foreground", bg: "surface.accent", source: "white on Apple systemBlue" },
-      { fg: "primary-foreground", bg: "surface.fill", source: "white on Apple systemBlue" },
+      { fg: "primary-foreground", bg: "surface.primary", source: "white on Apple systemBlue" },
       { fg: "brand", bg: "background", source: "Apple systemBlue links" },
     ],
   },

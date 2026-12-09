@@ -447,7 +447,7 @@ function PressEvents() {
           borderCurve: "continuous",
           borderWidth: 1,
           backgroundColor: colors.primary,
-          ...surface("accent").style,
+          ...surface("primary").style,
           alignItems: "center",
           justifyContent: "center",
           transitionProperty: "opacity, transform",

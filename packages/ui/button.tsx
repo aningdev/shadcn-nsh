@@ -1070,7 +1070,7 @@ function restLook(variant: ButtonVariant, selected: boolean, disabled = false): 
   }
   if (filled(variant) && disabled) return secondaryStyle();
   if (filled(variant))
-    return { ...surface("accent").style, opacity: selected ? feedback.selectedFaceOpacity : 1 };
+    return { ...surface("primary").style, opacity: selected ? feedback.selectedFaceOpacity : 1 };
   if (variant === "destructive") {
     const look = control("button").destructive;
     if (selected)
@@ -1100,7 +1100,7 @@ function ink(live: Live<ButtonVariant>, o?: ButtonLookOptions) {
   const disabled = !!read(o?.disabled);
   if (disabled) return feedback.disabled.ink;
   if (filled(variant))
-    return read(o?.pressed) ? feedback.pressedInk("accent") : surface("accent").ink;
+    return read(o?.pressed) ? feedback.pressedInk("accent") : surface("primary").ink;
   if (variant === "destructive") return control("button").destructive.ink;
   if ((variant === "secondary" || variant === "outline") && read(o?.selected))
     return control("button").selected.ink;
@@ -1194,7 +1194,7 @@ function roundButtonStyles(
         ...(disabled && feedback.disabled.replaceFace
           ? feedback.disabled.style
           : primary()
-            ? surface("accent").style
+            ? surface("primary").style
             : secondaryStyle()),
         ...buttonStateTransition(),
       };

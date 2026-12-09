@@ -90,7 +90,7 @@ test("fluent-mica never writes a backdrop filter, in either appearance", async (
     const app = await launch({ colorScheme });
     for (const theme of ["Lab", "Acrylic", "Mica"]) {
       await app.press(`text:${theme}`);
-      const mica = ["chrome", "overlay", "modal", "raised", "glass", "plate"]
+      const mica = ["chrome", "overlay", "modal", "raised", "glass", "indicator"]
         .map((name) => role(app, name))
         .filter((line) => line.material === "fluent-mica");
       expect(mica.length).toBeGreaterThan(0);
@@ -102,7 +102,7 @@ test("fluent-mica never writes a backdrop filter, in either appearance", async (
 test("the material axis spreads each foundation material over the roles", async () => {
   const app = await launch();
   const spread = () =>
-    ["chrome", "overlay", "modal", "glass", "plate"].map((name) => role(app, name).material);
+    ["chrome", "overlay", "modal", "glass", "indicator"].map((name) => role(app, name).material);
 
   await app.press("text:Vibrancy");
   expect(spread()).toEqual(["vibrancy", "vibrancy", "vibrancy", "vibrancy", "vibrancy"]);

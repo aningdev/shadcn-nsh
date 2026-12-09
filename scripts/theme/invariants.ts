@@ -66,13 +66,11 @@ export const SURFACE_ROLES: readonly SurfaceRole[] = [
   "chrome",
   "raised",
   "inset",
-  "plate",
   "overlay",
   "modal",
-  "inverse",
+  "hint",
   "glass",
-  "accent",
-  "fill",
+  "primary",
 ];
 
 function readTier<T>(v: TieredOrFlat<T>, tier: "pointer" | "touch"): T {
@@ -91,7 +89,7 @@ function asBox(
 }
 
 /** Surfaces whose text must stay legible with no GPU. */
-const READING_ROLES: ReadonlySet<SurfaceRole> = new Set(["overlay", "modal", "inverse"]);
+const READING_ROLES: ReadonlySet<SurfaceRole> = new Set(["overlay", "modal", "hint"]);
 
 function materialLabel(material: SurfaceMaterial): string {
   return typeof material === "string" ? material : (material.preset ?? "custom");

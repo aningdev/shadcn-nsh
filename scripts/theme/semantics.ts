@@ -306,7 +306,7 @@ export const SECTIONS: Section[] = [
   {
     id: "surfaces",
     field: "字段",
-    note: "11 个纯结构表面角色（`card`、`chrome`、`raised`、`inset`、`plate`、`overlay`、`modal`、`inverse`、`glass`、`accent`、`fill`），亮暗差异折在一格。",
+    note: "9 个纯结构表面角色（`card`、`chrome`、`raised`、`inset`、`overlay`、`modal`、`hint`、`glass`、`primary`），亮暗差异折在一格。",
     rows: surfaceCells,
   },
   {
@@ -534,6 +534,17 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.tabs.track.corner": "标签栏轨道圆角策略",
   "controls.tabs.track.shade": "标签栏轨道投影所借的表面角色（`none` 为无投影）",
   "controls.tabs.selectedWeight": "选中标签的文字字重（缺省为 `label` 字重）",
+  "controls.tabs.indicator.background": "标签栏选中滑块底色",
+  "controls.tabs.indicator.foreground": "标签栏选中滑块前景色",
+  "controls.tabs.indicator.gradient": "标签栏选中滑块渐变",
+  "controls.tabs.indicator.border": "标签栏选中滑块边色",
+  "controls.tabs.indicator.borderTop": "标签栏选中滑块上边",
+  "controls.tabs.indicator.borderBottom": "标签栏选中滑块下边",
+  "controls.tabs.indicator.shadow": "标签栏选中滑块投影",
+  "controls.tabs.indicator.backdropFilter": "标签栏选中滑块背景模糊",
+  "controls.tabs.indicator.material": "标签栏选中滑块材质",
+  "controls.tabs.indicator.texture": "标签栏选中滑块表面纹理",
+  "controls.tabs.indicator.elevation": "标签栏选中滑块的平台阴影高度（dp）",
   "controls.toolbar.track.face": "工具栏与 ToggleGroup 轨道底色（`none` 为无底色）",
   "controls.toolbar.track.edge": "工具栏与 ToggleGroup 轨道边色（`none` 为无边）",
   "controls.toolbar.track.corner": "工具栏与 ToggleGroup 轨道圆角策略",
@@ -557,13 +568,11 @@ const NOUNS: Record<string, string> = {
   chrome: "窗口边框面",
   raised: "凸起控件面",
   inset: "凹槽井面",
-  plate: "井内选中滑块面",
   overlay: "菜单与浮层面",
   modal: "对话框与抽屉面",
-  inverse: "反色面",
+  hint: "提示面",
   glass: "玻璃面",
-  accent: "强调填充面",
-  fill: "进度与选中填充面",
+  primary: "主色填充面（含进度与选中填充）",
 };
 
 const FIELD_NOUNS: Record<string, Record<string, string>> = {

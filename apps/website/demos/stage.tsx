@@ -385,8 +385,8 @@ export const ui = () => ({
   // own (a row, a picture frame) keeps them (`insetSurface()` is a well with its corners).
   inset: { borderWidth: 1, ...surface("inset").style },
   raised: { borderWidth: 1, ...surface("raised").style },
-  primary: { borderWidth: 1, ...surface("accent").style },
-  accentFill: { borderWidth: 1, ...surface("accent").style },
+  primary: { borderWidth: 1, ...surface("primary").style },
+  accentFill: { borderWidth: 1, ...surface("primary").style },
 });
 
 /**

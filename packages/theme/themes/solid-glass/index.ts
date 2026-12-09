@@ -141,11 +141,6 @@ export const solidGlass = defineTheme({
       light: { border: "line" },
       dark: { border: "line" },
     },
-    plate: {
-      border: "line",
-      light: { background: "oklch(1 0 0 / 0.6)", border: "line" },
-      dark: { background: "oklch(1 0 0 / 0.06)", border: "line" },
-    },
     overlay: {
       backdropFilter: null,
       light: {
@@ -170,7 +165,7 @@ export const solidGlass = defineTheme({
         material: solidLiquidGlass("regular", { light: 0.48, dark: 0.44 }, 0.84, "dark"),
       },
     },
-    inverse: {
+    hint: {
       backdropFilter: null,
       light: {
         background: { color: "popover", alpha: 0.82 },
@@ -199,17 +194,7 @@ export const solidGlass = defineTheme({
         material: solidLiquidGlass("clear", { light: 0.14, dark: 0.12 }, 0.76, "dark"),
       },
     },
-    accent: {
-      light: {
-        background: { color: "primary", alpha: 0.88 },
-        border: "oklch(0.2 0 0 / 0.685)",
-      },
-      dark: {
-        background: { color: "primary", alpha: 0.86 },
-        border: "oklch(0.967 0 0 / 0.667)",
-      },
-    },
-    fill: {
+    primary: {
       light: {
         background: { color: "primary", alpha: 0.88 },
         gradient: null,
@@ -265,6 +250,13 @@ export const solidGlass = defineTheme({
     },
   },
   controls: {
+    tabs: {
+      indicator: {
+        border: "line",
+        light: { background: "oklch(1 0 0 / 0.6)", border: "line" },
+        dark: { background: "oklch(1 0 0 / 0.06)", border: "line" },
+      },
+    },
     button: {
       secondary: { face: { surface: "glass" }, edge: "line" },
       destructive: { edge: "none" },
@@ -295,7 +287,7 @@ export const solidGlass = defineTheme({
   },
   meta: {
     overview:
-      "Solid Glass (`deeplethe/solid-glass`, MIT): cross-platform Liquid Glass (`glass`, `overlay`, `inverse`, `modal`) and Vibrancy (`chrome`) with control lenses (`button.secondary`, `slider.thumb`), press light/stretch, blur-focus entrance, and multi-tier springs (`snappy`, `smooth`, `bouncy`).",
+      "Solid Glass (`deeplethe/solid-glass`, MIT): cross-platform Liquid Glass (`glass`, `overlay`, `hint`, `modal`) and Vibrancy (`chrome`) with control lenses (`button.secondary`, `slider.thumb`), press light/stretch, blur-focus entrance, and multi-tier springs (`snappy`, `smooth`, `bouncy`).",
     elevationNote:
       "Layered Liquid Glass refraction and volumetric shading (`clear` on lenses, `regular` on reading panels), `vibrancy` chrome, and soft ambient shadows.",
     dos: [

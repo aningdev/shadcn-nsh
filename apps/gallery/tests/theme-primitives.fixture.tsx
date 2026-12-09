@@ -147,7 +147,7 @@ function App() {
       <Text>{`toastHover=${JSON.stringify(toastClose.hoverStyle)}`}</Text>
       <Text>{`bareHover=${JSON.stringify(feedback.hoverStyle())}`}</Text>
       <Text>{`menuMaterial=${JSON.stringify(surface("overlay").platformProps)}`}</Text>
-      <Text>{`tokens=${colors.primaryForeground}|${surface("inverse").ink}|${surface("accent").ink}`}</Text>
+      <Text>{`tokens=${colors.primaryForeground}|${surface("hint").ink}|${surface("primary").ink}`}</Text>
       <Roll value={step()}>{`roll=${step()}`}</Roll>
       <View
         style={{

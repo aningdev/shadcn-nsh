@@ -321,7 +321,7 @@ function Split(props: Ctx) {
           boxShadow: "none" as const,
         }
       : state() === "busy"
-        ? surface("accent").style
+        ? surface("primary").style
         : undefined;
   // Done is a result, not an unavailable action: the pair keeps its full strength (the halves
   // stay disabled for a reader) instead of the theme's disabled dimming.

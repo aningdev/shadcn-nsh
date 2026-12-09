@@ -17,19 +17,17 @@ export const MATRIX_THEMES = [
   { id: "winui", label: "WinUI 3" },
 ] as const;
 
-/** The eleven surface roles, in the order `docs/theme.md` lists them. */
+/** The nine surface roles, in the order `docs/theme.md` lists them. */
 export const MATRIX_ROLES = [
   "card",
   "chrome",
   "inset",
   "raised",
-  "plate",
   "overlay",
   "modal",
-  "inverse",
+  "hint",
   "glass",
-  "accent",
-  "fill",
+  "primary",
 ] as const;
 
 /** Shown where a theme has no material, or no control lens, for a row. */
@@ -40,7 +38,7 @@ type Json = Record<string, unknown>;
 const isObject = (value: unknown): value is Json =>
   typeof value === "object" && value !== null && !Array.isArray(value);
 
-/** One row: a surface role or a control slot, with one cell per matrix theme. */
+/** One row: a surface role (or the `tabs.indicator` surface) or a control slot, with one cell per matrix theme. */
 export interface MatrixRow {
   /** The role (`raised`) or the slot path (`button.secondary.face`). */
   readonly name: string;
@@ -121,13 +119,21 @@ export function materialMatrix(themes: typeof ALL_THEMES = ALL_THEMES): Material
     return spec as unknown as { surfaces: Json; controls: unknown };
   });
 
-  const surfaces = MATRIX_ROLES.map((role) => ({
-    name: role,
-    cells: specs.map(({ surfaces }) => {
-      const layers = layersOf(surfaces[role]);
+  const row = (name: string, read: (spec: { surfaces: Json; controls: unknown }) => unknown) => ({
+    name,
+    cells: specs.map((spec) => {
+      const layers = layersOf(read(spec));
       return foldModes(materialLabel(layers.light.material), materialLabel(layers.dark.material));
     }),
-  }));
+  });
+  // The nine roles, then the selected tab's plate: a surface the `tabs` slot keeps.
+  const surfaces = [
+    ...MATRIX_ROLES.map((role) => row(role, ({ surfaces }) => surfaces[role])),
+    row(
+      "tabs.indicator",
+      ({ controls }) => (controls as { tabs: { indicator: unknown } }).tabs.indicator,
+    ),
+  ];
 
   const slots = new Set<string>();
   const perTheme = specs.map(({ controls }) => lensesOf(controls));

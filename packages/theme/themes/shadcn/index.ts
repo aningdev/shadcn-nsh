@@ -96,13 +96,8 @@ export const shadcn = defineTheme({
       light: { border: "transparent" },
       dark: { border: "transparent" },
     },
-    plate: {
-      shadow: "sm",
-      light: { border: "transparent" },
-      dark: { background: { color: "input", alpha: 0.3 }, border: "input" },
-    },
     overlay: { background: "card" },
-    inverse: {
+    hint: {
       background: "foreground",
       foreground: "background",
       border: "transparent",
@@ -115,15 +110,10 @@ export const shadcn = defineTheme({
       light: { background: { color: "card", alpha: 0.8 } },
       dark: { background: { color: "card", alpha: 0.8 } },
     },
-    accent: {
+    primary: {
       shadow: null,
-      light: { border: "transparent" },
-      dark: { border: "transparent" },
-    },
-    fill: {
-      shadow: null,
-      light: { background: "primary", gradient: null, border: "transparent" },
-      dark: { background: "primary", gradient: null, border: "transparent" },
+      light: { gradient: null, border: "transparent" },
+      dark: { gradient: null, border: "transparent" },
     },
   },
   feedback: {
@@ -204,7 +194,14 @@ export const shadcn = defineTheme({
     },
     popup: { corner: "control" },
     list: { item: { highlight: "accent", edge: "none" } },
-    tabs: { track: { face: "muted", edge: "none", corner: "control" } },
+    tabs: {
+      track: { face: "muted", edge: "none", corner: "control" },
+      indicator: {
+        shadow: "sm",
+        light: { border: "transparent" },
+        dark: { background: { color: "input", alpha: 0.3 }, border: "input" },
+      },
+    },
     // shadcn's ToggleGroup draws no track: its on toggle's accent reads on the page, not on muted.
     toolbar: { track: { face: "none" } },
   },

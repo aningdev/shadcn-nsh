@@ -210,7 +210,7 @@ describe("materialReadability", () => {
     for (const entry of ALL_THEMES) {
       for (const mode of ["light", "dark"] as const) {
         for (const m of materialReadability(entry, mode)) {
-          if (["overlay", "modal", "inverse"].includes(m.role)) {
+          if (["overlay", "modal", "hint"].includes(m.role)) {
             expect(m.readable, `${entry.id} ${mode} ${m.role}`).toBe(true);
           }
         }

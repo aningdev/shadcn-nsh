@@ -55,19 +55,19 @@ function sheetFace(side: "bottom" | "right"): ViewStyle {
   };
 }
 
-/** The tooltip bubble's class. The page paints `box` over the inverse surface, so only the class shows. */
+/** The tooltip bubble's class. The page paints `box` over the hint surface, so only the class shows. */
 function tooltipClass(rich?: boolean) {
   return rich
     ? "gap-2 rounded-(--radius-lg) p-2.5"
     : "flex-row items-center gap-2 rounded-(--radius-md) px-2 py-1";
 }
 
-/** A tooltip's quieter text (a shortcut, a time): `detail`'s type, the inverse ink at 72%. Private to `tooltip.tsx`. */
+/** A tooltip's quieter text (a shortcut, a time): `detail`'s type, the hint ink at 72%. Private to `tooltip.tsx`. */
 function tooltipNoteFace(): TextStyle {
   return {
     fontSize: font.size("detail"),
     lineHeight: font.lineHeight("detail"),
-    color: alpha(surface("inverse").ink, 0.72),
+    color: alpha(surface("hint").ink, 0.72),
   };
 }
 
@@ -83,14 +83,14 @@ function sheetGrabberFace(): ViewStyle {
   };
 }
 
-/** A toast's title: 14 points semibold, the inverse ink. Private to `toast.tsx`. */
+/** A toast's title: 14 points semibold, the hint ink. Private to `toast.tsx`. */
 function toastTitleFace(): TextStyle {
-  return { fontSize: 14, fontWeight: font.weight("title"), color: surface("inverse").ink };
+  return { fontSize: 14, fontWeight: font.weight("title"), color: surface("hint").ink };
 }
 
-/** A toast's description: 13 points, tabular, the inverse ink. */
+/** A toast's description: 13 points, tabular, the hint ink. */
 function toastTextFace(): TextStyle {
-  return { fontSize: 13, color: surface("inverse").ink, fontVariant: ["tabular-nums"] };
+  return { fontSize: 13, color: surface("hint").ink, fontVariant: ["tabular-nums"] };
 }
 
 function SheetFrame(props: { side: "bottom" | "right"; children: unknown }) {

@@ -339,8 +339,8 @@ export function exportDesignMd(entry: AppTheme): string {
 
   const componentsYaml: Record<string, Record<string, string>> = {
     "button-primary": {
-      backgroundColor: surfaceBg("accent", "{colors.light.primary}"),
-      textColor: surfaceFg("accent", "{colors.light.primary-foreground}"),
+      backgroundColor: surfaceBg("primary", "{colors.light.primary}"),
+      textColor: surfaceFg("primary", "{colors.light.primary-foreground}"),
       typography: "{typography.label}",
       rounded: "{rounded.control}",
       height: "{spacing.height.md}",
@@ -391,8 +391,8 @@ export function exportDesignMd(entry: AppTheme): string {
       padding: "{spacing.density.pad}",
     },
     tooltip: {
-      backgroundColor: surfaceBg("inverse", "{colors.light.card}"),
-      textColor: surfaceFg("inverse", "{colors.light.foreground}"),
+      backgroundColor: surfaceBg("hint", "{colors.light.card}"),
+      textColor: surfaceFg("hint", "{colors.light.foreground}"),
       typography: "{typography.detail}",
       rounded: "{rounded.container}",
     },
