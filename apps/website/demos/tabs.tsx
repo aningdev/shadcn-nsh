@@ -1,3 +1,4 @@
+import { Archive, CalendarDays, Columns3, Inbox, LayoutList, Trash2 } from "lucide";
 // The official tabs scene (`references/nsh/website/demos/el-tabs.tsx`) with this library's parts:
 // a pill strip as wide as its tabs switching a card of figures, an underlined strip with counts
 // (one folder disabled), and a small filled strip used as a value picker (`Tabs` without panels).
@@ -41,15 +42,16 @@ const sections = [
   },
 ];
 const folders = [
-  { id: "inbox", label: "Inbox", count: 12 },
-  { id: "archive", label: "Archive", count: 0 },
-  { id: "spam", label: "Spam", count: 3, locked: true },
+  { id: "inbox", label: "Inbox", count: 12, icon: Inbox },
+  { id: "archive", label: "Archive", count: 0, icon: Archive },
+  { id: "spam", label: "Spam", count: 3, locked: true, icon: Trash2 },
 ];
 
 function App() {
   const section = signal("overview");
   const folder = signal("inbox");
   const view = signal("List");
+  const pane = signal("list");
   const side = signal("overview");
   const events = signal<string[]>([]);
   const log = (line: string) => events.set([line, ...events()].slice(0, 3));
@@ -122,6 +124,7 @@ function App() {
                 >
                   <TabTitle
                     name={f.label}
+                    icon={f.icon}
                     count={f.count > 0 ? f.count : undefined}
                     selected={folder() === f.id}
                     underline
@@ -144,13 +147,36 @@ function App() {
               }}
             >
               <TabsList size="sm" fill>
-                <TabsTrigger value="List" count={12}>
+                <TabsTrigger value="List" icon={LayoutList} count={12}>
                   List
                 </TabsTrigger>
-                <TabsTrigger value="Board">Board</TabsTrigger>
-                <TabsTrigger value="Calendar" disabled>
+                <TabsTrigger value="Board" icon={Columns3}>
+                  Board
+                </TabsTrigger>
+                <TabsTrigger value="Calendar" icon={CalendarDays} disabled>
                   Calendar
                 </TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </DemoSection>
+        </View>
+
+        {/* Icons alone: no children and an `icon` is a square segment as tall as the plate, the
+            icon crossing over as the indicator arrives. Nothing on screen names it, so each tab
+            carries its `accessibilityLabel`. */}
+        <View style={sectionSurface({ padded: true })}>
+          <DemoSection title="Icons · square segments" axis="block">
+            <Tabs
+              value={pane()}
+              onValueChange={(value) => {
+                pane.set(value);
+                log(`${value} chosen`);
+              }}
+            >
+              <TabsList>
+                <TabsTrigger value="list" icon={LayoutList} accessibilityLabel="List" />
+                <TabsTrigger value="columns" icon={Columns3} accessibilityLabel="Columns" />
+                <TabsTrigger value="calendar" icon={CalendarDays} accessibilityLabel="Calendar" />
               </TabsList>
             </Tabs>
           </DemoSection>

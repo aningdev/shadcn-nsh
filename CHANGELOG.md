@@ -28,7 +28,13 @@
 
 - **Requires NSH CLI v0.9.0.** `engines.nsh` is `v0.9.0`. Nothing else a user passes changes, except `RichEditor`'s `classes.listMarker`, which `nsh/base` split in 0.9.0: pass `classes.bulletMarker` and `classes.orderedMarker` instead.
 
+### Added
+
+- **`TabsTrigger` takes an `icon`, and a tab with an icon and no children is an icon-only segment.** The icon (a lucide node or an image source) sits before the label; with no children it is the whole segment — a square as tall as the plate, with no label padding — so give the tab an `accessibilityLabel`. The same icon crosses over as the indicator arrives, as it does on a label tab.
+
 ### Fixed
+
+- **A tab's label weight is the theme's, as a class.** The selected label's weight (`controls.tabs.selectedWeight`) and the label role's weight are classes on the tab, like its ink, so an app's `class="selected:font-bold"` restyles the label when the tab is selected; before, the label's inline `fontWeight` won over every class. `lookClasses` now carries `fontWeight` as `font-[…]` wherever a look states it.
 
 - **An app's `checked:` class now overrides a choice control's checked fill.** `Checkbox`, `RadioGroupItem` and `RadioRing` paint a checked face with state classes instead of the component's own inline style, so a class the app joins after them wins. A face that also paints a material sets `background-image`; clear it with `checked:bg-none` along with the colour (`checked:bg-none checked:bg-destructive`).
 

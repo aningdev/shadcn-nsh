@@ -1,3 +1,4 @@
+import { Calendar, LayoutList } from "lucide";
 import { mount, signal, Text, View } from "nsh";
 
 import { Button, Tabs, type TabsListVariant, TabsList, TabsTrigger } from "../../../packages/ui";
@@ -61,6 +62,31 @@ function App() {
           </TabsList>
         </Tabs>
       </View>
+      {/* An icon with no children is the whole segment; with children it sits before the label.
+          The label's weight is a class on the tab, so the app's `selected:font-bold` under it wins. */}
+      <Tabs value="year">
+        <TabsList testID="icon-list">
+          <TabsTrigger value="day" icon={Calendar} accessibilityLabel="Day" testID="icon-day" />
+          <TabsTrigger
+            value="hour"
+            icon={LayoutList}
+            accessibilityLabel="Hour"
+            testID="icon-hour"
+          />
+          <TabsTrigger value="week" icon={Calendar} testID="icon-week">
+            Grid
+          </TabsTrigger>
+          <TabsTrigger value="month" class="selected:font-bold" testID="weight-off">
+            Monthly
+          </TabsTrigger>
+          <TabsTrigger value="year" class="selected:font-bold" testID="weight-on">
+            Yearly
+          </TabsTrigger>
+        </TabsList>
+      </Tabs>
+      <Text testID="bold-ref" class="font-bold">
+        bold
+      </Text>
       <Text>{`variant:${variant()}`}</Text>
       <Button onPress={() => variant.set(variant() === "line" ? "default" : "line")}>
         Toggle variant
