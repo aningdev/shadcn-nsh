@@ -6,15 +6,15 @@ iOS 与 macOS 的平台主题（`id: "apple"`）。`nativeTheme()` 在 `platform
 
 **色彩。** 亮色 `background` / `card` / `popover` 为白 `#FFFFFF`，`foreground` 为黑；`primary` / `ring` / `info` 为 systemBlue `#007AFF`（`oklch(0.60276 0.21771 257.424)`）。暗色背景为黑，`primary` 为 `oklch(0.62425 0.20558 255.486)`。`inset` 亮色 `#F2F2F7`（`oklch(0.96257 0.00665 286.274)`），暗色 `oklch(0.29471 0.00718 285.951)`。调色板覆写不继承基线的 `brand`，`theme.json` 的 `brand` 编译成 `var(--primary)`。`tintAlpha` 为 `0.12`。`scrim` 为 `oklch(0 0 0 / 0.4)`。`chart` 五色按系统色写明，不走缺省的 `[brand, info, success, warning, destructive]`。
 
-**Surface 与材质。** `appleGlass()` 故意省略 `macos.backdrop`：macOS 26+ 走原生 `NSGlassEffectView`（`glassEffect`，填充画在玻璃下面），更早的 macOS 与 web 回退 `backdropFilter`。玻璃保留系统的 tint：填充只经 `backgroundColor` 叠一次，不再写成 `glassTintColor`（iOS 会把两者各叠一次，#632）。高光亮色 `oklch(1 0 0 / 0.55)`、暗色 `/ 0.16`。光学 `liquid-glass` 只铺在装饰用的 `glass`：凸形斜面（convex）、色散 12% 的弯折、1.22pt 的 rim light（亮色 shine 0.3、暗色 0.13），取自 glisse；斜面宽度与弯折量仍用着色器的 16pt / 4.5pt。阅读面板（`overlay` / `modal` / `hint`：菜单、弹出层、对话框、提示）不加折射，填充 α 提到 0.88–0.9：web 上背景模糊缺席时（Safari），背后的内容不透过文字；Safari 上折射还会把面板画成反色的浅色（#507）。iPhone 16（iOS 27.2.1）真机实测（#634）确认 `regular` 具有真实背景模糊（裸玻璃 `σ ≈ 12.7 pt`，带填充 `14.3–15.1 pt`，与 macOS 同量级），而 `clear` 在 iOS 上几乎无高斯模糊（`σ ≈ 1.1–1.2 pt`、系统 veil ~`0.11–0.16`）；`glass` 角色仅用于照片/媒体上方的悬浮控件（如 `Carousel`）与主题展示卡，因此继续保留 `clear` 定位，文字阅读面板保持 `regular`（#641）。
+**Surface 与材质。** `appleGlass()` 故意省略 `macos.backdrop`：macOS 26+ 走原生 `NSGlassEffectView`（`glassEffect`，填充画在玻璃下面），更早的 macOS 与 web 回退 `backdropFilter`。玻璃保留系统的 tint：填充只经 `backgroundColor` 叠一次，不写 `glassTintColor`（iOS 会把两者各叠一次，#632）。高光亮色 `oklch(1 0 0 / 0.55)`、暗色 `/ 0.16`，铺在全部材质层上。折射只属装饰用的 `glass`：预设 `liquid-glass/clear`，该层另写 `backdrop`（模糊 26、饱和 2，把预设的 exact 模糊从 2 改成 26），`optics` 为凸面（`convexity: 1`）、色散 0.12、rim 宽 1.22pt（亮色 shine 0.3、暗色 0.13），取自 glisse；边带再按短边 35% 的上限收窄。阅读面板（`overlay` / `modal` / `hint`：菜单、弹出层、对话框、提示）不加折射，只取 `vibrancy` 与一层填充 α 0.88–0.9：web 上背景模糊缺席时（Safari），背后的内容不透过文字；Safari 上折射还会把面板画成反色的浅色（#507）。iPhone 16（iOS 27.2.1）真机实测（#634）确认 `regular` 具有真实背景模糊（裸玻璃 `σ ≈ 12.7 pt`，带填充 `14.3–15.1 pt`，与 macOS 同量级），而 `clear` 在 iOS 上几乎无高斯模糊（`σ ≈ 1.1–1.2 pt`、系统 veil ~`0.11–0.16`）；`glass` 角色仅用于照片/媒体上方的悬浮控件（如 `Carousel`）与主题展示卡，因此 `glass` 用 `clear`、文字阅读面板用 `vibrancy`（#641）。
 
-| 角色      | 玻璃    | 模糊 / 饱和 / 最低不透明度                       | `liquid-glass` |
-| --------- | ------- | ------------------------------------------------ | -------------- |
-| `raised`  | regular | 24 / 1.8 / 0.68，填充 α 0.72                     | —              |
-| `overlay` | regular | 30 / 1.9 / 0.64，填充 α 0.88                     | —              |
-| `modal`   | regular | 36 / 1.8 / 0.72，填充 α 0.9                      | —              |
-| `hint`    | regular | 28 / 1.8 / 0.68，填充 α 0.88                     | —              |
-| `glass`   | clear   | 26 / 2 / 0.58，填充 α 0.6；清空基线 `blur(20px)` | 0.5，convex    |
+| 角色      | 预设                                   | 模糊 / 饱和 / 回退不透明度                                          | 该层的底                           | 额外                     |
+| --------- | -------------------------------------- | ------------------------------------------------------------------- | ---------------------------------- | ------------------------ |
+| `raised`  | `vibrancy/thin`                        | 16 / 1.7 / 0.84                                                     | `surface` α 0.72                   | sheen                    |
+| `overlay` | `vibrancy/regular`                     | 24 / 1.8 / 0.88                                                     | `popover` α 0.88                   | sheen                    |
+| `modal`   | `vibrancy/thick`                       | 32 / 1.8 / 0.92                                                     | `card` α 0.9；暗色 `popover` α 0.9 | sheen                    |
+| `hint`    | `vibrancy/regular`                     | 24 / 1.8 / 0.88                                                     | `popover` α 0.88                   | sheen                    |
+| `glass`   | `liquid-glass/clear`（`native: true`） | 26 / 2 / 0.78（该层写 `backdrop`，把预设的 exact 模糊从 2 改成 26） | `popover` α 0.6                    | `optics`：凸面、rim 1.22 |
 
 阴影是 0.5px 发丝描边加投影（`lg` / `xl`）。`card` 无投影。
 

@@ -73,7 +73,7 @@ Read a role where it is drawn (in JSX, a `draw`, or an effect): the getters read
 
 ## Surfaces
 
-A surface is light and depth: what a layer is filled with, and how it sits above what is behind it. There are nine, and each states the same fields in every theme — `background`, `ink`, `gradient`, `border`, `borderTop`, `borderBottom`, `shadow`, `backdropFilter`, `material`, `texture` and `elevation` — either for both appearances or split into `light` and `dark`. A field a surface leaves out is not missing: it is a neutral (no gradient, no material, no texture, no shadow), and a shadow names the parts of the theme's own scale (`["edgeSurface", "sm"]`) instead of writing one, so `elevation("md")` gives the same values on its own.
+A surface is light and depth: what a layer is filled with, and how it sits above what is behind it. There are nine, and each states the same fields in every theme — `background`, `foreground`, `gradient`, `border`, `borderTop`, `borderBottom`, `shadow`, `backdropFilter`, `material`, `texture` and `elevation` — either for both appearances or split into `light` and `dark`. A field a surface leaves out is not missing: it is a neutral (no gradient, no material, no texture, no shadow).
 
 | Role      | Use                                                                          |
 | --------- | ---------------------------------------------------------------------------- |
@@ -134,7 +134,7 @@ Each preset also carries a `readable` flag, computed for each appearance (`prese
 
 ### Customising a material
 
-A theme can lay materials on its roles in one line, with the `paradigm` axis `material` (a map from role to preset; roles left out keep the base theme's surface). A built-in family's material and physics come together as `FOUNDATIONS`:
+A theme can lay materials on its roles in one line, with the `paradigm` axis `material` (a map from role to preset; roles left out keep the base theme's surface). A built-in family's material and physics come together as `FOUNDATIONS` (`packages/theme/paradigm.ts`, exported from the package root):
 
 ```ts
 // one family, with its physics
@@ -226,13 +226,14 @@ The window's Mica is separate from the `fluent-mica` material: it is the window'
 
 How a control answers the pointer and the keyboard is stated once, per theme, in `feedback`, and every component reads it there:
 
-| Key        | What it states                                                                                                                                                                                       |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `hover`    | The pointer's treatment: a wash over the surface (`overlay`), or the surface it turns into (`fill`, `surface`)                                                                                       |
-| `press`    | The press: how far the whole control sinks (`scale`, `translateY`), how it stretches and follows the pointer (`stretch`, `follow`), the wash over it, the surface it takes and the accent's own sink |
-| `focus`    | The keyboard outline: its style (`halo`, `outline` or `double`), width and offset, and the colour of the inner ring                                                                                  |
-| `disabled` | A control that cannot act: its content's opacity, whether the face is replaced, and the surface it takes                                                                                             |
-| `passive`  | The opacity of content that is not interactive at rest, and while pressed                                                                                                                            |
+| Key        | What it states                                                                                                                                                                                                              |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hover`    | The pointer's treatment: a wash over the surface (`overlay`), or the surface it turns into (`fill`, `surface`)                                                                                                              |
+| `press`    | The press: how far the whole control sinks (`scale`, `translateY`), how it stretches and follows the pointer (`stretch`, `follow`), the wash over it, the surface it takes, the accent's own opacity and fills, and `light` |
+| `selected` | A selected control: the opacity of its face, and the wash a selected destructive one takes                                                                                                                                  |
+| `focus`    | The keyboard outline: its style (`halo`, `outline` or `double`), width and offset, and the colour of the inner ring                                                                                                         |
+| `disabled` | A control that cannot act: its content's opacity, whether the face is replaced, and the surface it takes                                                                                                                    |
+| `passive`  | The opacity of content that is not interactive at rest, and while pressed                                                                                                                                                   |
 
 ```tsx
 import { feedback } from "@shadcn-nsh/theme";
@@ -245,7 +246,7 @@ feedback.disabled.contentOpacity; // 0.5 in the gallery's theme
 
 `feedback.hoverStyle(ink?)` is the pointer's fill and `feedback.hoverSurface(ink?)` the surface it becomes, both for the ink you pass or the one the theme reads; `feedback.press(intent, options?)` takes `"surface"`, `"accent"`, `"ghost"`, `"outline"` or `"destructive"` and returns the `activeStyle` and `transition` of a press; its options are `compact` (the smaller `press.compactScale`), `ink`, `also` and `outlineBorder`, never a numeric scale; `feedback.focusRing(options?)` is the muted `ring` edge and a halo of `ring` at 30%, or the double ring the Windows theme draws; its options are `ink` (the colour it draws in), `offset`, `inset` (inside the node, its own width in) and `values` (a ring other than the theme's `feedback.focus`, such as a field's brand outline).
 
-`press.stretch` and `press.follow` let a mouse press keep following the pointer: the control travels `follow × d/(d + h)` toward the pointer and scales `scaleX/Y = scale + stretch × |ux|/|uy| × d/(d + h)` along the drag, where `d` is the pointer's distance from the control's middle and `h` half its smaller side; release and cancellation spring back over `motion.presets.press`. Both default to `0`, and a theme that leaves them there draws no transform. A touch, keyboard or screen-reader press has no pointer to follow and takes the theme's sink (`press.scale` / `press.compactScale`) alone. The label keeps its resting size: the surface stretches and its content counter-scales.
+`press.stretch` and `press.follow` let a mouse press keep following the pointer: the control travels `u × follow × share` toward it and stretches along the drag while narrowing across it, keeping its volume — `scaleX = sink × alongX / √alongY`, `scaleY = sink × alongY / √alongX`, where `share = d / (d + h)`, `alongX/Y = 1 + stretch × |ux/y| × share`, `u` points at the pointer, `d` is its distance from the control's middle and `h` half its smaller side. Release and cancellation spring back over `motion.presets.press`. Both default to `0`, and a theme that leaves them there draws no transform. A touch, keyboard or screen-reader press has no pointer to follow and takes the theme's sink (`press.scale` / `press.compactScale`) alone. The label keeps its resting size: the surface stretches and its content counter-scales.
 
 ## Controls
 
@@ -260,7 +261,7 @@ const corner = control("button").corner("md"); // "control", or 999 for a capsul
 const field = control("field"); // edges, focus line, face
 ```
 
-The names are `button`, `badge`, `field`, `choice`, `dot`, `switch`, `track`, `slider`, `progress`, `spinner`, `popup`, `list`, `tabs` and `well`.
+The names are `button`, `badge`, `field`, `choice`, `dot`, `switch`, `track`, `slider`, `progress`, `spinner`, `popup`, `list`, `tabs`, `toolbar` and `well`.
 
 ## Radii
 
@@ -275,13 +276,13 @@ shape.modal; // 14, from radius-xl
 buttonCorner("default"); // the theme's button corner: 999 for "full", a point count, or a layer radius
 ```
 
-| Theme                   | `control` | `container` | `modal` | Buttons   |
-| ----------------------- | --------- | ----------- | ------- | --------- |
-| `nsh-gallery`, `shadcn` | 8         | 12          | 14      | `control` |
-| `solid-glass`           | 11        | 14          | 20      | `control` |
-| `apple`                 | 8         | 12          | 16      | capsule   |
-| `material`              | 4         | 12          | 28      | capsule   |
-| `winui`                 | 4         | 8           | 8       | `control` |
+| Theme                   | `control` | `container` | `modal` | Button corner                          |
+| ----------------------- | --------- | ----------- | ------- | -------------------------------------- |
+| `nsh-gallery`, `shadcn` | 8         | 12          | 14      | `control`                              |
+| `solid-glass`           | 11        | 14          | 20      | `control`                              |
+| `apple`                 | 8         | 12          | 16      | `full` on touch, 5/6/`full` on pointer |
+| `material`              | 4         | 12          | 28      | `full`                                 |
+| `winui`                 | 4         | 8           | 8       | `control`                              |
 
 A surface inside another takes a concentric corner from its outer one: `rounded(outer, inset)` gives `outer − inset`, never below 0. `rounded()` also puts the corner on with `shape.curve` (`"continuous"` or `"circular"`):
 
@@ -295,12 +296,10 @@ const thumb = { ...rounded(shape.control, 2) }; // inside a 2-point track
 ## Reading the theme
 
 ```tsx
-import { alpha, colors, elevation, feedback, rounded, shape, surface } from "@shadcn-nsh/theme";
+import { alpha, colors, feedback, rounded, shape, surface } from "@shadcn-nsh/theme";
 
 const card = {
-  backgroundColor: colors.card,
-  borderColor: colors.border,
-  boxShadow: elevation("md"),
+  ...surface("card").style, // fill, edge, shadow and blur as the theme states them
   ...rounded(shape.container),
 };
 
@@ -309,7 +308,7 @@ const ring = feedback.focusRing(); // the keyboard focus outline
 const dim = alpha(colors.foreground, 0.4); // a color at 40%
 ```
 
-`elevation("sm" | "md" | "lg" | "xl" | "inset")` resolves the theme's shadow scale for the active appearance, and a surface's `shadow` names those parts rather than writing them. `alpha(color, a)` is a `color-mix` of that color with transparency. `metrics`, `font`, `iconSize`, `controlHeight`, `stroke` and `motion` read the rest of the spec — sizes per input tier, the type scale, the timings — and `activeSpec()` is the whole `ThemeSpec` when a look needs a value the readers do not name. All of them are reactive: read them where they are used. A theme states its strokes in points; `stroke.hairline` and `stroke.control` resolve them to whole device pixels — a stroke under one point is exactly one device pixel (`1 / pixelRatio()`), one point or wider rounds to the nearest device pixel — so a 0.5-point hairline is a crisp single pixel on Retina and still a line on a 1x screen.
+A surface's `shadow` names parts of the theme's scale (`["edgeSurface", "sm"]`) rather than writing them, and `surfaceShadow(role)` gives that shadow alone for a control that rests on a role's shade. `alpha(color, a)` is a `color-mix` of that color with transparency. `metrics`, `font`, `iconSize`, `controlHeight`, `stroke` and `motion` read the rest of the spec — sizes per input tier, the type scale, the timings — and `activeSpec()` is the whole `ThemeSpec` when a look needs a value the readers do not name. All of them are reactive: read them where they are used. A theme states its strokes in points; `stroke.hairline` and `stroke.control` resolve them to whole device pixels — a stroke under one point is exactly one device pixel (`1 / pixelRatio()`), one point or wider rounds to the nearest device pixel — so a 0.5-point hairline is a crisp single pixel on Retina and still a line on a 1x screen.
 
 ## Override from nsh.json
 

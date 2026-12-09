@@ -31,7 +31,7 @@ flowchart TB
     S_Tok["tokens\n21 语义色 + 圆角 + 字体"]
     S_Met["metrics & elevation\n双端尺寸刻度 + 投影表"]
     S_Surf["surfaces（9 个结构面）\n填充 + 材质通道 + texture"]
-    S_Ctrl["controls（14 组槽位）\n支持 { surface } 引用材质"]
+    S_Ctrl["controls（15 组槽位）\n支持 { surface } 引用材质"]
     S_Mot["feedback & motion\n光影动力学 + 弹簧 + 转场预设"]
   end
 
@@ -86,7 +86,7 @@ flowchart TB
 | `surfaces`  | 9 个结构面（`card`、`chrome`、`raised`、`inset`、`overlay`、`modal`、`hint`、`glass`、`primary`；`chrome` 是页面旁的窗口框层：侧边栏与它上方的标题栏带，无投影） |
 | `feedback`  | `hover` / `press` / `selected` / `focus` / `disabled` / `passive`                                                                                                |
 | `motion`    | 四档时长、弹簧、入场与主题切换预设                                                                                                                               |
-| `controls`  | 14 组控件槽                                                                                                                                                      |
+| `controls`  | 15 组控件槽                                                                                                                                                      |
 | `meta`      | 给人读的概述、对比度豁免 `contrastWaivers`、不上格尺寸的 `scaleCitations`                                                                                        |
 
 **合并顺序与稀疏规则。** `defineTheme` 的合并顺序：被扩展的主题，然后 L1 `paradigm`（`expandParadigm` 展开八个正交轴，不留在解析后的 spec 上），然后这次调用自己的 L2 字段，L2 胜出。合并只有一份实现（`packages/theme/merge-spec.ts` 的 `mergeSpec`），`defineTheme` 与 `expandParadigm` 都走它。材质规格、纹理规格、弹簧参数、时序对、`{ color, alpha }`、`{ tint }`、`{ surface }` 均为原子值整份替换，不能拼出半个材质。稀疏覆写只写差异：与继承值相同的行会被 `check:theme` 拒绝，`tokens.light` / `tokens.dark` 的调色板整份写出，不在此列。
@@ -110,7 +110,7 @@ flowchart TB
 
 圆角三层：控件 `radius-md`，卡片与弹出层 `radius-lg`，对话框 `radius-xl`，且 `control ≤ container ≤ modal`。`tokens.radius.curve` 是 `continuous`（连续曲率）或 `circular`。嵌套的面用 `rounded(outer, inset)` 收成同心圆角。按钮角不单走层圆角：`controls.button.corner` 可以是点数、`"control"` / `"container"`，或 `"full"`（胶囊，`999`）。
 
-线宽两档：`stroke.hairline` 是最细的一条线，`stroke.control` 是控件边。主题写在点（pt）上，运行时再按屏幕密度落到设备像素：点值小于 `1` 就是恰好一个设备像素（`1 / pixelRatio()`），`1` 及以上按 `Math.round(x * pixelRatio()) / pixelRatio()` 取整、最小一个设备像素，`0` 是不画。所以 Apple 的 `0.5` 在 3x 屏上是 1/3 点（一条锐利的线，而不是 1.5 像素的糊线），在 1x 屏上仍是 1 点；NSH Gallery 的 `1` 在哪种密度上都是一条线。控件槽的边宽（`choice.edge.width`、`switch.edge.off` / `on`、`indicator.edge.width`、`track.edge.width`）与 `insetEdge` / `outerEdge` 的线同样经过这一步；组件只读取整后的值，不自己算。要把位置对齐到设备像素时用同一公式，见 [`component-authoring.md`](component-authoring.md#设备与环境)。
+线宽两档：`stroke.hairline` 是最细的一条线，`stroke.control` 是控件边。主题写在点（pt）上，运行时再按屏幕密度落到设备像素：点值小于 `1` 就是恰好一个设备像素（`1 / pixelRatio()`），`1` 及以上按 `Math.round(x * pixelRatio()) / pixelRatio()` 取整、最小一个设备像素，`0` 是不画。所以 Apple 的 `0.5` 在 3x 屏上是 1/3 点（一条锐利的线，而不是 1.5 像素的糊线），在 1x 屏上仍是 1 点；NSH Gallery 的 `1` 在哪种密度上都是一条线。控件槽的边宽（`choice.edge.width`、`switch.edge.off` / `on`、`dot.edge.width`、`track.edge.width`）与 `insetEdge` / `outerEdge` 的线同样经过这一步；组件只读取整后的值，不自己算。要把位置对齐到设备像素时用同一公式，见 [`component-authoring.md`](component-authoring.md#设备与环境)。
 
 不设平台字阶。七个角色（`caption`、`detail`、`body`、`label`、`title`、`headline`、`display`）的字号与行高是共享的 `SHARED_TYPE_SCALE`（指针 / 触屏各一套）。主题只覆写 `metrics.typography` 的 `fontWeight` 与 `letterSpacing`。字族默认系统字体；要换才写 `tokens.font`。
 
@@ -178,7 +178,7 @@ flowchart TB
 
 `ViewStyle` 能表达的一律留在 CSS：背景色与渐变、`boxShadow`（外投影与 `inset`）、`backdropFilter`、边。**外投影永远是 CSS `boxShadow`，不进着色器。** 只有两件事上 GPU，由通道而不是名字选择：
 
-- `optics`（`sample: backdrop`）：边缘折射。着色器只画折射的边带与边缘/菲涅尔/按压光，平坦的中间返回 alpha 0，让平台的实时模糊透出来；每次背景采样按 alpha 加权，图片没有像素处（嵌套模糊、系统玻璃与视频不在 NSH 的采样图里）输出 alpha 随之下降，露出 CSS 层，绝不画黑。着色器运行时 CSS `sheen` 关闭（它的边缘光取代之）。只允许用在有实色填充且有 `backdrop` 的透明材质上（不变量拒绝渐变填充或无 `backdrop` 的 `optics`）。圆角由 `<SurfaceFrame>` 从 `style` 与静态 `rounded-*` 类解析后以 `uniforms.corner` 传入。边带的宽度按帧短边的比例收窄（上限 35%，`LENS_EDGE_SHARE`）：24pt 的滑块拇指只留一道细边，不是一圈厚壳。`optics.adaptive`（0 到 1，默认 0）让填充回答背景自身的亮度：背景亮时加深、暗时提亮，同一语义色在亮暗两页都读得清（`adaptiveTint`，色相不动，只动深浅）。指针在帧上时，`uniforms.light` 给出本地光源：一圈跟随指针的柔光池加最近处的边缘光，`pressLight` 再叠在上面；图层（`<MaterialLayer>`）不收指针，宿主想点亮自己传 `uniforms.light`。
+- `optics`（`sample: backdrop`）：边缘折射。着色器只画折射的边带与边缘/菲涅尔/按压光，平坦的中间返回 alpha 0，让平台的实时模糊透出来；每次背景采样按 alpha 加权，图片没有像素处（嵌套模糊、系统玻璃与视频不在 NSH 的采样图里）输出 alpha 随之下降，露出 CSS 层，绝不画黑。着色器运行时 CSS `sheen` 关闭（它的边缘光取代之）。只允许用在有实色填充且有 `backdrop` 的透明材质上（不变量拒绝渐变填充或无 `backdrop` 的 `optics`）。圆角由 `<SurfaceFrame>` 从 `style` 与静态 `rounded-*` 类解析后以 `uniforms.corner` 传入。边带的宽度按帧短边的比例收窄（上限 35%，`LENS_EDGE_SHARE`）：24pt 的滑块拇指只留一道细边，不是一圈厚壳。`optics.adaptive`（0 到 1，默认 0）让填充回答背景自身的亮度：背景亮时加深、暗时提亮，同一语义色在亮暗两页都读得清（色相不动，只动深浅，由着色器按采样到的亮度直接算）。指针在帧上时，`uniforms.light` 给出本地光源：一圈跟随指针的柔光池加最近处的边缘光，`pressLight` 再叠在上面；图层（`<MaterialLayer>`）不收指针，宿主想点亮自己传 `uniforms.light`。
 - `grain`（`sample: none`）：物理像素对齐的颗粒与消除 8-bit 色带的微抖动。
 
 所有着色器都不读 `nsh.time`：`grain` 挂载时画 1 帧，`optics` 静止时画 1 帧，只在背后内容、尺寸或交互 `AnimatedValue` 变化时重绘。
@@ -202,7 +202,7 @@ flowchart TB
 
 **时序与弹簧约束。** `motion.state|fast|default|slow` 是 `{ duration, easing }`，时长满足 `state ≤ fast ≤ default ≤ slow`。弹簧由 `stiffness`、`damping` 与可选 `mass` 定义，阻尼比 `ζ = damping / (2 * sqrt(stiffness * mass))` 落在 `[0.55, 1.5]`；预设支持 `spring: true` 或 `"snappy" | "smooth" | "bouncy"`。主题切换预设 `motion.presets.themeSwitch` 为 `none` / `fade` / `dissolve` / `radial-wipe`。
 
-**`physics` 轴是物理性格，与材质正交。** `paradigm.material` 只铺面（角色到预设 ID 或材质 spec 的映射，没写的角色保持基底主题的面；`liquid-glass` 家族落到 `glass` 以外的阅读面上时改成同名 preset 加 `optics: null`，只留模糊与着色，折射只属于 `glass` 与开关、滑块的拇指），`paradigm.physics` 只铺动（弹簧、按压形变、浮层入场），先于显式的 `motion` / `feedback` 轴，后者与 L2 字段优先。内置家族的两样配套在 `FOUNDATIONS[kind]`，可以展开使用或各取一半：`paradigm: { ...FOUNDATIONS["liquid-glass"], shape: "soft" }`。刻度在 stiffness 420、mass 1 上，`ζ` 全库只有这些值：
+**`physics` 轴是物理性格，与材质正交。** `paradigm.material` 只铺面：一个从材质角色到预设 ID 或材质 spec 的映射，没写的角色保持基底主题的面。五个材质角色里四个是表面角色（`chrome` / `overlay` / `modal` / `glass`），`indicator` 不是：它写到 `controls.tabs.indicator`，即选中的标签那一块面（`paradigm.material` 写它时还会一并清掉该面的 `backdropFilter` 与 `texture`）。`liquid-glass` 家族落到 `glass` 以外的阅读面上时改成同名 preset 加 `optics: null`，只留模糊与着色；折射只属于 `glass` 与开关、滑块的拇指。`paradigm.physics` 只铺动（弹簧、按压形变、浮层入场），先于显式的 `motion` / `feedback` 轴，后者与 L2 字段优先。内置家族的两样配套在 `FOUNDATIONS[kind]`，可以展开使用或各取一半：`paradigm: { ...FOUNDATIONS["liquid-glass"], shape: "soft" }`。四档各写一个弹簧，刻度在 stiffness 420、mass 1 上，`ζ` 如下表；主题另写的 `motion.spring` 与 `motion.springs.*` 各有自己的数值，只受 `[0.55, 1.5]` 的区间约束。
 
 | `paradigm.physics` | 家族                             | `ζ`    | 按压                                               | 浮层入场                              |
 | ------------------ | -------------------------------- | ------ | -------------------------------------------------- | ------------------------------------- |
@@ -213,7 +213,7 @@ flowchart TB
 
 `motion` 轴的 `springy` 是它自己的弹簧（`ζ ≈ 0.83`），不属于 `physics`。
 
-**体积守恒的按压。** `feedback.press.scale` 与 `compactScale` 合法区间 `[0.85, 1.10]`，既可下沉（`< 1`）、刚体（`= 1`），也可微鼓（`> 1`）。`press.stretch` / `press.follow` 驱动指针拖拽的拉伸与跟随（`travel = follow × d / (d + h)`，`d` 为指针到中心的距离，`h` 为较短边之半）；沿拖拽轴伸长 `1 + s`，正交轴按 `1 / sqrt(1 + s)` 收腰，内部文字与图标经 `inverseX/Y` 抵消保持端正，松手按 `motion.presets.press` 弹回。触屏、键盘与读屏没有指针位置，只取 `scale` 与 `translateY`。
+**体积守恒的按压。** `feedback.press.scale` 与 `compactScale` 合法区间 `[0.85, 1.10]`，既可下沉（`< 1`）、刚体（`= 1`），也可微鼓（`> 1`）。`press.stretch` / `press.follow` 驱动指针拖拽的拉伸与跟随，公式就在 `packages/ui/lib/press-stretch.tsx`：`share = d / (d + h)`（`d` 为指针到中心的距离，`h` 为较短边之半），`along = 1 + stretch × |u| × share`（`u` 为指向指针的单位向量，按轴取），体积守恒的缩放映到按下的下沉上：`scaleX = sink × alongX / sqrt(alongY)`、`scaleY = sink × alongY / sqrt(alongX)`；平移是 `u × follow × share`，纵向再加 `press.translateY`（`press.scale` 为 `1` 时不加）。内部文字与图标以 `inverseX/Y = 1 / scale` 抵消保持端正，松手按 `motion.presets.press` 弹回。触屏、键盘与读屏没有指针位置，只取 `scale` 与 `translateY`。
 
 **浮层的入场与退场。** `motion.presets.{popoverEnter, dialogEnter}` 可带 `fromBlur`（经 NSH `filter: blur()` 从微雾凝结对焦；扁平主题缺省 `0`）。入场按预设的 `timing` 与 `spring`。退场是同一组关键帧倒放，**只用时序曲线，不用弹簧**，时长由 `exitTiming` 选：`"fast"` 走 `motion.fast`，`"state"`（缺省）沿用入场的时序角色。`DialogContent` 消费 `dialogEnter`（可带 `transitionShader`）。
 
@@ -256,7 +256,7 @@ flowchart LR
 - **组件作者**：按视觉语义只读 `surface(role)` 或 `control(name)`，容器用 `<SurfaceFrame>`，不点名材质或主题 ID，也不在组件 Props 上暴露材质名。
 - **应用开发者**：标准组件零材质 prop 开箱即用；自定义浮动面板用 `<ThemedSurface role="glass">`，要一种装饰外观再加 `material`。
 
-### 14 组控件槽位
+### 15 组控件槽位
 
 面（`face`、`trackOffFace`、`track.face`、`switch.thumb.{face,checked.face}`、`slider.thumb.{face,draggingFace}` 等）可以写 `{ surface: <role> }`，取该层角色的解析结果（`resolveFaceExpr` 完整保留 `style`、`platformProps` 与 `effect`）；轨道、关态开关与选择框的井这样复用 `{ surface: "inset" }`，旋钮与透镜按钮复用 `{ surface: "glass" }` 或 `{ surface: "raised" }`，一个主题改一处即全局生效。`"full"` 是胶囊；旋钮按下尺寸与静止相同则没有形变，不同则绕中心变大（`expand`）；按下不让旋钮离开原位，桌面端松开时按下态先于新值结束，偏移的旋钮会先回弹再滑走。
 
@@ -274,14 +274,15 @@ flowchart LR
 | `spinner`  | 槽的不透明度（`0` 是无槽；Apple、Material、WinUI）                                                                                                                                                                                                                             |
 | `popup`    | 弹出层圆角                                                                                                                                                                                                                                                                     |
 | `list`     | 行的聚焦高亮、指针悬停色与行边                                                                                                                                                                                                                                                 |
-| `tabs`     | 轨道的面、边、圆角；选中标签字重                                                                                                                                                                                                                                               |
+| `tabs`     | 轨道的面、边、圆角；选中标签字重；选中的那块面 `indicator`（自己的边、影与材质，与表面一样写）                                                                                                                                                                                 |
+| `toolbar`  | `ToggleGroup` 用的那条轨道的面、边与圆角                                                                                                                                                                                                                                       |
 | `well`     | 井的边，或 `"none"`                                                                                                                                                                                                                                                            |
 
 `button.outline.face` 写 `"none"` 时描边按钮静止为空底、悬停取 `feedback.hover.fill`；给了面（颜色或 `{ surface }`）它就是凸起控件，悬停与按下走 `feedback.hover.surface` / `feedback.press.surface`（WinUI 的标准按钮）。`secondary.edge` 与 `outline.edge` 写 `{ surface }` 时取该面的整条描边，`borderTop` / `borderBottom` 的斜面一并带上。斜面是这一边自己的描边色（`borderTopColor` / `borderBottomColor`），与 `border` 不同的边才写，圆角照常画全；与 `border` 相同或 `transparent` 的边不写。控件的 `shade`（`field.shade`、`button.shade` 等）只借面的阴影，不带这些边。
 
 `field.trigger` 管 select、combobox、日期、颜色与时间这些选择器静止时的样子。`"field"` 是字段自己的井。`"button"` 是标准按钮：面与边直接读 `button.outline.{face,edge}`（不另写一份），悬停与焦点走按钮的 `feedback.hover.surface` 与焦点环；只有正在输入的 combobox 换成字段的底、边与焦点画法。终端不受影响。
 
-每个槽的边是一个 `EdgeSpec`：`{ color, width }`。`switch.edge` 每态各一个宽度（`off` / `on`），`field.edge` 另有 `sides` 与 `bottom`，线宽取 `metrics.stroke.control`，`choice.edge` 另有 `disabled`，`indicator.edge` 是圆点内的那一圈（WinUI 的 glyph 边），轨道槽（`track.edge`、`tabs.track.edge`、`toolbar.track.edge`）与面槽同样写 `color` 与 `width`。`color: "none"` 是“不画边”，此时 `width` 不读；`switch.edge` 的每态宽度写 `0` 也会在那一态收起描边（Material 与 WinUI 的开启态如此）。`choice.edge.disabled` 省略时沿用启用态的边色，写 `"none"` 则是禁用时无边。解析后的边放在 `edge` 下：`switch.edge.{off,on,color}`、`choice.edge.{width,color,disabledColor}`、`indicator.edge.{width,color}`；取表面阴影的槽（`button`、`choice`、`track`）解析出的阴影叫 `shadow`，`choice.edge.color` 与 `disabledColor` 为 `null` 时没有边。字段的边按解析后的颜色拼类名，调色板 token 与 `oklch()` 字面量、按明暗写的值都得到有效的边框类。
+每个槽的边是一个 `EdgeSpec`：`{ color, width }`。`switch.edge` 每态各一个宽度（`off` / `on`），`field.edge` 另有 `sides` 与 `bottom`，线宽取 `metrics.stroke.control`，`choice.edge` 另有 `disabled`，`dot.edge` 是圆点内的那一圈（WinUI 的 glyph 边），轨道槽（`track.edge`、`tabs.track.edge`、`toolbar.track.edge`）与面槽同样写 `color` 与 `width`。`color: "none"` 是“不画边”，此时 `width` 不读；`switch.edge` 的每态宽度写 `0` 也会在那一态收起描边（Material 与 WinUI 的开启态如此）。`choice.edge.disabled` 省略时沿用启用态的边色，写 `"none"` 则是禁用时无边。解析后的边放在 `edge` 下：`switch.edge.{off,on,color}`、`choice.edge.{width,color,disabledColor}`、`dot.edge.{width,color}`；取表面阴影的槽（`button`、`choice`、`track`）解析出的阴影叫 `shadow`，`choice.edge.color` 与 `disabledColor` 为 `null` 时没有边。字段的边按解析后的颜色拼类名，调色板 token 与 `oklch()` 字面量、按明暗写的值都得到有效的边框类。
 
 `field.face` 是字段静止时的底色，`field.hover.face` 与 `field.focus.face` 是指针悬停和键盘焦点在字段里时的底色，`"none"` 沿用静止底色；ghost 字段不换焦点底色。nsh 里视图的 hover 高于 focus-within，所以带外框的字段（`InputGroup`、`NumberInput`、combobox、`ColorFields`）在焦点进来后撤掉悬停（`fieldLook` 的 `hasKeys`）。`field.shade` 是字段静止时取阴影的表面角色，和 `button.shade`、`choice.shade` 一样只取它的 `boxShadow`；底色始终是 `field.face`，`"none"` 不加阴影。
 
@@ -295,7 +296,7 @@ flowchart LR
 
 控件组按控件命名（`slider`、`progress`），两件以上控件共用的按角色命名：轨道叫 `track`，指示点叫 `dot`。组内的值按角色命名（`face`、`shade`、`edge`、`ink`、`height`），不为某个组件的部位另起一套。
 
-[`theme-values.md`](theme-values.md) 列出五套基准主题（NSH Gallery、shadcn/ui、Apple、Material、WinUI）解析后的值；`solid-glass` 是玻璃示例主题，不在列。平台主题的依据与有意不做的原生差异写在 `themes/apple`、`themes/material`、`themes/winui` 的 README，不在组件里加分支。
+[`theme-values.md`](theme-values.md) 列出六套主题（NSH Gallery、shadcn/ui、Solid Glass、Apple、Material、WinUI 3）解析后的值。平台主题的依据与有意不做的原生差异写在 `themes/apple`、`themes/material`、`themes/winui` 的 README，不在组件里加分支。
 
 ## 系统控件
 
@@ -307,7 +308,7 @@ flowchart LR
 
 ```sh
 bun run theme:build           # 导出 theme.json、DTCG、DESIGN.md
-bun run check:theme           # build --check + lint + contrast + semantics --check
+bun run check:theme           # build --check + lint + contrast + semantics --check + materials --check
 bun run theme:contrast        # 单独跑 WCAG 2 AA 与填充分离
 bun run docs:semantics        # 重写 docs/theme-values.md
 bun run theme:diff            # 与 origin/main 比解析后的值；--same 不许已有键变
