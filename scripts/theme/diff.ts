@@ -1,5 +1,5 @@
 /**
- * Compare Theme v5 compiled `theme.json` + TS `ThemeSpec` against `<ref>` (`origin/main` by default).
+ * Compare compiled `theme.json` + TS `ThemeSpec` against `<ref>` (`origin/main` by default).
  *
  *   bun scripts/theme/diff.ts [<ref>] [--same] [--json]
  */

@@ -1,5 +1,5 @@
 /**
- * Tests for Theme v5 compilation, one-way DTCG 2025.10 export, DESIGN.md export, and build parity.
+ * Tests for compilation, one-way DTCG 2025.10 export, DESIGN.md export, and build parity.
  */
 import { describe, expect, test } from "bun:test";
 import fs from "node:fs";
@@ -17,7 +17,7 @@ const root = path.join(import.meta.dir, "..", "..");
 const readText = (rel: string) => fs.readFileSync(path.join(root, rel), "utf8");
 const readJson = (rel: string) => JSON.parse(readText(rel));
 
-describe("Theme v5 schema & compilation", () => {
+describe("schema & compilation", () => {
   test("compiles shared theme keys and writes default fonts", () => {
     expect(Object.keys(nshGallery.theme.cssVars.light)).toHaveLength(21);
     expect(Object.keys(nshGallery.theme.cssVars.dark)).toHaveLength(21);
@@ -70,7 +70,7 @@ describe("Theme v5 schema & compilation", () => {
   });
 });
 
-describe("Theme v5 one-way DTCG & DESIGN.md exports", () => {
+describe("one-way DTCG & DESIGN.md exports", () => {
   for (const entry of ALL_THEMES) {
     test(`${entry.id}: emits valid DTCG light/dark files and DESIGN.md passing linter`, () => {
       const lightDtcg = exportDtcgTokens(entry, "light") as Record<string, any>;

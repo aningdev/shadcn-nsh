@@ -1,5 +1,5 @@
 /**
- * Tests for the Theme v5 resolved semantics table (`docs/theme-values.md`).
+ * Tests for the resolved semantics table (`docs/theme-values.md`).
  */
 import { describe, expect, test } from "bun:test";
 

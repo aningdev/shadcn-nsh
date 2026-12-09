@@ -1,5 +1,5 @@
 /**
- * Tests for the one-way Theme v5 exporters: the DTCG tree's shape (W3C 2025.10) and DESIGN.md's
+ * Tests for the one-way exporters: the DTCG tree's shape (W3C 2025.10) and DESIGN.md's
  * frontmatter and sections. `build.test.ts` checks the compiled artifacts; this file pins the
  * contract of `exportDtcgTokens` / `exportDesignMd` on a real theme and on a fixture whose label
  * needs quoting.

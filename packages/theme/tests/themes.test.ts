@@ -1,5 +1,5 @@
 /**
- * Structural invariants across all Theme v5 themes (`docs/theme.md`).
+ * Structural invariants across all themes (`docs/theme.md`).
  */
 import { describe, expect, test } from "bun:test";
 import fs from "node:fs";
@@ -53,7 +53,7 @@ function faceRole(face: unknown, mode: "light" | "dark"): SurfaceRole | null {
   return typeof role === "string" ? (role as SurfaceRole) : null;
 }
 
-describe("Theme v5 theme definitions & exported theme.json", () => {
+describe("theme definitions & exported theme.json", () => {
   test("ships 6 themes with nsh-gallery as build root", () => {
     expect(ALL_THEMES.map((t) => t.id)).toEqual([
       "nsh-gallery",

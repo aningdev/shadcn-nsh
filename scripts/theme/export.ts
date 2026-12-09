@@ -1,5 +1,5 @@
 /**
- * One-way exporters from Theme v5 TypeScript specs (`ThemeSpec` / `AppTheme`) to:
+ * One-way exporters from TypeScript specs (`ThemeSpec` / `AppTheme`) to:
  * 1. `theme.json` (`AppTheme.theme`: NSH CSS variables, always including `font-sans` / `font-mono`)
  * 2. Standalone W3C DTCG 2025.10 `{light,dark}.tokens.json` (for Figma / Tokens Studio)
  * 3. Google Labs `DESIGN.md` (`version: "alpha"`, passing `@google/design.md/linter`)

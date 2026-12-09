@@ -6,7 +6,7 @@ import {
   type PresetReadability,
 } from "../../packages/theme/materials";
 /**
- * WCAG 2.2 contrast & fill-separation checks across all Theme v5 themes (`light` and `dark`).
+ * WCAG 2.2 contrast & fill-separation checks across all themes (`light` and `dark`).
  *
  *   bun scripts/theme/contrast.ts [--themes <id,...>]
  */
@@ -206,7 +206,7 @@ export function themePairs(entry: AppTheme, mode: Mode): Result[] {
     }
   }
 
-  // The surfaces, and the selected tab's plate, a surface kept in the `tabs` slot.
+  // The surfaces, and the selected tab's indicator, a surface kept in the `tabs` slot.
   const layers: [string, SurfaceSpec][] = [
     ...SURFACE_ROLES.map((role): [string, SurfaceSpec] => [role, entry.spec.surfaces[role]]),
     ["tabs.indicator", entry.spec.controls.tabs.indicator],
