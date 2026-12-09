@@ -1,6 +1,6 @@
 # shadcn-nsh Architecture
 
-一个文件一个**组件**，经 registry 与 CLI 以 **Copy-into-app** 交付。复制进应用后归应用所有。外观、状态、几何和对外 API 由本库决定；行为与无障碍来自 `nsh/base`（不改）；分发、目录、组合角色（`Trigger` / `Content` / `Item`）与 API 命名参照 shadcn。词汇在文末。组件怎么写见 [`component-authoring.md`](component-authoring.md)，主题见 [`theme.md`](theme.md)。
+一个文件一个**组件**，经 registry 与 CLI 以 **Copy-into-app** 交付。复制进应用后归应用所有。外观、状态、几何和对外 API 由本库决定；行为与无障碍来自 `nsh/base`（不改）；分发（registry 与 CLI）与目录参照 shadcn；组件的 API 形态（组合角色 `Trigger` / `Content` / `Item`、部件命名、受控值、功能做成部件）参照 [vercel-labs/ui](https://github.com/vercel-labs/ui)（UI SDK）的 API 指南，按 NSH 适配，见 [`component-authoring.md`](component-authoring.md#api-形态)。词汇在文末。组件怎么写见 [`component-authoring.md`](component-authoring.md)，主题见 [`theme.md`](theme.md)。
 
 ## Stack
 
@@ -170,4 +170,4 @@ _Avoid_: `theme.id === "apple"` 或单看 `platform.os === "ios"` 就换控件�
 
 **Demo Adapter（演示适配层）** `Stage`、`Split`、`Inspector`、`Panel`、`Log`、`Segmented`、`Chips`，只在 `apps/website/demos/stage.tsx`。
 
-**Variant（变体）** shadcn 的取值是 `default`、`secondary`、`outline`、`ghost`、`destructive`、`link`。本库另外这些：`tile`（radio 画成卡片）、`line`（下划线页签）、`legend` 与 `label`（字段图例）、`muted`、`icon`、`image`（item 的面与媒体）、`tinted`（bubble 的强调浅底）、`border` 与 `separator`（marker 的发丝线）、`highlighted`,`added`、`removed`（代码行）、`traffic-lights` 与 `caption`（窗口按钮在前缘或后缘）。`size` 用 `xs`、`sm`、`default`、`lg` 与 icon 档。`tone` 用主题的 `Tone`。
+**Variant（变体）** 基础取值沿用 shadcn 的名字： `default`、`secondary`、`outline`、`ghost`、`destructive`、`link`。本库另外这些：`tile`（radio 画成卡片）、`line`（下划线页签）、`legend` 与 `label`（字段图例）、`muted`、`icon`、`image`（item 的面与媒体）、`tinted`（bubble 的强调浅底）、`border` 与 `separator`（marker 的发丝线）、`highlighted`,`added`、`removed`（代码行）、`traffic-lights` 与 `caption`（窗口按钮在前缘或后缘）。`size` 用 `xs`、`sm`、`default`、`lg` 与 icon 档。`tone` 用主题的 `Tone`。

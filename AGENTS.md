@@ -1,6 +1,6 @@
 # AGENTS.md
 
-本仓库是 NSH 的 shadcn 模式组件库：一个组件一个文件，经 registry 和 CLI 复制进应用（Copy-into-app），复制后归应用所有。外观、状态、几何和对外 API 由本库决定。行为与无障碍来自 `nsh/base`（不改）。分发方式、目录、组合角色与 API 命名参照 shadcn。
+本仓库是 NSH 的 shadcn 模式组件库：一个组件一个文件，经 registry 和 CLI 复制进应用（Copy-into-app），复制后归应用所有。外观、状态、几何和对外 API 由本库决定。行为与无障碍来自 `nsh/base`（不改）。分发方式（registry 与 CLI）与目录参照 shadcn；组件的 API 形态（部件与命名、受控值、功能做成部件）参照 [vercel-labs/ui](https://github.com/vercel-labs/ui)（UI SDK）的 API 指南，按 NSH 适配，见 [`docs/component-authoring.md`](docs/component-authoring.md#api-形态)。
 
 **动手前先读。** 写或改组件、主题、演示：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)（目录、分层、规则、词汇）、[`docs/component-authoring.md`](docs/component-authoring.md)、[`docs/theme.md`](docs/theme.md)；设计或改一套主题至少读 `theme.md`。现行文档就是这四篇（含 [`docs/theme-values.md`](docs/theme-values.md)，由 `docs:semantics` 生成）。
 

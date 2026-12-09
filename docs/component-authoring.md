@@ -15,6 +15,18 @@ bun run new:component <id> --view [--family]
 
 然后补外观、演示、文档和 gallery 测试，再跑文末的检查。每个组件都要被 `apps/gallery/tests` 里的一个 fixture 或 test 渲染：`catalog --check` 会拦下没有引用的组件，确实覆盖不了的写进 `scripts/registry/catalog.ts` 的 `GALLERY_EXEMPT` 并写明原因。`bun run catalog` 会重写 `catalog.generated.ts`；`catalog --check` 会在它过期时失败。
 
+## API 形态
+
+组件的对外形态参照 UI SDK 的 API 指南（[vercel-labs/ui](https://github.com/vercel-labs/ui) 的 `contributing/api-guide.md`），按 NSH 适配。它是行为层，没有外观；本库是外观层，所以 `variant`、`size`、`tone` 仍是 prop（词表见 [`ARCHITECTURE.md`](ARCHITECTURE.md#词汇)）。
+
+- **部件扁平导出，根带组件名。** `MenuTrigger`，不是 `Menu.Trigger`。浮层叫 `Content`，打开它的叫 `Trigger`；固定的部件名是 `Indicator`、`Thumb`、`Track`、`Title`、`Description`、`Label`、`GroupLabel`、`Separator`、`Close`、`Header`、`Arrow`。
+- **要一个自己的元素的功能是部件，不是布尔 prop。** 渲染 `SliderValue` 就显示数值，不加 `showValue`。
+- **一个部件一个词，三处一致。** 导出的部件名、主题的控件槽（`<组件>.<部件>`）和组件的 class 入口（`thumbClass`）用同一个词，与 `nsh/base` 的部件名相同：`thumb` 不叫 knob，`track` 不叫 rail。
+- **受控值三件套。** `value` / `defaultValue` / `onValueChange(value, details)`，键是 `open`、`value`、`checked`、`pressed`；交互结束时的回调叫 `on<Key>Commit`。“什么都没选”是 `null`，`undefined` 表示不受控。受控值用 `lib/state.ts` 的 `createControllable`。
+- **名字。** 布尔不加 `is` / `should`；按下叫 `pressed`，不叫 `active`；位置用 `side` / `align`，不叫 `position`；方向用 `start` / `end`（[`ARCHITECTURE.md`](ARCHITECTURE.md#rules) 的侧向规则）。
+- **Context 不公开。** 不新增 `use<Component>()` 这样的公开 hook；要给应用的能力做成部件或 prop。
+- **先讨论再改公开 API。** 改公开 API 的名字或形态、新增组件，先开 issue。
+
 ## 文件从上到下
 
 一个组件一个文件。第一屏是对外的部件，往下才是不导出的 look。
