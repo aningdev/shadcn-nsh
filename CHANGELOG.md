@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.18.0 — 2026-12-10
+
 ### Breaking
 
 - **The theme package exports only what apps and components use.** `@shadcn-nsh/theme` now lists its exports instead of re-exporting whole modules: the authoring types (`ThemeSpec` and everything it is written from), the L1 paradigm axes and `ThemeParadigm`, `defineTheme`, `FOUNDATIONS`, `MATERIAL_SETS`, `GLASS_EDGE`, and the runtime reader (`colors`, `motion`, `surface`, `control`, `feedback`, `terminal`, `selectTheme`, `currentTheme`, …). Internal compilers, shader tables, material resolution and invariant helpers are imported from their own modules (`schema.ts`, `effects.ts`, `materials.ts`, `runtime/*`), as the scripts do. Removed values: `LENS_EDGE_SHARE`, `SURFACE_SHADERS`, `TRANSITION_SHADERS`, `resolveSurfaceEffect`, `resolveGrainEffect`, `resolveMaterialEffect`, `resolveTransitionShader`, `parseCssColorToRgba`, `textureChannels`, `isLens`, `READABLE_BLUR`, `presetTheme` (read `nshGallery` from `@shadcn-nsh/theme/themes`), `compileNshTheme`, `SHARED_TYPE_SCALE`, `EASING_BEZIERS`, `themePatch`, `inheritedSpec`, `expandParadigm`, `backdropAvailable`, `resolveFaceExpr`, `faceColor`, `insetEdge`. Removed types: `FocusRingOptions`, `ResolvedChoiceEdge`, `ResolvedEdge`, `ResolvedFace`, `ResolvedSwitchEdge`, `MaterialEffectColors`, `TextureChannels`.
