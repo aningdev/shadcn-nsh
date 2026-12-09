@@ -1,5 +1,5 @@
 /**
- * Theme v5 structural, pointer/touch ergonomic, and physics motion invariants (`scripts/theme/check.ts`).
+ * Structural, pointer/touch ergonomic, and physics motion invariants (`scripts/theme/check.ts`).
  */
 import { isLens, resolveMaterial } from "../../packages/theme/materials";
 import { isAtomicThemeValue } from "../../packages/theme/merge-spec";
@@ -646,7 +646,7 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
     const indicator = { ...controls.tabs.indicator, ...controls.tabs.indicator[mode] };
     if (indicator.material != null && isLens(resolveMaterial(indicator.material, mode))) {
       fail(
-        `controls.tabs.indicator.${mode} wears a lens; the selected tab's plate is not a thumb, so it blurs and tints only`,
+        `controls.tabs.indicator.${mode} wears a lens; the selected tab's indicator is not a thumb, so it blurs and tints only`,
       );
     }
   }

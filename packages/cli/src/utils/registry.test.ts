@@ -19,7 +19,7 @@ fs.writeFileSync(
 
 afterAll(() => fs.rmSync(dir, { recursive: true, force: true }));
 
-// Theme v5 layout: `theme` ships schema.ts, nsh-gallery/index.ts (`base.ts`), preset.ts, and theme.ts;
+// The theme item's layout: `theme` ships schema.ts, nsh-gallery/index.ts (`base.ts`), preset.ts, and theme.ts;
 // `theme-shadcn` ships sparse override under `themes/shadcn/index.ts` importing `../../schema` and `../nsh-gallery`.
 fs.mkdirSync(path.join(dir, "theme/themes/nsh-gallery"), { recursive: true });
 fs.mkdirSync(path.join(dir, "theme/themes/shadcn"), { recursive: true });

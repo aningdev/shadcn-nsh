@@ -1,5 +1,5 @@
 /**
- * Unit tests for Theme v5 WCAG contrast and fill-separation checks (`scripts/theme/contrast.ts`).
+ * Unit tests for WCAG contrast and fill-separation checks (`scripts/theme/contrast.ts`).
  */
 import { describe, expect, test } from "bun:test";
 

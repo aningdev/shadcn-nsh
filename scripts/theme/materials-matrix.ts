@@ -126,7 +126,7 @@ export function materialMatrix(themes: typeof ALL_THEMES = ALL_THEMES): Material
       return foldModes(materialLabel(layers.light.material), materialLabel(layers.dark.material));
     }),
   });
-  // The nine roles, then the selected tab's plate: a surface the `tabs` slot keeps.
+  // The nine roles, then the selected tab's indicator: a surface the `tabs` slot keeps.
   const surfaces = [
     ...MATRIX_ROLES.map((role) => row(role, ({ surfaces }) => surfaces[role])),
     row(

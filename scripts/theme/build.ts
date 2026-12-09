@@ -1,5 +1,5 @@
 /**
- * One-way compiler from Theme v5 TS specs (`packages/theme/themes/`) to:
+ * One-way compiler from TS specs (`packages/theme/themes/`) to:
  * - `theme.json` (NSH runtime CSS vars, always including `font-sans` / `font-mono`)
  * - `{light,dark}.tokens.json` (W3C DTCG 2025.10 exports)
  * - `DESIGN.md` (Google Labs DESIGN.md spec)

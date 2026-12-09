@@ -1,5 +1,5 @@
 /**
- * Unit tests for the Theme v5 diff classifier (`scripts/theme/diff.ts`).
+ * Unit tests for the diff classifier (`scripts/theme/diff.ts`).
  */
 import { describe, expect, test } from "bun:test";
 
@@ -87,7 +87,7 @@ describe("keyKind and classifyChanges", () => {
 });
 
 describe("contractSources and contractMoves", () => {
-  test("flags core Theme v5 contract files and token exporter", () => {
+  test("flags core contract files and token exporter", () => {
     const hits = contractSources([
       "packages/theme/schema.ts",
       "packages/theme/merge-spec.ts",
