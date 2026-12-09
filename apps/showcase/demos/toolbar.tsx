@@ -11,10 +11,8 @@ import {
   animate,
   chart,
   colors,
-  control,
   font,
   motion,
-  rounded,
   stroke,
   terminal,
   TERMINAL_GAP,
@@ -102,21 +100,6 @@ const transition = (): ViewStyle => ({
   transitionDuration: reduceMotion() ? 0 : 140,
   transitionTimingFunction: "ease-out",
 });
-
-/** The track a toolbar sits in: the theme's line around it, its track fill (`control("toolbar")`), the tools' gap. */
-const track = (o?: { vertical?: boolean }): ViewStyle => ({
-  flexDirection: o?.vertical ? "column" : "row",
-  alignItems: o?.vertical && terminal ? "flex-start" : "center",
-  gap: GAP,
-  flexWrap: terminal && !o?.vertical ? "wrap" : undefined,
-  padding: 3,
-  // The fill, edge and corner are the toolbar's own track (`control("toolbar").track`).
-  ...rounded(control("toolbar").track.corner),
-  ...control("toolbar").track.style,
-});
-
-/** A horizontal track, as wide as its card. */
-const wideTrack = (): ViewStyle => ({ ...track(), alignSelf: "stretch" });
 
 /** A hairline between runs of a toolbar's items: across a row, down a column. */
 const rule = (vertical?: boolean): ViewStyle =>
@@ -512,7 +495,7 @@ function Formatting() {
       subtitle="Marks, blocks, alignment: one Tab stop"
       right={<Badge>{`${past().length} edits`}</Badge>}
     >
-      <Toolbar accessibilityLabel="Formatting" style={wideTrack()}>
+      <Toolbar accessibilityLabel="Formatting" style={{ alignSelf: "stretch" }}>
         <ToolbarGroup accessibilityLabel="History" fold="none" style={{ gap: GAP }}>
           <ToolbarButton
             priority={4}
@@ -1034,7 +1017,7 @@ function Palette() {
         <Toolbar
           axis="vertical"
           accessibilityLabel="Tools"
-          style={{ ...track({ vertical: true }), alignSelf: "flex-start", gap: 2 }}
+          style={{ alignSelf: "flex-start", gap: 2 }}
         >
           <Each of={TOOLS}>
             {(t) => (
@@ -1166,7 +1149,7 @@ function Disabled() {
       <Toolbar
         accessibilityLabel="Review"
         disabled={locked()}
-        style={{ ...wideTrack(), flexWrap: "wrap" }}
+        style={{ alignSelf: "stretch", flexWrap: "wrap" }}
       >
         {/* Approved or not is on or off: a toggle, as the comments are. */}
         <Mark

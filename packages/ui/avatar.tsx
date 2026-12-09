@@ -1,8 +1,8 @@
 // An avatar: picture or named initials on the identity ring (`identityColor`, from the theme).
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
-import type { TextProps, ViewProps } from "nsh";
-import { computed, split, Text, token, View } from "nsh";
+import type { TextProps, ViewProps, ViewStyle } from "nsh";
+import { computed, context, split, Text, token, View } from "nsh";
 import {
   Avatar as BaseAvatar,
   AvatarGroup as BaseAvatarGroup,
@@ -12,6 +12,19 @@ import {
 
 import { colors, font, identityColor, stroke } from "../theme";
 import { joinClass, lookClasses } from "./lib/look";
+
+/** A look part: the class it wears and the style a class cannot say. */
+interface Part {
+  class: string;
+  rest: ViewStyle | undefined;
+}
+
+/**
+ * The ring a group draws on every avatar it holds, after shadcn/ui's `ring-2 ring-background`:
+ * the cut that sets an avatar into the one it overlaps. It is a class, so an app's `class` on
+ * the avatar goes over it.
+ */
+const GroupRingContext = context<() => Part | null>(() => null);
 
 /**
  * `nsh/base`'s Avatar with identity colors for a named fallback. Every base prop passes through.
@@ -31,6 +44,8 @@ export function Avatar(props: AvatarProps) {
     "fallbackClass",
     "imageClass",
   ]);
+  // In a group, the avatar wears the group's ring under its own `class`.
+  const groupRing = GroupRingContext();
   // One identity per name and appearance, for the class and the style below: `identityColor` runs a
   // hash and three OkLCH conversions, and the two bindings that ask for it ask at the same time.
   // Owned by this avatar, so it goes when the avatar does, and it follows the name and the
@@ -52,9 +67,9 @@ export function Avatar(props: AvatarProps) {
   return (
     <BaseAvatar
       {...rest}
-      class={props.class}
+      class={joinClass(groupRing()?.class, props.class)}
       classList={props.classList}
-      style={props.style}
+      style={[groupRing()?.rest ?? null, props.style ?? null]}
       imageClass={props.imageClass ?? "rounded-full overflow-hidden"}
       fallbackClass={joinClass(joinClass(ringClass(), ring()?.class), props.fallbackClass)}
       fallbackStyle={[ring()?.rest ?? null, props.fallbackStyle ?? null]}
@@ -67,9 +82,10 @@ export type AvatarGroupProps = BaseAvatarGroupProps;
 
 /**
  * A row of avatars that shows the first `limit` and stands for the rest, after shadcn/ui's
- * `AvatarGroup`. The overlap is `-space-x-2`; an app's `class` follows it. The overflow part is
- * a ringed circle (`overflow` is its content, usually `AvatarGroupCount`); `overflowStyle` goes
- * over that ring.
+ * `AvatarGroup`. The overlap is `-space-x-2`; an app's `class` follows it. The group rings every
+ * avatar it holds in the page's background, so an app's `class` on an avatar goes over that ring.
+ * The overflow part is a ringed circle too (`overflow` is its content, usually
+ * `AvatarGroupCount`); `overflowStyle` goes over that ring.
  */
 export function AvatarGroup(props: AvatarGroupProps) {
   const [, rest] = split(props, [
@@ -79,7 +95,18 @@ export function AvatarGroup(props: AvatarGroupProps) {
     "overflowStyle",
     "children",
   ]);
-  // The overflow's ring and ground are classes, so an app's `overflowClass` restyles them.
+  // The ring on each avatar held, and the overflow's ring and ground: both classes, so an app's
+  // `class` (or `overflowClass`) restyles them. The avatar's ring rounds the host it rings.
+  const ring = () =>
+    lookClasses({
+      // fixed: shadcn's ring-2, the cut that sets an avatar into the one it overlaps.
+      borderWidth: 2,
+      borderColor: colors.background,
+    });
+  const held = (): Part => {
+    const cut = ring();
+    return { class: `${cut.class} rounded-full`, rest: cut.rest };
+  };
   const overflow = () =>
     lookClasses({
       // fixed: shadcn's ring-2, the gap that sets the count into the avatars it counts.
@@ -88,18 +115,20 @@ export function AvatarGroup(props: AvatarGroupProps) {
       backgroundColor: token("muted"),
     });
   return (
-    <BaseAvatarGroup
-      {...rest}
-      class={joinClass("flex-row items-center -space-x-2", props.class)}
-      classList={props.classList}
-      overflowClass={joinClass(
-        joinClass("relative shrink-0 items-center justify-center rounded-full", overflow().class),
-        props.overflowClass,
-      )}
-      overflowStyle={[overflow().rest, props.overflowStyle ?? null]}
-    >
-      {props.children}
-    </BaseAvatarGroup>
+    <GroupRingContext.Provider value={held}>
+      <BaseAvatarGroup
+        {...rest}
+        class={joinClass("flex-row items-center -space-x-2", props.class)}
+        classList={props.classList}
+        overflowClass={joinClass(
+          joinClass("relative shrink-0 items-center justify-center rounded-full", overflow().class),
+          props.overflowClass,
+        )}
+        overflowStyle={[overflow().rest, props.overflowStyle ?? null]}
+      >
+        {props.children}
+      </BaseAvatarGroup>
+    </GroupRingContext.Provider>
   );
 }
 
