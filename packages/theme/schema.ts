@@ -4,9 +4,9 @@
  * A theme is five orthogonal TypeScript layers derived from one `base` theme via `defineTheme()`:
  * 1. `tokens`   — the core CSS variables compiled into `theme.json`, including `font-sans` / `font-mono`
  * 2. `metrics`  — pointer/touch dimensions, icon sizes, strokes, and per-role font weight/tracking
- * 3. `surfaces` — 11 semantic surface layers + per-appearance elevation scales (no finish-fields allowlist)
+ * 3. `surfaces` — 9 semantic surface layers + per-appearance elevation scales (no finish-fields allowlist)
  * 4. `feedback` & `motion` — unified hover/press/focus/disabled feedback primitives and motion timings/presets
- * 5. `controls` — 14 sparse control recipes with numerical/degenerate defaults (no theme-ID branches)
+ * 5. `controls` — 15 sparse control slots with numerical/degenerate defaults (no theme-ID branches)
  *
  * L1 `ThemeParadigm` (`paradigm.ts`) is an authoring shorthand. `defineTheme` expands it into these
  * L2 fields and does not store `paradigm` on the resolved `ThemeSpec`.
