@@ -23,8 +23,15 @@ import { SplitView } from "shadcn-nsh/split-view";
 
 ## Usage
 
+The columns, the header a desktop draws and the button that hides the sidebar, over
+[`nsh/base`'s split view](https://nsh.dev/elements/split-view), which owns which columns show and
+how a phone collapses them. A pane the reader drags to resize is
+[`Resizable`](/docs/components/resizable). `sidebar`, `content` and `detail` are each a `NavStack`,
+and these parts are the pages inside it, not wrappers around it; leave `content` out for two
+columns.
+
 ```tsx
-import { createNavStack, NavPage, NavStack } from "@/components/ui/nav-stack";
+import { createNavStack, NavStack } from "@/components/ui/nav-stack";
 import {
   SplitView,
   SplitViewContent,
@@ -38,7 +45,6 @@ import {
 const folders = createNavStack(["folders"]);
 const notes = createNavStack(["notes"]);
 const note = createNavStack(["note"]);
-
 <SplitView
   style={{ flex: 1 }}
   columnVisibility={visibility()}
@@ -73,8 +79,6 @@ const note = createNavStack(["note"]);
 />;
 ```
 
-`sidebar`, `content` and `detail` stay props, and each one is a `NavStack`. The platform finds that stack in the slot, so these parts are the pages inside it, not wrappers around it. Leave `content` out for two columns.
-
 ## Composition
 
 Use the following composition to build a `SplitView`:
@@ -89,21 +93,13 @@ SplitView
 
 ## Examples
 
-The behavior — which columns show, the phone collapsing to one, the system's sidebar button on iOS — is NSH's [`SplitView`](https://nsh.dev/elements/split-view). This component is that view, plus the column's surface, the header a desktop draws, and the button that hides the sidebar.
-
-The columns' widths are the platform's. Panes the user resizes are [`Resizable`](./resizable).
-
 ### Three columns
-
-Each column is a stack of its own, so pushing a page in the detail leaves the sidebar and the list where they are. `SplitViewSidebar` sits on the window's frame (`surface("chrome")`): its background and its hairline toward the page. `SplitViewContent` is the page's fill with `colors.line` after it. `SplitViewDetail` has no hairline. iOS draws the columns' own edges, so the hairlines are left out there.
 
 ```tsx
 <SplitViewSidebar title="Folders">{/* rows */}</SplitViewSidebar>
 ```
 
 ### The sidebar button
-
-`SplitViewTrigger` hides the sidebar — `"detailOnly"` beside one other column, `"doubleColumn"` beside two — or shows every column (`"all"`). It does not show or hide anything itself: the app sets `columnVisibility`, the same value the split takes. The glyph stays `colors.mutedForeground`; the button is selected while the sidebar is showing. iOS draws the system's sidebar button, so leave this one out there.
 
 ```tsx
 <SplitViewContent
@@ -119,15 +115,10 @@ Each column is a stack of its own, so pushing a page in the detail leaves the si
 </SplitViewContent>
 ```
 
-`leading` and `trailing` are the header's items. On a desktop they sit in the bar; on iOS and Android they are the system header's leading and trailing buttons.
-
 ### On a phone
-
-Where the window is horizontally compact, one column shows: the first that `columnVisibility` includes. A choice that should bring the next column in front sets `"doubleColumn"`, then `"detailOnly"`. The way back is the page's — a button in `leading`, since a desktop has no system back between columns.
 
 ```tsx
 const compact = () => horizontalSizeClass() === "compact";
-
 <SplitViewDetail
   title={note()}
   leading={
@@ -142,11 +133,8 @@ const compact = () => horizontalSizeClass() === "compact";
 
 ### Controlled
 
-`columnVisibility` is the app's. `"automatic"` (the view's own starting value, when the prop is left out) shows every column except where iPadOS decides, and the sidebar where the room is compact. `"all"`, `"doubleColumn"` and `"detailOnly"` are the other values. `onColumnVisibilityChange` reports what the user or the system shows instead — the sidebar button, a swipe from the edge, going back from a column's first page on a phone: `onColumnVisibilityChange(columnVisibility, details)`, with `details.reason` `"none"` (the press is the only way it changes).
-
 ```tsx
 const visibility = signal<ColumnVisibility>("all");
-
 <SplitView
   columnVisibility={visibility()}
   onColumnVisibilityChange={(columnVisibility) => visibility.set(columnVisibility)}
@@ -178,6 +166,13 @@ const visibility = signal<ColumnVisibility>("all");
 
 <!-- /api -->
 
+`columnVisibility` is the app's: `"automatic"`, the view's own value when the prop is left out,
+shows every column except where iPadOS decides. Where the window is horizontally compact one column
+shows, the first `columnVisibility` includes, and the way back is a button in the page's `leading`,
+since a desktop has no system back between columns. A choice that brings the next column in front
+sets `"doubleColumn"`, then `"detailOnly"`. `details.reason` is always `"none"`: the app's own
+press is the only way it changes, and a `SplitViewTrigger` reports its press there too.
+
 ### SplitViewColumn
 
 <!-- api:SplitViewColumn -->
@@ -188,6 +183,12 @@ const visibility = signal<ColumnVisibility>("all");
 | `trailing` | `JSX.Element` |         |
 
 <!-- /api -->
+
+`leading` and `trailing` sit in the bar on a desktop; on iOS and Android they are the system
+header's own buttons. Each column is a stack of its own, so pushing a page in the detail leaves the
+sidebar and the content where they are. The sidebar wears the frame's chrome surface and the
+content the page's fill, each with a hairline in `colors.line` after it, and the detail has none of
+its own; iOS draws the columns' edges itself, so no hairline shows there.
 
 ### SplitViewHeader
 
@@ -202,6 +203,9 @@ const visibility = signal<ColumnVisibility>("all");
 
 <!-- /api -->
 
+iOS and Android show the system header, which takes the page's `title`, `leading` and `trailing`
+itself, so a column page does not draw this bar there.
+
 ### SplitViewTrigger
 
 <!-- api:SplitViewTrigger -->
@@ -215,4 +219,7 @@ const visibility = signal<ColumnVisibility>("all");
 
 <!-- /api -->
 
-`style` on the view, a column page, the header and the sidebar button goes over the look each one wears.
+It changes nothing itself: the app sets `columnVisibility` from `onColumnVisibilityChange`, the
+same value the split takes. iOS draws the system's sidebar button, so leave this one out there;
+`accessibilityLabel` defaults to "Hide the sidebar" or "Show the sidebar". The button is selected
+while the sidebar shows, and its glyph stays `colors.mutedForeground` either way.

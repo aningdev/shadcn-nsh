@@ -33,7 +33,9 @@ import { Toggle, ToggleGroup } from "@/components/ui/toggle";
 </Toggle>
 ```
 
-Where `nsh/mobile` haptics are available, a user change plays the platform's selection feedback; a value the app sets never does.
+A toggle is a button that stays pressed while a mode is on; a [Button](/docs/components/button)
+acts once. A user change plays the platform's selection feedback where haptics are available; a
+value the app sets does not.
 
 ## Composition
 
@@ -63,17 +65,7 @@ ToggleGroup
 <Toggle size="lg">Large</Toggle>
 ```
 
-A size is a step of the theme's own scales: its `side` the three heights (`dimension.size.height`),
-its `icon` the three icons (`dimension.icon`), its label the `detail`, `body` and `label` type roles.
-The NSH Gallery theme's heights are 24 / 28 / 32 points with a pointer and 32 / 40 / 48 on a touch
-screen, where a hit slop makes the target 44 points.
-
 ### Disabled
-
-`disabled` on a `Toggle` locks that one. `disabled` on a `ToggleGroup` locks every toggle in it —
-the base bar hands its lock down, so no child needs its own `disabled`. A disabled toggle takes no
-press, leaves the arrow keys' walk and reads as disabled to screen readers; it dims to 50%
-(`disabledStyle`).
 
 ```tsx
 <Toggle disabled>Bold</Toggle>
@@ -84,8 +76,6 @@ press, leaves the arrow keys' walk and reads as disabled to screen readers; it d
 ```
 
 ### Group
-
-A group is one toolbar for screen readers: one stop of the keyboard focus, arrow keys between its toggles. The default wears the inset track.
 
 ```tsx
 <ToggleGroup>
@@ -115,11 +105,7 @@ import { Toolbar } from "@/components/ui/toolbar";
 </Toolbar>;
 ```
 
-`inset={false}` skips the track when a parent `Toolbar` already wears it.
-
 ### Chips
-
-A row of single-select capsules is a recipe, not a part. shadcn/ui has no capsule axis on `ToggleGroup`; where it wants one it puts `rounded-full` on the items. Here the same call-site `style` does it: `inset={false}` drops the track, `gap` spaces the chips, and `borderRadius: 999` makes the capsule. A capsule is geometry, not a theme role (`shape.control` is the corner of a badge), so the radius is the full one. The base group holds no value: the app presses the chip asked for and keeps the chosen one pressed. For a row that scrolls, put the group in a horizontal `Scroll`.
 
 ```tsx
 <ToggleGroup inset={false} style={{ gap: 8, flexWrap: "wrap", maxWidth: "100%" }}>
@@ -145,28 +131,25 @@ A row of single-select capsules is a recipe, not a part. shadcn/ui has no capsul
 
 ### Icon
 
-`icon` draws the toggle's glyph before its label: `toggleGlyph`'s size, in the label's color while
-pressed and `mutedForeground`'s while not, for a lucide `IconNode` or an image source (a set's SVG
-`data:` URI). With a string child the row is icon then label, and `text` is already on; with no
-child the toggle is square, and `accessibilityLabel` names it. The terminal draws no icon: an
-icon-only toggle shows its `accessibilityLabel` there instead.
-
 ```tsx
 <Toggle pressed={pinned()} icon={Pin} onPressedChange={(pressed) => pinned.set(pressed)}>
   Pin
 </Toggle>
-<Toggle pressed={bold()} icon={Bold} accessibilityLabel="Bold" onPressedChange={(pressed) => bold.set(pressed)} />
+<Toggle
+  pressed={bold()}
+  icon={Bold}
+  accessibilityLabel="Bold"
+  onPressedChange={(pressed) => bold.set(pressed)}
+/>
 ```
-
-### Names for screen readers
-
-A string child is the toggle's name for screen readers, and `accessibilityLabel` wins when it should differ from the visible label. An `icon` is not a name: an icon-only toggle needs `accessibilityLabel`. Children drawn as given are named by the texts inside them.
 
 ## API
 
-Every prop of [`nsh/base` Toggle](https://nsh.dev/elements/toggle) besides `onChange`, and every prop of ToggleGroup, passes through. `style`, `hoverStyle`, `activeStyle`, `focusVisibleStyle`, `pressedStyle` and `disabledStyle` go over the look's.
-
-`Toggle` and `ToggleGroup` are controlled only (nsh/base): there is no `defaultPressed`, so the app owns `pressed` and passes back what `onPressedChange(pressed, details)` reports; `details.reason` says why.
+Every prop of [`nsh/base` Toggle](https://nsh.dev/elements/toggle) besides `onChange`, and every
+prop of ToggleGroup, passes through. Both are controlled only: there is no `defaultPressed`, so the
+app owns `pressed` and passes back what `onPressedChange(pressed, details)` reports. `details.reason`
+is `"none"`, and `style`, `hoverStyle`, `activeStyle`, `focusVisibleStyle`, `pressedStyle` and
+`disabledStyle` go over the look's.
 
 | Part          | Props                                                                                                                                | Description                                                              |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
@@ -188,6 +171,23 @@ Every prop of [`nsh/base` Toggle](https://nsh.dev/elements/toggle) besides `onCh
 
 <!-- /api -->
 
+With a string child the label is also the toggle's name for screen readers; `accessibilityLabel`
+wins when it should differ, and an icon-only toggle needs it. With no child the toggle is square;
+`text` gives a label drawn as children the padded row. `toggleLabel` and `toggleGlyph` give that
+label and glyph to an icon or text you draw yourself; `toggleSizes` holds the side, icon and label a
+size reads.
+
+A size is a step of the theme's scales: its side the three control heights — 24 / 28 / 32 points
+with a pointer and 32 / 40 / 48 on a touch screen, where a hit slop makes the target 44 — its icon
+the theme's icon steps, its label the `detail`, `body` and `label` type roles. The ground, the
+label's ink and its weight are the toggle's classes (`aria-pressed:` while on), which a label or an
+icon drawn inside inherits, so an app's `class` overrides them: `text-brand` in both states,
+`aria-pressed:text-brand` only while pressed. `icon` draws the glyph before a string label, in the
+label's ink while pressed and muted while off; the terminal draws no icon, so an icon-only toggle
+shows its `accessibilityLabel` there. A disabled toggle takes no press or press feedback, dims to
+the theme's disabled opacity (50% in the NSH Gallery theme) where the theme keeps its face, and
+screen readers say it is dimmed.
+
 ### ToggleGroup
 
 <!-- api:ToggleGroup -->
@@ -199,11 +199,9 @@ Every prop of [`nsh/base` Toggle](https://nsh.dev/elements/toggle) besides `onCh
 
 <!-- /api -->
 
-`toggleLabel` and `toggleGlyph` are the label and glyph of a toggle of the same options, for text and
-an icon you draw yourself (`<Icon {...toggleGlyph(pressed)} />`). The label's type is all `toggleLabel`
-sets: its ink and weight are the toggle's own, classes the label inherits, so `<Toggle class="text-brand">`
-restyles it in both states and `<Toggle class="aria-pressed:text-brand">` only while pressed. `toggleSizes` is the table a size
-reads — `side`, `icon` and `text` from the theme's height, icon and type scales, its `pad` the
-toggle's own (compact with a pointer, roomier on a touch screen) — and stays exported for a
-container that measures its own tools (`Toolbar` budgets its folding by the default side). The look
-itself is private: `Toggle` wears it.
+A group is one keyboard stop, with the arrow keys between its toggles, and it holds no value: the
+app keeps the pressed one. `inset={false}` drops the track inside a `Toolbar` that already has one.
+`disabled` on the group disables every toggle in it, and a `Field`'s `disabled` does the same. A row
+of single-select capsules is a call site, not a part: `inset={false}`, a `gap` and
+`borderRadius: 999` in each item's `style`, in a horizontal `Scroll` where the row does not fit; the
+track's classes are the group's, so an app's `class` recolours it.

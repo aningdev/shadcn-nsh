@@ -31,11 +31,12 @@ import { DataTable } from "@/components/ui/data-table";
 <DataTable columns={columns} data={rows} stripe />
 ```
 
+A table that fills and scrolls in the box it is given, with sortable, resizable columns. For a card
+of bordered rows, use [Table](/docs/components/table).
+
 ## Examples
 
 ### Columns
-
-`width`, `align` and `sortable` are per column.
 
 ```tsx
 const columns: DataTableColumn[] = [
@@ -53,8 +54,6 @@ const columns: DataTableColumn[] = [
 
 ### A fixed body
 
-The table fills and scrolls in the box it is given.
-
 ```tsx
 <View style={{ height: 200 }}>
   <DataTable columns={columns} data={people} style={{ flex: 1 }} />
@@ -63,21 +62,11 @@ The table fills and scrolls in the box it is given.
 
 ### Fit padding
 
-A column fitted to its content takes `fitPadding` for the room the drawing adds beside the text: a
-column of this look sets **16** — 8 points before a cell's text, 4 after it, and the 4-point gap
-before a header's sort button.
-
 ```tsx
 columns.map((column) => ({ ...column, fitPadding: 16 }));
 ```
 
 ### Fixed columns
-
-`fixed: true` pins a column at the leading edge (`"left"` and `"right"` say which edge) while the
-rest scroll horizontally under it. Fixed columns lead the row, take their width from `width`
-(content cannot set it) and keep their place in the header too; the seam between a pinned column
-and the scrolling body takes the border tone. Give the table more columns than fit the box to see
-it work.
 
 ```tsx
 const columns: DataTableColumn[] = [
@@ -97,12 +86,6 @@ const columns: DataTableColumn[] = [
 ```
 
 ### Selecting
-
-Rows select by default; `columnSelectable` lets titles select columns and `cellSelectable` lets
-cells select. `onSelectionChange(selection, details)` reports the `{ row, column }` selection (both
-zero-based; `details.reason` `"none"`), and
-`selection` sets it back — a controlled selection, so what stays selected is the app's call. A
-selection of a kind that does not select is cleared.
 
 ```tsx
 const mode = signal<"row" | "cell" | "column">("row");
@@ -125,11 +108,11 @@ const setMode = (next: "row" | "cell" | "column") => {
 />;
 ```
 
-A selection of several is the app's too: set `selectOnModifierPress={false}`, keep your own range or
-set in `onRowPress` / `onColumnPress` (each reports Shift, Control, Option and the clicks), and paint
-it with `rowClasses`, `cellClasses` or the columns' `headerClass` / `cellClass`.
-
 ## API
+
+Every prop of [`nsh/base` DataTable](https://nsh.dev/elements/data-table) passes through, and
+`classes` goes over the table look. `width`, `align`, `sortable`, `fixed` and `fitPadding` are per
+column.
 
 | Part        | Props                                                          | Description                             |
 | ----------- | -------------------------------------------------------------- | --------------------------------------- |
@@ -145,4 +128,14 @@ it with `rowClasses`, `cellClasses` or the columns' `headerClass` / `cellClass`.
 
 <!-- /api -->
 
-Wears the library's table look. Every prop of [`nsh/base` DataTable](https://nsh.dev/elements/data-table) passes through.
+Rows and column titles select by default, `cellSelectable` adds cells, and `selection` sets a
+selection back, so what stays selected is the app's call; a selection of a kind that does not select
+is cleared. `onSelectionChange` reports `{ row, column }`, both zero-based, and `reason: "none"`.
+`selectOnModifierPress={false}` leaves ranges and sets to the app, reported by `onRowPress` and
+`onColumnPress` — each with the clicks and whether Shift, Control, Alt or the platform key was held
+— and painted with `rowClasses`, `cellClasses` or a column's `headerClass` and `cellClass`.
+`fixed: true` pins a column — `"left"` and `"right"` name the edge — at its `width` while the rest
+scrolls under it: fixed columns lead the row, keep their order in the header too, and the seam
+between them and the scrolling body takes the border tone (`classes.fixedEdge`). `fitPadding` is the
+room the look adds beside the text: 8 points either side of a cell, so 16 fits a
+plain column, while a header adds 8 before its title and 4 before its sort button.

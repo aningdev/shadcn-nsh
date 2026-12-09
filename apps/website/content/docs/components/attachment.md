@@ -56,6 +56,8 @@ The examples draw icons with `Icon` from `lib/ui/icons`; see [Icons](../icons) f
 </Attachment>
 ```
 
+An attachment carries one file beside or under a [Message](/docs/components/message): its media, its name, how it is doing, and what can be done to it. Several files from one turn are an `AttachmentGroup`.
+
 ## Composition
 
 Use the following composition to build an `Attachment`:
@@ -75,17 +77,34 @@ Attachment
 
 ### Size
 
-`size` is `default` (40-point media, the body's type), `sm` (32, the note's) or `xs` (28, the
-note's, in a chip's corners).
+```tsx
+<Attachment size="default">
+  <AttachmentMedia>
+    <Icon icon={FileText} size={attachmentGlyph("default", "horizontal")} tint={ui().muted} />
+  </AttachmentMedia>
+  <AttachmentContent>
+    <AttachmentTitle>changelog.md</AttachmentTitle>
+    <AttachmentDescription>8 KB</AttachmentDescription>
+  </AttachmentContent>
+</Attachment>
+```
 
 ```tsx
 <Attachment size="sm">
   <AttachmentMedia>
-    <Icon
-      icon={FileText}
-      size={attachmentGlyph("sm", "horizontal")}
-      tint={colors.mutedForeground}
-    />
+    <Icon icon={FileText} size={attachmentGlyph("sm", "horizontal")} tint={ui().muted} />
+  </AttachmentMedia>
+  <AttachmentContent>
+    <AttachmentTitle>changelog.md</AttachmentTitle>
+    <AttachmentDescription>8 KB</AttachmentDescription>
+  </AttachmentContent>
+</Attachment>
+```
+
+```tsx
+<Attachment size="xs">
+  <AttachmentMedia>
+    <Icon icon={FileText} size={attachmentGlyph("xs", "horizontal")} tint={ui().muted} />
   </AttachmentMedia>
   <AttachmentContent>
     <AttachmentTitle>changelog.md</AttachmentTitle>
@@ -96,14 +115,22 @@ note's, in a chip's corners).
 
 ### States
 
-`state` says how the attachment is doing: `idle` (not sent yet, its edge dashed), `uploading`,
-`processing`, `done`, and `error` (the danger tone through the frame, the media and the
-description). Put a `Spinner` in the media while it travels.
+```tsx
+<Attachment state="idle">
+  <AttachmentMedia>
+    <Icon icon={FileText} size={attachmentGlyph("default", "horizontal")} tint={ui().muted} />
+  </AttachmentMedia>
+  <AttachmentContent>
+    <AttachmentTitle>notes.md</AttachmentTitle>
+    <AttachmentDescription>Waiting to send</AttachmentDescription>
+  </AttachmentContent>
+</Attachment>
+```
 
 ```tsx
 <Attachment state="uploading">
   <AttachmentMedia>
-    <Spinner size="default" tint={colors.mutedForeground} />
+    <Spinner diameter={attachmentGlyph("default", "horizontal")} tint={ui().muted} />
   </AttachmentMedia>
   <AttachmentContent>
     <AttachmentTitle>registry.zip</AttachmentTitle>
@@ -112,60 +139,72 @@ description). Put a `Spinner` in the media while it travels.
 </Attachment>
 ```
 
-### Pictures
-
-`orientation="vertical"` puts the media above the text, 120 points wide, for a strip of pictures.
-`AttachmentMedia` takes a picture drawn inside it: give it `variant="image"` and it fades the media
-until the attachment is done or idle.
-
 ```tsx
-<Attachment orientation="vertical">
-  <AttachmentMedia variant="image">
-    <Image src={shot} style={{ width: "100%", height: "100%" }} />
+<Attachment state="error">
+  <AttachmentMedia>
+    <Icon icon={FileText} size={attachmentGlyph("default", "horizontal")} tint={ui().danger} />
   </AttachmentMedia>
   <AttachmentContent>
-    <AttachmentTitle>dark mode.png</AttachmentTitle>
-    <AttachmentDescription>PNG · 840 KB</AttachmentDescription>
+    <AttachmentTitle>build.log</AttachmentTitle>
+    <AttachmentDescription>Upload failed</AttachmentDescription>
   </AttachmentContent>
+  <AttachmentActions>
+    <AttachmentAction accessibilityLabel="Retry" onPress={retry}>
+      Retry
+    </AttachmentAction>
+  </AttachmentActions>
 </Attachment>
 ```
 
-### Actions
+### Pictures
 
-`AttachmentActions` holds what can be done to the file — a remove, a retry — beside the text, or
-in the corner of a vertical attachment. `AttachmentAction` is this library's `Button`, ghost and
-small, for a labeled action such as Retry. Remove is an `IconButton` in that row; there is no `onRemove`. Give the icon button a square `style` (`width` and
-`height` 28) so it sits in the chip; the ghost button's own padding reads as a separate pill.
+```tsx
+<AttachmentGroup>
+  <Attachment orientation="vertical">
+    <AttachmentMedia variant="image">
+      <Icon icon={FileImage} size={attachmentGlyph("default", "vertical")} tint={ui().muted} />
+    </AttachmentMedia>
+    <AttachmentContent>
+      <AttachmentTitle>dark mode.png</AttachmentTitle>
+      <AttachmentDescription>PNG · 840 KB</AttachmentDescription>
+    </AttachmentContent>
+    <AttachmentActions>
+      <IconButton variant="ghost" size="sm" accessibilityLabel="Remove dark mode.png" icon={X} />
+    </AttachmentActions>
+  </Attachment>
+</AttachmentGroup>
+```
+
+### Actions
 
 ```tsx
 <AttachmentActions>
   <AttachmentAction accessibilityLabel="Retry" onPress={retry}>
     Retry
   </AttachmentAction>
-  <IconButton variant="ghost" size="sm" accessibilityLabel="Remove" onPress={remove}>
-    <Icon icon={X} {...iconButtonGlyph({ variant: "ghost", size: "sm" })} />
-  </IconButton>
+  <IconButton variant="ghost" size="sm" accessibilityLabel="Remove" onPress={remove} icon={X} />
 </AttachmentActions>
 ```
 
 ### A frame that opens
 
-`AttachmentTrigger` is a pressable over the whole frame, above the media and below the actions:
-pressing the file opens it, and under the pointer it shows its own wash. Name it for screen readers.
-
 ```tsx
 <Attachment>
-  <AttachmentMedia>…</AttachmentMedia>
-  <AttachmentContent>…</AttachmentContent>
+  <AttachmentMedia>
+    <Icon icon={FileText} size={attachmentGlyph("default", "horizontal")} tint={ui().muted} />
+  </AttachmentMedia>
+  <AttachmentContent>
+    <AttachmentTitle>README.md</AttachmentTitle>
+    <AttachmentDescription>Open the file</AttachmentDescription>
+  </AttachmentContent>
+  <AttachmentActions>
+    <IconButton variant="ghost" size="sm" accessibilityLabel="Retry" onPress={retry} icon={X} />
+  </AttachmentActions>
   <AttachmentTrigger accessibilityLabel="Open README.md" onPress={open} />
 </Attachment>
 ```
 
 ### Group
-
-`AttachmentGroup` is a row of attachments 12 points apart that scrolls sideways when they do not
-fit — the files under a message, the pictures in a composer. The row takes the platform's own feel:
-no snapping, and no scrollbar.
 
 ```tsx
 <AttachmentGroup>
@@ -176,11 +215,7 @@ no snapping, and no scrollbar.
 
 ## API
 
-Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on every part;
-`AttachmentAction` takes this library's [`Button`](https://nsh.dev/elements/button) props,
-`AttachmentTrigger` the view's (`onPress`, `accessibilityLabel`, `disabled`, …), and
-`AttachmentTitle`/`AttachmentDescription` the text's. A title or a description is one line,
-truncated.
+Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on every part; `AttachmentAction` takes this library's [`Button`](https://nsh.dev/elements/button) props, `AttachmentTitle` and `AttachmentDescription` the text's. `attachmentGlyph(size, orientation)` is exported for a glyph the app draws itself.
 
 | Part                    | Props                          | Description                                                                            |
 | ----------------------- | ------------------------------ | -------------------------------------------------------------------------------------- |
@@ -206,6 +241,8 @@ truncated.
 
 <!-- /api -->
 
+`state` says how the file is doing: `idle` draws its edge dashed, and `error` puts the frame, the media and the description in the danger tone. `size` is `default`, with a 40-point media, `sm` with 32, `xs` with 28 in a chip's corners; the frame is at least 160 points wide at `default`. `orientation="vertical"` puts the media above the text in a 120-point tile, with the actions in its corner.
+
 ### AttachmentMedia
 
 <!-- api:AttachmentMedia -->
@@ -215,6 +252,8 @@ truncated.
 | `variant` | `"icon" \| "image"` | `"icon"` |
 
 <!-- /api -->
+
+Give it `variant="image"` for a picture, which fades until the attachment is `done` or `idle`. The frame always pads as if it holds text, so a media on its own sits in that padding.
 
 ### AttachmentTitle
 
@@ -236,15 +275,16 @@ truncated.
 
 <!-- /api -->
 
-| Prop          | On                | Type                                                         | Default      |
-| ------------- | ----------------- | ------------------------------------------------------------ | ------------ |
-| `state`       | `Attachment`      | `"idle" \| "uploading" \| "processing" \| "error" \| "done"` | `done`       |
-| `size`        | `Attachment`      | `"default" \| "sm" \| "xs"`                                  | `default`    |
-| `orientation` | `Attachment`      | `"horizontal" \| "vertical"`                                 | `horizontal` |
-| `variant`     | `AttachmentMedia` | `"icon" \| "image"`                                          | `icon`       |
+A title and a description each take a string and keep to one line, truncated.
 
-The frame is as wide as what it holds (`default` 160 points wide at least, 120 when vertical), in
-the card's fill with a hairline edge and the card's corners (`inset`'s at `xs`), 10 / 8 / 6 points
-in from its edge and 8 / 6 / 4 above and below; the title is medium in the page's ink and the
-description the note's size in the muted ink. The frame always pads as if it holds text, so a
-media on its own sits in that padding. `attachmentGlyph(size, orientation)` is exported for a glyph an app draws itself.
+### AttachmentActions
+
+`AttachmentActions` holds what can be done to the file, beside the text or in the corner of a vertical tile. There is no `onRemove`: a Remove is an `IconButton` among the actions, and a labelled one such as Retry is an `AttachmentAction`.
+
+### AttachmentTrigger
+
+It is a pressable over the whole frame, above the media and below the actions, so pressing the file opens it. It is announced as a `button` named by `accessibilityLabel`, with the theme's hover wash and focus ring; there is no `asChild`.
+
+### AttachmentGroup
+
+It is a row 12 points apart that scrolls sideways when the files do not fit, with no snapping and no scrollbar.

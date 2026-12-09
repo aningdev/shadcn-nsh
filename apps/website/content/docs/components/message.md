@@ -23,6 +23,9 @@ import { Message } from "shadcn-nsh/message";
 
 ## Usage
 
+One row of a conversation — the avatar, who sent it, the turn, and what is under it; the turn's
+own look is [`Bubble`](/docs/components/bubble).
+
 ```tsx
 import { Bot } from "lucide";
 
@@ -32,11 +35,9 @@ import { Icon } from "@/lib/ui/icons";
 import { colors } from "@/lib/ui/theme";
 ```
 
-The examples draw icons with `Icon` from `lib/ui/icons`; see [Icons](../icons) for adding it and picking a size and color.
-
 ```tsx
 <Message>
-  <MessageAvatar name="Oliver Reed" />
+  <MessageAvatar name="Olivia" />
   <MessageContent>
     <Bubble variant="muted">
       <BubbleContent>How can I help you today?</BubbleContent>
@@ -65,13 +66,9 @@ MessageGroup
 
 ### Alignment
 
-`align="end"` mirrors the row for what you sent: the avatar moves to the end and the column with
-it, so the bubbles inside follow the message — a `Bubble` takes its place from the column unless
-you give it an `align` of its own.
-
 ```tsx
 <Message align="end">
-  <MessageAvatar name="Mia Chen" />
+  <MessageAvatar name="Ada" />
   <MessageContent>
     <Bubble variant="default">
       <BubbleContent>Deploying to prod real quick.</BubbleContent>
@@ -82,13 +79,9 @@ you give it an `align` of its own.
 
 ### Avatar
 
-`MessageAvatar` is 32 points round (36 on a touch screen), at the bottom of the row. With no
-`children` it is this library's `Avatar`: `name` gives it initials on an identity hue, `src` a
-picture. An avatar with neither keeps the muted circle that holds the row's alignment.
-
 ```tsx
 <Message>
-  <MessageAvatar name="Jason Lee" />
+  <MessageAvatar name="Noah" />
   <MessageContent>
     <Bubble variant="muted">
       <BubbleContent>The build failed during dependency installation.</BubbleContent>
@@ -96,10 +89,6 @@ picture. An avatar with neither keeps the muted circle that holds the row's alig
   </MessageContent>
 </Message>
 ```
-
-Give it `children` and it is that same circle as a muted slot — a bot's glyph, or an `Avatar` of
-your own — centered and clipped to the round. `name` and `src` are not used then. The glyph here
-is 16 points, in the muted ink.
 
 ```tsx
 <Message>
@@ -116,9 +105,6 @@ is 16 points, in the muted ink.
 
 ### Group
 
-`MessageGroup` stacks messages from one sender 8 points apart. Render an empty `MessageAvatar` on
-the earlier ones to keep them aligned with the avatar on the last.
-
 ```tsx
 <MessageGroup>
   <Message>
@@ -131,7 +117,7 @@ the earlier ones to keep them aligned with the avatar on the last.
     </MessageContent>
   </Message>
   <Message>
-    <MessageAvatar name="Oliver Reed" />
+    <MessageAvatar name="Olivia" />
     <MessageContent>
       <Bubble variant="muted">
         <BubbleContent>They now live under the UI registry.</BubbleContent>
@@ -143,13 +129,9 @@ the earlier ones to keep them aligned with the avatar on the last.
 
 ### Header and footer
 
-`MessageHeader` names the sender above the turn, at the start of the row; `MessageFooter` carries
-what is under it — a delivery status — on the message's side. A string child is drawn in the look's
-type.
-
 ```tsx
 <Message align="end">
-  <MessageAvatar name="Mia Chen" />
+  <MessageAvatar name="Ada" />
   <MessageContent>
     <Bubble variant="default">
       <BubbleContent>It's a one-line change.</BubbleContent>
@@ -161,16 +143,6 @@ type.
 
 ### A reply that is still arriving
 
-A reply arrives a few characters at a time. While it does, `TextView` takes
-`options={{ streaming: true }}` and `streamingCaret` — `true` draws the library's brand-colored
-block that pulses — where the next word will land. Before the first word there is no text to hang
-the caret on, so draw `TextViewCaret` alone in a line as tall as the reply's text and leave the
-view out.
-
-Stopping is the app's: it keeps the words already received, replaces the `Assistant` name in the
-header with `Stopped` (a warn `Badge`) and adds a faint row saying what happened. `Resume` streams
-the rest through the same signals.
-
 ```tsx
 <Message>
   <MessageAvatar accessibilityLabel="Assistant">
@@ -179,7 +151,7 @@ the rest through the same signals.
   <MessageContent>
     <If when={phase() === "stopped"} else={<MessageHeader>Assistant</MessageHeader>}>
       <MessageHeader>
-        <Badge tone="warn" size="sm">
+        <Badge tone="warning" size="sm">
           Stopped
         </Badge>
       </MessageHeader>
@@ -223,14 +195,9 @@ the rest through the same signals.
 
 ### A failed turn
 
-A turn that fails leaves two marks. The sent turn keeps its place, with a `Spinner` and
-`Waiting for a connection` in its footer while the app retries. The assistant's turn holds a
-destructive `Alert`: an `AlertCircle`, `AlertTitle` naming the failure, and an `AlertDescription`
-whose `Retry` button asks for the turn again.
-
 ```tsx
 <Message align="end">
-  <MessageAvatar name="Mia Chen" />
+  <MessageAvatar name="Ada" />
   <MessageContent>
     <Bubble variant="default">
       <BubbleContent>Run the migration on staging.</BubbleContent>
@@ -276,11 +243,6 @@ whose `Retry` button asks for the turn again.
 ```
 
 ### Rating a reply
-
-What a reply carries under it is the app's: a copy that flips to a check for a moment, and two
-thumbs. `IconButton` takes `selected`, so a pressed thumb shows the brand ink and reports
-`accessibilityState={{ selected: true }}`; the rating itself is only the app's state until the app
-sends it.
 
 ```tsx
 const copied = signal(false);
@@ -334,8 +296,6 @@ const copy = () => {
 
 ### Actions
 
-Anything else in `MessageFooter` is drawn as given: a row of `IconButton`s, a retry, an error.
-
 ```tsx
 <MessageFooter>
   <IconButton variant="ghost" size="sm" accessibilityLabel="Copy" onPress={copy}>
@@ -349,13 +309,16 @@ Anything else in `MessageFooter` is drawn as given: a row of `IconButton`s, a re
 
 ## API
 
-Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `MessageGroup`,
-`Message` and `MessageContent` (`role`, `accessibilityLabel`, `style`, …). With no `children`,
-`MessageAvatar` is this library's [`Avatar`](https://nsh.dev/elements/avatar): `name`, `src`,
-`fallback`, `onStatusChange` and the rest of its props pass through. With `children` it renders a
-`View` (`style`, `accessibilityLabel` and the other host props still pass through; `name`, `src`
-and the image props are not used). A string child of `MessageFooter` and of `MessageHeader` is
-drawn as [`nsh` Text](https://nsh.dev/elements/text).
+Every `nsh` View prop passes through on `MessageGroup`, `Message` and `MessageContent`. With no
+`children` `MessageAvatar` is this library's [`Avatar`](https://nsh.dev/elements/avatar) and takes
+its props; with `children` it is a round `View` holding them, and `name`, `src` and the image props
+are not used. `MessageGroup` is a column 8 points apart — an empty `MessageAvatar` on the earlier
+ones keeps the group aligned — and a string child of `MessageHeader` or `MessageFooter` is drawn as
+[`nsh` Text](https://nsh.dev/elements/text). A reply that streams is a `TextView` with
+`options={{ streaming: true }}`, which draws again only the blocks that changed, and
+`streamingCaret` — `true` for the library's pulsing brand block (the `-caret` test id under the
+view's), an element for the app's own; before the first word there is no text to hang it on, so
+`TextViewCaret` is drawn alone in a line.
 
 | Part             | Props                     | Description                                                                |
 | ---------------- | ------------------------- | -------------------------------------------------------------------------- |
@@ -377,8 +340,11 @@ drawn as [`nsh` Text](https://nsh.dev/elements/text).
 <!-- /api -->
 
 A turn's words belong to its `BubbleContent` (or to whatever the app puts in `MessageContent`);
-the header above it and the footer under it are metadata — who sent it, when, what became of it —
-and stay out of the selection. `MessageAvatar` is an image and does not join it either.
+the header above it and the footer under it are metadata and stay out of the selection.
+`align="end"` reverses the row — the avatar to the end, the content column with it — and the column
+puts what it holds at that end, so the bubbles follow the message; it spaces them 10 points apart,
+and the header and the footer sit 12 points in from the turn's edge, in the theme's `detail` type
+(12 with a pointer, 13 on a touch screen) and its label weight, in the muted ink.
 
 ### MessageAvatar
 
@@ -389,6 +355,10 @@ and stay out of the selection. `MessageAvatar` is an image and does not join it 
 | `children` | `JSX.Element` |         |
 
 <!-- /api -->
+
+With no `children` it is 32 points round (36 on a touch screen) and sits at the bottom of the row;
+`name` gives it initials on the identity hue and `src` a picture, and with neither it keeps the
+muted circle that holds the row's alignment.
 
 ### MessageHeader
 
@@ -410,15 +380,5 @@ and stay out of the selection. `MessageAvatar` is an image and does not join it 
 
 <!-- /api -->
 
-| Prop       | On              | Type                    | Default |
-| ---------- | --------------- | ----------------------- | ------- |
-| `align`    | `Message`       | `"start" \| "end"`      | `start` |
-| `name`     | `MessageAvatar` | `string`                |         |
-| `src`      | `MessageAvatar` | `string`                |         |
-| `children` | `MessageAvatar` | `JSX.Element`           |         |
-| `children` | `MessageHeader` | `string \| JSX.Element` |         |
-| `children` | `MessageFooter` | `string \| JSX.Element` |         |
-
-The row is its avatar and its content 8 points apart, the content a column 10 points apart in the
-body's size; the header and the footer are small (12 with a pointer, 13 on a touch screen), medium
-and in the muted ink, 12 points in from the turn's edge.
+An `IconButton` with `selected` takes the theme's selected ink and tells screen readers it is
+selected, so a pressed thumb needs no state of its own.

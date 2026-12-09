@@ -31,6 +31,8 @@ import { Kbd, KbdGroup } from "@/components/ui/kbd";
 <Kbd>⌘</Kbd>
 ```
 
+A key of a shortcut, or `KbdGroup` for the keys of one shortcut in a row.
+
 ## Composition
 
 Use the following composition to build a `Kbd`:
@@ -47,9 +49,6 @@ KbdGroup
 
 ### A group of keys
 
-`KbdGroup` puts keys side by side, a small gap apart; `Kbd` is one cap — a modifier, a letter, a
-word (`Esc`, `Ctrl`).
-
 ```tsx
 <KbdGroup>
   <Kbd>⌘</Kbd>
@@ -60,9 +59,6 @@ word (`Esc`, `Ctrl`).
 ```
 
 ### In a sentence
-
-A cap is a view, not a span of a paragraph: in running text the sentence is a row of `Text` and
-`KbdGroup`, wrapping together.
 
 ```tsx
 <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6 }}>
@@ -77,26 +73,14 @@ A cap is a view, not a span of a paragraph: in running text the sentence is a ro
 
 ### Beside a button's label
 
-A key cap in a button says what its shortcut is; the label is the button's own type
-(`buttonLabel`), the caps are the keys.
-
 ```tsx
 <Button variant="secondary">
-  <Text style={buttonLabel()}>Search</Text>
+  Search
   <KbdGroup>
     <Kbd>⌘</Kbd>
     <Kbd>K</Kbd>
   </KbdGroup>
 </Button>
-```
-
-### The terminal
-
-A terminal draws no cap: a key is its name in the monospaced face, one Cell row high, with no fill
-and no edge.
-
-```tsx
-<Kbd>Esc</Kbd>
 ```
 
 ## API
@@ -118,6 +102,12 @@ and no edge.
 
 Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on both parts (`style`, `accessibilityLabel`, …); `style` goes over the look's.
 
-A `Kbd` is one line high with a minimum width (20 points with a pointer, one Cell row in the
-terminal), a hairline edge and the `muted` fill; its name is small type in the muted ink. There is
-no axis. A key is one cap; a group is those caps in a row.
+A key's name is a string; anything else, an icon, is drawn as given.
+
+A cap stands one line high — 20 points with a pointer, one Cell row in a terminal — and at least
+20 points wide, with the theme's control corners, a hairline edge and the muted fill; its name is
+12 points, medium, in the muted ink, and a group puts keys 4 points apart. A terminal draws no
+cap: the key is its name in the monospaced face, with no fill and no edge.
+
+A cap is a view, not a span of a paragraph: in running text a `Text` and a `KbdGroup` sit in a
+wrapping row.

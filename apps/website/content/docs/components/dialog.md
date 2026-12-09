@@ -52,6 +52,9 @@ import {
 </Dialog>
 ```
 
+A card over a dimmed backdrop, opened by a trigger button. For a panel that slides in from an edge
+of the screen, use [Sheet](/docs/components/sheet).
+
 ## Composition
 
 Use the following composition to build a `Dialog`:
@@ -70,15 +73,11 @@ Dialog
 
 ### Width
 
-The card is 360 points with a pointer and 320 on a touch screen; `width` sets another, never past 90% of the window.
-
 ```tsx
 <DialogContent width={480}>…</DialogContent>
 ```
 
 ### Motion
-
-`animation` is `fade` (the card's default), `slide`, or `none`.
 
 ```tsx
 <DialogContent animation="slide">…</DialogContent>
@@ -86,15 +85,11 @@ The card is 360 points with a pointer and 320 on a touch screen; `width` sets an
 
 ### Presentation
 
-`presentation` hands the dialog to the system: `fullScreen` comes up over the window, `pageSheet` and `formSheet` come up as the system's sheet, with what is behind them still in sight (iOS). The system draws the card there — its edge, its radius, its shadow, its place and its height — so the content wears no card, and the app's `class` and `style` start from a page (`dialogPage`) instead. Desktops and the web ignore `presentation`: there the card stands.
-
 ```tsx
 <DialogContent presentation="fullScreen">…</DialogContent>
 ```
 
 ### Scrolling
-
-The card is never taller than the window holds inside the safe areas, 24 points clear of either edge, and its body scrolls under that cap. `DialogFooter` is drawn under the scrolling body, so the actions stay put; `DialogTitle` and `DialogDescription` are in the body and scroll with it (put them in their own block if the title has to stay).
 
 ```tsx
 <DialogContent>
@@ -107,15 +102,11 @@ The card is never taller than the window holds inside the safe areas, 24 points 
 </DialogContent>
 ```
 
-`scroll={false}` draws the children as given, with no scroll of the shell's: for a body that takes gestures of its own.
-
 ```tsx
 <DialogContent scroll={false}>…</DialogContent>
 ```
 
 ### A page of its own
-
-A dialog the app fills the window with — a lightbox, an editor — takes `dialogPage()`'s `class` and `style`: they take the card's edge, radius, shadow, padding, width and height cap off and fill what the dialog gives it. `dialogPage()` is a part, not a style: an app's own `class` and `style` come after it.
 
 ```tsx
 import { DialogContent, dialogPage } from "@/components/ui/dialog";
@@ -129,8 +120,6 @@ const page = dialogPage();
 
 ### Closing
 
-Escape, a backdrop press and a downward swipe close the dialog; turn any of them off on the content.
-
 ```tsx
 <DialogContent closeOnEscape={false} closeOnBackdropPress={false} closeOnSwipe={false}>
   …
@@ -138,8 +127,6 @@ Escape, a backdrop press and a downward swipe close the dialog; turn any of them
 ```
 
 ### Card and backdrop
-
-`style` goes over the card's chrome, `backdropStyle` over the scrim.
 
 ```tsx
 <DialogContent
@@ -152,8 +139,6 @@ Escape, a backdrop press and a downward swipe close the dialog; turn any of them
 
 ### Controlled
 
-`open` owns the state; `onOpenChange` reports the next one and why.
-
 ```tsx
 <Dialog open={open()} onOpenChange={(next) => setOpen(next)}>
   …
@@ -162,7 +147,10 @@ Escape, a backdrop press and a downward swipe close the dialog; turn any of them
 
 ## API
 
-`Dialog` owns the open state. `DialogContent` mounts [`nsh/base` Dialog](https://nsh.dev/elements/dialog); every base prop passes through it, and base owns the backdrop, the popup host and Escape, back and swipe.
+`Dialog` owns the open state. `DialogContent` mounts [`nsh/base` Dialog](https://nsh.dev/elements/dialog);
+every base prop passes through it, and base owns the backdrop, the popup host and Escape, back and
+swipe. `width` is 360 points with a pointer and 320 on a touch screen, never past 90% of the
+window.
 
 | Part                | Props                                                                                                                                                                                                      | Description                                                    |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
@@ -190,10 +178,11 @@ Escape, a backdrop press and a downward swipe close the dialog; turn any of them
 
 <!-- /api -->
 
-A card is never taller than the window holds inside the safe areas, 24 points clear of either edge;
-its body scrolls under that cap. While the software keyboard is up the cap is what the keyboard
-leaves — the taller of the keyboard and the home indicator is what the card stays above — so a dialog
-with a field keeps its title and its footer in sight. A drag on the body puts the keyboard away.
+A card is never taller than the window holds inside the safe areas, 24 points clear of either edge,
+and while the software keyboard is up the cap is what the keyboard leaves; its body scrolls under
+that cap with the title and the description in it, and a drag on the body puts the keyboard away.
+`DialogFooter` is drawn under the scrolling body, so the actions stay put; `scroll={false}` draws
+the children as given, with no scroll of the shell's.
 
 ### DialogContent
 
@@ -205,6 +194,17 @@ with a field keeps its title and its footer in sight. A drag on the body puts th
 | `scroll` | `boolean` |         |
 
 <!-- /api -->
+
+`presentation` hands the dialog to the system — `fullScreen` over the window, `pageSheet` and
+`formSheet` as the system's sheet with what is behind still in sight (iOS) — and the system draws
+the card, so the content wears none and `class` and `style` start from a page (`dialogPage`);
+desktops and the web ignore it. `dialogPage(fill)` takes the card's edge, radius, shadow, padding,
+width and height cap off and fills what the dialog gives it, the fill defaulting to the theme's
+background, and an app's own `class` and `style` come after it. `animation` is `fade`, `slide` or
+`none`, and `closeOnEscape`, `closeOnBackdropPress` and `closeOnSwipe` each turn off one way out.
+`style` goes over the card's
+chrome, its placement keys (`width`, `maxWidth`, `margin`, `flex`) over the dialog's box, and
+`backdropStyle` over the scrim.
 
 ### DialogTrigger
 
@@ -246,4 +246,7 @@ with a field keeps its title and its footer in sight. A drag on the body puts th
 
 <!-- /api -->
 
-A string child of `DialogTrigger` or `DialogClose` is a `Button`; `variant` and `size` pick its look. Anything else is drawn as given, and keeps its own look and press: the button props (`variant`, `size`, `icon`, `pending`, `expanded`) do not reach it, while `class`, `classList`, `style`, `testID` and the accessibility props land on the node it draws.
+A string child of `DialogTrigger` or `DialogClose` is a `Button`; `variant` and `size` pick its
+look. Anything else is drawn as given, and keeps its own look and press: the button props
+(`variant`, `size`, `icon`, `pending`, `expanded`) do not reach it, while `class`, `classList`,
+`style`, `testID` and the accessibility props land on the node it draws.

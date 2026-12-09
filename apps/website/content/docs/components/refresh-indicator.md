@@ -43,13 +43,14 @@ const pull = createAnimatedValue(0);
 </View>;
 ```
 
-The scroll view (or `List`) keeps `onRefresh`, `refreshing`, `pullValue` and `refreshIndicator`: `refreshIndicator` hides the system's spinner, makes a pull refresh once it reaches `height`, and keeps `height` above the content while refreshing; `pullValue` is the animated value it feeds with how far it is pulled. `RefreshIndicator` only draws that value, over the top of the scroll view: its opacity, travel and scale follow `pull` on the UI thread, with no JS per frame. The arrow turns over once the pull is past half of `height`; while `refreshing` it gives way to a ring that spins. The strip takes no presses, so it sits above the scroll view without blocking it. Pass the same `height` to both.
+A chip over a scroll view's top for a pull to refresh. The scroll view or `List` owns the pull —
+`onRefresh`, `refreshing`, `pullValue` and `refreshIndicator` — and the chip draws the value it
+feeds, its opacity, travel and scale following it on the UI thread. Pass the same `height` to both,
+and leave `pullValue` and `refreshIndicator` off to keep the platform's own spinner.
 
 ## Examples
 
 ### Pull to refresh
-
-A list that reloads when it is pulled. `refreshing` is the app's: it is set in `onRefresh` and cleared when the reload ends, and the indicator draws it.
 
 ```tsx
 const refreshing = signal(false);
@@ -77,23 +78,25 @@ const refresh = () => {
 
 ### The system spinner
 
-Leave `refreshIndicator` and `pullValue` off and the platform draws its own spinner; there is nothing to mount. Use this when the platform's look is what you want.
-
 ```tsx
 <Scroll refreshing={refreshing()} onRefresh={refresh}>
   {rows}
 </Scroll>
 ```
 
-The chip's face, edge and corners are classes (`chipClass`), so `<RefreshIndicator chipClass="bg-destructive" />` works; its size, fade, travel and scale stay styles.
-
 ## API
 
-`RefreshIndicator` is a [`nsh` View](https://nsh.dev/elements/view) in the library's look; every prop of View passes through but `children`, and `style` goes over the look's. `testID` names the chip (the painted surface), not the strip around it. The pull itself (`refreshIndicator`, `pullValue`, `onRefresh`, `refreshing`) is [`nsh` Scroll](https://nsh.dev/elements/scroll)'s. There is no pull on the web, so the chip stays hidden there.
+`RefreshIndicator` is a [`nsh` View](https://nsh.dev/elements/view) in the library's look; every
+prop of View passes through but `children`, and `style` goes over the look's. `testID` names the
+chip, not the strip around it; the strip takes no presses, so it sits over the scroll view without
+blocking it. `chipClass` restyles the chip's face, edge and corners; its place, size, fade and
+travel stay styles. On the scroll view, `refreshIndicator={{ height }}` hides the platform's
+spinner, makes a pull refresh once it reaches `height` and keeps that much room above the content
+while refreshing.
 
-| Part               | Props                                                                                                                     | Description                                                                                                                                       |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `RefreshIndicator` | `pull`: `AnimatedValue`; `refreshing`: `boolean`; `height`: `number` (72, `REFRESH_INDICATOR_HEIGHT`); `testID`: `string` | The chip over the top of a scroll view. `height` is the scroll view's `refreshIndicator` height, read once at make time; `testID` names the chip. |
+| Part               | Props                                                                                                                                                    | Description                                                                                                                       |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `RefreshIndicator` | `pull`: `AnimatedValue`; `refreshing`: `boolean`; `height`: `number` (default 72, `REFRESH_INDICATOR_HEIGHT`); `testID`: `string`; `chipClass`: `string` | The chip over the top of a scroll view. `height` is the scroll view's `refreshIndicator` height, read once when the chip is made. |
 
 ### RefreshIndicator
 
@@ -109,6 +112,6 @@ The chip's face, edge and corners are classes (`chipClass`), so `<RefreshIndicat
 
 <!-- /api -->
 
-Reduced motion stops the ring's spin; the pull still moves the chip, since it is the user's own hand.
-
-shadcn/ui has no counterpart (the web has no pull), so there is nothing to compare; the name follows the `refreshIndicator` prop it is drawn for.
+The arrow turns over across the second half of the pull, from half `height` to `height`; while
+`refreshing` it gives way to a ring that spins. Reduced motion stops the ring's spin; the chip still
+follows the pull.

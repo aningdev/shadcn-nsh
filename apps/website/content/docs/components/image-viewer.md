@@ -33,13 +33,14 @@ const image = signal<ImageViewerImage | null>(null);
 <ImageViewer image={image()} onClose={() => image.set(null)} />;
 ```
 
-The viewer is open while `image` is set; `onClose` is where it asks to close (the close button, Escape, the back button, a press on the ground, a swipe down), so set `image` back to `null` there. A pinch zooms to 4×, a double tap or click to 2.5× at the point, a drag pans the zoomed image, and at 1× a drag down closes it. The `alt` text is the caption and the image's name for screen readers.
+The viewer is open while `image` is set, and asks to close through `onClose` — the close button,
+Escape, the back button, a press on the ground, a swipe down — so set `image` back to `null` there.
+A pinch zooms to 4×, a double tap or click to 2.5× at the point, a drag pans a zoomed image, and at
+1× a drag down closes it.
 
 ## Examples
 
 ### An image viewer
-
-A row of photographs, each a [`Pressable`](./pressable) that sets the image; one viewer serves them all.
 
 ```tsx
 const image = signal<ImageViewerImage | null>(null);
@@ -59,13 +60,11 @@ const image = signal<ImageViewerImage | null>(null);
 <ImageViewer image={image()} onClose={() => image.set(null)} />;
 ```
 
-### From a text view
-
-[`TextView`](./text-view) reports the image that was pressed (`onImagePress`) in the shape the viewer takes; see **Images that open** there.
-
 ## API
 
-`ImageViewer` is a [`Dialog`](./dialog) as a page (`dialogPage`) with its body given whole (`scroll={false}`), so every prop of `DialogContent` passes through but `width`, `scroll` and `children`; `style` goes over the page's, and `animation` defaults to `fade`. Gestures are [`nsh` View](https://nsh.dev/elements/view)'s `pinch` and `pan`; behavior and accessibility are [`nsh/base` Dialog](https://nsh.dev/elements/dialog)'s.
+`ImageViewer` is a [`Dialog`](/docs/components/dialog) drawn as a page (`dialogPage("transparent")` with
+`scroll={false}`), so every prop of `DialogContent` passes through but `width`, `scroll` and
+`children`; `style` goes over the page's, and `animation` defaults to `"fade"`.
 
 | Part          | Props                                                                     | Description                                                                        |
 | ------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
@@ -85,6 +84,10 @@ const image = signal<ImageViewerImage | null>(null);
 
 <!-- /api -->
 
-There are no `ImageViewerClose` or `ImageViewerCaption` parts. The close button is always there and the caption is always the `alt`, so a part would only be a place to put what the viewer already draws. A gallery of several images in one viewer is the app's: set `image` to the next one.
-
-The ink is `on-media` and the ground is the theme's `media`, the pair that stays dark in either appearance and in every theme; the caption strip and the close chip carry a wash of that ink so they read over any photograph.
+There are no `ImageViewerClose` or `ImageViewerCaption` parts: the close button is always there and
+the caption is always the `alt`, which is also the image's name for screen readers. The ground is
+the theme's `media`, dark in either appearance, with `on-media` ink, and `groundClass`,
+`captionClass` and `closeClass` paint over the ground, the caption's strip and the close button's
+chip. A gallery of images in one viewer is the app's — set `image` to the next one. A
+[`TextView`](/docs/components/text-view) reports the image it was pressed on (`onImagePress`) in
+this shape.

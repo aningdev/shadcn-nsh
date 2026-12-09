@@ -50,13 +50,10 @@ const scroll = createAnimatedValue(0);
 </Scroll>;
 ```
 
-The header is the top of the page it stands in: at `expandedHeight` while the page is at its top,
-down to `collapsedHeight` once the page has scrolled `expandedHeight - collapsedHeight`. Everything
-follows `scroll` — the scroll view's `scrollValue` — in interpolated styles, so the collapse runs on
-the UI thread with no JS per frame. The picture travels at half the scroll and stretches when the
-page is pulled past its top, a cover in the header's fill fades over it, the title shrinks into the
-bar and the description fades out above it. The header sticks to the top of the scroll view it is
-the first child of, so it holds there once collapsed.
+The top of a page: `expandedHeight` while the page is at its top, down to `collapsedHeight` once it
+has scrolled `expandedHeight - collapsedHeight`, and holding there as the header sticks. `scroll` is
+the scroll view's `scrollValue`, and the header is that scroll view's first child. It all runs in
+interpolated styles off that value, so the collapse costs no JS per frame.
 
 ## Composition
 
@@ -73,10 +70,6 @@ CollapsingHeader
 ## Examples
 
 ### A week's page
-
-The scene of the demo: a header over a list whose week headings stick under the bar. The header
-reports the heights it draws through `onHeightsChange` — whole rows in a terminal — so
-`stickyHeaderOffset` takes the reported `bar` rather than the number passed in.
 
 ```tsx
 const OPEN = desktop ? 168 : 220;
@@ -116,9 +109,6 @@ const scroll = createAnimatedValue(0);
 
 ### An action in the bar
 
-The bar is a row, so what it holds can act: the title takes the room it needs and a button comes
-after it, in reach at every height the header has.
-
 ```tsx
 const starred = signal(false);
 
@@ -138,9 +128,6 @@ const starred = signal(false);
 
 ### A header with no picture
 
-Leave `CollapsingHeaderBackdrop` out: the header is its fill, the description and the title, and
-still collapses. A terminal draws no picture either way.
-
 ```tsx
 <CollapsingHeader scroll={scroll} expandedHeight={96} collapsedHeight={44}>
   <CollapsingHeaderDescription>12 drafts, waiting</CollapsingHeaderDescription>
@@ -158,13 +145,13 @@ prop of View passes through, and `style` goes over the look's. `CollapsingHeader
 `CollapsingHeaderTitle` a [`nsh` Text](https://nsh.dev/elements/text)'s; a string child of
 `CollapsingHeaderDescription` is drawn as its text.
 
-| Part                          | Props                                                                                                                                               | Description                                                                                                                                                                                 |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `CollapsingHeader`            | `scroll`: `AnimatedValue`; `expandedHeight`: `number`; `collapsedHeight`: `number`; `onHeightsChange`: `(heights: CollapsingHeaderHeights) => void` | The page's header: sticks to the top of the scroll view, `expandedHeight` tall at the page's top, `collapsedHeight` once scrolled, the heights it draws reported through `onHeightsChange`. |
-| `CollapsingHeaderBackdrop`    | every View prop                                                                                                                                     | The picture, travelling at half the scroll and stretching on over-scroll, behind a cover that fades over it. `null` in a terminal.                                                          |
-| `CollapsingHeaderDescription` | `children`, and every View prop                                                                                                                     | The line above the title, gone by half the collapse.                                                                                                                                        |
-| `CollapsingHeaderBar`         | every View prop                                                                                                                                     | The strip at the header's bottom, `collapsedHeight` tall: a row, so it holds actions beside the title.                                                                                      |
-| `CollapsingHeaderTitle`       | every Text prop                                                                                                                                     | The page's title, shrinking into the bar's type as the header collapses.                                                                                                                    |
+| Part                          | Props                                                                                                                                                                       | Description                                                                                                                                                                                 |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `CollapsingHeader`            | `scroll`: `AnimatedValue`; `expandedHeight`: `number`; `collapsedHeight`: `number`; `onHeightsChange`: `(heights: CollapsingHeaderHeights, details: ChangeDetails) => void` | The page's header: sticks to the top of the scroll view, `expandedHeight` tall at the page's top, `collapsedHeight` once scrolled, the heights it draws reported through `onHeightsChange`. |
+| `CollapsingHeaderBackdrop`    | every View prop                                                                                                                                                             | The picture, travelling at half the scroll and stretching on over-scroll, behind a cover that fades over it. `null` in a terminal.                                                          |
+| `CollapsingHeaderDescription` | `children`, and every View prop                                                                                                                                             | The line above the title, gone by half the collapse.                                                                                                                                        |
+| `CollapsingHeaderBar`         | every View prop                                                                                                                                                             | The strip at the header's bottom, `collapsedHeight` tall: a row, so it holds actions beside the title.                                                                                      |
+| `CollapsingHeaderTitle`       | every Text prop                                                                                                                                                             | The page's title, shrinking into the bar's type as the header collapses.                                                                                                                    |
 
 ### CollapsingHeaderBackdrop
 
@@ -175,6 +162,9 @@ prop of View passes through, and `style` goes over the look's. `CollapsingHeader
 | `children` | `JSX.Element` |         |
 
 <!-- /api -->
+
+Leave the backdrop out and the header still collapses: it is its fill, the description and the
+title.
 
 ### CollapsingHeaderDescription
 
@@ -219,16 +209,13 @@ prop of View passes through, and `style` goes over the look's. `CollapsingHeader
 
 <!-- /api -->
 
-The fill is `surface("primary")` — the primary colour, its ink from `surface("primary").ink`, edged in the
-hairline's `brand`; the title is the display role open and the label role's size collapsed; the
-description is the detail's size; the bar's room either side is `density.pad` and its gap
-`density.gap`. In a terminal the heights snap to whole rows and the title does not scale. Reduced
-motion drops the picture's travel and its stretch; the cover, the title and the description still
-follow the scroll, since they are the collapse itself.
-
-`onHeightsChange` reports the heights the header draws — `open`, `bar` and the `range` it
-collapses over — once, when the header is made, with `details` (`reason: "none"`: it is made, not
-changed). A terminal rounds them to whole rows, so a list
-sticking its headings under the bar takes the reported `bar` for its `stickyHeaderOffset`. The
-header's parts are the whole drawing: an app that needs another look builds it from the theme's
-`surface("primary")` and its `ink`, `font` and `density` roles.
+`onHeightsChange` reports the heights the header draws — `open`, `bar` and the `range` it collapses
+over — once, when the header is made (`reason: "none"`: it is made, not changed), and a terminal
+rounds them to whole rows, so a list sticking its headings under the bar takes the reported `bar`
+for its `stickyHeaderOffset` rather than the `collapsedHeight` it passed in. The header is the
+accent's fill under a hairline and everything on it reads in that fill's ink: the title is the
+display type shrinking to the label's size, the description the detail's. The backdrop travels at
+half the scroll and stretches over-scroll, the title shrinks into the bar's type and the description
+fades out by half the collapse; in a terminal the backdrop draws nothing and the title does not
+scale. Reduced motion drops the backdrop's travel and stretch, while the
+cover, the title and the description still follow the scroll, since they are the collapse itself.

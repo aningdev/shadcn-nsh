@@ -23,6 +23,9 @@ import { NumberInput } from "shadcn-nsh/number-input";
 
 ## Usage
 
+A number field with − / + steppers, for a value the user nudges as much as types; a plain
+[`Input`](/docs/components/input) takes text the app parses.
+
 ```tsx
 import { NumberInput } from "@/components/ui/number-input";
 ```
@@ -36,39 +39,26 @@ can focus it on press.
 
 ## Examples
 
-### Split steppers
+### Variant
 
 ```tsx
 <NumberInput steps="split" value={n()} onChange={({ value }) => n.set(value)} />
-```
-
-### Pair steppers
-
-```tsx
 <NumberInput steps="pair" value={n()} onChange={({ value }) => n.set(value)} />
 ```
 
-Default `pair`: chevrons stacked at the end. `split`: − before the field and + after it.
-
-### A rolling figure
-
-The field draws its own glyphs, and the caret lives in them, so the digits inside the field do not roll. `Roll` (`@/lib/ui/motion`, the `motion` registry item, which `input` installs) is the figure beside it — upstream's ticker. It rolls on the theme's `control` spring. The first value is already there. Less motion replaces it in place.
+### Disabled
 
 ```tsx
-import { Roll } from "@/lib/ui/motion";
-
-<Roll value={total()} style={{ fontVariant: ["tabular-nums"] }}>
-  {money(total())}
-</Roll>;
+<NumberInput value={n()} onChange={({ value }) => n.set(value)} disabled />
 ```
 
 ## API
 
 Every prop of [`nsh/base` NumberInput](https://nsh.dev/elements/number-input) passes through. `class`, `inputStyle` and the step props go over the look's.
 
-| Part          | Props                                                           | Description                                         |
-| ------------- | --------------------------------------------------------------- | --------------------------------------------------- |
-| `NumberInput` | `id`: `string`, `steps` (`"split" \| "pair"`, default `"pair"`) | Every prop of `nsh/base` NumberInput passes through |
+| Part          | Props                                                                        | Description                                                            |
+| ------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `NumberInput` | `id`, `steps` (`"split" \| "pair"`, default `"pair"`), `invalid`, `readOnly` | A number field; `steps` puts the − and + at the end, or on either side |
 
 ### NumberInput
 
@@ -82,3 +72,8 @@ Every prop of [`nsh/base` NumberInput](https://nsh.dev/elements/number-input) pa
 | `invalid`  | `boolean`           | `false`  |
 
 <!-- /api -->
+
+Changing `steps` rebuilds the field, so its text and focus start over. The field draws its own
+glyphs with the caret in them, so its digits change in place; `Roll` (`@/lib/ui/motion`) is the
+figure beside it — it shows its first value without rolling, rolls over the theme's fast motion,
+and swaps in place under reduced motion.

@@ -51,6 +51,8 @@ import {
 </Table>
 ```
 
+The parts give screen readers a table; the look gives it the card and its hairlines.
+
 ## Composition
 
 Use the following composition to build a `Table`:
@@ -73,14 +75,31 @@ Table
 
 ### Selected row
 
-`TableRow` accepts `selected`: the row reports `selected: true` to accessibility, and the
-`rowSelected` fill is its `selected:` class. An app restyles it with the same state —
-`<TableRow selected class="selected:bg-destructive">` — and an unselected row is left alone. A plain
-`class` does not paint a selected row: the state variant wins over it.
+```tsx
+<TableRow selected>
+  <TableCell>INV001</TableCell>
+</TableRow>
+
+<TableRow selected class="selected:bg-destructive">
+  <TableCell>INV002</TableCell>
+</TableRow>
+```
 
 ### String children
 
-`TableHead`, `TableCell`, and `TableCaption` render strings with muted or foreground text.
+```tsx
+<TableHeader>
+  <TableRow>
+    <TableHead>Invoice</TableHead>
+  </TableRow>
+</TableHeader>
+<TableBody>
+  <TableRow>
+    <TableCell>INV001</TableCell>
+  </TableRow>
+</TableBody>
+<TableCaption>Four invoices</TableCaption>
+```
 
 ## API
 
@@ -105,10 +124,11 @@ Table
 
 <!-- /api -->
 
-A table's text selects cell by cell: `TableHead`, `TableCell` and `TableCaption` each take part in
-selection on their own, so a drag over one cell or a double click in a figure copies just that, and
-the table's card carries the theme's selection tint. Selecting a whole table at once is `nsh/base`'s
-to offer; this layer does not wrap the table in a selection of its own.
+`selected` is heard as selected, and fills the row as its `selected:` class, so an app restyles it
+with a `selected:` class too — a plain `class` loses to the state. A cell's text selects on its own,
+so a drag or a double click copies just that cell, and the card keeps the library's selection tint
+behind it, the same tint an editor's selection and a field's use. Selecting the table as a whole is
+`nsh/base`'s to offer: this layer wraps the table in no selection of its own.
 
 ### TableHead
 

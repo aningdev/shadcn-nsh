@@ -37,6 +37,9 @@ The examples draw icons with `Icon` from `lib/ui/icons`; see [Icons](../icons) f
 </Tooltip>
 ```
 
+A tooltip names or hints the element under the pointer or the keyboard's focus; anything the reader
+must press belongs in a [Popover](/docs/components/popover).
+
 ## Composition
 
 Use the following composition to build a `Tooltip`:
@@ -59,15 +62,11 @@ Tooltip
 
 ### Shortcut
 
-A key, muted beside the label.
-
 ```tsx
 <TooltipContent shortcut="⌘⌫">Delete forever</TooltipContent>
 ```
 
 ### Rich
-
-A title, then a row per item, each with a note at its end; 10 points of padding, the rows 8 apart.
 
 ```tsx
 <TooltipContent rich title="Approved by 3 reviewers">
@@ -88,16 +87,11 @@ A title, then a row per item, each with a note at its end; 10 points of padding,
 
 ### On any element's `tooltip` prop
 
-`nsh/base` takes a hint as a host's `tooltip`; `TooltipContent` alone is that hint.
-
 ```tsx
 <Button tooltip={<TooltipContent>Add to favorites</TooltipContent>}>Star</Button>
 ```
 
 ### A trigger of your own
-
-A string child is a `Button`; anything else is the element itself, and its own press, hover
-and name stay.
 
 ```tsx
 <TooltipTrigger variant="ghost">Star</TooltipTrigger>
@@ -107,10 +101,6 @@ and name stay.
 ```
 
 ### On a menu's trigger
-
-A tooltip hangs on the element the trigger is. Give that element the `tooltip` prop and
-hand it to the trigger that wants the press; do not nest `TooltipTrigger` around a trigger
-part, which draws nothing for the hint's host to wrap.
 
 ```tsx
 <Menu>
@@ -129,7 +119,7 @@ part, which draws nothing for the hint's host to wrap.
 
 ## API
 
-`nsh/base`'s Tooltip is the bubble itself, shown through a host's `tooltip` prop, so the root renders one host view around its trigger. `TooltipContent` mounts [`nsh/base` Tooltip](https://nsh.dev/elements/tooltip); every base prop passes through and `class` goes over the bubble's own. A string child is the label, `shortcut` puts a muted key beside it, and `rich` turns the bubble into a column with a `title` and `TooltipRow`s. What the bubble paints is its own: the theme's inverse surface and ink, `detail`'s type. An app that needs another look builds it from the theme's values. The side, alignment, offsets and `delay` sit on the root (`Tooltip`), and a `TooltipContent` may override them, where a `Popover`'s side and offsets sit on its `PopoverContent` and its hover delay is `openDelay` on the root. `delay` is `nsh/base`'s name and stays: 500 ms with the pointer resting on the trigger, at once with the keyboard's focus.
+`TooltipContent` mounts [`nsh/base` Tooltip](https://nsh.dev/elements/tooltip); every base prop passes through and `class` goes over the bubble's own. `side`, `align`, `sideOffset`, `collisionPadding` and `delay` sit on the root (`Tooltip`) and a `TooltipContent` may set them instead; `delay` is 500 ms with the pointer resting on the trigger, and keyboard focus shows it at once except on macOS and iOS.
 
 | Part             | Props                                                                                                                                                       | Description                                                                            |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -162,6 +152,9 @@ part, which draws nothing for the hint's host to wrap.
 
 <!-- /api -->
 
+The root draws one host view around the trigger, laid out as the element would be; give `style` a
+`flex`, an `alignSelf` or a width where the trigger must not follow it.
+
 ### TooltipTrigger
 
 <!-- api:TooltipTrigger -->
@@ -171,6 +164,10 @@ part, which draws nothing for the hint's host to wrap.
 | `children` | `string \| JSX.Element` |         |
 
 <!-- /api -->
+
+A string child is a `Button`; anything else is the element itself, with its own press, hover and
+name. Give a menu's or popover's trigger element the `tooltip` prop rather than nesting
+`TooltipTrigger` in the trigger, which draws nothing for the hint to hang on.
 
 ### TooltipContent
 
@@ -184,6 +181,12 @@ part, which draws nothing for the hint's host to wrap.
 | `children` | `string \| JSX.Element` |         |
 
 <!-- /api -->
+
+Alone, it is what any host's `tooltip` prop takes: `<Button tooltip={<TooltipContent>…</TooltipContent>}>`.
+One line is a row 8 points apart with 8 by 4 points of padding; `rich` is a column with 10 points of
+padding, its rows 8 apart and its title a step heavier. `shortcut` puts a muted key beside the
+label, under it in a `rich` bubble. The text takes `detail`'s size and inherits the bubble's ink, so
+an ink class on the bubble reaches it.
 
 ### TooltipRow
 

@@ -33,7 +33,8 @@ import { TextView, TextViewCaret } from "@/components/ui/text-view";
 <TextView markdown={streamingDoc} streamingCaret />
 ```
 
-`classes` merges over the text view's own defaults: brand-colored links and bordered tables.
+A Markdown, HTML or block document with the library's own look: brand-colored links and bordered
+tables. `classes` merges over those defaults.
 
 ## Examples
 
@@ -45,10 +46,6 @@ import { TextView, TextViewCaret } from "@/components/ui/text-view";
 
 ### Streaming
 
-`streamingCaret` marks the end of text still arriving: `true` draws the library's pulsing caret,
-or give it a view of your own. Before the first word there is no text to hang the caret on, so
-place `TextViewCaret` alone in a line as tall as the text.
-
 ```tsx
 <TextView markdown={streamingDoc} streamingCaret />
 
@@ -59,26 +56,13 @@ place `TextViewCaret` alone in a line as tall as the text.
 
 ### Copy on code blocks
 
-`codeBlockActions` puts buttons over each code block's top-right corner: ghost buttons that show
-while a pointer hovers the block on a desktop and always on a touch screen. The `copy` action is
-built in — it copies the block's code and shows a check for a moment — so a reply with a command
-needs nothing more. Other ids are the app's: they are drawn with `renderCodeBlockAction`'s icon and
-their press arrives at `onCodeBlockAction`.
-
 ````tsx
 const GIT = "```sh\nnsh export --out backup.json\n```";
 
 <TextView markdown={GIT} codeBlockActions={[{ id: "copy", label: "Copy code" }]} />;
 ````
 
-The built-in copy's accessibility label is the action's `label`; give an app action its own
-`renderCodeBlockAction` and handle `id` in `onCodeBlockAction`.
-
 ### A block of your own
-
-An extension claims a Markdown shape for the app. A `language` claims a fence; `renderCustom`
-receives the node, with `node.text` the fence's source, and returns the view to draw in its place.
-Here a `chart` fence lists `label value` lines and becomes bars in the theme's brand color.
 
 ````tsx
 const CHART_EXTENSIONS = [{ name: "chart", language: "chart" }];
@@ -133,15 +117,7 @@ function Chart(props: { source: string }) {
 />;
 ````
 
-A `pattern` claims inline text instead (the next example), and `tag` and `container` claim a tag
-or a wrapping block. `renderCustom` is called for every custom node in the document, so branch on
-`node.name` when the app claims more than one shape.
-
 ### Inline chips
-
-An inline extension replaces each match of its `pattern` with the node the app draws. Keep the
-chip's `verticalAlign` at `middle` and its height under the line height, so the paragraph's lines
-keep their spacing; `styles.root.lineHeight` gives the chip the room it needs.
 
 ```tsx
 const CHIPS =
@@ -172,8 +148,6 @@ const CHIP_EXTENSIONS = [
 
 ### Images that open
 
-`onImagePress` reports the image that was pressed as `{ src, alt }`: the shape [`ImageViewer`](./image-viewer) takes. Hold it in a signal, and the viewer is open while it is set.
-
 ```tsx
 const viewing = signal<ImageViewerImage | null>(null);
 
@@ -183,17 +157,17 @@ const viewing = signal<ImageViewerImage | null>(null);
 
 ## API
 
-`TextView.parse`, `parseHtml`, and `plainText` are re-exported from base. Every prop of [`nsh/base` TextView](https://nsh.dev/elements/text-view) passes through; `streamingCaret` also takes `true`, the library's caret.
+`TextView.parse`, `parseHtml`, and `plainText` are re-exported from base. Every prop of [`nsh/base` TextView](https://nsh.dev/elements/text-view) passes through; `streamingCaret` also takes `true`, the library's caret — a brand block a line high, still under reduced motion — and an element is drawn as given.
 
-| Part                                       | Props                                                       | Description                                                                           |
-| ------------------------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `TextView`                                 | every `nsh/base` TextView prop; `classes`, `streamingCaret` | A Markdown, HTML or block document; `classes` merges over the view's own defaults     |
-| `TextView.parse`, `parseHtml`, `plainText` | base's parsers                                              | A document, parsed ahead of drawing                                                   |
-| `TextViewCaret`                            | every `nsh` View prop                                       | The streaming caret, a brand block a line high that pulses; `streamingCaret` draws it |
+| Part                                       | Props                                                       | Description                                                                                                                    |
+| ------------------------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `TextView`                                 | every `nsh/base` TextView prop; `classes`, `streamingCaret` | A Markdown, HTML or block document; `classes` merges over the view's own defaults                                              |
+| `TextView.parse`, `parseHtml`, `plainText` | base's parsers                                              | A document, parsed ahead of drawing                                                                                            |
+| `TextViewCaret`                            | every `nsh` View prop                                       | The streaming caret, a brand block a line high that pulses; `streamingCaret` draws it, or place it alone before the first word |
 
-A view's root carries the library's selection tint (`selection:bg-brand/25`, the same the editor's
-selection and every field's use), so a passage copied out of a document looks the same wherever it was
-taken. `selectable` is the base view's own: `true` makes the whole document one selection.
+`selectable` is the base view's own: `true` makes the whole document one selection. A view's root
+carries the library's selection tint (`selection:bg-brand/25`), the same tint an editor's selection
+and a field's use, so a passage copied out of a document looks the same wherever it was taken.
 
 ### TextView
 
@@ -204,3 +178,15 @@ taken. `selectable` is the base view's own: `true` makes the whole document one 
 | `streamingCaret` | `JSX.Element` |         |
 
 <!-- /api -->
+
+An extension claims a shape by `language`, `pattern`, `tag` or `container`, and `renderCustom`
+receives the node with `node.text` its source; it runs for every custom node, so branch on
+`node.name` when the app claims more than one shape. `codeBlockActions` draws ghost buttons over
+each code block's top-right corner — shown while a pointer hovers the block on a desktop, always on
+a touch screen; `copy` copies the code and shows a check for a moment, its screen-reader name the
+action's `label`, while other ids take an icon from `renderCodeBlockAction` and arrive at
+`onCodeBlockAction`. Keep an inline chip's `verticalAlign` at `middle` and its height under the line
+height so the paragraph keeps its spacing, with `styles.root.lineHeight` giving the chip its room.
+`onImagePress` reports `{ image }` with its `src` and `alt` — the shape
+[`ImageViewer`](/docs/components/image-viewer) takes — and a press on an image inside a link reports
+the link instead.

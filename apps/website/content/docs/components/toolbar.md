@@ -39,6 +39,10 @@ import { Toolbar, ToolbarGroup, ToolbarSeparator } from "@/components/ui/toolbar
 </Toolbar>
 ```
 
+A toolbar holds a row of related tools, with groups, hairlines and folding; a
+[ToggleGroup](/docs/components/toggle) is one run of toggles without them. `toolbarTrack` and
+`toolbarRule` (`@/lib/ui/surface`) draw the track and the hairline for a bar you build yourself.
+
 ## Composition
 
 Use the following composition to build a `Toolbar`:
@@ -55,13 +59,6 @@ Toolbar
 ## Examples
 
 ### Disabled
-
-`disabled` on a `Toolbar` locks the whole bar: no item takes a press, the arrows skip it and it is
-one disabled toolbar to screen readers. `disabled` on a `ToolbarGroup` locks that run alone, the
-rest of the bar still reached. Every item the bar knows locks — a `Button`, a `Toggle`, a `Link`,
-a menu's or popover's trigger — because the base bar hands its lock down to each
-(`nsh-base/src/toolbar.rs`, "items"). A control that is not a bar item keeps its own `disabled`
-and its own behavior inside a locked bar: a `Command` palette, a text field.
 
 ```tsx
 <Toolbar accessibilityLabel="Formatting" disabled>
@@ -94,14 +91,6 @@ import { toolbarTrack } from "@/lib/ui/surface";
 ```
 
 ### A formatting bar
-
-The bar a text editor puts over the text it formats: history, the block, the marks, the alignment,
-a hairline between the runs. Undo and Redo are `Button`s that gray out at the ends of the history;
-the marks a `ToggleGroup`; the alignment `Toggle`s that only ever set. The block is a `Menu` whose
-**trigger is one of the bar's items** — a `View` inside `MenuTrigger`, which `nsh/base` hands the
-press, the focus and the expanded state, so the arrow keys reach it like any other tool and Space or
-Return opens it. Give that view `role="button"`, a name and `accessibilityState` and it reads like
-the menu button it is. The menu's rows are `MenuRadioItem`s: one block is chosen at a time.
 
 ```tsx
 const doc = signal({ marks: ["bold"], align: "left", block: "Paragraph" });
@@ -152,7 +141,7 @@ const commit = (next, what) => {
       <Toggle
         pressed={doc().marks.includes(mark)}
         accessibilityLabel={mark}
-        onChange={({ pressed }) => commit({ marks: withMark(mark, pressed) })}
+        onPressedChange={(pressed) => commit({ marks: withMark(mark, pressed) })}
       >
         {mark}
       </Toggle>
@@ -164,7 +153,7 @@ const commit = (next, what) => {
       <Toggle
         pressed={doc().align === align}
         accessibilityLabel={align}
-        onChange={({ pressed }) => {
+        onPressedChange={(pressed) => {
           if (pressed) commit({ align });
         }}
       >
@@ -176,13 +165,6 @@ const commit = (next, what) => {
 ```
 
 ### Overflow
-
-Add `ToolbarOverflow` and wrap foldable tools in `ToolbarButton` so the bar measures each item with
-`onLayout` and folds lower-priority tools into the `"⋯"` menu as the bar narrows. Give a
-`ToolbarGroup` `fold="unit"` (the default) to fold the whole group together under its
-`accessibilityLabel`, or `fold="none"` to let its `ToolbarButton`s fold individually by their own
-`priority`. The bar draws the hairline rules between visible units and hides until its initial
-measurements arrive.
 
 ```tsx
 import { MenuCheckboxItem, MenuItem, MenuRadioItem } from "@/components/ui/menu";
@@ -234,7 +216,7 @@ import { Toolbar, ToolbarGroup, ToolbarButton, ToolbarOverflow } from "@/compone
           </MenuCheckboxItem>
         }
       >
-        <Toggle pressed={has(mark)} accessibilityLabel={mark} onChange={() => toggle(mark)}>
+        <Toggle pressed={has(mark)} accessibilityLabel={mark} onPressedChange={() => toggle(mark)}>
           {mark}
         </Toggle>
       </ToolbarButton>
@@ -252,7 +234,7 @@ import { Toolbar, ToolbarGroup, ToolbarButton, ToolbarOverflow } from "@/compone
         <Toggle
           pressed={doc().align === align}
           accessibilityLabel={align}
-          onChange={() => setAlign(align)}
+          onPressedChange={() => setAlign(align)}
         >
           {align}
         </Toggle>
@@ -267,7 +249,13 @@ import { Toolbar, ToolbarGroup, ToolbarButton, ToolbarOverflow } from "@/compone
 
 ## API
 
-Every prop of [`nsh/base` Toolbar](https://nsh.dev/elements/toolbar), `ToolbarGroup` and `ToolbarSeparator` passes through. `style` goes over the look's. Items keep their own look (`Button`, `Toggle`, …).
+Every prop of [`nsh/base` Toolbar](https://nsh.dev/elements/toolbar), `ToolbarGroup` and
+`ToolbarSeparator` passes through; `style` goes over the look's, and items keep their own (`Button`,
+`Toggle`, …). `disabled` on the bar locks every item it knows — a `Button`, a `Toggle`, a `Link`, a
+menu's or popover's trigger — and the arrows skip it. A control that is not a bar item keeps its
+own, such as a `Command` palette or a text field. A menu's trigger is one of those items: a string
+child is a `Button`, any other element is the item itself, so give that element `role="button"`, a
+name and `accessibilityState`.
 
 | Part               | Props                                                                                                                                                                                               | Description                                                                                                                                    |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -287,6 +275,8 @@ Every prop of [`nsh/base` Toolbar](https://nsh.dev/elements/toolbar), `ToolbarGr
 | `fold`     | `"unit" \| "none"` | `"unit"` |
 
 <!-- /api -->
+
+`disabled` on a group locks that run alone, the rest of the bar still reached.
 
 ### ToolbarButton
 
@@ -326,11 +316,8 @@ Every prop of [`nsh/base` Toolbar](https://nsh.dev/elements/toolbar), `ToolbarGr
 
 <!-- /api -->
 
-A bar without `ToolbarOverflow` behaves identically to a static bar. In a bar with `ToolbarOverflow`
-on a horizontal non-terminal surface, unmeasured items stay visible rather than blocking folding.
-Because `nsh/base`'s `Button`, `Toggle` and `Link` do not forward `onFocus`/`onBlur`, `Toolbar` does
-not expose `onFocusIn`/`onFocusOut`, and `nsh/base`'s roving focus marks non-stop items
-`focusable={false}` (`roving.rs`), focus cannot automatically move to `"⋯"` when a focused tool
-folds while an earlier tool remains visible.
-
-`toolbarTrack({ vertical })` (`@/lib/ui/surface`) and `toolbarRule(vertical)` are the look, for a bar of your own.
+The "⋯" menu folds lower-priority tools as the bar narrows and carries the hairline rules between
+visible units. Wrap a tool in `ToolbarButton` with the `menu` it becomes when folded; the bar hides
+until its first measurements arrive. Focus does not move to "⋯" when a focused tool folds:
+`nsh/base`'s `Button`, `Toggle` and `Link` forward no focus events, so `Toolbar` exposes no
+`onFocusIn` / `onFocusOut`.

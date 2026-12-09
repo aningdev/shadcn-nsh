@@ -23,6 +23,10 @@ import { CodeBlock } from "shadcn-nsh/code-block";
 
 ## Usage
 
+A code block shows code, a command's output or a log, with a title, a copy button and line numbers.
+Without `language` the code is one colour in the theme's monospaced family; with one, a string child
+is drawn as highlighted, read-only code.
+
 ```tsx
 import {
   CodeBlock,
@@ -48,10 +52,6 @@ import {
 </CodeBlock>
 ```
 
-Without `language`, the code is one color in the theme's monospaced family. A string child with a
-`language` is drawn by `nsh/base`'s `Editor` as highlighted, read-only code; it stays selectable and
-copyable. For editable code, use [`Editor`](./editor).
-
 ## Composition
 
 Use the following composition to build a `CodeBlock`:
@@ -71,8 +71,6 @@ CodeBlock
 
 ### Variant
 
-`variant="destructive"` puts the block in the danger tone: the edge, the title and the code. Use it for errors and failed output.
-
 ```tsx
 <CodeBlock variant="destructive">
   <CodeBlockHeader>
@@ -87,8 +85,6 @@ CodeBlock
 
 ### Size
 
-`size="sm"` has tighter padding and smaller code, for the output of a tool.
-
 ```tsx
 <CodeBlock size="sm">
   <CodeBlockContent wrap>{output}</CodeBlockContent>
@@ -96,12 +92,6 @@ CodeBlock
 ```
 
 ### Header and copy
-
-`CodeBlockHeader` holds a `CodeBlockTitle`, which keeps to one line, and `CodeBlockActions`, which
-sits at the end. `CodeBlockCopyButton` is a ghost `IconButton`: a press writes `value` to the system
-clipboard and turns the icon into a check for two seconds. Its `accessibilityLabel` reads "Copy",
-then "Copied". Put other buttons in `CodeBlockActions` beside it; a wrap toggle is the app's state,
-passed to `wrap`. There is no floating placement: the actions belong in a `CodeBlockHeader`.
 
 ```tsx
 <CodeBlock>
@@ -111,43 +101,25 @@ passed to `wrap`. There is no floating placement: the actions belong in a `CodeB
       <CodeBlockCopyButton value={code} />
     </CodeBlockActions>
   </CodeBlockHeader>
-  <CodeBlockContent>{code}</CodeBlockContent>
+  <CodeBlockContent lineNumbers>{code}</CodeBlockContent>
 </CodeBlock>
 ```
 
 ### Syntax highlighting
 
-Pass `language` to highlight a string child: a language name (`"typescript"`), an extension
-(`"tsx"`) or a file name (`"main.go"`). The block keeps its own well and padding; token colors come
-from `nsh/base` Editor's built-in palette. The code is read-only but selectable and copyable. The
-snippet grows with its lines, and `wrap` and `lineNumbers` carry over. Only a string child
-highlights: `CodeBlockLine`s keep the plain path, where their `variant` still works. `startLine`
-does not apply to the highlighted path — the Editor numbers from 1. The `style` still caps the
-block and scrolls the highlighted code when it is too tall.
-
 ```tsx
 <CodeBlock>
-  <CodeBlockContent language="tsx">{code}</CodeBlockContent>
+  <CodeBlockContent language="tsx" lineNumbers>
+    {code}
+  </CodeBlockContent>
 </CodeBlock>
-```
-
-### Line numbers
-
-`lineNumbers` numbers each line of a string child; `startLine` numbers from a given line, for a snippet from the middle of a file. The gutter is not selected with the code. One trailing newline does not make a line. With `language`, numbering starts at 1: `startLine` does not apply to the highlighted Editor path.
-
-```tsx
-<CodeBlockContent lineNumbers startLine={12}>
-  {code}
-</CodeBlockContent>
 ```
 
 ### Lines of your own
 
-`CodeBlockLine` is a line you draw yourself, with a `variant`: `highlighted` calls it out, `added` and `removed` mark a diff, each with a `+` or `−` that is not selected either. With `lineNumbers` the lines take their numbers in the order they are drawn. A block that shows a whole diff is [`DiffView`](./diff-view).
-
 ```tsx
-<CodeBlockContent lineNumbers>
-  <CodeBlockLine>{"function greet(name: string) {"}</CodeBlockLine>
+<CodeBlockContent lineNumbers startLine={12}>
+  <CodeBlockLine>{"export function greet(name: string) {"}</CodeBlockLine>
   <CodeBlockLine variant="removed">{'  return "Hello " + name;'}</CodeBlockLine>
   <CodeBlockLine variant="added">{"  return `Hello, ${name}!`;"}</CodeBlockLine>
   <CodeBlockLine variant="highlighted">{"}"}</CodeBlockLine>
@@ -156,23 +128,14 @@ block and scrolls the highlighted code when it is too tall.
 
 ### Selection
 
-Without a `language` the code's lines share one selection: a drag or Select All takes the whole
-block, its line numbers and diff markers excepted. `CodeBlockContent`'s `ref` is the selectable
-view, a `ViewRef` or a callback that takes it — `selectAll()` and `clearSelection()` on it:
-
 ```tsx
 const code = signal<ViewRef>();
 
 <CodeBlockContent ref={(view) => code.set(view)}>{source}</CodeBlockContent>
-<Button onPress={() => code()?.selectAll()}>Select all</Button>
+<Button onPress={() => code()?.selectAll()}>Select all</Button>;
 ```
 
-With a `language` the read-only Editor holds the code and selects inside itself; its own Select
-All and copy work there.
-
 ### Footer
-
-`CodeBlockFooter` is a row under the code, below a hairline: a tool's result and how long it took, or a "Show more" button. A string child is a note in the muted ink; other children keep the ink the app gives them.
 
 ```tsx
 <CodeBlock size="sm">
@@ -189,49 +152,25 @@ All and copy work there.
 
 ### Height
 
-Cap the height with `maxHeight` in `style` on `CodeBlockContent`; the code scrolls inside the block. `wrap` wraps long lines instead of scrolling them sideways, and suits output and errors.
-
 ```tsx
 <CodeBlockContent wrap style={{ maxHeight: 256 }}>
   {output}
 </CodeBlockContent>
 ```
 
-### Show more
-
-Show more is the app's state: cap the content while it is collapsed and put a ghost `Button` in the footer.
-
-```tsx
-const expanded = signal(false);
-
-<CodeBlockContent style={expanded() ? undefined : { maxHeight: 256 }}>{code}</CodeBlockContent>
-<CodeBlockFooter>
-  <Button variant="ghost" size="sm" onPress={() => expanded.set(!expanded())}>
-    {expanded() ? "Show less" : "Show more"}
-  </Button>
-</CodeBlockFooter>
-```
-
-### In a tool call
-
-A `CodeBlock` in a card flush against its edges takes its surface off with `style`: the block's edge and corners go, a hairline stays above.
-
-```tsx
-<CodeBlock style={{ borderWidth: 0, borderTopWidth: 1, borderRadius: 0 }}>
-  <CodeBlockContent wrap>{code}</CodeBlockContent>
-</CodeBlock>
-```
-
 ## API
 
-Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on every part but `CodeBlockTitle` (a [`nsh` Text](https://nsh.dev/elements/text)), `CodeBlockCopyButton` (an [`IconButton`](./button)) and `CodeBlockContent` (a [`nsh` Scroll](https://nsh.dev/elements/scroll)); `style` goes over the look's. The text of the code is selectable.
+Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on every part but
+`CodeBlockTitle` (a [`nsh` Text](https://nsh.dev/elements/text)), `CodeBlockCopyButton` (an
+[`IconButton`](/docs/components/button)) and `CodeBlockContent` (a [`nsh` Scroll](https://nsh.dev/elements/scroll));
+`style` goes over the look's.
 
 | Part                  | Props                                                                                                                                                                                                                         | Description                                                                                                                                                          |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `CodeBlock`           | `variant`: `"default" \| "destructive"` (default `"default"`); `size`: `"default" \| "sm"` (default `"default"`)                                                                                                              | The surface the other parts sit in; hands its variant and size down.                                                                                                 |
 | `CodeBlockHeader`     | —                                                                                                                                                                                                                             | A row above the code for a title and its actions, under a hairline.                                                                                                  |
 | `CodeBlockTitle`      | —                                                                                                                                                                                                                             | A filename or a label, one line, cut with an ellipsis.                                                                                                               |
-| `CodeBlockActions`    | —                                                                                                                                                                                                                             | Buttons at the end of the header.                                                                                                                                    |
+| `CodeBlockActions`    | —                                                                                                                                                                                                                             | Buttons at the end of a `CodeBlockHeader`; there is no floating placement.                                                                                           |
 | `CodeBlockCopyButton` | `value`: `string` (required); `size`: `IconButtonSize` (default `"sm"`); `onPress` is called before the copy                                                                                                                  | A ghost icon button that copies `value` and shows a check for two seconds ("Copy" → "Copied").                                                                       |
 | `CodeBlockContent`    | `children`: `string \| JSX.Element`; `language`: `string \| null`; `lineNumbers`: `boolean` (default `false`); `startLine`: `number` (default `1`); `wrap`: `boolean` (default `false`); `ref`: a `ViewRef` for `selectAll()` | The code: a string split at its newlines, or `CodeBlockLine`s. With `language`, read-only highlighted Editor text (no `startLine`). Scrolls sideways, without a bar. |
 | `CodeBlockLine`       | `variant`: `"default" \| "highlighted" \| "added" \| "removed"` (default `"default"`); `lineNumber`: `number` (over the order the lines are drawn in)                                                                         | One line of code you draw yourself.                                                                                                                                  |
@@ -248,9 +187,9 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on ever
 
 <!-- /api -->
 
-The lines are one selection (`selectable`, on by default without a `language`): a drag or Select All
-takes the code, its line numbers and its markers excepted, in the theme's brand tint. With a
-`language` the Editor owns selection itself. `selectable={false}` leaves the text to the platform.
+`destructive` puts the edge, the title and the code in the danger tone; `sm` tightens the padding and
+the code, for a tool's output. Flush against a card's edges, a block takes its edge and corners off
+in `style` and keeps a hairline above.
 
 ### CodeBlockCopyButton
 
@@ -262,6 +201,9 @@ takes the code, its line numbers and its markers excepted, in the theme's brand 
 | `size`  | `IconButtonProps["size"]` | `"sm"`  |
 
 <!-- /api -->
+
+It is a ghost `IconButton`: a press copies `value` to the system clipboard and turns the icon into a
+check for two seconds, its label reading "Copy", then "Copied".
 
 ### CodeBlockContent
 
@@ -280,6 +222,14 @@ takes the code, its line numbers and its markers excepted, in the theme's brand 
 
 <!-- /api -->
 
+Without a `language`, every line shares one selection — a drag or Select All takes the code, its
+numbers and markers excepted — and `ref` is the view `selectAll()` and `clearSelection()` take; the
+code is then one colour in the theme's monospaced family. `language` takes a language name
+(`"typescript"`), an extension (`"tsx"`) or a file name (`"main.go"`), highlights a string child
+only, numbers it from 1 (`startLine` does not apply), and the read-only Editor selects inside
+itself, its token colours `nsh/base` Editor's. One trailing newline does not make a line.
+`maxHeight` in `style` caps the block, and the code scrolls inside it.
+
 ### CodeBlockLine
 
 <!-- api:CodeBlockLine -->
@@ -291,3 +241,7 @@ takes the code, its line numbers and its markers excepted, in the theme's brand 
 | `children`   | `string \| JSX.Element`                              |             |
 
 <!-- /api -->
+
+`added` and `removed` mark a diff with a `+` or a `−`. A `lineNumber` names the gutter number of a
+line of your own; without one the lines number in the order they are drawn. A block that shows a
+whole diff is [`DiffView`](/docs/components/diff-view).

@@ -50,15 +50,7 @@ NavStack
 
 ## Examples
 
-shadcn/ui has no navigation stack, and no page of its own; the behavior is NSH's
-[`NavStack`](https://nsh.dev/elements/nav-stack) — the pages, the transitions, the back gestures
-and the pages kept mounted with their state. This component is that stack and its pages, plus the
-header a page shows on the desktops and the web, where NSH draws none.
-
 ### The stack and its routes
-
-`createNavStack` is `nsh/base`'s, re-exported so a page's navigation is one import; the routes are
-its state, and `routes` is an accessor, so what reads it follows a push or a pop.
 
 ```tsx
 const nav = createNavStack<Route>([{ id: "settings" }]);
@@ -71,17 +63,7 @@ nav.replace({ id: "general" }); // the top page becomes another
 <Text>{() => `depth ${nav.routes().length}`}</Text>;
 ```
 
-`setRoutes` swaps the whole list — a route that stays keeps its page and its state — and `remove`
-takes the topmost page of a route out. `onChange` reports the routes after a page is added: `onChange(routes, details)`, the routes now and `details` (`reason: "none"`: `nsh/base` does not say which move it was).
-
 ### The header on a desktop
-
-A page's `title` is the system header's on iOS and Android, and on the desktops and the web — which
-have no system header — it is the one `NavPage` draws: a bar's height (the theme's tallest height
-step, and never under 48 points — shadcn's `h-12`), on the page's fill, a hairline under it, the
-title the theme's `title` type role semibold and the room between the back button and the trailing
-slot. It takes the roles the theme keeps for a header wherever it comes from
-(`header.headerStyle`: the page's fill, the text color, the accent for the back button's tint).
 
 ```tsx
 <NavPage
@@ -96,15 +78,7 @@ slot. It takes the roles the theme keeps for a header wherever it comes from
 </NavPage>
 ```
 
-`headerRight` is the system header's trailing item, and this header's: on a desktop it is where the
-page's own action goes, drawn as given. A page with nothing to put in the header — its stack's first
-one, no title, no trailing action — shows none, and its content starts at the top.
-
 ### The back button
-
-The header's back button appears while there is a page below it, on the leading edge: this library's
-ghost `IconButton` with a `ChevronLeft`, named "Back". It does what a platform's back does — calls
-`onBackPress`, then pops unless `popOnBack` is `false`:
 
 ```tsx
 <NavPage
@@ -116,30 +90,13 @@ ghost `IconButton` with a `ChevronLeft`, named "Back". It does what a platform's
 </NavPage>
 ```
 
-The platform's own back works beside it: Escape, Alt+Left, the mouse's back button and the browser's
-back on the desktops, the swipe on iOS and predictive back on Android. `nsh/base` takes those, calls
-`onBackPress`, and removes the route from the stack's state, so `routes()` follows without the app
-doing anything.
-
 ### Your own header
-
-`header` is `nsh/base`'s slot: give one and `NavPage` draws that instead, as wide as the page and as
-tall as it lays out, with the content below it.
 
 ```tsx
 <NavPage title="General" header={(page) => <MyTitleBar page={page} title="General" />}>
   {/* the page */}
 </NavPage>
 ```
-
-A header of the app's own still answers Back, and knows where in the stack it is: `header` takes a
-function of the page, which is handed the slot the drawn header reads. `back()` is what that header's
-back button does — `onBackPress`, then `pop()` unless `popOnBack` is `false`; `pages()` is how many
-routes the stack holds, so a header can show a back button only when there is one to go to.
-
-A header that is the one `NavPage` draws with something added to it composes `PageHeader` instead of
-drawing the bar again: it keeps the back button, the title and the trailing slot in the header's
-look, and Back still calls `onBackPress` before it pops.
 
 ```tsx
 import { PageHeader } from "@/components/ui/nav-stack";
@@ -163,29 +120,7 @@ import { PageHeader } from "@/components/ui/nav-stack";
 </NavPage>;
 ```
 
-A header that is none of this is content of the app's: draw it from the theme's header roles —
-`header.headerStyle`'s fill, text color and accent, which `PageHeader` wears — and answer Back with
-the page's slot.
-
-It is a function, not a bare element, because `nsh/base` mounts the header in the page's own header
-host: what the page provides around its content does not reach there, so an element passed as
-`header` could not read the page it heads.
-
-### On a phone
-
-iOS shows `UINavigationController`'s header and Android its toolbar, with the system's transitions,
-the swipe back and predictive back; this component draws nothing of the header there, and `title`,
-`headerLeft`, `headerRight`, `headerStyle`, `headerLargeTitle`, `hidesBottomBarWhenPushed` and
-`statusBar` are the platform's. The header does not follow the theme unless the app says so: pass
-`headerStyle={header.headerStyle}` from `@shadcn-nsh/theme` for the page's fill, the text color and
-the accent, which is what the desktop header wears already.
-
 ### A large title
-
-On iOS `headerLargeTitle` is the platform's: a large title in the content that shrinks into the bar
-as the page scrolls. The desktops and the web have no such header, so the page draws one: the large
-title is the first thing in the `Scroll`, and a `PageHeader` keeps the small title in the bar once
-the large one has scrolled past.
 
 ```tsx
 const offset = signal(0);
@@ -208,16 +143,7 @@ const offset = signal(0);
 </NavPage>;
 ```
 
-The header keeps its height and only its title changes, so the content starts under the bar at every
-offset — which is what the platform's large title does there too. `PageHeader`'s `title` takes a
-`Live<string>`, so the function is read again as the page moves; the header is a function so the
-page closes its own offset over it.
-
 ### Asking before leaving
-
-`popOnBack` says whether the back button pops; `onBackPress` hears every back — the header's button
-and the platform's (Escape, Alt+Left, the mouse's back button, the swipe). A page with unsaved text
-turns the first off, asks in an alert, and pops only when the answer discards:
 
 ```tsx
 const draft = signal("");
@@ -258,19 +184,16 @@ const ask = signal(false);
 </AlertDialog>;
 ```
 
-With nothing to lose (`popOnBack` true) the same back press pops without the alert, so the guard
-disappears the moment the text does.
-
 ## API
 
-`NavStack` and `NavPage` take every prop of
-[`nsh/base`'s NavStack and NavPage](https://nsh.dev/elements/nav-stack); `style` goes over the look's. `createNavStack`,
+`NavStack` and `NavPage` take every prop of [`nsh/base`'s NavStack and
+NavPage](https://nsh.dev/elements/nav-stack); `style` goes over the look's. `createNavStack`,
 `NavStackState` and `NavStackChangeEvent` are `nsh/base`'s, re-exported.
 
 | Part             | Props                                                                  | Description                                                                              |
 | ---------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `NavStack`       | `state`, `children`, `onChange(routes, details)`                       | `state` from `createNavStack`; `children(route, index)`; `onChange({ routes })`          |
-| `NavPage`        | `title`, `headerRight`, `header`, `onBackPress`, `popOnBack`           | The page's header on the desktops and the web; `header` takes a function of the page     |
+| `NavStack`       | `state`, `children`, `onChange(routes, details)`                       | `state` from `createNavStack`; `children(route, index)`; `onChange(routes, details)`     |
+| `NavPage`        | `title`, `headerRight`, `header`, `onBackPress`, `popOnBack`           | The page's header on the desktops and the web; `header` takes an element or a function   |
 | `PageHeader`     | `title`, `right`, `back`, `above`                                      | The drawn header, for a `header` that adds to it; `above()` says whether a page is below |
 | `createNavStack` | `routes`, `push`, `pop`, `popToRoot`, `replace`, `setRoutes`, `remove` | `nsh/base`'s, re-exported                                                                |
 
@@ -283,6 +206,12 @@ disappears the moment the text does.
 | `onChange` | `(routes: readonly R[], details: ChangeDetails) => void` |         |
 
 <!-- /api -->
+
+`state` is `createNavStack`'s, and `routes` is an accessor, so what reads it follows a push or a
+pop. `onChange(routes, details)` fires after the change is rendered, and not for the routes the
+stack starts with. `details.reason` is always `"none"` — `nsh/base` does not say which move it was.
+`setRoutes` keeps the page and its state for a route that stays, and `remove` takes the topmost page
+of a route out.
 
 ### PageHeader
 
@@ -300,6 +229,11 @@ disappears the moment the text does.
 
 <!-- /api -->
 
+For a header that adds to the drawn one, `PageHeader` keeps the back button, the title and the
+trailing slot; `above()` says whether a page sits below, so a header hides the back button when
+there is none to go to. `title` is a `Live<string>`, read again as the page moves, and the bar
+keeps its height at every offset, so the content starts under it wherever the page is scrolled.
+
 ### NavPage
 
 <!-- api:NavPage -->
@@ -309,3 +243,19 @@ disappears the moment the text does.
 | `header` | `NavPageHeader` |         |
 
 <!-- /api -->
+
+On the desktops and the web `NavPage` draws the page's header — `title`, the back button while a
+page is below it, `headerRight` at the trailing edge — and none when there is nothing in it. iOS
+and Android show their system header, which takes `title`, `headerRight`, `headerLeft`,
+`headerStyle`, `headerLargeTitle`, `hidesBottomBarWhenPushed` and `statusBar` itself. Every back —
+the header's button, Escape, Alt+Left, the mouse's back, the browser's back, the iOS swipe,
+Android's predictive back — calls `onBackPress`, then pops unless `popOnBack` is `false`; `header`
+replaces the drawn one with an element or a function of the page's slot, which has `pages()` and
+`back()`.
+
+The bar is the theme's tallest control height and never under 48 points, on the page's fill with a
+hairline under it, 12 points either side with a pointer and 16 on a touch screen, its title in the
+theme's `title` type. The back button, while a page is below, is the library's ghost `IconButton`
+with a `ChevronLeft`, named "Back". On a phone the system header is the platform's and does not
+follow the theme unless the app passes it the theme's `header.headerStyle` as `headerStyle` — the
+fill, text color and back tint the desktop bar already wears.

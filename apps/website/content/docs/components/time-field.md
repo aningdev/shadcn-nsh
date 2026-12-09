@@ -31,11 +31,23 @@ import { TimeField } from "@/components/ui/time-field";
 <TimeField value={time()} onChange={({ value }) => value && time.set(value)} />
 ```
 
+A time of day in the input's well, one segment at a time. For the platform's own picker on iOS and
+Android, use [`SystemDateTimePicker`](/docs/components/system-date-time-picker) with `mode="time"`.
+
 ## Examples
 
-Every platform draws the control. An app that wants exactly the system's control on iOS or
-Android adds [`nsh-system-controls`](https://github.com/longbridge/nsh-system-controls) itself
-(`nsh add nsh-system-controls`) and picks it by platform, drawing this one elsewhere.
+### Disabled
+
+```tsx
+<TimeField value="12:00" disabled accessibilityLabel="Disabled time" />
+```
+
+### Precision
+
+```tsx
+<TimeField value={start()} precision="minute" onChange={({ value }) => start.set(value)} />
+<TimeField value={end()} precision="second" onChange={({ value }) => end.set(value)} />
+```
 
 ## API
 
@@ -54,3 +66,6 @@ Every prop of [`nsh/base` TimeField](https://nsh.dev/elements/time-field) passes
 | `id` | `string` |         |
 
 <!-- /api -->
+
+Inside a `Field` it follows the field's `invalid` and `disabled`, and the field's `FieldLabel`
+names it for screen readers.

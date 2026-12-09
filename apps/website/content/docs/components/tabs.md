@@ -36,18 +36,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 </Tabs>
 ```
 
-The pill track is as wide as its tabs, the tabs as wide as their labels; an underline is as wide as
-its labels and its rule. A touch screen always spans the row, and `fill` spans it with a pointer.
-With `orientation="vertical"` the list is a column and the plate spans the selected tab's width.
-
-The chosen tab is a plate on the track — the theme's `tabs.indicator`, a labelled block inside the well —
-and a tab's own box is that plate's box, so the pointer's hover shade covers exactly where the pill
-is. Where `nsh/mobile` haptics are available, a trigger ticks only when the user changes the
-selection; the app setting a value never ticks.
-
-Every platform draws the control. An app that wants exactly the system's control on iOS or
-Android adds [`nsh-system-controls`](https://github.com/longbridge/nsh-system-controls) itself
-(`nsh add nsh-system-controls`) and picks it by platform, drawing this one elsewhere.
+A pill track or an underlined row of tabs, with a plate that travels to the selected one. For the
+platform's own segmented control on iOS, use
+[`SystemSegmentedControl`](/docs/components/system-segmented-control).
 
 ## Composition
 
@@ -62,11 +53,23 @@ Tabs
 
 ## Examples
 
-### Size
+### Variant
 
-`size` belongs to the `default` variant: `default` uses `controlSize.tabs` (the theme's medium
-control height), `sm` the theme's small control height with a smaller label. The `line` variant
-ignores `size`.
+```tsx
+<Tabs defaultValue="overview">
+  <TabsList variant="default">
+    <TabsTrigger value="overview">Overview</TabsTrigger>
+  </TabsList>
+</Tabs>
+
+<Tabs defaultValue="overview">
+  <TabsList variant="line">
+    <TabsTrigger value="overview">Overview</TabsTrigger>
+  </TabsList>
+</Tabs>
+```
+
+### Size
 
 ```tsx
 <Tabs defaultValue="left">
@@ -78,8 +81,6 @@ ignores `size`.
 ```
 
 ### Count
-
-A `count` sits in a capsule after the label.
 
 ```tsx
 <Tabs defaultValue="inbox">
@@ -93,10 +94,6 @@ A `count` sits in a capsule after the label.
 
 ### Icons
 
-`icon` takes a lucide node (or an image source) before the label. With no children it is the whole
-segment: a square the height of the plate, for a strip of views. Nothing on screen names an
-icon-only tab, so give it an `accessibilityLabel`.
-
 ```tsx
 <Tabs value={view()} onValueChange={setView}>
   <TabsList>
@@ -107,20 +104,6 @@ icon-only tab, so give it an `accessibilityLabel`.
     </TabsTrigger>
   </TabsList>
 </Tabs>
-```
-
-The label's ink and weight are the tab's, as classes: `class="selected:font-bold"` on a trigger
-restyles the label the theme draws, and the classes only apply while the tab is selected. The plate
-behind the selected tab is a part of the strip's (`indicatorClass` on the list, after the strip's own
-class, so it wins over the theme's fill in either variant), and a `selected:` class on a trigger
-restyles it too: a tab's box is exactly that plate's box.
-
-### Underline
-
-```tsx
-<TabsList variant="line">
-  <TabsTrigger value="inbox">Inbox</TabsTrigger>
-</TabsList>
 ```
 
 ### Spanning the row
@@ -134,9 +117,6 @@ restyles it too: a tab's box is exactly that plate's box.
 
 ### Vertical
 
-`orientation="vertical"` stacks the list and puts the panel beside it; Up and Down move between the
-tabs, while Left and Right are left to the page.
-
 ```tsx
 <Tabs orientation="vertical" defaultValue="overview">
   <TabsList>
@@ -148,8 +128,6 @@ tabs, while Left and Right are left to the page.
 ```
 
 ### Tabs as a value picker (no TabsContent)
-
-The root holds the value; an app can use the list without any panels and read the value itself.
 
 ```tsx
 <Tabs value={view()} onValueChange={(value) => setView(value)}>
@@ -167,17 +145,18 @@ The root holds the value; an app can use the list without any panels and read th
 
 ## API
 
+Every prop of [`nsh/base` Tabs / `Tab`](https://nsh.dev/elements/tabs) passes through on the list and triggers.
+
 | Part          | Props                                                                   | Description                                                                                           |
 | ------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
 | `Tabs`        | `value`, `defaultValue`, `onValueChange(value, details)`, `orientation` | Holds the selected value and lays its list and panel out                                              |
-| `TabsList`    | `variant`, `size`, `fill`, and every `nsh/base` Tabs prop               | The tablist: `default` the pill track, `line` the underlined strip; as wide as its tabs unless `fill` |
+| `TabsList`    | `variant`, `size`, `fill`, `ruleClass`, and every `nsh/base` Tabs prop  | The tablist: `default` the pill track, `line` the underlined strip; as wide as its tabs unless `fill` |
 | `TabsTrigger` | `value`, `count`, `countClass`, `icon`, and every `nsh/base` Tab prop   | One tab; a string child is its label, drawn with `TabTitle`, with an optional count and icon          |
 | `TabsContent` | `value`                                                                 | The panel for one value, hidden (not unmounted) while another is selected                             |
 | `TabTitle`    | `name`, `selected`, `count`, `icon`, `underline`, `onWidth`             | The label to pair with a tab: the icon's two tints crossing over, a count in a capsule                |
 
 A `TabTitle` reports its label's width without the icon (`onWidth`), so one number serves whether the
-icon shows or not; the room an icon takes, `TAB_ICON_ROOM`, is what a row of tabs adds to it while it
-shows its icons whenever every title fits its share.
+icon shows or not: the room an icon takes is `TAB_ICON_ROOM`, which a row of tabs adds to that width.
 
 ### Tabs
 
@@ -196,6 +175,9 @@ shows its icons whenever every title fits its share.
 
 <!-- /api -->
 
+A `vertical` list stacks the tabs and puts the panel beside them; Up and Down move between its tabs
+and Left and Right are left to the page.
+
 ### TabsList
 
 <!-- api:TabsList -->
@@ -208,6 +190,11 @@ shows its icons whenever every title fits its share.
 | `ruleClass` | `string \| null`      |             |
 
 <!-- /api -->
+
+`size` belongs to the `default` track, where `default` is the theme's medium control height and `sm`
+its small one with a smaller label; the `line` variant ignores it. A touch screen spans the row
+whether or not `fill` is set. The plate is the list's part: `indicatorClass` comes after the strip's
+own classes, so it wins over the theme's fill in either variant.
 
 ### TabsTrigger
 
@@ -223,6 +210,13 @@ shows its icons whenever every title fits its share.
 
 <!-- /api -->
 
+`icon` takes a lucide node or an image source (a set's SVG `data:` URI). An icon with no children is
+the whole segment — a square the height of the plate — so give the tab an `accessibilityLabel`:
+nothing on screen names it. An app's `class` on a trigger restyles the label the theme draws,
+`selected:` variants included (`selected:font-bold`), and a `selected:` class there reaches the plate
+too, since a tab's box is exactly the plate's box. Where `nsh/mobile` haptics are available, a press
+on a trigger ticks only when it changes the selection; a value the app sets never ticks.
+
 ### TabsContent
 
 <!-- api:TabsContent -->
@@ -236,5 +230,3 @@ shows its icons whenever every title fits its share.
 | `style`     | `StyleProp<ViewStyle>`                         |         |
 
 <!-- /api -->
-
-Every prop of [`nsh/base` Tabs / `Tab`](https://nsh.dev/elements/tabs) passes through on the list and triggers.

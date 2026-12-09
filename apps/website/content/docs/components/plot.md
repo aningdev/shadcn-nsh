@@ -23,6 +23,9 @@ import { Plot } from "shadcn-nsh/plot";
 
 ## Usage
 
+Rows in and a chart out, colored by the theme: the marks are [`nsh/base/plot`](https://nsh.dev/elements/plot),
+and this library hands them the chart's colors, the grid, the cross line and the hover dot.
+
 ```tsx
 import { Bar, Grid } from "nsh/base/plot";
 
@@ -47,8 +50,6 @@ import { Plot, seriesColor, plotGrid } from "@/components/ui/plot";
 
 ### Line and area
 
-`Plot` takes the rows and the axis; `Area`, `Line` and `Grid` are the marks.
-
 ```tsx
 <Plot data={rows} y="price" yScale={{ type: "linear", domain: [40, 55] }}>
   <Grid style={plotGrid()} />
@@ -62,10 +63,6 @@ import { Plot, seriesColor, plotGrid } from "@/components/ui/plot";
 ```
 
 ### Cross line
-
-Every `Plot` draws the library's cross line under the pointer: a hairline of the text color at 22%.
-Over bars, `crossLine="band"` makes it a faint band the width of a bar's band; `crossLine={false}`
-leaves it out.
 
 ```tsx
 <Plot data={rows} xScale={{ type: "band" }} crossLine="band" style={{ height: 160 }}>
@@ -83,26 +80,7 @@ leaves it out.
 <PlotAxis placement="right" tickValues={[40, 48, 55]} labelStyle={plotAxisText()} />
 ```
 
-### A label on a tile
-
-A `Treemap` or `Bar` tile filled with a chart role takes two inks: a light tile reads a dark
-label, a dark one a light label. `nsh/base/plot` sets `data-dark` on a label whose cell's colour
-is dark, so `labelClass` names both:
-
-```tsx
-<Treemap labelClass="text-foreground data-dark:text-on-media" … />
-```
-
-`foreground` stays out of the appearance (dark in light and dark alike); `on-media` is the
-white the theme keeps for a dark ground. Keep the scale's midpoint opaque: a fill mixed with the
-background reads as a dark cell, and every label then wears the light ink, pale tiles included.
-
 ### A sparkline
-
-A row's chart is a `Plot` with `interactive={false}`: no cross line, no hover dot, just the line. The
-wash under it is `plotWash`, the previous close a dashed `Grid` at that value with
-`plotReference`, and the newest point a second `Plot` over the first — only the last row in it — so
-its `Dot` can be a ring around a solid centre.
 
 ```tsx
 <View style={{ width: 104, height: 38 }}>
@@ -138,14 +116,7 @@ its `Dot` can be a ring around a solid centre.
 </View>
 ```
 
-The domain is padded by a fifth of the range so the ring is not clipped at the top or the bottom;
-`tone` is the theme's `up` or `down`, the same role the figure beside it uses.
-
 ### Bars and a donut
-
-A grouped or stacked bar chart keeps its bands on the x scale and its baseline in the theme's
-border: `paddingInner` and `paddingOuter` set the gap, `maxBandWidth` stops a wide window from
-stretching a bar.
 
 ```tsx
 <Plot
@@ -161,9 +132,6 @@ stretching a bar.
   <Bar value="store" stack="sales" />
 </Plot>
 ```
-
-A donut is a `Pie` with an `innerRadius` in percent and a small `padAngle`; the figure in its hole
-is a view placed over the plot, not a label the plot writes:
 
 ```tsx
 <View style={{ width: 132, height: 132 }}>
@@ -196,10 +164,6 @@ is a view placed over the plot, not a label the plot writes:
 
 ### Candles with volume
 
-A candle is a `Bar` from the open to the close and a `Rule` from the low to the high, both colored
-by a `"dir"` category. The volume is a second `Plot` under the price one, sharing its band scale so
-the bars line up, with its own right axis:
-
 ```tsx
 <Plot
   data={days}
@@ -226,24 +190,12 @@ the bars line up, with its own right axis:
 </Plot>
 ```
 
-Give both plots the same `colorScale` (`{ type: "ordinal", domain: ["up", "down"], range: [up, down] }`)
-so a day's candle and its volume bar are one color.
-
 ## API
 
-`Plot` wears the library's hover parts: the cross line under the pointer (`crossLine`) and a
-10-point ringed dot. Every prop of [`nsh/base/plot` Plot](https://nsh.dev/elements/plot) passes
-through, the cross line's own `crossLineClass` and `crossLineStyle` too, which go over the look.
-
-`Plot` does not expose its scales or a canvas the app can paint on. The geometry, including the insets the axis labels take, is computed in `nsh/base` (`references/nsh/crates/nsh-base/src/plot/mod.rs`: the plot around line 800, the y insets around 803–812, the y map around 902–926, and `.child` around 1361; `axis.rs` `label_insets` around line 474). Copying that inset in JavaScript would drift from the line, so this library does not add an overlay hook. A wash over a band is `plotWash`.
-
-Also export `Legend` for a colored square and label beside a chart.
-
-An app that draws marks of its own takes the library's colors and looks: `seriesColor(i)` and
-`seriesColors()` are the five series (`chart-1`…`chart-5`, the brand's lead first), `categoryColors()`
-the colors categories that must read apart go by, `plotGrid()`, `plotBaseline()`, `plotAxisText()` and
-`plotHoverDot(color)` the grid line, the baseline, an axis label's type and the hover dot, `plotTooltip()`
-and `plotTooltipTitle()` the card and its title, and `plotWash()` the wash over a band.
+`Plot` wears the library's hover parts: the cross line under the pointer — the text color at 22%,
+`"band"` a faint band the width of a bar's, `false` none — and a 10-point ringed dot. Every prop of
+[`nsh/base/plot` Plot](https://nsh.dev/elements/plot) passes through, `crossLineClass` and
+`crossLineStyle` too, which go over the look. `Legend` is a colored square and label beside a chart.
 
 | Part     | Props                                                       | Description                                                 |
 | -------- | ----------------------------------------------------------- | ----------------------------------------------------------- |
@@ -259,3 +211,17 @@ and `plotTooltipTitle()` the card and its title, and `plotWash()` the wash over 
 | `crossLine` | `false \| "line" \| "band"` | `"line"` |
 
 <!-- /api -->
+
+`interactive={false}` leaves out the cross line and the hover dot, for a sparkline whose `lo` and `hi`
+pad the domain past the range — some 16% with a 0.2 floor — so the newest point's ring is not
+clipped at either end, and whose `tone` is the theme's up or down role. A `Treemap` or a `Bar` label
+whose cell's color is dark carries `data-dark`, so `labelClass` names both inks —
+`text-foreground data-dark:text-on-media`, the white the theme keeps for a dark ground; keep a
+scale's midpoint opaque, or a fill mixed with the background reads dark and every label takes the
+light ink. A donut's hole
+figure is a view placed over the plot, not a label it writes, and a second `Plot` under the first
+shares its band scale and `colorScale` to line up with it. An app that draws marks of its own takes
+the looks — `seriesColor(i)` and `seriesColors()` (the five `chart-1`…`chart-5`, the brand's lead
+first), `categoryColors()`, `plotGrid()`, `plotBaseline()`, `plotReference(color)`,
+`plotAxisText()`, `plotHoverDot(color)`, `plotTooltip()`, `plotTooltipTitle()` and `plotWash()` —
+since `Plot` exposes neither its scales nor a canvas to paint on.

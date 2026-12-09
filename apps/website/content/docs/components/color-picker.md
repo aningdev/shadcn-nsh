@@ -30,36 +30,35 @@ import { ColorPanel, ColorPopover } from "@/components/ui/color-picker";
 ```
 
 ```tsx
-<ColorPicker value={color()} onValueChange={({ value }) => color.set(value)}>
+<ColorPicker value={color()} onChange={({ value }) => color.set(value)}>
   <ColorPanel
     name="Fill color"
     value={color()}
-    format="hex"
-    onFormatChange={({ format }) => setFormat(format)}
+    format={format()}
+    onFormatChange={(next) => setFormat(next)}
     alpha
     swatches={PRESETS}
   />
 </ColorPicker>
 ```
 
-`ColorPopover` wraps the same panel in a field trigger. Its `value` and `format` are controlled; leave them out and it keeps its own from `defaultValue` and `defaultFormat`. `disabled` takes the theme's disabled field, where the theme states one, else the disabled opacity. Its callbacks take the standard's form: `onValueChange({ value, formatted }, details)`, `onValueCommit({ value, formatted }, details)` and `onFormatChange(format, details)`; the panel's fields report a format the same way. `details.reason` is `"none"`: `nsh/base` carries no reason for a change. For a layout of your own, put `ColorArea` and `ColorSlider` together inside `ColorPicker`: they wear the area's and the slider's look and take every `nsh/base` prop.
+`ColorPanel` is the area, the sliders, the joined fields and the swatches, and it has to sit inside
+[`nsh/base`'s ColorPicker](https://nsh.dev/elements/color-picker), whose context its parts read.
+`ColorPopover` wraps the same panel in a field trigger and keeps `value` and `format` itself when
+they are not passed. For a layout of your own, put `ColorArea` and `ColorSlider` together inside
+`ColorPicker`.
 
 ## Examples
 
 ### Panel
 
-`ColorPanel` lays out the area, the sliders, the fields and the swatches. It has to sit
-inside [`nsh/base`'s `ColorPicker`](https://nsh.dev/elements/color-picker): the panel's
-parts look their picker up from that root, and outside it they log
-`` `<part>` is outside a `ColorPicker`: its color goes nowhere `` and take no input.
-
 ```tsx
-<ColorPicker value={fill()} onValueChange={({ value }) => fill.set(value)}>
+<ColorPicker value={fill()} onChange={({ value }) => fill.set(value)}>
   <ColorPanel
     name="Fill color"
     value={fill()}
     format={format()}
-    onFormatChange={({ format }) => setFormat(format)}
+    onFormatChange={(next) => setFormat(next)}
   />
 </ColorPicker>
 ```
@@ -67,18 +66,26 @@ parts look their picker up from that root, and outside it they log
 ### Alpha
 
 ```tsx
-<ColorPicker value={fill()} onValueChange={({ value }) => fill.set(value)}>
-  <ColorPanel name="Fill color" value={fill()} alpha />
+<ColorPicker value={fill()} onChange={({ value }) => fill.set(value)}>
+  <ColorPanel
+    name="Fill color"
+    value={fill()}
+    format={format()}
+    onFormatChange={(next) => setFormat(next)}
+    alpha
+  />
 </ColorPicker>
 ```
 
 ### Swatches
 
 ```tsx
-<ColorPicker value={fill()} onValueChange={({ value }) => fill.set(value)}>
+<ColorPicker value={fill()} onChange={({ value }) => fill.set(value)}>
   <ColorPanel
     name="Fill color"
     value={fill()}
+    format={format()}
+    onFormatChange={(next) => setFormat(next)}
     swatches={["#ef4444", "#22c55e", "#3b82f6", "#8b5cf6"]}
   />
 </ColorPicker>
@@ -86,39 +93,32 @@ parts look their picker up from that root, and outside it they log
 
 ### Format
 
-`format` is one of `hex`, `rgb`, `hsl`, `hsb`, `oklch`; the fields' menu reports the reader's pick with `onFormatChange`.
-
 ```tsx
-<ColorPicker value={fill()} onValueChange={({ value }) => fill.set(value)}>
+<ColorPicker value={fill()} onChange={({ value }) => fill.set(value)}>
   <ColorPanel
     name="Fill color"
     value={fill()}
     format={format()}
-    onFormatChange={({ format }) => setFormat(format)}
+    onFormatChange={(next) => setFormat(next)}
   />
 </ColorPicker>
 ```
 
 ### Popover
 
-`ColorPopover` holds the value and the format itself when neither is passed; its callbacks report
-the base shapes.
-
 ```tsx
 <ColorPopover
   name="Accent color"
   defaultValue="#2563ebff"
-  onFormatChange={({ format }) => setFormat(format)}
+  onFormatChange={(next) => setFormat(next)}
   onValueCommit={({ formatted }) => log(formatted)}
 />
 ```
 
 ### Custom layout
 
-`ColorArea` and `ColorSlider` are the parts `ColorPanel` lays out, wearing the looks the panel gives them: put them in a layout of your own, inside `ColorPicker`.
-
 ```tsx
-<ColorPicker value={fill()} onValueChange={({ value }) => fill.set(value)}>
+<ColorPicker value={fill()} onChange={({ value }) => fill.set(value)}>
   <View style={{ gap: 8 }}>
     <ColorArea accessibilityLabel="Fill color saturation and brightness" />
     <ColorSlider channel="hue" accessibilityLabel="Fill color hue" />
@@ -129,19 +129,22 @@ the base shapes.
 
 ## API
 
-Parts: `ColorFields`, `ColorArea`, `ColorSlider`, `ColorTrigger`, `ColorSwatches`, `ColorCopy`, `ColorDropper`; `formatColor` writes the value the user picked in a format, and `inkOn` names the ink that reads on it. Behavior stays in [`nsh/base` ColorPicker](https://nsh.dev/elements/color-picker) parts.
+Parts: `ColorPanel`, `ColorPopover`, `ColorFields`, `ColorArea`, `ColorSlider`, `ColorTrigger`,
+`ColorSwatches`, `ColorCopy`, `ColorDropper`; `formatColor` writes a color in a format and `inkOn`
+names the ink that reads on it. Behavior stays in [`nsh/base`
+ColorPicker](https://nsh.dev/elements/color-picker) parts.
 
-| Part            | Props                                                                                                                                                                        | Description                                                         |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `ColorFields`   | `value`, `name`, `format`, `onFormatChange`, `alpha`                                                                                                                         | The fields of a color, with the format's menu.                      |
-| `ColorArea`     | every `nsh/base` `ColorArea` prop                                                                                                                                            | The saturation and brightness area, wearing its look.               |
-| `ColorSlider`   | every `nsh/base` `ColorSlider` prop                                                                                                                                          | A slider of one channel, wearing its look.                          |
-| `ColorPanel`    | every `ColorFields` prop, `swatches`                                                                                                                                         | The fields with a row of swatches under them; inside `ColorPicker`. |
-| `ColorPopover`  | `name`, `value`, `defaultValue`, `format`, `defaultFormat`, `alpha`, `disabled`, `style`, `testID`, `accessibilityState`, `onValueChange`, `onFormatChange`, `onValueCommit` | The panel wrapped in a field trigger.                               |
-| `ColorTrigger`  | `open`, `value`, `disabled`, `testID`, `style`, `accessibilityState`                                                                                                         | The field that shows the color and opens the panel.                 |
-| `ColorSwatches` | `colors`                                                                                                                                                                     | The row of swatches, one of them chosen.                            |
-| `ColorCopy`     | `name`, `text`                                                                                                                                                               | Copies the value; a check shows for a moment.                       |
-| `ColorDropper`  | `name`                                                                                                                                                                       | The system eyedropper, hidden where the platform has none.          |
+| Part            | Props                                                                                                                                                                                              | Description                                                         |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `ColorFields`   | `value`, `name`, `format`, `onFormatChange`, `alpha`                                                                                                                                               | The fields of a color, with the format's menu.                      |
+| `ColorArea`     | every `nsh/base` `ColorArea` prop                                                                                                                                                                  | The saturation and brightness area, wearing its look.               |
+| `ColorSlider`   | every `nsh/base` `ColorSlider` prop                                                                                                                                                                | A slider of one channel, wearing its look.                          |
+| `ColorPanel`    | every `ColorFields` prop, `swatches`                                                                                                                                                               | The fields with a row of swatches under them; inside `ColorPicker`. |
+| `ColorPopover`  | `name`, `value`, `defaultValue`, `format`, `defaultFormat`, `alpha`, `disabled`, `class`, `classList`, `style`, `testID`, `accessibilityState`, `onValueChange`, `onFormatChange`, `onValueCommit` | The panel wrapped in a field trigger.                               |
+| `ColorTrigger`  | `open`, `value`, `disabled`, `class`, `classList`, `testID`, `style`, `accessibilityState`                                                                                                         | The field that shows the color and opens the panel.                 |
+| `ColorSwatches` | `colors`                                                                                                                                                                                           | The row of swatches, one of them chosen.                            |
+| `ColorCopy`     | `name`, `text`                                                                                                                                                                                     | Copies the value; a check shows for a moment.                       |
+| `ColorDropper`  | `name`                                                                                                                                                                                             | The system eyedropper, hidden where the platform has none.          |
 
 ### ColorArea
 
@@ -184,6 +187,9 @@ Parts: `ColorFields`, `ColorArea`, `ColorSlider`, `ColorTrigger`, `ColorSwatches
 
 <!-- /api -->
 
+`format` is one of `hex`, `rgb`, `hsl`, `hsb` and `oklch`, the fields' menu reporting a pick through
+`onFormatChange`, and `details.reason` is `"none"`: `nsh/base` carries no reason for a change.
+
 ### ColorPanel
 
 <!-- api:ColorPanel -->
@@ -196,6 +202,9 @@ Parts: `ColorFields`, `ColorArea`, `ColorSlider`, `ColorTrigger`, `ColorSwatches
 | `style`     | `StyleProp<ViewStyle>`                         |         |
 
 <!-- /api -->
+
+Outside a `ColorPicker` a part logs `` `<part>` is outside a `ColorPicker`: its color goes nowhere ``
+and its picks go nowhere.
 
 ### ColorPopover
 
@@ -220,3 +229,9 @@ Parts: `ColorFields`, `ColorArea`, `ColorSlider`, `ColorTrigger`, `ColorSwatches
 | `onValueCommit`      | `(value: ColorPickerColor, details: ChangeDetails) => void` |               |
 
 <!-- /api -->
+
+`value` and `format` are controlled; left out, the popover keeps its own from `defaultValue` and
+`defaultFormat`. `onValueChange` and `onValueCommit` hand `{ value, formatted }` — the color and it
+written as `format` says — while `onFormatChange` takes the format alone, and every one of them
+reports `reason: "none"`. `disabled` on the popover or on `ColorTrigger` takes the theme's disabled
+field where the theme states one, else 50%.

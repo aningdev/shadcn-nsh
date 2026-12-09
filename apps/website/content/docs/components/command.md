@@ -31,18 +31,12 @@ import { Command } from "@/components/ui/command";
 <Command items={items} onSelect={(id) => {}} />
 ```
 
-`onSelect` reports the chosen row: its `id`, and `details` (`reason: "none"`: `nsh/base` carries no
-reason for a choice).
-
-A palette wears the overlay's body — its fill, edge, corner and material — but not its elevation
-(`surfaceBody`). Inline on a page it casts no shadow; the dialog or popover that floats it keeps the
-overlay's shadow, drawn once on that container.
+A palette of actions, in sections, filtered as you type. Use it for commands; to pick a value for a
+field, use [Combobox](/docs/components/combobox).
 
 ## Examples
 
 ### Groups
-
-Rows with the same `group` gather under its heading, in the order given; `disabled` dims a row.
 
 ```tsx
 const items: CommandItem[] = [
@@ -56,8 +50,6 @@ const items: CommandItem[] = [
 
 ### Shortcut and check
 
-`shortcut` is drawn with a pointer in `kbd`'s key cap, the library's one (`add command` brings it); `checked` marks the row in effect.
-
 ```tsx
 const items: CommandItem[] = [
   { id: "theme", label: "Toggle Theme", group: "View", checked: true },
@@ -66,11 +58,6 @@ const items: CommandItem[] = [
 ```
 
 ### Search
-
-The field filters the rows as you type. The shell sets the search bar's row and the field's text
-and placeholder color inline, over the palette's own row and field, so an icon in `searchPrefix` stays beside the
-field and the placeholder stays the muted foreground — including when `searchable` turns the bar on
-after the palette has mounted. A caller's `searchBarStyle` and `searchStyle` win over those.
 
 ```tsx
 <Command
@@ -82,12 +69,6 @@ after the palette has mounted. A caller's `searchBarStyle` and `searchStyle` win
 ```
 
 ### A long list
-
-The rows are made as they come into view, so five thousand files cost what five do: `listClass`
-gives the list its height and the rest scrolls. `keywords` let the query find a file by its
-extension as well as by its name (`png` finds every image), `renderItem` draws the extension's
-icon, and the ref's `matchedCount()` is what the query left — the count under the palette reads
-it, never the app's guess at the filter.
 
 ```tsx
 const EXTENSIONS = ["rs", "tsx", "md", "json", "png"] as const;
@@ -124,14 +105,19 @@ let palette: CommandRef | undefined;
 
 ## API
 
-`CommandRow`, `CommandHeading`, and `CommandEmpty` are the parts it draws by default, in the library's palette look. Every prop of [`nsh/base` Command](https://nsh.dev/elements/command) passes through.
+`CommandRow`, `CommandHeading` and `CommandEmpty` are the parts it draws by default. Every prop of
+[`nsh/base` Command](https://nsh.dev/elements/command) passes through except `onSelect`, which
+reports the chosen row's `id` and `details` (`reason: "none"`: `nsh/base` carries no reason for a
+choice). The palette wears the overlay's body — its fill, edge, corner and material — with no
+elevation of its own, so inline on a page it casts no shadow and the dialog or popover that floats it
+draws the shadow.
 
-| Part             | Props                             | Description                                                                                                                                                                                            |
-| ---------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `Command`        | —                                 | A command palette: a search field over virtualized, natively filtered rows, however many there are. `searchBarStyle` and `searchStyle` still pass through, over the shell's row and placeholder color. |
-| `CommandRow`     | `entry`, `icon`, `detail`, `note` | A row's content: the icon, the label, a `note` at the end, the shortcut's keys and a check for the item in effect.                                                                                     |
-| `CommandHeading` | `group`                           | A section's heading: small capitals in the faint color.                                                                                                                                                |
-| `CommandEmpty`   | `label`                           | What the palette shows while nothing matches.                                                                                                                                                          |
+| Part             | Props                             | Description                                                                                                                                                                      |
+| ---------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Command`        | —                                 | A command palette: a search field over virtualized, natively filtered rows, however many there are. `searchBarStyle` and `searchStyle` still pass through, over the shell's row. |
+| `CommandRow`     | `entry`, `icon`, `detail`, `note` | A row's content: the icon, the label, a `note` at the end, the shortcut's keys and a check for the item in effect.                                                               |
+| `CommandHeading` | `group`                           | A section's heading: small capitals in the faint color.                                                                                                                          |
+| `CommandEmpty`   | `label`                           | What the palette shows while nothing matches.                                                                                                                                    |
 
 ### Command
 
@@ -142,3 +128,14 @@ let palette: CommandRef | undefined;
 | `onSelect` | `(id: string, details: ChangeDetails) => void` |         |
 
 <!-- /api -->
+
+Items of one `group` share a heading only while they are adjacent: another group's item between
+them starts a second heading. `shortcut` is drawn as keys in the library's `kbd` key cap — `add
+command` installs it — with a pointer only, and `checked` marks the row in effect, while `disabled`
+dims a row. Rows are made as they come into view and scroll inside the height `listClass` gives,
+`keywords` are searched too (an extension there finds every file of that kind), `renderItem` draws a
+row and the ref's `matchedCount()` is what the query left — read it rather than counting the query
+yourself. The shell sets the search bar's row and the field's text and placeholder color inline, the
+placeholder in the muted foreground even when `searchable` turns the bar on after the palette was
+made, and `searchBarStyle` and `searchStyle` come after that, which keeps an icon in `searchPrefix`
+beside the field.

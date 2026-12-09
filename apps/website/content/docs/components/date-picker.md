@@ -34,6 +34,12 @@ import { DatePicker, DatePickerContent, DatePickerTrigger } from "@/components/u
 </DatePicker>
 ```
 
+A calendar in a popup from a field trigger. Every platform draws this control — for the system's own
+date control on iOS or Android, add
+[`nsh-system-controls`](https://github.com/longbridge/nsh-system-controls)
+(`nsh add nsh-system-controls`) and pick it by platform. An always-visible calendar is
+[Calendar](/docs/components/calendar).
+
 ## Composition
 
 Use the following composition to build a `DatePicker`:
@@ -48,9 +54,6 @@ DatePicker
 
 ### A range
 
-`range` on the content; the trigger shows both ends. After the first pick the band previews the
-range to the day under the pointer or the keyboard, as the calendar's does.
-
 ```tsx
 <DatePicker value={range} onValueChange={(value) => setRange(value)}>
   <DatePickerTrigger />
@@ -58,19 +61,11 @@ range to the day under the pointer or the keyboard, as the calendar's does.
 </DatePicker>
 ```
 
-`onValueChangeStart` reports the start while the end is still to pick (`[start, null]`), and
-`onValueChange`
-reports only a complete range. A start the app does not set as `value` goes when the popup
-closes: the trigger is back to the last complete range, and the next open starts a new one. An
-app that shows the start as it is picked writes it as the value; when the popup closes on that
-half, `onValueChange` reports the last complete range, so the app's state returns to a complete
-range. Both carry `reason: "none"` in `details`: `nsh/base` reports no reason for a pick.
-
 ```tsx
 <DatePicker
   value={range}
   onValueChange={(value) => setRange(value)}
-  onValueChangeStart={({ value }) => setPending(value)}
+  onValueChangeStart={(value) => setPending(value)}
 >
   <DatePickerTrigger>{pendingLabel() ?? "Pick a stay"}</DatePickerTrigger>
   <DatePickerContent range />
@@ -84,10 +79,6 @@ range. Both carry `reason: "none"` in `details`: `nsh/base` reports no reason fo
 ```
 
 ### Presets
-
-A preset's `description` is a second, quieter line inside its button: the dates a label stands
-for. The button grows by it; a preset without one keeps the control row's height. It is the app's
-text to spell, in its own locale:
 
 ```tsx
 const dates = (from: string, to: string) => {
@@ -104,10 +95,6 @@ const dates = (from: string, to: string) => {
 ```
 
 ### A header and a footer
-
-`header` is the app's content above the presets and the calendar, `footer` below the time: typed
-start and end fields, Cancel and Apply. An app that closes from its footer controls `open`, keeps
-the popup open on a pick (`onOpenChange` with the reason `select`) and closes it on Apply.
 
 ```tsx
 const open = signal(false);
@@ -142,18 +129,12 @@ const open = signal(false);
 
 ### Clearable, and a placeholder
 
-Without a value the trigger shows `placeholder` (default `ui.datePicker.placeholder`, "Pick a date…" in English) muted.
-
 ```tsx
 <DatePicker cleanable placeholder="Due date">
   <DatePickerTrigger />
   <DatePickerContent />
 </DatePicker>
 ```
-
-Every platform draws the control. An app that wants exactly the system's control on iOS or
-Android adds [`nsh-system-controls`](https://github.com/longbridge/nsh-system-controls) itself
-(`nsh add nsh-system-controls`) and picks it by platform, drawing this one elsewhere.
 
 ## API
 
@@ -186,6 +167,13 @@ Android adds [`nsh-system-controls`](https://github.com/longbridge/nsh-system-co
 
 <!-- /api -->
 
+`onValueChangeStart` reports the start while the end is still to pick (`[start, null]`), and
+`onValueChange` reports only a complete range; both carry `reason: "none"` in `details`. A start the
+app does not set as `value` goes when the popup closes: the trigger shows the last complete range
+and the next open starts a new one. An app that shows the start as it is picked writes that half as
+`value`; when the popup closes on it, `onValueChange` reports the last complete range, so the app's
+state comes back to one.
+
 ### DatePickerContent
 
 <!-- api:DatePickerContent -->
@@ -195,6 +183,14 @@ Android adds [`nsh-system-controls`](https://github.com/longbridge/nsh-system-co
 | `children` | `JSX.Element` |         |
 
 <!-- /api -->
+
+`range` draws both ends on the trigger, and after the first pick the band previews the range to the
+day under the pointer or the keyboard. A preset's `description` is a second, quieter line inside its
+button — the dates a label stands for, spelled by the app, and read by screen readers after the
+label — that the button grows by, while a preset without one keeps the row's height. `header` is content above the presets and the calendar, and
+`footer` below the time. An app whose footer closes the dialog
+controls `open` and keeps the popup open on a pick, where `onOpenChange` reports the reason
+`select`.
 
 ### DatePickerTrigger
 
@@ -215,8 +211,9 @@ Android adds [`nsh-system-controls`](https://github.com/longbridge/nsh-system-co
 
 <!-- /api -->
 
-`id` lets a `Label htmlFor` or a `FieldLabel` name the field, `testID` finds the trigger in UI
-tests, and `accessibilityLabel` names it when the content does not name the field. The root owns
-the open flag and the value;
-`DatePickerContent` mounts [`nsh/base` DatePicker](https://nsh.dev/elements/date-picker)
-and every base prop passes through except those. The date picker's look fills the popup, the scrim, the calendar and the time's row by default.
+Without a value the trigger shows `placeholder` (default `ui.datePicker.placeholder`, "Pick a date…"
+in English) muted; `id` lets a `Label htmlFor` or a `FieldLabel` name the field, `testID` finds the
+trigger in UI tests, and `accessibilityLabel` names it when the content does not. The root owns the
+open flag and the value, `DatePickerContent` mounts [`nsh/base`
+DatePicker](https://nsh.dev/elements/date-picker) and every base prop passes through except those,
+and the date picker's look fills the popup, the scrim, the calendar and the time's row.

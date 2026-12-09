@@ -28,15 +28,21 @@ import { Scrollbar } from "@/components/ui/scrollbar";
 ```
 
 ```tsx
-<Scroll name="inbox" scrollbar={false} />
-<Scrollbar scroll="inbox" />
+let inbox: ListRef | undefined;
+
+<List ref={inbox} scrollbar={false}>
+  {rows}
+</List>;
+<Scrollbar scroll={inbox} accessibilityLabel="Inbox scroll" />;
 ```
+
+A bar the app draws for a scroll view or list whose own indicator is off (`scrollbar={false}`), named
+by its ref. Use it when the bar has to wear the theme's look; otherwise leave the platform's
+indicator on.
 
 ## Examples
 
 ### A list
-
-`Scroll` hides its platform bar; `Scrollbar` draws the theme's bar for it.
 
 ```tsx
 <Scroll ref={inbox} scrollbar={false} style={{ flex: 1 }}>
@@ -47,16 +53,16 @@ import { Scrollbar } from "@/components/ui/scrollbar";
 
 ### Every scroll view
 
-`Scrollbar.setTheme()` installs the same look on every view that still uses the platform indicator; `null` gives the platform's back.
-
 ```tsx
 Scrollbar.setTheme();
 ```
 
 ## API
 
-Uses `scrollbarTheme` by default. Call `Scrollbar.setTheme()` to install it on every scroll view. Every prop of [`nsh/base` Scrollbar](https://nsh.dev/elements/scrollbar) passes through.
+`Scrollbar` draws `scrollbarTheme` by default; `Scrollbar.setTheme()` installs it on every scroll view
+that still uses the platform indicator, and `setTheme(null)` gives them the platform's back. Every
+prop of [`nsh/base` Scrollbar](https://nsh.dev/elements/scrollbar) passes through.
 
-| Part        | Props | Description                                                                     |
-| ----------- | ----- | ------------------------------------------------------------------------------- |
-| `Scrollbar` |       | Uses `scrollbarTheme` by default; `setTheme()` installs it on every scroll view |
+| Part        | Props                                                                                                                                                        | Description                                   |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- |
+| `Scrollbar` | `scroll` (`ViewRef`), `axis` (`"vertical" \| "horizontal"`, default `"vertical"`), `mode` (`ScrollbarMode`), `thumbClass`, `thumbStyle`, and every base prop | `scrollbarTheme`'s bar, for the view it names |

@@ -24,18 +24,19 @@ import { Tree } from "shadcn-nsh/tree";
 ## Usage
 
 ```tsx
-import { Tree } from "@/components/ui/tree";
+import { Tree, type TreeItem } from "@/components/ui/tree";
 ```
 
 ```tsx
 <Tree items={items} defaultExpanded={["src"]} />
 ```
 
+A tree lists nested items, and only the rows in view are made. A [Table](/docs/components/table) is
+for rows that do not nest.
+
 ## Examples
 
 ### Folders
-
-`items` nest; a folder opens with a press or its chevron.
 
 ```tsx
 const items: TreeItem[] = [
@@ -55,17 +56,11 @@ const items: TreeItem[] = [
 
 ### Expanded
 
-`defaultExpanded` opens folders at first.
-
 ```tsx
 <Tree items={items} defaultExpanded={["src"]} />
 ```
 
 ### Height
-
-A row is `treeRowHeight()` tall: 28 points with a pointer, 44 on a touch screen. A well that should be
-as tall as its first rows, with the rest scrolling, sets its own height from it (`Tree`'s `style`),
-plus the list's 6 points of padding on each side.
 
 ```tsx
 import { treeRowHeight } from "@/components/ui/tree";
@@ -74,8 +69,6 @@ import { treeRowHeight } from "@/components/ui/tree";
 ```
 
 ### A large tree
-
-A hundred folders of a hundred files: 10 100 items. The tree is virtualized, so only the rows in view are made; opening a folder adds its hundred rows without a stall. Give it a height (the tree scrolls inside it) and keep `expanded` and `selected` as signals if you read them.
 
 ```tsx
 const logs: TreeItem[] = Array.from({ length: 100 }, (_, f) => ({
@@ -100,18 +93,21 @@ const logs: TreeItem[] = Array.from({ length: 100 }, (_, f) => ({
 
 ## API
 
-Its callbacks keep their `nsh/base` names and report the value: `onExpandedChange(expanded,
-details)` with the open items' `id`s, `onSelectedChange(selected, details)` with one `id`, and
-`onExpand(id, details)`, `onCollapse(id, details)` and `onAction(id, details)` for the events after
-it. `details.reason` is `"none"`: `nsh/base` carries no reason for these.
+Every prop of [`nsh/base` Tree](https://nsh.dev/elements/tree) passes through; `renderItem` draws the
+rows and defaults to `TreeRow`. `details.reason` is `"none"`: `nsh/base` carries no reason for an
+expand or a selection. Give the tree a height: it scrolls inside it, with 6 points of padding at
+each side.
 
-Uses `TreeRow` by default. Every prop of [`nsh/base` Tree](https://nsh.dev/elements/tree) passes through. The row's fill, its selection background and a detail's ink are classes, so an app's `class` restyles them; `style` wins over both.
+A row is `treeRowHeight()` tall — 28 points with a pointer and the theme's tallest control height
+(48 in the NSH Gallery theme) on a touch screen — so `height: rows * treeRowHeight()` plus the
+list's padding shows that many rows. The row's fill, its selected background and a note's ink are
+classes of `itemClass`, and a row's `style` wins over them.
 
 | Part            | Props                                                                                | Description                                                     |
 | --------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
 | `Tree`          | `items`, `defaultExpanded`, `renderItem`, `onSelect`, and every `nsh/base` Tree prop | The virtualized list of rows, in a card, `TreeRow` by default   |
 | `TreeRow`       | `entry`, `icon`, `tint`, `detail`, and every view prop                               | A row: its chevron, its icon, its label and a detail at the end |
-| `treeRowHeight` | —                                                                                    | A row's height: 28 with a pointer, 44 on a touch screen         |
+| `treeRowHeight` | —                                                                                    | A row's height: 28 with a pointer, the tallest on touch         |
 
 ### Tree
 
@@ -126,6 +122,8 @@ Uses `TreeRow` by default. Every prop of [`nsh/base` Tree](https://nsh.dev/eleme
 | `onAction`         | `(id: string, details: ChangeDetails) => void`         |         |
 
 <!-- /api -->
+
+A folder opens on a press on its row or on its chevron; Return on a leaf is `onAction`.
 
 ### TreeRow
 

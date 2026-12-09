@@ -23,6 +23,8 @@ import { Collapsible } from "shadcn-nsh/collapsible";
 
 ## Usage
 
+A collapsible reveals a panel from a row, with a chevron that turns over as it opens.
+
 ```tsx
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 ```
@@ -66,31 +68,32 @@ Collapsible
 
 ### A chevron that turns over
 
-`chevron="down"` points the chevron down and turns it over as the row opens, the way an accordion's
-turns, for a collapsible that reads as a section of one; `along` (the default) points it along the
-row, the way a folder's does. The row takes more than one child, drawn in one line before the chevron.
-
 ```tsx
-<CollapsibleTrigger chevron="down" first>
-  Shipping details
-</CollapsibleTrigger>
+<Collapsible>
+  <CollapsibleTrigger chevron="down" first>
+    Shipping details
+  </CollapsibleTrigger>
+  <CollapsibleContent>…</CollapsibleContent>
+</Collapsible>
 ```
-
-Every trigger but the `first` draws a divider above it, inside its row, so the hover fill meets the line; `start` lines the trigger and the panel up past a leading icon. A row in the panel (`listRow`) reaches past the content, and the revealed region clips it, so give the panel room on both sides: `panel={{ start: 12, end: 12 }}`.
 
 ## API
 
-Uses the internal disclosure look, `DisclosureChevron`, and `disclosurePanel` from `lib/disclosure`. Composition: `Collapsible`, `CollapsibleTrigger`, `CollapsibleContent`.
+Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on each part; `style` goes
+over the look's.
 
-| Part                 | Props                                                                                   | Description                                                                         |
-| -------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `Collapsible`        | `open`, `defaultOpen`, `onOpenChange(open, details)`, `children`                        | A disclosure row that reveals a panel beneath it.                                   |
-| `CollapsibleTrigger` | `children`, `first`, `start`, `chevron` (`"along"` by default, or `"down"`), `disabled` | The title row; `first` drops its top divider, `start` lines it past a leading icon. |
-| `CollapsibleContent` | `children`, `panel` (`start`, `end`, `gap`)                                             | The panel beneath, in `disclosurePanel` padding.                                    |
+| Part                 | Props                                                                                                                                            | Description                                    |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| `Collapsible`        | `open`, `defaultOpen`, `onOpenChange(open, details)`, `children`                                                                                 | The row and the panel, in the disclosure look. |
+| `CollapsibleTrigger` | `children`: one or more, drawn in one line before the chevron; `first`, `start`, `chevron`: `"along"` (default) or `"down"`, `disabled`, `class` | The title row and its chevron.                 |
+| `CollapsibleContent` | `children`, `panel` (`start`, `end`, `gap`)                                                                                                      | The panel beneath, clipped as it opens.        |
 
-The trigger's fill, edge and ink are classes, so an app's `class` restyles it
-(`<CollapsibleTrigger class="bg-destructive" />`); `style` wins over both, and a
-`disabled:` class applies while the trigger is disabled.
+`chevron="down"` points the chevron down and turns it over as the row opens, the way an accordion's
+does; `along` (the default) points it along the row, the way a folder's does. `first` drops the
+divider every other trigger draws above itself, inside its row, so the hover fill meets the line.
+`start` keeps more room before the title for a row under a section's title, and `panel` pads the
+revealed content, so a `listRow` inside it has room on both sides:
+`panel={{ start: 12, end: 12 }}`.
 
 ### Collapsible
 
@@ -105,6 +108,9 @@ The trigger's fill, edge and ink are classes, so an app's `class` restyles it
 
 <!-- /api -->
 
+`open` makes it controlled, `defaultOpen` starts it open, and `onOpenChange(open, details)` reports a
+press.
+
 ### CollapsibleContent
 
 <!-- api:CollapsibleContent -->
@@ -115,6 +121,8 @@ The trigger's fill, edge and ink are classes, so an app's `class` restyles it
 | `panel`    | `DisclosurePanelOptions` |         |
 
 <!-- /api -->
+
+`panel.start` and `panel.end` pad the content's sides, and `panel.gap` the space between its lines.
 
 ### CollapsibleTrigger
 
@@ -138,3 +146,7 @@ The trigger's fill, edge and ink are classes, so an app's `class` restyles it
 | `start`              | `number`                                             |           |
 
 <!-- /api -->
+
+`first` drops the top divider, `start` pads the row before the title, and a `disabled:` class
+applies while the trigger is disabled. Its fill, edge and ink are classes, so an app's `class`
+restyles it (`<CollapsibleTrigger class="bg-destructive" />`); `style` wins over both.

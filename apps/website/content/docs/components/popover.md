@@ -23,6 +23,9 @@ import { Popover } from "shadcn-nsh/popover";
 
 ## Usage
 
+A panel of its own that opens from a control and stays anchored to it. A list of what to do is a
+[`Menu`](/docs/components/menu); a panel that holds the flow is [`Dialog`](/docs/components/dialog).
+
 ```tsx
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 ```
@@ -51,9 +54,6 @@ Popover
 
 ### With a header
 
-`PopoverHeader`, `PopoverTitle` and `PopoverDescription` are layout and text: upstream writes a
-popover's content inline, so give them the app's type with `style`.
-
 ```tsx
 <PopoverContent width={260}>
   <PopoverHeader style={{ gap: 2 }}>
@@ -69,16 +69,11 @@ popover's content inline, so give them the app's type with `style`.
 
 ### Compact
 
-A line or two: 12 points of padding and 4 between rows.
-
 ```tsx
 <PopoverContent compact>Saved</PopoverContent>
 ```
 
 ### Content with its own frame
-
-`style` goes over the surface: a panel that brings its own padding, such as an emoji panel, drops the
-popover's.
 
 ```tsx
 <PopoverContent style={{ padding: 0, overflow: "hidden" }}>
@@ -96,18 +91,6 @@ popover's.
 
 ### A trigger of your own
 
-A string child is a `Button` (`variant`, `secondary` by default) that reports `aria-expanded`
-while the popover is open: `secondary`, `outline` and `ghost` keep their hover fill until it
-closes, while `default` and `destructive` keep their rest look, as in shadcn. A single element
-child is the trigger itself, with no wrapper: its look, `testID`, name, own press, hover,
-active and focus styles all stay, and `nsh/base` adds the open state to it, so `expandedStyle`
-and `expanded:` classes answer the popup. Every `Button` prop shapes the button the trigger draws
-(`variant`, `size`, `icon`, `pending`, `disabled`, `class`, `classList`, `style`, `testID`, the
-accessibility ones); `size="icon"` draws a square `Button`, its width the default button's
-height, from `icon` (or an element child), named by `accessibilityLabel` (or a string child) and
-filled while the popover is open. An element child brings its own look, name and press: the button
-props (`variant`, `size`, `icon`, `pending`, `disabled`, `expanded`) do not reach it.
-
 ```tsx
 <PopoverTrigger variant="outline">Filters</PopoverTrigger>
 <PopoverTrigger variant="ghost" size="icon" icon={SlidersHorizontal} accessibilityLabel="Filters" />
@@ -120,14 +103,13 @@ props (`variant`, `size`, `icon`, `pending`, `disabled`, `expanded`) do not reac
     <Text>Filters</Text>
   </View>
 </PopoverTrigger>
+<PopoverTrigger disabled>@nsh</PopoverTrigger>
+<PopoverTrigger>
+  <Text class="underline">@nsh</Text>
+</PopoverTrigger>
 ```
 
 ### Open on hover
-
-`openOnHover` makes the pointer resting on the trigger (or keyboard focus staying on it) open
-the popover, and moving away close it; on a touch screen a press opens it. The base defaults are
-600 ms before it opens and 300 ms before it closes. `Infinity` in either delay makes the popover
-wait for the app to open or close it.
 
 ```tsx
 <Popover openOnHover openDelay={200} closeDelay={500}>
@@ -138,21 +120,9 @@ wait for the app to open or close it.
 </Popover>
 ```
 
-The trigger's `disabled` works here too; the popover stays closed even if the app owns `open`.
-The delays are read from the root, so changing them needs no new popover. `closeOnEscape`,
-`closeOnPressOutside` and `onCancel` are press-mode props: in hover mode they are not passed to
-the base hover control.
-
-```tsx
-<PopoverTrigger disabled>@nsh</PopoverTrigger>
-<PopoverTrigger>
-  <Text class="underline">@nsh</Text>
-</PopoverTrigger>
-```
-
 ## API
 
-The root owns the open flag; `PopoverContent` mounts [`nsh/base` Popover](https://nsh.dev/elements/popover), or the base hover control in `openOnHover` mode, and every base prop passes through except those. Its children come in on one `PopIn` with the popup surface (14 points of padding with a pointer and 16 on a touch screen); `class` and `style` go over that surface.
+The root owns the open flag; `PopoverContent` mounts [`nsh/base` Popover](https://nsh.dev/elements/popover), or its hover control in `openOnHover` mode, and every base prop passes through except those listed. Its panel's surface is 14 points of padding with a pointer and 16 on a touch screen, and `class` and `style` go over it.
 
 | Part                 | Props                                                                                                                           | Description                                                                            |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -182,6 +152,11 @@ The root owns the open flag; `PopoverContent` mounts [`nsh/base` Popover](https:
 
 <!-- /api -->
 
+`openOnHover` opens on the pointer resting on the trigger or on keyboard focus, closes when it
+leaves, and a touch press opens it; `Infinity` in either delay waits for the app. The delays are read
+from the root, a `disabled` trigger keeps it shut even when the app owns `open`, and `closeOnEscape`,
+`closeOnPressOutside` and `onCancel` are press-mode only — the hover control does not take them.
+
 ### PopoverContent
 
 <!-- api:PopoverContent -->
@@ -197,6 +172,8 @@ The root owns the open flag; `PopoverContent` mounts [`nsh/base` Popover](https:
 
 <!-- /api -->
 
+`compact` is a line or two: 12 points of padding and 4 between rows.
+
 ### PopoverTrigger
 
 <!-- api:PopoverTrigger -->
@@ -208,6 +185,14 @@ The root owns the open flag; `PopoverContent` mounts [`nsh/base` Popover](https:
 
 <!-- /api -->
 
+A string child is a `Button`, `variant` `secondary` by default, filled while open for `secondary`,
+`outline` and `ghost` and keeping its rest look for `default` and `destructive`, reporting
+`aria-expanded` while the popover is open; `size="icon"` draws a square one from `icon` or an element
+child, named by `accessibilityLabel` or a string child. Any other single element is the trigger
+itself, no view
+between: its look, name and press stay, the button props do not reach it, and the open state lands on
+it for `expandedStyle` and `expanded:` classes.
+
 ### PopoverHeader
 
 <!-- api:PopoverHeader -->
@@ -218,6 +203,8 @@ The root owns the open flag; `PopoverContent` mounts [`nsh/base` Popover](https:
 
 <!-- /api -->
 
+The app's layout and type.
+
 ### PopoverTitle
 
 <!-- api:PopoverTitle -->
@@ -227,3 +214,6 @@ The root owns the open flag; `PopoverContent` mounts [`nsh/base` Popover](https:
 | `children` | `string \| JSX.Element` |         |
 
 <!-- /api -->
+
+A string is `Text` with no type of its own, so the app's size and weight come from `style`;
+`PopoverDescription` is the quieter text under it.

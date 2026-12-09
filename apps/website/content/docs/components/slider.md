@@ -23,93 +23,78 @@ import { Slider } from "shadcn-nsh/slider";
 
 ## Usage
 
+A slider picks a number by dragging along a rail; a [NumberInput](/docs/components/number-input)
+takes an exact one. Give it an `id` so a [Label](/docs/components/label) with `htmlFor` or a
+`FieldLabel` focuses it on press.
+
 ```tsx
-import { Slider, sliderFill } from "@/components/ui/slider";
+import { Slider, SliderValue } from "@/components/ui/slider";
 ```
 
 ```tsx
-<Slider
-  value={volume()}
-  onValueChange={(value) => volume.set(value as number)}
-  rangeStyle={sliderFill(0, volume() / 100)}
-/>
+<Slider value={volume()} onValueChange={(value) => volume.set(value as number)}>
+  <SliderValue format={(value) => `${value}%`} />
+</Slider>
 ```
-
-The `Slider` from this registry also takes an `id`, so a [Label](/docs/components/label) with
-`htmlFor` or a `FieldLabel` can focus it on press.
-
-Where `nsh/mobile` haptics are available, a user change plays the platform's selection feedback; a value the app sets never does.
 
 ## Examples
 
 ### Disabled
 
-A disabled slider dims its rail and its thumb and takes neither presses nor keys: the `disabled:`
-styles of the parts follow the slider, and screen readers say its thumbs are dimmed. Its value column
-keeps reading whatever the app holds.
+```tsx
+<Slider value={72} disabled accessibilityLabel="Locked intensity">
+  <SliderValue format={(value) => `${value}%`} />
+</Slider>
+```
 
-### The rail and the thumb
-
-Both come from the theme, read where the slider draws: `controls.slider` gives the groove's thickness
-(`height`) and the row that takes a press (`band`), and `controls.track` its fill and the inset line it
-hangs off (`face`, `shade`, `edge`). The thumb is `controls.slider.thumb`: `size` (one number, or
-`[width, height]`), `dragging`, `face`, `edge`, `shadow`. WinUI's ring around an accent dot is
-the shared `controls.dot` — its `color` is the dot, and `inset` / `hover` / `pressed` the ring
-that grows inside a disc that stays put. A vertical rail is 128 points long (144 on a touch screen) in
-every theme.
-
-The thumb carries `data-dragging` from a press on it or on the track to the release, so the
-thumb's pressed size follows the drag that moves it (`thumbClass="data-dragging:…"`), and it is a
-`group` for what `renderThumb` draws in it (`group-data-dragging:…`).
-
-### Value column
-
-`showValue` lays the value beside a horizontal rail (a 42-point column) or above a vertical one.
-`true` prints it; a function formats it, which is how a percentage or a decibel readout is read
-without a label of your own. `valueClass` and `valueStyle` restyle that readout, and a child
-replaces it whole and keeps that place.
+### The value column
 
 ```tsx
-<Slider
-  showValue={(value) => `${value}%`}
-  value={volume()}
-  onValueChange={(value) => volume.set(value as number)}
-/>
+<Slider value={strength()} onValueChange={(value) => strength.set(value as number)}>
+  <SliderValue format={(value) => `${value}%`} />
+</Slider>
 ```
 
 ```tsx
+<Slider value={volume()} onValueChange={(value) => volume.set(value as number)}>
+  <SliderValue class="w-[56px]" style={{ color: colors.mutedForeground }} />
+</Slider>
+```
+
+### A range
+
+```tsx
 <Slider
-  showValue
-  valueClass="w-[56px]"
-  valueStyle={{ color: colors.mutedForeground }}
-  value={volume()}
-  onValueChange={(value) => volume.set(value as number)}
+  value={price()}
+  min={0}
+  max={1000}
+  step={10}
+  onValueChange={(value) => price.set(value as [number, number])}
+  startAccessibilityLabel="Minimum price"
+  accessibilityLabel="Maximum price"
 />
 ```
 
 ### Vertical
-
-A fill that starts at the rail's start (`from` at or below 0) stays nsh's own run, from the
-minimum to the thumb. A fill that starts later sets its own edges. Name the farther end first
-when the span reaches back to the start, so a band lit from the middle still places itself at
-the minimum:
 
 ```tsx
 const at = (db + 12) / 24;
 
 <Slider
   axis="vertical"
-  showValue={(value) => `${value > 0 ? "+" : ""}${value}`}
   min={-12}
   max={12}
   value={db}
+  onValueChange={(value) => db.set(value as number)}
   rangeStyle={sliderFill(Math.max(0.5, at), Math.min(0.5, at), true)}
-/>;
+>
+  <SliderValue format={(value) => `${value > 0 ? "+" : ""}${value}`} />
+</Slider>;
 ```
 
 ## API
 
-`Slider` is [`nsh/base` Slider](https://nsh.dev/elements/slider) on the theme's slider recipe, with `sliderFill`: every base prop besides `onChange` and `onChangeEnd` passes through, and the look's classes and styles are defaults the caller can override.
+`Slider` is [`nsh/base` Slider](https://nsh.dev/elements/slider) on the theme's slider recipe, with `sliderFill` for a run of your own. Every base prop besides `onChange` and `onChangeEnd` passes through, and the look's classes and styles are defaults the caller can override.
 
 | Part           | Props                                                                                                                                                                     | Description                                                                                                                                         |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -128,3 +113,24 @@ const at = (db + 12) / 24;
 | `onValueCommit` | `(value: SliderValue, details: ChangeDetails) => void` |         |
 
 <!-- /api -->
+
+The thumb carries `data-dragging` from a press on it or on the track to the release, so
+`thumbClass="data-dragging:…"` styles a drag, and `renderThumb` draws inside a `group`
+(`group-data-dragging:…`). Where `nsh/mobile` haptics are available, a user change plays the
+platform's selection feedback; a value the app sets never does. A disabled slider takes no pointer,
+keyboard or screen reader change — the parts' `disabled:` styles follow it and screen readers say
+the thumbs are dimmed — while its value column keeps reading what the app holds. A vertical rail is
+128 points long, 144 on a touch screen, whatever the theme.
+
+### SliderValue
+
+`format` prints each number, and a range's two ends join with an en dash. It reads the value from
+its `Slider`, so it follows an uncontrolled slider as the user drags. A horizontal column is 42
+points wide and right aligned; a vertical one is only as wide as its digits and sits centered over
+the rail.
+
+### sliderFill()
+
+`sliderFill(from, to, vertical)` paints the run between two fractions of the rail, whichever end is
+named first. A `from` of 0 or less leaves placement to `nsh/base`, which runs from the minimum to the
+thumb.
