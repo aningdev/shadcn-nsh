@@ -144,11 +144,14 @@ export function Slider(props: SliderProps) {
           renderThumb={(thumb) => (
             <>
               <MaterialLayer
-                look={() => glass.material()}
+                look={glass.material}
                 // A capsule unless the app states the thumb's corner: a `rounded-full` class states
                 // the same capsule, but in four corners, which the frame draws a pixel off.
                 corner={() => classCornerStyle(props.thumbClass) ?? rounded(CAPSULE_RADIUS)}
                 uniforms={{ clearMix: glass.clearMix() }}
+                // The glass is the thumb: the host paints no fill of its own, so the layer paints the
+                // tint wherever it draws no optics (past the lens budget, or inside another material).
+                bare
               />
               {props.renderThumb?.(thumb)}
             </>

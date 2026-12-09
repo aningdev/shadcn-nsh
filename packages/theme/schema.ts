@@ -245,6 +245,12 @@ export interface LiquidGlassOpticsSpec {
   readonly fresnel?: number;
   /** Caustic along the bottom edge. */
   readonly caustic?: number;
+  /**
+   * How far the tint answers the backdrop's own luminance, 0 to 1: over a bright backdrop the fill
+   * deepens, over a dark one it lifts, so the same semantic tint keeps its label readable on either
+   * page. `0` (or absent) keeps the tint exactly as stated.
+   */
+  readonly adaptive?: number;
 }
 
 /** One inner-light layer: an inset `boxShadow` (`inset <x> <y> <blur> <spread> <color>`). */
