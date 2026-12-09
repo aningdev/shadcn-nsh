@@ -183,8 +183,14 @@ bun run new:component <id> --view [--family]
 
 - **状态 class 也经 `lookClasses` 拼，不手拼字符串**：`color-mix(in srgb, …)`、`oklch(… / …)` 这类值里有空格，`lookClasses` 把它换成 `_` 才是一条能解析的 class；手写的 `` `border-[${color}]` `` 模板串拼出来的 class 是坏的，NSH 静默丢掉它，状态就悄悄没了（选中的勾选框因此丢过主题的 disabled 边）。
 - **留在 style 的**：阴影（`shadow-[…]` 不生效）、transform、transition、材质、布局和尺寸，以及 `hoverStyle` / `activeStyle`。NSH 在 class 串被重建时（换主题）不会清掉指针已离开的视图上的 `hover:` / `active:` class，会留下一块高亮，所以这两个状态仍是整份 style。要改它们，用 `hoverStyle` / `activeStyle`，写 `hover:` / `active:` class 压不过它们。
-- **每个可覆盖的键在每个状态里都是 class**：状态 class 压不过基础 `style` 里的同名键，`*Style` 属性又压过状态 class。所以组件的 `style` 与 `*Style` 里不放这些键，否则应用的 `selected:bg-…` 会被盖住。选中态的外观在组件里按 JS 算成基础 class，应用的 `selected:` class 排在它后面，在选中时胜出。
-- **应用怎么改**：在用的地方写 `class`，后面的 class 压前面的，`<Button class="rounded-none border-2 bg-destructive" />`；分状态用 `selected:`、`disabled:`、`focus-visible:`、`aria-pressed:`、`checked:`、`aria-expanded:`；`style` 最强，压过两者。组件把 `class` 放在自己的 class 之后（`joinClass(look.class, props.class)`），圆角 class 也传给材质层与内容层。
+- **每个可覆盖的键在每个状态里都是 class**：状态 class 压不过基础 `style` 里的同名键，`*Style` 属性又压过状态 class。所以组件的 `style` 与 `*Style` 里不放这些键，否则应用的 `selected:bg-…` 会被盖住。
+- **一份 look，按状态的种类落到五个地方**：
+  - **有 NSH 变体的离散状态**（`checked:`、`selected:`、`disabled:`、`aria-expanded:`……）：用 `lookClasses(style, "checked")` 写成带前缀的 class，和应用写的同状态 class 比先后。承载它的 View 要自己设对应的 `accessibilityState`：状态 class 只看本层，不从父层继承；`nsh/base` 的部件会给它的 indicator 设，自建零件（如 radio 的 ring）要自己设，并对辅助技术隐藏这层装饰。
+  - **没有变体的离散状态**（`current`、`readonly`、`required`、`highlighted`……）：在 JS 里只经 `lookStateClass(style, on)` 算成当层的 class，不在调用点散写 `if` 或模板串。
+  - **连续值**（进度、展开程度、淡入淡出）：用 `AnimatedValue`（`follow` / `spring`）驱动，class 只写不随值变化的那部分。
+  - **另一个元素的几何**（宽度、位置）：只经一个 measure helper（如 `toolbar.tsx` 的 `measureItem`）量，不在每个调用点各量一次。
+  - **进场 / 退场**：用 `lib/motion` 的 preset 与 `popupStartingStyle`，不手写起始 style。
+- **应用怎么改**：在用的地方写 `class`，后面的 class 压前面的，`<Button class="rounded-none border-2 bg-destructive" />`；分状态用 `selected:`、`disabled:`、`focus-visible:`、`aria-pressed:`、`checked:`、`aria-expanded:`；`style` 最强，压过两者。组件把 `class` 放在自己的 class 之后（`joinClass(look.class, props.class)`），状态 class 也一样；圆角 class 也传给材质层与内容层。选中态的脸若画了材质（`background-image`），`checked:bg-…` 只换底色，纹理仍盖在上面；要整张换掉，连图像一起清掉（`checked:bg-none checked:bg-destructive`）。
 - **墨色挂在宿主上，内层 `Text` 不写颜色**：View 上的 `text-*`（含 `selected:text-*` 这类状态 class）会继承给里面的文字，内层 `Text` 的 `style.color` 却压过继承来的颜色。所以 look 的墨色作为 class 放在部件宿主上，应用在组件上写 `text-…` 就能改字色。子部件跟着父部件的状态变时用 `group` 与 `group-selected:`、`group-aria-pressed:`、`group-aria-busy:` 等。
 - **状态从 `accessibilityState` 来**：自建 View 设 `accessibilityState` 的 `busy` / `invalid` / `expanded` / `selected` / `checked` / `pressed` / `disabled`，就能被 `aria-busy:`、`aria-invalid:`、`aria-expanded:`、`selected:`、`checked:`、`aria-pressed:`、`disabled:` 选中（只给语义上确实是这个状态的部件设）。`current`、`readonly`、`required`、`highlighted`、方向等没有变体，`data-<name>:` 只有 `nsh/base` 的部件能带（如日历的 `data-range-start:`），这些状态由组件按 JS 换 class。
 - **用 `bg-destructive` 这样的主题 class，不写颜色字面量。** 覆盖的行为在 `apps/gallery/tests/button-class.test.tsx` 里守着。

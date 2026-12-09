@@ -15,7 +15,7 @@ import {
   useLabelPublish,
 } from "./lib/field-state";
 import { controlSize, density, narrowWindow } from "./lib/sizes";
-import { inkClass, joinClass, lookClasses } from "./lib/utils";
+import { inkClass, joinClass, lookStateClass } from "./lib/utils";
 
 /**
  * How a field lays its label and its control out: `vertical` (the label over
@@ -361,7 +361,7 @@ export function FieldError(props: FieldErrorProps) {
 function fieldStateClass(color: string, state?: JoinedFieldState): string {
   const ink = state?.invalid() ? colors.destructive : color;
   const fade =
-    state?.disabled() && !state.invalid() ? lookClasses(disabledStyle()).class : undefined;
+    state?.disabled() && !state.invalid() ? lookStateClass(disabledStyle(), true) : undefined;
   return joinClass(inkClass(ink), fade) ?? "";
 }
 

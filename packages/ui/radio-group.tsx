@@ -12,9 +12,9 @@ import {
 
 import { colors, control, feedback, follow, motion, terminal, TERMINAL_ROW } from "../theme";
 import {
+  choiceFaceStyle,
   choiceHitSlop,
   choiceInvalidFocus,
-  ChoiceLight,
   choiceLook,
   choiceScales,
   choiceSink,
@@ -28,7 +28,16 @@ import { joinFieldState, useFieldControl, useLabelTarget } from "./lib/field-sta
 import { selectionHaptic } from "./lib/haptics";
 import { cssMotion } from "./lib/motion";
 import { baseChange, type ChangeDetails } from "./lib/state";
-import { AsText, inkClass, joinClass, lookClasses, partTestID, read, type Live } from "./lib/utils";
+import {
+  AsText,
+  inkClass,
+  joinClass,
+  lookClasses,
+  lookStateClass,
+  partTestID,
+  read,
+  type Live,
+} from "./lib/utils";
 
 /**
  * `nsh/base`'s RadioGroup. Every base prop passes through.
@@ -212,13 +221,15 @@ export function RadioRing(props: {
   const border = () => look().edge.width;
   /** A theme that leaves the box empty draws its mark as the ring itself, and keeps the edge while on. */
   const ringOnly = () => look().radioCheckedStyle === null;
-  const wellStyle = () => choiceWell({ look: look(), disabled: props.disabled });
-  const ringBorderColor = () => {
-    if (props.invalid) return colors.destructive;
-    if (props.on && !ringOnly() && !props.disabled) return "transparent";
-    if (ringOnly() && props.on) return colors.primary;
-    return wellStyle().borderColor ?? colors.border;
+  const wellStyle = () => {
+    const well = choiceWell({ look: look(), disabled: props.disabled });
+    // A chosen ring's face is a state class; the empty ring's `bg-none` would clear its image.
+    return props.on && well.backgroundImage === "none"
+      ? { ...well, backgroundImage: undefined }
+      : well;
   };
+  /** The face the ring turns over to while on, where the theme states one. */
+  const face = () => (props.on ? look().radioCheckedStyle : null);
   const on = follow(() => (props.on ? 1 : 0));
   const ringMotion = (): ViewStyle => {
     const glide = motion.indicatorGlide;
@@ -229,17 +240,21 @@ export function RadioRing(props: {
         }
       : {};
   };
-  const ringStyle = (): ViewStyle => ({
-    width: size(),
-    height: height(),
-    borderRadius: size() / 2,
-    alignItems: "center",
-    justifyContent: "center",
-    borderWidth: border(),
-    ...wellStyle(),
-    borderColor: ringBorderColor(),
-    ...ringMotion(),
-  });
+  const ringStyle = (): ViewStyle => {
+    const well = wellStyle();
+    return {
+      width: size(),
+      height: height(),
+      borderRadius: size() / 2,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: border(),
+      ...well,
+      // The chosen face brings its own shadow; it covers the empty ring's, as the light did.
+      boxShadow: face()?.boxShadow ?? well.boxShadow,
+      ...ringMotion(),
+    };
+  };
   /** The dot's edge and face as classes; its size classes and one of each edge stay in
    * `radioDotClass`, its opacity and the growth stay style. */
   const dotClass = (): string =>
@@ -255,21 +270,33 @@ export function RadioRing(props: {
     opacity: on,
     transform: [{ scale: on.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }],
   });
-  const ring = computed(() => lookClasses(ringStyle()));
+  const ringLook = computed(() => lookClasses(ringStyle()));
+  const ring = computed(() =>
+    joinClass(
+      [
+        choiceSink(),
+        ringLook().class,
+        // A ring-only theme's mark is its own edge, unless the app rejects it.
+        lookStateClass({ borderColor: colors.primary }, props.on && ringOnly() && !props.invalid),
+        // Rejected, the ring takes the danger edge; chosen, its face's edge covers it.
+        lookStateClass({ borderColor: colors.destructive }, !!props.invalid),
+        lookClasses(choiceFaceStyle(look().radioCheckedStyle), "checked").class,
+      ]
+        .filter(Boolean)
+        .join(" "),
+      props.class,
+    ),
+  );
   return (
     <View
       testID={props.testID}
-      class={joinClass([choiceSink(), ring().class].filter(Boolean).join(" "), props.class)}
-      style={ring().rest}
+      // The ring is drawn inside the item, which owns the radio's semantics: give this layer the
+      // same checked state so `checked:` classes apply, but keep it out of the accessibility tree.
+      accessibilityState={{ checked: props.on }}
+      accessibilityElementsHidden
+      class={ring()}
+      style={ringLook().rest}
     >
-      {look().radioCheckedStyle === null ? null : (
-        <ChoiceLight
-          on={on}
-          radius={size() / 2}
-          border={border()}
-          fill={look().radioCheckedStyle}
-        />
-      )}
       <View
         testID={partTestID(props.testID, "dot")}
         class={[radioDotClass(scale()), dotClass()].filter(Boolean).join(" ")}

@@ -28,6 +28,10 @@
 
 - **Requires NSH CLI v0.9.0.** `engines.nsh` is `v0.9.0`. Nothing else a user passes changes, except `RichEditor`'s `classes.listMarker`, which `nsh/base` split in 0.9.0: pass `classes.bulletMarker` and `classes.orderedMarker` instead.
 
+### Fixed
+
+- **An app's `checked:` class now overrides a choice control's checked fill.** `Checkbox`, `RadioGroupItem` and `RadioRing` paint a checked face with state classes instead of the component's own inline style, so a class the app joins after them wins. A face that also paints a material sets `background-image`; clear it with `checked:bg-none` along with the colour (`checked:bg-none checked:bg-destructive`).
+
 ## v0.17.0 — 2026-12-09
 
 ### Breaking
