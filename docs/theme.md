@@ -99,6 +99,8 @@ flowchart TB
 
 颜色只来自角色。组件、`lib` 与演示里不写颜色字面量。带透明度写成 `oklch(L C H / a)`，或 `{ color, alpha }` / `{ tint, alpha }`。`tints.brand|info|success|warning|destructive` 默认由 `tintAlpha` 从对应角色算出；主题可以在 `tokens.tints` 里改成实色（Material 的 tonal container、WinUI 的浅底就是这样）。`chart` 默认是 `[brand, info, success, warning, destructive]` 五色，主题可以整组换掉。
 
+**键先取 NSH 的。** 一个含义 NSH 的主题已有键能承载，就用它，不再加我们自己的键（所以 `Tone` 的 `"accent"` 将按 #873 改名为 `"primary"`）。`brand`、`faint`、`surface` 与 `sidebar-*` 按 #873 撤掉，去向以该 issue 为准。
+
 **身份色**：`identityColor(key)` 把一个键（人名、标签、频道名）哈希到十二个等距 OkLCH 色相之一，返回 `{ background, foreground, border }`，同一亮度与彩度，所以每个身份视觉重量一致，文字在两种外观下都过 AA。色相属于键，不属于主题；亮度跟外观（亮 / 暗）走。它是主题层的角色，组件只调用，不自己算色。
 
 `bun run theme:contrast` 查 WCAG 2.2 对比，每一对带自己的 `required` 档。对子按主题角色命名，不按组件：
@@ -117,6 +119,34 @@ flowchart TB
 `metrics` 的指针与触屏尺寸在 4px 格子上，触屏不小于对应的指针档。`hit.pointer` 是 `0`，`hit.touch` 至少 `44`。间距取 `4 / 8 / 12 / 16 / 24 / 32`，平台官方的例外写进 `meta.scaleCitations`。`item.inset` 是行的填充相对列表边的缩进，`item.bleed` 是列表首行之上与末行之下的留白：行不缩进的主题（Material、Apple 的触屏档）靠它让首末行避开容器的圆角，其余主题与 `inset` 同值。
 
 **控件高度是同一组刻度。** `metrics.height` 的三档（`controlHeight.sm` / `.md` / `.lg`）是所有控件行的高度：`Button`、`IconButton`、`Toggle`、日历的一格和字段（`Input`、`Select`、`Combobox`、`NumberInput`、`DatePicker`、`ColorFields`、`TimeField`）都取同一档，`default` 是 `md`。所以一行里的按钮、图标按钮和字段等高；`IconButton` 的 `xs` 没有自己的档，取 `sm` 下 4 点。字段不另读 `hit.touch`：触屏上它和按钮一起走该主题的触屏档（NSH、shadcn、Material、WinUI 的 `md` 是 40，Apple 是 44）。
+
+## 线、边与行状态
+
+**一条线只有一个角色。** 按它围住什么分四种，组件不自己发明线的颜色与粗细：
+
+| 角色     | 围住什么                                                                                                          | 取值                                                                      |
+| -------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `border` | 一个形状的外框：卡片、弹出层、菜单、对话框、sheet、表格与树的框                                                   | 表面角色的边，`stroke.hairline`；容器不写 `border border-border` 自己画框 |
+| `line`   | 同一个面上的分隔：`Separator`、表格的表头 / 行 / 表尾横线、列表分隔、标题栏与工具栏的下边线、侧栏对着页面的那条边 | `stroke.hairline`，永远不是阴影                                           |
+| `input`  | 控件的轮廓：字段、选择器触发器                                                                                    | `stroke.control`                                                          |
+| `ring`   | 焦点                                                                                                              | `ring` 色，宽度与画法（`solid` / `halo` / `double`）取 `feedback.focus`   |
+
+**`line` 可见但安静。** 叠在 `background`、`card`、`popover` 与 chrome 面上的对比度落在 1.15 到 1.65 之间（亮暗两种外观都一样），`check:theme` 的不变量 7c 检查。太淡的线在 chrome 上消失，太重的线在暗色卡片上成了框。
+
+**状态不画成线。** 选中、悬停、焦点都不靠在形上添一条边来表示：表格里选中的单元格用填充或 `ring` 的内描边，行按下面的表取值。线只用来围住和分隔。
+
+**边与影只有一个来源。** 一个容器（卡片、弹出层、菜单、对话框、sheet、表格、树）的边和投影都来自它的表面角色：边取角色的 `border`（材质自带 `edge` 时取材质的 `edge`，见「材质」里的玻璃边），投影取同一角色在 `elevation` 轴上的那一档。组件不为容器另加边，也不自己叠影；`surfaceBody(role)` 就是去掉投影的那一份，给内联在页面上的面用，同一面在一屏里只出现一次影。菜单在手机上的 sheet 取 `modal` 面，和桌面的弹出层一样有边与影。
+
+**行状态。** 行的高亮只有一个来源：
+
+| 状态                                                   | 取自                                              |
+| ------------------------------------------------------ | ------------------------------------------------- |
+| 悬停                                                   | `list.item.hover`（缺省 `accent`）                |
+| 临时高亮（键盘或指针在列表里）                         | `list.item.highlight` + `list.item.edge`          |
+| 安静的持续选中（Tree、表格行、侧栏项）                 | `list.item.highlight`；键盘焦点用 `ring` 的内描边 |
+| 强选中（日历的一格、打开的开关、分段控件选中的那一段） | `primary`                                         |
+
+组件不为行写 `bg-accent` 或 `bg-brand/15`，一律取 `control("list")` 的 `highlightClass` / `hoverClass` 与 `itemRadius()`。
 
 ## 材质
 
@@ -143,8 +173,6 @@ flowchart TB
 每套主题用了哪些材质（表面角色与控件透镜的全表）由 `bun run docs:materials` 生成到 [`theme-materials.md`](theme-materials.md)，`bun run check:theme` 校验它不过期。
 
 **玻璃的边是一条亮发丝，从不比玻璃本身更暗。** 半透明的面（带背后模糊的材质、`backdropFilter`，或浮层角色上 alpha 小于 1 的底）不画明显的暗边，亮暗两种外观都一样：边是光落在边缘的一线浅色。`vibrancy`、`liquid-glass`、`fluent-acrylic` 与装饰里的 `liquid`、`pearl`、`obsidian` 预设的 `edge` 都取 `GLASS_EDGE`（`materials.ts`，一对随明暗的白色：浅色 0.6、深色 0.18，深色值比 Apple 暗色环 0.1 高一点，仍落在 `sheen` 之下）；材质的 `edge` 优先于角色的 `border`，所以带这些预设的玻璃不用再写边。没有材质的玻璃角色（如 `glass` 只有 `backdropFilter`）把 `border` 写成 `GLASS_EDGE`。`scripts/theme/invariants.ts` 逐主题 × 外观 × 角色检查：边叠在玻璃面上（背后分别是纯黑与纯白，取更坏的）的亮度不得低于玻璃面本身，否则 `check:theme` 失败。
-
-**分隔线是一个角色，可见但安静。** 内容里的分隔（`Separator`、面板分隔、标签栏与标题栏的下边线、表格与列表的分隔线、编辑器的缩进线）一律用 `line`；控件与字段的轮廓、卡片和面板的外框用 `border` / `input`。`line` 叠在 `background`、`card`、`popover` 和 chrome 面上的对比度落在 1.15 到 1.65 之间（亮暗两种外观都一样），`check:theme` 的不变量 7c 检查。太淡的线在 chrome 上消失，太重的线在暗色卡片上成了框。
 
 **精确模糊。** `backdrop.exact` 写一个不透明的 `maskImage`，让 NSH 按所写半径做无色调的模糊，而不是 macOS / iOS 的系统材质（灰色、半径固定）。macOS 上这条路径的标准差实测等于所写半径（点），与 CSS `blur(px)` 一致（2x 屏上 `blur(4px)` 是 8 个设备像素，`blur(24px)` 约 46）；半径小的预设看着仍糊，是因为 σ 本来就是那么大。蒙版会连视图自己画的外阴影一起裁成矩形（圆角之外露出方块），所以模糊与蒙版不放在表面自己的 `style` 上，而是单独一层：`ResolvedSurface.backdrop`（绝对定位铺满、`pointerEvents: none`，带 `backdropFilter` 与蒙版）。表面的 `style` 照常带填充、边、高光和外阴影；渲染者把这一层作为表面视图的第一个子节点（在着色器层和内容之下），并加上框架实际的圆角，让模糊裁成同一个形状（`SurfaceFrame`、`MaterialLayer`、`BackdropLayer`；胶囊同样是胶囊）。这一层与着色器层一样是响应式子节点，不改变内容的父节点。基类自己的视图放不下这一层时（菜单、列表的弹层），用 `hostBackdrop(look)` 取不带蒙版的普通 `backdropFilter`：模糊半径不变，用系统的模糊实现，没有蒙版去裁阴影。系统材质与原生背景（非 `exact`）不变，`backdropFilter` 仍在 `style` 上。
 
