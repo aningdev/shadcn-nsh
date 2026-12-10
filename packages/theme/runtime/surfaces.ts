@@ -15,6 +15,7 @@ import {
 } from "../effects";
 import { resolveMaterial, textureChannels, type ResolvedMaterial } from "../materials";
 import type {
+  AnyColorKey,
   ColorExpr,
   ElevationScale,
   FaceExpr,
@@ -241,7 +242,18 @@ interface CompileOptions {
   readonly sides?: boolean;
   /** Draw the elevation: the layer's shadow and Android elevation. Default `true`. */
   readonly elevation?: boolean;
+  /** The role's own ink, read where the layer states none. Default `foreground`. */
+  readonly ink?: AnyColorKey;
 }
+
+/**
+ * The ink each role's content wears where the layer states no `foreground`: a card's text is the
+ * card's ink, a floating face's text the popover's.
+ */
+const ROLE_INK: Partial<Record<SurfaceRole, AnyColorKey>> = {
+  card: "card-foreground",
+  overlay: "popover-foreground",
+};
 
 function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {}): ResolvedSurface {
   const { sides = true, elevation = true } = options;
@@ -370,7 +382,8 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
 
   // A material that carries its own ink (a fixed-colour preset) sets the foreground.
   const materialInk = resolved?.ink !== undefined ? resolveColor(resolved.ink) : null;
-  const ink = materialInk ?? resolveColor(layer.foreground) ?? colors.foreground;
+  const ink =
+    materialInk ?? resolveColor(layer.foreground) ?? resolveColor(options.ink) ?? colors.foreground;
   const platformProps: PlatformMaterialProps = {
     ...(resolved?.props.ios ? { ios: resolved.props.ios } : {}),
     ...(resolved?.props.windows ? { windows: resolved.props.windows } : {}),
@@ -433,12 +446,10 @@ export function surface(role: SurfaceRole, options?: SurfaceOptions): ResolvedSu
     if (hit !== undefined) return hit;
     const base = mergeSurfaceSpec(activeSpec().surfaces[role]);
     const made = {
-      ...compileSurfaceLayer({
-        ...base,
-        material,
-        backdropFilter: null,
-        texture: undefined,
-      }),
+      ...compileSurfaceLayer0(
+        { ...base, material, backdropFilter: null, texture: undefined },
+        { ink: ROLE_INK[role] },
+      ),
       role,
     };
     m.materialSurfaces.set(key, made);
@@ -446,7 +457,10 @@ export function surface(role: SurfaceRole, options?: SurfaceOptions): ResolvedSu
   }
   const cached = m.surfaces.get(role);
   if (cached !== undefined) return cached;
-  const out = { ...compileSurfaceLayer(mergeSurfaceSpec(activeSpec().surfaces[role])), role };
+  const out = {
+    ...compileSurfaceLayer0(mergeSurfaceSpec(activeSpec().surfaces[role]), { ink: ROLE_INK[role] }),
+    role,
+  };
   m.surfaces.set(role, out);
   return out;
 }
@@ -474,6 +488,7 @@ export function surfaceBody(role: SurfaceRole): ResolvedSurface {
   const out = {
     ...compileSurfaceLayer0(mergeSurfaceSpec(activeSpec().surfaces[role]), {
       elevation: false,
+      ink: ROLE_INK[role],
     }),
     role,
   };

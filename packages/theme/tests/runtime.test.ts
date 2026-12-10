@@ -63,6 +63,7 @@ const colorSchemeSig = makeSignal<"light" | "dark">("light");
 const reduceMotionSig = makeSignal(false);
 const pixelRatioSig = makeSignal(2);
 const shadersSig = makeSignal(true);
+/** The `theme.json` the runtime reads its tokens from (`setTheme`, mocked below). */
 let activeThemeFile: NshThemeFile = nshGallery.theme;
 const tokenCalls = new Map<string, number>();
 
@@ -78,6 +79,7 @@ await mock.module("nsh", () => ({
   computed: <T>(fn: () => T) => makeComputed(fn),
   effect: (fn: () => void | (() => void)) => runEffect(fn),
   setTheme: (theme: NshThemeFile | null) => {
+    // A test may hand the runtime a file of its own (one written before the paired foregrounds).
     activeThemeFile = theme ?? nshGallery.theme;
   },
   token: (name: string) => {
@@ -127,7 +129,7 @@ const motionMod = await import("../runtime/motion");
 const feedbackMod = await import("../runtime/feedback");
 
 const { backdropAvailable, selectTheme } = stateMod;
-const { alpha, colors, readToken, resolveColor, resolveTokenAliases } = colorsMod;
+const { alpha, colors, pairedInk, readToken, resolveColor, resolveTokenAliases, tints } = colorsMod;
 const {
   resolveEdge,
   surface,
@@ -604,6 +606,138 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
       expect(frosted.style.backgroundColor).toMatch(/, 0\.7\)$/);
     } finally {
       platformMock.os = "macos";
+    }
+  });
+});
+
+/**
+ * The paired foregrounds: every face names the ink its content takes, and a component reads it where
+ * it draws (`surface(role).ink`, `control("list").highlightInk`, `control("button").secondary.ink`)
+ * instead of putting the text's ink on a fill that belongs to another pair.
+ */
+describe("paired foregrounds", () => {
+  beforeEach(() => {
+    colorSchemeSig.set("light");
+    selectTheme(null);
+  });
+
+  afterEach(() => {
+    colorSchemeSig.set("light");
+    selectTheme(null);
+  });
+
+  test("a face carries the ink its theme names for it, and a role that names none the text's", () => {
+    /** A role's ink as the theme draws it. */
+    const ink = (role: string) => resolveColor(role) ?? "";
+    for (const theme of [null, shadcn, apple, winui, material, solidGlass] as const) {
+      selectTheme(theme);
+      const name = theme?.id ?? "nsh-gallery";
+      expect({ name, card: colors.cardForeground }).toEqual({
+        name,
+        card: activeThemeFile.cssVars.light["card-foreground"],
+      });
+      expect({ name, popover: colors.popoverForeground }).toEqual({
+        name,
+        popover: activeThemeFile.cssVars.light["popover-foreground"],
+      });
+      // The card and the overlay name their pair; the roles that name none keep the text's.
+      expect({ name, ink: surface("card").ink }).toEqual({ name, ink: ink(colors.cardForeground) });
+      expect({ name, ink: surfaceBody("card").ink }).toEqual({
+        name,
+        ink: ink(colors.cardForeground),
+      });
+      expect({ name, ink: surface("overlay").ink }).toEqual({
+        name,
+        ink: ink(colors.popoverForeground),
+      });
+      expect({ name, ink: surface("raised").ink }).toEqual({ name, ink: ink(colors.foreground) });
+      expect({ name, ink: surface("modal").ink }).toEqual({ name, ink: ink(colors.foreground) });
+    }
+  });
+
+  test("a material's own ink still wins over the role's pair", () => {
+    selectTheme(solidGlass);
+    expect(surface("card", { material: "smoked" }).ink).toBe("#F5F5F5");
+    expect(surface("card").ink).toBe(resolveColor(colors.cardForeground) ?? "");
+  });
+
+  test("an app theme.json written before the pairs falls back to the text ink", () => {
+    const file = nshGallery.theme;
+    const pairKeys = [
+      "card-foreground",
+      "popover-foreground",
+      "secondary-foreground",
+      "accent-foreground",
+      "info-foreground",
+      "success-foreground",
+      "warning-foreground",
+      "destructive-foreground",
+    ];
+    const strip = (vars: Record<string, string>) =>
+      Object.fromEntries(Object.entries(vars).filter(([key]) => !pairKeys.includes(key)));
+    selectTheme({
+      id: "no-pairs",
+      label: "No pairs",
+      spec: nshGallery.spec,
+      theme: {
+        ...file,
+        cssVars: {
+          theme: file.cssVars.theme,
+          light: strip(file.cssVars.light),
+          dark: strip(file.cssVars.dark),
+        },
+      },
+    });
+    expect(colors.cardForeground).toBe(colors.foreground);
+    expect(colors.accentForeground).toBe(colors.foreground);
+    expect(surface("card").ink).toBe(colors.foreground);
+    expect(surface("overlay").ink).toBe(colors.foreground);
+  });
+
+  test("the ink of a fill is its pair, and only while the fill is that colour", () => {
+    selectTheme(null);
+    expect(pairedInk(colors.accent, "accent")).toBe(colors.accentForeground);
+    expect(pairedInk(colors.secondary, "secondary")).toBe(colors.secondaryForeground);
+    expect(pairedInk(colors.info, "info")).toBe(colors.infoForeground);
+    // A tint of a colour is not the colour: its text keeps the text's ink.
+    expect(pairedInk(tints.destructive, "destructive")).toBeUndefined();
+    expect(pairedInk(tints.brand, "accent")).toBeUndefined();
+    expect(pairedInk(undefined, "accent")).toBeUndefined();
+    // Two tokens that paint the same fill pair the same ink: a theme aliases `muted` to `secondary`.
+    expect(pairedInk(colors.secondary, "accent")).toBeUndefined();
+    selectTheme(shadcn);
+    expect(resolveColor(colors.muted)).toBe(resolveColor(colors.secondary));
+    expect(pairedInk(colors.muted, "secondary")).toBe(colors.secondaryForeground);
+    selectTheme(nshGallery);
+    expect(pairedInk(colors.muted, "secondary")).toBeUndefined();
+  });
+
+  test("a list's highlight names the ink of its fill", () => {
+    // A highlight that fills with `accent` states its pair; a tint or a wash of another colour does not.
+    selectTheme(shadcn);
+    expect(control("list").highlightInk).toBe(colors.accentForeground);
+    selectTheme(material);
+    expect(control("list").highlightInk).toBe(colors.accentForeground);
+    for (const theme of [null, apple, winui, solidGlass] as const) {
+      selectTheme(theme);
+      expect({ theme: theme?.id ?? "nsh-gallery", ink: control("list").highlightInk }).toEqual({
+        theme: theme?.id ?? "nsh-gallery",
+        ink: colors.foreground,
+      });
+    }
+  });
+
+  test("a secondary button's content takes its face's ink", () => {
+    // NSH Gallery lifts the face as the raised surface; Material and Solid Glass fill with `secondary`.
+    selectTheme(null);
+    expect(control("button").secondary.face?.kind).toBe("surface");
+    expect(control("button").secondary.ink).toBe(surface("raised").ink);
+    for (const theme of [material, solidGlass] as const) {
+      selectTheme(theme);
+      expect({ theme: theme.id, ink: control("button").secondary.ink }).toEqual({
+        theme: theme.id,
+        ink: colors.secondaryForeground,
+      });
     }
   });
 });

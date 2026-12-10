@@ -446,7 +446,7 @@
       "title": "Feedback",
       "description": "Keyboard focus rings and disabled looks read from the theme's feedback, as styles or generated classes.",
       "dependencies": [],
-      "registryDependencies": ["theme"],
+      "registryDependencies": ["look", "theme"],
       "files": [
         {
           "path": "packages/ui/lib/feedback.ts",
@@ -1004,6 +1004,7 @@
       "description": "A menu of items, separators and submenus on the shared menu look.",
       "registryDependencies": [
         "button",
+        "feedback",
         "icons",
         "popup",
         "state",

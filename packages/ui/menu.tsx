@@ -24,6 +24,7 @@ import {
   cornerCurve,
   feedback,
   iconSize,
+  pairedInk,
   rounded,
   font,
   shape,
@@ -39,6 +40,7 @@ import {
   type ButtonVariant,
   popupTriggerButton,
 } from "./button";
+import { fillInkClass } from "./lib/feedback";
 import { ChevronLeft, ChevronRight, Icon, type IconSource } from "./lib/icons";
 import { joinClass, lookClasses, tintClass, weightClass } from "./lib/look";
 import {
@@ -769,11 +771,16 @@ export function menuItemLook(o?: MenuItemLookOptions) {
 /** A row's props with the fade it takes while disabled: an item dims to `contentOpacity`, a submenu's trigger to `triggerOpacity`. */
 function menuRowLook(o: MenuItemLookOptions | undefined, fade: number) {
   const row = lookClasses(menuRow(o));
+  // The popup's ink while the row rests, and the ink of whichever wash the row takes while the
+  // pointer or the keys are on it: `accent-foreground` where the theme fills with `accent` itself.
+  const hoverInk = () => pairedInk(control("list").hover, "accent");
   return {
     get class(): string {
       return [
-        "group text-foreground data-destructive:text-destructive",
+        "group text-popover-foreground data-destructive:text-destructive",
         row.class,
+        fillInkClass(hoverInk(), "focus"),
+        fillInkClass(hoverInk(), "hover"),
         lookClasses(menuHighlight(), "focus").class,
         lookClasses(menuHighlight(), "hover").class,
         lookClasses(menuPressed(), "active").class,
@@ -810,8 +817,8 @@ function menuRow(o?: MenuItemLookOptions): ViewStyle {
 }
 
 /** A menu row's label: the theme's `body` type role, on one line, taking the row's free width.
- * Its ink is the row's (`menuItemLook`'s `text-foreground`, or the danger tone on a destructive
- * row), so an app's `text-…` class on the row reaches it. */
+ * Its ink is the row's (`menuItemLook`'s `text-popover-foreground`, or the danger tone on a
+ * destructive row), so an app's `text-…` class on the row reaches it. */
 export function menuItemLabel(): TextStyle {
   return {
     numberOfLines: 1,

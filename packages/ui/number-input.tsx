@@ -138,11 +138,14 @@ export function NumberInput(props: NumberInputProps) {
 
 // Private number-input primitives.
 
-/** The step buttons' feedback: lit under the pointer, darker while pressed, faded where a step does nothing. */
+/** The step buttons' feedback: lit under the pointer, darker while pressed, faded where a step does nothing.
+ * Their wash is the neutral one (`muted`, then the control surface), not the accent: a glyph's ink is
+ * a prop (a node strokes on a canvas) and cannot follow a state class, so it keeps the muted ink it
+ * is drawn for and the fill behind it stays a ground `muted-foreground` is read on. */
 const stepPress = () =>
   terminal
     ? `justify-center ${disabledClass()}`
-    : `items-center justify-center ${motionClass("colors")} enabled:hover:bg-accent active:bg-surface ${disabledClass()}`;
+    : `items-center justify-center ${motionClass("colors")} enabled:hover:bg-muted active:bg-secondary ${disabledClass()}`;
 
 /**
  * A number input's parts as classes (`NumberInput`'s `class` and its

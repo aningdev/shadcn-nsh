@@ -206,7 +206,7 @@ const cellText: TextStyle = { userSelect: "text" };
  * text it draws by inheritance; `style` stays strongest. */
 const textClass = {
   head: "text-muted-foreground",
-  cell: "text-foreground",
+  cell: "text-card-foreground",
   caption: "text-muted-foreground",
 } as const;
 

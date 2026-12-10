@@ -13,6 +13,7 @@ import {
   RING_SEPARATOR,
   type FocusRingValues,
 } from "../../theme";
+import { lookClasses, stateClass, type LookVariant } from "./look";
 
 /** The states a focus ring can hang on. */
 export type FocusState = "focus" | "focus-within" | "focus-visible";
@@ -115,4 +116,14 @@ export function disabledClass(state = "disabled"): string {
  */
 export function pressedClass(state = "active"): string {
   return `${state}:opacity-[${feedback.passive.pressedOpacity}]`;
+}
+
+/**
+ * The ink a fill brings, as a class in `state` — nothing where the ink is the page's own, since that
+ * class would say nothing and would still outrank an app's plain class on the same row.
+ */
+export function fillInkClass(ink: string | undefined, state?: LookVariant): string {
+  if (!ink || ink === resolveColor(colors.foreground)) return "";
+  const plain = lookClasses({ color: ink }).class;
+  return state ? stateClass(plain, state) : plain;
 }

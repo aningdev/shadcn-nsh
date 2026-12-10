@@ -233,7 +233,7 @@ const cardLook: CardLook = {
       // No type role has this size: the body size plus 2.
       fontSize: density.body + 2,
       fontWeight: font.weight("title"),
-      color: colors.foreground,
+      color: colors.cardForeground,
     };
   },
   get description(): TextStyle {

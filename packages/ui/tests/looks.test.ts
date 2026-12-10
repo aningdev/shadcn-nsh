@@ -121,7 +121,7 @@ const { buttonMaterial, classCornerStyle } = await import("../lib/surface");
 const { listRow } = await import("../lib/rows");
 const { BAR_TEXT_CAP, CAPSULE_TEXT_CAP, capsuleHeight, textScaleCap } =
   await import("../lib/sizes");
-const { listboxPopup } = await import("../lib/listbox");
+const { listboxPopup, listboxProps } = await import("../lib/listbox");
 const { popInStyles, popupSurface } = await import("../lib/popup");
 const { handleThumb } = await import("../resizable");
 const { sliderFill } = await import("../slider");
@@ -129,6 +129,7 @@ const { scrollbarTheme } = await import("../scrollbar");
 const apple = (await import("../../../packages/theme/themes/apple/index")).default;
 const material = (await import("../../../packages/theme/themes/material/index")).default;
 const solidGlass = (await import("../../../packages/theme/themes/solid-glass/index")).default;
+const shadcn = (await import("../../../packages/theme/themes/shadcn/index")).default;
 const winui = (await import("../../../packages/theme/themes/winui/index")).default;
 const { baseSpec } = await import("../../../packages/theme/themes/nsh-gallery/index");
 
@@ -182,6 +183,11 @@ test("a list row's hover is the accent wash in its class, and a disabled row has
   expect(listRow().class).toContain("active:opacity-");
   expect(listRow().class).toContain("disabled:opacity-");
   expect(listRow({ disabled: true }).class).not.toContain("hover:bg-");
+  // The row names the ink its label takes: the text's own at rest, the accent fill's under the
+  // pointer. A row that cannot be hovered gets neither.
+  expect(listRow().class).toContain("text-foreground");
+  expect(listRow().class).toContain("hover:text-accent-foreground");
+  expect(listRow({ disabled: true }).class).not.toContain("hover:text-accent-foreground");
   // The wash is the accent alone: no primary tint, border or shadow leaks into it.
   expect(listRow().hoverStyle).toBeUndefined();
   expect(listRow().style.boxShadow).toBeUndefined();
@@ -400,6 +406,21 @@ test("a field keeps its transition, and drops it under less motion", () => {
 test("a floating popup casts a shadow, and its inline body casts none", () => {
   expect(popupSurface().boxShadow).toBeTruthy();
   expect(popupSurface({ elevation: false }).boxShadow).toBeUndefined();
+});
+
+test("a list's rows name the popover's ink, and the accent's own on the keys' fill", () => {
+  // A popup that lists rows names the pair a popover states in the row's class, and the accent's own
+  // ink on the fill the keys put there: both are classes, so an app's class overrides them.
+  const rows = listboxProps({ highlight: true });
+  expect(rows.itemClass).toContain("text-popover-foreground");
+  // The gallery's fill is a brand tint, not the accent itself, so the keys keep the text's ink: the
+  // class is left off rather than written as the ink it already has, which would outrank an app's.
+  expect(rows.itemClass).not.toContain("focus:text-");
+  expect(listboxProps({ highlight: false }).itemClass).not.toContain("focus:text-");
+  // Where the theme fills the focus with the accent, the keys bring the accent's own ink.
+  withTheme(shadcn, () => {
+    expect(listboxProps({ highlight: true }).itemClass).toContain("focus:text-[accent-foreground]");
+  });
 });
 
 test("a scrollbar's thumb is thin on a touch screen and paced by the theme", () => {

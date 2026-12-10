@@ -185,7 +185,7 @@ export function AttachmentTitle(props: AttachmentTitleProps) {
   return (
     <Text
       {...rest}
-      class={joinClass("text-foreground", props.class)}
+      class={joinClass("text-card-foreground", props.class)}
       classList={props.classList}
       style={[attachmentLook.title(attachment.size()), props.style ?? null]}
     >

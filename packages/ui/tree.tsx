@@ -23,7 +23,7 @@ import {
   TERMINAL_GAP,
   font,
 } from "../theme";
-import { disabledClass, focusRingClass, pressedClass } from "./lib/feedback";
+import { disabledClass, fillInkClass, focusRingClass, pressedClass } from "./lib/feedback";
 import { ChevronRight, File, Folder, FolderOpen, Icon, type IconSource } from "./lib/icons";
 import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { motionClass } from "./lib/motion";
@@ -112,10 +112,7 @@ export function TreeRow(props: TreeRowProps) {
       ) : (
         <Icon icon={File} size={16} tint={colors.mutedForeground} />
       )}
-      <Text
-        class="text-muted-foreground group-selected:text-foreground flex-1"
-        style={{ fontSize: font.size("body"), numberOfLines: 1 }}
-      >
+      <Text class={treeLabelClass()} style={{ fontSize: font.size("body"), numberOfLines: 1 }}>
         {props.entry.label}
       </Text>
       {props.detail ? (
@@ -188,7 +185,7 @@ export const treeRowHeight = (): number => {
 
 /**
  * A row: quiet until hovered, the selected one in the list's highlight tint with its label in the
- * strong text color (a color, not a weight: the labels keep their widths), the keyboard's ring on
+ * ink that fill names (a color, not a weight: the labels keep their widths), the keyboard's ring on
  * the row the keys act on while the tree's focus shows (not after a click), disabled ones dimmed.
  * The row's states are a list's: `control("list")`'s hover wash and selection fill, its corners
  * concentric with the tree's frame (`itemRadius`).
@@ -199,6 +196,13 @@ const treeItemClass = () =>
   `group ${motionClass("colors")} ${control("list").hoverClass} ${pressedClass()} ` +
   `${control("list").selectedClass} ${lookClasses(rounded(itemRadius())).class} ` +
   `${focusRingClass("focus-visible", { inset: true })} ${disabledClass()}`;
+
+/**
+ * A row's label: quiet until the row is selected, the selected row's fill's own ink then (the
+ * `list.item.highlight` slot's, `accent-foreground` where the theme fills it with `accent`).
+ */
+const treeLabelClass = () =>
+  `text-muted-foreground ${fillInkClass(control("list").highlightInk, "group-selected")} flex-1`;
 
 /** How far each level is indented, in points. */
 const treeIndent = 14;
@@ -215,7 +219,10 @@ const treeFrame = () => {
   const look = lookClasses(card.style);
   const corners = lookClasses(rounded(shape.container));
   return {
-    class: joinClass(joinClass(look.class, corners.class), "overflow-hidden") as string,
+    class: joinClass(
+      joinClass(look.class, corners.class),
+      "overflow-hidden text-card-foreground",
+    ) as string,
     style: {
       borderWidth: surfaceBorderWidth(card.style.borderColor as string | undefined),
       ...look.rest,
@@ -252,10 +259,7 @@ function TerminalTreeRow(props: TreeRowProps) {
       ) : (
         <View style={{ width: 2 * TERMINAL_COLUMN, flexShrink: 0 }} />
       )}
-      <Text
-        class="text-muted-foreground group-selected:text-foreground flex-1"
-        style={{ numberOfLines: 1 }}
-      >
+      <Text class={treeLabelClass()} style={{ numberOfLines: 1 }}>
         {props.entry.label}
       </Text>
       {props.detail ? (
