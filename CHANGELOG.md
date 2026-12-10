@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- **A button group's seams are one line in every theme.** A `ButtonGroupSeparator` drew beside the edge the button before it keeps, so a seam with a separator was two lines in most themes (shadcn's outline, Material, WinUI, Solid Glass, NSH Gallery). It now lies over that edge. Joined buttons also drop their own shadow in a row as they already did in a column, so a raised theme (Solid Glass) no longer draws a shade under each seam.
+
 ## v0.18.1 — 2026-12-10
 
 ### Fixed
