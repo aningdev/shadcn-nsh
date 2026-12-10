@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.18.1 — 2026-12-10
+
 ### Fixed
 
 - **An icon stays in the middle of its button after a theme switch.** Switching at runtime to a theme with a press stretch (Apple, Solid Glass), or turning reduced motion off, drew the icon of an `IconButton` (and the content of other stretching controls) near the top of the button instead of its middle, until the control was rebuilt. The content now keeps one wrapper whether the stretch is on or off, so it is never moved to a new parent.
