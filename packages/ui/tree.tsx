@@ -11,11 +11,23 @@ export type { TreeItem } from "nsh/base";
 /** A tree's ref, from `nsh/base`. */
 export type { TreeRef } from "nsh/base";
 
-import { colors, terminal, TERMINAL_COLUMN, TERMINAL_GAP, font } from "../theme";
+import {
+  control,
+  colors,
+  rounded,
+  shape,
+  surfaceBody,
+  surfaceBorderWidth,
+  terminal,
+  TERMINAL_COLUMN,
+  TERMINAL_GAP,
+  font,
+} from "../theme";
 import { disabledClass, focusRingClass, pressedClass } from "./lib/feedback";
 import { ChevronRight, File, Folder, FolderOpen, Icon, type IconSource } from "./lib/icons";
-import { inkClass, joinClass } from "./lib/look";
+import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { motionClass } from "./lib/motion";
+import { itemRadius } from "./lib/popup";
 import { controlSize } from "./lib/sizes";
 import { baseChange, type ChangeDetails } from "./lib/state";
 
@@ -131,6 +143,7 @@ export function Tree(props: TreeProps) {
     "onCollapse",
     "onAction",
   ]);
+  // Read in the bindings, not once here: a theme switch must repaint the frame with it.
   return (
     <BaseTree
       {...rest}
@@ -140,14 +153,14 @@ export function Tree(props: TreeProps) {
       onCollapse={(event) => props.onCollapse?.(event.id, baseChange())}
       onAction={(event) => props.onAction?.(event.id, baseChange())}
       reveal={props.reveal ?? true}
-      class={joinClass(treeFrameClass, props.class)}
+      class={joinClass(treeFrame().class, props.class)}
       classList={props.classList}
       listClass={joinClass(terminal ? "" : "p-1.5", props.listClass)}
       itemClass={joinClass(treeItemClass(), props.itemClass)}
       renderItem={
         props.renderItem === undefined ? (entry) => <TreeRow entry={entry} /> : props.renderItem
       }
-      style={props.style}
+      style={[treeFrame().style, props.style ?? null]}
     />
   );
 }
@@ -174,22 +187,42 @@ export const treeRowHeight = (): number => {
 // Private helpers & looks
 
 /**
- * A row: quiet until hovered, the selected one tinted in the brand color
- * with its label in the strong text color (a color, not a weight: the
- * labels keep their widths), the keyboard's ring on the row the keys act
- * on while the tree's focus shows (not after a click), disabled ones
- * dimmed.
+ * A row: quiet until hovered, the selected one in the list's highlight tint with its label in the
+ * strong text color (a color, not a weight: the labels keep their widths), the keyboard's ring on
+ * the row the keys act on while the tree's focus shows (not after a click), disabled ones dimmed.
+ * The row's states are a list's: `control("list")`'s hover wash and selection fill, its corners
+ * concentric with the tree's frame (`itemRadius`).
  * The ring is drawn inside the row: the rows fill the list's width, whose
  * scroll view clips what reaches past its sides.
  */
 const treeItemClass = () =>
-  `group rounded-(--radius-md) ${motionClass("colors")} hover:bg-accent ${pressedClass()} ` +
-  `selected:bg-brand/15 ${focusRingClass("focus-visible", { inset: true })} ${disabledClass()}`;
+  `group ${motionClass("colors")} ${control("list").hoverClass} ${pressedClass()} ` +
+  `${control("list").selectedClass} ${lookClasses(rounded(itemRadius())).class} ` +
+  `${focusRingClass("focus-visible", { inset: true })} ${disabledClass()}`;
 
 /** How far each level is indented, in points. */
 const treeIndent = 14;
 
-const treeFrameClass = "overflow-hidden rounded-(--radius-lg) border border-border bg-card";
+/**
+ * The tree's frame: the card surface's fill and edge (`surfaceBody("card")`: its hairline edge
+ * where the theme draws one), the container's corners, clipped. The body, not the lifted card:
+ * base's tree is one host, and the clip that keeps its rows inside would also take the card's
+ * shadow, so an inline tree keeps the card's body as a palette does. Read where it is drawn, so a
+ * theme switch repaints the frame. The app's `class` and `style` come after both.
+ */
+const treeFrame = () => {
+  const card = surfaceBody("card");
+  const look = lookClasses(card.style);
+  const corners = lookClasses(rounded(shape.container));
+  return {
+    class: joinClass(joinClass(look.class, corners.class), "overflow-hidden") as string,
+    style: {
+      borderWidth: surfaceBorderWidth(card.style.borderColor as string | undefined),
+      ...look.rest,
+      ...corners.rest,
+    },
+  };
+};
 
 // Terminal
 

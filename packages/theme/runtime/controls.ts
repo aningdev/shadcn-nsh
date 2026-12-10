@@ -76,10 +76,10 @@ function resolveBoxSize(
 function paintClass(
   color: ModeOrFlat<ColorExpr>,
   variant: "bg" | "border",
-  state: "focus" | "hover",
+  state?: "focus" | "hover" | "selected",
 ): string {
   const resolved = resolveColor(color) ?? colors.brand;
-  return `${state}:${variant}-[color:${resolved.replace(/\s+/g, "_")}]`;
+  return `${state ? `${state}:` : ""}${variant}-[color:${resolved.replace(/\s+/g, "_")}]`;
 }
 
 /**
@@ -372,12 +372,15 @@ const RESOLVERS: ResolverMap = {
     return { corner: resolveCorner(c.popup.corner) };
   },
   list(c) {
-    const bgCls = paintClass(c.list.item.highlight, "bg", "focus");
+    const highlight = c.list.item.highlight;
+    const bgCls = paintClass(highlight, "bg", "focus");
     const edge = c.list.item.edge;
     const edgeCls = edge === "none" ? null : paintClass(edge, "border", "focus");
     const hover = resolveColor(c.list.item.hover) ?? colors.accent;
     return {
       highlightClass: (withEdge = true) => (withEdge && edgeCls ? `${edgeCls} ` : "") + bgCls,
+      selectedClass: paintClass(highlight, "bg", "selected"),
+      fillClass: paintClass(highlight, "bg"),
       hoverClass: paintClass(c.list.item.hover, "bg", "hover"),
       hover,
     };
@@ -543,6 +546,16 @@ export interface ResolvedControlMap {
   popup: { readonly corner: number };
   list: {
     readonly highlightClass: (withEdge?: boolean) => string;
+    /**
+     * The highlight fill under `selected:`, for a quiet persistent selection (a tree's row, a
+     * table's row, a sidebar's item). No edge: the edge marks the transient highlight only.
+     */
+    readonly selectedClass: string;
+    /**
+     * The same highlight fill with no state prefix, for a slot map whose key already names the
+     * state (a table's `rowSelected`): the app applies it where the row is selected.
+     */
+    readonly fillClass: string;
     /** Pointer-over wash (`list.item.hover`), defaulting to the accent token. */
     readonly hoverClass: string;
     /** The same wash as a color, for a row that paints it inline. */

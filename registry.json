@@ -1364,7 +1364,16 @@
       "type": "registry:ui",
       "title": "Tree",
       "description": "A card-framed tree with chevron rows and folder icons.",
-      "registryDependencies": ["feedback", "icons", "motion", "sizes", "state", "theme", "look"],
+      "registryDependencies": [
+        "feedback",
+        "icons",
+        "motion",
+        "popup",
+        "sizes",
+        "state",
+        "theme",
+        "look"
+      ],
       "files": [
         {
           "path": "packages/ui/tree.tsx",
