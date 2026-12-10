@@ -10,12 +10,21 @@ import type { ColorExpr, Mode, ModeOrFlat, ToneColorKey } from "../schema";
 import { activeSpec, cache, isDark, readMode } from "./state";
 
 /** Reactive token proxy object backed by NSH `token()`. */
-function tokenGetters<K extends string>(names: Record<K, keyof Tokens>): Record<K, string> {
+function tokenGetters<K extends string>(
+  names: Record<K, keyof Tokens>,
+  fallbacks: Partial<Record<K, K>> = {},
+): Record<K, string> {
   const out = {} as Record<K, string>;
   for (const key of Object.keys(names) as K[]) {
     Object.defineProperty(out, key, {
       enumerable: true,
-      get: () => readToken(names[key]) as string,
+      get: () => {
+        const value = readToken(names[key]);
+        const fallback = fallbacks[key];
+        return (
+          value === undefined && fallback !== undefined ? readToken(names[fallback]) : value
+        ) as string;
+      },
     });
   }
   return out;
@@ -24,7 +33,9 @@ function tokenGetters<K extends string>(names: Record<K, keyof Tokens>): Record<
 export interface Palette {
   background: string;
   card: string;
+  cardForeground: string;
   popover: string;
+  popoverForeground: string;
   muted: string;
   surface: string;
   foreground: string;
@@ -33,16 +44,22 @@ export interface Palette {
   primary: string;
   primaryForeground: string;
   secondary: string;
+  secondaryForeground: string;
   accent: string;
+  accentForeground: string;
   brand: string;
   border: string;
   line: string;
   input: string;
   ring: string;
   info: string;
+  infoForeground: string;
   success: string;
+  successForeground: string;
   warning: string;
+  warningForeground: string;
   destructive: string;
+  destructiveForeground: string;
   scrim: string;
   media: string;
   onMedia: string;
@@ -58,7 +75,9 @@ type ColorRole = keyof Palette;
 const COLOR_TOKENS = {
   background: "background",
   card: "card",
+  cardForeground: "card-foreground",
   popover: "popover",
+  popoverForeground: "popover-foreground",
   muted: "muted",
   surface: "surface",
   foreground: "foreground",
@@ -67,23 +86,44 @@ const COLOR_TOKENS = {
   primary: "primary",
   primaryForeground: "primary-foreground",
   secondary: "secondary",
+  secondaryForeground: "secondary-foreground",
   accent: "accent",
+  accentForeground: "accent-foreground",
   brand: "brand",
   border: "border",
   line: "line",
   input: "input",
   ring: "ring",
   info: "info",
+  infoForeground: "info-foreground",
   success: "success",
+  successForeground: "success-foreground",
   warning: "warning",
+  warningForeground: "warning-foreground",
   destructive: "destructive",
+  destructiveForeground: "destructive-foreground",
   scrim: "scrim",
   media: "media",
   onMedia: "on-media",
 } as unknown as Record<ColorRole, keyof Tokens>;
 
+/**
+ * The ink a paired or status fill takes where the app's `theme.json` predates these keys: the ink
+ * those faces wore then (the theme's own text on its ground).
+ */
+const INK_FALLBACKS: Partial<Record<ColorRole, ColorRole>> = {
+  cardForeground: "foreground",
+  popoverForeground: "foreground",
+  secondaryForeground: "foreground",
+  accentForeground: "foreground",
+  infoForeground: "foreground",
+  successForeground: "foreground",
+  warningForeground: "foreground",
+  destructiveForeground: "foreground",
+};
+
 /** Palette colors read reactively from active `theme.json` tokens. */
-export const colors: Palette = tokenGetters(COLOR_TOKENS);
+export const colors: Palette = tokenGetters(COLOR_TOKENS, INK_FALLBACKS);
 
 /**
  * Read one token by name, once per theme. Same reason as `COLOR_TOKENS`: a consumer without
@@ -169,6 +209,32 @@ export const tints: Record<"brand" | ToneColorKey, string> = {
 
 export type Tone = "neutral" | "accent" | ToneColorKey;
 
+/** The ink each paired fill takes: a fill the theme names an ink for, and that ink. */
+const PAIRED_INK = {
+  secondary: "secondaryForeground",
+  accent: "accentForeground",
+  info: "infoForeground",
+  success: "successForeground",
+  warning: "warningForeground",
+  destructive: "destructiveForeground",
+} as const satisfies Record<"secondary" | "accent" | ToneColorKey, ColorRole>;
+
+/**
+ * The ink that pairs with a fill the theme names one for (`secondary`, `accent`, each status tone),
+ * and `undefined` for any other fill: a tint or a wash of another colour, whose content keeps the
+ * ink it has. `fill` is the colour the view is painted in, resolved or a token (the two name the
+ * same fill where a theme aliases one to the other, as every theme aliases `muted` or `surface` to
+ * `secondary`).
+ */
+export function pairedInk(
+  fill: string | null | undefined,
+  role: "secondary" | "accent" | ToneColorKey,
+): string | undefined {
+  if (fill === null || fill === undefined) return undefined;
+  if (resolveColor(fill) !== resolveColor(colors[role])) return undefined;
+  return colors[PAIRED_INK[role]];
+}
+
 /** Semantic text/border color for a UI tone. */
 export const toneColor = (tone: Tone): string =>
   tone === "neutral" ? colors.mutedForeground : tone === "accent" ? colors.brand : colors[tone];
@@ -180,7 +246,9 @@ export const toneTint = (tone: Tone): string =>
 const THEME_COLOR_TOKENS = new Set<string>([
   "background",
   "card",
+  "card-foreground",
   "popover",
+  "popover-foreground",
   "muted",
   "surface",
   "foreground",
@@ -189,16 +257,22 @@ const THEME_COLOR_TOKENS = new Set<string>([
   "primary",
   "primary-foreground",
   "secondary",
+  "secondary-foreground",
   "accent",
+  "accent-foreground",
   "brand",
   "border",
   "line",
   "input",
   "ring",
   "info",
+  "info-foreground",
   "success",
+  "success-foreground",
   "warning",
+  "warning-foreground",
   "destructive",
+  "destructive-foreground",
   "scrim",
   "media",
   "on-media",

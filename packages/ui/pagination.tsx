@@ -96,7 +96,7 @@ function paginationItemClass(o?: PaginationItemClassOptions): string {
   const width = pointer ? (tight ? "min-w-7" : "min-w-8") : "min-w-11";
   const height = pointer ? (bordered ? "h-10" : "h-8") : "h-11";
   const padding = tight ? "px-1" : bordered ? "px-3" : "px-2";
-  return `${lookClasses(rounded(buttonCorner("default"))).class} ${width} ${height} ${padding} ${pageItem()} border ${bordered ? "border-border selected:bg-accent" : "border-transparent selected:border-border selected:bg-background"}`;
+  return `${lookClasses(rounded(buttonCorner("default"))).class} ${width} ${height} ${padding} ${pageItem()} border ${bordered ? "border-border selected:bg-accent selected:text-accent-foreground" : "border-transparent selected:border-border selected:bg-background"}`;
 }
 
 /**
@@ -126,10 +126,11 @@ const arrowSize = pointer ? 14 : 16;
 
 /** What every pagination item shares, as shadcn's `PaginationLink` is a button: a ghost one (quiet
  * until hovered) whose current page takes the outline look (an edge and the page's face,
- * `selected:`), the ends dimmed (`disabled:`), the focus ring's outline. The label's ink never
- * changes; the fade is the Button's own (`paginationItemStyle`). */
+ * `selected:`), the ends dimmed (`disabled:`), the focus ring's outline. Under the pointer the fill
+ * is the `accent` token, so the label takes its ink (`hover:text-accent-foreground`); at rest it is
+ * the text's (`paginationItemStyle`). */
 const pageItem = () =>
-  "flex-row items-center justify-center gap-1 text-sm text-foreground " +
+  "flex-row items-center justify-center gap-1 text-sm text-foreground hover:text-accent-foreground " +
   `hover:bg-accent ${pressedClass()} ${disabledClass()} ${focusRingClass()}`;
 
 /** A `Pagination` item's button state transition. The corners are in the item's `class`

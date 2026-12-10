@@ -93,8 +93,8 @@ export type DerivedColorKey = PairedForegroundKey | StatusForegroundKey | ChartC
 /** The 34 per-appearance color keys in `theme.json`: 21 core, 4 paired inks, 4 status inks, 5 chart. */
 export type AppearanceColorKey = CoreColorKey | DerivedColorKey;
 
-/** Any color key a recipe may reference: the 21 core keys and the 3 appearance-invariant ones. */
-export type AnyColorKey = CoreColorKey | FixedColorKey;
+/** Any color key a recipe may reference: the core and fixed keys, plus the paired and status inks. */
+export type AnyColorKey = CoreColorKey | FixedColorKey | PairedForegroundKey | StatusForegroundKey;
 
 /** Palette written by each theme per appearance (`brand` defaults to `primary`). */
 export interface CorePalette {

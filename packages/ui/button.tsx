@@ -742,9 +742,8 @@ function iconButtonClasses(o: IconButtonLookOptions): (string | undefined)[] {
 function iconButtonInk(o: IconButtonLookOptions, selected = false): string {
   if (selected) return control("button").pressed.ink;
   if (read(o.variant) === "destructive") return colors.destructive;
-  return read(o.variant) === "secondary" || read(o.variant) === "outline"
-    ? colors.foreground
-    : colors.mutedForeground;
+  if (read(o.variant) === "secondary") return control("button").secondary.ink;
+  return read(o.variant) === "outline" ? colors.foreground : colors.mutedForeground;
 }
 
 /** `iconButtonLook`'s states as styles, before the fill, edge, corner, ink and opacity become classes. */
@@ -1101,6 +1100,11 @@ const dimensions = (o?: ButtonLookOptions) => buttonSizes[read(o?.size) ?? "defa
 const filled = (variant: ButtonVariant) => variant === "default";
 
 /** A button's label ink, as the token the state layers mix (a theme that swaps fills draws none). */
+/**
+ * The ink a state layer mixes into a button's face: the pair of the face it is drawn on. A filled
+ * button's is its primary face's, a secondary button's the `secondary` fill's own where the theme
+ * fills with that colour (else the text's), and a bare variant's the text's.
+ */
 const buttonInk = (variant: ButtonVariant, selected = false): AnyColorKey =>
   filled(variant)
     ? "primary-foreground"
@@ -1108,7 +1112,9 @@ const buttonInk = (variant: ButtonVariant, selected = false): AnyColorKey =>
       ? "destructive"
       : (variant === "secondary" || variant === "outline") && selected
         ? "primary-foreground"
-        : "foreground";
+        : variant === "secondary" && control("button").secondary.face?.color === colors.secondary
+          ? "secondary-foreground"
+          : "foreground";
 
 /** A secondary button's resting layer: its face, edge, and shade (`none` where flat). */
 function secondaryStyle(): ViewStyle {
@@ -1190,7 +1196,9 @@ function buttonInkAt(variant: ButtonVariant, state: ButtonInkState): string {
   // Every other variant wears the theme's `button.pressed.*` ground while chosen, so its ink.
   if (state === "selected") return control("button").pressed.ink;
   if (state === "active") return feedback.pressedInk("surface");
-  return colors.foreground;
+  // A secondary button sits on the theme's secondary face, whose ink the theme states (the raised
+  // surface's, or the `secondary` fill's pair); the bare variants take the text's.
+  return variant === "secondary" ? control("button").secondary.ink : colors.foreground;
 }
 
 /** The color of a button's icon now: the state the button is in, read where the icon is drawn. */

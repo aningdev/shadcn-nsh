@@ -172,7 +172,7 @@ const alertLook: AlertLook = {
     gridRowStart: 1,
     fontSize: density.body,
     fontWeight: font.weight("label"),
-    color: variant === "destructive" ? colors.destructive : colors.foreground,
+    color: variant === "destructive" ? colors.destructive : colors.cardForeground,
     numberOfLines: 1,
   }),
   descriptionFrame: (): ViewStyle => ({

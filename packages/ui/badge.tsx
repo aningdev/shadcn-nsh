@@ -7,6 +7,7 @@ import {
   colors,
   control,
   motion,
+  pairedInk,
   terminal,
   TERMINAL_ROW,
   toneColor,
@@ -81,9 +82,16 @@ export function Badge(props: BadgeProps) {
       transitionProperty: reduceMotion() ? "none" : "background-color, border-color, color",
       ...cssMotion(motion.state),
     });
-  // The word's ink rides the host, so an app's `text-*` wins over the look's.
+  // The word's ink rides the host, so an app's `text-*` wins over the look's. A neutral badge's fill
+  // is the theme's `muted` block: the `secondary` pair where the theme paints that block in the
+  // secondary colour, the text's otherwise.
   const ink = () =>
-    lookClasses({ color: tone() === "neutral" ? colors.foreground : toneColor(tone()) });
+    lookClasses({
+      color:
+        tone() === "neutral"
+          ? (pairedInk(colors.muted, "secondary") ?? colors.foreground)
+          : toneColor(tone()),
+    });
   return (
     <View
       {...rest}

@@ -150,6 +150,7 @@ export {
   motion,
   nestedSurface,
   outerEdge,
+  pairedInk,
   press,
   resolveColor,
   resolveFrameCorners,

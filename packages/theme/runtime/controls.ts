@@ -6,7 +6,7 @@
 import type { ViewStyle } from "nsh";
 
 import type { ColorExpr, ControlsSpec, ModeOrFlat, SlotSize, TrackSpec } from "../schema";
-import { colors, resolveColor, resolveTokenAliases, tints } from "./colors";
+import { colors, pairedInk, resolveColor, resolveTokenAliases, tints } from "./colors";
 import { buttonCorner, resolveCorner, shape, snapStroke, stroke } from "./metrics";
 import { activeSpec, cache, readMode, readTiered } from "./state";
 import {
@@ -157,6 +157,11 @@ const RESOLVERS: ResolverMap = {
           boxShadow: shadeStyle,
         } satisfies ViewStyle,
         face: secFace,
+        /**
+         * Its content's ink: the face's own where it is a surface (`surface(role).ink`), the pair the
+         * theme names where it fills with `secondary` itself, else the text's.
+         */
+        ink: secFace?.ink ?? pairedInk(secFace?.color, "secondary") ?? colors.foreground,
       },
       outline: { face: outFace?.color ?? null, resolvedFace: outFace, edge: edgeStyle(outEdge) },
       outlineEdge: outEdge.borderColor,
@@ -389,6 +394,7 @@ const RESOLVERS: ResolverMap = {
       edgeClass: edgeFill,
       hoverClass: paintClass(c.list.item.hover, "bg", "hover"),
       hover,
+      highlightInk: pairedInk(resolveColor(highlight), "accent") ?? colors.foreground,
     };
   },
   tabs(c) {
@@ -416,7 +422,12 @@ export interface ResolvedControlMap {
       readonly ink: string;
       readonly face: ResolvedFace | null;
     };
-    readonly secondary: { readonly style: ViewStyle; readonly face: ResolvedFace | null };
+    readonly secondary: {
+      readonly style: ViewStyle;
+      /** Its content's ink: the face's own, the `secondary-foreground` pair, or the text's. */
+      readonly ink: string;
+      readonly face: ResolvedFace | null;
+    };
     /** The outline button's own face (`null` bare), full resolved face, and its whole edge, bevel included. */
     readonly outline: {
       readonly face: string | null;
@@ -569,6 +580,11 @@ export interface ResolvedControlMap {
     readonly hoverClass: string;
     /** The same wash as a color, for a row that paints it inline. */
     readonly hover: string;
+    /**
+     * The ink the highlight's fill takes: `accent-foreground` where the theme fills with `accent`
+     * itself, else the text's own ink (a tint or a wash of another colour names no pair).
+     */
+    readonly highlightInk: string;
   };
   tabs: {
     readonly track: ResolvedTrack;

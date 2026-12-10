@@ -16,7 +16,7 @@ import { t } from "nsh/i18n";
 
 import { colors, control, rounded, terminal, font } from "../theme";
 import { Kbd } from "./kbd";
-import { disabledClass, pressedClass } from "./lib/feedback";
+import { disabledClass, fillInkClass, pressedClass } from "./lib/feedback";
 import { Check, Icon, Search, type IconSource } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
 import { motionClass } from "./lib/motion";
@@ -285,7 +285,7 @@ const commandClasses = {
    * density: 44/48 with 14/16 text; no `metrics.height` step is 44/48 and no type role is 14/16
    * (`label` is 14/15).
    */
-  search: `min-w-0 flex-1 ${terminal ? "px-2 " : ""}${desktop ? "h-11 text-sm" : "h-12 text-base"} text-foreground placeholder:text-muted-foreground`,
+  search: `min-w-0 flex-1 ${terminal ? "px-2 " : ""}${desktop ? "h-11 text-sm" : "h-12 text-base"} text-popover-foreground placeholder:text-muted-foreground`,
   /** A section's header: its sides are the group's padding. */
   group: "pt-2.5 pb-1",
   /** Between two sections: its sides are the separator's margin. */
@@ -295,8 +295,8 @@ const commandClasses = {
    * `list.item.edge`; dimmed while disabled; its corners are the item's radius. */
   get item(): string {
     return (
-      `group border border-transparent text-foreground ${motionClass("colors")} ` +
-      `${control("list").highlightClass(true)} ${pressedClass()} ${disabledClass()} ` +
+      `group border border-transparent text-popover-foreground ${motionClass("colors")} ` +
+      `${control("list").highlightClass(true)} ${fillInkClass(control("list").highlightInk, "focus")} ${pressedClass()} ${disabledClass()} ` +
       lookClasses(rounded(itemRadius())).class
     );
   },

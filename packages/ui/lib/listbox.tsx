@@ -6,7 +6,7 @@ import { Text, View } from "nsh";
 import type { SelectEntry, SelectGroup } from "nsh/base";
 
 import { colors, control, cornerCurve, rounded, terminal, font, shape } from "../../theme";
-import { disabledClass, pressedClass } from "./feedback";
+import { disabledClass, fillInkClass, pressedClass } from "./feedback";
 import { fieldSize } from "./field-look";
 import { Check, ChevronRight, Icon, X } from "./icons";
 import { inkClass, joinClass, lookClasses, weightClass } from "./look";
@@ -78,9 +78,12 @@ export function listboxPopupStarting(): ViewStyle | undefined {
  * the fill and edge fading between rows as the highlight moves, dimmed while
  * disabled. Every state is the row's class (`group`), so the list draws a
  * row's content once per item and the highlight moves without drawing.
+ *
+ * The row's ink is the ink of the face it lies on: the popup's with a pointer (`popover-foreground`),
+ * the card's where a touch screen turns the list into a sheet.
  */
 const optionBase = () =>
-  `group border border-transparent text-foreground ${motionClass("colors")} ${pressedClass()} ${disabledClass()}`;
+  `group border border-transparent ${pointer ? "text-popover-foreground" : "text-card-foreground"} ${motionClass("colors")} ${pressedClass()} ${disabledClass()}`;
 
 /**
  * What a select's or combobox's list takes besides its items (spread it):
@@ -110,7 +113,7 @@ export function listboxProps(o?: ListboxPopupOptions) {
       const row =
         read(o?.highlight) === false
           ? optionBase()
-          : `${optionBase()} ${control("list").highlightClass(true)}`;
+          : `${optionBase()} ${control("list").highlightClass(true)} ${fillInkClass(control("list").highlightInk, "focus")}`;
       return `${row} ${lookClasses(rounded(itemRadius())).class}`;
     },
     get itemStyle(): ViewStyle {

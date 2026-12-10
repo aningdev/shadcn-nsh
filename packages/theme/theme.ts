@@ -96,6 +96,7 @@ export {
   chart,
   colors,
   identityColor,
+  pairedInk,
   resolveColor,
   tints,
   type Tone,

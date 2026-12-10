@@ -36,7 +36,7 @@ export const tableFrame = () => {
   const look = lookClasses(card.style);
   const corners = lookClasses(rounded(shape.container));
   return {
-    class: joinClass(joinClass(look.class, corners.class), "text-foreground"),
+    class: joinClass(joinClass(look.class, corners.class), "text-card-foreground"),
     style: {
       borderWidth: surfaceBorderWidth(card.style.borderColor as string | undefined),
       ...look.rest,

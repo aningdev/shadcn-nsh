@@ -273,15 +273,21 @@ interface BubbleLook {
 }
 
 /** The ink on a bubble's fill. */
+/**
+ * The ink a bubble's text takes: the pair of the face it is filled with (`primary`'s and
+ * `secondary`'s own), the danger tone where the face is a tint of it (`destructive`, `tinted`),
+ * else the text's.
+ */
 function ink(variant: BubbleVariant): string {
   switch (variant) {
     case "default":
       return colors.primaryForeground;
+    case "secondary":
+      return colors.secondaryForeground;
     case "destructive":
       return colors.destructive;
     case "tinted":
       return colors.foreground;
-    case "secondary":
     case "muted":
     case "outline":
     case "ghost":
