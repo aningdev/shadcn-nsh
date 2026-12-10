@@ -238,7 +238,7 @@ function Cards() {
                   width: card,
                   height,
                   ...circle(shape.control + 4),
-                  backgroundColor: colors.surface,
+                  backgroundColor: colors.secondary,
                   backgroundImage: `linear-gradient(145deg, ${alpha(toneColor(tone()), 0.2)} 0%, ${alpha(toneColor(tone()), 0)} 62%)`,
                   ...surface("raised").style,
                   borderWidth: 1,
@@ -636,7 +636,7 @@ function Feed() {
                 width: 8,
                 height: 8,
                 borderRadius: 4,
-                backgroundColor: p().fresh ? colors.brand : colors.surface,
+                backgroundColor: p().fresh ? colors.brand : colors.secondary,
               }}
             />
             <Text

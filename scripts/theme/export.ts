@@ -349,7 +349,7 @@ export function exportDesignMd(entry: AppTheme): string {
     "button-secondary": {
       backgroundColor:
         colorHexOrRef(faceBg(spec.controls.button.secondary.face)) ??
-        surfaceBg("raised", "{colors.light.surface}"),
+        surfaceBg("raised", "{colors.light.secondary}"),
       textColor: "{colors.light.foreground}",
       typography: "{typography.label}",
       rounded: "{rounded.control}",

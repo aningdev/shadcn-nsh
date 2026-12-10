@@ -269,7 +269,7 @@ export function DockArea(props: DockAreaProps) {
  *   while the pointer is on the tab (`opacity-0 group-hover:opacity-100`, the tab being the
  *   hover group). Absolute, so the button takes no room in the row: the title keeps its full
  *   width, the fade moves nothing, and a tab is as wide with the pointer on it as without. Its
- *   own `hover:bg-surface` reads against the tab's fill as the tab does.
+ *   own `hover:bg-secondary` reads against the tab's fill as the tab does.
  * - A touch screen has no hover to bring a faded button in, so it sits in the row beside the
  *   title (`-mr-1.5` pulls it out to the tab's edge) and is always visible.
  * - A terminal has no room past the title, so its button is in the row too; there a pointer can
@@ -284,7 +284,7 @@ const dockTabCloseClass = (): string =>
   terminal
     ? "size-5 items-center justify-center opacity-0 group-hover:opacity-100"
     : platform.desktop
-      ? `absolute right-1 top-2 size-5 items-center justify-center rounded-(--radius-md) bg-muted opacity-0 ${motionClass("opacity")} group-hover:opacity-100 hover:bg-surface`
+      ? `absolute right-1 top-2 size-5 items-center justify-center rounded-(--radius-md) bg-muted opacity-0 ${motionClass("opacity")} group-hover:opacity-100 hover:bg-secondary`
       : `-mr-1.5 size-5 items-center justify-center rounded-(--radius-md) ${pressedClass()}`;
 
 /**

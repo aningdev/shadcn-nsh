@@ -89,7 +89,7 @@ function Links() {
         <Text
           style={{
             fontFamily: font.mono,
-            backgroundColor: colors.surface,
+            backgroundColor: colors.secondary,
             borderRadius: 4,
             paddingHorizontal: 4,
           }}
@@ -137,7 +137,7 @@ function Inline() {
           <Pressable accessibilityLabel="Like" scale={0.9} onPress={() => likes.set(likes() + 1)}>
             <View
               style={{
-                backgroundColor: colors.surface,
+                backgroundColor: colors.secondary,
                 borderRadius: 11,
                 paddingHorizontal: 9,
                 height: 22,
@@ -230,7 +230,7 @@ function ShadowPhoto(props: { photo: PhotoName; label: string; color: string; sh
         height: 96,
         ...rounded(shape.control),
         overflow: "hidden",
-        backgroundColor: colors.surface,
+        backgroundColor: colors.secondary,
       }}
     >
       <Image

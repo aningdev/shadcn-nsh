@@ -180,7 +180,7 @@ function PressFeedback() {
       </View>
       <View
         style={tile()}
-        activeStyle={{ backgroundColor: colors.surface }}
+        activeStyle={{ backgroundColor: colors.secondary }}
         onPress={() => pressed.set("Underlay tile")}
       >
         <Tile title="Lights up while pressed" note="activeStyle={{backgroundColor}}" />

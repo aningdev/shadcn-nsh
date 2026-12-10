@@ -422,7 +422,7 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
         <View
           class={`${
             pointer
-              ? "group-data-range-preview-end:bg-surface"
+              ? "group-data-range-preview-end:bg-secondary"
               : "group-data-range-preview-end:bg-card"
           } ${coverCorner.class}`}
           style={{ maxWidth: "100%", ...coverCorner.rest }}

@@ -11,7 +11,6 @@ colors:
     card: "#fbfbfb"
     popover: "#f9f9f9"
     muted: "#eeeeee"
-    surface: "#fbfbfb"
     foreground: "#1a1a1a"
     muted-foreground: "#5c5c5c"
     primary: "#005fb8"
@@ -45,7 +44,6 @@ colors:
     card: "#2b2b2b"
     popover: "#2c2c2c"
     muted: "#1c1c1c"
-    surface: "#2d2d2d"
     foreground: "#ffffff"
     muted-foreground: "#cccccc"
     primary: "#60cdff"
@@ -216,7 +214,6 @@ Windows 11 WinUI 3: crisp 4px control corners, bevel elevation strokes, layered 
 - **`card`**: light `#fbfbfb`, dark `#2b2b2b`
 - **`popover`**: light `#f9f9f9`, dark `#2c2c2c`
 - **`muted`**: light `#eeeeee`, dark `#1c1c1c`
-- **`surface`**: light `#fbfbfb`, dark `#2d2d2d`
 - **`foreground`**: light `#1a1a1a`, dark `#ffffff`
 - **`muted-foreground`**: light `#5c5c5c`, dark `#cccccc`
 - **`primary`**: light `#005fb8`, dark `#60cdff`

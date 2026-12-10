@@ -117,7 +117,7 @@ function PhotoRow(props: { photo: Photo }) {
           borderCurve: "continuous",
           borderWidth: 1,
           borderColor: colors.border,
-          backgroundColor: colors.surface,
+          backgroundColor: colors.secondary,
           ...surface("raised").style,
         }}
       />
@@ -191,7 +191,7 @@ function PhotoTile(props: { photo: Photo }) {
           borderCurve: "continuous",
           borderWidth: 1,
           borderColor: colors.border,
-          backgroundColor: colors.surface,
+          backgroundColor: colors.secondary,
           ...surface("raised").style,
         }}
       />
@@ -281,7 +281,7 @@ function Hero(props: {
               height: 40,
               borderRadius: 12,
               borderCurve: "continuous",
-              backgroundColor: colors.surface,
+              backgroundColor: colors.secondary,
               borderWidth: 1,
               borderColor: colors.border,
               alignItems: "center",

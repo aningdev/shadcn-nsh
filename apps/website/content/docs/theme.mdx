@@ -11,8 +11,8 @@ The theme is the upstream gallery's: a graphite page (paper in light appearance)
 
 | File                                    | What it holds                                                                                                                                                                                                                                                                                            |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `themes/<id>/index.ts`                  | The spec: `tokens` (21 appearance roles per mode, the fixed `scrim` / `media` / `on-media`, radii, fonts, tints, charts), `metrics`, `elevation`, the nine `surfaces`, `feedback`, `motion`, `controls` — a full `ThemeSpec` for `nsh-gallery`, a `defineTheme({ extends, … })` delta for the other five |
-| `theme.json`                            | The build export in shadcn's `cssVars` shape: `cssVars.theme` (`font-sans`, `font-mono`, `radius`, `radius-md`, `radius-lg`, `radius-xl`, `scrim`, `media`, `on-media`), `cssVars.light` and `cssVars.dark` (the same 21 keys)                                                                           |
+| `themes/<id>/index.ts`                  | The spec: `tokens` (19 appearance roles per mode, the fixed `scrim` / `media` / `on-media`, radii, fonts, tints, charts), `metrics`, `elevation`, the nine `surfaces`, `feedback`, `motion`, `controls` — a full `ThemeSpec` for `nsh-gallery`, a `defineTheme({ extends, … })` delta for the other five |
+| `theme.json`                            | The build export in shadcn's `cssVars` shape: `cssVars.theme` (`font-sans`, `font-mono`, `radius`, `radius-md`, `radius-lg`, `radius-xl`, `scrim`, `media`, `on-media`), `cssVars.light` and `cssVars.dark` (the same 19 roles, plus their paired inks, status inks and chart ramp)                      |
 | `DESIGN.md`                             | Generated Google Labs DESIGN.md (`alpha`) specification for coding agents, compiled from the same spec                                                                                                                                                                                                   |
 | `light.tokens.json`, `dark.tokens.json` | Standalone W3C DTCG 2025.10 Format files resolved per appearance (in-file aliases, 6-digit `hex` fallbacks) for Figma Variables (Light/Dark modes), Tokens Studio and Style Dictionary v4                                                                                                                |
 | `lib/ui/theme.ts`                       | `colors`, `surface`, `control`, `feedback`, `shape`, `font`, `metrics`, `motion` and `alpha`, read reactively from the spec                                                                                                                                                                              |
@@ -36,9 +36,8 @@ npx shadcn-nsh@latest init
 | `background` / `foreground`                    | The page, and the ink that sits on it                                                                       |
 | `card` / `popover`                             | A surface that holds content, and one that floats over the page                                             |
 | `muted` / `muted-foreground`                   | A quiet fill, and the text that reads on it — and every quiet text: a placeholder, a unit, a secondary mark |
-| `surface`                                      | The tone one step above the page: a control at rest                                                         |
 | `primary` / `primary-foreground`               | The accent as a fill, and what reads on it                                                                  |
-| `secondary` / `accent`                         | A second fill, and the fill a selected row or a hovered item takes                                          |
+| `secondary` / `accent`                         | The fill a control takes at rest, and the fill a selected row or a hovered item takes                       |
 | `brand`                                        | The accent as ink                                                                                           |
 | `border` / `line` / `input`                    | The edge of a card or control, a hairline inside one, and an input's edge                                   |
 | `ring`                                         | The keyboard focus outline                                                                                  |
@@ -53,7 +52,7 @@ import { colors } from "@shadcn-nsh/theme";
 
 colors.background; // the page
 colors.card; // a card
-colors.surface; // a control at rest
+colors.secondary; // a control at rest
 colors.muted; // a well inside a card
 colors.foreground; // body text
 colors.mutedForeground; // secondary text

@@ -26,7 +26,7 @@ import apple from "shadcn-nsh/themes/apple";
 selectTheme(apple);
 ```
 
-No `package.json` and no `node_modules`. `selectTheme` switches a built-in theme while the app runs. Tailwind token names such as `bg-surface` and `rounded-(--radius-md)` still need a build-time `theme.json`, which CLI `init` writes.
+No `package.json` and no `node_modules`. `selectTheme` switches a built-in theme while the app runs. Tailwind token names such as `bg-secondary` and `rounded-(--radius-md)` still need a build-time `theme.json`, which CLI `init` writes.
 
 ### Copy-into-app
 

@@ -134,7 +134,7 @@ export function FileChip(props: { file: FileRef; onRemove?: () => void }) {
       size="sm"
       style={{
         alignSelf: "flex-start",
-        backgroundColor: colors.surface,
+        backgroundColor: colors.secondary,
         ...surface("raised").style,
         borderWidth: 1,
         borderColor: colors.border,
@@ -180,7 +180,7 @@ export function Photo(props: {
         height: props.height,
         ...rounded(shape.control),
         overflow: "hidden",
-        backgroundColor: colors.surface,
+        backgroundColor: colors.secondary,
         borderWidth: 1,
         borderColor: colors.border,
       }}
@@ -302,7 +302,7 @@ function ToolBody(props: { tool: Tool }) {
                       width: "100%",
                       height: 6 + (temp() - weather().low) * 3,
                       borderRadius: 3,
-                      backgroundColor: i() === 0 ? colors.warning : colors.surface,
+                      backgroundColor: i() === 0 ? colors.warning : colors.secondary,
                     }}
                   />
                   <Text
@@ -443,7 +443,7 @@ export function Avatar() {
         ...rounded(8),
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: colors.surface,
+        backgroundColor: colors.secondary,
         ...surface("raised").style,
         borderWidth: 1,
         borderColor: colors.border,

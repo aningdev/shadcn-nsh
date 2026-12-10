@@ -11,7 +11,6 @@ colors:
     card: "#f7f2fa"
     popover: "#f3edf7"
     muted: "#e6e0e9"
-    surface: "#f7f2fa"
     foreground: "#1d1b20"
     muted-foreground: "#49454f"
     primary: "#6750a4"
@@ -45,7 +44,6 @@ colors:
     card: "#1d1b20"
     popover: "#211f26"
     muted: "#36343b"
-    surface: "#1d1b20"
     foreground: "#e6e0e9"
     muted-foreground: "#cac4d0"
     primary: "#d0bcff"
@@ -216,7 +214,6 @@ Material 3 Expressive (`material-web` / Compose M3) with tonal surface container
 - **`card`**: light `#f7f2fa`, dark `#1d1b20`
 - **`popover`**: light `#f3edf7`, dark `#211f26`
 - **`muted`**: light `#e6e0e9`, dark `#36343b`
-- **`surface`**: light `#f7f2fa`, dark `#1d1b20`
 - **`foreground`**: light `#1d1b20`, dark `#e6e0e9`
 - **`muted-foreground`**: light `#49454f`, dark `#cac4d0`
 - **`primary`**: light `#6750a4`, dark `#d0bcff`

@@ -5004,7 +5004,7 @@ function MarketMap() {
           width: pointer ? 260 : undefined,
         }}
       >
-        <View class="from-destructive via-surface to-success h-2 rounded-full bg-linear-to-r" />
+        <View class="from-destructive via-secondary to-success h-2 rounded-full bg-linear-to-r" />
         <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
           <Each of={[-range(), -range() / 2, 0, range() / 2, range()]}>
             {(v) => (

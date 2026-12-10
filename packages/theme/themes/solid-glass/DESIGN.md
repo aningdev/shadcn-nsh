@@ -11,7 +11,6 @@ colors:
     card: "#eff1f5"
     popover: "#f8f9fb"
     muted: "#292e3812"
-    surface: "#ffffff8c"
     foreground: "#0d0d0d"
     muted-foreground: "#5b5b5b"
     primary: "#161616"
@@ -45,7 +44,6 @@ colors:
     card: "#1d1d1d"
     popover: "#1a1a1a"
     muted: "#ffffff12"
-    surface: "#ffffff12"
     foreground: "#fafafa"
     muted-foreground: "#a4a4a4"
     primary: "#ebebeb"
@@ -216,7 +214,6 @@ Solid Glass (`deeplethe/solid-glass`, MIT): cross-platform Liquid Glass (`glass`
 - **`card`**: light `#eff1f5`, dark `#1d1d1d`
 - **`popover`**: light `#f8f9fb`, dark `#1a1a1a`
 - **`muted`**: light `#292e3812`, dark `#ffffff12`
-- **`surface`**: light `#ffffff8c`, dark `#ffffff12`
 - **`foreground`**: light `#0d0d0d`, dark `#fafafa`
 - **`muted-foreground`**: light `#5b5b5b`, dark `#a4a4a4`
 - **`primary`**: light `#161616`, dark `#ebebeb`

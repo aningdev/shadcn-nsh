@@ -306,7 +306,7 @@ export function OrderBook(props: { market: Market; stock: Stock }) {
               height: terminal ? TERMINAL_ROW : 30,
               paddingHorizontal: terminal ? TERMINAL_COLUMN : 12,
               justifyContent: "center",
-              backgroundColor: colors.surface,
+              backgroundColor: colors.secondary,
               borderRadius: shape.control,
             }}
           >

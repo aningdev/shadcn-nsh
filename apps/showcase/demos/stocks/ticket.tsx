@@ -287,7 +287,7 @@ export function Ticket(props: {
                       alignItems: "center",
                       justifyContent: "center",
                       borderRadius: shape.control,
-                      backgroundColor: quantity() === q() ? tints.brand : colors.surface,
+                      backgroundColor: quantity() === q() ? tints.brand : colors.secondary,
                       borderWidth: 1,
                       borderColor: quantity() === q() ? colors.brand : colors.border,
                     }}
@@ -331,7 +331,7 @@ export function Ticket(props: {
               height: 6,
               overflow: "hidden",
               borderRadius: 3,
-              backgroundColor: colors.surface,
+              backgroundColor: colors.secondary,
             }}
           >
             <View

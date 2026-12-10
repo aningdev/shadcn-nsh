@@ -17,12 +17,11 @@
 | `card` | 卡片与面板的底 | `oklch(1 0 0)` / `oklch(0.25145 0.01219 264.328)` | `oklch(1 0 0)` / `oklch(0.205 0 0)` | `oklch(1 0 0)` / `oklch(0.22728 0.00382 286.092)` | `oklch(0.96728 0.01181 313.217)` / `oklch(0.22652 0.00999 303.714)` | `oklch(0.98809 0 0)` / `oklch(0.28908 0 0)` |
 | `popover` | 浮层与菜单的底 | `oklch(0.97997 0.00397 286.326)` / `oklch(0.25145 0.01219 264.328)` | `oklch(1 0 0)` / `oklch(0.205 0 0)` | `oklch(1 0 0)` / `oklch(0.2939 0.00358 286.177)` | `oklch(0.95363 0.01471 312.243)` / `oklch(0.24451 0.01344 298.463)` | `oklch(0.98212 0 0)` / `oklch(0.29313 0 0)` |
 | `muted` | 弱化容器的底与浅底 | `oklch(0.95222 0.00415 271.369)` / `oklch(0.29661 0.01168 264.381)` | `oklch(0.97 0 0)` / `oklch(0.269 0 0)` | `oklch(0.93459 0.00268 286.348)` / `oklch(0.31868 0.00703 285.994)` | `oklch(0.91401 0.01366 314.754)` / `oklch(0.32979 0.01247 298.761)` | `oklch(0.94912 0 0)` / `oklch(0.22645 0 0)` |
-| `surface` | 卡片上凸起的控件面底 | `oklch(0.96724 0.00414 271.369)` / `oklch(0.32935 0.01092 271.072)` | `var(--secondary)` | `oklch(0.95241 0.00133 286.375)` / `oklch(0.31868 0.00703 285.994)` | `oklch(0.96728 0.01181 313.217)` / `oklch(0.22652 0.00999 303.714)` | `oklch(0.98809 0 0)` / `oklch(0.29716 0 0)` |
 | `foreground` | 页面与各类面上的默认正文及图标墨色 | `oklch(0.18636 0.01318 264.182)` / `oklch(0.95193 0.00289 264.542)` | `oklch(0.145 0 0)` / `oklch(0.985 0 0)` | `oklch(0 0 0)` / `oklch(1 0 0)` | `oklch(0.22652 0.00999 303.714)` / `oklch(0.91401 0.01366 314.754)` | `oklch(0.21779 0 0)` / `oklch(1 0 0)` |
 | `muted-foreground` | 次要文字与图标 | `oklch(0.49859 0.01219 261.766)` / `oklch(0.69819 0.01118 261.782)` | `oklch(0.556 0 0)` / `oklch(0.708 0 0)` | `oklch(0.6347 0.0059 286.23)` / `oklch(0.68188 0.01016 286.127)` | `oklch(0.39805 0.01736 303.721)` / `oklch(0.82875 0.01776 308.223)` | `oklch(0.47478 0 0)` / `oklch(0.84522 0 0)` |
 | `primary` | 主操作的强调色填充 | `oklch(0.89637 0.16627 124.031)` / `oklch(0.88837 0.16324 123.959)` | `oklch(0.205 0 0)` / `oklch(0.922 0 0)` | `oklch(0.60276 0.21771 257.424)` / `oklch(0.62425 0.20558 255.486)` | `oklch(0.49552 0.13046 293.709)` / `oklch(0.83493 0.09457 298.018)` | `oklch(0.49147 0.15959 254.594)` / `oklch(0.80403 0.12199 230.822)` |
 | `primary-foreground` | 主操作填充上的字与图标 | `oklch(0.19339 0.0197 121.819)` | `oklch(0.985 0 0)` / `oklch(0.205 0 0)` | `oklch(1 0 0)` | `oklch(1 0 0)` / `oklch(0.3251 0.13529 291.152)` | `oklch(1 0 0)` / `oklch(0 0 0)` |
-| `secondary` | 次操作控件的填充 | `var(--surface)` | `oklch(0.97 0 0)` / `oklch(0.269 0 0)` | `oklch(0.95241 0.00133 286.375)` / `oklch(0.31868 0.00703 285.994)` | `oklch(0.91633 0.03651 303.106)` / `oklch(0.40052 0.034 298.591)` | `oklch(0.98809 0 0)` / `oklch(0.29716 0 0)` |
+| `secondary` | 次操作控件的填充 | `oklch(0.96724 0.00414 271.369)` / `oklch(0.32935 0.01092 271.072)` | `oklch(0.97 0 0)` / `oklch(0.269 0 0)` | `oklch(0.95241 0.00133 286.375)` / `oklch(0.31868 0.00703 285.994)` | `oklch(0.91633 0.03651 303.106)` / `oklch(0.40052 0.034 298.591)` | `oklch(0.98809 0 0)` / `oklch(0.29716 0 0)` |
 | `accent` | 悬停与选中项的浅高亮底 | `oklch(0.93609 0.00346 247.86)` / `oklch(0.32053 0.01145 264.401)` | `oklch(0.97 0 0)` / `oklch(0.269 0 0)` | `oklch(0.93459 0.00268 286.348)` / `oklch(0.31868 0.00703 285.994)` | `oklch(0.91633 0.03651 303.106)` / `oklch(0.40052 0.034 298.591)` | `oklch(0.93705 0 0)` / `oklch(0.31714 0 0)` |
 | `brand` | 强调色作前景：链接、指示条、选中标记 | `oklch(0.55192 0.15368 133.676)` / `oklch(0.90469 0.16668 124.297)` | `var(--primary)` | `var(--primary)` | `var(--primary)` | `oklch(0.38687 0.14996 259)` / `oklch(0.8943 0.08425 214.859)` |
 | `border` | 容器与控件的常规发丝线 | `oklch(0.84192 0.00298 264.54)` / `oklch(0.32447 0.01141 264.404)` | `oklch(0.922 0 0)` / `oklch(1 0 0 / 0.1)` | `oklch(0.89478 0.00135 286.373)` / `oklch(0.3301 0.00522 286.11)` | `oklch(0.82875 0.01776 308.223)` / `oklch(0.39805 0.01736 303.721)` | `oklch(0.92191 0 0)` / `oklch(0.30919 0 0)` |
@@ -118,7 +117,7 @@
 | `feedback.hover.grow` | 指针下的放大倍数（1 不放大） | 1.1 | 1.1 | 1.1 | 1.1 | 1.1 |
 | `feedback.hover.surface.foreground` | 悬停表面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
 | `feedback.hover.surface.shadow` | 悬停表面的投影 | `["edgeSurface","sm"]` | `sm` | `["edgeSurface","sm"]` | `sm` | — |
-| `feedback.hover.surface.background` | 悬停表面的底 | `popover` / `input` | `accent` | `foreground/6` | `surface` | `oklch(0.98211 0 0 / 0.502)` / `oklch(1 0 0 / 0.082)` |
+| `feedback.hover.surface.background` | 悬停表面的底 | `popover` / `input` | `accent` | `foreground/6` | `oklch(0.96728 0.01181 313.217)` / `oklch(0.22652 0.00999 303.714)` | `oklch(0.98211 0 0 / 0.502)` / `oklch(1 0 0 / 0.082)` |
 | `feedback.hover.surface.border` | 悬停表面的边 | `border` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `feedback.press.scale` | 按下缩放倍数（1 不缩放） | 0.97 | 1 | 0.97 | 1 | 1 |
 | `feedback.press.compactScale` | 紧凑控件（图标按钮、选择框）的按下缩放倍数 | 0.9 | 0.9 | 0.9 | 0.9 | 0.9 |
@@ -130,7 +129,7 @@
 | `feedback.press.destructiveTint` | 破坏性控件按下时的蒙色浓度 | 0.22 | 0.22 | 0.22 | 0.22 | 0.22 |
 | `feedback.press.surface.foreground` | 按下表面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `muted-foreground` |
 | `feedback.press.surface.shadow` | 按下表面的投影 | `inset` | — | — | `sm` | — |
-| `feedback.press.surface.background` | 按下表面的底 | `muted` / `line` | `border` / `oklch(0.34846 0 0)` | `foreground/16` / `foreground/20` | `surface` | `oklch(0.98211 0 0 / 0.302)` / `oklch(1 0 0 / 0.031)` |
+| `feedback.press.surface.background` | 按下表面的底 | `muted` / `line` | `border` / `oklch(0.34846 0 0)` | `foreground/16` / `foreground/20` | `oklch(0.96728 0.01181 313.217)` / `oklch(0.22652 0.00999 303.714)` | `oklch(0.98211 0 0 / 0.302)` / `oklch(1 0 0 / 0.031)` |
 | `feedback.press.surface.border` | 按下表面的边 | `input` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `feedback.press.accent.opacity` | 强调面按下时的不透明度 | 0.88 | 0.88 | 0.72 | 1 | 1 |
 | `feedback.selected.faceOpacity` | 选中的填充控件自身面的不透明度 | 0.88 | 0.88 | 0.88 | 0.88 | 0.88 |
@@ -142,7 +141,7 @@
 | `feedback.disabled.contentOpacity` | 禁用态内容透明度 | 0.5 | 0.5 | 0.4 | 0.38 | 0.36 |
 | `feedback.disabled.triggerOpacity` | 禁用且自身是触发器的行（子菜单）的透明度 | 0.35 | 0.35 | 0.35 | 0.35 | 0.35 |
 | `feedback.disabled.replaceFace` | 禁用时是否整面替换为 disabled.surface | false | false | false | true | true |
-| `feedback.disabled.surface.background` | 禁用表面的底 | `surface` | `surface` | `surface` | `foreground/12` | `oklch(0.97015 0 0)` / `oklch(0.28502 0 0)` |
+| `feedback.disabled.surface.background` | 禁用表面的底 | `secondary` | `secondary` | `secondary` | `foreground/12` | `oklch(0.97015 0 0)` / `oklch(0.28502 0 0)` |
 | `feedback.disabled.surface.foreground` | 禁用表面的前景色 | `foreground` | `foreground` | `foreground` | `foreground/38` | `oklch(0.68949 0 0)` / `oklch(0.54863 0 0)` |
 | `feedback.disabled.surface.shadow` | 禁用表面的投影 | `["edgeSurface","sm"]` | `["edgeSurface","sm"]` | `["edgeSurface","sm"]` | — | — |
 | `feedback.disabled.surface.border` | 禁用表面的边 | `border` | `border` | `border` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
@@ -210,7 +209,7 @@
 | `surfaces.inset.border` | 凹槽井面的边 | `border` | `border` | `input` | `muted-foreground` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `surfaces.inset.shadow` | 凹槽井面的投影 | `inset` | `inset` | — | — | — |
 | `surfaces.inset.background` | 凹槽井面的底 | `oklch(0.96124 0.00414 271.369)` / `oklch(0.23027 0.01247 264.293)` | `muted` | `oklch(0.96257 0.00665 286.274)` / `oklch(0.29471 0.00718 285.951)` | `oklch(0.96124 0.00414 271.369)` / `oklch(0.23027 0.01247 264.293)` | `oklch(0.94611 0 0)` / `oklch(0.23075 0 0)` |
-| `surfaces.raised.background` | 凸起控件面的底 | `surface` | `surface` | `surface/72` | `surface` | `surface` |
+| `surfaces.raised.background` | 凸起控件面的底 | `secondary` | `secondary` | `secondary/72` | `secondary` | `secondary` |
 | `surfaces.raised.foreground` | 凸起控件面的前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
 | `surfaces.raised.shadow` | 凸起控件面的投影 | `["edgeSurface","sm"]` | `sm` | `["edgeSurface","sm"]` | `sm` | — |
 | `surfaces.raised.border` | 凸起控件面的边 | `border` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
@@ -278,7 +277,7 @@
 | `controls.button.corner.lg` | 大号按钮圆角策略 | `control` | `control` | `full` | `full` | `control` |
 | `controls.button.pressed.face` | 选中按钮的底面 | `surface(primary)` | `accent` | `primary` | `surface(primary)` | `surface(primary)` |
 | `controls.button.pressed.ink` | 选中按钮的前景色 | `primary-foreground` | `foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` |
-| `controls.button.secondary.face` | 次要按钮的底面 | `surface(raised)` | `surface(raised)` | `surface` | `secondary` | `oklch(1 0 0 / 0.702)` / `oklch(1 0 0 / 0.059)` |
+| `controls.button.secondary.face` | 次要按钮的底面 | `surface(raised)` | `surface(raised)` | `secondary` | `secondary` | `oklch(1 0 0 / 0.702)` / `oklch(1 0 0 / 0.059)` |
 | `controls.button.secondary.edge` | 次要按钮的描边 | `border` | `none` | `none` | `none` | `surface(raised)` |
 | `controls.button.outline.face` | 描边按钮的底面 | `none` | `none` | `none` | `none` | `oklch(1 0 0 / 0.702)` / `oklch(1 0 0 / 0.059)` |
 | `controls.button.outline.edge` | 描边按钮的边 | `border` | `border` | `border` | `input` | `surface(raised)` |
@@ -289,7 +288,7 @@
 | `controls.badge.field.face` | 字段内徽章的底色；none 为空底 | `muted` | `muted` | `muted` | `none` | `muted` |
 | `controls.badge.field.edge` | 字段内徽章的描边色；none 无描边 | `none` | `none` | `none` | `border` | `none` |
 | `controls.field.trigger` | 选择器触发器静止时画字段还是标准按钮 | `field` | `field` | `field` | `field` | `button` |
-| `controls.field.face` | 输入框底色 | `card` / `background` | `background` / `input/30` | `card` / `surface` | `muted` | `oklch(1 0 0 / 0.702)` / `oklch(1 0 0 / 0.059)` |
+| `controls.field.face` | 输入框底色 | `card` / `background` | `background` / `input/30` | `card` / `secondary` | `muted` | `oklch(1 0 0 / 0.702)` / `oklch(1 0 0 / 0.059)` |
 | `controls.field.hover.face` | 指针悬停时输入框底色；none 沿用静止底色 | `none` | `none` | `none` | `none` | `oklch(0.98211 0 0 / 0.502)` / `oklch(1 0 0 / 0.082)` |
 | `controls.field.shade` | 输入框静止时取阴影的表面角色，只取 boxShadow，底色仍是 face；none 无阴影 | `inset` | `inset` | `inset` | `inset` | `none` |
 | `controls.field.edge.sides` | 输入框是否绘制左右与上边框 | true | true | true | false | true |
@@ -303,7 +302,7 @@
 | `controls.choice.box` | 选择控件框体尺寸 | 16 / 20 | 16 / 20 | 16 / 20 | 18 / 22 | 20 / 24 |
 | `controls.choice.corner` | 复选框圆角策略 | 5 / 7 | 4 / 6 | 4 / 7 | 2 / 3 | 4 / 6 |
 | `controls.choice.cell` | 网格单元选择（日历日期）的圆角策略；full 为圆 | `control` | `control` | `full` | `full` | `full` |
-| `controls.choice.face` | 未选中选择框底色 | `card` / `input/30` | `card` / `input/30` | `muted` / `surface` | `none` | `surface(inset)` |
+| `controls.choice.face` | 未选中选择框底色 | `card` / `input/30` | `card` / `input/30` | `muted` / `secondary` | `none` | `surface(inset)` |
 | `controls.choice.shade` | 选择框表面角色 | `inset` | `none` | `none` | `none` | `none` |
 | `controls.choice.edge.width` | 选择框描边宽 | 1 | 1 | 1 | 2 | 1 |
 | `controls.choice.edge.color` | 选择框默认描边色 | `input` / `foreground/20` | `input` / `foreground/20` | `none` | `muted-foreground` | `input` |
@@ -322,7 +321,7 @@
 | `controls.switch.thumb.on` | 开关滑块打开态尺寸（`same` 表示不变，Material 为放大） | `same` | `same` | `same` | 20 / 24 | `same` |
 | `controls.switch.thumb.press` | 开关滑块按下态尺寸 | 18 / 22 | `same` | `[41,27]` / `[49,32]` | 22 / 28 | `[17,14]` / `[20,16]` |
 | `controls.switch.thumb.face` | 开关滑块常态底色 | `oklch(1 0 0)` / `oklch(0.92199 0.00419 271.367)` | `background` / `foreground` | `primary-foreground` | `muted-foreground` | `muted-foreground` |
-| `controls.switch.thumb.gradient` | 开关滑块常态渐变 | `linear-gradient(180deg, oklch(1 0 0) 0%, {surface} 100%)` / `linear-gradient(180deg, {foreground} 0%, oklch(0.88185 0.00589 264.53) 100%)` | — | — | — | — |
+| `controls.switch.thumb.gradient` | 开关滑块常态渐变 | `linear-gradient(180deg, oklch(1 0 0) 0%, {secondary} 100%)` / `linear-gradient(180deg, {foreground} 0%, oklch(0.88185 0.00589 264.53) 100%)` | — | — | — | — |
 | `controls.switch.thumb.edge` | 开关滑块常态边色 | `input` / `oklch(0.8324 0.00597 264.528)` | `transparent` | `transparent` | `transparent` | `transparent` |
 | `controls.switch.thumb.shadow` | 开关滑块投影 | `sm` | `sm` | `sm` | — | — |
 | `controls.switch.thumb.checked.face` | 开关滑块打开态底色 | `oklch(1 0 0)` | `background` / `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` |
@@ -336,7 +335,7 @@
 | `controls.slider.thumb.size` | 滑杆手柄尺寸 | 14 / 20 | 16 / 20 | `[20,16]` / `[37,24]` | 16 / 20 | 20 / 26 |
 | `controls.slider.thumb.dragging` | 滑杆手柄按下尺寸 | 16 / 32 | 16 / 32 | `[27,21]` / `[49,32]` | 16 / 32 | `same` |
 | `controls.slider.thumb.face` | 滑杆手柄底色 | `oklch(1 0 0)` / `oklch(0.92199 0.00419 271.367)` | `background` / `foreground` | `primary-foreground` | `primary` | `oklch(1 0 0)` / `oklch(0.39042 0 0)` |
-| `controls.slider.thumb.gradient` | 滑杆手柄渐变 | `linear-gradient(180deg, oklch(1 0 0) 0%, {surface} 100%)` / `linear-gradient(180deg, {foreground} 0%, oklch(0.88185 0.00589 264.53) 100%)` | — | — | — | — |
+| `controls.slider.thumb.gradient` | 滑杆手柄渐变 | `linear-gradient(180deg, oklch(1 0 0) 0%, {secondary} 100%)` / `linear-gradient(180deg, {foreground} 0%, oklch(0.88185 0.00589 264.53) 100%)` | — | — | — | — |
 | `controls.slider.thumb.edge` | 滑杆手柄边色 | `input` / `oklch(0.8324 0.00597 264.528)` | `primary` | `border` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `controls.slider.thumb.shadow` | 滑杆手柄投影 | `sm` | `sm` | `sm` | — | — |
 | `controls.progress.height` | 进度条高度 | 6 | 6 | 8 | 4 | 3 |
@@ -352,7 +351,7 @@
 | `controls.tabs.track.shade` | 标签栏轨道投影所借的表面角色（`none` 为无投影） | `inset` | `inset` | `inset` | `inset` | `inset` |
 | `controls.tabs.indicator.foreground` | 标签栏选中滑块前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
 | `controls.tabs.indicator.shadow` | 标签栏选中滑块投影 | `["edgeSurface","sm"]` | `sm` | — | — | — |
-| `controls.tabs.indicator.background` | 标签栏选中滑块底色 | `card` / `surface` | `card` / `input/30` | `card` / `oklch(0.5007 0.0047 286.229)` | `secondary` | `card` |
+| `controls.tabs.indicator.background` | 标签栏选中滑块底色 | `card` / `secondary` | `card` / `input/30` | `card` / `oklch(0.5007 0.0047 286.229)` | `secondary` | `card` |
 | `controls.tabs.indicator.border` | 标签栏选中滑块边色 | `border` / `oklch(0 0 0 / 0.5)` | `transparent` / `input` | `transparent` | `transparent` | `transparent` |
 | `controls.toolbar.track.face` | 工具栏与 ToggleGroup 轨道底色（`none` 为无底色） | `surface(inset)` | `none` | `surface(inset)` | `surface(inset)` | `surface(inset)` |
 | `controls.toolbar.track.edge.color` | 工具栏与 ToggleGroup 轨道边色（`none` 为无边） | `line` | `line` | `line` | `line` | `line` |

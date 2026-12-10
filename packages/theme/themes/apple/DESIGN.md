@@ -11,7 +11,6 @@ colors:
     card: "#ffffff"
     popover: "#ffffff"
     muted: "#e9e9eb"
-    surface: "#efeff0"
     foreground: "#000000"
     muted-foreground: "#8a8a8e"
     primary: "#007aff"
@@ -45,7 +44,6 @@ colors:
     card: "#1c1c1e"
     popover: "#2c2c2e"
     muted: "#323236"
-    surface: "#323236"
     foreground: "#ffffff"
     muted-foreground: "#98989f"
     primary: "#0a84ff"
@@ -166,7 +164,7 @@ components:
     height: "{spacing.height.md}"
     padding: "{spacing.density.gap}"
   button-secondary:
-    backgroundColor: "{colors.light.surface}"
+    backgroundColor: "{colors.light.secondary}"
     textColor: "{colors.light.foreground}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
@@ -216,7 +214,6 @@ Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBa
 - **`card`**: light `#ffffff`, dark `#1c1c1e`
 - **`popover`**: light `#ffffff`, dark `#2c2c2e`
 - **`muted`**: light `#e9e9eb`, dark `#323236`
-- **`surface`**: light `#efeff0`, dark `#323236`
 - **`foreground`**: light `#000000`, dark `#ffffff`
 - **`muted-foreground`**: light `#8a8a8e`, dark `#98989f`
 - **`primary`**: light `#007aff`, dark `#0a84ff`

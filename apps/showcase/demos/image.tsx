@@ -28,7 +28,7 @@ const frame = () =>
     ...rounded(shape.control),
     borderWidth: 1,
     borderColor: colors.border,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.secondary,
   }) as const;
 
 /** A quiet label under a tile (`code` for API values). */

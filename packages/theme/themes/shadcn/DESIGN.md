@@ -11,7 +11,6 @@ colors:
     card: "#ffffff"
     popover: "#ffffff"
     muted: "#f5f5f5"
-    surface: "#f5f5f5"
     foreground: "#0a0a0a"
     muted-foreground: "#737373"
     primary: "#171717"
@@ -45,7 +44,6 @@ colors:
     card: "#171717"
     popover: "#171717"
     muted: "#262626"
-    surface: "#262626"
     foreground: "#fafafa"
     muted-foreground: "#a1a1a1"
     primary: "#e5e5e5"
@@ -166,7 +164,7 @@ components:
     height: "{spacing.height.md}"
     padding: "{spacing.density.gap}"
   button-secondary:
-    backgroundColor: "{colors.light.surface}"
+    backgroundColor: "{colors.light.secondary}"
     textColor: "{colors.light.foreground}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
@@ -216,7 +214,6 @@ shadcn/ui's neutral palette paired with flat surfaces (`press.scale: 1`) and Tai
 - **`card`**: light `#ffffff`, dark `#171717`
 - **`popover`**: light `#ffffff`, dark `#171717`
 - **`muted`**: light `#f5f5f5`, dark `#262626`
-- **`surface`**: light `#f5f5f5`, dark `#262626`
 - **`foreground`**: light `#0a0a0a`, dark `#fafafa`
 - **`muted-foreground`**: light `#737373`, dark `#a1a1a1`
 - **`primary`**: light `#171717`, dark `#e5e5e5`

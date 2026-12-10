@@ -433,7 +433,7 @@ function Product(props: { log: (text: string) => void }) {
               aspectRatio: 4 / 3,
               ...rounded(shape.control),
               borderCurve: "continuous",
-              backgroundColor: colors.surface,
+              backgroundColor: colors.secondary,
             }}
           >
             <Each of={PHOTOS_LIST}>
@@ -444,7 +444,7 @@ function Product(props: { log: (text: string) => void }) {
                 >
                   <Image
                     src={photoUrl(p().name)}
-                    style={{ width: "100%", height: "100%", backgroundColor: colors.surface }}
+                    style={{ width: "100%", height: "100%", backgroundColor: colors.secondary }}
                   />
                 </CarouselItem>
               )}
@@ -506,7 +506,7 @@ function Product(props: { log: (text: string) => void }) {
               >
                 <Image
                   src={photoUrl(p().name, "360x360")}
-                  style={{ flex: 1, ...rounded(5), backgroundColor: colors.surface }}
+                  style={{ flex: 1, ...rounded(5), backgroundColor: colors.secondary }}
                 />
               </CarouselPaginationItem>
             )}
@@ -587,7 +587,7 @@ function Banners(props: { log: (text: string) => void }) {
                     padding: pointer ? 18 : 20,
                     justifyContent: "flex-end",
                     gap: 4,
-                    backgroundColor: colors.surface,
+                    backgroundColor: colors.secondary,
                   }}
                 >
                   <Image

@@ -798,7 +798,7 @@ function Player() {
             borderRadius: 10,
             borderCurve: "continuous",
             objectFit: "cover",
-            backgroundColor: colors.surface,
+            backgroundColor: colors.secondary,
           }}
         />
         <View style={{ flex: 1, gap: 2 }}>

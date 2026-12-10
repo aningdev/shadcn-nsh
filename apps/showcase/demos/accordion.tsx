@@ -214,7 +214,9 @@ function Faq(props: { log: (text: string) => void }) {
                       ...rounded(7),
                       alignItems: "center",
                       justifyContent: "center",
-                      backgroundColor: open().includes(q().value) ? colors.primary : colors.surface,
+                      backgroundColor: open().includes(q().value)
+                        ? colors.primary
+                        : colors.secondary,
                       boxShadow: open().includes(q().value)
                         ? surface("primary").style.boxShadow
                         : surface("raised").style.boxShadow,

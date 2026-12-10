@@ -468,7 +468,7 @@ function Preview(props: {
               borderWidth: 1,
               alignItems: "center",
               justifyContent: "center",
-              backgroundColor: colors.surface,
+              backgroundColor: colors.secondary,
               ...surface("raised").style,
             }}
           >

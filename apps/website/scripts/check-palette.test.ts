@@ -67,12 +67,15 @@ describe("strings", () => {
 
 describe("themeColors", () => {
   test("shadcn's light background is white, its near-black primary is kept", () => {
-    const { colors, skipped } = themeColors("shadcn");
+    const { colors } = themeColors("shadcn");
     expect(colors.has("255,255,255")).toBe(true);
     // oklch(0.205 0 0) → 8-bit grey; the theme's own value, not a rounded guess.
     expect(colors.has(rgb("oklch(0.205 0 0)") ?? "")).toBe(true);
-    // `var(--secondary)` is a reference, not a color: reported, not silently dropped.
-    expect(skipped.has("var(--secondary)")).toBe(true);
+  });
+
+  test("an alias is reported, not silently dropped", () => {
+    const { skipped } = themeColors("solid-glass");
+    expect(skipped.has("var(--border)")).toBe(true);
   });
 
   test("an unknown palette throws rather than comparing against nothing", () => {

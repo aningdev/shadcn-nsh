@@ -27,7 +27,6 @@ export const shadcn = defineTheme({
       card: "oklch(1 0 0)",
       popover: "oklch(1 0 0)",
       muted: "oklch(0.97 0 0)",
-      surface: "var(--secondary)",
       foreground: "oklch(0.145 0 0)",
       "muted-foreground": "oklch(0.556 0 0)",
       primary: "oklch(0.205 0 0)",
@@ -48,7 +47,6 @@ export const shadcn = defineTheme({
       card: "oklch(0.205 0 0)",
       popover: "oklch(0.205 0 0)",
       muted: "oklch(0.269 0 0)",
-      surface: "var(--secondary)",
       foreground: "oklch(0.985 0 0)",
       "muted-foreground": "oklch(0.708 0 0)",
       primary: "oklch(0.922 0 0)",
@@ -257,11 +255,6 @@ export const shadcn = defineTheme({
           "shadcn neutral `input` (oklch 0.922) and `ring` (neutral 50%) as shipped upstream; the edge is a hairline beside a visible fill and shadow",
       },
       { fg: "muted-foreground", bg: "muted", source: "shadcn neutral muted-foreground on muted" },
-      {
-        fg: "muted-foreground",
-        bg: "surface",
-        source: "shadcn neutral muted-foreground on secondary",
-      },
     ],
   },
 });

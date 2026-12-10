@@ -100,8 +100,8 @@ export function ThemeIntro({ id }: { id: PaletteId }) {
       </p>
       <p>
         A token is a colour, length or font family under a name, a surface is a layer a component
-        draws itself in, and an alias is a token written as another (<code>secondary</code> is{" "}
-        <code>var(--surface)</code>): the table shows an alias as the token it points at. The
+        draws itself in, and an alias is a token written as another (<code>line</code> is{" "}
+        <code>var(--border)</code>): the table shows an alias as the token it points at. The
         swatches follow the site&apos;s light and dark switch; the surface samples follow it too,
         drawn with this theme&apos;s values.
       </p>

@@ -204,7 +204,7 @@ const SOLID_TINT = { light: 10, dark: 16 } as const;
  * through. */
 const solidTint = (tone: Tone, base: string = colors.card) =>
   tone === "neutral"
-    ? colors.surface
+    ? colors.secondary
     : `color-mix(in srgb, ${toneColor(tone)} ${isDark() ? SOLID_TINT.dark : SOLID_TINT.light}%, ${base})`;
 
 /** What a `DiffView` keeps free at the right of its rows, where its actions on a change sit. */

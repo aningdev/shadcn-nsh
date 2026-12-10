@@ -106,7 +106,7 @@ function DayRange(props: { stock: Stock }) {
         accessibilityLabel={`Day range ${p(q().low)} to ${p(q().high)}`}
         style={{ flex: 1, height: 16, justifyContent: "center" }}
       >
-        <View style={{ height: 4, borderRadius: 2, backgroundColor: colors.surface }} />
+        <View style={{ height: 4, borderRadius: 2, backgroundColor: colors.secondary }} />
         <View
           style={{
             position: "absolute",

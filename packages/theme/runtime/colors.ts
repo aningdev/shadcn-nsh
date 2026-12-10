@@ -37,7 +37,6 @@ export interface Palette {
   popover: string;
   popoverForeground: string;
   muted: string;
-  surface: string;
   foreground: string;
   mutedForeground: string;
   primary: string;
@@ -78,7 +77,6 @@ const COLOR_TOKENS = {
   popover: "popover",
   popoverForeground: "popover-foreground",
   muted: "muted",
-  surface: "surface",
   foreground: "foreground",
   mutedForeground: "muted-foreground",
   primary: "primary",
@@ -221,7 +219,7 @@ const PAIRED_INK = {
  * The ink that pairs with a fill the theme names one for (`secondary`, `accent`, each status tone),
  * and `undefined` for any other fill: a tint or a wash of another colour, whose content keeps the
  * ink it has. `fill` is the colour the view is painted in, resolved or a token (the two name the
- * same fill where a theme aliases one to the other, as every theme aliases `muted` or `surface` to
+ * same fill where a theme aliases one to the other, as every theme aliases `muted` to
  * `secondary`).
  */
 export function pairedInk(
@@ -239,7 +237,7 @@ export const toneColor = (tone: Tone): string =>
 
 /** Subtle background tint for a UI tone. */
 export const toneTint = (tone: Tone): string =>
-  tone === "neutral" ? colors.surface : tone === "accent" ? tints.brand : tints[tone];
+  tone === "neutral" ? colors.secondary : tone === "accent" ? tints.brand : tints[tone];
 
 const THEME_COLOR_TOKENS = new Set<string>([
   "background",
@@ -248,7 +246,6 @@ const THEME_COLOR_TOKENS = new Set<string>([
   "popover",
   "popover-foreground",
   "muted",
-  "surface",
   "foreground",
   "muted-foreground",
   "primary",

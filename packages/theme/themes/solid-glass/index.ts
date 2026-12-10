@@ -61,7 +61,6 @@ export const solidGlass = defineTheme({
       card: "oklch(0.95776 0.00577 264.532)",
       popover: "oklch(0.98192 0.00286 264.542)",
       muted: "oklch(0.3 0.02 265 / 0.07)",
-      surface: "oklch(1 0 0 / 0.55)",
       foreground: "oklch(0.16 0 0)",
       "muted-foreground": "oklch(0.47 0 0)",
       primary: "oklch(0.2 0 0)",
@@ -83,7 +82,6 @@ export const solidGlass = defineTheme({
       card: "oklch(0.23075 0 0)",
       popover: "oklch(0.21779 0 0)",
       muted: "oklch(1 0 0 / 0.07)",
-      surface: "oklch(1 0 0 / 0.07)",
       foreground: "oklch(0.985 0 0)",
       "muted-foreground": "oklch(0.72 0 0)",
       primary: "oklch(0.94 0 0)",
@@ -204,16 +202,16 @@ export const solidGlass = defineTheme({
       },
     },
     glass: {
-      background: "surface",
+      background: "secondary",
       border: "line",
       // Clears the base `blur(20px)` so this layer uses the `liquid-glass` WGSL shader directly.
       backdropFilter: null,
       light: {
-        background: "surface",
+        background: "secondary",
         material: solidLiquidGlass("clear", { light: 0.14, dark: 0.12 }, 0.76, "light"),
       },
-      // Dark `surface` is white at 0.07. The fallback opacity is 0.76, so this face uses the
-      // dark card at 0.72 instead of raising the shared `surface` token.
+      // Dark `secondary` is white at 0.07. The fallback opacity is 0.76, so this face uses the
+      // dark card at 0.72 instead of raising the shared translucent token.
       dark: {
         background: { color: "card", alpha: 0.72 },
         material: solidLiquidGlass("clear", { light: 0.14, dark: 0.12 }, 0.76, "dark"),
