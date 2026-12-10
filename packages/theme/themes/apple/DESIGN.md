@@ -28,6 +28,19 @@ colors:
     success: "#248a3d"
     warning: "#b25000"
     destructive: "#ff3b30"
+    card-foreground: "#000000"
+    popover-foreground: "#000000"
+    secondary-foreground: "#000000"
+    accent-foreground: "#000000"
+    destructive-foreground: "#000000"
+    info-foreground: "#000000"
+    success-foreground: "#000000"
+    warning-foreground: "#ffffff"
+    chart-1: "#007aff"
+    chart-2: "#34c759"
+    chart-3: "#ff9500"
+    chart-4: "#af52de"
+    chart-5: "#ff3b30"
   dark:
     background: "#000000"
     card: "#1c1c1e"
@@ -50,6 +63,19 @@ colors:
     success: "#30d158"
     warning: "#ff9f0a"
     destructive: "#ff453a"
+    card-foreground: "#ffffff"
+    popover-foreground: "#ffffff"
+    secondary-foreground: "#ffffff"
+    accent-foreground: "#ffffff"
+    destructive-foreground: "#000000"
+    info-foreground: "#000000"
+    success-foreground: "#000000"
+    warning-foreground: "#000000"
+    chart-1: "#0a84ff"
+    chart-2: "#30d158"
+    chart-3: "#ff9f0a"
+    chart-4: "#bf5af2"
+    chart-5: "#ff453a"
 typography:
   caption:
     fontSize: 11px
@@ -209,6 +235,19 @@ Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBa
 - **`success`**: light `#248a3d`, dark `#30d158`
 - **`warning`**: light `#b25000`, dark `#ff9f0a`
 - **`destructive`**: light `#ff3b30`, dark `#ff453a`
+- **`card-foreground`**: light `#000000`, dark `#ffffff`
+- **`popover-foreground`**: light `#000000`, dark `#ffffff`
+- **`secondary-foreground`**: light `#000000`, dark `#ffffff`
+- **`accent-foreground`**: light `#000000`, dark `#ffffff`
+- **`destructive-foreground`**: light `#000000`, dark `#000000`
+- **`info-foreground`**: light `#000000`, dark `#000000`
+- **`success-foreground`**: light `#000000`, dark `#000000`
+- **`warning-foreground`**: light `#ffffff`, dark `#000000`
+- **`chart-1`**: light `#007aff`, dark `#0a84ff`
+- **`chart-2`**: light `#34c759`, dark `#30d158`
+- **`chart-3`**: light `#ff9500`, dark `#ff9f0a`
+- **`chart-4`**: light `#af52de`, dark `#bf5af2`
+- **`chart-5`**: light `#ff3b30`, dark `#ff453a`
 
 ## Typography
 

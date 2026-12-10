@@ -19,8 +19,8 @@ const readJson = (rel: string) => JSON.parse(readText(rel));
 
 describe("schema & compilation", () => {
   test("compiles shared theme keys and writes default fonts", () => {
-    expect(Object.keys(nshGallery.theme.cssVars.light)).toHaveLength(21);
-    expect(Object.keys(nshGallery.theme.cssVars.dark)).toHaveLength(21);
+    expect(Object.keys(nshGallery.theme.cssVars.light)).toHaveLength(34);
+    expect(Object.keys(nshGallery.theme.cssVars.dark)).toHaveLength(34);
     expect(nshGallery.theme.cssVars.theme["font-sans"]).toBe("system-ui");
     expect(nshGallery.theme.cssVars.theme["font-mono"]).toBe("monospace");
     expect(nshGallery.theme.cssVars.theme.radius).toBe(nshGallery.theme.cssVars.theme["radius-md"]);

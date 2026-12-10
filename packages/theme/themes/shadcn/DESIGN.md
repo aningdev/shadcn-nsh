@@ -28,6 +28,19 @@ colors:
     success: "#007a55"
     warning: "#bb4d00"
     destructive: "#e7000b"
+    card-foreground: "#0a0a0a"
+    popover-foreground: "#0a0a0a"
+    secondary-foreground: "#0a0a0a"
+    accent-foreground: "#0a0a0a"
+    destructive-foreground: "#ffffff"
+    info-foreground: "#ffffff"
+    success-foreground: "#ffffff"
+    warning-foreground: "#ffffff"
+    chart-1: "#f54900"
+    chart-2: "#009689"
+    chart-3: "#104e64"
+    chart-4: "#ffb900"
+    chart-5: "#fe9a00"
   dark:
     background: "#0a0a0a"
     card: "#171717"
@@ -50,6 +63,19 @@ colors:
     success: "#00d492"
     warning: "#ffb900"
     destructive: "#ff6467"
+    card-foreground: "#fafafa"
+    popover-foreground: "#fafafa"
+    secondary-foreground: "#fafafa"
+    accent-foreground: "#fafafa"
+    destructive-foreground: "#0a0a0a"
+    info-foreground: "#0a0a0a"
+    success-foreground: "#0a0a0a"
+    warning-foreground: "#0a0a0a"
+    chart-1: "#1447e6"
+    chart-2: "#00bc7d"
+    chart-3: "#fe9a00"
+    chart-4: "#ad46ff"
+    chart-5: "#ff2056"
 typography:
   caption:
     fontSize: 11px
@@ -209,6 +235,19 @@ shadcn/ui's neutral palette paired with flat surfaces (`press.scale: 1`) and Tai
 - **`success`**: light `#007a55`, dark `#00d492`
 - **`warning`**: light `#bb4d00`, dark `#ffb900`
 - **`destructive`**: light `#e7000b`, dark `#ff6467`
+- **`card-foreground`**: light `#0a0a0a`, dark `#fafafa`
+- **`popover-foreground`**: light `#0a0a0a`, dark `#fafafa`
+- **`secondary-foreground`**: light `#0a0a0a`, dark `#fafafa`
+- **`accent-foreground`**: light `#0a0a0a`, dark `#fafafa`
+- **`destructive-foreground`**: light `#ffffff`, dark `#0a0a0a`
+- **`info-foreground`**: light `#ffffff`, dark `#0a0a0a`
+- **`success-foreground`**: light `#ffffff`, dark `#0a0a0a`
+- **`warning-foreground`**: light `#ffffff`, dark `#0a0a0a`
+- **`chart-1`**: light `#f54900`, dark `#1447e6`
+- **`chart-2`**: light `#009689`, dark `#00bc7d`
+- **`chart-3`**: light `#104e64`, dark `#fe9a00`
+- **`chart-4`**: light `#ffb900`, dark `#ad46ff`
+- **`chart-5`**: light `#fe9a00`, dark `#ff2056`
 
 ## Typography
 

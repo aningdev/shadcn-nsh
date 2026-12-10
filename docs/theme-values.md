@@ -9,7 +9,7 @@
 
 ## 1 颜色角色（`theme.json`）
 
-`theme.json` 的 `cssVars`：21 个亮暗角色与 3 个外观无关角色（`scrim`、`media`、`on-media`）。省略的 `brand` 在导出层设为 `var(--primary)`。
+`theme.json` 的 `cssVars`：34 个亮暗角色（21 个调色板键、4 个配对前景、4 个状态前景、5 个图表系列）与 3 个外观无关角色（`scrim`、`media`、`on-media`）。省略的 `brand` 在导出层设为 `var(--primary)`。
 
 | 角色 | 说明 | NSH Gallery | shadcn/ui | Apple | Material | WinUI |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -34,6 +34,19 @@
 | `success` | 成功与增长（上涨）的语义色 | `oklch(0.56078 0.1232 159.355)` / `oklch(0.77932 0.14805 162.141)` | `oklch(0.508 0.118 165.612)` / `oklch(0.765 0.177 163.223)` | `oklch(0.55845 0.14614 147.502)` / `oklch(0.75555 0.20825 146.984)` | `oklch(0.46701 0.12465 148.199)` / `oklch(0.79187 0.1427 151.592)` | `oklch(0.50725 0.16489 142.658)` / `oklch(0.75934 0.17155 141.348)` |
 | `warning` | 警告状态的语义色 | `oklch(0.5909 0.13245 65.117)` / `oklch(0.82449 0.14865 73.346)` | `oklch(0.555 0.163 48.998)` / `oklch(0.828 0.189 84.429)` | `oklch(0.54737 0.14708 48.886)` / `oklch(0.78237 0.17106 67.223)` | `oklch(0.4917 0.11532 59.988)` / `oklch(0.83272 0.14292 74.076)` | `oklch(0.53885 0.12069 65.216)` / `oklch(0.90397 0.18827 100.526)` |
 | `destructive` | 危险操作与错误的语义色 | `oklch(0.58301 0.18974 19.874)` / `oklch(0.70034 0.19197 18.007)` | `oklch(0.577 0.245 27.325)` / `oklch(0.704 0.191 22.216)` | `oklch(0.65421 0.23214 28.659)` / `oklch(0.6633 0.22361 28.292)` | `oklch(0.50128 0.17832 28.705)` / `oklch(0.83449 0.06771 22.012)` | `oklch(0.53615 0.19119 30.071)` / `oklch(0.79111 0.12251 13.299)` |
+| `card-foreground` | 卡片与面板底上的字与图标（缺省同 `foreground`） | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` |
+| `popover-foreground` | 浮层与菜单底上的字与图标（缺省同 `foreground`） | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` |
+| `secondary-foreground` | 次操作填充上的字与图标（缺省同 `foreground`） | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` |
+| `accent-foreground` | 悬停与选中浅底上的字与图标（缺省同 `foreground`） | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` | `var(--foreground)` |
+| `destructive-foreground` | 危险填充上的字与图标（缺省取 `foreground` / `background` 中与填充对比更高者，都够不到 4.5 才用白或黑） | `oklch(1 0 0)` / `var(--background)` | `var(--background)` | `var(--foreground)` / `var(--background)` | `var(--background)` | `var(--background)` |
+| `info-foreground` | 提示填充上的字与图标（缺省取 `foreground` / `background` 中与填充对比更高者，都够不到 4.5 才用白或黑） | `var(--background)` | `var(--background)` | `var(--foreground)` / `var(--background)` | `var(--background)` | `var(--background)` |
+| `success-foreground` | 成功填充上的字与图标（缺省取 `foreground` / `background` 中与填充对比更高者，都够不到 4.5 才用白或黑） | `oklch(0 0 0)` / `var(--background)` | `var(--background)` | `var(--foreground)` / `var(--background)` | `var(--background)` | `var(--background)` |
+| `warning-foreground` | 警告填充上的字与图标（缺省取 `foreground` / `background` 中与填充对比更高者，都够不到 4.5 才用白或黑） | `oklch(0 0 0)` / `var(--background)` | `var(--background)` | `var(--background)` | `var(--background)` | `var(--background)` |
+| `chart-1` | 图表第 1 系列（缺省 `brand`） | `oklch(0.75073 0.18465 126.794)` / `oklch(0.90469 0.16668 124.297)` | `oklch(0.646 0.222 41.116)` / `oklch(0.488 0.243 264.376)` | `oklch(0.60276 0.21771 257.424)` / `oklch(0.62425 0.20558 255.486)` | `var(--primary)` | `var(--primary)` |
+| `chart-2` | 图表第 2 系列（缺省 `info`） | `oklch(0.35944 0.01112 264.426)` / `oklch(0.92503 0.00418 271.367)` | `oklch(0.6 0.118 184.704)` / `oklch(0.696 0.17 162.48)` | `oklch(0.73032 0.19438 147.444)` / `oklch(0.75555 0.20825 146.984)` | `oklch(0.49039 0.06053 358.445)` / `oklch(0.8367 0.06656 359.427)` | `var(--success)` |
+| `chart-3` | 图表第 3 系列（缺省 `success`） | `oklch(0.60539 0.01485 262.354)` / `oklch(0.71149 0.01246 264.489)` | `oklch(0.398 0.07 227.392)` / `oklch(0.769 0.188 70.08)` | `oklch(0.76524 0.17521 62.574)` / `oklch(0.78237 0.17106 67.223)` | `var(--success)` | `var(--warning)` |
+| `chart-4` | 图表第 4 系列（缺省 `warning`） | `oklch(0.78155 0.01087 261.785)` / `oklch(0.53054 0.01343 264.454)` | `oklch(0.828 0.189 84.429)` / `oklch(0.627 0.265 303.9)` | `oklch(0.61489 0.21292 312.411)` / `oklch(0.65605 0.22741 312.416)` | `var(--warning)` | `var(--destructive)` |
+| `chart-5` | 图表第 5 系列（缺省 `destructive`） | `oklch(0.90374 0.00421 271.366)` / `oklch(0.39359 0.01086 264.443)` | `oklch(0.769 0.188 70.08)` / `oklch(0.645 0.246 16.439)` | `oklch(0.65421 0.23214 28.659)` / `oklch(0.6633 0.22361 28.292)` | `var(--info)` | `var(--input)` |
 | `scrim` | 模态与抽屉背后的遮罩 | `oklch(0 0 0 / 0.45)` | `oklch(0 0 0 / 0.5)` | `oklch(0 0 0 / 0.4)` | `oklch(0 0 0 / 0.32)` | `oklch(0 0 0 / 0.302)` |
 | `media` | 照片与媒体的底，不随外观翻转 | `oklch(0.1869 0.0151 266.766)` | `oklch(0.1869 0.0151 266.766)` | `oklch(0.1869 0.0151 266.766)` | `oklch(0.1869 0.0151 266.766)` | `oklch(0.1869 0.0151 266.766)` |
 | `on-media` | 媒体面上的浅色字，不随外观翻转 | `oklch(1 0 0)` | `oklch(1 0 0)` | `oklch(1 0 0)` | `oklch(1 0 0)` | `oklch(1 0 0)` |

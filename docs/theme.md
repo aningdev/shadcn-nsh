@@ -28,7 +28,7 @@ flowchart TB
 
   subgraph L2 ["L2 语义规范层 · ThemeSpec"]
     direction LR
-    S_Tok["tokens\n21 语义色 + 圆角 + 字体"]
+    S_Tok["tokens\n21 调色板键 + 派生前景与图表 + 圆角 + 字体"]
     S_Met["metrics & elevation\n双端尺寸刻度 + 投影表"]
     S_Surf["surfaces（9 个结构面）\n填充 + 材质通道 + texture"]
     S_Ctrl["controls（15 组槽位）\n支持 { surface } 引用材质"]
@@ -55,7 +55,7 @@ flowchart TB
 
 | 层级                | 模块路径                                     | 职责边界                                                                                                                                                                                                                                |
 | ------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **L0 基线输出层**   | `theme.json`                                 | 9 个共享变量与明暗各 21 个 OKLCH 语义色，供 Tailwind 类名与纯 CSS 兜底消费                                                                                                                                                              |
+| **L0 基线输出层**   | `theme.json`                                 | 9 个共享变量与明暗各 34 个语义色（21 个调色板键、4 个配对前景、4 个状态前景、5 个图表系列），供 Tailwind 类名与纯 CSS 兜底消费                                                                                                          |
 | **L1 范式组合层**   | `packages/theme/paradigm.ts`                 | 8 个正交的创作轴：`elevation`（只管几何与投影）、`material`（角色到预设 ID 的映射，只管面）、`physics`（弹簧阻尼、按压形变、浮层入场，只管动）、`shape`、`stroke`、`density`、`feedback`、`motion`。展开后不留在解析后的 `ThemeSpec` 上 |
 | **L2 语义规范层**   | `packages/theme/schema.ts`                   | 解析后的完整 `ThemeSpec`。`SurfaceLayer.material` 是预设 ID 或按通道覆写的 `MaterialSpec`（见下文「材质」）；静态肌理（`paper-grain`、`specular-rim`）在 `texture`，编译成 `grain` 与 `sheen` 通道                                      |
 | **L3 响应式编译层** | `packages/theme/runtime/*`                   | `epoch` 订阅 `selectedTheme`、`colorScheme`、`pixelRatio`、`shadersAvailable`、`reduceMotion` 五个信号。任一变化，整张派生缓存表作废重算；`compileSurfaceLayer` 直接产出对应档位的样式与 uniform                                        |
@@ -74,7 +74,13 @@ flowchart TB
 | `radius-md` / `radius-lg` / `radius-xl` | `control` / `container` / `modal`，单位 px        |
 | `scrim` / `media` / `on-media`          | `tokens.fixed`                                    |
 
-`cssVars.light` 与 `cssVars.dark` 各 21 键：`background`、`card`、`popover`、`muted`、`surface`、`foreground`、`muted-foreground`、`faint`、`primary`、`primary-foreground`、`secondary`、`accent`、`brand`、`border`、`line`、`input`、`ring`、`info`、`success`、`warning`、`destructive`。省略 `brand` 时编译成 `var(--primary)`。
+`cssVars.light` 与 `cssVars.dark` 各 34 键。21 个调色板键来自 `tokens.light` / `tokens.dark`：`background`、`card`、`popover`、`muted`、`surface`、`foreground`、`muted-foreground`、`faint`、`primary`、`primary-foreground`、`secondary`、`accent`、`brand`、`border`、`line`、`input`、`ring`、`info`、`success`、`warning`、`destructive`；省略 `brand` 时编译成 `var(--primary)`。其余是编译出的派生键，每个面与状态填充都有配对的墨色：
+
+- `card-foreground`、`popover-foreground`、`secondary-foreground`、`accent-foreground`：调色板里可选，缺省 `var(--foreground)`。
+- `destructive-foreground`、`info-foreground`、`success-foreground`、`warning-foreground`：调色板里可选，缺省由编译期按 WCAG 对比挑出：在 `foreground`、`background`、白、黑里取与填充对比最高的一色，同分保留主题自己的角色。
+- `chart-1` … `chart-5`：来自 `tokens.chart`，缺省 `[brand, info, success, warning, destructive]`；键引用编译成 `var(--key)`，字面色与带透明度的表达式也一并编译成 CSS 色。
+
+`scrim`、`media`、`on-media` 与圆角、字体一样放在 `cssVars.theme`，不随外观变。`sidebar-*` 不在契约里，任何主题都不导出；`check:sidebar`（`bun scripts/lint/sidebar.ts`）在产品与应用里拒绝这些类名与变量。
 
 **`ThemeSpec`。** 颜色以外的外观都在这里，不进 `theme.json`：
 
@@ -104,6 +110,7 @@ flowchart TB
 `bun run theme:contrast` 查 WCAG 2.2 对比，每一对带自己的 `required` 档。对子按主题角色命名，不按组件：
 
 - **文字**与它所在的面至少 `4.5:1`（1.4.3）。图标随所在文字角色一起查，不单列。
+- **配对墨色**各自与它的填充成为一对：`card-foreground` / `popover-foreground` / `secondary-foreground` / `accent-foreground` 对各自的面，`destructive-foreground`、`info-foreground`、`success-foreground`、`warning-foreground` 对各自的状态填充。状态填充上的墨色由编译期选出：先比主题自己的 `foreground` 与 `background`，两者中对比更高的那个够 4.5 就用它；两个都不够才落到白或黑。主题显式写了 `*-foreground` 则以主题为准。
 - **非文字**至少 `3:1`（1.4.11）：焦点环 `ring` 对 `background` / `card` / `popover`；画出来的控件边（`controls.field.edge`、`controls.choice.edge`）对 `background` / `card`，但只在控件的填充**不**与所在的面分离（达不到下面的填充分离门槛，或没有填充）时才查。填充已经分离，它就是辨认控件的依据，边不查也不豁免。边为 `"none"` 的纯填充控件不查边。
 - **填充分离**：选中或悬停的填充与 `background` / `card` / `popover` 的 OKLCH 亮度差至少 `0.015`，没有豁免。
 - **豁免**：平台官方画法低于所在档的对子写在该主题的 `meta.contrastWaivers`（`fg`、`bg`、`source`）。不再失败的豁免或指向不存在的角色都是错误。

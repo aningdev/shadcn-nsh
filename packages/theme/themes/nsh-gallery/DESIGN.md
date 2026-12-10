@@ -28,6 +28,19 @@ colors:
     success: "#138a5a"
     warning: "#b26a00"
     destructive: "#d43a4a"
+    card-foreground: "#101319"
+    popover-foreground: "#101319"
+    secondary-foreground: "#101319"
+    accent-foreground: "#101319"
+    destructive-foreground: "#ffffff"
+    info-foreground: "#f6f6f9"
+    success-foreground: "#000000"
+    warning-foreground: "#000000"
+    chart-1: "#8fc21f"
+    chart-2: "#3a3d43"
+    chart-3: "#7d828b"
+    chart-4: "#b4b8bf"
+    chart-5: "#dedfe2"
   dark:
     background: "#16191f"
     card: "#1f2228"
@@ -50,6 +63,19 @@ colors:
     success: "#45d49a"
     warning: "#ffb547"
     destructive: "#ff6170"
+    card-foreground: "#eeeff1"
+    popover-foreground: "#eeeff1"
+    secondary-foreground: "#eeeff1"
+    accent-foreground: "#eeeff1"
+    destructive-foreground: "#16191f"
+    info-foreground: "#16191f"
+    success-foreground: "#16191f"
+    warning-foreground: "#16191f"
+    chart-1: "#c8f26d"
+    chart-2: "#e5e6e9"
+    chart-3: "#9ea2aa"
+    chart-4: "#686c74"
+    chart-5: "#43464c"
 typography:
   caption:
     fontSize: 11px
@@ -209,6 +235,19 @@ NSH Gallery: graphite dark and paper light surfaces with citrus lime (`#c6ef6a`)
 - **`success`**: light `#138a5a`, dark `#45d49a`
 - **`warning`**: light `#b26a00`, dark `#ffb547`
 - **`destructive`**: light `#d43a4a`, dark `#ff6170`
+- **`card-foreground`**: light `#101319`, dark `#eeeff1`
+- **`popover-foreground`**: light `#101319`, dark `#eeeff1`
+- **`secondary-foreground`**: light `#101319`, dark `#eeeff1`
+- **`accent-foreground`**: light `#101319`, dark `#eeeff1`
+- **`destructive-foreground`**: light `#ffffff`, dark `#16191f`
+- **`info-foreground`**: light `#f6f6f9`, dark `#16191f`
+- **`success-foreground`**: light `#000000`, dark `#16191f`
+- **`warning-foreground`**: light `#000000`, dark `#16191f`
+- **`chart-1`**: light `#8fc21f`, dark `#c8f26d`
+- **`chart-2`**: light `#3a3d43`, dark `#e5e6e9`
+- **`chart-3`**: light `#7d828b`, dark `#9ea2aa`
+- **`chart-4`**: light `#b4b8bf`, dark `#686c74`
+- **`chart-5`**: light `#dedfe2`, dark `#43464c`
 
 ## Typography
 

@@ -243,6 +243,149 @@
         "hex": "#ff6467"
       }
     },
+    "card-foreground": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.9851,
+          0,
+          0
+        ],
+        "hex": "#fafafa"
+      }
+    },
+    "popover-foreground": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.9851,
+          0,
+          0
+        ],
+        "hex": "#fafafa"
+      }
+    },
+    "secondary-foreground": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.9851,
+          0,
+          0
+        ],
+        "hex": "#fafafa"
+      }
+    },
+    "accent-foreground": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.9851,
+          0,
+          0
+        ],
+        "hex": "#fafafa"
+      }
+    },
+    "destructive-foreground": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.15907,
+          0,
+          0
+        ],
+        "hex": "#0d0d0d"
+      }
+    },
+    "info-foreground": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.15907,
+          0,
+          0
+        ],
+        "hex": "#0d0d0d"
+      }
+    },
+    "success-foreground": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.15907,
+          0,
+          0
+        ],
+        "hex": "#0d0d0d"
+      }
+    },
+    "warning-foreground": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.15907,
+          0,
+          0
+        ],
+        "hex": "#0d0d0d"
+      }
+    },
+    "chart-1": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.94007,
+          0,
+          0
+        ],
+        "hex": "#ebebeb"
+      }
+    },
+    "chart-2": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.82968,
+          0,
+          0
+        ],
+        "hex": "#c7c7c7"
+      }
+    },
+    "chart-3": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.68949,
+          0,
+          0
+        ],
+        "hex": "#9b9b9b"
+      }
+    },
+    "chart-4": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.55897,
+          0,
+          0
+        ],
+        "hex": "#747474"
+      }
+    },
+    "chart-5": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.4386,
+          0,
+          0
+        ],
+        "hex": "#525252"
+      }
+    },
     "scrim": {
       "$value": {
         "colorSpace": "oklch",

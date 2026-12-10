@@ -275,7 +275,7 @@ export const SECTIONS: Section[] = [
     id: "colours",
     title: "颜色角色（`theme.json`）",
     field: "角色",
-    note: "`theme.json` 的 `cssVars`：21 个亮暗角色与 3 个外观无关角色（`scrim`、`media`、`on-media`）。省略的 `brand` 在导出层设为 `var(--primary)`。",
+    note: "`theme.json` 的 `cssVars`：34 个亮暗角色（21 个调色板键、4 个配对前景、4 个状态前景、5 个图表系列）与 3 个外观无关角色（`scrim`、`media`、`on-media`）。省略的 `brand` 在导出层设为 `var(--primary)`。",
     rows: colourCells,
   },
   {
@@ -329,7 +329,7 @@ export const SECTIONS: Section[] = [
 ];
 
 const DESCRIPTIONS: Record<string, string> = {
-  // theme.json 21+3 colour roles
+  // theme.json 34+3 colour roles
   background: "页面画布的底",
   card: "卡片与面板的底",
   popover: "浮层与菜单的底",
@@ -351,6 +351,23 @@ const DESCRIPTIONS: Record<string, string> = {
   success: "成功与增长（上涨）的语义色",
   warning: "警告状态的语义色",
   destructive: "危险操作与错误的语义色",
+  "card-foreground": "卡片与面板底上的字与图标（缺省同 `foreground`）",
+  "popover-foreground": "浮层与菜单底上的字与图标（缺省同 `foreground`）",
+  "secondary-foreground": "次操作填充上的字与图标（缺省同 `foreground`）",
+  "accent-foreground": "悬停与选中浅底上的字与图标（缺省同 `foreground`）",
+  "destructive-foreground":
+    "危险填充上的字与图标（缺省取 `foreground` / `background` 中与填充对比更高者，都够不到 4.5 才用白或黑）",
+  "info-foreground":
+    "提示填充上的字与图标（缺省取 `foreground` / `background` 中与填充对比更高者，都够不到 4.5 才用白或黑）",
+  "success-foreground":
+    "成功填充上的字与图标（缺省取 `foreground` / `background` 中与填充对比更高者，都够不到 4.5 才用白或黑）",
+  "warning-foreground":
+    "警告填充上的字与图标（缺省取 `foreground` / `background` 中与填充对比更高者，都够不到 4.5 才用白或黑）",
+  "chart-1": "图表第 1 系列（缺省 `brand`）",
+  "chart-2": "图表第 2 系列（缺省 `info`）",
+  "chart-3": "图表第 3 系列（缺省 `success`）",
+  "chart-4": "图表第 4 系列（缺省 `warning`）",
+  "chart-5": "图表第 5 系列（缺省 `destructive`）",
   scrim: "模态与抽屉背后的遮罩",
   media: "照片与媒体的底，不随外观翻转",
   "on-media": "媒体面上的浅色字，不随外观翻转",

@@ -34,13 +34,10 @@ const TYPE_ROLES: readonly TypeRole[] = [
   "display",
 ];
 
-const REMOVED_COLOR_PREFIXES = [
-  "sidebar-",
-  "card-foreground",
-  "popover-foreground",
-  "secondary-foreground",
-  "accent-foreground",
-];
+/** The 34 per-appearance keys every theme emits (`docs/theme.md`). */
+const APPEARANCE_KEY_COUNT = 34;
+
+const REMOVED_COLOR_PREFIXES = ["sidebar-"];
 
 /** The surface role a face names (`{ surface: "glass" }`) in one appearance, or `null`. */
 function faceRole(face: unknown, mode: "light" | "dark"): SurfaceRole | null {
@@ -71,12 +68,12 @@ describe("theme definitions & exported theme.json", () => {
   const expectedDarkKeys = Object.keys(nshGallery.theme.cssVars.dark).sort();
 
   for (const entry of ALL_THEMES) {
-    test(`${entry.id}: has identical 21 light/dark keys, no removed keys, and all ${SURFACE_ROLES.length} surfaces`, () => {
+    test(`${entry.id}: has identical ${APPEARANCE_KEY_COUNT} light/dark keys, no removed keys, and all ${SURFACE_ROLES.length} surfaces`, () => {
       const lightKeys = Object.keys(entry.theme.cssVars.light).sort();
       const darkKeys = Object.keys(entry.theme.cssVars.dark).sort();
       expect(lightKeys).toEqual(expectedLightKeys);
       expect(darkKeys).toEqual(expectedDarkKeys);
-      expect(lightKeys).toHaveLength(21);
+      expect(lightKeys).toHaveLength(APPEARANCE_KEY_COUNT);
 
       for (const k of [...lightKeys, ...Object.keys(entry.theme.cssVars.theme)]) {
         for (const banned of REMOVED_COLOR_PREFIXES) {

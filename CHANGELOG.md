@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- **Themes emit NSH's paired foregrounds and chart colours.** Every `theme.json` now carries the full key set NSH's own theme has, so nothing falls back to shadcn's neutral: `card-foreground`, `popover-foreground`, `secondary-foreground` and `accent-foreground` (`var(--foreground)` unless the theme states its own), a `destructive-foreground` / `info-foreground` / `success-foreground` / `warning-foreground` picked at compile time for WCAG AA against its fill, and `chart-1`…`chart-5` from `tokens.chart` (defaulting to brand, info, success, warning, destructive). `scrim`, `media` and `on-media` were already emitted. Themes never emit `sidebar-*`, and the new `bun run check:sidebar` fails on such a class or variable anywhere in the product or the apps.
+
 ### Fixed
 
 - **A Command row highlights as a Select or Combobox option does.** A highlighted palette row now draws the theme's `list.item.edge` around its tint (NSH Gallery, Solid Glass), where it used to show the tint alone, and it no longer keeps a separate hover fill: the pointer moves the highlight, as it does in a list.
