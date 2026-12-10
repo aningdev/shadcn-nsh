@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- **NSH Gallery's primary controls are the citrus again.** Since v0.18.0 the default `Button`, a checked `Checkbox` or radio, and a selected button drew the darker gradient of a progress run instead of the citrus `primary` (`#c6ef6a`), while the `Switch` track kept the citrus. The theme's `primary` surface now rests on the `primary` role with a light sheen at the top and the edge it had in v0.17, so these controls and progress and slider runs read as one citrus. Press and hover feedback is unchanged.
+
 ## v0.18.0 — 2026-12-10
 
 ### Breaking
