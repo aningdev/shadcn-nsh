@@ -618,7 +618,7 @@ function tabsLook(o?: TabsLookOptions) {
                   // Concentric with a capsule track: a segment's plate is never narrower than it is
                   // tall, so a short label ("10", "1") stays a round or horizontal capsule instead
                   // of standing on end against the track's semicircle.
-                  ...(pill() ? { minWidth: plateHeight() } : {}),
+                  ...(pill() || iconOnly ? { minWidth: plateHeight() } : {}),
                   // An icon-only segment has no label to pad: its box is the plate's height square.
                   ...(iconOnly
                     ? { paddingHorizontal: 0 }

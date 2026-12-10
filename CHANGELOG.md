@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- **An icon-only tab is a square in every theme.** In a theme whose tab track is not a capsule (WinUI, shadcn and others), a `TabsTrigger` with only an `icon` was as narrow as the icon, so the selected plate hugged it with no room at its sides. It is now at least as wide as the plate is tall, as it already was on a capsule track.
 - **NSH Gallery's primary controls are the citrus again.** Since v0.18.0 the default `Button`, a checked `Checkbox` or radio, and a selected button drew the darker gradient of a progress run instead of the citrus `primary` (`#c6ef6a`), while the `Switch` track kept the citrus. The theme's `primary` surface now rests on the `primary` role with a light sheen at the top and the edge it had in v0.17, so these controls and progress and slider runs read as one citrus. Press and hover feedback is unchanged.
 
 ## v0.18.0 — 2026-12-10
