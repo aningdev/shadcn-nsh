@@ -385,18 +385,45 @@ const CONTENT_LAYOUT = [
  * The layout of the counter-scale wrapper: it fills the host's content box and lays the children
  * out as the host's own style does (the last layer that says a key wins), so a row stays a row, a
  * `flex: 1` child still takes the rest and `justifyContent` still applies with the stretch on.
+ *
+ * It grows along the host's main axis only where there is room to fill: a row, or a column with a
+ * height of its own (`height`, `minHeight`, a `flex` share). A column that takes its height
+ * from its content has nothing to fill, and there a growing child makes `nsh/base`'s `Button`
+ * grow across its own parent's row: a bare `Pressable` beside a `flex: 1` field took half the
+ * row.
  */
-function hostLayout(style: StyleProp<ViewStyle>): ViewStyle {
-  const layout: Record<string, unknown> = { flexGrow: 1, alignSelf: "stretch" };
+function hostLayout(
+  style: StyleProp<ViewStyle>,
+  base: ViewStyle | undefined,
+  hostClass: string | undefined,
+): ViewStyle {
+  const layout: Record<string, unknown> = { alignSelf: "stretch" };
+  let direction = base?.flexDirection;
+  let sized = false;
   const visit = (part: StyleProp<ViewStyle>) => {
     if (Array.isArray(part)) for (const item of part) visit(item as StyleProp<ViewStyle>);
     else if (part && typeof part === "object") {
-      for (const key of CONTENT_LAYOUT) if (key in part) layout[key] = (part as ViewStyle)[key];
+      const s = part as ViewStyle;
+      for (const key of CONTENT_LAYOUT) if (key in s) layout[key] = s[key];
+      if (s.flexDirection) direction = s.flexDirection;
+      for (const key of MAIN_SIZE) if (s[key] != null) sized = true;
     }
   };
   visit(style);
+  for (const name of hostClass?.split(/\s+/) ?? []) {
+    const flow = /^flex-(row|col)/.exec(name);
+    if (flow) direction = flow[1] === "row" ? "row" : "column";
+    if (MAIN_SIZE_CLASS.test(name)) sized = true;
+  }
+  if (direction === "row" || direction === "row-reverse" || sized) layout.flexGrow = 1;
   return layout as ViewStyle;
 }
+
+/** The keys that give a column host a height of its own for the wrapper to fill. */
+const MAIN_SIZE = ["height", "minHeight", "flex", "flexGrow", "flexBasis"] as const;
+
+/** The same as classes. */
+const MAIN_SIZE_CLASS = /^(h-|min-h-|size-|flex-1$|flex-auto$|grow|basis-)/;
 
 /** The classes of a host's `class` that lay out its children: the same keys as `CONTENT_LAYOUT`. */
 const CONTENT_LAYOUT_CLASS =
@@ -438,7 +465,11 @@ export function PressStretchContent(props: {
     <If when={!terminal} else={content}>
       <View
         class={classes()}
-        style={[props.layout ?? null, hostLayout(props.host), props.stretch.contentStyle]}
+        style={[
+          props.layout ?? null,
+          hostLayout(props.host, props.layout, props.hostClass),
+          props.stretch.contentStyle,
+        ]}
       >
         {content}
       </View>
