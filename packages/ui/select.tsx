@@ -725,10 +725,12 @@ function pickerLook(o?: PickerLookOptions) {
     if (read(o?.invalid)) return undefined;
     if (triggerIsButton()) return feedback.hoverSurface();
     if (read(o?.variant) === "outline") {
-      return surfaceHasEdgeLine("raised") ? feedback.hoverSurface() : { borderColor: colors.faint };
+      return surfaceHasEdgeLine("raised")
+        ? feedback.hoverSurface()
+        : { borderColor: colors.mutedForeground };
     }
     return fieldHasUniformEdge(fieldDrawn(control("field")))
-      ? { borderColor: colors.faint }
+      ? { borderColor: colors.mutedForeground }
       : undefined;
   };
   // The trigger at rest, and what the list being open and the trigger being disabled change of it:
@@ -879,7 +881,7 @@ function pickerFrame(o?: PickerLookOptions): ViewStyle {
         ? {}
         : read(o?.open) &&
             (drawnOutline ? !surfaceHasEdgeLine("raised") : fieldHasUniformEdge(field))
-          ? { borderColor: colors.faint }
+          ? { borderColor: colors.mutedForeground }
           : drawnOutline || off
             ? {}
             : fieldRestEdge(field, field.shadow)),

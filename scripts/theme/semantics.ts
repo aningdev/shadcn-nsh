@@ -275,7 +275,7 @@ export const SECTIONS: Section[] = [
     id: "colours",
     title: "颜色角色（`theme.json`）",
     field: "角色",
-    note: "`theme.json` 的 `cssVars`：34 个亮暗角色（21 个调色板键、4 个配对前景、4 个状态前景、5 个图表系列）与 3 个外观无关角色（`scrim`、`media`、`on-media`）。省略的 `brand` 在导出层设为 `var(--primary)`。",
+    note: "`theme.json` 的 `cssVars`：33 个亮暗角色（20 个调色板键、4 个配对前景、4 个状态前景、5 个图表系列）与 3 个外观无关角色（`scrim`、`media`、`on-media`）。省略的 `brand` 在导出层设为 `var(--primary)`。",
     rows: colourCells,
   },
   {
@@ -329,7 +329,7 @@ export const SECTIONS: Section[] = [
 ];
 
 const DESCRIPTIONS: Record<string, string> = {
-  // theme.json 34+3 colour roles
+  // theme.json 33+3 colour roles
   background: "页面画布的底",
   card: "卡片与面板的底",
   popover: "浮层与菜单的底",
@@ -337,7 +337,6 @@ const DESCRIPTIONS: Record<string, string> = {
   surface: "卡片上凸起的控件面底",
   foreground: "页面与各类面上的默认正文及图标墨色",
   "muted-foreground": "次要文字与图标",
-  faint: "更弱的字：占位、单位、次要标记",
   primary: "主操作的强调色填充",
   "primary-foreground": "主操作填充上的字与图标",
   secondary: "次操作控件的填充",

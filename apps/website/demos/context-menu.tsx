@@ -53,7 +53,7 @@ function App() {
                 borderRadius: 14,
                 borderWidth: 2,
                 borderStyle: "dashed",
-                borderColor: ui().faint,
+                borderColor: ui().muted,
                 alignItems: "center",
                 justifyContent: "center",
                 gap: 4,

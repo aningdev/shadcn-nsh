@@ -251,7 +251,7 @@ function Dialogs() {
       <Text style={{ flex: 1, fontSize: 13, color: colors.mutedForeground }}>Answer</Text>
       <If
         when={answer()}
-        else={<Text style={{ fontSize: 13, color: colors.faint }}>None yet</Text>}
+        else={<Text style={{ fontSize: 13, color: colors.mutedForeground }}>None yet</Text>}
       >
         <View style={{ scale: pop }}>
           <Badge tone={answer()?.tone}>{answer()?.text ?? ""}</Badge>

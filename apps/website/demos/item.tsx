@@ -50,7 +50,7 @@ function Heading(props: { heading: ContactHeading }) {
         {props.heading.heading}
       </Text>
       <View style={{ flex: 1 }} />
-      <Text style={{ fontSize: 13, color: colors.faint, fontVariant: ["tabular-nums"] }}>
+      <Text style={{ fontSize: 13, color: colors.mutedForeground, fontVariant: ["tabular-nums"] }}>
         {props.heading.count}
       </Text>
     </View>
@@ -128,7 +128,7 @@ function App() {
           <ItemSeparator />
           <Item>
             <ItemMedia variant="image">
-              <Icon icon={ImageIcon} size={18} tint={ui().faint} />
+              <Icon icon={ImageIcon} size={18} tint={ui().muted} />
             </ItemMedia>
             <ItemContent>
               <ItemTitle>Cover art</ItemTitle>

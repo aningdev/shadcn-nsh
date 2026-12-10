@@ -40,7 +40,6 @@ export interface Palette {
   surface: string;
   foreground: string;
   mutedForeground: string;
-  faint: string;
   primary: string;
   primaryForeground: string;
   secondary: string;
@@ -82,7 +81,6 @@ const COLOR_TOKENS = {
   surface: "surface",
   foreground: "foreground",
   mutedForeground: "muted-foreground",
-  faint: "faint",
   primary: "primary",
   primaryForeground: "primary-foreground",
   secondary: "secondary",
@@ -253,7 +251,6 @@ const THEME_COLOR_TOKENS = new Set<string>([
   "surface",
   "foreground",
   "muted-foreground",
-  "faint",
   "primary",
   "primary-foreground",
   "secondary",

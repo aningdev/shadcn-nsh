@@ -48,7 +48,7 @@ function App() {
           <Empty>
             <EmptyHeader>
               <EmptyMedia variant="default">
-                <Icon icon={Search} size={32} tint={ui().faint} />
+                <Icon icon={Search} size={32} tint={ui().muted} />
               </EmptyMedia>
               <EmptyTitle>Nothing matched that search</EmptyTitle>
               <EmptyDescription>Try a shorter word, or clear the filters.</EmptyDescription>

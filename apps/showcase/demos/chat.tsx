@@ -676,9 +676,11 @@ export function ChatDemo() {
         <If when={!live() && m().status === "stopped"}>
           <Marker>
             <MarkerIcon>
-              <Glyph name="stop" size={12} tint={colors.faint} />
+              <Glyph name="stop" size={12} tint={colors.mutedForeground} />
             </MarkerIcon>
-            <MarkerContent style={{ color: colors.faint }}>You stopped this reply</MarkerContent>
+            <MarkerContent style={{ color: colors.mutedForeground }}>
+              You stopped this reply
+            </MarkerContent>
           </Marker>
         </If>
         <If when={!live() && m().status !== "error"}>
@@ -1031,7 +1033,7 @@ export function ChatDemo() {
                   style={{
                     fontSize: 12,
                     fontWeight: "600",
-                    color: colors.faint,
+                    color: colors.mutedForeground,
                     paddingHorizontal: 16,
                     paddingTop: 8,
                     paddingBottom: 4,
@@ -1270,7 +1272,7 @@ export function ChatDemo() {
           style={{
             fontSize: 11,
             fontWeight: "600",
-            color: colors.faint,
+            color: colors.mutedForeground,
             letterSpacing: 0.6,
             paddingHorizontal: 12,
             paddingTop: 18,

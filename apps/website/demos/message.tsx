@@ -230,8 +230,8 @@ function App() {
                 </If>
                 <If when={phase() === "stopped"}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                    <Icon icon={Square} size={12} tint={ui().faint} />
-                    <Text style={{ fontSize: 13, color: ui().faint }}>You stopped this reply</Text>
+                    <Icon icon={Square} size={12} tint={ui().muted} />
+                    <Text style={{ fontSize: 13, color: ui().muted }}>You stopped this reply</Text>
                   </View>
                 </If>
                 <MessageFooter>

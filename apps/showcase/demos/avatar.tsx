@@ -38,7 +38,7 @@ const presenceColor = (presence: Presence) =>
       ? colors.warning
       : presence === "busy"
         ? colors.destructive
-        : colors.faint;
+        : colors.mutedForeground;
 
 /** A theme motion role as a transition class, off while the user asks for less motion. */
 function motionClass(property = "all"): string {
@@ -218,7 +218,7 @@ function Team(props: { last: { (): string; set: (value: string) => void } }) {
                       width: Math.max(8, Math.round(row / 4)),
                       height: Math.max(8, Math.round(row / 4)),
                       borderRadius: Math.max(8, Math.round(row / 4)) / 2,
-                      borderColor: current() === "offline" ? colors.faint : colors.card,
+                      borderColor: current() === "offline" ? colors.mutedForeground : colors.card,
                       backgroundColor:
                         current() === "offline" ? colors.card : presenceColor(current()),
                     }}
@@ -322,7 +322,9 @@ function Stacked(props: { last: { (): string; set: (value: string) => void } }) 
         <Text style={{ flex: 1, fontSize: body, color: colors.mutedForeground }}>
           Viewers of a long list: only the three shown are made
         </Text>
-        <Text style={{ fontSize: note, color: colors.faint, fontVariant: ["tabular-nums"] }}>
+        <Text
+          style={{ fontSize: note, color: colors.mutedForeground, fontVariant: ["tabular-nums"] }}
+        >
           1,284 viewers
         </Text>
       </View>
@@ -458,7 +460,7 @@ function Profile(props: { last: { (): string; set: (value: string) => void } }) 
           <Text style={{ fontSize: note, color: colors.mutedForeground }}>
             @huacnlee · Native Shell
           </Text>
-          <Text style={{ fontSize: note, color: colors.faint }}>github.com/huacnlee</Text>
+          <Text style={{ fontSize: note, color: colors.mutedForeground }}>github.com/huacnlee</Text>
         </View>
       </View>
       <View style={{ flexDirection: "row", gap: 8 }}>
@@ -618,7 +620,7 @@ function Last(props: { last: { (): string; set: (value: string) => void } }) {
     <SceneCard title="Last change">
       <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8 }}>
         <Text style={{ flex: 1, fontSize: body, color: colors.mutedForeground }}>{last()}</Text>
-        <Text style={{ fontSize: note, color: colors.faint }}>
+        <Text style={{ fontSize: note, color: colors.mutedForeground }}>
           {pointer ? "Tab to a member, Space changes their presence" : "Tap a member"}
         </Text>
       </View>

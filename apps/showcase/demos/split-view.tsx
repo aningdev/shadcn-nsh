@@ -252,7 +252,11 @@ function MessageRow(props: {
             {m.from}
           </Text>
           <Text
-            style={{ fontSize: density.note, fontVariant: ["tabular-nums"], color: colors.faint }}
+            style={{
+              fontSize: density.note,
+              fontVariant: ["tabular-nums"],
+              color: colors.mutedForeground,
+            }}
           >
             {m.time}
           </Text>

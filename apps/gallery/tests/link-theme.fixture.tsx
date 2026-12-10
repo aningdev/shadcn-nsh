@@ -12,7 +12,7 @@ function App() {
       <Link href="https://nsh.dev">Ink</Link>
       <Button onPress={() => selectTheme(shadcn)}>Shadcn</Button>
       <Button onPress={() => selectTheme(null)}>Build-time</Button>
-      <Link href="https://nsh.dev" disabled>
+      <Link href="https://nsh.dev" disabled testID="dimmed">
         Dimmed
       </Link>
     </View>

@@ -285,13 +285,16 @@ export type MenuButtonProps = Omit<BaseMenuButtonProps, "children" | "onSelect">
   children?: string | JSX.Element;
 };
 
-/** A group's title in a menu: not an item, nothing to press; 11 points semibold with a pointer, 13 on a touch screen, faint. */
+/** A group's title in a menu: not an item, nothing to press; 11 points semibold with a pointer, 13 on a touch screen, quiet. */
 export function MenuLabel(props: MenuLabelProps) {
   const [, rest] = split(props, ["children", "inset", "class", "style"]);
   return (
     <Text
       {...rest}
-      class={joinClass(joinClass("text-faint", weightClass(font.weight("title"))), props.class)}
+      class={joinClass(
+        joinClass("text-muted-foreground", weightClass(font.weight("title"))),
+        props.class,
+      )}
       style={[
         {
           // density: NSH Gallery's group heading, 11 with a pointer and 13 on touch; no type role has either.
@@ -312,7 +315,7 @@ export function MenuLabel(props: MenuLabelProps) {
 
 /**
  * The row that opens a submenu (a `Submenu`'s `trigger`): `menuItemLook`'s
- * row, `lead` (an icon) before the label and a faint chevron at its end;
+ * row, `lead` (an icon) before the label and a quiet chevron at its end;
  * disabled, 35%. `style` goes over the row's own, and every other view prop
  * with it. A string child is the label; anything else is drawn as given,
  * still before the chevron, so a row of the app's own (an icon, a title, a
@@ -333,7 +336,7 @@ export function SubmenuRow(props: SubmenuRowProps) {
           <View style={{ flexGrow: 1, flexShrink: 1 }}>{kids}</View>
         );
       })()}
-      <Icon icon={ChevronRight} size={submenuChevron} tint={colors.faint} />
+      <Icon icon={ChevronRight} size={submenuChevron} tint={colors.mutedForeground} />
     </SubmenuRowFrame>
   );
 }
@@ -828,10 +831,10 @@ export function menuItemLabel(): TextStyle {
   };
 }
 
-/** A menu row's note at its trailing edge (a shortcut, a value): the theme's `detail` type role, faint (the danger tone on a destructive row), its ink a `class` an app's own reaches and the rest style. */
+/** A menu row's note at its trailing edge (a shortcut, a value): the theme's `detail` type role, quiet (the danger tone on a destructive row), its ink a `class` an app's own reaches and the rest style. */
 export function menuItemNote(o?: MenuItemTextOptions): { class: string; style: TextStyle } {
   return {
-    class: o?.destructive ? "text-destructive" : "text-faint",
+    class: o?.destructive ? "text-destructive" : "text-muted-foreground",
     style: { fontSize: menuItemSize.note },
   };
 }

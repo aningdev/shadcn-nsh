@@ -173,8 +173,8 @@ MessageGroup
     </If>
     <If when={phase() === "stopped"}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-        <Icon icon={Square} size={12} tint={colors.faint} />
-        <Text style={{ fontSize: 13, color: colors.faint }}>You stopped this reply</Text>
+        <Icon icon={Square} size={12} tint={colors.mutedForeground} />
+        <Text style={{ fontSize: 13, color: colors.mutedForeground }}>You stopped this reply</Text>
       </View>
     </If>
     <MessageFooter>

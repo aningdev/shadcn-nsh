@@ -189,7 +189,7 @@ function Quote(props: { market: Market; stock: Stock }) {
         <Text style={{ numberOfLines: 1, flex: 1, fontSize: 15, color: colors.mutedForeground }}>
           {props.stock.name}
         </Text>
-        <Text style={{ fontSize: 13, color: colors.faint }}>{sector}</Text>
+        <Text style={{ fontSize: 13, color: colors.mutedForeground }}>{sector}</Text>
         <If when={!terminal}>
           <LiveDot running={() => props.market.running()} size={6} />
         </If>
@@ -366,14 +366,14 @@ function Ranges(props: { market: Market; stock: Stock }) {
               cx.arc(X(v), y, 4.5, 0, Math.PI * 2);
               cx.fill();
             }
-            cx.fillStyle = colors.faint;
+            cx.fillStyle = colors.mutedForeground;
             cx.textAlign = "left";
             cx.fillText(price(row.lo, props.stock), X(row.lo) - 4, y + 13);
             cx.textAlign = "right";
             cx.fillText(price(row.hi, props.stock), X(row.hi) + 4, y + 13);
           });
           const bottom = horizons.length * 34;
-          cx.strokeStyle = colors.faint;
+          cx.strokeStyle = colors.mutedForeground;
           cx.lineWidth = 1;
           cx.setLineDash([3, 4]);
           cx.beginPath();
@@ -476,7 +476,7 @@ export function StockView(props: {
         // Room for the trade bar over the content (a terminal's is below it).
         paddingBottom: terminal ? 0 : 96 + insets().bottom,
         fontSize: 12,
-        color: colors.faint,
+        color: colors.mutedForeground,
         fontVariant: ["tabular-nums"],
       }}
     >

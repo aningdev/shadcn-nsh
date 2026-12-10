@@ -865,9 +865,9 @@ function PaletteWindow() {
               alignItems: "center",
             }}
           >
-            <Text style={{ fontSize: 11, color: colors.faint }}>↑↓ to move</Text>
-            <Text style={{ fontSize: 11, color: colors.faint }}>↩ to run</Text>
-            <Text style={{ fontSize: 11, color: colors.faint }}>esc to close</Text>
+            <Text style={{ fontSize: 11, color: colors.mutedForeground }}>↑↓ to move</Text>
+            <Text style={{ fontSize: 11, color: colors.mutedForeground }}>↩ to run</Text>
+            <Text style={{ fontSize: 11, color: colors.mutedForeground }}>esc to close</Text>
           </View>
         }
       />
@@ -1006,7 +1006,7 @@ function DocumentWindow() {
             {doc.title() || "Untitled"}
           </Text>
           <If when={edited()}>
-            <Text style={{ fontSize: 12, color: colors.faint }}>Edited</Text>
+            <Text style={{ fontSize: 12, color: colors.mutedForeground }}>Edited</Text>
           </If>
         </View>
         <Button size="sm" variant="ghost" disabled={!edited()} onPress={save}>
@@ -1072,7 +1072,7 @@ function DocumentWindow() {
                 marginTop: 6,
                 marginBottom: 20,
                 fontSize: 12,
-                color: colors.faint,
+                color: colors.mutedForeground,
                 fontVariant: ["tabular-nums"],
               }}
             >
@@ -1099,7 +1099,7 @@ function DocumentWindow() {
         >
           {`${words()} words`}
         </Text>
-        <Text style={{ fontSize: 11, color: colors.faint }}>
+        <Text style={{ fontSize: 11, color: colors.mutedForeground }}>
           {edited() ? "Not saved" : prefs.autosave() ? "Saved automatically" : "Saved"}
         </Text>
         <View style={{ flex: 1 }} />

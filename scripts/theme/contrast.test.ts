@@ -124,14 +124,14 @@ describe("required tiers", () => {
   const fieldEdgeOnPage = (entry: ReturnType<typeof patchTheme>) =>
     themePairs(entry, "light").find((r) => r.fg === "field.edge" && r.bg === "background");
 
-  test("a faint edge on a fill that does not separate from the ground fails at 3:1", () => {
+  test("a quiet edge on a fill that does not separate from the ground fails at 3:1", () => {
     const hit = fieldEdgeOnPage(withField("#ffffff", "#eeeeee"));
     expect(hit).toBeDefined();
     expect(hit!.required).toBe(3);
     expect(hit!.pass).toBe(false);
   });
 
-  test("a faint edge on a fill that separates from the ground is not checked", () => {
+  test("a quiet edge on a fill that separates from the ground is not checked", () => {
     expect(fieldEdgeOnPage(withField("#e0e0e0", "#eeeeee"))).toBeUndefined();
   });
 
@@ -181,8 +181,8 @@ describe("themeFills", () => {
 });
 
 describe("materialReadability", () => {
-  test("a faint blurred tint is not readable; a thick one is", () => {
-    const faint = patchTheme({
+  test("a light blurred tint is not readable; a thick one is", () => {
+    const lightTint = patchTheme({
       surfaces: {
         overlay: {
           material: {
@@ -194,9 +194,11 @@ describe("materialReadability", () => {
         },
       },
     });
-    const faintOverlay = materialReadability(faint, "light").find((m) => m.role === "overlay")!;
-    expect(faintOverlay.live).toBeLessThan(4.5);
-    expect(faintOverlay.readable).toBe(false);
+    const lightTintOverlay = materialReadability(lightTint, "light").find(
+      (m) => m.role === "overlay",
+    )!;
+    expect(lightTintOverlay.live).toBeLessThan(4.5);
+    expect(lightTintOverlay.readable).toBe(false);
 
     const thick = patchTheme({
       surfaces: { overlay: { material: "vibrancy/thick" } },

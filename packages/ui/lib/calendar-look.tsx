@@ -193,7 +193,7 @@ export const calendarLook = {
   get separator() {
     // Tight to the digits, as a time input's: the segments' padding is the room on each side.
     return terminal
-      ? { color: colors.faint, fontSize: controlSize.label }
+      ? { color: colors.mutedForeground, fontSize: controlSize.label }
       : { color: colors.mutedForeground, fontSize: controlSize.label, marginHorizontal: -1 };
   },
 };

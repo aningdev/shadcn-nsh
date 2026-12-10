@@ -886,7 +886,7 @@ function roundButtonInk(variant: Live<RoundButtonVariant>, disabled: boolean): s
 /**
  * The resting fill of a ghost control: none, bare until the pointer is over
  * it; in the terminal, which shows no hover until the pointer is there and no
- * outline to hint at one, a faint `secondary` band, so it reads as pressable.
+ * outline to hint at one, a soft `secondary` band, so it reads as pressable.
  */
 const ghostFill = () => (terminal ? token("secondary") : "transparent");
 

@@ -281,7 +281,11 @@ function Preview(props: { sidebar: boolean; minimap: boolean; sort: SortBy; zoom
                 backgroundColor: i() === 0 ? alpha(colors.brand, 0.12) : "transparent",
               }}
             >
-              <Icon icon={FileText} size={11} tint={i() === 0 ? colors.brand : colors.faint} />
+              <Icon
+                icon={FileText}
+                size={11}
+                tint={i() === 0 ? colors.brand : colors.mutedForeground}
+              />
               <Text
                 style={{
                   numberOfLines: 1,
@@ -1072,7 +1076,7 @@ function Events(props: { events: () => string[] }) {
                 style={{
                   fontSize: 12,
                   fontFamily: font.mono,
-                  color: i() === 0 ? colors.foreground : colors.faint,
+                  color: i() === 0 ? colors.foreground : colors.mutedForeground,
                 }}
               >
                 {line()}

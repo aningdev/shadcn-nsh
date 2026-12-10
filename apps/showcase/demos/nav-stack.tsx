@@ -98,7 +98,7 @@ function SectionCard(props: {
     <View style={{ gap: 8 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
         <If when={props.icon}>
-          <Icon icon={props.icon!} size={16} tint={colors.faint} />
+          <Icon icon={props.icon!} size={16} tint={colors.mutedForeground} />
         </If>
         <View style={{ flex: 1, minWidth: 0, gap: 1 }}>
           <Text style={{ fontSize: 15, fontWeight: "600", color: colors.foreground }}>
@@ -109,7 +109,9 @@ function SectionCard(props: {
           </If>
         </View>
         <If when={props.note}>
-          <Text style={{ fontSize: 12, color: colors.faint, fontVariant: ["tabular-nums"] }}>
+          <Text
+            style={{ fontSize: 12, color: colors.mutedForeground, fontVariant: ["tabular-nums"] }}
+          >
             {props.note}
           </Text>
         </If>
@@ -214,9 +216,11 @@ function LinkRow(props: {
         <Text style={{ fontSize: 13, fontWeight: "500", color: colors.foreground }}>
           {props.title}
         </Text>
-        <Text style={{ numberOfLines: 1, fontSize: 12, color: colors.faint }}>{props.note}</Text>
+        <Text style={{ numberOfLines: 1, fontSize: 12, color: colors.mutedForeground }}>
+          {props.note}
+        </Text>
       </View>
-      <Icon icon={ChevronRight} size={12} tint={colors.faint} />
+      <Icon icon={ChevronRight} size={12} tint={colors.mutedForeground} />
     </Pressable>
   );
 }
@@ -324,7 +328,7 @@ function OffsetRow(props: { n: number; inset?: number }) {
     >
       <Text style={{ flex: 1, fontSize: 15, color: colors.foreground }}>{`Row ${props.n}`}</Text>
       <Text
-        style={{ fontSize: 13, color: colors.faint, fontVariant: ["tabular-nums"] }}
+        style={{ fontSize: 13, color: colors.mutedForeground, fontVariant: ["tabular-nums"] }}
       >{`${props.n * 48} pt`}</Text>
     </View>
   );
@@ -1605,7 +1609,7 @@ export function NavStackDemo() {
               <Text style={{ fontSize: 17, fontWeight: "600", color: colors.foreground }}>
                 Delete “Launch notes”?
               </Text>
-              <Text style={{ fontSize: 12, color: colors.faint }}>
+              <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
                 Edited 2 hours ago · 3 collaborators
               </Text>
             </View>

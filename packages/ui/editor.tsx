@@ -332,7 +332,7 @@ function matchLabel(search: EditorSearch, result: EditorSearchResult | null | un
 
 /**
  * An editor's parts, as classes: line numbers and fold markers muted, the lines with a caret
- * and their numbers in the text color, the caret's line a faint `muted` band behind the text,
+ * and their numbers in the text color, the caret's line a quiet `muted` band behind the text,
  * selected text a tint of the brand, the carets and the indent guides in the text and border
  * colors, the placeholder muted, search matches in the warning tone (the one on the selection
  * stronger), and diagnostics underlined in the theme's semantic colors — `destructive` for an

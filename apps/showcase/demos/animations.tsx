@@ -62,7 +62,7 @@ function trackWidth() {
 /** A plain label under a specimen, in code type. */
 function Code(props: { children: string }) {
   return (
-    <Text style={{ fontSize: 11, fontFamily: font.mono, color: colors.faint }}>
+    <Text style={{ fontSize: 11, fontFamily: font.mono, color: colors.mutedForeground }}>
       {props.children}
     </Text>
   );
@@ -562,7 +562,12 @@ function Keyframes() {
                     rotate: `${k() * 30}deg`,
                   }}
                 >
-                  <View style={{ height: k() % 3 === 0 ? 6 : 3, backgroundColor: colors.faint }} />
+                  <View
+                    style={{
+                      height: k() % 3 === 0 ? 6 : 3,
+                      backgroundColor: colors.mutedForeground,
+                    }}
+                  />
                 </View>
               )}
             </Each>
@@ -630,7 +635,7 @@ function Keyframes() {
             style={{
               fontSize: 11,
               fontFamily: font.mono,
-              color: colors.faint,
+              color: colors.mutedForeground,
               fontVariant: ["tabular-nums"],
             }}
           >
@@ -947,7 +952,7 @@ function EasingPlot() {
             cx.stroke();
           }
           cx.setLineDash([3, 4]);
-          cx.strokeStyle = colors.faint;
+          cx.strokeStyle = colors.mutedForeground;
           for (const v of [0, 1]) {
             cx.beginPath();
             cx.moveTo(l, y(v));
@@ -956,7 +961,7 @@ function EasingPlot() {
           }
           cx.setLineDash([]);
           cx.font = "11px system-ui";
-          cx.fillStyle = colors.faint;
+          cx.fillStyle = colors.mutedForeground;
           cx.textBaseline = "middle";
           cx.fillText("1.0", 2, y(1));
           cx.fillText("0", 2, y(0));
@@ -1264,7 +1269,7 @@ function Springs() {
           for (let gx = l; gx <= r; gx += 12)
             for (let gy = t; gy <= b; gy += 12) cx.fillRect(gx, gy, 1.5, 1.5);
           cx.setLineDash([3, 4]);
-          cx.strokeStyle = colors.faint;
+          cx.strokeStyle = colors.mutedForeground;
           cx.beginPath();
           cx.moveTo(l, y(1));
           cx.lineTo(r, y(1));
@@ -1367,7 +1372,7 @@ function DialFace(props: { size: number }) {
           cx.stroke();
         }
         cx.font = "11px system-ui";
-        cx.fillStyle = colors.faint;
+        cx.fillStyle = colors.mutedForeground;
         cx.textAlign = "center";
         cx.textBaseline = "middle";
         ["0", "1", "2"].forEach((label, i) => {
@@ -1531,7 +1536,7 @@ function HidingHeader() {
                     style={{
                       width: 24,
                       fontSize: 13,
-                      color: colors.faint,
+                      color: colors.mutedForeground,
                       fontVariant: ["tabular-nums"],
                     }}
                   >
@@ -1578,7 +1583,7 @@ function HidingHeader() {
           <Text style={{ flex: 1, fontSize: 15, fontWeight: "600", color: colors.foreground }}>
             Search
           </Text>
-          <Text style={{ fontSize: 12, fontFamily: font.mono, color: colors.faint }}>
+          <Text style={{ fontSize: 12, fontFamily: font.mono, color: colors.mutedForeground }}>
             diffClamp(0, {H})
           </Text>
         </View>
@@ -1639,7 +1644,7 @@ function BoundedDrag() {
             bottom: 12,
             width: 2,
             borderRadius: 1,
-            backgroundColor: colors.faint,
+            backgroundColor: colors.mutedForeground,
             transform: [{ translateX: max }],
           }}
         />
@@ -1654,7 +1659,7 @@ function BoundedDrag() {
           }}
         />
       </View>
-      <Text style={{ fontSize: 12, fontFamily: font.mono, color: colors.faint }}>
+      <Text style={{ fontSize: 12, fontFamily: font.mono, color: colors.mutedForeground }}>
         drag.diffClamp(0, max)
       </Text>
     </Scene>

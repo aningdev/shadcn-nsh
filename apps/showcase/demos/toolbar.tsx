@@ -518,7 +518,7 @@ function Formatting() {
                   ...transition(),
                 }}
               >
-                <Text style={{ fontSize: 9, color: colors.faint }}>▾</Text>
+                <Text style={{ fontSize: 9, color: colors.mutedForeground }}>▾</Text>
               </View>
             </MenuTrigger>
             <MenuContent sideOffset={6} collisionPadding={8} minWidth={190}>

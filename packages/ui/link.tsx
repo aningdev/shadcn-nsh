@@ -6,7 +6,7 @@ import { split, Text, View } from "nsh";
 import { Link as BaseLink, type LinkProps as BaseLinkProps } from "nsh/base";
 
 import { alpha, colors, feedback, font } from "../theme";
-import { pressedClass } from "./lib/feedback";
+import { disabledStyle, pressedClass } from "./lib/feedback";
 import { ExternalLink, Icon } from "./lib/icons";
 import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { motionClass } from "./lib/motion";
@@ -46,6 +46,7 @@ export function Link(props: LinkProps) {
     "classList",
     "style",
     "focusVisibleStyle",
+    "disabledStyle",
   ]);
   // Read where used, so the look follows the props and the appearance (light / dark).
   const state = (): LinkState => ({
@@ -61,6 +62,7 @@ export function Link(props: LinkProps) {
       class={joinClass(look().class, props.class)}
       classList={props.classList}
       style={props.style}
+      disabledStyle={[look().disabledStyle, props.disabledStyle ?? null]}
       focusVisibleStyle={[look().focusVisibleStyle, props.focusVisibleStyle ?? null]}
     >
       {(() => {
@@ -100,10 +102,11 @@ interface LinkState {
 }
 
 /** A link's color: the accent; muted once visited; the text color for the
- * current page; muted when quiet; faint while disabled. */
+ * current page; muted when quiet; the muted text color while disabled, its content faded as
+ * every disabled control's. */
 function linkColor(o?: LinkState): string {
   return o?.disabled
-    ? colors.faint
+    ? colors.mutedForeground
     : o?.current
       ? colors.foreground
       : o?.visited
@@ -116,8 +119,8 @@ function linkColor(o?: LinkState): string {
 /**
  * A `Link`'s own look: a row of its text and icon, the `group` they follow, its ink (`linkColor`,
  * a state chosen here where no variant spells it) as a class its text inherits, dimmed while
- * pressed, the keyboard's focus ring around it; `inline` on a paragraph's baseline, else as wide
- * as its text.
+ * pressed, the theme's disabled fade while disabled, the keyboard's focus ring around it;
+ * `inline` on a paragraph's baseline, else as wide as its text.
  */
 function linkLook(o: LinkState & { inline?: boolean }) {
   return {
@@ -132,6 +135,9 @@ function linkLook(o: LinkState & { inline?: boolean }) {
         .filter(Boolean)
         .join(" ");
     },
+    get disabledStyle(): ViewStyle | undefined {
+      return o.disabled ? disabledStyle() : undefined;
+    },
     get focusVisibleStyle(): ViewStyle {
       return feedback.focusRing({ offset: 2 });
     },
@@ -141,7 +147,7 @@ function linkLook(o: LinkState & { inline?: boolean }) {
 /**
  * A link's text (the child of a `Link` in `linkLook`): `label` in the link's ink (which the `Link`
  * states as a class, inherited here and by its covers), medium weight, semibold on the current
- * page; a faint hairline under it (none when quiet or disabled) and a 1.5-point bar of its ink
+ * page; a quiet hairline under it (none when quiet or disabled) and a 1.5-point bar of its ink
  * over that, growing from the left under the pointer and always there on the current page;
  * `icon` an arrow to a site outside the app, which nudges out of its box under the pointer.
  */

@@ -256,7 +256,7 @@ function Faq(props: { log: (text: string) => void }) {
           )}
         </Each>
       </Accordion>
-      <Text style={{ fontSize: size.detail, color: colors.faint }}>
+      <Text style={{ fontSize: size.detail, color: colors.mutedForeground }}>
         {question() ? `Reading: ${question()}` : "Pick a question to read its answer"}
       </Text>
     </DemoCard>

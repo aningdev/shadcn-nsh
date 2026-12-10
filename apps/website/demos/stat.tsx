@@ -190,7 +190,7 @@ function App() {
               <IndexSparkline />
             </View>
           </View>
-          <Text class="text-faint" style={{ fontSize: 11 }}>
+          <Text class="text-muted-foreground" style={{ fontSize: 11 }}>
             Yesterday's close dotted · the newest minute ringed
           </Text>
         </View>

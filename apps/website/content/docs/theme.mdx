@@ -29,21 +29,20 @@ npx shadcn-nsh@latest init
 
 ## Colors
 
-`theme.json` is a shadcn theme: `cssVars.theme` holds the shared values, `cssVars.light` and `cssVars.dark` hold the same 21 roles for the two appearances. A theme declares every one of them — `defineTheme()` fills what a delta leaves out from the theme it extends — and nothing else is read.
+`theme.json` is a shadcn theme: `cssVars.theme` holds the shared values, `cssVars.light` and `cssVars.dark` hold the same 20 roles for the two appearances. A theme declares every one of them — `defineTheme()` fills what a delta leaves out from the theme it extends — and nothing else is read.
 
-| Role                                           | Use                                                                                           |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `background` / `foreground`                    | The page, and the ink that sits on it                                                         |
-| `card` / `popover`                             | A surface that holds content, and one that floats over the page                               |
-| `muted` / `muted-foreground`                   | A quiet fill, and the text that reads on it                                                   |
-| `surface`                                      | The tone one step above the page: a control at rest                                           |
-| `faint`                                        | The quietest text                                                                             |
-| `primary` / `primary-foreground`               | The accent as a fill, and what reads on it                                                    |
-| `secondary` / `accent`                         | A second fill, and the fill a selected row or a hovered item takes                            |
-| `brand`                                        | The accent as ink                                                                             |
-| `border` / `line` / `input`                    | The edge of a card or control, a hairline inside one, and an input's edge                     |
-| `ring`                                         | The keyboard focus outline                                                                    |
-| `info` / `success` / `warning` / `destructive` | The tones beside the accent: information, a gain, a caution, a loss — the last also a failure |
+| Role                                           | Use                                                                                                         |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `background` / `foreground`                    | The page, and the ink that sits on it                                                                       |
+| `card` / `popover`                             | A surface that holds content, and one that floats over the page                                             |
+| `muted` / `muted-foreground`                   | A quiet fill, and the text that reads on it — and every quiet text: a placeholder, a unit, a secondary mark |
+| `surface`                                      | The tone one step above the page: a control at rest                                                         |
+| `primary` / `primary-foreground`               | The accent as a fill, and what reads on it                                                                  |
+| `secondary` / `accent`                         | A second fill, and the fill a selected row or a hovered item takes                                          |
+| `brand`                                        | The accent as ink                                                                                           |
+| `border` / `line` / `input`                    | The edge of a card or control, a hairline inside one, and an input's edge                                   |
+| `ring`                                         | The keyboard focus outline                                                                                  |
+| `info` / `success` / `warning` / `destructive` | The tones beside the accent: information, a gain, a caution, a loss — the last also a failure               |
 
 Three more values do not turn with the appearance and are named in `cssVars.theme` beside the radii: `scrim` (what a modal dims the page with), `media` (the ground a photo or a video sits on) and `on-media` (ink drawn straight onto one).
 
@@ -110,7 +109,7 @@ Four foundations, each with its presets, are the whole set a theme draws translu
 
 | Preset                                                     | What it looks like                                                                                                                                               | Native                                                                                                                                                        | Cost and fallback                                                                                                                             |
 | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `vibrancy/ultraThin`, `thin`, `regular`, `thick`, `chrome` | A blurred, saturated pane for reading: blur 12 to 40 points, saturation 1.6 to 1.9, a faint grain, a lit top edge and a tint of 0.3 to 0.8                       | On iOS always, by tier: the system `backdropMaterial` of the same name. On macOS with `native: true`: an `NSVisualEffectView` popover material                | One CSS `backdropFilter`. Fallback opacity 0.8 to 0.94, rising with the tier                                                                  |
+| `vibrancy/ultraThin`, `thin`, `regular`, `thick`, `chrome` | A blurred, saturated pane for reading: blur 12 to 40 points, saturation 1.6 to 1.9, a soft grain, a lit top edge and a tint of 0.3 to 0.8                        | On iOS always, by tier: the system `backdropMaterial` of the same name. On macOS with `native: true`: an `NSVisualEffectView` popover material                | One CSS `backdropFilter`. Fallback opacity 0.8 to 0.94, rising with the tier                                                                  |
 | `liquid-glass/clear`, `regular`                            | Refracting glass for a layer over a photo or a video: an exact blur of 2 points (`clear`) or 12 (`regular`), saturation 1.4 to 1.6, and the GPU bezel refraction | With `native: true`, the `glassEffect` of macOS 26 and iOS 26 in the `clear` or `regular` style. Without it, NSH draws the refraction and the CSS blur itself | The `optics` shader, then CSS. Fallback opacity 0.75 (`clear`) or 0.8 (`regular`). `clear` is not readable: use it over media, never for text |
 | `fluent-acrylic/thin`, `regular`                           | A blurred tint with a noise grain: blur 20 (`thin`) or 30 points (`regular`), saturation 1.25                                                                    | With `native: true`, Windows 11's system acrylic (`windows: blur`). Without it, CSS                                                                           | CSS blur and grain. Fallback opacity 0.8 to 0.96                                                                                              |
 | `fluent-mica/base`, `alt`                                  | An opaque tint of the surface, no blur                                                                                                                           | None on the face. Mica is the window's own backdrop, set once by the app (`<Window backdrop>`, or `"window"` in `nsh.json`)                                   | Nothing to pay: the fill is the role's background at `tintAlpha` (0.8 to 0.95)                                                                |
@@ -192,12 +191,12 @@ An app can lay one of ten built-in looks over a role's surface with `ThemedSurfa
 </ThemedSurface>
 ```
 
-| Preset                                | Class                         | What it is                                                                                                                        |
-| ------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `clear`, `frosted`, `liquid`, `satin` | translucent, follows the mode | White glass: a faint wash with a lit edge, a frosted pane, a pane with three inner lights, a cream satin (dark ink in both modes) |
-| `smoked`, `amber`                     | translucent, fixed            | A dark tint and a warm tint, each with its own ink                                                                                |
-| `pearl`, `obsidian`                   | translucent, fixed            | A light and a dark gradient pane, each with its own ink                                                                           |
-| `chrome-metal`, `aluminium`           | metal, opaque                 | Banded chrome and brushed aluminium: gradient layers, no blur                                                                     |
+| Preset                                | Class                         | What it is                                                                                                                       |
+| ------------------------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `clear`, `frosted`, `liquid`, `satin` | translucent, follows the mode | White glass: a soft wash with a lit edge, a frosted pane, a pane with three inner lights, a cream satin (dark ink in both modes) |
+| `smoked`, `amber`                     | translucent, fixed            | A dark tint and a warm tint, each with its own ink                                                                               |
+| `pearl`, `obsidian`                   | translucent, fixed            | A light and a dark gradient pane, each with its own ink                                                                          |
+| `chrome-metal`, `aluminium`           | metal, opaque                 | Banded chrome and brushed aluminium: gradient layers, no blur                                                                    |
 
 A preset that follows the mode states a value per appearance: its light fill is the same white a little stronger, because a white wash does nothing on a light page at the dark value. A fixed preset states its own `ink` and ignores the mode; read it from `surface(role, { material }).ink`. The blur of a decorative preset is exactly its radius, untinted (`backdrop.exact`), so a clear pane stays clear on macOS and iOS instead of turning into the system's grey blur material. On macOS, NSH draws that exact blur heavier than the same radius in CSS (measured at about 1.5 to 2.5 times at 2x), so `clear` (2) and `liquid` (4) soften a backdrop more than their points suggest. It is how NSH's plain blur renders, not a compiler value; pick a smaller radius if you want the CSS look there.
 

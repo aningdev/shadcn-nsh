@@ -124,7 +124,7 @@ export function Tape(props: { market: Market; stock: Stock }) {
               }
               cx.font = "12px system-ui";
               cx.textAlign = "left";
-              cx.fillStyle = colors.faint;
+              cx.fillStyle = colors.mutedForeground;
               cx.fillText(time(t.t), 8, y);
               cx.fillStyle = color;
               cx.beginPath();
@@ -176,7 +176,7 @@ function TerminalTape(props: { stock: Stock; trades: Trade[] }) {
                 style={{
                   width: 8 * TERMINAL_COLUMN,
                   fontSize: 12,
-                  color: colors.faint,
+                  color: colors.mutedForeground,
                   fontVariant: ["tabular-nums"],
                 }}
               >
@@ -233,7 +233,9 @@ function FlowRow(props: {
       >
         <Text style={{ flex: 1, fontSize: 13, color: colors.foreground }}>
           {props.label}
-          <Text style={{ fontSize: 12, color: colors.faint, fontVariant: ["tabular-nums"] }}>
+          <Text
+            style={{ fontSize: 12, color: colors.mutedForeground, fontVariant: ["tabular-nums"] }}
+          >
             {" "}
             {props.note}
           </Text>
@@ -241,7 +243,11 @@ function FlowRow(props: {
         <Text style={{ fontSize: 12, fontVariant: ["tabular-nums"], color: colors.destructive }}>
           {compact(props.sell())}
         </Text>
-        <Text style={{ fontSize: 12, fontVariant: ["tabular-nums"], color: colors.faint }}>/</Text>
+        <Text
+          style={{ fontSize: 12, fontVariant: ["tabular-nums"], color: colors.mutedForeground }}
+        >
+          /
+        </Text>
         <Text style={{ fontSize: 12, fontVariant: ["tabular-nums"], color: colors.success }}>
           {compact(props.buy())}
         </Text>

@@ -61,7 +61,7 @@ function NoteCard(props: {
       ? colors.destructive
       : props.saved() === "saved"
         ? colors.success
-        : colors.faint;
+        : colors.mutedForeground;
   return (
     <Card title="Note" subtitle="Saved as you type, back when the demo opens again">
       <Input
@@ -77,7 +77,9 @@ function NoteCard(props: {
           <Icon icon={Check} size={14} tint={colors.success} />
         </If>
         <Text style={{ flex: 1, fontSize: 12, color: hintTint() }}>{hint()}</Text>
-        <Text style={{ fontSize: 12, color: colors.faint, fontVariant: ["tabular-nums"] }}>
+        <Text
+          style={{ fontSize: 12, color: colors.mutedForeground, fontVariant: ["tabular-nums"] }}
+        >
           {count(props.note().length, "char")}
         </Text>
       </View>

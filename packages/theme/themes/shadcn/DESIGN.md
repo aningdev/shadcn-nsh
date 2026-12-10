@@ -14,7 +14,6 @@ colors:
     surface: "#f5f5f5"
     foreground: "#0a0a0a"
     muted-foreground: "#737373"
-    faint: "#a1a1a1"
     primary: "#171717"
     primary-foreground: "#fafafa"
     secondary: "#f5f5f5"
@@ -49,7 +48,6 @@ colors:
     surface: "#262626"
     foreground: "#fafafa"
     muted-foreground: "#a1a1a1"
-    faint: "#a1a1a1"
     primary: "#e5e5e5"
     primary-foreground: "#171717"
     secondary: "#262626"
@@ -221,7 +219,6 @@ shadcn/ui's neutral palette paired with flat surfaces (`press.scale: 1`) and Tai
 - **`surface`**: light `#f5f5f5`, dark `#262626`
 - **`foreground`**: light `#0a0a0a`, dark `#fafafa`
 - **`muted-foreground`**: light `#737373`, dark `#a1a1a1`
-- **`faint`**: light `#a1a1a1`, dark `#a1a1a1`
 - **`primary`**: light `#171717`, dark `#e5e5e5`
 - **`primary-foreground`**: light `#fafafa`, dark `#171717`
 - **`secondary`**: light `#f5f5f5`, dark `#262626`

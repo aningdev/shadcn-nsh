@@ -45,7 +45,7 @@ function strength(value: string): number {
  */
 function Strength(props: { value: string }) {
   const score = () => strength(props.value);
-  const tone = () => [ui().faint, ui().danger, ui().warn, ui().info, ui().up][score()];
+  const tone = () => [ui().muted, ui().danger, ui().warn, ui().info, ui().up][score()];
   return (
     <View style={{ gap: 8, paddingTop: 2 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
@@ -89,7 +89,7 @@ function Strength(props: { value: string }) {
                         width: 4,
                         height: 4,
                         borderRadius: 2,
-                        backgroundColor: ui().faint,
+                        backgroundColor: ui().muted,
                         marginHorizontal: 4,
                       }}
                     />

@@ -131,7 +131,7 @@ export function Api(props: { label: string; api: string }) {
           textAlign: "right",
           fontSize: density.note,
           fontFamily: font.mono,
-          color: colors.faint,
+          color: colors.mutedForeground,
         }}
       >
         {props.api}

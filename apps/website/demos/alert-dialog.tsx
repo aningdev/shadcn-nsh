@@ -115,7 +115,7 @@ function App() {
                 {answer()}
               </Text>
             </Panel>
-            <Text style={{ color: ui().faint, fontSize: 12 }}>{hint}</Text>
+            <Text style={{ color: ui().muted, fontSize: 12 }}>{hint}</Text>
           </>
         }
       >

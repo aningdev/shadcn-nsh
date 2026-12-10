@@ -104,7 +104,7 @@ function App() {
           </CardContent>
           <CardFooter>
             <Button variant="secondary">View all</Button>
-            <Text style={{ fontSize: density.note, color: ui().faint }}>Updated 2 hours ago</Text>
+            <Text style={{ fontSize: density.note, color: ui().muted }}>Updated 2 hours ago</Text>
           </CardFooter>
         </Card>
 

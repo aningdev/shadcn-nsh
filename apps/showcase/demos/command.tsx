@@ -325,15 +325,15 @@ function Palette() {
                     alignItems: "center",
                   }}
                 >
-                  <Text style={{ fontSize: 11, color: colors.faint }}>↑↓ to move</Text>
-                  <Text style={{ fontSize: 11, color: colors.faint }}>↩ to run</Text>
-                  <Text style={{ fontSize: 11, color: colors.faint }}>esc to close</Text>
+                  <Text style={{ fontSize: 11, color: colors.mutedForeground }}>↑↓ to move</Text>
+                  <Text style={{ fontSize: 11, color: colors.mutedForeground }}>↩ to run</Text>
+                  <Text style={{ fontSize: 11, color: colors.mutedForeground }}>esc to close</Text>
                   <Text
                     style={{
                       flex: 1,
                       textAlign: "right",
                       fontSize: 11,
-                      color: colors.faint,
+                      color: colors.mutedForeground,
                       numberOfLines: 1,
                     }}
                   >

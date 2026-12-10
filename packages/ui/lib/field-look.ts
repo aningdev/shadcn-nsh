@@ -257,7 +257,7 @@ export function fieldLook(o?: FieldLookOptions) {
     const field = fieldDrawn(control("field"));
     const { hoverFace } = field;
     if (hoverFace && read(o?.hasKeys)) return undefined;
-    const edge = fieldHasUniformEdge(field) ? { borderColor: colors.faint } : undefined;
+    const edge = fieldHasUniformEdge(field) ? { borderColor: colors.mutedForeground } : undefined;
     if (!hoverFace) return edge;
     return { backgroundColor: hoverFace, ...edge };
   };

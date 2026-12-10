@@ -151,7 +151,7 @@ export function Depth(props: { market: Market; stock: Stock }) {
             cx.stroke();
             cx.setLineDash([]);
             cx.font = "11px system-ui";
-            cx.fillStyle = colors.faint;
+            cx.fillStyle = colors.mutedForeground;
             cx.textBaseline = "top";
             cx.textAlign = "left";
             cx.fillText(price(lo, props.stock), 0, pad.top + h + 5);
@@ -210,7 +210,7 @@ function LevelRow(props: {
         style={{
           width: LEVEL_WIDTH,
           fontSize: 12,
-          color: colors.faint,
+          color: colors.mutedForeground,
           fontVariant: ["tabular-nums"],
         }}
       >
@@ -244,7 +244,7 @@ function LevelRow(props: {
           paddingRight: terminal ? 0 : 6,
           textAlign: "right",
           fontSize: 12,
-          color: colors.faint,
+          color: colors.mutedForeground,
           fontVariant: ["tabular-nums"],
         }}
       >
@@ -343,7 +343,9 @@ export function OrderBook(props: { market: Market; stock: Stock }) {
           >
             BID {(share() * 100).toFixed(0)}%
           </Text>
-          <Text style={{ fontSize: 12, color: colors.faint, fontVariant: ["tabular-nums"] }}>
+          <Text
+            style={{ fontSize: 12, color: colors.mutedForeground, fontVariant: ["tabular-nums"] }}
+          >
             spread {price(spread(), props.stock)}
           </Text>
           <Text

@@ -719,7 +719,7 @@ function Banners(props: { log: (text: string) => void }) {
             <Text
               style={{
                 fontSize: size.caption,
-                color: colors.faint,
+                color: colors.mutedForeground,
                 fontVariant: ["tabular-nums"],
               }}
             >{`${shown() + 1} / ${BANNERS.length}`}</Text>

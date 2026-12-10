@@ -253,7 +253,7 @@ export function OptionRow(props: {
       </View>
       <If when={props.note}>
         <Text
-          class="text-faint"
+          class="text-muted-foreground"
           style={{
             fontSize: font.size("detail"),
             fontVariant: ["tabular-nums"],

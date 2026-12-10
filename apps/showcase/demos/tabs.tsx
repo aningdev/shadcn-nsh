@@ -236,11 +236,17 @@ function Project(props: { log: (text: string) => void }) {
           <Each of={shown().rows}>
             {(r, i) => (
               <View style={plainRow({ first: i() === 0, dense: true })}>
-                <Icon icon={shown().icon} size={12} tint={colors.faint} />
+                <Icon icon={shown().icon} size={12} tint={colors.mutedForeground} />
                 <Text style={{ flex: 1, numberOfLines: 1, fontSize: 13, color: colors.foreground }}>
                   {r()[0]}
                 </Text>
-                <Text style={{ fontSize: 12, color: colors.faint, fontVariant: ["tabular-nums"] }}>
+                <Text
+                  style={{
+                    fontSize: 12,
+                    color: colors.mutedForeground,
+                    fontVariant: ["tabular-nums"],
+                  }}
+                >
                   {r()[1]}
                 </Text>
               </View>

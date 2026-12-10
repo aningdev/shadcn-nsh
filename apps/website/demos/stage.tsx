@@ -234,7 +234,7 @@ export function Panel(props: {
 }
 
 /** An event log, newest first: the newest line in the text color, older
- * ones faint. Beside a stage it takes the inspector's free height. */
+ * ones quiet. Beside a stage it takes the inspector's free height. */
 export function Log(props: { title: string; lines: string[]; minHeight?: number; grow?: boolean }) {
   return Panel({
     get title() {
@@ -252,7 +252,7 @@ export function Log(props: { title: string; lines: string[]; minHeight?: number;
           {(line, i) =>
             __Text({
               get style() {
-                return { fontSize: 12, color: i() === 0 ? ui().text : ui().faint };
+                return { fontSize: 12, color: i() === 0 ? ui().text : ui().muted };
               },
               get children() {
                 return line();
@@ -323,7 +323,6 @@ export const ui = () => ({
   page: colors.background,
   text: colors.foreground,
   muted: colors.mutedForeground,
-  faint: colors.faint,
   border: colors.border,
   line: colors.line,
   accent: colors.brand,

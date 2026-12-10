@@ -109,7 +109,7 @@ function EditorPane(props: { panel: string }) {
                   textAlign: "right",
                   fontFamily: font.mono,
                   fontSize: 12,
-                  color: colors.faint,
+                  color: colors.mutedForeground,
                   fontVariant: ["tabular-nums"],
                 }}
               >
@@ -170,7 +170,7 @@ function Panel(props: { panel: string }) {
                     width: 6,
                     height: 6,
                     borderRadius: 3,
-                    backgroundColor: file().folder ? colors.brand : colors.faint,
+                    backgroundColor: file().folder ? colors.brand : colors.mutedForeground,
                   }}
                 />
                 <Text style={{ fontFamily: font.mono, fontSize: 12, color: colors.foreground }}>

@@ -293,7 +293,7 @@ function App() {
                   <Text
                     style={{
                       fontSize: 9,
-                      color: blockOpen() ? ui().text : ui().faint,
+                      color: blockOpen() ? ui().text : ui().muted,
                     }}
                   >
                     {blockOpen() ? "▴" : "▾"}
@@ -437,7 +437,7 @@ function App() {
                       <Text
                         style={{
                           fontSize: 9,
-                          color: overflowBlockOpen() ? ui().text : ui().faint,
+                          color: overflowBlockOpen() ? ui().text : ui().muted,
                         }}
                       >
                         {overflowBlockOpen() ? "▴" : "▾"}

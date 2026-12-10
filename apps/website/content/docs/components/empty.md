@@ -90,7 +90,7 @@ Empty
 ```tsx
 <EmptyHeader>
   <EmptyMedia>
-    <Icon icon={Search} size={32} tint={colors.faint} />
+    <Icon icon={Search} size={32} tint={colors.mutedForeground} />
   </EmptyMedia>
   <EmptyTitle>Nothing matched that search</EmptyTitle>
   <EmptyDescription>Try a shorter word, or clear the filters.</EmptyDescription>

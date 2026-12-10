@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Breaking
+
+- **`faint` is gone: a quiet text is `muted-foreground`.** The palette had two quiet inks, and `faint` was the quieter of the two on every surface; NSH's own theme has one, so a theme now states 20 palette keys and emits 33 colour roles per appearance. Every place that reached for `faint` takes `muted-foreground`: quiet text (a caption, a unit, a count, a timestamp, a menu's group title, shortcut or note, a chart's axis label, a quiet or disabled link), quiet lines and edges (a hairline, a divider, a field's hover edge, an unlit choice's edge, an open combobox's edge), quiet glyphs (an icon, a sort indicator, a status dot with no tone) and quiet decoration (a link's underline, a struck line). `colors.faint` is `colors.mutedForeground`, and the `text-faint` class is `text-muted-foreground`; a `theme.json` that still states `faint` ignores the line, so delete it. The merge leaves one quiet level: what sat a step below `muted-foreground` now reads at it, and a hairline, a shortcut or a chart label is stronger than it was.
+
 ### Added
 
 - **A list's highlight edge is readable on its own.** `control("list").edgeClass` is the theme's `list.item.edge` as a border class with no state prefix (`null` where the theme draws no edge), for a component that composes its own variant around it, as a calendar day's `group-focus-visible:` does.

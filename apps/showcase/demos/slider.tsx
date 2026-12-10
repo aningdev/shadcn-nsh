@@ -178,10 +178,10 @@ export function SliderDemo() {
               }
             />
             <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-              <Text style={{ fontSize: controlSize.detail, color: colors.faint }}>
+              <Text style={{ fontSize: controlSize.detail, color: colors.mutedForeground }}>
                 Minimum price
               </Text>
-              <Text style={{ fontSize: controlSize.detail, color: colors.faint }}>
+              <Text style={{ fontSize: controlSize.detail, color: colors.mutedForeground }}>
                 Maximum price
               </Text>
             </View>

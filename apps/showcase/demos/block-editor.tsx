@@ -1830,7 +1830,7 @@ export function BlockEditorDemo() {
                 justifyContent: "center",
               }}
             >
-              <LucideIcon name="plus" size={16} tint={colors.faint} />
+              <LucideIcon name="plus" size={16} tint={colors.mutedForeground} />
             </Button>
             <View
               role="button"
@@ -1847,7 +1847,7 @@ export function BlockEditorDemo() {
               }}
               {...grip(h)}
             >
-              <LucideIcon name="grip-vertical" size={16} tint={colors.faint} />
+              <LucideIcon name="grip-vertical" size={16} tint={colors.mutedForeground} />
             </View>
           </View>
         </PopIn>

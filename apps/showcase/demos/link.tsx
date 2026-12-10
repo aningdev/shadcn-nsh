@@ -134,7 +134,9 @@ function Navigation() {
         </Each>
       </View>
       <View style={{ gap: 4, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.line }}>
-        <Text style={{ fontSize: 12, color: colors.faint, fontFamily: font.mono }}>{route()}</Text>
+        <Text style={{ fontSize: 12, color: colors.mutedForeground, fontFamily: font.mono }}>
+          {route()}
+        </Text>
         <Text style={{ fontSize: 15, color: colors.foreground }}>{page().body}</Text>
       </View>
     </Card>
@@ -210,7 +212,7 @@ function Footer() {
                 style={{
                   fontSize: 12,
                   fontWeight: "600",
-                  color: colors.faint,
+                  color: colors.mutedForeground,
                   letterSpacing: 0.4,
                 }}
               >

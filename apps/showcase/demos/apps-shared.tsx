@@ -64,6 +64,6 @@ export const backdrop = (): ViewStyle => ({ backgroundColor: alpha(colors.backgr
 export const capLabel = (): TextStyle => ({
   fontSize: 11,
   fontWeight: "600",
-  color: colors.faint,
+  color: colors.mutedForeground,
   letterSpacing: 0.6,
 });

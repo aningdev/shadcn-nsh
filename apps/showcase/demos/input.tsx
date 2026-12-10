@@ -173,7 +173,9 @@ function Pair(props: { children: JSX.Element }) {
 /** A password's strength: four segments that fill in turn, its word, and the rules ticking as met. */
 function Strength(props: { password: string }) {
   const score = computed(() => strength(props.password));
-  const tone = computed(() => (score() ? toneColor(strengthTones[score()]) : colors.faint));
+  const tone = computed(() =>
+    score() ? toneColor(strengthTones[score()]) : colors.mutedForeground,
+  );
   return (
     <View style={{ gap: 8 }}>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
@@ -220,7 +222,7 @@ function Strength(props: { password: string }) {
                         width: 4,
                         height: 4,
                         borderRadius: 2,
-                        backgroundColor: colors.faint,
+                        backgroundColor: colors.mutedForeground,
                       }}
                     />
                   )}
@@ -387,7 +389,7 @@ export function InputDemo() {
               <InputGroup>
                 <InputGroupAddon align="inline-start">
                   <InputGroupText>
-                    <Icon icon={Mail} size={14} tint={colors.faint} />
+                    <Icon icon={Mail} size={14} tint={colors.mutedForeground} />
                   </InputGroupText>
                 </InputGroupAddon>
                 <InputGroupInput
@@ -410,7 +412,7 @@ export function InputDemo() {
                 <InputGroup>
                   <InputGroupAddon align="inline-start">
                     <InputGroupText>
-                      <Icon icon={Lock} size={14} tint={colors.faint} />
+                      <Icon icon={Lock} size={14} tint={colors.mutedForeground} />
                     </InputGroupText>
                   </InputGroupAddon>
                   <InputGroupInput
@@ -541,7 +543,7 @@ export function InputDemo() {
         <InputGroup>
           <InputGroupAddon align="inline-start">
             <InputGroupText>
-              <Icon icon={Search} size={14} tint={colors.faint} />
+              <Icon icon={Search} size={14} tint={colors.mutedForeground} />
             </InputGroupText>
           </InputGroupAddon>
           <InputGroupInput
@@ -601,7 +603,7 @@ export function InputDemo() {
                     <Text
                       style={{
                         fontSize: 12,
-                        color: colors.faint,
+                        color: colors.mutedForeground,
                         fontVariant: ["tabular-nums"],
                       }}
                     >
@@ -728,7 +730,7 @@ export function InputDemo() {
                 </Each>
               }
             >
-              <Text style={{ fontSize: controlSize.detail, color: colors.faint }}>
+              <Text style={{ fontSize: controlSize.detail, color: colors.mutedForeground }}>
                 Keys you press show here
               </Text>
             </If>

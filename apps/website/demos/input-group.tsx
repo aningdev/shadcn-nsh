@@ -219,7 +219,7 @@ function App() {
               />
               <InputGroupAddon align="inline-end">
                 <If when={pending()}>
-                  <Spinner diameter={desktop ? 12 : 15} tint={ui().faint} />
+                  <Spinner diameter={desktop ? 12 : 15} tint={ui().muted} />
                 </If>
                 <If when={query().length > 0}>
                   <InputGroupButton
@@ -236,7 +236,7 @@ function App() {
               when={settled().trim().length > 0}
               else={
                 <Text
-                  style={{ fontSize: 12, color: ui().faint }}
+                  style={{ fontSize: 12, color: ui().muted }}
                 >{`Try “lon”, “tok” or “ber”.`}</Text>
               }
             >
@@ -273,17 +273,17 @@ function App() {
                               paddingVertical: 8,
                             }}
                           >
-                            <Icon icon={MapPin} size={14} tint={ui().faint} />
+                            <Icon icon={MapPin} size={14} tint={ui().muted} />
                             <Text style={{ flex: 1, minWidth: 0, fontSize: 13, color: ui().text }}>
                               {before}
                               <Text style={{ fontWeight: "700", color: ui().accent }}>{hit}</Text>
                               {after}
-                              <Text style={{ color: ui().faint }}>{` · ${city().country}`}</Text>
+                              <Text style={{ color: ui().muted }}>{` · ${city().country}`}</Text>
                             </Text>
                             <Text
                               style={{
                                 fontSize: 12,
-                                color: ui().faint,
+                                color: ui().muted,
                                 fontVariant: ["tabular-nums"],
                               }}
                             >
@@ -392,7 +392,7 @@ function App() {
                   </PopoverContent>
                 </Popover>
                 <View style={{ flex: 1 }} />
-                <Text style={{ flexShrink: 1, minWidth: 0, fontSize: 11, color: ui().faint }}>
+                <Text style={{ flexShrink: 1, minWidth: 0, fontSize: 11, color: ui().muted }}>
                   {desktop
                     ? "Return sends · Shift-Return breaks the line"
                     : "Return breaks the line"}
@@ -586,7 +586,7 @@ function App() {
           <InputGroup>
             <InputGroupInput value="Quarterly report" accessibilityLabel="Title, saving" readOnly />
             <InputGroupAddon align="inline-end">
-              <Spinner diameter={desktop ? 12 : 15} tint={ui().faint} />
+              <Spinner diameter={desktop ? 12 : 15} tint={ui().muted} />
               <InputGroupText>Saving…</InputGroupText>
             </InputGroupAddon>
           </InputGroup>

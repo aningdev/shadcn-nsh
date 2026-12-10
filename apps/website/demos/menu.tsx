@@ -71,7 +71,7 @@ function App() {
               <View style={{ gap: 2 }}>
                 <Each of={reasons()} key="index">
                   {(line, i) => (
-                    <Text style={{ fontSize: 12, color: i() === 0 ? ui().text : ui().faint }}>
+                    <Text style={{ fontSize: 12, color: i() === 0 ? ui().text : ui().muted }}>
                       {line()}
                     </Text>
                   )}
@@ -176,7 +176,7 @@ function App() {
                 borderRadius: 14,
                 borderWidth: 2,
                 borderStyle: "dashed",
-                borderColor: ui().faint,
+                borderColor: ui().muted,
                 alignItems: "center",
                 justifyContent: "center",
                 gap: 4,

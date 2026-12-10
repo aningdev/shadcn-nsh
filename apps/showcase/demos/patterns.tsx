@@ -137,7 +137,7 @@ function Tile(props: { title: string; note: string; children?: JSX.Element }) {
     >
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={{ fontSize: 15, color: colors.foreground }}>{props.title}</Text>
-        <Text style={{ fontSize: 12, color: colors.faint, fontFamily: font.mono }}>
+        <Text style={{ fontSize: 12, color: colors.mutedForeground, fontFamily: font.mono }}>
           {props.note}
         </Text>
       </View>
@@ -602,7 +602,7 @@ function PlatformInfo() {
       </View>
       <Text
         ref={(node) => target.set(node)}
-        style={{ fontSize: 13, lineHeight: 18, color: colors.faint }}
+        style={{ fontSize: 13, lineHeight: 18, color: colors.mutedForeground }}
       >
         With VoiceOver or TalkBack on, the buttons above speak and move the reader here.
       </Text>

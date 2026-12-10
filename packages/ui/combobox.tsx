@@ -755,7 +755,7 @@ interface ComboboxLookOptions {
   /** Layout over the look, or a function reading it. */
   style?: Live<ViewStyle>;
   /** The placeholder sums up the chosen values (`"Layout, iOS"`, `"2
-   * people"`): drawn in the text color, as a value, rather than faint as
+   * people"`): drawn in the text color, as a value, rather than quiet as
    * an empty field's prompt. */
   filled?: Live<boolean>;
   /** The field currently renders chips at its start (`ComboboxChips`): slightly tighter start padding so chips balance inside the frame. */
@@ -800,7 +800,7 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
     const edge = read(o?.invalid)
       ? { borderColor: colors.destructive }
       : fieldHasUniformEdge(field)
-        ? { borderColor: colors.faint }
+        ? { borderColor: colors.mutedForeground }
         : undefined;
     return face ? { ...face, ...edge } : edge;
   };
@@ -808,7 +808,10 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
     get class(): string {
       // A terminal draws the field's edge as a class already (`wellEdgeClasses`) and the rest in style.
       if (terminal)
-        return wellEdgeClasses({ rest: read(open) ? "border-faint" : "border-input", hover: true });
+        return wellEdgeClasses({
+          rest: read(open) ? "border-muted-foreground" : "border-input",
+          hover: true,
+        });
       return [
         splitLook(comboboxFrame(open, o)).class,
         splitLook(hover(), "hover").class,
@@ -905,7 +908,7 @@ function comboboxFrame(open: Live<boolean>, o?: ComboboxLookOptions): ViewStyle 
             ...(field.face ? { backgroundColor: field.face } : {}),
             ...insetShade(),
             ...(read(open) && !read(o?.invalid) && fieldHasUniformEdge(field)
-              ? { borderColor: colors.faint }
+              ? { borderColor: colors.mutedForeground }
               : read(o?.invalid)
                 ? { borderColor: colors.destructive }
                 : fieldRestEdge(field, field.shadow)),

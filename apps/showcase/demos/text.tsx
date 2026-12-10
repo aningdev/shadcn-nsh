@@ -41,7 +41,7 @@ function Specimen(props: { label: string; code?: string; first?: boolean; childr
             style={{
               numberOfLines: 1,
               fontSize: 12,
-              color: colors.faint,
+              color: colors.mutedForeground,
               fontFamily: font.mono,
             }}
           >

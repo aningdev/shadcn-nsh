@@ -214,7 +214,7 @@ function Live() {
                 width: 6,
                 height: 6,
                 borderRadius: 3,
-                backgroundColor: running() ? toneColor("success") : colors.faint,
+                backgroundColor: running() ? toneColor("success") : colors.mutedForeground,
               }}
             />
           </View>
@@ -223,7 +223,7 @@ function Live() {
               fontSize: 10,
               fontFamily: font.mono,
               letterSpacing: 0.8,
-              color: colors.faint,
+              color: colors.mutedForeground,
             }}
           >
             {running() ? "LIVE" : "PAUSED"}
@@ -1054,7 +1054,7 @@ function Capacity() {
                 fontSize: 10,
                 fontFamily: font.mono,
                 letterSpacing: 0.8,
-                color: colors.faint,
+                color: colors.mutedForeground,
               }}
             >
               AVG LOAD
@@ -1257,7 +1257,7 @@ function Revenue() {
                 fontSize: 10,
                 fontFamily: font.mono,
                 letterSpacing: 0.8,
-                color: colors.faint,
+                color: colors.mutedForeground,
               }}
             >
               {(shown()?.name ?? "Total").toUpperCase()}
@@ -1387,7 +1387,7 @@ const AXIS = 28;
 /**
  * Sales per month as bars in bands, side by side or stacked, growing in
  * one after another, a value over each (the total over a stack), the month
- * under the pointer a faint band over its bars while the others fade.
+ * under the pointer a soft band over its bars while the others fade.
  */
 function Sales() {
   const mode = signal<"grouped" | "stacked">("grouped");
@@ -1453,7 +1453,7 @@ function Sales() {
                 ? undefined
                 : `${shown().month}, ${shown().online}k online, ${shown().store}k in store`,
           }}
-          // The band of the month under the pointer: a faint tint over it.
+          // The band of the month under the pointer: a soft tint over it.
           crossLine="band"
           onHoverChange={({ index }) => hover.set(index)}
           focusVisibleStyle={feedback.focusRing({ offset: 4 })}
@@ -2082,7 +2082,8 @@ function Funnel() {
                     ...axis(),
                     fontSize: 10,
                     paddingRight: 6,
-                    color: leak().name === name() ? toneColor("destructive") : colors.faint,
+                    color:
+                      leak().name === name() ? toneColor("destructive") : colors.mutedForeground,
                     ...dim(k() + 1),
                   }}
                 >
@@ -2262,7 +2263,7 @@ function Candles() {
     </If>
   );
   const ohlc = (label: string, v: number) => (
-    <Text style={{ ...axis(), color: colors.faint }}>
+    <Text style={{ ...axis(), color: colors.mutedForeground }}>
       {`${label} `}
       <Text style={{ color: colors.foreground }}>{fixed(v)}</Text>
     </Text>
@@ -2312,7 +2313,7 @@ function Candles() {
           {ohlc("H", shown().high)}
           {ohlc("L", shown().low)}
           {ohlc("C", shown().close)}
-          <Text style={{ ...axis(), color: colors.faint }}>
+          <Text style={{ ...axis(), color: colors.mutedForeground }}>
             {"VOL "}
             <Text style={{ color: colors.foreground }}>{`${fixed(shown().volume, 1)}M`}</Text>
           </Text>
@@ -2711,7 +2712,7 @@ function RiskReturn() {
   // On the card's color, so the grid and the index's lines pass under the words.
   const corner = {
     ...axis(),
-    color: colors.faint,
+    color: colors.mutedForeground,
     paddingHorizontal: 6,
     paddingVertical: 4,
     backgroundColor: colors.card,
@@ -2753,7 +2754,7 @@ function RiskReturn() {
                 )}% mean vol`}
           </Text>
         </View>
-        <Text style={{ fontSize: 12, color: colors.faint, fontVariant: "tabular-nums" }}>
+        <Text style={{ fontSize: 12, color: colors.mutedForeground, fontVariant: "tabular-nums" }}>
           {shown()
             ? shown()!.sector
               ? `${shown()!.sector} · ${capOf(shown()!.cap!)} market cap`
@@ -2779,7 +2780,14 @@ function RiskReturn() {
         onLayout={({ bounds }) => plotWidth.set(bounds.size.width)}
       >
         {/* The y axis' title, over its ticks on the right. */}
-        <Text style={{ ...axis(), color: colors.faint, alignSelf: "flex-end", marginBottom: 6 }}>
+        <Text
+          style={{
+            ...axis(),
+            color: colors.mutedForeground,
+            alignSelf: "flex-end",
+            marginBottom: 6,
+          }}
+        >
           Return, annualized ↑
         </Text>
         <Plot
@@ -2873,7 +2881,7 @@ function RiskReturn() {
         <Text
           style={{
             ...axis(),
-            color: colors.faint,
+            color: colors.mutedForeground,
             alignSelf: "flex-end",
             marginRight: AXIS + 8,
             marginTop: 2,
@@ -3050,7 +3058,7 @@ function Targets() {
               : "median upside to the mean target"}
           </Text>
         </View>
-        <Text style={{ fontSize: 12, color: colors.faint, fontVariant: "tabular-nums" }}>
+        <Text style={{ fontSize: 12, color: colors.mutedForeground, fontVariant: "tabular-nums" }}>
           {shown()
             ? `${dollars(shown()!.price * (1 + shown()!.lowUp / 100))} – ${dollars(shown()!.price * (1 + shown()!.highUp / 100))} · revised ${pct(shown()!.revised)} in 3 months`
             : `${raised()} of ${rows().length} raised in the last 3 months`}
@@ -3277,7 +3285,7 @@ const AXIS_TITLE = () => ({
   fontSize: 10,
   fontFamily: font.mono,
   letterSpacing: 0.8,
-  color: colors.faint,
+  color: colors.mutedForeground,
 });
 const DUAL_UPDATE = { duration: 600, easing: "easeInOut" } as const;
 
@@ -3818,7 +3826,7 @@ function Factors() {
                       fontSize: 10.5,
                       fontFamily: font.mono,
                       textAlign: sin > 0.01 ? "left" : sin < -0.01 ? "right" : "center",
-                      color: hover() === i() ? chart.chart1 : colors.faint,
+                      color: hover() === i() ? chart.chart1 : colors.mutedForeground,
                     }}
                   >
                     {factor.name}
@@ -4036,7 +4044,7 @@ function Correlation() {
             {shown() ? kinship(shown()!) : `mean of the ${pairs().length} pairs`}
           </Text>
         </View>
-        <Text style={{ fontSize: 12, color: colors.faint }}>
+        <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
           {shown()
             ? `Daily returns over ${lookback() === "1Y" ? "a year" : "three years"}`
             : "The lower, the more each holding diversifies the rest"}
@@ -4471,7 +4479,7 @@ function Activity() {
               : "trades a day"}
           </Text>
         </View>
-        <Text style={{ fontSize: 12, color: colors.faint }}>
+        <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
           {market() === "HK"
             ? "9:30 to 16:00, closed 12:00 to 13:00 for lunch"
             : "9:30 to 16:00, one session"}
@@ -5297,7 +5305,7 @@ function Watchlist() {
                 >
                   {w().symbol}
                 </Text>
-                <Text style={{ fontSize: 11.5, color: colors.faint, numberOfLines: 1 }}>
+                <Text style={{ fontSize: 11.5, color: colors.mutedForeground, numberOfLines: 1 }}>
                   {w().name}
                 </Text>
               </View>

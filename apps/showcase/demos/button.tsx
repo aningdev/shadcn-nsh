@@ -380,7 +380,9 @@ function Split(props: Ctx) {
                       <Text style={{ fontSize: font.size("body"), color: colors.foreground }}>
                         {s().label}
                       </Text>
-                      <Text style={{ fontSize: font.size("detail"), color: colors.faint }}>
+                      <Text
+                        style={{ fontSize: font.size("detail"), color: colors.mutedForeground }}
+                      >
                         {s().note}
                       </Text>
                     </View>
@@ -525,7 +527,7 @@ function Icons(props: Ctx) {
           <Text
             style={{
               fontSize: pointer ? 12 : 13,
-              color: colors.faint,
+              color: colors.mutedForeground,
               fontVariant: ["tabular-nums"],
             }}
           >
@@ -820,7 +822,7 @@ function Disabled(props: Ctx) {
         </Button>
         <If when={reason()}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-            <Icon icon={Lock} size={pointer ? 12 : 14} tint={colors.faint} />
+            <Icon icon={Lock} size={pointer ? 12 : 14} tint={colors.mutedForeground} />
             <Text style={{ fontSize: pointer ? 12 : 13, color: colors.mutedForeground }}>
               {reason()}
             </Text>

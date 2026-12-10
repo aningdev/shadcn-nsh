@@ -424,7 +424,7 @@ const traceLook: TraceLook = {
     };
   },
   get descriptionClass(): string {
-    return "text-faint";
+    return "text-muted-foreground";
   },
   get collapsible(): ViewStyle {
     return { flexDirection: "column", alignItems: "stretch", minWidth: 0, width: "100%" };

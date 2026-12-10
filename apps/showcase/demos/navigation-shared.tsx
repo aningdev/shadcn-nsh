@@ -46,7 +46,9 @@ export function CaptionRow(props: { label: string; note?: string }) {
     <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8 }}>
       <Text style={{ flex: 1, fontSize: 13, color: colors.mutedForeground }}>{props.label}</Text>
       <If when={props.note}>
-        <Text style={{ fontSize: 12, color: colors.faint, fontVariant: ["tabular-nums"] }}>
+        <Text
+          style={{ fontSize: 12, color: colors.mutedForeground, fontVariant: ["tabular-nums"] }}
+        >
           {props.note}
         </Text>
       </If>

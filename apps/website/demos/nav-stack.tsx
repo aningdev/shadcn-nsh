@@ -105,7 +105,7 @@ function Row(props: {
       <ItemActions>
         <If when={props.trailing}>{props.trailing}</If>
         <If when={props.onPress && !props.trailing}>
-          <Icon icon={ChevronRight} size={16} tint={colors.faint} />
+          <Icon icon={ChevronRight} size={16} tint={colors.mutedForeground} />
         </If>
       </ItemActions>
     </Item>

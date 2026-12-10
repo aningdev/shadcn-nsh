@@ -268,7 +268,7 @@ interface ImageViewerLook {
   captionText(): { class: string; rest: TextStyle | undefined };
   /** The close button's place: the top end, under the safe area. */
   closeCorner(): ViewStyle;
-  /** The close button's chip: a faint `on-media` wash. */
+  /** The close button's chip: a soft `on-media` wash. */
   close(): { class: string; rest: ViewStyle | undefined };
   /** The close button's chip under the pointer. */
   closeHover(): ViewStyle;
