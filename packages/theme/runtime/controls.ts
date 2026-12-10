@@ -375,12 +375,18 @@ const RESOLVERS: ResolverMap = {
     const highlight = c.list.item.highlight;
     const bgCls = paintClass(highlight, "bg", "focus");
     const edge = c.list.item.edge;
-    const edgeCls = edge === "none" ? null : paintClass(edge, "border", "focus");
+    const edgeFill = edge === "none" ? null : paintClass(edge, "border");
+    const edgeCls = edgeFill === null ? null : `focus:${edgeFill}`;
     const hover = resolveColor(c.list.item.hover) ?? colors.accent;
     return {
       highlightClass: (withEdge = true) => (withEdge && edgeCls ? `${edgeCls} ` : "") + bgCls,
       selectedClass: paintClass(highlight, "bg", "selected"),
       fillClass: paintClass(highlight, "bg"),
+      /**
+       * The highlight's edge with no state prefix, for a component that composes its own variant
+       * around it (`group-focus-visible:` over a calendar day); `null` where the theme draws none.
+       */
+      edgeClass: edgeFill,
       hoverClass: paintClass(c.list.item.hover, "bg", "hover"),
       hover,
     };
@@ -556,6 +562,9 @@ export interface ResolvedControlMap {
      * state (a table's `rowSelected`): the app applies it where the row is selected.
      */
     readonly fillClass: string;
+    /** The highlight's edge with no state prefix, for a component that composes its own variant
+     * around it; `null` where the theme draws none. */
+    readonly edgeClass: string | null;
     /** Pointer-over wash (`list.item.hover`), defaulting to the accent token. */
     readonly hoverClass: string;
     /** The same wash as a color, for a row that paints it inline. */
