@@ -409,7 +409,10 @@ function hostLayoutClass(value: string | undefined): string | undefined {
 
 /**
  * A control's content, counter-scaled while the surface stretches so the label keeps its resting
- * size; where the stretch is off it is drawn bare, with no wrapper. The wrapper is transparent to
+ * size. The wrapper stays while the stretch is off (a theme with none, reduced motion), so a theme
+ * switch or a motion setting that turns the stretch on or off never moves the content to a new
+ * parent: a moved icon's canvas kept drawing at its old place, off the button's middle. Only the
+ * terminal, which never stretches, draws the content bare. The wrapper is transparent to
  * layout: it fills the host's content box and carries the host's own layout (`host`, the style
  * layers the host draws, and `hostClass`), so the children sit where they would with the stretch
  * off. `layout` is the row (or column) the label is laid out in where the host says nothing.
@@ -432,7 +435,7 @@ export function PressStretchContent(props: {
   const classes = () =>
     [props.layoutClass, hostLayoutClass(props.hostClass)].filter(Boolean).join(" ") || undefined;
   return (
-    <If when={props.stretch.on} else={content}>
+    <If when={!terminal} else={content}>
       <View
         class={classes()}
         style={[props.layout ?? null, hostLayout(props.host), props.stretch.contentStyle]}
