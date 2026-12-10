@@ -959,7 +959,7 @@ function SystemMenu(props: {
               borderRadius: 12,
               borderWidth: 1,
               borderColor: colors.border,
-              backgroundColor: isOpen(note) ? token("accent") : colors.surface,
+              backgroundColor: isOpen(note) ? token("accent") : colors.secondary,
             }}
           >
             <View

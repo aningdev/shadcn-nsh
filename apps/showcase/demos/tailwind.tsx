@@ -52,7 +52,7 @@ function Card(props: { icon: IconNode; title: string; subtitle: string; children
   return (
     <View class="border-border bg-card rounded-2xl border p-[5px] shadow-sm">
       <View class="flex-row items-center gap-3 px-[11px] pt-[11px] pb-3">
-        <View class="border-border bg-surface size-10 items-center justify-center rounded-xl border">
+        <View class="border-border bg-secondary size-10 items-center justify-center rounded-xl border">
           <Icon icon={props.icon} size={20} tint="muted" />
         </View>
         <View class="flex-1 gap-0.5">
@@ -82,14 +82,14 @@ function Hero(props: { count: number }) {
     <View class="border-border from-card via-card to-muted overflow-hidden rounded-2xl border bg-linear-to-br p-5 shadow-[0_6px_20px_rgba(16,20,30,0.08)]">
       <View class="from-primary/20 absolute -top-24 -right-20 size-72 rounded-full bg-radial to-transparent to-70%" />
       <View class="flex-row flex-wrap items-center gap-2">
-        <View class="bg-surface ring-line h-[26px] flex-row items-center gap-1.5 rounded-full px-2.5 ring-1 ring-inset">
+        <View class="bg-secondary ring-line h-[26px] flex-row items-center gap-1.5 rounded-full px-2.5 ring-1 ring-inset">
           <View class="size-2 items-center justify-center">
             <View class="bg-primary absolute size-2 animate-ping rounded-full motion-reduce:animate-none" />
             <View class="bg-primary size-1.5 rounded-full" />
           </View>
           <Text class="text-foreground text-xs font-medium">Resolved natively</Text>
         </View>
-        <View class="bg-surface h-[26px] justify-center rounded-full px-2.5">
+        <View class="bg-secondary h-[26px] justify-center rounded-full px-2.5">
           <Text class="text-foreground font-mono text-xs">dark:</Text>
         </View>
       </View>
@@ -188,7 +188,7 @@ function Buttons() {
           role="button"
           activeStyle={sink.activeStyle}
           style={sink.transition}
-          class={`border-border bg-surface h-11 flex-1 items-center justify-center rounded-[10px] border ${motionOn("all")}`}
+          class={`border-border bg-secondary h-11 flex-1 items-center justify-center rounded-[10px] border ${motionOn("all")}`}
         >
           <Text class="text-foreground text-[15px] font-semibold">Reset</Text>
         </View>
@@ -208,7 +208,7 @@ function Buttons() {
       <View
         onPress={() => busy.set(false)}
         role="button"
-        class="active:bg-surface min-h-11 justify-center self-start rounded-lg px-1"
+        class="active:bg-secondary min-h-11 justify-center self-start rounded-lg px-1"
       >
         <Text class="text-brand text-sm underline decoration-dotted underline-offset-4">
           Enable again
@@ -327,7 +327,7 @@ function Shadows() {
         <Each of={sizes}>
           {(s) => (
             <View class="items-center gap-2">
-              <View class={`bg-surface size-12 rounded-xl ${s()}`} />
+              <View class={`bg-secondary size-12 rounded-xl ${s()}`} />
               <Label>{s().slice(7)}</Label>
             </View>
           )}
@@ -339,11 +339,11 @@ function Shadows() {
           <Label>Inset</Label>
         </View>
         <View class="items-center gap-2">
-          <View class="bg-surface ring-info ring-offset-card size-12 rounded-xl ring-2 ring-offset-2" />
+          <View class="bg-secondary ring-info ring-offset-card size-12 rounded-xl ring-2 ring-offset-2" />
           <Label>Ring</Label>
         </View>
         <View class="items-center gap-2">
-          <View class="bg-surface outline-destructive size-12 rounded-full outline-2 outline-offset-2 outline-dashed" />
+          <View class="bg-secondary outline-destructive size-12 rounded-full outline-2 outline-offset-2 outline-dashed" />
           <Label>Outline</Label>
         </View>
         <View class="items-center gap-2">
@@ -481,7 +481,7 @@ function Lists() {
       <View class="border-line overflow-hidden rounded-xl border">
         <Each of={["Inbox", "Drafts", "Sent", "Archive", "Trash"]}>
           {(item) => (
-            <View class="border-line even:bg-surface last:bg-destructive/10 last:text-destructive active:bg-brand/10 min-h-12 flex-row items-center justify-between border-t px-3.5 first:border-t-0">
+            <View class="border-line even:bg-secondary last:bg-destructive/10 last:text-destructive active:bg-brand/10 min-h-12 flex-row items-center justify-between border-t px-3.5 first:border-t-0">
               {/* `last:` is the row's: the label inherits its color. */}
               <Text class="text-foreground text-[15px]">{item()}</Text>
               <Text class="text-muted-foreground text-base">›</Text>

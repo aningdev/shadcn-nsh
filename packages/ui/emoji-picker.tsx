@@ -431,7 +431,7 @@ const tones: { tone: EmojiSkinTone; hand: string; label: () => string }[] = [
  * points with a 22-point glyph with a pointer, 48 and 28 on touch.
  */
 const emojiPickerClasses = {
-  searchBar: `flex-row items-center gap-2 rounded-(--radius-md) bg-surface ${platform.desktop ? "mx-2.5 mt-2 h-8 pl-2.5 pr-1" : "mx-3 mt-1 h-10 pl-3 pr-1.5"}`,
+  searchBar: `flex-row items-center gap-2 rounded-(--radius-md) bg-secondary ${platform.desktop ? "mx-2.5 mt-2 h-8 pl-2.5 pr-1" : "mx-3 mt-1 h-10 pl-3 pr-1.5"}`,
   search: `flex-1 ${platform.desktop ? "text-[13px]" : "text-base"} text-foreground placeholder:text-muted-foreground`,
   list: "mt-1 flex-1",
   /** Eight points each side: some glyphs (🫡) reach past their cell. */

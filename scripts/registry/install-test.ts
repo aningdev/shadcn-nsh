@@ -749,7 +749,7 @@ async function mergeThemeOnAdd(template: string, dir: string, nsh: string) {
   };
   themeJson.cssVars.light.primary = "oklch(0.5 0.2 250)";
   delete themeJson.cssVars.light.brand;
-  delete themeJson.cssVars.dark.surface;
+  delete themeJson.cssVars.dark.secondary;
   await fs.writeFile(themePath, `${JSON.stringify(themeJson, null, 2)}\n`);
 
   await step("add button", "bun", [cli, "add", "button"], dir);
@@ -758,7 +758,7 @@ async function mergeThemeOnAdd(template: string, dir: string, nsh: string) {
   if (merged.cssVars.light.primary !== "oklch(0.5 0.2 250)") {
     throw new StepFailure("theme merge", "      add overwrote customized light.primary");
   }
-  if (!merged.cssVars.light.brand || !merged.cssVars.dark.surface) {
+  if (!merged.cssVars.light.brand || !merged.cssVars.dark.secondary) {
     throw new StepFailure("theme merge", "      add did not restore missing keys in theme.json");
   }
   await fs.writeFile(path.join(dir, "MergeCheck.tsx"), MERGE_PAGE);

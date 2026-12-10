@@ -329,12 +329,11 @@ export const SECTIONS: Section[] = [
 ];
 
 const DESCRIPTIONS: Record<string, string> = {
-  // theme.json 33+3 colour roles
+  // theme.json 32+3 colour roles
   background: "页面画布的底",
   card: "卡片与面板的底",
   popover: "浮层与菜单的底",
   muted: "弱化容器的底与浅底",
-  surface: "卡片上凸起的控件面底",
   foreground: "页面与各类面上的默认正文及图标墨色",
   "muted-foreground": "次要文字与图标",
   primary: "主操作的强调色填充",

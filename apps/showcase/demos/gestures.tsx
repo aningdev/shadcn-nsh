@@ -116,7 +116,7 @@ function Transformable() {
             overflow: "hidden",
             borderWidth: 1,
             borderColor: colors.border,
-            backgroundColor: colors.surface,
+            backgroundColor: colors.secondary,
             transform: [{ translateX: x }, { translateY: y }, { scale }, { rotate: angle }],
           }}
         >
@@ -514,7 +514,7 @@ function PressEvents() {
             borderRadius: shape.control,
             borderCurve: "continuous",
             borderWidth: 1,
-            backgroundColor: colors.surface,
+            backgroundColor: colors.secondary,
             ...surface("raised").style,
             flexDirection: "row",
             alignItems: "center",
@@ -548,7 +548,7 @@ function PressEvents() {
             borderRadius: shape.control,
             borderCurve: "continuous",
             borderWidth: 1,
-            backgroundColor: colors.surface,
+            backgroundColor: colors.secondary,
             ...surface("raised").style,
             alignItems: "center",
             justifyContent: "center",

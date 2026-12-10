@@ -264,7 +264,7 @@ export function DatePickerDemo() {
     ...rounded(shape.control),
     borderWidth: 1,
     borderColor: on ? colors.brand : colors.border,
-    backgroundColor: on ? colors.primary : colors.surface,
+    backgroundColor: on ? colors.primary : colors.secondary,
     boxShadow: on ? "none" : surface("raised").style.boxShadow,
   });
 

@@ -1136,13 +1136,13 @@ exports[`resolved looks stay put shadcn light 1`] = `
       "secondary": {
         "face": {
           "borderColor": "transparent",
-          "color": "var(--secondary)",
+          "color": "oklch(0.97 0 0)",
           "effect": null,
           "ink": "oklch(0.145 0 0)",
           "kind": "surface",
           "platformProps": {},
           "style": {
-            "backgroundColor": "var(--secondary)",
+            "backgroundColor": "oklch(0.97 0 0)",
             "borderColor": "transparent",
             "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
           },
@@ -1153,7 +1153,7 @@ exports[`resolved looks stay put shadcn light 1`] = `
             "platformProps": {},
             "role": "raised",
             "style": {
-              "backgroundColor": "var(--secondary)",
+              "backgroundColor": "oklch(0.97 0 0)",
               "borderColor": "transparent",
               "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
             },
@@ -1161,7 +1161,7 @@ exports[`resolved looks stay put shadcn light 1`] = `
         },
         "ink": "oklch(0.145 0 0)",
         "style": {
-          "backgroundColor": "var(--secondary)",
+          "backgroundColor": "oklch(0.97 0 0)",
           "borderColor": "transparent",
           "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
         },
@@ -1576,7 +1576,7 @@ exports[`resolved looks stay put shadcn light 1`] = `
       "platformProps": {},
       "role": "raised",
       "style": {
-        "backgroundColor": "var(--secondary)",
+        "backgroundColor": "oklch(0.97 0 0)",
         "borderColor": "transparent",
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
       },
@@ -1645,13 +1645,13 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       "secondary": {
         "face": {
           "borderColor": "transparent",
-          "color": "var(--secondary)",
+          "color": "oklch(0.269 0 0)",
           "effect": null,
           "ink": "oklch(0.985 0 0)",
           "kind": "surface",
           "platformProps": {},
           "style": {
-            "backgroundColor": "var(--secondary)",
+            "backgroundColor": "oklch(0.269 0 0)",
             "borderColor": "transparent",
             "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
           },
@@ -1662,7 +1662,7 @@ exports[`resolved looks stay put shadcn dark 1`] = `
             "platformProps": {},
             "role": "raised",
             "style": {
-              "backgroundColor": "var(--secondary)",
+              "backgroundColor": "oklch(0.269 0 0)",
               "borderColor": "transparent",
               "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
             },
@@ -1670,7 +1670,7 @@ exports[`resolved looks stay put shadcn dark 1`] = `
         },
         "ink": "oklch(0.985 0 0)",
         "style": {
-          "backgroundColor": "var(--secondary)",
+          "backgroundColor": "oklch(0.269 0 0)",
           "borderColor": "transparent",
           "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
         },
@@ -2085,7 +2085,7 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       "platformProps": {},
       "role": "raised",
       "style": {
-        "backgroundColor": "var(--secondary)",
+        "backgroundColor": "oklch(0.269 0 0)",
         "borderColor": "transparent",
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.05)",
       },
@@ -5686,7 +5686,7 @@ exports[`resolved looks stay put material light 1`] = `
       },
       "role": "raised",
       "style": {
-        "backgroundColor": "oklch(0.96728 0.01181 313.217)",
+        "backgroundColor": "oklch(0.91633 0.03651 303.106)",
         "borderColor": "transparent",
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.3), 0 1px 3px 1px oklch(0 0 0 / 0.15)",
       },
@@ -6221,7 +6221,7 @@ exports[`resolved looks stay put material dark 1`] = `
       },
       "role": "raised",
       "style": {
-        "backgroundColor": "oklch(0.22652 0.00999 303.714)",
+        "backgroundColor": "oklch(0.40052 0.034 298.591)",
         "borderColor": "transparent",
         "boxShadow": "0 1px 2px oklch(0 0 0 / 0.3), 0 1px 3px 1px oklch(0 0 0 / 0.15)",
       },

@@ -28,7 +28,7 @@ flowchart TB
 
   subgraph L2 ["L2 语义规范层 · ThemeSpec"]
     direction LR
-    S_Tok["tokens\n21 调色板键 + 派生前景与图表 + 圆角 + 字体"]
+    S_Tok["tokens\n19 调色板键 + 派生前景与图表 + 圆角 + 字体"]
     S_Met["metrics & elevation\n双端尺寸刻度 + 投影表"]
     S_Surf["surfaces（9 个结构面）\n填充 + 材质通道 + texture"]
     S_Ctrl["controls（15 组槽位）\n支持 { surface } 引用材质"]
@@ -55,7 +55,7 @@ flowchart TB
 
 | 层级                | 模块路径                                     | 职责边界                                                                                                                                                                                                                                |
 | ------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **L0 基线输出层**   | `theme.json`                                 | 9 个共享变量与明暗各 33 个语义色（20 个调色板键、4 个配对前景、4 个状态前景、5 个图表系列），供 Tailwind 类名与纯 CSS 兜底消费                                                                                                          |
+| **L0 基线输出层**   | `theme.json`                                 | 9 个共享变量与明暗各 32 个语义色（19 个调色板键、4 个配对前景、4 个状态前景、5 个图表系列），供 Tailwind 类名与纯 CSS 兜底消费                                                                                                          |
 | **L1 范式组合层**   | `packages/theme/paradigm.ts`                 | 8 个正交的创作轴：`elevation`（只管几何与投影）、`material`（角色到预设 ID 的映射，只管面）、`physics`（弹簧阻尼、按压形变、浮层入场，只管动）、`shape`、`stroke`、`density`、`feedback`、`motion`。展开后不留在解析后的 `ThemeSpec` 上 |
 | **L2 语义规范层**   | `packages/theme/schema.ts`                   | 解析后的完整 `ThemeSpec`。`SurfaceLayer.material` 是预设 ID 或按通道覆写的 `MaterialSpec`（见下文「材质」）；静态肌理（`paper-grain`、`specular-rim`）在 `texture`，编译成 `grain` 与 `sheen` 通道                                      |
 | **L3 响应式编译层** | `packages/theme/runtime/*`                   | `epoch` 订阅 `selectedTheme`、`colorScheme`、`pixelRatio`、`shadersAvailable`、`reduceMotion` 五个信号。任一变化，整张派生缓存表作废重算；`compileSurfaceLayer` 直接产出对应档位的样式与 uniform                                        |
@@ -74,7 +74,7 @@ flowchart TB
 | `radius-md` / `radius-lg` / `radius-xl` | `control` / `container` / `modal`，单位 px        |
 | `scrim` / `media` / `on-media`          | `tokens.fixed`                                    |
 
-`cssVars.light` 与 `cssVars.dark` 各 33 键。20 个调色板键来自 `tokens.light` / `tokens.dark`：`background`、`card`、`popover`、`muted`、`surface`、`foreground`、`muted-foreground`、`primary`、`primary-foreground`、`secondary`、`accent`、`brand`、`border`、`line`、`input`、`ring`、`info`、`success`、`warning`、`destructive`；省略 `brand` 时编译成 `var(--primary)`。其余是编译出的派生键，每个面与状态填充都有配对的墨色：
+`cssVars.light` 与 `cssVars.dark` 各 32 键。19 个调色板键来自 `tokens.light` / `tokens.dark`：`background`、`card`、`popover`、`muted`、`foreground`、`muted-foreground`、`primary`、`primary-foreground`、`secondary`、`accent`、`brand`、`border`、`line`、`input`、`ring`、`info`、`success`、`warning`、`destructive`；省略 `brand` 时编译成 `var(--primary)`。其余是编译出的派生键，每个面与状态填充都有配对的墨色：
 
 - `card-foreground`、`popover-foreground`、`secondary-foreground`、`accent-foreground`：调色板里可选，缺省 `var(--foreground)`。
 - `destructive-foreground`、`info-foreground`、`success-foreground`、`warning-foreground`：调色板里可选，缺省由编译期按 WCAG 对比挑出：在 `foreground`、`background`、白、黑里取与填充对比最高的一色，同分保留主题自己的角色。
@@ -105,7 +105,7 @@ flowchart TB
 
 颜色只来自角色。组件、`lib` 与演示里不写颜色字面量。带透明度写成 `oklch(L C H / a)`，或 `{ color, alpha }` / `{ tint, alpha }`。`tints.brand|info|success|warning|destructive` 默认由 `tintAlpha` 从对应角色算出；主题可以在 `tokens.tints` 里改成实色（Material 的 tonal container、WinUI 的浅底就是这样）。`chart` 默认是 `[brand, info, success, warning, destructive]` 五色，主题可以整组换掉。
 
-**键先取 NSH 的。** 一个含义 NSH 的主题已有键能承载，就用它，不再加我们自己的键（所以 `Tone` 的 `"accent"` 将按 #873 改名为 `"primary"`）。安静的字只有一级，用 `muted-foreground`；`brand`、`surface` 与 `sidebar-*` 按 #873 撤掉，去向以该 issue 为准。
+**键先取 NSH 的。** 一个含义 NSH 的主题已有键能承载，就用它，不再加我们自己的键（所以 `Tone` 的 `"accent"` 将按 #873 改名为 `"primary"`）。安静的字只有一级，用 `muted-foreground`；`surface` 已按 #873 撤掉，凸起控制面与控制悬停取 `secondary`；`brand` 与 `sidebar-*` 仍按该 issue 撤掉。
 
 **身份色**：`identityColor(key)` 把一个键（人名、标签、频道名）哈希到十二个等距 OkLCH 色相之一，返回 `{ background, foreground, border }`，同一亮度与彩度，所以每个身份视觉重量一致，文字在两种外观下都过 AA。色相属于键，不属于主题；亮度跟外观（亮 / 暗）走。它是主题层的角色，组件只调用，不自己算色。
 

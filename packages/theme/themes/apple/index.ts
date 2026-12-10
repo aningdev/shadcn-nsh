@@ -53,7 +53,6 @@ export const apple = defineTheme({
       card: "oklch(1 0 0)",
       popover: "oklch(1 0 0)",
       muted: "oklch(0.93459 0.00268 286.348)",
-      surface: "oklch(0.95241 0.00133 286.375)",
       foreground: "oklch(0 0 0)",
       "muted-foreground": "oklch(0.6347 0.0059 286.23)",
       primary: "oklch(0.60276 0.21771 257.424)",
@@ -76,7 +75,6 @@ export const apple = defineTheme({
       card: "oklch(0.22728 0.00382 286.092)",
       popover: "oklch(0.2939 0.00358 286.177)",
       muted: "oklch(0.31868 0.00703 285.994)",
-      surface: "oklch(0.31868 0.00703 285.994)",
       foreground: "oklch(1 0 0)",
       "muted-foreground": "oklch(0.68188 0.01016 286.127)",
       primary: "oklch(0.62425 0.20558 255.486)",
@@ -150,7 +148,7 @@ export const apple = defineTheme({
       dark: { background: "oklch(0.29471 0.00718 285.951)" },
     },
     raised: {
-      background: { color: "surface", alpha: 0.72 },
+      background: { color: "secondary", alpha: 0.72 },
       light: {
         border: "transparent",
         material: appleVibrancy("thin", "light"),
@@ -268,13 +266,13 @@ export const apple = defineTheme({
       },
       // On is the system blue with white, as NSSegmentedControl and a toolbar's selected tool draw it.
       pressed: { face: "primary" },
-      secondary: { face: "surface", edge: "none" },
+      secondary: { face: "secondary", edge: "none" },
       destructive: { edge: "none" },
       shade: "none",
     },
     badge: { corner: "full", field: { corner: "full" } },
     field: {
-      face: { dark: "surface" },
+      face: { dark: "secondary" },
       edge: {
         color: { light: "border", dark: "input" },
         bottom: { light: "border", dark: "input" },
@@ -284,7 +282,7 @@ export const apple = defineTheme({
     choice: {
       corner: { pointer: 4 },
       cell: "full",
-      face: { light: "muted", dark: "surface" },
+      face: { light: "muted", dark: "secondary" },
       shade: "none",
       edge: { color: "none", disabled: "none" },
     },
@@ -384,7 +382,6 @@ export const apple = defineTheme({
       { fg: "muted-foreground", bg: "background", source: "Apple secondaryLabel (#3C3C43 at 60%)" },
       { fg: "muted-foreground", bg: "muted", source: "Apple secondaryLabel (#3C3C43 at 60%)" },
       { fg: "muted-foreground", bg: "card", source: "Apple secondaryLabel (#3C3C43 at 60%)" },
-      { fg: "muted-foreground", bg: "surface", source: "Apple secondaryLabel (#3C3C43 at 60%)" },
       { fg: "primary-foreground", bg: "primary", source: "white on Apple systemBlue" },
       { fg: "primary-foreground", bg: "surface.primary", source: "white on Apple systemBlue" },
       { fg: "brand", bg: "background", source: "Apple systemBlue links" },

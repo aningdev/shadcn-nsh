@@ -46,7 +46,7 @@ export function IconTile(props: { icon: IconNode; tint?: string; size?: number }
         borderCurve: "continuous",
         borderWidth: 1,
         borderColor: colors.border,
-        backgroundColor: colors.surface,
+        backgroundColor: colors.secondary,
         ...surface("raised").style,
         alignItems: "center",
         justifyContent: "center",

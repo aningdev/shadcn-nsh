@@ -74,7 +74,7 @@ function Keycap(props: { label: string; name?: string; down?: boolean; wide?: bo
         borderRadius: terminal ? 0 : shape.control,
         borderWidth: terminal ? 0 : 1,
         borderColor: props.down ? colors.brand : colors.border,
-        backgroundColor: props.down ? alpha(colors.brand, 0.16) : colors.surface,
+        backgroundColor: props.down ? alpha(colors.brand, 0.16) : colors.secondary,
         transitionProperty: "colors",
         transitionDuration: 120,
       }}
@@ -516,7 +516,7 @@ function ModifierChords() {
             alignItems: "center",
             gap: 8,
             paddingHorizontal: 10,
-            backgroundColor: colors.surface,
+            backgroundColor: colors.secondary,
             borderBottomWidth: 1,
             borderBottomColor: colors.line,
           }}
@@ -628,7 +628,7 @@ function ModifierChords() {
                 borderRadius: terminal ? 0 : shape.control,
                 borderWidth: terminal ? 0 : 1,
                 borderColor: colors.border,
-                backgroundColor: colors.surface,
+                backgroundColor: colors.secondary,
               }}
             >
               <Text

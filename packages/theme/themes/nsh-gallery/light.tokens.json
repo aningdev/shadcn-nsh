@@ -48,17 +48,6 @@
         "hex": "#eeeff2"
       }
     },
-    "surface": {
-      "$value": {
-        "colorSpace": "oklch",
-        "components": [
-          0.96724,
-          0.00414,
-          271.369
-        ],
-        "hex": "#f3f4f7"
-      }
-    },
     "foreground": {
       "$value": {
         "colorSpace": "oklch",

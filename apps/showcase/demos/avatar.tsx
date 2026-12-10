@@ -265,7 +265,7 @@ function Stacked(props: { last: { (): string; set: (value: string) => void } }) 
             width: side,
             height: side,
             borderColor: colors.card,
-            backgroundColor: colors.surface,
+            backgroundColor: colors.secondary,
           }}
           overflowAccessibilityLabel={`${more()} more people`}
           overflow={
@@ -336,7 +336,7 @@ function Stacked(props: { last: { (): string; set: (value: string) => void } }) 
         overflowStyle={{
           height: 28,
           borderColor: colors.card,
-          backgroundColor: colors.surface,
+          backgroundColor: colors.secondary,
         }}
         overflowAccessibilityLabel="1,281 more viewers"
         overflow={<AvatarGroupCount style={{ fontSize: 11 }}>+1.3k</AvatarGroupCount>}

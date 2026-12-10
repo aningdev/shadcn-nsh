@@ -355,7 +355,7 @@ export function ComboboxDemo() {
                       name={item.title}
                       tone={person(item.value).tone}
                       size={platform.desktop ? 24 : 30}
-                      on={colors.surface}
+                      on={colors.secondary}
                     />
                   }
                   note={person(item.value).role}

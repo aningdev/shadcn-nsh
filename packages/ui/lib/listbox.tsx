@@ -170,7 +170,7 @@ export interface ClearButtonOptions {
 export function clearButtonLook(o?: ClearButtonOptions) {
   return {
     clearButtonClass:
-      "items-center justify-center rounded-full enabled:hover:bg-foreground/8 active:bg-surface",
+      "items-center justify-center rounded-full enabled:hover:bg-foreground/8 active:bg-secondary",
     get clearButtonStyle(): ViewStyle | undefined {
       return terminal
         ? undefined

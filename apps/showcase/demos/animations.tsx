@@ -234,7 +234,7 @@ function PresetTile(props: { name: MotionName; tone: string; onPlay: (status: st
         flexGrow: 1,
         borderRadius: 14,
         borderCurve: "continuous",
-        backgroundColor: colors.surface,
+        backgroundColor: colors.secondary,
         ...surface("raised").style,
         borderWidth: 1,
         borderColor: looping() ? props.tone : colors.border,
@@ -505,7 +505,7 @@ function Keyframes() {
               height: MOON,
               borderRadius: MOON / 2,
               overflow: "hidden",
-              backgroundColor: colors.surface,
+              backgroundColor: colors.secondary,
             }}
           >
             <View style={{ flexDirection: "row", width: MOON * PHASES, translate: [sprite, 0] }}>
@@ -528,7 +528,7 @@ function Keyframes() {
                         width: MOON,
                         height: MOON,
                         borderRadius: MOON / 2,
-                        backgroundColor: colors.surface,
+                        backgroundColor: colors.secondary,
                       }}
                     />
                   </View>
@@ -546,7 +546,7 @@ function Keyframes() {
               borderRadius: MOON / 2,
               borderWidth: 1.5,
               borderColor: colors.border,
-              backgroundColor: colors.surface,
+              backgroundColor: colors.secondary,
             }}
           >
             <Each of={hours}>
@@ -606,7 +606,7 @@ function Keyframes() {
                 borderRadius: MOON / 2,
                 alignItems: "center",
                 justifyContent: "center",
-                backgroundColor: liked() ? tints.warning : colors.surface,
+                backgroundColor: liked() ? tints.warning : colors.secondary,
                 borderWidth: 1,
                 borderColor: liked() ? colors.warning : colors.border,
               }}
@@ -1062,7 +1062,7 @@ function EasingRace() {
                 onLayout={i() === 0 ? measure : undefined}
                 style={{ flex: 1, height: 12, justifyContent: "center" }}
               >
-                <View style={{ height: 2, borderRadius: 1, backgroundColor: colors.surface }} />
+                <View style={{ height: 2, borderRadius: 1, backgroundColor: colors.secondary }} />
                 <View
                   style={{
                     position: "absolute",
@@ -1548,7 +1548,7 @@ function HidingHeader() {
                       width: 40 + ((n() * 37) % 50),
                       height: 4,
                       borderRadius: 2,
-                      backgroundColor: n() % 3 === 0 ? colors.brand : colors.surface,
+                      backgroundColor: n() % 3 === 0 ? colors.brand : colors.secondary,
                     }}
                   />
                 </View>
@@ -1567,7 +1567,7 @@ function HidingHeader() {
             alignItems: "center",
             gap: 10,
             paddingHorizontal: 14,
-            backgroundColor: colors.surface,
+            backgroundColor: colors.secondary,
             ...surface("raised").style,
             borderBottomWidth: 1,
             borderBottomColor: colors.border,
@@ -1633,7 +1633,7 @@ function BoundedDrag() {
             width: KNOB + ranges.wide,
             height: 4,
             borderRadius: 2,
-            backgroundColor: colors.surface,
+            backgroundColor: colors.secondary,
           }}
         />
         <View

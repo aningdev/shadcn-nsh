@@ -48,7 +48,7 @@ const box = (): ViewStyle => ({
   height: 76,
   alignItems: "center",
   justifyContent: "center",
-  backgroundColor: colors.surface,
+  backgroundColor: colors.secondary,
 });
 
 function Label(props: { children: string; color?: string }) {
@@ -398,7 +398,7 @@ function Shadows() {
               height: 76,
               borderTopLeftRadius: 28,
               borderBottomRightRadius: 28,
-              backgroundColor: colors.surface,
+              backgroundColor: colors.secondary,
               boxShadow: isDark() ? "0 8px 12px rgb(0 0 0 / 0.6)" : "0 8px 12px rgb(0 0 0 / 0.22)", // color: a shadow, the light itself
             }}
           />
@@ -440,7 +440,7 @@ function Shadows() {
             style={{
               ...box(),
               borderRadius: 16,
-              backgroundColor: colors.surface,
+              backgroundColor: colors.secondary,
               boxShadow: "0 6px 10px rgb(0 0 0 / 0.5)", // color: a shadow, the light itself
             }}
           >

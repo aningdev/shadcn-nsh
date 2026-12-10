@@ -19,8 +19,8 @@ const readJson = (rel: string) => JSON.parse(readText(rel));
 
 describe("schema & compilation", () => {
   test("compiles shared theme keys and writes default fonts", () => {
-    expect(Object.keys(nshGallery.theme.cssVars.light)).toHaveLength(33);
-    expect(Object.keys(nshGallery.theme.cssVars.dark)).toHaveLength(33);
+    expect(Object.keys(nshGallery.theme.cssVars.light)).toHaveLength(32);
+    expect(Object.keys(nshGallery.theme.cssVars.dark)).toHaveLength(32);
     expect(nshGallery.theme.cssVars.theme["font-sans"]).toBe("system-ui");
     expect(nshGallery.theme.cssVars.theme["font-mono"]).toBe("monospace");
     expect(nshGallery.theme.cssVars.theme.radius).toBe(nshGallery.theme.cssVars.theme["radius-md"]);
@@ -101,8 +101,8 @@ describe("one-way DTCG & DESIGN.md exports", () => {
         /^ {2}button-secondary:\n {4}backgroundColor: (.+)$/m,
       )?.[1];
     };
-    expect(secondaryBg("shadcn")).toBe('"{colors.light.surface}"');
-    expect(secondaryBg("apple")).toBe('"{colors.light.surface}"');
+    expect(secondaryBg("shadcn")).toBe('"{colors.light.secondary}"');
+    expect(secondaryBg("apple")).toBe('"{colors.light.secondary}"');
     expect(secondaryBg("material")).toBe('"{colors.light.secondary}"');
     expect(secondaryBg("winui")).toBe('"#ffffffb3"');
   });

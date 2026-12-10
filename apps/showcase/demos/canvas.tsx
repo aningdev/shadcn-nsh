@@ -194,7 +194,7 @@ function Dial() {
           const sweepRadius = r + 12;
           cx.lineWidth = 5;
           cx.lineCap = "round";
-          cx.strokeStyle = colors.surface;
+          cx.strokeStyle = colors.secondary;
           cx.beginPath();
           cx.arc(centerX, centerY, sweepRadius, a0, a1);
           cx.stroke();
@@ -228,7 +228,7 @@ function Dial() {
           cx.closePath();
           cx.fill();
           cx.restore();
-          cx.fillStyle = colors.surface;
+          cx.fillStyle = colors.secondary;
           cx.strokeStyle = colors.foreground;
           cx.lineWidth = 2;
           cx.beginPath();
@@ -364,7 +364,7 @@ function AreaChart() {
           dashed(cx, pad.left, y(mean), width - pad.right, y(mean), colors.mutedForeground);
           const label = `avg ${mean}`;
           const textWidth = cx.measureText(label).width + 12;
-          cx.fillStyle = colors.surface;
+          cx.fillStyle = colors.secondary;
           cx.beginPath();
           cx.roundRect(width - pad.right - textWidth, y(mean) - 9, textWidth, 18, 9);
           cx.fill();
@@ -497,7 +497,7 @@ function Ridgeline() {
   );
 }
 
-const levels = () => [colors.surface, accentA(0.22), accentA(0.45), accentA(0.7), colors.brand];
+const levels = () => [colors.secondary, accentA(0.22), accentA(0.45), accentA(0.7), colors.brand];
 
 function DotMatrix() {
   const pulse = createAnimatedValue(0);
@@ -767,7 +767,7 @@ function Glyphs() {
                         height: 60,
                         borderRadius: 18,
                         borderCurve: "continuous",
-                        backgroundColor: colors.surface,
+                        backgroundColor: colors.secondary,
                         ...surface("raised").style,
                         borderWidth: 1,
                         borderColor: colors.border,
@@ -821,7 +821,7 @@ function Compositing() {
           cx.shadowColor = shadow;
           cx.shadowBlur = 16;
           cx.shadowOffsetY = 6;
-          cx.fillStyle = colors.surface;
+          cx.fillStyle = colors.secondary;
           cx.beginPath();
           cx.arc(first, centerY, 40, 0, TAU);
           cx.fill();
@@ -831,7 +831,7 @@ function Compositing() {
           cx.arc(first, centerY, 40, 0, TAU);
           cx.clip();
           const disc = cx.createLinearGradient(first - 40, centerY - 40, first + 40, centerY + 40);
-          disc.addColorStop(0, colors.surface);
+          disc.addColorStop(0, colors.secondary);
           disc.addColorStop(1, colors.muted);
           cx.fillStyle = disc;
           cx.fillRect(first - 40, centerY - 40, 80, 80);
@@ -1074,7 +1074,7 @@ function SvgImage() {
       <Canvas
         style={{ height: 132 }}
         draw={(cx, { width, height }) => {
-          cx.fillStyle = colors.surface;
+          cx.fillStyle = colors.secondary;
           cx.beginPath();
           cx.roundRect(12, 12, width - 24, height - 24, shape.container);
           cx.fill();

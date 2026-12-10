@@ -953,7 +953,7 @@ function Deep(props: {
                     justifyContent: "center",
                     borderWidth: level() === props.depth ? 0 : 1,
                     borderColor: colors.border,
-                    backgroundColor: level() === props.depth ? colors.primary : colors.surface,
+                    backgroundColor: level() === props.depth ? colors.primary : colors.secondary,
                     ...(level() === props.depth
                       ? surface("primary").style
                       : surface("raised").style),
@@ -1597,7 +1597,7 @@ export function NavStackDemo() {
                 borderRadius: 11,
                 alignItems: "center",
                 justifyContent: "center",
-                backgroundColor: colors.surface,
+                backgroundColor: colors.secondary,
                 borderWidth: 1,
                 borderColor: colors.border,
                 ...surface("raised").style,

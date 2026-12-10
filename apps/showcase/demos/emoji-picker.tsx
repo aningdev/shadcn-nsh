@@ -217,7 +217,7 @@ function Reactions() {
         <View style={{ flexDirection: "row", gap: 10 }}>
           <View
             class="items-center justify-center rounded-full"
-            style={{ width: 32, height: 32, backgroundColor: colors.surface }}
+            style={{ width: 32, height: 32, backgroundColor: colors.secondary }}
           >
             <Text style={{ fontSize: 13, fontWeight: "600", color: colors.mutedForeground }}>
               MC

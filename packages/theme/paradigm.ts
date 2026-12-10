@@ -148,16 +148,16 @@ function elevationPatch(elevation: ParadigmElevation): ParadigmPatch {
         card: { ...clear, background: "card" },
         raised: {
           ...clear,
-          background: "surface",
+          background: "secondary",
           light: {
-            background: "surface",
+            background: "secondary",
             border: "border",
             borderTop: "border",
             borderBottom: "border",
             shadow: null,
           },
           dark: {
-            background: "surface",
+            background: "secondary",
             border: "border",
             borderTop: "border",
             borderBottom: "border",

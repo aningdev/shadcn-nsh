@@ -11,7 +11,6 @@ colors:
     card: "#ffffff"
     popover: "#f8f8fb"
     muted: "#eeeff2"
-    surface: "#f3f4f7"
     foreground: "#101319"
     muted-foreground: "#5f636a"
     primary: "#c6ef6a"
@@ -45,7 +44,6 @@ colors:
     card: "#1f2228"
     popover: "#1f2228"
     muted: "#2a2d33"
-    surface: "#33353b"
     foreground: "#eeeff1"
     muted-foreground: "#9a9ea5"
     primary: "#c4ec6a"
@@ -166,7 +164,7 @@ components:
     height: "{spacing.height.md}"
     padding: "{spacing.density.gap}"
   button-secondary:
-    backgroundColor: "{colors.light.surface}"
+    backgroundColor: "{colors.light.secondary}"
     textColor: "{colors.light.foreground}"
     typography: "{typography.label}"
     rounded: "{rounded.control}"
@@ -216,7 +214,6 @@ NSH Gallery: graphite dark and paper light surfaces with citrus lime (`#c6ef6a`)
 - **`card`**: light `#ffffff`, dark `#1f2228`
 - **`popover`**: light `#f8f8fb`, dark `#1f2228`
 - **`muted`**: light `#eeeff2`, dark `#2a2d33`
-- **`surface`**: light `#f3f4f7`, dark `#33353b`
 - **`foreground`**: light `#101319`, dark `#eeeff1`
 - **`muted-foreground`**: light `#5f636a`, dark `#9a9ea5`
 - **`primary`**: light `#c6ef6a`, dark `#c4ec6a`

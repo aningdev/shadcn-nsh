@@ -26,12 +26,11 @@ export const baseSpec: ThemeSpec = {
       card: "oklch(1 0 0)",
       popover: "oklch(0.97997 0.00397 286.326)",
       muted: "oklch(0.95222 0.00415 271.369)",
-      surface: "oklch(0.96724 0.00414 271.369)",
       foreground: "oklch(0.18636 0.01318 264.182)",
       "muted-foreground": "oklch(0.49859 0.01219 261.766)",
       primary: "oklch(0.89637 0.16627 124.031)",
       "primary-foreground": "oklch(0.19339 0.0197 121.819)",
-      secondary: "var(--surface)",
+      secondary: "oklch(0.96724 0.00414 271.369)",
       accent: "oklch(0.93609 0.00346 247.86)",
       brand: "oklch(0.55192 0.15368 133.676)",
       border: "oklch(0.84192 0.00298 264.54)",
@@ -48,12 +47,11 @@ export const baseSpec: ThemeSpec = {
       card: "oklch(0.25145 0.01219 264.328)",
       popover: "oklch(0.25145 0.01219 264.328)",
       muted: "oklch(0.29661 0.01168 264.381)",
-      surface: "oklch(0.32935 0.01092 271.072)",
       foreground: "oklch(0.95193 0.00289 264.542)",
       "muted-foreground": "oklch(0.69819 0.01118 261.782)",
       primary: "oklch(0.88837 0.16324 123.959)",
       "primary-foreground": "oklch(0.19339 0.0197 121.819)",
-      secondary: "var(--surface)",
+      secondary: "oklch(0.32935 0.01092 271.072)",
       accent: "oklch(0.32053 0.01145 264.401)",
       brand: "oklch(0.90469 0.16668 124.297)",
       border: "oklch(0.32447 0.01141 264.404)",
@@ -174,7 +172,7 @@ export const baseSpec: ThemeSpec = {
       shadow: "inset",
     },
     raised: {
-      background: "surface",
+      background: "secondary",
       foreground: "foreground",
       shadow: ["edgeSurface", "sm"],
       light: { border: "border" },
@@ -268,7 +266,7 @@ export const baseSpec: ThemeSpec = {
       triggerOpacity: 0.35,
       replaceFace: false,
       surface: {
-        background: "surface",
+        background: "secondary",
         foreground: "foreground",
         shadow: ["edgeSurface", "sm"],
         light: { border: "border" },
@@ -345,7 +343,7 @@ export const baseSpec: ThemeSpec = {
           dark: "oklch(0.92199 0.00419 271.367)",
         },
         gradient: {
-          light: "linear-gradient(180deg, oklch(1 0 0) 0%, {surface} 100%)",
+          light: "linear-gradient(180deg, oklch(1 0 0) 0%, {secondary} 100%)",
           dark: "linear-gradient(180deg, {foreground} 0%, oklch(0.88185 0.00589 264.53) 100%)",
         },
         edge: {
@@ -385,7 +383,7 @@ export const baseSpec: ThemeSpec = {
           dark: "oklch(0.92199 0.00419 271.367)",
         },
         gradient: {
-          light: "linear-gradient(180deg, oklch(1 0 0) 0%, {surface} 100%)",
+          light: "linear-gradient(180deg, oklch(1 0 0) 0%, {secondary} 100%)",
           dark: "linear-gradient(180deg, {foreground} 0%, oklch(0.88185 0.00589 264.53) 100%)",
         },
         edge: {
@@ -422,7 +420,7 @@ export const baseSpec: ThemeSpec = {
           border: "border",
         },
         dark: {
-          background: "surface",
+          background: "secondary",
           border: "oklch(0 0 0 / 0.5)",
         },
       },

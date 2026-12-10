@@ -719,7 +719,7 @@ export function InputDemo() {
                         borderRadius: 6,
                         borderWidth: 1,
                         borderColor: colors.border,
-                        backgroundColor: colors.surface,
+                        backgroundColor: colors.secondary,
                       }}
                     >
                       <Text style={{ fontSize: 12, color: colors.foreground }}>

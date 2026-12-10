@@ -32,7 +32,6 @@ export const material = defineTheme({
       card: "oklch(0.96728 0.01181 313.217)",
       popover: "oklch(0.95363 0.01471 312.243)",
       muted: "oklch(0.91401 0.01366 314.754)",
-      surface: "oklch(0.96728 0.01181 313.217)",
       foreground: "oklch(0.22652 0.00999 303.714)",
       "muted-foreground": "oklch(0.39805 0.01736 303.721)",
       primary: "oklch(0.49552 0.13046 293.709)",
@@ -53,7 +52,6 @@ export const material = defineTheme({
       card: "oklch(0.22652 0.00999 303.714)",
       popover: "oklch(0.24451 0.01344 298.463)",
       muted: "oklch(0.32979 0.01247 298.761)",
-      surface: "oklch(0.22652 0.00999 303.714)",
       foreground: "oklch(0.91401 0.01366 314.754)",
       "muted-foreground": "oklch(0.82875 0.01776 308.223)",
       primary: "oklch(0.83493 0.09457 298.018)",
@@ -169,11 +167,12 @@ export const material = defineTheme({
         shadow: "sm",
         elevation: 1,
         light: {
-          background: "surface",
+          // The `chrome` layer's neutral: a lifted face over the page, not a tonal control fill.
+          background: "oklch(0.96728 0.01181 313.217)",
           border: "transparent",
         },
         dark: {
-          background: "surface",
+          background: "oklch(0.22652 0.00999 303.714)",
           border: "transparent",
         },
       },
@@ -184,8 +183,11 @@ export const material = defineTheme({
       surface: {
         shadow: "sm",
         elevation: 1,
-        light: { background: "surface", border: "transparent" },
-        dark: { background: "surface", border: "transparent" },
+        light: {
+          background: "oklch(0.96728 0.01181 313.217)",
+          border: "transparent",
+        },
+        dark: { background: "oklch(0.22652 0.00999 303.714)", border: "transparent" },
       },
       accent: { opacity: 1 },
     },
@@ -293,7 +295,7 @@ export const material = defineTheme({
         shadow: null,
         elevation: 0,
         light: { background: "secondary", border: "transparent" },
-        dark: { background: "secondary", border: "transparent" },
+        dark: { border: "transparent" },
       },
     },
     well: { edge: "none" },

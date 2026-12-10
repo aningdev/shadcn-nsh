@@ -34,13 +34,12 @@ export interface Tiered<T> {
 export type TieredOrFlat<T> = T | Tiered<T>;
 export type ModeOrFlat<T> = T | Appearance<T>;
 
-/** The 20 core per-appearance color keys in `theme.json` (`brand` is optional in source, defaulting to `var(--primary)`). */
+/** The 19 core per-appearance color keys in `theme.json` (`brand` is optional in source, defaulting to `var(--primary)`). */
 export type CoreColorKey =
   | "background"
   | "card"
   | "popover"
   | "muted"
-  | "surface"
   | "foreground"
   | "muted-foreground"
   | "primary"
@@ -89,7 +88,7 @@ export type ChartColorKey = "chart-1" | "chart-2" | "chart-3" | "chart-4" | "cha
 /** Keys `theme.json` derives instead of reading them from a palette. */
 export type DerivedColorKey = PairedForegroundKey | StatusForegroundKey | ChartColorKey;
 
-/** The 33 per-appearance color keys in `theme.json`: 20 core, 4 paired inks, 4 status inks, 5 chart. */
+/** The 32 per-appearance color keys in `theme.json`: 19 core, 4 paired inks, 4 status inks, 5 chart. */
 export type AppearanceColorKey = CoreColorKey | DerivedColorKey;
 
 /** Any color key a recipe may reference: the core and fixed keys, plus the paired and status inks. */
@@ -101,7 +100,6 @@ export interface CorePalette {
   readonly card: string;
   readonly popover: string;
   readonly muted: string;
-  readonly surface: string;
   readonly foreground: string;
   readonly "muted-foreground": string;
   readonly primary: string;
@@ -980,7 +978,7 @@ export interface NshThemeFile {
 export interface AppTheme {
   readonly id: string;
   readonly label: string;
-  /** Compiled `theme.json` for NSH `setTheme` (shared radii and fonts, plus 33 colors per appearance). */
+  /** Compiled `theme.json` for NSH `setTheme` (shared radii and fonts, plus 32 colors per appearance). */
   readonly theme: NshThemeFile;
   /** Resolved semantic spec (`tokens` + `metrics` + `surfaces` + `feedback` + `motion` + `controls`). */
   readonly spec: ThemeSpec;
@@ -991,7 +989,6 @@ const CORE_KEYS: readonly CoreColorKey[] = [
   "card",
   "popover",
   "muted",
-  "surface",
   "foreground",
   "muted-foreground",
   "primary",
