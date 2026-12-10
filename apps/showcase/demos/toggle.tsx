@@ -108,7 +108,7 @@ function Tool(
     on: () => props.pressed,
     disabled: () => props.disabled,
   });
-  const glyph = () => toggleGlyph(pressed(), o());
+  const glyph = () => toggleGlyph(pressed, o());
   return (
     <Toggle
       pressed={props.pressed}
@@ -117,10 +117,8 @@ function Tool(
       tooltip={props.text ? undefined : tooltipBubble(props.label)}
       onPressedChange={(on) => props.onChange(on)}
       text={!!props.text}
+      icon={props.icon}
     >
-      <If when={!terminal && props.icon}>
-        <Icon icon={props.icon!} {...glyph()} />
-      </If>
       <If when={!terminal && props.glyph}>{props.glyph!(glyph().tint, glyph().size)}</If>
       <If when={text()}>
         <Text style={toggleLabel(o())}>{text()}</Text>

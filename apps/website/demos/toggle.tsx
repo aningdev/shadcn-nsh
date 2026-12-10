@@ -5,7 +5,7 @@
 import { alpha, iconSize } from "@shadcn-nsh/theme";
 import { Canvas, mount, signal, Text, View } from "nsh";
 
-import { Toggle, ToggleGroup, toggleLabel } from "@/packages/ui/toggle";
+import { Toggle, ToggleGroup, toggleGlyph, toggleLabel } from "@/packages/ui/toggle";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { labelInk, sectionSurface, toolbarRule } from "./look";
@@ -119,8 +119,8 @@ function App() {
             >
               <Lines
                 align={a.id}
-                size={iconSize.md}
-                tint={align() === a.id ? ui().text : ui().muted}
+                size={toggleGlyph(align() === a.id).size}
+                tint={toggleGlyph(align() === a.id).tint}
               />
             </Toggle>
           ))}
