@@ -3,12 +3,14 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 import { selectTheme } from "@shadcn-nsh/theme";
 import { mount, signal, Text, View } from "nsh";
-import type { CommandItem } from "nsh/base";
+import type { CommandItem, TreeItem } from "nsh/base";
 
 import apple from "../../../packages/theme/themes/apple/index";
 import nshGallery from "../../../packages/theme/themes/nsh-gallery/index";
+import solidGlass from "../../../packages/theme/themes/solid-glass/index";
 import {
   Button,
+  Card,
   Combobox,
   ComboboxContent,
   ComboboxItem,
@@ -17,11 +19,17 @@ import {
   Dialog,
   DialogContent,
   DialogTrigger,
+  Tree,
 } from "../../../packages/ui";
 
 const items: CommandItem[] = [
   { id: "one", label: "First command" },
   { id: "two", label: "Second command" },
+];
+
+const files: TreeItem[] = [
+  { id: "src", label: "src" },
+  { id: "notes", label: "notes.txt" },
 ];
 
 function App() {
@@ -31,6 +39,7 @@ function App() {
     <View style={{ gap: 8, padding: 12 }}>
       <Button onPress={() => selectTheme(apple)}>Apple palette</Button>
       <Button onPress={() => selectTheme(nshGallery)}>Gallery palette</Button>
+      <Button onPress={() => selectTheme(solidGlass)}>Glass palette</Button>
       <Command
         testID="palette"
         items={items}
@@ -47,6 +56,14 @@ function App() {
           <ComboboxItem value="vue">Vue</ComboboxItem>
         </ComboboxContent>
       </Combobox>
+      <Tree
+        testID="tree"
+        accessibilityLabel="Files"
+        items={files}
+        defaultSelected="src"
+        style={{ width: 240, height: 120 }}
+      />
+      <Card testID="card-probe" style={{ width: 240, height: 48 }} />
       <Dialog open={open()} onOpenChange={(next) => open.set(next)}>
         <DialogTrigger>Open palette dialog</DialogTrigger>
         <DialogContent
