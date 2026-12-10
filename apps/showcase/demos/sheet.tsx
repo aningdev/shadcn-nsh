@@ -171,7 +171,9 @@ function Head(props: { title: string; right?: JSX.Element; onClose: () => void }
 function Group(props: { title: string; children: JSX.Element }) {
   return (
     <View style={{ gap: 8 }}>
-      <Text style={{ fontSize: pointer ? 12 : 13, fontWeight: "600", color: colors.faint }}>
+      <Text
+        style={{ fontSize: pointer ? 12 : 13, fontWeight: "600", color: colors.mutedForeground }}
+      >
         {props.title}
       </Text>
       {props.children}
@@ -443,7 +445,7 @@ function ProfileSheet(props: {
                 style={{
                   alignSelf: "flex-end",
                   fontSize: 12,
-                  color: bio().length > 160 ? colors.destructive : colors.faint,
+                  color: bio().length > 160 ? colors.destructive : colors.mutedForeground,
                   fontVariant: ["tabular-nums"],
                 }}
               >
@@ -591,7 +593,9 @@ function CommentsSheet(props: {
                         >
                           {comment().name}
                         </Text>
-                        <Text style={{ fontSize: pointer ? 12 : 13, color: colors.faint }}>
+                        <Text
+                          style={{ fontSize: pointer ? 12 : 13, color: colors.mutedForeground }}
+                        >
                           {comment().time}
                         </Text>
                       </View>
@@ -607,7 +611,7 @@ function CommentsSheet(props: {
                       <Text
                         style={{
                           fontSize: pointer ? 12 : 13,
-                          color: colors.faint,
+                          color: colors.mutedForeground,
                           fontVariant: ["tabular-nums"],
                         }}
                       >
@@ -664,7 +668,7 @@ function Drawer(props: {
               style={{
                 fontSize: pointer ? 12 : 13,
                 fontWeight: "600",
-                color: colors.faint,
+                color: colors.mutedForeground,
                 paddingHorizontal: 10,
                 paddingBottom: 6,
               }}
@@ -713,7 +717,7 @@ function Drawer(props: {
                     <Text
                       style={{
                         fontSize: pointer ? 12 : 14,
-                        color: colors.faint,
+                        color: colors.mutedForeground,
                         fontVariant: ["tabular-nums"],
                       }}
                     >

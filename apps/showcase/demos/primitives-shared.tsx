@@ -49,7 +49,9 @@ export function Meter(props: { value: number; tone?: Tone }) {
 /** The APIs a section shows, as code. */
 export function Api(props: { names: string }) {
   return (
-    <Text style={{ fontSize: 12, color: colors.faint, fontFamily: font.mono }}>{props.names}</Text>
+    <Text style={{ fontSize: 12, color: colors.mutedForeground, fontFamily: font.mono }}>
+      {props.names}
+    </Text>
   );
 }
 
@@ -93,12 +95,12 @@ export function SwitchRow(props: {
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={{ fontSize: 15, color: colors.foreground }}>{props.label}</Text>
         <If when={props.code !== undefined}>
-          <Text style={{ fontSize: 12, color: colors.faint, fontFamily: font.mono }}>
+          <Text style={{ fontSize: 12, color: colors.mutedForeground, fontFamily: font.mono }}>
             {props.code}
           </Text>
         </If>
         <If when={props.note !== undefined}>
-          <Text style={{ fontSize: 13, color: colors.faint }}>{props.note}</Text>
+          <Text style={{ fontSize: 13, color: colors.mutedForeground }}>{props.note}</Text>
         </If>
       </View>
       <Switch

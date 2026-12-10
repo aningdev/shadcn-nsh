@@ -52,7 +52,7 @@ function App() {
   const crumb = (href: string, label: string) => (
     <DocLink href={href} label={label} current={route() === href} />
   );
-  const slash = () => <Text style={{ color: ui().faint, fontSize: font.size("body") }}>/</Text>;
+  const slash = () => <Text style={{ color: ui().muted, fontSize: font.size("body") }}>/</Text>;
   return (
     <DemoPage title="Link">
       <Text style={{ color: ui().muted }}>

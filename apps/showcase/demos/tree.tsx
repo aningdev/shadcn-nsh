@@ -253,7 +253,7 @@ function Settings(props: { log: (text: string) => void }) {
               <TreeRow
                 entry={entry}
                 icon={s.icon}
-                tint={entry.disabled ? colors.faint : colors.mutedForeground}
+                tint={colors.mutedForeground}
                 detail={entry.disabled ? "Admin" : undefined}
               />
             );

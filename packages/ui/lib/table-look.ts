@@ -66,7 +66,7 @@ export const dataTableClasses: DataTableClasses = {
   sortAscending: sortChosen,
   sortDescending: sortChosen,
   // A terminal's columns stand apart by their spaces: the handle shows,
-  // faint, only while the pointer is on it.
+  // quiet, only while the pointer is on it.
   resizeHandle: terminal
     ? "group-hover:bg-muted-foreground/40 group-active:bg-primary"
     : "bg-line group-hover:bg-primary group-active:bg-primary",

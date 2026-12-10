@@ -193,7 +193,7 @@ import { Plot, seriesColor, plotGrid } from "@/components/ui/plot";
 ## API
 
 `Plot` wears the library's hover parts: the cross line under the pointer — the text color at 22%,
-`"band"` a faint band the width of a bar's, `false` none — and a 10-point ringed dot. Every prop of
+`"band"` a soft band the width of a bar's, `false` none — and a 10-point ringed dot. Every prop of
 [`nsh/base/plot` Plot](https://nsh.dev/elements/plot) passes through, `crossLineClass` and
 `crossLineStyle` too, which go over the look. `Legend` is a colored square and label beside a chart.
 

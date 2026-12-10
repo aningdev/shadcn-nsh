@@ -97,7 +97,7 @@ function Results() {
                 style={{ fontSize: 13, fontWeight: "500", color: colors.brand }}
               >{`Result ${n()}: Native views for generated UI`}</Text>
               <Text
-                style={{ fontSize: 12, color: colors.faint }}
+                style={{ fontSize: 12, color: colors.mutedForeground }}
               >{`docs.example.com/guide/${n()}`}</Text>
             </View>
           )}
@@ -186,7 +186,7 @@ function TableFooter() {
             </View>
           )}
         </Each>
-        <Text style={{ fontSize: 12, color: colors.faint, paddingTop: 4 }}>
+        <Text style={{ fontSize: 12, color: colors.mutedForeground, paddingTop: 4 }}>
           {`and ${last() - first() + 1 - shown().length} more on this page`}
         </Text>
       </View>
@@ -266,7 +266,7 @@ function Compact() {
   return (
     <DemoCard title="Compact" subtitle="Previous, the page in words, Next: a reader on a phone">
       <View style={{ gap: 4, paddingVertical: 8 }}>
-        <Text style={{ fontSize: 12, color: colors.faint, letterSpacing: 0.4 }}>
+        <Text style={{ fontSize: 12, color: colors.mutedForeground, letterSpacing: 0.4 }}>
           {`CHAPTER ${page()}`}
         </Text>
         <Text style={{ fontSize: 20, fontWeight: "600", color: colors.foreground }}>
@@ -394,7 +394,7 @@ function Archive() {
               style={{
                 fontSize: 12,
                 fontFamily: font.mono,
-                color: i() === 0 ? colors.foreground : colors.faint,
+                color: i() === 0 ? colors.foreground : colors.mutedForeground,
               }}
             >
               {line()}

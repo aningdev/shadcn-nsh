@@ -102,7 +102,7 @@ export function CaptionLine(props: { label: string; note?: string }) {
         {props.label}
       </Text>
       <If when={props.note != null}>
-        <Text style={{ fontSize: 11, color: colors.faint, fontFamily: font.mono }}>
+        <Text style={{ fontSize: 11, color: colors.mutedForeground, fontFamily: font.mono }}>
           {props.note ?? ""}
         </Text>
       </If>

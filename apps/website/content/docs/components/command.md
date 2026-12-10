@@ -116,7 +116,7 @@ draws the shadow.
 | ---------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Command`        | —                                 | A command palette: a search field over virtualized, natively filtered rows, however many there are. `searchBarStyle` and `searchStyle` still pass through, over the shell's row. |
 | `CommandRow`     | `entry`, `icon`, `detail`, `note` | A row's content: the icon, the label, a `note` at the end, the shortcut's keys and a check for the item in effect.                                                               |
-| `CommandHeading` | `group`                           | A section's heading: small capitals in the faint color.                                                                                                                          |
+| `CommandHeading` | `group`                           | A section's heading: small capitals in the muted text color.                                                                                                                     |
 | `CommandEmpty`   | `label`                           | What the palette shows while nothing matches.                                                                                                                                    |
 
 ### Command

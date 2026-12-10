@@ -14,7 +14,6 @@ colors:
     surface: "#efeff0"
     foreground: "#000000"
     muted-foreground: "#8a8a8e"
-    faint: "#c5c5c7"
     primary: "#007aff"
     primary-foreground: "#ffffff"
     secondary: "#efeff0"
@@ -49,7 +48,6 @@ colors:
     surface: "#323236"
     foreground: "#ffffff"
     muted-foreground: "#98989f"
-    faint: "#5a5a5f"
     primary: "#0a84ff"
     primary-foreground: "#ffffff"
     secondary: "#323236"
@@ -221,7 +219,6 @@ Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBa
 - **`surface`**: light `#efeff0`, dark `#323236`
 - **`foreground`**: light `#000000`, dark `#ffffff`
 - **`muted-foreground`**: light `#8a8a8e`, dark `#98989f`
-- **`faint`**: light `#c5c5c7`, dark `#5a5a5f`
 - **`primary`**: light `#007aff`, dark `#0a84ff`
 - **`primary-foreground`**: light `#ffffff`, dark `#ffffff`
 - **`secondary`**: light `#efeff0`, dark `#323236`

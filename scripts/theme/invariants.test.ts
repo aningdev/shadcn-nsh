@@ -51,13 +51,13 @@ describe("validateThemeInvariants", () => {
     expect(errors.some((e) => e.startsWith("surfaces.card"))).toBe(false);
   });
 
-  test("rejects a divider that is too heavy or too faint", () => {
+  test("rejects a divider that is too heavy or too quiet", () => {
     const heavy = patch({ tokens: { light: { line: "oklch(0.3 0 0)" } } });
     expect(validateThemeInvariants(heavy)).toContainEqual(
       expect.stringContaining("cssVars.light.line over background"),
     );
-    const faint = patch({ tokens: { dark: { line: "oklch(0.2 0 0)" } } });
-    expect(validateThemeInvariants(faint)).toContainEqual(
+    const quiet = patch({ tokens: { dark: { line: "oklch(0.2 0 0)" } } });
+    expect(validateThemeInvariants(quiet)).toContainEqual(
       expect.stringContaining("cssVars.dark.line over background"),
     );
   });
@@ -261,10 +261,10 @@ describe("validateThemeInvariants", () => {
   });
 
   test("a reading panel keeps a no-GPU floor and never wears clear liquid glass", () => {
-    const faint = patch({
+    const thin = patch({
       surfaces: { overlay: { material: { preset: "vibrancy/regular", fallbackOpacity: 0.7 } } },
     });
-    expect(validateThemeInvariants(faint)).toContainEqual(
+    expect(validateThemeInvariants(thin)).toContainEqual(
       expect.stringContaining("fallbackOpacity=0.7 below 0.75"),
     );
 
@@ -275,7 +275,7 @@ describe("validateThemeInvariants", () => {
       expect.stringContaining("is liquid-glass clear"),
     );
 
-    // Computed readability: a thin blur over a faint tint cannot carry reading text on any backdrop.
+    // Computed readability: a thin blur over a light tint cannot carry reading text on any backdrop.
     const unreadable = patch({
       surfaces: {
         overlay: {

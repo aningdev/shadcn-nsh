@@ -94,7 +94,7 @@ function Transformable() {
             height: 150,
             borderRadius: 18,
             borderWidth: 1,
-            borderColor: colors.faint,
+            borderColor: colors.mutedForeground,
             borderStyle: "dashed",
           }}
         />
@@ -377,7 +377,7 @@ function TouchPad() {
       <View style={{ gap: 4, minHeight: 4 * 18 }}>
         <If
           when={log().length > 0}
-          else={<Text style={{ fontSize: 13, color: colors.faint }}>No touches yet</Text>}
+          else={<Text style={{ fontSize: 13, color: colors.mutedForeground }}>No touches yet</Text>}
         >
           <Each of={log()}>
             {(entry, i) => (
@@ -387,7 +387,7 @@ function TouchPad() {
                     width: 52,
                     fontSize: 12,
                     fontFamily: font.mono,
-                    color: i() === 0 ? colors.brand : colors.faint,
+                    color: i() === 0 ? colors.brand : colors.mutedForeground,
                   }}
                 >
                   {entry().name}
@@ -397,7 +397,7 @@ function TouchPad() {
                     numberOfLines: 1,
                     flex: 1,
                     fontSize: 13,
-                    color: i() === 0 ? colors.foreground : colors.faint,
+                    color: i() === 0 ? colors.foreground : colors.mutedForeground,
                     fontVariant: ["tabular-nums"],
                   }}
                 >
@@ -493,7 +493,7 @@ function PressEvents() {
           numberOfLines: 1,
           fontSize: 11,
           fontFamily: font.mono,
-          color: colors.faint,
+          color: colors.mutedForeground,
           paddingHorizontal: 2,
         }}
       >
@@ -529,7 +529,9 @@ function PressEvents() {
           >
             Ripple
           </Text>
-          <Text style={{ flex: 1, textAlign: "right", fontSize: 12, color: colors.faint }}>
+          <Text
+            style={{ flex: 1, textAlign: "right", fontSize: 12, color: colors.mutedForeground }}
+          >
             Long press after 250 ms
           </Text>
         </View>
@@ -787,7 +789,7 @@ function Accessibility() {
                   {item().hint}
                 </Text>
               </View>
-              <Text style={{ fontSize: 11, fontFamily: font.mono, color: colors.faint }}>
+              <Text style={{ fontSize: 11, fontFamily: font.mono, color: colors.mutedForeground }}>
                 button
               </Text>
             </Row>

@@ -479,7 +479,7 @@ function heading(props: CalendarItemProps) {
 function terminalCalendarItem(props: CalendarItemProps) {
   const kind = props.item.kind;
   if (kind === "weekday")
-    return <Text style={{ color: colors.faint }}>{weekday(props.item.value)}</Text>;
+    return <Text style={{ color: colors.mutedForeground }}>{weekday(props.item.value)}</Text>;
   if (kind === "month") return <Text>{monthShort(props.item.value)}</Text>;
   return <Text style={{ fontWeight: font.weight("title") }}>{heading(props)}</Text>;
 }

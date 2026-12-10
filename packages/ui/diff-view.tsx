@@ -195,7 +195,7 @@ function diffViewStyles(): DiffViewStyles {
 }
 
 /** How much of a tone a solid tint carries: 10 % over a light base, 16 % over a dark one, where the
- * same mix would read fainter. */
+ * same mix would read quieter. */
 const SOLID_TINT = { light: 10, dark: 16 } as const;
 
 /** A tone's tint as `toneTint` shows it on `base` (default the card), but

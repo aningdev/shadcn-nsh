@@ -9,7 +9,7 @@
 
 ## 1 颜色角色（`theme.json`）
 
-`theme.json` 的 `cssVars`：34 个亮暗角色（21 个调色板键、4 个配对前景、4 个状态前景、5 个图表系列）与 3 个外观无关角色（`scrim`、`media`、`on-media`）。省略的 `brand` 在导出层设为 `var(--primary)`。
+`theme.json` 的 `cssVars`：33 个亮暗角色（20 个调色板键、4 个配对前景、4 个状态前景、5 个图表系列）与 3 个外观无关角色（`scrim`、`media`、`on-media`）。省略的 `brand` 在导出层设为 `var(--primary)`。
 
 | 角色 | 说明 | NSH Gallery | shadcn/ui | Apple | Material | WinUI |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -20,7 +20,6 @@
 | `surface` | 卡片上凸起的控件面底 | `oklch(0.96724 0.00414 271.369)` / `oklch(0.32935 0.01092 271.072)` | `var(--secondary)` | `oklch(0.95241 0.00133 286.375)` / `oklch(0.31868 0.00703 285.994)` | `oklch(0.96728 0.01181 313.217)` / `oklch(0.22652 0.00999 303.714)` | `oklch(0.98809 0 0)` / `oklch(0.29716 0 0)` |
 | `foreground` | 页面与各类面上的默认正文及图标墨色 | `oklch(0.18636 0.01318 264.182)` / `oklch(0.95193 0.00289 264.542)` | `oklch(0.145 0 0)` / `oklch(0.985 0 0)` | `oklch(0 0 0)` / `oklch(1 0 0)` | `oklch(0.22652 0.00999 303.714)` / `oklch(0.91401 0.01366 314.754)` | `oklch(0.21779 0 0)` / `oklch(1 0 0)` |
 | `muted-foreground` | 次要文字与图标 | `oklch(0.49859 0.01219 261.766)` / `oklch(0.69819 0.01118 261.782)` | `oklch(0.556 0 0)` / `oklch(0.708 0 0)` | `oklch(0.6347 0.0059 286.23)` / `oklch(0.68188 0.01016 286.127)` | `oklch(0.39805 0.01736 303.721)` / `oklch(0.82875 0.01776 308.223)` | `oklch(0.47478 0 0)` / `oklch(0.84522 0 0)` |
-| `faint` | 更弱的字：占位、单位、次要标记 | `oklch(0.69542 0.00939 264.505)` / `oklch(0.54061 0.01194 261.771)` | `oklch(0.708 0 0)` | `oklch(0.82403 0.00276 286.339)` / `oklch(0.46933 0.00797 286.089)` | `oklch(0.56675 0.01627 308.142)` / `oklch(0.65664 0.01531 304.011)` | `oklch(0.62006 0 0)` / `oklch(0.67312 0 0)` |
 | `primary` | 主操作的强调色填充 | `oklch(0.89637 0.16627 124.031)` / `oklch(0.88837 0.16324 123.959)` | `oklch(0.205 0 0)` / `oklch(0.922 0 0)` | `oklch(0.60276 0.21771 257.424)` / `oklch(0.62425 0.20558 255.486)` | `oklch(0.49552 0.13046 293.709)` / `oklch(0.83493 0.09457 298.018)` | `oklch(0.49147 0.15959 254.594)` / `oklch(0.80403 0.12199 230.822)` |
 | `primary-foreground` | 主操作填充上的字与图标 | `oklch(0.19339 0.0197 121.819)` | `oklch(0.985 0 0)` / `oklch(0.205 0 0)` | `oklch(1 0 0)` | `oklch(1 0 0)` / `oklch(0.3251 0.13529 291.152)` | `oklch(1 0 0)` / `oklch(0 0 0)` |
 | `secondary` | 次操作控件的填充 | `var(--surface)` | `oklch(0.97 0 0)` / `oklch(0.269 0 0)` | `oklch(0.95241 0.00133 286.375)` / `oklch(0.31868 0.00703 285.994)` | `oklch(0.91633 0.03651 303.106)` / `oklch(0.40052 0.034 298.591)` | `oklch(0.98809 0 0)` / `oklch(0.29716 0 0)` |
@@ -322,7 +321,7 @@
 | `controls.switch.thumb.size` | 开关滑块常态尺寸 | 16 / 20 | 16 / 20 | `[31,20]` / `[37,24]` | 16 / 20 | 12 / 14 |
 | `controls.switch.thumb.on` | 开关滑块打开态尺寸（`same` 表示不变，Material 为放大） | `same` | `same` | `same` | 20 / 24 | `same` |
 | `controls.switch.thumb.press` | 开关滑块按下态尺寸 | 18 / 22 | `same` | `[41,27]` / `[49,32]` | 22 / 28 | `[17,14]` / `[20,16]` |
-| `controls.switch.thumb.face` | 开关滑块常态底色 | `oklch(1 0 0)` / `oklch(0.92199 0.00419 271.367)` | `background` / `foreground` | `primary-foreground` | `muted-foreground` / `faint` | `muted-foreground` |
+| `controls.switch.thumb.face` | 开关滑块常态底色 | `oklch(1 0 0)` / `oklch(0.92199 0.00419 271.367)` | `background` / `foreground` | `primary-foreground` | `muted-foreground` | `muted-foreground` |
 | `controls.switch.thumb.gradient` | 开关滑块常态渐变 | `linear-gradient(180deg, oklch(1 0 0) 0%, {surface} 100%)` / `linear-gradient(180deg, {foreground} 0%, oklch(0.88185 0.00589 264.53) 100%)` | — | — | — | — |
 | `controls.switch.thumb.edge` | 开关滑块常态边色 | `input` / `oklch(0.8324 0.00597 264.528)` | `transparent` | `transparent` | `transparent` | `transparent` |
 | `controls.switch.thumb.shadow` | 开关滑块投影 | `sm` | `sm` | `sm` | — | — |

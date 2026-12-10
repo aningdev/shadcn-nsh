@@ -159,8 +159,8 @@ describe("exportDesignMd", () => {
       const colors = frontmatter.colors as Node;
       const light = colors.light as Record<string, string>;
       const dark = colors.dark as Record<string, string>;
-      expect(Object.keys(light)).toHaveLength(34);
-      expect(Object.keys(dark)).toHaveLength(34);
+      expect(Object.keys(light)).toHaveLength(33);
+      expect(Object.keys(dark)).toHaveLength(33);
       for (const hex of [...Object.values(light), ...Object.values(dark)]) {
         expect(hex).toMatch(/^#[0-9a-f]{6}([0-9a-f]{2})?$/);
       }

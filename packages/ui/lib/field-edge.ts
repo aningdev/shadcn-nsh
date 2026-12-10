@@ -227,7 +227,7 @@ export function fieldFocusFace(field: FieldLook): ViewStyle {
 interface EdgeOptions {
   /** The edge at rest: a border color class (`border-input`). */
   rest: string;
-  /** Draw the edge under the pointer (`border-faint`); none for a field that takes no hover. */
+  /** Draw the edge under the pointer (`border-muted-foreground`); none for a field that takes no hover. */
   hover?: boolean;
   /** The variant the hover takes (`hover`, `enabled:hover`). */
   hoverVariant?: string;
@@ -306,8 +306,8 @@ const FOCUS_CLASSES = {
 } as const;
 
 const HOVER_EDGE_CLASS = {
-  hover: "hover:border-faint",
-  "enabled:hover": "enabled:hover:border-faint",
+  hover: "hover:border-muted-foreground",
+  "enabled:hover": "enabled:hover:border-muted-foreground",
 } as const;
 
 /**

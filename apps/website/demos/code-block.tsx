@@ -83,7 +83,7 @@ function App() {
                 2 pass, 0 fail
               </Text>
               <Text
-                style={{ fontSize: density.note, color: ui().faint, fontVariant: ["tabular-nums"] }}
+                style={{ fontSize: density.note, color: ui().muted, fontVariant: ["tabular-nums"] }}
               >
                 exit 0 · 12 ms
               </Text>

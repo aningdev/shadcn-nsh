@@ -66,7 +66,7 @@ function sharedFinishes(source: string): string[] {
 
 /**
  * A string of classes, told from prose. Every word of a class list is lowercase utilities — hyphens,
- * brackets, colons, a slash — and at least one carries a hyphen or a variant (`text-faint`,
+ * brackets, colons, a slash — and at least one carries a hyphen or a variant (`text-muted-foreground`,
  * `group-active:`); a sentence that happens to say "transition" ("no transition yet", "Both
  * listeners hear every transition once, …") has a capital, a comma or a full stop in it.
  */

@@ -14,7 +14,6 @@ colors:
     surface: "#f7f2fa"
     foreground: "#1d1b20"
     muted-foreground: "#49454f"
-    faint: "#79747e"
     primary: "#6750a4"
     primary-foreground: "#ffffff"
     secondary: "#e8def8"
@@ -49,7 +48,6 @@ colors:
     surface: "#1d1b20"
     foreground: "#e6e0e9"
     muted-foreground: "#cac4d0"
-    faint: "#938f99"
     primary: "#d0bcff"
     primary-foreground: "#381e72"
     secondary: "#4a4458"
@@ -221,7 +219,6 @@ Material 3 Expressive (`material-web` / Compose M3) with tonal surface container
 - **`surface`**: light `#f7f2fa`, dark `#1d1b20`
 - **`foreground`**: light `#1d1b20`, dark `#e6e0e9`
 - **`muted-foreground`**: light `#49454f`, dark `#cac4d0`
-- **`faint`**: light `#79747e`, dark `#938f99`
 - **`primary`**: light `#6750a4`, dark `#d0bcff`
 - **`primary-foreground`**: light `#ffffff`, dark `#381e72`
 - **`secondary`**: light `#e8def8`, dark `#4a4458`

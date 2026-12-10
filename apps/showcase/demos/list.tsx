@@ -114,7 +114,7 @@ function Grid(props: { width: () => number }) {
                 {first() < 0 ? "" : `${last() - first() + 1} visible`}
               </Text>
             </View>
-            <Text style={{ fontSize: 13, color: colors.faint }}>
+            <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
               {`90 items, ${columns()} columns`}
             </Text>
           </View>
@@ -130,7 +130,9 @@ function Grid(props: { width: () => number }) {
         </View>
       }
       footer={
-        <Text style={{ textAlign: "center", color: colors.faint, fontSize: 13, padding: 16 }}>
+        <Text
+          style={{ textAlign: "center", color: colors.mutedForeground, fontSize: 13, padding: 16 }}
+        >
           End of the list
         </Text>
       }
@@ -168,7 +170,9 @@ function Grid(props: { width: () => number }) {
             >
               {item().id}
             </Text>
-            <Text style={{ fontSize: 12, color: colors.faint, fontVariant: ["tabular-nums"] }}>
+            <Text
+              style={{ fontSize: 12, color: colors.mutedForeground, fontVariant: ["tabular-nums"] }}
+            >
               {item().height} pt
             </Text>
           </View>
@@ -303,7 +307,13 @@ function Contacts() {
                 {(row() as { header: string }).header}
               </Text>
               <View style={{ flex: 1, height: 1, backgroundColor: colors.line }} />
-              <Text style={{ fontSize: 13, color: colors.faint, fontVariant: ["tabular-nums"] }}>
+              <Text
+                style={{
+                  fontSize: 13,
+                  color: colors.mutedForeground,
+                  fontVariant: ["tabular-nums"],
+                }}
+              >
                 {(row() as { header: string; count: number }).count}
               </Text>
             </View>
@@ -369,7 +379,9 @@ function Chat() {
       >
         <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: colors.success }} />
         <Text style={{ flex: 1, fontSize: 13, color: colors.mutedForeground }}>Release room</Text>
-        <Text style={{ fontSize: 13, color: colors.faint, fontVariant: ["tabular-nums"] }}>
+        <Text
+          style={{ fontSize: 13, color: colors.mutedForeground, fontVariant: ["tabular-nums"] }}
+        >
           {messages().length} messages, {older()} older pages
         </Text>
       </View>
@@ -405,7 +417,7 @@ function Chat() {
             <Text
               style={{
                 fontSize: 11,
-                color: colors.faint,
+                color: colors.mutedForeground,
                 fontVariant: ["tabular-nums"],
                 paddingHorizontal: 4,
               }}
@@ -570,7 +582,7 @@ function Page() {
             <Text style={{ flex: 1, fontSize: 17, fontWeight: "600", color: colors.foreground }}>
               Recent
             </Text>
-            <Text style={{ fontSize: 13, color: colors.faint }}>200 rows</Text>
+            <Text style={{ fontSize: 13, color: colors.mutedForeground }}>200 rows</Text>
           </View>
           <List
             ref={(node) => list.set(node)}
@@ -593,7 +605,9 @@ function Page() {
             <Text style={{ flex: 1, fontSize: 17, fontWeight: "600", color: colors.foreground }}>
               Archive
             </Text>
-            <Text style={{ fontSize: 13, color: colors.faint }}>{`${archive().length} rows`}</Text>
+            <Text
+              style={{ fontSize: 13, color: colors.mutedForeground }}
+            >{`${archive().length} rows`}</Text>
           </View>
           <List
             viewport="parent"
@@ -602,7 +616,14 @@ function Page() {
             contentStyle={{ gap: 6 }}
             onLoadMore={loadMore}
             footer={
-              <Text style={{ textAlign: "center", color: colors.faint, fontSize: 13, padding: 16 }}>
+              <Text
+                style={{
+                  textAlign: "center",
+                  color: colors.mutedForeground,
+                  fontSize: 13,
+                  padding: 16,
+                }}
+              >
                 {archive().length < 500 ? "Loading more…" : "End of the archive"}
               </Text>
             }
@@ -631,7 +652,9 @@ function Page() {
         <Text style={{ flex: 1, fontSize: 15, fontWeight: "600", color: colors.foreground }}>
           Recent and archived
         </Text>
-        <Text style={{ fontSize: 13, color: colors.faint }}>hides as you scroll down</Text>
+        <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
+          hides as you scroll down
+        </Text>
       </View>
     </View>
   );
@@ -691,7 +714,7 @@ function More() {
             <Text style={{ flex: 1, fontSize: 15, fontWeight: "600", color: colors.foreground }}>
               More list features
             </Text>
-            <Text style={{ fontSize: 13, color: colors.faint, fontFamily: font.mono }}>
+            <Text style={{ fontSize: 13, color: colors.mutedForeground, fontFamily: font.mono }}>
               position: sticky
             </Text>
           </View>
@@ -726,7 +749,7 @@ function More() {
                 >
                   {refreshed()}
                 </Text>
-                <Text style={{ fontSize: 12, color: colors.faint }}>refreshes</Text>
+                <Text style={{ fontSize: 12, color: colors.mutedForeground }}>refreshes</Text>
               </View>
             </View>
             <Choice
@@ -903,7 +926,7 @@ function More() {
                         height: 14,
                         borderRadius: 3,
                         borderWidth: 1.5,
-                        borderColor: colors.faint,
+                        borderColor: colors.mutedForeground,
                       }}
                     />
                   </View>

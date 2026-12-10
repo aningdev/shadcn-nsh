@@ -127,7 +127,7 @@ function App() {
           </View>
           <View style={{ flex: 1, gap: 1 }}>
             <Text style={{ fontSize: 12, fontWeight: "500", color: ui().text }}>github.com</Text>
-            <Text style={{ fontSize: 11.5, color: ui().faint }}>DioxusLabs/taffy</Text>
+            <Text style={{ fontSize: 11.5, color: ui().muted }}>DioxusLabs/taffy</Text>
           </View>
         </View>
         <View style={{ gap: 4 }}>

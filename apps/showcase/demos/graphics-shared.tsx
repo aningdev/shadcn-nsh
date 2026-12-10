@@ -180,7 +180,7 @@ export function Caption(props: { label: string; note?: string }) {
         <Text
           style={{
             fontSize: density.note,
-            color: colors.faint,
+            color: colors.mutedForeground,
             fontVariant: ["tabular-nums"],
           }}
         >

@@ -597,7 +597,7 @@ function SelectionAcross() {
           <TextView markdown={QUESTION} />
           <TextView markdown={ANSWER} />
           <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8 }}>
-            <Text style={{ userSelect: "none", fontSize: 13, color: colors.faint }}>
+            <Text style={{ userSelect: "none", fontSize: 13, color: colors.mutedForeground }}>
               Not selectable
             </Text>
             <Text style={{ fontSize: 15, color: colors.foreground }}>

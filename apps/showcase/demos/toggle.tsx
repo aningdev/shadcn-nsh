@@ -343,7 +343,7 @@ function Views() {
       <Text
         style={{
           fontSize: pointer ? 11 : 12,
-          color: colors.faint,
+          color: colors.mutedForeground,
           fontVariant: ["tabular-nums"],
         }}
       >
@@ -519,7 +519,9 @@ function Sizes() {
   return (
     <Card title="Sizes and looks" subtitle="Bare until pressed, or on a field's edge">
       <View style={{ flexDirection: "row", alignItems: "center", gap: terminal ? 24 : 8 }}>
-        <Text style={{ width: 60, fontSize: pointer ? 12 : 13, color: colors.faint }}>Ghost</Text>
+        <Text style={{ width: 60, fontSize: pointer ? 12 : 13, color: colors.mutedForeground }}>
+          Ghost
+        </Text>
         <Each of={sizes}>
           {(s) => (
             <Tool
@@ -541,7 +543,9 @@ function Sizes() {
           gap: terminal ? 24 : 8,
         }}
       >
-        <Text style={{ width: 60, fontSize: pointer ? 12 : 13, color: colors.faint }}>Outline</Text>
+        <Text style={{ width: 60, fontSize: pointer ? 12 : 13, color: colors.mutedForeground }}>
+          Outline
+        </Text>
         <Each of={sizes}>
           {(s) => (
             <Tool

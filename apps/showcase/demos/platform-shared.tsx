@@ -72,7 +72,7 @@ export function Figure(props: {
         </If>
       </View>
       <If when={props.note}>
-        <Text style={{ fontSize: 12, color: props.tone ? tint() : colors.faint }}>
+        <Text style={{ fontSize: 12, color: props.tone ? tint() : colors.mutedForeground }}>
           {props.note}
         </Text>
       </If>
@@ -86,7 +86,9 @@ export function Caption(props: { label: string; note?: string }) {
     <View style={{ flexDirection: "row", alignItems: "center", gap: 8, minHeight: 16 }}>
       <Text style={{ flex: 1, fontSize: 13, color: colors.mutedForeground }}>{props.label}</Text>
       <If when={props.note}>
-        <Text style={{ fontSize: 12, color: colors.faint, fontVariant: ["tabular-nums"] }}>
+        <Text
+          style={{ fontSize: 12, color: colors.mutedForeground, fontVariant: ["tabular-nums"] }}
+        >
           {props.note}
         </Text>
       </If>
@@ -168,7 +170,7 @@ export function ActionRow(props: {
         <Text style={{ fontSize: 15, color: colors.foreground }}>{props.title}</Text>
         <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{props.detail}</Text>
       </View>
-      <Icon icon={ChevronRight} size={14} tint={colors.faint} />
+      <Icon icon={ChevronRight} size={14} tint={colors.mutedForeground} />
     </View>
   );
 }
@@ -185,7 +187,9 @@ export function Result(props: {
       <If
         when={props.value}
         else={
-          <Text style={{ fontSize: 13, color: colors.faint }}>{props.empty ?? "None yet"}</Text>
+          <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
+            {props.empty ?? "None yet"}
+          </Text>
         }
       >
         <Text style={{ fontSize: 13, color: colors.foreground }}>{props.value?.text}</Text>
@@ -196,7 +200,7 @@ export function Result(props: {
 
 /** The small print under a scene: where its data lives, what the platform needs. */
 export function Note(props: { children: string }) {
-  return <Text style={{ fontSize: 12, color: colors.faint }}>{props.children}</Text>;
+  return <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{props.children}</Text>;
 }
 
 /** A mono run's style, in the given size and ink. */

@@ -528,7 +528,7 @@ const codeBlockLook: CodeBlockLook = {
     width: Math.ceil(digits * font.size(codeRole(size)) * DIGIT),
     marginEnd: GUTTER_GAP,
     textAlign: "right",
-    color: variant === "destructive" ? alpha(colors.destructive, 0.6) : colors.faint,
+    color: variant === "destructive" ? alpha(colors.destructive, 0.6) : colors.mutedForeground,
     fontVariant: ["tabular-nums"],
   }),
   marker: (variant, size) => ({

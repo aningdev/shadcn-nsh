@@ -271,7 +271,7 @@ export function CheckboxDemo() {
                 <Text
                   style={{
                     fontSize: controlSize.detail,
-                    color: colors.faint,
+                    color: colors.mutedForeground,
                     fontVariant: ["tabular-nums"],
                   }}
                 >
@@ -310,7 +310,7 @@ export function CheckboxDemo() {
                   style={{
                     flex: 1,
                     fontSize: controlSize.label,
-                    color: hasTask(task()) ? colors.faint : colors.foreground,
+                    color: hasTask(task()) ? colors.mutedForeground : colors.foreground,
                     textDecorationLine: hasTask(task()) ? "line-through" : "none",
                   }}
                 >

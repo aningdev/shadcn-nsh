@@ -142,7 +142,7 @@ ItemGroup
   <Icon icon={Bell} tint={colors.mutedForeground} />
 </ItemMedia>
 <ItemMedia variant="image">
-  <Icon icon={ImageIcon} tint={colors.faint} />
+  <Icon icon={ImageIcon} tint={colors.mutedForeground} />
 </ItemMedia>
 ```
 

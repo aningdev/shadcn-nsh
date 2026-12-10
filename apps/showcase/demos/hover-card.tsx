@@ -313,11 +313,11 @@ function Mention(props: {
         </Text>
         <View style={{ flexDirection: "row", gap: 14, flexWrap: "wrap" }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
-            <Icon icon={MapPin} size={13} tint={colors.faint} />
+            <Icon icon={MapPin} size={13} tint={colors.mutedForeground} />
             <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{person.city}</Text>
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
-            <Icon icon={Clock} size={13} tint={colors.faint} />
+            <Icon icon={Clock} size={13} tint={colors.mutedForeground} />
             <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
               {person.away ? `Away · ${person.time} local` : `${person.time} local time`}
             </Text>
@@ -366,7 +366,7 @@ function Comment(props: { author: string; when: string; children: JSX.Element })
           <Text style={{ fontSize: body, fontWeight: "600", color: colors.foreground }}>
             {props.author}
           </Text>
-          <Text style={{ fontSize: 11.5, color: colors.faint }}>{props.when}</Text>
+          <Text style={{ fontSize: 11.5, color: colors.mutedForeground }}>{props.when}</Text>
         </View>
         <View
           style={{
@@ -478,9 +478,9 @@ function Preview(props: {
             <Text style={{ fontSize: small, fontWeight: "500", color: colors.foreground }}>
               {site.domain}
             </Text>
-            <Text style={{ fontSize: 11.5, color: colors.faint }}>{site.read}</Text>
+            <Text style={{ fontSize: 11.5, color: colors.mutedForeground }}>{site.read}</Text>
           </View>
-          <Icon icon={ExternalLink} size={13} tint={colors.faint} />
+          <Icon icon={ExternalLink} size={13} tint={colors.mutedForeground} />
         </View>
         <View style={{ gap: 4 }}>
           <Text style={{ fontSize: body, fontWeight: "600", color: colors.foreground }}>

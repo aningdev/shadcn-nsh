@@ -165,7 +165,7 @@ function App() {
       onPress={() => run(cmd())}
     >
       <View style={mirrored ? { transform: [{ scaleX: -1 }] } : undefined}>
-        <Icon icon={Undo2} size={iconSize.sm} tint={can(cmd()) ? ui().muted : ui().faint} />
+        <Icon icon={Undo2} size={iconSize.sm} tint={ui().muted} />
       </View>
     </Button>
   );

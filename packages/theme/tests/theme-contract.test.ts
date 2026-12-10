@@ -20,7 +20,7 @@ const REQUIRED_THEME = [
   "on-media",
 ] as const;
 
-/** The 34 per-appearance keys: 21 core, 4 paired inks, 4 status inks, 5 chart series. */
+/** The 33 per-appearance keys: 20 core, 4 paired inks, 4 status inks, 5 chart series. */
 const REQUIRED_MODE = [
   "background",
   "card",
@@ -29,7 +29,6 @@ const REQUIRED_MODE = [
   "surface",
   "foreground",
   "muted-foreground",
-  "faint",
   "primary",
   "primary-foreground",
   "secondary",
@@ -75,7 +74,7 @@ const REMOVED = [
 const ours = read("../theme.json");
 
 describe("theme.json (Theme v5)", () => {
-  test("declares all 9 shared theme keys and 34 light/dark core keys", () => {
+  test("declares all 9 shared theme keys and 33 light/dark core keys", () => {
     for (const key of REQUIRED_THEME) {
       expect(key in ours.cssVars.theme, `theme.${key}`).toBe(true);
     }

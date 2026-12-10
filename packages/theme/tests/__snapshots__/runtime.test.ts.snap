@@ -2582,7 +2582,7 @@ exports[`resolved looks stay put apple light 1`] = `
         "kind": "grain",
         "maxSampleOffset": 0,
         "sample": "none",
-        "source": "source(2958, 215157136)",
+        "source": "source(2957, -1790500482)",
         "uniforms": {
           "amount": 0.0025,
           "corner": [
@@ -2665,7 +2665,7 @@ exports[`resolved looks stay put apple light 1`] = `
         "kind": "grain",
         "maxSampleOffset": 0,
         "sample": "none",
-        "source": "source(2958, 215157136)",
+        "source": "source(2957, -1790500482)",
         "uniforms": {
           "amount": 0.0025,
           "corner": [
@@ -2736,7 +2736,7 @@ exports[`resolved looks stay put apple light 1`] = `
         "kind": "grain",
         "maxSampleOffset": 0,
         "sample": "none",
-        "source": "source(2958, 215157136)",
+        "source": "source(2957, -1790500482)",
         "uniforms": {
           "amount": 0.0025,
           "corner": [
@@ -2819,7 +2819,7 @@ exports[`resolved looks stay put apple light 1`] = `
         "kind": "grain",
         "maxSampleOffset": 0,
         "sample": "none",
-        "source": "source(2958, 215157136)",
+        "source": "source(2957, -1790500482)",
         "uniforms": {
           "amount": 0.0025,
           "corner": [
@@ -3376,7 +3376,7 @@ exports[`resolved looks stay put apple dark 1`] = `
         "kind": "grain",
         "maxSampleOffset": 0,
         "sample": "none",
-        "source": "source(2958, 215157136)",
+        "source": "source(2957, -1790500482)",
         "uniforms": {
           "amount": 0.0025,
           "corner": [
@@ -3459,7 +3459,7 @@ exports[`resolved looks stay put apple dark 1`] = `
         "kind": "grain",
         "maxSampleOffset": 0,
         "sample": "none",
-        "source": "source(2958, 215157136)",
+        "source": "source(2957, -1790500482)",
         "uniforms": {
           "amount": 0.0025,
           "corner": [
@@ -3530,7 +3530,7 @@ exports[`resolved looks stay put apple dark 1`] = `
         "kind": "grain",
         "maxSampleOffset": 0,
         "sample": "none",
-        "source": "source(2958, 215157136)",
+        "source": "source(2957, -1790500482)",
         "uniforms": {
           "amount": 0.0025,
           "corner": [
@@ -3613,7 +3613,7 @@ exports[`resolved looks stay put apple dark 1`] = `
         "kind": "grain",
         "maxSampleOffset": 0,
         "sample": "none",
-        "source": "source(2958, 215157136)",
+        "source": "source(2957, -1790500482)",
         "uniforms": {
           "amount": 0.0025,
           "corner": [
@@ -4140,7 +4140,7 @@ exports[`resolved looks stay put winui light 1`] = `
         "kind": "grain",
         "maxSampleOffset": 0,
         "sample": "none",
-        "source": "source(2958, 215157136)",
+        "source": "source(2957, -1790500482)",
         "uniforms": {
           "amount": 0.045,
           "corner": [
@@ -4201,7 +4201,7 @@ exports[`resolved looks stay put winui light 1`] = `
         "kind": "grain",
         "maxSampleOffset": 0,
         "sample": "none",
-        "source": "source(2958, 215157136)",
+        "source": "source(2957, -1790500482)",
         "uniforms": {
           "amount": 0.03,
           "corner": [
@@ -4275,7 +4275,7 @@ exports[`resolved looks stay put winui light 1`] = `
         "kind": "grain",
         "maxSampleOffset": 0,
         "sample": "none",
-        "source": "source(2958, 215157136)",
+        "source": "source(2957, -1790500482)",
         "uniforms": {
           "amount": 0.025,
           "corner": [
@@ -4336,7 +4336,7 @@ exports[`resolved looks stay put winui light 1`] = `
         "kind": "grain",
         "maxSampleOffset": 0,
         "sample": "none",
-        "source": "source(2958, 215157136)",
+        "source": "source(2957, -1790500482)",
         "uniforms": {
           "amount": 0.04,
           "corner": [
@@ -4879,7 +4879,7 @@ exports[`resolved looks stay put winui dark 1`] = `
         "kind": "grain",
         "maxSampleOffset": 0,
         "sample": "none",
-        "source": "source(2958, 215157136)",
+        "source": "source(2957, -1790500482)",
         "uniforms": {
           "amount": 0.045,
           "corner": [
@@ -4940,7 +4940,7 @@ exports[`resolved looks stay put winui dark 1`] = `
         "kind": "grain",
         "maxSampleOffset": 0,
         "sample": "none",
-        "source": "source(2958, 215157136)",
+        "source": "source(2957, -1790500482)",
         "uniforms": {
           "amount": 0.03,
           "corner": [
@@ -5014,7 +5014,7 @@ exports[`resolved looks stay put winui dark 1`] = `
         "kind": "grain",
         "maxSampleOffset": 0,
         "sample": "none",
-        "source": "source(2958, 215157136)",
+        "source": "source(2957, -1790500482)",
         "uniforms": {
           "amount": 0.025,
           "corner": [
@@ -5075,7 +5075,7 @@ exports[`resolved looks stay put winui dark 1`] = `
         "kind": "grain",
         "maxSampleOffset": 0,
         "sample": "none",
-        "source": "source(2958, 215157136)",
+        "source": "source(2957, -1790500482)",
         "uniforms": {
           "amount": 0.04,
           "corner": [
@@ -5959,22 +5959,22 @@ exports[`resolved looks stay put material dark 1`] = `
             "surface": null,
           },
           "[]": {
-            "color": "oklch(0.65664 0.01531 304.011)",
+            "color": "oklch(0.82875 0.01776 308.223)",
             "effect": null,
             "kind": "color",
             "platformProps": {},
             "style": {
-              "backgroundColor": "oklch(0.65664 0.01531 304.011)",
+              "backgroundColor": "oklch(0.82875 0.01776 308.223)",
             },
             "surface": null,
           },
           "[false]": {
-            "color": "oklch(0.65664 0.01531 304.011)",
+            "color": "oklch(0.82875 0.01776 308.223)",
             "effect": null,
             "kind": "color",
             "platformProps": {},
             "style": {
-              "backgroundColor": "oklch(0.65664 0.01531 304.011)",
+              "backgroundColor": "oklch(0.82875 0.01776 308.223)",
             },
             "surface": null,
           },
@@ -6021,13 +6021,13 @@ exports[`resolved looks stay put material dark 1`] = `
             "boxShadow": "none",
           },
           "[]": {
-            "backgroundColor": "oklch(0.65664 0.01531 304.011)",
+            "backgroundColor": "oklch(0.82875 0.01776 308.223)",
             "backgroundImage": "none",
             "borderColor": "transparent",
             "boxShadow": "none",
           },
           "[false]": {
-            "backgroundColor": "oklch(0.65664 0.01531 304.011)",
+            "backgroundColor": "oklch(0.82875 0.01776 308.223)",
             "backgroundImage": "none",
             "borderColor": "transparent",
             "boxShadow": "none",
@@ -6810,7 +6810,7 @@ exports[`resolved looks stay put solidGlass light 1`] = `
         "kind": "grain",
         "maxSampleOffset": 0,
         "sample": "none",
-        "source": "source(2958, 215157136)",
+        "source": "source(2957, -1790500482)",
         "uniforms": {
           "amount": 0.0025,
           "corner": [
@@ -7711,7 +7711,7 @@ exports[`resolved looks stay put solidGlass dark 1`] = `
         "kind": "grain",
         "maxSampleOffset": 0,
         "sample": "none",
-        "source": "source(2958, 215157136)",
+        "source": "source(2957, -1790500482)",
         "uniforms": {
           "amount": 0.0025,
           "corner": [

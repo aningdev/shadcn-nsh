@@ -214,7 +214,7 @@ export function Chart(props: { stock: Stock; height?: number }) {
         <If when={intraday()}>
           <Legend color={tone(at())} label="Price" value={p(at().c)} />
           <Legend color={colors.warning} label="Avg" value={p(at().a)} />
-          <Legend color={colors.faint} label="Vol" value={compact(at().v)} />
+          <Legend color={colors.mutedForeground} label="Vol" value={compact(at().v)} />
         </If>
       </View>
       <View style={{ height: props.height ?? HEIGHT }}>
@@ -241,7 +241,7 @@ export function Chart(props: { stock: Stock; height?: number }) {
           {/* The previous close: a dotted level, the change measured from it. */}
           <Grid
             y={[prevClose()]}
-            style={{ stroke: alpha(colors.faint, 0.55), strokeDasharray: "2 3" }}
+            style={{ stroke: alpha(colors.mutedForeground, 0.55), strokeDasharray: "2 3" }}
           />
           <If when={!intraday()}>
             {/* Wicks under bodies, both in the candle's tone. */}

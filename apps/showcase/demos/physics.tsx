@@ -166,7 +166,7 @@ export function PhysicsDemo() {
             cx.stroke();
             if (mode() === "snap") {
               const c = corners();
-              cx.strokeStyle = colors.faint;
+              cx.strokeStyle = colors.mutedForeground;
               for (const sx of [-1, 1])
                 for (const sy of [-1, 1]) {
                   cx.beginPath();
@@ -295,7 +295,7 @@ export function PhysicsDemo() {
                 ? "Coasts to a stop, then springs home"
                 : "Springs to the corner the fling points at"}
           </Text>
-          <Text style={{ fontSize: 12, fontFamily: font.mono, color: colors.faint }}>
+          <Text style={{ fontSize: 12, fontFamily: font.mono, color: colors.mutedForeground }}>
             {mode() === "coast" ? "decay" : "spring"}
           </Text>
         </View>

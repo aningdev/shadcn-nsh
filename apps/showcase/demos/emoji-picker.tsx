@@ -225,7 +225,8 @@ function Reactions() {
           </View>
           <View style={{ flex: 1, gap: 4 }}>
             <Text style={{ fontSize: 13, fontWeight: "600", color: colors.foreground }}>
-              Mira Chen <Text style={{ fontWeight: "400", color: colors.faint }}>· 10:42</Text>
+              Mira Chen{" "}
+              <Text style={{ fontWeight: "400", color: colors.mutedForeground }}>· 10:42</Text>
             </Text>
             <Text style={{ fontSize: pointer ? 14 : 15, color: colors.foreground, lineHeight: 20 }}>
               The emoji picker is in: search, skin tones, every group, on every platform.

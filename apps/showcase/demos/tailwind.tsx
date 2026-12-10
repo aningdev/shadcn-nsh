@@ -238,7 +238,9 @@ function Cards() {
             Press the card: this line changes color
           </Text>
         </View>
-        <Text class={`text-faint text-2xl group-active:translate-x-1 ${motionOn("transform")}`}>
+        <Text
+          class={`text-muted-foreground text-2xl group-active:translate-x-1 ${motionOn("transform")}`}
+        >
           ›
         </Text>
       </View>
@@ -387,7 +389,7 @@ function Typography() {
         <Text class="decoration-destructive text-[15px] underline decoration-wavy">wavy</Text>
         <Text class="decoration-info text-[15px] underline decoration-double">double</Text>
         <Text class="text-[15px] underline decoration-dashed decoration-2">dashed</Text>
-        <Text class="decoration-faint text-[15px] line-through">struck</Text>
+        <Text class="decoration-muted-foreground text-[15px] line-through">struck</Text>
         <Text class="text-brand text-xs font-semibold tracking-widest uppercase">caps</Text>
       </View>
       <Text class="text-muted-foreground truncate text-[13px]">
@@ -482,7 +484,7 @@ function Lists() {
             <View class="border-line even:bg-surface last:bg-destructive/10 last:text-destructive active:bg-brand/10 min-h-12 flex-row items-center justify-between border-t px-3.5 first:border-t-0">
               {/* `last:` is the row's: the label inherits its color. */}
               <Text class="text-foreground text-[15px]">{item()}</Text>
-              <Text class="text-faint text-base">›</Text>
+              <Text class="text-muted-foreground text-base">›</Text>
             </View>
           )}
         </Each>

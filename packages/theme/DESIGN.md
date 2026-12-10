@@ -14,7 +14,6 @@ colors:
     surface: "#f3f4f7"
     foreground: "#101319"
     muted-foreground: "#5f636a"
-    faint: "#9a9da3"
     primary: "#c6ef6a"
     primary-foreground: "#13160c"
     secondary: "#f3f4f7"
@@ -49,7 +48,6 @@ colors:
     surface: "#33353b"
     foreground: "#eeeff1"
     muted-foreground: "#9a9ea5"
-    faint: "#6b6f76"
     primary: "#c4ec6a"
     primary-foreground: "#13160c"
     secondary: "#33353b"
@@ -221,7 +219,6 @@ NSH Gallery: graphite dark and paper light surfaces with citrus lime (`#c6ef6a`)
 - **`surface`**: light `#f3f4f7`, dark `#33353b`
 - **`foreground`**: light `#101319`, dark `#eeeff1`
 - **`muted-foreground`**: light `#5f636a`, dark `#9a9ea5`
-- **`faint`**: light `#9a9da3`, dark `#6b6f76`
 - **`primary`**: light `#c6ef6a`, dark `#c4ec6a`
 - **`primary-foreground`**: light `#13160c`, dark `#13160c`
 - **`secondary`**: light `#f3f4f7`, dark `#33353b`

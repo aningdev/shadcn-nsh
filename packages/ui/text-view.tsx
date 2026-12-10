@@ -84,7 +84,7 @@ function drawnCaret(
 }
 
 /**
- * A `TextView`'s default classes: brand-colored links over a faint underline, a `tableGrid`
+ * A `TextView`'s default classes: brand-colored links over a quiet underline, a `tableGrid`
  * bordered with `border`, and the selection highlight every selectable surface of the library
  * uses, so a copied passage looks the same here and in a `CodeBlock` or a field.
  */

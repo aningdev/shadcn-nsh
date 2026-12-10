@@ -308,7 +308,7 @@ function ToolBody(props: { tool: Tool }) {
                   <Text
                     style={{
                       fontSize: 11,
-                      color: colors.faint,
+                      color: colors.mutedForeground,
                       fontVariant: ["tabular-nums"],
                     }}
                   >
@@ -338,7 +338,9 @@ function ToolBody(props: { tool: Tool }) {
           >
             {code().output}
           </Text>
-          <Text style={{ fontSize: 12, color: colors.faint, fontVariant: ["tabular-nums"] }}>
+          <Text
+            style={{ fontSize: 12, color: colors.mutedForeground, fontVariant: ["tabular-nums"] }}
+          >
             exit 0 · {code().ms} ms
           </Text>
         </CodeBlockFooter>
@@ -376,9 +378,9 @@ function SourceRow(props: { source: Source; index: number }) {
         <Text style={{ numberOfLines: 1, fontSize: 14, color: colors.foreground }}>
           {props.source.title}
         </Text>
-        <Text style={{ fontSize: 12, color: colors.faint }}>{props.source.site}</Text>
+        <Text style={{ fontSize: 12, color: colors.mutedForeground }}>{props.source.site}</Text>
       </View>
-      <Text style={{ fontSize: 12, color: colors.faint, fontVariant: ["tabular-nums"] }}>
+      <Text style={{ fontSize: 12, color: colors.mutedForeground, fontVariant: ["tabular-nums"] }}>
         {props.index + 1}
       </Text>
     </View>

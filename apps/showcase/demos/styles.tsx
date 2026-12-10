@@ -96,7 +96,7 @@ function Tile(props: {
             style={{
               numberOfLines: 1,
               fontSize: 12,
-              color: colors.faint,
+              color: colors.mutedForeground,
               fontVariant: ["tabular-nums"],
             }}
           >
@@ -723,7 +723,7 @@ function Transforms() {
                 height: 54,
                 borderRadius: 6,
                 borderWidth: 1,
-                borderColor: colors.faint,
+                borderColor: colors.mutedForeground,
                 borderStyle: "dashed",
               }}
             />

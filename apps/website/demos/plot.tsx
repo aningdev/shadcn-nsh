@@ -219,7 +219,7 @@ function SalesCard(props: { mode: Mode; onHover: (index: number | null) => void 
             exit: { duration: 180 },
             pointer: { stiffness: 320, damping: 32 },
           }}
-          // The month under the pointer: a faint band over its bars.
+          // The month under the pointer: a soft band over its bars.
           crossLine="band"
           onHoverChange={({ index }) => {
             hovered.set(index);
@@ -655,7 +655,7 @@ function SparklineScene() {
             </View>
           ))}
         </View>
-        <Text class="text-faint" style={{ fontSize: 11 }}>
+        <Text class="text-muted-foreground" style={{ fontSize: 11 }}>
           A wash under the line · yesterday's close dotted · the newest point ringed
         </Text>
       </View>
@@ -1266,10 +1266,16 @@ function DualScene() {
           </Text>
         </View>
         <View class="flex-row justify-between">
-          <Text class="text-faint" style={{ ...plotAxisText(), fontSize: 10, letterSpacing: 0.8 }}>
+          <Text
+            class="text-muted-foreground"
+            style={{ ...plotAxisText(), fontSize: 10, letterSpacing: 0.8 }}
+          >
             SHARES
           </Text>
-          <Text class="text-faint" style={{ ...plotAxisText(), fontSize: 10, letterSpacing: 0.8 }}>
+          <Text
+            class="text-muted-foreground"
+            style={{ ...plotAxisText(), fontSize: 10, letterSpacing: 0.8 }}
+          >
             USD
           </Text>
         </View>
@@ -1485,7 +1491,7 @@ function PieScene() {
             }}
             style={{ width: ring, height: ring }}
           >
-            {/* Nothing to split: a faint ring keeps the chart's shape. */}
+            {/* Nothing to split: a quiet ring keeps the chart's shape. */}
             <If when={totalRevenue() === 0}>
               <Arc
                 innerRadius={donut() ? "62%" : 0}
@@ -1545,13 +1551,13 @@ function PieScene() {
           <View style={{ alignSelf: "stretch", flex: wide() ? 1 : undefined, gap: 2 }}>
             <View style={{ flexDirection: "row", gap: 12, paddingHorizontal: 8, paddingBottom: 4 }}>
               <View style={{ width: 8 }} />
-              <Text class="text-faint" style={{ flex: 1, fontSize: 11 }}>
+              <Text class="text-muted-foreground" style={{ flex: 1, fontSize: 11 }}>
                 {breakdown() === "Channel" ? "Channel" : "Region"}
               </Text>
-              <Text class="text-faint" style={{ fontSize: 11, ...num }}>
+              <Text class="text-muted-foreground" style={{ fontSize: 11, ...num }}>
                 Revenue
               </Text>
-              <Text class="text-faint" style={{ width: 52, fontSize: 11, ...num }}>
+              <Text class="text-muted-foreground" style={{ width: 52, fontSize: 11, ...num }}>
                 Share
               </Text>
             </View>

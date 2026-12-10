@@ -167,7 +167,11 @@ function Dial() {
             const major = index % 10 === 0;
             const inner = r - (major ? 14 : 8);
             cx.strokeStyle =
-              index * 2 >= 85 ? colors.destructive : major ? colors.mutedForeground : colors.faint;
+              index * 2 >= 85
+                ? colors.destructive
+                : major
+                  ? colors.mutedForeground
+                  : colors.mutedForeground;
             cx.lineWidth = major ? 2 : 1;
             cx.lineCap = "round";
             cx.beginPath();
@@ -177,7 +181,7 @@ function Dial() {
             if (major) {
               const label = String(index * 2);
               cx.font = SANS(11);
-              cx.fillStyle = colors.faint;
+              cx.fillStyle = colors.mutedForeground;
               cx.textAlign = "center";
               cx.textBaseline = "middle";
               cx.fillText(
@@ -209,7 +213,7 @@ function Dial() {
           cx.fillStyle = colors.foreground;
           cx.fillText(String(load()), centerX, centerY + r * 0.62);
           cx.font = SANS(11);
-          cx.fillStyle = colors.faint;
+          cx.fillStyle = colors.mutedForeground;
           cx.fillText("% load", centerX, centerY + r * 0.62 + 18);
           cx.save();
           cx.translate(centerX, centerY);
@@ -299,7 +303,7 @@ function AreaChart() {
           for (const value of [0, 50, 100]) {
             dashed(cx, pad.left, y(value), width - pad.right, y(value), colors.line);
             const label = String(value);
-            cx.fillStyle = colors.faint;
+            cx.fillStyle = colors.mutedForeground;
             cx.fillText(label, pad.left - 8 - cx.measureText(label).width, y(value));
           }
           const windowX = x(9);
@@ -313,7 +317,7 @@ function AreaChart() {
           cx.fillStyle = colors.warning;
           cx.textBaseline = "alphabetic";
           cx.fillText("deploy", windowX + 2, pad.top - 4);
-          cx.fillStyle = colors.faint;
+          cx.fillStyle = colors.mutedForeground;
           for (const index of [0, 7, 13]) {
             const label = index === 13 ? "now" : `d-${13 - index}`;
             const textWidth = cx.measureText(label).width;
@@ -430,7 +434,7 @@ function Ridgeline() {
           const top = amplitude + 6;
           const step = (height - bottom - top) / (days.length - 1);
           const x = (hour: number) => left + (hour / 24) * (width - left);
-          cx.fillStyle = colors.faint;
+          cx.fillStyle = colors.mutedForeground;
           cx.textBaseline = "alphabetic";
           for (const hour of [0, 6, 12, 18, 24]) {
             const label = String(hour).padStart(2, "0");
@@ -601,7 +605,7 @@ function Dumbbell() {
           cx.textBaseline = "alphabetic";
           for (const ms of [0, 100, 200]) {
             dashed(cx, x(ms), 0, x(ms), height - 18, colors.line);
-            cx.fillStyle = colors.faint;
+            cx.fillStyle = colors.mutedForeground;
             const label = String(ms);
             cx.fillText(label, x(ms) - cx.measureText(label).width / 2, height - 3);
           }
@@ -678,7 +682,7 @@ function Clock() {
             for (let index = 0; index < 60; index++) {
               cx.save();
               cx.rotate((index / 60) * TAU);
-              cx.strokeStyle = index % 5 === 0 ? colors.mutedForeground : colors.faint;
+              cx.strokeStyle = index % 5 === 0 ? colors.mutedForeground : colors.mutedForeground;
               cx.lineWidth = index % 5 === 0 ? 2 : 1;
               cx.beginPath();
               cx.moveTo(r - 8, 0);
@@ -1010,7 +1014,7 @@ function Sketch() {
           }
           if (!sample() && strokes().length === 0) {
             cx.font = SANS(14);
-            cx.fillStyle = colors.faint;
+            cx.fillStyle = colors.mutedForeground;
             cx.textAlign = "center";
             cx.textBaseline = "middle";
             cx.fillText("Draw here", width / 2, height / 2);

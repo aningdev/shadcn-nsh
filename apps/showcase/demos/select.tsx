@@ -195,8 +195,8 @@ const COUNTRIES: {
   },
 ];
 
-const STATUSES: { value: string; title: string; tone: Tone | "faint" }[] = [
-  { value: "backlog", title: "Backlog", tone: "faint" },
+const STATUSES: { value: string; title: string; tone: Tone | "quiet" }[] = [
+  { value: "backlog", title: "Backlog", tone: "quiet" },
   { value: "todo", title: "To do", tone: "neutral" },
   { value: "progress", title: "In progress", tone: "warning" },
   { value: "review", title: "In review", tone: "info" },
@@ -204,8 +204,8 @@ const STATUSES: { value: string; title: string; tone: Tone | "faint" }[] = [
   { value: "canceled", title: "Canceled", tone: "destructive" },
 ];
 const statusColor = (value: string | null) => {
-  const tone = STATUSES.find((s) => s.value === value)?.tone ?? "faint";
-  return tone === "faint" ? colors.faint : toneColor(tone);
+  const tone = STATUSES.find((s) => s.value === value)?.tone ?? "quiet";
+  return tone === "quiet" ? colors.mutedForeground : toneColor(tone);
 };
 
 const TEAMS = [
@@ -262,7 +262,7 @@ function Row(props: { label: string; detail: string; first?: boolean; children: 
   );
 }
 
-/** A status's dot: its tone's color, faint for no status. */
+/** A status's dot: its tone's color, quiet for no status. */
 function Dot(props: { color: string }) {
   return (
     <View
@@ -422,7 +422,7 @@ export function SelectDemo() {
               fontSize: 11,
               fontWeight: "600",
               letterSpacing: 0.6,
-              color: colors.faint,
+              color: colors.mutedForeground,
             }}
           >
             {`DOWNLOADS · ${DOWNLOADS.length}`}

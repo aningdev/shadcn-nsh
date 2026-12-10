@@ -14,7 +14,6 @@ colors:
     surface: "#fbfbfb"
     foreground: "#1a1a1a"
     muted-foreground: "#5c5c5c"
-    faint: "#868686"
     primary: "#005fb8"
     primary-foreground: "#ffffff"
     secondary: "#fbfbfb"
@@ -49,7 +48,6 @@ colors:
     surface: "#2d2d2d"
     foreground: "#ffffff"
     muted-foreground: "#cccccc"
-    faint: "#969696"
     primary: "#60cdff"
     primary-foreground: "#000000"
     secondary: "#2d2d2d"
@@ -221,7 +219,6 @@ Windows 11 WinUI 3: crisp 4px control corners, bevel elevation strokes, layered 
 - **`surface`**: light `#fbfbfb`, dark `#2d2d2d`
 - **`foreground`**: light `#1a1a1a`, dark `#ffffff`
 - **`muted-foreground`**: light `#5c5c5c`, dark `#cccccc`
-- **`faint`**: light `#868686`, dark `#969696`
 - **`primary`**: light `#005fb8`, dark `#60cdff`
 - **`primary-foreground`**: light `#ffffff`, dark `#000000`
 - **`secondary`**: light `#fbfbfb`, dark `#2d2d2d`

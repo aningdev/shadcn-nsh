@@ -72,13 +72,13 @@ function statusRow(): ViewStyle {
   return { flexDirection: "row", alignItems: "center", gap: 6 };
 }
 
-/** The dot, in the tone when one matters, else the faint ink. */
+/** The dot, in the tone when one matters, else the muted text ink. */
 function statusDot(tint: string | undefined): ViewStyle {
   return {
     width: dotSide,
     height: dotSide,
     borderRadius: dotSide / 2,
-    backgroundColor: tint ?? colors.faint,
+    backgroundColor: tint ?? colors.mutedForeground,
     transitionProperty: reduceMotion() ? "none" : "background-color",
     ...cssMotion(motion.state),
   };

@@ -234,7 +234,7 @@ function Search() {
       <InputGroup>
         <InputGroupAddon>
           <InputGroupText>
-            <Icon icon={SearchIcon} size={14} tint={colors.faint} />
+            <Icon icon={SearchIcon} size={14} tint={colors.mutedForeground} />
           </InputGroupText>
         </InputGroupAddon>
         <InputGroupInput
@@ -566,7 +566,7 @@ function DemoPane() {
             </View>
           </If>
           <Text style={{ fontSize: 13, color: colors.mutedForeground }}>{groupOf(entry())}</Text>
-          <Icon icon={ChevronRight} size={12} tint={colors.faint} />
+          <Icon icon={ChevronRight} size={12} tint={colors.mutedForeground} />
           <Text
             style={{
               flex: 1,
@@ -656,7 +656,7 @@ function IndexRow(props: { demo: DemoEntry; first: boolean }) {
             {props.demo.detail}
           </Text>
         </View>
-        <Icon icon={ChevronRight} size={14} tint={colors.faint} />
+        <Icon icon={ChevronRight} size={14} tint={colors.mutedForeground} />
       </View>
     </Pressable>
   );
@@ -691,7 +691,11 @@ function Index() {
                     {group().title.toUpperCase()}
                   </Text>
                   <Text
-                    style={{ fontSize: 13, color: colors.faint, fontVariant: ["tabular-nums"] }}
+                    style={{
+                      fontSize: 13,
+                      color: colors.mutedForeground,
+                      fontVariant: ["tabular-nums"],
+                    }}
                   >
                     {group().demos.length}
                   </Text>

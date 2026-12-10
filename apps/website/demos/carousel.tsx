@@ -299,7 +299,7 @@ function App() {
                     </CarouselPaginationItem>
                   ))}
                 </CarouselPagination>
-                <Text style={{ fontSize: 12, color: ui().faint, fontVariant: ["tabular-nums"] }}>
+                <Text style={{ fontSize: 12, color: ui().muted, fontVariant: ["tabular-nums"] }}>
                   {`${roll.index() + 1} / ${NEWS.length}`}
                 </Text>
               </View>

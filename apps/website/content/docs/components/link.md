@@ -83,6 +83,6 @@ A text link, for a press that goes somewhere; a press that acts is a [Button](/d
 Every prop of [`nsh/base` Link](https://nsh.dev/elements/link) passes through.
 
 The ink follows the state: the accent, the theme's text colour on the current page, muted once
-visited or quiet, and faint while disabled.
+visited or quiet, and the muted text colour while disabled, faded as every disabled control is.
 
 A string child is the link's name for screen readers; `accessibilityLabel` wins when the name should differ, and children drawn as given are named by the texts inside them.

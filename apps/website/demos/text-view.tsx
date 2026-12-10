@@ -65,7 +65,7 @@ function Chart(props: { source: string }) {
       <Each of={bars} key={(bar) => bar.label}>
         {(bar) => (
           <View style={{ flex: 1, alignItems: "center", gap: 4 }}>
-            <Text style={{ fontSize: 11, color: ui().faint }}>{bar().value}</Text>
+            <Text style={{ fontSize: 11, color: ui().muted }}>{bar().value}</Text>
             <View
               style={{
                 width: "100%",
@@ -150,7 +150,7 @@ function App() {
             </Text>
             <TextView markdown={NOTES} />
             <View style={{ flexDirection: "row", gap: 8 }}>
-              <Text style={{ userSelect: "none", color: ui().faint }}>
+              <Text style={{ userSelect: "none", color: ui().muted }}>
                 Updated (userSelect none)
               </Text>
               <Text style={{ color: ui().text }}>October 21</Text>

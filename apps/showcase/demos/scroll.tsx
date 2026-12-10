@@ -192,7 +192,7 @@ function Pager() {
             flex: 1,
             textAlign: "right",
             fontSize: 13,
-            color: colors.faint,
+            color: colors.mutedForeground,
             fontVariant: ["tabular-nums"],
           }}
         >
@@ -330,7 +330,7 @@ function Events() {
         <Text
           style={{
             fontSize: 13,
-            color: colors.faint,
+            color: colors.mutedForeground,
             fontVariant: ["tabular-nums"],
             paddingBottom: 6,
           }}
@@ -374,7 +374,7 @@ function Events() {
                   style={{
                     width: 24,
                     fontSize: 12,
-                    color: colors.faint,
+                    color: colors.mutedForeground,
                     fontVariant: ["tabular-nums"],
                     textAlign: "right",
                   }}
@@ -397,7 +397,7 @@ function Events() {
       <View style={{ gap: 6, minHeight: 5 * 20 }}>
         <If
           when={log().length > 0}
-          else={<Text style={{ fontSize: 13, color: colors.faint }}>No drags yet</Text>}
+          else={<Text style={{ fontSize: 13, color: colors.mutedForeground }}>No drags yet</Text>}
         >
           <Each of={log()}>
             {(entry, i) => (
@@ -424,7 +424,7 @@ function Events() {
                 <Text
                   style={{
                     fontSize: 13,
-                    color: colors.faint,
+                    color: colors.mutedForeground,
                     fontVariant: ["tabular-nums"],
                   }}
                 >
@@ -494,7 +494,7 @@ function Zoom() {
         <Text
           style={{
             fontSize: 13,
-            color: colors.faint,
+            color: colors.mutedForeground,
             fontVariant: ["tabular-nums"],
             paddingBottom: 6,
           }}
@@ -654,7 +654,7 @@ function Feed() {
                 <Text
                   style={{
                     fontSize: 13,
-                    color: colors.faint,
+                    color: colors.mutedForeground,
                     fontVariant: ["tabular-nums"],
                   }}
                 >
@@ -742,7 +742,7 @@ export function ScrollDemo() {
                 <Text
                   style={{
                     fontSize: desk ? 13 : 15,
-                    color: colors.faint,
+                    color: colors.mutedForeground,
                     fontVariant: ["tabular-nums"],
                   }}
                 >

@@ -81,17 +81,6 @@
         "hex": "#cccccc"
       }
     },
-    "faint": {
-      "$value": {
-        "colorSpace": "oklch",
-        "components": [
-          0.67312,
-          0,
-          0
-        ],
-        "hex": "#969696"
-      }
-    },
     "primary": {
       "$value": {
         "colorSpace": "oklch",

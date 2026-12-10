@@ -214,5 +214,5 @@ export function ShareBar(props: {
   );
 }
 
-/** A faint hairline between a chart's blocks. */
+/** A quiet hairline between a chart's blocks. */
 export const hairline = alpha(colors.line, 0.8);

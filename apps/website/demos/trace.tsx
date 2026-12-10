@@ -116,7 +116,7 @@ function App() {
               </TraceLine>
             ))}
           </Trace>
-          <Text style={{ color: ui().faint }}>{opened()}</Text>
+          <Text style={{ color: ui().muted }}>{opened()}</Text>
         </DemoSection>
 
         <DemoSection title="A failed step" axis="block">

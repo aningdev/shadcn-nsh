@@ -48,7 +48,7 @@ function Tool(props: {
         </TooltipTrigger>
         <TooltipContent>{props.hint}</TooltipContent>
       </Tooltip>
-      <Text style={{ fontSize: 11, color: ui().faint }}>{props.placement}</Text>
+      <Text style={{ fontSize: 11, color: ui().muted }}>{props.placement}</Text>
     </View>
   );
 }

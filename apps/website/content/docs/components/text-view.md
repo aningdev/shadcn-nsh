@@ -93,7 +93,7 @@ function Chart(props: { source: string }) {
       <Each of={bars} key={(bar) => bar.label}>
         {(bar) => (
           <View style={{ flex: 1, alignItems: "center", gap: 4 }}>
-            <Text style={{ fontSize: 11, color: colors.faint }}>{bar().value}</Text>
+            <Text style={{ fontSize: 11, color: colors.mutedForeground }}>{bar().value}</Text>
             <View
               style={{
                 width: "100%",

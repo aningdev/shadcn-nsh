@@ -60,7 +60,7 @@ function CommandKeys(props: {
   );
 }
 
-/** A section's heading: small capitals in the faint color. */
+/** A section's heading: small capitals in the muted text color. */
 export function CommandHeading(props: {
   group: CommandGroup;
   /** Tailwind classes on the heading. The look is style, so these stand alone. */
@@ -73,7 +73,7 @@ export function CommandHeading(props: {
   return (
     // Small capitals: an 11-point header, tracked out a little to read as a label.
     <Text
-      class={joinClass("text-faint", props.class)}
+      class={joinClass("text-muted-foreground", props.class)}
       classList={props.classList}
       style={[
         {
@@ -136,7 +136,10 @@ export function CommandRow(props: {
         ) : null}
       </View>
       {props.note ? (
-        <Text class="text-faint" style={{ fontSize: size.detail, fontVariant: ["tabular-nums"] }}>
+        <Text
+          class="text-muted-foreground"
+          style={{ fontSize: size.detail, fontVariant: ["tabular-nums"] }}
+        >
           {props.note}
         </Text>
       ) : null}

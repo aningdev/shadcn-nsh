@@ -116,7 +116,7 @@ export function TreeRow(props: TreeRowProps) {
         {props.entry.label}
       </Text>
       {props.detail ? (
-        <Text class={inkClass(colors.faint)} style={{ fontSize: controlSize.detail }}>
+        <Text class={inkClass(colors.mutedForeground)} style={{ fontSize: controlSize.detail }}>
           {props.detail}
         </Text>
       ) : null}
@@ -263,7 +263,7 @@ function TerminalTreeRow(props: TreeRowProps) {
         {props.entry.label}
       </Text>
       {props.detail ? (
-        <Text class={inkClass(colors.faint)} style={{ marginStart: TERMINAL_GAP }}>
+        <Text class={inkClass(colors.mutedForeground)} style={{ marginStart: TERMINAL_GAP }}>
           {props.detail}
         </Text>
       ) : null}

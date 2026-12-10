@@ -120,7 +120,7 @@ export function LiveDot(props: { running: () => boolean; size?: number }) {
           width: size,
           height: size,
           borderRadius: size / 2,
-          backgroundColor: props.running() ? colors.brand : colors.faint,
+          backgroundColor: props.running() ? colors.brand : colors.mutedForeground,
         }}
       />
     </View>
@@ -224,7 +224,7 @@ export function calm(rate: number) {
 }
 
 /**
- * A flat section of a screen: a title with a faint note (or a control) on the right, the content
+ * A flat section of a screen: a title with a quiet note (or a control) on the right, the content
  * below, a hairline above all but the first. In the terminal the hairline is a row of its own, the
  * title on the row below it and the content right under the title.
  */
@@ -273,7 +273,9 @@ export function Block(props: {
             {props.title}
           </Text>
           <If when={props.note}>
-            <Text style={{ fontSize: 12, color: colors.faint, fontVariant: ["tabular-nums"] }}>
+            <Text
+              style={{ fontSize: 12, color: colors.mutedForeground, fontVariant: ["tabular-nums"] }}
+            >
               {props.note}
             </Text>
           </If>
@@ -299,7 +301,7 @@ export function Head(props: {
         flex: props.flex,
         textAlign: props.align ?? "left",
         fontSize: 11,
-        color: colors.faint,
+        color: colors.mutedForeground,
         fontVariant: ["tabular-nums"],
         letterSpacing: 0.6,
       }}

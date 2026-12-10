@@ -162,7 +162,7 @@ function Breadth(props: { market: Market }) {
             style={{ flexDirection: "row", height: 6, overflow: "hidden", gap: 2, borderRadius: 3 }}
           >
             <View style={{ flex: b().up, backgroundColor: colors.success }} />
-            <View style={{ flex: b().flat, backgroundColor: colors.faint }} />
+            <View style={{ flex: b().flat, backgroundColor: colors.mutedForeground }} />
             <View style={{ flex: b().down, backgroundColor: colors.destructive }} />
           </View>
         </If>
@@ -172,7 +172,9 @@ function Breadth(props: { market: Market }) {
           >
             {b().up} up
           </Text>
-          <Text style={{ fontSize: 12, fontVariant: ["tabular-nums"], color: colors.faint }}>
+          <Text
+            style={{ fontSize: 12, fontVariant: ["tabular-nums"], color: colors.mutedForeground }}
+          >
             {b().flat} flat · {ISSUES} issues
           </Text>
           <Text
@@ -272,7 +274,7 @@ function MarketStrip(props: { market: Market }) {
                 rotate: turn.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "-180deg"] }),
               }}
             >
-              <Icon icon={ChevronDown} size={12} tint={colors.faint} />
+              <Icon icon={ChevronDown} size={12} tint={colors.mutedForeground} />
             </View>
           </If>
         </View>
@@ -281,7 +283,7 @@ function MarketStrip(props: { market: Market }) {
             flexShrink: 0,
             numberOfLines: 1,
             fontSize: 12,
-            color: colors.faint,
+            color: colors.mutedForeground,
             fontVariant: ["tabular-nums"],
           }}
         >
@@ -778,7 +780,7 @@ export function StocksDemo() {
             paddingBottom: terminal ? TERMINAL_ROW : 40,
             fontSize: 12,
             lineHeight: 17,
-            color: colors.faint,
+            color: colors.mutedForeground,
             fontVariant: ["tabular-nums"],
           }}
         >

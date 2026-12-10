@@ -260,7 +260,7 @@ InputGroup
 <InputGroup>
   <InputGroupInput value={title()} onChange={({ value }) => title.set(value)} />
   <InputGroupAddon align="inline-end">
-    {saving() ? <Spinner diameter={12} tint={colors.faint} /> : null}
+    {saving() ? <Spinner diameter={12} tint={colors.mutedForeground} /> : null}
     <InputGroupText>{saving() ? "Saving…" : "Saved"}</InputGroupText>
   </InputGroupAddon>
 </InputGroup>
@@ -307,7 +307,7 @@ cleanup(() => {
       autoCapitalize="none"
     />
     <InputGroupAddon align="inline-end">
-      {pending() ? <Spinner diameter={14} tint={colors.faint} /> : null}
+      {pending() ? <Spinner diameter={14} tint={colors.mutedForeground} /> : null}
       {query().length > 0 ? (
         <InputGroupButton
           size="icon-xs"
@@ -385,7 +385,7 @@ const attaching = signal(false);
       <Icon icon={Plus} {...roundButtonGlyph("secondary", { size: "sm" })} />
     </RoundButton>
     <View style={{ flex: 1 }} />
-    <Text style={{ fontSize: 11, color: colors.faint }}>
+    <Text style={{ fontSize: 11, color: colors.mutedForeground }}>
       {desktop ? "Return sends · Shift-Return breaks the line" : "Return breaks the line"}
     </Text>
     {replying() ? (

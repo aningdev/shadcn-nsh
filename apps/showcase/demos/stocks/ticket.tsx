@@ -206,7 +206,9 @@ export function Ticket(props: {
         <Text style={{ flex: 1, fontSize: 20, fontWeight: "600", color: colors.foreground }}>
           {verb()} {props.stock.code}
         </Text>
-        <Text style={{ fontSize: 12, color: colors.faint, fontVariant: ["tabular-nums"] }}>
+        <Text
+          style={{ fontSize: 12, color: colors.mutedForeground, fontVariant: ["tabular-nums"] }}
+        >
           simulated · nothing is sent
         </Text>
       </View>
@@ -264,7 +266,9 @@ export function Ticket(props: {
       <View style={{ gap: terminal ? 0 : 8 }}>
         <View style={{ flexDirection: "row", alignItems: "baseline" }}>
           <Text style={{ flex: 1, fontSize: 14, color: colors.mutedForeground }}>Quantity</Text>
-          <Text style={{ fontSize: 13, color: colors.faint, fontVariant: ["tabular-nums"] }}>
+          <Text
+            style={{ fontSize: 13, color: colors.mutedForeground, fontVariant: ["tabular-nums"] }}
+          >
             {grouped(quantity(), 0)} sh
           </Text>
         </View>
@@ -340,7 +344,9 @@ export function Ticket(props: {
             />
           </View>
         </If>
-        <Text style={{ fontSize: 12, color: colors.faint, fontVariant: ["tabular-nums"] }}>
+        <Text
+          style={{ fontSize: 12, color: colors.mutedForeground, fontVariant: ["tabular-nums"] }}
+        >
           {((cost() / POWER) * 100).toFixed(1)}% of {grouped(POWER, 0)} buying power
         </Text>
       </View>

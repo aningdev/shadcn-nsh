@@ -43,7 +43,7 @@ export {
 
 /**
  * How a plot shows the row under the pointer: `"line"` (default) a hairline over a line or an
- * area, `"band"` a faint band the width of a bar's band over bars, `false` none.
+ * area, `"band"` a soft band the width of a bar's band over bars, `false` none.
  */
 export type PlotCrossLine = false | "line" | "band";
 
@@ -179,7 +179,7 @@ export const plotReference = (color?: string) => ({
 
 /**
  * The cross line under the pointer (`Plot`'s `crossLine`): a hairline of
- * the text color at 22% over a line or an area; `band`, a faint band (5%)
+ * the text color at 22% over a line or an area; `band`, a soft band (5%)
  * the width of a bar's band, over bars.
  */
 function plotCrossLine(o?: { band?: boolean }) {
@@ -216,12 +216,12 @@ export const plotWash = (color: string, top = 0.18): ViewStyle => ({
 });
 
 /** The values on the axes (a `PlotAxis`'s `labelStyle`): small, monospaced,
- * tabular and faint, so the marks lead. */
+ * tabular and quiet, so the marks lead. */
 export const plotAxisText = (): TextStyle => ({
   // No type role has this size: an axis value's 10.5.
   fontSize: 10.5,
   fontFamily: font.mono,
-  color: colors.faint,
+  color: colors.mutedForeground,
   fontVariant: ["tabular-nums"],
 });
 

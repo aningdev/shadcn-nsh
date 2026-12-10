@@ -51,7 +51,7 @@ export function createEvents(empty: string) {
                   style={{
                     fontSize: 12,
                     fontFamily: font.mono,
-                    color: i() === 0 ? colors.foreground : colors.faint,
+                    color: i() === 0 ? colors.foreground : colors.mutedForeground,
                   }}
                 >
                   {line()}
@@ -141,7 +141,7 @@ export function Field(props: InputProps & { prefix?: string }) {
           style={{
             paddingLeft: pointer ? 10 : 14,
             fontSize: pointer ? 13 : 15,
-            color: colors.faint,
+            color: colors.mutedForeground,
           }}
         >
           {props.prefix}

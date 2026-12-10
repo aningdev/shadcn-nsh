@@ -149,7 +149,7 @@ function PhotoRow(props: { photo: Photo }) {
           <Text
             style={{
               fontSize: 13,
-              color: colors.faint,
+              color: colors.mutedForeground,
               fontVariant: ["tabular-nums"],
             }}
           >
@@ -157,7 +157,7 @@ function PhotoRow(props: { photo: Photo }) {
           </Text>
         </View>
       </View>
-      <Text style={{ fontSize: 13, color: colors.faint, fontVariant: ["tabular-nums"] }}>
+      <Text style={{ fontSize: 13, color: colors.mutedForeground, fontVariant: ["tabular-nums"] }}>
         #{props.photo.id}
       </Text>
     </View>
@@ -208,7 +208,9 @@ function PhotoTile(props: { photo: Photo }) {
           >
             {props.photo.title}
           </Text>
-          <Text style={{ fontSize: 12, color: colors.faint, fontVariant: ["tabular-nums"] }}>
+          <Text
+            style={{ fontSize: 12, color: colors.mutedForeground, fontVariant: ["tabular-nums"] }}
+          >
             #{props.photo.id}
           </Text>
         </View>
@@ -336,8 +338,8 @@ function Hero(props: {
         </View>
       </View>
       <View style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingTop: 12 }}>
-        <Icon icon={ArrowDown} size={14} tint={colors.faint} />
-        <Text style={{ flex: 1, fontSize: 13, color: colors.faint }}>
+        <Icon icon={ArrowDown} size={14} tint={colors.mutedForeground} />
+        <Text style={{ flex: 1, fontSize: 13, color: colors.mutedForeground }}>
           {platform.desktop
             ? `${props.refreshKey ? `${props.refreshKey} refreshes. ` : ""}Scrolling to the end loads ${PAGE} more.`
             : `Pull to refresh. Scrolling to the end loads ${PAGE} more.`}
@@ -364,7 +366,7 @@ function Footer() {
       style={{
         textAlign: "center",
         fontSize: 13,
-        color: colors.faint,
+        color: colors.mutedForeground,
         padding: 16,
       }}
     >

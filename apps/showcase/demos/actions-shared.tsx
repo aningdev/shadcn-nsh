@@ -49,7 +49,7 @@ export function LastEvent(props: { value: string | null; hint: string }) {
   return (
     <If
       when={props.value}
-      else={<Text style={{ fontSize: 12, color: colors.faint }}>{props.hint}</Text>}
+      else={<Text style={{ fontSize: 12, color: colors.mutedForeground }}>{props.hint}</Text>}
     >
       <Text style={{ fontSize: 12, fontFamily: font.mono, color: colors.foreground }}>
         {props.value}

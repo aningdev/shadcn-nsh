@@ -547,7 +547,7 @@ function ModifierChords() {
           <Text
             style={{
               fontSize: 11,
-              color: colors.faint,
+              color: colors.mutedForeground,
               fontFamily: font.mono,
               fontVariant: ["tabular-nums"],
             }}
@@ -583,7 +583,7 @@ function ModifierChords() {
                 flex: 1,
                 fontSize: 11.5,
                 fontFamily: font.mono,
-                color: colors.faint,
+                color: colors.mutedForeground,
                 numberOfLines: 2,
               }}
             >
@@ -591,7 +591,7 @@ function ModifierChords() {
                 ? `${last()!.phase} · ${transitions()} seen · ${prevented()} captured`
                 : "no transition yet"}
             </Text>
-            <Text style={{ fontSize: 11.5, color: colors.faint }}>
+            <Text style={{ fontSize: 11.5, color: colors.mutedForeground }}>
               {focused()
                 ? "try Shift+Space"
                 : hint("tap here, then press keys", "click here, then press keys")}
@@ -609,7 +609,7 @@ function ModifierChords() {
             style={{
               fontSize: 10.5,
               fontFamily: font.mono,
-              color: colors.faint,
+              color: colors.mutedForeground,
               numberOfLines: 2,
             }}
           >
@@ -750,7 +750,7 @@ function CaptureAndBubbling() {
             style={{
               fontSize: 11.5,
               fontFamily: font.mono,
-              color: colors.faint,
+              color: colors.mutedForeground,
               numberOfLines: 2,
             }}
           >
@@ -769,7 +769,7 @@ function CaptureAndBubbling() {
             >
               Parent
             </Text>
-            <Text style={{ fontSize: 11, fontFamily: font.mono, color: colors.faint }}>
+            <Text style={{ fontSize: 11, fontFamily: font.mono, color: colors.mutedForeground }}>
               onKeyDown · onKeyUp
             </Text>
           </View>
@@ -788,7 +788,9 @@ function CaptureAndBubbling() {
             <If
               when={parentLog().length > 0}
               else={
-                <Text style={{ fontSize: 11.5, fontFamily: font.mono, color: colors.faint }}>
+                <Text
+                  style={{ fontSize: 11.5, fontFamily: font.mono, color: colors.mutedForeground }}
+                >
                   No transitions yet
                 </Text>
               }
@@ -812,7 +814,7 @@ function CaptureAndBubbling() {
           <Text
             style={{
               fontSize: 11.5,
-              color: colors.faint,
+              color: colors.mutedForeground,
               fontVariant: ["tabular-nums"],
             }}
           >{`Parent actions: ${acts()}`}</Text>
@@ -873,7 +875,12 @@ function TypingStaysInInput() {
         testID="keyboard-ancestry"
       >
         <Text
-          style={{ fontSize: 11.5, fontFamily: font.mono, color: colors.faint, numberOfLines: 2 }}
+          style={{
+            fontSize: 11.5,
+            fontFamily: font.mono,
+            color: colors.mutedForeground,
+            numberOfLines: 2,
+          }}
         >{`captureKeys={${JSON.stringify(INPUT_ANCESTRY)}}`}</Text>
         <View style={{ flexDirection: "row", paddingHorizontal: 4 }}>
           <Stat style={{ width: "34%" }} label="Raw actions" value={String(rawCount())} />
@@ -910,7 +917,7 @@ function TypingStaysInInput() {
             <Text
               style={{
                 fontSize: 11.5,
-                color: colors.faint,
+                color: colors.mutedForeground,
                 fontFamily: font.mono,
                 numberOfLines: 1,
               }}

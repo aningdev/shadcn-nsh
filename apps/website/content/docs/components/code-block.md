@@ -145,7 +145,7 @@ const code = signal<ViewRef>();
     <Text style={{ flexGrow: 1, fontFamily: "monospace", color: colors.success }}>
       2 pass, 0 fail
     </Text>
-    <Text style={{ color: colors.faint }}>exit 0 · 12 ms</Text>
+    <Text style={{ color: colors.mutedForeground }}>exit 0 · 12 ms</Text>
   </CodeBlockFooter>
 </CodeBlock>
 ```

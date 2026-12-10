@@ -153,7 +153,7 @@ function Share(props: {
           >
             Q3 roadmap.md
           </Text>
-          <Text style={{ fontSize: pointer ? 12 : 13, color: colors.faint }}>
+          <Text style={{ fontSize: pointer ? 12 : 13, color: colors.mutedForeground }}>
             {`${people().length} people · ${anyone() ? "anyone with the link" : "restricted"}`}
           </Text>
         </View>
@@ -212,7 +212,7 @@ function Share(props: {
                         style={{
                           numberOfLines: 1,
                           fontSize: pointer ? 11.5 : 12,
-                          color: colors.faint,
+                          color: colors.mutedForeground,
                         }}
                       >
                         {person().email}
@@ -238,7 +238,10 @@ function Share(props: {
                       <Text
                         style={{
                           fontSize: pointer ? 12 : 13,
-                          color: person().role === "Owner" ? colors.faint : colors.mutedForeground,
+                          color:
+                            person().role === "Owner"
+                              ? colors.mutedForeground
+                              : colors.mutedForeground,
                         }}
                       >
                         {person().role}
@@ -259,7 +262,7 @@ function Share(props: {
                 <Text style={{ fontSize: pointer ? 13 : 14, color: colors.foreground }}>
                   Anyone with the link
                 </Text>
-                <Text style={{ fontSize: pointer ? 11.5 : 12, color: colors.faint }}>
+                <Text style={{ fontSize: pointer ? 11.5 : 12, color: colors.mutedForeground }}>
                   {anyone() ? "Can view, no sign-in" : "Only the people above"}
                 </Text>
               </View>
@@ -350,11 +353,11 @@ function Profile(props: {
             </Text>
             <View style={{ flexDirection: "row", gap: 14 }}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
-                <Icon icon={MapPin} size={13} tint={colors.faint} />
+                <Icon icon={MapPin} size={13} tint={colors.mutedForeground} />
                 <Text style={{ fontSize: 12, color: colors.mutedForeground }}>Shanghai</Text>
               </View>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 5 }}>
-                <Icon icon={Clock} size={13} tint={colors.faint} />
+                <Icon icon={Clock} size={13} tint={colors.mutedForeground} />
                 <Text style={{ fontSize: 12, color: colors.mutedForeground }}>
                   16:42 local time
                 </Text>
@@ -466,7 +469,7 @@ function Reminder(props: {
               style={{
                 fontSize: pointer ? 11 : 13,
                 fontWeight: "600",
-                color: colors.faint,
+                color: colors.mutedForeground,
                 paddingHorizontal: 8,
                 paddingTop: 6,
                 paddingBottom: 4,
@@ -499,7 +502,7 @@ function Reminder(props: {
                   <Text
                     style={{
                       fontSize: pointer ? 11.5 : 14,
-                      color: chosen() === item().id ? colors.brand : colors.faint,
+                      color: chosen() === item().id ? colors.brand : colors.mutedForeground,
                     }}
                   >
                     {item().when}

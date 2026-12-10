@@ -91,7 +91,7 @@ export function VideoDemo() {
                 <Text
                   style={{
                     fontSize: 13,
-                    color: colors.faint,
+                    color: colors.mutedForeground,
                     fontVariant: ["tabular-nums"],
                   }}
                 >

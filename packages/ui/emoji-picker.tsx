@@ -134,7 +134,7 @@ export function EmojiTabs(props: {
               <Icon
                 icon={g().icon}
                 size={platform.desktop ? 17 : 21}
-                tint={props.group === g().id ? colors.foreground : colors.faint}
+                tint={props.group === g().id ? colors.foreground : colors.mutedForeground}
               />
             )}
           </Tab>
@@ -233,7 +233,7 @@ export function EmojiPreview(props: {
       <If
         when={props.entry}
         else={
-          <Text class={inkClass(colors.faint)} style={{ fontSize: 12 }}>
+          <Text class={inkClass(colors.mutedForeground)} style={{ fontSize: 12 }}>
             {props.hint}
           </Text>
         }
@@ -252,7 +252,10 @@ export function EmojiPreview(props: {
               >
                 {capitalized(entry().label)}
               </Text>
-              <Text class={inkClass(colors.faint)} style={{ numberOfLines: 1, fontSize: 11.5 }}>
+              <Text
+                class={inkClass(colors.mutedForeground)}
+                style={{ numberOfLines: 1, fontSize: 11.5 }}
+              >
                 {emojiGroups.find((g) => g.id === entry().group)?.label()}
               </Text>
             </View>
@@ -350,7 +353,7 @@ export function EmojiPanel(props: {
       itemClass={emojiPickerClasses.item}
       searchPrefix={
         // density: NSH Gallery's 14-point search glyph with a pointer, 16 on touch.
-        <Icon icon={Search} size={platform.desktop ? 14 : 16} tint={colors.faint} />
+        <Icon icon={Search} size={platform.desktop ? 14 : 16} tint={colors.mutedForeground} />
       }
       searchSuffix={<EmojiTones tone={tone()} onChange={(next) => tone.set(next)} />}
       header={props.fill ? undefined : tabs}
@@ -373,7 +376,7 @@ export function EmojiPanel(props: {
       }
       loading={
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-          <Text class={inkClass(colors.faint)} style={{ fontSize: 13 }}>
+          <Text class={inkClass(colors.mutedForeground)} style={{ fontSize: 13 }}>
             {t("ui.emojiPicker.loading")}
           </Text>
         </View>
