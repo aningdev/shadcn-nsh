@@ -28,7 +28,8 @@ import {
   font,
   shape,
   stroke,
-  surfaceShadow,
+  surface,
+  surfaceBorderWidth,
 } from "../theme";
 import {
   type ButtonProps,
@@ -61,6 +62,7 @@ import {
   type Slot,
   type ChangeDetails,
 } from "./lib/state";
+import { hostBackdrop } from "./lib/surface";
 import { AsText, pointer } from "./lib/utils";
 
 /** A menu row's least height and its type: compact with a pointer, a
@@ -564,11 +566,12 @@ export function MenuGroup(props: MenuGroupProps) {
 /** A hairline between groups. */
 export function MenuSeparator(props: MenuSeparatorProps = {}) {
   const [, rest] = split(props, ["class", "style"]);
+  const look = menuSeparator();
   return (
     <BaseMenuSeparator
       {...rest}
-      class={joinClass("bg-line", props.class)}
-      style={[menuSeparator(), props.style ?? null]}
+      class={joinClass(look.class, props.class)}
+      style={[look.rest, props.style ?? null]}
     />
   );
 }
@@ -842,9 +845,10 @@ export function menuItemGlyph(o?: MenuItemTextOptions) {
  * (`menuIsPopup`) the popup surface every menu shares (`popupSurface`), at
  * least `minWidth` across, coming in from the trigger's `side`
  * (`popInStyles`: a fade, 96% to full size, 4 points of slide, 150 ms); as
- * a sheet the one that slides up, the card's surface with its top corners
- * on the card's radius and 8 points under its rows, above the home
- * indicator (`env(safe-area-inset-bottom)`); the scrim behind the sheet. The
+ * a sheet the one that slides up, on the `modal` surface (`surface("modal")`):
+ * its edge and shadow, with the top corners on the modal radius and 8 points
+ * under its rows, above the home indicator
+ * (`env(safe-area-inset-bottom)`); the scrim behind the sheet. The
  * surface is the popup's own box: `nsh/base` holds it to the room on its
  * side and scrolls the items inside it, so its edges and shadow stay put.
  * Its values are getters, so they follow the appearance.
@@ -852,22 +856,28 @@ export function menuItemGlyph(o?: MenuItemTextOptions) {
 export function menuPopup(o?: MenuPopupOptions) {
   return {
     get popupStyle(): ViewStyle {
-      return menuIsPopup()
-        ? {
-            ...popupSurface({ filter: true }),
-            ...listPadding(),
-            minWidth: o?.minWidth ?? 200,
-            ...popInStyles(o?.side).style,
-          }
-        : {
-            backgroundColor: colors.card,
-            borderTopLeftRadius: shape.modal,
-            borderTopRightRadius: shape.modal,
-            ...cornerCurve,
-            ...listPadding(),
-            // Above the home indicator, which the sheet's rows keep clear of.
-            paddingBottom: "calc(env(safe-area-inset-bottom) + 8px)",
-          };
+      if (menuIsPopup()) {
+        return {
+          ...popupSurface({ filter: true }),
+          ...listPadding(),
+          minWidth: o?.minWidth ?? 200,
+          ...popInStyles(o?.side).style,
+        };
+      }
+      const modal = surface("modal");
+      return {
+        ...modal.style,
+        ...hostBackdrop(modal),
+        // The sheet leaves the window at three sides: only its top edge is drawn, the same edge the
+        // modal surface gives a dialog (`surfaceBorderWidth`, 0 for a clear edge).
+        borderTopWidth: surfaceBorderWidth(modal.style.borderColor as string | undefined),
+        borderTopLeftRadius: shape.modal,
+        borderTopRightRadius: shape.modal,
+        ...cornerCurve,
+        ...listPadding(),
+        // Above the home indicator, which the sheet's rows keep clear of.
+        paddingBottom: "calc(env(safe-area-inset-bottom) + 8px)",
+      };
     },
     get popupStartingStyle(): ViewStyle | undefined {
       return menuIsPopup() ? popInStyles(o?.side).starting : undefined;
@@ -878,15 +888,18 @@ export function menuPopup(o?: MenuPopupOptions) {
   };
 }
 
-/** A separator between groups, drawn by `MenuSeparator` (the public part): a groove, a hairline with a lip of light under it (`surface("inset")`). */
-function menuSeparator(): ViewStyle {
-  return {
+/** A separator between groups, drawn by `MenuSeparator` (the public part): the theme's divider line
+ * (`colors.line`) at its hairline, the way `Separator` draws one. The colour is a class, so the
+ * app's own `class` restyles the line; the geometry stays style. */
+function menuSeparator() {
+  return lookClasses({
+    flexShrink: 0,
+    backgroundColor: colors.line,
     height: stroke.hairline,
     marginTop: 4,
     marginBottom: 5,
     marginHorizontal: itemSpacing.inset,
-    boxShadow: surfaceShadow("inset"),
-  };
+  });
 }
 
 // Private helpers

@@ -42,6 +42,18 @@ test("a menu group is a group to screen readers", async () => {
   expect(app.count("role:group")).toBe(1);
 });
 
+// A group divider is the theme's divider line, not a groove: the same colour and width a
+// `Separator` outside a menu draws.
+test("a group divider is the theme's line", async () => {
+  const app = await open("./menu.fixture.tsx");
+  const line = app.viewStyle("id:line-probe");
+  const width = app.layout("id:line-probe")?.height;
+  await app.press("text:Open K");
+  await app.waitFor("text:Key A");
+  expect(app.layout("id:group-rule")?.height).toBe(width);
+  expect(app.viewStyle("id:group-rule")?.backgroundColor).toBe(line?.backgroundColor);
+});
+
 test("submenu opens from its trigger", async () => {
   const app = await open("./menu.fixture.tsx");
   await app.press("text:Open M");

@@ -10,10 +10,12 @@ import {
   MenuGroup,
   MenuItem,
   MenuRadioItem,
+  MenuSeparator,
   MenuSub,
   MenuSubContent,
   MenuSubTrigger,
   MenuTrigger,
+  Separator,
 } from "../../../packages/ui";
 
 function App() {
@@ -29,6 +31,8 @@ function App() {
   return (
     <View>
       <Text>picked {() => picked()}</Text>
+      {/* The line the theme draws elsewhere, to compare a group divider with. */}
+      <Separator testID="line-probe" />
       <Text>sidebar {() => (sidebar() ? "on" : "off")}</Text>
       <Text>after</Text>
       <Text>sort {() => sort()}</Text>
@@ -48,6 +52,7 @@ function App() {
               <Text>Key C</Text>
             </MenuItem>
           </MenuGroup>
+          <MenuSeparator testID="group-rule" />
           <MenuCheckboxItem
             checked={sidebar()}
             closeOnSelect={false}
