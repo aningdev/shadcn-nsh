@@ -4,20 +4,22 @@ description: >-
 
 inputs:
   nsh-channel:
-    description: Passed to setup-nsh as `channel` (empty installs `engines.nsh`).
+    description: >-
+      Passed to native-shell/setup-nsh as `version`: `stable`, `nightly`, a release
+      tag such as `v0.9.0`. Empty installs `engines.nsh` from the root package.json.
     required: false
     default: ""
   web:
     description: >-
-      Passed to setup-nsh as `web` — also cache the web runtime, which
-      `nsh package --target web` needs.
+      Also install and cache the web runtime (setup-nsh's `components: web`),
+      which only `nsh package --target web` needs.
     required: false
     default: "false"
 
 outputs:
   nsh-version:
-    description: What `nsh --version` printed (setup-nsh's `version`).
-    value: ${{ steps.nsh.outputs.version }}
+    description: What `nsh --version` printed (setup-nsh's `nsh-version`).
+    value: ${{ steps.nsh.outputs.nsh-version }}
 
 runs:
   using: composite
@@ -39,10 +41,23 @@ runs:
       shell: bash
       run: bun install --frozen-lockfile
 
-    # Installed with the official installer, never built. The version is engines.nsh.
+    # The CLI is installed, never built. The version is engines.nsh unless the
+    # repository's NSH_CHANNEL variable picks another.
+    - name: Choose the NSH version
+      id: nsh-pick
+      shell: bash
+      env:
+        NSH_CHANNEL: ${{ inputs.nsh-channel }}
+        WEB: ${{ inputs.web }}
+      run: |
+        set -euo pipefail
+        version="${NSH_CHANNEL:-$(bun -p "require('./package.json').engines?.nsh || 'stable'")}"
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        if [ "$WEB" = "true" ]; then echo "components=web" >> "$GITHUB_OUTPUT"; else echo "components=" >> "$GITHUB_OUTPUT"; fi
+
     - name: Setup NSH
       id: nsh
-      uses: ./.github/actions/setup-nsh
+      uses: native-shell/setup-nsh@v1
       with:
-        channel: ${{ inputs.nsh-channel }}
-        web: ${{ inputs.web }}
+        version: ${{ steps.nsh-pick.outputs.version }}
+        components: ${{ steps.nsh-pick.outputs.components }}
