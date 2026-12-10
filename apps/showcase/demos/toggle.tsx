@@ -1,10 +1,10 @@
 // Toggle: the official gallery's scene (`references/nsh/examples/gallery/demos/ToggleDemo.tsx`) with
 // this library's parts — a text formatting toolbar (any number of marks, exactly one alignment),
-// a view switcher of two icon-only tabs whose plate springs between grid and list, a favorite star
+// a view switcher of two icon-only tabs whose thumb springs between grid and list, a favorite star
 // that pops and throws a ring, the sizes and looks, and a group the app locks. `nsh/base`'s Toggle
 // owns the pressed state screen readers hear and the focus; `ToggleGroup` makes one Tab stop of
 // them and the arrow keys move within it. Which toggles are on is the app's.
-import { alpha, animate, colors, feedback, motion, stroke, terminal } from "@shadcn-nsh/theme";
+import { animate, colors, motion, stroke, terminal } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 import {
   Bell,
@@ -66,13 +66,6 @@ const rule = (): ViewStyle => ({
   backgroundColor: colors.line,
 });
 
-/** A toggle's fades as its state changes; nothing moves with reduced motion. */
-const transition = (): ViewStyle => ({
-  transitionProperty: "background-color, border-color, box-shadow, transform, opacity",
-  transitionDuration: reduceMotion() ? 0 : 140,
-  transitionTimingFunction: "ease-out",
-});
-
 /**
  * What a toggle shows: a Lucide icon, a glyph drawn here, and a label after it. A terminal draws
  * no icons: an icon-only toggle shows `short` there (its label when unset), as text.
@@ -117,6 +110,8 @@ function Tool(
       tooltip={props.text ? undefined : tooltipBubble(props.label)}
       onPressedChange={(on) => props.onChange(on)}
       text={!!props.text}
+      size={props.size}
+      variant={props.variant}
       icon={props.icon}
     >
       <If when={!terminal && props.glyph}>{props.glyph!(glyph().tint, glyph().size)}</If>
@@ -165,8 +160,8 @@ const STAR = new Path2D(
   "M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z",
 );
 
-/** Lucide's star: outlined, or filled with the accent. */
-function StarGlyph(props: { filled: boolean; size: number }) {
+/** Lucide's star in the toggle's ink: outlined, or filled while on. */
+function StarGlyph(props: { filled: boolean; tint: string; size: number }) {
   return (
     <Canvas
       style={{ pointerEvents: "none", width: props.size, height: props.size }}
@@ -174,9 +169,9 @@ function StarGlyph(props: { filled: boolean; size: number }) {
         cx.scale(width / 24, width / 24);
         cx.lineWidth = 2;
         cx.lineJoin = "round";
-        cx.strokeStyle = props.filled ? colors.brand : colors.mutedForeground;
+        cx.strokeStyle = props.tint;
         if (props.filled) {
-          cx.fillStyle = colors.brand;
+          cx.fillStyle = props.tint;
           cx.fill(STAR);
         }
         cx.stroke(STAR);
@@ -208,11 +203,6 @@ const FILES: { name: string; kind: string; size: string; icon: IconNode }[] = [
   { name: "Budget", kind: "Sheet", size: "4 tabs", icon: Table },
 ];
 
-/**
- * Toggle and ToggleGroup: a text toolbar (marks any number, the alignment exactly one), a
- * segmented view switcher, a favorite star that pops, the sizes and looks, and a group the app
- * disables.
- */
 /** The toolbar a toolbar row sits in: an inset track around its toggles. */
 const track = (): ViewStyle => ({ alignSelf: "flex-start" });
 
@@ -395,12 +385,15 @@ function StarToggle(props: {
   count: number;
   onChange: (on: boolean) => void;
 }) {
-  const side = pointer ? 18 : 22;
+  // The toggle's own look; the star and the count take its ink, so they read on its pressed ground.
+  const o: ToggleLookOptions = { text: true, on: () => props.on };
+  const glyph = toggleGlyph(() => props.on, o);
   const pop = createAnimatedValue(1);
   const ring = createAnimatedValue(1);
   return (
     <Toggle
       pressed={props.on}
+      text
       accessibilityLabel={props.label}
       onPressedChange={(pressed) => {
         props.onChange(pressed);
@@ -415,35 +408,16 @@ function StarToggle(props: {
           void animate(pop, 1, motion.default);
         }
       }}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 6,
-        height: terminal ? undefined : pointer ? 28 : 36,
-        paddingHorizontal: 8,
-        borderRadius: 8,
-        borderWidth: 1,
-        borderColor: "transparent",
-        ...transition(),
-      }}
-      pressedStyle={{
-        backgroundColor: alpha(colors.brand, 0.12),
-        borderColor: alpha(colors.brand, 0.3),
-      }}
-      hoverStyle={props.on ? undefined : feedback.hoverStyle()}
-      focusVisibleStyle={feedback.focusRing({ offset: 1 })}
     >
       {/* A terminal's star is a glyph, filled when on. */}
       <If when={terminal}>
-        <Text style={{ color: props.on ? colors.brand : colors.mutedForeground }}>
-          {props.on ? "★" : "☆"}
-        </Text>
+        <Text style={toggleLabel(o)}>{props.on ? "★" : "☆"}</Text>
       </If>
       <View
         style={{
           display: terminal ? "none" : "flex",
-          width: side,
-          height: side,
+          width: glyph.size,
+          height: glyph.size,
           alignItems: "center",
           justifyContent: "center",
         }}
@@ -452,11 +426,11 @@ function StarToggle(props: {
           style={{
             pointerEvents: "none",
             position: "absolute",
-            width: side,
-            height: side,
-            borderRadius: side / 2,
+            width: glyph.size,
+            height: glyph.size,
+            borderRadius: glyph.size / 2,
             borderWidth: 2,
-            borderColor: colors.brand,
+            borderColor: glyph.tint,
             opacity: ring.interpolate({ inputRange: [0, 1], outputRange: [0.8, 0] }),
             transform: [
               { scale: ring.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1.9] }) },
@@ -464,19 +438,10 @@ function StarToggle(props: {
           }}
         />
         <View style={{ transform: [{ scale: pop }] }}>
-          <StarGlyph filled={props.on} size={side} />
+          <StarGlyph filled={props.on} tint={glyph.tint} size={glyph.size} />
         </View>
       </View>
-      <Text
-        style={{
-          fontSize: pointer ? 12 : 14,
-          fontWeight: "500",
-          color: props.on ? colors.foreground : colors.mutedForeground,
-          fontVariant: ["tabular-nums"],
-        }}
-      >
-        {props.count}
-      </Text>
+      <Text style={[toggleLabel(o), { fontVariant: ["tabular-nums"] }]}>{props.count}</Text>
     </Toggle>
   );
 }
@@ -540,7 +505,7 @@ function Favorites() {
 }
 
 function Sizes() {
-  const on = signal<string[]>(["regular", "outline-regular"]);
+  const on = signal<string[]>(["default", "outline-default"]);
   const flip = (key: string, label: string, next: boolean) => {
     on.set(next ? [...on(), key] : on().filter((k) => k !== key));
     last.set(`${label}: ${next ? "on" : "off"}`);
