@@ -212,15 +212,15 @@ export const baseSpec: ThemeSpec = {
       background: "primary",
       foreground: "primary-foreground",
       shadow: "edgeAccent",
+      // The citrus role itself, with a light sheen at the top: buttons, checked choices and
+      // progress runs all read as the one citrus.
       light: {
-        gradient:
-          "linear-gradient(180deg, oklch(0.80472 0.1815 126.061) 0%, oklch(0.75073 0.18465 126.794) 100%)",
-        border: "oklch(0.69169 0.17204 126.956)",
+        gradient: "linear-gradient(180deg, oklch(0.93 0.14 124) 0%, {primary} 100%)",
+        border: "color-mix(in srgb, {primary} 78%, oklch(0 0 0))",
       },
       dark: {
-        gradient:
-          "linear-gradient(180deg, oklch(0.88348 0.15928 123.937) 0%, oklch(0.83973 0.16469 124.137) 100%)",
-        border: "oklch(0.71963 0.15821 125.456)",
+        gradient: "linear-gradient(180deg, oklch(0.92 0.14 124) 0%, {primary} 100%)",
+        border: "color-mix(in srgb, {primary} 45%, oklch(0 0 0))",
       },
     },
   },
