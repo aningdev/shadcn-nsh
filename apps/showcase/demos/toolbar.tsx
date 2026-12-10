@@ -60,7 +60,7 @@ import {
 } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
-import { Button, IconButton, RoundButton } from "@/packages/ui/button";
+import { Button, IconButton, iconButtonGlyph, RoundButton } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
 import { Link } from "@/packages/ui/link";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/packages/ui/menu";
@@ -219,56 +219,39 @@ function ToolIcon(
 }
 
 /**
- * A command of a toolbar: an `IconButton` (`Button` when it carries text), its label what screen
- * readers say, and a tooltip that carries the shortcut a glyph cannot. `on` shows it as a running
- * mode does.
+ * A command of a toolbar: an `IconButton`, its label what screen readers say, and a tooltip that
+ * carries the shortcut a glyph cannot. `on` shows it as a running mode does. A lucide icon is the
+ * button's own `icon`; a drawn glyph takes the button's ink (`iconButtonGlyph`).
  */
 function Command(
   props: IconPart & {
     label: string;
     short?: string;
-    text?: string;
     shortcut?: string;
     disabled?: boolean;
     on?: boolean;
     onPress: () => void;
   },
 ) {
-  const content = (
-    <>
-      <If when={!(terminal && props.text)}>
-        <ToolIcon
-          icon={props.icon}
-          glyph={props.glyph}
-          label={props.label}
-          short={props.short}
-          tint={props.on ? colors.foreground : colors.mutedForeground}
-        />
+  const glyph = iconButtonGlyph({
+    variant: "ghost",
+    selected: () => props.on,
+    disabled: () => props.disabled,
+  });
+  return (
+    <IconButton
+      variant="ghost"
+      icon={props.icon}
+      selected={props.on}
+      accessibilityLabel={props.label}
+      disabled={props.disabled}
+      tooltip={props.shortcut ? <Tip label={props.label} shortcut={props.shortcut} /> : undefined}
+      onPress={props.onPress}
+    >
+      <If when={!props.icon}>
+        <ToolIcon glyph={props.glyph} label={props.label} short={props.short} tint={glyph.tint} />
       </If>
-      <If when={props.text}>
-        <Text style={{ fontSize: toolText(), fontWeight: "500", color: colors.foreground }}>
-          {props.text}
-        </Text>
-      </If>
-    </>
-  );
-  // Getters: `on` and `disabled` change while the bar is up.
-  const common = {
-    variant: "ghost" as const,
-    get selected() {
-      return props.on;
-    },
-    accessibilityLabel: props.label,
-    get disabled() {
-      return props.disabled;
-    },
-    tooltip: props.shortcut ? <Tip label={props.label} shortcut={props.shortcut} /> : undefined,
-    onPress: props.onPress,
-  };
-  return props.text ? (
-    <Button {...common}>{content}</Button>
-  ) : (
-    <IconButton {...common}>{content}</IconButton>
+    </IconButton>
   );
 }
 
@@ -401,13 +384,9 @@ function Item(props: {
       role={
         props.checked === undefined ? undefined : props.check ? "menuitemcheckbox" : "menuitemradio"
       }
+      icon={props.icon}
     >
-      <If when={props.icon}>
-        <Icon icon={props.icon!} size={toolIcon()} tint={colors.mutedForeground} />
-      </If>
-      <Text style={{ flexGrow: 1, fontSize: pointer ? 13 : 16, color: colors.foreground }}>
-        {props.label}
-      </Text>
+      {props.label}
     </MenuItem>
   );
 }
@@ -488,7 +467,6 @@ function Formatting() {
           : "none";
   const block = () => state().block;
   const linkOn = () => linkOpen() || !!state().link;
-  const linkTint = () => (state().link ? colors.brand : colors.mutedForeground);
   return (
     <Card
       title="Text formatting"
@@ -630,11 +608,10 @@ function Formatting() {
               variant="ghost"
               size="icon"
               selected={linkOn()}
+              icon={LinkIcon}
               accessibilityLabel="Link"
               tooltip={<Tip label="Link" shortcut={keymap.label("mod+k")} />}
-            >
-              <Icon icon={LinkIcon} size={toolIcon()} tint={linkTint()} />
-            </PopoverTrigger>
+            />
             {/* The popover's field and buttons are stops of their own, not the toolbar's items. */}
             <PopoverContent
               side="bottom"
@@ -659,16 +636,20 @@ function Formatting() {
                 autoFocus
               />
               <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: 6 }}>
-                <Command
-                  label="Remove link"
-                  text="Remove"
+                <Button
+                  variant="ghost"
+                  accessibilityLabel="Remove link"
                   disabled={!state().link}
                   onPress={() => {
                     draft.set("");
                     applyLink();
                   }}
-                />
-                <Command label="Apply link" text="Apply" on onPress={applyLink} />
+                >
+                  Remove
+                </Button>
+                <Button accessibilityLabel="Apply link" onPress={applyLink}>
+                  Apply
+                </Button>
               </View>
             </PopoverContent>
           </Popover>

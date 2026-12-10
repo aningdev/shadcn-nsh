@@ -1187,9 +1187,8 @@ function buttonInkAt(variant: ButtonVariant, state: ButtonInkState): string {
     return state === "active" ? feedback.pressedInk("accent") : surface("primary").ink;
   }
   if (variant === "destructive") return control("button").destructive.ink;
-  if ((variant === "secondary" || variant === "outline") && state === "selected") {
-    return control("button").pressed.ink;
-  }
+  // Every other variant wears the theme's `button.pressed.*` ground while chosen, so its ink.
+  if (state === "selected") return control("button").pressed.ink;
   if (state === "active") return feedback.pressedInk("surface");
   return colors.foreground;
 }
