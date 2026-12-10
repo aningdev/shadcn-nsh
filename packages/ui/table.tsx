@@ -23,7 +23,7 @@ import {
 
 import { joinClass, selectionClass, stateClass, stateProps } from "./lib/look";
 import { motionClass } from "./lib/motion";
-import { dataTableClasses } from "./lib/table-look";
+import { dataTableClasses, tableFooterClass, tableFrame, tableRowClass } from "./lib/table-look";
 import { AsText } from "./lib/utils";
 
 /** Theme layer on `nsh/base` Table: a bordered card. Sorting and selection belong to `DataTable`. */
@@ -73,9 +73,9 @@ export function Table(props: TableProps) {
   return (
     <BaseTable
       {...rest}
-      class={joinClass(`${dataTableClasses.root} ${selectionClass}`, props.class)}
+      class={joinClass(`${tableFrame().class} ${selectionClass}`, props.class)}
       classList={props.classList}
-      style={props.style}
+      style={[tableFrame().style, props.style ?? null]}
     />
   );
 }
@@ -112,7 +112,7 @@ export function TableFooter(props: TableFooterProps) {
   return (
     <BaseTableFooter
       {...rest}
-      class={joinClass(`${dataTableClasses.header} border-line border-t`, props.class)}
+      class={joinClass(tableFooterClass, props.class)}
       classList={props.classList}
       style={props.style}
     />
@@ -124,17 +124,19 @@ export function TableFooter(props: TableFooterProps) {
  * `selected:` classes apply, and the app's own `accessibilityState` still merges over it. */
 export function TableRow(props: TableRowProps) {
   const [, rest] = split(props, ["class", "classList", "style", "selected", "accessibilityState"]);
-  const rowClass = joinClass(
-    `${motionClass("colors")} ${dataTableClasses.row}`,
-    stateClass(dataTableClasses.rowSelected, "selected"),
-  );
   return (
     <BaseTableRow
       {...rest}
       {...stateProps(() => ({ selected: !!props.selected }), {
         accessibilityState: () => props.accessibilityState,
       })}
-      class={joinClass(rowClass, props.class)}
+      class={joinClass(
+        joinClass(
+          `${motionClass("colors")} ${tableRowClass}`,
+          stateClass(dataTableClasses.rowSelected, "selected"),
+        ),
+        props.class,
+      )}
       classList={props.classList}
       style={props.style}
     />

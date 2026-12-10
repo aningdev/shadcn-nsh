@@ -29,7 +29,7 @@ export type { DataTableRef } from "nsh/base";
 
 import { mergeClasses } from "./lib/look";
 import { baseChange, type ChangeDetails } from "./lib/state";
-import { dataTableClasses } from "./lib/table-look";
+import { dataTableClasses, tableFrame } from "./lib/table-look";
 
 /**
  * `nsh/base` DataTable wearing the shared table look. Sorting, selection,
@@ -58,7 +58,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
       classes={mergeClasses(dataTableClasses, props.classes)}
       class={props.class}
       classList={props.classList}
-      style={props.style}
+      style={[tableFrame().style, props.style ?? null]}
     />
   );
 }
