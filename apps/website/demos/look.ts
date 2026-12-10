@@ -322,36 +322,3 @@ export function labelInk(on: boolean | undefined): TextStyle {
     fontWeight: font.weight("label"),
   };
 }
-
-/**
- * The corners and the edge a control gives up to join the one beside it in a `ButtonGroup`: the
- * outer sides keep theirs, the sides that touch are squared, and each join keeps the edge before
- * it (shadcn's join). `orientation` is the group's; unset, a row.
- */
-export function groupJoin(
-  position: "first" | "middle" | "last",
-  orientation: "horizontal" | "vertical" = "horizontal",
-): ViewStyle {
-  const before = position !== "first";
-  const after = position !== "last";
-  if (orientation === "horizontal") {
-    return {
-      ...(before
-        ? { borderTopStartRadius: 0, borderBottomStartRadius: 0, borderStartWidth: 0 }
-        : {}),
-      ...(after ? { borderTopEndRadius: 0, borderBottomEndRadius: 0 } : {}),
-    };
-  }
-  // A column clamps its outer corners to the container's, and drops the raised face's shade so
-  // the seams stay clean; the button's own outer corners keep the theme's control corner.
-  const cap = Math.min(buttonCorner("default"), shape.container);
-  return {
-    boxShadow: "none",
-    ...(before
-      ? { borderTopLeftRadius: 0, borderTopRightRadius: 0, borderTopWidth: 0 }
-      : { borderTopLeftRadius: cap, borderTopRightRadius: cap }),
-    ...(after
-      ? { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }
-      : { borderBottomLeftRadius: cap, borderBottomRightRadius: cap }),
-  };
-}

@@ -129,8 +129,8 @@ export function ButtonGroupSeparator(props: ButtonGroupSeparatorProps) {
  * The corners and the edge a control gives up to join the one beside it. `position` is where it
  * sits (`first`, `middle`, `last`). `orientation` defaults to the surrounding `ButtonGroup`;
  * outside one it is a row. Outer corners stay, the sides that touch are squared, and each join
- * keeps one edge (the one before it). In a column the outer corners clamp to `shape.container`
- * and the stack drops its shadow so the seams stay clean.
+ * keeps one edge (the one before it), and the control drops its shadow so the seams stay clean. In
+ * a column the outer corners clamp to `shape.container`.
  *
  * The join is `class` on the control (an app's own `class` comes after it and wins) and `style`
  * for what a class cannot say (a column's shadow).
@@ -147,7 +147,7 @@ export function buttonGroupItem(
 export interface ButtonGroupItem {
   /** The corners and the edge given up: squared on the sides that touch, one edge per join. */
   class: string;
-  /** What a class cannot say (the shadow a column drops); `undefined` when there is nothing. */
+  /** What a class cannot say (the shadow the control drops); `undefined` when there is nothing. */
   style: ViewStyle | undefined;
 }
 
@@ -172,8 +172,8 @@ interface ButtonGroupLook {
   /**
    * The corners and the edge a button gives up to be joined to the one beside it: its outer sides
    * keep their corners, the sides that touch are squared, and each join keeps one edge (the one
-   * before it), as shadcn's does. In a column a button below another also drops the raised face's
-   * lit top edge, which would otherwise draw a white seam.
+   * before it), as shadcn's does, and the button drops its shadow (a raised face's lit edge with it),
+   * which would otherwise draw under each seam.
    */
   item(orientation: ButtonGroupOrientation, position: ButtonGroupPosition): Part;
   /** A word inside the group: its buttons' ground behind the control's corners. */
@@ -201,16 +201,19 @@ const buttonGroupLook: ButtonGroupLook = {
   item: (orientation: ButtonGroupOrientation, position: ButtonGroupPosition): Part => {
     const before = position !== "first";
     const after = position !== "last";
+    // Joined buttons drop their own shadow in a row and a column alike: one shade per button would
+    // draw under each seam, and the group reads as one control.
     if (orientation === "horizontal") {
       return lookClasses({
+        boxShadow: "none",
         ...(before
           ? { borderTopStartRadius: 0, borderBottomStartRadius: 0, borderStartWidth: 0 }
           : {}),
         ...(after ? { borderTopEndRadius: 0, borderBottomEndRadius: 0 } : {}),
       });
     }
-    // A vertical column clamps outer corners to `shape.container` so capsule buttons do not arch
-    // into giant domes, and drops shadows so seams stay clean across stacked items.
+    // A column clamps its outer corners to `shape.container` so capsule buttons do not arch into
+    // domes.
     const cap = Math.min(buttonCorner("default"), shape.container);
     return lookClasses({
       boxShadow: "none",
@@ -269,6 +272,7 @@ function rootStyle(orientation: ButtonGroupOrientation): ViewStyle {
  */
 function separatorLook(orientation: ButtonGroupOrientation): Part {
   const line = stroke.hairline;
+  const edge = stroke.control;
   const look = buttonGroupLook.separator();
   return {
     class: look.class,
@@ -278,6 +282,13 @@ function separatorLook(orientation: ButtonGroupOrientation): Part {
       backgroundColor: control("button").outlineEdge,
       ...look.rest,
       ...(orientation === "vertical" ? { width: line } : { height: line }),
+      // The line is the seam: it lies over the edge the button before it keeps (one edge per join),
+      // so a seam with a separator is one line in every theme, not that edge and the line side by side.
+      ...(terminal
+        ? {}
+        : orientation === "vertical"
+          ? { marginStart: -edge }
+          : { marginTop: -edge }),
     },
   };
 }
