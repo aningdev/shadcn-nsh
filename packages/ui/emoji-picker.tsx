@@ -17,7 +17,7 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { colors, font, terminal } from "../theme";
+import { colors, control, font, rounded, terminal } from "../theme";
 import { focusRingClass } from "./lib/feedback";
 import {
   Car,
@@ -34,8 +34,9 @@ import {
   Volleyball,
   type IconNode,
 } from "./lib/icons";
-import { inkClass, joinClass, lookClasses, stateProps } from "./lib/look";
+import { inkClass, joinClass, lookClasses, stateClass, stateProps } from "./lib/look";
 import { compactSinkClass, motionClass } from "./lib/motion";
+import { itemRadius } from "./lib/popup";
 import { tooltipBubble } from "./tooltip";
 
 /** An emoji as the picker hands it over (`onSelect`, `renderItem`), from `nsh/base`. */
@@ -125,7 +126,7 @@ export function EmojiTabs(props: {
             onPress={() => props.onPress(g().id)}
             accessibilityLabel={g().label()}
             tooltip={tooltipBubble(g().label())}
-            class={`hover:bg-surface items-center justify-center rounded-(--radius-md) ${focusRingClass()} ${platform.desktop ? "h-8 w-8 shrink" : "h-11 flex-1"}`}
+            class={`${control("list").hoverClass} ${control("list").highlightClass(false)} items-center justify-center rounded-(--radius-md) ${focusRingClass()} ${platform.desktop ? "h-8 w-8 shrink" : "h-11 flex-1"}`}
           >
             {terminal ? (
               <Text>{g().emoji}</Text>
@@ -178,7 +179,7 @@ export function EmojiTones(props: {
       {...stateProps({ selected })}
       onPress={onPress}
       class={joinClass(
-        `${selected ? "" : "hover:bg-accent"} items-center justify-center rounded-(--radius-md) ${motionClass("transform")} ${compactSinkClass()} ${platform.desktop ? "size-6" : "size-8"} ${lookClasses({ backgroundColor: colors.background }, "selected").class}`,
+        `${selected ? "" : control("list").hoverClass} items-center justify-center rounded-(--radius-md) ${motionClass("transform")} ${compactSinkClass()} ${platform.desktop ? "size-6" : "size-8"} ${lookClasses({ backgroundColor: colors.background }, "selected").class}`,
         root ? props.class : undefined,
       )}
       classList={root ? props.classList : undefined}
@@ -434,15 +435,23 @@ const emojiPickerClasses = {
   row: "px-2",
   group: platform.desktop ? "px-3 pt-2.5 pb-1" : "px-3.5 pt-3 pb-1.5",
   /**
-   * A cell: quiet until the pointer or the keys are on it (one gray for both, as Slack's), sunk
-   * while pressed; in the terminal three Cells, the emoji's two and a column between them.
+   * A cell: quiet until the pointer or the keys are on it (the list's hover wash and highlight, one
+   * gray for both, as Slack's), sunk while pressed; in the terminal three Cells, the emoji's two
+   * and a column between them. On touch a press is the wash (`active:`), since the cell never
+   * hovers. Its corner is the list row's (`itemRadius`, concentric with the panel), not the fixed
+   * `radius-md` of the square glyph buttons above: a glyph cell stretches with its column.
    */
   get item(): string {
+    const corner = lookClasses(rounded(itemRadius())).class;
+    const activeHover = stateClass(
+      lookClasses({ backgroundColor: control("list").hover }).class,
+      "active",
+    );
     return terminal
-      ? "w-6 h-4 items-center justify-center focus:bg-surface"
+      ? `w-6 h-4 items-center justify-center ${control("list").highlightClass(false)}`
       : platform.desktop
-        ? `h-9 flex-1 items-center justify-center rounded-(--radius-md) text-[22px] ${motionClass("colors")} ${motionClass("transform")} hover:bg-surface focus:bg-surface ${compactSinkClass()}`
-        : "h-12 flex-1 items-center justify-center rounded-(--radius-md) text-[28px] active:bg-surface";
+        ? `h-9 flex-1 items-center justify-center ${corner} text-[22px] ${motionClass("colors")} ${motionClass("transform")} ${control("list").hoverClass} ${control("list").highlightClass(false)} ${compactSinkClass()}`
+        : `h-12 flex-1 items-center justify-center ${corner} text-[28px] ${activeHover} ${control("list").highlightClass(false)}`;
   },
 };
 

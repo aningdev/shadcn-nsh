@@ -26,6 +26,8 @@ import {
   calendarMonthGap,
   calendarQuietFill,
   calendarQuietHover,
+  listHighlightEdge,
+  listHighlightFill,
 } from "./lib/calendar-look";
 import { disabledClass } from "./lib/feedback";
 import { ChevronRight, Icon } from "./lib/icons";
@@ -276,7 +278,7 @@ function Arrow(props: { at: "start" | "end" }) {
   const corner = lookClasses(rounded(cellRadius()));
   return (
     <View
-      class={`${motionClass("colors")} ${calendarQuietHover} group-disabled:bg-transparent ${disabledClass("group-disabled")} ${corner.class}`}
+      class={`${motionClass("colors")} ${calendarQuietHover()} group-disabled:bg-transparent ${disabledClass("group-disabled")} ${corner.class}`}
       // At its end of the header, which shares out what the items leave (`calendarLook.itemClass`'s `grow`).
       style={{
         width: calendarCell(),
@@ -311,7 +313,7 @@ function MonthOrYear(props: { kind: "month" | "year"; value: number }) {
       }}
     >
       <View
-        class={`${motionClass("colors")} ${calendarQuietHover} group-aria-selected:bg-primary ${disabledClass("group-disabled")} ${corner.class}`}
+        class={`${motionClass("colors")} ${calendarQuietHover()} group-aria-selected:bg-primary ${disabledClass("group-disabled")} ${corner.class}`}
         style={{
           height: calendarCell(),
           alignItems: "center",
@@ -366,7 +368,7 @@ function Toggle(props: CalendarItemProps & { kind: "monthToggle" | "yearToggle" 
  * today, `primary` for the selected date and a range's ends (`aria-selected`,
  * which ranks over the hover; a range's middle days keep the band). A disabled
  * day takes no hover fill, unless it is today. The keyboard's day takes the
- * brand tint and a brand edge.
+ * list's transient highlight: its fill and, where the theme draws one, its edge.
  */
 function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
   const own = () => (props.item.outside ? "text-muted-foreground" : "text-foreground");
@@ -382,8 +384,10 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
     const restBase = props.item.today
       ? `${today().face} border-transparent`
       : "border-transparent group-disabled:bg-transparent";
-    const hoverCls = props.item.today ? "" : calendarQuietHover;
-    return `${restBase} ${disabledClass("group-disabled")} ${motionClass("colors")} ${hoverCls} group-aria-selected:bg-primary group-aria-selected:border-transparent group-aria-selected:group-focus-visible:bg-primary group-focus-visible:border-brand/30 group-focus-visible:bg-brand/15 group-data-range-middle:group-focus-visible:bg-brand/15 group-data-range-middle:bg-transparent group-data-range-preview-middle:bg-transparent group-data-range-preview-middle:group-focus-visible:bg-brand/15`;
+    const hoverCls = props.item.today ? "" : calendarQuietHover();
+    const focusFill = listHighlightFill("group-focus-visible");
+    const focusEdge = listHighlightEdge("group-focus-visible");
+    return `${restBase} ${disabledClass("group-disabled")} ${motionClass("colors")} ${hoverCls} group-aria-selected:bg-primary group-aria-selected:border-transparent group-aria-selected:group-focus-visible:bg-primary ${focusEdge} ${focusFill} group-data-range-middle:${focusFill} group-data-range-middle:bg-transparent group-data-range-preview-middle:bg-transparent group-data-range-preview-middle:${focusFill}`;
   };
   const textClass = () =>
     // A range's middle days are selected too but sit on the band, not `primary`: they keep their own ink.

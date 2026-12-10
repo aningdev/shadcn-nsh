@@ -106,6 +106,13 @@ export type LookState =
   | "aria-pressed"
   | "aria-expanded";
 
+/**
+ * A variant a look's classes can carry: a state of its own, a state of the group around it
+ * (`group-hover:`, `group-focus-visible:`), or the state of an ancestor that enables it
+ * (`enabled:hover:`).
+ */
+export type LookVariant = LookState | `group-${LookState}` | `enabled:${LookState}`;
+
 /** A look's style keys an app restyles with `class`, and the class each becomes. */
 const CLASS_KEYS = {
   // physical: a map from the style keys a look writes to their classes, which keep the same side
@@ -181,7 +188,7 @@ export function weightClass(
  * An absent string stays empty. The view must carry the matching `accessibilityState` for the
  * variant to apply.
  */
-export function stateClass(classes: string | null | undefined, state: LookState): string {
+export function stateClass(classes: string | null | undefined, state: LookVariant): string {
   return (classes ?? "")
     .split(/\s+/)
     .filter(Boolean)

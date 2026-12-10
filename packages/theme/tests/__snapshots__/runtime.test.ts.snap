@@ -194,6 +194,7 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       "width": 1,
     },
     "list": {
+      "edgeClass": "border-[color:color-mix(in_srgb,_oklch(0.55192_0.15368_133.676)_30%,_transparent)]",
       "fillClass": "bg-[color:oklch(0.74395_0.18452_127.154_/_0.16)]",
       "highlightClass": {
         "fn": {
@@ -729,6 +730,7 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       "width": 1,
     },
     "list": {
+      "edgeClass": "border-[color:color-mix(in_srgb,_oklch(0.90469_0.16668_124.297)_30%,_transparent)]",
       "fillClass": "bg-[color:color-mix(in_srgb,_oklch(0.90469_0.16668_124.297)_14%,_transparent)]",
       "highlightClass": {
         "fn": {
@@ -1240,6 +1242,7 @@ exports[`resolved looks stay put shadcn light 1`] = `
       "width": 1,
     },
     "list": {
+      "edgeClass": null,
       "fillClass": "bg-[color:oklch(0.97_0_0)]",
       "highlightClass": {
         "fn": {
@@ -1746,6 +1749,7 @@ exports[`resolved looks stay put shadcn dark 1`] = `
       "width": 1,
     },
     "list": {
+      "edgeClass": null,
       "fillClass": "bg-[color:oklch(0.269_0_0)]",
       "highlightClass": {
         "fn": {
@@ -2240,6 +2244,7 @@ exports[`resolved looks stay put apple light 1`] = `
       "width": 1,
     },
     "list": {
+      "edgeClass": null,
       "fillClass": "bg-[color:color-mix(in_srgb,_var(--primary)_12%,_transparent)]",
       "highlightClass": {
         "fn": {
@@ -3031,6 +3036,7 @@ exports[`resolved looks stay put apple dark 1`] = `
       "width": 1,
     },
     "list": {
+      "edgeClass": null,
       "fillClass": "bg-[color:color-mix(in_srgb,_var(--primary)_12%,_transparent)]",
       "highlightClass": {
         "fn": {
@@ -3851,6 +3857,7 @@ exports[`resolved looks stay put winui light 1`] = `
       "width": 1,
     },
     "list": {
+      "edgeClass": null,
       "fillClass": "bg-[color:oklch(0_0_0_/_0.035)]",
       "highlightClass": {
         "fn": {
@@ -4587,6 +4594,7 @@ exports[`resolved looks stay put winui dark 1`] = `
       "width": 1,
     },
     "list": {
+      "edgeClass": null,
       "fillClass": "bg-[color:oklch(1_0_0_/_0.059)]",
       "highlightClass": {
         "fn": {
@@ -5303,6 +5311,7 @@ exports[`resolved looks stay put material light 1`] = `
       "width": 1,
     },
     "list": {
+      "edgeClass": null,
       "fillClass": "bg-[color:oklch(0.91633_0.03651_303.106)]",
       "highlightClass": {
         "fn": {
@@ -5835,6 +5844,7 @@ exports[`resolved looks stay put material dark 1`] = `
       "width": 1,
     },
     "list": {
+      "edgeClass": null,
       "fillClass": "bg-[color:oklch(0.40052_0.034_298.591)]",
       "highlightClass": {
         "fn": {
@@ -6374,6 +6384,7 @@ exports[`resolved looks stay put solidGlass light 1`] = `
       "width": 1,
     },
     "list": {
+      "edgeClass": "border-[color:color-mix(in_srgb,_oklch(0.49_0.12_165)_30%,_transparent)]",
       "fillClass": "bg-[color:oklch(0.68_0.13_165_/_0.12)]",
       "highlightClass": {
         "fn": {
@@ -7272,6 +7283,7 @@ exports[`resolved looks stay put solidGlass dark 1`] = `
       "width": 1,
     },
     "list": {
+      "edgeClass": "border-[color:color-mix(in_srgb,_oklch(0.78_0.13_166)_30%,_transparent)]",
       "fillClass": "bg-[color:oklch(0.78_0.13_166_/_0.15)]",
       "highlightClass": {
         "fn": {

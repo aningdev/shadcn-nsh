@@ -8,6 +8,7 @@ import {
   buttonCorner,
   CAPSULE_RADIUS,
   colors,
+  control,
   controlHeight,
   font,
   rounded,
@@ -16,7 +17,7 @@ import {
 } from "../../theme";
 import { pressedClass } from "./feedback";
 import { timeFieldClass } from "./field-look";
-import { joinClass } from "./look";
+import { joinClass, lookClasses, stateClass, type LookVariant } from "./look";
 import { motionClass } from "./motion";
 import { controlSize } from "./sizes";
 import { pointer } from "./utils";
@@ -28,19 +29,33 @@ export const calendarCell = (): number => controlHeight.md;
 export const calendarMonthGap = 16;
 
 /**
- * The quiet fill of today, the hover, a range's band and the arrows' and
- * presets' hover (shadcn's `accent`): the text color at 8%, which stands
- * off the popup in both appearances as shadcn's does (the theme's `accent`
- * is all but the popup's own color in dark). The states are written whole:
- * Tailwind reads a class's name, not a template's.
+ * The quiet fill of a range's band (shadcn's `accent`): the text color at 8%, which stands off
+ * the popup in both appearances as shadcn's does (the theme's `accent` is all but the popup's own
+ * color in dark). A hover or keyboard highlight takes the list's own slots instead. The states
+ * are written whole: Tailwind reads a class's name, not a template's.
  */
 export const calendarQuietFill = "bg-foreground/8";
 
-/** The quiet fill under the pointer, where the pointer is over a group. */
-export const calendarQuietHover = "group-hover:bg-foreground/8";
+/**
+ * The list's hover wash under a variant: `group-hover:` where the pointer is over the group a
+ * day's square sits in, `enabled:hover:` where the item itself is hovered and enabled. Read when
+ * drawn, so a palette switch repaints every row that wears it.
+ */
+const listHoverClass = (variant: LookVariant): string =>
+  stateClass(lookClasses({ backgroundColor: control("list").hover }).class, variant);
 
-/** The quiet fill under the pointer, where the item is the one hovered. */
-const calendarQuietHoverEnabled = "enabled:hover:bg-foreground/8";
+/** The list's transient highlight fill under a variant, for a day whose group has the keys. */
+export const listHighlightFill = (variant: LookVariant): string =>
+  stateClass(control("list").fillClass, variant);
+
+/** The list highlight's edge under a variant; empty where the theme draws none. */
+export const listHighlightEdge = (variant: LookVariant): string => {
+  const edge = control("list").edgeClass;
+  return edge === null ? "" : stateClass(edge, variant);
+};
+
+/** The quiet fill under the pointer, where the pointer is over a group. */
+export const calendarQuietHover = (): string => listHoverClass("group-hover");
 
 /** A step further than the quiet fill, while pressed. */
 const calendarPressedActive = "enabled:active:bg-foreground/14";
@@ -146,8 +161,8 @@ export const calendarLook = {
   },
   get presetClass(): string {
     return terminal
-      ? `enabled:hover:bg-accent ${pressedClass()}`
-      : `${motionClass("colors")} ${calendarQuietHoverEnabled} ${calendarPressedActive}`;
+      ? `${listHoverClass("enabled:hover")} ${pressedClass()}`
+      : `${motionClass("colors")} ${listHoverClass("enabled:hover")} ${calendarPressedActive}`;
   },
   // density: NSH Gallery's calendar — its header 12 points over the grid with a pointer and 8 on
   // touch, the grid 6 in from the popup's edge with a pointer and flush on touch.

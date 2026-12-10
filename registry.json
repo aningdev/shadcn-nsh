@@ -1496,7 +1496,16 @@
       "type": "registry:ui",
       "title": "Emoji picker",
       "description": "Gallery look for nsh/base EmojiPicker: tabs, search, tones and preview.",
-      "registryDependencies": ["feedback", "i18n", "icons", "motion", "theme", "tooltip", "look"],
+      "registryDependencies": [
+        "feedback",
+        "i18n",
+        "icons",
+        "motion",
+        "popup",
+        "theme",
+        "tooltip",
+        "look"
+      ],
       "files": [
         {
           "path": "packages/ui/emoji-picker.tsx",
