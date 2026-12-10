@@ -33,7 +33,20 @@
       "info": "oklch(0.53418 0.17531 266.181)",
       "success": "oklch(0.56078 0.1232 159.355)",
       "warning": "oklch(0.5909 0.13245 65.117)",
-      "destructive": "oklch(0.58301 0.18974 19.874)"
+      "destructive": "oklch(0.58301 0.18974 19.874)",
+      "card-foreground": "var(--foreground)",
+      "popover-foreground": "var(--foreground)",
+      "secondary-foreground": "var(--foreground)",
+      "accent-foreground": "var(--foreground)",
+      "destructive-foreground": "oklch(1 0 0)",
+      "info-foreground": "var(--background)",
+      "success-foreground": "oklch(0 0 0)",
+      "warning-foreground": "oklch(0 0 0)",
+      "chart-1": "oklch(0.75073 0.18465 126.794)",
+      "chart-2": "oklch(0.35944 0.01112 264.426)",
+      "chart-3": "oklch(0.60539 0.01485 262.354)",
+      "chart-4": "oklch(0.78155 0.01087 261.785)",
+      "chart-5": "oklch(0.90374 0.00421 271.366)"
     },
     "dark": {
       "background": "oklch(0.21297 0.01273 264.257)",
@@ -56,7 +69,20 @@
       "info": "oklch(0.7377 0.13479 263.817)",
       "success": "oklch(0.77932 0.14805 162.141)",
       "warning": "oklch(0.82449 0.14865 73.346)",
-      "destructive": "oklch(0.70034 0.19197 18.007)"
+      "destructive": "oklch(0.70034 0.19197 18.007)",
+      "card-foreground": "var(--foreground)",
+      "popover-foreground": "var(--foreground)",
+      "secondary-foreground": "var(--foreground)",
+      "accent-foreground": "var(--foreground)",
+      "destructive-foreground": "var(--background)",
+      "info-foreground": "var(--background)",
+      "success-foreground": "var(--background)",
+      "warning-foreground": "var(--background)",
+      "chart-1": "oklch(0.90469 0.16668 124.297)",
+      "chart-2": "oklch(0.92503 0.00418 271.367)",
+      "chart-3": "oklch(0.71149 0.01246 264.489)",
+      "chart-4": "oklch(0.53054 0.01343 264.454)",
+      "chart-5": "oklch(0.39359 0.01086 264.443)"
     }
   }
 }

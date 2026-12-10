@@ -20,6 +20,7 @@ const REQUIRED_THEME = [
   "on-media",
 ] as const;
 
+/** The 34 per-appearance keys: 21 core, 4 paired inks, 4 status inks, 5 chart series. */
 const REQUIRED_MODE = [
   "background",
   "card",
@@ -42,6 +43,19 @@ const REQUIRED_MODE = [
   "success",
   "warning",
   "destructive",
+  "card-foreground",
+  "popover-foreground",
+  "secondary-foreground",
+  "accent-foreground",
+  "destructive-foreground",
+  "info-foreground",
+  "success-foreground",
+  "warning-foreground",
+  "chart-1",
+  "chart-2",
+  "chart-3",
+  "chart-4",
+  "chart-5",
 ] as const;
 
 const REMOVED = [
@@ -53,20 +67,15 @@ const REMOVED = [
   "sidebar-accent-foreground",
   "sidebar-border",
   "sidebar-ring",
-  "card-foreground",
-  "popover-foreground",
-  "secondary-foreground",
-  "accent-foreground",
   "up",
   "warn",
   "brand-tint",
-  "chart-1",
 ] as const;
 
 const ours = read("../theme.json");
 
 describe("theme.json (Theme v5)", () => {
-  test("declares all 9 shared theme keys and 21 light/dark core keys", () => {
+  test("declares all 9 shared theme keys and 34 light/dark core keys", () => {
     for (const key of REQUIRED_THEME) {
       expect(key in ours.cssVars.theme, `theme.${key}`).toBe(true);
     }
@@ -77,7 +86,26 @@ describe("theme.json (Theme v5)", () => {
     expect(Object.keys(ours.cssVars.dark).sort()).toEqual([...REQUIRED_MODE].sort());
   });
 
-  test("omits removed legacy keys (sidebar-*, *-foreground, *-tint, chart-*)", () => {
+  test("pairs every surface fill with its ink and emits the chart ramp", () => {
+    for (const mode of ["light", "dark"] as const) {
+      const vars = ours.cssVars[mode];
+      for (const surface of ["card", "popover"]) {
+        expect(vars[`${surface}-foreground`], `${mode} ${surface}-foreground`).toBe(
+          "var(--foreground)",
+        );
+      }
+      expect(vars["secondary-foreground"]).toBe("var(--foreground)");
+      expect(vars["accent-foreground"]).toBe("var(--foreground)");
+      for (const status of ["destructive", "info", "success", "warning"]) {
+        expect(vars[`${status}-foreground`]?.trim()).toBeTruthy();
+      }
+      for (const series of [1, 2, 3, 4, 5]) {
+        expect(vars[`chart-${series}`]?.trim()).toBeTruthy();
+      }
+    }
+  });
+
+  test("omits removed legacy keys (sidebar-*, *-tint, up/warn)", () => {
     for (const key of REMOVED) {
       expect(key in ours.cssVars.light, `light has removed ${key}`).toBe(false);
       expect(key in ours.cssVars.dark, `dark has removed ${key}`).toBe(false);

@@ -28,6 +28,19 @@ colors:
     success: "#146c2e"
     warning: "#8f4e00"
     destructive: "#b3261e"
+    card-foreground: "#1d1b20"
+    popover-foreground: "#1d1b20"
+    secondary-foreground: "#1d1b20"
+    accent-foreground: "#1d1b20"
+    destructive-foreground: "#fef7ff"
+    info-foreground: "#fef7ff"
+    success-foreground: "#fef7ff"
+    warning-foreground: "#fef7ff"
+    chart-1: "#6750a4"
+    chart-2: "#7d5260"
+    chart-3: "#146c2e"
+    chart-4: "#8f4e00"
+    chart-5: "#0b57d0"
   dark:
     background: "#141218"
     card: "#1d1b20"
@@ -50,6 +63,19 @@ colors:
     success: "#6dd58c"
     warning: "#ffb951"
     destructive: "#f2b8b5"
+    card-foreground: "#e6e0e9"
+    popover-foreground: "#e6e0e9"
+    secondary-foreground: "#e6e0e9"
+    accent-foreground: "#e6e0e9"
+    destructive-foreground: "#141218"
+    info-foreground: "#141218"
+    success-foreground: "#141218"
+    warning-foreground: "#141218"
+    chart-1: "#d0bcff"
+    chart-2: "#efb8c8"
+    chart-3: "#6dd58c"
+    chart-4: "#ffb951"
+    chart-5: "#a8c7fa"
 typography:
   caption:
     fontSize: 11px
@@ -209,6 +235,19 @@ Material 3 Expressive (`material-web` / Compose M3) with tonal surface container
 - **`success`**: light `#146c2e`, dark `#6dd58c`
 - **`warning`**: light `#8f4e00`, dark `#ffb951`
 - **`destructive`**: light `#b3261e`, dark `#f2b8b5`
+- **`card-foreground`**: light `#1d1b20`, dark `#e6e0e9`
+- **`popover-foreground`**: light `#1d1b20`, dark `#e6e0e9`
+- **`secondary-foreground`**: light `#1d1b20`, dark `#e6e0e9`
+- **`accent-foreground`**: light `#1d1b20`, dark `#e6e0e9`
+- **`destructive-foreground`**: light `#fef7ff`, dark `#141218`
+- **`info-foreground`**: light `#fef7ff`, dark `#141218`
+- **`success-foreground`**: light `#fef7ff`, dark `#141218`
+- **`warning-foreground`**: light `#fef7ff`, dark `#141218`
+- **`chart-1`**: light `#6750a4`, dark `#d0bcff`
+- **`chart-2`**: light `#7d5260`, dark `#efb8c8`
+- **`chart-3`**: light `#146c2e`, dark `#6dd58c`
+- **`chart-4`**: light `#8f4e00`, dark `#ffb951`
+- **`chart-5`**: light `#0b57d0`, dark `#a8c7fa`
 
 ## Typography
 

@@ -28,6 +28,19 @@ colors:
     success: "#0f7b0f"
     warning: "#9d5d00"
     destructive: "#c42b1c"
+    card-foreground: "#1a1a1a"
+    popover-foreground: "#1a1a1a"
+    secondary-foreground: "#1a1a1a"
+    accent-foreground: "#1a1a1a"
+    destructive-foreground: "#f3f3f3"
+    info-foreground: "#f3f3f3"
+    success-foreground: "#f3f3f3"
+    warning-foreground: "#f3f3f3"
+    chart-1: "#005fb8"
+    chart-2: "#0f7b0f"
+    chart-3: "#9d5d00"
+    chart-4: "#c42b1c"
+    chart-5: "#868686"
   dark:
     background: "#202020"
     card: "#2b2b2b"
@@ -50,6 +63,19 @@ colors:
     success: "#6ccb5f"
     warning: "#fce100"
     destructive: "#ff99a4"
+    card-foreground: "#ffffff"
+    popover-foreground: "#ffffff"
+    secondary-foreground: "#ffffff"
+    accent-foreground: "#ffffff"
+    destructive-foreground: "#202020"
+    info-foreground: "#202020"
+    success-foreground: "#202020"
+    warning-foreground: "#202020"
+    chart-1: "#60cdff"
+    chart-2: "#6ccb5f"
+    chart-3: "#fce100"
+    chart-4: "#ff99a4"
+    chart-5: "#9a9a9a"
 typography:
   caption:
     fontSize: 11px
@@ -209,6 +235,19 @@ Windows 11 WinUI 3: crisp 4px control corners, bevel elevation strokes, layered 
 - **`success`**: light `#0f7b0f`, dark `#6ccb5f`
 - **`warning`**: light `#9d5d00`, dark `#fce100`
 - **`destructive`**: light `#c42b1c`, dark `#ff99a4`
+- **`card-foreground`**: light `#1a1a1a`, dark `#ffffff`
+- **`popover-foreground`**: light `#1a1a1a`, dark `#ffffff`
+- **`secondary-foreground`**: light `#1a1a1a`, dark `#ffffff`
+- **`accent-foreground`**: light `#1a1a1a`, dark `#ffffff`
+- **`destructive-foreground`**: light `#f3f3f3`, dark `#202020`
+- **`info-foreground`**: light `#f3f3f3`, dark `#202020`
+- **`success-foreground`**: light `#f3f3f3`, dark `#202020`
+- **`warning-foreground`**: light `#f3f3f3`, dark `#202020`
+- **`chart-1`**: light `#005fb8`, dark `#60cdff`
+- **`chart-2`**: light `#0f7b0f`, dark `#6ccb5f`
+- **`chart-3`**: light `#9d5d00`, dark `#fce100`
+- **`chart-4`**: light `#c42b1c`, dark `#ff99a4`
+- **`chart-5`**: light `#868686`, dark `#9a9a9a`
 
 ## Typography
 

@@ -124,6 +124,9 @@ jobs:
       - name: UI checks
         run: bun run check:ui
 
+      - name: Sidebar check
+        run: bun run check:sidebar
+
       - name: Registry check
         run: bun run registry:build --check
 

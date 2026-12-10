@@ -28,6 +28,19 @@ colors:
     success: "#0a924b"
     warning: "#d87400"
     destructive: "#e7000b"
+    card-foreground: "#0d0d0d"
+    popover-foreground: "#0d0d0d"
+    secondary-foreground: "#0d0d0d"
+    accent-foreground: "#0d0d0d"
+    destructive-foreground: "#ffffff"
+    info-foreground: "#ffffff"
+    success-foreground: "#0d0d0d"
+    warning-foreground: "#0d0d0d"
+    chart-1: "#9e9e9e"
+    chart-2: "#6f6f6f"
+    chart-3: "#525252"
+    chart-4: "#3a3a3a"
+    chart-5: "#262626"
   dark:
     background: "#0d0d0d"
     card: "#1d1d1d"
@@ -50,6 +63,19 @@ colors:
     success: "#4ac777"
     warning: "#f79c40"
     destructive: "#ff6467"
+    card-foreground: "#fafafa"
+    popover-foreground: "#fafafa"
+    secondary-foreground: "#fafafa"
+    accent-foreground: "#fafafa"
+    destructive-foreground: "#0d0d0d"
+    info-foreground: "#0d0d0d"
+    success-foreground: "#0d0d0d"
+    warning-foreground: "#0d0d0d"
+    chart-1: "#ebebeb"
+    chart-2: "#c7c7c7"
+    chart-3: "#9b9b9b"
+    chart-4: "#747474"
+    chart-5: "#525252"
 typography:
   caption:
     fontSize: 11px
@@ -209,6 +235,19 @@ Solid Glass (`deeplethe/solid-glass`, MIT): cross-platform Liquid Glass (`glass`
 - **`success`**: light `#0a924b`, dark `#4ac777`
 - **`warning`**: light `#d87400`, dark `#f79c40`
 - **`destructive`**: light `#e7000b`, dark `#ff6467`
+- **`card-foreground`**: light `#0d0d0d`, dark `#fafafa`
+- **`popover-foreground`**: light `#0d0d0d`, dark `#fafafa`
+- **`secondary-foreground`**: light `#0d0d0d`, dark `#fafafa`
+- **`accent-foreground`**: light `#0d0d0d`, dark `#fafafa`
+- **`destructive-foreground`**: light `#ffffff`, dark `#0d0d0d`
+- **`info-foreground`**: light `#ffffff`, dark `#0d0d0d`
+- **`success-foreground`**: light `#0d0d0d`, dark `#0d0d0d`
+- **`warning-foreground`**: light `#0d0d0d`, dark `#0d0d0d`
+- **`chart-1`**: light `#9e9e9e`, dark `#ebebeb`
+- **`chart-2`**: light `#6f6f6f`, dark `#c7c7c7`
+- **`chart-3`**: light `#525252`, dark `#9b9b9b`
+- **`chart-4`**: light `#3a3a3a`, dark `#747474`
+- **`chart-5`**: light `#262626`, dark `#525252`
 
 ## Typography
 
