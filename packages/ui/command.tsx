@@ -290,12 +290,13 @@ const commandClasses = {
   group: "pt-2.5 pb-1",
   /** Between two sections: its sides are the separator's margin. */
   separator: "my-1 h-px bg-line",
-  /** A row: quiet until hovered (`list.item.hover`), focused per `list.item.highlight`, dimmed
-   * while disabled; its corners are the item's radius. */
+  /** A row, drawn as a Select or Combobox option is: a transparent edge at rest; while highlighted
+   * (`focus:`, the keys or the pointer on it) the `list.item.highlight` tint and the theme's
+   * `list.item.edge`; dimmed while disabled; its corners are the item's radius. */
   get item(): string {
     return (
-      `group text-foreground ${motionClass("colors")} ` +
-      `${control("list").hoverClass} ${control("list").highlightClass(false)} ${pressedClass()} ${disabledClass()} ` +
+      `group border border-transparent text-foreground ${motionClass("colors")} ` +
+      `${control("list").highlightClass(true)} ${pressedClass()} ${disabledClass()} ` +
       lookClasses(rounded(itemRadius())).class
     );
   },

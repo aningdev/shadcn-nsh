@@ -3,7 +3,6 @@ import { expect, open, test } from "nsh/test";
 /** The row's fill as a color, or the empty string when it has none. */
 const fill = (app: Awaited<ReturnType<typeof open>>, id: string) =>
   app.viewStyle(`role:option[${id}]`)?.backgroundColor ?? "";
-
 test("a highlighted Command row takes each palette's own accent", async () => {
   const app = await open("./list-highlight.fixture.tsx", { platform: "macos" });
   await app.setColorScheme("light");
@@ -21,6 +20,8 @@ test("a highlighted Command row takes each palette's own accent", async () => {
   await app.press("id:combo");
   await app.waitFor("text:React");
   const comboGallery = fill(app, "React");
+  // A Command row is drawn as an option is: the same highlight tint.
+  expect(comboGallery).toBe(gallery);
   await app.press("text:Apple palette");
   await app.waitUntil(() => fill(app, "React") !== comboGallery);
   expect(fill(app, "React")).not.toBe(comboGallery);
