@@ -365,7 +365,7 @@ export function TabTitle(props: {
   // An underlined strip's label takes the accent, a filled one the page's ink.
   const listVariant = ListVariantContext();
   const chosenInk = () =>
-    listVariant() === "line" || props.underline ? colors.brand : colors.foreground;
+    listVariant() === "line" || props.underline ? colors.primary : colors.foreground;
   const away = on.interpolate({ inputRange: [0, 1], outputRange: [1, 0] });
   // The count's capsule: its fill, edge, corner and ink as classes (an app restyles them with
   // `countClass`), its size and the row's layout as style. Read here, where it is drawn.
@@ -659,7 +659,7 @@ function tabsLook(o?: TabsLookOptions) {
 function underlineTabsLook(o?: { orientation?: Live<"horizontal" | "vertical"> }) {
   const vertical = () => read(o?.orientation) === "vertical";
   // The accent line, and the hairline under the strip.
-  const line = (): ViewStyle => ({ borderRadius: TAB_LINE / 2, backgroundColor: colors.brand });
+  const line = (): ViewStyle => ({ borderRadius: TAB_LINE / 2, backgroundColor: colors.primary });
   const rule = (): ViewStyle => ({ backgroundColor: colors.line });
   return {
     /** An underlined list has no track of its own: the app's `class` stands alone on it. */
@@ -714,7 +714,7 @@ function underlineTabsLook(o?: { orientation?: Live<"horizontal" | "vertical"> }
           return [
             lookClasses(face()).class,
             inkClass(colors.mutedForeground),
-            inkClass(colors.brand, "selected"),
+            inkClass(colors.primary, "selected"),
             weightClass(font.weight("label")),
             control("tabs").selectedWeight
               ? weightClass(control("tabs").selectedWeight, "selected")

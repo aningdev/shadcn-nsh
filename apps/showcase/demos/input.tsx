@@ -348,7 +348,7 @@ export function InputDemo() {
     return (
       <Text>
         {city.slice(0, at)}
-        <Text style={{ fontWeight: "700", color: colors.brand }}>{city.slice(at, end)}</Text>
+        <Text style={{ fontWeight: "700", color: colors.primary }}>{city.slice(at, end)}</Text>
         {city.slice(end)}
       </Text>
     );
@@ -805,7 +805,7 @@ export function InputDemo() {
             <Progress
               value={(notes().length / 280) * 100}
               tone={
-                notes().length >= 280 ? "destructive" : notes().length > 250 ? "warning" : "accent"
+                notes().length >= 280 ? "destructive" : notes().length > 250 ? "warning" : "primary"
               }
             />
           </View>

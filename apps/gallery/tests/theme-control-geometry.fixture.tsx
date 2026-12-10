@@ -97,7 +97,7 @@ const sliderLine = () => {
     `${sl.thumbWidth}x${sl.thumbHeight}`,
     Boolean(r.shadow),
     r.face === railFace(),
-    r.face === tints.brand,
+    r.face === tints.primary,
     r.face === colors.input,
     r.face === colors.secondary,
     dotLine,
@@ -154,7 +154,7 @@ function App() {
         Mark
       </Checkbox>
       <RadioRing on />
-      <Spinner diameter={40} tint={colors.brand} />
+      <Spinner diameter={40} tint={colors.primary} />
       <Button onPress={() => selectTheme(materialTheme)}>Material</Button>
       <Button onPress={() => selectTheme(winuiTheme)}>WinUI</Button>
       <Button onPress={() => selectTheme(null)}>NSH Gallery</Button>

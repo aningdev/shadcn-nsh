@@ -74,11 +74,11 @@ flowchart TB
 | `radius-md` / `radius-lg` / `radius-xl` | `control` / `container` / `modal`，单位 px        |
 | `scrim` / `media` / `on-media`          | `tokens.fixed`                                    |
 
-`cssVars.light` 与 `cssVars.dark` 各 32 键。19 个调色板键来自 `tokens.light` / `tokens.dark`：`background`、`card`、`popover`、`muted`、`foreground`、`muted-foreground`、`primary`、`primary-foreground`、`secondary`、`accent`、`brand`、`border`、`line`、`input`、`ring`、`info`、`success`、`warning`、`destructive`；省略 `brand` 时编译成 `var(--primary)`。其余是编译出的派生键，每个面与状态填充都有配对的墨色：
+`cssVars.light` 与 `cssVars.dark` 各 31 键。18 个调色板键来自 `tokens.light` / `tokens.dark`：`background`、`card`、`popover`、`muted`、`foreground`、`muted-foreground`、`primary`、`primary-foreground`、`secondary`、`accent`、`border`、`line`、`input`、`ring`、`info`、`success`、`warning`、`destructive`。`primary` 一个键两用：主操作的填充，以及链接、指示条、选中标记的墨色。其余是编译出的派生键，每个面与状态填充都有配对的墨色：
 
 - `card-foreground`、`popover-foreground`、`secondary-foreground`、`accent-foreground`：调色板里可选，缺省 `var(--foreground)`。
 - `destructive-foreground`、`info-foreground`、`success-foreground`、`warning-foreground`：调色板里可选，缺省由编译期按 WCAG 对比挑出：在 `foreground`、`background`、白、黑里取与填充对比最高的一色，同分保留主题自己的角色。
-- `chart-1` … `chart-5`：来自 `tokens.chart`，缺省 `[brand, info, success, warning, destructive]`；键引用编译成 `var(--key)`，字面色与带透明度的表达式也一并编译成 CSS 色。
+- `chart-1` … `chart-5`：恒为 `var(--primary)`、`var(--info)`、`var(--success)`、`var(--warning)`、`var(--destructive)`，主题不另设。
 
 `scrim`、`media`、`on-media` 与圆角、字体一样放在 `cssVars.theme`，不随外观变。`sidebar-*` 不在契约里，任何主题都不导出；`check:sidebar`（`bun scripts/lint/sidebar.ts`）在产品与应用里拒绝这些类名与变量。
 
@@ -86,7 +86,7 @@ flowchart TB
 
 | 字段        | 内容                                                                                                                                                             |
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tokens`    | 上面的调色板，外加 `tintAlpha`、可选的 `tints` 与 `chart`                                                                                                        |
+| `tokens`    | 上面的调色板，外加 `tintAlpha` 与可选的 `tints`                                                                                                                  |
 | `metrics`   | `pointer` / `touch` 两档的高度、图标、密度、控件 padding、行 inset 与列表上下留白、命中区，以及 `stroke`（发丝与控件线，按密度取整）与字重 / 字距                |
 | `elevation` | 每种外观的影子刻度：`sm` / `md` / `lg` / `xl` / `inset`，可选 `edgeSurface` / `edgeAccent`                                                                       |
 | `surfaces`  | 9 个结构面（`card`、`chrome`、`raised`、`inset`、`overlay`、`modal`、`hint`、`glass`、`primary`；`chrome` 是页面旁的窗口框层：侧边栏与它上方的标题栏带，无投影） |
@@ -97,15 +97,15 @@ flowchart TB
 
 **合并顺序与稀疏规则。** `defineTheme` 的合并顺序：被扩展的主题，然后 L1 `paradigm`（`expandParadigm` 展开八个正交轴，不留在解析后的 spec 上），然后这次调用自己的 L2 字段，L2 胜出。合并只有一份实现（`packages/theme/merge-spec.ts` 的 `mergeSpec`），`defineTheme` 与 `expandParadigm` 都走它。材质规格、纹理规格、弹簧参数、时序对、`{ color, alpha }`、`{ tint }`、`{ surface }` 均为原子值整份替换，不能拼出半个材质。稀疏覆写只写差异：与继承值相同的行会被 `check:theme` 拒绝，`tokens.light` / `tokens.dark` 的调色板整份写出，不在此列。
 
-`tokens` 有一条例外：patch 带了 `light` 或 `dark`（换了一套调色板）时，被扩展主题的 `brand`、`tints` 与 `chart` 都不再继承，改用这次 patch 自己的；派生色是按新调色板算的，留旧的会与底色对不上。只改 `font`、`radius` 或 `fixed` 这类不带调色板的 patch 照常继承三者。
+`tokens` 有一条例外：patch 带了 `light` 或 `dark`（换了一套调色板）时，被扩展主题的 `tints` 不再继承，改用这次 patch 自己的；派生色是按新调色板算的，留旧的会与底色对不上。只改 `font`、`radius` 或 `fixed` 这类不带调色板的 patch 照常继承。
 
 **运行时读取。** 组件不读 JSON。颜色用 `colors` / `tints` / `chart`，面用 `surface(role)`，槽用 `control(name)`，都在 JSX 或 getter 里读。`surfaceBody(role)` 是同一个面去掉高度（阴影刻度与 Android elevation）后的填充、边、圆角与材质，材质自带的高光仍在。内联在页面上的 `Command` 这样画；浮起它的对话框或弹出层画完整的 `surface(role)`，阴影只出现一次。
 
 ## 颜色、对比度、圆角、线宽与刻度
 
-颜色只来自角色。组件、`lib` 与演示里不写颜色字面量。带透明度写成 `oklch(L C H / a)`，或 `{ color, alpha }` / `{ tint, alpha }`。`tints.brand|info|success|warning|destructive` 默认由 `tintAlpha` 从对应角色算出；主题可以在 `tokens.tints` 里改成实色（Material 的 tonal container、WinUI 的浅底就是这样）。`chart` 默认是 `[brand, info, success, warning, destructive]` 五色，主题可以整组换掉。
+颜色只来自角色。组件、`lib` 与演示里不写颜色字面量。带透明度写成 `oklch(L C H / a)`，或 `{ color, alpha }` / `{ tint, alpha }`。`tints.primary|info|success|warning|destructive` 默认由 `tintAlpha` 从对应角色算出；主题可以在 `tokens.tints` 里改成实色（Material 的 tonal container、WinUI 的浅底就是这样）。
 
-**键先取 NSH 的。** 一个含义 NSH 的主题已有键能承载，就用它，不再加我们自己的键（所以 `Tone` 的 `"accent"` 将按 #873 改名为 `"primary"`）。安静的字只有一级，用 `muted-foreground`；`surface` 已按 #873 撤掉，凸起控制面与控制悬停取 `secondary`；`brand` 与 `sidebar-*` 仍按该 issue 撤掉。
+**键先取 NSH 的。** 一个含义 NSH 的主题已有键能承载，就用它，不再加我们自己的键（`Tone` 的 `"accent"` 已按 #873 改名为 `"primary"`，强调色和主操作是同一个键）。安静的字只有一级，用 `muted-foreground`；`surface` 已按 #873 撤掉，凸起控制面与控制悬停取 `secondary`；`brand` 与 `sidebar-*` 同样按该 issue 撤掉。
 
 **身份色**：`identityColor(key)` 把一个键（人名、标签、频道名）哈希到十二个等距 OkLCH 色相之一，返回 `{ background, foreground, border }`，同一亮度与彩度，所以每个身份视觉重量一致，文字在两种外观下都过 AA。色相属于键，不属于主题；亮度跟外观（亮 / 暗）走。它是主题层的角色，组件只调用，不自己算色。
 
@@ -153,7 +153,7 @@ flowchart TB
 | 安静的持续选中（Tree、表格行、侧栏项）                 | `list.item.highlight`；键盘焦点用 `ring` 的内描边 |
 | 强选中（日历的一格、打开的开关、分段控件选中的那一段） | `primary`                                         |
 
-组件不为行写 `bg-accent` 或 `bg-brand/15`，一律取 `control("list")` 的 `highlightClass` / `hoverClass` 与 `itemRadius()`。
+组件不为行写 `bg-accent` 或 `bg-primary/15`，一律取 `control("list")` 的 `highlightClass` / `hoverClass` 与 `itemRadius()`。
 
 ## 材质
 

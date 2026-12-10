@@ -340,7 +340,7 @@ function Chart(props: { source: string }) {
               style={{
                 width: "100%",
                 borderRadius: 6,
-                backgroundColor: colors.brand,
+                backgroundColor: colors.primary,
                 height: (bar().value / max()) * 64,
               }}
             />

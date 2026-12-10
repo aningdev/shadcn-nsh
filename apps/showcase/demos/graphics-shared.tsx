@@ -210,7 +210,9 @@ export function Figure(props: { value: string; unit?: string; note?: string; ton
         </Text>
       </If>
       <If when={props.note}>
-        <Text style={{ fontSize: 15, fontWeight: "500", color: toneColor(props.tone ?? "accent") }}>
+        <Text
+          style={{ fontSize: 15, fontWeight: "500", color: toneColor(props.tone ?? "primary") }}
+        >
           {` ${props.note}`}
         </Text>
       </If>

@@ -46,7 +46,7 @@ function Heading(props: { heading: ContactHeading }) {
         borderBottomColor: colors.border,
       }}
     >
-      <Text style={{ fontSize: 13, fontWeight: "700", color: colors.brand }}>
+      <Text style={{ fontSize: 13, fontWeight: "700", color: colors.primary }}>
         {props.heading.heading}
       </Text>
       <View style={{ flex: 1 }} />

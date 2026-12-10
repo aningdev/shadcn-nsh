@@ -158,7 +158,7 @@ export const header = {
     return {
       backgroundColor: colors.background,
       color: colors.foreground,
-      tintColor: colors.brand,
+      tintColor: colors.primary,
     };
   },
 };

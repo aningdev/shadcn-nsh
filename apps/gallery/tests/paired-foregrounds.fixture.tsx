@@ -43,14 +43,14 @@ const pairs = defineTheme({
 });
 
 /**
- * The same colours, but the pointer washes a row with a brand tint instead of the accent: an ink
+ * The same colours, but the pointer washes a row with a primary tint instead of the accent: an ink
  * that pairs with the accent must not follow a fill the accent does not paint.
  */
 const wash = defineTheme({
   extends: pairs.spec,
   id: "wash",
   label: "Wash",
-  controls: { list: { item: { hover: { tint: "brand" } } } },
+  controls: { list: { item: { hover: { tint: "primary" } } } },
 });
 
 function App() {

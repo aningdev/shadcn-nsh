@@ -117,17 +117,6 @@
         "hex": "#ffffff"
       }
     },
-    "brand": {
-      "$value": {
-        "colorSpace": "oklch",
-        "components": [
-          0.78096,
-          0.13088,
-          165.791
-        ],
-        "hex": "#54d2a4"
-      }
-    },
     "border": {
       "$value": {
         "colorSpace": "oklch",
@@ -323,44 +312,44 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.82968,
-          0,
-          0
+          0.68033,
+          0.14934,
+          249.654
         ],
-        "hex": "#c7c7c7"
+        "hex": "#449df0"
       }
     },
     "chart-3": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.68949,
-          0,
-          0
+          0.74057,
+          0.15987,
+          152.118
         ],
-        "hex": "#9b9b9b"
+        "hex": "#4ac777"
       }
     },
     "chart-4": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.55897,
-          0,
-          0
+          0.77,
+          0.14992,
+          62.119
         ],
-        "hex": "#747474"
+        "hex": "#f79c40"
       }
     },
     "chart-5": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.4386,
-          0,
-          0
+          0.70218,
+          0.18923,
+          22.228
         ],
-        "hex": "#525252"
+        "hex": "#ff6467"
       }
     },
     "scrim": {

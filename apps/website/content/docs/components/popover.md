@@ -98,7 +98,7 @@ Popover
   <Badge>New</Badge>
 </PopoverTrigger>
 <PopoverTrigger>
-  <View accessibilityLabel="Filters" expandedStyle={{ backgroundColor: colors.brand }}>
+  <View accessibilityLabel="Filters" expandedStyle={{ backgroundColor: colors.primary }}>
     <Icon icon={SlidersHorizontal} size={14} />
     <Text>Filters</Text>
   </View>

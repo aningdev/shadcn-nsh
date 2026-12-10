@@ -26,7 +26,7 @@ import { Api, Choice, Figure, Meter, SwitchRow } from "./primitives-shared";
 
 const desk = platform.desktop;
 
-const tones: Tone[] = ["accent", "info", "warning", "success", "destructive"];
+const tones: Tone[] = ["primary", "info", "warning", "success", "destructive"];
 
 /** A soft wave along a page's lower part, its fill fading downward: a page's backdrop. */
 function Backdrop(props: { tone: Tone; seed: number }) {
@@ -79,7 +79,7 @@ function Backdrop(props: { tone: Tone; seed: number }) {
 }
 
 const pages = [
-  { title: "Revenue", value: "48.2k", note: "+12 %", tone: "accent" },
+  { title: "Revenue", value: "48.2k", note: "+12 %", tone: "primary" },
   { title: "Sessions", value: "9,410", note: "+3 %", tone: "info" },
   { title: "Latency", value: "142", note: "ms p95", tone: "warning" },
   { title: "Uptime", value: "99.98", note: "%", tone: "success" },
@@ -176,7 +176,7 @@ function Pager() {
               width: 8,
               height: 8,
               borderRadius: 4,
-              backgroundColor: colors.brand,
+              backgroundColor: colors.primary,
               translate: [
                 x.interpolate({
                   inputRange: [0, (pages.length - 1) * width()],
@@ -353,7 +353,7 @@ function Events() {
         contentInset={inset() ? { top: 40, bottom: 40 } : undefined}
         scrollEventThrottle={Number(throttle())}
         onScroll={(v) => offset.set(v)}
-        onScrollDragStart={note("begin drag", "accent")}
+        onScrollDragStart={note("begin drag", "primary")}
         onScrollDragEnd={note("end drag", "warning")}
         onMomentumStart={note("momentum begin", "info")}
         onMomentumEnd={note("momentum end", "success")}
@@ -488,7 +488,7 @@ function Zoom() {
             value={scale().toFixed(2)}
             unit="×"
             note={scale() > 1.01 ? "zoomed in" : scale() < 0.99 ? "zoomed out" : "fit"}
-            tone={scale() > 1.01 ? "accent" : "info"}
+            tone={scale() > 1.01 ? "primary" : "info"}
           />
         </View>
         <Text
@@ -532,7 +532,7 @@ function Zoom() {
                     width: tileWidth(),
                     height: 50,
                     ...circle(8),
-                    backgroundColor: alpha(colors.brand, 0.05 + 0.24 * heat),
+                    backgroundColor: alpha(colors.primary, 0.05 + 0.24 * heat),
                     padding: 8,
                     justifyContent: "flex-end",
                   }}
@@ -636,7 +636,7 @@ function Feed() {
                 width: 8,
                 height: 8,
                 borderRadius: 4,
-                backgroundColor: p().fresh ? colors.brand : colors.secondary,
+                backgroundColor: p().fresh ? colors.primary : colors.secondary,
               }}
             />
             <Text
@@ -662,7 +662,7 @@ function Feed() {
                 </Text>
               }
             >
-              <Badge tone="accent">new</Badge>
+              <Badge tone="primary">new</Badge>
             </If>
           </View>
         )}

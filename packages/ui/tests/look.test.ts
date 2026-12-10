@@ -181,7 +181,7 @@ test("tintClass keeps the tint classes of a class string, state variants too", (
   expect(tintClass("bg-card tint-destructive rounded-md hover:tint-[#fff]")).toBe(
     "tint-destructive hover:tint-[#fff]",
   );
-  expect(tintClass("bg-card text-brand")).toBeUndefined();
+  expect(tintClass("bg-card text-primary")).toBeUndefined();
   expect(tintClass(undefined)).toBeUndefined();
 });
 

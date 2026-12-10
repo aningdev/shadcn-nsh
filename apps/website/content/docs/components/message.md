@@ -316,7 +316,7 @@ are not used. `MessageGroup` is a column 8 points apart — an empty `MessageAva
 ones keeps the group aligned — and a string child of `MessageHeader` or `MessageFooter` is drawn as
 [`nsh` Text](https://nsh.dev/elements/text). A reply that streams is a `TextView` with
 `options={{ streaming: true }}`, which draws again only the blocks that changed, and
-`streamingCaret` — `true` for the library's pulsing brand block (the `-caret` test id under the
+`streamingCaret` — `true` for the library's pulsing primary block (the `-caret` test id under the
 view's), an element for the app's own; before the first word there is no text to hang it on, so
 `TextViewCaret` is drawn alone in a line.
 

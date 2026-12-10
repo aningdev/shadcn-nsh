@@ -94,7 +94,7 @@ function Results() {
           {(n) => (
             <View style={{ gap: 2, paddingVertical: 4 }}>
               <Text
-                style={{ fontSize: 13, fontWeight: "500", color: colors.brand }}
+                style={{ fontSize: 13, fontWeight: "500", color: colors.primary }}
               >{`Result ${n()}: Native views for generated UI`}</Text>
               <Text
                 style={{ fontSize: 12, color: colors.mutedForeground }}

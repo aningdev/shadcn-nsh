@@ -29,7 +29,7 @@ export type StatProps = Omit<ViewProps, "children"> & {
   /** The note's own classes, after the look's. */
   noteClass?: string;
   /** The figure's label, value, unit and note are selected and copied together (default `true`), in
-   * the brand's tint: a figure is read and quoted. `false` leaves them to the platform, as a figure
+   * the primary's tint: a figure is read and quoted. `false` leaves them to the platform, as a figure
    * inside a row that is itself pressable needs (its drag is the press).
    * @default true
    */

@@ -223,14 +223,14 @@ function Tool(props: {
         alignItems: "center",
         justifyContent: "center",
         borderRadius: shape.control - 1,
-        backgroundColor: props.on ? tints.brand : "transparent",
+        backgroundColor: props.on ? tints.primary : "transparent",
         transitionProperty: "background-color",
         transitionDuration: 120,
       }}
-      hoverStyle={{ backgroundColor: tints.brand }}
-      focusVisibleStyle={{ outlineColor: colors.brand, outlineWidth: 2, outlineOffset: 1 }}
+      hoverStyle={{ backgroundColor: tints.primary }}
+      focusVisibleStyle={{ outlineColor: colors.primary, outlineWidth: 2, outlineOffset: 1 }}
     >
-      <Icon icon={props.icon} size={15} tint={props.on ? colors.brand : colors.mutedForeground} />
+      <Icon icon={props.icon} size={15} tint={props.on ? colors.primary : colors.mutedForeground} />
     </Pressable>
   );
 }
@@ -328,10 +328,10 @@ const INFO: Record<string, { icon: IconNode; title: () => string; kind: string }
 };
 
 /** A window's state in a word. */
-function stateOf(s: WindowState | null): { label: string; tone: "neutral" | "accent" } {
+function stateOf(s: WindowState | null): { label: string; tone: "neutral" | "primary" } {
   if (!s) return { label: "Opening", tone: "neutral" };
   if (s.minimized) return { label: "Minimized", tone: "neutral" };
-  if (s.focused) return { label: "Active", tone: "accent" };
+  if (s.focused) return { label: "Active", tone: "primary" };
   if (s.mode === "fullScreen") return { label: "Full screen", tone: "neutral" };
   if (s.mode === "maximized") return { label: "Maximized", tone: "neutral" };
   return { label: s.visible ? "Open" : "Hidden", tone: "neutral" };
@@ -372,7 +372,7 @@ function WindowRow(props: { win: WindowRef; first: boolean }) {
           }}
           hoverStyle={{ backgroundColor: colors.accent }}
           activeStyle={{ backgroundColor: alpha(colors.foreground, 0.08) }}
-          focusVisibleStyle={{ outlineColor: colors.brand, outlineWidth: 2, outlineOffset: 1 }}
+          focusVisibleStyle={{ outlineColor: colors.primary, outlineWidth: 2, outlineOffset: 1 }}
         >
           <If when={!terminal}>
             <ItemMedia variant="icon" style={{ width: size.tile, height: size.tile }}>
@@ -475,7 +475,7 @@ function ThisWindow() {
       right={
         <Status
           label={active() ? "Active" : "In the background"}
-          tone={active() ? "accent" : undefined}
+          tone={active() ? "primary" : undefined}
         />
       }
     >
@@ -890,8 +890,8 @@ function BlockInput(props: { block: Block; first: boolean }) {
     lineHeight: lineHeight(),
     fontFamily: doc.mono() ? themeFont.mono : undefined,
     color: colors.foreground,
-    selectionColor: colors.brand,
-    caretColor: colors.brand,
+    selectionColor: colors.primary,
+    caretColor: colors.primary,
   });
   const grown = () => Math.max(lineHeight(), height());
   if (props.block.kind === "heading") {
@@ -1032,13 +1032,13 @@ function DocumentWindow() {
             alignItems: "center",
             justifyContent: "center",
             borderRadius: shape.control - 1,
-            backgroundColor: inspectorOpen() ? tints.brand : "transparent",
+            backgroundColor: inspectorOpen() ? tints.primary : "transparent",
           }}
         >
           <Icon
             icon={PanelLeft}
             size={15}
-            tint={inspectorOpen() ? colors.brand : colors.mutedForeground}
+            tint={inspectorOpen() ? colors.primary : colors.mutedForeground}
           />
         </Pressable>
         <If when={!mac}>
@@ -1063,8 +1063,8 @@ function DocumentWindow() {
                 letterSpacing: -0.4,
                 color: colors.foreground,
                 placeholderColor: colors.mutedForeground,
-                caretColor: colors.brand,
-                selectionColor: colors.brand,
+                caretColor: colors.primary,
+                selectionColor: colors.primary,
               }}
             />
             <Text

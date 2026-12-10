@@ -278,13 +278,13 @@ function Preview(props: { sidebar: boolean; minimap: boolean; sort: SortBy; zoom
                 gap: 5,
                 height: 22,
                 paddingHorizontal: 8,
-                backgroundColor: i() === 0 ? alpha(colors.brand, 0.12) : "transparent",
+                backgroundColor: i() === 0 ? alpha(colors.primary, 0.12) : "transparent",
               }}
             >
               <Icon
                 icon={FileText}
                 size={11}
-                tint={i() === 0 ? colors.brand : colors.mutedForeground}
+                tint={i() === 0 ? colors.primary : colors.mutedForeground}
               />
               <Text
                 style={{
@@ -309,7 +309,7 @@ function Preview(props: { sidebar: boolean; minimap: boolean; sort: SortBy; zoom
                 height: line(),
                 borderRadius: line() / 2,
                 backgroundColor:
-                  i() % 3 === 0 ? alpha(colors.brand, 0.55) : alpha(colors.foreground, 0.16),
+                  i() % 3 === 0 ? alpha(colors.primary, 0.55) : alpha(colors.foreground, 0.16),
               }}
             />
           )}
@@ -699,7 +699,7 @@ function Rows(props: {
                         {file().name}
                       </Text>
                       <If when={file().starred}>
-                        <Icon icon={Star} size={12} tint={colors.brand} fill />
+                        <Icon icon={Star} size={12} tint={colors.primary} fill />
                       </If>
                     </View>
                     <Menu onOpenChange={changed(`${file().name} ⋯`)}>
@@ -988,7 +988,7 @@ function SystemMenu(props: {
                   {note}
                 </Text>
                 <If when={starred()}>
-                  <Icon icon={Star} size={12} tint={colors.brand} fill />
+                  <Icon icon={Star} size={12} tint={colors.primary} fill />
                 </If>
               </View>
               <Text style={{ numberOfLines: 1, fontSize: 12, color: colors.mutedForeground }}>

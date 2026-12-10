@@ -43,7 +43,7 @@ can focus it on press.
 
 ```tsx
 <OtpInput maxLength={1} value="7" tone="neutral" />
-<OtpInput maxLength={1} value="7" tone="accent" />
+<OtpInput maxLength={1} value="7" tone="primary" />
 <OtpInput maxLength={1} value="7" tone="info" />
 <OtpInput maxLength={1} value="7" tone="warning" />
 <OtpInput maxLength={1} value="7" tone="destructive" />

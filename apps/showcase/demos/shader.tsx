@@ -305,7 +305,7 @@ function Ripple() {
             center: [center.x, center.y],
             wave,
             tintA: colors.success,
-            tintB: colors.brand,
+            tintB: colors.primary,
             head: colors.onMedia,
             ground: colors.media,
             speed: speed(),
@@ -393,7 +393,7 @@ function Holo() {
         <Shader
           source={HOLO}
           uniforms={{
-            a: colors.brand,
+            a: colors.primary,
             b: colors.success,
             c: colors.info,
             base: colors.media,
@@ -425,8 +425,8 @@ function Holo() {
                 paddingVertical: 4,
                 borderRadius: 999,
                 borderWidth: 0.5,
-                borderColor: alpha(colors.brand, 0.3),
-                backgroundColor: alpha(colors.brand, 0.1),
+                borderColor: alpha(colors.primary, 0.3),
+                backgroundColor: alpha(colors.primary, 0.1),
               }}
             >
               <View
@@ -434,13 +434,13 @@ function Holo() {
                   width: 5,
                   height: 5,
                   borderRadius: 999,
-                  backgroundColor: colors.brand,
-                  boxShadow: `0 0 6px ${alpha(colors.brand, 0.8)}`,
+                  backgroundColor: colors.primary,
+                  boxShadow: `0 0 6px ${alpha(colors.primary, 0.8)}`,
                 }}
               />
               <Text
                 style={{
-                  color: colors.brand,
+                  color: colors.primary,
                   fontSize: 10,
                   fontWeight: "600",
                   letterSpacing: 1.2,

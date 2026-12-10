@@ -222,7 +222,7 @@ export function SwitchDemo() {
 
 /**
  * A setting that takes effect at once: the row is the switch, its icon tile leading
- * (lit in the brand while on), its label and detail, the track at the trailing edge; a hairline
+ * (lit in the primary while on), its label and detail, the track at the trailing edge; a hairline
  * above all but a group's first row.
  */
 function Setting(props: {
@@ -247,7 +247,7 @@ function Setting(props: {
       <IconTile
         icon={props.icon}
         size={platform.desktop ? 26 : 32}
-        tint={props.on ? colors.brand : colors.mutedForeground}
+        tint={props.on ? colors.primary : colors.mutedForeground}
       />
     </Switch>
   );

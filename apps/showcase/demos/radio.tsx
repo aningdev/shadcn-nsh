@@ -186,7 +186,7 @@ export function RadioDemo() {
                     marginTop: "auto",
                     paddingTop: 8,
                     fontSize: controlSize.label,
-                    color: speed() === d().name ? colors.brand : colors.foreground,
+                    color: speed() === d().name ? colors.primary : colors.foreground,
                     fontVariant: ["tabular-nums"],
                   }}
                 >

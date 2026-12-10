@@ -143,14 +143,14 @@ function Hero() {
                   height: S - 68,
                   borderRadius: (S - 68) / 2,
                   borderWidth: 1.5,
-                  borderColor: colors.brand,
+                  borderColor: colors.primary,
                   opacity: r().interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, 0.6, 0] }),
                   scale: r().interpolate({ inputRange: [0, 1], outputRange: [0.35, 1.45] }),
                 }}
               />
             )}
           </Each>
-          {orbit(S - 12, spin, colors.brand, 10)}
+          {orbit(S - 12, spin, colors.primary, 10)}
           {orbit(S - 64, spin.mul(-1.6), colors.info, 8)}
           <View
             style={{
@@ -302,7 +302,7 @@ function MotionPresets() {
     <Scene
       title="Motion presets"
       subtitle={`${presetNames.length} ready-made motions, played natively`}
-      right={<StatusBadge label={status()} tone="accent" />}
+      right={<StatusBadge label={status()} tone="primary" />}
     >
       <ChipRow>
         <Each of={kinds}>
@@ -586,7 +586,7 @@ function Keyframes() {
                 style={{
                   height: (MOON - 17) / 2,
                   borderRadius: 1.25,
-                  backgroundColor: colors.brand,
+                  backgroundColor: colors.primary,
                 }}
               />
             </View>
@@ -662,7 +662,7 @@ function Keyframes() {
               top: 0,
               bottom: 0,
               width: width(),
-              backgroundImage: `linear-gradient(90deg, ${colors.success} 0%, ${colors.brand} 100%)`,
+              backgroundImage: `linear-gradient(90deg, ${colors.success} 0%, ${colors.primary} 100%)`,
               translate: [charge.mul(width()).add(-width()), 0],
             }}
           />
@@ -972,14 +972,14 @@ function EasingPlot() {
           for (let i = 0; i <= n; i++) cx.lineTo(x(i / n), y(f(i / n)));
           cx.lineTo(x(1), y(0));
           cx.closePath();
-          cx.fillStyle = tints.brand;
+          cx.fillStyle = tints.primary;
           cx.globalAlpha = 0.6;
           cx.fill();
           cx.globalAlpha = 1;
           cx.beginPath();
           cx.moveTo(x(0), y(f(0)));
           for (let i = 1; i <= n; i++) cx.lineTo(x(i / n), y(f(i / n)));
-          cx.strokeStyle = colors.brand;
+          cx.strokeStyle = colors.primary;
           cx.lineWidth = 2;
           cx.lineJoin = "round";
           cx.stroke();
@@ -1001,11 +1001,11 @@ function EasingPlot() {
           cx.beginPath();
           cx.arc(hx, hy, 5, 0, Math.PI * 2);
           cx.fill();
-          cx.strokeStyle = colors.brand;
+          cx.strokeStyle = colors.primary;
           cx.beginPath();
           cx.arc(hx, hy, 9, 0, Math.PI * 2);
           cx.stroke();
-          cx.fillStyle = colors.brand;
+          cx.fillStyle = colors.primary;
           cx.beginPath();
           cx.arc(l, hy, 3.5, 0, Math.PI * 2);
           cx.fill();
@@ -1095,7 +1095,7 @@ function Composition() {
   const ys = tones().map(() => createAnimatedValue(0));
   const spin = createAnimatedValue(0);
   const fade = createAnimatedValue(1);
-  const state = signal<{ label: string; tone: "neutral" | "accent" | "warning" | "info" }>({
+  const state = signal<{ label: string; tone: "neutral" | "primary" | "warning" | "info" }>({
     label: "idle",
     tone: "neutral",
   });
@@ -1131,7 +1131,7 @@ function Composition() {
     void a.start().then(({ finished }) =>
       state.set({
         label: `${name} ${finished ? "finished" : "stopped"}`,
-        tone: finished ? "accent" : "warning",
+        tone: finished ? "primary" : "warning",
       }),
     );
   };
@@ -1212,7 +1212,7 @@ const SPRING_MS = 1800;
 const springs = [
   { label: "Gentle", stiffness: 120, damping: 14, color: () => colors.info },
   { label: "Wobbly", stiffness: 180, damping: 8, color: () => colors.warning },
-  { label: "Stiff", stiffness: 400, damping: 30, color: () => colors.brand },
+  { label: "Stiff", stiffness: 400, damping: 30, color: () => colors.primary },
 ];
 
 /** The response of a unit spring from 0 to 1 (mass 1), sampled. */
@@ -1397,7 +1397,7 @@ function Interpolations() {
     <Scene
       title="Interpolation"
       subtitle="One value drives color, angle and scale"
-      right={<StatusBadge label={`t = ${at()}`} tone="accent" />}
+      right={<StatusBadge label={`t = ${at()}`} tone="primary" />}
     >
       <View
         style={{
@@ -1422,7 +1422,7 @@ function Interpolations() {
             }}
           >
             <View
-              style={{ height: D / 2 - 22, borderRadius: 1.5, backgroundColor: colors.brand }}
+              style={{ height: D / 2 - 22, borderRadius: 1.5, backgroundColor: colors.primary }}
             />
           </View>
           <View
@@ -1447,7 +1447,7 @@ function Interpolations() {
               borderCurve: "continuous",
               backgroundColor: t.interpolate({
                 inputRange: [0, 1, 2],
-                outputRange: [colors.info, colors.brand, colors.destructive],
+                outputRange: [colors.info, colors.primary, colors.destructive],
               }),
               rotate: t.interpolate({
                 inputRange: [0, 1],
@@ -1548,7 +1548,7 @@ function HidingHeader() {
                       width: 40 + ((n() * 37) % 50),
                       height: 4,
                       borderRadius: 2,
-                      backgroundColor: n() % 3 === 0 ? colors.brand : colors.secondary,
+                      backgroundColor: n() % 3 === 0 ? colors.primary : colors.secondary,
                     }}
                   />
                 </View>
@@ -1654,7 +1654,7 @@ function BoundedDrag() {
             width: KNOB,
             height: KNOB,
             borderRadius: KNOB / 2,
-            backgroundColor: colors.brand,
+            backgroundColor: colors.primary,
             transform: [{ translateX: knob }],
           }}
         />
@@ -1796,7 +1796,7 @@ function ScopedLayout() {
             borderCurve: "continuous",
             paddingHorizontal: 14,
             justifyContent: "center",
-            ...toneFill(colors.brand),
+            ...toneFill(colors.primary),
           }}
         >
           <Text style={{ fontSize: compact() ? 15 : 22, fontWeight: "700", color: onTone() }}>

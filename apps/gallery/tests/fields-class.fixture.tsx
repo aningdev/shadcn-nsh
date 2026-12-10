@@ -32,16 +32,16 @@ function App() {
         defaultValue="Text"
         style={{ backgroundColor: colors.accent }}
       />
-      {/* The theme's brand as a fill, the reference for every state class below. */}
-      <Input testID="brand-ref" defaultValue="Text" class="bg-brand" />
+      {/* The theme's primary as a fill, the reference for every state class below. */}
+      <Input testID="primary-ref" defaultValue="Text" class="bg-primary" />
       {/* The invalid state: the app's `aria-invalid:` class only while the field is invalid. */}
       <Input testID="invalid" invalid defaultValue="Text" />
-      <Input testID="invalid-over" invalid defaultValue="Text" class="aria-invalid:bg-brand" />
-      <Input testID="invalid-over-idle" defaultValue="Text" class="aria-invalid:bg-brand" />
+      <Input testID="invalid-over" invalid defaultValue="Text" class="aria-invalid:bg-primary" />
+      <Input testID="invalid-over-idle" defaultValue="Text" class="aria-invalid:bg-primary" />
       {/* Disabled: the app's `disabled:` class only while the field is disabled. */}
       <Input testID="off" disabled defaultValue="Text" />
-      <Input testID="off-over" disabled defaultValue="Text" class="disabled:bg-brand" />
-      <Input testID="off-over-on" defaultValue="Text" class="disabled:bg-brand" />
+      <Input testID="off-over" disabled defaultValue="Text" class="disabled:bg-primary" />
+      <Input testID="off-over-on" defaultValue="Text" class="disabled:bg-primary" />
       <Input testID="ghost" variant="ghost" defaultValue="Text" class="bg-destructive" />
 
       <InputGroup testID="group">
@@ -76,7 +76,7 @@ function App() {
           Too
         </FieldLabel>
         <Input defaultValue="Text" />
-        <FieldError class="text-brand" errors={[{ message: "Something else" }]} />
+        <FieldError class="text-primary" errors={[{ message: "Something else" }]} />
       </Field>
       <Field invalid>
         <FieldLabel testID="label-invalid">Bad</FieldLabel>

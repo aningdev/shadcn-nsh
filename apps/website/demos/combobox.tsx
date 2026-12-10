@@ -32,9 +32,9 @@ const LABELS: { value: string; title: string; group: string; tone: Tone; disable
   { value: "bug", title: "Bug", group: "Type", tone: "destructive" },
   { value: "feature", title: "Feature", group: "Type", tone: "success" },
   { value: "docs", title: "Docs", group: "Type", tone: "info" },
-  { value: "ios", title: "iOS", group: "Platform", tone: "accent" },
+  { value: "ios", title: "iOS", group: "Platform", tone: "primary" },
   { value: "android", title: "Android", group: "Platform", tone: "success" },
-  { value: "macos", title: "macOS", group: "Platform", tone: "accent" },
+  { value: "macos", title: "macOS", group: "Platform", tone: "primary" },
   { value: "windows", title: "Windows", group: "Platform", tone: "info" },
   { value: "linux", title: "Linux", group: "Platform", tone: "warning" },
   { value: "web", title: "Web", group: "Platform", tone: "info" },
@@ -42,7 +42,7 @@ const LABELS: { value: string; title: string; group: string; tone: Tone; disable
   { value: "blocked", title: "Blocked", group: "Status", tone: "warning" },
 ];
 
-const NEW_TONES: Tone[] = ["accent", "info", "success", "warning", "destructive"];
+const NEW_TONES: Tone[] = ["primary", "info", "success", "warning", "destructive"];
 const NEW_TAG = "new:";
 
 const PEOPLE = [
@@ -272,7 +272,7 @@ function App() {
                   item.value.startsWith(NEW_TAG) && !tagOf(item.value) ? (
                     <ComboboxOption
                       item={item}
-                      lead={<Icon icon={Plus} size={14} tint={colors.brand} />}
+                      lead={<Icon icon={Plus} size={14} tint={colors.primary} />}
                       note={desktop ? "Return" : undefined}
                     />
                   ) : (

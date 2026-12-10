@@ -67,7 +67,6 @@ export const solidGlass = defineTheme({
       "primary-foreground": "oklch(0.985 0 0)",
       secondary: "oklch(1 0 0 / 0.55)",
       accent: "oklch(0.3 0.02 265 / 0.09)",
-      brand: "oklch(0.49 0.12 165)",
       border: "oklch(0.3 0.02 265 / 0.13)",
       line: "var(--border)",
       input: "oklch(0.3 0.02 265 / 0.14)",
@@ -88,7 +87,6 @@ export const solidGlass = defineTheme({
       "primary-foreground": "oklch(0.18 0 0)",
       secondary: "oklch(1 0 0 / 0.07)",
       accent: "oklch(1 0 0 / 0.08)",
-      brand: "oklch(0.78 0.13 166)",
       border: "oklch(1 0 0 / 0.11)",
       line: "var(--border)",
       input: "oklch(1 0 0 / 0.08)",
@@ -100,24 +98,10 @@ export const solidGlass = defineTheme({
     },
     tintAlpha: { dark: 0.1 },
     tints: {
-      light: { brand: "oklch(0.68 0.13 165 / 0.12)" },
-      dark: { brand: "oklch(0.78 0.13 166 / 0.15)" },
-    },
-    chart: {
-      light: [
-        "oklch(0.7 0 0)",
-        "oklch(0.54 0 0)",
-        "oklch(0.44 0 0)",
-        "oklch(0.35 0 0)",
-        "oklch(0.27 0 0)",
-      ],
-      dark: [
-        "oklch(0.94 0 0)",
-        "oklch(0.83 0 0)",
-        "oklch(0.69 0 0)",
-        "oklch(0.56 0 0)",
-        "oklch(0.44 0 0)",
-      ],
+      // Monochrome, like the rest of the theme: the primary's own grey, not a hue, so a
+      // `tone="primary"` badge is a grey wash under the near-black ink.
+      light: { primary: "oklch(0.2 0 0 / 0.12)" },
+      dark: { primary: "oklch(0.94 0 0 / 0.15)" },
     },
   },
   elevation: {

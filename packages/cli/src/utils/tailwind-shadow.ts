@@ -19,7 +19,7 @@ const DOCS = "https://shadcn-nsh.aning.dev/docs/theme#override-from-nshjson";
  *
  * `tokens` are the theme's token names, as its file writes them (its CSS variables' without
  * `--`); `colors` is the `"colors"` object as `nsh.json` has it, and one that is no object
- * shadows nothing. A shade of a color (`{ "brand": { "500": … } }`) names no token, so only
+ * shadows nothing. A shade of a color (`{ "primary": { "500": … } }`) names no token, so only
  * the top-level names are compared. The names come back in the order the app wrote them.
  */
 export function shadowedTokens(tokens: Iterable<string>, colors: unknown): string[] {

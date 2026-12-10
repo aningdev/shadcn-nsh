@@ -191,7 +191,7 @@ const FOUNDATION_SAMPLES: readonly {
   {
     id: "fluent-mica",
     title: "Fluent Mica",
-    subtitle: "base · zero backdrop bleed + brand wash",
+    subtitle: "base · zero backdrop bleed + primary wash",
     material: "fluent-mica/base",
   },
 ];

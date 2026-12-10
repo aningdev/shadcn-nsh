@@ -38,10 +38,10 @@ export const pointer = platform.desktop;
 
 /** The five tones a demo's dots and tiles cycle through. Call it where the color is drawn. */
 export const tones = () =>
-  [colors.brand, colors.info, colors.warning, colors.destructive, colors.success] as const;
+  [colors.primary, colors.info, colors.warning, colors.destructive, colors.success] as const;
 
 /**
- * Ink on a saturated tone fill. Light, the thumb (white); dark, the ink that sits on the brand
+ * Ink on a saturated tone fill. Light, the thumb (white); dark, the ink that sits on the primary
  * fill. There is no role for ink on an arbitrary tone — the gallery uses `#ffffff` in the light.
  */
 export const onTone = () => (isDark() ? colors.primaryForeground : colors.card);
@@ -187,7 +187,7 @@ export function Appear(props: { index?: number; flex?: boolean; children: JSX.El
 /** A status capsule in the card's trailing slot. */
 export function StatusBadge(props: {
   label: string;
-  tone?: "neutral" | "accent" | "info" | "warning" | "success";
+  tone?: "neutral" | "primary" | "info" | "warning" | "success";
 }) {
   return <Badge tone={props.tone ?? "neutral"}>{props.label}</Badge>;
 }

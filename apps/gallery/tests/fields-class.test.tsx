@@ -35,12 +35,12 @@ test("an app's state class wins only in that state", async () => {
   const app = await openFields();
   const fill = (id: string) => app.viewStyle(`id:${id}`)?.backgroundColor;
   // `aria-invalid:` applies to the invalid field alone.
-  expect(fill("invalid-over")).toBe(fill("brand-ref"));
+  expect(fill("invalid-over")).toBe(fill("primary-ref"));
   expect(fill("invalid-over-idle")).toBe(fill("input"));
   // The field's own invalid ink is no colour the app's class made.
   expect(app.spanStyle("text:Bad").color).toBe(app.spanStyle("text:Message").color);
   // `disabled:` applies to the disabled field alone.
-  expect(fill("off-over")).toBe(fill("brand-ref"));
+  expect(fill("off-over")).toBe(fill("primary-ref"));
   expect(fill("off-over-on")).toBe(fill("input"));
 });
 

@@ -5,7 +5,7 @@ description: One TypeScript spec is the look; theme.json and DESIGN.md are its e
 
 import { ThemeMaterialMatrix } from "../../src/components/fd/theme-materials";
 
-The theme is the upstream gallery's: a graphite page (paper in light appearance), cards and wells, one citrus accent, compact controls with a pointer and roomier ones on a touch screen. It is **one TypeScript module** — the spec `defineTheme()` compiles — plus the module that reads it, and every component takes its colors, radii, typography, motion and depth from there. `theme.json` and `DESIGN.md` are exports of that same spec, so a theme is written once and drawn, shipped and documented from one place. No component writes a color of its own.
+The theme is the upstream gallery's: a graphite page (paper in light appearance), cards and wells, one accent (green in light, lime in dark), compact controls with a pointer and roomier ones on a touch screen. It is **one TypeScript module** — the spec `defineTheme()` compiles — plus the module that reads it, and every component takes its colors, radii, typography, motion and depth from there. `theme.json` and `DESIGN.md` are exports of that same spec, so a theme is written once and drawn, shipped and documented from one place. No component writes a color of its own.
 
 ## Files
 
@@ -29,16 +29,15 @@ npx shadcn-nsh@latest init
 
 ## Colors
 
-`theme.json` is a shadcn theme: `cssVars.theme` holds the shared values, `cssVars.light` and `cssVars.dark` hold the same 20 roles for the two appearances. A theme declares every one of them — `defineTheme()` fills what a delta leaves out from the theme it extends — and nothing else is read.
+`theme.json` is a shadcn theme: `cssVars.theme` holds the shared values, `cssVars.light` and `cssVars.dark` hold the same 18 roles for the two appearances. A theme declares every one of them — `defineTheme()` fills what a delta leaves out from the theme it extends — and nothing else is read.
 
 | Role                                           | Use                                                                                                         |
 | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | `background` / `foreground`                    | The page, and the ink that sits on it                                                                       |
 | `card` / `popover`                             | A surface that holds content, and one that floats over the page                                             |
 | `muted` / `muted-foreground`                   | A quiet fill, and the text that reads on it — and every quiet text: a placeholder, a unit, a secondary mark |
-| `primary` / `primary-foreground`               | The accent as a fill, and what reads on it                                                                  |
+| `primary` / `primary-foreground`               | The accent as a fill and as ink (links, indicators, selected marks), and what reads on the fill             |
 | `secondary` / `accent`                         | The fill a control takes at rest, and the fill a selected row or a hovered item takes                       |
-| `brand`                                        | The accent as ink                                                                                           |
 | `border` / `line` / `input`                    | The edge of a card or control, a hairline inside one, and an input's edge                                   |
 | `ring`                                         | The keyboard focus outline                                                                                  |
 | `info` / `success` / `warning` / `destructive` | The tones beside the accent: information, a gain, a caution, a loss — the last also a failure               |
@@ -56,8 +55,7 @@ colors.secondary; // a control at rest
 colors.muted; // a well inside a card
 colors.foreground; // body text
 colors.mutedForeground; // secondary text
-colors.brand; // the accent as ink
-colors.primary; // the accent as a fill
+colors.primary; // the accent as a fill and as ink
 colors.primaryForeground; // what reads on that fill
 colors.destructive; // a failure
 colors.success; // a gain
@@ -65,7 +63,7 @@ colors.warning; // a caution
 colors.onMedia; // ink on a photo
 ```
 
-One ink serves them all: a card, a popover, a secondary and an accent surface read `foreground` unless the surface states its own, which `surface(role).ink` returns (see [Surfaces](#surfaces)). `tints.brand`, `tints.info`, `tints.success`, `tints.warning` and `tints.destructive` are the same tones as low fills behind text, and `toneColor(tone)` / `toneTint(tone)` pick either from the `Tone` a prop carries — `"neutral"`, `"accent"`, `"info"`, `"success"`, `"warning"` or `"destructive"`.
+One ink serves them all: a card, a popover, a secondary and an accent surface read `foreground` unless the surface states its own, which `surface(role).ink` returns (see [Surfaces](#surfaces)). `tints.primary`, `tints.info`, `tints.success`, `tints.warning` and `tints.destructive` are the same tones as low fills behind text, and `toneColor(tone)` / `toneTint(tone)` pick either from the `Tone` a prop carries — `"neutral"`, `"primary"`, `"info"`, `"success"`, `"warning"` or `"destructive"`.
 
 Read a role where it is drawn (in JSX, a `draw`, or an effect): the getters read the token then, so they follow the appearance.
 
@@ -73,17 +71,17 @@ Read a role where it is drawn (in JSX, a `draw`, or an effect): the getters read
 
 A surface is light and depth: what a layer is filled with, and how it sits above what is behind it. There are nine, and each states the same fields in every theme — `background`, `foreground`, `gradient`, `border`, `borderTop`, `borderBottom`, `shadow`, `backdropFilter`, `material`, `texture` and `elevation` — either for both appearances or split into `light` and `dark`. A field a surface leaves out is not missing: it is a neutral (no gradient, no material, no texture, no shadow).
 
-| Role      | Use                                                                          |
-| --------- | ---------------------------------------------------------------------------- |
-| `card`    | A surface that holds content: a card, a section                              |
-| `chrome`  | The window's frame beside the page: a sidebar and the title-bar band over it |
-| `raised`  | A surface above the page: a button at rest, a chip, a pill                   |
-| `inset`   | A surface sunk into its host: a field, a track, a well                       |
-| `overlay` | A surface the page floats over: a menu, a popover, a select's list           |
-| `modal`   | A surface the page waits for: a dialog, a sheet                              |
-| `hint`    | The reversed surface: a tooltip                                              |
-| `glass`   | A control over a photo                                                       |
-| `primary` | The brand's own surface: a filled button, a switch that is on, a highlight   |
+| Role      | Use                                                                               |
+| --------- | --------------------------------------------------------------------------------- |
+| `card`    | A surface that holds content: a card, a section                                   |
+| `chrome`  | The window's frame beside the page: a sidebar and the title-bar band over it      |
+| `raised`  | A surface above the page: a button at rest, a chip, a pill                        |
+| `inset`   | A surface sunk into its host: a field, a track, a well                            |
+| `overlay` | A surface the page floats over: a menu, a popover, a select's list                |
+| `modal`   | A surface the page waits for: a dialog, a sheet                                   |
+| `hint`    | The reversed surface: a tooltip                                                   |
+| `glass`   | A control over a photo                                                            |
+| `primary` | The primary fill's own surface: a filled button, a switch that is on, a highlight |
 
 `surface(role)` returns the three things a view needs:
 
@@ -224,14 +222,14 @@ The window's Mica is separate from the `fluent-mica` material: it is the window'
 
 How a control answers the pointer and the keyboard is stated once, per theme, in `feedback`, and every component reads it there:
 
-| Key        | What it states                                                                                                                                                                                                              |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `hover`    | The pointer's treatment: a wash over the surface (`overlay`), or the surface it turns into (`fill`, `surface`)                                                                                                              |
-| `press`    | The press: how far the whole control sinks (`scale`, `translateY`), how it stretches and follows the pointer (`stretch`, `follow`), the wash over it, the surface it takes, the accent's own opacity and fills, and `light` |
-| `selected` | A selected control: the opacity of its face, and the wash a selected destructive one takes                                                                                                                                  |
-| `focus`    | The keyboard outline: its style (`halo`, `outline` or `double`), width and offset, and the colour of the inner ring                                                                                                         |
-| `disabled` | A control that cannot act: its content's opacity, whether the face is replaced, and the surface it takes                                                                                                                    |
-| `passive`  | The opacity of content that is not interactive at rest, and while pressed                                                                                                                                                   |
+| Key        | What it states                                                                                                                                                                                                                    |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `hover`    | The pointer's treatment: a wash over the surface (`overlay`), or the surface it turns into (`fill`, `surface`)                                                                                                                    |
+| `press`    | The press: how far the whole control sinks (`scale`, `translateY`), how it stretches and follows the pointer (`stretch`, `follow`), the wash over it, the surface it takes, the primary fill's own opacity and fills, and `light` |
+| `selected` | A selected control: the opacity of its face, and the wash a selected destructive one takes                                                                                                                                        |
+| `focus`    | The keyboard outline: its style (`halo`, `outline` or `double`), width and offset, and the colour of the inner ring                                                                                                               |
+| `disabled` | A control that cannot act: its content's opacity, whether the face is replaced, and the surface it takes                                                                                                                          |
+| `passive`  | The opacity of content that is not interactive at rest, and while pressed                                                                                                                                                         |
 
 ```tsx
 import { feedback } from "@shadcn-nsh/theme";
@@ -242,7 +240,7 @@ const ring = feedback.focusRing(); // the shared keyboard outline
 feedback.disabled.contentOpacity; // 0.5 in the gallery's theme
 ```
 
-`feedback.hoverStyle(ink?)` is the pointer's fill and `feedback.hoverSurface(ink?)` the surface it becomes, both for the ink you pass or the one the theme reads; `feedback.press(intent, options?)` takes `"surface"`, `"accent"`, `"ghost"`, `"outline"` or `"destructive"` and returns the `activeStyle` and `transition` of a press; its options are `compact` (the smaller `press.compactScale`), `ink`, `also` and `outlineBorder`, never a numeric scale; `feedback.focusRing(options?)` is the muted `ring` edge and a halo of `ring` at 30%, or the double ring the Windows theme draws; its options are `ink` (the colour it draws in), `offset`, `inset` (inside the node, its own width in) and `values` (a ring other than the theme's `feedback.focus`, such as a field's brand outline).
+`feedback.hoverStyle(ink?)` is the pointer's fill and `feedback.hoverSurface(ink?)` the surface it becomes, both for the ink you pass or the one the theme reads; `feedback.press(intent, options?)` takes `"surface"`, `"accent"`, `"ghost"`, `"outline"` or `"destructive"` and returns the `activeStyle` and `transition` of a press; its options are `compact` (the smaller `press.compactScale`), `ink`, `also` and `outlineBorder`, never a numeric scale; `feedback.focusRing(options?)` is the muted `ring` edge and a halo of `ring` at 30%, or the double ring the Windows theme draws; its options are `ink` (the colour it draws in), `offset`, `inset` (inside the node, its own width in) and `values` (a ring other than the theme's `feedback.focus`, such as a field's primary outline).
 
 `press.stretch` and `press.follow` let a mouse press keep following the pointer: the control travels `u × follow × share` toward it and stretches along the drag while narrowing across it, keeping its volume — `scaleX = sink × alongX / √alongY`, `scaleY = sink × alongY / √alongX`, where `share = d / (d + h)`, `alongX/Y = 1 + stretch × |ux/y| × share`, `u` points at the pointer, `d` is its distance from the control's middle and `h` half its smaller side. Release and cancellation spring back over `motion.presets.press`. Both default to `0`, and a theme that leaves them there draws no transform. A touch, keyboard or screen-reader press has no pointer to follow and takes the theme's sink (`press.scale` / `press.compactScale`) alone. The label keeps its resting size: the surface stretches and its content counter-scales.
 
@@ -326,8 +324,8 @@ The theme file stays complete: copy it, then edit. Every role of both appearance
 ```json
 {
   "cssVars": {
-    "light": { "brand-alt": "oklch(0.65 0.14 300)" },
-    "dark": { "brand-alt": "oklch(0.72 0.12 300)" }
+    "light": { "app-blue": "oklch(0.65 0.14 300)" },
+    "dark": { "app-blue": "oklch(0.72 0.12 300)" }
   }
 }
 ```
@@ -363,7 +361,7 @@ This library distributes no font files: `add theme` writes JSON and TypeScript a
 
 ## Restyling
 
-Edit the spec; every component follows. Change a brand colour in `tokens.light` and `tokens.dark`, a radius in `tokens.radius`, a shadow part in `elevation`, a gradient, a surface or a control in the theme's own `index.ts` — then `bun run theme:build` re-exports `theme.json`, `DESIGN.md` and the two `.tokens.json` files. Keep the keys: components and surfaces refer to them by name. A value that follows the device is stated twice, `pointer` and `touch`, with the same keys.
+Edit the spec; every component follows. Change a role in `tokens.light` and `tokens.dark`, a radius in `tokens.radius`, a shadow part in `elevation`, a gradient, a surface or a control in the theme's own `index.ts` — then `bun run theme:build` re-exports `theme.json`, `DESIGN.md` and the two `.tokens.json` files. Keep the keys: components and surfaces refer to them by name. A value that follows the device is stated twice, `pointer` and `touch`, with the same keys.
 
 - A theme of your own is a `defineTheme()` delta over one that ships: `defineTheme({ id, label, extends: nshGallery.spec, tokens: { … } })`, sparse — what it does not state, it inherits. `ALL_THEMES` in `packages/theme/themes` is the list, and adding one there gives it a page on this site and a registry item.
 - Add a shipped theme to an app with `shadcn-nsh add theme` (or let `init` do it); subsequent `add` runs key-merge missing entries into `theme.json` while keeping your values.

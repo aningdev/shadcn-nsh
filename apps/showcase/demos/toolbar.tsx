@@ -676,7 +676,7 @@ function Formatting() {
           borderWidth: 1,
           borderColor: colors.line,
           borderLeftWidth: block() === "Quote" ? 3 : 1,
-          borderLeftColor: block() === "Quote" ? colors.brand : colors.line,
+          borderLeftColor: block() === "Quote" ? colors.primary : colors.line,
         }}
       >
         <Text
@@ -693,7 +693,7 @@ function Formatting() {
           The quick brown fox jumps over{" "}
           <Text
             style={{
-              color: state().link ? colors.brand : undefined,
+              color: state().link ? colors.primary : undefined,
               textDecorationLine: state().link ? "underline" : decoration(),
             }}
           >

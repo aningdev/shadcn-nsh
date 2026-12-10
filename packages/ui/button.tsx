@@ -534,8 +534,8 @@ const buttonSizes: Record<ButtonSize, ButtonDimensions> = {
  * shades (a raised button's inner shade, a filled one dims). Keyboard
  * focus: `feedback.focusRing()`. Disabled: half opacity, no hover or press (a filled one on the secondary surface, dimmed with its label). Pair it with
  * `buttonLabel` for the label and `buttonGlyph` for an icon. Its fill, edge, corner, ink, weight and opacity in every
- * state are `class` (under NSH's state variants), so an app's `class` overrides them — `selected:bg-brand` on a chosen
- * button, `text-brand` on its label; the rest is style.
+ * state are `class` (under NSH's state variants), so an app's `class` overrides them — `selected:bg-primary` on a chosen
+ * button, `text-primary` on its label; the rest is style.
  */
 export function buttonLook(variant: Live<ButtonVariant> = "secondary", o?: ButtonLookOptions) {
   return lookAsClasses(
@@ -640,7 +640,7 @@ function buttonStyles(variant: Live<ButtonVariant> = "secondary", o?: ButtonLook
           ? outlinePress()
           : (() => {
               const intent = filled(variant)
-                ? "accent"
+                ? "primary"
                 : variant === "destructive"
                   ? "destructive"
                   : "surface";
@@ -665,7 +665,7 @@ function buttonStyles(variant: Live<ButtonVariant> = "secondary", o?: ButtonLook
 /**
  * The label of a `buttonLook` of the same options: 13 points with a pointer, 15 on a touch screen
  * (`sm` 12 / 14, `lg` 14 / 17). Its ink and its weight are the button's classes, which the label
- * inherits: `<Button class="text-brand font-bold">` restyles it.
+ * inherits: `<Button class="text-primary font-bold">` restyles it.
  */
 export function buttonLabel(o?: ButtonLookOptions): TextStyle {
   return {
@@ -791,7 +791,7 @@ function iconButtonStyles(o: IconButtonLookOptions = {}) {
       if (read(o.disabled)) return undefined;
       const selected = !!read(o.selected);
       const intent = selected
-        ? "accent"
+        ? "primary"
         : destructive()
           ? "destructive"
           : raised() || (outline() && control("button").outline.face)
@@ -1190,7 +1190,7 @@ type ButtonInkState = "rest" | "selected" | "active" | "disabled";
 function buttonInkAt(variant: ButtonVariant, state: ButtonInkState): string {
   if (state === "disabled") return feedback.disabled.ink;
   if (filled(variant)) {
-    return state === "active" ? feedback.pressedInk("accent") : surface("primary").ink;
+    return state === "active" ? feedback.pressedInk("primary") : surface("primary").ink;
   }
   if (variant === "destructive") return control("button").destructive.ink;
   // Every other variant wears the theme's `button.pressed.*` ground while chosen, so its ink.
@@ -1315,7 +1315,7 @@ function roundButtonStyles(
     },
     get activeStyle(): ViewStyle | undefined {
       if (read(o.disabled)) return undefined;
-      const pressed = feedback.press(primary() ? "accent" : "surface", {
+      const pressed = feedback.press(primary() ? "primary" : "surface", {
         compact: true,
         ink: "primary-foreground",
       }).activeStyle;

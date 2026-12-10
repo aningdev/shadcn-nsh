@@ -22,7 +22,7 @@ const FIGURES: { label: string; tone: Tone; value: string | Record<Period, strin
     tone: "neutral",
     value: { today: "1.8k", "7 days": "12.4k", "30 days": "51.2k" },
   },
-  { label: "Latency", tone: "accent", value: "42 ms" },
+  { label: "Latency", tone: "primary", value: "42 ms" },
   { label: "Queue", tone: "info", value: "3" },
   { label: "Errors", tone: "warning", value: "0.2%" },
   { label: "Failures", tone: "destructive", value: "2" },
@@ -161,7 +161,7 @@ function App() {
           <View style={{ height: 1, backgroundColor: ui().line }} />
           <StatGroup>
             <Stat label="Revenue" value="4.2" unit="M" note="vs last month" tone="success" />
-            <Stat label="Latency" value="42" unit="ms" note="p95" tone="accent" />
+            <Stat label="Latency" value="42" unit="ms" note="p95" tone="primary" />
           </StatGroup>
           <View style={{ height: 1, backgroundColor: ui().line }} />
           <View style={{ gap: 4 }}>

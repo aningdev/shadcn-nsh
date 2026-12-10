@@ -325,7 +325,7 @@ export const ui = () => ({
   muted: colors.mutedForeground,
   border: colors.border,
   line: colors.line,
-  accent: colors.brand,
+  accent: colors.primary,
   onAccent: colors.primaryForeground,
   onPrimary: colors.primaryForeground,
   up: colors.success,

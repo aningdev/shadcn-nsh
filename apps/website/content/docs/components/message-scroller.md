@@ -130,7 +130,7 @@ MessageScrollerProvider
         width: 10,
         height: 10,
         borderRadius: 5,
-        backgroundColor: colors.brand,
+        backgroundColor: colors.primary,
         borderWidth: 2,
         borderColor: colors.background,
       }}

@@ -4,7 +4,7 @@ import { mount, View } from "nsh";
 import { shadcn } from "../../../packages/theme/themes/shadcn/index";
 import { Button, Link } from "../../../packages/ui";
 
-// A link's ink is the theme's brand, and it is read where the label is drawn: a theme switch
+// A link's ink is the theme's primary, and it is read where the label is drawn: a theme switch
 // redraws no part, so a color computed once in the body would stay the old theme's.
 function App() {
   return (

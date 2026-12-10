@@ -29,7 +29,7 @@ import { DemoCard, DemoPage, DemoSection, RowLabel } from "./kit";
 import { controlSize, listRow, sectionSurface } from "./look";
 import { desktop, Log, Panel, plainRow, Split, ui } from "./stage";
 
-const TONES: Tone[] = ["neutral", "accent", "info", "warning", "success", "destructive"];
+const TONES: Tone[] = ["neutral", "primary", "info", "warning", "success", "destructive"];
 
 const SETUP = ["Account", "Profile", "Team", "Review"];
 

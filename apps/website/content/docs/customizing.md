@@ -13,9 +13,9 @@ A theme is a `ThemeSpec` compiled by `defineTheme()`. Pass another theme's `spec
 import { defineTheme, selectTheme } from "shadcn-nsh/theme";
 import shadcnTheme from "shadcn-nsh/themes/shadcn";
 
-const brandTheme = defineTheme({
-  id: "brand",
-  label: "Brand",
+const blueTheme = defineTheme({
+  id: "blue",
+  label: "Blue",
   extends: shadcnTheme.spec,
   tokens: {
     light: {
@@ -29,10 +29,10 @@ const brandTheme = defineTheme({
   },
 });
 
-selectTheme(brandTheme);
+selectTheme(blueTheme);
 ```
 
-`extends` is the theme's `spec`, not the `AppTheme` wrapper. Fields you leave out are kept. Omitting `brand` compiles it to `var(--primary)`. Omitting `tints` and `chart` uses the derived tints and the default chart ramp. A radius change is the same kind of patch: `tokens.radius` is `control`, `container`, `modal`, and `curve` (`"continuous"` or `"circular"`).
+`extends` is the theme's `spec`, not the `AppTheme` wrapper. Fields you leave out are kept. Omitting `tints` uses the derived tints. A radius change is the same kind of patch: `tokens.radius` is `control`, `container`, `modal`, and `curve` (`"continuous"` or `"circular"`).
 
 With the CLI, the same call lives in a file the app owns: `npx shadcn-nsh@latest add theme-shadcn` writes `themes/shadcn.ts`, a sparse `defineTheme()` delta beside the build-time theme. Import that module and pass it to `selectTheme`. `init --theme <id>` builds the app on that theme instead. See [Themes](./themes).
 

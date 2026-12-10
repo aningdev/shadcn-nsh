@@ -63,7 +63,7 @@ export const TextView = Object.assign(TextViewRoot, {
 export type TextViewCaretProps = ViewProps;
 
 /**
- * A streaming text view's caret: a brand-colored block a line high that pulses. `TextView`'s
+ * A streaming text view's caret: a primary-colored block a line high that pulses. `TextView`'s
  * `streamingCaret={true}` draws it; place it on its own where there is no text to hang it on yet
  * (a reply that has not started).
  */
@@ -84,18 +84,18 @@ function drawnCaret(
 }
 
 /**
- * A `TextView`'s default classes: brand-colored links over a quiet underline, a `tableGrid`
+ * A `TextView`'s default classes: primary-colored links over a quiet underline, a `tableGrid`
  * bordered with `border`, and the selection highlight every selectable surface of the library
  * uses, so a copied passage looks the same here and in a `CodeBlock` or a field.
  */
 const textViewClasses: TextViewClasses = {
-  link: "text-brand decoration-brand/40",
+  link: "text-primary decoration-primary/40",
   tableGrid: "border-t border-l border-line",
   root: selectionClass,
 };
 
-/** A streaming `TextView`'s caret: a brand-colored block a line high that pulses, standing still
+/** A streaming `TextView`'s caret: a primary-colored block a line high that pulses, standing still
  * (the block itself, no pulse) when the user asks for less motion. Its corner is its own small
  * fixed geometry (an 8-point-wide block), not a theme tier. */
 const textViewCaretClass =
-  "ml-0.5 h-4 w-2 animate-pulse rounded-[4px] bg-brand motion-reduce:animate-none";
+  "ml-0.5 h-4 w-2 animate-pulse rounded-[4px] bg-primary motion-reduce:animate-none";

@@ -651,13 +651,13 @@ function StockTag(props: RichNodeViewProps) {
         gap: 4,
         paddingHorizontal: 5,
         borderRadius: 5,
-        backgroundColor: alpha(colors.brand, 0.1),
+        backgroundColor: alpha(colors.primary, 0.1),
         borderWidth: 1,
-        borderColor: props.selected ? colors.brand : "transparent",
+        borderColor: props.selected ? colors.primary : "transparent",
       }}
     >
       <Text
-        style={{ fontWeight: "600", color: colors.brand }}
+        style={{ fontWeight: "600", color: colors.primary }}
       >{`$${props.node.attrs.symbol}`}</Text>
       <Text
         style={{ fontSize: 12, color: tone(quote()?.change ?? 0), fontVariant: ["tabular-nums"] }}
@@ -685,7 +685,7 @@ function StockCard(props: RichNodeViewProps) {
         padding: 16,
         ...rounded(shape.container),
         borderWidth: 1,
-        borderColor: props.selected ? colors.brand : colors.border,
+        borderColor: props.selected ? colors.primary : colors.border,
       }}
     >
       <View style={{ flex: 1, gap: 2 }}>

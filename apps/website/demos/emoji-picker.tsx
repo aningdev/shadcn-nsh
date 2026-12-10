@@ -200,8 +200,10 @@ function App() {
                         paddingHorizontal: 8,
                         borderRadius: 13,
                         borderWidth: 1,
-                        borderColor: reaction().mine ? alpha(colors.brand, 0.45) : ui().line,
-                        backgroundColor: reaction().mine ? alpha(colors.brand, 0.12) : colors.card,
+                        borderColor: reaction().mine ? alpha(colors.primary, 0.45) : ui().line,
+                        backgroundColor: reaction().mine
+                          ? alpha(colors.primary, 0.12)
+                          : colors.card,
                       }}
                     >
                       <Text style={{ fontSize: 14 }}>{reaction().emoji}</Text>
@@ -210,7 +212,7 @@ function App() {
                           fontSize: 12,
                           fontWeight: 600,
                           fontVariant: ["tabular-nums"],
-                          color: reaction().mine ? colors.brand : ui().muted,
+                          color: reaction().mine ? colors.primary : ui().muted,
                         }}
                       >
                         {reaction().count}

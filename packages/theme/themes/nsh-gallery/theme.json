@@ -19,11 +19,10 @@
       "muted": "oklch(0.95222 0.00415 271.369)",
       "foreground": "oklch(0.18636 0.01318 264.182)",
       "muted-foreground": "oklch(0.49859 0.01219 261.766)",
-      "primary": "oklch(0.89637 0.16627 124.031)",
-      "primary-foreground": "oklch(0.19339 0.0197 121.819)",
+      "primary": "oklch(0.535 0.15368 133.676)",
+      "primary-foreground": "var(--background)",
       "secondary": "oklch(0.96724 0.00414 271.369)",
       "accent": "oklch(0.93609 0.00346 247.86)",
-      "brand": "oklch(0.55192 0.15368 133.676)",
       "border": "oklch(0.84192 0.00298 264.54)",
       "line": "oklch(0.89 0.00403 286.32)",
       "input": "oklch(0.81386 0.003 264.54)",
@@ -40,11 +39,11 @@
       "info-foreground": "var(--background)",
       "success-foreground": "oklch(0 0 0)",
       "warning-foreground": "oklch(0 0 0)",
-      "chart-1": "oklch(0.75073 0.18465 126.794)",
-      "chart-2": "oklch(0.35944 0.01112 264.426)",
-      "chart-3": "oklch(0.60539 0.01485 262.354)",
-      "chart-4": "oklch(0.78155 0.01087 261.785)",
-      "chart-5": "oklch(0.90374 0.00421 271.366)"
+      "chart-1": "var(--primary)",
+      "chart-2": "var(--info)",
+      "chart-3": "var(--success)",
+      "chart-4": "var(--warning)",
+      "chart-5": "var(--destructive)"
     },
     "dark": {
       "background": "oklch(0.21297 0.01273 264.257)",
@@ -53,11 +52,10 @@
       "muted": "oklch(0.29661 0.01168 264.381)",
       "foreground": "oklch(0.95193 0.00289 264.542)",
       "muted-foreground": "oklch(0.69819 0.01118 261.782)",
-      "primary": "oklch(0.88837 0.16324 123.959)",
+      "primary": "oklch(0.90469 0.16668 124.297)",
       "primary-foreground": "oklch(0.19339 0.0197 121.819)",
       "secondary": "oklch(0.32935 0.01092 271.072)",
       "accent": "oklch(0.32053 0.01145 264.401)",
-      "brand": "oklch(0.90469 0.16668 124.297)",
       "border": "oklch(0.32447 0.01141 264.404)",
       "line": "oklch(0.335 0.01156 264.391)",
       "input": "oklch(0.3556 0.01115 264.424)",
@@ -74,11 +72,11 @@
       "info-foreground": "var(--background)",
       "success-foreground": "var(--background)",
       "warning-foreground": "var(--background)",
-      "chart-1": "oklch(0.90469 0.16668 124.297)",
-      "chart-2": "oklch(0.92503 0.00418 271.367)",
-      "chart-3": "oklch(0.71149 0.01246 264.489)",
-      "chart-4": "oklch(0.53054 0.01343 264.454)",
-      "chart-5": "oklch(0.39359 0.01086 264.443)"
+      "chart-1": "var(--primary)",
+      "chart-2": "var(--info)",
+      "chart-3": "var(--success)",
+      "chart-4": "var(--warning)",
+      "chart-5": "var(--destructive)"
     }
   }
 }

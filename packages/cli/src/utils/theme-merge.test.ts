@@ -14,10 +14,10 @@ describe("mergeTheme", () => {
         theme: { radius: "8px", "radius-lg": "12px", scrim: "rgba(0,0,0,0.45)" },
         light: {
           primary: "#c6ef6a",
-          brand: "#c6ef6a",
+          ring: "#c6ef6a",
           surface: "#f0f1f4",
         },
-        dark: { brand: "#c6ef6a" },
+        dark: { primary: "#c6ef6a" },
       },
     };
     const { theme, added, missing } = mergeTheme(existing, incoming);
@@ -27,17 +27,17 @@ describe("mergeTheme", () => {
         theme: { radius: "1rem", "radius-lg": "12px", scrim: "rgba(0,0,0,0.45)" },
         light: {
           primary: "#3366ff",
-          brand: "#c6ef6a",
+          ring: "#c6ef6a",
           surface: "#f0f1f4",
         },
-        dark: { brand: "#c6ef6a" },
+        dark: { primary: "#c6ef6a" },
       },
     });
     expect(added).toBe(5);
     expect(missing).toEqual([
       "cssVars.theme.radius-lg",
       "cssVars.theme.scrim",
-      "cssVars.light.brand",
+      "cssVars.light.ring",
       "cssVars.light.surface",
       "cssVars.dark",
     ]);

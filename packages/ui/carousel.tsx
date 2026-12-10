@@ -465,7 +465,7 @@ function terminalDot(props: {
     <Text
       {...rest}
       class={joinClass(
-        inkClass(props.selected ? colors.brand : colors.mutedForeground),
+        inkClass(props.selected ? colors.primary : colors.mutedForeground),
         props.class,
       )}
       classList={props.classList}

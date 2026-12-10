@@ -5,6 +5,13 @@
 import { defineTheme, type MaterialSpec } from "../../schema";
 import { base } from "../nsh-gallery";
 
+/**
+ * `systemBlue` is the platform's own link and accent ink; it is 4.02:1 on the light page and 3.82:1
+ * on the dark popover, so it stays as Apple draws it rather than being darkened into another blue.
+ */
+const APPLE_ACCENT_INK =
+  "Apple systemBlue (#007AFF) links and accents: the platform's colour stays as drawn at 4.02:1 on the light page (3.82:1 on the dark popover), below the 4.5 text floor";
+
 const sheen = (mode: "light" | "dark") =>
   [
     { y: 1, blur: 0, color: mode === "light" ? "oklch(1 0 0 / 0.55)" : "oklch(1 0 0 / 0.16)" },
@@ -91,22 +98,6 @@ export const apple = defineTheme({
       destructive: "oklch(0.6633 0.22361 28.292)",
     },
     tintAlpha: { light: 0.12, dark: 0.12 },
-    chart: {
-      light: [
-        "oklch(0.60276 0.21771 257.424)",
-        "oklch(0.73032 0.19438 147.444)",
-        "oklch(0.76524 0.17521 62.574)",
-        "oklch(0.61489 0.21292 312.411)",
-        "oklch(0.65421 0.23214 28.659)",
-      ],
-      dark: [
-        "oklch(0.62425 0.20558 255.486)",
-        "oklch(0.75555 0.20825 146.984)",
-        "oklch(0.78237 0.17106 67.223)",
-        "oklch(0.65605 0.22741 312.416)",
-        "oklch(0.6633 0.22361 28.292)",
-      ],
-    },
   },
   metrics: {
     height: { touch: { md: 44, lg: 56 } },
@@ -235,7 +226,7 @@ export const apple = defineTheme({
         light: { background: { color: "foreground", alpha: 0.16 }, border: "transparent" },
         dark: { background: { color: "foreground", alpha: 0.2 }, border: "transparent" },
       },
-      accent: { opacity: 0.72 },
+      primary: { opacity: 0.72 },
     },
     disabled: {
       contentOpacity: 0.4,
@@ -384,7 +375,9 @@ export const apple = defineTheme({
       { fg: "muted-foreground", bg: "card", source: "Apple secondaryLabel (#3C3C43 at 60%)" },
       { fg: "primary-foreground", bg: "primary", source: "white on Apple systemBlue" },
       { fg: "primary-foreground", bg: "surface.primary", source: "white on Apple systemBlue" },
-      { fg: "brand", bg: "background", source: "Apple systemBlue links" },
+      { fg: "primary", bg: "background", source: APPLE_ACCENT_INK },
+      { fg: "primary", bg: "card", source: APPLE_ACCENT_INK },
+      { fg: "primary", bg: "popover", source: APPLE_ACCENT_INK },
     ],
   },
 });

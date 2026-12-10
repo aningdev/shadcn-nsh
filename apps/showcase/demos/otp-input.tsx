@@ -290,7 +290,7 @@ export function OtpInputDemo() {
                       width: 28,
                       height: 4,
                       borderRadius: 2,
-                      backgroundColor: step() >= n() ? colors.brand : colors.muted,
+                      backgroundColor: step() >= n() ? colors.primary : colors.muted,
                     }}
                   />
                 )}

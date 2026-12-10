@@ -17,7 +17,6 @@ colors:
     primary-foreground: "#ffffff"
     secondary: "#e8def8"
     accent: "#e8def8"
-    brand: "#6750a4"
     border: "#cac4d0"
     line: "#cac4d0"
     input: "#79747e"
@@ -35,10 +34,10 @@ colors:
     success-foreground: "#fef7ff"
     warning-foreground: "#fef7ff"
     chart-1: "#6750a4"
-    chart-2: "#7d5260"
+    chart-2: "#0b57d0"
     chart-3: "#146c2e"
     chart-4: "#8f4e00"
-    chart-5: "#0b57d0"
+    chart-5: "#b3261e"
   dark:
     background: "#141218"
     card: "#1d1b20"
@@ -50,7 +49,6 @@ colors:
     primary-foreground: "#381e72"
     secondary: "#4a4458"
     accent: "#4a4458"
-    brand: "#d0bcff"
     border: "#49454f"
     line: "#37333d"
     input: "#938f99"
@@ -68,10 +66,10 @@ colors:
     success-foreground: "#141218"
     warning-foreground: "#141218"
     chart-1: "#d0bcff"
-    chart-2: "#efb8c8"
+    chart-2: "#a8c7fa"
     chart-3: "#6dd58c"
     chart-4: "#ffb951"
-    chart-5: "#a8c7fa"
+    chart-5: "#f2b8b5"
 typography:
   caption:
     fontSize: 11px
@@ -220,7 +218,6 @@ Material 3 Expressive (`material-web` / Compose M3) with tonal surface container
 - **`primary-foreground`**: light `#ffffff`, dark `#381e72`
 - **`secondary`**: light `#e8def8`, dark `#4a4458`
 - **`accent`**: light `#e8def8`, dark `#4a4458`
-- **`brand`**: light `#6750a4`, dark `#d0bcff`
 - **`border`**: light `#cac4d0`, dark `#49454f`
 - **`line`**: light `#cac4d0`, dark `#37333d`
 - **`input`**: light `#79747e`, dark `#938f99`
@@ -238,10 +235,10 @@ Material 3 Expressive (`material-web` / Compose M3) with tonal surface container
 - **`success-foreground`**: light `#fef7ff`, dark `#141218`
 - **`warning-foreground`**: light `#fef7ff`, dark `#141218`
 - **`chart-1`**: light `#6750a4`, dark `#d0bcff`
-- **`chart-2`**: light `#7d5260`, dark `#efb8c8`
+- **`chart-2`**: light `#0b57d0`, dark `#a8c7fa`
 - **`chart-3`**: light `#146c2e`, dark `#6dd58c`
 - **`chart-4`**: light `#8f4e00`, dark `#ffb951`
-- **`chart-5`**: light `#0b57d0`, dark `#a8c7fa`
+- **`chart-5`**: light `#b3261e`, dark `#f2b8b5`
 
 ## Typography
 

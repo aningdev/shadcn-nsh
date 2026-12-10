@@ -60,7 +60,7 @@ export function Spinner(props: { size?: number; tint?: string }) {
         borderRadius: size / 2,
         borderWidth: 2,
         borderColor: colors.border,
-        borderTopColor: props.tint ?? colors.brand,
+        borderTopColor: props.tint ?? colors.primary,
         animationName: "spin",
         animationDuration: 800,
         animationTimingFunction: "linear",
@@ -79,7 +79,7 @@ export function Caret() {
         height: 16,
         marginLeft: 2,
         borderRadius: 2,
-        backgroundColor: colors.brand,
+        backgroundColor: colors.primary,
         animationName: "pulse",
         animationDuration: 900,
         animationIterationCount: "infinite",
@@ -96,7 +96,7 @@ export function ActionButton(props: {
   tone?: Tone;
   onPress: () => void;
 }) {
-  const tone = () => props.tone ?? "accent";
+  const tone = () => props.tone ?? "primary";
   return (
     <View
       onPress={props.onPress}
@@ -449,7 +449,7 @@ export function Avatar() {
         borderColor: colors.border,
       }}
     >
-      <Icon icon={Sparkles} size={14} tint={colors.brand} />
+      <Icon icon={Sparkles} size={14} tint={colors.primary} />
     </View>
   );
 }

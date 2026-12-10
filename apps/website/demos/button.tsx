@@ -129,9 +129,6 @@ function App() {
           <Button variant="default" onPress={() => press("primary")}>
             Primary
           </Button>
-          <Button variant="default" onPress={() => press("accent")}>
-            Accent
-          </Button>
           <Button variant="secondary" onPress={() => press("secondary")}>
             Secondary
           </Button>

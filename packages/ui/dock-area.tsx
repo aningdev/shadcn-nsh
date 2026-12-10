@@ -79,7 +79,7 @@ export type DockTabValue = DockTabData;
 /**
  * A dock's tab (what `renderTab` returns): its
  * title sized to it, as wide on either side, muted until the pointer is on
- * it; the shown tab's title in the text color, underlined in the brand
+ * it; the shown tab's title in the text color, underlined in the primary
  * color, with the close button `onClose` asks for. `children` follow the
  * title (a badge, a count).
  */
@@ -154,7 +154,7 @@ export function DockTab(props: {
       <If when={props.active}>
         <View
           style={{ pointerEvents: "none" }}
-          class="bg-brand absolute right-3 bottom-0 left-3 h-0.5 rounded-full"
+          class="bg-primary absolute right-3 bottom-0 left-3 h-0.5 rounded-full"
         />
       </If>
     </View>
@@ -292,7 +292,7 @@ const dockTabCloseClass = (): string =>
  * bar (its tabs drawn by `DockTab`, a margin apart: they scroll in a row of
  * their own, which the bar's `gap` does not space; its edge's colour is a class
  * (`dockTabBarEdge` through `lookClasses`), the handles' hairlines classes too,
- * `dividerLine`), the handles' thumbs, a drop target edged and tinted in the brand color, the
+ * `dividerLine`), the handles' thumbs, a drop target edged and tinted in the primary color, the
  * compact presentation's drawer and sheet on the card's surface over the
  * theme's `scrim`, every modal's backdrop.
  */
@@ -307,7 +307,7 @@ const dockClasses = {
     return handleThumb();
   },
   dockClass: "bg-muted",
-  dropIndicatorClass: "rounded-(--radius-lg) border-2 border-brand bg-brand/15",
+  dropIndicatorClass: "rounded-(--radius-lg) border-2 border-primary bg-primary/15",
   drawerClass: "border-r border-border bg-card",
   sheetClass: "rounded-t-(--radius-xl) border-t border-border bg-card",
   backdropClass: "bg-scrim",

@@ -78,7 +78,7 @@ export const REFRESH_INDICATOR_HEIGHT = 72;
 
 /**
  * A refresh indicator's look: a chip on the raised surface at least 40 points, its opacity, travel
- * and scale driven by `pull` (all of it on the UI thread), the arrow and the ring in the brand's
+ * and scale driven by `pull` (all of it on the UI thread), the arrow and the ring in the primary's
  * color. The chip takes its size from the theme's mid control height, read where it is drawn.
  */
 const refreshIndicatorLook: RefreshIndicatorLook = {
@@ -129,7 +129,7 @@ const refreshIndicatorLook: RefreshIndicatorLook = {
   }),
   ring: () => ({ position: "absolute" }),
   glyph: () => iconSize.lg,
-  tint: () => colors.brand,
+  tint: () => colors.primary,
 };
 
 /** A refresh indicator's parts as the styles they wear. */

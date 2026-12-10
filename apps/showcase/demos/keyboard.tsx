@@ -73,8 +73,8 @@ function Keycap(props: { label: string; name?: string; down?: boolean; wide?: bo
         justifyContent: "center",
         borderRadius: terminal ? 0 : shape.control,
         borderWidth: terminal ? 0 : 1,
-        borderColor: props.down ? colors.brand : colors.border,
-        backgroundColor: props.down ? alpha(colors.brand, 0.16) : colors.secondary,
+        borderColor: props.down ? colors.primary : colors.border,
+        backgroundColor: props.down ? alpha(colors.primary, 0.16) : colors.secondary,
         transitionProperty: "colors",
         transitionDuration: 120,
       }}
@@ -84,7 +84,7 @@ function Keycap(props: { label: string; name?: string; down?: boolean; wide?: bo
           fontSize: 12,
           fontWeight: "600",
           fontFamily: font.mono,
-          color: props.down ? colors.brand : colors.mutedForeground,
+          color: props.down ? colors.primary : colors.mutedForeground,
           numberOfLines: 1,
         }}
       >
@@ -108,10 +108,10 @@ function ArrowChips(props: { held: string[] }) {
 }
 
 /** One inspector row: a muted label and a monospaced value. */
-function InspectRow(props: { label: string; value: string; tone?: "accent" | "text" | "muted" }) {
+function InspectRow(props: { label: string; value: string; tone?: "primary" | "text" | "muted" }) {
   const color = () =>
-    props.tone === "accent"
-      ? colors.brand
+    props.tone === "primary"
+      ? colors.primary
       : props.tone === "text"
         ? colors.foreground
         : colors.mutedForeground;
@@ -254,7 +254,7 @@ function HeldArrows() {
       title="Held arrows"
       subtitle="A canvas puck moves while its arrows are held"
       right={
-        <Badge tone={focused() ? "accent" : "neutral"}>
+        <Badge tone={focused() ? "primary" : "neutral"}>
           {focused() ? "focused" : hint("tap to focus", "click to focus")}
         </Badge>
       }
@@ -273,13 +273,13 @@ function HeldArrows() {
         focusable
         accessibilityLabel="Playfield"
         testID="keyboard-playfield"
-        focusVisibleStyle={{ outlineColor: colors.brand, outlineWidth: 2, outlineOffset: 1 }}
+        focusVisibleStyle={{ outlineColor: colors.primary, outlineWidth: 2, outlineOffset: 1 }}
         style={{
           height: 208,
           borderRadius: shape.control,
           borderCurve: "continuous",
           borderWidth: 1,
-          borderColor: focused() ? colors.brand : colors.border,
+          borderColor: focused() ? colors.primary : colors.border,
           backgroundColor: colors.muted,
           overflow: "hidden",
           cursor: "pointer",
@@ -310,7 +310,7 @@ function HeldArrows() {
             const innerW = width - 2 * innerX;
             const innerH = height - 2 * innerY;
             if (innerW > 0 && innerH > 0) {
-              cx.strokeStyle = focusedNow ? alpha(colors.brand, 0.55) : colors.line;
+              cx.strokeStyle = focusedNow ? alpha(colors.primary, 0.55) : colors.line;
               cx.lineWidth = 1;
               cx.beginPath();
               cx.roundRect(innerX, innerY, innerW, innerH, 12);
@@ -335,7 +335,7 @@ function HeldArrows() {
             trail().forEach((point, i) => {
               const p = at(point);
               cx.globalAlpha = ((i + 1) / trail.length) * 0.3;
-              cx.fillStyle = colors.brand;
+              cx.fillStyle = colors.primary;
               cx.beginPath();
               cx.arc(p.x, p.y, 1.5 + (i / trail.length) * 3, 0, TAU);
               cx.fill();
@@ -346,14 +346,14 @@ function HeldArrows() {
             const d = direction();
             const moving = d.x !== 0 || d.y !== 0;
             cx.save();
-            cx.shadowColor = alpha(colors.brand, focusedNow ? 0.6 : 0.32);
+            cx.shadowColor = alpha(colors.primary, focusedNow ? 0.6 : 0.32);
             cx.shadowBlur = focusedNow ? 18 : 9;
-            cx.fillStyle = heldNow.length > 0 ? colors.primary : colors.brand;
+            cx.fillStyle = heldNow.length > 0 ? colors.primary : colors.primary;
             cx.beginPath();
             cx.arc(puck.x, puck.y, 9.5, 0, TAU);
             cx.fill();
             cx.restore();
-            cx.strokeStyle = alpha(colors.brand, 0.5);
+            cx.strokeStyle = alpha(colors.primary, 0.5);
             cx.lineWidth = 1.5;
             cx.beginPath();
             cx.arc(puck.x, puck.y, 13.5, 0, TAU);
@@ -486,7 +486,7 @@ function ModifierChords() {
       title="Modifier chords"
       subtitle="A terminal-like key surface and its capture decision"
       right={
-        <Badge tone={focused() ? "accent" : "neutral"}>
+        <Badge tone={focused() ? "primary" : "neutral"}>
           {focused() ? "listening" : hint("tap to focus", "click to focus")}
         </Badge>
       }
@@ -506,7 +506,7 @@ function ModifierChords() {
         focusable
         accessibilityLabel="Key inspector"
         testID="keyboard-inspector"
-        focusVisibleStyle={{ outlineColor: colors.brand, outlineWidth: 2, outlineOffset: 1 }}
+        focusVisibleStyle={{ outlineColor: colors.primary, outlineWidth: 2, outlineOffset: 1 }}
         style={{ ...insetSurface(), overflow: "hidden" }}
       >
         <View
@@ -603,7 +603,7 @@ function ModifierChords() {
           <InspectRow
             label="defaultPrevented"
             value={last() ? String(last()!.defaultPrevented) : "—"}
-            tone={last()?.defaultPrevented ? "accent" : "muted"}
+            tone={last()?.defaultPrevented ? "primary" : "muted"}
           />
           <Text
             style={{
@@ -698,7 +698,7 @@ function CaptureAndBubbling() {
       title="Capture and bubbling"
       subtitle="A child capture, a parent listener, and one bubble each"
       right={
-        <Badge tone={childFocus() ? "accent" : "neutral"}>
+        <Badge tone={childFocus() ? "primary" : "neutral"}>
           {childFocus() ? "child focused" : "focus the child"}
         </Badge>
       }
@@ -716,7 +716,7 @@ function CaptureAndBubbling() {
             style={{ width: "33%" }}
             label="Captured"
             value={String(captured())}
-            tone={captured() > 0 ? "accent" : undefined}
+            tone={captured() > 0 ? "primary" : undefined}
           />
         </View>
         <View
@@ -730,12 +730,12 @@ function CaptureAndBubbling() {
           focusable
           accessibilityLabel="Child capture"
           testID="keyboard-child"
-          focusVisibleStyle={{ outlineColor: colors.brand, outlineWidth: 2, outlineOffset: 1 }}
+          focusVisibleStyle={{ outlineColor: colors.primary, outlineWidth: 2, outlineOffset: 1 }}
           style={{
             ...insetSurface(),
             padding: 12,
             gap: 6,
-            borderColor: childFocus() ? colors.brand : colors.border,
+            borderColor: childFocus() ? colors.primary : colors.border,
             cursor: "pointer",
           }}
         >
@@ -776,7 +776,7 @@ function CaptureAndBubbling() {
           <Text
             style={{
               fontSize: 13,
-              color: declined() ? colors.brand : colors.foreground,
+              color: declined() ? colors.primary : colors.foreground,
               numberOfLines: 2,
             }}
           >
@@ -863,7 +863,7 @@ function TypingStaysInInput() {
       title="Typing stays in Input"
       subtitle="A capture rule around a native field"
       right={
-        <Badge tone={rawFocus() ? "accent" : "neutral"}>
+        <Badge tone={rawFocus() ? "primary" : "neutral"}>
           {rawFocus() ? "raw pad focused" : "input owns keys"}
         </Badge>
       }
@@ -888,7 +888,7 @@ function TypingStaysInInput() {
             style={{ width: "33%" }}
             label="Prevented"
             value={String(prevented())}
-            tone={prevented() > 0 ? "accent" : undefined}
+            tone={prevented() > 0 ? "primary" : undefined}
           />
           <Stat style={{ width: "33%" }} label="Input characters" value={String(text().length)} />
         </View>
@@ -900,12 +900,12 @@ function TypingStaysInInput() {
           focusable
           accessibilityLabel="Raw pad"
           testID="keyboard-raw"
-          focusVisibleStyle={{ outlineColor: colors.brand, outlineWidth: 2, outlineOffset: 1 }}
+          focusVisibleStyle={{ outlineColor: colors.primary, outlineWidth: 2, outlineOffset: 1 }}
           style={{
             ...insetSurface(),
             padding: 12,
             gap: 4,
-            borderColor: rawFocus() ? colors.brand : colors.border,
+            borderColor: rawFocus() ? colors.primary : colors.border,
             cursor: "pointer",
           }}
         >

@@ -58,7 +58,7 @@ const sink = (depth: number): { activeStyle: ViewStyle; transition: ViewStyle } 
 type Photo = { id: number; title: string; author: string; tone: Tone; views: number };
 
 const authors = ["Ada", "Linus", "Grace", "Ken", "Barbara"];
-const tones: Tone[] = ["accent", "info", "warning", "success", "destructive"];
+const tones: Tone[] = ["primary", "info", "warning", "success", "destructive"];
 const places = [
   "Harbor",
   "Ridge",
@@ -333,7 +333,7 @@ function Hero(props: {
             style={{ width: "33%" }}
             label="Refreshes"
             value={String(props.refreshes)}
-            tone={props.refreshes ? "accent" : undefined}
+            tone={props.refreshes ? "primary" : undefined}
           />
         </View>
       </View>

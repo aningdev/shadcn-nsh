@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: "NSH Gallery"
-description: "NSH Gallery: graphite dark and paper light surfaces with citrus lime (`#c6ef6a`) primary fill, continuous squircle corners, ease-out timing motion, and layered surface finishes."
+description: "NSH Gallery: graphite dark and paper light surfaces with a green (`#457f00`) primary in light and lime (`#c8f26d`) in dark, continuous squircle corners, ease-out timing motion, and layered surface finishes."
 colors:
   scrim: "#00000073"
   media: "#10131a"
@@ -13,11 +13,10 @@ colors:
     muted: "#eeeff2"
     foreground: "#101319"
     muted-foreground: "#5f636a"
-    primary: "#c6ef6a"
-    primary-foreground: "#13160c"
+    primary: "#457f00"
+    primary-foreground: "#f6f6f9"
     secondary: "#f3f4f7"
     accent: "#e8eaec"
-    brand: "#4a840a"
     border: "#cacbcd"
     line: "#dadadd"
     input: "#c1c2c4"
@@ -34,11 +33,11 @@ colors:
     info-foreground: "#f6f6f9"
     success-foreground: "#000000"
     warning-foreground: "#000000"
-    chart-1: "#8fc21f"
-    chart-2: "#3a3d43"
-    chart-3: "#7d828b"
-    chart-4: "#b4b8bf"
-    chart-5: "#dedfe2"
+    chart-1: "#457f00"
+    chart-2: "#3d63d1"
+    chart-3: "#138a5a"
+    chart-4: "#b26a00"
+    chart-5: "#d43a4a"
   dark:
     background: "#16191f"
     card: "#1f2228"
@@ -46,11 +45,10 @@ colors:
     muted: "#2a2d33"
     foreground: "#eeeff1"
     muted-foreground: "#9a9ea5"
-    primary: "#c4ec6a"
+    primary: "#c8f26d"
     primary-foreground: "#13160c"
     secondary: "#33353b"
     accent: "#303339"
-    brand: "#c8f26d"
     border: "#31343a"
     line: "#34373d"
     input: "#393c42"
@@ -68,10 +66,10 @@ colors:
     success-foreground: "#16191f"
     warning-foreground: "#16191f"
     chart-1: "#c8f26d"
-    chart-2: "#e5e6e9"
-    chart-3: "#9ea2aa"
-    chart-4: "#686c74"
-    chart-5: "#43464c"
+    chart-2: "#7ea8ff"
+    chart-3: "#45d49a"
+    chart-4: "#ffb547"
+    chart-5: "#ff6170"
 typography:
   caption:
     fontSize: 11px
@@ -206,7 +204,7 @@ components:
 
 ## Overview
 
-NSH Gallery: graphite dark and paper light surfaces with citrus lime (`#c6ef6a`) primary fill, continuous squircle corners, ease-out timing motion, and layered surface finishes.
+NSH Gallery: graphite dark and paper light surfaces with a green (`#457f00`) primary in light and lime (`#c8f26d`) in dark, continuous squircle corners, ease-out timing motion, and layered surface finishes.
 
 ## Colors
 
@@ -216,11 +214,10 @@ NSH Gallery: graphite dark and paper light surfaces with citrus lime (`#c6ef6a`)
 - **`muted`**: light `#eeeff2`, dark `#2a2d33`
 - **`foreground`**: light `#101319`, dark `#eeeff1`
 - **`muted-foreground`**: light `#5f636a`, dark `#9a9ea5`
-- **`primary`**: light `#c6ef6a`, dark `#c4ec6a`
-- **`primary-foreground`**: light `#13160c`, dark `#13160c`
+- **`primary`**: light `#457f00`, dark `#c8f26d`
+- **`primary-foreground`**: light `#f6f6f9`, dark `#13160c`
 - **`secondary`**: light `#f3f4f7`, dark `#33353b`
 - **`accent`**: light `#e8eaec`, dark `#303339`
-- **`brand`**: light `#4a840a`, dark `#c8f26d`
 - **`border`**: light `#cacbcd`, dark `#31343a`
 - **`line`**: light `#dadadd`, dark `#34373d`
 - **`input`**: light `#c1c2c4`, dark `#393c42`
@@ -237,11 +234,11 @@ NSH Gallery: graphite dark and paper light surfaces with citrus lime (`#c6ef6a`)
 - **`info-foreground`**: light `#f6f6f9`, dark `#16191f`
 - **`success-foreground`**: light `#000000`, dark `#16191f`
 - **`warning-foreground`**: light `#000000`, dark `#16191f`
-- **`chart-1`**: light `#8fc21f`, dark `#c8f26d`
-- **`chart-2`**: light `#3a3d43`, dark `#e5e6e9`
-- **`chart-3`**: light `#7d828b`, dark `#9ea2aa`
-- **`chart-4`**: light `#b4b8bf`, dark `#686c74`
-- **`chart-5`**: light `#dedfe2`, dark `#43464c`
+- **`chart-1`**: light `#457f00`, dark `#c8f26d`
+- **`chart-2`**: light `#3d63d1`, dark `#7ea8ff`
+- **`chart-3`**: light `#138a5a`, dark `#45d49a`
+- **`chart-4`**: light `#b26a00`, dark `#ffb547`
+- **`chart-5`**: light `#d43a4a`, dark `#ff6170`
 
 ## Typography
 
@@ -281,7 +278,7 @@ Components read semantic `surface()`, `feedback`, `motion`, and `control()` prim
 ## Do's and Don'ts
 
 - **Do:** Read colors, surfaces, feedback, and controls via `@shadcn-nsh/theme` rather than hardcoded literals.
-- **Do:** Preserve the citrus accent (`primary` / `primary-foreground`) for primary actions, active runs, and focus highlights.
+- **Do:** Preserve the green accent (`primary` / `primary-foreground`) for primary actions, active runs, and focus highlights.
 - **Do:** Use `inset` wells inside cards and `raised` surfaces for controls sitting on cards, paired with continuous squircle corners.
 - **Do:** Apply tactile press feedback (`feedback.press.scale: 0.97` eased by `motion.state`).
 - **Don't:** Branch on theme IDs inside UI components.

@@ -78,7 +78,7 @@ function paintClass(
   variant: "bg" | "border",
   state?: "focus" | "hover" | "selected",
 ): string {
-  const resolved = resolveColor(color) ?? colors.brand;
+  const resolved = resolveColor(color) ?? colors.primary;
   return `${state ? `${state}:` : ""}${variant}-[color:${resolved.replace(/\s+/g, "_")}]`;
 }
 

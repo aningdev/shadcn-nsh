@@ -132,7 +132,7 @@ function Transformable() {
           style={{ width: "33%" }}
           label="Scale"
           value={`${last().scale.toFixed(2)}×`}
-          tone="accent"
+          tone="primary"
         />
         <Stat
           style={{ width: "34%" }}
@@ -157,7 +157,7 @@ function Transformable() {
 /** A ball dragged with a PanResponder (positions go through JS). Its responder blocks the page from scrolling while it is dragged. */
 function Ball() {
   const pos = signal({ x: 0, y: 0 });
-  const state = signal<{ label: string; tone: "neutral" | "accent" | "info" | "warning" }>({
+  const state = signal<{ label: string; tone: "neutral" | "primary" | "info" | "warning" }>({
     label: "Idle",
     tone: "neutral",
   });
@@ -168,7 +168,7 @@ function Ball() {
     onPanResponderGrant: () => {
       start = pos();
       void grab.spring(1, { stiffness: 420, damping: 24 });
-      state.set({ label: "Dragging", tone: "accent" });
+      state.set({ label: "Dragging", tone: "primary" });
     },
     onPanResponderMove: (_, g) => pos.set({ x: start.x + g.dx, y: start.y + g.dy }),
     onPanResponderRelease: (_, g) => {
@@ -240,7 +240,7 @@ function Hover() {
     <Scene
       title="Hover"
       subtitle={hint("A pointer over a view: iPad, desktops", "The mouse over a view")}
-      right={<StatusBadge label={over() ? "Over" : "Away"} tone={over() ? "accent" : "neutral"} />}
+      right={<StatusBadge label={over() ? "Over" : "Away"} tone={over() ? "primary" : "neutral"} />}
     >
       <View
         testID="hover-pad"
@@ -300,7 +300,7 @@ function WheelPad() {
             width: 48,
             height: 48,
             borderRadius: 10,
-            backgroundColor: colors.brand,
+            backgroundColor: colors.primary,
             transform: [{ translateX: pan().x }, { translateY: pan().y }, { scale: zoom() }],
           }}
         />
@@ -338,7 +338,7 @@ function TouchPad() {
       right={
         <StatusBadge
           label={`${fingers().length} down`}
-          tone={fingers().length ? "accent" : "neutral"}
+          tone={fingers().length ? "primary" : "neutral"}
         />
       }
     >
@@ -367,8 +367,8 @@ function TouchPad() {
                 height: 52,
                 borderRadius: 26,
                 borderWidth: 2,
-                borderColor: colors.brand,
-                backgroundColor: tints.brand,
+                borderColor: colors.primary,
+                backgroundColor: tints.primary,
               }}
             />
           )}
@@ -387,7 +387,7 @@ function TouchPad() {
                     width: 52,
                     fontSize: 12,
                     fontFamily: font.mono,
-                    color: i() === 0 ? colors.brand : colors.mutedForeground,
+                    color: i() === 0 ? colors.primary : colors.mutedForeground,
                   }}
                 >
                   {entry().name}
@@ -567,7 +567,7 @@ function PressEvents() {
           alignSelf: "flex-start",
           fontSize: density.body,
           fontWeight: "500",
-          color: colors.brand,
+          color: colors.primary,
           paddingVertical: 2,
         }}
       >
@@ -596,7 +596,7 @@ function HitSlop() {
         "A 12 pt dot that takes taps 30 pt around it",
         "A 12 pt dot taking clicks 30 pt around it",
       )}
-      right={<StatusBadge label={`${taps()} taps`} tone={taps() ? "accent" : "neutral"} />}
+      right={<StatusBadge label={`${taps()} taps`} tone={taps() ? "primary" : "neutral"} />}
     >
       <View style={{ ...stage(), height: 140, alignItems: "center", justifyContent: "center" }}>
         <Dots />
@@ -775,7 +775,7 @@ function Accessibility() {
                   <Icon
                     icon={item().icon}
                     size={(pointer ? 28 : 36) * 0.5}
-                    tint={last() === item().label ? colors.brand : colors.foreground}
+                    tint={last() === item().label ? colors.primary : colors.foreground}
                   />
                 </ItemMedia>
               </If>

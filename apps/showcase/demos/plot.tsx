@@ -800,7 +800,7 @@ function Drawdown() {
             </Text>
           </View>
           <Grid y={ticks(VALUE_LO, VALUE_HI, 3)} style={plotGrid()} />
-          <Area backgroundStyle={wash(toneColor("accent"), 0.16)} hoverDotClass="hidden" />
+          <Area backgroundStyle={wash(toneColor("primary"), 0.16)} hoverDotClass="hidden" />
           {/* Hairline stripes 6pt apart, falling to the right. */}
           <Area
             data={WORST_RUN}
@@ -811,10 +811,10 @@ function Drawdown() {
             hoverDotClass="hidden"
           />
           <Line
-            style={{ stroke: toneColor("accent"), strokeWidth: 1.75 }}
-            hoverDotStyle={plotHoverDot(toneColor("accent"))}
+            style={{ stroke: toneColor("primary"), strokeWidth: 1.75 }}
+            hoverDotStyle={plotHoverDot(toneColor("primary"))}
           />
-          {mark("equity", "accent")}
+          {mark("equity", "primary")}
         </Plot>
         {/* Underwater: hanging from zero, deeper red the further down. */}
         <Plot

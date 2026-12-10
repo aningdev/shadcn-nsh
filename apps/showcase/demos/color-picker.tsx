@@ -234,7 +234,7 @@ export function ColorPickerDemo() {
               left: 0,
               right: 0,
               bottom: 0,
-              backgroundColor: colors.brand,
+              backgroundColor: colors.primary,
             }}
           />
           <View

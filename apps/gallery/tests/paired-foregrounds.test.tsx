@@ -58,7 +58,7 @@ test("a popup row takes the accent's ink only where the pointer's fill is the ac
   await app.hover("text:Menu rest ink");
   await app.waitUntil(() => ink(app, "Menu rest ink") === accent);
   await app.keyboard.press("escape");
-  // `Wash` puts a brand tint under the pointer, not the accent, so the row keeps the popup's ink.
+  // `Wash` puts a primary tint under the pointer, not the accent, so the row keeps the popup's ink.
   await app.press("text:Wash");
   await app.press("text:Open");
   await app.waitFor("text:Menu rest ink");

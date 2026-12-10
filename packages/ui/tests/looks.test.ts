@@ -206,7 +206,7 @@ test("a field has no black outline flash, and focuses through its theme's line",
       expect(input.focusStyle.outlineWidth).toBe(0);
       expect(input.focusStyle.outlineColor).toBeUndefined();
       expect(control("field").focusLine).toBe(true);
-      const edge = fieldFocusEdge(control("field"), colors.brand);
+      const edge = fieldFocusEdge(control("field"), colors.primary);
       expect({ style: edge.outlineStyle, color: edge.outlineColor }).toEqual({
         style: "none",
         color: undefined,
@@ -232,11 +232,11 @@ test("a divided field names its side and bottom colors; a single line names its 
     const divided = wellEdgeClasses({ rest: "border-input" });
     expect(divided).toContain("border-[color:");
     expect(divided).toContain("border-b-[color:");
-    expect(divided).toContain("focus-within:border-b-brand");
-    expect(divided).not.toContain("focus-within:border-brand");
+    expect(divided).toContain("focus-within:border-b-primary");
+    expect(divided).not.toContain("focus-within:border-primary");
   });
   withTheme(material, () => {
-    expect(wellEdgeClasses({ rest: "border-input" })).toContain("border-b-brand");
+    expect(wellEdgeClasses({ rest: "border-input" })).toContain("border-b-primary");
   });
 });
 
@@ -359,7 +359,7 @@ test("a WinUI field is a side color all round with its own bottom, and a 2-point
     expect(idle).toContain("border-[line]");
     expect(idle).toContain("border-b-[input]");
     // With the keys, a 2-point accent on that side alone, and the rest of the edge as it was.
-    expect(focused).toContain("focus-within:border-b-[brand]");
+    expect(focused).toContain("focus-within:border-b-[primary]");
     expect(focused).toContain("focus-within:border-b-[2px]");
     expect(focused).toContain("border-[line]");
     // A picker trigger wears the standard button's face: a flat fill with an edge, no bevel inside.
@@ -413,7 +413,7 @@ test("a list's rows name the popover's ink, and the accent's own on the keys' fi
   // ink on the fill the keys put there: both are classes, so an app's class overrides them.
   const rows = listboxProps({ highlight: true });
   expect(rows.itemClass).toContain("text-popover-foreground");
-  // The gallery's fill is a brand tint, not the accent itself, so the keys keep the text's ink: the
+  // The gallery's fill is a primary tint, not the accent itself, so the keys keep the text's ink: the
   // class is left off rather than written as the ink it already has, which would outrank an app's.
   expect(rows.itemClass).not.toContain("focus:text-");
   expect(listboxProps({ highlight: false }).itemClass).not.toContain("focus:text-");

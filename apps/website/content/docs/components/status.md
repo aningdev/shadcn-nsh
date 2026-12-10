@@ -41,7 +41,7 @@ import { Status } from "@/components/ui/status";
 
 ```tsx
 <Status label="Idle" tone="neutral" />
-<Status label="Syncing" tone="accent" />
+<Status label="Syncing" tone="primary" />
 <Status label="Update available" tone="info" />
 <Status label="Degraded" tone="warning" />
 <Status label="Offline" tone="destructive" />

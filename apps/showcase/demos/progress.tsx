@@ -429,7 +429,7 @@ function Meters(props: { report: (line: string) => void }) {
                 value={values()[index()] ?? 0}
                 height={meter().height}
                 marker={meter().limit}
-                tone={() => tone(index(), values()[index()] ?? 0) ?? "accent"}
+                tone={() => tone(index(), values()[index()] ?? 0) ?? "primary"}
                 accessibilityLabel={meter().name}
               />
             </View>

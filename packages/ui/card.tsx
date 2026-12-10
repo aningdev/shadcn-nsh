@@ -19,7 +19,7 @@ export type CardProps = ViewProps;
 
 /** The card's first block: its title, its description, and its action. */
 export type CardHeaderProps = ViewProps & {
-  /** The title and the description are one selection (default `true`), in the brand's tint; the
+  /** The title and the description are one selection (default `true`), in the primary's tint; the
    * action is chrome and stays out of it. The card's body and footer hold the app's own content
    * (fields, sliders, a draggable view), which a selection would take drags from: the app marks
    * what in them selects.

@@ -256,7 +256,7 @@ function Share(props: {
               <Icon
                 icon={anyone() ? Globe : Lock}
                 size={pointer ? 16 : 18}
-                tint={anyone() ? colors.brand : colors.mutedForeground}
+                tint={anyone() ? colors.primary : colors.mutedForeground}
               />
               <View style={{ flex: 1 }}>
                 <Text style={{ fontSize: pointer ? 13 : 14, color: colors.foreground }}>
@@ -313,7 +313,7 @@ function Profile(props: {
           }}
         >
           <PopoverTrigger>
-            <Trigger label="@Mira Chen" open={open()} variant="ghost" inline ink={colors.brand} />
+            <Trigger label="@Mira Chen" open={open()} variant="ghost" inline ink={colors.primary} />
           </PopoverTrigger>
           <PopoverContent
             side="top"
@@ -339,7 +339,7 @@ function Profile(props: {
                 </Text>
               </View>
               <If when={following()}>
-                <Badge tone="accent">Following</Badge>
+                <Badge tone="primary">Following</Badge>
               </If>
             </View>
             <Text
@@ -502,7 +502,7 @@ function Reminder(props: {
                   <Text
                     style={{
                       fontSize: pointer ? 11.5 : 14,
-                      color: chosen() === item().id ? colors.brand : colors.mutedForeground,
+                      color: chosen() === item().id ? colors.primary : colors.mutedForeground,
                     }}
                   >
                     {item().when}

@@ -50,7 +50,7 @@ Progress
 
 ```tsx
 <Progress value={72} tone="neutral" />
-<Progress value={72} tone="accent" />
+<Progress value={72} tone="primary" />
 <Progress value={72} tone="info" />
 <Progress value={72} tone="warning" />
 <Progress value={72} tone="success" />

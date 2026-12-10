@@ -9,7 +9,7 @@
 
 ## 1 颜色角色（`theme.json`）
 
-`theme.json` 的 `cssVars`：33 个亮暗角色（20 个调色板键、4 个配对前景、4 个状态前景、5 个图表系列）与 3 个外观无关角色（`scrim`、`media`、`on-media`）。省略的 `brand` 在导出层设为 `var(--primary)`。
+`theme.json` 的 `cssVars`：31 个亮暗角色（18 个调色板键、4 个配对前景、4 个状态前景、5 个图表系列）与 3 个外观无关角色（`scrim`、`media`、`on-media`）。`primary` 既是主操作的填充，也是强调色的墨色（链接、指示条、选中标记）。
 
 | 角色 | 说明 | NSH Gallery | shadcn/ui | Apple | Material | WinUI |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -19,11 +19,10 @@
 | `muted` | 弱化容器的底与浅底 | `oklch(0.95222 0.00415 271.369)` / `oklch(0.29661 0.01168 264.381)` | `oklch(0.97 0 0)` / `oklch(0.269 0 0)` | `oklch(0.93459 0.00268 286.348)` / `oklch(0.31868 0.00703 285.994)` | `oklch(0.91401 0.01366 314.754)` / `oklch(0.32979 0.01247 298.761)` | `oklch(0.94912 0 0)` / `oklch(0.22645 0 0)` |
 | `foreground` | 页面与各类面上的默认正文及图标墨色 | `oklch(0.18636 0.01318 264.182)` / `oklch(0.95193 0.00289 264.542)` | `oklch(0.145 0 0)` / `oklch(0.985 0 0)` | `oklch(0 0 0)` / `oklch(1 0 0)` | `oklch(0.22652 0.00999 303.714)` / `oklch(0.91401 0.01366 314.754)` | `oklch(0.21779 0 0)` / `oklch(1 0 0)` |
 | `muted-foreground` | 次要文字与图标 | `oklch(0.49859 0.01219 261.766)` / `oklch(0.69819 0.01118 261.782)` | `oklch(0.556 0 0)` / `oklch(0.708 0 0)` | `oklch(0.6347 0.0059 286.23)` / `oklch(0.68188 0.01016 286.127)` | `oklch(0.39805 0.01736 303.721)` / `oklch(0.82875 0.01776 308.223)` | `oklch(0.47478 0 0)` / `oklch(0.84522 0 0)` |
-| `primary` | 主操作的强调色填充 | `oklch(0.89637 0.16627 124.031)` / `oklch(0.88837 0.16324 123.959)` | `oklch(0.205 0 0)` / `oklch(0.922 0 0)` | `oklch(0.60276 0.21771 257.424)` / `oklch(0.62425 0.20558 255.486)` | `oklch(0.49552 0.13046 293.709)` / `oklch(0.83493 0.09457 298.018)` | `oklch(0.49147 0.15959 254.594)` / `oklch(0.80403 0.12199 230.822)` |
-| `primary-foreground` | 主操作填充上的字与图标 | `oklch(0.19339 0.0197 121.819)` | `oklch(0.985 0 0)` / `oklch(0.205 0 0)` | `oklch(1 0 0)` | `oklch(1 0 0)` / `oklch(0.3251 0.13529 291.152)` | `oklch(1 0 0)` / `oklch(0 0 0)` |
+| `primary` | 主操作与强调色：填充，以及链接、指示条、选中标记的墨色 | `oklch(0.535 0.15368 133.676)` / `oklch(0.90469 0.16668 124.297)` | `oklch(0.205 0 0)` / `oklch(0.922 0 0)` | `oklch(0.60276 0.21771 257.424)` / `oklch(0.62425 0.20558 255.486)` | `oklch(0.49552 0.13046 293.709)` / `oklch(0.83493 0.09457 298.018)` | `oklch(0.49147 0.15959 254.594)` / `oklch(0.80403 0.12199 230.822)` |
+| `primary-foreground` | 主操作填充上的字与图标 | `var(--background)` / `oklch(0.19339 0.0197 121.819)` | `oklch(0.985 0 0)` / `oklch(0.205 0 0)` | `oklch(1 0 0)` | `oklch(1 0 0)` / `oklch(0.3251 0.13529 291.152)` | `oklch(1 0 0)` / `oklch(0 0 0)` |
 | `secondary` | 次操作控件的填充 | `oklch(0.96724 0.00414 271.369)` / `oklch(0.32935 0.01092 271.072)` | `oklch(0.97 0 0)` / `oklch(0.269 0 0)` | `oklch(0.95241 0.00133 286.375)` / `oklch(0.31868 0.00703 285.994)` | `oklch(0.91633 0.03651 303.106)` / `oklch(0.40052 0.034 298.591)` | `oklch(0.98809 0 0)` / `oklch(0.29716 0 0)` |
 | `accent` | 悬停与选中项的浅高亮底 | `oklch(0.93609 0.00346 247.86)` / `oklch(0.32053 0.01145 264.401)` | `oklch(0.97 0 0)` / `oklch(0.269 0 0)` | `oklch(0.93459 0.00268 286.348)` / `oklch(0.31868 0.00703 285.994)` | `oklch(0.91633 0.03651 303.106)` / `oklch(0.40052 0.034 298.591)` | `oklch(0.93705 0 0)` / `oklch(0.31714 0 0)` |
-| `brand` | 强调色作前景：链接、指示条、选中标记 | `oklch(0.55192 0.15368 133.676)` / `oklch(0.90469 0.16668 124.297)` | `var(--primary)` | `var(--primary)` | `var(--primary)` | `oklch(0.38687 0.14996 259)` / `oklch(0.8943 0.08425 214.859)` |
 | `border` | 容器与控件的常规发丝线 | `oklch(0.84192 0.00298 264.54)` / `oklch(0.32447 0.01141 264.404)` | `oklch(0.922 0 0)` / `oklch(1 0 0 / 0.1)` | `oklch(0.89478 0.00135 286.373)` / `oklch(0.3301 0.00522 286.11)` | `oklch(0.82875 0.01776 308.223)` / `oklch(0.39805 0.01736 303.721)` | `oklch(0.92191 0 0)` / `oklch(0.30919 0 0)` |
 | `line` | 井内与内容区的分隔发丝线 | `oklch(0.89 0.00403 286.32)` / `oklch(0.335 0.01156 264.391)` | `oklch(0.922 0 0)` / `oklch(1 0 0 / 0.1)` | `oklch(0.35885 0.01198 285.781 / 0.2)` / `oklch(0.44729 0.00645 286.136 / 0.6)` | `oklch(0.82875 0.01776 308.223)` / `oklch(0.33 0.01736 303.721)` | `oklch(0.89 0 0)` / `oklch(0.36 0 0)` |
 | `input` | 表单字段与控件边的线 | `oklch(0.81386 0.003 264.54)` / `oklch(0.3556 0.01115 264.424)` | `oklch(0.922 0 0)` / `oklch(1 0 0 / 0.15)` | `oklch(0.82715 0.00276 286.339)` / `oklch(0.36496 0.00509 286.145)` | `oklch(0.56675 0.01627 308.142)` / `oklch(0.65664 0.01531 304.011)` | `oklch(0.62006 0 0)` / `oklch(0.68622 0 0)` |
@@ -40,11 +39,11 @@
 | `info-foreground` | 提示填充上的字与图标（缺省取 `foreground` / `background` 中与填充对比更高者，都够不到 4.5 才用白或黑） | `var(--background)` | `var(--background)` | `var(--foreground)` / `var(--background)` | `var(--background)` | `var(--background)` |
 | `success-foreground` | 成功填充上的字与图标（缺省取 `foreground` / `background` 中与填充对比更高者，都够不到 4.5 才用白或黑） | `oklch(0 0 0)` / `var(--background)` | `var(--background)` | `var(--foreground)` / `var(--background)` | `var(--background)` | `var(--background)` |
 | `warning-foreground` | 警告填充上的字与图标（缺省取 `foreground` / `background` 中与填充对比更高者，都够不到 4.5 才用白或黑） | `oklch(0 0 0)` / `var(--background)` | `var(--background)` | `var(--background)` | `var(--background)` | `var(--background)` |
-| `chart-1` | 图表第 1 系列（缺省 `brand`） | `oklch(0.75073 0.18465 126.794)` / `oklch(0.90469 0.16668 124.297)` | `oklch(0.646 0.222 41.116)` / `oklch(0.488 0.243 264.376)` | `oklch(0.60276 0.21771 257.424)` / `oklch(0.62425 0.20558 255.486)` | `var(--primary)` | `var(--primary)` |
-| `chart-2` | 图表第 2 系列（缺省 `info`） | `oklch(0.35944 0.01112 264.426)` / `oklch(0.92503 0.00418 271.367)` | `oklch(0.6 0.118 184.704)` / `oklch(0.696 0.17 162.48)` | `oklch(0.73032 0.19438 147.444)` / `oklch(0.75555 0.20825 146.984)` | `oklch(0.49039 0.06053 358.445)` / `oklch(0.8367 0.06656 359.427)` | `var(--success)` |
-| `chart-3` | 图表第 3 系列（缺省 `success`） | `oklch(0.60539 0.01485 262.354)` / `oklch(0.71149 0.01246 264.489)` | `oklch(0.398 0.07 227.392)` / `oklch(0.769 0.188 70.08)` | `oklch(0.76524 0.17521 62.574)` / `oklch(0.78237 0.17106 67.223)` | `var(--success)` | `var(--warning)` |
-| `chart-4` | 图表第 4 系列（缺省 `warning`） | `oklch(0.78155 0.01087 261.785)` / `oklch(0.53054 0.01343 264.454)` | `oklch(0.828 0.189 84.429)` / `oklch(0.627 0.265 303.9)` | `oklch(0.61489 0.21292 312.411)` / `oklch(0.65605 0.22741 312.416)` | `var(--warning)` | `var(--destructive)` |
-| `chart-5` | 图表第 5 系列（缺省 `destructive`） | `oklch(0.90374 0.00421 271.366)` / `oklch(0.39359 0.01086 264.443)` | `oklch(0.769 0.188 70.08)` / `oklch(0.645 0.246 16.439)` | `oklch(0.65421 0.23214 28.659)` / `oklch(0.6633 0.22361 28.292)` | `var(--info)` | `var(--input)` |
+| `chart-1` | 图表第 1 系列（缺省 `primary`） | `var(--primary)` | `var(--primary)` | `var(--primary)` | `var(--primary)` | `var(--primary)` |
+| `chart-2` | 图表第 2 系列（缺省 `info`） | `var(--info)` | `var(--info)` | `var(--info)` | `var(--info)` | `var(--info)` |
+| `chart-3` | 图表第 3 系列（缺省 `success`） | `var(--success)` | `var(--success)` | `var(--success)` | `var(--success)` | `var(--success)` |
+| `chart-4` | 图表第 4 系列（缺省 `warning`） | `var(--warning)` | `var(--warning)` | `var(--warning)` | `var(--warning)` | `var(--warning)` |
+| `chart-5` | 图表第 5 系列（缺省 `destructive`） | `var(--destructive)` | `var(--destructive)` | `var(--destructive)` | `var(--destructive)` | `var(--destructive)` |
 | `scrim` | 模态与抽屉背后的遮罩 | `oklch(0 0 0 / 0.45)` | `oklch(0 0 0 / 0.5)` | `oklch(0 0 0 / 0.4)` | `oklch(0 0 0 / 0.32)` | `oklch(0 0 0 / 0.302)` |
 | `media` | 照片与媒体的底，不随外观翻转 | `oklch(0.1869 0.0151 266.766)` | `oklch(0.1869 0.0151 266.766)` | `oklch(0.1869 0.0151 266.766)` | `oklch(0.1869 0.0151 266.766)` | `oklch(0.1869 0.0151 266.766)` |
 | `on-media` | 媒体面上的浅色字，不随外观翻转 | `oklch(1 0 0)` | `oklch(1 0 0)` | `oklch(1 0 0)` | `oklch(1 0 0)` | `oklch(1 0 0)` |
@@ -131,7 +130,7 @@
 | `feedback.press.surface.shadow` | 按下表面的投影 | `inset` | — | — | `sm` | — |
 | `feedback.press.surface.background` | 按下表面的底 | `muted` / `line` | `border` / `oklch(0.34846 0 0)` | `foreground/16` / `foreground/20` | `oklch(0.96728 0.01181 313.217)` / `oklch(0.22652 0.00999 303.714)` | `oklch(0.98211 0 0 / 0.302)` / `oklch(1 0 0 / 0.031)` |
 | `feedback.press.surface.border` | 按下表面的边 | `input` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
-| `feedback.press.accent.opacity` | 强调面按下时的不透明度 | 0.88 | 0.88 | 0.72 | 1 | 1 |
+| `feedback.press.primary.opacity` | 主色面按下时的不透明度 | 0.88 | 0.88 | 0.72 | 1 | 1 |
 | `feedback.selected.faceOpacity` | 选中的填充控件自身面的不透明度 | 0.88 | 0.88 | 0.88 | 0.88 | 0.88 |
 | `feedback.selected.destructiveTint` | 选中的破坏性控件蒙色浓度 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 |
 | `feedback.focus.style` | 焦点环画法：halo / outline / double | `halo` | `halo` | `halo` | `outline` | `double` |
@@ -152,8 +151,8 @@
 | `feedback.press.surface.elevation` | 按下表面的平台阴影高度（dp） | — | — | — | 1 | — |
 | `feedback.hover.surface.borderBottom` | 悬停表面的下边 | — | — | — | — | `oklch(0 0 0 / 0.161)` |
 | `feedback.hover.surface.borderTop` | 悬停表面的上边 | — | — | — | — | `oklch(1 0 0 / 0.094)` |
-| `feedback.press.accent.background` | 强调面按下时换的底色 | — | — | — | — | `{"light":"oklch(0.5773 0.13223 250.006)","dark":"oklch(0.70029 0.10192 230.522)"}` |
-| `feedback.press.accent.foreground` | 强调面按下时换的前景色 | — | — | — | — | `{"light":"oklch(0.87245 0.03754 247.003)","dark":"oklch(0.42706 0.05878 229.834)"}` |
+| `feedback.press.primary.background` | 主色面按下时换的底色 | — | — | — | — | `{"light":"oklch(0.5773 0.13223 250.006)","dark":"oklch(0.70029 0.10192 230.522)"}` |
+| `feedback.press.primary.foreground` | 主色面按下时换的前景色 | — | — | — | — | `{"light":"oklch(0.87245 0.03754 247.003)","dark":"oklch(0.42706 0.05878 229.834)"}` |
 
 ## 6 motion
 
@@ -233,7 +232,7 @@
 | `surfaces.primary.background` | 主色填充面（含进度与选中填充）的底 | `primary` | `primary` | `primary` | `primary` | `primary` |
 | `surfaces.primary.foreground` | 主色填充面（含进度与选中填充）的前景色 | `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` | `primary-foreground` |
 | `surfaces.primary.shadow` | 主色填充面（含进度与选中填充）的投影 | `edgeAccent` | — | — | — | — |
-| `surfaces.primary.gradient` | 主色填充面（含进度与选中填充）的渐变 | `linear-gradient(180deg, oklch(0.93 0.14 124) 0%, {primary} 100%)` / `linear-gradient(180deg, oklch(0.92 0.14 124) 0%, {primary} 100%)` | — | — | — | — |
+| `surfaces.primary.gradient` | 主色填充面（含进度与选中填充）的渐变 | `linear-gradient(180deg, oklch(0.569 0.15368 133.676) 0%, {primary} 100%)` / `linear-gradient(180deg, oklch(0.937 0.16668 124.297) 0%, {primary} 100%)` | — | — | — | — |
 | `surfaces.primary.border` | 主色填充面（含进度与选中填充）的边 | `color-mix(in srgb, {primary} 78%, oklch(0 0 0))` / `color-mix(in srgb, {primary} 45%, oklch(0 0 0))` | `transparent` | `transparent` | `transparent` | `oklch(0.52768 0.14982 252.341)` / `oklch(0.81732 0.11439 230)` |
 | `surfaces.raised.material` | 凸起控件面的材质 | — | — | `{"preset":"vibrancy/thin","sheen":[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.55)"}]}` / `{"preset":"vibrancy/thin","sheen":[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.16)"}]}` | — | — |
 | `surfaces.overlay.material` | 菜单与浮层面的材质 | — | — | `{"preset":"vibrancy/regular","sheen":[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.55)"}]}` / `{"preset":"vibrancy/regular","sheen":[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.16)"}]}` | — | `{"preset":"fluent-acrylic/regular","backdrop":{"blur":30,"saturate":1.25},"fallbackOpacity":0.85,"grain":{"amount":0.04},"sheen":[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.6)"}]}` / `{"preset":"fluent-acrylic/regular","backdrop":{"blur":30,"saturate":1.25},"fallbackOpacity":0.85,"grain":{"amount":0.04},"sheen":[{"y":1,"blur":0,"color":"oklch(1 0 0 / 0.09)"}]}` |
@@ -296,7 +295,7 @@
 | `controls.field.edge.bottom` | 输入框底边颜色 | `input` | `input` | `border` / `input` | `muted-foreground` | `input` |
 | `controls.field.focus.line` | 输入框获焦时是否加粗底线 | false | false | false | true | true |
 | `controls.field.focus.width` | 输入框获焦线宽 | 3 | 3 | 3 | 2 | 2 |
-| `controls.field.focus.color` | 输入框获焦高亮角色 | `brand` | `ring` | `ring` | `brand` | `brand` |
+| `controls.field.focus.color` | 输入框获焦高亮角色 | `primary` | `ring` | `ring` | `primary` | `primary` |
 | `controls.field.focus.face` | 输入框获焦时底色；none 沿用静止底色 | `none` | `none` | `none` | `none` | `oklch(1 0 0)` / `oklch(0.235 0 0 / 0.702)` |
 | `controls.choice.size` | 选择控件命中或视觉方框外尺寸 | 16 / 22 | 16 / 22 | 16 / 22 | 20 / 24 | 20 / 24 |
 | `controls.choice.box` | 选择控件框体尺寸 | 16 / 20 | 16 / 20 | 16 / 20 | 18 / 22 | 20 / 24 |
@@ -341,9 +340,9 @@
 | `controls.progress.height` | 进度条高度 | 6 | 6 | 8 | 4 | 3 |
 | `controls.spinner.trackOpacity` | 环形加载器底环透明度 | 0.25 | 0.25 | 0 | 0 | 0 |
 | `controls.popup.corner` | 弹出层圆角策略 | `container` | `control` | `container` | `control` | `container` |
-| `controls.list.item.highlight` | 列表选中/聚焦项高亮底色 | `tint(brand)` | `accent` | `tint(brand)` | `accent` | `oklch(0 0 0 / 0.035)` / `oklch(1 0 0 / 0.059)` |
+| `controls.list.item.highlight` | 列表选中/聚焦项高亮底色 | `tint(primary)` | `accent` | `tint(primary)` | `accent` | `oklch(0 0 0 / 0.035)` / `oklch(1 0 0 / 0.059)` |
 | `controls.list.item.hover` | 列表行指针悬停底色 | `accent` | `accent` | `accent` | `accent` | `oklch(0 0 0 / 0.035)` / `oklch(1 0 0 / 0.059)` |
-| `controls.list.item.edge` | 列表高亮项描边色 | `brand/30` | `none` | `none` | `none` | `none` |
+| `controls.list.item.edge` | 列表高亮项描边色 | `primary/30` | `none` | `none` | `none` | `none` |
 | `controls.tabs.track.face` | 标签栏轨道底色 | `surface(inset)` | `muted` | `oklch(0.56919 0.01523 285.906 / 0.12)` / `oklch(0.56919 0.01523 285.906 / 0.24)` | `none` | `surface(inset)` |
 | `controls.tabs.track.edge.color` | 标签栏轨道边色 | `border` | `none` | `none` | `border` | `line` |
 | `controls.tabs.track.edge.width` | 标签栏轨道边宽 | 1 | 1 | 1 | 1 | 1 |

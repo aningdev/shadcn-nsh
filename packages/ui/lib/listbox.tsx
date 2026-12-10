@@ -266,7 +266,7 @@ export function OptionRow(props: {
         class="group-selected:opacity-100 opacity-0"
         style={{ width: 16, alignItems: "center" }}
       >
-        <Icon icon={Check} size={14} tint={colors.brand} />
+        <Icon icon={Check} size={14} tint={colors.primary} />
       </View>
     </View>
   );
