@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- **A menu's phone sheet is the modal surface, and its groups divide with the theme's line.** The sheet at the bottom of a phone now draws the `modal` surface — its edge and shadow, and the theme's blur where the surface has one — instead of a flat card fill. Dividers between menu groups are the theme's divider line at its hairline, the same line a `Separator` draws, instead of an inset groove that read as a shadow.
 - **A Command row highlights as a Select or Combobox option does.** A highlighted palette row now draws the theme's `list.item.edge` around its tint (NSH Gallery, Solid Glass), where it used to show the tint alone, and it no longer keeps a separate hover fill: the pointer moves the highlight, as it does in a list.
 - **A button group's seams are one line in every theme.** A `ButtonGroupSeparator` drew beside the edge the button before it keeps, so a seam with a separator was two lines in most themes (shadcn's outline, Material, WinUI, Solid Glass, NSH Gallery). It now lies over that edge. Joined buttons also drop their own shadow in a row as they already did in a column, so a raised theme (Solid Glass) no longer draws a shade under each seam.
 

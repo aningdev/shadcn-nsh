@@ -26,3 +26,15 @@ test("a touch sheet keeps its rows above the home indicator by the inset", async
   // With one, the rows move up by its inset and no more.
   expect(withInset - noInset).toBe(34);
 });
+
+// The sheet's face is the modal surface, edge and shadow included. `app.viewStyle` does not report
+// an edge or a shadow, so this reads the face under Material, whose modal face is darker than a
+// card; the screenshot run checks what it draws.
+test("a touch sheet wears the modal surface, not a plain card", async () => {
+  const app = await open("./menu-sheet.fixture.tsx", { ...WINDOW, safeArea: { bottom: 0 } });
+  await app.press("id:sheet-trigger");
+  await app.waitFor("text:Sheet item");
+  expect(app.viewStyle("role:menu")?.backgroundColor).toBe(
+    app.viewStyle("id:modal-face")?.backgroundColor,
+  );
+});
