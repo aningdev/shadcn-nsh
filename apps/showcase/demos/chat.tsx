@@ -737,7 +737,7 @@ export function ChatDemo() {
     >
       <Appear>
         <View style={{ alignItems: "center", gap: 12 }}>
-          <IconTile icon={Sparkles} tint={colors.brand} size={56} />
+          <IconTile icon={Sparkles} tint={colors.primary} size={56} />
           <Text style={{ fontSize: 22, fontWeight: "600", color: colors.foreground }}>
             How can I help?
           </Text>
@@ -826,7 +826,7 @@ export function ChatDemo() {
                         borderColor: colors.border,
                       }}
                     >
-                      <Icon icon={f().icon} size={18} tint={colors.brand} />
+                      <Icon icon={f().icon} size={18} tint={colors.primary} />
                       <Text style={{ fontSize: 14, fontWeight: "600", color: colors.foreground }}>
                         {s.chip}
                       </Text>
@@ -918,7 +918,7 @@ export function ChatDemo() {
                         width: 10,
                         height: 10,
                         borderRadius: 5,
-                        backgroundColor: colors.brand,
+                        backgroundColor: colors.primary,
                         borderWidth: 2,
                         borderColor: colors.background,
                       }}
@@ -1062,7 +1062,7 @@ export function ChatDemo() {
                         <Glyph
                           name={row().glyph}
                           size={16}
-                          tint={i() < 2 ? colors.brand : colors.mutedForeground}
+                          tint={i() < 2 ? colors.primary : colors.mutedForeground}
                         />
                         <Text style={{ flex: 1, fontSize: 15, color: colors.foreground }}>
                           {row().label}

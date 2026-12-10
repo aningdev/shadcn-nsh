@@ -352,9 +352,9 @@ export function SubmenuBack(props: Omit<ViewProps, "children"> & { label: string
       activeStyle={[look.activeStyle, props.activeStyle ?? null]}
       style={[look.style, props.style ?? null]}
     >
-      <Icon icon={ChevronLeft} size={14} tint={colors.brand} />
+      <Icon icon={ChevronLeft} size={14} tint={colors.primary} />
       <Text
-        class={joinClass("text-brand", weightClass(font.weight("title")))}
+        class={joinClass("text-primary", weightClass(font.weight("title")))}
         style={{ fontSize: menuItemSize.font }}
       >
         {props.label}
@@ -487,7 +487,7 @@ export function MenuItem(props: MenuItemProps) {
           <MenuMark
             kind={props.role === "menuitemradio" ? "dot" : "check"}
             size={menuItemSize.icon}
-            tint={colors.brand}
+            tint={colors.primary}
           />
         ) : undefined)
       }

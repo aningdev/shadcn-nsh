@@ -181,7 +181,7 @@ function App() {
         </DemoSection>
         <DemoSection title="Badges">
           <Badge>neutral</Badge>
-          <Badge tone="accent">accent</Badge>
+          <Badge tone="primary">accent</Badge>
           <Badge tone="info">info</Badge>
           <Badge tone="warning">warn</Badge>
           <Badge tone="destructive">danger</Badge>

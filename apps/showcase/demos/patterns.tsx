@@ -108,7 +108,7 @@ const presets = [
   { value: "linear", label: "Linear" },
 ] as const;
 
-const tileTones: Tone[] = ["accent", "info", "warning", "success", "destructive"];
+const tileTones: Tone[] = ["primary", "info", "warning", "success", "destructive"];
 
 const behaviors = [
   { value: "padding", label: "padding" },
@@ -240,7 +240,7 @@ function PressableSheet() {
         <SheetContent side="bottom" popupStyle={{ gap: 16 }}>
           <View style={{ gap: 8 }}>
             <View style={{ flexDirection: "row" }}>
-              <Badge tone="accent">Sheet</Badge>
+              <Badge tone="primary">Sheet</Badge>
             </View>
             <Text
               style={{
@@ -355,7 +355,7 @@ function Accessory() {
     <Card
       title="Input accessory"
       subtitle="A bar over the iOS keyboard"
-      right={<Badge tone="accent">nsh/mobile</Badge>}
+      right={<Badge tone="primary">nsh/mobile</Badge>}
     >
       <Input
         ref={(node) => input.set(node)}
@@ -503,7 +503,7 @@ function ModalOptions() {
             }}
           >
             <View style={{ flexDirection: "row", paddingTop: 8 }}>
-              <Badge tone="accent">{translucent() ? "translucent" : "opaque bar"}</Badge>
+              <Badge tone="primary">{translucent() ? "translucent" : "opaque bar"}</Badge>
             </View>
             <DialogTitle style={{ fontSize: 28, fontWeight: "700", letterSpacing: -0.5 }}>
               A dialog
@@ -548,7 +548,7 @@ function PlatformInfo() {
     <Card
       title="Platform"
       subtitle="platform, pixelRatio, announce"
-      right={<Badge tone="accent">{platform.os}</Badge>}
+      right={<Badge tone="primary">{platform.os}</Badge>}
     >
       <View>
         <Each of={rows()}>
@@ -570,7 +570,7 @@ function PlatformInfo() {
           )}
         </Each>
       </View>
-      <View style={{ height: hairline(), backgroundColor: colors.brand }} />
+      <View style={{ height: hairline(), backgroundColor: colors.primary }} />
       <CaptionRow
         label="The line above is one device pixel tall"
         note={`${hairline().toFixed(3)} pt`}

@@ -55,8 +55,8 @@ describe("shadowedTokens", () => {
 
   test("a shade names no token: only the top-level name is compared", () => {
     expect(
-      shadowedTokens(["brand", "primary"], { brand: { 500: "#f00" }, primary500: "#0f0" }),
-    ).toEqual(["brand"]);
+      shadowedTokens(["primary", "primary"], { primary: { 500: "#f00" }, primary500: "#0f0" }),
+    ).toEqual(["primary"]);
   });
 
   test("a colors value that is no object shadows nothing", () => {

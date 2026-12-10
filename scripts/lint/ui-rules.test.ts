@@ -398,7 +398,7 @@ describe("exported docs", () => {
       [2, "Button"],
     ]);
     expect(
-      docs(`/** A caret. */\n// its corner is fixed geometry\nexport const CARET = "bg-brand";`),
+      docs(`/** A caret. */\n// its corner is fixed geometry\nexport const CARET = "bg-primary";`),
     ).toEqual([[3, "CARET"]]);
   });
 

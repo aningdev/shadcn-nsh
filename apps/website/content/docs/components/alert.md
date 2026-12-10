@@ -133,6 +133,6 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `Ale
 
 `variant="destructive"` puts the title and the note in the danger tone, the note at nine tenths of it; the icon is the app's own and keeps the tint it is given. The parts under the root wear the variant without being told. Write the icon first: it takes the leading column, and the text keeps a 12-point gutter even when there is no icon. `ALERT_ICON` is the size an icon is drawn at, 16 points; the terminal draws no icons and the notice is its text.
 
-The notice is one selection: a drag or Select All takes its title and its note together, in the theme's brand tint. An icon is drawn, not written, and stays out of it; `selectable={false}` leaves the texts to the platform, for a notice inside a row that is itself a control.
+The notice is one selection: a drag or Select All takes its title and its note together, in the theme's primary tint. An icon is drawn, not written, and stays out of it; `selectable={false}` leaves the texts to the platform, for a notice inside a row that is itself a control.
 
 `AlertDescription` is a frame, not a sentence: a string is drawn in the note's type and ink, and anything else is laid out as given, carrying its own ink.

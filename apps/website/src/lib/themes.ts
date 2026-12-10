@@ -191,8 +191,8 @@ function tokensOf(spec: ThemeSpec, role: SurfaceRole): string[] {
     if (Array.isArray(value)) return value.forEach(visit);
     if (value === null || typeof value !== "object") return;
     for (const [key, entry] of Object.entries(value)) {
-      // `{surface: "primary"}` is a reference to a surface, not to the accent role; `{tint: "brand"}`
-      // is the brand role at its tint alpha.
+      // `{surface: "primary"}` is a reference to a surface, not to the `primary` role; `{tint: "primary"}`
+      // is the role at its tint alpha.
       if (key === "surface") continue;
       if (key === "tint" && typeof entry === "string") add(entry);
       else visit(entry);
@@ -296,11 +296,11 @@ export function surfaceSampleCss(): string {
     };
     const glassGround = (scheme: Mode) => {
       const vars = varsOf(theme.theme, scheme);
-      const brand = filled(vars.brand ?? vars.primary ?? "transparent", vars);
-      const info = filled(vars.info ?? brand, vars);
-      const warn = filled(vars.warning ?? brand, vars);
+      const primary = filled(vars.primary ?? "transparent", vars);
+      const info = filled(vars.info ?? primary, vars);
+      const warn = filled(vars.warning ?? primary, vars);
       const ok = filled(vars.success ?? info, vars);
-      return `background-image:linear-gradient(135deg,${brand} 0%,${info} 38%,${ok} 68%,${warn} 100%);`;
+      return `background-image:linear-gradient(135deg,${primary} 0%,${info} 38%,${ok} 68%,${warn} 100%);`;
     };
     rules.push(`[data-ground="${palette.id}"]{${ground("light")}}`);
     rules.push(`html.dark [data-ground="${palette.id}"]{${ground("dark")}}`);
@@ -359,9 +359,9 @@ const SITE_PALETTE: PaletteId = "shadcn";
 /**
  * The stylesheet that draws the site: the Fumadocs colours (`--color-fd-<name>`) from the shadcn
  * theme's own roles, `.dark` from the dark ones. A Fumadocs colour of the same name as a role is
- * that role; Fumadocs' `primary` is ink where the theme's is a fill (the default theme's is a pale
- * citrus no text could be on a light page), so it is the theme's `brand`, and what sits on it is the
- * page's background. Fumadocs' `card-`, `popover-`, `secondary-` and `accent-foreground` are not
+ * that role; Fumadocs' `primary` is ink and the site's theme draws it in ink already (near-black on
+ * paper, near-white in the dark), so the role carries it as it stands. Fumadocs' `card-`,
+ * `popover-`, `secondary-` and `accent-foreground` are not
  * written: a theme keeps one ink role, so those names keep Fumadocs' own default, which is that ink.
  * The demo theme switch does not reach the site: it changes the demos only.
  */
@@ -372,9 +372,6 @@ export function sitePaletteCss(): string {
     const lines = Object.entries(file.cssVars[scheme]).map(
       ([name, value]) => `--color-fd-${name}:${filled(value, vars)};`,
     );
-    if (vars.brand) lines.push(`--color-fd-primary:${filled(vars.brand, vars)};`);
-    if (vars.background)
-      lines.push(`--color-fd-primary-foreground:${filled(vars.background, vars)};`);
     return `${selector},${selector} #nd-sidebar{${lines.join("")}}`;
   };
   return block("light", "html") + block("dark", "html.dark");

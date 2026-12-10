@@ -51,7 +51,12 @@ const roles: [string, string, number, string][] = [
   ["info-foreground", "info", TEXT, "a status ink on its fill"],
   ["success-foreground", "success", TEXT, "a status ink on its fill"],
   ["warning-foreground", "warning", TEXT, "a status ink on its fill"],
-  ["brand", "background", TEXT, "a text role on its surface"],
+  // `primary` is the one emphasis key: a fill, and the ink for links, indicators and selected
+  // marks. As ink it has to read as text on every ground a component lays it on; the mark floor
+  // (3:1, WCAG 1.4.11) is the same check one step down, so it needs no rows of its own.
+  ["primary", "background", TEXT, "the emphasis ink on the page"],
+  ["primary", "card", TEXT, "the emphasis ink on a card"],
+  ["primary", "popover", TEXT, "the emphasis ink on a popover"],
   ["on-media", "media", TEXT, "a text role on its surface"],
   ["ring", "background", NON_TEXT, "the focus ring on the page"],
   ["ring", "card", NON_TEXT, "the focus ring on a card"],
@@ -239,27 +244,27 @@ export function themePairs(entry: AppTheme, mode: Mode): Result[] {
     });
   }
 
-  // Also check pressed accent text contrast when a theme overrides press.accent fill/ink.
-  const pressedAcc = entry.spec.feedback.press.accent;
-  if (pressedAcc.background && pressedAcc.foreground) {
+  // Also check pressed primary text contrast when a theme overrides press.primary fill/ink.
+  const pressedPrimary = entry.spec.feedback.press.primary;
+  if (pressedPrimary.background && pressedPrimary.foreground) {
     const pBgExpr =
-      typeof pressedAcc.background === "object" && "light" in pressedAcc.background
-        ? pressedAcc.background[mode]
-        : (pressedAcc.background as ColorExpr);
+      typeof pressedPrimary.background === "object" && "light" in pressedPrimary.background
+        ? pressedPrimary.background[mode]
+        : (pressedPrimary.background as ColorExpr);
     const pFgExpr =
-      typeof pressedAcc.foreground === "object" && "light" in pressedAcc.foreground
-        ? pressedAcc.foreground[mode]
-        : (pressedAcc.foreground as ColorExpr);
+      typeof pressedPrimary.foreground === "object" && "light" in pressedPrimary.foreground
+        ? pressedPrimary.foreground[mode]
+        : (pressedPrimary.foreground as ColorExpr);
     const fillRgb = resolveExprColor(pBgExpr, entry, mode, vars);
     const inkRgb = resolveExprColor(pFgExpr, entry, mode, vars);
     if (fillRgb && inkRgb) {
       const back = parseColor(over(css(fillRgb), css(page)));
       const ratio = ratioOn(inkRgb, back);
       results.push({
-        fg: "feedback.press.accent.foreground",
-        bg: "feedback.press.accent.background",
+        fg: "feedback.press.primary.foreground",
+        bg: "feedback.press.primary.background",
         required: TEXT,
-        why: "text on accent, pressed",
+        why: "text on primary, pressed",
         theme: entry.id,
         mode,
         ratio,

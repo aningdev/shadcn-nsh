@@ -188,7 +188,7 @@ function Faq(props: { log: (text: string) => void }) {
   return (
     <DemoCard title="FAQ" subtitle="One open at a time; gift wrap comes later" style={{ gap: 10 }}>
       <View style={{ flexDirection: "row" }}>
-        <Badge tone={open().length ? "accent" : "neutral"}>
+        <Badge tone={open().length ? "primary" : "neutral"}>
           {open().length ? "1 open" : "All closed"}
         </Badge>
       </View>

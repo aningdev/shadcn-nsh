@@ -263,7 +263,7 @@ export function DatePickerDemo() {
     justifyContent: "center" as const,
     ...rounded(shape.control),
     borderWidth: 1,
-    borderColor: on ? colors.brand : colors.border,
+    borderColor: on ? colors.primary : colors.border,
     backgroundColor: on ? colors.primary : colors.secondary,
     boxShadow: on ? "none" : surface("raised").style.boxShadow,
   });
@@ -354,7 +354,7 @@ export function DatePickerDemo() {
         title="Booking"
         subtitle="Nights and price follow the dates"
         right={
-          <Badge tone={nights() ? "accent" : "neutral"}>
+          <Badge tone={nights() ? "primary" : "neutral"}>
             {nights() ? `${nights()} ${nights() === 1 ? "night" : "nights"}` : "No dates"}
           </Badge>
         }

@@ -160,7 +160,7 @@ heading at `accessibilityLevel` 2 unless you pass `role` or `accessibilityLevel`
 
 <!-- /api -->
 
-A card's header — its title and its description — is one selection in the theme's brand tint; its
+A card's header — its title and its description — is one selection in the theme's primary tint; its
 action is chrome and stays out of a copy. It is a grid of two columns — title over description in
 the first, the action at the trailing edge of the first row — whichever order the three are written
 in; `selectable={false}` leaves those two texts to the platform, as a card that is itself a control

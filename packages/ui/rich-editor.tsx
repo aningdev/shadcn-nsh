@@ -91,7 +91,7 @@ export type {
  * paragraphs, tight large headings, a quiet quote, code on the muted fill,
  * indented lists, task checkboxes filled with the primary once checked,
  * table cell selections, grips, resize handles and drop indicators, and
- * brand-colored links. NSH's editor draws nothing of its own.
+ * primary-colored links. NSH's editor draws nothing of its own.
  */
 const richEditorClasses: RichEditorClasses = {
   content: "gap-3 px-6 py-5",
@@ -122,7 +122,7 @@ const richEditorClasses: RichEditorClasses = {
     bold: "font-bold",
     italic: "italic",
     code: "font-mono text-sm bg-muted rounded-(--radius-md) px-1",
-    link: "text-brand underline",
+    link: "text-primary underline",
     strike: "line-through",
   },
 };

@@ -333,7 +333,7 @@ function LargePage() {
                   detail={book.author}
                   trailing={
                     <If when={selected() === book.title}>
-                      <Icon icon={Check} size={16} tint={colors.brand} />
+                      <Icon icon={Check} size={16} tint={colors.primary} />
                     </If>
                   }
                   onPress={() => selected.set(book.title)}

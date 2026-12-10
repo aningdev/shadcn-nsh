@@ -19,8 +19,8 @@ const readJson = (rel: string) => JSON.parse(readText(rel));
 
 describe("schema & compilation", () => {
   test("compiles shared theme keys and writes default fonts", () => {
-    expect(Object.keys(nshGallery.theme.cssVars.light)).toHaveLength(32);
-    expect(Object.keys(nshGallery.theme.cssVars.dark)).toHaveLength(32);
+    expect(Object.keys(nshGallery.theme.cssVars.light)).toHaveLength(31);
+    expect(Object.keys(nshGallery.theme.cssVars.dark)).toHaveLength(31);
     expect(nshGallery.theme.cssVars.theme["font-sans"]).toBe("system-ui");
     expect(nshGallery.theme.cssVars.theme["font-mono"]).toBe("monospace");
     expect(nshGallery.theme.cssVars.theme.radius).toBe(nshGallery.theme.cssVars.theme["radius-md"]);
@@ -44,9 +44,8 @@ describe("schema & compilation", () => {
     expect(custom.theme.cssVars.theme["font-mono"]).toBe("JetBrains Mono, monospace");
   });
 
-  test("palette override resets omitted brand/tints/chart instead of inheriting base citrus colors", () => {
-    expect(shadcn.spec.tokens.light.brand).toBeUndefined();
-    expect(shadcn.theme.cssVars.light.brand).toBe("var(--primary)");
+  test("a palette override replaces the parent palette and does not inherit its tints", () => {
+    expect(shadcn.theme.cssVars.light.primary).toBe("oklch(0.205 0 0)");
     expect(shadcn.spec.tokens.tints).toBeUndefined();
 
     const custom = defineTheme({
@@ -54,13 +53,12 @@ describe("schema & compilation", () => {
       label: "Palette Fixture",
       extends: nshGallery.spec,
       tokens: {
-        light: { ...shadcn.spec.tokens.light, brand: undefined },
-        dark: { ...shadcn.spec.tokens.dark, brand: undefined },
+        light: shadcn.spec.tokens.light,
+        dark: shadcn.spec.tokens.dark,
       },
     });
-    expect(custom.theme.cssVars.light.brand).toBe("var(--primary)");
+    expect(custom.spec.tokens.light.foreground).toBe("oklch(0.145 0 0)");
     expect(custom.spec.tokens.tints).toBeUndefined();
-    expect(custom.spec.tokens.chart).toBeUndefined();
   });
 
   test("preserves scalar fields in controls patches that declare `color`", () => {

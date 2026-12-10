@@ -253,7 +253,7 @@ function FilterSheet(props: {
               onClose={() => open.set(false)}
               right={
                 <If when={active(draft()).length > 0}>
-                  <Badge tone="accent">{`${active(draft()).length}`}</Badge>
+                  <Badge tone="primary">{`${active(draft()).length}`}</Badge>
                 </If>
               }
             />
@@ -329,7 +329,7 @@ function FilterSheet(props: {
       </View>
       <If when={active(applied()).length > 0}>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-          <Each of={active(applied())}>{(label) => <Badge tone="accent">{label()}</Badge>}</Each>
+          <Each of={active(applied())}>{(label) => <Badge tone="primary">{label()}</Badge>}</Each>
         </View>
       </If>
     </DemoCard>

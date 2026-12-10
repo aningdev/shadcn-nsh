@@ -91,7 +91,7 @@ Sheet
 ```
 
 ```tsx
-<SheetContent bodyClass="bg-muted text-brand">…</SheetContent>
+<SheetContent bodyClass="bg-muted text-primary">…</SheetContent>
 ```
 
 ```tsx

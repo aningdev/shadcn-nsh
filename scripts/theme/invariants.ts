@@ -402,8 +402,8 @@ export function validateThemeInvariants(entry: AppTheme): string[] {
   if (spec.feedback.press.follow < 0 || spec.feedback.press.follow > 24) {
     fail(`feedback.press.follow=${spec.feedback.press.follow} must be in [0, 24]`);
   }
-  if (spec.feedback.press.accent.opacity <= 0 || spec.feedback.press.accent.opacity > 1) {
-    fail(`feedback.press.accent.opacity=${spec.feedback.press.accent.opacity} must be in (0, 1]`);
+  if (spec.feedback.press.primary.opacity <= 0 || spec.feedback.press.primary.opacity > 1) {
+    fail(`feedback.press.primary.opacity=${spec.feedback.press.primary.opacity} must be in (0, 1]`);
   }
   if (
     spec.feedback.disabled.contentOpacity < 0.25 ||

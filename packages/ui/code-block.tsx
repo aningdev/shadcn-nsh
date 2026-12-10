@@ -237,7 +237,7 @@ export function CodeBlockCopyButton(props: CodeBlockCopyButtonProps) {
         size={glyph.size}
         tint={
           copied()
-            ? colors.brand
+            ? colors.primary
             : block.variant === "destructive"
               ? colors.destructive
               : glyph.tint

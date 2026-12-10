@@ -17,7 +17,6 @@ colors:
     primary-foreground: "#ffffff"
     secondary: "#fbfbfb"
     accent: "#eaeaea"
-    brand: "#003e92"
     border: "#e5e5e5"
     line: "#dbdbdb"
     input: "#868686"
@@ -35,10 +34,10 @@ colors:
     success-foreground: "#f3f3f3"
     warning-foreground: "#f3f3f3"
     chart-1: "#005fb8"
-    chart-2: "#0f7b0f"
-    chart-3: "#9d5d00"
-    chart-4: "#c42b1c"
-    chart-5: "#868686"
+    chart-2: "#005fb8"
+    chart-3: "#0f7b0f"
+    chart-4: "#9d5d00"
+    chart-5: "#c42b1c"
   dark:
     background: "#202020"
     card: "#2b2b2b"
@@ -50,7 +49,6 @@ colors:
     primary-foreground: "#000000"
     secondary: "#2d2d2d"
     accent: "#323232"
-    brand: "#99ebff"
     border: "#303030"
     line: "#3d3d3d"
     input: "#9a9a9a"
@@ -68,10 +66,10 @@ colors:
     success-foreground: "#202020"
     warning-foreground: "#202020"
     chart-1: "#60cdff"
-    chart-2: "#6ccb5f"
-    chart-3: "#fce100"
-    chart-4: "#ff99a4"
-    chart-5: "#9a9a9a"
+    chart-2: "#60cdff"
+    chart-3: "#6ccb5f"
+    chart-4: "#fce100"
+    chart-5: "#ff99a4"
 typography:
   caption:
     fontSize: 11px
@@ -220,7 +218,6 @@ Windows 11 WinUI 3: crisp 4px control corners, bevel elevation strokes, layered 
 - **`primary-foreground`**: light `#ffffff`, dark `#000000`
 - **`secondary`**: light `#fbfbfb`, dark `#2d2d2d`
 - **`accent`**: light `#eaeaea`, dark `#323232`
-- **`brand`**: light `#003e92`, dark `#99ebff`
 - **`border`**: light `#e5e5e5`, dark `#303030`
 - **`line`**: light `#dbdbdb`, dark `#3d3d3d`
 - **`input`**: light `#868686`, dark `#9a9a9a`
@@ -238,10 +235,10 @@ Windows 11 WinUI 3: crisp 4px control corners, bevel elevation strokes, layered 
 - **`success-foreground`**: light `#f3f3f3`, dark `#202020`
 - **`warning-foreground`**: light `#f3f3f3`, dark `#202020`
 - **`chart-1`**: light `#005fb8`, dark `#60cdff`
-- **`chart-2`**: light `#0f7b0f`, dark `#6ccb5f`
-- **`chart-3`**: light `#9d5d00`, dark `#fce100`
-- **`chart-4`**: light `#c42b1c`, dark `#ff99a4`
-- **`chart-5`**: light `#868686`, dark `#9a9a9a`
+- **`chart-2`**: light `#005fb8`, dark `#60cdff`
+- **`chart-3`**: light `#0f7b0f`, dark `#6ccb5f`
+- **`chart-4`**: light `#9d5d00`, dark `#fce100`
+- **`chart-5`**: light `#c42b1c`, dark `#ff99a4`
 
 ## Typography
 

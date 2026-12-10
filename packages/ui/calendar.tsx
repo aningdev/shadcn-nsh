@@ -110,7 +110,7 @@ export function Calendar(props: CalendarProps) {
  * the pointer, at half opacity while they take no press; the month and
  * year toggles (or each month's title, with `months` over one) read
  * "November 2026" centered between them, the open view's toggle in the
- * brand color; the weekdays are two letters in the muted color. A day is a
+ * primary color; the weekdays are two letters in the muted color. A day is a
  * square of a cell in the theme's grid-cell corner (`choice.cell`, a disc
  * where it is `"full"`): the quiet fill (shadcn's
  * `accent`) under the pointer and for today, `primary` with its foreground
@@ -119,7 +119,7 @@ export function Calendar(props: CalendarProps) {
  * round at the weeks' ends, the same band from a half range's start to the
  * day under the pointer or the keyboard while its end is chosen
  * (`data-range-preview-*`), the other months' days muted, the disabled ones
- * muted at half opacity, and the keyboard's day in the brand tint and edge:
+ * muted at half opacity, and the keyboard's day in the primary tint and edge:
  * a list's highlight is the quiet fill, which a day already takes for today
  * and the hover, so the keys' day needs a mark of its own. What draws each kind
  * is a component of its own, below: `Arrow`, `Toggle`, `Weekday`,
@@ -334,7 +334,7 @@ function MonthOrYear(props: { kind: "month" | "year"; value: number }) {
 
 /**
  * The month and year toggles, which say "November 2026" between the arrows
- * (the open view's in the brand color): one month's are as wide as their words
+ * (the open view's in the primary color): one month's are as wide as their words
  * and grow alike with the arrows (`grow`), the month's name at the end of its
  * share and the year at the start of its, so the two meet a word space apart
  * and the title is centered however wide the popup is. `months` over one
@@ -345,7 +345,7 @@ function Toggle(props: CalendarItemProps & { kind: "monthToggle" | "yearToggle" 
   const title = props.kind === "monthToggle" && (props.months ?? 1) > 1;
   return (
     <Text
-      class="text-foreground group-selected:text-brand"
+      class="text-foreground group-selected:text-primary"
       style={{
         minWidth: title ? 6 * calendarCell() + calendarMonthGap / 2 : undefined,
         paddingHorizontal: title ? 0 : 2,
@@ -379,7 +379,7 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
   );
   // The theme's today: the class its fill is drawn in and the role its number is inked in. Today
   // takes no hover fill.
-  const today = () => ({ face: "bg-brand/15", ink: "text-brand" });
+  const today = () => ({ face: "bg-primary/15", ink: "text-primary" });
   const boxClass = () => {
     const restBase = props.item.today
       ? `${today().face} border-transparent`

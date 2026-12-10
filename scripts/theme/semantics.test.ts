@@ -43,7 +43,7 @@ describe("value formatting and folding", () => {
     expect(format("a|b")).toBe("`a\\|b`");
     expect(format(null)).toBe(MISSING);
     expect(format({ color: "primary", alpha: 0.15 })).toBe("`primary/15`");
-    expect(format({ tint: "brand" })).toBe("`tint(brand)`");
+    expect(format({ tint: "primary" })).toBe("`tint(primary)`");
     expect(format({ surface: "card" })).toBe("`surface(card)`");
   });
 

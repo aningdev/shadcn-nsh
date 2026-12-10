@@ -49,7 +49,7 @@ StatGroup
 
 ```tsx
 <Stat label="Users" value="12.4k" tone="neutral" />
-<Stat label="Latency" value="42 ms" tone="accent" />
+<Stat label="Latency" value="42 ms" tone="primary" />
 <Stat label="Queue" value="3" tone="info" />
 <Stat label="Errors" value="0.2%" tone="warning" />
 <Stat label="Failures" value="2" tone="destructive" />
@@ -66,7 +66,7 @@ StatGroup
 ### Unit and note
 
 ```tsx
-<Stat label="Latency" value="42" unit="ms" note="p95" tone="accent" />
+<Stat label="Latency" value="42" unit="ms" note="p95" tone="primary" />
 ```
 
 ### A row

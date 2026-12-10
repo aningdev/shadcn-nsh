@@ -84,7 +84,7 @@ const MESSAGES: Message[] = [
     subject: "Brand colors, final",
     time: "Mon",
     body: [
-      "Attached are the final brand colors, with the dark theme's tones checked for contrast.",
+      "Attached are the final primary colors, with the dark theme's tones checked for contrast.",
     ],
   },
   {
@@ -177,7 +177,7 @@ function MailboxRow(props: { mailbox: Mailbox; selected: boolean; onPress: () =>
       <Icon
         icon={props.mailbox.icon}
         size={16}
-        tint={props.selected ? colors.brand : colors.mutedForeground}
+        tint={props.selected ? colors.primary : colors.mutedForeground}
       />
       <Text
         style={{
@@ -230,12 +230,12 @@ function MessageRow(props: {
         paddingStart: 10,
         borderTopWidth: props.first ? 0 : 1,
         borderTopColor: colors.line,
-        backgroundColor: props.selected ? alpha(colors.brand, 0.12) : "transparent",
+        backgroundColor: props.selected ? alpha(colors.primary, 0.12) : "transparent",
       }}
     >
       <View style={{ width: 8, paddingTop: 6, alignItems: "center" }}>
         {m.unread && (
-          <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.brand }} />
+          <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.primary }} />
         )}
       </View>
       <View style={{ flex: 1, gap: 3 }}>
@@ -467,11 +467,11 @@ export function SplitViewDemo() {
                                 borderRadius: 20,
                                 alignItems: "center",
                                 justifyContent: "center",
-                                backgroundColor: alpha(colors.brand, 0.16),
+                                backgroundColor: alpha(colors.primary, 0.16),
                               }}
                             >
                               <Text
-                                style={{ fontSize: 15, fontWeight: "600", color: colors.brand }}
+                                style={{ fontSize: 15, fontWeight: "600", color: colors.primary }}
                               >
                                 {m()
                                   .from.split(" ")

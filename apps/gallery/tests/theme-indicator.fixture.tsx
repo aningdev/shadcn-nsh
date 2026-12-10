@@ -22,8 +22,8 @@ const marked = defineTheme({
   id: "marked",
   label: "marked",
   surfaces: {
-    modal: { ...nshGallery.spec.surfaces.modal, border: "brand" },
-    hint: { ...nshGallery.spec.surfaces.hint, background: "brand", foreground: "muted" },
+    modal: { ...nshGallery.spec.surfaces.modal, border: "primary" },
+    hint: { ...nshGallery.spec.surfaces.hint, background: "primary", foreground: "muted" },
   },
 });
 

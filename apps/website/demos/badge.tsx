@@ -10,7 +10,7 @@ import { DemoCard, DemoPage, DemoSection, RowLabel } from "./kit";
 import { sectionSurface } from "./look";
 import { Chips, Log, Panel, plainRow, Segmented, Split, ui } from "./stage";
 
-const TONES: Tone[] = ["neutral", "accent", "info", "warning", "success", "destructive"];
+const TONES: Tone[] = ["neutral", "primary", "info", "warning", "success", "destructive"];
 
 const DEPLOYS: { name: string; detail: string; label: string; tone: Tone }[] = [
   { name: "web · production", detail: "Deployed 4 minutes ago", label: "Active", tone: "success" },
@@ -21,7 +21,7 @@ const DEPLOYS: { name: string; detail: string; label: string; tone: Tone }[] = [
 ];
 
 function App() {
-  const tone = signal<Tone>("accent");
+  const tone = signal<Tone>("primary");
   const outline = signal<"filled" | "outline">("filled");
   const events = signal<string[]>([]);
   const log = (line: string) => events.set([line, ...events()].slice(0, 5));

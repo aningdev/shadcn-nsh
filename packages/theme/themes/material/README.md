@@ -4,7 +4,7 @@ Android 的平台主题（`id: "material"`）。`nativeTheme()` 在 `platform.os
 
 ## 核心实现映射
 
-**色彩。** 亮色 `background` `#FEF7FF`（`oklch(0.98379 0.01284 321.894)`），`primary` `#6750A4`（`oklch(0.49552 0.13046 293.709)`），`secondary` `#E8DEF8`（`oklch(0.91633 0.03651 303.106)`）。暗色 `primary` 为 `oklch(0.83493 0.09457 298.018)`。`scrim` 为 `oklch(0 0 0 / 0.32)`。`tints` 是实色 Tonal Container（`brand` / `info` / `success` / `warning` / `destructive` 各有亮暗），不是 `tintAlpha` 叠出来的。`chart` 第二色是 tertiary 粉（亮 `oklch(0.49039 0.06053 358.445)`）。调色板覆写后 `brand` 在 `theme.json` 里为 `var(--primary)`。
+**色彩。** 亮色 `background` `#FEF7FF`（`oklch(0.98379 0.01284 321.894)`），`primary` `#6750A4`（`oklch(0.49552 0.13046 293.709)`），`secondary` `#E8DEF8`（`oklch(0.91633 0.03651 303.106)`）。暗色 `primary` 为 `oklch(0.83493 0.09457 298.018)`。`scrim` 为 `oklch(0 0 0 / 0.32)`。`tints` 是实色 Tonal Container（`primary` / `info` / `success` / `warning` / `destructive` 各有亮暗），不是 `tintAlpha` 叠出来的。`chart` 固定取 `primary` / `info` / `success` / `warning` / `destructive`。
 
 **Surface 与阴影。** 用色调表面台阶加 Material Web 双层阴影，不用 backdrop blur。`sm` 与 `md` 同级；`inset` 与边光为空。
 
@@ -31,7 +31,7 @@ Android 的平台主题（`id: "material"`）。`nativeTheme()` 在 `platform.os
 | 控件        | 本主题怎么画                                                                                                                  | 为什么这样做 / 不做什么                                                   |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | Button      | 全尺寸胶囊。次要面 `secondary`、无边。轮廓边 `input`。破坏性无边。`shade: "none"`                                             | 填充按钮走 M3 的 full 圆角。按下是 state layer，不是 Android ripple       |
-| Field       | 底 `muted`，两侧无边，底边 `muted-foreground`；焦点下划线宽 2、色 `brand`                                                     | M3 filled field 的底边，不是四边盒                                        |
+| Field       | 底 `muted`，两侧无边，底边 `muted-foreground`；焦点下划线宽 2、色 `primary`                                                   | M3 filled field 的底边，不是四边盒                                        |
 | Choice      | 盒 18 / 22，角 2 / 3，边宽 2。选中面 `primary`；radio 选中面 `none`。勾 10 / 12                                               | 方框勾选；radio 不填满盘面                                                |
 | Switch      | 轨道 40×24 / 52×32。关态边 2、开态边 0。旋钮 16 / 20 → 开 20 / 24 → 按下 22 / 28（`expand`）。选中旋钮底 `primary-foreground` | M3 不给 Switch 单独密度，指针档是同一形状缩小一档。不画可选的 `thumbIcon` |
 | Slider      | 轨 4 / 6，轨道与进度条共读 `track`（面 `secondary`），旋钮 16 / 20，触屏按下 32，底 `primary`                                 | 把手是 Primary，未激活轨道是 SecondaryContainer 的角色                    |

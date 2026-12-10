@@ -17,7 +17,7 @@ function shared(theme: ThemePage, name: string): string | undefined {
     ?.light;
 }
 
-const DOTS = ["background", "card", "primary", "accent", "brand"] as const;
+const DOTS = ["background", "card", "primary", "accent", "ring"] as const;
 
 /**
  * One theme, drawn from its own tokens. The title and the reference are separate links: a card
@@ -43,9 +43,9 @@ function ThemeCard({ theme }: { theme: ThemePage }) {
           const card = swatch(theme, "card", scheme);
           const primary = swatch(theme, "primary", scheme);
           const accent = swatch(theme, "accent", scheme);
-          const brand = swatch(theme, "brand", scheme);
+          const ring = swatch(theme, "ring", scheme);
           const border = swatch(theme, "border", scheme);
-          const colors = { background, card, primary, accent, brand };
+          const colors = { background, card, primary, accent, ring };
           return (
             <div
               key={scheme}

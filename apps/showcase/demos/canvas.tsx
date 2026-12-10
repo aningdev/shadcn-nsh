@@ -35,7 +35,7 @@ import { Caption, Figure, Legend, SceneCard, ScenePage } from "./graphics-shared
 const TAU = Math.PI * 2;
 const SANS = (size: number, weight = "400") => `${weight} ${size}px system-ui`;
 
-const accentA = (a: number) => alpha(colors.brand, a);
+const accentA = (a: number) => alpha(colors.primary, a);
 
 function seeded(seed: number) {
   let state = seed >>> 0;
@@ -200,7 +200,7 @@ function Dial() {
           cx.stroke();
           const gradient = cx.createConicGradient(a0 - 0.2, centerX, centerY);
           gradient.addColorStop(0, colors.info);
-          gradient.addColorStop(0.45, colors.brand);
+          gradient.addColorStop(0.45, colors.primary);
           gradient.addColorStop(0.75, colors.warning);
           gradient.addColorStop(0.8, colors.destructive);
           cx.strokeStyle = gradient;
@@ -346,7 +346,7 @@ function AreaChart() {
           values.forEach((value, index) =>
             index === 0 ? cx.moveTo(x(index), y(value)) : cx.lineTo(x(index), y(value)),
           );
-          cx.strokeStyle = colors.brand;
+          cx.strokeStyle = colors.primary;
           cx.lineWidth = 2;
           cx.lineJoin = "round";
           cx.stroke();
@@ -355,7 +355,7 @@ function AreaChart() {
             cx.arc(x(index), y(value), index === values.length - 1 ? 4.5 : 2.5, 0, TAU);
             cx.fillStyle = colors.muted;
             cx.fill();
-            cx.strokeStyle = colors.brand;
+            cx.strokeStyle = colors.primary;
             cx.lineWidth = 1.5;
             cx.stroke();
           });
@@ -374,7 +374,7 @@ function AreaChart() {
         }}
       />
       <View style={{ flexDirection: "row", gap: 16 }}>
-        <Legend color={colors.brand} label="Messages" />
+        <Legend color={colors.primary} label="Messages" />
         <Legend color={colors.mutedForeground} label="Average" />
         <Legend color={colors.warning} label="Deploy" />
       </View>
@@ -399,7 +399,7 @@ const ridges = days.map((_, day) => {
 
 const ridgePeak = Math.max(...ridges.flat());
 
-/** Seven days, six hue roles: chart-1, up, info, warn, muted-foreground, destructive, then brand again. */
+/** Seven days, six hue roles: chart-1, up, info, warn, muted-foreground, destructive, then primary again. */
 const dayColors = [
   chart.chart1,
   colors.success,
@@ -407,7 +407,7 @@ const dayColors = [
   colors.warning,
   colors.mutedForeground,
   colors.destructive,
-  colors.brand,
+  colors.primary,
 ];
 const dayColor = (day: number, a = 1) => alpha(dayColors[day], a);
 
@@ -497,7 +497,7 @@ function Ridgeline() {
   );
 }
 
-const levels = () => [colors.secondary, accentA(0.22), accentA(0.45), accentA(0.7), colors.brand];
+const levels = () => [colors.secondary, accentA(0.22), accentA(0.45), accentA(0.7), colors.primary];
 
 function DotMatrix() {
   const pulse = createAnimatedValue(0);
@@ -539,7 +539,7 @@ function DotMatrix() {
           }
           cx.save();
           cx.globalAlpha = pulse.interpolate({ inputRange: [0, 1], outputRange: [0.9, 0] });
-          cx.strokeStyle = colors.brand;
+          cx.strokeStyle = colors.primary;
           cx.lineWidth = 1.5;
           cx.beginPath();
           cx.arc(
@@ -617,7 +617,7 @@ function Dumbbell() {
               outputRange: [x(route.before), x(route.after)],
             });
             const worse = route.after > route.before;
-            const tone = worse ? colors.destructive : colors.brand;
+            const tone = worse ? colors.destructive : colors.primary;
             cx.font = SANS(13);
             cx.fillStyle = colors.mutedForeground;
             cx.textBaseline = "middle";
@@ -650,7 +650,7 @@ function Dumbbell() {
       />
       <View style={{ flexDirection: "row", gap: 16 }}>
         <Legend color={colors.mutedForeground} label="Before" />
-        <Legend color={colors.brand} label="After" />
+        <Legend color={colors.primary} label="After" />
         <Legend color={colors.destructive} label="Regressed" />
       </View>
     </SceneCard>
@@ -707,14 +707,14 @@ function Clock() {
             cx.save();
             cx.rotate(seconds.mul(TAU / 60));
             cx.rotate(-Math.PI / 2);
-            cx.strokeStyle = colors.brand;
+            cx.strokeStyle = colors.primary;
             cx.lineWidth = 1.5;
             cx.beginPath();
             cx.moveTo(-14, 0);
             cx.lineTo(r * 0.8, 0);
             cx.stroke();
             cx.restore();
-            cx.fillStyle = colors.brand;
+            cx.fillStyle = colors.primary;
             cx.beginPath();
             cx.arc(0, 0, 4, 0, TAU);
             cx.fill();
@@ -748,7 +748,7 @@ const glyphs: { name: string; path: Path2D; color: Tone; stroke?: boolean }[] = 
     color: "warning",
   },
   { name: "Bolt", path: new Path2D("M13 2L3 14h7l-1 8 10-12h-7z"), color: "info" },
-  { name: "Check", path: new Path2D("M20 6L9 17l-5-5"), color: "accent", stroke: true },
+  { name: "Check", path: new Path2D("M20 6L9 17l-5-5"), color: "primary", stroke: true },
 ];
 
 function Glyphs() {
@@ -1019,7 +1019,7 @@ function Sketch() {
             cx.textBaseline = "middle";
             cx.fillText("Draw here", width / 2, height / 2);
           }
-          cx.strokeStyle = colors.brand;
+          cx.strokeStyle = colors.primary;
           cx.lineWidth = 3;
           cx.lineCap = "round";
           cx.lineJoin = "round";

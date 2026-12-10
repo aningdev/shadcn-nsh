@@ -32,13 +32,11 @@ const sampleTheme = (
     light: {
       background: "oklch(1 0 0)",
       primary: "oklch(0.5 0.2 150)",
-      brand: "var(--primary)",
       ...overrides.light,
     },
     dark: {
       background: "oklch(0.15 0 0)",
       primary: "oklch(0.7 0.2 150)",
-      brand: "var(--primary)",
     },
   },
 });
@@ -54,7 +52,7 @@ describe("flatten", () => {
       "light",
     );
     expect(flat.get("color.background")).toBe("oklch(1 0 0)");
-    expect(flat.get("color.brand")).toBe("oklch(0.5 0.2 150)");
+    expect(flat.get("color.primary")).toBe("oklch(0.5 0.2 150)");
     expect(flat.get("color.radius")).toBe("8px");
     expect(flat.get("surfaces.card.background")).toBe("oklch(0.5 0.2 150)");
     expect(flat.get("metrics.height.md")).toBe("32");

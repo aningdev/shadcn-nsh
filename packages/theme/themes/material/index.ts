@@ -70,23 +70,19 @@ export const material = defineTheme({
     tintAlpha: { light: 0.12, dark: 0.12 },
     tints: {
       light: {
-        brand: "oklch(0.91633 0.03651 303.106)",
+        primary: "oklch(0.91633 0.03651 303.106)",
         info: "oklch(0.91193 0.03956 260.147)",
         success: "oklch(0.91127 0.05956 154.016)",
         warning: "oklch(0.91552 0.08943 84.528)",
         destructive: "oklch(0.92215 0.03006 22.785)",
       },
       dark: {
-        brand: "oklch(0.40052 0.034 298.591)",
+        primary: "oklch(0.40052 0.034 298.591)",
         info: "oklch(0.40933 0.16258 260.602)",
         success: "oklch(0.38633 0.10043 148.599)",
         warning: "oklch(0.37398 0.08342 65.748)",
         destructive: "oklch(0.42005 0.14731 28.135)",
       },
-    },
-    chart: {
-      light: ["primary", "oklch(0.49039 0.06053 358.445)", "success", "warning", "info"],
-      dark: ["primary", "oklch(0.8367 0.06656 359.427)", "success", "warning", "info"],
     },
   },
   metrics: {
@@ -189,7 +185,7 @@ export const material = defineTheme({
         },
         dark: { background: "oklch(0.22652 0.00999 303.714)", border: "transparent" },
       },
-      accent: { opacity: 1 },
+      primary: { opacity: 1 },
     },
     focus: { style: "outline", offset: 2 },
     disabled: {

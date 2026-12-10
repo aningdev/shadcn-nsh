@@ -17,7 +17,6 @@ colors:
     primary-foreground: "#ffffff"
     secondary: "#efeff0"
     accent: "#e9e9eb"
-    brand: "#007aff"
     border: "#dcdcdd"
     line: "#3c3c4333"
     input: "#c6c6c8"
@@ -35,9 +34,9 @@ colors:
     success-foreground: "#000000"
     warning-foreground: "#ffffff"
     chart-1: "#007aff"
-    chart-2: "#34c759"
-    chart-3: "#ff9500"
-    chart-4: "#af52de"
+    chart-2: "#007aff"
+    chart-3: "#248a3d"
+    chart-4: "#b25000"
     chart-5: "#ff3b30"
   dark:
     background: "#000000"
@@ -50,7 +49,6 @@ colors:
     primary-foreground: "#ffffff"
     secondary: "#323236"
     accent: "#323236"
-    brand: "#0a84ff"
     border: "#353538"
     line: "#54545899"
     input: "#3e3e41"
@@ -68,9 +66,9 @@ colors:
     success-foreground: "#000000"
     warning-foreground: "#000000"
     chart-1: "#0a84ff"
-    chart-2: "#30d158"
-    chart-3: "#ff9f0a"
-    chart-4: "#bf5af2"
+    chart-2: "#0a84ff"
+    chart-3: "#30d158"
+    chart-4: "#ff9f0a"
     chart-5: "#ff453a"
 typography:
   caption:
@@ -220,7 +218,6 @@ Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBa
 - **`primary-foreground`**: light `#ffffff`, dark `#ffffff`
 - **`secondary`**: light `#efeff0`, dark `#323236`
 - **`accent`**: light `#e9e9eb`, dark `#323236`
-- **`brand`**: light `#007aff`, dark `#0a84ff`
 - **`border`**: light `#dcdcdd`, dark `#353538`
 - **`line`**: light `#3c3c4333`, dark `#54545899`
 - **`input`**: light `#c6c6c8`, dark `#3e3e41`
@@ -238,9 +235,9 @@ Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBa
 - **`success-foreground`**: light `#000000`, dark `#000000`
 - **`warning-foreground`**: light `#ffffff`, dark `#000000`
 - **`chart-1`**: light `#007aff`, dark `#0a84ff`
-- **`chart-2`**: light `#34c759`, dark `#30d158`
-- **`chart-3`**: light `#ff9500`, dark `#ff9f0a`
-- **`chart-4`**: light `#af52de`, dark `#bf5af2`
+- **`chart-2`**: light `#007aff`, dark `#0a84ff`
+- **`chart-3`**: light `#248a3d`, dark `#30d158`
+- **`chart-4`**: light `#b25000`, dark `#ff9f0a`
 - **`chart-5`**: light `#ff3b30`, dark `#ff453a`
 
 ## Typography

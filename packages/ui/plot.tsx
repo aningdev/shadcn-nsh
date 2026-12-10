@@ -121,7 +121,7 @@ export function Legend(props: {
 // Shared plot primitives: the series colors and the chart marks' own look, for marks an app draws.
 
 /** The series' colors, in order (`theme.json`'s `chart-1` to `chart-5`):
- * the brand's citrus first, then graphite from dark to light, so one series
+ * the primary's citrus first, then graphite from dark to light, so one series
  * leads and the rest stay as quiet as the interface. Rises and falls take
  * `colors.success` / `colors.destructive`. */
 export const seriesColors = (): string[] => [

@@ -108,7 +108,7 @@ export function PhysicsDemo() {
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
           <If when={!terminal}>
             <ItemMedia variant="icon" style={{ width: 40, height: 40, borderRadius: 12 }}>
-              <Icon icon={Orbit} size={20} tint={colors.brand} />
+              <Icon icon={Orbit} size={20} tint={colors.primary} />
             </ItemMedia>
           </If>
           <View style={{ flex: 1, gap: 2 }}>
@@ -119,7 +119,7 @@ export function PhysicsDemo() {
               {hint("Tap to pulse, long press to reset", "Click to pulse, press and hold to reset")}
             </Text>
           </View>
-          <StatusBadge label="UI thread" tone="accent" />
+          <StatusBadge label="UI thread" tone="primary" />
         </View>
       </Appear>
       <View
@@ -181,7 +181,7 @@ export function PhysicsDemo() {
                 }
             }
             cx.setLineDash([]);
-            cx.strokeStyle = colors.brand;
+            cx.strokeStyle = colors.primary;
             cx.globalAlpha = 0.45;
             cx.lineWidth = 1.5;
             cx.beginPath();
@@ -189,7 +189,7 @@ export function PhysicsDemo() {
             cx.lineTo(x.add(centerX), y.add(cy));
             cx.stroke();
             cx.globalAlpha = 1;
-            cx.fillStyle = colors.brand;
+            cx.fillStyle = colors.primary;
             cx.beginPath();
             cx.arc(centerX, cy, 4, 0, Math.PI * 2);
             cx.fill();
@@ -202,7 +202,7 @@ export function PhysicsDemo() {
             width: CARD,
             height: CARD,
             borderRadius: 30,
-            backgroundColor: tints.brand,
+            backgroundColor: tints.primary,
             opacity: lift,
             translate: [x, y],
             scale: lift.interpolate({ inputRange: [0, 1], outputRange: [1, 1.32] }),

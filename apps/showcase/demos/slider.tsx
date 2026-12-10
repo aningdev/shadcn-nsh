@@ -107,7 +107,7 @@ export function SliderDemo() {
               <Icon
                 icon={Volume2}
                 size={controlSize.control}
-                tint={volume() >= 80 && !muted() ? toneColor("accent") : colors.mutedForeground}
+                tint={volume() >= 80 && !muted() ? toneColor("primary") : colors.mutedForeground}
               />
               {/* The mute sits on the volume's own row, not at the card's foot under the price range. */}
               <Button

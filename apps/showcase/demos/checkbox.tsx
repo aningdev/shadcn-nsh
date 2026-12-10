@@ -398,7 +398,7 @@ export function CheckboxDemo() {
                   <Icon
                     icon={channel().icon}
                     size={18}
-                    tint={hasChannel(channel().name) ? colors.brand : colors.mutedForeground}
+                    tint={hasChannel(channel().name) ? colors.primary : colors.mutedForeground}
                   />
                 }
                 onChange={(checked) => {

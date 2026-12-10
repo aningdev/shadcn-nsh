@@ -171,7 +171,7 @@ function App() {
 
       <DemoCard>
         <DemoSection title="Tone">
-          {(["neutral", "accent", "info", "warning", "success", "destructive"] as const).map(
+          {(["neutral", "primary", "info", "warning", "success", "destructive"] as const).map(
             (tone) => (
               <OtpInput
                 maxLength={1}

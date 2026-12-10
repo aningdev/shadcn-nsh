@@ -847,7 +847,7 @@ function EditorScreen() {
                     right: 12,
                     height: 2,
                     borderRadius: 999,
-                    backgroundColor: colors.brand,
+                    backgroundColor: colors.primary,
                   }}
                 />
               </If>
@@ -985,7 +985,7 @@ export function EditorDemo() {
       })),
     );
     const lit = flash();
-    if (lit) out.push({ range: lit, class: "bg-brand/25", lineClass: "bg-brand/10" });
+    if (lit) out.push({ range: lit, class: "bg-primary/25", lineClass: "bg-primary/10" });
     return out;
   });
 

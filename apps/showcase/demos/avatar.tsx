@@ -443,7 +443,7 @@ function Profile(props: { last: { (): string; set: (value: string) => void } }) 
               justifyContent: "center",
               borderWidth: 2,
               borderColor: colors.card,
-              backgroundColor: colors.brand,
+              backgroundColor: colors.primary,
             }}
           >
             <Text style={{ fontSize: 10, fontWeight: "700", color: colors.primaryForeground }}>

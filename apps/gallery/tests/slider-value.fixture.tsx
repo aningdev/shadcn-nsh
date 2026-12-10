@@ -24,7 +24,7 @@ function App() {
         <SliderValue
           format={(next) => `${next}%`}
           class="w-[64px]"
-          style={{ color: colors.brand }}
+          style={{ color: colors.primary }}
         />
       </Slider>
       <Slider
@@ -42,7 +42,7 @@ function App() {
       <Slider accessibilityLabel="Vertical" axis="vertical" value={50}>
         <SliderValue format={(next) => `${next}%`} />
       </Slider>
-      <Text>{`brand=${colors.brand}`}</Text>
+      <Text>{`primary=${colors.primary}`}</Text>
     </View>
   );
 }

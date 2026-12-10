@@ -534,7 +534,7 @@ function feedbackPatch(feedback: ParadigmFeedback): ParadigmPatch {
     return {
       feedback: {
         hover: { overlay: 0.06, fill: { color: "foreground", alpha: 0.08 } },
-        press: { scale: 0.98, overlay: 0.1, accent: { opacity: 0.84 } },
+        press: { scale: 0.98, overlay: 0.1, primary: { opacity: 0.84 } },
       },
     };
   }
@@ -543,8 +543,8 @@ function feedbackPatch(feedback: ParadigmFeedback): ParadigmPatch {
       feedback: { focus: { style: "outline", width: 2, offset: 0 } },
       controls: {
         field: {
-          edge: { sides: false, bottom: "brand" },
-          focus: { line: true, width: 2, color: "brand" },
+          edge: { sides: false, bottom: "primary" },
+          focus: { line: true, width: 2, color: "primary" },
         },
       },
     };

@@ -221,7 +221,7 @@ scale's midpoint opaque, or a fill mixed with the background reads dark and ever
 light ink. A donut's hole
 figure is a view placed over the plot, not a label it writes, and a second `Plot` under the first
 shares its band scale and `colorScale` to line up with it. An app that draws marks of its own takes
-the looks — `seriesColor(i)` and `seriesColors()` (the five `chart-1`…`chart-5`, the brand's lead
+the looks — `seriesColor(i)` and `seriesColors()` (the five `chart-1`…`chart-5`, the primary's lead
 first), `categoryColors()`, `plotGrid()`, `plotBaseline()`, `plotReference(color)`,
 `plotAxisText()`, `plotHoverDot(color)`, `plotTooltip()`, `plotTooltipTitle()` and `plotWash()` —
 since `Plot` exposes neither its scales nor a canvas to paint on.

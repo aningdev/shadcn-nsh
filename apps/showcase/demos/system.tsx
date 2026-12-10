@@ -318,7 +318,7 @@ function Dialogs() {
       />
       <ActionRow
         icon={List}
-        tint={colors.brand}
+        tint={colors.primary}
         title="Action sheet"
         detail="Title, cancel and destructive options"
         onPress={() => {
@@ -333,7 +333,7 @@ function Dialogs() {
             presentation: "actionSheet",
             actions,
           }).then(({ action }) =>
-            show(labelOf(actions, action), action === "delete" ? "destructive" : "accent"),
+            show(labelOf(actions, action), action === "delete" ? "destructive" : "primary"),
           );
         }}
       />
@@ -419,13 +419,13 @@ function FramesAndTimers() {
                 width: 7,
                 height: 7,
                 borderRadius: 3.5,
-                backgroundColor: colors.brand,
+                backgroundColor: colors.primary,
                 opacity: beat.interpolate({ inputRange: [0, 1], outputRange: [0.25, 1] }),
                 scale: beat.interpolate({ inputRange: [0, 1], outputRange: [1, 1.6] }),
               }}
             />
           </View>
-          <Figure value={String(ticks())} note="every 1 s" tone="accent" />
+          <Figure value={String(ticks())} note="every 1 s" tone="primary" />
         </View>
       </View>
       <View style={{ gap: 8 }}>
@@ -496,7 +496,7 @@ function Shortcuts() {
         <Each of={keys}>
           {(key, i) => (
             <Row first={i() === 0}>
-              <Text style={[monoText(14, colors.brand), { width: 120 }]}>{key()[0]}</Text>
+              <Text style={[monoText(14, colors.primary), { width: 120 }]}>{key()[0]}</Text>
               <Text style={{ flex: 1, fontSize: 15, color: colors.foreground }}>{key()[1]}</Text>
             </Row>
           )}
@@ -585,7 +585,7 @@ function Network() {
           <Each of={posts()}>
             {(post, i) => (
               <Row first={i() === 0}>
-                <Text style={[monoText(13, colors.brand), { width: 28 }]}>{`#${post().id}`}</Text>
+                <Text style={[monoText(13, colors.primary), { width: 28 }]}>{`#${post().id}`}</Text>
                 <Text style={{ flex: 1, fontSize: 15, color: colors.foreground, numberOfLines: 1 }}>
                   {post().title}
                 </Text>

@@ -28,7 +28,7 @@ import { Badge } from "@/components/ui/badge";
 ```
 
 ```tsx
-<Badge tone="accent">Beta</Badge>
+<Badge tone="primary">Beta</Badge>
 ```
 
 A Badge is a capsule that stands out beside what it labels. Quiet state in a row or header takes a [Status](/docs/components/status); a line in a conversation that is not a message takes a [Marker](/docs/components/marker).
@@ -39,7 +39,7 @@ A Badge is a capsule that stands out beside what it labels. Quiet state in a row
 
 ```tsx
 <Badge tone="neutral">Neutral</Badge>
-<Badge tone="accent">Accent</Badge>
+<Badge tone="primary">Primary</Badge>
 <Badge tone="info">Info</Badge>
 <Badge tone="warning">Warning</Badge>
 <Badge tone="success">Success</Badge>

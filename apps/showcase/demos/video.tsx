@@ -32,7 +32,7 @@ export function VideoDemo() {
           <Caption>Play, seek, volume and what it reports</Caption>
           <Badge
             tone={
-              failed() ? "destructive" : buffering() ? "warning" : paused() ? "neutral" : "accent"
+              failed() ? "destructive" : buffering() ? "warning" : paused() ? "neutral" : "primary"
             }
           >
             {failed() ? "Error" : buffering() ? "Buffering" : paused() ? "Paused" : "Playing"}

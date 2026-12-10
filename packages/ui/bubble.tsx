@@ -54,7 +54,7 @@ export type BubbleProps = ViewProps & {
 export type BubbleContentProps = Omit<ViewProps, "children"> & {
   /** The turn: a sentence, a paragraph, a quoted reply, or a rich block of your own. */
   children?: string | JSX.Element;
-  /** The turn's text is selected and copied as one (default `true`), in the brand's tint; `false`
+  /** The turn's text is selected and copied as one (default `true`), in the primary's tint; `false`
    * leaves it to the platform (a bubble that is itself pressable, whose drag is the press).
    * @default true
    */
@@ -305,7 +305,7 @@ function fill(variant: BubbleVariant): string {
     case "muted":
       return token("muted");
     case "tinted":
-      return tints.brand;
+      return tints.primary;
     case "outline":
       return token("background");
     case "ghost":

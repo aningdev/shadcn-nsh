@@ -110,7 +110,7 @@ export function LiveDot(props: { running: () => boolean; size?: number }) {
           width: size,
           height: size,
           borderRadius: size / 2,
-          backgroundColor: colors.brand,
+          backgroundColor: colors.primary,
           opacity: p.interpolate({ inputRange: [0, 1], outputRange: [0.55, 0] }),
           scale: p.interpolate({ inputRange: [0, 1], outputRange: [1, 2.5] }),
         }}
@@ -120,7 +120,7 @@ export function LiveDot(props: { running: () => boolean; size?: number }) {
           width: size,
           height: size,
           borderRadius: size / 2,
-          backgroundColor: props.running() ? colors.brand : colors.mutedForeground,
+          backgroundColor: props.running() ? colors.primary : colors.mutedForeground,
         }}
       />
     </View>

@@ -40,7 +40,7 @@ const NOTES = "- Sync runs **in the background**\n- Conflicts merge *per field*"
 const CHART = "```chart\nInstall 12\nBuild 34\nTest 21\nShip 8\n```";
 const CHART_EXTENSIONS = [{ name: "chart", language: "chart" }];
 
-/** Draws a `chart` fence: one bar per `label value` line, in the theme's brand color. */
+/** Draws a `chart` fence: one bar per `label value` line, in the theme's primary color. */
 function Chart(props: { source: string }) {
   const bars = props.source
     .trim()

@@ -256,7 +256,7 @@ function Mention(props: {
           role="link"
           accessibilityLabel={`@${person.name}`}
           onPress={() => log(`onPress /people/${person.handle}`)}
-          hoverStyle={{ backgroundColor: alpha(colors.brand, 0.12) }}
+          hoverStyle={{ backgroundColor: alpha(colors.primary, 0.12) }}
           focusVisibleStyle={feedback.focusRing({ offset: 1 })}
           style={{
             borderRadius: 4,
@@ -266,7 +266,7 @@ function Mention(props: {
             borderColor: "transparent",
           }}
         >
-          <Text style={{ fontSize: body, fontWeight: "500", color: colors.brand }}>
+          <Text style={{ fontSize: body, fontWeight: "500", color: colors.primary }}>
             @{person.name}
           </Text>
         </View>
@@ -305,7 +305,7 @@ function Mention(props: {
             <Text style={{ fontSize: small, color: colors.mutedForeground }}>{person.role}</Text>
           </View>
           <If when={following()}>
-            <Badge tone="accent">Following</Badge>
+            <Badge tone="primary">Following</Badge>
           </If>
         </View>
         <Text style={{ fontSize: body, lineHeight: pointer ? 18 : 21, color: colors.foreground }}>
@@ -445,11 +445,11 @@ function Preview(props: {
           role="link"
           accessibilityLabel={props.label}
           onPress={() => log(`onPress ${site.href}`)}
-          hoverStyle={{ borderBottomColor: colors.brand }}
+          hoverStyle={{ borderBottomColor: colors.primary }}
           focusVisibleStyle={feedback.focusRing({ offset: 1 })}
-          style={{ borderBottomWidth: 1, borderBottomColor: alpha(colors.brand, 0.35) }}
+          style={{ borderBottomWidth: 1, borderBottomColor: alpha(colors.primary, 0.35) }}
         >
-          <Text style={{ fontSize: body, color: colors.brand }}>{props.label}</Text>
+          <Text style={{ fontSize: body, color: colors.primary }}>{props.label}</Text>
         </View>
       </PopoverTrigger>
       <PopoverContent
@@ -848,7 +848,7 @@ function Pinned(props: {
               842 tests · 3 platforms · started by Ravi Patel
             </Text>
             <If when={pinned()}>
-              <Badge tone="accent">Pinned</Badge>
+              <Badge tone="primary">Pinned</Badge>
             </If>
           </PopoverContent>
         </Popover>

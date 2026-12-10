@@ -83,7 +83,7 @@ export function Tape(props: { market: Market; stock: Stock }) {
       >
         <Legend color={colors.success} label="At ask" value={compact(stats().buys)} />
         <Legend color={colors.destructive} label="At bid" value={compact(stats().sells)} />
-        <Legend color={colors.brand} label="Blocks" value={`${stats().blocks}`} />
+        <Legend color={colors.primary} label="Blocks" value={`${stats().blocks}`} />
       </View>
       <If when={terminal}>
         <TerminalTape stock={props.stock} trades={shown()} />
@@ -110,7 +110,7 @@ export function Tape(props: { market: Market; stock: Stock }) {
               const block = t.size >= BLOCK;
               const color = t.side > 0 ? colors.success : colors.destructive;
               if (block) {
-                cx.fillStyle = tints.brand;
+                cx.fillStyle = tints.primary;
                 cx.beginPath();
                 cx.roundRect(0, i * ROW + 2, width, ROW - 4, 8);
                 cx.fill();
@@ -134,7 +134,7 @@ export function Tape(props: { market: Market; stock: Stock }) {
               cx.fillText(price(t.price, props.stock), 96, y);
               cx.textAlign = "right";
               cx.font = block ? "600 14px system-ui" : "14px system-ui";
-              cx.fillStyle = block ? colors.brand : colors.foreground;
+              cx.fillStyle = block ? colors.primary : colors.foreground;
               cx.fillText(compact(t.size), width - 8, y);
               if (block) {
                 cx.font = "600 10px system-ui";
@@ -193,14 +193,16 @@ function TerminalTape(props: { stock: Stock; trades: Trade[] }) {
                 {price(trade().price, props.stock)}
               </Text>
               <If when={block}>
-                <Text style={{ fontSize: 10, fontWeight: "600", color: colors.brand }}>BLOCK</Text>
+                <Text style={{ fontSize: 10, fontWeight: "600", color: colors.primary }}>
+                  BLOCK
+                </Text>
               </If>
               <Text
                 style={[
                   size,
                   {
                     fontWeight: block ? "600" : "400",
-                    color: block ? colors.brand : colors.foreground,
+                    color: block ? colors.primary : colors.foreground,
                   },
                 ]}
               >

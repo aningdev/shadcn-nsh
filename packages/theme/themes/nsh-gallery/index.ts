@@ -28,11 +28,10 @@ export const baseSpec: ThemeSpec = {
       muted: "oklch(0.95222 0.00415 271.369)",
       foreground: "oklch(0.18636 0.01318 264.182)",
       "muted-foreground": "oklch(0.49859 0.01219 261.766)",
-      primary: "oklch(0.89637 0.16627 124.031)",
-      "primary-foreground": "oklch(0.19339 0.0197 121.819)",
+      primary: "oklch(0.535 0.15368 133.676)",
+      "primary-foreground": "var(--background)",
       secondary: "oklch(0.96724 0.00414 271.369)",
       accent: "oklch(0.93609 0.00346 247.86)",
-      brand: "oklch(0.55192 0.15368 133.676)",
       border: "oklch(0.84192 0.00298 264.54)",
       line: "oklch(0.89 0.00403 286.32)",
       input: "oklch(0.81386 0.003 264.54)",
@@ -49,11 +48,10 @@ export const baseSpec: ThemeSpec = {
       muted: "oklch(0.29661 0.01168 264.381)",
       foreground: "oklch(0.95193 0.00289 264.542)",
       "muted-foreground": "oklch(0.69819 0.01118 261.782)",
-      primary: "oklch(0.88837 0.16324 123.959)",
+      primary: "oklch(0.90469 0.16668 124.297)",
       "primary-foreground": "oklch(0.19339 0.0197 121.819)",
       secondary: "oklch(0.32935 0.01092 271.072)",
       accent: "oklch(0.32053 0.01145 264.401)",
-      brand: "oklch(0.90469 0.16668 124.297)",
       border: "oklch(0.32447 0.01141 264.404)",
       line: "oklch(0.335 0.01156 264.391)",
       input: "oklch(0.3556 0.01115 264.424)",
@@ -66,28 +64,12 @@ export const baseSpec: ThemeSpec = {
     tintAlpha: { light: 0.1, dark: 0.16 },
     tints: {
       light: {
-        brand: "oklch(0.74395 0.18452 127.154 / 0.16)",
+        primary: "color-mix(in srgb, {primary} 16%, transparent)",
         warning: "color-mix(in srgb, {warning} 11%, transparent)",
       },
       dark: {
-        brand: "color-mix(in srgb, {brand} 14%, transparent)",
+        primary: "color-mix(in srgb, {primary} 14%, transparent)",
       },
-    },
-    chart: {
-      light: [
-        "oklch(0.75073 0.18465 126.794)",
-        "oklch(0.35944 0.01112 264.426)",
-        "oklch(0.60539 0.01485 262.354)",
-        "oklch(0.78155 0.01087 261.785)",
-        "oklch(0.90374 0.00421 271.366)",
-      ],
-      dark: [
-        "oklch(0.90469 0.16668 124.297)",
-        "oklch(0.92503 0.00418 271.367)",
-        "oklch(0.71149 0.01246 264.489)",
-        "oklch(0.53054 0.01343 264.454)",
-        "oklch(0.39359 0.01086 264.443)",
-      ],
     },
   },
   metrics: {
@@ -208,14 +190,14 @@ export const baseSpec: ThemeSpec = {
       background: "primary",
       foreground: "primary-foreground",
       shadow: "edgeAccent",
-      // The citrus role itself, with a light sheen at the top: buttons, checked choices and
-      // progress runs all read as the one citrus.
+      // The green role itself, with a light sheen at the top: buttons, checked choices and
+      // progress runs all read as the one green.
       light: {
-        gradient: "linear-gradient(180deg, oklch(0.93 0.14 124) 0%, {primary} 100%)",
+        gradient: "linear-gradient(180deg, oklch(0.569 0.15368 133.676) 0%, {primary} 100%)",
         border: "color-mix(in srgb, {primary} 78%, oklch(0 0 0))",
       },
       dark: {
-        gradient: "linear-gradient(180deg, oklch(0.92 0.14 124) 0%, {primary} 100%)",
+        gradient: "linear-gradient(180deg, oklch(0.937 0.16668 124.297) 0%, {primary} 100%)",
         border: "color-mix(in srgb, {primary} 45%, oklch(0 0 0))",
       },
     },
@@ -249,7 +231,7 @@ export const baseSpec: ThemeSpec = {
         light: { background: "muted", border: "input" },
         dark: { background: "line", border: "oklch(0 0 0 / 0.5)" },
       },
-      accent: { opacity: 0.88 },
+      primary: { opacity: 0.88 },
     },
     selected: {
       faceOpacity: 0.88,
@@ -307,7 +289,7 @@ export const baseSpec: ThemeSpec = {
       hover: { face: "none" },
       shade: "inset",
       edge: { sides: true, color: "input", bottom: "input" },
-      focus: { line: false, width: 3, color: "brand", face: "none" },
+      focus: { line: false, width: 3, color: "primary", face: "none" },
     },
     choice: {
       size: { pointer: 16, touch: 22 },
@@ -400,9 +382,9 @@ export const baseSpec: ThemeSpec = {
     popup: { corner: "container" },
     list: {
       item: {
-        highlight: { tint: "brand" },
+        highlight: { tint: "primary" },
         hover: "accent",
-        edge: { color: "brand", alpha: 0.3 },
+        edge: { color: "primary", alpha: 0.3 },
       },
     },
     tabs: {
@@ -437,11 +419,11 @@ export const baseSpec: ThemeSpec = {
   },
   meta: {
     overview:
-      "NSH Gallery: graphite dark and paper light surfaces with citrus lime (`#c6ef6a`) primary fill, continuous squircle corners, ease-out timing motion, and layered surface finishes.",
+      "NSH Gallery: graphite dark and paper light surfaces with a green (`#457f00`) primary in light and lime (`#c8f26d`) in dark, continuous squircle corners, ease-out timing motion, and layered surface finishes.",
     elevationNote:
       "Tactile layered elevation: inner top-edge highlights (`inset`), 1px hairline borders, contact + cast drop shadows (`card`, `overlay`, `modal`, `hint`), and translucent frosted glass (`glass`).",
     dos: [
-      "Preserve the citrus accent (`primary` / `primary-foreground`) for primary actions, active runs, and focus highlights.",
+      "Preserve the green accent (`primary` / `primary-foreground`) for primary actions, active runs, and focus highlights.",
       "Use `inset` wells inside cards and `raised` surfaces for controls sitting on cards, paired with continuous squircle corners.",
       "Apply tactile press feedback (`feedback.press.scale: 0.97` eased by `motion.state`).",
     ],
@@ -484,12 +466,6 @@ export const baseSpec: ThemeSpec = {
         bg: "popover",
         source:
           "NSH Gallery quiet hairline: the `input` edge and `ring` tone are the gallery's own decorative look, not a sole boundary or indicator",
-      },
-      {
-        fg: "brand",
-        bg: "background",
-        source:
-          "NSH Gallery citrus lime primary is a fill: light-mode brand text preserves lime hue on paper",
       },
     ],
   },

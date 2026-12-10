@@ -701,7 +701,7 @@ describe("paired foregrounds", () => {
     expect(pairedInk(colors.info, "info")).toBe(colors.infoForeground);
     // A tint of a colour is not the colour: its text keeps the text's ink.
     expect(pairedInk(tints.destructive, "destructive")).toBeUndefined();
-    expect(pairedInk(tints.brand, "accent")).toBeUndefined();
+    expect(pairedInk(tints.primary, "accent")).toBeUndefined();
     expect(pairedInk(undefined, "accent")).toBeUndefined();
     // Two tokens that paint the same fill pair the same ink: a theme aliases `muted` to `secondary`.
     expect(pairedInk(colors.secondary, "accent")).toBeUndefined();

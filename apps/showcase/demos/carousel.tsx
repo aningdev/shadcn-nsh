@@ -499,7 +499,7 @@ function Product(props: { log: (text: string) => void }) {
                   opacity: 0.6,
                   ...fade(),
                 }}
-                selectedStyle={{ borderColor: colors.brand, opacity: 1 }}
+                selectedStyle={{ borderColor: colors.primary, opacity: 1 }}
                 hoverStyle={{ opacity: 0.85 }}
                 activeStyle={{ transform: [{ scale: 0.94 }] }}
                 focusVisibleStyle={feedback.focusRing({ offset: 1 })}
@@ -555,7 +555,7 @@ function Banners(props: { log: (text: string) => void }) {
       style={{ gap: 12 }}
     >
       <View style={{ alignSelf: "flex-end" }}>
-        <Badge tone={roll.running() ? "accent" : "neutral"}>{roll.status()}</Badge>
+        <Badge tone={roll.running() ? "primary" : "neutral"}>{roll.status()}</Badge>
       </View>
       {/* The pointer over the banners holds them: a view of the app's around the carousel. */}
       <View {...roll.hover}>
@@ -844,7 +844,7 @@ function Ticker() {
           {...roll.carousel}
           style={{ flexDirection: "row", alignItems: "center", gap: 10 }}
         >
-          <Icon icon={BellRing} size={16} tint={colors.brand} />
+          <Icon icon={BellRing} size={16} tint={colors.primary} />
           <CarouselContent style={{ flex: 1, height: pointer ? 28 : 36 }}>
             <Each of={NEWS}>
               {(n, i) => (

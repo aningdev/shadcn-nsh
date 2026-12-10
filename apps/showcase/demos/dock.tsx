@@ -170,7 +170,7 @@ function Panel(props: { panel: string }) {
                     width: 6,
                     height: 6,
                     borderRadius: 3,
-                    backgroundColor: file().folder ? colors.brand : colors.mutedForeground,
+                    backgroundColor: file().folder ? colors.primary : colors.mutedForeground,
                   }}
                 />
                 <Text style={{ fontFamily: font.mono, fontSize: 12, color: colors.foreground }}>
@@ -186,7 +186,7 @@ function Panel(props: { panel: string }) {
         <View
           style={{ flex: 1, alignItems: "center", justifyContent: "center", gap: 12, padding: 16 }}
         >
-          <Icon icon={Sparkles} size={28} tint={colors.brand} />
+          <Icon icon={Sparkles} size={28} tint={colors.primary} />
           <View style={{ alignItems: "center", gap: 2 }}>
             <Text style={{ fontSize: 14, fontWeight: "600", color: colors.foreground }}>
               Live preview
@@ -206,7 +206,7 @@ function Panel(props: { panel: string }) {
           <Text style={{ fontFamily: font.mono, fontSize: 12, color: colors.mutedForeground }}>
             Compiling hopper v0.1.0
           </Text>
-          <Text style={{ fontFamily: font.mono, fontSize: 12, color: colors.brand }}>
+          <Text style={{ fontFamily: font.mono, fontSize: 12, color: colors.primary }}>
             Finished in 1.92s
           </Text>
         </View>

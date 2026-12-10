@@ -221,7 +221,7 @@ describe("init --theme", () => {
       cssVars: { light: Record<string, string>; theme: Record<string, string> };
     };
     parsed.cssVars.light.primary = "oklch(0.4 0.2 260)";
-    delete parsed.cssVars.light.brand;
+    delete parsed.cssVars.light.ring;
     delete parsed.cssVars.theme.scrim;
     current.write("theme.json", `${JSON.stringify(parsed, null, 2)}\n`);
 
@@ -232,7 +232,7 @@ describe("init --theme", () => {
     expect(out.lines.some((line) => line.startsWith("merge theme.json (added 2 keys)"))).toBe(true);
     const merged = JSON.parse(current.read("theme.json")) as typeof parsed;
     expect(merged.cssVars.light.primary).toBe("oklch(0.4 0.2 260)");
-    expect(merged.cssVars.light.brand).toBeDefined();
+    expect(merged.cssVars.light.ring).toBeDefined();
     expect(merged.cssVars.theme.scrim).toBeDefined();
   });
 

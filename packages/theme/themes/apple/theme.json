@@ -23,7 +23,6 @@
       "primary-foreground": "oklch(1 0 0)",
       "secondary": "oklch(0.95241 0.00133 286.375)",
       "accent": "oklch(0.93459 0.00268 286.348)",
-      "brand": "var(--primary)",
       "border": "oklch(0.89478 0.00135 286.373)",
       "line": "oklch(0.35885 0.01198 285.781 / 0.2)",
       "input": "oklch(0.82715 0.00276 286.339)",
@@ -40,11 +39,11 @@
       "info-foreground": "var(--foreground)",
       "success-foreground": "var(--foreground)",
       "warning-foreground": "var(--background)",
-      "chart-1": "oklch(0.60276 0.21771 257.424)",
-      "chart-2": "oklch(0.73032 0.19438 147.444)",
-      "chart-3": "oklch(0.76524 0.17521 62.574)",
-      "chart-4": "oklch(0.61489 0.21292 312.411)",
-      "chart-5": "oklch(0.65421 0.23214 28.659)"
+      "chart-1": "var(--primary)",
+      "chart-2": "var(--info)",
+      "chart-3": "var(--success)",
+      "chart-4": "var(--warning)",
+      "chart-5": "var(--destructive)"
     },
     "dark": {
       "background": "oklch(0 0 0)",
@@ -57,7 +56,6 @@
       "primary-foreground": "oklch(1 0 0)",
       "secondary": "oklch(0.31868 0.00703 285.994)",
       "accent": "oklch(0.31868 0.00703 285.994)",
-      "brand": "var(--primary)",
       "border": "oklch(0.3301 0.00522 286.11)",
       "line": "oklch(0.44729 0.00645 286.136 / 0.6)",
       "input": "oklch(0.36496 0.00509 286.145)",
@@ -74,11 +72,11 @@
       "info-foreground": "var(--background)",
       "success-foreground": "var(--background)",
       "warning-foreground": "var(--background)",
-      "chart-1": "oklch(0.62425 0.20558 255.486)",
-      "chart-2": "oklch(0.75555 0.20825 146.984)",
-      "chart-3": "oklch(0.78237 0.17106 67.223)",
-      "chart-4": "oklch(0.65605 0.22741 312.416)",
-      "chart-5": "oklch(0.6633 0.22361 28.292)"
+      "chart-1": "var(--primary)",
+      "chart-2": "var(--info)",
+      "chart-3": "var(--success)",
+      "chart-4": "var(--warning)",
+      "chart-5": "var(--destructive)"
     }
   }
 }

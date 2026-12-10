@@ -76,7 +76,7 @@ function BackButton(props: { title: string; onPress: () => void }) {
   );
 }
 
-/** A row of a column: its title, its selection in the brand's tint. */
+/** A row of a column: its title, its selection in the primary's tint. */
 function Row(props: { title: string; selected: boolean; onPress: () => void }) {
   return (
     <View
@@ -90,7 +90,7 @@ function Row(props: { title: string; selected: boolean; onPress: () => void }) {
         paddingHorizontal: 12,
         paddingVertical: 8,
         ...rounded(shape.control),
-        backgroundColor: props.selected ? alpha(colors.brand, 0.12) : "transparent",
+        backgroundColor: props.selected ? alpha(colors.primary, 0.12) : "transparent",
       }}
     >
       <Text

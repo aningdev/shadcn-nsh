@@ -250,7 +250,7 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `Bub
 
 <!-- /api -->
 
-A turn is one selection — its paragraphs and links together, in the brand's tint — while the reactions hung off it and a code block's copy button stay out. `selectable={false}` leaves the turn to the platform, as a bubble that is itself pressable needs: its drag is the press. `onPress` makes the frame itself the press, for a quick reply, with the hand over it on a desktop; there is no `asChild` to render the turn as a link.
+A turn is one selection — its paragraphs and links together, in the primary's tint — while the reactions hung off it and a code block's copy button stay out. `selectable={false}` leaves the turn to the platform, as a bubble that is itself pressable needs: its drag is the press. `onPress` makes the frame itself the press, for a quick reply, with the hand over it on a desktop; there is no `asChild` to render the turn as a link.
 
 ### BubbleText
 

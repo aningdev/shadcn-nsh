@@ -5,7 +5,7 @@ const find = (texts: string[], prefix: string) =>
 
 test("SliderValue prints the value, formats it, and takes a class, a style and a child", async () => {
   const app = await open("./slider-value.fixture.tsx", { platform: "macos" });
-  const brand = find(app.texts(), "brand=");
+  const primary = find(app.texts(), "primary=");
 
   // `true` prints the value the app holds, and a function formats it.
   expect(app.texts()).toContain("40");
@@ -13,8 +13,8 @@ test("SliderValue prints the value, formats it, and takes a class, a style and a
   // `class` widens the column, and `style` colours the readout over its default.
   const wide = app.layout("text:60%")!;
   expect(wide.width).toBe(64);
-  expect(app.spanStyle("text:60%").color).toBe(brand);
-  expect(app.spanStyle("text:72%").color).not.toBe(brand);
+  expect(app.spanStyle("text:60%").color).toBe(primary);
+  expect(app.spanStyle("text:72%").color).not.toBe(primary);
   // A child stands in the readout's place, and the app's number is not printed twice.
   expect(app.texts()).toContain("Locked");
   expect(app.count("text:40")).toBe(1);

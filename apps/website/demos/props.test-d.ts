@@ -706,7 +706,7 @@ const _commandRef: CommandRef | null = null;
 
 /** A text view's images and classes. */
 const _textViewImage: TextViewImage = { src: "https://example.com/a.png", alt: "A", width: "50%" };
-const _textViewClasses: TextViewClasses = { link: "text-brand" };
+const _textViewClasses: TextViewClasses = { link: "text-primary" };
 const _textViewRef: TextViewRef | null = null;
 
 /** The same treatment where the base's name is taken here: the reasons, the roles. */

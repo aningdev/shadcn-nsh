@@ -4,7 +4,7 @@ import { mount, signal, Text, View } from "nsh";
 import apple from "../../../packages/theme/themes/apple/index";
 import { toast, Toaster } from "../../../packages/ui";
 
-// The Apple theme's selected button ink is its brand, the same blue as the primary fill.
+// The Apple theme's selected button ink is its primary, the same blue as the primary fill.
 selectTheme(apple);
 
 /** What the action and the dismissal did, in order. */

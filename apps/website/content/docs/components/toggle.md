@@ -181,8 +181,8 @@ A size is a step of the theme's scales: its side the three control heights — 2
 with a pointer and 32 / 40 / 48 on a touch screen, where a hit slop makes the target 44 — its icon
 the theme's icon steps, its label the `detail`, `body` and `label` type roles. The ground, the
 label's ink and its weight are the toggle's classes (`aria-pressed:` while on), which a label or an
-icon drawn inside inherits, so an app's `class` overrides them: `text-brand` in both states,
-`aria-pressed:text-brand` only while pressed. `icon` draws the glyph before a string label, in the
+icon drawn inside inherits, so an app's `class` overrides them: `text-primary` in both states,
+`aria-pressed:text-primary` only while pressed. `icon` draws the glyph before a string label, in the
 label's ink while pressed and muted while off; the terminal draws no icon, so an icon-only toggle
 shows its `accessibilityLabel` there. A disabled toggle takes no press or press feedback, dims to
 the theme's disabled opacity (50% in the NSH Gallery theme) where the theme keeps its face, and

@@ -400,7 +400,7 @@ function progressRemaining(value: number): string {
  * read as one kind of bar. */
 function progressFill(height?: number, tone?: Tone): ViewStyle {
   const h = height ?? progressHeight();
-  const fill = tone && tone !== "accent" ? { backgroundColor: toneColor(tone) } : fillStyle();
+  const fill = tone && tone !== "primary" ? { backgroundColor: toneColor(tone) } : fillStyle();
   return { height: h, borderRadius: h / 2, ...fill };
 }
 
@@ -470,7 +470,7 @@ const progressStepsLook: ProgressStepsLook = {
       boxShadow: choiceW.shadow,
       // The step's state is the app's (`done` / `current` / `upcoming`), not a press or hover `nsh`
       // draws, so it is read here rather than said in a state style.
-      ...(state === "current" ? { borderColor: colors.brand } : {}),
+      ...(state === "current" ? { borderColor: colors.primary } : {}),
     };
   },
   get dot(): ViewStyle {
@@ -481,7 +481,7 @@ const progressStepsLook: ProgressStepsLook = {
       width: size,
       height: size,
       borderRadius: size / 2,
-      backgroundColor: colors.brand,
+      backgroundColor: colors.primary,
     };
   },
   labelBox: (place: ProgressStepPlace): ViewStyle => ({

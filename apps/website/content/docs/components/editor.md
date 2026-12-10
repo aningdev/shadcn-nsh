@@ -117,7 +117,7 @@ keymap.bind("mod+f", () => finding.set(true));
 <Editor
   defaultValue={source}
   language="typescript"
-  classes={{ gutter: null, selection: "bg-brand/40" }}
+  classes={{ gutter: null, selection: "bg-primary/40" }}
   style={{ height: 240 }}
 />
 ```

@@ -47,7 +47,7 @@ mount(() => (
               New window
               <MenuShortcut>⌘N</MenuShortcut>
             </MenuItem>
-            <MenuItem style={{ backgroundColor: colors.brand }}>
+            <MenuItem style={{ backgroundColor: colors.primary }}>
               <Text>Highlighted</Text>
             </MenuItem>
             <MenuItem style={{ backgroundColor: alpha(colors.foreground, 0.1) }}>

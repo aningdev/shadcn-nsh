@@ -164,7 +164,7 @@ describe("class looks (a looping animation honors reduced motion)", () => {
   });
 
   test("the guard tells a stopped animation from a looping one", () => {
-    expect(animationsWithoutReducedMotion('class="h-4 w-2 animate-pulse bg-brand"')).toHaveLength(
+    expect(animationsWithoutReducedMotion('class="h-4 w-2 animate-pulse bg-primary"')).toHaveLength(
       1,
     );
     expect(

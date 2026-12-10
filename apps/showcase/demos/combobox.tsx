@@ -85,7 +85,7 @@ const PEOPLE: {
   tone: Tone;
   disabled?: boolean;
 }[] = [
-  { value: "ada", title: "Ada Lovelace", role: "Engineering", tone: "accent" },
+  { value: "ada", title: "Ada Lovelace", role: "Engineering", tone: "primary" },
   { value: "grace", title: "Grace Hopper", role: "Platform", tone: "info" },
   { value: "alan", title: "Alan Turing", role: "Research", tone: "warning" },
   { value: "katherine", title: "Katherine Johnson", role: "Design", tone: "success" },
@@ -106,9 +106,9 @@ const LABELS: { value: string; title: string; tone: Tone }[] = [
   { value: "feature", title: "feature", tone: "success" },
   { value: "docs", title: "docs", tone: "info" },
   { value: "performance", title: "performance", tone: "warning" },
-  { value: "good-first-issue", title: "good first issue", tone: "accent" },
+  { value: "good-first-issue", title: "good first issue", tone: "primary" },
 ];
-const NEW_TONES: Tone[] = ["accent", "info", "success", "warning", "destructive"];
+const NEW_TONES: Tone[] = ["primary", "info", "success", "warning", "destructive"];
 const NEW_LABEL = "new:";
 
 const MOD = platform.desktop ? "⌘" : "Ctrl";
@@ -430,7 +430,7 @@ export function ComboboxDemo() {
                 item.value.startsWith(NEW_LABEL) && !label(item.value) ? (
                   <ComboboxOption
                     item={item}
-                    lead={<Icon icon={Plus} size={14} tint={colors.brand} />}
+                    lead={<Icon icon={Plus} size={14} tint={colors.primary} />}
                     note={platform.desktop ? "Return" : undefined}
                   />
                 ) : (

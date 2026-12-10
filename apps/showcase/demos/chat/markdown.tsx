@@ -36,7 +36,7 @@ export function Markdown(props: {
           heading3: { fontSize: 15, lineHeight: 22 },
           code: { color: colors.foreground },
           codeBlockCode: { color: colors.foreground },
-          link: { color: colors.brand },
+          link: { color: colors.primary },
         }}
         codeBlockActions={[{ id: "copy", label: "Copy code" }]}
         onImagePress={({ image }) => {

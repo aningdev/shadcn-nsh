@@ -30,7 +30,7 @@ import { Api, Choice, Meter } from "./primitives-shared";
 
 const desk = platform.desktop;
 
-const tones: Tone[] = ["accent", "info", "warning", "success", "destructive"];
+const tones: Tone[] = ["primary", "info", "warning", "success", "destructive"];
 
 /** A small action for a list's header: a raised pill. */
 function Action(props: { label: string; icon?: "down"; onPress: () => void }) {
@@ -110,7 +110,7 @@ function Grid(props: { width: () => number }) {
               >
                 {first() < 0 ? "—" : `${first()}–${last()}`}
               </Text>
-              <Text style={{ fontSize: 15, fontWeight: "500", color: colors.brand }}>
+              <Text style={{ fontSize: 15, fontWeight: "500", color: colors.primary }}>
                 {first() < 0 ? "" : `${last() - first() + 1} visible`}
               </Text>
             </View>
@@ -144,7 +144,7 @@ function Grid(props: { width: () => number }) {
             borderRadius: shape.control,
             borderCurve: "continuous",
             borderWidth: 1,
-            borderColor: item().id === 60 ? toneColor("accent") : colors.border,
+            borderColor: item().id === 60 ? toneColor("primary") : colors.border,
             backgroundColor: colors.secondary,
             ...surface("raised").style,
             padding: 12,
@@ -303,7 +303,7 @@ function Contacts() {
                 borderBottomColor: colors.border,
               }}
             >
-              <Text style={{ fontSize: 13, fontWeight: "700", color: colors.brand }}>
+              <Text style={{ fontSize: 13, fontWeight: "700", color: colors.primary }}>
                 {(row() as { header: string }).header}
               </Text>
               <View style={{ flex: 1, height: 1, backgroundColor: colors.line }} />
@@ -523,7 +523,7 @@ function WeekHeading(props: { week: number }) {
         backgroundColor: colors.background,
       }}
     >
-      <Text style={{ fontSize: 13, fontWeight: "700", color: colors.brand }}>
+      <Text style={{ fontSize: 13, fontWeight: "700", color: colors.primary }}>
         Week {props.week}
       </Text>
       <View style={{ flex: 1, height: 1, backgroundColor: colors.line }} />
@@ -725,7 +725,7 @@ function More() {
                 <Icon
                   icon={ArrowDown}
                   size={18}
-                  tint={refreshing() ? colors.brand : colors.foreground}
+                  tint={refreshing() ? colors.primary : colors.foreground}
                 />
               </ItemMedia>
               <View style={{ flex: 1, gap: 2 }}>

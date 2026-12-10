@@ -33,7 +33,7 @@ import { TextView, TextViewCaret } from "@/components/ui/text-view";
 <TextView markdown={streamingDoc} streamingCaret />
 ```
 
-A Markdown, HTML or block document with the library's own look: brand-colored links and bordered
+A Markdown, HTML or block document with the library's own look: primary-colored links and bordered
 tables. `classes` merges over those defaults.
 
 ## Examples
@@ -99,7 +99,7 @@ function Chart(props: { source: string }) {
                 width: "100%",
                 height: Math.max(4, Math.round((bar().value / max) * 64)),
                 borderRadius: 6,
-                backgroundColor: colors.brand,
+                backgroundColor: colors.primary,
               }}
             />
             <Text style={{ fontSize: 11, color: colors.mutedForeground }}>{bar().label}</Text>
@@ -157,16 +157,16 @@ const viewing = signal<ImageViewerImage | null>(null);
 
 ## API
 
-`TextView.parse`, `parseHtml`, and `plainText` are re-exported from base. Every prop of [`nsh/base` TextView](https://nsh.dev/elements/text-view) passes through; `streamingCaret` also takes `true`, the library's caret — a brand block a line high, still under reduced motion — and an element is drawn as given.
+`TextView.parse`, `parseHtml`, and `plainText` are re-exported from base. Every prop of [`nsh/base` TextView](https://nsh.dev/elements/text-view) passes through; `streamingCaret` also takes `true`, the library's caret — a primary block a line high, still under reduced motion — and an element is drawn as given.
 
-| Part                                       | Props                                                       | Description                                                                                                                    |
-| ------------------------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `TextView`                                 | every `nsh/base` TextView prop; `classes`, `streamingCaret` | A Markdown, HTML or block document; `classes` merges over the view's own defaults                                              |
-| `TextView.parse`, `parseHtml`, `plainText` | base's parsers                                              | A document, parsed ahead of drawing                                                                                            |
-| `TextViewCaret`                            | every `nsh` View prop                                       | The streaming caret, a brand block a line high that pulses; `streamingCaret` draws it, or place it alone before the first word |
+| Part                                       | Props                                                       | Description                                                                                                                      |
+| ------------------------------------------ | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `TextView`                                 | every `nsh/base` TextView prop; `classes`, `streamingCaret` | A Markdown, HTML or block document; `classes` merges over the view's own defaults                                                |
+| `TextView.parse`, `parseHtml`, `plainText` | base's parsers                                              | A document, parsed ahead of drawing                                                                                              |
+| `TextViewCaret`                            | every `nsh` View prop                                       | The streaming caret, a primary block a line high that pulses; `streamingCaret` draws it, or place it alone before the first word |
 
 `selectable` is the base view's own: `true` makes the whole document one selection. A view's root
-carries the library's selection tint (`selection:bg-brand/25`), the same tint an editor's selection
+carries the library's selection tint (`selection:bg-primary/25`), the same tint an editor's selection
 and a field's use, so a passage copied out of a document looks the same wherever it was taken.
 
 ### TextView

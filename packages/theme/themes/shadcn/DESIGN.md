@@ -17,7 +17,6 @@ colors:
     primary-foreground: "#fafafa"
     secondary: "#f5f5f5"
     accent: "#f5f5f5"
-    brand: "#171717"
     border: "#e5e5e5"
     line: "#e5e5e5"
     input: "#e5e5e5"
@@ -34,11 +33,11 @@ colors:
     info-foreground: "#ffffff"
     success-foreground: "#ffffff"
     warning-foreground: "#ffffff"
-    chart-1: "#f54900"
-    chart-2: "#009689"
-    chart-3: "#104e64"
-    chart-4: "#ffb900"
-    chart-5: "#fe9a00"
+    chart-1: "#171717"
+    chart-2: "#155dfc"
+    chart-3: "#007a55"
+    chart-4: "#bb4d00"
+    chart-5: "#e7000b"
   dark:
     background: "#0a0a0a"
     card: "#171717"
@@ -50,7 +49,6 @@ colors:
     primary-foreground: "#171717"
     secondary: "#262626"
     accent: "#262626"
-    brand: "#e5e5e5"
     border: "#ffffff1a"
     line: "#ffffff1a"
     input: "#ffffff26"
@@ -67,11 +65,11 @@ colors:
     info-foreground: "#0a0a0a"
     success-foreground: "#0a0a0a"
     warning-foreground: "#0a0a0a"
-    chart-1: "#1447e6"
-    chart-2: "#00bc7d"
-    chart-3: "#fe9a00"
-    chart-4: "#ad46ff"
-    chart-5: "#ff2056"
+    chart-1: "#e5e5e5"
+    chart-2: "#51a2ff"
+    chart-3: "#00d492"
+    chart-4: "#ffb900"
+    chart-5: "#ff6467"
 typography:
   caption:
     fontSize: 11px
@@ -220,7 +218,6 @@ shadcn/ui's neutral palette paired with flat surfaces (`press.scale: 1`) and Tai
 - **`primary-foreground`**: light `#fafafa`, dark `#171717`
 - **`secondary`**: light `#f5f5f5`, dark `#262626`
 - **`accent`**: light `#f5f5f5`, dark `#262626`
-- **`brand`**: light `#171717`, dark `#e5e5e5`
 - **`border`**: light `#e5e5e5`, dark `#ffffff1a`
 - **`line`**: light `#e5e5e5`, dark `#ffffff1a`
 - **`input`**: light `#e5e5e5`, dark `#ffffff26`
@@ -237,11 +234,11 @@ shadcn/ui's neutral palette paired with flat surfaces (`press.scale: 1`) and Tai
 - **`info-foreground`**: light `#ffffff`, dark `#0a0a0a`
 - **`success-foreground`**: light `#ffffff`, dark `#0a0a0a`
 - **`warning-foreground`**: light `#ffffff`, dark `#0a0a0a`
-- **`chart-1`**: light `#f54900`, dark `#1447e6`
-- **`chart-2`**: light `#009689`, dark `#00bc7d`
-- **`chart-3`**: light `#104e64`, dark `#fe9a00`
-- **`chart-4`**: light `#ffb900`, dark `#ad46ff`
-- **`chart-5`**: light `#fe9a00`, dark `#ff2056`
+- **`chart-1`**: light `#171717`, dark `#e5e5e5`
+- **`chart-2`**: light `#155dfc`, dark `#51a2ff`
+- **`chart-3`**: light `#007a55`, dark `#00d492`
+- **`chart-4`**: light `#bb4d00`, dark `#ffb900`
+- **`chart-5`**: light `#e7000b`, dark `#ff6467`
 
 ## Typography
 

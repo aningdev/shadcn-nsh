@@ -112,7 +112,7 @@ function Stats() {
       label: "Swatches",
       value: String(palette.length * shades.length),
       note: `${palette.length} hues × ${shades.length} shades`,
-      tone: "text-brand",
+      tone: "text-primary",
     },
     {
       label: "Gradients",
@@ -210,7 +210,7 @@ function Buttons() {
         role="button"
         class="active:bg-secondary min-h-11 justify-center self-start rounded-lg px-1"
       >
-        <Text class="text-brand text-sm underline decoration-dotted underline-offset-4">
+        <Text class="text-primary text-sm underline decoration-dotted underline-offset-4">
           Enable again
         </Text>
       </View>
@@ -234,7 +234,7 @@ function Cards() {
         <Image src={photo} class="size-12 rounded-[10px]" />
         <View class="flex-1 gap-0.5">
           <Text class="text-foreground text-base font-semibold">Group press</Text>
-          <Text class="text-muted-foreground group-active:text-brand text-[13px]">
+          <Text class="text-muted-foreground group-active:text-primary text-[13px]">
             Press the card: this line changes color
           </Text>
         </View>
@@ -266,17 +266,17 @@ function Layout() {
         <View class="bg-info size-10 rounded-lg" />
       </View>
       <View class="grid grid-cols-3 gap-2">
-        <View class="border-border bg-brand/15 col-span-2 h-12 items-center justify-center rounded-lg border">
-          <Text class="text-brand font-mono text-xs">col-span-2</Text>
+        <View class="border-border bg-primary/15 col-span-2 h-12 items-center justify-center rounded-lg border">
+          <Text class="text-primary font-mono text-xs">col-span-2</Text>
         </View>
-        <View class="bg-brand/25 h-12 rounded-lg" />
-        <View class="bg-brand/35 h-12 rounded-lg" />
-        <View class="bg-brand row-span-2 items-center justify-center rounded-lg">
+        <View class="bg-primary/25 h-12 rounded-lg" />
+        <View class="bg-primary/35 h-12 rounded-lg" />
+        <View class="bg-primary row-span-2 items-center justify-center rounded-lg">
           <Text class="text-primary-foreground font-mono text-[11px]">row-span-2</Text>
         </View>
-        <View class="bg-brand/45 h-12 rounded-lg" />
-        <View class="bg-brand/55 h-12 rounded-lg" />
-        <View class="bg-brand/70 h-12 rounded-lg" />
+        <View class="bg-primary/45 h-12 rounded-lg" />
+        <View class="bg-primary/55 h-12 rounded-lg" />
+        <View class="bg-primary/70 h-12 rounded-lg" />
       </View>
       <View class="flex-col gap-2 sm:flex-row">
         <View class="bg-warning/30 h-8 flex-1 rounded-lg" />
@@ -357,10 +357,10 @@ function Shadows() {
 
 function Gradients() {
   const kinds = [
-    ["bg-linear-to-r from-info to-brand", "Linear"],
-    ["bg-linear-45 from-destructive via-brand to-info", "45°"],
+    ["bg-linear-to-r from-info to-primary", "Linear"],
+    ["bg-linear-45 from-destructive via-primary to-info", "45°"],
     ["bg-radial from-warning to-destructive", "Radial"],
-    ["bg-conic from-brand via-success to-brand", "Conic"],
+    ["bg-conic from-primary via-success to-primary", "Conic"],
   ];
   return (
     <Card icon={Wand2} title="Gradients" subtitle="bg-linear-* bg-radial bg-conic">
@@ -390,7 +390,7 @@ function Typography() {
         <Text class="decoration-info text-[15px] underline decoration-double">double</Text>
         <Text class="text-[15px] underline decoration-dashed decoration-2">dashed</Text>
         <Text class="decoration-muted-foreground text-[15px] line-through">struck</Text>
-        <Text class="text-brand text-xs font-semibold tracking-widest uppercase">caps</Text>
+        <Text class="text-primary text-xs font-semibold tracking-widest uppercase">caps</Text>
       </View>
       <Text class="text-muted-foreground truncate text-[13px]">
         truncate: a single line that is far too long to fit in the card cut with an ellipsis
@@ -448,7 +448,7 @@ function Motion() {
     >
       <View class="flex-row items-center justify-between px-1 py-2">
         <View class="items-center gap-2.5">
-          <View class="bg-brand size-8 animate-spin rounded-lg motion-reduce:animate-none" />
+          <View class="bg-primary size-8 animate-spin rounded-lg motion-reduce:animate-none" />
           <Label>Spin</Label>
         </View>
         <View class="items-center gap-2.5">
@@ -481,7 +481,7 @@ function Lists() {
       <View class="border-line overflow-hidden rounded-xl border">
         <Each of={["Inbox", "Drafts", "Sent", "Archive", "Trash"]}>
           {(item) => (
-            <View class="border-line even:bg-secondary last:bg-destructive/10 last:text-destructive active:bg-brand/10 min-h-12 flex-row items-center justify-between border-t px-3.5 first:border-t-0">
+            <View class="border-line even:bg-secondary last:bg-destructive/10 last:text-destructive active:bg-primary/10 min-h-12 flex-row items-center justify-between border-t px-3.5 first:border-t-0">
               {/* `last:` is the row's: the label inherits its color. */}
               <Text class="text-foreground text-[15px]">{item()}</Text>
               <Text class="text-muted-foreground text-base">›</Text>
@@ -498,7 +498,7 @@ function Inputs() {
     <Card icon={Circle} title="Inputs" subtitle="focus: placeholder: caret-*">
       <Input
         placeholder="Focus me"
-        class="border-border bg-card text-foreground caret-brand focus:border-brand focus:ring-primary/40 h-11 rounded-[10px] border px-3.5 text-[15px] focus:ring-2"
+        class="border-border bg-card text-foreground caret-primary focus:border-primary focus:ring-primary/40 h-11 rounded-[10px] border px-3.5 text-[15px] focus:ring-2"
       />
       <Label>
         Focus adds a border and a ring; the placeholder and caret colors are classes too.

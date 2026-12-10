@@ -167,7 +167,7 @@ function App() {
             </View>
             {/* Any of the theme's tones can back the chips (an app tinting its rows by severity):
                 a change is `success` or `destructive`, and the rest are open to it. */}
-            {(["neutral", "accent", "info", "warning", "destructive"] as const).map((tone) => (
+            {(["neutral", "primary", "info", "warning", "destructive"] as const).map((tone) => (
               <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
                 <Text class="text-muted-foreground" style={{ fontSize: 12, width: 132 }}>
                   {`on a ${tone} row`}

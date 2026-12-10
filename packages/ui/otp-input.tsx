@@ -137,8 +137,8 @@ interface OtpCellOptions {
 
 const FILLED_FOCUS_CLASS = {
   ring: "data-filled:focus:border-ring",
-  line: "data-filled:focus:border-b-brand",
-  brand: "data-filled:focus:border-brand",
+  line: "data-filled:focus:border-b-primary",
+  primary: "data-filled:focus:border-primary",
 } as const;
 
 /**
@@ -177,7 +177,7 @@ function otpCellLook(o?: OtpCellOptions) {
           ? FILLED_FOCUS_CLASS.line
           : field.focusUsesRing
             ? FILLED_FOCUS_CLASS.ring
-            : FILLED_FOCUS_CLASS.brand;
+            : FILLED_FOCUS_CLASS.primary;
       const tone = read(o?.tone);
       const tinted = tone
         ? `${lookClasses({ backgroundColor: toneTint(tone) }).class} ${lookClasses({ borderColor: toneColor(tone) }).class}`
@@ -214,5 +214,5 @@ const fit = terminal ? "" : "max-w-full shrink min-w-0";
 
 /** A terminal cell: a framed box, its line only. */
 function terminalOtpCellClass(): string {
-  return `w-10 h-12 items-center justify-center border border-line font-semibold text-foreground focus:border-brand data-invalid:border-destructive ${fieldDisabledClass()}`;
+  return `w-10 h-12 items-center justify-center border border-line font-semibold text-foreground focus:border-primary data-invalid:border-destructive ${fieldDisabledClass()}`;
 }

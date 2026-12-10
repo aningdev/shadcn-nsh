@@ -54,25 +54,31 @@ describe("themePairs", () => {
   });
 
   test("surface pairs check surface foreground and composite translucent backgrounds over page", () => {
-    const entry = patchTheme({
-      surfaces: {
-        overlay: {
-          background: { color: "primary", alpha: 0.9 },
-          foreground: "primary-foreground",
+    const overlayOf = (alpha: number) =>
+      patchTheme({
+        surfaces: {
+          overlay: {
+            background: { color: "primary", alpha },
+            foreground: "primary-foreground",
+          },
         },
-      },
-    });
-    const overlay = themePairs(entry, "light").find((r) => r.bg === "surface.overlay");
-    expect(overlay).toBeDefined();
-    expect(overlay!.fg).toBe("primary-foreground");
-    expect(overlay!.pass).toBe(true);
+      });
+    const pairOf = (alpha: number) =>
+      themePairs(overlayOf(alpha), "light").find((r) => r.bg === "surface.overlay")!;
+
+    const solid = pairOf(1);
+    expect(solid.fg).toBe("primary-foreground");
+    expect(solid.pass).toBe(true);
+    // 90% of the fill over the page is not the fill: the pair is measured on the composite, which is
+    // lighter here, so it separates less from the ink than the solid fill does.
+    expect(pairOf(0.9).ratio).toBeLessThan(solid.ratio);
   });
 
-  test("pressed accent pair is checked when feedback.press.accent defines background and foreground", () => {
+  test("pressed primary pair is checked when feedback.press.primary defines background and foreground", () => {
     const entry = patchTheme({
       feedback: {
         press: {
-          accent: {
+          primary: {
             opacity: 1,
             background: "oklch(0.2 0 0)",
             foreground: "oklch(0.98 0 0)",
@@ -81,7 +87,7 @@ describe("themePairs", () => {
       },
     });
     const pressed = themePairs(entry, "light").find(
-      (r) => r.bg === "feedback.press.accent.background",
+      (r) => r.bg === "feedback.press.primary.background",
     );
     expect(pressed).toBeDefined();
     expect(pressed!.pass).toBe(true);

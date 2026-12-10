@@ -434,7 +434,7 @@ const TEXT_COLORS: { name: string; label: string; class: string }[] = [
   { name: "orange", label: "Orange", class: "text-warning" }, // color: the mark's name, its class is a theme token
   { name: "green", label: "Green", class: "text-success" }, // color: the mark's name, its class is a theme token
   { name: "blue", label: "Blue", class: "text-info" }, // color: the mark's name, its class is a theme token
-  { name: "purple", label: "Brand", class: "text-brand" }, // color: the mark's name, its class is a theme token
+  { name: "purple", label: "Brand", class: "text-primary" }, // color: the mark's name, its class is a theme token
 ];
 
 /**
@@ -748,8 +748,8 @@ function Sample(props: { id: string }) {
         height: 10,
         borderRadius: 3,
         borderWidth: 1,
-        borderColor: on ? colors.brand : alpha(colors.foreground, 0.35),
-        backgroundColor: on ? colors.brand : undefined,
+        borderColor: on ? colors.primary : alpha(colors.foreground, 0.35),
+        backgroundColor: on ? colors.primary : undefined,
       }}
     />
   );
@@ -828,10 +828,12 @@ function Sample(props: { id: string }) {
             gap: 10,
             padding: 10,
             borderRadius: 6,
-            backgroundColor: alpha(colors.brand, 0.16),
+            backgroundColor: alpha(colors.primary, 0.16),
           }}
         >
-          <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.brand }} />
+          <View
+            style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.primary }}
+          />
           <View style={{ gap: 7, paddingTop: 2 }}>
             <Bar width={120} />
             <Bar width={84} />
@@ -2119,9 +2121,9 @@ export function BlockEditorDemo() {
                     <LucideIcon
                       name={g().nest > 0 ? "list-indent-increase" : "list-indent-decrease"}
                       size={14}
-                      tint={colors.brand}
+                      tint={colors.primary}
                     />
-                    <Text style={{ fontSize: 12, fontWeight: "600", color: colors.brand }}>
+                    <Text style={{ fontSize: 12, fontWeight: "600", color: colors.primary }}>
                       {g().nest > 0 ? "Drop to indent" : "Drop to outdent"}
                     </Text>
                   </View>

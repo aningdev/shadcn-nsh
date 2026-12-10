@@ -25,13 +25,12 @@ const ALL_CHECKS: readonly CheckKind[] = ["build", "lint", "contrast", "semantic
 
 const root = join(import.meta.dir, "../..");
 
-/** The 32 per-appearance keys, sorted: 19 core, 4 paired inks, 4 status inks, 5 chart series. */
+/** The 31 per-appearance keys, sorted: 18 core, 4 paired inks, 4 status inks, 5 chart series. */
 const EXPECTED_LIGHT_KEYS = [
   "accent",
   "accent-foreground",
   "background",
   "border",
-  "brand",
   "card",
   "card-foreground",
   "chart-1",

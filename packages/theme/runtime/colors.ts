@@ -45,7 +45,6 @@ export interface Palette {
   secondaryForeground: string;
   accent: string;
   accentForeground: string;
-  brand: string;
   border: string;
   line: string;
   input: string;
@@ -85,7 +84,6 @@ const COLOR_TOKENS = {
   secondaryForeground: "secondary-foreground",
   accent: "accent",
   accentForeground: "accent-foreground",
-  brand: "brand",
   border: "border",
   line: "line",
   input: "input",
@@ -163,7 +161,7 @@ function aliases(value: string): string {
     });
 }
 
-function resolveTintValue(role: "brand" | ToneColorKey, customAlpha?: number): string {
+function resolveTintValue(role: "primary" | ToneColorKey, customAlpha?: number): string {
   const m = cache();
   const key = `${role}:${customAlpha ?? ""}`;
   const cached = m.tints.get(key);
@@ -173,7 +171,7 @@ function resolveTintValue(role: "brand" | ToneColorKey, customAlpha?: number): s
   return out;
 }
 
-function resolveTintValue0(role: "brand" | ToneColorKey, customAlpha?: number): string {
+function resolveTintValue0(role: "primary" | ToneColorKey, customAlpha?: number): string {
   const spec = activeSpec();
   const mode: Mode = isDark() ? "dark" : "light";
   if (customAlpha === undefined) {
@@ -184,10 +182,10 @@ function resolveTintValue0(role: "brand" | ToneColorKey, customAlpha?: number): 
   return alpha(base, customAlpha ?? spec.tokens.tintAlpha[mode]);
 }
 
-/** Reactive translucent tints (`tints.brand`, `tints.info`, `tints.success`, `tints.warning`, `tints.destructive`). */
-export const tints: Record<"brand" | ToneColorKey, string> = {
-  get brand() {
-    return resolveTintValue("brand");
+/** Reactive translucent tints (`tints.primary`, `tints.info`, `tints.success`, `tints.warning`, `tints.destructive`). */
+export const tints: Record<"primary" | ToneColorKey, string> = {
+  get primary() {
+    return resolveTintValue("primary");
   },
   get info() {
     return resolveTintValue("info");
@@ -203,7 +201,8 @@ export const tints: Record<"brand" | ToneColorKey, string> = {
   },
 };
 
-export type Tone = "neutral" | "accent" | ToneColorKey;
+/** Every tone: `neutral`, the theme's `primary`, or one of the status inks. */
+export type Tone = "neutral" | "primary" | ToneColorKey;
 
 /** The ink each paired fill takes: a fill the theme names an ink for, and that ink. */
 const PAIRED_INK = {
@@ -233,11 +232,11 @@ export function pairedInk(
 
 /** Semantic text/border color for a UI tone. */
 export const toneColor = (tone: Tone): string =>
-  tone === "neutral" ? colors.mutedForeground : tone === "accent" ? colors.brand : colors[tone];
+  tone === "neutral" ? colors.mutedForeground : colors[tone];
 
 /** Subtle background tint for a UI tone. */
 export const toneTint = (tone: Tone): string =>
-  tone === "neutral" ? colors.secondary : tone === "accent" ? tints.brand : tints[tone];
+  tone === "neutral" ? colors.secondary : tints[tone];
 
 const THEME_COLOR_TOKENS = new Set<string>([
   "background",
@@ -254,7 +253,6 @@ const THEME_COLOR_TOKENS = new Set<string>([
   "secondary-foreground",
   "accent",
   "accent-foreground",
-  "brand",
   "border",
   "line",
   "input",
@@ -314,7 +312,7 @@ function resolveColor0(expr: ModeOrFlat<ColorExpr | "none" | null> | undefined):
   return null;
 }
 
-/** Reactive 5-series chart colors (defaults to `[brand, info, success, warning, destructive]`). */
+/** Reactive 5-series chart colors: `primary`, then the four status inks. */
 function chartAt(index: 0 | 1 | 2 | 3 | 4): string {
   const m = cache();
   const cached = m.charts.get(index);
@@ -325,10 +323,7 @@ function chartAt(index: 0 | 1 | 2 | 3 | 4): string {
 }
 
 function chartAt0(index: 0 | 1 | 2 | 3 | 4): string {
-  const mode: Mode = isDark() ? "dark" : "light";
-  const custom = activeSpec().tokens.chart?.[mode];
-  if (custom) return resolveColor(custom[index]) ?? colors.primary;
-  return [colors.brand, colors.info, colors.success, colors.warning, colors.destructive][index]!;
+  return [colors.primary, colors.info, colors.success, colors.warning, colors.destructive][index]!;
 }
 
 export const chart = {

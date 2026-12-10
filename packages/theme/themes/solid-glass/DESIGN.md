@@ -17,7 +17,6 @@ colors:
     primary-foreground: "#fafafa"
     secondary: "#ffffff8c"
     accent: "#292e3817"
-    brand: "#00754f"
     border: "#292e3821"
     line: "#292e3821"
     input: "#292e3824"
@@ -34,11 +33,11 @@ colors:
     info-foreground: "#ffffff"
     success-foreground: "#0d0d0d"
     warning-foreground: "#0d0d0d"
-    chart-1: "#9e9e9e"
-    chart-2: "#6f6f6f"
-    chart-3: "#525252"
-    chart-4: "#3a3a3a"
-    chart-5: "#262626"
+    chart-1: "#161616"
+    chart-2: "#0078cc"
+    chart-3: "#0a924b"
+    chart-4: "#d87400"
+    chart-5: "#e7000b"
   dark:
     background: "#0d0d0d"
     card: "#1d1d1d"
@@ -50,7 +49,6 @@ colors:
     primary-foreground: "#121212"
     secondary: "#ffffff12"
     accent: "#ffffff14"
-    brand: "#54d2a4"
     border: "#ffffff1c"
     line: "#ffffff1c"
     input: "#ffffff14"
@@ -68,10 +66,10 @@ colors:
     success-foreground: "#0d0d0d"
     warning-foreground: "#0d0d0d"
     chart-1: "#ebebeb"
-    chart-2: "#c7c7c7"
-    chart-3: "#9b9b9b"
-    chart-4: "#747474"
-    chart-5: "#525252"
+    chart-2: "#449df0"
+    chart-3: "#4ac777"
+    chart-4: "#f79c40"
+    chart-5: "#ff6467"
 typography:
   caption:
     fontSize: 11px
@@ -220,7 +218,6 @@ Solid Glass (`deeplethe/solid-glass`, MIT): cross-platform Liquid Glass (`glass`
 - **`primary-foreground`**: light `#fafafa`, dark `#121212`
 - **`secondary`**: light `#ffffff8c`, dark `#ffffff12`
 - **`accent`**: light `#292e3817`, dark `#ffffff14`
-- **`brand`**: light `#00754f`, dark `#54d2a4`
 - **`border`**: light `#292e3821`, dark `#ffffff1c`
 - **`line`**: light `#292e3821`, dark `#ffffff1c`
 - **`input`**: light `#292e3824`, dark `#ffffff14`
@@ -237,11 +234,11 @@ Solid Glass (`deeplethe/solid-glass`, MIT): cross-platform Liquid Glass (`glass`
 - **`info-foreground`**: light `#ffffff`, dark `#0d0d0d`
 - **`success-foreground`**: light `#0d0d0d`, dark `#0d0d0d`
 - **`warning-foreground`**: light `#0d0d0d`, dark `#0d0d0d`
-- **`chart-1`**: light `#9e9e9e`, dark `#ebebeb`
-- **`chart-2`**: light `#6f6f6f`, dark `#c7c7c7`
-- **`chart-3`**: light `#525252`, dark `#9b9b9b`
-- **`chart-4`**: light `#3a3a3a`, dark `#747474`
-- **`chart-5`**: light `#262626`, dark `#525252`
+- **`chart-1`**: light `#161616`, dark `#ebebeb`
+- **`chart-2`**: light `#0078cc`, dark `#449df0`
+- **`chart-3`**: light `#0a924b`, dark `#4ac777`
+- **`chart-4`**: light `#d87400`, dark `#f79c40`
+- **`chart-5`**: light `#e7000b`, dark `#ff6467`
 
 ## Typography
 

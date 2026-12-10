@@ -168,7 +168,9 @@ function Figure(props: { value: string; unit?: string; note?: string; tone?: Ton
         </Text>
       </If>
       <If when={props.note}>
-        <Text style={{ fontSize: 15, fontWeight: "500", color: toneColor(props.tone ?? "accent") }}>
+        <Text
+          style={{ fontSize: 15, fontWeight: "500", color: toneColor(props.tone ?? "primary") }}
+        >
           {` ${props.note}`}
         </Text>
       </If>
@@ -432,7 +434,7 @@ function Transparent(_props: { pop: () => void }) {
             width: 320,
             height: 320,
             borderRadius: 160,
-            backgroundColor: tints.brand,
+            backgroundColor: tints.primary,
           }}
         />
         <View
@@ -449,7 +451,7 @@ function Transparent(_props: { pop: () => void }) {
         <Appear>
           <View style={{ gap: 12 }}>
             <View style={{ flexDirection: "row" }}>
-              <Badge tone="accent">headerTransparent</Badge>
+              <Badge tone="primary">headerTransparent</Badge>
             </View>
             <Text
               style={{
@@ -579,7 +581,7 @@ function LongTitle(_props: { pop: () => void }) {
     </View>
   );
   const right = () => (
-    <Text hitSlop={10} style={{ color: colors.brand, fontSize: 17, fontWeight: "500" }}>
+    <Text hitSlop={10} style={{ color: colors.primary, fontSize: 17, fontWeight: "500" }}>
       Edit
     </Text>
   );
@@ -614,21 +616,21 @@ function NativeBarButtons(_props: { pop: () => void }) {
           log.set(editing() ? "Editing" : "Edit");
         }}
         hitSlop={10}
-        style={{ color: colors.brand, fontSize: 17, fontWeight: "500" }}
+        style={{ color: colors.primary, fontSize: 17, fontWeight: "500" }}
       >
         {editing() ? "Done" : "Edit"}
       </Text>
       <Text
         onPress={() => log.set(`Filter: ${filter()}`)}
         hitSlop={10}
-        style={{ color: colors.brand, fontSize: 17, fontWeight: "500" }}
+        style={{ color: colors.primary, fontSize: 17, fontWeight: "500" }}
       >
         Filter
       </Text>
       <Text
         onPress={() => log.set("Add")}
         hitSlop={10}
-        style={{ color: colors.brand, fontSize: 22, fontWeight: "400" }}
+        style={{ color: colors.primary, fontSize: 22, fontWeight: "400" }}
       >
         +
       </Text>
@@ -821,7 +823,7 @@ function Unsaved(props: { pop: () => void }) {
               color: colors.foreground,
               backgroundColor: colors.card,
               borderWidth: 1,
-              borderColor: focused() ? colors.brand : colors.input,
+              borderColor: focused() ? colors.primary : colors.input,
               ...rounded(shape.control),
               ...surface("inset").style,
             }}
@@ -896,7 +898,7 @@ function Headerless(props: { pop: () => void }) {
           <Appear>
             <View style={{ gap: 8, paddingHorizontal: 4, paddingTop: 12 }}>
               <View style={{ flexDirection: "row" }}>
-                <Badge tone="accent">{"headerVisible={false}"}</Badge>
+                <Badge tone="primary">{"headerVisible={false}"}</Badge>
               </View>
               <Text
                 style={{
@@ -1047,7 +1049,7 @@ function ModalBody(props: { title: string; note: string; body: string; onClose: 
       <View style={{ flex: 1, padding: 16, gap: 16 }}>
         <View style={{ gap: 8, paddingHorizontal: 4, paddingTop: 8 }}>
           <View style={{ flexDirection: "row" }}>
-            <Badge tone="accent">{props.note}</Badge>
+            <Badge tone="primary">{props.note}</Badge>
           </View>
           <Text
             style={{
@@ -1126,7 +1128,7 @@ function StackedSheet(props: { open: boolean; onClose: () => void }) {
                   <View style={{ padding: 16, gap: 16 }}>
                     {detents ? (
                       <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                        <Badge tone="accent">{full() ? "Full height" : "Half height"}</Badge>
+                        <Badge tone="primary">{full() ? "Full height" : "Half height"}</Badge>
                         <Text style={{ flex: 1, fontSize: 13, color: colors.mutedForeground }}>
                           Drag the grabber, or scroll up, to change the height.
                         </Text>
@@ -1359,7 +1361,7 @@ export function NavStackDemo() {
               title="Native stack"
               subtitle="Headers, transitions, the safe area"
               right={
-                <Badge tone="accent">
+                <Badge tone="primary">
                   {hint("UIKit / View", platform.os === "linux" ? "GTK 4" : "Native views")}
                 </Badge>
               }
@@ -1500,7 +1502,7 @@ export function NavStackDemo() {
                 value={String(backs())}
                 unit={backs() === 1 ? "press" : "presses"}
                 note={intercept() ? "caught" : "popped"}
-                tone={intercept() ? "warning" : "accent"}
+                tone={intercept() ? "warning" : "primary"}
               />
               <Text style={{ fontSize: 13, lineHeight: 18, color: colors.mutedForeground }}>
                 {intercept()

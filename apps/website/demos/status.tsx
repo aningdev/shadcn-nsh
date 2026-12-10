@@ -11,11 +11,11 @@ import { DemoPage, RowLabel } from "./kit";
 import { sectionSurface } from "./look";
 import { Chips, Log, Panel, plainRow, Split, ui } from "./stage";
 
-const TONES: Tone[] = ["neutral", "accent", "info", "warning", "success", "destructive"];
+const TONES: Tone[] = ["neutral", "primary", "info", "warning", "success", "destructive"];
 
 const SERVICES: { name: string; detail: string; label: string; tone: Tone }[] = [
   { name: "API", detail: "42 ms at the 95th percentile", label: "Online", tone: "success" },
-  { name: "Database", detail: "3 connections left", label: "Busy", tone: "accent" },
+  { name: "Database", detail: "3 connections left", label: "Busy", tone: "primary" },
   { name: "Cache", detail: "Hit rate 98%", label: "Idle", tone: "neutral" },
   { name: "Search", detail: "Reindexing 4 of 9 shards", label: "Degraded", tone: "warning" },
   { name: "Jobs", detail: "The worker stopped at 03:12", label: "Offline", tone: "destructive" },
@@ -28,7 +28,7 @@ function App() {
   const events = signal<string[]>([]);
   const log = (line: string) => events.set([line, ...events()].slice(0, 6));
   const healthy = () =>
-    SERVICES.filter((service) => service.tone === "success" || service.tone === "accent").length;
+    SERVICES.filter((service) => service.tone === "success" || service.tone === "primary").length;
   return (
     <DemoPage title="Status">
       <Text style={{ color: ui().muted }}>

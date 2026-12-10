@@ -113,7 +113,7 @@ function linkColor(o?: LinkState): string {
         ? colors.mutedForeground
         : o?.quiet
           ? colors.mutedForeground
-          : colors.brand;
+          : colors.primary;
 }
 
 /**

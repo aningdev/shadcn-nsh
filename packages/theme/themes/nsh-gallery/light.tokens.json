@@ -74,22 +74,22 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.89637,
-          0.16627,
-          124.031
+          0.53541,
+          0.15321,
+          133.831
         ],
-        "hex": "#c6ef6a"
+        "hex": "#457f00"
       }
     },
     "primary-foreground": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.19339,
-          0.0197,
-          121.819
+          0.97399,
+          0.00397,
+          286.326
         ],
-        "hex": "#13160c"
+        "hex": "#f6f6f9"
       }
     },
     "secondary": {
@@ -112,17 +112,6 @@
           247.86
         ],
         "hex": "#e8eaec"
-      }
-    },
-    "brand": {
-      "$value": {
-        "colorSpace": "oklch",
-        "components": [
-          0.55192,
-          0.15368,
-          133.676
-        ],
-        "hex": "#4a840a"
       }
     },
     "border": {
@@ -305,55 +294,55 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.75073,
-          0.18465,
-          126.794
+          0.53541,
+          0.15321,
+          133.831
         ],
-        "hex": "#8fc21f"
+        "hex": "#457f00"
       }
     },
     "chart-2": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.35944,
-          0.01112,
-          264.426
+          0.53418,
+          0.17531,
+          266.181
         ],
-        "hex": "#3a3d43"
+        "hex": "#3d63d1"
       }
     },
     "chart-3": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.60539,
-          0.01485,
-          262.354
+          0.56078,
+          0.1232,
+          159.355
         ],
-        "hex": "#7d828b"
+        "hex": "#138a5a"
       }
     },
     "chart-4": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.78155,
-          0.01087,
-          261.785
+          0.5909,
+          0.13245,
+          65.117
         ],
-        "hex": "#b4b8bf"
+        "hex": "#b26a00"
       }
     },
     "chart-5": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.90374,
-          0.00421,
-          271.366
+          0.58301,
+          0.18974,
+          19.874
         ],
-        "hex": "#dedfe2"
+        "hex": "#d43a4a"
       }
     },
     "scrim": {

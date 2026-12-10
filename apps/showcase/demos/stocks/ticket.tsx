@@ -228,7 +228,7 @@ export function Ticket(props: {
             hitSlop={10}
             hoverStyle={{ opacity: 0.72 }}
             activeStyle={{ opacity: 0.5 }}
-            style={{ fontSize: 13, color: colors.brand, fontVariant: ["tabular-nums"] }}
+            style={{ fontSize: 13, color: colors.primary, fontVariant: ["tabular-nums"] }}
           >
             use last {p(props.stock.quote().last)}
           </Text>
@@ -287,9 +287,9 @@ export function Ticket(props: {
                       alignItems: "center",
                       justifyContent: "center",
                       borderRadius: shape.control,
-                      backgroundColor: quantity() === q() ? tints.brand : colors.secondary,
+                      backgroundColor: quantity() === q() ? tints.primary : colors.secondary,
                       borderWidth: 1,
-                      borderColor: quantity() === q() ? colors.brand : colors.border,
+                      borderColor: quantity() === q() ? colors.primary : colors.border,
                     }}
                   >
                     <Text
@@ -297,7 +297,7 @@ export function Ticket(props: {
                         fontSize: 14,
                         fontWeight: "600",
                         fontVariant: ["tabular-nums"],
-                        color: quantity() === q() ? colors.brand : colors.foreground,
+                        color: quantity() === q() ? colors.primary : colors.foreground,
                       }}
                     >
                       {q() >= 1000 ? `${q() / 1000}K` : `${q()}`}

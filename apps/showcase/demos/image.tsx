@@ -109,7 +109,7 @@ function Corners() {
         <View style={{ flex: 1, alignItems: "center", gap: 8 }}>
           <Image
             src={photoUrl("rays")}
-            style={{ ...square(), borderRadius: 18, borderWidth: 2, borderColor: colors.brand }}
+            style={{ ...square(), borderRadius: 18, borderWidth: 2, borderColor: colors.primary }}
           />
           <Note>Border</Note>
         </View>
@@ -131,7 +131,7 @@ function Corners() {
 }
 
 const TINTS: { label: string; tone: Tone }[] = [
-  { label: "Accent", tone: "accent" },
+  { label: "Primary", tone: "primary" },
   { label: "Info", tone: "info" },
   { label: "Destructive", tone: "destructive" },
 ];
@@ -172,7 +172,7 @@ function Svg() {
               <Image
                 testID={`svg-star-${size()}`}
                 src={star}
-                style={{ width: size(), height: size(), tintColor: colors.brand }}
+                style={{ width: size(), height: size(), tintColor: colors.primary }}
               />
             </Tile>
           )}
@@ -222,7 +222,7 @@ function Animated() {
               width: 56,
               height: 56,
               borderRadius: 28,
-              backgroundColor: alpha(colors.brand, 0.14),
+              backgroundColor: alpha(colors.primary, 0.14),
             }}
           />
         </Tile>
@@ -337,7 +337,7 @@ function Info() {
         <Caption>{`getSize: ${size()}`}</Caption>
         <Caption>{`prefetch: ${prefetched()}`}</Caption>
         <Caption>{`onProgress: ${Math.round(progress() * 100)}% · ${status()}`}</Caption>
-        <Progress value={progress() * 100} tone={progress() >= 1 ? "success" : "accent"} />
+        <Progress value={progress() * 100} tone={progress() >= 1 ? "success" : "primary"} />
       </View>
       <If when={show()} else={<Note>Prefetch, then show: no download, no progress</Note>}>
         <Image
