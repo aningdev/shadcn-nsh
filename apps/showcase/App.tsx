@@ -172,8 +172,18 @@ function SettingsMenu(props: { bar?: boolean }) {
   const open = signal(false);
   return (
     <Menu open={open()} onOpenChange={(next) => open.set(next)}>
-      <MenuTrigger>
-        {props.bar ? (
+      <If
+        when={props.bar}
+        else={
+          <MenuTrigger
+            size="icon"
+            variant="ghost"
+            icon={Settings}
+            accessibilityLabel="App settings"
+          />
+        }
+      >
+        <MenuTrigger>
           <View
             role="button"
             accessibilityLabel="App settings"
@@ -181,10 +191,8 @@ function SettingsMenu(props: { bar?: boolean }) {
           >
             <Icon icon={Settings} size={20} tint={colors.foreground} />
           </View>
-        ) : (
-          <IconButton accessibilityLabel="App settings" icon={Settings} selected={open()} />
-        )}
-      </MenuTrigger>
+        </MenuTrigger>
+      </If>
       <MenuContent
         side={props.bar ? "bottom" : "top"}
         align="end"
