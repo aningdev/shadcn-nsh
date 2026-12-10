@@ -461,7 +461,7 @@
       "title": "Table look",
       "description": "The class map of a table's parts, worn by `DataTable` and the `Table` composition.",
       "dependencies": [],
-      "registryDependencies": ["motion", "theme"],
+      "registryDependencies": ["look", "motion", "theme"],
       "files": [
         {
           "path": "packages/ui/lib/table-look.ts",

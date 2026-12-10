@@ -4,22 +4,62 @@
 
 import type { DataTableClasses } from "nsh/base";
 
-import { feedback, terminal } from "../../theme";
+import {
+  control,
+  feedback,
+  rounded,
+  shape,
+  surfaceBody,
+  surfaceBorderWidth,
+  terminal,
+} from "../../theme";
+import { joinClass, lookClasses } from "./look";
 import { motionClass } from "./motion";
 
 /** The chosen column's arrow: both directions print it at the same strength, so only the arrow's turn says which. */
 const sortChosen = "text-muted-foreground opacity-60 selected:text-foreground selected:opacity-100";
 
+/** The header's and the footer's fill and ink: one band, above and below the rows. */
+const band = "bg-muted/70 text-muted-foreground";
+
+/** A composition row's rule: the header's line and every body line sit on the row's bottom edge. */
+export const tableRowClass = "border-b border-line";
+
+/**
+ * The table's frame: the card surface's fill and edge (`surfaceBody("card")`), the container's
+ * corners, and the card's ink. Read where it is drawn, so a theme switch repaints it. `DataTable`
+ * hands the class to its root slot and the style to its own `style`; the `Table` composition puts
+ * both on the base table. The app's `class` and `style` come after both.
+ */
+export const tableFrame = () => {
+  const card = surfaceBody("card");
+  const look = lookClasses(card.style);
+  const corners = lookClasses(rounded(shape.container));
+  return {
+    class: joinClass(joinClass(look.class, corners.class), "text-foreground"),
+    style: {
+      borderWidth: surfaceBorderWidth(card.style.borderColor as string | undefined),
+      ...look.rest,
+      ...corners.rest,
+    },
+  };
+};
+
+/** The list's pointer wash, as a plain class: `rowHover` is the slot the base paints only then. */
+const listHover = () => lookClasses({ backgroundColor: control("list").hover }).class;
+
 /** The shared table look. nsh/base owns its structure and interaction. */
 export const dataTableClasses: DataTableClasses = {
   // On the card, so the stripes and the header (muted) stand off it in light as in dark.
-  root: "rounded-(--radius-lg) border border-border bg-card text-foreground",
-  header: "border-b border-border bg-muted/70 text-muted-foreground",
+  get root() {
+    return tableFrame().class;
+  },
+  header: `${band}`,
   headerCell: "ps-2 pe-1",
   headerContent: "gap-1",
   headerCellSelected: "bg-primary/10",
   headerCellDragging: "opacity-50",
-  groupCell: "border-b border-e border-border px-2",
+  groupCell: "border-b border-e border-line px-2",
   get sortIndicator(): string {
     return `rounded-(--radius-md) text-muted-foreground ${motionClass("colors")} ${feedback.hoverClass} active:bg-foreground/15`;
   },
@@ -29,17 +69,34 @@ export const dataTableClasses: DataTableClasses = {
   // faint, only while the pointer is on it.
   resizeHandle: terminal
     ? "group-hover:bg-muted-foreground/40 group-active:bg-primary"
-    : "bg-border group-hover:bg-primary group-active:bg-primary",
+    : "bg-line group-hover:bg-primary group-active:bg-primary",
   moveIndicator: "bg-primary",
-  row: "border-b border-border/60",
+  // A rule on the row's top edge: the first body row closes the header, the next closes the row
+  // above it, and the frame's edge closes the last one, so no rule sits under the table.
+  row: "border-t border-line",
   rowOdd: "bg-muted/60",
-  rowHover: "bg-muted",
-  rowSelected: "bg-primary/12",
-  rowActive: "bg-muted",
+  get rowHover() {
+    return listHover();
+  },
+  get rowSelected() {
+    return control("list").fillClass;
+  },
+  get rowActive() {
+    return listHover();
+  },
   cell: "px-2",
-  cellSelected: "border border-primary",
+  get cellSelected() {
+    return control("list").fillClass;
+  },
   cellColumnSelected: "bg-primary/8",
-  cellActive: "border border-primary/50",
+  // The cell a context menu was asked for: the row's active look (the list's pointer wash), not a
+  // line and not the focus ring, which belongs to the keys.
+  get cellActive() {
+    return listHover();
+  },
   rowHeader: "text-muted-foreground",
-  fixedEdge: "bg-border",
+  fixedEdge: "bg-line",
 };
+
+/** The footer band: the header's fill and ink; the last body row's rule closes it above. */
+export const tableFooterClass = band;
