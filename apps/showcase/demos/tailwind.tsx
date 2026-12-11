@@ -289,11 +289,10 @@ function Layout() {
 
 const palette = ["red", "orange", "amber", "emerald", "sky", "indigo", "pink", "zinc"]; // color: Tailwind's own palette, the card's subject
 
-// The photo card's glass: the photo's light, not a theme surface. The theme states no ink over an
-// `info` fill, so the info chip's text is white in both appearances.
+// The photo card's glass: the photo's light, not a theme surface. The info chip's ink is the pair
+// the theme emits for the info fill (`info-foreground`).
 const GLASS = "border-white/10 bg-black/40"; // color: the glass over a photo, the photo's light
 const GLASS_INK = "text-white"; // color: ink over the photo's glass
-const INFO_INK = "text-white"; // color: ink over the info fill, the theme states none
 const shades = ["100", "300", "500", "700", "900"];
 
 /**
@@ -400,7 +399,7 @@ function Typography() {
         classes reach it through the same style path as everything else, so the third line of this
         paragraph never shows.
       </Text>
-      <Text class={`bg-info self-start rounded-md px-2 text-xl font-bold shadow-sm ${INFO_INK}`}>
+      <Text class="bg-info text-info-foreground self-start rounded-md px-2 text-xl font-bold shadow-sm">
         text-shadow
       </Text>
     </Card>

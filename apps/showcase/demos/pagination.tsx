@@ -304,7 +304,7 @@ function Archive() {
   const log = signal<string[]>([]);
   const go = (next: number) => {
     page.set(next);
-    log.set([`onChange({ page: ${next} })`, ...log()].slice(0, 3));
+    log.set([`onPageChange(${next})`, ...log()].slice(0, 3));
   };
   // An ellipsis opens a menu of the pages it hides, numbers get separators, Previous and Next
   // are chevrons.

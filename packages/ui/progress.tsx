@@ -68,8 +68,8 @@ export type ProgressProps = BaseProgressProps & {
   /** Shared sweep for indeterminate bars. */
   sweep?: ProgressSweep;
   /** Where a limit stands, `value` percent along the bar (0 to 100, clamped): a hairline crossing
-   * the rail and standing past it, named `<testID>-marker` when the bar has a `testID`. It sits on
-   * the bar's frame, so the rail comes first in the bar's row and a label after it (`children`);
+   * the track and standing past it, named `<testID>-marker` when the bar has a `testID`. It sits on
+   * the bar's frame, so the track comes first in the bar's row and a label after it (`children`);
    * left out, there is no marker. */
   marker?: number;
 };
@@ -96,7 +96,7 @@ export type ProgressStepProps = Omit<ViewProps, "children"> & {
   children?: string | JSX.Element;
 };
 
-/** A progress bar on the shared rail: a track, a fill, and where a limit stands. */
+/** A progress bar on the shared `track`: the groove, a fill, and where a limit stands. */
 export function Progress(props: ProgressProps) {
   const [, rest] = split(props, [
     "height",
@@ -280,10 +280,10 @@ export function ProgressStep(props: ProgressStepProps) {
  */
 const progressGlide = (): string => `w-full ${motionClass("all")}`;
 
-/** A bar's rail, `height` points tall (default the `progress` recipe's height): the groove the
+/** A bar's track, `height` points tall (default the `progress` recipe's height): the groove the
  * shared `track` states — its fill, edge and shade — so one recipe settles a slider's and a bar's
- * rail instead of a per-theme table. */
-function progressRail(height?: number): ViewStyle {
+ * track instead of a per-theme table. */
+function progressTrack(height?: number): ViewStyle {
   const h = height ?? progressHeight();
   const r = control("track");
   return {
@@ -296,8 +296,8 @@ function progressRail(height?: number): ViewStyle {
 }
 
 /** Where a limit stands on a bar `value` percent along it (0 to 100): a 2-point hairline in the
- * page's ink, standing past a `height`-point rail on both sides. The rail clips its fill, so the
- * hairline is a view of its own on the bar's frame: the rail comes first in the bar's row, a
+ * page's ink, standing past a `height`-point track on both sides. The track clips its fill, so the
+ * hairline is a view of its own on the bar's frame: the track comes first in the bar's row, a
  * label after it. */
 function progressMarker(value: number, height?: number): ViewStyle {
   const h = height ?? progressHeight();
@@ -343,7 +343,7 @@ export const progressStepSize = (): number => controlSize.control;
 
 /** Options of the `Progress`'s look. */
 interface ProgressLookOptions {
-  /** The rail's and the fill's height, default the `track` recipe's progress height (6, 4 or 3). */
+  /** The track's and the fill's height, default the `track` recipe's progress height (6, 4 or 3). */
   height?: number;
   /** The fill's tone: the citrus run by default, `up` once done. */
   tone?: Live<Tone | undefined>;
@@ -354,21 +354,21 @@ interface ProgressLookOptions {
 }
 
 /**
- * A `Progress`'s parts: the rail on the shared `track` at the recipe's height, and a fill that
+ * A `Progress`'s parts: the track on the shared `track` at the recipe's height, and a fill that
  * glides to each new value, or, indeterminate, a third of the track following `sweep`.
  */
 function progressLook(value: Live<number>, o?: ProgressLookOptions) {
   const height = () => o?.height ?? progressHeight();
   const indeterminate = () => !!read(o?.indeterminate);
-  const rail = () => lookClasses(progressRail(height()));
+  const track = () => lookClasses(progressTrack(height()));
   const fill = () => lookClasses(progressFill(height(), read(o?.tone)));
   return {
-    /** The rail's ground, shade and corners: a class on the track, the app's `trackClass` after. */
+    /** The track's ground, shade and corners: a class on the track, the app's `trackClass` after. */
     get trackClass(): string {
-      return rail().class;
+      return track().class;
     },
     get trackStyle(): ViewStyle {
-      return rail().rest ?? {};
+      return track().rest ?? {};
     },
     /** The fill's ground or run and its corners, and the width it glides from. */
     get indicatorClass(): string {
@@ -384,7 +384,7 @@ function progressLook(value: Live<number>, o?: ProgressLookOptions) {
   };
 }
 
-/** The `progress` recipe's rail height (points), unless a caller states one. */
+/** The `progress` recipe's track height (points), unless a caller states one. */
 function progressHeight(): number {
   return control("progress").height;
 }

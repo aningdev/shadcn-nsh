@@ -293,7 +293,7 @@ export const components: ComponentDoc[] = [
     kind: "official",
     shadcn: "slider",
     nshElement: "slider",
-    description: "A sunk rail, citrus fill, and round thumb with a focus ring.",
+    description: "A sunk track, citrus fill, and round thumb with a focus ring.",
   },
   {
     slug: "split-view",
@@ -342,7 +342,7 @@ export const components: ComponentDoc[] = [
     kind: "official",
     shadcn: null,
     nshElement: "text-view",
-    description: "Brand-colored links and a pulsing streaming caret.",
+    description: "Primary-colored links and a pulsing streaming caret.",
   },
   {
     slug: "time-field",

@@ -1,6 +1,6 @@
 ---
 title: TextView
-description: Brand-colored links and a pulsing streaming caret.
+description: Primary-colored links and a pulsing streaming caret.
 component: true
 demo: text-view
 ---

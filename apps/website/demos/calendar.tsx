@@ -49,7 +49,7 @@ function App() {
                 }}
               />
             </Panel>
-            <Log title="onChange({ value })" lines={events()} minHeight={92} />
+            <Log title="onValueChange(value)" lines={events()} minHeight={92} />
           </>
         }
       >

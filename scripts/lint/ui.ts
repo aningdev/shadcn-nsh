@@ -47,15 +47,23 @@ function themeSources(): string[] {
 /**
  * The demos of both apps: the pages a user copies a snippet from, so the class rules hold there too
  * — a demo that writes `duration-150` or `active:scale-95` by hand teaches the look the library
- * already states. `apps/showcase` is an app like any other (`docs/ARCHITECTURE.md`).
+ * already states. `apps/showcase` is an app like any other (`docs/ARCHITECTURE.md`). A demo's data
+ * module (`.ts`) is held to the colour rule too: a `#ff8800` in it is a colour the app would draw.
  */
-function demoSources(): string[] {
+export function demoSources(): string[] {
   return ["apps/website/demos", "apps/showcase"].flatMap((dir) =>
     walkUiFiles(path.join(repo, dir), false)
-      .filter((file) => file.endsWith(".tsx"))
+      .filter((file) => /\.tsx?$/.test(file))
       .map((file) => path.relative(repo, file)),
   );
 }
+
+/**
+ * Demo files whose colour literals are their subject, not a look: the editor sample is the source
+ * code the demo shows, so its `#ff8800` is content, as a photo's pixels are, and the marker cannot
+ * sit inside the string it lives in. Each entry must still hold a colour literal to stay.
+ */
+const COLOUR_CONTENT = new Set(["apps/showcase/demos/editor-sample.ts"]);
 
 function parseOnly(argv: string[]): CheckKind[] {
   const at = argv.indexOf("--only");
@@ -131,12 +139,15 @@ const UI_ADVICE: Record<ReturnType<typeof uiRuleViolations>[number]["rule"], str
 };
 
 function runUiRules(): string[] {
+  const demos = demoSources();
   const problems = [
     ...walkUiFiles(uiDir, false).flatMap((file) =>
       uiRuleViolations(fs.readFileSync(file, "utf8"), path.relative(repo, file), ids),
     ),
-    ...demoSources().flatMap((file) =>
-      classViolations(fs.readFileSync(path.join(repo, file), "utf8"), file),
+    ...demos.flatMap((file) =>
+      classViolations(fs.readFileSync(path.join(repo, file), "utf8"), file).filter(
+        (problem) => problem.rule !== "colour" || !COLOUR_CONTENT.has(file),
+      ),
     ),
     ...themeSources().flatMap((file) =>
       colourViolations(fs.readFileSync(path.join(repo, file), "utf8"), file),
@@ -150,9 +161,19 @@ function runUiRules(): string[] {
       (v) => v.rule === entry.rule && entry.match === (v.match ?? v.text),
     );
   });
+  const staleContent = [...COLOUR_CONTENT].filter(
+    (file) =>
+      !classViolations(fs.readFileSync(path.join(repo, file), "utf8"), file).some(
+        (problem) => problem.rule === "colour",
+      ),
+  );
   const errors = [
     ...problems.map(
       (p) => `${p.file}:${p.line}:${p.column}: ${p.rule}: \`${p.text}\` — ${UI_ADVICE[p.rule]}`,
+    ),
+    ...staleContent.map(
+      (file) =>
+        `${file}: is listed in COLOUR_CONTENT and holds no colour literal any more — drop it`,
     ),
     ...stale.map(
       (entry) =>

@@ -330,13 +330,13 @@ test("a resize handle's thumb is a quiet pill that grows under the pointer and h
   expect(thumb).toContain("group-active:scale-y-[1]");
 });
 
-test("a slider's run is the theme's gradient, turned a quarter on a vertical rail", () => {
+test("a slider's run is the theme's gradient, turned a quarter on a vertical track", () => {
   const flat = sliderFill(0, 1);
   expect(String(flat.backgroundImage)).toMatch(/^linear-gradient\(180deg, .+ 0%, .+ 100%\)$/);
   expect(String(sliderFill(0, 1, true).backgroundImage)).toContain("90deg");
-  // A run that starts at zero is the whole rail, so it states no span.
+  // A run that starts at zero is the whole track, so it states no span.
   expect(sliderFill(0, 0.4).left).toBeUndefined();
-  // A run from the middle to the start fills from the bottom up: 0% to 50% of the rail.
+  // A run from the middle to the start fills from the bottom up: 0% to 50% of the track.
   const half = sliderFill(0.5, 0, true);
   expect(half.bottom).toBe("0%");
   expect(half.top).toBe("50%");

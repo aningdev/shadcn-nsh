@@ -26,7 +26,7 @@ const last = () => Math.min(page() * Number(perPage()), total);
 
 const changed = (next: number) => {
   page.set(next);
-  events.set([`onChange({ page: ${next} })`, ...events()].slice(0, 4));
+  events.set([`onPageChange(${next})`, ...events()].slice(0, 4));
 };
 
 // An archive of ten thousand pages: ten pages show at most, so every run between them is an
@@ -42,7 +42,7 @@ const grouped = (value: number) => value.toLocaleString("en-US");
 
 const goTo = (next: number) => {
   archivePage.set(next);
-  moves.set([`onChange({ page: ${grouped(next)} })`, ...moves()].slice(0, 2));
+  moves.set([`onPageChange(${grouped(next)})`, ...moves()].slice(0, 2));
 };
 
 /**
@@ -102,7 +102,7 @@ function App() {
                 {`${page()} of ${pages()}`}
               </Text>
             </Panel>
-            <Log title="onChange({ page })" lines={events()} minHeight={110} />
+            <Log title="onPageChange(page)" lines={events()} minHeight={110} />
           </>
         }
       >

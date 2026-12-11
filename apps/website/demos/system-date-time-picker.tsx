@@ -43,7 +43,7 @@ function App() {
                 {`meeting ${meeting() ?? "none"}`}
               </Text>
             </Panel>
-            <Log title="onChange({ value })" lines={events()} />
+            <Log title="onValueChange(value)" lines={events()} />
           </>
         }
       >

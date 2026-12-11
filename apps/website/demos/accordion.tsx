@@ -74,7 +74,7 @@ function App() {
                 {open().length ? open().join(", ") : "none open"}
               </Text>
             </Panel>
-            <Log title="onChange({ value })" lines={events()} minHeight={92} />
+            <Log title="onValueChange(value)" lines={events()} minHeight={92} />
           </>
         }
       >

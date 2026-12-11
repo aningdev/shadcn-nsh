@@ -224,6 +224,10 @@ const colourLiteral = [
   /\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(\s*[\d.]/,
   /["'](?:white|black|red|green|blue|gray|grey|yellow|orange|purple|pink)["']/,
   /color-mix\([^)]*\b(?:black|white)\b/,
+  // A gradient's stop, which a mask writes as bare `black` (its coverage, not a paint): the colour
+  // names a mask's edge rather than a theme role. `linear-gradient(90deg, ${colors.line}, …)` and
+  // `transparent` stay allowed.
+  /(?:linear|radial|conic)-gradient\(.*?\b(?:black|white)\b/,
   /text-\[#/,
   // A class names a theme token (`bg-raised`), not a palette entry (`border-white`, `text-red-500`).
   /\b(?:bg|text|border|ring|from|via|to|fill|stroke|outline|shadow|divide|placeholder|accent|caret|decoration)-(?:white|black|(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3})\b/,

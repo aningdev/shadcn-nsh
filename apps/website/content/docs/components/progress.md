@@ -95,20 +95,20 @@ const sweep = progressSweep();
 ## API
 
 `Progress` is a [`nsh/base` Progress](https://nsh.dev/elements/progress) in the library's look; every
-base prop passes through. `height` sets the rail and the fill, overriding the height and not the
-theme's form — its shade and edge — the theme's rail being 6 points in NSH Gallery and the themes
+base prop passes through. `height` sets the track and the fill, overriding the height and not the
+theme's form — its shade and edge — the theme's track being 6 points in NSH Gallery and the themes
 that extend it, 4 in Material, 3 in WinUI, 8 in Apple — and `marker` stands a 2-point hairline at
-that percentage of the bar (0 to 100), on the bar's frame, so the rail comes first in the bar's row
+that percentage of the bar (0 to 100), on the bar's frame, so the track comes first in the bar's row
 and a label of yours after it. `trackClass` and `indicatorClass` colour the
-rail and the fill, so `<Progress trackClass="bg-destructive" />` works, while the marker stays the
+track and the fill, so `<Progress trackClass="bg-destructive" />` works, while the marker stays the
 theme's foreground ink, which no class reaches.
 
-| Part               | Props                                                                                                                                                                     | Description                                                         |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `Progress`         | `height` (`number`, default the theme's rail height), `tone` (`Tone \| (() => Tone)`, default the primary fill), `sweep` (`ProgressSweep`), `marker` (`number`, 0 to 100) | The bar; `marker` stands a hairline at the limit                    |
-| `ProgressSteps`    | every `nsh` View prop                                                                                                                                                     | The row of marks over the bar, centred on it; a child of `Progress` |
-| `ProgressStep`     | `state` (`"done" \| "current" \| "upcoming"`, default `upcoming`), `children` (a string is the label)                                                                     | One mark, its label under it                                        |
-| `ProgressStepMark` | `state` (`"done" \| "current" \| "upcoming"`, default `upcoming`)                                                                                                         | One mark, for a row of the app's own                                |
+| Part               | Props                                                                                                                                                                      | Description                                                         |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `Progress`         | `height` (`number`, default the theme's track height), `tone` (`Tone \| (() => Tone)`, default the primary fill), `sweep` (`ProgressSweep`), `marker` (`number`, 0 to 100) | The bar; `marker` stands a hairline at the limit                    |
+| `ProgressSteps`    | every `nsh` View prop                                                                                                                                                      | The row of marks over the bar, centred on it; a child of `Progress` |
+| `ProgressStep`     | `state` (`"done" \| "current" \| "upcoming"`, default `upcoming`), `children` (a string is the label)                                                                      | One mark, its label under it                                        |
+| `ProgressStepMark` | `state` (`"done" \| "current" \| "upcoming"`, default `upcoming`)                                                                                                          | One mark, for a row of the app's own                                |
 
 ### Progress
 

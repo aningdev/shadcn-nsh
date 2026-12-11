@@ -81,7 +81,7 @@ export type StatusForegroundKey =
   | "success-foreground"
   | "warning-foreground";
 
-/** The 5 chart series keys, emitted from `tokens.chart` or the theme's default ramp. */
+/** The 5 chart series keys, derived from `primary`, `info`, `success`, `warning` and `destructive`. */
 export type ChartColorKey = "chart-1" | "chart-2" | "chart-3" | "chart-4" | "chart-5";
 
 /** Keys `theme.json` derives instead of reading them from a palette. */
