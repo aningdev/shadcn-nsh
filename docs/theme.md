@@ -105,17 +105,17 @@ flowchart TB
 
 颜色只来自角色。组件、`lib` 与演示里不写颜色字面量。带透明度写成 `oklch(L C H / a)`，或 `{ color, alpha }` / `{ tint, alpha }`。`tints.primary|info|success|warning|destructive` 默认由 `tintAlpha` 从对应角色算出；主题可以在 `tokens.tints` 里改成实色（Material 的 tonal container、WinUI 的浅底就是这样）。
 
-**键先取 NSH 的。** 一个含义 NSH 的主题已有键能承载，就用它，不再加我们自己的键（`Tone` 的 `"accent"` 已按 #873 改名为 `"primary"`，强调色和主操作是同一个键）。安静的字只有一级，用 `muted-foreground`；`surface` 已按 #873 撤掉，凸起控制面与控制悬停取 `secondary`；`brand` 与 `sidebar-*` 同样按该 issue 撤掉。
+**键先取 NSH 的。** 一个含义 NSH 的主题已有键能承载，就用它，不再加我们自己的键。强调色只有一个键 `primary`：主操作的填充、当字用的强调（链接、当前页、选中标记、指示）和 `Tone` 的 `"primary"` 都取它，没有另一个 `brand` 或 `accent` 色调。安静的字只有一级，用 `muted-foreground`；凸起控制面与控制悬停取 `secondary`。`theme.json` 带全 NSH 自己主题的键（`card-foreground` 这类配对墨色与 `chart-*`），不带 `brand` 与 `sidebar-*`（`theme-contract.test.ts` 的 `REMOVED` 拦下它们回来），也没有 `surface`、`faint` 这类本库自加的键。
 
 **身份色**：`identityColor(key)` 把一个键（人名、标签、频道名）哈希到十二个等距 OkLCH 色相之一，返回 `{ background, foreground, border }`，同一亮度与彩度，所以每个身份视觉重量一致，文字在两种外观下都过 AA。色相属于键，不属于主题；亮度跟外观（亮 / 暗）走。它是主题层的角色，组件只调用，不自己算色。
 
 `bun run theme:contrast` 查 WCAG 2.2 对比，每一对带自己的 `required` 档。对子按主题角色命名，不按组件：
 
-- **文字**与它所在的面至少 `4.5:1`（1.4.3）。图标随所在文字角色一起查，不单列。
+- **文字**与它所在的面至少 `4.5:1`（1.4.3）。强调色当字也是文字：`primary` 对 `background` / `card` / `popover`。图标随所在文字角色一起查，不单列。
 - **配对墨色**各自与它的填充成为一对：`card-foreground` / `popover-foreground` / `secondary-foreground` / `accent-foreground` 对各自的面，`destructive-foreground`、`info-foreground`、`success-foreground`、`warning-foreground` 对各自的状态填充。状态填充上的墨色由编译期选出：先比主题自己的 `foreground` 与 `background`，两者中对比更高的那个够 4.5 就用它；两个都不够才落到白或黑。主题显式写了 `*-foreground` 则以主题为准。
 - **非文字**至少 `3:1`（1.4.11）：焦点环 `ring` 对 `background` / `card` / `popover`；画出来的控件边（`controls.field.edge`、`controls.choice.edge`）对 `background` / `card`，但只在控件的填充**不**与所在的面分离（达不到下面的填充分离门槛，或没有填充）时才查。填充已经分离，它就是辨认控件的依据，边不查也不豁免。边为 `"none"` 的纯填充控件不查边。
 - **填充分离**：选中或悬停的填充与 `background` / `card` / `popover` 的 OKLCH 亮度差至少 `0.015`，没有豁免。
-- **豁免**：平台官方画法低于所在档的对子写在该主题的 `meta.contrastWaivers`（`fg`、`bg`、`source`）。不再失败的豁免或指向不存在的角色都是错误。
+- **豁免**：平台官方画法或主题有意的外观低于所在档的对子（Apple 的 systemBlue、NSH Gallery 亮色的青柠 `#b4e04a` 当字）写在该主题的 `meta.contrastWaivers`（`fg`、`bg`、`source`）。不再失败的豁免或指向不存在的角色都是错误。
 
 圆角三层：控件 `radius-md`，卡片与弹出层 `radius-lg`，对话框 `radius-xl`，且 `control ≤ container ≤ modal`。`tokens.radius.curve` 是 `continuous`（连续曲率）或 `circular`。嵌套的面用 `rounded(outer, inset)` 收成同心圆角。按钮角不单走层圆角：`controls.button.corner` 可以是点数、`"control"` / `"container"`，或 `"full"`（胶囊，`999`）。
 
@@ -222,14 +222,14 @@ flowchart TB
 
 `reduceMotion()` 消除前庭诱因（位移、缩放、折射流动），**不剥夺静态材质、模糊与高光**。`compileSurfaceLayer()` 按能力与偏好确定性地选档，组件层不分支：
 
-| 档位                   | 条件                                          | 行为                                                                                                        |
-| ---------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| **1 · 完整 GPU**       | `shadersAvailable()`，未减弱动态              | CSS 通道（模糊、填充、边、`sheen`）加 `optics` / `grain` 着色器                                             |
-| **2 · 减弱动态**       | `shadersAvailable()` 且 `reduceMotion()`      | 同 1，`optics` 取 `bend = 0`、`dispersion = 0`、`zoom = 1`；弹簧、拉伸、`fromBlur` 归零，转场 0ms           |
-| **3 · 无 GPU，能模糊** | `!shadersAvailable()`                         | 不挂着色器，材质画它的 CSS 预设：`backdrop` + 在 `tintAlpha` 下的填充 + 边 + 材质写出的 `sheen`             |
-| **3′ · 不能模糊**      | `!backdropAvailable(os)`（Android 与未知 OS） | 无 `backdropFilter`，填充抬到 `fallbackOpacity`，保证无模糊时仍满足上面的可读判定                           |
-| **4 · 平台自己画**     | 见下                                          | 不挂着色器：iOS 的 `backdropMaterial`、macOS 的 `NSVisualEffectView` / `glassEffect`、Windows 的 `backdrop` |
-| **5 · 字符终端**       | `platform.idiom === "terminal"`               | 无材质、无模糊、无圆角：1 格边框加终端实色                                                                  |
+| 档位                   | 条件                                                                             | 行为                                                                                                        |
+| ---------------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **1 · 完整 GPU**       | `shadersAvailable()`，未减弱动态                                                 | CSS 通道（模糊、填充、边、`sheen`）加 `optics` / `grain` 着色器                                             |
+| **2 · 减弱动态**       | `shadersAvailable()` 且 `reduceMotion()`                                         | 同 1，`optics` 取 `bend = 0`、`dispersion = 0`、`zoom = 1`；弹簧、拉伸、`fromBlur` 归零，转场 0ms           |
+| **3 · 无 GPU，能模糊** | `!shadersAvailable()`                                                            | 不挂着色器，材质画它的 CSS 预设：`backdrop` + 在 `tintAlpha` 下的填充 + 边 + 材质写出的 `sheen`             |
+| **3′ · 不能模糊**      | `!backdropAvailable(os, version)`（Android 12 / API 31 以下、headless、未知 OS） | 无 `backdropFilter`，填充抬到 `fallbackOpacity`，保证无模糊时仍满足上面的可读判定                           |
+| **4 · 平台自己画**     | 见下                                                                             | 不挂着色器：iOS 的 `backdropMaterial`、macOS 的 `NSVisualEffectView` / `glassEffect`、Windows 的 `backdrop` |
+| **5 · 字符终端**       | `platform.idiom === "terminal"`                                                  | 无材质、无模糊、无圆角：1 格边框加终端实色                                                                  |
 
 **第 4 档的规则（与代码一致）。** iOS 上，预设带 `ios` 配方（`vibrancy`）就**无条件**交给系统 `backdropMaterial`，不需要 `native`。macOS 的 `macos.backdrop`、iOS / macOS 26 的 `glassEffect` 与 Windows 的 `backdrop` 只在材质写了 `native`（`true` 或该平台的对象）时生效。命中时填充只写 `backgroundColor`（画在玻璃下），不另写 `glassTintColor`（iOS 会叠两次）；`macos.backdrop` 一旦写出就盖住 `glassEffect`，要原生 Liquid Glass 的层不能同时声明它。`glassEffect` 之外保留 `backdropFilter`，供旧系统回退。实测：`regular` 在 macOS 与 iOS 真机都有真实模糊（iOS 真机 σ ≈ 13–15 pt，模拟器不模糊）；`clear` 在 iOS 真机几乎不模糊（σ ≈ 1.1 pt），只宜盖在照片与媒体上，不做阅读面。Windows 11 的窗口级 Mica 属于应用壳（`<Window backdrop>`），不是面级材质。
 
