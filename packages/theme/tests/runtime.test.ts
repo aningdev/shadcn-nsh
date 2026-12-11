@@ -244,7 +244,10 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
   test("backdropAvailable splits the fallbacks: a blurring OS keeps its CSS blur, Android and unknown OSes raise the fill", () => {
     for (const os of ["ios", "macos", "windows", "linux", "web"])
       expect(backdropAvailable(os)).toBe(true);
-    for (const os of ["android", "plan9", ""]) expect(backdropAvailable(os)).toBe(false);
+    for (const os of ["plan9", ""]) expect(backdropAvailable(os)).toBe(false);
+    // Android blurs from API 31 (Android 12); below it, or headless ("0"), the fill is raised.
+    for (const api of ["31", "37"]) expect(backdropAvailable("android", api)).toBe(true);
+    for (const api of ["30", "0", ""]) expect(backdropAvailable("android", api)).toBe(false);
 
     selectTheme(
       materialTheme({
