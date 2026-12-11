@@ -9,13 +9,13 @@ The theme is the upstream gallery's: a graphite page (paper in light appearance)
 
 ## Files
 
-| File                                    | What it holds                                                                                                                                                                                                                                                                                    |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `themes/<id>/index.ts`                  | The spec: `tokens` (19 appearance roles per mode, the fixed `scrim` / `media` / `on-media`, radii, fonts, tints), `metrics`, `elevation`, the nine `surfaces`, `feedback`, `motion`, `controls` — a full `ThemeSpec` for `nsh-gallery`, a `defineTheme({ extends, … })` delta for the other five |
-| `theme.json`                            | The build export in shadcn's `cssVars` shape: `cssVars.theme` (`font-sans`, `font-mono`, `radius`, `radius-md`, `radius-lg`, `radius-xl`, `scrim`, `media`, `on-media`), `cssVars.light` and `cssVars.dark` (the same 19 roles, plus their paired inks, status inks and chart ramp)              |
-| `DESIGN.md`                             | Generated Google Labs DESIGN.md (`alpha`) specification for coding agents, compiled from the same spec                                                                                                                                                                                           |
-| `light.tokens.json`, `dark.tokens.json` | Standalone W3C DTCG 2025.10 Format files resolved per appearance (in-file aliases, 6-digit `hex` fallbacks) for Figma Variables (Light/Dark modes), Tokens Studio and Style Dictionary v4                                                                                                        |
-| `lib/ui/theme.ts`                       | `colors`, `surface`, `control`, `feedback`, `shape`, `font`, `metrics`, `motion` and `alpha`, read reactively from the spec                                                                                                                                                                      |
+| File                                    | What it holds                                                                                                                                                                                                                                                                              |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `themes/<id>/index.ts`                  | The spec: `tokens` (18 core roles per mode, the fixed `scrim` / `media` / `on-media`, radii, fonts, tints), `metrics`, `elevation`, the nine `surfaces`, `feedback`, `motion`, `controls` — a full `ThemeSpec` for `nsh-gallery`, a `defineTheme({ extends, … })` delta for the other five |
+| `theme.json`                            | The build export in shadcn's `cssVars` shape: `cssVars.theme` (`font-sans`, `font-mono`, `radius`, `radius-md`, `radius-lg`, `radius-xl`, `scrim`, `media`, `on-media`), `cssVars.light` and `cssVars.dark` (the same 18 core roles, plus their paired inks, status inks and chart ramp)   |
+| `DESIGN.md`                             | Generated Google Labs DESIGN.md (`alpha`) specification for coding agents, compiled from the same spec                                                                                                                                                                                     |
+| `light.tokens.json`, `dark.tokens.json` | Standalone W3C DTCG 2025.10 Format files resolved per appearance (in-file aliases, 6-digit `hex` fallbacks) for Figma Variables (Light/Dark modes), Tokens Studio and Style Dictionary v4                                                                                                  |
+| `lib/ui/theme.ts`                       | `colors`, `surface`, `control`, `feedback`, `shape`, `font`, `metrics`, `motion` and `alpha`, read reactively from the spec                                                                                                                                                                |
 
 `bun run theme:build` writes `theme.json`, `DESIGN.md` and the two `.tokens.json` files from `themes/<id>/index.ts`; they are build outputs, so edit the spec, not them.
 
@@ -29,20 +29,31 @@ npx shadcn-nsh@latest init
 
 ## Colors
 
-`theme.json` is a shadcn theme: `cssVars.theme` holds the shared values, `cssVars.light` and `cssVars.dark` hold the same 18 roles for the two appearances. A theme declares every one of them — `defineTheme()` fills what a delta leaves out from the theme it extends — and nothing else is read.
+`theme.json` is a shadcn theme: `cssVars.theme` holds the shared values, `cssVars.light` and `cssVars.dark` hold the same 18 roles for the two appearances, plus the paired and status inks. A paired ink defaults to `foreground`; a status ink defaults to the fill's most readable ink. A theme declares every one of them — `defineTheme()` fills what a delta leaves out from the theme it extends — and nothing else is read.
 
-| Role                                           | Use                                                                                                         |
-| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `background` / `foreground`                    | The page, and the ink that sits on it                                                                       |
-| `card` / `popover`                             | A surface that holds content, and one that floats over the page                                             |
-| `muted` / `muted-foreground`                   | A quiet fill, and the text that reads on it — and every quiet text: a placeholder, a unit, a secondary mark |
-| `primary` / `primary-foreground`               | The accent as a fill and as ink (links, indicators, selected marks), and what reads on the fill             |
-| `secondary` / `accent`                         | The fill a control takes at rest, and the fill a selected row or a hovered item takes                       |
-| `border` / `line` / `input`                    | The edge of a card or control, a hairline inside one, and an input's edge                                   |
-| `ring`                                         | The keyboard focus outline                                                                                  |
-| `info` / `success` / `warning` / `destructive` | The tones beside the accent: information, a gain, a caution, a loss — the last also a failure               |
+| Token                                    | What it controls                                                                          | Used by                                                                       |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `background` / `foreground`              | The default app background and text color.                                                | The page shell, page sections, and default text.                              |
+| `card` / `card-foreground`               | Elevated surfaces and the content inside them.                                            | Card, dashboard panels, settings panels.                                      |
+| `popover` / `popover-foreground`         | Floating surfaces and the content inside them.                                            | Popover, Menu, ContextMenu, Select, Combobox, and other overlays.             |
+| `primary` / `primary-foreground`         | High-emphasis actions and brand surfaces.                                                 | Default Button, selected states, badges, and active accents.                  |
+| `secondary` / `secondary-foreground`     | Lower-emphasis filled actions and supporting surfaces.                                    | Secondary buttons, secondary badges, and supporting UI.                       |
+| `muted` / `muted-foreground`             | Subtle surfaces and lower-emphasis content.                                               | Descriptions, placeholders, empty states, helper text, and subdued surfaces.  |
+| `accent` / `accent-foreground`           | Interactive hover and selected surfaces.                                                  | Ghost buttons, menu highlight states, hovered rows, and selected items.       |
+| `destructive` / `destructive-foreground` | Destructive actions and error emphasis.                                                   | Destructive buttons, invalid states, and destructive menu items.              |
+| `border`                                 | Default borders: the outline of a container or a control.                                 | Cards, menus, tables, and other container edges.                              |
+| `line`                                   | Hairlines inside a surface: the divider between rows, panes, or a header and its content. | Separator, table rows, list dividers, title bars, tab strips, and pane edges. |
+| `input`                                  | Form control borders and input surface treatment.                                         | Input, InputGroup, Select, Combobox, and other outline-style controls.        |
+| `ring`                                   | Focus rings and outlines.                                                                 | Buttons, inputs, checkboxes, menus, and other focusable controls.             |
+| `info` / `info-foreground`               | Informational status and emphasis.                                                        | Status, Badge, Alert, Stat, and chart series.                                 |
+| `success` / `success-foreground`         | Success and gain.                                                                         | Status, Badge, Alert, Stat, and chart series.                                 |
+| `warning` / `warning-foreground`         | Caution and warning.                                                                      | Status, Badge, Alert, Stat, and chart series.                                 |
 
-Three more values do not turn with the appearance and are named in `cssVars.theme` beside the radii: `scrim` (what a modal dims the page with), `media` (the ground a photo or a video sits on) and `on-media` (ink drawn straight onto one).
+The tokens come from two layers. shadcn/ui's are `background` / `foreground`, `card` / `card-foreground`, `popover` / `popover-foreground`, `primary` / `primary-foreground`, `secondary` / `secondary-foreground`, `muted` / `muted-foreground`, `accent` / `accent-foreground`, `destructive`, `border`, `input`, `ring`, `chart-1`…`chart-5`, `sidebar-*` and `radius`; NSH's `theme()` exposes exactly these as fields, plus `font-sans` and `font-mono`. `line`, `info`, `success`, `warning` and their foregrounds, `destructive-foreground`, `scrim`, `media` and `on-media` are tokens this library adds to the theme file; they are read with `theme().color("line")` in Rust and `token("line")` in TSX, not as fields of `theme()`.
+
+shadcn/ui and NSH's `theme()` also define `sidebar-*`; this library does not emit them — a window frame is `surface("chrome")`. The chart tokens are emitted for `bg-chart-*` compatibility, but `Plot` reads the five role colors directly, so overriding `chart-1`…`chart-5` does not change a plot yet.
+
+`scrim` (what a modal dims the page with), `media` (the ground a photo or a video sits on) and `on-media` (ink drawn straight onto one) do not turn with the appearance; they are named in `cssVars.theme` beside the radii.
 
 `colors` maps the roles a component names onto those keys:
 
