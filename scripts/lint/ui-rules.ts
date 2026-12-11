@@ -22,8 +22,8 @@
  * with `<If>` / `<Each>` (`jsx-conditional`, `jsx-list`), an attribute takes a platform's own props
  * rather than a `platform.ios ? … : …` (`platform-branch`), a theme value is read where it draws and
  * not into a `const` (`theme-read`, `// theme: <why>`), a stroke is `stroke.hairline` /
- * `stroke.control` and a `*Sizes` table's height is a control slot (`stroke-width`, `size-height`,
- * `// fixed:` / `// density:` when the number is the look), and the English copy in
+ * `stroke.control` and a `*Sizes` table's height is a control slot (`stroke-width`,
+ * `stroke-class`, `size-height`, `// fixed:` / `// density:` when the number is the look), and the English copy in
  * `packages/ui/locales/ui.yml` is a short label without a shout, a semicolon or a closing period,
  * and a notification without `Please` / `successfully` / `OK` / `Got it` (`copyViolations`).
  * The theme ids a component must not name are the directories of `packages/theme/themes`, handed in
@@ -63,6 +63,7 @@ export interface Violation {
     | "platform-branch"
     | "theme-read"
     | "stroke-width"
+    | "stroke-class"
     | "size-height";
   /** The line's text, trimmed. */
   text: string;
@@ -261,7 +262,7 @@ const codeOf = (source: string, comments: readonly Comment[]): string => {
 
 /** Whether the line or the one above it carries `marker`. */
 const marked = (lines: string[], index: number, marker: string): boolean =>
-  lines[index]!.includes(marker) || (index > 0 && lines[index - 1]!.includes(marker));
+  (lines[index] ?? "").includes(marker) || (index > 0 && (lines[index - 1] ?? "").includes(marker));
 
 /** Where `index` (a 0-based offset in `source`) sits: its 1-based line and column, and that line's text. */
 const at = (source: string, index: number) => {
@@ -971,9 +972,58 @@ const strokeWidths = (source: string, file: string, program: Program): Violation
   return found;
 };
 
+/** A class string's body, one line at a time: a literal's or a template's (a substitution ends it). */
+const classStrings = /(["'`])((?:\\.|(?!\1)[^\\])*)\1/g;
+
+/**
+ * The class tokens that pin a stroke to points: a bare `border` or `border-b` (one point), a number
+ * (`border-2`, `border-e-2`, `border-[3px]`), and a rule drawn as a one-point box (`h-px`, `w-px`).
+ * `border-0` states no line, so it is not one.
+ */
+const bareStroke = [
+  /^border$/,
+  /^border-(?:t|r|b|l|s|e|x|y)$/,
+  /^border-(?:t|r|b|l|s|e|x|y-)?[1-9]\d*$/,
+  /^border-(?:t|r|b|l|s|e|x|y)?-?\[\d+(?:\.\d+)?px\]$/,
+  /^[hw]-px$/,
+];
+
+/**
+ * A stroke's width is the theme's in a class too: `strokeWidthClass(...)` or `hairlineSize()`, never
+ * Tailwind's bare `border` / `border-b` (one point on every theme, half on one) or a point written as
+ * a class (`border-2`, `h-px`). A line that must pin one is marked `// fixed: <why>`. One finding per
+ * line. `docs/component-authoring.md` (§ 外壳写法, 几何走刻度).
+ */
+const strokeClasses = (codeLines: string[], lines: string[], file: string): Violation[] => {
+  const found: Violation[] = [];
+  codeLines.forEach((code, index) => {
+    if (marked(lines, index - 1, "// fixed:")) return;
+    const raw = lines[index] ?? "";
+    for (const body of code.matchAll(classStrings)) {
+      const content = body[2] ?? "";
+      const tokens = [...content.matchAll(/\S+/g)];
+      // A lone word is a name (`"border"` as a variant, a map's utility), not a class string.
+      if (tokens.length < 2) continue;
+      const offset = (body.index ?? 0) + 1;
+      for (const token of tokens) {
+        const value = token[0];
+        if (!bareStroke.some((pattern) => pattern.test(value))) continue;
+        found.push({
+          file,
+          line: index + 1,
+          column: offset + (token.index ?? 0) + 1,
+          rule: "stroke-class",
+          text: raw.trim(),
+        });
+        return;
+      }
+    }
+  });
+  return found;
+};
+
 /** A table of sizes: `badgeSizes`, `buttonSizes`, `toggleSizes`. */
 const sizeTable = /(?:Sizes)$/;
-
 /** The style keys a table states a size in. */
 const sizeKey = new Set(["height", "side"]);
 
@@ -1128,6 +1178,7 @@ export function violations(
     ...platformBranches(source, file, program),
     ...cachedThemeReads(source, file, program),
     ...strokeWidths(source, file, program),
+    ...strokeClasses(codeLines, lines, file),
     ...sizeHeights(source, file, program, comments),
   );
   return found

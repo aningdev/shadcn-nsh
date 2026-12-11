@@ -120,7 +120,7 @@ const btn = control("button");`),
   });
 
   test("flags a class radius on a fixed Tailwind step, and takes the marker", () => {
-    expect(rules(`class="rounded-md border border-border"`)).toEqual(["radius-class"]);
+    expect(rules(`class="rounded-md border-line"`)).toEqual(["radius-class"]);
     expect(rules(`class="rounded-t-2xl bg-card"`)).toEqual(["radius-class"]);
     expect(rules(`class="rounded-(--radius-md) rounded-full rounded-[4px]"`)).toEqual([]);
     expect(rules(`class="rounded-md" // radius: the pill starts as a step`)).toEqual([]);
@@ -602,6 +602,32 @@ describe("the rules a component's look and copy are held to", () => {
     expect(rules(`const s = { borderWidth: e.width };`)).toEqual([]);
     expect(
       rules(`// fixed: a 2 pt notch is the look of the dot\nconst s = { borderWidth: 2 };`),
+    ).toEqual([]);
+  });
+
+  test("flags a stroke written as a class", () => {
+    expect(rules(`class="border border-border"`)).toEqual(["stroke-class"]);
+    expect(rules(`class="border-b border-line"`)).toEqual(["stroke-class"]);
+    expect(rules(`class="border-e-[3px] border-line"`)).toEqual(["stroke-class"]);
+    expect(rules(`class="rounded-full border-2"`)).toEqual(["stroke-class"]);
+    expect(rules(`class="my-1 h-px bg-line"`)).toEqual(["stroke-class"]);
+    expect(rules(`class={\`w-px h-full \${inkClass(colors.foreground)}\`}`)).toEqual([
+      "stroke-class",
+    ]);
+  });
+
+  test("leaves the theme's stroke classes, no line, a name and a marked one", () => {
+    expect(rules(`class={\`\${strokeWidthClass("all", stroke.control)} border-border\`}`)).toEqual(
+      [],
+    );
+    expect(rules(`class="border-0 border-line"`)).toEqual([]);
+    expect(rules(`class="border-transparent border-line"`)).toEqual([]);
+    expect(rules(`class="rounded-full bg-primary"`)).toEqual([]);
+    expect(rules(`const variant = "border";`)).toEqual([]);
+    expect(
+      rules(
+        `// fixed: the terminal's box is one point whatever the theme says\nclass="border border-line"`,
+      ),
     ).toEqual([]);
   });
 

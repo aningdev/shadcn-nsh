@@ -18,6 +18,7 @@ import {
   type ResolvedControlMap,
 } from "../../theme";
 import { focusRingClass } from "./feedback";
+import { lookClasses } from "./look";
 import { motionClass } from "./motion";
 
 /** A field's resolved frame (`control("field")`). */
@@ -79,11 +80,14 @@ export function fieldEdgeWidths(field: FieldLook): ViewStyle {
     : { borderWidth: width };
 }
 
-/** `fieldEdgeWidths` for a frame drawn in classes: `border` all round, `border-b` for a line, or empty when borderless. */
+/** `fieldEdgeWidths` for a frame drawn in classes: the theme's field edge width on every side, on
+ * its bottom edge alone for a line, or empty when borderless. */
 export function fieldEdgeClass(field: FieldLook): string {
   const look = fieldDrawn(field);
   if (look.width === 0) return "";
-  return look.edges === "bottom" ? "border-b" : "border";
+  return look.edges === "bottom"
+    ? lookClasses({ borderBottomWidth: look.width }).class
+    : lookClasses({ borderWidth: look.width }).class;
 }
 
 /** Total vertical edge thickness in points (both top and bottom, bottom alone, or 0 when borderless). */

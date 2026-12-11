@@ -22,7 +22,7 @@ import {
 
 import { colors, feedback, font, stroke, surface, terminal } from "../theme";
 import { pressedClass } from "./lib/feedback";
-import { joinClass, lookClasses } from "./lib/look";
+import { joinClass, lookClasses, strokeWidthClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { hostSurfaceStyle } from "./lib/surface";
 import { dividerLine, handleThumb, RESIZE_HANDLE_LABEL } from "./resizable";
@@ -178,7 +178,7 @@ export function DockDragPreview(props: {
     <View
       {...rest}
       class={joinClass(
-        "border-border rounded-(--radius-md) border px-3 py-1.5",
+        `${strokeWidthClass("all", stroke.control)} border-border rounded-(--radius-md) px-3 py-1.5`,
         joinClass(chip().class, props.class),
       )}
       classList={props.classList}
@@ -307,9 +307,10 @@ const dockClasses = {
     return handleThumb();
   },
   dockClass: "bg-muted",
+  // fixed: a drop target's frame is 2 points, its own weight; no theme slot states it.
   dropIndicatorClass: "rounded-(--radius-lg) border-2 border-primary bg-primary/15",
-  drawerClass: "border-r border-border bg-card",
-  sheetClass: "rounded-t-(--radius-xl) border-t border-border bg-card",
+  drawerClass: `${strokeWidthClass("right", stroke.hairline)} border-border bg-card`,
+  sheetClass: `rounded-t-(--radius-xl) ${strokeWidthClass("top", stroke.hairline)} border-border bg-card`,
   backdropClass: "bg-scrim",
 };
 

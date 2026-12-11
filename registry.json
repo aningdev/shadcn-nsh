@@ -309,7 +309,7 @@
       "name": "look",
       "type": "registry:lib",
       "title": "The look core",
-      "description": "The look's class and style split (`lookClasses`), class merging (`joinClass`, `mergeClasses`), the state writers (`lookStateClass`, `inkClass`, `tintClass`, `weightClass`), the part map, and `stateProps` for a self-drawn part's accessibility state.",
+      "description": "The look's class and style split (`lookClasses`), class merging (`joinClass`, `mergeClasses`), the state writers (`lookStateClass`, `inkClass`, `tintClass`, `weightClass`), a stroke's width as a class (`strokeWidthClass`, `hairlineSize`), the part map, and `stateProps` for a self-drawn part's accessibility state.",
       "dependencies": [],
       "registryDependencies": [],
       "files": [
@@ -416,7 +416,7 @@
       "title": "Field edge",
       "description": "A field's corners, its resting and focus lines, the tone that lights it and the focus ring around it.",
       "dependencies": [],
-      "registryDependencies": ["feedback", "motion", "theme"],
+      "registryDependencies": ["feedback", "look", "motion", "theme"],
       "files": [
         {
           "path": "packages/ui/lib/field-edge.ts",
@@ -1483,7 +1483,7 @@
       "type": "registry:ui",
       "title": "TextView",
       "description": "Brand links and a streaming caret for Markdown documents.",
-      "registryDependencies": ["utils", "look"],
+      "registryDependencies": ["utils", "look", "theme"],
       "files": [
         {
           "path": "packages/ui/text-view.tsx",
@@ -1520,7 +1520,7 @@
       "type": "registry:ui",
       "title": "Rich Editor",
       "description": "Rich document typography and its session API, on nsh/base's RichEditor.",
-      "registryDependencies": ["motion", "look"],
+      "registryDependencies": ["motion", "look", "theme"],
       "files": [
         {
           "path": "packages/ui/rich-editor.tsx",

@@ -5,11 +5,11 @@ import type { JSX, ViewStyle } from "nsh";
 import { Text, View } from "nsh";
 import type { SelectEntry, SelectGroup } from "nsh/base";
 
-import { colors, control, cornerCurve, rounded, terminal, font, shape } from "../../theme";
+import { colors, control, cornerCurve, rounded, stroke, terminal, font, shape } from "../../theme";
 import { disabledClass, fillInkClass, pressedClass } from "./feedback";
 import { fieldSize } from "./field-look";
 import { Check, ChevronRight, Icon, X } from "./icons";
-import { inkClass, joinClass, lookClasses, weightClass } from "./look";
+import { inkClass, joinClass, lookClasses, strokeWidthClass, weightClass } from "./look";
 import { motionClass } from "./motion";
 import {
   backdrop,
@@ -83,7 +83,7 @@ export function listboxPopupStarting(): ViewStyle | undefined {
  * the card's where a touch screen turns the list into a sheet.
  */
 const optionBase = () =>
-  `group border border-transparent ${pointer ? "text-popover-foreground" : "text-card-foreground"} ${motionClass("colors")} ${pressedClass()} ${disabledClass()}`;
+  `group ${strokeWidthClass("all", stroke.hairline)} border-transparent ${pointer ? "text-popover-foreground" : "text-card-foreground"} ${motionClass("colors")} ${pressedClass()} ${disabledClass()}`;
 
 /**
  * What a select's or combobox's list takes besides its items (spread it):

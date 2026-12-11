@@ -17,7 +17,7 @@ import {
 } from "nsh/base";
 import { t } from "nsh/i18n";
 
-import { colors, control, font, rounded, terminal } from "../theme";
+import { colors, control, font, rounded, stroke, terminal } from "../theme";
 import { focusRingClass } from "./lib/feedback";
 import {
   Car,
@@ -34,7 +34,14 @@ import {
   Volleyball,
   type IconNode,
 } from "./lib/icons";
-import { inkClass, joinClass, lookClasses, stateClass, stateProps } from "./lib/look";
+import {
+  inkClass,
+  joinClass,
+  lookClasses,
+  stateClass,
+  stateProps,
+  strokeWidthClass,
+} from "./lib/look";
 import { compactSinkClass, motionClass } from "./lib/motion";
 import { itemRadius } from "./lib/popup";
 import { tooltipBubble } from "./tooltip";
@@ -108,7 +115,7 @@ export function EmojiTabs(props: {
     <Tabs
       {...rest}
       class={joinClass(
-        `flex-row justify-between ${platform.desktop ? "mx-2 mt-1.5 h-9 items-start" : "border-line mx-1 h-12 items-end border-t"}`,
+        `flex-row justify-between ${platform.desktop ? "mx-2 mt-1.5 h-9 items-start" : `${strokeWidthClass("top", stroke.hairline)} border-line mx-1 h-12 items-end`}`,
         props.class,
       )}
       classList={props.classList}
@@ -226,7 +233,10 @@ export function EmojiPreview(props: {
   return (
     <View
       {...rest}
-      class={joinClass("border-line h-12 flex-row items-center gap-2.5 border-t px-3", props.class)}
+      class={joinClass(
+        `${strokeWidthClass("top", stroke.hairline)} border-line h-12 flex-row items-center gap-2.5 px-3`,
+        props.class,
+      )}
       classList={props.classList}
       style={props.style}
     >

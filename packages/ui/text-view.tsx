@@ -15,7 +15,8 @@ import {
 /** A node a document draws through `renderCustom`, from `nsh/base`. */
 export type { TextViewCustomNode } from "nsh/base";
 
-import { joinClass, mergeClasses, selectionClass } from "./lib/look";
+import { stroke } from "../theme";
+import { joinClass, mergeClasses, selectionClass, strokeWidthClass } from "./lib/look";
 import { partTestID } from "./lib/utils";
 
 /** Every prop of `nsh/base` TextView; `streamingCaret` also takes `true`, the library's caret. Parsing stays in base. */
@@ -85,12 +86,13 @@ function drawnCaret(
 
 /**
  * A `TextView`'s default classes: primary-colored links over a quiet underline, a `tableGrid`
- * bordered with `border`, and the selection highlight every selectable surface of the library
- * uses, so a copied passage looks the same here and in a `CodeBlock` or a field.
+ * lined with the theme's hairline (`stroke.hairline`), and the selection highlight every selectable
+ * surface of the library uses, so a copied passage looks the same here and in a `CodeBlock` or a
+ * field.
  */
 const textViewClasses: TextViewClasses = {
   link: "text-primary decoration-primary/40",
-  tableGrid: "border-t border-l border-line",
+  tableGrid: `${strokeWidthClass("top", stroke.hairline)} ${strokeWidthClass("left", stroke.hairline)} border-line`,
   root: selectionClass,
 };
 

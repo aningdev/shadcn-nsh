@@ -10,7 +10,8 @@ import {
   type RichEditorProps as BaseRichEditorProps,
 } from "nsh/base";
 
-import { mergeClasses } from "./lib/look";
+import { stroke } from "../theme";
+import { hairlineSize, mergeClasses, strokeWidthClass } from "./lib/look";
 import { compactSinkClass, motionClass } from "./lib/motion";
 
 /** Every prop of `nsh/base` RichEditor; the document's chrome is the component's own. */
@@ -99,7 +100,7 @@ const richEditorClasses: RichEditorClasses = {
   bulletMarker: "text-muted-foreground",
   orderedMarker: "text-muted-foreground",
   get taskCheckbox(): string {
-    return `size-4 mr-2 mt-1 rounded-(--radius-md) border border-border cursor-pointer ${motionClass("all")} ${compactSinkClass()} hover:border-foreground/40 hover:bg-foreground/5 checked:bg-primary checked:border-primary checked:hover:bg-primary/80`;
+    return `size-4 mr-2 mt-1 rounded-(--radius-md) ${strokeWidthClass("all", stroke.control)} border-border cursor-pointer ${motionClass("all")} ${compactSinkClass()} hover:border-foreground/40 hover:bg-foreground/5 checked:bg-primary checked:border-primary checked:hover:bg-primary/80`;
   },
   selectedCell: "bg-primary/10",
   tableGrip: "rounded-full bg-muted-foreground/60",
@@ -115,7 +116,7 @@ const richEditorClasses: RichEditorClasses = {
     bulletList: "gap-1.5 pl-6",
     orderedList: "gap-1.5 pl-6",
     taskList: "gap-1.5",
-    horizontalRule: "h-px bg-line my-3",
+    horizontalRule: `${hairlineSize(stroke.hairline)} bg-line my-3`,
     tableHeader: "font-semibold",
   },
   marks: {

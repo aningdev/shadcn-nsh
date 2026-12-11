@@ -70,7 +70,7 @@ import {
   OptionRow,
   triggerPadding,
 } from "./lib/listbox";
-import { inkClass, joinClass, lookClasses, type LookState } from "./lib/look";
+import { inkClass, joinClass, lookClasses, strokeWidthClass, type LookState } from "./lib/look";
 import { cssMotion } from "./lib/motion";
 import { itemSpacing, type PopupPositioning } from "./lib/popup";
 import { BAR_TEXT_CAP, capsuleHeight, narrowWindow } from "./lib/sizes";
@@ -942,7 +942,7 @@ function comboboxFocusWithin(o?: ComboboxLookOptions): ViewStyle {
 function comboboxFooterLook() {
   return {
     get class(): string {
-      return "border-t border-border";
+      return `${strokeWidthClass("top", stroke.hairline)} border-border`;
     },
     get style(): ViewStyle {
       return {
@@ -1010,7 +1010,7 @@ function chipLook(o?: ChipLookOptions) {
     },
     get removeClass(): string {
       if (terminal) return "";
-      return "items-center justify-center opacity-50 enabled:hover:opacity-100";
+      return `items-center justify-center opacity-[${feedback.passive.restOpacity}] enabled:hover:opacity-100`;
     },
     get removeStyle(): ViewStyle | undefined {
       // Its mark sits 4 points nearer the label than the chip's gap.
@@ -1098,10 +1098,11 @@ function terminalChipRemove(tint: string) {
   return <Text style={{ color: tint }}>×</Text>;
 }
 
-/** A chip's entrance: it pops in; a terminal draws no transitions, so a chip appears still. */
+/** A chip's entrance: it pops in on the theme's `motion.default`, a popup's pace; a terminal draws
+ * no transitions, so a chip appears still. */
 function chipPop() {
   if (terminal || reduceMotion()) return null;
-  return createMotion({ enter: "popIn", duration: 320 });
+  return createMotion({ enter: "popIn", duration: motion.default.duration });
 }
 
 /** Where the query starts: 4 points in beside chips, the field's own padding otherwise (and in a terminal). */

@@ -46,7 +46,7 @@ import { IconButton, iconButtonLook } from "./button";
 import { fieldLook, fieldSize, fieldText, fieldTextClass } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { Check, ChevronDown, Copy, Icon, Pipette } from "./lib/icons";
-import { inkClass, joinClass, lookClasses } from "./lib/look";
+import { inkClass, joinClass, lookClasses, strokeWidthClass } from "./lib/look";
 import { cssMotion } from "./lib/motion";
 import { MenuMark, menuIndicator, PopIn, popoverSurface } from "./lib/popup";
 import { baseChange, useCopied, type ChangeDetails } from "./lib/state";
@@ -1038,15 +1038,17 @@ const THUMB = pointer ? 16 : 22;
 const TRACK = pointer ? 12 : 14;
 
 /**
- * A thumb: the color in a white ring with a hairline outline and a small shadow, so it shows on any color under it
- * (a color the user picks, not the theme's, so the ring is white in either appearance).
+ * A thumb: the color in a white ring (2 points, the ring's own weight over any colour) with a
+ * hairline outline and a small shadow, so it shows on any color under it (a color the user picks,
+ * not the theme's, so the ring is white in either appearance).
  */
-const thumbClass = "rounded-full border-2 border-white ring-1 ring-black/15 shadow-sm"; // color: edge and ring that read on any user colour
+// fixed: a thumb's white ring is 2 points on every theme; it sits on a user colour, not on a face.
+const thumbClass = `rounded-full border-2 border-white ring-1 ring-black/15 shadow-sm`; // color: edge and ring that read on any user colour
 
 const thumbStyle = { width: THUMB, height: THUMB };
 
 /** A hairline inside the edge of a field of colors, so the area's white corner and a track's light end show on the card. */
-const EDGE = "border border-foreground/10";
+const EDGE = `${strokeWidthClass("all", stroke.hairline)} border-foreground/10`;
 
 /**
  * The area's hairline: a frame laid over the colors. A border of the panel itself would show the hue under it (the
@@ -1056,7 +1058,7 @@ function AreaEdge() {
   return terminal ? null : (
     // structural: a terminal draws no hairline frame.
     <View
-      class="border-foreground/10 absolute inset-0 border"
+      class={`border-foreground/10 absolute inset-0 ${strokeWidthClass("all", stroke.hairline)}`}
       style={{ pointerEvents: "none", ...rounded(shape.control) }}
     />
   );
