@@ -13,6 +13,7 @@ import {
   feedback,
   rounded,
   shape,
+  stroke,
   surface,
   surfaceBorderWidth,
 } from "@shadcn-nsh/theme";
@@ -518,7 +519,7 @@ function Sidebar() {
             gap: 10,
             paddingStart: 16,
             paddingEnd: 10,
-            borderTopWidth: 1,
+            borderTopWidth: stroke.hairline,
             borderTopColor: frameEdge() ?? colors.line,
           }}
         >
@@ -548,7 +549,9 @@ function DemoPane() {
   const entry = () => selected();
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
-      <WindowTitleBar style={{ borderBottomWidth: 1, borderBottomColor: colors.line }}>
+      <WindowTitleBar
+        style={{ borderBottomWidth: stroke.hairline, borderBottomColor: colors.line }}
+      >
         <View
           style={{
             flex: 1,
