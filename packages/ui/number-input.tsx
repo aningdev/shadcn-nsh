@@ -9,13 +9,13 @@ import {
   type NumberInputRef,
 } from "nsh/base";
 
-import { colors, control, terminal } from "../theme";
+import { colors, control, stroke, terminal } from "../theme";
 import { disabledClass } from "./lib/feedback";
 import { wellEdgeClasses, fieldCornerClass, fieldDrawn, fieldEdgeClass } from "./lib/field-edge";
 import { fieldLook as fieldWellLook, fieldSize } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
 import { ChevronDown, ChevronUp, Icon, Minus, Plus, type IconNode } from "./lib/icons";
-import { inkClass, joinClass } from "./lib/look";
+import { inkClass, joinClass, strokeWidthClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { type Live, pointer } from "./lib/utils";
 
@@ -177,10 +177,13 @@ const numberInputClasses = {
   get press(): string {
     return stepPress();
   },
-  stepBefore: (width: string) => `${width} ${stepPress()} border-r border-line`,
-  stepAfter: (width: string) => `${width} ${stepPress()} border-l border-line`,
-  pair: (width: string) => `${width} border-l border-line`,
-  pairButton: (top: boolean) => `flex-1 ${stepPress()}${top ? " border-b border-line" : ""}`,
+  stepBefore: (width: string) =>
+    `${width} ${stepPress()} ${strokeWidthClass("right", stroke.hairline)} border-line`,
+  stepAfter: (width: string) =>
+    `${width} ${stepPress()} ${strokeWidthClass("left", stroke.hairline)} border-line`,
+  pair: (width: string) => `${width} ${strokeWidthClass("left", stroke.hairline)} border-line`,
+  pairButton: (top: boolean) =>
+    `flex-1 ${stepPress()}${top ? ` ${strokeWidthClass("bottom", stroke.hairline)} border-line` : ""}`,
 };
 
 // Private helpers & looks

@@ -291,7 +291,7 @@
       "name": "look",
       "type": "registry:lib",
       "title": "The look core",
-      "description": "The look's class and style split (`lookClasses`), class merging (`joinClass`, `mergeClasses`), the state writers (`lookStateClass`, `inkClass`, `tintClass`, `weightClass`), the part map, and `stateProps` for a self-drawn part's accessibility state.",
+      "description": "The look's class and style split (`lookClasses`), class merging (`joinClass`, `mergeClasses`), the state writers (`lookStateClass`, `inkClass`, `tintClass`, `weightClass`), a stroke's width as a class (`strokeWidthClass`, `hairlineSize`), the part map, and `stateProps` for a self-drawn part's accessibility state.",
       "files": [
         {
           "path": "packages/ui/lib/look.ts",

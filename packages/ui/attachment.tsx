@@ -396,7 +396,9 @@ const attachmentLook: AttachmentLook = {
     overflow: "hidden",
     ...rounded(corners(size), orientation === "vertical" ? sizes[size].gap : sizes[size].padY),
     backgroundColor: state === "error" ? tints.destructive : token("muted"),
-    ...(variant === "image" && state !== "done" && state !== "idle" ? { opacity: 0.6 } : {}),
+    ...(variant === "image" && state !== "done" && state !== "idle"
+      ? { opacity: feedback.passive.valueOpacity }
+      : {}),
   }),
   content: (orientation: AttachmentOrientation): ViewStyle => ({
     flexDirection: "column",

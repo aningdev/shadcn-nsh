@@ -9,10 +9,10 @@ import {
   type PaginationProps as BasePaginationProps,
 } from "nsh/base";
 
-import { buttonCorner, colors, rounded, terminal } from "../theme";
-import { disabledClass, focusRingClass, pressedClass } from "./lib/feedback";
+import { buttonCorner, colors, control, pairedInk, rounded, stroke, terminal } from "../theme";
+import { disabledClass, fillInkClass, focusRingClass, pressedClass } from "./lib/feedback";
 import { ChevronRight, Icon } from "./lib/icons";
-import { joinClass, lookClasses } from "./lib/look";
+import { joinClass, lookClasses, strokeWidthClass } from "./lib/look";
 import { buttonStateTransition } from "./lib/motion";
 import { baseChange, type ChangeDetails } from "./lib/state";
 import { pointer } from "./lib/utils";
@@ -96,7 +96,22 @@ function paginationItemClass(o?: PaginationItemClassOptions): string {
   const width = pointer ? (tight ? "min-w-7" : "min-w-8") : "min-w-11";
   const height = pointer ? (bordered ? "h-10" : "h-8") : "h-11";
   const padding = tight ? "px-1" : bordered ? "px-3" : "px-2";
-  return `${lookClasses(rounded(buttonCorner("default"))).class} ${width} ${height} ${padding} ${pageItem()} border ${bordered ? "border-border selected:bg-accent selected:text-accent-foreground" : "border-transparent selected:border-border selected:bg-background"}`;
+  // `outline` edges every item with the control's own edge; the current page is a row's persistent
+  // selection either way: the list's highlight fill, that fill's ink, and an item's edge, which
+  // `outline` already draws.
+  const edge = `${strokeWidthClass("all", stroke.control)} ${bordered ? "border-border" : "border-transparent"}${bordered ? "" : " selected:border-border"}`;
+  return [
+    lookClasses(rounded(buttonCorner("default"))).class,
+    width,
+    height,
+    padding,
+    pageItem(),
+    edge,
+    control("list").selectedClass,
+    fillInkClass(control("list").highlightInk, "selected"),
+  ]
+    .filter(Boolean)
+    .join(" ");
 }
 
 /**
@@ -125,13 +140,21 @@ export function paginationArrows(item: PaginationItemState): JSX.Element {
 const arrowSize = pointer ? 14 : 16;
 
 /** What every pagination item shares, as shadcn's `PaginationLink` is a button: a ghost one (quiet
- * until hovered) whose current page takes the outline look (an edge and the page's face,
- * `selected:`), the ends dimmed (`disabled:`), the focus ring's outline. Under the pointer the fill
- * is the `accent` token, so the label takes its ink (`hover:text-accent-foreground`); at rest it is
- * the text's (`paginationItemStyle`). */
+ * until hovered) whose current page takes the list's selection (its fill and the ink that fill
+ * names), the ends dimmed (`disabled:`), the focus ring's outline. Under the pointer the fill is the
+ * list's hover and the label the ink paired with it (`hover:text-…`, `accent-foreground` where the
+ * theme hovers in `accent`); at rest it is the text's (`paginationItemStyle`). */
 const pageItem = () =>
-  "flex-row items-center justify-center gap-1 text-sm text-foreground hover:text-accent-foreground " +
-  `hover:bg-accent ${pressedClass()} ${disabledClass()} ${focusRingClass()}`;
+  [
+    "flex-row items-center justify-center gap-1 text-sm text-foreground",
+    control("list").hoverClass,
+    fillInkClass(pairedInk(control("list").hover, "accent"), "hover"),
+    pressedClass(),
+    disabledClass(),
+    focusRingClass(),
+  ]
+    .filter(Boolean)
+    .join(" ");
 
 /** A `Pagination` item's button state transition. The corners are in the item's `class`
  * (`paginationItemClass`), over the look's `buttonCorner("default")`. */

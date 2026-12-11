@@ -15,10 +15,11 @@ import {
   rounded,
   surface,
   surfaceBorderWidth,
+  stroke,
   terminal,
   font,
 } from "../theme";
-import { joinClass, lookClasses } from "./lib/look";
+import { hairlineSize, joinClass, lookClasses } from "./lib/look";
 import { hostBackdrop } from "./lib/surface";
 
 // Every mark, so a chart asks one module for its parts and their look.
@@ -187,7 +188,10 @@ function plotCrossLine(o?: { band?: boolean }) {
     lookClasses({ backgroundColor: alpha(colors.foreground, o?.band ? 0.05 : 0.22) });
   return {
     get crossLineClass(): string {
-      return joinClass(o?.band ? "w-full h-full" : "w-px h-full", look().class);
+      return joinClass(
+        o?.band ? "w-full h-full" : `${hairlineSize(stroke.hairline, "width")} h-full`,
+        look().class,
+      );
     },
     get crossLineStyle(): ViewStyle | undefined {
       return look().rest;
@@ -200,6 +204,7 @@ const plotCrossLineLook = (crossLine: PlotCrossLine | undefined) =>
   crossLine === false ? undefined : plotCrossLine({ band: crossLine === "band" });
 
 /** The hover's dot (a `Plot`'s `dotClass`): 10 points, ringed. */
+// fixed: the dot's ring is 2 points so it cuts its line out; a chart mark has no theme slot.
 const plotDotClass = "size-2.5 rounded-full border-2";
 
 /** The hover's dot on a line (`hoverDotStyle`): its series' color, ringed in

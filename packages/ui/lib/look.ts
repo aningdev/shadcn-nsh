@@ -1,7 +1,7 @@
 // The look layer's pure helpers: class merging (`mergeClasses`, `joinClass`), a style's fill, edge,
 // corner, ink and opacity as classes (`lookClasses`, `lookStateClass`, `inkClass`), a class string
-// under a state (`stateClass`), a weight or a tint as a class, and the `accessibilityState` a part
-// reports (`stateProps`).
+// under a state (`stateClass`), a weight or a tint as a class, a stroke as a class
+// (`strokeWidthClass`, `hairlineSize`), and the `accessibilityState` a part reports (`stateProps`).
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { AccessibilityState, ImageStyle, TextStyle, ViewProps, ViewStyle } from "nsh";
@@ -263,6 +263,43 @@ export function lookClasses<T extends ViewStyle | TextStyle | ImageStyle>(
     class: names.map((name) => at + name).join(" "),
     rest: restCount ? (rest as T) : undefined,
   };
+}
+
+/** The sides a stroke class names: the two logical ones mirror, the four physical ones do not. */
+export type StrokeSide = "all" | "top" | "right" | "bottom" | "left" | "start" | "end";
+
+/**
+ * Each side's style key, as `lookClasses` writes it. A lookup table, not a style: the physical keys
+ * are named so a caller can ask for one deliberately.
+ */
+// physical: the table names both kinds of side, so a caller chooses; nothing here lays anything out
+const STROKE_KEYS = {
+  all: "borderWidth",
+  top: "borderTopWidth",
+  right: "borderRightWidth",
+  bottom: "borderBottomWidth",
+  left: "borderLeftWidth",
+  start: "borderStartWidth",
+  end: "borderEndWidth",
+} as const;
+
+/**
+ * A stroke on `side` at `width` points, as a class (`border-b-[0.5px]`): pass `stroke.hairline` for a
+ * rule or a frame a class draws, `stroke.control` for a control's own edge. Tailwind's bare `border`
+ * and `border-b` pin one point, which is not the theme's line on a theme that states another (Apple's
+ * hairline is half a point). The colour comes after it (`border-line`, `border-input`). The width is
+ * the caller's: this module is the zero layer and reads no theme of its own.
+ */
+export function strokeWidthClass(side: StrokeSide, width: number): string {
+  return lookClasses({ [STROKE_KEYS[side]]: width } as ViewStyle).class;
+}
+
+/**
+ * A hairline at `width` points as the height of a rule drawn as a box (`h-[0.5px]`), or as its width
+ * for a vertical rule (`w-[0.5px]`), for a line whose colour comes as a background (`bg-line`).
+ */
+export function hairlineSize(width: number, axis: "height" | "width" = "height"): string {
+  return `${axis === "height" ? "h" : "w"}-[${width}px]`;
 }
 
 /** A value, or a function read where it is used (so a spread keeps following a signal). */

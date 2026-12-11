@@ -9,21 +9,22 @@ import {
   feedback,
   rounded,
   shape,
+  stroke,
   surfaceBody,
   surfaceBorderWidth,
   terminal,
 } from "../../theme";
-import { joinClass, lookClasses } from "./look";
+import { joinClass, lookClasses, strokeWidthClass } from "./look";
 import { motionClass } from "./motion";
 
 /** The chosen column's arrow: both directions print it at the same strength, so only the arrow's turn says which. */
-const sortChosen = "text-muted-foreground opacity-60 selected:text-foreground selected:opacity-100";
+const sortChosen = `text-muted-foreground opacity-[${feedback.passive.valueOpacity}] selected:text-foreground selected:opacity-100`;
 
 /** The header's and the footer's fill and ink: one band, above and below the rows. */
 const band = "bg-muted/70 text-muted-foreground";
 
 /** A composition row's rule: the header's line and every body line sit on the row's bottom edge. */
-export const tableRowClass = "border-b border-line";
+export const tableRowClass = `${strokeWidthClass("bottom", stroke.hairline)} border-line`;
 
 /**
  * The table's frame: the card surface's fill and edge (`surfaceBody("card")`), the container's
@@ -58,8 +59,8 @@ export const dataTableClasses: DataTableClasses = {
   headerCell: "ps-2 pe-1",
   headerContent: "gap-1",
   headerCellSelected: "bg-primary/10",
-  headerCellDragging: "opacity-50",
-  groupCell: "border-b border-e border-line px-2",
+  headerCellDragging: `opacity-[${feedback.passive.restOpacity}]`,
+  groupCell: `${strokeWidthClass("bottom", stroke.hairline)} ${strokeWidthClass("end", stroke.hairline)} border-line px-2`,
   get sortIndicator(): string {
     return `rounded-(--radius-md) text-muted-foreground ${motionClass("colors")} ${feedback.hoverClass} active:bg-foreground/15`;
   },
@@ -73,7 +74,7 @@ export const dataTableClasses: DataTableClasses = {
   moveIndicator: "bg-primary",
   // A rule on the row's top edge: the first body row closes the header, the next closes the row
   // above it, and the frame's edge closes the last one, so no rule sits under the table.
-  row: "border-t border-line",
+  row: `${strokeWidthClass("top", stroke.hairline)} border-line`,
   rowOdd: "bg-muted/60",
   get rowHover() {
     return listHover();

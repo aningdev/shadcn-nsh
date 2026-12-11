@@ -382,7 +382,8 @@ const traceLook: TraceLook = {
   get lineClass(): string {
     return `group ${motionClass("colors")}`;
   },
-  pendingClass: (status) => (status === "pending" ? "opacity-60" : ""),
+  pendingClass: (status) =>
+    status === "pending" ? `opacity-[${feedback.passive.valueOpacity}]` : "",
   get focusVisible(): ViewStyle {
     return feedback.focusRing({ offset: 2 });
   },

@@ -274,7 +274,7 @@ export function CarouselDot(props: {
     <View
       {...rest}
       class={joinClass(
-        `group-selected:opacity-0 opacity-70 group-hover:opacity-100 ${look.class}`,
+        `group-selected:opacity-0 opacity-[${feedback.passive.restOpacity}] group-hover:opacity-100 ${look.class}`,
         props.class,
       )}
       classList={props.classList}

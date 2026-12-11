@@ -144,6 +144,10 @@ function linkLook(o: LinkState & { inline?: boolean }) {
   };
 }
 
+/** Where a link's rule sits (the `LinkText` covers): under the text, full width. */
+// fixed: a link's underline is its own weight (1 point; 1.5 when current) — no theme states it.
+const underlineBase = "absolute right-0 bottom-0 left-0 h-px";
+
 /**
  * A link's text (the child of a `Link` in `linkLook`): `label` in the link's ink (which the `Link`
  * states as a class, inherited here and by its covers), medium weight, semibold on the current
@@ -168,7 +172,7 @@ function LinkText(props: LinkState & { label: string; size?: number; icon?: bool
         </Text>
         <If when={!props.quiet && !props.disabled}>
           <View
-            class={`absolute right-0 bottom-0 left-0 h-px ${colorTransition()} ${lookClasses({ backgroundColor: alpha(ink(), 0.35) }).class}`}
+            class={`${underlineBase} ${colorTransition()} ${lookClasses({ backgroundColor: alpha(ink(), 0.35) }).class}`}
           />
         </If>
         <If when={!props.disabled}>

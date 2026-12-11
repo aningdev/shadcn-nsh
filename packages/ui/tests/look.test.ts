@@ -70,8 +70,15 @@ await mock.module("nsh/mobile", () => ({
 }));
 await mock.module("nsh/base", () => ({}));
 
-const { mergeClasses, lookClasses, lookStateClass, tintClass, stateProps } =
-  await import("../lib/look");
+const {
+  mergeClasses,
+  lookClasses,
+  lookStateClass,
+  tintClass,
+  stateProps,
+  strokeWidthClass,
+  hairlineSize,
+} = await import("../lib/look");
 import type { AccessibilityState } from "nsh";
 
 import type { PartMap } from "../lib/look";
@@ -187,6 +194,19 @@ test("tintClass keeps the tint classes of a class string, state variants too", (
 
 test("lookClasses writes a tint colour as a tint class", () => {
   expect(lookClasses({ tintColor: "#123456" }).class).toBe("tint-[#123456]");
+});
+
+test("strokeWidthClass writes the width the caller states on the side it names", () => {
+  expect(strokeWidthClass("all", 1)).toBe("border-[1px]");
+  expect(strokeWidthClass("bottom", 0.5)).toBe("border-b-[0.5px]");
+  expect(strokeWidthClass("end", 1)).toBe("border-e-[1px]");
+  expect(strokeWidthClass("start", 1)).toBe("border-s-[1px]");
+});
+
+test("hairlineSize writes a rule's height, or its width down a vertical rule", () => {
+  expect(hairlineSize(1)).toBe("h-[1px]");
+  expect(hairlineSize(0.5)).toBe("h-[0.5px]");
+  expect(hairlineSize(0.5, "width")).toBe("w-[0.5px]");
 });
 
 test("stateProps states a part and leaves the accessibility tree alone by default", () => {

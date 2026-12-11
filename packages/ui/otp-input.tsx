@@ -214,5 +214,6 @@ const fit = terminal ? "" : "max-w-full shrink min-w-0";
 
 /** A terminal cell: a framed box, its line only. */
 function terminalOtpCellClass(): string {
+  // fixed: a terminal's box is one point whatever the theme says (`fieldDrawn`).
   return `w-10 h-12 items-center justify-center border border-line font-semibold text-foreground focus:border-primary data-invalid:border-destructive ${fieldDisabledClass()}`;
 }

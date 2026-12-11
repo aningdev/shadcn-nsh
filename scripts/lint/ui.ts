@@ -1,6 +1,6 @@
 /**
  * Unified UI static checks for `packages/ui` (`docs/ARCHITECTURE.md`):
- * - `rules`    (`scripts/lint/ui-rules.ts`): no theme name/preset, colour/state/font/radius discipline, capped widths, props never destructured, layered imports, documented exports, elements drawn with `If` / `Each` and a platform's own props, theme values read where they draw, strokes and size-table heights from the theme, and the English copy in `packages/ui/locales/ui.yml`. The colour and class rules also cover the demos of both apps, which have no component rules of their own, and the colour rule the theme reader.
+ * - `rules`    (`scripts/lint/ui-rules.ts`): no theme name/preset, colour/state/font/radius discipline, capped widths, props never destructured, layered imports, documented exports, elements drawn with `If` / `Each` and a platform's own props, theme values read where they draw, strokes in a style and in a class and size-table heights from the theme, and the English copy in `packages/ui/locales/ui.yml`. The colour and class rules also cover the demos of both apps, which have no component rules of their own, and the colour rule the theme reader.
  * - `children` (`scripts/lint/children.ts`): each control reads `props.children` at most once in its body
  * - `rtl`      (`scripts/lint/rtl.ts`): asymmetric sides use logical `start`/`end` properties
  *
@@ -134,6 +134,8 @@ const UI_ADVICE: Record<ReturnType<typeof uiRuleViolations>[number]["rule"], str
   "theme-read":
     "read the theme where it draws (a `*Look` getter, or the JSX / `style` itself), or mark `// theme: <why>` where a copy is right",
   "stroke-width": "read `stroke.hairline` / `stroke.control`, or mark the line `// fixed: <why>`",
+  "stroke-class":
+    "draw the stroke with `strokeWidthClass(...)` / `hairlineSize()` (the theme's width as a class), or mark the line `// fixed: <why>`",
   "size-height": "read `controlHeight.sm` / `md` / `lg`, or mark the table `// density: <source>`",
   copy: "say it the way `docs/component-authoring.md` (§ 文案) asks: a short label without `!`, a semicolon or a closing period, and a notification without `Please` / `successfully` / `OK` / `Got it`",
 };
