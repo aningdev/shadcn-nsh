@@ -326,7 +326,7 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
         bottom: 0,
         pointerEvents: "none",
         backdropFilter: backdropFilterFor(resolved.backdrop),
-        maskImage: "linear-gradient(black, black)",
+        maskImage: "linear-gradient(black, black)", // color: mask coverage (opaque), not a paint
       };
     } else {
       style.backdropFilter = backdropFilterFor(resolved.backdrop);

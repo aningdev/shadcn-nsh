@@ -65,7 +65,7 @@ function App() {
             <Panel title="last onPress">
               <Text style={{ fontSize: 13, color: ui().accent }}>{last()}</Text>
             </Panel>
-            <Log title="onChange({ pressed })" lines={events()} minHeight={62} />
+            <Log title="onPressedChange(pressed)" lines={events()} minHeight={62} />
           </>
         }
       >

@@ -41,8 +41,10 @@ export const tones = () =>
   [colors.primary, colors.info, colors.warning, colors.destructive, colors.success] as const;
 
 /**
- * Ink on a saturated tone fill. Light, the thumb (white); dark, the ink that sits on the primary
- * fill. There is no role for ink on an arbitrary tone — the gallery uses `#ffffff` in the light.
+ * Ink on a saturated tone fill, when the tone is not known beforehand (a demo's dots cycle the
+ * five). Each tone states its own pair, which the theme emits (`colors.primaryForeground`,
+ * `colors.infoForeground`, …); this is the one ink the five share in an appearance: the card's
+ * own in light, the primary's paired ink in dark.
  */
 export const onTone = () => (isDark() ? colors.primaryForeground : colors.card);
 

@@ -257,7 +257,7 @@ function ProgressiveBlur() {
                   right: 0,
                   top: 0,
                   bottom: 0,
-                  backdropFilter: `blur(${r()}px)`,
+                  backdropFilter: `blur(${r()}px)`, // color: mask coverage (opaque), not a paint
                   maskImage: `linear-gradient(to bottom, transparent ${(i() / layers.length) * 100}%, black ${((i() + 1) / layers.length) * 100}%)`,
                 }}
               />

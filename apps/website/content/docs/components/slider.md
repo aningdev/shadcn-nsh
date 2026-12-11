@@ -1,6 +1,6 @@
 ---
 title: Slider
-description: A sunk rail, citrus fill, and round thumb with a focus ring.
+description: A sunk track, citrus fill, and round thumb with a focus ring.
 component: true
 demo: slider
 ---
@@ -23,7 +23,7 @@ import { Slider } from "shadcn-nsh/slider";
 
 ## Usage
 
-A slider picks a number by dragging along a rail; a [NumberInput](/docs/components/number-input)
+A slider picks a number by dragging along a track; a [NumberInput](/docs/components/number-input)
 takes an exact one. Give it an `id` so a [Label](/docs/components/label) with `htmlFor` or a
 `FieldLabel` focuses it on press.
 
@@ -96,11 +96,11 @@ const at = (db + 12) / 24;
 
 `Slider` is [`nsh/base` Slider](https://nsh.dev/elements/slider) on the theme's slider recipe, with `sliderFill` for a run of your own. Every base prop besides `onChange` and `onChangeEnd` passes through, and the look's classes and styles are defaults the caller can override.
 
-| Part           | Props                                                                                                                                                                     | Description                                                                                                                                         |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Slider`       | `id`: `string`, `axis`, `onValueChange(value, details)`, `onValueCommit(value, details)`, and every `nsh/base` Slider prop (`value`, `min`, `max`, `step`, `disabled`, …) | The rail, the thumb and the fill; `onValueChange` reports a drag, `onValueCommit` its end, each with `details.reason`                               |
-| `SliderValue`  | `format`, `class`, `style`                                                                                                                                                | The value beside a horizontal rail, or above a vertical one: the number, a formatter, or a restyled column                                          |
-| `sliderFill()` | `from`, `to`, `vertical`                                                                                                                                                  | The accent between `from` and `to` when `from` is past the rail's start. A `from` of 0 or less leaves placement to nsh, so a thumb can drag the run |
+| Part           | Props                                                                                                                                                                     | Description                                                                                                                                               |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Slider`       | `id`: `string`, `axis`, `onValueChange(value, details)`, `onValueCommit(value, details)`, and every `nsh/base` Slider prop (`value`, `min`, `max`, `step`, `disabled`, …) | The track, the thumb and the fill; `onValueChange` reports a drag, `onValueCommit` its end, each with `details.reason`                                    |
+| `SliderValue`  | `format`, `class`, `style`                                                                                                                                                | The value beside a horizontal track, or above a vertical one: the number, a formatter, or a restyled column                                               |
+| `sliderFill()` | `from`, `to`, `vertical`                                                                                                                                                  | The primary run between `from` and `to` when `from` is past the track's start. A `from` of 0 or less leaves placement to nsh, so a thumb can drag the run |
 
 ### Slider
 
@@ -119,7 +119,7 @@ The thumb carries `data-dragging` from a press on it or on the track to the rele
 (`group-data-dragging:…`). Where `nsh/mobile` haptics are available, a user change plays the
 platform's selection feedback; a value the app sets never does. A disabled slider takes no pointer,
 keyboard or screen reader change — the parts' `disabled:` styles follow it and screen readers say
-the thumbs are dimmed — while its value column keeps reading what the app holds. A vertical rail is
+the thumbs are dimmed — while its value column keeps reading what the app holds. A vertical track is
 128 points long, 144 on a touch screen, whatever the theme.
 
 ### SliderValue
@@ -127,10 +127,10 @@ the thumbs are dimmed — while its value column keeps reading what the app hold
 `format` prints each number, and a range's two ends join with an en dash. It reads the value from
 its `Slider`, so it follows an uncontrolled slider as the user drags. A horizontal column is 42
 points wide and right aligned; a vertical one is only as wide as its digits and sits centered over
-the rail.
+the track.
 
 ### sliderFill()
 
-`sliderFill(from, to, vertical)` paints the run between two fractions of the rail, whichever end is
+`sliderFill(from, to, vertical)` paints the run between two fractions of the track, whichever end is
 named first. A `from` of 0 or less leaves placement to `nsh/base`, which runs from the minimum to the
 thumb.

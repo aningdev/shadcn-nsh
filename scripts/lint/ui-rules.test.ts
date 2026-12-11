@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 
 import { themeIds } from "../theme/theme-ids";
+import { demoSources } from "./ui";
 import { classViolations, copyViolations, violations } from "./ui-rules";
 
 const THEME_IDS = themeIds(new URL("../../packages/theme/themes", import.meta.url).pathname);
@@ -31,6 +32,17 @@ const btn = control("button");`),
     expect(rules(`const ink = "black";`)).toEqual(["colour"]);
     expect(rules(`class="text-red-500 border-zinc-200"`)).toEqual(["colour"]);
     expect(rules(`const mix = "color-mix(in srgb, black 10%, red)";`)).toEqual(["colour"]);
+  });
+
+  test("flags a mask's bare black stop, and takes a marker for its coverage", () => {
+    expect(rules(`const mask = "linear-gradient(to bottom, transparent 0%, black 50%)";`)).toEqual([
+      "colour",
+    ]);
+    expect(
+      rules(
+        `// color: mask coverage, not a paint\nconst mask = "linear-gradient(to bottom, transparent 0%, black 50%)";`,
+      ),
+    ).toEqual([]);
   });
 
   test("leaves a converter that builds a colour string from its argument", () => {
@@ -616,5 +628,13 @@ describe("the rules a component's look and copy are held to", () => {
       rules(`// density: the pointer row is taller\nconst carouselSizes = { side: 38 };`),
     ).toEqual([]);
     expect(rules(`const cardHeights = { height: 40 };`)).toEqual([]);
+  });
+});
+
+describe("the demo sources the colour rule reads", () => {
+  test("a demo's data module is read too, not only its `.tsx` pages", () => {
+    const files = demoSources();
+    expect(files).toContain("apps/showcase/demos/tailwind.tsx");
+    expect(files).toContain("apps/showcase/demos/editor-sample.ts");
   });
 });

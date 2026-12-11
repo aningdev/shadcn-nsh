@@ -47,7 +47,7 @@ import apple from "shadcn-nsh/themes/apple";
 selectTheme(apple);
 ```
 
-NSH resolves imports straight from the module, with no `node_modules`. Components bundle their UI icons (`IconNode`-compatible with external `lucide` icons), and every icon prop also takes an icon set's image (`nsh-icon`). `selectTheme()` switches built-in themes at run time. For build-time Tailwind tokens such as `bg-surface` or `rounded-(--radius-md)` in your own views, install `theme.json` with the CLI below.
+NSH resolves imports straight from the module, with no `node_modules`. Components bundle their UI icons (`IconNode`-compatible with external `lucide` icons), and every icon prop also takes an icon set's image (`nsh-icon`). `selectTheme()` switches built-in themes at run time. For build-time Tailwind tokens such as `bg-secondary` or `rounded-(--radius-md)` in your own views, install `theme.json` with the CLI below.
 
 ### Option 2: Copy-into-app CLI
 
