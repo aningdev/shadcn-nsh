@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v0.19.0 — 2026-12-11
+
 ### Breaking
 
 - **`brand` is gone: an accent as ink is NSH's `primary`.** Every theme had a second accent key, `brand`, and in all of them it was the accent as a foreground — links, indicators, selected marks, a field's focus line — compiled to `var(--primary)` wherever the theme did not state one. NSH's own theme has one key for both: `primary` is the main action's fill _and_ the accent as ink, so the palette dropped a key and emits one fewer colour role per appearance (32 → 31 keys, 19 → 18 core). `colors.brand` is `colors.primary`, the `text-brand` / `bg-brand` / `border-brand` / `ring-brand` / `from-brand` classes are their `-primary` forms, `tints.brand` is `tints.primary`, a `{ tint: "brand" }` and a `focus: { color: "brand" }` state take `"primary"`, and a `theme.json` that still states `brand` ignores the line, so delete it. `Tone`'s `"accent"` is now `"primary"` for the same reason (the `accent` _colour_ is untouched, and so is `bg-accent`: that is the hover and highlight fill), and `feedback.press.accent` is `feedback.press.primary`. `tokens.chart` is gone too: `chart-1` … `chart-5` are always `var(--primary)`, `var(--info)`, `var(--success)`, `var(--warning)`, `var(--destructive)`, so a theme that drew its own five series (Apple's system colours, Material's tertiary, shadcn's, WinUI's, NSH Gallery's) now charts in its accent and status colours. What this buys: one emphasis ink everywhere, and a check that it is readable there — every theme's `primary` on `background`, `card` and `popover` now has to read at 4.5:1 as text and 3:1 as a mark (`bun run check:theme`). Apple's `systemBlue` is the one documented exception, kept as the platform draws it.
