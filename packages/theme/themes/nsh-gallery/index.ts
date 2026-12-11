@@ -6,6 +6,10 @@
 import { GLASS_EDGE } from "../../materials";
 import { defineTheme, type ThemeSpec } from "../../schema";
 
+/** Why the light lime may sit below text contrast when it is drawn as ink. */
+const LIME_ACCENT_INK =
+  "NSH Gallery lime (`#b4e04a`): the accent is a fill under dark ink; drawn as ink on the light page (links, the current page, a primary Badge) it stays below 4.5:1";
+
 export const baseSpec: ThemeSpec = {
   id: "nsh-gallery",
   label: "NSH Gallery",
@@ -28,8 +32,8 @@ export const baseSpec: ThemeSpec = {
       muted: "oklch(0.95222 0.00415 271.369)",
       foreground: "oklch(0.18636 0.01318 264.182)",
       "muted-foreground": "oklch(0.49859 0.01219 261.766)",
-      primary: "oklch(0.535 0.15368 133.676)",
-      "primary-foreground": "var(--background)",
+      primary: "oklch(0.84755 0.18012 124.318)",
+      "primary-foreground": "oklch(0.19339 0.0197 121.819)",
       secondary: "oklch(0.96724 0.00414 271.369)",
       accent: "oklch(0.93609 0.00346 247.86)",
       border: "oklch(0.84192 0.00298 264.54)",
@@ -48,7 +52,7 @@ export const baseSpec: ThemeSpec = {
       muted: "oklch(0.29661 0.01168 264.381)",
       foreground: "oklch(0.95193 0.00289 264.542)",
       "muted-foreground": "oklch(0.69819 0.01118 261.782)",
-      primary: "oklch(0.90469 0.16668 124.297)",
+      primary: "oklch(0.88837 0.16324 123.959)",
       "primary-foreground": "oklch(0.19339 0.0197 121.819)",
       secondary: "oklch(0.32935 0.01092 271.072)",
       accent: "oklch(0.32053 0.01145 264.401)",
@@ -64,7 +68,7 @@ export const baseSpec: ThemeSpec = {
     tintAlpha: { light: 0.1, dark: 0.16 },
     tints: {
       light: {
-        primary: "color-mix(in srgb, {primary} 16%, transparent)",
+        primary: "color-mix(in srgb, {primary} 22%, transparent)",
         warning: "color-mix(in srgb, {warning} 11%, transparent)",
       },
       dark: {
@@ -190,14 +194,14 @@ export const baseSpec: ThemeSpec = {
       background: "primary",
       foreground: "primary-foreground",
       shadow: "edgeAccent",
-      // The green role itself, with a light sheen at the top: buttons, checked choices and
-      // progress runs all read as the one green.
+      // The lime role itself, with a light sheen at the top: buttons, checked choices and
+      // progress runs all read as the one lime.
       light: {
-        gradient: "linear-gradient(180deg, oklch(0.569 0.15368 133.676) 0%, {primary} 100%)",
+        gradient: "linear-gradient(180deg, oklch(0.877 0.18012 124.318) 0%, {primary} 100%)",
         border: "color-mix(in srgb, {primary} 78%, oklch(0 0 0))",
       },
       dark: {
-        gradient: "linear-gradient(180deg, oklch(0.937 0.16668 124.297) 0%, {primary} 100%)",
+        gradient: "linear-gradient(180deg, oklch(0.918 0.16324 123.959) 0%, {primary} 100%)",
         border: "color-mix(in srgb, {primary} 45%, oklch(0 0 0))",
       },
     },
@@ -419,11 +423,11 @@ export const baseSpec: ThemeSpec = {
   },
   meta: {
     overview:
-      "NSH Gallery: graphite dark and paper light surfaces with a green (`#457f00`) primary in light and lime (`#c8f26d`) in dark, continuous squircle corners, ease-out timing motion, and layered surface finishes.",
+      "NSH Gallery: graphite dark and paper light surfaces with a lime primary (`#b4e04a` in light, `#c4ec6a` in dark) on dark ink, continuous squircle corners, ease-out timing motion, and layered surface finishes.",
     elevationNote:
       "Tactile layered elevation: inner top-edge highlights (`inset`), 1px hairline borders, contact + cast drop shadows (`card`, `overlay`, `modal`, `hint`), and translucent frosted glass (`glass`).",
     dos: [
-      "Preserve the green accent (`primary` / `primary-foreground`) for primary actions, active runs, and focus highlights.",
+      "Preserve the lime accent (`primary` / `primary-foreground`) for primary actions, active runs, and focus highlights.",
       "Use `inset` wells inside cards and `raised` surfaces for controls sitting on cards, paired with continuous squircle corners.",
       "Apply tactile press feedback (`feedback.press.scale: 0.97` eased by `motion.state`).",
     ],
@@ -431,6 +435,9 @@ export const baseSpec: ThemeSpec = {
       "Do not flatten shadows or remove inner highlights on `card`, `raised`, `inset`, or `tabs.indicator` surfaces.",
     ],
     contrastWaivers: [
+      { fg: "primary", bg: "background", source: LIME_ACCENT_INK },
+      { fg: "primary", bg: "card", source: LIME_ACCENT_INK },
+      { fg: "primary", bg: "popover", source: LIME_ACCENT_INK },
       {
         fg: "field.edge",
         bg: "background",

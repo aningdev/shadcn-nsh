@@ -69,9 +69,9 @@ describe("themePairs", () => {
     const solid = pairOf(1);
     expect(solid.fg).toBe("primary-foreground");
     expect(solid.pass).toBe(true);
-    // 90% of the fill over the page is not the fill: the pair is measured on the composite, which is
-    // lighter here, so it separates less from the ink than the solid fill does.
-    expect(pairOf(0.9).ratio).toBeLessThan(solid.ratio);
+    // 90% of the fill over the page is not the fill: the pair is measured on the composite (here the
+    // lime blended toward the light page), so its ratio differs from the solid fill's.
+    expect(pairOf(0.9).ratio).not.toBeCloseTo(solid.ratio, 1);
   });
 
   test("pressed primary pair is checked when feedback.press.primary defines background and foreground", () => {

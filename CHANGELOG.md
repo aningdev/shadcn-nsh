@@ -18,6 +18,10 @@
 
 - **Themes emit NSH's paired foregrounds and chart colours.** Every `theme.json` now carries the full key set NSH's own theme has, so nothing falls back to shadcn's neutral: `card-foreground`, `popover-foreground`, `secondary-foreground` and `accent-foreground` (`var(--foreground)` unless the theme states its own), a `destructive-foreground` / `info-foreground` / `success-foreground` / `warning-foreground` picked at compile time for WCAG AA against its fill, and `chart-1`…`chart-5` from `tokens.chart` (defaulting to brand, info, success, warning, destructive). `scrim`, `media` and `on-media` were already emitted. Themes never emit `sidebar-*`, and the new `bun run check:sidebar` fails on such a class or variable anywhere in the product or the apps.
 
+### Changed
+
+- **NSH Gallery takes a lime primary in both appearances.** Light `primary` is `#b4e04a` (was green `#457f00` under white ink) and dark is `#c4ec6a` (was `#c8f26d`); `primary-foreground` is dark ink in both. The light primary tint, the `surface("primary")` sheen and the prose follow. As ink on the light page (links, the current page, a primary Badge) the lime stays below 4.5:1, recorded as a contrast waiver.
+
 ### Fixed
 
 - **The Tailwind demo's info chip takes the ink the theme pairs with its fill.** `apps/showcase/demos/tailwind.tsx` wrote `text-white` on `bg-info` behind a `// color:` marker, because no theme named an ink for that fill; every theme emits `info-foreground` now, so the chip takes it: the page's own near-white on NSH Gallery's light fill and its dark ink on the dark one, where the white read at 2.35:1. Across the six themes the dark appearances go from 1.72–2.87:1 to 6.78–10.81:1, and the light ones stay at or above 4.99:1.

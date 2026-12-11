@@ -74,11 +74,11 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.90469,
-          0.16668,
-          124.297
+          0.88837,
+          0.16324,
+          123.959
         ],
-        "hex": "#c8f26d"
+        "hex": "#c4ec6a"
       }
     },
     "primary-foreground": {
@@ -294,11 +294,11 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.90469,
-          0.16668,
-          124.297
+          0.88837,
+          0.16324,
+          123.959
         ],
-        "hex": "#c8f26d"
+        "hex": "#c4ec6a"
       }
     },
     "chart-2": {

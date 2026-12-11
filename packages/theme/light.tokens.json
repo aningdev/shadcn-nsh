@@ -74,22 +74,22 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.53541,
-          0.15321,
-          133.831
+          0.84755,
+          0.18012,
+          124.318
         ],
-        "hex": "#457f00"
+        "hex": "#b4e04a"
       }
     },
     "primary-foreground": {
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.97399,
-          0.00397,
-          286.326
+          0.19339,
+          0.0197,
+          121.819
         ],
-        "hex": "#f6f6f9"
+        "hex": "#13160c"
       }
     },
     "secondary": {
@@ -294,11 +294,11 @@
       "$value": {
         "colorSpace": "oklch",
         "components": [
-          0.53541,
-          0.15321,
-          133.831
+          0.84755,
+          0.18012,
+          124.318
         ],
-        "hex": "#457f00"
+        "hex": "#b4e04a"
       }
     },
     "chart-2": {
