@@ -18,6 +18,10 @@
 
 - **Themes emit NSH's paired foregrounds and chart colours.** Every `theme.json` now carries the full key set NSH's own theme has, so nothing falls back to shadcn's neutral: `card-foreground`, `popover-foreground`, `secondary-foreground` and `accent-foreground` (`var(--foreground)` unless the theme states its own), a `destructive-foreground` / `info-foreground` / `success-foreground` / `warning-foreground` picked at compile time for WCAG AA against its fill, and `chart-1`…`chart-5` from `tokens.chart` (defaulting to brand, info, success, warning, destructive). `scrim`, `media` and `on-media` were already emitted. Themes never emit `sidebar-*`, and the new `bun run check:sidebar` fails on such a class or variable anywhere in the product or the apps.
 
+### Changed
+
+- **NSH Gallery takes a lime primary in both appearances.** Light `primary` is `#b4e04a` (was green `#457f00` under white ink) and dark is `#c4ec6a` (was `#c8f26d`); `primary-foreground` is dark ink in both. The light primary tint, the `surface("primary")` sheen and the prose follow. As ink on the light page (links, the current page, a primary Badge) the lime stays below 4.5:1, recorded as a contrast waiver.
+
 ### Fixed
 
 - **Materials blur on Android 12 and later.** `backdropAvailable()` said no for every Android, so `surface("overlay")`, `modal`, `hint`, `raised` and the decorative materials dropped `backdropFilter` and only raised their fill, even where NSH blurs. Android now counts as blurring from API 31 (Android 12), the level NSH needs for `backdropFilter`; below it, and in a headless run, the fill is raised as before. `backdropAvailable(os, version)` takes the API level as an optional second argument. (#882)
