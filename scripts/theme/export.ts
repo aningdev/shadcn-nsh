@@ -108,7 +108,7 @@ export function exportDtcgTokens(entry: AppTheme, mode: Mode): Record<string, un
     $type: "color",
     $description: `${entry.label} (${mode}) palette colors.`,
   };
-  const allColorKeys = [...Object.keys(entry.theme.cssVars[mode]), "scrim", "media", "on-media"];
+  const allColorKeys = [...Object.keys(entry.theme.cssVars[mode]), "scrim", "on-media"];
   for (const key of allColorKeys) {
     const raw = cssVars[key];
     if (!raw) continue;
@@ -239,7 +239,7 @@ export function exportDesignMd(entry: AppTheme): string {
   const sharedColorsYaml: Record<string, string> = {};
   const lightColorsYaml: Record<string, string> = {};
   const darkColorsYaml: Record<string, string> = {};
-  for (const key of ["scrim", "media", "on-media"] as const) {
+  for (const key of ["scrim", "on-media"] as const) {
     sharedColorsYaml[key] = rgbToHex(resolveColour(lightVars[key]!, lVars));
   }
   for (const key of Object.keys(entry.theme.cssVars.light)) {

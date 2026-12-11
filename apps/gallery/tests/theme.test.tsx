@@ -1,5 +1,7 @@
 import { expect, open, test } from "nsh/test";
 
+import { MEDIA_GROUND, MEDIA_INK } from "../../../packages/theme";
+
 const find = (texts: string[], prefix: string) =>
   texts.find((t) => t.startsWith(prefix))?.slice(prefix.length);
 
@@ -21,17 +23,17 @@ test("text and muted are stable color tokens", async () => {
   expect(find(app.texts(), "muted=")).toMatch(/^#[0-9a-f]{6,8}$/i);
 });
 
-test("ink on media is white in both appearances", async () => {
+test("the media ink constant is white in both appearances", async () => {
   const light = await open("./theme.fixture.tsx", { colorScheme: "light" });
   const dark = await open("./theme.fixture.tsx", { colorScheme: "dark" });
-  expect(find(light.texts(), "on-media=")).toBe("#ffffffff");
-  expect(find(dark.texts(), "on-media=")).toBe("#ffffffff");
+  expect(find(light.texts(), "on-media=")).toBe(MEDIA_INK);
+  expect(find(dark.texts(), "on-media=")).toBe(MEDIA_INK);
 });
 
-test("the ground under the ink on media is the same near-black in both appearances", async () => {
+test("the media ground constant is the same near-black in both appearances", async () => {
   const light = await open("./theme.fixture.tsx", { colorScheme: "light" });
   const dark = await open("./theme.fixture.tsx", { colorScheme: "dark" });
-  expect(find(light.texts(), "media=")).toBe("#10131aff");
-  expect(find(dark.texts(), "media=")).toBe("#10131aff");
+  expect(find(light.texts(), "media=")).toBe(MEDIA_GROUND);
+  expect(find(dark.texts(), "media=")).toBe(MEDIA_GROUND);
   expect(find(light.texts(), "media=")).not.toBe(find(light.texts(), "text="));
 });

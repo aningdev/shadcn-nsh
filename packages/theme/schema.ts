@@ -13,6 +13,7 @@
  */
 
 import { parseCssColorToRgba } from "./effects";
+import { MEDIA_INK } from "./media";
 import { mergeSpec } from "./merge-spec";
 import { expandParadigm, type ParadigmPatch, type ThemeParadigm } from "./paradigm";
 
@@ -55,8 +56,8 @@ export type CoreColorKey =
   | "warning"
   | "destructive";
 
-/** The 3 appearance-invariant color keys in `theme.json`. */
-export type FixedColorKey = "scrim" | "media" | "on-media";
+/** The appearance-invariant color keys a theme states in `theme.json`. */
+export type FixedColorKey = "scrim";
 
 /** Standard status tone keys. */
 export type ToneColorKey = "info" | "success" | "warning" | "destructive";
@@ -503,8 +504,6 @@ export interface TokensSpec {
   };
   readonly fixed: {
     readonly scrim: string;
-    readonly media: string;
-    readonly "on-media": string;
   };
   readonly light: CorePalette;
   readonly dark: CorePalette;
@@ -1139,8 +1138,7 @@ export function compileNshTheme(spec: ThemeSpec): NshThemeFile {
     "radius-lg": `${radius.container}px`,
     "radius-xl": `${radius.modal}px`,
     scrim: fixed.scrim,
-    media: fixed.media,
-    "on-media": fixed["on-media"],
+    "on-media": MEDIA_INK,
   };
   return {
     name: spec.label,

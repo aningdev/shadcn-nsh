@@ -358,17 +358,6 @@
         "hex": "#000000"
       }
     },
-    "media": {
-      "$value": {
-        "colorSpace": "oklch",
-        "components": [
-          0.1869,
-          0.0151,
-          266.766
-        ],
-        "hex": "#10131a"
-      }
-    },
     "on-media": {
       "$value": {
         "colorSpace": "oklch",

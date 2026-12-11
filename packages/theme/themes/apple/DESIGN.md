@@ -4,7 +4,6 @@ name: Apple
 description: "Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBackground`, `label`) with Retina 0.5px hairlines, continuous corners, and layered Liquid Glass: native regular/clear glass (prioritizing macOS 26+ NSGlassEffectView), iOS backdrop materials, saturate blur, specular hairlines, and a Liquid Glass refraction shader with a convex bezel, seven-tap dispersion and a 1.22-point rim light."
 colors:
   scrim: "#00000066"
-  media: "#10131a"
   on-media: "#ffffff"
   light:
     background: "#ffffff"

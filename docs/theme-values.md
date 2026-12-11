@@ -9,7 +9,7 @@
 
 ## 1 颜色角色（`theme.json`）
 
-`theme.json` 的 `cssVars`：31 个亮暗角色（18 个调色板键、4 个配对前景、4 个状态前景、5 个图表系列）与 3 个外观无关角色（`scrim`、`media`、`on-media`）。`primary` 既是主操作的填充，也是强调色的墨色（链接、指示条、选中标记）。
+`theme.json` 的 `cssVars`：31 个亮暗角色（18 个调色板键、4 个配对前景、4 个状态前景、5 个图表系列）与 2 个外观无关角色（`scrim` 由主题声明，`on-media` 是编译常量）。`primary` 既是主操作的填充，也是强调色的墨色（链接、指示条、选中标记）。
 
 | 角色 | 说明 | NSH Gallery | shadcn/ui | Apple | Material | WinUI |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -45,8 +45,7 @@
 | `chart-4` | 图表第 4 系列（缺省 `warning`） | `var(--warning)` | `var(--warning)` | `var(--warning)` | `var(--warning)` | `var(--warning)` |
 | `chart-5` | 图表第 5 系列（缺省 `destructive`） | `var(--destructive)` | `var(--destructive)` | `var(--destructive)` | `var(--destructive)` | `var(--destructive)` |
 | `scrim` | 模态与抽屉背后的遮罩 | `oklch(0 0 0 / 0.45)` | `oklch(0 0 0 / 0.5)` | `oklch(0 0 0 / 0.4)` | `oklch(0 0 0 / 0.32)` | `oklch(0 0 0 / 0.302)` |
-| `media` | 照片与媒体的底，不随外观翻转 | `oklch(0.1869 0.0151 266.766)` | `oklch(0.1869 0.0151 266.766)` | `oklch(0.1869 0.0151 266.766)` | `oklch(0.1869 0.0151 266.766)` | `oklch(0.1869 0.0151 266.766)` |
-| `on-media` | 媒体面上的浅色字，不随外观翻转 | `oklch(1 0 0)` | `oklch(1 0 0)` | `oklch(1 0 0)` | `oklch(1 0 0)` | `oklch(1 0 0)` |
+| `on-media` | 媒体面上的浅色字（固定常量，不随外观与主题变） | `oklch(1 0 0)` | `oklch(1 0 0)` | `oklch(1 0 0)` | `oklch(1 0 0)` | `oklch(1 0 0)` |
 
 ## 2 shape
 

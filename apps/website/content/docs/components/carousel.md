@@ -90,7 +90,7 @@ Carousel
       backgroundImage: `linear-gradient(to top, ${alpha(token("scrim"), 0.9)}, transparent)`,
     }}
   >
-    <Text style={{ color: colors.onMedia, fontWeight: "700" }}>{title}</Text>
+    <Text style={{ color: MEDIA_INK, fontWeight: "700" }}>{title}</Text>
   </View>
 </View>
 ```

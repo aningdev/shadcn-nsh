@@ -76,6 +76,7 @@ export type {
   ThemeParadigm,
 } from "./paradigm";
 export { expandParadigm, FOUNDATIONS, MATERIAL_SETS } from "./paradigm";
+export { MEDIA_GROUND, MEDIA_INK } from "./media";
 
 export {
   activeSpec,

@@ -1,4 +1,4 @@
-import { alpha, colors, rounded, tints, shape, font } from "@shadcn-nsh/theme";
+import { alpha, colors, MEDIA_INK, rounded, tints, shape, font } from "@shadcn-nsh/theme";
 // Text: the official gallery's Text scene (`references/nsh/examples/gallery/demos/TextDemo.tsx`):
 // spans and links, inline views, fonts and decorations, truncation, CJK, right-to-left and
 // alignment. `Text` is `nsh`'s primitive, kept as one; the cards, the like pill and the photo
@@ -211,7 +211,7 @@ function Fonts() {
           <ShadowPhoto
             photo="day"
             label="Drop shadow"
-            color={colors.onMedia}
+            color={MEDIA_INK}
             shadow="0 1px 8px rgba(5,25,45,0.75)" // color: a shadow, the light itself
           />
         </View>

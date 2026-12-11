@@ -25,7 +25,6 @@ const sampleTheme = (
       "radius-lg": "12px",
       "radius-xl": "16px",
       scrim: "oklch(0 0 0 / 0.45)",
-      media: "oklch(0.1 0 0)",
       "on-media": "oklch(0.98 0 0)",
       ...overrides.theme,
     },

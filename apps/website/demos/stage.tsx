@@ -6,6 +6,7 @@ import {
   alpha as tint,
   colors,
   control,
+  MEDIA_INK,
   rounded,
   shape,
   stroke,
@@ -335,7 +336,7 @@ export const ui = () => ({
   danger: colors.destructive,
   // The ink of content drawn over a photograph, a caption or a chart's tile: `on-media`, the one
   // text role the theme keeps out of the appearance (a carousel's caption, a chart's label).
-  onMedia: colors.onMedia,
+  onMedia: MEDIA_INK,
   card: { ...sectionSurface(), backgroundColor: colors.card },
   row: { ...sectionSurface(), backgroundColor: colors.card },
   // Upstream's `ui().inset` is a well's colors, not a well: no corners, so a demo that has its

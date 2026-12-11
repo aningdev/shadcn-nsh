@@ -110,6 +110,7 @@ export type { MaterialProps, NativeOs, PresetReadability, ResolvedGlassOptics } 
 export type { SurfaceShaderKind, Vec4 } from "./effects";
 
 export { defineTheme } from "./schema";
+export { MEDIA_GROUND, MEDIA_INK } from "./media";
 export { DECORATIVE_MATERIALS, GLASS_EDGE, presetReadability } from "./materials";
 
 export {

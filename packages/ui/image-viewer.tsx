@@ -15,7 +15,7 @@ import {
 } from "nsh";
 import { t } from "nsh/i18n";
 
-import { alpha, animate, colors, font, motion } from "../theme";
+import { alpha, animate, font, MEDIA_GROUND, MEDIA_INK, motion } from "../theme";
 import { IconButton } from "./button";
 import { Dialog, DialogContent, dialogPage, type DialogContentProps } from "./dialog";
 import { Icon, X } from "./lib/icons";
@@ -245,7 +245,7 @@ export function ImageViewer(props: ImageViewerProps) {
               )}
               style={look.close().rest}
             >
-              <Icon icon={X} size={16} tint={colors.onMedia} />
+              <Icon icon={X} size={16} tint={MEDIA_INK} />
             </IconButton>
           </View>
         </View>
@@ -260,23 +260,23 @@ export function ImageViewer(props: ImageViewerProps) {
 interface ImageViewerLook {
   /** The dialog itself: a page with no ground of its own (the ground is `ground()`). */
   page(): { class: string; rest: ViewStyle | undefined };
-  /** The ground the image sits on: the theme's `media` ground, filling the window. */
+  /** The ground the image sits on: the fixed `MEDIA_GROUND`, filling the window. */
   ground(): { class: string; rest: ViewStyle | undefined };
   /** The caption's strip along the bottom, under the safe area, over a scrim of its own. */
   caption(): { class: string; rest: ViewStyle | undefined };
-  /** The caption's type: `on-media` ink, centered, in the theme's `body` role. */
+  /** The caption's type: the fixed `MEDIA_INK`, centered, in the theme's `body` role. */
   captionText(): { class: string; rest: TextStyle | undefined };
   /** The close button's place: the top end, under the safe area. */
   closeCorner(): ViewStyle;
-  /** The close button's chip: a soft `on-media` wash. */
+  /** The close button's chip: a soft `MEDIA_INK` wash. */
   close(): { class: string; rest: ViewStyle | undefined };
   /** The close button's chip under the pointer. */
   closeHover(): ViewStyle;
 }
 
 /**
- * An image viewer's look: the dialog as a page on the theme's `media` ground, which is dark in
- * either appearance, with the ink `on-media` on it; the caption and the close chip carry a wash of
+ * An image viewer's look: the dialog as a page on the fixed `MEDIA_GROUND`, which is dark in
+ * either appearance, with the ink `MEDIA_INK` on it; the caption and the close chip carry a wash of
  * that ink so they read over any photograph. The ground's fill, the caption's scrim and ink and
  * the chip's wash are classes (so an app's `class` per part restyles them); the placement, the
  * type's size and the wash under the pointer stay in the style.
@@ -291,7 +291,7 @@ const imageViewerLook: ImageViewerLook = {
       flex: 1,
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: colors.media,
+      backgroundColor: MEDIA_GROUND,
     }),
   caption: () =>
     lookClasses({
@@ -310,15 +310,15 @@ const imageViewerLook: ImageViewerLook = {
       fontSize: font.size("body"),
       lineHeight: font.lineHeight("body"),
       textAlign: "center",
-      color: colors.onMedia,
+      color: MEDIA_INK,
     }),
   closeCorner: () => ({
     position: "absolute",
     top: safeArea().top + 12,
     end: safeArea().right + 12,
   }),
-  close: () => lookClasses({ borderRadius: 999, backgroundColor: alpha(colors.onMedia, 0.16) }),
-  closeHover: () => ({ backgroundColor: alpha(colors.onMedia, 0.28) }),
+  close: () => lookClasses({ borderRadius: 999, backgroundColor: alpha(MEDIA_INK, 0.16) }),
+  closeHover: () => ({ backgroundColor: alpha(MEDIA_INK, 0.28) }),
 };
 
 /** The deepest zoom, and where a double tap zooms in to. */

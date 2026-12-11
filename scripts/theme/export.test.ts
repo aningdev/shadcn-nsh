@@ -68,6 +68,7 @@ describe("exportDtcgTokens", () => {
       expect(palette.has("primary")).toBe(true);
       expect(palette.has("scrim")).toBe(true);
       expect(palette.has("on-media")).toBe(true);
+      expect(palette.has("media")).toBe(false);
     });
 
     test(`${entry.id}: light and dark differ in the palette but not the geometry`, () => {

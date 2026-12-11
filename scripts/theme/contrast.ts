@@ -57,7 +57,6 @@ const roles: [string, string, number, string][] = [
   ["primary", "background", TEXT, "the emphasis ink on the page"],
   ["primary", "card", TEXT, "the emphasis ink on a card"],
   ["primary", "popover", TEXT, "the emphasis ink on a popover"],
-  ["on-media", "media", TEXT, "a text role on its surface"],
   ["ring", "background", NON_TEXT, "the focus ring on the page"],
   ["ring", "card", NON_TEXT, "the focus ring on a card"],
   ["ring", "popover", NON_TEXT, "the focus ring on a popover"],

@@ -4,7 +4,6 @@ name: Material
 description: "Material 3 Expressive (`material-web` / Compose M3) with tonal surface containers, state-layer overlays, M3 easing curves, and spatial vs. effects springs (`snappy`, `smooth`, `bouncy`)."
 colors:
   scrim: "#00000052"
-  media: "#10131a"
   on-media: "#ffffff"
   light:
     background: "#fef7ff"

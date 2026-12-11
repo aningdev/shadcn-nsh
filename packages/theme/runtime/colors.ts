@@ -58,8 +58,6 @@ export interface Palette {
   destructive: string;
   destructiveForeground: string;
   scrim: string;
-  media: string;
-  onMedia: string;
 }
 
 /** Palette role. NSH's default `Tokens` omits several of these until a `theme.json` adds them. */
@@ -97,8 +95,6 @@ const COLOR_TOKENS = {
   destructive: "destructive",
   destructiveForeground: "destructive-foreground",
   scrim: "scrim",
-  media: "media",
-  onMedia: "on-media",
 } as unknown as Record<ColorRole, keyof Tokens>;
 
 /**
@@ -266,8 +262,6 @@ const THEME_COLOR_TOKENS = new Set<string>([
   "destructive",
   "destructive-foreground",
   "scrim",
-  "media",
-  "on-media",
 ]);
 
 /** Resolve any `ColorExpr` (or mode-wrapped color) to a CSS color string, or `null` for `"none"`. */

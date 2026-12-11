@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Breaking
+
+- **`media` and `on-media` are constants, not theme tokens.** `MEDIA_GROUND` (`oklch(0.1869 0.0151 266.766)`) and `MEDIA_INK` (`oklch(1 0 0)`) replace the theme's `media` / `on-media` values. `theme.json` no longer carries `media`; it still carries `on-media` as `MEDIA_INK`, because `text-on-media` is a public class (`Plot`'s labels over a dark cell). `colors.media` and `colors.onMedia` are gone: components and apps read `MEDIA_GROUND` / `MEDIA_INK` from `@shadcn-nsh/theme`. A theme that still states `media` or `on-media` in `tokens.fixed` ignores the line; delete it.
+
 ## v0.19.0 — 2026-12-11
 
 ### Breaking
