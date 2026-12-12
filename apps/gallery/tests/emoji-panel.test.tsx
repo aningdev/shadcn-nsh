@@ -23,6 +23,12 @@ test("the tabs follow the group the grid is scrolled to", async () => {
   await app.waitUntil(() => app.accessibility("label:Smileys & emotion")?.selected === true);
   expect(app.accessibility("label:Smileys & emotion")?.selected).toBe(true);
   expect(app.accessibility("label:Animals & nature")?.selected).toBe(false);
+
+  // A far group: the tab jumps there instead of animating through every row between them.
+  await app.press("label:Flags");
+  await app.waitUntil(() => app.accessibility("label:Flags")?.selected === true);
+  expect(app.accessibility("label:Flags")?.selected).toBe(true);
+  expect(app.accessibility("label:Smileys & emotion")?.selected).toBe(false);
 });
 
 // The tabs read `groups` where they draw them (keyed by id), so a `recent` list that arrives after
