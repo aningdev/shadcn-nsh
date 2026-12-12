@@ -47,10 +47,6 @@ const roles: [string, string, number, string][] = [
   ["popover-foreground", "popover", TEXT, "a paired ink on its surface"],
   ["secondary-foreground", "secondary", TEXT, "a paired ink on its surface"],
   ["accent-foreground", "accent", TEXT, "a paired ink on its surface"],
-  ["destructive-foreground", "destructive", TEXT, "a status ink on its fill"],
-  ["info-foreground", "info", TEXT, "a status ink on its fill"],
-  ["success-foreground", "success", TEXT, "a status ink on its fill"],
-  ["warning-foreground", "warning", TEXT, "a status ink on its fill"],
   // `primary` is the one emphasis key: a fill, and the ink for links, indicators and selected
   // marks. As ink it has to read as text on every ground a component lays it on; the mark floor
   // (3:1, WCAG 1.4.11) is the same check one step down, so it needs no rows of its own.

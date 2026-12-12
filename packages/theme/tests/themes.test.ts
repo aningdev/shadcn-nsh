@@ -34,8 +34,8 @@ const TYPE_ROLES: readonly TypeRole[] = [
   "display",
 ];
 
-/** The 31 per-appearance keys every theme emits (`docs/theme.md`). */
-const APPEARANCE_KEY_COUNT = 31;
+/** The 27 per-appearance keys every theme emits (`docs/theme.md`). */
+const APPEARANCE_KEY_COUNT = 27;
 
 const REMOVED_COLOR_PREFIXES = ["sidebar-"];
 

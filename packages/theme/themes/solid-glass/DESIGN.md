@@ -27,10 +27,6 @@ colors:
     popover-foreground: "#0d0d0d"
     secondary-foreground: "#0d0d0d"
     accent-foreground: "#0d0d0d"
-    destructive-foreground: "#ffffff"
-    info-foreground: "#ffffff"
-    success-foreground: "#0d0d0d"
-    warning-foreground: "#0d0d0d"
     chart-1: "#161616"
     chart-2: "#0078cc"
     chart-3: "#0a924b"
@@ -59,10 +55,6 @@ colors:
     popover-foreground: "#fafafa"
     secondary-foreground: "#fafafa"
     accent-foreground: "#fafafa"
-    destructive-foreground: "#0d0d0d"
-    info-foreground: "#0d0d0d"
-    success-foreground: "#0d0d0d"
-    warning-foreground: "#0d0d0d"
     chart-1: "#ebebeb"
     chart-2: "#449df0"
     chart-3: "#4ac777"
@@ -228,10 +220,6 @@ Solid Glass (`deeplethe/solid-glass`, MIT): cross-platform Liquid Glass (`glass`
 - **`popover-foreground`**: light `#0d0d0d`, dark `#fafafa`
 - **`secondary-foreground`**: light `#0d0d0d`, dark `#fafafa`
 - **`accent-foreground`**: light `#0d0d0d`, dark `#fafafa`
-- **`destructive-foreground`**: light `#ffffff`, dark `#0d0d0d`
-- **`info-foreground`**: light `#ffffff`, dark `#0d0d0d`
-- **`success-foreground`**: light `#0d0d0d`, dark `#0d0d0d`
-- **`warning-foreground`**: light `#0d0d0d`, dark `#0d0d0d`
 - **`chart-1`**: light `#161616`, dark `#ebebeb`
 - **`chart-2`**: light `#0078cc`, dark `#449df0`
 - **`chart-3`**: light `#0a924b`, dark `#4ac777`

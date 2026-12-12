@@ -27,10 +27,6 @@ colors:
     popover-foreground: "#101319"
     secondary-foreground: "#101319"
     accent-foreground: "#101319"
-    destructive-foreground: "#ffffff"
-    info-foreground: "#f6f6f9"
-    success-foreground: "#000000"
-    warning-foreground: "#000000"
     chart-1: "#b4e04a"
     chart-2: "#3d63d1"
     chart-3: "#138a5a"
@@ -59,10 +55,6 @@ colors:
     popover-foreground: "#eeeff1"
     secondary-foreground: "#eeeff1"
     accent-foreground: "#eeeff1"
-    destructive-foreground: "#16191f"
-    info-foreground: "#16191f"
-    success-foreground: "#16191f"
-    warning-foreground: "#16191f"
     chart-1: "#c4ec6a"
     chart-2: "#7ea8ff"
     chart-3: "#45d49a"
@@ -228,10 +220,6 @@ NSH Gallery: graphite dark and paper light surfaces with a lime primary (`#b4e04
 - **`popover-foreground`**: light `#101319`, dark `#eeeff1`
 - **`secondary-foreground`**: light `#101319`, dark `#eeeff1`
 - **`accent-foreground`**: light `#101319`, dark `#eeeff1`
-- **`destructive-foreground`**: light `#ffffff`, dark `#16191f`
-- **`info-foreground`**: light `#f6f6f9`, dark `#16191f`
-- **`success-foreground`**: light `#000000`, dark `#16191f`
-- **`warning-foreground`**: light `#000000`, dark `#16191f`
 - **`chart-1`**: light `#b4e04a`, dark `#c4ec6a`
 - **`chart-2`**: light `#3d63d1`, dark `#7ea8ff`
 - **`chart-3`**: light `#138a5a`, dark `#45d49a`

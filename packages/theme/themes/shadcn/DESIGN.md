@@ -27,10 +27,6 @@ colors:
     popover-foreground: "#0a0a0a"
     secondary-foreground: "#0a0a0a"
     accent-foreground: "#0a0a0a"
-    destructive-foreground: "#ffffff"
-    info-foreground: "#ffffff"
-    success-foreground: "#ffffff"
-    warning-foreground: "#ffffff"
     chart-1: "#171717"
     chart-2: "#155dfc"
     chart-3: "#007a55"
@@ -59,10 +55,6 @@ colors:
     popover-foreground: "#fafafa"
     secondary-foreground: "#fafafa"
     accent-foreground: "#fafafa"
-    destructive-foreground: "#0a0a0a"
-    info-foreground: "#0a0a0a"
-    success-foreground: "#0a0a0a"
-    warning-foreground: "#0a0a0a"
     chart-1: "#e5e5e5"
     chart-2: "#51a2ff"
     chart-3: "#00d492"
@@ -228,10 +220,6 @@ shadcn/ui's neutral palette paired with flat surfaces (`press.scale: 1`) and Tai
 - **`popover-foreground`**: light `#0a0a0a`, dark `#fafafa`
 - **`secondary-foreground`**: light `#0a0a0a`, dark `#fafafa`
 - **`accent-foreground`**: light `#0a0a0a`, dark `#fafafa`
-- **`destructive-foreground`**: light `#ffffff`, dark `#0a0a0a`
-- **`info-foreground`**: light `#ffffff`, dark `#0a0a0a`
-- **`success-foreground`**: light `#ffffff`, dark `#0a0a0a`
-- **`warning-foreground`**: light `#ffffff`, dark `#0a0a0a`
 - **`chart-1`**: light `#171717`, dark `#e5e5e5`
 - **`chart-2`**: light `#155dfc`, dark `#51a2ff`
 - **`chart-3`**: light `#007a55`, dark `#00d492`

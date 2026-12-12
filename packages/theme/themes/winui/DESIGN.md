@@ -27,10 +27,6 @@ colors:
     popover-foreground: "#1a1a1a"
     secondary-foreground: "#1a1a1a"
     accent-foreground: "#1a1a1a"
-    destructive-foreground: "#f3f3f3"
-    info-foreground: "#f3f3f3"
-    success-foreground: "#f3f3f3"
-    warning-foreground: "#f3f3f3"
     chart-1: "#005fb8"
     chart-2: "#005fb8"
     chart-3: "#0f7b0f"
@@ -59,10 +55,6 @@ colors:
     popover-foreground: "#ffffff"
     secondary-foreground: "#ffffff"
     accent-foreground: "#ffffff"
-    destructive-foreground: "#202020"
-    info-foreground: "#202020"
-    success-foreground: "#202020"
-    warning-foreground: "#202020"
     chart-1: "#60cdff"
     chart-2: "#60cdff"
     chart-3: "#6ccb5f"
@@ -228,10 +220,6 @@ Windows 11 WinUI 3: crisp 4px control corners, bevel elevation strokes, layered 
 - **`popover-foreground`**: light `#1a1a1a`, dark `#ffffff`
 - **`secondary-foreground`**: light `#1a1a1a`, dark `#ffffff`
 - **`accent-foreground`**: light `#1a1a1a`, dark `#ffffff`
-- **`destructive-foreground`**: light `#f3f3f3`, dark `#202020`
-- **`info-foreground`**: light `#f3f3f3`, dark `#202020`
-- **`success-foreground`**: light `#f3f3f3`, dark `#202020`
-- **`warning-foreground`**: light `#f3f3f3`, dark `#202020`
 - **`chart-1`**: light `#005fb8`, dark `#60cdff`
 - **`chart-2`**: light `#005fb8`, dark `#60cdff`
 - **`chart-3`**: light `#0f7b0f`, dark `#6ccb5f`
