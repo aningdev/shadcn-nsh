@@ -123,7 +123,7 @@ export function Legend(props: {
           }}
         />
       </If>
-      <Text class="text-muted-foreground" style={{ fontSize: 13 }}>
+      <Text class="text-muted-foreground" style={{ fontSize: font.size("body") }}>
         {props.label}
         <If when={props.value}>
           <Text class="text-foreground" style={{ fontVariant: ["tabular-nums"] }}>
@@ -245,8 +245,7 @@ export const plotWash = (color: string, top = 0.18): ViewStyle => ({
 /** The values on the axes (a `PlotAxis`'s `labelStyle`): small, monospaced,
  * tabular and quiet, so the marks lead. */
 export const plotAxisText = (): TextStyle => ({
-  // No type role has this size: an axis value's 10.5.
-  fontSize: 10.5,
+  fontSize: font.size("micro"),
   fontFamily: font.mono,
   color: colors.mutedForeground,
   fontVariant: ["tabular-nums"],
@@ -270,8 +269,7 @@ export const plotTooltip = (): ViewStyle => {
 
 /** A tooltip's title over its values: a small, monospaced, muted label. */
 export const plotTooltipTitle = (): TextStyle => ({
-  // No type role has this size: a tooltip title's 10, tracked out.
-  fontSize: 10,
+  fontSize: font.size("micro"),
   fontFamily: font.mono,
   letterSpacing: 0.8,
   color: colors.mutedForeground,

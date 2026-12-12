@@ -326,6 +326,21 @@
       ]
     },
     {
+      "name": "typography",
+      "type": "registry:lib",
+      "title": "Type roles as classes",
+      "description": "A type role's size, line height, tracking and weight as one class string (`typeClass`), read from the active theme, so a part never writes `text-sm` or `font-semibold`.",
+      "dependencies": [],
+      "registryDependencies": ["theme", "look"],
+      "files": [
+        {
+          "path": "packages/ui/lib/typography.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/typography.ts"
+        }
+      ]
+    },
+    {
       "name": "measure",
       "type": "registry:lib",
       "title": "Measured geometry",
@@ -1060,7 +1075,8 @@
         "theme",
         "utils",
         "look",
-        "surface"
+        "surface",
+        "typography"
       ],
       "files": [
         {
@@ -1090,7 +1106,8 @@
         "state",
         "theme",
         "utils",
-        "look"
+        "look",
+        "typography"
       ],
       "files": [
         {
@@ -1249,7 +1266,16 @@
       "type": "registry:ui",
       "title": "Pagination",
       "description": "A pager of page numbers and chevron arrows.",
-      "registryDependencies": ["feedback", "icons", "motion", "state", "theme", "utils", "look"],
+      "registryDependencies": [
+        "feedback",
+        "icons",
+        "motion",
+        "state",
+        "theme",
+        "utils",
+        "look",
+        "typography"
+      ],
       "files": [
         {
           "path": "packages/ui/pagination.tsx",
@@ -1356,7 +1382,7 @@
       "type": "registry:ui",
       "title": "Table",
       "description": "A composition table wearing the shared table look.",
-      "registryDependencies": ["motion", "table-look", "utils", "look"],
+      "registryDependencies": ["motion", "table-look", "utils", "look", "typography"],
       "files": [
         {
           "path": "packages/ui/table.tsx",
@@ -1403,7 +1429,8 @@
         "sizes",
         "state",
         "theme",
-        "look"
+        "look",
+        "typography"
       ],
       "files": [
         {
@@ -1510,7 +1537,8 @@
         "popup",
         "theme",
         "tooltip",
-        "look"
+        "look",
+        "typography"
       ],
       "files": [
         {

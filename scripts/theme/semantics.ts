@@ -572,6 +572,7 @@ const DESCRIPTIONS: Record<string, string> = {
 };
 
 const NOUNS: Record<string, string> = {
+  micro: "最小号说明（计数、轴标签）",
   caption: "小号说明",
   detail: "分组标题",
   body: "正文",

@@ -84,12 +84,11 @@ function statusDot(tint: string | undefined): ViewStyle {
   };
 }
 
-/** The word: 12 points, medium when a tone tints it, else the body's weight. The ink is the row's
- * class. */
+/** The word: the detail role, medium when a tone tints it, else the body's weight. The ink is the
+ * row's class. */
 function statusLabel(tint: string | undefined): TextStyle {
   return {
-    // No type role has this size: a status's 12 in both tiers.
-    fontSize: 12,
+    fontSize: font.size("detail"),
     fontWeight: tint ? font.weight("label") : font.weight("body"),
     numberOfLines: 1,
   };

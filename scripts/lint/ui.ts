@@ -107,6 +107,10 @@ const UI_ADVICE: Record<ReturnType<typeof uiRuleViolations>[number]["rule"], str
     "read `motion.*` through `motionClass(...)` and the press through `feedback.press` / `pressSink` / `pressedClass`, or an arbitrary value carrying a theme value (`duration-[120ms]`)",
   "font-literal":
     "read `font.mono` / `font.sans` from the theme entry, or a `font-mono` / `font-sans` class, or mark the line `// font: <why>`",
+  "font-size":
+    "read a type role (`font.size(role)` / `typeClass(role)`), or mark the line `// font: <why>`",
+  "font-weight":
+    "read a role's weight (`font.weight(role)` / `weightClass(...)`), or mark the line `// font: <why>`",
   "class-merge": "append with `joinClass(own, props.class)` so the caller's class comes last",
   "radius-class":
     "name the theme's tier (`rounded-(--radius-md)`), keep `rounded-full` / `rounded-[Npx]`, or mark the line `// radius: <why>`",
@@ -188,7 +192,8 @@ function runUiRules(): string[] {
       "ui rules: OK — no theme preset or name in a component, colours in components, demos and " +
         "the theme reader from theme roles or marked `// color:`, no state colour, disabled fade, " +
         "focus ring or motion written as a fixed class in a component or a demo, fonts from " +
-        "`font.sans` / `font.mono`, class radii from the theme's tiers, classes joined with " +
+        "`font.sans` / `font.mono`, text sizes and weights from a type role, class radii from the " +
+        "theme's tiers, classes joined with " +
         "`joinClass`, fixed widths capped by their container or marked `// fixed:`, props read in " +
         "place, imports inside their layer, every export documented, every look private or on the " +
         "allowlist, elements drawn with `If` / `Each` and a platform's own props, theme values read " +

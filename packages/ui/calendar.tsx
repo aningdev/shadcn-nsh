@@ -31,7 +31,7 @@ import {
 } from "./lib/calendar-look";
 import { disabledClass } from "./lib/feedback";
 import { ChevronRight, Icon } from "./lib/icons";
-import { joinClass, lookClasses } from "./lib/look";
+import { joinClass, lookClasses, weightClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { controlSize } from "./lib/sizes";
 import { baseChange, type ChangeDetails } from "./lib/state";
@@ -391,7 +391,7 @@ function Day(props: { item: CalendarEntry; firstDayOfWeek?: number }) {
   };
   const textClass = () =>
     // A range's middle days are selected too but sit on the band, not `primary`: they keep their own ink.
-    `${props.item.today ? today().ink : own()} font-normal group-aria-selected:text-primary-foreground group-data-range-middle:${props.item.today ? today().ink : own()} group-disabled:text-muted-foreground`;
+    `${props.item.today ? today().ink : own()} ${weightClass(font.weight("body"))} group-aria-selected:text-primary-foreground group-data-range-middle:${props.item.today ? today().ink : own()} group-disabled:text-muted-foreground`;
   // The band's corners and the cover's are classes, so a state class or the app's own can win; the
   // curve stays the theme's view setting. The day's square keeps its corner in style: a continuous
   // curve reads a radius given by a class a little differently and redraws the disc's outline.

@@ -108,20 +108,27 @@ const richEditorClasses: RichEditorClasses = {
   tableDropIndicator: "bg-primary",
   nodes: {
     paragraph: "leading-relaxed",
+    // font: a document's heading is content, not the UI's type.
     "heading[level=1]": "text-3xl font-bold tracking-tight",
+    // font: a document's heading is content, not the UI's type.
     "heading[level=2]": "text-2xl font-semibold tracking-tight",
+    // font: a document's heading is content, not the UI's type.
     "heading[level=3]": "text-xl font-semibold",
     blockquote: "border-l-4 border-line pl-4 text-muted-foreground italic",
+    // font: a document's code is content, not the UI's type.
     codeBlock: "font-mono text-sm bg-muted rounded-(--radius-md) px-4 py-3",
     bulletList: "gap-1.5 pl-6",
     orderedList: "gap-1.5 pl-6",
     taskList: "gap-1.5",
     horizontalRule: `${hairlineSize(stroke.hairline)} bg-line my-3`,
+    // font: a document's table head is content, not the UI's type.
     tableHeader: "font-semibold",
   },
   marks: {
+    // font: a document's bold is content, not the UI's type.
     bold: "font-bold",
     italic: "italic",
+    // font: a document's code is content, not the UI's type.
     code: "font-mono text-sm bg-muted rounded-(--radius-md) px-1",
     link: "text-primary underline",
     strike: "line-through",

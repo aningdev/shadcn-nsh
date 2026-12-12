@@ -23,6 +23,7 @@ import { motionClass } from "./lib/motion";
 import { itemRadius, itemSpacing, listPadding, popupSurface, rowVerticalPad } from "./lib/popup";
 import { controlSize } from "./lib/sizes";
 import { baseChange, type ChangeDetails } from "./lib/state";
+import { typeClass } from "./lib/typography";
 
 /** Every prop of `nsh/base` Command, its row choice in the standard's form. */
 export type CommandProps = Omit<BaseCommandProps, "onSelect"> & {
@@ -71,14 +72,13 @@ export function CommandHeading(props: {
   style?: StyleProp<TextStyle>;
 }) {
   return (
-    // Small capitals: an 11-point header, tracked out a little to read as a label.
+    // Small capitals: a caption header, tracked out a little to read as a label.
     <Text
       class={joinClass("text-muted-foreground", props.class)}
       classList={props.classList}
       style={[
         {
-          // No type role has this size: a group's heading is 11 on every screen, tracked out.
-          fontSize: 11,
+          fontSize: font.size("caption"),
           fontWeight: font.weight("title"),
           letterSpacing: 0.6,
         },
@@ -169,8 +169,7 @@ export function CommandEmpty(props: {
         {
           paddingVertical: 24,
           textAlign: "center",
-          // No type role has this size: an empty note's 13 in both tiers.
-          fontSize: 13,
+          fontSize: font.size("body"),
         },
         props.style ?? null,
       ]}
@@ -282,13 +281,12 @@ const commandClasses = {
    */
   searchBar: `flex-row flex-nowrap items-center gap-2 ${strokeWidthClass("bottom", stroke.hairline)} border-line ${terminal ? "" : "px-3"}`,
   /**
-   * The search field: shadcn/ui's `h-11` and `text-sm` with a pointer (44 and 14), NSH Gallery's
-   * taller 48 and 16 on a touch screen.
-   *
-   * density: 44/48 with 14/16 text; no `metrics.height` step is 44/48 and no type role is 14/16
-   * (`label` is 14/15).
+   * The search field: shadcn/ui's `h-11` with a pointer (44) and NSH Gallery's taller `h-12` (48)
+   * on a touch screen; its text is the `label` role, 14 with a pointer and 15 on touch.
    */
-  search: `min-w-0 flex-1 ${terminal ? "px-2 " : ""}${desktop ? "h-11 text-sm" : "h-12 text-base"} text-popover-foreground placeholder:text-muted-foreground`,
+  get search(): string {
+    return `min-w-0 flex-1 ${terminal ? "px-2 " : ""}${desktop ? "h-11" : "h-12"} ${typeClass("label", "body")} text-popover-foreground placeholder:text-muted-foreground`;
+  },
   /** A section's header: its sides are the group's padding. */
   group: "pt-2.5 pb-1",
   /** Between two sections: its sides are the separator's margin. */

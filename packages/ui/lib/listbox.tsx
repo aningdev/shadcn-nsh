@@ -234,7 +234,10 @@ export function OptionRow(props: {
       {props.lead}
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text
-          class="group-selected:font-semibold font-normal"
+          class={joinClass(
+            weightClass(font.weight("title"), "group-selected"),
+            weightClass(font.weight("body")),
+          )}
           style={{ numberOfLines: 1, fontSize: font.size("body") }}
         >
           {props.item.title}
@@ -279,8 +282,7 @@ export function ListboxHeader(props: { group: SelectGroup }) {
     <Text
       class={joinClass("text-muted-foreground", weightClass(font.weight("title")))}
       style={{
-        // No type role has this size: a group's heading is 12 in both tiers.
-        fontSize: 12,
+        fontSize: font.size("detail"),
         paddingHorizontal: itemSpacing.pad,
         paddingTop: 8,
         paddingBottom: 4,
@@ -299,8 +301,7 @@ export function ListboxEmpty(props: { label: string }) {
       style={{
         paddingVertical: 20,
         textAlign: "center",
-        // No type role has this size: a list's empty note is 14 in both tiers.
-        fontSize: 14,
+        fontSize: font.size("label"),
       }}
     >
       {props.label}

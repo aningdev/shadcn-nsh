@@ -9,11 +9,11 @@ import {
   type OtpInputRef,
 } from "nsh/base";
 
-import { colors, control, terminal, type Tone, toneColor, toneTint } from "../theme";
+import { colors, control, font, terminal, type Tone, toneColor, toneTint } from "../theme";
 import { wellEdgeClasses, fieldCornerClass, fieldDrawn, fieldEdgeClass } from "./lib/field-edge";
 import { fieldDisabledClass, insetShade } from "./lib/field-look";
 import { controlAccessibilityState, joinFieldState, useFieldControl } from "./lib/field-state";
-import { joinClass, lookClasses } from "./lib/look";
+import { joinClass, lookClasses, weightClass } from "./lib/look";
 import { createRejectShake } from "./lib/motion";
 import { type Live, pointer, read } from "./lib/utils";
 
@@ -117,11 +117,11 @@ export function OtpInput(props: OtpInputProps) {
  * together (`shrink min-w-0`) where the code is wider than the room it has, a narrow phone's card.
  *
  * density: NSH Gallery's cells, the digit at 18 with a pointer and 20 on touch; no `metrics.height`
- * step is 44/52 and no type role is 18/20.
+ * step is 44/52 and no type role is 18/20, so the digit is sized to its cell.
  */
 export const otpCells = pointer
-  ? "w-9 h-11 text-lg shrink min-w-0"
-  : "w-11 h-13 text-xl shrink min-w-0";
+  ? "w-9 h-11 text-lg shrink min-w-0" // font: a code's digit is sized to its cell.
+  : "w-11 h-13 text-xl shrink min-w-0"; // font: a code's digit is sized to its cell.
 
 // Private helpers & looks
 
@@ -167,7 +167,7 @@ function otpCellLook(o?: OtpCellOptions) {
       const face = lookClasses({ backgroundColor: control("field").face }).class;
       if (read(o?.invalid)) {
         const drawn = fieldDrawn(control("field"));
-        return `${cells} items-center justify-center ${fieldCornerClass(drawn)} font-semibold text-foreground ${face} ${fieldEdgeClass(drawn)} ${wellEdgeClasses({ rest: "border-destructive", invalid: true })} ${fieldDisabledClass()}`;
+        return `${cells} items-center justify-center ${fieldCornerClass(drawn)} ${weightClass(font.weight("title"))} text-foreground ${face} ${fieldEdgeClass(drawn)} ${wellEdgeClasses({ rest: "border-destructive", invalid: true })} ${fieldDisabledClass()}`;
       }
       const field = fieldDrawn(control("field"));
       // A line under a cell whose sides are drawn would meet them in another color, which breaks
@@ -182,7 +182,7 @@ function otpCellLook(o?: OtpCellOptions) {
       const tinted = tone
         ? `${lookClasses({ backgroundColor: toneTint(tone) }).class} ${lookClasses({ borderColor: toneColor(tone) }).class}`
         : "";
-      return `${cells} items-center justify-center ${fieldCornerClass(field)} font-semibold text-foreground ${face} ${fieldEdgeClass(field)} border-line data-filled:border-input ${filledFocus} ${tinted} ${fieldDisabledClass()} ${wellEdgeClasses({ rest: "", focus: "focus" })}`;
+      return `${cells} items-center justify-center ${fieldCornerClass(field)} ${weightClass(font.weight("title"))} text-foreground ${face} ${fieldEdgeClass(field)} border-line data-filled:border-input ${filledFocus} ${tinted} ${fieldDisabledClass()} ${wellEdgeClasses({ rest: "", focus: "focus" })}`;
     },
     /** The shade the theme lays on the ground: a shadow, which stays style. */
     get cellStyle(): ViewStyle {
@@ -215,5 +215,5 @@ const fit = terminal ? "" : "max-w-full shrink min-w-0";
 /** A terminal cell: a framed box, its line only. */
 function terminalOtpCellClass(): string {
   // fixed: a terminal's box is one point whatever the theme says (`fieldDrawn`).
-  return `w-10 h-12 items-center justify-center border border-line font-semibold text-foreground focus:border-primary data-invalid:border-destructive ${fieldDisabledClass()}`;
+  return `w-10 h-12 items-center justify-center border border-line ${weightClass(font.weight("title"))} text-foreground focus:border-primary data-invalid:border-destructive ${fieldDisabledClass()}`;
 }

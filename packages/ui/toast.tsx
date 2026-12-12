@@ -326,14 +326,12 @@ function toastInk(): string {
 }
 
 function toastTitle(): TextStyle {
-  // No type role has this size: a toast's title is 14 in both tiers.
-  return { fontSize: 14, fontWeight: font.weight("title") };
+  return { fontSize: font.size("label"), fontWeight: font.weight("title") };
 }
 
-/** A toast's description: 13 points in the overlay surface's ink, its figures tabular. */
+/** A toast's description: the body role in the overlay surface's ink, its figures tabular. */
 function toastText(): TextStyle {
-  // No type role has this size: a toast's description is 13 in both tiers.
-  return { fontSize: 13, fontVariant: ["tabular-nums"] };
+  return { fontSize: font.size("body"), fontVariant: ["tabular-nums"] };
 }
 
 /**

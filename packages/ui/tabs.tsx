@@ -460,8 +460,7 @@ export function TabTitle(props: {
           <Text
             maxFontSizeMultiplier={1.2}
             style={{
-              // No type role has this size: a tab's count is 10.
-              fontSize: 10,
+              fontSize: font.size("micro"),
               fontWeight: font.weight("title"),
               fontVariant: ["tabular-nums"],
             }}

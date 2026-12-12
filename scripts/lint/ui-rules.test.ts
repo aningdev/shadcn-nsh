@@ -139,6 +139,22 @@ const btn = control("button");`),
     expect(rules(`style={{ fontFamily: "monospace" }} // font: resolved already`)).toEqual([]);
   });
 
+  test("flags a font size or weight written out, and takes the marker", () => {
+    expect(rules(`style={{ fontSize: 12 }}`)).toEqual(["font-size"]);
+    expect(rules(`style={{ fontSize: 10.5 }}`)).toEqual(["font-size"]);
+    expect(rules(`class="text-sm"`)).toEqual(["font-size"]);
+    expect(rules(`class={\`text-[13px] \${ink}\`}`)).toEqual(["font-size"]);
+    expect(rules(`style={{ fontSize: font.size("body") }}`)).toEqual([]);
+    expect(rules(`class={typeClass("body")}`)).toEqual([]);
+    expect(rules(`style={{ fontWeight: 600 }}`)).toEqual(["font-weight"]);
+    expect(rules(`style={{ fontWeight: "bold" }}`)).toEqual(["font-weight"]);
+    expect(rules(`class="font-semibold rounded-full"`)).toEqual(["font-weight"]);
+    expect(rules(`class="font-[600]"`)).toEqual(["font-weight"]);
+    expect(rules(`style={{ fontWeight: font.weight("body") }}`)).toEqual([]);
+    expect(rules(`class={weightClass(font.weight("body"))}`)).toEqual([]);
+    expect(rules(`// font: the glyph keeps the face's weight\nclass="font-medium"`)).toEqual([]);
+  });
+
   test("flags a caller's class joined by hand", () => {
     expect(rules("class={props.class ? `${look.class} ${props.class}` : look.class}")).toEqual([
       "class-merge",

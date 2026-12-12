@@ -44,6 +44,7 @@ import {
 } from "./lib/look";
 import { compactSinkClass, motionClass } from "./lib/motion";
 import { itemRadius } from "./lib/popup";
+import { typeClass } from "./lib/typography";
 import { tooltipBubble } from "./tooltip";
 
 /** An emoji as the picker hands it over (`onSelect`, `renderItem`), from `nsh/base`. */
@@ -82,8 +83,8 @@ export function EmojiHeading(props: {
       classList={props.classList}
       style={[
         {
-          // density: NSH Gallery's group heading, 11.5 with a pointer and 13 on touch.
-          fontSize: platform.desktop ? 11.5 : 13,
+          // The group's heading is the detail role.
+          fontSize: font.size("detail"),
           fontWeight: font.weight("title"),
         },
         props.style ?? null,
@@ -192,7 +193,14 @@ export function EmojiTones(props: {
       classList={root ? props.classList : undefined}
       style={root ? props.style : undefined}
     >
-      <Text style={{ fontSize: platform.desktop ? 15 : 19 }}>{skin.hand}</Text>
+      <Text
+        style={{
+          // font: a skin-tone glyph is sized to its row, not a type role.
+          fontSize: platform.desktop ? 15 : 19,
+        }}
+      >
+        {skin.hand}
+      </Text>
     </View>
   );
   return (
@@ -243,20 +251,27 @@ export function EmojiPreview(props: {
       <If
         when={props.entry}
         else={
-          <Text class={inkClass(colors.mutedForeground)} style={{ fontSize: 12 }}>
+          <Text class={inkClass(colors.mutedForeground)} style={{ fontSize: font.size("detail") }}>
             {props.hint}
           </Text>
         }
       >
         {(entry) => (
           <>
-            <Text style={{ fontSize: 26 }}>{entry().emoji}</Text>
+            <Text
+              style={{
+                // font: a preview's emoji is a glyph sized to the row, not text.
+                fontSize: 26,
+              }}
+            >
+              {entry().emoji}
+            </Text>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text
                 class={inkClass(colors.foreground)}
                 style={{
                   numberOfLines: 1,
-                  fontSize: 13,
+                  fontSize: font.size("body"),
                   fontWeight: font.weight("label"),
                 }}
               >
@@ -264,7 +279,7 @@ export function EmojiPreview(props: {
               </Text>
               <Text
                 class={inkClass(colors.mutedForeground)}
-                style={{ numberOfLines: 1, fontSize: 11.5 }}
+                style={{ numberOfLines: 1, fontSize: font.size("caption") }}
               >
                 {emojiGroups.find((g) => g.id === entry().group)?.label()}
               </Text>
@@ -381,15 +396,22 @@ export function EmojiPanel(props: {
             paddingBottom: 24,
           }}
         >
-          <Text style={{ fontSize: 28 }}>🔍</Text>
-          <Text class={inkClass(colors.mutedForeground)} style={{ fontSize: 13 }}>
+          <Text
+            style={{
+              // font: the empty state's magnifier is a glyph, not text.
+              fontSize: 28,
+            }}
+          >
+            🔍
+          </Text>
+          <Text class={inkClass(colors.mutedForeground)} style={{ fontSize: font.size("body") }}>
             {t("ui.emojiPicker.empty")}
           </Text>
         </View>
       }
       loading={
         <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-          <Text class={inkClass(colors.mutedForeground)} style={{ fontSize: 13 }}>
+          <Text class={inkClass(colors.mutedForeground)} style={{ fontSize: font.size("body") }}>
             {t("ui.emojiPicker.loading")}
           </Text>
         </View>
@@ -439,13 +461,13 @@ const tones: { tone: EmojiSkinTone; hand: string; label: () => string }[] = [
 ];
 
 /**
- * The classes of NSH Gallery's picker. With a pointer the search bar is 32 points high with
- * 13-point text, a group's heading 12 points in; on a touch screen 40, 16 and 14. A cell is 36
- * points with a 22-point glyph with a pointer, 48 and 28 on touch.
+ * The classes of NSH Gallery's picker. With a pointer the search bar is 32 points high with the
+ * `label` role's 14-point text, a group's heading the detail role; on a touch screen 40 and 15. A
+ * cell is 36 points with a 22-point glyph with a pointer, 48 and 28 on touch.
  */
 const emojiPickerClasses = {
   searchBar: `flex-row items-center gap-2 rounded-(--radius-md) bg-secondary ${platform.desktop ? "mx-2.5 mt-2 h-8 pl-2.5 pr-1" : "mx-3 mt-1 h-10 pl-3 pr-1.5"}`,
-  search: `flex-1 ${platform.desktop ? "text-[13px]" : "text-base"} text-foreground placeholder:text-muted-foreground`,
+  search: `flex-1 ${typeClass("label", "body")} text-foreground placeholder:text-muted-foreground`,
   list: "mt-1 flex-1",
   /** Eight points each side: some glyphs (🫡) reach past their cell. */
   row: "px-2",
@@ -466,8 +488,10 @@ const emojiPickerClasses = {
     return terminal
       ? `w-6 h-4 items-center justify-center ${control("list").highlightClass(false)}`
       : platform.desktop
-        ? `h-9 flex-1 items-center justify-center ${corner} text-[22px] ${motionClass("colors")} ${motionClass("transform")} ${control("list").hoverClass} ${control("list").highlightClass(false)} ${compactSinkClass()}`
-        : `h-12 flex-1 items-center justify-center ${corner} text-[28px] ${activeHover} ${control("list").highlightClass(false)}`;
+        ? // font: an emoji is a glyph sized to its cell, not text.
+          `h-9 flex-1 items-center justify-center ${corner} text-[22px] ${motionClass("colors")} ${motionClass("transform")} ${control("list").hoverClass} ${control("list").highlightClass(false)} ${compactSinkClass()}`
+        : // font: an emoji is a glyph sized to its cell, not text.
+          `h-12 flex-1 items-center justify-center ${corner} text-[28px] ${activeHover} ${control("list").highlightClass(false)}`;
   },
 };
 

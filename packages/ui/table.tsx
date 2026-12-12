@@ -24,6 +24,7 @@ import {
 import { joinClass, selectionClass, stateClass, stateProps } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { dataTableClasses, tableFooterClass, tableFrame, tableRowClass } from "./lib/table-look";
+import { typeClass } from "./lib/typography";
 import { AsText } from "./lib/utils";
 
 /** Theme layer on `nsh/base` Table: a bordered card. Sorting and selection belong to `DataTable`. */
@@ -210,12 +211,19 @@ const textClass = {
   caption: "text-muted-foreground",
 } as const;
 
-/** The text's type, on the `Text` itself (a size, not a look). */
+/** The text's type, on the `Text` itself (a size, not a look): the `label` size for heads and
+ * cells (the body's weight under a cell), the `detail` size under the rows. */
 const textSize = {
-  head: "text-sm font-medium",
-  cell: "text-sm",
-  caption: "text-xs",
-} as const;
+  get head(): string {
+    return typeClass("label", "label");
+  },
+  get cell(): string {
+    return typeClass("label", "body");
+  },
+  get caption(): string {
+    return typeClass("detail", "body");
+  },
+};
 
 /** A head and a cell share it: the look's cell padding, and the same vertical padding so a column's two rows line up. */
 const cellClass = `${dataTableClasses.cell} py-2`;
