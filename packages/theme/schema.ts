@@ -971,7 +971,7 @@ export interface NshThemeFile {
 export interface AppTheme {
   readonly id: string;
   readonly label: string;
-  /** Compiled `theme.json` for NSH `setTheme` (shared radii and fonts, plus 32 colors per appearance). */
+  /** Compiled `theme.json` for NSH `setTheme` (shared radii and fonts, plus 31 colors per appearance). */
   readonly theme: NshThemeFile;
   /** Resolved semantic spec (`tokens` + `metrics` + `surfaces` + `feedback` + `motion` + `controls`). */
   readonly spec: ThemeSpec;
