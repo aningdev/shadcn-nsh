@@ -1,4 +1,14 @@
-import { alpha, colors, feedback, motion, press, shape, font } from "@shadcn-nsh/theme";
+import {
+  alpha,
+  colors,
+  feedback,
+  MEDIA_GROUND,
+  MEDIA_INK,
+  motion,
+  press,
+  shape,
+  font,
+} from "@shadcn-nsh/theme";
 import {
   Animated,
   cleanup,
@@ -70,7 +80,7 @@ fn fbm(p0: vec2f) -> f32 {
 `;
 
 // A shader panel is artwork: its ground stays near-black and its ink white in both appearances,
-// which is the media pair — `colors.media` under `colors.onMedia`.
+// which is the media pair — `MEDIA_GROUND` under `MEDIA_INK`.
 
 const GLOW = /* wgsl */ `${NOISE}
 struct Uniforms { a: vec4f, b: vec4f, c: vec4f, base: vec4f, pointer: vec2f }
@@ -246,7 +256,7 @@ function Glow() {
             a: colors.destructive,
             b: colors.success,
             c: colors.info,
-            base: colors.media,
+            base: MEDIA_GROUND,
             pointer: [x, y],
           }}
           style={{ height: 200, borderRadius: 14 }}
@@ -306,8 +316,8 @@ function Ripple() {
             wave,
             tintA: colors.success,
             tintB: colors.primary,
-            head: colors.onMedia,
-            ground: colors.media,
+            head: MEDIA_INK,
+            ground: MEDIA_GROUND,
             speed: speed(),
           }}
           style={{ height: 200, borderRadius: 14, padding: 16, justifyContent: "flex-end" }}
@@ -329,7 +339,7 @@ function Ripple() {
               borderRadius: 2,
               borderWidth: 1,
               borderColor: alpha(colors.success, 0.5),
-              backgroundColor: alpha(colors.media, 0.85),
+              backgroundColor: alpha(MEDIA_GROUND, 0.85),
             }}
             onStartShouldSetResponder={() => true}
             onResponderTerminationRequest={() => false}
@@ -348,7 +358,7 @@ function Ripple() {
                 >
                   <Text
                     style={{
-                      color: speed() === value() ? colors.onMedia : colors.success,
+                      color: speed() === value() ? MEDIA_INK : colors.success,
                       fontFamily: font.mono,
                       fontSize: 12,
                       fontWeight: speed() === value() ? "700" : "400",
@@ -396,7 +406,7 @@ function Holo() {
             a: colors.primary,
             b: colors.success,
             c: colors.info,
-            base: colors.media,
+            base: MEDIA_GROUND,
             tilt,
           }}
           style={{
@@ -413,7 +423,7 @@ function Holo() {
         >
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
             <Image src={logo} style={{ width: 26, height: 26 }} />
-            <Text style={{ flex: 1, color: colors.onMedia, fontSize: 15, fontWeight: "700" }}>
+            <Text style={{ flex: 1, color: MEDIA_INK, fontSize: 15, fontWeight: "700" }}>
               Native Shell
             </Text>
             <View
@@ -452,10 +462,10 @@ function Holo() {
           </View>
           <View style={{ gap: 12 }}>
             <View style={{ gap: 4 }}>
-              <Text style={{ color: colors.onMedia, fontSize: 20, fontWeight: "700" }}>
+              <Text style={{ color: MEDIA_INK, fontSize: 20, fontWeight: "700" }}>
                 Native UI, delivered at run time
               </Text>
-              <Text style={{ color: colors.onMedia, fontSize: 13, opacity: 0.65 }}>
+              <Text style={{ color: MEDIA_INK, fontSize: 13, opacity: 0.65 }}>
                 Light swept by a looping animated uniform
               </Text>
             </View>
@@ -477,7 +487,7 @@ function Holo() {
 
 function Tile(props: { title: string; note: string; photo: string }) {
   return (
-    <View style={{ flex: 1, borderRadius: 14, overflow: "hidden", backgroundColor: colors.media }}>
+    <View style={{ flex: 1, borderRadius: 14, overflow: "hidden", backgroundColor: MEDIA_GROUND }}>
       <Image
         src={props.photo}
         style={{ position: "absolute", top: 0, start: 0, end: 0, bottom: 0, objectFit: "cover" }}
@@ -491,10 +501,8 @@ function Tile(props: { title: string; note: string; photo: string }) {
           backgroundImage: `linear-gradient(180deg, transparent 55%, ${token("scrim")} 100%)`,
         }}
       >
-        <Text style={{ color: colors.onMedia, fontSize: 17, fontWeight: "600" }}>
-          {props.title}
-        </Text>
-        <Text style={{ color: colors.onMedia, fontSize: 13, opacity: 0.82 }}>{props.note}</Text>
+        <Text style={{ color: MEDIA_INK, fontSize: 17, fontWeight: "600" }}>{props.title}</Text>
+        <Text style={{ color: MEDIA_INK, fontSize: 13, opacity: 0.82 }}>{props.note}</Text>
       </View>
     </View>
   );

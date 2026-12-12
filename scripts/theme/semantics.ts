@@ -275,7 +275,7 @@ export const SECTIONS: Section[] = [
     id: "colours",
     title: "颜色角色（`theme.json`）",
     field: "角色",
-    note: "`theme.json` 的 `cssVars`：31 个亮暗角色（18 个调色板键、4 个配对前景、4 个状态前景、5 个图表系列）与 3 个外观无关角色（`scrim`、`media`、`on-media`）。`primary` 既是主操作的填充，也是强调色的墨色（链接、指示条、选中标记）。",
+    note: "`theme.json` 的 `cssVars`：31 个亮暗角色（18 个调色板键、4 个配对前景、4 个状态前景、5 个图表系列）与 1 个外观无关角色（`scrim`）。`primary` 既是主操作的填充，也是强调色的墨色（链接、指示条、选中标记）。",
     rows: colourCells,
   },
   {
@@ -366,8 +366,6 @@ const DESCRIPTIONS: Record<string, string> = {
   "chart-4": "图表第 4 系列（缺省 `warning`）",
   "chart-5": "图表第 5 系列（缺省 `destructive`）",
   scrim: "模态与抽屉背后的遮罩",
-  media: "照片与媒体的底，不随外观翻转",
-  "on-media": "媒体面上的浅色字，不随外观翻转",
 
   // shape
   "shape.control": "常规控件圆角",

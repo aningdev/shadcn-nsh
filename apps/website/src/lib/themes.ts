@@ -44,6 +44,55 @@ export type TokenRow = {
   aliasOf: string | null;
 };
 
+/**
+ * The appearance roles in shadcn/ui's order, with this library's `line` after `border` and NSH's
+ * status tones after the chart ramp. A role a theme states but this list leaves out is appended,
+ * so a new token still shows up.
+ */
+const APPEARANCE_ROLE_ORDER: readonly string[] = [
+  "background",
+  "foreground",
+  "card",
+  "card-foreground",
+  "popover",
+  "popover-foreground",
+  "primary",
+  "primary-foreground",
+  "secondary",
+  "secondary-foreground",
+  "muted",
+  "muted-foreground",
+  "accent",
+  "accent-foreground",
+  "destructive",
+  "destructive-foreground",
+  "border",
+  "line",
+  "input",
+  "ring",
+  "chart-1",
+  "chart-2",
+  "chart-3",
+  "chart-4",
+  "chart-5",
+  "info",
+  "info-foreground",
+  "success",
+  "success-foreground",
+  "warning",
+  "warning-foreground",
+];
+
+/** The roles a theme states, in display order. */
+function appearanceRoles(file: ThemeFile): string[] {
+  const stated = Object.keys(file.cssVars.light);
+  const known = new Set(APPEARANCE_ROLE_ORDER);
+  return [
+    ...APPEARANCE_ROLE_ORDER.filter((name) => stated.includes(name)),
+    ...stated.filter((name) => !known.has(name)),
+  ];
+}
+
 /** One layer of `theme.json`: the roles that turn with the appearance, or the shared values. */
 export type TokenGroup = {
   id: "roles" | "shared";
@@ -228,7 +277,7 @@ export function themePages(): ThemePage[] {
           id: "roles",
           title: "The appearance roles",
           note: `shadcn's slots and this library's own, ${Object.keys(file.cssVars.light).length} of them, turning with the appearance.`,
-          rows: tokenRows(file, Object.keys(file.cssVars.light), false),
+          rows: tokenRows(file, appearanceRoles(file), false),
         },
         {
           id: "shared",

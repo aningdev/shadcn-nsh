@@ -90,7 +90,7 @@ Carousel
       backgroundImage: `linear-gradient(to top, ${alpha(token("scrim"), 0.9)}, transparent)`,
     }}
   >
-    <Text style={{ color: colors.onMedia, fontWeight: "700" }}>{title}</Text>
+    <Text style={{ color: MEDIA_INK, fontWeight: "700" }}>{title}</Text>
   </View>
 </View>
 ```
@@ -184,7 +184,7 @@ const roll = rotation(3, 4000);
 [`nsh/base` Carousel](https://nsh.dev/elements/carousel) element passes through. The arrows' and the dots' fill, edge, corner and ink are classes, so an app's
 `class` (or `indicatorClass` on the pagination) restyles them; `style` wins over both, and the
 arrows' hover and press stay whole styles. A slide that holds a photograph draws its caption itself:
-the theme has no text role that reads over an arbitrary picture, so the ink is `on-media` — white in
+the theme has no text role that reads over an arbitrary picture, so the ink is `MEDIA_INK` — white in
 every theme, in both appearances — over a `scrim` veil, where a role such as `foreground` flips with
 the appearance and leaves the caption unreadable in one of them.
 

@@ -22,8 +22,6 @@ export const baseSpec: ThemeSpec = {
     },
     fixed: {
       scrim: "oklch(0 0 0 / 0.45)",
-      media: "oklch(0.1869 0.0151 266.766)",
-      "on-media": "oklch(1 0 0)",
     },
     light: {
       background: "oklch(0.97399 0.00397 286.326)",

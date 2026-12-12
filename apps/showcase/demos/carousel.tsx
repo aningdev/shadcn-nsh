@@ -1,4 +1,4 @@
-import { alpha, chart, colors, feedback, rounded, shape } from "@shadcn-nsh/theme";
+import { alpha, chart, colors, feedback, MEDIA_INK, rounded, shape } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 // Carousel: the official gallery's scene (`references/nsh/examples/gallery/demos/CarouselDemo.tsx`)
 // with this library's parts — an onboarding the app steps through with its own buttons, a
@@ -226,10 +226,10 @@ const NEWS = [
   "Search finds words in images and PDFs",
 ];
 
-/** Ink over a photo. The veil is the theme's scrim. The ink is `on-media`, white in every
- * appearance, read where it is drawn so a theme switch follows. */
+/** Ink over a photo. The veil is the theme's scrim. The ink is `MEDIA_INK`, white in every
+ * appearance: it is a constant, not a theme token. */
 const veil = (share: number) => alpha(token("scrim"), share);
-const whiteInk = (a: number) => alpha(colors.onMedia, a);
+const whiteInk = (a: number) => alpha(MEDIA_INK, a);
 
 /** An onboarding the app steps through with its own buttons: one step per view, a pagination of
  * dots, and a finished state. */
@@ -639,7 +639,7 @@ function Banners(props: { log: (text: string) => void }) {
                       style={{
                         fontSize: 11,
                         fontWeight: "600",
-                        color: colors.onMedia,
+                        color: MEDIA_INK,
                         letterSpacing: 0.4,
                       }}
                     >
@@ -650,7 +650,7 @@ function Banners(props: { log: (text: string) => void }) {
                     style={{
                       fontSize: pointer ? 20 : 22,
                       fontWeight: "700",
-                      color: colors.onMedia,
+                      color: MEDIA_INK,
                     }}
                   >
                     {b().title}

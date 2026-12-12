@@ -6,7 +6,7 @@
 // The photos are the gallery's URLs (`photos.ts`); the page marks itself `images-ready` once all
 // five have loaded or failed, and the render check waits for that before the screenshot, so a
 // demo, its reference page and the baseline draw the same slide at every run.
-import { alpha, colors } from "@shadcn-nsh/theme";
+import { alpha, colors, MEDIA_INK } from "@shadcn-nsh/theme";
 import { Pause, Play } from "lucide";
 import { cleanup, effect, Image, mount, reduceMotion, signal, Text, token, View } from "nsh";
 
@@ -191,12 +191,10 @@ function App() {
                     backgroundImage: `linear-gradient(180deg, transparent 40%, ${token("scrim")} 100%)`,
                   }}
                 />
-                <Text style={{ fontSize: 20, fontWeight: "700", color: colors.onMedia }}>
+                <Text style={{ fontSize: 20, fontWeight: "700", color: MEDIA_INK }}>
                   {shot.name}
                 </Text>
-                <Text style={{ fontSize: 13, color: alpha(colors.onMedia, 0.82) }}>
-                  {shot.detail}
-                </Text>
+                <Text style={{ fontSize: 13, color: alpha(MEDIA_INK, 0.82) }}>{shot.detail}</Text>
               </CarouselItem>
             ))}
           </CarouselContent>

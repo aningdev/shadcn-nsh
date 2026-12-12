@@ -55,8 +55,8 @@ export type CoreColorKey =
   | "warning"
   | "destructive";
 
-/** The 3 appearance-invariant color keys in `theme.json`. */
-export type FixedColorKey = "scrim" | "media" | "on-media";
+/** The appearance-invariant color keys a theme states in `theme.json`. */
+export type FixedColorKey = "scrim";
 
 /** Standard status tone keys. */
 export type ToneColorKey = "info" | "success" | "warning" | "destructive";
@@ -503,8 +503,6 @@ export interface TokensSpec {
   };
   readonly fixed: {
     readonly scrim: string;
-    readonly media: string;
-    readonly "on-media": string;
   };
   readonly light: CorePalette;
   readonly dark: CorePalette;
@@ -973,7 +971,7 @@ export interface NshThemeFile {
 export interface AppTheme {
   readonly id: string;
   readonly label: string;
-  /** Compiled `theme.json` for NSH `setTheme` (shared radii and fonts, plus 32 colors per appearance). */
+  /** Compiled `theme.json` for NSH `setTheme` (shared radii and fonts, plus 31 colors per appearance). */
   readonly theme: NshThemeFile;
   /** Resolved semantic spec (`tokens` + `metrics` + `surfaces` + `feedback` + `motion` + `controls`). */
   readonly spec: ThemeSpec;
@@ -1139,8 +1137,6 @@ export function compileNshTheme(spec: ThemeSpec): NshThemeFile {
     "radius-lg": `${radius.container}px`,
     "radius-xl": `${radius.modal}px`,
     scrim: fixed.scrim,
-    media: fixed.media,
-    "on-media": fixed["on-media"],
   };
   return {
     name: spec.label,

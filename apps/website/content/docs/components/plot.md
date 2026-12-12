@@ -216,7 +216,7 @@ import { Plot, seriesColor, plotGrid } from "@/components/ui/plot";
 pad the domain past the range — some 16% with a 0.2 floor — so the newest point's ring is not
 clipped at either end, and whose `tone` is the theme's up or down role. A `Treemap` or a `Bar` label
 whose cell's color is dark carries `data-dark`, so `labelClass` names both inks —
-`text-foreground data-dark:text-on-media`, the white the theme keeps for a dark ground; keep a
+`text-foreground data-dark:text-background dark:data-dark:text-foreground`, the page's own ink on a dark cell; keep a
 scale's midpoint opaque, or a fill mixed with the background reads dark and every label takes the
 light ink. A donut's hole
 figure is a view placed over the plot, not a label it writes, and a second `Plot` under the first
