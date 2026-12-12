@@ -8,6 +8,8 @@ function App() {
   let inbox: ScrollRef | undefined;
   const chrome = scrollbarTheme.vertical!;
   const across = scrollbarTheme.horizontal!;
+  const width = (chrome.thumbStyle as ViewStyle).width;
+  const acrossHeight = (across.thumbStyle as ViewStyle).height;
   return (
     <View>
       <View style={{ width: 200, height: 120, position: "relative" }}>
@@ -25,7 +27,8 @@ function App() {
       <Text>{`offset=${offset()}`}</Text>
       <Text>{`desktop=${platform.desktop}`}</Text>
       <Text>{`thumb=${chrome.thumbClass}`}</Text>
-      <Text>{`across=${across.thumbClass}`}</Text>
+      <Text>{`width=${width}`}</Text>
+      <Text>{`across=${acrossHeight}`}</Text>
       <Text>{`transition=${String((chrome.thumbStyle as ViewStyle | undefined)?.transitionProperty)}`}</Text>
       <Text>{`motion=${scrollbarTheme.motion!.enter}|${scrollbarTheme.motion!.exit}`}</Text>
       <Text>{`mode=${scrollbarTheme.mode}`}</Text>

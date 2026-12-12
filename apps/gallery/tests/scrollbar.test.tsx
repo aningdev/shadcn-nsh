@@ -25,9 +25,12 @@ test("a Scrollbar is thicker with a pointer than on a touch screen, and fades on
   const touch = await open("./scrollbar.fixture.tsx", { platform: "ios" });
   expect(find(desktop.texts(), "desktop=")).toBe("true");
   expect(find(touch.texts(), "desktop=")).toBe("false");
-  expect(find(desktop.texts(), "thumb=")).toContain("w-1.5");
-  expect(find(touch.texts(), "thumb=")).toContain("w-[3px]");
-  expect(find(desktop.texts(), "across=")).toContain("h-1.5");
+  expect(find(desktop.texts(), "thumb=")).not.toContain("w-1.5");
+  expect(find(touch.texts(), "thumb=")).not.toContain("w-[3px]");
+  // The theme's `scrollbar` slot: 6 points with a pointer, 3 on touch.
+  expect(find(desktop.texts(), "width=")).toBe("6");
+  expect(find(touch.texts(), "width=")).toBe("3");
+  expect(find(desktop.texts(), "across=")).toBe("6");
   expect(find(desktop.texts(), "motion=")).toBe("300|500");
   expect(find(desktop.texts(), "mode=")).toBe("hover");
 });
