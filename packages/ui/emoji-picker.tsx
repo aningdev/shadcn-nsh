@@ -325,7 +325,10 @@ export function EmojiPanel(props: {
     <EmojiTabs
       group={group() || groups()[0].id}
       groups={groups()}
-      onPress={(id) => picker?.scrollToGroup(id)}
+      // Jump: a group can be thousands of rows away, and an animated scroll builds every row between
+      // the tab's group and the one it leaves. A tab is a jump, as Slack's, so the picker stays
+      // responsive on the way to Flags.
+      onPress={(id) => picker?.scrollToGroup(id, false)}
     />
   );
   return (

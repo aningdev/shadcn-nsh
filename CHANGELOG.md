@@ -7,6 +7,10 @@
 - **`media` and `on-media` are constants, not theme tokens.** `MEDIA_GROUND` (`oklch(0.1869 0.0151 266.766)`) and `MEDIA_INK` (`oklch(1 0 0)`) replace the theme's `media` / `on-media` values. `theme.json` no longer carries either key, and neither has a Tailwind class: `colors.media` / `colors.onMedia` are gone, and components and apps read `MEDIA_GROUND` / `MEDIA_INK` from `@shadcn-nsh/theme`. `Plot`'s labels over a dark cell now take the page's own ink — `data-dark:text-background` in light, `dark:data-dark:text-foreground` in dark — instead of `text-on-media`. A theme that still states `media` or `on-media` in `tokens.fixed` ignores the line; delete it.
 - **The four status `-foreground` keys are gone.** `destructive-foreground`, `info-foreground`, `success-foreground` and `warning-foreground` were emitted for a solid status fill that no component paints: `Badge`, `Button`, `Alert`, `Toast` and the rest draw a status as a tint of the tone with the tone's own ink. shadcn/ui and NSH's `theme()` do not have these keys either. `theme.json` now carries 27 colors per appearance instead of 31 (18 core, 4 paired inks, 5 chart series), and the compiler no longer picks an ink for a status fill. `colors.infoForeground` / `successForeground` / `warningForeground` / `destructiveForeground` are gone, `pairedInk()` accepts only `secondary` and `accent`, and the `text-*-foreground` classes are gone. A status face stays `toneTint` + `toneColor`; a theme that states one of these keys ignores the line, so delete it. If a solid status face is added later, it brings `toneForeground()` and the four keys back together.
 
+### Fixed
+
+- **`EmojiPicker` tabs jump to their group instead of animating the scroll.** A group can be thousands of rows away, and the animated scroll built every row between the tab's group and the one it left, so switching to Flags stuttered. The tabs now use `scrollToGroup(id, false)`, as Slack's do.
+
 ## v0.19.0 — 2026-12-11
 
 ### Breaking
