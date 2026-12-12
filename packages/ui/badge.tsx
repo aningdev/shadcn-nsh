@@ -22,7 +22,7 @@ import { cssMotion } from "./lib/motion";
 import { CAPSULE_TEXT_CAP, capsuleHeight } from "./lib/sizes";
 import { type Live, read } from "./lib/utils";
 
-/** A badge's variants: `default`, the tone's fill; `outline`, an edge in the tone's color. */
+/** A badge's variants: `default`, the tone's tint; `outline`, an edge in the tone's color. */
 export type BadgeVariant = "default" | "outline";
 
 /** A badge's size: `sm` 18 points tall, `default` 20. */
