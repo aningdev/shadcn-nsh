@@ -133,8 +133,7 @@ export const calendarLook = {
         paddingHorizontal: terminal ? 8 : 10,
         ...rounded(buttonCorner("default")),
         justifyContent: "center" as const,
-        // No type role has this size: a preset's 13 in both tiers.
-        fontSize: 13,
+        fontSize: font.size("body"),
         color: colors.foreground,
       };
     return {
@@ -147,8 +146,7 @@ export const calendarLook = {
       borderWidth: stroke.hairline,
       borderColor: colors.border,
       justifyContent: "center" as const,
-      // No type role has this size: a preset's 14 on a touch screen.
-      fontSize: 14,
+      fontSize: font.size("body"),
       color: colors.foreground,
     };
   },

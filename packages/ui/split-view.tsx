@@ -314,8 +314,7 @@ function splitViewHeaderLook(column: SplitViewColumn = "content") {
       flexBasis: 0,
       minWidth: 0,
       numberOfLines: 1,
-      // No type role has this size: a pane title's 15 in both tiers.
-      fontSize: 15,
+      fontSize: font.size("label"),
       fontWeight: font.weight("title"),
     }),
   };

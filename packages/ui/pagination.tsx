@@ -15,6 +15,7 @@ import { ChevronRight, Icon } from "./lib/icons";
 import { joinClass, lookClasses, strokeWidthClass } from "./lib/look";
 import { buttonStateTransition } from "./lib/motion";
 import { baseChange, type ChangeDetails } from "./lib/state";
+import { typeClass } from "./lib/typography";
 import { pointer } from "./lib/utils";
 
 /** A pagination's variants: `default`, quiet items; `outline`, an edge on each. */
@@ -146,7 +147,7 @@ const arrowSize = pointer ? 14 : 16;
  * theme hovers in `accent`); at rest it is the text's (`paginationItemStyle`). */
 const pageItem = () =>
   [
-    "flex-row items-center justify-center gap-1 text-sm text-foreground",
+    `flex-row items-center justify-center gap-1 ${typeClass("label", "body")} text-foreground`,
     control("list").hoverClass,
     fillInkClass(pairedInk(control("list").hover, "accent"), "hover"),
     pressedClass(),

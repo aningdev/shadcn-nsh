@@ -1167,9 +1167,7 @@ function FormatButton(props: { label: string }) {
       <Text
         class={fieldTextClass()}
         style={{
-          // density: the well's quiet format label, 12 with a pointer and on touch; no control
-          // size is 12.
-          fontSize: 12,
+          fontSize: font.size("detail"),
           fontWeight: font.weight("label"),
         }}
       >

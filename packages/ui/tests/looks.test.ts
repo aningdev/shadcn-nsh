@@ -122,6 +122,7 @@ const { listRow } = await import("../lib/rows");
 const { BAR_TEXT_CAP, CAPSULE_TEXT_CAP, capsuleHeight, textScaleCap } =
   await import("../lib/sizes");
 const { listboxPopup, listboxProps } = await import("../lib/listbox");
+const { typeClass } = await import("../lib/typography");
 const { popInStyles, popupSurface } = await import("../lib/popup");
 const { handleThumb, handleThumbStyle } = await import("../resizable");
 const { sliderFill } = await import("../slider");
@@ -584,4 +585,10 @@ test("a frame's class states its corners: full, rem and arbitrary values, physic
     // physical: the shader reads physical corners.
     borderBottomRightRadius: 8,
   });
+});
+
+test("a type role writes size, line, tracking and weight as one class string", () => {
+  expect(typeClass("body")).toBe("text-[13px] leading-[20px] tracking-[0px] font-[400]");
+  expect(typeClass("label", "title")).toBe("text-[14px] leading-[20px] tracking-[0px] font-[600]");
+  expect(typeClass("display")).toBe("text-[26px] leading-[32px] tracking-[0px] font-[600]");
 });

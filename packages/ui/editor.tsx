@@ -217,7 +217,7 @@ export function EditorFindBar(props: EditorFindBarProps) {
               numberOfLines: 1,
               paddingHorizontal: 4,
               fontFamily: font.mono,
-              fontSize: 11,
+              fontSize: font.size("caption"),
               fontVariant: ["tabular-nums"],
             }}
           >

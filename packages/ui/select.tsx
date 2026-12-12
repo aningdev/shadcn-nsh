@@ -90,6 +90,7 @@ import {
   type Slot,
 } from "./lib/state";
 import { hostSurfaceStyle } from "./lib/surface";
+import { typeClass } from "./lib/typography";
 import { type Live, pointer, read } from "./lib/utils";
 
 /** The root: it owns the open flag, the value and the items its parts register. */
@@ -677,14 +678,14 @@ function outlineFace(): ViewStyle {
 
 /**
  * A select's search field (`searchable`): the field's fill in a recess, 32 high with a pointer and
- * 40 on a touch screen, `itemSpacing.pad` around its text, 6 points above the rows. Its ink and
- * size are classes (`text-sm`/`text-base`, a muted placeholder), its box is style, so an app's
- * `searchClass` overrides them; the well takes the field's edge and corners from the theme.
+ * 40 on a touch screen, `itemSpacing.pad` around its text, 6 points above the rows. Its ink is a
+ * class and its text the `label` role (14 with a pointer, 15 on touch), its box is style, so an
+ * app's `searchClass` overrides them; the well takes the field's edge and corners from the theme.
  */
 function selectSearchLook() {
   return {
     get class(): string {
-      return `${pointer ? "text-sm" : "text-base"} text-foreground placeholder:text-muted-foreground`;
+      return `${typeClass("label", "body")} text-foreground placeholder:text-muted-foreground`;
     },
     get style(): InputStyle {
       // The field's own well: its fill, its edge (the theme decides how many sides it draws and in

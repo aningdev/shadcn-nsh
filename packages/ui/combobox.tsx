@@ -84,6 +84,7 @@ import {
   type OpenState,
   type Slot,
 } from "./lib/state";
+import { typeClass } from "./lib/typography";
 import { type Live, pointer, read } from "./lib/utils";
 
 /** Why a combobox's list closed (`onOpenChange`'s `details.reason`): `nsh/base`'s `OpenChangeReason`, under this part's name. */
@@ -853,8 +854,8 @@ function comboboxLook(open: Live<boolean>, o?: ComboboxLookOptions) {
       return splitLook(comboboxFocusWithin(o)).rest;
     },
     get inputClass(): string {
-      // density: the field's own text, 14 with a pointer and 16 on touch (a `label` role is 14/15).
-      const size = pointer ? "text-sm" : "text-base";
+      // The field's text is the `label` role, 14 with a pointer and 15 on touch.
+      const size = typeClass("label", "body");
       const prompt = read(o?.filled)
         ? "placeholder:text-foreground"
         : "placeholder:text-muted-foreground";
@@ -999,10 +1000,8 @@ function chipLook(o?: ChipLookOptions) {
       return (terminal ? chipFrame(o) : splitLook(chipFrame(o)).rest) ?? {};
     },
     get textStyle(): TextStyle {
-      // density: shadcn/ui's `text-xs` 12 with a pointer, 14 on touch; no type role is 12/14
-      // (`detail` is 12/13).
       return {
-        fontSize: pointer ? 12 : 14,
+        fontSize: font.size("detail"),
         fontWeight: font.weight("label"),
         // A terminal draws the chip's ink in style, as it did.
         ...(terminal ? { color: colors.foreground } : {}),

@@ -447,7 +447,15 @@ export interface Steps {
   readonly lg: number;
 }
 
-export type TypeRole = "caption" | "detail" | "body" | "label" | "title" | "headline" | "display";
+export type TypeRole =
+  | "micro"
+  | "caption"
+  | "detail"
+  | "body"
+  | "label"
+  | "title"
+  | "headline"
+  | "display";
 
 export interface TypographyMetric {
   readonly fontWeight: number;
@@ -1070,6 +1078,7 @@ export const SHARED_TYPE_SCALE: Record<
   TypeRole,
   { readonly fontSize: Tiered<number>; readonly lineHeight: Tiered<number> }
 > = {
+  micro: { fontSize: { pointer: 10, touch: 10.5 }, lineHeight: { pointer: 14, touch: 14 } },
   caption: { fontSize: { pointer: 11, touch: 12 }, lineHeight: { pointer: 16, touch: 16 } },
   detail: { fontSize: { pointer: 12, touch: 13 }, lineHeight: { pointer: 16, touch: 20 } },
   body: { fontSize: { pointer: 13, touch: 15 }, lineHeight: { pointer: 20, touch: 20 } },

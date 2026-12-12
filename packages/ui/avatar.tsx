@@ -11,7 +11,7 @@ import {
 } from "nsh/base";
 
 import { colors, font, identityColor, stroke } from "../theme";
-import { joinClass, lookClasses } from "./lib/look";
+import { joinClass, lookClasses, weightClass } from "./lib/look";
 
 /** A look part: the class it wears and the style a class cannot say. */
 interface Part {
@@ -63,7 +63,9 @@ export function Avatar(props: AvatarProps) {
         })
       : null;
   const ringClass = () =>
-    ring() ? `rounded-full overflow-hidden items-center justify-center font-semibold` : undefined;
+    ring()
+      ? `rounded-full overflow-hidden items-center justify-center ${weightClass(font.weight("title"))}`
+      : undefined;
   return (
     <BaseAvatar
       {...rest}
@@ -146,8 +148,7 @@ export function AvatarGroupCount(props: AvatarGroupCountProps) {
       classList={props.classList}
       style={[
         {
-          // No type role has this size: an avatar's count is 12 in both tiers.
-          fontSize: 12,
+          fontSize: font.size("detail"),
           fontWeight: font.weight("title"),
           fontVariant: ["tabular-nums"],
         },

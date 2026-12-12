@@ -31,6 +31,7 @@ import {
   EDGE_WIDTH,
   feedback,
   fillStyle,
+  font,
   motion,
   outerEdge,
   rounded,
@@ -208,7 +209,9 @@ export function SliderValue(props: {
   // its digits and sits centered over the track.
   const column = () =>
     `${
-      ctx?.vertical() ? "text-center font-mono text-[11px] leading-none" : sliderValueClass
+      ctx?.vertical()
+        ? `text-center font-mono text-[${font.size("caption")}px] leading-none`
+        : sliderValueClass()
     } ${sliderValueInk()}`;
   return (
     <Text class={joinClass(column(), props.class)} style={props.style ?? null}>
@@ -436,9 +439,10 @@ export function sliderFill(from: number, to: number, vertical = false): ViewStyl
 
 // Private helpers
 
-/** The value column's label (`<Text class={sliderValueClass}>`): 42 points, right aligned,
- * monospaced, its line as tall as its type so it centers on the track. */
-const sliderValueClass = "w-[42px] text-right font-mono text-[11px] leading-none";
+/** The value column's label (`<Text class={sliderValueClass()}>`): 42 points, right aligned,
+ * monospaced, the caption role's size, its line as tall as its type so it centers on the track. */
+const sliderValueClass = () =>
+  `w-[42px] text-right font-mono text-[${font.size("caption")}px] leading-none`;
 
 /** The value label's ink: the soft text color, at `feedback.passive.valueOpacity`. */
 const sliderValueInk = () => inkClass(alpha(colors.foreground, feedback.passive.valueOpacity));

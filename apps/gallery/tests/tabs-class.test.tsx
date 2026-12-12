@@ -71,3 +71,20 @@ test("an app's ruleClass restyles an underlined strip's hairline", async () => {
   expect(fill(app, "rule-over-rule")).toBe(fill(app, "ref-fill"));
   expect(fill(app, "rule-over-rule")).not.toBe(fill(app, "rule-rule"));
 });
+
+test("a tab's count reads the micro role on either tier", async () => {
+  const desktop = await open("./tabs-class.fixture.tsx", {
+    platform: "macos",
+    reducedMotion: true,
+    width: 900,
+    height: 760,
+  });
+  const touch = await open("./tabs-class.fixture.tsx", {
+    platform: "ios",
+    reducedMotion: true,
+    width: 390,
+    height: 760,
+  });
+  expect(desktop.spanStyle("text:7").fontSize).toBe(10);
+  expect(touch.spanStyle("text:7").fontSize).toBe(10.5);
+});

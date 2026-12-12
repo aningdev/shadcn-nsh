@@ -49,6 +49,8 @@ export interface Violation {
     | "state"
     | "state-look"
     | "font-literal"
+    | "font-size"
+    | "font-weight"
     | "class-merge"
     | "fixed-width"
     | "motion-class"
@@ -188,6 +190,20 @@ const fixedMotionClass =
 export const fontLiteral = /fontFamily\s*:\s*["']/;
 
 /**
+ * A font size written as a number (`fontSize: 12`), a Tailwind step (`text-sm`) or a pixel value
+ * (`text-[13px]`). Read `font.size(role)` / `typeClass(role)`, or mark the line `// font: <why>`.
+ */
+const fontSizeLiteral =
+  /\bfontSize\s*:\s*\d|\btext-(?:xs|sm|base|lg|xl|2xl|3xl)\b|\btext-\[\d+(?:\.\d+)?px\]/;
+
+/**
+ * A font weight written as a number or a word (`fontWeight: 600`, `font-medium`, `font-[600]`).
+ * Read `font.weight(role)` / `weightClass(...)`, or mark the line `// font: <why>`.
+ */
+const fontWeightLiteral =
+  /\bfontWeight\s*:\s*["']?(?:\d|bold\b|normal\b)|\bfont-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black)\b|\bfont-\[\d+\]/;
+
+/**
  * A caller's `class` joined by hand: `props.class ? \`${own} ${props.class}\`` or `props.class ?? own`
  * (and the same for `mine.class`, or a `*Class` prop spliced into a template). `joinClass(own, props.class)`
  * is the one spelling. `props.class?.` is a read, and `props.itemClass ??` replaces a different prop.
@@ -312,6 +328,7 @@ const LAYERS: Record<string, number> = {
   surface: 1,
   popup: 1,
   icons: 1,
+  typography: 1,
   choice: 2,
   "field-edge": 2,
   "field-look": 2,
@@ -1151,6 +1168,10 @@ export function violations(
     if (!marked(lines, index, "// font:")) {
       const fontHit = fontLiteral.exec(code);
       if (fontHit) report("font-literal", fontHit.index + 1);
+      const sizeHit = fontSizeLiteral.exec(code);
+      if (sizeHit) report("font-size", sizeHit.index + 1);
+      const weightHit = fontWeightLiteral.exec(code);
+      if (weightHit) report("font-weight", weightHit.index + 1);
     }
   });
   found.push(...classFindings(source, codeLines, lines, file, true));

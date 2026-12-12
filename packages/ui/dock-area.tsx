@@ -22,7 +22,7 @@ import {
 
 import { colors, feedback, font, stroke, surface, terminal } from "../theme";
 import { pressedClass } from "./lib/feedback";
-import { joinClass, lookClasses, strokeWidthClass } from "./lib/look";
+import { joinClass, lookClasses, strokeWidthClass, weightClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
 import { hostSurfaceStyle } from "./lib/surface";
 import { dividerLine, handleThumb, RESIZE_HANDLE_LABEL } from "./resizable";
@@ -130,7 +130,7 @@ export function DockTab(props: {
     >
       <Text
         style={[dockLabel(), { numberOfLines: 1 }]}
-        class={`max-w-40 font-medium ${motionClass("colors")} ${props.active ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"}`}
+        class={`max-w-40 ${weightClass(font.weight("label"))} ${motionClass("colors")} ${props.active ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"}`}
       >
         {props.title}
       </Text>
@@ -184,7 +184,10 @@ export function DockDragPreview(props: {
       classList={props.classList}
       style={[chip().rest, props.style ?? null]}
     >
-      <Text class="text-foreground font-medium" style={dockLabel()}>
+      <Text
+        class={joinClass("text-foreground", weightClass(font.weight("label")))}
+        style={dockLabel()}
+      >
         {props.title}
       </Text>
     </View>

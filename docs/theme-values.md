@@ -59,6 +59,8 @@
 
 | 字段 | 说明 | NSH Gallery | shadcn/ui | Apple | Material | WinUI |
 | --- | --- | --- | --- | --- | --- | --- |
+| `typography.micro.fontWeight` | 最小号说明（计数、轴标签）的字重 | 400 | 400 | 400 | 400 | 400 |
+| `typography.micro.letterSpacing` | 最小号说明（计数、轴标签）的字距 | 0 | 0 | 0 | 0 | 0 |
 | `typography.caption.fontWeight` | 小号说明的字重 | 400 | 400 | 400 | 500 | 400 |
 | `typography.caption.letterSpacing` | 小号说明的字距 | 0 | 0 | 0 | 0.5 | 0 |
 | `typography.detail.fontWeight` | 分组标题的字重 | 400 | 400 | 400 | 400 | 400 |

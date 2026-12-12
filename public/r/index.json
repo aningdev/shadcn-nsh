@@ -306,6 +306,19 @@
       ]
     },
     {
+      "name": "typography",
+      "type": "registry:lib",
+      "title": "Type roles as classes",
+      "description": "A type role's size, line height, tracking and weight as one class string (`typeClass`), read from the active theme, so a part never writes `text-sm` or `font-semibold`.",
+      "files": [
+        {
+          "path": "packages/ui/lib/typography.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/typography.ts"
+        }
+      ]
+    },
+    {
       "name": "measure",
       "type": "registry:lib",
       "title": "Measured geometry",
