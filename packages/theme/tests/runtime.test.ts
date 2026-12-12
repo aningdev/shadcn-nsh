@@ -671,10 +671,6 @@ describe("paired foregrounds", () => {
       "popover-foreground",
       "secondary-foreground",
       "accent-foreground",
-      "info-foreground",
-      "success-foreground",
-      "warning-foreground",
-      "destructive-foreground",
     ];
     const strip = (vars: Record<string, string>) =>
       Object.fromEntries(Object.entries(vars).filter(([key]) => !pairKeys.includes(key)));
@@ -701,9 +697,7 @@ describe("paired foregrounds", () => {
     selectTheme(null);
     expect(pairedInk(colors.accent, "accent")).toBe(colors.accentForeground);
     expect(pairedInk(colors.secondary, "secondary")).toBe(colors.secondaryForeground);
-    expect(pairedInk(colors.info, "info")).toBe(colors.infoForeground);
     // A tint of a colour is not the colour: its text keeps the text's ink.
-    expect(pairedInk(tints.destructive, "destructive")).toBeUndefined();
     expect(pairedInk(tints.primary, "accent")).toBeUndefined();
     expect(pairedInk(undefined, "accent")).toBeUndefined();
     // Two tokens that paint the same fill pair the same ink: a theme aliases `muted` to `secondary`.

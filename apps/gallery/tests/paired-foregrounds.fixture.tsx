@@ -92,7 +92,6 @@ function App() {
           <Text class="text-popover-foreground">Popover pair</Text>
           <Text class="text-accent-foreground">Accent pair</Text>
           <Text class="text-destructive">Destructive tone</Text>
-          <Text class="text-destructive-foreground">Destructive pair</Text>
           <Text class="text-foreground">Plain ink</Text>
         </View>
       </View>

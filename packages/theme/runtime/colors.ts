@@ -50,13 +50,9 @@ export interface Palette {
   input: string;
   ring: string;
   info: string;
-  infoForeground: string;
   success: string;
-  successForeground: string;
   warning: string;
-  warningForeground: string;
   destructive: string;
-  destructiveForeground: string;
   scrim: string;
 }
 
@@ -87,29 +83,21 @@ const COLOR_TOKENS = {
   input: "input",
   ring: "ring",
   info: "info",
-  infoForeground: "info-foreground",
   success: "success",
-  successForeground: "success-foreground",
   warning: "warning",
-  warningForeground: "warning-foreground",
   destructive: "destructive",
-  destructiveForeground: "destructive-foreground",
   scrim: "scrim",
 } as unknown as Record<ColorRole, keyof Tokens>;
 
 /**
- * The ink a paired or status fill takes where the app's `theme.json` predates these keys: the ink
- * those faces wore then (the theme's own text on its ground).
+ * The ink a paired fill takes where the app's `theme.json` predates these keys: the ink those faces
+ * wore then (the theme's own text on its ground).
  */
 const INK_FALLBACKS: Partial<Record<ColorRole, ColorRole>> = {
   cardForeground: "foreground",
   popoverForeground: "foreground",
   secondaryForeground: "foreground",
   accentForeground: "foreground",
-  infoForeground: "foreground",
-  successForeground: "foreground",
-  warningForeground: "foreground",
-  destructiveForeground: "foreground",
 };
 
 /** Palette colors read reactively from active `theme.json` tokens. */
@@ -204,22 +192,17 @@ export type Tone = "neutral" | "primary" | ToneColorKey;
 const PAIRED_INK = {
   secondary: "secondaryForeground",
   accent: "accentForeground",
-  info: "infoForeground",
-  success: "successForeground",
-  warning: "warningForeground",
-  destructive: "destructiveForeground",
-} as const satisfies Record<"secondary" | "accent" | ToneColorKey, ColorRole>;
+} as const satisfies Record<"secondary" | "accent", ColorRole>;
 
 /**
- * The ink that pairs with a fill the theme names one for (`secondary`, `accent`, each status tone),
- * and `undefined` for any other fill: a tint or a wash of another colour, whose content keeps the
- * ink it has. `fill` is the colour the view is painted in, resolved or a token (the two name the
- * same fill where a theme aliases one to the other, as every theme aliases `muted` to
- * `secondary`).
+ * The ink that pairs with a fill the theme names one for (`secondary`, `accent`), and `undefined`
+ * for any other fill: a tint or a wash of another colour, whose content keeps the ink it has.
+ * `fill` is the colour the view is painted in, resolved or a token (the two name the same fill
+ * where a theme aliases one to the other, as every theme aliases `muted` to `secondary`).
  */
 export function pairedInk(
   fill: string | null | undefined,
-  role: "secondary" | "accent" | ToneColorKey,
+  role: "secondary" | "accent",
 ): string | undefined {
   if (fill === null || fill === undefined) return undefined;
   if (resolveColor(fill) !== resolveColor(colors[role])) return undefined;
@@ -254,13 +237,9 @@ const THEME_COLOR_TOKENS = new Set<string>([
   "input",
   "ring",
   "info",
-  "info-foreground",
   "success",
-  "success-foreground",
   "warning",
-  "warning-foreground",
   "destructive",
-  "destructive-foreground",
   "scrim",
 ]);
 

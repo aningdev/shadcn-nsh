@@ -12,7 +12,6 @@
  * L2 fields and does not store `paradigm` on the resolved `ThemeSpec`.
  */
 
-import { parseCssColorToRgba } from "./effects";
 import { mergeSpec } from "./merge-spec";
 import { expandParadigm, type ParadigmPatch, type ThemeParadigm } from "./paradigm";
 
@@ -71,27 +70,17 @@ export type PairedForegroundKey =
   | "secondary-foreground"
   | "accent-foreground";
 
-/**
- * Ink keys emitted for each status fill. Optional in source; a theme that says nothing gets the ink
- * with the highest WCAG contrast against the fill.
- */
-export type StatusForegroundKey =
-  | "destructive-foreground"
-  | "info-foreground"
-  | "success-foreground"
-  | "warning-foreground";
-
 /** The 5 chart series keys, derived from `primary`, `info`, `success`, `warning` and `destructive`. */
 export type ChartColorKey = "chart-1" | "chart-2" | "chart-3" | "chart-4" | "chart-5";
 
 /** Keys `theme.json` derives instead of reading them from a palette. */
-export type DerivedColorKey = PairedForegroundKey | StatusForegroundKey | ChartColorKey;
+export type DerivedColorKey = PairedForegroundKey | ChartColorKey;
 
-/** The 31 per-appearance color keys in `theme.json`: 18 core, 4 paired inks, 4 status inks, 5 chart. */
+/** The 27 per-appearance color keys in `theme.json`: 18 core, 4 paired inks, 5 chart. */
 export type AppearanceColorKey = CoreColorKey | DerivedColorKey;
 
-/** Any color key a recipe may reference: the core and fixed keys, plus the paired and status inks. */
-export type AnyColorKey = CoreColorKey | FixedColorKey | PairedForegroundKey | StatusForegroundKey;
+/** Any color key a recipe may reference: the core and fixed keys, plus the paired inks. */
+export type AnyColorKey = CoreColorKey | FixedColorKey | PairedForegroundKey;
 
 /** Palette written by each theme per appearance. */
 export interface CorePalette {
@@ -118,11 +107,6 @@ export interface CorePalette {
   readonly "popover-foreground"?: string;
   readonly "secondary-foreground"?: string;
   readonly "accent-foreground"?: string;
-  /** Optional ink for each status fill; omitted, the fill's most readable ink is computed. */
-  readonly "destructive-foreground"?: string;
-  readonly "info-foreground"?: string;
-  readonly "success-foreground"?: string;
-  readonly "warning-foreground"?: string;
 }
 
 /** Reference to a color inside theme recipes. */
@@ -1005,14 +989,6 @@ const PAIRED_FOREGROUNDS: readonly PairedForegroundKey[] = [
   "accent-foreground",
 ];
 
-/** Each status ink and the fill it is read on. */
-const STATUS_FOREGROUNDS: readonly (readonly [StatusForegroundKey, ToneColorKey])[] = [
-  ["destructive-foreground", "destructive"],
-  ["info-foreground", "info"],
-  ["success-foreground", "success"],
-  ["warning-foreground", "warning"],
-];
-
 const CHART_KEYS: readonly ChartColorKey[] = [
   "chart-1",
   "chart-2",
@@ -1030,85 +1006,6 @@ const CHART_RAMP: readonly CoreColorKey[] = [
   "destructive",
 ];
 
-/** The inks a status fill is weighed against, in tie-breaking order. */
-const THEME_INKS = ["var(--foreground)", "var(--background)"] as const;
-
-/** Only when neither of the theme's own inks clears AA against the fill. */
-const LITERAL_INKS = ["oklch(1 0 0)", "oklch(0 0 0)"] as const;
-
-const MIN_INK_CONTRAST = 4.5;
-
-type Rgba = readonly [number, number, number, number];
-
-/**
- * Read a palette value as a literal colour, following `var(--key)` through the appearance's own
- * palette; `undefined` when the value does not end at a literal this compiler can read.
- */
-function localColor(value: string, vars: Record<string, string>, depth = 0): string | undefined {
-  const text = value.trim();
-  const reference = /^var\(--([a-z0-9-]+)\)$/i.exec(text);
-  if (!reference) return text.includes("var(") ? undefined : text;
-  if (depth >= 8) return undefined;
-  const next = vars[reference[1]!];
-  return next === undefined ? undefined : localColor(next, vars, depth + 1);
-}
-
-/** WCAG 2.2 relative luminance of an sRGB-encoded colour. */
-function relativeLuminance([r, g, b]: Rgba): number {
-  const linear = (channel: number) =>
-    channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-  return 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
-}
-
-function contrastRatio(a: Rgba, b: Rgba): number {
-  const [high, low] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
-  return (high! + 0.05) / (low! + 0.05);
-}
-
-/** `foreground` over `background`, so a fill stated with alpha is weighed as it lands. */
-function overBackground(fill: Rgba, ground: Rgba): Rgba {
-  const a = fill[3];
-  return [
-    fill[0] * a + ground[0] * (1 - a),
-    fill[1] * a + ground[1] * (1 - a),
-    fill[2] * a + ground[2] * (1 - a),
-    1,
-  ];
-}
-
-/**
- * The ink a status fill is read in: the theme's own foreground or background, whichever separates
- * better from the fill, as long as it clears AA (`4.5`); white and black only when neither of the
- * theme's inks does. Keeping the theme's ink is what makes a status fill read like the rest of the
- * surface instead of flipping to pure black or white. A source value wins over it.
- */
-function onFillInk(fill: string, vars: Record<string, string>): string {
-  const read = (value: string): Rgba | undefined => {
-    const literal = localColor(value, vars);
-    return literal === undefined ? undefined : parseCssColorToRgba(literal);
-  };
-  const ground = read(vars.background ?? "#ffffff");
-  const stated = read(fill);
-  if (!stated) return "var(--foreground)";
-  const fillRgba = ground ? overBackground(stated, ground) : stated;
-  const best = (candidates: readonly string[]) => {
-    let ink = candidates[0]!;
-    let ratio = -1;
-    for (const candidate of candidates) {
-      const rgba = read(candidate);
-      if (!rgba) continue;
-      const candidateRatio = contrastRatio(rgba, fillRgba);
-      if (candidateRatio > ratio) {
-        ratio = candidateRatio;
-        ink = candidate;
-      }
-    }
-    return { ink, ratio };
-  };
-  const theme = best(THEME_INKS);
-  return theme.ratio >= MIN_INK_CONTRAST ? theme.ink : best(LITERAL_INKS).ink;
-}
-
 function compilePalette(palette: CorePalette): Record<string, string> {
   const out: Record<string, string> = {};
   for (const key of CORE_KEYS) {
@@ -1116,9 +1013,6 @@ function compilePalette(palette: CorePalette): Record<string, string> {
   }
   for (const key of PAIRED_FOREGROUNDS) {
     out[key] = palette[key] ?? "var(--foreground)";
-  }
-  for (const [key, fill] of STATUS_FOREGROUNDS) {
-    out[key] = palette[key] ?? onFillInk(out[fill]!, out);
   }
   CHART_KEYS.forEach((key, index) => {
     out[key] = `var(--${CHART_RAMP[index]})`;

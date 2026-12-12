@@ -27,10 +27,6 @@ colors:
     popover-foreground: "#000000"
     secondary-foreground: "#000000"
     accent-foreground: "#000000"
-    destructive-foreground: "#000000"
-    info-foreground: "#000000"
-    success-foreground: "#000000"
-    warning-foreground: "#ffffff"
     chart-1: "#007aff"
     chart-2: "#007aff"
     chart-3: "#248a3d"
@@ -59,10 +55,6 @@ colors:
     popover-foreground: "#ffffff"
     secondary-foreground: "#ffffff"
     accent-foreground: "#ffffff"
-    destructive-foreground: "#000000"
-    info-foreground: "#000000"
-    success-foreground: "#000000"
-    warning-foreground: "#000000"
     chart-1: "#0a84ff"
     chart-2: "#0a84ff"
     chart-3: "#30d158"
@@ -228,10 +220,6 @@ Apple Human Interface Guidelines / UIKit system palette (`systemBlue`, `systemBa
 - **`popover-foreground`**: light `#000000`, dark `#ffffff`
 - **`secondary-foreground`**: light `#000000`, dark `#ffffff`
 - **`accent-foreground`**: light `#000000`, dark `#ffffff`
-- **`destructive-foreground`**: light `#000000`, dark `#000000`
-- **`info-foreground`**: light `#000000`, dark `#000000`
-- **`success-foreground`**: light `#000000`, dark `#000000`
-- **`warning-foreground`**: light `#ffffff`, dark `#000000`
 - **`chart-1`**: light `#007aff`, dark `#0a84ff`
 - **`chart-2`**: light `#007aff`, dark `#0a84ff`
 - **`chart-3`**: light `#248a3d`, dark `#30d158`

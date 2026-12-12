@@ -249,50 +249,6 @@
         "hex": "#fafafa"
       }
     },
-    "destructive-foreground": {
-      "$value": {
-        "colorSpace": "oklch",
-        "components": [
-          0.14479,
-          0,
-          0
-        ],
-        "hex": "#0a0a0a"
-      }
-    },
-    "info-foreground": {
-      "$value": {
-        "colorSpace": "oklch",
-        "components": [
-          0.14479,
-          0,
-          0
-        ],
-        "hex": "#0a0a0a"
-      }
-    },
-    "success-foreground": {
-      "$value": {
-        "colorSpace": "oklch",
-        "components": [
-          0.14479,
-          0,
-          0
-        ],
-        "hex": "#0a0a0a"
-      }
-    },
-    "warning-foreground": {
-      "$value": {
-        "colorSpace": "oklch",
-        "components": [
-          0.14479,
-          0,
-          0
-        ],
-        "hex": "#0a0a0a"
-      }
-    },
     "chart-1": {
       "$value": {
         "colorSpace": "oklch",

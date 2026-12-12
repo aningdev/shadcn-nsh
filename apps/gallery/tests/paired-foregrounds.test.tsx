@@ -67,13 +67,12 @@ test("a popup row takes the accent's ink only where the pointer's fill is the ac
   expect(ink(app, "Menu rest ink")).toBe(popover);
 });
 
-test("a destructive button and badge keep the danger ink on their tint, not the solid pair", async () => {
+test("a destructive button and badge keep the danger ink on their tint", async () => {
   const app = await open("./paired-foregrounds.fixture.tsx", {
     platform: "macos",
     reducedMotion: true,
   });
-  // Every theme draws a status face as a tint of the tone with the tone's own ink, so the pair a
-  // solid fill is picked against (`destructive-foreground`) must not reach it.
+  // Every theme draws a status face as a tint of the tone with the tone's own ink.
   for (const theme of ["Build-time", "Apple"] as const) {
     await app.press(`text:${theme}`);
     await app.waitUntil(() => ink(app, "Card ink") === ink(app, "Card pair"));
@@ -81,7 +80,6 @@ test("a destructive button and badge keep the danger ink on their tint, not the 
       await app.setColorScheme(scheme);
       await app.waitUntil(() => ink(app, "Destructive ink") === ink(app, "Destructive tone"));
       expect(ink(app, "Badge ink")).toBe(ink(app, "Destructive tone"));
-      expect(ink(app, "Destructive ink")).not.toBe(ink(app, "Destructive pair"));
     }
   }
 });

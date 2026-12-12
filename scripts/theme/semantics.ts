@@ -275,7 +275,7 @@ export const SECTIONS: Section[] = [
     id: "colours",
     title: "颜色角色（`theme.json`）",
     field: "角色",
-    note: "`theme.json` 的 `cssVars`：31 个亮暗角色（18 个调色板键、4 个配对前景、4 个状态前景、5 个图表系列）与 1 个外观无关角色（`scrim`）。`primary` 既是主操作的填充，也是强调色的墨色（链接、指示条、选中标记）。",
+    note: "`theme.json` 的 `cssVars`：27 个亮暗角色（18 个调色板键、4 个配对前景、5 个图表系列）与 1 个外观无关角色（`scrim`）。`primary` 既是主操作的填充，也是强调色的墨色（链接、指示条、选中标记）。",
     rows: colourCells,
   },
   {
@@ -352,14 +352,6 @@ const DESCRIPTIONS: Record<string, string> = {
   "popover-foreground": "浮层与菜单底上的字与图标（缺省同 `foreground`）",
   "secondary-foreground": "次操作填充上的字与图标（缺省同 `foreground`）",
   "accent-foreground": "悬停与选中浅底上的字与图标（缺省同 `foreground`）",
-  "destructive-foreground":
-    "危险填充上的字与图标（缺省取 `foreground` / `background` 中与填充对比更高者，都够不到 4.5 才用白或黑）",
-  "info-foreground":
-    "提示填充上的字与图标（缺省取 `foreground` / `background` 中与填充对比更高者，都够不到 4.5 才用白或黑）",
-  "success-foreground":
-    "成功填充上的字与图标（缺省取 `foreground` / `background` 中与填充对比更高者，都够不到 4.5 才用白或黑）",
-  "warning-foreground":
-    "警告填充上的字与图标（缺省取 `foreground` / `background` 中与填充对比更高者，都够不到 4.5 才用白或黑）",
   "chart-1": "图表第 1 系列（缺省 `primary`）",
   "chart-2": "图表第 2 系列（缺省 `info`）",
   "chart-3": "图表第 3 系列（缺省 `success`）",

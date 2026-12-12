@@ -27,10 +27,6 @@ colors:
     popover-foreground: "#1d1b20"
     secondary-foreground: "#1d1b20"
     accent-foreground: "#1d1b20"
-    destructive-foreground: "#fef7ff"
-    info-foreground: "#fef7ff"
-    success-foreground: "#fef7ff"
-    warning-foreground: "#fef7ff"
     chart-1: "#6750a4"
     chart-2: "#0b57d0"
     chart-3: "#146c2e"
@@ -59,10 +55,6 @@ colors:
     popover-foreground: "#e6e0e9"
     secondary-foreground: "#e6e0e9"
     accent-foreground: "#e6e0e9"
-    destructive-foreground: "#141218"
-    info-foreground: "#141218"
-    success-foreground: "#141218"
-    warning-foreground: "#141218"
     chart-1: "#d0bcff"
     chart-2: "#a8c7fa"
     chart-3: "#6dd58c"
@@ -228,10 +220,6 @@ Material 3 Expressive (`material-web` / Compose M3) with tonal surface container
 - **`popover-foreground`**: light `#1d1b20`, dark `#e6e0e9`
 - **`secondary-foreground`**: light `#1d1b20`, dark `#e6e0e9`
 - **`accent-foreground`**: light `#1d1b20`, dark `#e6e0e9`
-- **`destructive-foreground`**: light `#fef7ff`, dark `#141218`
-- **`info-foreground`**: light `#fef7ff`, dark `#141218`
-- **`success-foreground`**: light `#fef7ff`, dark `#141218`
-- **`warning-foreground`**: light `#fef7ff`, dark `#141218`
 - **`chart-1`**: light `#6750a4`, dark `#d0bcff`
 - **`chart-2`**: light `#0b57d0`, dark `#a8c7fa`
 - **`chart-3`**: light `#146c2e`, dark `#6dd58c`

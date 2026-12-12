@@ -18,7 +18,7 @@ const REQUIRED_THEME = [
   "scrim",
 ] as const;
 
-/** The 31 per-appearance keys: 18 core, 4 paired inks, 4 status inks, 5 chart series. */
+/** The 27 per-appearance keys: 18 core, 4 paired inks, 5 chart series. */
 const REQUIRED_MODE = [
   "background",
   "card",
@@ -42,10 +42,6 @@ const REQUIRED_MODE = [
   "popover-foreground",
   "secondary-foreground",
   "accent-foreground",
-  "destructive-foreground",
-  "info-foreground",
-  "success-foreground",
-  "warning-foreground",
   "chart-1",
   "chart-2",
   "chart-3",
@@ -71,7 +67,7 @@ const REMOVED = [
 const ours = read("../theme.json");
 
 describe("theme.json (Theme v5)", () => {
-  test("declares all 7 shared theme keys and 31 light/dark core keys", () => {
+  test("declares all 7 shared theme keys and 27 light/dark core keys", () => {
     for (const key of REQUIRED_THEME) {
       expect(key in ours.cssVars.theme, `theme.${key}`).toBe(true);
     }
@@ -92,9 +88,6 @@ describe("theme.json (Theme v5)", () => {
       }
       expect(vars["secondary-foreground"]).toBe("var(--foreground)");
       expect(vars["accent-foreground"]).toBe("var(--foreground)");
-      for (const status of ["destructive", "info", "success", "warning"]) {
-        expect(vars[`${status}-foreground`]?.trim()).toBeTruthy();
-      }
       for (const series of [1, 2, 3, 4, 5]) {
         expect(vars[`chart-${series}`]?.trim()).toBeTruthy();
       }
