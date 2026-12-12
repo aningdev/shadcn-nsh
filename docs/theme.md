@@ -65,7 +65,7 @@ flowchart TB
 
 **`theme.json`。** `compileNshTheme()` 只写出以下键：
 
-`cssVars.theme`（8 个，明暗共用）：
+`cssVars.theme`（7 个，明暗共用）：
 
 | 键                                      | 来源                                              |
 | --------------------------------------- | ------------------------------------------------- |
@@ -73,7 +73,6 @@ flowchart TB
 | `radius`                                | 与 `radius-md` 相同，等于 `tokens.radius.control` |
 | `radius-md` / `radius-lg` / `radius-xl` | `control` / `container` / `modal`，单位 px        |
 | `scrim`                                 | `tokens.fixed`                                    |
-| `on-media`                              | 编译常量 `MEDIA_INK`，为 `text-on-media` 类保留   |
 
 `cssVars.light` 与 `cssVars.dark` 各 31 键。18 个调色板键来自 `tokens.light` / `tokens.dark`：`background`、`card`、`popover`、`muted`、`foreground`、`muted-foreground`、`primary`、`primary-foreground`、`secondary`、`accent`、`border`、`line`、`input`、`ring`、`info`、`success`、`warning`、`destructive`。`primary` 一个键两用：主操作的填充，以及链接、指示条、选中标记的墨色。其余是编译出的派生键，每个面与状态填充都有配对的墨色：
 
@@ -81,7 +80,7 @@ flowchart TB
 - `destructive-foreground`、`info-foreground`、`success-foreground`、`warning-foreground`：调色板里可选，缺省由编译期按 WCAG 对比挑出：在 `foreground`、`background`、白、黑里取与填充对比最高的一色，同分保留主题自己的角色。
 - `chart-1` … `chart-5`：恒为 `var(--primary)`、`var(--info)`、`var(--success)`、`var(--warning)`、`var(--destructive)`，主题不另设。
 
-`scrim` 与圆角、字体一样放在 `cssVars.theme`，不随外观变；`on-media` 也在那里，但值是编译常量 `MEDIA_INK`。照片与媒体的底是 `MEDIA_GROUND` 常量，不再进 `theme.json`。`sidebar-*` 不在契约里，任何主题都不导出；`check:sidebar`（`bun scripts/lint/sidebar.ts`）在产品与应用里拒绝这些类名与变量。
+`scrim` 与圆角、字体一样放在 `cssVars.theme`，不随外观变。照片与媒体的底、以及盖在上面的浅色字，是 `packages/theme/media.ts` 的 `MEDIA_GROUND` / `MEDIA_INK` 常量，不进 `theme.json`，也没有对应的 Tailwind 类。`Plot` 在深色格上用页面自己的墨色：亮色下 `data-dark:text-background`，暗色下 `dark:data-dark:text-foreground`。`sidebar-*` 不在契约里，任何主题都不导出；`check:sidebar`（`bun scripts/lint/sidebar.ts`）在产品与应用里拒绝这些类名与变量。
 
 **`ThemeSpec`。** 颜色以外的外观都在这里，不进 `theme.json`：
 

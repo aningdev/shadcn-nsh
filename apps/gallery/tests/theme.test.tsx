@@ -26,14 +26,14 @@ test("text and muted are stable color tokens", async () => {
 test("the media ink constant is white in both appearances", async () => {
   const light = await open("./theme.fixture.tsx", { colorScheme: "light" });
   const dark = await open("./theme.fixture.tsx", { colorScheme: "dark" });
-  expect(find(light.texts(), "on-media=")).toBe(MEDIA_INK);
-  expect(find(dark.texts(), "on-media=")).toBe(MEDIA_INK);
+  expect(find(light.texts(), "media-ink=")).toBe(MEDIA_INK);
+  expect(find(dark.texts(), "media-ink=")).toBe(MEDIA_INK);
 });
 
 test("the media ground constant is the same near-black in both appearances", async () => {
   const light = await open("./theme.fixture.tsx", { colorScheme: "light" });
   const dark = await open("./theme.fixture.tsx", { colorScheme: "dark" });
-  expect(find(light.texts(), "media=")).toBe(MEDIA_GROUND);
-  expect(find(dark.texts(), "media=")).toBe(MEDIA_GROUND);
-  expect(find(light.texts(), "media=")).not.toBe(find(light.texts(), "text="));
+  expect(find(light.texts(), "media-ground=")).toBe(MEDIA_GROUND);
+  expect(find(dark.texts(), "media-ground=")).toBe(MEDIA_GROUND);
+  expect(find(light.texts(), "media-ground=")).not.toBe(find(light.texts(), "text="));
 });

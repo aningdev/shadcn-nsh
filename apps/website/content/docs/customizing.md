@@ -47,7 +47,7 @@ selectTheme(nativeTheme());
 
 ### What the build writes
 
-`theme.json` is the layer NSH and Tailwind read: `cssVars.theme` (fonts, `radius`, `radius-md`, `radius-lg`, `radius-xl`, `scrim`, `media`, `on-media`) and the same color roles in `cssVars.light` and `cssVars.dark`. Edit keys, and keep the set. Both appearances need the same keys. Components refer to roles by name.
+`theme.json` is the layer NSH and Tailwind read: `cssVars.theme` (fonts, `radius`, `radius-md`, `radius-lg`, `radius-xl`, `scrim`) and the same color roles in `cssVars.light` and `cssVars.dark`. `MEDIA_GROUND` and `MEDIA_INK` are constants in `lib/ui/media.ts`, not theme keys. Edit keys, and keep the set. Both appearances need the same keys. Components refer to roles by name.
 
 In this repository, `bun run theme:build` exports `theme.json`, `DESIGN.md` and the two `.tokens.json` files from the resolved spec. They are generated: change the TypeScript spec, then run the build. [Theme specification](./theme#files) lists every export.
 
@@ -84,7 +84,7 @@ In a monorepo, component files live under `packages/ui/` instead of the app root
 
 ### Colors, radii, and the spec
 
-`theme.json` holds the colors for both appearances, the three layer radii (`radius-md`, `radius-lg`, `radius-xl`, with `radius` equal to `radius-md`), the fixed `scrim` / `media` / `on-media` values, and `font-sans` / `font-mono`. Every component reads them through `lib/ui/theme.ts`.
+`theme.json` holds the colors for both appearances, the three layer radii (`radius-md`, `radius-lg`, `radius-xl`, with `radius` equal to `radius-md`), the fixed `scrim`, and `font-sans` / `font-mono`. `MEDIA_GROUND` and `MEDIA_INK` live in `lib/ui/media.ts` as constants. Every component reads them through `lib/ui/theme.ts`.
 
 ```tsx
 import { colors, control, shape } from "@/lib/ui/theme";

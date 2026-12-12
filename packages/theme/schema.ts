@@ -13,7 +13,6 @@
  */
 
 import { parseCssColorToRgba } from "./effects";
-import { MEDIA_INK } from "./media";
 import { mergeSpec } from "./merge-spec";
 import { expandParadigm, type ParadigmPatch, type ThemeParadigm } from "./paradigm";
 
@@ -1138,7 +1137,6 @@ export function compileNshTheme(spec: ThemeSpec): NshThemeFile {
     "radius-lg": `${radius.container}px`,
     "radius-xl": `${radius.modal}px`,
     scrim: fixed.scrim,
-    "on-media": MEDIA_INK,
   };
   return {
     name: spec.label,

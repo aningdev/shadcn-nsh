@@ -7,7 +7,7 @@ type Theme = { cssVars: { theme: Vars; light: Vars; dark: Vars } };
 const read = (file: string) =>
   JSON.parse(readFileSync(new URL(file, import.meta.url), "utf8")) as Theme;
 
-/** The shared contract: 8 `cssVars.theme` keys (`docs/theme.md`). */
+/** The shared contract: 7 `cssVars.theme` keys (`docs/theme.md`). */
 const REQUIRED_THEME = [
   "font-sans",
   "font-mono",
@@ -16,7 +16,6 @@ const REQUIRED_THEME = [
   "radius-lg",
   "radius-xl",
   "scrim",
-  "on-media",
 ] as const;
 
 /** The 31 per-appearance keys: 18 core, 4 paired inks, 4 status inks, 5 chart series. */
@@ -72,7 +71,7 @@ const REMOVED = [
 const ours = read("../theme.json");
 
 describe("theme.json (Theme v5)", () => {
-  test("declares all 8 shared theme keys and 31 light/dark core keys", () => {
+  test("declares all 7 shared theme keys and 31 light/dark core keys", () => {
     for (const key of REQUIRED_THEME) {
       expect(key in ours.cssVars.theme, `theme.${key}`).toBe(true);
     }

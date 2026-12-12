@@ -4,7 +4,6 @@ name: "shadcn neutral"
 description: "shadcn/ui's neutral palette paired with flat surfaces (`press.scale: 1`) and Tailwind-style border/shadow lifts (`new-york-v4`)."
 colors:
   scrim: "#00000080"
-  on-media: "#ffffff"
   light:
     background: "#ffffff"
     card: "#ffffff"

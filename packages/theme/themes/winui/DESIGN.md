@@ -4,7 +4,6 @@ name: "WinUI 3"
 description: "Windows 11 WinUI 3: crisp 4px control corners, bevel elevation strokes, layered Fluent 2 Acrylic (overlay, glass, hint, modal) with backdrop blur, specular rim and acrylic noise grain, double focus rings, and critically damped motion (83/167/250/333 ms, zeta >= 1, no press spring)."
 colors:
   scrim: "#0000004d"
-  on-media: "#ffffff"
   light:
     background: "#f3f3f3"
     card: "#fbfbfb"

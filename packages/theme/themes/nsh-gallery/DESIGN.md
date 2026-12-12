@@ -4,7 +4,6 @@ name: "NSH Gallery"
 description: "NSH Gallery: graphite dark and paper light surfaces with a lime primary (`#b4e04a` in light, `#c4ec6a` in dark) on dark ink, continuous squircle corners, ease-out timing motion, and layered surface finishes."
 colors:
   scrim: "#00000073"
-  on-media: "#ffffff"
   light:
     background: "#f6f6f9"
     card: "#ffffff"

@@ -63,7 +63,6 @@ const EXPECTED_LIGHT_KEYS = [
 const REQUIRED_THEME_KEYS = [
   "font-mono",
   "font-sans",
-  "on-media",
   "radius",
   "radius-lg",
   "radius-md",

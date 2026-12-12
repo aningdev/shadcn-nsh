@@ -1,10 +1,9 @@
 /**
  * The ground a photo or a video sits on, and the ink drawn over it. Both are fixed across themes
  * and appearances: an image viewer or a caption needs the same near-black ground and white ink in
- * every theme, so they are constants rather than theme tokens.
- *
- * `on-media` is still written into `theme.json` `cssVars.theme` as a constant, because the
- * `text-on-media` class is part of the public Tailwind surface (`Plot`'s labels over a dark cell).
+ * every theme, so they are constants rather than theme tokens. Neither is written into `theme.json`
+ * or exposes a Tailwind class; `Plot`'s labels over a dark cell use the page's own `background` in
+ * light and `foreground` in dark instead.
  *
  * Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
  */

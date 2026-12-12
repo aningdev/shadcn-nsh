@@ -86,7 +86,7 @@ const image = signal<ImageViewerImage | null>(null);
 
 There are no `ImageViewerClose` or `ImageViewerCaption` parts: the close button is always there and
 the caption is always the `alt`, which is also the image's name for screen readers. The ground is
-the theme's `media`, dark in either appearance, with `on-media` ink, and `groundClass`,
+the fixed `MEDIA_GROUND`, dark in either appearance, with `MEDIA_INK` ink, and `groundClass`,
 `captionClass` and `closeClass` paint over the ground, the caption's strip and the close button's
 chip. A gallery of images in one viewer is the app's — set `image` to the next one. A
 [`TextView`](/docs/components/text-view) reports the image it was pressed on (`onImagePress`) in

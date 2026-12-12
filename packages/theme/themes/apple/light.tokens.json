@@ -357,17 +357,6 @@
         "alpha": 0.4,
         "hex": "#000000"
       }
-    },
-    "on-media": {
-      "$value": {
-        "colorSpace": "oklch",
-        "components": [
-          1,
-          0,
-          0
-        ],
-        "hex": "#ffffff"
-      }
     }
   },
   "typography": {

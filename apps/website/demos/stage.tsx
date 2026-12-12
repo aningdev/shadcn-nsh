@@ -334,8 +334,8 @@ export const ui = () => ({
   info: colors.info,
   warn: colors.warning,
   danger: colors.destructive,
-  // The ink of content drawn over a photograph, a caption or a chart's tile: `on-media`, the one
-  // text role the theme keeps out of the appearance (a carousel's caption, a chart's label).
+  // The ink of content drawn over a photograph, a caption or a chart's tile: `MEDIA_INK`, the one
+  // fixed white the app keeps out of the theme (a carousel's caption).
   onMedia: MEDIA_INK,
   card: { ...sectionSurface(), backgroundColor: colors.card },
   row: { ...sectionSurface(), backgroundColor: colors.card },

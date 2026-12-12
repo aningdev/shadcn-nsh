@@ -12,8 +12,8 @@ function App() {
       <Text>{`menu=${css(surface("overlay").style.borderColor)}`}</Text>
       <Text>{`text=${colors.foreground}`}</Text>
       <Text>{`muted=${colors.mutedForeground}`}</Text>
-      <Text>{`media=${MEDIA_GROUND}`}</Text>
-      <Text>{`on-media=${MEDIA_INK}`}</Text>
+      <Text>{`media-ground=${MEDIA_GROUND}`}</Text>
+      <Text>{`media-ink=${MEDIA_INK}`}</Text>
     </View>
   );
 }

@@ -8,8 +8,7 @@
       "radius-md": "4px",
       "radius-lg": "8px",
       "radius-xl": "8px",
-      "scrim": "oklch(0 0 0 / 0.302)",
-      "on-media": "oklch(1 0 0)"
+      "scrim": "oklch(0 0 0 / 0.302)"
     },
     "light": {
       "background": "oklch(0.96415 0 0)",

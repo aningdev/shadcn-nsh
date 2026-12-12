@@ -226,8 +226,8 @@ const NEWS = [
   "Search finds words in images and PDFs",
 ];
 
-/** Ink over a photo. The veil is the theme's scrim. The ink is `on-media`, white in every
- * appearance, read where it is drawn so a theme switch follows. */
+/** Ink over a photo. The veil is the theme's scrim. The ink is `MEDIA_INK`, white in every
+ * appearance: it is a constant, not a theme token. */
 const veil = (share: number) => alpha(token("scrim"), share);
 const whiteInk = (a: number) => alpha(MEDIA_INK, a);
 
