@@ -2,24 +2,24 @@
 // with this library's parts — `PickerFrom` opens `EmojiPanel` in a `Popover` anchored on the smile button
 // with a pointer (or a bottom `Sheet` on touch), a composer field with the smile button inside it, and a
 // message with toggleable reaction chips and a quick-reactions bar.
-import { alpha, colors, feedback, motion, press, shape } from "@shadcn-nsh/theme";
+import { alpha, colors, motion, press, shape } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 import { Smile } from "lucide";
 import type { JSX } from "nsh";
 import { platform, reduceMotion, signal, Text, View, type ViewStyle } from "nsh";
 
+import { IconButton } from "@/packages/ui/button";
+import { ButtonGroup, ButtonGroupSeparator } from "@/packages/ui/button-group";
 import { EmojiPanel } from "@/packages/ui/emoji-picker";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/packages/ui/input-group";
 import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
 import { Sheet, SheetContent } from "@/packages/ui/sheet";
+import { Toggle } from "@/packages/ui/toggle";
 
 import { DemoCard, DemoPage } from "../kit";
 
 /** A pointer and a keyboard: the picker pops over its button; a phone opens it in a sheet. */
 const pointer = platform.desktop;
-
-/** The pressed shade as a class, for the chips that take classes. */
-const pressedClass = () => `active:opacity-[${feedback.passive.pressedOpacity}]`;
 
 /**
  * Press feedback for the demo's bare buttons, as deep as the theme's press: none under reduced
@@ -236,59 +236,41 @@ function Reactions() {
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, paddingLeft: 42 }}>
           <Each of={reactions()} key={(r) => r.emoji}>
             {(r) => (
-              <View
-                role="button"
+              <Toggle
+                variant="outline"
+                text
+                pressed={r().mine}
+                onPressedChange={() => react(r().emoji)}
                 accessibilityLabel={`${r().emoji} ${r().count}`}
-                accessibilityState={{ selected: r().mine }}
-                onPress={() => react(r().emoji)}
-                class={`flex-row items-center gap-1 rounded-full border px-2 ${pressedClass()}`}
-                style={{
-                  height: 26,
-                  borderColor: r().mine ? colors.primary : colors.border,
-                  backgroundColor: r().mine ? colors.primary : colors.card,
-                }}
+                class="h-[26px] rounded-full px-2"
               >
-                <Text style={{ fontSize: 14 }}>{r().emoji}</Text>
-                <Text
-                  style={{
-                    fontSize: 12,
-                    fontWeight: "600",
-                    color: r().mine ? colors.primaryForeground : colors.mutedForeground,
-                    fontVariant: ["tabular-nums"],
-                  }}
-                >
-                  {r().count}
+                <Text style={{ fontSize: 14 }}>
+                  {r().emoji}{" "}
+                  <Text style={{ fontSize: 12, fontWeight: "600", fontVariant: ["tabular-nums"] }}>
+                    {r().count}
+                  </Text>
                 </Text>
-              </View>
+              </Toggle>
             )}
           </Each>
         </View>
-        <View
-          class="border-border flex-row items-center gap-0.5 self-start rounded-full border"
-          style={{ marginLeft: 42, padding: 3, backgroundColor: colors.card }}
+        <ButtonGroup
+          class="border-border bg-card flex-row items-center self-start rounded-full border"
+          style={{ marginLeft: 42, padding: 3 }}
         >
           <Each of={recent().slice(0, 6)} key={(emoji) => emoji}>
             {(emoji) => (
-              <View
-                role="button"
+              <IconButton
+                variant="ghost"
                 accessibilityLabel={`React ${emoji()}`}
                 onPress={() => react(emoji())}
-                class="hover:bg-accent items-center justify-center"
-                activeStyle={sink.activeStyle}
-                style={{
-                  ...sink.transition,
-                  width: pointer ? 30 : 38,
-                  height: pointer ? 30 : 38,
-                  borderRadius: shape.control,
-                }}
+                class={pointer ? "size-[30px]" : "size-[38px]"}
               >
                 <Text style={{ fontSize: pointer ? 18 : 22 }}>{emoji()}</Text>
-              </View>
+              </IconButton>
             )}
           </Each>
-          <View
-            style={{ width: 1, height: 18, marginHorizontal: 3, backgroundColor: colors.border }}
-          />
+          <ButtonGroupSeparator orientation="vertical" class="mx-[3px] h-[18px] self-center" />
           <PickerFrom
             open={open()}
             onOpenChange={(next) => open.set(next)}
@@ -306,7 +288,7 @@ function Reactions() {
               />
             }
           />
-        </View>
+        </ButtonGroup>
       </View>
     </DemoCard>
   );

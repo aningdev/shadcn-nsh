@@ -3,8 +3,19 @@
 import type { TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { split, Text, View } from "nsh";
 
-import { colors, font, metrics, rounded, shape, stroke, surface, terminal } from "../theme";
-import { joinClass, lookClasses, selectionClass } from "./lib/look";
+import {
+  colors,
+  control,
+  font,
+  metrics,
+  rounded,
+  shape,
+  stroke,
+  surface,
+  terminal,
+} from "../theme";
+import { fillInkClass } from "./lib/feedback";
+import { joinClass, lookClasses, selectionClass, stateProps } from "./lib/look";
 import { controlSize, density } from "./lib/sizes";
 
 /**
@@ -51,6 +62,11 @@ export type ItemProps = ViewProps & {
    * @default true
    */
   selectable?: boolean;
+  /** Chosen in its list: the highlight fill under it (`control("list")`), its title in that fill's
+   * ink. A row that is `onPress` itself says so with this and its `accessibilityState`.
+   * @default false
+   */
+  selected?: boolean;
 };
 
 /** What sits before an item's content: an avatar, an icon's tile, a clipping frame. */
@@ -124,21 +140,33 @@ export function Item(props: ItemProps) {
     "variant",
     "size",
     "selectable",
+    "selected",
+    "accessibilityState",
     "web",
     "class",
     "classList",
     "style",
     "children",
   ]);
-  // The row's surface, edge and corners are classes, so an app's `class` restyles them.
+  // The row's surface, edge and corners are classes, so an app's `class` restyles them; the
+  // selection's fill goes after them, under the row's state, so it wins while the row is chosen.
   const look = () =>
     lookClasses(itemLook.item(props.variant ?? "default", props.size ?? "default"));
   return (
     <View
       {...rest}
+      {...stateProps(() => ({ selected: !!props.selected }), {
+        accessibilityState: () => props.accessibilityState,
+      })}
       selectable={props.selectable ?? true}
       web={{ element: "li", ...own.web }}
-      class={joinClass(joinClass(selectionClass, look().class), props.class)}
+      class={joinClass(
+        joinClass(
+          joinClass("group", joinClass(selectionClass, look().class)),
+          control("list").selectedClass,
+        ),
+        props.class,
+      )}
       classList={props.classList}
       style={[look().rest, props.style ?? null]}
     >
@@ -186,7 +214,10 @@ export function ItemTitle(props: ItemTitleProps) {
   return (
     <Text
       {...rest}
-      class={joinClass(look().class, props.class)}
+      class={joinClass(
+        joinClass(look().class, fillInkClass(control("list").highlightInk, "group-selected")),
+        props.class,
+      )}
       classList={props.classList}
       style={[look().rest, props.style ?? null]}
     >

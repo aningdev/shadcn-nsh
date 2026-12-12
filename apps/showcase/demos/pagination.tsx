@@ -3,13 +3,12 @@ import { Icon } from "@shadcn-nsh/ui";
 // Pagination: the official gallery's scene
 // (`references/nsh/examples/gallery/demos/PaginationDemo.tsx`) with this library's parts — search
 // results with a count, a table's footer with its page size, a compact pager for a phone, and an
-// archive of ten thousand pages whose ellipses open jump menus, with an offline state. `nsh/base`'s
-// `Pagination` owns which pages show; the page is the app's.
+// archive of ten thousand pages, with an offline state. `nsh/base`'s `Pagination` owns which pages
+// show; the page is the app's.
 import { ChevronRight } from "lucide";
 import { platform, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
-import { Menu, MenuContent, MenuItem, menuItemSize, MenuTrigger } from "@/packages/ui/menu";
 import { Pagination, paginationArrows, type PaginationItemState } from "@/packages/ui/pagination";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 
@@ -21,62 +20,9 @@ const pointer = platform.desktop;
 /** `n` with thousands separators, the same on every platform. */
 const grouped = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 
-/** The pages an ellipsis menu lists: those it hides nearest the current page, at most 100. */
-function hiddenPages(start: number, end: number, current: number) {
-  const last = 100;
-  const [from, to] =
-    end - start <= last
-      ? [start, end]
-      : start > current
-        ? [start, start + last]
-        : [end - last, end];
-  return Array.from({ length: to - from }, (_, i) => from + i);
-}
-
-/** An ellipsis that opens a menu of the pages it hides: up to 100 rows, so the menu scrolls, the
- * arrow keys moving through its rows and into view. */
-function JumpMenu(props: {
-  start: number;
-  end: number;
-  current: number;
-  onPick: (page: number) => void;
-}) {
-  const pages = () => hiddenPages(props.start, props.end, props.current);
-  return (
-    <Menu>
-      <MenuTrigger>
-        <View
-          accessibilityLabel={`Pages ${grouped(props.start)} to ${grouped(props.end - 1)}`}
-          // The whole item, its padding too, opens the menu: 44 points on a touch screen.
-          class={`${pointer ? "min-w-8" : "min-w-11"} hover:bg-accent -mx-2 items-center justify-center self-stretch rounded-md px-2`}
-        >
-          <Text style={{ color: colors.mutedForeground, fontSize: 13 }}>…</Text>
-        </View>
-      </MenuTrigger>
-      <MenuContent sideOffset={4} collisionPadding={8} minWidth={80}>
-        <Each of={pages()}>
-          {(page) => (
-            <MenuItem onSelect={() => props.onPick(page())}>
-              <Text
-                style={{
-                  fontSize: menuItemSize.font,
-                  color: colors.foreground,
-                  fontVariant: ["tabular-nums"],
-                }}
-              >
-                {grouped(page())}
-              </Text>
-            </MenuItem>
-          )}
-        </Each>
-      </MenuContent>
-    </Menu>
-  );
-}
-
 /**
  * Pagination: search results with a count, a table's footer with its page size, a compact pager
- * for a phone, and an archive of ten thousand pages with jump menus and an offline state.
+ * for a phone, and an archive of ten thousand pages with static ellipses and an offline state.
  */
 /** Search results with a count: seven pages where the card is wide, five in a phone-wide one. */
 function Results() {
@@ -293,8 +239,8 @@ function Compact() {
   );
 }
 
-/** An archive of ten thousand pages: the one pagination that draws its items, an ellipsis
- * opening a menu of the pages it hides. */
+/** An archive of ten thousand pages: the one pagination that draws its items, numbers with
+ * separators and the component's static ellipsis. */
 function Archive() {
   const pages = 10000;
   const page = signal(5000);
@@ -306,11 +252,9 @@ function Archive() {
     page.set(next);
     log.set([`onPageChange(${next})`, ...log()].slice(0, 3));
   };
-  // An ellipsis opens a menu of the pages it hides, numbers get separators, Previous and Next
-  // are chevrons.
+  // Numbers get separators, Previous and Next are chevrons; the ellipsis stays the component's.
   const draw = (item: PaginationItemState) => {
-    if (item.kind === "ellipsis")
-      return <JumpMenu start={item.start!} end={item.end!} current={page()} onPick={go} />;
+    if (item.kind === "ellipsis") return <Text>…</Text>;
     if (item.kind === "page")
       return <Text style={{ fontVariant: ["tabular-nums"] }}>{grouped(item.page)}</Text>;
     return (
@@ -322,7 +266,7 @@ function Archive() {
   return (
     <DemoCard
       title="Ten thousand pages"
-      subtitle="An ellipsis opens the pages it hides"
+      subtitle="Ellipses mark the pages they hide"
       style={{ gap: 12 }}
     >
       <View style={{ flexDirection: "row" }}>

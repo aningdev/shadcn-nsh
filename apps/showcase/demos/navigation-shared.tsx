@@ -1,4 +1,4 @@
-import { animate, colors, feedback, motion, rounded, shape } from "@shadcn-nsh/theme";
+import { animate, colors, feedback, motion, rounded, shape, stroke } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 // The Navigation batch's shared bits (its files alone): the platform's line of a hint, the caption
 // row, the labeled switch a card's trailing edge shows, the settle an entrance animates with, and
@@ -124,7 +124,7 @@ export function PageBar(props: {
         gap: 8,
         paddingHorizontal: 12,
         backgroundColor: fill(),
-        borderBottomWidth: props.transparent || props.background ? 0 : 1,
+        borderBottomWidth: props.transparent || props.background ? 0 : stroke.hairline,
         borderBottomColor: colors.border,
       }}
     >

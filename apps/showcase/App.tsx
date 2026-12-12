@@ -50,6 +50,7 @@ import {
   InputGroupInput,
   InputGroupText,
 } from "@/packages/ui/input-group";
+import { Item, ItemTitle } from "@/packages/ui/item";
 import {
   Menu,
   MenuContent,
@@ -257,41 +258,33 @@ function Search() {
   );
 }
 
-/** A demo in the sidebar: 28 pt, a fill under the pointer, a raised row with an edge and the accent
- * icon when selected, the focus ring too while the list has the keyboard focus (`focused`). No stop
- * of Tab: the list is. */
+/** A demo in the sidebar: 28 pt, a list's fill under the pointer, the list's highlight fill and
+ * ink when selected (`Item selected`), the focus ring too while the list has the keyboard focus
+ * (`focused`). No stop of Tab: the list is. */
 function SidebarRow(props: {
   demo: DemoEntry;
   focused: boolean;
   onLayout: (bounds: Bounds) => void;
 }) {
   const active = () => selected().name === props.demo.name;
-  const raised = () => surface("raised").style;
-  const edge = () => {
-    const color = raised().borderColor;
-    return typeof color === "string" ? color : undefined;
-  };
   return (
-    <View
+    <Item
       onPress={() => select(props.demo)}
       focusable={false}
       onLayout={({ bounds }) => props.onLayout(bounds)}
       role="button"
       accessibilityLabel={props.demo.name}
-      accessibilityState={{ selected: active(), current: active() ? "page" : undefined }}
+      accessibilityState={{ current: active() ? "page" : undefined }}
+      selected={active()}
+      selectable={false}
       hoverStyle={active() ? undefined : feedback.hoverStyle()}
       style={{
         height: 28,
         marginHorizontal: 8,
-        flexDirection: "row",
-        alignItems: "center",
+        flexWrap: "nowrap",
         gap: 9,
         paddingHorizontal: 8,
-        ...rounded(shape.control),
-        borderWidth: surfaceBorderWidth(edge()),
-        borderColor: active() ? (edge() ?? colors.border) : "transparent",
-        backgroundColor: active() ? (raised().backgroundColor ?? colors.card) : "transparent",
-        boxShadow: active() ? raised().boxShadow : undefined,
+        paddingVertical: 0,
         ...(active() && props.focused ? feedback.focusRing() : {}),
       }}
     >
@@ -300,19 +293,18 @@ function SidebarRow(props: {
         size={15}
         tint={active() ? colors.foreground : colors.mutedForeground}
       />
-      <Text
+      <ItemTitle
         style={{
           flex: 1,
           minWidth: 0,
           numberOfLines: 1,
           fontSize: 13,
           fontWeight: active() ? "500" : "400",
-          color: colors.foreground,
         }}
       >
         {props.demo.name}
-      </Text>
-    </View>
+      </ItemTitle>
+    </Item>
   );
 }
 

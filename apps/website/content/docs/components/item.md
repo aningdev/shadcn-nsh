@@ -146,6 +146,29 @@ ItemGroup
 </ItemMedia>
 ```
 
+### Selected
+
+```tsx
+<ItemGroup>
+  <Item selected>
+    <ItemContent>
+      <ItemTitle>Inbox</ItemTitle>
+      <ItemDescription>Three unread</ItemDescription>
+    </ItemContent>
+  </Item>
+  <Item>
+    <ItemContent>
+      <ItemTitle>Drafts</ItemTitle>
+      <ItemDescription>Nothing waiting</ItemDescription>
+    </ItemContent>
+  </Item>
+</ItemGroup>
+```
+
+A selected row takes the list's highlight fill and its title that fill's ink, the same state a
+table row's `selected` or a tree row's choice wears; mix it with `onPress` and `role="button"` for
+a row that also changes what is shown.
+
 ### A row that takes presses
 
 ```tsx
@@ -172,18 +195,18 @@ ItemGroup
 
 ## API
 
-| Part              | Props                                                                                         | Description                                                                             |
-| ----------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `ItemGroup`       | every view prop                                                                               | `role="list"`, a column `density.gap` apart; a `ul` on the web                          |
-| `ItemSeparator`   | every view prop                                                                               | A hairline, 4 points above and below; a `li` with `role="none"` on the web              |
-| `Item`            | `variant`: `"default"`, `"outline"` or `"muted"`; `size`: `"default"` or `"sm"`; `selectable` | The row — no surface, a hairline edge, or the muted fill; a `li` on the web             |
-| `ItemMedia`       | `variant`: `"default"`, `"icon"` or `"image"`                                                 | What sits before the content                                                            |
-| `ItemContent`     | every view prop                                                                               | A column that takes the room the row leaves                                             |
-| `ItemTitle`       | every text prop                                                                               | The label's size, medium, in the text colour                                            |
-| `ItemDescription` | every text prop                                                                               | A step quieter, muted, two lines (`numberOfLines: 2`); a reader hears the text it shows |
-| `ItemActions`     | every view prop                                                                               | A row, 8 points apart                                                                   |
-| `ItemHeader`      | every view prop                                                                               | A line across the row, above the content                                                |
-| `ItemFooter`      | every view prop                                                                               | A line across the row, under the content                                                |
+| Part              | Props                                                                                                     | Description                                                                                                      |
+| ----------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `ItemGroup`       | every view prop                                                                                           | `role="list"`, a column `density.gap` apart; a `ul` on the web                                                   |
+| `ItemSeparator`   | every view prop                                                                                           | A hairline, 4 points above and below; a `li` with `role="none"` on the web                                       |
+| `Item`            | `variant`: `"default"`, `"outline"` or `"muted"`; `size`: `"default"` or `"sm"`; `selectable`; `selected` | The row — no surface, a hairline edge, the muted fill, or the list's highlight while selected; a `li` on the web |
+| `ItemMedia`       | `variant`: `"default"`, `"icon"` or `"image"`                                                             | What sits before the content                                                                                     |
+| `ItemContent`     | every view prop                                                                                           | A column that takes the room the row leaves                                                                      |
+| `ItemTitle`       | every text prop                                                                                           | The label's size, medium, in the text colour                                                                     |
+| `ItemDescription` | every text prop                                                                                           | A step quieter, muted, two lines (`numberOfLines: 2`); a reader hears the text it shows                          |
+| `ItemActions`     | every view prop                                                                                           | A row, 8 points apart                                                                                            |
+| `ItemHeader`      | every view prop                                                                                           | A line across the row, above the content                                                                         |
+| `ItemFooter`      | every view prop                                                                                           | A line across the row, under the content                                                                         |
 
 ### Item
 
@@ -194,6 +217,7 @@ ItemGroup
 | `variant`    | `"default" \| "outline" \| "muted"` | `"default"` |
 | `size`       | `"default" \| "sm"`                 | `"default"` |
 | `selectable` | `boolean`                           | `true`      |
+| `selected`   | `boolean`                           | `false`     |
 
 <!-- /api -->
 

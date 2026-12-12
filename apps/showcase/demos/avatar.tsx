@@ -65,30 +65,20 @@ function Person(props: {
 }) {
   const round = "rounded-full overflow-hidden";
   return (
-    <View
-      style={{
-        width: props.side,
-        height: props.side,
-        flexShrink: 0,
-        ...(props.ring
-          ? { borderRadius: props.side / 2, padding: 2, backgroundColor: colors.card }
-          : {}),
-      }}
+    <Avatar
+      src={props.src}
+      name={props.name}
+      accessibilityLabel={props.label}
+      fallbackDelay={props.delay}
+      onStatusChange={({ status }) => props.onStatus?.(status)}
+      class={props.ring ? "ring-card ring-2" : undefined}
+      style={{ width: props.side, height: props.side, flexShrink: 0 }}
+      imageClass={`${round} border border-foreground/10 bg-muted ${props.fadeIn ? fade() : ""}`}
+      fallbackClass={`${round} items-center justify-center font-semibold text-[${Math.round(props.side / 2.8)}px]`}
+      fallback={props.fallback}
     >
-      <Avatar
-        src={props.src}
-        name={props.name}
-        accessibilityLabel={props.label}
-        fallbackDelay={props.delay}
-        onStatusChange={({ status }) => props.onStatus?.(status)}
-        style={{ flex: 1 }}
-        imageClass={`${round} border border-foreground/10 bg-muted ${props.fadeIn ? fade() : ""}`}
-        fallbackClass={`${round} items-center justify-center font-semibold text-[${Math.round(props.side / 2.8)}px]`}
-        fallback={props.fallback}
-      >
-        {props.children}
-      </Avatar>
-    </View>
+      {props.children}
+    </Avatar>
   );
 }
 
