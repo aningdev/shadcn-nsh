@@ -63,17 +63,27 @@ export type PlotProps<T = any> = BasePlotProps<T> & {
 
 /**
  * A plot (`nsh/base`'s `Plot`) wearing this library's hover parts: the cross line under the pointer
- * (a hairline by default, a band over bars; `crossLine`) and the hover's dot, 10 points and ringed.
+ * (a hairline by default, a band over bars; `crossLine`) and the hover's dot, sized and ringed by
+ * `chart.mark`.
  * Every base prop passes through, so an app sizes it and gives it its marks; a mark whose dot needs
  * its series' color styles it (`hoverDotStyle={plotHoverDot(color)}`).
  */
 export function Plot<T = any>(props: PlotProps<T>) {
-  const [own, rest] = split(props, ["crossLine", "dotClass", "crossLineClass", "crossLineStyle"]);
+  const [own, rest] = split(props, [
+    "crossLine",
+    "dotClass",
+    "dotStyle",
+    "crossLineClass",
+    "crossLineStyle",
+  ]);
   const line = () => plotCrossLineLook(own.crossLine);
+  const dotStyle =
+    own.dotClass === undefined ? [plotDotStyle(), own.dotStyle ?? null] : (own.dotStyle ?? null);
   return (
     <BasePlot
       {...rest}
       dotClass={own.dotClass === undefined ? plotDotClass : own.dotClass}
+      dotStyle={dotStyle}
       crossLineClass={own.crossLineClass ?? line()?.crossLineClass}
       crossLineStyle={own.crossLineStyle ?? line()?.crossLineStyle}
     />
@@ -104,7 +114,14 @@ export function Legend(props: {
       style={[{ flexDirection: "row", alignItems: "center", gap: 6 }, props.style ?? null]}
     >
       <If when={!terminal}>
-        <View style={{ width: 9, height: 9, borderRadius: 2.5, backgroundColor: props.color }} />
+        <View
+          style={{
+            width: control("chart").legendSize,
+            height: control("chart").legendSize,
+            borderRadius: control("chart").legendCorner,
+            backgroundColor: props.color,
+          }}
+        />
       </If>
       <Text class="text-muted-foreground" style={{ fontSize: 13 }}>
         {props.label}
@@ -203,9 +220,14 @@ function plotCrossLine(o?: { band?: boolean }) {
 const plotCrossLineLook = (crossLine: PlotCrossLine | undefined) =>
   crossLine === false ? undefined : plotCrossLine({ band: crossLine === "band" });
 
-/** The hover's dot (a `Plot`'s `dotClass`): 10 points, ringed. */
-// fixed: the dot's ring is 2 points so it cuts its line out; a chart mark has no theme slot.
-const plotDotClass = "size-2.5 rounded-full border-2";
+/** The hover's dot (a `Plot`'s `dotClass`): round, sized and ringed by `chart.mark`. */
+const plotDotClass = "rounded-full";
+
+/** The dot's geometry: `chart.mark`'s size and the ring that cuts it out of its line. */
+function plotDotStyle(): ViewStyle {
+  const c = control("chart");
+  return { width: c.markSize, height: c.markSize, borderWidth: c.markRing };
+}
 
 /** The hover's dot on a line (`hoverDotStyle`): its series' color, ringed in
  * the inset's, so it cuts out of the line. */

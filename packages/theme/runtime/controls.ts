@@ -368,7 +368,25 @@ const RESOLVERS: ResolverMap = {
     };
   },
   progress(c) {
-    return { height: c.progress.height };
+    return {
+      height: c.progress.height,
+      thinHeight: c.progress.thinHeight,
+      markerWidth: c.progress.markerWidth,
+    };
+  },
+  scrollbar(c) {
+    return { thickness: readTiered(c.scrollbar.thickness) };
+  },
+  splitter(c) {
+    return { handleWidth: c.splitter.handleWidth };
+  },
+  chart(c) {
+    return {
+      markSize: c.chart.mark.size,
+      markRing: c.chart.mark.ring,
+      legendSize: c.chart.legend.size,
+      legendCorner: resolveCorner(c.chart.legend.corner),
+    };
   },
   spinner(c) {
     return { trackOpacity: c.spinner.trackOpacity };
@@ -558,6 +576,16 @@ export interface ResolvedControlMap {
   };
   progress: {
     readonly height: number;
+    readonly thinHeight: number;
+    readonly markerWidth: number;
+  };
+  scrollbar: { readonly thickness: number };
+  splitter: { readonly handleWidth: number };
+  chart: {
+    readonly markSize: number;
+    readonly markRing: number;
+    readonly legendSize: number;
+    readonly legendCorner: number;
   };
   spinner: { readonly trackOpacity: number };
   popup: { readonly corner: number };

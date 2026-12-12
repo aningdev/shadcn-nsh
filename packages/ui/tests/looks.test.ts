@@ -123,7 +123,7 @@ const { BAR_TEXT_CAP, CAPSULE_TEXT_CAP, capsuleHeight, textScaleCap } =
   await import("../lib/sizes");
 const { listboxPopup, listboxProps } = await import("../lib/listbox");
 const { popInStyles, popupSurface } = await import("../lib/popup");
-const { handleThumb } = await import("../resizable");
+const { handleThumb, handleThumbStyle } = await import("../resizable");
 const { sliderFill } = await import("../slider");
 const { scrollbarTheme } = await import("../scrollbar");
 const apple = (await import("../../../packages/theme/themes/apple/index")).default;
@@ -321,7 +321,9 @@ test("Material's springs settle, and solid glass keeps its layers", () => {
 
 test("a resize handle's thumb is a quiet pill that grows under the pointer and holds when dragged", () => {
   const thumb = handleThumb();
-  expect(thumb).toContain("h-11 w-[3px] rounded-full");
+  expect(thumb).toContain("h-11 rounded-full");
+  expect(thumb).not.toContain("w-[3px]");
+  expect(handleThumbStyle().width).toBe(baseSpec.controls.splitter.handleWidth);
   expect(thumb).toContain("opacity-0");
   expect(thumb).toContain("scale-y-0");
   expect(thumb).toContain(`group-hover:opacity-[${feedback.passive.restOpacity}]`);
@@ -426,8 +428,14 @@ test("a list's rows name the popover's ink, and the accent's own on the keys' fi
 test("a scrollbar's thumb is thin on a touch screen and paced by the theme", () => {
   expect(scrollbarTheme.mode).toBe("hover");
   expect(scrollbarTheme.motion).toMatchObject({ enter: 300, exit: 500 });
-  expect(scrollbarTheme.vertical?.thumbClass).toContain("w-1.5");
-  expect(scrollbarTheme.horizontal?.thumbClass).toContain("h-1.5");
+  expect(scrollbarTheme.vertical?.thumbClass).not.toContain("w-");
+  expect(scrollbarTheme.horizontal?.thumbClass).not.toContain("h-");
+  expect((scrollbarTheme.vertical?.thumbStyle as ViewStyle | undefined)?.width).toBe(
+    (baseSpec.controls.scrollbar.thickness as { pointer: number }).pointer,
+  );
+  expect((scrollbarTheme.horizontal?.thumbStyle as ViewStyle | undefined)?.height).toBe(
+    (baseSpec.controls.scrollbar.thickness as { pointer: number }).pointer,
+  );
   expect((scrollbarTheme.vertical?.thumbStyle as ViewStyle | undefined)?.transitionProperty).toBe(
     "transform, background-color",
   );

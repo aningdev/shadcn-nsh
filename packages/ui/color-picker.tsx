@@ -901,6 +901,7 @@ function colorSwatchLook(): { class?: string; hoverStyle?: ViewStyle; style: Vie
 /** The trigger's chip: the color in a 16-point square with a hairline; two Cells by a row in the terminal. */
 function colorTriggerChipLook(): { class?: string; style: ViewStyle } {
   if (terminal) return { style: { width: 2 * TERMINAL_COLUMN, height: TERMINAL_ROW } };
+  // fixed: a swatch's corner is a quarter of its 16-point side, not a theme radius layer.
   return { class: `${EDGE} bg-background`, style: { width: 16, height: 16, borderRadius: 4 } };
 }
 

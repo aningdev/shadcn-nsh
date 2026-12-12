@@ -6,7 +6,7 @@
  * 2. `metrics`  — pointer/touch dimensions, icon sizes, strokes, and per-role font weight/tracking
  * 3. `surfaces` — 9 semantic surface layers + per-appearance elevation scales (no finish-fields allowlist)
  * 4. `feedback` & `motion` — unified hover/press/focus/disabled feedback primitives and motion timings/presets
- * 5. `controls` — 15 sparse control slots with numerical/degenerate defaults (no theme-ID branches)
+ * 5. `controls` — 18 sparse control slots with numerical/degenerate defaults (no theme-ID branches)
  *
  * L1 `ThemeParadigm` (`paradigm.ts`) is an authoring shorthand. `defineTheme` expands it into these
  * L2 fields and does not store `paradigm` on the resolved `ThemeSpec`.
@@ -851,6 +851,30 @@ export interface ControlsSpec {
   };
   readonly progress: {
     readonly height: number;
+    /** The bar inside a card's content (a toast's own bar): 4 points. */
+    readonly thinHeight: number;
+    /** The value marker's thickness; its corner is half of it. */
+    readonly markerWidth: number;
+  };
+  /**
+   * A scrollbar's thumb: thin under a pointer, thicker on touch. A theme states the two widths
+   * rather than one, because an overlay scroller and a Fluent one differ in how visible the thumb
+   * rests; `rounded-full` stays in the component.
+   */
+  readonly scrollbar: {
+    readonly thickness: TieredOrFlat<number>;
+  };
+  /** A resize handle's grip; the handle's length is its own geometry. */
+  readonly splitter: {
+    readonly handleWidth: number;
+  };
+  /**
+   * A plot's marks: the hover dot's size and the ring that cuts it out of its line, and the
+   * legend's swatch. Values a chart family shares, not one plot's look.
+   */
+  readonly chart: {
+    readonly mark: { readonly size: number; readonly ring: number };
+    readonly legend: { readonly size: number; readonly corner: SlotCorner };
   };
   readonly spinner: {
     readonly trackOpacity: number;
