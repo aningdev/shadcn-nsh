@@ -261,7 +261,7 @@
 
 ## 9 controls
 
-15 个控件组的稀疏配方，没有布尔特征开关；零星保留项通过数值退化实现（如 `switch.thumb.on`）。滑杆与进度条共读 `track`（面、阴影、边），单选框、进度点与滑杆手柄共读 `dot`（外围环与状态环宽，内点由容器减两倍环宽得出）。
+18 个控件组的稀疏配方，没有布尔特征开关；零星保留项通过数值退化实现（如 `switch.thumb.on`）。滑杆与进度条共读 `track`（面、阴影、边），单选框、进度点与滑杆手柄共读 `dot`（外围环与状态环宽，内点由容器减两倍环宽得出）。
 
 | 字段 | 说明 | NSH Gallery | shadcn/ui | Apple | Material | WinUI |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -332,6 +332,14 @@
 | `controls.slider.thumb.edge` | 滑杆手柄边色 | `input` / `oklch(0.8324 0.00597 264.528)` | `primary` | `border` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `controls.slider.thumb.shadow` | 滑杆手柄投影 | `sm` | `sm` | `sm` | — | — |
 | `controls.progress.height` | 进度条高度 | 6 | 6 | 8 | 4 | 3 |
+| `controls.progress.thinHeight` | 卡片内容里的细进度条高度（toast） | 4 | 4 | 4 | 4 | 4 |
+| `controls.progress.markerWidth` | 进度值标记的厚度（角为一半） | 2 | 2 | 2 | 2 | 2 |
+| `controls.scrollbar.thickness` | 滚动条拇指粗细（指针 / 触屏） | 6 / 3 | 6 / 3 | 6 / 3 | 6 / 3 | 6 / 3 |
+| `controls.splitter.handleWidth` | 分隔条手柄宽度 | 3 | 3 | 3 | 3 | 3 |
+| `controls.chart.mark.size` | 图表标记（悬停点）的尺寸 | 10 | 10 | 10 | 10 | 10 |
+| `controls.chart.mark.ring` | 图表标记切出线外的环宽 | 2 | 2 | 2 | 2 | 2 |
+| `controls.chart.legend.size` | 图例色块边长 | 9 | 9 | 9 | 9 | 9 |
+| `controls.chart.legend.corner` | 图例色块圆角策略 | 2.5 | 2.5 | 2.5 | 2.5 | 2.5 |
 | `controls.spinner.trackOpacity` | 环形加载器底环透明度 | 0.25 | 0.25 | 0 | 0 | 0 |
 | `controls.popup.corner` | 弹出层圆角策略 | `container` | `control` | `container` | `control` | `container` |
 | `controls.list.item.highlight` | 列表选中/聚焦项高亮底色 | `tint(primary)` | `accent` | `tint(primary)` | `accent` | `oklch(0 0 0 / 0.035)` / `oklch(1 0 0 / 0.059)` |

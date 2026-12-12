@@ -31,7 +31,7 @@ flowchart TB
     S_Tok["tokens\n19 调色板键 + 派生前景与图表 + 圆角 + 字体"]
     S_Met["metrics & elevation\n双端尺寸刻度 + 投影表"]
     S_Surf["surfaces（9 个结构面）\n填充 + 材质通道 + texture"]
-    S_Ctrl["controls（15 组槽位）\n支持 { surface } 引用材质"]
+    S_Ctrl["controls（18 组槽位）\n支持 { surface } 引用材质"]
     S_Mot["feedback & motion\n光影动力学 + 弹簧 + 转场预设"]
   end
 
@@ -91,7 +91,7 @@ flowchart TB
 | `surfaces`  | 9 个结构面（`card`、`chrome`、`raised`、`inset`、`overlay`、`modal`、`hint`、`glass`、`primary`；`chrome` 是页面旁的窗口框层：侧边栏与它上方的标题栏带，无投影） |
 | `feedback`  | `hover` / `press` / `selected` / `focus` / `disabled` / `passive`                                                                                                |
 | `motion`    | 四档时长、弹簧、入场与主题切换预设                                                                                                                               |
-| `controls`  | 15 组控件槽                                                                                                                                                      |
+| `controls`  | 18 组控件槽                                                                                                                                                      |
 | `meta`      | 给人读的概述、对比度豁免 `contrastWaivers`、不上格尺寸的 `scaleCitations`                                                                                        |
 
 **合并顺序与稀疏规则。** `defineTheme` 的合并顺序：被扩展的主题，然后 L1 `paradigm`（`expandParadigm` 展开八个正交轴，不留在解析后的 spec 上），然后这次调用自己的 L2 字段，L2 胜出。合并只有一份实现（`packages/theme/merge-spec.ts` 的 `mergeSpec`），`defineTheme` 与 `expandParadigm` 都走它。材质规格、纹理规格、弹簧参数、时序对、`{ color, alpha }`、`{ tint }`、`{ surface }` 均为原子值整份替换，不能拼出半个材质。稀疏覆写只写差异：与继承值相同的行会被 `check:theme` 拒绝，`tokens.light` / `tokens.dark` 的调色板整份写出，不在此列。
@@ -290,27 +290,30 @@ flowchart LR
 - **组件作者**：按视觉语义只读 `surface(role)` 或 `control(name)`，容器用 `<SurfaceFrame>`，不点名材质或主题 ID，也不在组件 Props 上暴露材质名。
 - **应用开发者**：标准组件零材质 prop 开箱即用；自定义浮动面板用 `<ThemedSurface role="glass">`，要一种装饰外观再加 `material`。
 
-### 15 组控件槽位
+### 18 组控件槽位
 
 面（`face`、`trackOffFace`、`track.face`、`switch.thumb.{face,checked.face}`、`slider.thumb.{face,draggingFace}` 等）可以写 `{ surface: <role> }`，取该层角色的解析结果（`resolveFaceExpr` 完整保留 `style`、`platformProps` 与 `effect`）；轨道、关态开关与选择框的井这样复用 `{ surface: "inset" }`，旋钮与透镜按钮复用 `{ surface: "glass" }` 或 `{ surface: "raised" }`，一个主题改一处即全局生效。`"full"` 是胶囊；旋钮按下尺寸与静止相同则没有形变，不同则绕中心变大（`expand`）；按下不让旋钮离开原位，桌面端松开时按下态先于新值结束，偏移的旋钮会先回弹再滑走。
 
-| 槽         | 主题通常在这里分叉                                                                                                                                                                                                                                                             |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `button`   | 分档圆角、选中底与墨、次要 / 描边的底与边、破坏性的边、面的影子                                                                                                                                                                                                                |
-| `badge`    | 圆角（`"full"` 或层圆角）；字段内徽章（`field`，组合框的已选值）的圆角、底与边                                                                                                                                                                                                 |
-| `field`    | 底色（静止、悬停、焦点）、静止时铺的表面、四边还是只有底边、焦点画法、选择器触发器静止时的样子                                                                                                                                                                                 |
-| `choice`   | 盒尺寸、圆角、未选底、边宽、勾选后面；选中点读共享的 `dot`；网格单元（日历的日期）的圆角 `cell`（`"full"`：Apple、Material、WinUI）                                                                                                                                            |
-| `dot`      | 指示点外围环的静止 / 悬停 / 按下宽度与内描边：单选框选中点、进度点与滑杆手柄内点共用，内点 = 容器 - 2 × 环宽（单选框与进度点从 `choice.size` 取容器，滑杆从 `slider.thumb.size`）；内点色只给滑杆（WinUI）                                                                     |
-| `switch`   | 轨道与旋钮的宽高（`size`、`small.size`、`thumb.size`）、关时的边；旋钮的面（`thumb.face`）与打开态的面、边、渐变（`thumb.checked.{face,edge,gradient}`）；旋钮在指针下（`thumb.hover`）与按下时（`thumb.press`）的尺寸，按下时的不透明度（`thumb.pressOpacity`）或清透融化通道 |
-| `track`    | 滑杆与进度条共用的轨道：未填的底、借用的表面阴影、边色与边宽                                                                                                                                                                                                                   |
-| `slider`   | 轨高（`height`）、带宽、旋钮静止与拖动的尺寸（`thumb.size` / `thumb.dragging`）及面（`thumb.face` / `thumb.draggingFace`，`FaceExpr`）、拖动时的不透明度（`thumb.draggingOpacity`）或清透融化通道；盘内的强调点读 `dot`（WinUI）                                               |
-| `progress` | 条高；步骤点读 `dot`                                                                                                                                                                                                                                                           |
-| `spinner`  | 槽的不透明度（`0` 是无槽；Apple、Material、WinUI）                                                                                                                                                                                                                             |
-| `popup`    | 弹出层圆角                                                                                                                                                                                                                                                                     |
-| `list`     | 行的聚焦高亮、指针悬停色与行边                                                                                                                                                                                                                                                 |
-| `tabs`     | 轨道的面、边、圆角；选中标签字重；选中的那块面 `indicator`（自己的边、影与材质，与表面一样写）                                                                                                                                                                                 |
-| `toolbar`  | `ToggleGroup` 用的那条轨道的面、边与圆角                                                                                                                                                                                                                                       |
-| `well`     | 井的边，或 `"none"`                                                                                                                                                                                                                                                            |
+| 槽          | 主题通常在这里分叉                                                                                                                                                                                                                                                             |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `button`    | 分档圆角、选中底与墨、次要 / 描边的底与边、破坏性的边、面的影子                                                                                                                                                                                                                |
+| `badge`     | 圆角（`"full"` 或层圆角）；字段内徽章（`field`，组合框的已选值）的圆角、底与边                                                                                                                                                                                                 |
+| `field`     | 底色（静止、悬停、焦点）、静止时铺的表面、四边还是只有底边、焦点画法、选择器触发器静止时的样子                                                                                                                                                                                 |
+| `choice`    | 盒尺寸、圆角、未选底、边宽、勾选后面；选中点读共享的 `dot`；网格单元（日历的日期）的圆角 `cell`（`"full"`：Apple、Material、WinUI）                                                                                                                                            |
+| `dot`       | 指示点外围环的静止 / 悬停 / 按下宽度与内描边：单选框选中点、进度点与滑杆手柄内点共用，内点 = 容器 - 2 × 环宽（单选框与进度点从 `choice.size` 取容器，滑杆从 `slider.thumb.size`）；内点色只给滑杆（WinUI）                                                                     |
+| `switch`    | 轨道与旋钮的宽高（`size`、`small.size`、`thumb.size`）、关时的边；旋钮的面（`thumb.face`）与打开态的面、边、渐变（`thumb.checked.{face,edge,gradient}`）；旋钮在指针下（`thumb.hover`）与按下时（`thumb.press`）的尺寸，按下时的不透明度（`thumb.pressOpacity`）或清透融化通道 |
+| `track`     | 滑杆与进度条共用的轨道：未填的底、借用的表面阴影、边色与边宽                                                                                                                                                                                                                   |
+| `slider`    | 轨高（`height`）、带宽、旋钮静止与拖动的尺寸（`thumb.size` / `thumb.dragging`）及面（`thumb.face` / `thumb.draggingFace`，`FaceExpr`）、拖动时的不透明度（`thumb.draggingOpacity`）或清透融化通道；盘内的强调点读 `dot`（WinUI）                                               |
+| `progress`  | 标准条高（`height`）与卡片内容里的细条（`thinHeight`，toast）；值标记的厚度（`markerWidth`，角为一半）；步骤点读 `dot`                                                                                                                                                         |
+| `scrollbar` | 拇指的粗细（指针 6 点 / 触屏 3 点）；角固定为胶囊                                                                                                                                                                                                                              |
+| `splitter`  | 手柄的宽度；长度是手柄自身的几何                                                                                                                                                                                                                                               |
+| `chart`     | 图表标记的尺寸与切出线外的环宽（`mark.size` / `mark.ring`）；图例色块的边长与圆角（`legend.size` / `legend.corner`）                                                                                                                                                           |
+| `spinner`   | 槽的不透明度（`0` 是无槽；Apple、Material、WinUI）                                                                                                                                                                                                                             |
+| `popup`     | 弹出层圆角                                                                                                                                                                                                                                                                     |
+| `list`      | 行的聚焦高亮、指针悬停色与行边                                                                                                                                                                                                                                                 |
+| `tabs`      | 轨道的面、边、圆角；选中标签字重；选中的那块面 `indicator`（自己的边、影与材质，与表面一样写）                                                                                                                                                                                 |
+| `toolbar`   | `ToggleGroup` 用的那条轨道的面、边与圆角                                                                                                                                                                                                                                       |
+| `well`      | 井的边，或 `"none"`                                                                                                                                                                                                                                                            |
 
 `button.outline.face` 写 `"none"` 时描边按钮静止为空底、悬停取 `feedback.hover.fill`；给了面（颜色或 `{ surface }`）它就是凸起控件，悬停与按下走 `feedback.hover.surface` / `feedback.press.surface`（WinUI 的标准按钮）。`secondary.edge` 与 `outline.edge` 写 `{ surface }` 时取该面的整条描边，`borderTop` / `borderBottom` 的斜面一并带上。斜面是这一边自己的描边色（`borderTopColor` / `borderBottomColor`），与 `border` 不同的边才写，圆角照常画全；与 `border` 相同或 `transparent` 的边不写。控件的 `shade`（`field.shade`、`button.shade` 等）只借面的阴影，不带这些边。
 
@@ -328,7 +331,7 @@ flowchart LR
 
 新槽按它服务的层或角色命名，不按组件命名。过不了第 1 条、只属于一个组件的差异，留在该组件的 look 里，从已有的值推出来。门槛只管新键，不回溯已有键：已有键按现行契约为准。
 
-控件组按控件命名（`slider`、`progress`），两件以上控件共用的按角色命名：轨道叫 `track`，指示点叫 `dot`。组内的值按角色命名（`face`、`shade`、`edge`、`ink`、`height`），不为某个组件的部位另起一套。
+控件组按控件命名（`slider`、`progress`），两件以上控件共用的按角色命名：轨道叫 `track`，指示点叫 `dot`。没有控件的角色组也按角色命名（`chart`）。组内的值按角色命名（`face`、`shade`、`edge`、`ink`、`height`），不为某个组件的部位另起一套。
 
 [`theme-values.md`](theme-values.md) 列出六套主题（NSH Gallery、shadcn/ui、Solid Glass、Apple、Material、WinUI 3）解析后的值。平台主题的依据与有意不做的原生差异写在 `themes/apple`、`themes/material`、`themes/winui` 的 README，不在组件里加分支。
 

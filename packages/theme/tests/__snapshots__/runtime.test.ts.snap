@@ -217,6 +217,8 @@ exports[`resolved looks stay put nshGallery light 1`] = `
     },
     "progress": {
       "height": 6,
+      "markerWidth": 2,
+      "thinHeight": 4,
     },
     "slider": {
       "band": 20,
@@ -755,6 +757,8 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
     },
     "progress": {
       "height": 6,
+      "markerWidth": 2,
+      "thinHeight": 4,
     },
     "slider": {
       "band": 20,
@@ -1269,6 +1273,8 @@ exports[`resolved looks stay put shadcn light 1`] = `
     },
     "progress": {
       "height": 6,
+      "markerWidth": 2,
+      "thinHeight": 4,
     },
     "slider": {
       "band": 20,
@@ -1778,6 +1784,8 @@ exports[`resolved looks stay put shadcn dark 1`] = `
     },
     "progress": {
       "height": 6,
+      "markerWidth": 2,
+      "thinHeight": 4,
     },
     "slider": {
       "band": 20,
@@ -2275,6 +2283,8 @@ exports[`resolved looks stay put apple light 1`] = `
     },
     "progress": {
       "height": 8,
+      "markerWidth": 2,
+      "thinHeight": 4,
     },
     "slider": {
       "band": 24,
@@ -3069,6 +3079,8 @@ exports[`resolved looks stay put apple dark 1`] = `
     },
     "progress": {
       "height": 8,
+      "markerWidth": 2,
+      "thinHeight": 4,
     },
     "slider": {
       "band": 24,
@@ -3892,6 +3904,8 @@ exports[`resolved looks stay put winui light 1`] = `
     },
     "progress": {
       "height": 3,
+      "markerWidth": 2,
+      "thinHeight": 4,
     },
     "slider": {
       "band": 32,
@@ -4631,6 +4645,8 @@ exports[`resolved looks stay put winui dark 1`] = `
     },
     "progress": {
       "height": 3,
+      "markerWidth": 2,
+      "thinHeight": 4,
     },
     "slider": {
       "band": 32,
@@ -5350,6 +5366,8 @@ exports[`resolved looks stay put material light 1`] = `
     },
     "progress": {
       "height": 4,
+      "markerWidth": 2,
+      "thinHeight": 4,
     },
     "slider": {
       "band": 20,
@@ -5885,6 +5903,8 @@ exports[`resolved looks stay put material dark 1`] = `
     },
     "progress": {
       "height": 4,
+      "markerWidth": 2,
+      "thinHeight": 4,
     },
     "slider": {
       "band": 20,
@@ -6427,6 +6447,8 @@ exports[`resolved looks stay put solidGlass light 1`] = `
     },
     "progress": {
       "height": 6,
+      "markerWidth": 2,
+      "thinHeight": 4,
     },
     "slider": {
       "band": 20,
@@ -7328,6 +7350,8 @@ exports[`resolved looks stay put solidGlass dark 1`] = `
     },
     "progress": {
       "height": 6,
+      "markerWidth": 2,
+      "thinHeight": 4,
     },
     "slider": {
       "band": 20,

@@ -10,7 +10,7 @@ import {
   type ResizablePanelProps as BasePanelProps,
 } from "nsh/base";
 
-import { colors, feedback, stroke } from "../theme";
+import { colors, control, feedback, stroke } from "../theme";
 import { joinClass, lookClasses } from "./lib/look";
 import { motionClass } from "./lib/motion";
 
@@ -45,7 +45,7 @@ export function ResizablePanelGroup(props: ResizablePanelGroupProps) {
       handleClass={joinClass(look.handleClass, props.handleClass)}
       handleStyle={[look.handleStyle, props.handleStyle ?? null]}
       handleThumbClass={joinClass(look.handleThumbClass, props.handleThumbClass)}
-      handleThumbStyle={props.handleThumbStyle}
+      handleThumbStyle={[look.handleThumbStyle, props.handleThumbStyle ?? null]}
     />
   );
 }
@@ -61,10 +61,14 @@ export function ResizablePanel(props: ResizablePanelProps) {
 /**
  * The thumb of a resize handle (`handleThumbClass`), as gpui-component
  * draws it: none at rest, so the hairlines stay quiet; a quiet pill grows
- * in under the pointer, and a long solid one while pressed or dragged.
+ * in under the pointer, and a long solid one while pressed or dragged. Its
+ * width reads `splitter.handleWidth` (`handleThumbStyle`).
  */
 export const handleThumb = (): string =>
-  `h-11 w-[3px] rounded-full bg-muted-foreground opacity-0 scale-y-0 ${motionClass("all")} group-hover:opacity-[${feedback.passive.restOpacity}] group-hover:scale-y-[0.45] group-active:opacity-[${feedback.passive.pressedOpacity}] group-active:scale-y-[1]`;
+  `h-11 rounded-full bg-muted-foreground opacity-0 scale-y-0 ${motionClass("all")} group-hover:opacity-[${feedback.passive.restOpacity}] group-hover:scale-y-[0.45] group-active:opacity-[${feedback.passive.pressedOpacity}] group-active:scale-y-[1]`;
+
+/** The thumb's width: the theme's `splitter` slot. */
+export const handleThumbStyle = (): ViewStyle => ({ width: control("splitter").handleWidth });
 
 /**
  * A divider between panes, `Separator`'s line: `stroke.hairline` on the `thickness` axis in the
@@ -102,6 +106,9 @@ function resizableHandleLook(axis: () => "horizontal" | "vertical") {
     },
     get handleThumbClass(): string {
       return handleThumb();
+    },
+    get handleThumbStyle(): ViewStyle {
+      return handleThumbStyle();
     },
   };
 }

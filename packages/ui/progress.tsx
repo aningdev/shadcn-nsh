@@ -301,15 +301,17 @@ function progressTrack(height?: number): ViewStyle {
  * label after it. */
 function progressMarker(value: number, height?: number): ViewStyle {
   const h = height ?? progressHeight();
+  const w = control("progress").markerWidth;
   return {
     position: "absolute",
     // physical: the fill is a full-width bar slid by a translate, which keeps the physical left; the
     // marker reads against that fill rather than the reading direction.
     left: `${Math.max(0, Math.min(100, value))}%`,
+    // fixed: the marker stands 4 points above its track and 2 below, so it reads on both sides.
     top: -4,
-    width: 2,
+    width: w,
     height: h + 6,
-    borderRadius: 1,
+    borderRadius: w / 2,
     backgroundColor: colors.foreground,
   };
 }

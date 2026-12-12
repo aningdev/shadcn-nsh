@@ -386,12 +386,13 @@ function toastCloseLook() {
   };
 }
 
-/** The bar's track: the theme's `track` recipe, 4 points high in the toast's corners. */
+/** The bar's track: the theme's `track` recipe, the `progress` slot's thin height. */
 function toastProgressTrack(): ViewStyle {
+  const h = control("progress").thinHeight;
   return {
-    height: 4,
+    height: h,
     marginTop: 6,
-    borderRadius: 2,
+    borderRadius: h / 2,
     overflow: "hidden",
     backgroundColor: control("track").face,
   };
@@ -399,9 +400,10 @@ function toastProgressTrack(): ViewStyle {
 
 /** The bar's fill: the success colour for a success toast, the theme's primary otherwise. */
 function toastProgressFill(type: ToastType | undefined): ViewStyle {
+  const h = control("progress").thinHeight;
   return {
-    height: 4,
-    borderRadius: 2,
+    height: h,
+    borderRadius: h / 2,
     backgroundColor: type === "success" ? colors.success : colors.primary,
   };
 }

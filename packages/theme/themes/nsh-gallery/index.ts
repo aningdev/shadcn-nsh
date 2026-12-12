@@ -379,7 +379,12 @@ export const baseSpec: ThemeSpec = {
     },
     progress: {
       height: 6,
+      thinHeight: 4,
+      markerWidth: 2,
     },
+    scrollbar: { thickness: { pointer: 6, touch: 3 } },
+    splitter: { handleWidth: 3 },
+    chart: { mark: { size: 10, ring: 2 }, legend: { size: 9, corner: 2.5 } },
     spinner: { trackOpacity: 0.25 },
     popup: { corner: "container" },
     list: {

@@ -13,7 +13,7 @@
  * 6. motion    (`motion` timings, spring, and presets)
  * 7. surfaces  (11 surface roles, light/dark folded)
  * 8. elevation (`elevation` shadow scales, light/dark folded)
- * 9. controls  (14 sparse control recipes)
+ * 9. controls  (18 sparse control recipes)
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -323,7 +323,7 @@ export const SECTIONS: Section[] = [
   {
     id: "controls",
     field: "字段",
-    note: "15 个控件组的稀疏配方，没有布尔特征开关；零星保留项通过数值退化实现（如 `switch.thumb.on`）。滑杆与进度条共读 `track`（面、阴影、边），单选框、进度点与滑杆手柄共读 `dot`（外围环与状态环宽，内点由容器减两倍环宽得出）。",
+    note: "18 个控件组的稀疏配方，没有布尔特征开关；零星保留项通过数值退化实现（如 `switch.thumb.on`）。滑杆与进度条共读 `track`（面、阴影、边），单选框、进度点与滑杆手柄共读 `dot`（外围环与状态环宽，内点由容器减两倍环宽得出）。",
     rows: (t) => walkCells(t.spec.controls, "controls"),
   },
 ];
@@ -529,6 +529,14 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.slider.thumb.edge": "滑杆手柄边色",
   "controls.slider.thumb.shadow": "滑杆手柄投影",
   "controls.progress.height": "进度条高度",
+  "controls.progress.thinHeight": "卡片内容里的细进度条高度（toast）",
+  "controls.progress.markerWidth": "进度值标记的厚度（角为一半）",
+  "controls.scrollbar.thickness": "滚动条拇指粗细（指针 / 触屏）",
+  "controls.splitter.handleWidth": "分隔条手柄宽度",
+  "controls.chart.mark.size": "图表标记（悬停点）的尺寸",
+  "controls.chart.mark.ring": "图表标记切出线外的环宽",
+  "controls.chart.legend.size": "图例色块边长",
+  "controls.chart.legend.corner": "图例色块圆角策略",
   "controls.track.face": "滑杆与进度条轨道未填的底色；surface(inset) 为主题凹槽",
   "controls.track.shade": "轨道借用的表面角色阴影（none 无阴影）",
   "controls.track.edge.color": "轨道边色",
