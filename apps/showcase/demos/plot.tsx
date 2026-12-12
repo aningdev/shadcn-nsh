@@ -834,7 +834,6 @@ function Drawdown() {
                 ? undefined
                 : `Day ${shown().day + 1}, ${signed(shown().drawdown, 1)}% from the high`,
           }}
-          dotClass="size-2 rounded-full border-2"
           onHoverChange={followTo("water")}
           style={{ height: WATER_HEIGHT, marginBottom: BELOW }}
         >

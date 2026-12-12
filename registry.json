@@ -1650,7 +1650,7 @@
       "type": "registry:ui",
       "title": "Item",
       "description": "A row of a list: media before its content, a title with a note, and controls after it.",
-      "registryDependencies": ["sizes", "theme", "look"],
+      "registryDependencies": ["sizes", "theme", "look", "feedback"],
       "files": [
         {
           "path": "packages/ui/item.tsx",

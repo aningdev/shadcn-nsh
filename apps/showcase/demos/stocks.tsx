@@ -4,6 +4,7 @@ import {
   feedback,
   motion,
   press,
+  stroke,
   surface,
   TERMINAL_COLUMN,
   TERMINAL_GAP,
@@ -109,7 +110,7 @@ function SectorBar(props: { label: string; change: () => number; scale: () => nu
               radius={2}
             />
           </View>
-          <View style={{ width: 1, height: 14, backgroundColor: colors.border }} />
+          <View style={{ width: stroke.hairline, height: 14, backgroundColor: colors.border }} />
           <View style={{ flex: 1 }}>
             <SpringBar
               share={() => (props.change() > 0 ? share() : 0)}
@@ -542,7 +543,7 @@ function StockRow(props: {
             top: 0,
             left: 16,
             right: 0,
-            height: 1,
+            height: stroke.hairline,
             backgroundColor: colors.line,
           }}
         />
@@ -803,7 +804,13 @@ export function StocksDemo() {
         }
       >
         <View style={{ flex: 1, flexDirection: "row" }}>
-          <View style={{ width: list(), borderRightWidth: 1, borderRightColor: colors.line }}>
+          <View
+            style={{
+              width: list(),
+              borderRightWidth: stroke.hairline,
+              borderRightColor: colors.line,
+            }}
+          >
             {watchlist()}
           </View>
           <View style={{ flex: 1 }}>
