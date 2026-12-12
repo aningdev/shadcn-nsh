@@ -44,7 +44,7 @@ Merge order: extended theme, then `expandParadigm(paradigm)`, then the call's ow
 | `motion` | `fluid` | Organic fades | `120/140/220/360` easing `standard`, `themeSwitch` `dissolve` `280` |
 | `motion` | `springy` | Physics | Spring `420/34/1` (damping ratio inside `[0.55, 1.5]`), `indicatorGlide` spring, `themeSwitch` `radial-wipe` `320` |
 | `feedback` | `tint` | Fill answers the pointer | Hover overlay plus a foreground wash; press scale `0.98` |
-| `feedback` | `underline` | Fields emphasize the bottom edge | `controls.field.edge.sides: false`, bottom and focus line `brand` |
+| `feedback` | `underline` | Fields emphasize the bottom edge | `controls.field.edge.sides: false`, bottom and focus line `primary` |
 | `feedback` | `lift` | The control rises | Press scale `0.94`, `translateY: -1` |
 | `feedback` | `ring` | Keyboard focus is a ring | Focus outline width `2` offset `2`, field focus color `ring` |
 | `density` | `compact` | Dense pointer tools | Shorter controls. Touch item height `md` `40`, hit `44` |
@@ -57,11 +57,11 @@ Merge order: extended theme, then `expandParadigm(paradigm)`, then the call's ow
 
 ## Color roles
 
-21 `CorePalette` keys per appearance (`docs/theme.md`).
+18 `CorePalette` keys per appearance (`docs/theme.md`).
 
-9 shared `theme.json` keys: `font-sans` / `font-mono` (defaults `system-ui` / `monospace`), `radius` (= `radius-md`), `radius-md` / `radius-lg` / `radius-xl`, `scrim`, `media`, `on-media`. `tokens.font` overrides the font defaults only.
+7 shared `theme.json` keys: `font-sans` / `font-mono` (defaults `system-ui` / `monospace`), `radius` (= `radius-md`), `radius-md` / `radius-lg` / `radius-xl`, `scrim`. `tokens.font` overrides the font defaults only. `MEDIA_GROUND` / `MEDIA_INK` are constants in `media.ts`, not keys, and have no Tailwind class.
 
-`brand` defaults to `var(--primary)` when omitted. Replacing `tokens.light` or `tokens.dark` clears inherited `tints` and `chart`; set them in that same patch. `tints.*` and `chart.*` are runtime roles. Never name a color after a component (`button`, `sidebar`, `field`).
+Replacing `tokens.light` or `tokens.dark` clears inherited `tints`; set them in that same patch. `tints.*` are runtime roles; `chart-1`…`chart-5` are always `var(--primary)`, `var(--info)`, `var(--success)`, `var(--warning)`, `var(--destructive)`, not theme keys. Never name a color after a component (`button`, `sidebar`, `field`).
 
 ## Foundation materials
 
