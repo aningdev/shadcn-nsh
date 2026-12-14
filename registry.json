@@ -1885,7 +1885,7 @@
       "type": "registry:ui",
       "title": "Attachment",
       "description": "A file, a picture or a link carried by a message: its media, its name, how it is doing, and what can be done to it.",
-      "registryDependencies": ["button", "sizes", "theme", "look"],
+      "registryDependencies": ["button", "icons", "sizes", "spinner", "theme", "look"],
       "files": [
         {
           "path": "packages/ui/attachment.tsx",
@@ -2351,6 +2351,20 @@
           "path": "templates/app/tests/app.test.tsx",
           "type": "registry:file",
           "target": "tests/app.test.tsx"
+        }
+      ]
+    },
+    {
+      "name": "file-input",
+      "type": "registry:ui",
+      "title": "FileInput",
+      "description": "The files an app takes and the ones it holds: picked from the system's picker or dropped on its frame, each listed in an attachment's frame.",
+      "registryDependencies": ["attachment", "button", "i18n", "icons", "sizes", "state", "theme"],
+      "files": [
+        {
+          "path": "packages/ui/file-input.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/file-input.tsx"
         }
       ]
     }

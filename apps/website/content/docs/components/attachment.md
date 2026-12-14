@@ -30,25 +30,14 @@ import {
   Attachment,
   AttachmentContent,
   AttachmentDescription,
-  attachmentGlyph,
   AttachmentMedia,
   AttachmentTitle,
 } from "@/components/ui/attachment";
-import { Icon } from "@/lib/ui/icons";
-import { colors } from "@/lib/ui/theme";
 ```
-
-The examples draw icons with `Icon` from `lib/ui/icons`; see [Icons](../icons) for adding it and picking a size and color.
 
 ```tsx
 <Attachment state="done">
-  <AttachmentMedia>
-    <Icon
-      icon={FileText}
-      size={attachmentGlyph("default", "horizontal")}
-      tint={colors.mutedForeground}
-    />
-  </AttachmentMedia>
+  <AttachmentMedia icon={FileText} />
   <AttachmentContent>
     <AttachmentTitle>build.log</AttachmentTitle>
     <AttachmentDescription>124 KB · 2 min ago</AttachmentDescription>
@@ -79,9 +68,7 @@ Attachment
 
 ```tsx
 <Attachment size="default">
-  <AttachmentMedia>
-    <Icon icon={FileText} size={attachmentGlyph("default", "horizontal")} tint={ui().muted} />
-  </AttachmentMedia>
+  <AttachmentMedia icon={FileText} />
   <AttachmentContent>
     <AttachmentTitle>changelog.md</AttachmentTitle>
     <AttachmentDescription>8 KB</AttachmentDescription>
@@ -91,9 +78,7 @@ Attachment
 
 ```tsx
 <Attachment size="sm">
-  <AttachmentMedia>
-    <Icon icon={FileText} size={attachmentGlyph("sm", "horizontal")} tint={ui().muted} />
-  </AttachmentMedia>
+  <AttachmentMedia icon={FileText} />
   <AttachmentContent>
     <AttachmentTitle>changelog.md</AttachmentTitle>
     <AttachmentDescription>8 KB</AttachmentDescription>
@@ -103,9 +88,7 @@ Attachment
 
 ```tsx
 <Attachment size="xs">
-  <AttachmentMedia>
-    <Icon icon={FileText} size={attachmentGlyph("xs", "horizontal")} tint={ui().muted} />
-  </AttachmentMedia>
+  <AttachmentMedia icon={FileText} />
   <AttachmentContent>
     <AttachmentTitle>changelog.md</AttachmentTitle>
     <AttachmentDescription>8 KB</AttachmentDescription>
@@ -117,9 +100,7 @@ Attachment
 
 ```tsx
 <Attachment state="idle">
-  <AttachmentMedia>
-    <Icon icon={FileText} size={attachmentGlyph("default", "horizontal")} tint={ui().muted} />
-  </AttachmentMedia>
+  <AttachmentMedia icon={FileText} />
   <AttachmentContent>
     <AttachmentTitle>notes.md</AttachmentTitle>
     <AttachmentDescription>Waiting to send</AttachmentDescription>
@@ -128,10 +109,8 @@ Attachment
 ```
 
 ```tsx
-<Attachment state="uploading">
-  <AttachmentMedia>
-    <Spinner diameter={attachmentGlyph("default", "horizontal")} tint={ui().muted} />
-  </AttachmentMedia>
+<Attachment progress={0.42} state="uploading">
+  <AttachmentMedia icon={FileArchive} />
   <AttachmentContent>
     <AttachmentTitle>registry.zip</AttachmentTitle>
     <AttachmentDescription>Uploading · 42%</AttachmentDescription>
@@ -141,9 +120,7 @@ Attachment
 
 ```tsx
 <Attachment state="error">
-  <AttachmentMedia>
-    <Icon icon={FileText} size={attachmentGlyph("default", "horizontal")} tint={ui().danger} />
-  </AttachmentMedia>
+  <AttachmentMedia icon={FileText} />
   <AttachmentContent>
     <AttachmentTitle>build.log</AttachmentTitle>
     <AttachmentDescription>Upload failed</AttachmentDescription>
@@ -161,8 +138,8 @@ Attachment
 ```tsx
 <AttachmentGroup>
   <Attachment orientation="vertical">
-    <AttachmentMedia variant="image">
-      <Icon icon={FileImage} size={attachmentGlyph("default", "vertical")} tint={ui().muted} />
+    <AttachmentMedia>
+      <Image source={cover} style={{ width: "100%", height: "100%" }} />
     </AttachmentMedia>
     <AttachmentContent>
       <AttachmentTitle>dark mode.png</AttachmentTitle>
@@ -190,9 +167,7 @@ Attachment
 
 ```tsx
 <Attachment>
-  <AttachmentMedia>
-    <Icon icon={FileText} size={attachmentGlyph("default", "horizontal")} tint={ui().muted} />
-  </AttachmentMedia>
+  <AttachmentMedia icon={FileText} />
   <AttachmentContent>
     <AttachmentTitle>README.md</AttachmentTitle>
     <AttachmentDescription>Open the file</AttachmentDescription>
@@ -215,19 +190,19 @@ Attachment
 
 ## API
 
-Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on every part; `AttachmentAction` takes this library's [`Button`](https://nsh.dev/elements/button) props, `AttachmentTitle` and `AttachmentDescription` the text's. `attachmentGlyph(size, orientation)` is exported for a glyph the app draws itself.
+Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on every part; `AttachmentAction` takes this library's [`Button`](https://nsh.dev/elements/button) props, `AttachmentTitle` and `AttachmentDescription` the text's.
 
-| Part                    | Props                          | Description                                                                            |
-| ----------------------- | ------------------------------ | -------------------------------------------------------------------------------------- |
-| `Attachment`            | `state`, `size`, `orientation` | The frame that carries one file, in the card's fill, as wide as it holds.              |
-| `AttachmentGroup`       | —                              | A row 12 points apart that scrolls sideways when the files do not fit.                 |
-| `AttachmentMedia`       | `variant`                      | The file's icon or picture, a square of the muted fill.                                |
-| `AttachmentContent`     | —                              | The text beside the media, a column that takes the room left.                          |
-| `AttachmentTitle`       | —                              | The file's name, one line, truncated.                                                  |
-| `AttachmentDescription` | —                              | How the file is doing, one line, in the muted ink (the danger tone on a failure).      |
-| `AttachmentActions`     | —                              | What can be done to it: beside the text, or in the corner of a vertical attachment.    |
-| `AttachmentTrigger`     | —                              | A pressable over the whole frame: press it to open the file.                           |
-| `AttachmentAction`      | —                              | An action on the file, this library's `Button` with `variant="ghost"` and `size="sm"`. |
+| Part                    | Props                                      | Description                                                                            |
+| ----------------------- | ------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `Attachment`            | `state`, `size`, `orientation`, `progress` | The frame that carries one file, in the card's fill, as wide as it holds.              |
+| `AttachmentGroup`       | —                                          | A row 12 points apart that scrolls sideways when the files do not fit.                 |
+| `AttachmentMedia`       | `icon`                                     | The file's glyph or its picture, in a square of the muted fill.                        |
+| `AttachmentContent`     | —                                          | The text beside the media, a column that takes the room left.                          |
+| `AttachmentTitle`       | —                                          | The file's name, one line, truncated.                                                  |
+| `AttachmentDescription` | —                                          | How the file is doing, one line, in the muted ink (the danger tone on a failure).      |
+| `AttachmentActions`     | —                                          | What can be done to it: beside the text, or in the corner of a vertical attachment.    |
+| `AttachmentTrigger`     | `accessibilityLabel`, `onPress`            | A pressable over the whole frame: press it to open the file.                           |
+| `AttachmentAction`      | —                                          | An action on the file, this library's `Button` with `variant="ghost"` and `size="sm"`. |
 
 ### Attachment
 
@@ -238,22 +213,23 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on ever
 | `state`       | `"idle" \| "uploading" \| "processing" \| "error" \| "done"` | `"done"`       |
 | `size`        | `"default" \| "sm" \| "xs"`                                  | `"default"`    |
 | `orientation` | `"horizontal" \| "vertical"`                                 | `"horizontal"` |
+| `progress`    | `number`                                                     |                |
 
 <!-- /api -->
 
-`state` says how the file is doing: `idle` draws its edge dashed, and `error` puts the frame, the media and the description in the danger tone. `size` is `default`, with a 40-point media, `sm` with 32, `xs` with 28 in a chip's corners; the frame is at least 160 points wide at `default`. `orientation="vertical"` puts the media above the text in a 120-point tile, with the actions in its corner.
+`state` says how the file is doing: `idle` draws its edge dashed; `uploading` and `processing` pulse the name of a file and fade its media until it is done; `error` draws the edge and the description in the danger tone. `progress` is how much of the file has gone, from 0 to 1: it is drawn as a wash rising up the frame, and a screen reader hears it as a percentage. `size` is `default`, with a 40-point media, `sm` with 32, `xs` with 28 in a chip's corners; the frame is at least 160 points wide at `default`. `orientation="vertical"` puts the media above the text in a 120-point tile, with the actions in its corner.
 
 ### AttachmentMedia
 
 <!-- api:AttachmentMedia -->
 
-| Prop      | Type                | Default  |
-| --------- | ------------------- | -------- |
-| `variant` | `"icon" \| "image"` | `"icon"` |
+| Prop   | Type         | Default |
+| ------ | ------------ | ------- |
+| `icon` | `IconSource` |         |
 
 <!-- /api -->
 
-Give it `variant="image"` for a picture, which fades until the attachment is `done` or `idle`. The frame always pads as if it holds text, so a media on its own sits in that padding.
+It takes the file's glyph as `icon`, drawn at the size the frame sets — 16 points in a `default` or an `sm` frame, 14 in an `xs` one, 24 in a standing one — in the muted ink, as a spinner while the file uploads; or the picture itself as its children, which fades until the file is `done` or `idle`. The frame always pads as if it holds text, so a media on its own sits in that padding.
 
 ### AttachmentTitle
 
@@ -282,6 +258,15 @@ A title and a description each take a string and keep to one line, truncated.
 `AttachmentActions` holds what can be done to the file, beside the text or in the corner of a vertical tile. There is no `onRemove`: a Remove is an `IconButton` among the actions, and a labelled one such as Retry is an `AttachmentAction`.
 
 ### AttachmentTrigger
+
+<!-- api:AttachmentTrigger -->
+
+| Prop                 | Type                                | Default |
+| -------------------- | ----------------------------------- | ------- |
+| `accessibilityLabel` | `string`                            |         |
+| `onPress`            | `NonNullable<ViewProps["onPress"]>` |         |
+
+<!-- /api -->
 
 It is a pressable over the whole frame, above the media and below the actions, so pressing the file opens it. It is announced as a `button` named by `accessibilityLabel`, with the theme's hover wash and focus ring; there is no `asChild`.
 

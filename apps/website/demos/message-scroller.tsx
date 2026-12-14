@@ -5,7 +5,7 @@
 // that is selected across as one; and a copy of a long conversation that opens at the oldest so its
 // button has somewhere to go. Only the turns near the screen exist, so four hundred of them cost
 // what four do.
-import { alpha, iconSize } from "@shadcn-nsh/theme";
+import { alpha } from "@shadcn-nsh/theme";
 import { ArrowUp, FileText, GitPullRequest, Sparkles } from "lucide";
 import { cleanup, mount, signal, Text, View } from "nsh";
 
@@ -156,9 +156,7 @@ function turnRow(item: () => Turn) {
         </Message>
         <If when={item().file}>
           <Attachment>
-            <AttachmentMedia>
-              <Icon icon={FileText} size={iconSize.md} tint={ui().muted} />
-            </AttachmentMedia>
+            <AttachmentMedia icon={FileText} />
             <AttachmentContent>
               <AttachmentTitle>{item().file}</AttachmentTitle>
               <AttachmentDescription>124 KB · 2 min ago</AttachmentDescription>

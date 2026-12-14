@@ -1786,6 +1786,19 @@
           "target": "tests/app.test.tsx"
         }
       ]
+    },
+    {
+      "name": "file-input",
+      "type": "registry:ui",
+      "title": "FileInput",
+      "description": "The files an app takes and the ones it holds: picked from the system's picker or dropped on its frame, each listed in an attachment's frame.",
+      "files": [
+        {
+          "path": "packages/ui/file-input.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/file-input.tsx"
+        }
+      ]
     }
   ]
 }

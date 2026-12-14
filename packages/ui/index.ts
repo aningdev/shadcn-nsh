@@ -87,6 +87,7 @@ export * from "./collapsing-header";
 export * from "./hover-card";
 export * from "./meter";
 export * from "./segmented-control";
+export * from "./file-input";
 export { Icon, iconImage, type IconNode, type IconProps, type IconSource } from "./lib/icons";
 export { Roll, ThemeTransition, type ThemeTransitionProps } from "./lib/motion";
 export {

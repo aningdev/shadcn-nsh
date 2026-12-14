@@ -1203,6 +1203,56 @@ ui.emojiPicker.toneDark:
   fr: Teint foncé
   es: Tono de piel oscuro
 
+ui.fileInput.files:
+  en: Files
+  zh: 文件
+  zh-Hant: 檔案
+  ja: ファイル
+  ko: 파일
+  de: Dateien
+  fr: Fichiers
+  es: Archivos
+
+ui.fileInput.chooseFile:
+  en: Choose file
+  zh: 选择文件
+  zh-Hant: 選擇檔案
+  ja: ファイルを選択
+  ko: 파일 선택
+  de: Datei auswählen
+  fr: Choisir un fichier
+  es: Elegir archivo
+
+ui.fileInput.chooseFiles:
+  en: Choose files
+  zh: 选择文件
+  zh-Hant: 選擇檔案
+  ja: ファイルを選択
+  ko: 파일 선택
+  de: Dateien auswählen
+  fr: Choisir des fichiers
+  es: Elegir archivos
+
+ui.fileInput.dropHere:
+  en: Drop files here
+  zh: 把文件拖到这里
+  zh-Hant: 把檔案拖到這裡
+  ja: ファイルをここにドロップ
+  ko: 파일을 여기에 놓으세요
+  de: Dateien hier ablegen
+  fr: Déposez les fichiers ici
+  es: Suelta los archivos aquí
+
+ui.fileInput.removeNamed:
+  en: Remove %{name}
+  zh: 移除%{name}
+  zh-Hant: 移除%{name}
+  ja: "%{name}を削除"
+  ko: "%{name} 제거"
+  de: "%{name} entfernen"
+  fr: Retirer %{name}
+  es: Quitar %{name}
+
 ui.imageViewer.label:
   en: Image
   zh: 图片

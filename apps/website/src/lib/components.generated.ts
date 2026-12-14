@@ -521,6 +521,15 @@ export const components: ComponentDoc[] = [
       "A set of fields under a legend: a label, its control, a description and errors that are read out.",
   },
   {
+    slug: "file-input",
+    title: "FileInput",
+    kind: "own",
+    shadcn: null,
+    nshElement: null,
+    description:
+      "The files an app takes and the ones it holds: picked from the system's picker or dropped on its frame, each listed in an attachment's frame.",
+  },
+  {
     slug: "image-viewer",
     title: "ImageViewer",
     kind: "own",
