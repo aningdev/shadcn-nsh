@@ -2,10 +2,11 @@
 // parts: one toolbar of marks (any number at once) and an alignment (exactly one), the text they
 // format, and a toggle on its own whose accent tint stands in for the on fill; an inspector logs
 // what each reported, and a second card lists the variants and the sizes.
-import { alpha, iconSize } from "@shadcn-nsh/theme";
-import { Canvas, mount, signal, Text, View } from "nsh";
+import { alpha } from "@shadcn-nsh/theme";
+import { TextAlignCenter, TextAlignEnd, TextAlignStart } from "lucide";
+import { mount, signal, Text, View } from "nsh";
 
-import { Toggle, ToggleGroup, toggleGlyph, toggleLabel } from "@/packages/ui/toggle";
+import { Toggle, ToggleGroup, toggleLabel } from "@/packages/ui/toggle";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { labelInk, sectionSurface, toolbarRule } from "./look";
@@ -19,33 +20,11 @@ const marks: { id: Mark; label: string; glyph: string }[] = [
   { id: "italic", label: "Italic", glyph: "I" },
   { id: "underline", label: "Underline", glyph: "U" },
 ];
-const aligns: { id: Align; label: string }[] = [
-  { id: "left", label: "Align left" },
-  { id: "center", label: "Align center" },
-  { id: "right", label: "Align right" },
+const aligns: { id: Align; label: string; icon: typeof TextAlignStart }[] = [
+  { id: "left", label: "Align left", icon: TextAlignStart },
+  { id: "center", label: "Align center", icon: TextAlignCenter },
+  { id: "right", label: "Align right", icon: TextAlignEnd },
 ];
-
-/** Three lines of a paragraph, set as `align` sets them, drawn on a 16-point grid. */
-function Lines(props: { align: Align; tint: string; size: number }) {
-  return (
-    <Canvas
-      style={{ pointerEvents: "none", width: props.size, height: props.size }}
-      draw={(cx) => {
-        cx.scale(props.size / 16, props.size / 16);
-        cx.strokeStyle = props.tint;
-        cx.lineWidth = 1.6;
-        cx.lineCap = "round";
-        [12, 7, 10].forEach((w, i) => {
-          const x = props.align === "center" ? 8 - w / 2 : props.align === "right" ? 14 - w : 2;
-          cx.beginPath();
-          cx.moveTo(x, 4 + i * 4);
-          cx.lineTo(x + w, 4 + i * 4);
-          cx.stroke();
-        });
-      }}
-    />
-  );
-}
 
 /** A row of single-select chips: capsules, one chosen. */
 const CHIPS = ["Orbit", "Bounce", "Spring", "Settle", "Ease out"];
@@ -116,13 +95,8 @@ function App() {
                 if (pressed) align.set(a.id);
                 log(`${a.label}: ${pressed}`);
               }}
-            >
-              <Lines
-                align={a.id}
-                size={toggleGlyph(align() === a.id).size}
-                tint={toggleGlyph(align() === a.id).tint}
-              />
-            </Toggle>
+              icon={a.icon}
+            />
           ))}
         </ToggleGroup>
 
