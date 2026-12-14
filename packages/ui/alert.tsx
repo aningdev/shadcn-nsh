@@ -3,7 +3,7 @@
 import type { TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 import { context, split, Text, View } from "nsh";
 
-import { alpha, colors, font, rounded, shape, stroke } from "../theme";
+import { colors, font, rounded, shape, stroke } from "../theme";
 import { joinClass, lookClasses, selectionClass } from "./lib/look";
 import { density } from "./lib/sizes";
 import { AsText } from "./lib/utils";
@@ -147,7 +147,7 @@ interface AlertLook {
  * theme's inset corners, padded 16 by 12, a grid of two columns — the caller's icon at the leading
  * edge, the text beside it a gap of 12 apart — its title in the body's size and medium, and the
  * note a step down in the muted color. `destructive` puts the notice in the danger tone: the title
- * on it, the note at nine tenths.
+ * and the note on it.
  *
  * shadcn gives the text the room of the icon's column only when there is one (`has-[>svg]`); a
  * view has no such selector, so the text keeps the gutter either way, and an alert without an icon
@@ -184,7 +184,7 @@ const alertLook: AlertLook = {
     justifyItems: "start",
   }),
   descriptionInk: (variant: AlertVariant): TextStyle => ({
-    color: variant === "destructive" ? alpha(colors.destructive, 0.9) : colors.mutedForeground,
+    color: variant === "destructive" ? colors.destructive : colors.mutedForeground,
   }),
   descriptionText: (): TextStyle => ({
     fontSize: density.body,

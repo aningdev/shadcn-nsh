@@ -13,7 +13,7 @@ import {
 } from "nsh/desktop";
 import { t } from "nsh/i18n";
 
-import { alpha, colors, motion, stroke, surface, tints, windowChrome } from "../theme";
+import { colors, feedback, motion, stroke, surface, tints, windowChrome } from "../theme";
 import { Icon, Plus, X } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
 import { cssMotion } from "./lib/motion";
@@ -275,7 +275,7 @@ const titleBarLook: TitleBarLook = {
     borderRadius: TRAFFIC_LIGHT / 2,
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: active ? lightTone(control) : alpha(colors.foreground, 0.14),
+    backgroundColor: active ? lightTone(control) : colors.border,
     borderWidth: stroke.hairline,
     borderColor: windowChrome.edge,
     transitionProperty: reduceMotion() ? "none" : "background-color, border-color",
@@ -339,10 +339,9 @@ function Light(props: { control: WindowControl }) {
 function Cell(props: { control: WindowControl }) {
   const look = titleBarLook;
   const cell = computed(() => lookClasses(look.cell()));
-  // The close cell turns red under the pointer; the others take a light wash.
-  const hover = (): ViewStyle => ({
-    backgroundColor: props.control === "close" ? tints.destructive : alpha(colors.foreground, 0.06),
-  });
+  // The close cell turns red under the pointer; the others take the theme's hover wash.
+  const hover = (): ViewStyle =>
+    props.control === "close" ? { backgroundColor: tints.destructive } : feedback.hoverStyle();
   return (
     <View
       desktop={{ windowControl: props.control }}

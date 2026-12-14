@@ -191,18 +191,18 @@ export const plotBaseline = () => ({ stroke: colors.border });
 /** A reference (an open, a target): a dashed line of `color` (default the
  * text's) at 28%, quieter than the marks. */
 export const plotReference = (color?: string) => ({
+  // The app's own series colour, only drawn quieter: not a theme value.
   stroke: alpha(color ?? colors.foreground, 0.28),
   strokeDasharray: "2 4",
 });
 
 /**
  * The cross line under the pointer (`Plot`'s `crossLine`): a hairline of
- * the text color at 22% over a line or an area; `band`, a soft band (5%)
+ * the theme's line over a line or an area; `band`, the accent's wash over
  * the width of a bar's band, over bars.
  */
 function plotCrossLine(o?: { band?: boolean }) {
-  const look = () =>
-    lookClasses({ backgroundColor: alpha(colors.foreground, o?.band ? 0.05 : 0.22) });
+  const look = () => lookClasses({ backgroundColor: o?.band ? colors.accent : colors.line });
   return {
     get crossLineClass(): string {
       return joinClass(
@@ -239,6 +239,7 @@ export const plotHoverDot = (color: string): ViewStyle => ({
 /** A wash under a line (an `Area`'s `backgroundStyle`): `color` at `top`
  * opacity (default 18%) fading out to the baseline. */
 export const plotWash = (color: string, top = 0.18): ViewStyle => ({
+  // A fade from the series' own colour to nothing: a gradient, not a theme value.
   backgroundImage: `linear-gradient(to bottom, ${alpha(color, top)}, ${alpha(color, 0)})`,
 });
 

@@ -317,7 +317,9 @@ const imageViewerLook: ImageViewerLook = {
     top: safeArea().top + 12,
     end: safeArea().right + 12,
   }),
+  // MEDIA_INK is one constant over any photo (since #899): not a theme colour.
   close: () => lookClasses({ borderRadius: 999, backgroundColor: alpha(MEDIA_INK, 0.16) }),
+  // MEDIA_INK is one constant over any photo (since #899): not a theme colour.
   closeHover: () => ({ backgroundColor: alpha(MEDIA_INK, 0.28) }),
 };
 

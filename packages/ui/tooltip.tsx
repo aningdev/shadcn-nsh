@@ -305,6 +305,7 @@ function tooltipTitle(): TextStyle {
  * 72%, so the label stays the one the eye lands on.
  */
 function noteInk(): string {
+  // A note keeps 72% of the hint ink: a share of the ink it sits on, not a colour of its own.
   return lookClasses({ color: alpha(surface("hint").ink, noteShare) }).class;
 }
 

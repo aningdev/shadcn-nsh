@@ -5,7 +5,6 @@ import { split } from "nsh";
 import { Terminal as BaseTerminal, type TerminalProps as BaseTerminalProps } from "nsh/base";
 
 import {
-  alpha,
   colors,
   control,
   stroke,
@@ -118,7 +117,7 @@ function terminalLook(o?: TerminalLookOptions) {
       };
     },
     get cursorClass(): string {
-      return lookClasses({ backgroundColor: alpha(colors.foreground, 0.5), borderRadius: 1 }).class;
+      return lookClasses({ backgroundColor: colors.mutedForeground, borderRadius: 1 }).class;
     },
   };
 }
