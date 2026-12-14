@@ -8,7 +8,7 @@ import {
   Toggle,
   Toolbar,
   ToolbarGroup,
-  ToolbarButton,
+  ToolbarItem,
   ToolbarOverflow,
 } from "../../../packages/ui";
 
@@ -43,7 +43,7 @@ function App() {
       <View style={{ width: barWidth() }}>
         <Toolbar accessibilityLabel="Overflowing" style={{ alignSelf: "stretch" }}>
           <ToolbarGroup accessibilityLabel="History" fold="none">
-            <ToolbarButton
+            <ToolbarItem
               priority={4}
               menu={<MenuItem onSelect={() => undoCount.set(undoCount() + 1)}>Undo</MenuItem>}
             >
@@ -54,8 +54,8 @@ function App() {
               >
                 Undo
               </Button>
-            </ToolbarButton>
-            <ToolbarButton
+            </ToolbarItem>
+            <ToolbarItem
               priority={3}
               menu={<MenuItem onSelect={() => redoCount.set(redoCount() + 1)}>Redo</MenuItem>}
             >
@@ -66,10 +66,10 @@ function App() {
               >
                 Redo
               </Button>
-            </ToolbarButton>
+            </ToolbarItem>
           </ToolbarGroup>
           <ToolbarGroup accessibilityLabel="Marks" fold="none">
-            <ToolbarButton foldable={false}>
+            <ToolbarItem foldable={false}>
               <Toggle
                 accessibilityLabel="Bold"
                 pressed={bold()}
@@ -77,8 +77,8 @@ function App() {
               >
                 B
               </Toggle>
-            </ToolbarButton>
-            <ToolbarButton
+            </ToolbarItem>
+            <ToolbarItem
               priority={1}
               menu={
                 <MenuCheckboxItem
@@ -96,12 +96,12 @@ function App() {
               >
                 U
               </Toggle>
-            </ToolbarButton>
+            </ToolbarItem>
           </ToolbarGroup>
           <ToolbarGroup accessibilityLabel="Alignment" priority={2} fold="unit">
             <Each of={["left", "center", "right"] as const}>
               {(a) => (
-                <ToolbarButton
+                <ToolbarItem
                   menu={
                     <MenuRadioItem checked={align() === a()} onSelect={() => align.set(a())}>
                       {`Align ${a()}`}
@@ -115,7 +115,7 @@ function App() {
                   >
                     {a()[0]!.toUpperCase()}
                   </Toggle>
-                </ToolbarButton>
+                </ToolbarItem>
               )}
             </Each>
           </ToolbarGroup>
@@ -128,29 +128,26 @@ function App() {
       {/* Unmeasured item (never laid out): must not block folding of measured items (risk 5). */}
       <View style={{ width: 170 }}>
         <Toolbar accessibilityLabel="Unmeasured guard" style={{ alignSelf: "stretch" }}>
-          <ToolbarButton
-            priority={10}
-            menu={<MenuItem onSelect={() => {}}>Never laid out</MenuItem>}
-          >
+          <ToolbarItem priority={10} menu={<MenuItem onSelect={() => {}}>Never laid out</MenuItem>}>
             <View style={{ display: "none" }} />
-          </ToolbarButton>
-          <ToolbarButton priority={5} menu={<MenuItem onSelect={() => {}}>Keep me</MenuItem>}>
+          </ToolbarItem>
+          <ToolbarItem priority={5} menu={<MenuItem onSelect={() => {}}>Keep me</MenuItem>}>
             <Button accessibilityLabel="Keep tool" variant="ghost" onPress={() => {}}>
               Keep tool
             </Button>
-          </ToolbarButton>
-          <ToolbarButton priority={0} menu={<MenuItem onSelect={() => {}}>Fold me first</MenuItem>}>
+          </ToolbarItem>
+          <ToolbarItem priority={0} menu={<MenuItem onSelect={() => {}}>Fold me first</MenuItem>}>
             <Button accessibilityLabel="Fold tool" variant="ghost" onPress={() => {}}>
               Fold tool
             </Button>
-          </ToolbarButton>
+          </ToolbarItem>
           <ToolbarOverflow accessibilityLabel="Guard more" />
         </Toolbar>
       </View>
 
       <View style={{ width: soloWidth() }}>
         <Toolbar accessibilityLabel="Solo overflow" style={{ alignSelf: "stretch" }}>
-          <ToolbarButton
+          <ToolbarItem
             priority={0}
             menu={
               <MenuCheckboxItem
@@ -168,7 +165,7 @@ function App() {
             >
               Solo
             </Toggle>
-          </ToolbarButton>
+          </ToolbarItem>
           <ToolbarOverflow accessibilityLabel="Solo more" />
         </Toolbar>
       </View>

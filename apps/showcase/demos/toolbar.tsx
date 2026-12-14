@@ -84,7 +84,7 @@ import { Toggle, toggleSizes } from "@/packages/ui/toggle";
 import {
   Toolbar,
   ToolbarGroup,
-  ToolbarButton,
+  ToolbarItem,
   ToolbarOverflow,
   ToolbarSeparator,
 } from "@/packages/ui/toolbar";
@@ -346,7 +346,7 @@ function Formatting() {
     >
       <Toolbar accessibilityLabel="Formatting" style={{ alignSelf: "stretch" }}>
         <ToolbarGroup accessibilityLabel="History" fold="none" style={{ gap: GAP }}>
-          <ToolbarButton
+          <ToolbarItem
             priority={4}
             menu={<Item label="Undo" icon={Undo2} disabled={past().length === 0} onSelect={undo} />}
           >
@@ -357,8 +357,8 @@ function Formatting() {
               disabled={past().length === 0}
               onPress={undo}
             />
-          </ToolbarButton>
-          <ToolbarButton
+          </ToolbarItem>
+          <ToolbarItem
             priority={3}
             menu={
               <Item label="Redo" icon={Redo2} disabled={future().length === 0} onSelect={redo} />
@@ -371,9 +371,9 @@ function Formatting() {
               disabled={future().length === 0}
               onPress={redo}
             />
-          </ToolbarButton>
+          </ToolbarItem>
         </ToolbarGroup>
-        <ToolbarButton foldable={false}>
+        <ToolbarItem foldable={false}>
           <Menu onOpenChange={(open) => blockOpen.set(open)}>
             <MenuTrigger
               variant="ghost"
@@ -405,11 +405,11 @@ function Formatting() {
               </Each>
             </MenuContent>
           </Menu>
-        </ToolbarButton>
+        </ToolbarItem>
         <ToolbarGroup accessibilityLabel="Marks" fold="none" style={{ gap: GAP }}>
           <Each of={MARKS}>
             {(m) => (
-              <ToolbarButton
+              <ToolbarItem
                 foldable={m().value !== "bold"}
                 priority={m().value === "italic" ? 5 : m().value === "underline" ? 1 : 0}
                 menu={
@@ -429,14 +429,14 @@ function Formatting() {
                   pressed={has(m().value)}
                   onChange={(on) => toggleMark(m(), on)}
                 />
-              </ToolbarButton>
+              </ToolbarItem>
             )}
           </Each>
         </ToolbarGroup>
         <ToolbarGroup accessibilityLabel="Alignment" priority={2} fold="unit" style={{ gap: GAP }}>
           <Each of={ALIGNS}>
             {(a) => (
-              <ToolbarButton
+              <ToolbarItem
                 menu={
                   <Item
                     label={a().label}
@@ -454,11 +454,11 @@ function Formatting() {
                     pressed && commit({ align: a().value }, `Align: ${a().value}`)
                   }
                 />
-              </ToolbarButton>
+              </ToolbarItem>
             )}
           </Each>
         </ToolbarGroup>
-        <ToolbarButton foldable={false}>
+        <ToolbarItem foldable={false}>
           <Popover
             open={linkOpen()}
             onOpenChange={(open) => {
@@ -515,7 +515,7 @@ function Formatting() {
               </View>
             </PopoverContent>
           </Popover>
-        </ToolbarButton>
+        </ToolbarItem>
         <ToolbarOverflow accessibilityLabel="More formatting" style={{ marginStart: "auto" }}>
           <Item
             label="Clear formatting"

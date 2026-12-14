@@ -21,7 +21,7 @@ import { keymap, signal, View } from "nsh";
 import { Avatar } from "@/packages/ui/avatar";
 import { Badge } from "@/packages/ui/badge";
 import { Button, IconButton } from "@/packages/ui/button";
-import { Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator } from "@/packages/ui/toolbar";
+import { Toolbar, ToolbarItem, ToolbarGroup, ToolbarSeparator } from "@/packages/ui/toolbar";
 import { Tooltip, TooltipContent, TooltipRow, TooltipTrigger } from "@/packages/ui/tooltip";
 
 import { Caption, DemoCard, DemoPage, DemoRow } from "../kit";
@@ -132,7 +132,7 @@ function ToolPalette(props: { log: (line: string) => void }) {
         <ToolbarGroup accessibilityLabel="Tools">
           <Each of={tools}>
             {(item) => (
-              <ToolbarButton>
+              <ToolbarItem>
                 <ToolButton
                   label={item().label}
                   icon={item().icon}
@@ -140,13 +140,13 @@ function ToolPalette(props: { log: (line: string) => void }) {
                   shortcut={key(item().key)}
                   onPress={() => pick(item().id)}
                 />
-              </ToolbarButton>
+              </ToolbarItem>
             )}
           </Each>
         </ToolbarGroup>
         <ToolbarSeparator />
         <ToolbarGroup accessibilityLabel="History">
-          <ToolbarButton>
+          <ToolbarItem>
             <ToolButton
               label="Undo"
               icon={Undo2}
@@ -154,8 +154,8 @@ function ToolPalette(props: { log: (line: string) => void }) {
               shortcut={key("mod+z")}
               onPress={undo}
             />
-          </ToolbarButton>
-          <ToolbarButton>
+          </ToolbarItem>
+          <ToolbarItem>
             <ToolButton
               label="Redo"
               icon={Redo2}
@@ -163,7 +163,7 @@ function ToolPalette(props: { log: (line: string) => void }) {
               shortcut={key("mod+shift+z")}
               onPress={redo}
             />
-          </ToolbarButton>
+          </ToolbarItem>
         </ToolbarGroup>
       </Toolbar>
       <Caption>{`${current().label}: ${current().hint}`}</Caption>

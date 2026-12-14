@@ -1,5 +1,5 @@
 // A toolbar: the hairline (`toolbarRule`), the inset track (`Toolbar`), groups (`ToolbarGroup`),
-// foldable tools (`ToolbarButton`), and the overflow menu (`ToolbarOverflow`).
+// the tools the bar can fold (`ToolbarItem`), and the overflow menu (`ToolbarOverflow`).
 // The track (`toolbarTrack`) is shared with `ToggleGroup` and lives in `lib/surface.tsx`.
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
@@ -31,7 +31,7 @@ import {
 } from "./menu";
 import { Toggle, toggleGlyph, toggleLabel, toggleSizes } from "./toggle";
 
-/** How a `ToolbarGroup` folds when space runs out: `"unit"` folds the whole group at once; `"none"` lets its `ToolbarButton`s fold individually. */
+/** How a `ToolbarGroup` folds when space runs out: `"unit"` folds the whole group at once; `"none"` lets its `ToolbarItem`s fold individually. */
 export type ToolbarGroupFold = "unit" | "none";
 
 /**
@@ -46,7 +46,7 @@ export type ToolbarGroupProps = BaseToolbarGroupProps & {
    * @default 0
    */
   priority?: number;
-  /** `"unit"` (default): the whole group folds at once; `"none"`: its `ToolbarButton`s fold individually by their own priority.
+  /** `"unit"` (default): the whole group folds at once; `"none"`: its `ToolbarItem`s fold individually by their own priority.
    * @default "unit"
    */
   fold?: ToolbarGroupFold;
@@ -55,8 +55,8 @@ export type ToolbarGroupProps = BaseToolbarGroupProps & {
 /** A hairline between runs; never a tab stop. */
 export type ToolbarSeparatorProps = BaseToolbarSeparatorProps;
 
-/** A tool wrapped so a bar with `ToolbarOverflow` can measure and fold it, plus every view prop on its box. */
-export type ToolbarButtonProps = Omit<ViewProps, "children"> & {
+/** A tool the bar can measure and fold (`Button`, `Toggle`, `Link`, or a `Menu` / `Popover` trigger), plus every view prop on its box. */
+export type ToolbarItemProps = Omit<ViewProps, "children"> & {
   /** How this tool appears in `ToolbarOverflow` when folded (a `MenuItem`, `MenuCheckboxItem`, `MenuRadioItem`, …). */
   menu?: JSX.Element;
   /** Higher values stay visible on the bar longer; defaults to the enclosing `ToolbarGroup`'s priority (0 outside a group).
@@ -121,7 +121,7 @@ export type ToolbarOverflowProps = {
  * The bar: one toolbar for screen readers, arrow keys along `axis`.
  *
  * When a `ToolbarOverflow` is present inside a horizontal non-terminal bar, items wrapped in
- * `ToolbarButton` measure themselves with `onLayout`, lower-priority tools (or whole `fold="unit"`
+ * `ToolbarItem` measure themselves with `onLayout`, lower-priority tools (or whole `fold="unit"`
  * `ToolbarGroup`s) fold into the overflow menu as space narrows, and the bar draws the rules
  * between visible units while hiding until its initial measurements arrive.
  *
@@ -185,7 +185,7 @@ export function ToolbarGroup(props: ToolbarGroupProps) {
     priority: () => props.priority ?? 0,
   };
 
-  // When a bar uses `ToolbarOverflow` and every `ToolbarButton` in this group folded, hide the
+  // When a bar uses `ToolbarOverflow` and every `ToolbarItem` in this group folded, hide the
   // group container with `display: "none"` (rather than unmounting) so items stay registered.
   const groupHidden = () =>
     bar.hasOverflow() &&
@@ -247,8 +247,8 @@ export function ToolbarSeparator(props: ToolbarSeparatorProps) {
   );
 }
 
-/** One tool wrapped so a bar with `ToolbarOverflow` can measure and fold it. */
-export function ToolbarButton(props: ToolbarButtonProps) {
+/** A tool wrapped so a bar with `ToolbarOverflow` can measure and fold it. It draws the box, not the control: the tool goes in `children`. */
+export function ToolbarItem(props: ToolbarItemProps) {
   const [, rest] = split(props, [
     "menu",
     "priority",

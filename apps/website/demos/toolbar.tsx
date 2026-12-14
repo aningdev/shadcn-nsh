@@ -21,7 +21,7 @@ import { Toggle, ToggleGroup, toggleLabel } from "@/packages/ui/toggle";
 import {
   Toolbar,
   ToolbarGroup,
-  ToolbarButton,
+  ToolbarItem,
   ToolbarOverflow,
   ToolbarSeparator,
 } from "@/packages/ui/toolbar";
@@ -371,7 +371,7 @@ function App() {
       <DemoCard>
         <DemoSection title="Overflow" axis="block">
           <Text style={{ color: ui().muted }}>
-            When the bar holds a ToolbarOverflow, tools wrapped in ToolbarButton measure themselves
+            When the bar holds a ToolbarOverflow, tools wrapped in ToolbarItem measure themselves
             and lower-priority items (or whole unit groups) fold into a menu as space narrows.
           </Text>
           <Segmented
@@ -387,7 +387,7 @@ function App() {
           >
             <Toolbar accessibilityLabel="Overflow formatting" style={{ alignSelf: "stretch" }}>
               <ToolbarGroup accessibilityLabel="History" fold="none">
-                <ToolbarButton
+                <ToolbarItem
                   priority={4}
                   menu={
                     <MenuItem disabled={past().length === 0} onSelect={undo}>
@@ -402,8 +402,8 @@ function App() {
                     disabled={past().length === 0}
                     onPress={undo}
                   />
-                </ToolbarButton>
-                <ToolbarButton
+                </ToolbarItem>
+                <ToolbarItem
                   priority={3}
                   menu={
                     <MenuItem disabled={future().length === 0} onSelect={redo}>
@@ -418,9 +418,9 @@ function App() {
                     disabled={future().length === 0}
                     onPress={redo}
                   />
-                </ToolbarButton>
+                </ToolbarItem>
               </ToolbarGroup>
-              <ToolbarButton foldable={false}>
+              <ToolbarItem foldable={false}>
                 <Menu
                   open={overflowBlockOpen()}
                   onOpenChange={(open) => overflowBlockOpen.set(open)}
@@ -457,10 +457,10 @@ function App() {
                     ))}
                   </MenuContent>
                 </Menu>
-              </ToolbarButton>
+              </ToolbarItem>
               <ToolbarGroup accessibilityLabel="Marks" fold="none">
                 {marks.map((m) => (
-                  <ToolbarButton
+                  <ToolbarItem
                     foldable={m.id !== "bold"}
                     priority={m.id === "italic" ? 5 : 1}
                     menu={
@@ -497,12 +497,12 @@ function App() {
                     >
                       {glyph(m.glyph, () => marked(m.id))}
                     </Toggle>
-                  </ToolbarButton>
+                  </ToolbarItem>
                 ))}
               </ToolbarGroup>
               <ToolbarGroup accessibilityLabel="Alignment" priority={2} fold="unit">
                 {aligns.map((a) => (
-                  <ToolbarButton
+                  <ToolbarItem
                     menu={
                       <MenuRadioItem
                         checked={doc().align === a.id}
@@ -521,7 +521,7 @@ function App() {
                     >
                       {glyph(a.glyph, () => doc().align === a.id)}
                     </Toggle>
-                  </ToolbarButton>
+                  </ToolbarItem>
                 ))}
               </ToolbarGroup>
               <ToolbarOverflow accessibilityLabel="More formatting" />

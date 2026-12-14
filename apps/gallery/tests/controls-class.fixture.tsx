@@ -13,7 +13,7 @@ import {
   Toggle,
   ToggleGroup,
   Toolbar,
-  ToolbarButton,
+  ToolbarItem,
 } from "../../../packages/ui";
 
 function App() {
@@ -71,10 +71,10 @@ function App() {
       </Toggle>
       {/* A track (a toolbar's, a toggle group's): the app's class restyles its fill. */}
       <Toolbar testID="bar" accessibilityLabel="Bar">
-        <ToolbarButton accessibilityLabel="One">One</ToolbarButton>
+        <ToolbarItem accessibilityLabel="One">One</ToolbarItem>
       </Toolbar>
       <Toolbar testID="bar-over" accessibilityLabel="Bar over" class="bg-destructive">
-        <ToolbarButton accessibilityLabel="Two">Two</ToolbarButton>
+        <ToolbarItem accessibilityLabel="Two">Two</ToolbarItem>
       </Toolbar>
       <ToggleGroup testID="group">
         <Toggle>One</Toggle>
