@@ -159,12 +159,12 @@ function diffViewClasses(): DiffViewClasses {
     get lineDeleted() {
       return lookClasses({ backgroundColor: solidTint("destructive") }).class;
     },
-    // The word's fill is the row's tint laid twice, so it reads stronger than its row.
+    // A changed word's fill is the tone at `WORD_TINT`, so it reads clearly stronger than its row.
     get wordAdded() {
-      return lookClasses({ backgroundColor: solidTint("success", solidTint("success")) }).class;
+      return lookClasses({ backgroundColor: solidTint("success", colors.card, WORD_TINT) }).class;
     },
     get wordDeleted() {
-      return lookClasses({ backgroundColor: solidTint("destructive", solidTint("destructive")) })
+      return lookClasses({ backgroundColor: solidTint("destructive", colors.card, WORD_TINT) })
         .class;
     },
     get indicatorAdded() {
@@ -200,14 +200,22 @@ function diffViewStyles(): DiffViewStyles {
  * same mix would read quieter. */
 const SOLID_TINT = { light: 10, dark: 16 } as const;
 
+/** How much of a tone a changed word's fill carries, on the card: the strength the word had as 28 %
+ * of the tone over its row's tint, so a word stands clear of its row. */
+const WORD_TINT = { light: 35, dark: 40 } as const;
+
 /** A tone's tint as `toneTint` shows it on `base` (default the card), but
  * opaque: for what overlaps, such as stacked avatars or the actions over a
  * changed line, where a translucent tint would let what is under it show
  * through. */
-const solidTint = (tone: Tone, base: string = colors.card) =>
+const solidTint = (
+  tone: Tone,
+  base: string = colors.card,
+  share: { light: number; dark: number } = SOLID_TINT,
+) =>
   tone === "neutral"
     ? colors.secondary
-    : `color-mix(in srgb, ${toneColor(tone)} ${isDark() ? SOLID_TINT.dark : SOLID_TINT.light}%, ${base})`;
+    : `color-mix(in srgb, ${toneColor(tone)} ${isDark() ? share.dark : share.light}%, ${base})`;
 
 /** What a `DiffView` keeps free at the right of its rows, where its actions on a change sit. */
 const diffPad = 8;
