@@ -79,11 +79,13 @@ function App() {
         </ToolbarGroup>
       </Toolbar>
       {/* A group's own `disabled` reaches its toggles: none of them carries one. */}
-      <ToggleGroup disabled>
-        <Toggle pressed={marks()} onPressedChange={(pressed) => marks.set(pressed)}>
-          B
-        </Toggle>
-        <Toggle>I</Toggle>
+      <ToggleGroup
+        disabled
+        value={marks() ? ["b"] : []}
+        onValueChange={(next) => marks.set(next.includes("b"))}
+      >
+        <Toggle value="b">B</Toggle>
+        <Toggle value="i">I</Toggle>
       </ToggleGroup>
       {/* A `ToolbarItem`'s own `class` and `style` land on the box it stands in. */}
       <Toolbar accessibilityLabel="Sizing">

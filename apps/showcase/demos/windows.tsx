@@ -5,15 +5,7 @@
 // pops up over everything. Every window reads the same signals, so the inspector's edits show in the
 // document at once. The windows, their state and the palette's search are `nsh/desktop` and
 // `nsh/base`'s; the cards, buttons, badges, stats and command rows are this library's.
-import {
-  colors,
-  alpha,
-  surface,
-  terminal,
-  tints,
-  shape,
-  font as themeFont,
-} from "@shadcn-nsh/theme";
+import { colors, alpha, surface, terminal, font as themeFont } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 import {
   AppWindow,
@@ -67,6 +59,7 @@ import { Switch } from "@/packages/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 import { TitleBar, WindowControls, WindowResizeEdges } from "@/packages/ui/title-bar";
 import { toast, Toaster } from "@/packages/ui/toast";
+import { Toggle } from "@/packages/ui/toggle";
 import { Toolbar } from "@/packages/ui/toolbar";
 
 import { DemoPage, plainRow } from "../kit";
@@ -203,7 +196,7 @@ function openPalette() {
 // --- The workspace (the shell's window) ---------------------------------------------------------
 
 /** A tool of the workspace's toolbar: an icon, its name as a tooltip and for screen readers, its
- * shortcut. */
+ * shortcut. A tint toggle shows the tool it turns on; one that runs a command stays off. */
 function Tool(props: {
   icon: IconNode;
   label: string;
@@ -212,26 +205,16 @@ function Tool(props: {
   onPress: () => void;
 }) {
   return (
-    <Pressable
+    <Toggle
+      variant="tint"
+      pressed={!!props.on}
+      onPressedChange={() => props.onPress()}
+      icon={props.icon}
       accessibilityLabel={props.label}
-      selected={props.on}
       tooltip={<Tip label={props.label} shortcut={props.shortcut} />}
-      onPress={props.onPress}
-      style={{
-        width: 26,
-        height: 26,
-        alignItems: "center",
-        justifyContent: "center",
-        borderRadius: shape.control - 1,
-        backgroundColor: props.on ? tints.primary : "transparent",
-        transitionProperty: "background-color",
-        transitionDuration: 120,
-      }}
-      hoverStyle={{ backgroundColor: tints.primary }}
-      focusVisibleStyle={{ outlineColor: colors.primary, outlineWidth: 2, outlineOffset: 1 }}
-    >
-      <Icon icon={props.icon} size={15} tint={props.on ? colors.primary : colors.mutedForeground} />
-    </Pressable>
+      // The window's bar is 26 points; the look's default side is the theme's 28.
+      style={{ width: 26, height: 26, minWidth: 26, minHeight: 26 }}
+    />
   );
 }
 
@@ -1021,26 +1004,15 @@ function DocumentWindow() {
         >
           Export
         </Button>
-        <Pressable
+        <Toggle
+          variant="tint"
+          pressed={inspectorOpen()}
+          onPressedChange={toggleInspector}
+          icon={PanelLeft}
           accessibilityLabel="Inspector"
-          selected={inspectorOpen()}
           tooltip={<Tip label="Inspector" shortcut="mod+alt+i" />}
-          onPress={toggleInspector}
-          style={{
-            width: 26,
-            height: 26,
-            alignItems: "center",
-            justifyContent: "center",
-            borderRadius: shape.control - 1,
-            backgroundColor: inspectorOpen() ? tints.primary : "transparent",
-          }}
-        >
-          <Icon
-            icon={PanelLeft}
-            size={15}
-            tint={inspectorOpen() ? colors.primary : colors.mutedForeground}
-          />
-        </Pressable>
+          style={{ width: 26, height: 26, minWidth: 26, minHeight: 26 }}
+        />
         <If when={!mac}>
           <View style={{ width: 4 }} />
           <WindowControls variant="caption" />

@@ -30,12 +30,14 @@ interface PressableLookOptions {
 /**
  * A pressable region in the feedback of `pressableLook`: a whole row, a picture, a paragraph —
  * `nsh/base`'s Button, which owns presses, the disabled state and the role, with nothing drawn
- * on it. Every base prop passes through (`role`, `selected`, `hitSlop`, `onPress`…); `class` and
- * `classList` pass through, and the style props go over the look's. A string child is text in the
- * theme's text color and, unless `accessibilityLabel` says otherwise, the region's name for screen
- * readers; children drawn as given derive no name, so an icon alone needs one.
+ * on it. Every base prop passes through except `selected` and `selectedStyle`: a pressable has no
+ * chosen state of its own (a region that shows one is a `Toggle` or a `Button`), so its look is
+ * the page's until the pointer or the keyboard says otherwise. `class` and `classList` pass
+ * through, and the style props go over the look's. A string child is text in the theme's text
+ * color and, unless `accessibilityLabel` says otherwise, the region's name for screen readers;
+ * children drawn as given derive no name, so an icon alone needs one.
  */
-export type PressableProps = Omit<BaseButtonProps, "children"> & {
+export type PressableProps = Omit<BaseButtonProps, "children" | "selected" | "selectedStyle"> & {
   /** A string is the label; anything else is drawn as given. */
   children?: string | JSX.Element;
   /** How far a press sinks it: 98% by default, and none at 1.

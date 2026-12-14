@@ -271,16 +271,17 @@ function FilterSheet(props: {
               />
             </Group>
             <Group title="Price">
-              <ToggleGroup style={{ flexWrap: "wrap", gap: 6 }}>
+              <ToggleGroup
+                style={{ flexWrap: "wrap", gap: 6 }}
+                value={[draft().price]}
+                onValueChange={(next) => {
+                  const price = prices.find((item) => item.value === next[0]);
+                  if (price) edit({ price: price.value });
+                }}
+              >
                 <Each of={prices}>
                   {(price) => (
-                    <Toggle
-                      size="sm"
-                      variant="outline"
-                      text
-                      pressed={draft().price === price().value}
-                      onPressedChange={() => edit({ price: price().value })}
-                    >
+                    <Toggle size="sm" variant="outline" text value={price().value}>
                       <Text style={toggleLabel()}>{price().label}</Text>
                     </Toggle>
                   )}

@@ -828,7 +828,8 @@
         "surface",
         "theme",
         "toggle",
-        "look"
+        "look",
+        "button"
       ],
       "files": [
         {

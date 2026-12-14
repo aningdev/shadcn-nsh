@@ -29,6 +29,7 @@ import {
 import { Button } from "@/packages/ui/button";
 import { Pressable } from "@/packages/ui/pressable";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
+import { Toggle, ToggleGroup } from "@/packages/ui/toggle";
 
 import { grouped, price, type Stock } from "./market";
 
@@ -272,42 +273,30 @@ export function Ticket(props: {
             {grouped(quantity(), 0)} sh
           </Text>
         </View>
-        <View style={{ flexDirection: "row", gap: terminal ? TERMINAL_GAP : 8 }}>
+        <ToggleGroup
+          inset={false}
+          deselectable={false}
+          value={[String(quantity())]}
+          onValueChange={(next) => {
+            if (next[0] != null) quantity.set(Number(next[0]));
+          }}
+          style={{ flexDirection: "row", gap: terminal ? TERMINAL_GAP : 8 }}
+        >
           <Each of={quantities}>
             {(q) => (
-              <View style={{ flex: 1 }}>
-                <Pressable
-                  onPress={() => quantity.set(q())}
-                  accessibilityLabel={`${q()} shares`}
-                  selected={quantity() === q()}
-                >
-                  <View
-                    style={{
-                      height: terminal ? TERMINAL_ROW : 44,
-                      alignItems: "center",
-                      justifyContent: "center",
-                      borderRadius: shape.control,
-                      backgroundColor: quantity() === q() ? tints.primary : colors.secondary,
-                      borderWidth: 1,
-                      borderColor: quantity() === q() ? colors.primary : colors.border,
-                    }}
-                  >
-                    <Text
-                      style={{
-                        fontSize: 14,
-                        fontWeight: "600",
-                        fontVariant: ["tabular-nums"],
-                        color: quantity() === q() ? colors.primary : colors.foreground,
-                      }}
-                    >
-                      {q() >= 1000 ? `${q() / 1000}K` : `${q()}`}
-                    </Text>
-                  </View>
-                </Pressable>
-              </View>
+              <Toggle
+                variant="tint"
+                value={String(q())}
+                accessibilityLabel={`${q()} shares`}
+                style={{ flex: 1, height: terminal ? TERMINAL_ROW : 44 }}
+              >
+                <Text style={{ fontSize: 14, fontWeight: "600", fontVariant: ["tabular-nums"] }}>
+                  {q() >= 1000 ? `${q() / 1000}K` : `${q()}`}
+                </Text>
+              </Toggle>
             )}
           </Each>
-        </View>
+        </ToggleGroup>
       </View>
       <View style={terminal ? undefined : { gap: 6, paddingTop: 2 }}>
         <View style={{ flexDirection: "row", alignItems: "baseline" }}>

@@ -29,15 +29,29 @@ import { Toolbar, ToolbarGroup, ToolbarSeparator } from "@/components/ui/toolbar
 
 ```tsx
 <Toolbar accessibilityLabel="Formatting">
-  <ToolbarGroup>
-    <Toggle pressed={bold()}>B</Toggle>
+  <ToolbarGroup accessibilityLabel="Marks">
+    <ToggleGroup inset={false} multiple value={marks()} onValueChange={(next) => marks.set(next)}>
+      <Toggle value="bold">B</Toggle>
+      <Toggle value="italic">I</Toggle>
+    </ToggleGroup>
   </ToolbarGroup>
   <ToolbarSeparator />
-  <ToolbarGroup>
-    <Toggle pressed={align() === "left"}>L</Toggle>
+  <ToolbarGroup accessibilityLabel="Alignment">
+    <ToggleGroup
+      inset={false}
+      deselectable={false}
+      value={[align()]}
+      onValueChange={(next) => next[0] && align.set(next[0])}
+    >
+      <Toggle value="left">L</Toggle>
+    </ToggleGroup>
   </ToolbarGroup>
 </Toolbar>
 ```
+
+A run of toggles that changes one choice is a `ToggleGroup`, not a toggle per value: the group reads
+the bar's own `disabled`, folds as one item when the bar runs out of room, and says which of its
+toggles are pressed. A lone toggle takes `pressed` and reports it.
 
 A toolbar holds a row of related tools, with groups, hairlines and folding; a
 [ToggleGroup](/docs/components/toggle) is one run of toggles without them. `toolbarTrack` and
@@ -62,9 +76,11 @@ Toolbar
 
 ```tsx
 <Toolbar accessibilityLabel="Formatting" disabled>
-  <ToolbarGroup>
-    <Toggle pressed={bold()}>B</Toggle>
-    <Toggle pressed={italic()}>I</Toggle>
+  <ToolbarGroup accessibilityLabel="Marks">
+    <ToggleGroup inset={false} multiple value={marks()} onValueChange={(next) => marks.set(next)}>
+      <Toggle value="bold">B</Toggle>
+      <Toggle value="italic">I</Toggle>
+    </ToggleGroup>
   </ToolbarGroup>
   <ToolbarSeparator />
   <Button variant="ghost">Undo</Button>
@@ -75,7 +91,16 @@ Toolbar
 
 ```tsx
 <Toolbar axis="vertical" accessibilityLabel="Tools">
-  <Toggle pressed={tool() === "pen"}>✎</Toggle>
+  <ToggleGroup
+    orientation="vertical"
+    inset={false}
+    deselectable={false}
+    value={[tool()]}
+    onValueChange={(next) => next[0] && tool.set(next[0])}
+  >
+    <Toggle value="pen">✎</Toggle>
+    <Toggle value="hand">✋</Toggle>
+  </ToggleGroup>
 </Toolbar>
 ```
 
@@ -136,31 +161,31 @@ const commit = (next, what) => {
     </MenuContent>
   </Menu>
   <ToolbarSeparator style={toolbarRule()} />
-  <ToggleGroup inset={false}>
+  <ToggleGroup
+    inset={false}
+    multiple
+    value={doc().marks}
+    onValueChange={(next) => commit({ marks: next })}
+  >
     {MARKS.map((mark) => (
-      <Toggle
-        pressed={doc().marks.includes(mark)}
-        accessibilityLabel={mark}
-        onPressedChange={(pressed) => commit({ marks: withMark(mark, pressed) })}
-      >
+      <Toggle value={mark} accessibilityLabel={mark}>
         {mark}
       </Toggle>
     ))}
   </ToggleGroup>
   <ToolbarSeparator style={toolbarRule()} />
-  <ToolbarGroup accessibilityLabel="Alignment" style={{ gap: 2 }}>
+  <ToggleGroup
+    inset={false}
+    deselectable={false}
+    value={[doc().align]}
+    onValueChange={(next) => next[0] && commit({ align: next[0] })}
+  >
     {ALIGNS.map((align) => (
-      <Toggle
-        pressed={doc().align === align}
-        accessibilityLabel={align}
-        onPressedChange={(pressed) => {
-          if (pressed) commit({ align });
-        }}
-      >
+      <Toggle value={align} accessibilityLabel={align}>
         {align}
       </Toggle>
     ))}
-  </ToolbarGroup>
+  </ToggleGroup>
 </Toolbar>;
 ```
 
@@ -206,42 +231,52 @@ import { Toolbar, ToolbarGroup, ToolbarItem, ToolbarOverflow } from "@/component
     </ToolbarItem>
   </ToolbarGroup>
   <ToolbarGroup accessibilityLabel="Marks" fold="none">
-    {MARKS.map((mark) => (
-      <ToolbarItem
-        foldable={mark !== "bold"}
-        priority={mark === "italic" ? 5 : 1}
-        menu={
-          <MenuCheckboxItem checked={has(mark)} onSelect={() => toggle(mark)}>
+    <ToggleGroup
+      inset={false}
+      multiple
+      value={doc().marks}
+      onValueChange={(next) => commit({ marks: next })}
+    >
+      {MARKS.map((mark) => (
+        <ToolbarItem
+          foldable={mark !== "bold"}
+          priority={mark === "italic" ? 5 : 1}
+          menu={
+            <MenuCheckboxItem checked={has(mark)} onSelect={() => toggle(mark)}>
+              {mark}
+            </MenuCheckboxItem>
+          }
+        >
+          <Toggle value={mark} accessibilityLabel={mark}>
             {mark}
-          </MenuCheckboxItem>
-        }
-      >
-        <Toggle pressed={has(mark)} accessibilityLabel={mark} onPressedChange={() => toggle(mark)}>
-          {mark}
-        </Toggle>
-      </ToolbarItem>
-    ))}
+          </Toggle>
+        </ToolbarItem>
+      ))}
+    </ToggleGroup>
   </ToolbarGroup>
   <ToolbarGroup accessibilityLabel="Alignment" priority={2} fold="unit">
-    {ALIGNS.map((align) => (
-      <ToolbarItem
-        menu={
-          <MenuRadioItem checked={doc().align === align} onSelect={() => setAlign(align)}>
-            {align}
-          </MenuRadioItem>
-        }
-      >
-        <Toggle
-          pressed={doc().align === align}
-          accessibilityLabel={align}
-          onPressedChange={() => setAlign(align)}
+    <ToggleGroup
+      inset={false}
+      deselectable={false}
+      value={[doc().align]}
+      onValueChange={(next) => next[0] && setAlign(next[0])}
+    >
+      {ALIGNS.map((align) => (
+        <ToolbarItem
+          menu={
+            <MenuRadioItem checked={doc().align === align} onSelect={() => setAlign(align)}>
+              {align}
+            </MenuRadioItem>
+          }
         >
-          {align}
-        </Toggle>
-      </ToolbarItem>
-    ))}
+          <Toggle value={align} accessibilityLabel={align}>
+            {align}
+          </Toggle>
+        </ToolbarItem>
+      ))}
+    </ToggleGroup>
   </ToolbarGroup>
-  <ToolbarOverflow accessibilityLabel="More formatting">
+  <ToolbarOverflow accessibilityLabel="More formatting" tooltip="More">
     <MenuItem onSelect={clear}>Clear formatting</MenuItem>
   </ToolbarOverflow>
 </Toolbar>;
@@ -257,13 +292,13 @@ own, such as a `Command` palette or a text field. A menu's trigger is one of tho
 child is a `Button`, any other element is the item itself, so give that element `role="button"`, a
 name and `accessibilityState`.
 
-| Part               | Props                                                                                                                                                                                               | Description                                                                                                                                    |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Toolbar`          | `axis`, and every `nsh/base` Toolbar prop                                                                                                                                                           | The bar: one toolbar for screen readers, arrow keys along `axis`, on the track                                                                 |
-| `ToolbarGroup`     | `priority`, `fold` (`"unit" \| "none"`), and every `nsh/base` ToolbarGroup prop                                                                                                                     | A named run of items; its direction follows the bar, and with `ToolbarOverflow` it folds as one unit or per item                               |
-| `ToolbarSeparator` | every `nsh/base` ToolbarSeparator prop                                                                                                                                                              | The hairline between runs, never a tab stop (omitted when `ToolbarOverflow` manages the rules between visible units)                           |
-| `ToolbarItem`      | `menu`, `priority`, `foldable`, and every view prop                                                                                                                                                 | Wraps one tool so a bar with `ToolbarOverflow` can measure its width and fold it into `"⋯"` when space runs out                                |
-| `ToolbarOverflow`  | `accessibilityLabel`, `label`, `open`, `defaultOpen`, `onOpenChange`, `tooltip`, `testID`, `class`, `classList`, `disabled`, `side`, `align`, `sideOffset`, `collisionPadding`, `style`, `children` | The `"⋯"` trigger and menu showing folded tools in bar order (grouped under each `ToolbarGroup`'s `accessibilityLabel`), before any `children` |
+| Part               | Props                                                                                                                                                                                                                                              | Description                                                                                                                                    |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Toolbar`          | `axis`, and every `nsh/base` Toolbar prop                                                                                                                                                                                                          | The bar: one toolbar for screen readers, arrow keys along `axis`, on the track                                                                 |
+| `ToolbarGroup`     | `priority`, `fold` (`"unit" \| "none"`), and every `nsh/base` ToolbarGroup prop                                                                                                                                                                    | A named run of items; its direction follows the bar, and with `ToolbarOverflow` it folds as one unit or per item                               |
+| `ToolbarSeparator` | every `nsh/base` ToolbarSeparator prop                                                                                                                                                                                                             | The hairline between runs, never a tab stop (omitted when `ToolbarOverflow` manages the rules between visible units)                           |
+| `ToolbarItem`      | `menu`, `priority`, `foldable`, and every view prop                                                                                                                                                                                                | Wraps one tool so a bar with `ToolbarOverflow` can measure its width and fold it into `"⋯"` when space runs out                                |
+| `ToolbarOverflow`  | `accessibilityLabel`, `label`, `open`, `defaultOpen`, `onOpenChange`, `tooltip`, `testID`, `class`, `classList`, `disabled`, `side`, `align`, `sideOffset`, `collisionPadding`, `style`, `children`, and every `IconButton` prop besides `onPress` | The `"⋯"` trigger and menu showing folded tools in bar order (grouped under each `ToolbarGroup`'s `accessibilityLabel`), before any `children` |
 
 ### ToolbarGroup
 
@@ -317,7 +352,9 @@ name and `accessibilityState`.
 <!-- /api -->
 
 The "⋯" menu folds lower-priority tools as the bar narrows and carries the hairline rules between
-visible units. Wrap a tool in `ToolbarItem` with the `menu` it becomes when folded; the bar hides
+visible units. Its trigger is a ghost [`IconButton`](/docs/components/icon-button) drawing `"⋯"`,
+named by `accessibilityLabel` (`"More"`) and marked `expanded` while the menu is open; `icon` and
+`variant` restyle it through the same props, so a bar has no trigger of its own to draw. Wrap a tool in `ToolbarItem` with the `menu` it becomes when folded; the bar hides
 until its first measurements arrive. Focus does not move to "⋯" when a focused tool folds:
 `nsh/base`'s `Button`, `Toggle` and `Link` forward no focus events, so `Toolbar` exposes no
 `onFocusIn` / `onFocusOut`.

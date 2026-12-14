@@ -6,6 +6,7 @@ import {
   MenuItem,
   MenuRadioItem,
   Toggle,
+  ToggleGroup,
   Toolbar,
   ToolbarGroup,
   ToolbarItem,
@@ -69,55 +70,65 @@ function App() {
             </ToolbarItem>
           </ToolbarGroup>
           <ToolbarGroup accessibilityLabel="Marks" fold="none">
-            <ToolbarItem foldable={false}>
-              <Toggle
-                accessibilityLabel="Bold"
-                pressed={bold()}
-                onPressedChange={(pressed) => bold.set(pressed)}
-              >
-                B
-              </Toggle>
-            </ToolbarItem>
-            <ToolbarItem
-              priority={1}
-              menu={
-                <MenuCheckboxItem
-                  checked={underline()}
-                  onSelect={() => underline.set(!underline())}
-                >
-                  Underline
-                </MenuCheckboxItem>
-              }
+            <ToggleGroup
+              inset={false}
+              multiple
+              value={[...(bold() ? ["bold"] : []), ...(underline() ? ["underline"] : [])]}
+              onValueChange={(next) => {
+                bold.set(next.includes("bold"));
+                underline.set(next.includes("underline"));
+              }}
             >
-              <Toggle
-                accessibilityLabel="Underline"
-                pressed={underline()}
-                onPressedChange={(pressed) => underline.set(pressed)}
+              <ToolbarItem foldable={false}>
+                <Toggle accessibilityLabel="Bold" value="bold">
+                  B
+                </Toggle>
+              </ToolbarItem>
+              <ToolbarItem
+                priority={1}
+                menu={
+                  <MenuCheckboxItem
+                    checked={underline()}
+                    onSelect={() => underline.set(!underline())}
+                  >
+                    Underline
+                  </MenuCheckboxItem>
+                }
               >
-                U
-              </Toggle>
-            </ToolbarItem>
+                <Toggle accessibilityLabel="Underline" value="underline">
+                  U
+                </Toggle>
+              </ToolbarItem>
+            </ToggleGroup>
           </ToolbarGroup>
           <ToolbarGroup accessibilityLabel="Alignment" priority={2} fold="unit">
-            <Each of={["left", "center", "right"] as const}>
-              {(a) => (
-                <ToolbarItem
-                  menu={
-                    <MenuRadioItem checked={align() === a()} onSelect={() => align.set(a())}>
-                      {`Align ${a()}`}
-                    </MenuRadioItem>
-                  }
-                >
-                  <Toggle
-                    accessibilityLabel={`Align ${a()}`}
-                    pressed={align() === a()}
-                    onPressedChange={(pressed) => pressed && align.set(a())}
+            <ToggleGroup
+              inset={false}
+              deselectable={false}
+              value={[align()]}
+              onValueChange={(next) => {
+                const chosen = next[0];
+                if (chosen === "left" || chosen === "center" || chosen === "right") {
+                  align.set(chosen);
+                }
+              }}
+            >
+              <Each of={["left", "center", "right"] as const}>
+                {(a) => (
+                  <ToolbarItem
+                    menu={
+                      <MenuRadioItem checked={align() === a()} onSelect={() => align.set(a())}>
+                        {`Align ${a()}`}
+                      </MenuRadioItem>
+                    }
                   >
-                    {a()[0]!.toUpperCase()}
-                  </Toggle>
-                </ToolbarItem>
-              )}
-            </Each>
+                    <Toggle accessibilityLabel={`Align ${a()}`} value={a()}>
+                      {a()[0]!.toUpperCase()}
+                    </Toggle>
+                  </ToolbarItem>
+                )}
+              </Each>
+            </ToggleGroup>
           </ToolbarGroup>
           <ToolbarOverflow accessibilityLabel="More tools" />
         </Toolbar>

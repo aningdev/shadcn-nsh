@@ -512,8 +512,8 @@ type _popoverHover = Assert<
     ? true
     : false
 >;
-/** `PressableProps`. */
-type _pressable = Assert<KeepsBase<BaseButtonProps, PressableProps, never>>;
+/** `PressableProps` — a pressable has no chosen state of its own. */
+type _pressable = Assert<KeepsBase<BaseButtonProps, PressableProps, "selected" | "selectedStyle">>;
 /** `ProgressProps`. */
 type _progress = Assert<KeepsBase<BaseProgressProps, ProgressProps, never>>;
 /** `RadioGroupProps`. */
@@ -602,8 +602,8 @@ type _timeField = Assert<KeepsBase<BaseTimeFieldProps, TimeFieldProps, never>>;
 type _titleBar = Assert<KeepsBase<BaseTitleBarProps, TitleBarProps, never>>;
 /** `ToastProps`. */
 type _toast = Assert<KeepsBase<BaseToastProps, ToastProps, never>>;
-/** `ToggleGroupProps`. */
-type _toggleGroup = Assert<KeepsBase<BaseToggleGroupProps, ToggleGroupProps, never>>;
+/** `ToggleGroupProps` — `axis` is the group's `orientation`. */
+type _toggleGroup = Assert<KeepsBase<BaseToggleGroupProps, ToggleGroupProps, "axis">>;
 /** `ToggleProps`. */
 type _toggle = Assert<KeepsBase<BaseToggleProps, ToggleProps, "onChange">>;
 /** `ToolbarProps`. */

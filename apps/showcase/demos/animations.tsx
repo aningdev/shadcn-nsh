@@ -304,19 +304,14 @@ function MotionPresets() {
       subtitle={`${presetNames.length} ready-made motions, played natively`}
       right={<StatusBadge label={status()} tone="primary" />}
     >
-      <ChipRow>
-        <Each of={kinds}>
-          {(k) => (
-            <Chip
-              label={k().label}
-              active={kind() === k().value}
-              onPress={() => {
-                kind.set(k().value);
-                status.set("tap a tile");
-              }}
-            />
-          )}
-        </Each>
+      <ChipRow
+        value={kind()}
+        onValueChange={(value) => {
+          kind.set(value as MotionKind);
+          status.set("tap a tile");
+        }}
+      >
+        <Each of={kinds}>{(k) => <Chip label={k().label} value={k().value} />}</Each>
       </ChipRow>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         <Each of={names()} key={(name) => name}>
@@ -412,10 +407,10 @@ function StaggeredEntrance() {
           )}
         </Each>
       </View>
-      <ChipRow>
-        <Chip label="From first" active={from() === "first"} onPress={() => replay("first")} />
-        <Chip label="Center" active={from() === "center"} onPress={() => replay("center")} />
-        <Chip label="Last" active={from() === "last"} onPress={() => replay("last")} />
+      <ChipRow value={from()} onValueChange={(value) => replay(value as StaggerOrigin)}>
+        <Chip label="From first" value="first" />
+        <Chip label="Center" value="center" />
+        <Chip label="Last" value="last" />
       </ChipRow>
       <Button variant="secondary" onPress={() => replay(from())}>
         Replay
@@ -1011,19 +1006,14 @@ function EasingPlot() {
           cx.fill();
         }}
       />
-      <ChipRow>
-        <Each of={curves}>
-          {(c, i) => (
-            <Chip
-              label={c().name}
-              active={selected() === i()}
-              onPress={() => {
-                selected.set(i());
-                play();
-              }}
-            />
-          )}
-        </Each>
+      <ChipRow
+        value={String(selected())}
+        onValueChange={(value) => {
+          selected.set(Number(value));
+          play();
+        }}
+      >
+        <Each of={curves}>{(c, i) => <Chip label={c().name} value={String(i())} />}</Each>
       </ChipRow>
       <Button onPress={play}>Play</Button>
     </Scene>

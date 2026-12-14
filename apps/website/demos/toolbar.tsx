@@ -167,54 +167,64 @@ function App() {
             />
           </ToolbarGroup>
           <ToolbarSeparator />
-          <ToggleGroup inset={false}>
+          <ToggleGroup
+            inset={false}
+            multiple
+            value={on()}
+            onValueChange={(next) => {
+              const changed = marks.find((m) => next.includes(m.id) !== has(m.id));
+              on.set(marks.filter((m) => next.includes(m.id)).map((m) => m.id));
+              if (changed) edit(`${changed.label}: ${next.includes(changed.id) ? "on" : "off"}`);
+            }}
+          >
             {marks.map((m) => (
-              <Toggle
-                pressed={has(m.id)}
-                accessibilityLabel={m.label}
-                onPressedChange={(pressed) => {
-                  on.set(pressed ? [...on(), m.id] : on().filter((x) => x !== m.id));
-                  edit(`${m.label}: ${pressed}`);
-                }}
-              >
+              <Toggle value={m.id} accessibilityLabel={m.label}>
                 {glyph(m.glyph, () => has(m.id))}
               </Toggle>
             ))}
           </ToggleGroup>
           <ToolbarSeparator />
-          <ToolbarGroup accessibilityLabel="Alignment" style={{ gap: 2 }}>
+          <ToggleGroup
+            inset={false}
+            deselectable={false}
+            value={[align()]}
+            onValueChange={(next) => {
+              // Exactly one: the pressed alignment stays pressed.
+              const chosen = aligns.find((a) => a.id === next[0]);
+              if (!chosen) return;
+              align.set(chosen.id);
+              edit(`${chosen.label}`);
+            }}
+          >
             {aligns.map((a) => (
-              <Toggle
-                pressed={align() === a.id}
-                accessibilityLabel={a.label}
-                onPressedChange={(pressed) => {
-                  // Exactly one: the pressed alignment stays pressed.
-                  if (pressed) align.set(a.id);
-                  edit(`${a.label}`);
-                }}
-              >
+              <Toggle value={a.id} accessibilityLabel={a.label}>
                 {glyph(a.glyph, () => align() === a.id)}
               </Toggle>
             ))}
-          </ToolbarGroup>
+          </ToggleGroup>
         </Toolbar>
 
         <View style={{ flexDirection: "row", gap: 14, alignItems: "stretch" }}>
           {/* A vertical palette: Up and Down move along it. */}
           <Toolbar axis="vertical" accessibilityLabel="Tools" style={{ alignSelf: "flex-start" }}>
-            {tools.map((t) => (
-              <Toggle
-                pressed={tool() === t.id}
-                accessibilityLabel={t.label}
-                onPressedChange={(pressed) => {
-                  if (!pressed) return;
-                  tool.set(t.id);
-                  log(`Tool: ${t.label}`);
-                }}
-              >
-                {glyph(t.glyph, () => tool() === t.id)}
-              </Toggle>
-            ))}
+            <ToggleGroup
+              orientation="vertical"
+              inset={false}
+              deselectable={false}
+              value={[tool()]}
+              onValueChange={(next) => {
+                const chosen = tools.find((t) => t.id === next[0]);
+                if (!chosen) return;
+                tool.set(chosen.id);
+                log(`Tool: ${chosen.label}`);
+              }}
+            >
+              {tools.map((t) => (
+                <Toggle value={t.id} accessibilityLabel={t.label}>
+                  {glyph(t.glyph, () => tool() === t.id)}
+                </Toggle>
+              ))}
+            </ToggleGroup>
             <ToolbarSeparator />
             <Button
               variant="ghost"
@@ -314,41 +324,43 @@ function App() {
               </MenuContent>
             </Menu>
             <ToolbarSeparator />
-            <ToggleGroup inset={false}>
+            <ToggleGroup
+              inset={false}
+              multiple
+              value={doc().marks}
+              onValueChange={(next) => {
+                const changed = marks.find((m) => next.includes(m.id) !== marked(m.id));
+                if (!changed) return;
+                commit(
+                  { marks: marks.filter((m) => next.includes(m.id)).map((m) => m.id) },
+                  `${changed.label}: ${next.includes(changed.id) ? "on" : "off"}`,
+                );
+              }}
+            >
               {marks.map((m) => (
-                <Toggle
-                  pressed={marked(m.id)}
-                  accessibilityLabel={m.label}
-                  onPressedChange={(pressed) =>
-                    commit(
-                      {
-                        marks: pressed
-                          ? [...doc().marks, m.id]
-                          : doc().marks.filter((x) => x !== m.id),
-                      },
-                      `${m.label}: ${pressed ? "on" : "off"}`,
-                    )
-                  }
-                >
+                <Toggle value={m.id} accessibilityLabel={m.label}>
                   {glyph(m.glyph, () => marked(m.id))}
                 </Toggle>
               ))}
             </ToggleGroup>
             <ToolbarSeparator />
-            <ToolbarGroup accessibilityLabel="Alignment" style={{ gap: 2 }}>
+            <ToggleGroup
+              inset={false}
+              deselectable={false}
+              value={[doc().align]}
+              onValueChange={(next) => {
+                // Exactly one: the pressed alignment stays pressed.
+                const chosen = aligns.find((a) => a.id === next[0]);
+                if (!chosen) return;
+                commit({ align: chosen.id }, chosen.label);
+              }}
+            >
               {aligns.map((a) => (
-                <Toggle
-                  pressed={doc().align === a.id}
-                  accessibilityLabel={a.label}
-                  onPressedChange={(pressed) => {
-                    // Exactly one: the pressed alignment stays pressed.
-                    if (pressed) commit({ align: a.id }, a.label);
-                  }}
-                >
+                <Toggle value={a.id} accessibilityLabel={a.label}>
                   {glyph(a.glyph, () => doc().align === a.id)}
                 </Toggle>
               ))}
-            </ToolbarGroup>
+            </ToggleGroup>
           </Toolbar>
 
           <View
@@ -459,70 +471,75 @@ function App() {
                 </Menu>
               </ToolbarItem>
               <ToolbarGroup accessibilityLabel="Marks" fold="none">
-                {marks.map((m) => (
-                  <ToolbarItem
-                    foldable={m.id !== "bold"}
-                    priority={m.id === "italic" ? 5 : 1}
-                    menu={
-                      <MenuCheckboxItem
-                        checked={marked(m.id)}
-                        onSelect={() =>
-                          commit(
-                            {
-                              marks: marked(m.id)
-                                ? doc().marks.filter((x) => x !== m.id)
-                                : [...doc().marks, m.id],
-                            },
-                            `${m.label}: ${marked(m.id) ? "off" : "on"}`,
-                          )
-                        }
-                      >
-                        {m.label}
-                      </MenuCheckboxItem>
-                    }
-                  >
-                    <Toggle
-                      pressed={marked(m.id)}
-                      accessibilityLabel={m.label}
-                      onPressedChange={(pressed) =>
-                        commit(
-                          {
-                            marks: pressed
-                              ? [...doc().marks, m.id]
-                              : doc().marks.filter((x) => x !== m.id),
-                          },
-                          `${m.label}: ${pressed ? "on" : "off"}`,
-                        )
+                <ToggleGroup
+                  inset={false}
+                  multiple
+                  value={doc().marks}
+                  onValueChange={(next) => {
+                    const changed = marks.find((m) => next.includes(m.id) !== marked(m.id));
+                    if (!changed) return;
+                    commit(
+                      { marks: marks.filter((m) => next.includes(m.id)).map((m) => m.id) },
+                      `${changed.label}: ${next.includes(changed.id) ? "on" : "off"}`,
+                    );
+                  }}
+                >
+                  {marks.map((m) => (
+                    <ToolbarItem
+                      foldable={m.id !== "bold"}
+                      priority={m.id === "italic" ? 5 : 1}
+                      menu={
+                        <MenuCheckboxItem
+                          checked={marked(m.id)}
+                          onSelect={() =>
+                            commit(
+                              {
+                                marks: marked(m.id)
+                                  ? doc().marks.filter((x) => x !== m.id)
+                                  : [...doc().marks, m.id],
+                              },
+                              `${m.label}: ${marked(m.id) ? "off" : "on"}`,
+                            )
+                          }
+                        >
+                          {m.label}
+                        </MenuCheckboxItem>
                       }
                     >
-                      {glyph(m.glyph, () => marked(m.id))}
-                    </Toggle>
-                  </ToolbarItem>
-                ))}
+                      <Toggle value={m.id} accessibilityLabel={m.label}>
+                        {glyph(m.glyph, () => marked(m.id))}
+                      </Toggle>
+                    </ToolbarItem>
+                  ))}
+                </ToggleGroup>
               </ToolbarGroup>
               <ToolbarGroup accessibilityLabel="Alignment" priority={2} fold="unit">
-                {aligns.map((a) => (
-                  <ToolbarItem
-                    menu={
-                      <MenuRadioItem
-                        checked={doc().align === a.id}
-                        onSelect={() => commit({ align: a.id }, a.label)}
-                      >
-                        {a.label}
-                      </MenuRadioItem>
-                    }
-                  >
-                    <Toggle
-                      pressed={doc().align === a.id}
-                      accessibilityLabel={a.label}
-                      onPressedChange={(pressed) => {
-                        if (pressed) commit({ align: a.id }, a.label);
-                      }}
+                <ToggleGroup
+                  inset={false}
+                  deselectable={false}
+                  value={[doc().align]}
+                  onValueChange={(next) => {
+                    const align = aligns.find((a) => a.id === next[0]);
+                    if (align) commit({ align: align.id }, align.label);
+                  }}
+                >
+                  {aligns.map((a) => (
+                    <ToolbarItem
+                      menu={
+                        <MenuRadioItem
+                          checked={doc().align === a.id}
+                          onSelect={() => commit({ align: a.id }, a.label)}
+                        >
+                          {a.label}
+                        </MenuRadioItem>
+                      }
                     >
-                      {glyph(a.glyph, () => doc().align === a.id)}
-                    </Toggle>
-                  </ToolbarItem>
-                ))}
+                      <Toggle value={a.id} accessibilityLabel={a.label}>
+                        {glyph(a.glyph, () => doc().align === a.id)}
+                      </Toggle>
+                    </ToolbarItem>
+                  ))}
+                </ToggleGroup>
               </ToolbarGroup>
               <ToolbarOverflow accessibilityLabel="More formatting" />
             </Toolbar>

@@ -4,7 +4,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { JSX, TextStyle, ViewStyle } from "nsh";
-import { split, Text } from "nsh";
+import { context, split, Text } from "nsh";
 import {
   Toggle as BaseToggle,
   ToggleGroup as BaseToggleGroup,
@@ -37,7 +37,7 @@ import {
   pressStretchOwnsPress,
   withoutPressTransform,
 } from "./lib/press-stretch";
-import { baseChange, type ChangeDetails } from "./lib/state";
+import { baseChange, createControllable, type ChangeDetails } from "./lib/state";
 import { buttonMaterial, classCornerStyle, MaterialLayer, toolbarTrack } from "./lib/surface";
 import { type Live, pointer, read } from "./lib/utils";
 
@@ -122,17 +122,47 @@ export type ToggleProps = Omit<BaseToggleProps, "children" | "onChange"> & {
   children?: string | JSX.Element;
   /**
    * Runs when the toggle wants to change: a press or a controller. `details.reason` is `"none"`
-   * when only `nsh/base` reported it.
+   * when only `nsh/base` reported it. A toggle inside a `ToggleGroup` with a `value` changes its
+   * group instead: the group's `onValueChange` reports it.
    */
   onPressedChange?: (pressed: boolean, details: ChangeDetails) => void;
+  /**
+   * The toggle's value among a `ToggleGroup`'s: whether it is pressed is the group's `value`
+   * holding it. Without one it is a toggle of its own, pressed by its `pressed`.
+   */
+  value?: string;
 };
 
+/** Why a `ToggleGroup`'s value changed: a press of one of its toggles. */
+export type ToggleGroupChangeReason = "itemPress";
+
 /**
- * `nsh/base`'s ToggleGroup. Every base prop passes through; `style` goes over the look's.
- * Put `Toggle`s inside; they keep their own look. Default `inset` wears `toolbarTrack`; set
- * `inset={false}` inside a `Toolbar` that already has the track.
+ * `nsh/base`'s ToggleGroup, holding which of its toggles are pressed. Every base prop passes
+ * through except `axis`, which `orientation` names; `style` goes over the look's.
+ *
+ * The group owns the selection: pressing a toggle asks it, and the toggles' own `pressed` do not
+ * apply inside. One at a time by default; `multiple` for any number; `deselectable={false}` keeps
+ * one pressed. Default `inset` wears `toolbarTrack`; set `inset={false}` inside a `Toolbar` that
+ * already has the track.
  */
-export type ToggleGroupProps = BaseToggleGroupProps & {
+export type ToggleGroupProps = Omit<BaseToggleGroupProps, "axis"> & {
+  /** The values of the pressed toggles (the app's). */
+  value?: string[];
+  /** The values pressed at first, until the group's own value changes (uncontrolled).
+   * @default []
+   */
+  defaultValue?: string[];
+  /** Runs when the pressed toggles change: `details.reason` is `"itemPress"`. */
+  onValueChange?: (value: string[], details: ChangeDetails<ToggleGroupChangeReason>) => void;
+  /** Any number pressed at once (a set of text marks). Default false: pressing one unpresses the
+   * others (an alignment).
+   * @default false
+   */
+  multiple?: boolean;
+  /** Pressing a pressed toggle unpresses it. Default true; false keeps one pressed.
+   * @default true
+   */
+  deselectable?: boolean;
   /** The direction the toggles run.
    * @default "horizontal"
    */
@@ -143,7 +173,16 @@ export type ToggleGroupProps = BaseToggleGroupProps & {
   inset?: boolean;
 };
 
-/** A toggle of a `variant` and a `size`. `pressed` (a base prop) shows it as on. */
+/** What a toggle inside a group asks for the toggle's value: is it pressed, and to press it. */
+type ToggleGroupContextValue = {
+  value: () => string[];
+  press: (value: string, pressed: boolean) => void;
+};
+
+const ToggleGroupContext = context<ToggleGroupContextValue | null>(null);
+
+/** A toggle of a `variant` and a `size`. `pressed` (a base prop) shows it as on, or the `value` it
+ * has among its `ToggleGroup`'s. */
 export function Toggle(props: ToggleProps) {
   const [, rest] = split(props, [
     "variant",
@@ -161,9 +200,21 @@ export function Toggle(props: ToggleProps) {
     "hitSlop",
     "onPressDown",
     "onPressUp",
+    "pressed",
+    "value",
+    "onPressedChange",
   ]);
+  // The pressed state of a toggle in a group is the group's to say; a toggle of its own keeps its
+  // `pressed`. Read where it is used, so it follows the group's value.
+  const group = ToggleGroupContext();
+  const value = props.value;
+  const pressed = () => (group && value != null ? group.value().includes(value) : !!props.pressed);
   const change: NonNullable<BaseToggleProps["onChange"]> = (event) => {
-    if (!props.disabled && props.pressed !== event.pressed) selectionHaptic();
+    if (group && value != null) {
+      group.press(value, event.pressed);
+      return;
+    }
+    if (!props.disabled && pressed() !== event.pressed) selectionHaptic();
     props.onPressedChange?.(event.pressed, baseChange());
   };
   // Read once, here where the toggle is made: a string child is the label, which makes the look a
@@ -175,7 +226,7 @@ export function Toggle(props: ToggleProps) {
     size: () => props.size,
     variant: props.variant,
     text: props.text ?? typeof kids === "string",
-    on: () => props.pressed,
+    on: pressed,
     disabled: () => props.disabled,
     fill: () => props.iconFill,
   };
@@ -187,6 +238,7 @@ export function Toggle(props: ToggleProps) {
       {...rest}
       {...pressStretchControl(stretch, props, look)}
       class={joinClass(look.class, props.class)}
+      pressed={pressed()}
       onChange={change}
       pressedStyle={[look.pressedStyle, props.pressedStyle ?? null]}
     >
@@ -195,7 +247,7 @@ export function Toggle(props: ToggleProps) {
           buttonMaterial(
             props.variant === "outline" ? "outline" : "ghost",
             // A tint's wash is a class, and no chosen surface's material belongs under it.
-            props.variant !== "tint" && !!props.pressed,
+            props.variant !== "tint" && pressed(),
             !!props.disabled,
           )
         }
@@ -215,16 +267,54 @@ export function Toggle(props: ToggleProps) {
 }
 
 /**
- * The track holding a row (or column) of toggles. The look is read where the style is applied,
- * not held in a variable: `toolbarTrack` reads the theme's colors and radius there (tokens are
- * values, so a look built once in the body would keep the build-time ones when the app switches
- * theme).
+ * The state of the toggles in a row (or column): which are pressed, and the track's look. The look
+ * is read where the style is applied, not held in a variable: `toolbarTrack` reads the theme's
+ * colors and radius there (tokens are values, so a look built once in the body would keep the
+ * build-time ones when the app switches theme).
  */
 export function ToggleGroup(props: ToggleGroupProps) {
-  const [, rest] = split(props, ["disabled", "style", "orientation", "inset"]);
+  const [, rest] = split(props, [
+    "value",
+    "defaultValue",
+    "onValueChange",
+    "multiple",
+    "deselectable",
+    "disabled",
+    "style",
+    "orientation",
+    "inset",
+  ]);
   const vertical = () => props.orientation === "vertical";
   // A wrapping field's `disabled` disables the group, and every toggle in it.
   const field = joinFieldState({ disabled: () => !!props.disabled });
+  const selection = createControllable<string[], ToggleGroupChangeReason>({
+    // Read the app's `value` where the selection is read: the group follows it on every render.
+    get value() {
+      return props.value;
+    },
+    defaultValue: props.defaultValue ?? [],
+    onValueChange: props.onValueChange,
+  });
+  const multiple = () => !!props.multiple;
+  const deselectable = () => props.deselectable !== false;
+  // A press asks the group: add it (one at a time, or any number), or take it out unless that
+  // would leave the group with none pressed.
+  const press = (item: string, pressed: boolean) => {
+    const before = selection.value();
+    const next = pressed
+      ? multiple()
+        ? before.includes(item)
+          ? before
+          : [...before, item]
+        : [item]
+      : deselectable() || before.length > 1
+        ? before.filter((value) => value !== item)
+        : before;
+    // A press the group refuses (the last one, kept) is no change: nothing reported, no haptic.
+    if (next.length === before.length && next.every((value, i) => value === before[i])) return;
+    selectionHaptic();
+    selection.setValue(next, { reason: "itemPress" });
+  };
   // The track's look as the class an app's `class` restyles and the style a class cannot say (a
   // shadow). Read where it is applied: `toolbarTrack` reads the theme's colors and radius.
   const track = () =>
@@ -232,12 +322,15 @@ export function ToggleGroup(props: ToggleGroupProps) {
       props.inset === false ? groupChrome(vertical()) : toolbarTrack({ vertical: vertical() }),
     );
   return (
-    <BaseToggleGroup
-      {...rest}
-      class={joinClass(track().class, props.class)}
-      disabled={field.disabled()}
-      style={[track().rest, props.style ?? null]}
-    />
+    <ToggleGroupContext.Provider value={{ value: selection.value, press }}>
+      <BaseToggleGroup
+        {...rest}
+        axis={vertical() ? "vertical" : "horizontal"}
+        class={joinClass(track().class, props.class)}
+        disabled={field.disabled()}
+        style={[track().rest, props.style ?? null]}
+      />
+    </ToggleGroupContext.Provider>
   );
 }
 
@@ -259,7 +352,9 @@ function toggleContent(props: ToggleProps, options: ToggleLookOptions) {
       <Text style={toggleLabel(options)}>{props.accessibilityLabel}</Text>
     ) : null;
   }
-  const glyph = icon ? <Icon icon={icon} {...toggleGlyph(() => props.pressed, options)} /> : null;
+  const glyph = icon ? (
+    <Icon icon={icon} {...toggleGlyph(() => !!read(options.on), options)} />
+  ) : null;
   if (typeof kids === "string") {
     return (
       <>

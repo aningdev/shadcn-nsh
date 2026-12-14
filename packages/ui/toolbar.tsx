@@ -16,7 +16,8 @@ import {
 import { t } from "nsh/i18n";
 
 import { stroke, terminal, TERMINAL_GAP } from "../theme";
-import { Ellipsis, Icon } from "./lib/icons";
+import { IconButton } from "./button";
+import { Ellipsis } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
 import { type PopupAlign, type PopupSide } from "./lib/popup";
 import { createOpenState, type ChangeDetails } from "./lib/state";
@@ -29,7 +30,7 @@ import {
   MenuTrigger,
   type MenuOpenChangeReason,
 } from "./menu";
-import { Toggle, toggleGlyph, toggleLabel, toggleSizes } from "./toggle";
+import { toggleSizes } from "./toggle";
 
 /** How a `ToolbarGroup` folds when space runs out: `"unit"` folds the whole group at once; `"none"` lets its `ToolbarItem`s fold individually. */
 export type ToolbarGroupFold = "unit" | "none";
@@ -356,31 +357,25 @@ export function ToolbarOverflow(props: ToolbarOverflowProps) {
         onOpenChange={(open, { reason }) => state.setOpen(open, { reason })}
       >
         <MenuTrigger>
-          {/* `default` is the width the folding budget reserves (`toggleSizes.default.side`): the
-           * trigger is a toggle now, and the bar must still fold where it did. */}
-          <Toggle
+          {/* An icon button's `default` side is the width the folding budget reserves
+           * (`toggleSizes.default.side`): the bar still folds where it did. `expanded` says what
+           * the press opened; the terminal draws the ellipsis as text. */}
+          <IconButton
             ref={(node) => bar.setOverflowTrigger(node)}
             size="default"
-            pressed={state.open()}
+            expanded={state.open()}
             testID={props.testID}
             class={props.class}
             classList={props.classList}
             accessibilityLabel={props.accessibilityLabel ?? t("ui.more")}
             disabled={isDisabled()}
             tooltip={props.tooltip}
+            icon={terminal ? undefined : Ellipsis}
             onLayout={({ bounds }) => bar.setOverflowWidth(bounds.size.width)}
             style={props.style ?? null}
           >
-            {terminal ? (
-              <Text style={toggleLabel({ disabled: isDisabled })}>⋯</Text>
-            ) : (
-              <Icon
-                icon={Ellipsis}
-                size={toggleGlyph(state.open, { disabled: isDisabled }).size}
-                tint={toggleGlyph(state.open, { disabled: isDisabled }).tint}
-              />
-            )}
-          </Toggle>
+            {terminal ? <Text>⋯</Text> : undefined}
+          </IconButton>
         </MenuTrigger>
         <MenuContent
           side={props.side}

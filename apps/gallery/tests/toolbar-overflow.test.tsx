@@ -13,6 +13,10 @@ test("ToolbarOverflow folds units by measured width at two widths, labels folded
   await app.press("text:Width 260");
   await app.waitUntil(() => app.count("label:More tools") === 1);
   expect(app.count("label:More tools")).toBe(1);
+  // The trigger is a button that says whether the menu it opened is showing.
+  const trigger = () => app.accessibility("label:More tools");
+  expect(trigger()?.expanded).toBe(false);
+  expect(trigger()?.pressed).toBeUndefined();
   expect(app.count("label:Align left")).toBe(0);
   expect(app.count("label:Align center")).toBe(0);
   expect(app.count("label:Align right")).toBe(0);
@@ -27,9 +31,11 @@ test("ToolbarOverflow folds units by measured width at two widths, labels folded
   expect(app.count("label:Undo")).toBe(1);
   expect(app.count("label:Bold")).toBe(1);
 
-  // Open "⋯": folded groups appear in bar order with their labels, and activating a folded item works.
+  // Open "⋯": the trigger says so, folded groups appear in bar order with their labels, and
+  // activating a folded item works.
   await app.press("label:More tools");
   await app.waitFor("text:Underline");
+  expect(trigger()?.expanded).toBe(true);
   expect(app.shows("History")).toBe(true);
   expect(app.shows("Marks")).toBe(true);
   expect(app.shows("Alignment")).toBe(true);

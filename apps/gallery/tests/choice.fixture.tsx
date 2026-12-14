@@ -39,11 +39,12 @@ function App() {
       <Checkbox testID="uncontrolled" onCheckedChange={(next) => own.set(String(next))}>
         <Text>Uncontrolled box</Text>
       </Checkbox>
-      <ToggleGroup>
-        <Toggle pressed={left()} onPressedChange={(e) => left.set(e)}>
-          Left
-        </Toggle>
-        <Toggle pressed={false}>Right</Toggle>
+      <ToggleGroup
+        value={left() ? ["left"] : []}
+        onValueChange={(next) => left.set(next.includes("left"))}
+      >
+        <Toggle value="left">Left</Toggle>
+        <Toggle value="right">Right</Toggle>
       </ToggleGroup>
       <BaseButton onPress={() => pressed.set(true)}>
         <Text>Press it</Text>
