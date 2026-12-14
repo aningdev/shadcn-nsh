@@ -140,6 +140,16 @@ function App() {
               <ItemTitle>B</ItemTitle>
             </ItemContent>
           </ListboxItem>
+          <ListboxItem testID="many-c" value="c">
+            <ItemContent>
+              <ItemTitle>C</ItemTitle>
+            </ItemContent>
+          </ListboxItem>
+          <ListboxItem testID="many-off" value="off" disabled>
+            <ItemContent>
+              <ItemTitle>Off</ItemTitle>
+            </ItemContent>
+          </ListboxItem>
         </Listbox>
       </View>
 

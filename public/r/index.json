@@ -358,6 +358,32 @@
       ]
     },
     {
+      "name": "collection",
+      "type": "registry:lib",
+      "title": "Collection walk",
+      "description": "Shared collection items, focus highlight, and key walk for controls whose parts register rows.",
+      "files": [
+        {
+          "path": "packages/ui/lib/collection.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/collection.ts"
+        }
+      ]
+    },
+    {
+      "name": "selection",
+      "type": "registry:lib",
+      "title": "Selection model",
+      "description": "Single and multiple selection with Shift ranges, anchor tracking, and select all.",
+      "files": [
+        {
+          "path": "packages/ui/lib/selection.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/selection.ts"
+        }
+      ]
+    },
+    {
       "name": "menu-action",
       "type": "registry:lib",
       "title": "Menu action",

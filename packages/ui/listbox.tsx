@@ -2,19 +2,20 @@
 // the library's `Item`s; the list is the single tab stop and owns the keyboard.
 
 import type { JSX, TextProps, TextStyle, ViewProps, ViewRef, ViewStyle } from "nsh";
-import { cleanup, context, effect, keymap, signal, split, Text, View, type Signal } from "nsh";
+import { cleanup, context, effect, signal, split, Text, View, type Signal } from "nsh";
 
 import { colors, control, font, stroke } from "../theme";
 import { Item, type ItemProps } from "./item";
+import { createCollection, type CollectionKeyDetails } from "./lib/collection";
 import { disabledClass, focusRingClass, pressedClass } from "./lib/feedback";
 import { selectionHaptic } from "./lib/haptics";
 import { Check, Icon } from "./lib/icons";
 import { joinClass, lookClasses, stateProps, weightClass } from "./lib/look";
 import { motionClass } from "./lib/motion";
+import { createSelection, type SelectionModel } from "./lib/selection";
 import { density } from "./lib/sizes";
 import {
   createControllable,
-  createItemRegistry,
   type ChangeDetails,
   type ChangeReport,
   type ItemRegistry,
@@ -22,8 +23,13 @@ import {
 } from "./lib/state";
 import { read } from "./lib/utils";
 
-/** Why the list's value changed: a press on a row, or a key of the list's. */
-export type ListboxChangeReason = "itemPress" | "keyboard";
+/**
+ * Why the list's value changed: `"itemPress"` for a press on a row (Shift+press included),
+ * `"keyboard"` for Space or Return choosing a row (Shift included), and `"listNavigation"` for a Shift range
+ * extended with the keys or Ctrl/Cmd+A selecting all (`vercel-labs/ui`'s `"item-press"` and
+ * `"list-navigation"`).
+ */
+export type ListboxChangeReason = "itemPress" | "keyboard" | "listNavigation";
 
 /** The way a list's rows run, and the arrows that walk them: a column (up and down) or a row (left
  * and right). */
@@ -40,8 +46,11 @@ interface ListboxValue {
   readonly disabled: () => boolean;
   /** The chosen values. */
   readonly chosen: () => string[];
-  /** The row of `value` was pressed: choose it, or toggle it in a `multiple` list. */
-  readonly press: (value: string, details: ChangeReport<ListboxChangeReason>) => void;
+  /** The row of `value` was pressed: choose it, toggle it, or extend a Shift range. */
+  readonly press: (
+    value: string,
+    details: ChangeReport<ListboxChangeReason> & { extend?: boolean },
+  ) => void;
   /** The row the keys are on while the list has them, `null` otherwise. */
   readonly highlighted: () => string | null;
 }
@@ -52,7 +61,8 @@ const ListboxContext = context<ListboxValue | null>(null);
  * A list of rows to choose from. It is one tab stop — the list itself takes the keys, and the row
  * under them is the highlight (`control("list")`'s fill) rather than the focus — and the arrows walk
  * its rows, Home and End the ends, Space and Return the row under them. A press on a row hands the
- * list back the focus, so the keys keep working.
+ * list back the focus, so the keys keep working. In a `multiple` list, Shift extends a range from
+ * the anchor row and Ctrl/Cmd+A selects every enabled row.
  *
  * Each row is a `ListboxItem` with its `value`, its title an `ItemTitle`; a `multiple` list toggles
  * the row in a list of values. Section the rows with `ListboxGroup`, its name a `ListboxGroupLabel`,
@@ -70,7 +80,8 @@ export type ListboxProps = Omit<ViewProps, "children" | "role"> & {
     value: string | string[] | null,
     details: ChangeDetails<ListboxChangeReason>,
   ) => void;
-  /** A press or a key toggles the row in the value, rather than choosing it alone.
+  /** A press or a key toggles the row in the value, rather than choosing it alone; Shift extends
+   * a range from the anchor, and Ctrl/Cmd+A toggles every enabled row.
    * @default false
    */
   multiple?: boolean;
@@ -109,95 +120,65 @@ export function Listbox(props: ListboxProps) {
         own.onValueChange?.(next, details);
     },
   });
-  const items = createItemRegistry<ListboxEntry>();
   const root = signal<ViewRef | undefined>(undefined);
-  // Where the keys are, and whether they are the list's: the list keeps the focus, so a pressed row
-  // hands it back rather than keeping it.
-  const highlight = signal<string | null>(null);
-  const focusWithin = signal(false);
   const disabled = () => !!own.disabled;
   const multiple = () => !!own.multiple;
-  const vertical = () => (own.orientation ?? "vertical") === "vertical";
-  /** The values the list holds, as a list. */
-  const chosen = (): string[] => {
-    const value = state.value();
-    return Array.isArray(value) ? value : value === null ? [] : [value];
-  };
-  /** The rows the keys walk: the enabled ones, in the order the app wrote them. */
-  const rows = () => items.items().filter((entry) => !entry.disabled);
-  /**
-   * Where the keys are: the highlighted row while it is one of them, else the chosen one, else the
-   * first. Resolved wherever it is read, so a row added, disabled or removed needs no bookkeeping.
-   */
-  const start = (): string | null => {
-    const list = rows();
-    const at = highlight();
-    if (at !== null && list.some((entry) => entry.value === at)) return at;
-    return list.find((entry) => chosen().includes(entry.value))?.value ?? list[0]?.value ?? null;
-  };
-  const choose = (value: string, details: ChangeReport<ListboxChangeReason>) => {
+  let selection: SelectionModel<ListboxChangeReason>;
+  const collection = createCollection<ListboxEntry>({
+    disabled,
+    multiple,
+    orientation: () => own.orientation ?? "vertical",
+    selected: () => selection.keys(),
+    onActivate: (value, { extend }) => {
+      if (!multiple()) {
+        selection.choose(value, { reason: "keyboard" });
+        return;
+      }
+      if (extend) selection.extend(value, { additive: true, reason: "keyboard" });
+      else selection.toggle(value, { reason: "keyboard" });
+    },
+    onExtend: (value, { from }: CollectionKeyDetails) => {
+      selection.extend(value, { from, additive: true, reason: "listNavigation" });
+    },
+    onSelectAll: () => selection.toggleAll({ reason: "listNavigation" }),
+  });
+  selection = createSelection<ListboxChangeReason>({
+    value: () => state.value(),
+    multiple,
+    order: () => collection.items.items().map((entry) => entry.value),
+    selectable: (value) =>
+      !collection.items.items().some((entry) => entry.value === value && entry.disabled),
+    set: (next, details) => {
+      selectionHaptic();
+      state.setValue(next, details);
+      // `createControllable` reports whether its own value was written; a controlled list still
+      // accepted the gesture, so the selection model keeps its anchor either way.
+      return true;
+    },
+  });
+  const press = (
+    value: string,
+    details: ChangeReport<ListboxChangeReason> & { extend?: boolean },
+  ) => {
     if (disabled()) return;
-    let next: string | string[];
     if (multiple()) {
-      const values = chosen();
-      next = values.includes(value) ? values.filter((one) => one !== value) : [...values, value];
+      if (details.extend) selection.extend(value, { additive: true, reason: details.reason });
+      else selection.toggle(value, { reason: details.reason });
     } else {
-      // Pressing the chosen row again changes nothing, and reports nothing.
-      if (chosen()[0] === value) return;
-      next = value;
+      selection.choose(value, { reason: details.reason });
     }
-    selectionHaptic();
-    state.setValue(next, details);
-  };
-  const press = (value: string, details: ChangeReport<ListboxChangeReason>) => {
-    choose(value, details);
     // The press took the focus from the list; the keys are the list's, so it takes it back.
     root()?.focus();
   };
-  const move = (step: number) => {
-    const list = rows();
-    if (list.length === 0) return;
-    const at = list.findIndex((entry) => entry.value === start());
-    highlight.set(list[Math.min(Math.max(at + step, 0), list.length - 1)]!.value);
-  };
-  const jump = (edge: "first" | "last") => {
-    const list = rows();
-    if (list.length === 0) return;
-    highlight.set(list[edge === "first" ? 0 : list.length - 1]!.value);
-  };
-  const activate = () => {
-    const value = start();
-    if (value !== null) choose(value, { reason: "keyboard" });
-  };
-  // The list's keys, bound while the focus is in it. A `forFocus` binding is not scoped to the view
-  // that made it, so a list that kept it would take a neighbour's arrows: it is unbound the moment
-  // the focus leaves.
-  effect(() => {
-    if (disabled() || !focusWithin()) return;
-    const bindings: { [keystroke: string]: () => void } = {
-      home: () => jump("first"),
-      end: () => jump("last"),
-      space: activate,
-      enter: activate,
-    };
-    if (vertical()) {
-      bindings.up = () => move(-1);
-      bindings.down = () => move(1);
-    } else {
-      bindings.left = () => move(-1);
-      bindings.right = () => move(1);
-    }
-    return keymap.bind(bindings, { forFocus: true });
-  });
   const look = () => listLook(own.orientation ?? "vertical");
   return (
     <ListboxContext.Provider
       value={{
-        items,
+        items: collection.items,
         disabled,
-        chosen,
+        chosen: selection.keys,
         press,
-        highlighted: () => (focusWithin() ? start() : null),
+        highlighted: collection.highlighted,
       }}
     >
       <View
@@ -209,11 +190,11 @@ export function Listbox(props: ListboxProps) {
           if (typeof own.ref === "function") own.ref(view);
         }}
         onFocusIn={() => {
-          focusWithin.set(true);
+          collection.focusIn();
           own.onFocusIn?.();
         }}
         onFocusOut={() => {
-          focusWithin.set(false);
+          collection.focusOut();
           own.onFocusOut?.();
         }}
         class={joinClass(
@@ -277,9 +258,12 @@ export function ListboxItem(props: ListboxItemProps) {
       class={joinClass(rowClass(owner.highlighted() === value), props.class)}
       classList={props.classList}
       style={props.style ?? null}
-      onPress={() => {
+      onPress={(event) => {
         if (disabled()) return;
-        owner.press(value, { reason: "itemPress" });
+        owner.press(value, {
+          reason: "itemPress",
+          extend: event?.modifiers?.shift ?? false,
+        });
       }}
     >
       {props.children}

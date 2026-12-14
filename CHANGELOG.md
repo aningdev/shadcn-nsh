@@ -280,6 +280,13 @@
 
 ### Changed
 
+- **A multiple `Listbox` selects ranges and all.** Hold Shift while pressing a row or walking with
+  the arrows, Home or End to select the range from the anchor row, and Ctrl/Cmd+A toggles every
+  enabled row. A plain press moves the anchor, Shift extends from it without losing the base, and
+  disabled rows are skipped. A keyboard range or Ctrl/Cmd+A reports `details.reason`
+  `"listNavigation"`; Shift+Space and Shift+Enter report `"keyboard"`, Shift+press `"itemPress"`. The shared
+  walk and selection model live in `lib/ui/collection.ts` and `lib/ui/selection.ts`.
+
 - **A calendar's week starts on the system's first day.** `Calendar` and `DatePicker` leave
   `firstDayOfWeek` out and take the locale's week start (`localeSettings().firstDayOfWeek`, as a
   calendar counts from 0 for Sunday) instead of assuming Sunday, so a grid beside a system calendar

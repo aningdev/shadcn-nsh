@@ -60,8 +60,10 @@ set too long to show a [Select](/docs/components/select).
 
 The list owns which row is chosen: each row carries its `value`, and the list reports the chosen
 one through `onValueChange(value, details)`. Leave `value` out and the list keeps it, starting
-from `defaultValue`. `details.reason` is `"itemPress"` for a press and `"keyboard"` for a key;
-`details.cancel()` in `onValueChange` keeps the old value.
+from `defaultValue`. `details.reason` is `"itemPress"` for a press (Shift included),
+`"keyboard"` for Space or Return choosing a row (Shift included), and `"listNavigation"` for a Shift
+range walked with the keys or Ctrl/Cmd+A selecting all; `details.cancel()` in `onValueChange` keeps
+the old value.
 
 While the list has the focus its keys are the list's: the row under them wears the theme's fill
 and edge, and every row a screen reader reads is an `option` with its `selected` and `disabled`
@@ -177,8 +179,11 @@ from the next.
 ```
 
 With `multiple` the value is a list of values: a press or a key toggles the row in it rather than
-choosing it alone, and `defaultValue` starts it. A controlled list reports what the user picked and
-keeps the value the app sets, so the app can refuse a change with `details.cancel()`.
+choosing it alone, and `defaultValue` starts it. Hold Shift while pressing a row or walking the
+keys to select a range from the anchor row — the last row pressed or chosen without Shift — and
+Ctrl/Cmd+A selects every enabled row or clears them once all are selected. A controlled list
+reports what the user picked and keeps the value the app sets, so the app can refuse a change with
+`details.cancel()`.
 
 ## API
 
