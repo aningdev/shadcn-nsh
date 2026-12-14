@@ -103,16 +103,19 @@ export function RadioDemo() {
   return (
     <DemoPage title="Radio" note={() => last()}>
       <DemoCard title="Plans" subtitle="A plan picker: one of a small set, all in view">
-        <RadioGroup accessibilityLabel="Plan">
+        <RadioGroup
+          accessibilityLabel="Plan"
+          value={plan()}
+          onValueChange={(value) => {
+            plan.set(value);
+            last.set(`Plan: ${value}`);
+          }}
+        >
           <Each of={PLANS} key="index">
             {(p, i) => (
               <RadioGroupItem
-                checked={plan() === p().name}
+                value={p().name}
                 disabled={p().disabled}
-                onCheckedChange={() => {
-                  plan.set(p().name);
-                  last.set(`Plan: ${p().name}`);
-                }}
                 style={planRow(i() === 0)}
                 hoverStyle={p().disabled ? undefined : { backgroundColor: colors.accent }}
               >
@@ -144,6 +147,11 @@ export function RadioDemo() {
       <DemoCard title="Choice cards" subtitle="The whole card is the radio">
         <RadioGroup
           accessibilityLabel="Delivery"
+          value={speed()}
+          onValueChange={(value) => {
+            speed.set(value);
+            last.set(`Delivery: ${value}`);
+          }}
           style={{
             flexDirection: narrowWindow() ? "column" : "row",
             gap: 8,
@@ -153,14 +161,10 @@ export function RadioDemo() {
           <Each of={SPEEDS}>
             {(d) => (
               <RadioGroupItem
+                value={d().name}
                 variant="tile"
                 indicator={false}
-                checked={speed() === d().name}
                 disabled={d().disabled}
-                onCheckedChange={() => {
-                  speed.set(d().name);
-                  last.set(`Delivery: ${d().name}`);
-                }}
                 style={{ gap: 2 }}
               >
                 {/* In the card's corner, level with the title's line. */}
@@ -206,6 +210,11 @@ export function RadioDemo() {
       <DemoCard title="Sizes" subtitle="Three sizes, one locked; the preview follows">
         <RadioGroup
           accessibilityLabel="Text size"
+          value={reading()}
+          onValueChange={(value) => {
+            reading.set(value);
+            last.set(`Text size: ${value}`);
+          }}
           style={{
             flexDirection: "row",
             flexWrap: "wrap",
@@ -217,13 +226,9 @@ export function RadioDemo() {
           <Each of={TEXT_SIZES}>
             {(t) => (
               <RadioGroupItem
+                value={t().name}
                 indicator={false}
-                checked={reading() === t().name}
                 disabled={t().disabled}
-                onCheckedChange={() => {
-                  reading.set(t().name);
-                  last.set(`Text size: ${t().name}`);
-                }}
                 style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4 }}
               >
                 <RadioRing on={reading() === t().name} scale={t().scale} disabled={t().disabled} />

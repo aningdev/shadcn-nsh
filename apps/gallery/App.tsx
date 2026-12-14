@@ -167,24 +167,14 @@ function App() {
               onValueChange={(value) => name.set(value)}
             />
             <View style={{ flexDirection: "row", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
-              <Checkbox checked={checked()} onCheckedChange={(c) => checked.set(c === true)} />
+              <Checkbox checked={checked()} onCheckedChange={(c) => checked.set(c)} />
               <Text style={{ fontSize: 13, color: colors.foreground }}>Remember me</Text>
               <Switch checked={on()} onCheckedChange={(c) => on.set(c)} />
             </View>
-            <RadioGroup>
+            <RadioGroup value={radio()} onValueChange={(value) => radio.set(value)}>
               <View style={{ flexDirection: "row", gap: 16 }}>
-                <RadioGroupItem
-                  checked={radio() === "a"}
-                  onCheckedChange={(checked) => checked && radio.set("a")}
-                >
-                  Plan A
-                </RadioGroupItem>
-                <RadioGroupItem
-                  checked={radio() === "b"}
-                  onCheckedChange={(checked) => checked && radio.set("b")}
-                >
-                  Plan B
-                </RadioGroupItem>
+                <RadioGroupItem value="a">Plan A</RadioGroupItem>
+                <RadioGroupItem value="b">Plan B</RadioGroupItem>
               </View>
             </RadioGroup>
             {/* The group draws the frame; the input in it draws none (the render check, and the

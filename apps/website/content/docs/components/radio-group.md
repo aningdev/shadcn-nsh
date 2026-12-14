@@ -28,16 +28,18 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 ```
 
 ```tsx
-<RadioGroup>
-  <RadioGroupItem checked={plan() === "pro"} onCheckedChange={() => plan.set("pro")}>
-    Pro
-  </RadioGroupItem>
+<RadioGroup value={plan()} onValueChange={(value) => plan.set(value)}>
+  <RadioGroupItem value="starter">Starter</RadioGroupItem>
+  <RadioGroupItem value="pro">Pro</RadioGroupItem>
+  <RadioGroupItem value="team">Team</RadioGroupItem>
 </RadioGroup>
 ```
 
 A radio group picks one of a few options, all of them visible; for a long list, use a
-[Select](/docs/components/select). Give a radio an `id` so a [Label](/docs/components/label) with
-`htmlFor` or a `FieldLabel` can select it on press.
+[Select](/docs/components/select). The group owns which option is checked: each `RadioGroupItem`
+carries its `value`, and the group reports the chosen one through `onValueChange(value, details)`.
+Leave `value` out and the group keeps it, starting from `defaultValue`. Give a radio an `id` so a
+[Label](/docs/components/label) with `htmlFor` or a `FieldLabel` can select it on press.
 
 ## Composition
 
@@ -77,28 +79,34 @@ RadioGroup
 
 ## API
 
-Every prop of [`nsh/base` Radio](https://nsh.dev/elements/radio) except `onChange` and `children`
-passes through, and every prop of
+Every prop of [`nsh/base` Radio](https://nsh.dev/elements/radio) except `checked`, `onChange` and
+`children` passes through, and every prop of
 [`RadioGroup`](https://nsh.dev/elements/radio); style props go over the look's.
 
-`RadioGroupItem` is controlled only (nsh/base): there is no `defaultChecked`, so the app owns
-`checked` and passes back what `onCheckedChange(checked, details)` reports; `details.reason` says
-why. A change to an enabled, unchecked item plays the platform's selection feedback, from a press on
-the row or from any change `nsh/base` reports. The row carries `group` and the ring sinks with it
-while pressed (`group-active`), so `group-active:` variants reach a ring you draw yourself.
+The group owns the value. A change of an enabled radio that is not checked yet moves the group's
+value to that item's `value` and reports it in `onValueChange(value, details)`, whose
+`details.reason` is `"itemPress"` for a label press and `"none"` when only `nsh/base` reported the
+change (the row's own press, an arrow key). The group reports before it writes its own value, so `details.cancel()` in
+`onValueChange` keeps the old one. The item's `checked` is read from the group; give it only for a
+radio with no group around it. A user change plays the platform's selection feedback. The row carries `group`
+and the ring sinks with it while pressed (`group-active`), so `group-active:` variants reach a ring
+you draw yourself.
 
-| Part             | Props                                                                                                                                                                                                                                                                                           | Description                                             |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `RadioGroupItem` | `id`: `string`, `checked`, `disabled`, `onCheckedChange(checked, details)`, `variant` (`ChoiceVariant`, default `"default"`), `indicator` (`boolean`, default `true`), `size` (`ChoiceSize`, default `"default"`), `invalid` (`boolean`, default `false`), `children` (`string \| JSX.Element`) | The ring of the theme's choice recipe, or a choice tile |
-| `RadioGroup`     |                                                                                                                                                                                                                                                                                                 | Every prop of `nsh/base` RadioGroup passes through      |
+| Part             | Props                                                                                                                                                                                                                                                                         | Description                                             |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| `RadioGroup`     | `value`: `string \| null`, `defaultValue`: `string`, `onValueChange(value, details)`, `invalid`                                                                                                                                                                               | The set that owns which option is checked               |
+| `RadioGroupItem` | `value`: `string`, `id`: `string`, `checked`, `disabled`, `variant` (`ChoiceVariant`, default `"default"`), `indicator` (`boolean`, default `true`), `size` (`ChoiceSize`, default `"default"`), `invalid` (`boolean`, default `false`), `children` (`string \| JSX.Element`) | The ring of the theme's choice recipe, or a choice tile |
 
 ### RadioGroup
 
 <!-- api:RadioGroup -->
 
-| Prop      | Type      | Default |
-| --------- | --------- | ------- |
-| `invalid` | `boolean` | `false` |
+| Prop            | Type                                                                      | Default |
+| --------------- | ------------------------------------------------------------------------- | ------- |
+| `value`         | `string \| null`                                                          |         |
+| `defaultValue`  | `string`                                                                  |         |
+| `onValueChange` | `(value: string, details: ChangeDetails<RadioGroupChangeReason>) => void` |         |
+| `invalid`       | `boolean`                                                                 | `false` |
 
 <!-- /api -->
 
@@ -106,15 +114,16 @@ while pressed (`group-active`), so `group-active:` variants reach a ring you dra
 
 <!-- api:RadioGroupItem -->
 
-| Prop              | Type                                                 | Default     |
-| ----------------- | ---------------------------------------------------- | ----------- |
-| `id`              | `string`                                             |             |
-| `onCheckedChange` | `(checked: boolean, details: ChangeDetails) => void` |             |
-| `variant`         | `ChoiceVariant`                                      | `"default"` |
-| `indicator`       | `boolean`                                            |             |
-| `size`            | `ChoiceSize`                                         | `"default"` |
-| `children`        | `string \| JSX.Element`                              |             |
-| `invalid`         | `boolean`                                            | `false`     |
+| Prop        | Type                    | Default     |
+| ----------- | ----------------------- | ----------- |
+| `value`     | `string`                |             |
+| `id`        | `string`                |             |
+| `checked`   | `boolean`               |             |
+| `variant`   | `ChoiceVariant`         | `"default"` |
+| `indicator` | `boolean`               |             |
+| `size`      | `ChoiceSize`            | `"default"` |
+| `children`  | `string \| JSX.Element` |             |
+| `invalid`   | `boolean`               | `false`     |
 
 <!-- /api -->
 

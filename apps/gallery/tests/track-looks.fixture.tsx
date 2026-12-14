@@ -54,8 +54,8 @@ function App() {
       <Slider testID="slider" accessibilityLabel="Level" defaultValue={40} />
       <Progress testID="progress" value={40} />
       <Checkbox testID="checkbox" accessibilityLabel="Box" checked={false} />
-      <RadioGroup testID="radio" accessibilityLabel="Radio">
-        <RadioGroupItem testID="radio-item" checked accessibilityLabel="R" />
+      <RadioGroup testID="radio" accessibilityLabel="Radio" defaultValue="r">
+        <RadioGroupItem testID="radio-item" value="r" accessibilityLabel="R" />
       </RadioGroup>
     </View>
   );

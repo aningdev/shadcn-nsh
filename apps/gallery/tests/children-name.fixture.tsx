@@ -30,9 +30,7 @@ function App() {
   return (
     <View style={{ padding: 20, gap: 8 }}>
       <Button onPress={() => saved.set(true)}>Save</Button>
-      <Checkbox onCheckedChange={(checked) => agreed.set(checked === true)}>
-        Accept the terms
-      </Checkbox>
+      <Checkbox onCheckedChange={(checked) => agreed.set(checked)}>Accept the terms</Checkbox>
       <Link href="https://nsh.dev" onOpen={() => followed.set(true)}>
         Follow the docs
       </Link>

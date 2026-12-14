@@ -344,7 +344,11 @@ type _carouselPrevious = Assert<KeepsBase<BaseCarouselPreviousProps, CarouselPre
 type _carouselNext = Assert<KeepsBase<BaseCarouselNextProps, CarouselNextProps, never>>;
 /** `CheckboxProps`. */
 type _checkbox = Assert<
-  KeepsBase<BaseCheckboxProps, CheckboxProps, "checked" | "indeterminate" | "onChange">
+  KeepsBase<
+    BaseCheckboxProps,
+    CheckboxProps,
+    "checked" | "defaultChecked" | "indeterminate" | "onChange"
+  >
 >;
 /** `CollapsibleContentProps` — the root holds `open`; children are the content. */
 type _collapsibleContent = Assert<
@@ -515,7 +519,9 @@ type _progress = Assert<KeepsBase<BaseProgressProps, ProgressProps, never>>;
 /** `RadioGroupProps`. */
 type _radioGroup = Assert<KeepsBase<BaseRadioGroupProps, RadioGroupProps, never>>;
 /** `RadioGroupItemProps`. */
-type _radio = Assert<KeepsBase<BaseRadioGroupItemProps, RadioGroupItemProps, "onChange">>;
+type _radio = Assert<
+  KeepsBase<BaseRadioGroupItemProps, RadioGroupItemProps, "checked" | "onChange">
+>;
 /** `ResizablePanelGroupProps`. */
 type _resizablePanelGroup = Assert<
   KeepsBase<BaseResizablePanelGroupProps, ResizablePanelGroupProps, never>

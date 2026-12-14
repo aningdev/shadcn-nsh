@@ -282,20 +282,10 @@ function Toggle(props: {
 }
 
 /** One row of the profile-visibility group: the ring is the group the row sinks with. */
-function Choice(props: {
-  label: string;
-  detail: string;
-  on: boolean;
-  set: (label: string) => void;
-  log: (text: string) => void;
-}) {
+function Choice(props: { label: string; detail: string; on: boolean }) {
   return (
     <RadioGroupItem
-      checked={props.on}
-      onCheckedChange={() => {
-        props.set(props.label);
-        props.log(`Profile visible to: ${props.label}`);
-      }}
+      value={props.label}
       accessibilityLabel={props.label}
       class="group"
       {...listRow({ first: true })}
@@ -364,27 +354,28 @@ function Settings(props: { log: (text: string) => void }) {
         <AccordionItem value="privacy">
           <Heading title="Privacy" detail={`Profile visible to ${visibility().toLowerCase()}`} />
           <AccordionPanel reveal accessibilityLabel="Privacy" start={8}>
-            <RadioGroup accessibilityLabel="Profile visibility">
+            <RadioGroup
+              accessibilityLabel="Profile visibility"
+              value={visibility()}
+              onValueChange={(value) => {
+                visibility.set(value);
+                props.log(`Profile visible to: ${value}`);
+              }}
+            >
               <Choice
                 label="Everyone"
                 detail="Anyone with the app can find you"
                 on={visibility() === "Everyone"}
-                set={(label) => visibility.set(label)}
-                log={props.log}
               />
               <Choice
                 label="Contacts"
                 detail="Only people in your address book"
                 on={visibility() === "Contacts"}
-                set={(label) => visibility.set(label)}
-                log={props.log}
               />
               <Choice
                 label="Nobody"
                 detail="Hidden from search and suggestions"
                 on={visibility() === "Nobody"}
-                set={(label) => visibility.set(label)}
-                log={props.log}
               />
             </RadioGroup>
           </AccordionPanel>

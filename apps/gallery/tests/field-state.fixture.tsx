@@ -78,29 +78,17 @@ function App() {
         <InputGroup>
           <InputGroupInput testID="group-input" class="aria-invalid:opacity-60" />
         </InputGroup>
-        <Checkbox
-          testID="check"
-          checked={checked()}
-          onCheckedChange={(e) => checked.set(e === true)}
-        >
+        <Checkbox testID="check" checked={checked()} onCheckedChange={(next) => checked.set(next)}>
           <Text>Agree</Text>
         </Checkbox>
         <Switch testID="switch" checked={wifi()} onCheckedChange={(e) => wifi.set(e)}>
           <Text>Wi-Fi</Text>
         </Switch>
-        <RadioGroup>
-          <RadioGroupItem
-            testID="radio-a"
-            checked={option() === "a"}
-            onCheckedChange={() => option.set("a")}
-          >
+        <RadioGroup value={option()} onValueChange={(value) => option.set(value)}>
+          <RadioGroupItem testID="radio-a" value="a">
             <Text>Option A</Text>
           </RadioGroupItem>
-          <RadioGroupItem
-            testID="radio-b"
-            checked={option() === "b"}
-            onCheckedChange={() => option.set("b")}
-          >
+          <RadioGroupItem testID="radio-b" value="b">
             <Text>Option B</Text>
           </RadioGroupItem>
         </RadioGroup>

@@ -23,6 +23,27 @@ test("a switch and a toggle in a group take a press and report it", async () => 
   expect(has(app.texts(), "left=true")).toBe(true);
 });
 
+test("a group keeps the radio it is given and reports the one pressed", async () => {
+  const app = await open("./choice.fixture.tsx");
+  expect(app.accessibility("id:radio-a")?.checked).toBe("true");
+  expect(app.accessibility("id:radio-b")?.checked).toBe("false");
+  await app.press("text:Option B");
+  await app.waitUntil(() => has(app.texts(), "option=b"));
+  expect(app.accessibility("id:radio-b")?.checked).toBe("true");
+  expect(app.accessibility("id:radio-a")?.checked).toBe("false");
+});
+
+test("an uncontrolled checkbox keeps the value it was flipped to", async () => {
+  const app = await open("./choice.fixture.tsx");
+  expect(has(app.texts(), "own=init")).toBe(true);
+  await app.press("id:uncontrolled");
+  await app.waitUntil(() => has(app.texts(), "own=true"));
+  expect(app.accessibility("id:uncontrolled")?.checked).toBe("true");
+  await app.press("id:uncontrolled");
+  await app.waitUntil(() => has(app.texts(), "own=false"));
+  expect(app.accessibility("id:uncontrolled")?.checked).toBe("false");
+});
+
 test("a toggle follows a value changed after mount (its label turns from muted to text)", async () => {
   const app = await open("./choice.fixture.tsx");
   const before = app.spanStyle("text:Bold").color;

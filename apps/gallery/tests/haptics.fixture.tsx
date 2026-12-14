@@ -23,11 +23,7 @@ function App() {
   const free = signal(0);
   return (
     <View style={{ gap: 8, padding: 16 }}>
-      <Checkbox
-        testID="check"
-        checked={checked()}
-        onCheckedChange={(event) => checked.set(event === true)}
-      >
+      <Checkbox testID="check" checked={checked()} onCheckedChange={(next) => checked.set(next)}>
         Check
       </Checkbox>
       <Switch
@@ -41,19 +37,15 @@ function App() {
       <Toggle testID="toggle" pressed={toggled()} onPressedChange={(event) => toggled.set(event)}>
         Toggle
       </Toggle>
-      <RadioGroup accessibilityLabel="Choice">
-        <RadioGroupItem
-          testID="radio-a"
-          checked={choice() === "a"}
-          onCheckedChange={() => choice.set("a")}
-        >
+      <RadioGroup
+        accessibilityLabel="Choice"
+        value={choice()}
+        onValueChange={(value) => choice.set(value)}
+      >
+        <RadioGroupItem testID="radio-a" value="a">
           A
         </RadioGroupItem>
-        <RadioGroupItem
-          testID="radio-b"
-          checked={choice() === "b"}
-          onCheckedChange={() => choice.set("b")}
-        >
+        <RadioGroupItem testID="radio-b" value="b">
           B
         </RadioGroupItem>
       </RadioGroup>

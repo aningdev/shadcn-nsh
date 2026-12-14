@@ -6,7 +6,7 @@
 import type { JSX } from "nsh";
 import { mount, signal, Text, View } from "nsh";
 
-import { Checkbox } from "@/packages/ui/checkbox";
+import { Checkbox, CheckboxGroup } from "@/packages/ui/checkbox";
 
 import { DemoCard, DemoPage, DemoSection, RowDivider, RowLabel } from "./kit";
 import { controlSize, listRow, sectionSurface } from "./look";
@@ -29,10 +29,14 @@ function App() {
   const selected = signal<string[]>(["photos"]);
   const events = signal<string[]>([]);
   const log = (e: string) => events.set([e, ...events()].slice(0, 3));
-  const all = () => selected().length === items.length;
-  const some = () => selected().length > 0 && !all();
-  const toggle = (id: string, checked: boolean) =>
-    selected.set(checked ? [...selected(), id] : selected().filter((x) => x !== id));
+  const allIds = items.map((item) => item.id);
+  /** What a group's value is: none, some, or every item. */
+  const state = () =>
+    selected().length === 0
+      ? "unchecked"
+      : selected().length === allIds.length
+        ? "checked"
+        : "partly";
   return (
     <DemoPage title="Checkbox">
       <Text style={{ color: ui().muted }}>
@@ -46,42 +50,42 @@ function App() {
           <>
             <Panel title="checked · indeterminate">
               <Text style={{ fontSize: 13, color: ui().text }}>
-                {`Back up everything: ${all() ? "checked" : some() ? "indeterminate" : "unchecked"} · [${selected().join(", ")}]`}
+                {`Back up everything: ${state()} · [${selected().join(", ")}]`}
               </Text>
             </Panel>
-            <Log title="onCheckedChange(checked)" lines={events()} minHeight={92} />
+            <Log title="onValueChange(value)" lines={events()} minHeight={92} />
           </>
         }
       >
         <View style={sectionSurface({ padded: true })}>
-          <Checkbox
-            checked={some() ? "indeterminate" : all()}
-            onCheckedChange={(checked) => {
-              selected.set(checked === true ? items.map((i) => i.id) : []);
-              log(`Back up everything → ${checked}`);
+          {/* The group owns the chosen items: the parent box is the whole set, each box one item. */}
+          <CheckboxGroup
+            accessibilityLabel="Back up"
+            value={selected()}
+            onValueChange={(value) => {
+              selected.set(value);
+              log(`Back up everything → [${value.join(", ")}]`);
             }}
-            {...listRow({ first: true })}
+            allValues={allIds}
           >
-            <RowLabel
-              label="Back up everything"
-              detail={`${selected().length} of ${items.length} selected`}
-              strong
-            />
-          </Checkbox>
-          {items.map((item) => (
-            <Checkbox
-              checked={selected().includes(item.id)}
-              onCheckedChange={(checked) => {
-                toggle(item.id, checked === true);
-                log(`${item.label} → ${checked}`);
-              }}
-              // One level under "Back up everything": the boxes line up with its label.
-              {...listRow({ start: controlSize.control + controlSize.gap })}
-            >
-              <RowDivider show />
-              <RowLabel label={item.label} detail={item.detail} />
+            <Checkbox parent {...listRow({ first: true })}>
+              <RowLabel
+                label="Back up everything"
+                detail={`${selected().length} of ${items.length} selected`}
+                strong
+              />
             </Checkbox>
-          ))}
+            {items.map((item) => (
+              <Checkbox
+                value={item.id}
+                // One level under "Back up everything": the boxes line up with its label.
+                {...listRow({ start: controlSize.control + controlSize.gap })}
+              >
+                <RowDivider show />
+                <RowLabel label={item.label} detail={item.detail} />
+              </Checkbox>
+            ))}
+          </CheckboxGroup>
         </View>
         <View style={sectionSurface({ padded: true })}>
           <Checkbox checked disabled {...listRow({ first: true, disabled: true })}>
@@ -134,6 +138,9 @@ function App() {
           </Row>
           <Row label="Off">
             <Checkbox />
+          </Row>
+          <Row label="Checked at first">
+            <Checkbox defaultChecked />
           </Row>
           <Row label="Disabled">
             <Checkbox checked disabled />

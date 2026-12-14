@@ -10,7 +10,7 @@ import { computed, platform, signal, Text, View, type ViewStyle } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
-import { Checkbox } from "@/packages/ui/checkbox";
+import { Checkbox, CheckboxGroup } from "@/packages/ui/checkbox";
 import { Progress } from "@/packages/ui/progress";
 
 import { Caption, DemoCard, DemoPage } from "../kit";
@@ -210,11 +210,8 @@ export function CheckboxDemo() {
   const channels = signal<string[]>(["Push"]);
   const sizes = signal<string[]>(["Regular"]);
 
-  const hasKind = (name: string) => shown().includes(name);
-  const allKinds = () => shown().length === KINDS.length;
-  const someKinds = () => shown().length > 0 && !allKinds();
   const total = computed(() =>
-    KINDS.filter((k) => hasKind(k.name)).reduce((n, k) => n + k.count, 0),
+    KINDS.filter((k) => shown().includes(k.name)).reduce((n, k) => n + k.count, 0),
   );
 
   const hasTask = (task: string) => done().includes(task);
@@ -239,47 +236,43 @@ export function CheckboxDemo() {
           <Badge>{`${shown().length} of ${KINDS.length}`}</Badge>
         </View>
         <View>
-          <Checkbox
-            checked={someKinds() ? "indeterminate" : allKinds()}
-            onCheckedChange={(checked) => {
-              shown.set(checked === true ? KINDS.map((k) => k.name) : []);
-              last.set(`Select all: ${checked}`);
+          {/* One group owns the filter: its `parent` row stands for every kind at once. */}
+          <CheckboxGroup
+            accessibilityLabel="Kinds of item"
+            value={shown()}
+            onValueChange={(value) => {
+              shown.set(value);
+              last.set(`${value.length} of ${KINDS.length} shown`);
             }}
-            {...listRow({ first: true })}
+            allValues={KINDS.map((k) => k.name)}
           >
-            <RowLabel label="Select all" strong />
-          </Checkbox>
-          <Each of={KINDS}>
-            {(kind) => (
-              <Checkbox
-                checked={hasKind(kind().name)}
-                onCheckedChange={(checked) => {
-                  shown.set(
-                    checked
-                      ? KINDS.map((k) => k.name).filter((n) => n === kind().name || hasKind(n))
-                      : shown().filter((n) => n !== kind().name),
-                  );
-                  last.set(`${kind().name}: ${checked}`);
-                }}
-                // One level under "Select all": the boxes line up with its label.
-                {...listRow({ start: controlSize.control + controlSize.gap })}
-              >
-                <RowDivider show />
-                <Text style={{ flex: 1, fontSize: controlSize.label, color: colors.foreground }}>
-                  {kind().name}
-                </Text>
-                <Text
-                  style={{
-                    fontSize: controlSize.detail,
-                    color: colors.mutedForeground,
-                    fontVariant: ["tabular-nums"],
-                  }}
+            <Checkbox parent {...listRow({ first: true })}>
+              <RowLabel label="Select all" strong />
+            </Checkbox>
+            <Each of={KINDS}>
+              {(kind) => (
+                <Checkbox
+                  value={kind().name}
+                  // One level under "Select all": the boxes line up with its label.
+                  {...listRow({ start: controlSize.control + controlSize.gap })}
                 >
-                  {count(kind().count)}
-                </Text>
-              </Checkbox>
-            )}
-          </Each>
+                  <RowDivider show />
+                  <Text style={{ flex: 1, fontSize: controlSize.label, color: colors.foreground }}>
+                    {kind().name}
+                  </Text>
+                  <Text
+                    style={{
+                      fontSize: controlSize.detail,
+                      color: colors.mutedForeground,
+                      fontVariant: ["tabular-nums"],
+                    }}
+                  >
+                    {count(kind().count)}
+                  </Text>
+                </Checkbox>
+              )}
+            </Each>
+          </CheckboxGroup>
         </View>
         <Caption>{shown().length ? `Showing ${count(total())} items` : "Nothing to show"}</Caption>
       </DemoCard>

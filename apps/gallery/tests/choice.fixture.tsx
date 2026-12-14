@@ -16,25 +16,29 @@ function App() {
   const option = signal("a");
   const wifi = signal(false);
   const left = signal(false);
+  const own = signal("init");
   return (
     <View>
       <Toggle pressed={pressed()} onPressedChange={(e) => pressed.set(e)}>
         Bold
       </Toggle>
-      <Checkbox checked={checked()} onCheckedChange={(e) => checked.set(e === true)}>
+      <Checkbox checked={checked()} onCheckedChange={(next) => checked.set(next)}>
         <Text>Agree</Text>
       </Checkbox>
-      <RadioGroup>
-        <RadioGroupItem checked={option() === "a"} onCheckedChange={() => option.set("a")}>
+      <RadioGroup value={option()} onValueChange={(value) => option.set(value)}>
+        <RadioGroupItem testID="radio-a" value="a">
           <Text>Option A</Text>
         </RadioGroupItem>
-        <RadioGroupItem checked={option() === "b"} onCheckedChange={() => option.set("b")}>
+        <RadioGroupItem testID="radio-b" value="b">
           <Text>Option B</Text>
         </RadioGroupItem>
       </RadioGroup>
-      <Switch checked={wifi()} onCheckedChange={(e) => wifi.set(e)}>
+      <Switch checked={wifi()} onCheckedChange={(next) => wifi.set(next)}>
         <Text>Wi-Fi</Text>
       </Switch>
+      <Checkbox testID="uncontrolled" onCheckedChange={(next) => own.set(String(next))}>
+        <Text>Uncontrolled box</Text>
+      </Checkbox>
       <ToggleGroup>
         <Toggle pressed={left()} onPressedChange={(e) => left.set(e)}>
           Left
@@ -52,6 +56,7 @@ function App() {
       <Text>{`option=${option()}`}</Text>
       <Text>{`wifi=${wifi()}`}</Text>
       <Text>{`left=${left()}`}</Text>
+      <Text>{`own=${own()}`}</Text>
     </View>
   );
 }

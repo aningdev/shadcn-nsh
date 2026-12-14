@@ -101,23 +101,25 @@ Every prop of [`nsh/base` Switch](https://nsh.dev/elements/switch) passes throug
 `trackStyle` and `thumbStyle` go over the look's, so an app's `class` restyles the track under its
 own states while the thumb keeps the theme's travel.
 
-`Switch` is controlled only (nsh/base): there is no `defaultChecked`, so the app owns `checked` and passes back what `onCheckedChange(checked, details)` reports; `details.reason` says why.
+`Switch` keeps its own value when `checked` is left out, starting from `defaultChecked`; a press or a tap on its label sets it and reports it in `onCheckedChange(checked, details)`, whose `details.reason` is `"itemPress"` for a label press and `"none"` when only `nsh/base` reported the change (the switch's own press, a key, a controller). It reports before it writes its own value, so `details.cancel()` keeps the old one while `checked` is not set.
 
-| Part     | Props                                                                                                                                                             | Description                                                                                                                       |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `Switch` | `id`: `string`, `checked`, `onCheckedChange(checked, details)`, `size`, `disabled`, `children`, `accessibilityLabel`, `hitSlop`, and every `nsh/base` Switch prop | An on / off switch; alone it fills the touch target's height with a hit slop, with children it is a row whose label is the target |
+| Part     | Props                                                                                                                                                                               | Description                                                                                                                       |
+| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `Switch` | `id`: `string`, `checked`, `defaultChecked`, `onCheckedChange(checked, details)`, `size`, `disabled`, `children`, `accessibilityLabel`, `hitSlop`, and every `nsh/base` Switch prop | An on / off switch; alone it fills the touch target's height with a hit slop, with children it is a row whose label is the target |
 
 ### Switch
 
 <!-- api:Switch -->
 
-| Prop              | Type                                                 | Default     |
-| ----------------- | ---------------------------------------------------- | ----------- |
-| `id`              | `string`                                             |             |
-| `size`            | `"sm" \| "default"`                                  | `"default"` |
-| `children`        | `string \| JSX.Element`                              |             |
-| `onCheckedChange` | `(checked: boolean, details: ChangeDetails) => void` |             |
-| `invalid`         | `boolean`                                            | `false`     |
+| Prop              | Type                                                                     | Default     |
+| ----------------- | ------------------------------------------------------------------------ | ----------- |
+| `id`              | `string`                                                                 |             |
+| `size`            | `"sm" \| "default"`                                                      | `"default"` |
+| `children`        | `string \| JSX.Element`                                                  |             |
+| `checked`         | `boolean`                                                                |             |
+| `defaultChecked`  | `boolean`                                                                | `false`     |
+| `onCheckedChange` | `(checked: boolean, details: ChangeDetails<SwitchChangeReason>) => void` |             |
+| `invalid`         | `boolean`                                                                | `false`     |
 
 <!-- /api -->
 

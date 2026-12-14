@@ -98,14 +98,14 @@ mount(() => (
     </Panel>
     <Panel title="Radio group">
       <Row label="options">
-        <RadioGroup>
-          <RadioGroupItem checked>
+        <RadioGroup defaultValue="compact">
+          <RadioGroupItem value="compact">
             <Label>Compact</Label>
           </RadioGroupItem>
-          <RadioGroupItem checked={false}>
+          <RadioGroupItem value="comfortable">
             <Label>Comfortable</Label>
           </RadioGroupItem>
-          <RadioGroupItem checked={false} disabled>
+          <RadioGroupItem value="off" disabled>
             <Label>Disabled</Label>
           </RadioGroupItem>
         </RadioGroup>
