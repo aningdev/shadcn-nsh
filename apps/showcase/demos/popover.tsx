@@ -38,7 +38,7 @@ import { Caption, DemoCard, DemoPage } from "../kit";
 import {
   Choices,
   createEvents,
-  createToaster,
+  createToastHost,
   Field,
   placementWords,
   pointer,
@@ -74,7 +74,7 @@ function Head(props: { title: string; note?: string }) {
 
 export function PopoverDemo() {
   const { log, Events } = createEvents("Open a popover");
-  const { toast, dismissToast, Toaster } = createToaster();
+  const { toast, dismissToast, Toaster } = createToastHost();
   const changed =
     (name: string) => (open: boolean, details: { reason: PopoverOpenChangeReason | "none" }) =>
       log(`${name} ${open ? "opened" : "closed"} · ${details.reason}`);

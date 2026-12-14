@@ -39,7 +39,8 @@ test("a menu group is a group to screen readers", async () => {
   expect(app.count("role:group")).toBe(0);
   await app.press("text:Open K");
   await app.waitFor("text:Key A");
-  expect(app.count("role:group")).toBe(1);
+  // The `MenuGroup` and the `MenuRadioGroup` its radios sit in.
+  expect(app.count("role:group")).toBe(2);
 });
 
 // A group divider is the theme's divider line, not a groove: the same colour and width a

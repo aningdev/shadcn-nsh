@@ -2,7 +2,7 @@ import { colors, rounded, shape, font, toneColor, surface } from "@shadcn-nsh/th
 import type { IconNode } from "lucide";
 // Helpers the overlay demos share: a trigger, a field, the event log, and a toast host that
 // delegates to the library's `toast` / `Toaster`. Menu, popover and sheet still call
-// `createToaster` and resolve with the action label. Sounds stay out.
+// `createToastHost` and resolve with the action label. Sounds stay out.
 import type { JSX, TextStyle } from "nsh";
 import { platform, signal, Text, View } from "nsh";
 
@@ -241,7 +241,7 @@ export interface ToastContent {
  * is the library's stack. Menu, popover and sheet keep this shape; the toast scene calls the
  * library itself.
  */
-export function createToaster() {
+export function createToastHost() {
   function toast(content: ToastContent): Promise<string | null> {
     return new Promise((resolve) => {
       raiseToast(content.title, {
@@ -250,9 +250,9 @@ export function createToaster() {
         type: content.kind,
         duration: content.duration ?? 5000,
         progress: content.progress,
-        closeButton: content.close,
+        closeButton: content.close !== undefined ? { label: content.close } : undefined,
         action: content.action ? { label: content.action } : undefined,
-        onDismiss: resolve,
+        onDismiss: (details) => resolve(details.actionLabel ?? null),
       });
     });
   }
@@ -263,7 +263,7 @@ export function createToaster() {
       ...("description" in change ? { description: change.description ?? null } : {}),
       ...(change.kind !== undefined ? { type: change.kind } : {}),
       ...("action" in change ? { action: change.action ? { label: change.action } : null } : {}),
-      ...(change.close !== undefined ? { closeButton: change.close } : {}),
+      ...("close" in change ? { closeButton: change.close ? { label: change.close } : null } : {}),
       ...("progress" in change ? { progress: change.progress ?? null } : {}),
       ...(change.duration !== undefined ? { duration: change.duration } : {}),
     });

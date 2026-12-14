@@ -60,6 +60,12 @@ import {
   TabsList,
   TabsTrigger,
   Toast,
+  ToastAction,
+  ToastClose,
+  ToastDescription,
+  ToastIcon,
+  ToastProgress,
+  ToastTitle,
   Toggle,
   Tooltip,
   TooltipContent,
@@ -257,8 +263,7 @@ function App() {
                   <MenuSeparator />
                   <MenuCheckboxItem
                     checked={checked()}
-                    closeOnSelect={false}
-                    onSelect={() => checked.set(!checked())}
+                    onCheckedChange={(next) => checked.set(next)}
                   >
                     <Text>Toggle flag</Text>
                   </MenuCheckboxItem>
@@ -348,7 +353,14 @@ function App() {
         </Section>
 
         <Section title="Toast">
-          <Toast title="Saved" description="Static toast specimen — no toaster queue." />
+          <Toast type="success" style={{ maxWidth: 340 }}>
+            <ToastIcon />
+            <ToastTitle>Saved</ToastTitle>
+            <ToastDescription>Static specimen — no toaster queue.</ToastDescription>
+            <ToastProgress progress={0.6} />
+            <ToastAction label="Undo" onPress={() => {}} />
+            <ToastClose onPress={() => {}} />
+          </Toast>
         </Section>
       </View>
     </Scroll>

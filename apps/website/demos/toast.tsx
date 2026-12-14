@@ -1,7 +1,7 @@
 // The official toast scene (`references/nsh/website/demos/el-toast.tsx`) with this library's
 // parts: three buttons that raise a toast with a title, a description or an undo, the toast stack
 // at the foot (bottom-right in a wide window, bottom-centre otherwise), and a log of what the
-// queue's lifecycle did.
+// queue's lifecycle and each dismissal did.
 import { mount, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
@@ -32,9 +32,11 @@ function App() {
         <Button
           variant="secondary"
           onPress={() =>
-            toast("Copied", {
+            toast.success("Copied", {
               description: "The link is on the clipboard",
               duration: 5000,
+              closeButton: {},
+              onDismiss: (details) => log(`dismissed · ${details.reason}`),
             })
           }
         >
@@ -46,6 +48,10 @@ function App() {
             toast("Draft deleted", {
               duration: 5000,
               action: { label: "Undo" },
+              onDismiss: (details) =>
+                log(
+                  `dismissed · ${details.reason}${details.actionLabel ? ` · ${details.actionLabel}` : ""}`,
+                ),
             })
           }
         >

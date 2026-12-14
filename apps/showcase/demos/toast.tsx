@@ -1,7 +1,7 @@
 import { colors } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 // Toast: the official gallery's scene (`references/nsh/examples/gallery/demos/Toasts.tsx`).
-// Kinds, a loading toast that becomes its result, an undo, and a stack. `createToaster` is a
+// Kinds, a loading toast that becomes its result, an undo, and a stack. `createToastHost` is a
 // thin promise over the library's `toast` / `Toaster` (sonner returns an id; this scene resolves
 // with the action label). Sounds stay out.
 import { Archive, ArrowUp } from "lucide";
@@ -12,7 +12,7 @@ import { Button, buttonLabel, IconButton } from "@/packages/ui/button";
 import { Switch } from "@/packages/ui/switch";
 
 import { Caption, DemoCard, DemoPage, DemoRow, timers } from "../kit";
-import { createEvents, createToaster, pointer, type ToastContent } from "./overlays-shared";
+import { createEvents, createToastHost, pointer, type ToastContent } from "./overlays-shared";
 
 type Log = (line: string) => void;
 type ShowToast = (content: ToastContent) => Promise<string | null>;
@@ -23,7 +23,7 @@ type Message = { id: number; from: string; subject: string };
 
 export function ToastDemo() {
   const { log, Events } = createEvents("Show a toast");
-  const { toast, updateToast, dismissToast, Toaster } = createToaster();
+  const { toast, updateToast, dismissToast, Toaster } = createToastHost();
 
   return (
     <DemoPage title="Toast">

@@ -11,6 +11,7 @@ import {
   TooltipContent,
   TooltipRow,
   TooltipTrigger,
+  tooltipBubble,
 } from "../../../packages/ui";
 
 function App() {
@@ -49,7 +50,7 @@ function App() {
           <View
             role="button"
             accessibilityLabel="Actions"
-            tooltip={<TooltipContent>More actions</TooltipContent>}
+            tooltip={tooltipBubble("More actions")}
             style={{ padding: 8, borderWidth: 1, borderColor: "#00000022", borderRadius: 6 }}
           >
             <Text>Actions</Text>

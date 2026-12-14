@@ -21,6 +21,7 @@ import {
   MenuContent,
   MenuItem,
   MenuLabel,
+  MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
   MenuShortcut,
@@ -45,7 +46,7 @@ mount(() => (
             <MenuLabel>File</MenuLabel>
             <MenuItem>
               New window
-              <MenuShortcut>⌘N</MenuShortcut>
+              <MenuShortcut shortcut="mod+n" />
             </MenuItem>
             <MenuItem style={{ backgroundColor: colors.primary }}>
               <Text>Highlighted</Text>
@@ -64,12 +65,14 @@ mount(() => (
               <Text>Show minimap</Text>
             </MenuCheckboxItem>
             <MenuLabel>Sort by</MenuLabel>
-            <MenuRadioItem checked>
-              <Text>Name</Text>
-            </MenuRadioItem>
-            <MenuRadioItem checked={false}>
-              <Text>Date modified</Text>
-            </MenuRadioItem>
+            <MenuRadioGroup defaultValue="name">
+              <MenuRadioItem value="name">
+                <Text>Name</Text>
+              </MenuRadioItem>
+              <MenuRadioItem value="date">
+                <Text>Date modified</Text>
+              </MenuRadioItem>
+            </MenuRadioGroup>
             <MenuSeparator />
             <MenuSub>
               <MenuSubTrigger disabled>Share</MenuSubTrigger>
@@ -106,7 +109,7 @@ mount(() => (
           <ContextMenuLabel>Edit</ContextMenuLabel>
           <ContextMenuItem>
             <Text>Copy</Text>
-            <ContextMenuShortcut>⌘C</ContextMenuShortcut>
+            <ContextMenuShortcut shortcut="mod+c" />
           </ContextMenuItem>
           <ContextMenuItem disabled>
             <Text>Paste</Text>

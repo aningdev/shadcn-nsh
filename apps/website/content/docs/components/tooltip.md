@@ -1,6 +1,6 @@
 ---
 title: Tooltip
-description: A popover-coloured hint bubble on any element's `tooltip` prop.
+description: A popover-coloured hint bubble — a `Tooltip` around a trigger, or `tooltipBubble` on any element's `tooltip` prop.
 component: true
 demo: tooltip
 ---
@@ -38,7 +38,8 @@ The examples draw icons with `Icon` from `lib/ui/icons`; see [Icons](../icons) f
 ```
 
 A tooltip names or hints the element under the pointer or the keyboard's focus; anything the reader
-must press belongs in a [Popover](/docs/components/popover).
+must press belongs in a [Popover](/docs/components/popover). Hover shows it on desktops; a touch
+screen has no hover, so a control that only works with a hint must also carry it in its label.
 
 ## Composition
 
@@ -88,8 +89,11 @@ Tooltip
 ### On any element's `tooltip` prop
 
 ```tsx
-<Button tooltip={<TooltipContent>Add to favorites</TooltipContent>}>Star</Button>
+<Button tooltip={tooltipBubble("Add to favorites")}>Star</Button>
 ```
+
+`tooltipBubble` is the value a `tooltip` prop takes; it maps `side`, `sideOffset` and
+`collisionPadding` onto the base's `placement`, `offset` and `margin`.
 
 ### A trigger of your own
 
@@ -107,7 +111,7 @@ Tooltip
   <MenuTrigger>
     <View
       accessibilityLabel="More actions"
-      tooltip={<TooltipContent>More actions</TooltipContent>}
+      tooltip={tooltipBubble("More actions")}
       style={{ width: 28, height: 28, alignItems: "center", justifyContent: "center" }}
     >
       <Icon icon={Ellipsis} size={16} tint={colors.mutedForeground} />
@@ -117,16 +121,19 @@ Tooltip
 </Menu>
 ```
 
+A hint on an icon-only control repeats the control's `accessibilityLabel`: the bubble is drawn, not
+read, so a screen reader gets the label and nothing else.
+
 ## API
 
-`TooltipContent` mounts [`nsh/base` Tooltip](https://nsh.dev/elements/tooltip); every base prop passes through and `class` goes over the bubble's own. `side`, `align`, `sideOffset`, `collisionPadding` and `delay` sit on the root (`Tooltip`) and a `TooltipContent` may set them instead; `delay` is 500 ms with the pointer resting on the trigger, and keyboard focus shows it at once except on macOS and iOS.
+`TooltipContent` mounts [`nsh/base` Tooltip](https://nsh.dev/elements/tooltip); every base prop passes through and `class` goes over the bubble's own. `side`, `align`, `sideOffset`, `collisionPadding` and `delay` sit on the root (`Tooltip`), and a `TooltipContent` may set them instead; `delay` is 600 ms with the pointer resting on the trigger, and keyboard focus shows it at once except on macOS and iOS. Hover is a desktop's: a touch screen shows nothing, so `disabled` is the switch for a control whose hint would be wrong on a phone.
 
-| Part             | Props                                                                                                                                                       | Description                                                                            |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `Tooltip`        | `open` / `defaultOpen`, `side`, `align`, `sideOffset`, `collisionPadding`, `delay`, `disabled`, `style`, `onOpenChange`, `onOpen`, `onClose`                | The root: it owns whether the hint shows, and renders one host view around its trigger |
-| `TooltipTrigger` | The host: a `Button`'s props for a string child, or the element itself                                                                                      | The element the hint hangs on                                                          |
-| `TooltipContent` | The bubble: `rich`, `shortcut`, `title`, and base's `side`, `align`, `sideOffset`, `collisionPadding`, `delay`, `disabled`; alone, it is a host's `tooltip` | The hint itself, on the inverse surface                                                |
-| `TooltipRow`     | A `rich` bubble's row: `leading`, `note`, and every view prop                                                                                               | The label, its avatar or icon, and a muted note after it                               |
+| Part             | Props                                                                                                                                                                                       | Description                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `Tooltip`        | `open` / `defaultOpen`, `side`, `align`, `sideOffset`, `collisionPadding`, `delay`, `disabled`, `style`, `onOpenChange`, `onOpen`, `onClose`                                                | The root: it owns whether the hint shows, and renders one host view around its trigger |
+| `TooltipTrigger` | The host: a `Button`'s props for a string child, or the element itself                                                                                                                      | The element the hint hangs on                                                          |
+| `TooltipContent` | The bubble: `rich`, `shortcut`, `title`, and base's `side`, `align`, `sideOffset`, `collisionPadding`, `delay`, `disabled`; inside `Tooltip` only, a host's `tooltip` takes `tooltipBubble` | The hint itself, on the inverse surface                                                |
+| `TooltipRow`     | A `rich` bubble's row: `leading`, `note`, and every view prop                                                                                                                               | The label, its avatar or icon, and a muted note after it                               |
 
 ### Tooltip
 
@@ -140,7 +147,7 @@ Tooltip
 | `align`            | `PopupAlign`                                                               | `"center"` |
 | `sideOffset`       | `number`                                                                   | `4`        |
 | `collisionPadding` | `number`                                                                   | `4`        |
-| `delay`            | `number`                                                                   | `500`      |
+| `delay`            | `number`                                                                   | `600`      |
 | `disabled`         | `boolean`                                                                  |            |
 | `style`            | `StyleProp<ViewStyle>`                                                     |            |
 | `class`            | `string`                                                                   |            |
@@ -182,7 +189,15 @@ name. Give a menu's or popover's trigger element the `tooltip` prop rather than 
 
 <!-- /api -->
 
-Alone, it is what any host's `tooltip` prop takes: `<Button tooltip={<TooltipContent>…</TooltipContent>}>`.
+Alone, it is a part and nothing else: outside a `Tooltip` it throws, so one part never means two things.
+A host's `tooltip` prop takes the value `tooltipBubble(label, options)` instead: the same bubble, with
+`shortcut`, `rich`, `title`, and `side` / `sideOffset` / `collisionPadding` mapped onto the base's
+`placement` / `offset` / `margin` (the base drops those when a bubble is handed over as a plain prop).
+
+```tsx
+<Button tooltip={tooltipBubble("Delete forever", { shortcut: "⌘⌫", side: "bottom" })}>Trash</Button>
+```
+
 One line is a row 8 points apart with 8 by 4 points of padding; `rich` is a column with 10 points of
 padding, its rows 8 apart and its title a step heavier. `shortcut` puts a muted key beside the
 label, under it in a `rich` bubble. The text takes `detail`'s size and inherits the bubble's ink, so

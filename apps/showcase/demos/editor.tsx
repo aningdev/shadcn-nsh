@@ -51,11 +51,13 @@ import {
 } from "@/packages/ui/editor";
 import {
   Menu,
+  MenuAnchor,
   MenuCheckboxItem,
   MenuContent,
   MenuTrigger,
   MenuItem,
   MenuLabel,
+  MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
   MenuShortcut,
@@ -591,9 +593,7 @@ function QuickFixMenu() {
               if (!open) m.setQuickFixes(null);
             }}
           >
-            <MenuTrigger>
-              <View />
-            </MenuTrigger>
+            <MenuAnchor />
             <MenuContent side="bottom" align="start" sideOffset={0}>
               <Each of={menu().actions}>
                 {(action) => (
@@ -635,19 +635,23 @@ function EditorToolbar() {
           {LANGUAGES.find((item) => item.value === m.language())!.label}
         </MenuTrigger>
         <MenuContent sideOffset={4} collisionPadding={8} minWidth={220}>
-          <Each of={LANGUAGES}>
-            {(item) => (
-              <MenuRadioItem
-                checked={m.language() === item().value}
-                onSelect={() => {
-                  m.setHover(null);
-                  m.setLanguage(item().value);
-                }}
-              >
-                {item().label}
-              </MenuRadioItem>
-            )}
-          </Each>
+          <MenuRadioGroup
+            value={m.language()}
+            onValueChange={(next) => {
+              const chosen = LANGUAGES.find((language) => language.value === next);
+              if (!chosen) return;
+              m.setHover(null);
+              m.setLanguage(chosen.value);
+            }}
+          >
+            <Each of={LANGUAGES}>
+              {(item) => (
+                <MenuRadioItem value={item().value} closeOnSelect>
+                  {item().label}
+                </MenuRadioItem>
+              )}
+            </Each>
+          </MenuRadioGroup>
         </MenuContent>
       </Menu>
       <View style={{ flex: 1 }} />
@@ -665,23 +669,23 @@ function EditorToolbar() {
           accessibilityLabel="Editor options"
         />
         <MenuContent align="end" sideOffset={4} collisionPadding={8} minWidth={256}>
-          <MenuCheckboxItem
-            checked={m.softWrap()}
-            closeOnSelect={false}
-            onSelect={() => m.setSoftWrap(!m.softWrap())}
-          >
+          <MenuCheckboxItem checked={m.softWrap()} onCheckedChange={(next) => m.setSoftWrap(next)}>
             Soft wrap
           </MenuCheckboxItem>
           <MenuCheckboxItem
             checked={m.lineNumbers()}
-            closeOnSelect={false}
-            onSelect={() => m.setLineNumbers(!m.lineNumbers())}
+            onCheckedChange={(next) => m.setLineNumbers(next)}
           >
             Line numbers
           </MenuCheckboxItem>
-          <MenuItem checked={m.problemsShown()} onSelect={() => m.area()?.toggleDock("bottom")}>
+          {/* A command that also shows as on: it closes the menu, as the plain rows do. */}
+          <MenuCheckboxItem
+            checked={m.problemsShown()}
+            closeOnSelect
+            onSelect={() => m.area()?.toggleDock("bottom")}
+          >
             Problems
-          </MenuItem>
+          </MenuCheckboxItem>
           <MenuItem onSelect={m.openFind}>
             Find and Replace
             <MenuShortcut>{keymap.label("mod+f")}</MenuShortcut>

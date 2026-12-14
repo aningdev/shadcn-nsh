@@ -6,6 +6,7 @@ import { mount, signal, Text, View } from "nsh";
 
 import {
   ContextMenu,
+  ContextMenuCheckboxItem,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuSeparator,
@@ -68,16 +69,15 @@ function App() {
             </View>
           </ContextMenuTrigger>
           <ContextMenuContent collisionPadding={8}>
-            <ContextMenuItem
+            <ContextMenuCheckboxItem
               checked={pinned()}
-              closeOnSelect={false}
-              onSelect={() => {
-                pinned.set(!pinned());
-                last.set(pinned() ? "Pinned" : "Unpinned");
+              onCheckedChange={(next) => {
+                pinned.set(next);
+                last.set(next ? "Pinned" : "Unpinned");
               }}
             >
               {pinned() ? "Pinned" : "Pin"}
-            </ContextMenuItem>
+            </ContextMenuCheckboxItem>
             <ContextMenuItem inset onSelect={() => last.set("Cut")}>
               Cut
             </ContextMenuItem>

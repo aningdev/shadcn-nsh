@@ -54,6 +54,7 @@ import {
   ContextMenu,
   ContextMenuContent,
   type ContextMenuOpenChangeReason,
+  ContextMenuRadioGroup,
   ContextMenuTrigger,
 } from "@/packages/ui/context-menu";
 import { Kbd } from "@/packages/ui/kbd";
@@ -64,6 +65,7 @@ import {
   MenuContent,
   MenuItem,
   MenuLabel,
+  MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
   MenuShortcut,
@@ -78,7 +80,7 @@ import { setAppearance } from "../theme";
 import {
   Chip,
   Choices,
-  createToaster,
+  createToastHost,
   pointer,
   placementWords,
   SceneCard,
@@ -154,7 +156,7 @@ const itemLabel = (o?: { destructive?: boolean }): TextStyle => ({
   color: o?.destructive ? colors.destructive : colors.foreground,
 });
 
-/** A row with an icon, a label and a note. A checkable row is `MarkItem`. */
+/** A row with an icon, a label and a note. A checkable row is `MarkItem`, a radio row `ChoiceItem`. */
 function Item(props: {
   label: string;
   icon?: IconNode;
@@ -184,44 +186,34 @@ function Item(props: {
   );
 }
 
-/** A check (a setting) or a dot (one choice). `keepOpen` leaves the menu up. */
+/** A check (a setting): `keepOpen` leaves the menu up so several settings can be flipped. */
 function MarkItem(props: {
   label: string;
   checked: boolean;
-  radio?: boolean;
   keepOpen?: boolean;
   shortcut?: string;
-  onSelect?: () => void;
+  onCheckedChange?: (checked: boolean) => void;
 }) {
-  const body = (
-    <>
+  return (
+    <MenuCheckboxItem
+      checked={props.checked}
+      closeOnSelect={!props.keepOpen}
+      onCheckedChange={props.onCheckedChange}
+    >
       <Text style={itemLabel()}>{props.label}</Text>
       <If when={props.shortcut}>
         <MenuShortcut>{props.shortcut}</MenuShortcut>
       </If>
-    </>
+    </MenuCheckboxItem>
   );
+}
+
+/** One choice of the `MenuRadioGroup` around it: the group says which one is on. */
+function ChoiceItem(props: { label: string; value: string; keepOpen?: boolean }) {
   return (
-    <If
-      when={props.radio}
-      else={
-        <MenuCheckboxItem
-          checked={props.checked}
-          closeOnSelect={!props.keepOpen}
-          onSelect={props.onSelect}
-        >
-          {body}
-        </MenuCheckboxItem>
-      }
-    >
-      <MenuRadioItem
-        checked={props.checked}
-        closeOnSelect={!props.keepOpen}
-        onSelect={props.onSelect}
-      >
-        {body}
-      </MenuRadioItem>
-    </If>
+    <MenuRadioItem value={props.value} closeOnSelect={!props.keepOpen}>
+      <Text style={itemLabel()}>{props.label}</Text>
+    </MenuRadioItem>
   );
 }
 
@@ -383,7 +375,7 @@ export function MenuDemo() {
       else if (shown() === menu) shown.set(null);
       log(`${menu} ${open ? "opened" : "closed"} · ${details.reason}`);
     };
-  const { toast, updateToast, Toaster } = createToaster();
+  const { toast, updateToast, Toaster } = createToastHost();
 
   return (
     <DemoPage title="Menu">
@@ -551,39 +543,38 @@ function MenuBar(props: {
               checked={sidebar()}
               keepOpen
               shortcut={key("mod+alt+b")}
-              onSelect={() => arrange(() => sidebar.set(!sidebar()))}
+              onCheckedChange={(next) => arrange(() => sidebar.set(next))}
             />
             <MarkItem
               label="Show minimap"
               checked={minimap()}
               keepOpen
-              onSelect={() => arrange(() => minimap.set(!minimap()))}
+              onCheckedChange={(next) => arrange(() => minimap.set(next))}
             />
             <MenuSeparator />
             <MenuLabel>Sort by</MenuLabel>
-            <Each of={SORTS}>
-              {(by) => (
-                <MarkItem
-                  label={by()}
-                  radio
-                  checked={sort() === by()}
-                  onSelect={() => arrange(() => sort.set(by()))}
-                />
-              )}
-            </Each>
+            <MenuRadioGroup
+              value={sort()}
+              onValueChange={(next) => {
+                const by = SORTS.find((sortBy) => sortBy === next);
+                if (by) arrange(() => sort.set(by));
+              }}
+            >
+              <Each of={SORTS}>{(by) => <ChoiceItem label={by()} value={by()} />}</Each>
+            </MenuRadioGroup>
             <MenuSeparator />
             <SubmenuOf label="Zoom" icon={Maximize2}>
-              <Each of={ZOOMS}>
-                {(size) => (
-                  <MarkItem
-                    label={size()}
-                    radio
-                    checked={zoom() === size()}
-                    keepOpen
-                    onSelect={() => arrange(() => zoom.set(size()))}
-                  />
-                )}
-              </Each>
+              <MenuRadioGroup
+                value={zoom()}
+                onValueChange={(next) => {
+                  const size = ZOOMS.find((zoomSize) => zoomSize === next);
+                  if (size) arrange(() => zoom.set(size));
+                }}
+              >
+                <Each of={ZOOMS}>
+                  {(size) => <ChoiceItem label={size()} value={size()} keepOpen />}
+                </Each>
+              </MenuRadioGroup>
             </SubmenuOf>
           </MenuContent>
         </Menu>
@@ -620,7 +611,7 @@ function Rows(props: {
       <MarkItem
         label="Starred"
         checked={file().starred}
-        onSelect={() => update(file().id, (row) => ({ ...row, starred: !row.starred }))}
+        onCheckedChange={(next) => update(file().id, (row) => ({ ...row, starred: next }))}
       />
       <Item
         label="Duplicate"
@@ -803,16 +794,11 @@ function LongList(props: {
           <Chip label={zone()} icon={terminal ? undefined : Search} open={isOpen("Time zone")} />
         </MenuTrigger>
         <MenuContent sideOffset={4} collisionPadding={8}>
-          <Each of={ZONES}>
-            {(zoneName) => (
-              <MarkItem
-                label={zoneName()}
-                radio
-                checked={zone() === zoneName()}
-                onSelect={() => zone.set(zoneName())}
-              />
-            )}
-          </Each>
+          <MenuRadioGroup value={zone()} onValueChange={(next) => zone.set(next)}>
+            <Each of={ZONES}>
+              {(zoneName) => <ChoiceItem label={zoneName()} value={zoneName()} />}
+            </Each>
+          </MenuRadioGroup>
         </MenuContent>
       </Menu>
     </SceneCard>
@@ -1026,21 +1012,16 @@ function SystemMenu(props: {
           ]}
           onSelect={(id) => choose(id)}
         >
-          <MarkItem label="Starred" checked={starred()} onSelect={() => choose("star")} />
+          <MarkItem label="Starred" checked={starred()} onCheckedChange={() => choose("star")} />
           <Item label="Share" icon={Share2} onSelect={() => choose("share")} />
           <SubmenuOf label="Move to" icon={FolderInput}>
-            <MarkItem
-              label="Documents"
-              radio
-              checked={folder() === "Documents"}
-              onSelect={() => choose("move:Documents")}
-            />
-            <MarkItem
-              label="Archive"
-              radio
-              checked={folder() === "Archive"}
-              onSelect={() => choose("move:Archive")}
-            />
+            <ContextMenuRadioGroup
+              value={folder()}
+              onValueChange={(next) => choose(`move:${next}`)}
+            >
+              <ChoiceItem label="Documents" value="Documents" />
+              <ChoiceItem label="Archive" value="Archive" />
+            </ContextMenuRadioGroup>
           </SubmenuOf>
           <MenuSeparator />
           <Item label="Delete" icon={Trash2} danger onSelect={() => choose("delete")} />

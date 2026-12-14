@@ -10,6 +10,7 @@ import {
 } from "nsh/base";
 
 import { joinClass } from "./lib/look";
+import { MenuActionContext } from "./lib/menu-action";
 import { type PopupPositioning } from "./lib/popup";
 import {
   createOpenState,
@@ -55,6 +56,8 @@ export type ContextMenuContentProps = Omit<
     /** A row the user chose, from the `items` it was given: its id; `details` says how
      * (`reason: "none"`: `nsh/base` carries no reason for a choice). */
     onSelect?: (id: string, details: ChangeDetails) => void;
+    /** A row the user pressed, reported by the `value` it carries: one handler for the menu of rows. */
+    onAction?: (value: string, details: ChangeDetails) => void;
     children?: JSX.Element;
   };
 
@@ -142,6 +145,7 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
     "sideOffset",
     "collisionPadding",
     "onSelect",
+    "onAction",
   ]);
   const chrome = menuPopup();
   return (
@@ -157,7 +161,7 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}
       onCancel={ctx.onCancel}
-      popupClass={props.class}
+      popupClass={joinClass(props.popupClass, props.class)}
       popupStyle={[chrome.popupStyle, props.popupStyle ?? null]}
       backdropStyle={[chrome.backdropStyle, props.backdropStyle ?? null]}
       popupStartingStyle={
@@ -166,7 +170,12 @@ export function ContextMenuContent(props: ContextMenuContentProps) {
           : chrome.popupStartingStyle
       }
     >
-      {props.children}
+      <MenuActionContext.Provider
+        // Read where a row is pressed, not where the menu was written.
+        value={(value, details) => props.onAction?.(value, details)}
+      >
+        {props.children}
+      </MenuActionContext.Provider>
     </BaseContextMenu>
   );
 }
@@ -180,6 +189,7 @@ export {
   MenuGroup as ContextMenuGroup,
   MenuItem as ContextMenuItem,
   MenuLabel as ContextMenuLabel,
+  MenuRadioGroup as ContextMenuRadioGroup,
   MenuRadioItem as ContextMenuRadioItem,
   MenuSeparator as ContextMenuSeparator,
   MenuShortcut as ContextMenuShortcut,
@@ -190,6 +200,7 @@ export {
   type MenuGroupProps as ContextMenuGroupProps,
   type MenuItemProps as ContextMenuItemProps,
   type MenuLabelProps as ContextMenuLabelProps,
+  type MenuRadioGroupProps as ContextMenuRadioGroupProps,
   type MenuRadioItemProps as ContextMenuRadioItemProps,
   type MenuSeparatorProps as ContextMenuSeparatorProps,
   type MenuShortcutProps as ContextMenuShortcutProps,

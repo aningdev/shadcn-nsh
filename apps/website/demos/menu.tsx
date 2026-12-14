@@ -9,6 +9,7 @@ import { mount, platform, signal, Text, View } from "nsh";
 import { Icon } from "@/packages/ui";
 import {
   ContextMenu,
+  ContextMenuCheckboxItem,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuSeparator,
@@ -22,6 +23,7 @@ import {
   MenuItem,
   menuItemGlyph,
   MenuLabel,
+  MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
   MenuSub,
@@ -123,35 +125,25 @@ function App() {
             <MenuTrigger>View ▾</MenuTrigger>
             <MenuContent collisionPadding={8}>
               {/* Settings keep the menu open: each shows its new value at once. */}
-              <MenuCheckboxItem
-                checked={sidebar()}
-                closeOnSelect={false}
-                onSelect={() => sidebar.set(!sidebar())}
-              >
+              <MenuCheckboxItem checked={sidebar()} onCheckedChange={(next) => sidebar.set(next)}>
                 Show sidebar
               </MenuCheckboxItem>
-              <MenuCheckboxItem
-                checked={minimap()}
-                closeOnSelect={false}
-                onSelect={() => minimap.set(!minimap())}
-              >
+              <MenuCheckboxItem checked={minimap()} onCheckedChange={(next) => minimap.set(next)}>
                 Show minimap
               </MenuCheckboxItem>
-              <MenuCheckboxItem
-                checked={hidden()}
-                closeOnSelect={false}
-                onSelect={() => hidden.set(!hidden())}
-              >
+              <MenuCheckboxItem checked={hidden()} onCheckedChange={(next) => hidden.set(next)}>
                 Show hidden files
               </MenuCheckboxItem>
               <MenuSeparator />
               <MenuLabel>Sort by</MenuLabel>
               {/* One choice of a group: choosing closes the menu. */}
-              {SORTS.map((by) => (
-                <MenuRadioItem checked={sort() === by} onSelect={() => sort.set(by)}>
-                  {by}
-                </MenuRadioItem>
-              ))}
+              <MenuRadioGroup value={sort()} onValueChange={(next) => sort.set(next)}>
+                {SORTS.map((by) => (
+                  <MenuRadioItem value={by} closeOnSelect>
+                    {by}
+                  </MenuRadioItem>
+                ))}
+              </MenuRadioGroup>
             </MenuContent>
           </Menu>
 
@@ -191,13 +183,12 @@ function App() {
             </View>
           </ContextMenuTrigger>
           <ContextMenuContent collisionPadding={8}>
-            <ContextMenuItem
+            <ContextMenuCheckboxItem
               checked={pinned()}
-              closeOnSelect={false}
-              onSelect={() => pinned.set(!pinned())}
+              onCheckedChange={(next) => pinned.set(next)}
             >
               Pinned
-            </ContextMenuItem>
+            </ContextMenuCheckboxItem>
             <ContextMenuItem inset onSelect={() => choose("Copy")}>
               Copy
             </ContextMenuItem>

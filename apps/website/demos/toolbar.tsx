@@ -13,6 +13,7 @@ import {
   MenuContent,
   MenuItem,
   MenuLabel,
+  MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
   MenuTrigger,
@@ -313,14 +314,19 @@ function App() {
               <MenuContent>
                 <MenuLabel>Turn into</MenuLabel>
                 <MenuSeparator />
-                {blocks.map((b) => (
-                  <MenuRadioItem
-                    checked={doc().block === b.value}
-                    onSelect={() => commit({ block: b.value }, `Block: ${b.value}`)}
-                  >
-                    {b.value}
-                  </MenuRadioItem>
-                ))}
+                <MenuRadioGroup
+                  value={doc().block}
+                  onValueChange={(next) => {
+                    const block = blocks.find((b) => b.value === next);
+                    if (block) commit({ block: block.value }, `Block: ${block.value}`);
+                  }}
+                >
+                  {blocks.map((b) => (
+                    <MenuRadioItem value={b.value} closeOnSelect>
+                      {b.value}
+                    </MenuRadioItem>
+                  ))}
+                </MenuRadioGroup>
               </MenuContent>
             </Menu>
             <ToolbarSeparator />
@@ -459,14 +465,19 @@ function App() {
                   <MenuContent>
                     <MenuLabel>Turn into</MenuLabel>
                     <MenuSeparator />
-                    {blocks.map((b) => (
-                      <MenuRadioItem
-                        checked={doc().block === b.value}
-                        onSelect={() => commit({ block: b.value }, `Block: ${b.value}`)}
-                      >
-                        {b.value}
-                      </MenuRadioItem>
-                    ))}
+                    <MenuRadioGroup
+                      value={doc().block}
+                      onValueChange={(next) => {
+                        const block = blocks.find((b) => b.value === next);
+                        if (block) commit({ block: block.value }, `Block: ${block.value}`);
+                      }}
+                    >
+                      {blocks.map((b) => (
+                        <MenuRadioItem value={b.value} closeOnSelect>
+                          {b.value}
+                        </MenuRadioItem>
+                      ))}
+                    </MenuRadioGroup>
                   </MenuContent>
                 </Menu>
               </ToolbarItem>
@@ -491,14 +502,15 @@ function App() {
                       menu={
                         <MenuCheckboxItem
                           checked={marked(m.id)}
-                          onSelect={() =>
+                          closeOnSelect
+                          onCheckedChange={(next) =>
                             commit(
                               {
-                                marks: marked(m.id)
-                                  ? doc().marks.filter((x) => x !== m.id)
-                                  : [...doc().marks, m.id],
+                                marks: next
+                                  ? [...doc().marks, m.id]
+                                  : doc().marks.filter((x) => x !== m.id),
                               },
-                              `${m.label}: ${marked(m.id) ? "off" : "on"}`,
+                              `${m.label}: ${next ? "on" : "off"}`,
                             )
                           }
                         >
@@ -527,7 +539,9 @@ function App() {
                     <ToolbarItem
                       menu={
                         <MenuRadioItem
+                          value={a.id}
                           checked={doc().align === a.id}
+                          closeOnSelect
                           onSelect={() => commit({ align: a.id }, a.label)}
                         >
                           {a.label}

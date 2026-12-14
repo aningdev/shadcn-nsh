@@ -204,10 +204,16 @@ import type {
   InputGroupTextareaProps,
   InputProps,
   LinkProps,
+  MenuAnchorProps,
   MenuButtonProps,
+  MenuCheckboxItemProps,
   MenuContentProps,
+  MenuGroupProps,
   MenuItemProps,
+  MenuRadioGroupProps,
+  MenuRadioItemProps,
   MenuSeparatorProps,
+  MenuShortcutProps,
   MenuSubContentProps,
   MenuTriggerProps,
   NavPageProps,
@@ -475,8 +481,56 @@ type _menuContent = Assert<
     | "trigger"
   >
 >;
-/** `MenuItemProps`. */
-type _menuItem = Assert<KeepsBase<BaseMenuItemProps, MenuItemProps, "onSelect">>;
+/** `MenuItemProps` — a row's look is settled here; a check mark belongs to the parts that check. */
+type _menuItem = Assert<
+  KeepsBase<
+    BaseMenuItemProps,
+    MenuItemProps,
+    | "onSelect"
+    | "checked"
+    | "checkedStyle"
+    | "role"
+    | "indicator"
+    | "indicatorClass"
+    | "indicatorStyle"
+  >
+>;
+/** `MenuCheckboxItemProps` — the value is the part's own, and it draws the mark. */
+type _menuCheckboxItem = Assert<
+  KeepsBase<
+    BaseMenuItemProps,
+    MenuCheckboxItemProps,
+    | "onSelect"
+    | "checked"
+    | "checkedStyle"
+    | "role"
+    | "indicator"
+    | "indicatorClass"
+    | "indicatorStyle"
+  >
+>;
+/** `MenuRadioItemProps` — a radio is "on" at `value`, and its group owns which one is checked. */
+type _menuRadioItem = Assert<
+  KeepsBase<
+    BaseMenuItemProps,
+    MenuRadioItemProps,
+    | "onSelect"
+    | "checked"
+    | "checkedStyle"
+    | "role"
+    | "indicator"
+    | "indicatorClass"
+    | "indicatorStyle"
+  >
+>;
+/** `MenuRadioGroupProps` takes the three props every part does. */
+type _menuRadioGroup = Assert<TakesViewProps<MenuRadioGroupProps>>;
+/** `MenuGroupProps` takes the three props every part does. */
+type _menuGroup = Assert<TakesViewProps<MenuGroupProps>>;
+/** `MenuShortcutProps` takes the three props every part does. */
+type _menuShortcut = Assert<TakesViewProps<MenuShortcutProps>>;
+/** `MenuAnchorProps` is a point and nothing else: the view it places has nothing to style, name or find. */
+type _menuAnchor = Assert<[keyof MenuAnchorProps] extends ["x" | "y"] ? true : false>;
 /** `MenuButtonProps` — `onSelect` reports the id, not the event. */
 type _menuButton = Assert<KeepsBase<BaseMenuButtonProps, MenuButtonProps, "onSelect">>;
 /** `MenuSeparatorProps`. */
@@ -918,6 +972,12 @@ export type {
   _menuButton,
   _menuContent,
   _menuItem,
+  _menuCheckboxItem,
+  _menuRadioItem,
+  _menuRadioGroup,
+  _menuGroup,
+  _menuShortcut,
+  _menuAnchor,
   _menuSeparator,
   _menuSubContent,
   _numberInput,

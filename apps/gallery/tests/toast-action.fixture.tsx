@@ -25,6 +25,7 @@ function App() {
 mount(App);
 toast("Draft deleted", {
   duration: Infinity,
-  action: { label: "Undo", onClick: () => push("undone") },
-  onDismiss: (reason) => push(`dismissed:${reason}`),
+  action: { label: "Undo", onPress: () => push("undone") },
+  onDismiss: (details) =>
+    push(`dismissed:${details.reason}${details.actionLabel ? `:${details.actionLabel}` : ""}`),
 });

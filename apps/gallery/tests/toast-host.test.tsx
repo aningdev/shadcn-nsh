@@ -9,7 +9,7 @@ test("toast raises, updates and dismisses", async () => {
   await app.waitFor("text:Updated");
   expect(app.texts()).toContain("status=updated");
   await app.press("Dismiss");
-  await app.waitFor("text:status=dismissed null");
+  await app.waitFor("text:status=dismissed imperative");
   expect(app.texts().some((line) => line === "Updated")).toBe(false);
 });
 
@@ -18,7 +18,7 @@ test("an action dismisses with its label, and update misses an unknown id", asyn
   await app.press("With undo");
   await app.waitFor("text:Gone");
   await app.press("Undo");
-  await app.waitFor("text:status=dismissed Undo");
+  await app.waitFor("text:status=dismissed action Undo");
   await app.press("Missing");
   await app.waitFor("text:status=no");
 });
