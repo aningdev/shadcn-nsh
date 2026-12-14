@@ -1213,6 +1213,16 @@ ui.imageViewer.label:
   fr: Image
   es: Imagen
 
+ui.input.clear:
+  en: Clear
+  zh: 清除
+  zh-Hant: 清除
+  ja: 消去
+  ko: 지우기
+  de: Leeren
+  fr: Effacer
+  es: Borrar
+
 ui.messageScroller.toEnd:
   en: Scroll to end
   zh: 滚动到末尾
@@ -1313,25 +1323,15 @@ ui.sheet.grabber:
   fr: Redimensionner la feuille
   es: Cambiar el tamaño de la hoja
 
-ui.splitView.hideSidebar:
-  en: Hide the sidebar
-  zh: 隐藏侧边栏
-  zh-Hant: 隱藏側邊欄
-  ja: サイドバーを隠す
-  ko: 사이드바 가리기
-  de: Seitenleiste ausblenden
-  fr: Masquer la barre latérale
-  es: Ocultar la barra lateral
-
-ui.splitView.showSidebar:
-  en: Show the sidebar
-  zh: 显示侧边栏
-  zh-Hant: 顯示側邊欄
-  ja: サイドバーを表示
-  ko: 사이드바 보기
-  de: Seitenleiste einblenden
-  fr: Afficher la barre latérale
-  es: Mostrar la barra lateral
+ui.splitView.sidebar:
+  en: Sidebar
+  zh: 侧边栏
+  zh-Hant: 側邊欄
+  ja: サイドバー
+  ko: 사이드바
+  de: Seitenleiste
+  fr: Barre latérale
+  es: Barra lateral
 
 ui.titleBar.close:
   en: Close

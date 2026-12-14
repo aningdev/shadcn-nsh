@@ -144,7 +144,7 @@ const detent = signal<"medium" | "large">("medium");
     <SheetFooter style={{ flexDirection: "row", alignItems: "center" }}>
       <Input
         value={comment()}
-        onChange={({ value }) => comment.set(value)}
+        onValueChange={(value) => comment.set(value)}
         placeholder="Add a comment"
         returnKeyType="send"
         onSubmit={send}

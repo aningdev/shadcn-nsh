@@ -306,7 +306,6 @@ export function SplitViewDemo() {
   effect(() => {
     if (narrow() && visibility() === "automatic") visibility.set("doubleColumn");
   });
-  const sidebarShown = () => ["automatic", "all"].includes(visibility());
   const openMailbox = (id: string) => {
     mailbox.set(id);
     selected.set(messagesIn(id)[0]?.id ?? -1);
@@ -347,13 +346,7 @@ export function SplitViewDemo() {
       />
     ) : undefined;
   const sidebarToggle = () =>
-    !ios && !compact() ? (
-      <SplitViewTrigger
-        columnVisibility={visibility()}
-        onColumnVisibilityChange={(columnVisibility) => visibility.set(columnVisibility)}
-        accessibilityLabel={sidebarShown() ? "Hide the mailboxes" : "Show the mailboxes"}
-      />
-    ) : undefined;
+    !ios && !compact() ? <SplitViewTrigger accessibilityLabel="Mailboxes" /> : undefined;
   return (
     <View style={{ flex: 1 }} onLayout={({ bounds }) => room.set(bounds.size.width)}>
       <SplitView
@@ -547,7 +540,7 @@ export function SplitViewDemo() {
                     <Input
                       multiline
                       value={draft()}
-                      onChange={({ value }) => draft.set(value)}
+                      onValueChange={(value) => draft.set(value)}
                       placeholder="Write a reply"
                       accessibilityLabel="Reply text"
                       style={{ flex: 1, minHeight: 120, padding: 12, fontSize: density.body }}

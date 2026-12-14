@@ -436,7 +436,7 @@ function Chat() {
         <View style={{ flex: 1 }}>
           <Input
             value={draft()}
-            onChange={({ value }) => draft.set(value)}
+            onValueChange={(value) => draft.set(value)}
             onSubmit={send}
             submitBehavior="submit"
             placeholder="Message"

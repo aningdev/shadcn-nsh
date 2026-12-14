@@ -4,7 +4,18 @@
 
 ### Breaking
 
+- **A `SplitViewTrigger` takes no columns.** `columnVisibility`, `onColumnVisibilityChange` and
+  `onPress` are gone — a type error now, not a silent no-op: the button reads and writes the split
+  around it, and the change comes back through the split's `onColumnVisibilityChange`. The locale
+  keys `ui.splitView.hideSidebar` and `ui.splitView.showSidebar` become one `ui.splitView.sidebar`.
+
+- **`AccordionTrigger` has no `disabled` of its own.** A row that cannot open is
+  `<AccordionItem disabled>`; the trigger keeps the item's expanded state, takes no presses, and
+  still wears the look's fade. An app that put `disabled` on the trigger moves it to the item.
+
 - **`ToolbarButton` is `ToolbarItem`.** The part was never a button: it wraps any tool — a `Button`, a `Toggle`, a `Link`, a menu or popover trigger — so a bar can measure it and fold it into `ToolbarOverflow`. `ToolbarItem` says that, and the name no longer reads as a button that joins a toolbar, which is what UI SDK's `ToolbarButton` is. `ToolbarButtonProps` is `ToolbarItemProps`. No alias is kept: write `ToolbarItem` and `ToolbarItemProps`.
+
+- **An `Input` reports through `onValueChange`, and its clear is a part.** `Input`, `InputGroupInput` and `InputGroupTextarea` take `value` / `defaultValue` with `onValueChange(value, details)` and no longer take `onChange` (a type error now, not a silent no-op): typing reports `reason: "none"`, since `nsh/base` commits it. `InputClear` is the clear button, in an `InputGroupAddon`: it shows while the group's control has text, and a press empties it with `reason: "clearPress"` and puts the keys back in the control. While a group holds one, Escape in a filled control clears it once with `reason: "escapeKey"`; a group without one leaves Escape to the app. The app no longer draws the clear button or writes its `"Clear"` label itself.
 
 - **A `Button` acts once; a button that stays chosen is a `Toggle`.** `Button`, `IconButton` and `RoundButton` no longer take `selected` or `selectedStyle` (a type error now, not a silent no-op), and the look lost everything that followed it: the filled face, the `selected:` ink classes, the chosen glyph tint, `buttonStyles.selectedStyle` / `iconButtonStyles.selectedStyle`, and `buttonMaterial`'s `selected` argument. A press that keeps a mode on — pin, star, bold, link, a panel shown — is a `Toggle` with `pressed` and `onPressedChange`: `icon` for an icon-only one, `variant="outline"` where it sat on a secondary face, and `ToggleGroup` (`inset={false}` inside a `Toolbar`) for one of many, as a sheet's side or a price is. A button that opens a popup keeps telling screen readers with `expanded`; one that reports transient feedback ("Copied") swaps its icon or label. The theme loses `feedback.selected` too — `selectedFaceOpacity` and `selectedDestructiveTint` with it, and the two `feedback.selected.*` rows of `docs/theme-values.md` — since no look is chosen any more: a toggle's on fill is `control("button").pressed`.
 - **`media` and `on-media` are constants, not theme tokens.** `MEDIA_GROUND` (`oklch(0.1869 0.0151 266.766)`) and `MEDIA_INK` (`oklch(1 0 0)`) replace the theme's `media` / `on-media` values. `theme.json` no longer carries either key, and neither has a Tailwind class: `colors.media` / `colors.onMedia` are gone, and components and apps read `MEDIA_GROUND` / `MEDIA_INK` from `@shadcn-nsh/theme`. `Plot`'s labels over a dark cell now take the page's own ink — `data-dark:text-background` in light, `dark:data-dark:text-foreground` in dark — instead of `text-on-media`. A theme that still states `media` or `on-media` in `tokens.fixed` ignores the line; delete it.
@@ -15,6 +26,24 @@
 ### Added
 
 - **An app template to start from.** `templates/app` is a whole app laid out the way a TSX and shadcn/ui developer expects — `routes/` with a typed route table, `features/`, `components/ui` (the copied components), `components/layout`, `lib/` and `locales/` — that runs on macOS, Windows, Linux, iOS, Android and the web from one source. A desktop window or a wide screen shows a sidebar beside the page, each column's header being the window's title bar; a phone shows the system tab bar (`nsh/mobile`) with a stack per tab, and a phone-sized browser a tab bar the app draws. It starts in the platform's own theme (`init --theme native`), keeps the theme, appearance and language the user picks, and ships three screens (home, an inbox list with its detail, settings) and their tests. In this repository `bun run dev:template` installs the components into it and runs it, and `bun run test:template` runs its tests.
+- **A `FieldSet` is named by its `FieldLegend`.** The set takes the legend's text as its accessible name — `role="group"` with that label — so a screen reader says what the fields are for; an app's own `accessibilityLabel` stands instead, as a control's own label does in a `Field`.
+- **`SplitView`, `Accordion` and `Pagination` keep their own value.** `defaultColumnVisibility`,
+  `defaultValue` and `defaultPage` start the part when the app passes no `columnVisibility`, `value`
+  or `page`; the change still comes back through the same callback. A `SplitViewTrigger` reads the
+  split it sits in rather than taking the columns as props, so it works uncontrolled too.
+
+- **`SplitViewTrigger` is a `Toggle`.** It wears the theme's toggle and takes every `Toggle` prop
+  but the ones it owns; `pressed` is whether the sidebar shows. It costs a press of its own rather
+  than a hand-made button: a press turns `"all"` into `"detailOnly"` in two columns and
+  `"doubleColumn"` in three, and any of them back to `"all"`. Its `accessibilityLabel` defaults to
+  "Sidebar", and it takes a `tooltip`. The press commits here, so `onColumnVisibilityChange` gets
+  `details.reason: "triggerPress"` and `details.cancel()` keeps the old columns.
+
+- **A `Collapsible`'s content may be written before its trigger.** The trigger lands in the row
+  either way, so an app that puts the content first still gets the row above it. Its press reports
+  `details.reason: "triggerPress"`, and `details.cancel()` keeps the panel as it was.
+
+- **`shadcn-nsh create` starts an app from the template.** `npx shadcn-nsh@latest create my-app` runs `nsh init`, installs the native theme, copies the app template (`template-app`, a new `registry:template` item) with the components it uses, and gives the app the template's window settings while keeping the name and id `nsh init` chose. `--name` sets the display name, `--template` picks another template the registry lists, and the directory must be new or empty. `add template-app` refuses and points at `create`, and `add --all` leaves templates out. A registry item can now import another item's file through `@/` (the app's root), and `registry:build` checks that import like a relative one.
 
 - **`shadcn-nsh create` starts an app from the template.** `npx shadcn-nsh@latest create my-app` runs `nsh init`, installs the native theme, copies the app template (`template-app`, a new `registry:template` item) with the components it uses, and gives the app the template's window settings while keeping the name and id `nsh init` chose. `--name` sets the display name, `--template` picks another template the registry lists, and the directory must be new or empty. `add template-app` refuses and points at `create`, and `add --all` leaves templates out. A registry item can now import another item's file through `@/` (the app's root), and `registry:build` checks that import like a relative one.
 

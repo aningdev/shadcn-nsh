@@ -103,17 +103,17 @@ function App() {
           id="first"
           testID="first"
           value={first()}
-          onChange={(event) => first.set(event.value)}
+          onValueChange={(value) => first.set(value)}
         />
         <Input
           id="second"
           testID="second"
           value={second()}
-          onChange={(event) => second.set(event.value)}
+          onValueChange={(value) => second.set(value)}
         />
       </Field>
 
-      <Input id="name" testID="name" value={name()} onChange={(event) => name.set(event.value)} />
+      <Input id="name" testID="name" value={name()} onValueChange={(value) => name.set(value)} />
       <Label testID="name-label" htmlFor="name">
         Your name label
       </Label>

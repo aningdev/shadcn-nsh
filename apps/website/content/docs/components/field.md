@@ -52,8 +52,10 @@ import {
 ```
 
 `FieldSet` holds a legend and the fields under it, `FieldGroup` the fields themselves, 16 points
-apart, and `Field` one label and its control. A control that carries its own label — a `Checkbox` or
-a `Switch` with children — needs no `Field`.
+apart, and `Field` one label and its control. The set takes the legend's text as its accessible
+name, so a screen reader says what the group is for; an `accessibilityLabel` of the app's own
+stands instead. A control that carries its own label — a `Checkbox` or a `Switch` with children —
+needs no `Field`.
 
 ## Composition
 
@@ -146,7 +148,7 @@ FieldSet
 ```tsx
 <Field invalid={!valid()}>
   <FieldLabel>Email</FieldLabel>
-  <Input value={email()} onChange={({ value }) => email.set(value)} />
+  <Input value={email()} onValueChange={(value) => email.set(value)} />
   <FieldError errors={[{ message: "Enter one address like name@example.com." }]} />
 </Field>
 ```

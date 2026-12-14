@@ -16,23 +16,33 @@ test("a string child is the label, in the room the chevron leaves", async () => 
   await app.waitFor("text:Plain body");
 });
 
-test("a disabled trigger takes no press and opens nothing", async () => {
+test("a disabled item's trigger keeps its expanded state and takes no press", async () => {
   const app = await open("./accordion.fixture.tsx", { platform: "macos", reducedMotion: true });
   expect(app.enabled("text:Broken row")).toBe(false);
+  // The item's own button: a toggle that says it is closed, not a plain row of its own.
+  const trigger = app.accessibility("id:broken-trigger");
+  expect(trigger?.expanded).toBe(false);
+  expect(trigger?.disabled).toBe(true);
   await app.press("text:Broken row").catch(() => {});
   await app.wait(50);
   expect(app.shows("text:Broken body")).toBe(false);
 });
 
-test("a disabled trigger keeps the app's other props", async () => {
+test("a disabled item's trigger keeps the app's other props", async () => {
   const app = await open("./accordion.fixture.tsx", { platform: "macos", reducedMotion: true });
   expect(app.layout("id:broken-trigger")).not.toBeNull();
 });
 
-test("a disabled item takes no press, as it did before the trigger could be disabled", async () => {
+test("an uncontrolled accordion opens what defaultValue names, and its triggers move it", async () => {
   const app = await open("./accordion.fixture.tsx", { platform: "macos", reducedMotion: true });
-  expect(app.enabled("text:Item off")).toBe(false);
-  await app.press("text:Item off").catch(() => {});
-  await app.wait(50);
-  expect(app.shows("text:Item off body")).toBe(false);
+  await app.waitFor("text:Default body");
+  expect(app.shows("text:Closed body")).toBe(false);
+  await app.press("text:Default row");
+  await app.waitUntil(() => !app.shows("text:Default body"));
+  await app.press("text:Default row");
+  await app.waitFor("text:Default body");
+  await app.press("text:Closed row");
+  await app.waitFor("text:Closed body");
+  // One at a time, as an accordion without `multiple` does.
+  expect(app.shows("text:Default body")).toBe(false);
 });

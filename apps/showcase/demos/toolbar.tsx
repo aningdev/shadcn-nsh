@@ -486,7 +486,7 @@ function Formatting() {
               </Text>
               <Input
                 value={draft()}
-                onChange={({ value }) => draft.set(value)}
+                onValueChange={(value) => draft.set(value)}
                 onSubmit={applyLink}
                 placeholder="https://"
                 keyboardType="url"

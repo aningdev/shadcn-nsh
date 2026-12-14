@@ -51,7 +51,8 @@ InputGroup
 ├── InputGroupTextarea
 └── InputGroupAddon
     ├── InputGroupText
-    └── InputGroupButton
+    ├── InputGroupButton
+    └── InputClear
 ```
 
 ## Examples
@@ -78,7 +79,7 @@ InputGroup
   </InputGroupAddon>
   <InputGroupInput
     value={query()}
-    onChange={({ value }) => query.set(value)}
+    onValueChange={(value) => query.set(value)}
     placeholder="Search plugins"
   />
   <InputGroupAddon align="inline-end">
@@ -99,7 +100,7 @@ InputGroup
   <InputGroupAddon align="block-start">
     <InputGroupText>Release note</InputGroupText>
   </InputGroupAddon>
-  <InputGroupTextarea value={note()} onChange={({ value }) => note.set(value)} />
+  <InputGroupTextarea value={note()} onValueChange={(value) => note.set(value)} />
   <InputGroupAddon align="block-end">
     <InputGroupText>{`${note().length} / 200`}</InputGroupText>
   </InputGroupAddon>
@@ -147,7 +148,7 @@ InputGroup
 <InputGroup>
   <InputGroupTextarea
     value={bio()}
-    onChange={({ value }) => bio.set(value.slice(0, 120))}
+    onValueChange={(value) => bio.set(value.slice(0, 120))}
     placeholder="Write a short bio"
   />
   <InputGroupAddon align="block-end">
@@ -162,7 +163,7 @@ InputGroup
 <InputGroup>
   <InputGroupInput
     value={amount()}
-    onChange={({ value }) => amount.set(value)}
+    onValueChange={(value) => amount.set(value)}
     placeholder="0.00"
   />
   <InputGroupAddon align="inline-end">
@@ -177,7 +178,7 @@ InputGroup
 <InputGroup style={{ borderRadius: 22, padding: 6 }}>
   <InputGroupTextarea
     value={message()}
-    onChange={({ value }) => message.set(value)}
+    onValueChange={(value) => message.set(value)}
     placeholder="Ask anything"
   />
   <InputGroupAddon align="inline-end">
@@ -258,7 +259,7 @@ InputGroup
 
 ```tsx
 <InputGroup>
-  <InputGroupInput value={title()} onChange={({ value }) => title.set(value)} />
+  <InputGroupInput value={title()} onValueChange={(value) => title.set(value)} />
   <InputGroupAddon align="inline-end">
     {saving() ? <Spinner diameter={12} tint={colors.mutedForeground} /> : null}
     <InputGroupText>{saving() ? "Saving…" : "Saved"}</InputGroupText>
@@ -301,22 +302,14 @@ cleanup(() => {
     </InputGroupAddon>
     <InputGroupInput
       value={query()}
-      onChange={({ value }) => search(value)}
+      onValueChange={(value) => search(value)}
       placeholder="Search cities"
       returnKeyType="search"
       autoCapitalize="none"
     />
     <InputGroupAddon align="inline-end">
       {pending() ? <Spinner diameter={14} tint={colors.mutedForeground} /> : null}
-      {query().length > 0 ? (
-        <InputGroupButton
-          size="icon-xs"
-          accessibilityLabel="Clear the search"
-          onPress={() => search("")}
-        >
-          <Icon icon={CircleX} {...buttonGlyph("ghost", { size: "sm" })} />
-        </InputGroupButton>
-      ) : null}
+      <InputClear />
     </InputGroupAddon>
   </InputGroup>
   {/* The panel of matches is the app's, not the group's: Pressable rows, or a List. */}
@@ -326,6 +319,27 @@ cleanup(() => {
     </Each>
   </View>
 </View>;
+```
+
+### Clear
+
+`InputClear` is the clear button: it shows while the control has text, and a press empties the
+control, reports it as the control's `onValueChange` with `reason: "clearPress"`, and puts the keys
+back in the control. While an `InputClear` is in the group, Escape in a filled control clears it
+once too, with `reason: "escapeKey"` — a group without one leaves Escape to the app.
+
+```tsx
+<InputGroup>
+  <InputGroupInput
+    value={query()}
+    onValueChange={(value) => query.set(value)}
+    placeholder="Search…"
+    accessibilityLabel="Search"
+  />
+  <InputGroupAddon align="inline-end">
+    <InputClear />
+  </InputGroupAddon>
+</InputGroup>
 ```
 
 ### Textarea
@@ -343,7 +357,7 @@ cleanup(() => {
   </InputGroupAddon>
   <InputGroupTextarea
     value={code()}
-    onChange={({ value }) => code.set(value)}
+    onValueChange={(value) => code.set(value)}
     style={{ minHeight: 96, fontFamily: font.mono }}
   />
   <InputGroupAddon align="block-end" style={{ justifyContent: "space-between" }}>
@@ -368,7 +382,7 @@ const attaching = signal(false);
 <InputGroup style={{ borderRadius: 22, padding: 6 }}>
   <InputGroupTextarea
     value={message()}
-    onChange={({ value }) => message.set(value)}
+    onValueChange={(value) => message.set(value)}
     onContentSizeChange={({ size }) => grown.set(size.height)}
     style={grown() > 0 ? { height: grownFieldHeight(grown(), 5) } : undefined}
     placeholder="Ask anything"
@@ -481,6 +495,7 @@ own focus edge and ring inside that frame.
 | `InputGroupAddon`    | `align`: `"inline-start" \| "inline-end" \| "block-start" \| "block-end"` (default `"inline-start"`); every `View` prop                                                                    | An icon, a word or a button beside the control |
 | `InputGroupText`     | `children`; every `View` prop                                                                                                                                                              | A word or an icon in the field's type          |
 | `InputGroupButton`   | `size`: `"xs" \| "sm" \| "icon-xs" \| "icon-sm"` (default `"xs"`), `variant`: `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` (default `"ghost"`); every `Button` prop | A button sized for a group                     |
+| `InputClear`         | `accessibilityLabel` (default the words "Clear"); every `InputGroupButton` prop but `size`, `variant`, `icon` and `children`                                                               | Clears the group's control                     |
 | `InputGroupInput`    | every `nsh/base` Input prop, `ref` included                                                                                                                                                | The group's single-line control                |
 | `InputGroupTextarea` | every `nsh/base` Input prop, `ref` included                                                                                                                                                | The group's multiline control                  |
 
@@ -488,9 +503,10 @@ own focus edge and ring inside that frame.
 
 <!-- api:InputGroupInput -->
 
-| Prop       | Type      | Default |
-| ---------- | --------- | ------- |
-| `readOnly` | `boolean` |         |
+| Prop            | Type                                                                 | Default |
+| --------------- | -------------------------------------------------------------------- | ------- |
+| `onValueChange` | `(value: string, details: ChangeDetails<InputChangeReason>) => void` |         |
+| `readOnly`      | `boolean`                                                            |         |
 
 <!-- /api -->
 
@@ -498,9 +514,10 @@ own focus edge and ring inside that frame.
 
 <!-- api:InputGroupTextarea -->
 
-| Prop       | Type      | Default |
-| ---------- | --------- | ------- |
-| `readOnly` | `boolean` |         |
+| Prop            | Type                                                                 | Default |
+| --------------- | -------------------------------------------------------------------- | ------- |
+| `onValueChange` | `(value: string, details: ChangeDetails<InputChangeReason>) => void` |         |
+| `readOnly`      | `boolean`                                                            |         |
 
 <!-- /api -->
 
@@ -555,7 +572,21 @@ start addon sits on the right and the text is typed from the right.
 `InputGroupText` draws a string in the field's type and anything else — an icon — as given.
 `InputGroupInput` and `InputGroupTextarea` take every `nsh/base` Input prop, `ref` included — the
 ref is the control's, not the group's — with the `readonly` prop written `readOnly`;
-`InputGroupTextarea` is the multiline one, without a frame of its own. A control of the app's own is
-no part: it keeps its own frame inside the group. `InputGroupButton` sizes a button on the group's
-scale: `xs` is a `sm` button (24 points high with a pointer, 36 on a touch screen), `sm` a `default`
-one (28 / 40), and `icon-xs` / `icon-sm` a square of that height.
+`InputGroupTextarea` is the multiline one, without a frame of its own. Both report typed text
+through `onValueChange(value, details)` — `details.reason` is `"none"` for typing — and take no
+`onChange`: `value` with `onValueChange` makes a controlled control, `defaultValue` an uncontrolled
+one. A control of the app's own is no part: it keeps its own frame inside the group.
+`InputGroupButton` sizes a button on the group's scale: `xs` is a `sm` button (24 points high with a
+pointer, 36 on a touch screen), `sm` a `default` one (28 / 40), and `icon-xs` / `icon-sm` a square of
+that height. `InputClear` is one of those buttons with the work of clearing — and it is what puts
+Escape to that work.
+
+### InputClear
+
+<!-- api:InputClear -->
+
+| Prop                 | Type     | Default |
+| -------------------- | -------- | ------- |
+| `accessibilityLabel` | `string` |         |
+
+<!-- /api -->

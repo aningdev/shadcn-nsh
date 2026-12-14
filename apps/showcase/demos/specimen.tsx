@@ -686,7 +686,7 @@ export function SpecimenDemo() {
             onValueChange={(value) => volume.set(typeof value === "number" ? value : value[0])}
             style={{ width: 220 }}
           />
-          <Input value={title()} placeholder="Title" onChange={({ value }) => title.set(value)} />
+          <Input value={title()} placeholder="Title" onValueChange={(value) => title.set(value)} />
           <Tabs value={column()} onValueChange={(value) => column.set(value)}>
             <TabsList>
               <TabsTrigger value="type">Type</TabsTrigger>

@@ -57,15 +57,7 @@ const note = createNavStack(["note"]);
   content={
     <NavStack state={notes}>
       {() => (
-        <SplitViewContent
-          title="Inbox"
-          leading={
-            <SplitViewTrigger
-              columnVisibility={visibility()}
-              onColumnVisibilityChange={(columnVisibility) => visibility.set(columnVisibility)}
-            />
-          }
-        >
+        <SplitViewContent title="Inbox" leading={<SplitViewTrigger />}>
           {/* the notes */}
         </SplitViewContent>
       )}
@@ -102,15 +94,7 @@ SplitView
 ### The sidebar button
 
 ```tsx
-<SplitViewContent
-  title="Inbox"
-  leading={
-    <SplitViewTrigger
-      columnVisibility={visibility()}
-      onColumnVisibilityChange={(columnVisibility) => visibility.set(columnVisibility)}
-    />
-  }
->
+<SplitViewContent title="Inbox" leading={<SplitViewTrigger />}>
   {/* the notes */}
 </SplitViewContent>
 ```
@@ -143,35 +127,43 @@ const visibility = signal<ColumnVisibility>("all");
 />;
 ```
 
+### Uncontrolled
+
+```tsx
+<SplitView defaultColumnVisibility="doubleColumn" sidebar={sidebar} detail={detail} />
+```
+
 ## API
 
 `SplitView` takes every prop of [`nsh/base`'s SplitView](https://nsh.dev/elements/split-view); `style` goes over the look's. A column page takes every prop of [`nsh/base`'s NavPage](https://nsh.dev/elements/nav-stack); `style` goes over the column's. `ColumnVisibility` is `nsh/base`'s, re-exported.
 
-| Part               | Props                                                                                     | Description                                                                                           |
-| ------------------ | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `SplitView`        | `sidebar`, `content`, `detail`, `columnVisibility`                                        | The columns. `content` is optional: without it the view has two                                       |
-| `SplitViewSidebar` | `title`, `leading`, `trailing`, `header`                                                  | The sidebar's page: its fill, a hairline after it                                                     |
-| `SplitViewContent` | `title`, `leading`, `trailing`, `header`                                                  | The middle page: the page's fill, a hairline after it                                                 |
-| `SplitViewDetail`  | `title`, `leading`, `trailing`, `header`                                                  | The detail's page: the page's fill                                                                    |
-| `SplitViewHeader`  | `column`, `title`, `leading`, `trailing`, and every view prop                             | The bar a desktop draws. `header` on a column page replaces it                                        |
-| `SplitViewTrigger` | `columnVisibility`, `onColumnVisibilityChange`, `accessibilityLabel`, and every view prop | The sidebar button. A press reports `"detailOnly"` (two columns), `"doubleColumn"` (three) or `"all"` |
+| Part               | Props                                                                                                                    | Description                                                                                                           |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------- |
+| `SplitView`        | `sidebar`, `content`, `detail`, `columnVisibility`                                                                       | The columns. `content` is optional: without it the view has two                                                       |
+| `SplitViewSidebar` | `title`, `leading`, `trailing`, `header`                                                                                 | The sidebar's page: its fill, a hairline after it                                                                     |
+| `SplitViewContent` | `title`, `leading`, `trailing`, `header`                                                                                 | The middle page: the page's fill, a hairline after it                                                                 |
+| `SplitViewDetail`  | `title`, `leading`, `trailing`, `header`                                                                                 | The detail's page: the page's fill                                                                                    |
+| `SplitViewHeader`  | `column`, `title`, `leading`, `trailing`, and every view prop                                                            | The bar a desktop draws. `header` on a column page replaces it                                                        |
+| `SplitViewTrigger` | `accessibilityLabel`, `tooltip`, and every [`Toggle`](/docs/components/toggle) prop but `pressed`, `icon` and `children` | The sidebar button. Its `pressed` is whether the sidebar shows; a press switches it, and the split reports the change |
 
 ### SplitView
 
 <!-- api:SplitView -->
 
-| Prop                       | Type                                                                   | Default |
-| -------------------------- | ---------------------------------------------------------------------- | ------- |
-| `onColumnVisibilityChange` | `(columnVisibility: ColumnVisibility, details: ChangeDetails) => void` |         |
+| Prop                       | Type                                                                   | Default       |
+| -------------------------- | ---------------------------------------------------------------------- | ------------- |
+| `defaultColumnVisibility`  | `ColumnVisibility`                                                     | `"automatic"` |
+| `onColumnVisibilityChange` | `(columnVisibility: ColumnVisibility, details: ChangeDetails) => void` |               |
 
 <!-- /api -->
 
-`columnVisibility` is the app's: `"automatic"`, the view's own value when the prop is left out,
-shows every column except where iPadOS decides. Where the window is horizontally compact one column
-shows, the first `columnVisibility` includes, and the way back is a button in the page's `leading`,
-since a desktop has no system back between columns. A choice that brings the next column in front
-sets `"doubleColumn"`, then `"detailOnly"`. `details.reason` is always `"none"`: the app's own
-press is the only way it changes, and a `SplitViewTrigger` reports its press there too.
+`columnVisibility` is the app's when it passes one; left out, the split keeps its own, starting at
+`defaultColumnVisibility`, and reports every change through `onColumnVisibilityChange`. `"automatic"`,
+the default, shows every column except where iPadOS decides. Where the window is horizontally
+compact one column shows, the first `columnVisibility` includes, and the way back is a button in the
+page's `leading`, since a desktop has no system back between columns. A choice that brings the next
+column in front sets `"doubleColumn"`, then `"detailOnly"`. A `SplitViewTrigger`'s own press reports `details.reason: "triggerPress"`; a
+change the split itself reports carries `"none"`.
 
 ### SplitViewColumn
 
@@ -210,16 +202,17 @@ itself, so a column page does not draw this bar there.
 
 <!-- api:SplitViewTrigger -->
 
-| Prop                       | Type                                                                   | Default |
-| -------------------------- | ---------------------------------------------------------------------- | ------- |
-| `columnVisibility`         | `ColumnVisibility`                                                     |         |
-| `onColumnVisibilityChange` | `(columnVisibility: ColumnVisibility, details: ChangeDetails) => void` |         |
-| `onPress`                  | `() => void`                                                           |         |
-| `accessibilityLabel`       | `string`                                                               |         |
+| Prop                 | Type             | Default |
+| -------------------- | ---------------- | ------- |
+| `accessibilityLabel` | `string \| null` |         |
+| `tooltip`            | `JSX.Element`    |         |
 
 <!-- /api -->
 
-It changes nothing itself: the app sets `columnVisibility` from `onColumnVisibilityChange`, the
-same value the split takes. iOS draws the system's sidebar button, so leave this one out there;
-`accessibilityLabel` defaults to "Hide the sidebar" or "Show the sidebar". The button is selected
-while the sidebar shows, and its glyph stays `colors.mutedForeground` either way.
+It changes the columns of the split it sits in, so it takes no value of its own and works whether
+that split is controlled or not; the change comes back through the split's
+`onColumnVisibilityChange`. `pressed` is whether the sidebar shows: it turns `"all"` into
+`"detailOnly"` in two columns and `"doubleColumn"` in three, and any of them into `"all"`. iOS draws
+the system's sidebar button, so leave this one out there; `accessibilityLabel` defaults to "Sidebar".
+The button is selected while the sidebar shows, and its glyph stays `colors.mutedForeground` either
+way.

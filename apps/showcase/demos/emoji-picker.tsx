@@ -122,7 +122,7 @@ function Composer() {
         </InputGroupAddon>
         <InputGroupInput
           value={text()}
-          onChange={({ value }) => text.set(value)}
+          onValueChange={(value) => text.set(value)}
           placeholder="Message"
           accessibilityLabel="Message"
           style={{ paddingStart: 4 }}

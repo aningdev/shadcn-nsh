@@ -10,6 +10,8 @@ import {
   FieldDescription,
   FieldError,
   FieldLabel,
+  FieldLegend,
+  FieldSet,
   Input,
   Label,
   NumberInput,
@@ -33,7 +35,7 @@ function App() {
         testID="name"
         placeholder="Your name"
         value={text()}
-        onChange={(e) => text.set(e.value)}
+        onValueChange={(value) => text.set(value)}
       />
       <Input testID="quiet" value="Name" readOnly={quiet()} />
       <Text testID="ink" style={{ fontSize: 14 }}>
@@ -111,6 +113,20 @@ function App() {
         <Input testID="live-error-input" defaultValue="Ada" />
         <FieldError testID="live-error" errors={errs()} />
       </Field>
+      <FieldSet testID="account">
+        <FieldLegend>Account</FieldLegend>
+        <Field>
+          <FieldLabel>Email</FieldLabel>
+          <Input testID="email" defaultValue="ada@example.com" />
+        </Field>
+      </FieldSet>
+      <FieldSet testID="labelled" accessibilityLabel="Shipping">
+        <FieldLegend>Address</FieldLegend>
+        <Field>
+          <FieldLabel>Street</FieldLabel>
+          <Input testID="street" defaultValue="1 Main" />
+        </Field>
+      </FieldSet>
       <Text onPress={() => errs.set([{ message: "Must be valid" }])}>Set error</Text>
       <Text onPress={() => errs.set([])}>Clear error</Text>
     </View>

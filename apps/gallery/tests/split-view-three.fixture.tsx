@@ -42,12 +42,7 @@ function App() {
       detail={
         <NavStack state={detailNav}>
           {() => (
-            <SplitViewDetail
-              title="Note"
-              leading={
-                <SplitViewTrigger columnVisibility={visibility()} onColumnVisibilityChange={set} />
-              }
-            >
+            <SplitViewDetail title="Note" leading={<SplitViewTrigger />}>
               <View>
                 <Text>{`Visibility: ${visibility()}`}</Text>
               </View>

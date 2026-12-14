@@ -360,7 +360,7 @@ function Accessory() {
       <Input
         ref={(node) => input.set(node)}
         value={text()}
-        onChange={({ value }) => text.set(value)}
+        onValueChange={(value) => text.set(value)}
         placeholder="Focus me"
         ios={{ inputAccessoryViewID: "counter" }}
         style={{ height: 48, paddingHorizontal: 14, fontSize: 15 }}
@@ -439,7 +439,7 @@ function Avoiding() {
           </Text>
           <Input
             value={typed()}
-            onChange={({ value }) => typed.set(value)}
+            onValueChange={(value) => typed.set(value)}
             placeholder="Focus me"
             ios={{ inputAccessoryViewID: "counter" }}
             style={{ height: 48, paddingHorizontal: 14, fontSize: 15 }}

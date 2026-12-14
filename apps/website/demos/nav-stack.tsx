@@ -376,7 +376,7 @@ function DraftPage() {
               multiline
               grow
               value={draft()}
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 draft.set(value);
                 published.set(false);
               }}

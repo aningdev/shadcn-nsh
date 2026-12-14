@@ -39,12 +39,8 @@ export function SidebarShell() {
     const root = rootOf(section());
     untracked(() => nav.setRoutes([root]));
   });
-  const trigger = () => (
-    <SplitViewTrigger
-      columnVisibility={visibility()}
-      onColumnVisibilityChange={(next) => chosen.set(next)}
-    />
-  );
+  // The button changes the split's columns; the split reports them back to `chosen`.
+  const trigger = () => <SplitViewTrigger />;
   return (
     <ColumnPage.Provider value={{ leading: trigger }}>
       <SplitView

@@ -1133,7 +1133,7 @@ export function ChatDemo() {
           >
             <InputGroupTextarea
               value={draft()}
-              onChange={({ value }) => draft.set(value)}
+              onValueChange={(value) => draft.set(value)}
               // Return sends on desktops, as in chat apps there; phones keep it for line breaks.
               submitBehavior={platform.desktop ? "submit" : "newline"}
               onSubmit={() => {
