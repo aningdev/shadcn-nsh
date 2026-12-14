@@ -5,7 +5,7 @@ import { createAnimatedValue, mount, Scroll, Text, View } from "nsh";
 
 import { CollapsingHeader, CollapsingHeaderTitle } from "../../../packages/ui/collapsing-header";
 import { PageHeader } from "../../../packages/ui/nav-stack";
-import { Toast } from "../../../packages/ui/toast";
+import { Toast, ToastTitle } from "../../../packages/ui/toast";
 
 const empty = () => false;
 
@@ -42,21 +42,28 @@ function App() {
       <PageHeader title="Plain header" above={empty} />
       <PageHeader title="Ink header" above={empty} class="text-destructive" />
 
-      <Toast testID="toast-plain" title="Plain toast" />
-      <Toast testID="toast-over" title="Over toast" class="bg-destructive" />
+      <Toast testID="toast-plain">
+        <ToastTitle>Plain toast</ToastTitle>
+      </Toast>
+      <Toast testID="toast-over" class="bg-destructive">
+        <ToastTitle>Over toast</ToastTitle>
+      </Toast>
       <Toast
         testID="toast-styled"
-        title="Styled toast"
         class="bg-destructive"
         style={{ backgroundColor: colors.accent }}
-      />
-      <Toast
-        testID="toast-styled-ref"
-        title="Styled toast reference"
-        style={{ backgroundColor: colors.accent }}
-      />
-      <Toast testID="toast-ink" title="Ink toast" class="text-destructive" />
-      <Toast testID="toast-state" title="State toast" class="disabled:bg-destructive" />
+      >
+        <ToastTitle>Styled toast</ToastTitle>
+      </Toast>
+      <Toast testID="toast-styled-ref" style={{ backgroundColor: colors.accent }}>
+        <ToastTitle>Styled toast reference</ToastTitle>
+      </Toast>
+      <Toast testID="toast-ink" class="text-destructive">
+        <ToastTitle>Ink toast</ToastTitle>
+      </Toast>
+      <Toast testID="toast-state" class="disabled:bg-destructive">
+        <ToastTitle>State toast</ToastTitle>
+      </Toast>
 
       <Collapsing testID="header" title="Plain collapsing" />
       <Collapsing testID="header-over" title="Over collapsing" class="bg-destructive" />

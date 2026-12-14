@@ -77,7 +77,15 @@ import { Badge } from "@/packages/ui/badge";
 import { Button, IconButton, RoundButton } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
 import { Link } from "@/packages/ui/link";
-import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/packages/ui/menu";
+import {
+  Menu,
+  MenuCheckboxItem,
+  MenuContent,
+  MenuItem,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuTrigger,
+} from "@/packages/ui/menu";
 import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
 import { Slider } from "@/packages/ui/slider";
 import { Toggle, ToggleGroup, toggleSizes } from "@/packages/ui/toggle";
@@ -236,28 +244,12 @@ const BLOCKS: { value: Block; icon: IconNode }[] = [
 ];
 
 /**
- * A row of a toolbar's menu; `checked` makes it one choice of a group (the block, the alignment),
- * its dot the app's mark, or with `check` an on / off tool folded into the menu (a mark), its
- * check the app's.
+ * A row of a toolbar's menu: the icon and the label, a press that runs the command and closes the
+ * menu, as choosing a command of a bar does.
  */
-function Item(props: {
-  label: string;
-  icon?: IconNode;
-  onSelect: () => void;
-  checked?: boolean;
-  check?: boolean;
-  disabled?: boolean;
-}) {
+function Item(props: { label: string; icon?: IconNode; onSelect: () => void; disabled?: boolean }) {
   return (
-    <MenuItem
-      onSelect={props.onSelect}
-      disabled={props.disabled}
-      checked={props.checked}
-      role={
-        props.checked === undefined ? undefined : props.check ? "menuitemcheckbox" : "menuitemradio"
-      }
-      icon={props.icon}
-    >
+    <MenuItem onSelect={props.onSelect} disabled={props.disabled} icon={props.icon}>
       {props.label}
     </MenuItem>
   );
@@ -393,16 +385,22 @@ function Formatting() {
               </View>
             </MenuTrigger>
             <MenuContent sideOffset={6} collisionPadding={8} minWidth={190}>
-              <Each of={BLOCKS}>
-                {(b) => (
-                  <Item
-                    label={b().value}
-                    icon={b().icon}
-                    checked={block() === b().value}
-                    onSelect={() => commit({ block: b().value }, `Block: ${b().value}`)}
-                  />
-                )}
-              </Each>
+              {/* One choice of a group: the group says which block is on, a press closes the menu. */}
+              <MenuRadioGroup
+                value={block()}
+                onValueChange={(next) => {
+                  const chosen = BLOCKS.find((b) => b.value === next);
+                  if (chosen) commit({ block: chosen.value }, `Block: ${chosen.value}`);
+                }}
+              >
+                <Each of={BLOCKS}>
+                  {(b) => (
+                    <MenuRadioItem value={b().value} closeOnSelect icon={b().icon}>
+                      {b().value}
+                    </MenuRadioItem>
+                  )}
+                </Each>
+              </MenuRadioGroup>
             </MenuContent>
           </Menu>
         </ToolbarItem>
@@ -424,13 +422,14 @@ function Formatting() {
                   foldable={m().value !== "bold"}
                   priority={m().value === "italic" ? 5 : m().value === "underline" ? 1 : 0}
                   menu={
-                    <Item
-                      label={m().label}
-                      icon={m().icon}
-                      check
+                    <MenuCheckboxItem
                       checked={has(m().value)}
-                      onSelect={() => toggleMark(m(), !has(m().value))}
-                    />
+                      closeOnSelect
+                      icon={m().icon}
+                      onCheckedChange={(next) => toggleMark(m(), next)}
+                    >
+                      {m().label}
+                    </MenuCheckboxItem>
                   }
                 >
                   <Mark
@@ -459,11 +458,15 @@ function Formatting() {
               {(a) => (
                 <ToolbarItem
                   menu={
-                    <Item
-                      label={a().label}
+                    // The alignment folded into the overflow menu: one row, the choice the bar shows.
+                    <MenuRadioItem
+                      value={a().value}
                       checked={state().align === a().value}
+                      closeOnSelect
                       onSelect={() => commit({ align: a().value }, `Align: ${a().value}`)}
-                    />
+                    >
+                      {a().label}
+                    </MenuRadioItem>
                   }
                 >
                   <Toggle

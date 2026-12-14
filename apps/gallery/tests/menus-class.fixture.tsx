@@ -66,23 +66,13 @@ function App() {
             <MenuItem testID="item-style-ref" style={{ backgroundColor: colors.accent }}>
               Style ref
             </MenuItem>
-            <MenuCheckboxItem testID="check-plain" checked closeOnSelect={false}>
+            <MenuCheckboxItem testID="check-plain" checked>
               Check plain
             </MenuCheckboxItem>
-            <MenuCheckboxItem
-              testID="check-on"
-              checked
-              closeOnSelect={false}
-              class="checked:bg-destructive"
-            >
+            <MenuCheckboxItem testID="check-on" checked class="checked:bg-destructive">
               Check on
             </MenuCheckboxItem>
-            <MenuCheckboxItem
-              testID="check-off"
-              checked={false}
-              closeOnSelect={false}
-              class="checked:bg-destructive"
-            >
+            <MenuCheckboxItem testID="check-off" checked={false} class="checked:bg-destructive">
               Check off
             </MenuCheckboxItem>
             <MenuLabel testID="label-plain">Plain label</MenuLabel>

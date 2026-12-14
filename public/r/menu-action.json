@@ -1,0 +1,16 @@
+{
+  "name": "menu-action",
+  "type": "registry:lib",
+  "title": "Menu action",
+  "description": "The channel a menu row reports its value through: a menu and a context menu draw the same rows.",
+  "dependencies": [],
+  "registryDependencies": ["state"],
+  "files": [
+    {
+      "path": "packages/ui/lib/menu-action.tsx",
+      "type": "registry:lib",
+      "target": "lib/ui/menu-action.tsx",
+      "content": "// The channel a menu row reports its `value` through. `MenuContent` and `ContextMenuContent` draw\n// the same row parts, so the channel between a container and its rows belongs to neither file.\n\nimport { context } from \"nsh\";\n\nimport type { ChangeDetails } from \"./state\";\n\n/** A row's `value` and how the user chose it, as the container above the row takes it. */\nexport type MenuAction = (value: string, details: ChangeDetails) => void;\n\n/** Read by a row with a `value`; provided by the content above it (`null` where rows are not in one,\n * as in `MenuButton`'s platform menu). */\nexport const MenuActionContext = context<MenuAction | null>(null);\n"
+    }
+  ]
+}

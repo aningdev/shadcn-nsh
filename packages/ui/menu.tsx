@@ -43,6 +43,7 @@ import {
 import { fillInkClass } from "./lib/feedback";
 import { ChevronLeft, ChevronRight, Icon, type IconSource } from "./lib/icons";
 import { joinClass, lookClasses, tintClass, weightClass } from "./lib/look";
+import { MenuActionContext } from "./lib/menu-action";
 import {
   backdrop,
   MenuMark,
@@ -58,8 +59,10 @@ import {
 } from "./lib/popup";
 import {
   baseChange,
+  createControllable,
   createOpenState,
   createSlot,
+  type ControllableState,
   type OpenState,
   type Slot,
   type ChangeDetails,
@@ -159,8 +162,26 @@ export type MenuContentProps = Omit<
   PopupPositioning & {
     /** Least popup width in points, where the theme draws a popup (its own 200 when left out). */
     minWidth?: number;
+    /** A row with a `value` was chosen: one handler for the whole menu, the way UI SDK reports
+     * `onAction(value)`. `details` says how (`reason: "none"`: `nsh/base` carries no reason for a
+     * choice); a row's own `onSelect` still runs as the escape hatch. */
+    onAction?: (value: string, details: ChangeDetails) => void;
     children?: JSX.Element;
   };
+
+/**
+ * The anchor of a menu opened at a point rather than on a control: a zero-size view the popup hangs
+ * on, in place, or at `x`/`y` of a positioned parent when both are given. `nsh/base` anchors a menu
+ * on an element and has no point of its own; this is that element, with nothing to see or press —
+ * the menu's rows, surface and presses are still the library's.
+ */
+export type MenuAnchorProps = {
+  /** The point it opens at, in the positioned parent's coordinates; without `y` too, the view is
+   * 0×0 where it is laid out. */
+  x?: number;
+  /** The point's y, with `x`. */
+  y?: number;
+};
 
 /**
  * What opens the menu: a button drawn by the trigger (a string is its label, `size="icon"` a
@@ -186,7 +207,17 @@ export type MenuTriggerProps = Omit<ButtonProps, "children" | "size"> & {
  * `destructive` (from `nsh/base`, which also puts `data-destructive` on the row) inks the
  * label, its note and its icon in the danger tone.
  */
-export type MenuItemProps = Omit<BaseMenuItemProps, "children" | "onSelect"> & {
+export type MenuItemProps = Omit<
+  BaseMenuItemProps,
+  | "children"
+  | "onSelect"
+  | "checked"
+  | "checkedStyle"
+  | "role"
+  | "indicator"
+  | "indicatorClass"
+  | "indicatorStyle"
+> & {
   /** The user chose the row: `details` says how (`reason: "none"`: `nsh/base` carries no reason
    * for a choice). A row that keeps the menu open says so with `closeOnSelect={false}`. */
   onSelect?: (details: ChangeDetails) => void;
@@ -203,27 +234,66 @@ export type MenuItemProps = Omit<BaseMenuItemProps, "children" | "onSelect"> & {
   /** A second line under a string label, in `menuItemNote`'s type and color, the column as wide
    * as the row's free width; custom children keep their own layout. */
   description?: string;
+  /** What this row reports to the menu's `onAction` when chosen: the row's identity in its menu. */
+  value?: string;
 };
 
-/** A row with a checkbox: `checked` shows a check. */
+/** What a checkbox row's `checked` changed by: a press on the row itself. */
+export type MenuCheckboxChangeReason = "itemPress";
+
+/** A row with a checkbox: the row toggles it, and the mark is the row's. */
 export type MenuCheckboxItemProps = Omit<MenuItemProps, "checked"> & {
+  /** Checked, from the app. The row still toggles what it shows and reports through
+   * `onCheckedChange`; the app's value is what is drawn. */
   checked?: boolean | null;
+  /** Checked at first, while `checked` is not set. */
+  defaultChecked?: boolean;
+  /** Its `checked` changed: a press on the row toggled it. */
+  onCheckedChange?: (checked: boolean, details: ChangeDetails<MenuCheckboxChangeReason>) => void;
+};
+
+/** What a radio item's `value` changed by: a press on the item itself. */
+export type MenuRadioChangeReason = "itemPress";
+
+/** A group of choices, `group` and `menuitemradio` rows: one `value` is chosen. */
+export type MenuRadioGroupProps = Omit<ViewProps, "children"> & {
+  /** The chosen `value`, from the app. */
+  value?: string | null;
+  /** Chosen at first, while `value` is not set. */
+  defaultValue?: string;
+  /** A choice was pressed: `value` is the one chosen. */
+  onValueChange?: (value: string, details: ChangeDetails<MenuRadioChangeReason>) => void;
+  /** A title for the group: drawn as `MenuLabel` and the group's name for screen readers. */
+  label?: string;
+  children?: JSX.Element;
 };
 
 /** One choice of a group, `menuitemradio`: a dot when it is the choice. */
-export type MenuRadioItemProps = Omit<MenuItemProps, "checked"> & {
+export type MenuRadioItemProps = Omit<MenuItemProps, "checked" | "role"> & {
+  /** Its value in the group around it: checked while the group's `value` is this. */
+  value: string;
+  /** Checked, for a radio with no group around it. */
   checked?: boolean | null;
 };
 
 /** A group of rows: `nsh/base` has no group part, so this is the library's own view, `group` to
  * screen readers so its rows are announced as one set. */
-export type MenuGroupProps = ViewProps;
+export type MenuGroupProps = Omit<ViewProps, "children"> & {
+  /** A title for the group: drawn as `MenuLabel` and the group's name for screen readers. */
+  label?: string;
+  children?: JSX.Element;
+};
 
 /** A hairline between rows (`menuSeparator`). */
 export type MenuSeparatorProps = BaseMenuSeparatorProps;
 
 /** A shortcut shown at a row's trailing edge (`menuItemNote`); anything but a string is drawn as given. */
 export type MenuShortcutProps = Omit<ViewProps, "children" | "style"> & {
+  /** The keys as one spelling for every platform, `mod+shift+p`: `mod` is ⌘ on Apple's platforms and
+   * `Ctrl` elsewhere, and `shift`/`alt`/`ctrl` follow the same rule. */
+  shortcut?: string;
+  /** Text drawn as it is (an element too, keeping its own layout), where the platform's spelling is
+   * not the point. */
   children?: string | JSX.Element;
   /** The note's own style. A shortcut is type: a `TextStyle` is a `ViewStyle`, so an element child takes the same. */
   style?: StyleProp<TextStyle>;
@@ -404,12 +474,27 @@ export function MenuTrigger(props: MenuTriggerProps) {
   return null;
 }
 
+/** The anchor of a menu opened at a point: an empty view, placed where the popup should open. */
+export function MenuAnchor(props: MenuAnchorProps = {}) {
+  const ctx = useMenu();
+  const placed = props.x !== undefined && props.y !== undefined;
+  ctx.trigger.set(
+    placed ? (
+      <View style={{ position: "absolute", start: props.x, top: props.y, width: 0, height: 0 }} />
+    ) : (
+      <View style={{ width: 0, height: 0 }} />
+    ),
+  );
+  return null;
+}
+
 /** The popup surface of the menu. */
 export function MenuContent(props: MenuContentProps) {
   const ctx = useMenu();
   const [, rest] = split(props, [
     "children",
     "class",
+    "onAction",
     "popupStyle",
     "backdropStyle",
     "popupStartingStyle",
@@ -439,7 +524,7 @@ export function MenuContent(props: MenuContentProps) {
       onOpen={ctx.onOpen}
       onClose={ctx.onClose}
       onCancel={ctx.onCancel}
-      popupClass={props.class}
+      popupClass={joinClass(props.popupClass, props.class)}
       popupStyle={[chrome.popupStyle, props.popupStyle ?? null]}
       backdropStyle={[chrome.backdropStyle, props.backdropStyle ?? null]}
       popupStartingStyle={
@@ -448,20 +533,43 @@ export function MenuContent(props: MenuContentProps) {
           : chrome.popupStartingStyle
       }
     >
-      {props.children}
+      <MenuActionContext.Provider
+        // Read where a row is pressed, not where the menu was written.
+        value={(value, details) => props.onAction?.(value, details)}
+      >
+        {props.children}
+      </MenuActionContext.Provider>
     </BaseMenu>
   );
 }
 
 /** One row: highlight while hovered or focused, pressed fill, dimmed when disabled. */
 export function MenuItem(props: MenuItemProps) {
+  return <MenuRow {...props} />;
+}
+
+/** What a checkable row adds to a plain one: its `checked`, its role, and the mark that says so. */
+type MenuRowProps = MenuItemProps & {
+  /** The row is checked: the base marks it, and `mark` draws it. */
+  checked?: boolean | null;
+  /** The mark a checked row draws: a check, or a dot for a radio. */
+  mark?: "check" | "dot";
+  /** The role of a checked row, when a mark does not say it (`menuitemradio`). */
+  role?: BaseMenuItemProps["role"];
+};
+
+/** The row every item part draws; a choice's `checked`, `mark` and `role` ride along. */
+function MenuRow(props: MenuRowProps) {
   // `destructive` stays in `rest`: it is the base's, which also puts `data-destructive` on the row.
   const [, rest] = split(props, [
     "children",
     "inset",
     "icon",
     "description",
-    "indicator",
+    "checked",
+    "mark",
+    "role",
+    "value",
     "class",
     "style",
     "hoverStyle",
@@ -471,25 +579,24 @@ export function MenuItem(props: MenuItemProps) {
     "onSelect",
   ]);
   const look = menuItemLook({ inset: props.inset });
+  // The content the row is in, when there is one: `MenuButton`'s rows are not in one.
+  const action = MenuActionContext();
   return (
     <BaseMenuItem
       {...rest}
-      onSelect={() => props.onSelect?.(baseChange())}
+      role={props.role}
+      checked={props.checked}
+      onSelect={() => {
+        props.onSelect?.(baseChange());
+        // A row with a `value` reports to its content's one handler, as UI SDK's `onAction` does.
+        if (props.value !== undefined) action?.(props.value, baseChange());
+      }}
       // Read where the item is made: an item can become checkable, and its mark follows the value.
-      indicatorClass={
-        props.checked != null
-          ? joinClass(menuIndicator, props.indicatorClass)
-          : props.indicatorClass
-      }
+      indicatorClass={props.checked != null ? menuIndicator : undefined}
       indicator={
-        props.indicator ??
-        (props.checked != null ? (
-          <MenuMark
-            kind={props.role === "menuitemradio" ? "dot" : "check"}
-            size={menuItemSize.icon}
-            tint={colors.primary}
-          />
-        ) : undefined)
+        props.checked != null && props.mark ? (
+          <MenuMark kind={props.mark} size={menuItemSize.icon} tint={colors.primary} />
+        ) : undefined
       }
       class={joinClass(look.class, props.class)}
       style={[look.style, props.style ?? null]}
@@ -546,23 +653,88 @@ function menuItemContent(props: MenuItemProps) {
   );
 }
 
-/** A menu row that can be checked. */
+/** A menu row that toggles itself, draws its own check, and reports the new state. */
 export function MenuCheckboxItem(props: MenuCheckboxItemProps) {
-  const [, rest] = split(props, ["checked"]);
-  return <MenuItem {...rest} checked={props.checked ?? false} />;
-}
-
-/** A menu row that is one choice of a group. */
-export function MenuRadioItem(props: MenuRadioItemProps) {
-  const [, rest] = split(props, ["checked"]);
-  return <MenuItem {...rest} role="menuitemradio" checked={props.checked ?? false} />;
-}
-
-/** Groups related rows. */
-export function MenuGroup(props: MenuGroupProps) {
-  const [, rest] = split(props, ["style"]);
+  const state = createControllable<boolean, MenuCheckboxChangeReason>({
+    get value() {
+      return props.checked ?? undefined;
+    },
+    defaultValue: props.defaultChecked ?? false,
+    onValueChange: props.onCheckedChange,
+  });
+  const [, rest] = split(props, ["checked", "defaultChecked", "onCheckedChange", "onSelect"]);
   return (
-    <View {...rest} role="group" style={props.style}>
+    <MenuRow
+      {...rest}
+      // A row that keeps the menu open so several choices can be made in one visit.
+      closeOnSelect={props.closeOnSelect ?? false}
+      checked={state.value()}
+      mark="check"
+      onSelect={() => {
+        state.setValue(!state.value(), { reason: "itemPress" });
+        props.onSelect?.(baseChange());
+      }}
+    />
+  );
+}
+
+/** A menu row that is one choice of the group around it; without a group it takes `checked`. */
+export function MenuRadioItem(props: MenuRadioItemProps) {
+  const group = MenuRadioContext();
+  const [, rest] = split(props, ["checked", "onSelect"]);
+  return (
+    <MenuRow
+      {...rest}
+      closeOnSelect={props.closeOnSelect ?? false}
+      checked={group ? group.value() === props.value : Boolean(props.checked)}
+      role="menuitemradio"
+      mark="dot"
+      onSelect={() => {
+        group?.setValue(props.value, { reason: "itemPress" });
+        props.onSelect?.(baseChange());
+      }}
+    />
+  );
+}
+
+/** The choices of a group: one `value` among them, and the group is its rows' name. */
+export function MenuRadioGroup(props: MenuRadioGroupProps) {
+  const state = createControllable<string | null, MenuRadioChangeReason>({
+    get value() {
+      return props.value ?? undefined;
+    },
+    defaultValue: props.defaultValue ?? null,
+    onValueChange: (value, details) => {
+      // A group only ever changes to the value of a pressed row: nothing clears the choice.
+      if (value !== null) props.onValueChange?.(value, details);
+    },
+  });
+  const [, rest] = split(props, [
+    "value",
+    "defaultValue",
+    "onValueChange",
+    "label",
+    "children",
+    "style",
+  ]);
+  return (
+    <MenuGroup {...rest} accessibilityLabel={props.accessibilityLabel ?? props.label}>
+      <MenuRadioContext.Provider value={state}>{props.children}</MenuRadioContext.Provider>
+    </MenuGroup>
+  );
+}
+
+/** Groups related rows; `label` titles the group for the eye and for screen readers. */
+export function MenuGroup(props: MenuGroupProps) {
+  const [, rest] = split(props, ["label", "children", "accessibilityLabel", "style"]);
+  return (
+    <View
+      {...rest}
+      role="group"
+      accessibilityLabel={props.accessibilityLabel ?? props.label}
+      style={props.style}
+    >
+      {props.label !== undefined ? <MenuLabel>{props.label}</MenuLabel> : null}
       {props.children}
     </View>
   );
@@ -581,16 +753,17 @@ export function MenuSeparator(props: MenuSeparatorProps = {}) {
   );
 }
 
-/** The shortcut shown at a row's trailing edge. */
+/** The shortcut shown at a row's trailing edge: `shortcut` written once for every platform, or a
+ * child drawn as it is. */
 export function MenuShortcut(props: MenuShortcutProps) {
-  const [, rest] = split(props, ["children", "class", "style"]);
+  const [, rest] = split(props, ["shortcut", "children", "class", "style"]);
   const note = menuItemNote();
   return (
     <>
       {(() => {
         // Read once, here where the shortcut is drawn (`marker.tsx` reads in the same shape): a
         // string is the note, anything else keeps its own layout.
-        const kids = props.children;
+        const kids = props.shortcut !== undefined ? shortcutText(props.shortcut) : props.children;
         if (typeof kids !== "string" && kids != null) {
           return (
             <View
@@ -936,6 +1109,65 @@ const menuPressed = (): ViewStyle => {
  */
 const submenuChevron = pointer ? 12 : 14;
 
+/** Whether this platform writes shortcuts in glyphs (⌘⇧P) rather than words (Ctrl+Shift+P). */
+const applePlatform = platform.os === "macos" || platform.os === "ios";
+
+/**
+ * A shortcut's keys as this platform writes them: one spelling in the app (`mod+shift+p`), the glyphs
+ * on Apple's platforms and the words elsewhere. An unknown key is drawn as it is written (one letter
+ * upper-cased), so `mod+enter` reads ⌘⏎ and Ctrl+Enter.
+ */
+function shortcutText(spec: string): string {
+  const parts = spec.split("+").filter((part) => part !== "");
+  const key = parts.pop() ?? "";
+  const words = parts.map((part) => {
+    switch (part.toLowerCase()) {
+      case "mod":
+        return applePlatform ? "⌘" : "Ctrl";
+      case "shift":
+        return applePlatform ? "⇧" : "Shift";
+      case "alt":
+      case "option":
+        return applePlatform ? "⌥" : "Alt";
+      case "ctrl":
+      case "control":
+        return applePlatform ? "⌃" : "Ctrl";
+      default:
+        return part;
+    }
+  });
+  const label = keyText(key);
+  return applePlatform ? `${words.join("")}${label}` : [...words, label].join("+");
+}
+
+function keyText(key: string): string {
+  switch (key.toLowerCase()) {
+    case "enter":
+    case "return":
+      return applePlatform ? "⏎" : "Enter";
+    case "backspace":
+    case "delete":
+      return applePlatform ? "⌫" : "Del";
+    case "escape":
+    case "esc":
+      return applePlatform ? "⎋" : "Esc";
+    case "tab":
+      return applePlatform ? "⇥" : "Tab";
+    case "space":
+      return "Space";
+    case "up":
+      return "↑";
+    case "down":
+      return "↓";
+    case "left":
+      return "←";
+    case "right":
+      return "→";
+    default:
+      return key.length === 1 ? key.toUpperCase() : key;
+  }
+}
+
 /** A submenu's row, whether `SubmenuRow` drew it or a `MenuSubTrigger`'s own
  * children: `menuItemLook`'s row and its states, dimmed while it takes no presses. */
 function SubmenuRowFrame(
@@ -974,6 +1206,11 @@ type MenuContextValue = OpenState<OpenChangeReason> & {
 };
 
 const MenuContext = context<MenuContextValue | null>(null);
+
+/** The group around radio items: its chosen `value`, and what a press on one chooses. */
+const MenuRadioContext = context<ControllableState<string | null, MenuRadioChangeReason> | null>(
+  null,
+);
 
 function useMenu() {
   const ctx = MenuContext();

@@ -9,6 +9,7 @@ import {
   MenuContent,
   MenuGroup,
   MenuItem,
+  MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
   MenuSub,
@@ -53,27 +54,17 @@ function App() {
             </MenuItem>
           </MenuGroup>
           <MenuSeparator testID="group-rule" />
-          <MenuCheckboxItem
-            checked={sidebar()}
-            closeOnSelect={false}
-            onSelect={() => sidebar.set(!sidebar())}
-          >
+          <MenuCheckboxItem checked={sidebar()} onCheckedChange={(next) => sidebar.set(next)}>
             <Text>Sidebar</Text>
           </MenuCheckboxItem>
-          <MenuRadioItem
-            checked={sort() === "Name"}
-            closeOnSelect={false}
-            onSelect={() => sort.set("Name")}
-          >
-            <Text>By name</Text>
-          </MenuRadioItem>
-          <MenuRadioItem
-            checked={sort() === "Date"}
-            closeOnSelect={false}
-            onSelect={() => sort.set("Date")}
-          >
-            <Text>By date</Text>
-          </MenuRadioItem>
+          <MenuRadioGroup value={sort()} onValueChange={(next) => sort.set(next)}>
+            <MenuRadioItem value="Name">
+              <Text>By name</Text>
+            </MenuRadioItem>
+            <MenuRadioItem value="Date">
+              <Text>By date</Text>
+            </MenuRadioItem>
+          </MenuRadioGroup>
         </MenuContent>
       </Menu>
       <Text>changes {() => changes()}</Text>

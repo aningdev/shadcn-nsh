@@ -3,6 +3,7 @@ import { Button as BaseButton } from "nsh/base";
 
 import {
   ContextMenu,
+  ContextMenuCheckboxItem,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuTrigger,
@@ -12,10 +13,11 @@ function App() {
   const changes = signal(0);
   const off = signal(false);
   const pinned = signal(false);
-  const armed = signal(false);
+  const picked = signal("none");
   return (
     <View>
       <Text>changes {() => changes()}</Text>
+      <Text>picked {() => picked()}</Text>
       <BaseButton onPress={() => off.set(true)}>
         <Text>Flip</Text>
       </BaseButton>
@@ -23,18 +25,15 @@ function App() {
         <ContextMenuTrigger>
           <Text>Area</Text>
         </ContextMenuTrigger>
-        <ContextMenuContent>
-          <ContextMenuItem closeOnSelect={false} onSelect={() => armed.set(true)}>
-            <Text>Arm</Text>
-          </ContextMenuItem>
-          <ContextMenuItem
-            checked={armed() ? pinned() : undefined}
-            closeOnSelect={false}
-            onSelect={() => pinned.set(!pinned())}
+        <ContextMenuContent onAction={(value) => picked.set(value)}>
+          <ContextMenuCheckboxItem
+            value="pin"
+            checked={pinned()}
+            onCheckedChange={(next) => pinned.set(next)}
           >
             <Text>Pin</Text>
-          </ContextMenuItem>
-          <ContextMenuItem>
+          </ContextMenuCheckboxItem>
+          <ContextMenuItem value="copy">
             <Text>Copy</Text>
           </ContextMenuItem>
         </ContextMenuContent>
