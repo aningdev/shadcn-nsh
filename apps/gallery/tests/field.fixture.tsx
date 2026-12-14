@@ -29,6 +29,7 @@ function App() {
   const off = signal(false);
   const start = signal("09:30");
   const errs = signal<{ message?: string }[] | undefined>(undefined);
+  const section = signal("Account");
   return (
     <View>
       <Input
@@ -114,7 +115,7 @@ function App() {
         <FieldError testID="live-error" errors={errs()} />
       </Field>
       <FieldSet testID="account">
-        <FieldLegend>Account</FieldLegend>
+        <FieldLegend>{section()}</FieldLegend>
         <Field>
           <FieldLabel>Email</FieldLabel>
           <Input testID="email" defaultValue="ada@example.com" />
@@ -129,6 +130,7 @@ function App() {
       </FieldSet>
       <Text onPress={() => errs.set([{ message: "Must be valid" }])}>Set error</Text>
       <Text onPress={() => errs.set([])}>Clear error</Text>
+      <Text onPress={() => section.set("Profile")}>Rename section</Text>
     </View>
   );
 }
