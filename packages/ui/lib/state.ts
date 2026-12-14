@@ -158,6 +158,21 @@ export function createSlot<T = unknown>(): Slot<T> {
   };
 }
 
+/**
+ * A slot the reading part follows: filled by one part, read by another, which lays out again when it
+ * is filled. The order the two are written in does not matter — the reader fills in what was
+ * registered once it arrives, rather than keeping the empty frame it laid out first.
+ */
+export function createReactiveSlot<T = unknown>(): Slot<T> {
+  const value = signal<T | undefined>(undefined);
+  return {
+    get: () => value(),
+    set: (next) => {
+      value.set(next);
+    },
+  };
+}
+
 /** What a registered item is: the row a select or a combobox lists. */
 export type RegisteredItem = {
   value: string;

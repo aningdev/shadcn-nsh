@@ -20,7 +20,7 @@ import { joinClass, stateProps } from "./lib/look";
 import { RowDivider, RowLabel } from "./lib/rows";
 import {
   createOpenState,
-  createSlot,
+  createReactiveSlot,
   type OpenState,
   type Slot,
   type ChangeDetails,
@@ -39,7 +39,8 @@ export type CollapsibleProps = {
   open?: boolean | null;
   defaultOpen?: boolean;
   children?: JSX.Element;
-  /** Told whenever it opens or closes, and why. */
+  /** Told whenever it opens or closes, and why (`reason: "triggerPress"`). The row's press
+   * commits here, so `cancel()` keeps the panel as it was. */
   onOpenChange?: (open: boolean, details: ChangeDetails<CollapsibleOpenChangeReason>) => void;
 };
 
@@ -102,7 +103,8 @@ export function Collapsible(props: CollapsibleProps) {
     defaultOpen: props.defaultOpen,
     onOpenChange: props.onOpenChange,
   });
-  const trigger = createSlot<JSX.Element>();
+  // Followed by the content: a trigger written after it still lands in the row, not dropped.
+  const trigger = createReactiveSlot<JSX.Element>();
   return (
     <CollapsibleContext.Provider value={{ ...state, trigger }}>
       {props.children}
@@ -148,7 +150,7 @@ export function CollapsibleTrigger(props: CollapsibleTriggerProps) {
       classList={props.classList}
       disabled={Boolean(props.disabled)}
       onPress={() => {
-        if (!props.disabled) ctx.setOpen(!ctx.open());
+        if (!props.disabled) ctx.setOpen(!ctx.open(), { reason: "triggerPress" });
       }}
       style={[look.style, props.style ?? null]}
       hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
@@ -178,7 +180,6 @@ export function CollapsibleTrigger(props: CollapsibleTriggerProps) {
 /** The collapsible region; the registered trigger is the base child. */
 export function CollapsibleContent(props: CollapsibleContentProps) {
   const ctx = useCollapsible();
-  const trigger = ctx.trigger.get();
   const [, rest] = split(props, [
     "class",
     "classList",
@@ -200,7 +201,8 @@ export function CollapsibleContent(props: CollapsibleContentProps) {
       style={[{ alignItems: "stretch" }, props.style ?? null]}
       content={<View style={disclosurePanel(panel)}>{props.children}</View>}
     >
-      {trigger ?? <View />}
+      {/* Read here, so a trigger written after this part still lands in the row. */}
+      {ctx.trigger.get() ?? <View />}
     </BaseCollapsible>
   );
 }

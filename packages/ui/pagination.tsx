@@ -14,7 +14,7 @@ import { disabledClass, fillInkClass, focusRingClass, pressedClass } from "./lib
 import { ChevronRight, Icon } from "./lib/icons";
 import { joinClass, lookClasses, strokeWidthClass } from "./lib/look";
 import { buttonStateTransition } from "./lib/motion";
-import { baseChange, type ChangeDetails } from "./lib/state";
+import { createControllable, type ChangeDetails } from "./lib/state";
 import { typeClass } from "./lib/typography";
 import { pointer } from "./lib/utils";
 
@@ -25,12 +25,18 @@ export type PaginationVariant = "default" | "outline";
 export type PaginationSize = "default" | "sm";
 
 /**
- * `nsh/base`'s Pagination with its item look and `paginationArrows` by default.
- * Every base prop passes through.
+ * `nsh/base`'s Pagination with its item look and `paginationArrows` by default, and a page of its
+ * own while the app leaves `page` out. Every base prop passes through.
  */
-export type PaginationProps = Omit<BasePaginationProps, "onChange"> & {
+export type PaginationProps = Omit<BasePaginationProps, "onChange" | "page"> & {
+  /** The page shown, from 1 (controlled: the app owns it and sets it in `onPageChange`). */
+  page?: number;
+  /** The page it starts on, while the app leaves `page` out.
+   * @default 1
+   */
+  defaultPage?: number;
   /** The page the user went to; `details` says how (`reason: "none"`: `nsh/base` carries no reason
-   * for a pager's move). */
+   * for a pager's move, and has already committed it, so `cancel()` does nothing). */
   onPageChange?: (page: number, details: ChangeDetails) => void;
   /** `default`: quiet items; `outline`: an edge on Previous and Next (or every item on touch).
    * @default "default"
@@ -49,6 +55,8 @@ export type { PaginationItemState };
 /** A pager of page numbers and arrows. */
 export function Pagination(props: PaginationProps) {
   const [, rest] = split(props, [
+    "page",
+    "defaultPage",
     "variant",
     "size",
     "itemClass",
@@ -56,10 +64,19 @@ export function Pagination(props: PaginationProps) {
     "renderItem",
     "onPageChange",
   ]);
+  // The app's page while it gives one; the pager's own otherwise, moved by an item's press.
+  const state = createControllable<number>({
+    get value() {
+      return props.page;
+    },
+    defaultValue: props.defaultPage ?? 1,
+    onValueChange: (page, details) => props.onPageChange?.(page, details),
+  });
   return (
     <BasePagination
       {...rest}
-      onChange={({ page }) => props.onPageChange?.(page, baseChange())}
+      page={state.value()}
+      onChange={({ page }) => state.setValue(page, { reason: "none" })}
       itemClass={joinClass(
         paginationItemClass({ variant: props.variant, size: props.size }),
         props.itemClass,

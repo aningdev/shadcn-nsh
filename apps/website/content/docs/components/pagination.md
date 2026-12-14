@@ -34,7 +34,8 @@ import { Pagination } from "@/components/ui/pagination";
 ```
 
 `onPageChange` reports the page the user went to, and `details` (`reason: "none"`: `nsh/base`
-carries no reason for a pager's move).
+carries no reason for a pager's move, and has already committed it, so `cancel()` does nothing). `page` is the app's; left out, the pager keeps its own,
+starting at `defaultPage`.
 
 ## Examples
 
@@ -109,13 +110,26 @@ const nearPages = (start: number, end: number, current: number) => {
 />;
 ```
 
+### Controlled
+
+```tsx
+const page = signal(1);
+<Pagination page={page()} totalPages={pages()} onPageChange={(next) => page.set(next)} />;
+```
+
+### Uncontrolled
+
+```tsx
+<Pagination defaultPage={2} totalPages={pages()} />
+```
+
 ## API
 
 Uses its item look and `paginationArrows` by default. Every prop of [`nsh/base` Pagination](https://nsh.dev/elements/pagination) passes through.
 
-| Part         | Props                                                                                                                                                                                     | Description                                                                                                                          |
-| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `Pagination` | `page`, `totalPages`, `visiblePages`, `variant` (`default`, or `outline` on the ends), `size` (`default`, or `sm`), `compact` (label slot between the ends), `renderItem`, `onPageChange` | Uses its item look and `paginationArrows` by default; `renderItem` draws every item, an ellipsis' `start` and `end` the run it hides |
+| Part         | Props                                                                                                                                                                                                    | Description                                                                                                                          |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `Pagination` | `page`, `defaultPage`, `totalPages`, `visiblePages`, `variant` (`default`, or `outline` on the ends), `size` (`default`, or `sm`), `compact` (label slot between the ends), `renderItem`, `onPageChange` | Uses its item look and `paginationArrows` by default; `renderItem` draws every item, an ellipsis' `start` and `end` the run it hides |
 
 ### Pagination
 
@@ -123,6 +137,8 @@ Uses its item look and `paginationArrows` by default. Every prop of [`nsh/base` 
 
 | Prop           | Type                                             | Default     |
 | -------------- | ------------------------------------------------ | ----------- |
+| `page`         | `number`                                         |             |
+| `defaultPage`  | `number`                                         | `1`         |
 | `onPageChange` | `(page: number, details: ChangeDetails) => void` |             |
 | `variant`      | `"default" \| "outline"`                         | `"default"` |
 | `size`         | `"default" \| "sm"`                              | `"default"` |
@@ -133,4 +149,5 @@ Uses its item look and `paginationArrows` by default. Every prop of [`nsh/base` 
 child label and Next on one row. `renderItem` draws every item, the ellipsis included, and hands an
 ellipsis `start`, the first page left out, and `end`, the page after the last. `disabled` makes every
 item inert, the ellipsis with them. `PaginationVariant` is `"default" | "outline"` and
-`PaginationSize` is `"default" | "sm"`, the types `variant` and `size` take.
+`PaginationSize` is `"default" | "sm"`, the types `variant` and `size` take. Left out, `page` starts
+at `defaultPage` and moves on its own.

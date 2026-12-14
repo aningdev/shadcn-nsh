@@ -72,11 +72,9 @@ function App() {
             <Text>Panel</Text>
           </AccordionPanel>
         </AccordionItem>
-        <AccordionItem value="c">
+        <AccordionItem value="c" disabled>
           <AccordionHeader>
-            <AccordionTrigger testID="acc-disabled" disabled>
-              Disabled
-            </AccordionTrigger>
+            <AccordionTrigger testID="acc-disabled">Disabled</AccordionTrigger>
           </AccordionHeader>
           <AccordionPanel>
             <Text>Panel</Text>

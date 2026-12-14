@@ -80,10 +80,6 @@ Accordion
 </AccordionTrigger>
 ```
 
-```tsx
-<AccordionTrigger disabled>Can I change my address?</AccordionTrigger>
-```
-
 ### Revealed panel
 
 ```tsx
@@ -107,17 +103,32 @@ Accordion
 </Accordion>
 ```
 
+### Uncontrolled
+
+```tsx
+<Accordion defaultValue={["shipping"]}>
+  <AccordionItem value="shipping">
+    <AccordionHeader>
+      <AccordionTrigger first>How long does shipping take?</AccordionTrigger>
+    </AccordionHeader>
+    <AccordionPanel>
+      Orders leave within a day and arrive in two to five working days.
+    </AccordionPanel>
+  </AccordionItem>
+</Accordion>
+```
+
 ## API
 
 Every prop of each [`nsh/base` Accordion](https://nsh.dev/elements/accordion) part passes through. A trigger's fill, edge and ink are classes, so an app's `class` restyles them (`<AccordionTrigger class="bg-destructive" />`); `style` wins over both.
 
-| Part               | Props                                                                                                 | Description                                                 |
-| ------------------ | ----------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| `Accordion`        | `value`, `multiple`, `disabled`, `onValueChange(value, details)`, and every `nsh/base` Accordion prop | The stack of items.                                         |
-| `AccordionHeader`  | `level`, and every `nsh/base` AccordionHeader prop                                                    | The heading around the trigger.                             |
-| `AccordionItem`    | `value` (required), `disabled`, and every `nsh/base` AccordionItem prop                               | One section.                                                |
-| `AccordionPanel`   | `reveal` (on by default), `revealSpring`, `start`, `end`, and every `nsh/base` AccordionPanel prop    | Revealed content, in the panel's padding.                   |
-| `AccordionTrigger` | `children`, `first`, `start`, `disabled`, and every `nsh/base` AccordionTrigger prop                  | The title row, with a chevron that turns as the item opens. |
+| Part               | Props                                                                                                                 | Description                                                 |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `Accordion`        | `value`, `defaultValue`, `multiple`, `disabled`, `onValueChange(value, details)`, and every `nsh/base` Accordion prop | The stack of items.                                         |
+| `AccordionHeader`  | `level`, and every `nsh/base` AccordionHeader prop                                                                    | The heading around the trigger.                             |
+| `AccordionItem`    | `value` (required), `disabled`, and every `nsh/base` AccordionItem prop                                               | One section.                                                |
+| `AccordionPanel`   | `reveal` (on by default), `revealSpring`, `start`, `end`, and every `nsh/base` AccordionPanel prop                    | Revealed content, in the panel's padding.                   |
+| `AccordionTrigger` | `children`, `first`, `start`, and every `nsh/base` AccordionTrigger prop                                              | The title row, with a chevron that turns as the item opens. |
 
 ### Accordion
 
@@ -125,11 +136,15 @@ Every prop of each [`nsh/base` Accordion](https://nsh.dev/elements/accordion) pa
 
 | Prop            | Type                                                | Default |
 | --------------- | --------------------------------------------------- | ------- |
+| `defaultValue`  | `string[]`                                          |         |
 | `onValueChange` | `(value: string[], details: ChangeDetails) => void` |         |
 
 <!-- /api -->
 
-The app owns `value`, the open items' values; opening one closes the other unless `multiple`. `onValueChange` reports the next list with `details`, whose `reason` is `"none"`: `nsh/base` carries no reason for a disclosure.
+The app owns `value`, the open items' values; left out, the accordion keeps its own, starting at
+`defaultValue`. Opening one closes the other unless `multiple`. `onValueChange` reports the next list
+with `details`, whose `reason` is `"none"`: `nsh/base` carries no reason for a disclosure. `nsh/base`
+has already committed the change, so `details.cancel()` does nothing.
 
 ### AccordionTrigger
 
@@ -140,11 +155,10 @@ The app owns `value`, the open items' values; opening one closes the other unles
 | `children` | `string \| JSX.Element \| (string \| JSX.Element)[]` |         |
 | `first`    | `boolean`                                            |         |
 | `start`    | `number`                                             |         |
-| `disabled` | `boolean`                                            |         |
 
 <!-- /api -->
 
-A string child is the title, drawn as a `RowLabel` in the theme's text ink that takes the room left; to give it an ink of its own, pass a `Text` child instead. Anything else keeps its own width, in one row before the chevron that turns as the item opens. `first` drops the divider above the row. `disabled` on the trigger takes its own presses and dims it without disabling the item, whose panel's controls keep working; a disabled trigger is a plain view, so its fade is a style rather than a `disabled:` class, and the row's fill and ink still take an app's `class`.
+A string child is the title, drawn as a `RowLabel` in the theme's text ink that takes the room left; to give it an ink of its own, pass a `Text` child instead. Anything else keeps its own width, in one row before the chevron that turns as the item opens. `first` drops the divider above the row. A trigger is a button: disable the whole row with `disabled` on the `AccordionItem`, which keeps its expanded state and takes no presses.
 
 ### AccordionPanel
 

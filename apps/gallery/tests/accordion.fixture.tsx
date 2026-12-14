@@ -36,9 +36,9 @@ function App() {
             <Text>Plain body</Text>
           </AccordionPanel>
         </AccordionItem>
-        <AccordionItem value="off">
+        <AccordionItem value="off" disabled>
           <AccordionHeader>
-            <AccordionTrigger first disabled testID="broken-trigger">
+            <AccordionTrigger first testID="broken-trigger">
               Broken row
             </AccordionTrigger>
           </AccordionHeader>
@@ -46,12 +46,23 @@ function App() {
             <Text>Broken body</Text>
           </AccordionPanel>
         </AccordionItem>
-        <AccordionItem value="item-off" disabled>
+      </Accordion>
+      {/* The accordion keeps its own open items (`value` is left out). */}
+      <Accordion defaultValue={["default-plain"]}>
+        <AccordionItem value="default-plain">
           <AccordionHeader>
-            <AccordionTrigger first>Item off</AccordionTrigger>
+            <AccordionTrigger first>Default row</AccordionTrigger>
           </AccordionHeader>
           <AccordionPanel>
-            <Text>Item off body</Text>
+            <Text>Default body</Text>
+          </AccordionPanel>
+        </AccordionItem>
+        <AccordionItem value="default-closed">
+          <AccordionHeader>
+            <AccordionTrigger>Closed row</AccordionTrigger>
+          </AccordionHeader>
+          <AccordionPanel>
+            <Text>Closed body</Text>
           </AccordionPanel>
         </AccordionItem>
       </Accordion>

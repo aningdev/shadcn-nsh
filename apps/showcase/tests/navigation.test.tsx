@@ -45,9 +45,9 @@ test("SplitView: a message shows in the detail, and the sidebar hides and shows"
   await app.waitFor("text:Design review on Thursday");
   await app.press("label:Aiko Tanaka, Lunch next week?");
   await app.waitFor("text:To me · Yesterday");
-  await app.press("label:Show the mailboxes");
+  await app.press("label:Mailboxes");
   await app.waitFor("text:Archive");
-  await app.press("label:Hide the mailboxes");
+  await app.press("label:Mailboxes");
   await app.waitFor("text:Archive", { state: "gone" });
 });
 

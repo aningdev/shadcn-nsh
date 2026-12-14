@@ -121,16 +121,10 @@ function Divider(props: { show: boolean }) {
  * An item's heading: its trigger is the row — a leading icon, the title and its summary — then the
  * chevron, which turns as the item opens. A disabled one takes no presses and dims.
  */
-function Heading(props: {
-  title: string;
-  detail?: string;
-  leading?: JSX.Element;
-  disabled?: boolean;
-  level?: number;
-}) {
+function Heading(props: { title: string; detail?: string; leading?: JSX.Element; level?: number }) {
   return (
     <AccordionHeader level={props.level}>
-      <AccordionTrigger first disabled={props.disabled}>
+      <AccordionTrigger first>
         {props.leading}
         <RowLabel label={props.title} detail={props.detail} />
       </AccordionTrigger>
@@ -205,7 +199,6 @@ function Faq(props: { log: (text: string) => void }) {
               <Divider show={i() !== 0} />
               <Heading
                 title={q().question}
-                disabled={q().disabled}
                 leading={
                   <View
                     style={{

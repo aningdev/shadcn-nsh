@@ -109,7 +109,8 @@ revealed content, so a `listRow` inside it has room on both sides:
 <!-- /api -->
 
 `open` makes it controlled, `defaultOpen` starts it open, and `onOpenChange(open, details)` reports a
-press.
+press (`reason: "triggerPress"`). The row's press commits here, so `details.cancel()` keeps the
+panel as it was.
 
 ### CollapsibleContent
 

@@ -28,8 +28,8 @@ test("an app's state class wins over the look's state, and only in that state", 
   expect(fill("col-rule-on")).toBe(fill("col-over"));
   expect(fill("item-on")).toBe(fill("acc-over"));
   expect(fill("item-off")).not.toBe(fill("acc-over"));
-  // The accordion's own disabled trigger is a plain row with no disabled state: its fade is a
-  // style of the look's, and the app's class still restyles its fill.
+  // A disabled item's trigger keeps the row's fade, a style of the look's, and the app's class
+  // still restyles its fill.
   expect(opacity("acc-disabled")).toBeLessThan(1);
   expect(fill("acc-disabled")).toBe(fill("acc-plain"));
 });
