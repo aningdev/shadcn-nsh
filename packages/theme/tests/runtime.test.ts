@@ -67,7 +67,7 @@ const shadersSig = makeSignal(true);
 let activeThemeFile: NshThemeFile = nshGallery.theme;
 const tokenCalls = new Map<string, number>();
 
-const platformMock = { os: "macos", desktop: true, idiom: "desktop" };
+const platformMock = { os: "macos", desktop: true, idiom: "desktop", version: "26.0" };
 
 await mock.module("nsh", () => ({
   platform: platformMock,
@@ -239,6 +239,107 @@ describe("theme runtime caching, edge resolution, colors & controls", () => {
     expect(chrome.style.backgroundImage).toBeUndefined();
     expect(chrome.style.backdropFilter).toBeUndefined();
     expect(chrome.effect).toBeNull();
+  });
+
+  test("a system preset hands the view to the platform, keeps its fill, and falls back opaque on Android", () => {
+    const alphaOf = (css: unknown) => Number(/,\s*([\d.]+)\)$/.exec(String(css))![1]);
+    const system = () =>
+      materialTheme({
+        overlay: {
+          background: { color: "background", alpha: 0.3 },
+          material: "system/menu",
+        },
+      });
+    try {
+      platformMock.os = "macos";
+      platformMock.version = "26.0";
+      selectTheme(materialTheme({ overlay: { background: { color: "background", alpha: 0.3 } } }));
+      const plainFill = surface("overlay").style.backgroundColor;
+      selectTheme(null);
+      selectTheme(system());
+      const menu = surface("overlay");
+      expect(menu.material?.nativeOn).toEqual(["ios", "macos", "windows"]);
+      expect(menu.platformProps.ios).toEqual({ backdropMaterial: "regular" });
+      expect(menu.platformProps.macos?.backdrop.material).toBe("menu");
+      expect(menu.platformProps.windows).toEqual({ backdrop: { material: "blur" } });
+      expect(menu.platformProps.android).toEqual({ elevation: 3 });
+      // Native: the layer's own translucent fill stays, the platform draws the material.
+      expect(menu.style.backgroundColor).toBe(plainFill);
+      expect(menu.style.glassEffect).toBeUndefined();
+
+      platformMock.os = "android";
+      platformMock.version = "33";
+      selectTheme(null);
+      selectTheme(system());
+      const android = surface("overlay");
+      expect(android.platformProps.android).toEqual({ elevation: 3 });
+      // Android takes the elevation and the opaque fallback, not a CSS blur standing in.
+      expect(android.style.backdropFilter).toBeUndefined();
+      expect(alphaOf(android.style.backgroundColor)).toBe(1);
+
+      // The web draws a translucent system menu as a CSS blur and tint, not an opaque fallback.
+      platformMock.os = "web";
+      selectTheme(null);
+      selectTheme(system());
+      const web = surface("overlay");
+      expect(blurOf(web)).toContain("blur(");
+      expect(alphaOf(web.style.backgroundColor)).toBeLessThan(1);
+
+      // Other presets keep their CSS stand-in on Android.
+      platformMock.os = "android";
+      selectTheme(null);
+      selectTheme(
+        materialTheme({
+          overlay: { background: { color: "background", alpha: 0.3 }, material: "frosted" },
+        }),
+      );
+      expect(blurOf(surface("overlay"))).toContain("blur(");
+
+      platformMock.os = "macos";
+      platformMock.version = "15.6";
+      selectTheme(null);
+      selectTheme(
+        materialTheme({
+          glass: { background: { color: "popover", alpha: 0.6 }, material: "system/glass" },
+        }),
+      );
+      const old = surface("glass");
+      expect(old.style.glassEffect).toBeUndefined();
+      expect(old.platformProps.macos?.backdrop.material).toBe("popover");
+      platformMock.version = "26.0";
+      selectTheme(null);
+      selectTheme(
+        materialTheme({
+          glass: { background: { color: "popover", alpha: 0.6 }, material: "system/glass" },
+        }),
+      );
+      expect(surface("glass").style.glassEffect).toBe("regular");
+      expect(surface("glass").platformProps.macos).toBeUndefined();
+
+      // iOS takes the glass on 26+ and the UIKit material before it.
+      platformMock.os = "ios";
+      platformMock.version = "26.0";
+      selectTheme(null);
+      selectTheme(
+        materialTheme({
+          glass: { background: { color: "popover", alpha: 0.6 }, material: "system/glass" },
+        }),
+      );
+      expect(surface("glass").style.glassEffect).toBe("regular");
+      expect(surface("glass").platformProps.ios).toBeUndefined();
+      platformMock.version = "18.6";
+      selectTheme(null);
+      selectTheme(
+        materialTheme({
+          glass: { background: { color: "popover", alpha: 0.6 }, material: "system/glass" },
+        }),
+      );
+      expect(surface("glass").style.glassEffect).toBeUndefined();
+      expect(surface("glass").platformProps.ios).toEqual({ backdropMaterial: "regular" });
+    } finally {
+      platformMock.os = "macos";
+      platformMock.version = "26.0";
+    }
   });
 
   test("backdropAvailable splits the fallbacks: a blurring OS keeps its CSS blur, Android and unknown OSes raise the fill", () => {

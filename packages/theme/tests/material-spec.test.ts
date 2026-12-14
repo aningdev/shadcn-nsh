@@ -1,6 +1,11 @@
 import { describe, expect, test } from "bun:test";
 
-import { DECORATIVE_MATERIALS, presetReadability, resolveMaterial } from "../materials";
+import {
+  DECORATIVE_MATERIALS,
+  type NativeOs,
+  presetReadability,
+  resolveMaterial,
+} from "../materials";
 import { defineTheme, type MaterialSpec, type SurfaceLayer, type SurfaceMaterial } from "../schema";
 import { baseSpec } from "../themes/nsh-gallery";
 
@@ -130,6 +135,141 @@ describe("MaterialSpec", () => {
     expect(() => resolveMaterial("vibrancy", "light")).toThrow("Unknown material preset");
     // @ts-expect-error — channels take no vendor kind.
     layer({ kind: "vibrancy" });
+  });
+});
+
+describe("system presets", () => {
+  const table = [
+    {
+      id: "system/sidebar",
+      ios: "chrome",
+      macos: "sidebar",
+      windows: false,
+      android: undefined,
+    },
+    {
+      id: "system/header",
+      ios: "thin",
+      macos: "headerView",
+      windows: false,
+      android: 1,
+    },
+    {
+      id: "system/menu",
+      ios: "regular",
+      macos: "menu",
+      windows: true,
+      android: 3,
+    },
+    {
+      id: "system/sheet",
+      ios: "thick",
+      macos: "sheet",
+      windows: true,
+      android: 6,
+    },
+    {
+      id: "system/tooltip",
+      ios: "regular",
+      macos: "toolTip",
+      windows: true,
+      android: 6,
+    },
+    {
+      id: "system/glass",
+      ios: "regular",
+      macos: "popover",
+      windows: true,
+      android: 6,
+    },
+  ] as const;
+
+  for (const row of table) {
+    test(`${row.id} resolves each platform's material beside a blur and tint fallback`, () => {
+      const resolved = resolveMaterial({ preset: row.id, native: true }, "light", {
+        macosVersion: "26.0",
+      });
+      expect(resolved.props.ios).toEqual({ backdropMaterial: row.ios });
+      expect(resolved.props.windows).toEqual(
+        row.windows ? { backdrop: { material: "blur" } } : undefined,
+      );
+      expect(resolved.props.android).toEqual(
+        row.android === undefined ? undefined : { elevation: row.android },
+      );
+      // The sidebar and header are opaque; the reading roles keep a low-alpha base or tint.
+      expect(resolved.fallbackOpacity).toBe(1);
+      expect(resolved.blur).toBeGreaterThan(0);
+      expect(resolved.grain).toBeNull();
+      expect(resolved.optics).toBeNull();
+      expect(resolved.sheen).toEqual([]);
+      expect(JSON.stringify(resolved)).not.toContain("glassTintColor");
+      const expectedNative: NativeOs[] = [
+        "ios",
+        "macos",
+        ...(row.windows ? ["windows" as const] : []),
+      ];
+      if (row.id === "system/glass") {
+        // Apple's glass replaces the AppKit backdrop on macOS 26.
+        expect(resolved.glassEffect).toBe("regular");
+        expect(resolved.nativeOn).toEqual(expectedNative);
+        expect(resolved.props.macos).toBeUndefined();
+      } else {
+        expect(resolved.glassEffect).toBeUndefined();
+        expect(resolved.nativeOn).toEqual(expectedNative);
+        expect(resolved.props.macos?.backdrop.material).toBe(row.macos);
+      }
+    });
+  }
+
+  test("system/glass takes the macOS backdrop before macOS 26", () => {
+    const old = resolveMaterial("system/glass", "dark", { macosVersion: "15.6" });
+    expect(old.glassEffect).toBeUndefined();
+    expect(old.props.macos?.backdrop.material).toBe("popover");
+    expect(old.nativeOn).toEqual(["ios", "macos", "windows"]);
+  });
+
+  test("system/glass takes Apple's glass on iOS 26 and backdropMaterial before it", () => {
+    const current = resolveMaterial("system/glass", "light", {
+      platform: "ios",
+      iosVersion: "26.0",
+    });
+    expect(current.glassEffect).toBe("regular");
+    expect(current.props.ios).toBeUndefined();
+    const old = resolveMaterial("system/glass", "light", {
+      platform: "ios",
+      iosVersion: "18.6",
+    });
+    expect(old.glassEffect).toBeUndefined();
+    expect(old.props.ios).toEqual({ backdropMaterial: "regular" });
+  });
+
+  test("native:false forces the fallback everywhere, including the iOS recipe", () => {
+    for (const row of table) {
+      const resolved = resolveMaterial({ preset: row.id, native: false }, "light");
+      expect(resolved.props).toEqual({});
+      expect(resolved.nativeOn).toEqual([]);
+      expect(resolved.glassEffect).toBeUndefined();
+      expect(resolved.fallbackOpacity).toBe(1);
+    }
+  });
+
+  test("a platform set to false opts only that platform out", () => {
+    const off = resolveMaterial(
+      { preset: "system/menu", native: { windows: false, ios: false } },
+      "light",
+    );
+    expect(off.props.windows).toBeUndefined();
+    expect(off.props.ios).toBeUndefined();
+    expect(off.props.macos?.backdrop.material).toBe("menu");
+    expect(off.nativeOn).toEqual(["macos"]);
+    const glass = resolveMaterial(
+      { preset: "system/glass", native: { ios: false, macos: false } },
+      "light",
+    );
+    expect(glass.glassEffect).toBeUndefined();
+    expect(glass.props.ios).toBeUndefined();
+    expect(glass.props.macos).toBeUndefined();
+    expect(glass.nativeOn).toEqual(["windows"]);
   });
 });
 

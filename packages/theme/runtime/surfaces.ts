@@ -13,7 +13,12 @@ import {
   resolveSurfaceEffect,
   type ResolvedSurfaceEffect,
 } from "../effects";
-import { resolveMaterial, textureChannels, type ResolvedMaterial } from "../materials";
+import {
+  type MaterialEnvironment,
+  resolveMaterial,
+  textureChannels,
+  type ResolvedMaterial,
+} from "../materials";
 import type {
   AnyColorKey,
   ColorExpr,
@@ -268,9 +273,25 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
   if (sides) Object.assign(style, edgeSides(layer));
 
   const mode: Mode = isDark() ? "dark" : "light";
-  const resolved = layer.material && !terminal ? resolveMaterial(layer.material, mode) : undefined;
+  const resolved =
+    layer.material && !terminal
+      ? resolveMaterial(layer.material, mode, {
+          platform: platform.os as MaterialEnvironment["platform"],
+          ...(platform.os === "macos" ? { macosVersion: platform.version } : {}),
+          ...(platform.os === "ios" ? { iosVersion: platform.version } : {}),
+        })
+      : undefined;
   const gpu = !terminal && shadersAvailable();
-  const blurs = backdropAvailable(platform.os);
+  // Android has no material of its own for these, and Linux/GPUI has no blurred material: they draw
+  // the elevation or the opaque fallback, never a CSS blur standing in for one. The opaque system
+  // roles (sidebar, header) stay opaque on Web and Windows too; glass keeps its CSS blur there.
+  const preset = resolved?.preset;
+  const opaqueSystem =
+    preset?.startsWith("system/") === true &&
+    (platform.os === "android" ||
+      platform.os === "linux" ||
+      ((platform.os === "web" || platform.os === "windows") && (resolved?.tintAlpha ?? 0) >= 1));
+  const blurs = backdropAvailable(platform.os) && !opaqueSystem;
   // Tier 4: the platform draws the material, so no shader runs for it.
   const native = resolved !== undefined && drawnNatively(resolved);
   // A texture with its own WGSL takes the layer's one shader slot; a built-in one is channels.
@@ -388,6 +409,7 @@ function compileSurfaceLayer0(layer: SurfaceLayer, options: CompileOptions = {})
     ...(resolved?.props.ios ? { ios: resolved.props.ios } : {}),
     ...(resolved?.props.windows ? { windows: resolved.props.windows } : {}),
     ...(resolved?.props.macos ? { macos: resolved.props.macos } : {}),
+    ...(resolved?.props.android ? { android: resolved.props.android } : {}),
     ...(elevation && typeof layer.elevation === "number"
       ? { android: { elevation: layer.elevation } }
       : {}),

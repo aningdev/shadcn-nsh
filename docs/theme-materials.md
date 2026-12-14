@@ -37,3 +37,16 @@
 | `button.secondary.edge`     | —             | —             | —                            | —               | —           | `raised` → — |
 | `button.outline.edge`       | —             | —             | —                            | —               | —           | `raised` → — |
 | `choice.face`               | —             | —             | —                            | —               | —           | `inset` → —  |
+
+## 3 系统材质
+
+`system/*` 预设交给平台自己画；没有原生材质的平台画 CSS 模糊与低透明度底色，模糊不可用的平台画不透明底色。macOS 26 起 Apple 的系统玻璃取代 AppKit 背板。
+
+| 预设             | macOS 26+        | macOS <26  | iOS     | Windows | Android              | Web / Linux             |
+| ---------------- | ---------------- | ---------- | ------- | ------- | -------------------- | ----------------------- |
+| `system/sidebar` | sidebar          | sidebar    | chrome  | —       | 不透明               | blur 20 · tint 1/1      |
+| `system/header`  | headerView       | headerView | thin    | —       | 不透明 · elevation 1 | blur 20 · tint 1/1      |
+| `system/menu`    | menu             | menu       | regular | blur    | 不透明 · elevation 3 | blur 20 · tint 0.55/0.6 |
+| `system/sheet`   | sheet            | sheet      | thick   | blur    | 不透明 · elevation 6 | blur 30 · tint 0.68/0.7 |
+| `system/tooltip` | toolTip          | toolTip    | regular | blur    | 不透明 · elevation 6 | blur 24 · tint 0.6/0.62 |
+| `system/glass`   | 系统玻璃 regular | popover    | regular | blur    | 不透明 · elevation 6 | blur 26 · tint 0.2/0.16 |

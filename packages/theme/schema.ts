@@ -211,6 +211,12 @@ export type DecorativeMaterialId =
 /** The built-in presets (`packages/theme/materials.ts`): system ones are `<family>/<tier>`, then the decorative ids. */
 export type MaterialPresetId =
   | DecorativeMaterialId
+  | "system/sidebar"
+  | "system/header"
+  | "system/menu"
+  | "system/sheet"
+  | "system/tooltip"
+  | "system/glass"
   | "vibrancy/ultraThin"
   | "vibrancy/thin"
   | "vibrancy/regular"
@@ -338,19 +344,19 @@ export interface MaterialGrain {
 
 /**
  * Hand a material to the platform's own one. `true` takes the preset's platform recipe; an object
- * overrides a part of it (names match NSH).
+ * overrides a part of it (names match NSH), and `false` on one platform opts that platform out.
  */
 export type MaterialNative =
   | boolean
   | {
-      /** AppKit visual-effect backdrop. */
-      readonly macos?: MacOsBackdropSpec;
-      /** UIKit blur material of the `backdropFilter`. */
-      readonly ios?: IosBackdropMaterial;
-      /** Windows backdrop material. */
-      readonly windows?: "blur";
-      /** The system glass (`glassEffect`) on macOS and iOS. */
-      readonly glass?: "regular" | "clear";
+      /** AppKit visual-effect backdrop, or `false` to draw the fallback on macOS. */
+      readonly macos?: MacOsBackdropSpec | false;
+      /** UIKit blur material of the `backdropFilter`, or `false` on iOS. */
+      readonly ios?: IosBackdropMaterial | false;
+      /** Windows backdrop material, or `false` on Windows. */
+      readonly windows?: "blur" | false;
+      /** The system glass (`glassEffect`) on macOS and iOS, or `false` for neither. */
+      readonly glass?: "regular" | "clear" | false;
     };
 
 /**

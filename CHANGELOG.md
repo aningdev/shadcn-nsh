@@ -134,6 +134,17 @@
 
 ### Added
 
+- **Six system material presets hand a surface to the platform it runs on.** `system/sidebar`,
+  `system/header`, `system/menu`, `system/sheet`, `system/tooltip` and `system/glass` carry each
+  platform's recipe — iOS `backdropMaterial`, macOS AppKit backdrop (or the system glass on macOS 26
+  and later), Windows `backdrop`, Android elevation — beside a CSS blur and low-alpha fill for
+  platforms without one. Android takes the elevation and an opaque fallback, never a CSS blur
+  standing in for a material; a platform with no native material blurs. Use one where an app wants
+  the system's own look:
+  `surface("overlay", { material: "system/menu" })`, or a theme's `surfaces.overlay.material`.
+  `native` now also takes per-platform `false` (`{ ios: false, glass: false }`) to turn one platform
+  off and leave the others native. `resolveMaterial` accepts a `macosVersion` environment
+  (`{ macosVersion: "26.0" }`) so a test can pick the side of the glass/backdrop switch.
 - **A `Listbox` holds one row of a list, or several.** `Listbox` is a column of `ListboxItem` rows,
   each carrying its `value` and holding the `Item` parts the app writes inside it: a press chooses
   the row, and the list reports it — `value` / `defaultValue`, `onValueChange(value, details)`,
