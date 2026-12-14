@@ -52,7 +52,7 @@ function Launches(props: { launches: Accessor<number | null> }) {
 function NoteCard(props: {
   note: Accessor<string>;
   saved: Accessor<Saved>;
-  onWrite: (event: { value: string }) => void;
+  onWrite: (value: string) => void;
 }) {
   const hint = () =>
     ({ idle: "", saving: "Saving…", saved: "Saved", failed: "Not saved" })[props.saved()];
@@ -67,7 +67,7 @@ function NoteCard(props: {
       <Input
         multiline
         value={props.note()}
-        onChange={props.onWrite}
+        onValueChange={props.onWrite}
         placeholder="Write something, then come back to it"
         accessibilityLabel="Note"
         style={{ height: 120 }}
@@ -163,7 +163,7 @@ export function StorageDemo() {
   };
   void open();
 
-  const write = ({ value: text }: { value: string }) => {
+  const write = (text: string) => {
     note.set(text);
     saved.set("saving");
     (text ? Storage.setItem(NOTE, text) : Storage.removeItem(NOTE)).then(

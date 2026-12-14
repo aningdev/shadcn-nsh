@@ -37,11 +37,28 @@ test("a press on an addon puts the keys in the control", async () => {
   await app.waitFor("text:value=h");
 });
 
-test("the control in a group takes text, and a button beside it clears it", async () => {
-  const app = await open("./input-group.fixture.tsx");
+test("the control in a group takes text, and InputClear shows, clears it and takes the keys back", async () => {
+  const app = await open("./input-group.fixture.tsx", { platform: "macos" });
+  // Nothing to clear: no button beside an empty control.
+  expect(app.layout("id:clear")).toBeFalsy();
   await app.type("id:search", "hel");
   await app.waitFor("text:value=hel");
   await app.press("id:clear");
+  await app.waitFor("text:value=—");
+  expect(app.layout("id:clear")).toBeFalsy();
+  // The press left the keys in the control, not on the button.
+  await app.keyboard.press("q");
+  await app.waitFor("text:value=q");
+});
+
+test("Escape clears a filled control that has an InputClear, once", async () => {
+  const app = await open("./input-group.fixture.tsx", { platform: "macos" });
+  await app.type("id:search", "hel");
+  await app.waitFor("text:value=hel");
+  await app.keyboard.press("escape");
+  await app.waitFor("text:value=—");
+  // An empty control keeps the key for whatever else wants it.
+  await app.keyboard.press("escape");
   await app.waitFor("text:value=—");
 });
 

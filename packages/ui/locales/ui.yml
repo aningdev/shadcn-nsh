@@ -1213,6 +1213,16 @@ ui.imageViewer.label:
   fr: Image
   es: Imagen
 
+ui.input.clear:
+  en: Clear
+  zh: 清除
+  zh-Hant: 清除
+  ja: 消去
+  ko: 지우기
+  de: Leeren
+  fr: Effacer
+  es: Borrar
+
 ui.messageScroller.toEnd:
   en: Scroll to end
   zh: 滚动到末尾

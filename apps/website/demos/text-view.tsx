@@ -162,7 +162,7 @@ function App() {
           <Input
             multiline
             value={pasted()}
-            onChange={({ value }) => pasted.set(value)}
+            onValueChange={(value) => pasted.set(value)}
             placeholder="Paste here"
             style={{ height: 110 }}
           />

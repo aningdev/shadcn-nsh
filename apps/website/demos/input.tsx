@@ -173,7 +173,7 @@ function App() {
           >
             <Input
               value={name()}
-              onChange={({ value }) => name.set(value)}
+              onValueChange={(value) => name.set(value)}
               placeholder="Ada Lovelace"
               maxLength={20}
               returnKeyType="next"
@@ -184,7 +184,7 @@ function App() {
             <Input
               ref={passwordInput}
               value={password()}
-              onChange={({ value }) => password.set(value)}
+              onValueChange={(value) => password.set(value)}
               masked
               returnKeyType="done"
               onSubmit={signIn}
@@ -195,7 +195,7 @@ function App() {
               multiline
               grow
               value={notes()}
-              onChange={({ value }) => notes.set(value)}
+              onValueChange={(value) => notes.set(value)}
               placeholder="Anything else?"
             />
           </Field>
@@ -218,7 +218,7 @@ function App() {
             <Field label="Email">
               <Input
                 value={email()}
-                onChange={({ value }) => email.set(value)}
+                onValueChange={(value) => email.set(value)}
                 keyboardType="email-address"
                 autoComplete="email"
                 autoCapitalize="none"
@@ -232,7 +232,7 @@ function App() {
               <Input
                 ref={secretInput}
                 value={secret()}
-                onChange={({ value }) => secret.set(value)}
+                onValueChange={(value) => secret.set(value)}
                 masked
                 autoComplete="current-password"
                 returnKeyType="next"
@@ -245,7 +245,7 @@ function App() {
               <Input
                 ref={codeInput}
                 value={code()}
-                onChange={({ value }) => code.set(value)}
+                onValueChange={(value) => code.set(value)}
                 keyboardType="number-pad"
                 autoComplete="one-time-code"
                 maxLength={6}
@@ -268,7 +268,7 @@ function App() {
             <Input
               variant="ghost"
               value="Untitled note"
-              onChange={({ value }) => notes.set(value)}
+              onValueChange={(value) => notes.set(value)}
               accessibilityLabel="Title"
               style={{ fontSize: 17, fontWeight: "600" }}
             />

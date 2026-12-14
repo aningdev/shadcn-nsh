@@ -436,13 +436,15 @@ type _dockArea = Assert<KeepsBase<BaseDockAreaProps, DockAreaProps, never>>;
 type _editor = Assert<KeepsBase<BaseEditorProps, EditorProps, "onChange">>;
 /** `RichEditorProps`. */
 type _richEditor = Assert<KeepsBase<BaseRichEditorProps, RichEditorProps, "editable">>;
-/** `InputProps` — the base's `readonly` is this library's `readOnly`. */
-type _input = Assert<KeepsBase<BaseInputProps, InputProps, "readonly">>;
+/** `InputProps` — the base's `readonly` is this library's `readOnly`, and its `onChange` is `onValueChange`. */
+type _input = Assert<KeepsBase<BaseInputProps, InputProps, "onChange" | "readonly">>;
 /** `InputGroupInputProps` — the group holds the control's `ref`, to put the keys in it from an addon, and `readonly` is its `readOnly`. */
-type _inputGroupInput = Assert<KeepsBase<BaseInputProps, InputGroupInputProps, "ref" | "readonly">>;
+type _inputGroupInput = Assert<
+  KeepsBase<BaseInputProps, InputGroupInputProps, "onChange" | "ref" | "readonly">
+>;
 /** `InputGroupTextareaProps` — as `InputGroupInputProps`, and `multiline` is the part's own. */
 type _inputGroupTextarea = Assert<
-  KeepsBase<BaseInputProps, InputGroupTextareaProps, "multiline" | "ref" | "readonly">
+  KeepsBase<BaseInputProps, InputGroupTextareaProps, "multiline" | "onChange" | "ref" | "readonly">
 >;
 /** `LinkProps`. */
 type _link = Assert<KeepsBase<BaseLinkProps, LinkProps, never>>;

@@ -4,7 +4,7 @@ import { Icon } from "@shadcn-nsh/ui";
 // `Form`, `Search`, `SelectionDemo`) with this library's parts — a field that checks itself as it is
 // typed, input groups with a prefix and a suffix, a search that waits for the typing to stop, and
 // the text a field carries (uppercased, read-only, disabled, a growing message).
-import { Check, CircleX, Eye, EyeOff, Lock, Mail, Search } from "lucide";
+import { Check, Eye, EyeOff, Lock, Mail, Search } from "lucide";
 import type { InputRef, JSX } from "nsh";
 import {
   cleanup,
@@ -22,6 +22,7 @@ import {
 import { Button } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
 import {
+  InputClear,
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
@@ -316,7 +317,6 @@ export function InputDemo() {
   const pendingSearch = signal(false);
   const timer = signal<ReturnType<typeof setTimeout> | undefined>(undefined);
   cleanup(() => clearTimeout(timer()));
-  const queryRef = signal<InputRef | undefined>(undefined);
   const change = (value: string) => {
     query.set(value);
     clearTimeout(timer());
@@ -373,7 +373,7 @@ export function InputDemo() {
               accessibilityLabel="Name"
               autoCapitalize="words"
               placeholder="Ada Lovelace"
-              onChange={({ value }) => name.set(value)}
+              onValueChange={(value) => name.set(value)}
               onBlur={touch("name")}
               invalid={!!nameError()}
               reject={nameError() ? refused() : undefined}
@@ -398,7 +398,7 @@ export function InputDemo() {
                   autoCapitalize="none"
                   placeholder="ada@example.com"
                   accessibilityLabel="E-mail"
-                  onChange={({ value }) => {
+                  onValueChange={(value) => {
                     email.set(value);
                     touched.update((t) => ({ ...t, email: true }));
                   }}
@@ -420,7 +420,7 @@ export function InputDemo() {
                     masked={!reveal()}
                     accessibilityLabel="Password"
                     placeholder="At least 8 characters"
-                    onChange={({ value }) => {
+                    onValueChange={(value) => {
                       password.set(value);
                       touched.update((t) => ({ ...t, password: true }));
                     }}
@@ -473,7 +473,7 @@ export function InputDemo() {
                 autoCapitalize="none"
                 placeholder="my-team"
                 accessibilityLabel="Site address"
-                onChange={({ value }) => {
+                onValueChange={(value) => {
                   site.set(value);
                   last.set(`Site address: ${value || "empty"}`);
                 }}
@@ -494,7 +494,7 @@ export function InputDemo() {
                   keyboardType="decimal-pad"
                   placeholder="0.00"
                   accessibilityLabel="Price"
-                  onChange={({ value }) => price.set(value)}
+                  onValueChange={(value) => price.set(value)}
                 />
                 <InputGroupAddon align="inline-end">
                   <InputGroupText>USD</InputGroupText>
@@ -509,7 +509,7 @@ export function InputDemo() {
                   maxLength={2}
                   placeholder="15"
                   accessibilityLabel="Discount"
-                  onChange={({ value }) => discount.set(value)}
+                  onValueChange={(value) => discount.set(value)}
                 />
                 <InputGroupAddon align="inline-end">
                   <InputGroupText>%</InputGroupText>
@@ -527,7 +527,7 @@ export function InputDemo() {
                 autoCapitalize="none"
                 placeholder="ada"
                 accessibilityLabel="Handle"
-                onChange={({ value }) => handle.set(value)}
+                onValueChange={(value) => handle.set(value)}
               />
             </InputGroup>
           </Field>
@@ -542,25 +542,14 @@ export function InputDemo() {
             </InputGroupText>
           </InputGroupAddon>
           <InputGroupInput
-            ref={(node) => queryRef.set(node)}
             value={query()}
             autoCapitalize="none"
             placeholder="Search cities or countries"
             accessibilityLabel="Search cities"
-            onChange={({ value }) => change(value)}
+            onValueChange={(value) => change(value)}
           />
           <InputGroupAddon align="inline-end">
-            <InputGroupButton
-              size="icon-xs"
-              accessibilityLabel="Clear the search"
-              disabled={query().length === 0}
-              onPress={() => {
-                change("");
-                queryRef()?.focus();
-              }}
-            >
-              <Icon icon={CircleX} size={14} tint={colors.mutedForeground} />
-            </InputGroupButton>
+            <InputClear />
           </InputGroupAddon>
         </InputGroup>
         <View style={{ gap: 6, marginTop: 8 }}>
@@ -622,7 +611,7 @@ export function InputDemo() {
                 maxLength={3}
                 placeholder="36"
                 accessibilityLabel="Age"
-                onChange={({ value }) => {
+                onValueChange={(value) => {
                   age.set(value);
                   last.set(`Age: ${value || "empty"}`);
                 }}
@@ -638,7 +627,7 @@ export function InputDemo() {
                   keyboardType="decimal-pad"
                   placeholder="0.00"
                   accessibilityLabel="Amount"
-                  onChange={({ value }) => amount.set(value)}
+                  onValueChange={(value) => amount.set(value)}
                 />
               </InputGroup>
             </Field>
@@ -649,7 +638,7 @@ export function InputDemo() {
               keyboardType="numbers-and-punctuation"
               placeholder="-12.5"
               accessibilityLabel="Offset"
-              onChange={({ value }) => offset.set(value)}
+              onValueChange={(value) => offset.set(value)}
             />
           </Field>
           <Field label="Verification code" hint={`${code().length}/6`}>
@@ -667,7 +656,7 @@ export function InputDemo() {
                 fontVariant: ["tabular-nums"],
                 textAlign: "center",
               }}
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 code.set(value);
                 last.set(`Code: ${value.length} of 6`);
               }}
@@ -685,7 +674,7 @@ export function InputDemo() {
               selectedRange={chosen()}
               autoComplete="off"
               accessibilityLabel="Passage"
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 passage.set(value);
                 chosen.set(undefined);
               }}
@@ -760,7 +749,7 @@ export function InputDemo() {
               value={shout()}
               accessibilityLabel="Controlled"
               placeholder="TYPE IN LOWER CASE"
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 shout.set(value.toUpperCase());
                 last.set(`Shout: ${value.toUpperCase() || "empty"}`);
               }}
@@ -793,7 +782,7 @@ export function InputDemo() {
                 placeholder="Return adds a line"
                 accessibilityLabel="Message"
                 style={{ minHeight: 88 }}
-                onChange={({ value }) => notes.set(value)}
+                onValueChange={(value) => notes.set(value)}
               />
             </Field>
             {/* The bar's end is the field's 280: no limit to stand on it. */}

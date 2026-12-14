@@ -547,7 +547,7 @@ export function SplitViewDemo() {
                     <Input
                       multiline
                       value={draft()}
-                      onChange={({ value }) => draft.set(value)}
+                      onValueChange={(value) => draft.set(value)}
                       placeholder="Write a reply"
                       accessibilityLabel="Reply text"
                       style={{ flex: 1, minHeight: 120, padding: 12, fontSize: density.body }}

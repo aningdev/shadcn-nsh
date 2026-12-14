@@ -27,6 +27,7 @@ import { Icon } from "@/packages/ui";
 import { Bubble, BubbleContent } from "@/packages/ui/bubble";
 import { RoundButton } from "@/packages/ui/button";
 import {
+  InputClear,
   InputGroup,
   InputGroupAddon,
   InputGroupButton,
@@ -211,7 +212,7 @@ function App() {
               </InputGroupAddon>
               <InputGroupInput
                 value={query()}
-                onChange={({ value }) => search(value)}
+                onValueChange={(value) => search(value)}
                 placeholder="Search cities"
                 accessibilityLabel="Search cities"
                 returnKeyType="search"
@@ -221,14 +222,7 @@ function App() {
                 <If when={pending()}>
                   <Spinner diameter={desktop ? 12 : 15} tint={ui().muted} />
                 </If>
-                <If when={query().length > 0}>
-                  <InputGroupButton
-                    size="icon-xs"
-                    accessibilityLabel="Clear the search"
-                    onPress={clearSearch}
-                    icon={CircleX}
-                  />
-                </If>
+                <InputClear />
               </InputGroupAddon>
             </InputGroup>
 
@@ -303,7 +297,7 @@ function App() {
           <InputGroup>
             <InputGroupInput
               value={amount()}
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 amount.set(value);
                 say("amount", value);
               }}
@@ -336,7 +330,7 @@ function App() {
             <InputGroup style={{ borderRadius: 22, padding: 6 }}>
               <InputGroupTextarea
                 value={message()}
-                onChange={({ value }) => {
+                onValueChange={(value) => {
                   message.set(value);
                   say("message", value);
                 }}
@@ -432,7 +426,7 @@ function App() {
             </InputGroupAddon>
             <InputGroupTextarea
               value={note()}
-              onChange={({ value }) => {
+              onValueChange={(value) => {
                 note.set(value);
                 say("note", value);
               }}
@@ -507,7 +501,7 @@ function App() {
           <InputGroup>
             <InputGroupTextarea
               value={bio()}
-              onChange={({ value }) => bio.set(value.slice(0, 120))}
+              onValueChange={(value) => bio.set(value.slice(0, 120))}
               placeholder="Write a short bio"
               style={{ minHeight: 64 }}
               accessibilityLabel="Bio"
@@ -608,7 +602,7 @@ function App() {
             </InputGroupAddon>
             <InputGroupTextarea
               value={code()}
-              onChange={({ value }) => code.set(value)}
+              onValueChange={(value) => code.set(value)}
               style={{ minHeight: 96, fontFamily: font.mono }}
               accessibilityLabel="Code"
             />
