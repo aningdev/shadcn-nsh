@@ -182,17 +182,7 @@ function App() {
                   <SplitViewContent
                     title={folder()}
                     leading={
-                      <If
-                        when={compact()}
-                        else={
-                          <SplitViewTrigger
-                            columnVisibility={visibility()}
-                            onColumnVisibilityChange={(columnVisibility) =>
-                              setVisibility(columnVisibility)
-                            }
-                          />
-                        }
-                      >
+                      <If when={compact()} else={<SplitViewTrigger />}>
                         <BackButton title="Folders" onPress={() => setVisibility("all")} />
                       </If>
                     }

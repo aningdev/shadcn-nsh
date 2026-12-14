@@ -10,23 +10,14 @@ import {
   type ColumnVisibility,
   type SplitViewProps as BaseSplitViewProps,
 } from "nsh/base";
+import { t } from "nsh/i18n";
 
-import {
-  colors,
-  feedback,
-  header,
-  rounded,
-  font,
-  shape,
-  stroke,
-  surface,
-  surfaceBorderWidth,
-  terminal,
-} from "../theme";
-import { Icon, PanelLeft } from "./lib/icons";
-import { joinClass, lookClasses, stateProps } from "./lib/look";
-import { baseChange, type ChangeDetails } from "./lib/state";
+import { colors, header, font, stroke, surface, surfaceBorderWidth, terminal } from "../theme";
+import { PanelLeft } from "./lib/icons";
+import { joinClass, lookClasses } from "./lib/look";
+import { createControllable, type ChangeDetails } from "./lib/state";
 import { SurfaceFrame } from "./lib/surface";
+import { Toggle, type ToggleProps } from "./toggle";
 import { tooltipBubble } from "./tooltip";
 
 export type { ColumnVisibility };
@@ -34,13 +25,26 @@ export type { ColumnVisibility };
 /** Which column a page or a header belongs to. */
 export type SplitViewColumn = "sidebar" | "content" | "detail";
 
-/** What `SplitView` tells its parts: whether it has a `content` column. */
-const SplitViewContext = context<{ threeColumns: () => boolean } | null>(null);
+/** What `SplitView` tells its parts: whether it has a `content` column, and which columns show. */
+const SplitViewContext = context<{
+  threeColumns: () => boolean;
+  columnVisibility: () => ColumnVisibility;
+  setColumnVisibility: (
+    columnVisibility: ColumnVisibility,
+    details?: Partial<ChangeDetails>,
+  ) => void;
+} | null>(null);
 
 /** Every prop of `nsh/base`'s SplitView. `class` and `style` come after the look's. */
 export type SplitViewProps = Omit<BaseSplitViewProps, "onColumnVisibilityChange"> & {
-  /** The app chose which columns show: the columns, and `details` (`reason: "none"`: the app's
-   * own press is the only way it changes; a `SplitViewTrigger` reports its press). */
+  /** Which columns show at first, while the app leaves `columnVisibility` out. A
+   * `SplitViewTrigger` then changes it itself.
+   * @default "automatic"
+   */
+  defaultColumnVisibility?: ColumnVisibility;
+  /** The columns now, and `details`: `reason: "press"` when a `SplitViewTrigger` pressed it (it
+   * commits here, so `cancel()` keeps the old columns), `"none"` when the split itself reported
+   * the change. */
   onColumnVisibilityChange?: (columnVisibility: ColumnVisibility, details: ChangeDetails) => void;
 };
 
@@ -51,18 +55,39 @@ export type SplitViewProps = Omit<BaseSplitViewProps, "onColumnVisibilityChange"
  * (`SplitViewSidebar`, `SplitViewContent`, `SplitViewDetail`).
  */
 export function SplitView(props: SplitViewProps) {
-  const [, rest] = split(props, ["class", "style", "onColumnVisibilityChange"]);
+  const [, rest] = split(props, [
+    "class",
+    "style",
+    "defaultColumnVisibility",
+    "onColumnVisibilityChange",
+  ]);
   const look = splitViewLook;
   // Whether the app passed a content column, without building it: a column's trigger asks while
   // that column is being built.
   const threeColumns = () => "content" in props;
+  // The app's value while it gives one, the split's own otherwise: a trigger's press lands here.
+  const visibility = createControllable<ColumnVisibility>({
+    get value() {
+      return props.columnVisibility ?? undefined;
+    },
+    defaultValue: props.defaultColumnVisibility ?? "automatic",
+    onValueChange: (columnVisibility, details) =>
+      props.onColumnVisibilityChange?.(columnVisibility, details),
+  });
   const root = computed(() => lookClasses(look.root()));
   return (
-    <SplitViewContext.Provider value={{ threeColumns }}>
+    <SplitViewContext.Provider
+      value={{
+        threeColumns,
+        columnVisibility: visibility.value,
+        setColumnVisibility: visibility.setValue,
+      }}
+    >
       <BaseSplitView
         {...rest}
+        columnVisibility={visibility.value()}
         onColumnVisibilityChange={({ columnVisibility }) =>
-          props.onColumnVisibilityChange?.(columnVisibility, baseChange())
+          visibility.setValue(columnVisibility, { reason: "none" })
         }
         class={joinClass(root().class, props.class)}
         style={[root().rest, props.style ?? null]}
@@ -163,76 +188,45 @@ export function SplitViewHeader(props: SplitViewHeaderProps) {
   );
 }
 
-/** The sidebar button. Pressing it hides the sidebar, or shows every column. */
-export type SplitViewTriggerProps = Omit<ViewProps, "children"> & {
-  /**
-   * Which columns show. The sidebar is showing for `"automatic"` and `"all"` (and when this is
-   * left out), and for `"doubleColumn"` in a split of two columns. A press hides it with
-   * `"detailOnly"` in two columns and `"doubleColumn"` in three, and reports `"all"` when it
-   * is hidden.
-   */
-  columnVisibility?: ColumnVisibility;
-  /** The press chose which columns show: the columns, and `details` (`reason: "none"`: the press
-   * is the only way it changes). The app owns the value, as `SplitView` does. */
-  onColumnVisibilityChange?: (columnVisibility: ColumnVisibility, details: ChangeDetails) => void;
-  /** Runs on the press, before `onColumnVisibilityChange`. */
-  onPress?: () => void;
-  /** What screen readers say. Defaults to "Hide the sidebar" or "Show the sidebar". */
-  accessibilityLabel?: string;
+/**
+ * The sidebar button: a `Toggle` that is on while the sidebar shows. Its press changes the split's
+ * `columnVisibility` through the split: `"all"` to show the sidebar, `"doubleColumn"` in three
+ * columns or `"detailOnly"` in two to hide it.
+ */
+export type SplitViewTriggerProps = Omit<
+  ToggleProps,
+  "children" | "icon" | "text" | "pressed" | "onPressedChange"
+> & {
+  /** What screen readers say: the sidebar's name ("Sidebar"). */
+  accessibilityLabel?: string | null;
+  /** The hint over it: the same name, by default. */
+  tooltip?: JSX.Element;
 };
 
 /**
- * The button that hides and shows the sidebar. It does not change what the split shows: the app
- * sets `columnVisibility` from `onColumnVisibilityChange`, the same value `SplitView` takes. iOS
- * draws the system's sidebar button, so a page leaves this one out there.
+ * The button that shows and hides the sidebar. It changes the split's `columnVisibility` itself;
+ * the app follows the change in `SplitView`'s `onColumnVisibilityChange`, and owns the value only
+ * when it passes one. iOS draws the system's sidebar button, so a page leaves this one out there.
  */
 export function SplitViewTrigger(props: SplitViewTriggerProps) {
-  const parent = SplitViewContext();
-  const threeColumns = () => parent?.threeColumns() ?? false;
-  const shown = () => sidebarShown(props.columnVisibility, threeColumns());
-  const label = () =>
-    props.accessibilityLabel ?? (shown() ? "Hide the sidebar" : "Show the sidebar");
-  const look = splitViewTriggerLook;
-  const [, rest] = split(props, [
-    "columnVisibility",
-    "onColumnVisibilityChange",
-    "onPress",
-    "accessibilityLabel",
-    "class",
-    "classList",
-    "style",
-  ]);
-  const face = computed(() => lookClasses(look.style()));
+  const ctx = useSplitView();
+  const [, rest] = split(props, ["accessibilityLabel", "tooltip"]);
+  const label = () => props.accessibilityLabel ?? t("ui.splitView.sidebar");
   return (
-    <View
+    <Toggle
       {...rest}
-      class={joinClass(
-        joinClass(
-          joinClass(face().class, lookClasses(look.hoverStyle(), "hover").class),
-          lookClasses(look.activeStyle(), "active").class,
-        ),
-        props.class,
-      )}
-      classList={props.classList}
-      onPress={() => {
-        props.onPress?.();
-        props.onColumnVisibilityChange?.(
-          shown() ? (threeColumns() ? "doubleColumn" : "detailOnly") : "all",
-          baseChange(),
-        );
-      }}
-      role="button"
+      pressed={sidebarShown(ctx.columnVisibility(), ctx.threeColumns())}
+      onPressedChange={(pressed) =>
+        ctx.setColumnVisibility(
+          pressed ? "all" : ctx.threeColumns() ? "doubleColumn" : "detailOnly",
+          { reason: "press" },
+        )
+      }
+      icon={PanelLeft}
       accessibilityLabel={label()}
       tooltip={props.tooltip ?? tooltipBubble(label())}
-      {...stateProps(() => ({ selected: shown() }))}
-      hitSlop={6}
-      hoverStyle={lookClasses(look.hoverStyle()).rest}
-      activeStyle={lookClasses(look.activeStyle()).rest}
-      focusVisibleStyle={look.focusVisibleStyle()}
-      style={[face().rest, props.style ?? null]}
-    >
-      <Icon icon={PanelLeft} size={look.glyph().size} tint={look.glyph().tint} />
-    </View>
+      hitSlop={props.hitSlop ?? 6}
+    />
   );
 }
 
@@ -319,25 +313,12 @@ function splitViewHeaderLook(column: SplitViewColumn = "content") {
   };
 }
 
-/**
- * The sidebar button: a 28-point target, the theme's hover and press, the keyboard's ring. The
- * glyph is `colors.mutedForeground` either way — the button's selected state says whether the
- * sidebar is showing, as NSH Gallery's tool button does.
- */
-const splitViewTriggerLook = {
-  style: (): ViewStyle => ({
-    width: 28,
-    height: 28,
-    alignItems: "center",
-    justifyContent: "center",
-    ...rounded(shape.control),
-  }),
-  hoverStyle: () => feedback.hoverStyle(),
-  activeStyle: (): ViewStyle =>
-    feedback.press("surface", { compact: true, ink: "foreground" }).activeStyle,
-  focusVisibleStyle: () => feedback.focusRing(),
-  glyph: () => ({ size: 17, tint: colors.mutedForeground }),
-};
+/** A part of the split finds its split here, or throws. */
+function useSplitView() {
+  const ctx = SplitViewContext();
+  if (!ctx) throw new Error("SplitView parts must be used within <SplitView>");
+  return ctx;
+}
 
 /**
  * Whether `columnVisibility` leaves the sidebar showing. `"doubleColumn"` shows the last two
