@@ -506,7 +506,13 @@ function Product(props: { log: (text: string) => void }) {
               >
                 <Image
                   src={photoUrl(p().name, "360x360")}
-                  style={{ flex: 1, ...rounded(5), backgroundColor: colors.secondary }}
+                  style={{
+                    // The item centres a dot; a thumbnail fills it instead.
+                    flex: 1,
+                    alignSelf: "stretch",
+                    ...rounded(5),
+                    backgroundColor: colors.secondary,
+                  }}
                 />
               </CarouselPaginationItem>
             )}
