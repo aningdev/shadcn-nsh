@@ -2,12 +2,12 @@
 // the card's width when the card is narrower), a composer whose smile opens the panel in a popover
 // and puts the choice at the end of the message, and a message with quick reactions and a picker
 // that adds one. The inspector says what is typed, what was chosen and who reacted.
-import { alpha, colors } from "@shadcn-nsh/theme";
 import { Plus, Smile } from "lucide";
 import { mount, signal, Text, View } from "nsh";
 
-import { Icon } from "@/packages/ui";
 import { Bubble, BubbleContent, BubbleReactions } from "@/packages/ui/bubble";
+import { IconButton } from "@/packages/ui/button";
+import { ButtonGroup, ButtonGroupSeparator } from "@/packages/ui/button-group";
 import { EmojiPanel } from "@/packages/ui/emoji-picker";
 import {
   InputGroup,
@@ -17,7 +17,7 @@ import {
 } from "@/packages/ui/input-group";
 import { Message, MessageAvatar, MessageContent } from "@/packages/ui/message";
 import { Popover, PopoverContent, PopoverTrigger } from "@/packages/ui/popover";
-import { Pressable } from "@/packages/ui/pressable";
+import { Toggle } from "@/packages/ui/toggle";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { sectionSurface } from "./look";
@@ -185,78 +185,49 @@ function App() {
                 </Bubble>
               </MessageContent>
             </Message>
-            <View style={{ paddingLeft: 42 }}>
-              <View style={{ flexDirection: "row", gap: 6, marginTop: 6 }}>
+            <View style={{ paddingLeft: 42, gap: 6 }}>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
                 <Each of={reactions()} key={(reaction) => reaction.emoji}>
                   {(reaction) => (
-                    <Pressable
+                    <Toggle
+                      variant="outline"
+                      text
+                      pressed={reaction().mine}
+                      onPressedChange={() => react(reaction().emoji)}
                       accessibilityLabel={`${reaction().emoji} ${reaction().count}${reaction().mine ? ", yours" : ""}`}
-                      onPress={() => react(reaction().emoji)}
-                      style={{
-                        flexDirection: "row",
-                        alignItems: "center",
-                        gap: 4,
-                        height: 26,
-                        paddingHorizontal: 8,
-                        borderRadius: 13,
-                        borderWidth: 1,
-                        borderColor: reaction().mine ? alpha(colors.primary, 0.45) : ui().line,
-                        backgroundColor: reaction().mine
-                          ? alpha(colors.primary, 0.12)
-                          : colors.card,
-                      }}
+                      class="h-[26px] rounded-full px-2"
                     >
-                      <Text style={{ fontSize: 14 }}>{reaction().emoji}</Text>
-                      <Text
-                        style={{
-                          fontSize: 12,
-                          fontWeight: 600,
-                          fontVariant: ["tabular-nums"],
-                          color: reaction().mine ? colors.primary : ui().muted,
-                        }}
-                      >
-                        {reaction().count}
+                      <Text style={{ fontSize: 14 }}>
+                        {reaction().emoji}{" "}
+                        <Text
+                          style={{ fontSize: 12, fontWeight: "600", fontVariant: ["tabular-nums"] }}
+                        >
+                          {reaction().count}
+                        </Text>
                       </Text>
-                    </Pressable>
+                    </Toggle>
                   )}
                 </Each>
               </View>
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  gap: 2,
-                  padding: 3,
-                  marginTop: 6,
-                  alignSelf: "flex-start",
-                  borderRadius: 999,
-                  borderWidth: 1,
-                  borderColor: ui().line,
-                  backgroundColor: colors.card,
-                }}
+              {/* One cell for the bar: the emoji buttons and the picker's trigger are an `IconButton`'s
+                  own size, and the row and the separator center by `style` (a group's layout is its
+                  look's style, so a `class` would be left unread). */}
+              <ButtonGroup
+                class="border-border bg-card rounded-full border"
+                style={{ padding: 3, alignItems: "center", alignSelf: "flex-start" }}
               >
                 {quick.map((emoji) => (
-                  <Pressable
+                  <IconButton
+                    variant="ghost"
                     accessibilityLabel={`React with ${emoji}`}
                     onPress={() => react(emoji)}
-                    style={{
-                      width: desktop ? 30 : 38,
-                      height: desktop ? 30 : 38,
-                      alignItems: "center",
-                      justifyContent: "center",
-                      borderRadius: 8,
-                    }}
                   >
                     <Text style={{ fontSize: 16 }}>{emoji}</Text>
-                  </Pressable>
+                  </IconButton>
                 ))}
-                <View
-                  style={{
-                    width: 1,
-                    height: 18,
-                    marginHorizontal: 3,
-                    backgroundColor: ui().line,
-                  }}
+                <ButtonGroupSeparator
+                  orientation="vertical"
+                  style={{ marginStart: 3, marginEnd: 3, height: 18, alignSelf: "center" }}
                 />
                 <Popover
                   open={picking() === "reactions"}
@@ -266,15 +237,18 @@ function App() {
                   }}
                 >
                   <PopoverTrigger>
-                    <Pressable accessibilityLabel="More reactions">
-                      <Icon icon={Plus} size={14} tint={ui().muted} />
-                    </Pressable>
+                    <IconButton
+                      variant="ghost"
+                      accessibilityLabel="More reactions"
+                      selected={picking() === "reactions"}
+                      icon={Plus}
+                    />
                   </PopoverTrigger>
                   <PopoverContent side="top" width={desktop ? 342 : 300} compact>
                     {panel(({ base }) => react(base))}
                   </PopoverContent>
                 </Popover>
-              </View>
+              </ButtonGroup>
             </View>
 
             <Text style={{ fontSize: 12, color: ui().muted }}>

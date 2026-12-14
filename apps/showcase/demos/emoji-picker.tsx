@@ -213,9 +213,14 @@ function Reactions() {
             )}
           </Each>
         </View>
+        {/*
+          One grid: the emoji cells are an `IconButton`'s own size (`md`), the smile takes the same,
+          and the row centers them. A group's layout is the look's `style`, so its centering, sizes
+          and the separator's margin are given as `style`; a `class` would be left unread.
+        */}
         <ButtonGroup
-          class="border-border bg-card flex-row items-center self-start rounded-full border"
-          style={{ marginLeft: 42, padding: 3 }}
+          class="border-border bg-card rounded-full border"
+          style={{ marginLeft: 42, padding: 3, alignItems: "center" }}
         >
           <Each of={recent().slice(0, 6)} key={(emoji) => emoji}>
             {(emoji) => (
@@ -223,13 +228,15 @@ function Reactions() {
                 variant="ghost"
                 accessibilityLabel={`React ${emoji()}`}
                 onPress={() => react(emoji())}
-                class={pointer ? "size-[30px]" : "size-[38px]"}
               >
                 <Text style={{ fontSize: pointer ? 18 : 22 }}>{emoji()}</Text>
               </IconButton>
             )}
           </Each>
-          <ButtonGroupSeparator orientation="vertical" class="mx-[3px] h-[18px] self-center" />
+          <ButtonGroupSeparator
+            orientation="vertical"
+            style={{ marginStart: 3, marginEnd: 3, height: 18, alignSelf: "center" }}
+          />
           <PickerFrom
             open={open()}
             onOpenChange={(next) => open.set(next)}
