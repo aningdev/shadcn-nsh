@@ -94,7 +94,8 @@ function App() {
     </View>
   );
 
-  /** The `tooltip` prop of any element: a `Tooltip` with the app's look. */
+  /** A tooltip of its own around a button, in the app's look (an element's `tooltip` prop takes
+   * `tooltipBubble`). */
   const pin = (): JSX.Element => (
     <Tooltip style={wide() ? undefined : { flex: 1 }}>
       <TooltipTrigger>
