@@ -343,7 +343,7 @@ export function SelectDemo() {
               }}
               onOpenChange={(open) => sortOpen.set(open)}
             >
-              <SelectTrigger style={{ width: controlWidth() }} />
+              <SelectTrigger variant="filled" style={{ width: controlWidth() }} />
               <SelectContent accessibilityLabel="Sort by">
                 <Each of={SORTS}>
                   {(item) => <SelectItem value={item().value}>{item().title}</SelectItem>}

@@ -9,6 +9,13 @@
 
 ### Added
 
+- **`SelectTrigger` takes a `filled` variant.** `filled` is the secondary fill alone — no edge,
+  no shadow — for a trigger among quiet controls, such as a sort order in a list's header. The
+  pointer's hover fill or wash lays over it and so does the open list; pressed it takes the
+  standard button's press, its keys light the standard focus ring, and it wears the danger tone's
+  edge only while invalid. It keeps that one fill in every theme, including those that rest a
+  picker as a standard button.
+
 - **`Item` takes a selected state.** `Item selected` wears a list's highlight fill under it and its title in that fill's ink (`control("list")`), the same choice a `TableRow` or a tree row shows, with no edge or shadow of its own. A row that changes what is shown mixes it with `onPress` and `role="button"`; the app's `class` still goes over the look.
 
 - **A type role is the only place a text size or weight comes from.** `micro` (10 pt pointer, 10.5 pt touch) joins `SHARED_TYPE_SCALE` for a count, an axis label or a tooltip title, and `caption`'s touch step is 12. Every fixed `fontSize` / `fontWeight`, `text-sm` / `text-xs` class and `font-semibold` in `packages/ui` now reads a role through `font.size(role)` / `typeClass(role)`; the ones that must stay fixed carry `// font: <why>` (an emoji's glyph, a document's content, an OTP cell, a terminal key). `check:ui` rejects a new literal. Pointer sizes move where a literal sat between roles — a 13 becomes `detail`'s 12 (ColorPicker, Status, a list group's title) or `body`'s 13, emoji's 11.5 becomes `caption`'s 11, the plot axis loses 0.5 — so each theme's pixel diff records it.

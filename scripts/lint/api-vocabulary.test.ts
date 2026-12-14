@@ -44,6 +44,7 @@ const OWN_VARIANTS: Record<string, string> = {
   removed: "code-block",
   "traffic-lights": "title-bar",
   caption: "title-bar",
+  filled: "select",
 };
 
 /** Every `size` value: the three of a scale, and the icon-only ones a shadcn button takes. */
