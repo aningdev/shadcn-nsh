@@ -78,3 +78,13 @@ test("an app's selected: class restyles a tab's label weight", async () => {
   expect(weight("Yearly")).toBe(weight("bold"));
   expect(weight("Yearly")).not.toBe(weight("Monthly"));
 });
+
+// A change the app refuses is reported all the same, and the root keeps the value it had.
+test("a cancelled tab change is reported and not applied", async () => {
+  const app = await open("./tabs.fixture.tsx");
+  await app.press("role:tab[Refuse week]");
+  await app.waitUntil(() => app.texts().includes("refused:week:itemPress"));
+  expect(app.texts()).toContain("refused:week:itemPress");
+  expect(app.shows("id:refused-day")).toBe(true);
+  expect(app.shows("id:refused-week")).toBe(false);
+});

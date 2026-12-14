@@ -1,7 +1,14 @@
 import { Calendar, LayoutList } from "lucide";
 import { mount, signal, Text, View } from "nsh";
 
-import { Button, Tabs, type TabsListVariant, TabsList, TabsTrigger } from "../../../packages/ui";
+import {
+  Button,
+  Tabs,
+  TabsContent,
+  type TabsListVariant,
+  TabsList,
+  TabsTrigger,
+} from "../../../packages/ui";
 
 function App() {
   const value = signal("day");
@@ -9,6 +16,7 @@ function App() {
   const pressed = signal("none");
   const extra = signal(false);
   const variant = signal<TabsListVariant>("default");
+  const refused = signal("none");
 
   return (
     <View>
@@ -91,6 +99,26 @@ function App() {
       <Button onPress={() => variant.set(variant() === "line" ? "default" : "line")}>
         Toggle variant
       </Button>
+      {/* A change the app refuses is reported all the same, and the root keeps the tab it had. */}
+      <Tabs
+        defaultValue="day"
+        onValueChange={(next, details) => {
+          refused.set(`${next}:${details.reason}`);
+          details.cancel();
+        }}
+      >
+        <TabsList testID="refused-list">
+          <TabsTrigger value="day">Refuse day</TabsTrigger>
+          <TabsTrigger value="week">Refuse week</TabsTrigger>
+        </TabsList>
+        <TabsContent value="day">
+          <Text testID="refused-day">refused day panel</Text>
+        </TabsContent>
+        <TabsContent value="week">
+          <Text testID="refused-week">refused week panel</Text>
+        </TabsContent>
+      </Tabs>
+      <Text>{`refused:${refused()}`}</Text>
       <Text>{`value:${value()}`}</Text>
       <Text>{`change:${changed()}`}</Text>
       <Text>{`press:${pressed()}`}</Text>
