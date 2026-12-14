@@ -1,0 +1,29 @@
+import { selectTheme } from "@shadcn-nsh/theme";
+import { mount, Text, View } from "nsh";
+
+import winui from "../../../packages/theme/themes/winui/index";
+import { Select, SelectContent, SelectItem, SelectTrigger } from "../../../packages/ui";
+/** A theme that rests its picker as a standard button (`field.trigger` = `button`). */
+selectTheme(winui);
+
+function App() {
+  return (
+    <View style={{ gap: 8, padding: 12, width: 320 }}>
+      <Select>
+        <SelectTrigger testID="filled" variant="filled" accessibilityLabel="Fruit" />
+        <SelectContent accessibilityLabel="Fruit">
+          <SelectItem value="apple">Apple</SelectItem>
+        </SelectContent>
+      </Select>
+      <Select>
+        <SelectTrigger testID="button" accessibilityLabel="Sort" />
+        <SelectContent accessibilityLabel="Sort">
+          <SelectItem value="name">Name</SelectItem>
+        </SelectContent>
+      </Select>
+      <Text>WinUI</Text>
+    </View>
+  );
+}
+
+mount(App);

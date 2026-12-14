@@ -84,6 +84,7 @@ function Field(props: { label: string; detail: string; children: JSX.Element }) 
 function App() {
   const language = signal<string | null>("en");
   const outline = signal<string | null>("de");
+  const filled = signal<string | null>("fr");
   const region = signal<string | null>(null);
   const languageOpen = signal(false);
   const regionOpen = signal(false);
@@ -112,6 +113,9 @@ function App() {
             <Panel title="value">
               <Text style={{ fontSize: 13, color: ui().text, fontVariant: ["tabular-nums"] }}>
                 {`language ${language() ?? "null"}`}
+              </Text>
+              <Text style={{ fontSize: 13, color: ui().text, fontVariant: ["tabular-nums"] }}>
+                {`filled ${filled() ?? "null"}`}
               </Text>
               <Text style={{ fontSize: 13, color: ui().text, fontVariant: ["tabular-nums"] }}>
                 {`region ${region() ?? "null"}`}
@@ -231,6 +235,29 @@ function App() {
               <SelectTrigger variant="outline" style={trigger} />
               <SelectContent
                 accessibilityLabel="Language, outline"
+                renderItem={(item) => <SelectOption item={item} detail={englishOf(item.value)} />}
+              >
+                {LANGUAGES.map((item) => (
+                  <SelectItem value={item.value}>{item.title}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </Field>
+          <Field
+            label="Language, filled"
+            detail="The same list on a filled trigger among quiet controls"
+          >
+            <Select
+              value={filled()}
+              onValueChange={(next) => {
+                filled.set(next);
+                log(`Filled → ${titleOf(LANGUAGES, next)}`);
+              }}
+              placeholder="Choose a language"
+            >
+              <SelectTrigger variant="filled" style={trigger} />
+              <SelectContent
+                accessibilityLabel="Language, filled"
                 renderItem={(item) => <SelectOption item={item} detail={englishOf(item.value)} />}
               >
                 {LANGUAGES.map((item) => (

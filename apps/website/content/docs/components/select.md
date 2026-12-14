@@ -107,6 +107,15 @@ Select
 </SelectTrigger>
 ```
 
+### Filled trigger
+
+The secondary fill alone — no edge, no shadow — for a trigger among quiet controls, such as a sort
+order in a list's header.
+
+```tsx
+<SelectTrigger variant="filled" style={{ width: 120 }} />
+```
+
 ### A trigger that takes the room of a row
 
 ```tsx
@@ -152,18 +161,18 @@ Select
 
 The root owns the open flag and the value; `SelectContent` mounts [`nsh/base` Select](https://nsh.dev/elements/select) and passes every base prop through but those. `listboxProps` fills the popup, the scrim and the rows by default; `SelectOption`, `SelectGroupLabel` and `SelectEmpty` are the rows, the headers and the empty note an app draws itself in `renderItem`, `renderGroup` and `empty`.
 
-| Part               | Props                                                                                                                                                                            | Description                                                                                                                                              |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Select`           | `value`, `defaultValue`, `open`, `defaultOpen`, `disabled`, `cleanable`, `placeholder`, `onValueChange`, `onOpenChange`, `onOpen`, `onClose`, `onCancel`                         | The root owns the open flag and the value                                                                                                                |
-| `SelectTrigger`    | `id`: `string`, `children`, `icon`, `lead`, `invalid`, `variant`, `chevron`, `clearSpace`, and every picker prop (`class`, `classList`, `style`, `testID`, `accessibilityLabel`) | A `Picker`. The layout keys on `style` place it where the app puts it; `outline` is the raised surface, a button where the theme rests its picker as one |
-| `SelectValue`      | `placeholder`                                                                                                                                                                    | The placeholder while nothing is chosen                                                                                                                  |
-| `SelectContent`    | `items`, `minWidth`; every base prop (`searchable`, `query`, `defaultQuery`, `onQueryChange`, …)                                                                                 | The list; `items` instead of `SelectItem` children                                                                                                       |
-| `SelectItem`       | `value`, `disabled`, `group`                                                                                                                                                     | A string child is its title                                                                                                                              |
-| `SelectGroup`      |                                                                                                                                                                                  | A section                                                                                                                                                |
-| `SelectLabel`      |                                                                                                                                                                                  | The section's name                                                                                                                                       |
-| `SelectOption`     | `item`, `note`, `lead`, `detail`                                                                                                                                                 | A row, for `renderItem`                                                                                                                                  |
-| `SelectGroupLabel` | `group`                                                                                                                                                                          | A group's header, for `renderGroup`                                                                                                                      |
-| `SelectEmpty`      | `label`                                                                                                                                                                          | The note an empty list shows, for `empty`                                                                                                                |
+| Part               | Props                                                                                                                                                                            | Description                                                                                                                                                                                                                        |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Select`           | `value`, `defaultValue`, `open`, `defaultOpen`, `disabled`, `cleanable`, `placeholder`, `onValueChange`, `onOpenChange`, `onOpen`, `onClose`, `onCancel`                         | The root owns the open flag and the value                                                                                                                                                                                          |
+| `SelectTrigger`    | `id`: `string`, `children`, `icon`, `lead`, `invalid`, `variant`, `chevron`, `clearSpace`, and every picker prop (`class`, `classList`, `style`, `testID`, `accessibilityLabel`) | A `Picker`. The layout keys on `style` place it where the app puts it; `outline` is the raised surface, a button where the theme rests its picker as one, and `filled` the secondary fill alone for a trigger among quiet controls |
+| `SelectValue`      | `placeholder`                                                                                                                                                                    | The placeholder while nothing is chosen                                                                                                                                                                                            |
+| `SelectContent`    | `items`, `minWidth`; every base prop (`searchable`, `query`, `defaultQuery`, `onQueryChange`, …)                                                                                 | The list; `items` instead of `SelectItem` children                                                                                                                                                                                 |
+| `SelectItem`       | `value`, `disabled`, `group`                                                                                                                                                     | A string child is its title                                                                                                                                                                                                        |
+| `SelectGroup`      |                                                                                                                                                                                  | A section                                                                                                                                                                                                                          |
+| `SelectLabel`      |                                                                                                                                                                                  | The section's name                                                                                                                                                                                                                 |
+| `SelectOption`     | `item`, `note`, `lead`, `detail`                                                                                                                                                 | A row, for `renderItem`                                                                                                                                                                                                            |
+| `SelectGroupLabel` | `group`                                                                                                                                                                          | A group's header, for `renderGroup`                                                                                                                                                                                                |
+| `SelectEmpty`      | `label`                                                                                                                                                                          | The note an empty list shows, for `empty`                                                                                                                                                                                          |
 
 ### Select
 
@@ -219,7 +228,7 @@ own and each opening starts at `defaultQuery`, empty where none is given.
 | `lead`                     | `JSX.Element`                                  |         |
 | `invalid`                  | `boolean`                                      | `false` |
 | `clearSpace`               | `boolean`                                      |         |
-| `variant`                  | `"default" \| "outline"`                       |         |
+| `variant`                  | `"default" \| "outline" \| "filled"`           |         |
 | `chevron`                  | `boolean`                                      |         |
 | `class`                    | `string`                                       |         |
 | `classList`                | `Record<string, boolean \| null \| undefined>` |         |
@@ -233,7 +242,10 @@ own and each opening starts at `defaultQuery`, empty where none is given.
 
 `invalid` edges the trigger in the danger tone, and a wrapping `Field` is invalid too.
 `variant="outline"` is the raised surface with the outline button's edge, for a trigger that is not
-a form's field; where the theme rests a picker as a standard button, both variants draw that button.
+a form's field; where the theme rests a picker as a standard button, both `default` and `outline`
+draw that button. `variant="filled"` is the secondary fill alone — no edge, no shadow — for a
+trigger among quiet controls; it keeps that one fill in every theme, the hover fill or wash over it,
+and the danger tone's edge only while invalid.
 The layout keys on `style` (`flex*`, `width`, `minWidth`, `maxWidth`, `alignSelf`, `margin*`) place
 the trigger where the app puts it, while the fill, the edge and the padding stay on the trigger.
 With a pointer the trigger asks for 180 points at least, a `width` there overrides that floor, and
@@ -330,7 +342,7 @@ With a pointer the trigger asks for 180 points at least, a `width` there overrid
 | `icon`                     | `IconSource`                                   |         |
 | `lead`                     | `JSX.Element`                                  |         |
 | `chevron`                  | `boolean`                                      |         |
-| `variant`                  | `"default" \| "outline"`                       |         |
+| `variant`                  | `"default" \| "outline" \| "filled"`           |         |
 | `class`                    | `string`                                       |         |
 | `classList`                | `Record<string, boolean \| null \| undefined>` |         |
 | `style`                    | `StyleProp<ViewStyle>`                         |         |
