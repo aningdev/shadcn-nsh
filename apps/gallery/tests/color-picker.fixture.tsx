@@ -1,15 +1,15 @@
 import { mount, signal, Text, View } from "nsh";
-import { ColorPicker } from "nsh/base";
 
 import {
   ColorArea,
   ColorPanel,
+  ColorPicker,
   ColorSlider,
   type ColorFormat,
 } from "../../../packages/ui/color-picker";
 
 /** A custom layout of the area, two sliders and the fields, reporting every change, the one it ends
- * at, and the format the fields' menu picks. */
+ * at, and the format the fields' menu picks: the root owns the color, the panel reads it. */
 function App() {
   const value = signal("#3366ccff");
   const ended = signal("—");
@@ -19,8 +19,13 @@ function App() {
     <View style={{ padding: 24, gap: 12, alignItems: "flex-start" }}>
       <ColorPicker
         value={value()}
-        onChange={({ value: next }) => value.set(next)}
-        onChangeEnd={({ formatted }) => ended.set(formatted)}
+        format={format()}
+        onValueChange={({ value: next }) => value.set(next)}
+        onValueCommit={({ formatted }) => ended.set(formatted)}
+        onFormatChange={(next) => {
+          format.set(next);
+          reported.set(next);
+        }}
       >
         <View style={{ width: 220, gap: 8 }}>
           <ColorArea accessibilityLabel="Custom area" testID="area" />
@@ -32,15 +37,7 @@ function App() {
             testID="alpha"
             style={{ height: 24 }}
           />
-          <ColorPanel
-            name="Fields"
-            value={value()}
-            format={format()}
-            onFormatChange={(next) => {
-              format.set(next);
-              reported.set(next);
-            }}
-          />
+          <ColorPanel name="Fields" />
         </View>
       </ColorPicker>
       <Text testID="value">{() => value()}</Text>
