@@ -134,7 +134,7 @@ import type {
   SplitViewTriggerProps,
   StatProps,
   StatusProps,
-  ToolbarButtonProps,
+  ToolbarItemProps,
   ToolbarOverflowProps,
   TooltipRowProps,
   TooltipTriggerProps,
@@ -659,7 +659,7 @@ type _viewPropParts = [
   Assert<TakesViewProps<CollapsingHeaderTitleProps>>,
   Assert<TakesViewProps<SplitViewHeaderProps>>,
   Assert<TakesViewProps<SplitViewTriggerProps>>,
-  Assert<TakesViewProps<ToolbarButtonProps>>,
+  Assert<TakesViewProps<ToolbarItemProps>>,
   Assert<TakesViewProps<ToolbarOverflowProps>>,
 ];
 

@@ -8,7 +8,7 @@ import {
   ToggleGroup,
   Toolbar,
   ToolbarGroup,
-  ToolbarButton,
+  ToolbarItem,
   ToolbarSeparator,
 } from "../../../packages/ui";
 
@@ -85,14 +85,14 @@ function App() {
         </Toggle>
         <Toggle>I</Toggle>
       </ToggleGroup>
-      {/* A `ToolbarButton`'s own `class` and `style` land on the box it stands in. */}
+      {/* A `ToolbarItem`'s own `class` and `style` land on the box it stands in. */}
       <Toolbar accessibilityLabel="Sizing">
-        <ToolbarButton class="opacity-50">
+        <ToolbarItem class="opacity-50">
           <Button accessibilityLabel="Classed">Classed</Button>
-        </ToolbarButton>
-        <ToolbarButton style={{ opacity: 0.25 }}>
+        </ToolbarItem>
+        <ToolbarItem style={{ opacity: 0.25 }}>
           <Button accessibilityLabel="Styled">Styled</Button>
-        </ToolbarButton>
+        </ToolbarItem>
       </Toolbar>
     </View>
   );
