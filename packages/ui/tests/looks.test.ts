@@ -123,7 +123,7 @@ const { buttonMaterial, classCornerStyle } = await import("../lib/surface");
 const { listRow } = await import("../lib/rows");
 const { BAR_TEXT_CAP, CAPSULE_TEXT_CAP, capsuleHeight, textScaleCap } =
   await import("../lib/sizes");
-const { listboxPopup, listboxProps } = await import("../lib/listbox");
+const { listPopup, listPopupProps } = await import("../lib/list-popup");
 const { typeClass } = await import("../lib/typography");
 const { popInStyles, popupSurface } = await import("../lib/popup");
 const { handleThumb, handleThumbStyle } = await import("../resizable");
@@ -350,7 +350,7 @@ test("a slider's run is the theme's gradient, turned a quarter on a vertical tra
 });
 
 test("a list's popup pads its rows, and its sheet clears the home indicator", () => {
-  const popup = listboxPopup();
+  const popup = listPopup();
   expect(popup.paddingHorizontal ?? popup.padding).toBe(4);
   expect(popup.paddingVertical ?? popup.padding).toBe(4);
   expect(popup.maxHeight).toBeUndefined();
@@ -417,15 +417,17 @@ test("a floating popup casts a shadow, and its inline body casts none", () => {
 test("a list's rows name the popover's ink, and the accent's own on the keys' fill", () => {
   // A popup that lists rows names the pair a popover states in the row's class, and the accent's own
   // ink on the fill the keys put there: both are classes, so an app's class overrides them.
-  const rows = listboxProps({ highlight: true });
+  const rows = listPopupProps({ highlight: true });
   expect(rows.itemClass).toContain("text-popover-foreground");
   // The gallery's fill is a primary tint, not the accent itself, so the keys keep the text's ink: the
   // class is left off rather than written as the ink it already has, which would outrank an app's.
   expect(rows.itemClass).not.toContain("focus:text-");
-  expect(listboxProps({ highlight: false }).itemClass).not.toContain("focus:text-");
+  expect(listPopupProps({ highlight: false }).itemClass).not.toContain("focus:text-");
   // Where the theme fills the focus with the accent, the keys bring the accent's own ink.
   withTheme(shadcn, () => {
-    expect(listboxProps({ highlight: true }).itemClass).toContain("focus:text-[accent-foreground]");
+    expect(listPopupProps({ highlight: true }).itemClass).toContain(
+      "focus:text-[accent-foreground]",
+    );
   });
 });
 

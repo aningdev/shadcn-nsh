@@ -12,6 +12,14 @@ import { BackHandler } from "nsh/mobile";
 
 import { IconButton } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
+import {
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from "@/packages/ui/item";
+import { Listbox, ListboxItem, ListboxSeparator } from "@/packages/ui/listbox";
 import { createNavStack, NavStack } from "@/packages/ui/nav-stack";
 import {
   SplitView,
@@ -154,103 +162,22 @@ function HeaderButton(props: {
 }
 
 /** A mailbox of the sidebar: its icon, its title and its unread count. */
-function MailboxRow(props: { mailbox: Mailbox; selected: boolean; onPress: () => void }) {
+function MailboxRow(props: { mailbox: Mailbox }) {
   const unread = () => messagesIn(props.mailbox.id).filter((m) => m.unread).length;
   return (
-    <View
-      onPress={props.onPress}
-      role="button"
-      accessibilityLabel={props.mailbox.title}
-      accessibilityState={{ selected: props.selected }}
-      hoverStyle={props.selected ? undefined : feedback.hoverStyle()}
-      focusVisibleStyle={feedback.focusRing()}
-      style={{
-        height: density.row - (platform.desktop ? 6 : 0),
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 10,
-        paddingHorizontal: 10,
-        ...rounded(shape.control),
-        backgroundColor: props.selected ? colors.accent : "transparent",
-      }}
+    <ListboxItem
+      value={props.mailbox.id}
+      textValue={props.mailbox.title}
+      testID={`mailbox-${props.mailbox.id}`}
     >
-      <Icon
-        icon={props.mailbox.icon}
-        size={16}
-        tint={props.selected ? colors.primary : colors.mutedForeground}
-      />
-      <Text
-        style={{
-          flex: 1,
-          numberOfLines: 1,
-          fontSize: density.body,
-          fontWeight: props.selected ? "600" : "500",
-          color: colors.foreground,
-        }}
-      >
-        {props.mailbox.title}
-      </Text>
+      <ItemMedia>
+        <Icon icon={props.mailbox.icon} size={16} tint={colors.mutedForeground} />
+      </ItemMedia>
+      <ItemContent>
+        <ItemTitle>{props.mailbox.title}</ItemTitle>
+      </ItemContent>
       <If when={unread() > 0}>
-        <Text
-          style={{
-            fontSize: density.note,
-            fontVariant: ["tabular-nums"],
-            color: colors.mutedForeground,
-          }}
-        >
-          {String(unread())}
-        </Text>
-      </If>
-    </View>
-  );
-}
-
-/** A message of a mailbox: who sent it and when, its subject, the start of its text; a dot while
- * unread. */
-function MessageRow(props: {
-  message: Message;
-  selected: boolean;
-  first: boolean;
-  onPress: () => void;
-}) {
-  const m = props.message;
-  return (
-    <View
-      onPress={props.onPress}
-      role="button"
-      accessibilityLabel={`${m.from}, ${m.subject}`}
-      accessibilityState={{ selected: props.selected }}
-      hoverStyle={props.selected ? undefined : feedback.hoverStyle()}
-      focusVisibleStyle={feedback.focusRing()}
-      style={{
-        flexDirection: "row",
-        gap: 10,
-        paddingVertical: 12,
-        paddingEnd: 16,
-        paddingStart: 10,
-        borderTopWidth: props.first ? 0 : 1,
-        borderTopColor: colors.line,
-        backgroundColor: props.selected ? alpha(colors.primary, 0.12) : "transparent",
-      }}
-    >
-      <View style={{ width: 8, paddingTop: 6, alignItems: "center" }}>
-        {m.unread && (
-          <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.primary }} />
-        )}
-      </View>
-      <View style={{ flex: 1, gap: 3 }}>
-        <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-          <Text
-            style={{
-              flex: 1,
-              numberOfLines: 1,
-              fontSize: density.body,
-              fontWeight: m.unread ? "600" : "500",
-              color: colors.foreground,
-            }}
-          >
-            {m.from}
-          </Text>
+        <ItemActions>
           <Text
             style={{
               fontSize: density.note,
@@ -258,24 +185,45 @@ function MessageRow(props: {
               color: colors.mutedForeground,
             }}
           >
-            {m.time}
+            {String(unread())}
           </Text>
-        </View>
-        <Text style={{ numberOfLines: 1, fontSize: density.note + 1, color: colors.foreground }}>
-          {m.subject}
-        </Text>
+        </ItemActions>
+      </If>
+    </ListboxItem>
+  );
+}
+
+/** A message of a mailbox: who sent it and when, its subject, the start of its text; a dot while
+ * unread. */
+function MessageRow(props: { message: Message }) {
+  const m = props.message;
+  return (
+    <ListboxItem
+      value={String(m.id)}
+      textValue={`${m.from}, ${m.subject}`}
+      testID={`message-${m.id}`}
+    >
+      <ItemMedia>
+        <If when={m.unread}>
+          <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.primary }} />
+        </If>
+      </ItemMedia>
+      <ItemContent>
+        <ItemTitle>{m.subject}</ItemTitle>
+        <ItemDescription>{`${m.from} · ${m.body[0] ?? ""}`}</ItemDescription>
+      </ItemContent>
+      <ItemActions>
         <Text
           style={{
-            numberOfLines: 2,
             fontSize: density.note,
-            lineHeight: density.note + 5,
+            fontVariant: ["tabular-nums"],
             color: colors.mutedForeground,
           }}
         >
-          {m.body[0]}
+          {m.time}
         </Text>
-      </View>
-    </View>
+      </ItemActions>
+    </ListboxItem>
   );
 }
 
@@ -358,17 +306,16 @@ export function SplitViewDemo() {
             {() => (
               <SplitViewSidebar title="Mailboxes">
                 <Scroll style={{ flex: 1 }}>
-                  <View style={{ padding: 8, gap: 2 }}>
-                    <Each of={MAILBOXES}>
-                      {(b) => (
-                        <MailboxRow
-                          mailbox={b()}
-                          selected={!compact() && mailbox() === b().id}
-                          onPress={() => openMailbox(b().id)}
-                        />
-                      )}
-                    </Each>
-                  </View>
+                  <Listbox
+                    accessibilityLabel="Mailboxes"
+                    value={compact() ? null : mailbox()}
+                    onValueChange={(next) => {
+                      if (typeof next === "string") openMailbox(next);
+                    }}
+                    style={{ padding: 8 }}
+                  >
+                    <Each of={MAILBOXES}>{(b) => <MailboxRow mailbox={b()} />}</Each>
+                  </Listbox>
                 </Scroll>
               </SplitViewSidebar>
             )}
@@ -382,16 +329,24 @@ export function SplitViewDemo() {
                 leading={back("Mailboxes", "all") ?? sidebarToggle()}
               >
                 <Scroll style={{ flex: 1 }}>
-                  <Each of={messagesIn(mailbox())}>
-                    {(m, i) => (
-                      <MessageRow
-                        message={m()}
-                        first={i() === 0}
-                        selected={!compact() && selected() === m().id}
-                        onPress={() => openMessage(m().id)}
-                      />
-                    )}
-                  </Each>
+                  <Listbox
+                    accessibilityLabel={box().title}
+                    value={compact() ? null : String(selected())}
+                    onValueChange={(next) => {
+                      if (typeof next === "string") openMessage(Number(next));
+                    }}
+                  >
+                    <Each of={messagesIn(mailbox())}>
+                      {(m, i) => (
+                        <>
+                          <If when={i() > 0}>
+                            <ListboxSeparator />
+                          </If>
+                          <MessageRow message={m()} />
+                        </>
+                      )}
+                    </Each>
+                  </Listbox>
                   <If when={messagesIn(mailbox()).length === 0}>
                     <Text
                       style={{

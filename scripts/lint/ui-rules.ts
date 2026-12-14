@@ -334,7 +334,7 @@ const LAYERS: Record<string, number> = {
   "field-edge": 2,
   "field-look": 2,
   "field-state": 2,
-  listbox: 2,
+  "list-popup": 2,
   rows: 2,
   disclosure: 2,
   "calendar-look": 2,

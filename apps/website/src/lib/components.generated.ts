@@ -576,6 +576,15 @@ export const components: ComponentDoc[] = [
     description: "The visible name of a control, beside it or over a group of them.",
   },
   {
+    slug: "listbox",
+    title: "Listbox",
+    kind: "own",
+    shadcn: null,
+    nshElement: null,
+    description:
+      "A column of rows, one of them chosen, walked with the arrow keys while the list has the focus.",
+  },
+  {
     slug: "marker",
     title: "Marker",
     kind: "own",

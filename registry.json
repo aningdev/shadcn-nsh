@@ -610,10 +610,10 @@
       ]
     },
     {
-      "name": "listbox",
+      "name": "list-popup",
       "type": "registry:lib",
-      "title": "Listbox",
-      "description": "Shared popup listbox look, option rows, chevron and clear button.",
+      "title": "List popup",
+      "description": "The popup list's look, option rows, chevron and clear button, shared by `Select`, `Combobox` and `DatePicker`.",
       "registryDependencies": [
         "feedback",
         "field-look",
@@ -627,9 +627,9 @@
       ],
       "files": [
         {
-          "path": "packages/ui/lib/listbox.tsx",
+          "path": "packages/ui/lib/list-popup.tsx",
           "type": "registry:lib",
-          "target": "lib/ui/listbox.tsx"
+          "target": "lib/ui/list-popup.tsx"
         }
       ]
     },
@@ -1103,7 +1103,7 @@
         "field-state",
         "i18n",
         "icons",
-        "listbox",
+        "list-popup",
         "motion",
         "popup",
         "sizes",
@@ -1135,7 +1135,7 @@
         "field-state",
         "i18n",
         "icons",
-        "listbox",
+        "list-popup",
         "motion",
         "popup",
         "sizes",
@@ -1190,7 +1190,7 @@
         "field-state",
         "i18n",
         "icons",
-        "listbox",
+        "list-popup",
         "popup",
         "select",
         "state",
@@ -2259,6 +2259,7 @@
         "i18n",
         "icons",
         "item",
+        "listbox",
         "motion",
         "nav-stack",
         "select",
@@ -2405,6 +2406,31 @@
           "path": "packages/ui/file-input.tsx",
           "type": "registry:ui",
           "target": "components/ui/file-input.tsx"
+        }
+      ]
+    },
+    {
+      "name": "listbox",
+      "type": "registry:ui",
+      "title": "Listbox",
+      "description": "A column of rows, one of them chosen, walked with the arrow keys while the list has the focus.",
+      "registryDependencies": [
+        "feedback",
+        "haptics",
+        "icons",
+        "item",
+        "look",
+        "motion",
+        "sizes",
+        "state",
+        "theme",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/listbox.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/listbox.tsx"
         }
       ]
     }

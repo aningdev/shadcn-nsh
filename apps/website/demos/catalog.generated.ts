@@ -86,4 +86,5 @@ export const componentIds = [
   "hover-card",
   "segmented-control",
   "file-input",
+  "listbox",
 ] as const;

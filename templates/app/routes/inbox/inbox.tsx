@@ -11,7 +11,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { ItemGroup, ItemSeparator } from "@/components/ui/item";
+import { Listbox, ListboxSeparator } from "@/components/ui/listbox";
 import type { NavStackState } from "@/components/ui/nav-stack";
 import { MessageRow } from "@/features/inbox/message-row";
 import { inbox, restoreAll } from "@/features/inbox/store";
@@ -43,21 +43,23 @@ export function InboxPage(props: InboxPageProps) {
           </Empty>
         }
       >
-        <ItemGroup>
+        <Listbox
+          accessibilityLabel={t("app.tab.inbox")}
+          onValueChange={(next) => {
+            if (typeof next === "string") props.nav.push({ name: "message", id: Number(next) });
+          }}
+        >
           <Each of={inbox()} key={(message) => message.id}>
             {(message, index) => (
               <>
                 <If when={index() > 0}>
-                  <ItemSeparator />
+                  <ListboxSeparator />
                 </If>
-                <MessageRow
-                  message={message()}
-                  onPress={() => props.nav.push({ name: "message", id: message().id })}
-                />
+                <MessageRow message={message()} />
               </>
             )}
           </Each>
-        </ItemGroup>
+        </Listbox>
       </If>
     </Page>
   );

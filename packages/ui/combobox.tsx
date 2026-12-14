@@ -64,12 +64,12 @@ import { Icon, X } from "./lib/icons";
 import {
   Chevron,
   clearButtonLook,
-  listboxProps,
-  ListboxEmpty,
-  ListboxHeader,
+  listPopupProps,
+  ListPopupEmpty,
+  ListPopupHeader,
   OptionRow,
   triggerPadding,
-} from "./lib/listbox";
+} from "./lib/list-popup";
 import { inkClass, joinClass, lookClasses, strokeWidthClass, type LookState } from "./lib/look";
 import { cssMotion } from "./lib/motion";
 import { itemSpacing, type PopupPositioning } from "./lib/popup";
@@ -151,7 +151,7 @@ export type ComboboxProps = ComboboxSingleProps | ComboboxMultipleProps;
 /**
  * The field. Every prop of `nsh/base`'s Combobox passes through but the ones the root owns;
  * its look's `class` / `style` / `inputClass` / `inputStyle` go under the app's, and
- * `listboxProps` and `OptionRow` fill the popup's defaults; `side`, `align`, `sideOffset` and
+ * `listPopupProps` and `OptionRow` fill the popup's defaults; `side`, `align`, `sideOffset` and
  * `collisionPadding` place the popup. Its items are the `ComboboxItem` children unless `items`
  * is given.
  */
@@ -180,7 +180,7 @@ export type ComboboxContentProps = Omit<
   PopupPositioning & {
     /** The rows, when they are not `ComboboxItem` children (a list the app already holds). */
     items?: ComboboxSelectItem[];
-    /** Least popup width with a pointer (forwarded to `listboxProps`). */
+    /** Least popup width with a pointer (forwarded to `listPopupProps`). */
     minWidth?: number;
     children?: JSX.Element;
   };
@@ -465,7 +465,7 @@ export function ComboboxChip(props: ComboboxChipProps) {
 }
 
 /**
- * The field and its list: `nsh/base`'s Combobox with `comboboxLook`, `listboxProps` and
+ * The field and its list: `nsh/base`'s Combobox with `comboboxLook`, `listPopupProps` and
  * `OptionRow` by default. Its children are the `ComboboxGroup`s, `ComboboxItem`s and the
  * `ComboboxEmpty`.
  */
@@ -522,7 +522,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
     invalid: () => ctx.field.invalid(),
     disabled: () => ctx.field.disabled(),
   });
-  const chrome = listboxProps({
+  const chrome = listPopupProps({
     get minWidth() {
       return props.minWidth;
     },
@@ -574,8 +574,8 @@ export function ComboboxContent(props: ComboboxContentProps) {
         footerClass={joinClass(comboboxFooterLook().class, props.footerClass)}
         footerStyle={[comboboxFooterLook().style, props.footerStyle ?? null]}
         renderItem={props.renderItem ?? ((item) => <OptionRow item={item} />)}
-        renderGroup={props.renderGroup ?? ((group) => <ListboxHeader group={group} />)}
-        empty={ctx.empty.get()?.() ?? props.empty ?? <ListboxEmpty label={t("ui.noResults")} />}
+        renderGroup={props.renderGroup ?? ((group) => <ListPopupHeader group={group} />)}
+        empty={ctx.empty.get()?.() ?? props.empty ?? <ListPopupEmpty label={t("ui.noResults")} />}
         onChange={(event) => ctx.change(event.value)}
         onQueryChange={(event) => {
           moved.set(true);
@@ -600,7 +600,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
 export function ComboboxEmpty(props: ComboboxEmptyProps) {
   const ctx = useCombobox();
   const label = props.children ?? t("ui.noResults");
-  ctx.empty.set(() => <ListboxEmpty label={label} />);
+  ctx.empty.set(() => <ListPopupEmpty label={label} />);
   return null;
 }
 
@@ -641,7 +641,7 @@ export type ComboboxGroupLabelProps = {
 
 /** A group's header, as `renderGroup` draws it by default. */
 export function ComboboxGroupLabel(props: ComboboxGroupLabelProps) {
-  return <ListboxHeader group={props.group} />;
+  return <ListPopupHeader group={props.group} />;
 }
 
 /** A section of options: its items take `ComboboxLabel`'s name as their group. */

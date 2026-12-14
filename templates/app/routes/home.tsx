@@ -11,7 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { ItemGroup } from "@/components/ui/item";
+import { Listbox } from "@/components/ui/listbox";
 import type { NavStackState } from "@/components/ui/nav-stack";
 import { MessageRow } from "@/features/inbox/message-row";
 import { starred, unreadCount } from "@/features/inbox/store";
@@ -48,16 +48,16 @@ export function HomePage(props: HomePageProps) {
           </If>
         </CardHeader>
         <CardContent>
-          <ItemGroup>
+          <Listbox
+            accessibilityLabel={t("app.home.starred")}
+            onValueChange={(next) => {
+              if (typeof next === "string") props.nav.push({ name: "message", id: Number(next) });
+            }}
+          >
             <Each of={starred()} key={(message) => message.id}>
-              {(message) => (
-                <MessageRow
-                  message={message()}
-                  onPress={() => props.nav.push({ name: "message", id: message().id })}
-                />
-              )}
+              {(message) => <MessageRow message={message()} />}
             </Each>
-          </ItemGroup>
+          </Listbox>
         </CardContent>
       </Card>
     </Page>

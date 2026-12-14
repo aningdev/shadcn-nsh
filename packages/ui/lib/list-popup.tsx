@@ -24,7 +24,7 @@ import { controlSize } from "./sizes";
 import type { Live } from "./utils";
 import { pointer, read } from "./utils";
 
-/** Options of `listboxPopup` and `listboxProps`. */
+/** Options of `listPopup` and `listPopupProps`. */
 export interface ListboxPopupOptions {
   /** With a pointer, at least this wide (the titles whole); a sheet spans the window anyway. */
   minWidth?: number;
@@ -46,7 +46,7 @@ export interface ListboxPopupOptions {
  * and a theme may make it a tint over what is behind it (Solid Glass),
  * which a list floating over the page cannot be.
  */
-export function listboxPopup(o?: ListboxPopupOptions): ViewStyle {
+export function listPopup(o?: ListboxPopupOptions): ViewStyle {
   return pointer
     ? {
         ...popupSurface({ filter: true }),
@@ -66,14 +66,14 @@ export function listboxPopup(o?: ListboxPopupOptions): ViewStyle {
       };
 }
 
-/** The list's popup in its first frame (its `popupStartingStyle`), from which `listboxPopup`'s transition brings it in; none on a touch screen. */
-export function listboxPopupStarting(): ViewStyle | undefined {
+/** The list's popup in its first frame (its `popupStartingStyle`), from which `listPopup`'s transition brings it in; none on a touch screen. */
+export function listPopupStarting(): ViewStyle | undefined {
   return pointer ? popInStyles().starting : undefined;
 }
 
 /**
  * A row of the list, its look on the row (`itemClass`; its corners are
- * `listboxProps`'s `itemStyle`, concentric with the popup's): the theme's
+ * `listPopupProps`'s `itemStyle`, concentric with the popup's): the theme's
  * highlight tint while highlighted (`focus:`, the keys or the pointer on it),
  * the fill and edge fading between rows as the highlight moves, dimmed while
  * disabled. Every state is the row's class (`group`), so the list draws a
@@ -90,18 +90,18 @@ const optionBase = () =>
  * 4 points from the trigger, 8 from the window's edges, the popup or sheet,
  * the scrim behind a sheet, the rows' look and corners (`itemRadius`).
  */
-export function listboxProps(o?: ListboxPopupOptions) {
+export function listPopupProps(o?: ListboxPopupOptions) {
   return {
     offset: 4,
     margin: 8,
     get popupClass(): string {
-      return lookClasses(listboxPopup(o)).class;
+      return lookClasses(listPopup(o)).class;
     },
     get popupStyle(): ViewStyle {
-      return lookClasses(listboxPopup(o)).rest ?? {};
+      return lookClasses(listPopup(o)).rest ?? {};
     },
     get popupStartingStyle() {
-      return listboxPopupStarting();
+      return listPopupStarting();
     },
     get backdropClass(): string {
       return lookClasses(backdrop()).class;
@@ -277,7 +277,7 @@ export function OptionRow(props: {
 
 /** A group's heading in a list (`renderGroup`): quiet, in sentence case; its ink and weight are
  * the heading's classes, so the app's own follow. */
-export function ListboxHeader(props: { group: SelectGroup }) {
+export function ListPopupHeader(props: { group: SelectGroup }) {
   return (
     <Text
       class={joinClass("text-muted-foreground", weightClass(font.weight("title")))}
@@ -294,7 +294,7 @@ export function ListboxHeader(props: { group: SelectGroup }) {
 }
 
 /** What a list shows while its search matches nothing (`empty`): a muted line, in the note's class. */
-export function ListboxEmpty(props: { label: string }) {
+export function ListPopupEmpty(props: { label: string }) {
   return (
     <Text
       class="text-muted-foreground"
