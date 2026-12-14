@@ -25,6 +25,11 @@ export const SIDEBAR_PAGES: SidebarPage[] = [
     group: "start",
   },
   {
+    route: "/docs/templates",
+    title: "Templates",
+    group: "start",
+  },
+  {
     route: "/docs/architecture",
     title: "Architecture",
     group: "start",

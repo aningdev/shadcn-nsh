@@ -31,7 +31,13 @@ Derive a theme with `defineTheme({ extends: base, ... })` — colors, layer radi
 
 ## Usage
 
-Either workflow runs the same component source.
+Start a new app from the app template — a sidebar on desktops, a tab bar on phones, settings for the theme and language — with the components it uses already copied in:
+
+```sh
+npx shadcn-nsh@latest create my-app   # runs nsh init for you; then cd my-app && nsh run
+```
+
+To add shadcn-nsh to an app you have, either workflow runs the same component source.
 
 ### Option 1: TSX `nshm` (zero npm dependencies)
 
