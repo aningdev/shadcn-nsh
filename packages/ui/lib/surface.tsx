@@ -575,17 +575,17 @@ export function hostBackdrop(look: ResolvedSurface | null | undefined): ViewStyl
 
 /**
  * The material a quiet button or toggle wears: the theme's face of its `secondary` or `outline`
- * variant, or of its selected state. `null` for the filled and destructive variants, a bare one at
+ * variant, or of its on state. `null` for the filled and destructive variants, a bare one at
  * rest, a disabled one, and a face with no surface of its own.
  */
 export function buttonMaterial(
   variant: string,
-  selected: boolean,
+  on: boolean,
   disabled: boolean,
 ): ResolvedSurface | null {
   if (disabled || variant === "default" || variant === "destructive") return null;
   const button = control("button");
-  if (selected) return button.pressed.face?.surface ?? null;
+  if (on) return button.pressed.face?.surface ?? null;
   if (variant === "outline") return button.outline.resolvedFace?.surface ?? null;
   if (variant === "secondary") return button.secondary.face?.surface ?? null;
   return null;

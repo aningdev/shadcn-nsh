@@ -107,14 +107,6 @@ export const feedback = {
   get hoverGrow(): number {
     return activeSpec().feedback.hover.grow;
   },
-  /** A selected filled control's face opacity. */
-  get selectedFaceOpacity(): number {
-    return activeSpec().feedback.selected.faceOpacity;
-  },
-  /** The wash a selected destructive control takes, in `destructive`. */
-  get selectedDestructiveTint(): number {
-    return activeSpec().feedback.selected.destructiveTint;
-  },
   /**
    * Press interaction style (`activeStyle` + `transition`).
    * Unifies press scale/translateY, Material state layer, secondary press surface swap, and primary press.

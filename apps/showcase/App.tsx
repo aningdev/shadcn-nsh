@@ -185,7 +185,7 @@ function SettingsMenu(props: { bar?: boolean }) {
             <Icon icon={Settings} size={20} tint={colors.foreground} />
           </View>
         ) : (
-          <IconButton accessibilityLabel="App settings" icon={Settings} selected={open()} />
+          <IconButton accessibilityLabel="App settings" icon={Settings} expanded={open()} />
         )}
       </MenuTrigger>
       <MenuContent

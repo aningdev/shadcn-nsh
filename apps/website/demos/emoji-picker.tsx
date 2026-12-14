@@ -150,7 +150,7 @@ function App() {
                     <InputGroupButton
                       size="icon-sm"
                       variant="ghost"
-                      selected={picking() === "draft"}
+                      expanded={picking() === "draft"}
                       accessibilityLabel="Emoji"
                       icon={Smile}
                     />
@@ -240,7 +240,7 @@ function App() {
                     <IconButton
                       variant="ghost"
                       accessibilityLabel="More reactions"
-                      selected={picking() === "reactions"}
+                      expanded={picking() === "reactions"}
                       icon={Plus}
                     />
                   </PopoverTrigger>

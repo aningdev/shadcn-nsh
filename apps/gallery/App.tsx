@@ -130,9 +130,13 @@ function App() {
             <Button size="lg" onPress={() => count.set(count() + 1)}>
               Large
             </Button>
-            <Button selected={bold()} variant="secondary" onPress={() => bold.set(!bold())}>
-              Selected
-            </Button>
+            <Toggle
+              variant="outline"
+              pressed={bold()}
+              onPressedChange={(pressed) => bold.set(pressed)}
+            >
+              Chosen
+            </Toggle>
           </View>
         </Section>
 

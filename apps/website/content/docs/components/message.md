@@ -258,39 +258,29 @@ const copy = () => {
   <IconButton
     variant="ghost"
     size="sm"
-    selected={copied()}
     accessibilityLabel={copied() ? "Copied" : "Copy reply"}
     onPress={copy}
   >
-    <Icon
-      icon={copied() ? Check : Copy}
-      {...iconButtonGlyph({ variant: "ghost", size: "sm", selected: copied() })}
-    />
+    <Icon icon={copied() ? Check : Copy} {...iconButtonGlyph({ variant: "ghost", size: "sm" })} />
   </IconButton>
-  <IconButton
-    variant="ghost"
-    size="sm"
-    selected={rating() === "up"}
-    accessibilityLabel="Good reply"
-    onPress={() => rating.set(rating() === "up" ? null : "up")}
-  >
-    <Icon
+  <ToggleGroup inset={false} style={{ gap: 6 }}>
+    <Toggle
+      variant="outline"
+      size="sm"
+      pressed={rating() === "up"}
+      accessibilityLabel="Good reply"
+      onPressedChange={(pressed) => rating.set(pressed ? "up" : null)}
       icon={ThumbsUp}
-      {...iconButtonGlyph({ variant: "ghost", size: "sm", selected: rating() === "up" })}
     />
-  </IconButton>
-  <IconButton
-    variant="ghost"
-    size="sm"
-    selected={rating() === "down"}
-    accessibilityLabel="Bad reply"
-    onPress={() => rating.set(rating() === "down" ? null : "down")}
-  >
-    <Icon
+    <Toggle
+      variant="outline"
+      size="sm"
+      pressed={rating() === "down"}
+      accessibilityLabel="Bad reply"
+      onPressedChange={(pressed) => rating.set(pressed ? "down" : null)}
       icon={ThumbsDown}
-      {...iconButtonGlyph({ variant: "ghost", size: "sm", selected: rating() === "down" })}
     />
-  </IconButton>
+  </ToggleGroup>
 </MessageFooter>;
 ```
 

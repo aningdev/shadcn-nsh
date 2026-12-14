@@ -1,7 +1,6 @@
-// A button family's ink and weight are classes on the control — plain, and under `selected:`,
-// `aria-pressed:` and `disabled:` — so an app's own class restyles the label and the look's colour
-// is never a style the app has to beat. The open fill is an `aria-expanded:` class for the same
-// reason.
+// A button family's ink and weight are classes on the control — plain, and under `aria-pressed:`
+// and `disabled:` — so an app's own class restyles the label and the look's colour is never a
+// style the app has to beat. The open fill is an `aria-expanded:` class for the same reason.
 import { mount, View } from "nsh";
 
 import { Button, Toggle } from "../../../packages/ui";
@@ -12,9 +11,6 @@ function App() {
       <Button testID="plain">Ink plain</Button>
       <Button testID="ink-over" class="text-destructive">
         Ink over
-      </Button>
-      <Button testID="selected-ink-on" selected class="selected:text-destructive">
-        Ink on
       </Button>
       <Button testID="disabled-ink" disabled>
         Dimmer

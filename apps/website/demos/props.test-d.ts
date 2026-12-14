@@ -297,8 +297,11 @@ type _alertDialogContent = Assert<
 type _avatar = Assert<KeepsBase<BaseAvatarProps, AvatarProps, never>>;
 /** `AvatarGroupProps`. */
 type _avatarGroup = Assert<KeepsBase<BaseAvatarGroupProps, AvatarGroupProps, never>>;
-/** `ButtonProps` — busy is this library's `pending`. */
-type _button = Assert<KeepsBase<BaseButtonProps, ButtonProps, "busy">>;
+/** `ButtonProps` — busy is this library's `pending`, and a button that stays chosen is a
+ * `Toggle`, not the base's `selected`. */
+type _button = Assert<
+  KeepsBase<BaseButtonProps, ButtonProps, "busy" | "selected" | "selectedStyle">
+>;
 /** `IconButtonProps` — every base prop. `accessibilityLabel` is required here, over the base's
  * optional one: the check meets the base's own form, and the `@ts-expect-error` below holds the
  * required one. */
@@ -306,7 +309,7 @@ type _iconButton = Assert<
   KeepsBase<
     BaseButtonProps,
     Omit<IconButtonProps, "accessibilityLabel"> & Pick<BaseButtonProps, "accessibilityLabel">,
-    "busy"
+    "busy" | "selected" | "selectedStyle"
   >
 >;
 /** `RoundButtonProps` — as `IconButtonProps`, with `accessibilityLabel` required. */
@@ -314,7 +317,7 @@ type _roundButton = Assert<
   KeepsBase<
     BaseButtonProps,
     Omit<RoundButtonProps, "accessibilityLabel"> & Pick<BaseButtonProps, "accessibilityLabel">,
-    "busy"
+    "busy" | "selected" | "selectedStyle"
   >
 >;
 /** `BreadcrumbLinkProps` — `nsh/base`'s Link is the step; `children` is the step's own name. */
@@ -756,6 +759,8 @@ const _droppedVariant: ButtonVariant = "primary";
 const _droppedSize: ButtonSize = "small";
 // @ts-expect-error — an icon button shows as chosen through the base's `selected`, not `on`.
 const _iconButtonOn: IconButtonProps = { on: true };
+// @ts-expect-error — a button that stays chosen is a `Toggle`, not `selected`.
+const _buttonSelected: ButtonProps = { children: "Pin", selected: true };
 // @ts-expect-error — an icon alone names nothing: `accessibilityLabel` is required.
 const _iconButtonUnnamed: IconButtonProps = {};
 // @ts-expect-error — a round icon button names nothing either: `accessibilityLabel` is required.

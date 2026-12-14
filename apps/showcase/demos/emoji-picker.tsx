@@ -75,12 +75,12 @@ function PickerFrom(props: {
   );
 }
 
-/** The icon button the picker opens from: the theme's own square, chosen while it is open. */
+/** The icon button the picker opens from: the theme's own square, filled while it is open. */
 function SmileButton(props: { open: boolean; onPress?: () => void; label: string }) {
   return (
     <IconButton
       accessibilityLabel={props.label}
-      selected={props.open}
+      expanded={props.open}
       onPress={props.onPress}
       icon={Smile}
     />

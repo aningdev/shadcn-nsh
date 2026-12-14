@@ -202,28 +202,28 @@ function App() {
           />
         </DemoSection>
         <DemoSection title="States">
-          <Button
-            variant="secondary"
-            selected={pinned()}
-            onPress={() => {
-              pinned.set(!pinned());
+          <Toggle
+            variant="outline"
+            pressed={pinned()}
+            onPressedChange={(pressed) => {
+              pinned.set(pressed);
               press("pinned");
             }}
           >
             Pinned
-          </Button>
+          </Toggle>
           <Button variant="default" disabled>
             Disabled
           </Button>
         </DemoSection>
         <DemoSection title="Icon">
           <IconButton accessibilityLabel="Search" onPress={() => press("search")} icon={Search} />
-          <IconButton
+          <Toggle
             accessibilityLabel="Star"
-            variant="secondary"
-            selected={starred()}
-            onPress={() => {
-              starred.set(!starred());
+            variant="outline"
+            pressed={starred()}
+            onPressedChange={(pressed) => {
+              starred.set(pressed);
               press("star");
             }}
             icon={Star}

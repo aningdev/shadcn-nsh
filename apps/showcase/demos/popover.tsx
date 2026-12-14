@@ -272,12 +272,7 @@ function Share(props: {
                 onCheckedChange={(checked) => anyone.set(checked)}
               />
             </View>
-            <Button
-              variant="secondary"
-              icon={copied() ? Check : undefined}
-              selected={copied()}
-              onPress={copy}
-            >
+            <Button variant="secondary" icon={copied() ? Check : undefined} onPress={copy}>
               {copied() ? "Copied" : "Copy link"}
             </Button>
           </PopoverContent>

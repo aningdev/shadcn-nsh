@@ -2,7 +2,7 @@ import { mount } from "nsh";
 
 /* oxlint-disable react/jsx-no-undef -- <Each> is an NSH global */
 // Pilot S: the button and the switch, every kind, size and state, on the page and on a card.
-import { Button, IconButton, Switch } from "../../packages/ui";
+import { Button, IconButton, Switch, Toggle } from "../../packages/ui";
 import { Flow, Page, Panel, Row } from "./demo-kit";
 
 const kinds = ["default", "secondary", "ghost", "destructive"] as const;
@@ -27,15 +27,12 @@ mount(() => (
           </Each>
         </Flow>
       </Row>
-      <Row label="selected">
+      <Row label="chosen">
         <Flow>
-          <Each of={[...kinds]}>
-            {(v) => (
-              <Button variant={v()} selected>
-                {v()}
-              </Button>
-            )}
-          </Each>
+          <Toggle variant="outline" pressed>
+            outline
+          </Toggle>
+          <Toggle pressed>default</Toggle>
         </Flow>
       </Row>
     </Panel>
