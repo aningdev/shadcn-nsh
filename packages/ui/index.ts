@@ -90,6 +90,7 @@ export * from "./segmented-control";
 export * from "./file-input";
 export * from "./listbox";
 export * from "./password-input";
+export * from "./menubar";
 export { Icon, iconImage, type IconNode, type IconProps, type IconSource } from "./lib/icons";
 export { Roll, ThemeTransition, type ThemeTransitionProps } from "./lib/motion";
 export {
