@@ -679,4 +679,12 @@ describe("the demo sources the colour rule reads", () => {
     expect(files).toContain("apps/showcase/demos/tailwind.tsx");
     expect(files).toContain("apps/showcase/demos/editor-sample.ts");
   });
+
+  test("the app template's own files are read, and not the components installed into it", () => {
+    const files = demoSources();
+    expect(files).toContain("templates/app/components/layout/tab-bar.tsx");
+    expect(files).toContain("templates/app/lib/layout.ts");
+    expect(files.some((file) => file.startsWith("templates/app/components/ui/"))).toBe(false);
+    expect(files.some((file) => file.startsWith("templates/app/lib/ui/"))).toBe(false);
+  });
 });

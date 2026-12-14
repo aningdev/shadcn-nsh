@@ -1,0 +1,67 @@
+// The app on a phone, in a phone-sized browser and on a desktop: the shell that fits each, the
+// inbox's list and detail, and the settings. The app itself is the fixture (`../App.tsx`).
+//
+// The phone's tab bar is the system's (`nsh/mobile`), which a headless test cannot press: the
+// phone test moves between sections from the page, and the browser test presses the tab bar the
+// app draws where the system has none.
+import { expect, open, test } from "nsh/test";
+
+/** A phone: the system tab bar, a stack per tab. */
+const phone = { platform: "ios", locale: "en" } as const;
+/** A phone-sized browser: the same tabs, drawn by the app. */
+const narrowWeb = { platform: "web", width: 390, height: 844, locale: "en" } as const;
+/** A desktop window: the sidebar beside the page. */
+const desktop = { platform: "macos", width: 1100, height: 720, locale: "en" } as const;
+
+test("a phone shows one page and no sidebar, and a message opens on the inbox's stack", async () => {
+  const app = await open("../App.tsx", phone);
+  await app.waitFor("text:Welcome back");
+  expect(app.count("id:sidebar-home")).toBe(0);
+  await app.press("text:Open the inbox");
+  await app.press("id:message-1");
+  await app.waitFor("label:Archive");
+  await app.back();
+  await app.waitFor("id:message-1");
+});
+
+test("a phone-sized browser draws the tab bar, and each tab keeps its own stack", async () => {
+  const app = await open("../App.tsx", narrowWeb);
+  await app.press("id:tab-inbox");
+  await app.press("id:message-1");
+  await app.waitFor("label:Archive");
+  await app.press("id:tab-settings");
+  await app.waitFor("id:theme");
+  // The inbox kept its page; pressing its tab again goes back to the list.
+  await app.press("id:tab-inbox");
+  await app.waitFor("label:Archive");
+  await app.press("id:tab-inbox");
+  await app.waitFor("id:message-1");
+});
+
+test("a desktop shows the sidebar, and its rows switch the page", async () => {
+  const app = await open("../App.tsx", desktop);
+  await app.press("id:sidebar-inbox");
+  await app.waitFor("id:message-1");
+  await app.press("id:sidebar-settings");
+  await app.waitFor("id:theme");
+  await app.press("id:sidebar-home");
+  await app.waitFor("text:Welcome back");
+});
+
+test("archiving a message takes it out of the inbox", async () => {
+  const app = await open("../App.tsx", desktop);
+  await app.press("id:sidebar-inbox");
+  await app.press("id:message-3");
+  await app.press("label:Archive");
+  await app.waitFor("id:message-1");
+  expect(app.count("id:message-3")).toBe(0);
+});
+
+test("the language setting switches the app's words", async () => {
+  const app = await open("../App.tsx", desktop);
+  await app.press("id:sidebar-settings");
+  await app.press("id:language");
+  await app.press("text:简体中文");
+  await app.waitFor("text:外观");
+  await app.waitFor("text:设置");
+});
