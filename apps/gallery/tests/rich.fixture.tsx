@@ -1,7 +1,7 @@
 import { Text, View, mount, signal } from "nsh";
-import { ColorPicker, ColorSwatch } from "nsh/base";
+import { ColorSwatch } from "nsh/base";
 
-import { ColorPanel, DiffView, TextView } from "../../../packages/ui";
+import { ColorPanel, ColorPicker, DiffView, TextView } from "../../../packages/ui";
 
 function App() {
   const color = signal("none");
@@ -13,24 +13,18 @@ function App() {
     <View style={{ padding: 12, gap: 8 }}>
       <ColorPicker
         value={fill()}
-        onChange={({ value, formatted }) => {
+        onValueChange={({ value, formatted }) => {
           fill.set(value);
           color.set(formatted);
         }}
       >
         <View accessibilityLabel="Plane" style={{ gap: 8 }}>
-          <ColorPanel
-            name="Fill"
-            value={fill()}
-            format="hex"
-            onFormatChange={() => {}}
-            swatches={["#ff0000", "#00ff00", "#0000ff"]}
-          />
+          <ColorPanel name="Fill" swatches={["#ff0000", "#00ff00", "#0000ff"]} />
         </View>
       </ColorPicker>
       <Text>{`color=${color()}`}</Text>
 
-      <ColorPicker disabled value="#336699" onChange={() => blocked.set("changed")}>
+      <ColorPicker disabled value="#336699" onValueChange={() => blocked.set("changed")}>
         <ColorSwatch color="#00ff00" />
       </ColorPicker>
       <Text>{`blocked=${blocked()}`}</Text>

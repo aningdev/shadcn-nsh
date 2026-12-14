@@ -20,9 +20,9 @@ function App() {
   const start = signal<string | null>("09:30");
   const meeting = signal<string | null>("2026-11-17T09:30");
   const events = signal<string[]>([]);
-  const change = (name: string, set: (next: string) => void) => (value: string) => {
+  const change = (name: string, set: (next: string | null) => void) => (value: string | null) => {
     set(value);
-    events.set([`${name} → ${value}`, ...events()].slice(0, 3));
+    events.set([`${name} → ${value ?? "none"}`, ...events()].slice(0, 3));
   };
   const ended = () => due() == null && start() == null && meeting() == null;
 

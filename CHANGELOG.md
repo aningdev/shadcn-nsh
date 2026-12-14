@@ -11,6 +11,22 @@
   marks a `CarouselPaginationItem` selected while its slide shows, and the dot follows it through
   `group-selected:`, so no index travels down to a dot. The look of both is otherwise unchanged, and
   the table and carousel examples and gallery fixtures no longer pass either prop.
+- **A `ColorPicker` holds its color and format, and its parts read them.** `ColorPicker` is the root
+  now: `value` / `defaultValue` for the color, `format` / `defaultFormat` for how it is written,
+  `disabled`, and `onValueChange` / `onValueCommit` / `onFormatChange` reporting `{ value, formatted }`
+  and the format. `ColorPanel` takes `name`, `alpha` and `swatches` alone and `ColorFields` `name`
+  and `alpha`: `value`, `format` and `onFormatChange` on them are gone — a type error now, not a
+  silent no-op — because two copies of the color drift. `ColorCopy` loses `text` and copies
+  `formatColor(value, format)`. A part outside a `ColorPicker` throws `ColorPicker parts must be used
+  within <ColorPicker>` instead of drawing a color nothing reads (#949).
+- **`SystemSwitch` takes the props it honors, not every `Switch` prop.** Its type said `SwitchProps`
+  while the platform's switch dropped `children`, `size`, `invalid`, `trackClass`, `trackStyle`,
+  `thumbClass`, `thumbStyle`, `hitSlop`, `checkedStyle`, `focusVisibleStyle` and `disabledStyle`, so
+  a screen that compiled on a desktop drew a different switch on a phone. It declares `checked`,
+  `defaultChecked`, `onCheckedChange(checked, details)`, `disabled`, `accessibilityLabel` and the
+  host props, plus the drawn switch's `size`, `invalid`, `id`, `accessibilityHint` and
+  `accessibilityDescribedBy`. A switch draws no label of its own: the words are a `FieldLabel` beside
+  it, on every platform (#949).
 
 - **A `SplitViewTrigger` takes no columns.** `columnVisibility`, `onColumnVisibilityChange` and
   `onPress` are gone — a type error now, not a silent no-op: the button reads and writes the split
@@ -110,6 +126,16 @@
 - **A `Toggle` takes a `tint`, and an icon that fills while pressed.** `variant="tint"` is a chip: off it sits on a field's edge like an `outline`, on it takes a wash of the theme's tint — `controls.button.tint.{face,edge}`, a colour and its alpha share, so the page shows through both — and its label keeps the text's ink in both states (a text colour that changes with the state is painted as a `SourceIn`, which turns a colour emoji in the label into a silhouette); its icon takes `colors.primary` while on. NSH Gallery's tint is its lime at 12 % and 45 %. `iconFill` fills an icon in its own ink while pressed, so a pin or a star is one `Icon` in two states rather than two icons or a `Canvas` of its own. Both are additive: `variant="default"` and `variant="outline"` keep their looks.
 
 - **`Meter` shows a reading on a scale of its own.** `Meter`, `MeterLabel` and `MeterValue` come after HTML's `meter` element and UI SDK's API: `value` within `min` to `max`, and `low`, `high` and `optimum` as HTML's thresholds, cutting the scale into regions so the bar and the value take the theme's `success`, `warning` or `destructive` tone for where the reading stands — a reading past either end is clamped. The value prints the reading as its share of the scale, or the app's own words. NSH has no meter role, so the bar is a `nsh/base` Progress under it and screen readers hear a progress bar named by `accessibilityLabel`; for work working toward an end, `Progress` stays the part. `Progress` and `Meter` share one track and one fill through `lib/progress-look`.
+
+- **`SystemDateTimePicker` takes the popup's props, its `defaultValue`, and a clear.** `side`,
+  `align`, `sideOffset`, `collisionPadding`, `popupStyle`, `numberOfMonths`, `firstDayOfWeek`,
+  `hourCycle` and `cleanable` reach the drawn popup, in this library's words rather than base's; a
+  clear reports `null`, which widens `onValueChange`'s argument to `string | null`, so a handler
+  typed `(value: string)` is a type error now. `defaultValue` starts the value while `value` is not
+  set. `min` and `max` bound the calendar's days and not a time of day: the popup's time row is not
+  bounded, where the platform's picker is (#949).
+- **`SystemSwitch` takes `defaultChecked`.** Where the library draws it, a switch with no `checked`
+  starts on; the platform's switch starts off and holds its own value from the first press (#949).
 
 ### Changed
 

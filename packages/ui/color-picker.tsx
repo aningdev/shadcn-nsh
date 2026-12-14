@@ -1,5 +1,6 @@
-// A color picker: the fields, panel, trigger and popover, the area and slider a custom layout puts
-// together, and the values a custom layout reads (`formatColor`, `inkOn`).
+// A color picker: the root that owns the color, the fields, panel, trigger and popover, the area
+// and slider a custom layout puts together, and the values a custom layout reads (`formatColor`,
+// `inkOn`).
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type {
@@ -11,7 +12,7 @@ import type {
   ViewRef,
   ViewStyle,
 } from "nsh";
-import { Clipboard, reduceMotion, signal, split, Text, token, View } from "nsh";
+import { Clipboard, context, reduceMotion, signal, split, Text, token, View } from "nsh";
 import {
   type ColorChannel,
   ColorArea as BaseColorArea,
@@ -19,7 +20,7 @@ import {
   ColorEyeDropper,
   ColorField,
   type ColorFormat,
-  ColorPicker,
+  ColorPicker as BaseColorPicker,
   ColorSlider as BaseColorSlider,
   type ColorSliderProps as BaseColorSliderProps,
   type ColorSpace,
@@ -49,22 +50,15 @@ import { Check, ChevronDown, Copy, Icon, Pipette } from "./lib/icons";
 import { inkClass, joinClass, lookClasses, strokeWidthClass } from "./lib/look";
 import { cssMotion } from "./lib/motion";
 import { MenuMark, menuIndicator, PopIn, popoverSurface } from "./lib/popup";
-import { baseChange, useCopied, type ChangeDetails } from "./lib/state";
+import { baseChange, createControllable, useCopied, type ChangeDetails } from "./lib/state";
 import { type Live, pointer, read } from "./lib/utils";
 import { menuItemLabel, menuItemLook, menuItemNote, menuItemSize, menuPopup } from "./menu";
 import { Picker } from "./select";
 
-/** Props of `ColorFields`. */
+/** Props of `ColorFields`: the color and the format are the `ColorPicker`'s around it. */
 export interface ColorFieldsProps {
-  /** The color as the picker last reported it (`#rrggbbaa`): the menu's previews. */
-  value: string;
   /** What the fields' labels start with ("Fill color"): screen readers hear `t("ui.colorPicker.hex")` and `t("ui.colorPicker.channel")` with it. */
   name: string;
-  /** The format the fields show: hex, or the channels of its space. */
-  format: ColorFormat;
-  /** A format chosen from the fields' menu: it, and how it was chosen (`reason: "none"`: `nsh/base`
-   * carries no reason for a choice). */
-  onFormatChange: (format: ColorFormat, details: ChangeDetails) => void;
   /** A field of the opacity at the end, in percent. */
   alpha?: boolean;
   /** Tailwind classes on the well, after the field look. */
@@ -75,8 +69,12 @@ export interface ColorFieldsProps {
   style?: StyleProp<ViewStyle>;
 }
 
-/** Props of `ColorPanel`. */
-export interface ColorPanelProps extends ColorFieldsProps {
+/** Props of `ColorPanel`: the color and the format are the `ColorPicker`'s around it. */
+export interface ColorPanelProps {
+  /** What the panel's parts are called for screen readers ("Fill color"). */
+  name: string;
+  /** The opacity too: its slider, and a field of it under the fields. */
+  alpha?: boolean;
   /** Preset swatches under the fields. */
   swatches?: readonly string[];
   /** Tailwind classes on the panel. */
@@ -91,6 +89,56 @@ export interface ColorPanelProps extends ColorFieldsProps {
 export interface ColorPickerColor {
   value: string;
   formatted: string;
+}
+
+/**
+ * Props of the root `ColorPicker`: the color its parts show and change, and the format they show it
+ * in. `nsh/base`'s picker keeps the color in each space as the user set it, so a gray keeps its
+ * hue; this root holds the same value for the parts above it (`ColorPanel`, `ColorFields`, the
+ * trigger and the popover).
+ */
+export interface ColorPickerProps {
+  /** The color, `#rrggbbaa` (controlled). Leave it out and the picker keeps its own (`defaultValue`). */
+  value?: string;
+  /** The color at first, while `value` is not set.
+   * @default "#000000ff"
+   */
+  defaultValue?: string;
+  /** The format the fields, the trigger and the `formatted` of the callbacks use (controlled). Leave
+   * it out and the picker keeps its own (`defaultFormat`), the fields' menu changing it. */
+  format?: ColorFormat;
+  /** The format at first, while `format` is not set.
+   * @default "hex"
+   */
+  defaultFormat?: ColorFormat;
+  /** It cannot be changed: `nsh/base`'s parts take no input, and a trigger around it says it is
+   * disabled. A wrapping `Field` disables it too. */
+  disabled?: boolean;
+  /** The parts, and whatever the app lays out between them. */
+  children?: JSX.Element;
+  /** Tailwind classes on the root. */
+  class?: string;
+  /** Tailwind classes toggled on the root. */
+  classList?: Record<string, boolean | null | undefined>;
+  /** Style over the root. `style` wins over `class`. */
+  style?: StyleProp<ViewStyle>;
+  /** The user changed the color: it, and it written as `format` says; `details` says how
+   * (`reason: "none"`: `nsh/base` carries no reason for a change). */
+  onValueChange?: (value: ColorPickerColor, details: ChangeDetails) => void;
+  /** The user's change ended (the pointer lifted, a key, a field left or submitted): the color it
+   * ended at, written as `format` says. */
+  onValueCommit?: (value: ColorPickerColor, details: ChangeDetails) => void;
+  /** The user chose a format from the fields' menu: it; `details` says how (`reason: "none"`: the
+   * menu reports neither a pointer nor a key). */
+  onFormatChange?: (format: ColorFormat, details: ChangeDetails) => void;
+}
+
+/** The color and the format the parts around a root read, and what the fields' menu writes. */
+interface ColorPickerState {
+  value: () => string;
+  format: () => ColorFormat;
+  disabled: () => boolean;
+  changeFormat: (format: ColorFormat) => void;
 }
 
 /** Props of `ColorPopover`. */
@@ -113,6 +161,8 @@ export interface ColorPopoverProps {
   defaultFormat?: ColorFormat;
   /** The opacity too: its slider and field, and a wider popover for the field. */
   alpha?: boolean;
+  /** Preset swatches under the fields. */
+  swatches?: readonly string[];
   /** It cannot be opened: the trigger takes the theme's disabled field, where it states one, else 50%. */
   disabled?: boolean;
   /** Tailwind classes on the trigger, after its look. */
@@ -145,6 +195,88 @@ export type { ColorFormat };
 /** The space the sliders and the plane work in, from `nsh/base`. */
 export type { ColorSpace };
 
+const ColorPickerContext = context<ColorPickerState | null>(null);
+
+/** The root a part sits in. A part outside one has no color to show or change. */
+function useColorPicker(): ColorPickerState {
+  const picker = ColorPickerContext();
+  if (!picker) throw new Error("ColorPicker parts must be used within <ColorPicker>");
+  return picker;
+}
+
+/**
+ * The root of a color picker: it owns the color and the format its parts show, over `nsh/base`'s
+ * picker, which the area, the sliders, the fields and the swatches inside change. Its own parts
+ * (`ColorPanel`, `ColorFields`, the format menu, `ColorCopy`) read the same color from it, so an
+ * area, a slider, a field and a swatch all change this one color and no other.
+ */
+export function ColorPicker(props: ColorPickerProps) {
+  const [, rest] = split(props, [
+    "value",
+    "defaultValue",
+    "format",
+    "defaultFormat",
+    "disabled",
+    "children",
+    "class",
+    "classList",
+    "style",
+    "onValueChange",
+    "onValueCommit",
+    "onFormatChange",
+  ]);
+  const format = createControllable<ColorFormat>({
+    // Read the app's `format` where the format is read: the root follows it on every render.
+    get value() {
+      return props.format ?? undefined;
+    },
+    defaultValue: props.defaultFormat ?? "hex",
+    onValueChange: (next, details) => props.onFormatChange?.(next, details),
+  });
+  const color = createControllable<string>({
+    get value() {
+      return props.value ?? undefined;
+    },
+    defaultValue: props.defaultValue ?? DEFAULT_COLOR,
+    onValueChange: (next, details) =>
+      props.onValueChange?.({ value: next, formatted: formatColor(next, format.value()) }, details),
+  });
+  // A wrapping field disables the picker and every part of it.
+  const field = joinFieldState({ disabled: () => !!props.disabled });
+  const picker: ColorPickerState = {
+    value: color.value,
+    format: format.value,
+    disabled: field.disabled,
+    // The menu reports neither a pointer nor a key, and `nsh/base` no reason at all.
+    changeFormat: (next) => {
+      format.setValue(next, { reason: "none" });
+    },
+  };
+  return (
+    <ColorPickerContext.Provider value={picker}>
+      <View {...rest} class={props.class} classList={props.classList} style={props.style}>
+        <BaseColorPicker
+          value={color.value()}
+          format={format.value()}
+          disabled={field.disabled()}
+          onChange={({ value }) => {
+            color.setValue(value, baseChange());
+          }}
+          onChangeEnd={({ value }) => {
+            color.setValue(value, baseChange());
+            props.onValueCommit?.(
+              { value, formatted: formatColor(value, format.value()) },
+              baseChange(),
+            );
+          }}
+        >
+          {props.children}
+        </BaseColorPicker>
+      </View>
+    </ColorPickerContext.Provider>
+  );
+}
+
 /** Props of `ColorArea`: `nsh/base`'s area, with `class` / `style` over the look. */
 export interface ColorAreaProps extends BaseColorAreaProps {
   /** Tailwind classes on the area, after the look's. */
@@ -168,23 +300,15 @@ export interface ColorSliderProps extends BaseColorSliderProps {
 /**
  * The color's fields joined in one field's well (`fieldLook`): a menu of the formats first, then the hex field or the
  * channels of the format's space, then the opacity, parted by the field's inner line. Each item of the menu shows the
- * color in its format.
+ * color in its format. The color, and the format a choice sets, are the `ColorPicker`'s around it.
  */
 export function ColorFields(props: ColorFieldsProps) {
-  const [, rest] = split(props, [
-    "value",
-    "name",
-    "format",
-    "onFormatChange",
-    "alpha",
-    "class",
-    "classList",
-    "style",
-  ]);
-  const fields = () => FORMAT_FIELDS[props.format];
+  const [, rest] = split(props, ["name", "alpha", "class", "classList", "style"]);
+  const picker = useColorPicker();
+  const fields = () => FORMAT_FIELDS[picker.format()];
   const label = () => {
-    const format = colorFormats.find((f) => f.value === props.format);
-    return format ? t(format.label) : props.format;
+    const format = colorFormats.find((f) => f.value === picker.format());
+    return format ? t(format.label) : picker.format();
   };
   const hasKeys = signal(false);
   const well = colorFieldsLook({ hasKeys: () => hasKeys() });
@@ -221,9 +345,9 @@ export function ColorFields(props: ColorFieldsProps) {
           const note = menuItemNote();
           return (
             <MenuItem
-              checked={props.format === f.value}
+              checked={picker.format() === f.value}
               role="menuitemradio"
-              onSelect={() => props.onFormatChange(f.value, baseChange())}
+              onSelect={() => picker.changeFormat(f.value)}
               indicatorClass={menuIndicator}
               indicator={<MenuMark kind="dot" size={menuItemSize.icon} tint={colors.primary} />}
               {...menuItemLook()}
@@ -234,7 +358,7 @@ export function ColorFields(props: ColorFieldsProps) {
                 class={note.class}
                 style={{ ...note.style, flexShrink: 0, fontVariant: ["tabular-nums"] }}
               >
-                {formatColor(props.value, f.value).replace(/^\w+\(|\)$/g, "")}
+                {formatColor(picker.value(), f.value).replace(/^\w+\(|\)$/g, "")}
               </Text>
             </MenuItem>
           );
@@ -297,18 +421,25 @@ export function ColorFields(props: ColorFieldsProps) {
   );
 }
 
-/** A copy button (this library's ghost icon button): it copies `text()` and shows a check for a moment. */
-export function ColorCopy(props: {
+/** Props of `ColorCopy`: the color it copies is the `ColorPicker`'s around it. */
+export interface ColorCopyProps {
+  /** What screen readers call it ("Fill color"): they hear `t("ui.colorPicker.copy")` with it. */
   name: string;
-  text: () => string;
   /** Tailwind classes on the button, after the icon-button look. */
   class?: string;
   /** Tailwind classes toggled on the button. */
   classList?: Record<string, boolean | null | undefined>;
   /** Style over the button. `style` wins over `class`. */
   style?: StyleProp<ViewStyle>;
-}) {
-  const [, rest] = split(props, ["name", "text", "class", "classList", "style"]);
+}
+
+/**
+ * A copy button (this library's ghost icon button): it copies the picker's color, written as its
+ * format says, and shows a check for a moment.
+ */
+export function ColorCopy(props: ColorCopyProps) {
+  const [, rest] = split(props, ["name", "class", "classList", "style"]);
+  const picker = useColorPicker();
   const { copied, mark } = useCopied();
   const label = () => (copied() ? t("ui.copied") : t("ui.colorPicker.copy", { name: props.name }));
   return (
@@ -319,7 +450,7 @@ export function ColorCopy(props: {
       style={props.style}
       accessibilityLabel={label()}
       onPress={() => {
-        void Clipboard.writeText(props.text());
+        void Clipboard.writeText(formatColor(picker.value(), picker.format()));
         mark();
       }}
     >
@@ -339,8 +470,9 @@ export function ColorCopy(props: {
   );
 }
 
-/** The system's eyedropper as NSH Gallery's ghost icon button; hidden where the platform has none. */
-export function ColorDropper(props: {
+/** Props of `ColorDropper`. */
+export interface ColorDropperProps {
+  /** What screen readers call it ("Fill color"). */
   name: string;
   /** Tailwind classes on the button, after `disabled:hidden`. */
   class?: string;
@@ -348,7 +480,10 @@ export function ColorDropper(props: {
   classList?: Record<string, boolean | null | undefined>;
   /** Style over the icon-button look. `style` wins over `class`. */
   style?: StyleProp<ViewStyle>;
-}) {
+}
+
+/** The system's eyedropper as NSH Gallery's ghost icon button; hidden where the platform has none. */
+export function ColorDropper(props: ColorDropperProps) {
   const [, rest] = split(props, ["name", "class", "classList", "style"]);
   const look = iconButtonLook();
   return (
@@ -370,12 +505,9 @@ export function ColorDropper(props: {
   );
 }
 
-/**
- * Preset swatches in a row, spread to its width: 24-point chips with the control's radius less one and a hairline
- * edge, grown under the pointer; the picker's color shows a check in an ink that reads on it. A terminal's are two
- * Cells by a row.
- */
-export function ColorSwatches(props: {
+/** Props of `ColorSwatches`: a press picks the color in the `ColorPicker` around it. */
+export interface ColorSwatchesProps {
+  /** The colors it offers, in order. */
   colors: readonly string[];
   /** Tailwind classes on the row. */
   class?: string;
@@ -383,7 +515,14 @@ export function ColorSwatches(props: {
   classList?: Record<string, boolean | null | undefined>;
   /** Style over the row. `style` wins over `class`. */
   style?: StyleProp<ViewStyle>;
-}) {
+}
+
+/**
+ * Preset swatches in a row, spread to its width: 24-point chips with the control's radius less one and a hairline
+ * edge, grown under the pointer; the picker's color shows a check in an ink that reads on it. A terminal's are two
+ * Cells by a row.
+ */
+export function ColorSwatches(props: ColorSwatchesProps) {
   const [, rest] = split(props, ["colors", "class", "classList", "style"]);
   const checker = colorChecker();
   const row = colorSwatchesLook();
@@ -489,22 +628,12 @@ export function ColorSlider(props: ColorSliderProps) {
 /**
  * The whole picker in place (inside a `ColorPicker`, or a popover in one): the area; the eyedropper, the hue slider
  * (and the opacity's, `alpha`) and the copy button on one row; the joined fields; the swatches. Its parts are named
- * after `name` for screen readers. It has to sit inside `nsh/base`'s `ColorPicker`: outside one, its parts log that
- * they are outside a `ColorPicker` and take no input (`nsh-base`'s `color_picker/mod.rs`), so this shell has no root
- * of its own to fall back on.
+ * after `name` for screen readers, and change the `ColorPicker`'s color. It has to sit inside one: outside, its base
+ * parts log that they are outside a `ColorPicker` and take no input (`nsh-base`'s `color_picker/mod.rs`), so this
+ * shell has no root of its own to fall back on.
  */
 export function ColorPanel(props: ColorPanelProps) {
-  const [, rest] = split(props, [
-    "value",
-    "name",
-    "format",
-    "onFormatChange",
-    "alpha",
-    "swatches",
-    "class",
-    "classList",
-    "style",
-  ]);
+  const [, rest] = split(props, ["name", "alpha", "swatches", "class", "classList", "style"]);
   const look = colorPanelLook();
   return (
     <View
@@ -532,26 +661,18 @@ export function ColorPanel(props: ColorPanelProps) {
             />
           ) : null}
         </View>
-        <ColorCopy name={props.name} text={() => formatColor(props.value, props.format)} />
+        <ColorCopy name={props.name} />
       </View>
-      <ColorFields
-        value={props.value}
-        name={props.name}
-        format={props.format}
-        onFormatChange={props.onFormatChange}
-        alpha={props.alpha}
-      />
+      <ColorFields name={props.name} alpha={props.alpha} />
       {props.swatches ? <ColorSwatches colors={props.swatches} /> : null}
     </View>
   );
 }
 
-/**
- * A picker's trigger in a popover: a field, as a select's and a date picker's (`Picker`), led by the picker's
- * color as a chip (a `ColorSwatch` with no color, over the checkerboard), the value as text and the chevron.
- */
-export function ColorTrigger(props: {
+/** Props of `ColorTrigger`: the popover's state and the `ColorPicker`'s color, as its field. */
+export interface ColorTriggerProps {
   open: boolean;
+  /** The color, written as the picker's format says: the field's text. */
   value: string;
   /** It cannot be opened: takes the theme's disabled field where it states one, else 50%. */
   disabled?: boolean;
@@ -561,10 +682,17 @@ export function ColorTrigger(props: {
   class?: string;
   /** Tailwind classes toggled on the field. */
   classList?: Record<string, boolean | null | undefined>;
+  /** Style over the field. */
   style?: StyleProp<ViewStyle>;
   /** What screen readers are told of the field's state (a rejected field's `invalid`). */
   accessibilityState?: AccessibilityState;
-}): JSX.Element {
+}
+
+/**
+ * A picker's trigger in a popover: a field, as a select's and a date picker's (`Picker`), led by the picker's
+ * color as a chip (a `ColorSwatch` with no color, over the checkerboard), the value as text and the chevron.
+ */
+export function ColorTrigger(props: ColorTriggerProps): JSX.Element {
   const [, rest] = split(props, [
     "open",
     "value",
@@ -602,9 +730,10 @@ export function ColorTrigger(props: {
 
 /**
  * A picker opened from a field's trigger: `ColorTrigger` shows the color and its value in the fields' format, the
- * popover (NSH Gallery's popover surface, popping in under the trigger) the whole `ColorPanel`.
+ * popover (NSH Gallery's popover surface, popping in under the trigger) the whole `ColorPanel`. It is a `ColorPicker`
+ * of its own: it owns the color and the format when the app does not.
  */
-export function ColorPopover(props: ColorPopoverProps): JSX.Element {
+export function ColorPopover(props: ColorPopoverProps) {
   const [, rest] = split(props, [
     "name",
     "value",
@@ -612,6 +741,7 @@ export function ColorPopover(props: ColorPopoverProps): JSX.Element {
     "format",
     "defaultFormat",
     "alpha",
+    "swatches",
     "disabled",
     "class",
     "classList",
@@ -622,81 +752,89 @@ export function ColorPopover(props: ColorPopoverProps): JSX.Element {
     "onFormatChange",
     "onValueCommit",
   ]);
+  return (
+    <ColorPicker
+      {...rest}
+      value={props.value}
+      defaultValue={props.defaultValue}
+      format={props.format}
+      defaultFormat={props.defaultFormat}
+      disabled={props.disabled}
+      onValueChange={props.onValueChange}
+      onValueCommit={props.onValueCommit}
+      onFormatChange={props.onFormatChange}
+    >
+      <FieldPopover
+        name={props.name}
+        alpha={props.alpha}
+        swatches={props.swatches}
+        testID={props.testID}
+        class={props.class}
+        classList={props.classList}
+        style={props.style}
+        accessibilityState={props.accessibilityState}
+      />
+    </ColorPicker>
+  );
+}
+
+/** The popover a `ColorPopover` opens: the picker's field as its trigger, the whole panel under it. */
+function FieldPopover(props: {
+  name: string;
+  alpha?: boolean;
+  swatches?: readonly string[];
+  testID?: string;
+  class?: string;
+  classList?: Record<string, boolean | null | undefined>;
+  style?: StyleProp<ViewStyle>;
+  accessibilityState?: AccessibilityState;
+}) {
+  const picker = useColorPicker();
   const open = signal(false);
-  const ownValue = signal(props.defaultValue ?? DEFAULT_COLOR);
-  const ownFormat = signal<ColorFormat>(props.defaultFormat ?? "hex");
-  const value = () => props.value ?? ownValue();
-  const format = () => props.format ?? ownFormat();
-  // A wrapping field disables the trigger and every part of the panel.
-  const field = joinFieldState({ disabled: () => !!props.disabled });
   const triggerRef = signal<ViewRef | undefined>(undefined);
+  const field = joinFieldState({});
   // The field's label names the trigger; the app's `name` names it when no label does.
   const control = useFieldControl(
     {},
     {
       focus: () => {
-        if (!field.disabled()) triggerRef()?.focus();
+        if (!picker.disabled()) triggerRef()?.focus();
       },
     },
-    () => undefined,
   );
   return (
-    <ColorPicker
-      {...rest}
-      value={value()}
-      format={format()}
-      disabled={field.disabled()}
-      onChange={({ value: next, formatted }) => {
-        if (props.value == null) ownValue.set(next);
-        props.onValueChange?.({ value: next, formatted }, baseChange());
-      }}
-      onChangeEnd={({ value: next, formatted }) => {
-        if (props.value == null) ownValue.set(next);
-        props.onValueCommit?.({ value: next, formatted }, baseChange());
-      }}
-    >
-      <Popover
-        placement="bottom"
-        align="start"
-        offset={4}
-        margin={8}
-        onOpenChange={({ open: next }) => open.set(next)}
-        trigger={
-          <View
-            ref={(view) => triggerRef.set(view)}
-            disabled={field.disabled()}
-            accessibilityLabel={t("ui.colorPicker.trigger", {
-              label: control.label() ?? props.name,
-              color: formatColor(value(), format()),
-            })}
-            accessibilityState={controlAccessibilityState(field, props)}
-          >
-            <ColorTrigger
-              open={open()}
-              value={formatColor(value(), format())}
-              disabled={field.disabled()}
-              testID={props.testID}
-              class={props.class}
-              classList={props.classList}
-              style={props.style}
-            />
-          </View>
-        }
-      >
-        <PopIn side="bottom" style={popoverSurface({ width: props.alpha ? 320 : 288 })}>
-          <ColorPanel
-            name={props.name}
-            value={value()}
-            format={format()}
-            onFormatChange={(next, details) => {
-              if (props.format == null) ownFormat.set(next);
-              props.onFormatChange?.(next, details);
-            }}
-            alpha={props.alpha}
+    <Popover
+      placement="bottom"
+      align="start"
+      offset={4}
+      margin={8}
+      onOpenChange={({ open: next }) => open.set(next)}
+      trigger={
+        <View
+          ref={(view) => triggerRef.set(view)}
+          disabled={picker.disabled()}
+          accessibilityLabel={t("ui.colorPicker.trigger", {
+            label: control.label() ?? props.name,
+            color: formatColor(picker.value(), picker.format()),
+          })}
+          accessibilityState={controlAccessibilityState(field, props)}
+        >
+          <ColorTrigger
+            open={open()}
+            value={formatColor(picker.value(), picker.format())}
+            disabled={picker.disabled()}
+            testID={props.testID}
+            class={props.class}
+            classList={props.classList}
+            style={props.style}
           />
-        </PopIn>
-      </Popover>
-    </ColorPicker>
+        </View>
+      }
+    >
+      <PopIn side="bottom" style={popoverSurface({ width: props.alpha ? 320 : 288 })}>
+        <ColorPanel name={props.name} alpha={props.alpha} swatches={props.swatches} />
+      </PopIn>
+    </Popover>
   );
 }
 

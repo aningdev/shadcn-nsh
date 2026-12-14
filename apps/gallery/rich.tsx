@@ -1,9 +1,8 @@
 import { Text, mount, signal } from "nsh";
-import { ColorPicker } from "nsh/base";
 
 // Color picker, text, editor, diff — the shot is 390 wide: every box is 300.
 import { colors } from "../../packages/theme";
-import { ColorPanel, DiffView, Editor, TextView } from "../../packages/ui";
+import { ColorPanel, ColorPicker, DiffView, Editor, TextView } from "../../packages/ui";
 import { Page, Panel } from "./demo-kit";
 
 const box = { width: 300 };
@@ -33,14 +32,8 @@ function RichPage() {
         <Editor readOnly defaultValue="Read only" style={{ ...box, height: 48 }} />
       </Panel>
       <Panel title="Color">
-        <ColorPicker value={fill()} onChange={({ value }) => fill.set(value)}>
-          <ColorPanel
-            name="Fill"
-            value={fill()}
-            format="hex"
-            onFormatChange={() => {}}
-            swatches={["#1d4ed8", "#b91c1c", "#a16207", "#2563eb80"]}
-          />
+        <ColorPicker value={fill()} onValueChange={({ value }) => fill.set(value)}>
+          <ColorPanel name="Fill" swatches={["#1d4ed8", "#b91c1c", "#a16207", "#2563eb80"]} />
         </ColorPicker>
         <Text style={{ fontSize: 12, color: colors.mutedForeground, numberOfLines: 1 }}>
           {() => fill()}

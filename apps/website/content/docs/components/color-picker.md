@@ -24,28 +24,20 @@ import { ColorPanel } from "shadcn-nsh/color-picker";
 ## Usage
 
 ```tsx
-import { ColorPicker } from "nsh/base";
-
-import { ColorPanel, ColorPopover } from "@/components/ui/color-picker";
+import { ColorPicker, ColorPanel } from "@/components/ui/color-picker";
 ```
 
 ```tsx
-<ColorPicker value={color()} onChange={({ value }) => color.set(value)}>
-  <ColorPanel
-    name="Fill color"
-    value={color()}
-    format={format()}
-    onFormatChange={(next) => setFormat(next)}
-    alpha
-    swatches={PRESETS}
-  />
+<ColorPicker defaultValue="#3b82f6ff" onValueChange={({ value }) => save(value)}>
+  <ColorPanel name="Fill color" alpha swatches={PRESETS} />
 </ColorPicker>
 ```
 
-`ColorPanel` is the area, the sliders, the joined fields and the swatches, and it has to sit inside
-[`nsh/base`'s ColorPicker](https://nsh.dev/elements/color-picker), whose context its parts read.
-`ColorPopover` wraps the same panel in a field trigger and keeps `value` and `format` itself when
-they are not passed. For a layout of your own, put `ColorArea` and `ColorSlider` together inside
+`ColorPicker` holds the color and the format its parts read, and reports what the user does:
+`onValueChange` while a drag moves, `onValueCommit` when it ends, and `onFormatChange` when the
+format's menu is picked. `ColorPanel` is the area, the sliders, the joined fields, the copy button
+and the swatches. `ColorPopover` is the same panel behind a field trigger, with `ColorPicker` inside
+it. For a layout of your own, put `ColorArea`, `ColorSlider` and `ColorFields` together inside
 `ColorPicker`.
 
 ## Examples
@@ -53,54 +45,32 @@ they are not passed. For a layout of your own, put `ColorArea` and `ColorSlider`
 ### Panel
 
 ```tsx
-<ColorPicker value={fill()} onChange={({ value }) => fill.set(value)}>
-  <ColorPanel
-    name="Fill color"
-    value={fill()}
-    format={format()}
-    onFormatChange={(next) => setFormat(next)}
-  />
+<ColorPicker defaultValue="#3b82f6ff">
+  <ColorPanel name="Fill color" />
 </ColorPicker>
 ```
 
 ### Alpha
 
 ```tsx
-<ColorPicker value={fill()} onChange={({ value }) => fill.set(value)}>
-  <ColorPanel
-    name="Fill color"
-    value={fill()}
-    format={format()}
-    onFormatChange={(next) => setFormat(next)}
-    alpha
-  />
+<ColorPicker defaultValue="#3b82f6ff">
+  <ColorPanel name="Fill color" alpha />
 </ColorPicker>
 ```
 
 ### Swatches
 
 ```tsx
-<ColorPicker value={fill()} onChange={({ value }) => fill.set(value)}>
-  <ColorPanel
-    name="Fill color"
-    value={fill()}
-    format={format()}
-    onFormatChange={(next) => setFormat(next)}
-    swatches={["#ef4444", "#22c55e", "#3b82f6", "#8b5cf6"]}
-  />
+<ColorPicker defaultValue="#3b82f6ff">
+  <ColorPanel name="Fill color" swatches={["#ef4444", "#22c55e", "#3b82f6", "#8b5cf6"]} />
 </ColorPicker>
 ```
 
 ### Format
 
 ```tsx
-<ColorPicker value={fill()} onChange={({ value }) => fill.set(value)}>
-  <ColorPanel
-    name="Fill color"
-    value={fill()}
-    format={format()}
-    onFormatChange={(next) => setFormat(next)}
-  />
+<ColorPicker defaultValue="#3b82f6ff" format={format()} onFormatChange={(next) => format.set(next)}>
+  <ColorPanel name="Fill color" />
 </ColorPicker>
 ```
 
@@ -118,33 +88,111 @@ they are not passed. For a layout of your own, put `ColorArea` and `ColorSlider`
 ### Custom layout
 
 ```tsx
-<ColorPicker value={fill()} onChange={({ value }) => fill.set(value)}>
+<ColorPicker defaultValue="#3b82f6ff">
   <View style={{ gap: 8 }}>
     <ColorArea accessibilityLabel="Fill color saturation and brightness" />
     <ColorSlider channel="hue" accessibilityLabel="Fill color hue" />
-    {alpha ? <ColorSlider channel="alpha" accessibilityLabel="Fill color opacity" /> : null}
+    <ColorSlider channel="alpha" accessibilityLabel="Fill color opacity" />
   </View>
 </ColorPicker>
 ```
 
 ## API
 
-Parts: `ColorPanel`, `ColorPopover`, `ColorFields`, `ColorArea`, `ColorSlider`, `ColorTrigger`,
-`ColorSwatches`, `ColorCopy`, `ColorDropper`; `formatColor` writes a color in a format and `inkOn`
-names the ink that reads on it. Behavior stays in [`nsh/base`
+Parts: `ColorPicker`, `ColorPanel`, `ColorPopover`, `ColorFields`, `ColorTrigger`, `ColorArea`,
+`ColorSlider`, `ColorSwatches`, `ColorCopy`, `ColorDropper`; `formatColor` writes a color in a format
+and `inkOn` names the ink that reads on it. Behavior stays in [`nsh/base`
 ColorPicker](https://nsh.dev/elements/color-picker) parts.
 
-| Part            | Props                                                                                                                                                                                              | Description                                                         |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| `ColorFields`   | `value`, `name`, `format`, `onFormatChange`, `alpha`                                                                                                                                               | The fields of a color, with the format's menu.                      |
-| `ColorArea`     | every `nsh/base` `ColorArea` prop                                                                                                                                                                  | The saturation and brightness area, wearing its look.               |
-| `ColorSlider`   | every `nsh/base` `ColorSlider` prop                                                                                                                                                                | A slider of one channel, wearing its look.                          |
-| `ColorPanel`    | every `ColorFields` prop, `swatches`                                                                                                                                                               | The fields with a row of swatches under them; inside `ColorPicker`. |
-| `ColorPopover`  | `name`, `value`, `defaultValue`, `format`, `defaultFormat`, `alpha`, `disabled`, `class`, `classList`, `style`, `testID`, `accessibilityState`, `onValueChange`, `onFormatChange`, `onValueCommit` | The panel wrapped in a field trigger.                               |
-| `ColorTrigger`  | `open`, `value`, `disabled`, `class`, `classList`, `testID`, `style`, `accessibilityState`                                                                                                         | The field that shows the color and opens the panel.                 |
-| `ColorSwatches` | `colors`                                                                                                                                                                                           | The row of swatches, one of them chosen.                            |
-| `ColorCopy`     | `name`, `text`                                                                                                                                                                                     | Copies the value; a check shows for a moment.                       |
-| `ColorDropper`  | `name`                                                                                                                                                                                             | The system eyedropper, hidden where the platform has none.          |
+| Part            | Props                                                                                                                                                                                              | Description                                                          |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `ColorPicker`   | `value`, `defaultValue`, `format`, `defaultFormat`, `disabled`, `onValueChange`, `onValueCommit`, `onFormatChange`                                                                                 | The color and the format its parts read.                             |
+| `ColorFields`   | `name`, `alpha`                                                                                                                                                                                    | The fields of the color, with the format's menu.                     |
+| `ColorArea`     | every `nsh/base` `ColorArea` prop                                                                                                                                                                  | The saturation and brightness area, wearing its look.                |
+| `ColorSlider`   | every `nsh/base` `ColorSlider` prop                                                                                                                                                                | A slider of one channel, wearing its look.                           |
+| `ColorPanel`    | `name`, `alpha`, `swatches`                                                                                                                                                                        | The area, the fields and the swatches in a column.                   |
+| `ColorPopover`  | `name`, `value`, `defaultValue`, `format`, `defaultFormat`, `alpha`, `disabled`, `class`, `classList`, `style`, `testID`, `accessibilityState`, `onValueChange`, `onFormatChange`, `onValueCommit` | The panel behind a field trigger.                                    |
+| `ColorTrigger`  | `open`, `value`, `disabled`, `class`, `classList`, `testID`, `style`, `accessibilityState`                                                                                                         | The field that shows the color and opens the panel.                  |
+| `ColorSwatches` | `colors`                                                                                                                                                                                           | The row of swatches, one of them chosen.                             |
+| `ColorCopy`     | `name`                                                                                                                                                                                             | Copies the value, written as the format; a check shows for a moment. |
+| `ColorDropper`  | `name`                                                                                                                                                                                             | The system eyedropper, hidden where the platform has none.           |
+
+### ColorTrigger
+
+<!-- api:ColorTrigger -->
+
+| Prop                 | Type                                           | Default |
+| -------------------- | ---------------------------------------------- | ------- |
+| `open`               | `boolean`                                      |         |
+| `value`              | `string`                                       |         |
+| `disabled`           | `boolean`                                      |         |
+| `testID`             | `string`                                       |         |
+| `class`              | `string`                                       |         |
+| `classList`          | `Record<string, boolean \| null \| undefined>` |         |
+| `style`              | `StyleProp<ViewStyle>`                         |         |
+| `accessibilityState` | `AccessibilityState`                           |         |
+
+<!-- /api -->
+
+### ColorPicker
+
+<!-- api:ColorPicker -->
+
+| Prop             | Type                                                        | Default       |
+| ---------------- | ----------------------------------------------------------- | ------------- |
+| `value`          | `string`                                                    |               |
+| `defaultValue`   | `string`                                                    | `"#000000ff"` |
+| `format`         | `ColorFormat`                                               |               |
+| `defaultFormat`  | `ColorFormat`                                               | `"hex"`       |
+| `disabled`       | `boolean`                                                   |               |
+| `children`       | `JSX.Element`                                               |               |
+| `class`          | `string`                                                    |               |
+| `classList`      | `Record<string, boolean \| null \| undefined>`              |               |
+| `style`          | `StyleProp<ViewStyle>`                                      |               |
+| `onValueChange`  | `(value: ColorPickerColor, details: ChangeDetails) => void` |               |
+| `onValueCommit`  | `(value: ColorPickerColor, details: ChangeDetails) => void` |               |
+| `onFormatChange` | `(format: ColorFormat, details: ChangeDetails) => void`     |               |
+
+<!-- /api -->
+
+### ColorCopy
+
+<!-- api:ColorCopy -->
+
+| Prop        | Type                                           | Default |
+| ----------- | ---------------------------------------------- | ------- |
+| `name`      | `string`                                       |         |
+| `class`     | `string`                                       |         |
+| `classList` | `Record<string, boolean \| null \| undefined>` |         |
+| `style`     | `StyleProp<ViewStyle>`                         |         |
+
+<!-- /api -->
+
+### ColorDropper
+
+<!-- api:ColorDropper -->
+
+| Prop        | Type                                           | Default |
+| ----------- | ---------------------------------------------- | ------- |
+| `name`      | `string`                                       |         |
+| `class`     | `string`                                       |         |
+| `classList` | `Record<string, boolean \| null \| undefined>` |         |
+| `style`     | `StyleProp<ViewStyle>`                         |         |
+
+<!-- /api -->
+
+### ColorSwatches
+
+<!-- api:ColorSwatches -->
+
+| Prop        | Type                                           | Default |
+| ----------- | ---------------------------------------------- | ------- |
+| `colors`    | `readonly string[]`                            |         |
+| `class`     | `string`                                       |         |
+| `classList` | `Record<string, boolean \| null \| undefined>` |         |
+| `style`     | `StyleProp<ViewStyle>`                         |         |
+
+<!-- /api -->
 
 ### ColorArea
 
@@ -174,21 +222,19 @@ ColorPicker](https://nsh.dev/elements/color-picker) parts.
 
 <!-- api:ColorFields -->
 
-| Prop             | Type                                                    | Default |
-| ---------------- | ------------------------------------------------------- | ------- |
-| `value`          | `string`                                                |         |
-| `name`           | `string`                                                |         |
-| `format`         | `ColorFormat`                                           |         |
-| `onFormatChange` | `(format: ColorFormat, details: ChangeDetails) => void` |         |
-| `alpha`          | `boolean`                                               |         |
-| `class`          | `string`                                                |         |
-| `classList`      | `Record<string, boolean \| null \| undefined>`          |         |
-| `style`          | `StyleProp<ViewStyle>`                                  |         |
+| Prop        | Type                                           | Default |
+| ----------- | ---------------------------------------------- | ------- |
+| `name`      | `string`                                       |         |
+| `alpha`     | `boolean`                                      |         |
+| `class`     | `string`                                       |         |
+| `classList` | `Record<string, boolean \| null \| undefined>` |         |
+| `style`     | `StyleProp<ViewStyle>`                         |         |
 
 <!-- /api -->
 
-`format` is one of `hex`, `rgb`, `hsl`, `hsb` and `oklch`, the fields' menu reporting a pick through
-`onFormatChange`, and `details.reason` is `"none"`: `nsh/base` carries no reason for a change.
+`format` is one of `hex`, `rgb`, `hsl`, `hsb` and `oklch`, the fields' menu writing a pick to the
+picker's format (and reporting it through `onFormatChange` when the app holds `format`), with
+`details.reason` `"none"`: `nsh/base` carries no reason for a change.
 
 ### ColorPanel
 
@@ -196,6 +242,8 @@ ColorPicker](https://nsh.dev/elements/color-picker) parts.
 
 | Prop        | Type                                           | Default |
 | ----------- | ---------------------------------------------- | ------- |
+| `name`      | `string`                                       |         |
+| `alpha`     | `boolean`                                      |         |
 | `swatches`  | `readonly string[]`                            |         |
 | `class`     | `string`                                       |         |
 | `classList` | `Record<string, boolean \| null \| undefined>` |         |
@@ -203,8 +251,7 @@ ColorPicker](https://nsh.dev/elements/color-picker) parts.
 
 <!-- /api -->
 
-Outside a `ColorPicker` a part logs `` `<part>` is outside a `ColorPicker`: its color goes nowhere ``
-and its picks go nowhere.
+Outside a `ColorPicker` a part throws `ColorPicker parts must be used within <ColorPicker>`.
 
 ### ColorPopover
 
@@ -218,6 +265,7 @@ and its picks go nowhere.
 | `format`             | `ColorFormat`                                               | `"hex"`       |
 | `defaultFormat`      | `ColorFormat`                                               | `"hex"`       |
 | `alpha`              | `boolean`                                                   |               |
+| `swatches`           | `readonly string[]`                                         |               |
 | `disabled`           | `boolean`                                                   |               |
 | `class`              | `string`                                                    |               |
 | `classList`          | `Record<string, boolean \| null \| undefined>`              |               |

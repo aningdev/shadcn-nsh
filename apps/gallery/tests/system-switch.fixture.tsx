@@ -1,5 +1,5 @@
 // Gallery fixture for system-switch: the fallback is what these platforms draw, and it keeps the
-// library `Switch`'s contract — `checked` in, `onChange({ checked })` out.
+// library `Switch`'s contract — `checked` in, `onCheckedChange(checked, details)` out.
 import { mount, signal, Text, View } from "nsh";
 
 import { SystemSwitch } from "../../../packages/ui/system-switch";
@@ -30,6 +30,12 @@ function App() {
         }}
       />
       <SystemSwitch testID="system-switch-disabled" accessibilityLabel="Locked" checked disabled />
+      <SystemSwitch
+        testID="system-switch-default"
+        accessibilityLabel="Location"
+        defaultChecked
+        onCheckedChange={(checked) => log.set(`location:${checked}`)}
+      />
       <Text testID="system-switch-log">{log()}</Text>
       <Text testID="system-switch-state">{`wifi:${wifi()} bluetooth:${bluetooth()}`}</Text>
     </View>

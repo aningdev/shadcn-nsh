@@ -60,19 +60,22 @@ import { SystemDateTimePicker } from "@/components/ui/system-date-time-picker";
 />
 ```
 
-### Both, and a range
+### Both, with bounds
 
 ```tsx
 <SystemDateTimePicker
   mode="dateTime"
   value={booked()}
-  min="2026-11-01T00:00"
-  max="2026-12-31T23:59"
+  min="2026-11-01"
+  max="2026-12-31"
   minuteInterval={15}
   accessibilityLabel="Booking"
   onValueChange={(value) => booked.set(value)}
 />
 ```
+
+`min` and `max` are days: the calendar lets those through and no others. A time of day in the
+value is not a bound there — the API section below says why.
 
 ### Disabled, and empty
 
@@ -90,35 +93,45 @@ Which control is drawn is fixed when the module is read: `platform.os` `ios` or 
 [`DatePicker`](/docs/components/date-picker) whose popup holds the calendar and, for both, a time
 row.
 
-| Part                   | Props                                                                                                                          | Description                                                                                                      |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `SystemDateTimePicker` | `mode`, `value`, `onValueChange`, `min`, `max`, `minuteInterval`, `disabled`, `accessibilityLabel`, `class`, `style`, `testID` | A day, a time of day, or both, as one string: the platform's picker on iOS and Android, this library's elsewhere |
+| Part                   | Props                                                                                                                                                                                                                                                                                                 | Description                                                                                                      |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `SystemDateTimePicker` | `mode`, `value`, `defaultValue`, `onValueChange`, `min`, `max`, `minuteInterval`, `disabled`, `accessibilityLabel`, `class`, `style`, `testID`, plus the drawn picker's `side`, `align`, `sideOffset`, `collisionPadding`, `popupStyle`, `numberOfMonths`, `firstDayOfWeek`, `hourCycle`, `cleanable` | A day, a time of day, or both, as one string: the platform's picker on iOS and Android, this library's elsewhere |
 
 ### SystemDateTimePicker
 
 <!-- api:SystemDateTimePicker -->
 
-| Prop                 | Type                                              | Default  |
-| -------------------- | ------------------------------------------------- | -------- |
-| `mode`               | `SystemDateTimePickerMode`                        | `"date"` |
-| `value`              | `string \| null`                                  |          |
-| `onValueChange`      | `(value: string, details: ChangeDetails) => void` |          |
-| `min`                | `string \| null`                                  |          |
-| `max`                | `string \| null`                                  |          |
-| `minuteInterval`     | `number`                                          |          |
-| `disabled`           | `boolean`                                         |          |
-| `accessibilityLabel` | `string \| null`                                  |          |
-| `class`              | `string`                                          |          |
-| `style`              | `StyleProp<ViewStyle>`                            |          |
-| `testID`             | `string`                                          |          |
+| Prop                 | Type                                                      | Default  |
+| -------------------- | --------------------------------------------------------- | -------- |
+| `mode`               | `SystemDateTimePickerMode`                                | `"date"` |
+| `value`              | `string \| null`                                          |          |
+| `defaultValue`       | `string \| null`                                          | `null`   |
+| `onValueChange`      | `(value: string \| null, details: ChangeDetails) => void` |          |
+| `min`                | `string \| null`                                          |          |
+| `max`                | `string \| null`                                          |          |
+| `minuteInterval`     | `number`                                                  |          |
+| `disabled`           | `boolean`                                                 |          |
+| `cleanable`          | `boolean`                                                 |          |
+| `accessibilityLabel` | `string \| null`                                          |          |
+| `class`              | `string`                                                  |          |
+| `style`              | `StyleProp<ViewStyle>`                                    |          |
+| `testID`             | `string`                                                  |          |
+| `popupStyle`         | `StyleProp<ViewStyle>`                                    |          |
+| `numberOfMonths`     | `number`                                                  | `1`      |
+| `firstDayOfWeek`     | `number`                                                  | `0`      |
+| `hourCycle`          | `HourCycle`                                               |          |
 
 <!-- /api -->
 
 `minuteInterval` reaches the platform's picker only, whose minutes it steps, 1 to 30 and a divisor of
 60: the drawn picker keeps full precision, so a value off the step is the app's to reject, and
-Android snaps the value after a pick rather than filtering. The props that place and style a popup —
-`placement`, `align`, `offset`, `margin`, `popupStyle`, `numberOfMonths`, `firstDayOfWeek`,
-`hourCycle`, `cleanable`, `presets` — belong to the drawn picker alone, and the platform's ignores
-them. `min` and `max` bound the days the calendar lets through, and take the same string form as the
-value. `null` is no value: the platform's picker then shows the present day and time and the drawn
-one its placeholder, and a disabled picker cannot be opened.
+Android snaps the value after a pick rather than filtering. `min` and `max` take the value's own
+string form and bound the days the drawn calendar offers — a calendar bounds days, not times — so an
+app that must hold a time of day inside bounds checks the value it gets; the platform's picker
+enforces both. `null` is no value: the platform's picker then shows the present day and time and the
+drawn one its placeholder, and a disabled picker cannot be opened. `defaultValue` is where the
+value starts, while `value` is not set.
+
+The props that place and style the popup — `side`, `align`, `sideOffset`, `collisionPadding`,
+`popupStyle`, `numberOfMonths`, `firstDayOfWeek`, `hourCycle`, `cleanable` — belong to the drawn
+picker alone, and the platform's ignores them.
