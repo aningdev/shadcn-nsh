@@ -14,7 +14,7 @@ export const data: DemoEntry[] = [
   },
   {
     name: "Progress",
-    detail: "A transfer the app drives, and one of unknown size",
+    detail: "A transfer the app drives, one of unknown size, and meters on scales of their own",
     icon: Activity,
     screen: lazy(() => import("../demos/progress").then((m) => m.ProgressDemo)),
   },

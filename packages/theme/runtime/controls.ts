@@ -381,7 +381,6 @@ const RESOLVERS: ResolverMap = {
     return {
       height: c.progress.height,
       thinHeight: c.progress.thinHeight,
-      markerWidth: c.progress.markerWidth,
     };
   },
   scrollbar(c) {
@@ -593,7 +592,6 @@ export interface ResolvedControlMap {
   progress: {
     readonly height: number;
     readonly thinHeight: number;
-    readonly markerWidth: number;
   };
   scrollbar: { readonly thickness: number };
   splitter: { readonly handleWidth: number };

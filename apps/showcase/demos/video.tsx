@@ -11,7 +11,7 @@ import { Badge } from "@/packages/ui/badge";
 import { Button, RoundButton, roundButtonGlyph } from "@/packages/ui/button";
 
 import { Caption, DemoCard, DemoPage } from "../kit";
-import { Choice, Meter } from "./primitives-shared";
+import { Choice, FigureBar } from "./primitives-shared";
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
@@ -75,7 +75,7 @@ export function VideoDemo() {
               />
             </RoundButton>
             <View style={{ flex: 1, gap: 8 }}>
-              <Meter value={duration() > 0 ? time() / duration() : 0} />
+              <FigureBar value={duration() > 0 ? time() / duration() : 0} />
               <View style={{ flexDirection: "row" }}>
                 <Text
                   style={{

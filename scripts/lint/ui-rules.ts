@@ -338,6 +338,7 @@ const LAYERS: Record<string, number> = {
   disclosure: 2,
   "calendar-look": 2,
   "table-look": 2,
+  "progress-look": 2,
   "press-stretch": 2,
 };
 

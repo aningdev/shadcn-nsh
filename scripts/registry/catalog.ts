@@ -190,7 +190,7 @@ const GALLERY_EXEMPT: Readonly<Record<string, string>> = {};
 
 /**
  * The names a component file exports that a gallery fixture can draw: its parts, in PascalCase.
- * Look helpers (`plotGrid`), constants (`ALERT_ICON`) and types are not parts.
+ * Look helpers (`plotGrid`), constants (`MEDIA_GROUND`) and types are not parts.
  */
 export function componentParts(file: string): string[] {
   if (!isFile(file)) return [];

@@ -390,7 +390,6 @@ export const baseSpec: ThemeSpec = {
     progress: {
       height: 6,
       thinHeight: 4,
-      markerWidth: 2,
     },
     scrollbar: { thickness: { pointer: 6, touch: 3 } },
     splitter: { handleWidth: 3 },

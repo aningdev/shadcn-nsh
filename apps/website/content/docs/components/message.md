@@ -220,8 +220,7 @@ MessageGroup
   <MessageContent>
     <MessageHeader>Assistant</MessageHeader>
     <If when={turn() === "failed"}>
-      <Alert variant="destructive">
-        <Icon icon={AlertCircle} size={ALERT_ICON} tint={colors.destructive} />
+      <Alert variant="destructive" icon={AlertCircle}>
         <AlertTitle>The reply failed</AlertTitle>
         <AlertDescription>
           <View style={{ alignItems: "flex-start", gap: 10 }}>

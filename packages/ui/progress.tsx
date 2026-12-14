@@ -16,22 +16,13 @@ import {
 } from "nsh";
 import { Progress as BaseProgress, type ProgressProps as BaseProgressProps } from "nsh/base";
 
-import {
-  animate,
-  colors,
-  control,
-  fillStyle,
-  follow,
-  motion,
-  stroke,
-  type Tone,
-  toneColor,
-} from "../theme";
+import { animate, colors, control, follow, motion, stroke, type Tone } from "../theme";
 import { CheckboxMark } from "./lib/choice";
 import { joinClass, lookClasses } from "./lib/look";
 import { motionClass } from "./lib/motion";
+import { barHeight, barLook } from "./lib/progress-look";
 import { controlSize } from "./lib/sizes";
-import { type Live, partTestID, read } from "./lib/utils";
+import { type Live, read } from "./lib/utils";
 
 /** An indeterminate bar's sweep (`progressSweep()`), for the `Progress`'s `sweep`. */
 export interface ProgressSweep {
@@ -67,11 +58,6 @@ export type ProgressProps = BaseProgressProps & {
   tone?: Live<Tone>;
   /** Shared sweep for indeterminate bars. */
   sweep?: ProgressSweep;
-  /** Where a limit stands, `value` percent along the bar (0 to 100, clamped): a hairline crossing
-   * the track and standing past it, named `<testID>-marker` when the bar has a `testID`. It sits on
-   * the bar's frame, so the track comes first in the bar's row and a label after it (`children`);
-   * left out, there is no marker. */
-  marker?: number;
 };
 
 /** Where a step stands: `done` (a check), `current` (a ring with a dot), `upcoming` (empty). */
@@ -96,7 +82,7 @@ export type ProgressStepProps = Omit<ViewProps, "children"> & {
   children?: string | JSX.Element;
 };
 
-/** A progress bar on the shared `track`: the groove, a fill, and where a limit stands. */
+/** A progress bar on the shared `track`: the groove and a fill. */
 export function Progress(props: ProgressProps) {
   const [, rest] = split(props, [
     "height",
@@ -111,18 +97,16 @@ export function Progress(props: ProgressProps) {
     "indicatorClass",
     "indicatorStyle",
     "onLayout",
-    "marker",
     "children",
   ]);
-  const marker = () => lookClasses(progressMarker(props.marker ?? 0, props.height));
-  const look = progressLook(() => props.value ?? 0, {
+  const look = barLook(() => props.value ?? 0, {
     height: props.height,
     tone: () => read(props.tone),
     indeterminate: () => props.indeterminate,
     sweep: props.sweep,
   });
   return (
-    <ProgressContext.Provider value={{ height: () => props.height ?? progressHeight() }}>
+    <ProgressContext.Provider value={{ height: () => barHeight(props.height) }}>
       <BaseProgress
         {...rest}
         class={props.class}
@@ -135,13 +119,6 @@ export function Progress(props: ProgressProps) {
         indicatorClass={joinClass(look.indicatorClass, props.indicatorClass)}
         indicatorStyle={[look.indicatorStyle, props.indicatorStyle ?? null]}
       >
-        <If when={props.marker !== undefined}>
-          <View
-            testID={partTestID(props.testID, "marker")}
-            class={marker().class}
-            style={marker().rest}
-          />
-        </If>
         {props.children}
       </BaseProgress>
     </ProgressContext.Provider>
@@ -194,7 +171,7 @@ export function ProgressStepMark(props: ProgressStepMarkProps) {
  */
 export function ProgressSteps(props: ProgressStepsProps) {
   const [, rest] = split(props, ["children", "class", "classList", "style"]);
-  const height = () => ProgressContext()?.height() ?? progressHeight();
+  const height = () => ProgressContext()?.height() ?? barHeight();
   // Each step takes its place in the row as it is made; the count tells which is last.
   const count = signal(0);
   const made = { count: 0 };
@@ -274,49 +251,6 @@ export function ProgressStep(props: ProgressStepProps) {
 // Shared progress primitives
 
 /**
- * A determinate fill's classes: the whole track's width, slid back by what
- * is left to do (`progressRemaining`), so a new value glides there over the theme's
- * `motion.state` (and a new tone fades in); the track clips it. At once with reduced motion.
- */
-const progressGlide = (): string => `w-full ${motionClass("all")}`;
-
-/** A bar's track, `height` points tall (default the `progress` recipe's height): the groove the
- * shared `track` states — its fill, edge and shade — so one recipe settles a slider's and a bar's
- * track instead of a per-theme table. */
-function progressTrack(height?: number): ViewStyle {
-  const h = height ?? progressHeight();
-  const r = control("track");
-  return {
-    height: h,
-    borderRadius: h / 2,
-    overflow: "hidden",
-    backgroundColor: r.face,
-    ...(r.shadow === undefined ? {} : { boxShadow: r.shadow }),
-  };
-}
-
-/** Where a limit stands on a bar `value` percent along it (0 to 100): a 2-point hairline in the
- * page's ink, standing past a `height`-point track on both sides. The track clips its fill, so the
- * hairline is a view of its own on the bar's frame: the track comes first in the bar's row, a
- * label after it. */
-function progressMarker(value: number, height?: number): ViewStyle {
-  const h = height ?? progressHeight();
-  const w = control("progress").markerWidth;
-  return {
-    position: "absolute",
-    // physical: the fill is a full-width bar slid by a translate, which keeps the physical left; the
-    // marker reads against that fill rather than the reading direction.
-    left: `${Math.max(0, Math.min(100, value))}%`,
-    // fixed: the marker stands 4 points above its track and 2 below, so it reads on both sides.
-    top: -4,
-    width: w,
-    height: h + 6,
-    borderRadius: w / 2,
-    backgroundColor: colors.foreground,
-  };
-}
-
-/**
  * The sweep of indeterminate bars: a third of the track crossing it and
  * back every 800 ms, eased in and out, looped natively, so no JS runs per
  * crossing; it rests in the middle with reduced motion. Make one in a
@@ -342,69 +276,6 @@ export function progressSweep(): ProgressSweep {
 export const progressStepSize = (): number => controlSize.control;
 
 // Private helpers & looks
-
-/** Options of the `Progress`'s look. */
-interface ProgressLookOptions {
-  /** The track's and the fill's height, default the `track` recipe's progress height (6, 4 or 3). */
-  height?: number;
-  /** The fill's tone: the citrus run by default, `up` once done. */
-  tone?: Live<Tone | undefined>;
-  /** The bar has no value yet (pass the same to the `Progress`'s `indeterminate`). */
-  indeterminate?: Live<boolean | undefined>;
-  /** The sweep an indeterminate bar's third follows. */
-  sweep?: ProgressSweep;
-}
-
-/**
- * A `Progress`'s parts: the track on the shared `track` at the recipe's height, and a fill that
- * glides to each new value, or, indeterminate, a third of the track following `sweep`.
- */
-function progressLook(value: Live<number>, o?: ProgressLookOptions) {
-  const height = () => o?.height ?? progressHeight();
-  const indeterminate = () => !!read(o?.indeterminate);
-  const track = () => lookClasses(progressTrack(height()));
-  const fill = () => lookClasses(progressFill(height(), read(o?.tone)));
-  return {
-    /** The track's ground, shade and corners: a class on the track, the app's `trackClass` after. */
-    get trackClass(): string {
-      return track().class;
-    },
-    get trackStyle(): ViewStyle {
-      return track().rest ?? {};
-    },
-    /** The fill's ground or run and its corners, and the width it glides from. */
-    get indicatorClass(): string {
-      return joinClass(indeterminate() ? "w-1/3" : progressGlide(), fill().class);
-    },
-    get indicatorStyle(): ViewStyle {
-      const body = fill().rest ?? {};
-      if (!indeterminate()) return { ...body, translate: progressRemaining(read(value) ?? 0) };
-      return o?.sweep
-        ? { ...body, transform: [{ translateX: o.sweep.sweep.mul(o.sweep.travel) }] }
-        : { ...body, translate: "100% 0" };
-    },
-  };
-}
-
-/** The `progress` recipe's track height (points), unless a caller states one. */
-function progressHeight(): number {
-  return control("progress").height;
-}
-
-/** A determinate fill's `translate` for `value` percent (0 to 100). */
-function progressRemaining(value: number): string {
-  return `${Math.max(0, Math.min(100, value)) - 100}% 0`;
-}
-
-/** A bar's fill, `height` points tall (default the theme's `progress.height` slot): the `fill`
- * finish's gradient (the run a slider's range draws too), or a tone's color (`up` for done,
- * `warn`, `destructive`; `accent` is the run). Neither has an edge, so a tone's bar and the run
- * read as one kind of bar. */
-function progressFill(height?: number, tone?: Tone): ViewStyle {
-  const h = height ?? progressHeight();
-  const fill = tone && tone !== "primary" ? { backgroundColor: toneColor(tone) } : fillStyle();
-  return { height: h, borderRadius: h / 2, ...fill };
-}
 
 /** What the steps under a `Progress` read: the bar's height, to centre the marks on it. */
 const ProgressStepsContext = context<{ join: () => number; count: () => number } | null>(null);

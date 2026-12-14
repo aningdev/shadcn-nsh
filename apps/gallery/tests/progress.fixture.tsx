@@ -38,9 +38,6 @@ function App() {
         accessibilityLabel="Upload"
       />
       <Text>{`sent=${sent()}`}</Text>
-      <Progress testID="limit" style={{ width: 200 }} value={sent()} marker={85} />
-      <Progress testID="over" style={{ width: 200 }} value={sent()} marker={140} />
-      <Progress testID="under" style={{ width: 200 }} value={sent()} marker={-5} />
       <Progress style={{ width: 200 }} value={step() * 50} height={4} accessibilityLabel="Setup">
         <ProgressSteps>
           <ProgressStep state={stateOf(0)}>One</ProgressStep>

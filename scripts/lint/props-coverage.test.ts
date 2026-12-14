@@ -25,6 +25,8 @@ const NOT_APPLICABLE: Record<string, string> = {
     "the parts are fixed compositions of `nsh/base` ColorPicker parts, with their own value, format and label props; none claims a base props pass-through",
   "emoji-picker":
     "the parts compose `nsh/base`'s EmojiPicker with their own selection and preview props; none claims a base props pass-through",
+  meter:
+    "`Meter` draws `nsh/base`'s Progress with its own range, thresholds and parts; it takes a reading, not the base props",
 };
 
 /** A source with its comments removed, so prose about a type is not an assertion. */

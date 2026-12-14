@@ -41,8 +41,8 @@ export function Figure(props: { value: string; unit?: string; note?: string; ton
   );
 }
 
-/** A meter: the bar under a figure, `value` from 0 to 1. */
-export function Meter(props: { value: number; tone?: Tone }) {
+/** The bar under a figure: `value` from 0 to 1 of the way it has got. */
+export function FigureBar(props: { value: number; tone?: Tone }) {
   return <Progress value={props.value * 100} tone={props.tone ?? "primary"} />;
 }
 

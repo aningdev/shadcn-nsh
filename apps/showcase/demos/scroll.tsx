@@ -22,7 +22,7 @@ import { Button } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
 
 import { Caption, DemoCard, DemoPage } from "../kit";
-import { Api, Choice, Figure, Meter, SwitchRow } from "./primitives-shared";
+import { Api, Choice, Figure, FigureBar, SwitchRow } from "./primitives-shared";
 
 const desk = platform.desktop;
 
@@ -338,7 +338,7 @@ function Events() {
           viewport {offset() ? Math.round(offset()!.size.height) : "—"} pt
         </Text>
       </View>
-      <Meter value={progress()} tone="info" />
+      <FigureBar value={progress()} tone="info" />
       <Scroll
         style={{
           height: 180,
