@@ -258,8 +258,16 @@ export const solidGlass = defineTheme({
   },
   controls: {
     tabs: {
+      // The glass strip keeps the base's well, its edge and its inset shade: only the gallery's
+      // strip went flat.
+      track: {
+        face: { surface: "inset" },
+        edge: { color: "border" },
+        shade: "inset",
+      },
       indicator: {
         border: "line",
+        shadow: ["edgeSurface", "sm"],
         light: { background: "oklch(1 0 0 / 0.6)", border: "line" },
         dark: { background: "oklch(1 0 0 / 0.06)", border: "line" },
       },

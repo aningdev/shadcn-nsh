@@ -347,15 +347,15 @@
 | `controls.list.item.highlight` | 列表选中/聚焦项高亮底色 | `tint(primary)` | `accent` | `tint(primary)` | `accent` | `oklch(0 0 0 / 0.035)` / `oklch(1 0 0 / 0.059)` |
 | `controls.list.item.hover` | 列表行指针悬停底色 | `accent` | `accent` | `accent` | `accent` | `oklch(0 0 0 / 0.035)` / `oklch(1 0 0 / 0.059)` |
 | `controls.list.item.edge` | 列表高亮项描边色 | `primary/30` | `none` | `none` | `none` | `none` |
-| `controls.tabs.track.face` | 标签栏轨道底色 | `surface(inset)` | `muted` | `oklch(0.56919 0.01523 285.906 / 0.12)` / `oklch(0.56919 0.01523 285.906 / 0.24)` | `none` | `surface(inset)` |
-| `controls.tabs.track.edge.color` | 标签栏轨道边色 | `border` | `none` | `none` | `border` | `line` |
+| `controls.tabs.track.face` | 标签栏轨道底色 | `accent` / `secondary` | `muted` | `oklch(0.56919 0.01523 285.906 / 0.12)` / `oklch(0.56919 0.01523 285.906 / 0.24)` | `none` | `surface(inset)` |
+| `controls.tabs.track.edge.color` | 标签栏轨道边色 | `none` | `none` | `none` | `border` | `line` |
 | `controls.tabs.track.edge.width` | 标签栏轨道边宽 | 1 | 1 | 1 | 1 | 1 |
 | `controls.tabs.track.corner` | 标签栏轨道圆角策略 | `full` | `control` | `full` | `full` | `control` |
-| `controls.tabs.track.shade` | 标签栏轨道投影所借的表面角色（`none` 为无投影） | `inset` | `inset` | `inset` | `inset` | `inset` |
+| `controls.tabs.track.shade` | 标签栏轨道投影所借的表面角色（`none` 为无投影） | `none` | `inset` | `inset` | `inset` | `inset` |
 | `controls.tabs.indicator.foreground` | 标签栏选中滑块前景色 | `foreground` | `foreground` | `foreground` | `foreground` | `foreground` |
-| `controls.tabs.indicator.shadow` | 标签栏选中滑块投影 | `["edgeSurface","sm"]` | `sm` | — | — | — |
-| `controls.tabs.indicator.background` | 标签栏选中滑块底色 | `card` / `secondary` | `card` / `input/30` | `card` / `oklch(0.5007 0.0047 286.229)` | `secondary` | `card` |
-| `controls.tabs.indicator.border` | 标签栏选中滑块边色 | `border` / `oklch(0 0 0 / 0.5)` | `transparent` / `input` | `transparent` | `transparent` | `transparent` |
+| `controls.tabs.indicator.shadow` | 标签栏选中滑块投影 | `sm` | `sm` | — | — | — |
+| `controls.tabs.indicator.background` | 标签栏选中滑块底色 | `card` / `background` | `card` / `input/30` | `card` / `oklch(0.5007 0.0047 286.229)` | `secondary` | `card` |
+| `controls.tabs.indicator.border` | 标签栏选中滑块边色 | `card` / `background` | `transparent` / `input` | `transparent` | `transparent` | `transparent` |
 | `controls.toolbar.track.face` | 工具栏与 ToggleGroup 轨道底色（`none` 为无底色） | `surface(inset)` | `none` | `surface(inset)` | `surface(inset)` | `surface(inset)` |
 | `controls.toolbar.track.edge.color` | 工具栏与 ToggleGroup 轨道边色（`none` 为无边） | `line` | `line` | `line` | `line` | `line` |
 | `controls.toolbar.track.edge.width` | 工具栏与 ToggleGroup 轨道边宽 | 1 | 1 | 1 | 1 | 1 |

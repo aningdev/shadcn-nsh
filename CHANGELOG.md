@@ -24,6 +24,8 @@
 
 ### Changed
 
+- **NSH Gallery's tabs draw the official gallery's flat strip.** The track is a flat capsule with no edge and no inset shade, and the selected pill has no visible edge: white on the light page, the page's own ground in dark, with the smallest soft drop.
+
 - **A diff's changed words keep their strength as one solid fill.** `DiffView`'s `wordAdded` / `wordDeleted` are the tone at 35 % on the card (40 % in dark), the strength 28 % of the tone over the row's tint had, drawn opaque like the row (#889).
 
 - **`CodeBlock`'s own lines follow the theme's tints.** An `added` or `removed` line wears `tints.success` / `tints.destructive` rather than a fixed 14%, and a `highlighted` line keeps its 8% foreground wash until another theme value can carry it: shadcn states `accent` equal to `muted`, which is the inset fill, so `colors.accent` would vanish there (#889).

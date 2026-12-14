@@ -415,9 +415,13 @@ export const winui = defineTheme({
     spinner: { trackOpacity: 0 },
     list: { item: { highlight: subtleFill, hover: subtleFill, edge: "none" } },
     tabs: {
+      // WinUI's strip keeps the base's well face and its inset shade: only the gallery's strip
+      // went flat.
       track: {
+        face: { surface: "inset" },
         edge: { color: "line" },
         corner: "control",
+        shade: "inset",
       },
       indicator: {
         shadow: null,

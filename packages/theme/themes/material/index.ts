@@ -286,12 +286,14 @@ export const material = defineTheme({
     popup: { corner: "control" },
     list: { item: { highlight: "accent", edge: "none" } },
     tabs: {
-      track: { face: "none" },
+      // Material's strip keeps the base's edge and inset shade (its face is bare), and the selected
+      // segment keeps the secondary face in both appearances: only the gallery's strip is flat.
+      track: { face: "none", edge: { color: "border" }, shade: "inset" },
       indicator: {
         shadow: null,
         elevation: 0,
         light: { background: "secondary", border: "transparent" },
-        dark: { border: "transparent" },
+        dark: { background: "secondary", border: "transparent" },
       },
     },
     well: { edge: "none" },
