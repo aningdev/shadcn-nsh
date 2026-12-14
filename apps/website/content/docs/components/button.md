@@ -78,12 +78,14 @@ import { Icon } from "@/lib/ui/icons";
 </Button>
 ```
 
-### Selected
+### Chosen
+
+A button acts once; one that stays chosen is a [Toggle](/docs/components/toggle):
 
 ```tsx
-<Button variant="secondary" selected={open()} onPress={toggle}>
+<Toggle variant="outline" pressed={pinned()} onPressedChange={(pressed) => pinned.set(pressed)}>
   Filters
-</Button>
+</Toggle>
 ```
 
 ### Expanded
@@ -117,7 +119,6 @@ import { Plus } from "lucide";
 
 ```tsx
 <IconButton accessibilityLabel="Search" icon={Search} onPress={search} />
-<IconButton accessibilityLabel="Star" icon={Star} selected={starred()} onPress={toggle} />
 <IconButton accessibilityLabel="Delete" icon={Trash} variant="destructive" onPress={remove} />
 <IconButton accessibilityLabel="Bold" icon={Bold} size="lg" onPress={bold} />
 ```
@@ -159,7 +160,7 @@ A string child is the label and the button's name for screen readers; drawn chil
 the texts inside them, and `accessibilityLabel` wins — a test finds a string label as
 `role:button[Retry]`. `buttonLabel` and `buttonGlyph` give drawn children the button's type and icon
 size; the label's ink and weight are the button's classes, which it inherits, so `class="text-primary"`
-restyles it, `selected:text-primary` only while chosen, and a disabled button's ink wins while it is
+restyles it, and a disabled button's ink wins while it is
 disabled. `pending` draws a spinner in the icon's place, takes no second press and does not dim the
 button. `icon` is sized and tinted by the variant, the size and the state; the terminal draws no
 icon. `sm`, `default` and `lg` are the whole scale — 24 / 28 / 32 points with a pointer and 32 / 40 /
@@ -182,8 +183,8 @@ as `aria-expanded`.
 
 <!-- /api -->
 
-`icon` is drawn in the look's size and tint: the danger tone as `destructive`, the chosen surface's
-ink while `selected`. Pass an icon of your own as `children` and spread `iconButtonGlyph` on it; the
+`icon` is drawn in the look's size and tint: the danger tone as `destructive`, the text's ink
+otherwise. Pass an icon of your own as `children` and spread `iconButtonGlyph` on it; the
 square is the theme's control height at `size` — 20 / 24 / 28 / 32 across with a pointer and 28 / 32
 / 40 / 48 on a touch screen, where a hit slop makes the target 44. A bare square is `IconButton` at
 `size="xs"` and a bare text button at `size="sm"`; there is no separate bare variant, and in the

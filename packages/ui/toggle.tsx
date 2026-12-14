@@ -103,7 +103,8 @@ export type ToggleProps = Omit<BaseToggleProps, "children" | "onChange"> & {
    * or nothing. */
   icon?: IconSource;
   /** A string is the label, in `toggleLabel`'s type; anything else is drawn as given. A string
-   * label is also the toggle's name for screen readers, unless `accessibilityLabel` says otherwise. */
+   * label is also the toggle's name for screen readers, unless `accessibilityLabel` says otherwise.
+   * A label that changes with a signal is a `Text` of `toggleLabel()` child, with `text` set. */
   children?: string | JSX.Element;
   /**
    * Runs when the toggle wants to change: a press or a controller. `details.reason` is `"none"`
@@ -151,8 +152,9 @@ export function Toggle(props: ToggleProps) {
     props.onPressedChange?.(event.pressed, baseChange());
   };
   // Read once, here where the toggle is made: a string child is the label, which makes the look a
-  // text one (`options.text`), and the kind of the children never changes (a child that changes
-  // arrives as a function, drawn as given below).
+  // text one (`options.text`), and the kind of the children never changes. A label that changes
+  // over time is drawn as a `<Text style={toggleLabel()}>` child, with `text` saying it is a label:
+  // a bare string child is read once and does not follow the signal it came from.
   const kids = props.children;
   const options: ToggleLookOptions = {
     size: () => props.size,
@@ -225,7 +227,8 @@ export function ToggleGroup(props: ToggleGroupProps) {
 /** The tier the theme measures at: a pointer's compact padding, a touch screen's roomier one. */
 /**
  * What a toggle draws: its icon (`toggleGlyph`), its string label (`toggleLabel`) or both, in the
- * row `TOGGLE_CONTENT` lays out. Custom children are drawn as given, after the icon.
+ * row `TOGGLE_CONTENT` lays out. Custom children are drawn as given, after the icon; a label that
+ * changes with a signal is a `Text` of `toggleLabel()` there (with `text` set, for its padding).
  *
  * The terminal draws no icons: an icon-only toggle shows its `accessibilityLabel` there, in the
  * label's type, or nothing when it has no name.

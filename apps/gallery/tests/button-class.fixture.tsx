@@ -25,15 +25,6 @@ function App() {
       <Button testID="over" class="bg-destructive">
         Over
       </Button>
-      <Button testID="selected-rule-on" selected class="selected:bg-destructive">
-        On
-      </Button>
-      <Button testID="selected-rule-off" class="selected:bg-destructive">
-        Off
-      </Button>
-      <Button testID="selected-plain" selected>
-        Chosen
-      </Button>
       <Button testID="styled" class="bg-destructive" style={{ backgroundColor: colors.accent }}>
         Styled
       </Button>
@@ -41,21 +32,6 @@ function App() {
         Ref
       </Button>
       <IconButton testID="icon" variant="secondary" icon={Plus} accessibilityLabel="Add" />
-      <IconButton
-        testID="icon-selected"
-        variant="secondary"
-        selected
-        icon={Plus}
-        accessibilityLabel="Add chosen"
-      />
-      <IconButton
-        testID="icon-selected-over"
-        variant="secondary"
-        selected
-        icon={Plus}
-        accessibilityLabel="Add chosen over"
-        class="selected:bg-destructive"
-      />
       <Toggle testID="toggle-on" pressed text>
         On
       </Toggle>

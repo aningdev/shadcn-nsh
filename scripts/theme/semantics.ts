@@ -393,8 +393,6 @@ const DESCRIPTIONS: Record<string, string> = {
   "feedback.press.compactScale": "紧凑控件（图标按钮、选择框）的按下缩放倍数",
   "feedback.press.tint": "无自身表面的控件按下时的墨色蒙层浓度",
   "feedback.press.destructiveTint": "破坏性控件按下时的蒙色浓度",
-  "feedback.selected.faceOpacity": "选中的填充控件自身面的不透明度",
-  "feedback.selected.destructiveTint": "选中的破坏性控件蒙色浓度",
   "feedback.press.translateY": "按下垂直位移（pt）",
   "feedback.press.stretch":
     "鼠标按下拖动时沿方向的最大拉伸比例（0 不拉伸；触摸与键盘只取按下深度）",

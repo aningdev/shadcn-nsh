@@ -37,7 +37,6 @@ import {
   type MenuItem as NativeMenuItem,
 } from "nsh/desktop";
 
-import { IconButton } from "@/packages/ui/button";
 import { DockArea, type DockAreaRef, type DockTabValue } from "@/packages/ui/dock-area";
 import {
   Editor,
@@ -62,6 +61,7 @@ import {
   MenuShortcut,
 } from "@/packages/ui/menu";
 import { TextView } from "@/packages/ui/text-view";
+import { Toggle } from "@/packages/ui/toggle";
 
 import { SAMPLE } from "./editor-sample";
 import { LanguageServer, type CodeAction, type DocumentColor, type Problem } from "./editor-server";
@@ -651,10 +651,10 @@ function EditorToolbar() {
         </MenuContent>
       </Menu>
       <View style={{ flex: 1 }} />
-      <IconButton
+      <Toggle
         accessibilityLabel="Find and replace"
-        selected={m.finding()}
-        onPress={() => (m.finding() ? m.closeFind() : m.openFind())}
+        pressed={m.finding()}
+        onPressedChange={(pressed) => (pressed ? m.openFind() : m.closeFind())}
         icon={Search}
       />
       <Menu onOpenChange={(open) => m.setMenuOpen(open ? "options" : null)}>
@@ -781,11 +781,11 @@ function StatusBar() {
           ? "Analyzing…"
           : LANGUAGES.find((item) => item.value === m.language())!.label}
       </Text>
-      <IconButton
+      <Toggle
         accessibilityLabel="Toggle problems"
         size="sm"
-        selected={m.problemsShown()}
-        onPress={() => m.area()?.toggleDock("bottom")}
+        pressed={m.problemsShown()}
+        onPressedChange={() => m.area()?.toggleDock("bottom")}
         icon={SlidersHorizontal}
       />
     </View>

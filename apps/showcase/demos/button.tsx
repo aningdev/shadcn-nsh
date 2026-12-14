@@ -56,13 +56,14 @@ import {
 } from "nsh";
 
 import { Badge } from "@/packages/ui/badge";
-import { Button, buttonLabel, IconButton, iconButtonGlyph } from "@/packages/ui/button";
+import { Button, buttonLabel, IconButton } from "@/packages/ui/button";
 import { ButtonGroup, buttonGroupItem, ButtonGroupSeparator } from "@/packages/ui/button-group";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/packages/ui/input-group";
 import { Link } from "@/packages/ui/link";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/packages/ui/menu";
 import { Spinner } from "@/packages/ui/spinner";
 import { Switch } from "@/packages/ui/switch";
+import { Toggle } from "@/packages/ui/toggle";
 import { tooltipBubble } from "@/packages/ui/tooltip";
 
 import { DemoPage, timers } from "../kit";
@@ -105,18 +106,15 @@ function popOn(key: () => unknown): AnimatedValue {
 /**
  * An icon button whose glyph carries its name to a screen reader, and a tooltip only where the glyph
  * leaves something unsaid: a hidden shortcut (`shortcut`), or a state a glyph cannot carry (`tip`).
- * `on` keeps it chosen (a favorite), its icon popping as it turns on or off.
  */
 function Tool(props: {
   icon: IconNode;
   label: string;
   shortcut?: string;
   tip?: boolean;
-  on?: boolean;
   variant?: "ghost" | "secondary" | "destructive";
   onPress: () => void;
 }) {
-  const pop = popOn(() => props.on);
   const bubble =
     props.shortcut || props.tip
       ? tooltipBubble(props.label, { shortcut: props.shortcut })
@@ -125,17 +123,10 @@ function Tool(props: {
     <IconButton
       accessibilityLabel={props.label}
       variant={props.variant}
-      selected={props.on}
       tooltip={bubble}
       onPress={props.onPress}
-    >
-      <View style={{ transform: [{ scale: pop }] }}>
-        <Icon
-          icon={props.icon}
-          {...iconButtonGlyph({ selected: props.on === true, variant: props.variant })}
-        />
-      </View>
-    </IconButton>
+      icon={props.icon}
+    />
   );
 }
 
@@ -339,7 +330,7 @@ function Split(props: Ctx) {
                 variant="default"
                 accessibilityLabel="Merge options"
                 class={buttonGroupItem("last").class}
-                selected={open()}
+                expanded={open()}
                 disabled={done()}
                 disabledStyle={doneDim()}
                 style={[
@@ -535,12 +526,14 @@ function Icons(props: Ctx) {
           </Text>
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", gap: pointer ? 2 : 4 }}>
-          <Tool
+          <Toggle
             icon={Star}
-            label={starred() ? "Remove from favorites" : "Add to favorites"}
-            shortcut={key}
-            on={starred()}
-            onPress={star}
+            pressed={starred()}
+            accessibilityLabel={starred() ? "Remove from favorites" : "Add to favorites"}
+            tooltip={tooltipBubble(starred() ? "Remove from favorites" : "Add to favorites", {
+              shortcut: key,
+            })}
+            onPressedChange={() => star()}
           />
           <Tool icon={Share} label="Share…" onPress={() => last.set("pressed Share")} />
           <Tool icon={Download} label="Download" onPress={() => last.set("pressed Download")} />
@@ -565,13 +558,13 @@ function Icons(props: Ctx) {
           variant="secondary"
           onPress={() => last.set("pressed Search")}
         />
-        <Tool
+        <Toggle
           icon={PanelLeft}
-          label={pinned() ? "Hide the sidebar" : "Show the sidebar"}
-          tip
-          variant="secondary"
-          on={pinned()}
-          onPress={() => pinned.set(!pinned())}
+          variant="outline"
+          pressed={pinned()}
+          accessibilityLabel={pinned() ? "Hide the sidebar" : "Show the sidebar"}
+          tooltip={tooltipBubble(pinned() ? "Hide the sidebar" : "Show the sidebar")}
+          onPressedChange={(pressed) => pinned.set(pressed)}
         />
         <View style={{ flex: 1 }} />
         <Button variant="secondary" icon={Play} onPress={() => last.set("pressed Play")}>
@@ -702,7 +695,6 @@ function CopyCard(props: Ctx) {
       <InputGroupAddon align="inline-end">
         <IconButton
           accessibilityLabel={copied() === props.what ? "Copied" : `Copy the ${props.what}`}
-          selected={copied() === props.what}
           icon={copied() === props.what ? Check : Copy}
           onPress={() => copy(props.what, props.text)}
         />

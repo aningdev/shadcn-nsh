@@ -16,11 +16,12 @@ import {
   Undo2,
   type IconNode,
 } from "lucide";
-import { keymap, signal, View } from "nsh";
+import { keymap, signal, Text, View } from "nsh";
 
 import { Avatar } from "@/packages/ui/avatar";
 import { Badge } from "@/packages/ui/badge";
 import { Button, IconButton } from "@/packages/ui/button";
+import { Toggle, toggleLabel } from "@/packages/ui/toggle";
 import { Toolbar, ToolbarItem, ToolbarGroup, ToolbarSeparator } from "@/packages/ui/toolbar";
 import { Tooltip, TooltipContent, TooltipRow, TooltipTrigger } from "@/packages/ui/tooltip";
 
@@ -62,10 +63,33 @@ export function TooltipDemo() {
   );
 }
 
+/** A tool of the palette: a `Toggle`, with a tooltip; one of them is on. */
+function ToolToggle(props: {
+  label: string;
+  icon: IconNode;
+  pressed: boolean;
+  shortcut?: string;
+  onPressedChange: (pressed: boolean) => void;
+}) {
+  return (
+    <Tooltip side="bottom" disabled={!pointer}>
+      <TooltipTrigger>
+        <Toggle
+          pressed={props.pressed}
+          accessibilityLabel={props.label}
+          onPressedChange={props.onPressedChange}
+          icon={props.icon}
+        />
+      </TooltipTrigger>
+      <TooltipContent shortcut={props.shortcut}>{props.label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+/** A command with a tooltip: an `IconButton`. */
 function ToolButton(props: {
   label: string;
   icon: IconNode;
-  selected?: boolean;
   disabled?: boolean;
   shortcut?: string;
   onPress: () => void;
@@ -74,7 +98,6 @@ function ToolButton(props: {
     <Tooltip side="bottom" disabled={!pointer}>
       <TooltipTrigger>
         <IconButton
-          selected={props.selected}
           disabled={props.disabled}
           accessibilityLabel={props.label}
           onPress={props.onPress}
@@ -133,12 +156,12 @@ function ToolPalette(props: { log: (line: string) => void }) {
           <Each of={tools}>
             {(item) => (
               <ToolbarItem>
-                <ToolButton
+                <ToolToggle
                   label={item().label}
                   icon={item().icon}
-                  selected={tool() === item().id}
+                  pressed={tool() === item().id}
                   shortcut={key(item().key)}
-                  onPress={() => pick(item().id)}
+                  onPressedChange={() => pick(item().id)}
                 />
               </ToolbarItem>
             )}
@@ -289,9 +312,14 @@ function Pinned(props: { log: (line: string) => void }) {
         }}
       >
         <TooltipTrigger>
-          <Button variant="secondary" selected={pinned()} onPress={() => pinned.set(!pinned())}>
-            {pinned() ? "Unpin the tooltip" : "Pin the tooltip"}
-          </Button>
+          <Toggle
+            variant="outline"
+            text
+            pressed={pinned()}
+            onPressedChange={(pressed) => pinned.set(pressed)}
+          >
+            <Text style={toggleLabel()}>{pinned() ? "Unpin the tooltip" : "Pin the tooltip"}</Text>
+          </Toggle>
         </TooltipTrigger>
         <TooltipContent>Shown while pinned or hovered</TooltipContent>
       </Tooltip>

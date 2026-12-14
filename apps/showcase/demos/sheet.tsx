@@ -32,6 +32,7 @@ import {
   type SheetDetent,
 } from "@/packages/ui/sheet";
 import { Switch } from "@/packages/ui/switch";
+import { Toggle, ToggleGroup, toggleLabel } from "@/packages/ui/toggle";
 
 import { DemoCard, DemoPage } from "../kit";
 import { desktop } from "../layout";
@@ -270,20 +271,21 @@ function FilterSheet(props: {
               />
             </Group>
             <Group title="Price">
-              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
+              <ToggleGroup style={{ flexWrap: "wrap", gap: 6 }}>
                 <Each of={prices}>
                   {(price) => (
-                    <Button
+                    <Toggle
                       size="sm"
-                      variant="secondary"
-                      selected={draft().price === price().value}
-                      onPress={() => edit({ price: price().value })}
+                      variant="outline"
+                      text
+                      pressed={draft().price === price().value}
+                      onPressedChange={() => edit({ price: price().value })}
                     >
-                      {price().label}
-                    </Button>
+                      <Text style={toggleLabel()}>{price().label}</Text>
+                    </Toggle>
                   )}
                 </Each>
-              </View>
+              </ToggleGroup>
             </Group>
             <Group title="Show only">
               <View style={{ gap: 4 }}>
@@ -396,7 +398,7 @@ function ProfileSheet(props: {
               {`@${saved().username} · ${saved().bio}`}
             </Text>
           </View>
-          <Button variant="secondary" selected={open()} onPress={show}>
+          <Button variant="secondary" expanded={open()} onPress={show}>
             Edit profile
           </Button>
         </View>

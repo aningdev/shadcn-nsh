@@ -2,13 +2,12 @@ import { colors, font } from "@shadcn-nsh/theme";
 import { expect, open, test } from "nsh/test";
 
 // The label's ink and weight ride on the control as classes, so an app's `class` restyles the label
-// in every state — plain, selected, pressed, disabled — without a look style to beat.
+// in every state — plain, pressed, disabled — without a look style to beat.
 test("an app's class restyles a button's label ink in every state", async () => {
   const app = await open("./button-ink.fixture.tsx", { platform: "macos", reducedMotion: true });
   const ink = (text: string) => app.spanStyle(`text:${text}`)?.color;
   expect(ink("Ink plain")).toBe(colors.primaryForeground);
   expect(ink("Ink over")).toBe(colors.destructive);
-  expect(ink("Ink on")).toBe(colors.destructive);
   expect(ink("Dimmer")).not.toBe(colors.primaryForeground);
   expect(ink("Dim over")).toBe(colors.destructive);
 });

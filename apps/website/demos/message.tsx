@@ -21,6 +21,7 @@ import {
 } from "@/packages/ui/message";
 import { Spinner } from "@/packages/ui/spinner";
 import { TextView, TextViewCaret } from "@/packages/ui/text-view";
+import { Toggle, ToggleGroup } from "@/packages/ui/toggle";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
 import { Log, Split, ui } from "./stage";
@@ -325,27 +326,34 @@ function App() {
                   <IconButton
                     variant="ghost"
                     size="sm"
-                    selected={copied()}
                     accessibilityLabel={copied() ? "Copied" : "Copy reply"}
                     onPress={copyReply}
                     icon={copied() ? Check : Copy}
                   />
-                  <IconButton
-                    variant="ghost"
-                    size="sm"
-                    selected={rating() === "up"}
-                    accessibilityLabel="Good reply"
-                    onPress={() => rate("up")}
-                    icon={ThumbsUp}
-                  />
-                  <IconButton
-                    variant="ghost"
-                    size="sm"
-                    selected={rating() === "down"}
-                    accessibilityLabel="Bad reply"
-                    onPress={() => rate("down")}
-                    icon={ThumbsDown}
-                  />
+                  <ToggleGroup inset={false} style={{ gap: 6 }}>
+                    <Toggle
+                      variant="outline"
+                      size="sm"
+                      pressed={rating() === "up"}
+                      accessibilityLabel="Good reply"
+                      onPressedChange={(pressed) => {
+                        if (pressed) rate("up");
+                        else rating.set(null);
+                      }}
+                      icon={ThumbsUp}
+                    />
+                    <Toggle
+                      variant="outline"
+                      size="sm"
+                      pressed={rating() === "down"}
+                      accessibilityLabel="Bad reply"
+                      onPressedChange={(pressed) => {
+                        if (pressed) rate("down");
+                        else rating.set(null);
+                      }}
+                      icon={ThumbsDown}
+                    />
+                  </ToggleGroup>
                   <If when={rating() !== null}>
                     <Text style={{ fontSize: 12, color: ui().muted }}>
                       {rating() === "up" ? "Thanks for the rating" : "We'll use this to improve"}

@@ -236,10 +236,6 @@ export const baseSpec: ThemeSpec = {
       },
       primary: { opacity: 0.88 },
     },
-    selected: {
-      faceOpacity: 0.88,
-      destructiveTint: 0.2,
-    },
     focus: {
       style: "halo",
       width: 3,

@@ -17,6 +17,7 @@ import {
   SheetTitle,
 } from "@/packages/ui/sheet";
 import { Switch } from "@/packages/ui/switch";
+import { Toggle, ToggleGroup } from "@/packages/ui/toggle";
 
 import { DemoPage } from "./kit";
 import { sectionSurface } from "./look";
@@ -110,16 +111,16 @@ function App() {
     draft.set(NONE);
     filterLog("reset · the draft is back to nothing");
   };
-  /** A button that opens the sheet at side `s`; the side it opened last shows as chosen. */
+  /** A toggle that opens the sheet at side `s`; the side it opened last shows as on. */
   const opener = (s: SheetSide) => (
-    <Button
-      variant="secondary"
-      selected={s === side()}
-      onPress={() => show(s)}
+    <Toggle
+      variant="outline"
+      pressed={s === side()}
+      onPressedChange={() => show(s)}
       style={wide() ? undefined : { alignSelf: "stretch" }}
     >
       {`side="${s}"`}
-    </Button>
+    </Toggle>
   );
 
   return (
@@ -385,18 +386,18 @@ function App() {
           />
           <View style={{ gap: 6 }}>
             <Text style={{ fontSize: 12, fontWeight: "600", color: ui().muted }}>Price</Text>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            <ToggleGroup style={{ flexWrap: "wrap" }}>
               {PRICES.map((price) => (
-                <Button
-                  variant="secondary"
+                <Toggle
+                  variant="outline"
                   size="sm"
-                  selected={draft().price === price.value}
-                  onPress={() => update({ price: price.value })}
+                  pressed={draft().price === price.value}
+                  onPressedChange={() => update({ price: price.value })}
                 >
                   {price.label}
-                </Button>
+                </Toggle>
               ))}
-            </View>
+            </ToggleGroup>
           </View>
           <View style={{ gap: 2 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 8, height: 40 }}>

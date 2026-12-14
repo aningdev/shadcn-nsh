@@ -97,6 +97,7 @@ import {
 import { Button, IconButton, iconButtonGlyph, iconButtonLook } from "@/packages/ui/button";
 import { Input } from "@/packages/ui/input";
 import { RichEditor } from "@/packages/ui/rich-editor";
+import { Toggle } from "@/packages/ui/toggle";
 
 /** The gallery's icon names, as the icons themselves: the scene's table. */
 const ICONS = {
@@ -993,7 +994,6 @@ function SlashMenu(props: {
                     <Button
                       role="option"
                       variant="ghost"
-                      selected={i() === props.index}
                       accessibilityLabel={block().title}
                       onPress={() => props.onPick(block())}
                       {...rowFeedback()}
@@ -1044,19 +1044,30 @@ function SlashMenu(props: {
 }
 
 /** One of the floating toolbar's buttons. */
-function BarButton(props: {
-  icon: LucideIconName;
-  label: string;
-  active?: boolean;
-  onPress: () => void;
-}) {
+function BarButton(props: { icon: LucideIconName; label: string; onPress: () => void }) {
   return (
     <IconButton
       variant="ghost"
-      selected={props.active}
       accessibilityLabel={props.label}
       onPress={props.onPress}
       icon={ICONS[props.icon]}
+    />
+  );
+}
+
+/** A mark or a block of the floating toolbar: a `Toggle`, on while the selection wears it. */
+function BarMark(props: {
+  icon: LucideIconName;
+  label: string;
+  pressed: boolean;
+  onPressedChange: () => void;
+}) {
+  return (
+    <Toggle
+      icon={ICONS[props.icon]}
+      pressed={props.pressed}
+      accessibilityLabel={props.label}
+      onPressedChange={() => props.onPressedChange()}
     />
   );
 }
@@ -1880,11 +1891,13 @@ export function BlockEditorDemo() {
                 {/* A narrow window's toolbar (a phone, a small browser window) holds the marks alone: the blocks are in the `/` menu. */}
                 <Each of={roomy() ? BAR_BLOCKS : []}>
                   {(block) => (
-                    <BarButton
+                    <BarMark
                       icon={block().icon}
                       label={block().title}
-                      active={!!block().node && editor.isActive(block().node![0], block().node![1])}
-                      onPress={() => {
+                      pressed={
+                        !!block().node && editor.isActive(block().node![0], block().node![1])
+                      }
+                      onPressedChange={() => {
                         convert(block());
                         editor.focus();
                       }}
@@ -1896,11 +1909,11 @@ export function BlockEditorDemo() {
                 </If>
                 <Each of={MARKS}>
                   {(mark) => (
-                    <BarButton
+                    <BarMark
                       icon={mark().icon}
                       label={mark().label}
-                      active={editor.isActive(mark().name)}
-                      onPress={() => editor.run(command(mark().toggle))}
+                      pressed={editor.isActive(mark().name)}
+                      onPressedChange={() => editor.run(command(mark().toggle))}
                     />
                   )}
                 </Each>

@@ -140,21 +140,19 @@ function ToolIcon(props: { icon: IconNode; tint: string; size?: number; label: s
 
 /**
  * A command of a toolbar: an `IconButton`, its label what screen readers say, and a tooltip that
- * carries its shortcut. `on` shows it as a running mode does.
+ * carries its shortcut.
  */
 function Command(props: {
   icon: IconNode;
   label: string;
   shortcut?: string;
   disabled?: boolean;
-  on?: boolean;
   onPress: () => void;
 }) {
   return (
     <IconButton
       variant="ghost"
       icon={props.icon}
-      selected={props.on}
       accessibilityLabel={props.label}
       disabled={props.disabled}
       tooltip={props.shortcut ? <Tip label={props.label} shortcut={props.shortcut} /> : undefined}
@@ -337,7 +335,6 @@ function Formatting() {
           ? "line-through"
           : "none";
   const block = () => state().block;
-  const linkOn = () => linkOpen() || !!state().link;
   return (
     <Card
       title="Text formatting"
@@ -469,7 +466,7 @@ function Formatting() {
             <PopoverTrigger
               variant="ghost"
               size="icon"
-              selected={linkOn()}
+              expanded={linkOpen()}
               icon={LinkIcon}
               accessibilityLabel="Link"
               tooltip={<Tip label="Link" shortcut={keymap.label("mod+k")} />}
@@ -771,11 +768,11 @@ function Player() {
           </RoundButton>
           <Command icon={SkipForward} label="Next" onPress={() => next()} />
         </ToolbarGroup>
-        <Command
+        <Mark
           icon={repeat() === "one" ? Repeat1 : Repeat}
           label={`Repeat: ${repeat()}`}
-          on={repeat() !== "off"}
-          onPress={cycle}
+          pressed={repeat() !== "off"}
+          onChange={() => cycle()}
         />
         <View style={{ flex: 1 }} />
         <ToolbarGroup

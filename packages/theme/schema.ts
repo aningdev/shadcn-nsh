@@ -575,13 +575,6 @@ export interface FeedbackSpec {
       readonly foreground?: ModeOrFlat<ColorExpr> | null;
     };
   };
-  /** A selected control's face, and the wash a selected destructive one takes. */
-  readonly selected: {
-    /** A selected filled control's face opacity. */
-    readonly faceOpacity: number;
-    /** The wash a selected destructive control takes, in `destructive`. */
-    readonly destructiveTint: number;
-  };
   readonly focus: {
     readonly style: "halo" | "outline" | "double";
     readonly width: number;

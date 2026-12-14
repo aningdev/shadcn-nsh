@@ -81,9 +81,8 @@ export function Trigger(props: {
   label?: string;
   icon?: IconNode;
   open?: boolean;
-  on?: boolean;
   variant?: ButtonVariant;
-  /** The label's color, over the variant's while the trigger is at rest: chosen or open, the button's own ink stays, so the label reads on the chosen ground. */
+  /** The label's color, over the variant's while the trigger is at rest: open, the button's own ink stays, so the label reads on the open ground. */
   ink?: string;
   accessibilityLabel?: string;
   disabled?: boolean;
@@ -94,10 +93,9 @@ export function Trigger(props: {
   return (
     <Button
       variant={variant()}
+      // `expanded` gives a quiet variant the open fill and tells screen readers the popup is open,
+      // as `PopoverTrigger` sets it.
       expanded={props.open}
-      // An open trigger keeps the chosen look (and its selected state for screen readers) while
-      // `expanded` gives a quiet variant the open fill, as `PopoverTrigger` sets it.
-      selected={!!(props.on || props.open)}
       icon={props.icon}
       disabled={props.disabled}
       accessibilityLabel={props.accessibilityLabel ?? props.label}
@@ -114,7 +112,7 @@ export function Trigger(props: {
           : undefined
       }
     >
-      {props.label === undefined ? undefined : props.ink && !(props.on || props.open) ? (
+      {props.label === undefined ? undefined : props.ink && !props.open ? (
         <Text style={labelIn(props.ink)}>{props.label}</Text>
       ) : (
         props.label

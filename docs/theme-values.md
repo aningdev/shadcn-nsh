@@ -127,8 +127,6 @@
 | `feedback.press.surface.background` | 按下表面的底 | `muted` / `line` | `border` / `oklch(0.34846 0 0)` | `foreground/16` / `foreground/20` | `oklch(0.96728 0.01181 313.217)` / `oklch(0.22652 0.00999 303.714)` | `oklch(0.98211 0 0 / 0.302)` / `oklch(1 0 0 / 0.031)` |
 | `feedback.press.surface.border` | 按下表面的边 | `input` / `oklch(0 0 0 / 0.5)` | `transparent` | `transparent` | `transparent` | `oklch(0 0 0 / 0.059)` / `oklch(1 0 0 / 0.071)` |
 | `feedback.press.primary.opacity` | 主色面按下时的不透明度 | 0.88 | 0.88 | 0.72 | 1 | 1 |
-| `feedback.selected.faceOpacity` | 选中的填充控件自身面的不透明度 | 0.88 | 0.88 | 0.88 | 0.88 | 0.88 |
-| `feedback.selected.destructiveTint` | 选中的破坏性控件蒙色浓度 | 0.2 | 0.2 | 0.2 | 0.2 | 0.2 |
 | `feedback.focus.style` | 焦点环画法：halo / outline / double | `halo` | `halo` | `halo` | `outline` | `double` |
 | `feedback.focus.width` | 焦点环线宽 | 3 | 3 | 3 | 3 | 2 |
 | `feedback.focus.offset` | 焦点环外扩偏移 | 0 | 0 | 0 | 2 | 0 |
