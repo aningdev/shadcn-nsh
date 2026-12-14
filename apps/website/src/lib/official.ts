@@ -80,7 +80,7 @@ export const SHADCN_UI: readonly OfficialEntry[] = [
   { id: "kbd", ours: ["kbd"] },
   { id: "label", ours: ["label"] },
   { id: "marker", ours: ["marker"] },
-  { id: "menubar", ours: ["menu"] },
+  { id: "menubar", ours: ["menubar"] },
   { id: "message-scroller", ours: ["message-scroller"] },
   { id: "message", ours: ["message"] },
   {
@@ -160,7 +160,7 @@ export const NSH_ELEMENTS: readonly NshEntry[] = [
   { id: "hover-card", group: "base", ours: ["hover-card"] },
   { id: "input", group: "base", ours: ["input", "password-input"] },
   { id: "link", group: "base", ours: ["link"] },
-  { id: "menu", group: "base", ours: ["menu", "context-menu"] },
+  { id: "menu", group: "base", ours: ["menu", "context-menu", "menubar"] },
   { id: "nav-stack", group: "base", ours: ["nav-stack"] },
   { id: "number-input", group: "base", ours: ["number-input"] },
   { id: "otp-input", group: "base", ours: ["otp-input"] },

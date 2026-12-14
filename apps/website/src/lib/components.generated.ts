@@ -191,6 +191,15 @@ export const components: ComponentDoc[] = [
     description: "A menu of items, separators and submenus on the shared menu look.",
   },
   {
+    slug: "menubar",
+    title: "Menubar",
+    kind: "official",
+    shadcn: "menubar",
+    nshElement: "menu",
+    description:
+      "The application menu as a bar of titles in the app's title bar, on the shared menu look.",
+  },
+  {
     slug: "meter",
     title: "Meter",
     kind: "official",

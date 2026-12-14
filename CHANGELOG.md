@@ -148,6 +148,17 @@
   reaches the list or one row, and a `textValue` names a row whose text does not say it. The app
   template's inbox and starred lists and the showcase's mail split view are lists of this kind now.
   `SegmentedControl` is the iOS
+- **A `Menubar` draws the application menu in a window's title bar.** `nsh/base`'s `MenuBar` lays
+  out the menu an app registers (`Menu.setApplicationMenu`) and leaves its look to classes;
+  `Menubar` gives it one: a title is the `Button`'s quiet face, taking the open fill while its menu
+  is open, and the popups, rows, marks, shortcuts and separators are `Menu`'s own look, so a bar
+  and a menu beside it wear one surface. The spacing comes from the theme's metrics, so the bar
+  keeps the title bar's height and the rows sit where a menu's do. It draws nothing on macOS, whose
+  menu bar is the system's, and off the desktops, so one layout works on every platform. Its six
+  class slots (`titleClass`, `popupClass`, `itemClass`, `shortcutClass`, `checkClass`,
+  `separatorClass`) add the app's classes after the look's, never replace them.
+
+- **A `SegmentedControl` chooses one of a few visible options.** `SegmentedControl` is the iOS
   segmented control's shape in this library's look: the theme's track (`control` at
   `controlHeight`, the `CAPSULE_RADIUS` tier) with the theme's indicator as a plate that glides
   under the chosen segment on `motion.indicatorGlide`, off under a reduced-motion setting. Each

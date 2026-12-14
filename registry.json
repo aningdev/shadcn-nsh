@@ -1078,6 +1078,20 @@
       ]
     },
     {
+      "name": "menubar",
+      "type": "registry:ui",
+      "title": "Menubar",
+      "description": "The application menu as a bar of titles in the app's title bar, on the shared menu look.",
+      "registryDependencies": ["button", "look", "menu", "theme"],
+      "files": [
+        {
+          "path": "packages/ui/menubar.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/menubar.tsx"
+        }
+      ]
+    },
+    {
       "name": "context-menu",
       "type": "registry:ui",
       "title": "Context Menu",

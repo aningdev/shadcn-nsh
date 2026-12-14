@@ -1073,8 +1073,9 @@ export function menuPopup(o?: MenuPopupOptions) {
 
 /** A separator between groups, drawn by `MenuSeparator` (the public part): the theme's divider line
  * (`colors.line`) at its hairline, the way `Separator` draws one. The colour is a class, so the
- * app's own `class` restyles the line; the geometry stays style. */
-function menuSeparator() {
+ * app's own `class` restyles the line; the geometry stays style. `Menubar` passes the same look to
+ * the base bar's separators. */
+export function menuSeparator() {
   return lookClasses({
     flexShrink: 0,
     backgroundColor: colors.line,

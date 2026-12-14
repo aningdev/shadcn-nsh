@@ -22,6 +22,7 @@ export const componentIds = [
   "toast",
   "alert-dialog",
   "menu",
+  "menubar",
   "context-menu",
   "select",
   "combobox",

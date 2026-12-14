@@ -57,6 +57,7 @@ import type {
   HoverCardProps as BaseHoverCardProps,
   InputProps as BaseInputProps,
   LinkProps as BaseLinkProps,
+  MenuBarProps as BaseMenuBarProps,
   MenuButtonProps as BaseMenuButtonProps,
   MenuItemProps as BaseMenuItemProps,
   MenuProps as BaseMenuProps,
@@ -209,6 +210,7 @@ import type {
   LinkProps,
   MenuAnchorProps,
   MenuButtonProps,
+  MenubarProps,
   MenuCheckboxItemProps,
   MenuContentProps,
   MenuGroupProps,
@@ -506,6 +508,14 @@ type _inputGroupTextarea = Assert<
 >;
 /** `LinkProps`. */
 type _link = Assert<KeepsBase<BaseLinkProps, LinkProps, never>>;
+/** `MenubarProps` — the six class slots are this shell's look, not the base's. */
+type _menubar = Assert<
+  KeepsBase<
+    BaseMenuBarProps,
+    MenubarProps,
+    "checkClass" | "itemClass" | "popupClass" | "separatorClass" | "shortcutClass" | "titleClass"
+  >
+>;
 /** `MenuContentProps` — the root holds the trigger and the open state. */
 type _menuContent = Assert<
   KeepsBase<
@@ -1048,6 +1058,7 @@ export type {
   _hoverCardContent,
   _input,
   _link,
+  _menubar,
   _menuButton,
   _menuContent,
   _menuItem,
