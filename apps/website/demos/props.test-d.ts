@@ -230,6 +230,7 @@ import type {
   PopoverProps,
   PressableProps,
   ProgressProps,
+  RatingProps,
   RadioGroupProps,
   RadioGroupItemProps,
   ResizablePanelGroupProps,
@@ -650,6 +651,8 @@ type _radioGroup = Assert<KeepsBase<BaseRadioGroupProps, RadioGroupProps, never>
 type _radio = Assert<
   KeepsBase<BaseRadioGroupItemProps, RadioGroupItemProps, "checked" | "onChange">
 >;
+/** `RatingProps` — the rating is the stars it draws, not children, and always a row. */
+type _rating = Assert<KeepsBase<BaseRadioGroupProps, RatingProps, "axis" | "children">>;
 /** `ResizablePanelGroupProps`. */
 type _resizablePanelGroup = Assert<
   KeepsBase<BaseResizablePanelGroupProps, ResizablePanelGroupProps, never>
@@ -1078,6 +1081,7 @@ export type {
   _progress,
   _radioGroup,
   _radio,
+  _rating,
   _resizablePanelGroup,
   _resizablePanel,
   _scrollbar,

@@ -1363,6 +1363,26 @@ ui.progress.stepDone:
   fr: terminé
   es: completado
 
+ui.rating.score:
+  en: "%{value} of %{total}"
+  zh: "%{total} 星中的第 %{value} 星"
+  zh-Hant: "%{total} 星中的第 %{value} 星"
+  ja: "%{total} 個中 %{value} 個"
+  ko: "%{total}개 중 %{value}개"
+  de: "%{value} von %{total}"
+  fr: "%{value} sur %{total}"
+  es: "%{value} de %{total}"
+
+ui.rating.star:
+  en: "Star %{index} of %{total}"
+  zh: "第 %{index} 星，共 %{total} 星"
+  zh-Hant: "第 %{index} 星，共 %{total} 星"
+  ja: "%{total} 個中 %{index} 個目の星"
+  ko: "%{total}개 중 %{index}번째 별"
+  de: "Stern %{index} von %{total}"
+  fr: "Étoile %{index} sur %{total}"
+  es: "Estrella %{index} de %{total}"
+
 ui.resizable.handle:
   en: Resize
   zh: 调整大小

@@ -1879,6 +1879,19 @@
       ]
     },
     {
+      "name": "rating",
+      "type": "registry:ui",
+      "title": "Rating",
+      "description": "A row of stars, filled up to a score — a radio each, or a score shown and not taken.",
+      "files": [
+        {
+          "path": "packages/ui/rating.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/rating.tsx"
+        }
+      ]
+    },
+    {
       "name": "password-input",
       "type": "registry:ui",
       "title": "PasswordInput",
