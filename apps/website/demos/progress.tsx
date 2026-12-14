@@ -16,6 +16,7 @@ import {
 } from "nsh";
 
 import { Button } from "@/packages/ui/button";
+import { Meter, MeterLabel, MeterValue } from "@/packages/ui/meter";
 import {
   Progress,
   ProgressStep,
@@ -65,26 +66,19 @@ function sweepLook(): ProgressSweep {
 const stateOf = (i: number, current: number): ProgressStepState =>
   i < current ? "done" : i === current ? "current" : "upcoming";
 
-/** A bar with a limit on it: where the limit stands, and what the bar reads beside it. */
-const LIMITS: { label: string; value: number; limit: number; tone?: Tone }[] = [
-  { label: "Quota", value: 83, limit: 90 },
-  { label: "Storage", value: 92, limit: 85, tone: "warning" },
-  { label: "Performance", value: 60, limit: 100 },
-];
-
+/** A transfer: its label and what it has read so far, over the bar itself. */
 function Transfer(props: {
   label: string;
   detail: string;
   value: number;
   indeterminate?: boolean;
-  limit?: number;
   sweep: ProgressSweep;
   first?: boolean;
 }) {
   return (
     // A row has no padding at its sides, so the bar's width is the track's: the sweep crosses two
-    // thirds of it. The label is the bar's sibling above it, not a child: a limit is drawn on the
-    // bar's own frame, so the rail comes first in its row.
+    // thirds of it. The label is the bar's sibling above it, not a child: the rail comes first in
+    // its row.
     <View
       style={{
         ...plainRow({ first: props.first }),
@@ -106,12 +100,7 @@ function Transfer(props: {
           {props.indeterminate ? "—" : `${Math.round(props.value)}%`}
         </Text>
       </View>
-      <Progress
-        value={props.value}
-        indeterminate={props.indeterminate}
-        sweep={props.sweep}
-        marker={props.limit}
-      />
+      <Progress value={props.value} indeterminate={props.indeterminate} sweep={props.sweep} />
     </View>
   );
 }
@@ -222,7 +211,20 @@ function App() {
             indeterminate
             sweep={sweep}
           />
-          <Transfer label="Library" detail="212 GB of 256 GB" value={83} sweep={sweep} />
+          {/* A library's size is a reading, not a task: a bar with a label and a value. */}
+          <View
+            style={{
+              ...plainRow(),
+              flexDirection: "column",
+              alignItems: "stretch",
+              gap: controlSize.padding,
+            }}
+          >
+            <Meter value={212} max={256} accessibilityLabel="Library">
+              <MeterLabel>Library</MeterLabel>
+              <MeterValue>212 GB of 256 GB</MeterValue>
+            </Meter>
+          </View>
         </View>
       </Split>
 
@@ -282,30 +284,6 @@ function App() {
                   : "Start over"}
             </Button>
           </View>
-        </DemoSection>
-
-        {/* A bar can stand a limit on it: a hairline where the limit is. */}
-        <DemoSection title="Limit" axis="block">
-          {LIMITS.map((limit, i) => (
-            <View style={plainRow({ first: i === 0 })}>
-              <Text style={{ width: 96, fontSize: controlSize.label, color: ui().muted }}>
-                {limit.label}
-              </Text>
-              <View style={{ flex: 1 }}>
-                <Progress value={limit.value} marker={limit.limit} tone={limit.tone} />
-              </View>
-              <Text
-                style={{
-                  fontSize: controlSize.detail,
-                  color: ui().muted,
-                  width: 34,
-                  fontVariant: ["tabular-nums"],
-                }}
-              >
-                {`${limit.limit}`}
-              </Text>
-            </View>
-          ))}
         </DemoSection>
       </DemoCard>
     </DemoPage>

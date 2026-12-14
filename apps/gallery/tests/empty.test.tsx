@@ -24,3 +24,10 @@ test("an empty state's line is a heading, at level 2", async () => {
     expect(title?.level).toBe(2);
   }
 });
+
+test("the media draws the icon it is given, at the variant's size", async () => {
+  const app = await open("./empty.fixture.tsx", { platform: "macos" });
+  // `icon`: the 40-point square around a 24-point icon. `default`: the art alone, 32 points.
+  expect(app.layout("id:box")).toMatchObject({ width: 40, height: 40 });
+  expect(app.layout("id:art")).toMatchObject({ width: 32, height: 32 });
+});

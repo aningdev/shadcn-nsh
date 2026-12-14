@@ -530,7 +530,6 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.slider.thumb.shadow": "滑杆手柄投影",
   "controls.progress.height": "进度条高度",
   "controls.progress.thinHeight": "卡片内容里的细进度条高度（toast）",
-  "controls.progress.markerWidth": "进度值标记的厚度（角为一半）",
   "controls.scrollbar.thickness": "滚动条拇指粗细（指针 / 触屏）",
   "controls.splitter.handleWidth": "分隔条手柄宽度",
   "controls.chart.mark.size": "图表标记（悬停点）的尺寸",

@@ -859,8 +859,6 @@ export interface ControlsSpec {
     readonly height: number;
     /** The bar inside a card's content (a toast's own bar): 4 points. */
     readonly thinHeight: number;
-    /** The value marker's thickness; its corner is half of it. */
-    readonly markerWidth: number;
   };
   /**
    * A scrollbar's thumb: thin under a pointer, thicker on touch. A theme states the two widths

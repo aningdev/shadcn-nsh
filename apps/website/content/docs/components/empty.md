@@ -28,25 +28,18 @@ import { Inbox } from "lucide";
 
 import {
   Empty,
-  EMPTY_ICON,
   EmptyContent,
   EmptyDescription,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
-import { Icon } from "@/lib/ui/icons";
-import { colors } from "@/lib/ui/theme";
 ```
-
-The examples draw icons with `Icon` from `lib/ui/icons`; see [Icons](../icons) for adding it and picking a size and color.
 
 ```tsx
 <Empty>
   <EmptyHeader>
-    <EmptyMedia variant="icon">
-      <Icon icon={Inbox} size={EMPTY_ICON} tint={colors.foreground} />
-    </EmptyMedia>
+    <EmptyMedia variant="icon" icon={Inbox} />
     <EmptyTitle>No messages yet</EmptyTitle>
     <EmptyDescription>Messages you receive will show up here.</EmptyDescription>
   </EmptyHeader>
@@ -73,9 +66,7 @@ Empty
 ```tsx
 <Empty>
   <EmptyHeader>
-    <EmptyMedia variant="icon">
-      <Icon icon={Inbox} size={EMPTY_ICON} tint={colors.foreground} />
-    </EmptyMedia>
+    <EmptyMedia variant="icon" icon={Inbox} />
     <EmptyTitle>No messages yet</EmptyTitle>
     <EmptyDescription>Start a conversation to see one.</EmptyDescription>
   </EmptyHeader>
@@ -85,16 +76,30 @@ Empty
 </Empty>
 ```
 
+### An icon at the default step
+
+```tsx
+<Empty>
+  <EmptyHeader>
+    <EmptyMedia icon={Search} />
+    <EmptyTitle>Nothing matched that search</EmptyTitle>
+    <EmptyDescription>Try a shorter word, or clear the filters.</EmptyDescription>
+  </EmptyHeader>
+</Empty>
+```
+
 ### The app's own art
 
 ```tsx
-<EmptyHeader>
-  <EmptyMedia>
-    <Icon icon={Search} size={32} tint={colors.mutedForeground} />
-  </EmptyMedia>
-  <EmptyTitle>Nothing matched that search</EmptyTitle>
-  <EmptyDescription>Try a shorter word, or clear the filters.</EmptyDescription>
-</EmptyHeader>
+<Empty>
+  <EmptyHeader>
+    <EmptyMedia>
+      <Avatar name="Team" />
+    </EmptyMedia>
+    <EmptyTitle>No members yet</EmptyTitle>
+    <EmptyDescription>Invite someone to this workspace.</EmptyDescription>
+  </EmptyHeader>
+</Empty>
 ```
 
 ### A block that says one thing
@@ -117,14 +122,14 @@ Empty
 
 ## API
 
-| Part               | Props                            | Description                                                   |
-| ------------------ | -------------------------------- | ------------------------------------------------------------- |
-| `Empty`            | every `nsh` View prop            | A centered block that takes the room it is given              |
-| `EmptyHeader`      | every `nsh` View prop            | The media and the words under it                              |
-| `EmptyMedia`       | `variant`; every `nsh` View prop | The media's box                                               |
-| `EmptyTitle`       | every `nsh` Text prop            | The line that says there's nothing here; a heading at level 2 |
-| `EmptyDescription` | every `nsh` Text prop            | The line under the title, a step quieter                      |
-| `EmptyContent`     | every `nsh` View prop            | What the reader can do about it                               |
+| Part               | Props                                                      | Description                                                   |
+| ------------------ | ---------------------------------------------------------- | ------------------------------------------------------------- |
+| `Empty`            | every `nsh` View prop                                      | A centered block that takes the room it is given              |
+| `EmptyHeader`      | every `nsh` View prop                                      | The media and the words under it                              |
+| `EmptyMedia`       | `variant`; `icon` (an `IconSource`); every `nsh` View prop | The media's box                                               |
+| `EmptyTitle`       | every `nsh` Text prop                                      | The line that says there's nothing here; a heading at level 2 |
+| `EmptyDescription` | every `nsh` Text prop                                      | The line under the title, a step quieter                      |
+| `EmptyContent`     | every `nsh` View prop                                      | What the reader can do about it                               |
 
 Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `Empty`, `EmptyHeader`,
 `EmptyMedia` and `EmptyContent`, and every prop of
@@ -155,11 +160,15 @@ terminal draws the block as its lines, with no padding and a Cell row between th
 | Prop      | Type                  | Default     |
 | --------- | --------------------- | ----------- |
 | `variant` | `"default" \| "icon"` | `"default"` |
+| `icon`    | `IconSource`          |             |
 
 <!-- /api -->
 
-`variant="icon"` is a square of the muted fill with an `EMPTY_ICON` icon in it (24 points);
-`"default"` draws the app's own art as given.
+`icon` is drawn by the media and takes its size and ink from the variant: 24 points in the page's
+ink inside the `icon` variant's square, 32 points in the muted ink on `default`. It is a lucide
+`IconNode` or an image source, the same as an [`Icon`](/docs/icons)'s. Anything else the media is
+given is drawn as the app laid it out, and the terminal draws no icons.
 
-The block's ink and the media's fill and corners are classes, so a `class` on the block or the media
-restyles them; `style` wins over both.
+`variant="icon"` is a 40-point square of the muted fill with a surface's corners; `"default"` draws
+the media's content with no ground. The block's ink and the media's fill and corners are classes, so
+a `class` on the block or the media restyles them; `style` wins over both.

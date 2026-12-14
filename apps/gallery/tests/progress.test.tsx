@@ -8,18 +8,6 @@ const has = (texts: string[], line: string) => texts.includes(line);
 const find = (texts: string[], prefix: string) =>
   texts.find((t) => t.startsWith(prefix))?.slice(prefix.length);
 
-test("a limit stands on the bar as a hairline past the rail, clamped to it", async () => {
-  const app = await open("./progress.fixture.tsx", tall);
-  const bar = app.layout("id:limit")!;
-  // 85% of a 200-point bar: the hairline is 2 wide and stands 12 tall past a 6-point rail.
-  const limit = app.layout("id:limit-marker")!;
-  expect({ width: limit.width, height: limit.height }).toEqual({ width: 2, height: 12 });
-  expect(Math.round(limit.x - bar.x)).toBe(170);
-  // Past the end it clamps to the bar's right edge, before its start to the left.
-  expect(Math.round(app.layout("id:over-marker")!.x - bar.x)).toBe(200);
-  expect(Math.round(app.layout("id:under-marker")!.x - bar.x)).toBe(0);
-});
-
 test("a Progress draws a named progress bar on the theme's rail", async () => {
   const app = await open("./progress.fixture.tsx", tall);
   const bar = app.accessibility("id:bar");

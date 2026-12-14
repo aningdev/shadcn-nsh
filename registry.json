@@ -401,6 +401,21 @@
       ]
     },
     {
+      "name": "progress-look",
+      "type": "registry:lib",
+      "title": "Bar look",
+      "description": "The track and the fill a Progress and a Meter share: the shared groove at the recipe's height, the fill's glide, and the tone that colors it.",
+      "dependencies": [],
+      "registryDependencies": ["motion", "theme", "utils", "look"],
+      "files": [
+        {
+          "path": "packages/ui/lib/progress-look.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/progress-look.ts"
+        }
+      ]
+    },
+    {
       "name": "press-stretch",
       "type": "registry:lib",
       "title": "Press stretch and follow",
@@ -1291,7 +1306,15 @@
       "type": "registry:ui",
       "title": "Progress",
       "description": "A determinate or indeterminate progress bar.",
-      "registryDependencies": ["choice", "motion", "sizes", "theme", "utils", "look"],
+      "registryDependencies": [
+        "choice",
+        "motion",
+        "progress-look",
+        "sizes",
+        "theme",
+        "utils",
+        "look"
+      ],
       "files": [
         {
           "path": "packages/ui/progress.tsx",
@@ -1736,7 +1759,7 @@
       "type": "registry:ui",
       "title": "Alert",
       "description": "A notice of the whole page or form, read out when it appears.",
-      "registryDependencies": ["sizes", "theme", "utils", "look"],
+      "registryDependencies": ["icons", "sizes", "theme", "utils", "look"],
       "files": [
         {
           "path": "packages/ui/alert.tsx",
@@ -1750,7 +1773,7 @@
       "type": "registry:ui",
       "title": "Empty",
       "description": "A centered block that says there is nothing here yet, and what to do about it.",
-      "registryDependencies": ["sizes", "theme", "look"],
+      "registryDependencies": ["icons", "sizes", "theme", "look"],
       "files": [
         {
           "path": "packages/ui/empty.tsx",
@@ -2121,6 +2144,20 @@
           "name": "nsh-system-controls@^0.2",
           "targets": ["ios", "android"],
           "alias": "lib/ui/nsh-system-controls.tsx"
+        }
+      ]
+    },
+    {
+      "name": "meter",
+      "type": "registry:ui",
+      "title": "Meter",
+      "description": "A reading on a scale of its own, its tone saying where it stands.",
+      "registryDependencies": ["progress-look", "sizes", "theme", "utils", "look"],
+      "files": [
+        {
+          "path": "packages/ui/meter.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/meter.tsx"
         }
       ]
     },

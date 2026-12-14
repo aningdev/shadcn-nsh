@@ -1,11 +1,9 @@
 // shadcn's alert scenes with this library's parts: a notice that says what was saved, the same
 // notice with a title and no note, and the destructive one — an icon at the leading edge, the
 // title beside it, the note under it.
-import { iconSize } from "@shadcn-nsh/theme";
 import { AlertCircle, CheckCircle2 } from "lucide";
 import { mount, Text, View } from "nsh";
 
-import { Icon } from "@/packages/ui";
 import { Alert, AlertDescription, AlertTitle } from "@/packages/ui/alert";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
@@ -20,26 +18,22 @@ function App() {
 
       <DemoCard>
         <DemoSection title="Default" axis="block">
-          <Alert variant="default">
-            <Icon icon={CheckCircle2} size={iconSize.md} tint={ui().text} />
+          <Alert variant="default" icon={CheckCircle2}>
             <AlertTitle>Changes saved</AlertTitle>
             <AlertDescription>Available to everyone on the team.</AlertDescription>
           </Alert>
 
-          <Alert>
-            <Icon icon={CheckCircle2} size={iconSize.md} tint={ui().text} />
+          <Alert icon={CheckCircle2}>
             <AlertTitle>A title and an icon, and no note</AlertTitle>
           </Alert>
         </DemoSection>
 
         <DemoSection title="Destructive" axis="block">
-          <Alert variant="destructive">
-            <Icon icon={AlertCircle} size={iconSize.md} tint={ui().danger} />
+          <Alert variant="destructive" icon={AlertCircle}>
             <AlertTitle>Payment failed</AlertTitle>
             <AlertDescription>Check your billing details, then try again.</AlertDescription>
           </Alert>
-          <Alert variant="destructive">
-            <Icon icon={AlertCircle} size={iconSize.md} tint={ui().danger} />
+          <Alert variant="destructive" icon={AlertCircle}>
             <AlertDescription>
               The connection was lost before the reply finished. Check the network and try again.
             </AlertDescription>
@@ -47,8 +41,7 @@ function App() {
         </DemoSection>
 
         <DemoSection title="A note of the app's own" axis="block">
-          <Alert>
-            <Icon icon={AlertCircle} size={iconSize.md} tint={ui().text} />
+          <Alert icon={AlertCircle}>
             <AlertTitle>Three checks failed</AlertTitle>
             {/* The note is a frame: the app's own lines, in the ink it gives them. */}
             <AlertDescription>

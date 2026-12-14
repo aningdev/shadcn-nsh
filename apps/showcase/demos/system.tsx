@@ -28,7 +28,7 @@ import { Menu } from "nsh/desktop";
 
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
-import { Progress } from "@/packages/ui/progress";
+import { Meter } from "@/packages/ui/meter";
 import { Stat } from "@/packages/ui/stat";
 import { Switch } from "@/packages/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
@@ -433,11 +433,14 @@ function FramesAndTimers() {
           label="Share of 120 fps"
           note={running() ? `${Math.round((fps() / 120) * 100)}%` : "–"}
         />
-        <Progress
+        <Meter
           height={8}
-          tone="success"
-          value={(running() ? fps() / 120 : 0) * 100}
-          marker={50}
+          value={running() ? fps() : 0}
+          max={120}
+          low={30}
+          high={60}
+          optimum={120}
+          accessibilityLabel="Frames per second"
         />
       </View>
       <Button variant="secondary" onPress={toggle}>

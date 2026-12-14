@@ -1,4 +1,4 @@
-import { colors, follow, motion, toneColor, type Tone } from "@shadcn-nsh/theme";
+import { colors, follow, motion, toneColor } from "@shadcn-nsh/theme";
 import { Icon } from "@shadcn-nsh/ui";
 // Progress: the official gallery's Progress scene (`Controls` `show="Progress"`: transfers, several
 // files, steps, and meters). The bar is this library's `Progress`. The step dots and the check
@@ -17,6 +17,7 @@ import {
 
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
+import { Meter, MeterLabel, MeterValue } from "@/packages/ui/meter";
 import { Progress, ProgressStep, ProgressSteps, type ProgressSweep } from "@/packages/ui/progress";
 
 import { DemoCard, DemoPage } from "../kit";
@@ -57,22 +58,32 @@ function createSweep(): ProgressSweep {
   };
 }
 
-const METERS: { name: string; height: number; note: (value: number) => string; limit?: number }[] =
-  [
-    {
-      name: "Battery",
-      height: 4,
-      limit: 20,
-      note: (value) => (value < 20 ? `${value}%, charge soon` : `${value}%`),
-    },
-    {
-      name: "Storage",
-      height: 6,
-      limit: 85,
-      note: (value) => (value > 85 ? `${value}% used, almost full` : `${value}% used`),
-    },
-    { name: "Profile", height: 10, note: (value) => `${value}% complete` },
-  ];
+const METERS: {
+  name: string;
+  height: number;
+  low?: number;
+  high?: number;
+  optimum?: number;
+  note: (value: number) => string;
+}[] = [
+  {
+    name: "Battery",
+    height: 4,
+    low: 20,
+    high: 90,
+    optimum: 100,
+    note: (value) => (value < 20 ? `${value}%, charge soon` : `${value}%`),
+  },
+  {
+    name: "Storage",
+    height: 6,
+    low: 85,
+    high: 100,
+    optimum: 0,
+    note: (value) => (value > 85 ? `${value}% used, almost full` : `${value}% used`),
+  },
+  { name: "Profile", height: 10, note: (value) => `${value}% complete` },
+];
 
 export function ProgressDemo() {
   const last = signal("—");
@@ -401,38 +412,25 @@ function Steps(props: { report: (line: string) => void }) {
 function Meters(props: { report: (line: string) => void }) {
   const { report } = props;
   const values = signal([14, 92, 60]);
-  const tone = (index: number, value: number): Tone | undefined =>
-    index === 0 && value < 20 ? "destructive" : index === 1 && value > 85 ? "warning" : undefined;
   return (
-    <DemoCard title="Sizes and tones" subtitle="Thin, regular and thick; a tone when it matters">
+    <DemoCard
+      title="Meters"
+      subtitle="Thin, regular and thick; the tone follows where the reading stands"
+    >
       <View style={{ gap: 14 }}>
         <Each of={METERS}>
           {(meter, index) => (
-            <View style={{ alignItems: "stretch", gap: 6 }}>
-              <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8 }}>
-                <Text style={{ flex: 1, fontSize: pointer ? 13 : 15, color: colors.foreground }}>
-                  {meter().name}
-                </Text>
-                <Text
-                  style={{
-                    fontSize: pointer ? 12 : 13,
-                    color: tone(index(), values()[index()] ?? 0)
-                      ? toneColor(tone(index(), values()[index()] ?? 0)!)
-                      : colors.mutedForeground,
-                    fontVariant: ["tabular-nums"],
-                  }}
-                >
-                  {meter().note(values()[index()] ?? 0)}
-                </Text>
-              </View>
-              <Progress
-                value={values()[index()] ?? 0}
-                height={meter().height}
-                marker={meter().limit}
-                tone={() => tone(index(), values()[index()] ?? 0) ?? "primary"}
-                accessibilityLabel={meter().name}
-              />
-            </View>
+            <Meter
+              value={values()[index()] ?? 0}
+              height={meter().height}
+              low={meter().low}
+              high={meter().high}
+              optimum={meter().optimum}
+              accessibilityLabel={meter().name}
+            >
+              <MeterLabel>{meter().name}</MeterLabel>
+              <MeterValue>{meter().note(values()[index()] ?? 0)}</MeterValue>
+            </Meter>
           )}
         </Each>
       </View>

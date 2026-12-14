@@ -16,8 +16,6 @@ import type { NavStackState } from "@/components/ui/nav-stack";
 import { MessageRow } from "@/features/inbox/message-row";
 import { inbox, restoreAll } from "@/features/inbox/store";
 import { Archive } from "@/lib/icons";
-import { Icon } from "@/lib/ui/icons";
-import { colors } from "@/lib/ui/theme";
 
 import type { Route } from "../index";
 
@@ -33,9 +31,7 @@ export function InboxPage(props: InboxPageProps) {
         else={
           <Empty>
             <EmptyHeader>
-              <EmptyMedia variant="icon">
-                <Icon icon={Archive} tint={colors.mutedForeground} />
-              </EmptyMedia>
+              <EmptyMedia variant="icon" icon={Archive} />
               <EmptyTitle>{t("app.inbox.empty")}</EmptyTitle>
               <EmptyDescription>{t("app.inbox.emptyHint")}</EmptyDescription>
             </EmptyHeader>

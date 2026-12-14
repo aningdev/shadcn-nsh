@@ -26,7 +26,7 @@ import { REFRESH_INDICATOR_HEIGHT, RefreshIndicator } from "@/packages/ui/refres
 import { Toggle } from "@/packages/ui/toggle";
 
 import { Caption, DemoCard, DemoPage } from "../kit";
-import { Api, Choice, Meter } from "./primitives-shared";
+import { Api, Choice, FigureBar } from "./primitives-shared";
 
 const desk = platform.desktop;
 
@@ -112,7 +112,7 @@ function Grid(props: { width: () => number }) {
               {`90 items, ${columns()} columns`}
             </Text>
           </View>
-          <Meter value={last() < 0 ? 0 : (last() + 1) / items.length} />
+          <FigureBar value={last() < 0 ? 0 : (last() + 1) / items.length} />
           <View style={{ flexDirection: "row", gap: 8 }}>
             <Action
               label="Jump to 60"
@@ -836,7 +836,7 @@ function More() {
                         {" %"}
                       </Text>
                     </Text>
-                    <Meter value={load()} tone={tone()} />
+                    <FigureBar value={load()} tone={tone()} />
                   </View>
                 );
               }}

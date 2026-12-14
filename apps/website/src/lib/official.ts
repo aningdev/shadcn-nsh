@@ -167,7 +167,7 @@ export const NSH_ELEMENTS: readonly NshEntry[] = [
   { id: "pagination", group: "base", ours: ["pagination"] },
   { id: "plot", group: "base", ours: ["plot"] },
   { id: "popover", group: "base", ours: ["popover"] },
-  { id: "progress", group: "base", ours: ["progress"] },
+  { id: "progress", group: "base", ours: ["progress", "meter"] },
   { id: "radio", group: "base", ours: ["radio-group"] },
   { id: "resizable", group: "base", ours: ["resizable"] },
   { id: "rich-editor", group: "base", ours: ["rich-editor"] },
