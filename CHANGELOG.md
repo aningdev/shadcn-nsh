@@ -147,6 +147,19 @@
   (`{ macosVersion: "26.0" }`) so a test can pick the side of the glass/backdrop switch.
 - **A row swipes aside to reveal actions.** `SwipeActions` wraps an `Item` or a `ListboxItem` with `SwipeActionsLeading` and `SwipeActionsTrailing` rails of `SwipeAction`s (neutral, destructive or primary theme fills). A drag past half a rail's width or a flick opens it, past 60% of the row a full swipe runs the first action on that side, a drag past the rail rubber-bands, and only one row of a `Listbox` is open at a time. The actions are also accessibility actions on the row; on a desktop they show on hover, focus and the left/right arrows, Escape closes the row, and reduced motion is respected.
 
+- **An `Autocomplete` suggests as you type, and the value is the text itself.** Typing keeps
+  whatever the user writes; picking a suggestion fills its label through `onValueChange(value,
+  details)` (`details.reason` is `"itemPress"` or `"none"`) and calls `onSelect(option)` with the
+  full option. Suggestions come from `items` or `AutocompleteItem` children, matched case- and
+  diacritic-insensitively on label, description and keywords, ranked exact → prefix → word-start →
+  substring → subsequence and highlighted in the row (internally `lib/match`). An async `load`
+  source debounces typing (`debounce`, `minLength`), aborts the previous request, ignores stale
+  answers, and reports idle / loading / empty / error and announcement (`lib/async-options`); the
+  loading state draws the library's `Spinner`, the empty state the list's muted message with
+  `ui.noResults`, and `AutocompleteEmpty` / `AutocompleteStatus` override the copy. The popup is
+  built on `nsh/base`'s `Popover` with the library's list-popup look and `lib/collection` (base `Combobox`'s query filters options
+  while its value is a chosen option, so it cannot carry free text), with `AutocompleteInput`,
+  `AutocompleteList`, `AutocompleteItem`, `AutocompleteEmpty` and `AutocompleteStatus` parts.
 - **A `Listbox` holds one row of a list, or several.** `Listbox` is a column of `ListboxItem` rows,
   each carrying its `value` and holding the `Item` parts the app writes inside it: a press chooses
   the row, and the list reports it — `value` / `defaultValue`, `onValueChange(value, details)`,

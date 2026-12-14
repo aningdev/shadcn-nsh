@@ -92,4 +92,5 @@ export const componentIds = [
   "swipe-actions",
   "rating",
   "password-input",
+  "autocomplete",
 ] as const;

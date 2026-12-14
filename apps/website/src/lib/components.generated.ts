@@ -474,6 +474,15 @@ export const components: ComponentDoc[] = [
       "A file, a picture or a link carried by a message: its media, its name, how it is doing, and what can be done to it.",
   },
   {
+    slug: "autocomplete",
+    title: "Autocomplete",
+    kind: "own",
+    shadcn: null,
+    nshElement: null,
+    description:
+      "A text field that suggests as you type — the value is the text, choosing a suggestion fills it, and async sources drop stale answers.",
+  },
+  {
     slug: "badge",
     title: "Badge",
     kind: "own",

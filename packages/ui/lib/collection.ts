@@ -26,6 +26,8 @@ export type CollectionOptions = {
   orientation?: () => CollectionOrientation;
   /** Whether several rows may be selected, so Shift extends and Ctrl/Cmd+A selects all. */
   multiple?: () => boolean;
+  /** The collection is inside a text field: keep its keys for walking rows and activating, leaving Space, Home, End and text selection to the editor. */
+  textField?: () => boolean;
   /** The selected keys, used to start the highlight on a chosen row when none is highlighted. */
   selected?: () => readonly string[];
   /** Space or Enter on the current row. `extend` is true for Shift in a multiple collection. */
@@ -51,6 +53,10 @@ export type Collection<T extends RegisteredItem = RegisteredItem> = {
   focusOut: () => void;
   /** Move the highlight directly. */
   highlight: (value: string | null) => void;
+  /** Move the highlight by `step` rows from the current one. */
+  move: (step: number, extend?: boolean) => void;
+  /** Move the highlight to the first or last row. */
+  jump: (edge: "first" | "last", extend?: boolean) => void;
 };
 
 /**
@@ -111,16 +117,21 @@ export function createCollection<T extends RegisteredItem = RegisteredItem>(
   effect(() => {
     if (disabled() || !within()) return;
     const many = multiple();
+    const textField = options.textField?.() ?? false;
     const bindings: Record<string, () => void> = {
-      home: () => jump("first", false),
-      end: () => jump("last", false),
-      "shift+home": () => jump("first", many),
-      "shift+end": () => jump("last", many),
-      space: () => activate(false),
       enter: () => activate(false),
-      "shift+space": () => activate(true),
       "shift+enter": () => activate(true),
     };
+    if (!textField) {
+      Object.assign(bindings, {
+        home: () => jump("first", false),
+        end: () => jump("last", false),
+        "shift+home": () => jump("first", many),
+        "shift+end": () => jump("last", many),
+        space: () => activate(false),
+        "shift+space": () => activate(true),
+      });
+    }
     if (orientation() === "vertical") {
       bindings.up = () => move(-1, false);
       bindings.down = () => move(1, false);
@@ -132,7 +143,7 @@ export function createCollection<T extends RegisteredItem = RegisteredItem>(
       bindings["shift+left"] = () => move(-1, many);
       bindings["shift+right"] = () => move(1, many);
     }
-    if (many) bindings["mod+a"] = () => options.onSelectAll?.();
+    if (many && !textField) bindings["mod+a"] = () => options.onSelectAll?.();
     return keymap.bind(bindings, { forFocus: true });
   });
 
@@ -144,5 +155,7 @@ export function createCollection<T extends RegisteredItem = RegisteredItem>(
     focusIn: () => within.set(true),
     focusOut: () => within.set(false),
     highlight: (value) => highlightValue.set(value),
+    move: (step, extend = false) => move(step, extend),
+    jump: (edge, extend = false) => jump(edge, extend),
   };
 }

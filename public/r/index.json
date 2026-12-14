@@ -397,6 +397,32 @@
       ]
     },
     {
+      "name": "match",
+      "type": "registry:lib",
+      "title": "Text match",
+      "description": "Case- and diacritic-insensitive text matching, ranking, and ranges for highlighting.",
+      "files": [
+        {
+          "path": "packages/ui/lib/match.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/match.ts"
+        }
+      ]
+    },
+    {
+      "name": "async-options",
+      "type": "registry:lib",
+      "title": "Async options",
+      "description": "Debounced async suggestion loading with idle, loading, empty, and error status and stale response abort.",
+      "files": [
+        {
+          "path": "packages/ui/lib/async-options.ts",
+          "type": "registry:lib",
+          "target": "lib/ui/async-options.ts"
+        }
+      ]
+    },
+    {
       "name": "menu-action",
       "type": "registry:lib",
       "title": "Menu action",
@@ -1953,6 +1979,19 @@
           "path": "packages/ui/password-input.tsx",
           "type": "registry:ui",
           "target": "components/ui/password-input.tsx"
+        }
+      ]
+    },
+    {
+      "name": "autocomplete",
+      "type": "registry:ui",
+      "title": "Autocomplete",
+      "description": "A text field that suggests as you type: the value is the text, suggestions rank and highlight, and an async source debounces and drops stale answers.",
+      "files": [
+        {
+          "path": "packages/ui/autocomplete.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/autocomplete.tsx"
         }
       ]
     }
