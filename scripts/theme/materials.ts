@@ -10,6 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { SYSTEM_MATERIALS, resolveMaterial } from "../../packages/theme/materials";
 import { type MaterialMatrix, materialMatrix } from "./materials-matrix";
 
 const ROOT = path.resolve(import.meta.dir, "../..");
@@ -53,10 +54,10 @@ export function displayWidth(text: string): number {
 function table(
   head: string,
   rows: readonly { name: string; cells: readonly string[] }[],
-  themes: MaterialMatrix["themes"],
+  columns: readonly { label: string }[],
 ): string {
   const grid = [
-    ["", ...themes.map((theme) => theme.label)],
+    ["", ...columns.map((column) => column.label)],
     ...rows.map(({ name, cells }) => [`\`${name}\``, ...cells]),
   ];
   grid[0]![0] = head;
@@ -80,6 +81,50 @@ export function renderPage(matrix: MaterialMatrix = materialMatrix()): string {
     "## 2 控件透镜",
     "",
     table("槽", matrix.lenses, matrix.themes),
+    "",
+    "## 3 系统材质",
+    "",
+    "`system/*` 预设交给平台自己画；没有原生材质的平台画 CSS 模糊与低透明度底色，模糊不可用的平台画不透明底色。macOS 26 起 Apple 的系统玻璃取代 AppKit 背板。",
+    "",
+    table(
+      "预设",
+      SYSTEM_MATERIALS.map(({ id }) => {
+        const current = resolveMaterial({ preset: id, native: true }, "light", {
+          macosVersion: "26.0",
+        });
+        const dark = resolveMaterial({ preset: id, native: true }, "dark", {
+          macosVersion: "26.0",
+        });
+        const old = resolveMaterial({ preset: id, native: true }, "light", {
+          macosVersion: "15.6",
+        });
+        const macos = (resolved: typeof current) =>
+          resolved.glassEffect !== undefined
+            ? `系统玻璃 ${resolved.glassEffect}`
+            : (resolved.props.macos?.backdrop.material ?? "—");
+        return {
+          name: id,
+          cells: [
+            macos(current),
+            macos(old),
+            current.props.ios?.backdropMaterial ?? "—",
+            current.props.windows === undefined ? "—" : "blur",
+            current.props.android === undefined
+              ? "不透明"
+              : `不透明 · elevation ${current.props.android.elevation}`,
+            `blur ${current.blur} · tint ${current.tintAlpha}/${dark.tintAlpha}`,
+          ],
+        };
+      }),
+      [
+        { label: "macOS 26+" },
+        { label: "macOS <26" },
+        { label: "iOS" },
+        { label: "Windows" },
+        { label: "Android" },
+        { label: "Web / Linux" },
+      ],
+    ),
     "",
   ].join("\n");
 }

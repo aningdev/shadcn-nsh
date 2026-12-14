@@ -1,6 +1,7 @@
 import {
   DECORATIVE_MATERIALS,
   READABLE_BLUR,
+  SYSTEM_MATERIALS,
   presetReadability,
   resolveMaterial,
   type PresetReadability,
@@ -530,6 +531,49 @@ export function readFills(themes?: readonly string[]): FillResult[] {
   return pool.flatMap((entry) => modes.flatMap((mode) => themeFills(entry, mode)));
 }
 
+export type SystemFallback = {
+  theme: string;
+  mode: Mode;
+  preset: string;
+  role: SurfaceRole;
+  /** The role's ink on its fill at `fallbackOpacity`, the worst of pure black and pure white behind. */
+  ratio: number;
+  pass: boolean;
+};
+
+/**
+ * The Linux / GPUI fallback of each `system/*` preset on the role it is meant for: with no native
+ * material and no blur, the role's fill rises to `fallbackOpacity` (1 for every system preset), so
+ * the role's ink must clear AA on the face the theme paints. The role's translucent fill is
+ * composited over the page first, the way `themePairs` reads a surface, so a white wash meant for
+ * the page is not mistaken for an opaque white panel.
+ */
+export function systemFallbacks(entry: AppTheme, mode: Mode): SystemFallback[] {
+  const vars = varsFor(entry, mode);
+  const page = resolveExprColor("background", entry, mode, vars);
+  const out: SystemFallback[] = [];
+  for (const { id, role } of SYSTEM_MATERIALS) {
+    const s = entry.spec.surfaces[role];
+    const merged: SurfaceLayer = { ...s, ...s[mode] };
+    const fill = resolveExprColor(merged.background, entry, mode, vars);
+    const ink = resolveExprColor(merged.foreground ?? "foreground", entry, mode, vars);
+    if (!fill || !ink) continue;
+    const resolved = resolveMaterial({ preset: id, native: false }, mode);
+    const under = page ?? { r: 0, g: 0, b: 0, a: 1 };
+    const face = parseColor(over(css({ ...fill, a: fill.a ?? 1 }), css(under)));
+    const ratio = contrastRatio(parseColor(over(css(ink), css(face))), face);
+    out.push({
+      theme: entry.id,
+      mode,
+      preset: id,
+      role,
+      ratio,
+      pass: ratio >= TEXT && resolved.fallbackOpacity >= 1,
+    });
+  }
+  return out;
+}
+
 /** Run WCAG 2.2 contrast, fill separation, and contrast-waiver checks for all (or named) themes. */
 export function checkContrast(themes?: readonly string[]): {
   log: string[];
@@ -538,6 +582,7 @@ export function checkContrast(themes?: readonly string[]): {
   const log: string[] = [];
   const failures: string[] = [];
   const results = readResults(themes);
+  const pool = themes ? ALL_THEMES.filter((t) => themes.includes(t.id)) : ALL_THEMES;
   let failed = 0;
   let excused = 0;
   for (const result of results.filter(({ pass }) => !pass)) {
@@ -551,6 +596,7 @@ export function checkContrast(themes?: readonly string[]): {
     );
   }
   const fills = readFills(themes);
+  const system = pool.flatMap((entry) => modes.flatMap((mode) => systemFallbacks(entry, mode)));
   let fillFailed = 0;
   for (const fill of fills.filter(({ pass }) => !pass)) {
     fillFailed += 1;
@@ -579,7 +625,6 @@ export function checkContrast(themes?: readonly string[]): {
       `theme:contrast: ${id}: ${pass} of ${total} pairs pass, ${fp} of ${fillTotal} fills separate`,
     );
   }
-  const pool = themes ? ALL_THEMES.filter((t) => themes.includes(t.id)) : ALL_THEMES;
   for (const entry of pool) {
     for (const mode of modes) {
       for (const m of materialReadability(entry, mode)) {
@@ -587,7 +632,17 @@ export function checkContrast(themes?: readonly string[]): {
           `theme:contrast: ${m.theme} ${m.mode} surface.${m.role}: fallback ${m.fallback.toFixed(2)}, live ${m.live.toFixed(2)}, blur ${m.blur}, readable=${m.readable}`,
         );
       }
+      for (const s of systemFallbacks(entry, mode)) {
+        log.push(
+          `theme:contrast: ${s.theme} ${s.mode} ${s.preset} on ${s.role}: fallback ${s.ratio.toFixed(2)}, readable=${s.pass}`,
+        );
+      }
     }
+  }
+  for (const s of system.filter(({ pass }) => !pass)) {
+    failures.push(
+      `theme:contrast: ${s.theme} ${s.mode}: ${s.preset} on ${s.role} falls back at ${s.ratio.toFixed(2)}, needs ${TEXT} (opaque fallback)`,
+    );
   }
   if (!themes) {
     for (const p of presetReadabilityReport()) {
@@ -609,15 +664,16 @@ export function checkContrast(themes?: readonly string[]): {
       `theme:contrast: ${entry.theme}: ${entry.fg} on ${entry.bg} passes now; drop its exception (${entry.source})`,
     );
   }
-  if (failed > 0 || stale.length > 0 || fillFailed > 0) {
+  if (failed > 0 || stale.length > 0 || fillFailed > 0 || system.some(({ pass }) => !pass)) {
     failures.push(
-      `theme:contrast: ${failed} of ${results.length} pairs below AA, ${fillFailed} of ${fills.length} fills too close, ${stale.length} stale exceptions`,
+      `theme:contrast: ${failed} of ${results.length} pairs below AA, ${fillFailed} of ${fills.length} fills too close, ${stale.length} stale exceptions, ${system.filter(({ pass }) => !pass).length} system fallbacks below AA`,
     );
   } else {
     log.push(
       `theme:contrast: every pair passes (${results.length}; ${excused} kept below AA by their platform)`,
     );
     log.push(`theme:contrast: every fill separates (${fills.length})`);
+    log.push(`theme:contrast: every system fallback reads (${system.length})`);
   }
   return { log, failures };
 }

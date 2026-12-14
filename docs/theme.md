@@ -171,12 +171,32 @@ flowchart TB
 | `optics`          | GPU 边缘折射                                                                                                                                 |
 | `ink`             | 材质自带的前景（固定色预设）                                                                                                                 |
 | `fallbackOpacity` | 平台不能模糊时填充抬到的不透明度                                                                                                             |
-| `native`          | 交给平台画（`true`，或按平台给 `macos` / `ios` / `windows`）                                                                                 |
+| `native`          | 交给平台画（`true`，或按平台给 `macos` / `ios` / `windows` / `glass`；某一平台写 `false` 只关掉它）                                          |
 
 **预设。** 全部是 `packages/theme/materials.ts` 里的数据。
 
-- 系统预设：`vibrancy/ultraThin|thin|regular|thick|chrome`、`liquid-glass/clear|regular`、`fluent-acrylic/thin|regular`、`fluent-mica/base|alt`。`liquid-glass` 是 `liquid` 类透明预设加 `optics`；`fluent-mica` 无 `backdrop`，填充就是角色的 `background` × `tintAlpha`，不叠品牌色晕、不带颗粒（真的 Mica 只从壁纸取一点淡色）。
+- 基础预设：`vibrancy/ultraThin|thin|regular|thick|chrome`、`liquid-glass/clear|regular`、`fluent-acrylic/thin|regular`、`fluent-mica/base|alt`。`liquid-glass` 是 `liquid` 类透明预设加 `optics`；`fluent-mica` 无 `backdrop`，填充就是角色的 `background` × `tintAlpha`，不叠品牌色晕、不带颗粒（真的 Mica 只从壁纸取一点淡色）。
+- 系统预设（`SystemMaterialId`）：`system/sidebar|header|menu|sheet|tooltip|glass`。每个预设按角色给出平台的材质配方：iOS 的 `backdropMaterial`、macOS 的 AppKit 背板或 26 起的系统玻璃、Windows 11 的 `backdrop`、Android 的 elevation，同时保留一份 CSS 模糊与低 α 底色给没有原生材质的平台。见下面「系统材质预设」。
 - 装饰预设（`DecorativeMaterialId`）：透明且随明暗的 `clear`、`frosted`、`liquid`、`satin`；透明且固定、自带 `ink` 的 `smoked`、`amber`、`pearl`、`obsidian`；不透的金属 `chrome-metal`、`aluminium`。随明暗的预设按外观各写一个填充值，浅色值是同一种白再强一点。应用用 `<ThemedSurface role material>` 或 `surface(role, { material })` 把它盖在角色的面上；角色保留圆角与投影，库内组件只用角色。
+
+### 系统材质预设
+
+系统预设是「角色 → 平台材质」的固定配方，不是厂商种类：`resolveMaterial` 仍只按通道产出，平台分支在预设数据里。表的完整版由 `bun run docs:materials` 生成到 [`theme-materials.md`](theme-materials.md#3-系统材质)，这里只说规则。
+
+| 预设             | 角色      | iOS       | macOS                     | Windows | Android elevation |
+| ---------------- | --------- | --------- | ------------------------- | ------- | ----------------- |
+| `system/sidebar` | `chrome`  | `chrome`  | `sidebar`                 | —       | —                 |
+| `system/header`  | `raised`  | `thin`    | `headerView`              | —       | 1                 |
+| `system/menu`    | `overlay` | `regular` | `menu`                    | blur    | 3                 |
+| `system/sheet`   | `modal`   | `thick`   | `sheet`                   | blur    | 6                 |
+| `system/tooltip` | `hint`    | `regular` | `toolTip`                 | blur    | 6                 |
+| `system/glass`   | `glass`   | `regular` | `popover` → 26 起系统玻璃 | blur    | 6                 |
+
+- **macOS 26 / iOS 26 的系统玻璃。** `system/glass` 在 macOS 26 及以上不写 AppKit 背板，写 `glassEffect: "regular"`，由系统画 Liquid Glass；26 以下退回 `popover` 的 `NSVisualEffectView`。iOS 26 及以上同样用系统玻璃，26 以下用 `backdropMaterial: regular`。判定用当前的 `platform.os` 与 `platform.version`，测试经 `MaterialEnvironment.platform`、`macosVersion`、`iosVersion` 注入。
+- **Android、Linux 与没有原生材质的平台。** Android 与 Linux/GPUI 不画 CSS 模糊来冒充材质：即使 API 31+ 能模糊，系统预设也只画 elevation 与 `fallbackOpacity` 的不透明底色。Web 画 CSS 替身：`blur` 加预设自己的 `tintAlpha` 底色（`system/glass` 保留模糊）；模糊不可用（Android 12 以下、headless、未知 OS）时填充抬到 `fallbackOpacity`。Web / Windows 上的 `system/sidebar`、`system/header` 保持不透明。
+- **底色只写一次。** 原生路径保留层自己的 `backgroundColor`（画在系统玻璃之下），不再写 `glassTintColor`；iOS 会按 tint 的 α 再染一次。
+- **按平台关掉。** `native` 可以写 `{ macos: false, ios: false, windows: false, glass: false }` 的任意子集：只关掉写 `false` 的平台，其余平台照旧原生；`native: false` 则一个平台都不交。关掉 iOS 的 `glass` 不会影响 macOS 的背板。
+- **放哪。** 组件不默认套系统预设：`chrome` 仍是主题的 `vibrancy` / `fluent-mica`，浮层仍是主题的阅读材质。应用要贴近系统外观时，在 `surfaces` 里写 `{ material: "system/sidebar" }`，或在组件上 `surface(role, { material: "system/menu" })`。
 
 每套主题用了哪些材质（表面角色与控件透镜的全表）由 `bun run docs:materials` 生成到 [`theme-materials.md`](theme-materials.md)，`bun run check:theme` 校验它不过期。
 
@@ -232,7 +252,7 @@ flowchart TB
 | **4 · 平台自己画**     | 见下                                                                             | 不挂着色器：iOS 的 `backdropMaterial`、macOS 的 `NSVisualEffectView` / `glassEffect`、Windows 的 `backdrop` |
 | **5 · 字符终端**       | `platform.idiom === "terminal"`                                                  | 无材质、无模糊、无圆角：1 格边框加终端实色                                                                  |
 
-**第 4 档的规则（与代码一致）。** iOS 上，预设带 `ios` 配方（`vibrancy`）就**无条件**交给系统 `backdropMaterial`，不需要 `native`。macOS 的 `macos.backdrop`、iOS / macOS 26 的 `glassEffect` 与 Windows 的 `backdrop` 只在材质写了 `native`（`true` 或该平台的对象）时生效。命中时填充只写 `backgroundColor`（画在玻璃下），不另写 `glassTintColor`（iOS 会叠两次）；`macos.backdrop` 一旦写出就盖住 `glassEffect`，要原生 Liquid Glass 的层不能同时声明它。`glassEffect` 之外保留 `backdropFilter`，供旧系统回退。实测：`regular` 在 macOS 与 iOS 真机都有真实模糊（iOS 真机 σ ≈ 13–15 pt，模拟器不模糊）；`clear` 在 iOS 真机几乎不模糊（σ ≈ 1.1 pt），只宜盖在照片与媒体上，不做阅读面。Windows 11 的窗口级 Mica 属于应用壳（`<Window backdrop>`），不是面级材质。
+**第 4 档的规则（与代码一致）。** iOS 上，预设带 `ios` 配方（`vibrancy` 与全部 `system/*`）就**无条件**交给系统 `backdropMaterial`，不需要 `native`；单独写 `ios: false` 关掉它。macOS 的 `macos.backdrop`、iOS / macOS 26 的 `glassEffect` 与 Windows 的 `backdrop` 只在材质写了 `native`（`true` 或该平台的对象，`false` 关掉该平台）时生效。`system/*` 预设把这条配方与 `native: true` 一起写好，应用只选 id。命中时填充只写 `backgroundColor`（画在玻璃下），不另写 `glassTintColor`（iOS 会叠两次）；`macos.backdrop` 一旦写出就盖住 `glassEffect`，要原生 Liquid Glass 的层不能同时声明它。`glassEffect` 之外保留 `backdropFilter`，供旧系统回退。实测：`regular` 在 macOS 与 iOS 真机都有真实模糊（iOS 真机 σ ≈ 13–15 pt，模拟器不模糊）；`clear` 在 iOS 真机几乎不模糊（σ ≈ 1.1 pt），只宜盖在照片与媒体上，不做阅读面。Windows 11 的窗口级 Mica 属于应用壳（`<Window backdrop>`），不是面级材质。
 
 ## 材质 × 动效协同与交互反馈
 
