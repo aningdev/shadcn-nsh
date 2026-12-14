@@ -152,6 +152,15 @@ app.message.archive:
   de: Archivieren
   fr: Archiver
   es: Archivar
+app.message.delete:
+  en: Delete
+  zh: 删除
+  zh-Hant: 刪除
+  ja: 削除
+  ko: 삭제
+  de: Löschen
+  fr: Supprimer
+  es: Eliminar
 app.message.from:
   en: "From %{name}"
   zh: "来自 %{name}"

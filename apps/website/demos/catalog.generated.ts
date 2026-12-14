@@ -89,6 +89,7 @@ export const componentIds = [
   "file-input",
   "date-input",
   "listbox",
+  "swipe-actions",
   "rating",
   "password-input",
 ] as const;

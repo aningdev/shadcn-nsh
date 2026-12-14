@@ -326,6 +326,7 @@ const LAYERS: Record<string, number> = {
   haptics: 0,
   "menu-action": 0,
   "date-field": 0,
+  "swipe-group": 0,
   feedback: 1,
   motion: 1,
   sizes: 1,

@@ -41,6 +41,11 @@ export function archive(id: number) {
   update(id, { archived: true });
 }
 
+/** Deletes the message for good. */
+export function remove(id: number) {
+  messages.set(messages().filter((m) => m.id !== id));
+}
+
 /** Brings every archived message back. */
 export function restoreAll() {
   messages.set(messages().map((m) => ({ ...m, archived: false })));
