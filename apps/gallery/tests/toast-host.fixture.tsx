@@ -2,7 +2,12 @@ import { mount, signal, Text, View } from "nsh";
 import { setLocale } from "nsh/i18n";
 
 import { Button } from "../../../packages/ui/button";
-import { toast, Toaster } from "../../../packages/ui/toast";
+import { toast, Toaster, type ToastDismissDetails } from "../../../packages/ui/toast";
+
+/** Why a toast went, as the log says it. */
+function reasonOf(details: ToastDismissDetails): string {
+  return details.actionLabel ? `${details.reason} ${details.actionLabel}` : details.reason;
+}
 
 function App() {
   const status = signal("idle");
@@ -14,7 +19,7 @@ function App() {
           const id = toast("Hello", {
             id: "a",
             duration: Infinity,
-            onDismiss: (reason) => status.set(`dismissed ${reason ?? "null"}`),
+            onDismiss: (details) => status.set(`dismissed ${reasonOf(details)}`),
           });
           status.set(`raised ${id}`);
         }}
@@ -32,7 +37,7 @@ function App() {
             id: "b",
             duration: Infinity,
             action: { label: "Undo" },
-            onDismiss: (reason) => status.set(`dismissed ${reason ?? "null"}`),
+            onDismiss: (details) => status.set(`dismissed ${reasonOf(details)}`),
           });
         }}
       >
@@ -41,14 +46,14 @@ function App() {
       <Button onPress={() => toast.dismiss("a")}>Dismiss</Button>
       <Button
         onPress={() => {
-          toast("Closable", { id: "c", duration: Infinity, closeButton: true });
+          toast("Closable", { id: "c", duration: Infinity, closeButton: {} });
         }}
       >
         With close
       </Button>
       <Button
         onPress={() => {
-          toast("Own words", { id: "d", duration: Infinity, closeButton: "Dismiss it" });
+          toast("Own words", { id: "d", duration: Infinity, closeButton: { label: "Dismiss it" } });
         }}
       >
         With label

@@ -20,5 +20,5 @@ test("a toast with an action draws the action button, and presses it", async () 
   // The button ran the toast's action, and the toast left with that label as its reason.
   expect(app.texts()).toContain("events:undone");
   await app.waitFor("text:Undo", { state: "gone" });
-  expect(app.texts().some((line) => line === "events:undone,dismissed:Undo")).toBe(true);
+  expect(app.texts().some((line) => line === "events:undone,dismissed:action:Undo")).toBe(true);
 });

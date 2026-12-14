@@ -392,7 +392,8 @@ export const components: ComponentDoc[] = [
     kind: "official",
     shadcn: "toast",
     nshElement: "toast",
-    description: "A raised banner with a title, optional description, action and close.",
+    description:
+      "A raised surface of parts — title, description, icon, progress, action and close — and a toaster that queues them.",
   },
   {
     slug: "toggle",
@@ -416,7 +417,8 @@ export const components: ComponentDoc[] = [
     kind: "official",
     shadcn: "tooltip",
     nshElement: "tooltip",
-    description: "A popover-coloured hint bubble on any element's `tooltip` prop.",
+    description:
+      "A popover-coloured hint bubble — a `Tooltip` around a trigger, or `tooltipBubble` on any element's `tooltip` prop.",
   },
   {
     slug: "tree",

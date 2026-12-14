@@ -7,9 +7,11 @@ import {
   Button,
   DialogDescription,
   DialogTitle,
-  IconButton,
   Toast,
   ToastAction,
+  ToastClose,
+  ToastDescription,
+  ToastTitle,
 } from "../../packages/ui";
 import { Page, Panel, popoverFace, Row } from "./demo-kit";
 
@@ -81,16 +83,6 @@ function sheetGrabberFace(): ViewStyle {
     alignSelf: "center",
     backgroundColor: alpha(colors.mutedForeground, 0.4),
   };
-}
-
-/** A toast's title: 14 points semibold, the hint ink. Private to `toast.tsx`. */
-function toastTitleFace(): TextStyle {
-  return { fontSize: 14, fontWeight: font.weight("title"), color: surface("hint").ink };
-}
-
-/** A toast's description: 13 points, tabular, the hint ink. */
-function toastTextFace(): TextStyle {
-  return { fontSize: 13, color: surface("hint").ink, fontVariant: ["tabular-nums"] };
 }
 
 function SheetFrame(props: { side: "bottom" | "right"; children: unknown }) {
@@ -173,14 +165,10 @@ mount(() => (
       </Row>
       <Row label="toast">
         <Toast style={box}>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text style={toastTitleFace()}>Deleted</Text>
-            <Text style={toastTextFace()}>Undo to restore.</Text>
-          </View>
+          <ToastTitle>Deleted</ToastTitle>
+          <ToastDescription>Undo to restore.</ToastDescription>
           <ToastAction label="Undo" onPress={() => {}} />
-          <IconButton variant="ghost" size="xs" accessibilityLabel="Dismiss">
-            <Text style={{ fontSize: 14 }}>×</Text>
-          </IconButton>
+          <ToastClose onPress={() => {}} />
         </Toast>
       </Row>
     </Panel>

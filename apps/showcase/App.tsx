@@ -57,6 +57,7 @@ import {
   Menu,
   MenuContent,
   MenuLabel,
+  MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
   MenuTrigger,
@@ -198,28 +199,38 @@ function SettingsMenu(props: { bar?: boolean }) {
       >
         <>
           <MenuLabel>Palette</MenuLabel>
-          <Each of={PALETTES}>
-            {(entry) => (
-              <MenuRadioItem
-                checked={palette() === entry().id}
-                onSelect={() => choosePalette(entry().id)}
-              >
-                {entry().label}
-              </MenuRadioItem>
-            )}
-          </Each>
+          <MenuRadioGroup
+            value={palette()}
+            onValueChange={(next) => {
+              const chosen = PALETTES.find((entry) => entry.id === next);
+              if (chosen) choosePalette(chosen.id);
+            }}
+          >
+            <Each of={PALETTES}>
+              {(entry) => (
+                <MenuRadioItem value={entry().id} closeOnSelect>
+                  {entry().label}
+                </MenuRadioItem>
+              )}
+            </Each>
+          </MenuRadioGroup>
           <MenuSeparator />
           <MenuLabel>Appearance</MenuLabel>
-          <Each of={APPEARANCES}>
-            {(entry) => (
-              <MenuRadioItem
-                checked={appearance() === entry().id}
-                onSelect={() => setAppearance(entry().id)}
-              >
-                {entry().label}
-              </MenuRadioItem>
-            )}
-          </Each>
+          <MenuRadioGroup
+            value={appearance()}
+            onValueChange={(next) => {
+              const chosen = APPEARANCES.find((entry) => entry.id === next);
+              if (chosen) setAppearance(chosen.id);
+            }}
+          >
+            <Each of={APPEARANCES}>
+              {(entry) => (
+                <MenuRadioItem value={entry().id} closeOnSelect>
+                  {entry().label}
+                </MenuRadioItem>
+              )}
+            </Each>
+          </MenuRadioGroup>
         </>
       </MenuContent>
     </Menu>

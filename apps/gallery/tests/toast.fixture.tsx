@@ -1,16 +1,33 @@
-import { mount, Text, View } from "nsh";
+import { mount, View } from "nsh";
 
-import { Toast } from "../../../packages/ui";
+import {
+  Toast,
+  ToastAction,
+  ToastClose,
+  ToastDescription,
+  ToastIcon,
+  ToastProgress,
+  ToastTitle,
+} from "../../../packages/ui";
 
 function App() {
   return (
     <View style={{ gap: 8, padding: 12 }}>
-      <Toast title="Pinned" description="Stays" />
-      <Toast>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text>Hello</Text>
-          <Text>There</Text>
-        </View>
+      <Toast testID="plain">
+        <ToastTitle>Pinned</ToastTitle>
+        <ToastDescription>Stays</ToastDescription>
+      </Toast>
+      <Toast testID="full" type="success">
+        <ToastIcon />
+        <ToastTitle>Uploaded</ToastTitle>
+        <ToastDescription>3 of 3 files</ToastDescription>
+        <ToastProgress progress={0.5} />
+        <ToastAction label="View" onPress={() => {}} />
+        <ToastClose onPress={() => {}} />
+      </Toast>
+      <Toast testID="bare">
+        <ToastTitle>No icon</ToastTitle>
+        <ToastClose label="Dismiss" onPress={() => {}} />
       </Toast>
     </View>
   );

@@ -39,7 +39,7 @@ import { desktop } from "../layout";
 import {
   Choices,
   createEvents,
-  createToaster,
+  createToastHost,
   Field,
   pointer,
   Rule,
@@ -184,7 +184,7 @@ function Group(props: { title: string; children: JSX.Element }) {
 
 export function SheetDemo() {
   const { log, Events } = createEvents("Open a sheet");
-  const { toast, Toaster } = createToaster();
+  const { toast, Toaster } = createToastHost();
   const wide = desktop();
   const changed =
     (name: string, set: (open: boolean) => void) =>
