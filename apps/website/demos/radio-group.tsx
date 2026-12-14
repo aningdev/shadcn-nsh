@@ -58,17 +58,22 @@ function App() {
             </TabsList>
           </Tabs>
 
-          {/* The plans, each row the radio: a ring that lights up, its dot growing in. */}
-          <RadioGroup style={sectionSurface({ padded: true })}>
+          {/* The plans, each row the radio: a ring that lights up, its dot growing in. The group
+              owns what is checked; the app sets it from the plans it knows. */}
+          <RadioGroup
+            accessibilityLabel="Plan"
+            value={plan()}
+            onValueChange={(value) => {
+              plan.set(value);
+              log(`${plans.find((p) => p.id === value)?.label} → ${value}`);
+            }}
+            style={sectionSurface({ padded: true })}
+          >
             {plans.map((item, i) => (
               <RadioGroupItem
+                value={item.id}
                 variant="default"
-                checked={plan() === item.id}
                 disabled={item.locked}
-                onCheckedChange={(checked) => {
-                  plan.set(item.id);
-                  log(`${item.label} → ${checked}`);
-                }}
                 {...listRow({ first: i === 0, disabled: () => item.locked })}
               >
                 <RowDivider show={i > 0} />
@@ -91,20 +96,22 @@ function App() {
       {/* The other shape of a radio: a choice card, its whole surface the control (`variant="tile"`). */}
       <DemoCard>
         <DemoSection title="Tile">
-          <View style={{ flex: 1, flexDirection: "row", gap: 8 }}>
-            {cycles.map((c) => (
-              <RadioGroupItem
-                variant="tile"
-                checked={cycle() === c}
-                onCheckedChange={(checked) => {
-                  if (checked) cycle.set(c);
-                  log(`${c} → ${checked}`);
-                }}
-              >
-                {c}
-              </RadioGroupItem>
-            ))}
-          </View>
+          <RadioGroup
+            accessibilityLabel="Billing cycle"
+            value={cycle()}
+            onValueChange={(value) => {
+              cycle.set(value);
+              log(`${value} → checked`);
+            }}
+          >
+            <View style={{ flex: 1, flexDirection: "row", gap: 8 }}>
+              {cycles.map((c) => (
+                <RadioGroupItem value={c} variant="tile">
+                  {c}
+                </RadioGroupItem>
+              ))}
+            </View>
+          </RadioGroup>
         </DemoSection>
       </DemoCard>
     </DemoPage>

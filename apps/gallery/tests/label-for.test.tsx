@@ -15,6 +15,8 @@ test("a Label's press toggles the control it names through its own change event"
   await app.press("id:own-disabled-label").catch(() => {});
   await app.wait(50);
   expect(find(app.texts(), "terms=")).toBe("true");
+  // The label is the part's own press (`itemPress`); the row itself is a change `nsh/base` reports.
+  await app.waitUntil(() => app.texts().includes("terms-reason:itemPress"));
   expect(find(app.texts(), "fieldTerms=")).toBe("false");
   expect(find(app.texts(), "ownDisabled=")).toBe("false");
 });

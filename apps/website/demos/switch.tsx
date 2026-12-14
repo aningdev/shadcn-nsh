@@ -1,7 +1,7 @@
 // The official switch scene (`references/nsh/website/demos/el-switch.tsx`) with this library's
 // parts: three settings, each row the switch itself, the second disabled while the first is off;
 // an inspector says what is checked and logs every change. A second card shows the two sizes, a
-// switch standing alone with its track all of it, then shadcn's settings row — a `Field` in a row,
+// switch that keeps its own value, then shadcn's settings row — a `Field` in a row,
 // its title and description beside a switch that carries the row's name — and that row in a
 // right-to-left app.
 import { mount, signal, Text, View } from "nsh";
@@ -130,6 +130,22 @@ function App() {
           />
           <Text style={{ fontSize: 13, color: ui().muted }}>
             Bluetooth {bluetooth() ? "on" : "off"}
+          </Text>
+        </DemoSection>
+
+        <DemoSection title="Its own value" axis="block">
+          {/* No `checked`: the switch starts on from `defaultChecked` and keeps what a press makes it. */}
+          <Switch
+            accessibilityLabel="Remember the window size"
+            defaultChecked
+            onCheckedChange={change("Remember size", () => {})}
+          />
+          <Switch
+            accessibilityLabel="Reopen recent files"
+            onCheckedChange={change("Reopen files", () => {})}
+          />
+          <Text style={{ fontSize: 13, color: ui().muted }}>
+            One starts on; each keeps what a press makes it
           </Text>
         </DemoSection>
 

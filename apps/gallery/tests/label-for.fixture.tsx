@@ -23,6 +23,7 @@ import {
 
 function App() {
   const terms = signal(false);
+  const termReason = signal("none");
   const fieldTerms = signal(false);
   const ownDisabled = signal(false);
   const single = signal(false);
@@ -50,11 +51,15 @@ function App() {
       <Text>{`level=${level()}`}</Text>
       <Text>{`qty=${qty()}`}</Text>
       <Text>{`code=${code()}`}</Text>
+      <Text>{`terms-reason:${termReason()}`}</Text>
       <Checkbox
         id="terms"
         testID="terms"
         checked={terms()}
-        onCheckedChange={(event) => terms.set(event === true)}
+        onCheckedChange={(checked, details) => {
+          terms.set(checked);
+          termReason.set(details.reason);
+        }}
       >
         <Text>Accept terms</Text>
       </Checkbox>
@@ -69,7 +74,7 @@ function App() {
         testID="own-disabled"
         disabled
         checked={ownDisabled()}
-        onCheckedChange={(event) => ownDisabled.set(event === true)}
+        onCheckedChange={(checked) => ownDisabled.set(checked)}
       >
         Own disabled
       </Checkbox>
@@ -91,7 +96,7 @@ function App() {
         <Checkbox
           testID="single"
           checked={single()}
-          onCheckedChange={(event) => single.set(event === true)}
+          onCheckedChange={(checked) => single.set(checked)}
         >
           <Text>Only choice</Text>
         </Checkbox>
@@ -125,21 +130,11 @@ function App() {
         Wi-Fi label
       </Label>
 
-      <RadioGroup>
-        <RadioGroupItem
-          id="plan-free"
-          testID="plan-free"
-          checked={plan() === "free"}
-          onCheckedChange={() => plan.set("free")}
-        >
+      <RadioGroup value={plan()} onValueChange={(value) => plan.set(value)}>
+        <RadioGroupItem id="plan-free" testID="plan-free" value="free">
           <Text>Free plan</Text>
         </RadioGroupItem>
-        <RadioGroupItem
-          id="plan-pro"
-          testID="plan-pro"
-          checked={plan() === "pro"}
-          onCheckedChange={() => plan.set("pro")}
-        >
+        <RadioGroupItem id="plan-pro" testID="plan-pro" value="pro">
           <Text>Pro plan</Text>
         </RadioGroupItem>
       </RadioGroup>

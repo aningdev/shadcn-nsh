@@ -112,12 +112,14 @@ function App() {
         <RadioGroupItem
           testID="radio"
           accessibilityLabel="Plan a"
+          value="a"
           size={big() ? "lg" : "default"}
         />
         <View testID="radio-wrap">
           <RadioGroupItem
             testID="radio-tile"
             accessibilityLabel="Plan b"
+            value="b"
             indicator={false}
             variant={tile() ? "tile" : "default"}
           >

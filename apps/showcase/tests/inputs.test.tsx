@@ -64,8 +64,8 @@ test("Checkbox: “Select all” takes the whole filter", async () => {
   await app.setColorScheme("light");
   await show(app, "Checkbox", "Filter");
   await app.press("text:Select all");
-  await app.waitFor("text:Select all: true");
-  expect(app.texts()).toContain("4 of 4");
+  await app.waitFor("text:4 of 4 shown");
+  expect(app.texts()).toContain("Showing 1,650 items");
 });
 
 test("Radio: a plan is chosen and priced", async () => {

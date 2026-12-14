@@ -47,7 +47,7 @@ function App() {
       {/* A lone box and ring take `choiceHitSlop`: the slop by size, read from the theme. */}
       <Checkbox accessibilityLabel="Lone box" />
       <RadioGroup accessibilityLabel="Lone choice">
-        <RadioGroupItem accessibilityLabel="Lone ring" checked={false} />
+        <RadioGroupItem accessibilityLabel="Lone ring" value="lone" />
       </RadioGroup>
       <Text>{`choice=${[0.8, 1, 1.25].map(slopOf).join("|")}`}</Text>
       <Text>{`desktop=${platform.desktop}`}</Text>

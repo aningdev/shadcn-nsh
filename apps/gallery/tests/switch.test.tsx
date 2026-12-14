@@ -48,6 +48,16 @@ test("an uncontrolled switch keeps the value it was flipped to", async () => {
   expect(switches(app).find((node) => node.name === "Uncontrolled row")?.checked).toBe("true");
 });
 
+test("a switch given defaultChecked starts on and flips on its own", async () => {
+  const app = await open("./switch.fixture.tsx");
+
+  const onAtFirst = () => switches(app).find((node) => node.name === "On at first");
+  expect(onAtFirst()?.checked).toBe("true");
+  await app.press("id:default-on");
+  await app.waitUntil(() => onAtFirst()?.checked === "false");
+  expect(onAtFirst()?.checked).toBe("false");
+});
+
 test("a label that arrives after mount turns the lone switch into a row", async () => {
   const app = await open("./switch.fixture.tsx");
 
@@ -66,4 +76,13 @@ test("a label that arrives after mount turns the lone switch into a row", async 
   await app.press("id:late-drop");
   await app.waitUntil(() => !app.texts().includes("Swapped label"));
   expect(app.layout("id:late")!.width).toBe(lone.width);
+});
+
+// A change the app refuses is reported all the same, and the switch keeps the value it had. The
+// switch's own press is a change `nsh/base` reported, so the reason is `"none"`.
+test("a cancelled switch change is reported and not applied", async () => {
+  const app = await open("./switch.fixture.tsx");
+  await app.press("role:switch[Refused]");
+  await app.waitUntil(() => app.texts().includes("refused:true:none"));
+  expect(app.accessibility("id:refused")?.checked).toBe("false");
 });

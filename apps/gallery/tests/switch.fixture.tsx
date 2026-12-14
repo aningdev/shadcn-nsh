@@ -10,6 +10,7 @@ function App() {
   const loneState = signal("init");
   const rowState = signal("init");
   const late = signal<string | undefined>(undefined);
+  const refused = signal("none");
   return (
     <View style={{ padding: 24, gap: 16 }}>
       <Switch
@@ -43,6 +44,20 @@ function App() {
       >
         Uncontrolled row
       </Switch>
+      <Switch
+        testID="default-on"
+        defaultChecked
+        accessibilityLabel="On at first"
+        onCheckedChange={(checked) => rowState.set(String(checked))}
+      />
+      <Switch
+        testID="refused"
+        accessibilityLabel="Refused"
+        onCheckedChange={(checked, details) => {
+          refused.set(`refused:${checked}:${details.reason}`);
+          details.cancel();
+        }}
+      />
       <Switch testID="late" accessibilityLabel="Late" checked>
         {late()}
       </Switch>
@@ -57,6 +72,7 @@ function App() {
       </Button>
       <Text>{`wifi:${wifi()}|calls:${calls()}`}</Text>
       <Text>{`uncontrolled:${loneState()}|${rowState()}`}</Text>
+      <Text>{refused()}</Text>
     </View>
   );
 }

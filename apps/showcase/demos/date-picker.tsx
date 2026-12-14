@@ -477,6 +477,11 @@ export function DatePickerDemo() {
         </View>
         <RadioGroup
           accessibilityLabel="Appointment time"
+          value={slot()}
+          onValueChange={(value) => {
+            slot.set(value);
+            last.set(`Slot: ${openDay()} ${value}`);
+          }}
           style={{
             flexDirection: "row",
             flexWrap: "wrap",
@@ -487,12 +492,8 @@ export function DatePickerDemo() {
           <Each of={SLOTS}>
             {(s, i) => (
               <RadioGroupItem
-                checked={slot() === s()}
+                value={s()}
                 disabled={!openDay() || slotTaken(openDay()!, i())}
-                onCheckedChange={() => {
-                  slot.set(s());
-                  last.set(`Slot: ${openDay()} ${s()}`);
-                }}
                 indicator={false}
                 style={chip(slot() === s())}
                 activeStyle={{ transform: [{ scale: 0.95 }] }}

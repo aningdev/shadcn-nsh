@@ -16,7 +16,7 @@ function App() {
   return (
     <View style={{ padding: 24, gap: 16 }}>
       {/* The radio's own dot, which the test measures as it is drawn. */}
-      <RadioGroupItem checked testID="radio" accessibilityLabel="Dot" />
+      <RadioGroupItem checked value="dot" testID="radio" accessibilityLabel="Dot" />
       <Text>{() => `edge=${edgeLine()}`}</Text>
     </View>
   );
