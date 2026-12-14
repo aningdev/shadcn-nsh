@@ -49,11 +49,9 @@ function App() {
         <Button>Two</Button>
       </ButtonGroup>
       <Accordion value={open()} onValueChange={(value) => open.set(value)}>
-        <AccordionItem value="row">
+        <AccordionItem value="row" disabled={off()}>
           <AccordionHeader>
-            <AccordionTrigger first disabled={off()}>
-              Accordion row
-            </AccordionTrigger>
+            <AccordionTrigger first>Accordion row</AccordionTrigger>
           </AccordionHeader>
           <AccordionPanel>
             <Text>Accordion body</Text>

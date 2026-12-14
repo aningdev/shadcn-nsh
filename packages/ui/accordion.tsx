@@ -19,16 +19,18 @@ import {
 
 import { motion } from "../theme";
 import { DisclosureChevron, disclosurePanel, disclosureTriggerLook } from "./lib/disclosure";
-import { disabledStyle } from "./lib/feedback";
-import { joinClass, stateProps } from "./lib/look";
+import { joinClass } from "./lib/look";
 import { RowLabel } from "./lib/rows";
 import { controlSize } from "./lib/sizes";
-import { baseChange, type ChangeDetails } from "./lib/state";
+import { createControllable, type ChangeDetails } from "./lib/state";
 
-/** `nsh/base`'s Accordion. Every base prop passes through. */
+/** `nsh/base`'s Accordion, with its own value while the app leaves `value` out. */
 export type AccordionProps = Omit<BaseAccordionProps, "onChange"> & {
+  /** The open items' `value`s at first, while the app leaves `value` out. */
+  defaultValue?: string[];
   /** The open items' `value`s changed: the values now, and `details` (`reason: "none"`:
-   * `nsh/base` carries no reason for a disclosure). */
+   * `nsh/base` carries no reason for a disclosure, and has already committed it, so `cancel()`
+   * does nothing). */
   onValueChange?: (value: string[], details: ChangeDetails) => void;
 };
 
@@ -54,12 +56,6 @@ export type AccordionTriggerProps = Omit<BaseAccordionTriggerProps, "children"> 
   first?: boolean;
   /** More room before the title (a child row under a section's title). */
   start?: number;
-  /**
-   * This trigger takes no presses and dims, without disabling its item (its panel's own controls
-   * keep working). A disabled trigger is drawn as a row of its own rather than the item's button,
-   * so screen readers hear a disabled button without the item's expanded state.
-   */
-  disabled?: boolean;
 };
 
 /**
@@ -74,10 +70,20 @@ export type AccordionPanelProps = BaseAccordionPanelProps & {
 
 /** The stack of items. */
 export function Accordion(props: AccordionProps) {
+  const [, rest] = split(props, ["defaultValue", "onValueChange"]);
+  // The app's value while it gives one; the accordion's own otherwise, changed by a trigger's press.
+  const state = createControllable<string[]>({
+    get value() {
+      return props.value;
+    },
+    defaultValue: props.defaultValue ?? [],
+    onValueChange: (value, details) => props.onValueChange?.(value, details),
+  });
   return (
     <BaseAccordion
-      {...props}
-      onChange={(event) => props.onValueChange?.(event.value, baseChange())}
+      {...rest}
+      value={state.value()}
+      onChange={(event) => state.setValue(event.value, { reason: "none" })}
     />
   );
 }
@@ -103,7 +109,6 @@ export function AccordionTrigger(props: AccordionTriggerProps) {
     "children",
     "first",
     "start",
-    "disabled",
     "class",
     "classList",
     "style",
@@ -115,7 +120,6 @@ export function AccordionTrigger(props: AccordionTriggerProps) {
   const look = disclosureTriggerLook({
     first: props.first,
     start: props.start,
-    disabled: () => Boolean(props.disabled),
   });
   // Read once, here in the body: a string is a `RowLabel` (it takes the room left), anything else
   // keeps its own width. Each branch below builds its own row from these parts.
@@ -138,45 +142,22 @@ export function AccordionTrigger(props: AccordionTriggerProps) {
   );
   // The look's states are read here, where the row is drawn, not gathered in the body: its row
   // height is the theme's (`listRow`), so the row follows a theme chosen after it was mounted.
-
-  // A trigger of its own disabled is a row, not the item's button: `nsh/base` stops the presses of
-  // a disabled item, and takes nothing from a trigger that only dims. The branch follows the prop.
-  // The row is a plain view, which has no `disabled` state, so its fade is a style here rather than
-  // a `disabled:` class: the fill and the ink are still classes the app's `class` restyles.
+  //
+  // A disabled item's trigger stays `nsh/base`'s own: it is the item's button, says whether the item
+  // is expanded, and is disabled (and dimmed) while the item or the accordion is.
   return (
-    <If
-      when={!props.disabled}
-      else={
-        <View
-          {...rest}
-          accessible
-          role="button"
-          accessibilityLabel={props.accessibilityLabel ?? undefined}
-          {...stateProps({ disabled: true })}
-          class={joinClass(look.class, props.class)}
-          classList={props.classList}
-          style={[look.style, disabledStyle(), props.style ?? null]}
-          hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
-          activeStyle={[look.activeStyle, props.activeStyle ?? null]}
-          focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
-        >
-          {row()}
-        </View>
-      }
+    <BaseAccordionTrigger
+      {...rest}
+      class={joinClass(look.class, props.class)}
+      classList={props.classList}
+      style={[look.style, props.style ?? null]}
+      hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
+      activeStyle={[look.activeStyle ?? null, props.activeStyle ?? null]}
+      focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
+      disabledStyle={[look.disabledStyle ?? null, props.disabledStyle ?? null]}
     >
-      <BaseAccordionTrigger
-        {...rest}
-        class={joinClass(look.class, props.class)}
-        classList={props.classList}
-        style={[look.style, props.style ?? null]}
-        hoverStyle={[look.hoverStyle ?? null, props.hoverStyle ?? null]}
-        activeStyle={[look.activeStyle, props.activeStyle ?? null]}
-        focusVisibleStyle={[look.focusVisibleStyle, props.focusVisibleStyle ?? null]}
-        disabledStyle={[look.disabledStyle, props.disabledStyle ?? null]}
-      >
-        {row()}
-      </BaseAccordionTrigger>
-    </If>
+      {row()}
+    </BaseAccordionTrigger>
   );
 }
 

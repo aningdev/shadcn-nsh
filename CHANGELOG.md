@@ -9,6 +9,10 @@
   around it, and the change comes back through the split's `onColumnVisibilityChange`. The locale
   keys `ui.splitView.hideSidebar` and `ui.splitView.showSidebar` become one `ui.splitView.sidebar`.
 
+- **`AccordionTrigger` has no `disabled` of its own.** A row that cannot open is
+  `<AccordionItem disabled>`; the trigger keeps the item's expanded state, takes no presses, and
+  still wears the look's fade. An app that put `disabled` on the trigger moves it to the item.
+
 - **`ToolbarButton` is `ToolbarItem`.** The part was never a button: it wraps any tool — a `Button`, a `Toggle`, a `Link`, a menu or popover trigger — so a bar can measure it and fold it into `ToolbarOverflow`. `ToolbarItem` says that, and the name no longer reads as a button that joins a toolbar, which is what UI SDK's `ToolbarButton` is. `ToolbarButtonProps` is `ToolbarItemProps`. No alias is kept: write `ToolbarItem` and `ToolbarItemProps`.
 
 - **An `Input` reports through `onValueChange`, and its clear is a part.** `Input`, `InputGroupInput` and `InputGroupTextarea` take `value` / `defaultValue` with `onValueChange(value, details)` and no longer take `onChange` (a type error now, not a silent no-op): typing reports `reason: "none"`, since `nsh/base` commits it. `InputClear` is the clear button, in an `InputGroupAddon`: it shows while the group's control has text, and a press empties it with `reason: "clearPress"` and puts the keys back in the control. While a group holds one, Escape in a filled control clears it once with `reason: "escapeKey"`; a group without one leaves Escape to the app. The app no longer draws the clear button or writes its `"Clear"` label itself.
