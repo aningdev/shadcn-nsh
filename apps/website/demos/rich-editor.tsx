@@ -3,7 +3,17 @@
 // `editor.tsx`.
 
 import { control, font, rounded, surface } from "@shadcn-nsh/theme";
-import { Check, ExternalLink, Pencil, Redo2, Undo2, Unlink, X } from "lucide";
+import {
+  Check,
+  ExternalLink,
+  ListIndentDecrease,
+  ListIndentIncrease,
+  Pencil,
+  Redo2,
+  Undo2,
+  Unlink,
+  X,
+} from "lucide";
 import { mount, openUrl, signal, Text, type TextStyle, View, type ViewStyle } from "nsh";
 
 import { Button, IconButton } from "@/packages/ui/button";
@@ -206,16 +216,15 @@ function App() {
     </Toggle>
   );
   /** An icon action of the bar (undo, redo, the indents), enabled while its command can run. */
-  const step = (label: string, glyphText: string, cmd: RichCommand) => (
-    <Button
+  const step = (label: string, icon: typeof Undo2, cmd: RichCommand) => (
+    <IconButton
       variant="ghost"
       size="sm"
       accessibilityLabel={label}
       disabled={!notesCan(cmd)}
       onPress={() => notesRun(cmd)}
-    >
-      <Text style={{ fontSize: 13, color: ui().muted }}>{glyphText}</Text>
-    </Button>
+      icon={icon}
+    />
   );
   // The link bubble's document: the bubble is the editor's, filled by the app while the caret is in
   // a link (or while its address is being written).
@@ -395,8 +404,8 @@ function App() {
             style={{ flexWrap: "wrap", alignSelf: "flex-start" }}
           >
             <ToolbarGroup accessibilityLabel="History" style={{ flexDirection: "row", gap: 2 }}>
-              {step("Undo", "↶", undo())}
-              {step("Redo", "↷", redo())}
+              {step("Undo", Undo2, undo())}
+              {step("Redo", Redo2, redo())}
             </ToolbarGroup>
             <ToolbarSeparator />
             <ToolbarGroup accessibilityLabel="Block" style={{ flexDirection: "row", gap: 2 }}>
@@ -483,8 +492,8 @@ function App() {
                 () => notesOn("taskList"),
                 command("toggleTaskList"),
               )}
-              {step("Outdent", "⇤", command("liftListItem", { name: "listItem" }))}
-              {step("Indent", "⇥", command("sinkListItem", { name: "listItem" }))}
+              {step("Outdent", ListIndentDecrease, command("liftListItem", { name: "listItem" }))}
+              {step("Indent", ListIndentIncrease, command("sinkListItem", { name: "listItem" }))}
             </ToolbarGroup>
           </Toolbar>
           <View style={{ height: wide() ? 240 : 200, ...sectionSurface(), overflow: "hidden" }}>
