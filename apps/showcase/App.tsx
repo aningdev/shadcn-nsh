@@ -28,6 +28,7 @@ import {
   Easing,
   effect,
   Image,
+  inputModality,
   keymap,
   mount,
   platform,
@@ -260,7 +261,8 @@ function Search() {
 
 /** A demo in the sidebar: 28 pt, a list's fill under the pointer, the list's highlight fill and
  * ink when selected (`Item selected`), the focus ring too while the list has the keyboard focus
- * (`focused`). No stop of Tab: the list is. */
+ * (`focused`) and the last input was a key (`inputModality`): the list keeps the focus a click
+ * leaves it, and a click shows no ring, as `focus-visible:` does. No stop of Tab: the list is. */
 function SidebarRow(props: {
   demo: DemoEntry;
   focused: boolean;
@@ -285,7 +287,9 @@ function SidebarRow(props: {
         gap: 9,
         paddingHorizontal: 8,
         paddingVertical: 0,
-        ...(active() && props.focused ? feedback.focusRing() : {}),
+        ...(active() && props.focused && inputModality() === "keyboard"
+          ? feedback.focusRing()
+          : {}),
       }}
     >
       <Icon
