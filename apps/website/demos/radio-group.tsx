@@ -1,10 +1,10 @@
 // The official radio scene (`references/nsh/website/demos/el-radio.tsx`) with this library's parts:
-// the billing cycle as a tab list without panels, the plans as a list of rows with their prices
+// the billing cycle as a segmented control, the plans as a list of rows with their prices
 // (Team locked), and the inspector holding both values beside the log of every change.
 import { mount, signal, Text, View } from "nsh";
 
 import { RadioGroupItem, RadioGroup } from "@/packages/ui/radio-group";
-import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
+import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
 
 import { DemoCard, DemoPage, DemoSection, RowDivider, RowLabel } from "./kit";
 import { listRow, sectionSurface } from "./look";
@@ -43,20 +43,19 @@ function App() {
         }
       >
         <View style={{ gap: 14 }}>
-          {/* A segmented choice: a tab list without panels, its value the cycle. */}
-          <Tabs
+          {/* The cycle, as a segmented control: one plate, its value the cycle. */}
+          <SegmentedControl
+            accessibilityLabel="Billing cycle"
             value={cycle()}
             onValueChange={(next) => {
               cycle.set(next);
               log(`${next} → checked`);
             }}
           >
-            <TabsList>
-              {cycles.map((c) => (
-                <TabsTrigger value={c}>{c}</TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
+            {cycles.map((c) => (
+              <SegmentedControlItem value={c}>{c}</SegmentedControlItem>
+            ))}
+          </SegmentedControl>
 
           {/* The plans, each row the radio: a ring that lights up, its dot growing in. The group
               owns what is checked; the app sets it from the plans it knows. */}

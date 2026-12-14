@@ -86,6 +86,7 @@ export * from "./collapsing-header";
 // surface by accident.
 export * from "./hover-card";
 export * from "./meter";
+export * from "./segmented-control";
 export { Icon, iconImage, type IconNode, type IconProps, type IconSource } from "./lib/icons";
 export { Roll, ThemeTransition, type ThemeTransitionProps } from "./lib/motion";
 export {

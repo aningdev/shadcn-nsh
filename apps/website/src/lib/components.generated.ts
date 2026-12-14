@@ -288,6 +288,15 @@ export const components: ComponentDoc[] = [
     description: "A hover scroll bar in the shared gallery theme.",
   },
   {
+    slug: "segmented-control",
+    title: "SegmentedControl",
+    kind: "official",
+    shadcn: "radio-group",
+    nshElement: "radio",
+    description:
+      "A track of segments with the theme's plate sliding under the chosen one, its ground the indicator's.",
+  },
+  {
     slug: "select",
     title: "Select",
     kind: "official",
@@ -663,7 +672,7 @@ export const components: ComponentDoc[] = [
     shadcn: null,
     nshElement: null,
     description:
-      "The platform's segmented control on iOS, this library's Tabs as a segmented list elsewhere.",
+      "The platform's segmented control on iOS, this library's SegmentedControl elsewhere.",
   },
   {
     slug: "system-switch",

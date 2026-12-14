@@ -29,9 +29,9 @@ import { Menu } from "nsh/desktop";
 import { Badge } from "@/packages/ui/badge";
 import { Button } from "@/packages/ui/button";
 import { Meter } from "@/packages/ui/meter";
+import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
 import { Stat } from "@/packages/ui/stat";
 import { Switch } from "@/packages/ui/switch";
-import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
 import { toast, Toaster } from "@/packages/ui/toast";
 
 import { DemoPage } from "../kit";
@@ -170,16 +170,15 @@ function StatusBarCard() {
         : colors.foreground;
   return (
     <Card title="Status bar" subtitle="A dialog's statusBar: over the page's while it is open">
-      <Tabs
+      <SegmentedControl
+        accessibilityLabel="Status bar foreground"
         value={foreground()}
         onValueChange={(value) => picked.set(value as StatusBarForeground)}
       >
-        <TabsList accessibilityLabel="Status bar foreground">
-          <TabsTrigger value="light">Light</TabsTrigger>
-          <TabsTrigger value="dark">Dark</TabsTrigger>
-          <TabsTrigger value="auto">Auto</TabsTrigger>
-        </TabsList>
-      </Tabs>
+        <SegmentedControlItem value="light">Light</SegmentedControlItem>
+        <SegmentedControlItem value="dark">Dark</SegmentedControlItem>
+        <SegmentedControlItem value="auto">Auto</SegmentedControlItem>
+      </SegmentedControl>
       <Row>
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={{ fontSize: 15, color: colors.foreground }}>Hidden</Text>

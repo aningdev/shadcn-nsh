@@ -226,6 +226,8 @@ import type {
   RichEditorProps,
   RoundButtonProps,
   ScrollbarProps,
+  SegmentedControlProps,
+  SegmentedControlItemProps,
   SelectContentProps,
   SelectTriggerProps,
   SheetContentProps,
@@ -550,6 +552,18 @@ type _resizablePanelGroup = Assert<
 type _resizablePanel = Assert<KeepsBase<BaseResizablePanelProps, ResizablePanelProps, never>>;
 /** `ScrollbarProps`. */
 type _scrollbar = Assert<KeepsBase<BaseScrollbarProps, ScrollbarProps, never>>;
+/** `SegmentedControlProps` — the control is the segments it is given, not children. */
+type _segmentedControl = Assert<
+  KeepsBase<BaseRadioGroupProps, SegmentedControlProps, "axis" | "children">
+>;
+/** `SegmentedControlItemProps`. */
+type _segmentedControlItem = Assert<
+  KeepsBase<
+    BaseRadioGroupItemProps,
+    SegmentedControlItemProps,
+    "checked" | "checkedStyle" | "onChange" | "children"
+  >
+>;
 /** `SelectContentProps` — the root holds the value and the trigger. */
 type _selectContent = Assert<
   KeepsBase<
@@ -917,6 +931,8 @@ export type {
   _resizablePanelGroup,
   _resizablePanel,
   _scrollbar,
+  _segmentedControl,
+  _segmentedControlItem,
   _selectContent,
   _sheetContent,
   _slider,

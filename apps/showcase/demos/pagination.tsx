@@ -10,7 +10,7 @@ import { platform, signal, Text, View } from "nsh";
 
 import { Button } from "@/packages/ui/button";
 import { Pagination, paginationArrows, type PaginationItemState } from "@/packages/ui/pagination";
-import { Tabs, TabsList, TabsTrigger } from "@/packages/ui/tabs";
+import { SegmentedControl, SegmentedControlItem } from "@/packages/ui/segmented-control";
 
 import { DemoCard, DemoPage } from "../kit";
 import { CaptionRow, hint, LabeledToggle } from "./navigation-shared";
@@ -147,7 +147,9 @@ function TableFooter() {
       >
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <Text style={{ fontSize: 12, color: colors.mutedForeground }}>Rows per page</Text>
-          <Tabs
+          <SegmentedControl
+            accessibilityLabel="Rows per page"
+            size="sm"
             value={size()}
             onValueChange={(next) => {
               // The row at the top stays on the page shown.
@@ -156,10 +158,10 @@ function TableFooter() {
               page.set(Math.floor((row - 1) / Number(next)) + 1);
             }}
           >
-            <TabsList size="sm">
-              <Each of={sizes}>{(s) => <TabsTrigger value={s()}>{s()}</TabsTrigger>}</Each>
-            </TabsList>
-          </Tabs>
+            <Each of={sizes}>
+              {(s) => <SegmentedControlItem value={s()}>{s()}</SegmentedControlItem>}
+            </Each>
+          </SegmentedControl>
         </View>
         <Pagination
           page={page()}
@@ -276,13 +278,16 @@ function Archive() {
       <If when={pointer}>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
           <Text style={{ fontSize: 12, color: colors.mutedForeground }}>Pages shown</Text>
-          <Tabs value={visible()} onValueChange={(v) => visible.set(v as "5" | "7" | "9")}>
-            <TabsList size="sm">
-              <TabsTrigger value="5">5</TabsTrigger>
-              <TabsTrigger value="7">7</TabsTrigger>
-              <TabsTrigger value="9">9</TabsTrigger>
-            </TabsList>
-          </Tabs>
+          <SegmentedControl
+            accessibilityLabel="Pages shown"
+            size="sm"
+            value={visible()}
+            onValueChange={(v) => visible.set(v as "5" | "7" | "9")}
+          >
+            <SegmentedControlItem value="5">5</SegmentedControlItem>
+            <SegmentedControlItem value="7">7</SegmentedControlItem>
+            <SegmentedControlItem value="9">9</SegmentedControlItem>
+          </SegmentedControl>
         </View>
       </If>
       <Pagination

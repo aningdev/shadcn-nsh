@@ -2102,8 +2102,8 @@
       "name": "system-segmented-control",
       "type": "registry:ui",
       "title": "SystemSegmentedControl",
-      "description": "The system's segmented control on iOS (`nsh-system-controls`), this library's `Tabs` as a segmented list everywhere else.",
-      "registryDependencies": ["state", "tabs"],
+      "description": "The system's segmented control on iOS (`nsh-system-controls`), this library's `SegmentedControl` everywhere else.",
+      "registryDependencies": ["segmented-control", "state"],
       "files": [
         {
           "path": "packages/ui/system-segmented-control.tsx",
@@ -2175,6 +2175,32 @@
           "path": "packages/ui/hover-card.tsx",
           "type": "registry:ui",
           "target": "components/ui/hover-card.tsx"
+        }
+      ]
+    },
+    {
+      "name": "segmented-control",
+      "type": "registry:ui",
+      "title": "SegmentedControl",
+      "description": "A track of segments with the theme's plate sliding under the chosen one.",
+      "registryDependencies": [
+        "feedback",
+        "field-state",
+        "haptics",
+        "icons",
+        "motion",
+        "sizes",
+        "state",
+        "surface",
+        "theme",
+        "utils",
+        "look"
+      ],
+      "files": [
+        {
+          "path": "packages/ui/segmented-control.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/segmented-control.tsx"
         }
       ]
     },
