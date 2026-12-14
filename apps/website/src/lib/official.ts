@@ -158,7 +158,7 @@ export const NSH_ELEMENTS: readonly NshEntry[] = [
   { id: "editor", group: "base", ours: ["editor"] },
   { id: "emoji-picker", group: "base", ours: ["emoji-picker"] },
   { id: "hover-card", group: "base", ours: ["hover-card"] },
-  { id: "input", group: "base", ours: ["input"] },
+  { id: "input", group: "base", ours: ["input", "password-input"] },
   { id: "link", group: "base", ours: ["link"] },
   { id: "menu", group: "base", ours: ["menu", "context-menu"] },
   { id: "nav-stack", group: "base", ours: ["nav-stack"] },

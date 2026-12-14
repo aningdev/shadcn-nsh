@@ -2433,6 +2433,20 @@
           "target": "components/ui/listbox.tsx"
         }
       ]
+    },
+    {
+      "name": "password-input",
+      "type": "registry:ui",
+      "title": "PasswordInput",
+      "description": "A text field whose text is masked, with the eye beside it that shows the text and hides it again.",
+      "registryDependencies": ["i18n", "icons", "input", "input-group", "state"],
+      "files": [
+        {
+          "path": "packages/ui/password-input.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/password-input.tsx"
+        }
+      ]
     }
   ]
 }

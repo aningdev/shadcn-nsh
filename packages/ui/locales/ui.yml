@@ -1303,6 +1303,26 @@ ui.navStack.back:
   fr: Retour
   es: Atrás
 
+ui.passwordInput.hide:
+  en: Hide password
+  zh: 隐藏密码
+  zh-Hant: 隱藏密碼
+  ja: パスワードを非表示
+  ko: 비밀번호 숨기기
+  de: Passwort verbergen
+  fr: Masquer le mot de passe
+  es: Ocultar contraseña
+
+ui.passwordInput.show:
+  en: Show password
+  zh: 显示密码
+  zh-Hant: 顯示密碼
+  ja: パスワードを表示
+  ko: 비밀번호 표시
+  de: Passwort anzeigen
+  fr: Afficher le mot de passe
+  es: Mostrar contraseña
+
 ui.progress.stepLabel:
   en: "%{label}, %{state}"
   zh: "%{label}，%{state}"

@@ -87,4 +87,5 @@ export const componentIds = [
   "segmented-control",
   "file-input",
   "listbox",
+  "password-input",
 ] as const;

@@ -255,6 +255,17 @@
   starts on; the platform's switch starts off and holds its own value from the first press (#949).
 - **A toast is written from its parts, or raised.** `ToastIcon`, `ToastTitle`, `ToastDescription`, `ToastProgress`, `ToastAction` and `ToastClose` are the parts of a toast an app draws itself — the look, the icon's column, the action and the close button are the library's, as they are in a raised one.
 - **A `Toaster` places its stack, and a screen can hold more than one.** It takes `side` (`start`/`end`), `align` (`start`/`center`/`end`), `maxVisible` (three), `duration` (4000 ms) and `class` / `style` for the stack, and the toasts it holds beyond `maxVisible` wait outside it, their timers stopped until a slot frees. `createToaster(props)` is a toaster of the app's own — `{ toast, toaster }`, its own queue, timers and placement — so a window can put an upload's notes at the top and everything else at the bottom. The module's `toast` and `Toaster` are the default one.
+- **A `PasswordInput` hides what is typed in it, and shows it when asked.** It is a group's frame
+  around a control whose text is nsh's hidden text, with a `PasswordInputToggle` in its trailing
+  addon: an eye while the text is masked, an eye with its slash while it is shown, named Show password
+  or Hide password (`ui.passwordInput.show` / `ui.passwordInput.hide`) and carrying the state as a
+  pressed toggle. `value` / `defaultValue` with `onValueChange(text, details)` are the text, as any
+  field's, `autoComplete` defaulting to `current-password`; `visible` / `defaultVisible` with
+  `onVisibleChange(visible, details)` are whether it is shown, `details.reason` being `togglePress`,
+  and the password input keeps that state itself unless the app does — `details.cancel()` keeps the
+  old one. `invalid` and `disabled` reach the frame and the eye with the control, the app's children
+  sit in the trailing addon in place of the default eye, and `PasswordInputToggle` takes its own
+  `accessibilityLabel` there (#963).
 
 ### Changed
 

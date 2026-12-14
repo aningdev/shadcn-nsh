@@ -201,14 +201,14 @@ list an `accessibilityLabel`: a column of rows has no visible name to take one f
 
 <!-- api:Listbox -->
 
-| Prop            | Type                                                                                          | Default      |
-| --------------- | --------------------------------------------------------------------------------------------- | ------------ |
-| `value`         | `string \| string[] \| null`                                                                  |              |
-| `defaultValue`  | `string \| string[] \| null`                                                                  |              |
-| `onValueChange` | `( value: string \| string[] \| null, details: ChangeDetails<ListboxChangeReason>, ) => void` |              |
-| `multiple`      | `boolean`                                                                                     | `false`      |
-| `orientation`   | `"vertical" \| "horizontal"`                                                                  | `"vertical"` |
-| `children`      | `JSX.Element`                                                                                 |              |
+| Prop            | Type                                                                                       | Default      |
+| --------------- | ------------------------------------------------------------------------------------------ | ------------ |
+| `value`         | `string \| string[] \| null`                                                               |              |
+| `defaultValue`  | `string \| string[] \| null`                                                               |              |
+| `onValueChange` | `(value: string \| string[] \| null, details: ChangeDetails<ListboxChangeReason>) => void` |              |
+| `multiple`      | `boolean`                                                                                  | `false`      |
+| `orientation`   | `"vertical" \| "horizontal"`                                                               | `"vertical"` |
+| `children`      | `JSX.Element`                                                                              |              |
 
 <!-- /api -->
 
