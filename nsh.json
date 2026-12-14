@@ -69,6 +69,7 @@
     "shadcn-nsh/pressable": "packages/ui/pressable.tsx",
     "shadcn-nsh/progress": "packages/ui/progress.tsx",
     "shadcn-nsh/radio-group": "packages/ui/radio-group.tsx",
+    "shadcn-nsh/rating": "packages/ui/rating.tsx",
     "shadcn-nsh/refresh-indicator": "packages/ui/refresh-indicator.tsx",
     "shadcn-nsh/resizable": "packages/ui/resizable.tsx",
     "shadcn-nsh/rich-editor": "packages/ui/rich-editor.tsx",

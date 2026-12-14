@@ -158,6 +158,20 @@
   class slots (`titleClass`, `popupClass`, `itemClass`, `shortcutClass`, `checkClass`,
   `separatorClass`) add the app's classes after the look's, never replace them.
 
+- **A `Rating` takes a score from none to `max`.** A row of the library's `Star` glyph, filled and
+  in the page's ink up to the score and an outline before it — five stars unless `max` says
+  otherwise (one to five when it does not say a whole number of them), `size` `"sm"` or
+  `"default"`, the stars 4 points apart (2 at `sm`), and in a terminal its marks (`★` in the score,
+  `☆` before it). The stars are
+  `nsh/base` radios in a `radiogroup`: one tab stop whose arrow keys move the score, each star named
+  "N of max", so a screen reader hears a set of radios rather than a slider. The rating owns the
+  score (`value` / `defaultValue`, `onValueChange(value, details)`, `details.reason` `"none"` for
+  every change, since each is one the platform reported), `details.cancel()` keeps the old
+  score, and a press plays the platform's selection feedback. Where the pointer hovers, the stars up
+  to it fill in as the score a press would give, and the score stays what it is. `readOnly` shows a
+  score without taking one — its stars are drawn and none is a control, and the score itself is
+  announced ("4 of 5") — and `disabled` takes no press. There are no half stars: the score is a
+  whole number.
 - **A `SegmentedControl` chooses one of a few visible options.** `SegmentedControl` is the iOS
   segmented control's shape in this library's look: the theme's track (`control` at
   `controlHeight`, the `CAPSULE_RADIUS` tier) with the theme's indicator as a plate that glides
