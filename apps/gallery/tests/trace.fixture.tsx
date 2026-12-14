@@ -3,12 +3,14 @@ import { mount, signal, Text, View } from "nsh";
 import { Button } from "../../../packages/ui/button";
 import {
   Trace,
+  TraceButton,
   TraceCollapsible,
   TraceCollapsibleContent,
   TraceCollapsibleTrigger,
   TraceDescription,
   TraceIcon,
   TraceLine,
+  TraceLink,
   TraceTitle,
 } from "../../../packages/ui/trace";
 
@@ -45,9 +47,16 @@ function App() {
           </TraceIcon>
           <TraceTitle>Run code</TraceTitle>
         </TraceLine>
-        <TraceLine status="pending" onPress={() => pressed.set(pressed() + 1)}>
+        <TraceButton
+          status="pending"
+          accessibilityLabel="Queued call"
+          onPress={() => pressed.set(pressed() + 1)}
+        >
           <TraceTitle>Queued call</TraceTitle>
-        </TraceLine>
+        </TraceButton>
+        <TraceLink href="https://example.com/tide" accessibilityLabel="Tide table">
+          <TraceTitle>Tide table</TraceTitle>
+        </TraceLink>
       </Trace>
       <Button onPress={() => running.set(false)}>Finish</Button>
       <Button onPress={() => locked.set(!locked())}>Toggle lock</Button>

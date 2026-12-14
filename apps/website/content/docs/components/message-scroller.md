@@ -39,7 +39,7 @@ The examples draw icons with `Icon` from `lib/ui/icons`; see [Icons](../icons) f
 <MessageScroller style={{ height: 320 }}>
   <MessageScrollerViewport each={turns()} keyExtractor={(turn) => String(turn.id)}>
     {(item) => (
-      <MessageScrollerItem>
+      <MessageScrollerItem messageId={() => String(item().id)}>
         <Message align={item().mine ? "end" : "start"}>
           <MessageAvatar name={item().from} />
           <MessageContent>
@@ -66,9 +66,6 @@ MessageScroller
 ├── MessageScrollerViewport
 │   └── MessageScrollerItem
 └── MessageScrollerButton
-
-MessageScrollerProvider
-└── MessageScroller
 ```
 
 ## Examples
@@ -87,7 +84,7 @@ MessageScrollerProvider
 ### Opening elsewhere
 
 ```tsx
-<MessageScroller initialScroll="start" style={{ height: 220 }}>
+<MessageScroller defaultScrollPosition="start" style={{ height: 220 }}>
   <MessageScrollerViewport each={turns()} keyExtractor={(turn) => String(turn.id)}>
     {(item) => <MessageScrollerItem>{item().content}</MessageScrollerItem>}
   </MessageScrollerViewport>
@@ -142,38 +139,36 @@ MessageScrollerProvider
 ### A chat
 
 ```tsx
-<MessageScrollerProvider>
-  <View style={{ gap: 8 }}>
-    <MessageScroller initialScroll="end" style={{ height: 380, borderRadius: 10 }}>
-      <MessageScrollerViewport
-        each={chat()}
-        keyExtractor={(turn) => String(turn.id)}
-        estimatedItemSize={68}
-      >
-        {(item) => <MessageScrollerItem>{turnRow(item)}</MessageScrollerItem>}
-      </MessageScrollerViewport>
-      <MessageScrollerButton direction="start" />
-    </MessageScroller>
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-      <Input
-        value={draft()}
-        onValueChange={(value) => draft.set(value)}
-        placeholder="Message"
-        submitBehavior={desktop ? "submit" : "newline"}
-        onSubmit={() => send()}
-        style={{ flex: 1, height: 40, borderRadius: 20 }}
-      />
-      <RoundButton
-        diameter={40}
-        accessibilityLabel="Send"
-        disabled={draft().trim().length === 0}
-        onPress={() => send()}
-      >
-        <Icon icon={ArrowUp} {...roundButtonGlyph("default", { diameter: 40 })} />
-      </RoundButton>
-    </View>
+<View style={{ gap: 8 }}>
+  <MessageScroller defaultScrollPosition="end" style={{ height: 380, borderRadius: 10 }}>
+    <MessageScrollerViewport
+      each={chat()}
+      keyExtractor={(turn) => String(turn.id)}
+      estimatedItemSize={68}
+    >
+      {(item) => <MessageScrollerItem>{turnRow(item)}</MessageScrollerItem>}
+    </MessageScrollerViewport>
+    <MessageScrollerButton direction="start" />
+  </MessageScroller>
+  <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+    <Input
+      value={draft()}
+      onValueChange={(value) => draft.set(value)}
+      placeholder="Message"
+      submitBehavior={desktop ? "submit" : "newline"}
+      onSubmit={() => send()}
+      style={{ flex: 1, height: 40, borderRadius: 20 }}
+    />
+    <RoundButton
+      diameter={40}
+      accessibilityLabel="Send"
+      disabled={draft().trim().length === 0}
+      onPress={() => send()}
+    >
+      <Icon icon={ArrowUp} {...roundButtonGlyph("default", { diameter: 40 })} />
+    </RoundButton>
   </View>
-</MessageScrollerProvider>
+</View>
 ```
 
 ### Older turns
@@ -203,7 +198,7 @@ const loadOlder = () => {
 ### Selecting across turns
 
 ```tsx
-<MessageScroller selectable initialScroll="end" style={{ height: 200 }}>
+<MessageScroller selectable defaultScrollPosition="end" style={{ height: 200 }}>
   <MessageScrollerViewport each={excerpt} keyExtractor={(turn) => String(turn.id)}>
     {(item) => <MessageScrollerItem>{turnRow(item)}</MessageScrollerItem>}
   </MessageScrollerViewport>
@@ -213,31 +208,34 @@ const loadOlder = () => {
 ### Commands
 
 ```tsx
-<MessageScrollerProvider>
-  <View style={{ gap: 8 }}>
-    <MessageScroller style={{ height: 320 }}>
-      <MessageScrollerViewport each={turns()} keyExtractor={(turn) => String(turn.id)}>
-        {(item) => <MessageScrollerItem>{item().content}</MessageScrollerItem>}
-      </MessageScrollerViewport>
-    </MessageScroller>
-    <CommandBar />
-  </View>
-</MessageScrollerProvider>;
+function Chat(props: { turns: readonly Turn[] }) {
+  // The scroller's ref: what a control outside the frame moves it with.
+  const scroller = signal<MessageScrollerRef | undefined>(undefined);
+  return (
+    <View style={{ gap: 8 }}>
+      <MessageScroller ref={(made) => scroller.set(made)} style={{ height: 320 }}>
+        <MessageScrollerViewport each={props.turns} keyExtractor={(turn) => String(turn.id)}>
+          {(item) => <MessageScrollerItem>{item().content}</MessageScrollerItem>}
+        </MessageScrollerViewport>
+      </MessageScroller>
+      <CommandBar scroller={scroller} />
+    </View>
+  );
+}
 
-function CommandBar() {
-  const { scrollToMessage, scrollToStart, scrollToEnd } = useMessageScroller();
+function CommandBar(props: { scroller: () => MessageScrollerRef | undefined }) {
   return (
     <View style={{ flexDirection: "row", gap: 8 }}>
-      <Button variant="secondary" onPress={() => scrollToStart()}>
+      <Button variant="secondary" onPress={() => props.scroller()?.scrollToStart()}>
         Oldest
       </Button>
       <Button
         variant="secondary"
-        onPress={() => scrollToMessage("3", { align: "center", animated: true })}
+        onPress={() => props.scroller()?.scrollToMessage("3", { align: "center" })}
       >
         Turn 3
       </Button>
-      <Button variant="secondary" onPress={() => scrollToEnd()}>
+      <Button variant="secondary" onPress={() => props.scroller()?.scrollToEnd()}>
         Newest
       </Button>
     </View>
@@ -249,59 +247,77 @@ function CommandBar() {
 
 `MessageScrollerViewport` takes a [`List`](https://nsh.dev/elements/list)'s props (`estimatedItemSize`, `onViewableItemsChange`, `scrollbar`, …) less the state the scroller keeps (`inverted`, `initialScrollIndex`, `initialScrollAtEnd`, `maintainVisibleContentPosition`, …). `MessageScrollerButton` takes this library's [`Button`](https://nsh.dev/elements/button) props, `variant` `secondary` and `size` `sm` unless set. An empty conversation keeps its height while the greeting sits inside the frame, so the composer under it does not jump when the first turn arrives.
 
+One root: a scroller is the frame, its viewport and its buttons. A viewport's `ref` is the `List` that holds the turns; a control beside the scroller takes the scroller's own commands through `ref` (`MessageScrollerRef`: `scrollToMessage`, `scrollToStart`, `scrollToEnd`, `atStart`, `atEnd`). There is no provider to wrap and no hook to call.
+
 | Part                      | Props                                                                                              | Description                                                       |
 | ------------------------- | -------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `MessageScroller`         | `initialScroll`                                                                                    | Renders `View`: a column that fills its parent and clips          |
+| `MessageScroller`         | `defaultScrollPosition`, `autoScroll`, `scrollPreviousItemPeek`, `ref`                             | Renders `View`: a column that fills its parent and clips          |
 | `MessageScrollerViewport` | `each`, `children`, `keyExtractor`, `alignment`, `onLoadMoreAtStart`, `keyboardDismissMode`, `ref` | Renders `List`; `ref` is a `ListRef`                              |
-| `MessageScrollerItem`     |                                                                                                    | Renders `View`: the box one turn sits in                          |
+| `MessageScrollerItem`     | `messageId`                                                                                        | Renders `View`: the box one turn sits in                          |
 | `MessageScrollerButton`   | `direction`, `variant`, `size`, `indicator`                                                        | Renders `Button`, floating 16 points from the edge it points past |
 
 ### MessageScroller
 
 <!-- api:MessageScroller -->
 
-| Prop            | Type               | Default |
-| --------------- | ------------------ | ------- |
-| `initialScroll` | `"start" \| "end"` | `"end"` |
+| Prop                     | Type                                     | Default |
+| ------------------------ | ---------------------------------------- | ------- |
+| `defaultScrollPosition`  | `"start" \| "end"`                       | `"end"` |
+| `autoScroll`             | `boolean`                                | `true`  |
+| `scrollPreviousItemPeek` | `number`                                 | `0`     |
+| `ref`                    | `(scroller: MessageScrollerRef) => void` |         |
 
 <!-- /api -->
 
-`selectable` goes on the frame, not on each row: a drag is then one selection over the rows that are mounted. `initialScroll="start"` opens at the oldest turn and stays there until a button sends it, while `end` opens on the newest and follows.
+`selectable` is the frame's own `View` prop, not a scroller prop: set it there and a drag is one selection over the rows that are mounted, not one per bubble. `defaultScrollPosition="start"` opens at the oldest turn and stays there until a button sends it, while `end` opens on the newest and follows; `autoScroll={false}` stops it following altogether, and `scrollToEnd` still moves it.
 
-### MessageScrollerProvider
+### MessageScrollerRef
 
-<!-- api:MessageScrollerProvider -->
+`ref` is called once with the scroller's commands and edges — what a control beside the frame moves it with. It stays the same object for the scroller's life, so hold it in a signal and read it where it is used.
 
-| Prop       | Type                    | Default |
-| ---------- | ----------------------- | ------- |
-| `children` | `ViewProps["children"]` |         |
+| Member                                 | Returns   | Description                                                                                                                                                 |
+| -------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scrollToMessage(messageId, options?)` | `boolean` | Scrolls the row `MessageScrollerItem` names (or, without one, the row whose key is that id). `false` when no row has it yet; the jump happens when one does |
+| `scrollToStart(options?)`              | `void`    | Scrolls to the oldest turn                                                                                                                                  |
+| `scrollToEnd(options?)`                | `void`    | Scrolls to the newest turn, and follows what comes after                                                                                                    |
+| `atStart` / `atEnd`                    | `boolean` | Whether the viewport rests at that edge (live when read in a binding)                                                                                       |
 
-<!-- /api -->
-
-Under a provider, `useMessageScroller()` returns the commands and `atStart` / `atEnd` (read those in a binding); `scrollToMessage` finds the row by its key, and with no matching row does nothing. `scrollToMessage`, `scrollToStart` and `scrollToEnd` take `{ align = "start", animated = true }`. One provider holds one scroller; without one, the hook reads the `MessageScroller` it is inside.
+`options` is `{ align = "start", animated = true }`: `align` puts the target's top, center or bottom at the viewport's, and `scrollPreviousItemPeek` on the frame keeps that many points of the turn above it in view.
 
 ### MessageScrollerViewport
 
 <!-- api:MessageScrollerViewport -->
 
-| Prop                  | Type                                                  | Default         |
-| --------------------- | ----------------------------------------------------- | --------------- |
-| `each`                | `readonly T[]`                                        |                 |
-| `children`            | `(item: () => T, index: () => number) => JSX.Element` |                 |
-| `onScroll`            | `(e: ScrollEvent) => void`                            |                 |
-| `style`               | `StyleProp<ViewStyle>`                                |                 |
-| `ref`                 | `(node: ListRef) => void`                             |                 |
-| `keyboardDismissMode` | `KeyboardDismissMode`                                 | `"interactive"` |
+| Prop                      | Type                                                  | Default         |
+| ------------------------- | ----------------------------------------------------- | --------------- |
+| `each`                    | `readonly T[]`                                        |                 |
+| `children`                | `(item: () => T, index: () => number) => JSX.Element` |                 |
+| `onScroll`                | `(e: ScrollEvent) => void`                            |                 |
+| `keyboardDismissMode`     | `KeyboardDismissMode`                                 | `"interactive"` |
+| `accessibilityLiveRegion` | `"none" \| "polite" \| "assertive"`                   | `"polite"`      |
+| `ref`                     | `(view: ListRef) => void`                             |                 |
 
 <!-- /api -->
 
 A drag on the turns puts the composer's keyboard away: `interactive` (the default; `nsh`'s own is `none`) brings it back as the drag is undone, `on-drag` puts it away for good, and `none` leaves it.
 
-`keyExtractor` names a row — its cell and size stay with the turn — and it is the name `scrollToMessage` looks for; it falls back to the turn's `key`, then `id`, then its index.
+`keyExtractor` names a row — its cell and size stay with the turn. `MessageScrollerItem` names the same turn to `scrollToMessage` with `messageId`: a turn can be found by what it says it is, not only by how its key is spelled, and the row says so from where it is drawn. Without one, the row's key is its id — and `scrollToMessage` falls back to the turn's `key`, then `id`, then its index.
 
 `onLoadMoreAtStart` asks for an older page near the first row; guard it with a signal, since it can fire again while a page is in flight. It fires on the frame's start side, the top, and the rows on screen keep their place as a page is prepended. `alignment="bottom"` pins a short conversation to the bottom of the frame.
 
-The turns sit 32 points apart; `MessageScrollerItem` is the box one sits in, sized by what is in it.
+The turns sit 32 points apart; `MessageScrollerItem` is the box one sits in, sized by what is in it, and the id a jump names it by.
+
+### MessageScrollerItem
+
+<!-- api:MessageScrollerItem -->
+
+| Prop        | Type                       | Default |
+| ----------- | -------------------------- | ------- |
+| `messageId` | `string \| (() => string)` |         |
+
+<!-- /api -->
+
+A cell is reused for another turn, so read it as a function (`() => item().id`): the row then answers with the turn it holds now, not the one it was made for.
 
 ### MessageScrollerButton
 
@@ -312,7 +328,7 @@ The turns sit 32 points apart; `MessageScrollerItem` is the box one sits in, siz
 | `variant`   | `"default" \| "secondary" \| "outline" \| "ghost" \| "destructive"` | `"secondary"` |
 | `size`      | `"sm" \| "default" \| "lg"`                                         | `"sm"`        |
 | `direction` | `"start" \| "end"`                                                  | `"end"`       |
-| `children`  | `ButtonProps["children"]`                                           |               |
+| `children`  | `ButtonProps["children"]`                                           | `undefined`   |
 | `indicator` | `JSX.Element`                                                       |               |
 
 <!-- /api -->

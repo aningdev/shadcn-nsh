@@ -178,6 +178,8 @@ import type {
   AvatarProps,
   BadgeProps,
   BreadcrumbLinkProps,
+  BubbleButtonProps,
+  BubbleLinkProps,
   ButtonProps,
   CalendarProps,
   CarouselContentProps,
@@ -256,7 +258,9 @@ import type {
   TimeFieldProps,
   TitleBarProps,
   ToastProps,
+  TraceButtonProps,
   TraceCollapsibleContentProps,
+  TraceLinkProps,
   ToggleGroupProps,
   ToggleProps,
   ToolbarGroupProps,
@@ -334,6 +338,23 @@ type _roundButton = Assert<
 >;
 /** `BreadcrumbLinkProps` — `nsh/base`'s Link is the step; `children` is the step's own name. */
 type _breadcrumbLink = Assert<KeepsBase<BaseLinkProps, BreadcrumbLinkProps, "children">>;
+/** `BubbleButtonProps` — a turn's own words are the button's content, and its label says what the
+ * press does rather than repeating them. */
+type _bubbleButton = Assert<
+  KeepsBase<
+    BaseButtonProps,
+    Omit<BubbleButtonProps, "accessibilityLabel"> & Pick<BaseButtonProps, "accessibilityLabel">,
+    "children" | "role"
+  >
+>;
+/** `BubbleLinkProps` — as a `BubbleButton`'s, on a link. */
+type _bubbleLink = Assert<
+  KeepsBase<
+    BaseLinkProps,
+    Omit<BubbleLinkProps, "accessibilityLabel"> & Pick<BaseLinkProps, "accessibilityLabel">,
+    "children"
+  >
+>;
 /** `CalendarProps`. */
 type _calendar = Assert<KeepsBase<BaseCalendarProps, CalendarProps, "onChange" | "onChangeStart">>;
 /** `CarouselProps`. */
@@ -705,9 +726,31 @@ type _toolbarSeparator = Assert<KeepsBase<BaseToolbarSeparatorProps, ToolbarSepa
 type _tooltipContent = Assert<
   KeepsBase<BaseTooltipProps, TooltipContentProps, "placement" | "offset" | "margin">
 >;
-/** `TraceCollapsibleContentProps` — the root holds the open state; children are the content. */
+/** `TraceButtonProps` — the step's parts are its content, and its label says what the press does
+ * rather than repeating the step. */
+type _traceButton = Assert<
+  KeepsBase<
+    BaseButtonProps,
+    Omit<TraceButtonProps, "accessibilityLabel"> & Pick<BaseButtonProps, "accessibilityLabel">,
+    "children" | "role"
+  >
+>;
+/** `TraceLinkProps` — as a `TraceButton`'s, on a link. */
+type _traceLink = Assert<
+  KeepsBase<
+    BaseLinkProps,
+    Omit<TraceLinkProps, "accessibilityLabel"> & Pick<BaseLinkProps, "accessibilityLabel">,
+    "children"
+  >
+>;
+/** `TraceCollapsibleContentProps` — the root holds the open state (and whether it reveals), the
+ * parts fill what the panel shows: its children. */
 type _traceCollapsibleContent = Assert<
-  KeepsBase<BaseCollapsibleProps, TraceCollapsibleContentProps, "open" | "content" | "children">
+  KeepsBase<
+    BaseCollapsibleProps,
+    TraceCollapsibleContentProps,
+    "open" | "content" | "children" | "reveal" | "revealSpring"
+  >
 >;
 /** `TreeProps`. */
 type _tree = Assert<

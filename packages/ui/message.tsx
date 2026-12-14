@@ -2,16 +2,17 @@
 // under it.
 
 import type { JSX, TextStyle, ViewProps, ViewStyle } from "nsh";
-import { context, platform, split, token, View } from "nsh";
+import { platform, signal, split, token, View } from "nsh";
 
 import { colors, font } from "../theme";
 import { Avatar, type AvatarProps } from "./avatar";
+import type { BubbleVariant } from "./bubble";
 import { joinClass, lookClasses } from "./lib/look";
+import { MessageContext, type MessageAlign, type MessageState } from "./lib/message";
 import { density } from "./lib/sizes";
 import { AsText } from "./lib/utils";
 
-/** Which side of the conversation a message sits on: `start` (what came in), `end` (what you send). */
-export type MessageAlign = "start" | "end";
+export type { MessageAlign };
 
 /** A group of messages from one sender. Every `nsh` view prop passes through. */
 export type MessageGroupProps = ViewProps;
@@ -54,6 +55,14 @@ export type MessageFooterProps = Omit<ViewProps, "children"> & {
   children?: string | JSX.Element;
 };
 
+/** What a turn can do, under it. Every `nsh` view prop passes through. */
+export type MessageActionsProps = Omit<ViewProps, "children"> & {
+  /** Default: the message's side. Which side the row sits on. */
+  align?: MessageAlign;
+  /** The actions: `IconButton`s, `Toggle`s, a menu. */
+  children?: JSX.Element;
+};
+
 /**
  * One message of a conversation, after shadcn/ui's: the row that holds an avatar, who sent it,
  * the turn, and what is under it. What the turn looks like is `Bubble`'s; this owns the layout.
@@ -62,8 +71,12 @@ export type MessageFooterProps = Omit<ViewProps, "children"> & {
 export function Message(props: MessageProps) {
   const align = () => props.align ?? "start";
   const [, rest] = split(props, ["align", "children", "class", "classList", "style"]);
+  // What the turn in this message is filled with, as the `Bubble` itself reports it, and how much
+  // room the footer takes under it: the avatar lines up with the turn, not with the footer.
+  const turn = signal<BubbleVariant | null>(null);
+  const footer = signal(0);
   return (
-    <MessageContext.Provider value={align}>
+    <MessageContext.Provider value={{ align, turn, footer }}>
       <View
         {...rest}
         class={props.class}
@@ -91,8 +104,17 @@ export function MessageGroup(props: MessageGroupProps) {
   );
 }
 
-/** The sender's avatar, at the bottom of the row. Compose the conversation itself in `Bubble`. */
+/** The sender's avatar, at the turn's bottom — level with the turn even when a footer sits under
+ * it. Compose the conversation itself in `Bubble`. */
 export function MessageAvatar(props: MessageAvatarProps) {
+  // What the footer takes under the turn, and the gap over it: the avatar hangs level with the
+  // turn, not with the bottom of the pane it sits in. A margin, not a transform, so the box the row
+  // lays out is where the round mark is drawn.
+  const message = MessageContext();
+  const lift = (): ViewStyle => {
+    const room = message?.footer() ?? 0;
+    return room > 0 ? { marginBottom: room + contentGap } : {};
+  };
   // Read once, where the avatar is drawn: with children the slot is a view around them and the
   // avatar's own props go unused — so a mark never also draws initials.
   const kids = props.children;
@@ -121,7 +143,7 @@ export function MessageAvatar(props: MessageAvatarProps) {
         classList={props.classList}
         // Avatar takes `null` to clear the label; a view takes a string or nothing.
         accessibilityLabel={props.accessibilityLabel ?? undefined}
-        style={[slot().rest, props.style ?? null]}
+        style={[slot().rest, lift(), props.style ?? null]}
       >
         {kids}
       </View>
@@ -134,14 +156,14 @@ export function MessageAvatar(props: MessageAvatarProps) {
       {...rest}
       class={joinClass(box().class, props.class)}
       classList={props.classList}
-      style={[box().rest, props.style ?? null]}
+      style={[box().rest, lift(), props.style ?? null]}
     />
   );
 }
 
 /** The column a message holds: its header, its turn and its footer, on the message's side. */
 export function MessageContent(props: MessageContentProps) {
-  const align = (): MessageAlign => MessageContext()?.() ?? "start";
+  const align = (): MessageAlign => MessageContext()?.align() ?? "start";
   const [, rest] = split(props, ["children", "class", "classList", "style"]);
   return (
     <View
@@ -157,6 +179,7 @@ export function MessageContent(props: MessageContentProps) {
 
 /** Who sent the message, above the turn, at the start of the row. */
 export function MessageHeader(props: MessageHeaderProps) {
+  const message = MessageContext();
   const [, rest] = split(props, ["children", "class", "classList", "style"]);
   const text = () => lookClasses(messageLook.headerText);
   return (
@@ -165,7 +188,7 @@ export function MessageHeader(props: MessageHeaderProps) {
       class={props.class}
       classList={props.classList}
       // Who sent it and when: metadata, out of the turn's selection.
-      style={[messageLook.header, messageLook.chrome, props.style ?? null]}
+      style={[messageLook.header(framed(message)), messageLook.chrome, props.style ?? null]}
     >
       <AsText class={text().class} style={text().rest}>
         {props.children}
@@ -175,9 +198,12 @@ export function MessageHeader(props: MessageHeaderProps) {
 }
 
 /** What is under the turn: a delivery status, actions, an error and a retry. A string child is a
- * line in the look's type; anything else is drawn as given. */
+ * line in the look's type; anything else — a `MessageActions` row — is drawn as given. It reports
+ * its height to the `Message`, whose avatar lines up with the turn above it rather than with this,
+ * and each row inside it keeps its own room from the turn's edge. */
 export function MessageFooter(props: MessageFooterProps) {
-  const align = (): MessageAlign => MessageContext()?.() ?? "start";
+  const message = MessageContext();
+  const align = (): MessageAlign => message?.align() ?? "start";
   const [, rest] = split(props, ["children", "class", "classList", "style"]);
   const text = () => lookClasses(messageLook.footerText);
   return (
@@ -186,13 +212,48 @@ export function MessageFooter(props: MessageFooterProps) {
       class={props.class}
       classList={props.classList}
       // A delivery status or a row of actions: chrome, out of the turn's selection.
-      style={[messageLook.footer(align()), messageLook.chrome, props.style ?? null]}
+      style={[
+        messageLook.footer(align(), framed(message)),
+        messageLook.chrome,
+        props.style ?? null,
+      ]}
+      onLayout={(event) => {
+        message?.footer.set(event.bounds.size.height);
+        props.onLayout?.(event);
+      }}
     >
       <AsText class={text().class} style={text().rest}>
         {props.children}
       </AsText>
     </View>
   );
+}
+
+/** What a turn can do, under it, on the message's side: copy, rate, retry, a menu. Put it inside
+ * `MessageFooter`, so the avatar still lines up with the turn: a row of `IconButton`s or `Toggle`s,
+ * its buttons' own room putting their glyphs where the turn's text starts — so nothing has to be
+ * nudged with a negative margin. */
+export function MessageActions(props: MessageActionsProps) {
+  const message = MessageContext();
+  const align = () => props.align ?? message?.align() ?? "start";
+  const [, rest] = split(props, ["align", "children", "class", "classList", "style"]);
+  return (
+    <View
+      {...rest}
+      class={props.class}
+      classList={props.classList}
+      // Actions on a turn: chrome, out of its selection.
+      style={[messageLook.actions(align()), messageLook.chrome, props.style ?? null]}
+    >
+      {props.children}
+    </View>
+  );
+}
+
+/** Whether the turn in this message has a frame: a `ghost` turn has none, so the header and footer
+ * sit on the page rather than 12 points in from nothing. */
+function framed(message: MessageState | null): boolean {
+  return (message?.turn() ?? "default") !== "ghost";
 }
 
 // Private helpers & looks
@@ -223,14 +284,24 @@ const gap = 8;
 const noteInset = 12;
 const noteGap = 6;
 
-/** A header or a footer: one line of words, at the start of the row or on the message's side. */
-const noteRow = (align: MessageAlign): ViewStyle => ({
+/** The space between a message's parts, and between the rows of its footer (a note and the actions
+ * under it). */
+const contentGap = 10;
+const footerGap = 2;
+
+/** The room a button keeps around its glyph: the pull a row of actions takes, so the glyphs stand
+ * where the turn's text starts. */
+const glyphRoom = 8;
+
+/** A header: one line of words, at the start of the row. A `ghost` turn has no frame, so a note
+ * over it sits on the page, flush with the text. */
+const noteRow = (align: MessageAlign, framed: boolean): ViewStyle => ({
   flexDirection: "row",
   alignItems: "center",
   alignSelf: "stretch",
   justifyContent: align === "end" ? "flex-end" : "flex-start",
   gap: noteGap,
-  paddingHorizontal: noteInset,
+  paddingHorizontal: framed ? noteInset : 0,
   minWidth: 0,
 });
 
@@ -240,9 +311,6 @@ const noteType = (): TextStyle => ({
   fontWeight: font.weight("label"),
   color: colors.mutedForeground,
 });
-
-/** What a `MessageContent` and a `MessageFooter` under a `Message` wear: the side. */
-const MessageContext = context<(() => MessageAlign) | null>(null);
 
 /** A message's parts as the styles they wear: spread each one onto the part that matches its name. */
 interface MessageLook {
@@ -261,13 +329,17 @@ interface MessageLook {
    * message's side. */
   content(align: MessageAlign): ViewStyle;
   /** Who sent it (`MessageHeader`): small and medium in the muted ink, 12 points in from the turn's
-   * edge, always at the start of the row. */
-  readonly header: ViewStyle;
+   * edge (none of it over a `ghost` turn, which has no frame), always at the start of the row. */
+  header(framed: boolean): ViewStyle;
   /** Its type. */
   readonly headerText: TextStyle;
-  /** What is under the turn (`MessageFooter`): a row 12 points in from its edge, small and medium
-   * in the muted ink, on the message's side. */
-  footer(align: MessageAlign): ViewStyle;
+  /** What is under the turn (`MessageFooter`): a column 2 points apart on the message's side, a
+   * note and the actions under it, each row 12 points in from the turn's edge (none of it over a
+   * `ghost` turn, which has no frame). */
+  footer(align: MessageAlign, framed: boolean): ViewStyle;
+  /** What a turn can do (`MessageActions`): a row on the message's side, pulled back by a button's
+   * own room so its glyphs stand where the turn's text starts. */
+  actions(align: MessageAlign): ViewStyle;
   /** Metadata around a turn — who sent it, when, and what became of it — stays out of the turn's
    * selection: a copy of a message is the message, not its time stamp. */
   readonly chrome: ViewStyle;
@@ -307,18 +379,33 @@ const messageLook: MessageLook = {
   content: (align: MessageAlign): ViewStyle => ({
     flexDirection: "column",
     alignItems: align === "end" ? "flex-end" : "flex-start",
-    gap: 10,
+    gap: contentGap,
     flexGrow: 1,
     flexShrink: 1,
     minWidth: 0,
   }),
-  get header(): ViewStyle {
-    return noteRow("start");
-  },
+  header: (framed: boolean): ViewStyle => noteRow("start", framed),
   get headerText(): TextStyle {
     return noteType();
   },
-  footer: (align: MessageAlign): ViewStyle => noteRow(align),
+  footer: (align: MessageAlign, framed: boolean): ViewStyle => ({
+    flexDirection: "column",
+    alignItems: align === "end" ? "flex-end" : "flex-start",
+    alignSelf: "stretch",
+    gap: footerGap,
+    paddingHorizontal: framed ? noteInset : 0,
+    minWidth: 0,
+  }),
+  actions: (align: MessageAlign): ViewStyle => ({
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "stretch",
+    justifyContent: align === "end" ? "flex-end" : "flex-start",
+    gap: 2,
+    // The buttons' glyphs, not their boxes, stand where the turn's text does.
+    marginHorizontal: -glyphRoom,
+    minWidth: 0,
+  }),
   get footerText(): TextStyle {
     return noteType();
   },

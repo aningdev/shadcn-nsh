@@ -159,7 +159,7 @@ BubbleGroup
 ```tsx
 <Bubble variant="muted">
   <BubbleContent>Bold. Fine, I'll add some tests.</BubbleContent>
-  <BubbleReactions role="image" accessibilityLabel="Reactions: eyes, rocket, and 2 more">
+  <BubbleReactions accessibilityLabel="Reactions: eyes, rocket, and 2 more">
     👀 🚀 +2
   </BubbleReactions>
 </Bubble>
@@ -169,27 +169,28 @@ BubbleGroup
 
 ```tsx
 <Bubble variant="muted" align="end">
-  <BubbleContent onPress={() => reply("I forgot my password")}>I forgot my password</BubbleContent>
+  <BubbleButton
+    accessibilityLabel="Reply: I forgot my password"
+    onPress={() => reply("I forgot my password")}
+  >
+    I forgot my password
+  </BubbleButton>
 </Bubble>
 ```
+
+A quick reply that opens something is a `BubbleLink` with an `href` instead.
 
 ### A tail
 
 ```tsx
-import { shape } from "@shadcn-nsh/theme";
-
 <Bubble variant="muted">
-  <BubbleContent style={{ borderBottomStartRadius: shape.control / 2 }}>
-    Where does the tail go?
-  </BubbleContent>
-</Bubble>;
+  <BubbleContent tail>Where does the tail go?</BubbleContent>
+</Bubble>
 ```
 
 ```tsx
 <Bubble variant="default" align="end">
-  <BubbleContent style={{ borderBottomEndRadius: shape.control / 2 }}>
-    On the sender's side, the corner that points at them.
-  </BubbleContent>
+  <BubbleContent tail>On the sender's side, the corner that points at them.</BubbleContent>
 </Bubble>
 ```
 
@@ -203,9 +204,7 @@ import { shape } from "@shadcn-nsh/theme";
     </Bubble>
     <Bubble variant="muted">
       <BubbleContent>A second incoming turn.</BubbleContent>
-      <BubbleReactions role="image" accessibilityLabel="Reaction: thumbs up">
-        👍
-      </BubbleReactions>
+      <BubbleReactions accessibilityLabel="Reaction: thumbs up">👍</BubbleReactions>
     </Bubble>
   </BubbleGroup>
   <Bubble variant="default" align="end">
@@ -218,13 +217,15 @@ import { shape } from "@shadcn-nsh/theme";
 
 Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `BubbleGroup`, `Bubble`, `BubbleContent` and `BubbleReactions`, and every prop of [`nsh` Text](https://nsh.dev/elements/text) on `BubbleText`. Style props go over the look's.
 
-| Part              | Props              | Description                                                                                                |
-| ----------------- | ------------------ | ---------------------------------------------------------------------------------------------------------- |
-| `BubbleGroup`     | —                  | Consecutive bubbles from one sender, 8 points apart.                                                       |
-| `Bubble`          | `variant`, `align` | One turn's frame, as wide as what it holds up to 80% of its column.                                        |
-| `BubbleContent`   | `children`         | The frame and the turn, a string drawn as `BubbleText`.                                                    |
-| `BubbleText`      | —                  | A paragraph in the turn's type and the variant's ink.                                                      |
-| `BubbleReactions` | `side`, `align`    | The pill hung three quarters of its height off the bubble's edge; the bubble keeps that room on that side. |
+| Part              | Props                                            | Description                                                                                                |
+| ----------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `BubbleGroup`     | —                                                | Consecutive bubbles from one sender, 8 points apart.                                                       |
+| `Bubble`          | `variant`, `align`                               | One turn's frame, as wide as what it holds up to 80% of its column.                                        |
+| `BubbleContent`   | `children`, `selectable`, `tail`                 | The frame and the turn, a string drawn as `BubbleText`.                                                    |
+| `BubbleButton`    | `children`, `accessibilityLabel`, `tail`         | The frame and the turn, a button: a quick reply.                                                           |
+| `BubbleLink`      | `children`, `accessibilityLabel`, `tail`, `href` | The frame and the turn, a link.                                                                            |
+| `BubbleText`      | —                                                | A paragraph in the turn's type and the variant's ink.                                                      |
+| `BubbleReactions` | `side`, `align`                                  | The pill hung three quarters of its height off the bubble's edge; the bubble keeps that room on that side. |
 
 ### Bubble
 
@@ -247,10 +248,15 @@ Every prop of [`nsh` View](https://nsh.dev/elements/view) passes through on `Bub
 | ------------ | ----------------------- | ------- |
 | `children`   | `string \| JSX.Element` |         |
 | `selectable` | `boolean`               | `true`  |
+| `tail`       | `boolean`               | `false` |
 
 <!-- /api -->
 
-A turn is one selection — its paragraphs and links together, in the primary's tint — while the reactions hung off it and a code block's copy button stay out. `selectable={false}` leaves the turn to the platform, as a bubble that is itself pressable needs: its drag is the press. `onPress` makes the frame itself the press, for a quick reply, with the hand over it on a desktop; there is no `asChild` to render the turn as a link.
+A turn is one selection — its paragraphs and links together, in the primary's tint — while the reactions hung off it and a code block's copy button stay out. `selectable={false}` leaves the turn to the platform, as a bubble that is itself pressable needs: its drag is the press. There is no `onPress` on a `BubbleContent` and no `asChild`: a turn that acts is a `BubbleButton`, and one that goes somewhere a `BubbleLink`, each with the frame and the ink of the variant it is given and an `accessibilityLabel` saying what the press does — the turn's text says what it is.
+
+### BubbleButton
+
+### BubbleLink
 
 ### BubbleText
 
@@ -260,13 +266,14 @@ NSH has no text inheritance, so content that is not a single string — a list o
 
 <!-- api:BubbleReactions -->
 
-| Prop    | Type                | Default    |
-| ------- | ------------------- | ---------- |
-| `side`  | `"top" \| "bottom"` | `"bottom"` |
-| `align` | `"start" \| "end"`  | `"end"`    |
+| Prop                 | Type                | Default    |
+| -------------------- | ------------------- | ---------- |
+| `side`               | `"top" \| "bottom"` | `"bottom"` |
+| `align`              | `"start" \| "end"`  | `"end"`    |
+| `accessibilityLabel` | `string`            |            |
 
 <!-- /api -->
 
-`side` picks the edge the row hangs off and `align` how far in from the bubble's end it sits. The bubble keeps the room the row hangs out, so the next turn never covers it. Name the row for screen readers: NSH reads each glyph without context otherwise.
+`side` picks the edge the row hangs off and `align` how far in from the bubble's end it sits. The bubble keeps the room the row hangs out, so the next turn never covers it. Name the row for screen readers: NSH reads each glyph without context otherwise. The part is a group, and a glyph in it that acts is a `BubbleReactions` child of the app's own — the row itself takes no role.
 
-The sender's corner can be squared with a `style` on `BubbleContent`, using the logical corners (`borderBottomEndRadius` for what you send, `borderBottomStartRadius` for what came in) so it follows the reading direction.
+`tail` squares the corner the sender points at — the bottom one, on `align`'s side — so a run of bubbles from one sender reads as one shape. It is a prop rather than a `style`: the corner is the look's, not the app's.

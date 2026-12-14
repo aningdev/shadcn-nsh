@@ -1,10 +1,18 @@
 import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
 // A bubble: the framed surface of one turn of a conversation, and the row of reactions that
 // hangs off its edge.
-import { context, effect, platform, signal, split, Text, token, View } from "nsh";
+import { context, effect, signal, split, Text, token, View } from "nsh";
+import {
+  Button as BaseButton,
+  type ButtonProps as BaseButtonProps,
+  Link as BaseLink,
+  type LinkProps as BaseLinkProps,
+} from "nsh/base";
 
-import { CAPSULE_RADIUS, colors, rounded, tints, shape, stroke } from "../theme";
+import { CAPSULE_RADIUS, colors, feedback, rounded, tints, shape, stroke } from "../theme";
+import { disabledStyle, pressedClass } from "./lib/feedback";
 import { joinClass, lookClasses, selectionClass } from "./lib/look";
+import { MessageContext } from "./lib/message";
 import { density } from "./lib/sizes";
 import { AsText } from "./lib/utils";
 
@@ -55,16 +63,40 @@ export type BubbleContentProps = Omit<ViewProps, "children"> & {
   /** The turn: a sentence, a paragraph, a quoted reply, or a rich block of your own. */
   children?: string | JSX.Element;
   /** The turn's text is selected and copied as one (default `true`), in the primary's tint; `false`
-   * leaves it to the platform (a bubble that is itself pressable, whose drag is the press).
+   * leaves it to the platform.
    * @default true
    */
   selectable?: boolean;
+  /** Default `false`. Squares the corner the sender points at (the bottom one, on `align`'s side),
+   * so a run of bubbles from one sender reads as one shape.
+   * @default false
+   */
+  tail?: boolean;
 };
+
+/** What a bubble that acts says about itself. */
+type BubbleActProps = {
+  /** The turn: a sentence, a quick reply, a command. A string is drawn as a `BubbleText`. */
+  children?: string | JSX.Element;
+  /** What pressing it does, in the app's words: the turn's text says what it is, not what the press
+   * does. */
+  accessibilityLabel: string;
+  /** Default `false`. Squares the corner the sender points at, as on a `BubbleContent`. */
+  tail?: boolean;
+};
+
+/** A bubble that runs something when pressed. Every `nsh` button prop passes through. */
+export type BubbleButtonProps = Omit<BaseButtonProps, "children" | "role" | "accessibilityLabel"> &
+  BubbleActProps;
+
+/** A bubble that goes somewhere when pressed. Every `nsh` link prop passes through. */
+export type BubbleLinkProps = Omit<BaseLinkProps, "children" | "accessibilityLabel"> &
+  BubbleActProps;
 
 /** A paragraph on a bubble, in the turn's type and the bubble variant's ink. */
 export type BubbleTextProps = TextProps;
 
-/** A bubble's reactions. */
+/** A bubble's reactions: emoji, a count, or a quick-reply button. */
 export type BubbleReactionsProps = ViewProps & {
   /** Default `bottom`: the row hangs off the bubble's lower edge. `top` hangs it off the upper one.
    * @default "bottom"
@@ -74,12 +106,16 @@ export type BubbleReactionsProps = ViewProps & {
    * @default "end"
    */
   align?: BubbleAlign;
+  /** What the row says, in the app's words (`"Reactions: thumbs up, surprised"`): the glyphs are read
+   * one by one, and mean nothing without it. */
+  accessibilityLabel: string;
 };
 
 /**
  * A bubble, after shadcn/ui's: the framed surface of one turn, as wide as what it holds and at
- * most 80% of its column, on the sender's side. It holds a `BubbleContent` and, hanging off its
- * edge, a `BubbleReactions`. Avatars, names, times and actions belong to `Message`, not here.
+ * most 80% of its column, on the sender's side. It holds a `BubbleContent` — or a `BubbleButton`,
+ * a `BubbleLink` where the turn acts — and, hanging off its edge, a `BubbleReactions`. Avatars,
+ * names, times and actions belong to `Message`, not here.
  */
 export function Bubble(props: BubbleProps) {
   const variant = () => props.variant ?? "default";
@@ -91,8 +127,12 @@ export function Bubble(props: BubbleProps) {
     hung[side].update((n) => n + 1);
     return () => hung[side].update((n) => n - 1);
   };
+  // The `Message` around the bubble places its header and footer by the turn's fill: over a `ghost`
+  // turn they sit on the page, with no frame to inset from.
+  const message = MessageContext();
+  effect(() => message?.turn.set(variant()));
   return (
-    <BubbleContext.Provider value={{ variant, hang }}>
+    <BubbleContext.Provider value={{ variant, align, hang }}>
       <View
         {...rest}
         class={props.class}
@@ -126,36 +166,112 @@ export function BubbleGroup(props: BubbleGroupProps) {
 }
 
 /**
- * The frame of a bubble. A string child is drawn as a `BubbleText`; anything else as given. Give it
- * `onPress` to make it act (a quick reply, a command): the hand is over it. shadcn/ui's `asChild`,
- * which renders the content as a link or a button, has no equivalent here; the frame itself takes
- * the press.
+ * The frame of a bubble. A string child is drawn as a `BubbleText`; anything else as given. A frame
+ * does not act: a turn that runs something is a `BubbleButton`, one that goes somewhere a
+ * `BubbleLink` — shadcn/ui's `asChild`, as parts. `tail` squares the corner the sender points at.
  */
 export function BubbleContent(props: BubbleContentProps) {
-  const variant = (): BubbleVariant => BubbleContext()?.variant() ?? "default";
-  const [, rest] = split(props, ["selectable", "children", "class", "classList", "style"]);
-  const frame = () => lookClasses(bubbleLook.content(variant()));
+  const [, rest] = split(props, ["selectable", "tail", "children", "class", "classList", "style"]);
+  const frame = () =>
+    lookClasses(bubbleLook.content(bubbleVariant(), props.tail ?? false, bubbleAlign()));
   return (
     <View
       {...rest}
       selectable={props.selectable ?? true}
       class={joinClass(frame().class, joinClass(selectionClass, props.class))}
       classList={props.classList}
-      style={[
-        frame().rest,
-        props.onPress === undefined ? null : bubbleLook.pressable,
-        props.style ?? null,
-      ]}
+      style={[frame().rest, props.style ?? null]}
     >
-      {(() => {
-        // Read once, here where the bubble's words are drawn (`marker.tsx` reads in the same
-        // shape): a string is a `BubbleText`, which takes the variant from the `Bubble` around
-        // it, and anything else is drawn as given.
-        const kids = props.children;
-        return typeof kids === "string" ? <BubbleText>{kids}</BubbleText> : kids;
-      })()}
+      {turn(props.children)}
     </View>
   );
+}
+
+/**
+ * A bubble that runs something when pressed (a quick reply, a command): the frame, as a button —
+ * the hand over it, the keyboard's ring on it, Return and Space. Its name for screen readers is
+ * `accessibilityLabel`: the turn's text says what it is, not what the press does.
+ */
+export function BubbleButton(props: BubbleButtonProps) {
+  const [, rest] = split(props, [
+    "accessibilityLabel",
+    "tail",
+    "children",
+    "class",
+    "classList",
+    "style",
+    "hoverStyle",
+    "activeStyle",
+    "focusVisibleStyle",
+    "disabledStyle",
+  ]);
+  const frame = () =>
+    lookClasses(bubbleLook.content(bubbleVariant(), props.tail ?? false, bubbleAlign()));
+  return (
+    <BaseButton
+      {...rest}
+      accessibilityLabel={props.accessibilityLabel}
+      class={joinClass(frame().class, joinClass(bubbleLook.actClass, props.class))}
+      classList={props.classList}
+      style={[frame().rest, props.style ?? null]}
+      hoverStyle={props.hoverStyle}
+      activeStyle={props.activeStyle}
+      focusVisibleStyle={[bubbleLook.focusVisible, props.focusVisibleStyle ?? null]}
+      disabledStyle={[disabledStyle(), props.disabledStyle ?? null]}
+    >
+      {turn(props.children)}
+    </BaseButton>
+  );
+}
+
+/** A bubble that goes somewhere when pressed: a `BubbleButton` whose `href` opens a page of the app
+ * or a site. */
+export function BubbleLink(props: BubbleLinkProps) {
+  const [, rest] = split(props, [
+    "accessibilityLabel",
+    "tail",
+    "children",
+    "class",
+    "classList",
+    "style",
+    "hoverStyle",
+    "activeStyle",
+    "focusVisibleStyle",
+    "disabledStyle",
+  ]);
+  const frame = () =>
+    lookClasses(bubbleLook.content(bubbleVariant(), props.tail ?? false, bubbleAlign()));
+  return (
+    <BaseLink
+      {...rest}
+      accessibilityLabel={props.accessibilityLabel}
+      class={joinClass(frame().class, joinClass(bubbleLook.actClass, props.class))}
+      classList={props.classList}
+      style={[frame().rest, props.style ?? null]}
+      hoverStyle={props.hoverStyle}
+      activeStyle={props.activeStyle}
+      focusVisibleStyle={[bubbleLook.focusVisible, props.focusVisibleStyle ?? null]}
+      disabledStyle={[disabledStyle(), props.disabledStyle ?? null]}
+    >
+      {turn(props.children)}
+    </BaseLink>
+  );
+}
+
+/** The turn's content: a string is a `BubbleText`, which takes the variant from the `Bubble` around
+ * it; anything else is drawn as given. */
+function turn(children: string | JSX.Element | undefined): JSX.Element | undefined {
+  return typeof children === "string" ? <BubbleText>{children}</BubbleText> : children;
+}
+
+/** The bubble's variant, or the default when there is no `Bubble` around the part. */
+function bubbleVariant(): BubbleVariant {
+  return BubbleContext()?.variant() ?? "default";
+}
+
+/** The bubble's side, or `start` when there is no `Bubble` around the part. */
+function bubbleAlign(): BubbleAlign {
+  return BubbleContext()?.align() ?? "start";
 }
 
 /**
@@ -182,8 +298,9 @@ export function BubbleText(props: BubbleTextProps) {
 
 /**
  * The reactions on a bubble: emoji, a count, or a quick-reply button. They overlap the bubble's
- * edge, and the bubble keeps the room they hang out, so the next one does not cover them. Name the row for screen readers (`accessibilityLabel`, with
- * `role="image"` or `"group"`): NSH reads each glyph without context otherwise.
+ * edge, and the bubble keeps the room they hang out, so the next one does not cover them. The row
+ * is a group named by `accessibilityLabel` (`"Reactions: thumbs up, surprised"`): NSH reads each
+ * glyph on its own, and the glyphs alone do not say what they are.
  */
 export function BubbleReactions(props: BubbleReactionsProps) {
   const side = () => props.side ?? "bottom";
@@ -197,6 +314,8 @@ export function BubbleReactions(props: BubbleReactionsProps) {
   return (
     <View
       {...rest}
+      role="group"
+      accessibilityLabel={props.accessibilityLabel}
       class={joinClass(look().class, props.class)}
       classList={props.classList}
       // Chrome, not words: a reaction stays out of the turn's selection.
@@ -238,9 +357,12 @@ const reactionsLine = (): number => Math.round(density.body * 1.25);
  */
 const reactionsHang = (): number => Math.ceil((reactionsLine() + 6) * 0.75) + reactionsRing;
 
-/** What the parts under a `Bubble` read: the variant, and where to say a row of reactions hangs. */
+/** What the parts under a `Bubble` read: the variant, the side, and where to say a row of
+ * reactions hangs. */
 interface BubbleState {
   variant: () => BubbleVariant;
+  /** The side the bubble sits on: `tail` squares the corner that points at the sender's side. */
+  align: () => BubbleAlign;
   /** A `BubbleReactions` hangs off `side`; the bubble keeps the room. Returns the undo. */
   hang: (side: BubbleSide) => () => void;
 }
@@ -254,12 +376,15 @@ interface BubbleLook {
   /** The bubble (`Bubble`): a column at the width of what it holds, at most 80% of the column it
    * is in, on `align`'s side of it. A `ghost` bubble takes the whole width. */
   root(variant: BubbleVariant, align: BubbleAlign): ViewStyle;
-  /** What a bubble that holds something pressable shows: the hand over it. */
-  readonly pressable: ViewStyle;
-  /** The bubble's frame (`BubbleContent`): the variant's fill, its ink, a hairline edge on every
-   * variant (transparent where there is none, so the box is the same size), corners of a card. A
-   * `ghost` bubble has no frame and no padding: its content stands on the page. */
-  content(variant: BubbleVariant): ViewStyle;
+  /** What a bubble that acts shows on top of its frame: the hand over it, and the pressed wash. */
+  readonly actClass: string;
+  /** The ring a bubble that acts wears where the keyboard is on it. */
+  readonly focusVisible: ViewStyle;
+  /** The bubble's frame (`BubbleContent`, `BubbleButton`, `BubbleLink`): the variant's fill, its ink,
+   * a hairline edge on every variant (transparent where there is none, so the box is the same size),
+   * corners of a card — the bottom one on `align`'s side halved for `tail`. A `ghost` bubble has no
+   * frame and no padding: its content stands on the page. */
+  content(variant: BubbleVariant, tail: boolean, align: BubbleAlign): ViewStyle;
   /** The type on a bubble: the body's size, a step of leading, the variant's ink. */
   text(variant: BubbleVariant): TextStyle;
   /** The row of reactions (`BubbleReactions`): a small pill in the muted fill, its edge ringing it
@@ -345,13 +470,21 @@ const bubbleLook: BubbleLook = {
     minWidth: 0,
     maxWidth: variant === "ghost" ? "100%" : maxWidth,
   }),
-  get pressable(): ViewStyle {
-    return { cursor: platform.desktop ? "pointer" : undefined };
+  get actClass(): string {
+    return pressedClass();
   },
-  content: (variant: BubbleVariant): ViewStyle => ({
+  get focusVisible(): ViewStyle {
+    return feedback.focusRing({ offset: 2 });
+  },
+  content: (variant: BubbleVariant, tail: boolean, align: BubbleAlign): ViewStyle => ({
     minWidth: 0,
     maxWidth: "100%",
     ...rounded(variant === "ghost" ? 0 : shape.container),
+    ...(tail
+      ? align === "end"
+        ? { borderBottomEndRadius: shape.control / 2 }
+        : { borderBottomStartRadius: shape.control / 2 }
+      : {}),
     borderWidth: stroke.hairline,
     borderColor: variant === "outline" ? colors.border : "transparent",
     backgroundColor: fill(variant),

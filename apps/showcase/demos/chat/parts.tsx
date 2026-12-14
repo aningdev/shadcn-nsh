@@ -222,9 +222,7 @@ export function ToolCard(props: { tool: Tool }) {
       >
         <TraceCollapsibleTrigger disabled={!ready()}>
           <TraceLine status={status()}>
-            <TraceIcon>
-              <Icon icon={head().icon} size={16} tint={colors.mutedForeground} />
-            </TraceIcon>
+            <TraceIcon icon={head().icon} />
             <TraceTitle>{head().title}</TraceTitle>
             <TraceDescription>{stateNote[t().state] || head().detail}</TraceDescription>
           </TraceLine>

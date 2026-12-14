@@ -96,9 +96,17 @@ const components = readdirSync(join(root, "packages/ui"))
 const importsBase = (id: string) =>
   readFileSync(join(root, `packages/ui/${id}.tsx`), "utf8").includes('from "nsh/base"');
 
+/** The props type a shell argument names: one written as `Omit<Props, …> & …` names its first
+ * member, which is how a part that requires a prop the base leaves optional is asserted. */
+const shellName = (shell: string) =>
+  shell
+    .replace(/^Omit</, "")
+    .split(/<|,|>/)[0]!
+    .trim();
+
 /** Whether one of `names` is the shell argument of a `KeepsBase` assertion. */
 const asserted = (names: string[]) =>
-  names.some((name) => shells.some((shell) => shell === name || shell.startsWith(`${name}<`)));
+  names.some((name) => shells.some((shell) => shellName(shell) === name));
 
 describe("every nsh/base shell is asserted in props.test-d.ts", () => {
   test("a component that keeps base props names its props type there", () => {
@@ -140,5 +148,12 @@ describe("every nsh/base shell is asserted in props.test-d.ts", () => {
           "KeepsBase<BaseDataTableProps<unknown>, DataTableProps<unknown>, never>;",
       ),
     ).toEqual(["Omit<ButtonProps, 'a' | 'b'>", "DataTableProps<unknown>"]);
+  });
+
+  test("a shell written as an `Omit<…> & …` names the props type it starts from", () => {
+    expect(shellName(`Omit<BubbleButtonProps, "accessibilityLabel"> & Pick<Base, "a">`)).toBe(
+      "BubbleButtonProps",
+    );
+    expect(shellName("DataTableProps<unknown>")).toBe("DataTableProps");
   });
 });

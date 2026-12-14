@@ -56,6 +56,7 @@ Message
 └── MessageContent
     ├── MessageHeader
     └── MessageFooter
+        └── MessageActions
 
 MessageGroup
 ├── Message
@@ -178,16 +179,18 @@ MessageGroup
       </View>
     </If>
     <MessageFooter>
-      <If when={phase() === "waiting" || phase() === "streaming"}>
-        <Button variant="secondary" size="sm" onPress={stop}>
-          Stop
-        </Button>
-      </If>
-      <If when={phase() === "done" || phase() === "stopped"}>
-        <Button variant="secondary" size="sm" onPress={phase() === "done" ? restart : resume}>
-          {phase() === "done" ? "Stream it again" : "Resume"}
-        </Button>
-      </If>
+      <MessageActions>
+        <If when={phase() === "waiting" || phase() === "streaming"}>
+          <Button variant="secondary" size="sm" onPress={stop}>
+            Stop
+          </Button>
+        </If>
+        <If when={phase() === "done" || phase() === "stopped"}>
+          <Button variant="secondary" size="sm" onPress={phase() === "done" ? restart : resume}>
+            {phase() === "done" ? "Stream it again" : "Resume"}
+          </Button>
+        </If>
+      </MessageActions>
     </MessageFooter>
   </MessageContent>
 </Message>
@@ -254,32 +257,34 @@ const copy = () => {
 };
 
 <MessageFooter>
-  <IconButton
-    variant="ghost"
-    size="sm"
-    accessibilityLabel={copied() ? "Copied" : "Copy reply"}
-    onPress={copy}
-  >
-    <Icon icon={copied() ? Check : Copy} {...iconButtonGlyph({ variant: "ghost", size: "sm" })} />
-  </IconButton>
-  <ToggleGroup inset={false} style={{ gap: 6 }}>
-    <Toggle
-      variant="outline"
+  <MessageActions>
+    <IconButton
+      variant="ghost"
       size="sm"
-      pressed={rating() === "up"}
-      accessibilityLabel="Good reply"
-      onPressedChange={(pressed) => rating.set(pressed ? "up" : null)}
-      icon={ThumbsUp}
-    />
-    <Toggle
-      variant="outline"
-      size="sm"
-      pressed={rating() === "down"}
-      accessibilityLabel="Bad reply"
-      onPressedChange={(pressed) => rating.set(pressed ? "down" : null)}
-      icon={ThumbsDown}
-    />
-  </ToggleGroup>
+      accessibilityLabel={copied() ? "Copied" : "Copy reply"}
+      onPress={copy}
+    >
+      <Icon icon={copied() ? Check : Copy} {...iconButtonGlyph({ variant: "ghost", size: "sm" })} />
+    </IconButton>
+    <ToggleGroup inset={false} style={{ gap: 6 }}>
+      <Toggle
+        variant="outline"
+        size="sm"
+        pressed={rating() === "up"}
+        accessibilityLabel="Good reply"
+        onPressedChange={(pressed) => rating.set(pressed ? "up" : null)}
+        icon={ThumbsUp}
+      />
+      <Toggle
+        variant="outline"
+        size="sm"
+        pressed={rating() === "down"}
+        accessibilityLabel="Bad reply"
+        onPressedChange={(pressed) => rating.set(pressed ? "down" : null)}
+        icon={ThumbsDown}
+      />
+    </ToggleGroup>
+  </MessageActions>
 </MessageFooter>;
 ```
 
@@ -287,12 +292,14 @@ const copy = () => {
 
 ```tsx
 <MessageFooter>
-  <IconButton variant="ghost" size="sm" accessibilityLabel="Copy" onPress={copy}>
-    <Icon icon={Copy} {...iconButtonGlyph({ variant: "ghost", size: "sm" })} />
-  </IconButton>
-  <IconButton variant="ghost" size="sm" accessibilityLabel="Like" onPress={like}>
-    <Icon icon={ThumbsUp} {...iconButtonGlyph({ variant: "ghost", size: "sm" })} />
-  </IconButton>
+  <MessageActions>
+    <IconButton variant="ghost" size="sm" accessibilityLabel="Copy" onPress={copy}>
+      <Icon icon={Copy} {...iconButtonGlyph({ variant: "ghost", size: "sm" })} />
+    </IconButton>
+    <IconButton variant="ghost" size="sm" accessibilityLabel="Like" onPress={like}>
+      <Icon icon={ThumbsUp} {...iconButtonGlyph({ variant: "ghost", size: "sm" })} />
+    </IconButton>
+  </MessageActions>
 </MessageFooter>
 ```
 
@@ -317,14 +324,26 @@ view's), an element for the app's own; before the first word there is no text to
 | `MessageContent` |                           | Renders `View`: the header, the turn and the footer, on the message's side |
 | `MessageHeader`  | `children`                | Renders `View`: who sent it, at the start of the row                       |
 | `MessageFooter`  | `children`                | Renders `View`: what is under the turn, on the message's side              |
+| `MessageActions` | `align`                   | Renders `View`: what the turn can do, a row inside the footer              |
+
+### MessageActions
+
+<!-- api:MessageActions -->
+
+| Prop       | Type           | Default |
+| ---------- | -------------- | ------- |
+| `align`    | `MessageAlign` |         |
+| `children` | `JSX.Element`  |         |
+
+<!-- /api -->
 
 ### Message
 
 <!-- api:Message -->
 
-| Prop    | Type               | Default   |
-| ------- | ------------------ | --------- |
-| `align` | `"start" \| "end"` | `"start"` |
+| Prop    | Type           | Default   |
+| ------- | -------------- | --------- |
+| `align` | `MessageAlign` | `"start"` |
 
 <!-- /api -->
 
@@ -333,7 +352,11 @@ the header above it and the footer under it are metadata and stay out of the sel
 `align="end"` reverses the row — the avatar to the end, the content column with it — and the column
 puts what it holds at that end, so the bubbles follow the message; it spaces them 10 points apart,
 and the header and the footer sit 12 points in from the turn's edge, in the theme's `detail` type
-(12 with a pointer, 13 on a touch screen) and its label weight, in the muted ink.
+(12 with a pointer, 13 on a touch screen) and its label weight, in the muted ink. A `ghost` turn has
+no frame, so both sit flush with its text instead. `MessageActions` is a row inside the footer and
+pulls back by a button's own room (8), so its glyphs — not their boxes — stand where the turn's text
+starts; the footer's height is what `MessageAvatar` measures, so the avatar hangs level with the turn
+and not with the bottom of the footer.
 
 ### MessageAvatar
 
@@ -369,5 +392,5 @@ muted circle that holds the row's alignment.
 
 <!-- /api -->
 
-An `IconButton` with `selected` takes the theme's selected ink and tells screen readers it is
-selected, so a pressed thumb needs no state of its own.
+A thumb is a `Toggle` with `pressed` and `onPressedChange`, not an `IconButton`: a press that
+stays on is the toggle's own fill, and screen readers hear it as pressed.

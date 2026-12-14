@@ -25,9 +25,8 @@ import {
   MessageScroller,
   MessageScrollerButton,
   MessageScrollerItem,
-  MessageScrollerProvider,
+  type MessageScrollerRef,
   MessageScrollerViewport,
-  useMessageScroller,
 } from "@/packages/ui/message-scroller";
 import { Pressable } from "@/packages/ui/pressable";
 
@@ -120,9 +119,12 @@ const suggestions = [
 const older = conversation(24);
 const excerpt = conversation(4);
 
-/** A control beside the transcript: the same commands `useMessageScroller` gives its parts. */
-function Controls(props: { onSend: () => void; onJump: () => void }) {
-  const { scrollToMessage } = useMessageScroller();
+/** A control beside the transcript: it holds the scroller's ref and moves it. */
+function Controls(props: {
+  scroller: () => MessageScrollerRef | undefined;
+  onSend: () => void;
+  onJump: () => void;
+}) {
   return (
     <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
       <Button variant="secondary" onPress={props.onSend}>
@@ -131,7 +133,7 @@ function Controls(props: { onSend: () => void; onJump: () => void }) {
       <Button
         variant="secondary"
         onPress={() => {
-          scrollToMessage("3", { align: "center" });
+          props.scroller()?.scrollToMessage("3", { align: "center" });
           props.onJump();
         }}
       >
@@ -144,7 +146,7 @@ function Controls(props: { onSend: () => void; onJump: () => void }) {
 /** One turn as the list draws it: read `item()` where the turn is used, since a cell is reused. */
 function turnRow(item: () => Turn) {
   return (
-    <MessageScrollerItem>
+    <MessageScrollerItem messageId={() => String(item().id)}>
       <View style={{ gap: 8 }}>
         <Message align={item().mine ? "end" : "start"}>
           <MessageAvatar name={item().from} />
@@ -275,6 +277,8 @@ function App() {
 
   const turns = signal<Turn[]>(conversation(400));
   const sent = signal(0);
+  // The scroller the controls beside the conversation move.
+  const scroller = signal<MessageScrollerRef | undefined>(undefined);
   const sendTurn = () => {
     const text = chatReplies[sent() % chatReplies.length]!;
     sent.set(sent() + 1);
@@ -293,50 +297,48 @@ function App() {
       <Split gap={14} inspector={<Log title="events" lines={events()} minHeight={92} />}>
         <DemoCard>
           <DemoSection title="A chat" axis="block">
-            <MessageScrollerProvider>
-              <View style={{ gap: 8 }}>
-                <MessageScroller
-                  initialScroll="end"
-                  style={{ height: 380, borderRadius: 10, backgroundColor: ui().page }}
+            <View style={{ gap: 8 }}>
+              <MessageScroller
+                defaultScrollPosition="end"
+                style={{ height: 380, borderRadius: 10, backgroundColor: ui().page }}
+              >
+                <If
+                  when={chat().length === 0}
+                  else={
+                    <>
+                      <MessageScrollerViewport
+                        each={chat()}
+                        keyExtractor={(turn) => String(turn.id)}
+                        estimatedItemSize={68}
+                      >
+                        {turnRow}
+                      </MessageScrollerViewport>
+                      <MessageScrollerButton direction="start" />
+                    </>
+                  }
                 >
-                  <If
-                    when={chat().length === 0}
-                    else={
-                      <>
-                        <MessageScrollerViewport
-                          each={chat()}
-                          keyExtractor={(turn) => String(turn.id)}
-                          estimatedItemSize={68}
-                        >
-                          {turnRow}
-                        </MessageScrollerViewport>
-                        <MessageScrollerButton direction="start" />
-                      </>
-                    }
-                  >
-                    <EmptyChat onPick={send} />
-                  </If>
-                </MessageScroller>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                  <Input
-                    value={draft()}
-                    onValueChange={(value) => draft.set(value)}
-                    placeholder="Message"
-                    accessibilityLabel="Message"
-                    submitBehavior={desktop ? "submit" : "newline"}
-                    onSubmit={() => send()}
-                    style={{ flex: 1, height: 40, borderRadius: 20 }}
-                  />
-                  <RoundButton
-                    diameter={40}
-                    accessibilityLabel="Send"
-                    disabled={draft().trim().length === 0}
-                    onPress={() => send()}
-                    icon={ArrowUp}
-                  />
-                </View>
+                  <EmptyChat onPick={send} />
+                </If>
+              </MessageScroller>
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                <Input
+                  value={draft()}
+                  onValueChange={(value) => draft.set(value)}
+                  placeholder="Message"
+                  accessibilityLabel="Message"
+                  submitBehavior={desktop ? "submit" : "newline"}
+                  onSubmit={() => send()}
+                  style={{ flex: 1, height: 40, borderRadius: 20 }}
+                />
+                <RoundButton
+                  diameter={40}
+                  accessibilityLabel="Send"
+                  disabled={draft().trim().length === 0}
+                  onPress={() => send()}
+                  icon={ArrowUp}
+                />
               </View>
-            </MessageScrollerProvider>
+            </View>
           </DemoSection>
 
           <DemoSection title="Older turns" axis="block">
@@ -344,7 +346,7 @@ function App() {
               {`${history().length} turns · ${pages() === 1 ? "1 older page" : `${pages()} older pages`} loaded above`}
             </Text>
             <MessageScroller
-              initialScroll="end"
+              defaultScrollPosition="end"
               style={{ height: 200, borderRadius: 10, backgroundColor: ui().page }}
             >
               <MessageScrollerViewport
@@ -362,7 +364,7 @@ function App() {
           <DemoSection title="Selecting across turns" axis="block">
             <MessageScroller
               selectable
-              initialScroll="end"
+              defaultScrollPosition="end"
               style={{ height: 200, borderRadius: 10, backgroundColor: ui().page }}
             >
               <MessageScrollerViewport
@@ -380,31 +382,31 @@ function App() {
           </DemoSection>
 
           <DemoSection title="A conversation" axis="block">
-            <MessageScrollerProvider>
-              <View style={{ gap: 8 }}>
-                <MessageScroller
-                  initialScroll="end"
-                  style={{ height: 300, borderRadius: 10, backgroundColor: ui().page }}
+            <View style={{ gap: 8 }}>
+              <MessageScroller
+                ref={(made) => scroller.set(made)}
+                defaultScrollPosition="end"
+                style={{ height: 300, borderRadius: 10, backgroundColor: ui().page }}
+              >
+                <MessageScrollerViewport
+                  each={turns()}
+                  keyExtractor={(turn) => String(turn.id)}
+                  estimatedItemSize={68}
                 >
-                  <MessageScrollerViewport
-                    each={turns()}
-                    keyExtractor={(turn) => String(turn.id)}
-                    estimatedItemSize={68}
-                  >
-                    {turnRow}
-                  </MessageScrollerViewport>
-                  <MessageScrollerButton
-                    direction="start"
-                    onPress={() => log("Scrolled to start")}
-                  />
-                </MessageScroller>
-                <Controls onSend={sendTurn} onJump={() => log("Jumped to message 3")} />
-              </View>
-            </MessageScrollerProvider>
+                  {turnRow}
+                </MessageScrollerViewport>
+                <MessageScrollerButton direction="start" onPress={() => log("Scrolled to start")} />
+              </MessageScroller>
+              <Controls
+                scroller={scroller}
+                onSend={sendTurn}
+                onJump={() => log("Jumped to message 3")}
+              />
+            </View>
           </DemoSection>
 
           <DemoSection title="Opened at the oldest" axis="block">
-            <MessageScroller initialScroll="start" style={{ height: 184 }}>
+            <MessageScroller defaultScrollPosition="start" style={{ height: 184 }}>
               <MessageScrollerViewport
                 each={turns()}
                 keyExtractor={(turn) => String(turn.id)}
