@@ -21,6 +21,7 @@ import {
   type ItemRegistry,
   type RegisteredItem,
 } from "./lib/state";
+import { createSwipeGroup, SwipeGroupProvider } from "./lib/swipe-group";
 import { read } from "./lib/utils";
 
 /**
@@ -120,6 +121,7 @@ export function Listbox(props: ListboxProps) {
         own.onValueChange?.(next, details);
     },
   });
+  const swipeGroup = createSwipeGroup();
   const root = signal<ViewRef | undefined>(undefined);
   const disabled = () => !!own.disabled;
   const multiple = () => !!own.multiple;
@@ -181,31 +183,33 @@ export function Listbox(props: ListboxProps) {
         highlighted: collection.highlighted,
       }}
     >
-      <View
-        {...rest}
-        role="listbox"
-        focusable={!disabled()}
-        ref={(view) => {
-          root.set(view ?? undefined);
-          if (typeof own.ref === "function") own.ref(view);
-        }}
-        onFocusIn={() => {
-          collection.focusIn();
-          own.onFocusIn?.();
-        }}
-        onFocusOut={() => {
-          collection.focusOut();
-          own.onFocusOut?.();
-        }}
-        class={joinClass(
-          `${look().class} ${focusRingClass("focus-visible")} ${disabledClass()}`,
-          props.class,
-        )}
-        classList={props.classList}
-        style={[look().rest, props.style ?? null]}
-      >
-        {props.children}
-      </View>
+      <SwipeGroupProvider group={swipeGroup}>
+        <View
+          {...rest}
+          role="listbox"
+          focusable={!disabled()}
+          ref={(view) => {
+            root.set(view ?? undefined);
+            if (typeof own.ref === "function") own.ref(view);
+          }}
+          onFocusIn={() => {
+            collection.focusIn();
+            own.onFocusIn?.();
+          }}
+          onFocusOut={() => {
+            collection.focusOut();
+            own.onFocusOut?.();
+          }}
+          class={joinClass(
+            `${look().class} ${focusRingClass("focus-visible")} ${disabledClass()}`,
+            props.class,
+          )}
+          classList={props.classList}
+          style={[look().rest, props.style ?? null]}
+        >
+          {props.children}
+        </View>
+      </SwipeGroupProvider>
     </ListboxContext.Provider>
   );
 }

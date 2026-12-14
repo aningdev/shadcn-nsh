@@ -358,6 +358,19 @@
       ]
     },
     {
+      "name": "swipe-group",
+      "type": "registry:lib",
+      "title": "Swipe row group",
+      "description": "One open side at a time among the swipe rows of a list, shared through a context.",
+      "files": [
+        {
+          "path": "packages/ui/lib/swipe-group.tsx",
+          "type": "registry:lib",
+          "target": "lib/ui/swipe-group.tsx"
+        }
+      ]
+    },
+    {
       "name": "collection",
       "type": "registry:lib",
       "title": "Collection walk",
@@ -1901,6 +1914,19 @@
           "path": "packages/ui/listbox.tsx",
           "type": "registry:ui",
           "target": "components/ui/listbox.tsx"
+        }
+      ]
+    },
+    {
+      "name": "swipe-actions",
+      "type": "registry:ui",
+      "title": "SwipeActions",
+      "description": "A row with actions behind its leading and trailing edges, revealed by a swipe, a mouse hover or a key, with one open row per list and a full swipe that runs the first action.",
+      "files": [
+        {
+          "path": "packages/ui/swipe-actions.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/swipe-actions.tsx"
         }
       ]
     },

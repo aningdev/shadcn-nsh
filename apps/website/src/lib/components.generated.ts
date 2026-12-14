@@ -705,6 +705,14 @@ export const components: ComponentDoc[] = [
     description: "A dot and label for quiet state in rows or headers.",
   },
   {
+    slug: "swipe-actions",
+    title: "SwipeActions",
+    kind: "own",
+    shadcn: null,
+    nshElement: null,
+    description: "A row that slides aside to reveal actions on its leading or trailing edge.",
+  },
+  {
     slug: "trace",
     title: "Trace",
     kind: "own",
