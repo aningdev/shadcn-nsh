@@ -162,7 +162,7 @@ const visibility = signal<ColumnVisibility>("all");
 the default, shows every column except where iPadOS decides. Where the window is horizontally
 compact one column shows, the first `columnVisibility` includes, and the way back is a button in the
 page's `leading`, since a desktop has no system back between columns. A choice that brings the next
-column in front sets `"doubleColumn"`, then `"detailOnly"`. A `SplitViewTrigger`'s own press reports `details.reason: "press"`; a
+column in front sets `"doubleColumn"`, then `"detailOnly"`. A `SplitViewTrigger`'s own press reports `details.reason: "triggerPress"`; a
 change the split itself reports carries `"none"`.
 
 ### SplitViewColumn

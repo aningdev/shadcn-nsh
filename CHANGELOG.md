@@ -37,7 +37,7 @@
   than a hand-made button: a press turns `"all"` into `"detailOnly"` in two columns and
   `"doubleColumn"` in three, and any of them back to `"all"`. Its `accessibilityLabel` defaults to
   "Sidebar", and it takes a `tooltip`. The press commits here, so `onColumnVisibilityChange` gets
-  `details.reason: "press"` and `details.cancel()` keeps the old columns.
+  `details.reason: "triggerPress"` and `details.cancel()` keeps the old columns.
 
 - **A `Collapsible`'s content may be written before its trigger.** The trigger lands in the row
   either way, so an app that puts the content first still gets the row above it. Its press reports

@@ -42,7 +42,7 @@ export type SplitViewProps = Omit<BaseSplitViewProps, "onColumnVisibilityChange"
    * @default "automatic"
    */
   defaultColumnVisibility?: ColumnVisibility;
-  /** The columns now, and `details`: `reason: "press"` when a `SplitViewTrigger` pressed it (it
+  /** The columns now, and `details`: `reason: "triggerPress"` when a `SplitViewTrigger` pressed it (it
    * commits here, so `cancel()` keeps the old columns), `"none"` when the split itself reported
    * the change. */
   onColumnVisibilityChange?: (columnVisibility: ColumnVisibility, details: ChangeDetails) => void;
@@ -219,7 +219,7 @@ export function SplitViewTrigger(props: SplitViewTriggerProps) {
       onPressedChange={(pressed) =>
         ctx.setColumnVisibility(
           pressed ? "all" : ctx.threeColumns() ? "doubleColumn" : "detailOnly",
-          { reason: "press" },
+          { reason: "triggerPress" },
         )
       }
       icon={PanelLeft}
