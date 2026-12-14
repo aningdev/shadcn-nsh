@@ -844,6 +844,7 @@
       "title": "Input",
       "description": "A text field — sunk, ghost, multiline, masked, or invalid.",
       "registryDependencies": [
+        "state",
         "field-edge",
         "field-look",
         "field-state",
@@ -1776,7 +1777,18 @@
       "type": "registry:ui",
       "title": "InputGroup",
       "description": "A field's frame around an input and what sits beside it — an icon, a unit, a button.",
-      "registryDependencies": ["button", "field-look", "field-state", "theme", "utils", "look"],
+      "registryDependencies": [
+        "button",
+        "field-look",
+        "field-state",
+        "i18n",
+        "icons",
+        "input",
+        "state",
+        "theme",
+        "utils",
+        "look"
+      ],
       "files": [
         {
           "path": "packages/ui/input-group.tsx",

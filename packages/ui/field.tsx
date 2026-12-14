@@ -1,7 +1,7 @@
 // A field: the look (`fieldFamilyLook`) and the ten parts that wear it.
 
 import type { JSX, TextProps, TextStyle, ViewProps, ViewStyle } from "nsh";
-import { split, Text, View } from "nsh";
+import { cleanup, context, signal, split, Text, View } from "nsh";
 
 import { colors, controlHeight, font, stroke, terminal } from "../theme";
 import { disabledStyle } from "./lib/feedback";
@@ -89,25 +89,37 @@ export type FieldErrorProps = ViewProps & {
   errors?: Array<{ message?: string } | undefined>;
 };
 
-/** A set of related fields. */
+/** The set a `FieldLegend` names, through the text it registers. */
+const FieldSetContext = context<{ setLegend: (text: string | null) => void } | null>(null);
+
+/** A set of related fields. Its `FieldLegend` names it for screen readers; an app's own
+ * `accessibilityLabel` wins. */
 export function FieldSet(props: FieldSetProps) {
-  const [, rest] = split(props, ["class", "classList", "style", "children"]);
+  const [, rest] = split(props, ["class", "classList", "style", "children", "accessibilityLabel"]);
+  const legend = signal<string | null>(null);
   return (
-    <View
-      {...rest}
-      role="group"
-      class={props.class}
-      classList={props.classList}
-      style={[fieldFamilyLook().set, props.style ?? null]}
-    >
-      {props.children}
-    </View>
+    <FieldSetContext.Provider value={{ setLegend: (text) => legend.set(text) }}>
+      <View
+        {...rest}
+        role="group"
+        accessibilityLabel={props.accessibilityLabel ?? legend() ?? undefined}
+        class={props.class}
+        classList={props.classList}
+        style={[fieldFamilyLook().set, props.style ?? null]}
+      >
+        {props.children}
+      </View>
+    </FieldSetContext.Provider>
   );
 }
 
-/** A set's legend: `variant="legend"` (default) or `variant="label"`. */
+/** A set's legend: `variant="legend"` (default) or `variant="label"`. Its text names the set. */
 export function FieldLegend(props: FieldLegendProps) {
   const [, rest] = split(props, ["variant", "class", "classList", "style", "children"]);
+  const set = FieldSetContext();
+  const text = props.children;
+  set?.setLegend(typeof text === "string" ? text : null);
+  cleanup(() => set?.setLegend(null));
   return (
     <Text
       {...rest}
@@ -115,7 +127,7 @@ export function FieldLegend(props: FieldLegendProps) {
       classList={props.classList}
       style={[fieldFamilyLook().legend(props.variant ?? "legend"), props.style ?? null]}
     >
-      {props.children}
+      {text}
     </Text>
   );
 }

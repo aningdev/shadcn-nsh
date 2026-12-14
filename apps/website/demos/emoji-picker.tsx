@@ -162,7 +162,7 @@ function App() {
               </InputGroupAddon>
               <InputGroupInput
                 value={draft()}
-                onChange={({ value }) => draft.set(value)}
+                onValueChange={(value) => draft.set(value)}
                 placeholder="Message"
                 accessibilityLabel="Message"
                 submitBehavior={desktop ? "submit" : "newline"}

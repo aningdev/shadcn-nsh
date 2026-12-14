@@ -153,7 +153,7 @@ export function Field(props: InputProps & { prefix?: string }) {
         returnKeyType={props.returnKeyType}
         accessibilityLabel={props.accessibilityLabel}
         multiline={props.multiline}
-        onChange={props.onChange}
+        onValueChange={props.onValueChange}
         onSubmit={props.onSubmit}
         variant="ghost"
         style={{ flex: 1 }}

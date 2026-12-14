@@ -178,7 +178,7 @@ function Share(props: {
             <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
               <Field
                 value={invite()}
-                onChange={({ value }) => invite.set(value)}
+                onValueChange={(value) => invite.set(value)}
                 onSubmit={add}
                 placeholder="Add people by email"
                 keyboardType="email-address"

@@ -414,7 +414,7 @@ function ProfileSheet(props: {
             <Group title="Name">
               <Field
                 value={name()}
-                onChange={({ value }) => name.set(value)}
+                onValueChange={(value) => name.set(value)}
                 placeholder="Your name"
                 accessibilityLabel="Name"
                 returnKeyType="next"
@@ -424,7 +424,7 @@ function ProfileSheet(props: {
               <Field
                 prefix="@"
                 value={username()}
-                onChange={({ value }) => username.set(value.toLowerCase())}
+                onValueChange={(value) => username.set(value.toLowerCase())}
                 autoCapitalize="none"
                 placeholder="name"
                 accessibilityLabel="Username"
@@ -439,7 +439,7 @@ function ProfileSheet(props: {
               <Field
                 multiline
                 value={bio()}
-                onChange={({ value }) => bio.set(value)}
+                onValueChange={(value) => bio.set(value)}
                 placeholder="A line about you"
                 accessibilityLabel="Bio"
               />
@@ -528,7 +528,7 @@ function CommentsSheet(props: {
                 />
                 <Field
                   value={draft()}
-                  onChange={({ value }) => draft.set(value)}
+                  onValueChange={(value) => draft.set(value)}
                   placeholder="Add a comment"
                   accessibilityLabel="Comment"
                   returnKeyType="send"

@@ -636,7 +636,7 @@ function Inspector() {
         <Labeled label="Title">
           <Input
             value={doc.title()}
-            onChange={({ value }) => doc.title.set(value)}
+            onValueChange={(value) => doc.title.set(value)}
             accessibilityLabel="Title"
             placeholder="Untitled"
           />

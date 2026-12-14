@@ -28,13 +28,18 @@ import { Input } from "@/components/ui/input";
 ```
 
 ```tsx
-<Input value={name()} onChange={({ value }) => name.set(value)} />
+<Input value={name()} onValueChange={(value) => name.set(value)} />
 ```
 
 A field for one line, or several with `multiline`; a frame that also holds an icon, a button or a
 key hint is [`InputGroup`](/docs/components/input-group), since a `ghost` input keeps its own focus ring. Give the
 input an `id` so a [Label](/docs/components/label) with `htmlFor` or a `FieldLabel` can focus it on
 press.
+
+`onChange` is `onValueChange(value, details)`: `value` with `onValueChange` makes a controlled
+field, `defaultValue` an uncontrolled one. `details.reason` says where the change came from —
+`"none"` for typing, since the field is cleared through an [`InputClear`](/docs/components/input-group#clear)
+in a group.
 
 ## Examples
 
@@ -63,8 +68,8 @@ press.
 ### Multiline
 
 ```tsx
-<Input multiline value={notes()} onChange={({ value }) => notes.set(value)} />
-<Input multiline grow value={notes()} onChange={({ value }) => notes.set(value)} />
+<Input multiline value={notes()} onValueChange={(value) => notes.set(value)} />
+<Input multiline grow value={notes()} onValueChange={(value) => notes.set(value)} />
 <Input multiline submitBehavior="submit" onSubmit={() => send()} />
 ```
 
@@ -73,7 +78,7 @@ press.
 ```tsx
 <Input
   value={email()}
-  onChange={({ value }) => email.set(value)}
+  onValueChange={(value) => email.set(value)}
   keyboardType="email-address"
   autoComplete="email"
   autoCapitalize="none"
@@ -88,7 +93,7 @@ press.
 ```tsx
 <Input
   value={name()}
-  onChange={({ value }) => name.set(value)}
+  onValueChange={(value) => name.set(value)}
   maxLength={20}
   returnKeyType="next"
   onSubmit={() => passwordInput.focus()}
@@ -107,14 +112,15 @@ Every prop of [`nsh/base` Input](https://nsh.dev/elements/input) passes through.
 
 <!-- api:Input -->
 
-| Prop       | Type                | Default     |
-| ---------- | ------------------- | ----------- |
-| `readOnly` | `boolean`           |             |
-| `id`       | `string`            |             |
-| `variant`  | `InputVariant`      | `"default"` |
-| `invalid`  | `boolean`           | `false`     |
-| `grow`     | `boolean \| number` |             |
-| `reject`   | `number`            |             |
+| Prop            | Type                                                                 | Default     |
+| --------------- | -------------------------------------------------------------------- | ----------- |
+| `onValueChange` | `(value: string, details: ChangeDetails<InputChangeReason>) => void` |             |
+| `readOnly`      | `boolean`                                                            |             |
+| `id`            | `string`                                                             |             |
+| `variant`       | `InputVariant`                                                       | `"default"` |
+| `invalid`       | `boolean`                                                            | `false`     |
+| `grow`          | `boolean \| number`                                                  |             |
+| `reject`        | `number`                                                             |             |
 
 <!-- /api -->
 

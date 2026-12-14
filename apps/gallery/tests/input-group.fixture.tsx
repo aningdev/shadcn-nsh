@@ -2,9 +2,9 @@ import { mount, signal, Text, type InputRef } from "nsh";
 
 import {
   Button,
+  InputClear,
   InputGroup,
   InputGroupAddon,
-  InputGroupButton,
   InputGroupInput,
   InputGroupText,
   InputGroupTextarea,
@@ -28,25 +28,18 @@ function App() {
           ref={search}
           testID="search"
           value={query()}
-          onChange={({ value }) => query.set(value)}
+          onValueChange={(value) => query.set(value)}
           placeholder="Search"
         />
         <InputGroupAddon align="inline-end">
-          <InputGroupButton
-            testID="clear"
-            size="icon-xs"
-            accessibilityLabel="Clear"
-            onPress={() => query.set("")}
-          >
-            <Text>x</Text>
-          </InputGroupButton>
+          <InputClear testID="clear" />
         </InputGroupAddon>
       </InputGroup>
       <InputGroup>
         <InputGroupTextarea
           ref={composer}
           value={draft()}
-          onChange={({ value }) => draft.set(value)}
+          onValueChange={(value) => draft.set(value)}
           placeholder="Draft"
         />
       </InputGroup>

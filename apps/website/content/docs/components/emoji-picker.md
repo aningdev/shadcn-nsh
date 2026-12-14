@@ -74,7 +74,7 @@ const put = (emoji: string, base: string) => {
   </InputGroupAddon>
   <InputGroupInput
     value={draft()}
-    onChange={({ value }) => draft.set(value)}
+    onValueChange={(value) => draft.set(value)}
     placeholder="Message"
   />
 </InputGroup>;

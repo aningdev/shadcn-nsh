@@ -157,7 +157,7 @@ MessageScrollerProvider
     <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
       <Input
         value={draft()}
-        onChange={({ value }) => draft.set(value)}
+        onValueChange={(value) => draft.set(value)}
         placeholder="Message"
         submitBehavior={desktop ? "submit" : "newline"}
         onSubmit={() => send()}

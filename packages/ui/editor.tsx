@@ -200,7 +200,7 @@ export function EditorFindBar(props: EditorFindBarProps) {
             if (search().query) node.setSelection(0, search().query.length);
           }}
           value={search().query}
-          onChange={({ value }) => set({ query: value })}
+          onValueChange={(value) => set({ query: value })}
           onSubmit={() => props.editor?.run("findNext")}
           submitBehavior="submit"
           placeholder={t("ui.editor.find")}
@@ -279,7 +279,7 @@ export function EditorFindBar(props: EditorFindBarProps) {
       <InputGroup>
         <InputGroupInput
           value={replacement()}
-          onChange={({ value }) => replacement.set(value)}
+          onValueChange={(value) => replacement.set(value)}
           onSubmit={replace}
           submitBehavior="submit"
           placeholder={t("ui.editor.replace")}

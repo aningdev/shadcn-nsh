@@ -46,6 +46,7 @@ import { Application, isAvailable } from "nsh/desktop";
 import { PALETTES } from "@/apps/website/demos/palettes";
 import { IconButton } from "@/packages/ui/button";
 import {
+  InputClear,
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
@@ -243,8 +244,7 @@ function Search() {
         <InputGroupInput
           ref={(node) => (input = node)}
           value={query()}
-          onChange={({ value }) => query.set(value)}
-          onKeyPress={(event) => event.key === "Escape" && query.set("")}
+          onValueChange={(value) => query.set(value)}
           onSubmit={() => {
             const demos = found().flatMap((group) => group.demos);
             const q = query().trim().toLowerCase();
@@ -254,6 +254,9 @@ function Search() {
           placeholder={`Search demos  ${keymap.label("mod+k")}`}
           accessibilityLabel="Search demos"
         />
+        <InputGroupAddon align="inline-end">
+          <InputClear />
+        </InputGroupAddon>
       </InputGroup>
     </View>
   );

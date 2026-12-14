@@ -20,9 +20,9 @@ import {
   DialogTrigger,
   Grid,
   Input,
+  InputClear,
   InputGroup,
   InputGroupAddon,
-  InputGroupButton,
   InputGroupInput,
   InputGroupText,
   Line,
@@ -164,7 +164,7 @@ function App() {
             <Input
               placeholder="Your name"
               value={name()}
-              onChange={({ value: v }) => name.set(v)}
+              onValueChange={(value) => name.set(value)}
             />
             <View style={{ flexDirection: "row", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
               <Checkbox checked={checked()} onCheckedChange={(c) => checked.set(c === true)} />
@@ -196,16 +196,10 @@ function App() {
               <InputGroupInput
                 placeholder="Search"
                 value={query()}
-                onChange={({ value }) => query.set(value)}
+                onValueChange={(value) => query.set(value)}
               />
               <InputGroupAddon align="inline-end">
-                <InputGroupButton
-                  size="icon-xs"
-                  accessibilityLabel="Clear"
-                  onPress={() => query.set("")}
-                >
-                  <InputGroupText>x</InputGroupText>
-                </InputGroupButton>
+                <InputClear />
               </InputGroupAddon>
             </InputGroup>
             <Progress value={progress()} />

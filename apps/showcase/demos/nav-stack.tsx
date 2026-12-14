@@ -811,7 +811,7 @@ function Unsaved(props: { pop: () => void }) {
         >
           <Input
             value={text()}
-            onChange={({ value }) => text.set(value)}
+            onValueChange={(value) => text.set(value)}
             onFocus={() => focused.set(true)}
             onBlur={() => focused.set(false)}
             accessibilityLabel="A draft"

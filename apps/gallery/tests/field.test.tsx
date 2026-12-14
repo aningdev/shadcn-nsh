@@ -99,6 +99,12 @@ test("a combobox and a time field follow a Field: its label names and opens, its
   expect(app.enabled("id:time")).toBe(true);
 });
 
+test("a FieldSet is named by its legend, and an app's accessibilityLabel wins", async () => {
+  const app = await open("./field.fixture.tsx", tall);
+  expect(app.accessibility("id:account")?.label).toBe("Account");
+  expect(app.accessibility("id:labelled")?.label).toBe("Shipping");
+});
+
 test("a mounted FieldError appears when errors are set and disappears when cleared", async () => {
   const app = await open("./field.fixture.tsx", tall);
   expect(app.shows("id:live-error")).toBe(false);

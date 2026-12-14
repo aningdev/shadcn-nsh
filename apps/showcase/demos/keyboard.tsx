@@ -933,7 +933,7 @@ function TypingStaysInInput() {
         </View>
         <Input
           value={text()}
-          onChange={({ value }) => text.set(value)}
+          onValueChange={(value) => text.set(value)}
           placeholder="Type here"
           accessibilityLabel="Type here"
           testID="keyboard-input"

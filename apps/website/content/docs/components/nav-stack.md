@@ -156,7 +156,7 @@ const ask = signal(false);
     if (draft().length > 0) ask.set(true);
   }}
 >
-  <Input value={draft()} onChange={({ value }) => draft.set(value)} />
+  <Input value={draft()} onValueChange={(value) => draft.set(value)} />
 </NavPage>;
 
 <AlertDialog
