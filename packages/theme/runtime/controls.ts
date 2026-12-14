@@ -136,7 +136,9 @@ const RESOLVERS: ResolverMap = {
     const outFace = resolveFaceExpr(readMode(b.outline.face));
     const outEdge = resolveEdge(b.outline.edge) ?? { borderColor: colors.border };
     const edgeStyle = (e: { borderColor: string } & EdgeSides): ViewStyle => ({ ...e });
-    const pressFace = resolveFaceExpr(b.pressed.face);
+    const pressFace = resolveFaceExpr(readMode(b.pressed.face));
+    const tintFace = resolveFaceExpr(readMode(b.tint.face));
+    const tintEdge = resolveColor(readMode(b.tint.edge)) ?? colors.primary;
     const desEdge = b.destructive.edge === "none" ? null : resolveColor(b.destructive.edge);
     return {
       corner: buttonCorner,
@@ -149,6 +151,14 @@ const RESOLVERS: ResolverMap = {
         } satisfies ViewStyle,
         ink: resolveColor(b.pressed.ink) ?? colors.primaryForeground,
         face: pressFace,
+      },
+      tint: {
+        style: {
+          ...(tintFace?.style ?? {}),
+          borderColor: tintEdge,
+        } satisfies ViewStyle,
+        face: tintFace,
+        edge: tintEdge,
       },
       secondary: {
         style: {
@@ -439,6 +449,12 @@ export interface ResolvedControlMap {
       readonly style: ViewStyle;
       readonly ink: string;
       readonly face: ResolvedFace | null;
+    };
+    /** A `tint` toggle's wash while on: the style that paints it and the edge's colour. */
+    readonly tint: {
+      readonly style: ViewStyle;
+      readonly face: ResolvedFace | null;
+      readonly edge: string;
     };
     readonly secondary: {
       readonly style: ViewStyle;

@@ -190,7 +190,7 @@ function App() {
                 <Each of={reactions()} key={(reaction) => reaction.emoji}>
                   {(reaction) => (
                     <Toggle
-                      variant="outline"
+                      variant="tint"
                       text
                       pressed={reaction().mine}
                       onPressedChange={() => react(reaction().emoji)}

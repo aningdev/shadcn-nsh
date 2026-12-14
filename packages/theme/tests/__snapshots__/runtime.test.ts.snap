@@ -41,38 +41,20 @@ exports[`resolved looks stay put nshGallery light 1`] = `
       "outlineEdge": "oklch(0.84192 0.00298 264.54)",
       "pressed": {
         "face": {
-          "borderColor": "color-mix(in srgb, oklch(0.84755 0.18012 124.318) 78%, oklch(0 0 0))",
-          "color": "oklch(0.84755 0.18012 124.318)",
+          "color": "oklch(0.89487 0.00554 274.959)",
           "effect": null,
-          "ink": "oklch(0.19339 0.0197 121.819)",
-          "kind": "surface",
+          "kind": "color",
           "platformProps": {},
           "style": {
-            "backgroundColor": "oklch(0.84755 0.18012 124.318)",
-            "backgroundImage": "linear-gradient(180deg, oklch(0.877 0.18012 124.318) 0%, oklch(0.84755 0.18012 124.318) 100%)",
-            "borderColor": "color-mix(in srgb, oklch(0.84755 0.18012 124.318) 78%, oklch(0 0 0))",
-            "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.55), inset 0 -1px 0 oklch(0.42761 0.11265 128.534 / 0.12), 0 1px 0 oklch(0.42761 0.11265 128.534 / 0.14)",
+            "backgroundColor": "oklch(0.89487 0.00554 274.959)",
           },
-          "surface": {
-            "effect": null,
-            "ink": "oklch(0.19339 0.0197 121.819)",
-            "material": null,
-            "platformProps": {},
-            "role": "primary",
-            "style": {
-              "backgroundColor": "oklch(0.84755 0.18012 124.318)",
-              "backgroundImage": "linear-gradient(180deg, oklch(0.877 0.18012 124.318) 0%, oklch(0.84755 0.18012 124.318) 100%)",
-              "borderColor": "color-mix(in srgb, oklch(0.84755 0.18012 124.318) 78%, oklch(0 0 0))",
-              "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.55), inset 0 -1px 0 oklch(0.42761 0.11265 128.534 / 0.12), 0 1px 0 oklch(0.42761 0.11265 128.534 / 0.14)",
-            },
-          },
+          "surface": null,
         },
-        "ink": "oklch(0.19339 0.0197 121.819)",
+        "ink": "oklch(0.18636 0.01318 264.182)",
         "style": {
-          "backgroundColor": "oklch(0.84755 0.18012 124.318)",
-          "backgroundImage": "linear-gradient(180deg, oklch(0.877 0.18012 124.318) 0%, oklch(0.84755 0.18012 124.318) 100%)",
-          "borderColor": "color-mix(in srgb, oklch(0.84755 0.18012 124.318) 78%, oklch(0 0 0))",
-          "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.55), inset 0 -1px 0 oklch(0.42761 0.11265 128.534 / 0.12), 0 1px 0 oklch(0.42761 0.11265 128.534 / 0.14)",
+          "backgroundColor": "oklch(0.89487 0.00554 274.959)",
+          "borderColor": "transparent",
+          "boxShadow": "none",
         },
       },
       "secondary": {
@@ -109,6 +91,23 @@ exports[`resolved looks stay put nshGallery light 1`] = `
         },
       },
       "shadow": "inset 0 1px 0 oklch(1 0 0), inset 0 2px 0 oklch(1 0 0 / 0.6), 0 1px 0 oklch(0.1686 0.02256 263.693 / 0.05)",
+      "tint": {
+        "edge": "color-mix(in srgb, oklch(0.84755 0.18012 124.318) 45%, transparent)",
+        "face": {
+          "color": "color-mix(in srgb, oklch(0.84755 0.18012 124.318) 12%, transparent)",
+          "effect": null,
+          "kind": "color",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "color-mix(in srgb, oklch(0.84755 0.18012 124.318) 12%, transparent)",
+          },
+          "surface": null,
+        },
+        "style": {
+          "backgroundColor": "color-mix(in srgb, oklch(0.84755 0.18012 124.318) 12%, transparent)",
+          "borderColor": "color-mix(in srgb, oklch(0.84755 0.18012 124.318) 45%, transparent)",
+        },
+      },
     },
     "choice": {
       "box": 16,
@@ -579,38 +578,20 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
       "outlineEdge": "oklch(0.32447 0.01141 264.404)",
       "pressed": {
         "face": {
-          "borderColor": "color-mix(in srgb, oklch(0.88837 0.16324 123.959) 45%, oklch(0 0 0))",
-          "color": "oklch(0.88837 0.16324 123.959)",
+          "color": "oklch(0.42689 0.01421 264.414)",
           "effect": null,
-          "ink": "oklch(0.19339 0.0197 121.819)",
-          "kind": "surface",
+          "kind": "color",
           "platformProps": {},
           "style": {
-            "backgroundColor": "oklch(0.88837 0.16324 123.959)",
-            "backgroundImage": "linear-gradient(180deg, oklch(0.918 0.16324 123.959) 0%, oklch(0.88837 0.16324 123.959) 100%)",
-            "borderColor": "color-mix(in srgb, oklch(0.88837 0.16324 123.959) 45%, oklch(0 0 0))",
-            "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.22), inset 0 1px 1px oklch(1 0 0 / 0.35), 0 1px 1px oklch(0 0 0 / 0.12)",
+            "backgroundColor": "oklch(0.42689 0.01421 264.414)",
           },
-          "surface": {
-            "effect": null,
-            "ink": "oklch(0.19339 0.0197 121.819)",
-            "material": null,
-            "platformProps": {},
-            "role": "primary",
-            "style": {
-              "backgroundColor": "oklch(0.88837 0.16324 123.959)",
-              "backgroundImage": "linear-gradient(180deg, oklch(0.918 0.16324 123.959) 0%, oklch(0.88837 0.16324 123.959) 100%)",
-              "borderColor": "color-mix(in srgb, oklch(0.88837 0.16324 123.959) 45%, oklch(0 0 0))",
-              "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.22), inset 0 1px 1px oklch(1 0 0 / 0.35), 0 1px 1px oklch(0 0 0 / 0.12)",
-            },
-          },
+          "surface": null,
         },
-        "ink": "oklch(0.19339 0.0197 121.819)",
+        "ink": "oklch(0.95193 0.00289 264.542)",
         "style": {
-          "backgroundColor": "oklch(0.88837 0.16324 123.959)",
-          "backgroundImage": "linear-gradient(180deg, oklch(0.918 0.16324 123.959) 0%, oklch(0.88837 0.16324 123.959) 100%)",
-          "borderColor": "color-mix(in srgb, oklch(0.88837 0.16324 123.959) 45%, oklch(0 0 0))",
-          "boxShadow": "inset 0 0 0 1px oklch(1 0 0 / 0.22), inset 0 1px 1px oklch(1 0 0 / 0.35), 0 1px 1px oklch(0 0 0 / 0.12)",
+          "backgroundColor": "oklch(0.42689 0.01421 264.414)",
+          "borderColor": "transparent",
+          "boxShadow": "none",
         },
       },
       "secondary": {
@@ -647,6 +628,23 @@ exports[`resolved looks stay put nshGallery dark 1`] = `
         },
       },
       "shadow": "inset 0 0 0 1px oklch(1 0 0 / 0.06), inset 0 1px 1px oklch(1 0 0 / 0.08), 0 1px 1px oklch(0 0 0 / 0.12)",
+      "tint": {
+        "edge": "color-mix(in srgb, oklch(0.88837 0.16324 123.959) 45%, transparent)",
+        "face": {
+          "color": "color-mix(in srgb, oklch(0.88837 0.16324 123.959) 12%, transparent)",
+          "effect": null,
+          "kind": "color",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "color-mix(in srgb, oklch(0.88837 0.16324 123.959) 12%, transparent)",
+          },
+          "surface": null,
+        },
+        "style": {
+          "backgroundColor": "color-mix(in srgb, oklch(0.88837 0.16324 123.959) 12%, transparent)",
+          "borderColor": "color-mix(in srgb, oklch(0.88837 0.16324 123.959) 45%, transparent)",
+        },
+      },
     },
     "choice": {
       "box": 16,
@@ -1167,6 +1165,23 @@ exports[`resolved looks stay put shadcn light 1`] = `
         },
       },
       "shadow": "0 1px 2px oklch(0 0 0 / 0.05)",
+      "tint": {
+        "edge": "color-mix(in srgb, oklch(0.205 0 0) 45%, transparent)",
+        "face": {
+          "color": "color-mix(in srgb, oklch(0.205 0 0) 12%, transparent)",
+          "effect": null,
+          "kind": "color",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "color-mix(in srgb, oklch(0.205 0 0) 12%, transparent)",
+          },
+          "surface": null,
+        },
+        "style": {
+          "backgroundColor": "color-mix(in srgb, oklch(0.205 0 0) 12%, transparent)",
+          "borderColor": "color-mix(in srgb, oklch(0.205 0 0) 45%, transparent)",
+        },
+      },
     },
     "choice": {
       "box": 16,
@@ -1678,6 +1693,23 @@ exports[`resolved looks stay put shadcn dark 1`] = `
         },
       },
       "shadow": "0 1px 2px oklch(0 0 0 / 0.05)",
+      "tint": {
+        "edge": "color-mix(in srgb, oklch(0.922 0 0) 45%, transparent)",
+        "face": {
+          "color": "color-mix(in srgb, oklch(0.922 0 0) 12%, transparent)",
+          "effect": null,
+          "kind": "color",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "color-mix(in srgb, oklch(0.922 0 0) 12%, transparent)",
+          },
+          "surface": null,
+        },
+        "style": {
+          "backgroundColor": "color-mix(in srgb, oklch(0.922 0 0) 12%, transparent)",
+          "borderColor": "color-mix(in srgb, oklch(0.922 0 0) 45%, transparent)",
+        },
+      },
     },
     "choice": {
       "box": 16,
@@ -2173,6 +2205,23 @@ exports[`resolved looks stay put apple light 1`] = `
         },
       },
       "shadow": "none",
+      "tint": {
+        "edge": "color-mix(in srgb, oklch(0.60276 0.21771 257.424) 45%, transparent)",
+        "face": {
+          "color": "color-mix(in srgb, oklch(0.60276 0.21771 257.424) 12%, transparent)",
+          "effect": null,
+          "kind": "color",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "color-mix(in srgb, oklch(0.60276 0.21771 257.424) 12%, transparent)",
+          },
+          "surface": null,
+        },
+        "style": {
+          "backgroundColor": "color-mix(in srgb, oklch(0.60276 0.21771 257.424) 12%, transparent)",
+          "borderColor": "color-mix(in srgb, oklch(0.60276 0.21771 257.424) 45%, transparent)",
+        },
+      },
     },
     "choice": {
       "box": 16,
@@ -2969,6 +3018,23 @@ exports[`resolved looks stay put apple dark 1`] = `
         },
       },
       "shadow": "none",
+      "tint": {
+        "edge": "color-mix(in srgb, oklch(0.62425 0.20558 255.486) 45%, transparent)",
+        "face": {
+          "color": "color-mix(in srgb, oklch(0.62425 0.20558 255.486) 12%, transparent)",
+          "effect": null,
+          "kind": "color",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "color-mix(in srgb, oklch(0.62425 0.20558 255.486) 12%, transparent)",
+          },
+          "surface": null,
+        },
+        "style": {
+          "backgroundColor": "color-mix(in srgb, oklch(0.62425 0.20558 255.486) 12%, transparent)",
+          "borderColor": "color-mix(in srgb, oklch(0.62425 0.20558 255.486) 45%, transparent)",
+        },
+      },
     },
     "choice": {
       "box": 16,
@@ -3741,37 +3807,19 @@ exports[`resolved looks stay put winui light 1`] = `
       "outlineEdge": "oklch(0 0 0 / 0.059)",
       "pressed": {
         "face": {
-          "borderColor": "oklch(0.52768 0.14982 252.341)",
           "color": "oklch(0.49147 0.15959 254.594)",
           "effect": null,
-          "ink": "oklch(1 0 0)",
-          "kind": "surface",
+          "kind": "color",
           "platformProps": {},
           "style": {
             "backgroundColor": "oklch(0.49147 0.15959 254.594)",
-            "borderBottomColor": "oklch(0.34485 0.10621 252.962)",
-            "borderColor": "oklch(0.52768 0.14982 252.341)",
-            "boxShadow": "none",
           },
-          "surface": {
-            "effect": null,
-            "ink": "oklch(1 0 0)",
-            "material": null,
-            "platformProps": {},
-            "role": "primary",
-            "style": {
-              "backgroundColor": "oklch(0.49147 0.15959 254.594)",
-              "borderBottomColor": "oklch(0.34485 0.10621 252.962)",
-              "borderColor": "oklch(0.52768 0.14982 252.341)",
-              "boxShadow": "none",
-            },
-          },
+          "surface": null,
         },
         "ink": "oklch(1 0 0)",
         "style": {
           "backgroundColor": "oklch(0.49147 0.15959 254.594)",
-          "borderBottomColor": "oklch(0.34485 0.10621 252.962)",
-          "borderColor": "oklch(0.52768 0.14982 252.341)",
+          "borderColor": "transparent",
           "boxShadow": "none",
         },
       },
@@ -3795,6 +3843,23 @@ exports[`resolved looks stay put winui light 1`] = `
         },
       },
       "shadow": "none",
+      "tint": {
+        "edge": "color-mix(in srgb, oklch(0.49147 0.15959 254.594) 45%, transparent)",
+        "face": {
+          "color": "color-mix(in srgb, oklch(0.49147 0.15959 254.594) 12%, transparent)",
+          "effect": null,
+          "kind": "color",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "color-mix(in srgb, oklch(0.49147 0.15959 254.594) 12%, transparent)",
+          },
+          "surface": null,
+        },
+        "style": {
+          "backgroundColor": "color-mix(in srgb, oklch(0.49147 0.15959 254.594) 12%, transparent)",
+          "borderColor": "color-mix(in srgb, oklch(0.49147 0.15959 254.594) 45%, transparent)",
+        },
+      },
     },
     "choice": {
       "box": 20,
@@ -4482,37 +4547,19 @@ exports[`resolved looks stay put winui dark 1`] = `
       "outlineEdge": "oklch(1 0 0 / 0.071)",
       "pressed": {
         "face": {
-          "borderColor": "oklch(0.81732 0.11439 230)",
           "color": "oklch(0.80403 0.12199 230.822)",
           "effect": null,
-          "ink": "oklch(0 0 0)",
-          "kind": "surface",
+          "kind": "color",
           "platformProps": {},
           "style": {
             "backgroundColor": "oklch(0.80403 0.12199 230.822)",
-            "borderBottomColor": "oklch(0.7208 0.10826 230.667)",
-            "borderColor": "oklch(0.81732 0.11439 230)",
-            "boxShadow": "none",
           },
-          "surface": {
-            "effect": null,
-            "ink": "oklch(0 0 0)",
-            "material": null,
-            "platformProps": {},
-            "role": "primary",
-            "style": {
-              "backgroundColor": "oklch(0.80403 0.12199 230.822)",
-              "borderBottomColor": "oklch(0.7208 0.10826 230.667)",
-              "borderColor": "oklch(0.81732 0.11439 230)",
-              "boxShadow": "none",
-            },
-          },
+          "surface": null,
         },
         "ink": "oklch(0 0 0)",
         "style": {
           "backgroundColor": "oklch(0.80403 0.12199 230.822)",
-          "borderBottomColor": "oklch(0.7208 0.10826 230.667)",
-          "borderColor": "oklch(0.81732 0.11439 230)",
+          "borderColor": "transparent",
           "boxShadow": "none",
         },
       },
@@ -4536,6 +4583,23 @@ exports[`resolved looks stay put winui dark 1`] = `
         },
       },
       "shadow": "none",
+      "tint": {
+        "edge": "color-mix(in srgb, oklch(0.80403 0.12199 230.822) 45%, transparent)",
+        "face": {
+          "color": "color-mix(in srgb, oklch(0.80403 0.12199 230.822) 12%, transparent)",
+          "effect": null,
+          "kind": "color",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "color-mix(in srgb, oklch(0.80403 0.12199 230.822) 12%, transparent)",
+          },
+          "surface": null,
+        },
+        "style": {
+          "backgroundColor": "color-mix(in srgb, oklch(0.80403 0.12199 230.822) 12%, transparent)",
+          "borderColor": "color-mix(in srgb, oklch(0.80403 0.12199 230.822) 45%, transparent)",
+        },
+      },
     },
     "choice": {
       "box": 20,
@@ -5212,33 +5276,18 @@ exports[`resolved looks stay put material light 1`] = `
       "outlineEdge": "oklch(0.56675 0.01627 308.142)",
       "pressed": {
         "face": {
-          "borderColor": "transparent",
-          "color": "oklch(0.49552 0.13046 293.709)",
+          "color": "oklch(0.91633 0.03651 303.106)",
           "effect": null,
-          "ink": "oklch(1 0 0)",
-          "kind": "surface",
+          "kind": "color",
           "platformProps": {},
           "style": {
-            "backgroundColor": "oklch(0.49552 0.13046 293.709)",
-            "borderColor": "transparent",
-            "boxShadow": "none",
+            "backgroundColor": "oklch(0.91633 0.03651 303.106)",
           },
-          "surface": {
-            "effect": null,
-            "ink": "oklch(1 0 0)",
-            "material": null,
-            "platformProps": {},
-            "role": "primary",
-            "style": {
-              "backgroundColor": "oklch(0.49552 0.13046 293.709)",
-              "borderColor": "transparent",
-              "boxShadow": "none",
-            },
-          },
+          "surface": null,
         },
-        "ink": "oklch(1 0 0)",
+        "ink": "oklch(0.22652 0.00999 303.714)",
         "style": {
-          "backgroundColor": "oklch(0.49552 0.13046 293.709)",
+          "backgroundColor": "oklch(0.91633 0.03651 303.106)",
           "borderColor": "transparent",
           "boxShadow": "none",
         },
@@ -5262,6 +5311,23 @@ exports[`resolved looks stay put material light 1`] = `
         },
       },
       "shadow": "none",
+      "tint": {
+        "edge": "color-mix(in srgb, oklch(0.49552 0.13046 293.709) 45%, transparent)",
+        "face": {
+          "color": "color-mix(in srgb, oklch(0.49552 0.13046 293.709) 12%, transparent)",
+          "effect": null,
+          "kind": "color",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "color-mix(in srgb, oklch(0.49552 0.13046 293.709) 12%, transparent)",
+          },
+          "surface": null,
+        },
+        "style": {
+          "backgroundColor": "color-mix(in srgb, oklch(0.49552 0.13046 293.709) 12%, transparent)",
+          "borderColor": "color-mix(in srgb, oklch(0.49552 0.13046 293.709) 45%, transparent)",
+        },
+      },
     },
     "choice": {
       "box": 18,
@@ -5749,33 +5815,18 @@ exports[`resolved looks stay put material dark 1`] = `
       "outlineEdge": "oklch(0.65664 0.01531 304.011)",
       "pressed": {
         "face": {
-          "borderColor": "transparent",
-          "color": "oklch(0.83493 0.09457 298.018)",
+          "color": "oklch(0.40052 0.034 298.591)",
           "effect": null,
-          "ink": "oklch(0.3251 0.13529 291.152)",
-          "kind": "surface",
+          "kind": "color",
           "platformProps": {},
           "style": {
-            "backgroundColor": "oklch(0.83493 0.09457 298.018)",
-            "borderColor": "transparent",
-            "boxShadow": "none",
+            "backgroundColor": "oklch(0.40052 0.034 298.591)",
           },
-          "surface": {
-            "effect": null,
-            "ink": "oklch(0.3251 0.13529 291.152)",
-            "material": null,
-            "platformProps": {},
-            "role": "primary",
-            "style": {
-              "backgroundColor": "oklch(0.83493 0.09457 298.018)",
-              "borderColor": "transparent",
-              "boxShadow": "none",
-            },
-          },
+          "surface": null,
         },
-        "ink": "oklch(0.3251 0.13529 291.152)",
+        "ink": "oklch(0.91401 0.01366 314.754)",
         "style": {
-          "backgroundColor": "oklch(0.83493 0.09457 298.018)",
+          "backgroundColor": "oklch(0.40052 0.034 298.591)",
           "borderColor": "transparent",
           "boxShadow": "none",
         },
@@ -5799,6 +5850,23 @@ exports[`resolved looks stay put material dark 1`] = `
         },
       },
       "shadow": "none",
+      "tint": {
+        "edge": "color-mix(in srgb, oklch(0.83493 0.09457 298.018) 45%, transparent)",
+        "face": {
+          "color": "color-mix(in srgb, oklch(0.83493 0.09457 298.018) 12%, transparent)",
+          "effect": null,
+          "kind": "color",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "color-mix(in srgb, oklch(0.83493 0.09457 298.018) 12%, transparent)",
+          },
+          "surface": null,
+        },
+        "style": {
+          "backgroundColor": "color-mix(in srgb, oklch(0.83493 0.09457 298.018) 12%, transparent)",
+          "borderColor": "color-mix(in srgb, oklch(0.83493 0.09457 298.018) 45%, transparent)",
+        },
+      },
     },
     "choice": {
       "box": 18,
@@ -6287,35 +6355,20 @@ exports[`resolved looks stay put solidGlass light 1`] = `
       "outlineEdge": "oklch(0.3 0.02 265 / 0.13)",
       "pressed": {
         "face": {
-          "borderColor": "oklch(0.2 0 0 / 0.685)",
-          "color": "color-mix(in srgb, oklch(0.2 0 0) 88%, transparent)",
+          "color": "oklch(0.89487 0.00554 274.959)",
           "effect": null,
-          "ink": "oklch(0.985 0 0)",
-          "kind": "surface",
+          "kind": "color",
           "platformProps": {},
           "style": {
-            "backgroundColor": "color-mix(in srgb, oklch(0.2 0 0) 88%, transparent)",
-            "borderColor": "oklch(0.2 0 0 / 0.685)",
-            "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.3), inset 0 -1px 0 oklch(0 0 0 / 0.203), inset 0 0 0 1px oklch(1 0 0 / 0.07), 0 1px 2px oklch(0.25 0.03 265 / 0.06), 0 8px 18px -9px oklch(0.3 0.06 265 / 0.28)",
+            "backgroundColor": "oklch(0.89487 0.00554 274.959)",
           },
-          "surface": {
-            "effect": null,
-            "ink": "oklch(0.985 0 0)",
-            "material": null,
-            "platformProps": {},
-            "role": "primary",
-            "style": {
-              "backgroundColor": "color-mix(in srgb, oklch(0.2 0 0) 88%, transparent)",
-              "borderColor": "oklch(0.2 0 0 / 0.685)",
-              "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.3), inset 0 -1px 0 oklch(0 0 0 / 0.203), inset 0 0 0 1px oklch(1 0 0 / 0.07), 0 1px 2px oklch(0.25 0.03 265 / 0.06), 0 8px 18px -9px oklch(0.3 0.06 265 / 0.28)",
-            },
-          },
+          "surface": null,
         },
-        "ink": "oklch(0.985 0 0)",
+        "ink": "oklch(0.16 0 0)",
         "style": {
-          "backgroundColor": "color-mix(in srgb, oklch(0.2 0 0) 88%, transparent)",
-          "borderColor": "oklch(0.2 0 0 / 0.685)",
-          "boxShadow": "inset 0 1px 0 oklch(1 0 0 / 0.3), inset 0 -1px 0 oklch(0 0 0 / 0.203), inset 0 0 0 1px oklch(1 0 0 / 0.07), 0 1px 2px oklch(0.25 0.03 265 / 0.06), 0 8px 18px -9px oklch(0.3 0.06 265 / 0.28)",
+          "backgroundColor": "oklch(0.89487 0.00554 274.959)",
+          "borderColor": "transparent",
+          "boxShadow": "none",
         },
       },
       "secondary": {
@@ -6337,6 +6390,23 @@ exports[`resolved looks stay put solidGlass light 1`] = `
         },
       },
       "shadow": "inset 0 1px 0 oklch(1 0 0 / 0.9), inset 0 0 0 1px oklch(1 0 0 / 0.35), 0 1px 2px oklch(0.25 0.03 265 / 0.06)",
+      "tint": {
+        "edge": "color-mix(in srgb, oklch(0.2 0 0) 45%, transparent)",
+        "face": {
+          "color": "color-mix(in srgb, oklch(0.2 0 0) 12%, transparent)",
+          "effect": null,
+          "kind": "color",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "color-mix(in srgb, oklch(0.2 0 0) 12%, transparent)",
+          },
+          "surface": null,
+        },
+        "style": {
+          "backgroundColor": "color-mix(in srgb, oklch(0.2 0 0) 12%, transparent)",
+          "borderColor": "color-mix(in srgb, oklch(0.2 0 0) 45%, transparent)",
+        },
+      },
     },
     "choice": {
       "box": 16,
@@ -7190,35 +7260,20 @@ exports[`resolved looks stay put solidGlass dark 1`] = `
       "outlineEdge": "oklch(1 0 0 / 0.11)",
       "pressed": {
         "face": {
-          "borderColor": "oklch(0.967 0 0 / 0.667)",
-          "color": "color-mix(in srgb, oklch(0.94 0 0) 86%, transparent)",
+          "color": "oklch(0.42689 0.01421 264.414)",
           "effect": null,
-          "ink": "oklch(0.18 0 0)",
-          "kind": "surface",
+          "kind": "color",
           "platformProps": {},
           "style": {
-            "backgroundColor": "color-mix(in srgb, oklch(0.94 0 0) 86%, transparent)",
-            "borderColor": "oklch(0.967 0 0 / 0.667)",
-            "boxShadow": "inset 0 1px 0 oklch(1 0 0), inset 0 -1px 0 oklch(0 0 0 / 0.099), inset 0 0 0 1px oklch(0 0 0 / 0.07), 0 1px 2px oklch(0 0 0 / 0.1), 0 8px 18px -9px oklch(0 0 0 / 0.6)",
+            "backgroundColor": "oklch(0.42689 0.01421 264.414)",
           },
-          "surface": {
-            "effect": null,
-            "ink": "oklch(0.18 0 0)",
-            "material": null,
-            "platformProps": {},
-            "role": "primary",
-            "style": {
-              "backgroundColor": "color-mix(in srgb, oklch(0.94 0 0) 86%, transparent)",
-              "borderColor": "oklch(0.967 0 0 / 0.667)",
-              "boxShadow": "inset 0 1px 0 oklch(1 0 0), inset 0 -1px 0 oklch(0 0 0 / 0.099), inset 0 0 0 1px oklch(0 0 0 / 0.07), 0 1px 2px oklch(0 0 0 / 0.1), 0 8px 18px -9px oklch(0 0 0 / 0.6)",
-            },
-          },
+          "surface": null,
         },
-        "ink": "oklch(0.18 0 0)",
+        "ink": "oklch(0.985 0 0)",
         "style": {
-          "backgroundColor": "color-mix(in srgb, oklch(0.94 0 0) 86%, transparent)",
-          "borderColor": "oklch(0.967 0 0 / 0.667)",
-          "boxShadow": "inset 0 1px 0 oklch(1 0 0), inset 0 -1px 0 oklch(0 0 0 / 0.099), inset 0 0 0 1px oklch(0 0 0 / 0.07), 0 1px 2px oklch(0 0 0 / 0.1), 0 8px 18px -9px oklch(0 0 0 / 0.6)",
+          "backgroundColor": "oklch(0.42689 0.01421 264.414)",
+          "borderColor": "transparent",
+          "boxShadow": "none",
         },
       },
       "secondary": {
@@ -7240,6 +7295,23 @@ exports[`resolved looks stay put solidGlass dark 1`] = `
         },
       },
       "shadow": "inset 0 1px 0 oklch(1 0 0 / 0.11), inset 0 0 0 1px oklch(1 0 0 / 0.04), 0 1px 2px oklch(0 0 0 / 0.1)",
+      "tint": {
+        "edge": "color-mix(in srgb, oklch(0.94 0 0) 45%, transparent)",
+        "face": {
+          "color": "color-mix(in srgb, oklch(0.94 0 0) 12%, transparent)",
+          "effect": null,
+          "kind": "color",
+          "platformProps": {},
+          "style": {
+            "backgroundColor": "color-mix(in srgb, oklch(0.94 0 0) 12%, transparent)",
+          },
+          "surface": null,
+        },
+        "style": {
+          "backgroundColor": "color-mix(in srgb, oklch(0.94 0 0) 12%, transparent)",
+          "borderColor": "color-mix(in srgb, oklch(0.94 0 0) 45%, transparent)",
+        },
+      },
     },
     "choice": {
       "box": 16,

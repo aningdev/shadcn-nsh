@@ -36,6 +36,7 @@ const OWN_VARIANTS: Record<string, string> = {
   muted: "item",
   icon: "item",
   image: "item",
+  tint: "toggle",
   tinted: "bubble",
   border: "marker",
   separator: "marker",

@@ -458,6 +458,8 @@ const DESCRIPTIONS: Record<string, string> = {
   "controls.button.corner.lg": "大号按钮圆角策略",
   "controls.button.pressed.face": "选中按钮的底面",
   "controls.button.pressed.ink": "选中按钮的前景色",
+  "controls.button.tint.face": "着色开关选中时的底色",
+  "controls.button.tint.edge": "着色开关选中时的描边",
   "controls.button.secondary.face": "次要按钮的底面",
   "controls.button.secondary.edge": "次要按钮的描边",
   "controls.button.outline.face": "描边按钮的底面",

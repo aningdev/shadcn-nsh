@@ -1,6 +1,6 @@
 ---
 title: Toggle
-description: A two-state button, in two variants and three sizes, and a group of them.
+description: A two-state button, in three variants and three sizes, and a group of them.
 component: true
 demo: toggle
 ---
@@ -55,7 +55,13 @@ ToggleGroup
 ```tsx
 <Toggle>Bold</Toggle>
 <Toggle variant="outline">Bold</Toggle>
+<Toggle variant="tint">Bold</Toggle>
 ```
+
+A `tint` is a chip: off it sits on a field's edge like an `outline`, on it takes a wash of the
+theme's `primary` (`button.tint.{face,edge}`) instead of the chosen ground, and its label keeps the
+text's ink in both states so a color emoji in it stays a picture; its glyph takes the `primary`
+while on. An app may restyle either with its own `class`.
 
 ### Size
 
@@ -110,7 +116,7 @@ import { Toolbar } from "@/components/ui/toolbar";
 ```tsx
 <ToggleGroup inset={false} style={{ gap: 8, flexWrap: "wrap", maxWidth: "100%" }}>
   <Toggle
-    variant="outline"
+    variant="tint"
     size="lg"
     pressed={chip() === "Orbit"}
     style={{ borderRadius: 999 }}
@@ -141,7 +147,21 @@ import { Toolbar } from "@/components/ui/toolbar";
   accessibilityLabel="Bold"
   onPressedChange={(pressed) => bold.set(pressed)}
 />
+<Toggle
+  variant="tint"
+  text
+  icon={Star}
+  iconFill
+  accessibilityLabel="Star"
+  pressed={starred()}
+  onPressedChange={(pressed) => starred.set(pressed)}
+>
+  {starred() ? "Starred" : "Star"}
+</Toggle>
 ```
+
+`iconFill` fills the icon in its own ink while pressed, so one glyph draws both states — a star
+outlined until it is on — rather than two icons.
 
 ## API
 
@@ -151,10 +171,10 @@ app owns `pressed` and passes back what `onPressedChange(pressed, details)` repo
 is `"none"`, and `style`, `hoverStyle`, `activeStyle`, `focusVisibleStyle`, `pressedStyle` and
 `disabledStyle` go over the look's.
 
-| Part          | Props                                                                                                                                | Description                                                              |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
-| `Toggle`      | `variant`, `size`, `icon`, `children`, and every `nsh/base` Toggle prop (`pressed`, `disabled`), `onPressedChange(pressed, details)` | A two-state button; a string child is its name for screen readers        |
-| `ToggleGroup` | `orientation`, `inset`, and every `nsh/base` ToggleGroup prop                                                                        | The inset track of `toolbarTrack` holding a row (or column) of `Toggle`s |
+| Part          | Props                                                                                                                                            | Description                                                              |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| `Toggle`      | `variant`, `size`, `icon`, `iconFill`, `children`, and every `nsh/base` Toggle prop (`pressed`, `disabled`), `onPressedChange(pressed, details)` | A two-state button; a string child is its name for screen readers        |
+| `ToggleGroup` | `orientation`, `inset`, and every `nsh/base` ToggleGroup prop                                                                                    | The inset track of `toolbarTrack` holding a row (or column) of `Toggle`s |
 
 ### Toggle
 
@@ -162,10 +182,11 @@ is `"none"`, and `style`, `hoverStyle`, `activeStyle`, `focusVisibleStyle`, `pre
 
 | Prop              | Type                                                 | Default     |
 | ----------------- | ---------------------------------------------------- | ----------- |
-| `variant`         | `"default" \| "outline"`                             | `"default"` |
+| `variant`         | `"default" \| "outline" \| "tint"`                   | `"default"` |
 | `size`            | `"sm" \| "default" \| "lg"`                          | `"default"` |
 | `text`            | `boolean`                                            |             |
 | `icon`            | `IconSource`                                         |             |
+| `iconFill`        | `boolean`                                            | `false`     |
 | `children`        | `string \| JSX.Element`                              |             |
 | `onPressedChange` | `(pressed: boolean, details: ChangeDetails) => void` |             |
 
@@ -184,7 +205,8 @@ label's ink and its weight are the toggle's classes (`aria-pressed:` while on), 
 icon drawn inside inherits, so an app's `class` overrides them: `text-primary` in both states,
 `aria-pressed:text-primary` only while pressed. `icon` draws the glyph before a string label, in the
 label's ink while pressed and muted while off; the terminal draws no icon, so an icon-only toggle
-shows its `accessibilityLabel` there. A disabled toggle takes no press or press feedback, dims to
+shows its `accessibilityLabel` there. `iconFill` fills that glyph (its `fill` while pressed) in
+its own ink, so a pin or a star is one icon in two states. A disabled toggle takes no press or press feedback, dims to
 the theme's disabled opacity (50% in the NSH Gallery theme) where the theme keeps its face, and
 screen readers say it is dimmed.
 

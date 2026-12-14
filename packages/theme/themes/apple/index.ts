@@ -256,7 +256,7 @@ export const apple = defineTheme({
         lg: { pointer: "full", touch: "full" },
       },
       // On is the system blue with white, as NSSegmentedControl and a toolbar's selected tool draw it.
-      pressed: { face: "primary" },
+      pressed: { face: "primary", ink: "primary-foreground" },
       secondary: { face: "secondary", edge: "none" },
       destructive: { edge: "none" },
       shade: "none",

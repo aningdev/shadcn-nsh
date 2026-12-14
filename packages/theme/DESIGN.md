@@ -267,5 +267,6 @@ Components read semantic `surface()`, `feedback`, `motion`, and `control()` prim
 - **Do:** Preserve the lime accent (`primary` / `primary-foreground`) for primary actions, active runs, and focus highlights.
 - **Do:** Use `inset` wells inside cards and `raised` surfaces for controls sitting on cards, paired with continuous squircle corners.
 - **Do:** Apply tactile press feedback (`feedback.press.scale: 0.97` eased by `motion.state`).
+- **Do:** Give a chosen control the neutral `on` ground (`#dbdce0` in light, `#4b4f57` in dark) with the text's ink, as the official gallery draws a selected tool; the lime belongs to a primary action.
 - **Don't:** Branch on theme IDs inside UI components.
 - **Don't:** Do not flatten shadows or remove inner highlights on `card`, `raised`, or `inset` surfaces, or the `tabs.indicator` pill's soft drop.

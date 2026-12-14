@@ -323,6 +323,8 @@ export const winui = defineTheme({
   },
   controls: {
     button: {
+      // A checked ToggleButton / AppBarToggleButton is AccentFillColorDefault with TextOnAccentFillColorPrimary.
+      pressed: { face: "primary", ink: "primary-foreground" },
       secondary: { face: controlFill, edge: { surface: "raised" } },
       outline: { face: controlFill, edge: { surface: "raised" } },
       destructive: { edge: "none" },

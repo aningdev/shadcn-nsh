@@ -275,7 +275,20 @@ export const baseSpec: ThemeSpec = {
   controls: {
     button: {
       corner: { sm: "control", md: "control", lg: "control" },
-      pressed: { face: { surface: "primary" }, ink: "primary-foreground" },
+      // The chosen ground is the gallery's neutral `on` (light `#dbdce0`, dark `#4b4f57`), not the
+      // citrus: the accent stays the warning's and the filled button's.
+      pressed: {
+        face: {
+          light: "oklch(0.89487 0.00554 274.959)",
+          dark: "oklch(0.42689 0.01421 264.414)",
+        },
+        ink: "foreground",
+      },
+      // The gallery's tinted chip: the accent at a wash and an edge over it.
+      tint: {
+        face: { color: "primary", alpha: 0.12 },
+        edge: { color: "primary", alpha: 0.45 },
+      },
       secondary: { face: { surface: "raised" }, edge: "border" },
       outline: { face: "none", edge: "border" },
       destructive: { edge: { color: "destructive", alpha: 0.32 } },
@@ -435,6 +448,7 @@ export const baseSpec: ThemeSpec = {
       "Preserve the lime accent (`primary` / `primary-foreground`) for primary actions, active runs, and focus highlights.",
       "Use `inset` wells inside cards and `raised` surfaces for controls sitting on cards, paired with continuous squircle corners.",
       "Apply tactile press feedback (`feedback.press.scale: 0.97` eased by `motion.state`).",
+      "Give a chosen control the neutral `on` ground (`#dbdce0` in light, `#4b4f57` in dark) with the text's ink, as the official gallery draws a selected tool; the lime belongs to a primary action.",
     ],
     donts: [
       "Do not flatten shadows or remove inner highlights on `card`, `raised`, or `inset` surfaces, or the `tabs.indicator` pill's soft drop.",

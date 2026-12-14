@@ -1,15 +1,14 @@
 // The official toggle scene (`references/nsh/website/demos/el-toggle.tsx`) with this library's
 // parts: one toolbar of marks (any number at once) and an alignment (exactly one), the text they
-// format, and a toggle on its own whose accent tint stands in for the on fill; an inspector logs
-// what each reported, and a second card lists the variants and the sizes.
-import { alpha } from "@shadcn-nsh/theme";
-import { TextAlignCenter, TextAlignEnd, TextAlignStart } from "lucide";
+// format, a toggle on its own whose star fills on its accent wash, a chooser of the variants and
+// the sizes, and a row of tinted chips; an inspector logs what each reported.
+import { Star, TextAlignCenter, TextAlignEnd, TextAlignStart } from "lucide";
 import { mount, signal, Text, View } from "nsh";
 
-import { Toggle, ToggleGroup, toggleLabel } from "@/packages/ui/toggle";
+import { Toggle, ToggleGroup, toggleLabel, type ToggleVariant } from "@/packages/ui/toggle";
 
 import { DemoCard, DemoPage, DemoSection } from "./kit";
-import { labelInk, sectionSurface, toolbarRule } from "./look";
+import { sectionSurface, toolbarRule } from "./look";
 import { desktop, Log, Split, ui } from "./stage";
 
 type Mark = "bold" | "italic" | "underline";
@@ -33,7 +32,7 @@ function App() {
   const on = signal<Mark[]>(["bold"]);
   const align = signal<Align>("left");
   const starred = signal(false);
-  const variant = signal<"default" | "outline">("default");
+  const variant = signal<ToggleVariant>("default");
   const size = signal<"sm" | "default" | "lg">("default");
   const chip = signal("Orbit");
   const events = signal<string[]>([]);
@@ -117,25 +116,22 @@ function App() {
           </Text>
         </View>
 
-        {/* A toggle on its own, with a label: the toggles' look, a favorite's accent tint in
-            place of the on fill (`pressedStyle`). */}
+        {/* A toggle on its own: a star that fills on the accent's wash (`variant="tint"`), the
+            label the word it stands for. A tint keeps the text's ink in both states. */}
         <Toggle
           text
+          variant="tint"
+          icon={Star}
+          iconFill
+          accessibilityLabel="Star"
           pressed={starred()}
           onPressedChange={(pressed) => {
             starred.set(pressed);
             log(`Star: ${pressed}`);
           }}
           style={{ alignSelf: "flex-start" }}
-          pressedStyle={{
-            backgroundColor: alpha(ui().accent, 0.12),
-            borderColor: alpha(ui().accent, 0.3),
-          }}
         >
-          <Text style={{ ...labelInk(starred()), color: starred() ? ui().accent : ui().muted }}>
-            {starred() ? "★" : "☆"}
-          </Text>
-          <Text style={labelInk(starred())}>{starred() ? "Starred" : "Star"}</Text>
+          <Text style={toggleLabel()}>{starred() ? "Starred" : "Star"}</Text>
         </Toggle>
       </Split>
 
@@ -160,6 +156,16 @@ function App() {
             }}
           >
             Outline
+          </Toggle>
+          <Toggle
+            variant="tint"
+            pressed={variant() === "tint"}
+            onPressedChange={() => {
+              variant.set("tint");
+              log("Variant: tint");
+            }}
+          >
+            Tint
           </Toggle>
         </DemoSection>
         <DemoSection title="Size">
@@ -198,7 +204,7 @@ function App() {
           <ToggleGroup inset={false} style={{ gap: 8, flexWrap: "wrap", maxWidth: "100%" }}>
             {CHIPS.map((name) => (
               <Toggle
-                variant="outline"
+                variant="tint"
                 size="lg"
                 pressed={chip() === name}
                 style={{ borderRadius: 999 }}

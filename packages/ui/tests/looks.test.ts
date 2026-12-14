@@ -106,6 +106,8 @@ await mock.module("nsh/base", () => ({
   ResizablePanel: () => null,
   ResizablePanelGroup: () => null,
   Slider: () => null,
+  Toggle: () => null,
+  ToggleGroup: () => null,
 }));
 await mock.module("nsh/i18n", () => ({ t: (key: string) => key }));
 
@@ -127,6 +129,7 @@ const { popInStyles, popupSurface } = await import("../lib/popup");
 const { handleThumb, handleThumbStyle } = await import("../resizable");
 const { sliderFill } = await import("../slider");
 const { scrollbarTheme } = await import("../scrollbar");
+const { toggleGlyph } = await import("../toggle");
 const apple = (await import("../../../packages/theme/themes/apple/index")).default;
 const material = (await import("../../../packages/theme/themes/material/index")).default;
 const solidGlass = (await import("../../../packages/theme/themes/solid-glass/index")).default;
@@ -463,7 +466,9 @@ test("a theme with stretch owns the press, and one without gives it back", () =>
 });
 
 test("a button lays a material only under a variant whose face is a surface", () => {
-  expect(buttonMaterial("ghost", true, false)).toEqual(control("button").pressed.face!.surface);
+  // A chosen ground is a fill, not a surface (the gallery's neutral `on`, or a tint's wash).
+  expect(buttonMaterial("ghost", true, false)).toBeNull();
+  expect(control("button").pressed.face!.surface).toBeNull();
   expect(buttonMaterial("secondary", false, false)).toEqual(
     control("button").secondary.face!.surface,
   );
@@ -471,6 +476,17 @@ test("a button lays a material only under a variant whose face is a surface", ()
   expect(buttonMaterial("default", true, false)).toBeNull();
   expect(buttonMaterial("destructive", true, false)).toBeNull();
   expect(buttonMaterial("ghost", false, false)).toBeNull();
+});
+
+test("a tint's glyph takes the primary while on, and fills only while pressed with fill set", () => {
+  // `toggleGlyph` is what an app spreads on its own `Icon`: the tint it draws in and whether it fills.
+  const on = makeSignal<boolean | undefined>(true);
+  const off = makeSignal<boolean | undefined>(false);
+  expect(toggleGlyph(on, { variant: "tint" }).tint).toBe(colors.primary);
+  expect(toggleGlyph(off, { variant: "tint" }).tint).toBe(colors.mutedForeground);
+  expect(toggleGlyph(on, { variant: "tint" }).fill).toBe(false);
+  expect(toggleGlyph(on, { variant: "tint", fill: true }).fill).toBe(true);
+  expect(toggleGlyph(off, { variant: "tint", fill: true }).fill).toBe(false);
 });
 
 test("a mouse press stretches along the drag, keeps the volume and lights the material", async () => {
