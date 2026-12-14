@@ -31,7 +31,7 @@ import { inkClass, joinClass, lookClasses, weightClass } from "./lib/look";
 import { cssMotion, motionClass } from "./lib/motion";
 import { controlSize } from "./lib/sizes";
 import { baseChange, createControllable, type ChangeDetails, type ChangeReport } from "./lib/state";
-import { hostBackdrop } from "./lib/surface";
+import { hostMaterial } from "./lib/surface";
 import { partTestID, pointer, read, type Live } from "./lib/utils";
 
 /** Why a set's value changed: a press on a segment or on the label of one. */
@@ -398,7 +398,7 @@ function segmentedLook(size?: Live<SegmentedControlSize>, fill?: Live<boolean>) 
   };
   const corners = (step = 0) => rounded(radius(), step);
   const indicator = () => control("tabs").indicator;
-  const plate = () => indicator().style;
+  const plate = () => hostMaterial(indicator()).style;
   const plateBorderWidth = () => {
     const edge = plate().borderColor;
     return edge === undefined || edge === "transparent" ? 0 : stroke.control;
@@ -439,7 +439,13 @@ function segmentedLook(size?: Live<SegmentedControlSize>, fill?: Live<boolean>) 
       return lookClasses(plateFace()).class;
     },
     get plateStyle(): ViewStyle {
-      return { ...lookClasses(plateFace()).rest, ...hostBackdrop(indicator()) };
+      const backdropFilter = hostMaterial(indicator(), {
+        backdrop: true,
+      }).style.backdropFilter;
+      return {
+        ...lookClasses(plateFace()).rest,
+        ...(backdropFilter === undefined ? null : { backdropFilter }),
+      };
     },
     item(state: SegmentState, iconOnly?: boolean): SegmentLook {
       // The segment's box: its corner and its (transparent) edge, and the label's ink and weight —

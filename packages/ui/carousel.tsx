@@ -28,7 +28,7 @@ import { ChevronLeft, Icon } from "./lib/icons";
 import { inkClass, joinClass, lookClasses } from "./lib/look";
 import { pressTransition } from "./lib/motion";
 import { baseChange, type ChangeDetails } from "./lib/state";
-import { MaterialLayer, classCornerStyle, hostSurfaceStyle } from "./lib/surface";
+import { MaterialLayer, classCornerStyle, hostMaterial } from "./lib/surface";
 import { type Live, pointer, read } from "./lib/utils";
 
 /** `nsh/base`'s Carousel: index, looping and swipes are base's; this adds the look around it. */
@@ -124,6 +124,7 @@ export function CarouselPrevious(props: CarouselPreviousProps) {
   });
   return (
     <BasePrevious
+      {...look.props}
       {...rest}
       accessibilityLabel={props.accessibilityLabel ?? t("ui.carousel.previous")}
       class={joinClass(look.class, props.class)}
@@ -168,6 +169,7 @@ export function CarouselNext(props: CarouselNextProps) {
   });
   return (
     <BaseNext
+      {...look.props}
       {...rest}
       accessibilityLabel={props.accessibilityLabel ?? t("ui.carousel.next")}
       class={joinClass(look.class, props.class)}
@@ -320,6 +322,7 @@ type LiveArrowOptions = {
 function carouselArrowLook(o?: LiveArrowOptions) {
   // Fill, edge and corner as classes, so the app's `class` restyles them; the arrow's box, its
   // shadow and its glass stay style. Read where the arrow is drawn, so a theme switch redraws it.
+  const face = () => (read(o?.glass) ? surface("glass") : surface("raised"));
   const look = () => {
     const diameter = read(o?.diameter) ?? carouselSizes.arrow;
     return lookClasses({
@@ -329,9 +332,7 @@ function carouselArrowLook(o?: LiveArrowOptions) {
       alignItems: "center",
       justifyContent: "center",
       borderWidth: stroke.control,
-      ...(read(o?.glass)
-        ? hostSurfaceStyle(surface("glass"))
-        : hostSurfaceStyle(surface("raised"))),
+      ...hostMaterial(face()).style,
       ...fade(),
     });
   };
@@ -344,6 +345,10 @@ function carouselArrowLook(o?: LiveArrowOptions) {
   const active = (): ViewStyle =>
     feedback.press("surface", { compact: true, ink: "foreground" }).activeStyle;
   return {
+    get props() {
+      if (terminal) return {};
+      return hostMaterial(face()).props;
+    },
     get class(): string {
       if (terminal) return "";
       return [

@@ -37,7 +37,7 @@ import { triggerAction, type ButtonProps, type ButtonSize } from "./button";
 import { joinClass, lookClasses } from "./lib/look";
 import { backdrop, dialogText, dialogTitle } from "./lib/popup";
 import { createOpenState, type OpenState, type ChangeDetails } from "./lib/state";
-import { classCornerStyle, MaterialLayer } from "./lib/surface";
+import { classCornerStyle, hostMaterial, MaterialLayer } from "./lib/surface";
 import { AsText } from "./lib/utils";
 
 /** The edge of the screen a sheet comes from. */
@@ -409,12 +409,13 @@ export function SheetDescription(props: SheetDescriptionProps) {
  * points of padding inside the safe area.
  */
 export function sheetPanel(side: SheetSide): ViewStyle {
-  const modal = surface("modal").style;
-  const edge = modal.borderColor;
+  // `nsh/base` takes only `popupStyle`, not the view props native glass needs: keep the fallback fill.
+  const modal = terminal ? null : hostMaterial(surface("modal")).style;
+  const edge = modal?.borderColor;
   const edgeWidth = terminal
     ? stroke.hairline
     : surfaceBorderWidth(typeof edge === "string" ? edge : undefined);
-  const face: ViewStyle = terminal ? { borderColor: colors.border } : { ...modal };
+  const face: ViewStyle = modal ? { ...modal } : { borderColor: colors.border };
   if (side === "bottom" || side === "top") {
     const bottom = side === "bottom";
     return {

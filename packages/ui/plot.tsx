@@ -20,7 +20,7 @@ import {
   font,
 } from "../theme";
 import { hairlineSize, joinClass, lookClasses } from "./lib/look";
-import { hostBackdrop } from "./lib/surface";
+import { hostMaterial } from "./lib/surface";
 
 // Every mark, so a chart asks one module for its parts and their look.
 export {
@@ -254,12 +254,11 @@ export const plotAxisText = (): TextStyle => ({
 
 /** A floating tooltip's card: the hint surface's ink, the popup corner radius. */
 export const plotTooltip = (): ViewStyle => {
-  const face = surface("overlay").style;
-  const edge = face.borderColor;
+  // A bare style has no room for the exact blur's layer: the helper's fallback filter stands in.
+  const material = hostMaterial(surface("overlay"), { backdrop: true }).style;
+  const edge = material.borderColor;
   return {
-    ...face,
-    // A bare style has no room for the exact blur's layer: the plain filter stands in for it.
-    ...hostBackdrop(surface("overlay")),
+    ...material,
     borderWidth: surfaceBorderWidth(typeof edge === "string" ? edge : undefined),
     ...rounded(control("popup").corner),
     paddingHorizontal: 10,

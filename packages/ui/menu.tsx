@@ -49,12 +49,12 @@ import {
   MenuMark,
   menuIndicator,
   popInStyles,
+  popupSurface,
   itemRadius,
   itemSpacing,
   listPadding,
   type PopupPositioning,
   type PopupSide,
-  popupSurface,
   rowVerticalPad,
 } from "./lib/popup";
 import {
@@ -67,7 +67,7 @@ import {
   type Slot,
   type ChangeDetails,
 } from "./lib/state";
-import { hostBackdrop } from "./lib/surface";
+import { hostMaterial } from "./lib/surface";
 import { AsText, pointer } from "./lib/utils";
 
 /** A menu row's least height and its type: compact with a pointer, a
@@ -1041,16 +1041,15 @@ export function menuPopup(o?: MenuPopupOptions) {
     get popupStyle(): ViewStyle {
       if (menuIsPopup()) {
         return {
-          ...popupSurface({ filter: true }),
+          ...popupSurface({ filter: true }).style,
           ...listPadding(),
           minWidth: o?.minWidth ?? 200,
           ...popInStyles(o?.side).style,
         };
       }
-      const modal = surface("modal");
+      const modal = hostMaterial(surface("modal"), { backdrop: true });
       return {
         ...modal.style,
-        ...hostBackdrop(modal),
         // The sheet leaves the window at three sides: only its top edge is drawn, the same edge the
         // modal surface gives a dialog (`surfaceBorderWidth`, 0 for a clear edge).
         borderTopWidth: surfaceBorderWidth(modal.style.borderColor as string | undefined),

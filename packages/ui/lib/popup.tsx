@@ -22,7 +22,7 @@ import {
 import { CheckMark } from "./icons";
 import { lookClasses } from "./look";
 import { createBlurEnter, motionClass } from "./motion";
-import { hostBackdrop, SurfaceFrame } from "./surface";
+import { hostMaterial, SurfaceFrame, type HostMaterial } from "./surface";
 
 /** A look drawn as classes and the style that is left: what `lookClasses` returns for a text. */
 export interface DialogTextLook {
@@ -103,6 +103,33 @@ export interface PopupSurfaceOptions {
   readonly filter?: boolean;
 }
 
+/** The material of the anchored popup surface: its style and the host's platform props. */
+function popupSurfaceMaterial(o: PopupSurfaceOptions | undefined): HostMaterial {
+  const overlay = o?.elevation === false ? surfaceBody("overlay") : surface("overlay");
+  // A terminal draws a popup as its line alone, over no fill of its own.
+  if (terminal) {
+    return {
+      style: {
+        ...rounded(control("popup").corner),
+        borderWidth: stroke.hairline,
+        padding: POPUP_PAD,
+        borderColor: overlay.style.borderColor as string | undefined,
+      },
+      props: overlay.platformProps,
+    };
+  }
+  const material = hostMaterial(overlay, { backdrop: o?.filter });
+  return {
+    style: {
+      ...rounded(control("popup").corner),
+      borderWidth: surfaceBorderWidth(overlay.style.borderColor as string | undefined),
+      padding: POPUP_PAD,
+      ...material.style,
+    },
+    props: material.props,
+  };
+}
+
 /**
  * The surface every anchored popup shares (menus, popovers, a select's
  * list): the floating tier, one edge, a soft shadow, the theme's `popup.corner`
@@ -110,26 +137,12 @@ export interface PopupSurfaceOptions {
  * Guides, "Surfaces and elevation"). A terminal shows it by its line alone: a
  * box there is its line or its fill. `{ elevation: false }` leaves the shadow
  * and Android elevation to the container that floats it.
+ *
+ * Returns the style and the platform props together, so the host that takes the
+ * popup carries both from one read of `surface("overlay")` (`hostMaterial`).
  */
-export function popupSurface(o?: PopupSurfaceOptions): ViewStyle {
-  const overlay = o?.elevation === false ? surfaceBody("overlay") : surface("overlay");
-  return (
-    // A terminal draws a popup as its line alone, over no fill of its own.
-    terminal
-      ? {
-          ...rounded(control("popup").corner),
-          borderWidth: stroke.hairline,
-          padding: POPUP_PAD,
-          borderColor: overlay.style.borderColor as string | undefined,
-        }
-      : {
-          ...rounded(control("popup").corner),
-          borderWidth: surfaceBorderWidth(overlay.style.borderColor as string | undefined),
-          padding: POPUP_PAD,
-          ...overlay.style,
-          ...(o?.filter ? hostBackdrop(overlay) : null),
-        }
-  );
+export function popupSurface(o?: PopupSurfaceOptions): HostMaterial {
+  return popupSurfaceMaterial(o);
 }
 
 /** Options of `popoverSurface`. */
@@ -154,7 +167,7 @@ export function popoverSurface(o?: PopoverSurfaceOptions): ViewStyle {
       ? { padding: 12, gap: 4 }
       : // density: a popover's 14-point padding with a pointer, 16 on touch, over NSH Gallery's 12-point rows.
         { padding: platform.desktop ? 14 : 16, gap: 12 };
-  return { ...popupSurface(), ...room, width: o?.width };
+  return { ...popupSurface().style, ...room, width: o?.width };
 }
 
 /**

@@ -261,9 +261,32 @@ export function drawnSurface(look: ResolvedSurface): ResolvedSurface {
   return nestedSurface(look, MaterialContext()());
 }
 
-/** The style a host paints for `look`: its own, or the tint `drawnSurface` leaves of it. */
-export function hostSurfaceStyle(look: ResolvedSurface): ViewStyle {
-  return drawnSurface(look).style;
+/** What a host view of a surface takes: its style and its platform material props. */
+export interface HostMaterial {
+  /** Fill, edge, shadow, corners and backdrop. */
+  readonly style: ViewStyle;
+  /** Platform props to spread on the host view (`ios`, `macos`, `windows`, `android`). */
+  readonly props: ResolvedSurface["platformProps"];
+}
+
+/**
+ * The material a host view carries: one read for the style a view paints and the platform props
+ * its native renderer needs. The fill stays: under a platform material it is the low-alpha base the
+ * theme chose, and where the platform draws nothing (a Windows backdrop in an opaque window) it is
+ * the surface. With `backdrop`, a host that cannot hold the exact blur's layer gets its system blur
+ * as a plain `backdropFilter`.
+ */
+export function hostMaterial(
+  look: ResolvedSurface,
+  o?: { readonly backdrop?: boolean },
+): HostMaterial {
+  const drawn = drawnSurface(look);
+  const style: ViewStyle = { ...drawn.style };
+  if (o?.backdrop) {
+    const backdropFilter = drawn.backdrop?.backdropFilter;
+    if (backdropFilter !== undefined) style.backdropFilter = backdropFilter;
+  }
+  return { style, props: drawn.platformProps };
 }
 
 /** Props of `SurfaceFrame`: every view prop, plus the surface to paint. */
@@ -561,17 +584,6 @@ export function BackdropLayer(props: BackdropLayerProps) {
       }}
     </>
   );
-}
-
-/**
- * The blur of a surface as a plain `backdropFilter` on a host's own style, for a host that cannot
- * hold a layer (a base popup or an indicator whose children are not its own). It is the system's
- * blur of that radius rather than the exact one, and with no mask nothing clips the host's shadow.
- * Empty for a surface with no exact blur, whose `style` already carries its filter.
- */
-export function hostBackdrop(look: ResolvedSurface | null | undefined): ViewStyle {
-  const backdropFilter = look ? drawnSurface(look).backdrop?.backdropFilter : undefined;
-  return backdropFilter === undefined ? {} : { backdropFilter };
 }
 
 /**

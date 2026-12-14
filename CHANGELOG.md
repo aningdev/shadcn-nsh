@@ -4,6 +4,11 @@
 
 ### Breaking
 
+- **`popupSurface` returns the popup's material as `{ style, props }`.** The platform props (`ios`,
+  `macos`, `windows`, `android`) now travel with the look from one `hostMaterial` read, so a host
+  spreads both: `<View {...popupSurface().props} style={popupSurface().style} />`. A host that takes
+  only a style object uses `popupSurface(...).style`. `elevation: false` still draws no shadow and no elevation.
+
 - **`TableRow` and `CarouselDot` keep no chosen state.** `TableRow`'s `selected` is gone — a type
   error now, not a silent no-op: selection belongs to `DataTable`, whose `selection` is heard as
   selected and painted by the look's `rowSelected` fill, so a static row the app calls out takes its
@@ -327,6 +332,14 @@
   `accessibilityLabel` there (#963).
 
 ### Changed
+
+- **Hosted materials carry their native parts and paint no second fill.** Tooltips, toasts,
+  dialogs, sheets, carousel arrows, editor bars, select triggers, popups and indicators read one
+  `hostMaterial(look)` source for the host style and platform props. Hosts that take view props now
+  receive `ios.backdropMaterial`, the macOS and Windows backdrops and Android elevation (Material
+  popups cast their elevation); the duplicate host fill and sheen drawn over `MaterialLayer` are
+  gone. `nsh/base`'s menu, listbox, sheet and tab-indicator hosts take a style only and keep the
+  fallback fill.
 
 - **A multiple `Listbox` selects ranges and all.** Hold Shift while pressing a row or walking with
   the arrows, Home or End to select the range from the anchor row, and Ctrl/Cmd+A toggles every

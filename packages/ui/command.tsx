@@ -3,7 +3,7 @@
 // Derived from NSH examples/nsh-gallery-ui (Apache-2.0, © Longbridge); modified. See NOTICE.
 
 import type { InputStyle, StyleProp, TextStyle, ViewStyle } from "nsh";
-import { platform, signal, split, Text, View } from "nsh";
+import { computed, platform, signal, split, Text, View } from "nsh";
 import {
   Command as BaseCommand,
   type CommandEntry,
@@ -208,9 +208,14 @@ export function Command(props: CommandProps) {
   ]);
   // The overlay's look, read where it is applied: fill, edge, corner and ink are classes, the
   // shadow and the material's blur stay style.
-  const overlay = () => lookClasses(commandOverlayStyle());
+  const material = computed(() => popupSurface({ elevation: false }));
+  const overlay = () => {
+    const { padding: _padding, ...body } = material().style;
+    return lookClasses(body);
+  };
   return (
     <BaseCommand
+      {...material().props}
       {...rest}
       ref={(r) => {
         cmd.set(r);
@@ -302,12 +307,6 @@ const commandClasses = {
     );
   },
 };
-
-/** The overlay's body without the popup's row padding or elevation. The list already pads itself. */
-function commandOverlayStyle(): ViewStyle {
-  const { padding: _padding, ...body } = popupSurface({ elevation: false });
-  return body;
-}
 
 // Private helpers & looks
 

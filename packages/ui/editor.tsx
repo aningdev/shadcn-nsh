@@ -180,18 +180,16 @@ export function EditorFindBar(props: EditorFindBarProps) {
       : t("ui.editor.replaced", { count: replaces });
   };
   const glyph = buttonGlyph("ghost", { size: "sm" });
+  const material = popupSurface();
   return (
     <View
-      ios={surface("overlay").platformProps.ios}
-      macos={surface("overlay").platformProps.macos}
-      windows={surface("overlay").platformProps.windows}
-      android={surface("overlay").platformProps.android}
+      {...material.props}
       {...rest}
       class={props.class}
       classList={props.classList}
-      style={[{ ...popupSurface(), gap: 4 }, props.style ?? null]}
+      style={[{ ...material.style, gap: 4 }, props.style ?? null]}
     >
-      <BackdropLayer look={() => surface("overlay")} corner={() => popupSurface()} />
+      <BackdropLayer look={() => surface("overlay")} corner={() => popupSurface().style} />
       <InputGroup invalid={!!props.result?.error}>
         <InputGroupInput
           ref={(node: InputRef) => {

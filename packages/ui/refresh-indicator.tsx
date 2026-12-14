@@ -6,7 +6,7 @@ import { split, View } from "nsh";
 import { colors, controlHeight, iconSize, stroke, surface } from "../theme";
 import { ArrowDown, Icon } from "./lib/icons";
 import { joinClass, lookClasses } from "./lib/look";
-import { hostSurfaceStyle } from "./lib/surface";
+import { hostMaterial } from "./lib/surface";
 import { Spinner } from "./spinner";
 
 /** A refresh indicator's props. */
@@ -49,9 +49,11 @@ export function RefreshIndicator(props: RefreshIndicatorProps) {
   // The chip's face, edge and corners are classes, so an app's `chipClass` restyles them; its place,
   // size, fade and travel stay styles.
   const chip = () => lookClasses(look.chip(pull, height));
+  const material = () => hostMaterial(surface("raised"));
   return (
     <View {...rest} style={[look.root(height), mine.style ?? null]}>
       <View
+        {...material().props}
         testID={mine.testID}
         class={joinClass(chip().class, mine.chipClass)}
         style={chip().rest}
@@ -100,7 +102,7 @@ const refreshIndicatorLook: RefreshIndicatorLook = {
       borderRadius: chip / 2,
       borderWidth: stroke.hairline,
       borderColor: colors.border,
-      ...hostSurfaceStyle(surface("raised")),
+      ...hostMaterial(surface("raised")).style,
       alignItems: "center",
       justifyContent: "center",
       opacity: pull.interpolate({ inputRange: [0, FADE_IN], outputRange: [0, 1] }),
